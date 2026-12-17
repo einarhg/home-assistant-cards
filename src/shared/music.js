@@ -12,7 +12,7 @@ export function readPlayer(hass, id) {
   const state = st ? st.state : 'unavailable';
   const playing = state === 'playing';
   const idle = !playing && state !== 'paused'; // nothing loaded: invite to pick music instead
-  const pic = a.entity_picture;
+  const pic = a.entity_picture_local || a.entity_picture;
   const vol = parseFloat(a.volume_level);
   return {
     state,
@@ -48,7 +48,19 @@ export const ICONS = {
   next: svg(ICON_PATHS.next),
   muted: svg(ICON_PATHS.muted),
   sound: svg(ICON_PATHS.sound),
+  shuffle: svg(ICON_PATHS.shuffle),
+  library: svg(ICON_PATHS.library),
 };
+
+/** A track time from seconds: "3:07", or "1:02:05" past an hour; "0:00" for none. */
+export function trackTime(sec) {
+  if (!Number.isFinite(sec) || sec < 0) return '0:00';
+  const x = Math.floor(sec);
+  const h = Math.floor(x / 3600);
+  const m = Math.floor((x % 3600) / 60);
+  const s = String(x % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+}
 
 /** Bouncing equaliser bars shown while playing (CSS: musicCss.eqKeyframes, musicCss.eqBars, and the card's .eq box). */
 export const eqBars = () => [0, 1, 2, 3, 4].map((i) => `<i style="animation-delay:-${(0.23 * i).toFixed(2)}s"></i>`).join('');

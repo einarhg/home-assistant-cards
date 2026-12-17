@@ -3,7 +3,7 @@
 // The map card calls _uiCss _muWire _railWire _muPlayers _visBox _popPos _muDraw _headDraw _railDraw;
 // these parts use its _fxAll _fxState _roomTemp _target _toast _more _wash _allOff _vacLbl _set _svc.
 
-import { ICON_PATHS, LIBRARY_TABS, fetchLibrary, musicAssistantPlayers, readPlayer, setVolume } from '../../shared/music.js';
+import { ICON_PATHS, LIBRARY_TABS, fetchLibrary, musicAssistantPlayers, readPlayer, setVolume, trackTime } from '../../shared/music.js';
 import { esc, humanize } from '../../shared/text.js';
 import { weatherIcon } from '../../shared/weather.js';
 import { DOWNSTAIRS, HOT_TUB_POWER, VACUUM_ROOM } from '../floorplan-panel/entities.js';
@@ -932,16 +932,9 @@ export const withDashboard = (Base) =>
       const sk = this._mpSeek;
       if (sk && Date.now() - sk.t < 3000) p = sk.p + (ms.state === 'playing' ? (Date.now() - sk.t) / 1000 : 0);
       p = Math.max(0, Math.min(d, p));
-      const f = (x) => {
-        x = Math.floor(x);
-        const hh = Math.floor(x / 3600);
-        const mm = Math.floor((x % 3600) / 60);
-        const ss = String(x % 60).padStart(2, '0');
-        return hh ? `${hh}:${String(mm).padStart(2, '0')}:${ss}` : `${mm}:${ss}`;
-      };
       el.querySelector('i').style.width = `${((p / d) * 100).toFixed(2)}%`;
-      el.querySelector('.mp-a').textContent = f(p);
-      el.querySelector('.mp-b').textContent = `-${f(d - p)}`;
+      el.querySelector('.mp-a').textContent = trackTime(p);
+      el.querySelector('.mp-b').textContent = `-${trackTime(d - p)}`;
     }
 
     /** Dims a room: the lights that are on, or all of them when none are. Shows the new level for a moment until HA catches up. */

@@ -4,11 +4,11 @@
 //   _uiCss _muWire _railWire _muPlayers _visBox _popPos _muDraw _headDraw _railDraw
 
 import { tempColor } from '../../shared/dial.js';
-import { attrOf, isMissing, numberOf, openMoreInfo, stateObj, stateOf } from '../../shared/ha.js';
+import { attrOf, isMissing, numberOf, openMoreInfo, stateObj, stateOf, stateText } from '../../shared/ha.js';
 import { clamp, oneDecimal } from '../../shared/num.js';
 import { skyGradient, skyPhase } from '../../shared/sky.js';
 import { u } from '../../shared/styles.js';
-import { cap, esc, humanize } from '../../shared/text.js';
+import { cap, esc } from '../../shared/text.js';
 import { MOP_PHASE, jobName } from '../../shared/vacuum.js';
 import { DEFAULTS, OPEN_PLAN } from './config.js';
 import { closestWith } from './dom.js';
@@ -34,9 +34,6 @@ import {
 } from './plan.js';
 import { CSS, laundryOnlyCss } from './styles.js';
 import { atDock, toPlan, vacuumBusy } from './vacuum.js';
-
-/** A state as words, or "–" when there is no reading. */
-const words = (v) => (isMissing(v) ? '–' : humanize(v));
 
 /** Washer operation states (lower case, no spaces) that mean a program is on. */
 const WASHER_RUNNING = ['run', 'running', 'delayedstart', 'delayed_start', 'pause', 'paused', 'actionrequired'];
@@ -1091,14 +1088,14 @@ export class FloorplanPanelBase extends HTMLElement {
           ? 'Error'
           : vac === 'returning'
             ? 'Returning'
-            : `${this._vacLbl(vstatus) || words(vstatus)}${battery != null ? ` · ${Math.round(battery)}%` : ''}`,
+            : `${this._vacLbl(vstatus) || stateText(vstatus)}${battery != null ? ` · ${Math.round(battery)}%` : ''}`,
     );
 
     // Lock chip in the header
     const lockIcon = sr.getElementById('c-lk-i');
     lockIcon.setAttribute('icon', lock === 'locked' ? 'mdi:lock' : 'mdi:lock-open-variant');
     lockIcon.style.setProperty('--cc', lock === 'locked' ? '#7dffb0' : '#ffb347');
-    this._set('c-lk-a', lock === 'locked' ? 'Locked' : isMissing(lock) ? 'Lock offline' : words(lock));
+    this._set('c-lk-a', lock === 'locked' ? 'Locked' : isMissing(lock) ? 'Lock offline' : stateText(lock));
     this._extras();
     this._renderSheet();
   }
@@ -1121,8 +1118,8 @@ export class FloorplanPanelBase extends HTMLElement {
     }
     if (isMissing(op)) return long ? 'Washer offline' : 'Offline';
     if (op === 'finished') return 'Done';
-    if (long) return `Washer ${op === 'inactive' ? 'idle' : words(op).toLowerCase()}`;
-    return op === 'inactive' ? 'Idle' : words(op);
+    if (long) return `Washer ${op === 'inactive' ? 'idle' : stateText(op).toLowerCase()}`;
+    return op === 'inactive' ? 'Idle' : stateText(op);
   }
 
   /** The room sheet: slides in from the right (landscape) or up from the bottom (portrait). */
@@ -1192,7 +1189,7 @@ export class FloorplanPanelBase extends HTMLElement {
       const open = stateOf(h, c.door) === 'on';
       body += `<div class="sec"><div class="h">Door</div>${kv(
         lock === 'locked' ? 'mdi:lock' : 'mdi:lock-open-variant',
-        `Front door · ${esc(words(lock))}`,
+        `Front door · ${esc(stateText(lock))}`,
         `<div class="btns"><button class="btn ${lock === 'locked' ? 'on' : ''}" data-act="svc" data-s="lock.lock" data-e="${esc(c.lock)}">Lock</button><button class="btn" data-act="more" data-e="${esc(c.lock)}">More</button></div>`,
       )}${kv(open ? 'mdi:door-open' : 'mdi:door-closed', open ? 'Door is open' : 'Door is closed', '')}</div>`;
     }

@@ -35,8 +35,8 @@
     };
     return {
       states,
-      callService: (domain, service, data) => {
-        if (no === window.mountNo) window.calls.push(`${domain}.${service} ${JSON.stringify(data)}`);
+      callService: (domain, service, data, target) => {
+        if (no === window.mountNo) window.calls.push(`${domain}.${service} ${JSON.stringify(data)}${target ? ` target ${JSON.stringify(target)}` : ''}`);
         return Promise.resolve();
       },
       callWS: (msg) => Promise.resolve(answer(msg)),

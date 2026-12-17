@@ -11,22 +11,6 @@ export function lightsOn(hass) {
   return n;
 }
 
-/** The time ("21:05"), the date in words, and the hour (0–23), in the configured time zone. */
-export function clock(timeZone, hass) {
-  const now = new Date();
-  const lang = (hass && hass.locale && hass.locale.language) || 'en-GB';
-  try {
-    return {
-      time: new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone }).format(now),
-      date: new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'long', timeZone }).format(now),
-      hour: parseInt(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone }).format(now), 10),
-    };
-  } catch (e) {
-    // unknown time zone: the browser's own
-    return { time: now.toTimeString().slice(0, 5), date: now.toDateString(), hour: now.getHours() };
-  }
-}
-
 /**
  * Counts for "Home health": lights, switches and automations on, updates that HA can install,
  * unavailable entities, and low batteries (sensors at 20% or less, and "battery low" binary

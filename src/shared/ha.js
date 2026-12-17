@@ -1,5 +1,7 @@
 // Reading Home Assistant state. None of these throw: a missing entity reads as 'unavailable'.
 
+import { humanize } from './text.js';
+
 /** The full state object of an entity, or undefined. */
 export const stateObj = (hass, id) => (hass && hass.states && id ? hass.states[id] : undefined);
 
@@ -23,6 +25,9 @@ export const attrOf = (hass, id, name) => {
 
 /** True for the values HA uses for "no reading". */
 export const isMissing = (v) => v == null || v === '' || v === 'unavailable' || v === 'unknown';
+
+/** A state as words ("go_charging" becomes "Go charging"), or "–" when there is no reading. */
+export const stateText = (v) => (isMissing(v) ? '–' : humanize(v));
 
 /** Opens HA's own details dialog for an entity. `el` is the card (the event must leave its shadow root). */
 export const openMoreInfo = (el, entityId) =>

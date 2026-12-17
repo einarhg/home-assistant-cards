@@ -28,7 +28,7 @@ Anything in `www` can be downloaded without logging in to HA. Keep passwords and
    `npm run deploy` do the same by hand.
 5. Hard refresh the dashboard to see it (the phone app: pull down or restart).
 
-Cards not moved yet (Living Room, lights) are still edited in `H:\www\cards`, until they are moved.
+The lights panel is not moved yet: it is still edited in `H:\www\cards`, until it is moved.
 
 ## Moving the cards over (in progress)
 
@@ -42,10 +42,10 @@ its file in `H:\www\cards` is still edited directly (formatted copies in the old
 | Overview (system-overview) | `overview-panel.js` | `src/cards/overview-panel/` | fa3ac629412d4a0c92a2b820e74d100c |
 | Home Map core (home-map) | `floorplan-panel.js` | `src/cards/floorplan-panel/` | c7d7db40f9d74c70a985d11115db5729 |
 | Home Map UI (home-map) | `floorplan-panel-ui.js` | `src/cards/floorplan-panel-ui/` | b1e01748b5f9496f82c560aa5077fee9 |
-| Living Room panel | `living-room-panel.js` | not moved yet | ac16f39a6e9644d0ab4643b963112cb5 |
+| Living Room panel (dashboard living-room) | `living-room-panel.js` | `src/cards/living-room-panel/` | ac16f39a6e9644d0ab4643b963112cb5 |
 | Lights panel (dashboard-test) | `lights-panel.js` | not moved yet | dd880b966d374dedb59e5adfa37fb96a |
 
-Order: Living Room next, then lights.
+Order: the lights panel is the last one.
 
 ## How a card is built
 
@@ -74,7 +74,8 @@ Shared code (`src/shared/`), used instead of copies in each card:
 | File | What |
 |---|---|
 | `base-card.js` | Base class: config, redraw only when shown data changes, clicks on `data-a` buttons, service calls, toast. |
-| `ha.js` | Reading states and attributes safely; opening HA's more-info dialog; going to another dashboard page. |
+| `ha.js` | Reading states and attributes safely, a state as words; opening HA's more-info dialog; going to another dashboard page. |
+| `time.js` | The clock: time and date in the house's time zone. |
 | `styles.js` | House style CSS (Living Room look): page, box sizing, button reset, glass cards, header chips, buttons, segmented choice, toast. Blocks take options where cards differ (page width, title gap, icon size). |
 | `sky.js` | Background colours that follow the sun. |
 | `colors.js` | State colours, and green/amber/red for levels. |
@@ -84,7 +85,8 @@ Shared code (`src/shared/`), used instead of copies in each card:
 | `confirm-tap.js` | Two-tap confirm (only washer abort and part resets use it). |
 | `house.js` | The flat's entities that several cards use: rooms, thermostats, person, weather, lock, speaker. Reading a room. |
 | `dial.js` | Thermostat dials: reading a thermostat, temperature colours, ring drawing. |
-| `music.js` | The music player: now playing, cover art, button icons, volume, mute, the Music Assistant players and library lists, and the music library window. |
+| `music.js` | The music player: now playing, cover art, button icons, track times, volume, mute, the Music Assistant players and library lists, and opening the music library window. |
+| `music-library.js` | The music library window (`<lr-music-browser>`): browse, search, play or queue. Defined by the Living Room panel. |
 | `washer.js` | The washer: entities, program and option names, its state, time left. |
 | `vacuum.js` | The robot vacuum: entities, cleaning or not, what it is doing in words, the robot drawing and its movement. |
 | `weather.js` | Weather condition icons. |

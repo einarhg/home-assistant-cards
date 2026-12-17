@@ -10,7 +10,7 @@ Custom Home Assistant dashboard cards, built from `src/` into single files that 
 - `C:\Users\User\Documents\Home Assistant cards` is the old folder: an outdated clone. Don't work or
   commit there. Its `backup\`, `readable\`, `source\` and `_to_delete\` folders are not in git.
 - `H:\www\cards` (HA's `/config/www/cards`, over Samba) is what HA runs. Never edit a moved card there:
-  the next deploy overwrites it. Only the cards not moved yet (Living Room, lights) are edited there.
+  the next deploy overwrites it. Only the card not moved yet (the lights panel) is edited there.
 
 ## Workflow
 
@@ -37,14 +37,17 @@ Custom Home Assistant dashboard cards, built from `src/` into single files that 
 
 ## Moving a card into src/
 
-A move is a pure refactor: nothing may look or act differently.
+A move keeps the card's look and behaviour, but shared code wins over a card's own near-copy: use
+`src/shared/` even when the old card differed in small ways (wording, rounding, markup), and list each
+such difference from the snapshot diff for the user.
 
 1. Fixture in `test/fixtures/<card>.mjs` from real states (include error and offline cases) and the
    card configs from the dashboards that use it.
 2. Record snapshots from the live file:
    `node test/run.mjs <card> --update --file <card>=H:/www/cards/<card>.js`
 3. Write `src/cards/<card>/` (see README, "How a card is built"), reusing `src/shared/`. Build.
-   `npm test` must match the live recording exactly (HTML, every tap, CSS).
+   Compare with the live recording (`npm test`): every difference must be intended (shared code
+   replacing a near-copy) or fixed.
 4. `npm run test:update`; the other cards must still pass unchanged.
 5. Deploy and check in the browser. Keep the old live file in the old folder's `backup\`.
 6. Move the card's `readable\` and `source\` copies to `_to_delete\`, update the README table, commit, push.

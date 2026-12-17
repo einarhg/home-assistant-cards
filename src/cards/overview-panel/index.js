@@ -4,7 +4,7 @@
 //
 //   view.js      HTML of each section
 //   laundry.js   the laundry section (and which settings each washer program allows)
-//   model.js     lights on, clock, home health
+//   model.js     lights on, home health
 //   styles.js    the page's CSS
 //   config.js    default entities
 //   index.js     this file: the card element, its sections, and what each control does
@@ -21,11 +21,12 @@ import { clamp, oneDecimal } from '../../shared/num.js';
 import { Pending } from '../../shared/pending.js';
 import { skyGradient, skyPhase } from '../../shared/sky.js';
 import { esc } from '../../shared/text.js';
+import { clock } from '../../shared/time.js';
 import { isCleaning } from '../../shared/vacuum.js';
 import { WASHER_ENTRY } from '../../shared/washer.js';
 import { DEFAULTS } from './config.js';
 import { laundrySection, minutesLeft, optionsOf } from './laundry.js';
-import { clock, lightsOn, readHealth } from './model.js';
+import { lightsOn, readHealth } from './model.js';
 import { styles } from './styles.js';
 import * as view from './view.js';
 
