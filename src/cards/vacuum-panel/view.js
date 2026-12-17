@@ -4,6 +4,7 @@
 import { esc, humanize } from '../../shared/text.js';
 import { skyGradient } from '../../shared/sky.js';
 import { levelColor } from '../../shared/colors.js';
+import { robotBody } from '../../shared/vacuum.js';
 
 const icon = (name) => `<ha-icon icon="${esc(name)}"></ha-icon>`;
 
@@ -21,15 +22,10 @@ export function chips(robot, dndOn) {
 }
 
 // The robot drawing: a round robot seen from above; the brush spins and it roams while cleaning.
-const BRUSH = [0, 1, 2]
-  .map((i) => `<line x1="32" y1="32" x2="${(32 + 13 * Math.cos(i * 2.094)).toFixed(1)}" y2="${(32 + 13 * Math.sin(i * 2.094)).toFixed(1)}" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>`)
-  .join('');
-
 function robotSvg(robot) {
   return `<svg class="bot ${robot.cleaning ? 'on' : ''}" viewBox="0 0 64 64" data-a="info" aria-label="Robot">
       <circle class="gl" cx="32" cy="34" r="30" fill="${robot.color}" opacity="${robot.cleaning ? '.3' : '.14'}"/>
-      <g class="b"><circle cx="32" cy="32" r="22" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/><circle cx="32" cy="32" r="15" fill="#1e293b"/>
-      <g class="br">${BRUSH}</g><circle cx="32" cy="32" r="4" fill="${robot.color}"/><rect x="27" y="12" width="10" height="4" rx="2" fill="#64748b"/></g>
+      ${robotBody(robot.color)}
     </svg>`;
 }
 

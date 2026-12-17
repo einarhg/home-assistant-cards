@@ -3,14 +3,8 @@
 import { attrOf, isMissing, numberOf, stateOf } from '../../shared/ha.js';
 import { humanize } from '../../shared/text.js';
 import { ALERT_RED, AMBER, BLUE, GREEN, VIOLET, levelColor } from '../../shared/colors.js';
+import { isCleaning } from '../../shared/vacuum.js';
 import { MOP_PHASE } from './config.js';
-
-/** Cleaning right now. Dock trips during a clean (mop wash, drying) don't count. */
-export const isCleaning = (hass, c) => {
-  const vac = stateOf(hass, c.vacuum);
-  const status = String(stateOf(hass, c.status));
-  return vac === 'cleaning' || (/sweep|mopping|cleaning/i.test(status) && !/wash|dry/i.test(status));
-};
 
 export const isPaused = (hass, c) => stateOf(hass, c.vacuum) === 'paused' || /pause/i.test(String(stateOf(hass, c.status)));
 
@@ -57,7 +51,7 @@ const minutesOf = (hass, id) => {
 export function readRobot(hass, c) {
   const vac = stateOf(hass, c.vacuum);
   const status = stateOf(hass, c.status);
-  const cleaning = isCleaning(hass, c);
+  const cleaning = isCleaning(hass, c.vacuum, c.status);
   const paused = isPaused(hass, c);
   const docked = vac === 'docked' || /charg/i.test(String(status));
   const returning = vac === 'returning' || /back|return|recharg/i.test(String(status));

@@ -1,9 +1,10 @@
-import { actionButtonCss, animationsCss, cardCss, headerCss, pageCss, segmentedCss, u } from '../../shared/styles.js';
+import { actionButtonCss, actionButtonOnCss, animationsCss, cardCss, headerCss, pageCss, segmentedCss, u } from '../../shared/styles.js';
+import { roamKeyframes, robotMotionCss } from '../../shared/vacuum.js';
 
 // Layout: map left, robot + buttons right; below them three cards (settings, dock, maintenance).
 // Narrower screens stack them.
 const own = `
-  @keyframes roam{0%,100%{transform:translate(0,0)}25%{transform:translate(4px,-2px)}50%{transform:translate(0,-4px)}75%{transform:translate(-4px,-2px)}}
+  ${roamKeyframes}
   .main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:${u(2.4)};align-items:start}
   .map{position:relative;display:flex;align-items:center;justify-content:center;height:min(56vh,${u(78)});border-radius:${u(2.4)};background:rgba(0,0,0,.28);overflow:hidden;cursor:zoom-in}
   .map img{max-width:100%;max-height:100%;object-fit:contain;display:block}
@@ -13,9 +14,7 @@ const own = `
 
   .hero{display:flex;align-items:center;gap:${u(2.6)}}
   .bot{width:${u(22)};height:${u(22)};flex:none;cursor:pointer}
-  .bot .b{transform-box:view-box;transform-origin:32px 32px}
-  .bot.on .b{animation:roam 4s ease-in-out infinite}
-  .bot.on .br{animation:spin .6s linear infinite;transform-box:view-box;transform-origin:32px 32px}
+  ${robotMotionCss}
   .bot.on .gl{animation:pulse 1.6s ease-in-out infinite}
   .hs{flex:1;min-width:0}
   .st{font-size:${u(6.4)};font-weight:300;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -64,4 +63,4 @@ const own = `
   }
 `;
 
-export const styles = pageCss + animationsCss + cardCss + headerCss + actionButtonCss + segmentedCss + own;
+export const styles = pageCss() + animationsCss + cardCss() + headerCss + actionButtonCss() + actionButtonOnCss + segmentedCss + own;

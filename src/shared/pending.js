@@ -11,8 +11,20 @@ export class Pending {
     this.items = {};
   }
 
-  set(entityId, value) {
-    this.items[entityId] = { v: value, until: Date.now() + this.ms };
+  /** Remembers `value` for `ms` milliseconds (the default given to the constructor). */
+  set(entityId, value, ms = this.ms) {
+    this.items[entityId] = { v: value, until: Date.now() + ms };
+  }
+
+  /** The picked value while it is pending, else undefined. */
+  get(entityId) {
+    const item = this.items[entityId];
+    return item ? item.v : undefined;
+  }
+
+  /** Forgets a picked value (the device refused it). */
+  drop(entityId) {
+    delete this.items[entityId];
   }
 
   /** Forgets values that HA has confirmed or that timed out. Call this before reading. */

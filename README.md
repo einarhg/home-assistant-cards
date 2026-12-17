@@ -9,7 +9,7 @@ Custom dashboard cards for the flat, set up as a small code project.
 | `src/` (this folder) | **The source.** Readable code, one folder per card, shared code in `src/shared/`. |
 | `dist/` | Build output, one file per card. Made by `npm run build`; not kept in git. |
 | `H:\www\cards` (HA `/config/www/cards`) | **What HA runs.** Built files are copied here. HA serves them at `/local/cards/<file>.js`. |
-| `test/` | Snapshot tests: fake HA data, every button clicked, results compared with `test/snapshots/`. |
+| `test/` | Snapshot tests: fake HA data (`test/states.mjs` holds the flat's real states), every button, list, slider and dial used, results compared with `test/snapshots/`. Fixture options are listed at the top of `test/run.mjs`. |
 
 Anything in `www` can be downloaded without logging in to HA. Keep passwords and tokens out of card files.
 
@@ -21,15 +21,14 @@ its file in `H:\www\cards` is still edited directly (formatted copies in `readab
 | Card | File in `www/cards` | Source | Resource ID |
 |---|---|---|---|
 | Vacuum panel (dashboard vacuum-map) | `vacuum-panel.js` | `src/cards/vacuum-panel/` | f9378433af9a4960b954608253e6537b |
-| Fancy cards (climate, washer, vacuum, music) | `fancy-cards.js` | not moved yet | c37122f228324cca9f3ec522e6d9b04a |
-| Overview (system-overview) | `overview-panel.js` | not moved yet | fa3ac629412d4a0c92a2b820e74d100c |
+| Fancy cards (hero, washer, climate, rooms, vacuum, music; on no dashboard) | `fancy-cards.js` | `src/cards/fancy-cards/` | c37122f228324cca9f3ec522e6d9b04a |
+| Overview (system-overview) | `overview-panel.js` | `src/cards/overview-panel/` | fa3ac629412d4a0c92a2b820e74d100c |
 | Home Map core (home-map) | `floorplan-panel.js` | not moved yet | c7d7db40f9d74c70a985d11115db5729 |
 | Home Map UI (home-map) | `floorplan-panel-ui.js` | not moved yet | b1e01748b5f9496f82c560aa5077fee9 |
 | Living Room panel | `living-room-panel.js` | not moved yet | ac16f39a6e9644d0ab4643b963112cb5 |
 | Lights panel (dashboard-test) | `lights-panel.js` | not moved yet | dd880b966d374dedb59e5adfa37fb96a |
 
-Order: shared look and music player next (with fancy cards and overview), then the Home Map,
-then Living Room and lights.
+Order: the Home Map next (its popup should use `src/shared/music.js`), then Living Room and lights.
 
 ## How a card is built
 
@@ -43,18 +42,28 @@ Each card folder has the same parts:
 | `styles.js` | The card's own CSS, joined with the shared house style. |
 | `config.js` | Default entities. Any key can be overridden in the card's YAML. |
 
+A card may add files for a big part (the overview's `laundry.js`). `fancy-cards` is six small cards
+instead: one file per card (`hero.js`, `washer.js`, `climate.js`, `rooms.js`, `vacuum.js`, `music.js`),
+`base.js` for their base class and look, and `index.js` registers them.
+
 Shared code (`src/shared/`), used instead of copies in each card:
 
 | File | What |
 |---|---|
 | `base-card.js` | Base class: config, redraw only when shown data changes, clicks on `data-a` buttons, service calls, toast. |
-| `ha.js` | Reading states and attributes safely; opening HA's more-info dialog. |
-| `styles.js` | House style CSS (Living Room look): page, glass cards, header chips, buttons, segmented choice, toast. |
+| `ha.js` | Reading states and attributes safely; opening HA's more-info dialog; going to another dashboard page. |
+| `styles.js` | House style CSS (Living Room look): page, glass cards, header chips, buttons, segmented choice, toast. Blocks take options where cards differ (page width, title gap, icon size). |
 | `sky.js` | Background colours that follow the sun. |
 | `colors.js` | State colours, and green/amber/red for levels. |
 | `text.js` | Escaping text for HTML, capitals. |
+| `num.js` | Keeping a number in range; one-decimal text. |
 | `pending.js` | Shows a picked option at once, until HA confirms it (a few seconds at most). |
 | `confirm-tap.js` | Two-tap confirm (only washer abort and part resets use it). |
+| `house.js` | The flat's entities that several cards use: rooms, thermostats, person, weather, lock, speaker. Reading a room. |
+| `dial.js` | Thermostat dials: reading a thermostat, temperature colours, ring drawing. |
+| `music.js` | The music player: now playing, cover art, button icons, volume, mute, and the music library window. |
+| `washer.js` | The washer: entities, program and option names, its state, time left. |
+| `vacuum.js` | The robot vacuum: entities, cleaning or not, the robot drawing and its movement. |
 
 Rules:
 - Something used by two cards goes in `src/shared/`. No copying between cards.
@@ -73,6 +82,8 @@ npm run build -- vacuum-panel      builds one card
 npm test               renders every card with fake data and compares with the snapshots
 npm run test:update    accepts the current output as the new snapshots
 node test/run.mjs --shots          also saves screenshots to test/out/
+node test/run.mjs fancy-cards --update --shots --file fancy-cards=H:/www/cards/fancy-cards.js
+                       records snapshots from another copy (e.g. the live file before a move)
 ```
 
 The tests need Chromium for Playwright once: `npx playwright install chromium`.

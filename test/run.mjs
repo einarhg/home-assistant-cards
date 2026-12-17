@@ -12,6 +12,15 @@
 //   node test/run.mjs --file vacuum-panel=/path/to/vacuum-panel.js
 //                                        test another copy of a card (e.g. the one in www/cards)
 //
+// A fixture (test/fixtures/<card>.mjs) exports { tag, scenarios } and may add:
+//   controls   which elements to use (default '[data-a]'): buttons are clicked, lists get another
+//              option picked, sliders are moved, thermostat rings (class "hit") are dragged
+//   time       a fixed clock for every scenario (ISO time); a scenario's own `time` wins
+//   timezone   the browser's time zone, e.g. 'Atlantic/Reykjavik'
+// and each scenario { name, about, states } may add: tag (for files with several cards), config,
+// time, and hass (extra parts of the fake hass object: entities, ws answers, subscribe messages).
+// When a scenario's CSS differs from styles.css.txt, its snapshot shows its own CSS.
+//
 // Needs Chromium for Playwright: npx playwright install chromium
 
 import { chromium } from 'playwright';
@@ -64,11 +73,16 @@ function formatHtml(html) {
 
 const MAP_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="400" height="300" fill="#24324a"/><path d="M40 40h200v120h120v100H40z" fill="#4b6a8f" stroke="#9fb7d6" stroke-width="4"/><circle cx="150" cy="120" r="12" fill="#fff"/></svg>`;
 
+const ART_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300"><rect width="300" height="300" fill="#7c2d12"/><circle cx="150" cy="150" r="90" fill="#f59e0b"/><circle cx="150" cy="150" r="20" fill="#111"/></svg>`;
+
 async function testCard(browser, card) {
   const fixture = (await import(pathToFileURL(join(HERE, 'fixtures', `${card}.mjs`)))).default;
   const cardFile = files[card] || join(ROOT, 'dist', `${card}.js`);
   if (!existsSync(cardFile)) throw new Error(`${cardFile} not found: run npm run build first`);
-  const page = await browser.newPage({ viewport: { width: VIEWPORTS.wide[0], height: VIEWPORTS.wide[1] } });
+  const page = await browser.newPage({
+    viewport: { width: VIEWPORTS.wide[0], height: VIEWPORTS.wide[1] },
+    ...(fixture.timezone ? { timezoneId: fixture.timezone } : {}),
+  });
   const problems = [];
   page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
   page.on('console', (m) => m.type() === 'error' && problems.push(`console error: ${m.text()}`));
@@ -77,6 +91,7 @@ async function testCard(browser, card) {
     if (path === '/harness.html') return route.fulfill({ contentType: 'text/html', body: readFileSync(join(HERE, 'harness.html')) });
     if (path === '/card.js') return route.fulfill({ contentType: 'text/javascript', body: readFileSync(cardFile) });
     if (path.startsWith('/api/image_proxy/')) return route.fulfill({ contentType: 'image/svg+xml', body: MAP_SVG });
+    if (path.startsWith('/api/media_player_proxy/')) return route.fulfill({ contentType: 'image/svg+xml', body: ART_SVG });
     return route.fulfill({ status: 404, body: '' });
   });
   await page.goto(`${ORIGIN}/harness.html`);
@@ -86,20 +101,26 @@ async function testCard(browser, card) {
   let failed = 0;
   let cssSeen = null;
 
+  const controls = fixture.controls || '[data-a]';
+
   for (const sc of fixture.scenarios) {
-    const config = { type: `custom:${fixture.tag}`, ...(sc.config || {}) };
-    const html = await page.evaluate(([t, c, s]) => window.mount(t, c, s), [fixture.tag, config, sc.states]);
+    const tag = sc.tag || fixture.tag;
+    const config = { type: `custom:${tag}`, ...(sc.config || {}) };
+    const extra = sc.hass || {};
+    if (sc.time || fixture.time) await page.clock.setFixedTime(new Date(sc.time || fixture.time));
+    const html = await page.evaluate(([t, c, s, x]) => window.mount(t, c, s, x), [tag, config, sc.states, extra]);
     const { css, text } = formatHtml(html);
     if (cssSeen == null) cssSeen = css;
 
-    const count = await page.evaluate(() => document.body.firstElementChild.shadowRoot.querySelectorAll('[data-a]').length);
+    const count = await page.evaluate((sel) => document.body.firstElementChild.shadowRoot.querySelectorAll(sel).length, controls);
     const clicks = [];
     for (let i = 0; i < count; i++) {
-      const r = await page.evaluate(([t, c, s, n]) => window.clickTest(t, c, s, n), [fixture.tag, config, sc.states, i]);
+      const r = await page.evaluate(([t, c, s, n, sel, x]) => window.clickTest(t, c, s, n, sel, x), [tag, config, sc.states, i, controls, extra]);
       clicks.push(`[${i}] ${r.label}\n  tap 1: ${r.taps[0]}\n  tap 2: ${r.taps[1] || '-'}`);
     }
 
-    const out = `# ${card} / ${sc.name}\n# ${sc.about || ''}\n\n## HTML\n${text}\n## Buttons\n${clicks.join('\n')}\n`;
+    const ownCss = formatCss(css) !== formatCss(cssSeen) ? `\n## CSS\n${formatCss(css)}` : '';
+    const out = `# ${card} / ${sc.name}\n# ${sc.about || ''}\n\n## HTML\n${text}\n## Buttons\n${clicks.join('\n')}\n${ownCss}`;
     const file = join(snapDir, `${sc.name}.txt`);
     if (update || !existsSync(file)) writeFileSync(file, out);
     else if (readFileSync(file, 'utf8') !== out) {
@@ -113,7 +134,7 @@ async function testCard(browser, card) {
       mkdirSync(outDir, { recursive: true });
       for (const [vp, [w, h]] of Object.entries(VIEWPORTS)) {
         await page.setViewportSize({ width: w, height: h });
-        await page.evaluate(([t, c, s]) => window.mount(t, c, s), [fixture.tag, config, sc.states]);
+        await page.evaluate(([t, c, s, x]) => window.mount(t, c, s, x), [tag, config, sc.states, extra]);
         await page.waitForTimeout(150);
         await page.screenshot({ path: join(outDir, `${sc.name}-${vp}.png`), fullPage: true, animations: 'disabled' });
       }

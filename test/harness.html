@@ -13,58 +13,124 @@
     }
   });
 
+  // Stand-in for the Living Room panel's music library (<lr-music-browser>), which HA always has loaded.
+  customElements.define('lr-music-browser', class extends HTMLElement {});
+
   // A fake `hass` object: the states from the test fixture, and service calls recorded instead of sent.
+  // `extra` (a scenario's `hass`) may add: entities (the entity registry), ws (answers to callWS by
+  // message type), subscribe (a message sent once to subscribeMessage, by type).
   window.calls = [];
   window.events = [];
-  window.makeHass = (states) => ({
+  window.makeHass = (states, extra = {}) => ({
     states,
     callService: (domain, service, data) => { window.calls.push(`${domain}.${service} ${JSON.stringify(data)}`); return Promise.resolve(); },
-    callWS: () => Promise.resolve({}),
-    connection: { subscribeMessage: () => Promise.resolve(() => {}) },
+    callWS: (msg) => Promise.resolve((extra.ws || {})[msg.type] || {}),
+    connection: {
+      subscribeMessage: (cb, msg) => {
+        const reply = (extra.subscribe || {})[msg.type];
+        if (reply) setTimeout(() => cb(reply), 0);
+        return Promise.resolve(() => {});
+      },
+    },
     hassUrl: (path) => location.origin + path,
     locale: { language: 'en' },
     language: 'en',
     themes: { darkMode: true },
+    ...(extra.entities ? { entities: extra.entities } : {}),
   });
   window.addEventListener('hass-more-info', (e) => window.events.push(`more-info ${e.detail.entityId}`));
+  window.addEventListener('location-changed', () => window.events.push(`navigate ${location.pathname}`));
+  // confirm() dialogs are recorded; the first is cancelled and the second accepted (see clickTest).
+  window.confirm = (text) => {
+    window.events.push(`confirm "${text}" (${window.confirmAnswer ? 'OK' : 'cancel'})`);
+    return !!window.confirmAnswer;
+  };
 
   const tick = (ms) => new Promise((r) => setTimeout(r, ms));
 
   // Puts a fresh card on the page.
-  window.mount = async (tag, config, states) => {
+  window.mount = async (tag, config, states, extra) => {
     document.body.innerHTML = '';
     window.calls = [];
     window.events = [];
     await customElements.whenDefined(tag);
     const card = document.createElement(tag);
     card.setConfig(config);
-    card.hass = window.makeHass(states);
+    card.hass = window.makeHass(states, extra);
     document.body.appendChild(card);
     await tick(30);
     return card.shadowRoot.innerHTML;
   };
 
+  // A control's label: its data attributes (a, e, v, n first), or its tag and class when it has none.
   const describe = (el) => {
-    const attrs = ['a', 'e', 'v', 'n'].filter((k) => el.dataset[k] != null).map((k) => `data-${k}=${el.dataset[k]}`).join(' ');
+    const keys = ['a', 'e', 'v', 'n'].filter((k) => el.dataset[k] != null);
+    Object.keys(el.dataset).sort().forEach((k) => keys.includes(k) || keys.push(k));
+    const name = (k) => k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
+    let attrs = keys.map((k) => `data-${name(k)}=${el.dataset[k]}`).join(' ');
+    if (!attrs) attrs = el.tagName.toLowerCase() + (el.getAttribute('class') ? '.' + el.getAttribute('class').trim().split(/\s+/).join('.') : '');
+    if (el.classList.contains('hit')) attrs = 'drag ' + attrs;
     return `${attrs} "${el.textContent.replace(/\s+/g, ' ').trim()}"`;
   };
 
-  // Mounts the card, clicks the index-th button (anything with data-a) twice, and says what happened each time.
-  window.clickTest = async (tag, config, states, index) => {
-    await mount(tag, config, states);
+  // Drags along a thermostat ring (an SVG path with class "hit"): from its middle to three quarters along.
+  const drag = (path) => {
+    const len = path.getTotalLength();
+    const at = (f) => {
+      const p = path.getPointAtLength(len * f);
+      const m = path.getScreenCTM();
+      return { clientX: m.a * p.x + m.c * p.y + m.e, clientY: m.b * p.x + m.d * p.y + m.f };
+    };
+    const fire = (type, pt) =>
+      path.dispatchEvent(new PointerEvent(type, { bubbles: true, composed: true, cancelable: true, pointerId: 1, isPrimary: true, ...pt }));
+    fire('pointerdown', at(0.5));
+    fire('pointermove', at(0.75));
+    fire('pointerup', at(0.75));
+  };
+
+  // Uses one control the way a person would: picks another option in a list, moves a slider,
+  // drags a ring, or clicks.
+  const use = (el) => {
+    if (el.tagName === 'SELECT') {
+      const opts = [...el.options].filter((o) => !o.disabled && !o.selected);
+      const opt = opts[opts.length - 1];
+      if (!opt) return 'no option to pick';
+      el.value = opt.value;
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      return `picked ${opt.value}`;
+    }
+    if (el.tagName === 'INPUT' && el.type === 'range') {
+      el.value = '37';
+      el.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      return 'slid to 37';
+    }
+    if (el.classList.contains('hit')) {
+      drag(el);
+      return '';
+    }
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
+    return '';
+  };
+
+  // Mounts the card, uses the index-th control (`selector`, by default anything with data-a) twice,
+  // and says what happened each time.
+  window.clickTest = async (tag, config, states, index, selector = '[data-a]', extra) => {
+    await mount(tag, config, states, extra);
     const root = document.body.firstElementChild.shadowRoot;
-    const label = describe(root.querySelectorAll('[data-a]')[index]);
+    const label = describe(root.querySelectorAll(selector)[index]);
     const taps = [];
     for (let n = 0; n < 2; n++) {
-      const el = root.querySelectorAll('[data-a]')[index];
+      const el = root.querySelectorAll(selector)[index];
       if (!el) { taps.push('button gone'); break; }
       const before = { text: el.textContent.replace(/\s+/g, ' ').trim(), cls: el.getAttribute('class'), status: (root.querySelector('.st') || {}).textContent };
       window.calls = [];
       window.events = [];
-      el.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
+      window.confirmAnswer = n === 1;
+      const how = use(el);
       await tick(20);
-      const after = root.querySelectorAll('[data-a]')[index];
-      const out = [...window.calls.map((c) => `call ${c}`), ...window.events];
+      const after = root.querySelectorAll(selector)[index];
+      const out = [...(how ? [how] : []), ...window.calls.map((c) => `call ${c}`), ...window.events];
       const toast = root.querySelector('.toast.on');
       if (toast) out.push(`toast "${toast.textContent}"`);
       const status = (root.querySelector('.st') || {}).textContent;
@@ -75,6 +141,8 @@
         if (after.getAttribute('class') !== before.cls) out.push(`button class "${after.getAttribute('class')}"`);
       }
       if (root.querySelector('.zoom')) out.push('map enlarged');
+      const lib = document.querySelectorAll('lr-music-browser');
+      if (lib.length) out.push(`music library open (${lib.length}) for ${lib[0].entity}`);
       taps.push(out.join('; ') || 'nothing');
     }
     return { label, taps };

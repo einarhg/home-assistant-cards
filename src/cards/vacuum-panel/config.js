@@ -1,7 +1,7 @@
 // Default config: the entities of the Xiaomi Robot Vacuum 5 Pro (xiaomi_miot integration).
 // Any key can be overridden in the card's YAML; the dashboard uses these as they are.
 
-const P = 'xiaomi_ov21gl_39cb_';
+import { VACUUM_PREFIX as P } from '../../shared/vacuum.js';
 
 /** Set by the 'Vacuum mop phase tracker' automation when the mop phase of a "vacuum, then mop" clean starts. */
 export const MOP_PHASE = 'input_boolean.vacuum_mop_phase';

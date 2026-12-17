@@ -1,0 +1,605 @@
+# overview-panel / laundry-waiting
+# Day: wash done, laundry waiting, washer still on.
+
+## HTML
+<style>[styles.css.txt a23cc9ba]</style>
+<div class="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
+<div class="shade"></div>
+<div class="wrap">
+<div id="s-alert"></div>
+<div class="head" id="s-head">
+<div>
+<div class="greet">Good afternoon, Einar</div>
+<div class="clk">13:05</div>
+<div class="dt">Thursday, December 17</div></div>
+<div class="hr">
+<div class="wxn" data-a="info" data-e="weather.forecast_home">
+<ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>
+<div><b>6°</b><span>Partly cloudy · 42% humidity</span></div></div>
+<div class="chips">
+<div class="chip ">
+<ha-icon icon="mdi:lightbulb-on"></ha-icon>22 lights on</div>
+<div class="chip warn" data-a="lock">
+<ha-icon icon="mdi:lock-open-variant"></ha-icon>Door unlocked · tap to lock</div>
+<div class="chip warn" data-a="emptied">
+<ha-icon icon="mdi:basket-unfill"></ha-icon>Laundry waiting · tap when emptied</div>
+<div class="chip good">
+<ha-icon icon="mdi:account"></ha-icon>Home</div>
+<div class="chip " data-a="guest">
+<ha-icon icon="mdi:account-group-outline"></ha-icon>Guest mode off</div></div></div></div>
+<div class="cols">
+<div class="col">
+<div class="card" id="s-climate">
+<div class="ttl"><span>
+<ha-icon icon="mdi:thermostat"></ha-icon>Climate</span><span>drag a ring to set</span></div>
+<div class="dials">
+<div class="dc ">
+<div class="dn" data-a="info" data-e="climate.living_room_thermostat">Living room</div>
+<div class="dial">
+<svg viewBox="0 0 200 200">
+<circle class="halo" cx="100" cy="100" r="92" fill="rgb(255,200,99)" opacity=".2"></circle>
+<path d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" opacity=".14"></path>
+<path d="M26.46 161.71 A96 96 0 0 1 149.73 17.89" fill="none" stroke="rgb(255,200,99)" stroke-width="13" stroke-linecap="round" style="filter:drop-shadow(0 0 6px rgb(255,200,99))"></path>
+<line x1="34.1" y1="155.3" x2="43.3" y2="147.6" stroke="#fff" stroke-width="2.2" opacity=".35"></line>
+<line x1="16.6" y1="120.8" x2="23.3" y2="119.1" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="15.9" y1="82.1" x2="22.7" y2="83.6" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="32.2" y1="47.1" x2="37.7" y2="51.4" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="62.3" y1="22.7" x2="65.4" y2="29.0" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="100.0" y1="14.0" x2="100.0" y2="26.0" stroke="#fff" stroke-width="2.2" opacity=".35"></line>
+<line x1="137.7" y1="22.7" x2="134.6" y2="29.0" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="167.8" y1="47.1" x2="162.3" y2="51.4" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="184.1" y1="82.1" x2="177.3" y2="83.6" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="183.4" y1="120.8" x2="176.7" y2="119.1" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="165.9" y1="155.3" x2="156.7" y2="147.6" stroke="#fff" stroke-width="2.2" opacity=".35"></line>
+<circle class="mk" cx="142.1" cy="13.7" r="8" fill="#fff" stroke="rgb(255,200,99)" stroke-width="4"></circle>
+<text x="100" y="112" text-anchor="middle" font-size="46" font-weight="200" fill="#fff">22.4
+<tspan font-size="20" dy="-17">°</tspan></text>
+<text class="tg" x="100" y="136" text-anchor="middle" font-size="15" fill="#fff" opacity=".75">target 22.0°</text>
+<path class="hit" data-e="climate.living_room_thermostat" d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" fill="none" stroke="transparent" stroke-width="36" stroke-linecap="round" pointer-events="stroke"></path></svg></div>
+<div class="dctl">
+<button class="rb" data-a="tstep" data-e="climate.living_room_thermostat" data-d="-1" aria-label="Lower">−</button>
+<button class="rb" data-a="tstep" data-e="climate.living_room_thermostat" data-d="1" aria-label="Raise">+</button></div></div>
+<div class="dc ">
+<div class="dn" data-a="info" data-e="climate.bedroom_thermostat">Bedroom</div>
+<div class="dial">
+<svg viewBox="0 0 200 200">
+<path d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" opacity=".14"></path>
+<path d="M26.46 161.71 A96 96 0 0 1 93.47 4.22" fill="none" stroke="rgb(119,221,171)" stroke-width="13" stroke-linecap="round" style="filter:drop-shadow(0 0 6px rgb(119,221,171))"></path>
+<line x1="34.1" y1="155.3" x2="43.3" y2="147.6" stroke="#fff" stroke-width="2.2" opacity=".35"></line>
+<line x1="16.6" y1="120.8" x2="23.3" y2="119.1" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="15.9" y1="82.1" x2="22.7" y2="83.6" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="32.2" y1="47.1" x2="37.7" y2="51.4" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="62.3" y1="22.7" x2="65.4" y2="29.0" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="100.0" y1="14.0" x2="100.0" y2="26.0" stroke="#fff" stroke-width="2.2" opacity=".35"></line>
+<line x1="137.7" y1="22.7" x2="134.6" y2="29.0" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="167.8" y1="47.1" x2="162.3" y2="51.4" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="184.1" y1="82.1" x2="177.3" y2="83.6" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="183.4" y1="120.8" x2="176.7" y2="119.1" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="165.9" y1="155.3" x2="156.7" y2="147.6" stroke="#fff" stroke-width="2.2" opacity=".35"></line>
+<circle class="mk" cx="78.4" cy="6.5" r="8" fill="#fff" stroke="rgb(119,221,171)" stroke-width="4"></circle>
+<text x="100" y="112" text-anchor="middle" font-size="46" font-weight="200" fill="#fff">19.7
+<tspan font-size="20" dy="-17">°</tspan></text>
+<text class="tg" x="100" y="136" text-anchor="middle" font-size="15" fill="#fff" opacity=".75">target 19.0°</text>
+<path class="hit" data-e="climate.bedroom_thermostat" d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" fill="none" stroke="transparent" stroke-width="36" stroke-linecap="round" pointer-events="stroke"></path></svg></div>
+<div class="dctl">
+<button class="rb" data-a="tstep" data-e="climate.bedroom_thermostat" data-d="-1" aria-label="Lower">−</button>
+<button class="rb" data-a="tstep" data-e="climate.bedroom_thermostat" data-d="1" aria-label="Raise">+</button></div></div>
+<div class="dc ">
+<div class="dn" data-a="info" data-e="climate.office_office_thermostat">Office</div>
+<div class="dial">
+<svg viewBox="0 0 200 200">
+<path d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" opacity=".14"></path>
+<path d="M26.46 161.71 A96 96 0 0 1 134.09 10.26" fill="none" stroke="rgb(231,211,114)" stroke-width="13" stroke-linecap="round" style="filter:drop-shadow(0 0 6px rgb(231,211,114))"></path>
+<line x1="34.1" y1="155.3" x2="43.3" y2="147.6" stroke="#fff" stroke-width="2.2" opacity=".35"></line>
+<line x1="16.6" y1="120.8" x2="23.3" y2="119.1" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="15.9" y1="82.1" x2="22.7" y2="83.6" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="32.2" y1="47.1" x2="37.7" y2="51.4" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="62.3" y1="22.7" x2="65.4" y2="29.0" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="100.0" y1="14.0" x2="100.0" y2="26.0" stroke="#fff" stroke-width="2.2" opacity=".35"></line>
+<line x1="137.7" y1="22.7" x2="134.6" y2="29.0" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="167.8" y1="47.1" x2="162.3" y2="51.4" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="184.1" y1="82.1" x2="177.3" y2="83.6" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="183.4" y1="120.8" x2="176.7" y2="119.1" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="165.9" y1="155.3" x2="156.7" y2="147.6" stroke="#fff" stroke-width="2.2" opacity=".35"></line>
+<circle class="mk" cx="78.4" cy="6.5" r="8" fill="#fff" stroke="rgb(231,211,114)" stroke-width="4"></circle>
+<text x="100" y="112" text-anchor="middle" font-size="46" font-weight="200" fill="#fff">21.6
+<tspan font-size="20" dy="-17">°</tspan></text>
+<text class="tg" x="100" y="136" text-anchor="middle" font-size="15" fill="#fff" opacity=".75">target 19.0°</text>
+<path class="hit" data-e="climate.office_office_thermostat" d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" fill="none" stroke="transparent" stroke-width="36" stroke-linecap="round" pointer-events="stroke"></path></svg></div>
+<div class="dctl">
+<button class="rb" data-a="tstep" data-e="climate.office_office_thermostat" data-d="-1" aria-label="Lower">−</button>
+<button class="rb" data-a="tstep" data-e="climate.office_office_thermostat" data-d="1" aria-label="Raise">+</button></div></div>
+<div class="dc ">
+<div class="dn" data-a="info" data-e="climate.bathroom_bathroom_thermostat">Bathroom</div>
+<div class="dial">
+<svg viewBox="0 0 200 200">
+<path d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" opacity=".14"></path>
+<path d="M26.46 161.71 A96 96 0 1 1 186.06 57.47" fill="none" stroke="rgb(255,140,77)" stroke-width="13" stroke-linecap="round" style="filter:drop-shadow(0 0 6px rgb(255,140,77))"></path>
+<line x1="34.1" y1="155.3" x2="43.3" y2="147.6" stroke="#fff" stroke-width="2.2" opacity=".35"></line>
+<line x1="16.6" y1="120.8" x2="23.3" y2="119.1" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="15.9" y1="82.1" x2="22.7" y2="83.6" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="32.2" y1="47.1" x2="37.7" y2="51.4" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="62.3" y1="22.7" x2="65.4" y2="29.0" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="100.0" y1="14.0" x2="100.0" y2="26.0" stroke="#fff" stroke-width="2.2" opacity=".35"></line>
+<line x1="137.7" y1="22.7" x2="134.6" y2="29.0" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="167.8" y1="47.1" x2="162.3" y2="51.4" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="184.1" y1="82.1" x2="177.3" y2="83.6" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="183.4" y1="120.8" x2="176.7" y2="119.1" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="165.9" y1="155.3" x2="156.7" y2="147.6" stroke="#fff" stroke-width="2.2" opacity=".35"></line>
+<circle class="mk" cx="142.1" cy="13.7" r="8" fill="#fff" stroke="rgb(255,140,77)" stroke-width="4"></circle>
+<text x="100" y="112" text-anchor="middle" font-size="46" font-weight="200" fill="#fff">24.9
+<tspan font-size="20" dy="-17">°</tspan></text>
+<text class="tg" x="100" y="136" text-anchor="middle" font-size="15" fill="#fff" opacity=".75">target 22.0°</text>
+<path class="hit" data-e="climate.bathroom_bathroom_thermostat" d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" fill="none" stroke="transparent" stroke-width="36" stroke-linecap="round" pointer-events="stroke"></path></svg></div>
+<div class="dctl">
+<button class="rb" data-a="tstep" data-e="climate.bathroom_bathroom_thermostat" data-d="-1" aria-label="Lower">−</button>
+<button class="rb" data-a="tstep" data-e="climate.bathroom_bathroom_thermostat" data-d="1" aria-label="Raise">+</button></div></div></div></div>
+<div class="card" id="s-rooms">
+<div class="ttl"><span>
+<ha-icon icon="mdi:floor-plan"></ha-icon>Rooms</span><span>tap to toggle lights</span></div>
+<div class="rooms">
+<div class="rt on" style="--g:rgb(255,182,74)" data-a="light" data-e="light.living_room" role="button">
+<div class="ic">
+<ha-icon icon="mdi:sofa"></ha-icon></div>
+<svg viewBox="0 0 64 64" class="bulb">
+<circle cx="32" cy="27" r="27" fill="rgb(255,182,74)" opacity="0.29"></circle>
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="rgb(255,182,74)" style="filter:drop-shadow(0 0 6px rgb(255,182,74))" stroke="#fff" stroke-width="2.4" opacity="1"></path>
+<rect x="23" y="52" width="18" height="4" rx="2" fill="#fff" opacity=".5"></rect>
+<rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".5"></rect></svg>
+<div class="rn">Living room</div>
+<div class="rm"><span>22.4°</span><span>39%</span><span>16/16 on</span></div></div>
+<div class="rt on" style="--g:rgb(255,161,40)" data-a="light" data-e="light.kitchen" role="button">
+<div class="ic">
+<ha-icon icon="mdi:silverware-fork-knife"></ha-icon></div>
+<svg viewBox="0 0 64 64" class="bulb">
+<circle cx="32" cy="27" r="27" fill="rgb(255,161,40)" opacity="0.29"></circle>
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="rgb(255,161,40)" style="filter:drop-shadow(0 0 6px rgb(255,161,40))" stroke="#fff" stroke-width="2.4" opacity="1"></path>
+<rect x="23" y="52" width="18" height="4" rx="2" fill="#fff" opacity=".5"></rect>
+<rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".5"></rect></svg>
+<div class="rn">Kitchen</div>
+<div class="rm"><span>23.4°</span><span>33%</span><span>6/6 on</span></div></div>
+<div class="rt " style="--g:#ffc861" data-a="light" data-e="light.bedroom" role="button">
+<div class="ic">
+<ha-icon icon="mdi:bed"></ha-icon></div>
+<svg viewBox="0 0 64 64" class="bulb">
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="none" stroke="#fff" stroke-width="2.4" opacity="0.45"></path>
+<rect x="23" y="52" width="18" height="4" rx="2" fill="#fff" opacity=".5"></rect>
+<rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".5"></rect></svg>
+<div class="rn">Bedroom</div>
+<div class="rm"><span>19.7°</span><span>42%</span><span>0/3 on</span></div></div>
+<div class="rt " style="--g:#ffc861" data-a="light" data-e="light.office" role="button">
+<div class="ic">
+<ha-icon icon="mdi:desk"></ha-icon></div>
+<svg viewBox="0 0 64 64" class="bulb">
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="none" stroke="#fff" stroke-width="2.4" opacity="0.45"></path>
+<rect x="23" y="52" width="18" height="4" rx="2" fill="#fff" opacity=".5"></rect>
+<rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".5"></rect></svg>
+<div class="rn">Office</div>
+<div class="rm"><span>21.6°</span><span>0/4 on</span></div></div>
+<div class="rt " style="--g:#ffc861" data-a="light" data-e="light.bathroom" role="button">
+<div class="ic">
+<ha-icon icon="mdi:shower"></ha-icon></div>
+<svg viewBox="0 0 64 64" class="bulb">
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="none" stroke="#fff" stroke-width="2.4" opacity="0.45"></path>
+<rect x="23" y="52" width="18" height="4" rx="2" fill="#fff" opacity=".5"></rect>
+<rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".5"></rect></svg>
+<div class="rn">Bathroom</div>
+<div class="rm"><span>24.9°</span><span>0/3 on</span></div></div>
+<div class="rt " style="--g:#ffc861" data-a="light" data-e="light.entry" role="button">
+<div class="ic">
+<ha-icon icon="mdi:door"></ha-icon></div>
+<svg viewBox="0 0 64 64" class="bulb">
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="none" stroke="#fff" stroke-width="2.4" opacity="0.45"></path>
+<rect x="23" y="52" width="18" height="4" rx="2" fill="#fff" opacity=".5"></rect>
+<rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".5"></rect></svg>
+<div class="rn">Entry</div>
+<div class="rm"><span>0/3 on</span></div></div></div></div>
+<div class="pair">
+<div class="card" id="s-laundry">
+<div class="ttl"><span>
+<ha-icon icon="mdi:washing-machine"></ha-icon>Laundry</span><span>3 cycles</span></div>
+<div class="wtop">
+<svg class="wm" viewBox="0 0 100 120">
+<rect x="6" y="4" width="88" height="112" rx="13" fill="rgba(255,255,255,.1)" stroke="rgba(255,255,255,.4)" stroke-width="2"></rect>
+<line x1="6" y1="28" x2="94" y2="28" stroke="rgba(255,255,255,.3)" stroke-width="1.5"></line>
+<circle cx="20" cy="16" r="4" fill="#4ade80"></circle>
+<rect x="36" y="10" width="44" height="12" rx="3" fill="rgba(0,0,0,.4)"></rect>
+<text x="58" y="19.5" text-anchor="middle" font-size="8" font-family="ui-monospace,Menlo,monospace" font-weight="700" fill="#4ade80">FINISH</text>
+<circle cx="50" cy="72" r="32" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="4"></circle>
+<circle cx="50" cy="72" r="26" fill="rgba(8,16,40,.65)"></circle>
+<g class="drum ">
+<ellipse cx="63.0" cy="72.0" rx="8" ry="5" transform="rotate(40 63.0 72.0)" fill="#ef6f8e" opacity=".9"></ellipse>
+<ellipse cx="54.0" cy="84.4" rx="8" ry="5" transform="rotate(112 54.0 84.4)" fill="#6fa8ef" opacity=".9"></ellipse>
+<ellipse cx="39.5" cy="79.6" rx="8" ry="5" transform="rotate(184 39.5 79.6)" fill="#f2c14e" opacity=".9"></ellipse>
+<ellipse cx="39.5" cy="64.4" rx="8" ry="5" transform="rotate(256 39.5 64.4)" fill="#8be0a4" opacity=".9"></ellipse>
+<ellipse cx="54.0" cy="59.6" rx="8" ry="5" transform="rotate(328 54.0 59.6)" fill="#c28bf2" opacity=".9"></ellipse></g>
+<path d="M39 72 l8 8 l15 -16" fill="none" stroke="#86efac" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
+<ellipse cx="40" cy="58" rx="10" ry="5" transform="rotate(-35 40 58)" fill="#fff" opacity=".14"></ellipse></svg>
+<div class="vt" data-a="info" data-e="sensor.laundry_room_siemens_washer_operation_state">
+<div class="big" style="color:#4ade80">Finished</div>
+<div class="sub" style="white-space:normal">Wool</div></div></div>
+<div class="ban">
+<ha-icon icon="mdi:basket-unfill"></ha-icon>
+<div><b>Laundry waiting</b>Clean clothes are still in the drum</div>
+<button data-a="emptied">Mark emptied</button></div><span class="fl">Program</span>
+<div class="selw">
+<select data-sel="select.laundry_room_siemens_washer_selected_program">
+<option value="laundrycare_washer_program_automatic30_auto30_auto30">Auto 30°</option>
+<option value="laundrycare_washer_program_cotton_cotton_cotton">Cotton</option>
+<option value="laundrycare_washer_program_darkwash_darkwash_darkwash">Dark wash</option>
+<option value="laundrycare_washer_program_delicatessilk_delicatessilk_delicatessilk">Delicates / Silk</option>
+<option value="laundrycare_washer_program_delicatessilk_delicatessilk_delicatessilkmp">Delicates / Silk (alt)</option>
+<option value="laundrycare_washer_program_drumclean_drumclean70_drumclean70">Drum clean 70°</option>
+<option value="laundrycare_washer_program_easycare_easycare_easycare">Easy care</option>
+<option value="laundrycare_washer_program_labeleu19_labeleu19_eco4060">Eco 40-60</option>
+<option value="laundrycare_washer_program_mix_mix_mix">Mix</option>
+<option value="laundrycare_washer_program_rinse_rinse_rinse">Rinse</option>
+<option value="laundrycare_washer_program_sensitive_sensitive_sensitive">Sensitive</option>
+<option value="laundrycare_washer_program_shirtsblouses_shirtsblouses_shirtsblouses">Shirts / Blouses</option>
+<option value="laundrycare_washer_program_spin_spin_spindrain">Spin / Drain</option>
+<option value="laundrycare_washer_program_shirtsblouses_sportfitness_sportfitness">Sportswear</option>
+<option value="laundrycare_washer_program_steaming_steaming_steaming">Steam</option>
+<option value="laundrycare_washer_program_super153045_super1530_super1530">Super 15-45 min</option>
+<option value="laundrycare_washer_program_waterproofidos_waterproofidos_waterproofidos">Waterproof</option>
+<option value="laundrycare_washer_program_wool_wool_wool" selected="">Wool</option></select>
+<ha-icon icon="mdi:chevron-down"></ha-icon></div>
+<div class="grid2">
+<div><span class="fl">Temperature</span>
+<div class="selw">
+<select data-sel="select.laundry_room_siemens_washer_washing_temperature">
+<option value="cold">Cold</option>
+<option value="gc20">20°C</option>
+<option value="gc30">30°C</option>
+<option value="gc40" selected="">40°C</option></select>
+<ha-icon icon="mdi:chevron-down"></ha-icon></div></div>
+<div><span class="fl">Spin</span>
+<div class="selw">
+<select data-sel="select.laundry_room_siemens_washer_spin_speed">
+<option value="" selected="" disabled="">Choose</option>
+<option value="rpm400">400 rpm</option>
+<option value="rpm600">600 rpm</option>
+<option value="rpm700">700 rpm</option>
+<option value="rpm800">800 rpm</option></select>
+<ha-icon icon="mdi:chevron-down"></ha-icon></div></div></div><span class="fl" style="margin-bottom:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">&nbsp;</span>
+<div class="wctl">
+<button class="rb on" data-a="wpower" title="Power">
+<ha-icon icon="mdi:power"></ha-icon></button>
+<button class="rb go dis" data-a="wbtn" data-e="button.laundry_room_siemens_washer_start" title="Start">
+<ha-icon icon="mdi:play"></ha-icon></button>
+<button class="rb dis" data-a="wbtn" data-e="button.laundry_room_siemens_washer_pause" title="Pause">
+<ha-icon icon="mdi:pause"></ha-icon></button>
+<button class="rb stop dis " data-a="wabort" title="Abort">
+<ha-icon icon="mdi:stop"></ha-icon></button></div></div>
+<div class="card" id="s-security">
+<div class="ttl"><span>
+<ha-icon icon="mdi:shield-home"></ha-icon>Home &amp; security</span></div>
+<button class="lockb un" data-a="lock">
+<ha-icon icon="mdi:lock-open-variant"></ha-icon>
+<div><b>Unlocked</b><span>Tap to lock</span></div></button>
+<div class="grid2" style="margin-top:calc(var(--u)*1.4)">
+<div class="st " data-a="info" data-e="binary_sensor.door_sensor_contact">
+<ha-icon icon="mdi:door-closed"></ha-icon>
+<div><b>Closed</b>Front door</div></div>
+<div class="st " data-a="info" data-e="binary_sensor.smoke_detector_smoke">
+<ha-icon icon="mdi:smoke-detector-variant"></ha-icon>
+<div><b>Clear</b>Smoke</div></div></div>
+<div class="cur">
+<ha-icon icon="mdi:curtains"></ha-icon>
+<div class="cn" data-a="info" data-e="cover.aqara_curtain_driver_e1">Curtain<small>Open</small></div>
+<button class="rb" data-a="cover" data-s="open_cover" data-e="cover.aqara_curtain_driver_e1" aria-label="Open">
+<ha-icon icon="mdi:arrow-expand-horizontal"></ha-icon></button>
+<button class="rb" data-a="cover" data-s="stop_cover" data-e="cover.aqara_curtain_driver_e1" aria-label="Stop">
+<ha-icon icon="mdi:pause"></ha-icon></button>
+<button class="rb" data-a="cover" data-s="close_cover" data-e="cover.aqara_curtain_driver_e1" aria-label="Close">
+<ha-icon icon="mdi:arrow-collapse-horizontal"></ha-icon></button></div>
+<div class="cur">
+<ha-icon icon="mdi:curtains"></ha-icon>
+<div class="cn" data-a="info" data-e="cover.aqara_curtain_driver_e1_2">Curtain 2<small>Open</small></div>
+<button class="rb" data-a="cover" data-s="open_cover" data-e="cover.aqara_curtain_driver_e1_2" aria-label="Open">
+<ha-icon icon="mdi:arrow-expand-horizontal"></ha-icon></button>
+<button class="rb" data-a="cover" data-s="stop_cover" data-e="cover.aqara_curtain_driver_e1_2" aria-label="Stop">
+<ha-icon icon="mdi:pause"></ha-icon></button>
+<button class="rb" data-a="cover" data-s="close_cover" data-e="cover.aqara_curtain_driver_e1_2" aria-label="Close">
+<ha-icon icon="mdi:arrow-collapse-horizontal"></ha-icon></button></div></div></div>
+<div class="card" id="s-history">
+<div class="ttl"><span>
+<ha-icon icon="mdi:chart-line"></ha-icon>Temperatures · last 24 h</span></div>
+<div class="msg">No history yet</div>
+<div class="leg"><span data-a="info" data-e="sensor.living_room_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#fb923c"></i>Living room <b>22.4°</b></span><span data-a="info" data-e="sensor.bedroom_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#c084fc"></i>Bedroom <b>19.7°</b></span><span data-a="info" data-e="sensor.kitchen_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#4ade80"></i>Kitchen <b>23.4°</b></span><span data-a="info" data-e="sensor.outside_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#60a5fa"></i>Outside <b>6.3°</b></span></div></div></div>
+<div class="col">
+<div class="card" id="s-actions">
+<div class="ttl"><span>
+<ha-icon icon="mdi:gesture-tap-button"></ha-icon>Quick actions</span></div>
+<div class="grid2">
+<button class="abtn " style="--ac:#818cf8" data-a="script" data-e="script.goodnight" data-n="Goodnight" data-c="0">
+<ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
+<button class="abtn " style="--ac:#c084fc" data-a="script" data-e="script.goodnight_in_bed" data-n="Goodnight in bed" data-c="0">
+<ha-icon icon="mdi:bed"></ha-icon>Goodnight in bed</button>
+<button class="abtn " style="--ac:#f87171" data-a="script" data-e="script.new_script" data-n="All off" data-c="1">
+<ha-icon icon="mdi:power"></ha-icon>All off</button>
+<button class="abtn " style="--ac:#fbbf24" data-a="script" data-e="script.open_downstairs_door" data-n="Open downstairs door" data-c="1">
+<ha-icon icon="mdi:door-open"></ha-icon>Open downstairs door</button></div></div>
+<div class="card" id="s-vacuum">
+<div class="ttl"><span>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon>Robot vacuum</span>
+<button class="lnk" data-a="nav" data-p="/vacuum-map/vacuum">Open</button></div>
+<div class="vac">
+<svg class="bot " viewBox="0 0 64 64" data-a="info" data-e="vacuum.xiaomi_ov21gl_39cb_robot_cleaner">
+<circle cx="32" cy="34" r="30" fill="#4ade80" opacity=".14"></circle>
+<g class="b">
+<circle cx="32" cy="32" r="22" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"></circle>
+<circle cx="32" cy="32" r="15" fill="#1e293b"></circle>
+<g class="br">
+<line x1="32" y1="32" x2="45.0" y2="32.0" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"></line>
+<line x1="32" y1="32" x2="25.5" y2="43.3" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"></line>
+<line x1="32" y1="32" x2="25.5" y2="20.7" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"></line></g>
+<circle cx="32" cy="32" r="4" fill="#4ade80"></circle>
+<rect x="27" y="12" width="10" height="4" rx="2" fill="#64748b"></rect></g></svg>
+<div class="vt" data-a="info" data-e="vacuum.xiaomi_ov21gl_39cb_robot_cleaner">
+<div class="big" style="color:#4ade80">Charged</div>
+<div class="sub">100% battery</div></div>
+<button class="pb go" data-a="vgo">
+<ha-icon icon="mdi:play"></ha-icon>Start cleanup</button></div></div>
+<div class="card mus" id="s-music">
+<div class="artbg" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.emergency_2?token=test')"></div>
+<div class="ttl" style="position:relative"><span>
+<ha-icon icon="mdi:music"></ha-icon>Living room music</span>
+<button class="lnk" data-a="nav" data-p="/living-room/music">Panel</button></div>
+<div class="mrow">
+<div class="art" data-a="lib">
+<img src="http://cards.test/api/media_player_proxy/media_player.emergency_2?token=test" alt=""></div>
+<div class="vt" data-a="info" data-e="media_player.emergency_2">
+<div class="big">Nothing playing</div>
+<div class="sub">Pick a playlist, station or album</div></div>
+<button class="libb" data-a="lib">
+<ha-icon icon="mdi:music-box-multiple"></ha-icon>Choose music</button></div>
+<div class="mctl">
+<button class="rb" data-a="mp" data-s="media_previous_track" aria-label="Previous">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<path class="f" d="M18 19 9 12l9-7v14Z"></path>
+<path d="M6 5v14"></path></svg></button>
+<button class="rb big" data-a="mp" data-s="media_play_pause" aria-label="Play or pause">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<path class="f" d="M8.5 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L10 4.64a1 1 0 0 0-1.5.86Z"></path></svg></button>
+<button class="rb" data-a="mp" data-s="media_next_track" aria-label="Next">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<path class="f" d="m6 5 9 7-9 7V5Z"></path>
+<path d="M18 5v14"></path></svg></button>
+<div class="vol">
+<button class="rb" data-a="mute" aria-label="Mute">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
+<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
+<input class="sl vsl" type="range" min="0" max="100" step="1" value="100" style="--p:100%" aria-label="Volume"></div></div></div>
+<div class="card" id="s-weather">
+<div class="ttl"><span>
+<ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>Weather</span></div>
+<div class="wnow" data-a="info" data-e="weather.forecast_home">
+<ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>
+<div><b>6.3°</b><span>Partly cloudy outside</span><small>Wind 6 m/s · Humidity 42%</small></div></div></div>
+<div class="card" id="s-health">
+<div class="ttl"><span>
+<ha-icon icon="mdi:heart-pulse"></ha-icon>Home health</span></div>
+<div class="hl ">
+<ha-icon icon="mdi:lightbulb-group"></ha-icon><span><b>22</b> lights on</span></div>
+<div class="hl ">
+<ha-icon icon="mdi:toggle-switch"></ha-icon><span><b>2</b> switches on</span></div>
+<div class="hl ">
+<ha-icon icon="mdi:robot"></ha-icon><span><b>3</b> of 4 automations active</span></div>
+<div class="hl warn">
+<ha-icon icon="mdi:package-up"></ha-icon><span><b>1</b> updates pending</span></div>
+<div class="hl ">
+<ha-icon icon="mdi:lan-disconnect"></ha-icon><span><b>6</b> entities unavailable</span></div>
+<div class="hl warn">
+<ha-icon icon="mdi:battery-alert"></ha-icon><span><b>Low battery:</b> Bathroom radiator Battery (20%), Bathroom radiator (low), Outside temp hum sensor (low)</span></div>
+<div class="hl warn">
+<ha-icon icon="mdi:lock-open-variant"></ha-icon><span>Smart lock is <b>unlocked</b></span></div>
+<div class="hl ">
+<ha-icon icon="mdi:smoke-detector-variant"></ha-icon><span>No smoke detected</span></div></div></div></div></div>
+<div class="toast"></div>
+
+## Buttons
+[0] data-a=info data-e=weather.forecast_home "6°Partly cloudy · 42% humidity"
+  tap 1: more-info weather.forecast_home
+  tap 2: more-info weather.forecast_home
+[1] data-a=lock "Door unlocked · tap to lock"
+  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Locking…"
+  tap 2: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Locking…"
+[2] data-a=emptied "Laundry waiting · tap when emptied"
+  tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.laundry_waiting"}; toast "Marked as emptied"
+  tap 2: call input_boolean.turn_off {"entity_id":"input_boolean.laundry_waiting"}; toast "Marked as emptied"
+[3] data-a=guest "Guest mode off"
+  tap 1: call input_boolean.toggle {"entity_id":"input_boolean.guest_mode"}; toast "Guest mode switched"
+  tap 2: call input_boolean.toggle {"entity_id":"input_boolean.guest_mode"}; toast "Guest mode switched"
+[4] data-a=info data-e=climate.living_room_thermostat "Living room"
+  tap 1: more-info climate.living_room_thermostat
+  tap 2: more-info climate.living_room_thermostat
+[5] drag data-e=climate.living_room_thermostat ""
+  tap 1: call climate.set_temperature {"entity_id":"climate.living_room_thermostat","temperature":25}
+  tap 2: call climate.set_temperature {"entity_id":"climate.living_room_thermostat","temperature":25}
+[6] data-a=tstep data-e=climate.living_room_thermostat data-d=-1 "−"
+  tap 1: call climate.set_temperature {"entity_id":"climate.living_room_thermostat","temperature":21.5}
+  tap 2: call climate.set_temperature {"entity_id":"climate.living_room_thermostat","temperature":21}
+[7] data-a=tstep data-e=climate.living_room_thermostat data-d=1 "+"
+  tap 1: call climate.set_temperature {"entity_id":"climate.living_room_thermostat","temperature":22.5}
+  tap 2: call climate.set_temperature {"entity_id":"climate.living_room_thermostat","temperature":23}
+[8] data-a=info data-e=climate.bedroom_thermostat "Bedroom"
+  tap 1: more-info climate.bedroom_thermostat
+  tap 2: more-info climate.bedroom_thermostat
+[9] drag data-e=climate.bedroom_thermostat ""
+  tap 1: call climate.set_temperature {"entity_id":"climate.bedroom_thermostat","temperature":25}
+  tap 2: call climate.set_temperature {"entity_id":"climate.bedroom_thermostat","temperature":25}
+[10] data-a=tstep data-e=climate.bedroom_thermostat data-d=-1 "−"
+  tap 1: call climate.set_temperature {"entity_id":"climate.bedroom_thermostat","temperature":18.5}
+  tap 2: call climate.set_temperature {"entity_id":"climate.bedroom_thermostat","temperature":18}
+[11] data-a=tstep data-e=climate.bedroom_thermostat data-d=1 "+"
+  tap 1: call climate.set_temperature {"entity_id":"climate.bedroom_thermostat","temperature":19.5}
+  tap 2: call climate.set_temperature {"entity_id":"climate.bedroom_thermostat","temperature":20}
+[12] data-a=info data-e=climate.office_office_thermostat "Office"
+  tap 1: more-info climate.office_office_thermostat
+  tap 2: more-info climate.office_office_thermostat
+[13] drag data-e=climate.office_office_thermostat ""
+  tap 1: call climate.set_temperature {"entity_id":"climate.office_office_thermostat","temperature":25}
+  tap 2: call climate.set_temperature {"entity_id":"climate.office_office_thermostat","temperature":25}
+[14] data-a=tstep data-e=climate.office_office_thermostat data-d=-1 "−"
+  tap 1: call climate.set_temperature {"entity_id":"climate.office_office_thermostat","temperature":18.5}
+  tap 2: call climate.set_temperature {"entity_id":"climate.office_office_thermostat","temperature":18}
+[15] data-a=tstep data-e=climate.office_office_thermostat data-d=1 "+"
+  tap 1: call climate.set_temperature {"entity_id":"climate.office_office_thermostat","temperature":19.5}
+  tap 2: call climate.set_temperature {"entity_id":"climate.office_office_thermostat","temperature":20}
+[16] data-a=info data-e=climate.bathroom_bathroom_thermostat "Bathroom"
+  tap 1: more-info climate.bathroom_bathroom_thermostat
+  tap 2: more-info climate.bathroom_bathroom_thermostat
+[17] drag data-e=climate.bathroom_bathroom_thermostat ""
+  tap 1: call climate.set_temperature {"entity_id":"climate.bathroom_bathroom_thermostat","temperature":25}
+  tap 2: call climate.set_temperature {"entity_id":"climate.bathroom_bathroom_thermostat","temperature":25}
+[18] data-a=tstep data-e=climate.bathroom_bathroom_thermostat data-d=-1 "−"
+  tap 1: call climate.set_temperature {"entity_id":"climate.bathroom_bathroom_thermostat","temperature":21.5}
+  tap 2: call climate.set_temperature {"entity_id":"climate.bathroom_bathroom_thermostat","temperature":21}
+[19] data-a=tstep data-e=climate.bathroom_bathroom_thermostat data-d=1 "+"
+  tap 1: call climate.set_temperature {"entity_id":"climate.bathroom_bathroom_thermostat","temperature":22.5}
+  tap 2: call climate.set_temperature {"entity_id":"climate.bathroom_bathroom_thermostat","temperature":23}
+[20] data-a=light data-e=light.living_room "Living room 22.4°39%16/16 on"
+  tap 1: call light.toggle {"entity_id":"light.living_room"}
+  tap 2: call light.toggle {"entity_id":"light.living_room"}
+[21] data-a=light data-e=light.kitchen "Kitchen 23.4°33%6/6 on"
+  tap 1: call light.toggle {"entity_id":"light.kitchen"}
+  tap 2: call light.toggle {"entity_id":"light.kitchen"}
+[22] data-a=light data-e=light.bedroom "Bedroom 19.7°42%0/3 on"
+  tap 1: call light.toggle {"entity_id":"light.bedroom"}
+  tap 2: call light.toggle {"entity_id":"light.bedroom"}
+[23] data-a=light data-e=light.office "Office 21.6°0/4 on"
+  tap 1: call light.toggle {"entity_id":"light.office"}
+  tap 2: call light.toggle {"entity_id":"light.office"}
+[24] data-a=light data-e=light.bathroom "Bathroom 24.9°0/3 on"
+  tap 1: call light.toggle {"entity_id":"light.bathroom"}
+  tap 2: call light.toggle {"entity_id":"light.bathroom"}
+[25] data-a=light data-e=light.entry "Entry 0/3 on"
+  tap 1: call light.toggle {"entity_id":"light.entry"}
+  tap 2: call light.toggle {"entity_id":"light.entry"}
+[26] data-a=info data-e=sensor.laundry_room_siemens_washer_operation_state "FinishedWool"
+  tap 1: more-info sensor.laundry_room_siemens_washer_operation_state
+  tap 2: more-info sensor.laundry_room_siemens_washer_operation_state
+[27] data-a=emptied "Mark emptied"
+  tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.laundry_waiting"}; toast "Marked as emptied"
+  tap 2: call input_boolean.turn_off {"entity_id":"input_boolean.laundry_waiting"}; toast "Marked as emptied"
+[28] data-sel=select.laundry_room_siemens_washer_selected_program "Auto 30°CottonDark washDelicates / SilkDelicates / Silk (alt)Drum clean 70°Easy careEco 40-60MixRinseSensitiveShirts / BlousesSpin / DrainSportswearSteamSuper 15-45 minWaterproofWool"
+  tap 1: picked laundrycare_washer_program_waterproofidos_waterproofidos_waterproofidos; call select.select_option {"entity_id":"select.laundry_room_siemens_washer_selected_program","option":"laundrycare_washer_program_waterproofidos_waterproofidos_waterproofidos"}
+  tap 2: picked laundrycare_washer_program_wool_wool_wool; call select.select_option {"entity_id":"select.laundry_room_siemens_washer_selected_program","option":"laundrycare_washer_program_wool_wool_wool"}
+[29] data-sel=select.laundry_room_siemens_washer_washing_temperature "Cold20°C30°C40°C"
+  tap 1: picked gc30; call select.select_option {"entity_id":"select.laundry_room_siemens_washer_washing_temperature","option":"gc30"}
+  tap 2: picked gc40; call select.select_option {"entity_id":"select.laundry_room_siemens_washer_washing_temperature","option":"gc40"}
+[30] data-sel=select.laundry_room_siemens_washer_spin_speed "Choose400 rpm600 rpm700 rpm800 rpm"
+  tap 1: picked rpm800; call select.select_option {"entity_id":"select.laundry_room_siemens_washer_spin_speed","option":"rpm800"}
+  tap 2: picked rpm700; call select.select_option {"entity_id":"select.laundry_room_siemens_washer_spin_speed","option":"rpm700"}
+[31] data-a=wpower ""
+  tap 1: call switch.toggle {"entity_id":"switch.laundry_room_siemens_washer_power"}
+  tap 2: call switch.toggle {"entity_id":"switch.laundry_room_siemens_washer_power"}
+[32] data-a=wbtn data-e=button.laundry_room_siemens_washer_start ""
+  tap 1: call button.press {"entity_id":"button.laundry_room_siemens_washer_start"}
+  tap 2: call button.press {"entity_id":"button.laundry_room_siemens_washer_start"}
+[33] data-a=wbtn data-e=button.laundry_room_siemens_washer_pause ""
+  tap 1: call button.press {"entity_id":"button.laundry_room_siemens_washer_pause"}
+  tap 2: call button.press {"entity_id":"button.laundry_room_siemens_washer_pause"}
+[34] data-a=wabort ""
+  tap 1: button class "rb stop dis arm"
+  tap 2: call button.press {"entity_id":"button.laundry_room_siemens_washer_abort"}; button class "rb stop dis "
+[35] data-a=lock "UnlockedTap to lock"
+  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Locking…"
+  tap 2: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Locking…"
+[36] data-a=info data-e=binary_sensor.door_sensor_contact "ClosedFront door"
+  tap 1: more-info binary_sensor.door_sensor_contact
+  tap 2: more-info binary_sensor.door_sensor_contact
+[37] data-a=info data-e=binary_sensor.smoke_detector_smoke "ClearSmoke"
+  tap 1: more-info binary_sensor.smoke_detector_smoke
+  tap 2: more-info binary_sensor.smoke_detector_smoke
+[38] data-a=info data-e=cover.aqara_curtain_driver_e1 "CurtainOpen"
+  tap 1: more-info cover.aqara_curtain_driver_e1
+  tap 2: more-info cover.aqara_curtain_driver_e1
+[39] data-a=cover data-e=cover.aqara_curtain_driver_e1 data-s=open_cover ""
+  tap 1: call cover.open_cover {"entity_id":"cover.aqara_curtain_driver_e1"}
+  tap 2: call cover.open_cover {"entity_id":"cover.aqara_curtain_driver_e1"}
+[40] data-a=cover data-e=cover.aqara_curtain_driver_e1 data-s=stop_cover ""
+  tap 1: call cover.stop_cover {"entity_id":"cover.aqara_curtain_driver_e1"}
+  tap 2: call cover.stop_cover {"entity_id":"cover.aqara_curtain_driver_e1"}
+[41] data-a=cover data-e=cover.aqara_curtain_driver_e1 data-s=close_cover ""
+  tap 1: call cover.close_cover {"entity_id":"cover.aqara_curtain_driver_e1"}
+  tap 2: call cover.close_cover {"entity_id":"cover.aqara_curtain_driver_e1"}
+[42] data-a=info data-e=cover.aqara_curtain_driver_e1_2 "Curtain 2Open"
+  tap 1: more-info cover.aqara_curtain_driver_e1_2
+  tap 2: more-info cover.aqara_curtain_driver_e1_2
+[43] data-a=cover data-e=cover.aqara_curtain_driver_e1_2 data-s=open_cover ""
+  tap 1: call cover.open_cover {"entity_id":"cover.aqara_curtain_driver_e1_2"}
+  tap 2: call cover.open_cover {"entity_id":"cover.aqara_curtain_driver_e1_2"}
+[44] data-a=cover data-e=cover.aqara_curtain_driver_e1_2 data-s=stop_cover ""
+  tap 1: call cover.stop_cover {"entity_id":"cover.aqara_curtain_driver_e1_2"}
+  tap 2: call cover.stop_cover {"entity_id":"cover.aqara_curtain_driver_e1_2"}
+[45] data-a=cover data-e=cover.aqara_curtain_driver_e1_2 data-s=close_cover ""
+  tap 1: call cover.close_cover {"entity_id":"cover.aqara_curtain_driver_e1_2"}
+  tap 2: call cover.close_cover {"entity_id":"cover.aqara_curtain_driver_e1_2"}
+[46] data-a=info data-e=sensor.living_room_temp_hum_sensor_temperature "Living room 22.4°"
+  tap 1: more-info sensor.living_room_temp_hum_sensor_temperature
+  tap 2: more-info sensor.living_room_temp_hum_sensor_temperature
+[47] data-a=info data-e=sensor.bedroom_temp_hum_sensor_temperature "Bedroom 19.7°"
+  tap 1: more-info sensor.bedroom_temp_hum_sensor_temperature
+  tap 2: more-info sensor.bedroom_temp_hum_sensor_temperature
+[48] data-a=info data-e=sensor.kitchen_temp_hum_sensor_temperature "Kitchen 23.4°"
+  tap 1: more-info sensor.kitchen_temp_hum_sensor_temperature
+  tap 2: more-info sensor.kitchen_temp_hum_sensor_temperature
+[49] data-a=info data-e=sensor.outside_temp_hum_sensor_temperature "Outside 6.3°"
+  tap 1: more-info sensor.outside_temp_hum_sensor_temperature
+  tap 2: more-info sensor.outside_temp_hum_sensor_temperature
+[50] data-a=script data-e=script.goodnight data-n=Goodnight data-c=0 "Goodnight"
+  tap 1: call script.turn_on {"entity_id":"script.goodnight"}; toast "Goodnight ✓"
+  tap 2: call script.turn_on {"entity_id":"script.goodnight"}; toast "Goodnight ✓"
+[51] data-a=script data-e=script.goodnight_in_bed data-n=Goodnight in bed data-c=0 "Goodnight in bed"
+  tap 1: call script.turn_on {"entity_id":"script.goodnight_in_bed"}; toast "Goodnight in bed ✓"
+  tap 2: call script.turn_on {"entity_id":"script.goodnight_in_bed"}; toast "Goodnight in bed ✓"
+[52] data-a=script data-e=script.new_script data-n=All off data-c=1 "All off"
+  tap 1: call script.turn_on {"entity_id":"script.new_script"}; toast "All off ✓"
+  tap 2: call script.turn_on {"entity_id":"script.new_script"}; toast "All off ✓"
+[53] data-a=script data-e=script.open_downstairs_door data-n=Open downstairs door data-c=1 "Open downstairs door"
+  tap 1: call script.turn_on {"entity_id":"script.open_downstairs_door"}; toast "Open downstairs door ✓"
+  tap 2: call script.turn_on {"entity_id":"script.open_downstairs_door"}; toast "Open downstairs door ✓"
+[54] data-a=nav data-p=/vacuum-map/vacuum "Open"
+  tap 1: navigate /vacuum-map/vacuum
+  tap 2: navigate /vacuum-map/vacuum
+[55] data-a=info data-e=vacuum.xiaomi_ov21gl_39cb_robot_cleaner ""
+  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner
+  tap 2: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner
+[56] data-a=info data-e=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "Charged100% battery"
+  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner
+  tap 2: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner
+[57] data-a=vgo "Start cleanup"
+  tap 1: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}
+  tap 2: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}
+[58] data-a=nav data-p=/living-room/music "Panel"
+  tap 1: navigate /living-room/music
+  tap 2: navigate /living-room/music
+[59] data-a=lib ""
+  tap 1: music library open (1) for media_player.emergency_2
+  tap 2: music library open (1) for media_player.emergency_2
+[60] data-a=info data-e=media_player.emergency_2 "Nothing playingPick a playlist, station or album"
+  tap 1: more-info media_player.emergency_2
+  tap 2: more-info media_player.emergency_2
+[61] data-a=lib "Choose music"
+  tap 1: music library open (1) for media_player.emergency_2
+  tap 2: music library open (1) for media_player.emergency_2
+[62] data-a=mp data-s=media_previous_track ""
+  tap 1: call media_player.media_previous_track {"entity_id":"media_player.emergency_2"}
+  tap 2: call media_player.media_previous_track {"entity_id":"media_player.emergency_2"}
+[63] data-a=mp data-s=media_play_pause ""
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}
+  tap 2: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}
+[64] data-a=mp data-s=media_next_track ""
+  tap 1: call media_player.media_next_track {"entity_id":"media_player.emergency_2"}
+  tap 2: call media_player.media_next_track {"entity_id":"media_player.emergency_2"}
+[65] data-a=mute ""
+  tap 1: call media_player.volume_mute {"entity_id":"media_player.emergency_2","is_volume_muted":true}
+  tap 2: call media_player.volume_mute {"entity_id":"media_player.emergency_2","is_volume_muted":true}
+[66] input.sl.vsl ""
+  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.emergency_2","volume_level":0.37}
+  tap 2: slid to 37; call media_player.volume_set {"entity_id":"media_player.emergency_2","volume_level":0.37}
+[67] data-a=info data-e=weather.forecast_home "6.3°Partly cloudy outsideWind 6 m/s · Humidity 42%"
+  tap 1: more-info weather.forecast_home
+  tap 2: more-info weather.forecast_home

@@ -29,4 +29,10 @@ export class ConfirmTap {
   isArmed(key) {
     return this.armed === key;
   }
+
+  /** Disarms without confirming (another button was used). */
+  clear() {
+    clearTimeout(this._timer);
+    this.armed = null;
+  }
 }

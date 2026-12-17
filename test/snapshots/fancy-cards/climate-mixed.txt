@@ -1,0 +1,180 @@
+# fancy-cards / climate-mixed
+# Living room hot and heating, bedroom cold, office off, bathroom missing.
+
+## HTML
+<style>[styles.css.txt 5588e784]</style>
+<ha-card style="background:none;box-shadow:none;border:none">
+<div class="grid">
+<div class="cell hot " style="--c:rgb(255,101,77)">
+<svg viewBox="0 0 200 150" role="img" aria-label="Living room" style="overflow: visible;">
+<circle cx="100" cy="100" r="82" fill="rgb(255,101,77)" opacity=".18" style="animation:pulse 2.4s ease-in-out infinite;transform-origin:100px 100px;transform-box:view-box"></circle>
+<path d="M35.91 137.00 A74 74 0 1 1 164.09 137.00" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" opacity=".12"></path>
+<path d="M35.91 137.00 A74 74 0 1 1 173.98 98.45" fill="none" stroke="rgb(255,101,77)" stroke-width="12" stroke-linecap="round" style="filter:drop-shadow(0 0 6px rgb(255,101,77))"></path>
+<line x1="46.3" y1="131.0" x2="53.2" y2="127.0" stroke="currentColor" stroke-width="1.8" opacity=".3"></line>
+<line x1="38.3" y1="106.5" x2="43.3" y2="106.0" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="41.0" y1="80.8" x2="45.8" y2="82.4" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="53.9" y1="58.5" x2="57.6" y2="61.9" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="74.8" y1="43.4" x2="76.8" y2="47.9" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="100.0" y1="38.0" x2="100.0" y2="46.0" stroke="currentColor" stroke-width="1.8" opacity=".3"></line>
+<line x1="125.2" y1="43.4" x2="123.2" y2="47.9" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="146.1" y1="58.5" x2="142.4" y2="61.9" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="159.0" y1="80.8" x2="154.2" y2="82.4" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="161.7" y1="106.5" x2="156.7" y2="106.0" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="153.7" y1="131.0" x2="146.8" y2="127.0" stroke="currentColor" stroke-width="1.8" opacity=".3"></line>
+<circle cx="173.6" cy="107.7" r="7" fill="#fff" stroke="rgb(255,101,77)" stroke-width="3"></circle>
+<text x="100" y="104" text-anchor="middle" font-size="38" font-weight="300" fill="currentColor" font-family="inherit">27.4
+<tspan font-size="18" dy="-14">°</tspan></text>
+<text x="100" y="124" text-anchor="middle" font-size="12" fill="currentColor" opacity=".65" font-family="inherit">target 28.0°</text>
+<path d="M35.91 137.00 A74 74 0 1 1 164.09 137.00" fill="none" stroke="transparent" stroke-width="34" stroke-linecap="round" pointer-events="stroke" class="hit"></path></svg>
+<div class="nm">Living room</div>
+<div class="pm">
+<button class="pb" data-act="temp" data-ent="climate.living_room_thermostat" data-delta="-1" aria-label="Lower">−</button>
+<button class="pb" data-act="temp" data-ent="climate.living_room_thermostat" data-delta="1" aria-label="Raise">+</button></div></div>
+<div class="cell " style="--c:#4da3ff">
+<svg viewBox="0 0 200 150" role="img" aria-label="Bedroom" style="overflow: visible;">
+<path d="M35.91 137.00 A74 74 0 1 1 164.09 137.00" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" opacity=".12"></path>
+<path d="M35.91 137.00 A74 74 0 0 1 26.15 104.65" fill="none" stroke="#4da3ff" stroke-width="12" stroke-linecap="round" style="filter:drop-shadow(0 0 6px #4da3ff)"></path>
+<line x1="46.3" y1="131.0" x2="53.2" y2="127.0" stroke="currentColor" stroke-width="1.8" opacity=".3"></line>
+<line x1="38.3" y1="106.5" x2="43.3" y2="106.0" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="41.0" y1="80.8" x2="45.8" y2="82.4" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="53.9" y1="58.5" x2="57.6" y2="61.9" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="74.8" y1="43.4" x2="76.8" y2="47.9" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="100.0" y1="38.0" x2="100.0" y2="46.0" stroke="currentColor" stroke-width="1.8" opacity=".3"></line>
+<line x1="125.2" y1="43.4" x2="123.2" y2="47.9" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="146.1" y1="58.5" x2="142.4" y2="61.9" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="159.0" y1="80.8" x2="154.2" y2="82.4" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="161.7" y1="106.5" x2="156.7" y2="106.0" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="153.7" y1="131.0" x2="146.8" y2="127.0" stroke="currentColor" stroke-width="1.8" opacity=".3"></line>
+<circle cx="63.0" cy="35.9" r="7" fill="#fff" stroke="#4da3ff" stroke-width="3"></circle>
+<text x="100" y="104" text-anchor="middle" font-size="38" font-weight="300" fill="currentColor" font-family="inherit">12.2
+<tspan font-size="18" dy="-14">°</tspan></text>
+<text x="100" y="124" text-anchor="middle" font-size="12" fill="currentColor" opacity=".65" font-family="inherit">target 17.5°</text>
+<path d="M35.91 137.00 A74 74 0 1 1 164.09 137.00" fill="none" stroke="transparent" stroke-width="34" stroke-linecap="round" pointer-events="stroke" class="hit"></path></svg>
+<div class="nm">Bedroom</div>
+<div class="pm">
+<button class="pb" data-act="temp" data-ent="climate.bedroom_thermostat" data-delta="-1" aria-label="Lower">−</button>
+<button class="pb" data-act="temp" data-ent="climate.bedroom_thermostat" data-delta="1" aria-label="Raise">+</button></div></div>
+<div class="cell off" style="--c:rgb(77,213,203)">
+<svg viewBox="0 0 200 150" role="img" aria-label="Office" style="overflow: visible;">
+<path d="M35.91 137.00 A74 74 0 1 1 164.09 137.00" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" opacity=".12"></path>
+<path d="M35.91 137.00 A74 74 0 0 1 71.32 31.78" fill="none" stroke="rgb(77,213,203)" stroke-width="12" stroke-linecap="round" style="filter:drop-shadow(0 0 6px rgb(77,213,203))"></path>
+<line x1="46.3" y1="131.0" x2="53.2" y2="127.0" stroke="currentColor" stroke-width="1.8" opacity=".3"></line>
+<line x1="38.3" y1="106.5" x2="43.3" y2="106.0" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="41.0" y1="80.8" x2="45.8" y2="82.4" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="53.9" y1="58.5" x2="57.6" y2="61.9" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="74.8" y1="43.4" x2="76.8" y2="47.9" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="100.0" y1="38.0" x2="100.0" y2="46.0" stroke="currentColor" stroke-width="1.8" opacity=".3"></line>
+<line x1="125.2" y1="43.4" x2="123.2" y2="47.9" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="146.1" y1="58.5" x2="142.4" y2="61.9" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="159.0" y1="80.8" x2="154.2" y2="82.4" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="161.7" y1="106.5" x2="156.7" y2="106.0" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="153.7" y1="131.0" x2="146.8" y2="127.0" stroke="currentColor" stroke-width="1.8" opacity=".3"></line>
+<text x="100" y="104" text-anchor="middle" font-size="38" font-weight="300" fill="currentColor" font-family="inherit">18.1
+<tspan font-size="18" dy="-14">°</tspan></text>
+<text x="100" y="124" text-anchor="middle" font-size="12" fill="currentColor" opacity=".65" font-family="inherit">OFF</text>
+<path d="M35.91 137.00 A74 74 0 1 1 164.09 137.00" fill="none" stroke="transparent" stroke-width="34" stroke-linecap="round" pointer-events="stroke" class="hit"></path></svg>
+<div class="nm">Office</div>
+<div class="pm">
+<button class="pb" data-act="temp" data-ent="climate.office_office_thermostat" data-delta="-1" aria-label="Lower">−</button>
+<button class="pb" data-act="temp" data-ent="climate.office_office_thermostat" data-delta="1" aria-label="Raise">+</button></div></div>
+<div class="cell off" style="--c:#8892a6">
+<svg viewBox="0 0 200 150" role="img" aria-label="Bathroom" style="overflow: visible;">
+<path d="M35.91 137.00 A74 74 0 1 1 164.09 137.00" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" opacity=".12"></path>
+<line x1="46.3" y1="131.0" x2="53.2" y2="127.0" stroke="currentColor" stroke-width="1.8" opacity=".3"></line>
+<line x1="38.3" y1="106.5" x2="43.3" y2="106.0" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="41.0" y1="80.8" x2="45.8" y2="82.4" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="53.9" y1="58.5" x2="57.6" y2="61.9" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="74.8" y1="43.4" x2="76.8" y2="47.9" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="100.0" y1="38.0" x2="100.0" y2="46.0" stroke="currentColor" stroke-width="1.8" opacity=".3"></line>
+<line x1="125.2" y1="43.4" x2="123.2" y2="47.9" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="146.1" y1="58.5" x2="142.4" y2="61.9" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="159.0" y1="80.8" x2="154.2" y2="82.4" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="161.7" y1="106.5" x2="156.7" y2="106.0" stroke="currentColor" stroke-width="1" opacity=".3"></line>
+<line x1="153.7" y1="131.0" x2="146.8" y2="127.0" stroke="currentColor" stroke-width="1.8" opacity=".3"></line>
+<text x="100" y="104" text-anchor="middle" font-size="38" font-weight="300" fill="currentColor" font-family="inherit">–
+<tspan font-size="18" dy="-14">°</tspan></text>
+<text x="100" y="124" text-anchor="middle" font-size="12" fill="currentColor" opacity=".65" font-family="inherit">OFF</text>
+<path d="M35.91 137.00 A74 74 0 1 1 164.09 137.00" fill="none" stroke="transparent" stroke-width="34" stroke-linecap="round" pointer-events="stroke" class="hit"></path></svg>
+<div class="nm">Bathroom</div>
+<div class="pm">
+<button class="pb" data-act="temp" data-ent="climate.bathroom_bathroom_thermostat" data-delta="-1" aria-label="Lower">−</button>
+<button class="pb" data-act="temp" data-ent="climate.bathroom_bathroom_thermostat" data-delta="1" aria-label="Raise">+</button></div></div></div></ha-card>
+<style data-v2="">.hit{cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}.cell.drag .hit{cursor:grabbing}.cell.drag{border-color:color-mix(in srgb,var(--c) 70%,transparent)}.cell.drag svg text:nth-of-type(2){opacity:1;font-weight:700}</style>
+
+## Buttons
+[0] drag path.hit ""
+  tap 1: call climate.set_temperature {"entity_id":"climate.living_room_thermostat","temperature":25}
+  tap 2: call climate.set_temperature {"entity_id":"climate.living_room_thermostat","temperature":25}
+[1] data-act=temp data-delta=-1 data-ent=climate.living_room_thermostat "−"
+  tap 1: call climate.set_temperature {"entity_id":"climate.living_room_thermostat","temperature":27.5}
+  tap 2: call climate.set_temperature {"entity_id":"climate.living_room_thermostat","temperature":27.5}
+[2] data-act=temp data-delta=1 data-ent=climate.living_room_thermostat "+"
+  tap 1: call climate.set_temperature {"entity_id":"climate.living_room_thermostat","temperature":28.5}
+  tap 2: call climate.set_temperature {"entity_id":"climate.living_room_thermostat","temperature":28.5}
+[3] drag path.hit ""
+  tap 1: call climate.set_temperature {"entity_id":"climate.bedroom_thermostat","temperature":25}
+  tap 2: call climate.set_temperature {"entity_id":"climate.bedroom_thermostat","temperature":25}
+[4] data-act=temp data-delta=-1 data-ent=climate.bedroom_thermostat "−"
+  tap 1: call climate.set_temperature {"entity_id":"climate.bedroom_thermostat","temperature":17}
+  tap 2: call climate.set_temperature {"entity_id":"climate.bedroom_thermostat","temperature":17}
+[5] data-act=temp data-delta=1 data-ent=climate.bedroom_thermostat "+"
+  tap 1: call climate.set_temperature {"entity_id":"climate.bedroom_thermostat","temperature":18}
+  tap 2: call climate.set_temperature {"entity_id":"climate.bedroom_thermostat","temperature":18}
+[6] drag path.hit ""
+  tap 1: call climate.set_temperature {"entity_id":"climate.office_office_thermostat","temperature":25}
+  tap 2: call climate.set_temperature {"entity_id":"climate.office_office_thermostat","temperature":25}
+[7] data-act=temp data-delta=-1 data-ent=climate.office_office_thermostat "−"
+  tap 1: nothing
+  tap 2: nothing
+[8] data-act=temp data-delta=1 data-ent=climate.office_office_thermostat "+"
+  tap 1: nothing
+  tap 2: nothing
+[9] drag path.hit ""
+  tap 1: call climate.set_temperature {"entity_id":"climate.bathroom_bathroom_thermostat","temperature":25}
+  tap 2: call climate.set_temperature {"entity_id":"climate.bathroom_bathroom_thermostat","temperature":25}
+[10] data-act=temp data-delta=-1 data-ent=climate.bathroom_bathroom_thermostat "−"
+  tap 1: nothing
+  tap 2: nothing
+[11] data-act=temp data-delta=1 data-ent=climate.bathroom_bathroom_thermostat "+"
+  tap 1: nothing
+  tap 2: nothing
+
+## CSS
+:host{display:block}
+*{box-sizing:border-box}
+.card{position:relative;overflow:hidden;border-radius:24px;color:var(--primary-text-color,#fff);font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif)}
+ha-icon{--mdc-icon-size:20px}
+@keyframes spin{to{transform:rotate(360deg)}
+}
+@keyframes drift{from{transform:translateX(-120px)}
+to{transform:translateX(920px)}
+}
+@keyframes fall{from{transform:translateY(-30px)}
+to{transform:translateY(290px)}
+}
+@keyframes twinkle{0%,100%{opacity:.25}
+50%{opacity:1}
+}
+@keyframes pulse{0%,100%{opacity:.25;transform:scale(1)}
+50%{opacity:.7;transform:scale(1.04)}
+}
+@keyframes wave{from{transform:translateX(0)}
+to{transform:translateX(-80px)}
+}
+@keyframes rise{0%{transform:translateY(0);opacity:0}
+20%{opacity:.8}
+100%{transform:translateY(-46px);opacity:0}
+}
+@keyframes flicker{0%,100%{opacity:1}
+50%{opacity:.75}
+}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.cell{position:relative;text-align:center;padding:10px 6px 12px;border-radius:22px;color:var(--primary-text-color,#fff);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 10%,transparent),color-mix(in srgb,var(--primary-text-color,#fff) 4%,transparent));border:1px solid color-mix(in srgb,var(--c) 22%,transparent)}
+.cell.hot{border-color:color-mix(in srgb,var(--c) 55%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--c) 22%,transparent)}
+.cell.off{opacity:.55}
+svg{width:100%;max-width:190px;height:auto}
+.nm{font-size:14px;font-weight:600;margin-top:-4px}
+.pm{display:flex;justify-content:center;gap:14px;margin-top:8px}
+.pb{width:38px;height:38px;border-radius:50%;border:0;font-size:22px;line-height:1;cursor:pointer;color:var(--primary-text-color,#fff);background:color-mix(in srgb,var(--primary-text-color,#fff) 11%,transparent);transition:transform .15s,background .2s}
+.pb:hover{background:color-mix(in srgb,var(--c) 40%,transparent);transform:scale(1.1)}
+.pb:active{transform:scale(.92)}

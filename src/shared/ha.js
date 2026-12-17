@@ -27,3 +27,9 @@ export const isMissing = (v) => v == null || v === '' || v === 'unavailable' || 
 /** Opens HA's own details dialog for an entity. `el` is the card (the event must leave its shadow root). */
 export const openMoreInfo = (el, entityId) =>
   el.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId }, bubbles: true, composed: true }));
+
+/** Opens another dashboard page, e.g. "/vacuum-map/vacuum", the way HA's own links do. */
+export const navigate = (path) => {
+  history.pushState(null, '', path);
+  window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } }));
+};

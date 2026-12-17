@@ -1,0 +1,142 @@
+// The flat's real states (17 Dec 2026, just after midnight), for the test fixtures.
+// Only the attributes the cards read are kept. Fixtures copy this and change what a scenario needs.
+
+export const s = (state, attributes = {}) => ({ state, attributes });
+
+export const W = 'laundry_room_siemens_washer_';
+export const V = 'xiaomi_ov21gl_39cb_';
+
+export const PROGRAMS = [
+  'automatic30_auto30_auto30', 'cotton_cotton_cotton', 'darkwash_darkwash_darkwash', 'delicatessilk_delicatessilk_delicatessilk',
+  'delicatessilk_delicatessilk_delicatessilkmp', 'drumclean_drumclean70_drumclean70', 'easycare_easycare_easycare',
+  'labeleu19_labeleu19_eco4060', 'mix_mix_mix', 'rinse_rinse_rinse', 'sensitive_sensitive_sensitive',
+  'shirtsblouses_shirtsblouses_shirtsblouses', 'shirtsblouses_sportfitness_sportfitness', 'spin_spin_spindrain',
+  'steaming_steaming_steaming', 'super153045_super1530_super1530', 'waterproofidos_waterproofidos_waterproofidos', 'wool_wool_wool',
+].map((p) => `laundrycare_washer_program_${p}`);
+export const TEMPS = ['cold', 'gc20', 'gc30', 'gc40', 'gc50', 'gc60', 'gc70', 'gc80', 'gc90'];
+export const SPINS = ['rpm1000', 'ulhigh', 'rpm1200', 'rpm1400', 'rpm1500', 'rpm1600', 'rpm400', 'rpm600', 'rpm700', 'ulmedium', 'rpm800', 'rpm900'];
+
+const thermostat = (name, current, target, action) =>
+  s('heat', { hvac_modes: ['heat', 'sleep', 'off'], min_temp: 7, max_temp: 35, target_temp_step: 0.5, current_temperature: current, temperature: target, hvac_action: action, friendly_name: name });
+
+const room = (name, on, members, rgb, brightness) =>
+  s(on ? 'on' : 'off', { brightness: on ? brightness : null, rgb_color: on ? rgb : null, is_hue_group: true, entity_id: members, friendly_name: name });
+
+const LIVING = [
+  'extended_color_light_5', 'extended_color_light_4_2', 'extended_color_light_1_2', 'extended_color_light_6_2', 'hue_filament_bulb_2',
+  'extended_color_light_3_2', 'extended_color_light_2_2', 'extended_color_light_7', 'extended_color_light_5_2', 'hue_filament_bulb_3',
+  'lava_lamp', 'extended_color_light_6', 'extended_color_light_8', 'hue_color_lamp_3', 'tv_backlight', 'hue_filament_bulb_1',
+].map((x) => `light.${x}`);
+const KITCHEN = ['hue_color_lamp_2', 'kitchen_kitchen_ceiling_3', 'kitchen_kitchen_ceiling_1', 'hue_color_lamp_1', 'kitchen_kitchen_ceiling_2', 'kitchen_kitchen_ceiling_4'].map((x) => `light.${x}`);
+const BEDROOM = ['light.hue_color_spot_1', 'light.dimmable_light_1', 'light.hue_color_spot_2'];
+const OFFICE = ['light.hue_play_1', 'light.hue_color_lamp_3_2', 'light.hue_color_lamp_4', 'light.hue_lightstrip_plus_1'];
+const BATHROOM = ['light.color_temperature_light_2_2', 'light.hue_smart_plug_1', 'light.color_temperature_light_1_2'];
+const ENTRY = ['light.extended_color_light_1_3', 'light.extended_color_light_3_3', 'light.extended_color_light_2_3'];
+
+export const house = () => ({
+  'sun.sun': s('below_horizon', { elevation: -48.57, azimuth: 344.39, friendly_name: 'Sun' }),
+  'person.einar_helgi_gudmundsson': s('home', { friendly_name: 'Einar Helgi Guðmundsson' }),
+  'input_boolean.guest_mode': s('off', { friendly_name: 'Guest mode' }),
+  'weather.forecast_home': s('partlycloudy', { temperature: -1.6, humidity: 81, wind_speed: 6.19, wind_speed_unit: 'm/s', friendly_name: 'Home' }),
+  'sensor.outside_temp_hum_sensor_temperature': s('6.33', { unit_of_measurement: '°C', device_class: 'temperature' }),
+  'sensor.outside_temp_hum_sensor_humidity': s('42.42', { unit_of_measurement: '%', device_class: 'humidity' }),
+  'lock.aqara_smart_lock_u200_2': s('unlocked', { friendly_name: 'Aqara Smart Lock U200' }),
+  'binary_sensor.door_sensor_contact': s('off', { device_class: 'door' }),
+  'binary_sensor.smoke_detector_smoke': s('off', { device_class: 'smoke' }),
+  'cover.aqara_curtain_driver_e1': s('open', { current_position: 100, device_class: 'curtain' }),
+  'cover.aqara_curtain_driver_e1_2': s('open', { current_position: 100, device_class: 'curtain' }),
+
+  'climate.living_room_thermostat': thermostat('Living room thermostat', 22.4, 22, 'heating'),
+  'climate.bedroom_thermostat': thermostat('Bedroom thermostat', 19.7, 19, 'off'),
+  'climate.office_office_thermostat': thermostat('Office thermostat', 21.6, 19, 'off'),
+  'climate.bathroom_bathroom_thermostat': thermostat('Bathroom thermostat', 24.9, 22, 'off'),
+
+  'light.living_room': room('Living room', true, LIVING, [255, 182, 74], 127),
+  'light.kitchen': room('Kitchen', true, KITCHEN, [255, 161, 40], 128),
+  'light.bedroom': room('Bedroom', false, BEDROOM),
+  'light.office': room('Office', false, OFFICE),
+  'light.bathroom': room('Bathroom', false, BATHROOM),
+  'light.entry': room('Entry', false, ENTRY),
+  ...Object.fromEntries([...LIVING, ...KITCHEN].map((id) => [id, s('on')])),
+  ...Object.fromEntries([...BEDROOM, ...OFFICE, ...BATHROOM, ...ENTRY].map((id) => [id, s('off')])),
+  'light.hue_lightstrip_plus_1': s('unavailable'),
+  'sensor.living_room_temp_hum_sensor_temperature': s('22.38', { unit_of_measurement: '°C', device_class: 'temperature' }),
+  'sensor.living_room_temp_hum_sensor_humidity': s('38.95', { unit_of_measurement: '%', device_class: 'humidity' }),
+  'sensor.kitchen_temp_hum_sensor_temperature': s('23.39', { unit_of_measurement: '°C', device_class: 'temperature' }),
+  'sensor.kitchen_temp_hum_sensor_humidity': s('33.28', { unit_of_measurement: '%', device_class: 'humidity' }),
+  'sensor.bedroom_temp_hum_sensor_temperature': s('19.71', { unit_of_measurement: '°C', device_class: 'temperature' }),
+  'sensor.bedroom_temp_hum_sensor_humidity': s('41.86', { unit_of_measurement: '%', device_class: 'humidity' }),
+
+  'script.goodnight': s('off', { friendly_name: 'Goodnight' }),
+  'script.goodnight_in_bed': s('off', { friendly_name: 'Goodnight (in bed)' }),
+  'script.new_script': s('off', { friendly_name: 'All off' }),
+  'script.open_downstairs_door': s('off', { friendly_name: 'Open downstairs door' }),
+
+  [`vacuum.${V}robot_cleaner`]: s('docked', { friendly_name: 'Xiaomi Robot Vacuum 5 Pro Robot Cleaner' }),
+  [`sensor.${V}status`]: s('charged'),
+  [`sensor.${V}battery_level`]: s('100.0', { unit_of_measurement: '%', device_class: 'battery' }),
+  [`sensor.${V}cleaning_area`]: s('0'),
+  [`sensor.${V}cleaning_time`]: s('0', { unit_of_measurement: 'seconds' }),
+
+  'media_player.emergency_2': s('idle', {
+    volume_level: 1,
+    is_volume_muted: false,
+    media_title: 'Play That Funky Music',
+    media_artist: 'Wild Cherry',
+    media_album_name: 'Wild Cherry',
+    shuffle: true,
+    entity_picture: '/api/media_player_proxy/media_player.emergency_2?token=test',
+    friendly_name: 'Emergency',
+  }),
+
+  'input_boolean.laundry_waiting': s('off', { friendly_name: 'Laundry waiting' }),
+  [`sensor.${W}operation_state`]: s('inactive', { friendly_name: 'Siemens Washer Operation State' }),
+  [`sensor.${W}power_state`]: s('off'),
+  [`switch.${W}power`]: s('off'),
+  [`sensor.${W}active_program`]: s('unknown', { options: PROGRAMS }),
+  [`select.${W}selected_program`]: s('unknown', { options: PROGRAMS }),
+  [`sensor.${W}program_progress`]: s('unavailable', { unit_of_measurement: '%' }),
+  [`sensor.${W}remaining_program_time`]: s('unavailable', { unit_of_measurement: 'h', device_class: 'duration' }),
+  [`binary_sensor.${W}program_finished`]: s('off'),
+  [`select.${W}washing_temperature`]: s('gc40', { options: TEMPS }),
+  [`select.${W}spin_speed`]: s('rpm1600', { options: SPINS }),
+  [`sensor.${W}spin_speed`]: s('rpm1600'),
+  [`button.${W}start`]: s('unavailable'),
+  [`button.${W}pause`]: s('unavailable'),
+  [`button.${W}abort`]: s('unavailable'),
+  [`sensor.${W}completed_count`]: s('3'),
+  [`binary_sensor.${W}fatal_error`]: s('off', { device_class: 'problem', friendly_name: 'Siemens Washer Fatal Error' }),
+  [`binary_sensor.${W}pump_error`]: s('off', { device_class: 'problem', friendly_name: 'Siemens Washer Pump Error' }),
+  [`binary_sensor.${W}water_level_high`]: s('off', { device_class: 'problem', friendly_name: 'Siemens Washer Water Level High' }),
+  [`binary_sensor.${W}door_open_alarm`]: s('off', { device_class: 'problem', friendly_name: 'Siemens Washer Door Open Alarm' }),
+
+  // For the overview's "Home health" (switches, automations, updates, batteries); names as in HA.
+  'switch.coffee_machine': s('on'),
+  'switch.office_fan': s('off'),
+  'automation.battery_low': s('on'),
+  'automation.office_on_if_after_sunset_monitor_on': s('on'),
+  'automation.vacuum_mop_phase_tracker': s('on'),
+  'automation.old_test': s('off'),
+  'update.music_assistant_server_update': s('on', { supported_features: 1 }),
+  'update.phlex': s('on', { supported_features: 0 }),
+  'update.home_assistant_core_update': s('off', { supported_features: 1 }),
+  'sensor.bathroom_radiator_battery': s('20', { device_class: 'battery', unit_of_measurement: '%', friendly_name: 'Bathroom radiator Battery' }),
+  'binary_sensor.bathroom_radiator_battery_low': s('on', { device_class: 'battery', friendly_name: 'Bathroom radiator Battery low' }),
+  'sensor.bedroom_radiator_battery': s('22', { device_class: 'battery', unit_of_measurement: '%', friendly_name: 'Bedroom radiator Battery' }),
+  'binary_sensor.outside_temp_hum_sensor_battery_low': s('on', { device_class: 'battery', friendly_name: 'Outside temp hum sensor Battery low' }),
+});
+
+/** Entity registry entries (device of each battery entity), for the low-battery list. */
+export const registry = {
+  'sensor.bathroom_radiator_battery': { device_id: 'dev_bathroom_radiator' },
+  'binary_sensor.bathroom_radiator_battery_low': { device_id: 'dev_bathroom_radiator' },
+  'sensor.bedroom_radiator_battery': { device_id: 'dev_bedroom_radiator' },
+  'binary_sensor.outside_temp_hum_sensor_battery_low': { device_id: 'dev_outside_sensor' },
+};
+
+/** States with some entities changed (`null` removes one). */
+export const withChanges = (base, changes) => {
+  const out = { ...base, ...changes };
+  Object.keys(changes).forEach((k) => changes[k] == null && delete out[k]);
+  return out;
+};
