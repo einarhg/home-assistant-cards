@@ -19,7 +19,7 @@ export const RADIATOR_GLOW =
 
 /** The TV's light on the living room floor. */
 export const TV_LIGHT =
-  '<g class="glow" clip-path="url(#cl-open)"><defs><clipPath id="cl-tvl"><rect x="300" y="300" width="386" height="600"/></clipPath><radialGradient id="gtv" fx=".95" fy=".5"><stop offset="0" stop-color="#d8ecff" stop-opacity=".65"/><stop offset=".4" stop-color="#8cc4ff" stop-opacity=".32"/><stop offset="1" stop-color="#8cc4ff" stop-opacity="0"/></radialGradient></defs><g id="tvl" class="tvl"><ellipse cx="525" cy="615" rx="210" ry="125" fill="url(#gtv)" clip-path="url(#cl-tvl)"/></g></g>';
+  '<g class="glow" clip-path="url(#cl-open)"><defs><clipPath id="cl-tvl"><rect x="300" y="300" width="386" height="600"/></clipPath><radialGradient id="gtv" fx=".95" fy=".5"><stop offset="0" stop-color="#d8ecff" stop-opacity=".65"/><stop offset=".4" stop-color="#8cc4ff" stop-opacity=".32"/><stop offset="1" stop-color="#8cc4ff" stop-opacity="0"/></radialGradient></defs><g id="tvl" class="tvl"><ellipse cx="525" cy="625" rx="210" ry="125" fill="url(#gtv)" clip-path="url(#cl-tvl)"/></g></g>';
 
 // The office chair, drawn from above: five legs on wheels, seat and arms.
 const OFFICE_CHAIR =
@@ -52,12 +52,12 @@ export const FURNITURE = [
     const len = i % 2 ? 25 : 33;
     return `<g transform="translate(676 448) rotate(${deg})"><path class="lf" d="M0 -2Q9 -${len / 2} 0 -${len}Q-9 -${len / 2} 0 -2Z"/><path class="vn" d="M0 -4V-${len - 5}"/></g>`;
   }),
-  rect(676, 540, 708, 690, 4) + '<path class="tv" d="M692 520V710"/>',
+  rect(676, 550, 708, 700, 4) + '<path class="tv" d="M692 530V720"/>',
   // floorstanding speakers either side of the TV, turned in towards the sofa
   ...[
-    [500, -20],
-    [730, 20],
-  ].map(([y, deg]) => `<g transform="translate(688 ${y}) rotate(${deg})"><rect class="f solid" x="-17" y="-12" width="34" height="24" rx="4"/>${circle(-8, 0, 7, 'f thin')}</g>`),
+    [494, -20],
+    [754, 20],
+  ].map(([y, deg]) => `<g transform="translate(688 ${y}) rotate(${deg})"><rect class="f solid" x="-17" y="-12" width="34" height="24" rx="4"/></g>`),
   // Entry wardrobe, hallway shelf
   rect(335.5, 80.5, 389.5, 191.5, 3) + line(362.5, 85, 362.5, 187, 'f thin'),
   rect(818, 270.5, 941.5, 295.5, 3),

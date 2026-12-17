@@ -97,7 +97,7 @@
 <polygon class="floor" id="fl-8" data-room="8" points="65,755 300,755 300,838 715,838 715,735 1245,735 1245,935 65,935"></polygon>
 <g class="glow" clip-path="url(#cl-floor)">
 <image class="lm" id="lm0" x="40.5" y="50.5" width="1240" height="912" preserveAspectRatio="none" opacity="0"></image>
-<image class="lm" id="lm1" x="40.5" y="50.5" width="1240" height="912" preserveAspectRatio="none" opacity="1" href="data:image/png a099e7bd"></image></g>
+<image class="lm" id="lm1" x="40.5" y="50.5" width="1240" height="912" preserveAspectRatio="none" opacity="1" href="data:image/png b8b1a853"></image></g>
 <g class="glow">
 <g clip-path="url(#cl-open)">
 <circle class="rip" id="rp1" cx="507.5" cy="551.5" r="30"></circle></g>
@@ -114,7 +114,7 @@
 <stop offset=".4" stop-color="#8cc4ff" stop-opacity=".32"></stop>
 <stop offset="1" stop-color="#8cc4ff" stop-opacity="0"></stop></radialGradient></defs>
 <g id="tvl" class="tvl on">
-<ellipse cx="525" cy="615" rx="210" ry="125" fill="url(#gtv)" clip-path="url(#cl-tvl)"></ellipse></g></g>
+<ellipse cx="525" cy="625" rx="210" ry="125" fill="url(#gtv)" clip-path="url(#cl-tvl)"></ellipse></g></g>
 <g pointer-events="none">
 <rect class="f" x="70.5" y="265.5" width="52" height="486" rx="4"></rect>
 <path class="f thin" d="M70.5 310L122.5 310"></path>
@@ -189,14 +189,12 @@
 <g transform="translate(676 448) rotate(320)">
 <path class="lf" d="M0 -2Q9 -16.5 0 -33Q-9 -16.5 0 -2Z"></path>
 <path class="vn" d="M0 -4V-28"></path></g>
-<rect class="f" x="676" y="540" width="32" height="150" rx="4"></rect>
-<path class="tv on" d="M692 520V710"></path>
-<g transform="translate(688 500) rotate(-20)">
-<rect class="f solid" x="-17" y="-12" width="34" height="24" rx="4"></rect>
-<circle class="f thin" cx="-8" cy="0" r="7"></circle></g>
-<g transform="translate(688 730) rotate(20)">
-<rect class="f solid" x="-17" y="-12" width="34" height="24" rx="4"></rect>
-<circle class="f thin" cx="-8" cy="0" r="7"></circle></g>
+<rect class="f" x="676" y="550" width="32" height="150" rx="4"></rect>
+<path class="tv on" d="M692 530V720"></path>
+<g transform="translate(688 494) rotate(-20)">
+<rect class="f solid" x="-17" y="-12" width="34" height="24" rx="4"></rect></g>
+<g transform="translate(688 754) rotate(20)">
+<rect class="f solid" x="-17" y="-12" width="34" height="24" rx="4"></rect></g>
 <rect class="f" x="335.5" y="80.5" width="54" height="111" rx="3"></rect>
 <path class="f thin" d="M362.5 85L362.5 187"></path>
 <rect class="f" x="818" y="270.5" width="123.5" height="25" rx="3"></rect>
@@ -507,7 +505,7 @@
 <ha-icon icon="mdi:globe-light"></ha-icon></div>
 <div class="fx on" id="fx1-3" data-fx="1-3" style="left: 28.226%; top: 78.571%; --lc: 255,138,18;" title="Floor lamp · 27%">
 <ha-icon icon="mdi:floor-lamp"></ha-icon></div>
-<div class="fx on" id="fx1-4" data-fx="1-4" style="left: 52.581%; top: 62.088%; --lc: 255,138,17;" title="TV backlight · 100%">
+<div class="fx on" id="fx1-4" data-fx="1-4" style="left: 52.581%; top: 63.187%; --lc: 255,138,17;" title="TV backlight · 100%">
 <ha-icon icon="mdi:television-ambient-light"></ha-icon></div>
 <div class="fx on" id="fx1-5" data-fx="1-5" style="left: 50.161%; top: 81.868%; --lc: 255,179,68;" title="Lava lamp · 54%">
 <ha-icon icon="mdi:lava-lamp"></ha-icon></div>
@@ -702,20 +700,20 @@
 
 ## Buttons
 [0] data-alert= "Front door open +1"
-  tap 1: more-info binary_sensor.door_sensor_contact; html 6a2429ea
+  tap 1: more-info binary_sensor.door_sensor_contact; html 2a36040b
 [1] data-room=7 "LaundryEmpty washer"
-  tap 1: html 909e473b
+  tap 1: html 94125b32
 [2] data-room=8 "Balcony-2.3° · 43%"
-  tap 1: button class "rchip sel"; html 779d8947
+  tap 1: button class "rchip sel"; html 4e95dc56
 [3] data-more=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "Returning"
-  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html 6a2429ea
+  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html 2a36040b
 [4] data-more=weather.forecast_home "-4°Clear nightWind 1 m/s N · 77% humidity"
-  tap 1: more-info weather.forecast_home; html 6a2429ea
+  tap 1: more-info weather.forecast_home; html 2a36040b
 [5] data-vac=all "Vacuum everywhereGoing home · 31%"
-  tap 1: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum cleaning everywhere"; html 499600b3
+  tap 1: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum cleaning everywhere"; html 1acf206c
 [6] data-rl=3 "Entry100%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.entry"]}; toast "Entry lights off"; html 18003747
+  tap 1: call homeassistant.turn_off {"entity_id":["light.entry"]}; toast "Entry lights off"; html f67572f4
 [7] data-rl=8 "Balcony100%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.christmas_light"]}; toast "Balcony lights off"; html 099e0ccb
+  tap 1: call homeassistant.turn_off {"entity_id":["light.christmas_light"]}; toast "Balcony lights off"; html 02b21fa8
 [8] data-fx=8:1 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.christmas_light"]}; toast "Christmas off"; html 5b206624
+  tap 1: call homeassistant.turn_off {"entity_id":["light.christmas_light"]}; toast "Christmas off"; html 60d883e1
