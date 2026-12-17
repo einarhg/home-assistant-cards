@@ -30,7 +30,7 @@ Custom Home Assistant dashboard cards, built from `src/` into single files that 
 
 - Keep element names (`custom:<tag>`) and `www` file names: dashboards and resources refer to them.
 - Anything in `www` can be downloaded without logging in. No tokens or passwords in card files, in
-  the repo or in test fixtures. The HA token lives only in the `HA_TOKEN` repo secret or the shell.
+  the repo or in test fixtures. The HA token lives only in the `HA_TOKEN` user environment variable on the PC.
 - Test fixtures use real HA states but: city-level coordinates (Reykjavik, lat 64.1, lon -21.9), fake
   picture tokens (`?token=test`), local image paths only (no LAN addresses).
 - Change HA (dashboards, resources) through its API, never by editing `.storage` files. Keep a copy
