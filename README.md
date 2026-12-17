@@ -145,8 +145,11 @@ Setup, once:
    token. Add the variable `HA_WWW` = `\\10.0.0.11\config\www\cards` (a Windows service can't see the
    `H:` drive).
 3. Repo Settings > Actions > Runners > New self-hosted runner > Windows: run the commands it shows
-   in `C:\actions-runner`. When asked, say yes to running it as a service, under your own Windows
-   account (it needs your Samba login and the Playwright browser).
+   in `C:\actions-runner` (PowerShell as administrator) and say yes to running it as a service.
+4. The service must log on as your own Windows account, not Network Service (which can't run npm,
+   use the Playwright browser in your profile or log in to the Samba share): `services.msc` > GitHub
+   Actions Runner > Log On > This account > `.\User` and your password, then restart it. Don't also
+   start `run.cmd`: two copies of the runner block each other.
 
 The token can do anything in HA, and so can any code the runner runs: keep the repo private and the
 runner on this repo only.

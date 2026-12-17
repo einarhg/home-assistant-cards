@@ -1,6 +1,7 @@
 # Tests, builds and deploys the cards to Home Assistant on every push to main that touches them.
 # Runs on a self-hosted runner on the home network (GitHub's own runners can't reach HA).
-# Setup and the secret it needs: README, "Automatic deploys".
+# Setup and the secret it needs: README, "Automatic deploys". The runner service must log on as the PC's
+# user (not Network Service): it needs npm, the Playwright browser in that profile and the Samba login.
 name: Deploy cards
 
 on:
