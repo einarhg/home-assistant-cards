@@ -79,6 +79,7 @@ export class FloorplanPanelBase extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     if (this._wc) this._wc.hass = hass;
+    if (this._lib) this._lib.setHass(hass);
     if (!this._c) return;
     if (!this._built) this._build();
     if (this._drag) return;

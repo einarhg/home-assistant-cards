@@ -232,26 +232,6 @@ const CALM = (start) =>
     ['cloudy', -0.3, 0, 4.1], ['clear-night', -1.2, 0, 3.9], ['clear-night', -1.8, 0, 3.5],
   ]);
 
-const LIBRARY = {
-  playlist: {
-    response: {
-      items: [
-        { uri: 'spotify://playlist/1', media_type: 'playlist', name: 'Friday night', image: '/api/image_proxy/playlist1.jpg', artists: [] },
-        { uri: 'spotify://playlist/2', media_type: 'playlist', name: 'Christmas <classics> & more', artists: [] },
-        { uri: 'spotify://playlist/3', media_type: 'playlist', name: 'Morning coffee', image: '/api/image_proxy/playlist3.jpg' },
-      ],
-    },
-  },
-  track: {
-    response: {
-      items: [
-        { uri: 'spotify://track/5uuJruktM9fMdN9Va0DUMl', media_type: 'track', name: 'Play That Funky Music', artists: [{ name: 'Wild Cherry' }], image: '/api/image_proxy/track1.jpg' },
-        { uri: 'spotify://track/5cwN1htZyoWqZCc33f3RfE', media_type: 'track', name: 'The High Road', artists: [{ name: 'Broken Bells' }, { name: 'Danger Mouse' }] },
-      ],
-    },
-  },
-};
-
 const hass = (start, hours, more = {}) => ({
   ...REGISTRY,
   subscribe: {
@@ -259,8 +239,6 @@ const hass = (start, hours, more = {}) => ({
     'weather/subscribe_forecast daily': forecast(DAILY),
   },
   ws: {
-    'music_assistant.get_library playlist': LIBRARY.playlist,
-    'music_assistant.get_library track': LIBRARY.track,
     ...more,
   },
 });
@@ -506,13 +484,13 @@ export default {
     },
     {
       name: 'music',
-      about: 'Music popup from the side panel: speakers, playlists, while music plays.',
+      about: 'Music popup (hold the speaker) while music plays: speakers, controls, the library button.',
       time: iso(DAY),
       states: dayBusy,
       hass: hass(DAY, null, { 'history/history_during_period': { [POS]: TRACK } }),
-      prep: [{ click: '[data-mu="open"]' }],
+      prep: [{ hold: '#spk' }],
       controls: '#mpop [data-mu],#mpop input,#mpop',
-      actions: [{ sel: '#mpop [data-mu="tab"]', how: 'click', wait: 30 }],
+      actions: [],
     },
     {
       name: 'music-held',
@@ -558,7 +536,7 @@ export default {
       viewport: 'phone',
       states: base,
       hass: hass(NOW),
-      prep: [{ click: '[data-mu="open"]' }],
+      prep: [{ hold: '#spk' }],
       controls: '#mpop [data-mu="close"],#mpop',
       actions: [],
     },

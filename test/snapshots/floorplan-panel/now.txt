@@ -2,7 +2,7 @@
 # Real states at 04:15: kitchen, living room and hallway lights on, TV on, music idle, vacuum docked, door unlocked. Calm forecast.
 
 ## HTML
-<style>[styles.css.txt 609b1749]</style>
+<style>[styles.css.txt f576be90]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -1024,7 +1024,7 @@
 [56] data-mu=next ""
   tap 1: call media_player.media_next_track {"entity_id":"media_player.emergency_2"}; html b249ea35
 [57] data-mu=open ""
-  tap 1: html a7cd929e
+  tap 1: music library open (1) for media_player.emergency_2; html b249ea35
 [58] data-more=weather.forecast_home "-2°Partly cloudyWind 6 m/s N · 83% humidity"
   tap 1: more-info weather.forecast_home; html b249ea35
 [59] data-vac=all "Vacuum everywhereCharged · 100%"
@@ -1094,7 +1094,7 @@
 [91] hold data-wash=1 ""
   tap 1: held; toast "No laundry waiting"; html 7eb26abf
 [92] hold data-act=spk ""
-  tap 1: held; html a7cd929e
+  tap 1: held; html 854721ba
 [93] hold data-fx=1-0 ""
   tap 1: held; more-info light.extended_color_light_6; html b249ea35
 [94] hold data-rl=1 "Living room54%"

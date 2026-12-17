@@ -1,5 +1,6 @@
 // The music player: what a card needs to show and control a speaker (now playing, cover art,
-// buttons, volume), the Music Assistant players and library, and opening the music library.
+// buttons, volume, track times), the Music Assistant players, and opening the music library window
+// (music-library.js).
 // Used by the fancy music card, the overview and the Home Map; meant for the Living Room panel too.
 
 import { attrOf, openMoreInfo, stateObj } from './ha.js';
@@ -81,9 +82,6 @@ export const toggleMute = (call, hass, id) => call('media_player', 'volume_mute'
 /** Sets the volume from a 0–100 slider value. */
 export const setVolume = (call, id, value) => call('media_player', 'volume_set', { entity_id: id, volume_level: clamp(parseInt(value, 10) / 100, 0, 1) });
 
-/** The Music Assistant config entry (its library service needs it). */
-export const MUSIC_ASSISTANT_ENTRY = '01KD4QN584MYS6CY90JPGQ9NBN';
-
 /** The Music Assistant players that are there now: not hidden, not unavailable. */
 export const musicAssistantPlayers = (hass) => {
   const ents = hass.entities || {};
@@ -92,26 +90,11 @@ export const musicAssistantPlayers = (hass) => {
   );
 };
 
-/** The library lists a card offers, and what each asks Music Assistant for. */
-export const LIBRARY_TABS = [
-  { key: 'playlist', name: 'Playlists', query: { media_type: 'playlist', order_by: 'last_played_desc' } },
-  { key: 'fav', name: 'Liked songs', query: { media_type: 'track', favorite: true, order_by: 'random' } },
-  { key: 'recent', name: 'Recent', query: { media_type: 'track', order_by: 'last_played_desc' } },
-];
-
-/** Fetches up to 40 items of a library list (a LIBRARY_TABS key; any other key means Recent). Resolves to the items. */
-export function fetchLibrary(hass, entry, tab) {
-  const list = LIBRARY_TABS.find((t) => t.key === tab) || LIBRARY_TABS[LIBRARY_TABS.length - 1];
-  const query = Object.assign({ config_entry_id: entry, limit: 40 }, list.query);
-  return hass
-    .callWS({ type: 'call_service', domain: 'music_assistant', service: 'get_library', service_data: query, return_response: true })
-    .then((r) => ((r && r.response) || {}).items || []);
-}
-
 /**
- * Opens the music library (the Living Room panel's <lr-music-browser>) in a window over the page.
+ * Opens the music library window (<lr-music-browser>, defined by the Living Room panel) over the page,
+ * for player `playerId`. Without it, HA's details dialog for the player opens instead.
  * It closes on Escape, a tap outside it, its close button, or when something starts playing;
- * then `onClose` runs. Without the library it opens HA's details dialog for the player.
+ * then `onClose` runs.
  * Returns { setHass(hass), close() } while open, or null.
  */
 export function openLibrary(card, hass, playerId, onClose) {

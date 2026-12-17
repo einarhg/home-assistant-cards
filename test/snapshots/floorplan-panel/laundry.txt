@@ -2,7 +2,7 @@
 # Laundry popup (the overview card) from the washer on the map, washer done.
 
 ## HTML
-<style>[styles.css.txt 609b1749]</style>
+<style>[styles.css.txt f576be90]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>

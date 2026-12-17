@@ -3,7 +3,7 @@
 // The map card calls _uiCss _muWire _railWire _muPlayers _visBox _popPos _muDraw _headDraw _railDraw;
 // these parts use its _fxAll _fxState _roomTemp _target _toast _more _wash _allOff _vacLbl _set _svc.
 
-import { ICON_PATHS, LIBRARY_TABS, fetchLibrary, musicAssistantPlayers, readPlayer, setVolume, trackTime } from '../../shared/music.js';
+import { ICON_PATHS, musicAssistantPlayers, openLibrary, readPlayer, setVolume, trackTime } from '../../shared/music.js';
 import { esc, humanize } from '../../shared/text.js';
 import { WASHER, readWasher, secondsLeft, timeLeft } from '../../shared/washer.js';
 import { subscribeForecast, weatherIcon, weatherName } from '../../shared/weather.js';
@@ -17,8 +17,6 @@ import { vacuumBusy } from './vacuum.js';
 /** A player button icon (shared music icons); `attrs` go on the svg, e.g. ' id="mu-pp"'. */
 const icon = (name, attrs = '') => `<svg${attrs} viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
 
-/** What a player is playing, to see when it starts something new. */
-const playSig = (st) => `${(st || {}).state}|${((st || {}).attributes || {}).media_title}|${((st || {}).attributes || {}).media_content_id}`;
 
 const WIND_DIRECTIONS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
@@ -142,42 +140,16 @@ export class FloorplanPanelCard extends FloorplanPanelBase {
       return;
     }
     this._muOpen = true;
-    this._muTab = 'playlist';
     sr.getElementById('mu').innerHTML = [
       '<div class="mu-top"><div class="mu-art" id="mu-art"><ha-icon icon="mdi:music"></ha-icon></div><div class="mu-tt"><div class="a" id="mu-a"></div><div class="b" id="mu-b"></div></div></div>',
       `<div class="mu-ctl"><button data-mu="shuf" id="mu-sh" class="sh" title="Shuffle">${icon('shuffle')}</button><button data-mu="prev" aria-label="Previous">${icon('prev')}</button><button class="big" data-mu="pp" aria-label="Play or pause">${icon('play', ' id="mu-pp"')}</button><button data-mu="next" aria-label="Next">${icon('next')}</button><span class="mu-sp"></span></div>`,
       `<div class="mu-vol">${icon('sound', ' class="mvi"')}<input type="range" min="0" max="100" step="1" data-mvol id="mu-v"></div>`,
       '<div class="mu-row" id="mu-spk"></div>',
-      `<div class="mu-row mu-tabs">${LIBRARY_TABS.map((t) => `<button data-mu="tab" data-k="${t.key}" class="${t.key === 'playlist' ? 'on' : ''}">${t.name}</button>`).join('')}</div>`,
-      '<div class="mu-grid" id="mu-g"></div>',
+      '<div class="mu-row"><button data-mu="lib"><ha-icon icon="mdi:playlist-music"></ha-icon>Music library</button></div>',
     ].join('\n        ');
     pop.classList.add('open');
     this._popPos(pop);
     this._muDraw();
-    this._muLoad();
-  }
-
-  /** The open library list (fetched from Music Assistant each time). */
-  _muLoad() {
-    const tab = this._muTab;
-    const g = this.shadowRoot.getElementById('mu-g');
-    if (!g) return;
-    g.innerHTML = '<div class="mu-msg">Loading…</div>';
-    fetchLibrary(this._hass, this._c.ma_entry, tab)
-      .then((items) => {
-        if (this._muTab !== tab) return;
-        g.innerHTML = items.length
-          ? items
-              .map(
-                (it) =>
-                  `<button class="mu-it" data-mu="play" data-uri="${esc(it.uri)}" data-type="${esc(it.media_type)}" data-n="${esc(it.name)}"><span class="mu-ia"><ha-icon icon="${it.media_type === 'playlist' ? 'mdi:playlist-music' : 'mdi:music-note'}"></ha-icon>${it.image ? `<i style="background-image:url('${esc(it.image)}')"></i>` : ''}</span><span class="mu-in">${esc(it.name)}</span><span class="mu-ib">${esc((it.artists || []).map((a) => a.name).join(', '))}</span></button>`,
-              )
-              .join('')
-          : '<div class="mu-msg">Nothing here yet</div>';
-      })
-      .catch(() => {
-        if (this._muTab === tab) g.innerHTML = '<div class="mu-msg">Music Assistant did not answer</div>';
-      });
   }
 
   _muDraw() {
@@ -226,10 +198,6 @@ export class FloorplanPanelCard extends FloorplanPanelBase {
         sp.innerHTML = html;
       }
     }
-    sr.querySelectorAll('.mu-it.pend').forEach((el) => {
-      const s1 = h.states[el.dataset.p];
-      if (s1 && s1.state === 'playing' && playSig(s1) !== el.dataset.from) el.classList.remove('pend');
-    });
   }
 
   _muAct(m) {
@@ -241,8 +209,8 @@ export class FloorplanPanelCard extends FloorplanPanelBase {
       this._music(false);
       return;
     }
-    if (k === 'open') {
-      this._music(true);
+    if (k === 'open' || k === 'lib') {
+      this._openLib();
       return;
     }
     if (k === 'pp') {
@@ -261,12 +229,6 @@ export class FloorplanPanelCard extends FloorplanPanelBase {
       svc('media_player', 'media_next_track', { entity_id: P });
       return;
     }
-    if (k === 'tab') {
-      this._muTab = m.getAttribute('data-k');
-      this.shadowRoot.querySelectorAll('.mu-tabs button').forEach((b) => b.classList.toggle('on', b === m));
-      this._muLoad();
-      return;
-    }
     if (k === 'spk') {
       const e = m.getAttribute('data-ent');
       if (e === P) return;
@@ -281,17 +243,8 @@ export class FloorplanPanelCard extends FloorplanPanelBase {
       this._muDraw();
       return;
     }
-    if (k === 'play') {
-      // spinner on the item until the player really starts something new (HA state), at most 20 s
-      this.shadowRoot.querySelectorAll('.mu-it.pend').forEach((x) => x.classList.remove('pend'));
-      m.dataset.from = playSig(h.states[P]);
-      m.dataset.p = P;
-      m.classList.add('pend');
-      setTimeout(() => m.classList.remove('pend'), 20000);
-      svc('music_assistant', 'play_media', { entity_id: P, media_id: m.getAttribute('data-uri'), media_type: m.getAttribute('data-type'), enqueue: 'replace' });
-      this._toast(`Starting ${m.getAttribute('data-n')}…`);
-    }
   }
+
 
   // ----- summary header, alert chip and side panel -----
 
@@ -361,6 +314,12 @@ export class FloorplanPanelCard extends FloorplanPanelBase {
     super.disconnectedCallback();
     if (this._fcStop) this._fcStop();
     this._fcStop = null;
+    if (this._lib) this._lib.close();
+  }
+
+  /** Opens the music library window for the player the popup controls. */
+  _openLib() {
+    if (!this._lib) this._lib = openLibrary(this, this._hass, this._muP(), () => (this._lib = null));
   }
 
 

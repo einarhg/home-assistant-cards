@@ -2,7 +2,7 @@
 # Music popup opened by holding the speaker on the map, nothing playing.
 
 ## HTML
-<style>[styles.css.txt 609b1749]</style>
+<style>[styles.css.txt f576be90]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -945,19 +945,11 @@
 <ha-icon icon="mdi:speaker"></ha-icon>Home Assistant Voice 097482 Media Player</button>
 <button data-mu="spk" data-ent="media_player.lg_webos_tv_oled77b46la_4" class="">
 <ha-icon icon="mdi:television"></ha-icon>[LG] webOS TV OLED77B46LA</button></div>
-<div class="mu-row mu-tabs">
-<button data-mu="tab" data-k="playlist" class="on">Playlists</button>
-<button data-mu="tab" data-k="fav" class="">Liked songs</button>
-<button data-mu="tab" data-k="recent" class="">Recent</button></div>
-<div class="mu-grid" id="mu-g">
-<button class="mu-it" data-mu="play" data-uri="spotify://playlist/1" data-type="playlist" data-n="Friday night"><span class="mu-ia">
-<ha-icon icon="mdi:playlist-music"></ha-icon><i style="background-image:url('/api/image_proxy/playlist1.jpg')"></i></span><span class="mu-in">Friday night</span><span class="mu-ib"></span></button>
-<button class="mu-it" data-mu="play" data-uri="spotify://playlist/2" data-type="playlist" data-n="Christmas &lt;classics&gt; &amp; more"><span class="mu-ia">
-<ha-icon icon="mdi:playlist-music"></ha-icon></span><span class="mu-in">Christmas &lt;classics&gt; &amp; more</span><span class="mu-ib"></span></button>
-<button class="mu-it" data-mu="play" data-uri="spotify://playlist/3" data-type="playlist" data-n="Morning coffee"><span class="mu-ia">
-<ha-icon icon="mdi:playlist-music"></ha-icon><i style="background-image:url('/api/image_proxy/playlist3.jpg')"></i></span><span class="mu-in">Morning coffee</span><span class="mu-ib"></span></button></div></div></div></div></div>
+<div class="mu-row">
+<button data-mu="lib">
+<ha-icon icon="mdi:playlist-music"></ha-icon>Music library</button></div></div></div></div></div>
 <div class="toast" id="toast"></div>
 
 ## Buttons
-[0] div.wpop.open "Nothing playingEmergency EmergencyHome Assistant Voice 097482 Media Player[LG] webOS TV OLED77B46LA PlaylistsLiked songsRecent Friday nightChristmas <classics> & moreMorning coffee"
-  tap 1: button class "wpop"; html d3184924
+[0] div.wpop.open "Nothing playingEmergency EmergencyHome Assistant Voice 097482 Media Player[LG] webOS TV OLED77B46LA Music library"
+  tap 1: button class "wpop"; html 7cc44b44

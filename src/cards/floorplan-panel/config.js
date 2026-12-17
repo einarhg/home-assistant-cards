@@ -8,7 +8,6 @@
 // hide_na = hidden while unavailable.
 
 import { LOCK, OUTSIDE_TEMP, SPEAKER, WEATHER } from '../../shared/house.js';
-import { MUSIC_ASSISTANT_ENTRY } from '../../shared/music.js';
 import { VACUUM } from '../../shared/vacuum.js';
 import { LAUNDRY_WAITING, WASHER } from '../../shared/washer.js';
 
@@ -174,7 +173,6 @@ export const DEFAULTS = {
   laundry: LAUNDRY_WAITING,
   goodnight: 'script.goodnight',
   player: SPEAKER,
-  ma_entry: MUSIC_ASSISTANT_ENTRY,
   tv: ['media_player.lg_webos_tv_oled77b46la_deuqljp_3', 'media_player.oled77b46la_deuqljp4095'],
   speaker_pos: [600, 468], // where the speaker sits on the plan
   vac_rooms: { kitchen: 5, living: 8, hallway: 8, entry: 7, bathroom: 6, office: 9, bedroom: 3 }, // the robot's room numbers

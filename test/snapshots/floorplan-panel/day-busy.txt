@@ -2,7 +2,7 @@
 # Low winter sun: music playing, vacuum cleaning the living room (with its track), washer running, hot tub heating, bedroom heating, curtains half shut, someone just walked in.
 
 ## HTML
-<style>[styles.css.txt 609b1749]</style>
+<style>[styles.css.txt f576be90]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -929,4 +929,4 @@
 [8] data-rl=6 "Bedroom47%"
   tap 1: call homeassistant.turn_off {"entity_id":["light.hue_color_spot_1","light.hue_color_spot_2"]}; toast "Bedroom lights off"; html a6f38011
 [9] hold data-act=spk "Play That Funky Music · Wild Cherry"
-  tap 1: held; html 93feac34
+  tap 1: held; html 31439834

@@ -1,8 +1,8 @@
 # floorplan-panel / music
-# Music popup from the side panel: speakers, playlists, while music plays.
+# Music popup (hold the speaker) while music plays: speakers, controls, the library button.
 
 ## HTML
-<style>[styles.css.txt 609b1749]</style>
+<style>[styles.css.txt f576be90]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -947,47 +947,23 @@
 <ha-icon icon="mdi:speaker"></ha-icon>Home Assistant Voice 097482 Media Player</button>
 <button data-mu="spk" data-ent="media_player.lg_webos_tv_oled77b46la_4" class="">
 <ha-icon icon="mdi:television"></ha-icon>[LG] webOS TV OLED77B46LA</button></div>
-<div class="mu-row mu-tabs">
-<button data-mu="tab" data-k="playlist" class="on">Playlists</button>
-<button data-mu="tab" data-k="fav" class="">Liked songs</button>
-<button data-mu="tab" data-k="recent" class="">Recent</button></div>
-<div class="mu-grid" id="mu-g">
-<button class="mu-it" data-mu="play" data-uri="spotify://playlist/1" data-type="playlist" data-n="Friday night"><span class="mu-ia">
-<ha-icon icon="mdi:playlist-music"></ha-icon><i style="background-image:url('/api/image_proxy/playlist1.jpg')"></i></span><span class="mu-in">Friday night</span><span class="mu-ib"></span></button>
-<button class="mu-it" data-mu="play" data-uri="spotify://playlist/2" data-type="playlist" data-n="Christmas &lt;classics&gt; &amp; more"><span class="mu-ia">
-<ha-icon icon="mdi:playlist-music"></ha-icon></span><span class="mu-in">Christmas &lt;classics&gt; &amp; more</span><span class="mu-ib"></span></button>
-<button class="mu-it" data-mu="play" data-uri="spotify://playlist/3" data-type="playlist" data-n="Morning coffee"><span class="mu-ia">
-<ha-icon icon="mdi:playlist-music"></ha-icon><i style="background-image:url('/api/image_proxy/playlist3.jpg')"></i></span><span class="mu-in">Morning coffee</span><span class="mu-ib"></span></button></div></div></div></div></div>
+<div class="mu-row">
+<button data-mu="lib">
+<ha-icon icon="mdi:playlist-music"></ha-icon>Music library</button></div></div></div></div></div>
 <div class="toast" id="toast"></div>
 
 ## Buttons
-[0] div.wpop.open "Play That Funky MusicWild Cherry · Emergency EmergencyHome Assistant Voice 097482 Media Player[LG] webOS TV OLED77B46LA PlaylistsLiked songsRecent Friday nightChristmas <classics> & moreMorning coffee"
-  tap 1: button class "wpop"; html a48cbddc
+[0] div.wpop.open "Play That Funky MusicWild Cherry · Emergency EmergencyHome Assistant Voice 097482 Media Player[LG] webOS TV OLED77B46LA Music library"
+  tap 1: button class "wpop"; html 57a6c5cc
 [1] data-mu=close ""
-  tap 1: html a48cbddc
+  tap 1: html 57a6c5cc
 [2] data-mvol= ""
-  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.emergency_2","volume_level":0.37}; html 93feac34
+  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.emergency_2","volume_level":0.37}; html 31439834
 [3] data-ent=media_player.emergency_2 data-mu=spk "Emergency"
-  tap 1: html 93feac34
+  tap 1: html 31439834
 [4] data-ent=media_player.home_assistant_voice_097482_media_player_2 data-mu=spk "Home Assistant Voice 097482 Media Player"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.home_assistant_voice_097482_media_player_2","source_player":"media_player.emergency_2","auto_play":true}; toast "Moving the music to Home Assistant Voice 097482 Media Player"; button class "pend"; html 9aadef41
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.home_assistant_voice_097482_media_player_2","source_player":"media_player.emergency_2","auto_play":true}; toast "Moving the music to Home Assistant Voice 097482 Media Player"; button class "pend"; html 41b4b8db
 [5] data-ent=media_player.lg_webos_tv_oled77b46la_4 data-mu=spk "[LG] webOS TV OLED77B46LA"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.lg_webos_tv_oled77b46la_4","source_player":"media_player.emergency_2","auto_play":true}; toast "Moving the music to [LG] webOS TV OLED77B46LA"; button class "pend"; html c729c0d9
-[6] data-k=playlist data-mu=tab "Playlists"
-  tap 1: html 93feac34
-[7] data-k=fav data-mu=tab "Liked songs"
-  tap 1: button class "on"; html 8a35dbe6
-[8] data-k=recent data-mu=tab "Recent"
-  tap 1: button class "on"; html ac41a53c
-[9] data-n=Friday night data-mu=play data-type=playlist data-uri=spotify://playlist/1 "Friday night"
-  tap 1: call music_assistant.play_media {"entity_id":"media_player.emergency_2","media_id":"spotify://playlist/1","media_type":"playlist","enqueue":"replace"}; toast "Starting Friday night…"; button class "mu-it pend"; html 31c38984
-[10] data-n=Christmas <classics> & more data-mu=play data-type=playlist data-uri=spotify://playlist/2 "Christmas <classics> & more"
-  tap 1: call music_assistant.play_media {"entity_id":"media_player.emergency_2","media_id":"spotify://playlist/2","media_type":"playlist","enqueue":"replace"}; toast "Starting Christmas <classics> & more…"; button class "mu-it pend"; html 6581bd81
-[11] data-n=Morning coffee data-mu=play data-type=playlist data-uri=spotify://playlist/3 "Morning coffee"
-  tap 1: call music_assistant.play_media {"entity_id":"media_player.emergency_2","media_id":"spotify://playlist/3","media_type":"playlist","enqueue":"replace"}; toast "Starting Morning coffee…"; button class "mu-it pend"; html 3e7b4905
-[12] data-k=playlist data-mu=tab "Playlists"
-  tap 1: html 93feac34
-[13] data-k=fav data-mu=tab "Liked songs"
-  tap 1: button class "on"; html 8a35dbe6
-[14] data-k=recent data-mu=tab "Recent"
-  tap 1: button class "on"; html ac41a53c
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.lg_webos_tv_oled77b46la_4","source_player":"media_player.emergency_2","auto_play":true}; toast "Moving the music to [LG] webOS TV OLED77B46LA"; button class "pend"; html f248e5db
+[6] data-mu=lib "Music library"
+  tap 1: music library open (1) for media_player.emergency_2; html 31439834

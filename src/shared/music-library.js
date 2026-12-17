@@ -1,7 +1,8 @@
 // The music library window, <lr-music-browser>: Music Assistant's playlists, radio, albums and artists, and
 // search, for one player (its `entity`). Tap to play now or add to the queue; playlists and albums open
 // their tracks. It sends "lr-close" when closed and "lr-played" a moment after something starts playing.
-// The Living Room panel defines it; other cards open it with openLibrary() in music.js.
+// The Living Room panel defines it (and shows it inside its music page); other cards open it with
+// openLibrary() in music.js.
 
 import { ICONS } from './music.js';
 import { boxSizingCss, controlResetCss, u } from './styles.js';
