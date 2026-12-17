@@ -7,7 +7,8 @@ Custom dashboard cards for the flat, set up as a small code project.
 | Where | What |
 |---|---|
 | GitHub `einarhg/home-assistant-cards` (private) | **The home of the project.** Work is committed and pushed here. |
-| `C:\Users\User\Documents\Home Assistant cards` | A clone on the PC (`git pull` to update). Also holds the old `backup\`, `readable\`, `source\` and `_to_delete\` folders, not in git. |
+| `C:\Users\User\OneDrive\Documents\programming\home-assistant-cards` | **The working copy** on the PC: a clone of the repo. Work happens here. |
+| `C:\Users\User\Documents\Home Assistant cards` | The old folder: an outdated clone (don't work in it) that holds the old `backup\`, `readable\`, `source\` and `_to_delete\` folders, not in git, and kept test screenshots in `test\out\`. |
 | `src/` | **The source.** Readable code, one folder per card, shared code in `src/shared/`. |
 | `dist/` | Build output, one file per card. Made by `npm run build`; not kept in git. |
 | `H:\www\cards` (HA `/config/www/cards`) | **What HA runs.** Built files are copied here. HA serves them at `/local/cards/<file>.js`. |
@@ -15,10 +16,24 @@ Custom dashboard cards for the flat, set up as a small code project.
 
 Anything in `www` can be downloaded without logging in to HA. Keep passwords and tokens out of card files.
 
+## Workflow
+
+1. Change the source in the working copy (`src/`). Never edit `H:\www\cards` directly: the next deploy
+   overwrites it.
+2. `npm test`. When a change is meant to change the output, `npm run test:update` and check the
+   snapshot changes in `git diff`.
+3. Commit and push to `main`.
+4. The push deploys by itself: GitHub runs test, build and deploy on the runner on the PC (see
+   Automatic deploys). Watch it in the repo's Actions tab. Without the runner, `npm run build` and
+   `npm run deploy` do the same by hand.
+5. Hard refresh the dashboard to see it (the phone app: pull down or restart).
+
+Cards not moved yet (Living Room, lights) are still edited in `H:\www\cards`, until they are moved.
+
 ## Moving the cards over (in progress)
 
 Cards are moved from the old hand-edited files into `src/` one at a time. Until a card is moved,
-its file in `H:\www\cards` is still edited directly (formatted copies in `readable\`).
+its file in `H:\www\cards` is still edited directly (formatted copies in the old folder's `readable\`).
 
 | Card | File in `www/cards` | Source | Resource ID |
 |---|---|---|---|
