@@ -2,7 +2,7 @@
 # Balcony sheet: hot tub, string lights, Christmas light.
 
 ## HTML
-<style>[styles.css.txt f576be90]</style>
+<style>[styles.css.txt 9626cd01]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -930,7 +930,7 @@
 
 ## Buttons
 [0] data-roff=8 "All off"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.outdoor_stringlight"]}; toast "Balcony lights off"; html e0aa1507
+  tap 1: call homeassistant.turn_off {"entity_id":["light.outdoor_stringlight"]}; toast "Balcony lights off"; html 3af443bf
 [1] data-act=tg data-k=8-0 ""
   tap 1: call light.turn_off {"entity_id":["light.outdoor_stringlight"]}; html 1b7b8efe
 [2] data-e=switch.hot_tub data-act=more "On"

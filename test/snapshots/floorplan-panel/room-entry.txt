@@ -2,7 +2,7 @@
 # Entry sheet in the evening: door open, light on, motion.
 
 ## HTML
-<style>[styles.css.txt f576be90]</style>
+<style>[styles.css.txt 9626cd01]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -948,15 +948,15 @@
 
 ## Buttons
 [0] data-roff=3 "All off"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.entry"]}; toast "Entry lights off"; html 087b5d9a
+  tap 1: call homeassistant.turn_off {"entity_id":["light.entry"]}; toast "Entry lights off"; html 1edfaaaa
 [1] data-act=tg data-k=3-0 ""
   tap 1: call light.turn_off {"entity_id":["light.entry"]}; html e702b681
 [2] data-n=Entry data-act=cleanroom data-id=7 "Clean"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner","siid":2,"aiid":16,"params":["7"]}; toast "Vacuum heading to entry"; html 3e04f2f0
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner","siid":2,"aiid":16,"params":["7"]}; toast "Vacuum heading to entry"; html 6a5161a0
 [3] data-e=scene.entry_natural_light data-act=scene "Natural light"
-  tap 1: call scene.turn_on {"entity_id":"scene.entry_natural_light"}; toast "Natural light"; html d2fba077
+  tap 1: call scene.turn_on {"entity_id":"scene.entry_natural_light"}; toast "Natural light"; html 85365d47
 [4] data-e=scene.entry_relax data-act=scene "Relax"
-  tap 1: call scene.turn_on {"entity_id":"scene.entry_relax"}; toast "Relax"; html 96960e44
+  tap 1: call scene.turn_on {"entity_id":"scene.entry_relax"}; toast "Relax"; html d4c3fb14
 [5] data-e=lock.aqara_smart_lock_u200_2 data-act=svc data-s=lock.lock "Lock"
   tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; html e702b681
 [6] data-e=lock.aqara_smart_lock_u200_2 data-act=more "More"

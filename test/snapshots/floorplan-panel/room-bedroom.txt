@@ -2,7 +2,7 @@
 # Bedroom sheet in the afternoon: heating, bed lights on, curtains, the vacuum cleaning elsewhere.
 
 ## HTML
-<style>[styles.css.txt f576be90]</style>
+<style>[styles.css.txt 9626cd01]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -989,7 +989,7 @@
 
 ## Buttons
 [0] data-roff=6 "All off"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.bedroom_ceiling","light.dimmable_light_1","light.hue_color_spot_1","light.hue_color_spot_2"]}; toast "Bedroom lights off"; html d9a39550
+  tap 1: call homeassistant.turn_off {"entity_id":["light.bedroom_ceiling","light.dimmable_light_1","light.hue_color_spot_1","light.hue_color_spot_2"]}; toast "Bedroom lights off"; html ef707cac
 [1] data-act=tg data-k=6-0 ""
   tap 1: call light.turn_on {"entity_id":["light.bedroom_ceiling"]}; html 82201d6f
 [2] data-act=tg data-k=6-1 ""
@@ -999,9 +999,9 @@
 [4] data-act=tg data-k=6-3 ""
   tap 1: call light.turn_off {"entity_id":["light.hue_color_spot_2"]}; html 82201d6f
 [5] data-n=Bedroom data-act=cleanroom data-id=3 "Clean"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner","siid":2,"aiid":16,"params":["3"]}; toast "Vacuum heading to bedroom"; html 4892aeaa
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner","siid":2,"aiid":16,"params":["3"]}; toast "Vacuum heading to bedroom"; html d84efa3e
 [6] data-e=scene.bedroom_chill data-act=scene "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.bedroom_chill"}; toast "Chill"; html 408593b2
+  tap 1: call scene.turn_on {"entity_id":"scene.bedroom_chill"}; toast "Chill"; html 07d1827e
 [7] data-e=cover.aqara_curtain_driver_e1 data-act=svc data-s=cover.open_cover ""
   tap 1: call cover.open_cover {"entity_id":"cover.aqara_curtain_driver_e1"}; html 82201d6f
 [8] data-e=cover.aqara_curtain_driver_e1 data-act=svc data-s=cover.stop_cover ""

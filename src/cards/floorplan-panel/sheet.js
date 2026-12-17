@@ -1,0 +1,98 @@
+// The room sheet as HTML: its head (name, temperature, someone here), and its sections (thermostat,
+// lights, cleaning, scenes, and the door, curtains, hot tub or washer for the rooms that have them).
+
+import { attrOf, stateObj, stateOf, stateText } from '../../shared/ha.js';
+import { oneDecimal } from '../../shared/num.js';
+import { u } from '../../shared/styles.js';
+import { cap, esc } from '../../shared/text.js';
+import { inPolygon } from './geometry.js';
+import { vacuumBusy } from './vacuum.js';
+
+const kv = (icon, label, right) => `<div class="kv"><div class="k"><ha-icon icon="${icon}"></ha-icon>${label}</div>${right}</div>`;
+
+/** The head. x: { temp: { t, hu }, washer (text), occupied } */
+export function sheetHeadHtml(room, x) {
+  const nFx = (room.fixtures || []).length;
+  const sub = x.temp.t != null ? `${oneDecimal(x.temp.t)}°${x.temp.hu != null ? ` · ${Math.round(x.temp.hu)}%` : ''}` : room.id === 'laundry' ? esc(x.washer) : `${nFx} light${nFx === 1 ? '' : 's'}`;
+  return `<ha-icon icon="${esc(room.icon)}"></ha-icon><div class="ttl">${esc(room.name)}<div class="sub">${sub}${x.occupied ? ' · someone here' : ''}</div></div><button class="x" data-act="close" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button>`;
+}
+
+/** "Clean this room": send the vacuum there, or home when it is cleaning there (its point is in the room). */
+function cleanSection(hass, c, room, vacuumPoint) {
+  const id = (c.vac_rooms || {})[room.id];
+  if (id == null) return '';
+  const vs = hass.states[c.vacuum];
+  const ss = hass.states[c.vacuum_status];
+  const busy = vacuumBusy(vs ? vs.state : '', ss ? String(ss.state) : '');
+  const here = busy && !!vacuumPoint && inPolygon(vacuumPoint, room.poly);
+  return `<div class="sec"><div class="h">Clean this room</div><div class="kv"><div class="k"><ha-icon icon="mdi:robot-vacuum"></ha-icon>${here ? 'Cleaning here now' : 'Vacuum this room'}</div><div class="btns"><button class="btn ${here ? 'on' : ''}" data-act="${here ? 'vacreturn' : 'cleanroom'}" data-id="${id}" data-n="${room.name}">${here ? 'Return' : 'Clean'}</button></div></div></div>`;
+}
+
+/**
+ * The sections. x: { fixtureState(f), heating (thermostat heating), target (one just set, or null),
+ * vacuumPoint, washer (text) }
+ */
+export function sheetBodyHtml(hass, c, room, ri, x) {
+  let body = '';
+  if (room.climate && stateObj(hass, room.climate)) {
+    const target = x.target != null ? x.target : parseFloat(attrOf(hass, room.climate, 'temperature'));
+    const mode = stateOf(hass, room.climate);
+    const modes = (attrOf(hass, room.climate, 'hvac_modes') || []).filter((m) => ['off', 'heat', 'auto'].indexOf(m) > -1);
+    const modeButtons = modes.map((m) => `<button class="btn ${m === mode ? (m === 'heat' ? 'hot' : 'on') : ''}" data-act="mode" data-m="${esc(m)}">${esc(cap(m))}</button>`).join('');
+    body += `<div class="sec"><div class="h">Climate</div><div class="clim ${x.heating ? 'heat' : ''}"><div><div class="big">${oneDecimal(parseFloat(attrOf(hass, room.climate, 'current_temperature')))}<small>°C</small></div><div class="st"><ha-icon icon="mdi:radiator"></ha-icon>${x.heating ? 'Heating' : mode === 'off' ? 'Off' : 'Idle'}</div></div><div></div><div class="tgt"><button class="rb" data-act="temp" data-d="-1" aria-label="Lower"><ha-icon icon="mdi:minus"></ha-icon></button><div class="val" id="tgt-v">${Number.isFinite(target) ? `${oneDecimal(target)}°` : '–'}</div><button class="rb" data-act="temp" data-d="1" aria-label="Higher"><ha-icon icon="mdi:plus"></ha-icon></button></div></div>${modes.length > 1 ? `<div class="btns" style="margin-top:${u(1.2)}">${modeButtons}</div>` : ''}</div>`;
+  }
+  if ((room.fixtures || []).length) {
+    const rows = room.fixtures
+      .map((f, fi) => {
+        const key = `${ri}-${fi}`;
+        const q = x.fixtureState(f);
+        const note = q.na ? 'Offline' : q.on ? (f.ids.length > 1 && q.n < q.of ? `${q.n} of ${q.of} on` : '') : 'Off';
+        if (f.hide_na && q.na) return '';
+        return `<div class="row" style="--lc:${q.rgb.join(',')}"><button class="tg ${q.on ? 'on' : ''}" data-act="tg" data-k="${key}" aria-label="Toggle ${esc(f.name)}"><ha-icon icon="${esc(f.icon || 'mdi:lightbulb')}"></ha-icon></button><div class="nm">${esc(f.name)}<small id="pc${key}">${q.on ? `${q.pct}%` : esc(note)}${q.on && note ? ` · ${esc(note)}` : ''}</small></div><div class="bar ${q.on ? '' : 'off'}" data-bar="${key}" style="--p:${q.on ? q.pct : 0}%"><i></i></div></div>`;
+      })
+      .join('');
+    body += `<div class="sec"><div class="h">Lights<button class="h-off${room.fixtures.some((f) => x.fixtureState(f).on) ? '' : ' none'}" data-roff="${ri}">All off</button></div>${rows}</div>`;
+  }
+  body += cleanSection(hass, c, room, x.vacuumPoint);
+  if (room.scenes) {
+    const prefix = `scene.${room.scenes}_`;
+    const scenes = Object.keys(hass.states)
+      .filter((id) => id.indexOf(prefix) === 0 && !/_off$/.test(id))
+      .sort();
+    if (scenes.length) {
+      const name = (id) => cap(id.slice(prefix.length).replace(/_[0-9]+$/, '').replace(/_/g, ' '));
+      body += `<div class="sec"><div class="h">Scenes</div><div class="scn">${scenes.map((id) => `<button data-act="scene" data-e="${esc(id)}">${esc(name(id))}</button>`).join('')}</div></div>`;
+    }
+  }
+  if (room.id === 'entry') {
+    const lock = stateOf(hass, c.lock);
+    const open = stateOf(hass, c.door) === 'on';
+    body += `<div class="sec"><div class="h">Door</div>${kv(
+      lock === 'locked' ? 'mdi:lock' : 'mdi:lock-open-variant',
+      `Front door · ${esc(stateText(lock))}`,
+      `<div class="btns"><button class="btn ${lock === 'locked' ? 'on' : ''}" data-act="svc" data-s="lock.lock" data-e="${esc(c.lock)}">Lock</button><button class="btn" data-act="more" data-e="${esc(c.lock)}">More</button></div>`,
+    )}${kv(open ? 'mdi:door-open' : 'mdi:door-closed', open ? 'Door is open' : 'Door is closed', '')}</div>`;
+  }
+  if (room.id === 'bedroom' && (c.curtains || []).length) {
+    const curtains = c.curtains
+      .map((id, i) => {
+        let pos = parseFloat(attrOf(hass, id, 'current_position'));
+        if (!Number.isFinite(pos)) pos = stateOf(hass, id) === 'closed' ? 0 : 100;
+        return kv(
+          'mdi:curtains',
+          `${i ? 'Right' : 'Left'} <span class="mini" style="--p:${pos}%"><i></i></span>`,
+          `<div class="btns"><button class="btn" data-act="svc" data-s="cover.open_cover" data-e="${esc(id)}"><ha-icon icon="mdi:arrow-expand-horizontal"></ha-icon></button><button class="btn" data-act="svc" data-s="cover.stop_cover" data-e="${esc(id)}"><ha-icon icon="mdi:pause"></ha-icon></button><button class="btn" data-act="svc" data-s="cover.close_cover" data-e="${esc(id)}"><ha-icon icon="mdi:arrow-collapse-horizontal"></ha-icon></button></div>`,
+        );
+      })
+      .join('');
+    body += `<div class="sec"><div class="h">Curtains</div>${curtains}</div>`;
+  }
+  if (room.id === 'balcony') {
+    const tubOn = stateOf(hass, c.hot_tub) === 'on';
+    body += `<div class="sec"><div class="h">Outside</div>${kv('mdi:hot-tub', 'Hot tub', `<div class="btns"><button class="btn ${tubOn ? 'hot' : ''}" data-act="more" data-e="${esc(c.hot_tub)}">${tubOn ? 'On' : 'Off'}</button></div>`)}</div>`;
+  }
+  if (room.id === 'laundry') {
+    body += `<div class="sec"><div class="h">Washer</div>${kv('mdi:washing-machine', esc(x.washer), `<div class="btns"><button class="btn" data-act="more" data-e="${esc(c.washer)}">Details</button></div>`)}</div>`;
+  }
+  return body;
+}

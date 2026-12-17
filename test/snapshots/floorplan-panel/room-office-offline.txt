@@ -2,7 +2,7 @@
 # Office sheet with the thermostat and lights offline.
 
 ## HTML
-<style>[styles.css.txt f576be90]</style>
+<style>[styles.css.txt 9626cd01]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -939,18 +939,18 @@
 [0] data-roff=5 "All off"
   tap 1: html 241e0c65
 [1] data-act=tg data-k=5-0 ""
-  tap 1: toast "Ceiling is offline"; html 3c373d08
+  tap 1: toast "Ceiling is offline"; html 7dfdbfb8
 [2] data-act=tg data-k=5-1 ""
-  tap 1: toast "Monitor is offline"; html 60454e7b
+  tap 1: toast "Monitor is offline"; html c5c865eb
 [3] data-act=tg data-k=5-2 ""
-  tap 1: toast "Desk strip is offline"; html 1e673e9c
+  tap 1: toast "Desk strip is offline"; html 7764fe0c
 [4] data-act=tg data-k=5-3 ""
-  tap 1: toast "Lamp is offline"; html d4022e87
+  tap 1: toast "Lamp is offline"; html 37055877
 [5] data-n=Office data-act=cleanroom data-id=9 "Clean"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner","siid":2,"aiid":16,"params":["9"]}; toast "Vacuum heading to office"; html 66815464
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner","siid":2,"aiid":16,"params":["9"]}; toast "Vacuum heading to office"; html 818ebc34
 [6] data-e=scene.office_bright data-act=scene "Bright"
-  tap 1: call scene.turn_on {"entity_id":"scene.office_bright"}; toast "Bright"; html 48a5cb0a
+  tap 1: call scene.turn_on {"entity_id":"scene.office_bright"}; toast "Bright"; html c762791a
 [7] data-e=scene.office_chill_2 data-act=scene "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.office_chill_2"}; toast "Chill"; html 6dd590f0
+  tap 1: call scene.turn_on {"entity_id":"scene.office_chill_2"}; toast "Chill"; html 473c44a0
 [8] data-e=scene.office_orange_fields data-act=scene "Orange fields"
-  tap 1: call scene.turn_on {"entity_id":"scene.office_orange_fields"}; toast "Orange fields"; html 8e9ad6d5
+  tap 1: call scene.turn_on {"entity_id":"scene.office_orange_fields"}; toast "Orange fields"; html 5d1bc945

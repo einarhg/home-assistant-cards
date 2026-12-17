@@ -2,7 +2,7 @@
 # Every entity unavailable and no forecast.
 
 ## HTML
-<style>[styles.css.txt f576be90]</style>
+<style>[styles.css.txt 9626cd01]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -884,7 +884,7 @@
 [0] data-alert= "Living room thermostat offline +3"
   tap 1: html e2686f53
 [1] data-more=lock.aqara_smart_lock_u200_2 "Lock offline"
-  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Locking the front door"; html 1d780fb5
+  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Locking the front door"; html 14ad18a5
 [2] data-room=0 "Kitchen–°"
   tap 1: button class "rchip sel"; html ac0e3211
 [3] data-room=1 "Living room–°"
@@ -902,7 +902,7 @@
 [9] data-more=weather.forecast_home "–Unavailable"
   tap 1: more-info weather.forecast_home; html b465fc61
 [10] data-vac=all "Vacuum everywhereUnavailable"
-  tap 1: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum cleaning everywhere"; html c31e2476
+  tap 1: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum cleaning everywhere"; html 20a148a6
 [11] data-rl=0 "KitchenOff"
   tap 1: html b465fc61
 [12] data-rl=1 "Living roomOff"

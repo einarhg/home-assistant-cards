@@ -2,7 +2,7 @@
 # Clear night with the moon up: front door open, washer done and laundry waiting, vacuum heading home, music paused, Christmas light on.
 
 ## HTML
-<style>[styles.css.txt f576be90]</style>
+<style>[styles.css.txt 9626cd01]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -922,10 +922,10 @@
 [4] data-more=weather.forecast_home "-4°Clear nightWind 1 m/s N · 77% humidity"
   tap 1: more-info weather.forecast_home; html 42c1e486
 [5] data-vac=all "Vacuum everywhereGoing home · 31%"
-  tap 1: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum cleaning everywhere"; html a5c0d427
+  tap 1: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum cleaning everywhere"; html f7e507ef
 [6] data-rl=3 "Entry100%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.entry"]}; toast "Entry lights off"; html 8d0e2a0b
+  tap 1: call homeassistant.turn_off {"entity_id":["light.entry"]}; toast "Entry lights off"; html 07540983
 [7] data-rl=8 "Balcony100%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.christmas_light"]}; toast "Balcony lights off"; html ac8941ff
+  tap 1: call homeassistant.turn_off {"entity_id":["light.christmas_light"]}; toast "Balcony lights off"; html bd5a39b7
 [8] data-fx=8:1 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.christmas_light"]}; toast "Christmas off"; html 13b29bb0
+  tap 1: call homeassistant.turn_off {"entity_id":["light.christmas_light"]}; toast "Christmas off"; html eb89a9d8

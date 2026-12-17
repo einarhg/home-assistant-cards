@@ -3,6 +3,7 @@
 // laundry popup; the summary header and alert chip; the side panel (music, weather, vacuum button,
 // lights); and the music popup. The index.js lists the other files.
 
+import { BaseCard } from '../../shared/base-card.js';
 import { tempColor } from '../../shared/dial.js';
 import { attrOf, isMissing, numberOf, openMoreInfo, stateObj, stateOf, stateText } from '../../shared/ha.js';
 import { findLightGroup } from '../../shared/lights.js';
@@ -10,15 +11,16 @@ import { ICON_PATHS, musicAssistantPlayers, openLibrary, readPlayer, setVolume, 
 import { clamp, oneDecimal } from '../../shared/num.js';
 import { skyGradient, skyPhase } from '../../shared/sky.js';
 import { u } from '../../shared/styles.js';
-import { cap, esc, humanize } from '../../shared/text.js';
-import { MOP_PHASE, jobName } from '../../shared/vacuum.js';
+import { esc } from '../../shared/text.js';
+import { MOP_PHASE } from '../../shared/vacuum.js';
 import { WASHER, readWasher, secondsLeft, timeLeft } from '../../shared/washer.js';
-import { subscribeForecast, weatherIcon, weatherName } from '../../shared/weather.js';
-import { DEFAULTS, DOWNSTAIRS, HOT_TUB_POWER, OPEN_PLAN, VACUUM_ROOM } from './config.js';
+import { subscribeForecast } from '../../shared/weather.js';
+import { DEFAULTS, DOWNSTAIRS, OPEN_PLAN } from './config.js';
 import { closestWith } from './dom.js';
 import { VIEW, inPolygon, points } from './geometry.js';
 import { fixtureState } from './light.js';
 import { moonPosition } from './moon.js';
+import { POPUP_CONTENT, POPUP_FRAME, speakersHtml } from './music-popup.js';
 import { pageHtml } from './page.js';
 import {
   DEFS,
@@ -35,21 +37,15 @@ import {
   sunlightSvg,
   sunOpenings,
 } from './plan.js';
+import { lightsCardHtml, musicCardHtml, vacuumCardHtml, weatherCardHtml } from './rail.js';
+import { sheetBodyHtml, sheetHeadHtml } from './sheet.js';
 import { CSS, laundryOnlyCss } from './styles.js';
-import { atDock, toPlan, vacuumBusy } from './vacuum.js';
+import { alerts, areaName, houseHour, summaryLine } from './summary.js';
+import { atDock, toPlan, vacuumJob } from './vacuum.js';
 
-/** A player button icon (shared music icons); `attrs` go on the svg, e.g. ' id="mu-pp"'. */
-const icon = (name, attrs = '') => `<svg${attrs} viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
-
-
-const WIND_DIRECTIONS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
-
-
-
-export class HomeMap extends HTMLElement {
+export class HomeMap extends BaseCard {
   constructor() {
     super();
-    this.attachShadow({ mode: 'open' });
     this._drawn = null; // signature of what was last drawn
     this._openRoom = null; // index of the room whose sheet is open
     this._dragging = false; // a brightness bar is being dragged: don't redraw
@@ -113,23 +109,6 @@ export class HomeMap extends HTMLElement {
 
   get hass() {
     return this._hass;
-  }
-
-  _call(domain, service, data) {
-    return this._hass ? Promise.resolve(this._hass.callService(domain, service, data || {})).catch((e) => this._toast(e && e.message ? e.message : 'Failed')) : Promise.resolve();
-  }
-
-  _moreInfo(entityId) {
-    openMoreInfo(this, entityId);
-  }
-
-  _toast(text) {
-    const el = this.shadowRoot.getElementById('toast');
-    if (!el) return;
-    el.textContent = text;
-    el.classList.add('show');
-    clearTimeout(this._toastTimer);
-    this._toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
   }
 
   /** Every light fixture: room r (index ri), fixture f (index fi), key "ri-fi". */
@@ -358,9 +337,9 @@ export class HomeMap extends HTMLElement {
           this._heldDown = true;
           const laundry = this._hass && this._hass.states[this.config.laundry];
           if (laundry && laundry.state === 'on') {
-            this._call('input_boolean', 'turn_off', { entity_id: this.config.laundry });
-            this._toast('Marked as emptied');
-          } else this._toast('No laundry waiting');
+            this.call('input_boolean', 'turn_off', { entity_id: this.config.laundry });
+            this.toast('Marked as emptied');
+          } else this.toast('No laundry waiting');
         }, 600);
         return;
       }
@@ -373,7 +352,7 @@ export class HomeMap extends HTMLElement {
         this._holdTimer = setTimeout(() => {
           this._heldDown = true;
           const x = this._fixtureByKey(fx.getAttribute('data-fx'));
-          if (x) this._moreInfo(this._lightTarget(x.f)[0]);
+          if (x) openMoreInfo(this, this._lightTarget(x.f)[0]);
         }, 550);
       }
     });
@@ -406,8 +385,8 @@ export class HomeMap extends HTMLElement {
       const toggle = up(t, 'data-toggle');
       if (toggle) {
         const id = toggle.getAttribute('data-toggle');
-        this._call('switch', 'toggle', { entity_id: id });
-        this._toast(`${attrOf(this._hass, id, 'friendly_name') || id} ${stateOf(this._hass, id) === 'on' ? 'off' : 'on'}`);
+        this.call('switch', 'toggle', { entity_id: id });
+        this.toast(`${attrOf(this._hass, id, 'friendly_name') || id} ${stateOf(this._hass, id) === 'on' ? 'off' : 'on'}`);
         return;
       }
       if (t.id === 'wpop') {
@@ -424,7 +403,7 @@ export class HomeMap extends HTMLElement {
       }
       const more = up(t, 'data-more');
       if (more) {
-        this._moreInfo(more.getAttribute('data-more'));
+        openMoreInfo(this, more.getAttribute('data-more'));
         return;
       }
       const room = up(t, 'data-room');
@@ -456,7 +435,7 @@ export class HomeMap extends HTMLElement {
       return;
     }
     if (!customElements.get('overview-panel-card')) {
-      this._moreInfo(this.config.washer);
+      openMoreInfo(this, this.config.washer);
       return;
     }
     const card = document.createElement('overview-panel-card');
@@ -714,53 +693,31 @@ export class HomeMap extends HTMLElement {
     const act = el.getAttribute('data-act');
     const c = this.config;
     if (act === 'night') {
-      this._call('script', 'turn_on', { entity_id: c.goodnight });
-      this._toast('Goodnight');
+      this.call('script', 'turn_on', { entity_id: c.goodnight });
+      this.toast('Goodnight');
       return true;
     }
     if (act === 'spk') {
-      this._call('media_player', 'media_play_pause', { entity_id: c.player });
+      this.call('media_player', 'media_play_pause', { entity_id: c.player });
       return true;
     }
     if (act === 'cleanroom') {
       const id = el.getAttribute('data-id');
       const name = el.getAttribute('data-n');
-      this._call('xiaomi_miot', 'call_action', { entity_id: c.vacuum, siid: 2, aiid: 16, params: [String(id)] });
-      this._toast(`Vacuum heading to ${name.toLowerCase()}`);
+      this.call('xiaomi_miot', 'call_action', { entity_id: c.vacuum, siid: 2, aiid: 16, params: [String(id)] });
+      this.toast(`Vacuum heading to ${name.toLowerCase()}`);
       this._drawn = null;
       this.hass = this._hass;
       return true;
     }
     if (act === 'vacreturn') {
-      this._call('vacuum', 'return_to_base', { entity_id: c.vacuum });
-      this._toast('Vacuum going home');
+      this.call('vacuum', 'return_to_base', { entity_id: c.vacuum });
+      this.toast('Vacuum going home');
       this._drawn = null;
       this.hass = this._hass;
       return true;
     }
     return false;
-  }
-
-  /** The vacuum's status in words (jobName), or null for a status that needs no explaining. */
-  _vacuumJob(status) {
-    const vs = this._hass.states[this.config.vacuum];
-    const type = vs ? Number(vs.attributes['vacuum.sweep_mop_type']) : 0;
-    const mopPhase = (this._hass.states[MOP_PHASE] || {}).state === 'on';
-    return jobName(status || '', type, mopPhase);
-  }
-
-  /** The room sheet's "Clean this room" section: send the vacuum there, or home when it is cleaning there. */
-  _cleanSection(room) {
-    const id = (this.config.vac_rooms || {})[room.id];
-    if (id == null) return '';
-    const h = this._hass;
-    const c = this.config;
-    const vs = h.states[c.vacuum];
-    const ss = h.states[c.vacuum_status];
-    const busy = vacuumBusy(vs ? vs.state : '', ss ? String(ss.state) : '');
-    const pt = this._vacuumPoint;
-    const here = busy && !!pt && inPolygon(pt, room.poly);
-    return `<div class="sec"><div class="h">Clean this room</div><div class="kv"><div class="k"><ha-icon icon="mdi:robot-vacuum"></ha-icon>${here ? 'Cleaning here now' : 'Vacuum this room'}</div><div class="btns"><button class="btn ${here ? 'on' : ''}" data-act="${here ? 'vacreturn' : 'cleanroom'}" data-id="${id}" data-n="${room.name}">${here ? 'Return' : 'Clean'}</button></div></div></div>`;
   }
 
   /** Adds snow and rain on the balcony, and the speaker. */
@@ -822,15 +779,15 @@ export class HomeMap extends HTMLElement {
 
   _toggleFixture(fixture) {
     const q = this._fixtureState(fixture);
-    if (q.na) this._toast(`${fixture.name} is offline`);
-    else this._call('light', q.on ? 'turn_off' : 'turn_on', { entity_id: this._lightTarget(fixture) });
+    if (q.na) this.toast(`${fixture.name} is offline`);
+    else this.call('light', q.on ? 'turn_off' : 'turn_on', { entity_id: this._lightTarget(fixture) });
   }
 
   _toggleCover(id) {
     const pos = attrOf(this._hass, id, 'current_position');
     const open = pos != null ? pos > 50 : stateOf(this._hass, id) === 'open';
-    this._call('cover', open ? 'close_cover' : 'open_cover', { entity_id: id });
-    this._toast(open ? 'Closing curtain' : 'Opening curtain');
+    this.call('cover', open ? 'close_cover' : 'open_cover', { entity_id: id });
+    this.toast(open ? 'Closing curtain' : 'Opening curtain');
   }
 
   /** Every light on the map off. */
@@ -841,8 +798,8 @@ export class HomeMap extends HTMLElement {
         if (stateOf(this._hass, id) === 'on') ids.push(id);
       }),
     );
-    if (ids.length) this._call('light', 'turn_off', { entity_id: ids });
-    this._toast(ids.length ? 'All lights off' : 'Already dark');
+    if (ids.length) this.call('light', 'turn_off', { entity_id: ids });
+    this.toast(ids.length ? 'All lights off' : 'Already dark');
   }
 
   /** A data-act button: header buttons, and in the room sheet thermostat, lights, scenes and buttons. */
@@ -867,8 +824,8 @@ export class HomeMap extends HTMLElement {
       return;
     }
     if (act === 'scene') {
-      this._call('scene', 'turn_on', { entity_id: el.getAttribute('data-e') });
-      this._toast(el.textContent.trim());
+      this.call('scene', 'turn_on', { entity_id: el.getAttribute('data-e') });
+      this.toast(el.textContent.trim());
       return;
     }
     if (act === 'temp' && room && room.climate) {
@@ -885,7 +842,7 @@ export class HomeMap extends HTMLElement {
       clearTimeout(this._targetTimer);
       const id = room.climate;
       this._targetTimer = setTimeout(() => {
-        this._call('climate', 'set_temperature', { entity_id: id, temperature: target }).then(() =>
+        this.call('climate', 'set_temperature', { entity_id: id, temperature: target }).then(() =>
           setTimeout(() => {
             delete this._pendingTargets[id];
           }, 4e3),
@@ -893,11 +850,11 @@ export class HomeMap extends HTMLElement {
       }, 900);
       return;
     }
-    if (act === 'mode' && room && room.climate) this._call('climate', 'set_hvac_mode', { entity_id: room.climate, hvac_mode: el.getAttribute('data-m') });
+    if (act === 'mode' && room && room.climate) this.call('climate', 'set_hvac_mode', { entity_id: room.climate, hvac_mode: el.getAttribute('data-m') });
     else if (act === 'svc') {
       const [domain, service] = el.getAttribute('data-s').split('.');
-      this._call(domain, service, { entity_id: el.getAttribute('data-e') });
-    } else if (act === 'more') this._moreInfo(el.getAttribute('data-e'));
+      this.call(domain, service, { entity_id: el.getAttribute('data-e') });
+    } else if (act === 'more') openMoreInfo(this, el.getAttribute('data-e'));
   }
 
   /** Drag on a brightness bar in the room sheet; sets the light when let go (under 2 % = off). */
@@ -929,7 +886,7 @@ export class HomeMap extends HTMLElement {
       bar.removeEventListener('pointercancel', end);
       bar.classList.remove('drag');
       const target = this._lightTarget(x.f);
-      const done = pct < 2 ? this._call('light', 'turn_off', { entity_id: target }) : this._call('light', 'turn_on', { entity_id: target, brightness_pct: pct });
+      const done = pct < 2 ? this.call('light', 'turn_off', { entity_id: target }) : this.call('light', 'turn_on', { entity_id: target, brightness_pct: pct });
       Promise.resolve(done).then(() =>
         setTimeout(() => {
           this._dragging = false;
@@ -1084,12 +1041,12 @@ export class HomeMap extends HTMLElement {
     this._setText(
       'b-vac-l',
       vac === 'cleaning'
-        ? this._vacuumJob(vstatus) || 'Cleaning'
+        ? vacuumJob(h, c, vstatus) || 'Cleaning'
         : vac === 'error'
           ? 'Error'
           : vac === 'returning'
             ? 'Returning'
-            : `${this._vacuumJob(vstatus) || stateText(vstatus)}${battery != null ? ` · ${Math.round(battery)}%` : ''}`,
+            : `${vacuumJob(h, c, vstatus) || stateText(vstatus)}${battery != null ? ` · ${Math.round(battery)}%` : ''}`,
     );
 
     // Lock chip in the header
@@ -1125,94 +1082,27 @@ export class HomeMap extends HTMLElement {
   _drawSheet() {
     const sr = this.shadowRoot;
     const sheet = sr.getElementById('sheet');
-    const h = this._hass;
-    const c = this.config;
     const side = !this._portrait;
-    sheet.classList.toggle('open', this._openRoom != null);
-    if (side) {
-      Object.assign(sheet.style, { top: u(14.8), bottom: u(2.2), right: u(2.2), left: 'auto', width: u(50), height: 'auto', transform: this._openRoom != null ? 'none' : 'translateX(110%)' });
-    } else {
-      Object.assign(sheet.style, { left: u(2.2), right: u(2.2), bottom: u(2.2), top: 'auto', width: 'auto', height: '58%', transform: this._openRoom != null ? 'none' : 'translateY(110%)' });
-    }
-    if (!side && this._openRoom != null) {
+    const open = this._openRoom != null;
+    sheet.classList.toggle('open', open);
+    if (side) Object.assign(sheet.style, { top: u(14.8), bottom: u(2.2), right: u(2.2), left: 'auto', width: u(50), height: 'auto', transform: open ? 'none' : 'translateX(110%)' });
+    else Object.assign(sheet.style, { left: u(2.2), right: u(2.2), bottom: u(2.2), top: 'auto', width: 'auto', height: '58%', transform: open ? 'none' : 'translateY(110%)' });
+    if (!side && open) {
       // phone: the lower part of what is on screen
       if (!sheet._vb) sheet._vb = this._visibleBox();
       Object.assign(sheet.style, { top: Math.round(sheet._vb.top + 0.4 * sheet._vb.h) + 'px', bottom: 'auto', height: Math.round(0.6 * sheet._vb.h - 10) + 'px' });
     } else sheet._vb = null;
-    if (this._openRoom == null) return;
-    const ri = this._openRoom;
-    const room = c.rooms[ri];
+    const room = open ? this.config.rooms[this._openRoom] : null;
     if (!room) return;
-    const rt = this._roomTemp(room);
-    const nFx = (room.fixtures || []).length;
-    const sub =
-      rt.t != null ? `${oneDecimal(rt.t)}°${rt.hu != null ? ` · ${Math.round(rt.hu)}%` : ''}` : room.id === 'laundry' ? esc(this._washerText()) : `${nFx} light${nFx === 1 ? '' : 's'}`;
-    sr.getElementById('sh-head').innerHTML = `<ha-icon icon="${esc(room.icon)}"></ha-icon><div class="ttl">${esc(room.name)}<div class="sub">${sub}${this._occupied(room) ? ' · someone here' : ''}</div></div><button class="x" data-act="close" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button>`;
-
-    let body = '';
-    if (room.climate && stateObj(h, room.climate)) {
-      const heat = this._heating(room);
-      const target = this._pendingTargets[room.climate] != null ? this._pendingTargets[room.climate] : parseFloat(attrOf(h, room.climate, 'temperature'));
-      const mode = stateOf(h, room.climate);
-      const modes = (attrOf(h, room.climate, 'hvac_modes') || []).filter((m) => ['off', 'heat', 'auto'].indexOf(m) > -1);
-      const modeButtons = modes.map((m) => `<button class="btn ${m === mode ? (m === 'heat' ? 'hot' : 'on') : ''}" data-act="mode" data-m="${esc(m)}">${esc(cap(m))}</button>`).join('');
-      body += `<div class="sec"><div class="h">Climate</div><div class="clim ${heat ? 'heat' : ''}"><div><div class="big">${oneDecimal(parseFloat(attrOf(h, room.climate, 'current_temperature')))}<small>°C</small></div><div class="st"><ha-icon icon="mdi:radiator"></ha-icon>${heat ? 'Heating' : mode === 'off' ? 'Off' : 'Idle'}</div></div><div></div><div class="tgt"><button class="rb" data-act="temp" data-d="-1" aria-label="Lower"><ha-icon icon="mdi:minus"></ha-icon></button><div class="val" id="tgt-v">${Number.isFinite(target) ? `${oneDecimal(target)}°` : '–'}</div><button class="rb" data-act="temp" data-d="1" aria-label="Higher"><ha-icon icon="mdi:plus"></ha-icon></button></div></div>${modes.length > 1 ? `<div class="btns" style="margin-top:${u(1.2)}">${modeButtons}</div>` : ''}</div>`;
-    }
-    if ((room.fixtures || []).length) {
-      const rows = room.fixtures
-        .map((f, fi) => {
-          const key = `${ri}-${fi}`;
-          const q = this._fixtureState(f);
-          const rgb = q.rgb.join(',');
-          const note = q.na ? 'Offline' : q.on ? (f.ids.length > 1 && q.n < q.of ? `${q.n} of ${q.of} on` : '') : 'Off';
-          if (f.hide_na && q.na) return '';
-          return `<div class="row" style="--lc:${rgb}"><button class="tg ${q.on ? 'on' : ''}" data-act="tg" data-k="${key}" aria-label="Toggle ${esc(f.name)}"><ha-icon icon="${esc(f.icon || 'mdi:lightbulb')}"></ha-icon></button><div class="nm">${esc(f.name)}<small id="pc${key}">${q.on ? `${q.pct}%` : esc(note)}${q.on && note ? ` · ${esc(note)}` : ''}</small></div><div class="bar ${q.on ? '' : 'off'}" data-bar="${key}" style="--p:${q.on ? q.pct : 0}%"><i></i></div></div>`;
-        })
-        .join('');
-      body += `<div class="sec"><div class="h">Lights<button class="h-off${room.fixtures.some((f) => this._fixtureState(f).on) ? '' : ' none'}" data-roff="${ri}">All off</button></div>${rows}</div>`;
-    }
-    body += this._cleanSection(room);
-    if (room.scenes) {
-      const prefix = `scene.${room.scenes}_`;
-      const scenes = Object.keys(h.states)
-        .filter((id) => id.indexOf(prefix) === 0 && !/_off$/.test(id))
-        .sort();
-      if (scenes.length) {
-        const name = (id) => cap(id.slice(prefix.length).replace(/_[0-9]+$/, '').replace(/_/g, ' '));
-        body += `<div class="sec"><div class="h">Scenes</div><div class="scn">${scenes.map((id) => `<button data-act="scene" data-e="${esc(id)}">${esc(name(id))}</button>`).join('')}</div></div>`;
-      }
-    }
-    const kv = (icon, label, right) => `<div class="kv"><div class="k"><ha-icon icon="${icon}"></ha-icon>${label}</div>${right}</div>`;
-    if (room.id === 'entry') {
-      const lock = stateOf(h, c.lock);
-      const open = stateOf(h, c.door) === 'on';
-      body += `<div class="sec"><div class="h">Door</div>${kv(
-        lock === 'locked' ? 'mdi:lock' : 'mdi:lock-open-variant',
-        `Front door · ${esc(stateText(lock))}`,
-        `<div class="btns"><button class="btn ${lock === 'locked' ? 'on' : ''}" data-act="svc" data-s="lock.lock" data-e="${esc(c.lock)}">Lock</button><button class="btn" data-act="more" data-e="${esc(c.lock)}">More</button></div>`,
-      )}${kv(open ? 'mdi:door-open' : 'mdi:door-closed', open ? 'Door is open' : 'Door is closed', '')}</div>`;
-    }
-    if (room.id === 'bedroom' && (c.curtains || []).length) {
-      const curtains = c.curtains
-        .map((id, i) => {
-          let pos = parseFloat(attrOf(h, id, 'current_position'));
-          if (!Number.isFinite(pos)) pos = stateOf(h, id) === 'closed' ? 0 : 100;
-          return kv(
-            'mdi:curtains',
-            `${i ? 'Right' : 'Left'} <span class="mini" style="--p:${pos}%"><i></i></span>`,
-            `<div class="btns"><button class="btn" data-act="svc" data-s="cover.open_cover" data-e="${esc(id)}"><ha-icon icon="mdi:arrow-expand-horizontal"></ha-icon></button><button class="btn" data-act="svc" data-s="cover.stop_cover" data-e="${esc(id)}"><ha-icon icon="mdi:pause"></ha-icon></button><button class="btn" data-act="svc" data-s="cover.close_cover" data-e="${esc(id)}"><ha-icon icon="mdi:arrow-collapse-horizontal"></ha-icon></button></div>`,
-          );
-        })
-        .join('');
-      body += `<div class="sec"><div class="h">Curtains</div>${curtains}</div>`;
-    }
-    if (room.id === 'balcony') {
-      const tubOn = stateOf(h, c.hot_tub) === 'on';
-      body += `<div class="sec"><div class="h">Outside</div>${kv('mdi:hot-tub', 'Hot tub', `<div class="btns"><button class="btn ${tubOn ? 'hot' : ''}" data-act="more" data-e="${esc(c.hot_tub)}">${tubOn ? 'On' : 'Off'}</button></div>`)}</div>`;
-    }
-    if (room.id === 'laundry') {
-      body += `<div class="sec"><div class="h">Washer</div>${kv('mdi:washing-machine', esc(this._washerText()), `<div class="btns"><button class="btn" data-act="more" data-e="${esc(c.washer)}">Details</button></div>`)}</div>`;
-    }
+    const washer = this._washerText();
+    sr.getElementById('sh-head').innerHTML = sheetHeadHtml(room, { temp: this._roomTemp(room), washer, occupied: this._occupied(room) });
+    const body = sheetBodyHtml(this._hass, this.config, room, this._openRoom, {
+      fixtureState: (f) => this._fixtureState(f),
+      heating: this._heating(room),
+      target: room.climate ? this._pendingTargets[room.climate] : null,
+      vacuumPoint: this._vacuumPoint,
+      washer,
+    });
     const bodyEl = sr.getElementById('sh-body');
     const scroll = bodyEl.scrollTop;
     bodyEl.innerHTML = body;
@@ -1220,7 +1110,6 @@ export class HomeMap extends HTMLElement {
   }
 
   // ===== header, side panel and music popup =====
-
 
   // ----- music popup: hold the speaker on the map, or the list button in the side panel -----
 
@@ -1281,7 +1170,7 @@ export class HomeMap extends HTMLElement {
       'change',
       (ev) => {
         const t = ev.target;
-        if (t && t.hasAttribute && t.hasAttribute('data-mvol')) setVolume((d, s, data) => this._hass.callService(d, s, data), this._player(), t.value);
+        if (t && t.hasAttribute && t.hasAttribute('data-mvol')) setVolume((d, s, data) => this.call(d, s, data), this._player(), t.value);
       },
       true,
     );
@@ -1323,10 +1212,7 @@ export class HomeMap extends HTMLElement {
     if (!pop) {
       const w = sr.getElementById('wpop');
       if (!w) return;
-      w.insertAdjacentHTML(
-        'afterend',
-        '<div class="wpop" id="mpop"><div class="wcol"><button class="x" data-mu="close" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button><div class="wbox"><div class="mu" id="mu"></div></div></div></div>',
-      );
+      w.insertAdjacentHTML('afterend', POPUP_FRAME);
       pop = sr.getElementById('mpop');
     }
     if (!open) {
@@ -1336,13 +1222,7 @@ export class HomeMap extends HTMLElement {
       return;
     }
     this._musicOpen = true;
-    sr.getElementById('mu').innerHTML = [
-      '<div class="mu-top"><div class="mu-art" id="mu-art"><ha-icon icon="mdi:music"></ha-icon></div><div class="mu-tt"><div class="a" id="mu-a"></div><div class="b" id="mu-b"></div></div></div>',
-      `<div class="mu-ctl"><button data-mu="shuf" id="mu-sh" class="sh" title="Shuffle">${icon('shuffle')}</button><button data-mu="prev" aria-label="Previous">${icon('prev')}</button><button class="big" data-mu="pp" aria-label="Play or pause">${icon('play', ' id="mu-pp"')}</button><button data-mu="next" aria-label="Next">${icon('next')}</button><span class="mu-sp"></span></div>`,
-      `<div class="mu-vol">${icon('sound', ' class="mvi"')}<input type="range" min="0" max="100" step="1" data-mvol id="mu-v"></div>`,
-      '<div class="mu-row" id="mu-spk"></div>',
-      '<div class="mu-row"><button data-mu="lib"><ha-icon icon="mdi:playlist-music"></ha-icon>Music library</button></div>',
-    ].join('\n        ');
+    sr.getElementById('mu').innerHTML = POPUP_CONTENT;
     pop.classList.add('open');
     this._placePopup(pop);
     this._drawMusicPopup();
@@ -1383,12 +1263,7 @@ export class HomeMap extends HTMLElement {
     if (v && sr.activeElement !== v) v.value = Math.round((a.volume_level || 0) * 100);
     const sp = sr.getElementById('mu-spk');
     if (sp) {
-      const html = this._speakers()
-        .map((id) => {
-          const st = h.states[id];
-          return `<button data-mu="spk" data-ent="${id}" class="${id === P ? 'on' : ''}${st.state === 'playing' ? ' live' : ''}"><ha-icon icon="${/tv|webos/i.test(id) ? 'mdi:television' : 'mdi:speaker'}"></ha-icon>${esc(st.attributes.friendly_name || id)}</button>`;
-        })
-        .join('');
+      const html = speakersHtml(h, this._speakers(), P);
       if (sp._h !== html) {
         sp._h = html;
         sp.innerHTML = html;
@@ -1431,7 +1306,7 @@ export class HomeMap extends HTMLElement {
       const st = (h.states[P] || {}).state;
       if (st === 'playing' || st === 'paused') {
         svc('music_assistant', 'transfer_queue', { entity_id: e, source_player: P, auto_play: st === 'playing' });
-        this._toast(`Moving the music to ${(h.states[e].attributes || {}).friendly_name || e}`);
+        this.toast(`Moving the music to ${(h.states[e].attributes || {}).friendly_name || e}`);
       }
       m.classList.add('pend');
       setTimeout(() => m.classList.remove('pend'), 15000);
@@ -1441,46 +1316,7 @@ export class HomeMap extends HTMLElement {
     }
   }
 
-
   // ----- summary header, alert chip and side panel -----
-
-  _stateOf(id) {
-    const s = this._hass.states[id];
-    return s ? s.state : undefined;
-  }
-
-  /** Things that need a look, worst first; all read from HA. */
-  _alerts() {
-    const h = this._hass;
-    const c = this.config;
-    const out = [];
-    const now = Date.now();
-    if (c.smoke && this._stateOf(c.smoke) === 'on') out.push({ sev: 3, t: 'Smoke detected', more: c.smoke });
-    if (c.door && this._stateOf(c.door) === 'on') out.push({ sev: 2, t: 'Front door open', more: c.door });
-    c.rooms.forEach((r, ri) => {
-      const s = r.climate && h.states[r.climate];
-      if (!s) return;
-      const a = s.attributes || {};
-      const ss = a.specific_states || {};
-      const lt = Date.parse(ss.last_temperature_datetime || '');
-      // say which device is quiet: rooms without their own sensor read the temperature from the radiator valve
-      if ((ss.unavailable_underlying_entities || []).length) out.push({ sev: 2, t: `${r.name} radiator offline`, room: ri });
-      else if (s.state === 'unavailable') out.push({ sev: 2, t: `${r.name} thermostat offline`, room: ri });
-      else if (Number.isFinite(lt) && now - lt > 6 * 3600e3)
-        out.push({ sev: 2, t: `${r.name} ${r.temp ? 'temperature sensor' : 'radiator'} not responding for ${Math.floor((now - lt) / 3600e3)} h`, room: ri });
-      else if ((a.safety_manager || {}).safety_state === 'on') out.push({ sev: 2, t: `${r.name} heating in safety mode`, room: ri });
-    });
-    if (c.vacuum && this._stateOf(c.vacuum) === 'error') out.push({ sev: 2, t: 'Vacuum needs help', more: c.vacuum });
-    if (c.laundry && this._stateOf(c.laundry) === 'on') out.push({ sev: 1, t: 'Laundry waiting', wash: true });
-    return out.sort((x, y) => y.sev - x.sev);
-  }
-
-  _areaName(id) {
-    const h = this._hass;
-    const ent = (h.entities || {})[id] || {};
-    const area = ent.area_id || ((h.devices || {})[ent.device_id] || {}).area_id;
-    return area && h.areas && h.areas[area] ? h.areas[area].name : '';
-  }
 
   /** The hourly forecast (the daily one is in _fcD). Subscribes the first time; HA pushes new ones. */
   _forecast() {
@@ -1506,152 +1342,40 @@ export class HomeMap extends HTMLElement {
     return this._hourly || [];
   }
 
-
   /** Opens the music library window for the player the popup controls. */
   _openLibrary() {
     if (!this._library) this._library = openLibrary(this, this._hass, this._player(), () => (this._library = null));
   }
 
-
-  /** The room the vacuum is in: from its position on the plan, else from its own room sensor. */
-  _vacuumRoom() {
-    const pt = this._vacuumPoint;
-    if (pt) for (const r of this.config.rooms) if (inPolygon(pt, r.poly || [])) return r.name;
-    const n = this._stateOf(VACUUM_ROOM);
-    return n && !/unknown|unavailable/.test(n) ? n : '';
-  }
-
-  /** The header line: the one most useful thing right now. `out` is the outside temperature. */
-  _summaryLine(hr, greet, al, lights) {
-    const h = this._hass;
-    const c = this.config;
-    const now = Date.now();
-    const st = (id) => (id && h.states[id] ? String(h.states[id].state) : '');
-    const num = (id) => {
-      const v = parseFloat(st(id));
-      return Number.isFinite(v) ? v : null;
-    };
-    const wx = h.states[c.weather];
-    const wa = (wx && wx.attributes) || {};
-    let ot = num(c.outside_temp);
-    if (ot == null && Number.isFinite(wa.temperature)) ot = wa.temperature;
-    const o = ot != null ? `${Math.round(ot) === 0 ? 0 : Math.round(ot)}°` : '';
-    const res = (t) => ({ t, out: o });
-    const hm = (t) => {
-      try {
-        return new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: c.time_zone });
-      } catch (e) {
-        return '';
-      }
-    };
-    const mins = (ms) => {
-      const m = Math.max(1, Math.round(ms / 60000));
-      return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`;
-    };
-    // 1. problems
-    if (al.length) {
-      let t = al[0].t;
-      if (/door open/i.test(t) && o) t += `, ${o} outside`;
-      return res(`${t}${al.length > 1 ? ` (+${al.length - 1} more)` : ''}.`);
-    }
-    // 2. things happening
-    const vs = st(c.vacuum);
-    const vst = st(c.vacuum_status);
-    if (vacuumBusy(vs, vst)) {
-      const rm = this._vacuumRoom();
-      return res(`Vacuum is cleaning${rm ? ` the ${rm.toLowerCase()}` : ''}.`);
-    }
-    if (vs === 'returning') return res('Vacuum is heading home.');
-    const washer = readWasher(h, { ...WASHER, op: c.washer });
-    if (washer.run) {
-      const left = timeLeft(secondsLeft(h, c.washer_left));
-      return res(left ? `Washer running, ${left} left.` : 'Washer running.');
-    }
-    if (washer.finished) {
-      const lc = Date.parse((h.states[c.washer] || {}).last_changed);
-      return res(Number.isFinite(lc) ? `Washer done ${mins(now - lc)} ago.` : 'Washer done.');
-    }
-    const tp = num(c.hot_tub_power || HOT_TUB_POWER);
-    if (st(c.hot_tub) === 'on' && tp != null && tp > 200) return res('Hot tub is heating.');
-    // 3. heads-ups from the hourly forecast, next 12 h
-    const fc = this._forecast().filter((f) => {
-      const t = Date.parse(f.datetime);
-      return t > now - 1800e3 && t < now + 12 * 3600e3;
-    });
-    const wetC = (cd) => /rain|pour|snow|hail/.test(cd || '');
-    const wet = (f) => wetC(f.condition) || (f.precipitation || 0) >= 0.3;
-    const kind = (cd) => (/snowy-rainy/.test(cd || '') ? 'Sleet' : /snow/.test(cd || '') ? 'Snow' : 'Rain');
-    if (fc.length) {
-      if (wetC(wx && wx.state)) {
-        const f = fc.find((x) => Date.parse(x.datetime) > now && !wet(x));
-        if (f) return res(`${kind(wx.state)} until ${hm(f.datetime)}.`);
-      } else {
-        const f = fc.find((x) => Date.parse(x.datetime) > now && wet(x));
-        if (f) return res(`${greet}. ${kind(f.condition)} from ${hm(f.datetime)}.`);
-      }
-      const unit = wa.wind_speed_unit || 'm/s';
-      const k = unit === 'km/h' ? 1 / 3.6 : unit === 'mph' ? 0.447 : unit === 'kn' ? 0.514 : 1;
-      let wm = null;
-      fc.forEach((x) => {
-        if (Number.isFinite(x.wind_speed) && (!wm || x.wind_speed > wm.wind_speed)) wm = x;
-      });
-      if (wm && wm.wind_speed * k >= 15) return res(`Strong wind ahead, ${Math.round(wm.wind_speed * k)} m/s around ${hm(wm.datetime)}.`);
-    }
-    // 4. time of day
-    const sa = (h.states[c.sun] || {}).attributes || {};
-    const ns = Date.parse(sa.next_setting);
-    const nr = Date.parse(sa.next_rising);
-    if (Number.isFinite(ns) && ns > now && ns - now < 3600e3) return res(`Sunset in ${mins(ns - now)}.`);
-    if (Number.isFinite(nr) && nr > now && nr - now < 3600e3) return res(`Sunrise in ${mins(nr - now)}.`);
-    if ((hr >= 23 || hr < 5) && lights >= 3) return res(`Late. ${lights} lights still on.`);
-    if (hr >= 5 && hr < 12 && wx) {
-      const w = String(wx.state);
-      const word = weatherName(w).toLowerCase();
-      return res(`Good morning. ${o ? `${o} and ` : ''}${word}.`);
-    }
-    // 5. nothing going on
-    return res(`${greet}. All quiet.`);
-  }
-
+  /** The header: the summary line, a second line that rotates through a few facts, the downstairs and alert chips. */
   _drawHeader() {
     const h = this._hass;
     const c = this.config;
     const sr = this.shadowRoot;
-    let hr = new Date().getHours();
-    try {
-      hr = +new Date().toLocaleString('en-GB', { hour: 'numeric', hour12: false, timeZone: c.time_zone });
-    } catch (e) {
-      /* keep the local hour */
-    }
-    const greet = hr < 5 ? 'Good night' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
-    const al = this._alerts();
-    let lights = 0;
-    this._fixtures().forEach((x) => {
-      if (this._fixtureState(x.f).on) lights++;
-    });
+    const al = alerts(h, c);
+    const lights = this._fixtures().filter((x) => this._fixtureState(x.f).on).length;
     const bad = new Set(al.filter((x) => x.room != null).map((x) => x.room));
-    const ts = [];
+    const temps = [];
     c.rooms.forEach((r, ri) => {
       if (r.id === 'balcony' || bad.has(ri)) return;
       const t = this._roomTemp(r).t;
-      if (t != null) ts.push(t);
+      if (t != null) temps.push(t);
     });
-    const P = this._player();
-    const ps = h.states[P];
+    const player = this._player();
     let music = '';
-    if (ps && ps.state === 'playing') {
-      const an = this._areaName(P);
-      music = an ? `Music in the ${an.toLowerCase()}` : 'Music playing';
+    if (stateOf(h, player) === 'playing') {
+      const area = areaName(h, player);
+      music = area ? `Music in the ${area.toLowerCase()}` : 'Music playing';
     }
-    const sto = this._summaryLine(hr, greet, al, lights);
-    const avg = ts.length ? `${(ts.reduce((p, q) => p + q, 0) / ts.length).toFixed(1)}° inside` : '';
-    const facts = [[avg, sto.out ? `${sto.out} outside` : ''].filter(Boolean).join(' · '), lights ? `${lights} light${lights === 1 ? '' : 's'} on` : 'All lights off', music].filter(Boolean);
-    this._setText('sum1', sto.t);
+    const line = summaryLine(h, c, { hour: houseHour(c.time_zone), alerts: al, lights, forecast: this._forecast(), vacuumPoint: this._vacuumPoint });
+    const avg = temps.length ? `${(temps.reduce((p, q) => p + q, 0) / temps.length).toFixed(1)}° inside` : '';
+    const facts = [[avg, line.outside ? `${line.outside} outside` : ''].filter(Boolean).join(' · '), lights ? `${lights} light${lights === 1 ? '' : 's'} on` : 'All lights off', music].filter(Boolean);
+    this._setText('sum1', line.text);
     // the second line rotates through the facts every 8 s
     const s2 = sr.getElementById('sum2');
-    const f2 = facts.length ? facts[Math.floor(Date.now() / 8000) % facts.length] : '';
-    if (s2 && s2.textContent !== f2) {
-      s2.textContent = f2;
+    const fact = facts.length ? facts[Math.floor(Date.now() / 8000) % facts.length] : '';
+    if (s2 && s2.textContent !== fact) {
+      s2.textContent = fact;
       s2.style.animation = 'none';
       void s2.offsetWidth;
       s2.style.animation = 'sfade .7s ease';
@@ -1667,7 +1391,7 @@ export class HomeMap extends HTMLElement {
       }, 8000);
     const dnb = sr.getElementById('dnb');
     if (dnb) {
-      const run = this._stateOf(c.downstairs || DOWNSTAIRS) === 'on';
+      const run = stateOf(h, c.downstairs || DOWNSTAIRS) === 'on';
       dnb.classList.toggle('run', run);
       this._setText('dn-t', run ? 'Opening…' : 'Open downstairs');
     }
@@ -1699,81 +1423,16 @@ export class HomeMap extends HTMLElement {
         el.innerHTML = html;
       }
     };
-
-    // Music
-    const P = this._player();
-    const ms = h.states[P] || { attributes: {} };
-    const a = ms.attributes || {};
-    const play = ms.state === 'playing';
-    const has = play || ms.state === 'paused' || (ms.state === 'idle' && !!a.media_title);
-    const pic = has && a.entity_picture ? a.entity_picture : '';
-    put(
-      'rc-mu',
-      `<div class="rc-row"><div class="rc-art${pic ? ' pic' : ''}"${pic ? ` style="background-image:url('${esc(pic)}')"` : ''}><ha-icon icon="mdi:music"></ha-icon></div><div class="rc-grow"><div class="rc-k">${play ? 'Now playing' : ms.state === 'paused' ? 'Paused' : has ? 'Last played' : 'Music'} · ${esc(this._areaName(P) || a.friendly_name || 'Speaker')}</div><div class="rc-tt">${esc(has ? a.media_title || 'Playing' : 'Nothing playing')}</div><div class="rc-s">${esc(has ? a.media_artist || '' : 'Tap the list button to pick music')}</div></div></div>` +
-        `<div class="rc-ctl"><button data-mu="shuf" class="sh${a.shuffle ? ' on' : ''}" aria-label="Shuffle">${icon('shuffle')}</button>` +
-        `<button data-mu="prev" aria-label="Previous">${icon('prev')}</button>` +
-        `<button data-mu="pp" class="big" aria-label="Play or pause">${icon(play ? 'pause' : 'play')}</button>` +
-        `<button data-mu="next" aria-label="Next">${icon('next')}</button>` +
-        `<button data-mu="open" aria-label="Music library">${icon('library')}</button></div>`,
-    );
-
-    // Weather: now, the next 8 hours and the next days. Tap the top row for HA's weather details.
-    const wxs = h.states[c.weather];
-    const wa = (wxs && wxs.attributes) || {};
-    const wc = wxs ? String(wxs.state) : '';
-    const tf = (d, o) => {
-      try {
-        return new Date(d).toLocaleString('en-GB', Object.assign({ timeZone: c.time_zone }, o));
-      } catch (e) {
-        return '';
-      }
-    };
-    const dg = (v) => (Number.isFinite(v) ? `${Math.round(v) === 0 ? 0 : Math.round(v)}°` : '–');
-    const fcH = this._forecast()
-      .filter((f) => Date.parse(f.datetime) > Date.now() - 1800e3)
-      .slice(0, 8);
-    const fcD = (this._daily || []).slice(0, 5);
-    const wbr = Number.isFinite(wa.wind_bearing) ? WIND_DIRECTIONS[Math.round(wa.wind_bearing / 45) % 8] : '';
-    const hrs = fcH
-      .map(
-        (f) =>
-          `<div class="wx-h"><span>${esc(tf(f.datetime, { hour: '2-digit' }))}</span><ha-icon icon="${weatherIcon(f.condition)}"></ha-icon><b>${dg(f.temperature)}</b><i>${(f.precipitation || 0) >= 0.1 ? Math.round(f.precipitation * 10) / 10 : ''}</i></div>`,
-      )
-      .join('');
-    let lo = Infinity;
-    let hi = -Infinity;
-    fcD.forEach((f) => {
-      const l = Number.isFinite(f.templow) ? f.templow : f.temperature;
-      lo = Math.min(lo, l);
-      hi = Math.max(hi, f.temperature);
-    });
-    const sp = hi - lo || 1;
-    const today = tf(Date.now(), { weekday: 'short', day: 'numeric' });
-    const days = fcD
-      .map((f) => {
-        const l = Number.isFinite(f.templow) ? f.templow : f.temperature;
-        const nm = tf(f.datetime, { weekday: 'short', day: 'numeric' }) === today ? 'Today' : tf(f.datetime, { weekday: 'short' });
-        return `<div class="wx-d"><span>${esc(nm)}</span><ha-icon icon="${weatherIcon(f.condition)}"></ha-icon><span class="wx-lo">${dg(l)}</span><span class="wx-bar"><i style="left:${(((l - lo) / sp) * 100).toFixed(0)}%;right:${(((hi - f.temperature) / sp) * 100).toFixed(0)}%"></i></span><span class="wx-hi">${dg(f.temperature)}</span></div>`;
-      })
-      .join('');
-    const word = weatherName(wc);
-    const wind = Number.isFinite(wa.wind_speed) ? `Wind ${Math.round(wa.wind_speed)} ${wa.wind_speed_unit || 'm/s'}${wbr ? ` ${wbr}` : ''}` : '';
-    put(
-      'rc-wx',
-      `<div class="wx-now" data-more="${esc(c.weather)}"><ha-icon icon="${weatherIcon(wc)}"></ha-icon><div class="wx-t">${dg(wa.temperature)}</div><div class="rc-grow"><div class="wx-c">${esc(word)}</div><div class="rc-s">${esc([wind, Number.isFinite(wa.humidity) ? `${Math.round(wa.humidity)}% humidity` : ''].filter(Boolean).join(' · '))}</div></div></div>${hrs ? `<div class="wx-hrs">${hrs}</div>` : ''}${days ? `<div class="wx-days">${days}</div>` : ''}`,
-    );
-
-    // Vacuum: clean everywhere, or send it home while it cleans
-    const vst = this._stateOf(c.vacuum);
-    const vs = String(this._stateOf(c.vacuum_status) || '');
-    const vb = parseFloat(this._stateOf(c.vacuum_battery));
-    const busy = vacuumBusy(vst, vs);
-    put(
-      'rc-vac',
-      `<button class="rc-vb${busy ? ' go' : ''}" data-vac="${busy ? 'home' : 'all'}" aria-label="${busy ? 'Send the vacuum home' : 'Clean everywhere'}"><span class="rc-vi"><ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">${busy ? 'Send vacuum home' : 'Vacuum everywhere'}</span><span class="rc-vs">${esc((this._vacuumJob(vs) || humanize(vs)) + (Number.isFinite(vb) ? ` · ${Math.round(vb)}%` : ''))}</span></span><ha-icon class="rc-vc" icon="${busy ? 'mdi:home-import-outline' : 'mdi:play'}"></ha-icon></button>`,
-    );
-
-    this._drawRailLights(put);
+    const player = this._player();
+    put('rc-mu', musicCardHtml(h, player, areaName(h, player)));
+    put('rc-wx', weatherCardHtml(h, c, this._forecast(), this._daily || []));
+    put('rc-vac', vacuumCardHtml(h, c));
+    if (!this._railLightsWired) {
+      this._railLightsWired = 1;
+      this._wireRailLights(sr);
+    }
+    this._addProgressBar(sr);
+    if (!this._rowDragging) put('rc-li', lightsCardHtml(c.rooms, (f) => this._fixtureState(f), this._rowLevel), true);
   }
 
   /** Taps in the header and side panel (capture phase, before the map's own handler). */
@@ -1792,8 +1451,8 @@ export class HomeMap extends HTMLElement {
         if (dn) {
           // one tap opens
           ev.stopPropagation();
-          this._hass.callService('script', 'turn_on', { entity_id: this.config.downstairs || DOWNSTAIRS });
-          this._toast('Opening the downstairs door');
+          this.call('script', 'turn_on', { entity_id: this.config.downstairs || DOWNSTAIRS });
+          this.toast('Opening the downstairs door');
           this._drawHeader();
           return;
         }
@@ -1801,8 +1460,8 @@ export class HomeMap extends HTMLElement {
         if (vk) {
           ev.stopPropagation();
           const go = vk.getAttribute('data-vac') === 'home';
-          this._hass.callService('vacuum', go ? 'return_to_base' : 'start', { entity_id: this.config.vacuum });
-          this._toast(go ? 'Vacuum going home' : 'Vacuum cleaning everywhere');
+          this.call('vacuum', go ? 'return_to_base' : 'start', { entity_id: this.config.vacuum });
+          this.toast(go ? 'Vacuum going home' : 'Vacuum cleaning everywhere');
           return;
         }
         if (ao) {
@@ -1821,14 +1480,14 @@ export class HomeMap extends HTMLElement {
         }
         if (al) {
           ev.stopPropagation();
-          const x = this._alerts()[0];
+          const x = alerts(this._hass, this.config)[0];
           if (!x) return;
           if (x.room != null) {
             this._openRoom = x.room;
             this._drawn = null;
             this.hass = this._hass;
           } else if (x.wash) this._laundryPopup(true);
-          else if (x.more) this._moreInfo(x.more);
+          else if (x.more) openMoreInfo(this, x.more);
         }
       },
       true,
@@ -1844,60 +1503,11 @@ export class HomeMap extends HTMLElement {
     const ids = [];
     (on.length ? on : fx).forEach((f) => this._lightTarget(f).forEach((i) => ids.push(i)));
     if (!ids.length) return;
-    this._hass.callService('homeassistant', on.length ? 'turn_off' : 'turn_on', { entity_id: ids });
-    this._toast(`${r.name} lights ${on.length ? 'off' : 'on'}`);
+    this.call('homeassistant', on.length ? 'turn_off' : 'turn_on', { entity_id: ids });
+    this.toast(`${r.name} lights ${on.length ? 'off' : 'on'}`);
   }
 
   // ----- lights card, room "All off", lock pill, music progress -----
-
-  /**
-   * The Lights card: a row per room. Drag sideways = dim the room, tap = on/off, hold = open the room.
-   * The small icons switch one fixture. Called from _railDraw with its `put`.
-   */
-  _drawRailLights(put) {
-    const sr = this.shadowRoot;
-    if (!sr) return;
-    if (!this._railLightsWired) {
-      this._railLightsWired = 1;
-      this._wireRailLights(sr);
-    }
-    this._addProgressBar(sr);
-    const c = this.config;
-    let tot = 0;
-    const hold = this._rowLevel;
-    const rows = c.rooms
-      .map((r, ri) => {
-        const fx = (r.fixtures || []).filter((f) => !(f.hide_na && this._fixtureState(f).na));
-        if (!fx.length) return '';
-        let n = 0;
-        let pct = 0;
-        let rgb = null;
-        const ic = fx
-          .map((f) => {
-            const q = this._fixtureState(f);
-            if (q.on) {
-              n++;
-              pct += q.pct;
-              if (!rgb) rgb = q.rgb;
-            }
-            const fc = q.on && q.rgb ? ` style="--fc:${q.rgb.join(',')}"` : '';
-            return `<button class="rc-fx${q.on ? ' on' : ''}${q.na ? ' na' : ''}" data-fx="${ri}:${r.fixtures.indexOf(f)}"${fc} title="${esc(f.name)}" aria-label="${esc(f.name)} ${q.on ? 'off' : 'on'}"><ha-icon icon="${esc(f.icon || 'mdi:lightbulb')}"></ha-icon></button>`;
-          })
-          .join('');
-        tot += n;
-        let p = n ? Math.round(pct / n) : 0;
-        if (hold && hold.ri === ri) p = hold.p;
-        const col = rgb ? rgb.join(',') : '255,200,140';
-        return `<div class="rc-lr${p ? ' on' : ''}" data-rl="${ri}" style="--lc:${col};--lp:${p}%" role="button" aria-label="${esc(r.name)} lights"><b></b><span class="rc-li"><ha-icon icon="${esc(r.icon || 'mdi:lightbulb')}"></ha-icon></span><span class="rc-lm"><span class="rc-ln">${esc(r.name)}</span><span class="rc-lf">${ic}</span></span><span class="rc-lp">${p ? `${p}%` : 'Off'}</span></div>`;
-      })
-      .join('');
-    if (!this._rowDragging)
-      put(
-        'rc-li',
-        `<div class="rc-hd"><div class="rc-h">Lights <span class="rc-s">· ${tot ? `${tot} on` : 'all off'}</span></div><button class="rc-btn sm" data-aoff>All off</button></div><div class="rc-lg">${rows}</div>`,
-        true,
-      );
-  }
 
   /** Hold a room row to open the room, drag it sideways to dim it. The click handler skips the click after either. */
   _wireRailLights(sr) {
@@ -1994,7 +1604,7 @@ export class HomeMap extends HTMLElement {
       if (d > 0) {
         const rc = sk.getBoundingClientRect();
         const f = Math.max(0, Math.min(1, (ev.clientX - rc.left) / rc.width));
-        this._hass.callService('media_player', 'media_seek', { entity_id: P0, seek_position: Math.round(f * d) });
+        this.call('media_player', 'media_seek', { entity_id: P0, seek_position: Math.round(f * d) });
         this._seek = { p: f * d, t: Date.now() };
         this._tickProgress();
       }
@@ -2012,9 +1622,9 @@ export class HomeMap extends HTMLElement {
   /** Lock pill: one tap locks or unlocks. */
   _toggleLock() {
     const id = this.config.lock;
-    const locked = this._stateOf(id) === 'locked';
-    this._hass.callService('lock', locked ? 'unlock' : 'lock', { entity_id: id });
-    this._toast(locked ? 'Unlocking the front door' : 'Locking the front door');
+    const locked = stateOf(this._hass, id) === 'locked';
+    this.call('lock', locked ? 'unlock' : 'lock', { entity_id: id });
+    this.toast(locked ? 'Unlocking the front door' : 'Locking the front door');
   }
 
   /** Music card: progress bar and times, from the player's position in HA. Ticks once a second; tap the bar to jump. */
@@ -2074,7 +1684,7 @@ export class HomeMap extends HTMLElement {
       }),
     );
     if (!ids.length) return;
-    this._hass.callService('light', 'turn_on', { entity_id: ids, brightness_pct: p });
+    this.call('light', 'turn_on', { entity_id: ids, brightness_pct: p });
     this._rowLevel = { ri, p };
     clearTimeout(this._rowLevelTimer);
     this._rowLevelTimer = setTimeout(() => {
@@ -2092,8 +1702,8 @@ export class HomeMap extends HTMLElement {
     if (!f) return;
     const q = this._fixtureState(f);
     if (q.na) return;
-    this._hass.callService('homeassistant', q.on ? 'turn_off' : 'turn_on', { entity_id: this._lightTarget(f) });
-    this._toast(`${f.name} ${q.on ? 'off' : 'on'}`);
+    this.call('homeassistant', q.on ? 'turn_off' : 'turn_on', { entity_id: this._lightTarget(f) });
+    this.toast(`${f.name} ${q.on ? 'off' : 'on'}`);
   }
 
   /** "All off" in a room's Lights section: every fixture in the room. */
@@ -2105,7 +1715,7 @@ export class HomeMap extends HTMLElement {
       if (!this._fixtureState(f).na) this._lightTarget(f).forEach((i) => ids.push(i));
     });
     if (!ids.length) return;
-    this._hass.callService('homeassistant', 'turn_off', { entity_id: ids });
-    this._toast(`${r.name} lights off`);
+    this.call('homeassistant', 'turn_off', { entity_id: ids });
+    this.toast(`${r.name} lights off`);
   }
 }

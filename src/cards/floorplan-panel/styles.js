@@ -1,6 +1,6 @@
 // The map card's CSS, in the order the live card had it. Sizes: u(n) follows the screen (the house style
 // unit); k(n) follows the plan, whose scale --k the card sets so the plan fits, so things drawn on the
-// map keep their size on it. The rules for the parts dashboard.js adds are here too.
+// map keep their size on it.
 
 import { boxSizingCss, controlResetCss, u } from '../../shared/styles.js';
 
@@ -79,7 +79,7 @@ export const CSS = [
   '.spk.on .ring{animation:ring 3.6s ease-out infinite}',
   '.spk.on .ring.r2{animation-delay:1.8s}',
   '@keyframes ring{0%{transform:scale(1);opacity:.7}100%{transform:scale(3.4);opacity:0}}',
-  // Music popup (dashboard.js)
+  // Music popup
   '.mu{padding:calc(var(--u)*2.6);display:flex;flex-direction:column;gap:calc(var(--u)*1.8);background:rgba(14,20,44,.82);border:1px solid rgba(255,255,255,.14);border-radius:calc(var(--u)*3.4)}',
   '.mu button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;padding:0}',
   '.mu-top{display:flex;align-items:center;gap:calc(var(--u)*2)}',
@@ -111,7 +111,7 @@ export const CSS = [
   '.mu-row .live ha-icon{color:#7dd3fc}',
   '.fx:active,.bd:active,.spk:active,.rchip:active,.hbtn:active,.btn:active,.rb:active,.x:active,.chip[data-more]:active,.mu button:active{scale:.92}',
   '.mu-row button.pend{animation:blink 1s infinite}',
-  // Summary header and side panel (dashboard.js)
+  // Summary header and side panel
   '.hsep,.sum,.chip.al,.side{display:none}',
   '.main{flex:1 1 auto;display:flex;gap:calc(var(--u)*1.8);min-height:0}',
   ':host(.v2) .hsep{display:block;flex:0 0 1px;height:calc(var(--u)*6);background:rgba(255,255,255,.14)}',
@@ -302,7 +302,7 @@ export const CSS = [
   ':host(.alarmon) .alarm{opacity:1;animation:blink 1.2s infinite}',
   ':host(.alarmon) .banner{display:flex}',
   `.toast{position:absolute;left:50%;bottom:${u(4)};transform:translate(-50%,${u(3)});opacity:0;z-index:7;padding:${u(1.2)} ${u(2.6)};border-radius:${u(2.6)};background:rgba(10,16,36,.85);font-size:${u(2)};transition:opacity .3s,transform .3s;pointer-events:none}`,
-  '.toast.show{opacity:1;transform:translate(-50%,0)}',
+  '.toast.on{opacity:1;transform:translate(-50%,0)}',
   `.wpop{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;padding:${u(3)};background:rgba(4,8,20,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}`,
   '.wpop.open{display:flex}',
   `.wcol{display:flex;flex-direction:column;align-items:flex-end;gap:${u(1.2)};width:min(100%,${u(100)});max-height:100%}`,
