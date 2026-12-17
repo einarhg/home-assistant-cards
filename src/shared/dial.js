@@ -57,19 +57,3 @@ export function tempColor(t) {
   }
   return SCALE[SCALE.length - 1][1];
 }
-
-/** The same colour as [r, g, b] numbers, for mixing into other colours (the Home Map's heat view). `t` is a number. */
-export function tempRgb(t) {
-  if (t <= SCALE[0][0]) return rgb(SCALE[0][1]);
-  for (let i = 1; i < SCALE.length; i++) {
-    if (t <= SCALE[i][0]) {
-      const [t0, c0] = SCALE[i - 1];
-      const [t1, c1] = SCALE[i];
-      const f = (t - t0) / (t1 - t0);
-      const a = rgb(c0);
-      const b = rgb(c1);
-      return a.map((v, k) => Math.round(v + (b[k] - v) * f));
-    }
-  }
-  return rgb(SCALE[SCALE.length - 1][1]);
-}

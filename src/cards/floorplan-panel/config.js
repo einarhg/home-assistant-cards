@@ -3,9 +3,9 @@
 //
 // A room: id, name, icon; chip = where its name chip sits on the map (chipP: in portrait, when it differs);
 // poly = its floor outline; temp/hum/climate/presence = its sensors; radiator = a line x1 y1 x2 y2;
-// scenes = prefix of its Hue scenes (scene.<prefix>_*); heat_from = the room whose temperature it shows in
-// the heat view; fixtures = its lights: name, icon, ids (one light, or the lights of a group), x, y,
-// r = radius of the glow, string = path of a light string, hide_na = hidden while unavailable.
+// scenes = prefix of its Hue scenes (scene.<prefix>_*); fixtures = its lights: name, icon, ids (one light,
+// or the lights of a group), x, y, r = radius of the glow, string = path of a light string,
+// hide_na = hidden while unavailable.
 
 import { LOCK, OUTSIDE_TEMP, SPEAKER, WEATHER } from '../../shared/house.js';
 import { MUSIC_ASSISTANT_ENTRY } from '../../shared/music.js';
@@ -57,7 +57,6 @@ const ROOMS = [
     id: 'hallway',
     name: 'Hallway',
     icon: 'mdi:shoe-print',
-    heat_from: 'living',
     chip: [655, 352],
     scenes: 'hallway',
     poly: [[550, 268], [945, 268], [945, 428], [550, 428]],

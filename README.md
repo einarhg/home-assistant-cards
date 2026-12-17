@@ -68,7 +68,7 @@ Shared code (`src/shared/`), used instead of copies in each card:
 | `pending.js` | Shows a picked option at once, until HA confirms it (a few seconds at most). |
 | `confirm-tap.js` | Two-tap confirm (only washer abort and part resets use it). |
 | `house.js` | The flat's entities that several cards use: rooms, thermostats, person, weather, lock, speaker. Reading a room. |
-| `dial.js` | Thermostat dials: reading a thermostat, temperature colours (CSS or RGB), ring drawing. |
+| `dial.js` | Thermostat dials: reading a thermostat, temperature colours, ring drawing. |
 | `music.js` | The music player: now playing, cover art, button icons, volume, mute, the Music Assistant players and library lists, and the music library window. |
 | `washer.js` | The washer: entities, program and option names, its state, time left. |
 | `vacuum.js` | The robot vacuum: entities, cleaning or not, what it is doing in words, the robot drawing and its movement. |

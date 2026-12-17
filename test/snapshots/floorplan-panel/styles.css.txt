@@ -16,10 +16,6 @@ button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none
 .chip ha-icon{--mdc-icon-size:calc(var(--u)*3.4);flex:0 0 auto;color:var(--cc,#fff)}
 .chip .tx{min-width:0;line-height:1.1}
 .chip .a{font-size:calc(var(--u)*2.2);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chip .b{font-size:calc(var(--u)*1.6);opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.alloff{flex:0 0 auto;height:calc(var(--u)*6.6);display:flex;align-items:center;gap:calc(var(--u)*1);padding:0 calc(var(--u)*2);border-radius:calc(var(--u)*3.3);background:rgba(255,255,255,.1);font-size:calc(var(--u)*2);font-weight:500;min-width:calc(var(--u)*17);justify-content:center;transition:background .3s}
-.alloff ha-icon{--mdc-icon-size:calc(var(--u)*3.2)}
-.alloff.arm{background:rgba(255,140,60,.55)}
 .stage{flex:1 1 auto;position:relative;min-height:0}
 .plan{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 svg.map{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -114,7 +110,7 @@ svg.map{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .mu-in{font-size:calc(var(--u)*1.7);margin-top:calc(var(--u)*.7);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
 .mu-ib{font-size:calc(var(--u)*1.4);opacity:.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:calc(var(--u)*.2)}
 .mu-msg{grid-column:1/-1;opacity:.6;padding:calc(var(--u)*3);text-align:center;font-size:calc(var(--u)*1.9)}
-.fx:active,.bd:active,.spk:active,.rchip:active,.hbtn:active,.btn:active,.rb:active,.x:active,.alloff:active,.chip[data-more]:active,.mu button:active{scale:.92}
+.fx:active,.bd:active,.spk:active,.rchip:active,.hbtn:active,.btn:active,.rb:active,.x:active,.chip[data-more]:active,.mu button:active{scale:.92}
 .mu .mu-it:active{scale:.96}
 .mu-it.pend .mu-ia i{opacity:.4}
 .mu-it.pend .mu-ia::after{content:"";position:absolute;width:calc(var(--u)*5);height:calc(var(--u)*5);border-radius:50%;border:calc(var(--u)*.5) solid rgba(255,255,255,.22);border-top-color:#7dd3fc;animation:sp .9s linear infinite}
@@ -131,19 +127,15 @@ svg.map{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 :host(.v2) .chip ha-icon{--mdc-icon-size:calc(var(--u)*2.8)}
 :host(.v2) .chip .a{font-size:calc(var(--u)*1.9)}
 :host(.v2) .hbtn{height:calc(var(--u)*5.6)}
-:host(.v2:not(.isport)) .alloff{display:none}
-:host(.v2) .chip.li,:host(.v2) .chip.ht,:host(.v2) .chip.lk .b{display:none}
 :host(.v2) .chip.al{display:flex;cursor:pointer;background:rgba(245,182,110,.14);border-color:rgba(245,182,110,.5);color:#f8cf9c}
 :host(.v2) .chip.al ha-icon{color:#f8cf9c}
 :host(.v2) .chip.al.bad{background:rgba(255,93,93,.2);border-color:rgba(255,93,93,.6);color:#ffc2c2}
 :host(.v2) .chip.al.bad ha-icon{color:#ff8a8a}
 :host(.v2) .chip .tx{display:flex;align-items:baseline;gap:calc(var(--u)*.8)}
-:host(.v2) .chip .b{font-size:calc(var(--u)*1.9);opacity:.85}
 :host(.v2) .clock .t{font-weight:600}
 :host(.v2) .clock .d{text-transform:none;letter-spacing:0;font-size:calc(var(--u)*1.8)}
 :host(.v2) #gnb{background:#e9eef8;color:#10162a}
 :host(.v2) #gnb.arm{background:rgba(129,140,248,.85);color:#fff}
-:host(.v2:not(.isport)) #heatb{display:none}
 :host(.v2.isport) .sum,:host(.v2.isport) .hsep,:host(.v2.isport) .chip.al .tx{display:none}
 :host(.v2:not(.isport)) .side{display:flex;flex:0 0 calc(var(--u)*40);flex-direction:column;gap:calc(var(--u)*1.2);min-height:0}
 .rc{flex:0 0 auto;border-radius:calc(var(--u)*3);padding:calc(var(--u)*1.6) calc(var(--u)*2);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:calc(var(--u)*1.3);min-height:0}
@@ -154,7 +146,6 @@ svg.map{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .rc-hd{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*1)}
 .rc-grow{flex:1 1 auto;min-width:0}
 .chip.dn{display:none}
-:host(.v2) .chip.wx{display:none}
 :host(.v2) .chip.dn{display:flex;font:inherit;color:inherit;cursor:pointer;transition:background .3s,border-color .3s}
 :host(.v2) .chip.dn:active{scale:.95}
 :host(.v2) .chip.dn.arm{background:rgba(245,182,110,.3);border-color:rgba(245,182,110,.75);color:#ffe2bf}
@@ -291,10 +282,6 @@ to{opacity:1}
 .sh-head ha-icon{--mdc-icon-size:calc(var(--u)*4)}
 .sh-head .ttl{flex:1;min-width:0;font-size:calc(var(--u)*3.4);font-weight:500;line-height:1.15}
 .sh-head .sub{font-size:calc(var(--u)*1.8);opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-:host(.isport) .chip.wx{display:none}
-:host(.isport) .chip .b{display:none}
-:host(.isport) .alloff{min-width:0}
-:host(.isport) .alloff span{display:none}
 .x{width:calc(var(--u)*6.4);height:calc(var(--u)*6.4);border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center}
 .x ha-icon{--mdc-icon-size:calc(var(--u)*3.4)}
 .sh-body{flex:1;overflow-y:auto;padding:calc(var(--u)*1.8) calc(var(--u)*2.4) calc(var(--u)*2.4);display:flex;flex-direction:column;gap:calc(var(--u)*1.8);scrollbar-width:none}
@@ -357,10 +344,8 @@ to{opacity:1}
 .over>.vdot{pointer-events:none}
 .hbtn{flex:0 0 auto;height:calc(var(--u)*6.6);min-width:calc(var(--u)*6.6);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1);padding:0 calc(var(--u)*1.8);border-radius:calc(var(--u)*3.3);background:rgba(255,255,255,.1);font-size:calc(var(--u)*2);font-weight:500;transition:background .3s}
 .hbtn ha-icon{--mdc-icon-size:calc(var(--u)*3.2)}
-.hbtn.on{background:rgba(255,170,90,.45)}
 .hbtn.arm{background:rgba(129,140,248,.6)}
 :host(.isport) .hbtn span{display:none}
-:host(.isport) .chip.ht{display:none}
 .tv{transition:stroke .8s,filter .8s}
 .tv.on{stroke:#3d6390}
 .tvl{opacity:0;transition:opacity 1.5s}
@@ -418,7 +403,6 @@ to{transform:translate(-40px,0)}
 .rc-lp{font-size:calc(var(--u)*1.75);font-weight:600;font-variant-numeric:tabular-nums;min-width:calc(var(--u)*4.8);text-align:right;opacity:.5}
 .rc-lr.on .rc-lp{opacity:1}
 :host(.v2.isport) #rc-wx{display:none}
-:host(.v2.isport) #heatb,:host(.v2.isport) #alloff{display:none!important}
 :host(.v2.isport) .chips{margin-left:auto}
 @media (max-width:1100px){:host(.v2:not(.isport)) .chip.al .tx{display:none}
 }

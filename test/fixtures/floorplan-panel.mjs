@@ -360,7 +360,7 @@ export default {
   tag: 'floorplan-panel-card',
   files: ['overview-panel', 'floorplan-panel', 'floorplan-panel-ui'],
   controls:
-    '[data-act],[data-fx],[data-room],[data-more],[data-wash],[data-cover],[data-mu],[data-vac],[data-dn],[data-aoff],[data-rl],[data-alert],[data-roff],[data-seek],#alloff,input',
+    '[data-act],[data-fx],[data-room],[data-more],[data-wash],[data-cover],[data-mu],[data-vac],[data-dn],[data-aoff],[data-rl],[data-alert],[data-roff],[data-seek],input',
   actions: [...MAP_HOLDS, { sel: '[data-rl="1"]', how: 'hold' }, { sel: '[data-rl="0"]', how: 'slide' }],
   dom: true,
   time: '2026-12-17T04:15:00Z',
@@ -530,23 +530,6 @@ export default {
       hass: hass(EVE),
       prep: [{ click: '#b-wash' }, { wait: 100 }],
       controls: '#wpop,#wpop [data-act]',
-      actions: [],
-    },
-    {
-      name: 'classic',
-      about: 'layout: classic (the old top bar, no side panel).',
-      config: { layout: 'classic' },
-      states: base,
-      hass: hass(NOW),
-      actions: MAP_HOLDS,
-    },
-    {
-      name: 'classic-alerts',
-      about: 'layout: classic with problems.',
-      config: { layout: 'classic' },
-      states: alerts,
-      hass: hass(NOW),
-      controls: '[data-more],#alloff,[data-act]',
       actions: [],
     },
     {

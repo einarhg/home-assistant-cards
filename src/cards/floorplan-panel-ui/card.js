@@ -1,6 +1,6 @@
 // The Home Map's dashboard parts, on top of the map card (../floorplan-panel/card.js): the summary
 // header and alert chip, the side panel (music, weather, vacuum button, lights) and the music popup.
-// The map card calls _uiCss _muWire _railWire _muPlayers _v2 _visBox _popPos _muDraw _headDraw _railDraw;
+// The map card calls _uiCss _muWire _railWire _muPlayers _visBox _popPos _muDraw _headDraw _railDraw;
 // these parts use its _fxAll _fxState _roomTemp _target _toast _more _wash _allOff _vacLbl _set _svc.
 
 import { ICON_PATHS, LIBRARY_TABS, fetchLibrary, musicAssistantPlayers, readPlayer, setVolume } from '../../shared/music.js';
@@ -137,7 +137,7 @@ export const withDashboard = (Base) =>
     }
 
     _popPos(pop) {
-      if (this._port && this._v2()) {
+      if (this._port) {
         const v = this._visBox();
         Object.assign(pop.style, { top: `${v.top}px`, bottom: 'auto', height: `${v.h}px` });
       } else Object.assign(pop.style, { top: '', bottom: '', height: '' });
@@ -313,11 +313,7 @@ export const withDashboard = (Base) =>
       }
     }
 
-    // ----- summary header, alert chip and side panel; card option layout: classic keeps the old look -----
-
-    _v2() {
-      return this._c.layout !== 'classic';
-    }
+    // ----- summary header, alert chip and side panel -----
 
     _st(id) {
       const s = this._hass.states[id];
@@ -486,7 +482,6 @@ export const withDashboard = (Base) =>
     }
 
     _headDraw() {
-      if (!this._v2()) return;
       const h = this._hass;
       const c = this._c;
       const sr = this.shadowRoot;
@@ -556,7 +551,7 @@ export const withDashboard = (Base) =>
     _railDraw() {
       const sr = this.shadowRoot;
       const rail = sr.getElementById('rail');
-      if (!rail || !this._v2()) return;
+      if (!rail) return;
       const h = this._hass;
       const c = this._c;
       const put = (id, html, grow) => {

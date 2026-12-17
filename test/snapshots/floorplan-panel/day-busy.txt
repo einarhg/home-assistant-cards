@@ -2,7 +2,7 @@
 # Low winter sun: music playing, vacuum cleaning the living room (with its track), washer running, hot tub heating, bedroom heating, curtains half shut, someone just walked in.
 
 ## HTML
-<style>[styles.css.txt 17948fc2]</style>
+<style>[styles.css.txt bdeb3852]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -24,32 +24,12 @@
 <ha-icon icon="mdi:door-open"></ha-icon>
 <div class="tx">
 <div class="a" id="dn-t">Opening…</div></div></button>
-<div class="chip wx" data-more="weather.forecast_home">
-<ha-icon id="c-wx-i" icon="mdi:weather-sunny"></ha-icon>
-<div class="tx">
-<div class="a" id="c-wx-a">1°</div>
-<div class="b" id="c-wx-b">Sunny</div></div></div>
-<div class="chip li">
-<ha-icon id="c-li-i" icon="mdi:lightbulb-group" style="--cc: #ffd27a;"></ha-icon>
-<div class="tx">
-<div class="a" id="c-li-a">13 lights on</div>
-<div class="b" id="c-li-b">6 rooms lit</div></div></div>
 <div class="chip lk" data-more="lock.aqara_smart_lock_u200_2">
 <ha-icon id="c-lk-i" icon="mdi:lock" style="--cc: #7dffb0;"></ha-icon>
 <div class="tx">
-<div class="a" id="c-lk-a">Locked</div>
-<div class="b" id="c-lk-b">Door closed</div></div></div>
-<div class="chip ht">
-<ha-icon id="c-ht-i" icon="mdi:radiator" style="--cc: #ffa45c;"></ha-icon>
-<div class="tx">
-<div class="a" id="c-ht-a">Heating 1</div>
-<div class="b" id="c-ht-b">Bedroom</div></div></div></div>
-<button class="hbtn" id="heatb" data-act="heat" title="Heat view">
-<ha-icon icon="mdi:thermometer"></ha-icon></button>
+<div class="a" id="c-lk-a">Locked</div></div></div></div>
 <button class="hbtn" id="gnb" data-act="night">
-<ha-icon icon="mdi:weather-night"></ha-icon><span id="gnb-t">Goodnight</span></button>
-<button class="alloff" id="alloff">
-<ha-icon icon="mdi:lightbulb-group-off-outline"></ha-icon><span id="alloff-t">All off</span></button></div>
+<ha-icon icon="mdi:weather-night"></ha-icon><span id="gnb-t">Goodnight</span></button></div>
 <div class="main">
 <div class="stage" id="stage">
 <div class="plan" id="plan" style="width: 984px; height: 722.129px;">
@@ -931,299 +911,290 @@
 
 ## Buttons
 [0] data-alert= ""
-  tap 1: html f821739f
-  tap 2: html f821739f
+  tap 1: html c342e04e
+  tap 2: html c342e04e
 [1] data-dn= "Opening…"
-  tap 1: call script.turn_on {"entity_id":"script.open_downstairs_door"}; toast "Opening the downstairs door"; html 7a762d3d
-  tap 2: call script.turn_on {"entity_id":"script.open_downstairs_door"}; toast "Opening the downstairs door"; html 7a762d3d
-[2] data-more=weather.forecast_home "1°Sunny"
-  tap 1: more-info weather.forecast_home; html f821739f
-  tap 2: more-info weather.forecast_home; html f821739f
-[3] data-more=lock.aqara_smart_lock_u200_2 "LockedDoor closed"
-  tap 1: call lock.unlock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Unlocking the front door"; html 92df2164
-  tap 2: call lock.unlock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Unlocking the front door"; html 92df2164
-[4] data-act=heat ""
-  tap 1: button class "hbtn on"; html 56e307f1
-  tap 2: button class "hbtn"; html 08840d65
-[5] data-act=night "Goodnight"
-  tap 1: call script.turn_on {"entity_id":"script.goodnight"}; toast "Goodnight"; html 75bfb321
-  tap 2: call script.turn_on {"entity_id":"script.goodnight"}; toast "Goodnight"; html 75bfb321
-[6] button.alloff "All off"
-  tap 1: call light.turn_off {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4","light.hue_color_lamp_1","light.hue_color_lamp_2","light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7","light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2","light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3","light.hue_color_lamp_3","light.tv_backlight","light.lava_lamp","light.hallway","light.hue_play_1","light.hue_color_spot_1","light.hue_color_spot_2","light.outdoor_stringlight"]}; toast "All lights off"; html edaa4271
-  tap 2: call light.turn_off {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4","light.hue_color_lamp_1","light.hue_color_lamp_2","light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7","light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2","light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3","light.hue_color_lamp_3","light.tv_backlight","light.lava_lamp","light.hallway","light.hue_play_1","light.hue_color_spot_1","light.hue_color_spot_2","light.outdoor_stringlight"]}; toast "All lights off"; html edaa4271
-[7] data-room=0 ""
-  tap 1: button class "floor sel"; html e9504e0c
-  tap 2: button class "floor"; html 36d0a16e
-[8] data-room=1 ""
-  tap 1: button class "floor occ vac sel"; html 457bd4eb
-  tap 2: button class "floor occ vac"; html 8f402f59
-[9] data-room=2 ""
-  tap 1: button class "floor sel"; html bed28c1b
-  tap 2: button class "floor"; html b7445085
-[10] data-room=3 ""
-  tap 1: button class "floor sel"; html a042e251
-  tap 2: button class "floor"; html 2165ec13
-[11] data-room=4 ""
-  tap 1: button class "floor occ sel"; html a52e1be8
-  tap 2: button class "floor occ"; html e56e7b02
-[12] data-room=5 ""
-  tap 1: button class "floor sel"; html c812b812
-  tap 2: button class "floor"; html 9c860c74
-[13] data-room=6 ""
-  tap 1: button class "floor sel"; html e0262b66
-  tap 2: button class "floor"; html 1772ece4
-[14] data-room=7 ""
-  tap 1: html 507f90c6
-  tap 2: html 507f90c6
-[15] data-room=8 ""
-  tap 1: button class "floor sel"; html e3c527eb
-  tap 2: button class "floor"; html fff73d5d
-[16] data-cover=0 ""
-  tap 1: call cover.open_cover {"entity_id":"cover.aqara_curtain_driver_e1"}; toast "Opening curtain"; html 0d263616
-  tap 2: call cover.open_cover {"entity_id":"cover.aqara_curtain_driver_e1"}; toast "Opening curtain"; html 0d263616
-[17] data-cover=1 ""
-  tap 1: call cover.open_cover {"entity_id":"cover.aqara_curtain_driver_e1_2"}; toast "Opening curtain"; html 0d263616
-  tap 2: call cover.open_cover {"entity_id":"cover.aqara_curtain_driver_e1_2"}; toast "Opening curtain"; html 0d263616
-[18] data-room=0 "Kitchen23.5° · 33%"
-  tap 1: button class "rchip sel"; html e9504e0c
-  tap 2: button class "rchip"; html 36d0a16e
-[19] data-room=1 "Living room22.4° · 39%"
-  tap 1: button class "rchip occ sel"; html 457bd4eb
-  tap 2: button class "rchip occ"; html 8f402f59
-[20] data-room=2 "Hallway"
-  tap 1: button class "rchip sm sel"; html bed28c1b
-  tap 2: button class "rchip sm"; html b7445085
-[21] data-room=3 "Entry"
-  tap 1: button class "rchip sm sel"; html a042e251
-  tap 2: button class "rchip sm"; html 2165ec13
-[22] data-room=4 "Bathroom24.9°"
-  tap 1: button class "rchip occ sel"; html a52e1be8
-  tap 2: button class "rchip occ"; html e56e7b02
-[23] data-room=5 "Office21.1°"
-  tap 1: button class "rchip sel"; html c812b812
-  tap 2: button class "rchip"; html 9c860c74
-[24] data-room=6 "Bedroom19.5° · 42%"
-  tap 1: button class "rchip sel"; html e0262b66
-  tap 2: button class "rchip"; html 1772ece4
-[25] data-room=7 "Laundry45 min left"
-  tap 1: html 507f90c6
-  tap 2: html 507f90c6
-[26] data-room=8 "Balcony5.8° · 43%"
-  tap 1: button class "rchip sel"; html e3c527eb
-  tap 2: button class "rchip"; html fff73d5d
-[27] data-fx=0-0 ""
-  tap 1: html f821739f
-  tap 2: html f821739f
-[28] data-fx=0-1 ""
-  tap 1: html f821739f
-  tap 2: html f821739f
-[29] data-fx=1-0 ""
-  tap 1: html f821739f
-  tap 2: html f821739f
-[30] data-fx=1-1 ""
-  tap 1: html f821739f
-  tap 2: html f821739f
-[31] data-fx=1-2 ""
-  tap 1: html f821739f
-  tap 2: html f821739f
-[32] data-fx=1-3 ""
-  tap 1: html f821739f
-  tap 2: html f821739f
-[33] data-fx=1-4 ""
-  tap 1: html f821739f
-  tap 2: html f821739f
-[34] data-fx=1-5 ""
-  tap 1: html f821739f
-  tap 2: html f821739f
-[35] data-fx=2-0 ""
-  tap 1: html f821739f
-  tap 2: html f821739f
-[36] data-fx=3-0 ""
-  tap 1: html f821739f
-  tap 2: html f821739f
-[37] data-fx=4-0 ""
-  tap 1: html f821739f
-  tap 2: html f821739f
-[38] data-fx=4-1 ""
-  tap 1: html f821739f
-  tap 2: html f821739f
-[39] data-fx=5-0 ""
-  tap 1: html f821739f
-  tap 2: html f821739f
-[40] data-fx=5-1 ""
-  tap 1: html f821739f
-  tap 2: html f821739f
-[41] data-fx=5-2 ""
-  tap 1: html f821739f
-  tap 2: html f821739f
-[42] data-fx=5-3 ""
-  tap 1: html f821739f
-  tap 2: html f821739f
-[43] data-fx=6-0 ""
-  tap 1: html f821739f
-  tap 2: html f821739f
-[44] data-fx=6-1 ""
-  tap 1: html f821739f
-  tap 2: html f821739f
-[45] data-fx=6-2 ""
-  tap 1: html f821739f
-  tap 2: html f821739f
-[46] data-fx=6-3 ""
-  tap 1: html f821739f
-  tap 2: html f821739f
-[47] data-fx=8-0 ""
-  tap 1: html f821739f
-  tap 2: html f821739f
-[48] data-fx=8-1 ""
-  tap 1: html f821739f
-  tap 2: html f821739f
-[49] data-more=lock.aqara_smart_lock_u200_2 ""
-  tap 1: more-info lock.aqara_smart_lock_u200_2; html f821739f
-  tap 2: more-info lock.aqara_smart_lock_u200_2; html f821739f
-[50] data-wash=1 ""
-  tap 1: html 507f90c6
-  tap 2: html 507f90c6
-[51] data-more=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "Vacuuming + mopping"
-  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html f821739f
-  tap 2: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html f821739f
-[52] data-more=switch.hot_tub ""
-  tap 1: more-info switch.hot_tub; html f821739f
-  tap 2: more-info switch.hot_tub; html f821739f
-[53] data-more=binary_sensor.smoke_detector_smoke ""
-  tap 1: more-info binary_sensor.smoke_detector_smoke; html f821739f
-  tap 2: more-info binary_sensor.smoke_detector_smoke; html f821739f
-[54] data-act=spk "Play That Funky Music · Wild Cherry"
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html f821739f
-  tap 2: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html f821739f
-[55] data-seek= ""
-  tap 1: call media_player.media_seek {"entity_id":"media_player.emergency_2","seek_position":0}; html d287c827
-  tap 2: call media_player.media_seek {"entity_id":"media_player.emergency_2","seek_position":0}; html d287c827
-[56] data-mu=shuf ""
-  tap 1: call media_player.shuffle_set {"entity_id":"media_player.emergency_2","shuffle":true}; html f821739f
-  tap 2: call media_player.shuffle_set {"entity_id":"media_player.emergency_2","shuffle":true}; html f821739f
-[57] data-mu=prev ""
-  tap 1: call media_player.media_previous_track {"entity_id":"media_player.emergency_2"}; html f821739f
-  tap 2: call media_player.media_previous_track {"entity_id":"media_player.emergency_2"}; html f821739f
-[58] data-mu=pp ""
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html f821739f
-  tap 2: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html f821739f
-[59] data-mu=next ""
-  tap 1: call media_player.media_next_track {"entity_id":"media_player.emergency_2"}; html f821739f
-  tap 2: call media_player.media_next_track {"entity_id":"media_player.emergency_2"}; html f821739f
-[60] data-mu=open ""
-  tap 1: html 40ff77ad
-  tap 2: html 40ff77ad
-[61] data-more=weather.forecast_home "1°SunnyWind 3 m/s N · 71% humidity"
-  tap 1: more-info weather.forecast_home; html f821739f
-  tap 2: more-info weather.forecast_home; html f821739f
-[62] data-vac=home "Send vacuum homeVacuuming + mopping · 64%"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum going home"; html ca569a10
-  tap 2: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum going home"; html ca569a10
-[63] data-aoff= "All off"
-  tap 1: call light.turn_off {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4","light.hue_color_lamp_1","light.hue_color_lamp_2","light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7","light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2","light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3","light.hue_color_lamp_3","light.tv_backlight","light.lava_lamp","light.hallway","light.hue_play_1","light.hue_color_spot_1","light.hue_color_spot_2","light.outdoor_stringlight"]}; toast "All lights off"; html edaa4271
-  tap 2: call light.turn_off {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4","light.hue_color_lamp_1","light.hue_color_lamp_2","light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7","light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2","light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3","light.hue_color_lamp_3","light.tv_backlight","light.lava_lamp","light.hallway","light.hue_play_1","light.hue_color_spot_1","light.hue_color_spot_2","light.outdoor_stringlight"]}; toast "All lights off"; html edaa4271
-[64] data-rl=0 "Kitchen50%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4","light.hue_color_lamp_1","light.hue_color_lamp_2"]}; toast "Kitchen lights off"; html 71f17d1c
-  tap 2: call homeassistant.turn_off {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4","light.hue_color_lamp_1","light.hue_color_lamp_2"]}; toast "Kitchen lights off"; html 71f17d1c
-[65] data-fx=0:0 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4"]}; toast "Ceiling off"; html ccce156a
-  tap 2: call homeassistant.turn_off {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4"]}; toast "Ceiling off"; html ccce156a
-[66] data-fx=0:1 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_color_lamp_1","light.hue_color_lamp_2"]}; toast "Table off"; html 8ab5f55d
-  tap 2: call homeassistant.turn_off {"entity_id":["light.hue_color_lamp_1","light.hue_color_lamp_2"]}; toast "Table off"; html 8ab5f55d
-[67] data-rl=1 "Living room54%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7","light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2","light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3","light.hue_color_lamp_3","light.tv_backlight","light.lava_lamp"]}; toast "Living room lights off"; html 2ca48588
-  tap 2: call homeassistant.turn_off {"entity_id":["light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7","light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2","light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3","light.hue_color_lamp_3","light.tv_backlight","light.lava_lamp"]}; toast "Living room lights off"; html 2ca48588
-[68] data-fx=1:0 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7"]}; toast "Ceiling off"; html ccce156a
-  tap 2: call homeassistant.turn_off {"entity_id":["light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7"]}; toast "Ceiling off"; html ccce156a
-[69] data-fx=1:1 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2"]}; toast "Tri off"; html b24a7094
-  tap 2: call homeassistant.turn_off {"entity_id":["light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2"]}; toast "Tri off"; html b24a7094
-[70] data-fx=1:2 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3"]}; toast "Globe off"; html 705c9a40
-  tap 2: call homeassistant.turn_off {"entity_id":["light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3"]}; toast "Globe off"; html 705c9a40
-[71] data-fx=1:3 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_color_lamp_3"]}; toast "Floor lamp off"; html ac599a4d
-  tap 2: call homeassistant.turn_off {"entity_id":["light.hue_color_lamp_3"]}; toast "Floor lamp off"; html ac599a4d
-[72] data-fx=1:4 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.tv_backlight"]}; toast "TV backlight off"; html 08490042
-  tap 2: call homeassistant.turn_off {"entity_id":["light.tv_backlight"]}; toast "TV backlight off"; html 08490042
-[73] data-fx=1:5 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.lava_lamp"]}; toast "Lava lamp off"; html 11884465
-  tap 2: call homeassistant.turn_off {"entity_id":["light.lava_lamp"]}; toast "Lava lamp off"; html 11884465
-[74] data-rl=2 "Hallway47%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.hallway"]}; toast "Hallway lights off"; html 73345282
-  tap 2: call homeassistant.turn_off {"entity_id":["light.hallway"]}; toast "Hallway lights off"; html 73345282
-[75] data-fx=2:0 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.hallway"]}; toast "Hallway off"; html 50e4b04b
-  tap 2: call homeassistant.turn_off {"entity_id":["light.hallway"]}; toast "Hallway off"; html 50e4b04b
-[76] data-rl=3 "EntryOff"
-  tap 1: call homeassistant.turn_on {"entity_id":["light.entry"]}; toast "Entry lights on"; html 00d883ce
-  tap 2: call homeassistant.turn_on {"entity_id":["light.entry"]}; toast "Entry lights on"; html 00d883ce
-[77] data-fx=3:0 ""
-  tap 1: call homeassistant.turn_on {"entity_id":["light.entry"]}; toast "Ceiling on"; html 508cc7c4
-  tap 2: call homeassistant.turn_on {"entity_id":["light.entry"]}; toast "Ceiling on"; html 508cc7c4
-[78] data-rl=4 "BathroomOff"
-  tap 1: call homeassistant.turn_on {"entity_id":["light.bathroom_ceiling","light.hue_smart_plug_1"]}; toast "Bathroom lights on"; html 44363900
-  tap 2: call homeassistant.turn_on {"entity_id":["light.bathroom_ceiling","light.hue_smart_plug_1"]}; toast "Bathroom lights on"; html 44363900
-[79] data-fx=4:0 ""
-  tap 1: call homeassistant.turn_on {"entity_id":["light.bathroom_ceiling"]}; toast "Ceiling on"; html 508cc7c4
-  tap 2: call homeassistant.turn_on {"entity_id":["light.bathroom_ceiling"]}; toast "Ceiling on"; html 508cc7c4
-[80] data-fx=4:1 ""
-  tap 1: call homeassistant.turn_on {"entity_id":["light.hue_smart_plug_1"]}; toast "Mirror on"; html 165b4a70
-  tap 2: call homeassistant.turn_on {"entity_id":["light.hue_smart_plug_1"]}; toast "Mirror on"; html 165b4a70
-[81] data-rl=5 "Office100%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_play_1"]}; toast "Office lights off"; html b635e694
-  tap 2: call homeassistant.turn_off {"entity_id":["light.hue_play_1"]}; toast "Office lights off"; html b635e694
-[82] data-fx=5:0 ""
-  tap 1: call homeassistant.turn_on {"entity_id":["light.hue_color_lamp_3_2"]}; toast "Ceiling on"; html 508cc7c4
-  tap 2: call homeassistant.turn_on {"entity_id":["light.hue_color_lamp_3_2"]}; toast "Ceiling on"; html 508cc7c4
-[83] data-fx=5:1 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_play_1"]}; toast "Monitor off"; html a4f2bf23
-  tap 2: call homeassistant.turn_off {"entity_id":["light.hue_play_1"]}; toast "Monitor off"; html a4f2bf23
-[84] data-fx=5:2 ""
-  tap 1: html f821739f
-  tap 2: html f821739f
-[85] data-fx=5:3 ""
-  tap 1: call homeassistant.turn_on {"entity_id":["light.hue_color_lamp_4"]}; toast "Lamp on"; html 3dd18797
-  tap 2: call homeassistant.turn_on {"entity_id":["light.hue_color_lamp_4"]}; toast "Lamp on"; html 3dd18797
-[86] data-rl=6 "Bedroom47%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_color_spot_1","light.hue_color_spot_2"]}; toast "Bedroom lights off"; html 58a771c0
-  tap 2: call homeassistant.turn_off {"entity_id":["light.hue_color_spot_1","light.hue_color_spot_2"]}; toast "Bedroom lights off"; html 58a771c0
-[87] data-fx=6:0 ""
-  tap 1: call homeassistant.turn_on {"entity_id":["light.bedroom_ceiling"]}; toast "Ceiling on"; html 508cc7c4
-  tap 2: call homeassistant.turn_on {"entity_id":["light.bedroom_ceiling"]}; toast "Ceiling on"; html 508cc7c4
-[88] data-fx=6:1 ""
-  tap 1: call homeassistant.turn_on {"entity_id":["light.dimmable_light_1"]}; toast "Wall on"; html 9452be2d
-  tap 2: call homeassistant.turn_on {"entity_id":["light.dimmable_light_1"]}; toast "Wall on"; html 9452be2d
-[89] data-fx=6:2 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_color_spot_1"]}; toast "Bed 1 off"; html 6ef4f065
-  tap 2: call homeassistant.turn_off {"entity_id":["light.hue_color_spot_1"]}; toast "Bed 1 off"; html 6ef4f065
-[90] data-fx=6:3 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_color_spot_2"]}; toast "Bed 2 off"; html 3e0bd574
-  tap 2: call homeassistant.turn_off {"entity_id":["light.hue_color_spot_2"]}; toast "Bed 2 off"; html 3e0bd574
-[91] data-rl=8 "Balcony1%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.outdoor_stringlight"]}; toast "Balcony lights off"; html 5176c820
-  tap 2: call homeassistant.turn_off {"entity_id":["light.outdoor_stringlight"]}; toast "Balcony lights off"; html 5176c820
-[92] data-fx=8:0 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.outdoor_stringlight"]}; toast "String lights off"; html 204b27cf
-  tap 2: call homeassistant.turn_off {"entity_id":["light.outdoor_stringlight"]}; toast "String lights off"; html 204b27cf
-[93] data-act=wclose ""
-  tap 1: html f821739f
-  tap 2: html f821739f
-[94] hold data-wash=1 ""
-  tap 1: held; toast "No laundry waiting"; html 3349c44d
-  tap 2: held; toast "No laundry waiting"; html 3349c44d
-[95] hold data-act=spk "Play That Funky Music · Wild Cherry"
-  tap 1: held; html 40ff77ad
-  tap 2: held; html 40ff77ad
-[96] hold data-fx=1-0 ""
-  tap 1: held; more-info light.extended_color_light_6; html f821739f
-  tap 2: held; more-info light.extended_color_light_6; html f821739f
-[97] hold data-rl=1 "Living room54%"
-  tap 1: held; html 457bd4eb
-  tap 2: held; html 457bd4eb
-[98] slide data-rl=0 "Kitchen50%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4","light.hue_color_lamp_1","light.hue_color_lamp_2"],"brightness_pct":67}; button text "Kitchen67%"; html 57e6a5d7
-  tap 2: slid; call light.turn_on {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4","light.hue_color_lamp_1","light.hue_color_lamp_2"],"brightness_pct":67}; html dd0ddd40
+  tap 1: call script.turn_on {"entity_id":"script.open_downstairs_door"}; toast "Opening the downstairs door"; html eb0c11e8
+  tap 2: call script.turn_on {"entity_id":"script.open_downstairs_door"}; toast "Opening the downstairs door"; html eb0c11e8
+[2] data-more=lock.aqara_smart_lock_u200_2 "Locked"
+  tap 1: call lock.unlock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Unlocking the front door"; html 8200de0f
+  tap 2: call lock.unlock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Unlocking the front door"; html 8200de0f
+[3] data-act=night "Goodnight"
+  tap 1: call script.turn_on {"entity_id":"script.goodnight"}; toast "Goodnight"; html 65b1fcb0
+  tap 2: call script.turn_on {"entity_id":"script.goodnight"}; toast "Goodnight"; html 65b1fcb0
+[4] data-room=0 ""
+  tap 1: button class "floor sel"; html 757be6e9
+  tap 2: button class "floor"; html ba942409
+[5] data-room=1 ""
+  tap 1: button class "floor occ vac sel"; html b937d200
+  tap 2: button class "floor occ vac"; html 6b5a03a4
+[6] data-room=2 ""
+  tap 1: button class "floor sel"; html d8f7749e
+  tap 2: button class "floor"; html d7ebe0da
+[7] data-room=3 ""
+  tap 1: button class "floor sel"; html 063f92fc
+  tap 2: button class "floor"; html cebeac6c
+[8] data-room=4 ""
+  tap 1: button class "floor occ sel"; html 7b6ec189
+  tap 2: button class "floor occ"; html 82b36dcd
+[9] data-room=5 ""
+  tap 1: button class "floor sel"; html 11afed75
+  tap 2: button class "floor"; html 1ab31c29
+[10] data-room=6 ""
+  tap 1: button class "floor sel"; html 442a522d
+  tap 2: button class "floor"; html d840548d
+[11] data-room=7 ""
+  tap 1: html 8bff373f
+  tap 2: html 8bff373f
+[12] data-room=8 ""
+  tap 1: button class "floor sel"; html f767e474
+  tap 2: button class "floor"; html 22723454
+[13] data-cover=0 ""
+  tap 1: call cover.open_cover {"entity_id":"cover.aqara_curtain_driver_e1"}; toast "Opening curtain"; html 8213a43f
+  tap 2: call cover.open_cover {"entity_id":"cover.aqara_curtain_driver_e1"}; toast "Opening curtain"; html 8213a43f
+[14] data-cover=1 ""
+  tap 1: call cover.open_cover {"entity_id":"cover.aqara_curtain_driver_e1_2"}; toast "Opening curtain"; html 8213a43f
+  tap 2: call cover.open_cover {"entity_id":"cover.aqara_curtain_driver_e1_2"}; toast "Opening curtain"; html 8213a43f
+[15] data-room=0 "Kitchen23.5° · 33%"
+  tap 1: button class "rchip sel"; html 757be6e9
+  tap 2: button class "rchip"; html ba942409
+[16] data-room=1 "Living room22.4° · 39%"
+  tap 1: button class "rchip occ sel"; html b937d200
+  tap 2: button class "rchip occ"; html 6b5a03a4
+[17] data-room=2 "Hallway"
+  tap 1: button class "rchip sm sel"; html d8f7749e
+  tap 2: button class "rchip sm"; html d7ebe0da
+[18] data-room=3 "Entry"
+  tap 1: button class "rchip sm sel"; html 063f92fc
+  tap 2: button class "rchip sm"; html cebeac6c
+[19] data-room=4 "Bathroom24.9°"
+  tap 1: button class "rchip occ sel"; html 7b6ec189
+  tap 2: button class "rchip occ"; html 82b36dcd
+[20] data-room=5 "Office21.1°"
+  tap 1: button class "rchip sel"; html 11afed75
+  tap 2: button class "rchip"; html 1ab31c29
+[21] data-room=6 "Bedroom19.5° · 42%"
+  tap 1: button class "rchip sel"; html 442a522d
+  tap 2: button class "rchip"; html d840548d
+[22] data-room=7 "Laundry45 min left"
+  tap 1: html 8bff373f
+  tap 2: html 8bff373f
+[23] data-room=8 "Balcony5.8° · 43%"
+  tap 1: button class "rchip sel"; html f767e474
+  tap 2: button class "rchip"; html 22723454
+[24] data-fx=0-0 ""
+  tap 1: html c342e04e
+  tap 2: html c342e04e
+[25] data-fx=0-1 ""
+  tap 1: html c342e04e
+  tap 2: html c342e04e
+[26] data-fx=1-0 ""
+  tap 1: html c342e04e
+  tap 2: html c342e04e
+[27] data-fx=1-1 ""
+  tap 1: html c342e04e
+  tap 2: html c342e04e
+[28] data-fx=1-2 ""
+  tap 1: html c342e04e
+  tap 2: html c342e04e
+[29] data-fx=1-3 ""
+  tap 1: html c342e04e
+  tap 2: html c342e04e
+[30] data-fx=1-4 ""
+  tap 1: html c342e04e
+  tap 2: html c342e04e
+[31] data-fx=1-5 ""
+  tap 1: html c342e04e
+  tap 2: html c342e04e
+[32] data-fx=2-0 ""
+  tap 1: html c342e04e
+  tap 2: html c342e04e
+[33] data-fx=3-0 ""
+  tap 1: html c342e04e
+  tap 2: html c342e04e
+[34] data-fx=4-0 ""
+  tap 1: html c342e04e
+  tap 2: html c342e04e
+[35] data-fx=4-1 ""
+  tap 1: html c342e04e
+  tap 2: html c342e04e
+[36] data-fx=5-0 ""
+  tap 1: html c342e04e
+  tap 2: html c342e04e
+[37] data-fx=5-1 ""
+  tap 1: html c342e04e
+  tap 2: html c342e04e
+[38] data-fx=5-2 ""
+  tap 1: html c342e04e
+  tap 2: html c342e04e
+[39] data-fx=5-3 ""
+  tap 1: html c342e04e
+  tap 2: html c342e04e
+[40] data-fx=6-0 ""
+  tap 1: html c342e04e
+  tap 2: html c342e04e
+[41] data-fx=6-1 ""
+  tap 1: html c342e04e
+  tap 2: html c342e04e
+[42] data-fx=6-2 ""
+  tap 1: html c342e04e
+  tap 2: html c342e04e
+[43] data-fx=6-3 ""
+  tap 1: html c342e04e
+  tap 2: html c342e04e
+[44] data-fx=8-0 ""
+  tap 1: html c342e04e
+  tap 2: html c342e04e
+[45] data-fx=8-1 ""
+  tap 1: html c342e04e
+  tap 2: html c342e04e
+[46] data-more=lock.aqara_smart_lock_u200_2 ""
+  tap 1: more-info lock.aqara_smart_lock_u200_2; html c342e04e
+  tap 2: more-info lock.aqara_smart_lock_u200_2; html c342e04e
+[47] data-wash=1 ""
+  tap 1: html 8bff373f
+  tap 2: html 8bff373f
+[48] data-more=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "Vacuuming + mopping"
+  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html c342e04e
+  tap 2: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html c342e04e
+[49] data-more=switch.hot_tub ""
+  tap 1: more-info switch.hot_tub; html c342e04e
+  tap 2: more-info switch.hot_tub; html c342e04e
+[50] data-more=binary_sensor.smoke_detector_smoke ""
+  tap 1: more-info binary_sensor.smoke_detector_smoke; html c342e04e
+  tap 2: more-info binary_sensor.smoke_detector_smoke; html c342e04e
+[51] data-act=spk "Play That Funky Music · Wild Cherry"
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html c342e04e
+  tap 2: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html c342e04e
+[52] data-seek= ""
+  tap 1: call media_player.media_seek {"entity_id":"media_player.emergency_2","seek_position":0}; html 4ca7e002
+  tap 2: call media_player.media_seek {"entity_id":"media_player.emergency_2","seek_position":0}; html 4ca7e002
+[53] data-mu=shuf ""
+  tap 1: call media_player.shuffle_set {"entity_id":"media_player.emergency_2","shuffle":true}; html c342e04e
+  tap 2: call media_player.shuffle_set {"entity_id":"media_player.emergency_2","shuffle":true}; html c342e04e
+[54] data-mu=prev ""
+  tap 1: call media_player.media_previous_track {"entity_id":"media_player.emergency_2"}; html c342e04e
+  tap 2: call media_player.media_previous_track {"entity_id":"media_player.emergency_2"}; html c342e04e
+[55] data-mu=pp ""
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html c342e04e
+  tap 2: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html c342e04e
+[56] data-mu=next ""
+  tap 1: call media_player.media_next_track {"entity_id":"media_player.emergency_2"}; html c342e04e
+  tap 2: call media_player.media_next_track {"entity_id":"media_player.emergency_2"}; html c342e04e
+[57] data-mu=open ""
+  tap 1: html 13ad5f32
+  tap 2: html 13ad5f32
+[58] data-more=weather.forecast_home "1°SunnyWind 3 m/s N · 71% humidity"
+  tap 1: more-info weather.forecast_home; html c342e04e
+  tap 2: more-info weather.forecast_home; html c342e04e
+[59] data-vac=home "Send vacuum homeVacuuming + mopping · 64%"
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum going home"; html 686ea555
+  tap 2: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum going home"; html 686ea555
+[60] data-aoff= "All off"
+  tap 1: call light.turn_off {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4","light.hue_color_lamp_1","light.hue_color_lamp_2","light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7","light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2","light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3","light.hue_color_lamp_3","light.tv_backlight","light.lava_lamp","light.hallway","light.hue_play_1","light.hue_color_spot_1","light.hue_color_spot_2","light.outdoor_stringlight"]}; toast "All lights off"; html 0314928e
+  tap 2: call light.turn_off {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4","light.hue_color_lamp_1","light.hue_color_lamp_2","light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7","light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2","light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3","light.hue_color_lamp_3","light.tv_backlight","light.lava_lamp","light.hallway","light.hue_play_1","light.hue_color_spot_1","light.hue_color_spot_2","light.outdoor_stringlight"]}; toast "All lights off"; html 0314928e
+[61] data-rl=0 "Kitchen50%"
+  tap 1: call homeassistant.turn_off {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4","light.hue_color_lamp_1","light.hue_color_lamp_2"]}; toast "Kitchen lights off"; html 7455a66f
+  tap 2: call homeassistant.turn_off {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4","light.hue_color_lamp_1","light.hue_color_lamp_2"]}; toast "Kitchen lights off"; html 7455a66f
+[62] data-fx=0:0 ""
+  tap 1: call homeassistant.turn_off {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4"]}; toast "Ceiling off"; html 02749ce3
+  tap 2: call homeassistant.turn_off {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4"]}; toast "Ceiling off"; html 02749ce3
+[63] data-fx=0:1 ""
+  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_color_lamp_1","light.hue_color_lamp_2"]}; toast "Table off"; html 6e171d8c
+  tap 2: call homeassistant.turn_off {"entity_id":["light.hue_color_lamp_1","light.hue_color_lamp_2"]}; toast "Table off"; html 6e171d8c
+[64] data-rl=1 "Living room54%"
+  tap 1: call homeassistant.turn_off {"entity_id":["light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7","light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2","light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3","light.hue_color_lamp_3","light.tv_backlight","light.lava_lamp"]}; toast "Living room lights off"; html 97dfbcfb
+  tap 2: call homeassistant.turn_off {"entity_id":["light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7","light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2","light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3","light.hue_color_lamp_3","light.tv_backlight","light.lava_lamp"]}; toast "Living room lights off"; html 97dfbcfb
+[65] data-fx=1:0 ""
+  tap 1: call homeassistant.turn_off {"entity_id":["light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7"]}; toast "Ceiling off"; html 02749ce3
+  tap 2: call homeassistant.turn_off {"entity_id":["light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7"]}; toast "Ceiling off"; html 02749ce3
+[66] data-fx=1:1 ""
+  tap 1: call homeassistant.turn_off {"entity_id":["light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2"]}; toast "Tri off"; html fc964859
+  tap 2: call homeassistant.turn_off {"entity_id":["light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2"]}; toast "Tri off"; html fc964859
+[67] data-fx=1:2 ""
+  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3"]}; toast "Globe off"; html 00abf02d
+  tap 2: call homeassistant.turn_off {"entity_id":["light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3"]}; toast "Globe off"; html 00abf02d
+[68] data-fx=1:3 ""
+  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_color_lamp_3"]}; toast "Floor lamp off"; html 4623dfaa
+  tap 2: call homeassistant.turn_off {"entity_id":["light.hue_color_lamp_3"]}; toast "Floor lamp off"; html 4623dfaa
+[69] data-fx=1:4 ""
+  tap 1: call homeassistant.turn_off {"entity_id":["light.tv_backlight"]}; toast "TV backlight off"; html 546ec2a9
+  tap 2: call homeassistant.turn_off {"entity_id":["light.tv_backlight"]}; toast "TV backlight off"; html 546ec2a9
+[70] data-fx=1:5 ""
+  tap 1: call homeassistant.turn_off {"entity_id":["light.lava_lamp"]}; toast "Lava lamp off"; html 4f0d5294
+  tap 2: call homeassistant.turn_off {"entity_id":["light.lava_lamp"]}; toast "Lava lamp off"; html 4f0d5294
+[71] data-rl=2 "Hallway47%"
+  tap 1: call homeassistant.turn_off {"entity_id":["light.hallway"]}; toast "Hallway lights off"; html f9e7e74d
+  tap 2: call homeassistant.turn_off {"entity_id":["light.hallway"]}; toast "Hallway lights off"; html f9e7e74d
+[72] data-fx=2:0 ""
+  tap 1: call homeassistant.turn_off {"entity_id":["light.hallway"]}; toast "Hallway off"; html f163676e
+  tap 2: call homeassistant.turn_off {"entity_id":["light.hallway"]}; toast "Hallway off"; html f163676e
+[73] data-rl=3 "EntryOff"
+  tap 1: call homeassistant.turn_on {"entity_id":["light.entry"]}; toast "Entry lights on"; html 6b3b873f
+  tap 2: call homeassistant.turn_on {"entity_id":["light.entry"]}; toast "Entry lights on"; html 6b3b873f
+[74] data-fx=3:0 ""
+  tap 1: call homeassistant.turn_on {"entity_id":["light.entry"]}; toast "Ceiling on"; html c640a77f
+  tap 2: call homeassistant.turn_on {"entity_id":["light.entry"]}; toast "Ceiling on"; html c640a77f
+[75] data-rl=4 "BathroomOff"
+  tap 1: call homeassistant.turn_on {"entity_id":["light.bathroom_ceiling","light.hue_smart_plug_1"]}; toast "Bathroom lights on"; html e60d51ef
+  tap 2: call homeassistant.turn_on {"entity_id":["light.bathroom_ceiling","light.hue_smart_plug_1"]}; toast "Bathroom lights on"; html e60d51ef
+[76] data-fx=4:0 ""
+  tap 1: call homeassistant.turn_on {"entity_id":["light.bathroom_ceiling"]}; toast "Ceiling on"; html c640a77f
+  tap 2: call homeassistant.turn_on {"entity_id":["light.bathroom_ceiling"]}; toast "Ceiling on"; html c640a77f
+[77] data-fx=4:1 ""
+  tap 1: call homeassistant.turn_on {"entity_id":["light.hue_smart_plug_1"]}; toast "Mirror on"; html 52995981
+  tap 2: call homeassistant.turn_on {"entity_id":["light.hue_smart_plug_1"]}; toast "Mirror on"; html 52995981
+[78] data-rl=5 "Office100%"
+  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_play_1"]}; toast "Office lights off"; html 736b5375
+  tap 2: call homeassistant.turn_off {"entity_id":["light.hue_play_1"]}; toast "Office lights off"; html 736b5375
+[79] data-fx=5:0 ""
+  tap 1: call homeassistant.turn_on {"entity_id":["light.hue_color_lamp_3_2"]}; toast "Ceiling on"; html c640a77f
+  tap 2: call homeassistant.turn_on {"entity_id":["light.hue_color_lamp_3_2"]}; toast "Ceiling on"; html c640a77f
+[80] data-fx=5:1 ""
+  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_play_1"]}; toast "Monitor off"; html 7c7a52ee
+  tap 2: call homeassistant.turn_off {"entity_id":["light.hue_play_1"]}; toast "Monitor off"; html 7c7a52ee
+[81] data-fx=5:2 ""
+  tap 1: html c342e04e
+  tap 2: html c342e04e
+[82] data-fx=5:3 ""
+  tap 1: call homeassistant.turn_on {"entity_id":["light.hue_color_lamp_4"]}; toast "Lamp on"; html e94c8dda
+  tap 2: call homeassistant.turn_on {"entity_id":["light.hue_color_lamp_4"]}; toast "Lamp on"; html e94c8dda
+[83] data-rl=6 "Bedroom47%"
+  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_color_spot_1","light.hue_color_spot_2"]}; toast "Bedroom lights off"; html 3cf999e7
+  tap 2: call homeassistant.turn_off {"entity_id":["light.hue_color_spot_1","light.hue_color_spot_2"]}; toast "Bedroom lights off"; html 3cf999e7
+[84] data-fx=6:0 ""
+  tap 1: call homeassistant.turn_on {"entity_id":["light.bedroom_ceiling"]}; toast "Ceiling on"; html c640a77f
+  tap 2: call homeassistant.turn_on {"entity_id":["light.bedroom_ceiling"]}; toast "Ceiling on"; html c640a77f
+[85] data-fx=6:1 ""
+  tap 1: call homeassistant.turn_on {"entity_id":["light.dimmable_light_1"]}; toast "Wall on"; html 4a622444
+  tap 2: call homeassistant.turn_on {"entity_id":["light.dimmable_light_1"]}; toast "Wall on"; html 4a622444
+[86] data-fx=6:2 ""
+  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_color_spot_1"]}; toast "Bed 1 off"; html 5054d61c
+  tap 2: call homeassistant.turn_off {"entity_id":["light.hue_color_spot_1"]}; toast "Bed 1 off"; html 5054d61c
+[87] data-fx=6:3 ""
+  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_color_spot_2"]}; toast "Bed 2 off"; html 1c94d2ed
+  tap 2: call homeassistant.turn_off {"entity_id":["light.hue_color_spot_2"]}; toast "Bed 2 off"; html 1c94d2ed
+[88] data-rl=8 "Balcony1%"
+  tap 1: call homeassistant.turn_off {"entity_id":["light.outdoor_stringlight"]}; toast "Balcony lights off"; html 7b9e0b57
+  tap 2: call homeassistant.turn_off {"entity_id":["light.outdoor_stringlight"]}; toast "Balcony lights off"; html 7b9e0b57
+[89] data-fx=8:0 ""
+  tap 1: call homeassistant.turn_off {"entity_id":["light.outdoor_stringlight"]}; toast "String lights off"; html b46479e2
+  tap 2: call homeassistant.turn_off {"entity_id":["light.outdoor_stringlight"]}; toast "String lights off"; html b46479e2
+[90] data-act=wclose ""
+  tap 1: html c342e04e
+  tap 2: html c342e04e
+[91] hold data-wash=1 ""
+  tap 1: held; toast "No laundry waiting"; html 998de6e2
+  tap 2: held; toast "No laundry waiting"; html 998de6e2
+[92] hold data-act=spk "Play That Funky Music · Wild Cherry"
+  tap 1: held; html 13ad5f32
+  tap 2: held; html 13ad5f32
+[93] hold data-fx=1-0 ""
+  tap 1: held; more-info light.extended_color_light_6; html c342e04e
+  tap 2: held; more-info light.extended_color_light_6; html c342e04e
+[94] hold data-rl=1 "Living room54%"
+  tap 1: held; html b937d200
+  tap 2: held; html b937d200
+[95] slide data-rl=0 "Kitchen50%"
+  tap 1: slid; call light.turn_on {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4","light.hue_color_lamp_1","light.hue_color_lamp_2"],"brightness_pct":67}; button text "Kitchen67%"; html 03272286
+  tap 2: slid; call light.turn_on {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4","light.hue_color_lamp_1","light.hue_color_lamp_2"],"brightness_pct":67}; html 7eac9d51

@@ -2,7 +2,7 @@
 # Music popup from the side panel: speakers, playlists, while music plays.
 
 ## HTML
-<style>[styles.css.txt 17948fc2]</style>
+<style>[styles.css.txt bdeb3852]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -24,32 +24,12 @@
 <ha-icon icon="mdi:door-open"></ha-icon>
 <div class="tx">
 <div class="a" id="dn-t">Opening…</div></div></button>
-<div class="chip wx" data-more="weather.forecast_home">
-<ha-icon id="c-wx-i" icon="mdi:weather-sunny"></ha-icon>
-<div class="tx">
-<div class="a" id="c-wx-a">1°</div>
-<div class="b" id="c-wx-b">Sunny</div></div></div>
-<div class="chip li">
-<ha-icon id="c-li-i" icon="mdi:lightbulb-group" style="--cc: #ffd27a;"></ha-icon>
-<div class="tx">
-<div class="a" id="c-li-a">13 lights on</div>
-<div class="b" id="c-li-b">6 rooms lit</div></div></div>
 <div class="chip lk" data-more="lock.aqara_smart_lock_u200_2">
 <ha-icon id="c-lk-i" icon="mdi:lock" style="--cc: #7dffb0;"></ha-icon>
 <div class="tx">
-<div class="a" id="c-lk-a">Locked</div>
-<div class="b" id="c-lk-b">Door closed</div></div></div>
-<div class="chip ht">
-<ha-icon id="c-ht-i" icon="mdi:radiator" style="--cc: #ffa45c;"></ha-icon>
-<div class="tx">
-<div class="a" id="c-ht-a">Heating 1</div>
-<div class="b" id="c-ht-b">Bedroom</div></div></div></div>
-<button class="hbtn" id="heatb" data-act="heat" title="Heat view">
-<ha-icon icon="mdi:thermometer"></ha-icon></button>
+<div class="a" id="c-lk-a">Locked</div></div></div></div>
 <button class="hbtn" id="gnb" data-act="night">
-<ha-icon icon="mdi:weather-night"></ha-icon><span id="gnb-t">Goodnight</span></button>
-<button class="alloff" id="alloff">
-<ha-icon icon="mdi:lightbulb-group-off-outline"></ha-icon><span id="alloff-t">All off</span></button></div>
+<ha-icon icon="mdi:weather-night"></ha-icon><span id="gnb-t">Goodnight</span></button></div>
 <div class="main">
 <div class="stage" id="stage">
 <div class="plan" id="plan" style="width: 984px; height: 722.129px;">
@@ -982,59 +962,59 @@
 
 ## Buttons
 [0] div.wpop.open "Play That Funky MusicWild Cherry · Emergency EmergencyHome Assistant Voice 097482 Media Player[LG] webOS TV OLED77B46LA PlaylistsLiked songsRecent Friday nightChristmas <classics> & moreMorning coffee"
-  tap 1: button class "wpop"; html 009d7b0f
-  tap 2: html 009d7b0f
+  tap 1: button class "wpop"; html 3c20d726
+  tap 2: html 3c20d726
 [1] data-mu=close ""
-  tap 1: html 009d7b0f
-  tap 2: html 009d7b0f
+  tap 1: html 3c20d726
+  tap 2: html 3c20d726
 [2] data-mu=shuf ""
-  tap 1: call media_player.shuffle_set {"entity_id":"media_player.emergency_2","shuffle":true}; html 40ff77ad
-  tap 2: call media_player.shuffle_set {"entity_id":"media_player.emergency_2","shuffle":true}; html 40ff77ad
+  tap 1: call media_player.shuffle_set {"entity_id":"media_player.emergency_2","shuffle":true}; html 13ad5f32
+  tap 2: call media_player.shuffle_set {"entity_id":"media_player.emergency_2","shuffle":true}; html 13ad5f32
 [3] data-mu=prev ""
-  tap 1: call media_player.media_previous_track {"entity_id":"media_player.emergency_2"}; html 40ff77ad
-  tap 2: call media_player.media_previous_track {"entity_id":"media_player.emergency_2"}; html 40ff77ad
+  tap 1: call media_player.media_previous_track {"entity_id":"media_player.emergency_2"}; html 13ad5f32
+  tap 2: call media_player.media_previous_track {"entity_id":"media_player.emergency_2"}; html 13ad5f32
 [4] data-mu=pp ""
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html 40ff77ad
-  tap 2: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html 40ff77ad
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html 13ad5f32
+  tap 2: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html 13ad5f32
 [5] data-mu=next ""
-  tap 1: call media_player.media_next_track {"entity_id":"media_player.emergency_2"}; html 40ff77ad
-  tap 2: call media_player.media_next_track {"entity_id":"media_player.emergency_2"}; html 40ff77ad
+  tap 1: call media_player.media_next_track {"entity_id":"media_player.emergency_2"}; html 13ad5f32
+  tap 2: call media_player.media_next_track {"entity_id":"media_player.emergency_2"}; html 13ad5f32
 [6] data-mvol= ""
-  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.emergency_2","volume_level":0.37}; html 40ff77ad
-  tap 2: slid to 37; call media_player.volume_set {"entity_id":"media_player.emergency_2","volume_level":0.37}; html 40ff77ad
+  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.emergency_2","volume_level":0.37}; html 13ad5f32
+  tap 2: slid to 37; call media_player.volume_set {"entity_id":"media_player.emergency_2","volume_level":0.37}; html 13ad5f32
 [7] data-ent=media_player.emergency_2 data-mu=spk "Emergency"
-  tap 1: html 40ff77ad
-  tap 2: html 40ff77ad
+  tap 1: html 13ad5f32
+  tap 2: html 13ad5f32
 [8] data-ent=media_player.home_assistant_voice_097482_media_player_2 data-mu=spk "Home Assistant Voice 097482 Media Player"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.home_assistant_voice_097482_media_player_2","source_player":"media_player.emergency_2","auto_play":true}; toast "Moving the music to Home Assistant Voice 097482 Media Player"; button class "pend"; html f2a630d2
-  tap 2: call music_assistant.transfer_queue {"entity_id":"media_player.home_assistant_voice_097482_media_player_2","source_player":"media_player.emergency_2","auto_play":true}; toast "Moving the music to Home Assistant Voice 097482 Media Player"; html f2a630d2
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.home_assistant_voice_097482_media_player_2","source_player":"media_player.emergency_2","auto_play":true}; toast "Moving the music to Home Assistant Voice 097482 Media Player"; button class "pend"; html 33651853
+  tap 2: call music_assistant.transfer_queue {"entity_id":"media_player.home_assistant_voice_097482_media_player_2","source_player":"media_player.emergency_2","auto_play":true}; toast "Moving the music to Home Assistant Voice 097482 Media Player"; html 33651853
 [9] data-ent=media_player.lg_webos_tv_oled77b46la_4 data-mu=spk "[LG] webOS TV OLED77B46LA"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.lg_webos_tv_oled77b46la_4","source_player":"media_player.emergency_2","auto_play":true}; toast "Moving the music to [LG] webOS TV OLED77B46LA"; button class "pend"; html 934b499c
-  tap 2: call music_assistant.transfer_queue {"entity_id":"media_player.lg_webos_tv_oled77b46la_4","source_player":"media_player.emergency_2","auto_play":true}; toast "Moving the music to [LG] webOS TV OLED77B46LA"; html 934b499c
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.lg_webos_tv_oled77b46la_4","source_player":"media_player.emergency_2","auto_play":true}; toast "Moving the music to [LG] webOS TV OLED77B46LA"; button class "pend"; html b43c5b0b
+  tap 2: call music_assistant.transfer_queue {"entity_id":"media_player.lg_webos_tv_oled77b46la_4","source_player":"media_player.emergency_2","auto_play":true}; toast "Moving the music to [LG] webOS TV OLED77B46LA"; html b43c5b0b
 [10] data-k=playlist data-mu=tab "Playlists"
-  tap 1: html 40ff77ad
-  tap 2: html 40ff77ad
+  tap 1: html 13ad5f32
+  tap 2: html 13ad5f32
 [11] data-k=fav data-mu=tab "Liked songs"
-  tap 1: button class "on"; html 45c99e51
-  tap 2: html 45c99e51
+  tap 1: button class "on"; html ffcdec20
+  tap 2: html ffcdec20
 [12] data-k=recent data-mu=tab "Recent"
-  tap 1: button class "on"; html a1a8b25b
-  tap 2: html a1a8b25b
+  tap 1: button class "on"; html 33f88ac6
+  tap 2: html 33f88ac6
 [13] data-n=Friday night data-mu=play data-type=playlist data-uri=spotify://playlist/1 "Friday night"
-  tap 1: call music_assistant.play_media {"entity_id":"media_player.emergency_2","media_id":"spotify://playlist/1","media_type":"playlist","enqueue":"replace"}; toast "Starting Friday night…"; button class "mu-it pend"; html 9c6edba3
-  tap 2: call music_assistant.play_media {"entity_id":"media_player.emergency_2","media_id":"spotify://playlist/1","media_type":"playlist","enqueue":"replace"}; toast "Starting Friday night…"; html 9c6edba3
+  tap 1: call music_assistant.play_media {"entity_id":"media_player.emergency_2","media_id":"spotify://playlist/1","media_type":"playlist","enqueue":"replace"}; toast "Starting Friday night…"; button class "mu-it pend"; html a8b36a4e
+  tap 2: call music_assistant.play_media {"entity_id":"media_player.emergency_2","media_id":"spotify://playlist/1","media_type":"playlist","enqueue":"replace"}; toast "Starting Friday night…"; html a8b36a4e
 [14] data-n=Christmas <classics> & more data-mu=play data-type=playlist data-uri=spotify://playlist/2 "Christmas <classics> & more"
-  tap 1: call music_assistant.play_media {"entity_id":"media_player.emergency_2","media_id":"spotify://playlist/2","media_type":"playlist","enqueue":"replace"}; toast "Starting Christmas <classics> & more…"; button class "mu-it pend"; html f9c4f9d0
-  tap 2: call music_assistant.play_media {"entity_id":"media_player.emergency_2","media_id":"spotify://playlist/2","media_type":"playlist","enqueue":"replace"}; toast "Starting Christmas <classics> & more…"; html f9c4f9d0
+  tap 1: call music_assistant.play_media {"entity_id":"media_player.emergency_2","media_id":"spotify://playlist/2","media_type":"playlist","enqueue":"replace"}; toast "Starting Christmas <classics> & more…"; button class "mu-it pend"; html 734a01f7
+  tap 2: call music_assistant.play_media {"entity_id":"media_player.emergency_2","media_id":"spotify://playlist/2","media_type":"playlist","enqueue":"replace"}; toast "Starting Christmas <classics> & more…"; html 734a01f7
 [15] data-n=Morning coffee data-mu=play data-type=playlist data-uri=spotify://playlist/3 "Morning coffee"
-  tap 1: call music_assistant.play_media {"entity_id":"media_player.emergency_2","media_id":"spotify://playlist/3","media_type":"playlist","enqueue":"replace"}; toast "Starting Morning coffee…"; button class "mu-it pend"; html 009ab856
-  tap 2: call music_assistant.play_media {"entity_id":"media_player.emergency_2","media_id":"spotify://playlist/3","media_type":"playlist","enqueue":"replace"}; toast "Starting Morning coffee…"; html 009ab856
+  tap 1: call music_assistant.play_media {"entity_id":"media_player.emergency_2","media_id":"spotify://playlist/3","media_type":"playlist","enqueue":"replace"}; toast "Starting Morning coffee…"; button class "mu-it pend"; html cdde658b
+  tap 2: call music_assistant.play_media {"entity_id":"media_player.emergency_2","media_id":"spotify://playlist/3","media_type":"playlist","enqueue":"replace"}; toast "Starting Morning coffee…"; html cdde658b
 [16] data-k=playlist data-mu=tab "Playlists"
-  tap 1: html 40ff77ad
-  tap 2: html 40ff77ad
+  tap 1: html 13ad5f32
+  tap 2: html 13ad5f32
 [17] data-k=fav data-mu=tab "Liked songs"
-  tap 1: button class "on"; html 45c99e51
-  tap 2: html 45c99e51
+  tap 1: button class "on"; html ffcdec20
+  tap 2: html ffcdec20
 [18] data-k=recent data-mu=tab "Recent"
-  tap 1: button class "on"; html a1a8b25b
-  tap 2: html a1a8b25b
+  tap 1: button class "on"; html 33f88ac6
+  tap 2: html 33f88ac6

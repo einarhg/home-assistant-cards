@@ -1,16 +1,15 @@
 // The map card: the floor plan with lights, heat, doors, curtains, the hot tub, the vacuum, sunlight
 // and motion, the header chips and the room sheet. floorplan-panel-ui.js extends it with the summary
 // header, the side panel and the music popup; these methods come from there:
-//   _uiCss _muWire _railWire _muPlayers _v2 _visBox _popPos _muDraw _headDraw _railDraw
+//   _uiCss _muWire _railWire _muPlayers _visBox _popPos _muDraw _headDraw _railDraw
 
-import { tempColor, tempRgb } from '../../shared/dial.js';
+import { tempColor } from '../../shared/dial.js';
 import { attrOf, isMissing, numberOf, openMoreInfo, stateObj, stateOf } from '../../shared/ha.js';
 import { clamp, oneDecimal } from '../../shared/num.js';
 import { skyGradient, skyPhase } from '../../shared/sky.js';
 import { u } from '../../shared/styles.js';
 import { cap, esc, humanize } from '../../shared/text.js';
 import { MOP_PHASE, jobName } from '../../shared/vacuum.js';
-import { weatherIcon } from '../../shared/weather.js';
 import { DEFAULTS, OPEN_PLAN } from './config.js';
 import { closestWith } from './dom.js';
 import { DOWNSTAIRS } from './entities.js';
@@ -38,16 +37,6 @@ import { atDock, toPlan, vacuumBusy } from './vacuum.js';
 
 /** A state as words, or "–" when there is no reading. */
 const words = (v) => (isMissing(v) ? '–' : humanize(v));
-
-/** Weather words for the header chip (layout classic). */
-const WEATHER_WORDS = {
-  'clear-night': 'Clear night',
-  partlycloudy: 'Partly cloudy',
-  'lightning-rainy': 'Thunder and rain',
-  'snowy-rainy': 'Sleet',
-  'windy-variant': 'Windy and cloudy',
-  exceptional: 'Unusual weather',
-};
 
 /** Washer operation states (lower case, no spaces) that mean a program is on. */
 const WASHER_RUNNING = ['run', 'running', 'delayedstart', 'delayed_start', 'pause', 'paused', 'actionrequired'];
@@ -249,7 +238,7 @@ export class FloorplanPanelBase extends HTMLElement {
     this._wire();
     this._muWire();
     this._railWire();
-    this.classList.toggle('v2', this._c.layout !== 'classic');
+    this.classList.add('v2'); // the CSS lays the page out under .v2
     this._fit(true);
   }
 
@@ -261,7 +250,7 @@ export class FloorplanPanelBase extends HTMLElement {
     if (!stage || !plan) return;
     let box = this.getBoundingClientRect();
     const port = Math.min(box.height, window.innerHeight) > 1.05 * box.width;
-    if (port && this._v2()) {
+    if (port) {
       // phone: the map fills the screen below the header, the side panel comes below it
       const hh = parseFloat(getComputedStyle(this).getPropertyValue('--header-height')) || 0;
       const stH = `${Math.max(240, Math.round(window.innerHeight - hh - (stage.getBoundingClientRect().top - box.top) - 12))}px`;
@@ -452,7 +441,6 @@ export class FloorplanPanelBase extends HTMLElement {
         this.hass = this._hass;
         return;
       }
-      if (t.id === 'alloff' || (up(t, 'id') && up(t, 'id').id === 'alloff')) this._allOff();
     });
   }
 
@@ -727,12 +715,6 @@ export class FloorplanPanelBase extends HTMLElement {
   _actX(el) {
     const act = el.getAttribute('data-act');
     const c = this._c;
-    if (act === 'heat') {
-      this._heat = !this._heat;
-      this._sig = null;
-      this.hass = this._hass;
-      return true;
-    }
     if (act === 'night') {
       this._svc('script', 'turn_on', { entity_id: c.goodnight });
       this._toast('Goodnight');
@@ -798,19 +780,11 @@ export class FloorplanPanelBase extends HTMLElement {
     );
   }
 
-  /** Heat view, TV light, sun and moon, ripples, the UI parts, the speaker and the balcony weather. */
+  /** TV light, sun and moon, ripples, the UI parts, the speaker and the balcony weather. */
   _extras() {
     const sr = this.shadowRoot;
     const h = this._hass;
     const c = this._c;
-    const heatb = sr.getElementById('heatb');
-    if (heatb) heatb.classList.toggle('on', !!this._heat);
-    c.rooms.forEach((r, ri) => {
-      const floor = sr.getElementById(`fl-${ri}`);
-      if (!floor) return;
-      const t = this._heat ? this._roomTemp((r.heat_from && this._c.rooms.find((x) => x.id === r.heat_from)) || r).t : null;
-      floor.style.fill = t != null ? `rgba(${tempRgb(t).join(',')},.32)` : '';
-    });
     const tv = sr.querySelector('path.tv');
     const tvOn = (c.tv || []).some((id) => ['on', 'playing', 'paused', 'idle'].indexOf(stateOf(h, id)) > -1);
     if (tv) tv.classList.toggle('on', tvOn);
@@ -863,11 +837,6 @@ export class FloorplanPanelBase extends HTMLElement {
 
   /** Every light on the map off. */
   _allOff() {
-    const btn = this.shadowRoot.getElementById('alloff');
-    this._arm = false;
-    clearTimeout(this._armT);
-    btn.classList.remove('arm');
-    this.shadowRoot.getElementById('alloff-t').textContent = 'All off';
     const ids = [];
     this._fxAll().forEach((x) =>
       x.f.ids.forEach((id) => {
@@ -984,10 +953,7 @@ export class FloorplanPanelBase extends HTMLElement {
     const now = new Date();
     try {
       el.textContent = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: tz });
-      sr.getElementById('date').textContent = now.toLocaleDateString(
-        'en-GB',
-        Object.assign(this._v2() ? { weekday: 'long', month: 'long' } : { weekday: 'short', month: 'short' }, { day: 'numeric', timeZone: tz }),
-      );
+      sr.getElementById('date').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', month: 'long', day: 'numeric', timeZone: tz });
     } catch (e) {
       el.textContent = now.toTimeString().slice(0, 5);
     }
@@ -1013,17 +979,9 @@ export class FloorplanPanelBase extends HTMLElement {
     sr.host.classList.toggle('alarmon', stateOf(h, c.smoke) === 'on');
 
     // Lights: buttons, glow on the floor, light strings
-    let lit = 0;
-    let ready = 0;
-    const litRooms = new Set();
     this._fxAll().forEach((x) => {
       const q = this._fxState(x.f);
       const rgb = q.rgb.join(',');
-      if (!q.na) ready++;
-      if (q.on) {
-        lit++;
-        litRooms.add(x.r.name);
-      }
       const btn = sr.getElementById(`fx${x.key}`);
       if (btn) {
         btn.classList.toggle('on', q.on);
@@ -1053,11 +1011,9 @@ export class FloorplanPanelBase extends HTMLElement {
     });
 
     // Rooms: presence, open sheet, radiators, temperature chips
-    const heating = [];
     c.rooms.forEach((r, ri) => {
       const occ = this._occ(r);
       const heat = this._heating(r);
-      if (heat) heating.push(r.name);
       const floor = sr.getElementById(`fl-${ri}`);
       if (floor) {
         floor.classList.toggle('occ', occ);
@@ -1138,31 +1094,11 @@ export class FloorplanPanelBase extends HTMLElement {
             : `${this._vacLbl(vstatus) || words(vstatus)}${battery != null ? ` · ${Math.round(battery)}%` : ''}`,
     );
 
-    // Header chips (layout classic shows them all)
-    const weather = stateOf(h, c.weather);
-    const outside = numberOf(h, c.outside_temp);
-    const forecastTemp = parseFloat(attrOf(h, c.weather, 'temperature'));
-    sr.getElementById('c-wx-i').setAttribute('icon', weatherIcon(weather));
-    this._set(
-      'c-wx-a',
-      this._v2()
-        ? Number.isFinite(forecastTemp)
-          ? `${Math.round(forecastTemp)}°`
-          : `${oneDecimal(outside)}°`
-        : `${oneDecimal(outside != null ? outside : forecastTemp)}° outside`,
-    );
-    this._set('c-wx-b', WEATHER_WORDS[weather] || words(weather));
-    sr.getElementById('c-li-i').style.setProperty('--cc', lit ? '#ffd27a' : 'rgba(255,255,255,.6)');
-    this._set('c-li-a', lit ? `${lit} light${lit === 1 ? '' : 's'} on` : 'All dark');
-    this._set('c-li-b', lit ? `${litRooms.size} room${litRooms.size === 1 ? '' : 's'} lit` : `${ready} lights ready`);
+    // Lock chip in the header
     const lockIcon = sr.getElementById('c-lk-i');
     lockIcon.setAttribute('icon', lock === 'locked' ? 'mdi:lock' : 'mdi:lock-open-variant');
     lockIcon.style.setProperty('--cc', lock === 'locked' ? '#7dffb0' : '#ffb347');
     this._set('c-lk-a', lock === 'locked' ? 'Locked' : isMissing(lock) ? 'Lock offline' : words(lock));
-    this._set('c-lk-b', doorOpen ? 'Door open' : 'Door closed');
-    sr.getElementById('c-ht-i').style.setProperty('--cc', heating.length ? '#ffa45c' : 'rgba(255,255,255,.6)');
-    this._set('c-ht-a', heating.length ? `Heating ${heating.length}` : 'Heat idle');
-    this._set('c-ht-b', heating.length ? heating.join(', ') : 'All rooms at target');
     this._extras();
     this._renderSheet();
   }
@@ -1202,7 +1138,7 @@ export class FloorplanPanelBase extends HTMLElement {
     } else {
       Object.assign(sheet.style, { left: u(2.2), right: u(2.2), bottom: u(2.2), top: 'auto', width: 'auto', height: '58%', transform: this._open != null ? 'none' : 'translateY(110%)' });
     }
-    if (!side && this._v2() && this._open != null) {
+    if (!side && this._open != null) {
       // phone: the lower part of what is on screen
       if (!sheet._vb) sheet._vb = this._visBox();
       Object.assign(sheet.style, { top: Math.round(sheet._vb.top + 0.4 * sheet._vb.h) + 'px', bottom: 'auto', height: Math.round(0.6 * sheet._vb.h - 10) + 'px' });

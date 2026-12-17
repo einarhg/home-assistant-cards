@@ -2,7 +2,7 @@
 # Office sheet with the thermostat and lights offline.
 
 ## HTML
-<style>[styles.css.txt 17948fc2]</style>
+<style>[styles.css.txt bdeb3852]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -24,32 +24,12 @@
 <ha-icon icon="mdi:door-open"></ha-icon>
 <div class="tx">
 <div class="a" id="dn-t">Open downstairs</div></div></button>
-<div class="chip wx" data-more="weather.forecast_home">
-<ha-icon id="c-wx-i" icon="mdi:weather-cloudy"></ha-icon>
-<div class="tx">
-<div class="a" id="c-wx-a">–°</div>
-<div class="b" id="c-wx-b">–</div></div></div>
-<div class="chip li">
-<ha-icon id="c-li-i" icon="mdi:lightbulb-group" style="--cc: rgba(255,255,255,.6);"></ha-icon>
-<div class="tx">
-<div class="a" id="c-li-a">All dark</div>
-<div class="b" id="c-li-b">0 lights ready</div></div></div>
 <div class="chip lk" data-more="lock.aqara_smart_lock_u200_2">
 <ha-icon id="c-lk-i" icon="mdi:lock-open-variant" style="--cc: #ffb347;"></ha-icon>
 <div class="tx">
-<div class="a" id="c-lk-a">Lock offline</div>
-<div class="b" id="c-lk-b">Door closed</div></div></div>
-<div class="chip ht">
-<ha-icon id="c-ht-i" icon="mdi:radiator" style="--cc: rgba(255,255,255,.6);"></ha-icon>
-<div class="tx">
-<div class="a" id="c-ht-a">Heat idle</div>
-<div class="b" id="c-ht-b">All rooms at target</div></div></div></div>
-<button class="hbtn" id="heatb" data-act="heat" title="Heat view">
-<ha-icon icon="mdi:thermometer"></ha-icon></button>
+<div class="a" id="c-lk-a">Lock offline</div></div></div></div>
 <button class="hbtn" id="gnb" data-act="night">
-<ha-icon icon="mdi:weather-night"></ha-icon><span id="gnb-t">Goodnight</span></button>
-<button class="alloff" id="alloff">
-<ha-icon icon="mdi:lightbulb-group-off-outline"></ha-icon><span id="alloff-t">All off</span></button></div>
+<ha-icon icon="mdi:weather-night"></ha-icon><span id="gnb-t">Goodnight</span></button></div>
 <div class="main">
 <div class="stage" id="stage">
 <div class="plan" id="plan" style="width: 984px; height: 722.129px;">
@@ -957,38 +937,38 @@
 
 ## Buttons
 [0] data-act=close ""
-  tap 1: html 55a898d0
-  tap 2: html 55a898d0
+  tap 1: html 9c9ed787
+  tap 2: html 9c9ed787
 [1] data-act=temp data-d=-1 ""
-  tap 1: html 21e0d85c
-  tap 2: html 21e0d85c
+  tap 1: html 5b16a8fd
+  tap 2: html 5b16a8fd
 [2] data-act=temp data-d=1 ""
-  tap 1: html 21e0d85c
-  tap 2: html 21e0d85c
+  tap 1: html 5b16a8fd
+  tap 2: html 5b16a8fd
 [3] data-roff=5 "All off"
-  tap 1: html 21e0d85c
-  tap 2: html 21e0d85c
+  tap 1: html 5b16a8fd
+  tap 2: html 5b16a8fd
 [4] data-act=tg data-k=5-0 ""
-  tap 1: toast "Ceiling is offline"; html 3efda36f
-  tap 2: toast "Ceiling is offline"; html 3efda36f
+  tap 1: toast "Ceiling is offline"; html 2880fee0
+  tap 2: toast "Ceiling is offline"; html 2880fee0
 [5] data-act=tg data-k=5-1 ""
-  tap 1: toast "Monitor is offline"; html c74f6ea8
-  tap 2: toast "Monitor is offline"; html c74f6ea8
+  tap 1: toast "Monitor is offline"; html 3ae072c3
+  tap 2: toast "Monitor is offline"; html 3ae072c3
 [6] data-act=tg data-k=5-2 ""
-  tap 1: toast "Desk strip is offline"; html cb19ea41
-  tap 2: toast "Desk strip is offline"; html cb19ea41
+  tap 1: toast "Desk strip is offline"; html 6919e784
+  tap 2: toast "Desk strip is offline"; html 6919e784
 [7] data-act=tg data-k=5-3 ""
-  tap 1: toast "Lamp is offline"; html e7616b7a
-  tap 2: toast "Lamp is offline"; html e7616b7a
+  tap 1: toast "Lamp is offline"; html d5df1c0f
+  tap 2: toast "Lamp is offline"; html d5df1c0f
 [8] data-n=Office data-act=cleanroom data-id=9 "Clean"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner","siid":2,"aiid":16,"params":["9"]}; toast "Vacuum heading to office"; html ac8555d3
-  tap 2: call xiaomi_miot.call_action {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner","siid":2,"aiid":16,"params":["9"]}; toast "Vacuum heading to office"; html ac8555d3
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner","siid":2,"aiid":16,"params":["9"]}; toast "Vacuum heading to office"; html 654ca67c
+  tap 2: call xiaomi_miot.call_action {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner","siid":2,"aiid":16,"params":["9"]}; toast "Vacuum heading to office"; html 654ca67c
 [9] data-e=scene.office_bright data-act=scene "Bright"
-  tap 1: call scene.turn_on {"entity_id":"scene.office_bright"}; toast "Bright"; html 44d0f75d
-  tap 2: call scene.turn_on {"entity_id":"scene.office_bright"}; toast "Bright"; html 44d0f75d
+  tap 1: call scene.turn_on {"entity_id":"scene.office_bright"}; toast "Bright"; html 2ee719f2
+  tap 2: call scene.turn_on {"entity_id":"scene.office_bright"}; toast "Bright"; html 2ee719f2
 [10] data-e=scene.office_chill_2 data-act=scene "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.office_chill_2"}; toast "Chill"; html aca6a1f9
-  tap 2: call scene.turn_on {"entity_id":"scene.office_chill_2"}; toast "Chill"; html aca6a1f9
+  tap 1: call scene.turn_on {"entity_id":"scene.office_chill_2"}; toast "Chill"; html f7f569c8
+  tap 2: call scene.turn_on {"entity_id":"scene.office_chill_2"}; toast "Chill"; html f7f569c8
 [11] data-e=scene.office_orange_fields data-act=scene "Orange fields"
-  tap 1: call scene.turn_on {"entity_id":"scene.office_orange_fields"}; toast "Orange fields"; html 0c03d838
-  tap 2: call scene.turn_on {"entity_id":"scene.office_orange_fields"}; toast "Orange fields"; html 0c03d838
+  tap 1: call scene.turn_on {"entity_id":"scene.office_orange_fields"}; toast "Orange fields"; html 7bf91f0d
+  tap 2: call scene.turn_on {"entity_id":"scene.office_orange_fields"}; toast "Orange fields"; html 7bf91f0d

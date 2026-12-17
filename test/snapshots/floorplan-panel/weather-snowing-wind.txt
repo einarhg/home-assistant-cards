@@ -2,7 +2,7 @@
 # Snowing on the balcony; forecast dry but strong wind this evening.
 
 ## HTML
-<style>[styles.css.txt 17948fc2]</style>
+<style>[styles.css.txt bdeb3852]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -24,32 +24,12 @@
 <ha-icon icon="mdi:door-open"></ha-icon>
 <div class="tx">
 <div class="a" id="dn-t">Open downstairs</div></div></button>
-<div class="chip wx" data-more="weather.forecast_home">
-<ha-icon id="c-wx-i" icon="mdi:weather-snowy"></ha-icon>
-<div class="tx">
-<div class="a" id="c-wx-a">-2°</div>
-<div class="b" id="c-wx-b">Snowy</div></div></div>
-<div class="chip li">
-<ha-icon id="c-li-i" icon="mdi:lightbulb-group" style="--cc: #ffd27a;"></ha-icon>
-<div class="tx">
-<div class="a" id="c-li-a">10 lights on</div>
-<div class="b" id="c-li-b">4 rooms lit</div></div></div>
 <div class="chip lk" data-more="lock.aqara_smart_lock_u200_2">
 <ha-icon id="c-lk-i" icon="mdi:lock-open-variant" style="--cc: #ffb347;"></ha-icon>
 <div class="tx">
-<div class="a" id="c-lk-a">Unlocked</div>
-<div class="b" id="c-lk-b">Door closed</div></div></div>
-<div class="chip ht">
-<ha-icon id="c-ht-i" icon="mdi:radiator" style="--cc: #ffa45c;"></ha-icon>
-<div class="tx">
-<div class="a" id="c-ht-a">Heating 1</div>
-<div class="b" id="c-ht-b">Living room</div></div></div></div>
-<button class="hbtn" id="heatb" data-act="heat" title="Heat view">
-<ha-icon icon="mdi:thermometer"></ha-icon></button>
+<div class="a" id="c-lk-a">Unlocked</div></div></div></div>
 <button class="hbtn" id="gnb" data-act="night">
-<ha-icon icon="mdi:weather-night"></ha-icon><span id="gnb-t">Goodnight</span></button>
-<button class="alloff" id="alloff">
-<ha-icon icon="mdi:lightbulb-group-off-outline"></ha-icon><span id="alloff-t">All off</span></button></div>
+<ha-icon icon="mdi:weather-night"></ha-icon><span id="gnb-t">Goodnight</span></button></div>
 <div class="main">
 <div class="stage" id="stage">
 <div class="plan" id="plan" style="width: 984px; height: 722.129px;">
@@ -919,24 +899,21 @@
 <div class="toast" id="toast"></div>
 
 ## Buttons
-[0] data-more=weather.forecast_home "-2°Snowy"
-  tap 1: more-info weather.forecast_home; html 1906ff4d
-  tap 2: more-info weather.forecast_home; html 1906ff4d
-[1] data-more=lock.aqara_smart_lock_u200_2 "UnlockedDoor closed"
-  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Locking the front door"; html f0014251
-  tap 2: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Locking the front door"; html f0014251
-[2] data-more=lock.aqara_smart_lock_u200_2 ""
-  tap 1: more-info lock.aqara_smart_lock_u200_2; html 1906ff4d
-  tap 2: more-info lock.aqara_smart_lock_u200_2; html 1906ff4d
-[3] data-more=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "Charged · 100%"
-  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html 1906ff4d
-  tap 2: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html 1906ff4d
-[4] data-more=switch.hot_tub ""
-  tap 1: more-info switch.hot_tub; html 1906ff4d
-  tap 2: more-info switch.hot_tub; html 1906ff4d
-[5] data-more=binary_sensor.smoke_detector_smoke ""
-  tap 1: more-info binary_sensor.smoke_detector_smoke; html 1906ff4d
-  tap 2: more-info binary_sensor.smoke_detector_smoke; html 1906ff4d
-[6] data-more=weather.forecast_home "-2°SnowyWind 9 m/s N · 83% humidity"
-  tap 1: more-info weather.forecast_home; html 1906ff4d
-  tap 2: more-info weather.forecast_home; html 1906ff4d
+[0] data-more=lock.aqara_smart_lock_u200_2 "Unlocked"
+  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Locking the front door"; html 2ce2990b
+  tap 2: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Locking the front door"; html 2ce2990b
+[1] data-more=lock.aqara_smart_lock_u200_2 ""
+  tap 1: more-info lock.aqara_smart_lock_u200_2; html 9385db87
+  tap 2: more-info lock.aqara_smart_lock_u200_2; html 9385db87
+[2] data-more=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "Charged · 100%"
+  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html 9385db87
+  tap 2: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html 9385db87
+[3] data-more=switch.hot_tub ""
+  tap 1: more-info switch.hot_tub; html 9385db87
+  tap 2: more-info switch.hot_tub; html 9385db87
+[4] data-more=binary_sensor.smoke_detector_smoke ""
+  tap 1: more-info binary_sensor.smoke_detector_smoke; html 9385db87
+  tap 2: more-info binary_sensor.smoke_detector_smoke; html 9385db87
+[5] data-more=weather.forecast_home "-2°SnowyWind 9 m/s N · 83% humidity"
+  tap 1: more-info weather.forecast_home; html 9385db87
+  tap 2: more-info weather.forecast_home; html 9385db87

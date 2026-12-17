@@ -18,7 +18,7 @@ export const UI_CSS = [
   '.rc .rc-fx.on{opacity:1;color:rgb(var(--fc,255,200,140));background:rgba(var(--fc,255,200,140),.2)}.rc .rc-fx.na{opacity:.15}',
   '.rc-lp{font-size:calc(var(--u)*1.75);font-weight:600;font-variant-numeric:tabular-nums;min-width:calc(var(--u)*4.8);text-align:right;opacity:.5}.rc-lr.on .rc-lp{opacity:1}',
   // side panel scrolls as a whole when it is taller than the screen; phone: weather card hidden
-  ':host(.v2.isport) #rc-wx{display:none}:host(.v2.isport) #heatb,:host(.v2.isport) #alloff{display:none!important}:host(.v2.isport) .chips{margin-left:auto}@media (max-width:1100px){:host(.v2:not(.isport)) .chip.al .tx{display:none}}',
+  ':host(.v2.isport) #rc-wx{display:none}:host(.v2.isport) .chips{margin-left:auto}@media (max-width:1100px){:host(.v2:not(.isport)) .chip.al .tx{display:none}}',
   // "All off" in a room's Lights section
   '.sec .h:has(.h-off){display:flex;align-items:center;justify-content:space-between}',
   '.h-off{font:inherit;font-size:calc(var(--u)*1.4);font-weight:600;letter-spacing:0;text-transform:none;color:inherit;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:calc(var(--u)*.45) calc(var(--u)*1.4);cursor:pointer;transition:opacity .3s}',
