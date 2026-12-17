@@ -19,6 +19,7 @@
 //              option picked, sliders are moved, thermostat rings (class "hit") are dragged
 //   actions    more uses after those: { sel, how: 'hold' | 'slide' | 'click', wait } (see harness.html)
 //   dom        true: after each use, also record a fingerprint of the card's HTML
+//   wait       ms to wait after each use of a control before recording (for cards that redraw a moment later)
 //   time       a fixed clock for every scenario (ISO time); a scenario's own `time` wins
 //   timezone   the browser's time zone, e.g. 'Atlantic/Reykjavik'
 // and each scenario { name, about, states } may add: tag (for files with several cards), config,
@@ -131,7 +132,8 @@ async function testCard(browser, card) {
 
     const count = await page.evaluate((sel) => document.body.firstElementChild.shadowRoot.querySelectorAll(sel).length, controls);
     const uses = [];
-    for (let i = 0; i < count; i++) uses.push([controls, i, {}]);
+    const wait = sc.wait != null ? sc.wait : fixture.wait;
+    for (let i = 0; i < count; i++) uses.push([controls, i, { wait }]);
     for (const a of actions) {
       const n = await page.evaluate((sel) => document.body.firstElementChild.shadowRoot.querySelectorAll(sel).length, a.sel);
       if (!n) throw new Error(`${card} / ${sc.name}: nothing matches action ${a.sel}`);

@@ -19,7 +19,10 @@ export const THERMOSTATS = [
   { name: 'Bathroom', entity: 'climate.bathroom_bathroom_thermostat' },
 ];
 
-/** Rooms: the Hue room light, and a temperature from a sensor or else the room's thermostat. */
+/**
+ * Rooms: the Hue room light (and `extra` lights outside that group), and a temperature from a sensor or
+ * else the room's thermostat.
+ */
 export const ROOMS = [
   {
     name: 'Living room',
@@ -39,6 +42,7 @@ export const ROOMS = [
     name: 'Bedroom',
     icon: 'mdi:bed',
     light: 'light.bedroom',
+    extra: ['light.bedroom_ceiling'],
     temp: 'sensor.bedroom_temp_hum_sensor_temperature',
     humidity: 'sensor.bedroom_temp_hum_sensor_humidity',
   },

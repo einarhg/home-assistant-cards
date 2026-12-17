@@ -5,6 +5,7 @@
 
 import { tempColor } from '../../shared/dial.js';
 import { attrOf, isMissing, numberOf, openMoreInfo, stateObj, stateOf, stateText } from '../../shared/ha.js';
+import { findLightGroup } from '../../shared/lights.js';
 import { clamp, oneDecimal } from '../../shared/num.js';
 import { skyGradient, skyPhase } from '../../shared/sky.js';
 import { u } from '../../shared/styles.js';
@@ -174,18 +175,7 @@ export class FloorplanPanelBase extends HTMLElement {
   _target(fixture) {
     if (fixture.ids.length === 1) return fixture.ids;
     const key = fixture.ids.slice().sort().join(',');
-    if (this._gc[key] === undefined) {
-      this._gc[key] = null;
-      const states = this._hass.states;
-      for (const id in states) {
-        if (id.indexOf('light.') !== 0) continue;
-        const members = states[id].attributes && states[id].attributes.entity_id;
-        if (Array.isArray(members) && members.slice().sort().join(',') === key) {
-          this._gc[key] = id;
-          break;
-        }
-      }
-    }
+    if (this._gc[key] === undefined) this._gc[key] = findLightGroup(this._hass, fixture.ids);
     return this._gc[key] ? [this._gc[key]] : fixture.ids;
   }
 

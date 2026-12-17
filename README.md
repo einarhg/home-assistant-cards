@@ -28,12 +28,12 @@ Anything in `www` can be downloaded without logging in to HA. Keep passwords and
    `npm run deploy` do the same by hand.
 5. Hard refresh the dashboard to see it (the phone app: pull down or restart).
 
-The lights panel is not moved yet: it is still edited in `H:\www\cards`, until it is moved.
+Every card is built from `src/`: nothing in `H:\www\cards` is edited by hand.
 
-## Moving the cards over (in progress)
+## Cards
 
-Cards are moved from the old hand-edited files into `src/` one at a time. Until a card is moved,
-its file in `H:\www\cards` is still edited directly (formatted copies in the old folder's `readable\`).
+All cards were moved from the old hand-edited files into `src/` in December 2026 (the old copies are in
+the old folder's `_to_delete\` and `backup\`).
 
 | Card | File in `www/cards` | Source | Resource ID |
 |---|---|---|---|
@@ -43,9 +43,7 @@ its file in `H:\www\cards` is still edited directly (formatted copies in the old
 | Home Map core (home-map) | `floorplan-panel.js` | `src/cards/floorplan-panel/` | c7d7db40f9d74c70a985d11115db5729 |
 | Home Map UI (home-map) | `floorplan-panel-ui.js` | `src/cards/floorplan-panel-ui/` | b1e01748b5f9496f82c560aa5077fee9 |
 | Living Room panel (dashboard living-room) | `living-room-panel.js` | `src/cards/living-room-panel/` | ac16f39a6e9644d0ab4643b963112cb5 |
-| Lights panel (dashboard-test) | `lights-panel.js` | not moved yet | dd880b966d374dedb59e5adfa37fb96a |
-
-Order: the lights panel is the last one.
+| Lights panel (dashboard-test) | `lights-panel.js` | `src/cards/lights-panel/` | dd880b966d374dedb59e5adfa37fb96a |
 
 ## How a card is built
 
@@ -86,6 +84,7 @@ Shared code (`src/shared/`), used instead of copies in each card:
 | `house.js` | The flat's entities that several cards use: rooms, thermostats, person, weather, lock, speaker. Reading a room. |
 | `dial.js` | Thermostat dials: reading a thermostat, temperature colours, ring drawing. |
 | `music.js` | The music player: now playing, cover art, button icons, track times, volume, mute, the Music Assistant players and library lists, and opening the music library window. |
+| `lights.js` | Lights: dimmable or not, colour modes, brightness, colour, finding a light group. |
 | `music-library.js` | The music library window (`<lr-music-browser>`): browse, search, play or queue. Defined by the Living Room panel. |
 | `washer.js` | The washer: entities, program and option names, its state, time left. |
 | `vacuum.js` | The robot vacuum: entities, cleaning or not, what it is doing in words, the robot drawing and its movement. |
@@ -156,8 +155,8 @@ runner on this repo only.
 
 The project is a git repository: every change is a commit, so any version can be compared or restored.
 Old folders from before the project setup are kept on disk but not in git:
-`backup\` (dated snapshots), `readable\` (formatted copies of cards not moved yet), `source\` (old,
-outdated sources) and `_to_delete\` (safe to delete).
+`backup\` (dated snapshots, including each card's last hand-edited file), `readable\` and `source\`
+(now empty) and `_to_delete\` (safe to delete).
 
 To undo a deployed change: put the previous build (or the file from `backup\`) in `H:\www\cards`
 and point the resource at it with a new `?v=`.

@@ -9,8 +9,8 @@ Custom Home Assistant dashboard cards, built from `src/` into single files that 
   unless told otherwise. Commit and push to GitHub (`einarhg/home-assistant-cards`).
 - `C:\Users\User\Documents\Home Assistant cards` is the old folder: an outdated clone. Don't work or
   commit there. Its `backup\`, `readable\`, `source\` and `_to_delete\` folders are not in git.
-- `H:\www\cards` (HA's `/config/www/cards`, over Samba) is what HA runs. Never edit a moved card there:
-  the next deploy overwrites it. Only the card not moved yet (the lights panel) is edited there.
+- `H:\www\cards` (HA's `/config/www/cards`, over Samba) is what HA runs. Never edit a card there:
+  the next deploy overwrites it.
 
 ## Workflow
 
@@ -36,6 +36,8 @@ Custom Home Assistant dashboard cards, built from `src/` into single files that 
 - Screenshot runs (`--shots`, pixel compares) are not needed; the snapshot tests are the check.
 
 ## Moving a card into src/
+
+All cards are moved (December 2026). For one taken over from elsewhere:
 
 A move keeps the card's look and behaviour, but shared code wins over a card's own near-copy: use
 `src/shared/` even when the old card differed in small ways (wording, rounding, markup), and list each

@@ -2,6 +2,7 @@
 
 import { tempColor } from '../../shared/dial.js';
 import { attrOf, numberOf, stateObj, stateOf, stateText } from '../../shared/ha.js';
+import { brightnessPct, lightColor } from '../../shared/lights.js';
 import { readPlayer } from '../../shared/music.js';
 import { clamp } from '../../shared/num.js';
 import { skyGradient, skyPhase } from '../../shared/sky.js';
@@ -67,14 +68,10 @@ function thermostat(hass, c, pending) {
 
 /** The room light: on, brightness 0–100, its colour (warm white when it has none), name. */
 function light(hass, c) {
-  const st = stateObj(hass, c.light);
-  const on = !!st && st.state === 'on';
-  const a = st ? st.attributes : {};
-  const color = a.rgb_color && a.rgb_color.length === 3 ? `rgb(${a.rgb_color.join(',')})` : '#ffc861';
   return {
-    on,
-    pct: on ? (a.brightness != null ? Math.round((a.brightness / 255) * 100) : 100) : 0,
-    color,
+    on: stateOf(hass, c.light) === 'on',
+    pct: brightnessPct(hass, c.light),
+    color: lightColor(hass, c.light),
     name: attrOf(hass, c.light, 'friendly_name') || 'Living room',
   };
 }
