@@ -6,7 +6,9 @@ Custom dashboard cards for the flat, set up as a small code project.
 
 | Where | What |
 |---|---|
-| `src/` (this folder) | **The source.** Readable code, one folder per card, shared code in `src/shared/`. |
+| GitHub `einarhg/home-assistant-cards` (private) | **The home of the project.** Work is committed and pushed here. |
+| `C:\Users\User\Documents\Home Assistant cards` | A clone on the PC (`git pull` to update). Also holds the old `backup\`, `readable\`, `source\` and `_to_delete\` folders, not in git. |
+| `src/` | **The source.** Readable code, one folder per card, shared code in `src/shared/`. |
 | `dist/` | Build output, one file per card. Made by `npm run build`; not kept in git. |
 | `H:\www\cards` (HA `/config/www/cards`) | **What HA runs.** Built files are copied here. HA serves them at `/local/cards/<file>.js`. |
 | `test/` | Snapshot tests: fake HA data (`test/states.mjs` holds the flat's real states), every button, list, slider and dial used, results compared with `test/snapshots/`. Fixture options are listed at the top of `test/run.mjs`. |
@@ -95,7 +97,7 @@ The tests need Chromium for Playwright once: `npx playwright install chromium`.
 3. Set the card's resource address (Settings > Dashboards > ⋮ > Resources) to the one the build printed,
    `/local/cards/<card>.js?v=<version>`. The version changes with the file, so browsers fetch the new one.
 4. Hard refresh the dashboard (Ctrl+Shift+R; in the phone app pull down or restart the app).
-5. Commit in git.
+5. Commit in git and push to GitHub.
 
 ## History and undo
 
