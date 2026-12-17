@@ -113,6 +113,8 @@ const base = {
   'sensor.living_room_temp_hum_sensor_humidity': s('38.75', { unit_of_measurement: '%' }),
   'sensor.bedroom_temp_hum_sensor_temperature': s('19.48', { unit_of_measurement: '°C' }),
   'sensor.bedroom_temp_hum_sensor_humidity': s('41.67', { unit_of_measurement: '%' }),
+  'sensor.bathroom_temp_hum_sensor_temperature': s('23.91', { unit_of_measurement: '°C' }),
+  'sensor.bathroom_temp_hum_sensor_humidity': s('56.48', { unit_of_measurement: '%' }),
   'climate.living_room_thermostat': thermostat('Living room thermostat', 22.4, 22, 'heating', { humidity: 38.75 }),
   'climate.bathroom_bathroom_thermostat': thermostat('Bathroom thermostat', 24.9, 22, 'off'),
   'climate.office_office_thermostat': thermostat('Office thermostat', 21.1, 19, 'off'),

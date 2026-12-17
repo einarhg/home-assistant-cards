@@ -14,7 +14,7 @@
 <div class="hsep"></div>
 <div class="sum">
 <div class="s1" id="sum1">Vacuum is cleaning the living room.</div>
-<div class="s2" id="sum2" style="animation: 0.7s ease 0s 1 normal none running sfade;">22.3° inside · 6° outside</div></div>
+<div class="s2" id="sum2" style="animation: 0.7s ease 0s 1 normal none running sfade;">22.1° inside · 6° outside</div></div>
 <div class="chips">
 <div class="chip al" id="alc" data-alert="" style="display:none">
 <ha-icon icon="mdi:alert-outline"></ha-icon>
@@ -476,7 +476,7 @@
 <div class="n"><span class="dot"></span>Entry</div></div>
 <div class="rchip occ" id="rc4" data-room="4" style="left:17.802%;top:47.984%">
 <div class="n"><span class="dot"></span>Bathroom</div>
-<div class="v" id="rv4" style="color: rgb(255, 140, 77);">24.9°</div></div>
+<div class="v" id="rv4" style="color: rgb(255, 164, 85);">23.9° · 56%</div></div>
 <div class="rchip" id="rc5" data-room="5" style="left:60.440%;top:43.145%">
 <div class="n"><span class="dot"></span>Office</div>
 <div class="v" id="rv5" style="color: rgb(202, 214, 129);">21.1°</div></div>

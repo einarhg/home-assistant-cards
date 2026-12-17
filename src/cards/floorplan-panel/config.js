@@ -89,6 +89,8 @@ const ROOMS = [
     chip: [685, 212],
     scenes: 'bathroom',
     poly: [[550, 75], [820, 75], [820, 268], [550, 268]],
+    temp: 'sensor.bathroom_temp_hum_sensor_temperature',
+    hum: 'sensor.bathroom_temp_hum_sensor_humidity',
     climate: 'climate.bathroom_bathroom_thermostat',
     presence: ['binary_sensor.bathroom_presence_sensor_presence', 'binary_sensor.bathroom_motion_sensor_occupancy'],
     radiator: [811, 92, 811, 162],

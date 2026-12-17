@@ -673,29 +673,31 @@
   tap 1: button class "rchip sel"; html 28ccbe32
 [3] data-room=1 "Living room–°"
   tap 1: button class "rchip sel"; html 7922ec4c
-[4] data-room=5 "Office–°"
+[4] data-room=4 "Bathroom–°"
+  tap 1: button class "rchip sel"; html 6b712e45
+[5] data-room=5 "Office–°"
   tap 1: button class "rchip sel"; html a517ad9e
-[5] data-room=6 "Bedroom–°"
+[6] data-room=6 "Bedroom–°"
   tap 1: button class "rchip sel"; html 8a8f10f3
-[6] data-room=7 "LaundryWasher offline"
+[7] data-room=7 "LaundryWasher offline"
   tap 1: html 2dce38cf
-[7] data-room=8 "Balcony–°"
+[8] data-room=8 "Balcony–°"
   tap 1: button class "rchip sel"; html 91246ce1
-[8] data-more=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "–"
+[9] data-more=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "–"
   tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html 143563fe
-[9] data-more=weather.forecast_home "–Unavailable"
+[10] data-more=weather.forecast_home "–Unavailable"
   tap 1: more-info weather.forecast_home; html 143563fe
-[10] data-vac=all "Vacuum everywhereUnavailable"
+[11] data-vac=all "Vacuum everywhereUnavailable"
   tap 1: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum cleaning everywhere"; html 37bba1e7
-[11] data-rl=0 "KitchenOff"
+[12] data-rl=0 "KitchenOff"
   tap 1: html 143563fe
-[12] data-rl=1 "Living roomOff"
+[13] data-rl=1 "Living roomOff"
   tap 1: html 143563fe
-[13] data-rl=2 "HallwayOff"
+[14] data-rl=2 "HallwayOff"
   tap 1: html 143563fe
-[14] data-rl=8 "BalconyOff"
+[15] data-rl=8 "BalconyOff"
   tap 1: html 143563fe
-[15] hold data-rl=1 "Living roomOff"
+[16] hold data-rl=1 "Living roomOff"
   tap 1: held; html 7922ec4c
-[16] slide data-rl=0 "KitchenOff"
+[17] slide data-rl=0 "KitchenOff"
   tap 1: slid; button text "Kitchen67%"; button class "rc-lr on"; html 05fdf706

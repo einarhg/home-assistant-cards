@@ -47,7 +47,14 @@ export const ROOMS = [
     humidity: 'sensor.bedroom_temp_hum_sensor_humidity',
   },
   { name: 'Office', icon: 'mdi:desk', light: 'light.office', climate: 'climate.office_office_thermostat' },
-  { name: 'Bathroom', icon: 'mdi:shower', light: 'light.bathroom', climate: 'climate.bathroom_bathroom_thermostat' },
+  {
+    name: 'Bathroom',
+    icon: 'mdi:shower',
+    light: 'light.bathroom',
+    temp: 'sensor.bathroom_temp_hum_sensor_temperature',
+    humidity: 'sensor.bathroom_temp_hum_sensor_humidity',
+    climate: 'climate.bathroom_bathroom_thermostat',
+  },
   { name: 'Entry', icon: 'mdi:door', light: 'light.entry' },
 ];
 
