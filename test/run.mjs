@@ -5,7 +5,7 @@
 //   3. compare with test/snapshots/<card>/<scenario>.txt.
 // The CSS goes to test/snapshots/<card>/styles.css.txt (the HTML snapshots only show its hash).
 //
-//   node test/run.mjs                    test every card (builds come from dist/, so run the build first)
+//   node test/run.mjs                    test every card, side by side (builds come from dist/, so run the build first)
 //   node test/run.mjs vacuum-panel       only this card
 //   node test/run.mjs --update           accept the current output as the new snapshots
 //   node test/run.mjs --shots            also save screenshots to test/out/<card>/
@@ -83,7 +83,7 @@ const MAP_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300
 
 const ART_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300"><rect width="300" height="300" fill="#7c2d12"/><circle cx="150" cy="150" r="90" fill="#f59e0b"/><circle cx="150" cy="150" r="20" fill="#111"/></svg>`;
 
-async function testCard(browser, card) {
+async function testCard(browser, card, log) {
   const fixture = (await import(pathToFileURL(join(HERE, 'fixtures', `${card}.mjs`)))).default;
   const names = fixture.files || [card];
   const cardFiles = Object.fromEntries(names.map((n) => [n, files[n] || join(ROOT, 'dist', `${n}.js`)]));
@@ -151,7 +151,7 @@ async function testCard(browser, card) {
     if (update || !existsSync(file)) writeFileSync(file, out);
     else if (readFileSync(file, 'utf8') !== out) {
       writeFileSync(file + '.new', out);
-      console.log(`  FAIL ${sc.name}: differs from the snapshot (see ${sc.name}.txt.new)`);
+      log(`  FAIL ${sc.name}: differs from the snapshot (see ${sc.name}.txt.new)`);
       failed++;
     }
 
@@ -180,11 +180,11 @@ async function testCard(browser, card) {
   if (update || !existsSync(cssFile)) writeFileSync(cssFile, cssOut);
   else if (readFileSync(cssFile, 'utf8') !== cssOut) {
     writeFileSync(cssFile + '.new', cssOut);
-    console.log('  FAIL styles: CSS differs from the snapshot (see styles.css.txt.new)');
+    log('  FAIL styles: CSS differs from the snapshot (see styles.css.txt.new)');
     failed++;
   }
 
-  problems.forEach((p) => console.log(`  FAIL ${p}`));
+  problems.forEach((p) => log(`  FAIL ${p}`));
   await page.close();
   return failed + problems.length;
 }
@@ -195,11 +195,17 @@ const cards = named.length ? named : available;
 // layers (glows, glass panels) come out a few pixels different from run to run.
 const STEADY_PIXELS = ['--disable-gpu', '--disable-gpu-compositing', '--disable-gpu-rasterization', '--run-all-compositor-stages-before-draw', '--disable-partial-raster', '--disable-checker-imaging', '--force-color-profile=srgb'];
 const browser = await chromium.launch(shots ? { args: STEADY_PIXELS } : {});
+// The cards run side by side, each in its own page; each card's lines are printed together, in order.
+const runs = cards.map(async (card) => {
+  const lines = [`${card}${files[card] ? ` (${files[card]})` : ''}`];
+  const n = await testCard(browser, card, (line) => lines.push(line));
+  lines.push(n ? `  ${n} problem(s)` : update ? '  snapshots written' : '  ok');
+  return { n, lines };
+});
 let failures = 0;
-for (const card of cards) {
-  console.log(`${card}${files[card] ? ` (${files[card]})` : ''}`);
-  const n = await testCard(browser, card);
-  console.log(n ? `  ${n} problem(s)` : update ? '  snapshots written' : '  ok');
+for (const run of runs) {
+  const { n, lines } = await run;
+  console.log(lines.join('\n'));
   failures += n;
 }
 await browser.close();
