@@ -25,6 +25,8 @@ if (unknown.length) {
 mkdirSync('dist', { recursive: true });
 const versionsFile = 'dist/versions.json';
 const versions = existsSync(versionsFile) ? JSON.parse(readFileSync(versionsFile, 'utf8')) : {};
+// forget cards that no longer have a folder in src/cards
+Object.keys(versions).forEach((file) => all.includes(file.replace(/\.js$/, '')) || delete versions[file]);
 
 for (const name of wanted.length ? wanted : all) {
   const outfile = `dist/${name}.js`;

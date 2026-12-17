@@ -93,43 +93,9 @@
 ## Buttons
 [0] data-act=laundry "Laundry waiting"
   tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.laundry_waiting"}; html a61d2020
-  tap 2: call input_boolean.turn_off {"entity_id":"input_boolean.laundry_waiting"}; html a61d2020
 [1] data-act=lock "Lock jammed"
   tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; html a61d2020
-  tap 2: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; html a61d2020
-[2] data-act=nav data-path=music "Music"
-  tap 1: navigate /harness.html/music; html a61d2020
-  tap 2: navigate /harness.html/music; html a61d2020
-[3] data-act=minus ""
-  tap 1: html dce3936d
-  tap 2: html 1d450032
-[4] data-act=mode data-mode=heat ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.living_room_thermostat","hvac_mode":"heat"}; html a61d2020
-  tap 2: call climate.set_hvac_mode {"entity_id":"climate.living_room_thermostat","hvac_mode":"heat"}; html a61d2020
-[5] data-act=mode data-mode=off ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.living_room_thermostat","hvac_mode":"off"}; html a61d2020
-  tap 2: call climate.set_hvac_mode {"entity_id":"climate.living_room_thermostat","hvac_mode":"off"}; html a61d2020
-[6] data-act=plus ""
-  tap 1: html 647ad876
-  tap 2: html 930398ef
-[7] data-act=light ""
-  tap 1: call light.toggle {"entity_id":"light.living_room"}; html a61d2020
-  tap 2: call light.toggle {"entity_id":"light.living_room"}; html a61d2020
-[8] data-act=more data-ent=light.living_room "Living room0%"
+[2] data-act=more data-ent=light.living_room "Living room0%"
   tap 1: more-info light.living_room; html a61d2020
-  tap 2: more-info light.living_room; html a61d2020
-[9] input.sl ""
-  tap 1: slid to 37; call light.turn_on {"entity_id":"light.living_room","brightness_pct":37}; call light.turn_on {"entity_id":"light.living_room","brightness_pct":37}; html d0a9cb97
-  tap 2: slid to 37; call light.turn_on {"entity_id":"light.living_room","brightness_pct":37}; html d0a9cb97
-[10] data-act=scene data-ent=scene.living_room_chill_2 "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.living_room_chill_2"}; html a61d2020
-  tap 2: call scene.turn_on {"entity_id":"scene.living_room_chill_2"}; html a61d2020
-[11] data-act=scene data-ent=scene.living_room_energize "Energize"
-  tap 1: call scene.turn_on {"entity_id":"scene.living_room_energize"}; html a61d2020
-  tap 2: call scene.turn_on {"entity_id":"scene.living_room_energize"}; html a61d2020
-[12] data-act=cleanup "Start cleanupWashing"
+[3] data-act=cleanup "Start cleanupWashing"
   tap 1: call vacuum.start {} target {"area_id":"living_room"}; html a61d2020
-  tap 2: call vacuum.start {} target {"area_id":"living_room"}; html a61d2020
-[13] data-act=goodnight "Goodnight"
-  tap 1: call script.turn_on {"entity_id":"script.goodnight"}; html a61d2020
-  tap 2: call script.turn_on {"entity_id":"script.goodnight"}; html a61d2020

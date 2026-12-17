@@ -1,24 +1,20 @@
-// The Home Map's map card (dashboard home-map), in two files: this one, floorplan-panel.js, is the map
-// itself; floorplan-panel-ui.js adds the header, side panel and music popup and registers the card as
-// floorplan-panel-card. This file hands its class over as window.FloorplanPanelBase and says so with
-// a floorplan-base-ready event, so the two files may load in either order.
+// floorplan-panel-card: the Home Map (dashboard home-map). The floor plan with lights, radiators, doors,
+// curtains, the hot tub, the vacuum, sunlight and motion, the room sheet; above it the summary header,
+// beside it the side panel (music, weather, vacuum button, lights), and the music popup.
 //
-//   card.js      the card class: drawing the map from HA state, taps, the room sheet
-//   page.js      the page around the map (header, chips, sheet, popups)
-//   plan.js      the floor plan drawing, and where light falls through doors and windows
-//   geometry.js  the drawn part of the plan, points in polygons
-//   light.js     a light fixture's state and colour
-//   vacuum.js    the robot's position on the plan
-//   moon.js      where the moon is
-//   dom.js       finding the control a tap was on
-//   styles.js    the card's CSS
-//   config.js    rooms, fixtures and default entities
-//   entities.js  entities both files fall back on
+//   card.js              the map card: drawing the map from HA state, taps, the room sheet
+//   dashboard.js         the card registered here: the map card plus the header, side panel and music popup
+//   page.js              the page around the map (header, chips, sheet, popups)
+//   plan.js              the floor plan drawing, and where light falls through doors and windows
+//   geometry.js          the drawn part of the plan, points in polygons
+//   light.js             a light fixture's state and colour
+//   vacuum.js            the robot's position on the plan
+//   moon.js              where the moon is
+//   dom.js               finding the control a tap was on
+//   styles.js            the map card's CSS; dashboard-styles.js the dashboard parts'
+//   config.js            rooms, fixtures and default entities
 
-import { FloorplanPanelBase } from './card.js';
+import { defineCard } from '../../shared/base-card.js';
+import { FloorplanPanelCard } from './dashboard.js';
 
-if (!window.__fpPanelLoaded) {
-  window.__fpPanelLoaded = true;
-  window.FloorplanPanelBase = FloorplanPanelBase;
-  window.dispatchEvent(new Event('floorplan-base-ready'));
-}
+defineCard('floorplan-panel-card', FloorplanPanelCard, { name: 'Floor plan panel', description: 'Live apartment floor plan with lights, heat, doors and room controls' });

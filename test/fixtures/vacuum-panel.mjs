@@ -53,6 +53,7 @@ const VAC = `vacuum.${P}robot_cleaner`;
 const STATUS = `sensor.${P}status`;
 
 export default {
+  twice: true, // two-tap confirms
   tag: 'vacuum-panel-card',
   scenarios: [
     { name: 'docked', about: 'On the dock, full, as on 17 Dec 2026. Day sky.', states: base },

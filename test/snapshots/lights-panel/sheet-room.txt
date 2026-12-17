@@ -344,31 +344,15 @@
 ## Buttons
 [0] data-a=close "Bathroom3 lights · OffBrightness0%Warmth2202K – 4000K3101KCandleWarmNeutral"
   tap 1: html eb1509cb
-  tap 2: button gone
 [1] data-a=noop "Bathroom3 lights · OffBrightness0%Warmth2202K – 4000K3101KCandleWarmNeutral"
   tap 1: html 9a8d1519
-  tap 2: html 9a8d1519
-[2] data-a=close ""
-  tap 1: html eb1509cb
-  tap 2: button gone
-[3] data-a=lt data-e=light.bathroom ""
+[2] data-a=lt data-e=light.bathroom ""
   tap 1: call light.toggle {"entity_id":"light.bathroom"}; html 9a8d1519
-  tap 2: call light.toggle {"entity_id":"light.bathroom"}; html 9a8d1519
-[4] data-a=info data-e=light.bathroom "Bathroom3 lights · Off"
+[3] data-a=info data-e=light.bathroom "Bathroom3 lights · Off"
   tap 1: more-info light.bathroom; html 9a8d1519
-  tap 2: more-info light.bathroom; html 9a8d1519
-[5] data-e=light.bathroom ""
-  tap 1: slid to 37; call light.turn_on {"entity_id":"light.bathroom","brightness_pct":37}; html 9a8d1519
-  tap 2: slid to 37; call light.turn_on {"entity_id":"light.bathroom","brightness_pct":37}; html 9a8d1519
-[6] data-e=light.bathroom ""
-  tap 1: slid to 37; call light.turn_on {"entity_id":"light.bathroom","color_temp_kelvin":2202}; html 9a8d1519
-  tap 2: slid to 37; call light.turn_on {"entity_id":"light.bathroom","color_temp_kelvin":2202}; html 9a8d1519
-[7] data-a=kel data-e=light.bathroom data-k=2200 "Candle"
+[4] data-a=kel data-e=light.bathroom data-k=2200 "Candle"
   tap 1: call light.turn_on {"entity_id":"light.bathroom","color_temp_kelvin":2200}; html 9a8d1519
-  tap 2: call light.turn_on {"entity_id":"light.bathroom","color_temp_kelvin":2200}; html 9a8d1519
-[8] data-a=kel data-e=light.bathroom data-k=2700 "Warm"
+[5] data-a=kel data-e=light.bathroom data-k=2700 "Warm"
   tap 1: call light.turn_on {"entity_id":"light.bathroom","color_temp_kelvin":2700}; html 9a8d1519
-  tap 2: call light.turn_on {"entity_id":"light.bathroom","color_temp_kelvin":2700}; html 9a8d1519
-[9] data-a=kel data-e=light.bathroom data-k=4000 "Neutral"
+[6] data-a=kel data-e=light.bathroom data-k=4000 "Neutral"
   tap 1: call light.turn_on {"entity_id":"light.bathroom","color_temp_kelvin":4000}; html 9a8d1519
-  tap 2: call light.turn_on {"entity_id":"light.bathroom","color_temp_kelvin":4000}; html 9a8d1519

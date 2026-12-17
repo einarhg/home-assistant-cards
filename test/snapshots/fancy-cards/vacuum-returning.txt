@@ -28,18 +28,9 @@
 <ha-icon icon="mdi:map-outline"></ha-icon></button></div></div></ha-card>
 
 ## Buttons
-[0] data-act=info ""
+[0] data-act=info "Robot vacuumGo charging 38%"
   tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner
   tap 2: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner
-[1] data-act=info "Robot vacuumGo charging 38%"
-  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner
-  tap 2: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner
-[2] data-act=go "Start cleanup"
-  tap 1: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}
-  tap 2: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}
-[3] data-act=map ""
-  tap 1: navigate /vacuum-map/vacuum
-  tap 2: navigate /vacuum-map/vacuum
 
 ## CSS
 :host{display:block}

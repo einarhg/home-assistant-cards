@@ -883,289 +883,35 @@
 ## Buttons
 [0] data-alert= "Living room thermostat offline +3"
   tap 1: html 3a84cd3b
-  tap 2: html 3a84cd3b
-[1] data-dn= "Open downstairs"
-  tap 1: call script.turn_on {"entity_id":"script.open_downstairs_door"}; toast "Opening the downstairs door"; html 698dfe9f
-  tap 2: call script.turn_on {"entity_id":"script.open_downstairs_door"}; toast "Opening the downstairs door"; html 698dfe9f
-[2] data-more=lock.aqara_smart_lock_u200_2 "Lock offline"
+[1] data-more=lock.aqara_smart_lock_u200_2 "Lock offline"
   tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Locking the front door"; html 97cf08ed
-  tap 2: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Locking the front door"; html 97cf08ed
-[3] data-act=night "Goodnight"
-  tap 1: call script.turn_on {"entity_id":"script.goodnight"}; toast "Goodnight"; html 663ebf93
-  tap 2: call script.turn_on {"entity_id":"script.goodnight"}; toast "Goodnight"; html 663ebf93
-[4] data-room=0 ""
-  tap 1: button class "floor sel"; html b0bb502d
-  tap 2: button class "floor"; html 78f80dcb
-[5] data-room=1 ""
-  tap 1: button class "floor sel"; html 3a84cd3b
-  tap 2: button class "floor"; html 96c7ae65
-[6] data-room=2 ""
-  tap 1: button class "floor sel"; html bc257477
-  tap 2: button class "floor"; html 2bebea51
-[7] data-room=3 ""
-  tap 1: button class "floor sel"; html 31a13136
-  tap 2: button class "floor"; html eeaef06c
-[8] data-room=4 ""
-  tap 1: button class "floor sel"; html 5fb0552a
-  tap 2: button class "floor"; html b164fe50
-[9] data-room=5 ""
-  tap 1: button class "floor sel"; html 5b16a8fd
-  tap 2: button class "floor"; html 9c9ed787
-[10] data-room=6 ""
-  tap 1: button class "floor sel"; html 126fc0d2
-  tap 2: button class "floor"; html b9c9b7e0
-[11] data-room=7 ""
-  tap 1: html e065d04c
-  tap 2: html e065d04c
-[12] data-room=8 ""
-  tap 1: button class "floor sel"; html e5d2e385
-  tap 2: button class "floor"; html b891413b
-[13] data-cover=0 ""
-  tap 1: call cover.open_cover {"entity_id":"cover.aqara_curtain_driver_e1"}; toast "Opening curtain"; html 8323ee28
-  tap 2: call cover.open_cover {"entity_id":"cover.aqara_curtain_driver_e1"}; toast "Opening curtain"; html 8323ee28
-[14] data-cover=1 ""
-  tap 1: call cover.open_cover {"entity_id":"cover.aqara_curtain_driver_e1_2"}; toast "Opening curtain"; html 8323ee28
-  tap 2: call cover.open_cover {"entity_id":"cover.aqara_curtain_driver_e1_2"}; toast "Opening curtain"; html 8323ee28
-[15] data-room=0 "Kitchen–°"
+[2] data-room=0 "Kitchen–°"
   tap 1: button class "rchip sel"; html b0bb502d
-  tap 2: button class "rchip"; html 78f80dcb
-[16] data-room=1 "Living room–°"
+[3] data-room=1 "Living room–°"
   tap 1: button class "rchip sel"; html 3a84cd3b
-  tap 2: button class "rchip"; html 96c7ae65
-[17] data-room=2 "Hallway"
-  tap 1: button class "rchip sm sel"; html bc257477
-  tap 2: button class "rchip sm"; html 2bebea51
-[18] data-room=3 "Entry"
-  tap 1: button class "rchip sm sel"; html 31a13136
-  tap 2: button class "rchip sm"; html eeaef06c
-[19] data-room=4 "Bathroom–°"
-  tap 1: button class "rchip sel"; html 5fb0552a
-  tap 2: button class "rchip"; html b164fe50
-[20] data-room=5 "Office–°"
+[4] data-room=5 "Office–°"
   tap 1: button class "rchip sel"; html 5b16a8fd
-  tap 2: button class "rchip"; html 9c9ed787
-[21] data-room=6 "Bedroom–°"
+[5] data-room=6 "Bedroom–°"
   tap 1: button class "rchip sel"; html 126fc0d2
-  tap 2: button class "rchip"; html b9c9b7e0
-[22] data-room=7 "LaundryWasher offline"
+[6] data-room=7 "LaundryWasher offline"
   tap 1: html e065d04c
-  tap 2: html e065d04c
-[23] data-room=8 "Balcony–°"
+[7] data-room=8 "Balcony–°"
   tap 1: button class "rchip sel"; html e5d2e385
-  tap 2: button class "rchip"; html b891413b
-[24] data-fx=0-0 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[25] data-fx=0-1 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[26] data-fx=1-0 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[27] data-fx=1-1 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[28] data-fx=1-2 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[29] data-fx=1-3 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[30] data-fx=1-4 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[31] data-fx=1-5 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[32] data-fx=2-0 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[33] data-fx=3-0 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[34] data-fx=4-0 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[35] data-fx=4-1 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[36] data-fx=5-0 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[37] data-fx=5-1 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[38] data-fx=5-2 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[39] data-fx=5-3 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[40] data-fx=6-0 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[41] data-fx=6-1 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[42] data-fx=6-2 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[43] data-fx=6-3 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[44] data-fx=8-0 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[45] data-fx=8-1 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[46] data-more=lock.aqara_smart_lock_u200_2 ""
-  tap 1: more-info lock.aqara_smart_lock_u200_2; html 8c3a2e29
-  tap 2: more-info lock.aqara_smart_lock_u200_2; html 8c3a2e29
-[47] data-wash=1 ""
-  tap 1: html e065d04c
-  tap 2: html e065d04c
-[48] data-more=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "–"
+[8] data-more=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "–"
   tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html 8c3a2e29
-  tap 2: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html 8c3a2e29
-[49] data-more=switch.hot_tub ""
-  tap 1: more-info switch.hot_tub; html 8c3a2e29
-  tap 2: more-info switch.hot_tub; html 8c3a2e29
-[50] data-more=binary_sensor.smoke_detector_smoke ""
-  tap 1: more-info binary_sensor.smoke_detector_smoke; html 8c3a2e29
-  tap 2: more-info binary_sensor.smoke_detector_smoke; html 8c3a2e29
-[51] data-act=spk ""
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html 8c3a2e29
-  tap 2: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html 8c3a2e29
-[52] data-seek= ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[53] data-mu=shuf ""
-  tap 1: call media_player.shuffle_set {"entity_id":"media_player.emergency_2","shuffle":true}; html 8c3a2e29
-  tap 2: call media_player.shuffle_set {"entity_id":"media_player.emergency_2","shuffle":true}; html 8c3a2e29
-[54] data-mu=prev ""
-  tap 1: call media_player.media_previous_track {"entity_id":"media_player.emergency_2"}; html 8c3a2e29
-  tap 2: call media_player.media_previous_track {"entity_id":"media_player.emergency_2"}; html 8c3a2e29
-[55] data-mu=pp ""
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html 8c3a2e29
-  tap 2: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html 8c3a2e29
-[56] data-mu=next ""
-  tap 1: call media_player.media_next_track {"entity_id":"media_player.emergency_2"}; html 8c3a2e29
-  tap 2: call media_player.media_next_track {"entity_id":"media_player.emergency_2"}; html 8c3a2e29
-[57] data-mu=open ""
-  tap 1: html 148a62a9
-  tap 2: html 148a62a9
-[58] data-more=weather.forecast_home "–Unavailable"
+[9] data-more=weather.forecast_home "–Unavailable"
   tap 1: more-info weather.forecast_home; html 8c3a2e29
-  tap 2: more-info weather.forecast_home; html 8c3a2e29
-[59] data-vac=all "Vacuum everywhereUnavailable"
+[10] data-vac=all "Vacuum everywhereUnavailable"
   tap 1: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum cleaning everywhere"; html 5e39251e
-  tap 2: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum cleaning everywhere"; html 5e39251e
-[60] data-aoff= "All off"
-  tap 1: toast "Already dark"; html 92e13a7a
-  tap 2: toast "Already dark"; html 92e13a7a
-[61] data-rl=0 "KitchenOff"
+[11] data-rl=0 "KitchenOff"
   tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[62] data-fx=0:0 ""
+[12] data-rl=1 "Living roomOff"
   tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[63] data-fx=0:1 ""
+[13] data-rl=2 "HallwayOff"
   tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[64] data-rl=1 "Living roomOff"
+[14] data-rl=8 "BalconyOff"
   tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[65] data-fx=1:0 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[66] data-fx=1:1 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[67] data-fx=1:2 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[68] data-fx=1:3 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[69] data-fx=1:4 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[70] data-fx=1:5 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[71] data-rl=2 "HallwayOff"
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[72] data-fx=2:0 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[73] data-rl=3 "EntryOff"
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[74] data-fx=3:0 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[75] data-rl=4 "BathroomOff"
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[76] data-fx=4:0 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[77] data-fx=4:1 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[78] data-rl=5 "OfficeOff"
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[79] data-fx=5:0 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[80] data-fx=5:1 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[81] data-fx=5:2 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[82] data-fx=5:3 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[83] data-rl=6 "BedroomOff"
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[84] data-fx=6:0 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[85] data-fx=6:1 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[86] data-fx=6:2 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[87] data-fx=6:3 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[88] data-rl=8 "BalconyOff"
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[89] data-fx=8:0 ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[90] data-act=wclose ""
-  tap 1: html 8c3a2e29
-  tap 2: html 8c3a2e29
-[91] hold data-wash=1 ""
-  tap 1: held; toast "No laundry waiting"; html 0ccbb6eb
-  tap 2: held; toast "No laundry waiting"; html 0ccbb6eb
-[92] hold data-act=spk ""
-  tap 1: held; html 148a62a9
-  tap 2: held; html 148a62a9
-[93] hold data-fx=1-0 ""
-  tap 1: held; more-info light.extended_color_light_6; html 8c3a2e29
-  tap 2: held; more-info light.extended_color_light_6; html 8c3a2e29
-[94] hold data-rl=1 "Living roomOff"
+[15] hold data-rl=1 "Living roomOff"
   tap 1: held; html 3a84cd3b
-  tap 2: held; html 3a84cd3b
-[95] slide data-rl=0 "KitchenOff"
+[16] slide data-rl=0 "KitchenOff"
   tap 1: slid; button text "Kitchen67%"; button class "rc-lr on"; html 39eb90fd
-  tap 2: slid; html 39eb90fd

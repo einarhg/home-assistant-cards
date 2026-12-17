@@ -96,42 +96,7 @@
 <style data-v2="">.hit{cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}.cell.drag .hit{cursor:grabbing}.cell.drag{border-color:color-mix(in srgb,var(--c) 70%,transparent)}.cell.drag svg text:nth-of-type(2){opacity:1;font-weight:700}</style>
 
 ## Buttons
-[0] drag path.hit ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.living_room_thermostat","temperature":25}
-  tap 2: call climate.set_temperature {"entity_id":"climate.living_room_thermostat","temperature":25}
-[1] data-act=temp data-delta=-1 data-ent=climate.living_room_thermostat "−"
-  tap 1: nothing
-  tap 2: nothing
-[2] data-act=temp data-delta=1 data-ent=climate.living_room_thermostat "+"
-  tap 1: nothing
-  tap 2: nothing
-[3] drag path.hit ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.bedroom_thermostat","temperature":25}
-  tap 2: call climate.set_temperature {"entity_id":"climate.bedroom_thermostat","temperature":25}
-[4] data-act=temp data-delta=-1 data-ent=climate.bedroom_thermostat "−"
-  tap 1: nothing
-  tap 2: nothing
-[5] data-act=temp data-delta=1 data-ent=climate.bedroom_thermostat "+"
-  tap 1: nothing
-  tap 2: nothing
-[6] drag path.hit ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.office_office_thermostat","temperature":25}
-  tap 2: call climate.set_temperature {"entity_id":"climate.office_office_thermostat","temperature":25}
-[7] data-act=temp data-delta=-1 data-ent=climate.office_office_thermostat "−"
-  tap 1: nothing
-  tap 2: nothing
-[8] data-act=temp data-delta=1 data-ent=climate.office_office_thermostat "+"
-  tap 1: nothing
-  tap 2: nothing
-[9] drag path.hit ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.bathroom_bathroom_thermostat","temperature":25}
-  tap 2: call climate.set_temperature {"entity_id":"climate.bathroom_bathroom_thermostat","temperature":25}
-[10] data-act=temp data-delta=-1 data-ent=climate.bathroom_bathroom_thermostat "−"
-  tap 1: nothing
-  tap 2: nothing
-[11] data-act=temp data-delta=1 data-ent=climate.bathroom_bathroom_thermostat "+"
-  tap 1: nothing
-  tap 2: nothing
+
 
 ## CSS
 :host{display:block}

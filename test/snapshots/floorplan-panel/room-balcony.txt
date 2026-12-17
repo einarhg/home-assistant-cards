@@ -929,15 +929,9 @@
 <div class="toast" id="toast"></div>
 
 ## Buttons
-[0] data-act=close ""
-  tap 1: html 7b3d22ce
-  tap 2: html 7b3d22ce
-[1] data-roff=8 "All off"
+[0] data-roff=8 "All off"
   tap 1: call homeassistant.turn_off {"entity_id":["light.outdoor_stringlight"]}; toast "Balcony lights off"; html 7bae9b7b
-  tap 2: call homeassistant.turn_off {"entity_id":["light.outdoor_stringlight"]}; toast "Balcony lights off"; html 7bae9b7b
-[2] data-act=tg data-k=8-0 ""
+[1] data-act=tg data-k=8-0 ""
   tap 1: call light.turn_off {"entity_id":["light.outdoor_stringlight"]}; html 461b1562
-  tap 2: call light.turn_off {"entity_id":["light.outdoor_stringlight"]}; html 461b1562
-[3] data-e=switch.hot_tub data-act=more "On"
+[2] data-e=switch.hot_tub data-act=more "On"
   tap 1: more-info switch.hot_tub; html 461b1562
-  tap 2: more-info switch.hot_tub; html 461b1562

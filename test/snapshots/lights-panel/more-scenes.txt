@@ -328,81 +328,11 @@
 <div class="toast"></div>
 
 ## Buttons
-[0] data-a=sheet data-e=light.living_room "Living room7 of 7 on · 51%"
-  tap 1: html 23658f5f
-  tap 2: html 23658f5f
-[1] data-a=sheet data-e=light.living_room ""
-  tap 1: html 23658f5f
-  tap 2: html 23658f5f
-[2] data-a=room data-i=0 ""
-  tap 1: call light.turn_off {"entity_id":"light.living_room"}; html e8ceb787
-  tap 2: call light.turn_off {"entity_id":"light.living_room"}; html e8ceb787
-[3] data-a=scene data-e=scene.living_room_energize data-n=Energize "Energize"
-  tap 1: call scene.turn_on {"entity_id":"scene.living_room_energize"}; toast "Energize ✓"; html cb34d8e4
-  tap 2: call scene.turn_on {"entity_id":"scene.living_room_energize"}; toast "Energize ✓"; html cb34d8e4
-[4] data-a=scene data-e=scene.living_room_concentrate data-n=Concentrate "Concentrate"
-  tap 1: call scene.turn_on {"entity_id":"scene.living_room_concentrate"}; toast "Concentrate ✓"; html fd0e55ed
-  tap 2: call scene.turn_on {"entity_id":"scene.living_room_concentrate"}; toast "Concentrate ✓"; html fd0e55ed
-[5] data-a=scene data-e=scene.living_room_read data-n=Read "Read"
-  tap 1: call scene.turn_on {"entity_id":"scene.living_room_read"}; toast "Read ✓"; html e2190e09
-  tap 2: call scene.turn_on {"entity_id":"scene.living_room_read"}; toast "Read ✓"; html e2190e09
-[6] data-a=scene data-e=scene.living_room_natural_light data-n=Natural light "Natural light"
-  tap 1: call scene.turn_on {"entity_id":"scene.living_room_natural_light"}; toast "Natural light ✓"; html 5884dd64
-  tap 2: call scene.turn_on {"entity_id":"scene.living_room_natural_light"}; toast "Natural light ✓"; html 5884dd64
-[7] data-a=scene data-e=scene.living_room_chill_2 data-n=Chill "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.living_room_chill_2"}; toast "Chill ✓"; html be98f71f
-  tap 2: call scene.turn_on {"entity_id":"scene.living_room_chill_2"}; toast "Chill ✓"; html be98f71f
-[8] data-a=scene data-e=scene.living_room_relax data-n=Relax "Relax"
+[0] data-a=scene data-e=scene.living_room_relax data-n=Relax "Relax"
   tap 1: call scene.turn_on {"entity_id":"scene.living_room_relax"}; toast "Relax ✓"; html 2c5d90ff
-  tap 2: call scene.turn_on {"entity_id":"scene.living_room_relax"}; toast "Relax ✓"; html 2c5d90ff
-[9] data-a=scene data-e=scene.living_room_rest data-n=Rest "Rest"
+[1] data-a=scene data-e=scene.living_room_rest data-n=Rest "Rest"
   tap 1: call scene.turn_on {"entity_id":"scene.living_room_rest"}; toast "Rest ✓"; html 021806cf
-  tap 2: call scene.turn_on {"entity_id":"scene.living_room_rest"}; toast "Rest ✓"; html 021806cf
-[10] data-a=scene data-e=scene.living_room_nightlight data-n=Nightlight "Nightlight"
+[2] data-a=scene data-e=scene.living_room_nightlight data-n=Nightlight "Nightlight"
   tap 1: call scene.turn_on {"entity_id":"scene.living_room_nightlight"}; toast "Nightlight ✓"; html 19812267
-  tap 2: call scene.turn_on {"entity_id":"scene.living_room_nightlight"}; toast "Nightlight ✓"; html 19812267
-[11] data-a=smore data-i=0 "Less"
+[3] data-a=smore data-i=0 "Less"
   tap 1: button text "Globe3 bulbs · 32%"; button class "lt on "; html eb1509cb
-  tap 2: call light.turn_off {"entity_id":["light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3"]}; html eb1509cb
-[12] data-a=lt data-e=light.hue_color_lamp_3 "Floor lamp27%"
-  tap 1: call light.toggle {"entity_id":"light.hue_color_lamp_3"}; html e8ceb787
-  tap 2: call light.toggle {"entity_id":"light.hue_color_lamp_3"}; html e8ceb787
-[13] data-a=sheet data-e=light.hue_color_lamp_3 ""
-  tap 1: html 51ceaf17
-  tap 2: html 51ceaf17
-[14] data-a=lt data-e=fx:light.hue_filament_bulb_1,light.hue_filament_bulb_2,light.hue_filament_bulb_3 "Globe3 bulbs · 32%"
-  tap 1: call light.turn_off {"entity_id":["light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3"]}; html e8ceb787
-  tap 2: call light.turn_off {"entity_id":["light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3"]}; html e8ceb787
-[15] data-a=sheet data-e=fx:light.hue_filament_bulb_1,light.hue_filament_bulb_2,light.hue_filament_bulb_3 ""
-  tap 1: html c3dcdbc4
-  tap 2: html c3dcdbc4
-[16] data-a=lt data-e=light.hallway "Hallway3 bulbs · 54%"
-  tap 1: call light.toggle {"entity_id":"light.hallway"}; html e8ceb787
-  tap 2: call light.toggle {"entity_id":"light.hallway"}; html e8ceb787
-[17] data-a=sheet data-e=light.hallway ""
-  tap 1: html 54a59ac6
-  tap 2: html 54a59ac6
-[18] data-a=lt data-e=light.lava_lamp "Lava lamp54%"
-  tap 1: call light.toggle {"entity_id":"light.lava_lamp"}; html e8ceb787
-  tap 2: call light.toggle {"entity_id":"light.lava_lamp"}; html e8ceb787
-[19] data-a=sheet data-e=light.lava_lamp ""
-  tap 1: html 351a1183
-  tap 2: html 351a1183
-[20] data-a=lt data-e=fx:light.extended_color_light_6,light.extended_color_light_8,light.extended_color_light_5,light.extended_color_light_7 "Quad4 bulbs · 54%"
-  tap 1: call light.turn_off {"entity_id":["light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7"]}; html e8ceb787
-  tap 2: call light.turn_off {"entity_id":["light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7"]}; html e8ceb787
-[21] data-a=sheet data-e=fx:light.extended_color_light_6,light.extended_color_light_8,light.extended_color_light_5,light.extended_color_light_7 ""
-  tap 1: html 7724c96c
-  tap 2: html 7724c96c
-[22] data-a=lt data-e=fx:light.extended_color_light_5_2,light.extended_color_light_1_2,light.extended_color_light_6_2 "Tri3 bulbs · 54%"
-  tap 1: call light.turn_off {"entity_id":["light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2"]}; html e8ceb787
-  tap 2: call light.turn_off {"entity_id":["light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2"]}; html e8ceb787
-[23] data-a=sheet data-e=fx:light.extended_color_light_5_2,light.extended_color_light_1_2,light.extended_color_light_6_2 ""
-  tap 1: html 507f7961
-  tap 2: html 507f7961
-[24] data-a=lt data-e=light.tv_backlight "TV backlight100%"
-  tap 1: call light.toggle {"entity_id":"light.tv_backlight"}; html e8ceb787
-  tap 2: call light.toggle {"entity_id":"light.tv_backlight"}; html e8ceb787
-[25] data-a=sheet data-e=light.tv_backlight ""
-  tap 1: html 1d57d47a
-  tap 2: html 1d57d47a

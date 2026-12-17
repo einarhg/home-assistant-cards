@@ -1,4 +1,4 @@
-// CSS for the dashboard parts (the map card puts it in its shadow root through _uiCss()).
+// CSS for the dashboard parts (dashboard.js); the map card puts it in its shadow root through _uiCss().
 
 export const UI_CSS = [
   ':host(.v2:not(.isport)) .side{overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}:host(.v2:not(.isport)) .side::-webkit-scrollbar{display:none}:host(.v2) .side>.rc{flex-shrink:0}#rc-li{flex:1 0 auto}',

@@ -24,6 +24,7 @@ const PLAYER = 'media_player.emergency_2';
 const player = (state, attrs) => ({ [PLAYER]: s(state, { ...base[PLAYER].attributes, ...attrs }) });
 
 export default {
+  twice: true, // two-tap confirms
   tag: 'fancy-hero-card',
   controls: '[data-act],[data-tap],button,input,select,.hit',
   time: '2026-12-17T00:45:00Z',

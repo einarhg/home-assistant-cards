@@ -86,18 +86,6 @@
 [0] button "Mark emptied"
   tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.laundry_waiting"}
   tap 2: call input_boolean.turn_off {"entity_id":"input_boolean.laundry_waiting"}
-[1] data-act=power ""
-  tap 1: call switch.toggle {"entity_id":"switch.laundry_room_siemens_washer_power"}
-  tap 2: call switch.toggle {"entity_id":"switch.laundry_room_siemens_washer_power"}
-[2] data-act=start ""
-  tap 1: call button.press {"entity_id":"button.laundry_room_siemens_washer_start"}
-  tap 2: call button.press {"entity_id":"button.laundry_room_siemens_washer_start"}
-[3] data-act=pause ""
-  tap 1: call button.press {"entity_id":"button.laundry_room_siemens_washer_pause"}
-  tap 2: call button.press {"entity_id":"button.laundry_room_siemens_washer_pause"}
-[4] data-act=abort ""
-  tap 1: confirm "Abort the wash?" (cancel)
-  tap 2: call button.press {"entity_id":"button.laundry_room_siemens_washer_abort"}; confirm "Abort the wash?" (OK)
 
 ## CSS
 :host{display:block}

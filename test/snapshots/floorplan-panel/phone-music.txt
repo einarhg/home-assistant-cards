@@ -959,9 +959,4 @@
 <div class="toast" id="toast"></div>
 
 ## Buttons
-[0] div.wpop.open "Nothing playingEmergency EmergencyHome Assistant Voice 097482 Media Player[LG] webOS TV OLED77B46LA PlaylistsLiked songsRecent Friday nightChristmas <classics> & moreMorning coffee"
-  tap 1: button class "wpop"; html 2e773bd1
-  tap 2: html 2e773bd1
-[1] data-mu=close ""
-  tap 1: html 2e773bd1
-  tap 2: html 2e773bd1
+

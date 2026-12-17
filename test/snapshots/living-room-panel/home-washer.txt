@@ -93,40 +93,5 @@
 ## Buttons
 [0] data-act=more data-ent=sensor.laundry_room_siemens_washer_operation_state "Wash done"
   tap 1: more-info sensor.laundry_room_siemens_washer_operation_state; html e548f5e4
-  tap 2: more-info sensor.laundry_room_siemens_washer_operation_state; html e548f5e4
-[1] data-act=nav data-path=music "Music"
-  tap 1: navigate /harness.html/music; html e548f5e4
-  tap 2: navigate /harness.html/music; html e548f5e4
-[2] data-act=minus ""
-  tap 1: html fbf8bf3b
-  tap 2: html 8eaac755
-[3] data-act=mode data-mode=heat ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.living_room_thermostat","hvac_mode":"heat"}; html e548f5e4
-  tap 2: call climate.set_hvac_mode {"entity_id":"climate.living_room_thermostat","hvac_mode":"heat"}; html e548f5e4
-[4] data-act=mode data-mode=off ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.living_room_thermostat","hvac_mode":"off"}; html e548f5e4
-  tap 2: call climate.set_hvac_mode {"entity_id":"climate.living_room_thermostat","hvac_mode":"off"}; html e548f5e4
-[5] data-act=plus ""
-  tap 1: html 55557f1f
-  tap 2: html b65f93f2
-[6] data-act=light ""
-  tap 1: call light.toggle {"entity_id":"light.living_room"}; html e548f5e4
-  tap 2: call light.toggle {"entity_id":"light.living_room"}; html e548f5e4
-[7] data-act=more data-ent=light.living_room "Living room16%"
+[1] data-act=more data-ent=light.living_room "Living room16%"
   tap 1: more-info light.living_room; html e548f5e4
-  tap 2: more-info light.living_room; html e548f5e4
-[8] input.sl ""
-  tap 1: slid to 37; call light.turn_on {"entity_id":"light.living_room","brightness_pct":37}; call light.turn_on {"entity_id":"light.living_room","brightness_pct":37}; html 369db9bb
-  tap 2: slid to 37; call light.turn_on {"entity_id":"light.living_room","brightness_pct":37}; html 369db9bb
-[9] data-act=scene data-ent=scene.living_room_chill_2 "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.living_room_chill_2"}; html e548f5e4
-  tap 2: call scene.turn_on {"entity_id":"scene.living_room_chill_2"}; html e548f5e4
-[10] data-act=scene data-ent=scene.living_room_energize "Energize"
-  tap 1: call scene.turn_on {"entity_id":"scene.living_room_energize"}; html e548f5e4
-  tap 2: call scene.turn_on {"entity_id":"scene.living_room_energize"}; html e548f5e4
-[11] data-act=cleanup "Start cleanupCharged"
-  tap 1: call vacuum.start {} target {"area_id":"living_room"}; html e548f5e4
-  tap 2: call vacuum.start {} target {"area_id":"living_room"}; html e548f5e4
-[12] data-act=goodnight "Goodnight"
-  tap 1: call script.turn_on {"entity_id":"script.goodnight"}; html e548f5e4
-  tap 2: call script.turn_on {"entity_id":"script.goodnight"}; html e548f5e4

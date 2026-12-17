@@ -51,33 +51,5 @@
 <ha-icon icon="mdi:sofa"></ha-icon>22.4° inside</div></div>
 
 ## Buttons
-[0] data-act=nav data-path=home ""
-  tap 1: navigate /harness.html/home; html a42619b0
-  tap 2: navigate /harness.html/home; html a42619b0
-[1] data-act=lib "Library"
+[0] data-act=lib "Choose music"
   tap 1: html 0b46a3a5
-  tap 2: html 0b46a3a5
-[2] data-act=lib ""
-  tap 1: html 0b46a3a5
-  tap 2: html 0b46a3a5
-[3] data-act=mp_prev ""
-  tap 1: call media_player.media_previous_track {"entity_id":"media_player.emergency_2"}; html a42619b0
-  tap 2: call media_player.media_previous_track {"entity_id":"media_player.emergency_2"}; html a42619b0
-[4] data-act=mp_pp ""
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html a42619b0
-  tap 2: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html a42619b0
-[5] data-act=mp_next ""
-  tap 1: call media_player.media_next_track {"entity_id":"media_player.emergency_2"}; html a42619b0
-  tap 2: call media_player.media_next_track {"entity_id":"media_player.emergency_2"}; html a42619b0
-[6] data-act=mp_mute ""
-  tap 1: call media_player.volume_mute {"entity_id":"media_player.emergency_2","is_volume_muted":true}; html a42619b0
-  tap 2: call media_player.volume_mute {"entity_id":"media_player.emergency_2","is_volume_muted":true}; html a42619b0
-[7] input.sl ""
-  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.emergency_2","volume_level":0.37}; html 65a8c368
-  tap 2: slid to 37; call media_player.volume_set {"entity_id":"media_player.emergency_2","volume_level":0.37}; html 65a8c368
-[8] data-act=mp_power ""
-  tap 1: call media_player.turn_off {"entity_id":"media_player.emergency_2"}; html a42619b0
-  tap 2: call media_player.turn_off {"entity_id":"media_player.emergency_2"}; html a42619b0
-[9] data-act=lib "Choose music"
-  tap 1: html 0b46a3a5
-  tap 2: html 0b46a3a5

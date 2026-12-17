@@ -28,18 +28,12 @@
 <ha-icon icon="mdi:map-outline"></ha-icon></button></div></div></ha-card>
 
 ## Buttons
-[0] data-act=info ""
+[0] data-act=info "Robot vacuumSweeping 64%18.3 m² · 13 min"
   tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner
   tap 2: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner
-[1] data-act=info "Robot vacuumSweeping 64%18.3 m² · 13 min"
-  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner
-  tap 2: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner
-[2] data-act=go "Stop & go home"
+[1] data-act=go "Stop & go home"
   tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}
   tap 2: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}
-[3] data-act=map ""
-  tap 1: navigate /vacuum-map/vacuum
-  tap 2: navigate /vacuum-map/vacuum
 
 ## CSS
 :host{display:block}

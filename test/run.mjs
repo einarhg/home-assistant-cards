@@ -1,6 +1,6 @@
 // Snapshot tests. For each card with a fixture in test/fixtures/<card>.mjs:
 //   1. render every scenario (fake HA states) in Chromium and record the card's HTML,
-//   2. click every button twice (the second tap shows two-tap confirms) and record what happened:
+//   2. tap each control once per card (twice with `twice`, for two-tap confirms) and record what happened:
 //      service calls, more-info dialogs, toasts, changed texts,
 //   3. compare with test/snapshots/<card>/<scenario>.txt.
 // The CSS goes to test/snapshots/<card>/styles.css.txt (the HTML snapshots only show its hash).
@@ -14,12 +14,13 @@
 //
 // A fixture (test/fixtures/<card>.mjs) exports { tag, scenarios } and may add:
 //   files      the built files to load, in order, when the card needs more than dist/<card>.js
-//              (e.g. ['floorplan-panel', 'floorplan-panel-ui']); --file works for each of them
+//              (e.g. ['overview-panel', 'floorplan-panel']); --file works for each of them
 //   controls   which elements to use (default '[data-a]'): buttons are clicked, lists get another
 //              option picked, sliders are moved, thermostat rings (class "hit") are dragged
 //   actions    more uses after those: { sel, how: 'hold' | 'slide' | 'click', wait } (see harness.html)
 //   dom        true: after each use, also record a fingerprint of the card's HTML
 //   wait       ms to wait after each use of a control before recording (for cards that redraw a moment later)
+//   twice      true: tap each control twice (the second tap shows two-tap confirms, and OKs confirm() dialogs)
 //   time       a fixed clock for every scenario (ISO time); a scenario's own `time` wins
 //   timezone   the browser's time zone, e.g. 'Atlantic/Reykjavik'
 // and each scenario { name, about, states } may add: tag (for files with several cards), config,
@@ -116,6 +117,7 @@ async function testCard(browser, card, log) {
   let failed = 0;
   let cssSeen = null;
 
+  const tapped = new Set(); // control labels already tapped in this card
   for (const sc of fixture.scenarios) {
     const tag = sc.tag || fixture.tag;
     const config = { type: `custom:${tag}`, ...(sc.config || {}) };
@@ -130,19 +132,22 @@ async function testCard(browser, card, log) {
     const { css, text } = formatHtml(html);
     if (cssSeen == null) cssSeen = css;
 
-    const count = await page.evaluate((sel) => document.body.firstElementChild.shadowRoot.querySelectorAll(sel).length, controls);
+    // Each control is tapped once per card: the first time it shows with a given label (its data
+    // attributes and text, so the same control in another state is tapped again).
+    const fresh = (label) => !tapped.has(label) && tapped.add(label);
     const uses = [];
     const wait = sc.wait != null ? sc.wait : fixture.wait;
-    for (let i = 0; i < count; i++) uses.push([controls, i, { wait }]);
+    const labels = await page.evaluate((sel) => window.labels(sel), controls);
+    labels.forEach((label, i) => fresh(label) && uses.push([controls, i, { wait }]));
     for (const a of actions) {
-      const n = await page.evaluate((sel) => document.body.firstElementChild.shadowRoot.querySelectorAll(sel).length, a.sel);
-      if (!n) throw new Error(`${card} / ${sc.name}: nothing matches action ${a.sel}`);
-      for (let i = 0; i < n; i++) uses.push([a.sel, i, { how: a.how === 'click' ? undefined : a.how, wait: a.wait }]);
+      const found = await page.evaluate((sel) => window.labels(sel), a.sel);
+      if (!found.length) throw new Error(`${card} / ${sc.name}: nothing matches action ${a.sel}`);
+      found.forEach((label, i) => fresh(`${a.how} ${label}`) && uses.push([a.sel, i, { how: a.how === 'click' ? undefined : a.how, wait: a.wait }]));
     }
     const clicks = [];
     for (const [i, [sel, n, opt]] of uses.entries()) {
-      const r = await page.evaluate(([t, c, s, k, q, x, p, o]) => window.clickTest(t, c, s, k, q, x, p, o), [tag, config, sc.states, n, sel, extra, prep, { ...opt, dom: !!fixture.dom }]);
-      clicks.push(`[${i}] ${r.label}\n  tap 1: ${r.taps[0]}\n  tap 2: ${r.taps[1] || '-'}`);
+      const r = await page.evaluate(([t, c, s, k, q, x, p, o]) => window.clickTest(t, c, s, k, q, x, p, o), [tag, config, sc.states, n, sel, extra, prep, { ...opt, dom: !!fixture.dom, once: !fixture.twice }]);
+      clicks.push(`[${i}] ${r.label}\n  tap 1: ${r.taps[0]}${fixture.twice ? `\n  tap 2: ${r.taps[1] || '-'}` : ''}`);
     }
 
     const ownCss = formatCss(css) !== formatCss(cssSeen) ? `\n## CSS\n${formatCss(css)}` : '';

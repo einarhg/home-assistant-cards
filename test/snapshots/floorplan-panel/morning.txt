@@ -909,21 +909,4 @@
 <div class="toast" id="toast"></div>
 
 ## Buttons
-[0] data-more=lock.aqara_smart_lock_u200_2 "Unlocked"
-  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Locking the front door"; html 1d9c180f
-  tap 2: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Locking the front door"; html 1d9c180f
-[1] data-more=lock.aqara_smart_lock_u200_2 ""
-  tap 1: more-info lock.aqara_smart_lock_u200_2; html 501b2bcb
-  tap 2: more-info lock.aqara_smart_lock_u200_2; html 501b2bcb
-[2] data-more=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "Charged · 100%"
-  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html 501b2bcb
-  tap 2: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html 501b2bcb
-[3] data-more=switch.hot_tub ""
-  tap 1: more-info switch.hot_tub; html 501b2bcb
-  tap 2: more-info switch.hot_tub; html 501b2bcb
-[4] data-more=binary_sensor.smoke_detector_smoke ""
-  tap 1: more-info binary_sensor.smoke_detector_smoke; html 501b2bcb
-  tap 2: more-info binary_sensor.smoke_detector_smoke; html 501b2bcb
-[5] data-more=weather.forecast_home "-2°Partly cloudyWind 6 m/s N · 83% humidity"
-  tap 1: more-info weather.forecast_home; html 501b2bcb
-  tap 2: more-info weather.forecast_home; html 501b2bcb
+

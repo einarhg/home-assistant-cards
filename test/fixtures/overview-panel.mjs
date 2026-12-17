@@ -37,6 +37,7 @@ const VAC = `vacuum.${V}robot_cleaner`;
 const sky = (elevation) => ({ 'sun.sun': s(elevation > 0 ? 'above_horizon' : 'below_horizon', { elevation }) });
 
 export default {
+  twice: true, // two-tap confirms
   tag: 'overview-panel-card',
   controls: '[data-a],select,input,.hit',
   time: '2026-12-17T00:45:00Z',

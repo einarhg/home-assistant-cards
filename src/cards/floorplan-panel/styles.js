@@ -1,6 +1,6 @@
 // The map card's CSS, in the order the live card had it. Sizes: u(n) follows the screen (the house style
 // unit); k(n) follows the plan, whose scale --k the card sets so the plan fits, so things drawn on the
-// map keep their size on it. The rules for the parts floorplan-panel-ui.js adds are here too.
+// map keep their size on it. The rules for the parts dashboard.js adds are here too.
 
 import { boxSizingCss, controlResetCss, u } from '../../shared/styles.js';
 
@@ -79,7 +79,7 @@ export const CSS = [
   '.spk.on .ring{animation:ring 3.6s ease-out infinite}',
   '.spk.on .ring.r2{animation-delay:1.8s}',
   '@keyframes ring{0%{transform:scale(1);opacity:.7}100%{transform:scale(3.4);opacity:0}}',
-  // Music popup (floorplan-panel-ui.js)
+  // Music popup (dashboard.js)
   '.mu{padding:calc(var(--u)*2.6);display:flex;flex-direction:column;gap:calc(var(--u)*1.8);background:rgba(14,20,44,.82);border:1px solid rgba(255,255,255,.14);border-radius:calc(var(--u)*3.4)}',
   '.mu button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;padding:0}',
   '.mu-top{display:flex;align-items:center;gap:calc(var(--u)*2)}',
@@ -124,7 +124,7 @@ export const CSS = [
   '.mu-it.pend .mu-ia::after{content:"";position:absolute;width:calc(var(--u)*5);height:calc(var(--u)*5);border-radius:50%;border:calc(var(--u)*.5) solid rgba(255,255,255,.22);border-top-color:#7dd3fc;animation:sp .9s linear infinite}',
   '.mu-it.pend .mu-in{color:#7dd3fc}',
   '.mu-row button.pend{animation:blink 1s infinite}',
-  // Summary header and side panel (layout v2, floorplan-panel-ui.js)
+  // Summary header and side panel (dashboard.js)
   '.hsep,.sum,.chip.al,.side{display:none}',
   '.main{flex:1 1 auto;display:flex;gap:calc(var(--u)*1.8);min-height:0}',
   ':host(.v2) .hsep{display:block;flex:0 0 1px;height:calc(var(--u)*6);background:rgba(255,255,255,.14)}',

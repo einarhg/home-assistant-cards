@@ -12,6 +12,13 @@ import { MUSIC_ASSISTANT_ENTRY } from '../../shared/music.js';
 import { VACUUM } from '../../shared/vacuum.js';
 import { LAUNDRY_WAITING, WASHER } from '../../shared/washer.js';
 
+/** The script that opens the downstairs door, and the hot tub's power sensor (config keys downstairs, hot_tub_power). */
+export const DOWNSTAIRS = 'script.open_downstairs_door';
+export const HOT_TUB_POWER = 'sensor.hot_tub_power';
+
+/** The room the robot vacuum says it is in, used when its position is unknown. */
+export const VACUUM_ROOM = 'sensor.xiaomi_robot_vacuum_5_pro_vacuum_room_name';
+
 /** Rooms with no walls between them: they share one floor outline and one light mask. */
 export const OPEN_PLAN = ['kitchen', 'living', 'hallway', 'entry'];
 

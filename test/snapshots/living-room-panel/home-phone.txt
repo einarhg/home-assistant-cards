@@ -91,45 +91,4 @@
 <ha-icon icon="mdi:sofa"></ha-icon>22.4° inside</div></div>
 
 ## Buttons
-[0] data-act=more data-ent=sensor.laundry_room_siemens_washer_operation_state "Washer off"
-  tap 1: more-info sensor.laundry_room_siemens_washer_operation_state; html 4b70115b
-  tap 2: more-info sensor.laundry_room_siemens_washer_operation_state; html 4b70115b
-[1] data-act=lock "Door unlocked"
-  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; html 4b70115b
-  tap 2: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; html 4b70115b
-[2] data-act=nav data-path=music "Play That Funky Music"
-  tap 1: navigate /harness.html/music; html 4b70115b
-  tap 2: navigate /harness.html/music; html 4b70115b
-[3] data-act=minus ""
-  tap 1: html 98a5b186
-  tap 2: html 0d2d531c
-[4] data-act=mode data-mode=heat ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.living_room_thermostat","hvac_mode":"heat"}; html 4b70115b
-  tap 2: call climate.set_hvac_mode {"entity_id":"climate.living_room_thermostat","hvac_mode":"heat"}; html 4b70115b
-[5] data-act=mode data-mode=off ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.living_room_thermostat","hvac_mode":"off"}; html 4b70115b
-  tap 2: call climate.set_hvac_mode {"entity_id":"climate.living_room_thermostat","hvac_mode":"off"}; html 4b70115b
-[6] data-act=plus ""
-  tap 1: html 80969610
-  tap 2: html 7a4e0a01
-[7] data-act=light ""
-  tap 1: call light.toggle {"entity_id":"light.living_room"}; html 4b70115b
-  tap 2: call light.toggle {"entity_id":"light.living_room"}; html 4b70115b
-[8] data-act=more data-ent=light.living_room "Living room50%"
-  tap 1: more-info light.living_room; html 4b70115b
-  tap 2: more-info light.living_room; html 4b70115b
-[9] input.sl ""
-  tap 1: slid to 37; call light.turn_on {"entity_id":"light.living_room","brightness_pct":37}; call light.turn_on {"entity_id":"light.living_room","brightness_pct":37}; html 2af30a24
-  tap 2: slid to 37; call light.turn_on {"entity_id":"light.living_room","brightness_pct":37}; html 2af30a24
-[10] data-act=scene data-ent=scene.living_room_chill_2 "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.living_room_chill_2"}; html 4b70115b
-  tap 2: call scene.turn_on {"entity_id":"scene.living_room_chill_2"}; html 4b70115b
-[11] data-act=scene data-ent=scene.living_room_energize "Energize"
-  tap 1: call scene.turn_on {"entity_id":"scene.living_room_energize"}; html 4b70115b
-  tap 2: call scene.turn_on {"entity_id":"scene.living_room_energize"}; html 4b70115b
-[12] data-act=cleanup "Start cleanupCharged"
-  tap 1: call vacuum.start {} target {"area_id":"living_room"}; html 4b70115b
-  tap 2: call vacuum.start {} target {"area_id":"living_room"}; html 4b70115b
-[13] data-act=goodnight "Goodnight"
-  tap 1: call script.turn_on {"entity_id":"script.goodnight"}; html 4b70115b
-  tap 2: call script.turn_on {"entity_id":"script.goodnight"}; html 4b70115b
+

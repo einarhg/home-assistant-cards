@@ -15,14 +15,16 @@ Custom Home Assistant dashboard cards, built from `src/` into single files that 
 ## Workflow
 
 1. Change `src/`. Code used by two cards goes in `src/shared/`; no copying between cards.
-2. `npm test`. If the output is meant to change: `npm run test:update`, then read the snapshot
-   changes in `git diff` and make sure every change is intended.
-3. Commit (end the message with the `Co-Authored-By` line your tool asks for) and push to `main`.
-4. A push to `main` that touches cards, tests or the build deploys by itself (GitHub workflow on a
-   self-hosted runner on the PC: build, test, `npm run deploy`). By hand: `npm run build`, then
-   `npm run deploy` with `HA_TOKEN` set; `npm run deploy -- --dry-run` changes nothing.
-5. Check the dashboard in a browser after a deploy: the new `?v=` script loads, the card renders,
+2. `npm run build`, then `npm test` (tests load the built files). If the output is meant to change:
+   `npm run test:update`, then read the snapshot changes in `git diff` and make sure every change is
+   intended.
+3. Deploy with `npm run deploy` (it needs `HA_TOKEN`, a user environment variable on the PC; see README,
+   "Deploying"). `npm run deploy -- --dry-run` changes nothing. Without the token, change the resource
+   address through HA's API (e.g. the Home Assistant MCP tools) and copy `dist/<card>.js` yourself.
+   There is no CI: nothing deploys on push.
+4. Check the dashboard in a browser after a deploy: the new `?v=` script loads, the card renders,
    no new console errors.
+5. Commit (end the message with the `Co-Authored-By` line your tool asks for) and push to `main`.
 
 ## Rules
 
@@ -33,7 +35,8 @@ Custom Home Assistant dashboard cards, built from `src/` into single files that 
   picture tokens (`?token=test`), local image paths only (no LAN addresses).
 - Change HA (dashboards, resources) through its API, never by editing `.storage` files. Keep a copy
   of a dashboard's config before changing it.
-- Screenshot runs (`--shots`, pixel compares) are not needed; the snapshot tests are the check.
+- Screenshot runs (`--shots`, pixel compares) are not needed; the snapshot tests are the check. Each
+  control is tapped once per card (per label); keep it that way unless a card needs more.
 
 ## Moving a card into src/
 

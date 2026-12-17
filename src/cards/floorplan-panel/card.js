@@ -1,6 +1,6 @@
 // The map card: the floor plan with lights, heat, doors, curtains, the hot tub, the vacuum, sunlight
-// and motion, the header chips and the room sheet. floorplan-panel-ui.js extends it with the summary
-// header, the side panel and the music popup; these methods come from there:
+// and motion, the header chips and the room sheet. dashboard.js extends it with the summary header, the
+// side panel and the music popup; these methods come from there:
 //   _uiCss _muWire _railWire _muPlayers _visBox _popPos _muDraw _headDraw _railDraw
 
 import { tempColor } from '../../shared/dial.js';
@@ -11,9 +11,8 @@ import { skyGradient, skyPhase } from '../../shared/sky.js';
 import { u } from '../../shared/styles.js';
 import { cap, esc } from '../../shared/text.js';
 import { MOP_PHASE, jobName } from '../../shared/vacuum.js';
-import { DEFAULTS, OPEN_PLAN } from './config.js';
+import { DEFAULTS, DOWNSTAIRS, OPEN_PLAN } from './config.js';
 import { closestWith } from './dom.js';
-import { DOWNSTAIRS } from './entities.js';
 import { VIEW, inPolygon, points } from './geometry.js';
 import { fixtureState } from './light.js';
 import { moonPosition } from './moon.js';

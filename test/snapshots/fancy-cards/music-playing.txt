@@ -38,30 +38,9 @@
 <input type="range" min="0" max="100" step="1" value="35" aria-label="Volume"></div></div></div></div></ha-card>
 
 ## Buttons
-[0] data-act=lib ""
-  tap 1: music library open (1) for media_player.emergency_2
-  tap 2: music library open (1) for media_player.emergency_2
-[1] data-act=info "Living room music Play That Funky MusicWild Cherry · Wild Cherry (1976)"
+[0] data-act=info "Living room music Play That Funky MusicWild Cherry · Wild Cherry (1976)"
   tap 1: more-info media_player.emergency_2
   tap 2: more-info media_player.emergency_2
-[2] data-act=lib "Choose music"
-  tap 1: music library open (1) for media_player.emergency_2
-  tap 2: music library open (1) for media_player.emergency_2
-[3] data-act=prev ""
-  tap 1: call media_player.media_previous_track {"entity_id":"media_player.emergency_2"}
-  tap 2: call media_player.media_previous_track {"entity_id":"media_player.emergency_2"}
-[4] data-act=pp ""
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}
-  tap 2: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}
-[5] data-act=next ""
-  tap 1: call media_player.media_next_track {"entity_id":"media_player.emergency_2"}
-  tap 2: call media_player.media_next_track {"entity_id":"media_player.emergency_2"}
-[6] data-act=mute ""
-  tap 1: call media_player.volume_mute {"entity_id":"media_player.emergency_2","is_volume_muted":true}
-  tap 2: call media_player.volume_mute {"entity_id":"media_player.emergency_2","is_volume_muted":true}
-[7] input ""
-  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.emergency_2","volume_level":0.37}
-  tap 2: slid to 37; call media_player.volume_set {"entity_id":"media_player.emergency_2","volume_level":0.37}
 
 ## CSS
 :host{display:block}

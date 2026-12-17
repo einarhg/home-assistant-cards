@@ -914,7 +914,3 @@
 ## Buttons
 [0] div.wpop.open ""
   tap 1: button class "wpop"; html a5353086
-  tap 2: html a5353086
-[1] data-act=wclose ""
-  tap 1: html a5353086
-  tap 2: html a5353086
