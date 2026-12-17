@@ -1,0 +1,149 @@
+// Snapshot tests. For each card with a fixture in test/fixtures/<card>.mjs:
+//   1. render every scenario (fake HA states) in Chromium and record the card's HTML,
+//   2. click every button twice (the second tap shows two-tap confirms) and record what happened:
+//      service calls, more-info dialogs, toasts, changed texts,
+//   3. compare with test/snapshots/<card>/<scenario>.txt.
+// The CSS goes to test/snapshots/<card>/styles.css.txt (the HTML snapshots only show its hash).
+//
+//   node test/run.mjs                    test every card (builds come from dist/, so run the build first)
+//   node test/run.mjs vacuum-panel       only this card
+//   node test/run.mjs --update           accept the current output as the new snapshots
+//   node test/run.mjs --shots            also save screenshots to test/out/<card>/
+//   node test/run.mjs --file vacuum-panel=/path/to/vacuum-panel.js
+//                                        test another copy of a card (e.g. the one in www/cards)
+//
+// Needs Chromium for Playwright: npx playwright install chromium
+
+import { chromium } from 'playwright';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(HERE, '..');
+const ORIGIN = 'http://cards.test';
+
+const args = process.argv.slice(2);
+const update = args.includes('--update');
+const shots = args.includes('--shots');
+const files = {};
+args.forEach((a, i) => {
+  if (a === '--file') {
+    const [card, path] = args[i + 1].split('=');
+    files[card] = path;
+  }
+});
+const named = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--file');
+
+const VIEWPORTS = { wide: [1400, 900], tablet: [1024, 768], phone: [390, 844] };
+
+// --- making the output readable and stable ---------------------------------------------
+
+const sha8 = (s) => createHash('sha256').update(s).digest('hex').slice(0, 8);
+const squash = (s) => s.replace(/\s+/g, ' ').trim();
+
+/** The card's CSS, one rule per line. */
+const formatCss = (css) => squash(css).replace(/\s*([{};])\s*/g, '$1').replace(/}/g, '}\n').trim() + '\n';
+
+/** The card's HTML with the CSS replaced by its hash, one element per line. */
+function formatHtml(html) {
+  let css = '';
+  const body = html.replace(/<style>([\s\S]*?)<\/style>/, (m, c) => {
+    css = c;
+    return `<style>[styles.css.txt ${sha8(formatCss(c))}]</style>`;
+  });
+  const text = squash(body)
+    .replace(/>\s+</g, '><')
+    .replace(/<(?!\/)(?!(?:i|span|small|b|em|strong)\b)/g, '\n<')
+    .trim();
+  return { css, text: text + '\n' };
+}
+
+// --- running ----------------------------------------------------------------------------
+
+const MAP_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="400" height="300" fill="#24324a"/><path d="M40 40h200v120h120v100H40z" fill="#4b6a8f" stroke="#9fb7d6" stroke-width="4"/><circle cx="150" cy="120" r="12" fill="#fff"/></svg>`;
+
+async function testCard(browser, card) {
+  const fixture = (await import(pathToFileURL(join(HERE, 'fixtures', `${card}.mjs`)))).default;
+  const cardFile = files[card] || join(ROOT, 'dist', `${card}.js`);
+  if (!existsSync(cardFile)) throw new Error(`${cardFile} not found: run npm run build first`);
+  const page = await browser.newPage({ viewport: { width: VIEWPORTS.wide[0], height: VIEWPORTS.wide[1] } });
+  const problems = [];
+  page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+  page.on('console', (m) => m.type() === 'error' && problems.push(`console error: ${m.text()}`));
+  await page.route(`${ORIGIN}/**`, (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/harness.html') return route.fulfill({ contentType: 'text/html', body: readFileSync(join(HERE, 'harness.html')) });
+    if (path === '/card.js') return route.fulfill({ contentType: 'text/javascript', body: readFileSync(cardFile) });
+    if (path.startsWith('/api/image_proxy/')) return route.fulfill({ contentType: 'image/svg+xml', body: MAP_SVG });
+    return route.fulfill({ status: 404, body: '' });
+  });
+  await page.goto(`${ORIGIN}/harness.html`);
+
+  const snapDir = join(HERE, 'snapshots', card);
+  mkdirSync(snapDir, { recursive: true });
+  let failed = 0;
+  let cssSeen = null;
+
+  for (const sc of fixture.scenarios) {
+    const config = { type: `custom:${fixture.tag}`, ...(sc.config || {}) };
+    const html = await page.evaluate(([t, c, s]) => window.mount(t, c, s), [fixture.tag, config, sc.states]);
+    const { css, text } = formatHtml(html);
+    if (cssSeen == null) cssSeen = css;
+
+    const count = await page.evaluate(() => document.body.firstElementChild.shadowRoot.querySelectorAll('[data-a]').length);
+    const clicks = [];
+    for (let i = 0; i < count; i++) {
+      const r = await page.evaluate(([t, c, s, n]) => window.clickTest(t, c, s, n), [fixture.tag, config, sc.states, i]);
+      clicks.push(`[${i}] ${r.label}\n  tap 1: ${r.taps[0]}\n  tap 2: ${r.taps[1] || '-'}`);
+    }
+
+    const out = `# ${card} / ${sc.name}\n# ${sc.about || ''}\n\n## HTML\n${text}\n## Buttons\n${clicks.join('\n')}\n`;
+    const file = join(snapDir, `${sc.name}.txt`);
+    if (update || !existsSync(file)) writeFileSync(file, out);
+    else if (readFileSync(file, 'utf8') !== out) {
+      writeFileSync(file + '.new', out);
+      console.log(`  FAIL ${sc.name}: differs from the snapshot (see ${sc.name}.txt.new)`);
+      failed++;
+    }
+
+    if (shots) {
+      const outDir = join(HERE, 'out', card);
+      mkdirSync(outDir, { recursive: true });
+      for (const [vp, [w, h]] of Object.entries(VIEWPORTS)) {
+        await page.setViewportSize({ width: w, height: h });
+        await page.evaluate(([t, c, s]) => window.mount(t, c, s), [fixture.tag, config, sc.states]);
+        await page.waitForTimeout(150);
+        await page.screenshot({ path: join(outDir, `${sc.name}-${vp}.png`), fullPage: true, animations: 'disabled' });
+      }
+      await page.setViewportSize({ width: VIEWPORTS.wide[0], height: VIEWPORTS.wide[1] });
+    }
+  }
+
+  const cssFile = join(snapDir, 'styles.css.txt');
+  const cssOut = formatCss(cssSeen || '');
+  if (update || !existsSync(cssFile)) writeFileSync(cssFile, cssOut);
+  else if (readFileSync(cssFile, 'utf8') !== cssOut) {
+    writeFileSync(cssFile + '.new', cssOut);
+    console.log('  FAIL styles: CSS differs from the snapshot (see styles.css.txt.new)');
+    failed++;
+  }
+
+  problems.forEach((p) => console.log(`  FAIL ${p}`));
+  await page.close();
+  return failed + problems.length;
+}
+
+const available = readdirSync(join(HERE, 'fixtures')).filter((f) => f.endsWith('.mjs')).map((f) => f.slice(0, -4));
+const cards = named.length ? named : available;
+const browser = await chromium.launch();
+let failures = 0;
+for (const card of cards) {
+  console.log(`${card}${files[card] ? ` (${files[card]})` : ''}`);
+  const n = await testCard(browser, card);
+  console.log(n ? `  ${n} problem(s)` : update ? '  snapshots written' : '  ok');
+  failures += n;
+}
+await browser.close();
+process.exit(failures ? 1 : 0);

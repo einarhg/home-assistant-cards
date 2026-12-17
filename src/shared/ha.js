@@ -1,0 +1,29 @@
+// Reading Home Assistant state. None of these throw: a missing entity reads as 'unavailable'.
+
+/** The full state object of an entity, or undefined. */
+export const stateObj = (hass, id) => (hass && hass.states && id ? hass.states[id] : undefined);
+
+/** The state of an entity as a string, or 'unavailable' when the entity doesn't exist. */
+export const stateOf = (hass, id) => {
+  const s = stateObj(hass, id);
+  return s ? s.state : 'unavailable';
+};
+
+/** The state as a number, or null when it isn't one. */
+export const numberOf = (hass, id) => {
+  const v = parseFloat(stateOf(hass, id));
+  return Number.isFinite(v) ? v : null;
+};
+
+/** One attribute of an entity, or undefined. */
+export const attrOf = (hass, id, name) => {
+  const s = stateObj(hass, id);
+  return s && s.attributes ? s.attributes[name] : undefined;
+};
+
+/** True for the values HA uses for "no reading". */
+export const isMissing = (v) => v == null || v === '' || v === 'unavailable' || v === 'unknown';
+
+/** Opens HA's own details dialog for an entity. `el` is the card (the event must leave its shadow root). */
+export const openMoreInfo = (el, entityId) =>
+  el.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId }, bubbles: true, composed: true }));

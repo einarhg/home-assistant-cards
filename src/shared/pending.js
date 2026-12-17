@@ -1,0 +1,37 @@
+import { stateOf } from './ha.js';
+
+/**
+ * Remembers a value the user just picked (a select option, a switch) until HA reports it,
+ * so the control doesn't jump back while the device catches up. Gives up after `ms`.
+ * Lives only in the open page, for a few seconds; HA stays the source of truth.
+ */
+export class Pending {
+  constructor(ms = 6000) {
+    this.ms = ms;
+    this.items = {};
+  }
+
+  set(entityId, value) {
+    this.items[entityId] = { v: value, until: Date.now() + this.ms };
+  }
+
+  /** Forgets values that HA has confirmed or that timed out. Call this before reading. */
+  settle(hass) {
+    const now = Date.now();
+    Object.keys(this.items).forEach((id) => {
+      const item = this.items[id];
+      if (now > item.until || stateOf(hass, id) === item.v) delete this.items[id];
+    });
+  }
+
+  /** The value to show: the picked one while it is pending, else HA's state. */
+  value(hass, entityId) {
+    const item = this.items[entityId];
+    return item ? item.v : stateOf(hass, entityId);
+  }
+
+  /** Changes whenever the pending values change (part of a card's signature). */
+  key() {
+    return JSON.stringify(this.items);
+  }
+}

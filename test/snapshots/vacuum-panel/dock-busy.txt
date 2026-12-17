@@ -1,0 +1,254 @@
+# vacuum-panel / dock-busy
+# Mid-clean trip to the dock to wash the mop, 16% done. Night.
+
+## HTML
+<style>[styles.css.txt 6547032b]</style>
+<div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
+<div class="shade"></div>
+<div class="wrap">
+<div class="top">
+<div>
+<div class="h1">Robot vacuum</div>
+<div class="h2">Xiaomi Robot Vacuum 5 Pro</div></div>
+<div class="chips">
+<div class="chip live">
+<ha-icon icon="mdi:robot-vacuum"></ha-icon>Cleaning</div>
+<div class="chip ">
+<ha-icon icon="mdi:battery-charging"></ha-icon>95%</div>
+<div class="chip">
+<ha-icon icon="mdi:spray-bottle"></ha-icon>Mop attached</div>
+<div class="chip">
+<ha-icon icon="mdi:sleep"></ha-icon>Do not disturb</div></div></div>
+<div class="main">
+<div class="card">
+<div class="ttl"><span>
+<ha-icon icon="mdi:floor-plan"></ha-icon>Apartment map</span><span>tap to enlarge</span></div>
+<div class="map" data-a="zoom">
+<img src="http://cards.test/api/image_proxy/image.xiaomi_robot_vacuum_5_pro_live_map?token=test" alt="Vacuum map"></div></div>
+<div class="side">
+<div class="card hero">
+<svg class="bot on" viewBox="0 0 64 64" data-a="info" aria-label="Robot">
+<circle class="gl" cx="32" cy="34" r="30" fill="#38bdf8" opacity=".3"></circle>
+<g class="b">
+<circle cx="32" cy="32" r="22" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"></circle>
+<circle cx="32" cy="32" r="15" fill="#1e293b"></circle>
+<g class="br">
+<line x1="32" y1="32" x2="45.0" y2="32.0" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"></line>
+<line x1="32" y1="32" x2="25.5" y2="43.3" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"></line>
+<line x1="32" y1="32" x2="25.5" y2="20.7" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"></line></g>
+<circle cx="32" cy="32" r="4" fill="#38bdf8"></circle>
+<rect x="27" y="12" width="10" height="4" rx="2" fill="#64748b"></rect></g></svg>
+<div class="hs">
+<div class="st" style="color:#38bdf8">Dock busy · 16%</div>
+<div class="sm">Cleaning</div></div>
+<svg class="bat" viewBox="0 0 64 64" aria-label="Battery">
+<circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="6"></circle>
+<circle cx="32" cy="32" r="26" fill="none" stroke="#4ade80" stroke-width="6" stroke-linecap="round" stroke-dasharray="155.2 163.4" transform="rotate(-90 32 32)"></circle>
+<text x="32" y="33" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">95</text>
+<path d="M33 38 l-4 7 h4 l-2 6 l6 -9 h-4 l2 -4z" fill="#fde047"></path></svg></div>
+<div class="prim">
+<button class="pb pause" data-a="pause">
+<ha-icon icon="mdi:pause"></ha-icon>Pause</button>
+<button class="pb home" data-a="home">
+<ha-icon icon="mdi:home-import-outline"></ha-icon>Stop &amp; go home</button></div>
+<div class="grid2">
+<button class="abtn row" data-a="locate">
+<ha-icon icon="mdi:map-marker-question"></ha-icon>Find robot</button>
+<button class="abtn row" data-a="home">
+<ha-icon icon="mdi:home-import-outline"></ha-icon>Send home</button></div></div></div>
+<div class="lower">
+<div class="card">
+<div class="ttl"><span>
+<ha-icon icon="mdi:tune-variant"></ha-icon>How to clean</span></div>
+<div class="set">
+<div class="sl">
+<ha-icon icon="mdi:fan"></ha-icon>Suction</div>
+<div class="seg ">
+<button class="" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_mode" data-v="Silent" title="Silent">Silent</button>
+<button class="" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_mode" data-v="Basic" title="Basic">Basic</button>
+<button class="" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_mode" data-v="Strong" title="Strong">Strong</button>
+<button class="on" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_mode" data-v="Full Speed" title="Full Speed">Max</button></div></div>
+<div class="set">
+<div class="sl">
+<ha-icon icon="mdi:broom"></ha-icon>Mode</div>
+<div class="seg ">
+<button class="" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_sweep_mop_type" data-v="Sweep" title="Sweep">Vacuum</button>
+<button class="" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_sweep_mop_type" data-v="Mop" title="Mop">Mop</button>
+<button class="" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_sweep_mop_type" data-v="Sweep Mop" title="Sweep Mop">Both</button>
+<button class="on" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_sweep_mop_type" data-v="Sweep Before Mopping" title="Sweep Before Mopping">Vac → mop</button></div></div>
+<div class="set">
+<div class="sl">
+<ha-icon icon="mdi:map-marker-path"></ha-icon>Route</div>
+<div class="seg ">
+<button class="" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_sweep_route" data-v="Quick" title="Quick">Quick</button>
+<button class="on" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_sweep_route" data-v="Daily" title="Daily">Daily</button>
+<button class="" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_sweep_route" data-v="Careful" title="Careful">Careful</button></div></div>
+<div class="set">
+<div class="sl">
+<ha-icon icon="mdi:repeat"></ha-icon>Passes</div>
+<div class="seg ">
+<button class="on" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_clean_times" data-v="One Time" title="One Time">1×</button>
+<button class="" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_clean_times" data-v="Two Time" title="Two Time">2×</button>
+<button class="" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_clean_times" data-v="Three Time" title="Three Time">3×</button></div></div>
+<div class="set">
+<div class="sl">
+<ha-icon icon="mdi:water"></ha-icon>Mop water</div>
+<div class="seg ">
+<button class="" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_mop_water_output_level" data-v="Off" title="Off">Off</button>
+<button class="" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_mop_water_output_level" data-v="Level1" title="Level1">Low</button>
+<button class="" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_mop_water_output_level" data-v="Level2" title="Level2">Mid</button>
+<button class="on" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_mop_water_output_level" data-v="Level3" title="Level3">High</button></div></div>
+<div class="grid2 tg">
+<button class="abtn row on" data-a="tog" data-e="switch.xiaomi_ov21gl_39cb_carpet_boost">
+<ha-icon icon="mdi:rug"></ha-icon>Carpet boost</button>
+<button class="abtn row on" data-a="tog" data-e="switch.xiaomi_ov21gl_39cb_no_disturb">
+<ha-icon icon="mdi:sleep"></ha-icon>Do not disturb</button></div></div>
+<div class="card">
+<div class="ttl"><span>
+<ha-icon icon="mdi:home-roof"></ha-icon>Dock</span></div>
+<div class="grid3">
+<button class="abtn" data-a="press" data-e="button.xiaomi_ov21gl_39cb_start_mop_wash" data-n="Wash mop">
+<ha-icon icon="mdi:water-sync"></ha-icon>Wash mop</button>
+<button class="abtn" data-a="press" data-e="button.xiaomi_ov21gl_39cb_start_dry" data-n="Dry mop">
+<ha-icon icon="mdi:weather-windy"></ha-icon>Dry mop</button>
+<button class="abtn" data-a="press" data-e="button.xiaomi_ov21gl_39cb_start_dust_arrest" data-n="Empty bin">
+<ha-icon icon="mdi:delete-empty"></ha-icon>Empty bin</button></div>
+<div class="note">Mop pads attached · Charging</div></div>
+<div class="card">
+<div class="ttl"><span>
+<ha-icon icon="mdi:wrench"></ha-icon>Maintenance</span><span>Reset after replacing</span></div>
+<div class="part">
+<ha-icon icon="mdi:air-filter"></ha-icon>
+<div class="pi">
+<div class="pn"><span>Filter<small>108 h left</small></span><span>72%</span></div>
+<div class="bar"><i style="width:72%;background:#4ade80"></i></div></div>
+<button class="rs " data-a="reset" data-e="button.xiaomi_ov21gl_39cb_reset_filter_life" data-n="Filter">Reset</button></div>
+<div class="part">
+<ha-icon icon="mdi:spray-bottle"></ha-icon>
+<div class="pi">
+<div class="pn"><span>Mop pads</span><span>80%</span></div>
+<div class="bar"><i style="width:80%;background:#4ade80"></i></div></div>
+<button class="rs " data-a="reset" data-e="button.xiaomi_ov21gl_39cb_reset_mop_life" data-n="Mop pads">Reset</button></div>
+<div class="part">
+<ha-icon icon="mdi:sack"></ha-icon>
+<div class="pi">
+<div class="pn"><span>Dust bag</span><span>40%</span></div>
+<div class="bar"><i style="width:40%;background:#fbbf24"></i></div></div>
+<button class="rs " data-a="reset" data-e="button.xiaomi_ov21gl_39cb_reset_dust_bag_life" data-n="Dust bag">Reset</button></div>
+<div class="part">
+<ha-icon icon="mdi:broom"></ha-icon>
+<div class="pi">
+<div class="pn"><span>Main brush<small>247 h left</small></span><span>82%</span></div>
+<div class="bar"><i style="width:82%;background:#4ade80"></i></div></div>
+<button class="rs " data-a="reset" data-e="button.xiaomi_ov21gl_39cb_reset_brush_life" data-n="Main brush">Reset</button></div>
+<div class="part">
+<ha-icon icon="mdi:brush"></ha-icon>
+<div class="pi">
+<div class="pn"><span>Side brush<small>194 h left</small></span><span>97%</span></div>
+<div class="bar"><i style="width:97%;background:#4ade80"></i></div></div>
+<button class="rs " data-a="reset" data-e="miot:13:1" data-n="Side brush">Reset</button></div></div></div></div>
+<div class="toast"></div>
+
+## Buttons
+[0] data-a=zoom ""
+  tap 1: map enlarged
+  tap 2: map enlarged
+[1] data-a=info ""
+  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner
+  tap 2: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner
+[2] data-a=pause "Pause"
+  tap 1: call vacuum.pause {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; status "Pausing…"
+  tap 2: call vacuum.pause {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}
+[3] data-a=home "Stop & go home"
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; status "Heading home…"
+  tap 2: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}
+[4] data-a=locate "Find robot"
+  tap 1: call button.press {"entity_id":"button.xiaomi_ov21gl_39cb_identify"}; toast "Robot is saying hello"
+  tap 2: call button.press {"entity_id":"button.xiaomi_ov21gl_39cb_identify"}; toast "Robot is saying hello"
+[5] data-a=home "Send home"
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; status "Heading home…"
+  tap 2: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}
+[6] data-a=opt data-e=select.xiaomi_ov21gl_39cb_mode data-v=Silent "Silent"
+  tap 1: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_mode","option":"Silent"}; button class "on"
+  tap 2: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_mode","option":"Silent"}
+[7] data-a=opt data-e=select.xiaomi_ov21gl_39cb_mode data-v=Basic "Basic"
+  tap 1: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_mode","option":"Basic"}; button class "on"
+  tap 2: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_mode","option":"Basic"}
+[8] data-a=opt data-e=select.xiaomi_ov21gl_39cb_mode data-v=Strong "Strong"
+  tap 1: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_mode","option":"Strong"}; button class "on"
+  tap 2: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_mode","option":"Strong"}
+[9] data-a=opt data-e=select.xiaomi_ov21gl_39cb_mode data-v=Full Speed "Max"
+  tap 1: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_mode","option":"Full Speed"}
+  tap 2: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_mode","option":"Full Speed"}
+[10] data-a=opt data-e=select.xiaomi_ov21gl_39cb_sweep_mop_type data-v=Sweep "Vacuum"
+  tap 1: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_sweep_mop_type","option":"Sweep"}; button class "on"
+  tap 2: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_sweep_mop_type","option":"Sweep"}
+[11] data-a=opt data-e=select.xiaomi_ov21gl_39cb_sweep_mop_type data-v=Mop "Mop"
+  tap 1: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_sweep_mop_type","option":"Mop"}; button class "on"
+  tap 2: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_sweep_mop_type","option":"Mop"}
+[12] data-a=opt data-e=select.xiaomi_ov21gl_39cb_sweep_mop_type data-v=Sweep Mop "Both"
+  tap 1: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_sweep_mop_type","option":"Sweep Mop"}; button class "on"
+  tap 2: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_sweep_mop_type","option":"Sweep Mop"}
+[13] data-a=opt data-e=select.xiaomi_ov21gl_39cb_sweep_mop_type data-v=Sweep Before Mopping "Vac → mop"
+  tap 1: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_sweep_mop_type","option":"Sweep Before Mopping"}
+  tap 2: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_sweep_mop_type","option":"Sweep Before Mopping"}
+[14] data-a=opt data-e=select.xiaomi_ov21gl_39cb_sweep_route data-v=Quick "Quick"
+  tap 1: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_sweep_route","option":"Quick"}; button class "on"
+  tap 2: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_sweep_route","option":"Quick"}
+[15] data-a=opt data-e=select.xiaomi_ov21gl_39cb_sweep_route data-v=Daily "Daily"
+  tap 1: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_sweep_route","option":"Daily"}
+  tap 2: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_sweep_route","option":"Daily"}
+[16] data-a=opt data-e=select.xiaomi_ov21gl_39cb_sweep_route data-v=Careful "Careful"
+  tap 1: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_sweep_route","option":"Careful"}; button class "on"
+  tap 2: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_sweep_route","option":"Careful"}
+[17] data-a=opt data-e=select.xiaomi_ov21gl_39cb_clean_times data-v=One Time "1×"
+  tap 1: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_clean_times","option":"One Time"}
+  tap 2: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_clean_times","option":"One Time"}
+[18] data-a=opt data-e=select.xiaomi_ov21gl_39cb_clean_times data-v=Two Time "2×"
+  tap 1: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_clean_times","option":"Two Time"}; button class "on"
+  tap 2: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_clean_times","option":"Two Time"}
+[19] data-a=opt data-e=select.xiaomi_ov21gl_39cb_clean_times data-v=Three Time "3×"
+  tap 1: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_clean_times","option":"Three Time"}; button class "on"
+  tap 2: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_clean_times","option":"Three Time"}
+[20] data-a=opt data-e=select.xiaomi_ov21gl_39cb_mop_water_output_level data-v=Off "Off"
+  tap 1: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_mop_water_output_level","option":"Off"}; button class "on"
+  tap 2: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_mop_water_output_level","option":"Off"}
+[21] data-a=opt data-e=select.xiaomi_ov21gl_39cb_mop_water_output_level data-v=Level1 "Low"
+  tap 1: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_mop_water_output_level","option":"Level1"}; button class "on"
+  tap 2: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_mop_water_output_level","option":"Level1"}
+[22] data-a=opt data-e=select.xiaomi_ov21gl_39cb_mop_water_output_level data-v=Level2 "Mid"
+  tap 1: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_mop_water_output_level","option":"Level2"}; button class "on"
+  tap 2: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_mop_water_output_level","option":"Level2"}
+[23] data-a=opt data-e=select.xiaomi_ov21gl_39cb_mop_water_output_level data-v=Level3 "High"
+  tap 1: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_mop_water_output_level","option":"Level3"}
+  tap 2: call select.select_option {"entity_id":"select.xiaomi_ov21gl_39cb_mop_water_output_level","option":"Level3"}
+[24] data-a=tog data-e=switch.xiaomi_ov21gl_39cb_carpet_boost "Carpet boost"
+  tap 1: call switch.turn_off {"entity_id":"switch.xiaomi_ov21gl_39cb_carpet_boost"}; button class "abtn row "
+  tap 2: call switch.turn_off {"entity_id":"switch.xiaomi_ov21gl_39cb_carpet_boost"}
+[25] data-a=tog data-e=switch.xiaomi_ov21gl_39cb_no_disturb "Do not disturb"
+  tap 1: call switch.turn_off {"entity_id":"switch.xiaomi_ov21gl_39cb_no_disturb"}; button class "abtn row "
+  tap 2: call switch.turn_off {"entity_id":"switch.xiaomi_ov21gl_39cb_no_disturb"}
+[26] data-a=press data-e=button.xiaomi_ov21gl_39cb_start_mop_wash data-n=Wash mop "Wash mop"
+  tap 1: call button.press {"entity_id":"button.xiaomi_ov21gl_39cb_start_mop_wash"}; toast "Wash mop ✓"
+  tap 2: call button.press {"entity_id":"button.xiaomi_ov21gl_39cb_start_mop_wash"}; toast "Wash mop ✓"
+[27] data-a=press data-e=button.xiaomi_ov21gl_39cb_start_dry data-n=Dry mop "Dry mop"
+  tap 1: call button.press {"entity_id":"button.xiaomi_ov21gl_39cb_start_dry"}; toast "Dry mop ✓"
+  tap 2: call button.press {"entity_id":"button.xiaomi_ov21gl_39cb_start_dry"}; toast "Dry mop ✓"
+[28] data-a=press data-e=button.xiaomi_ov21gl_39cb_start_dust_arrest data-n=Empty bin "Empty bin"
+  tap 1: call button.press {"entity_id":"button.xiaomi_ov21gl_39cb_start_dust_arrest"}; toast "Empty bin ✓"
+  tap 2: call button.press {"entity_id":"button.xiaomi_ov21gl_39cb_start_dust_arrest"}; toast "Empty bin ✓"
+[29] data-a=reset data-e=button.xiaomi_ov21gl_39cb_reset_filter_life data-n=Filter "Reset"
+  tap 1: button text "Tap again"; button class "rs  arm"
+  tap 2: call button.press {"entity_id":"button.xiaomi_ov21gl_39cb_reset_filter_life"}; button text "Reset"; button class "rs  "
+[30] data-a=reset data-e=button.xiaomi_ov21gl_39cb_reset_mop_life data-n=Mop pads "Reset"
+  tap 1: button text "Tap again"; button class "rs  arm"
+  tap 2: call button.press {"entity_id":"button.xiaomi_ov21gl_39cb_reset_mop_life"}; button text "Reset"; button class "rs  "
+[31] data-a=reset data-e=button.xiaomi_ov21gl_39cb_reset_dust_bag_life data-n=Dust bag "Reset"
+  tap 1: button text "Tap again"; button class "rs  arm"
+  tap 2: call button.press {"entity_id":"button.xiaomi_ov21gl_39cb_reset_dust_bag_life"}; button text "Reset"; button class "rs  "
+[32] data-a=reset data-e=button.xiaomi_ov21gl_39cb_reset_brush_life data-n=Main brush "Reset"
+  tap 1: button text "Tap again"; button class "rs  arm"
+  tap 2: call button.press {"entity_id":"button.xiaomi_ov21gl_39cb_reset_brush_life"}; button text "Reset"; button class "rs  "
+[33] data-a=reset data-e=miot:13:1 data-n=Side brush "Reset"
+  tap 1: button text "Tap again"; button class "rs  arm"
+  tap 2: call xiaomi_miot.call_action {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner","siid":13,"aiid":1,"params":[]}; button text "Reset"; button class "rs  "

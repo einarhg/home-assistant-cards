@@ -1,0 +1,10 @@
+node_modules/
+dist/
+test/out/
+*.new
+
+# Old copies from before the project setup: kept on disk, not in git.
+backup/
+readable/
+source/
+_to_delete/

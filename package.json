@@ -1,0 +1,15 @@
+{
+  "name": "home-assistant-cards",
+  "private": true,
+  "type": "module",
+  "description": "Custom Home Assistant dashboard cards. Source in src/, build output in dist/ goes to /config/www/cards.",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test/run.mjs",
+    "test:update": "node test/run.mjs --update"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.63.0"
+  }
+}

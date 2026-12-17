@@ -1,0 +1,86 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>html,body{margin:0;background:#000}</style>
+<script>
+  // Stand-in for HA's <ha-icon>: a faint square of the icon's size, so layouts match HA's.
+  customElements.define('ha-icon', class extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({ mode: 'open' }).innerHTML =
+        '<style>:host{display:inline-block;width:var(--mdc-icon-size,24px);height:var(--mdc-icon-size,24px);border-radius:25%;background:currentColor;opacity:.35}</style>';
+    }
+  });
+
+  // A fake `hass` object: the states from the test fixture, and service calls recorded instead of sent.
+  window.calls = [];
+  window.events = [];
+  window.makeHass = (states) => ({
+    states,
+    callService: (domain, service, data) => { window.calls.push(`${domain}.${service} ${JSON.stringify(data)}`); return Promise.resolve(); },
+    callWS: () => Promise.resolve({}),
+    connection: { subscribeMessage: () => Promise.resolve(() => {}) },
+    hassUrl: (path) => location.origin + path,
+    locale: { language: 'en' },
+    language: 'en',
+    themes: { darkMode: true },
+  });
+  window.addEventListener('hass-more-info', (e) => window.events.push(`more-info ${e.detail.entityId}`));
+
+  const tick = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  // Puts a fresh card on the page.
+  window.mount = async (tag, config, states) => {
+    document.body.innerHTML = '';
+    window.calls = [];
+    window.events = [];
+    await customElements.whenDefined(tag);
+    const card = document.createElement(tag);
+    card.setConfig(config);
+    card.hass = window.makeHass(states);
+    document.body.appendChild(card);
+    await tick(30);
+    return card.shadowRoot.innerHTML;
+  };
+
+  const describe = (el) => {
+    const attrs = ['a', 'e', 'v', 'n'].filter((k) => el.dataset[k] != null).map((k) => `data-${k}=${el.dataset[k]}`).join(' ');
+    return `${attrs} "${el.textContent.replace(/\s+/g, ' ').trim()}"`;
+  };
+
+  // Mounts the card, clicks the index-th button (anything with data-a) twice, and says what happened each time.
+  window.clickTest = async (tag, config, states, index) => {
+    await mount(tag, config, states);
+    const root = document.body.firstElementChild.shadowRoot;
+    const label = describe(root.querySelectorAll('[data-a]')[index]);
+    const taps = [];
+    for (let n = 0; n < 2; n++) {
+      const el = root.querySelectorAll('[data-a]')[index];
+      if (!el) { taps.push('button gone'); break; }
+      const before = { text: el.textContent.replace(/\s+/g, ' ').trim(), cls: el.getAttribute('class'), status: (root.querySelector('.st') || {}).textContent };
+      window.calls = [];
+      window.events = [];
+      el.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
+      await tick(20);
+      const after = root.querySelectorAll('[data-a]')[index];
+      const out = [...window.calls.map((c) => `call ${c}`), ...window.events];
+      const toast = root.querySelector('.toast.on');
+      if (toast) out.push(`toast "${toast.textContent}"`);
+      const status = (root.querySelector('.st') || {}).textContent;
+      if (status !== before.status) out.push(`status "${status}"`);
+      if (after) {
+        const text = after.textContent.replace(/\s+/g, ' ').trim();
+        if (text !== before.text) out.push(`button text "${text}"`);
+        if (after.getAttribute('class') !== before.cls) out.push(`button class "${after.getAttribute('class')}"`);
+      }
+      if (root.querySelector('.zoom')) out.push('map enlarged');
+      taps.push(out.join('; ') || 'nothing');
+    }
+    return { label, taps };
+  };
+</script>
+<script type="module" src="/card.js"></script>
+</head>
+<body></body>
+</html>
