@@ -3,9 +3,6 @@
 
 import { VACUUM_PREFIX as P } from '../../shared/vacuum.js';
 
-/** Set by the 'Vacuum mop phase tracker' automation when the mop phase of a "vacuum, then mop" clean starts. */
-export const MOP_PHASE = 'input_boolean.vacuum_mop_phase';
-
 export const DEFAULTS = {
   name: 'Robot vacuum',
   vacuum: `vacuum.${P}robot_cleaner`,

@@ -17,6 +17,31 @@ export const VACUUM = {
   time: `sensor.${VACUUM_PREFIX}cleaning_time`,
 };
 
+/** Set by the 'Vacuum mop phase tracker' automation when the mop phase of a "vacuum, then mop" clean starts. */
+export const MOP_PHASE = 'input_boolean.vacuum_mop_phase';
+
+/**
+ * Words for the status sensor values that need explaining: the dock trips of a multitask clean,
+ * and vacuuming versus mopping. The robot always says "sweeping", so the job comes from the vacuum's
+ * vacuum.sweep_mop_type attribute (1 vacuum, 2 mop, 3 both, 4 vacuum then mop) and, for type 4,
+ * whether MOP_PHASE is on. Null for any other status.
+ */
+export function jobName(status, sweepMopType, mopPhaseOn) {
+  const q = String(status).toLowerCase();
+  if (/stationworking/.test(q)) return 'Dock busy';
+  if (/multitaskrecharge|breakcharging/.test(q)) return 'Recharging mid-clean';
+  if (q === 'gochargebreak') return 'Going to recharge';
+  if (q === 'go charging') return 'Going home';
+  if (q === 'washbreak') return 'Mop wash paused';
+  if (q === 'sweeping') {
+    if (sweepMopType === 2 || (sweepMopType === 4 && mopPhaseOn)) return 'Mopping';
+    if (sweepMopType === 3) return 'Vacuuming + mopping';
+    if (sweepMopType === 4) return 'Vacuuming, then mopping';
+    return 'Vacuuming';
+  }
+  return null;
+}
+
 /** Cleaning right now. Dock trips during a clean (mop wash, drying) don't count. */
 export const isCleaning = (hass, vacuumId, statusId) => {
   const vac = stateOf(hass, vacuumId);

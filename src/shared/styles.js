@@ -10,6 +10,13 @@ export const u = (n) => `calc(var(--u)*${n})`;
 /** On narrow or portrait screens the unit is a little bigger, so text stays readable. */
 export const portraitUnitCss = ':host{--u:clamp(3.4px,1.15vmin,7.2px)}';
 
+/** Sizes include padding and border. */
+export const boxSizingCss = '*{box-sizing:border-box}';
+
+/** Takes the browser's own look off `controls` (e.g. 'button'), so they look like the rest of the card. */
+export const controlResetCss = (controls = 'button') =>
+  `${controls}{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none;border:0;margin:0;padding:0;cursor:pointer;background:none}`;
+
 /**
  * Full-page card: host box, resets, sky background layers (.bg .shade) and the centred page column (.wrap).
  *   maxWidth    width of the page column in px
@@ -19,9 +26,9 @@ export const portraitUnitCss = ':host{--u:clamp(3.4px,1.15vmin,7.2px)}';
 export const pageCss = ({ maxWidth = 1500, controls = 'button', portraitAt = 760 } = {}) => `
   :host{display:block;position:relative;--u:clamp(3.4px,1vmin,7.2px);min-height:calc(100vh - var(--header-height,56px));color:#fff;background:#060b1c;overflow:hidden;
     font-family:var(--paper-font-body1_-_font-family,Roboto,-apple-system,sans-serif);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-  *{box-sizing:border-box}
+  ${boxSizingCss}
   ha-icon{--mdc-icon-size:${u(5)};display:inline-flex}
-  ${controls}{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none;border:0;margin:0;padding:0;cursor:pointer;background:none}
+  ${controlResetCss(controls)}
   .bg,.shade{position:absolute;top:0;left:0;right:0;bottom:0}
   .shade{background:linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.5))}
   .wrap{position:relative;max-width:${maxWidth}px;margin:0 auto;padding:${u(3)};display:flex;flex-direction:column;gap:${u(2.4)}}

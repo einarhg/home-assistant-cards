@@ -3,19 +3,15 @@
 import { attrOf, isMissing, numberOf, stateOf } from '../../shared/ha.js';
 import { humanize } from '../../shared/text.js';
 import { ALERT_RED, AMBER, BLUE, GREEN, VIOLET, levelColor } from '../../shared/colors.js';
-import { isCleaning } from '../../shared/vacuum.js';
-import { MOP_PHASE } from './config.js';
+import { MOP_PHASE, isCleaning, jobName } from '../../shared/vacuum.js';
 
 export const isPaused = (hass, c) => stateOf(hass, c.vacuum) === 'paused' || /pause/i.test(String(stateOf(hass, c.status)));
 
 /**
- * Friendly text for the robot's status sensor. Names the dock trips of a multitask clean,
- * and tells vacuuming from mopping: the robot always says "sweeping", so the mop phase
- * comes from MOP_PHASE.
+ * Friendly text for the robot's status sensor (jobName), with the dock's progress while it is busy.
  */
 export function describeStatus(hass, c, raw) {
-  const q = String(raw).toLowerCase();
-  if (/stationworking/.test(q)) {
+  if (/stationworking/.test(String(raw).toLowerCase())) {
     let progress = null;
     try {
       const bs = attrOf(hass, c.vacuum, 'base_station_working_status-2-18');
@@ -25,18 +21,7 @@ export function describeStatus(hass, c, raw) {
     }
     return `Dock busy${progress != null ? ` · ${progress}%` : ''}`;
   }
-  if (/multitaskrecharge|breakcharging/.test(q)) return 'Recharging mid-clean';
-  if (q === 'gochargebreak') return 'Going to recharge';
-  if (q === 'go charging') return 'Going home';
-  if (q === 'washbreak') return 'Mop wash paused';
-  if (q === 'sweeping') {
-    const type = Number(attrOf(hass, c.vacuum, 'vacuum.sweep_mop_type')); // 1 vacuum, 2 mop, 3 both, 4 vacuum then mop
-    if (type === 2 || (type === 4 && stateOf(hass, MOP_PHASE) === 'on')) return 'Mopping';
-    if (type === 3) return 'Vacuuming + mopping';
-    if (type === 4) return 'Vacuuming, then mopping';
-    return 'Vacuuming';
-  }
-  return humanize(raw);
+  return jobName(raw, Number(attrOf(hass, c.vacuum, 'vacuum.sweep_mop_type')), stateOf(hass, MOP_PHASE) === 'on') || humanize(raw);
 }
 
 /** The cleaning time sensor in minutes, whatever unit it reports. */

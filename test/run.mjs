@@ -13,12 +13,19 @@
 //                                        test another copy of a card (e.g. the one in www/cards)
 //
 // A fixture (test/fixtures/<card>.mjs) exports { tag, scenarios } and may add:
+//   files      the built files to load, in order, when the card needs more than dist/<card>.js
+//              (e.g. ['floorplan-panel', 'floorplan-panel-ui']); --file works for each of them
 //   controls   which elements to use (default '[data-a]'): buttons are clicked, lists get another
 //              option picked, sliders are moved, thermostat rings (class "hit") are dragged
+//   actions    more uses after those: { sel, how: 'hold' | 'slide' | 'click', wait } (see harness.html)
+//   dom        true: after each use, also record a fingerprint of the card's HTML
 //   time       a fixed clock for every scenario (ISO time); a scenario's own `time` wins
 //   timezone   the browser's time zone, e.g. 'Atlantic/Reykjavik'
 // and each scenario { name, about, states } may add: tag (for files with several cards), config,
-// time, and hass (extra parts of the fake hass object: entities, ws answers, subscribe messages).
+// time, hass (extra parts of the fake hass object: entities, devices, areas, config, ws answers,
+// subscribe messages), viewport ('wide', 'tablet' or 'phone' for the HTML and the uses),
+// controls and actions (instead of the fixture's), and prep (steps after mounting, before the
+// snapshot and before each use: { click: selector }, { hold: selector }, { wait: ms }).
 // When a scenario's CSS differs from styles.css.txt, its snapshot shows its own CSS.
 //
 // Needs Chromium for Playwright: npx playwright install chromium
@@ -77,8 +84,13 @@ const ART_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300
 
 async function testCard(browser, card) {
   const fixture = (await import(pathToFileURL(join(HERE, 'fixtures', `${card}.mjs`)))).default;
-  const cardFile = files[card] || join(ROOT, 'dist', `${card}.js`);
-  if (!existsSync(cardFile)) throw new Error(`${cardFile} not found: run npm run build first`);
+  const names = fixture.files || [card];
+  const cardFiles = Object.fromEntries(names.map((n) => [n, files[n] || join(ROOT, 'dist', `${n}.js`)]));
+  Object.values(cardFiles).forEach((f) => {
+    if (!existsSync(f)) throw new Error(`${f} not found: run npm run build first`);
+  });
+  // One file is served as /card.js; several are loaded in order by a /card.js that imports each.
+  const cardJs = () => (fixture.files ? names.map((n) => `import '/files/${n}.js';`).join('\n') : readFileSync(cardFiles[card]));
   const page = await browser.newPage({
     viewport: { width: VIEWPORTS.wide[0], height: VIEWPORTS.wide[1] },
     ...(fixture.timezone ? { timezoneId: fixture.timezone } : {}),
@@ -89,7 +101,9 @@ async function testCard(browser, card) {
   await page.route(`${ORIGIN}/**`, (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path === '/harness.html') return route.fulfill({ contentType: 'text/html', body: readFileSync(join(HERE, 'harness.html')) });
-    if (path === '/card.js') return route.fulfill({ contentType: 'text/javascript', body: readFileSync(cardFile) });
+    if (path === '/card.js') return route.fulfill({ contentType: 'text/javascript', body: cardJs() });
+    const file = path.match(/^\/files\/(.+)\.js$/);
+    if (file && cardFiles[file[1]]) return route.fulfill({ contentType: 'text/javascript', body: readFileSync(cardFiles[file[1]]) });
     if (path.startsWith('/api/image_proxy/')) return route.fulfill({ contentType: 'image/svg+xml', body: MAP_SVG });
     if (path.startsWith('/api/media_player_proxy/')) return route.fulfill({ contentType: 'image/svg+xml', body: ART_SVG });
     return route.fulfill({ status: 404, body: '' });
@@ -101,21 +115,31 @@ async function testCard(browser, card) {
   let failed = 0;
   let cssSeen = null;
 
-  const controls = fixture.controls || '[data-a]';
-
   for (const sc of fixture.scenarios) {
     const tag = sc.tag || fixture.tag;
     const config = { type: `custom:${tag}`, ...(sc.config || {}) };
     const extra = sc.hass || {};
+    const prep = sc.prep || [];
+    const controls = sc.controls || fixture.controls || '[data-a]';
+    const actions = sc.actions || fixture.actions || [];
+    const [vw, vh] = VIEWPORTS[sc.viewport || 'wide'];
+    await page.setViewportSize({ width: vw, height: vh });
     if (sc.time || fixture.time) await page.clock.setFixedTime(new Date(sc.time || fixture.time));
-    const html = await page.evaluate(([t, c, s, x]) => window.mount(t, c, s, x), [tag, config, sc.states, extra]);
+    const html = await page.evaluate(([t, c, s, x, p]) => window.mount(t, c, s, x, p), [tag, config, sc.states, extra, prep]);
     const { css, text } = formatHtml(html);
     if (cssSeen == null) cssSeen = css;
 
     const count = await page.evaluate((sel) => document.body.firstElementChild.shadowRoot.querySelectorAll(sel).length, controls);
+    const uses = [];
+    for (let i = 0; i < count; i++) uses.push([controls, i, {}]);
+    for (const a of actions) {
+      const n = await page.evaluate((sel) => document.body.firstElementChild.shadowRoot.querySelectorAll(sel).length, a.sel);
+      if (!n) throw new Error(`${card} / ${sc.name}: nothing matches action ${a.sel}`);
+      for (let i = 0; i < n; i++) uses.push([a.sel, i, { how: a.how === 'click' ? undefined : a.how, wait: a.wait }]);
+    }
     const clicks = [];
-    for (let i = 0; i < count; i++) {
-      const r = await page.evaluate(([t, c, s, n, sel, x]) => window.clickTest(t, c, s, n, sel, x), [tag, config, sc.states, i, controls, extra]);
+    for (const [i, [sel, n, opt]] of uses.entries()) {
+      const r = await page.evaluate(([t, c, s, k, q, x, p, o]) => window.clickTest(t, c, s, k, q, x, p, o), [tag, config, sc.states, n, sel, extra, prep, { ...opt, dom: !!fixture.dom }]);
       clicks.push(`[${i}] ${r.label}\n  tap 1: ${r.taps[0]}\n  tap 2: ${r.taps[1] || '-'}`);
     }
 
@@ -134,11 +158,10 @@ async function testCard(browser, card) {
       mkdirSync(outDir, { recursive: true });
       for (const [vp, [w, h]] of Object.entries(VIEWPORTS)) {
         await page.setViewportSize({ width: w, height: h });
-        await page.evaluate(([t, c, s, x]) => window.mount(t, c, s, x), [tag, config, sc.states, extra]);
+        await page.evaluate(([t, c, s, x, p]) => window.mount(t, c, s, x, p), [tag, config, sc.states, extra, prep]);
         await page.waitForTimeout(150);
         await page.screenshot({ path: join(outDir, `${sc.name}-${vp}.png`), fullPage: true, animations: 'disabled' });
       }
-      await page.setViewportSize({ width: VIEWPORTS.wide[0], height: VIEWPORTS.wide[1] });
     }
   }
 

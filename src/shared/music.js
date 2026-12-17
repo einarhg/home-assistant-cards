@@ -1,6 +1,6 @@
 // The music player: what a card needs to show and control a speaker (now playing, cover art,
-// buttons, volume) and to open the music library. Used by the fancy music card and the overview;
-// meant for the Living Room panel and the Home Map popup too.
+// buttons, volume), the Music Assistant players and library, and opening the music library.
+// Used by the fancy music card, the overview and the Home Map; meant for the Living Room panel too.
 
 import { attrOf, openMoreInfo, stateObj } from './ha.js';
 import { clamp } from './num.js';
@@ -26,16 +26,28 @@ export function readPlayer(hass, id) {
   };
 }
 
+/** The drawing inside each button icon (a 24×24 viewBox). Parts with class "f" are filled. */
+export const ICON_PATHS = {
+  prev: '<path class="f" d="M18 19 9 12l9-7v14Z"/><path d="M6 5v14"/>',
+  play: '<path class="f" d="M8.5 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L10 4.64a1 1 0 0 0-1.5.86Z"/>',
+  pause: '<rect class="f" x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect class="f" x="13.9" y="5" width="3.6" height="14" rx="1.2"/>',
+  next: '<path class="f" d="m6 5 9 7-9 7V5Z"/><path d="M18 5v14"/>',
+  muted: '<path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m16 9 6 6M22 9l-6 6"/>',
+  sound: '<path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+  shuffle: '<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
+  library: '<path d="M3 6h13M3 12h9M3 18h9M21 15V6"/><circle cx="18.5" cy="16.5" r="2.5"/>',
+};
+
 const svg = (body) => `<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
 
-/** Button icons (CSS: musicCss.icons). Parts with class "f" are filled. */
+/** Button icons (CSS: musicCss.icons). */
 export const ICONS = {
-  prev: svg('<path class="f" d="M18 19 9 12l9-7v14Z"/><path d="M6 5v14"/>'),
-  play: svg('<path class="f" d="M8.5 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L10 4.64a1 1 0 0 0-1.5.86Z"/>'),
-  pause: svg('<rect class="f" x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect class="f" x="13.9" y="5" width="3.6" height="14" rx="1.2"/>'),
-  next: svg('<path class="f" d="m6 5 9 7-9 7V5Z"/><path d="M18 5v14"/>'),
-  muted: svg('<path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m16 9 6 6M22 9l-6 6"/>'),
-  sound: svg('<path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'),
+  prev: svg(ICON_PATHS.prev),
+  play: svg(ICON_PATHS.play),
+  pause: svg(ICON_PATHS.pause),
+  next: svg(ICON_PATHS.next),
+  muted: svg(ICON_PATHS.muted),
+  sound: svg(ICON_PATHS.sound),
 };
 
 /** Bouncing equaliser bars shown while playing (CSS: musicCss.eqKeyframes, musicCss.eqBars, and the card's .eq box). */
@@ -56,6 +68,33 @@ export const toggleMute = (call, hass, id) => call('media_player', 'volume_mute'
 
 /** Sets the volume from a 0–100 slider value. */
 export const setVolume = (call, id, value) => call('media_player', 'volume_set', { entity_id: id, volume_level: clamp(parseInt(value, 10) / 100, 0, 1) });
+
+/** The Music Assistant config entry (its library service needs it). */
+export const MUSIC_ASSISTANT_ENTRY = '01KD4QN584MYS6CY90JPGQ9NBN';
+
+/** The Music Assistant players that are there now: not hidden, not unavailable. */
+export const musicAssistantPlayers = (hass) => {
+  const ents = hass.entities || {};
+  return Object.keys(hass.states).filter(
+    (id) => id.indexOf('media_player.') === 0 && ents[id] && ents[id].platform === 'music_assistant' && !ents[id].hidden && hass.states[id].state !== 'unavailable',
+  );
+};
+
+/** The library lists a card offers, and what each asks Music Assistant for. */
+export const LIBRARY_TABS = [
+  { key: 'playlist', name: 'Playlists', query: { media_type: 'playlist', order_by: 'last_played_desc' } },
+  { key: 'fav', name: 'Liked songs', query: { media_type: 'track', favorite: true, order_by: 'random' } },
+  { key: 'recent', name: 'Recent', query: { media_type: 'track', order_by: 'last_played_desc' } },
+];
+
+/** Fetches up to 40 items of a library list (a LIBRARY_TABS key; any other key means Recent). Resolves to the items. */
+export function fetchLibrary(hass, entry, tab) {
+  const list = LIBRARY_TABS.find((t) => t.key === tab) || LIBRARY_TABS[LIBRARY_TABS.length - 1];
+  const query = Object.assign({ config_entry_id: entry, limit: 40 }, list.query);
+  return hass
+    .callWS({ type: 'call_service', domain: 'music_assistant', service: 'get_library', service_data: query, return_response: true })
+    .then((r) => ((r && r.response) || {}).items || []);
+}
 
 /**
  * Opens the music library (the Living Room panel's <lr-music-browser>) in a window over the page.

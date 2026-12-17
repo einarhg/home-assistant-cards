@@ -10,24 +10,8 @@ import { u } from '../../shared/styles.js';
 import { cap, esc } from '../../shared/text.js';
 import { readVacuum, robotBody } from '../../shared/vacuum.js';
 import { opCode, secondsLeft, timeLeft } from '../../shared/washer.js';
+import { weatherIcon } from '../../shared/weather.js';
 
-const WEATHER_ICONS = {
-  'clear-night': 'mdi:weather-night',
-  cloudy: 'mdi:weather-cloudy',
-  exceptional: 'mdi:alert-circle-outline',
-  fog: 'mdi:weather-fog',
-  hail: 'mdi:weather-hail',
-  lightning: 'mdi:weather-lightning',
-  'lightning-rainy': 'mdi:weather-lightning-rainy',
-  partlycloudy: 'mdi:weather-partly-cloudy',
-  pouring: 'mdi:weather-pouring',
-  rainy: 'mdi:weather-rainy',
-  snowy: 'mdi:weather-snowy',
-  'snowy-rainy': 'mdi:weather-snowy-rainy',
-  sunny: 'mdi:weather-sunny',
-  windy: 'mdi:weather-windy',
-  'windy-variant': 'mdi:weather-windy-variant',
-};
 const WEATHER_NAMES = {
   'clear-night': 'Clear',
   cloudy: 'Cloudy',
@@ -45,7 +29,6 @@ const WEATHER_NAMES = {
   'windy-variant': 'Windy',
   exceptional: 'Exceptional',
 };
-const weatherIcon = (state) => WEATHER_ICONS[state] || 'mdi:weather-cloudy';
 
 /** Red banner while the smoke detector goes off. */
 export const alertSection = (hass, c) =>

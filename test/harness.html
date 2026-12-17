@@ -17,27 +17,46 @@
   customElements.define('lr-music-browser', class extends HTMLElement {});
 
   // A fake `hass` object: the states from the test fixture, and service calls recorded instead of sent.
-  // `extra` (a scenario's `hass`) may add: entities (the entity registry), ws (answers to callWS by
-  // message type), subscribe (a message sent once to subscribeMessage, by type).
+  // `extra` (a scenario's `hass`) may add: entities (the entity registry), devices, areas, config
+  // (e.g. latitude), ws (answers to callWS: by "domain.service type" or "domain.service" for
+  // call_service messages, else by message type), subscribe (a message sent once to subscribeMessage, by type).
+  // Calls from a card of an earlier mount (a timer that fires late) are not recorded.
   window.calls = [];
   window.events = [];
-  window.makeHass = (states, extra = {}) => ({
-    states,
-    callService: (domain, service, data) => { window.calls.push(`${domain}.${service} ${JSON.stringify(data)}`); return Promise.resolve(); },
-    callWS: (msg) => Promise.resolve((extra.ws || {})[msg.type] || {}),
-    connection: {
-      subscribeMessage: (cb, msg) => {
-        const reply = (extra.subscribe || {})[msg.type];
-        if (reply) setTimeout(() => cb(reply), 0);
-        return Promise.resolve(() => {});
+  window.mountNo = 0;
+  window.makeHass = (states, extra = {}) => {
+    const no = window.mountNo;
+    const ws = extra.ws || {};
+    const answer = (msg) => {
+      const sd = msg.service_data || {};
+      const keys = msg.type === 'call_service' ? [`${msg.domain}.${msg.service} ${sd.type || sd.media_type || ''}`.trim(), `${msg.domain}.${msg.service}`] : [];
+      const key = keys.concat(msg.type).find((k) => ws[k] != null);
+      return key ? ws[key] : {};
+    };
+    return {
+      states,
+      callService: (domain, service, data) => {
+        if (no === window.mountNo) window.calls.push(`${domain}.${service} ${JSON.stringify(data)}`);
+        return Promise.resolve();
       },
-    },
-    hassUrl: (path) => location.origin + path,
-    locale: { language: 'en' },
-    language: 'en',
-    themes: { darkMode: true },
-    ...(extra.entities ? { entities: extra.entities } : {}),
-  });
+      callWS: (msg) => Promise.resolve(answer(msg)),
+      connection: {
+        subscribeMessage: (cb, msg) => {
+          const reply = (extra.subscribe || {})[msg.type];
+          if (reply) setTimeout(() => cb(reply), 0);
+          return Promise.resolve(() => {});
+        },
+      },
+      hassUrl: (path) => location.origin + path,
+      locale: { language: 'en' },
+      language: 'en',
+      themes: { darkMode: true },
+      ...(extra.entities ? { entities: extra.entities } : {}),
+      ...(extra.devices ? { devices: extra.devices } : {}),
+      ...(extra.areas ? { areas: extra.areas } : {}),
+      ...(extra.config ? { config: extra.config } : {}),
+    };
+  };
   window.addEventListener('hass-more-info', (e) => window.events.push(`more-info ${e.detail.entityId}`));
   window.addEventListener('location-changed', () => window.events.push(`navigate ${location.pathname}`));
   // confirm() dialogs are recorded; the first is cancelled and the second accepted (see clickTest).
@@ -47,10 +66,20 @@
   };
 
   const tick = (ms) => new Promise((r) => setTimeout(r, ms));
+  // Two rendered frames.
+  const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  // Waits until the browser has laid the card out and told its ResizeObservers (cards that draw
+  // for their size do it then), or 2 s.
+  const laidOut = (el) => new Promise((r) => {
+    const ro = new ResizeObserver(() => { ro.disconnect(); r(); });
+    ro.observe(el);
+    setTimeout(r, 2000);
+  });
 
-  // Puts a fresh card on the page.
-  window.mount = async (tag, config, states, extra) => {
+  // Puts a fresh card on the page, then runs the scenario's `prep` steps (see run.mjs).
+  window.mount = async (tag, config, states, extra, prep) => {
     document.body.innerHTML = '';
+    window.mountNo++;
     window.calls = [];
     window.events = [];
     await customElements.whenDefined(tag);
@@ -58,8 +87,30 @@
     card.setConfig(config);
     card.hass = window.makeHass(states, extra);
     document.body.appendChild(card);
+    await laidOut(card);
+    await frames();
     await tick(30);
+    for (const step of prep || []) {
+      if (step.wait) await tick(step.wait);
+      const how = step.click ? 'click' : step.hold ? 'hold' : null;
+      if (!how) continue;
+      const el = card.shadowRoot.querySelector(step.click || step.hold);
+      if (!el) throw new Error(`prep: nothing matches ${step.click || step.hold}`);
+      await use(el, how);
+      await frames();
+      await tick(30);
+    }
+    window.calls = [];
+    window.events = [];
     return card.shadowRoot.innerHTML;
+  };
+
+  // A short fingerprint of the card's HTML without its CSS, so any change a tap makes shows up.
+  const fingerprint = (root) => {
+    const s = root.innerHTML.replace(/<style>[\s\S]*?<\/style>/, '');
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0;
+    return h.toString(16).padStart(8, '0');
   };
 
   // A control's label: its data attributes (a, e, v, n first), or its tag and class when it has none.
@@ -88,9 +139,31 @@
     fire('pointerup', at(0.75));
   };
 
+  // A pointer event at a point of an element (x, y: fractions of its box).
+  const point = (el, type, x, y) => {
+    const r = el.getBoundingClientRect();
+    el.dispatchEvent(new PointerEvent(type, { bubbles: true, composed: true, cancelable: true, pointerId: 1, isPrimary: true, clientX: r.left + r.width * x, clientY: r.top + r.height * y }));
+  };
+
   // Uses one control the way a person would: picks another option in a list, moves a slider,
-  // drags a ring, or clicks.
-  const use = (el) => {
+  // drags a ring, or clicks. `how` 'hold' presses for 650 ms and lets go; 'slide' presses at a
+  // third of its width, moves to two thirds and lets go. Both end with the click a browser sends.
+  const use = async (el, how = 'click') => {
+    if (how === 'hold') {
+      point(el, 'pointerdown', 0.5, 0.5);
+      await tick(650);
+      point(el, 'pointerup', 0.5, 0.5);
+      el.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
+      return 'held';
+    }
+    if (how === 'slide') {
+      point(el, 'pointerdown', 0.33, 0.5);
+      point(el, 'pointermove', 0.5, 0.5);
+      point(el, 'pointermove', 0.67, 0.5);
+      point(el, 'pointerup', 0.67, 0.5);
+      el.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
+      return 'slid';
+    }
     if (el.tagName === 'SELECT') {
       const opts = [...el.options].filter((o) => !o.disabled && !o.selected);
       const opt = opts[opts.length - 1];
@@ -114,11 +187,12 @@
   };
 
   // Mounts the card, uses the index-th control (`selector`, by default anything with data-a) twice,
-  // and says what happened each time.
-  window.clickTest = async (tag, config, states, index, selector = '[data-a]', extra) => {
-    await mount(tag, config, states, extra);
+  // and says what happened each time. `opt` may add: how ('hold' or 'slide', see use), wait (ms to
+  // wait after each use, for delayed calls), dom (add the HTML fingerprint after each use).
+  window.clickTest = async (tag, config, states, index, selector = '[data-a]', extra, prep, opt = {}) => {
+    await mount(tag, config, states, extra, prep);
     const root = document.body.firstElementChild.shadowRoot;
-    const label = describe(root.querySelectorAll(selector)[index]);
+    const label = (opt.how ? `${opt.how} ` : '') + describe(root.querySelectorAll(selector)[index]);
     const taps = [];
     for (let n = 0; n < 2; n++) {
       const el = root.querySelectorAll(selector)[index];
@@ -127,11 +201,12 @@
       window.calls = [];
       window.events = [];
       window.confirmAnswer = n === 1;
-      const how = use(el);
-      await tick(20);
+      const how = await use(el, opt.how);
+      await frames();
+      await tick(20 + (opt.wait || 0));
       const after = root.querySelectorAll(selector)[index];
       const out = [...(how ? [how] : []), ...window.calls.map((c) => `call ${c}`), ...window.events];
-      const toast = root.querySelector('.toast.on');
+      const toast = root.querySelector('.toast.on, .toast.show');
       if (toast) out.push(`toast "${toast.textContent}"`);
       const status = (root.querySelector('.st') || {}).textContent;
       if (status !== before.status) out.push(`status "${status}"`);
@@ -143,6 +218,7 @@
       if (root.querySelector('.zoom')) out.push('map enlarged');
       const lib = document.querySelectorAll('lr-music-browser');
       if (lib.length) out.push(`music library open (${lib.length}) for ${lib[0].entity}`);
+      if (opt.dom) out.push(`html ${fingerprint(root)}`);
       taps.push(out.join('; ') || 'nothing');
     }
     return { label, taps };
