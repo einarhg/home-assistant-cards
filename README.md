@@ -95,18 +95,45 @@ node test/run.mjs fancy-cards --update --shots --file fancy-cards=H:/www/cards/f
                        records snapshots from another copy (e.g. the live file before a move)
 node test/compare-shots.mjs test/out/fancy-cards.live test/out/fancy-cards
                        compares two sets of screenshots pixel by pixel
+npm run deploy         puts changed cards into HA (see below); -- --dry-run only shows what would change
 ```
 
 The tests need Chromium for Playwright once: `npx playwright install chromium`.
 
 ## Deploying a card
 
-1. `npm run build` and `npm test`.
-2. Copy `dist/<card>.js` to `H:\www\cards\`.
-3. Set the card's resource address (Settings > Dashboards > ⋮ > Resources) to the one the build printed,
-   `/local/cards/<card>.js?v=<version>`. The version changes with the file, so browsers fetch the new one.
-4. Hard refresh the dashboard (Ctrl+Shift+R; in the phone app pull down or restart the app).
-5. Commit in git and push to GitHub.
+Pushing to `main` deploys by itself (see Automatic deploys). By hand:
+
+1. `npm test` and `npm run build`.
+2. `npm run deploy` with `HA_TOKEN` set (PowerShell: `$env:HA_TOKEN = '...'`). It copies each card whose
+   file changed to `H:\www\cards\`, points its resource at the new `/local/cards/<card>.js?v=<version>`
+   (the version changes with the file, so browsers fetch the new one), and checks that HA serves it.
+   Cards that didn't change are left alone. `npm run deploy -- overview-panel` deploys one card.
+3. Hard refresh the dashboard (Ctrl+Shift+R; in the phone app pull down or restart the app).
+4. Commit in git and push to GitHub.
+
+Without the script: copy `dist/<card>.js` to `H:\www\cards\` and set the card's resource address
+(Settings > Dashboards > ⋮ > Resources) to the one the build printed.
+
+### Automatic deploys
+
+`.github/workflows/deploy.yml` runs on every push to `main` that touches the cards, tests or build:
+`npm test`, `npm run build`, `npm run deploy`. If a test fails, nothing is deployed. It runs on a
+self-hosted GitHub runner on the PC, because GitHub's own runners can't reach HA. The PC has to be on:
+a push made while it is off waits for it up to a day (after that, use "Run workflow"). The Actions tab on GitHub shows each run, and
+"Run workflow" there deploys by hand.
+
+Setup, once:
+1. In HA: your profile > Security > Long-lived access tokens > Create token.
+2. On GitHub, repo Settings > Secrets and variables > Actions: add the secret `HA_TOKEN` with that
+   token. Add the variable `HA_WWW` = `\\10.0.0.11\config\www\cards` (a Windows service can't see the
+   `H:` drive).
+3. Repo Settings > Actions > Runners > New self-hosted runner > Windows: run the commands it shows
+   in `C:\actions-runner`. When asked, say yes to running it as a service, under your own Windows
+   account (it needs your Samba login and the Playwright browser).
+
+The token can do anything in HA, and so can any code the runner runs: keep the repo private and the
+runner on this repo only.
 
 ## History and undo
 

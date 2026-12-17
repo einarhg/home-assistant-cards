@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node build.mjs",
     "test": "node test/run.mjs",
-    "test:update": "node test/run.mjs --update"
+    "test:update": "node test/run.mjs --update",
+    "deploy": "node deploy.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
