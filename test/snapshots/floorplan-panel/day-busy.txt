@@ -629,61 +629,61 @@
 <div class="rc-lg">
 <div class="rc-lr on" data-rl="0" style="--lc:255,161,40;--lp:50%" role="button" aria-label="Kitchen lights"><b></b><span class="rc-li">
 <ha-icon icon="mdi:silverware-fork-knife"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Kitchen</span><span class="rc-lf">
-<button class="rc-fx on" data-fx="0:0" style="--fc:255,161,40" title="Ceiling" aria-label="Ceiling off">
+<button class="rc-fx on" data-rfx="0:0" style="--fc:255,161,40" title="Ceiling" aria-label="Ceiling off">
 <ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></button>
-<button class="rc-fx on" data-fx="0:1" style="--fc:255,161,40" title="Table" aria-label="Table off">
+<button class="rc-fx on" data-rfx="0:1" style="--fc:255,161,40" title="Table" aria-label="Table off">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></button></span></span><span class="rc-lp">50%</span></div>
 <div class="rc-lr on" data-rl="1" style="--lc:255,189,86;--lp:54%" role="button" aria-label="Living room lights"><b></b><span class="rc-li">
 <ha-icon icon="mdi:sofa"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Living room</span><span class="rc-lf">
-<button class="rc-fx on" data-fx="1:0" style="--fc:255,189,86" title="Ceiling" aria-label="Ceiling off">
+<button class="rc-fx on" data-rfx="1:0" style="--fc:255,189,86" title="Ceiling" aria-label="Ceiling off">
 <ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></button>
-<button class="rc-fx on" data-fx="1:1" style="--fc:255,179,68" title="Tri" aria-label="Tri off">
+<button class="rc-fx on" data-rfx="1:1" style="--fc:255,179,68" title="Tri" aria-label="Tri off">
 <ha-icon icon="mdi:track-light"></ha-icon></button>
-<button class="rc-fx on" data-fx="1:2" style="--fc:255,147,40" title="Globe" aria-label="Globe off">
+<button class="rc-fx on" data-rfx="1:2" style="--fc:255,147,40" title="Globe" aria-label="Globe off">
 <ha-icon icon="mdi:globe-light"></ha-icon></button>
-<button class="rc-fx on" data-fx="1:3" style="--fc:255,138,18" title="Floor lamp" aria-label="Floor lamp off">
+<button class="rc-fx on" data-rfx="1:3" style="--fc:255,138,18" title="Floor lamp" aria-label="Floor lamp off">
 <ha-icon icon="mdi:floor-lamp"></ha-icon></button>
-<button class="rc-fx on" data-fx="1:4" style="--fc:255,138,17" title="TV backlight" aria-label="TV backlight off">
+<button class="rc-fx on" data-rfx="1:4" style="--fc:255,138,17" title="TV backlight" aria-label="TV backlight off">
 <ha-icon icon="mdi:television-ambient-light"></ha-icon></button>
-<button class="rc-fx on" data-fx="1:5" style="--fc:255,179,68" title="Lava lamp" aria-label="Lava lamp off">
+<button class="rc-fx on" data-rfx="1:5" style="--fc:255,179,68" title="Lava lamp" aria-label="Lava lamp off">
 <ha-icon icon="mdi:lava-lamp"></ha-icon></button></span></span><span class="rc-lp">54%</span></div>
 <div class="rc-lr on" data-rl="2" style="--lc:255,179,68;--lp:47%" role="button" aria-label="Hallway lights"><b></b><span class="rc-li">
 <ha-icon icon="mdi:shoe-print"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Hallway</span><span class="rc-lf">
-<button class="rc-fx on" data-fx="2:0" style="--fc:255,179,68" title="Hallway" aria-label="Hallway off">
+<button class="rc-fx on" data-rfx="2:0" style="--fc:255,179,68" title="Hallway" aria-label="Hallway off">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></button></span></span><span class="rc-lp">47%</span></div>
 <div class="rc-lr" data-rl="3" style="--lc:255,200,140;--lp:0%" role="button" aria-label="Entry lights"><b></b><span class="rc-li">
 <ha-icon icon="mdi:door"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Entry</span><span class="rc-lf">
-<button class="rc-fx" data-fx="3:0" title="Ceiling" aria-label="Ceiling on">
+<button class="rc-fx" data-rfx="3:0" title="Ceiling" aria-label="Ceiling on">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></button></span></span><span class="rc-lp">Off</span></div>
 <div class="rc-lr" data-rl="4" style="--lc:255,200,140;--lp:0%" role="button" aria-label="Bathroom lights"><b></b><span class="rc-li">
 <ha-icon icon="mdi:shower"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Bathroom</span><span class="rc-lf">
-<button class="rc-fx" data-fx="4:0" title="Ceiling" aria-label="Ceiling on">
+<button class="rc-fx" data-rfx="4:0" title="Ceiling" aria-label="Ceiling on">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></button>
-<button class="rc-fx" data-fx="4:1" title="Mirror" aria-label="Mirror on">
+<button class="rc-fx" data-rfx="4:1" title="Mirror" aria-label="Mirror on">
 <ha-icon icon="mdi:mirror"></ha-icon></button></span></span><span class="rc-lp">Off</span></div>
 <div class="rc-lr on" data-rl="5" style="--lc:80,120,255;--lp:100%" role="button" aria-label="Office lights"><b></b><span class="rc-li">
 <ha-icon icon="mdi:desk"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Office</span><span class="rc-lf">
-<button class="rc-fx" data-fx="5:0" title="Ceiling" aria-label="Ceiling on">
+<button class="rc-fx" data-rfx="5:0" title="Ceiling" aria-label="Ceiling on">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></button>
-<button class="rc-fx on" data-fx="5:1" style="--fc:80,120,255" title="Monitor" aria-label="Monitor off">
+<button class="rc-fx on" data-rfx="5:1" style="--fc:80,120,255" title="Monitor" aria-label="Monitor off">
 <ha-icon icon="mdi:monitor-shimmer"></ha-icon></button>
-<button class="rc-fx na" data-fx="5:2" title="Desk strip" aria-label="Desk strip on">
+<button class="rc-fx na" data-rfx="5:2" title="Desk strip" aria-label="Desk strip on">
 <ha-icon icon="mdi:led-strip-variant"></ha-icon></button>
-<button class="rc-fx" data-fx="5:3" title="Lamp" aria-label="Lamp on">
+<button class="rc-fx" data-rfx="5:3" title="Lamp" aria-label="Lamp on">
 <ha-icon icon="mdi:desk-lamp"></ha-icon></button></span></span><span class="rc-lp">100%</span></div>
 <div class="rc-lr on" data-rl="6" style="--lc:255,167,87;--lp:47%" role="button" aria-label="Bedroom lights"><b></b><span class="rc-li">
 <ha-icon icon="mdi:bed"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Bedroom</span><span class="rc-lf">
-<button class="rc-fx" data-fx="6:0" title="Ceiling" aria-label="Ceiling on">
+<button class="rc-fx" data-rfx="6:0" title="Ceiling" aria-label="Ceiling on">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></button>
-<button class="rc-fx" data-fx="6:1" title="Wall" aria-label="Wall on">
+<button class="rc-fx" data-rfx="6:1" title="Wall" aria-label="Wall on">
 <ha-icon icon="mdi:wall-sconce-flat"></ha-icon></button>
-<button class="rc-fx on" data-fx="6:2" style="--fc:255,167,87" title="Bed 1" aria-label="Bed 1 off">
+<button class="rc-fx on" data-rfx="6:2" style="--fc:255,167,87" title="Bed 1" aria-label="Bed 1 off">
 <ha-icon icon="mdi:lamp"></ha-icon></button>
-<button class="rc-fx on" data-fx="6:3" style="--fc:255,206,166" title="Bed 2" aria-label="Bed 2 off">
+<button class="rc-fx on" data-rfx="6:3" style="--fc:255,206,166" title="Bed 2" aria-label="Bed 2 off">
 <ha-icon icon="mdi:lamp"></ha-icon></button></span></span><span class="rc-lp">47%</span></div>
 <div class="rc-lr on" data-rl="8" style="--lc:255,200,97;--lp:1%" role="button" aria-label="Balcony lights"><b></b><span class="rc-li">
 <ha-icon icon="mdi:balcony"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Balcony</span><span class="rc-lf">
-<button class="rc-fx on" data-fx="8:0" style="--fc:255,200,97" title="String lights" aria-label="String lights off">
+<button class="rc-fx on" data-rfx="8:0" style="--fc:255,200,97" title="String lights" aria-label="String lights off">
 <ha-icon icon="mdi:string-lights"></ha-icon></button></span></span><span class="rc-lp">1%</span></div></div></div></div></div></div>
 <div class="banner">
 <ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>
@@ -699,22 +699,22 @@
 
 ## Buttons
 [0] data-dn= "Opening…"
-  tap 1: call script.turn_on {"entity_id":"script.open_downstairs_door"}; toast "Opening the downstairs door"; html 20f3220d
+  tap 1: call script.turn_on {"entity_id":"script.open_downstairs_door"}; toast "Opening the downstairs door"; html 65ecf30f
 [1] data-more=lock.aqara_smart_lock_u200_2 "Locked"
-  tap 1: call lock.unlock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Unlocking the front door"; html 27f76b34
+  tap 1: call lock.unlock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Unlocking the front door"; html 370609a2
 [2] data-room=7 "Laundry45 min left"
-  tap 1: html 2a261cfa
+  tap 1: html b2f3388c
 [3] data-more=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "Vacuuming + mopping"
-  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html d9bd4403
+  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html 1cb32269
 [4] data-act=spk "Play That Funky Music · Wild Cherry"
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html d9bd4403
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html 1cb32269
 [5] data-more=weather.forecast_home "1°SunnyWind 3 m/s N · 71% humidity"
-  tap 1: more-info weather.forecast_home; html d9bd4403
+  tap 1: more-info weather.forecast_home; html 1cb32269
 [6] data-vac=home "Send vacuum homeVacuuming + mopping · 64%"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum going home"; html fa4b7500
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum going home"; html 8979cfea
 [7] data-rl=5 "Office100%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_play_1"]}; toast "Office lights off"; html 557a8fe4
+  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_play_1"]}; toast "Office lights off"; html 51472eae
 [8] data-rl=6 "Bedroom47%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_color_spot_1","light.hue_color_spot_2"]}; toast "Bedroom lights off"; html 960b3410
+  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_color_spot_1","light.hue_color_spot_2"]}; toast "Bedroom lights off"; html b9214b0e
 [9] hold data-act=spk "Play That Funky Music · Wild Cherry"
-  tap 1: held; html 660f56e3
+  tap 1: held; html a6f5bf89

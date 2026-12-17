@@ -1519,7 +1519,7 @@ export class HomeMap extends BaseCard {
       'pointerdown',
       (ev) => {
         const b = up(ev.target, 'data-rl');
-        if (!b || up(ev.target, 'data-fx')) return;
+        if (!b || up(ev.target, 'data-rfx')) return;
         this._rowHeld = false;
         stop();
         this._rowPress = { b, x: ev.clientX, y: ev.clientY, id: ev.pointerId, d: false };
@@ -1584,10 +1584,10 @@ export class HomeMap extends BaseCard {
   _railClick(ev) {
     const sr = this.shadowRoot;
     const up = (attr) => closestWith(sr, ev.target, attr);
-    const fb = up('data-fx');
+    const fb = up('data-rfx');
     if (fb) {
       ev.stopPropagation();
-      const k = fb.getAttribute('data-fx').split(':');
+      const k = fb.getAttribute('data-rfx').split(':');
       this._toggleRailFixture(+k[0], +k[1]);
       return true;
     }

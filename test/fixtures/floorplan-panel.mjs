@@ -330,18 +330,20 @@ const alerts = states({
 const offline = Object.fromEntries(Object.entries(base).map(([id, st]) => [id, s('unavailable', { friendly_name: st.attributes.friendly_name })]));
 
 const SHEET = '#sheet [data-act],#sheet [data-roff]';
-// Long presses on the map: washer (laundry emptied), speaker (music popup), a light (its details).
+// Long presses on the map: washer (laundry emptied), speaker (music popup), a light (its details);
+// and a tap on a light on the map (turns it on or off).
 const MAP_HOLDS = [
   { sel: '#b-wash', how: 'hold' },
   { sel: '#spk', how: 'hold' },
   { sel: '#fx1-0', how: 'hold' },
+  { sel: '#fx1-0', how: 'click' },
 ];
 
 export default {
   tag: 'floorplan-panel-card',
   files: ['overview-panel', 'floorplan-panel'],
   controls:
-    '[data-act],[data-fx],[data-room],[data-more],[data-wash],[data-cover],[data-mu],[data-vac],[data-dn],[data-aoff],[data-rl],[data-alert],[data-roff],[data-seek],input',
+    '[data-act],[data-fx],[data-rfx],[data-room],[data-more],[data-wash],[data-cover],[data-mu],[data-vac],[data-dn],[data-aoff],[data-rl],[data-alert],[data-roff],[data-seek],input',
   actions: [...MAP_HOLDS, { sel: '[data-rl="1"]', how: 'hold' }, { sel: '[data-rl="0"]', how: 'slide' }],
   dom: true,
   time: '2026-12-17T04:15:00Z',

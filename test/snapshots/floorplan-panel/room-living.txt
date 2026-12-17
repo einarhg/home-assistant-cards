@@ -628,61 +628,61 @@
 <div class="rc-lg">
 <div class="rc-lr on" data-rl="0" style="--lc:255,161,40;--lp:50%" role="button" aria-label="Kitchen lights"><b></b><span class="rc-li">
 <ha-icon icon="mdi:silverware-fork-knife"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Kitchen</span><span class="rc-lf">
-<button class="rc-fx on" data-fx="0:0" style="--fc:255,161,40" title="Ceiling" aria-label="Ceiling off">
+<button class="rc-fx on" data-rfx="0:0" style="--fc:255,161,40" title="Ceiling" aria-label="Ceiling off">
 <ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></button>
-<button class="rc-fx on" data-fx="0:1" style="--fc:255,161,40" title="Table" aria-label="Table off">
+<button class="rc-fx on" data-rfx="0:1" style="--fc:255,161,40" title="Table" aria-label="Table off">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></button></span></span><span class="rc-lp">50%</span></div>
 <div class="rc-lr on" data-rl="1" style="--lc:255,189,86;--lp:54%" role="button" aria-label="Living room lights"><b></b><span class="rc-li">
 <ha-icon icon="mdi:sofa"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Living room</span><span class="rc-lf">
-<button class="rc-fx on" data-fx="1:0" style="--fc:255,189,86" title="Ceiling" aria-label="Ceiling off">
+<button class="rc-fx on" data-rfx="1:0" style="--fc:255,189,86" title="Ceiling" aria-label="Ceiling off">
 <ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></button>
-<button class="rc-fx on" data-fx="1:1" style="--fc:255,179,68" title="Tri" aria-label="Tri off">
+<button class="rc-fx on" data-rfx="1:1" style="--fc:255,179,68" title="Tri" aria-label="Tri off">
 <ha-icon icon="mdi:track-light"></ha-icon></button>
-<button class="rc-fx on" data-fx="1:2" style="--fc:255,147,40" title="Globe" aria-label="Globe off">
+<button class="rc-fx on" data-rfx="1:2" style="--fc:255,147,40" title="Globe" aria-label="Globe off">
 <ha-icon icon="mdi:globe-light"></ha-icon></button>
-<button class="rc-fx on" data-fx="1:3" style="--fc:255,138,18" title="Floor lamp" aria-label="Floor lamp off">
+<button class="rc-fx on" data-rfx="1:3" style="--fc:255,138,18" title="Floor lamp" aria-label="Floor lamp off">
 <ha-icon icon="mdi:floor-lamp"></ha-icon></button>
-<button class="rc-fx on" data-fx="1:4" style="--fc:255,138,17" title="TV backlight" aria-label="TV backlight off">
+<button class="rc-fx on" data-rfx="1:4" style="--fc:255,138,17" title="TV backlight" aria-label="TV backlight off">
 <ha-icon icon="mdi:television-ambient-light"></ha-icon></button>
-<button class="rc-fx on" data-fx="1:5" style="--fc:255,179,68" title="Lava lamp" aria-label="Lava lamp off">
+<button class="rc-fx on" data-rfx="1:5" style="--fc:255,179,68" title="Lava lamp" aria-label="Lava lamp off">
 <ha-icon icon="mdi:lava-lamp"></ha-icon></button></span></span><span class="rc-lp">54%</span></div>
 <div class="rc-lr on" data-rl="2" style="--lc:255,179,68;--lp:47%" role="button" aria-label="Hallway lights"><b></b><span class="rc-li">
 <ha-icon icon="mdi:shoe-print"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Hallway</span><span class="rc-lf">
-<button class="rc-fx on" data-fx="2:0" style="--fc:255,179,68" title="Hallway" aria-label="Hallway off">
+<button class="rc-fx on" data-rfx="2:0" style="--fc:255,179,68" title="Hallway" aria-label="Hallway off">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></button></span></span><span class="rc-lp">47%</span></div>
 <div class="rc-lr" data-rl="3" style="--lc:255,200,140;--lp:0%" role="button" aria-label="Entry lights"><b></b><span class="rc-li">
 <ha-icon icon="mdi:door"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Entry</span><span class="rc-lf">
-<button class="rc-fx" data-fx="3:0" title="Ceiling" aria-label="Ceiling on">
+<button class="rc-fx" data-rfx="3:0" title="Ceiling" aria-label="Ceiling on">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></button></span></span><span class="rc-lp">Off</span></div>
 <div class="rc-lr" data-rl="4" style="--lc:255,200,140;--lp:0%" role="button" aria-label="Bathroom lights"><b></b><span class="rc-li">
 <ha-icon icon="mdi:shower"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Bathroom</span><span class="rc-lf">
-<button class="rc-fx" data-fx="4:0" title="Ceiling" aria-label="Ceiling on">
+<button class="rc-fx" data-rfx="4:0" title="Ceiling" aria-label="Ceiling on">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></button>
-<button class="rc-fx" data-fx="4:1" title="Mirror" aria-label="Mirror on">
+<button class="rc-fx" data-rfx="4:1" title="Mirror" aria-label="Mirror on">
 <ha-icon icon="mdi:mirror"></ha-icon></button></span></span><span class="rc-lp">Off</span></div>
 <div class="rc-lr" data-rl="5" style="--lc:255,200,140;--lp:0%" role="button" aria-label="Office lights"><b></b><span class="rc-li">
 <ha-icon icon="mdi:desk"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Office</span><span class="rc-lf">
-<button class="rc-fx" data-fx="5:0" title="Ceiling" aria-label="Ceiling on">
+<button class="rc-fx" data-rfx="5:0" title="Ceiling" aria-label="Ceiling on">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></button>
-<button class="rc-fx" data-fx="5:1" title="Monitor" aria-label="Monitor on">
+<button class="rc-fx" data-rfx="5:1" title="Monitor" aria-label="Monitor on">
 <ha-icon icon="mdi:monitor-shimmer"></ha-icon></button>
-<button class="rc-fx na" data-fx="5:2" title="Desk strip" aria-label="Desk strip on">
+<button class="rc-fx na" data-rfx="5:2" title="Desk strip" aria-label="Desk strip on">
 <ha-icon icon="mdi:led-strip-variant"></ha-icon></button>
-<button class="rc-fx" data-fx="5:3" title="Lamp" aria-label="Lamp on">
+<button class="rc-fx" data-rfx="5:3" title="Lamp" aria-label="Lamp on">
 <ha-icon icon="mdi:desk-lamp"></ha-icon></button></span></span><span class="rc-lp">Off</span></div>
 <div class="rc-lr" data-rl="6" style="--lc:255,200,140;--lp:0%" role="button" aria-label="Bedroom lights"><b></b><span class="rc-li">
 <ha-icon icon="mdi:bed"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Bedroom</span><span class="rc-lf">
-<button class="rc-fx" data-fx="6:0" title="Ceiling" aria-label="Ceiling on">
+<button class="rc-fx" data-rfx="6:0" title="Ceiling" aria-label="Ceiling on">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></button>
-<button class="rc-fx" data-fx="6:1" title="Wall" aria-label="Wall on">
+<button class="rc-fx" data-rfx="6:1" title="Wall" aria-label="Wall on">
 <ha-icon icon="mdi:wall-sconce-flat"></ha-icon></button>
-<button class="rc-fx" data-fx="6:2" title="Bed 1" aria-label="Bed 1 on">
+<button class="rc-fx" data-rfx="6:2" title="Bed 1" aria-label="Bed 1 on">
 <ha-icon icon="mdi:lamp"></ha-icon></button>
-<button class="rc-fx" data-fx="6:3" title="Bed 2" aria-label="Bed 2 on">
+<button class="rc-fx" data-rfx="6:3" title="Bed 2" aria-label="Bed 2 on">
 <ha-icon icon="mdi:lamp"></ha-icon></button></span></span><span class="rc-lp">Off</span></div>
 <div class="rc-lr on" data-rl="8" style="--lc:255,200,97;--lp:1%" role="button" aria-label="Balcony lights"><b></b><span class="rc-li">
 <ha-icon icon="mdi:balcony"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Balcony</span><span class="rc-lf">
-<button class="rc-fx on" data-fx="8:0" style="--fc:255,200,97" title="String lights" aria-label="String lights off">
+<button class="rc-fx on" data-rfx="8:0" style="--fc:255,200,97" title="String lights" aria-label="String lights off">
 <ha-icon icon="mdi:string-lights"></ha-icon></button></span></span><span class="rc-lp">1%</span></div></div></div></div></div></div>
 <div class="banner">
 <ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>
@@ -771,60 +771,60 @@
 
 ## Buttons
 [0] data-act=close ""
-  tap 1: html b765172e
+  tap 1: html 6d4c80a8
 [1] data-act=temp data-d=-1 ""
-  tap 1: html f7f7edb6
+  tap 1: html 52941cc8
 [2] data-act=temp data-d=1 ""
-  tap 1: html 03226b6f
+  tap 1: html 340cff9d
 [3] data-act=mode data-m=heat "Heat"
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.living_room_thermostat","hvac_mode":"heat"}; html 84e47c50
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.living_room_thermostat","hvac_mode":"heat"}; html e516f21e
 [4] data-act=mode data-m=off "Off"
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.living_room_thermostat","hvac_mode":"off"}; html 84e47c50
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.living_room_thermostat","hvac_mode":"off"}; html e516f21e
 [5] data-roff=1 "All off"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7","light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2","light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3","light.hue_color_lamp_3","light.tv_backlight","light.lava_lamp"]}; toast "Living room lights off"; html f49fec8d
+  tap 1: call homeassistant.turn_off {"entity_id":["light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7","light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2","light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3","light.hue_color_lamp_3","light.tv_backlight","light.lava_lamp"]}; toast "Living room lights off"; html 96d80c13
 [6] data-act=tg data-k=1-0 ""
-  tap 1: call light.turn_off {"entity_id":["light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7"]}; html 84e47c50
+  tap 1: call light.turn_off {"entity_id":["light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7"]}; html e516f21e
 [7] data-act=tg data-k=1-1 ""
-  tap 1: call light.turn_off {"entity_id":["light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2"]}; html 84e47c50
+  tap 1: call light.turn_off {"entity_id":["light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2"]}; html e516f21e
 [8] data-act=tg data-k=1-2 ""
-  tap 1: call light.turn_off {"entity_id":["light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3"]}; html 84e47c50
+  tap 1: call light.turn_off {"entity_id":["light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3"]}; html e516f21e
 [9] data-act=tg data-k=1-3 ""
-  tap 1: call light.turn_off {"entity_id":["light.hue_color_lamp_3"]}; html 84e47c50
+  tap 1: call light.turn_off {"entity_id":["light.hue_color_lamp_3"]}; html e516f21e
 [10] data-act=tg data-k=1-4 ""
-  tap 1: call light.turn_off {"entity_id":["light.tv_backlight"]}; html 84e47c50
+  tap 1: call light.turn_off {"entity_id":["light.tv_backlight"]}; html e516f21e
 [11] data-act=tg data-k=1-5 ""
-  tap 1: call light.turn_off {"entity_id":["light.lava_lamp"]}; html 84e47c50
+  tap 1: call light.turn_off {"entity_id":["light.lava_lamp"]}; html e516f21e
 [12] data-n=Living room data-act=cleanroom data-id=8 "Clean"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner","siid":2,"aiid":16,"params":["8"]}; toast "Vacuum heading to living room"; html 00ecf641
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner","siid":2,"aiid":16,"params":["8"]}; toast "Vacuum heading to living room"; html 08330033
 [13] data-e=scene.living_room_chill_2 data-act=scene "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.living_room_chill_2"}; toast "Chill"; html f198cce9
+  tap 1: call scene.turn_on {"entity_id":"scene.living_room_chill_2"}; toast "Chill"; html 80cb793b
 [14] data-e=scene.living_room_concentrate data-act=scene "Concentrate"
-  tap 1: call scene.turn_on {"entity_id":"scene.living_room_concentrate"}; toast "Concentrate"; html b17ddc9b
+  tap 1: call scene.turn_on {"entity_id":"scene.living_room_concentrate"}; toast "Concentrate"; html a43bff99
 [15] data-e=scene.living_room_energize data-act=scene "Energize"
-  tap 1: call scene.turn_on {"entity_id":"scene.living_room_energize"}; toast "Energize"; html cb038c9c
+  tap 1: call scene.turn_on {"entity_id":"scene.living_room_energize"}; toast "Energize"; html cc224346
 [16] data-e=scene.living_room_natural_light data-act=scene "Natural light"
-  tap 1: call scene.turn_on {"entity_id":"scene.living_room_natural_light"}; toast "Natural light"; html 16f0c096
+  tap 1: call scene.turn_on {"entity_id":"scene.living_room_natural_light"}; toast "Natural light"; html f250b900
 [17] data-e=scene.living_room_nightlight data-act=scene "Nightlight"
-  tap 1: call scene.turn_on {"entity_id":"scene.living_room_nightlight"}; toast "Nightlight"; html 406d0617
+  tap 1: call scene.turn_on {"entity_id":"scene.living_room_nightlight"}; toast "Nightlight"; html a044b31d
 [18] data-e=scene.living_room_read data-act=scene "Read"
-  tap 1: call scene.turn_on {"entity_id":"scene.living_room_read"}; toast "Read"; html c2a5a20d
+  tap 1: call scene.turn_on {"entity_id":"scene.living_room_read"}; toast "Read"; html e9cddccb
 [19] data-e=scene.living_room_relax data-act=scene "Relax"
-  tap 1: call scene.turn_on {"entity_id":"scene.living_room_relax"}; toast "Relax"; html 9841aca1
+  tap 1: call scene.turn_on {"entity_id":"scene.living_room_relax"}; toast "Relax"; html 1c659feb
 [20] data-e=scene.living_room_rest data-act=scene "Rest"
-  tap 1: call scene.turn_on {"entity_id":"scene.living_room_rest"}; toast "Rest"; html 98e626a7
+  tap 1: call scene.turn_on {"entity_id":"scene.living_room_rest"}; toast "Rest"; html 047d7061
 [21] slide data-bar=1-0 ""
-  tap 1: slid; call light.turn_on {"entity_id":["light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7"],"brightness_pct":67}; button class "bar"; html 77b65103
+  tap 1: slid; call light.turn_on {"entity_id":["light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7"],"brightness_pct":67}; button class "bar"; html 36b0ce21
 [22] slide data-bar=1-1 ""
-  tap 1: slid; call light.turn_on {"entity_id":["light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2"],"brightness_pct":67}; button class "bar"; html 7e8f6541
+  tap 1: slid; call light.turn_on {"entity_id":["light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2"],"brightness_pct":67}; button class "bar"; html 18dd7d2f
 [23] slide data-bar=1-2 ""
-  tap 1: slid; call light.turn_on {"entity_id":["light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3"],"brightness_pct":67}; button class "bar"; html 06bfcc71
+  tap 1: slid; call light.turn_on {"entity_id":["light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3"],"brightness_pct":67}; button class "bar"; html e5a822e7
 [24] slide data-bar=1-3 ""
-  tap 1: slid; call light.turn_on {"entity_id":["light.hue_color_lamp_3"],"brightness_pct":67}; button class "bar"; html 9ff99449
+  tap 1: slid; call light.turn_on {"entity_id":["light.hue_color_lamp_3"],"brightness_pct":67}; button class "bar"; html c8c9d35f
 [25] slide data-bar=1-4 ""
-  tap 1: slid; call light.turn_on {"entity_id":["light.tv_backlight"],"brightness_pct":67}; button class "bar"; html 3b65cca1
+  tap 1: slid; call light.turn_on {"entity_id":["light.tv_backlight"],"brightness_pct":67}; button class "bar"; html 5109b377
 [26] slide data-bar=1-5 ""
-  tap 1: slid; call light.turn_on {"entity_id":["light.lava_lamp"],"brightness_pct":67}; button class "bar"; html 12400511
+  tap 1: slid; call light.turn_on {"entity_id":["light.lava_lamp"],"brightness_pct":67}; button class "bar"; html 65682a0f
 [27] data-act=temp data-d=-1 ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.living_room_thermostat","temperature":21.5}; html f7f7edb6
+  tap 1: call climate.set_temperature {"entity_id":"climate.living_room_thermostat","temperature":21.5}; html 52941cc8
 [28] data-act=temp data-d=1 ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.living_room_thermostat","temperature":22.5}; html 03226b6f
+  tap 1: call climate.set_temperature {"entity_id":"climate.living_room_thermostat","temperature":22.5}; html 340cff9d

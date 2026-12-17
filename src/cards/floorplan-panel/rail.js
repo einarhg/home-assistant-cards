@@ -98,7 +98,7 @@ export function lightsCardHtml(rooms, fixtureState, level) {
             if (!rgb) rgb = q.rgb;
           }
           const fc = q.on && q.rgb ? ` style="--fc:${q.rgb.join(',')}"` : '';
-          return `<button class="rc-fx${q.on ? ' on' : ''}${q.na ? ' na' : ''}" data-fx="${ri}:${r.fixtures.indexOf(f)}"${fc} title="${esc(f.name)}" aria-label="${esc(f.name)} ${q.on ? 'off' : 'on'}"><ha-icon icon="${esc(f.icon || 'mdi:lightbulb')}"></ha-icon></button>`;
+          return `<button class="rc-fx${q.on ? ' on' : ''}${q.na ? ' na' : ''}" data-rfx="${ri}:${r.fixtures.indexOf(f)}"${fc} title="${esc(f.name)}" aria-label="${esc(f.name)} ${q.on ? 'off' : 'on'}"><ha-icon icon="${esc(f.icon || 'mdi:lightbulb')}"></ha-icon></button>`;
         })
         .join('');
       total += n;
