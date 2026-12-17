@@ -15,6 +15,6 @@
 //   config.js            rooms, fixtures and default entities
 
 import { defineCard } from '../../shared/base-card.js';
-import { FloorplanPanelCard } from './dashboard.js';
+import { HomeMap } from './card.js';
 
-defineCard('floorplan-panel-card', FloorplanPanelCard, { name: 'Floor plan panel', description: 'Live apartment floor plan with lights, heat, doors and room controls' });
+defineCard('floorplan-panel-card', HomeMap, { name: 'Floor plan panel', description: 'Live apartment floor plan with lights, heat, doors and room controls' });
