@@ -23,8 +23,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: npm ci
       - run: npx playwright install chromium
+      - run: npm run build # the tests load the built files
       - run: npm test
-      - run: npm run build
       - run: npm run deploy
         env:
           HA_TOKEN: ${{ secrets.HA_TOKEN }}

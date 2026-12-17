@@ -134,7 +134,7 @@ Without the script: copy `dist/<card>.js` to `H:\www\cards\` and set the card's 
 ### Automatic deploys
 
 `.github/workflows/deploy.yml` runs on every push to `main` that touches the cards, tests or build:
-`npm test`, `npm run build`, `npm run deploy`. If a test fails, nothing is deployed. It runs on a
+`npm run build`, `npm test`, `npm run deploy`. If a test fails, nothing is deployed. It runs on a
 self-hosted GitHub runner on the PC, because GitHub's own runners can't reach HA. The PC has to be on:
 a push made while it is off waits for it up to a day (after that, use "Run workflow"). The Actions tab on GitHub shows each run, and
 "Run workflow" there deploys by hand.

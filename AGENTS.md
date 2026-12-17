@@ -19,7 +19,7 @@ Custom Home Assistant dashboard cards, built from `src/` into single files that 
    changes in `git diff` and make sure every change is intended.
 3. Commit (end the message with the `Co-Authored-By` line your tool asks for) and push to `main`.
 4. A push to `main` that touches cards, tests or the build deploys by itself (GitHub workflow on a
-   self-hosted runner on the PC: test, build, `npm run deploy`). By hand: `npm run build`, then
+   self-hosted runner on the PC: build, test, `npm run deploy`). By hand: `npm run build`, then
    `npm run deploy` with `HA_TOKEN` set; `npm run deploy -- --dry-run` changes nothing.
 5. Check the dashboard in a browser after a deploy: the new `?v=` script loads, the card renders,
    no new console errors.
