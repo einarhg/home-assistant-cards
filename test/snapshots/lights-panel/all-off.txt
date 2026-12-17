@@ -2,7 +2,7 @@
 # Every light off, daytime.
 
 ## HTML
-<style>[styles.css.txt db9d758c]</style>
+<style>[styles.css.txt b1e57794]</style>
 <div class="bg" style="background: linear-gradient(rgb(29, 63, 114), rgb(74, 134, 196));"></div>
 <div class="shade"></div>
 <div class="wrap">

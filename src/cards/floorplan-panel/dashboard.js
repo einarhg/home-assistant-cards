@@ -534,7 +534,7 @@ export class FloorplanPanelCard extends FloorplanPanelBase {
         this._headDraw();
       }, 8000);
     const dnb = sr.getElementById('dnb');
-    if (dnb && !this._dnArm) {
+    if (dnb) {
       const run = this._st(c.downstairs || DOWNSTAIRS) === 'on';
       dnb.classList.toggle('run', run);
       this._set('dn-t', run ? 'Opening…' : 'Open downstairs');
@@ -850,7 +850,7 @@ export class FloorplanPanelCard extends FloorplanPanelBase {
     const lk = up('data-more');
     if (lk && lk.classList.contains('lk') && lk.getAttribute('data-more') === this._c.lock) {
       ev.stopPropagation();
-      this._lockTap(lk);
+      this._lockTap();
       return true;
     }
     const sk = up('data-seek');
@@ -878,19 +878,11 @@ export class FloorplanPanelCard extends FloorplanPanelBase {
   }
 
   /** Lock pill: one tap locks or unlocks. */
-  _lockTap(el) {
+  _lockTap() {
     const id = this._c.lock;
-    const st = this._st(id);
-    clearTimeout(this._lkT);
-    if (st !== 'locked') {
-      this._lkArm = false;
-      el.classList.remove('arm');
-      this._hass.callService('lock', 'lock', { entity_id: id });
-      this._toast('Locking the front door');
-      return;
-    }
-    this._hass.callService('lock', 'unlock', { entity_id: id });
-    this._toast('Unlocking the front door');
+    const locked = this._st(id) === 'locked';
+    this._hass.callService('lock', locked ? 'unlock' : 'lock', { entity_id: id });
+    this._toast(locked ? 'Unlocking the front door' : 'Locking the front door');
   }
 
   /** Music card: progress bar and times, from the player's position in HA. Ticks once a second; tap the bar to jump. */

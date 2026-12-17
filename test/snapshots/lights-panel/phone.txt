@@ -2,7 +2,7 @@
 # Phone (portrait).
 
 ## HTML
-<style>[styles.css.txt db9d758c]</style>
+<style>[styles.css.txt b1e57794]</style>
 <div class="bg" style="background: linear-gradient(rgb(20, 27, 61), rgb(106, 58, 98));"></div>
 <div class="shade"></div>
 <div class="wrap">

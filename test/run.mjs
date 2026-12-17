@@ -8,7 +8,6 @@
 //   node test/run.mjs                    test every card, side by side (builds come from dist/, so run the build first)
 //   node test/run.mjs vacuum-panel       only this card
 //   node test/run.mjs --update           accept the current output as the new snapshots
-//   node test/run.mjs --shots            also save screenshots to test/out/<card>/
 //   node test/run.mjs --file vacuum-panel=/path/to/vacuum-panel.js
 //                                        test another copy of a card (e.g. the one in www/cards)
 //
@@ -44,7 +43,6 @@ const ORIGIN = 'http://cards.test';
 
 const args = process.argv.slice(2);
 const update = args.includes('--update');
-const shots = args.includes('--shots');
 const files = {};
 args.forEach((a, i) => {
   if (a === '--file') {
@@ -160,24 +158,6 @@ async function testCard(browser, card, log) {
       failed++;
     }
 
-    if (shots) {
-      const outDir = join(HERE, 'out', card);
-      mkdirSync(outDir, { recursive: true });
-      for (const [vp, [w, h]] of Object.entries(VIEWPORTS)) {
-        await page.setViewportSize({ width: w, height: h });
-        await page.evaluate(([t, c, s, x, p]) => window.mount(t, c, s, x, p), [tag, config, sc.states, extra, prep]);
-        await page.waitForTimeout(150);
-        // Let transitions end first (a panel sliding in over a blur), so the picture shows the page at rest.
-        await page.evaluate(() => {
-          const running = document.body.firstElementChild.shadowRoot
-            .getAnimations()
-            .filter((a) => a.effect && a.effect.getComputedTiming().iterations !== Infinity)
-            .map((a) => a.finished.catch(() => {}));
-          return Promise.race([Promise.all(running), new Promise((r) => setTimeout(r, 2000))]);
-        });
-        await page.screenshot({ path: join(outDir, `${sc.name}-${vp}.png`), fullPage: true, animations: 'disabled' });
-      }
-    }
   }
 
   const cssFile = join(snapDir, 'styles.css.txt');
@@ -196,10 +176,7 @@ async function testCard(browser, card, log) {
 
 const available = readdirSync(join(HERE, 'fixtures')).filter((f) => f.endsWith('.mjs')).map((f) => f.slice(0, -4));
 const cards = named.length ? named : available;
-// Screenshots use software rendering with every compositor stage run before drawing: with the GPU, blurred
-// layers (glows, glass panels) come out a few pixels different from run to run.
-const STEADY_PIXELS = ['--disable-gpu', '--disable-gpu-compositing', '--disable-gpu-rasterization', '--run-all-compositor-stages-before-draw', '--disable-partial-raster', '--disable-checker-imaging', '--force-color-profile=srgb'];
-const browser = await chromium.launch(shots ? { args: STEADY_PIXELS } : {});
+const browser = await chromium.launch();
 // The cards run side by side, each in its own page; each card's lines are printed together, in order.
 const runs = cards.map(async (card) => {
   const lines = [`${card}${files[card] ? ` (${files[card]})` : ''}`];

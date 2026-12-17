@@ -24,5 +24,5 @@ export const UI_CSS = [
   '.h-off{font:inherit;font-size:calc(var(--u)*1.4);font-weight:600;letter-spacing:0;text-transform:none;color:inherit;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:calc(var(--u)*.45) calc(var(--u)*1.4);cursor:pointer;transition:opacity .3s}',
   '.h-off:active{scale:.94}.h-off.none{opacity:.4}',
   '.mp{display:flex;flex-direction:column;gap:calc(var(--u)*.55)}.mp.off{visibility:hidden}.mp-bar{position:relative;height:calc(var(--u)*.6);border-radius:calc(var(--u)*.3);background:rgba(255,255,255,.14);cursor:pointer}.mp-bar:before{content:"";position:absolute;left:0;right:0;top:calc(var(--u)*-1.2);bottom:calc(var(--u)*-1.2)}.mp-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:inherit;background:#7dd3fc;width:0;transition:width 1s linear}.mp-t{display:flex;justify-content:space-between;font-size:calc(var(--u)*1.25);opacity:.6;font-variant-numeric:tabular-nums}',
-  ':host(.v2) .chip.lk{cursor:pointer;transition:background .3s,border-color .3s}:host(.v2) .chip.lk:active{scale:.95}:host(.v2) .chip.lk.arm{background:rgba(245,182,110,.3);border-color:rgba(245,182,110,.75);color:#ffe2bf}',
+  ':host(.v2) .chip.lk{cursor:pointer;transition:background .3s,border-color .3s}:host(.v2) .chip.lk:active{scale:.95}',
 ].join('');

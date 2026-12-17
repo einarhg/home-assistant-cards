@@ -8,9 +8,6 @@ button,select{font-family:inherit;color:inherit;-webkit-appearance:none;appearan
 @media (max-width:760px),(orientation:portrait){:host{--u:clamp(3.4px,1.15vmin,7.2px)}
 }
 .card{position:relative;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:calc(var(--u)*3.4);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:calc(var(--u)*2.4);min-width:0}
-.ttl{display:flex;align-items:center;justify-content:space-between;font-size:calc(var(--u)*3.2);opacity:.85;margin-bottom:calc(var(--u)*1.8)}
-.ttl span{display:flex;align-items:center;gap:calc(var(--u)*1.2)}
-.ttl ha-icon{--mdc-icon-size:calc(var(--u)*4.4)}
 .toast{position:fixed;left:50%;bottom:calc(var(--u)*5);transform:translateX(-50%);z-index:11;padding:calc(var(--u)*2.2) calc(var(--u)*4.4);border-radius:calc(var(--u)*6);background:rgba(255,255,255,.96);color:#111;font-weight:600;font-size:calc(var(--u)*3.4);opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;box-shadow:0 calc(var(--u)*1) calc(var(--u)*4) rgba(0,0,0,.4)}
 .toast.on{opacity:1}
 .toast{z-index:30}

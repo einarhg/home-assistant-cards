@@ -144,7 +144,6 @@ export const CSS = [
   ':host(.v2) .clock .t{font-weight:600}',
   ':host(.v2) .clock .d{text-transform:none;letter-spacing:0;font-size:calc(var(--u)*1.8)}',
   ':host(.v2) #gnb{background:#e9eef8;color:#10162a}',
-  ':host(.v2) #gnb.arm{background:rgba(129,140,248,.85);color:#fff}',
   ':host(.v2.isport) .sum,:host(.v2.isport) .hsep,:host(.v2.isport) .chip.al .tx{display:none}',
   ':host(.v2:not(.isport)) .side{display:flex;flex:0 0 calc(var(--u)*40);flex-direction:column;gap:calc(var(--u)*1.2);min-height:0}',
   '.rc{flex:0 0 auto;border-radius:calc(var(--u)*3);padding:calc(var(--u)*1.6) calc(var(--u)*2);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:calc(var(--u)*1.3);min-height:0}',
@@ -157,7 +156,6 @@ export const CSS = [
   '.chip.dn{display:none}',
   ':host(.v2) .chip.dn{display:flex;font:inherit;color:inherit;cursor:pointer;transition:background .3s,border-color .3s}',
   ':host(.v2) .chip.dn:active{scale:.95}',
-  ':host(.v2) .chip.dn.arm{background:rgba(245,182,110,.3);border-color:rgba(245,182,110,.75);color:#ffe2bf}',
   ':host(.v2) .chip.dn.run{background:rgba(125,211,252,.28);border-color:rgba(125,211,252,.8);color:#e0f5ff}',
   // Weather card and phone layout
   '#rc-wx{overflow:hidden}',
@@ -216,7 +214,6 @@ export const CSS = [
   '.rc .rc-btn{height:calc(var(--u)*4.6);padding:0 calc(var(--u)*1.7);border-radius:calc(var(--u)*2.3);background:rgba(255,255,255,.1);font-size:calc(var(--u)*1.6);font-weight:600;white-space:nowrap;flex:0 0 auto}',
   '.rc .rc-btn.sm{height:calc(var(--u)*3.8);font-size:calc(var(--u)*1.45)}',
   '.rc .rc-btn.on{background:rgba(255,170,90,.45)}',
-  '.rc .rc-btn.arm{background:rgba(255,140,60,.55)}',
   '.rc-h.sm{font-size:calc(var(--u)*1.7)}',
   '.rc .rc-btn.xs{height:calc(var(--u)*3.2);padding:0 calc(var(--u)*1.3);font-size:calc(var(--u)*1.3)}',
   // Firefox: no backdrop blur
@@ -333,7 +330,6 @@ export const CSS = [
   '.over>.vdot{pointer-events:none}',
   '.hbtn{flex:0 0 auto;height:calc(var(--u)*6.6);min-width:calc(var(--u)*6.6);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1);padding:0 calc(var(--u)*1.8);border-radius:calc(var(--u)*3.3);background:rgba(255,255,255,.1);font-size:calc(var(--u)*2);font-weight:500;transition:background .3s}',
   '.hbtn ha-icon{--mdc-icon-size:calc(var(--u)*3.2)}',
-  '.hbtn.arm{background:rgba(129,140,248,.6)}',
   ':host(.isport) .hbtn span{display:none}',
   '.tv{transition:stroke .8s,filter .8s}',
   '.tv.on{stroke:#3d6390}',
@@ -357,7 +353,6 @@ export const CSS = [
   '.vdot.hd .nose{opacity:1}',
   '.vdot .nose::before{content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);border-left:calc(var(--k)*5px) solid transparent;border-right:calc(var(--k)*5px) solid transparent;border-bottom:calc(var(--k)*7px) solid rgba(160,220,255,.95)}',
   '.vtrail.old{opacity:0;transition:opacity 90s linear}',
-  '.btn.arm{background:rgba(255,150,90,.6)}',
 ].join('');
 
 /** Added to the overview card shown in the laundry popup: only its laundry section, on a see-through page. */

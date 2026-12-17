@@ -44,13 +44,17 @@ export const animationsCss = `
   ${pulseKeyframes}
 `;
 
-/** Glass card (.card) and its title row (.ttl: icon + name left, hint right). `titleGap`: space between them, in units. */
-export const cardCss = ({ titleGap } = {}) => `
+/** Glass card (.card) and its title row (.ttl: icon + name left, hint right). `titleGap`: space between them, in units; `titles: false` leaves the title row out. */
+export const cardCss = ({ titleGap, titles = true } = {}) => `
   .card{position:relative;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:${u(3.4)};-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:${u(2.4)};min-width:0}
-  .ttl{display:flex;align-items:center;justify-content:space-between;${titleGap ? `gap:${u(titleGap)};` : ''}font-size:${u(3.2)};opacity:.85;margin-bottom:${u(1.8)}}
+${
+  titles
+    ? `  .ttl{display:flex;align-items:center;justify-content:space-between;${titleGap ? `gap:${u(titleGap)};` : ''}font-size:${u(3.2)};opacity:.85;margin-bottom:${u(1.8)}}
   .ttl span{display:flex;align-items:center;gap:${u(1.2)}}
   .ttl ha-icon{--mdc-icon-size:${u(4.4)}}
-`;
+`
+    : ''
+}`;
 
 /** Page title: big title (.h1) and subtitle (.h2), with room on the right (.top). */
 export const titleCss = `

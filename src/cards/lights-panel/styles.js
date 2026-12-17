@@ -5,7 +5,7 @@ import { cardCss, pageCss, toastCss, u } from '../../shared/styles.js';
 
 export const CSS = [
   pageCss({ maxWidth: 1600, controls: 'button,select' }),
-  cardCss(),
+  cardCss({ titles: false }),
   toastCss,
   '.toast{z-index:30}', // above the adjust sheet
   '.card{transition:border-color .3s,box-shadow .3s}',
