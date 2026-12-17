@@ -68,7 +68,7 @@ export const CSS = [
   '#dr-front.door-open .swing{opacity:1}',
   // Light glow, motion ripples and the speaker rings
   '.glow{mix-blend-mode:screen;pointer-events:none}',
-  '.glow circle{transition:opacity 1.2s,r 1.2s}',
+  '.lm{transition:opacity 1.2s}',
   '.bulbs{fill:none;stroke-width:6;stroke-linecap:round;stroke-dasharray:0 16;stroke:rgba(255,255,255,.18);transition:stroke .8s}',
   '.wsh path{fill:none;stroke:rgba(0,0,0,.2);stroke-linecap:square}',
   '.bulbh{fill:none;stroke-width:15;stroke-linecap:round;stroke-dasharray:0 16;stroke:transparent;transition:stroke .8s}',

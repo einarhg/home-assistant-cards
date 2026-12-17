@@ -1,5 +1,5 @@
 // floorplan-panel-card: the Home Map. The floor plan drawn from HA state (lights, radiators, doors,
-// curtains, the hot tub, the vacuum and its track, sunlight and moonlight, motion), the room sheet, the
+// curtains, the hot tub, the vacuum and its track, light from lamps, sun and moon, motion), the room sheet, the
 // laundry popup; the summary header and alert chip; the side panel (music, weather, vacuum button,
 // lights); and the music popup. The index.js lists the other files.
 
@@ -21,6 +21,7 @@ import { VIEW, inPolygon, points } from './geometry.js';
 import { fixtureState } from './light.js';
 import { moonPosition } from './moon.js';
 import { POPUP_CONTENT, POPUP_FRAME, speakersHtml } from './music-popup.js';
+import { CELL, GRID, lampReach, lightGrid, paintLight, sunlight } from './lightmap.js';
 import { pageHtml } from './page.js';
 import {
   DEFS,
@@ -31,11 +32,7 @@ import {
   RADIATOR_GLOW,
   TV_LIGHT,
   WALLS,
-  glowGradient,
   ripplesSvg,
-  spillMasks,
-  sunlightSvg,
-  sunOpenings,
 } from './plan.js';
 import { lightsCardHtml, musicCardHtml, vacuumCardHtml, weatherCardHtml } from './rail.js';
 import { sheetBodyHtml, sheetHeadHtml } from './sheet.js';
@@ -270,19 +267,14 @@ export class HomeMap extends BaseCard {
     c.rooms.forEach((r) => {
       if (!isOpen(r)) defs += `<clipPath id="cl-${r.id}"><polygon points="${points(r.poly)}"/></clipPath>`;
     });
-    defs += spillMasks(c.rooms);
-    fixtures.forEach((x) => {
-      defs += glowGradient(x.key);
-    });
+    defs += `<clipPath id="cl-floor">${c.rooms.map((r) => `<polygon points="${points(r.poly)}"/>`).join('')}</clipPath>`;
     const floors = c.rooms.map((r, ri) => `<polygon class="floor" id="fl-${ri}" data-room="${ri}" points="${points(r.poly)}"/>`).join('');
-    const glows = c.rooms
-      .map(
-        (r, ri) =>
-          `<g class="glow" mask="url(#mk-${isOpen(r) ? 'open' : r.id})">${(r.fixtures || [])
-            .map((f, fi) => (f.r ? `<circle id="gl${ri}-${fi}" cx="${f.x}" cy="${f.y}" r="${f.r}" fill="url(#g${ri}-${fi})" opacity="0"/>` : ''))
-            .join('')}</g>`,
-      )
-      .join('');
+    // light on the floor: two light map pictures, the new one fades in over the old one
+    const lightImage = (n) => `<image class="lm" id="lm${n}" x="${GRID.x}" y="${GRID.y}" width="${GRID.w * CELL}" height="${GRID.h * CELL}" preserveAspectRatio="none" opacity="0"/>`;
+    const glows = `<g class="glow" clip-path="url(#cl-floor)">${lightImage(0)}${lightImage(1)}</g>`;
+    this._grid = lightGrid(c.rooms);
+    this._lightDrawn = null;
+    this._sunKey = null;
     const strings = fixtures
       .filter((x) => x.f.string)
       .map((x) => `<path class="bulbh" id="sh${x.key}" d="${x.f.string}"/><path class="bulbs" id="st${x.key}" d="${x.f.string}"/>`)
@@ -298,10 +290,9 @@ export class HomeMap extends BaseCard {
         .join('');
     const doors = DOORS.map((d) => `<g id="dr-${d.id}"><path class="swing" d="${d.arc}"/><path class="leaf" d="${d.leaf}"/></g>`).join('');
     const curtains = (c.curtains || []).map((id, ci) => `<path class="curt" id="ct${ci}" data-cover="${ci}" d=""/>`).join('');
-    this._openings = sunOpenings(c.rooms);
     const svg =
       `<svg class="map" viewBox="${viewBox}" preserveAspectRatio="xMidYMid meet"><defs>${defs}</defs><g transform="${turn}">` +
-      `${floors}${glows}${sunlightSvg(this._openings)}${ripplesSvg(c.rooms)}${TV_LIGHT}` +
+      `${floors}${glows}${ripplesSvg(c.rooms)}${TV_LIGHT}` +
       `<g pointer-events="none">${FURNITURE}${HOT_TUB}${radiators}${strings}<path class="vtrail" id="vtrail" d=""/></g>` +
       `${WALLS}<g pointer-events="none">${doors}</g>${curtains}</g></svg>`;
 
@@ -492,74 +483,81 @@ export class HomeMap extends BaseCard {
   _drawSunlight() {
     const h = this._hass;
     const c = this.config;
-    const sr = this.shadowRoot;
-    const openings = this._openings;
-    if (!openings) return;
+    if (!this._grid) return;
     const a = (h.states[c.sun] || {}).attributes || {};
     let az = +a.azimuth;
     let el = +a.elevation;
     const w = String((h.states[c.weather] || {}).state || '');
     const clear = /sunny|clear/.test(w) ? 1 : /partly/.test(w) ? 0.55 : /rain|snow|pour|hail|lightning/.test(w) ? 0.08 : /fog|cloudy/.test(w) ? 0.12 : 0.35;
     let k = 0;
-    let col = '#ffc77d';
+    let rgb = [255, 199, 125];
     if (el > 0) {
       k = Math.min(1, el / 6) * 0.5 * clear;
-      col = el < 12 ? '#ffc77d' : '#fff1cf';
+      if (el >= 12) rgb = [255, 241, 207];
     } else if (!(el > -6) && h.config && h.config.latitude != null) {
       const m = moonPosition(Date.now(), h.config.latitude, h.config.longitude);
       if (m.alt > 0) {
         az = m.az;
         el = m.alt;
         k = Math.min(1, m.alt / 8) * m.frac * 0.26 * clear;
-        col = '#b4cdff';
+        rgb = [180, 205, 255];
       }
     }
-    const key = k > 0.004 ? `${Math.round(az)}|${Math.round(el * 2)}|${k.toFixed(3)}|${col}` : 'off';
-    const g = sr.getElementById('sunp');
-    if (!g || g._k === key) return;
-    g._k = key;
-    const sx = Math.sin((az * Math.PI) / 180); // toward the sun
-    const sy = -Math.cos((az * Math.PI) / 180);
-    const t = Math.tan((Math.max(el, 1) * Math.PI) / 180);
-    const U = 85; // about 85 plan units per metre
-    openings.forEach((o, i) => {
-      const patch = sr.getElementById(`sp${i}`);
-      const grad = sr.getElementById(`sg${i}`);
-      if (!patch || !grad) return;
-      const f = k > 0.004 ? sx * o.nx + sy * o.ny : 0;
-      if (f <= 0.05 || !o.clip) {
-        patch.setAttribute('points', '');
-        return;
-      }
-      // window head ~2.1 m, sill ~0.5 m
-      const L2 = Math.min(o.bal ? 700 : 560, (2.1 / t) * U);
-      const L1 = o.bal ? 0 : Math.min(L2 * 0.15, (0.5 / t) * U);
-      const dx = -sx;
-      const dy = -sy;
-      const mx = (o.x1 + o.x2) / 2;
-      const my = (o.y1 + o.y2) / 2;
-      patch.setAttribute(
-        'points',
-        [
-          [o.x1 + dx * L1, o.y1 + dy * L1],
-          [o.x2 + dx * L1, o.y2 + dy * L1],
-          [o.x2 + dx * L2, o.y2 + dy * L2],
-          [o.x1 + dx * L2, o.y1 + dy * L2],
-        ]
-          .map((q) => `${q[0].toFixed(1)},${q[1].toFixed(1)}`)
-          .join(' '),
-      );
-      grad.setAttribute('x1', mx + dx * L1);
-      grad.setAttribute('y1', my + dy * L1);
-      grad.setAttribute('x2', mx + dx * L2);
-      grad.setAttribute('y2', my + dy * L2);
-      const op = Math.min(1, k * (0.4 + 0.6 * f) * (o.bal ? 0.6 : 1));
-      const stops = grad.children;
-      [op, op * 0.6, 0].forEach((v, j) => {
-        stops[j].setAttribute('stop-color', col);
-        stops[j].setAttribute('stop-opacity', v.toFixed(3));
-      });
+    const key = k > 0.004 ? `${Math.round(az)}|${Math.round(el * 2)}|${k.toFixed(3)}|${rgb}` : 'off';
+    if (this._sunKey === key) return;
+    this._sunKey = key;
+    const sun = { sx: Math.sin((az * Math.PI) / 180), sy: -Math.cos((az * Math.PI) / 180), el, k };
+    this._sun = key === 'off' ? null : { key, rgb, a: sunlight(this._grid, sun) };
+    this._queueLight();
+  }
+
+  /** Draws the light map once the lamps and the sun are both read (they change in the same update). */
+  _queueLight() {
+    if (this._lightQueued) return;
+    this._lightQueued = true;
+    Promise.resolve().then(() => {
+      this._lightQueued = false;
+      this._drawLight();
     });
+  }
+
+  /**
+   * The light on the floor: lamps and sun or moon added up into a small picture (lightmap.js), faded
+   * in over the last one. Redrawn only when a lamp, its level or colour, or the sun changes.
+   */
+  _drawLight() {
+    const sr = this.shadowRoot;
+    const g = this._grid;
+    const front = sr.getElementById(`lm${this._lightFront || 0}`);
+    if (!g || !front) return;
+    const lamps = this._lamps || [];
+    const key = `${lamps.map((l) => `${l.key}:${l.pct}:${l.rgb}`).join(',')}|${this._sun ? this._sun.key : ''}`;
+    if (this._lightDrawn === key) return;
+    this._lightDrawn = key;
+    if (!this._lightCanvas) {
+      this._lightCanvas = document.createElement('canvas');
+      this._lightCanvas.width = GRID.w;
+      this._lightCanvas.height = GRID.h;
+    }
+    const ctx = this._lightCanvas.getContext('2d');
+    const img = ctx.createImageData(GRID.w, GRID.h);
+    paintLight(
+      g,
+      lamps.map((l) => ({
+        cells: lampReach(g, l.key, l.f),
+        r: l.f.r * (0.7 + (l.pct / 100) * 0.3),
+        op: 0.35 + (l.pct / 100) * 0.65,
+        rgb: l.rgb,
+      })),
+      this._sun,
+      img.data,
+    );
+    ctx.putImageData(img, 0, 0);
+    this._lightFront = this._lightFront ? 0 : 1;
+    const back = sr.getElementById(`lm${this._lightFront}`);
+    back.setAttribute('href', this._lightCanvas.toDataURL());
+    back.setAttribute('opacity', '1');
+    front.setAttribute('opacity', '0');
   }
 
   /** One soft ripple when a room's motion or presence sensor turns on (timed from HA's last_changed). */
@@ -934,6 +932,7 @@ export class HomeMap extends BaseCard {
     sr.host.classList.toggle('alarmon', stateOf(h, c.smoke) === 'on');
 
     // Lights: buttons, glow on the floor, light strings
+    const lamps = [];
     this._fixtures().forEach((x) => {
       const q = this._fixtureState(x.f);
       const rgb = q.rgb.join(',');
@@ -945,13 +944,7 @@ export class HomeMap extends BaseCard {
         btn.style.setProperty('--lc', rgb);
         btn.title = `${x.f.name}${q.on ? ` · ${q.pct}%` : ''}`;
       }
-      const grad = sr.getElementById(`g${x.key}`);
-      if (grad) grad.querySelectorAll('stop').forEach((s) => s.setAttribute('stop-color', `rgb(${rgb})`));
-      const glow = sr.getElementById(`gl${x.key}`);
-      if (glow) {
-        glow.setAttribute('opacity', q.on ? (0.35 + (q.pct / 100) * 0.65).toFixed(2) : '0');
-        glow.setAttribute('r', String(Math.round(x.f.r * (q.on ? 0.7 + (q.pct / 100) * 0.3 : 0.5))));
-      }
+      if (q.on && x.f.r) lamps.push({ key: x.key, f: x.f, pct: q.pct, rgb: q.rgb });
       const bulbs = sr.getElementById(`st${x.key}`);
       if (bulbs) {
         bulbs.style.display = x.f.hide_na && q.na ? 'none' : '';
@@ -964,6 +957,8 @@ export class HomeMap extends BaseCard {
         halo.style.stroke = q.on ? `rgba(${rgb},${(0.1 + (0.15 * q.pct) / 100).toFixed(2)})` : '';
       }
     });
+    this._lamps = lamps;
+    this._queueLight();
 
     // Rooms: presence, open sheet, radiators, temperature chips
     c.rooms.forEach((r, ri) => {

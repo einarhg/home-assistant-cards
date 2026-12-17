@@ -8,7 +8,8 @@
 //   sheet.js             the room sheet as HTML
 //   music-popup.js       the music popup's markup and the player icons
 //   page.js              the page around the map (header, chips, sheet, popups)
-//   plan.js              the floor plan drawing, and where light falls through doors and windows
+//   plan.js              the floor plan drawing: furniture, walls, windows, doors
+//   lightmap.js          light on the floor from lamps, sun and moon, through doorways and windows
 //   geometry.js          the drawn part of the plan, points in polygons
 //   light.js             a light fixture's state and colour
 //   vacuum.js            the robot's position on the plan, its job in words

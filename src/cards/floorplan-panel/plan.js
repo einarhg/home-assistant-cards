@@ -1,9 +1,5 @@
 // The floor plan drawing, in plan units (config.js has the rooms): defs, furniture, walls, windows and
-// doors, and the geometry for light: where light from a room spills into the next one, and which
-// openings sunlight or moonlight falls through.
-
-import { OPEN_PLAN } from './config.js';
-import { inPolygon, points } from './geometry.js';
+// doors. lightmap.js lights the floor from the walls and windows here.
 
 // Drawing helpers for furniture lines (class "f").
 const rect = (x1, y1, x2, y2, rx, cls) => `<rect class="${cls || 'f'}" x="${x1}" y="${y1}" width="${x2 - x1}" height="${y2 - y1}" rx="${rx || 0}"/>`;
@@ -16,10 +12,6 @@ const chair = (x, y, deg, w, h) =>
 /** Masks and filters: the rug mask (furniture cut out of the rugs), hot tub water, glow and shadow filters. */
 export const DEFS =
   '<mask id="rugm" maskUnits="userSpaceOnUse" x="0" y="0" width="1400" height="1100"><rect width="1400" height="1100" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="4"><path d="M410 505H505V665H585V748H410Z"/><rect x="425" y="490" width="83" height="15" rx="6"/><rect x="425" y="748" width="83" height="16" rx="6"/><rect x="550" y="528" width="68" height="108" rx="6"/><rect transform="translate(518 438) rotate(-48)" x="-34" y="-30" width="68" height="60" rx="10"/><rect x="1018" y="397" width="200" height="170" rx="8"/><rect transform="translate(761 793) rotate(-60)" x="-26" y="-28" width="52" height="52" rx="15"/><rect transform="translate(855 793) rotate(60)" x="-26" y="-28" width="52" height="52" rx="15"/><circle cx="808" cy="773" r="17"/></g></mask><radialGradient id="water" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="#7fe8ff"/><stop offset=".6" stop-color="#2aa7d8"/><stop offset="1" stop-color="#155f9c"/></radialGradient><filter id="bloom" filterUnits="userSpaceOnUse" x="0" y="0" width="1400" height="1100"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter><filter id="wallsh" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000" flood-opacity=".5"/></filter>';
-
-/** Gradient of a light's glow on the floor; the card colours its stops. */
-export const glowGradient = (key) =>
-  `<radialGradient id="g${key}"><stop offset="0" stop-color="#ffc878" stop-opacity=".85"/><stop offset=".38" stop-color="#ffc878" stop-opacity=".38"/><stop offset="1" stop-color="#ffc878" stop-opacity="0"/></radialGradient>`;
 
 /** Warm glow of a heating radiator. */
 export const RADIATOR_GLOW =
@@ -105,11 +97,14 @@ export const HOT_TUB = '<circle class="tub" id="tub" cx="1140" cy="833" r="66"/>
 
 /** Windows, one path. */
 export const WINDOWS = 'M82 755H212 M330 838H715 M715 780V838 M750 735H945 M960 735H1220 M1245 620V665';
-const OUTER = 'M65 260V899 M65 260H330V75H455 M540 75H820V265H1245V620 M1245 665V783'; // outer walls
-const INNER = 'M550 75V268H725 M800 268H820 M715 428H795 M870 428H945 M945 265V340 M945 410V745 M715 428V780 M65 755H82 M212 755H225 M300 655V838 M300 838H330 M715 735H750 M945 735H960 M1220 735H1245'; // inner walls
+export const OUTER = 'M65 260V899 M65 260H330V75H455 M540 75H820V265H1245V620 M1245 665V783'; // outer walls
+export const INNER = 'M550 75V268H725 M800 268H820 M715 428H795 M870 428H945 M945 265V340 M945 410V745 M715 428V780 M65 755H82 M212 755H225 M300 655V838 M300 838H330 M715 735H750 M945 735H960 M1220 735H1245'; // inner walls
+
+/** The balcony railing: its open sides. */
+export const RAIL = 'M65 899V935H1245V783';
 
 /** Walls with their shadow, windows and the balcony railing. */
-export const WALLS = `<g pointer-events="none"><g class="wsh"><path d="${OUTER}" stroke-width="21" transform="translate(0 2)" opacity=".5"/><path d="${INNER}" stroke-width="17" transform="translate(0 2)" opacity=".5"/><path d="${OUTER}" stroke-width="15" transform="translate(0 3)"/><path d="${INNER}" stroke-width="11" transform="translate(0 3)"/></g><path class="win1" d="${WINDOWS}"/><path class="wo" d="${OUTER}"/><path class="wi" d="${INNER}"/><path class="win2" d="${WINDOWS}"/><path class="rail" d="M65 899V935H1245V783"/></g>`;
+export const WALLS = `<g pointer-events="none"><g class="wsh"><path d="${OUTER}" stroke-width="21" transform="translate(0 2)" opacity=".5"/><path d="${INNER}" stroke-width="17" transform="translate(0 2)" opacity=".5"/><path d="${OUTER}" stroke-width="15" transform="translate(0 3)"/><path d="${INNER}" stroke-width="11" transform="translate(0 3)"/></g><path class="win1" d="${WINDOWS}"/><path class="wo" d="${OUTER}"/><path class="wi" d="${INNER}"/><path class="win2" d="${WINDOWS}"/><path class="rail" d="${RAIL}"/></g>`;
 
 /** Doors: the leaf (closed) and its swing. The front door's leaf opens when the door sensor is on. */
 export const DOORS = [
@@ -139,143 +134,9 @@ export const PRECIPITATION = (() => {
   return out;
 })();
 
-/**
- * Light from a room spills through its doorways and fades out in the next room: one mask per room
- * (or the open-plan group), "mk-<room>" or "mk-open": the room's floor plus the light coming in.
- */
-export function spillMasks(rooms) {
-  const HALL = [550, 268, 945, 428];
-  // Doorways x1 y1 x2 y2, then the room on each side with the box the light may reach in it.
-  const DOORWAYS = [
-    [725, 268, 800, 268, 'bathroom', [550, 75, 820, 268], 'hallway', HALL],
-    [795, 428, 870, 428, 'office', [715, 428, 945, 735], 'hallway', HALL],
-    [945, 340, 945, 410, 'bedroom', [945, 268, 1245, 735], 'hallway', HALL],
-    [225, 755, 293, 755, 'balcony', [65, 755, 300, 935], 'kitchen', [70, 265, 300, 755]],
-  ];
-  const group = (id) => (OPEN_PLAN.indexOf(id) > -1 ? 'open' : id);
-  const D = 190; // how far the light reaches
-  // The part of polygon P inside rectangle R.
-  const cut = (P, R) => {
-    [
-      [0, 1, R[0]],
-      [0, -1, -R[2]],
-      [1, 1, R[1]],
-      [1, -1, -R[3]],
-    ].forEach(([ax, sg, lim]) => {
-      const o = [];
-      P.forEach((p, i) => {
-        const q = P[(i + 1) % P.length];
-        const fp = sg * p[ax] >= lim;
-        const fq = sg * q[ax] >= lim;
-        if (fp) o.push(p);
-        if (fp !== fq) {
-          const t = (lim / sg - p[ax]) / (q[ax] - p[ax]);
-          o.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
-        }
-      });
-      P = o;
-    });
-    return P;
-  };
-  const spill = {};
-  let gi = 0;
-  let defs = '';
-  DOORWAYS.forEach((d) =>
-    [
-      [d[4], d[6], d[7]],
-      [d[6], d[4], d[5]],
-    ].forEach(([from, to, R]) => {
-      const g = group(from);
-      if (g === group(to)) return;
-      const tx = d[2] - d[0];
-      const ty = d[3] - d[1];
-      const L = Math.hypot(tx, ty);
-      const ux = tx / L;
-      const uy = ty / L;
-      const cx = (d[0] + d[2]) / 2;
-      const cy = (d[1] + d[3]) / 2;
-      let nx = -uy;
-      let ny = ux;
-      if (((R[0] + R[2]) / 2) * nx + ((R[1] + R[3]) / 2) * ny < cx * nx + cy * ny) {
-        nx = -nx;
-        ny = -ny;
-      }
-      const id = `spg${gi++}`;
-      // three fans of growing width stack into one with soft sides
-      defs += `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${cx}" y1="${cy}" x2="${cx + nx * D}" y2="${cy + ny * D}"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`;
-      [0.25, 0.55, 0.9].forEach((k) => {
-        const f = D * k;
-        const P = cut(
-          [
-            [d[0], d[1]],
-            [d[2], d[3]],
-            [d[2] + nx * D + ux * f, d[3] + ny * D + uy * f],
-            [d[0] + nx * D - ux * f, d[1] + ny * D - uy * f],
-          ],
-          R,
-        );
-        if (P.length > 2) (spill[g] = spill[g] || []).push(`<polygon fill="url(#${id})" points="${P.map((q) => q.map((v) => v.toFixed(1)).join(',')).join(' ')}"/>`);
-      });
-    }),
-  );
-  ['open'].concat(rooms.filter((r) => OPEN_PLAN.indexOf(r.id) < 0).map((r) => r.id)).forEach((g) => {
-    const own = rooms
-      .filter((r) => group(r.id) === g)
-      .map((r) => `<polygon fill="#fff" points="${points(r.poly)}"/>`)
-      .join('');
-    defs += `<mask id="mk-${g}" maskUnits="userSpaceOnUse" x="0" y="0" width="1400" height="1100">${own}${(spill[g] || []).join('')}</mask>`;
-  });
-  return defs;
-}
-
-// Sunlight and motion ripples in these rooms clip to the open-plan shape; in any other room, to its own.
+// Motion ripples in these rooms clip to the open-plan shape; in any other room, to its own.
 const CLIP_OPEN = ['kitchen', 'living', 'hallway'];
 const clipOf = (room) => (CLIP_OPEN.indexOf(room.id) > -1 ? 'cl-open' : `cl-${room.id}`);
-
-// Openings light comes through: the windows and the balcony's open sides.
-const OPENINGS = [
-  [82, 755, 212, 755],
-  [330, 838, 715, 838],
-  [715, 780, 715, 838],
-  [750, 735, 945, 735],
-  [960, 735, 1220, 735],
-  [1245, 620, 1245, 665],
-  [65, 899, 65, 935],
-  [65, 935, 1245, 935],
-  [1245, 783, 1245, 935],
-];
-
-/**
- * Each opening with the unit normal pointing outside (nx, ny), whether it opens onto the balcony
- * from outside (bal), and the clip of the room the light falls into ('' for none).
- */
-export function sunOpenings(rooms) {
-  const at = (x, y) => rooms.find((r) => r.id !== 'laundry' && inPolygon([x, y], r.poly));
-  return OPENINGS.map(([x1, y1, x2, y2]) => {
-    const mx = (x1 + x2) / 2;
-    const my = (y1 + y2) / 2;
-    let nx = y2 - y1;
-    let ny = x1 - x2;
-    const L = Math.hypot(nx, ny);
-    nx /= L;
-    ny /= L;
-    const a = at(mx + nx * 8, my + ny * 8);
-    const b = at(mx - nx * 8, my - ny * 8);
-    let room = b;
-    if ((a && a.id !== 'balcony') || !b) {
-      room = a;
-      nx = -nx;
-      ny = -ny;
-    }
-    return { x1, y1, x2, y2, nx, ny, bal: !!room && room.id === 'balcony', clip: !room ? '' : clipOf(room) };
-  });
-}
-
-/** A light patch per opening ("sp<i>", gradient "sg<i>"); the card shapes and colours them. */
-export const sunlightSvg = (openings) =>
-  `<g class="glow" id="sunp">${openings
-    .map((o, i) => `<linearGradient id="sg${i}" gradientUnits="userSpaceOnUse"><stop offset="0"/><stop offset=".55"/><stop offset="1"/></linearGradient><g clip-path="url(#${o.clip})"><polygon id="sp${i}" fill="url(#sg${i})" points=""/></g>`)
-    .join('')}</g>`;
 
 /** A ripple circle ("rp<room index>") in the middle of each room with motion or presence sensors. */
 export const ripplesSvg = (rooms) =>

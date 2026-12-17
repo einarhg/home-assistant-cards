@@ -62,13 +62,15 @@ const squash = (s) => s.replace(/\s+/g, ' ').trim();
 /** The card's CSS, one rule per line. */
 const formatCss = (css) => squash(css).replace(/\s*([{};])\s*/g, '$1').replace(/}/g, '}\n').trim() + '\n';
 
-/** The card's HTML with the CSS replaced by its hash, one element per line. */
+/** The card's HTML with the CSS replaced by its hash, and pictures (data: addresses) by theirs, one element per line. */
 function formatHtml(html) {
   let css = '';
-  const body = html.replace(/<style>([\s\S]*?)<\/style>/, (m, c) => {
-    css = c;
-    return `<style>[styles.css.txt ${sha8(formatCss(c))}]</style>`;
-  });
+  const body = html
+    .replace(/<style>([\s\S]*?)<\/style>/, (m, c) => {
+      css = c;
+      return `<style>[styles.css.txt ${sha8(formatCss(c))}]</style>`;
+    })
+    .replace(/"data:([\w/+.-]+);base64,[^"]*"/g, (m, type) => `"data:${type} ${sha8(m)}"`);
   const text = squash(body)
     .replace(/>\s+</g, '><')
     .replace(/<(?!\/)(?!(?:i|span|small|b|em|strong)\b)/g, '\n<')

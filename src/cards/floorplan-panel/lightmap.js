@@ -1,0 +1,372 @@
+// Light on the floor as one small picture (a light map): a cell per 8 plan units, drawn stretched over
+// the plan so the browser smooths it. Walls block light and windows let half of it through. Lamp light
+// goes straight through a doorway (with soft shadow edges) and also bends a little around the frame, so
+// it flows into the next room. Sun and moon rays are traced back from each spot on the floor to the
+// window they come through, so they also carry on through doorways.
+//
+// What depends only on the plan is worked out once (the grid, and a lamp's reach the first time it is
+// on). A change of a lamp or of the sun only adds up prepared numbers: a few milliseconds.
+
+import { inPolygon } from './geometry.js';
+import { INNER, OUTER, RAIL, WINDOWS } from './plan.js';
+
+export const CELL = 8;
+// The grid covers the view (VIEW in geometry.js). Cell centres sit on .5 so never exactly on a wall.
+export const GRID = { x: 40.5, y: 50.5, w: 155, h: 114 };
+const N = GRID.w * GRID.h;
+const BEND = 0.35; // share of lamp light that bends around corners
+const U = 85; // about 85 plan units per metre
+
+/** Axis-aligned segments of an SVG path of M, H and V commands, each end grown by `grow`. */
+function segments(d, grow) {
+  const out = [];
+  let x = 0;
+  let y = 0;
+  d.replace(/([MHV])\s*(-?[\d.]+)(?:\s+(-?[\d.]+))?/g, (m, c, a, b) => {
+    if (c === 'M') {
+      x = +a;
+      y = +b;
+      return m;
+    }
+    const nx = c === 'H' ? +a : x;
+    const ny = c === 'V' ? +a : y;
+    out.push(c === 'V' ? { v: true, c: x, a: Math.min(y, ny) - grow, b: Math.max(y, ny) + grow } : { v: false, c: y, a: Math.min(x, nx) - grow, b: Math.max(x, nx) + grow });
+    x = nx;
+    y = ny;
+    return m;
+  });
+  return out;
+}
+
+/** Where (0–1 along it) the line p→q crosses segment s, or -1. */
+function cross(px, py, qx, qy, s) {
+  if (s.v) {
+    if ((px - s.c) * (qx - s.c) >= 0) return -1;
+    const t = (s.c - px) / (qx - px);
+    const y = py + t * (qy - py);
+    return y >= s.a && y <= s.b ? t : -1;
+  }
+  if ((py - s.c) * (qy - s.c) >= 0) return -1;
+  const t = (s.c - py) / (qy - py);
+  const x = px + t * (qx - px);
+  return x >= s.a && x <= s.b ? t : -1;
+}
+
+/** Whether the line p→q crosses any of the segments before `tMax` along it. */
+function hitBefore(list, px, py, qx, qy, tMax) {
+  for (const s of list) {
+    const t = cross(px, py, qx, qy, s);
+    if (t >= 0 && t < tMax) return true;
+  }
+  return false;
+}
+
+/** How much light gets from p to q: 0 through a wall, halved by each window. */
+function through(g, px, py, qx, qy) {
+  for (const s of g.walls) if (cross(px, py, qx, qy, s) >= 0) return 0;
+  let k = 1;
+  for (const s of g.windows) if (cross(px, py, qx, qy, s) >= 0) k *= 0.5;
+  return k;
+}
+
+const centre = (i, j) => [GRID.x + (i + 0.5) * CELL, GRID.y + (j + 0.5) * CELL];
+
+// Moves to a neighbour cell: right, down, down-right, down-left.
+const MOVES = [
+  [1, 0],
+  [0, 1],
+  [1, 1],
+  [-1, 1],
+];
+
+const grids = new WeakMap();
+
+// A small binary heap of [length, cell], shortest first.
+function push(h, x) {
+  h.push(x);
+  let i = h.length - 1;
+  while (i) {
+    const p = (i - 1) >> 1;
+    if (h[p][0] <= h[i][0]) break;
+    [h[p], h[i]] = [h[i], h[p]];
+    i = p;
+  }
+}
+function pop(h) {
+  const top = h[0];
+  const last = h.pop();
+  if (h.length) {
+    h[0] = last;
+    let i = 0;
+    for (;;) {
+      const l = 2 * i + 1;
+      const r = l + 1;
+      let m = i;
+      if (l < h.length && h[l][0] < h[m][0]) m = l;
+      if (r < h.length && h[r][0] < h[m][0]) m = r;
+      if (m === i) break;
+      [h[m], h[i]] = [h[i], h[m]];
+      i = m;
+    }
+  }
+  return top;
+}
+
+/**
+ * The plan as a grid, once per rooms list: which room each cell is in, the walls, windows and openings
+ * (windows and the balcony's open sides, with the normal pointing outside), and for every move to a
+ * neighbour cell how much light gets through (0 wall, .5 window, 1 open).
+ */
+export function lightGrid(rooms) {
+  if (grids.has(rooms)) return grids.get(rooms);
+  const g = { rooms, walls: segments(OUTER, 5).concat(segments(INNER, 5)), windows: segments(WINDOWS, 0), lamps: new Map() };
+  g.room = new Int16Array(N).fill(-1);
+  for (let j = 0; j < GRID.h; j++)
+    for (let i = 0; i < GRID.w; i++) {
+      const p = centre(i, j);
+      g.room[j * GRID.w + i] = rooms.findIndex((r) => inPolygon(p, r.poly));
+    }
+  g.pass = new Float32Array(N * 4);
+  for (let j = 0; j < GRID.h; j++)
+    for (let i = 0; i < GRID.w; i++) {
+      const [px, py] = centre(i, j);
+      MOVES.forEach(([di, dj], m) => {
+        const i2 = i + di;
+        const j2 = j + dj;
+        if (i2 < 0 || i2 >= GRID.w || j2 >= GRID.h) return;
+        g.pass[(j * GRID.w + i) * 4 + m] = through(g, px, py, px + di * CELL, py + dj * CELL);
+      });
+    }
+  // openings, as in the old sun patches: the normal points away from the room the light falls into
+  const at = (x, y) => rooms.find((r) => r.id !== 'laundry' && inPolygon([x, y], r.poly));
+  g.openings = g.windows.concat(segments(RAIL, 0)).map((s) => {
+    const [x1, y1, x2, y2] = s.v ? [s.c, s.a, s.c, s.b] : [s.a, s.c, s.b, s.c];
+    const mx = (x1 + x2) / 2;
+    const my = (y1 + y2) / 2;
+    let nx = s.v ? 1 : 0;
+    let ny = s.v ? 0 : 1;
+    const a = at(mx + nx * 8, my + ny * 8);
+    const b = at(mx - nx * 8, my - ny * 8);
+    let room = b;
+    if ((a && a.id !== 'balcony') || !b) {
+      room = a;
+      nx = -nx;
+      ny = -ny;
+    }
+    return { s, nx, ny, bal: !!room && room.id === 'balcony' };
+  });
+  g.balcony = rooms.findIndex((r) => r.id === 'balcony');
+  g.laundry = rooms.findIndex((r) => r.id === 'laundry');
+  grids.set(rooms, g);
+  return g;
+}
+
+/** The neighbours of cell k with how much light gets through to each: calls fn(k2, pass, diagonal). */
+function neighbours(g, k, fn) {
+  const i = k % GRID.w;
+  const j = (k - i) / GRID.w;
+  MOVES.forEach(([di, dj], m) => {
+    const i2 = i + di;
+    const j2 = j + dj;
+    if (i2 >= 0 && i2 < GRID.w && j2 < GRID.h) fn(j2 * GRID.w + i2, g.pass[k * 4 + m], di && dj);
+    const i3 = i - di;
+    const j3 = j - dj;
+    if (i3 >= 0 && i3 < GRID.w && j3 >= 0) {
+      const k3 = j3 * GRID.w + i3;
+      fn(k3, g.pass[k3 * 4 + m], di && dj);
+    }
+  });
+}
+
+/**
+ * A lamp's reach, worked out the first time it is on: for each cell within its radius, the straight
+ * distance and how much of the lamp it sees (five points on the lamp, so shadow edges are soft), and
+ * the shortest way around walls with what gets through on it.
+ */
+export function lampReach(g, key, f) {
+  if (g.lamps.has(key)) return g.lamps.get(key);
+  const R = f.r;
+  const i0 = Math.max(0, Math.floor((f.x - R - GRID.x) / CELL));
+  const j0 = Math.max(0, Math.floor((f.y - R - GRID.y) / CELL));
+  const i1 = Math.min(GRID.w - 1, Math.ceil((f.x + R - GRID.x) / CELL));
+  const j1 = Math.min(GRID.h - 1, Math.ceil((f.y + R - GRID.y) / CELL));
+  const cells = [];
+  const SAMPLES = [
+    [0, 0],
+    [12, 0],
+    [-12, 0],
+    [0, 12],
+    [0, -12],
+  ];
+  const way = new Map(); // cell → [length, light through]
+  // shortest ways from the lamp's cell (Dijkstra on the grid)
+  const si = Math.floor((f.x - GRID.x) / CELL);
+  const sj = Math.floor((f.y - GRID.y) / CELL);
+  const start = sj * GRID.w + si;
+  if (si >= 0 && sj >= 0 && si < GRID.w && sj < GRID.h) {
+    const [cx, cy] = centre(si, sj);
+    way.set(start, [Math.hypot(cx - f.x, cy - f.y), 1]);
+    const heap = [[way.get(start)[0], start]];
+    const done = new Set();
+    while (heap.length) {
+      const [, k] = pop(heap);
+      if (done.has(k)) continue;
+      done.add(k);
+      const [len, light] = way.get(k);
+      neighbours(g, k, (k2, pass, diagonal) => {
+        if (!pass || g.room[k2] < 0 || done.has(k2)) return;
+        const l2 = len + (diagonal ? CELL * Math.SQRT2 : CELL);
+        if (l2 >= R) return;
+        const old = way.get(k2);
+        if (!old || l2 < old[0]) {
+          way.set(k2, [l2, light * pass]);
+          push(heap, [l2, k2]);
+        }
+      });
+    }
+  }
+  for (let j = j0; j <= j1; j++)
+    for (let i = i0; i <= i1; i++) {
+      const k = j * GRID.w + i;
+      if (g.room[k] < 0) continue;
+      const [cx, cy] = centre(i, j);
+      const d = Math.hypot(cx - f.x, cy - f.y);
+      const w = way.get(k);
+      if (d >= R && !w) continue;
+      let seen = 0;
+      if (d < R) SAMPLES.forEach(([dx, dy]) => (seen += through(g, f.x + dx, f.y + dy, cx, cy) / SAMPLES.length));
+      if (seen || w) cells.push([k, d, seen, w ? w[0] : R, w ? w[1] : 0]);
+    }
+  g.lamps.set(key, cells);
+  return cells;
+}
+
+/** The glow's fall-off from the middle (0) to the edge (1), as the old radial gradient had it. */
+const fall = (x) => (x >= 1 ? 0 : x < 0.38 ? 0.85 - 1.2368 * x : (0.38 * (1 - x)) / 0.62);
+
+/** Spreads light to neighbour cells `times` times (not through walls): blurs it within the rooms. */
+function spread(g, src, times) {
+  let b = src;
+  for (let it = 0; it < times; it++) {
+    const nb = b.slice();
+    const cnt = new Float32Array(N).fill(1);
+    for (let k = 0; k < N; k++) {
+      if (g.room[k] < 0) continue;
+      const right = k + 1;
+      const down = k + GRID.w;
+      if ((k + 1) % GRID.w && g.pass[k * 4] && g.room[right] >= 0) {
+        nb[k] += b[right];
+        nb[right] += b[k];
+        cnt[k]++;
+        cnt[right]++;
+      }
+      if (down < N && g.pass[k * 4 + 1] && g.room[down] >= 0) {
+        nb[k] += b[down];
+        nb[down] += b[k];
+        cnt[k]++;
+        cnt[down]++;
+      }
+    }
+    for (let k = 0; k < N; k++) nb[k] /= cnt[k];
+    b = nb;
+  }
+  return b;
+}
+
+/**
+ * Sunlight or moonlight on each cell (0–1): traced from the cell towards the sun to the opening it
+ * comes through; the window head and sill limit how far in it reaches (as in a real room). A short
+ * blur softens the edges, and a little of it spreads further as reflected light.
+ * sun: { sx, sy (towards the sun, north up), el (degrees above the horizon), k (strength) }
+ */
+export function sunlight(g, sun) {
+  const tn = Math.tan((Math.max(sun.el, 1) * Math.PI) / 180);
+  const L2w = Math.min(560, (2.1 / tn) * U);
+  const L1w = Math.min(L2w * 0.15, (0.5 / tn) * U);
+  const L2b = Math.min(700, (2.1 / tn) * U);
+  const strength = g.openings.map((o) => {
+    const f = sun.sx * o.nx + sun.sy * o.ny;
+    return f <= 0.05 ? 0 : Math.min(1, sun.k * (0.4 + 0.6 * f) * (o.bal ? 0.6 : 1));
+  });
+  const reach = L2b + 20;
+  const direct = new Float32Array(N);
+  for (let k = 0; k < N; k++) {
+    const room = g.room[k];
+    if (room < 0 || room === g.laundry) continue;
+    const outside = room === g.balcony;
+    const i = k % GRID.w;
+    const [px, py] = centre(i, (k - i) / GRID.w);
+    const qx = px + sun.sx * reach;
+    const qy = py + sun.sy * reach;
+    // the nearest opening facing the sun; from the balcony only its open sides (a window is the house)
+    let tOpen = 2;
+    let o = -1;
+    for (let n = 0; n < g.openings.length; n++) {
+      if (!strength[n] || (outside && !g.openings[n].bal)) continue;
+      const t = cross(px, py, qx, qy, g.openings[n].s);
+      if (t >= 0 && t < tOpen) {
+        tOpen = t;
+        o = n;
+      }
+    }
+    if (o < 0) continue;
+    const t = tOpen * reach;
+    const bal = g.openings[o].bal;
+    const L1 = bal ? 0 : L1w;
+    const L2 = bal ? L2b : L2w;
+    if (t < L1 || t > L2) continue;
+    // anything in the way: a wall, or from the balcony a window
+    if (hitBefore(g.walls, px, py, qx, qy, tOpen) || (outside && hitBefore(g.windows, px, py, qx, qy, tOpen))) continue;
+    const s = (t - L1) / (L2 - L1 || 1);
+    direct[k] = strength[o] * (s < 0.55 ? 1 - (0.4 * s) / 0.55 : 0.6 * (1 - (s - 0.55) / 0.45));
+  }
+  const soft = spread(g, direct, 4);
+  const reflected = spread(g, soft, 14);
+  for (let k = 0; k < N; k++) soft[k] = g.room[k] < 0 || g.room[k] === g.laundry ? 0 : 1 - (1 - soft[k]) * (1 - 0.35 * reflected[k]);
+  return soft;
+}
+
+/**
+ * The light map's pixels (RGBA, GRID.w × GRID.h, `out` starts transparent), to be screen-blended over
+ * the floor: each lamp { cells (lampReach), r (radius now), op (strength), rgb } and the sun
+ * { a (sunlight), rgb } add up like light does (screen).
+ */
+export function paintLight(g, lamps, sun, out) {
+  const kr = new Float32Array(N).fill(1);
+  const kg = new Float32Array(N).fill(1);
+  const kb = new Float32Array(N).fill(1);
+  lamps.forEach(({ cells, r, op, rgb }) => {
+    const [cr, cg, cb] = rgb.map((v) => v / 255);
+    cells.forEach(([k, d, seen, len, light]) => {
+      const a = op * ((1 - BEND) * seen * fall(d / r) + BEND * light * fall(len / r));
+      if (a <= 0) return;
+      kr[k] *= 1 - a * cr;
+      kg[k] *= 1 - a * cg;
+      kb[k] *= 1 - a * cb;
+    });
+  });
+  if (sun) {
+    const [cr, cg, cb] = sun.rgb.map((v) => v / 255);
+    for (let k = 0; k < N; k++) {
+      const a = sun.a[k];
+      if (!a) continue;
+      kr[k] *= 1 - a * cr;
+      kg[k] *= 1 - a * cg;
+      kb[k] *= 1 - a * cb;
+    }
+  }
+  // the light's colour at full strength, and its strength as transparency: screen-blended that adds
+  // exactly the light, and unlit floor stays see-through
+  for (let k = 0; k < N; k++) {
+    const r = 1 - kr[k];
+    const gr = 1 - kg[k];
+    const bl = 1 - kb[k];
+    const a = Math.max(r, gr, bl);
+    if (a <= 0) continue;
+    out[k * 4] = (255 * r) / a;
+    out[k * 4 + 1] = (255 * gr) / a;
+    out[k * 4 + 2] = (255 * bl) / a;
+    out[k * 4 + 3] = 255 * a;
+  }
+  return out;
+}

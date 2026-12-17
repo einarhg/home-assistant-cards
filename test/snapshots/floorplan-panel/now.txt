@@ -2,7 +2,7 @@
 # Real states at 04:15: kitchen, living room and hallway lights on, TV on, music idle, vacuum docked, door unlocked. Calm forecast.
 
 ## HTML
-<style>[styles.css.txt 9626cd01]</style>
+<style>[styles.css.txt 79f26681]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -75,157 +75,16 @@
 <polygon points="110,90 318,90 318,248 110,248"></polygon></clipPath>
 <clipPath id="cl-balcony">
 <polygon points="65,755 300,755 300,838 715,838 715,735 1245,735 1245,935 65,935"></polygon></clipPath>
-<linearGradient id="spg0" gradientUnits="userSpaceOnUse" x1="762.5" y1="268" x2="762.5" y2="458">
-<stop offset="0" stop-color="#fff" stop-opacity=".45"></stop>
-<stop offset="1" stop-color="#fff" stop-opacity="0"></stop></linearGradient>
-<linearGradient id="spg1" gradientUnits="userSpaceOnUse" x1="762.5" y1="268" x2="762.5" y2="78">
-<stop offset="0" stop-color="#fff" stop-opacity=".45"></stop>
-<stop offset="1" stop-color="#fff" stop-opacity="0"></stop></linearGradient>
-<linearGradient id="spg2" gradientUnits="userSpaceOnUse" x1="832.5" y1="428" x2="832.5" y2="238">
-<stop offset="0" stop-color="#fff" stop-opacity=".45"></stop>
-<stop offset="1" stop-color="#fff" stop-opacity="0"></stop></linearGradient>
-<linearGradient id="spg3" gradientUnits="userSpaceOnUse" x1="832.5" y1="428" x2="832.5" y2="618">
-<stop offset="0" stop-color="#fff" stop-opacity=".45"></stop>
-<stop offset="1" stop-color="#fff" stop-opacity="0"></stop></linearGradient>
-<linearGradient id="spg4" gradientUnits="userSpaceOnUse" x1="945" y1="375" x2="755" y2="375">
-<stop offset="0" stop-color="#fff" stop-opacity=".45"></stop>
-<stop offset="1" stop-color="#fff" stop-opacity="0"></stop></linearGradient>
-<linearGradient id="spg5" gradientUnits="userSpaceOnUse" x1="945" y1="375" x2="1135" y2="375">
-<stop offset="0" stop-color="#fff" stop-opacity=".45"></stop>
-<stop offset="1" stop-color="#fff" stop-opacity="0"></stop></linearGradient>
-<linearGradient id="spg6" gradientUnits="userSpaceOnUse" x1="259" y1="755" x2="259" y2="565">
-<stop offset="0" stop-color="#fff" stop-opacity=".45"></stop>
-<stop offset="1" stop-color="#fff" stop-opacity="0"></stop></linearGradient>
-<linearGradient id="spg7" gradientUnits="userSpaceOnUse" x1="259" y1="755" x2="259" y2="945">
-<stop offset="0" stop-color="#fff" stop-opacity=".45"></stop>
-<stop offset="1" stop-color="#fff" stop-opacity="0"></stop></linearGradient>
-<mask id="mk-open" maskUnits="userSpaceOnUse" x="0" y="0" width="1400" height="1100">
-<polygon fill="#fff" points="70,265 390,265 390,655 300,655 300,755 70,755"></polygon>
-<polygon fill="#fff" points="390,265 550,265 550,428 715,428 715,838 300,838 300,655 390,655"></polygon>
-<polygon fill="#fff" points="550,268 945,268 945,428 550,428"></polygon>
-<polygon fill="#fff" points="330,75 550,75 550,265 330,265"></polygon>
-<polygon fill="url(#spg1)" points="725.0,268.0 800.0,268.0 820.0,188.0 820.0,78.0 677.5,78.0"></polygon>
-<polygon fill="url(#spg1)" points="725.0,268.0 800.0,268.0 820.0,231.6 820.0,78.0 620.5,78.0"></polygon>
-<polygon fill="url(#spg1)" points="725.0,268.0 800.0,268.0 820.0,245.8 820.0,78.0 554.0,78.0"></polygon>
-<polygon fill="url(#spg3)" points="795.0,428.0 870.0,428.0 917.5,618.0 747.5,618.0"></polygon>
-<polygon fill="url(#spg3)" points="795.0,428.0 870.0,428.0 945.0,564.4 945.0,618.0 715.0,618.0 715.0,573.5"></polygon>
-<polygon fill="url(#spg3)" points="795.0,428.0 870.0,428.0 945.0,511.3 945.0,618.0 715.0,618.0 715.0,516.9"></polygon>
-<polygon fill="url(#spg5)" points="945.0,340.0 945.0,410.0 1135.0,457.5 1135.0,292.5"></polygon>
-<polygon fill="url(#spg5)" points="945.0,340.0 945.0,410.0 1135.0,514.5 1135.0,268.0 1075.9,268.0"></polygon>
-<polygon fill="url(#spg5)" points="945.0,340.0 945.0,410.0 1135.0,581.0 1135.0,268.0 1025.0,268.0"></polygon>
-<polygon fill="url(#spg7)" points="225.0,755.0 293.0,755.0 300.0,783.0 300.0,935.0 180.0,935.0"></polygon>
-<polygon fill="url(#spg7)" points="225.0,755.0 293.0,755.0 300.0,767.7 300.0,935.0 126.0,935.0"></polygon>
-<polygon fill="url(#spg7)" points="225.0,755.0 293.0,755.0 300.0,762.8 300.0,935.0 65.0,935.0 65.0,932.8"></polygon></mask>
-<mask id="mk-bathroom" maskUnits="userSpaceOnUse" x="0" y="0" width="1400" height="1100">
-<polygon fill="#fff" points="550,75 820,75 820,268 550,268"></polygon>
-<polygon fill="url(#spg0)" points="725.0,268.0 800.0,268.0 840.0,428.0 685.0,428.0"></polygon>
-<polygon fill="url(#spg0)" points="725.0,268.0 800.0,268.0 888.0,428.0 637.0,428.0"></polygon>
-<polygon fill="url(#spg0)" points="725.0,268.0 800.0,268.0 944.0,428.0 581.0,428.0"></polygon></mask>
-<mask id="mk-office" maskUnits="userSpaceOnUse" x="0" y="0" width="1400" height="1100">
-<polygon fill="#fff" points="715,428 945,428 945,735 715,735"></polygon>
-<polygon fill="url(#spg2)" points="795.0,428.0 870.0,428.0 910.0,268.0 755.0,268.0"></polygon>
-<polygon fill="url(#spg2)" points="795.0,428.0 870.0,428.0 945.0,291.6 945.0,268.0 707.0,268.0"></polygon>
-<polygon fill="url(#spg2)" points="795.0,428.0 870.0,428.0 945.0,344.7 945.0,268.0 651.0,268.0"></polygon></mask>
-<mask id="mk-bedroom" maskUnits="userSpaceOnUse" x="0" y="0" width="1400" height="1100">
-<polygon fill="#fff" points="945,268 1245,268 1245,735 945,735"></polygon>
-<polygon fill="url(#spg4)" points="945.0,340.0 945.0,410.0 873.0,428.0 755.0,428.0 755.0,292.5"></polygon>
-<polygon fill="url(#spg4)" points="945.0,340.0 945.0,410.0 912.3,428.0 755.0,428.0 755.0,268.0 814.1,268.0"></polygon>
-<polygon fill="url(#spg4)" points="945.0,340.0 945.0,410.0 925.0,428.0 755.0,428.0 755.0,268.0 865.0,268.0"></polygon></mask>
-<mask id="mk-laundry" maskUnits="userSpaceOnUse" x="0" y="0" width="1400" height="1100">
-<polygon fill="#fff" points="110,90 318,90 318,248 110,248"></polygon></mask>
-<mask id="mk-balcony" maskUnits="userSpaceOnUse" x="0" y="0" width="1400" height="1100">
-<polygon fill="#fff" points="65,755 300,755 300,838 715,838 715,735 1245,735 1245,935 65,935"></polygon>
-<polygon fill="url(#spg6)" points="225.0,755.0 293.0,755.0 300.0,727.0 300.0,565.0 177.5,565.0"></polygon>
-<polygon fill="url(#spg6)" points="225.0,755.0 293.0,755.0 300.0,742.3 300.0,565.0 120.5,565.0"></polygon>
-<polygon fill="url(#spg6)" points="225.0,755.0 293.0,755.0 300.0,747.2 300.0,565.0 70.0,565.0 70.0,582.8"></polygon></mask>
-<radialGradient id="g0-0">
-<stop offset="0" stop-color="rgb(255,161,40)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,161,40)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,161,40)" stop-opacity="0"></stop></radialGradient>
-<radialGradient id="g0-1">
-<stop offset="0" stop-color="rgb(255,161,40)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,161,40)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,161,40)" stop-opacity="0"></stop></radialGradient>
-<radialGradient id="g1-0">
-<stop offset="0" stop-color="rgb(255,189,86)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,189,86)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,189,86)" stop-opacity="0"></stop></radialGradient>
-<radialGradient id="g1-1">
-<stop offset="0" stop-color="rgb(255,179,68)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,179,68)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,179,68)" stop-opacity="0"></stop></radialGradient>
-<radialGradient id="g1-2">
-<stop offset="0" stop-color="rgb(255,147,40)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,147,40)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,147,40)" stop-opacity="0"></stop></radialGradient>
-<radialGradient id="g1-3">
-<stop offset="0" stop-color="rgb(255,138,18)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,138,18)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,138,18)" stop-opacity="0"></stop></radialGradient>
-<radialGradient id="g1-4">
-<stop offset="0" stop-color="rgb(255,138,17)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,138,17)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,138,17)" stop-opacity="0"></stop></radialGradient>
-<radialGradient id="g1-5">
-<stop offset="0" stop-color="rgb(255,179,68)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,179,68)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,179,68)" stop-opacity="0"></stop></radialGradient>
-<radialGradient id="g2-0">
-<stop offset="0" stop-color="rgb(255,179,68)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,179,68)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,179,68)" stop-opacity="0"></stop></radialGradient>
-<radialGradient id="g3-0">
-<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
-<radialGradient id="g4-0">
-<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
-<radialGradient id="g4-1">
-<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
-<radialGradient id="g5-0">
-<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
-<radialGradient id="g5-1">
-<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
-<radialGradient id="g5-2">
-<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
-<radialGradient id="g5-3">
-<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
-<radialGradient id="g6-0">
-<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
-<radialGradient id="g6-1">
-<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
-<radialGradient id="g6-2">
-<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
-<radialGradient id="g6-3">
-<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
-<radialGradient id="g8-0">
-<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
-<radialGradient id="g8-1">
-<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient></defs>
+<clipPath id="cl-floor">
+<polygon points="70,265 390,265 390,655 300,655 300,755 70,755"></polygon>
+<polygon points="390,265 550,265 550,428 715,428 715,838 300,838 300,655 390,655"></polygon>
+<polygon points="550,268 945,268 945,428 550,428"></polygon>
+<polygon points="330,75 550,75 550,265 330,265"></polygon>
+<polygon points="550,75 820,75 820,268 550,268"></polygon>
+<polygon points="715,428 945,428 945,735 715,735"></polygon>
+<polygon points="945,268 1245,268 1245,735 945,735"></polygon>
+<polygon points="110,90 318,90 318,248 110,248"></polygon>
+<polygon points="65,755 300,755 300,838 715,838 715,735 1245,735 1245,935 65,935"></polygon></clipPath></defs>
 <g transform="translate(-40 -50)">
 <polygon class="floor" id="fl-0" data-room="0" points="70,265 390,265 390,655 300,655 300,755 70,755"></polygon>
 <polygon class="floor occ" id="fl-1" data-room="1" points="390,265 550,265 550,428 715,428 715,838 300,838 300,655 390,655"></polygon>
@@ -236,90 +95,9 @@
 <polygon class="floor" id="fl-6" data-room="6" points="945,268 1245,268 1245,735 945,735"></polygon>
 <polygon class="floor" id="fl-7" data-room="7" points="110,90 318,90 318,248 110,248"></polygon>
 <polygon class="floor" id="fl-8" data-room="8" points="65,755 300,755 300,838 715,838 715,735 1245,735 1245,935 65,935"></polygon>
-<g class="glow" mask="url(#mk-open)">
-<circle id="gl0-0" cx="190" cy="430" r="233" fill="url(#g0-0)" opacity="0.77"></circle>
-<circle id="gl0-1" cx="325" cy="372" r="153" fill="url(#g0-1)" opacity="0.58"></circle></g>
-<g class="glow" mask="url(#mk-open)">
-<circle id="gl1-0" cx="600" cy="600" r="241" fill="url(#g1-0)" opacity="0.70"></circle>
-<circle id="gl1-1" cx="470" cy="380" r="198" fill="url(#g1-1)" opacity="0.70"></circle>
-<circle id="gl1-2" cx="505" cy="800" r="168" fill="url(#g1-2)" opacity="0.56"></circle>
-<circle id="gl1-3" cx="390" cy="765" r="125" fill="url(#g1-3)" opacity="0.53"></circle>
-<circle id="gl1-4" cx="692" cy="595" r="170" fill="url(#g1-4)" opacity="1.00"></circle>
-<circle id="gl1-5" cx="662" cy="795" r="95" fill="url(#g1-5)" opacity="0.70"></circle></g>
-<g class="glow" mask="url(#mk-open)">
-<circle id="gl2-0" cx="770" cy="360" r="185" fill="url(#g2-0)" opacity="0.66"></circle></g>
-<g class="glow" mask="url(#mk-open)">
-<circle id="gl3-0" cx="420" cy="160" r="95" fill="url(#g3-0)" opacity="0"></circle></g>
-<g class="glow" mask="url(#mk-bathroom)">
-<circle id="gl4-0" cx="722" cy="152" r="100" fill="url(#g4-0)" opacity="0"></circle>
-<circle id="gl4-1" cx="690" cy="104" r="55" fill="url(#g4-1)" opacity="0"></circle></g>
-<g class="glow" mask="url(#mk-office)">
-<circle id="gl5-0" cx="840" cy="528" r="110" fill="url(#g5-0)" opacity="0"></circle>
-<circle id="gl5-1" cx="912" cy="652" r="60" fill="url(#g5-1)" opacity="0"></circle>
-<circle id="gl5-2" cx="868" cy="700" r="60" fill="url(#g5-2)" opacity="0"></circle>
-<circle id="gl5-3" cx="916" cy="546" r="60" fill="url(#g5-3)" opacity="0"></circle></g>
-<g class="glow" mask="url(#mk-bedroom)">
-<circle id="gl6-0" cx="1060" cy="470" r="125" fill="url(#g6-0)" opacity="0"></circle>
-<circle id="gl6-1" cx="960" cy="640" r="75" fill="url(#g6-1)" opacity="0"></circle>
-<circle id="gl6-2" cx="1200" cy="372" r="55" fill="url(#g6-2)" opacity="0"></circle>
-<circle id="gl6-3" cx="1200" cy="592" r="55" fill="url(#g6-3)" opacity="0"></circle></g>
-<g class="glow" mask="url(#mk-laundry)"></g>
-<g class="glow" mask="url(#mk-balcony)"></g>
-<g class="glow" id="sunp">
-<linearGradient id="sg0" gradientUnits="userSpaceOnUse">
-<stop offset="0"></stop>
-<stop offset=".55"></stop>
-<stop offset="1"></stop></linearGradient>
-<g clip-path="url(#cl-open)">
-<polygon id="sp0" fill="url(#sg0)" points=""></polygon></g>
-<linearGradient id="sg1" gradientUnits="userSpaceOnUse">
-<stop offset="0"></stop>
-<stop offset=".55"></stop>
-<stop offset="1"></stop></linearGradient>
-<g clip-path="url(#cl-open)">
-<polygon id="sp1" fill="url(#sg1)" points=""></polygon></g>
-<linearGradient id="sg2" gradientUnits="userSpaceOnUse">
-<stop offset="0"></stop>
-<stop offset=".55"></stop>
-<stop offset="1"></stop></linearGradient>
-<g clip-path="url(#cl-open)">
-<polygon id="sp2" fill="url(#sg2)" points=""></polygon></g>
-<linearGradient id="sg3" gradientUnits="userSpaceOnUse">
-<stop offset="0"></stop>
-<stop offset=".55"></stop>
-<stop offset="1"></stop></linearGradient>
-<g clip-path="url(#cl-office)">
-<polygon id="sp3" fill="url(#sg3)" points=""></polygon></g>
-<linearGradient id="sg4" gradientUnits="userSpaceOnUse">
-<stop offset="0"></stop>
-<stop offset=".55"></stop>
-<stop offset="1"></stop></linearGradient>
-<g clip-path="url(#cl-bedroom)">
-<polygon id="sp4" fill="url(#sg4)" points=""></polygon></g>
-<linearGradient id="sg5" gradientUnits="userSpaceOnUse">
-<stop offset="0"></stop>
-<stop offset=".55"></stop>
-<stop offset="1"></stop></linearGradient>
-<g clip-path="url(#cl-bedroom)">
-<polygon id="sp5" fill="url(#sg5)" points=""></polygon></g>
-<linearGradient id="sg6" gradientUnits="userSpaceOnUse">
-<stop offset="0"></stop>
-<stop offset=".55"></stop>
-<stop offset="1"></stop></linearGradient>
-<g clip-path="url(#cl-balcony)">
-<polygon id="sp6" fill="url(#sg6)" points=""></polygon></g>
-<linearGradient id="sg7" gradientUnits="userSpaceOnUse">
-<stop offset="0"></stop>
-<stop offset=".55"></stop>
-<stop offset="1"></stop></linearGradient>
-<g clip-path="url(#cl-balcony)">
-<polygon id="sp7" fill="url(#sg7)" points=""></polygon></g>
-<linearGradient id="sg8" gradientUnits="userSpaceOnUse">
-<stop offset="0"></stop>
-<stop offset=".55"></stop>
-<stop offset="1"></stop></linearGradient>
-<g clip-path="url(#cl-balcony)">
-<polygon id="sp8" fill="url(#sg8)" points=""></polygon></g></g>
+<g class="glow" clip-path="url(#cl-floor)">
+<image class="lm" id="lm0" x="40.5" y="50.5" width="1240" height="912" preserveAspectRatio="none" opacity="0"></image>
+<image class="lm" id="lm1" x="40.5" y="50.5" width="1240" height="912" preserveAspectRatio="none" opacity="1" href="data:image/png b2ed15e8"></image></g>
 <g class="glow">
 <g clip-path="url(#cl-open)">
 <circle class="rip" id="rp1" cx="507.5" cy="551.5" r="30"></circle></g>
@@ -910,194 +688,194 @@
 
 ## Buttons
 [0] data-alert= ""
-  tap 1: html b249ea35
+  tap 1: html b88e7c4d
 [1] data-dn= "Open downstairs"
-  tap 1: call script.turn_on {"entity_id":"script.open_downstairs_door"}; toast "Opening the downstairs door"; html 4ffd8b03
+  tap 1: call script.turn_on {"entity_id":"script.open_downstairs_door"}; toast "Opening the downstairs door"; html f5c3f57b
 [2] data-more=lock.aqara_smart_lock_u200_2 "Unlocked"
-  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Locking the front door"; html cb46a039
+  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Locking the front door"; html 67fc8d21
 [3] data-act=night "Goodnight"
-  tap 1: call script.turn_on {"entity_id":"script.goodnight"}; toast "Goodnight"; html e785fd87
+  tap 1: call script.turn_on {"entity_id":"script.goodnight"}; toast "Goodnight"; html 8b092d2f
 [4] data-room=0 ""
-  tap 1: button class "floor sel"; html fe04db1e
+  tap 1: button class "floor sel"; html 3e25c6ba
 [5] data-room=1 ""
-  tap 1: button class "floor occ sel"; html e7557774
+  tap 1: button class "floor occ sel"; html c21d3f88
 [6] data-room=2 ""
-  tap 1: button class "floor sel"; html 0936ae85
+  tap 1: button class "floor sel"; html 51aac5a1
 [7] data-room=3 ""
-  tap 1: button class "floor sel"; html eb42cd05
+  tap 1: button class "floor sel"; html 4183c559
 [8] data-room=4 ""
-  tap 1: button class "floor sel"; html 21f1d8dd
+  tap 1: button class "floor sel"; html 96a73d69
 [9] data-room=5 ""
-  tap 1: button class "floor sel"; html 74568e12
+  tap 1: button class "floor sel"; html 70062dd6
 [10] data-room=6 ""
-  tap 1: button class "floor sel"; html d25030bd
+  tap 1: button class "floor sel"; html ecf109d9
 [11] data-room=7 ""
-  tap 1: html 43d8fc28
+  tap 1: html 65d85050
 [12] data-room=8 ""
-  tap 1: button class "floor sel"; html 1b7b8efe
+  tap 1: button class "floor sel"; html 89af237a
 [13] data-cover=0 ""
-  tap 1: call cover.close_cover {"entity_id":"cover.aqara_curtain_driver_e1"}; toast "Closing curtain"; html 0bed92af
+  tap 1: call cover.close_cover {"entity_id":"cover.aqara_curtain_driver_e1"}; toast "Closing curtain"; html 3b2c2c47
 [14] data-cover=1 ""
-  tap 1: call cover.close_cover {"entity_id":"cover.aqara_curtain_driver_e1_2"}; toast "Closing curtain"; html 0bed92af
+  tap 1: call cover.close_cover {"entity_id":"cover.aqara_curtain_driver_e1_2"}; toast "Closing curtain"; html 3b2c2c47
 [15] data-room=0 "Kitchen23.5° · 33%"
-  tap 1: button class "rchip sel"; html fe04db1e
+  tap 1: button class "rchip sel"; html 3e25c6ba
 [16] data-room=1 "Living room22.4° · 39%"
-  tap 1: button class "rchip occ sel"; html e7557774
+  tap 1: button class "rchip occ sel"; html c21d3f88
 [17] data-room=2 "Hallway"
-  tap 1: button class "rchip sm sel"; html 0936ae85
+  tap 1: button class "rchip sm sel"; html 51aac5a1
 [18] data-room=3 "Entry"
-  tap 1: button class "rchip sm sel"; html eb42cd05
+  tap 1: button class "rchip sm sel"; html 4183c559
 [19] data-room=4 "Bathroom24.9°"
-  tap 1: button class "rchip sel"; html 21f1d8dd
+  tap 1: button class "rchip sel"; html 96a73d69
 [20] data-room=5 "Office21.1°"
-  tap 1: button class "rchip sel"; html 74568e12
+  tap 1: button class "rchip sel"; html 70062dd6
 [21] data-room=6 "Bedroom19.5° · 42%"
-  tap 1: button class "rchip sel"; html d25030bd
+  tap 1: button class "rchip sel"; html ecf109d9
 [22] data-room=7 "LaundryWasher ready"
-  tap 1: html 43d8fc28
+  tap 1: html 65d85050
 [23] data-room=8 "Balcony5.8° · 43%"
-  tap 1: button class "rchip sel"; html 1b7b8efe
+  tap 1: button class "rchip sel"; html 89af237a
 [24] data-fx=0-0 ""
-  tap 1: html b249ea35
+  tap 1: html b88e7c4d
 [25] data-fx=0-1 ""
-  tap 1: html b249ea35
+  tap 1: html b88e7c4d
 [26] data-fx=1-0 ""
-  tap 1: html b249ea35
+  tap 1: html b88e7c4d
 [27] data-fx=1-1 ""
-  tap 1: html b249ea35
+  tap 1: html b88e7c4d
 [28] data-fx=1-2 ""
-  tap 1: html b249ea35
+  tap 1: html b88e7c4d
 [29] data-fx=1-3 ""
-  tap 1: html b249ea35
+  tap 1: html b88e7c4d
 [30] data-fx=1-4 ""
-  tap 1: html b249ea35
+  tap 1: html b88e7c4d
 [31] data-fx=1-5 ""
-  tap 1: html b249ea35
+  tap 1: html b88e7c4d
 [32] data-fx=2-0 ""
-  tap 1: html b249ea35
+  tap 1: html b88e7c4d
 [33] data-fx=3-0 ""
-  tap 1: html b249ea35
+  tap 1: html b88e7c4d
 [34] data-fx=4-0 ""
-  tap 1: html b249ea35
+  tap 1: html b88e7c4d
 [35] data-fx=4-1 ""
-  tap 1: html b249ea35
+  tap 1: html b88e7c4d
 [36] data-fx=5-0 ""
-  tap 1: html b249ea35
+  tap 1: html b88e7c4d
 [37] data-fx=5-1 ""
-  tap 1: html b249ea35
+  tap 1: html b88e7c4d
 [38] data-fx=5-2 ""
-  tap 1: html b249ea35
+  tap 1: html b88e7c4d
 [39] data-fx=5-3 ""
-  tap 1: html b249ea35
+  tap 1: html b88e7c4d
 [40] data-fx=6-0 ""
-  tap 1: html b249ea35
+  tap 1: html b88e7c4d
 [41] data-fx=6-1 ""
-  tap 1: html b249ea35
+  tap 1: html b88e7c4d
 [42] data-fx=6-2 ""
-  tap 1: html b249ea35
+  tap 1: html b88e7c4d
 [43] data-fx=6-3 ""
-  tap 1: html b249ea35
+  tap 1: html b88e7c4d
 [44] data-fx=8-0 ""
-  tap 1: html b249ea35
+  tap 1: html b88e7c4d
 [45] data-fx=8-1 ""
-  tap 1: html b249ea35
+  tap 1: html b88e7c4d
 [46] data-more=lock.aqara_smart_lock_u200_2 ""
-  tap 1: more-info lock.aqara_smart_lock_u200_2; html b249ea35
+  tap 1: more-info lock.aqara_smart_lock_u200_2; html b88e7c4d
 [47] data-wash=1 ""
-  tap 1: html 43d8fc28
+  tap 1: html 65d85050
 [48] data-more=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "Charged · 100%"
-  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html b249ea35
+  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html b88e7c4d
 [49] data-more=switch.hot_tub ""
-  tap 1: more-info switch.hot_tub; html b249ea35
+  tap 1: more-info switch.hot_tub; html b88e7c4d
 [50] data-more=binary_sensor.smoke_detector_smoke ""
-  tap 1: more-info binary_sensor.smoke_detector_smoke; html b249ea35
+  tap 1: more-info binary_sensor.smoke_detector_smoke; html b88e7c4d
 [51] data-act=spk ""
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html b249ea35
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html b88e7c4d
 [52] data-seek= ""
-  tap 1: call media_player.media_seek {"entity_id":"media_player.emergency_2","seek_position":0}; html b249ea35
+  tap 1: call media_player.media_seek {"entity_id":"media_player.emergency_2","seek_position":0}; html b88e7c4d
 [53] data-mu=shuf ""
-  tap 1: call media_player.shuffle_set {"entity_id":"media_player.emergency_2","shuffle":false}; html b249ea35
+  tap 1: call media_player.shuffle_set {"entity_id":"media_player.emergency_2","shuffle":false}; html b88e7c4d
 [54] data-mu=prev ""
-  tap 1: call media_player.media_previous_track {"entity_id":"media_player.emergency_2"}; html b249ea35
+  tap 1: call media_player.media_previous_track {"entity_id":"media_player.emergency_2"}; html b88e7c4d
 [55] data-mu=pp ""
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html b249ea35
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html b88e7c4d
 [56] data-mu=next ""
-  tap 1: call media_player.media_next_track {"entity_id":"media_player.emergency_2"}; html b249ea35
+  tap 1: call media_player.media_next_track {"entity_id":"media_player.emergency_2"}; html b88e7c4d
 [57] data-mu=open ""
-  tap 1: music library open (1) for media_player.emergency_2; html b249ea35
+  tap 1: music library open (1) for media_player.emergency_2; html b88e7c4d
 [58] data-more=weather.forecast_home "-2°Partly cloudyWind 6 m/s N · 83% humidity"
-  tap 1: more-info weather.forecast_home; html b249ea35
+  tap 1: more-info weather.forecast_home; html b88e7c4d
 [59] data-vac=all "Vacuum everywhereCharged · 100%"
-  tap 1: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum cleaning everywhere"; html 97618fea
+  tap 1: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum cleaning everywhere"; html fb431122
 [60] data-aoff= "All off"
-  tap 1: call light.turn_off {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4","light.hue_color_lamp_1","light.hue_color_lamp_2","light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7","light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2","light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3","light.hue_color_lamp_3","light.tv_backlight","light.lava_lamp","light.hallway","light.outdoor_stringlight"]}; toast "All lights off"; html fa9000b3
+  tap 1: call light.turn_off {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4","light.hue_color_lamp_1","light.hue_color_lamp_2","light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7","light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2","light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3","light.hue_color_lamp_3","light.tv_backlight","light.lava_lamp","light.hallway","light.outdoor_stringlight"]}; toast "All lights off"; html dda70e5b
 [61] data-rl=0 "Kitchen50%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4","light.hue_color_lamp_1","light.hue_color_lamp_2"]}; toast "Kitchen lights off"; html 92393812
+  tap 1: call homeassistant.turn_off {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4","light.hue_color_lamp_1","light.hue_color_lamp_2"]}; toast "Kitchen lights off"; html 960204fa
 [62] data-fx=0:0 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4"]}; toast "Ceiling off"; html 6f52472c
+  tap 1: call homeassistant.turn_off {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4"]}; toast "Ceiling off"; html 57acddf4
 [63] data-fx=0:1 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_color_lamp_1","light.hue_color_lamp_2"]}; toast "Table off"; html 5b2d7a77
+  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_color_lamp_1","light.hue_color_lamp_2"]}; toast "Table off"; html ad9d188f
 [64] data-rl=1 "Living room54%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7","light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2","light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3","light.hue_color_lamp_3","light.tv_backlight","light.lava_lamp"]}; toast "Living room lights off"; html 462390f2
+  tap 1: call homeassistant.turn_off {"entity_id":["light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7","light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2","light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3","light.hue_color_lamp_3","light.tv_backlight","light.lava_lamp"]}; toast "Living room lights off"; html d780b1ea
 [65] data-fx=1:0 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7"]}; toast "Ceiling off"; html 6f52472c
+  tap 1: call homeassistant.turn_off {"entity_id":["light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7"]}; toast "Ceiling off"; html 57acddf4
 [66] data-fx=1:1 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2"]}; toast "Tri off"; html 7e29563e
+  tap 1: call homeassistant.turn_off {"entity_id":["light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2"]}; toast "Tri off"; html c6f58436
 [67] data-fx=1:2 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3"]}; toast "Globe off"; html 1de0e452
+  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3"]}; toast "Globe off"; html a43924ba
 [68] data-fx=1:3 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_color_lamp_3"]}; toast "Floor lamp off"; html 0cbf09cf
+  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_color_lamp_3"]}; toast "Floor lamp off"; html e4ba5f77
 [69] data-fx=1:4 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.tv_backlight"]}; toast "TV backlight off"; html 46e5a9f0
+  tap 1: call homeassistant.turn_off {"entity_id":["light.tv_backlight"]}; toast "TV backlight off"; html 5c2a99a8
 [70] data-fx=1:5 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.lava_lamp"]}; toast "Lava lamp off"; html 9c92f4b7
+  tap 1: call homeassistant.turn_off {"entity_id":["light.lava_lamp"]}; toast "Lava lamp off"; html a4f8512f
 [71] data-rl=2 "Hallway47%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.hallway"]}; toast "Hallway lights off"; html e82b20f8
+  tap 1: call homeassistant.turn_off {"entity_id":["light.hallway"]}; toast "Hallway lights off"; html 17728900
 [72] data-fx=2:0 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.hallway"]}; toast "Hallway off"; html ac071e4d
+  tap 1: call homeassistant.turn_off {"entity_id":["light.hallway"]}; toast "Hallway off"; html 395352b5
 [73] data-rl=3 "EntryOff"
-  tap 1: call homeassistant.turn_on {"entity_id":["light.entry"]}; toast "Entry lights on"; html 8d0983e8
+  tap 1: call homeassistant.turn_on {"entity_id":["light.entry"]}; toast "Entry lights on"; html 3956be50
 [74] data-fx=3:0 ""
-  tap 1: call homeassistant.turn_on {"entity_id":["light.entry"]}; toast "Ceiling on"; html 25da760e
+  tap 1: call homeassistant.turn_on {"entity_id":["light.entry"]}; toast "Ceiling on"; html 02606a36
 [75] data-rl=4 "BathroomOff"
-  tap 1: call homeassistant.turn_on {"entity_id":["light.bathroom_ceiling","light.hue_smart_plug_1"]}; toast "Bathroom lights on"; html 1e304436
+  tap 1: call homeassistant.turn_on {"entity_id":["light.bathroom_ceiling","light.hue_smart_plug_1"]}; toast "Bathroom lights on"; html 5138634e
 [76] data-fx=4:0 ""
-  tap 1: call homeassistant.turn_on {"entity_id":["light.bathroom_ceiling"]}; toast "Ceiling on"; html 25da760e
+  tap 1: call homeassistant.turn_on {"entity_id":["light.bathroom_ceiling"]}; toast "Ceiling on"; html 02606a36
 [77] data-fx=4:1 ""
-  tap 1: call homeassistant.turn_on {"entity_id":["light.hue_smart_plug_1"]}; toast "Mirror on"; html beb5cc02
+  tap 1: call homeassistant.turn_on {"entity_id":["light.hue_smart_plug_1"]}; toast "Mirror on"; html 872044aa
 [78] data-rl=5 "OfficeOff"
-  tap 1: call homeassistant.turn_on {"entity_id":["light.hue_color_lamp_3_2","light.hue_play_1","light.hue_color_lamp_4"]}; toast "Office lights on"; html 44f43a64
+  tap 1: call homeassistant.turn_on {"entity_id":["light.hue_color_lamp_3_2","light.hue_play_1","light.hue_color_lamp_4"]}; toast "Office lights on"; html 6b82b9dc
 [79] data-fx=5:0 ""
-  tap 1: call homeassistant.turn_on {"entity_id":["light.hue_color_lamp_3_2"]}; toast "Ceiling on"; html 25da760e
+  tap 1: call homeassistant.turn_on {"entity_id":["light.hue_color_lamp_3_2"]}; toast "Ceiling on"; html 02606a36
 [80] data-fx=5:1 ""
-  tap 1: call homeassistant.turn_on {"entity_id":["light.hue_play_1"]}; toast "Monitor on"; html 62f3ab75
+  tap 1: call homeassistant.turn_on {"entity_id":["light.hue_play_1"]}; toast "Monitor on"; html f7ce568d
 [81] data-fx=5:2 ""
-  tap 1: html b249ea35
+  tap 1: html b88e7c4d
 [82] data-fx=5:3 ""
-  tap 1: call homeassistant.turn_on {"entity_id":["light.hue_color_lamp_4"]}; toast "Lamp on"; html c22f9ae1
+  tap 1: call homeassistant.turn_on {"entity_id":["light.hue_color_lamp_4"]}; toast "Lamp on"; html 38e70859
 [83] data-rl=6 "BedroomOff"
-  tap 1: call homeassistant.turn_on {"entity_id":["light.bedroom_ceiling","light.dimmable_light_1","light.hue_color_spot_1","light.hue_color_spot_2"]}; toast "Bedroom lights on"; html 8e1d89d4
+  tap 1: call homeassistant.turn_on {"entity_id":["light.bedroom_ceiling","light.dimmable_light_1","light.hue_color_spot_1","light.hue_color_spot_2"]}; toast "Bedroom lights on"; html 9ae8860c
 [84] data-fx=6:0 ""
-  tap 1: call homeassistant.turn_on {"entity_id":["light.bedroom_ceiling"]}; toast "Ceiling on"; html 25da760e
+  tap 1: call homeassistant.turn_on {"entity_id":["light.bedroom_ceiling"]}; toast "Ceiling on"; html 02606a36
 [85] data-fx=6:1 ""
-  tap 1: call homeassistant.turn_on {"entity_id":["light.dimmable_light_1"]}; toast "Wall on"; html cb14db13
+  tap 1: call homeassistant.turn_on {"entity_id":["light.dimmable_light_1"]}; toast "Wall on"; html 3f4b2acb
 [86] data-fx=6:2 ""
-  tap 1: call homeassistant.turn_on {"entity_id":["light.hue_color_spot_1"]}; toast "Bed 1 on"; html bfab18cb
+  tap 1: call homeassistant.turn_on {"entity_id":["light.hue_color_spot_1"]}; toast "Bed 1 on"; html f73a2c93
 [87] data-fx=6:3 ""
-  tap 1: call homeassistant.turn_on {"entity_id":["light.hue_color_spot_2"]}; toast "Bed 2 on"; html 8d0cf8b4
+  tap 1: call homeassistant.turn_on {"entity_id":["light.hue_color_spot_2"]}; toast "Bed 2 on"; html c71ac59c
 [88] data-rl=8 "Balcony1%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.outdoor_stringlight"]}; toast "Balcony lights off"; html 27e65642
+  tap 1: call homeassistant.turn_off {"entity_id":["light.outdoor_stringlight"]}; toast "Balcony lights off"; html 5351a40a
 [89] data-fx=8:0 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.outdoor_stringlight"]}; toast "String lights off"; html 86dc7d4d
+  tap 1: call homeassistant.turn_off {"entity_id":["light.outdoor_stringlight"]}; toast "String lights off"; html d86de205
 [90] data-act=wclose ""
-  tap 1: html b249ea35
+  tap 1: html b88e7c4d
 [91] hold data-wash=1 ""
-  tap 1: held; toast "No laundry waiting"; html 6c3ab4ef
+  tap 1: held; toast "No laundry waiting"; html 6ea65b57
 [92] hold data-act=spk ""
-  tap 1: held; html 854721ba
+  tap 1: held; html 07fb0962
 [93] hold data-fx=1-0 ""
-  tap 1: held; more-info light.extended_color_light_6; html b249ea35
+  tap 1: held; more-info light.extended_color_light_6; html b88e7c4d
 [94] hold data-rl=1 "Living room54%"
-  tap 1: held; html e7557774
+  tap 1: held; html c21d3f88
 [95] slide data-rl=0 "Kitchen50%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4","light.hue_color_lamp_1","light.hue_color_lamp_2"],"brightness_pct":67}; button text "Kitchen67%"; html b6e5a6bd
+  tap 1: slid; call light.turn_on {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4","light.hue_color_lamp_1","light.hue_color_lamp_2"],"brightness_pct":67}; button text "Kitchen67%"; html 22726a55
