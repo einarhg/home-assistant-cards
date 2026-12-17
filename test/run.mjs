@@ -160,6 +160,14 @@ async function testCard(browser, card) {
         await page.setViewportSize({ width: w, height: h });
         await page.evaluate(([t, c, s, x, p]) => window.mount(t, c, s, x, p), [tag, config, sc.states, extra, prep]);
         await page.waitForTimeout(150);
+        // Let transitions end first (a panel sliding in over a blur), so the picture shows the page at rest.
+        await page.evaluate(() => {
+          const running = document.body.firstElementChild.shadowRoot
+            .getAnimations()
+            .filter((a) => a.effect && a.effect.getComputedTiming().iterations !== Infinity)
+            .map((a) => a.finished.catch(() => {}));
+          return Promise.race([Promise.all(running), new Promise((r) => setTimeout(r, 2000))]);
+        });
         await page.screenshot({ path: join(outDir, `${sc.name}-${vp}.png`), fullPage: true, animations: 'disabled' });
       }
     }
@@ -181,7 +189,10 @@ async function testCard(browser, card) {
 
 const available = readdirSync(join(HERE, 'fixtures')).filter((f) => f.endsWith('.mjs')).map((f) => f.slice(0, -4));
 const cards = named.length ? named : available;
-const browser = await chromium.launch();
+// Screenshots use software rendering with every compositor stage run before drawing: with the GPU, blurred
+// layers (glows, glass panels) come out a few pixels different from run to run.
+const STEADY_PIXELS = ['--disable-gpu', '--disable-gpu-compositing', '--disable-gpu-rasterization', '--run-all-compositor-stages-before-draw', '--disable-partial-raster', '--disable-checker-imaging', '--force-color-profile=srgb'];
+const browser = await chromium.launch(shots ? { args: STEADY_PIXELS } : {});
 let failures = 0;
 for (const card of cards) {
   console.log(`${card}${files[card] ? ` (${files[card]})` : ''}`);

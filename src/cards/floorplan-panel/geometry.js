@@ -1,5 +1,8 @@
 // Plan geometry the map and its dashboard parts share (kept apart from plan.js, whose drawing is big).
 
+/** The part of the plan that is drawn, in plan units. */
+export const VIEW = { x: 40, y: 50, w: 1240, h: 910 };
+
 /** Polygon points as SVG wants them. */
 export const points = (poly) => poly.map((p) => p.join(',')).join(' ');
 

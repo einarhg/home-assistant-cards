@@ -6,7 +6,7 @@
 import { ICON_PATHS, LIBRARY_TABS, fetchLibrary, musicAssistantPlayers, readPlayer, setVolume } from '../../shared/music.js';
 import { esc, humanize } from '../../shared/text.js';
 import { weatherIcon } from '../../shared/weather.js';
-import { DOWNSTAIRS, HOT_TUB_POWER, VACUUM_ROOM } from '../floorplan-panel/config.js';
+import { DOWNSTAIRS, HOT_TUB_POWER, VACUUM_ROOM } from '../floorplan-panel/entities.js';
 import { closestWith } from '../floorplan-panel/dom.js';
 import { inPolygon } from '../floorplan-panel/geometry.js';
 import { vacuumBusy } from '../floorplan-panel/vacuum.js';

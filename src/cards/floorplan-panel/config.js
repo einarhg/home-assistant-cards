@@ -1,5 +1,5 @@
-// Default config of the Home Map: its entities, and the flat drawn in plan units (the plan's viewBox is
-// VIEW; north is up). Any key can be overridden in the card's YAML; the dashboard uses these as they are.
+// Default config of the Home Map: its entities, and the flat drawn in plan units (geometry.js has the
+// part of the plan that is drawn; north is up). Any key can be overridden in the card's YAML; the dashboard uses these as they are.
 //
 // A room: id, name, icon; chip = where its name chip sits on the map (chipP: in portrait, when it differs);
 // poly = its floor outline; temp/hum/climate/presence = its sensors; radiator = a line x1 y1 x2 y2;
@@ -12,18 +12,8 @@ import { MUSIC_ASSISTANT_ENTRY } from '../../shared/music.js';
 import { VACUUM } from '../../shared/vacuum.js';
 import { LAUNDRY_WAITING, WASHER } from '../../shared/washer.js';
 
-/** The part of the plan that is drawn, in plan units. */
-export const VIEW = { x: 40, y: 50, w: 1240, h: 910 };
-
 /** Rooms with no walls between them: they share one floor outline and one light mask. */
 export const OPEN_PLAN = ['kitchen', 'living', 'hallway', 'entry'];
-
-/** The script that opens the downstairs door, and the hot tub's power sensor (config keys downstairs, hot_tub_power). */
-export const DOWNSTAIRS = 'script.open_downstairs_door';
-export const HOT_TUB_POWER = 'sensor.hot_tub_power';
-
-/** The room the robot vacuum says it is in, used when its position is unknown. */
-export const VACUUM_ROOM = 'sensor.xiaomi_robot_vacuum_5_pro_vacuum_room_name';
 
 const ROOMS = [
   {

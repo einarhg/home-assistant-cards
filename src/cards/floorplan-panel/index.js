@@ -6,13 +6,14 @@
 //   card.js      the card class: drawing the map from HA state, taps, the room sheet
 //   page.js      the page around the map (header, chips, sheet, popups)
 //   plan.js      the floor plan drawing, and where light falls through doors and windows
-//   geometry.js  points in polygons
+//   geometry.js  the drawn part of the plan, points in polygons
 //   light.js     a light fixture's state and colour
 //   vacuum.js    the robot's position on the plan
 //   moon.js      where the moon is
 //   dom.js       finding the control a tap was on
 //   styles.js    the card's CSS
 //   config.js    rooms, fixtures and default entities
+//   entities.js  entities both files fall back on
 
 import { FloorplanPanelBase } from './card.js';
 
