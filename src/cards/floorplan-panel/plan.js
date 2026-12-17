@@ -19,7 +19,7 @@ export const RADIATOR_GLOW =
 
 /** The TV's light on the living room floor. */
 export const TV_LIGHT =
-  '<g class="glow" clip-path="url(#cl-open)"><defs><clipPath id="cl-tvl"><rect x="300" y="300" width="386" height="600"/></clipPath><radialGradient id="gtv" fx=".95" fy=".5"><stop offset="0" stop-color="#d8ecff" stop-opacity=".65"/><stop offset=".4" stop-color="#8cc4ff" stop-opacity=".32"/><stop offset="1" stop-color="#8cc4ff" stop-opacity="0"/></radialGradient></defs><g id="tvl" class="tvl"><ellipse cx="525" cy="595" rx="210" ry="125" fill="url(#gtv)" clip-path="url(#cl-tvl)"/></g></g>';
+  '<g class="glow" clip-path="url(#cl-open)"><defs><clipPath id="cl-tvl"><rect x="300" y="300" width="386" height="600"/></clipPath><radialGradient id="gtv" fx=".95" fy=".5"><stop offset="0" stop-color="#d8ecff" stop-opacity=".65"/><stop offset=".4" stop-color="#8cc4ff" stop-opacity=".32"/><stop offset="1" stop-color="#8cc4ff" stop-opacity="0"/></radialGradient></defs><g id="tvl" class="tvl"><ellipse cx="525" cy="615" rx="210" ry="125" fill="url(#gtv)" clip-path="url(#cl-tvl)"/></g></g>';
 
 // The office chair, drawn from above: five legs on wheels, seat and arms.
 const OFFICE_CHAIR =
@@ -39,7 +39,7 @@ export const FURNITURE = [
   }),
   circle(325, 372, 54, 'f solid'),
   rect(243, 532, 330, 657, 5, 'f solid') + circle(347, 563, 12) + circle(347, 621, 12),
-  // Living room: rug, corner sofa, coffee table, armchair, plant, TV bench and TV
+  // Living room: rug, corner sofa, coffee table, armchair, plant, TV bench, TV and its speakers
   '<rect class="f rug" mask="url(#rugm)" x="462" y="440" width="193" height="270" rx="14"/>',
   '<path class="f solid" d="M410 505H505V665H585V748H410Z"/>',
   line(440, 508, 440, 745, 'f thin') + line(440, 588, 505, 588, 'f thin') + line(440, 667, 505, 667, 'f thin'),
@@ -52,7 +52,12 @@ export const FURNITURE = [
     const len = i % 2 ? 25 : 33;
     return `<g transform="translate(676 448) rotate(${deg})"><path class="lf" d="M0 -2Q9 -${len / 2} 0 -${len}Q-9 -${len / 2} 0 -2Z"/><path class="vn" d="M0 -4V-${len - 5}"/></g>`;
   }),
-  rect(676, 488, 708, 760, 4) + '<path class="tv" d="M692 500V690"/>',
+  rect(676, 540, 708, 690, 4) + '<path class="tv" d="M692 520V710"/>',
+  // floorstanding speakers either side of the TV, turned in towards the sofa
+  ...[
+    [500, -20],
+    [730, 20],
+  ].map(([y, deg]) => `<g transform="translate(688 ${y}) rotate(${deg})"><rect class="f solid" x="-17" y="-12" width="34" height="24" rx="4"/>${circle(-8, 0, 7, 'f thin')}</g>`),
   // Entry wardrobe, hallway shelf
   rect(335.5, 80.5, 389.5, 191.5, 3) + line(362.5, 85, 362.5, 187, 'f thin'),
   rect(818, 270.5, 941.5, 295.5, 3),

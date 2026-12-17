@@ -97,7 +97,7 @@
 <polygon class="floor" id="fl-8" data-room="8" points="65,755 300,755 300,838 715,838 715,735 1245,735 1245,935 65,935"></polygon>
 <g class="glow" clip-path="url(#cl-floor)">
 <image class="lm" id="lm0" x="40.5" y="50.5" width="1240" height="912" preserveAspectRatio="none" opacity="0"></image>
-<image class="lm" id="lm1" x="40.5" y="50.5" width="1240" height="912" preserveAspectRatio="none" opacity="1" href="data:image/png 646fe644"></image></g>
+<image class="lm" id="lm1" x="40.5" y="50.5" width="1240" height="912" preserveAspectRatio="none" opacity="1" href="data:image/png 557ad1f5"></image></g>
 <g class="glow">
 <g clip-path="url(#cl-open)">
 <circle class="rip go" id="rp1" cx="507.5" cy="551.5" r="30"></circle></g>
@@ -114,7 +114,7 @@
 <stop offset=".4" stop-color="#8cc4ff" stop-opacity=".32"></stop>
 <stop offset="1" stop-color="#8cc4ff" stop-opacity="0"></stop></radialGradient></defs>
 <g id="tvl" class="tvl">
-<ellipse cx="525" cy="595" rx="210" ry="125" fill="url(#gtv)" clip-path="url(#cl-tvl)"></ellipse></g></g>
+<ellipse cx="525" cy="615" rx="210" ry="125" fill="url(#gtv)" clip-path="url(#cl-tvl)"></ellipse></g></g>
 <g pointer-events="none">
 <rect class="f" x="70.5" y="265.5" width="52" height="486" rx="4"></rect>
 <path class="f thin" d="M70.5 310L122.5 310"></path>
@@ -189,8 +189,14 @@
 <g transform="translate(676 448) rotate(320)">
 <path class="lf" d="M0 -2Q9 -16.5 0 -33Q-9 -16.5 0 -2Z"></path>
 <path class="vn" d="M0 -4V-28"></path></g>
-<rect class="f" x="676" y="488" width="32" height="272" rx="4"></rect>
-<path class="tv" d="M692 500V690"></path>
+<rect class="f" x="676" y="540" width="32" height="150" rx="4"></rect>
+<path class="tv" d="M692 520V710"></path>
+<g transform="translate(688 500) rotate(-20)">
+<rect class="f solid" x="-17" y="-12" width="34" height="24" rx="4"></rect>
+<circle class="f thin" cx="-8" cy="0" r="7"></circle></g>
+<g transform="translate(688 730) rotate(20)">
+<rect class="f solid" x="-17" y="-12" width="34" height="24" rx="4"></rect>
+<circle class="f thin" cx="-8" cy="0" r="7"></circle></g>
 <rect class="f" x="335.5" y="80.5" width="54" height="111" rx="3"></rect>
 <path class="f thin" d="M362.5 85L362.5 187"></path>
 <rect class="f" x="818" y="270.5" width="123.5" height="25" rx="3"></rect>
@@ -495,7 +501,7 @@
 <ha-icon icon="mdi:globe-light"></ha-icon></div>
 <div class="fx on" id="fx1-3" data-fx="1-3" style="left: 28.226%; top: 78.571%; --lc: 255,138,18;" title="Floor lamp · 27%">
 <ha-icon icon="mdi:floor-lamp"></ha-icon></div>
-<div class="fx on" id="fx1-4" data-fx="1-4" style="left: 52.581%; top: 59.89%; --lc: 255,138,17;" title="TV backlight · 100%">
+<div class="fx on" id="fx1-4" data-fx="1-4" style="left: 52.581%; top: 62.088%; --lc: 255,138,17;" title="TV backlight · 100%">
 <ha-icon icon="mdi:television-ambient-light"></ha-icon></div>
 <div class="fx on" id="fx1-5" data-fx="1-5" style="left: 50.161%; top: 81.868%; --lc: 255,179,68;" title="Lava lamp · 54%">
 <ha-icon icon="mdi:lava-lamp"></ha-icon></div>
@@ -689,22 +695,22 @@
 
 ## Buttons
 [0] data-dn= "Opening…"
-  tap 1: call script.turn_on {"entity_id":"script.open_downstairs_door"}; toast "Opening the downstairs door"; html 68e52468
+  tap 1: call script.turn_on {"entity_id":"script.open_downstairs_door"}; toast "Opening the downstairs door"; html 7998c63c
 [1] data-more=lock.aqara_smart_lock_u200_2 "Locked"
-  tap 1: call lock.unlock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Unlocking the front door"; html 052e058f
+  tap 1: call lock.unlock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Unlocking the front door"; html db9eea2b
 [2] data-room=7 "Laundry45 min left"
-  tap 1: html 920a4f47
+  tap 1: html aa457823
 [3] data-more=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "Vacuuming + mopping"
-  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html 902759e6
+  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html c9a01d42
 [4] data-act=spk "Play That Funky Music · Wild Cherry"
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html 902759e6
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html c9a01d42
 [5] data-more=weather.forecast_home "1°SunnyWind 3 m/s N · 71% humidity"
-  tap 1: more-info weather.forecast_home; html 902759e6
+  tap 1: more-info weather.forecast_home; html c9a01d42
 [6] data-vac=home "Send vacuum homeVacuuming + mopping · 64%"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum going home"; html 0d7683d5
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum going home"; html ca81a6a9
 [7] data-rl=5 "Office100%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_play_1"]}; toast "Office lights off"; html 187331f5
+  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_play_1"]}; toast "Office lights off"; html b50e2ab1
 [8] data-rl=6 "Bedroom47%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_color_spot_1","light.hue_color_spot_2"]}; toast "Bedroom lights off"; html 885cdd67
+  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_color_spot_1","light.hue_color_spot_2"]}; toast "Bedroom lights off"; html ec998c23
 [9] hold data-act=spk "Play That Funky Music · Wild Cherry"
-  tap 1: held; html 9f390b9e
+  tap 1: held; html caaccada

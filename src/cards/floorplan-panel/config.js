@@ -55,7 +55,7 @@ const ROOMS = [
       { name: 'Tri', icon: 'mdi:track-light', ids: ['light.extended_color_light_5_2', 'light.extended_color_light_1_2', 'light.extended_color_light_6_2'], x: 470, y: 380, r: 230 },
       { name: 'Globe', icon: 'mdi:globe-light', ids: ['light.hue_filament_bulb_1', 'light.hue_filament_bulb_2', 'light.hue_filament_bulb_3'], x: 505, y: 800, r: 210 },
       { name: 'Floor lamp', icon: 'mdi:floor-lamp', ids: ['light.hue_color_lamp_3'], x: 390, y: 765, r: 160 },
-      { name: 'TV backlight', icon: 'mdi:television-ambient-light', ids: ['light.tv_backlight'], x: 692, y: 595, r: 170 },
+      { name: 'TV backlight', icon: 'mdi:television-ambient-light', ids: ['light.tv_backlight'], x: 692, y: 615, r: 170 },
       { name: 'Lava lamp', icon: 'mdi:lava-lamp', ids: ['light.lava_lamp'], x: 662, y: 795, r: 110 },
     ],
   },
