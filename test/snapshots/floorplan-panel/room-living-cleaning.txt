@@ -2,7 +2,7 @@
 # Living room sheet while the vacuum cleans it: Return button.
 
 ## HTML
-<style>[styles.css.txt 79f26681]</style>
+<style>[styles.css.txt c42e46f0]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -271,6 +271,12 @@
 <path d="M1110 830q8 -12 0 -24"></path>
 <path d="M1140 836q8 -12 0 -24"></path>
 <path d="M1170 830q8 -12 0 -24"></path></g>
+<g class="shower" id="shsteam" style="opacity: 0;">
+<path class="mist" d="M553.5 80.5H630.5V115.5A37 37 0 0 1 593.5 152.5H553.5Z"></path>
+<g class="steam">
+<path d="M568 142q7 -11 0 -22"></path>
+<path d="M590 136q7 -11 0 -22"></path>
+<path d="M612 118q7 -11 0 -22"></path></g></g>
 <defs>
 <radialGradient id="rgl">
 <stop offset="0" stop-color="#e48f57" stop-opacity=".6"></stop>
@@ -768,4 +774,4 @@
 
 ## Buttons
 [0] data-n=Living room data-act=vacreturn data-id=8 "Return"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum going home"; html af2e6154
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum going home"; html b1717290

@@ -1,6 +1,7 @@
 // The header's words: things that need a look (alerts), and one line about what matters right now.
+// Also how steamy the shower is.
 
-import { stateOf } from '../../shared/ha.js';
+import { numberOf, stateOf } from '../../shared/ha.js';
 import { WASHER, readWasher, secondsLeft, timeLeft } from '../../shared/washer.js';
 import { weatherName } from '../../shared/weather.js';
 import { HOT_TUB_POWER, VACUUM_ROOM } from './config.js';
@@ -33,6 +34,22 @@ export function alerts(hass, c) {
   if (c.vacuum && stateOf(hass, c.vacuum) === 'error') out.push({ sev: 2, t: 'Vacuum needs help', more: c.vacuum });
   if (on(c.laundry)) out.push({ sev: 1, t: 'Laundry waiting', wash: true });
   return out.sort((x, y) => y.sev - x.sev);
+}
+
+/**
+ * How steamy the shower is (0–1): the bathroom's humidity above the average of the other indoor rooms.
+ * A shower takes it 20 points over the rest of the home, full steam at 45 over, whatever the season.
+ */
+export function showerSteam(hass, rooms) {
+  const bath = rooms.find((r) => r.id === 'bathroom');
+  const here = bath && bath.hum ? numberOf(hass, bath.hum) : null;
+  const rest = rooms
+    .filter((r) => r.hum && r.id !== 'bathroom' && r.id !== 'balcony')
+    .map((r) => numberOf(hass, r.hum))
+    .filter((v) => v != null);
+  if (here == null || !rest.length) return 0;
+  const over = here - rest.reduce((a, b) => a + b, 0) / rest.length;
+  return Math.max(0, Math.min(1, (over - 20) / 25));
 }
 
 /** The name of the area an entity (or its device) is in, or ''. */

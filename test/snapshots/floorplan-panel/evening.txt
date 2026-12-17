@@ -2,7 +2,7 @@
 # Clear night with the moon up: front door open, washer done and laundry waiting, vacuum heading home, music paused, Christmas light on.
 
 ## HTML
-<style>[styles.css.txt 79f26681]</style>
+<style>[styles.css.txt c42e46f0]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -271,6 +271,12 @@
 <path d="M1110 830q8 -12 0 -24"></path>
 <path d="M1140 836q8 -12 0 -24"></path>
 <path d="M1170 830q8 -12 0 -24"></path></g>
+<g class="shower" id="shsteam" style="opacity: 0;">
+<path class="mist" d="M553.5 80.5H630.5V115.5A37 37 0 0 1 593.5 152.5H553.5Z"></path>
+<g class="steam">
+<path d="M568 142q7 -11 0 -22"></path>
+<path d="M590 136q7 -11 0 -22"></path>
+<path d="M612 118q7 -11 0 -22"></path></g></g>
 <defs>
 <radialGradient id="rgl">
 <stop offset="0" stop-color="#e48f57" stop-opacity=".6"></stop>
@@ -696,20 +702,20 @@
 
 ## Buttons
 [0] data-alert= "Front door open +1"
-  tap 1: more-info binary_sensor.door_sensor_contact; html 6b7886a2
+  tap 1: more-info binary_sensor.door_sensor_contact; html 6a2429ea
 [1] data-room=7 "LaundryEmpty washer"
-  tap 1: html 9a16f583
+  tap 1: html 909e473b
 [2] data-room=8 "Balcony-2.3° · 43%"
-  tap 1: button class "rchip sel"; html f2e4b18f
+  tap 1: button class "rchip sel"; html 779d8947
 [3] data-more=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "Returning"
-  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html 6b7886a2
+  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html 6a2429ea
 [4] data-more=weather.forecast_home "-4°Clear nightWind 1 m/s N · 77% humidity"
-  tap 1: more-info weather.forecast_home; html 6b7886a2
+  tap 1: more-info weather.forecast_home; html 6a2429ea
 [5] data-vac=all "Vacuum everywhereGoing home · 31%"
-  tap 1: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum cleaning everywhere"; html c1718d4b
+  tap 1: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum cleaning everywhere"; html 499600b3
 [6] data-rl=3 "Entry100%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.entry"]}; toast "Entry lights off"; html 1c48704f
+  tap 1: call homeassistant.turn_off {"entity_id":["light.entry"]}; toast "Entry lights off"; html 18003747
 [7] data-rl=8 "Balcony100%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.christmas_light"]}; toast "Balcony lights off"; html 260d3053
+  tap 1: call homeassistant.turn_off {"entity_id":["light.christmas_light"]}; toast "Balcony lights off"; html 099e0ccb
 [8] data-fx=8:1 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.christmas_light"]}; toast "Christmas off"; html 99516a7c
+  tap 1: call homeassistant.turn_off {"entity_id":["light.christmas_light"]}; toast "Christmas off"; html 5b206624

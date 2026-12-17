@@ -2,7 +2,7 @@
 # Smoke, jammed lock, vacuum error, washer error, laundry waiting, a radiator offline, a thermostat offline, a stale sensor, safety mode, speaker offline.
 
 ## HTML
-<style>[styles.css.txt 79f26681]</style>
+<style>[styles.css.txt c42e46f0]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -271,6 +271,12 @@
 <path d="M1110 830q8 -12 0 -24"></path>
 <path d="M1140 836q8 -12 0 -24"></path>
 <path d="M1170 830q8 -12 0 -24"></path></g>
+<g class="shower" id="shsteam" style="opacity: 0;">
+<path class="mist" d="M553.5 80.5H630.5V115.5A37 37 0 0 1 593.5 152.5H553.5Z"></path>
+<g class="steam">
+<path d="M568 142q7 -11 0 -22"></path>
+<path d="M590 136q7 -11 0 -22"></path>
+<path d="M612 118q7 -11 0 -22"></path></g></g>
 <defs>
 <radialGradient id="rgl">
 <stop offset="0" stop-color="#e48f57" stop-opacity=".6"></stop>
@@ -694,12 +700,12 @@
 
 ## Buttons
 [0] data-alert= "Smoke detected +6"
-  tap 1: more-info binary_sensor.smoke_detector_smoke; html d2f5b7e4
+  tap 1: more-info binary_sensor.smoke_detector_smoke; html 8061d426
 [1] data-more=lock.aqara_smart_lock_u200_2 "Jammed"
-  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Locking the front door"; html d9b8c79e
+  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Locking the front door"; html af50959c
 [2] data-more=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "Error"
-  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html d2f5b7e4
+  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html 8061d426
 [3] data-more=weather.forecast_home "-2°Unusual weatherWind 6 m/s N · 83% humidity"
-  tap 1: more-info weather.forecast_home; html d2f5b7e4
+  tap 1: more-info weather.forecast_home; html 8061d426
 [4] data-vac=all "Vacuum everywhereError · 100%"
-  tap 1: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum cleaning everywhere"; html 425bbe01
+  tap 1: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum cleaning everywhere"; html 025f3ccf

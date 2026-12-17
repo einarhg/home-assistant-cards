@@ -100,6 +100,13 @@ export const FURNITURE = [
 /** The hot tub's water and steam (lit by the card while it is on). */
 export const HOT_TUB = '<circle class="tub" id="tub" cx="1140" cy="833" r="66"/><g class="steam" id="steam"><path d="M1110 830q8 -12 0 -24"/><path d="M1140 836q8 -12 0 -24"/><path d="M1170 830q8 -12 0 -24"/></g>';
 
+/**
+ * Steam over the shower (the card fades it in with how humid the bathroom is): a mist on the shower
+ * floor and three rising wisps, as on the hot tub.
+ */
+export const SHOWER_STEAM =
+  '<g class="shower" id="shsteam"><path class="mist" d="M553.5 80.5H630.5V115.5A37 37 0 0 1 593.5 152.5H553.5Z"/><g class="steam"><path d="M568 142q7 -11 0 -22"/><path d="M590 136q7 -11 0 -22"/><path d="M612 118q7 -11 0 -22"/></g></g>';
+
 /** Windows, one path. */
 export const WINDOWS = 'M82 755H212 M330 838H715 M715 780V838 M750 735H945 M960 735H1220 M1245 620V665';
 export const OUTER = 'M65 260V899 M65 260H330V75H455 M540 75H820V265H1245V620 M1245 665V783'; // outer walls

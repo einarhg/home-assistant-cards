@@ -30,6 +30,7 @@ import {
   HOT_TUB,
   PRECIPITATION,
   RADIATOR_GLOW,
+  SHOWER_STEAM,
   TV_LIGHT,
   WALLS,
   ripplesSvg,
@@ -37,7 +38,7 @@ import {
 import { lightsCardHtml, musicCardHtml, vacuumCardHtml, weatherCardHtml } from './rail.js';
 import { sheetBodyHtml, sheetHeadHtml } from './sheet.js';
 import { CSS, laundryOnlyCss } from './styles.js';
-import { alerts, areaName, houseHour, summaryLine } from './summary.js';
+import { alerts, areaName, houseHour, showerSteam, summaryLine } from './summary.js';
 import { atDock, toPlan, vacuumJob } from './vacuum.js';
 
 export class HomeMap extends BaseCard {
@@ -293,7 +294,7 @@ export class HomeMap extends BaseCard {
     const svg =
       `<svg class="map" viewBox="${viewBox}" preserveAspectRatio="xMidYMid meet"><defs>${defs}</defs><g transform="${turn}">` +
       `${floors}${glows}${ripplesSvg(c.rooms)}${TV_LIGHT}` +
-      `<g pointer-events="none">${FURNITURE}${HOT_TUB}${radiators}${strings}<path class="vtrail" id="vtrail" d=""/></g>` +
+      `<g pointer-events="none">${FURNITURE}${HOT_TUB}${SHOWER_STEAM}${radiators}${strings}<path class="vtrail" id="vtrail" d=""/></g>` +
       `${WALLS}<g pointer-events="none">${doors}</g>${curtains}</g></svg>`;
 
     // On top of the plan: room chips, light buttons and badges.
@@ -1019,6 +1020,12 @@ export class HomeMap extends BaseCard {
     if (tub) tub.classList.toggle('on', tubOn);
     const steam = sr.getElementById('steam');
     if (steam) steam.classList.toggle('on', tubOn);
+    const shower = sr.getElementById('shsteam');
+    if (shower) {
+      const k = showerSteam(h, c.rooms);
+      shower.style.opacity = k ? (0.35 + 0.65 * k).toFixed(2) : '0';
+      shower.querySelector('.steam').classList.toggle('on', k > 0);
+    }
     const smoke = sr.getElementById('b-smoke');
     if (smoke) smoke.className = 'bd ' + (stateOf(h, c.smoke) === 'on' ? 'bad' : 'good');
     const running = this._washerState().running;

@@ -514,6 +514,15 @@ export default {
       actions: [],
     },
     {
+      name: 'shower',
+      about: 'Someone in the shower: bathroom humidity 78% against about 37% in the other rooms, so steam over the shower.',
+      time: iso(EVE),
+      states: { ...evening, 'sensor.bathroom_temp_hum_sensor_humidity': s('78.4', { unit_of_measurement: '%' }) },
+      hass: hass(EVE),
+      controls: '#fl-4',
+      actions: [],
+    },
+    {
       name: 'phone',
       about: 'Phone (portrait): the map turned, side panel below it.',
       viewport: 'phone',
