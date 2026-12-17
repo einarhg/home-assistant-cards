@@ -19,7 +19,7 @@
   // A fake `hass` object: the states from the test fixture, and service calls recorded instead of sent.
   // `extra` (a scenario's `hass`) may add: entities (the entity registry), devices, areas, config
   // (e.g. latitude), ws (answers to callWS: by "domain.service type" or "domain.service" for
-  // call_service messages, else by message type), subscribe (a message sent once to subscribeMessage, by type).
+  // call_service messages, else by message type), subscribe (a message sent once to subscribeMessage, by type, or "type forecast_type").
   // Calls from a card of an earlier mount (a timer that fires late) are not recorded.
   window.calls = [];
   window.events = [];
@@ -42,7 +42,8 @@
       callWS: (msg) => Promise.resolve(answer(msg)),
       connection: {
         subscribeMessage: (cb, msg) => {
-          const reply = (extra.subscribe || {})[msg.type];
+          const sub = extra.subscribe || {};
+          const reply = sub[`${msg.type} ${msg.forecast_type || ''}`.trim()] || sub[msg.type];
           if (reply) setTimeout(() => cb(reply), 0);
           return Promise.resolve(() => {});
         },

@@ -224,7 +224,7 @@ const DAILY = [
   ['sunny', 0.3, null],
   ['fog', 1.0, -2.0],
 ].map(([condition, temperature, templow], i) => ({ datetime: iso(Date.parse('2026-12-17T12:00:00Z') + i * 864e5), condition, temperature, templow }));
-const forecast = (hours) => ({ response: { 'weather.forecast_home': { forecast: hours } } });
+const forecast = (list) => ({ forecast: list });
 const CALM = (start) =>
   hourly(start, [
     ['partlycloudy', -1.7, 0, 6.1], ['cloudy', -1.9, 0, 6.5], ['cloudy', -2.0, 0, 7.0], ['partlycloudy', -1.6, 0, 7.4], ['partlycloudy', -0.8, 0, 7.1],
@@ -254,9 +254,11 @@ const LIBRARY = {
 
 const hass = (start, hours, more = {}) => ({
   ...REGISTRY,
+  subscribe: {
+    'weather/subscribe_forecast hourly': forecast(hours || CALM(start)),
+    'weather/subscribe_forecast daily': forecast(DAILY),
+  },
   ws: {
-    'weather.get_forecasts hourly': forecast(hours || CALM(start)),
-    'weather.get_forecasts daily': forecast(DAILY),
     'music_assistant.get_library playlist': LIBRARY.playlist,
     'music_assistant.get_library track': LIBRARY.track,
     ...more,

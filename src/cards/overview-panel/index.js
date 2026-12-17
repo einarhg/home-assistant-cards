@@ -21,6 +21,7 @@ import { clamp, oneDecimal } from '../../shared/num.js';
 import { Pending } from '../../shared/pending.js';
 import { skyGradient, skyPhase } from '../../shared/sky.js';
 import { esc } from '../../shared/text.js';
+import { subscribeForecast } from '../../shared/weather.js';
 import { clock } from '../../shared/time.js';
 import { isCleaning } from '../../shared/vacuum.js';
 import { WASHER_ENTRY } from '../../shared/washer.js';
@@ -97,18 +98,8 @@ class OverviewPanel extends BaseCard {
   disconnectedCallback() {
     clearInterval(this._clockTimer);
     clearInterval(this._historyTimer);
-    if (this._forecastUnsub) {
-      Promise.resolve(this._forecastUnsub)
-        .then((unsub) => {
-          try {
-            if (unsub) unsub();
-          } catch (e) {
-            /* already gone */
-          }
-        })
-        .catch(() => {});
-      this._forecastUnsub = null;
-    }
+    if (this._forecastStop) this._forecastStop();
+    this._forecastStop = null;
     if (this.library) this.library.close();
   }
 
@@ -116,21 +107,11 @@ class OverviewPanel extends BaseCard {
   _subscribe() {
     const hass = this._hass;
     const c = this.config;
-    if (!this._forecastUnsub && hass && hass.connection && hass.connection.subscribeMessage && stateObj(hass, c.weather))
-      try {
-        this._forecastUnsub = hass.connection.subscribeMessage(
-          (msg) => {
-            this.forecast = (msg && msg.forecast) || [];
-            this.refresh();
-          },
-          { type: 'weather/subscribe_forecast', forecast_type: 'daily', entity_id: c.weather },
-        );
-        Promise.resolve(this._forecastUnsub).catch(() => {
-          this._forecastUnsub = null;
-        });
-      } catch (e) {
-        this._forecastUnsub = null;
-      }
+    if (!this._forecastStop && stateObj(hass, c.weather))
+      this._forecastStop = subscribeForecast(hass, c.weather, 'daily', (forecast) => {
+        this.forecast = forecast;
+        this.refresh();
+      });
     if (!this._historyLoaded && hass && hass.callWS) {
       this._historyLoaded = true;
       this._loadHistory();

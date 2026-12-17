@@ -175,41 +175,41 @@
 <stop offset=".38" stop-color="rgb(255,179,68)" stop-opacity=".38"></stop>
 <stop offset="1" stop-color="rgb(255,179,68)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g3-0">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g4-0">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g4-1">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g5-0">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g5-1">
 <stop offset="0" stop-color="rgb(80,120,255)" stop-opacity=".85"></stop>
 <stop offset=".38" stop-color="rgb(80,120,255)" stop-opacity=".38"></stop>
 <stop offset="1" stop-color="rgb(80,120,255)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g5-2">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g5-3">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g6-0">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g6-1">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g6-2">
 <stop offset="0" stop-color="rgb(255,167,87)" stop-opacity=".85"></stop>
 <stop offset=".38" stop-color="rgb(255,167,87)" stop-opacity=".38"></stop>
@@ -219,13 +219,13 @@
 <stop offset=".38" stop-color="rgb(255,206,166)" stop-opacity=".38"></stop>
 <stop offset="1" stop-color="rgb(255,206,166)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g8-0">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g8-1">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient></defs>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient></defs>
 <g transform="translate(-40 -50)">
 <polygon class="floor" id="fl-0" data-room="0" points="70,265 390,265 390,655 300,655 300,755 70,755"></polygon>
 <polygon class="floor occ vac" id="fl-1" data-room="1" points="390,265 550,265 550,428 715,428 715,838 300,838 300,655 390,655"></polygon>
@@ -504,8 +504,8 @@
 <g id="rd6" class="heat">
 <ellipse clip-path="url(#cl-bedroom)" class="radglow" cx="1095" cy="728" rx="103" ry="28" fill="url(#rgl)"></ellipse>
 <path class="rad" d="M1020 728L1170 728"></path></g>
-<path class="bulbh" id="sh8-0" d="M722 742 L1238 785 L722 850 L1238 920" style="stroke: rgba(255, 196, 120, 0.1);"></path>
-<path class="bulbs on" id="st8-0" d="M722 742 L1238 785 L722 850 L1238 920" style="stroke: rgba(255, 196, 120, 0.55);"></path>
+<path class="bulbh" id="sh8-0" d="M722 742 L1238 785 L722 850 L1238 920" style="stroke: rgba(255, 200, 97, 0.1);"></path>
+<path class="bulbs on" id="st8-0" d="M722 742 L1238 785 L722 850 L1238 920" style="stroke: rgba(255, 200, 97, 0.55);"></path>
 <path class="bulbh" id="sh8-1" d="M73 899 V927 H1237 V783" style="display: none;"></path>
 <path class="bulbs" id="st8-1" d="M73 899 V927 H1237 V783" style="display: none;"></path>
 <path class="vtrail" id="vtrail" d="M200 400L150 600L430 560L480 470L560 520L520 700L640 760L620 640L600 600" style="transition: none; opacity: 1;"></path></g>
@@ -723,31 +723,31 @@
 <ha-icon icon="mdi:lava-lamp"></ha-icon></div>
 <div class="fx on" id="fx2-0" data-fx="2-0" style="left: 58.871%; top: 34.066%; --lc: 255,179,68;" title="Hallway · 47%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div class="fx" id="fx3-0" data-fx="3-0" style="left: 30.645%; top: 12.088%; --lc: 255,196,120;" title="Ceiling">
+<div class="fx" id="fx3-0" data-fx="3-0" style="left: 30.645%; top: 12.088%; --lc: 255,200,97;" title="Ceiling">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div class="fx" id="fx4-0" data-fx="4-0" style="left: 55%; top: 11.209%; --lc: 255,196,120;" title="Ceiling">
+<div class="fx" id="fx4-0" data-fx="4-0" style="left: 55%; top: 11.209%; --lc: 255,200,97;" title="Ceiling">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div class="fx" id="fx4-1" data-fx="4-1" style="left: 52.419%; top: 5.934%; --lc: 255,196,120;" title="Mirror">
+<div class="fx" id="fx4-1" data-fx="4-1" style="left: 52.419%; top: 5.934%; --lc: 255,200,97;" title="Mirror">
 <ha-icon icon="mdi:mirror"></ha-icon></div>
-<div class="fx" id="fx5-0" data-fx="5-0" style="left: 64.516%; top: 52.527%; --lc: 255,196,120;" title="Ceiling">
+<div class="fx" id="fx5-0" data-fx="5-0" style="left: 64.516%; top: 52.527%; --lc: 255,200,97;" title="Ceiling">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
 <div class="fx on" id="fx5-1" data-fx="5-1" style="left: 70.323%; top: 66.154%; --lc: 80,120,255;" title="Monitor · 100%">
 <ha-icon icon="mdi:monitor-shimmer"></ha-icon></div>
-<div class="fx na" id="fx5-2" data-fx="5-2" style="left: 66.774%; top: 71.429%; --lc: 255,196,120;" title="Desk strip">
+<div class="fx na" id="fx5-2" data-fx="5-2" style="left: 66.774%; top: 71.429%; --lc: 255,200,97;" title="Desk strip">
 <ha-icon icon="mdi:led-strip-variant"></ha-icon></div>
-<div class="fx" id="fx5-3" data-fx="5-3" style="left: 70.645%; top: 54.505%; --lc: 255,196,120;" title="Lamp">
+<div class="fx" id="fx5-3" data-fx="5-3" style="left: 70.645%; top: 54.505%; --lc: 255,200,97;" title="Lamp">
 <ha-icon icon="mdi:desk-lamp"></ha-icon></div>
-<div class="fx" id="fx6-0" data-fx="6-0" style="left: 82.258%; top: 46.154%; --lc: 255,196,120;" title="Ceiling">
+<div class="fx" id="fx6-0" data-fx="6-0" style="left: 82.258%; top: 46.154%; --lc: 255,200,97;" title="Ceiling">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div class="fx" id="fx6-1" data-fx="6-1" style="left: 74.194%; top: 64.835%; --lc: 255,196,120;" title="Wall">
+<div class="fx" id="fx6-1" data-fx="6-1" style="left: 74.194%; top: 64.835%; --lc: 255,200,97;" title="Wall">
 <ha-icon icon="mdi:wall-sconce-flat"></ha-icon></div>
 <div class="fx on" id="fx6-2" data-fx="6-2" style="left: 93.548%; top: 35.385%; --lc: 255,167,87;" title="Bed 1 · 78%">
 <ha-icon icon="mdi:lamp"></ha-icon></div>
 <div class="fx on" id="fx6-3" data-fx="6-3" style="left: 93.548%; top: 59.56%; --lc: 255,206,166;" title="Bed 2 · 16%">
 <ha-icon icon="mdi:lamp"></ha-icon></div>
-<div class="fx on" id="fx8-0" data-fx="8-0" style="left: 65.161%; top: 92.088%; --lc: 255,196,120;" title="String lights · 1%">
+<div class="fx on" id="fx8-0" data-fx="8-0" style="left: 65.161%; top: 92.088%; --lc: 255,200,97;" title="String lights · 1%">
 <ha-icon icon="mdi:string-lights"></ha-icon></div>
-<div class="fx na" id="fx8-1" data-fx="8-1" style="left: 95.323%; top: 77.692%; display: none; --lc: 255,196,120;" title="Christmas">
+<div class="fx na" id="fx8-1" data-fx="8-1" style="left: 95.323%; top: 77.692%; display: none; --lc: 255,200,97;" title="Christmas">
 <ha-icon icon="mdi:pine-tree"></ha-icon></div>
 <div class="bd good" id="b-lock" data-more="lock.aqara_smart_lock_u200_2" style="left:37.097%;top:8.242%">
 <ha-icon icon="mdi:lock"></ha-icon></div>
@@ -893,9 +893,9 @@
 <ha-icon icon="mdi:lamp"></ha-icon></button>
 <button class="rc-fx on" data-fx="6:3" style="--fc:255,206,166" title="Bed 2" aria-label="Bed 2 off">
 <ha-icon icon="mdi:lamp"></ha-icon></button></span></span><span class="rc-lp">47%</span></div>
-<div class="rc-lr on" data-rl="8" style="--lc:255,196,120;--lp:1%" role="button" aria-label="Balcony lights"><b></b><span class="rc-li">
+<div class="rc-lr on" data-rl="8" style="--lc:255,200,97;--lp:1%" role="button" aria-label="Balcony lights"><b></b><span class="rc-li">
 <ha-icon icon="mdi:balcony"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Balcony</span><span class="rc-lf">
-<button class="rc-fx on" data-fx="8:0" style="--fc:255,196,120" title="String lights" aria-label="String lights off">
+<button class="rc-fx on" data-fx="8:0" style="--fc:255,200,97" title="String lights" aria-label="String lights off">
 <ha-icon icon="mdi:string-lights"></ha-icon></button></span></span><span class="rc-lp">1%</span></div></div></div></div></div></div>
 <div class="banner">
 <ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>
@@ -962,32 +962,32 @@
 
 ## Buttons
 [0] div.wpop.open "Play That Funky MusicWild Cherry · Emergency EmergencyHome Assistant Voice 097482 Media Player[LG] webOS TV OLED77B46LA PlaylistsLiked songsRecent Friday nightChristmas <classics> & moreMorning coffee"
-  tap 1: button class "wpop"; html 3c20d726
+  tap 1: button class "wpop"; html a48cbddc
 [1] data-mu=close ""
-  tap 1: html 3c20d726
+  tap 1: html a48cbddc
 [2] data-mvol= ""
-  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.emergency_2","volume_level":0.37}; html 13ad5f32
+  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.emergency_2","volume_level":0.37}; html 93feac34
 [3] data-ent=media_player.emergency_2 data-mu=spk "Emergency"
-  tap 1: html 13ad5f32
+  tap 1: html 93feac34
 [4] data-ent=media_player.home_assistant_voice_097482_media_player_2 data-mu=spk "Home Assistant Voice 097482 Media Player"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.home_assistant_voice_097482_media_player_2","source_player":"media_player.emergency_2","auto_play":true}; toast "Moving the music to Home Assistant Voice 097482 Media Player"; button class "pend"; html 33651853
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.home_assistant_voice_097482_media_player_2","source_player":"media_player.emergency_2","auto_play":true}; toast "Moving the music to Home Assistant Voice 097482 Media Player"; button class "pend"; html 9aadef41
 [5] data-ent=media_player.lg_webos_tv_oled77b46la_4 data-mu=spk "[LG] webOS TV OLED77B46LA"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.lg_webos_tv_oled77b46la_4","source_player":"media_player.emergency_2","auto_play":true}; toast "Moving the music to [LG] webOS TV OLED77B46LA"; button class "pend"; html b43c5b0b
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.lg_webos_tv_oled77b46la_4","source_player":"media_player.emergency_2","auto_play":true}; toast "Moving the music to [LG] webOS TV OLED77B46LA"; button class "pend"; html c729c0d9
 [6] data-k=playlist data-mu=tab "Playlists"
-  tap 1: html 13ad5f32
+  tap 1: html 93feac34
 [7] data-k=fav data-mu=tab "Liked songs"
-  tap 1: button class "on"; html ffcdec20
+  tap 1: button class "on"; html 8a35dbe6
 [8] data-k=recent data-mu=tab "Recent"
-  tap 1: button class "on"; html 33f88ac6
+  tap 1: button class "on"; html ac41a53c
 [9] data-n=Friday night data-mu=play data-type=playlist data-uri=spotify://playlist/1 "Friday night"
-  tap 1: call music_assistant.play_media {"entity_id":"media_player.emergency_2","media_id":"spotify://playlist/1","media_type":"playlist","enqueue":"replace"}; toast "Starting Friday night…"; button class "mu-it pend"; html a8b36a4e
+  tap 1: call music_assistant.play_media {"entity_id":"media_player.emergency_2","media_id":"spotify://playlist/1","media_type":"playlist","enqueue":"replace"}; toast "Starting Friday night…"; button class "mu-it pend"; html 31c38984
 [10] data-n=Christmas <classics> & more data-mu=play data-type=playlist data-uri=spotify://playlist/2 "Christmas <classics> & more"
-  tap 1: call music_assistant.play_media {"entity_id":"media_player.emergency_2","media_id":"spotify://playlist/2","media_type":"playlist","enqueue":"replace"}; toast "Starting Christmas <classics> & more…"; button class "mu-it pend"; html 734a01f7
+  tap 1: call music_assistant.play_media {"entity_id":"media_player.emergency_2","media_id":"spotify://playlist/2","media_type":"playlist","enqueue":"replace"}; toast "Starting Christmas <classics> & more…"; button class "mu-it pend"; html 6581bd81
 [11] data-n=Morning coffee data-mu=play data-type=playlist data-uri=spotify://playlist/3 "Morning coffee"
-  tap 1: call music_assistant.play_media {"entity_id":"media_player.emergency_2","media_id":"spotify://playlist/3","media_type":"playlist","enqueue":"replace"}; toast "Starting Morning coffee…"; button class "mu-it pend"; html cdde658b
+  tap 1: call music_assistant.play_media {"entity_id":"media_player.emergency_2","media_id":"spotify://playlist/3","media_type":"playlist","enqueue":"replace"}; toast "Starting Morning coffee…"; button class "mu-it pend"; html 3e7b4905
 [12] data-k=playlist data-mu=tab "Playlists"
-  tap 1: html 13ad5f32
+  tap 1: html 93feac34
 [13] data-k=fav data-mu=tab "Liked songs"
-  tap 1: button class "on"; html ffcdec20
+  tap 1: button class "on"; html 8a35dbe6
 [14] data-k=recent data-mu=tab "Recent"
-  tap 1: button class "on"; html 33f88ac6
+  tap 1: button class "on"; html ac41a53c

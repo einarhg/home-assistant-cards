@@ -11,6 +11,7 @@ import { skyGradient, skyPhase } from '../../shared/sky.js';
 import { u } from '../../shared/styles.js';
 import { cap, esc } from '../../shared/text.js';
 import { MOP_PHASE, jobName } from '../../shared/vacuum.js';
+import { WASHER, readWasher, secondsLeft, timeLeft } from '../../shared/washer.js';
 import { DEFAULTS, DOWNSTAIRS, OPEN_PLAN } from './config.js';
 import { closestWith } from './dom.js';
 import { VIEW, inPolygon, points } from './geometry.js';
@@ -35,8 +36,6 @@ import {
 import { CSS, laundryOnlyCss } from './styles.js';
 import { atDock, toPlan, vacuumBusy } from './vacuum.js';
 
-/** Washer operation states (lower case, no spaces) that mean a program is on. */
-const WASHER_RUNNING = ['run', 'running', 'delayedstart', 'delayed_start', 'pause', 'paused', 'actionrequired'];
 
 export class FloorplanPanelBase extends HTMLElement {
   constructor() {
@@ -1015,7 +1014,7 @@ export class FloorplanPanelBase extends HTMLElement {
       const val = sr.getElementById(`rv${ri}`);
       if (val) {
         let text = '';
-        if (r.id === 'laundry') text = this._washerText(true);
+        if (r.id === 'laundry') text = this._washerText();
         else {
           const rt = this._roomTemp(r);
           text = `${oneDecimal(rt.t)}°${rt.hu != null ? ` · ${Math.round(rt.hu)}%` : ''}`;
@@ -1057,7 +1056,7 @@ export class FloorplanPanelBase extends HTMLElement {
     if (steam) steam.classList.toggle('on', tubOn);
     const smoke = sr.getElementById('b-smoke');
     if (smoke) smoke.className = 'bd ' + (stateOf(h, c.smoke) === 'on' ? 'bad' : 'good');
-    const running = this._washerRunning();
+    const running = this._washer().running;
     const wash = sr.getElementById('b-wash');
     if (wash) wash.className = 'bd ' + (running ? 'act spin' : stateOf(h, c.laundry) === 'on' ? 'wait' : stateOf(h, c.washer) === 'finished' ? 'warn' : '');
     const vac = stateOf(h, c.vacuum);
@@ -1089,26 +1088,24 @@ export class FloorplanPanelBase extends HTMLElement {
     this._renderSheet();
   }
 
-  _washerRunning() {
-    const op = stateOf(this._hass, this._c.washer);
-    return WASHER_RUNNING.indexOf(String(op).toLowerCase().replace(/ /g, '')) > -1;
+  /** The washer: { w (readWasher), running (a program on: running, paused or waiting) }. */
+  _washer() {
+    const w = readWasher(this._hass, { ...WASHER, op: this._c.washer });
+    return { w, running: w.run || w.pause || w.waiting };
   }
 
-  /** The washer in a few words; `long` for the room chip and sheet ("Washer idle" rather than "Idle"). */
-  _washerText(long) {
+  /** The washer in a few words, for the laundry room chip and sheet. */
+  _washerText() {
     const h = this._hass;
-    const op = stateOf(h, this._c.washer);
-    const left = numberOf(h, this._c.washer_left);
-    if (!this._washerRunning() && stateOf(h, this._c.laundry) === 'on') return long ? 'Empty washer' : 'Empty';
-    if (this._washerRunning()) {
-      const unit = attrOf(h, this._c.washer_left, 'unit_of_measurement');
-      const min = left == null ? null : unit === 's' ? Math.round(left / 60) : unit === 'h' ? Math.round(60 * left) : Math.round(left);
-      return min != null ? `${min} min left` : 'Running';
+    const { w, running } = this._washer();
+    if (!running && stateOf(h, this._c.laundry) === 'on') return 'Empty washer';
+    if (running) {
+      const left = timeLeft(secondsLeft(h, this._c.washer_left));
+      return left ? `${left} left` : 'Running';
     }
-    if (isMissing(op)) return long ? 'Washer offline' : 'Offline';
-    if (op === 'finished') return 'Done';
-    if (long) return `Washer ${op === 'inactive' ? 'idle' : stateText(op).toLowerCase()}`;
-    return op === 'inactive' ? 'Idle' : stateText(op);
+    if (isMissing(stateOf(h, this._c.washer))) return 'Washer offline';
+    if (w.finished) return 'Done';
+    return `Washer ${w.status.toLowerCase()}`;
   }
 
   /** The room sheet: slides in from the right (landscape) or up from the bottom (portrait). */
@@ -1136,7 +1133,7 @@ export class FloorplanPanelBase extends HTMLElement {
     const rt = this._roomTemp(room);
     const nFx = (room.fixtures || []).length;
     const sub =
-      rt.t != null ? `${oneDecimal(rt.t)}°${rt.hu != null ? ` · ${Math.round(rt.hu)}%` : ''}` : room.id === 'laundry' ? esc(this._washerText(true)) : `${nFx} light${nFx === 1 ? '' : 's'}`;
+      rt.t != null ? `${oneDecimal(rt.t)}°${rt.hu != null ? ` · ${Math.round(rt.hu)}%` : ''}` : room.id === 'laundry' ? esc(this._washerText()) : `${nFx} light${nFx === 1 ? '' : 's'}`;
     sr.getElementById('sh-head').innerHTML = `<ha-icon icon="${esc(room.icon)}"></ha-icon><div class="ttl">${esc(room.name)}<div class="sub">${sub}${this._occ(room) ? ' · someone here' : ''}</div></div><button class="x" data-act="close" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button>`;
 
     let body = '';
@@ -1201,7 +1198,7 @@ export class FloorplanPanelBase extends HTMLElement {
       body += `<div class="sec"><div class="h">Outside</div>${kv('mdi:hot-tub', 'Hot tub', `<div class="btns"><button class="btn ${tubOn ? 'hot' : ''}" data-act="more" data-e="${esc(c.hot_tub)}">${tubOn ? 'On' : 'Off'}</button></div>`)}</div>`;
     }
     if (room.id === 'laundry') {
-      body += `<div class="sec"><div class="h">Washer</div>${kv('mdi:washing-machine', esc(this._washerText(true)), `<div class="btns"><button class="btn" data-act="more" data-e="${esc(c.washer)}">Details</button></div>`)}</div>`;
+      body += `<div class="sec"><div class="h">Washer</div>${kv('mdi:washing-machine', esc(this._washerText()), `<div class="btns"><button class="btn" data-act="more" data-e="${esc(c.washer)}">Details</button></div>`)}</div>`;
     }
     const bodyEl = sr.getElementById('sh-body');
     const scroll = bodyEl.scrollTop;

@@ -5,7 +5,8 @@
 
 import { ICON_PATHS, LIBRARY_TABS, fetchLibrary, musicAssistantPlayers, readPlayer, setVolume, trackTime } from '../../shared/music.js';
 import { esc, humanize } from '../../shared/text.js';
-import { weatherIcon } from '../../shared/weather.js';
+import { WASHER, readWasher, secondsLeft, timeLeft } from '../../shared/washer.js';
+import { subscribeForecast, weatherIcon, weatherName } from '../../shared/weather.js';
 import { FloorplanPanelBase } from './card.js';
 import { DOWNSTAIRS, HOT_TUB_POWER, VACUUM_ROOM } from './config.js';
 import { UI_CSS } from './dashboard-styles.js';
@@ -18,27 +19,6 @@ const icon = (name, attrs = '') => `<svg${attrs} viewBox="0 0 24 24" aria-hidden
 
 /** What a player is playing, to see when it starts something new. */
 const playSig = (st) => `${(st || {}).state}|${((st || {}).attributes || {}).media_title}|${((st || {}).attributes || {}).media_content_id}`;
-
-/** Weather words in the side panel. */
-const RAIL_WEATHER_WORDS = {
-  'clear-night': 'Clear',
-  partlycloudy: 'Partly cloudy',
-  'lightning-rainy': 'Thunder and rain',
-  'snowy-rainy': 'Sleet',
-  'windy-variant': 'Windy and cloudy',
-  exceptional: 'Unusual weather',
-};
-
-/** Weather words in the morning summary line. */
-const MORNING_WORDS = {
-  'clear-night': 'clear',
-  sunny: 'sunny',
-  partlycloudy: 'partly cloudy',
-  'lightning-rainy': 'thunder and rain',
-  'snowy-rainy': 'sleet',
-  'windy-variant': 'windy',
-  exceptional: 'unusual weather',
-};
 
 const WIND_DIRECTIONS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
@@ -353,33 +333,36 @@ export class FloorplanPanelCard extends FloorplanPanelBase {
     return area && h.areas && h.areas[area] ? h.areas[area].name : '';
   }
 
-  /** The hourly forecast (and daily, in _fcD), fetched from HA every 30 min. */
+  /** The hourly forecast (the daily one is in _fcD). Subscribes the first time; HA pushes new ones. */
   _fcGet() {
     const c = this._c;
-    const h = this._hass;
-    if (!c.weather || !h.callWS) return this._fc || [];
-    if (!this._fcAt || Date.now() - this._fcAt > 1800e3) {
-      this._fcAt = Date.now();
-      const get = (type) =>
-        h
-          .callWS({ type: 'call_service', domain: 'weather', service: 'get_forecasts', service_data: { type }, target: { entity_id: c.weather }, return_response: true })
-          .then((r) => {
-            const x = r && r.response && r.response[c.weather];
-            return (x && x.forecast) || [];
-          });
-      Promise.all([get('hourly'), get('daily').catch(() => [])])
-        .then(([hourly, daily]) => {
-          this._fc = hourly;
-          this._fcD = daily;
-          this._headDraw();
-          this._railDraw();
-        })
-        .catch(() => {
-          this._fcAt = Date.now() - 1500e3;
-        });
+    if (!this._fcStop && c.weather && this._hass.states[c.weather]) {
+      const redraw = () => {
+        this._headDraw();
+        this._railDraw();
+      };
+      const hourly = subscribeForecast(this._hass, c.weather, 'hourly', (f) => {
+        this._fc = f;
+        redraw();
+      });
+      const daily = subscribeForecast(this._hass, c.weather, 'daily', (f) => {
+        this._fcD = f;
+        redraw();
+      });
+      this._fcStop = () => {
+        hourly();
+        daily();
+      };
     }
     return this._fc || [];
   }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    if (this._fcStop) this._fcStop();
+    this._fcStop = null;
+  }
+
 
   /** The room the vacuum is in: from its position on the plan, else from its own room sensor. */
   _vacRoom() {
@@ -430,12 +413,12 @@ export class FloorplanPanelCard extends FloorplanPanelBase {
       return res(`Vacuum is cleaning${rm ? ` the ${rm.toLowerCase()}` : ''}.`);
     }
     if (vs === 'returning') return res('Vacuum is heading home.');
-    const ws = st(c.washer);
-    if (ws === 'run') {
-      const l = num(c.washer_left);
-      return res(l != null && l > 0 ? `Washer running, ${mins(l * 3600e3)} left.` : 'Washer running.');
+    const washer = readWasher(h, { ...WASHER, op: c.washer });
+    if (washer.run) {
+      const left = timeLeft(secondsLeft(h, c.washer_left));
+      return res(left ? `Washer running, ${left} left.` : 'Washer running.');
     }
-    if (ws === 'finished') {
+    if (washer.finished) {
       const lc = Date.parse((h.states[c.washer] || {}).last_changed);
       return res(Number.isFinite(lc) ? `Washer done ${mins(now - lc)} ago.` : 'Washer done.');
     }
@@ -474,7 +457,7 @@ export class FloorplanPanelCard extends FloorplanPanelBase {
     if ((hr >= 23 || hr < 5) && lights >= 3) return res(`Late. ${lights} lights still on.`);
     if (hr >= 5 && hr < 12 && wx) {
       const w = String(wx.state);
-      const word = MORNING_WORDS[w] || w.replace(/-/g, ' ');
+      const word = weatherName(w).toLowerCase();
       return res(`Good morning. ${o ? `${o} and ` : ''}${word}.`);
     }
     // 5. nothing going on
@@ -624,7 +607,7 @@ export class FloorplanPanelCard extends FloorplanPanelBase {
         return `<div class="wx-d"><span>${esc(nm)}</span><ha-icon icon="${weatherIcon(f.condition)}"></ha-icon><span class="wx-lo">${dg(l)}</span><span class="wx-bar"><i style="left:${(((l - lo) / sp) * 100).toFixed(0)}%;right:${(((hi - f.temperature) / sp) * 100).toFixed(0)}%"></i></span><span class="wx-hi">${dg(f.temperature)}</span></div>`;
       })
       .join('');
-    const word = RAIL_WEATHER_WORDS[wc] || (wc ? wc.charAt(0).toUpperCase() + wc.slice(1).replace(/-/g, ' ') : '');
+    const word = weatherName(wc);
     const wind = Number.isFinite(wa.wind_speed) ? `Wind ${Math.round(wa.wind_speed)} ${wa.wind_speed_unit || 'm/s'}${wbr ? ` ${wbr}` : ''}` : '';
     put(
       'rc-wx',

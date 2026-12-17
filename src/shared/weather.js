@@ -1,4 +1,6 @@
-// Weather conditions, as HA's weather entities report them.
+// Weather: the conditions HA's weather entities report (icon and name), and their forecast.
+
+import { cap } from './text.js';
 
 /** The icon for each condition. */
 export const WEATHER_ICONS = {
@@ -21,3 +23,55 @@ export const WEATHER_ICONS = {
 
 /** The icon for a condition; a cloud for one it doesn't know. */
 export const weatherIcon = (condition) => WEATHER_ICONS[condition] || 'mdi:weather-cloudy';
+
+/** The name of each condition. */
+export const WEATHER_NAMES = {
+  'clear-night': 'Clear night',
+  cloudy: 'Cloudy',
+  exceptional: 'Unusual weather',
+  fog: 'Foggy',
+  hail: 'Hail',
+  lightning: 'Thunder',
+  'lightning-rainy': 'Thunderstorm',
+  partlycloudy: 'Partly cloudy',
+  pouring: 'Pouring rain',
+  rainy: 'Rainy',
+  snowy: 'Snowy',
+  'snowy-rainy': 'Sleet',
+  sunny: 'Sunny',
+  windy: 'Windy',
+  'windy-variant': 'Windy',
+};
+
+/** A condition in words ("Partly cloudy"); one it doesn't know with its dashes as spaces; '' for none. */
+export const weatherName = (condition) => WEATHER_NAMES[condition] || (condition ? cap(String(condition).replace(/-/g, ' ')) : '');
+
+/**
+ * Subscribes to a weather entity's forecast (`type` 'hourly' or 'daily'): `onForecast(list)` runs now and
+ * whenever HA has a new one. Returns a function that ends the subscription.
+ */
+export function subscribeForecast(hass, entityId, type, onForecast) {
+  const conn = hass && hass.connection;
+  if (!entityId || !conn || !conn.subscribeMessage) return () => {};
+  let stop = null;
+  let ended = false;
+  try {
+    Promise.resolve(conn.subscribeMessage((msg) => onForecast((msg && msg.forecast) || []), { type: 'weather/subscribe_forecast', forecast_type: type, entity_id: entityId }))
+      .then((unsub) => {
+        if (ended && unsub) unsub();
+        else stop = unsub;
+      })
+      .catch(() => {});
+  } catch (e) {
+    /* no forecast then */
+  }
+  return () => {
+    ended = true;
+    if (stop)
+      try {
+        stop();
+      } catch (e) {
+        /* already gone */
+      }
+  };
+}

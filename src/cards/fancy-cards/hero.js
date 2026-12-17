@@ -7,26 +7,9 @@ import { LOCK, OUTSIDE_TEMP, PERSON, WEATHER } from '../../shared/house.js';
 import { clamp } from '../../shared/num.js';
 import { skyPhase } from '../../shared/sky.js';
 import { cap, esc } from '../../shared/text.js';
+import { weatherName } from '../../shared/weather.js';
 import { LAUNDRY_WAITING, WASHER, opCode, secondsLeft, timeLeft } from '../../shared/washer.js';
 import { FancyCard, fancyCss } from './base.js';
-
-const WEATHER_NAMES = {
-  'clear-night': 'Clear night',
-  cloudy: 'Cloudy',
-  fog: 'Foggy',
-  hail: 'Hail',
-  lightning: 'Thunderstorm',
-  'lightning-rainy': 'Thunderstorm',
-  partlycloudy: 'Partly cloudy',
-  pouring: 'Pouring rain',
-  rainy: 'Rainy',
-  snowy: 'Snowy',
-  'snowy-rainy': 'Sleet',
-  sunny: 'Sunny',
-  windy: 'Windy',
-  'windy-variant': 'Windy',
-  exceptional: 'Exceptional',
-};
 
 /** Sky colours for each phase of the day: gradient a→b, near and far hills m1 m2, cloud colour and opacity. */
 const SKY = {
@@ -150,7 +133,7 @@ class HeroCard extends FancyCard {
         <div class="ov">
           <div class="top">
             <div><div class="greet">${greeting},</div><div class="name">${esc(firstName || 'friend')}</div><div class="date">${esc(date)}</div></div>
-            <div class="temp"><div class="big">${outside == null ? '–' : Math.round(outside)}°</div><div class="wx">${esc(WEATHER_NAMES[weather] || cap(weather.replace(/-/g, ' ')))} outside</div></div>
+            <div class="temp"><div class="big">${outside == null ? '–' : Math.round(outside)}°</div><div class="wx">${esc(weatherName(weather))} outside</div></div>
           </div>
           <div class="chips">${this.chips(lights)}</div>
         </div>

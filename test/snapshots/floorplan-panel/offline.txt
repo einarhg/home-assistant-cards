@@ -139,93 +139,93 @@
 <polygon fill="url(#spg6)" points="225.0,755.0 293.0,755.0 300.0,742.3 300.0,565.0 120.5,565.0"></polygon>
 <polygon fill="url(#spg6)" points="225.0,755.0 293.0,755.0 300.0,747.2 300.0,565.0 70.0,565.0 70.0,582.8"></polygon></mask>
 <radialGradient id="g0-0">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g0-1">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g1-0">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g1-1">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g1-2">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g1-3">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g1-4">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g1-5">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g2-0">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g3-0">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g4-0">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g4-1">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g5-0">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g5-1">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g5-2">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g5-3">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g6-0">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g6-1">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g6-2">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g6-3">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g8-0">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="g8-1">
-<stop offset="0" stop-color="rgb(255,196,120)" stop-opacity=".85"></stop>
-<stop offset=".38" stop-color="rgb(255,196,120)" stop-opacity=".38"></stop>
-<stop offset="1" stop-color="rgb(255,196,120)" stop-opacity="0"></stop></radialGradient></defs>
+<stop offset="0" stop-color="rgb(255,200,97)" stop-opacity=".85"></stop>
+<stop offset=".38" stop-color="rgb(255,200,97)" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="rgb(255,200,97)" stop-opacity="0"></stop></radialGradient></defs>
 <g transform="translate(-40 -50)">
 <polygon class="floor" id="fl-0" data-room="0" points="70,265 390,265 390,655 300,655 300,755 70,755"></polygon>
 <polygon class="floor" id="fl-1" data-room="1" points="390,265 550,265 550,428 715,428 715,838 300,838 300,655 390,655"></polygon>
@@ -705,49 +705,49 @@
 <div class="rchip" id="rc8" data-room="8" style="left:37.500%;top:92.088%">
 <div class="n"><span class="dot"></span>Balcony</div>
 <div class="v" id="rv8">–°</div></div>
-<div class="fx na" id="fx0-0" data-fx="0-0" style="left: 12.097%; top: 41.758%; --lc: 255,196,120;" title="Ceiling">
+<div class="fx na" id="fx0-0" data-fx="0-0" style="left: 12.097%; top: 41.758%; --lc: 255,200,97;" title="Ceiling">
 <ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></div>
-<div class="fx na" id="fx0-1" data-fx="0-1" style="left: 22.984%; top: 35.385%; --lc: 255,196,120;" title="Table">
+<div class="fx na" id="fx0-1" data-fx="0-1" style="left: 22.984%; top: 35.385%; --lc: 255,200,97;" title="Table">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div class="fx na" id="fx1-0" data-fx="1-0" style="left: 45.161%; top: 60.44%; --lc: 255,196,120;" title="Ceiling">
+<div class="fx na" id="fx1-0" data-fx="1-0" style="left: 45.161%; top: 60.44%; --lc: 255,200,97;" title="Ceiling">
 <ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></div>
-<div class="fx na" id="fx1-1" data-fx="1-1" style="left: 34.677%; top: 36.264%; --lc: 255,196,120;" title="Tri">
+<div class="fx na" id="fx1-1" data-fx="1-1" style="left: 34.677%; top: 36.264%; --lc: 255,200,97;" title="Tri">
 <ha-icon icon="mdi:track-light"></ha-icon></div>
-<div class="fx na" id="fx1-2" data-fx="1-2" style="left: 37.5%; top: 82.418%; --lc: 255,196,120;" title="Globe">
+<div class="fx na" id="fx1-2" data-fx="1-2" style="left: 37.5%; top: 82.418%; --lc: 255,200,97;" title="Globe">
 <ha-icon icon="mdi:globe-light"></ha-icon></div>
-<div class="fx na" id="fx1-3" data-fx="1-3" style="left: 28.226%; top: 78.571%; --lc: 255,196,120;" title="Floor lamp">
+<div class="fx na" id="fx1-3" data-fx="1-3" style="left: 28.226%; top: 78.571%; --lc: 255,200,97;" title="Floor lamp">
 <ha-icon icon="mdi:floor-lamp"></ha-icon></div>
-<div class="fx na" id="fx1-4" data-fx="1-4" style="left: 52.581%; top: 59.89%; --lc: 255,196,120;" title="TV backlight">
+<div class="fx na" id="fx1-4" data-fx="1-4" style="left: 52.581%; top: 59.89%; --lc: 255,200,97;" title="TV backlight">
 <ha-icon icon="mdi:television-ambient-light"></ha-icon></div>
-<div class="fx na" id="fx1-5" data-fx="1-5" style="left: 50.161%; top: 81.868%; --lc: 255,196,120;" title="Lava lamp">
+<div class="fx na" id="fx1-5" data-fx="1-5" style="left: 50.161%; top: 81.868%; --lc: 255,200,97;" title="Lava lamp">
 <ha-icon icon="mdi:lava-lamp"></ha-icon></div>
-<div class="fx na" id="fx2-0" data-fx="2-0" style="left: 58.871%; top: 34.066%; --lc: 255,196,120;" title="Hallway">
+<div class="fx na" id="fx2-0" data-fx="2-0" style="left: 58.871%; top: 34.066%; --lc: 255,200,97;" title="Hallway">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div class="fx na" id="fx3-0" data-fx="3-0" style="left: 30.645%; top: 12.088%; --lc: 255,196,120;" title="Ceiling">
+<div class="fx na" id="fx3-0" data-fx="3-0" style="left: 30.645%; top: 12.088%; --lc: 255,200,97;" title="Ceiling">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div class="fx na" id="fx4-0" data-fx="4-0" style="left: 55%; top: 11.209%; --lc: 255,196,120;" title="Ceiling">
+<div class="fx na" id="fx4-0" data-fx="4-0" style="left: 55%; top: 11.209%; --lc: 255,200,97;" title="Ceiling">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div class="fx na" id="fx4-1" data-fx="4-1" style="left: 52.419%; top: 5.934%; --lc: 255,196,120;" title="Mirror">
+<div class="fx na" id="fx4-1" data-fx="4-1" style="left: 52.419%; top: 5.934%; --lc: 255,200,97;" title="Mirror">
 <ha-icon icon="mdi:mirror"></ha-icon></div>
-<div class="fx na" id="fx5-0" data-fx="5-0" style="left: 64.516%; top: 52.527%; --lc: 255,196,120;" title="Ceiling">
+<div class="fx na" id="fx5-0" data-fx="5-0" style="left: 64.516%; top: 52.527%; --lc: 255,200,97;" title="Ceiling">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div class="fx na" id="fx5-1" data-fx="5-1" style="left: 70.323%; top: 66.154%; --lc: 255,196,120;" title="Monitor">
+<div class="fx na" id="fx5-1" data-fx="5-1" style="left: 70.323%; top: 66.154%; --lc: 255,200,97;" title="Monitor">
 <ha-icon icon="mdi:monitor-shimmer"></ha-icon></div>
-<div class="fx na" id="fx5-2" data-fx="5-2" style="left: 66.774%; top: 71.429%; --lc: 255,196,120;" title="Desk strip">
+<div class="fx na" id="fx5-2" data-fx="5-2" style="left: 66.774%; top: 71.429%; --lc: 255,200,97;" title="Desk strip">
 <ha-icon icon="mdi:led-strip-variant"></ha-icon></div>
-<div class="fx na" id="fx5-3" data-fx="5-3" style="left: 70.645%; top: 54.505%; --lc: 255,196,120;" title="Lamp">
+<div class="fx na" id="fx5-3" data-fx="5-3" style="left: 70.645%; top: 54.505%; --lc: 255,200,97;" title="Lamp">
 <ha-icon icon="mdi:desk-lamp"></ha-icon></div>
-<div class="fx na" id="fx6-0" data-fx="6-0" style="left: 82.258%; top: 46.154%; --lc: 255,196,120;" title="Ceiling">
+<div class="fx na" id="fx6-0" data-fx="6-0" style="left: 82.258%; top: 46.154%; --lc: 255,200,97;" title="Ceiling">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div class="fx na" id="fx6-1" data-fx="6-1" style="left: 74.194%; top: 64.835%; --lc: 255,196,120;" title="Wall">
+<div class="fx na" id="fx6-1" data-fx="6-1" style="left: 74.194%; top: 64.835%; --lc: 255,200,97;" title="Wall">
 <ha-icon icon="mdi:wall-sconce-flat"></ha-icon></div>
-<div class="fx na" id="fx6-2" data-fx="6-2" style="left: 93.548%; top: 35.385%; --lc: 255,196,120;" title="Bed 1">
+<div class="fx na" id="fx6-2" data-fx="6-2" style="left: 93.548%; top: 35.385%; --lc: 255,200,97;" title="Bed 1">
 <ha-icon icon="mdi:lamp"></ha-icon></div>
-<div class="fx na" id="fx6-3" data-fx="6-3" style="left: 93.548%; top: 59.56%; --lc: 255,196,120;" title="Bed 2">
+<div class="fx na" id="fx6-3" data-fx="6-3" style="left: 93.548%; top: 59.56%; --lc: 255,200,97;" title="Bed 2">
 <ha-icon icon="mdi:lamp"></ha-icon></div>
-<div class="fx na" id="fx8-0" data-fx="8-0" style="left: 65.161%; top: 92.088%; --lc: 255,196,120;" title="String lights">
+<div class="fx na" id="fx8-0" data-fx="8-0" style="left: 65.161%; top: 92.088%; --lc: 255,200,97;" title="String lights">
 <ha-icon icon="mdi:string-lights"></ha-icon></div>
-<div class="fx na" id="fx8-1" data-fx="8-1" style="left: 95.323%; top: 77.692%; display: none; --lc: 255,196,120;" title="Christmas">
+<div class="fx na" id="fx8-1" data-fx="8-1" style="left: 95.323%; top: 77.692%; display: none; --lc: 255,200,97;" title="Christmas">
 <ha-icon icon="mdi:pine-tree"></ha-icon></div>
 <div class="bd " id="b-lock" data-more="lock.aqara_smart_lock_u200_2" style="left:37.097%;top:8.242%">
 <ha-icon icon="mdi:lock-open-variant"></ha-icon></div>
@@ -882,36 +882,36 @@
 
 ## Buttons
 [0] data-alert= "Living room thermostat offline +3"
-  tap 1: html 3a84cd3b
+  tap 1: html e2686f53
 [1] data-more=lock.aqara_smart_lock_u200_2 "Lock offline"
-  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Locking the front door"; html 97cf08ed
+  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Locking the front door"; html 1d780fb5
 [2] data-room=0 "Kitchen–°"
-  tap 1: button class "rchip sel"; html b0bb502d
+  tap 1: button class "rchip sel"; html ac0e3211
 [3] data-room=1 "Living room–°"
-  tap 1: button class "rchip sel"; html 3a84cd3b
+  tap 1: button class "rchip sel"; html e2686f53
 [4] data-room=5 "Office–°"
-  tap 1: button class "rchip sel"; html 5b16a8fd
+  tap 1: button class "rchip sel"; html 241e0c65
 [5] data-room=6 "Bedroom–°"
-  tap 1: button class "rchip sel"; html 126fc0d2
+  tap 1: button class "rchip sel"; html 9a56a254
 [6] data-room=7 "LaundryWasher offline"
-  tap 1: html e065d04c
+  tap 1: html e5080df4
 [7] data-room=8 "Balcony–°"
-  tap 1: button class "rchip sel"; html e5d2e385
+  tap 1: button class "rchip sel"; html fe19606c
 [8] data-more=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "–"
-  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html 8c3a2e29
+  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html b465fc61
 [9] data-more=weather.forecast_home "–Unavailable"
-  tap 1: more-info weather.forecast_home; html 8c3a2e29
+  tap 1: more-info weather.forecast_home; html b465fc61
 [10] data-vac=all "Vacuum everywhereUnavailable"
-  tap 1: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum cleaning everywhere"; html 5e39251e
+  tap 1: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum cleaning everywhere"; html c31e2476
 [11] data-rl=0 "KitchenOff"
-  tap 1: html 8c3a2e29
+  tap 1: html b465fc61
 [12] data-rl=1 "Living roomOff"
-  tap 1: html 8c3a2e29
+  tap 1: html b465fc61
 [13] data-rl=2 "HallwayOff"
-  tap 1: html 8c3a2e29
+  tap 1: html b465fc61
 [14] data-rl=8 "BalconyOff"
-  tap 1: html 8c3a2e29
+  tap 1: html b465fc61
 [15] hold data-rl=1 "Living roomOff"
-  tap 1: held; html 3a84cd3b
+  tap 1: held; html e2686f53
 [16] slide data-rl=0 "KitchenOff"
-  tap 1: slid; button text "Kitchen67%"; button class "rc-lr on"; html 39eb90fd
+  tap 1: slid; button text "Kitchen67%"; button class "rc-lr on"; html 3905f4b5

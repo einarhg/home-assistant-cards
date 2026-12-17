@@ -10,25 +10,7 @@ import { u } from '../../shared/styles.js';
 import { cap, esc } from '../../shared/text.js';
 import { readVacuum, robotBody } from '../../shared/vacuum.js';
 import { opCode, secondsLeft, timeLeft } from '../../shared/washer.js';
-import { weatherIcon } from '../../shared/weather.js';
-
-const WEATHER_NAMES = {
-  'clear-night': 'Clear',
-  cloudy: 'Cloudy',
-  fog: 'Foggy',
-  hail: 'Hail',
-  lightning: 'Thunder',
-  'lightning-rainy': 'Thunderstorm',
-  partlycloudy: 'Partly cloudy',
-  pouring: 'Pouring',
-  rainy: 'Rainy',
-  snowy: 'Snowy',
-  'snowy-rainy': 'Sleet',
-  sunny: 'Sunny',
-  windy: 'Windy',
-  'windy-variant': 'Windy',
-  exceptional: 'Exceptional',
-};
+import { weatherIcon, weatherName } from '../../shared/weather.js';
 
 /** Red banner while the smoke detector goes off. */
 export const alertSection = (hass, c) =>
@@ -67,7 +49,7 @@ export function headSection(hass, c, x) {
     stateOf(hass, c.guest) === 'on' ? chip('mdi:account-group', 'Guest mode on', 'live', 'guest') : chip('mdi:account-group-outline', 'Guest mode off', '', 'guest'),
   );
 
-  return `<div><div class="greet">${esc(greeting)}${firstName ? ', ' + esc(firstName) : ''}</div><div class="clk">${esc(clock.time)}</div><div class="dt">${esc(clock.date)}</div></div> <div class="hr"><div class="wxn" data-a="info" data-e="${esc(c.weather)}"><ha-icon icon="${weatherIcon(weather)}"></ha-icon><div><b>${Number.isFinite(temp) ? Math.round(temp) : '–'}°</b><span>${esc(WEATHER_NAMES[weather] || cap(String(weather).replace(/-/g, ' ')))}${humidity != null ? ' · ' + Math.round(humidity) + '% humidity' : ''}</span></div></div> <div class="chips">${chips.join('')}</div></div>`;
+  return `<div><div class="greet">${esc(greeting)}${firstName ? ', ' + esc(firstName) : ''}</div><div class="clk">${esc(clock.time)}</div><div class="dt">${esc(clock.date)}</div></div> <div class="hr"><div class="wxn" data-a="info" data-e="${esc(c.weather)}"><ha-icon icon="${weatherIcon(weather)}"></ha-icon><div><b>${Number.isFinite(temp) ? Math.round(temp) : '–'}°</b><span>${esc(weatherName(weather))}${humidity != null ? ' · ' + Math.round(humidity) + '% humidity' : ''}</span></div></div> <div class="chips">${chips.join('')}</div></div>`;
 }
 
 // Dial ring: -130° to 130°, showing 10–30 °C.
@@ -187,7 +169,7 @@ export function weatherSection(hass, c, forecast) {
   ]
     .filter(Boolean)
     .join(' · ');
-  return `<div class="ttl"><span><ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>Weather</span></div> <div class="wnow" data-a="info" data-e="${esc(c.weather)}"><ha-icon icon="${weatherIcon(state)}"></ha-icon><div><b>${temp != null ? oneDecimal(temp) : a.temperature != null ? oneDecimal(parseFloat(a.temperature)) : '–'}°</b><span>${esc(WEATHER_NAMES[state] || cap(state))} outside</span><small>${esc(details)}</small></div></div> ${days ? `<div class="fc">${days}</div>` : ''}`;
+  return `<div class="ttl"><span><ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>Weather</span></div> <div class="wnow" data-a="info" data-e="${esc(c.weather)}"><ha-icon icon="${weatherIcon(state)}"></ha-icon><div><b>${temp != null ? oneDecimal(temp) : a.temperature != null ? oneDecimal(parseFloat(a.temperature)) : '–'}°</b><span>${esc(weatherName(state))} outside</span><small>${esc(details)}</small></div></div> ${days ? `<div class="fc">${days}</div>` : ''}`;
 }
 
 /** Home health lines. `h` from readHealth. */
