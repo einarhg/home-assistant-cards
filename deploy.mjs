@@ -120,7 +120,10 @@ async function main() {
       console.log(`resource  ${card.file}: ${resource.url} -> ${card.url}${dryRun ? ' (dry run)' : ''}`);
       if (!dryRun) await ha.send({ type: 'lovelace/resources/update', resource_id: resource.id, res_type: resource.type, url: card.url });
     }
-    if (dryRun) return;
+    if (dryRun) {
+      if (!copied.length && !plan.update.length) console.log('nothing would change: HA is up to date');
+      return;
+    }
 
     // 3. Check what HA serves now
     for (const { card } of [...plan.update, ...plan.same]) {
