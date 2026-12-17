@@ -8,7 +8,6 @@ Custom dashboard cards for the flat, set up as a small code project.
 |---|---|
 | GitHub `einarhg/home-assistant-cards` (private) | **The home of the project.** Work is committed and pushed here. |
 | `C:\Users\User\OneDrive\Documents\programming\home-assistant-cards` | **The working copy** on the PC: a clone of the repo. Work happens here. |
-| `C:\Users\User\Documents\Home Assistant cards` | The old folder: an outdated clone (don't work in it) that holds the old `backup\`, `readable\`, `source\` and `_to_delete\` folders, not in git, and kept test screenshots in `test\out\`. |
 | `src/` | **The source.** Readable code, one folder per card, shared code in `src/shared/`. |
 | `dist/` | Build output, one file per card. Made by `npm run build`; not kept in git. |
 | `H:\www\cards` (HA `/config/www/cards`) | **What HA runs.** Built files are copied here. HA serves them at `/local/cards/<file>.js`. |
@@ -30,8 +29,7 @@ Every card is built from `src/`: nothing in `H:\www\cards` is edited by hand.
 
 ## Cards
 
-All cards were moved from the old hand-edited files into `src/` in December 2026 (the old copies are in
-the old folder's `_to_delete\` and `backup\`).
+All cards were moved from the old hand-edited files into `src/` in December 2026.
 
 | Card | File in `www/cards` | Source | Resource ID |
 |---|---|---|---|
@@ -145,9 +143,6 @@ Without the script: copy `dist/<card>.js` to `H:\www\cards\` and set the card's 
 ## History and undo
 
 The project is a git repository: every change is a commit, so any version can be compared or restored.
-Old folders from before the project setup are kept on disk but not in git:
-`backup\` (dated snapshots, including each card's last hand-edited file), `readable\` and `source\`
-(now empty) and `_to_delete\` (safe to delete).
 
-To undo a deployed change: put the previous build (or the file from `backup\`) in `H:\www\cards`
-and point the resource at it with a new `?v=`.
+To undo a deployed change: `git revert` the commit (or check out the older source), then `npm run build`
+and `npm run deploy`. The deploy puts the older files back with their own `?v=` addresses.

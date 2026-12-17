@@ -7,8 +7,6 @@ Custom Home Assistant dashboard cards, built from `src/` into single files that 
 
 - Work in this clone (`C:\Users\User\OneDrive\Documents\programming\home-assistant-cards`), on `main`
   unless told otherwise. Commit and push to GitHub (`einarhg/home-assistant-cards`).
-- `C:\Users\User\Documents\Home Assistant cards` is the old folder: an outdated clone. Don't work or
-  commit there. Its `backup\`, `readable\`, `source\` and `_to_delete\` folders are not in git.
 - `H:\www\cards` (HA's `/config/www/cards`, over Samba) is what HA runs. Never edit a card there:
   the next deploy overwrites it.
 
@@ -54,5 +52,5 @@ such difference from the snapshot diff for the user.
    Compare with the live recording (`npm test`): every difference must be intended (shared code
    replacing a near-copy) or fixed.
 4. `npm run test:update`; the other cards must still pass unchanged.
-5. Deploy and check in the browser. Keep the old live file in the old folder's `backup\`.
-6. Move the card's `readable\` and `source\` copies to `_to_delete\`, update the README table, commit, push.
+5. Deploy and check in the browser. Keep a copy of the card's old file until then.
+6. Update the README table, commit, push.
