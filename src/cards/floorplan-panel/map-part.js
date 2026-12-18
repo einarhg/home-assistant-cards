@@ -230,7 +230,8 @@ export class MapPart {
     )
       .then((r) => {
         const rows = (r && r[id]) || [];
-        rows.forEach((o) => this.shower.add(1e3 * (o.lu != null ? o.lu : o.lc), parseFloat(o.s)));
+        // whole ms, as Date.parse reads the live state's time, so the newest reading isn't counted twice
+        rows.forEach((o) => this.shower.add(Math.floor(1e3 * (o.lu != null ? o.lu : o.lc)), parseFloat(o.s)));
         if (rows.length) this.card.refresh();
       })
       .catch(() => {});
