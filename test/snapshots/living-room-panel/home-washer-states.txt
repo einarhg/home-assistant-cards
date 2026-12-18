@@ -2,7 +2,7 @@
 # Washer paused, door unlocking.
 
 ## HTML
-<style>[styles.css.txt 3ff0e9ea]</style>
+<style>[styles.css.txt feb87479]</style>
 <div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
 <div class="shade"></div>
 <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,182,74,.26),rgba(0,0,0,0) 62%)"></div>
@@ -62,7 +62,8 @@
 <div class="lt" data-act="more" data-ent="light.living_room">
 <div class="lname">Living room</div>
 <div class="lpct" id="lpct">50<small>%</small></div></div></div>
-<input id="lsl" class="sl" type="range" min="0" max="100" step="1" value="50" style="--p:50%" aria-label="Brightness">
+<div id="lsl" class="lbar on" style="--lc:255,182,74;--lp:50%" role="slider" aria-label="Brightness" aria-valuenow="50"><b></b><span class="lb-i">
+<ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lb-n">Brightness</span><span class="lb-p">50%</span></div>
 <div class="scenes">
 <button class="pill scn" data-act="scene" data-ent="scene.living_room_chill_2">
 <ha-icon icon="mdi:ceiling-light-multiple-outline"></ha-icon>Chill</button>
@@ -92,4 +93,4 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.laundry_room_siemens_washer_operation_state "Washer paused"
-  tap 1: more-info sensor.laundry_room_siemens_washer_operation_state; html cc5f5a22
+  tap 1: more-info sensor.laundry_room_siemens_washer_operation_state; html e0ac83d2

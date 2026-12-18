@@ -2,6 +2,7 @@
 // unit); k(n) follows the plan, whose scale --k the card sets so the plan fits, so things drawn on the
 // map keep their size on it.
 
+import { levelBarCss } from '../../shared/level-bar.js';
 import { playerCss } from '../../shared/music.js';
 import { chipsCss, glassCss, headerCss, screenCss, u } from '../../shared/styles.js';
 
@@ -288,13 +289,8 @@ export const CSS = [
   // Side panel extras: scrolling, light rows, room "All off", music progress, lock pill
   ':host(.v2:not(.isport)) .side{overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}:host(.v2:not(.isport)) .side::-webkit-scrollbar{display:none}:host(.v2) .side>.rc{flex-shrink:0}#rc-li{flex:1 0 auto}',
   '.rc-lg{display:flex;flex-direction:column;gap:calc(var(--u)*.7)}',
-  '.rc-lr{position:relative;flex:0 0 auto;display:grid;grid-template-columns:calc(var(--u)*4.4) minmax(0,1fr) auto;align-items:center;gap:calc(var(--u)*1.2);min-height:calc(var(--u)*6.2);padding:calc(var(--u)*.6) calc(var(--u)*1.5) calc(var(--u)*.6) calc(var(--u)*1.1);box-sizing:border-box;border-radius:calc(var(--u)*2);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);overflow:hidden;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:border-color .4s}',
-  '.rc-lr.on{border-color:rgba(var(--lc),.38)}',
-  '.rc-lr>b{position:absolute;left:0;top:0;bottom:0;width:var(--lp,0%);background:linear-gradient(90deg,rgba(var(--lc),.12),rgba(var(--lc),.34));box-shadow:inset -2px 0 0 rgba(var(--lc),.8);transition:width .35s;pointer-events:none}',
-  '.rc-lr:not(.on)>b{box-shadow:none}.rc-lr.drag>b{transition:none}.rc-lr>span{position:relative}',
-  '.rc-li{width:calc(var(--u)*4.4);height:calc(var(--u)*4.4);border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);transition:background .4s,box-shadow .4s}',
-  '.rc-li ha-icon{--mdc-icon-size:calc(var(--u)*2.3);opacity:.6}',
-  '.rc-lr.on .rc-li{background:rgba(var(--lc),.28);box-shadow:0 0 calc(var(--u)*1.8) rgba(var(--lc),.35)}.rc-lr.on .rc-li ha-icon{opacity:1;color:rgb(var(--lc))}',
+  levelBarCss('.rc-lr', '.rc-li'),
+  '.rc-lr{flex:0 0 auto;display:grid;grid-template-columns:calc(var(--u)*4.4) minmax(0,1fr) auto;align-items:center;gap:calc(var(--u)*1.2);min-height:calc(var(--u)*6.2);padding:calc(var(--u)*.6) calc(var(--u)*1.5) calc(var(--u)*.6) calc(var(--u)*1.1)}',
   '.rc-lm{display:flex;flex-direction:column;gap:calc(var(--u)*.3);min-width:0}',
   '.rc-lr .rc-ln{font-size:calc(var(--u)*1.65);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
   '.rc-lf{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.35);margin-left:calc(var(--u)*-.45)}',

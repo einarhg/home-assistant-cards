@@ -3,6 +3,7 @@
 // when its HTML changes.
 
 import { openMoreInfo, stateOf } from '../../shared/ha.js';
+import { levelAt } from '../../shared/level-bar.js';
 import { playerHtml, tickPlayers } from '../../shared/music.js';
 import { DOWNSTAIRS } from './config.js';
 import { closestWith } from './dom.js';
@@ -165,8 +166,7 @@ export class SidePart {
             /* the pointer is gone already */
           }
         }
-        const rc = g.b.getBoundingClientRect();
-        g.p = Math.max(1, Math.min(100, Math.round(((ev.clientX - rc.left) / rc.width) * 100)));
+        g.p = Math.max(1, levelAt(g.b, ev.clientX));
         g.b.style.setProperty('--lp', `${g.p}%`);
         const tx = g.b.querySelector('.rc-lp');
         if (tx) tx.textContent = `${g.p}%`;

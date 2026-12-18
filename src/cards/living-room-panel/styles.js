@@ -1,9 +1,10 @@
 // The Living Room panel's CSS: the shared house style, then the home page (thermostat, light, buttons,
 // humidity) and the music page. Sizes are in units of --u (1vmin), so the panel scales with the screen.
 
+import { levelBarCss } from '../../shared/level-bar.js';
 import { playerCss } from '../../shared/music.js';
 import {
-  actionButtonCss, animationsCss, cardCss, chipsCss, headerCss, pillCss, roundButtonCss, screenCss, sliderCss, smokeCss, u,
+  actionButtonCss, animationsCss, cardCss, chipsCss, headerCss, pillCss, roundButtonCss, screenCss, smokeCss, u,
 } from '../../shared/styles.js';
 
 export const CSS = [
@@ -15,7 +16,6 @@ export const CSS = [
   pillCss,
   roundButtonCss,
   actionButtonCss,
-  sliderCss,
   smokeCss,
   `.root{position:absolute;top:0;left:0;right:0;bottom:0;padding:${u(2.2)};display:grid;gap:${u(1.8)}}`,
   '.glow{position:absolute;top:0;left:0;right:0;bottom:0;transition:background 1.2s}',
@@ -43,7 +43,11 @@ export const CSS = [
   `.lname{font-size:${u(2.8)};font-weight:600}`,
   `.lpct{font-size:${u(8)};font-weight:300;line-height:1.05;font-variant-numeric:tabular-nums}`,
   `.lpct small{font-size:${u(3)};opacity:.65}`,
-  '.light .sl{flex:none;width:100%}',
+  // the brightness bar: the Home Map's Lights row, as tall as the scene buttons
+  levelBarCss('.lbar', '.lb-i'),
+  `.lbar{flex:none;display:grid;grid-template-columns:${u(4.4)} minmax(0,1fr) auto;align-items:center;gap:${u(1.4)};min-height:${u(8)};padding:0 ${u(2)} 0 ${u(1.6)}}`,
+  `.lb-n{font-size:${u(2.4)};font-weight:600;opacity:.75}`,
+  `.lb-p{font-size:${u(2.6)};font-weight:600;font-variant-numeric:tabular-nums;opacity:.5}.lbar.on .lb-p{opacity:1}`,
   `.scenes{display:flex;gap:${u(1)}}`,
   `.scn{flex:1;height:${u(8)};font-size:${u(2.6)}}`,
   `.scn ha-icon{--mdc-icon-size:${u(3.8)}}`,

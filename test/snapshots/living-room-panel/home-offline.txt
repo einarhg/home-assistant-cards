@@ -2,7 +2,7 @@
 # Thermostat, light, speaker, weather and sensors unavailable; no history.
 
 ## HTML
-<style>[styles.css.txt 3ff0e9ea]</style>
+<style>[styles.css.txt feb87479]</style>
 <div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
 <div class="shade"></div>
 <div class="glow" style="background:none"></div>
@@ -58,7 +58,8 @@
 <div class="lt" data-act="more" data-ent="light.living_room">
 <div class="lname">Living room</div>
 <div class="lpct" id="lpct">0<small>%</small></div></div></div>
-<input id="lsl" class="sl" type="range" min="0" max="100" step="1" value="0" style="--p:0%" aria-label="Brightness">
+<div id="lsl" class="lbar" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Brightness" aria-valuenow="0"><b></b><span class="lb-i">
+<ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lb-n">Brightness</span><span class="lb-p">Off</span></div>
 <div class="scenes">
 <button class="pill scn" data-act="scene" data-ent="scene.living_room_chill_2">
 <ha-icon icon="mdi:ceiling-light-multiple-outline"></ha-icon>Chill</button>
@@ -82,6 +83,6 @@
 
 ## Buttons
 [0] data-act=mode data-mode=auto ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.living_room_thermostat","hvac_mode":"auto"}; html 4f43c1b9
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.living_room_thermostat","hvac_mode":"auto"}; html f96c5295
 [1] data-act=cleanup "Start cleanup–"
-  tap 1: call vacuum.start {} target {"area_id":"living_room"}; html 4f43c1b9
+  tap 1: call vacuum.start {} target {"area_id":"living_room"}; html f96c5295
