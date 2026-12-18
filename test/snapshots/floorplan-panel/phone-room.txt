@@ -27,9 +27,9 @@
 <div class="chip lk" data-more="lock.aqara_smart_lock_u200_2">
 <ha-icon id="c-lk-i" icon="mdi:lock" style="--cc: #7dffb0;"></ha-icon>
 <div class="tx">
-<div class="a" id="c-lk-a">Locked</div></div></div></div>
+<div class="a" id="c-lk-a">Locked</div></div></div>
 <button class="chip gn" id="gnb" data-act="night">
-<ha-icon icon="mdi:weather-night"></ha-icon><span id="gnb-t">Goodnight</span></button></div>
+<ha-icon icon="mdi:weather-night"></ha-icon><span id="gnb-t">Goodnight</span></button></div></div>
 <div class="main">
 <div class="stage" id="stage">
 <div class="plan" id="plan" style="width: 373px; height: 508.264px;">

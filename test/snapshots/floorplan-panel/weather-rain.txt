@@ -27,9 +27,9 @@
 <div class="chip lk warn" data-more="lock.aqara_smart_lock_u200_2">
 <ha-icon id="c-lk-i" icon="mdi:lock-open-variant" style="--cc: #ffb347;"></ha-icon>
 <div class="tx">
-<div class="a" id="c-lk-a">Unlocked</div></div></div></div>
+<div class="a" id="c-lk-a">Unlocked</div></div></div>
 <button class="chip gn" id="gnb" data-act="night">
-<ha-icon icon="mdi:weather-night"></ha-icon><span id="gnb-t">Goodnight</span></button></div>
+<ha-icon icon="mdi:weather-night"></ha-icon><span id="gnb-t">Goodnight</span></button></div></div>
 <div class="main">
 <div class="stage" id="stage">
 <div class="plan" id="plan" style="width: 984px; height: 722.129px;">
@@ -692,4 +692,4 @@
 
 ## Buttons
 [0] data-more=weather.forecast_home "-2°RainyWind 6 m/s N · 83% humidity"
-  tap 1: more-info weather.forecast_home; html 4da2b327
+  tap 1: more-info weather.forecast_home; html ec9165c3

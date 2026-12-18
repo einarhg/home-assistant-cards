@@ -27,9 +27,9 @@
 <div class="chip lk" data-more="lock.aqara_smart_lock_u200_2">
 <ha-icon id="c-lk-i" icon="mdi:lock" style="--cc: #7dffb0;"></ha-icon>
 <div class="tx">
-<div class="a" id="c-lk-a">Locked</div></div></div></div>
+<div class="a" id="c-lk-a">Locked</div></div></div>
 <button class="chip gn" id="gnb" data-act="night">
-<ha-icon icon="mdi:weather-night"></ha-icon><span id="gnb-t">Goodnight</span></button></div>
+<ha-icon icon="mdi:weather-night"></ha-icon><span id="gnb-t">Goodnight</span></button></div></div>
 <div class="main">
 <div class="stage" id="stage">
 <div class="plan" id="plan" style="width: 984px; height: 722.129px;">
@@ -701,24 +701,24 @@
 
 ## Buttons
 [0] data-dn= "Opening…"
-  tap 1: call script.turn_on {"entity_id":"script.open_downstairs_door"}; toast "Opening the downstairs door"; html 9617d886
+  tap 1: call script.turn_on {"entity_id":"script.open_downstairs_door"}; toast "Opening the downstairs door"; html 0aedc43a
 [1] data-more=lock.aqara_smart_lock_u200_2 "Locked"
-  tap 1: call lock.unlock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Unlocking the front door"; html 618c1251
+  tap 1: call lock.unlock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Unlocking the front door"; html 03075c9d
 [2] data-room=7 "Laundry45 min left"
-  tap 1: html d23cf325
+  tap 1: html 6f72bf31
 [3] data-more=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "Vacuuming + mopping"
-  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html 8829cb28
+  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html c4952f74
 [4] data-act=spk "Play That Funky Music · Wild Cherry"
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html 8829cb28
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html c4952f74
 [5] data-pl=info "Now playing · Living RoomPlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.emergency_2; html 8829cb28
+  tap 1: more-info media_player.emergency_2; html c4952f74
 [6] data-more=weather.forecast_home "1°SunnyWind 3 m/s N · 71% humidity"
-  tap 1: more-info weather.forecast_home; html 8829cb28
+  tap 1: more-info weather.forecast_home; html c4952f74
 [7] data-vac=home "Send vacuum homeVacuuming + mopping · 64%"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum going home"; html 50cff3bb
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum going home"; html 83ca5a4f
 [8] data-rl=5 "Office100%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_play_1"]}; toast "Office lights off"; html 5df95ecb
+  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_play_1"]}; toast "Office lights off"; html db047f27
 [9] data-rl=6 "Bedroom47%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_color_spot_1","light.hue_color_spot_2"]}; toast "Bedroom lights off"; html 225c1d49
+  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_color_spot_1","light.hue_color_spot_2"]}; toast "Bedroom lights off"; html 35935415
 [10] hold data-act=spk "Play That Funky Music · Wild Cherry"
-  tap 1: held; html 0dba7876
+  tap 1: held; html c7b839ca
