@@ -76,18 +76,6 @@ function light(hass, c) {
   };
 }
 
-/** What the big idle clock shows below the time. */
-export function readIdle(hass, c) {
-  const inside = attrOf(hass, c.climate, 'current_temperature');
-  return {
-    clock: clock(c.time_zone, hass),
-    weatherIcon: weatherIcon(stateOf(hass, c.weather)),
-    outside: numberOf(hass, c.outside_temp),
-    inside: inside != null ? parseFloat(inside) : null,
-    laundry: stateOf(hass, c.laundry) === 'on',
-  };
-}
-
 /** Everything the home page shows. `pending` is a target temperature just set here; `history` the humidity line. */
 export function readHome(hass, c, pending, history) {
   const sw = (id) => stateOf(hass, id) === 'on';

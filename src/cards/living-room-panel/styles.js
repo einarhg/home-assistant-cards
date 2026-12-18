@@ -61,14 +61,7 @@ export const CSS = [
   `.hv span{font-size:${u(2)};text-transform:uppercase;letter-spacing:.12em;opacity:.55}`,
   `.spark{flex:1;height:${u(10)};min-width:0}`,
   '.spark svg{width:100%;height:100%;display:block}',
-  // idle clock over everything
-  '.idle{position:absolute;top:0;left:0;right:0;bottom:0;z-index:5;background:rgba(4,8,20,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s}',
-  '.idle.on{opacity:1;visibility:visible}',
-  `.idle .clk{font-size:${u(26)};font-weight:200;letter-spacing:-.03em;line-height:1;opacity:.92;font-variant-numeric:tabular-nums}`,
-  `.idle .dt{font-size:${u(3.4)};opacity:.65;margin-top:${u(1.4)}}`,
-  `.idle .sub{margin-top:${u(3)};font-size:${u(3.2)};opacity:.7;display:flex;align-items:center;gap:${u(1)}}`,
-  `.idle .lw{position:absolute;left:50%;bottom:${u(6)};transform:translateX(-50%);display:flex;align-items:center;gap:${u(1.2)};height:${u(7)};padding:0 ${u(2.6)};border-radius:${u(3.5)};border:1px solid;font-size:${u(2.6)};white-space:nowrap;animation:lwglow 6s ease-in-out infinite;background:rgba(245,182,110,.16);border-color:rgba(245,182,110,.55);color:#f8cf9c}`,
-  `.idle .lw ha-icon{--mdc-icon-size:${u(3.6)}}`,
+  // the Laundry waiting chip glows
   `@keyframes lwglow{0%,100%{box-shadow:0 0 0 rgba(245,182,110,0)}50%{box-shadow:0 0 ${u(2.5)} rgba(245,182,110,.45)}}`,
   // thermostat glow animations
   '@keyframes flick{0%,100%{opacity:1}50%{opacity:.82}}',

@@ -1,7 +1,7 @@
 // living-room-panel-card: the Living Room wall panel (dashboard living-room), a touch screen with two pages.
 // page: home   clock and chips, thermostat dial, light and scenes, cleanup and goodnight buttons, humidity
 // page: music  the speaker: cover art, controls, volume, and the music library window
-// After idle_seconds without a touch a big clock covers the page; smoke covers everything in red.
+// Smoke covers everything in red.
 //
 //   model.js     reads HA into what each page shows
 //   view.js      the pages as HTML
@@ -19,13 +19,13 @@ import { defineMusicLibrary } from '../../shared/music-library.js';
 import { bindPlayer, playerHtml, tickPlayers } from '../../shared/music.js';
 import { clamp } from '../../shared/num.js';
 import { esc } from '../../shared/text.js';
+import { clock } from '../../shared/time.js';
 import { isCleaning } from '../../shared/vacuum.js';
 import { DEFAULTS } from './config.js';
-import { readHome, readIdle, readMusic } from './model.js';
+import { readHome, readMusic } from './model.js';
 import { CSS } from './styles.js';
 import { homeHtml, musicHtml } from './view.js';
 
-const WAKE_EVENTS = ['pointerdown', 'touchstart', 'mousedown', 'keydown'];
 const PRESS_EVENTS = ['touchstart', 'mousedown', 'pointerdown'];
 const RELEASE_EVENTS = ['touchend', 'mouseup', 'pointerup'];
 
@@ -40,7 +40,6 @@ class LivingRoomPanelCard extends HTMLElement {
       library: () => this._openLib(),
     }));
     this._sig = null; // what was last drawn
-    this._last = Date.now(); // last touch
     this._hist = null; // humidity over 24 h
     this._histAt = 0;
     this._pt = null; // target temperature just set here
@@ -68,17 +67,12 @@ class LivingRoomPanelCard extends HTMLElement {
   }
 
   connectedCallback() {
-    this._wake = () => {
-      this._last = Date.now();
-    };
-    WAKE_EVENTS.forEach((type) => this.addEventListener(type, this._wake, true));
     this._timer = setInterval(() => this._tick(), 1e3);
     this._tick();
   }
 
   disconnectedCallback() {
     clearInterval(this._timer);
-    if (this._wake) WAKE_EVENTS.forEach((type) => this.removeEventListener(type, this._wake, true));
   }
 
   set hass(hass) {
@@ -232,7 +226,7 @@ class LivingRoomPanelCard extends HTMLElement {
     }
   }
 
-  /** Wires the page just drawn: buttons, the vacuum hold, the idle clock, sliders, the progress bar, the dial. */
+  /** Wires the page just drawn: buttons, the vacuum hold, sliders, the progress bar, the dial. */
   _bind() {
     const sr = this.shadowRoot;
     sr.querySelectorAll('[data-act]').forEach((el) =>
@@ -264,16 +258,6 @@ class LivingRoomPanelCard extends HTMLElement {
         }),
       );
     });
-    const idle = sr.querySelector('.idle');
-    if (idle) {
-      const wake = (ev) => {
-        ev.stopPropagation();
-        ev.preventDefault();
-        this._last = Date.now();
-        idle.classList.remove('on');
-      };
-      ['touchstart', 'click', 'mousedown'].forEach((type) => idle.addEventListener(type, wake));
-    }
     const hold = () => {
       this._lock = true;
     };
@@ -404,22 +388,17 @@ class LivingRoomPanelCard extends HTMLElement {
     svg.addEventListener('pointercancel', end);
   }
 
-  /** Every second: the clock, the idle cover, the music position; the humidity history every 15 min. */
+  /** Every second: the clock, the music position; the humidity history every 15 min. */
   _tick() {
     const sr = this.shadowRoot;
     if (!sr || !this._c || !this._hass) return;
-    const idle = readIdle(this._hass, this._c);
+    const now = clock(this._c.time_zone, this._hass);
     sr.querySelectorAll('.clk').forEach((el) => {
-      if (el.textContent !== idle.clock.time) el.textContent = idle.clock.time;
+      if (el.textContent !== now.time) el.textContent = now.time;
     });
     sr.querySelectorAll('.dt').forEach((el) => {
-      if (el.textContent !== idle.clock.date) el.textContent = idle.clock.date;
+      if (el.textContent !== now.date) el.textContent = now.date;
     });
-    const cover = sr.querySelector('.idle');
-    if (cover) {
-      const on = Date.now() - this._last > 1e3 * this._c.idle_seconds;
-      if (on !== cover.classList.contains('on')) cover.classList.toggle('on', on);
-    }
     if (this._c.page === 'music') this._tickMusic();
     else if (Date.now() - this._histAt > 9e5) this._loadHist();
   }
@@ -482,11 +461,10 @@ class LivingRoomPanelCard extends HTMLElement {
 
   _render() {
     if (this._c && this._c.page !== 'music') this._libOpen = false;
-    const idle = readIdle(this._hass, this._c);
-    if (this._c.page === 'music') this.shadowRoot.innerHTML = musicHtml(readMusic(this._hass, this._c), CSS, idle, playerHtml(this._hass, this._c.player, { page: true, power: true }));
+    if (this._c.page === 'music') this.shadowRoot.innerHTML = musicHtml(readMusic(this._hass, this._c), CSS, playerHtml(this._hass, this._c.player, { page: true, power: true }));
     else {
       const pending = this._pt != null && Date.now() < this._ptUntil ? this._pt : null;
-      this.shadowRoot.innerHTML = homeHtml(readHome(this._hass, this._c, pending, this._hist), this._c, CSS, idle);
+      this.shadowRoot.innerHTML = homeHtml(readHome(this._hass, this._c, pending, this._hist), this._c, CSS);
     }
     this._bind();
     this._tick();

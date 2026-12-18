@@ -2,7 +2,7 @@
 # Music page in portrait.
 
 ## HTML
-<style>[styles.css.txt d5f35f76]</style>
+<style>[styles.css.txt 7eb56f2b]</style>
 <div class="artbg" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.emergency_2?token=test')"></div>
 <div class="shade"></div>
 <button class="rb back" data-act="nav" data-path="home" aria-label="Back">
@@ -49,13 +49,7 @@
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path d="M12 3v8"></path>
 <path d="M6.4 6.6a8 8 0 1 0 11.2 0"></path></svg></button></div></div></div></div>
-<div class="idle">
-<div class="clk">00:45</div>
-<div class="dt">Thursday, December 17</div>
-<div class="sub">
-<ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>6° outside &nbsp;&nbsp;·&nbsp;&nbsp;
-<ha-icon icon="mdi:sofa"></ha-icon>22.4° inside</div></div>
 
 ## Buttons
 [0] data-pl=info "Paused · EmergencyPlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.emergency_2; html 98a378a1
+  tap 1: more-info media_player.emergency_2; html 96c3c464

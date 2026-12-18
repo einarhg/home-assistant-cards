@@ -2,7 +2,7 @@
 # Thermostat, light, speaker, weather and sensors unavailable; no history.
 
 ## HTML
-<style>[styles.css.txt d5f35f76]</style>
+<style>[styles.css.txt 7eb56f2b]</style>
 <div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
 <div class="shade"></div>
 <div class="glow" style="background:none"></div>
@@ -74,15 +74,9 @@
 <div class="hv"><b>–%</b><span>Humidity</span></div>
 <div class="spark">
 <svg viewBox="0 0 200 60" preserveAspectRatio="none"></svg></div></div></div>
-<div class="idle">
-<div class="clk">00:45</div>
-<div class="dt">Thursday, December 17</div>
-<div class="sub">
-<ha-icon icon="mdi:weather-cloudy"></ha-icon>–° outside &nbsp;&nbsp;·&nbsp;&nbsp;
-<ha-icon icon="mdi:sofa"></ha-icon>–° inside</div></div>
 
 ## Buttons
 [0] data-act=mode data-mode=auto ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.living_room_thermostat","hvac_mode":"auto"}; html 1a159868
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.living_room_thermostat","hvac_mode":"auto"}; html 7b83d85c
 [1] data-act=cleanup "Start cleanup–"
-  tap 1: call vacuum.start {} target {"area_id":"living_room"}; html 1a159868
+  tap 1: call vacuum.start {} target {"area_id":"living_room"}; html 7b83d85c

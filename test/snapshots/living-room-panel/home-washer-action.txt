@@ -2,7 +2,7 @@
 # Washer needs attention.
 
 ## HTML
-<style>[styles.css.txt d5f35f76]</style>
+<style>[styles.css.txt 7eb56f2b]</style>
 <div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
 <div class="shade"></div>
 <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,182,74,.26),rgba(0,0,0,0) 62%)"></div>
@@ -84,13 +84,7 @@
 <stop offset="1" stop-color="#6ad0ff" stop-opacity="0"></stop></linearGradient></defs>
 <polygon points="0,60 0.0,17.2 4.3,17.2 8.5,17.2 12.8,17.2 17.0,24.1 21.3,24.1 25.5,24.1 29.8,24.1 34.0,32.2 38.3,32.2 42.6,32.2 46.8,32.2 51.1,41.3 55.3,41.3 59.6,41.3 63.8,41.3 68.1,49.4 72.3,49.4 76.6,49.4 80.9,49.4 85.1,54.0 89.4,54.0 93.6,54.0 97.9,54.0 102.1,47.1 106.4,47.1 110.6,47.1 114.9,47.1 119.1,37.9 123.4,37.9 127.7,37.9 131.9,37.9 136.2,28.7 140.4,28.7 144.7,28.7 148.9,28.7 153.2,20.7 157.4,20.7 161.7,20.7 166.0,20.7 170.2,34.4 174.5,34.4 178.7,34.4 183.0,34.4 187.2,43.7 191.5,43.7 195.7,43.7 200.0,43.7 200,60" fill="url(#sg)"></polygon>
 <polyline points="0.0,17.2 4.3,17.2 8.5,17.2 12.8,17.2 17.0,24.1 21.3,24.1 25.5,24.1 29.8,24.1 34.0,32.2 38.3,32.2 42.6,32.2 46.8,32.2 51.1,41.3 55.3,41.3 59.6,41.3 63.8,41.3 68.1,49.4 72.3,49.4 76.6,49.4 80.9,49.4 85.1,54.0 89.4,54.0 93.6,54.0 97.9,54.0 102.1,47.1 106.4,47.1 110.6,47.1 114.9,47.1 119.1,37.9 123.4,37.9 127.7,37.9 131.9,37.9 136.2,28.7 140.4,28.7 144.7,28.7 148.9,28.7 153.2,20.7 157.4,20.7 161.7,20.7 166.0,20.7 170.2,34.4 174.5,34.4 178.7,34.4 183.0,34.4 187.2,43.7 191.5,43.7 195.7,43.7 200.0,43.7" fill="none" stroke="#8fe0ff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></polyline></svg></div></div></div>
-<div class="idle">
-<div class="clk">00:45</div>
-<div class="dt">Thursday, December 17</div>
-<div class="sub">
-<ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>6° outside &nbsp;&nbsp;·&nbsp;&nbsp;
-<ha-icon icon="mdi:sofa"></ha-icon>22.4° inside</div></div>
 
 ## Buttons
 [0] data-act=more data-ent=sensor.laundry_room_siemens_washer_operation_state "Washer needs you"
-  tap 1: more-info sensor.laundry_room_siemens_washer_operation_state; html 44579027
+  tap 1: more-info sensor.laundry_room_siemens_washer_operation_state; html 9e0025f6

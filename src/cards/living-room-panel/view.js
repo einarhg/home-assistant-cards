@@ -64,14 +64,9 @@ function sparkSvg(values) {
   return `<svg viewBox="0 0 200 60" preserveAspectRatio="none"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ad0ff" stop-opacity=".55"/><stop offset="1" stop-color="#6ad0ff" stop-opacity="0"/></linearGradient></defs><polygon points="0,60 ${pts} 200,60" fill="url(#sg)"/><polyline points="${pts}" fill="none" stroke="#8fe0ff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
 }
 
-/** The big clock shown after a while without a touch (hidden until then). */
-export function idleHtml(x) {
-  return `<div class="idle"><div class="clk">${esc(x.clock.time)}</div><div class="dt">${esc(x.clock.date)}</div><div class="sub"><ha-icon icon="${x.weatherIcon}"></ha-icon>${x.outside == null ? '–' : Math.round(x.outside)}° outside &nbsp;&nbsp;·&nbsp;&nbsp;<ha-icon icon="mdi:sofa"></ha-icon>${x.inside != null ? oneDecimal(x.inside) : '–'}° inside</div>${x.laundry ? '<div class="lw"><ha-icon icon="mdi:washing-machine-alert"></ha-icon>Laundry waiting</div>' : ''}</div>`;
-}
-
 const smokeHtml = (on) => (on ? '<div class="smoke"><ha-icon icon="mdi:smoke-detector-alert"></ha-icon><b>SMOKE DETECTED</b></div>' : '');
 
-export function homeHtml(h, c, css, idle) {
+export function homeHtml(h, c, css) {
   const t = h.thermostat;
   const l = h.light;
   const glow = l.on ? `radial-gradient(circle at 72% 62%,${l.color.replace('rgb(', 'rgba(').replace(')', ',.26)')},rgba(0,0,0,0) 62%)` : 'none';
@@ -98,20 +93,18 @@ export function homeHtml(h, c, css, idle) {
     '</div>',
     `<div class="card hum"><div class="hv"><b>${h.humidity == null ? '–' : Math.round(h.humidity)}%</b><span>Humidity</span></div><div class="spark">${sparkSvg(h.history)}</div></div>`,
     '</div>',
-    idleHtml(idle),
     smokeHtml(h.smoke),
   ].join('');
 }
 
 /** The music page: the shared player, big, over the cover art (or the sky), with a back button. */
-export function musicHtml(m, css, idle, player) {
+export function musicHtml(m, css, player) {
   return [
     `<style>${css}</style>`,
     m.art ? `<div class="artbg" style="background-image:url('${esc(m.art)}')"></div>` : `<div class="bg" style="background:${m.background}"></div>`,
     '<div class="shade"></div>',
     '<button class="rb back" data-act="nav" data-path="home" aria-label="Back"><ha-icon icon="mdi:arrow-left"></ha-icon></button>',
     `<div class="mroot mus">${player}</div>`,
-    idleHtml(idle),
     smokeHtml(m.smoke),
   ].join('');
 }

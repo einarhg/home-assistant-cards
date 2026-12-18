@@ -2,7 +2,7 @@
 # Music page: speaker off and muted, no picture.
 
 ## HTML
-<style>[styles.css.txt d5f35f76]</style>
+<style>[styles.css.txt 7eb56f2b]</style>
 <div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
 <div class="shade"></div>
 <button class="rb back" data-act="nav" data-path="home" aria-label="Back">
@@ -48,15 +48,9 @@
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path d="M12 3v8"></path>
 <path d="M6.4 6.6a8 8 0 1 0 11.2 0"></path></svg></button></div></div></div></div>
-<div class="idle">
-<div class="clk">00:45</div>
-<div class="dt">Thursday, December 17</div>
-<div class="sub">
-<ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>6° outside &nbsp;&nbsp;·&nbsp;&nbsp;
-<ha-icon icon="mdi:sofa"></ha-icon>22.4° inside</div></div>
 
 ## Buttons
 [0] data-pl=info "Off · EmergencyNothing playingPick a playlist, station or album"
-  tap 1: more-info media_player.emergency_2; html d73b955d
+  tap 1: more-info media_player.emergency_2; html 01332070
 [1] data-pl=lib "Choose music"
-  tap 1: html 09832032
+  tap 1: html 5da5ede5
