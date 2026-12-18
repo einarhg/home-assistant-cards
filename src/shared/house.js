@@ -6,7 +6,7 @@ import { clamp } from './num.js';
 
 export const PERSON = 'person.einar_helgi_gudmundsson';
 export const WEATHER = 'weather.forecast_home';
-export const OUTSIDE_TEMP = 'sensor.outside_temp_hum_sensor_temperature';
+export const OUTSIDE_TEMP = 'sensor.balcony_temp_hum_sensor_temperature';
 export const LOCK = 'lock.aqara_smart_lock_u200_2';
 export const SPEAKER = 'media_player.emergency_2'; // living room speaker
 export const MAP_PAGE = '/vacuum-map/vacuum'; // the robot vacuum dashboard

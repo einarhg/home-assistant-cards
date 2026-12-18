@@ -12,7 +12,7 @@ export const DEFAULTS = {
   guest: 'input_boolean.guest_mode',
   weather: WEATHER,
   outside_temp: OUTSIDE_TEMP,
-  outside_hum: 'sensor.outside_temp_hum_sensor_humidity',
+  outside_hum: 'sensor.balcony_temp_hum_sensor_humidity',
   lock: LOCK,
   door: 'binary_sensor.door_sensor_contact',
   smoke: 'binary_sensor.smoke_detector_smoke',
@@ -61,6 +61,6 @@ export const DEFAULTS = {
     { entity: 'sensor.bedroom_temp_hum_sensor_temperature', name: 'Bedroom', color: '#c084fc' },
     { entity: 'sensor.kitchen_temp_hum_sensor_temperature', name: 'Kitchen', color: '#4ade80' },
     { entity: 'sensor.bathroom_temp_hum_sensor_temperature', name: 'Bathroom', color: '#f472b6' },
-    { entity: 'sensor.outside_temp_hum_sensor_temperature', name: 'Outside', color: '#60a5fa' },
+    { entity: 'sensor.balcony_temp_hum_sensor_temperature', name: 'Outside', color: '#60a5fa' },
   ],
 };

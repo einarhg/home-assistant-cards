@@ -150,8 +150,8 @@ const ROOMS = [
     chip: [505, 888],
     chipP: [990, 838],
     poly: [[65, 755], [300, 755], [300, 838], [715, 838], [715, 735], [1245, 735], [1245, 935], [65, 935]],
-    temp: 'sensor.outside_temp_hum_sensor_temperature',
-    hum: 'sensor.outside_temp_hum_sensor_humidity',
+    temp: 'sensor.balcony_temp_hum_sensor_temperature',
+    hum: 'sensor.balcony_temp_hum_sensor_humidity',
     fixtures: [
       { name: 'String lights', icon: 'mdi:string-lights', ids: ['light.outdoor_stringlight'], x: 848, y: 888, r: 0, string: 'M722 742 L1238 785 L722 850 L1238 920' },
       { name: 'Christmas', icon: 'mdi:pine-tree', hide_na: true, ids: ['light.christmas_light'], x: 1222, y: 757, r: 0, string: 'M73 899 V927 H1237 V783' },

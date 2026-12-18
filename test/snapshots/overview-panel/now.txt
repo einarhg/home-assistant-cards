@@ -311,7 +311,7 @@
 <polyline points="0.7,37.8 125.7,41.1 250.7,43.3 375.7,23.3 500.7,15.6 625.7,27.8 750.7,31.1 875.7,24.4 1000.0,24.4" fill="none" stroke="#f472b6" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></polyline>
 <polyline points="0.7,265.6 125.7,273.3 250.7,280.0 375.7,267.8 500.7,242.2 625.7,226.7 750.7,222.2 875.7,218.9 1000.0,218.9" fill="none" stroke="#60a5fa" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></polyline></svg></div>
 <div class="xl"><span>00:45</span><span>06:45</span><span>12:45</span><span>18:45</span><span>now</span></div>
-<div class="leg"><span data-a="info" data-e="sensor.living_room_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#fb923c"></i>Living room <b>22.4°</b></span><span data-a="info" data-e="sensor.bedroom_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#c084fc"></i>Bedroom <b>19.7°</b></span><span data-a="info" data-e="sensor.kitchen_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#4ade80"></i>Kitchen <b>23.4°</b></span><span data-a="info" data-e="sensor.bathroom_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#f472b6"></i>Bathroom <b>23.8°</b></span><span data-a="info" data-e="sensor.outside_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#60a5fa"></i>Outside <b>6.3°</b></span></div></div></div>
+<div class="leg"><span data-a="info" data-e="sensor.living_room_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#fb923c"></i>Living room <b>22.4°</b></span><span data-a="info" data-e="sensor.bedroom_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#c084fc"></i>Bedroom <b>19.7°</b></span><span data-a="info" data-e="sensor.kitchen_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#4ade80"></i>Kitchen <b>23.4°</b></span><span data-a="info" data-e="sensor.bathroom_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#f472b6"></i>Bathroom <b>23.8°</b></span><span data-a="info" data-e="sensor.balcony_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#60a5fa"></i>Outside <b>6.3°</b></span></div></div></div>
 <div class="col">
 <div class="card" id="s-actions">
 <div class="ttl"><span>
@@ -567,9 +567,9 @@
 [47] data-a=info data-e=sensor.bathroom_temp_hum_sensor_temperature "Bathroom 23.8°"
   tap 1: more-info sensor.bathroom_temp_hum_sensor_temperature
   tap 2: more-info sensor.bathroom_temp_hum_sensor_temperature
-[48] data-a=info data-e=sensor.outside_temp_hum_sensor_temperature "Outside 6.3°"
-  tap 1: more-info sensor.outside_temp_hum_sensor_temperature
-  tap 2: more-info sensor.outside_temp_hum_sensor_temperature
+[48] data-a=info data-e=sensor.balcony_temp_hum_sensor_temperature "Outside 6.3°"
+  tap 1: more-info sensor.balcony_temp_hum_sensor_temperature
+  tap 2: more-info sensor.balcony_temp_hum_sensor_temperature
 [49] data-a=script data-e=script.goodnight data-n=Goodnight data-c=0 "Goodnight"
   tap 1: call script.turn_on {"entity_id":"script.goodnight"}; toast "Goodnight ✓"
   tap 2: call script.turn_on {"entity_id":"script.goodnight"}; toast "Goodnight ✓"

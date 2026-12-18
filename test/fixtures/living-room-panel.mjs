@@ -140,7 +140,7 @@ export default {
         'light.living_room': s('unavailable'),
         [PLAYER]: s('unavailable'),
         'weather.forecast_home': s('unavailable'),
-        'sensor.outside_temp_hum_sensor_temperature': s('unavailable'),
+        'sensor.balcony_temp_hum_sensor_temperature': s('unavailable'),
         'sensor.living_room_temp_hum_sensor_humidity': s('unavailable'),
         'sensor.living_room_temp_hum_sensor_temperature': s('unavailable'),
         'lock.aqara_smart_lock_u200_2': s('unavailable'),
