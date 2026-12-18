@@ -1,5 +1,5 @@
-// The shower steam: starts on a rapid rise or a very humid bathroom, ends on a rapid fall or once the
-// bathroom is back near the rest of the home.
+// The shower steam: starts on a rapid rise or a very humid bathroom, ends on a rapid fall that lasts a
+// minute or once the bathroom is back near the rest of the home.
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -33,16 +33,31 @@ test('a slow climb over an hour is not a shower until it is far over the rest of
   assert.ok(k[12] > 0, 'steam at 58, 21 over the rest: the old absolute check still works');
 });
 
-test('the steam thickens with the humidity and ends on a rapid fall, even while still humid', () => {
-  const k = run([[0, 40], [3, 55], [6, 70], [9, 80], [12, 79], [14, 72]]);
+test('the steam thickens with the humidity and ends on a rapid fall that lasts a minute, even while still humid', () => {
+  const k = run([[0, 40], [3, 55], [6, 70], [9, 80], [12, 79], [14, 72], [15, 71]]);
   assert.ok(k[1] > 0 && k[2] > k[1] && k[3] >= k[2], 'thicker as it climbs');
   assert.ok(k[4] > 0, 'a small dip keeps it on');
-  assert.equal(k[5], 0, 'a 7-point fall within minutes ends it, at 35 over the rest');
+  assert.ok(k[5] > 0, 'a 7-point fall has only just begun');
+  assert.equal(k[6], 0, 'still down a minute later: it ends, at 34 over the rest');
+});
+
+test('a short dip mid-shower (7 points down for 20 seconds, then back) keeps the steam on', () => {
+  const sec = (s) => s / 60;
+  const k = run([[0, 40], [3, 60], [sec(200), 62.9], [sec(210), 59.6], [sec(220), 55.7], [sec(232), 62], [sec(300), 61.9], [sec(400), 62.5]]);
+  assert.ok(k.slice(1).every((v) => v > 0), 'never off');
+});
+
+test('a fall ends it a minute on even with no new reading, once the card is redrawn', () => {
+  const steam = new ShowerSteam();
+  run([[0, 40], [3, 60], [4, 62], [5, 55]], steam);
+  assert.equal(steam.on, true);
+  assert.ok(steam.update(55, REST, 5 * MIN, 5.5 * MIN) > 0, 'half a minute: still on');
+  assert.equal(steam.update(55, REST, 5 * MIN, 6 * MIN), 0, 'a minute: off');
 });
 
 test('after a rapid fall it stays off while the bathroom dries, and a new rise starts it again', () => {
   const steam = new ShowerSteam();
-  run([[0, 40], [3, 60], [6, 78], [9, 70]], steam); // shower, then the door opens
+  run([[0, 40], [3, 60], [6, 78], [9, 70], [10, 69]], steam); // shower, then the door opens
   assert.equal(steam.on, false);
   const k = run([[20, 66], [30, 63], [40, 64]], steam); // still 26–29 over, drying slowly
   assert.deepEqual(k, [0, 0, 0], 'being far over alone does not restart it');

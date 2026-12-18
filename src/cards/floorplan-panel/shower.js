@@ -1,8 +1,8 @@
 // The steam over the shower: whether someone is showering, from the bathroom's humidity.
 //
 // A shower starts on a rapid rise (JUMP points within WINDOW) or when the bathroom is far more humid than
-// the rest of the home (START_OVER points over). It ends on a rapid fall (the door or the fan opened), or
-// once the bathroom is back near the rest of the home (END_OVER) and no longer rising. After a rapid fall
+// the rest of the home (START_OVER points over). It ends on a rapid fall (the door or the fan opened) that
+// lasts FALL_WAIT without the humidity coming back (a short dip mid-shower doesn't end it), or once the bathroom is back near the rest of the home (END_OVER) and no longer rising. After a rapid fall
 // the bathroom is still humid for a while, so being far over doesn't start it again until the room has
 // dried out or a new rise comes.
 
@@ -11,6 +11,7 @@ import { clamp } from '../../shared/num.js';
 export const WINDOW = 6 * 60e3; // ms of readings kept to tell a rise or fall
 export const JUMP = 5; // points of humidity within WINDOW that count as a rapid rise or fall
 export const START_OVER = 20; // points over the other rooms that mean a shower, whatever the trend
+export const FALL_WAIT = 60e3; // ms a rapid fall must last before it ends the steam
 export const END_OVER = 10; // back within this of the other rooms (and not rising): the shower is over
 const FULL_OVER = 45; // points over at which the steam is at its thickest
 
@@ -35,10 +36,13 @@ export class ShowerSteam {
     while (s.length && s[0][0] < newest - WINDOW) s.shift();
   }
 
-  /** How much the humidity rose to the newest reading from the lowest one, and fell to it from the highest. */
+  /**
+   * How much the humidity rose to the newest reading from the lowest one, and fell to it from the highest;
+   * and `since`, when the readings first got and stayed JUMP below the highest (the fall began; null when not).
+   */
   trend() {
     const s = this.samples;
-    if (!s.length) return { rise: 0, fall: 0 };
+    if (!s.length) return { rise: 0, fall: 0, since: null };
     const now = s[s.length - 1][1];
     let lo = now;
     let hi = now;
@@ -46,25 +50,28 @@ export class ShowerSteam {
       lo = Math.min(lo, v);
       hi = Math.max(hi, v);
     }
-    return { rise: now - lo, fall: hi - now };
+    let since = null;
+    for (let i = s.length - 1; i >= 0 && s[i][1] <= hi - JUMP; i--) since = s[i][0];
+    return { rise: now - lo, fall: hi - now, since };
   }
 
   /**
    * A new reading: `here` the bathroom's humidity at time `t` (ms), `rest` the other rooms' average (null when
-   * unknown). Returns how thick the steam is: 0 (none) or 0.1–1.
+   * unknown), `now` (ms) the time it is, for how long a fall has lasted. Returns how thick the steam is: 0
+   * (none) or 0.1–1.
    */
-  update(here, rest, t) {
+  update(here, rest, t, now = t) {
     if (here == null || rest == null) {
       this.on = false;
       return 0;
     }
     this.add(t, here);
     const over = here - rest;
-    const { rise, fall } = this.trend();
+    const { rise, fall, since } = this.trend();
     const rising = rise >= JUMP;
     const falling = fall >= JUMP;
     if (this.on) {
-      if (falling) {
+      if (falling && Math.max(now, t) - since >= FALL_WAIT) {
         this.on = false;
         this.fell = true;
       } else if (over < END_OVER && !rising) this.on = false;

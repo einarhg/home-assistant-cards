@@ -334,7 +334,7 @@ export class MapPart {
     if (shower) {
       const b = bathroomHumidity(h, c.rooms);
       this.loadShowerHistory(b.id);
-      const k = this.shower.update(b.here, b.rest, b.at);
+      const k = this.shower.update(b.here, b.rest, b.at, Date.now());
       shower.style.opacity = k ? (0.35 + 0.65 * k).toFixed(2) : '0';
       shower.querySelector('.steam').classList.toggle('on', k > 0);
     }
