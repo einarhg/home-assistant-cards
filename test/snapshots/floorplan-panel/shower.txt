@@ -2,7 +2,7 @@
 # Someone in the shower: bathroom humidity 78% against about 37% in the other rooms, so steam over the shower.
 
 ## HTML
-<style>[styles.css.txt b0cfa6fb]</style>
+<style>[styles.css.txt 58cede90]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -583,13 +583,7 @@
 <button class="" data-pl="lib" aria-label="Music library">
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path d="M3 6h13M3 12h9M3 18h9M21 15V6"></path>
-<circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div>
-<div class="pl-vol">
-<button class="" data-pl="mute" aria-label="Mute">
-<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
-<path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
-<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
-<input class="pl-v" type="range" min="0" max="100" step="1" value="100" style="--p:100%" aria-label="Volume"></div></div></div></div>
+<circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div></div></div></div>
 <div id="rc-wx" class="rc">
 <div class="wx-now" data-more="weather.forecast_home">
 <ha-icon icon="mdi:weather-night"></ha-icon>

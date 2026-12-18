@@ -175,6 +175,7 @@ button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none
 .pl .pl-pick{align-self:flex-start;display:flex;align-items:center;gap:calc(var(--u)*0.8);height:calc(var(--u)*5.4);padding:0 calc(var(--u)*2.2);border-radius:calc(var(--u)*2.7);background:#e9eef8;color:#10162a;font-size:calc(var(--u)*1.9);font-weight:600}
 .pl-pick ha-icon{--mdc-icon-size:calc(var(--u)*2.8)}
 .pl-ctl{display:flex;align-items:center;justify-content:space-between}
+.pl-prog+.pl-ctl,.pl-pick+.pl-ctl{margin-top:calc(var(--u)*-1)}
 .pl-ctl button,.pl-vol button{flex:none;width:calc(var(--u)*5.6);height:calc(var(--u)*5.6);border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:.85}
 .pl-ctl .pl-sh{opacity:.45}
 .pl-ctl .pl-sh.on{opacity:1;color:#7dd3fc}
@@ -186,8 +187,38 @@ button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none
 .pl-v::-moz-range-thumb{width:calc(var(--u)*3.4);height:calc(var(--u)*3.4);border-radius:50%;background:#fff;border:0}
 .pl-v:disabled{opacity:.35}
 .pl-x{min-width:0}
-.mroot{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:calc(var(--u)*4);--pl-max:20px}
-.mroot>.pl{width:min(100%,84vmin)}
+.pl.page{max-width:none;container-type:normal}
+.pl.page .pl-in{--u:var(--page-u,1vmin);display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"art tt" "art prog" "art ctl" "art vol" "art x";align-items:center;align-content:center;column-gap:calc(var(--u)*7);row-gap:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.pl.page .pl-top{display:contents}
+.pl.page .pl-art{grid-area:art;width:min(calc(var(--u)*72),42vw);height:auto;aspect-ratio:1;border-radius:calc(var(--u)*3.4);box-shadow:0 calc(var(--u)*3) calc(var(--u)*8) rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08)}
+.pl.page .pl-art ha-icon{--mdc-icon-size:calc(var(--u)*18)}
+.pl.page .pl-tt{grid-area:tt;align-self:end}
+.pl.page .pl-k{font-size:calc(var(--u)*1.9);gap:calc(var(--u)*1)}
+.pl.page .eq{height:calc(var(--u)*2.2)}
+.pl.page .eq i{width:calc(var(--u)*0.5)}
+.pl.page .pl-t{font-size:calc(var(--u)*5.6);line-height:1.12;margin-top:calc(var(--u)*1.2)}
+.pl.page .pl-s{font-size:calc(var(--u)*3);margin-top:calc(var(--u)*0.8)}
+.pl.page .pl-prog,.pl.page .pl-pick{grid-area:prog;margin-top:calc(var(--u)*4)}
+.pl.page .pl-prog{gap:calc(var(--u)*1)}
+.pl.page .pl-bar{height:calc(var(--u)*1);border-radius:calc(var(--u)*0.5)}
+.pl.page .pl-times{font-size:calc(var(--u)*2)}
+.pl.page .pl-pick{height:calc(var(--u)*8);padding:0 calc(var(--u)*4);border-radius:calc(var(--u)*4);font-size:calc(var(--u)*2.8)}
+.pl.page .pl-pick ha-icon{--mdc-icon-size:calc(var(--u)*4.4)}
+.pl.page .pl-ctl{grid-area:ctl;justify-content:flex-start;gap:calc(var(--u)*3.4);margin-top:calc(var(--u)*1.6)}
+.pl.page .pl-ctl button,.pl.page .pl-vol button{width:calc(var(--u)*9);height:calc(var(--u)*9)}
+.pl.page .pl-ctl .pl-pp{width:calc(var(--u)*14);height:calc(var(--u)*14);box-shadow:0 0 calc(var(--u)*5) rgba(125,211,252,.4)}
+.pl.page .pl-vol{grid-area:vol;gap:calc(var(--u)*1.4);margin-top:calc(var(--u)*2.4)}
+.pl.page .pl-v{height:calc(var(--u)*1.1)}
+.pl.page .pl-v::-webkit-slider-thumb{width:calc(var(--u)*4.6);height:calc(var(--u)*4.6)}
+.pl.page .pl-v::-moz-range-thumb{width:calc(var(--u)*4.6);height:calc(var(--u)*4.6)}
+.pl.page .pl-x{grid-area:x}
+@media (orientation:portrait){.pl.page .pl-in{grid-template-columns:minmax(0,1fr);grid-template-areas:"art" "tt" "prog" "ctl" "vol" "x";justify-items:stretch}
+.pl.page .pl-art{justify-self:center;width:min(calc(var(--u)*80),44vh);margin-bottom:calc(var(--u)*5)}
+.pl.page .pl-ctl{justify-content:space-between}
+}
+.mroot{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:calc(var(--u)*4) calc(var(--u)*8);--page-u:var(--u)}
+@media (orientation:portrait){.mroot{padding:calc(var(--u)*14) calc(var(--u)*6) calc(var(--u)*6)}
+}
 .artbg{position:absolute;top:-6%;left:-6%;right:-6%;bottom:-6%;background-size:cover;background-position:center;-webkit-filter:blur(calc(var(--u)*5)) brightness(.4);filter:blur(calc(var(--u)*5)) brightness(.4)}
 .back{position:absolute;z-index:3;top:calc(var(--u)*2.2);left:calc(var(--u)*2.2);width:calc(var(--u)*9);height:calc(var(--u)*9);background:rgba(10,16,36,.45)}
 .back ha-icon{--mdc-icon-size:calc(var(--u)*4.4)}

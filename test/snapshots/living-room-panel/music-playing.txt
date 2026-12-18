@@ -2,13 +2,13 @@
 # Music page: playing, with cover art and a position.
 
 ## HTML
-<style>[styles.css.txt 0b1171f4]</style>
+<style>[styles.css.txt ab771915]</style>
 <div class="artbg" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.emergency_2?token=test')"></div>
 <div class="shade"></div>
 <button class="rb back" data-act="nav" data-path="home" aria-label="Back">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
 <div class="mroot mus">
-<div class="pl" data-ent="media_player.emergency_2">
+<div class="pl page" data-ent="media_player.emergency_2">
 <div class="pl-in">
 <div class="pl-top">
 <button class="pl-art pic" data-pl="lib" aria-label="Music library" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.emergency_2?token=test')">
@@ -59,24 +59,24 @@
 
 ## Buttons
 [0] data-act=nav data-path=home ""
-  tap 1: navigate /harness.html/home; html 40187ce7
+  tap 1: navigate /harness.html/home; html e928691c
 [1] data-pl=lib ""
-  tap 1: html e141a6cc
+  tap 1: html 8722a2c1
 [2] data-pl=info "Now playing · EmergencyPlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.emergency_2; html 40187ce7
+  tap 1: more-info media_player.emergency_2; html e928691c
 [3] data-pl=seek ""
-  tap 1: call media_player.media_seek {"entity_id":"media_player.emergency_2","seek_position":0}; html b62d9355
+  tap 1: call media_player.media_seek {"entity_id":"media_player.emergency_2","seek_position":0}; html 98cd145a
 [4] data-pl=shuf ""
-  tap 1: call media_player.shuffle_set {"entity_id":"media_player.emergency_2","shuffle":false}; html 4d0439e6
+  tap 1: call media_player.shuffle_set {"entity_id":"media_player.emergency_2","shuffle":false}; html 3f624b63
 [5] data-pl=prev ""
-  tap 1: call media_player.media_previous_track {"entity_id":"media_player.emergency_2"}; html 4d0439e6
+  tap 1: call media_player.media_previous_track {"entity_id":"media_player.emergency_2"}; html 3f624b63
 [6] data-pl=pp ""
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html 4d0439e6
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html 3f624b63
 [7] data-pl=next ""
-  tap 1: call media_player.media_next_track {"entity_id":"media_player.emergency_2"}; html 4d0439e6
+  tap 1: call media_player.media_next_track {"entity_id":"media_player.emergency_2"}; html 3f624b63
 [8] data-pl=mute ""
-  tap 1: call media_player.volume_mute {"entity_id":"media_player.emergency_2","is_volume_muted":true}; html 4d0439e6
+  tap 1: call media_player.volume_mute {"entity_id":"media_player.emergency_2","is_volume_muted":true}; html 3f624b63
 [9] input.pl-v ""
-  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.emergency_2","volume_level":0.37}; html a083e410
+  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.emergency_2","volume_level":0.37}; html 55e5136b
 [10] data-pl=power ""
-  tap 1: call media_player.turn_off {"entity_id":"media_player.emergency_2"}; html 4d0439e6
+  tap 1: call media_player.turn_off {"entity_id":"media_player.emergency_2"}; html 3f624b63

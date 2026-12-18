@@ -2,13 +2,13 @@
 # Music page: idle (the real state): the "Choose music" button shows.
 
 ## HTML
-<style>[styles.css.txt 0b1171f4]</style>
+<style>[styles.css.txt ab771915]</style>
 <div class="artbg" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.emergency_2?token=test')"></div>
 <div class="shade"></div>
 <button class="rb back" data-act="nav" data-path="home" aria-label="Back">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
 <div class="mroot mus">
-<div class="pl" data-ent="media_player.emergency_2">
+<div class="pl page" data-ent="media_player.emergency_2">
 <div class="pl-in">
 <div class="pl-top">
 <button class="pl-art pic" data-pl="lib" aria-label="Music library" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.emergency_2?token=test')">
@@ -58,4 +58,4 @@
 
 ## Buttons
 [0] data-pl=info "Last played · EmergencyPlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.emergency_2; html abaf8e69
+  tap 1: more-info media_player.emergency_2; html d0fbfea6

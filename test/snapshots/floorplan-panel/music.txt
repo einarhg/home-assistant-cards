@@ -2,7 +2,7 @@
 # Music popup (hold the speaker) while music plays: speakers, controls, the library button.
 
 ## HTML
-<style>[styles.css.txt b0cfa6fb]</style>
+<style>[styles.css.txt 58cede90]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -584,13 +584,7 @@
 <button class="" data-pl="lib" aria-label="Music library">
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path d="M3 6h13M3 12h9M3 18h9M21 15V6"></path>
-<circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div>
-<div class="pl-vol">
-<button class="" data-pl="mute" aria-label="Mute">
-<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
-<path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
-<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
-<input class="pl-v" type="range" min="0" max="100" step="1" value="100" style="--p:100%" aria-label="Volume"></div></div></div></div>
+<circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div></div></div></div>
 <div id="rc-wx" class="rc">
 <div class="wx-now" data-more="weather.forecast_home">
 <ha-icon icon="mdi:weather-sunny"></ha-icon>
@@ -759,12 +753,16 @@
 
 ## Buttons
 [0] div.wpop.open "Now playing · Living RoomPlay That Funky MusicWild Cherry · Wild Cherry2:10-2:50EmergencyHome Assistant Voice 097482 Media Player[LG] webOS TV OLED77B46LA"
-  tap 1: button class "wpop"; html e7a0cd3a
+  tap 1: button class "wpop"; html f255da1d
 [1] data-mu=close ""
-  tap 1: html e7a0cd3a
-[2] data-ent=media_player.emergency_2 data-mu=spk "Emergency"
-  tap 1: html 87281842
-[3] data-ent=media_player.home_assistant_voice_097482_media_player_2 data-mu=spk "Home Assistant Voice 097482 Media Player"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.home_assistant_voice_097482_media_player_2","source_player":"media_player.emergency_2","auto_play":true}; toast "Moving the music to Home Assistant Voice 097482 Media Player"; button class "pend"; html b223b6bd
-[4] data-ent=media_player.lg_webos_tv_oled77b46la_4 data-mu=spk "[LG] webOS TV OLED77B46LA"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.lg_webos_tv_oled77b46la_4","source_player":"media_player.emergency_2","auto_play":true}; toast "Moving the music to [LG] webOS TV OLED77B46LA"; button class "pend"; html 5294c665
+  tap 1: html f255da1d
+[2] data-pl=mute ""
+  tap 1: call media_player.volume_mute {"entity_id":"media_player.emergency_2","is_volume_muted":true}; html 45efafb3
+[3] input.pl-v ""
+  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.emergency_2","volume_level":0.37}; html ab887ceb
+[4] data-ent=media_player.emergency_2 data-mu=spk "Emergency"
+  tap 1: html 45efafb3
+[5] data-ent=media_player.home_assistant_voice_097482_media_player_2 data-mu=spk "Home Assistant Voice 097482 Media Player"
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.home_assistant_voice_097482_media_player_2","source_player":"media_player.emergency_2","auto_play":true}; toast "Moving the music to Home Assistant Voice 097482 Media Player"; button class "pend"; html 673cb4ca
+[6] data-ent=media_player.lg_webos_tv_oled77b46la_4 data-mu=spk "[LG] webOS TV OLED77B46LA"
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.lg_webos_tv_oled77b46la_4","source_player":"media_player.emergency_2","auto_play":true}; toast "Moving the music to [LG] webOS TV OLED77B46LA"; button class "pend"; html dd6babfc

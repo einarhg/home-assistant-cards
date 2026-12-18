@@ -2,7 +2,7 @@
 # Real states just after midnight: door unlocked, washer off, music idle, vacuum docked. History and forecast loaded.
 
 ## HTML
-<style>[styles.css.txt 551a6d68]</style>
+<style>[styles.css.txt 3f1c1758]</style>
 <div class="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="wrap">

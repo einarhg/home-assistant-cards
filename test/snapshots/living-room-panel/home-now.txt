@@ -2,7 +2,7 @@
 # Real states just after midnight: heating, lights on, door unlocked, washer off, music idle. Humidity history loaded.
 
 ## HTML
-<style>[styles.css.txt 0b1171f4]</style>
+<style>[styles.css.txt ab771915]</style>
 <div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
 <div class="shade"></div>
 <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,182,74,.26),rgba(0,0,0,0) 62%)"></div>

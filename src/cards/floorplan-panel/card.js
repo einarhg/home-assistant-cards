@@ -1376,7 +1376,7 @@ export class HomeMap extends BaseCard {
       }
     };
     const player = this._player();
-    if (!(sr.activeElement && sr.activeElement.closest && sr.activeElement.closest('#rc-mu'))) put('rc-mu', playerHtml(h, player));
+    if (!(sr.activeElement && sr.activeElement.closest && sr.activeElement.closest('#rc-mu'))) put('rc-mu', playerHtml(h, player, { volume: false }));
     put('rc-wx', weatherCardHtml(h, c, this._forecast(), this._daily || []));
     put('rc-vac', vacuumCardHtml(h, c));
     if (!this._railLightsWired) {

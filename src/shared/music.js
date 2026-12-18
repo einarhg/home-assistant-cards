@@ -95,6 +95,9 @@ export const musicCss = {
  *   shuffle, previous, play/pause, next, music library, then mute and volume (and power).
  * It is a card of its own, the same everywhere: its sizes follow its own width (see playerCss).
  * opts: name    the name after the status (default: the speaker's room, else its HA name)
+ *       page    the whole-page layout (Living Room music page): big art beside the rest, no card frame,
+ *               sized by the page's --page-u
+ *       volume  false: no mute button and volume slider
  *       power   a power button after the volume
  *       extra   HTML added at the end (e.g. a row of speakers)
  * Buttons carry data-pl="<action>" (see bindPlayer).
@@ -108,7 +111,7 @@ export function playerHtml(hass, id, opts = {}) {
   const button = (act, icon, label, cls = '') => `<button class="${cls}" data-pl="${act}" aria-label="${label}">${ICONS[icon]}</button>`;
   const art = p.art ? ` style="background-image:url('${esc(p.art).replace(/'/g, '%27')}')"` : '';
   return [
-    `<div class="pl" data-ent="${esc(id)}"><div class="pl-in">`,
+    `<div class="pl${opts.page ? ' page' : ''}" data-ent="${esc(id)}"><div class="pl-in">`,
     `<div class="pl-top"><button class="pl-art${p.art ? ' pic' : ''}" data-pl="lib" aria-label="Music library"${art}><ha-icon icon="mdi:music"></ha-icon></button>`,
     `<div class="pl-tt" data-pl="info"><div class="pl-k">${p.playing ? `<span class="eq">${eqBars()}</span>` : ''}<span>${esc(p.status)}${name ? ` · ${esc(name)}` : ''}</span></div>`,
     `<div class="pl-t">${esc(p.title)}</div><div class="pl-s">${esc(p.subtitle) || '&nbsp;'}</div></div></div>`,
@@ -122,7 +125,7 @@ export function playerHtml(hass, id, opts = {}) {
     button('next', 'next', 'Next'),
     button('lib', 'library', 'Music library'),
     '</div>',
-    `<div class="pl-vol">${button('mute', p.muted ? 'muted' : 'sound', 'Mute')}<input class="pl-v" type="range" min="0" max="100" step="1" value="${vol}" style="--p:${vol}%" ${p.volume == null ? 'disabled' : ''} aria-label="Volume">${opts.power ? button('power', 'power', 'Power') : ''}</div>`,
+    opts.volume === false ? '' : `<div class="pl-vol">${button('mute', p.muted ? 'muted' : 'sound', 'Mute')}<input class="pl-v" type="range" min="0" max="100" step="1" value="${vol}" style="--p:${vol}%" ${p.volume == null ? 'disabled' : ''} aria-label="Volume">${opts.power ? button('power', 'power', 'Power') : ''}</div>`,
     opts.extra ? `<div class="pl-x">${opts.extra}</div>` : '',
     '</div></div>',
   ].join('');
@@ -231,6 +234,7 @@ export const playerCss = `
   .pl .pl-pick{align-self:flex-start;display:flex;align-items:center;gap:${u(0.8)};height:${u(5.4)};padding:0 ${u(2.2)};border-radius:${u(2.7)};background:${PAPER};color:${INK};font-size:${u(1.9)};font-weight:600}
   .pl-pick ha-icon{--mdc-icon-size:${u(2.8)}}
   .pl-ctl{display:flex;align-items:center;justify-content:space-between}
+  .pl-prog+.pl-ctl,.pl-pick+.pl-ctl{margin-top:${u(-1)}}
   .pl-ctl button,.pl-vol button{flex:none;width:${u(5.6)};height:${u(5.6)};border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:.85}
   .pl-ctl .pl-sh{opacity:.45}
   .pl-ctl .pl-sh.on{opacity:1;color:${SKY}}
@@ -243,6 +247,38 @@ export const playerCss = `
   .pl-v::-moz-range-thumb{width:${u(3.4)};height:${u(3.4)};border-radius:50%;background:#fff;border:0}
   .pl-v:disabled{opacity:.35}
   .pl-x{min-width:0}
+
+  .pl.page{max-width:none;container-type:normal}
+  .pl.page .pl-in{--u:var(--page-u,1vmin);display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"art tt" "art prog" "art ctl" "art vol" "art x";
+    align-items:center;align-content:center;column-gap:${u(7)};row-gap:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .pl.page .pl-top{display:contents}
+  .pl.page .pl-art{grid-area:art;width:min(${u(72)},42vw);height:auto;aspect-ratio:1;border-radius:${u(3.4)};box-shadow:0 ${u(3)} ${u(8)} rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08)}
+  .pl.page .pl-art ha-icon{--mdc-icon-size:${u(18)}}
+  .pl.page .pl-tt{grid-area:tt;align-self:end}
+  .pl.page .pl-k{font-size:${u(1.9)};gap:${u(1)}}
+  .pl.page .eq{height:${u(2.2)}}
+  .pl.page .eq i{width:${u(0.5)}}
+  .pl.page .pl-t{font-size:${u(5.6)};line-height:1.12;margin-top:${u(1.2)}}
+  .pl.page .pl-s{font-size:${u(3)};margin-top:${u(0.8)}}
+  .pl.page .pl-prog,.pl.page .pl-pick{grid-area:prog;margin-top:${u(4)}}
+  .pl.page .pl-prog{gap:${u(1)}}
+  .pl.page .pl-bar{height:${u(1)};border-radius:${u(0.5)}}
+  .pl.page .pl-times{font-size:${u(2)}}
+  .pl.page .pl-pick{height:${u(8)};padding:0 ${u(4)};border-radius:${u(4)};font-size:${u(2.8)}}
+  .pl.page .pl-pick ha-icon{--mdc-icon-size:${u(4.4)}}
+  .pl.page .pl-ctl{grid-area:ctl;justify-content:flex-start;gap:${u(3.4)};margin-top:${u(1.6)}}
+  .pl.page .pl-ctl button,.pl.page .pl-vol button{width:${u(9)};height:${u(9)}}
+  .pl.page .pl-ctl .pl-pp{width:${u(14)};height:${u(14)};box-shadow:0 0 ${u(5)} rgba(125,211,252,.4)}
+  .pl.page .pl-vol{grid-area:vol;gap:${u(1.4)};margin-top:${u(2.4)}}
+  .pl.page .pl-v{height:${u(1.1)}}
+  .pl.page .pl-v::-webkit-slider-thumb{width:${u(4.6)};height:${u(4.6)}}
+  .pl.page .pl-v::-moz-range-thumb{width:${u(4.6)};height:${u(4.6)}}
+  .pl.page .pl-x{grid-area:x}
+  @media (orientation:portrait){
+    .pl.page .pl-in{grid-template-columns:minmax(0,1fr);grid-template-areas:"art" "tt" "prog" "ctl" "vol" "x";justify-items:stretch}
+    .pl.page .pl-art{justify-self:center;width:min(${u(80)},44vh);margin-bottom:${u(5)}}
+    .pl.page .pl-ctl{justify-content:space-between}
+  }
 `;
 
 /** Mute or unmute. `call(domain, service, data)` is the card's service call. */

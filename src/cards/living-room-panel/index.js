@@ -473,7 +473,7 @@ class LivingRoomPanelCard extends HTMLElement {
   _render() {
     if (this._c && this._c.page !== 'music') this._libOpen = false;
     const idle = readIdle(this._hass, this._c);
-    if (this._c.page === 'music') this.shadowRoot.innerHTML = musicHtml(readMusic(this._hass, this._c), CSS, idle, playerHtml(this._hass, this._c.player, { power: true }));
+    if (this._c.page === 'music') this.shadowRoot.innerHTML = musicHtml(readMusic(this._hass, this._c), CSS, idle, playerHtml(this._hass, this._c.player, { page: true, power: true }));
     else {
       const pending = this._pt != null && Date.now() < this._ptUntil ? this._pt : null;
       this.shadowRoot.innerHTML = homeHtml(readHome(this._hass, this._c, pending, this._hist), this._c, CSS, idle);

@@ -77,8 +77,8 @@ export const CSS = [
   '@media (orientation:portrait){.root{grid-template-columns:1fr;grid-template-rows:auto 1.5fr 1.15fr auto auto;grid-template-areas:"head" "therm" "light" "act" "hum"}.act{grid-auto-flow:column;grid-auto-columns:1fr}.head .chips{justify-content:flex-start;margin-left:0;width:100%}}',
   // music page: the shared player, big, over the blurred cover art
   playerCss,
-  `.mroot{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:${u(4)};--pl-max:20px}`,
-  '.mroot>.pl{width:min(100%,84vmin)}',
+  `.mroot{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:${u(4)} ${u(8)};--page-u:var(--u)}`,
+  `@media (orientation:portrait){.mroot{padding:${u(14)} ${u(6)} ${u(6)}}}`,
   `.artbg{position:absolute;top:-6%;left:-6%;right:-6%;bottom:-6%;background-size:cover;background-position:center;-webkit-filter:blur(${u(5)}) brightness(.4);filter:blur(${u(5)}) brightness(.4)}`,
   `.back{position:absolute;z-index:3;top:${u(2.2)};left:${u(2.2)};width:${u(9)};height:${u(9)};background:rgba(10,16,36,.45)}`,
   `.back ha-icon{--mdc-icon-size:${u(4.4)}}`,

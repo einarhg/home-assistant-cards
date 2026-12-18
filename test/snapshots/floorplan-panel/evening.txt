@@ -2,7 +2,7 @@
 # Clear night with the moon up: front door open, washer done and laundry waiting, vacuum heading home, music paused, Christmas light on.
 
 ## HTML
-<style>[styles.css.txt b0cfa6fb]</style>
+<style>[styles.css.txt 58cede90]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -583,13 +583,7 @@
 <button class="" data-pl="lib" aria-label="Music library">
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path d="M3 6h13M3 12h9M3 18h9M21 15V6"></path>
-<circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div>
-<div class="pl-vol">
-<button class="" data-pl="mute" aria-label="Mute">
-<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
-<path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
-<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
-<input class="pl-v" type="range" min="0" max="100" step="1" value="100" style="--p:100%" aria-label="Volume"></div></div></div></div>
+<circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div></div></div></div>
 <div id="rc-wx" class="rc">
 <div class="wx-now" data-more="weather.forecast_home">
 <ha-icon icon="mdi:weather-night"></ha-icon>
@@ -708,22 +702,22 @@
 
 ## Buttons
 [0] data-alert= "Front door open +1"
-  tap 1: more-info binary_sensor.door_sensor_contact; html 3a891b16
+  tap 1: more-info binary_sensor.door_sensor_contact; html 9cd1aa4f
 [1] data-room=7 "LaundryEmpty washer"
-  tap 1: html f97beed7
+  tap 1: html fc299596
 [2] data-room=8 "Balcony-2.3° · 43%"
-  tap 1: button class "rchip sel"; html e5d4a9a3
+  tap 1: button class "rchip sel"; html 2f806fc2
 [3] data-more=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "Returning"
-  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html 3a891b16
+  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html 9cd1aa4f
 [4] data-pl=info "Paused · Living RoomPlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.emergency_2; html 3a891b16
+  tap 1: more-info media_player.emergency_2; html 9cd1aa4f
 [5] data-more=weather.forecast_home "-4°Clear nightWind 1 m/s N · 77% humidity"
-  tap 1: more-info weather.forecast_home; html 3a891b16
+  tap 1: more-info weather.forecast_home; html 9cd1aa4f
 [6] data-vac=all "Vacuum everywhereGoing home · 31%"
-  tap 1: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum cleaning everywhere"; html 06ea125f
+  tap 1: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum cleaning everywhere"; html 3711c900
 [7] data-rl=3 "Entry100%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.entry"]}; toast "Entry lights off"; html 5f088993
+  tap 1: call homeassistant.turn_off {"entity_id":["light.entry"]}; toast "Entry lights off"; html 3866b458
 [8] data-rl=8 "Balcony100%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.christmas_light"]}; toast "Balcony lights off"; html 546afc87
+  tap 1: call homeassistant.turn_off {"entity_id":["light.christmas_light"]}; toast "Balcony lights off"; html 7005d60c
 [9] data-rfx=8:1 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.christmas_light"]}; toast "Christmas off"; html 2fa56f68
+  tap 1: call homeassistant.turn_off {"entity_id":["light.christmas_light"]}; toast "Christmas off"; html 47c2b7ad

@@ -2,7 +2,7 @@
 # Bedroom sheet in the afternoon: heating, bed lights on, curtains, the vacuum cleaning elsewhere.
 
 ## HTML
-<style>[styles.css.txt b0cfa6fb]</style>
+<style>[styles.css.txt 58cede90]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -584,13 +584,7 @@
 <button class="" data-pl="lib" aria-label="Music library">
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path d="M3 6h13M3 12h9M3 18h9M21 15V6"></path>
-<circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div>
-<div class="pl-vol">
-<button class="" data-pl="mute" aria-label="Mute">
-<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
-<path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
-<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
-<input class="pl-v" type="range" min="0" max="100" step="1" value="100" style="--p:100%" aria-label="Volume"></div></div></div></div>
+<circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div></div></div></div>
 <div id="rc-wx" class="rc">
 <div class="wx-now" data-more="weather.forecast_home">
 <ha-icon icon="mdi:weather-sunny"></ha-icon>
@@ -785,36 +779,36 @@
 
 ## Buttons
 [0] data-roff=6 "All off"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.bedroom_ceiling","light.dimmable_light_1","light.hue_color_spot_1","light.hue_color_spot_2"]}; toast "Bedroom lights off"; html 4ba37624
+  tap 1: call homeassistant.turn_off {"entity_id":["light.bedroom_ceiling","light.dimmable_light_1","light.hue_color_spot_1","light.hue_color_spot_2"]}; toast "Bedroom lights off"; html b8d0d16d
 [1] data-act=tg data-k=6-0 ""
-  tap 1: call light.turn_on {"entity_id":["light.bedroom_ceiling"]}; html 5e3d1b67
+  tap 1: call light.turn_on {"entity_id":["light.bedroom_ceiling"]}; html 3ed51b0c
 [2] data-act=tg data-k=6-1 ""
-  tap 1: call light.turn_on {"entity_id":["light.dimmable_light_1"]}; html 5e3d1b67
+  tap 1: call light.turn_on {"entity_id":["light.dimmable_light_1"]}; html 3ed51b0c
 [3] data-act=tg data-k=6-2 ""
-  tap 1: call light.turn_off {"entity_id":["light.hue_color_spot_1"]}; html 5e3d1b67
+  tap 1: call light.turn_off {"entity_id":["light.hue_color_spot_1"]}; html 3ed51b0c
 [4] data-act=tg data-k=6-3 ""
-  tap 1: call light.turn_off {"entity_id":["light.hue_color_spot_2"]}; html 5e3d1b67
+  tap 1: call light.turn_off {"entity_id":["light.hue_color_spot_2"]}; html 3ed51b0c
 [5] data-n=Bedroom data-act=cleanroom data-id=3 "Clean"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner","siid":2,"aiid":16,"params":["3"]}; toast "Vacuum heading to bedroom"; html 57b2df36
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner","siid":2,"aiid":16,"params":["3"]}; toast "Vacuum heading to bedroom"; html 4a38df39
 [6] data-e=scene.bedroom_chill data-act=scene "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.bedroom_chill"}; toast "Chill"; html 589b0676
+  tap 1: call scene.turn_on {"entity_id":"scene.bedroom_chill"}; toast "Chill"; html 0a0cdfb5
 [7] data-e=cover.aqara_curtain_driver_e1 data-act=svc data-s=cover.open_cover ""
-  tap 1: call cover.open_cover {"entity_id":"cover.aqara_curtain_driver_e1"}; html 5e3d1b67
+  tap 1: call cover.open_cover {"entity_id":"cover.aqara_curtain_driver_e1"}; html 3ed51b0c
 [8] data-e=cover.aqara_curtain_driver_e1 data-act=svc data-s=cover.stop_cover ""
-  tap 1: call cover.stop_cover {"entity_id":"cover.aqara_curtain_driver_e1"}; html 5e3d1b67
+  tap 1: call cover.stop_cover {"entity_id":"cover.aqara_curtain_driver_e1"}; html 3ed51b0c
 [9] data-e=cover.aqara_curtain_driver_e1 data-act=svc data-s=cover.close_cover ""
-  tap 1: call cover.close_cover {"entity_id":"cover.aqara_curtain_driver_e1"}; html 5e3d1b67
+  tap 1: call cover.close_cover {"entity_id":"cover.aqara_curtain_driver_e1"}; html 3ed51b0c
 [10] data-e=cover.aqara_curtain_driver_e1_2 data-act=svc data-s=cover.open_cover ""
-  tap 1: call cover.open_cover {"entity_id":"cover.aqara_curtain_driver_e1_2"}; html 5e3d1b67
+  tap 1: call cover.open_cover {"entity_id":"cover.aqara_curtain_driver_e1_2"}; html 3ed51b0c
 [11] data-e=cover.aqara_curtain_driver_e1_2 data-act=svc data-s=cover.stop_cover ""
-  tap 1: call cover.stop_cover {"entity_id":"cover.aqara_curtain_driver_e1_2"}; html 5e3d1b67
+  tap 1: call cover.stop_cover {"entity_id":"cover.aqara_curtain_driver_e1_2"}; html 3ed51b0c
 [12] data-e=cover.aqara_curtain_driver_e1_2 data-act=svc data-s=cover.close_cover ""
-  tap 1: call cover.close_cover {"entity_id":"cover.aqara_curtain_driver_e1_2"}; html 5e3d1b67
+  tap 1: call cover.close_cover {"entity_id":"cover.aqara_curtain_driver_e1_2"}; html 3ed51b0c
 [13] slide data-bar=6-0 ""
-  tap 1: slid; call light.turn_on {"entity_id":["light.bedroom_ceiling"],"brightness_pct":67}; button class "bar"; html bbd2d853
+  tap 1: slid; call light.turn_on {"entity_id":["light.bedroom_ceiling"],"brightness_pct":67}; button class "bar"; html 5843779e
 [14] slide data-bar=6-1 ""
-  tap 1: slid; call light.turn_on {"entity_id":["light.dimmable_light_1"],"brightness_pct":67}; button class "bar"; html 5200b24d
+  tap 1: slid; call light.turn_on {"entity_id":["light.dimmable_light_1"],"brightness_pct":67}; button class "bar"; html f988bb68
 [15] slide data-bar=6-2 ""
-  tap 1: slid; call light.turn_on {"entity_id":["light.hue_color_spot_1"],"brightness_pct":67}; button class "bar"; html f417348e
+  tap 1: slid; call light.turn_on {"entity_id":["light.hue_color_spot_1"],"brightness_pct":67}; button class "bar"; html 5f6a56e7
 [16] slide data-bar=6-3 ""
-  tap 1: slid; call light.turn_on {"entity_id":["light.hue_color_spot_2"],"brightness_pct":67}; button class "bar"; html 44c28832
+  tap 1: slid; call light.turn_on {"entity_id":["light.hue_color_spot_2"],"brightness_pct":67}; button class "bar"; html b11e2323
