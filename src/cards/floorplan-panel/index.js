@@ -2,7 +2,16 @@
 // curtains, the hot tub, the vacuum, sunlight and motion, the room sheet; above it the summary header,
 // beside it the side panel (music, weather, vacuum button, lights), and the music popup.
 //
-//   card.js              the card: state, drawing the map, taps, timers (extends the shared BaseCard)
+//   card.js              the card: config, hass, when to redraw, fitting the plan, what the parts share
+//                        (extends the shared BaseCard); each part keeps its own state, taps and drawing:
+//   map-part.js            the floor plan: building it, its taps, lights, rooms, badges, TV, speaker
+//   glow-part.js           light on the floor from lamps, sun and moon
+//   robot-part.js          the robot vacuum's dot and track
+//   header-part.js         the top bar: clock, summary, chips
+//   side-part.js           the side panel (music, weather, vacuum, lights) and the top bar's taps
+//   sheet-part.js          the room sheet and its buttons
+//   music-part.js          the player taps and the music popup
+//   laundry-part.js        the laundry popup
 //   summary.js           the header's words: alerts and the one-line summary
 //   rail.js              the side panel's cards as HTML (music, weather, vacuum, lights)
 //   sheet.js             the room sheet as HTML
