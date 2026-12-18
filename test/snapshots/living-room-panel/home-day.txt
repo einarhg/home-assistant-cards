@@ -2,7 +2,7 @@
 # Day: laundry waiting, lights off, thermostat off, lock jammed, vacuum washing its mop.
 
 ## HTML
-<style>[styles.css.txt 4bf78342]</style>
+<style>[styles.css.txt 3ff0e9ea]</style>
 <div class="bg" style="background:linear-gradient(180deg,#1d3f72,#4a86c4)"></div>
 <div class="shade"></div>
 <div class="glow" style="background:none"></div>
@@ -68,9 +68,9 @@
 <ha-icon icon="mdi:lightbulb-alert"></ha-icon>Energize</button></div></div>
 <div class="act">
 <button class="abtn " data-act="cleanup">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon>Start cleanup<small>Washing</small></button>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Start cleanup</span><small>Washing</small></button>
 <button class="abtn " data-act="goodnight">
-<ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button></div>
+<ha-icon icon="mdi:weather-night"></ha-icon><span>Goodnight</span></button></div>
 <div class="card hum">
 <div class="hv"><b>39%</b><span>Humidity</span></div>
 <div class="spark">
@@ -92,10 +92,10 @@
 
 ## Buttons
 [0] data-act=laundry "Laundry waiting"
-  tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.laundry_waiting"}; html d745c8c1
+  tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.laundry_waiting"}; html 50acce0f
 [1] data-act=lock "Lock jammed"
-  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; html d745c8c1
+  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; html 50acce0f
 [2] data-act=more data-ent=light.living_room "Living room0%"
-  tap 1: more-info light.living_room; html d745c8c1
+  tap 1: more-info light.living_room; html 50acce0f
 [3] data-act=cleanup "Start cleanupWashing"
-  tap 1: call vacuum.start {} target {"area_id":"living_room"}; html d745c8c1
+  tap 1: call vacuum.start {} target {"area_id":"living_room"}; html 50acce0f

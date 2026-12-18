@@ -2,7 +2,7 @@
 # Real states just after midnight: heating, lights on, door unlocked, washer off, music idle. Humidity history loaded.
 
 ## HTML
-<style>[styles.css.txt 4bf78342]</style>
+<style>[styles.css.txt 3ff0e9ea]</style>
 <div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
 <div class="shade"></div>
 <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,182,74,.26),rgba(0,0,0,0) 62%)"></div>
@@ -70,9 +70,9 @@
 <ha-icon icon="mdi:lightbulb-alert"></ha-icon>Energize</button></div></div>
 <div class="act">
 <button class="abtn " data-act="cleanup">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon>Start cleanup<small>Charged</small></button>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Start cleanup</span><small>Charged</small></button>
 <button class="abtn " data-act="goodnight">
-<ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button></div>
+<ha-icon icon="mdi:weather-night"></ha-icon><span>Goodnight</span></button></div>
 <div class="card hum">
 <div class="hv"><b>39%</b><span>Humidity</span></div>
 <div class="spark">
@@ -92,30 +92,30 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.laundry_room_siemens_washer_operation_state "Washer off"
-  tap 1: more-info sensor.laundry_room_siemens_washer_operation_state; html ddb009f2
+  tap 1: more-info sensor.laundry_room_siemens_washer_operation_state; html a2c2990e
 [1] data-act=lock "Door unlocked"
-  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; html ddb009f2
+  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; html a2c2990e
 [2] data-act=nav data-path=music "Music"
-  tap 1: navigate /harness.html/music; html ddb009f2
+  tap 1: navigate /harness.html/music; html a2c2990e
 [3] data-act=minus ""
-  tap 1: html 55d8cb49
+  tap 1: html e8aa70e5
 [4] data-act=mode data-mode=heat ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.living_room_thermostat","hvac_mode":"heat"}; html ddb009f2
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.living_room_thermostat","hvac_mode":"heat"}; html a2c2990e
 [5] data-act=mode data-mode=off ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.living_room_thermostat","hvac_mode":"off"}; html ddb009f2
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.living_room_thermostat","hvac_mode":"off"}; html a2c2990e
 [6] data-act=plus ""
-  tap 1: html a21425c3
+  tap 1: html fe259ec7
 [7] data-act=light ""
-  tap 1: call light.toggle {"entity_id":"light.living_room"}; html ddb009f2
+  tap 1: call light.toggle {"entity_id":"light.living_room"}; html a2c2990e
 [8] data-act=more data-ent=light.living_room "Living room50%"
-  tap 1: more-info light.living_room; html ddb009f2
+  tap 1: more-info light.living_room; html a2c2990e
 [9] input.sl ""
-  tap 1: slid to 37; call light.turn_on {"entity_id":"light.living_room","brightness_pct":37}; call light.turn_on {"entity_id":"light.living_room","brightness_pct":37}; html f9fbf991
+  tap 1: slid to 37; call light.turn_on {"entity_id":"light.living_room","brightness_pct":37}; call light.turn_on {"entity_id":"light.living_room","brightness_pct":37}; html beb2b1ed
 [10] data-act=scene data-ent=scene.living_room_chill_2 "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.living_room_chill_2"}; html ddb009f2
+  tap 1: call scene.turn_on {"entity_id":"scene.living_room_chill_2"}; html a2c2990e
 [11] data-act=scene data-ent=scene.living_room_energize "Energize"
-  tap 1: call scene.turn_on {"entity_id":"scene.living_room_energize"}; html ddb009f2
+  tap 1: call scene.turn_on {"entity_id":"scene.living_room_energize"}; html a2c2990e
 [12] data-act=cleanup "Start cleanupCharged"
-  tap 1: call vacuum.start {} target {"area_id":"living_room"}; html ddb009f2
+  tap 1: call vacuum.start {} target {"area_id":"living_room"}; html a2c2990e
 [13] data-act=goodnight "Goodnight"
-  tap 1: call script.turn_on {"entity_id":"script.goodnight"}; html ddb009f2
+  tap 1: call script.turn_on {"entity_id":"script.goodnight"}; html a2c2990e

@@ -2,7 +2,7 @@
 # Golden hour: washer running (45 min left), vacuum cleaning, music playing, door locked, goodnight running.
 
 ## HTML
-<style>[styles.css.txt 4bf78342]</style>
+<style>[styles.css.txt 3ff0e9ea]</style>
 <div class="bg" style="background:linear-gradient(180deg,#2a2f66,#b86a52)"></div>
 <div class="shade"></div>
 <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,182,74,.26),rgba(0,0,0,0) 62%)"></div>
@@ -70,9 +70,9 @@
 <ha-icon icon="mdi:lightbulb-alert"></ha-icon>Energize</button></div></div>
 <div class="act">
 <button class="abtn on" data-act="cleanup">
-<ha-icon icon="mdi:home-import-outline"></ha-icon>Stop &amp; go home<small>Sweeping</small></button>
+<ha-icon icon="mdi:home-import-outline"></ha-icon><span>Stop &amp; go home</span><small>Sweeping</small></button>
 <button class="abtn on" data-act="goodnight">
-<ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button></div>
+<ha-icon icon="mdi:weather-night"></ha-icon><span>Goodnight</span></button></div>
 <div class="card hum">
 <div class="hv"><b>39%</b><span>Humidity</span></div>
 <div class="spark">
@@ -92,10 +92,10 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.laundry_room_siemens_washer_operation_state "Washing · 45 min"
-  tap 1: more-info sensor.laundry_room_siemens_washer_operation_state; html a645b5ec
+  tap 1: more-info sensor.laundry_room_siemens_washer_operation_state; html 8f8f7150
 [1] data-act=lock "Door locked"
-  tap 1: call lock.unlock {"entity_id":"lock.aqara_smart_lock_u200_2"}; html a645b5ec
+  tap 1: call lock.unlock {"entity_id":"lock.aqara_smart_lock_u200_2"}; html 8f8f7150
 [2] data-act=nav data-path=music "Play That Funky Music"
-  tap 1: navigate /harness.html/music; html a645b5ec
+  tap 1: navigate /harness.html/music; html 8f8f7150
 [3] data-act=cleanup "Stop & go homeSweeping"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; html a645b5ec
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; html 8f8f7150

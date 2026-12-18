@@ -2,7 +2,7 @@
 # Washer finished, door locking, music paused, light dimmed and coloured, dusk.
 
 ## HTML
-<style>[styles.css.txt 4bf78342]</style>
+<style>[styles.css.txt 3ff0e9ea]</style>
 <div class="bg" style="background:linear-gradient(180deg,#141b3d,#6a3a62)"></div>
 <div class="shade"></div>
 <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(120,80,255,.26),rgba(0,0,0,0) 62%)"></div>
@@ -70,9 +70,9 @@
 <ha-icon icon="mdi:lightbulb-alert"></ha-icon>Energize</button></div></div>
 <div class="act">
 <button class="abtn " data-act="cleanup">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon>Start cleanup<small>Charged</small></button>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Start cleanup</span><small>Charged</small></button>
 <button class="abtn " data-act="goodnight">
-<ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button></div>
+<ha-icon icon="mdi:weather-night"></ha-icon><span>Goodnight</span></button></div>
 <div class="card hum">
 <div class="hv"><b>39%</b><span>Humidity</span></div>
 <div class="spark">
@@ -92,6 +92,6 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.laundry_room_siemens_washer_operation_state "Wash done"
-  tap 1: more-info sensor.laundry_room_siemens_washer_operation_state; html 3d21569f
+  tap 1: more-info sensor.laundry_room_siemens_washer_operation_state; html b1466813
 [1] data-act=more data-ent=light.living_room "Living room16%"
-  tap 1: more-info light.living_room; html 3d21569f
+  tap 1: more-info light.living_room; html b1466813

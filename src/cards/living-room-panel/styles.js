@@ -29,7 +29,7 @@ export const CSS = [
   `.ctl{display:flex;align-items:center;justify-content:space-between;gap:${u(1)}}`,
   `.ctl>.rb{width:${u(10)};height:${u(10)}}`,
   `.ctl>.rb ha-icon{--mdc-icon-size:${u(5)}}`,
-  `.modes{display:flex;align-items:center;justify-content:center;gap:${u(1.2)};flex:1}`,
+  `.modes{display:flex;align-items:center;justify-content:space-evenly;gap:${u(1.2)};flex:1}`,
   `.mode{width:${u(9.6)};height:${u(9.6)};border-radius:50%;background:rgba(255,255,255,.08);color:rgba(255,255,255,.65);display:flex;align-items:center;justify-content:center;transition:background .4s,color .4s,box-shadow .4s,scale .12s}`,
   `.mode.on{background:var(--mc,#ff8a4c);color:#1a1208;box-shadow:0 0 ${u(2.4)} var(--mc,#ff8a4c)}`,
   '.mode:active{scale:.9}',
@@ -51,6 +51,7 @@ export const CSS = [
   `.act{grid-area:act;display:grid;gap:${u(1.8)}}`,
   `.act .abtn{border-radius:${u(3.4)};font-size:${u(2.6)}}`,
   `.act .abtn ha-icon{--mdc-icon-size:${u(6)}}`,
+  `.act .abtn>span{font-size:${u(2.6)}}`,
   `.hum{grid-area:hum;display:flex;align-items:center;gap:${u(2)};padding:${u(1.6)} ${u(2.4)}}`,
   '.hv{flex:none}',
   `.hv b{display:block;font-size:${u(6.4)};font-weight:300;line-height:1}`,
@@ -72,6 +73,20 @@ export const CSS = [
   '.halo{animation:pulse 2.6s ease-in-out infinite}',
   '.halo.th{animation:thpulse 8s linear infinite}',
   '@keyframes thpulse{0%{opacity:.120}10%{opacity:.133}20%{opacity:.168}30%{opacity:.212}40%{opacity:.247}50%{opacity:.260}60%{opacity:.247}70%{opacity:.212}80%{opacity:.168}90%{opacity:.133}100%{opacity:.120}}',
+  // Each card's contents scale with the card, not only the screen: inside a card the unit (--u, which the
+  // shared blocks use) follows the card's size, from the page unit (1vmin) up to twice it. A big tile gets
+  // a bigger icon and label instead of more empty glass. The factors come from how many units each card's
+  // contents need across and down. Cards in a row sized by their contents (portrait buttons, humidity)
+  // can only follow their width, and grow less, so they leave the thermostat its room.
+  '@supports (container-type:size){',
+  '.therm,.light{container-type:size}',
+  '.act .abtn,.hum{container-type:inline-size}',
+  '.therm>*{--u:clamp(1vmin,min(1.7cqw,1.8cqh),2vmin)}',
+  '.light>*{--u:clamp(1vmin,min(2.4cqw,2.5cqh),2vmin)}',
+  '.act .abtn>*{--u:clamp(1vmin,3.6cqw,1.25vmin)}',
+  '.hum>*{--u:clamp(1vmin,1.6cqw,1.25vmin)}',
+  '@media (orientation:landscape){.act .abtn{container-type:size}.act .abtn>*{--u:clamp(1vmin,min(3.6cqw,4.2cqh),2vmin)}}',
+  '}',
   // landscape and portrait layouts
   '@media (orientation:landscape){.root{grid-template-columns:1.15fr 1fr .8fr;grid-template-rows:auto 1fr auto;grid-template-areas:"head head head" "therm light act" "therm hum act"}.act{grid-auto-rows:1fr}}',
   '@media (orientation:portrait){.root{grid-template-columns:1fr;grid-template-rows:auto 1.5fr 1.15fr auto auto;grid-template-areas:"head" "therm" "light" "act" "hum"}.act{grid-auto-flow:column;grid-auto-columns:1fr}.head .chips{justify-content:flex-start;margin-left:0;width:100%}}',
