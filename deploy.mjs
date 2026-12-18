@@ -1,24 +1,29 @@
-// Puts the built cards (dist/, from npm run build) into Home Assistant:
+// Puts the cards into Home Assistant:
+//   0. checks that what goes out is what is on GitHub: no uncommitted changes to the source, and the
+//      branch neither behind nor ahead of its upstream (git fetch first); then builds every card,
 //   1. copies each card whose file changed to HA's www/cards folder,
 //   2. points its dashboard resource at the new ?v= address (HA's WebSocket API),
 //   3. fetches the new address from HA and checks it serves the new file.
-// Cards that haven't changed are left alone. Run npm test and npm run build first.
+// Cards that haven't changed are left alone. Run npm test first.
 //
 //   npm run deploy                     deploy every changed card
 //   npm run deploy -- overview-panel   only the named cards
-//   npm run deploy -- --dry-run        say what would change, change nothing
+//   npm run deploy -- --dry-run        say what would change, change nothing (git problems are only warnings)
+//   npm run deploy -- --force          deploy even with uncommitted or unpushed changes (e.g. trying something out)
 //
 // Settings come from the environment:
 //   HA_TOKEN   a long-lived access token (HA: your profile > Security). Never put it in a file in git.
 //   HA_URL     default http://10.0.0.11:8123
 //   HA_WWW     HA's www/cards folder as this machine sees it; default H:/www/cards, else the Samba path.
 
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
+const force = args.includes('--force');
 const named = args.filter((a) => !a.startsWith('--'));
 const HA_URL = (process.env.HA_URL || 'http://10.0.0.11:8123').replace(/\/+$/, '');
 const HA_WWW = process.env.HA_WWW || (existsSync('H:/www/cards') ? 'H:/www/cards' : '//10.0.0.11/config/www/cards');
@@ -29,6 +34,34 @@ const fail = (msg) => {
   console.error(`deploy: ${msg}`);
   process.exit(1);
 };
+
+const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).replace(/\s+$/, ''); // keep leading spaces: git status puts the state there
+
+/**
+ * What stops a deploy: uncommitted changes to what goes into the cards, or a branch that is behind its
+ * upstream (it would put back older code that another session deployed) or ahead of it (code that is
+ * not on GitHub yet). Returns the problems as sentences; none means it is safe.
+ */
+export function gitProblems() {
+  const out = [];
+  const dirty = git('status', '--porcelain', '--', 'src', 'build.mjs', 'package.json', 'package-lock.json');
+  if (dirty) out.push(`uncommitted changes: ${dirty.split('\n').map((l) => l.slice(3)).join(', ')}: commit them first`);
+  let upstream = '';
+  try {
+    upstream = git('rev-parse', '--abbrev-ref', '@{upstream}');
+  } catch {
+    return [...out, 'this branch has no upstream on GitHub: push it first'];
+  }
+  try {
+    git('fetch', '--quiet');
+  } catch {
+    out.push(`can't fetch ${upstream}: checked against the last fetched copy`);
+  }
+  const [behind, ahead] = git('rev-list', '--left-right', '--count', `${upstream}...HEAD`).split(/\s+/).map(Number);
+  if (behind) out.push(`${behind} commit(s) behind ${upstream}: git pull first, or this deploy puts back older code`);
+  if (ahead) out.push(`${ahead} commit(s) not pushed to ${upstream}: git push first`);
+  return out;
+}
 
 /** The cards to deploy: { file, path, version, url } from dist/versions.json, checked against the files. */
 export function builtCards(only = []) {
@@ -92,6 +125,11 @@ function connect(url, token) {
 }
 
 async function main() {
+  const problems = gitProblems();
+  if (problems.length && !dryRun && !force) fail(`not deploying:\n  ${problems.join('\n  ')}\n(npm run deploy -- --force deploys anyway)`);
+  problems.forEach((p) => console.log(`warning   ${p}`));
+  // build here, so what goes out is exactly this commit
+  execFileSync(process.execPath, ['build.mjs'], { stdio: ['ignore', 'ignore', 'inherit'] });
   const cards = builtCards(named);
   if (!dryRun && !HA_TOKEN) fail('HA_TOKEN is not set (a long-lived access token from your HA profile)');
   if (!existsSync(HA_WWW)) fail(`can't see HA's cards folder at ${HA_WWW} (set HA_WWW)`);

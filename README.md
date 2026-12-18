@@ -12,19 +12,20 @@ file in `dist/`, and `npm run deploy` puts those into HA's `/config/www/cards` (
 
 ```
 npm install                once (and npx playwright install chromium, for the tests)
-npm run build              builds every card into dist/ (npm run build -- <card> for one)
-npm test                   renders every card with fake data and compares with test/snapshots/
-npm run test:update        accepts the current output as the new snapshots
-npm run deploy             puts the changed cards into HA (-- --dry-run only says what would change)
+npm run build              builds every card into dist/, minified (npm run build -- <card> for one)
+npm test                   builds, runs the unit tests (test/unit/), then renders every card with fake
+                           data and compares with test/snapshots/
+npm run test:update        builds and accepts the current output as the new snapshots
+npm run deploy             builds and puts the changed cards into HA (-- --dry-run only says what would change)
 ```
 
 1. Change `src/`.
-2. `npm run build`, then `npm test`. When the output is meant to change, `npm run test:update` and
-   read the snapshot changes in `git diff`.
-3. `npm run deploy`, then hard refresh the dashboard (the phone app: pull down or restart).
-4. Commit and push to `main`.
+2. `npm test`. When the output is meant to change, `npm run test:update` and read the snapshot
+   changes in `git diff`.
+3. Commit and push to `main`.
+4. `npm run deploy`, then hard refresh the dashboard (the phone app: pull down or restart).
 
-To undo a deployed change: `git revert` the commit, then build and deploy again.
+To undo a deployed change: `git revert` the commit, push, and deploy again.
 
 ## Cards
 
@@ -50,9 +51,18 @@ real ones) and the card's config. For each scenario the test records the card's 
 control once per card (a control is tapped again when its label changes), recording service calls,
 toasts and what changed. The options are listed at the top of `test/run.mjs`.
 
+Snapshots only show that output changed, not that it is right. Logic that can be checked on its own
+(geometry, light, text) gets unit tests in `test/unit/*.test.mjs` (Node's test runner, no browser):
+`node --test test/unit/*.test.mjs` runs only those.
+
 ## Deploying
 
-For each card whose built file differs from the one in `H:\www\cards`, `npm run deploy` copies it there,
+`npm run deploy` first checks git: it refuses when `src/`, `build.mjs` or the package files have
+uncommitted changes, or when the branch is behind its upstream (that would put back older code that
+someone else deployed) or ahead of it (not pushed). `-- --force` deploys anyway, for trying something
+out; `-- --dry-run` only warns. Then it builds every card, so what goes out is exactly that commit.
+
+For each card whose built file differs from the one in `H:\www\cards`, it copies it there,
 points the card's dashboard resource at the new address `/local/cards/<card>.js?v=<version>` (the
 version changes with the file, so browsers fetch the new one), and checks that HA serves it.
 
