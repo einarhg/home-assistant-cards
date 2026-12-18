@@ -107,6 +107,8 @@ const ROOMS = [
     chipP: [745, 600],
     scenes: 'office',
     poly: [[715, 428], [945, 428], [945, 735], [715, 735]],
+    temp: 'sensor.office_temp_hum_sensor_temperature',
+    hum: 'sensor.office_temp_hum_sensor_humidity',
     climate: 'climate.office_office_thermostat',
     radiator: [800, 726, 880, 726],
     fixtures: [

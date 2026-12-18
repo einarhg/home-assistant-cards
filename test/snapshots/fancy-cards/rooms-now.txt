@@ -42,7 +42,7 @@
 <rect x="23" y="52" width="18" height="4" rx="2" fill="currentColor" opacity=".5"></rect>
 <rect x="26" y="58" width="12" height="3" rx="1.5" fill="currentColor" opacity=".5"></rect></svg>
 <div class="nm">Office</div>
-<div class="meta"><span>21.6°</span><span class="lc">0/4 on</span></div></div>
+<div class="meta"><span>21.8°</span><span>34%</span><span class="lc">0/4 on</span></div></div>
 <div class="tile " style="--g:#ffc861" data-act="toggle" data-ent="light.bathroom" role="button" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:shower"></ha-icon></div>
@@ -72,7 +72,7 @@
 [2] data-act=toggle data-ent=light.bedroom "Bedroom 19.7°42%0/3 on"
   tap 1: call light.toggle {"entity_id":"light.bedroom"}
   tap 2: call light.toggle {"entity_id":"light.bedroom"}
-[3] data-act=toggle data-ent=light.office "Office 21.6°0/4 on"
+[3] data-act=toggle data-ent=light.office "Office 21.8°34%0/4 on"
   tap 1: call light.toggle {"entity_id":"light.office"}
   tap 2: call light.toggle {"entity_id":"light.office"}
 [4] data-act=toggle data-ent=light.bathroom "Bathroom 23.8°57%0/3 on"

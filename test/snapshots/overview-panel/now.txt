@@ -173,7 +173,7 @@
 <rect x="23" y="52" width="18" height="4" rx="2" fill="#fff" opacity=".5"></rect>
 <rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".5"></rect></svg>
 <div class="rn">Office</div>
-<div class="rm"><span>21.6°</span><span>0/4 on</span></div></div>
+<div class="rm"><span>21.8°</span><span>34%</span><span>0/4 on</span></div></div>
 <div class="rt " style="--g:#ffc861" data-a="light" data-e="light.bathroom" role="button">
 <div class="ic">
 <ha-icon icon="mdi:shower"></ha-icon></div>
@@ -308,10 +308,11 @@
 <polyline points="0.7,46.7 125.7,50.0 250.7,53.3 375.7,48.9 500.7,41.1 625.7,37.8 750.7,38.9 875.7,40.0 1000.0,40.0" fill="none" stroke="#fb923c" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></polyline>
 <polyline points="0.7,75.6 125.7,77.8 250.7,80.0 375.7,76.7 500.7,71.1 625.7,67.8 750.7,68.9 875.7,70.0 1000.0,70.0" fill="none" stroke="#c084fc" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></polyline>
 <polyline points="0.7,34.4 125.7,40.0 250.7,44.4 375.7,35.6 500.7,26.7 625.7,23.3 750.7,27.8 875.7,28.9 1000.0,28.9" fill="none" stroke="#4ade80" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></polyline>
+<polyline points="0.7,48.9 125.7,53.3 250.7,56.7 375.7,55.6 500.7,50.0 625.7,45.6 750.7,46.7 875.7,46.7 1000.0,46.7" fill="none" stroke="#facc15" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></polyline>
 <polyline points="0.7,37.8 125.7,41.1 250.7,43.3 375.7,23.3 500.7,15.6 625.7,27.8 750.7,31.1 875.7,24.4 1000.0,24.4" fill="none" stroke="#f472b6" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></polyline>
 <polyline points="0.7,265.6 125.7,273.3 250.7,280.0 375.7,267.8 500.7,242.2 625.7,226.7 750.7,222.2 875.7,218.9 1000.0,218.9" fill="none" stroke="#60a5fa" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></polyline></svg></div>
 <div class="xl"><span>00:45</span><span>06:45</span><span>12:45</span><span>18:45</span><span>now</span></div>
-<div class="leg"><span data-a="info" data-e="sensor.living_room_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#fb923c"></i>Living room <b>22.4°</b></span><span data-a="info" data-e="sensor.bedroom_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#c084fc"></i>Bedroom <b>19.7°</b></span><span data-a="info" data-e="sensor.kitchen_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#4ade80"></i>Kitchen <b>23.4°</b></span><span data-a="info" data-e="sensor.bathroom_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#f472b6"></i>Bathroom <b>23.8°</b></span><span data-a="info" data-e="sensor.balcony_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#60a5fa"></i>Outside <b>6.3°</b></span></div></div></div>
+<div class="leg"><span data-a="info" data-e="sensor.living_room_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#fb923c"></i>Living room <b>22.4°</b></span><span data-a="info" data-e="sensor.bedroom_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#c084fc"></i>Bedroom <b>19.7°</b></span><span data-a="info" data-e="sensor.kitchen_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#4ade80"></i>Kitchen <b>23.4°</b></span><span data-a="info" data-e="sensor.office_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#facc15"></i>Office <b>21.8°</b></span><span data-a="info" data-e="sensor.bathroom_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#f472b6"></i>Bathroom <b>23.8°</b></span><span data-a="info" data-e="sensor.balcony_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#60a5fa"></i>Outside <b>6.3°</b></span></div></div></div>
 <div class="col">
 <div class="card" id="s-actions">
 <div class="ttl"><span>
@@ -489,7 +490,7 @@
 [21] data-a=light data-e=light.bedroom "Bedroom 19.7°42%0/3 on"
   tap 1: call light.toggle {"entity_id":"light.bedroom"}
   tap 2: call light.toggle {"entity_id":"light.bedroom"}
-[22] data-a=light data-e=light.office "Office 21.6°0/4 on"
+[22] data-a=light data-e=light.office "Office 21.8°34%0/4 on"
   tap 1: call light.toggle {"entity_id":"light.office"}
   tap 2: call light.toggle {"entity_id":"light.office"}
 [23] data-a=light data-e=light.bathroom "Bathroom 23.8°57%0/3 on"
@@ -564,63 +565,66 @@
 [46] data-a=info data-e=sensor.kitchen_temp_hum_sensor_temperature "Kitchen 23.4°"
   tap 1: more-info sensor.kitchen_temp_hum_sensor_temperature
   tap 2: more-info sensor.kitchen_temp_hum_sensor_temperature
-[47] data-a=info data-e=sensor.bathroom_temp_hum_sensor_temperature "Bathroom 23.8°"
+[47] data-a=info data-e=sensor.office_temp_hum_sensor_temperature "Office 21.8°"
+  tap 1: more-info sensor.office_temp_hum_sensor_temperature
+  tap 2: more-info sensor.office_temp_hum_sensor_temperature
+[48] data-a=info data-e=sensor.bathroom_temp_hum_sensor_temperature "Bathroom 23.8°"
   tap 1: more-info sensor.bathroom_temp_hum_sensor_temperature
   tap 2: more-info sensor.bathroom_temp_hum_sensor_temperature
-[48] data-a=info data-e=sensor.balcony_temp_hum_sensor_temperature "Outside 6.3°"
+[49] data-a=info data-e=sensor.balcony_temp_hum_sensor_temperature "Outside 6.3°"
   tap 1: more-info sensor.balcony_temp_hum_sensor_temperature
   tap 2: more-info sensor.balcony_temp_hum_sensor_temperature
-[49] data-a=script data-e=script.goodnight data-n=Goodnight data-c=0 "Goodnight"
+[50] data-a=script data-e=script.goodnight data-n=Goodnight data-c=0 "Goodnight"
   tap 1: call script.turn_on {"entity_id":"script.goodnight"}; toast "Goodnight ✓"
   tap 2: call script.turn_on {"entity_id":"script.goodnight"}; toast "Goodnight ✓"
-[50] data-a=script data-e=script.goodnight_in_bed data-n=Goodnight in bed data-c=0 "Goodnight in bed"
+[51] data-a=script data-e=script.goodnight_in_bed data-n=Goodnight in bed data-c=0 "Goodnight in bed"
   tap 1: call script.turn_on {"entity_id":"script.goodnight_in_bed"}; toast "Goodnight in bed ✓"
   tap 2: call script.turn_on {"entity_id":"script.goodnight_in_bed"}; toast "Goodnight in bed ✓"
-[51] data-a=script data-e=script.new_script data-n=All off data-c=1 "All off"
+[52] data-a=script data-e=script.new_script data-n=All off data-c=1 "All off"
   tap 1: call script.turn_on {"entity_id":"script.new_script"}; toast "All off ✓"
   tap 2: call script.turn_on {"entity_id":"script.new_script"}; toast "All off ✓"
-[52] data-a=script data-e=script.open_downstairs_door data-n=Open downstairs door data-c=1 "Open downstairs door"
+[53] data-a=script data-e=script.open_downstairs_door data-n=Open downstairs door data-c=1 "Open downstairs door"
   tap 1: call script.turn_on {"entity_id":"script.open_downstairs_door"}; toast "Open downstairs door ✓"
   tap 2: call script.turn_on {"entity_id":"script.open_downstairs_door"}; toast "Open downstairs door ✓"
-[53] data-a=nav data-p=/vacuum-map/vacuum "Open"
+[54] data-a=nav data-p=/vacuum-map/vacuum "Open"
   tap 1: navigate /vacuum-map/vacuum
   tap 2: navigate /vacuum-map/vacuum
-[54] data-a=info data-e=vacuum.xiaomi_ov21gl_39cb_robot_cleaner ""
+[55] data-a=info data-e=vacuum.xiaomi_ov21gl_39cb_robot_cleaner ""
   tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner
   tap 2: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner
-[55] data-a=info data-e=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "Charged100% battery"
+[56] data-a=info data-e=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "Charged100% battery"
   tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner
   tap 2: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner
-[56] data-a=vgo "Start cleanup"
+[57] data-a=vgo "Start cleanup"
   tap 1: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}
   tap 2: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}
-[57] data-pl=lib ""
+[58] data-pl=lib ""
   tap 1: music library open (1) for media_player.emergency_2
   tap 2: music library open (1) for media_player.emergency_2
-[58] data-pl=info "Last played · EmergencyPlay That Funky MusicWild Cherry · Wild Cherry"
+[59] data-pl=info "Last played · EmergencyPlay That Funky MusicWild Cherry · Wild Cherry"
   tap 1: more-info media_player.emergency_2
   tap 2: more-info media_player.emergency_2
-[59] data-pl=seek ""
+[60] data-pl=seek ""
   tap 1: nothing
   tap 2: nothing
-[60] data-pl=shuf ""
+[61] data-pl=shuf ""
   tap 1: call media_player.shuffle_set {"entity_id":"media_player.emergency_2","shuffle":false}
   tap 2: call media_player.shuffle_set {"entity_id":"media_player.emergency_2","shuffle":false}
-[61] data-pl=prev ""
+[62] data-pl=prev ""
   tap 1: call media_player.media_previous_track {"entity_id":"media_player.emergency_2"}
   tap 2: call media_player.media_previous_track {"entity_id":"media_player.emergency_2"}
-[62] data-pl=pp ""
+[63] data-pl=pp ""
   tap 1: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}
   tap 2: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}
-[63] data-pl=next ""
+[64] data-pl=next ""
   tap 1: call media_player.media_next_track {"entity_id":"media_player.emergency_2"}
   tap 2: call media_player.media_next_track {"entity_id":"media_player.emergency_2"}
-[64] data-pl=mute ""
+[65] data-pl=mute ""
   tap 1: call media_player.volume_mute {"entity_id":"media_player.emergency_2","is_volume_muted":true}
   tap 2: call media_player.volume_mute {"entity_id":"media_player.emergency_2","is_volume_muted":true}
-[65] input.pl-v ""
+[66] input.pl-v ""
   tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.emergency_2","volume_level":0.37}
   tap 2: slid to 37; call media_player.volume_set {"entity_id":"media_player.emergency_2","volume_level":0.37}
-[66] data-a=info data-e=weather.forecast_home "6.3°Partly cloudy outsideWind 6 m/s · Humidity 42%"
+[67] data-a=info data-e=weather.forecast_home "6.3°Partly cloudy outsideWind 6 m/s · Humidity 42%"
   tap 1: more-info weather.forecast_home
   tap 2: more-info weather.forecast_home

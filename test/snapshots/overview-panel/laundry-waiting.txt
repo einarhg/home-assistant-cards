@@ -175,7 +175,7 @@
 <rect x="23" y="52" width="18" height="4" rx="2" fill="#fff" opacity=".5"></rect>
 <rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".5"></rect></svg>
 <div class="rn">Office</div>
-<div class="rm"><span>21.6°</span><span>0/4 on</span></div></div>
+<div class="rm"><span>21.8°</span><span>34%</span><span>0/4 on</span></div></div>
 <div class="rt " style="--g:#ffc861" data-a="light" data-e="light.bathroom" role="button">
 <div class="ic">
 <ha-icon icon="mdi:shower"></ha-icon></div>
@@ -305,7 +305,7 @@
 <div class="ttl"><span>
 <ha-icon icon="mdi:chart-line"></ha-icon>Temperatures · last 24 h</span></div>
 <div class="msg">No history yet</div>
-<div class="leg"><span data-a="info" data-e="sensor.living_room_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#fb923c"></i>Living room <b>22.4°</b></span><span data-a="info" data-e="sensor.bedroom_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#c084fc"></i>Bedroom <b>19.7°</b></span><span data-a="info" data-e="sensor.kitchen_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#4ade80"></i>Kitchen <b>23.4°</b></span><span data-a="info" data-e="sensor.bathroom_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#f472b6"></i>Bathroom <b>23.8°</b></span><span data-a="info" data-e="sensor.balcony_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#60a5fa"></i>Outside <b>6.3°</b></span></div></div></div>
+<div class="leg"><span data-a="info" data-e="sensor.living_room_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#fb923c"></i>Living room <b>22.4°</b></span><span data-a="info" data-e="sensor.bedroom_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#c084fc"></i>Bedroom <b>19.7°</b></span><span data-a="info" data-e="sensor.kitchen_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#4ade80"></i>Kitchen <b>23.4°</b></span><span data-a="info" data-e="sensor.office_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#facc15"></i>Office <b>21.8°</b></span><span data-a="info" data-e="sensor.bathroom_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#f472b6"></i>Bathroom <b>23.8°</b></span><span data-a="info" data-e="sensor.balcony_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#60a5fa"></i>Outside <b>6.3°</b></span></div></div></div>
 <div class="col">
 <div class="card" id="s-actions">
 <div class="ttl"><span>

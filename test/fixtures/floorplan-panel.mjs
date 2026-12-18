@@ -109,6 +109,8 @@ const base = {
   // Rooms
   'sensor.kitchen_temp_hum_sensor_temperature': s('23.46', { unit_of_measurement: '°C' }),
   'sensor.kitchen_temp_hum_sensor_humidity': s('32.86', { unit_of_measurement: '%' }),
+  'sensor.office_temp_hum_sensor_temperature': s('21.42', { unit_of_measurement: '°C' }),
+  'sensor.office_temp_hum_sensor_humidity': s('34.6', { unit_of_measurement: '%' }),
   'sensor.living_room_temp_hum_sensor_temperature': s('22.37', { unit_of_measurement: '°C' }),
   'sensor.living_room_temp_hum_sensor_humidity': s('38.75', { unit_of_measurement: '%' }),
   'sensor.bedroom_temp_hum_sensor_temperature': s('19.48', { unit_of_measurement: '°C' }),

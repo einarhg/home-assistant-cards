@@ -259,7 +259,7 @@
 <div class="ttl"><span>
 <ha-icon icon="mdi:chart-line"></ha-icon>Temperatures · last 24 h</span></div>
 <div class="msg">No history yet</div>
-<div class="leg"><span data-a="info" data-e="sensor.living_room_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#fb923c"></i>Living room <b>–</b></span><span data-a="info" data-e="sensor.bedroom_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#c084fc"></i>Bedroom <b>–</b></span><span data-a="info" data-e="sensor.kitchen_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#4ade80"></i>Kitchen <b>–</b></span><span data-a="info" data-e="sensor.bathroom_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#f472b6"></i>Bathroom <b>–</b></span><span data-a="info" data-e="sensor.balcony_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#60a5fa"></i>Outside <b>–</b></span></div></div></div>
+<div class="leg"><span data-a="info" data-e="sensor.living_room_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#fb923c"></i>Living room <b>–</b></span><span data-a="info" data-e="sensor.bedroom_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#c084fc"></i>Bedroom <b>–</b></span><span data-a="info" data-e="sensor.kitchen_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#4ade80"></i>Kitchen <b>–</b></span><span data-a="info" data-e="sensor.office_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#facc15"></i>Office <b>–</b></span><span data-a="info" data-e="sensor.bathroom_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#f472b6"></i>Bathroom <b>–</b></span><span data-a="info" data-e="sensor.balcony_temp_hum_sensor_temperature" style="cursor:pointer"><i style="background:#60a5fa"></i>Outside <b>–</b></span></div></div></div>
 <div class="col">
 <div class="card" id="s-actions">
 <div class="ttl"><span>
@@ -404,21 +404,24 @@
 [14] data-a=info data-e=sensor.kitchen_temp_hum_sensor_temperature "Kitchen –"
   tap 1: more-info sensor.kitchen_temp_hum_sensor_temperature
   tap 2: more-info sensor.kitchen_temp_hum_sensor_temperature
-[15] data-a=info data-e=sensor.bathroom_temp_hum_sensor_temperature "Bathroom –"
+[15] data-a=info data-e=sensor.office_temp_hum_sensor_temperature "Office –"
+  tap 1: more-info sensor.office_temp_hum_sensor_temperature
+  tap 2: more-info sensor.office_temp_hum_sensor_temperature
+[16] data-a=info data-e=sensor.bathroom_temp_hum_sensor_temperature "Bathroom –"
   tap 1: more-info sensor.bathroom_temp_hum_sensor_temperature
   tap 2: more-info sensor.bathroom_temp_hum_sensor_temperature
-[16] data-a=info data-e=sensor.balcony_temp_hum_sensor_temperature "Outside –"
+[17] data-a=info data-e=sensor.balcony_temp_hum_sensor_temperature "Outside –"
   tap 1: more-info sensor.balcony_temp_hum_sensor_temperature
   tap 2: more-info sensor.balcony_temp_hum_sensor_temperature
-[17] data-a=info data-e=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "Unavailable"
+[18] data-a=info data-e=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "Unavailable"
   tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner
   tap 2: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner
-[18] data-pl=info "Music · SpeakerNothing playingPick a playlist, station or album"
+[19] data-pl=info "Music · SpeakerNothing playingPick a playlist, station or album"
   tap 1: more-info media_player.emergency_2
   tap 2: more-info media_player.emergency_2
-[19] data-pl=lib "Choose music"
+[20] data-pl=lib "Choose music"
   tap 1: music library open (1) for media_player.emergency_2
   tap 2: music library open (1) for media_player.emergency_2
-[20] data-a=info data-e=weather.forecast_home "–°Unavailable outside"
+[21] data-a=info data-e=weather.forecast_home "–°Unavailable outside"
   tap 1: more-info weather.forecast_home
   tap 2: more-info weather.forecast_home

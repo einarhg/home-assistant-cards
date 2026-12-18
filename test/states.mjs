@@ -64,6 +64,8 @@ export const house = () => ({
   'sensor.living_room_temp_hum_sensor_humidity': s('38.95', { unit_of_measurement: '%', device_class: 'humidity' }),
   'sensor.kitchen_temp_hum_sensor_temperature': s('23.39', { unit_of_measurement: '°C', device_class: 'temperature' }),
   'sensor.kitchen_temp_hum_sensor_humidity': s('33.28', { unit_of_measurement: '%', device_class: 'humidity' }),
+  'sensor.office_temp_hum_sensor_temperature': s('21.84', { unit_of_measurement: '°C', device_class: 'temperature' }),
+  'sensor.office_temp_hum_sensor_humidity': s('34.10', { unit_of_measurement: '%', device_class: 'humidity' }),
   'sensor.bedroom_temp_hum_sensor_temperature': s('19.71', { unit_of_measurement: '°C', device_class: 'temperature' }),
   'sensor.bedroom_temp_hum_sensor_humidity': s('41.86', { unit_of_measurement: '%', device_class: 'humidity' }),
   'sensor.bathroom_temp_hum_sensor_temperature': s('23.84', { unit_of_measurement: '°C', device_class: 'temperature' }),

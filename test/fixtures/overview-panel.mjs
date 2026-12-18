@@ -14,6 +14,7 @@ const HISTORY = {
   'sensor.living_room_temp_hum_sensor_temperature': series([21.8, 21.5, 21.2, 21.6, 22.3, 22.6, 22.5, 22.4]),
   'sensor.bedroom_temp_hum_sensor_temperature': series([19.2, 19.0, 18.8, 19.1, 19.6, 19.9, 19.8, 19.7]),
   'sensor.kitchen_temp_hum_sensor_temperature': series([22.9, 22.4, 22.0, 22.8, 23.6, 23.9, 23.5, 23.4]),
+  'sensor.office_temp_hum_sensor_temperature': series([21.6, 21.2, 20.9, 21.0, 21.5, 21.9, 21.8, 21.8]),
   'sensor.bathroom_temp_hum_sensor_temperature': series([22.6, 22.3, 22.1, 23.9, 24.6, 23.5, 23.2, 23.8]),
   'sensor.balcony_temp_hum_sensor_temperature': series([2.1, 1.4, 0.8, 1.9, 4.2, 5.6, 6.0, 6.3]),
 };

@@ -60,6 +60,7 @@ export const DEFAULTS = {
     { entity: 'sensor.living_room_temp_hum_sensor_temperature', name: 'Living room', color: '#fb923c' },
     { entity: 'sensor.bedroom_temp_hum_sensor_temperature', name: 'Bedroom', color: '#c084fc' },
     { entity: 'sensor.kitchen_temp_hum_sensor_temperature', name: 'Kitchen', color: '#4ade80' },
+    { entity: 'sensor.office_temp_hum_sensor_temperature', name: 'Office', color: '#facc15' },
     { entity: 'sensor.bathroom_temp_hum_sensor_temperature', name: 'Bathroom', color: '#f472b6' },
     { entity: 'sensor.balcony_temp_hum_sensor_temperature', name: 'Outside', color: '#60a5fa' },
   ],
