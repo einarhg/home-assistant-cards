@@ -1,7 +1,7 @@
 // What the fancy cards share: their base class and the look of the hero, washer, climate and
 // rooms cards. These are small dashboard cards (each in an <ha-card>) with animated pictures.
 
-import { stateObj } from '../../shared/ha.js';
+import { callService, stateObj } from '../../shared/ha.js';
 import { esc } from '../../shared/text.js';
 
 /** Basics and animations of the hero, washer, climate and rooms cards. */
@@ -97,7 +97,8 @@ export class FancyCard extends HTMLElement {
 
   onAction() {}
 
+  /** Calls an HA service (see callService: HA shows a failure itself). */
   call(domain, service, data) {
-    if (this._hass) this._hass.callService(domain, service, data);
+    return callService(this._hass, domain, service, data);
   }
 }

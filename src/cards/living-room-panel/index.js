@@ -13,7 +13,7 @@
 // other cards open it over the page with openLibrary(). The page is redrawn whole when what it shows changes; not while a slider or the
 // dial is being dragged.
 
-import { navigate, openMoreInfo, stateOf } from '../../shared/ha.js';
+import { callService, navigate, openMoreInfo, stateOf } from '../../shared/ha.js';
 import { defineMusicLibrary } from '../../shared/music-library.js';
 import { bindPlayer, playerHtml, tickPlayers } from '../../shared/music.js';
 import { clamp } from '../../shared/num.js';
@@ -153,7 +153,7 @@ class LivingRoomPanelCard extends HTMLElement {
   }
 
   _svc(domain, service, data, target) {
-    if (this._hass) this._hass.callService(domain, service, data || {}, target);
+    return callService(this._hass, domain, service, data, target);
   }
 
   /** Goes to another view of this dashboard ("music", "home"). */
@@ -162,8 +162,9 @@ class LivingRoomPanelCard extends HTMLElement {
     navigate(`${dashboard}/${view}${window.location.search || ''}`);
   }
 
-  _toggleScript(id) {
-    this._svc('script', stateOf(this._hass, id) === 'on' ? 'turn_off' : 'turn_on', { entity_id: id });
+  /** Turns a script or switch on, or off while it's on (a running script reads as on). */
+  _toggle(id) {
+    this._svc(id.split('.')[0], stateOf(this._hass, id) === 'on' ? 'turn_off' : 'turn_on', { entity_id: id });
   }
 
   /** One thermostat step up or down; shown at once, sent to HA once the taps stop. */
@@ -202,10 +203,10 @@ class LivingRoomPanelCard extends HTMLElement {
         this._svc('scene', 'turn_on', { entity_id: d.ent });
         break;
       case 'scooter':
-        this._toggleScript(c.scooter);
+        this._toggle(c.scooter);
         break;
       case 'goodnight':
-        this._toggleScript(c.goodnight);
+        this._toggle(c.goodnight);
         break;
       case 'cleanup':
         if (isCleaning(this._hass, c.vacuum, c.vacuum_status)) this._svc('vacuum', 'return_to_base', { entity_id: c.vacuum });

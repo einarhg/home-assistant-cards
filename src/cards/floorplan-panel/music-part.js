@@ -163,7 +163,6 @@ export class MusicPart {
     const k = m.getAttribute('data-mu');
     const h = this.card.hass;
     const P = this.player();
-    const svc = (d, s, data) => h.callService(d, s, data);
     if (k === 'close') {
       this.open(false);
       return;
@@ -173,7 +172,7 @@ export class MusicPart {
       if (e === P) return;
       const st = (h.states[P] || {}).state;
       if (st === 'playing' || st === 'paused') {
-        svc('music_assistant', 'transfer_queue', { entity_id: e, source_player: P, auto_play: st === 'playing' });
+        this.card.call('music_assistant', 'transfer_queue', { entity_id: e, source_player: P, auto_play: st === 'playing' });
         this.card.toast(`Moving the music to ${(h.states[e].attributes || {}).friendly_name || e}`);
       }
       this.pending = { id: e, until: Date.now() + 15000 };

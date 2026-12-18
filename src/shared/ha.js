@@ -23,7 +23,6 @@ export const attrOf = (hass, id, name) => {
   return s && s.attributes ? s.attributes[name] : undefined;
 };
 
-/** True for the values HA uses for "no reading". */
 /** The name of the area an entity (or its device) is in; '' when none. */
 export function areaName(hass, id) {
   const ent = ((hass && hass.entities) || {})[id] || {};
@@ -31,6 +30,7 @@ export function areaName(hass, id) {
   return area && hass.areas && hass.areas[area] ? hass.areas[area].name : '';
 }
 
+/** True for the values HA uses for "no reading". */
 export const isMissing = (v) => v == null || v === '' || v === 'unavailable' || v === 'unknown';
 
 /** A state as words ("go_charging" becomes "Go charging"), or "–" when there is no reading. */
@@ -45,3 +45,11 @@ export const navigate = (path) => {
   history.pushState(null, '', path);
   window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } }));
 };
+
+/**
+ * Calls an HA service; every card's taps go through this. When a call fails, HA itself shows the
+ * error at the bottom of the screen, so this only stops the failure from also showing up in the
+ * console as an uncaught error. Returns a promise that always resolves.
+ */
+export const callService = (hass, domain, service, data, target) =>
+  hass ? Promise.resolve().then(() => hass.callService(domain, service, data || {}, target)).then(() => undefined, () => undefined) : Promise.resolve();

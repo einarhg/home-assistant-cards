@@ -15,6 +15,7 @@
 // Redrawing is cheap but resets the page (scroll inside elements, open overlays), so cards
 // redraw only when their signature changes, not on every HA update.
 
+import { callService } from './ha.js';
 import { esc } from './text.js';
 import { toastCss } from './styles.js';
 
@@ -69,10 +70,9 @@ export class BaseCard extends HTMLElement {
     this.hass = this._hass;
   }
 
-  /** Calls an HA service. A failure shows as a toast instead of disappearing silently. */
+  /** Calls an HA service (see callService: HA shows a failure itself). */
   call(domain, service, data) {
-    if (!this._hass) return Promise.resolve();
-    return Promise.resolve(this._hass.callService(domain, service, data)).catch((e) => this.toast('Failed: ' + ((e && e.message) || 'error')));
+    return callService(this._hass, domain, service, data);
   }
 
   /** Shows a short message at the bottom of the screen for about two seconds. */

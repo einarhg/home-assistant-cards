@@ -204,12 +204,12 @@ class HeroCard extends FancyCard {
     const c = this.config;
     const hass = this._hass;
     if (!hass) return;
-    if (what === 'lock') hass.callService('lock', 'lock', { entity_id: c.lock });
+    if (what === 'lock') this.call('lock', 'lock', { entity_id: c.lock });
     else if (what === 'unlock') {
-      hass.callService('lock', 'unlock', { entity_id: c.lock });
+      this.call('lock', 'unlock', { entity_id: c.lock });
       this.redraw();
     } else if (what === 'info-lock') openMoreInfo(this, c.lock);
-    else if (what === 'emptied') hass.callService('input_boolean', 'turn_off', { entity_id: c.laundry || LAUNDRY_WAITING });
+    else if (what === 'emptied') this.call('input_boolean', 'turn_off', { entity_id: c.laundry || LAUNDRY_WAITING });
     else if (what === 'washer') openMoreInfo(this, c.washer);
   }
 }
