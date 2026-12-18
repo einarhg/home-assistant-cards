@@ -9,8 +9,8 @@
 //   config.js    default entities, thermostat modes
 //   index.js     this file: the element, taps, sliders, the dial, timers
 //
-// It also defines <lr-music-browser> (src/shared/music-library.js), which other cards open with
-// openLibrary(). The page is redrawn whole when what it shows changes; not while a slider or the
+// It shows the music library (<lr-music-browser>, src/shared/music-library.js) inside its music page;
+// other cards open it over the page with openLibrary(). The page is redrawn whole when what it shows changes; not while a slider or the
 // dial is being dragged.
 
 import { navigate, openMoreInfo, stateOf } from '../../shared/ha.js';

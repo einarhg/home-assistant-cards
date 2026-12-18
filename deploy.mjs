@@ -1,13 +1,14 @@
 // Puts the cards into Home Assistant:
 //   0. checks that what goes out is what is on GitHub: no uncommitted changes to the source, and the
 //      branch neither behind nor ahead of its upstream (git fetch first); then builds every card,
-//   1. copies each card whose file changed to HA's www/cards folder,
+//   1. copies the shared chunks (dist/chunks) that HA doesn't have yet to www/cards/chunks, then each card
+//      whose file changed to www/cards,
 //   2. points its dashboard resource at the new ?v= address (HA's WebSocket API),
-//   3. fetches the new address from HA and checks it serves the new file.
+//   3. fetches the new addresses from HA and checks they serve the new files (the chunks too),
+//   4. removes the chunks in www/cards/chunks that no card uses any more.
 // Cards that haven't changed are left alone. Run npm test first.
 //
-//   npm run deploy                     deploy every changed card
-//   npm run deploy -- overview-panel   only the named cards
+//   npm run deploy                     deploy every changed card (the cards share code, so always all)
 //   npm run deploy -- --dry-run        say what would change, change nothing (git problems are only warnings)
 //   npm run deploy -- --force          deploy even with uncommitted or unpushed changes (e.g. trying something out)
 //
@@ -18,13 +19,16 @@
 
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, readFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
 const force = args.includes('--force');
-const named = args.filter((a) => !a.startsWith('--'));
+if (args.some((a) => !a.startsWith('--'))) {
+  console.error('deploy: the cards share code, so they are deployed together: run npm run deploy without card names');
+  process.exit(1);
+}
 const HA_URL = (process.env.HA_URL || 'http://10.0.0.11:8123').replace(/\/+$/, '');
 const HA_WWW = process.env.HA_WWW || (existsSync('H:/www/cards') ? 'H:/www/cards' : '//10.0.0.11/config/www/cards');
 const HA_TOKEN = process.env.HA_TOKEN || '';
@@ -124,17 +128,32 @@ function connect(url, token) {
   });
 }
 
+/** This build's shared chunks: their file names in dist/chunks. */
+export const builtChunks = () => (existsSync('dist/chunks') ? readdirSync('dist/chunks').filter((f) => f.endsWith('.js')) : []);
+
 async function main() {
   const problems = gitProblems();
   if (problems.length && !dryRun && !force) fail(`not deploying:\n  ${problems.join('\n  ')}\n(npm run deploy -- --force deploys anyway)`);
   problems.forEach((p) => console.log(`warning   ${p}`));
   // build here, so what goes out is exactly this commit
   execFileSync(process.execPath, ['build.mjs'], { stdio: ['ignore', 'ignore', 'inherit'] });
-  const cards = builtCards(named);
+  const cards = builtCards();
+  const chunks = builtChunks();
   if (!dryRun && !HA_TOKEN) fail('HA_TOKEN is not set (a long-lived access token from your HA profile)');
   if (!existsSync(HA_WWW)) fail(`can't see HA's cards folder at ${HA_WWW} (set HA_WWW)`);
 
-  // 1. Files
+  // 1. Files: the chunks first, so a card file never imports one that isn't there yet. A chunk's name
+  // holds a hash of its contents, so one that is already there is the same.
+  const wwwChunks = join(HA_WWW, 'chunks');
+  for (const file of chunks) {
+    if (existsSync(join(wwwChunks, file))) continue;
+    console.log(`chunk     ${file}: new${dryRun ? ' (dry run)' : ''}`);
+    if (!dryRun) {
+      mkdirSync(wwwChunks, { recursive: true });
+      copyFileSync(join('dist/chunks', file), join(wwwChunks, file));
+    }
+  }
+  const stale = existsSync(wwwChunks) ? readdirSync(wwwChunks).filter((f) => f.endsWith('.js') && !chunks.includes(f)) : [];
   const copied = [];
   for (const card of cards) {
     const target = join(HA_WWW, card.file);
@@ -159,7 +178,8 @@ async function main() {
       if (!dryRun) await ha.send({ type: 'lovelace/resources/update', resource_id: resource.id, res_type: resource.type, url: card.url });
     }
     if (dryRun) {
-      if (!copied.length && !plan.update.length) console.log('nothing would change: HA is up to date');
+      stale.forEach((f) => console.log(`chunk     ${f}: no card uses it, would be removed (dry run)`));
+      if (!copied.length && !plan.update.length && !stale.length) console.log('nothing would change: HA is up to date');
       return;
     }
 
@@ -168,6 +188,17 @@ async function main() {
       const res = await fetch(`${HA_URL}${card.url}`, { cache: 'no-store' });
       const got = res.ok ? sha8(Buffer.from(await res.arrayBuffer())) : `HTTP ${res.status}`;
       if (got !== card.version) fail(`${card.url} serves ${got}, expected ${card.version}`);
+    }
+    for (const file of chunks) {
+      const res = await fetch(`${HA_URL}/local/cards/chunks/${file}`, { cache: 'no-store' });
+      const got = res.ok ? sha8(Buffer.from(await res.arrayBuffer())) : `HTTP ${res.status}`;
+      if (got !== sha8(readFileSync(join('dist/chunks', file)))) fail(`/local/cards/chunks/${file} serves ${got}`);
+    }
+
+    // 4. Chunks no card uses any more (a page open from before keeps the ones it already loaded)
+    for (const file of stale) {
+      rmSync(join(wwwChunks, file));
+      console.log(`chunk     ${file}: removed, no card uses it`);
     }
     const changed = new Set([...copied.map((c) => c.file), ...plan.update.map((u) => u.card.file)]);
     console.log(changed.size ? `deployed: ${[...changed].join(', ')}` : 'nothing to deploy: HA is up to date');

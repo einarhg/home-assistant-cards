@@ -4,6 +4,7 @@
 // Also: the Music Assistant players, and opening the music library window (music-library.js).
 
 import { areaName, attrOf, isMissing, openMoreInfo, stateObj, stateOf } from './ha.js';
+import { defineMusicLibrary } from './music-library.js';
 import { clamp } from './num.js';
 import { INK, PAPER, SKY, SKY_INK, u } from './styles.js';
 import { esc } from './text.js';
@@ -296,17 +297,14 @@ export const musicAssistantPlayers = (hass) => {
 };
 
 /**
- * Opens the music library window (<lr-music-browser>, defined by the Living Room panel) over the page,
- * for player `playerId`. Without it, HA's details dialog for the player opens instead.
+ * Opens the music library window (<lr-music-browser>, src/shared/music-library.js) over the page,
+ * for player `playerId`.
  * It closes on Escape, a tap outside it, its close button, or when something starts playing;
  * then `onClose` runs.
- * Returns { setHass(hass), close() } while open, or null.
+ * Returns { setHass(hass), close() }.
  */
 export function openLibrary(card, hass, playerId, onClose) {
-  if (!customElements.get('lr-music-browser')) {
-    openMoreInfo(card, playerId);
-    return null;
-  }
+  defineMusicLibrary();
   const backdrop = document.createElement('div');
   backdrop.setAttribute(
     'style',

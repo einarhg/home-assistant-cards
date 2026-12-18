@@ -9,7 +9,8 @@
 //   node test/run.mjs vacuum-panel       only this card
 //   node test/run.mjs --update           accept the current output as the new snapshots
 //   node test/run.mjs --file vacuum-panel=/path/to/vacuum-panel.js
-//                                        test another copy of a card (e.g. the one in www/cards)
+//                                        test another copy of a card (e.g. the one in www/cards); its shared
+//                                        chunks come from the chunks/ folder beside it
 //
 // A fixture (test/fixtures/<card>.mjs) exports { tag, scenarios } and may add:
 //   files      the built files to load, in order, when the card needs more than dist/<card>.js
@@ -104,6 +105,9 @@ async function testCard(browser, card, log) {
     const path = new URL(route.request().url()).pathname;
     if (path === '/harness.html') return route.fulfill({ contentType: 'text/html', body: readFileSync(join(HERE, 'harness.html')) });
     if (path === '/card.js') return route.fulfill({ contentType: 'text/javascript', body: cardJs() });
+    // the shared chunks the card files import (./chunks/<name>.js), from the folder beside the card file
+    const chunk = path.match(/\/chunks\/([\w-]+\.js)$/);
+    if (chunk) return route.fulfill({ contentType: 'text/javascript', body: readFileSync(join(dirname(cardFiles[card] || Object.values(cardFiles)[0]), 'chunks', chunk[1])) });
     const file = path.match(/^\/files\/(.+)\.js$/);
     if (file && cardFiles[file[1]]) return route.fulfill({ contentType: 'text/javascript', body: readFileSync(cardFiles[file[1]]) });
     if (path.startsWith('/api/image_proxy/')) return route.fulfill({ contentType: 'image/svg+xml', body: MAP_SVG });

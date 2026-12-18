@@ -1,7 +1,8 @@
 # Home Assistant custom cards
 
 The flat's custom dashboard cards. The source is in `src/`; `npm run build` bundles each card into one
-file in `dist/`, and `npm run deploy` puts those into HA's `/config/www/cards` (`H:\www\cards` on the PC).
+file in `dist/`, with the code the cards share in `dist/chunks/`, and `npm run deploy` puts those into
+HA's `/config/www/cards` (`H:\www\cards` on the PC).
 
 - GitHub `einarhg/home-assistant-cards` (private) is the home of the project.
 - The working copy is `C:\Users\User\OneDrive\Documents\programming\home-assistant-cards`.
@@ -12,7 +13,7 @@ file in `dist/`, and `npm run deploy` puts those into HA's `/config/www/cards` (
 
 ```
 npm install                once (and npx playwright install chromium, for the tests)
-npm run build              builds every card into dist/, minified (npm run build -- <card> for one)
+npm run build              builds every card into dist/, minified, with shared code in dist/chunks/
 npm test                   builds, runs the unit tests (test/unit/), then renders every card with fake
                            data and compares with test/snapshots/
 npm run test:update        builds and accepts the current output as the new snapshots
@@ -39,6 +40,9 @@ To undo a deployed change: `git revert` the commit, push, and deploy again.
 | Fancy cards (hero, washer, climate, rooms, vacuum, music) | none | `fancy-cards` | c37122f228324cca9f3ec522e6d9b04a |
 
 Each card is a folder in `src/cards/` (built to `dist/<name>.js`, served as `/local/cards/<name>.js`).
+The cards are built together: code two or more of them use goes into shared files in `dist/chunks/`
+(served from `/local/cards/chunks/`), which the card files import. HA loads every card file on every
+dashboard, and the browser loads a shared file once. A chunk's name holds a hash of its contents.
 Its `index.js` says what the card is and lists its files; most split reading HA (`model.js`) from HTML
 (`view.js`) and CSS (`styles.js`), with default entities in `config.js`. Code that more than one card
 uses is in `src/shared/`, one file per topic (each starts with a comment saying what it holds). Use
@@ -62,9 +66,12 @@ uncommitted changes, or when the branch is behind its upstream (that would put b
 someone else deployed) or ahead of it (not pushed). `-- --force` deploys anyway, for trying something
 out; `-- --dry-run` only warns. Then it builds every card, so what goes out is exactly that commit.
 
-For each card whose built file differs from the one in `H:\www\cards`, it copies it there,
+It copies the chunks HA doesn't have yet to `H:\www\cards\chunks` (before the card files, so a card
+never imports a missing one). For each card whose built file differs from the one in `H:\www\cards`, it copies it there,
 points the card's dashboard resource at the new address `/local/cards/<card>.js?v=<version>` (the
-version changes with the file, so browsers fetch the new one), and checks that HA serves it.
+version changes with the file, so browsers fetch the new one), and checks that HA serves it and the
+chunks. Last it removes the chunks no card uses any more. The cards share code, so they are always
+deployed together.
 
 The resource change needs an HA long-lived access token. Once: in HA, your profile > Security >
 Long-lived access tokens > Create token, then in PowerShell:
@@ -76,5 +83,6 @@ Long-lived access tokens > Create token, then in PowerShell:
 Terminals opened after that have it. The token can do anything in HA: never put it in the repo or in
 `www`. Optional: `HA_URL` (default `http://10.0.0.11:8123`), `HA_WWW` (default `H:/www/cards`).
 
-Without the script: copy `dist/<card>.js` to `H:\www\cards\` and set the card's resource address
-(Settings > Dashboards > ⋮ > Resources) to the one the build printed.
+Without the script: copy `dist/chunks/*` to `H:\www\cards\chunks\`, then every `dist/<card>.js` to
+`H:\www\cards\`, and set each card's resource address (Settings > Dashboards > ⋮ > Resources) to the
+one the build printed.

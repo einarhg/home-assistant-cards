@@ -13,8 +13,6 @@
     }
   });
 
-  // Stand-in for the Living Room panel's music library (<lr-music-browser>), which HA always has loaded.
-  customElements.define('lr-music-browser', class extends HTMLElement {});
 
   // A fake `hass` object: the states from the test fixture, and service calls recorded instead of sent.
   // `extra` (a scenario's `hass`) may add: entities (the entity registry), devices, areas, config

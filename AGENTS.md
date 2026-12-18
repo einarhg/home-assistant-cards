@@ -6,8 +6,8 @@ the rules on top of it.
 - Work in this clone, on `main` unless told otherwise; commit and push to GitHub. End commit messages
   with the `Co-Authored-By` line your tool asks for.
 - Never edit `H:\www\cards`; deploy with `npm run deploy` (it needs the `HA_TOKEN` user environment
-  variable). Without the token: copy `dist/<card>.js` there and change the resource address through
-  HA's API (e.g. the Home Assistant MCP tools). Nothing deploys on push.
+  variable). Without the token: copy `dist/chunks/*` to its `chunks` folder and every `dist/<card>.js`
+  there, and change the resource addresses through HA's API (e.g. the Home Assistant MCP tools). Nothing deploys on push.
 - After a deploy, check the dashboard in a browser: the new `?v=` script loads, the card draws, no new
   console errors.
 - Keep element names (`custom:<tag>`) and `www` file names: dashboards and resources refer to them.
