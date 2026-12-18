@@ -4,10 +4,12 @@
 import { navigate, openMoreInfo, stateOf } from '../../shared/ha.js';
 import { MAP_PAGE } from '../../shared/house.js';
 import { esc } from '../../shared/text.js';
-import { VACUUM, isCleaning, readVacuum, robotBody } from '../../shared/vacuum.js';
+import { VACUUM, VacuumControl, readVacuum, robotBody } from '../../shared/vacuum.js';
 import { FancyCard } from './base.js';
 
 class VacuumCard extends FancyCard {
+  vacuumControl = new VacuumControl(this);
+
   static defaults = { name: 'Robot vacuum', ...VACUUM, map_path: MAP_PAGE };
 
   getGridOptions() {
@@ -20,22 +22,13 @@ class VacuumCard extends FancyCard {
 
   signature(hass) {
     const c = this.config;
-    return [c.vacuum, c.status, c.battery, c.area, c.time].map((id) => stateOf(hass, id)).join('|') + '|' + (this.busy || '');
+    return [c.vacuum, c.status, c.battery, c.area, c.time].map((id) => stateOf(hass, id)).join('|') + '|' + (this.vacuumControl.busy || '');
   }
 
   onAction(d) {
     const c = this.config;
     if (d.act === 'go') {
-      const cleaning = isCleaning(this._hass, c.vacuum, c.status);
-      this.call('vacuum', cleaning ? 'return_to_base' : 'start', { entity_id: c.vacuum });
-      // Shows "Starting…" or "Heading home…" for a few seconds, until HA catches up.
-      this.busy = cleaning ? 'Heading home…' : 'Starting…';
-      clearTimeout(this._busyTimer);
-      this._busyTimer = setTimeout(() => {
-        this.busy = '';
-        this.redraw();
-      }, 6e3);
-      this.redraw();
+      this.vacuumControl.toggle();
     } else if (d.act === 'map') navigate(c.map_path);
     else if (d.act === 'info') openMoreInfo(this, c.vacuum);
   }
@@ -81,12 +74,11 @@ class VacuumCard extends FancyCard {
             <circle class="glow" cx="32" cy="34" r="30" fill="${color}" opacity="${v.cleaning ? '.3' : '.12'}"/>
             ${robotBody(color)}
           </svg>
-          <div class="txt" data-act="info"><div class="nm">${esc(c.name)}</div><div class="stt">${esc(this.busy || v.text)}</div>
+          <div class="txt" data-act="info"><div class="nm">${esc(c.name)}</div><div class="stt">${esc(this.vacuumControl.busy || v.text)}</div>
             <div class="mt">${battery != null ? `<span><ha-icon icon="mdi:battery${battery >= 95 ? '' : '-' + Math.max(10, 10 * Math.round(battery / 10))}"></ha-icon>${battery}%</span>` : ''}${progress ? `<span>${esc(progress)}</span>` : ''}</div></div>
           <div class="btns"><button class="go" data-act="go"><ha-icon icon="${v.cleaning ? 'mdi:home-import-outline' : 'mdi:play'}"></ha-icon><span>${v.cleaning ? 'Stop &amp; go home' : 'Start cleanup'}</span></button>
             <button class="mp" data-act="map" aria-label="Map"><ha-icon icon="mdi:map-outline"></ha-icon></button></div>
         </div></ha-card>`;
-    this.bindActions();
   }
 }
 

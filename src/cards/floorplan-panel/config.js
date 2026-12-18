@@ -2,13 +2,13 @@
 // part of the plan that is drawn; north is up). Any key can be overridden in the card's YAML; the dashboard uses these as they are.
 //
 // A room: id, name, icon; chip = where its name chip sits on the map (chipP: in portrait, when it differs);
-// poly = its floor outline; temp/hum/climate/presence = its sensors; radiator = a line x1 y1 x2 y2;
+// poly = its floor outline; temp/humidity/climate/presence = its sensors; radiator = a line x1 y1 x2 y2;
 // scenes = prefix of its Hue scenes (scene.<prefix>_*); fixtures = its lights: name, icon, ids (one light,
 // or the lights of a group), x, y, r = radius of the glow, string = path of a light string,
 // hide_na = hidden while unavailable; outdoor = open to the sky (sunlight comes in over its open sides,
 // not through windows); no_daylight = no window, so sun and moon never light it.
 
-import { LOCK, OUTSIDE_TEMP, SPEAKER, WEATHER } from '../../shared/house.js';
+import { LOCK, SENSORS, OUTSIDE_TEMP, SPEAKER, WEATHER } from '../../shared/house.js';
 import { VACUUM } from '../../shared/vacuum.js';
 import { LAUNDRY_WAITING, WASHER } from '../../shared/washer.js';
 
@@ -31,8 +31,7 @@ const ROOMS = [
     chipP: [190, 560],
     scenes: 'kitchen',
     poly: [[70, 265], [390, 265], [390, 655], [300, 655], [300, 755], [70, 755]],
-    temp: 'sensor.kitchen_temp_hum_sensor_temperature',
-    hum: 'sensor.kitchen_temp_hum_sensor_humidity',
+    ...SENSORS.kitchen,
     fixtures: [
       { name: 'Ceiling', icon: 'mdi:ceiling-light-multiple', ids: ['light.kitchen_kitchen_ceiling_1', 'light.kitchen_kitchen_ceiling_2', 'light.kitchen_kitchen_ceiling_3', 'light.kitchen_kitchen_ceiling_4'], x: 190, y: 430, r: 260 },
       { name: 'Table', icon: 'mdi:ceiling-light', ids: ['light.hue_color_lamp_1', 'light.hue_color_lamp_2'], x: 325, y: 372, r: 190 },
@@ -46,9 +45,7 @@ const ROOMS = [
     chipP: [560, 712],
     scenes: 'living_room',
     poly: [[390, 265], [550, 265], [550, 428], [715, 428], [715, 838], [300, 838], [300, 655], [390, 655]],
-    temp: 'sensor.living_room_temp_hum_sensor_temperature',
-    hum: 'sensor.living_room_temp_hum_sensor_humidity',
-    climate: 'climate.living_room_thermostat',
+    ...SENSORS.living_room,
     presence: ['binary_sensor.living_room_presence_occupancy'],
     radiator: [397, 829, 617, 829],
     fixtures: [
@@ -90,9 +87,7 @@ const ROOMS = [
     chip: [685, 212],
     scenes: 'bathroom',
     poly: [[550, 75], [820, 75], [820, 268], [550, 268]],
-    temp: 'sensor.bathroom_temp_hum_sensor_temperature',
-    hum: 'sensor.bathroom_temp_hum_sensor_humidity',
-    climate: 'climate.bathroom_bathroom_thermostat',
+    ...SENSORS.bathroom,
     presence: ['binary_sensor.bathroom_presence_sensor_presence', 'binary_sensor.bathroom_motion_sensor_occupancy'],
     radiator: [811, 92, 811, 162],
     fixtures: [
@@ -108,9 +103,7 @@ const ROOMS = [
     chipP: [745, 600],
     scenes: 'office',
     poly: [[715, 428], [945, 428], [945, 735], [715, 735]],
-    temp: 'sensor.office_temp_hum_sensor_temperature',
-    hum: 'sensor.office_temp_hum_sensor_humidity',
-    climate: 'climate.office_office_thermostat',
+    ...SENSORS.office,
     radiator: [800, 726, 880, 726],
     fixtures: [
       { name: 'Ceiling', icon: 'mdi:ceiling-light', ids: ['light.hue_color_lamp_3_2'], x: 840, y: 528, r: 220 },
@@ -126,9 +119,7 @@ const ROOMS = [
     chip: [1090, 668],
     scenes: 'bedroom',
     poly: [[945, 268], [1245, 268], [1245, 735], [945, 735]],
-    temp: 'sensor.bedroom_temp_hum_sensor_temperature',
-    hum: 'sensor.bedroom_temp_hum_sensor_humidity',
-    climate: 'climate.bedroom_thermostat',
+    ...SENSORS.bedroom,
     radiator: [1020, 728, 1170, 728],
     fixtures: [
       { name: 'Ceiling', icon: 'mdi:ceiling-light', ids: ['light.bedroom_ceiling'], x: 1060, y: 470, r: 250 },
@@ -155,8 +146,7 @@ const ROOMS = [
     chip: [505, 888],
     chipP: [990, 838],
     poly: [[65, 755], [300, 755], [300, 838], [715, 838], [715, 735], [1245, 735], [1245, 935], [65, 935]],
-    temp: 'sensor.balcony_temp_hum_sensor_temperature',
-    hum: 'sensor.balcony_temp_hum_sensor_humidity',
+    ...SENSORS.balcony,
     fixtures: [
       { name: 'String lights', icon: 'mdi:string-lights', ids: ['light.outdoor_stringlight'], x: 848, y: 888, r: 0, string: 'M722 742 L1238 785 L722 850 L1238 920' },
       { name: 'Christmas', icon: 'mdi:pine-tree', hide_na: true, ids: ['light.christmas_light'], x: 1222, y: 757, r: 0, string: 'M73 899 V927 H1237 V783' },

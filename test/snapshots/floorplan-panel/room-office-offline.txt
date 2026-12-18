@@ -2,7 +2,7 @@
 # Office sheet with the thermostat and lights offline.
 
 ## HTML
-<style>[styles.css.txt e6edecbd]</style>
+<style>[styles.css.txt 44413876]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -552,7 +552,7 @@
 <div class="spk" id="spk" data-act="spk" title="Speaker" style="left:45.161%;top:45.934%">
 <ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" id="spk-t" style="display: none;"></span></div></div></div></div>
 <div class="side" id="rail">
-<div id="rc-mu" class="rc">
+<div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.emergency_2">
 <div class="pl-in">
 <div class="pl-top">
@@ -583,21 +583,21 @@
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path d="M3 6h13M3 12h9M3 18h9M21 15V6"></path>
 <circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div></div></div></div>
-<div id="rc-wx" class="rc">
+<div id="rc-wx" class="card rc">
 <div class="wx-now" data-more="weather.forecast_home">
 <ha-icon icon="mdi:weather-cloudy"></ha-icon>
 <div class="wx-t">–</div>
 <div class="rc-grow">
 <div class="wx-c">Unavailable</div>
 <div class="rc-s"></div></div></div></div>
-<div id="rc-vac" class="rc">
-<button class="rc-vb" data-vac="all" aria-label="Clean everywhere"><span class="rc-vi">
+<div id="rc-vac" class="card rc">
+<button class="pb rc-vb" data-vac="all" aria-label="Clean everywhere"><span class="rc-vi">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">Vacuum everywhere</span><span class="rc-vs">Unavailable</span></span>
 <ha-icon class="rc-vc" icon="mdi:play"></ha-icon></button></div>
-<div id="rc-li" class="rc grow">
+<div id="rc-li" class="card rc grow">
 <div class="rc-hd">
 <div class="rc-h">Lights <span class="rc-s">· all off</span></div>
-<button class="rc-btn sm" data-aoff="">All off</button></div>
+<button class="pill sm" data-aoff="">All off</button></div>
 <div class="rc-lg">
 <div class="rc-lr" data-rl="0" style="--lc:255,200,140;--lp:0%" role="button" aria-label="Kitchen lights"><b></b><span class="rc-li">
 <ha-icon icon="mdi:silverware-fork-knife"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Kitchen</span><span class="rc-lf">
@@ -657,7 +657,7 @@
 <ha-icon icon="mdi:balcony"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Balcony</span><span class="rc-lf">
 <button class="rc-fx na" data-rfx="8:0" title="String lights" aria-label="String lights on">
 <ha-icon icon="mdi:string-lights"></ha-icon></button></span></span><span class="rc-lp">Off</span></div></div></div></div></div></div>
-<div class="banner">
+<div class="smoke banner">
 <ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>
 <div class="sheet open" id="sheet" style="top: calc(var(--u)*14.8); bottom: calc(var(--u)*2.2); right: calc(var(--u)*2.2); left: auto; width: calc(var(--u)*50); height: auto; transform: none;">
 <div class="sh-head" id="sh-head">
@@ -702,14 +702,14 @@
 <div class="k">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon>Vacuum this room</div>
 <div class="btns">
-<button class="btn " data-act="cleanroom" data-id="9" data-n="Office">Clean</button></div></div></div>
+<button class="pill " data-act="cleanroom" data-id="9" data-n="Office">Clean</button></div></div></div>
 <div class="sec">
 <div class="h">Scenes</div>
 <div class="scn">
-<button data-act="scene" data-e="scene.office_bright">Bright</button>
-<button data-act="scene" data-e="scene.office_chill_2">Chill</button>
-<button data-act="scene" data-e="scene.office_orange_fields">Orange fields</button></div></div></div></div>
-<div class="wpop" id="wpop">
+<button class="pill" data-act="scene" data-e="scene.office_bright">Bright</button>
+<button class="pill" data-act="scene" data-e="scene.office_chill_2">Chill</button>
+<button class="pill" data-act="scene" data-e="scene.office_orange_fields">Orange fields</button></div></div></div></div>
+<div class="ov wpop" id="wpop">
 <div class="wcol">
 <button class="x" data-act="wclose" aria-label="Close">
 <ha-icon icon="mdi:close"></ha-icon></button>
@@ -718,20 +718,20 @@
 
 ## Buttons
 [0] data-roff=5 "All off"
-  tap 1: html 9b462de1
+  tap 1: html a8eda2cd
 [1] data-act=tg data-k=5-0 ""
-  tap 1: toast "Ceiling is offline"; html cacf115c
+  tap 1: toast "Ceiling is offline"; html 20b7bca0
 [2] data-act=tg data-k=5-1 ""
-  tap 1: toast "Monitor is offline"; html 76b6a2d7
+  tap 1: toast "Monitor is offline"; html bb2beb83
 [3] data-act=tg data-k=5-2 ""
-  tap 1: toast "Desk strip is offline"; html 4cf21d00
+  tap 1: toast "Desk strip is offline"; html f6e5cbc4
 [4] data-act=tg data-k=5-3 ""
-  tap 1: toast "Lamp is offline"; html afa81163
+  tap 1: toast "Lamp is offline"; html 1a75fbcf
 [5] data-n=Office data-act=cleanroom data-id=9 "Clean"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner","siid":2,"aiid":16,"params":["9"]}; toast "Vacuum heading to office"; html 503c5bc8
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner","siid":2,"aiid":16,"params":["9"]}; toast "Vacuum heading to office"; html 1c81c780
 [6] data-e=scene.office_bright data-act=scene "Bright"
-  tap 1: call scene.turn_on {"entity_id":"scene.office_bright"}; toast "Bright"; html 4be0efde
+  tap 1: call scene.turn_on {"entity_id":"scene.office_bright"}; toast "Bright"; html bdf37ab2
 [7] data-e=scene.office_chill_2 data-act=scene "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.office_chill_2"}; toast "Chill"; html b3f878ac
+  tap 1: call scene.turn_on {"entity_id":"scene.office_chill_2"}; toast "Chill"; html 70ad2188
 [8] data-e=scene.office_orange_fields data-act=scene "Orange fields"
-  tap 1: call scene.turn_on {"entity_id":"scene.office_orange_fields"}; toast "Orange fields"; html a8b31cd1
+  tap 1: call scene.turn_on {"entity_id":"scene.office_orange_fields"}; toast "Orange fields"; html ab19614d

@@ -2,6 +2,7 @@
 // the speaker on the map to open it; it shows the shared player for the speaker it controls and a button
 // per speaker to move the music there.
 
+import { bindHold } from '../../shared/hold.js';
 import { bindPlayer, musicAssistantPlayers, openLibrary, playerHtml, tickPlayers } from '../../shared/music.js';
 import { closestWith } from './dom.js';
 import { POPUP_FRAME, speakersHtml } from './music-popup.js';
@@ -14,8 +15,6 @@ export class MusicPart {
     this.volumeDrag = false; // the popup's volume slider is held: don't redraw it
     this.picked = null; // the speaker picked in the popup
     this.pending = null; // { id, until }: the speaker the music is moving to
-    this.speakerHeld = false;
-    this.speakerTimer = null;
   }
 
   setHass(hass) {
@@ -44,64 +43,24 @@ export class MusicPart {
   wire() {
     const card = this.card;
     const sr = card.shadowRoot;
-    // While the popup's volume slider is held the popup is not redrawn (it would jump under the finger).
-    sr.addEventListener('pointerdown', (ev) => {
-      if (ev.target.classList && ev.target.classList.contains('pl-v')) this.volumeDrag = true;
-    });
-    const letGo = () => {
-      if (!this.volumeDrag) return;
-      setTimeout(() => {
-        this.volumeDrag = false;
-        this.draw();
-      }, 600);
-    };
-    ['pointerup', 'pointercancel'].forEach((type) => window.addEventListener(type, letGo));
     bindPlayer(sr, () => ({
       hass: card.hass,
       call: (domain, service, data) => card.call(domain, service, data),
       card,
+      volumeDrag: (active) => {
+        this.volumeDrag = active;
+        if (!active) this.draw();
+      },
       library: (id) => {
         if (!this.library) this.library = openLibrary(card, card.hass, id, () => (this.library = null));
       },
     }));
     const up = (el, attr) => closestWith(sr, el, attr);
-    const isSpk = (t) => {
-      const s = up(t, 'data-act');
-      return !!s && s.getAttribute('data-act') === 'spk';
-    };
-    const stop = () => clearTimeout(this.speakerTimer);
-    sr.addEventListener(
-      'pointerdown',
-      (ev) => {
-        if (isSpk(ev.target)) {
-          this.speakerHeld = false;
-          stop();
-          this.speakerTimer = setTimeout(() => {
-            this.speakerHeld = true;
-            this.open(true);
-          }, 550);
-        }
-      },
-      true,
-    );
-    sr.addEventListener('pointerup', stop, true);
-    sr.addEventListener('pointercancel', stop, true);
-    sr.addEventListener(
-      'contextmenu',
-      (ev) => {
-        if (isSpk(ev.target)) ev.preventDefault();
-      },
-      true,
-    );
+    bindHold(sr, '[data-act="spk"]', () => this.open(true));
     sr.addEventListener(
       'click',
       (ev) => {
         const t = ev.target;
-        if (isSpk(t) && this.speakerHeld) {
-          this.speakerHeld = false;
-          ev.stopPropagation();
-          return;
-        }
         if (t.id === 'mpop') {
           ev.stopPropagation();
           this.open(false);

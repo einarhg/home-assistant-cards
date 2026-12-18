@@ -1,9 +1,9 @@
 // The room sheet: slides in from the right (landscape) or up from the bottom (portrait) for the open room,
 // and its buttons: thermostat, light toggles and brightness bars, scenes, vacuum and other buttons.
 
-import { attrOf, openMoreInfo } from '../../shared/ha.js';
-import { dragLevel } from '../../shared/level-bar.js';
-import { clamp, oneDecimal } from '../../shared/num.js';
+import { ThermostatTargets } from '../../shared/dial.js';
+import { openMoreInfo } from '../../shared/ha.js';
+import { dragBrightness } from '../../shared/level-bar.js';
 import { u } from '../../shared/styles.js';
 import { sheetBodyHtml, sheetHeadHtml } from './sheet.js';
 
@@ -11,8 +11,7 @@ export class SheetPart {
   constructor(card) {
     this.card = card;
     this.dragging = false; // a brightness bar is being dragged: the card doesn't redraw
-    this.targets = {}; // thermostat targets set here that HA hasn't reported back yet
-    this.targetTimer = null;
+    this.targets = new ThermostatTargets(card);
   }
 
   draw() {
@@ -36,7 +35,7 @@ export class SheetPart {
     const body = sheetBodyHtml(card.hass, card.config, room, card.room, {
       fixtureState: (f) => card.fixtureState(f),
       heating: card.heating(room),
-      target: room.climate ? this.targets[room.climate] : null,
+      target: room.climate ? this.targets.get(room.climate) : null,
       vacuumPoint: card.robot.point,
       washer,
     });
@@ -50,21 +49,18 @@ export class SheetPart {
   action(el) {
     const card = this.card;
     const act = el.getAttribute('data-act');
-    const h = card.hass;
     const c = card.config;
     const room = card.room != null ? c.rooms[card.room] : null;
     if (act === 'cleanroom') {
       const id = el.getAttribute('data-id');
       const name = el.getAttribute('data-n');
-      card.call('xiaomi_miot', 'call_action', { entity_id: c.vacuum, siid: 2, aiid: 16, params: [String(id)] });
+      card.vacuumControl.run('go', { room: id });
       card.toast(`Vacuum heading to ${name.toLowerCase()}`);
-      card.refresh();
       return;
     }
     if (act === 'vacreturn') {
-      card.call('vacuum', 'return_to_base', { entity_id: c.vacuum });
+      card.vacuumControl.run('home');
       card.toast('Vacuum going home');
-      card.refresh();
       return;
     }
     if (act === 'close') {
@@ -82,25 +78,7 @@ export class SheetPart {
       return;
     }
     if (act === 'temp' && room && room.climate) {
-      // one step up or down; sent to HA once the taps stop
-      const step = parseFloat(attrOf(h, room.climate, 'target_temp_step')) || 0.5;
-      const current = this.targets[room.climate] != null ? this.targets[room.climate] : parseFloat(attrOf(h, room.climate, 'temperature'));
-      if (!Number.isFinite(current)) return;
-      const min = parseFloat(attrOf(h, room.climate, 'min_temp')) || 5;
-      const max = parseFloat(attrOf(h, room.climate, 'max_temp')) || 30;
-      const target = clamp(Math.round((current + step * +el.getAttribute('data-d')) / step) * step, min, max);
-      this.targets[room.climate] = target;
-      const val = card.shadowRoot.getElementById('tgt-v');
-      if (val) val.textContent = `${oneDecimal(target)}°`;
-      clearTimeout(this.targetTimer);
-      const id = room.climate;
-      this.targetTimer = setTimeout(() => {
-        card.call('climate', 'set_temperature', { entity_id: id, temperature: target }).then(() =>
-          setTimeout(() => {
-            delete this.targets[id];
-          }, 4e3),
-        );
-      }, 900);
+      this.targets.step(room.climate, Number(el.dataset.d));
       return;
     }
     if (act === 'mode' && room && room.climate) card.call('climate', 'set_hvac_mode', { entity_id: room.climate, hvac_mode: el.getAttribute('data-m') });
@@ -115,24 +93,14 @@ export class SheetPart {
     const card = this.card;
     const x = card.fixtureByKey(bar.getAttribute('data-bar'));
     if (!x) return;
-    ev.preventDefault();
+    clearTimeout(this.releaseTimer);
     this.dragging = true;
-    const value = bar.querySelector('.lvb-v');
-    dragLevel(bar, ev, {
-      onMove: (pct) => {
-        bar.classList.toggle('on', pct >= 2);
-        if (value) value.textContent = pct >= 2 ? `${pct}%` : 'Off';
-      },
-      onEnd: (pct) => {
-        const target = card.lightTarget(x.f);
-        const done =
-          pct == null ? null : pct < 2 ? card.call('light', 'turn_off', { entity_id: target }) : card.call('light', 'turn_on', { entity_id: target, brightness_pct: pct });
-        Promise.resolve(done).then(() =>
-          setTimeout(() => {
-            this.dragging = false;
-            card.refresh();
-          }, 700),
-        );
+    dragBrightness(bar, ev, card, card.lightTarget(x.f), {
+      finish: (pct) => {
+        this.releaseTimer = setTimeout(() => {
+          this.dragging = false;
+          card.refresh();
+        }, pct == null ? 0 : 700);
       },
     });
   }

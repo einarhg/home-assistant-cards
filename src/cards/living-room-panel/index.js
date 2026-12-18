@@ -13,49 +13,45 @@
 // other cards open it over the page with openLibrary(). The page is redrawn whole when what it shows changes; not while a slider or the
 // dial is being dragged.
 
-import { callService, navigate, openMoreInfo, stateOf } from '../../shared/ha.js';
-import { dragLevel } from '../../shared/level-bar.js';
+import { BaseCard, defineCard } from '../../shared/base-card.js';
+import { ThermostatTargets, dragDial } from '../../shared/dial.js';
+import { navigate, openMoreInfo, stateOf } from '../../shared/ha.js';
+import { dragBrightness } from '../../shared/level-bar.js';
 import { defineMusicLibrary } from '../../shared/music-library.js';
 import { bindPlayer, playerHtml, tickPlayers } from '../../shared/music.js';
 import { clamp } from '../../shared/num.js';
-import { esc } from '../../shared/text.js';
 import { clock } from '../../shared/time.js';
-import { isCleaning } from '../../shared/vacuum.js';
+import { VacuumControl } from '../../shared/vacuum.js';
 import { DEFAULTS } from './config.js';
 import { readHome, readMusic } from './model.js';
 import { CSS } from './styles.js';
 import { homeHtml, musicHtml } from './view.js';
 
-const PRESS_EVENTS = ['touchstart', 'mousedown', 'pointerdown'];
-const RELEASE_EVENTS = ['touchend', 'mouseup', 'pointerup'];
+class LivingRoomPanelCard extends BaseCard {
+  vacuumControl = new VacuumControl(this);
 
-class LivingRoomPanelCard extends HTMLElement {
+  static actionKey = 'act';
+  static defaults = DEFAULTS;
+
   constructor() {
     super();
-    this.attachShadow({ mode: 'open' });
     bindPlayer(this.shadowRoot, () => ({
       hass: this._hass,
-      call: (domain, service, data) => this._svc(domain, service, data),
+      call: (domain, service, data) => this.call(domain, service, data),
       card: this,
+      volumeDrag: (active) => {
+        this.volumeDragging = active;
+        if (!active) this.redraw();
+      },
       library: () => this._openLib(),
     }));
-    this._sig = null; // what was last drawn
     this._hist = null; // humidity over 24 h
     this._histAt = 0;
-    this._pt = null; // target temperature just set here
-    this._ptUntil = 0;
-    this._lock = false; // a slider or the dial is being dragged: don't redraw
-    this._holdT = null;
+    this.targets = new ThermostatTargets(this);
   }
 
   static getStubConfig() {
     return { page: 'home' };
-  }
-
-  setConfig(config) {
-    this._c = Object.assign({}, DEFAULTS, config || {});
-    this._sig = null;
-    if (this._hass) this.hass = this._hass;
   }
 
   getCardSize() {
@@ -75,47 +71,18 @@ class LivingRoomPanelCard extends HTMLElement {
     clearInterval(this._timer);
   }
 
-  set hass(hass) {
+  shouldUpdate(hass) {
     if (this._mb) this._mb.hass = hass;
-    if (this._libOpen && this._c) {
-      // the music library stays open over the page, unless there is smoke
-      if (stateOf(hass, this._c.smoke) !== 'on') {
-        this._hass = hass;
-        this._sig = null;
-        return;
-      }
+    if (this._libOpen) {
+      if (stateOf(hass, this.config.smoke) !== 'on') return false;
       this._libOpen = false;
       this._removeLib();
     }
-    this._hass = hass;
-    if (!this._c) return;
-    if (this._lock) {
-      this._sig = null;
-      return;
-    }
-    let sig;
-    try {
-      sig = this._signature(hass);
-    } catch (e) {
-      sig = String(Math.random());
-    }
-    if (sig !== this._sig) {
-      this._sig = sig;
-      try {
-        this._render();
-      } catch (e) {
-        this.shadowRoot.innerHTML = `<div style="padding:16px;color:#f66">Panel error: ${esc(e.message)}</div>`;
-        console.error(e);
-      }
-    }
-  }
-
-  get hass() {
-    return this._hass;
+    return !this.volumeDragging && !this.draggingDial && !this.draggingLight;
   }
 
   _ents() {
-    const c = this._c;
+    const c = this.config;
     return [
       c.climate,
       c.light,
@@ -138,17 +105,8 @@ class LivingRoomPanelCard extends HTMLElement {
   }
 
   /** What the page shows, as one string: it redraws only when this changes (and every hour). */
-  _signature(hass) {
-    const parts = this._ents().map((id) => {
-      const st = hass && hass.states ? hass.states[id] : undefined;
-      return st ? `${st.state}~${JSON.stringify(st.attributes)}` : 'x';
-    });
-    parts.push(this._c.page, this._pt, this._hist ? this._hist.length : 0, new Date().getHours());
-    return parts.join('|');
-  }
-
-  _svc(domain, service, data, target) {
-    return callService(this._hass, domain, service, data, target);
+  signature(hass) {
+    return [this.sigOf(hass, this._ents()), this.config.page, this.vacuumControl.busy, this.targets.get(this.config.climate), this._hist?.length, new Date().getHours()].join('|');
   }
 
   /** Goes to another view of this dashboard ("music", "home"). */
@@ -159,43 +117,24 @@ class LivingRoomPanelCard extends HTMLElement {
 
   /** Turns a script or switch on, or off while it's on (a running script reads as on). */
   _toggle(id) {
-    this._svc(id.split('.')[0], stateOf(this._hass, id) === 'on' ? 'turn_off' : 'turn_on', { entity_id: id });
+    this.call(id.split('.')[0], stateOf(this._hass, id) === 'on' ? 'turn_off' : 'turn_on', { entity_id: id });
   }
 
-  /** One thermostat step up or down; shown at once, sent to HA once the taps stop. */
-  _bump(dir) {
-    const c = this._c;
-    const a = (this._hass.states[c.climate] || {}).attributes || {};
-    const step = parseFloat(a.target_temp_step) || 0.5;
-    const min = parseFloat(a.min_temp) || 7;
-    const max = parseFloat(a.max_temp) || 35;
-    const now = this._pt != null && Date.now() < this._ptUntil ? this._pt : parseFloat(a.temperature);
-    if (!Number.isFinite(now)) return;
-    this._pt = clamp(Math.round((now + dir * step) / step) * step, min, max);
-    this._ptUntil = Date.now() + 3e3;
-    this._sig = null;
-    this._render();
-    clearTimeout(this._ptT);
-    this._ptT = setTimeout(() => this._svc('climate', 'set_temperature', { entity_id: c.climate, temperature: this._pt }), 700);
-  }
-
-  _onAct(d) {
-    const c = this._c;
+  onAction(d) {
+    const c = this.config;
     switch (d.act) {
       case 'plus':
-        this._bump(1);
-        break;
       case 'minus':
-        this._bump(-1);
+        this.targets.step(c.climate, d.act === 'plus' ? 1 : -1);
         break;
       case 'mode':
-        this._svc('climate', 'set_hvac_mode', { entity_id: c.climate, hvac_mode: d.mode });
+        this.call('climate', 'set_hvac_mode', { entity_id: c.climate, hvac_mode: d.mode });
         break;
       case 'light':
-        this._svc('light', 'toggle', { entity_id: c.light });
+        this.call('light', 'toggle', { entity_id: c.light });
         break;
       case 'scene':
-        this._svc('scene', 'turn_on', { entity_id: d.ent });
+        this.call('scene', 'turn_on', { entity_id: d.ent });
         break;
       case 'scooter':
         this._toggle(c.scooter);
@@ -204,20 +143,16 @@ class LivingRoomPanelCard extends HTMLElement {
         this._toggle(c.goodnight);
         break;
       case 'cleanup':
-        if (isCleaning(this._hass, c.vacuum, c.vacuum_status)) this._svc('vacuum', 'return_to_base', { entity_id: c.vacuum });
-        else this._svc('vacuum', 'start', {}, { area_id: c.cleanup_area });
-        break;
-      case 'vac':
-        this._svc('vacuum', 'start', {}, { entity_id: c.vacuum });
+        this.vacuumControl.toggle(c.cleanup_area);
         break;
       case 'nav':
         this._nav(d.path);
         break;
       case 'laundry':
-        this._svc('input_boolean', 'turn_off', { entity_id: c.laundry });
+        this.call('input_boolean', 'turn_off', { entity_id: c.laundry });
         break;
       case 'lock':
-        this._svc('lock', stateOf(this._hass, c.lock) === 'locked' ? 'unlock' : 'lock', { entity_id: c.lock });
+        this.call('lock', stateOf(this._hass, c.lock) === 'locked' ? 'unlock' : 'lock', { entity_id: c.lock });
         break;
       case 'more':
         openMoreInfo(this, d.ent);
@@ -226,180 +161,53 @@ class LivingRoomPanelCard extends HTMLElement {
     }
   }
 
-  /** Wires the page just drawn: buttons, the vacuum hold, sliders, the progress bar, the dial. */
+  /** Wires the page just drawn: sliders and the thermostat dial. */
   _bind() {
     const sr = this.shadowRoot;
-    sr.querySelectorAll('[data-act]').forEach((el) =>
-      el.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        this._onAct(el.dataset);
-      }),
-    );
-    // data-hold: tap = start the vacuum, hold = send it home
-    sr.querySelectorAll('[data-hold]').forEach((el) => {
-      let held = false;
-      const stop = () => clearTimeout(this._holdT);
-      el.addEventListener('pointerdown', () => {
-        held = false;
-        clearTimeout(this._holdT);
-        this._holdT = setTimeout(() => {
-          held = true;
-          this._svc('vacuum', 'return_to_base', { entity_id: this._c.vacuum });
-        }, 650);
-      });
-      el.addEventListener('pointerup', () => {
-        stop();
-        if (!held) this._svc('vacuum', 'start', { entity_id: this._c.vacuum });
-      });
-      ['pointerleave', 'pointercancel'].forEach((type) =>
-        el.addEventListener(type, () => {
-          stop();
-          held = true;
-        }),
-      );
-    });
-    const hold = () => {
-      this._lock = true;
-    };
-    const release = () => {
-      this._lock = false;
-      this._sig = null;
-    };
-    // The brightness bar (the shared level bar): press or drag along it, under 2 % is off. While dragging it
-    // sends at most 4 times a second, then the last level when let go; the page isn't redrawn under the finger.
     const bar = sr.querySelector('#lsl');
-    if (bar) {
-      let sent = 0;
-      const send = (pct, final) => {
-        const now = Date.now();
-        if (!final && now - sent < 250) return;
-        sent = now;
-        if (pct < 2) this._svc('light', 'turn_off', { entity_id: this._c.light });
-        else this._svc('light', 'turn_on', { entity_id: this._c.light, brightness_pct: pct });
-      };
-      bar.addEventListener('pointerdown', (ev) => {
-        hold();
-        ev.preventDefault();
-        let first = true;
-        dragLevel(bar, ev, {
-          onMove: (pct) => {
-            bar.classList.toggle('on', pct >= 2);
-            bar.querySelector('.lvb-v').textContent = pct >= 2 ? `${pct}%` : 'Off';
-            const label = sr.querySelector('#lpct');
-            if (label) label.innerHTML = `${pct < 2 ? 0 : pct}<small>%</small>`;
-            if (!first) send(pct, false);
-            first = false;
-          },
-          onEnd: (pct) => {
-            if (pct != null) send(pct, true);
-            setTimeout(release, 600);
-          },
-        });
+    if (bar) bar.addEventListener('pointerdown', (ev) => {
+      clearTimeout(this._releaseLight);
+      this.draggingLight = true;
+      dragBrightness(bar, ev, this, this.config.light, {
+        preview: (pct) => {
+          const label = sr.querySelector('#lpct');
+          if (label) label.innerHTML = pct + '<small>%</small>';
+        },
+        finish: (pct) => {
+          this._releaseLight = setTimeout(() => {
+            this.draggingLight = false;
+            this.redraw();
+          }, pct == null ? 0 : 700);
+        },
       });
-    }
-    // While the volume is dragged the page is not redrawn (the shared player sends it when let go).
-    const volume = sr.querySelector('.pl-v');
-    if (volume) {
-      PRESS_EVENTS.forEach((type) => volume.addEventListener(type, hold));
-      volume.addEventListener('change', () => setTimeout(release, 400));
-      RELEASE_EVENTS.forEach((type) => volume.addEventListener(type, () => setTimeout(release, 600)));
-    }
+    });
     this._bindDial();
   }
 
   /** Drag the target marker around the dial (the ring, not the middle); sent to HA when let go. */
   _bindDial() {
-    const svg = this.shadowRoot.querySelector('.dial svg');
-    if (!svg) return;
-    svg.style.touchAction = 'none';
-    svg.style.cursor = 'pointer';
-    const attrs = () => ((this._hass && this._hass.states && this._hass.states[this._c.climate]) || {}).attributes || {};
-    // pointer to dial units
-    const at = (ev) => {
-      try {
-        const pt = svg.createSVGPoint();
-        pt.x = ev.clientX;
-        pt.y = ev.clientY;
-        const p = pt.matrixTransform(svg.getScreenCTM().inverse());
-        return { x: p.x, y: p.y };
-      } catch (e) {
-        const r = svg.getBoundingClientRect();
-        const s = Math.min(r.width, r.height) / 200 || 1;
-        return { x: (ev.clientX - r.left - (r.width - 200 * s) / 2) / s, y: (ev.clientY - r.top - (r.height - 200 * s) / 2) / s };
-      }
-    };
-    const tempAt = (x, y) => {
-      const deg = clamp((Math.atan2(x - 100, -(y - 100)) * 180) / Math.PI, -130, 130);
-      const a = attrs();
-      const step = parseFloat(a.target_temp_step) || 0.5;
-      const min = Math.max(10, parseFloat(a.min_temp) || 7);
-      const max = Math.min(30, parseFloat(a.max_temp) || 35);
-      const t = Math.round((10 + ((deg + 130) / 260) * 20) / step) * step;
-      return clamp(t, min, max);
-    };
-    let dragging = false;
-    let target = null;
-    const show = (ev) => {
-      const p = at(ev);
-      target = tempAt(p.x, p.y);
-      const a = ((-130 + (260 * (target - 10)) / 20 - 90) * Math.PI) / 180;
-      const marker = svg.querySelector('circle[r="8"]');
-      if (marker) {
-        marker.setAttribute('cx', (100 + 96 * Math.cos(a)).toFixed(1));
-        marker.setAttribute('cy', (100 + 96 * Math.sin(a)).toFixed(1));
-      }
-      const label = svg.querySelectorAll('text')[1];
-      if (label) label.textContent = `target ${target.toFixed(1)}°`;
-    };
-    svg.addEventListener('pointerdown', (ev) => {
-      if (!svg.querySelector('circle[r="8"]')) return;
-      const p = at(ev);
-      if (Math.hypot(p.x - 100, p.y - 100) < 62) return;
-      dragging = true;
-      this._lock = true;
-      try {
-        svg.setPointerCapture(ev.pointerId);
-      } catch (e) {
-        /* the pointer is gone already */
-      }
-      ev.preventDefault();
-      show(ev);
+    const ring = this.shadowRoot.querySelector('.dial .hit');
+    if (!ring) return;
+    ring.addEventListener('pointerdown', (ev) => {
+      dragDial(ev, ring, this.targets, this.config.climate, {
+        dot: ring.ownerSVGElement.querySelector('.mk'),
+        lock: (active) => { this.draggingDial = active; },
+      });
     });
-    svg.addEventListener('pointermove', (ev) => {
-      if (!dragging) return;
-      ev.preventDefault();
-      show(ev);
-    });
-    const end = () => {
-      if (!dragging) return;
-      dragging = false;
-      if (target != null) {
-        this._pt = target;
-        this._ptUntil = Date.now() + 4e3;
-        this._svc('climate', 'set_temperature', { entity_id: this._c.climate, temperature: target });
-      }
-      setTimeout(() => {
-        this._lock = false;
-        this._sig = null;
-        if (this._hass) this.hass = this._hass;
-      }, 300);
-    };
-    svg.addEventListener('pointerup', end);
-    svg.addEventListener('pointercancel', end);
   }
 
   /** Every second: the clock, the music position; the humidity history every 15 min. */
   _tick() {
     const sr = this.shadowRoot;
-    if (!sr || !this._c || !this._hass) return;
-    const now = clock(this._c.time_zone, this._hass);
+    if (!sr || !this.config || !this._hass) return;
+    const now = clock(this.config.time_zone, this._hass);
     sr.querySelectorAll('.clk').forEach((el) => {
       if (el.textContent !== now.time) el.textContent = now.time;
     });
     sr.querySelectorAll('.dt').forEach((el) => {
       if (el.textContent !== now.date) el.textContent = now.date;
     });
-    if (this._c.page === 'music') this._tickMusic();
+    if (this.config.page === 'music') this._tickMusic();
     else if (Date.now() - this._histAt > 9e5) this._loadHist();
   }
 
@@ -414,7 +222,7 @@ class LivingRoomPanelCard extends HTMLElement {
     if (!hass || !hass.callWS) return;
     const end = new Date();
     const start = new Date(end.getTime() - 864e5);
-    const id = this._c.humidity;
+    const id = this.config.humidity;
     hass
       .callWS({
         type: 'history/history_during_period',
@@ -452,19 +260,19 @@ class LivingRoomPanelCard extends HTMLElement {
         }
         this._hist = values;
         this._sig = null;
-        if (!this._lock) this._render();
+        this.redraw();
       })
       .catch(() => {
         this._hist = [];
       });
   }
 
-  _render() {
-    if (this._c && this._c.page !== 'music') this._libOpen = false;
-    if (this._c.page === 'music') this.shadowRoot.innerHTML = musicHtml(readMusic(this._hass, this._c), CSS, playerHtml(this._hass, this._c.player, { page: true, power: true }));
+  render() {
+    if (this.config && this.config.page !== 'music') this._libOpen = false;
+    if (this.config.page === 'music') this.shadowRoot.innerHTML = musicHtml(readMusic(this._hass, this.config), CSS, playerHtml(this._hass, this.config.player, { page: true, power: true }));
     else {
-      const pending = this._pt != null && Date.now() < this._ptUntil ? this._pt : null;
-      this.shadowRoot.innerHTML = homeHtml(readHome(this._hass, this._c, pending, this._hist), this._c, CSS);
+      const pending = this.targets.get(this.config.climate);
+      this.shadowRoot.innerHTML = homeHtml(readHome(this._hass, this.config, pending, this._hist, this.vacuumControl.busy), this.config, CSS);
     }
     this._bind();
     this._tick();
@@ -478,7 +286,7 @@ class LivingRoomPanelCard extends HTMLElement {
       this._mb.addEventListener('lr-close', () => this._closeLib());
       this._mb.addEventListener('lr-played', () => this._closeLib());
     }
-    this._mb.entity = this._c.player;
+    this._mb.entity = this.config.player;
     this._mb.hass = this._hass;
     this._libOpen = true;
     this.shadowRoot.appendChild(this._mb);
@@ -497,7 +305,4 @@ class LivingRoomPanelCard extends HTMLElement {
 }
 
 defineMusicLibrary();
-if (!customElements.get('living-room-panel-card')) customElements.define('living-room-panel-card', LivingRoomPanelCard);
-window.customCards = window.customCards || [];
-window.customCards.push({ type: 'living-room-panel-card', name: 'Living room wall panel', description: 'Touch panel UI for the living room (home + music pages)' });
-
+defineCard('living-room-panel-card', LivingRoomPanelCard, { name: 'Living room wall panel', description: 'Touch panel UI for the living room (home + music pages)' });

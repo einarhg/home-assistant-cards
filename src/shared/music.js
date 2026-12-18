@@ -143,9 +143,25 @@ export function playerSignature(hass, id) {
 /**
  * Makes the players in `root` work. ctx() gives { hass, call(domain, service, data), card, library(id) }:
  * `card` for HA's details dialog, `library(id)` opens the music library for a player.
- * The volume is sent when the slider is let go.
+ * The volume is sent when the slider is let go. volumeDrag(active) holds redraws until HA catches up.
  */
 export function bindPlayer(root, ctx) {
+  let pointer = null;
+  let release;
+  root.addEventListener('pointerdown', (ev) => {
+    if (!ev.target.classList?.contains('pl-v')) return;
+    clearTimeout(release);
+    pointer = ev.pointerId;
+    ctx().volumeDrag(true);
+    // Native range inputs capture the pointer during a drag, including outside the card.
+  });
+  const finish = (ev) => {
+    if (pointer !== ev.pointerId) return;
+    pointer = null;
+    release = setTimeout(() => ctx().volumeDrag(false), ev.type === 'pointercancel' ? 0 : 600);
+  };
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) root.addEventListener(type, finish);
+
   const playerOf = (el) => {
     const pl = el.closest && el.closest('.pl');
     return pl && pl.getAttribute('data-ent');

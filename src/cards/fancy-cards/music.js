@@ -15,6 +15,10 @@ class MusicCard extends FancyCard {
       hass: this._hass,
       call: (domain, service, data) => this.call(domain, service, data),
       card: this,
+      volumeDrag: (active) => {
+        this.volumeDragging = active;
+        if (!active) this.redraw();
+      },
       library: (id) => {
         if (!this.library) this.library = openLibrary(this, this._hass, id, () => (this.library = null));
       },
@@ -29,13 +33,9 @@ class MusicCard extends FancyCard {
     return 4;
   }
 
-  set hass(hass) {
-    super.hass = hass;
+  shouldUpdate(hass) {
     if (this.library) this.library.setHass(hass);
-  }
-
-  get hass() {
-    return this._hass;
+    return !this.volumeDragging;
   }
 
   connectedCallback() {

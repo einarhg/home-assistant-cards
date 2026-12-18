@@ -2,6 +2,7 @@
 // the washer), and drawing it from HA state (light buttons and strings, rooms, radiators, door, curtains,
 // badges, the TV, motion ripples, the speaker and the balcony weather).
 
+import { bindHold } from '../../shared/hold.js';
 import { tempColor } from '../../shared/dial.js';
 import { attrOf, isMissing, numberOf, openMoreInfo, stateOf, stateText } from '../../shared/ha.js';
 import { oneDecimal } from '../../shared/num.js';
@@ -18,8 +19,6 @@ import { vacuumJob } from './vacuum.js';
 export class MapPart {
   constructor(card) {
     this.card = card;
-    this.heldDown = false; // a light or the washer was held: skip the click that follows
-    this.holdTimer = null;
     this.shower = new ShowerSteam(); // is someone showering: from the bathroom's humidity and how fast it changes
     this.showerHistory = false; // the last minutes of bathroom humidity were asked from HA
   }
@@ -112,37 +111,20 @@ export class MapPart {
     const card = this.card;
     const sr = card.shadowRoot;
     const up = (el, attr) => closestWith(sr, el, attr);
-    sr.addEventListener('pointerdown', (ev) => {
-      if (up(ev.target, 'data-wash')) {
-        this.heldDown = false;
-        clearTimeout(this.holdTimer);
-        this.holdTimer = setTimeout(() => {
-          this.heldDown = true;
-          const laundry = card.hass && card.hass.states[card.config.laundry];
-          if (laundry && laundry.state === 'on') {
-            card.call('input_boolean', 'turn_off', { entity_id: card.config.laundry });
-            card.toast('Marked as emptied');
-          } else card.toast('No laundry waiting');
-        }, 600);
-        return;
-      }
-      const fx = up(ev.target, 'data-fx');
-      const bar = !up(ev.target, 'data-k') && up(ev.target, 'data-bar'); // not its on/off button
-      if (bar) card.sheet.dragBar(ev, bar);
-      else if (fx) {
-        this.heldDown = false;
-        clearTimeout(this.holdTimer);
-        this.holdTimer = setTimeout(() => {
-          this.heldDown = true;
-          const x = card.fixtureByKey(fx.getAttribute('data-fx'));
-          if (x) openMoreInfo(card, card.lightTarget(x.f)[0]);
-        }, 550);
-      }
+    bindHold(sr, '[data-wash]', () => {
+      if (stateOf(card.hass, card.config.laundry) === 'on') {
+        card.call('input_boolean', 'turn_off', { entity_id: card.config.laundry });
+        card.toast('Marked as emptied');
+      } else card.toast('No laundry waiting');
     });
-    const stop = () => clearTimeout(this.holdTimer);
-    sr.addEventListener('pointerup', stop);
-    sr.addEventListener('pointercancel', stop);
-    sr.addEventListener('pointerleave', stop);
+    bindHold(sr, '[data-fx]', (fx) => {
+      const x = card.fixtureByKey(fx.dataset.fx);
+      if (x) openMoreInfo(card, card.lightTarget(x.f)[0]);
+    });
+    sr.addEventListener('pointerdown', (ev) => {
+      const bar = !up(ev.target, 'data-k') && up(ev.target, 'data-bar');
+      if (bar) card.sheet.dragBar(ev, bar);
+    });
     sr.addEventListener('click', (ev) => {
       const t = ev.target;
       const act = up(t, 'data-act');
@@ -152,10 +134,6 @@ export class MapPart {
       }
       const fx = up(t, 'data-fx');
       if (fx) {
-        if (this.heldDown) {
-          this.heldDown = false;
-          return;
-        }
         const x = card.fixtureByKey(fx.getAttribute('data-fx'));
         if (x) card.toggleFixture(x.f);
         return;
@@ -177,10 +155,6 @@ export class MapPart {
         return;
       }
       if (up(t, 'data-wash')) {
-        if (this.heldDown) {
-          this.heldDown = false;
-          return;
-        }
         card.laundry.open(true);
         return;
       }

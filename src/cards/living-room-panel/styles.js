@@ -24,6 +24,7 @@ export const CSS = [
   '.chip.lwp{animation:lwglow 6s ease-in-out infinite}',
   // thermostat dial
   `.therm{grid-area:therm;display:flex;flex-direction:column;padding:${u(1.6)}}`,
+  '.hit{cursor:grab;touch-action:none}',
   '.dial{flex:1;min-height:0;position:relative}',
   '.dial svg{position:absolute;top:0;left:0;width:100%;height:100%}',
   `.ctl{display:flex;align-items:center;justify-content:space-between;gap:${u(1)}}`,

@@ -5,7 +5,8 @@
 import { stateOf } from '../../shared/ha.js';
 import { humanize, esc } from '../../shared/text.js';
 import { weatherIcon, weatherName } from '../../shared/weather.js';
-import { vacuumBusy, vacuumJob } from './vacuum.js';
+import { vacuumBusy } from '../../shared/vacuum.js';
+import { vacuumJob } from './vacuum.js';
 
 const WIND_DIRECTIONS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
@@ -52,11 +53,11 @@ export function weatherCardHtml(hass, c, hourly, daily) {
 }
 
 /** Vacuum: one button, "Vacuum everywhere", or "Send vacuum home" while it cleans. */
-export function vacuumCardHtml(hass, c) {
+export function vacuumCardHtml(hass, c, pending) {
   const vs = stateOf(hass, c.vacuum_status);
   const battery = parseFloat(stateOf(hass, c.vacuum_battery));
   const busy = vacuumBusy(stateOf(hass, c.vacuum), vs);
-  return `<button class="rc-vb${busy ? ' go' : ''}" data-vac="${busy ? 'home' : 'all'}" aria-label="${busy ? 'Send the vacuum home' : 'Clean everywhere'}"><span class="rc-vi"><ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">${busy ? 'Send vacuum home' : 'Vacuum everywhere'}</span><span class="rc-vs">${esc((vacuumJob(hass, c, vs) || humanize(vs)) + (Number.isFinite(battery) ? ` · ${Math.round(battery)}%` : ''))}</span></span><ha-icon class="rc-vc" icon="${busy ? 'mdi:home-import-outline' : 'mdi:play'}"></ha-icon></button>`;
+  return `<button class="pb rc-vb${busy ? ' go' : ''}" data-vac="${busy ? 'home' : 'all'}" aria-label="${busy ? 'Send the vacuum home' : 'Clean everywhere'}"><span class="rc-vi"><ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">${busy ? 'Send vacuum home' : 'Vacuum everywhere'}</span><span class="rc-vs">${esc((pending || vacuumJob(hass, c, vs) || humanize(vs)) + (Number.isFinite(battery) ? ` · ${Math.round(battery)}%` : ''))}</span></span><ha-icon class="rc-vc" icon="${busy ? 'mdi:home-import-outline' : 'mdi:play'}"></ha-icon></button>`;
 }
 
 /**
@@ -91,5 +92,5 @@ export function lightsCardHtml(rooms, fixtureState, level) {
       return `<div class="rc-lr${p ? ' on' : ''}" data-rl="${ri}" style="--lc:${col};--lp:${p}%" role="button" aria-label="${esc(r.name)} lights"><b></b><span class="rc-li"><ha-icon icon="${esc(r.icon || 'mdi:lightbulb')}"></ha-icon></span><span class="rc-lm"><span class="rc-ln">${esc(r.name)}</span><span class="rc-lf">${icons}</span></span><span class="rc-lp">${p ? `${p}%` : 'Off'}</span></div>`;
     })
     .join('');
-  return `<div class="rc-hd"><div class="rc-h">Lights <span class="rc-s">· ${total ? `${total} on` : 'all off'}</span></div><button class="rc-btn sm" data-aoff>All off</button></div><div class="rc-lg">${rows}</div>`;
+  return `<div class="rc-hd"><div class="rc-h">Lights <span class="rc-s">· ${total ? `${total} on` : 'all off'}</span></div><button class="pill sm" data-aoff>All off</button></div><div class="rc-lg">${rows}</div>`;
 }

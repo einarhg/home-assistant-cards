@@ -205,7 +205,9 @@
       window.confirmAnswer = n === 1;
       const how = await use(el, opt.how);
       await frames();
-      await tick(20 + (opt.wait || 0));
+      // Wait for the shared thermostat to submit a burst of +/- taps.
+      const step = el.matches('[data-a="tstep"],[data-act="temp"],[data-act="plus"],[data-act="minus"]');
+      await tick(20 + (opt.wait ?? (step ? 450 : 0)));
       const after = root.querySelectorAll(selector)[index];
       const out = [...(how ? [how] : []), ...window.calls.map((c) => `call ${c}`), ...window.events];
       const toast = root.querySelector('.toast.on, .toast.show');

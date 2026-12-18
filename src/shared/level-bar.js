@@ -111,3 +111,27 @@ export function dragLevel(bar, ev, { lo = 0, hi = 100, step = 1, onMove, onEnd }
   bar.addEventListener('pointercancel', end);
   show(ev);
 }
+
+/** A brightness gesture previews locally, then sends one command on release. */
+export function setBrightness(card, entity_id, pct) {
+  if (pct < 2) return card.call('light', 'turn_off', { entity_id });
+  return card.call('light', 'turn_on', { entity_id, brightness_pct: pct });
+}
+
+export function dragBrightness(bar, ev, card, target, { preview, finish } = {}) {
+  ev.preventDefault();
+  const value = bar.querySelector('.lvb-v,.rc-lp');
+  dragLevel(bar, ev, {
+    onMove: (v) => {
+      const pct = v < 2 ? 0 : v;
+      bar.classList.toggle('on', pct > 0);
+      if (value) value.textContent = pct ? pct + '%' : 'Off';
+      if (preview) preview(pct);
+    },
+    onEnd: (v) => {
+      const pct = v == null ? null : v < 2 ? 0 : v;
+      if (pct != null && target?.length) setBrightness(card, target, pct);
+      if (finish) finish(pct);
+    },
+  });
+}

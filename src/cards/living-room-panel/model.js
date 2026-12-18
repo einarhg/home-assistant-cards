@@ -1,7 +1,8 @@
 // Reads HA states into what the two pages show. No HTML here.
 
-import { tempColor } from '../../shared/dial.js';
+import { readThermostat } from '../../shared/dial.js';
 import { attrOf, numberOf, stateObj, stateOf, stateText } from '../../shared/ha.js';
+import { roomReadings } from '../../shared/house.js';
 import { brightnessPct, lightColor, lightRgb } from '../../shared/lights.js';
 import { readPlayer } from '../../shared/music.js';
 import { skyGradient, skyPhase } from '../../shared/sky.js';
@@ -51,16 +52,9 @@ function chips(hass, c) {
 function thermostat(hass, c, pending) {
   const st = stateObj(hass, c.climate);
   const a = st ? st.attributes : {};
-  const current = a.current_temperature != null ? parseFloat(a.current_temperature) : null;
-  const target = pending != null ? pending : a.temperature != null ? parseFloat(a.temperature) : null;
-  const mode = st ? st.state : 'unavailable';
   return {
-    current,
-    target,
-    mode,
-    heating: a.hvac_action === 'heating',
-    off: mode === 'off' || mode === 'unavailable',
-    color: tempColor(current),
+    ...readThermostat(hass, c.climate, pending),
+    mode: st ? st.state : 'unavailable',
     modes: (a.hvac_modes || c.hvac_modes).filter((m) => c.hvac_modes.indexOf(m) > -1),
   };
 }
@@ -77,7 +71,7 @@ function light(hass, c) {
 }
 
 /** Everything the home page shows. `pending` is a target temperature just set here; `history` the humidity line. */
-export function readHome(hass, c, pending, history) {
+export function readHome(hass, c, pending, history, vacuumPending) {
   const sw = (id) => stateOf(hass, id) === 'on';
   return {
     clock: clock(c.time_zone, hass),
@@ -88,9 +82,9 @@ export function readHome(hass, c, pending, history) {
     scenes: c.scenes || [],
     scooter: c.scooter ? { on: sw(c.scooter), name: attrOf(hass, c.scooter, 'friendly_name') || 'Charge scooter' } : null,
     cleaning: isCleaning(hass, c.vacuum, c.vacuum_status),
-    vacuumText: stateText(stateOf(hass, c.vacuum_status)),
+    vacuumText: vacuumPending || stateText(stateOf(hass, c.vacuum_status)),
     goodnight: { on: sw(c.goodnight), name: attrOf(hass, c.goodnight, 'friendly_name') || 'Goodnight' },
-    humidity: numberOf(hass, c.humidity),
+    humidity: roomReadings(hass, c).humidity,
     history: history || [],
     smoke: sw(c.smoke),
   };

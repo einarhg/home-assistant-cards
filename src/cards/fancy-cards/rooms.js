@@ -43,7 +43,6 @@ class RoomsCard extends FancyCard {
         .nm{font-size:14px;font-weight:600;margin-top:4px}
         .meta{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:12px;opacity:.78}
       </style><ha-card style="background:none;box-shadow:none;border:none"><div class="grid">${tiles}</div></ha-card>`;
-    this.bindActions();
   }
 }
 

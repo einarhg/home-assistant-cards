@@ -1,0 +1,140 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { targetTemperature, ThermostatTargets } from '../../src/shared/dial.js';
+import { SENSORS, roomReadings } from '../../src/shared/house.js';
+import { dragBrightness } from '../../src/shared/level-bar.js';
+import { bindHold } from '../../src/shared/hold.js';
+import { VacuumControl, isCleaning } from '../../src/shared/vacuum.js';
+
+function setup(t) {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const calls = [];
+  const states = {
+    a: { attributes: { temperature: 20, target_temp_step: 0.5 } },
+    b: { attributes: { temperature: 21, target_temp_step: 0.1 } },
+  };
+  const card = {
+    hass: { states },
+    config: { vacuum: 'robot', vacuum_status: 'status' },
+    isConnected: true,
+    call: (...args) => calls.push(args),
+    redraw() {},
+  };
+  return { card, states, calls, tick: (ms) => t.mock.timers.tick(ms) };
+}
+
+test('rapid thermostat taps combine within each room and never cancel another room', (t) => {
+  const { card, calls, states, tick } = setup(t);
+  const targets = new ThermostatTargets(card);
+  targets.step('a', 1);
+  targets.step('a', 1);
+  tick(100);
+  targets.step('b', -1);
+  tick(300);
+  assert.deepEqual(calls, [['climate', 'set_temperature', { entity_id: 'a', temperature: 21 }]]);
+  tick(100);
+  assert.deepEqual(calls[1], ['climate', 'set_temperature', { entity_id: 'b', temperature: 20.9 }]);
+  states.a.attributes.temperature = 21;
+  assert.equal(targets.get('a'), null);
+  assert.equal(targets.get('b'), 20.9);
+  tick(5000);
+  assert.equal(targets.get('b'), null);
+});
+
+test('a dial release supersedes queued taps and an older timeout cannot erase a newer target', (t) => {
+  const { card, calls, tick } = setup(t);
+  const targets = new ThermostatTargets(card);
+  targets.step('a', 1);
+  targets.set('a', 22);
+  tick(4800);
+  assert.equal(calls.length, 1);
+  targets.step('a', 1);
+  tick(400);
+  assert.equal(targets.get('a'), 22.5);
+  assert.equal(calls.length, 2);
+  targets.step('missing', -1);
+  assert.equal(targets.get('missing'), null);
+});
+
+test('dial and buttons respect the thermostat range and step', () => {
+  const attrs = { min_temp: 5, max_temp: 26, target_temp_step: 0.5 };
+  assert.equal(targetTemperature(attrs, 22.3), 22.5);
+  assert.equal(targetTemperature(attrs, 2), 5);
+  assert.equal(targetTemperature(attrs, 2, true), 10);
+  assert.equal(targetTemperature(attrs, 30, true), 26);
+  assert.equal(targetTemperature(attrs, NaN), null);
+});
+
+test('temperature and humidity fall back independently, preserving real zeroes', () => {
+  const room = SENSORS.office;
+  const states = {
+    [room.climate]: { attributes: { current_temperature: 22, current_humidity: 42 } },
+    [room.temp]: { state: '0' },
+    [room.humidity]: { state: 'unknown' },
+  };
+  assert.deepEqual(roomReadings({ states }, room), { temp: 0, humidity: 42 });
+  states[room.temp].state = 'unavailable';
+  states[room.humidity].state = '39';
+  assert.deepEqual(roomReadings({ states }, room), { temp: 22, humidity: 39 });
+  assert.deepEqual(roomReadings({}, room), { temp: null, humidity: null });
+});
+
+test('brightness previews during the drag, sends only on release, and cancels cleanly', (t) => {
+  const { card, calls } = setup(t);
+  const bar = Object.assign(new EventTarget(), {
+    getBoundingClientRect: () => ({ left: 0, width: 100 }),
+    style: { setProperty() {} },
+    classList: { toggle() {}, add() {}, remove() {} },
+    setAttribute() {},
+    querySelector: () => null,
+  });
+  const pointer = (type, clientX) => Object.assign(new Event(type), { pointerId: 1, clientX });
+  for (const x of [0, 1, 2, 67]) {
+    dragBrightness(bar, pointer('pointerdown', 45), card, 'light.a');
+    bar.dispatchEvent(pointer('pointermove', 50));
+    bar.dispatchEvent(pointer(x === 0 ? 'pointercancel' : 'pointerup', x));
+  }
+  assert.deepEqual(calls, [
+    ['light', 'turn_off', { entity_id: 'light.a' }],
+    ['light', 'turn_on', { entity_id: 'light.a', brightness_pct: 2 }],
+    ['light', 'turn_on', { entity_id: 'light.a', brightness_pct: 67 }],
+  ]);
+});
+
+test('a hold or scroll consumes its click, a new tap still works', (t) => {
+  const { tick } = setup(t);
+  const el = Object.assign(new EventTarget(), { closest: () => el, contains: (t) => t === el, isConnected: true });
+  const actions = [];
+  bindHold(el, '.tile', () => actions.push('hold'));
+  el.addEventListener('click', () => actions.push('tap'));
+  const fire = (type, clientY = 0) => el.dispatchEvent(Object.assign(new Event(type), { clientX: 0, clientY, pointerId: 1, button: 0 }));
+  for (const action of ['hold', 'scroll', 'tap', 'cancel']) {
+    fire('pointerdown');
+    if (action === 'scroll') fire('pointermove', 15);
+    if (action === 'cancel') fire('pointercancel');
+    tick(action === 'tap' ? 50 : 600);
+    if (action !== 'cancel') {
+      fire('pointerup');
+      fire('click');
+    }
+  }
+  assert.deepEqual(actions, ['hold', 'tap']);
+});
+
+test('vacuum commands retain area and Xiaomi room targeting, return home during a job and expire', (t) => {
+  const { card, calls, states, tick } = setup(t);
+  const control = new VacuumControl(card);
+  states.robot = { state: 'docked' };
+  states.status = { state: 'drying' };
+  control.toggle('living_room');
+  assert.deepEqual(calls[0], ['vacuum', 'start', {}, { area_id: 'living_room' }]);
+  control.run('go', { room: 8 });
+  assert.deepEqual(calls[1], ['xiaomi_miot', 'call_action', { entity_id: 'robot', siid: 2, aiid: 16, params: ['8'] }]);
+  states.status.state = 'multitaskrecharge';
+  assert.equal(isCleaning(card.hass, 'robot', 'status'), true);
+  control.toggle('living_room');
+  assert.deepEqual(calls[2], ['vacuum', 'return_to_base', { entity_id: 'robot' }]);
+  assert.equal(control.busy, 'Heading home…');
+  tick(6000);
+  assert.equal(control.busy, '');
+});

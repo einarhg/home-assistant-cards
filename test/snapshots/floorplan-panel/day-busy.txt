@@ -2,7 +2,7 @@
 # Low winter sun: music playing, vacuum cleaning the living room (with its track), washer running, hot tub heating, bedroom heating, curtains half shut, someone just walked in.
 
 ## HTML
-<style>[styles.css.txt e6edecbd]</style>
+<style>[styles.css.txt 44413876]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -552,7 +552,7 @@
 <div class="spk on" id="spk" data-act="spk" title="Speaker" style="left:45.161%;top:45.934%">
 <ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" id="spk-t">Play That Funky Music · Wild Cherry</span></div></div></div></div>
 <div class="side" id="rail">
-<div id="rc-mu" class="rc">
+<div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.emergency_2">
 <div class="pl-in">
 <div class="pl-top">
@@ -585,7 +585,7 @@
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path d="M3 6h13M3 12h9M3 18h9M21 15V6"></path>
 <circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div></div></div></div>
-<div id="rc-wx" class="rc">
+<div id="rc-wx" class="card rc">
 <div class="wx-now" data-more="weather.forecast_home">
 <ha-icon icon="mdi:weather-sunny"></ha-icon>
 <div class="wx-t">1°</div>
@@ -620,14 +620,14 @@
 <ha-icon icon="mdi:weather-rainy"></ha-icon><span class="wx-lo">2°</span><span class="wx-bar"><i style="left:71%;right:0%"></i></span><span class="wx-hi">4°</span></div>
 <div class="wx-d"><span>Mon</span>
 <ha-icon icon="mdi:weather-sunny"></ha-icon><span class="wx-lo">0°</span><span class="wx-bar"><i style="left:57%;right:43%"></i></span><span class="wx-hi">0°</span></div></div></div>
-<div id="rc-vac" class="rc">
-<button class="rc-vb go" data-vac="home" aria-label="Send the vacuum home"><span class="rc-vi">
+<div id="rc-vac" class="card rc">
+<button class="pb rc-vb go" data-vac="home" aria-label="Send the vacuum home"><span class="rc-vi">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">Send vacuum home</span><span class="rc-vs">Vacuuming + mopping · 64%</span></span>
 <ha-icon class="rc-vc" icon="mdi:home-import-outline"></ha-icon></button></div>
-<div id="rc-li" class="rc grow">
+<div id="rc-li" class="card rc grow">
 <div class="rc-hd">
 <div class="rc-h">Lights <span class="rc-s">· 13 on</span></div>
-<button class="rc-btn sm" data-aoff="">All off</button></div>
+<button class="pill sm" data-aoff="">All off</button></div>
 <div class="rc-lg">
 <div class="rc-lr on" data-rl="0" style="--lc:255,161,40;--lp:50%" role="button" aria-label="Kitchen lights"><b></b><span class="rc-li">
 <ha-icon icon="mdi:silverware-fork-knife"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Kitchen</span><span class="rc-lf">
@@ -687,12 +687,12 @@
 <ha-icon icon="mdi:balcony"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Balcony</span><span class="rc-lf">
 <button class="rc-fx on" data-rfx="8:0" style="--fc:255,200,97" title="String lights" aria-label="String lights off">
 <ha-icon icon="mdi:string-lights"></ha-icon></button></span></span><span class="rc-lp">1%</span></div></div></div></div></div></div>
-<div class="banner">
+<div class="smoke banner">
 <ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>
 <div class="sheet" id="sheet" style="top: calc(var(--u)*14.8); bottom: calc(var(--u)*2.2); right: calc(var(--u)*2.2); left: auto; width: calc(var(--u)*50); height: auto; transform: translateX(110%);">
 <div class="sh-head" id="sh-head"></div>
 <div class="sh-body" id="sh-body"></div></div>
-<div class="wpop" id="wpop">
+<div class="ov wpop" id="wpop">
 <div class="wcol">
 <button class="x" data-act="wclose" aria-label="Close">
 <ha-icon icon="mdi:close"></ha-icon></button>
@@ -701,24 +701,24 @@
 
 ## Buttons
 [0] data-dn= "Opening…"
-  tap 1: call script.turn_on {"entity_id":"script.open_downstairs_door"}; toast "Opening the downstairs door"; html 0aedc43a
+  tap 1: call script.turn_on {"entity_id":"script.open_downstairs_door"}; toast "Opening the downstairs door"; html 3ae0c79d
 [1] data-more=lock.aqara_smart_lock_u200_2 "Locked"
-  tap 1: call lock.unlock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Unlocking the front door"; html 03075c9d
+  tap 1: call lock.unlock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Unlocking the front door"; html b838ce44
 [2] data-room=7 "Laundry45 min left"
-  tap 1: html 6f72bf31
+  tap 1: html 380249aa
 [3] data-more=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "Vacuuming + mopping"
-  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html c4952f74
+  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html af52dd13
 [4] data-act=spk "Play That Funky Music · Wild Cherry"
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html c4952f74
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html af52dd13
 [5] data-pl=info "Now playing · Living RoomPlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.emergency_2; html c4952f74
+  tap 1: more-info media_player.emergency_2; html af52dd13
 [6] data-more=weather.forecast_home "1°SunnyWind 3 m/s N · 71% humidity"
-  tap 1: more-info weather.forecast_home; html c4952f74
+  tap 1: more-info weather.forecast_home; html af52dd13
 [7] data-vac=home "Send vacuum homeVacuuming + mopping · 64%"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum going home"; html 83ca5a4f
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum going home"; button text "Send vacuum homeHeading home… · 64%"; html 8ed57b79
 [8] data-rl=5 "Office100%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_play_1"]}; toast "Office lights off"; html db047f27
+  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_play_1"]}; toast "Office lights off"; html dd071df4
 [9] data-rl=6 "Bedroom47%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_color_spot_1","light.hue_color_spot_2"]}; toast "Bedroom lights off"; html 35935415
+  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_color_spot_1","light.hue_color_spot_2"]}; toast "Bedroom lights off"; html bad01820
 [10] hold data-act=spk "Play That Funky Music · Wild Cherry"
-  tap 1: held; html c7b839ca
+  tap 1: held; html 4a3f4bb3

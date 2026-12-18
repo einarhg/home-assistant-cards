@@ -2,7 +2,7 @@
 # Music popup (hold the speaker) while music plays: speakers, controls, the library button.
 
 ## HTML
-<style>[styles.css.txt e6edecbd]</style>
+<style>[styles.css.txt 44413876]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -552,7 +552,7 @@
 <div class="spk on" id="spk" data-act="spk" title="Speaker" style="left:45.161%;top:45.934%">
 <ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" id="spk-t">Play That Funky Music · Wild Cherry</span></div></div></div></div>
 <div class="side" id="rail">
-<div id="rc-mu" class="rc">
+<div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.emergency_2">
 <div class="pl-in">
 <div class="pl-top">
@@ -585,7 +585,7 @@
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path d="M3 6h13M3 12h9M3 18h9M21 15V6"></path>
 <circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div></div></div></div>
-<div id="rc-wx" class="rc">
+<div id="rc-wx" class="card rc">
 <div class="wx-now" data-more="weather.forecast_home">
 <ha-icon icon="mdi:weather-sunny"></ha-icon>
 <div class="wx-t">1°</div>
@@ -620,14 +620,14 @@
 <ha-icon icon="mdi:weather-rainy"></ha-icon><span class="wx-lo">2°</span><span class="wx-bar"><i style="left:71%;right:0%"></i></span><span class="wx-hi">4°</span></div>
 <div class="wx-d"><span>Mon</span>
 <ha-icon icon="mdi:weather-sunny"></ha-icon><span class="wx-lo">0°</span><span class="wx-bar"><i style="left:57%;right:43%"></i></span><span class="wx-hi">0°</span></div></div></div>
-<div id="rc-vac" class="rc">
-<button class="rc-vb go" data-vac="home" aria-label="Send the vacuum home"><span class="rc-vi">
+<div id="rc-vac" class="card rc">
+<button class="pb rc-vb go" data-vac="home" aria-label="Send the vacuum home"><span class="rc-vi">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">Send vacuum home</span><span class="rc-vs">Vacuuming + mopping · 64%</span></span>
 <ha-icon class="rc-vc" icon="mdi:home-import-outline"></ha-icon></button></div>
-<div id="rc-li" class="rc grow">
+<div id="rc-li" class="card rc grow">
 <div class="rc-hd">
 <div class="rc-h">Lights <span class="rc-s">· 13 on</span></div>
-<button class="rc-btn sm" data-aoff="">All off</button></div>
+<button class="pill sm" data-aoff="">All off</button></div>
 <div class="rc-lg">
 <div class="rc-lr on" data-rl="0" style="--lc:255,161,40;--lp:50%" role="button" aria-label="Kitchen lights"><b></b><span class="rc-li">
 <ha-icon icon="mdi:silverware-fork-knife"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Kitchen</span><span class="rc-lf">
@@ -687,17 +687,17 @@
 <ha-icon icon="mdi:balcony"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Balcony</span><span class="rc-lf">
 <button class="rc-fx on" data-rfx="8:0" style="--fc:255,200,97" title="String lights" aria-label="String lights off">
 <ha-icon icon="mdi:string-lights"></ha-icon></button></span></span><span class="rc-lp">1%</span></div></div></div></div></div></div>
-<div class="banner">
+<div class="smoke banner">
 <ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>
 <div class="sheet" id="sheet" style="top: calc(var(--u)*14.8); bottom: calc(var(--u)*2.2); right: calc(var(--u)*2.2); left: auto; width: calc(var(--u)*50); height: auto; transform: translateX(110%);">
 <div class="sh-head" id="sh-head"></div>
 <div class="sh-body" id="sh-body"></div></div>
-<div class="wpop" id="wpop">
+<div class="ov wpop" id="wpop">
 <div class="wcol">
 <button class="x" data-act="wclose" aria-label="Close">
 <ha-icon icon="mdi:close"></ha-icon></button>
 <div class="wbox" id="wbox"></div></div></div>
-<div class="wpop open" id="mpop">
+<div class="ov wpop open" id="mpop">
 <div class="wcol">
 <button class="x" data-mu="close" aria-label="Close">
 <ha-icon icon="mdi:close"></ha-icon></button>
@@ -743,26 +743,26 @@
 <input class="pl-v" type="range" min="0" max="100" step="1" value="100" style="--p:100%" aria-label="Volume"></div>
 <div class="pl-x">
 <div class="mu-row">
-<button data-mu="spk" data-ent="media_player.emergency_2" class="on live">
+<button data-mu="spk" data-ent="media_player.emergency_2" class="pill sm on playing">
 <ha-icon icon="mdi:speaker"></ha-icon>Emergency</button>
-<button data-mu="spk" data-ent="media_player.home_assistant_voice_097482_media_player_2" class="">
+<button data-mu="spk" data-ent="media_player.home_assistant_voice_097482_media_player_2" class="pill sm">
 <ha-icon icon="mdi:speaker"></ha-icon>Home Assistant Voice 097482 Media Player</button>
-<button data-mu="spk" data-ent="media_player.lg_webos_tv_oled77b46la_4" class="">
+<button data-mu="spk" data-ent="media_player.lg_webos_tv_oled77b46la_4" class="pill sm">
 <ha-icon icon="mdi:television"></ha-icon>[LG] webOS TV OLED77B46LA</button></div></div></div></div></div></div></div></div>
 <div class="toast" id="toast"></div>
 
 ## Buttons
-[0] div.wpop.open "Now playing · Living RoomPlay That Funky MusicWild Cherry · Wild Cherry2:10-2:50EmergencyHome Assistant Voice 097482 Media Player[LG] webOS TV OLED77B46LA"
-  tap 1: button class "wpop"; html d7595c32
+[0] div.ov.wpop.open "Now playing · Living RoomPlay That Funky MusicWild Cherry · Wild Cherry2:10-2:50EmergencyHome Assistant Voice 097482 Media Player[LG] webOS TV OLED77B46LA"
+  tap 1: button class "ov wpop"; html 335a9b17
 [1] data-mu=close ""
-  tap 1: html d7595c32
+  tap 1: html 335a9b17
 [2] data-pl=mute ""
-  tap 1: call media_player.volume_mute {"entity_id":"media_player.emergency_2","is_volume_muted":true}; html c7b839ca
+  tap 1: call media_player.volume_mute {"entity_id":"media_player.emergency_2","is_volume_muted":true}; html 4a3f4bb3
 [3] input.pl-v ""
-  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.emergency_2","volume_level":0.37}; html 23df0c38
+  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.emergency_2","volume_level":0.37}; html eb8c49b5
 [4] data-ent=media_player.emergency_2 data-mu=spk "Emergency"
-  tap 1: html c7b839ca
+  tap 1: html 4a3f4bb3
 [5] data-ent=media_player.home_assistant_voice_097482_media_player_2 data-mu=spk "Home Assistant Voice 097482 Media Player"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.home_assistant_voice_097482_media_player_2","source_player":"media_player.emergency_2","auto_play":true}; toast "Moving the music to Home Assistant Voice 097482 Media Player"; button class "pend"; html 18fdf2f5
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.home_assistant_voice_097482_media_player_2","source_player":"media_player.emergency_2","auto_play":true}; toast "Moving the music to Home Assistant Voice 097482 Media Player"; button class "pill sm pend"; html 9f5d18a2
 [6] data-ent=media_player.lg_webos_tv_oled77b46la_4 data-mu=spk "[LG] webOS TV OLED77B46LA"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.lg_webos_tv_oled77b46la_4","source_player":"media_player.emergency_2","auto_play":true}; toast "Moving the music to [LG] webOS TV OLED77B46LA"; button class "pend"; html e02e6bad
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.lg_webos_tv_oled77b46la_4","source_player":"media_player.emergency_2","auto_play":true}; toast "Moving the music to [LG] webOS TV OLED77B46LA"; button class "pill sm pend"; html 7c5909fe

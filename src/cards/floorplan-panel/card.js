@@ -12,10 +12,11 @@
 //   laundry-part.js  the laundry popup
 
 import { BaseCard } from '../../shared/base-card.js';
-import { attrOf, isMissing, numberOf, stateObj, stateOf } from '../../shared/ha.js';
+import { attrOf, isMissing, stateObj, stateOf } from '../../shared/ha.js';
+import { roomReadings } from '../../shared/house.js';
 import { findLightGroup } from '../../shared/lights.js';
 import { skyGradient, skyPhase } from '../../shared/sky.js';
-import { MOP_PHASE } from '../../shared/vacuum.js';
+import { MOP_PHASE, VacuumControl } from '../../shared/vacuum.js';
 import { WASHER, readWasher, secondsLeft, timeLeft } from '../../shared/washer.js';
 import { subscribeForecast } from '../../shared/weather.js';
 import { DEFAULTS, DOWNSTAIRS } from './config.js';
@@ -33,9 +34,10 @@ import { SidePart } from './side-part.js';
 import { CSS } from './styles.js';
 
 export class HomeMap extends BaseCard {
+  vacuumControl = new VacuumControl(this);
+
   constructor() {
     super();
-    this._drawn = null; // signature of what was last drawn
     this._built = false;
     this._groups = {}; // light group of each multi-light fixture (null: none)
     this.room = null; // index of the room whose sheet is open
@@ -50,11 +52,13 @@ export class HomeMap extends BaseCard {
     this.laundry = new LaundryPart(this);
   }
 
+  static defaults = DEFAULTS;
+
   setConfig(config) {
-    this.config = Object.assign({}, DEFAULTS, config || {});
     this._built = false;
-    this._drawn = null;
-    if (this._hass) this.hass = this._hass;
+    // Older YAML used "hum" for the map's humidity sensor.
+    const rooms = config?.rooms?.map((room) => ({ ...room, humidity: room.humidity ?? room.hum })) ?? DEFAULTS.rooms;
+    super.setConfig({ ...config, rooms });
   }
 
   getCardSize() {
@@ -79,37 +83,16 @@ export class HomeMap extends BaseCard {
     this.music.closeLibrary();
   }
 
-  set hass(hass) {
-    this._hass = hass;
+  shouldUpdate(hass) {
     this.laundry.setHass(hass);
     this.music.setHass(hass);
-    if (!this.config) return;
-    if (!this._built) this._build();
-    if (this.sheet.dragging) return;
-    let sig;
-    try {
-      sig = this._signature(hass);
-    } catch (e) {
-      sig = String(Math.random());
-    }
-    if (sig !== this._drawn) {
-      this._drawn = sig;
-      try {
-        this._draw();
-      } catch (e) {
-        console.error('floorplan-panel', e);
-      }
-    }
-  }
-
-  get hass() {
-    return this._hass;
+    if (!this._built || !this.shadowRoot.getElementById('stage')) this._build();
+    return !this.sheet.dragging;
   }
 
   /** Draws everything again now (after a tap that changes what shows before HA reports back). */
   refresh() {
-    this._drawn = null;
-    this.hass = this._hass;
+    this.redraw();
   }
 
   /** Opens room `ri`'s sheet; null closes it. */
@@ -142,7 +125,7 @@ export class HomeMap extends BaseCard {
       c.downstairs || DOWNSTAIRS,
     ].concat(c.curtains || [], c.tv || [], this.music.speakers());
     c.rooms.forEach((r) => {
-      ids.push(r.temp, r.hum, r.climate);
+      ids.push(r.temp, r.humidity, r.climate);
       (r.presence || []).forEach((id) => ids.push(id));
       (r.fixtures || []).forEach((f) => f.ids.forEach((id) => ids.push(id)));
     });
@@ -150,12 +133,12 @@ export class HomeMap extends BaseCard {
   }
 
   /** What the card shows, as one string: it redraws only when this changes. */
-  _signature(hass) {
+  signature(hass) {
     const parts = this._entities().map((id) => {
       const st = stateObj(hass, id);
       if (!st) return 'x';
       const a = st.attributes || {};
-      return `${st.state}~${a.brightness}~${a.rgb_color}~${a.current_temperature}~${a.temperature}~${a.hvac_action}~${a.current_position}~${a.elevation}~${a.media_title}~${a.shuffle}`;
+      return `${st.state}~${a.brightness}~${a.rgb_color}~${a.current_temperature}~${a.current_humidity}~${a.temperature}~${a.hvac_action}~${a.current_position}~${a.elevation}~${a.media_title}~${a.shuffle}`;
     });
     parts.push(this.room, this.portrait);
     return parts.join('|');
@@ -164,10 +147,13 @@ export class HomeMap extends BaseCard {
   _build() {
     this._built = true;
     this.shadowRoot.innerHTML = `<style>${CSS}</style>${pageHtml(this.config)}`;
-    // the order matters: capture-phase click handlers run in this order (music, then side panel)
-    this.map.wire();
-    this.music.wire();
-    this.side.wire();
+    // These delegated listeners belong to the shadow root, which survives reconfiguration.
+    if (!this._wired) {
+      this._wired = true;
+      this.map.wire();
+      this.music.wire();
+      this.side.wire();
+    }
     this.classList.add('v2'); // the CSS lays the page out under .v2
     this._fitPlan(true);
   }
@@ -201,14 +187,14 @@ export class HomeMap extends BaseCard {
     if (port !== this.portrait || force) {
       this.portrait = port;
       this.map.build();
-      this._drawn = null;
+      this._sig = null;
       if (this._hass) this.hass = this._hass;
       requestAnimationFrame(() => this._fitPlan());
     }
   }
 
   /** Draws everything from the current HA state, part by part. */
-  _draw() {
+  render() {
     const sr = this.shadowRoot;
     const h = this._hass;
     const c = this.config;
@@ -273,18 +259,8 @@ export class HomeMap extends BaseCard {
 
   /** A room's temperature t and humidity hu: from its sensors, else from its thermostat (null when none). */
   roomTemp(room) {
-    const h = this._hass;
-    let t = room.temp ? numberOf(h, room.temp) : null;
-    let hu = room.hum ? numberOf(h, room.hum) : null;
-    if (t == null && room.climate) {
-      const v = parseFloat(attrOf(h, room.climate, 'current_temperature'));
-      if (Number.isFinite(v)) t = v;
-    }
-    if (hu == null && room.climate) {
-      const v = parseFloat(attrOf(h, room.climate, 'current_humidity'));
-      if (Number.isFinite(v)) hu = v;
-    }
-    return { t, hu };
+    const { temp, humidity } = roomReadings(this._hass, room);
+    return { t: temp, hu: humidity };
   }
 
   heating(room) {

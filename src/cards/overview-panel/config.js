@@ -1,7 +1,7 @@
 // Default config. Any key can be overridden in the card's YAML (washer keys one by one);
 // the system-overview dashboard uses these as they are.
 
-import { LOCK, MAP_PAGE, OUTSIDE_TEMP, PERSON, ROOMS, SPEAKER, THERMOSTATS, WEATHER } from '../../shared/house.js';
+import { LOCK, SENSORS, MAP_PAGE, OUTSIDE_TEMP, PERSON, ROOMS, SPEAKER, THERMOSTATS, WEATHER } from '../../shared/house.js';
 import { VACUUM } from '../../shared/vacuum.js';
 import { LAUNDRY_WAITING, WASHER } from '../../shared/washer.js';
 
@@ -12,7 +12,7 @@ export const DEFAULTS = {
   guest: 'input_boolean.guest_mode',
   weather: WEATHER,
   outside_temp: OUTSIDE_TEMP,
-  outside_hum: 'sensor.balcony_temp_hum_sensor_humidity',
+  outside_hum: SENSORS.balcony.humidity,
   lock: LOCK,
   door: 'binary_sensor.door_sensor_contact',
   smoke: 'binary_sensor.smoke_detector_smoke',
@@ -57,11 +57,11 @@ export const DEFAULTS = {
   },
   // Temperature chart: one line per sensor.
   history: [
-    { entity: 'sensor.living_room_temp_hum_sensor_temperature', name: 'Living room', color: '#fb923c' },
-    { entity: 'sensor.bedroom_temp_hum_sensor_temperature', name: 'Bedroom', color: '#c084fc' },
-    { entity: 'sensor.kitchen_temp_hum_sensor_temperature', name: 'Kitchen', color: '#4ade80' },
-    { entity: 'sensor.office_temp_hum_sensor_temperature', name: 'Office', color: '#facc15' },
-    { entity: 'sensor.bathroom_temp_hum_sensor_temperature', name: 'Bathroom', color: '#f472b6' },
-    { entity: 'sensor.balcony_temp_hum_sensor_temperature', name: 'Outside', color: '#60a5fa' },
+    { entity: SENSORS.living_room.temp, name: 'Living room', color: '#fb923c' },
+    { entity: SENSORS.bedroom.temp, name: 'Bedroom', color: '#c084fc' },
+    { entity: SENSORS.kitchen.temp, name: 'Kitchen', color: '#4ade80' },
+    { entity: SENSORS.office.temp, name: 'Office', color: '#facc15' },
+    { entity: SENSORS.bathroom.temp, name: 'Bathroom', color: '#f472b6' },
+    { entity: SENSORS.balcony.temp, name: 'Outside', color: '#60a5fa' },
   ],
 };

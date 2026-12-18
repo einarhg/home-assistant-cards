@@ -41,7 +41,7 @@ const MUSIC = { page: 'music' };
 
 export default {
   tag: 'living-room-panel-card',
-  controls: '[data-act],[data-hold],[data-pl],input',
+  controls: '[data-act],.hit,[data-pl],input',
   actions: [{ sel: '#lsl', how: 'slide' }], // drag the brightness bar from a third to two thirds
   dom: true,
   time: '2026-12-17T00:45:00Z',

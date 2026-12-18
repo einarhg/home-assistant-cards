@@ -7,7 +7,7 @@ import { oneDecimal } from '../../shared/num.js';
 import { u } from '../../shared/styles.js';
 import { cap, esc } from '../../shared/text.js';
 import { inPolygon } from './geometry.js';
-import { vacuumBusy } from './vacuum.js';
+import { vacuumBusy } from '../../shared/vacuum.js';
 
 const kv = (icon, label, right) => `<div class="kv"><div class="k"><ha-icon icon="${icon}"></ha-icon>${label}</div>${right}</div>`;
 
@@ -26,7 +26,7 @@ function cleanSection(hass, c, room, vacuumPoint) {
   const ss = hass.states[c.vacuum_status];
   const busy = vacuumBusy(vs ? vs.state : '', ss ? String(ss.state) : '');
   const here = busy && !!vacuumPoint && inPolygon(vacuumPoint, room.poly);
-  return `<div class="sec"><div class="h">Clean this room</div><div class="kv"><div class="k"><ha-icon icon="mdi:robot-vacuum"></ha-icon>${here ? 'Cleaning here now' : 'Vacuum this room'}</div><div class="btns"><button class="btn ${here ? 'on' : ''}" data-act="${here ? 'vacreturn' : 'cleanroom'}" data-id="${id}" data-n="${room.name}">${here ? 'Return' : 'Clean'}</button></div></div></div>`;
+  return `<div class="sec"><div class="h">Clean this room</div><div class="kv"><div class="k"><ha-icon icon="mdi:robot-vacuum"></ha-icon>${here ? 'Cleaning here now' : 'Vacuum this room'}</div><div class="btns"><button class="pill ${here ? 'on' : ''}" data-act="${here ? 'vacreturn' : 'cleanroom'}" data-id="${id}" data-n="${room.name}">${here ? 'Return' : 'Clean'}</button></div></div></div>`;
 }
 
 /**
@@ -39,7 +39,7 @@ export function sheetBodyHtml(hass, c, room, ri, x) {
     const target = x.target != null ? x.target : parseFloat(attrOf(hass, room.climate, 'temperature'));
     const mode = stateOf(hass, room.climate);
     const modes = (attrOf(hass, room.climate, 'hvac_modes') || []).filter((m) => ['off', 'heat', 'auto'].indexOf(m) > -1);
-    const modeButtons = modes.map((m) => `<button class="btn ${m === mode ? (m === 'heat' ? 'hot' : 'on') : ''}" data-act="mode" data-m="${esc(m)}">${esc(cap(m))}</button>`).join('');
+    const modeButtons = modes.map((m) => `<button class="pill ${m === mode ? (m === 'heat' ? 'warn' : 'on') : ''}" data-act="mode" data-m="${esc(m)}">${esc(cap(m))}</button>`).join('');
     body += `<div class="sec"><div class="h">Climate</div><div class="clim ${x.heating ? 'heat' : ''}"><div><div class="big">${oneDecimal(parseFloat(attrOf(hass, room.climate, 'current_temperature')))}<small>°C</small></div><div class="st"><ha-icon icon="mdi:radiator"></ha-icon>${x.heating ? 'Heating' : mode === 'off' ? 'Off' : 'Idle'}</div></div><div></div><div class="tgt"><button class="rb" data-act="temp" data-d="-1" aria-label="Lower"><ha-icon icon="mdi:minus"></ha-icon></button><div class="val" id="tgt-v">${Number.isFinite(target) ? `${oneDecimal(target)}°` : '–'}</div><button class="rb" data-act="temp" data-d="1" aria-label="Higher"><ha-icon icon="mdi:plus"></ha-icon></button></div></div>${modes.length > 1 ? `<div class="btns" style="margin-top:${u(1.2)}">${modeButtons}</div>` : ''}</div>`;
   }
   if ((room.fixtures || []).length) {
@@ -73,7 +73,7 @@ export function sheetBodyHtml(hass, c, room, ri, x) {
       .sort();
     if (scenes.length) {
       const name = (id) => cap(id.slice(prefix.length).replace(/_[0-9]+$/, '').replace(/_/g, ' '));
-      body += `<div class="sec"><div class="h">Scenes</div><div class="scn">${scenes.map((id) => `<button data-act="scene" data-e="${esc(id)}">${esc(name(id))}</button>`).join('')}</div></div>`;
+      body += `<div class="sec"><div class="h">Scenes</div><div class="scn">${scenes.map((id) => `<button class="pill" data-act="scene" data-e="${esc(id)}">${esc(name(id))}</button>`).join('')}</div></div>`;
     }
   }
   if (room.id === 'entry') {
@@ -82,7 +82,7 @@ export function sheetBodyHtml(hass, c, room, ri, x) {
     body += `<div class="sec"><div class="h">Door</div>${kv(
       lock === 'locked' ? 'mdi:lock' : 'mdi:lock-open-variant',
       `Front door · ${esc(stateText(lock))}`,
-      `<div class="btns"><button class="btn ${lock === 'locked' ? 'on' : ''}" data-act="svc" data-s="lock.lock" data-e="${esc(c.lock)}">Lock</button><button class="btn" data-act="more" data-e="${esc(c.lock)}">More</button></div>`,
+      `<div class="btns"><button class="pill ${lock === 'locked' ? 'on' : ''}" data-act="svc" data-s="lock.lock" data-e="${esc(c.lock)}">Lock</button><button class="pill" data-act="more" data-e="${esc(c.lock)}">More</button></div>`,
     )}${kv(open ? 'mdi:door-open' : 'mdi:door-closed', open ? 'Door is open' : 'Door is closed', '')}</div>`;
   }
   if (room.id === 'bedroom' && (c.curtains || []).length) {
@@ -93,7 +93,7 @@ export function sheetBodyHtml(hass, c, room, ri, x) {
         return kv(
           'mdi:curtains',
           `${i ? 'Right' : 'Left'} <span class="mini" style="--p:${pos}%"><i></i></span>`,
-          `<div class="btns"><button class="btn" data-act="svc" data-s="cover.open_cover" data-e="${esc(id)}"><ha-icon icon="mdi:arrow-expand-horizontal"></ha-icon></button><button class="btn" data-act="svc" data-s="cover.stop_cover" data-e="${esc(id)}"><ha-icon icon="mdi:pause"></ha-icon></button><button class="btn" data-act="svc" data-s="cover.close_cover" data-e="${esc(id)}"><ha-icon icon="mdi:arrow-collapse-horizontal"></ha-icon></button></div>`,
+          `<div class="btns"><button class="pill" data-act="svc" data-s="cover.open_cover" data-e="${esc(id)}"><ha-icon icon="mdi:arrow-expand-horizontal"></ha-icon></button><button class="pill" data-act="svc" data-s="cover.stop_cover" data-e="${esc(id)}"><ha-icon icon="mdi:pause"></ha-icon></button><button class="pill" data-act="svc" data-s="cover.close_cover" data-e="${esc(id)}"><ha-icon icon="mdi:arrow-collapse-horizontal"></ha-icon></button></div>`,
         );
       })
       .join('');
@@ -101,10 +101,10 @@ export function sheetBodyHtml(hass, c, room, ri, x) {
   }
   if (room.id === 'balcony') {
     const tubOn = stateOf(hass, c.hot_tub) === 'on';
-    body += `<div class="sec"><div class="h">Outside</div>${kv('mdi:hot-tub', 'Hot tub', `<div class="btns"><button class="btn ${tubOn ? 'hot' : ''}" data-act="more" data-e="${esc(c.hot_tub)}">${tubOn ? 'On' : 'Off'}</button></div>`)}</div>`;
+    body += `<div class="sec"><div class="h">Outside</div>${kv('mdi:hot-tub', 'Hot tub', `<div class="btns"><button class="pill ${tubOn ? 'warn' : ''}" data-act="more" data-e="${esc(c.hot_tub)}">${tubOn ? 'On' : 'Off'}</button></div>`)}</div>`;
   }
   if (room.id === 'laundry') {
-    body += `<div class="sec"><div class="h">Washer</div>${kv('mdi:washing-machine', esc(x.washer), `<div class="btns"><button class="btn" data-act="more" data-e="${esc(c.washer)}">Details</button></div>`)}</div>`;
+    body += `<div class="sec"><div class="h">Washer</div>${kv('mdi:washing-machine', esc(x.washer), `<div class="btns"><button class="pill" data-act="more" data-e="${esc(c.washer)}">Details</button></div>`)}</div>`;
   }
   return body;
 }

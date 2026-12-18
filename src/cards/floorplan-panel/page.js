@@ -14,8 +14,8 @@ export const pageHtml = (c) =>
     `<div class="chip lk" data-more="${esc(c.lock)}"><ha-icon id="c-lk-i" icon="mdi:lock"></ha-icon><div class="tx"><div class="a" id="c-lk-a"></div></div></div>`,
     '<button class="chip gn" id="gnb" data-act="night"><ha-icon icon="mdi:weather-night"></ha-icon><span id="gnb-t">Goodnight</span></button></div></div>',
     '<div class="main"><div class="stage" id="stage"><div class="plan" id="plan"></div></div><div class="side" id="rail"></div></div></div>',
-    '<div class="banner"><ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>',
+    '<div class="smoke banner"><ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>',
     '<div class="sheet" id="sheet"><div class="sh-head" id="sh-head"></div><div class="sh-body" id="sh-body"></div></div>',
-    '<div class="wpop" id="wpop"><div class="wcol"><button class="x" data-act="wclose" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button><div class="wbox" id="wbox"></div></div></div>',
+    '<div class="ov wpop" id="wpop"><div class="wcol"><button class="x" data-act="wclose" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button><div class="wbox" id="wbox"></div></div></div>',
     '<div class="toast" id="toast"></div>',
   ].join('');

@@ -2,8 +2,9 @@
 // the taps there and in the top bar (downstairs door, alert chip, lock chip). Each card in it redraws only
 // when its HTML changes.
 
+import { bindHold } from '../../shared/hold.js';
 import { openMoreInfo, stateOf } from '../../shared/ha.js';
-import { dragLevel } from '../../shared/level-bar.js';
+import { dragBrightness } from '../../shared/level-bar.js';
 import { playerHtml, tickPlayers } from '../../shared/music.js';
 import { DOWNSTAIRS } from './config.js';
 import { closestWith } from './dom.js';
@@ -13,11 +14,7 @@ import { alerts } from './summary.js';
 export class SidePart {
   constructor(card) {
     this.card = card;
-    this.lightsWired = false;
     this.progressTimer = null; // moves the music progress every second
-    this.rowHeld = false; // a room row was held or dragged: skip the click that follows
-    this.rowPress = null; // { b, x, y, id }: a room row being pressed, before it is held or dragged
-    this.rowTimer = null;
     this.rowDragging = false; // a room row is being dragged: don't redraw the Lights card
     this.rowLevel = null; // { ri, p }: a level just set by dragging, shown until HA catches up
     this.rowLevelTimer = null;
@@ -35,7 +32,7 @@ export class SidePart {
       if (!el) {
         el = document.createElement('div');
         el.id = id;
-        el.className = grow ? 'rc grow' : 'rc';
+        el.className = grow ? 'card rc grow' : 'card rc';
         rail.appendChild(el);
       }
       if (el._h !== html) {
@@ -45,11 +42,7 @@ export class SidePart {
     };
     put('rc-mu', playerHtml(h, card.music.player(), { volume: false }));
     put('rc-wx', weatherCardHtml(h, c, card.forecast(), card.dailyForecast()));
-    put('rc-vac', vacuumCardHtml(h, c));
-    if (!this.lightsWired) {
-      this.lightsWired = true;
-      this.wireLights();
-    }
+    put('rc-vac', vacuumCardHtml(h, c, card.vacuumControl.busy));
     tickPlayers(sr, h);
     if (!this.progressTimer)
       this.progressTimer = setInterval(() => {
@@ -68,6 +61,7 @@ export class SidePart {
     const card = this.card;
     const sr = card.shadowRoot;
     const up = (el, attr) => closestWith(sr, el, attr);
+    this.wireLights();
     sr.addEventListener(
       'click',
       (ev) => {
@@ -89,7 +83,7 @@ export class SidePart {
         if (vk) {
           ev.stopPropagation();
           const go = vk.getAttribute('data-vac') === 'home';
-          card.call('vacuum', go ? 'return_to_base' : 'start', { entity_id: card.config.vacuum });
+          card.vacuumControl.run(go ? 'home' : 'go');
           card.toast(go ? 'Vacuum going home' : 'Vacuum cleaning everywhere');
           return;
         }
@@ -100,10 +94,6 @@ export class SidePart {
         }
         if (rl) {
           ev.stopPropagation();
-          if (this.rowHeld) {
-            this.rowHeld = false;
-            return;
-          }
           this.toggleRoom(+rl.getAttribute('data-rl'));
           return;
         }
@@ -124,65 +114,25 @@ export class SidePart {
   wireLights() {
     const card = this.card;
     const sr = card.shadowRoot;
-    const up = (el, attr) => closestWith(sr, el, attr);
-    const stop = () => clearTimeout(this.rowTimer);
-    sr.addEventListener(
-      'pointerdown',
-      (ev) => {
-        const b = up(ev.target, 'data-rl');
-        if (!b || up(ev.target, 'data-rfx')) return;
-        this.rowHeld = false;
-        stop();
-        this.rowPress = { b, x: ev.clientX, y: ev.clientY, id: ev.pointerId };
-        this.rowTimer = setTimeout(() => {
-          this.rowHeld = true;
-          this.rowPress = null;
-          card.showRoom(+b.getAttribute('data-rl'));
-        }, 550);
-      },
-      true,
-    );
-    sr.addEventListener(
-      'pointermove',
-      (ev) => {
-        const g = this.rowPress;
-        if (!g || g.id !== ev.pointerId) return;
-        const dx = ev.clientX - g.x;
-        const dy = ev.clientY - g.y;
-        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
-          stop();
-          this.rowPress = null;
-          return;
-        }
-        if (Math.abs(dx) < 8) return;
-        // sideways: a drag along the row's level bar, which dims the room when let go
-        stop();
-        this.rowPress = null;
+    bindHold(sr, '[data-rl]', (row) => card.showRoom(Number(row.dataset.rl)), {
+      ignore: '[data-rfx]',
+      drag: (row, ev) => {
+        const ri = Number(row.dataset.rl);
+        const ids = this.roomLights(ri).ids.filter((id) => id.startsWith('light.'));
+        if (!ids.length) return;
         this.rowDragging = true;
-        this.rowHeld = true;
-        const tx = g.b.querySelector('.rc-lp');
-        dragLevel(g.b, ev, {
-          onMove: (v) => {
-            const p = Math.max(1, v);
-            g.b.classList.add('on');
-            if (tx) tx.textContent = `${p}%`;
-          },
-          onEnd: (v) => {
+        dragBrightness(row, ev, card, ids, {
+          finish: (p) => {
             this.rowDragging = false;
-            if (v != null) this.dimRoom(+g.b.getAttribute('data-rl'), Math.max(1, v));
-            else card.refresh();
+            if (p != null) this.showLevel(ri, p);
+            else {
+              sr.getElementById('rc-li')._h = null;
+              card.refresh();
+            }
           },
         });
-        ev.preventDefault();
       },
-      true,
-    );
-    const end = () => {
-      stop();
-      this.rowPress = null;
-    };
-    sr.addEventListener('pointerup', end, true);
-    sr.addEventListener('pointercancel', end, true);
+    });
   }
 
   /** Checked first by the click handler: fixture icons, the lock chip, a room's "All off". True = handled. */
@@ -238,30 +188,21 @@ export class SidePart {
     const card = this.card;
     const r = card.config.rooms[ri];
     if (!r) return;
-    const fx = (r.fixtures || []).filter((f) => !card.fixtureState(f).na);
-    const on = fx.filter((f) => card.fixtureState(f).on);
-    const ids = [];
-    (on.length ? on : fx).forEach((f) => card.lightTarget(f).forEach((i) => ids.push(i)));
+    const { ids, anyOn } = this.roomLights(ri);
     if (!ids.length) return;
-    card.call('homeassistant', on.length ? 'turn_off' : 'turn_on', { entity_id: ids });
-    card.toast(`${r.name} lights ${on.length ? 'off' : 'on'}`);
+    card.call('homeassistant', anyOn ? 'turn_off' : 'turn_on', { entity_id: ids });
+    card.toast(`${r.name} lights ${anyOn ? 'off' : 'on'}`);
   }
 
-  /** Dims a room: the lights that are on, or all of them when none are. Shows the new level for a moment until HA catches up. */
-  dimRoom(ri, p) {
+  roomLights(ri) {
     const card = this.card;
-    const r = card.config.rooms[ri];
-    if (!r) return;
-    const fx = (r.fixtures || []).filter((f) => !card.fixtureState(f).na);
+    const fx = (card.config.rooms[ri]?.fixtures || []).filter((f) => !card.fixtureState(f).na);
     const on = fx.filter((f) => card.fixtureState(f).on);
-    const ids = [];
-    (on.length ? on : fx).forEach((f) =>
-      card.lightTarget(f).forEach((i) => {
-        if (i.indexOf('light.') === 0) ids.push(i);
-      }),
-    );
-    if (!ids.length) return;
-    card.call('light', 'turn_on', { entity_id: ids, brightness_pct: p });
+    return { anyOn: on.length > 0, ids: (on.length ? on : fx).flatMap((f) => card.lightTarget(f)) };
+  }
+
+  showLevel(ri, p) {
+    const card = this.card;
     this.rowLevel = { ri, p };
     clearTimeout(this.rowLevelTimer);
     this.rowLevelTimer = setTimeout(() => {

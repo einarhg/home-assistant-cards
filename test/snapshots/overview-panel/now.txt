@@ -438,7 +438,7 @@
   tap 2: more-info climate.living_room_thermostat
 [4] drag data-e=climate.living_room_thermostat ""
   tap 1: call climate.set_temperature {"entity_id":"climate.living_room_thermostat","temperature":25}
-  tap 2: call climate.set_temperature {"entity_id":"climate.living_room_thermostat","temperature":25}
+  tap 2: nothing
 [5] data-a=tstep data-e=climate.living_room_thermostat data-d=-1 "−"
   tap 1: call climate.set_temperature {"entity_id":"climate.living_room_thermostat","temperature":21.5}
   tap 2: call climate.set_temperature {"entity_id":"climate.living_room_thermostat","temperature":21}
@@ -450,7 +450,7 @@
   tap 2: more-info climate.bedroom_thermostat
 [8] drag data-e=climate.bedroom_thermostat ""
   tap 1: call climate.set_temperature {"entity_id":"climate.bedroom_thermostat","temperature":25}
-  tap 2: call climate.set_temperature {"entity_id":"climate.bedroom_thermostat","temperature":25}
+  tap 2: nothing
 [9] data-a=tstep data-e=climate.bedroom_thermostat data-d=-1 "−"
   tap 1: call climate.set_temperature {"entity_id":"climate.bedroom_thermostat","temperature":18.5}
   tap 2: call climate.set_temperature {"entity_id":"climate.bedroom_thermostat","temperature":18}
@@ -462,7 +462,7 @@
   tap 2: more-info climate.office_office_thermostat
 [12] drag data-e=climate.office_office_thermostat ""
   tap 1: call climate.set_temperature {"entity_id":"climate.office_office_thermostat","temperature":25}
-  tap 2: call climate.set_temperature {"entity_id":"climate.office_office_thermostat","temperature":25}
+  tap 2: nothing
 [13] data-a=tstep data-e=climate.office_office_thermostat data-d=-1 "−"
   tap 1: call climate.set_temperature {"entity_id":"climate.office_office_thermostat","temperature":18.5}
   tap 2: call climate.set_temperature {"entity_id":"climate.office_office_thermostat","temperature":18}
@@ -474,7 +474,7 @@
   tap 2: more-info climate.bathroom_bathroom_thermostat
 [16] drag data-e=climate.bathroom_bathroom_thermostat ""
   tap 1: call climate.set_temperature {"entity_id":"climate.bathroom_bathroom_thermostat","temperature":25}
-  tap 2: call climate.set_temperature {"entity_id":"climate.bathroom_bathroom_thermostat","temperature":25}
+  tap 2: nothing
 [17] data-a=tstep data-e=climate.bathroom_bathroom_thermostat data-d=-1 "−"
   tap 1: call climate.set_temperature {"entity_id":"climate.bathroom_bathroom_thermostat","temperature":21.5}
   tap 2: call climate.set_temperature {"entity_id":"climate.bathroom_bathroom_thermostat","temperature":21}

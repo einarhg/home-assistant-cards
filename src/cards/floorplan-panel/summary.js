@@ -6,7 +6,7 @@ import { WASHER, readWasher, secondsLeft, timeLeft } from '../../shared/washer.j
 import { weatherName } from '../../shared/weather.js';
 import { HOT_TUB_POWER, VACUUM_ROOM } from './config.js';
 import { inPolygon } from './geometry.js';
-import { vacuumBusy } from './vacuum.js';
+import { vacuumBusy } from '../../shared/vacuum.js';
 
 /**
  * Things that need a look, worst first: { sev 1–3, t (text), and what a tap opens: more (entity),
@@ -42,15 +42,15 @@ export function alerts(hass, c) {
  */
 export function bathroomHumidity(hass, rooms) {
   const bath = rooms.find((r) => r.id === 'bathroom');
-  const here = bath && bath.hum ? numberOf(hass, bath.hum) : null;
+  const here = bath && bath.humidity ? numberOf(hass, bath.humidity) : null;
   const rest = rooms
-    .filter((r) => r.hum && r !== bath && !r.outdoor)
-    .map((r) => numberOf(hass, r.hum))
+    .filter((r) => r.humidity && r !== bath && !r.outdoor)
+    .map((r) => numberOf(hass, r.humidity))
     .filter((v) => v != null);
-  const s = bath && bath.hum && hass && hass.states ? hass.states[bath.hum] : null;
+  const s = bath && bath.humidity && hass && hass.states ? hass.states[bath.humidity] : null;
   const at = s ? Date.parse(s.last_updated || s.last_changed) : NaN;
   return {
-    id: bath && bath.hum,
+    id: bath && bath.humidity,
     here,
     rest: rest.length ? rest.reduce((a, b) => a + b, 0) / rest.length : null,
     at: Number.isFinite(at) ? at : Date.now(),

@@ -14,16 +14,15 @@
 
 import { BaseCard, defineCard } from '../../shared/base-card.js';
 import { ConfirmTap } from '../../shared/confirm-tap.js';
-import { polar } from '../../shared/dial.js';
+import { ThermostatTargets, dragDial } from '../../shared/dial.js';
 import { attrOf, navigate, openMoreInfo, stateObj, stateOf } from '../../shared/ha.js';
 import { bindPlayer, openLibrary, playerSignature, tickPlayers } from '../../shared/music.js';
-import { clamp, oneDecimal } from '../../shared/num.js';
 import { Pending } from '../../shared/pending.js';
 import { skyGradient, skyPhase } from '../../shared/sky.js';
 import { esc } from '../../shared/text.js';
 import { subscribeForecast } from '../../shared/weather.js';
 import { clock } from '../../shared/time.js';
-import { isCleaning } from '../../shared/vacuum.js';
+import { VacuumControl } from '../../shared/vacuum.js';
 import { WASHER_ENTRY } from '../../shared/washer.js';
 import { DEFAULTS } from './config.js';
 import { laundrySection, minutesLeft, optionsOf } from './laundry.js';
@@ -46,40 +45,35 @@ const stamps = (hass, ids) =>
     .join('|');
 
 class OverviewPanel extends BaseCard {
+  vacuumControl = new VacuumControl(this);
+
   constructor() {
     super();
     this.sigs = {}; // each section's signature when last drawn
     this.confirm = new ConfirmTap(() => this.refresh()); // washer Abort needs two taps
-    this.targets = {}; // thermostat targets just set, until HA reports them: entity → { v, until }
+    this.targets = new ThermostatTargets(this);
     this.options = new Pending(); // washer options just picked, until HA reports them
     this.forecast = null; // daily forecast, pushed by HA
     this.tempHistory = null; // the chart's data: { r, start, end, err } once loaded
     this.historyVersion = 0;
-    this.busy = ''; // vacuum: "Starting…" for a few seconds after a press
     this.built = false;
   }
 
+  static defaults = DEFAULTS;
+
   setConfig(config) {
-    this.config = Object.assign({}, DEFAULTS, config || {});
-    this.config.washer = Object.assign({}, DEFAULTS.washer, (config && config.washer) || {});
     this.sigs = {};
-    if (this._hass) this.refresh();
+    super.setConfig({ ...config, washer: { ...DEFAULTS.washer, ...config?.washer } });
   }
 
   getCardSize() {
     return 20;
   }
 
-  set hass(hass) {
-    this._hass = hass;
-    if (!this.config) return;
+  update(hass) {
     this._subscribe();
     this.refresh();
     if (this.library) this.library.setHass(hass);
-  }
-
-  get hass() {
-    return this._hass;
   }
 
   connectedCallback() {
@@ -156,34 +150,21 @@ class OverviewPanel extends BaseCard {
     root.innerHTML = PAGE;
     root.addEventListener('change', (ev) => this._pickNotOffered(ev), true); // runs first, may stop the next one
     root.addEventListener('change', (ev) => this._onChange(ev));
-    root.addEventListener('input', (ev) => {
-      const el = ev.target;
-      if (el && el.classList && el.classList.contains('pl-v')) this.volumeDragging = true;
-    });
     root.addEventListener('pointerdown', (ev) => {
-      const el = ev.target;
-      if (el && el.classList && el.classList.contains('hit')) this._dragDial(ev, el);
-      else if (el && el.classList && el.classList.contains('pl-v')) this.volumeDragging = true;
+      if (ev.target.classList?.contains('hit')) this._dragDial(ev, ev.target);
     });
-    // After letting go of the volume slider, the music section may redraw again.
-    const released = () => {
-      if (!this.volumeDragging) return;
-      clearTimeout(this._volumeTimer);
-      this._volumeTimer = setTimeout(() => {
-        this.volumeDragging = false;
-        this.refresh();
-      }, 600);
-    };
-    root.addEventListener('pointerup', released);
     bindPlayer(root, () => ({
       hass: this._hass,
       call: (domain, service, data) => this.call(domain, service, data),
       card: this,
+      volumeDrag: (active) => {
+        this.volumeDragging = active;
+        if (!active) this.refresh();
+      },
       library: (id) => {
         if (!this.library) this.library = openLibrary(this, this._hass, id, () => (this.library = null));
       },
     }));
-    root.addEventListener('pointercancel', released);
     this.built = true;
   }
 
@@ -200,12 +181,7 @@ class OverviewPanel extends BaseCard {
       this.phase = phase;
       root.querySelector('.bg').style.background = skyGradient(phase);
     }
-    const now = Date.now();
     this.options.settle(hass);
-    Object.keys(this.targets).forEach((id) => {
-      const t = this.targets[id];
-      if (now > t.until || Math.abs(parseFloat(attrOf(hass, id, 'temperature')) - t.v) < 0.01) delete this.targets[id];
-    });
     for (const name of SECTIONS) {
       if (name === 'climate' && this.dragging) continue; // not under the finger
       if (name === 'music' && this.volumeDragging) continue;
@@ -268,7 +244,7 @@ class OverviewPanel extends BaseCard {
               const a = s.attributes;
               return [s.state, a.current_temperature, a.temperature, a.hvac_action].join(',');
             })
-            .join('|') + JSON.stringify(this.targets)
+            .join('|') + c.climates.map((r) => this.targets.get(r.entity)).join(',')
         );
       case 'rooms': {
         const ids = [];
@@ -280,14 +256,14 @@ class OverviewPanel extends BaseCard {
         return ids
           .map((id) => {
             const s = stateObj(hass, id);
-            return s ? s.state + JSON.stringify([s.attributes.brightness, s.attributes.rgb_color, s.attributes.current_temperature]) : 'x';
+            return s ? s.state + JSON.stringify([s.attributes.brightness, s.attributes.rgb_color, s.attributes.current_temperature, s.attributes.current_humidity]) : 'x';
           })
           .join('|');
       }
       case 'actions':
         return c.actions.map((a) => stateOf(hass, a.script)).join('|') + armed;
       case 'vacuum':
-        return [stateOf(hass, c.vacuum), stateOf(hass, c.vacuum_status), stateOf(hass, c.vacuum_battery), stateOf(hass, c.vacuum_area), stateOf(hass, c.vacuum_time), this.busy].join('|');
+        return [stateOf(hass, c.vacuum), stateOf(hass, c.vacuum_status), stateOf(hass, c.vacuum_battery), stateOf(hass, c.vacuum_area), stateOf(hass, c.vacuum_time), this.vacuumControl.busy].join('|');
       case 'music':
         return playerSignature(hass, c.player);
       case 'laundry':
@@ -334,7 +310,7 @@ class OverviewPanel extends BaseCard {
       case 'actions':
         return view.actionsSection(hass, c);
       case 'vacuum':
-        return view.vacuumSection(hass, c, this.busy);
+        return view.vacuumSection(hass, c, this.vacuumControl.busy);
       case 'music':
         return view.musicSection(hass, c);
       case 'laundry':
@@ -384,16 +360,10 @@ class OverviewPanel extends BaseCard {
         this.toast((d.n || 'Done') + ' ✓');
         break;
       case 'tstep':
-        this._stepTarget(d.e, parseFloat(d.d));
+        this.targets.step(d.e, Number(d.d));
         break;
       case 'vgo':
-        if (isCleaning(hass, c.vacuum, c.vacuum_status)) {
-          this.call('vacuum', 'return_to_base', { entity_id: c.vacuum });
-          this._showBusy('Heading home…');
-        } else {
-          this.call('vacuum', 'start', { entity_id: c.vacuum });
-          this._showBusy('Starting…');
-        }
+        this.vacuumControl.toggle();
         break;
       case 'nav':
         navigate(d.p);
@@ -431,31 +401,6 @@ class OverviewPanel extends BaseCard {
     this.refresh();
   }
 
-  /** − and + on a dial: one step from the target (or from one just set). */
-  _stepTarget(id, dir) {
-    const s = stateObj(this._hass, id);
-    if (!s) return;
-    const a = s.attributes;
-    const step = parseFloat(a.target_temp_step) || 0.5;
-    const from = this.targets[id] ? this.targets[id].v : parseFloat(a.temperature);
-    if (!Number.isFinite(from)) return;
-    const t = clamp(Math.round((from + dir * step) / step) * step, parseFloat(a.min_temp) || 7, parseFloat(a.max_temp) || 35);
-    this.targets[id] = { v: t, until: Date.now() + 5e3 };
-    this.call('climate', 'set_temperature', { entity_id: id, temperature: t });
-    this.refresh();
-  }
-
-  /** Shows `text` as the vacuum's state for a few seconds after a press, until HA catches up. */
-  _showBusy(text) {
-    this.busy = text;
-    clearTimeout(this._busyTimer);
-    this._busyTimer = setTimeout(() => {
-      this.busy = '';
-      this.refresh();
-    }, 6e3);
-    this.refresh();
-  }
-
   /** A list changed (washer settings), or the volume slider was let go. */
   _onChange(ev) {
     const el = ev.target;
@@ -469,8 +414,6 @@ class OverviewPanel extends BaseCard {
       }
       this.options.set(el.dataset.sel, el.value);
       this.call('select', 'select_option', { entity_id: el.dataset.sel, option: el.value });
-    } else if (el.classList && el.classList.contains('pl-v')) {
-      this.volumeDragging = false;
     }
     // A new program: the washer loads its settings a moment later, so show "Updating…" meanwhile.
     if (el.dataset && c && c.washer && el.dataset.sel === c.washer.program) {
@@ -530,72 +473,13 @@ class OverviewPanel extends BaseCard {
 
   /** Dragging a dial's ring moves its target dot; letting go sets the target. */
   _dragDial(ev, ring) {
-    const id = ring.dataset.e;
-    const svg = ring.ownerSVGElement;
-    const cell = ring.closest('.dc');
-    if (!svg || !cell) return;
-    const s = stateObj(this._hass, id);
-    if (!s) return;
-    const a = s.attributes;
-    const step = parseFloat(a.target_temp_step) || 0.5;
-    const min = Math.max(parseFloat(a.min_temp) || 7, 10);
-    const max = Math.min(parseFloat(a.max_temp) || 35, 30);
-    /** The target under the pointer, or null when the dial isn't laid out. */
-    const targetAt = (e) => {
-      const box = svg.getBoundingClientRect();
-      if (!box.width) return null;
-      const x = (200 * (e.clientX - box.left)) / box.width - 100;
-      const y = (200 * (e.clientY - box.top)) / box.height - 100;
-      const angle = clamp((180 * Math.atan2(x, -y)) / Math.PI, view.DIAL_FROM, view.DIAL_TO);
-      return clamp(Math.round((10 + ((angle - view.DIAL_FROM) / 260) * 20) / step) * step, min, max);
-    };
-    const dot = svg.querySelector('.mk');
-    const label = svg.querySelector('.tg');
-    const show = (t) => {
-      const p = polar(100, 100, 96, view.dialAngle(t));
-      if (dot) {
-        dot.setAttribute('cx', p[0].toFixed(1));
-        dot.setAttribute('cy', p[1].toFixed(1));
-        dot.setAttribute('r', '10');
-      }
-      if (label) label.textContent = 'target ' + oneDecimal(t) + '°';
-    };
-    let target = targetAt(ev);
-    if (target == null) return;
-    ev.preventDefault();
-    try {
-      ring.setPointerCapture(ev.pointerId);
-    } catch (e) {
-      /* not a real pointer */
-    }
-    this.dragging = true;
-    cell.classList.add('drag');
-    show(target);
-    const move = (e) => {
-      const t = targetAt(e);
-      if (t == null) return;
-      target = t;
-      show(t);
-    };
-    const end = (commit) => {
-      ring.removeEventListener('pointermove', move);
-      ring.removeEventListener('pointerup', up);
-      ring.removeEventListener('pointercancel', cancel);
-      cell.classList.remove('drag');
-      this.dragging = false;
-      const now = parseFloat(a.temperature);
-      if (commit && target != null && !(Math.abs(now - target) < 0.01)) {
-        this.targets[id] = { v: target, until: Date.now() + 5e3 };
-        this.call('climate', 'set_temperature', { entity_id: id, temperature: target });
-      }
-      this.sigs.climate = null;
-      this.refresh();
-    };
-    const up = () => end(true);
-    const cancel = () => end(false);
-    ring.addEventListener('pointermove', move);
-    ring.addEventListener('pointerup', up);
-    ring.addEventListener('pointercancel', cancel);
+    dragDial(ev, ring, this.targets, ring.dataset.e, {
+      dot: ring.ownerSVGElement.querySelector('.mk'),
+      lock: (active) => {
+        this.dragging = active;
+        if (!active) this.sigs.climate = null;
+      },
+    });
   }
 }
 

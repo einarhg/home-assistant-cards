@@ -11,9 +11,10 @@
 // Built on BaseCard (clicks on data-a, service calls, toast). Each part (header, each room, the sheet)
 // redraws on its own when what it shows changes, and nothing redraws while a slider is dragged.
 
+import { bindHold } from '../../shared/hold.js';
 import { BaseCard, defineCard } from '../../shared/base-card.js';
 import { attrOf, openMoreInfo, stateObj, stateOf } from '../../shared/ha.js';
-import { dragLevel } from '../../shared/level-bar.js';
+import { dragBrightness, dragLevel } from '../../shared/level-bar.js';
 import { hasColorTemp, isDimmable } from '../../shared/lights.js';
 import { skyGradient, skyPhase } from '../../shared/sky.js';
 import { DEFAULTS } from './config.js';
@@ -32,26 +33,21 @@ class LightsPanel extends BaseCard {
     this._allScenes = {}; // rooms showing all their scenes
   }
 
+  static defaults = DEFAULTS;
+
   setConfig(config) {
-    this.config = Object.assign({}, DEFAULTS, config || {});
     this._sigs = {};
     this._built = false;
-    if (this._hass) this.refresh();
+    super.setConfig(config);
   }
 
   getCardSize() {
     return 14;
   }
 
-  set hass(hass) {
-    this._hass = hass;
-    if (!this.config) return;
+  update(hass) {
     this._hass = withGroups(hass, this.config.rooms, this.config.split, this._groups);
     this.refresh();
-  }
-
-  get hass() {
-    return this._hass;
   }
 
   /** Service call; a made-up group ("fx:a,b") is sent as its lights. */
@@ -67,43 +63,27 @@ class LightsPanel extends BaseCard {
   _build() {
     const root = this.shadowRoot;
     root.innerHTML = `<style>${CSS}</style><div class="bg"></div><div class="shade"></div><div class="wrap"><div class="head" id="s-head"></div><div class="rooms" id="s-rooms">${this.config.rooms.map((r, i) => `<div class="card room" id="r-${i}"></div>`).join('')}</div></div><div id="s-sheet"></div><div class="toast"></div>`;
-    // the click that ends holding a tile is not a tap (BaseCard's click listener comes after this one)
-    root.addEventListener(
-      'click',
-      (ev) => {
-        if (this._lp) {
-          this._lp = false;
-          ev.stopPropagation();
-        }
-      },
-      true,
-    );
+    this._built = true;
+    if (this._wired) return;
+    this._wired = true;
+    bindHold(root, '.lt', (tile) => this._open(tile.dataset.e), { ignore: '.tb,[data-lv]' });
     root.addEventListener('change', (ev) => {
       const el = ev.target;
       if (!el) return;
       if (el.dataset && el.dataset.fx) this.call('light', 'turn_on', { entity_id: el.dataset.fx, effect: el.value });
     });
     root.addEventListener('pointerdown', (ev) => {
-      this._lp = false;
       const el = ev.target;
       const bar = el && el.closest ? el.closest('[data-lv]') : null;
       if (bar) {
+        clearTimeout(this._dt);
         this._drag = true;
         this._dragBar(bar, ev);
         return;
       }
-      // hold a light tile (not its tune button) for its adjust sheet
-      const tile = el && el.closest ? el.closest('.lt') : null;
-      if (!tile || (el.closest && el.closest('.tb'))) return;
-      clearTimeout(this._lpt);
-      this._lpt = setTimeout(() => {
-        this._lp = true;
-        this._open(tile.dataset.e);
-      }, 550);
     });
     // after letting go of a slider the page may redraw again
     const released = () => {
-      clearTimeout(this._lpt);
       if (!this._drag) return;
       clearTimeout(this._dt);
       this._dt = setTimeout(() => {
@@ -113,8 +93,6 @@ class LightsPanel extends BaseCard {
     };
     root.addEventListener('pointerup', released);
     root.addEventListener('pointercancel', released);
-    root.addEventListener('pointerleave', () => clearTimeout(this._lpt));
-    this._built = true;
   }
 
   /**
@@ -125,6 +103,10 @@ class LightsPanel extends BaseCard {
     ev.preventDefault();
     const kind = bar.dataset.lv;
     const id = bar.dataset.e;
+    if (kind === 'bri') {
+      dragBrightness(bar, ev, this, id, { finish: () => { this._sigs = {}; } });
+      return;
+    }
     const num = (k, d) => (bar.dataset[k] != null ? +bar.dataset[k] : d);
     const value = bar.querySelector('.lvb-v');
     dragLevel(bar, ev, {
@@ -132,15 +114,11 @@ class LightsPanel extends BaseCard {
       hi: num('hi', 100),
       step: num('step', 1),
       onMove: (v) => {
-        if (kind === 'bri') bar.classList.toggle('on', v >= 2);
-        if (value) value.textContent = kind === 'bri' ? (v >= 2 ? `${v}%` : 'Off') : kind === 'ctk' ? `${v}K` : '';
+        if (value) value.textContent = kind === 'ctk' ? v + 'K' : '';
       },
       onEnd: (v) => {
         if (v == null) return;
-        if (kind === 'bri') {
-          if (v < 2) this.call('light', 'turn_off', { entity_id: id });
-          else this.call('light', 'turn_on', { entity_id: id, brightness_pct: v });
-        } else if (kind === 'ctk') this.call('light', 'turn_on', { entity_id: id, color_temp_kelvin: v });
+        if (kind === 'ctk') this.call('light', 'turn_on', { entity_id: id, color_temp_kelvin: v });
         else if (kind === 'hue') this.call('light', 'turn_on', { entity_id: id, hs_color: [v, 100] });
         this._sigs = {};
       },

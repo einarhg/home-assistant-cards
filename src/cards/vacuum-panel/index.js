@@ -12,13 +12,15 @@ import { attrOf, openMoreInfo, stateOf } from '../../shared/ha.js';
 import { Pending } from '../../shared/pending.js';
 import { skyPhase } from '../../shared/sky.js';
 import { esc } from '../../shared/text.js';
-import { MOP_PHASE } from '../../shared/vacuum.js';
+import { MOP_PHASE, VacuumControl } from '../../shared/vacuum.js';
 import { DEFAULTS } from './config.js';
 import { readPart, readRobot } from './model.js';
 import { styles } from './styles.js';
 import * as view from './view.js';
 
 class VacuumPanel extends BaseCard {
+  vacuumControl = new VacuumControl(this);
+
   static defaults = DEFAULTS;
   static styles = styles;
 
@@ -26,7 +28,6 @@ class VacuumPanel extends BaseCard {
     super();
     this.pending = new Pending(); // options and switches just picked, until HA confirms them
     this.confirm = new ConfirmTap(() => this.redraw()); // Reset on a maintenance part needs two taps
-    this.busy = ''; // short status ("Starting…") shown for a few seconds after a button press
   }
 
   getCardSize() {
@@ -54,7 +55,7 @@ class VacuumPanel extends BaseCard {
       JSON.stringify(attrOf(hass, c.vacuum, 'vacuum.cleaning_progress')),
       this.pending.key(),
       this.confirm.armed,
-      this.busy,
+      this.vacuumControl.busy,
       skyPhase(attrOf(hass, c.sun, 'elevation')),
     ].join('|');
   }
@@ -69,7 +70,7 @@ class VacuumPanel extends BaseCard {
     return view.page({
       config: c,
       robot,
-      status: this.busy || robot.statusText,
+      status: this.vacuumControl.busy || robot.statusText,
       phase: skyPhase(attrOf(hass, c.sun, 'elevation')),
       mapUrl: this._mapSrc,
       chips: view.chips(robot, !!dnd && shown(dnd.entity) === 'on'),
@@ -109,24 +110,13 @@ class VacuumPanel extends BaseCard {
     const vacuum = c.vacuum;
     switch (d.a) {
       case 'go':
-        this.call('vacuum', 'start', { entity_id: vacuum });
-        this._showBusy('Starting…');
-        break;
       case 'home':
-        this.call('vacuum', 'return_to_base', { entity_id: vacuum });
-        this._showBusy('Heading home…');
-        break;
       case 'pause':
-        this.call('vacuum', 'pause', { entity_id: vacuum });
-        this._showBusy('Pausing…');
-        break;
       case 'resume':
-        this.call('vacuum', 'start', { entity_id: vacuum });
-        this._showBusy('Resuming…');
+        this.vacuumControl.run(d.a);
         break;
-      case 'kind': // start one kind of clean
-        this.call('button', 'press', { entity_id: d.e });
-        this._showBusy('Starting…');
+      case 'kind':
+        this.vacuumControl.run('go', { button: d.e });
         break;
       case 'locate':
         this.call('button', 'press', { entity_id: c.locate });
@@ -171,17 +161,6 @@ class VacuumPanel extends BaseCard {
       const [, siid, aiid] = reset.split(':');
       this.call('xiaomi_miot', 'call_action', { entity_id: this.config.vacuum, siid: +siid, aiid: +aiid, params: [] });
     } else this.call('button', 'press', { entity_id: reset });
-  }
-
-  /** Shows `text` as the status for a few seconds after a button press, until HA catches up. */
-  _showBusy(text) {
-    this.busy = text;
-    clearTimeout(this._busyTimer);
-    this._busyTimer = setTimeout(() => {
-      this.busy = '';
-      this.redraw();
-    }, 6000);
-    this.redraw();
   }
 
   _mapUrl() {

@@ -2,7 +2,7 @@
 # Entry sheet in the evening: door open, light on, motion.
 
 ## HTML
-<style>[styles.css.txt e6edecbd]</style>
+<style>[styles.css.txt 44413876]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -552,7 +552,7 @@
 <div class="spk paused" id="spk" data-act="spk" title="Speaker" style="left:45.161%;top:45.934%">
 <ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" id="spk-t">Play That Funky Music · Wild Cherry</span></div></div></div></div>
 <div class="side" id="rail">
-<div id="rc-mu" class="rc">
+<div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.emergency_2">
 <div class="pl-in">
 <div class="pl-top">
@@ -584,7 +584,7 @@
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path d="M3 6h13M3 12h9M3 18h9M21 15V6"></path>
 <circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div></div></div></div>
-<div id="rc-wx" class="rc">
+<div id="rc-wx" class="card rc">
 <div class="wx-now" data-more="weather.forecast_home">
 <ha-icon icon="mdi:weather-night"></ha-icon>
 <div class="wx-t">-4°</div>
@@ -619,14 +619,14 @@
 <ha-icon icon="mdi:weather-rainy"></ha-icon><span class="wx-lo">2°</span><span class="wx-bar"><i style="left:71%;right:0%"></i></span><span class="wx-hi">4°</span></div>
 <div class="wx-d"><span>Mon</span>
 <ha-icon icon="mdi:weather-sunny"></ha-icon><span class="wx-lo">0°</span><span class="wx-bar"><i style="left:57%;right:43%"></i></span><span class="wx-hi">0°</span></div></div></div>
-<div id="rc-vac" class="rc">
-<button class="rc-vb" data-vac="all" aria-label="Clean everywhere"><span class="rc-vi">
+<div id="rc-vac" class="card rc">
+<button class="pb rc-vb" data-vac="all" aria-label="Clean everywhere"><span class="rc-vi">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">Vacuum everywhere</span><span class="rc-vs">Going home · 31%</span></span>
 <ha-icon class="rc-vc" icon="mdi:play"></ha-icon></button></div>
-<div id="rc-li" class="rc grow">
+<div id="rc-li" class="card rc grow">
 <div class="rc-hd">
 <div class="rc-h">Lights <span class="rc-s">· 11 on</span></div>
-<button class="rc-btn sm" data-aoff="">All off</button></div>
+<button class="pill sm" data-aoff="">All off</button></div>
 <div class="rc-lg">
 <div class="rc-lr on" data-rl="0" style="--lc:255,161,40;--lp:50%" role="button" aria-label="Kitchen lights"><b></b><span class="rc-li">
 <ha-icon icon="mdi:silverware-fork-knife"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Kitchen</span><span class="rc-lf">
@@ -688,7 +688,7 @@
 <ha-icon icon="mdi:string-lights"></ha-icon></button>
 <button class="rc-fx on" data-rfx="8:1" style="--fc:255,200,97" title="Christmas" aria-label="Christmas off">
 <ha-icon icon="mdi:pine-tree"></ha-icon></button></span></span><span class="rc-lp">100%</span></div></div></div></div></div></div>
-<div class="banner">
+<div class="smoke banner">
 <ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>
 <div class="sheet open" id="sheet" style="top: calc(var(--u)*14.8); bottom: calc(var(--u)*2.2); right: calc(var(--u)*2.2); left: auto; width: calc(var(--u)*50); height: auto; transform: none;">
 <div class="sh-head" id="sh-head">
@@ -710,24 +710,24 @@
 <div class="k">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon>Vacuum this room</div>
 <div class="btns">
-<button class="btn " data-act="cleanroom" data-id="7" data-n="Entry">Clean</button></div></div></div>
+<button class="pill " data-act="cleanroom" data-id="7" data-n="Entry">Clean</button></div></div></div>
 <div class="sec">
 <div class="h">Scenes</div>
 <div class="scn">
-<button data-act="scene" data-e="scene.entry_natural_light">Natural light</button>
-<button data-act="scene" data-e="scene.entry_relax">Relax</button></div></div>
+<button class="pill" data-act="scene" data-e="scene.entry_natural_light">Natural light</button>
+<button class="pill" data-act="scene" data-e="scene.entry_relax">Relax</button></div></div>
 <div class="sec">
 <div class="h">Door</div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:lock-open-variant"></ha-icon>Front door · Unlocked</div>
 <div class="btns">
-<button class="btn " data-act="svc" data-s="lock.lock" data-e="lock.aqara_smart_lock_u200_2">Lock</button>
-<button class="btn" data-act="more" data-e="lock.aqara_smart_lock_u200_2">More</button></div></div>
+<button class="pill " data-act="svc" data-s="lock.lock" data-e="lock.aqara_smart_lock_u200_2">Lock</button>
+<button class="pill" data-act="more" data-e="lock.aqara_smart_lock_u200_2">More</button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:door-open"></ha-icon>Door is open</div></div></div></div></div>
-<div class="wpop" id="wpop">
+<div class="ov wpop" id="wpop">
 <div class="wcol">
 <button class="x" data-act="wclose" aria-label="Close">
 <ha-icon icon="mdi:close"></ha-icon></button>
@@ -736,16 +736,16 @@
 
 ## Buttons
 [0] data-roff=3 "All off"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.entry"]}; toast "Entry lights off"; html 53271647
+  tap 1: call homeassistant.turn_off {"entity_id":["light.entry"]}; toast "Entry lights off"; html 4b8c0397
 [1] data-act=tg data-k=3-0 ""
-  tap 1: call light.turn_off {"entity_id":["light.entry"]}; html 7af526ea
+  tap 1: call light.turn_off {"entity_id":["light.entry"]}; html 301d8a7a
 [2] data-n=Entry data-act=cleanroom data-id=7 "Clean"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner","siid":2,"aiid":16,"params":["7"]}; toast "Vacuum heading to entry"; html 16fb8eb7
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner","siid":2,"aiid":16,"params":["7"]}; toast "Vacuum heading to entry"; html d33360a6
 [3] data-e=scene.entry_natural_light data-act=scene "Natural light"
-  tap 1: call scene.turn_on {"entity_id":"scene.entry_natural_light"}; toast "Natural light"; html 106abec4
+  tap 1: call scene.turn_on {"entity_id":"scene.entry_natural_light"}; toast "Natural light"; html b8a33194
 [4] data-e=scene.entry_relax data-act=scene "Relax"
-  tap 1: call scene.turn_on {"entity_id":"scene.entry_relax"}; toast "Relax"; html 6b497a77
+  tap 1: call scene.turn_on {"entity_id":"scene.entry_relax"}; toast "Relax"; html 8084f947
 [5] data-e=lock.aqara_smart_lock_u200_2 data-act=svc data-s=lock.lock "Lock"
-  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; html 7af526ea
+  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; html 301d8a7a
 [6] data-e=lock.aqara_smart_lock_u200_2 data-act=more "More"
-  tap 1: more-info lock.aqara_smart_lock_u200_2; html 7af526ea
+  tap 1: more-info lock.aqara_smart_lock_u200_2; html 301d8a7a

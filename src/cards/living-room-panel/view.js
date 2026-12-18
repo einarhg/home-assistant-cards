@@ -1,49 +1,14 @@
 // The two pages as HTML, from what model.js read. Taps are data-act attributes (index.js handles them).
 
-import { arcPath, polar } from '../../shared/dial.js';
+import { dialSvg } from '../../shared/dial.js';
 import { levelBarHtml } from '../../shared/level-bar.js';
-import { clamp, oneDecimal } from '../../shared/num.js';
 import { esc } from '../../shared/text.js';
 import { MODES } from './config.js';
-
-// The dial: 10–30 °C over 260° (from -130° to 130°), in a 200×200 box centred on 100,100.
-const DIAL_FROM = -130;
-const angleOf = (t) => DIAL_FROM + 260 * clamp((t - 10) / 20, 0, 1);
 
 const tapAttrs = (act) =>
   !act ? '' : `data-act="${act.act}"${act.ent ? ` data-ent="${esc(act.ent)}"` : ''}${act.path ? ` data-path="${act.path}"` : ''} style="cursor:pointer"`;
 
 const chip = (x) => `<div class="chip${x.cls ? ` ${x.cls}` : ''}" ${tapAttrs(x.act)}><ha-icon icon="${x.icon}"></ha-icon>${esc(x.text)}</div>`;
-
-/** The thermostat dial: track, warm arc up to the current temperature, ticks, target marker, numbers. */
-function dialSvg(t) {
-  let ticks = '';
-  for (let deg = 10; deg <= 30; deg += 2) {
-    const a = angleOf(deg);
-    const outer = polar(100, 100, 86, a);
-    const inner = polar(100, 100, deg % 10 === 0 ? 74 : 79, a);
-    ticks += `<line x1="${outer[0].toFixed(1)}" y1="${outer[1].toFixed(1)}" x2="${inner[0].toFixed(1)}" y2="${inner[1].toFixed(1)}" stroke="#fff" stroke-width="${deg % 10 === 0 ? 2 : 1}" opacity=".3"/>`;
-  }
-  let marker = '';
-  if (t.target != null) {
-    const p = polar(100, 100, 96, angleOf(t.target));
-    marker = `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="8" fill="#fff" stroke="${t.color}" stroke-width="4"/>`;
-  }
-  const arcEnd = t.current != null ? Math.max(angleOf(t.current), -129) : -129;
-  return [
-    '<svg viewBox="-12 -12 224 204" preserveAspectRatio="xMidYMid meet">',
-    t.heating ? `<circle class="halo th" cx="100" cy="100" r="92" fill="${t.color}" opacity=".25"/>` : '',
-    `<path d="${arcPath(100, 100, 96, DIAL_FROM, 130)}" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" opacity=".14"/>`,
-    t.current != null
-      ? `<path d="${arcPath(100, 100, 96, DIAL_FROM, arcEnd)}" fill="none" stroke="${t.color}" stroke-width="13" stroke-linecap="round" style="filter:drop-shadow(0 0 7px ${t.color})"/>`
-      : '',
-    ticks,
-    marker,
-    `<text x="100" y="112" text-anchor="middle" font-size="50" font-weight="200" fill="#fff">${t.current == null ? '–' : oneDecimal(t.current)}<tspan font-size="22" dy="-18">°</tspan></text>`,
-    `<text x="100" y="136" text-anchor="middle" font-size="15" fill="#fff" opacity=".75">${t.off ? 'OFF' : t.target != null ? `target ${oneDecimal(t.target)}°` : ''}</text>`,
-    '</svg>',
-  ].join('');
-}
 
 /** The light bulb button, lit in the light's colour. */
 function bulbSvg(l) {
@@ -82,7 +47,7 @@ export function homeHtml(h, c, css) {
     `<div class="bg" style="background:${h.background}"></div><div class="shade"></div><div class="glow" style="background:${glow}"></div>`,
     '<div class="root">',
     `<div class="head"><div><div class="h1 clk">${esc(h.clock.time)}</div><div class="h2 dt">${esc(h.clock.date)}</div></div><div class="chips">${h.chips.map(chip).join('')}</div></div>`,
-    `<div class="card therm"><div class="dial">${dialSvg(t)}</div><div class="ctl"><button class="rb" data-act="minus" aria-label="Lower"><ha-icon icon="mdi:minus"></ha-icon></button><div class="modes">${modes}</div><button class="rb" data-act="plus" aria-label="Raise"><ha-icon icon="mdi:plus"></ha-icon></button></div></div>`,
+    `<div class="card therm"><div class="dial">${dialSvg(t, c.climate, true)}</div><div class="ctl"><button class="rb" data-act="minus" aria-label="Lower"><ha-icon icon="mdi:minus"></ha-icon></button><div class="modes">${modes}</div><button class="rb" data-act="plus" aria-label="Raise"><ha-icon icon="mdi:plus"></ha-icon></button></div></div>`,
     `<div class="card light" style="--g:${l.on ? l.color : '#8a94ad'}"><div class="lrow"><button class="bulbbtn" data-act="light" aria-label="Toggle light">${bulbSvg(l)}</button><div class="lt" data-act="more" data-ent="${esc(c.light)}"><div class="lname">${esc(l.name)}</div><div class="lpct" id="lpct">${l.pct}<small>%</small></div></div></div>`,
     levelBarHtml({ level: l.on ? l.pct : 0, rgb: l.rgb, on: l.on, icon: 'mdi:brightness-6', name: 'Brightness', value: l.on ? `${l.pct}%` : 'Off', attrs: 'id="lsl"' }),
     `<div class="scenes">${scenes}</div></div>`,

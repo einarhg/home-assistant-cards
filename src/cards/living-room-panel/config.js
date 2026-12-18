@@ -10,7 +10,7 @@ const LIVING_ROOM = ROOMS.find((r) => r.name === 'Living room');
 export const DEFAULTS = {
   page: 'home',
   time_zone: 'Atlantic/Reykjavik',
-  climate: 'climate.living_room_thermostat',
+  climate: LIVING_ROOM.climate,
   hvac_modes: ['off', 'auto', 'heat'], // mode buttons, when the thermostat has them
   light: LIVING_ROOM.light,
   scenes: [

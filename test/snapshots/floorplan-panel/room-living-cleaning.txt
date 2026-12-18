@@ -2,7 +2,7 @@
 # Living room sheet while the vacuum cleans it: Return button.
 
 ## HTML
-<style>[styles.css.txt e6edecbd]</style>
+<style>[styles.css.txt 44413876]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -552,7 +552,7 @@
 <div class="spk on" id="spk" data-act="spk" title="Speaker" style="left:45.161%;top:45.934%">
 <ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" id="spk-t">Play That Funky Music · Wild Cherry</span></div></div></div></div>
 <div class="side" id="rail">
-<div id="rc-mu" class="rc">
+<div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.emergency_2">
 <div class="pl-in">
 <div class="pl-top">
@@ -585,7 +585,7 @@
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path d="M3 6h13M3 12h9M3 18h9M21 15V6"></path>
 <circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div></div></div></div>
-<div id="rc-wx" class="rc">
+<div id="rc-wx" class="card rc">
 <div class="wx-now" data-more="weather.forecast_home">
 <ha-icon icon="mdi:weather-sunny"></ha-icon>
 <div class="wx-t">1°</div>
@@ -620,14 +620,14 @@
 <ha-icon icon="mdi:weather-rainy"></ha-icon><span class="wx-lo">2°</span><span class="wx-bar"><i style="left:71%;right:0%"></i></span><span class="wx-hi">4°</span></div>
 <div class="wx-d"><span>Mon</span>
 <ha-icon icon="mdi:weather-sunny"></ha-icon><span class="wx-lo">0°</span><span class="wx-bar"><i style="left:57%;right:43%"></i></span><span class="wx-hi">0°</span></div></div></div>
-<div id="rc-vac" class="rc">
-<button class="rc-vb go" data-vac="home" aria-label="Send the vacuum home"><span class="rc-vi">
+<div id="rc-vac" class="card rc">
+<button class="pb rc-vb go" data-vac="home" aria-label="Send the vacuum home"><span class="rc-vi">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">Send vacuum home</span><span class="rc-vs">Vacuuming + mopping · 64%</span></span>
 <ha-icon class="rc-vc" icon="mdi:home-import-outline"></ha-icon></button></div>
-<div id="rc-li" class="rc grow">
+<div id="rc-li" class="card rc grow">
 <div class="rc-hd">
 <div class="rc-h">Lights <span class="rc-s">· 13 on</span></div>
-<button class="rc-btn sm" data-aoff="">All off</button></div>
+<button class="pill sm" data-aoff="">All off</button></div>
 <div class="rc-lg">
 <div class="rc-lr on" data-rl="0" style="--lc:255,161,40;--lp:50%" role="button" aria-label="Kitchen lights"><b></b><span class="rc-li">
 <ha-icon icon="mdi:silverware-fork-knife"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Kitchen</span><span class="rc-lf">
@@ -687,7 +687,7 @@
 <ha-icon icon="mdi:balcony"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Balcony</span><span class="rc-lf">
 <button class="rc-fx on" data-rfx="8:0" style="--fc:255,200,97" title="String lights" aria-label="String lights off">
 <ha-icon icon="mdi:string-lights"></ha-icon></button></span></span><span class="rc-lp">1%</span></div></div></div></div></div></div>
-<div class="banner">
+<div class="smoke banner">
 <ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>
 <div class="sheet open" id="sheet" style="top: calc(var(--u)*14.8); bottom: calc(var(--u)*2.2); right: calc(var(--u)*2.2); left: auto; width: calc(var(--u)*50); height: auto; transform: none;">
 <div class="sh-head" id="sh-head">
@@ -712,8 +712,8 @@
 <button class="rb" data-act="temp" data-d="1" aria-label="Higher">
 <ha-icon icon="mdi:plus"></ha-icon></button></div></div>
 <div class="btns" style="margin-top:calc(var(--u)*1.2)">
-<button class="btn hot" data-act="mode" data-m="heat">Heat</button>
-<button class="btn " data-act="mode" data-m="off">Off</button></div></div>
+<button class="pill warn" data-act="mode" data-m="heat">Heat</button>
+<button class="pill " data-act="mode" data-m="off">Off</button></div></div>
 <div class="sec">
 <div class="h">Lights
 <button class="h-off" data-roff="1">All off</button></div>
@@ -741,19 +741,19 @@
 <div class="k">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon>Cleaning here now</div>
 <div class="btns">
-<button class="btn on" data-act="vacreturn" data-id="8" data-n="Living room">Return</button></div></div></div>
+<button class="pill on" data-act="vacreturn" data-id="8" data-n="Living room">Return</button></div></div></div>
 <div class="sec">
 <div class="h">Scenes</div>
 <div class="scn">
-<button data-act="scene" data-e="scene.living_room_chill_2">Chill</button>
-<button data-act="scene" data-e="scene.living_room_concentrate">Concentrate</button>
-<button data-act="scene" data-e="scene.living_room_energize">Energize</button>
-<button data-act="scene" data-e="scene.living_room_natural_light">Natural light</button>
-<button data-act="scene" data-e="scene.living_room_nightlight">Nightlight</button>
-<button data-act="scene" data-e="scene.living_room_read">Read</button>
-<button data-act="scene" data-e="scene.living_room_relax">Relax</button>
-<button data-act="scene" data-e="scene.living_room_rest">Rest</button></div></div></div></div>
-<div class="wpop" id="wpop">
+<button class="pill" data-act="scene" data-e="scene.living_room_chill_2">Chill</button>
+<button class="pill" data-act="scene" data-e="scene.living_room_concentrate">Concentrate</button>
+<button class="pill" data-act="scene" data-e="scene.living_room_energize">Energize</button>
+<button class="pill" data-act="scene" data-e="scene.living_room_natural_light">Natural light</button>
+<button class="pill" data-act="scene" data-e="scene.living_room_nightlight">Nightlight</button>
+<button class="pill" data-act="scene" data-e="scene.living_room_read">Read</button>
+<button class="pill" data-act="scene" data-e="scene.living_room_relax">Relax</button>
+<button class="pill" data-act="scene" data-e="scene.living_room_rest">Rest</button></div></div></div></div>
+<div class="ov wpop" id="wpop">
 <div class="wcol">
 <button class="x" data-act="wclose" aria-label="Close">
 <ha-icon icon="mdi:close"></ha-icon></button>
@@ -762,4 +762,4 @@
 
 ## Buttons
 [0] data-n=Living room data-act=vacreturn data-id=8 "Return"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum going home"; html 586a41bf
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum going home"; html 88fb3995

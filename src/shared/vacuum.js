@@ -42,12 +42,49 @@ export function jobName(status, sweepMopType, mopPhaseOn) {
   return null;
 }
 
-/** Cleaning right now. Dock trips during a clean (mop wash, drying) don't count. */
-export const isCleaning = (hass, vacuumId, statusId) => {
-  const vac = stateOf(hass, vacuumId);
-  const status = String(stateOf(hass, statusId));
-  return vac === 'cleaning' || (/sweep|mopping|cleaning/i.test(status) && !/wash|dry/i.test(status));
+// Include short dock visits during a multi-stage clean. A standalone wash or dry isn't a clean.
+export const vacuumBusy = (vac, status) =>
+  vac === 'cleaning' || /multitask/i.test(status) || (/sweep|mop|clean/i.test(status) && !/wash|dry|return/i.test(status));
+
+export const isCleaning = (hass, vacuumId, statusId) => vacuumBusy(stateOf(hass, vacuumId), stateOf(hass, statusId));
+
+const commands = {
+  go: ['start', 'Starting…'],
+  resume: ['start', 'Resuming…'],
+  pause: ['pause', 'Pausing…'],
+  home: ['return_to_base', 'Heading home…'],
 };
+
+/** A short pending status while the robot responds. Room and area starts keep their HA targets. */
+export class VacuumControl {
+  constructor(card) {
+    this.card = card;
+    this.busy = '';
+  }
+
+  toggle(area) {
+    const { config: c, hass } = this.card;
+    const home = isCleaning(hass, c.vacuum, c.vacuum_status ?? c.status);
+    this.run(home ? 'home' : 'go', { area });
+  }
+
+  run(action, { area, room, button } = {}) {
+    const card = this.card;
+    const entity_id = card.config.vacuum;
+    const [service, label] = commands[action];
+    if (button) card.call('button', 'press', { entity_id: button });
+    else if (room != null) card.call('xiaomi_miot', 'call_action', { entity_id, siid: 2, aiid: 16, params: [String(room)] });
+    else if (area && service === 'start') card.call('vacuum', service, {}, { area_id: area });
+    else card.call('vacuum', service, { entity_id });
+    this.busy = label;
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      this.busy = '';
+      if (card.isConnected) card.redraw();
+    }, 6000);
+    card.redraw();
+  }
+}
 
 /** The robot's state for a small status line: cleaning, heading home, its colour, and its status as words. */
 export function readVacuum(hass, vacuumId, statusId) {

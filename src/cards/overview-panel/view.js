@@ -2,10 +2,10 @@
 // Controls carry data-a="<action>" (handled in index.js) and data-e="<entity>" where needed.
 
 import { attrOf, isMissing, numberOf, stateObj, stateOf } from '../../shared/ha.js';
-import { arcPath, polar, readThermostat } from '../../shared/dial.js';
+import { dialSvg, readThermostat } from '../../shared/dial.js';
 import { readRoom } from '../../shared/house.js';
 import { playerHtml } from '../../shared/music.js';
-import { clamp, oneDecimal } from '../../shared/num.js';
+import { oneDecimal } from '../../shared/num.js';
 import { u } from '../../shared/styles.js';
 import { cap, esc } from '../../shared/text.js';
 import { readVacuum, robotBody } from '../../shared/vacuum.js';
@@ -52,31 +52,15 @@ export function headSection(hass, c, x) {
   return `<div><div class="h1">${esc(clock.time)}</div><div class="h2">${esc(clock.date)}</div></div><div class="hsep"></div><div class="sum" data-a="info" data-e="${esc(c.weather)}"><div class="s1">${esc(greeting)}${firstName ? ', ' + esc(firstName) : ''}</div><div class="s2"><ha-icon icon="${weatherIcon(weather)}"></ha-icon>${Number.isFinite(temp) ? Math.round(temp) : '–'}° · ${esc(weatherName(weather))}${humidity != null ? ' · ' + Math.round(humidity) + '% humidity' : ''}</div></div> <div class="chips">${chips.join('')}</div>`;
 }
 
-// Dial ring: -130° to 130°, showing 10–30 °C.
-export const DIAL_FROM = -130;
-export const DIAL_TO = 130;
-export const dialAngle = (t) => DIAL_FROM + 260 * clamp((t - 10) / 20, 0, 1);
-
 /** One thermostat dial. `target` overrides the thermostat's target (one just set, not yet confirmed). */
 function dial(hass, room, target) {
-  const t = readThermostat(hass, room.entity);
-  if (target != null) t.target = target;
-  let ticks = '';
-  for (let deg = 10; deg <= 30; deg += 2) {
-    const a = dialAngle(deg);
-    const p1 = polar(100, 100, 86, a);
-    const p2 = polar(100, 100, deg % 10 == 0 ? 74 : 79, a);
-    ticks += `<line x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}" stroke="#fff" stroke-width="${deg % 10 == 0 ? 2.2 : 1.3}" opacity=".35"/>`;
-  }
-  const dot = polar(100, 100, 96, dialAngle(t.target ?? 10));
-  const end = t.current != null ? Math.max(dialAngle(t.current), -129) : -129;
-  const ring = arcPath(100, 100, 96, DIAL_FROM, DIAL_TO);
-  return `<div class="dc ${t.off ? 'off' : ''}"><div class="dn" data-a="info" data-e="${esc(room.entity)}">${esc(room.name)}</div><div class="dial"><svg viewBox="0 0 200 200"> ${t.heating ? `<circle class="halo" cx="100" cy="100" r="92" fill="${t.color}" opacity=".2"/>` : ''} <path d="${ring}" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" opacity=".14"/> ${t.current != null ? `<path d="${arcPath(100, 100, 96, DIAL_FROM, end)}" fill="none" stroke="${t.color}" stroke-width="13" stroke-linecap="round" style="filter:drop-shadow(0 0 6px ${t.color})"/>` : ''} ${ticks}${t.target != null ? `<circle class="mk" cx="${dot[0].toFixed(1)}" cy="${dot[1].toFixed(1)}" r="8" fill="#fff" stroke="${t.color}" stroke-width="4"/>` : ''} <text x="100" y="112" text-anchor="middle" font-size="46" font-weight="200" fill="#fff">${t.current == null ? '–' : oneDecimal(t.current)}<tspan font-size="20" dy="-17">°</tspan></text> <text class="tg" x="100" y="136" text-anchor="middle" font-size="15" fill="#fff" opacity=".75">${t.off ? 'OFF' : t.target != null ? 'target ' + oneDecimal(t.target) + '°' : ''}</text> <path class="hit" data-e="${esc(room.entity)}" d="${ring}" fill="none" stroke="transparent" stroke-width="36" stroke-linecap="round" pointer-events="stroke"/> </svg></div><div class="dctl"><button class="rb" data-a="tstep" data-e="${esc(room.entity)}" data-d="-1" aria-label="Lower">−</button><button class="rb" data-a="tstep" data-e="${esc(room.entity)}" data-d="1" aria-label="Raise">+</button></div></div>`;
+  const t = readThermostat(hass, room.entity, target);
+  return `<div class="dc ${t.off ? 'off' : ''}"><div class="dn" data-a="info" data-e="${esc(room.entity)}">${esc(room.name)}</div><div class="dial">${dialSvg(t, room.entity)}</div><div class="dctl"><button class="rb" data-a="tstep" data-e="${esc(room.entity)}" data-d="-1" aria-label="Lower">−</button><button class="rb" data-a="tstep" data-e="${esc(room.entity)}" data-d="1" aria-label="Raise">+</button></div></div>`;
 }
 
 /** Thermostat dials. `targets`: entity → target just set. */
 export const climateSection = (hass, c, targets) =>
-  `<div class="ttl"><span><ha-icon icon="mdi:thermostat"></ha-icon>Climate</span><span>drag a ring to set</span></div><div class="dials">${c.climates.map((room) => dial(hass, room, targets[room.entity] ? targets[room.entity].v : null)).join('')}</div>`;
+  `<div class="ttl"><span><ha-icon icon="mdi:thermostat"></ha-icon>Climate</span><span>drag a ring to set</span></div><div class="dials">${c.climates.map((room) => dial(hass, room, targets.get(room.entity))).join('')}</div>`;
 
 /** Room tiles: tap to toggle the light. */
 export function roomsSection(hass, c) {

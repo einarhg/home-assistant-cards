@@ -115,7 +115,6 @@ class WasherCard extends FancyCard {
           ? '<style>.lw{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:10px 12px;border-radius:16px;background:rgba(255,170,60,.16);border:1px solid rgba(255,190,100,.45)}.lw ha-icon{color:#ffb44d;flex:none}.lw .t{flex:1;min-width:0;font-size:13px;line-height:1.3}.lw .t b{display:block;font-size:14px}.lw button{flex:none;border:0;cursor:pointer;padding:8px 14px;border-radius:999px;background:#ffb44d;color:#1b1406;font-weight:700;font-size:13px;font-family:inherit}.lw button:active{transform:scale(.95)}</style>'
           : ''
       }`;
-    this.bindActions();
     const emptied = this.shadowRoot.querySelector('.lw button');
     if (emptied)
       emptied.addEventListener('click', (ev) => {
