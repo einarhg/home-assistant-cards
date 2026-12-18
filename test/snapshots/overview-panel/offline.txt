@@ -2,7 +2,7 @@
 # No entities at all.
 
 ## HTML
-<style>[styles.css.txt 5c801565]</style>
+<style>[styles.css.txt 89b5cf19]</style>
 <div class="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="wrap">

@@ -2,9 +2,9 @@
 // Taps are data-a attributes (index.js handles them).
 
 import { attrOf, stateObj, stateOf } from '../../shared/ha.js';
-import { WARM_WHITE, brightnessPct, hasColor, hasColorTemp, isDimmable, lightColor } from '../../shared/lights.js';
+import { HUE_SCALE, WARMTH_SCALE, levelBarHtml } from '../../shared/level-bar.js';
+import { WARM_RGB, WARM_WHITE, brightnessPct, hasColor, hasColorTemp, isDimmable, lightColor, lightRgb } from '../../shared/lights.js';
 import { clamp } from '../../shared/num.js';
-import { u } from '../../shared/styles.js';
 import { esc } from '../../shared/text.js';
 import { SCENE_ICONS, SWATCHES, WHITES } from './config.js';
 import { isOn } from './model.js';
@@ -47,6 +47,7 @@ export function roomHtml(hass, room, i, x) {
   const groupOn = isOn(hass, room.group);
   const on = lit.length > 0 || groupOn;
   const color = on ? lightColor(hass, groupOn ? room.group : lit[0]) : WARM_WHITE;
+  const rgb = on ? lightRgb(hass, groupOn ? room.group : lit[0]) : WARM_RGB;
   const pct = groupOn ? brightnessPct(hass, room.group) : lit.length ? Math.round(lit.reduce((sum, id) => sum + brightnessPct(hass, id), 0) / lit.length) : 0;
   const items = x.items;
   const scenes = x.scenes;
@@ -62,7 +63,7 @@ export function roomHtml(hass, room, i, x) {
     `<button class="rb" data-a="sheet" data-e="${esc(room.group)}" aria-label="Adjust room"><ha-icon icon="mdi:tune-variant"></ha-icon></button>`,
     `<button class="pw ${on ? 'on' : ''}" data-a="room" data-i="${i}" aria-label="Toggle room"><ha-icon icon="mdi:power"></ha-icon></button></div>`,
     isDimmable(hass, room.group)
-      ? `<div class="srow"><ha-icon icon="mdi:brightness-6"></ha-icon><input class="sl bri" type="range" min="0" max="100" step="1" value="${pct}" style="--p:${pct}%" data-e="${esc(room.group)}" aria-label="${esc(room.name)} brightness"><span class="v">${pct}%</span></div>`
+      ? levelBarHtml({ level: pct, rgb, on, icon: 'mdi:brightness-6', name: 'Brightness', label: `${room.name} brightness`, value: on ? `${pct}%` : 'Off', attrs: `data-lv="bri" data-e="${esc(room.group)}"` })
       : '',
     scenes.length
       ? `<div class="scn">${sceneList.map((s) => `<button class="pill sc" data-a="scene" data-e="${esc(s.id)}" data-n="${esc(s.nm)}" title="${esc(s.nm)}"><ha-icon icon="${SCENE_ICONS[s.k] || 'mdi:palette'}"></ha-icon><span>${esc(s.nm)}</span></button>`).join('')}${more}</div>`
@@ -94,20 +95,19 @@ export function sheetHtml(hass, id) {
   const effect = attrOf(hass, id, 'effect') || 'off';
   const groupIds = attrOf(hass, id, 'entity_id');
   const whites = WHITES.filter((w) => w[0] >= lo - 50 && w[0] <= hi + 50);
-  const gap = `style="margin-top:${u(1)}"`;
   return [
     `<div class="ov" data-a="close"><div class="sheet" style="--g:${lightColor(hass, id)}" data-a="noop">`,
     '<button class="x" data-a="close" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button>',
     `<div class="sh"><button class="pw ${on ? 'on' : ''}" data-a="lt" data-e="${esc(id)}" aria-label="Toggle"><ha-icon icon="mdi:power"></ha-icon></button>`,
     `<div class="rt" data-a="info" data-e="${esc(id)}"><b>${esc(st.attributes.friendly_name || id)}</b><span>${Array.isArray(groupIds) ? `${groupIds.length} lights · ` : ''}${on ? (isDimmable(hass, id) ? `${pct}%` : 'On') : 'Off'}</span></div></div>`,
     isDimmable(hass, id)
-      ? `<div class="lbl"><span>Brightness</span></div><div class="srow" ${gap}><ha-icon icon="mdi:brightness-6"></ha-icon><input class="sl bri" type="range" min="0" max="100" step="1" value="${pct}" style="--p:${pct}%" data-e="${esc(id)}" aria-label="Brightness"><span class="v">${pct}%</span></div>`
+      ? levelBarHtml({ level: on ? pct : 0, rgb: lightRgb(hass, id), on, icon: 'mdi:brightness-6', name: 'Brightness', value: on ? `${pct}%` : 'Off', attrs: `data-lv="bri" data-e="${esc(id)}"` })
       : '',
     hasColorTemp(hass, id)
-      ? `<div class="lbl"><span>Warmth</span><span>${lo}K – ${hi}K</span></div><div class="srow" ${gap}><ha-icon icon="mdi:thermometer"></ha-icon><input class="sl ct ctk" type="range" min="${lo}" max="${hi}" step="50" value="${kelvin}" data-e="${esc(id)}" aria-label="Colour temperature"><span class="v">${kelvin}K</span></div><div class="wb">${whites.map((w) => `<button style="background:${whiteColor(w[0])}" data-a="kel" data-e="${esc(id)}" data-k="${w[0]}">${w[1]}</button>`).join('')}</div>`
+      ? `${levelBarHtml({ level: ((kelvin - lo) / (hi - lo || 1)) * 100, scale: WARMTH_SCALE, icon: 'mdi:thermometer', name: 'Warmth', label: 'Colour temperature', note: `${lo}K – ${hi}K`, value: `${kelvin}K`, attrs: `data-lv="ctk" data-lo="${lo}" data-hi="${hi}" data-step="50" data-e="${esc(id)}"` })}<div class="wb">${whites.map((w) => `<button style="background:${whiteColor(w[0])}" data-a="kel" data-e="${esc(id)}" data-k="${w[0]}">${w[1]}</button>`).join('')}</div>`
       : '',
     hasColor(hass, id)
-      ? `<div class="lbl"><span>Colour</span></div><div class="srow" ${gap}><ha-icon icon="mdi:palette"></ha-icon><input class="sl hue" type="range" min="0" max="360" step="1" value="${hue}" data-e="${esc(id)}" aria-label="Hue"><span class="v"></span></div><div class="sw">${SWATCHES.map((c) => `<button class="swb" style="background:hsl(${c[0]},${c[1]}%,58%)" data-a="hs" data-e="${esc(id)}" data-h="${c[0]}" data-s="${c[1]}" aria-label="Colour"></button>`).join('')}</div>`
+      ? `${levelBarHtml({ level: (hue / 360) * 100, scale: HUE_SCALE, icon: 'mdi:palette', name: 'Colour', label: 'Hue', value: '', attrs: `data-lv="hue" data-lo="0" data-hi="360" data-e="${esc(id)}"` })}<div class="sw">${SWATCHES.map((c) => `<button class="swb" style="background:hsl(${c[0]},${c[1]}%,58%)" data-a="hs" data-e="${esc(id)}" data-h="${c[0]}" data-s="${c[1]}" aria-label="Colour"></button>`).join('')}</div>`
       : '',
     effects.length
       ? `<div class="lbl"><span>Effect</span></div><div class="selw"><select data-fx="${esc(id)}">${effects.map((e) => `<option value="${esc(e)}" ${e === effect ? 'selected' : ''}>${esc(e === 'off' ? 'None' : e.charAt(0).toUpperCase() + e.slice(1).replace(/_/g, ' '))}</option>`).join('')}</select><ha-icon icon="mdi:chevron-down"></ha-icon></div>`

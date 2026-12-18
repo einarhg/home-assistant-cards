@@ -2,7 +2,7 @@
 // unit); k(n) follows the plan, whose scale --k the card sets so the plan fits, so things drawn on the
 // map keep their size on it.
 
-import { levelBarCss } from '../../shared/level-bar.js';
+import { levelBarCss, levelBarRowCss } from '../../shared/level-bar.js';
 import { playerCss } from '../../shared/music.js';
 import { chipsCss, glassCss, headerCss, screenCss, u } from '../../shared/styles.js';
 
@@ -222,16 +222,9 @@ export const CSS = [
   `.tgt .val{width:${u(10)};text-align:center;font-size:${u(3.4)};font-variant-numeric:tabular-nums}`,
   `.rb{width:${u(6.4)};height:${u(6.4)};border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center}`,
   `.rb ha-icon{--mdc-icon-size:${u(3.2)}}`,
-  `.row{display:grid;grid-template-columns:${u(6.4)} ${u(14)} 1fr;align-items:center;gap:${u(1.4)};height:${u(7.4)}}`,
-  `.tg{width:${u(6.4)};height:${u(6.4)};border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);color:rgba(255,255,255,.6);transition:background .4s,color .4s,box-shadow .4s}`,
-  `.tg ha-icon{--mdc-icon-size:${u(3.2)}}`,
-  `.tg.on{background:rgba(var(--lc),.95);color:#1a1208;box-shadow:0 0 ${u(2.4)} rgba(var(--lc),.6)}`,
-  `.row .nm{font-size:${u(2.2)};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}`,
-  `.row .nm small{display:block;font-size:${u(1.7)};opacity:.55;font-variant-numeric:tabular-nums}`,
-  `.bar{position:relative;height:${u(5.4)};border-radius:${u(2.7)};background:rgba(255,255,255,.1);overflow:hidden;touch-action:none;cursor:pointer}`,
-  '.bar i{position:absolute;left:0;top:0;bottom:0;width:var(--p,0%);background:linear-gradient(90deg,rgba(var(--lc),.55),rgba(var(--lc),.95));border-radius:inherit;transition:width .25s}',
-  '.bar.drag i{transition:none}',
-  '.bar.off i{background:rgba(255,255,255,.12)}',
+  // light rows: the shared level bar, a little taller, its icon well the on/off button
+  levelBarRowCss,
+  `.sec .lvb{--lvb-h:${u(7.4)}}.sec .lvb+.lvb{margin-top:${u(0.8)}}`,
   `.scn{display:flex;flex-wrap:wrap;gap:${u(1)}}`,
   `.scn button{height:${u(5.2)};padding:0 ${u(1.8)};border-radius:${u(2.6)};background:rgba(255,255,255,.1);font-size:${u(1.9)};white-space:nowrap}`,
   '.scn button:active,.btn:active,.rb:active,.tg:active{transform:scale(.94)}',

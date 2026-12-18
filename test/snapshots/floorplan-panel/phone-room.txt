@@ -2,7 +2,7 @@
 # Phone with the bedroom sheet open.
 
 ## HTML
-<style>[styles.css.txt d83fc207]</style>
+<style>[styles.css.txt e6edecbd]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -717,26 +717,18 @@
 <div class="sec">
 <div class="h">Lights
 <button class="h-off" data-roff="6">All off</button></div>
-<div class="row" style="--lc:255,200,97">
-<button class="tg " data-act="tg" data-k="6-0" aria-label="Toggle Ceiling">
-<ha-icon icon="mdi:ceiling-light"></ha-icon></button>
-<div class="nm">Ceiling<small id="pc6-0">Off</small></div>
-<div class="bar off" data-bar="6-0" style="--p:0%"><i></i></div></div>
-<div class="row" style="--lc:255,200,97">
-<button class="tg " data-act="tg" data-k="6-1" aria-label="Toggle Wall">
-<ha-icon icon="mdi:wall-sconce-flat"></ha-icon></button>
-<div class="nm">Wall<small id="pc6-1">Off</small></div>
-<div class="bar off" data-bar="6-1" style="--p:0%"><i></i></div></div>
-<div class="row" style="--lc:255,167,87">
-<button class="tg on" data-act="tg" data-k="6-2" aria-label="Toggle Bed 1">
-<ha-icon icon="mdi:lamp"></ha-icon></button>
-<div class="nm">Bed 1<small id="pc6-2">78%</small></div>
-<div class="bar " data-bar="6-2" style="--p:78%"><i></i></div></div>
-<div class="row" style="--lc:255,206,166">
-<button class="tg on" data-act="tg" data-k="6-3" aria-label="Toggle Bed 2">
-<ha-icon icon="mdi:lamp"></ha-icon></button>
-<div class="nm">Bed 2<small id="pc6-3">16%</small></div>
-<div class="bar " data-bar="6-3" style="--p:16%"><i></i></div></div></div>
+<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Ceiling brightness" aria-valuenow="0" data-bar="6-0"><b></b>
+<button class="lvb-i tg" data-act="tg" data-k="6-0" aria-label="Toggle Ceiling">
+<ha-icon icon="mdi:ceiling-light"></ha-icon></button><span class="lvb-n">Ceiling</span><span class="lvb-v">Off</span></div>
+<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Wall brightness" aria-valuenow="0" data-bar="6-1"><b></b>
+<button class="lvb-i tg" data-act="tg" data-k="6-1" aria-label="Toggle Wall">
+<ha-icon icon="mdi:wall-sconce-flat"></ha-icon></button><span class="lvb-n">Wall</span><span class="lvb-v">Off</span></div>
+<div class="lvb on" style="--lc:255,167,87;--lp:78%" role="slider" aria-label="Bed 1 brightness" aria-valuenow="78" data-bar="6-2"><b></b>
+<button class="lvb-i tg" data-act="tg" data-k="6-2" aria-label="Toggle Bed 1">
+<ha-icon icon="mdi:lamp"></ha-icon></button><span class="lvb-n">Bed 1</span><span class="lvb-v">78%</span></div>
+<div class="lvb on" style="--lc:255,206,166;--lp:16%" role="slider" aria-label="Bed 2 brightness" aria-valuenow="16" data-bar="6-3"><b></b>
+<button class="lvb-i tg" data-act="tg" data-k="6-3" aria-label="Toggle Bed 2">
+<ha-icon icon="mdi:lamp"></ha-icon></button><span class="lvb-n">Bed 2</span><span class="lvb-v">16%</span></div></div>
 <div class="sec">
 <div class="h">Clean this room</div>
 <div class="kv">

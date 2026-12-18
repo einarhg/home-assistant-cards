@@ -1,6 +1,7 @@
 // The two pages as HTML, from what model.js read. Taps are data-act attributes (index.js handles them).
 
 import { arcPath, polar } from '../../shared/dial.js';
+import { levelBarHtml } from '../../shared/level-bar.js';
 import { clamp, oneDecimal } from '../../shared/num.js';
 import { esc } from '../../shared/text.js';
 import { MODES } from './config.js';
@@ -88,7 +89,8 @@ export function homeHtml(h, c, css, idle) {
     `<div class="head"><div><div class="h1 clk">${esc(h.clock.time)}</div><div class="h2 dt">${esc(h.clock.date)}</div></div><div class="chips">${h.chips.map(chip).join('')}</div></div>`,
     `<div class="card therm"><div class="dial">${dialSvg(t)}</div><div class="ctl"><button class="rb" data-act="minus" aria-label="Lower"><ha-icon icon="mdi:minus"></ha-icon></button><div class="modes">${modes}</div><button class="rb" data-act="plus" aria-label="Raise"><ha-icon icon="mdi:plus"></ha-icon></button></div></div>`,
     `<div class="card light" style="--g:${l.on ? l.color : '#8a94ad'}"><div class="lrow"><button class="bulbbtn" data-act="light" aria-label="Toggle light">${bulbSvg(l)}</button><div class="lt" data-act="more" data-ent="${esc(c.light)}"><div class="lname">${esc(l.name)}</div><div class="lpct" id="lpct">${l.pct}<small>%</small></div></div></div>`,
-    `<div id="lsl" class="lbar${l.on ? ' on' : ''}" style="--lc:${l.rgb};--lp:${l.on ? l.pct : 0}%" role="slider" aria-label="Brightness" aria-valuenow="${l.on ? l.pct : 0}"><b></b><span class="lb-i"><ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lb-n">Brightness</span><span class="lb-p">${l.on ? `${l.pct}%` : 'Off'}</span></div><div class="scenes">${scenes}</div></div>`,
+    levelBarHtml({ level: l.on ? l.pct : 0, rgb: l.rgb, on: l.on, icon: 'mdi:brightness-6', name: 'Brightness', value: l.on ? `${l.pct}%` : 'Off', attrs: 'id="lsl"' }),
+    `<div class="scenes">${scenes}</div></div>`,
     '<div class="act">',
     h.scooter ? `<button class="abtn ${h.scooter.on ? 'on' : ''}" data-act="scooter"><ha-icon icon="mdi:scooter-electric"></ha-icon><span>${esc(h.scooter.name)}</span></button>` : '',
     `<button class="abtn ${h.cleaning ? 'on' : ''}" data-act="cleanup"><ha-icon icon="${h.cleaning ? 'mdi:home-import-outline' : 'mdi:robot-vacuum'}"></ha-icon><span>${h.cleaning ? 'Stop & go home' : 'Start cleanup'}</span><small>${esc(h.vacuumText)}</small></button>`,

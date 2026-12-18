@@ -14,7 +14,7 @@
 // dial is being dragged.
 
 import { callService, navigate, openMoreInfo, stateOf } from '../../shared/ha.js';
-import { levelAt } from '../../shared/level-bar.js';
+import { dragLevel } from '../../shared/level-bar.js';
 import { defineMusicLibrary } from '../../shared/music-library.js';
 import { bindPlayer, playerHtml, tickPlayers } from '../../shared/music.js';
 import { clamp } from '../../shared/num.js';
@@ -281,59 +281,37 @@ class LivingRoomPanelCard extends HTMLElement {
       this._lock = false;
       this._sig = null;
     };
-    // The brightness bar (the Home Map's Lights row): press or drag along it to set the level, under 2 % is
-    // off. While dragging it sends at most 4 times a second, and the page isn't redrawn under the finger.
+    // The brightness bar (the shared level bar): press or drag along it, under 2 % is off. While dragging it
+    // sends at most 4 times a second, then the last level when let go; the page isn't redrawn under the finger.
     const bar = sr.querySelector('#lsl');
     if (bar) {
       let sent = 0;
-      let press = null;
-      const show = (pct) => {
-        bar.style.setProperty('--lp', `${pct}%`);
-        bar.classList.toggle('on', pct > 0);
-        bar.setAttribute('aria-valuenow', pct);
-        bar.querySelector('.lb-p').textContent = pct ? `${pct}%` : 'Off';
-        const label = sr.querySelector('#lpct');
-        if (label) label.innerHTML = `${pct}<small>%</small>`;
-      };
       const send = (pct, final) => {
         const now = Date.now();
         if (!final && now - sent < 250) return;
         sent = now;
-        if (pct <= 0) this._svc('light', 'turn_off', { entity_id: this._c.light });
+        if (pct < 2) this._svc('light', 'turn_off', { entity_id: this._c.light });
         else this._svc('light', 'turn_on', { entity_id: this._c.light, brightness_pct: pct });
-      };
-      const at = (ev) => {
-        const p = levelAt(bar, ev.clientX);
-        return p < 2 ? 0 : p;
       };
       bar.addEventListener('pointerdown', (ev) => {
         hold();
-        press = { id: ev.pointerId, p: at(ev) };
-        bar.classList.add('drag');
-        try {
-          bar.setPointerCapture(ev.pointerId);
-        } catch (err) {
-          /* the pointer is gone already */
-        }
-        show(press.p);
         ev.preventDefault();
+        let first = true;
+        dragLevel(bar, ev, {
+          onMove: (pct) => {
+            bar.classList.toggle('on', pct >= 2);
+            bar.querySelector('.lvb-v').textContent = pct >= 2 ? `${pct}%` : 'Off';
+            const label = sr.querySelector('#lpct');
+            if (label) label.innerHTML = `${pct < 2 ? 0 : pct}<small>%</small>`;
+            if (!first) send(pct, false);
+            first = false;
+          },
+          onEnd: (pct) => {
+            if (pct != null) send(pct, true);
+            setTimeout(release, 600);
+          },
+        });
       });
-      bar.addEventListener('pointermove', (ev) => {
-        if (!press || press.id !== ev.pointerId) return;
-        press.p = at(ev);
-        show(press.p);
-        send(press.p, false);
-      });
-      const end = (ev) => {
-        if (!press || press.id !== ev.pointerId) return;
-        const p = press.p;
-        press = null;
-        bar.classList.remove('drag');
-        if (ev.type === 'pointerup') send(p, true);
-        setTimeout(release, 600);
-      };
-      bar.addEventListener('pointerup', end);
-      bar.addEventListener('pointercancel', end);
     }
     // While the volume is dragged the page is not redrawn (the shared player sends it when let go).
     const volume = sr.querySelector('.pl-v');

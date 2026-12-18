@@ -169,18 +169,21 @@ export default {
       name: 'music-playing',
       about: 'Music page: playing, with cover art and a position.',
       config: MUSIC,
+      actions: [], // no brightness bar on the music page
       states: at(playing('playing')),
     },
     {
       name: 'music-idle',
       about: 'Music page: idle (the real state): the "Choose music" button shows.',
       config: MUSIC,
+      actions: [], // no brightness bar on the music page
       states: base,
     },
     {
       name: 'music-off',
       about: 'Music page: speaker off and muted, no picture.',
       config: MUSIC,
+      actions: [], // no brightness bar on the music page
       states: at({ [PLAYER]: s('off', { volume_level: 0.35, is_volume_muted: true, friendly_name: 'Emergency' }) }),
     },
     {
@@ -188,6 +191,7 @@ export default {
       about: 'Music page in portrait.',
       viewport: 'phone',
       config: MUSIC,
+      actions: [], // no brightness bar on the music page
       states: at(playing('paused')),
     },
   ],

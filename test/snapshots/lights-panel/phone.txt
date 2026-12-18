@@ -2,7 +2,7 @@
 # Phone (portrait).
 
 ## HTML
-<style>[styles.css.txt aafa0623]</style>
+<style>[styles.css.txt 17807f82]</style>
 <div class="bg" style="background: linear-gradient(rgb(20, 27, 61), rgb(106, 58, 98));"></div>
 <div class="shade"></div>
 <div class="wrap">
@@ -29,9 +29,8 @@
 <ha-icon icon="mdi:tune-variant"></ha-icon></button>
 <button class="pw on" data-a="room" data-i="0" aria-label="Toggle room">
 <ha-icon icon="mdi:power"></ha-icon></button></div>
-<div class="srow">
-<ha-icon icon="mdi:brightness-6"></ha-icon>
-<input class="sl bri" type="range" min="0" max="100" step="1" value="51" style="--p:51%" data-e="light.living_room" aria-label="Living room brightness"><span class="v">51%</span></div>
+<div class="lvb on" style="--lc:255,182,74;--lp:51%" role="slider" aria-label="Living room brightness" aria-valuenow="51" data-lv="bri" data-e="light.living_room"><b></b><span class="lvb-i">
+<ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lvb-n">Brightness</span><span class="lvb-v">51%</span></div>
 <div class="scn">
 <button class="pill sc" data-a="scene" data-e="scene.living_room_energize" data-n="Energize" title="Energize">
 <ha-icon icon="mdi:lightning-bolt"></ha-icon><span>Energize</span></button>
@@ -111,9 +110,8 @@
 <ha-icon icon="mdi:tune-variant"></ha-icon></button>
 <button class="pw on" data-a="room" data-i="1" aria-label="Toggle room">
 <ha-icon icon="mdi:power"></ha-icon></button></div>
-<div class="srow">
-<ha-icon icon="mdi:brightness-6"></ha-icon>
-<input class="sl bri" type="range" min="0" max="100" step="1" value="100" style="--p:100%" data-e="light.kitchen" aria-label="Kitchen brightness"><span class="v">100%</span></div>
+<div class="lvb on" style="--lc:255,209,171;--lp:100%" role="slider" aria-label="Kitchen brightness" aria-valuenow="100" data-lv="bri" data-e="light.kitchen"><b></b><span class="lvb-i">
+<ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lvb-n">Brightness</span><span class="lvb-v">100%</span></div>
 <div class="scn">
 <button class="pill sc" data-a="scene" data-e="scene.kitchen_energize" data-n="Energize" title="Energize">
 <ha-icon icon="mdi:lightning-bolt"></ha-icon><span>Energize</span></button>
@@ -153,9 +151,8 @@
 <ha-icon icon="mdi:tune-variant"></ha-icon></button>
 <button class="pw " data-a="room" data-i="2" aria-label="Toggle room">
 <ha-icon icon="mdi:power"></ha-icon></button></div>
-<div class="srow">
-<ha-icon icon="mdi:brightness-6"></ha-icon>
-<input class="sl bri" type="range" min="0" max="100" step="1" value="0" style="--p:0%" data-e="light.bedroom" aria-label="Bedroom brightness"><span class="v">0%</span></div>
+<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Bedroom brightness" aria-valuenow="0" data-lv="bri" data-e="light.bedroom"><b></b><span class="lvb-i">
+<ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lvb-n">Brightness</span><span class="lvb-v">Off</span></div>
 <div class="scn">
 <button class="pill sc" data-a="scene" data-e="scene.bedroom_chill" data-n="Chill" title="Chill">
 <ha-icon icon="mdi:coffee"></ha-icon><span>Chill</span></button></div>
@@ -201,9 +198,8 @@
 <ha-icon icon="mdi:tune-variant"></ha-icon></button>
 <button class="pw " data-a="room" data-i="3" aria-label="Toggle room">
 <ha-icon icon="mdi:power"></ha-icon></button></div>
-<div class="srow">
-<ha-icon icon="mdi:brightness-6"></ha-icon>
-<input class="sl bri" type="range" min="0" max="100" step="1" value="0" style="--p:0%" data-e="light.office" aria-label="Office brightness"><span class="v">0%</span></div>
+<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Office brightness" aria-valuenow="0" data-lv="bri" data-e="light.office"><b></b><span class="lvb-i">
+<ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lvb-n">Brightness</span><span class="lvb-v">Off</span></div>
 <div class="scn">
 <button class="pill sc" data-a="scene" data-e="scene.office_bright" data-n="Bright" title="Bright">
 <ha-icon icon="mdi:brightness-7"></ha-icon><span>Bright</span></button>
@@ -253,9 +249,8 @@
 <ha-icon icon="mdi:tune-variant"></ha-icon></button>
 <button class="pw " data-a="room" data-i="4" aria-label="Toggle room">
 <ha-icon icon="mdi:power"></ha-icon></button></div>
-<div class="srow">
-<ha-icon icon="mdi:brightness-6"></ha-icon>
-<input class="sl bri" type="range" min="0" max="100" step="1" value="0" style="--p:0%" data-e="light.bathroom" aria-label="Bathroom brightness"><span class="v">0%</span></div>
+<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Bathroom brightness" aria-valuenow="0" data-lv="bri" data-e="light.bathroom"><b></b><span class="lvb-i">
+<ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lvb-n">Brightness</span><span class="lvb-v">Off</span></div>
 <div class="scn">
 <button class="pill sc" data-a="scene" data-e="scene.bathroom_energize" data-n="Energize" title="Energize">
 <ha-icon icon="mdi:lightning-bolt"></ha-icon><span>Energize</span></button>
@@ -293,9 +288,8 @@
 <ha-icon icon="mdi:tune-variant"></ha-icon></button>
 <button class="pw " data-a="room" data-i="5" aria-label="Toggle room">
 <ha-icon icon="mdi:power"></ha-icon></button></div>
-<div class="srow">
-<ha-icon icon="mdi:brightness-6"></ha-icon>
-<input class="sl bri" type="range" min="0" max="100" step="1" value="0" style="--p:0%" data-e="light.entry" aria-label="Entry brightness"><span class="v">0%</span></div>
+<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Entry brightness" aria-valuenow="0" data-lv="bri" data-e="light.entry"><b></b><span class="lvb-i">
+<ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lvb-n">Brightness</span><span class="lvb-v">Off</span></div>
 <div class="scn">
 <button class="pill sc" data-a="scene" data-e="scene.entry_energize" data-n="Energize" title="Energize">
 <ha-icon icon="mdi:lightning-bolt"></ha-icon><span>Energize</span></button>

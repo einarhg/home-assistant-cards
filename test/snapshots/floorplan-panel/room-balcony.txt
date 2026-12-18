@@ -2,7 +2,7 @@
 # Balcony sheet: hot tub, string lights, Christmas light.
 
 ## HTML
-<style>[styles.css.txt d83fc207]</style>
+<style>[styles.css.txt e6edecbd]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -699,11 +699,9 @@
 <div class="sec">
 <div class="h">Lights
 <button class="h-off" data-roff="8">All off</button></div>
-<div class="row" style="--lc:255,200,97">
-<button class="tg on" data-act="tg" data-k="8-0" aria-label="Toggle String lights">
-<ha-icon icon="mdi:string-lights"></ha-icon></button>
-<div class="nm">String lights<small id="pc8-0">1%</small></div>
-<div class="bar " data-bar="8-0" style="--p:1%"><i></i></div></div></div>
+<div class="lvb on" style="--lc:255,200,97;--lp:1%" role="slider" aria-label="String lights brightness" aria-valuenow="1" data-bar="8-0"><b></b>
+<button class="lvb-i tg" data-act="tg" data-k="8-0" aria-label="Toggle String lights">
+<ha-icon icon="mdi:string-lights"></ha-icon></button><span class="lvb-n">String lights</span><span class="lvb-v">1%</span></div></div>
 <div class="sec">
 <div class="h">Outside</div>
 <div class="kv">
@@ -720,8 +718,8 @@
 
 ## Buttons
 [0] data-roff=8 "All off"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.outdoor_stringlight"]}; toast "Balcony lights off"; html 686a28ff
+  tap 1: call homeassistant.turn_off {"entity_id":["light.outdoor_stringlight"]}; toast "Balcony lights off"; html 755c85ba
 [1] data-act=tg data-k=8-0 ""
-  tap 1: call light.turn_off {"entity_id":["light.outdoor_stringlight"]}; html f5c707be
+  tap 1: call light.turn_off {"entity_id":["light.outdoor_stringlight"]}; html bca7f8bd
 [2] data-e=switch.hot_tub data-act=more "On"
-  tap 1: more-info switch.hot_tub; html f5c707be
+  tap 1: more-info switch.hot_tub; html bca7f8bd

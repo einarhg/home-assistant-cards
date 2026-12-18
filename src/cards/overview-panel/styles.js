@@ -1,6 +1,6 @@
 import {
   actionButtonCss, animationsCss, barCss, cardCss, chipsCss, headerCss, labelCss, listCss, pageCss, pillCss, portraitUnitCss, primaryButtonCss,
-  roundButtonCss, selectCss, sliderCss, smokeCss, textCss, toastCss, toneCss, u,
+  roundButtonCss, selectCss, smokeCss, textCss, toastCss, toneCss, u,
 } from '../../shared/styles.js';
 import { playerCss } from '../../shared/music.js';
 import { roamKeyframes, robotMotionCss } from '../../shared/vacuum.js';
@@ -126,7 +126,6 @@ export const styles =
   roundButtonCss +
   actionButtonCss +
   primaryButtonCss +
-  sliderCss +
   barCss +
   selectCss +
   listCss +

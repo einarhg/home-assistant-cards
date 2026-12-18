@@ -2,7 +2,7 @@
 # Golden hour: washer running (45 min left), vacuum cleaning, music playing, door locked, goodnight running.
 
 ## HTML
-<style>[styles.css.txt feb87479]</style>
+<style>[styles.css.txt d5f35f76]</style>
 <div class="bg" style="background:linear-gradient(180deg,#2a2f66,#b86a52)"></div>
 <div class="shade"></div>
 <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,182,74,.26),rgba(0,0,0,0) 62%)"></div>
@@ -62,8 +62,8 @@
 <div class="lt" data-act="more" data-ent="light.living_room">
 <div class="lname">Living room</div>
 <div class="lpct" id="lpct">50<small>%</small></div></div></div>
-<div id="lsl" class="lbar on" style="--lc:255,182,74;--lp:50%" role="slider" aria-label="Brightness" aria-valuenow="50"><b></b><span class="lb-i">
-<ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lb-n">Brightness</span><span class="lb-p">50%</span></div>
+<div class="lvb on" style="--lc:255,182,74;--lp:50%" role="slider" aria-label="Brightness" aria-valuenow="50" id="lsl"><b></b><span class="lvb-i">
+<ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lvb-n">Brightness</span><span class="lvb-v">50%</span></div>
 <div class="scenes">
 <button class="pill scn" data-act="scene" data-ent="scene.living_room_chill_2">
 <ha-icon icon="mdi:ceiling-light-multiple-outline"></ha-icon>Chill</button>
@@ -93,10 +93,10 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.laundry_room_siemens_washer_operation_state "Washing · 45 min"
-  tap 1: more-info sensor.laundry_room_siemens_washer_operation_state; html ce5c41e8
+  tap 1: more-info sensor.laundry_room_siemens_washer_operation_state; html 8a19914d
 [1] data-act=lock "Door locked"
-  tap 1: call lock.unlock {"entity_id":"lock.aqara_smart_lock_u200_2"}; html ce5c41e8
+  tap 1: call lock.unlock {"entity_id":"lock.aqara_smart_lock_u200_2"}; html 8a19914d
 [2] data-act=nav data-path=music "Play That Funky Music"
-  tap 1: navigate /harness.html/music; html ce5c41e8
+  tap 1: navigate /harness.html/music; html 8a19914d
 [3] data-act=cleanup "Stop & go homeSweeping"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; html ce5c41e8
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; html 8a19914d

@@ -2,7 +2,7 @@
 # Clear night with the moon up: front door open, washer done and laundry waiting, vacuum heading home, music paused, Christmas light on.
 
 ## HTML
-<style>[styles.css.txt d83fc207]</style>
+<style>[styles.css.txt e6edecbd]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -706,7 +706,7 @@
 [1] data-room=7 "LaundryEmpty washer"
   tap 1: html 9313b1e5
 [2] data-room=8 "Balcony-2.3° · 43%"
-  tap 1: button class "rchip sel"; html 82b2f301
+  tap 1: button class "rchip sel"; html 98729592
 [3] data-more=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "Returning"
   tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html f96f1de8
 [4] data-pl=info "Paused · Living RoomPlay That Funky MusicWild Cherry · Wild Cherry"

@@ -127,7 +127,7 @@ export class MapPart {
         return;
       }
       const fx = up(ev.target, 'data-fx');
-      const bar = up(ev.target, 'data-bar');
+      const bar = !up(ev.target, 'data-k') && up(ev.target, 'data-bar'); // not its on/off button
       if (bar) card.sheet.dragBar(ev, bar);
       else if (fx) {
         this.heldDown = false;

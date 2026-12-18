@@ -242,18 +242,6 @@ export const segmentedCss = `
   .seg.dis{opacity:.4;pointer-events:none}
 `;
 
-/** Range slider (input.sl): filled to --p in --g (sky when not set), white knob; .thin for volume and the like. */
-export const sliderCss = `
-  .sl{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:${u(4.6)};margin:0;border:0;border-radius:${u(2.3)};outline:none;
-    background:linear-gradient(90deg,var(--g,${SKY}) 0%,var(--g,${SKY}) var(--p,0%),rgba(255,255,255,.12) var(--p,0%),rgba(255,255,255,.12) 100%)}
-  .sl::-webkit-slider-thumb{-webkit-appearance:none;width:${u(5.2)};height:${u(5.2)};border-radius:50%;background:#fff;box-shadow:0 0 ${u(1.4)} rgba(0,0,0,.45);border:0}
-  .sl::-moz-range-thumb{width:${u(5.2)};height:${u(5.2)};border-radius:50%;background:#fff;border:0}
-  .sl:disabled{opacity:.35}
-  .sl.thin{height:${u(1)}}
-  .sl.thin::-webkit-slider-thumb{width:${u(3.6)};height:${u(3.6)}}
-  .sl.thin::-moz-range-thumb{width:${u(3.6)};height:${u(3.6)}}
-`;
-
 /** Thin progress bar (.bar with an <i> filled to its width; colour on the <i>). */
 export const barCss = `
   .bar{height:${u(0.8)};border-radius:${u(0.4)};background:rgba(255,255,255,.12);overflow:hidden}

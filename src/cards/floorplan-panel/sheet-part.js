@@ -2,6 +2,7 @@
 // and its buttons: thermostat, light toggles and brightness bars, scenes, vacuum and other buttons.
 
 import { attrOf, openMoreInfo } from '../../shared/ha.js';
+import { dragLevel } from '../../shared/level-bar.js';
 import { clamp, oneDecimal } from '../../shared/num.js';
 import { u } from '../../shared/styles.js';
 import { sheetBodyHtml, sheetHeadHtml } from './sheet.js';
@@ -109,46 +110,30 @@ export class SheetPart {
     } else if (act === 'more') openMoreInfo(card, el.getAttribute('data-e'));
   }
 
-  /** Drag on a brightness bar; sets the light when let go (under 2 % = off). */
+  /** Press or drag along a light's level bar; sets the light when let go (under 2 % = off). */
   dragBar(ev, bar) {
     const card = this.card;
     const x = card.fixtureByKey(bar.getAttribute('data-bar'));
     if (!x) return;
     ev.preventDefault();
     this.dragging = true;
-    bar.classList.add('drag');
-    bar.classList.remove('off');
-    try {
-      bar.setPointerCapture(ev.pointerId);
-    } catch (e) {
-      /* the pointer is gone already */
-    }
-    const box = bar.getBoundingClientRect();
-    let pct = 0;
-    const label = card.shadowRoot.getElementById(`pc${x.key}`);
-    const show = (e) => {
-      pct = Math.round(100 * clamp((e.clientX - box.left) / box.width, 0, 1));
-      bar.style.setProperty('--p', `${pct}%`);
-      if (label) label.textContent = pct ? `${pct}%` : 'Off';
-    };
-    show(ev);
-    const move = (e) => show(e);
-    const end = () => {
-      bar.removeEventListener('pointermove', move);
-      bar.removeEventListener('pointerup', end);
-      bar.removeEventListener('pointercancel', end);
-      bar.classList.remove('drag');
-      const target = card.lightTarget(x.f);
-      const done = pct < 2 ? card.call('light', 'turn_off', { entity_id: target }) : card.call('light', 'turn_on', { entity_id: target, brightness_pct: pct });
-      Promise.resolve(done).then(() =>
-        setTimeout(() => {
-          this.dragging = false;
-          card.refresh();
-        }, 700),
-      );
-    };
-    bar.addEventListener('pointermove', move);
-    bar.addEventListener('pointerup', end);
-    bar.addEventListener('pointercancel', end);
+    const value = bar.querySelector('.lvb-v');
+    dragLevel(bar, ev, {
+      onMove: (pct) => {
+        bar.classList.toggle('on', pct >= 2);
+        if (value) value.textContent = pct >= 2 ? `${pct}%` : 'Off';
+      },
+      onEnd: (pct) => {
+        const target = card.lightTarget(x.f);
+        const done =
+          pct == null ? null : pct < 2 ? card.call('light', 'turn_off', { entity_id: target }) : card.call('light', 'turn_on', { entity_id: target, brightness_pct: pct });
+        Promise.resolve(done).then(() =>
+          setTimeout(() => {
+            this.dragging = false;
+            card.refresh();
+          }, 700),
+        );
+      },
+    });
   }
 }

@@ -2,7 +2,7 @@
 # Day: laundry waiting, lights off, thermostat off, lock jammed, vacuum washing its mop.
 
 ## HTML
-<style>[styles.css.txt feb87479]</style>
+<style>[styles.css.txt d5f35f76]</style>
 <div class="bg" style="background:linear-gradient(180deg,#1d3f72,#4a86c4)"></div>
 <div class="shade"></div>
 <div class="glow" style="background:none"></div>
@@ -60,8 +60,8 @@
 <div class="lt" data-act="more" data-ent="light.living_room">
 <div class="lname">Living room</div>
 <div class="lpct" id="lpct">0<small>%</small></div></div></div>
-<div id="lsl" class="lbar" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Brightness" aria-valuenow="0"><b></b><span class="lb-i">
-<ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lb-n">Brightness</span><span class="lb-p">Off</span></div>
+<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Brightness" aria-valuenow="0" id="lsl"><b></b><span class="lvb-i">
+<ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lvb-n">Brightness</span><span class="lvb-v">Off</span></div>
 <div class="scenes">
 <button class="pill scn" data-act="scene" data-ent="scene.living_room_chill_2">
 <ha-icon icon="mdi:ceiling-light-multiple-outline"></ha-icon>Chill</button>
@@ -93,12 +93,12 @@
 
 ## Buttons
 [0] data-act=laundry "Laundry waiting"
-  tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.laundry_waiting"}; html 4dd08be7
+  tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.laundry_waiting"}; html 76545e4e
 [1] data-act=lock "Lock jammed"
-  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; html 4dd08be7
+  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; html 76545e4e
 [2] data-act=more data-ent=light.living_room "Living room0%"
-  tap 1: more-info light.living_room; html 4dd08be7
+  tap 1: more-info light.living_room; html 76545e4e
 [3] data-act=cleanup "Start cleanupWashing"
-  tap 1: call vacuum.start {} target {"area_id":"living_room"}; html 4dd08be7
-[4] slide div.lbar "BrightnessOff"
-  tap 1: slid; call light.turn_on {"entity_id":"light.living_room","brightness_pct":50}; call light.turn_on {"entity_id":"light.living_room","brightness_pct":67}; button text "Brightness67%"; button class "lbar on"; html c3944bcd
+  tap 1: call vacuum.start {} target {"area_id":"living_room"}; html 76545e4e
+[4] slide div.lvb "BrightnessOff"
+  tap 1: slid; call light.turn_on {"entity_id":"light.living_room","brightness_pct":50}; call light.turn_on {"entity_id":"light.living_room","brightness_pct":67}; button text "Brightness67%"; button class "lvb on"; html 69236e54

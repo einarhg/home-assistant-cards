@@ -2,7 +2,7 @@
 # Every light off, daytime.
 
 ## HTML
-<style>[styles.css.txt aafa0623]</style>
+<style>[styles.css.txt 17807f82]</style>
 <div class="bg" style="background: linear-gradient(rgb(29, 63, 114), rgb(74, 134, 196));"></div>
 <div class="shade"></div>
 <div class="wrap">
@@ -29,9 +29,8 @@
 <ha-icon icon="mdi:tune-variant"></ha-icon></button>
 <button class="pw " data-a="room" data-i="0" aria-label="Toggle room">
 <ha-icon icon="mdi:power"></ha-icon></button></div>
-<div class="srow">
-<ha-icon icon="mdi:brightness-6"></ha-icon>
-<input class="sl bri" type="range" min="0" max="100" step="1" value="0" style="--p:0%" data-e="light.living_room" aria-label="Living room brightness"><span class="v">0%</span></div>
+<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Living room brightness" aria-valuenow="0" data-lv="bri" data-e="light.living_room"><b></b><span class="lvb-i">
+<ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lvb-n">Brightness</span><span class="lvb-v">Off</span></div>
 <div class="scn">
 <button class="pill sc" data-a="scene" data-e="scene.living_room_energize" data-n="Energize" title="Energize">
 <ha-icon icon="mdi:lightning-bolt"></ha-icon><span>Energize</span></button>
@@ -111,9 +110,8 @@
 <ha-icon icon="mdi:tune-variant"></ha-icon></button>
 <button class="pw " data-a="room" data-i="1" aria-label="Toggle room">
 <ha-icon icon="mdi:power"></ha-icon></button></div>
-<div class="srow">
-<ha-icon icon="mdi:brightness-6"></ha-icon>
-<input class="sl bri" type="range" min="0" max="100" step="1" value="0" style="--p:0%" data-e="light.kitchen" aria-label="Kitchen brightness"><span class="v">0%</span></div>
+<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Kitchen brightness" aria-valuenow="0" data-lv="bri" data-e="light.kitchen"><b></b><span class="lvb-i">
+<ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lvb-n">Brightness</span><span class="lvb-v">Off</span></div>
 <div class="scn">
 <button class="pill sc" data-a="scene" data-e="scene.kitchen_energize" data-n="Energize" title="Energize">
 <ha-icon icon="mdi:lightning-bolt"></ha-icon><span>Energize</span></button>
@@ -153,9 +151,8 @@
 <ha-icon icon="mdi:tune-variant"></ha-icon></button>
 <button class="pw " data-a="room" data-i="2" aria-label="Toggle room">
 <ha-icon icon="mdi:power"></ha-icon></button></div>
-<div class="srow">
-<ha-icon icon="mdi:brightness-6"></ha-icon>
-<input class="sl bri" type="range" min="0" max="100" step="1" value="0" style="--p:0%" data-e="light.bedroom" aria-label="Bedroom brightness"><span class="v">0%</span></div>
+<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Bedroom brightness" aria-valuenow="0" data-lv="bri" data-e="light.bedroom"><b></b><span class="lvb-i">
+<ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lvb-n">Brightness</span><span class="lvb-v">Off</span></div>
 <div class="scn">
 <button class="pill sc" data-a="scene" data-e="scene.bedroom_chill" data-n="Chill" title="Chill">
 <ha-icon icon="mdi:coffee"></ha-icon><span>Chill</span></button></div>
@@ -201,9 +198,8 @@
 <ha-icon icon="mdi:tune-variant"></ha-icon></button>
 <button class="pw " data-a="room" data-i="3" aria-label="Toggle room">
 <ha-icon icon="mdi:power"></ha-icon></button></div>
-<div class="srow">
-<ha-icon icon="mdi:brightness-6"></ha-icon>
-<input class="sl bri" type="range" min="0" max="100" step="1" value="0" style="--p:0%" data-e="light.office" aria-label="Office brightness"><span class="v">0%</span></div>
+<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Office brightness" aria-valuenow="0" data-lv="bri" data-e="light.office"><b></b><span class="lvb-i">
+<ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lvb-n">Brightness</span><span class="lvb-v">Off</span></div>
 <div class="scn">
 <button class="pill sc" data-a="scene" data-e="scene.office_bright" data-n="Bright" title="Bright">
 <ha-icon icon="mdi:brightness-7"></ha-icon><span>Bright</span></button>
@@ -253,9 +249,8 @@
 <ha-icon icon="mdi:tune-variant"></ha-icon></button>
 <button class="pw " data-a="room" data-i="4" aria-label="Toggle room">
 <ha-icon icon="mdi:power"></ha-icon></button></div>
-<div class="srow">
-<ha-icon icon="mdi:brightness-6"></ha-icon>
-<input class="sl bri" type="range" min="0" max="100" step="1" value="0" style="--p:0%" data-e="light.bathroom" aria-label="Bathroom brightness"><span class="v">0%</span></div>
+<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Bathroom brightness" aria-valuenow="0" data-lv="bri" data-e="light.bathroom"><b></b><span class="lvb-i">
+<ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lvb-n">Brightness</span><span class="lvb-v">Off</span></div>
 <div class="scn">
 <button class="pill sc" data-a="scene" data-e="scene.bathroom_energize" data-n="Energize" title="Energize">
 <ha-icon icon="mdi:lightning-bolt"></ha-icon><span>Energize</span></button>
@@ -293,9 +288,8 @@
 <ha-icon icon="mdi:tune-variant"></ha-icon></button>
 <button class="pw " data-a="room" data-i="5" aria-label="Toggle room">
 <ha-icon icon="mdi:power"></ha-icon></button></div>
-<div class="srow">
-<ha-icon icon="mdi:brightness-6"></ha-icon>
-<input class="sl bri" type="range" min="0" max="100" step="1" value="0" style="--p:0%" data-e="light.entry" aria-label="Entry brightness"><span class="v">0%</span></div>
+<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Entry brightness" aria-valuenow="0" data-lv="bri" data-e="light.entry"><b></b><span class="lvb-i">
+<ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lvb-n">Brightness</span><span class="lvb-v">Off</span></div>
 <div class="scn">
 <button class="pill sc" data-a="scene" data-e="scene.entry_energize" data-n="Energize" title="Energize">
 <ha-icon icon="mdi:lightning-bolt"></ha-icon><span>Energize</span></button>
@@ -323,26 +317,30 @@
 
 ## Buttons
 [0] data-a=sheet data-e=light.living_room "Living room7 lights · off"
-  tap 1: html 98f9de25
+  tap 1: html b3861e26
 [1] data-a=lt data-e=light.hue_color_lamp_3 "Floor lampOff"
-  tap 1: call light.toggle {"entity_id":"light.hue_color_lamp_3"}; html c284fa4b
+  tap 1: call light.toggle {"entity_id":"light.hue_color_lamp_3"}; html c0d5dcb1
 [2] data-a=lt data-e=fx:light.hue_filament_bulb_1,light.hue_filament_bulb_2,light.hue_filament_bulb_3 "Globe3 bulbs · Off"
-  tap 1: call light.turn_on {"entity_id":["light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3"]}; html c284fa4b
+  tap 1: call light.turn_on {"entity_id":["light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3"]}; html c0d5dcb1
 [3] data-a=lt data-e=light.hallway "Hallway3 bulbs · Off"
-  tap 1: call light.toggle {"entity_id":"light.hallway"}; html c284fa4b
+  tap 1: call light.toggle {"entity_id":"light.hallway"}; html c0d5dcb1
 [4] data-a=lt data-e=light.lava_lamp "Lava lampOff"
-  tap 1: call light.toggle {"entity_id":"light.lava_lamp"}; html c284fa4b
+  tap 1: call light.toggle {"entity_id":"light.lava_lamp"}; html c0d5dcb1
 [5] data-a=lt data-e=fx:light.extended_color_light_6,light.extended_color_light_8,light.extended_color_light_5,light.extended_color_light_7 "Quad4 bulbs · Off"
-  tap 1: call light.turn_on {"entity_id":["light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7"]}; html c284fa4b
+  tap 1: call light.turn_on {"entity_id":["light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7"]}; html c0d5dcb1
 [6] data-a=lt data-e=fx:light.extended_color_light_5_2,light.extended_color_light_1_2,light.extended_color_light_6_2 "Tri3 bulbs · Off"
-  tap 1: call light.turn_on {"entity_id":["light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2"]}; html c284fa4b
+  tap 1: call light.turn_on {"entity_id":["light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2"]}; html c0d5dcb1
 [7] data-a=lt data-e=light.tv_backlight "TV backlightOff"
-  tap 1: call light.toggle {"entity_id":"light.tv_backlight"}; html c284fa4b
+  tap 1: call light.toggle {"entity_id":"light.tv_backlight"}; html c0d5dcb1
 [8] data-a=sheet data-e=light.kitchen "Kitchen2 lights · off"
-  tap 1: html e1cdd3b4
+  tap 1: html b6809e9f
 [9] data-a=lt data-e=fx:light.kitchen_kitchen_ceiling_1,light.kitchen_kitchen_ceiling_2,light.kitchen_kitchen_ceiling_3,light.kitchen_kitchen_ceiling_4 "Ceiling4 bulbs · Off"
-  tap 1: call light.turn_on {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4"]}; html c284fa4b
+  tap 1: call light.turn_on {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4"]}; html c0d5dcb1
 [10] data-a=lt data-e=fx:light.hue_color_lamp_1,light.hue_color_lamp_2 "Table2 bulbs · Off"
-  tap 1: call light.turn_on {"entity_id":["light.hue_color_lamp_1","light.hue_color_lamp_2"]}; html c284fa4b
+  tap 1: call light.turn_on {"entity_id":["light.hue_color_lamp_1","light.hue_color_lamp_2"]}; html c0d5dcb1
 [11] hold data-a=lt data-e=light.lava_lamp "Lava lampOff"
-  tap 1: held; html f882fc3a
+  tap 1: held; html d181315b
+[12] slide data-e=light.living_room data-lv=bri "BrightnessOff"
+  tap 1: slid; call light.turn_on {"entity_id":"light.living_room","brightness_pct":67}; button text "Brightness67%"; button class "lvb on"; html 16f51592
+[13] slide data-e=light.kitchen data-lv=bri "BrightnessOff"
+  tap 1: slid; call light.turn_on {"entity_id":"light.kitchen","brightness_pct":67}; button text "Brightness67%"; button class "lvb on"; html c0874662

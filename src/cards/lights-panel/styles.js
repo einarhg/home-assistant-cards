@@ -1,7 +1,8 @@
 // The lights panel's CSS: the shared house style, then its own parts (room cards, light tiles, the
 // adjust sheet's colour controls).
 
-import { cardCss, chipsCss, headerCss, labelCss, pageCss, pillCss, roundButtonCss, selectCss, sheetCss, sliderCss, toastCss, u } from '../../shared/styles.js';
+import { levelBarRowCss } from '../../shared/level-bar.js';
+import { cardCss, chipsCss, headerCss, labelCss, pageCss, pillCss, roundButtonCss, selectCss, sheetCss, toastCss, u } from '../../shared/styles.js';
 
 export const CSS = [
   pageCss({ maxWidth: 1600, controls: 'button,select' }),
@@ -11,7 +12,7 @@ export const CSS = [
   labelCss,
   pillCss,
   roundButtonCss,
-  sliderCss,
+  levelBarRowCss,
   selectCss,
   sheetCss,
   toastCss,
@@ -31,11 +32,8 @@ export const CSS = [
   `.pw ha-icon{--mdc-icon-size:${u(3.6)}}`,
   `.pw.on{background:var(--g);color:#1a1208;box-shadow:0 0 ${u(2.4)} color-mix(in srgb,var(--g) 60%,transparent)}`,
   '.pw:active{scale:.9}',
-  `.srow{display:flex;align-items:center;gap:${u(1.4)};margin-top:${u(1.8)}}`,
-  `.srow>ha-icon{opacity:.7;flex:none;--mdc-icon-size:${u(3.2)}}`,
-  `.srow .v{width:${u(8)};text-align:right;font-size:${u(2.1)};opacity:.8;flex:none;font-variant-numeric:tabular-nums}`,
-  '.sl.ct{background:linear-gradient(90deg,#ffa657,#ffe3c2 45%,#d6e6ff)}',
-  '.sl.hue{background:linear-gradient(90deg,hsl(0,90%,55%),hsl(60,90%,55%),hsl(120,90%,55%),hsl(180,90%,55%),hsl(240,90%,60%),hsl(300,90%,55%),hsl(360,90%,55%))}',
+  // brightness, warmth and colour: the shared level bar
+  `.room>.lvb{margin-top:${u(1.8)}}.sheet .lvb{margin-top:${u(1.6)}}`,
   `.scn{display:grid;grid-template-columns:repeat(auto-fill,minmax(${u(20)},1fr));gap:${u(0.8)};margin-top:${u(1.6)}}`,
   '.scn .pill{width:100%}',
   '.sc ha-icon{opacity:.8}',

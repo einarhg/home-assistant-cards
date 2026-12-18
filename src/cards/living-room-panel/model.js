@@ -65,13 +65,13 @@ function thermostat(hass, c, pending) {
   };
 }
 
-/** The room light: on, brightness 0–100, its colour (warm white when it has none; also as "r,g,b"), name. */
+/** The room light: on, brightness 0–100, its colour (warm white when it has none; also as [r, g, b]), name. */
 function light(hass, c) {
   return {
     on: stateOf(hass, c.light) === 'on',
     pct: brightnessPct(hass, c.light),
     color: lightColor(hass, c.light),
-    rgb: lightRgb(hass, c.light).join(','),
+    rgb: lightRgb(hass, c.light),
     name: attrOf(hass, c.light, 'friendly_name') || 'Living room',
   };
 }

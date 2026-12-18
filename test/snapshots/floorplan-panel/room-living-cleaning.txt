@@ -2,7 +2,7 @@
 # Living room sheet while the vacuum cleans it: Return button.
 
 ## HTML
-<style>[styles.css.txt d83fc207]</style>
+<style>[styles.css.txt e6edecbd]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -717,36 +717,24 @@
 <div class="sec">
 <div class="h">Lights
 <button class="h-off" data-roff="1">All off</button></div>
-<div class="row" style="--lc:255,189,86">
-<button class="tg on" data-act="tg" data-k="1-0" aria-label="Toggle Ceiling">
-<ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></button>
-<div class="nm">Ceiling<small id="pc1-0">54%</small></div>
-<div class="bar " data-bar="1-0" style="--p:54%"><i></i></div></div>
-<div class="row" style="--lc:255,179,68">
-<button class="tg on" data-act="tg" data-k="1-1" aria-label="Toggle Tri">
-<ha-icon icon="mdi:track-light"></ha-icon></button>
-<div class="nm">Tri<small id="pc1-1">54%</small></div>
-<div class="bar " data-bar="1-1" style="--p:54%"><i></i></div></div>
-<div class="row" style="--lc:255,147,40">
-<button class="tg on" data-act="tg" data-k="1-2" aria-label="Toggle Globe">
-<ha-icon icon="mdi:globe-light"></ha-icon></button>
-<div class="nm">Globe<small id="pc1-2">33%</small></div>
-<div class="bar " data-bar="1-2" style="--p:33%"><i></i></div></div>
-<div class="row" style="--lc:255,138,18">
-<button class="tg on" data-act="tg" data-k="1-3" aria-label="Toggle Floor lamp">
-<ha-icon icon="mdi:floor-lamp"></ha-icon></button>
-<div class="nm">Floor lamp<small id="pc1-3">27%</small></div>
-<div class="bar " data-bar="1-3" style="--p:27%"><i></i></div></div>
-<div class="row" style="--lc:255,138,17">
-<button class="tg on" data-act="tg" data-k="1-4" aria-label="Toggle TV backlight">
-<ha-icon icon="mdi:television-ambient-light"></ha-icon></button>
-<div class="nm">TV backlight<small id="pc1-4">100%</small></div>
-<div class="bar " data-bar="1-4" style="--p:100%"><i></i></div></div>
-<div class="row" style="--lc:255,179,68">
-<button class="tg on" data-act="tg" data-k="1-5" aria-label="Toggle Lava lamp">
-<ha-icon icon="mdi:lava-lamp"></ha-icon></button>
-<div class="nm">Lava lamp<small id="pc1-5">54%</small></div>
-<div class="bar " data-bar="1-5" style="--p:54%"><i></i></div></div></div>
+<div class="lvb on" style="--lc:255,189,86;--lp:54%" role="slider" aria-label="Ceiling brightness" aria-valuenow="54" data-bar="1-0"><b></b>
+<button class="lvb-i tg" data-act="tg" data-k="1-0" aria-label="Toggle Ceiling">
+<ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></button><span class="lvb-n">Ceiling</span><span class="lvb-v">54%</span></div>
+<div class="lvb on" style="--lc:255,179,68;--lp:54%" role="slider" aria-label="Tri brightness" aria-valuenow="54" data-bar="1-1"><b></b>
+<button class="lvb-i tg" data-act="tg" data-k="1-1" aria-label="Toggle Tri">
+<ha-icon icon="mdi:track-light"></ha-icon></button><span class="lvb-n">Tri</span><span class="lvb-v">54%</span></div>
+<div class="lvb on" style="--lc:255,147,40;--lp:33%" role="slider" aria-label="Globe brightness" aria-valuenow="33" data-bar="1-2"><b></b>
+<button class="lvb-i tg" data-act="tg" data-k="1-2" aria-label="Toggle Globe">
+<ha-icon icon="mdi:globe-light"></ha-icon></button><span class="lvb-n">Globe</span><span class="lvb-v">33%</span></div>
+<div class="lvb on" style="--lc:255,138,18;--lp:27%" role="slider" aria-label="Floor lamp brightness" aria-valuenow="27" data-bar="1-3"><b></b>
+<button class="lvb-i tg" data-act="tg" data-k="1-3" aria-label="Toggle Floor lamp">
+<ha-icon icon="mdi:floor-lamp"></ha-icon></button><span class="lvb-n">Floor lamp</span><span class="lvb-v">27%</span></div>
+<div class="lvb on" style="--lc:255,138,17;--lp:100%" role="slider" aria-label="TV backlight brightness" aria-valuenow="100" data-bar="1-4"><b></b>
+<button class="lvb-i tg" data-act="tg" data-k="1-4" aria-label="Toggle TV backlight">
+<ha-icon icon="mdi:television-ambient-light"></ha-icon></button><span class="lvb-n">TV backlight</span><span class="lvb-v">100%</span></div>
+<div class="lvb on" style="--lc:255,179,68;--lp:54%" role="slider" aria-label="Lava lamp brightness" aria-valuenow="54" data-bar="1-5"><b></b>
+<button class="lvb-i tg" data-act="tg" data-k="1-5" aria-label="Toggle Lava lamp">
+<ha-icon icon="mdi:lava-lamp"></ha-icon></button><span class="lvb-n">Lava lamp</span><span class="lvb-v">54%</span></div></div>
 <div class="sec">
 <div class="h">Clean this room</div>
 <div class="kv">
@@ -774,4 +762,4 @@
 
 ## Buttons
 [0] data-n=Living room data-act=vacreturn data-id=8 "Return"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum going home"; html 8b6c64b5
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum going home"; html ac3e2ed3

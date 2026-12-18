@@ -65,13 +65,6 @@ button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none
 .abtn.bad,.abtn.arm{background:rgba(255,93,93,.22);border-color:rgba(255,93,93,.65);color:#ffc2c2}
 .abtn.good{background:rgba(125,255,176,.12);border-color:rgba(125,255,176,.45);color:#c4ffdc}
 .abtn.on,.abtn.run{box-shadow:0 0 calc(var(--u)*2.4) rgba(125,211,252,.3)}
-.sl{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:calc(var(--u)*4.6);margin:0;border:0;border-radius:calc(var(--u)*2.3);outline:none;background:linear-gradient(90deg,var(--g,#7dd3fc) 0%,var(--g,#7dd3fc) var(--p,0%),rgba(255,255,255,.12) var(--p,0%),rgba(255,255,255,.12) 100%)}
-.sl::-webkit-slider-thumb{-webkit-appearance:none;width:calc(var(--u)*5.2);height:calc(var(--u)*5.2);border-radius:50%;background:#fff;box-shadow:0 0 calc(var(--u)*1.4) rgba(0,0,0,.45);border:0}
-.sl::-moz-range-thumb{width:calc(var(--u)*5.2);height:calc(var(--u)*5.2);border-radius:50%;background:#fff;border:0}
-.sl:disabled{opacity:.35}
-.sl.thin{height:calc(var(--u)*1)}
-.sl.thin::-webkit-slider-thumb{width:calc(var(--u)*3.6);height:calc(var(--u)*3.6)}
-.sl.thin::-moz-range-thumb{width:calc(var(--u)*3.6);height:calc(var(--u)*3.6)}
 .smoke{position:absolute;top:0;left:0;right:0;bottom:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2);background:rgba(200,20,20,.9);font-weight:700;animation:blink 1s ease-in-out infinite}
 .smoke ha-icon{--mdc-icon-size:calc(var(--u)*18)}
 .smoke b{font-size:calc(var(--u)*7)}
@@ -99,7 +92,28 @@ button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none
 .lname{font-size:calc(var(--u)*2.8);font-weight:600}
 .lpct{font-size:calc(var(--u)*8);font-weight:300;line-height:1.05;font-variant-numeric:tabular-nums}
 .lpct small{font-size:calc(var(--u)*3);opacity:.65}
-.light .sl{flex:none;width:100%}
+.lvb{position:relative;box-sizing:border-box;border-radius:calc(var(--u)*2);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);overflow:hidden;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:border-color .4s}
+.lvb.on{border-color:rgba(var(--lc),.38)}
+.lvb>b{position:absolute;left:0;top:0;bottom:0;width:var(--lp,0%);background:linear-gradient(90deg,rgba(var(--lc),.12),rgba(var(--lc),.34));box-shadow:inset -2px 0 0 rgba(var(--lc),.8);transition:width .35s;pointer-events:none}
+.lvb:not(.on)>b{box-shadow:none}
+.lvb.drag>b{transition:none}
+.lvb>:not(b){position:relative}
+.lvb-i{width:calc(var(--u)*4.4);height:calc(var(--u)*4.4);border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);transition:background .4s,box-shadow .4s}
+.lvb-i ha-icon{--mdc-icon-size:calc(var(--u)*2.3);opacity:.6}
+.lvb.on .lvb-i{background:rgba(var(--lc),.28);box-shadow:0 0 calc(var(--u)*1.8) rgba(var(--lc),.35)}
+.lvb.on .lvb-i ha-icon{opacity:1;color:rgb(var(--lc))}
+.lvb{display:grid;grid-template-columns:calc(var(--u)*4.4) minmax(0,1fr) auto;align-items:center;gap:calc(var(--u)*1.2);min-height:var(--lvb-h,calc(var(--u)*6.2));padding:calc(var(--u)*0.6) calc(var(--u)*1.5) calc(var(--u)*0.6) calc(var(--u)*1.1)}
+.lvb-n{font-size:calc(var(--u)*1.9);font-weight:600;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+.lvb-n small{display:block;font-size:calc(var(--u)*1.6);font-weight:400;opacity:.65;font-variant-numeric:tabular-nums}
+.lvb-v{font-size:calc(var(--u)*1.9);font-weight:600;font-variant-numeric:tabular-nums;min-width:calc(var(--u)*4.8);text-align:right;opacity:.5}
+.lvb.on .lvb-v{opacity:1}
+.lvb.grad{background:var(--scale);border-color:rgba(255,255,255,.2);color:#10162a;text-shadow:0 0 calc(var(--u)*0.6) rgba(255,255,255,.6)}
+.lvb.grad>b{background:none;box-shadow:inset -3px 0 0 #fff,calc(var(--u)*0.4) 0 calc(var(--u)*1.2) rgba(0,0,0,.35)}
+.lvb.grad .lvb-i{background:rgba(255,255,255,.5)}
+.lvb.grad .lvb-i ha-icon{opacity:.9}
+.lvb.grad .lvb-n,.lvb.grad .lvb-v{opacity:1}
+.light .lvb{flex:none;--lvb-h:calc(var(--u)*8)}
+.light .lvb-n,.light .lvb-v{font-size:calc(var(--u)*2.4)}
 .scenes{display:flex;gap:calc(var(--u)*1)}
 .scn{flex:1;height:calc(var(--u)*8);font-size:calc(var(--u)*2.6)}
 .scn ha-icon{--mdc-icon-size:calc(var(--u)*3.8)}

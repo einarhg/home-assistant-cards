@@ -13,6 +13,7 @@
 
 import { BaseCard, defineCard } from '../../shared/base-card.js';
 import { attrOf, openMoreInfo, stateObj, stateOf } from '../../shared/ha.js';
+import { dragLevel } from '../../shared/level-bar.js';
 import { hasColorTemp, isDimmable } from '../../shared/lights.js';
 import { skyGradient, skyPhase } from '../../shared/sky.js';
 import { DEFAULTS } from './config.js';
@@ -77,37 +78,18 @@ class LightsPanel extends BaseCard {
       },
       true,
     );
-    root.addEventListener('input', (ev) => {
-      const el = ev.target;
-      if (!el || !el.classList || !el.classList.contains('sl')) return;
-      this._drag = true;
-      const bri = el.classList.contains('bri');
-      if (bri) el.style.setProperty('--p', `${el.value}%`);
-      const label = el.parentNode && el.parentNode.querySelector('.v');
-      if (label) label.textContent = bri ? `${el.value}%` : el.classList.contains('ctk') ? `${el.value}K` : '';
-      if (el.classList.contains('hue')) el.style.setProperty('--g', `hsl(${el.value},90%,60%)`);
-    });
     root.addEventListener('change', (ev) => {
       const el = ev.target;
       if (!el) return;
-      if (el.classList && el.classList.contains('sl')) {
-        this._drag = false;
-        const id = el.dataset.e;
-        const v = parseInt(el.value, 10);
-        if (el.classList.contains('bri')) {
-          if (v <= 0) this.call('light', 'turn_off', { entity_id: id });
-          else this.call('light', 'turn_on', { entity_id: id, brightness_pct: v });
-        } else if (el.classList.contains('ctk')) this.call('light', 'turn_on', { entity_id: id, color_temp_kelvin: v });
-        else if (el.classList.contains('hue')) this.call('light', 'turn_on', { entity_id: id, hs_color: [v, 100] });
-        this._sigs = {};
-        setTimeout(() => this.refresh(), 50);
-      } else if (el.dataset && el.dataset.fx) this.call('light', 'turn_on', { entity_id: el.dataset.fx, effect: el.value });
+      if (el.dataset && el.dataset.fx) this.call('light', 'turn_on', { entity_id: el.dataset.fx, effect: el.value });
     });
     root.addEventListener('pointerdown', (ev) => {
       this._lp = false;
       const el = ev.target;
-      if (el && el.classList && el.classList.contains('sl')) {
+      const bar = el && el.closest ? el.closest('[data-lv]') : null;
+      if (bar) {
         this._drag = true;
+        this._dragBar(bar, ev);
         return;
       }
       // hold a light tile (not its tune button) for its adjust sheet
@@ -133,6 +115,36 @@ class LightsPanel extends BaseCard {
     root.addEventListener('pointercancel', released);
     root.addEventListener('pointerleave', () => clearTimeout(this._lpt));
     this._built = true;
+  }
+
+  /**
+   * Brightness, warmth or colour: press or drag along its level bar (data-lv bri, ctk or hue); sets the light
+   * when let go. Brightness under 2 % is off.
+   */
+  _dragBar(bar, ev) {
+    ev.preventDefault();
+    const kind = bar.dataset.lv;
+    const id = bar.dataset.e;
+    const num = (k, d) => (bar.dataset[k] != null ? +bar.dataset[k] : d);
+    const value = bar.querySelector('.lvb-v');
+    dragLevel(bar, ev, {
+      lo: num('lo', 0),
+      hi: num('hi', 100),
+      step: num('step', 1),
+      onMove: (v) => {
+        if (kind === 'bri') bar.classList.toggle('on', v >= 2);
+        if (value) value.textContent = kind === 'bri' ? (v >= 2 ? `${v}%` : 'Off') : kind === 'ctk' ? `${v}K` : '';
+      },
+      onEnd: (v) => {
+        if (v == null) return;
+        if (kind === 'bri') {
+          if (v < 2) this.call('light', 'turn_off', { entity_id: id });
+          else this.call('light', 'turn_on', { entity_id: id, brightness_pct: v });
+        } else if (kind === 'ctk') this.call('light', 'turn_on', { entity_id: id, color_temp_kelvin: v });
+        else if (kind === 'hue') this.call('light', 'turn_on', { entity_id: id, hs_color: [v, 100] });
+        this._sigs = {};
+      },
+    });
   }
 
   _open(id) {

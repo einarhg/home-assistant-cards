@@ -2,6 +2,7 @@
 // lights, cleaning, scenes, and the door, curtains, hot tub or washer for the rooms that have them).
 
 import { attrOf, stateObj, stateOf, stateText } from '../../shared/ha.js';
+import { levelBarHtml } from '../../shared/level-bar.js';
 import { oneDecimal } from '../../shared/num.js';
 import { u } from '../../shared/styles.js';
 import { cap, esc } from '../../shared/text.js';
@@ -48,7 +49,18 @@ export function sheetBodyHtml(hass, c, room, ri, x) {
         const q = x.fixtureState(f);
         const note = q.na ? 'Offline' : q.on ? (f.ids.length > 1 && q.n < q.of ? `${q.n} of ${q.of} on` : '') : 'Off';
         if (f.hide_na && q.na) return '';
-        return `<div class="row" style="--lc:${q.rgb.join(',')}"><button class="tg ${q.on ? 'on' : ''}" data-act="tg" data-k="${key}" aria-label="Toggle ${esc(f.name)}"><ha-icon icon="${esc(f.icon || 'mdi:lightbulb')}"></ha-icon></button><div class="nm">${esc(f.name)}<small id="pc${key}">${q.on ? `${q.pct}%` : esc(note)}${q.on && note ? ` · ${esc(note)}` : ''}</small></div><div class="bar ${q.on ? '' : 'off'}" data-bar="${key}" style="--p:${q.on ? q.pct : 0}%"><i></i></div></div>`;
+        // the shared level bar; its icon well is the fixture's on/off button
+        return levelBarHtml({
+          level: q.on ? q.pct : 0,
+          rgb: q.rgb,
+          on: q.on,
+          name: f.name,
+          label: `${f.name} brightness`,
+          note: q.on && note ? esc(note) : '',
+          value: q.on ? `${q.pct}%` : note,
+          attrs: `data-bar="${key}"`,
+          iconHtml: `<button class="lvb-i tg" data-act="tg" data-k="${key}" aria-label="Toggle ${esc(f.name)}"><ha-icon icon="${esc(f.icon || 'mdi:lightbulb')}"></ha-icon></button>`,
+        });
       })
       .join('');
     body += `<div class="sec"><div class="h">Lights<button class="h-off${room.fixtures.some((f) => x.fixtureState(f).on) ? '' : ' none'}" data-roff="${ri}">All off</button></div>${rows}</div>`;
