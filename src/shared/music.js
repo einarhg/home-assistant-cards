@@ -206,13 +206,14 @@ export function tickPlayers(root, hass) {
  * The player's look. The player is its own card, and its unit --u is a share of its own width
  * (a container query), so it looks the same in every card: only bigger or smaller as a whole.
  * --pl-max caps the unit (default 8px); a whole-page player sets it higher.
+ * Its frame is the house glass (glassCss); --pl-bg replaces the glass where the page behind is unknown.
  */
 export const playerCss = `
   ${musicCss.icons}
   @keyframes eq{0%,100%{height:20%}50%{height:100%}}
   .pl{container-type:inline-size;min-width:0;width:100%;max-width:calc(var(--pl-max,8px) * 72)}
   .pl-in{--u:clamp(4.5px,2.2cqw,var(--pl-max,8px));display:flex;flex-direction:column;gap:${u(1.4)};padding:${u(2)} ${u(2.2)} ${u(1.6)};border-radius:${u(3)};color:#fff;
-    background:rgba(16,22,46,.72);border:1px solid rgba(255,255,255,.12);box-shadow:0 ${u(1)} ${u(3)} rgba(0,0,0,.25);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+    background:var(--pl-bg,rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
   .pl button{font:inherit;color:inherit;-webkit-appearance:none;appearance:none;border:0;margin:0;padding:0;background:none;cursor:pointer;transition:scale .12s,opacity .3s,color .3s}
   .pl button:active{scale:.9}
   .pl-top{display:flex;align-items:center;gap:${u(1.6)};min-width:0}

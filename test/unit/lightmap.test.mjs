@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULTS } from '../../src/cards/floorplan-panel/config.js';
-import { CELL, GRID, lampReach, lightGrid, paintLight, sunlight } from '../../src/cards/floorplan-panel/lightmap.js';
+import { CELL, GRID, clearSky, lampReach, lightGrid, paintLight, skyLight, sunlight } from '../../src/cards/floorplan-panel/lightmap.js';
 
 const rooms = DEFAULTS.rooms;
 const g = lightGrid(rooms);
@@ -75,4 +75,59 @@ test('lamp light stops at walls: the bathroom light only spills into the hallway
   const lit = new Set();
   for (let k = 0; k < GRID.w * GRID.h; k++) if (px[k * 4 + 3] > 0 && g.room[k] >= 0) lit.add(rooms[g.room[k]].id);
   assert.deepEqual([...lit].sort(), ['bathroom', 'hallway']);
+});
+
+// The sky: what drawSun reads from sun.sun, the weather and HA's location (Reykjavik).
+const HERE = { lat: 64.1, lon: -21.9 };
+const FULL_MOON_UP = Date.UTC(2026, 11, 24, 2); // the moon 53° up in the south, full
+const NEW_MOON_DOWN = Date.UTC(2027, 0, 8, 0); // the moon 47° below the horizon
+
+test('the weather dims the light from clear to rain or snow', () => {
+  const cases = { sunny: 1, 'clear-night': 1, partlycloudy: 0.55, cloudy: 0.12, fog: 0.12, rainy: 0.08, snowy: 0.08, pouring: 0.08, 'lightning-rainy': 0.08, windy: 0.35, unknown: 0.35, '': 0.35 };
+  for (const [w, k] of Object.entries(cases)) assert.equal(clearSky(w), k, w);
+  assert.equal(clearSky(undefined), 0.35);
+});
+
+test('the sun is warm low down and nearly white higher up, stronger when it is clear', () => {
+  const low = skyLight({ azimuth: 180, elevation: 3, weather: 'sunny', now: 0, ...HERE });
+  const high = skyLight({ azimuth: 180, elevation: 20, weather: 'sunny', now: 0, ...HERE });
+  const cloudy = skyLight({ azimuth: 180, elevation: 20, weather: 'cloudy', now: 0, ...HERE });
+  assert.deepEqual(low.rgb, [255, 199, 125]);
+  assert.deepEqual(high.rgb, [255, 241, 207]);
+  assert.equal(low.sun.k, 0.25);
+  assert.equal(high.sun.k, 0.5);
+  assert.ok(cloudy.sun.k < high.sun.k);
+  assert.ok(Math.abs(high.sun.sx) < 1e-9 && high.sun.sy === 1, 'a sun in the south shines from the bottom of the plan');
+});
+
+test('twilight, a faint sun in the rain and a moon below the horizon give no light', () => {
+  assert.equal(skyLight({ azimuth: 180, elevation: -3, weather: 'clear-night', now: FULL_MOON_UP, ...HERE }), null);
+  assert.equal(skyLight({ azimuth: 180, elevation: 0.3, weather: 'rainy', now: 0, ...HERE }), null);
+  assert.equal(skyLight({ azimuth: 0, elevation: -20, weather: 'clear-night', now: NEW_MOON_DOWN, ...HERE }), null);
+});
+
+test('at night the full moon gives faint blue light from where it is, and none without a location', () => {
+  const moon = skyLight({ azimuth: 0, elevation: -20, weather: 'clear-night', now: FULL_MOON_UP, ...HERE });
+  assert.deepEqual(moon.rgb, [180, 205, 255]);
+  assert.ok(moon.sun.k > 0.2 && moon.sun.k <= 0.26, `k ${moon.sun.k}`);
+  assert.ok(moon.sun.sy > 0.9, 'the moon is in the south, not where the sun is');
+  const lit = litCells(sunlight(g, moon.sun));
+  assert.ok(lit.living > 0, 'moonlight comes in through the south windows');
+  assert.equal(skyLight({ azimuth: 0, elevation: -20, weather: 'clear-night', now: FULL_MOON_UP, lat: null, lon: null }), null);
+});
+
+test('the sky key ignores changes too small to see, so the light is not traced again', () => {
+  const at = (azimuth, elevation) => skyLight({ azimuth, elevation, weather: 'sunny', now: 0, ...HERE }).key;
+  assert.equal(at(180.1, 20.1), at(180.3, 20.2));
+  assert.notEqual(at(180, 20), at(182, 20));
+  assert.notEqual(at(180, 20), at(180, 21));
+});
+
+test('the outdoor and no_daylight flags, not the room ids, decide how the sun comes in', () => {
+  const renamed = rooms.map((r) => ({ ...r, id: `x-${r.id}` }));
+  const g2 = lightGrid(renamed);
+  for (const az of [90, 200, 260]) assert.deepEqual(sunlight(g2, sky(az, 12)), sunlight(g, sky(az, 12)), `az ${az}`);
+  // without outdoor the balcony is treated as a room behind windows: less of it is lit
+  const indoors = rooms.map(({ outdoor, ...r }) => r);
+  assert.ok(litCells(sunlight(lightGrid(indoors), sky(200, 12))).balcony < litCells(sunlight(g, sky(200, 12))).balcony);
 });

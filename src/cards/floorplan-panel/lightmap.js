@@ -5,9 +5,14 @@
 // window they come through, so they also carry on through doorways.
 //
 // What depends only on the plan is worked out once (the grid, and a lamp's reach the first time it is
-// on). A change of a lamp or of the sun only adds up prepared numbers: a few milliseconds.
+// on). A change of a lamp only adds up prepared numbers (about 1 ms); a new sun position is traced again
+// (several ms).
+//
+// Rooms flagged outdoor (the balcony) get sunlight over their open sides rather than through windows;
+// rooms flagged no_daylight (the laundry) get no sun or moon.
 
 import { inPolygon } from './geometry.js';
+import { moonPosition } from './moon.js';
 import { INNER, OUTER, RAIL, WINDOWS } from './plan.js';
 
 export const CELL = 8;
@@ -61,9 +66,12 @@ function hitBefore(list, px, py, qx, qy, tMax) {
   return false;
 }
 
-/** Whether the line p→q crosses any of the segments after `tMin` along it (one in line with it at tMin is not counted). */
-function hitAfter(list, px, py, qx, qy, tMin) {
-  for (const s of list) if (cross(px, py, qx, qy, s) > tMin + 1e-9) return true;
+/** Whether the line p→q crosses any of the segments other than at `tAt` along it (one in line with it there is not counted). */
+function hitBesides(list, px, py, qx, qy, tAt) {
+  for (const s of list) {
+    const t = cross(px, py, qx, qy, s);
+    if (t >= 0 && (t < tAt || t > tAt + 1e-9)) return true;
+  }
   return false;
 }
 
@@ -144,7 +152,7 @@ export function lightGrid(rooms) {
       });
     }
   // openings, as in the old sun patches: the normal points away from the room the light falls into
-  const at = (x, y) => rooms.find((r) => r.id !== 'laundry' && inPolygon([x, y], r.poly));
+  const at = (x, y) => rooms.find((r) => !r.no_daylight && inPolygon([x, y], r.poly));
   g.openings = g.windows.concat(segments(RAIL, 0)).map((s) => {
     const [x1, y1, x2, y2] = s.v ? [s.c, s.a, s.c, s.b] : [s.a, s.c, s.b, s.c];
     const mx = (x1 + x2) / 2;
@@ -154,15 +162,15 @@ export function lightGrid(rooms) {
     const a = at(mx + nx * 8, my + ny * 8);
     const b = at(mx - nx * 8, my - ny * 8);
     let room = b;
-    if ((a && a.id !== 'balcony') || !b) {
+    if ((a && !a.outdoor) || !b) {
       room = a;
       nx = -nx;
       ny = -ny;
     }
-    return { s, nx, ny, bal: !!room && room.id === 'balcony' };
+    return { s, nx, ny, bal: !!room && !!room.outdoor };
   });
-  g.balcony = rooms.findIndex((r) => r.id === 'balcony');
-  g.laundry = rooms.findIndex((r) => r.id === 'laundry');
+  g.outdoor = Uint8Array.from(rooms, (r) => (r.outdoor ? 1 : 0));
+  g.dark = Uint8Array.from(rooms, (r) => (r.no_daylight ? 1 : 0));
   grids.set(rooms, g);
   return g;
 }
@@ -250,33 +258,92 @@ export function lampReach(g, key, f) {
 /** The glow's fall-off from the middle (0) to the edge (1), as the old radial gradient had it. */
 const fall = (x) => (x >= 1 ? 0 : x < 0.38 ? 0.85 - 1.2368 * x : (0.38 * (1 - x)) / 0.62);
 
-/** Spreads light to neighbour cells `times` times (not through walls): blurs it within the rooms. */
+/**
+ * Which cells light spreads between (right and down neighbours on floor, no wall between), and how many
+ * each cell averages over (itself included): once per grid.
+ */
+function spreadLinks(g) {
+  if (g.links) return g.links;
+  const right = new Uint8Array(N);
+  const down = new Uint8Array(N);
+  const cnt = new Float32Array(N).fill(1);
+  for (let k = 0; k < N; k++) {
+    if (g.room[k] < 0) continue;
+    if ((k + 1) % GRID.w && g.pass[k * 4] && g.room[k + 1] >= 0) {
+      right[k] = 1;
+      cnt[k]++;
+      cnt[k + 1]++;
+    }
+    if (k + GRID.w < N && g.pass[k * 4 + 1] && g.room[k + GRID.w] >= 0) {
+      down[k] = 1;
+      cnt[k]++;
+      cnt[k + GRID.w]++;
+    }
+  }
+  g.links = { right, down, cnt };
+  return g.links;
+}
+
+/** Spreads light to neighbour cells `times` times (not through walls): blurs it within the rooms. Leaves src as it is. */
 function spread(g, src, times) {
+  const { right, down, cnt } = spreadLinks(g);
+  const bufs = [new Float32Array(N), new Float32Array(N)];
   let b = src;
   for (let it = 0; it < times; it++) {
-    const nb = b.slice();
-    const cnt = new Float32Array(N).fill(1);
+    const nb = bufs[it % 2];
+    nb.set(b);
     for (let k = 0; k < N; k++) {
-      if (g.room[k] < 0) continue;
-      const right = k + 1;
-      const down = k + GRID.w;
-      if ((k + 1) % GRID.w && g.pass[k * 4] && g.room[right] >= 0) {
-        nb[k] += b[right];
-        nb[right] += b[k];
-        cnt[k]++;
-        cnt[right]++;
+      if (right[k]) {
+        nb[k] += b[k + 1];
+        nb[k + 1] += b[k];
       }
-      if (down < N && g.pass[k * 4 + 1] && g.room[down] >= 0) {
-        nb[k] += b[down];
-        nb[down] += b[k];
-        cnt[k]++;
-        cnt[down]++;
+      if (down[k]) {
+        nb[k] += b[k + GRID.w];
+        nb[k + GRID.w] += b[k];
       }
     }
     for (let k = 0; k < N; k++) nb[k] /= cnt[k];
     b = nb;
   }
   return b;
+}
+
+/** How much the weather lets through, from its state: 1 clear, down to 0.08 in rain or snow. */
+export function clearSky(weather) {
+  const w = String(weather || '');
+  return /sunny|clear/.test(w) ? 1 : /partly/.test(w) ? 0.55 : /rain|snow|pour|hail|lightning/.test(w) ? 0.08 : /fog|cloudy/.test(w) ? 0.12 : 0.35;
+}
+
+/**
+ * What lights the flat from outside: the sun while it is up, the moon once the sun is 6° below the
+ * horizon, or null (twilight, moon down, or too faint). Returns { key (changes only when the light
+ * visibly does), rgb, sun: { sx, sy (towards it, north up), el, k (strength) } } for sunlight().
+ * azimuth, elevation: sun.sun's attributes; weather: the weather entity's state; lat, lon: HA's location.
+ */
+export function skyLight({ azimuth, elevation, weather, lat, lon, now }) {
+  let az = +azimuth;
+  let el = +elevation;
+  const clear = clearSky(weather);
+  let k = 0;
+  let rgb = [255, 199, 125];
+  if (el > 0) {
+    k = Math.min(1, el / 6) * 0.5 * clear;
+    if (el >= 12) rgb = [255, 241, 207];
+  } else if (!(el > -6) && lat != null) {
+    const m = moonPosition(now, lat, lon);
+    if (m.alt > 0) {
+      az = m.az;
+      el = m.alt;
+      k = Math.min(1, m.alt / 8) * m.frac * 0.26 * clear;
+      rgb = [180, 205, 255];
+    }
+  }
+  if (!(k > 0.004)) return null;
+  return {
+    key: `${Math.round(az)}|${Math.round(el * 2)}|${k.toFixed(3)}|${rgb}`,
+    rgb,
+    sun: { sx: Math.sin((az * Math.PI) / 180), sy: -Math.cos((az * Math.PI) / 180), el, k },
+  };
 }
 
 /**
@@ -298,8 +365,8 @@ export function sunlight(g, sun) {
   const direct = new Float32Array(N);
   for (let k = 0; k < N; k++) {
     const room = g.room[k];
-    if (room < 0 || room === g.laundry) continue;
-    const outside = room === g.balcony;
+    if (room < 0 || g.dark[room]) continue;
+    const outside = g.outdoor[room] === 1;
     const i = k % GRID.w;
     const [px, py] = centre(i, (k - i) / GRID.w);
     const qx = px + sun.sx * reach;
@@ -323,14 +390,15 @@ export function sunlight(g, sun) {
     if (t < L1 || t > L2) continue;
     // anything in the way: a wall (also beyond the opening, e.g. the balcony's side wall in front of a
     // window onto it), or from the balcony a window
-    if (hitBefore(g.walls, px, py, qx, qy, tOpen) || hitAfter(g.walls, px, py, qx, qy, tOpen) || (outside && hitBefore(g.windows, px, py, qx, qy, tOpen))) continue;
+    if (hitBesides(g.walls, px, py, qx, qy, tOpen) || (outside && hitBefore(g.windows, px, py, qx, qy, tOpen))) continue;
     const s = (t - L1) / (L2 - L1 || 1);
     direct[k] = strength[o] * (s < 0.55 ? 1 - (0.4 * s) / 0.55 : 0.6 * (1 - (s - 0.55) / 0.45));
   }
   const soft = spread(g, direct, 4);
   const reflected = spread(g, soft, 14);
-  for (let k = 0; k < N; k++) soft[k] = g.room[k] < 0 || g.room[k] === g.laundry ? 0 : 1 - (1 - soft[k]) * (1 - 0.35 * reflected[k]);
-  return soft;
+  const out = new Float32Array(N);
+  for (let k = 0; k < N; k++) if (g.room[k] >= 0 && !g.dark[g.room[k]]) out[k] = 1 - (1 - soft[k]) * (1 - 0.35 * reflected[k]);
+  return out;
 }
 
 /**

@@ -5,7 +5,8 @@
 // poly = its floor outline; temp/hum/climate/presence = its sensors; radiator = a line x1 y1 x2 y2;
 // scenes = prefix of its Hue scenes (scene.<prefix>_*); fixtures = its lights: name, icon, ids (one light,
 // or the lights of a group), x, y, r = radius of the glow, string = path of a light string,
-// hide_na = hidden while unavailable.
+// hide_na = hidden while unavailable; outdoor = open to the sky (sunlight comes in over its open sides,
+// not through windows); no_daylight = no window, so sun and moon never light it.
 
 import { LOCK, OUTSIDE_TEMP, SPEAKER, WEATHER } from '../../shared/house.js';
 import { VACUUM } from '../../shared/vacuum.js';
@@ -139,6 +140,7 @@ const ROOMS = [
   {
     id: 'laundry',
     name: 'Laundry',
+    no_daylight: true,
     icon: 'mdi:washing-machine',
     chip: [240, 130],
     chipP: [268, 169],
@@ -148,6 +150,7 @@ const ROOMS = [
   {
     id: 'balcony',
     name: 'Balcony',
+    outdoor: true,
     icon: 'mdi:balcony',
     chip: [505, 888],
     chipP: [990, 838],

@@ -1,8 +1,7 @@
 // The light on the floor: lamps and sun or moon added up into a small picture (lightmap.js) that fades in
 // over the last one. Redrawn only when a lamp, its level or colour, or the sun changes.
 
-import { moonPosition } from './moon.js';
-import { CELL, GRID, lampReach, lightGrid, paintLight, sunlight } from './lightmap.js';
+import { CELL, GRID, lampReach, lightGrid, paintLight, skyLight, sunlight } from './lightmap.js';
 
 export { CELL, GRID };
 
@@ -38,29 +37,18 @@ export class GlowPart {
     const c = this.card.config;
     if (!this.grid) return;
     const a = (h.states[c.sun] || {}).attributes || {};
-    let az = +a.azimuth;
-    let el = +a.elevation;
-    const w = String((h.states[c.weather] || {}).state || '');
-    const clear = /sunny|clear/.test(w) ? 1 : /partly/.test(w) ? 0.55 : /rain|snow|pour|hail|lightning/.test(w) ? 0.08 : /fog|cloudy/.test(w) ? 0.12 : 0.35;
-    let k = 0;
-    let rgb = [255, 199, 125];
-    if (el > 0) {
-      k = Math.min(1, el / 6) * 0.5 * clear;
-      if (el >= 12) rgb = [255, 241, 207];
-    } else if (!(el > -6) && h.config && h.config.latitude != null) {
-      const m = moonPosition(Date.now(), h.config.latitude, h.config.longitude);
-      if (m.alt > 0) {
-        az = m.az;
-        el = m.alt;
-        k = Math.min(1, m.alt / 8) * m.frac * 0.26 * clear;
-        rgb = [180, 205, 255];
-      }
-    }
-    const key = k > 0.004 ? `${Math.round(az)}|${Math.round(el * 2)}|${k.toFixed(3)}|${rgb}` : 'off';
+    const sky = skyLight({
+      azimuth: a.azimuth,
+      elevation: a.elevation,
+      weather: (h.states[c.weather] || {}).state,
+      lat: h.config ? h.config.latitude : null,
+      lon: h.config ? h.config.longitude : null,
+      now: Date.now(),
+    });
+    const key = sky ? sky.key : 'off';
     if (this.sunKey === key) return;
     this.sunKey = key;
-    const sun = { sx: Math.sin((az * Math.PI) / 180), sy: -Math.cos((az * Math.PI) / 180), el, k };
-    this.sun = key === 'off' ? null : { key, rgb, a: sunlight(this.grid, sun) };
+    this.sun = sky ? { key, rgb: sky.rgb, a: sunlight(this.grid, sky.sun) } : null;
     this.queue();
   }
 

@@ -1,4 +1,6 @@
-// fancy-music-card: the shared music player (music.js) for the living room speaker, on a glass card.
+// fancy-music-card: the shared music player (music.js) for the living room speaker. It sits on ordinary
+// dashboards whose theme and background are unknown, so its player is dark navy instead of glass
+// (the white text stays readable on a light theme).
 
 import { SPEAKER } from '../../shared/house.js';
 import { bindPlayer, openLibrary, playerCss, playerHtml, playerSignature, tickPlayers } from '../../shared/music.js';
@@ -53,7 +55,7 @@ class MusicCard extends FancyCard {
   render() {
     const c = this.config;
     this.shadowRoot.innerHTML = `<style>
-          :host{display:block;font-family:var(--paper-font-body1_-_font-family,Roboto,-apple-system,sans-serif)}*{box-sizing:border-box}
+          :host{display:block;--pl-bg:rgba(16,22,46,.72);font-family:var(--paper-font-body1_-_font-family,Roboto,-apple-system,sans-serif)}*{box-sizing:border-box}
           ${playerCss}
         </style><ha-card style="background:none;border:none;box-shadow:none;height:100%">${playerHtml(this._hass, c.player, c.name ? { name: c.name } : {})}</ha-card>`;
   }
