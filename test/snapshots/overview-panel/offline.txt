@@ -2,25 +2,25 @@
 # No entities at all.
 
 ## HTML
-<style>[styles.css.txt a23cc9ba]</style>
+<style>[styles.css.txt 6497e1c6]</style>
 <div class="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="wrap">
 <div id="s-alert"></div>
 <div class="head" id="s-head">
 <div>
-<div class="greet">Good night</div>
-<div class="clk">00:45</div>
-<div class="dt">Thursday, December 17</div></div>
-<div class="hr">
-<div class="wxn" data-a="info" data-e="weather.forecast_home">
-<ha-icon icon="mdi:weather-cloudy"></ha-icon>
-<div><b>–°</b><span>Unavailable</span></div></div>
+<div class="h1">00:45</div>
+<div class="h2">Thursday, December 17</div></div>
+<div class="hsep"></div>
+<div class="sum" data-a="info" data-e="weather.forecast_home">
+<div class="s1">Good night</div>
+<div class="s2">
+<ha-icon icon="mdi:weather-cloudy"></ha-icon>–° · Unavailable</div></div>
 <div class="chips">
 <div class="chip ">
 <ha-icon icon="mdi:lightbulb-outline"></ha-icon>0 lights on</div>
 <div class="chip " data-a="guest">
-<ha-icon icon="mdi:account-group-outline"></ha-icon>Guest mode off</div></div></div></div>
+<ha-icon icon="mdi:account-group-outline"></ha-icon>Guest mode off</div></div></div>
 <div class="cols">
 <div class="col">
 <div class="card" id="s-climate">
@@ -199,35 +199,35 @@
 <ellipse cx="40" cy="58" rx="10" ry="5" transform="rotate(-35 40 58)" fill="#fff" opacity=".14"></ellipse></svg>
 <div class="vt" data-a="info" data-e="sensor.laundry_room_siemens_washer_operation_state">
 <div class="big" style="color:#9aa6c0">Off</div>
-<div class="sub" style="white-space:normal">Pick a program</div></div></div><span class="fl">Program</span>
+<div class="sub" style="white-space:normal">Pick a program</div></div></div><span class="lbl">Program</span>
 <div class="selw">
 <select data-sel="select.laundry_room_siemens_washer_selected_program" disabled="">
 <option value="" selected="" disabled="">Choose program</option></select>
 <ha-icon icon="mdi:chevron-down"></ha-icon></div>
 <div class="grid2">
-<div><span class="fl">Temperature</span>
+<div><span class="lbl">Temperature</span>
 <div class="selw">
 <select data-sel="select.laundry_room_siemens_washer_washing_temperature" disabled="">
 <option value="" selected="" disabled="">Not used</option></select>
 <ha-icon icon="mdi:chevron-down"></ha-icon></div></div>
-<div><span class="fl">Spin</span>
+<div><span class="lbl">Spin</span>
 <div class="selw">
 <select data-sel="select.laundry_room_siemens_washer_spin_speed" disabled="">
 <option value="" selected="" disabled="">Not used</option></select>
-<ha-icon icon="mdi:chevron-down"></ha-icon></div></div></div><span class="fl" style="margin-bottom:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">&nbsp;</span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></div></div></div><span class="note">&nbsp;</span>
 <div class="wctl">
 <button class="rb on" data-a="wpower" title="Power">
 <ha-icon icon="mdi:power"></ha-icon></button>
-<button class="rb go dis" data-a="wbtn" data-e="button.laundry_room_siemens_washer_start" title="Start">
+<button class="rb dis" data-a="wbtn" data-e="button.laundry_room_siemens_washer_start" title="Start">
 <ha-icon icon="mdi:play"></ha-icon></button>
 <button class="rb dis" data-a="wbtn" data-e="button.laundry_room_siemens_washer_pause" title="Pause">
 <ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="rb stop dis " data-a="wabort" title="Abort">
+<button class="rb dis " data-a="wabort" title="Abort">
 <ha-icon icon="mdi:stop"></ha-icon></button></div></div>
 <div class="card" id="s-security">
 <div class="ttl"><span>
 <ha-icon icon="mdi:shield-home"></ha-icon>Home &amp; security</span></div>
-<button class="lockb un" data-a="info" data-e="lock.aqara_smart_lock_u200_2">
+<button class="lockb warn" data-a="info" data-e="lock.aqara_smart_lock_u200_2">
 <ha-icon icon="mdi:lock-clock"></ha-icon>
 <div><b>Unavailable</b><span>Smart lock</span></div></button>
 <div class="grid2" style="margin-top:calc(var(--u)*1.4)">
@@ -276,7 +276,7 @@
 <div class="card" id="s-vacuum">
 <div class="ttl"><span>
 <ha-icon icon="mdi:robot-vacuum"></ha-icon>Robot vacuum</span>
-<button class="lnk" data-a="nav" data-p="/vacuum-map/vacuum">Open</button></div>
+<button class="pill sm" data-a="nav" data-p="/vacuum-map/vacuum">Open</button></div>
 <div class="vac">
 <svg class="bot " viewBox="0 0 64 64" data-a="info" data-e="vacuum.xiaomi_ov21gl_39cb_robot_cleaner">
 <circle cx="32" cy="34" r="30" fill="#4ade80" opacity=".14"></circle>
@@ -297,14 +297,14 @@
 <div class="card mus" id="s-music">
 <div class="ttl" style="position:relative"><span>
 <ha-icon icon="mdi:music"></ha-icon>Living room music</span>
-<button class="lnk" data-a="nav" data-p="/living-room/music">Panel</button></div>
+<button class="pill sm" data-a="nav" data-p="/living-room/music">Panel</button></div>
 <div class="mrow">
 <div class="art" data-a="lib">
 <ha-icon icon="mdi:music"></ha-icon></div>
 <div class="vt" data-a="info" data-e="media_player.emergency_2">
 <div class="big">Nothing playing</div>
 <div class="sub">Pick a playlist, station or album</div></div>
-<button class="libb" data-a="lib">
+<button class="pill paper libb" data-a="lib">
 <ha-icon icon="mdi:music-box-multiple"></ha-icon>Choose music</button></div>
 <div class="mctl">
 <button class="rb" data-a="mp" data-s="media_previous_track" aria-label="Previous">
@@ -323,7 +323,7 @@
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
 <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
-<input class="sl vsl" type="range" min="0" max="100" step="1" value="0" style="--p:0%" disabled="" aria-label="Volume"></div></div></div>
+<input class="sl thin vsl" type="range" min="0" max="100" step="1" value="0" style="--p:0%" disabled="" aria-label="Volume"></div></div></div>
 <div class="card" id="s-weather">
 <div class="ttl"><span>
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>Weather</span></div>
@@ -333,26 +333,26 @@
 <div class="card" id="s-health">
 <div class="ttl"><span>
 <ha-icon icon="mdi:heart-pulse"></ha-icon>Home health</span></div>
-<div class="hl ">
+<div class="li ">
 <ha-icon icon="mdi:lightbulb-group"></ha-icon><span><b>0</b> lights on</span></div>
-<div class="hl ">
+<div class="li ">
 <ha-icon icon="mdi:toggle-switch"></ha-icon><span><b>0</b> switches on</span></div>
-<div class="hl ">
+<div class="li ">
 <ha-icon icon="mdi:robot"></ha-icon><span><b>0</b> of 0 automations active</span></div>
-<div class="hl ">
+<div class="li ">
 <ha-icon icon="mdi:package-up"></ha-icon><span><b>0</b> updates pending</span></div>
-<div class="hl ">
+<div class="li ">
 <ha-icon icon="mdi:lan-disconnect"></ha-icon><span><b>0</b> entities unavailable</span></div>
-<div class="hl ">
+<div class="li ">
 <ha-icon icon="mdi:battery-check"></ha-icon><span>All batteries healthy</span></div>
-<div class="hl ">
+<div class="li ">
 <ha-icon icon="mdi:lock"></ha-icon><span>Smart lock is secured</span></div>
-<div class="hl ">
+<div class="li ">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon><span>No smoke detected</span></div></div></div></div></div>
 <div class="toast"></div>
 
 ## Buttons
-[0] data-a=info data-e=weather.forecast_home "–°Unavailable"
+[0] data-a=info data-e=weather.forecast_home "Good night–° · Unavailable"
   tap 1: more-info weather.forecast_home
   tap 2: more-info weather.forecast_home
 [1] data-a=light data-e=light.living_room "Living room"

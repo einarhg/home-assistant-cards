@@ -2,15 +2,15 @@
 # Day: laundry waiting, lights off, thermostat off, lock jammed, vacuum washing its mop.
 
 ## HTML
-<style>[styles.css.txt 4708148d]</style>
+<style>[styles.css.txt b2e1a49a]</style>
 <div class="bg" style="background:linear-gradient(180deg,#1d3f72,#4a86c4)"></div>
 <div class="shade"></div>
 <div class="glow" style="background:none"></div>
 <div class="root">
 <div class="head">
-<div class="clock">
-<div class="clk">00:45</div>
-<div class="dt">Thursday, December 17</div></div>
+<div>
+<div class="h1 clk">00:45</div>
+<div class="h2 dt">Thursday, December 17</div></div>
 <div class="chips">
 <div class="chip">
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>6°</div>
@@ -50,7 +50,7 @@
 <ha-icon icon="mdi:power"></ha-icon></button></div>
 <button class="rb" data-act="plus" aria-label="Raise">
 <ha-icon icon="mdi:plus"></ha-icon></button></div></div>
-<div class="card light" style="--ac:#8a94ad">
+<div class="card light" style="--g:#8a94ad">
 <div class="lrow">
 <button class="bulbbtn" data-act="light" aria-label="Toggle light">
 <svg viewBox="-6 -9 76 76">
@@ -62,9 +62,9 @@
 <div class="lpct" id="lpct">0<small>%</small></div></div></div>
 <input id="lsl" class="sl" type="range" min="0" max="100" step="1" value="0" style="--p:0%" aria-label="Brightness">
 <div class="scenes">
-<button class="scn" data-act="scene" data-ent="scene.living_room_chill_2">
+<button class="pill scn" data-act="scene" data-ent="scene.living_room_chill_2">
 <ha-icon icon="mdi:ceiling-light-multiple-outline"></ha-icon>Chill</button>
-<button class="scn" data-act="scene" data-ent="scene.living_room_energize">
+<button class="pill scn" data-act="scene" data-ent="scene.living_room_energize">
 <ha-icon icon="mdi:lightbulb-alert"></ha-icon>Energize</button></div></div>
 <div class="act">
 <button class="abtn " data-act="cleanup">
@@ -92,10 +92,10 @@
 
 ## Buttons
 [0] data-act=laundry "Laundry waiting"
-  tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.laundry_waiting"}; html a61d2020
+  tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.laundry_waiting"}; html d745c8c1
 [1] data-act=lock "Lock jammed"
-  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; html a61d2020
+  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; html d745c8c1
 [2] data-act=more data-ent=light.living_room "Living room0%"
-  tap 1: more-info light.living_room; html a61d2020
+  tap 1: more-info light.living_room; html d745c8c1
 [3] data-act=cleanup "Start cleanupWashing"
-  tap 1: call vacuum.start {} target {"area_id":"living_room"}; html a61d2020
+  tap 1: call vacuum.start {} target {"area_id":"living_room"}; html d745c8c1

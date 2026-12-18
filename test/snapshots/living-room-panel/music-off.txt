@@ -2,12 +2,12 @@
 # Music page: speaker off and muted, no picture.
 
 ## HTML
-<style>[styles.css.txt 4708148d]</style>
+<style>[styles.css.txt b2e1a49a]</style>
 <div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
 <div class="shade"></div>
-<button class="back" data-act="nav" data-path="home" aria-label="Back">
+<button class="rb back" data-act="nav" data-path="home" aria-label="Back">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
-<button class="lib" data-act="lib" aria-label="Music library">
+<button class="pill lib" data-act="lib" aria-label="Music library">
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path d="M3 6h13M3 12h9M3 18h9M21 15V6"></path>
 <circle cx="18.5" cy="16.5" r="2.5"></circle></svg>Library</button>
@@ -38,10 +38,10 @@
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
 <path d="m16 9 6 6M22 9l-6 6"></path></svg></button>
-<input id="vsl" class="sl" type="range" min="0" max="100" value="35" style="--p:35%;--ac:#fff" aria-label="Volume">
+<input id="vsl" class="sl thin" type="range" min="0" max="100" value="35" style="--p:35%" aria-label="Volume">
 <button class="rb" style="width:calc(var(--u)*10);height:calc(var(--u)*10)" data-act="mp_power" aria-label="Power">
 <ha-icon icon="mdi:power"></ha-icon></button></div>
-<button class="pick" data-act="lib">
+<button class="pill paper pick" data-act="lib">
 <ha-icon icon="mdi:music-box-multiple"></ha-icon>Choose music</button></div></div>
 <div class="idle">
 <div class="clk">00:45</div>

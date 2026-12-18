@@ -2,11 +2,11 @@
 # None of the vacuum entities exist.
 
 ## HTML
-<style>[styles.css.txt 6547032b]</style>
+<style>[styles.css.txt 6f0cb0a5]</style>
 <div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
 <div class="shade"></div>
 <div class="wrap">
-<div class="top">
+<div class="head">
 <div>
 <div class="h1">Robot vacuum</div>
 <div class="h2"></div></div>
@@ -35,7 +35,7 @@
 <rect x="27" y="12" width="10" height="4" rx="2" fill="#64748b"></rect></g></svg>
 <div class="hs">
 <div class="st" style="color:#4ade80">Unavailable</div>
-<div class="sm">Unavailable</div></div>
+<div class="sub">Unavailable</div></div>
 <svg class="bat" viewBox="0 0 64 64" aria-label="Battery">
 <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="6"></circle>
 <circle cx="32" cy="32" r="26" fill="none" stroke="#f87171" stroke-width="6" stroke-linecap="round" stroke-dasharray="0.0 163.4" transform="rotate(-90 32 32)"></circle>
@@ -61,23 +61,23 @@
 <div class="ttl"><span>
 <ha-icon icon="mdi:tune-variant"></ha-icon>How to clean</span></div>
 <div class="set">
-<div class="sl">
+<div class="setn">
 <ha-icon icon="mdi:fan"></ha-icon>Suction</div>
 <div class="seg dis"></div></div>
 <div class="set">
-<div class="sl">
+<div class="setn">
 <ha-icon icon="mdi:broom"></ha-icon>Mode</div>
 <div class="seg dis"></div></div>
 <div class="set">
-<div class="sl">
+<div class="setn">
 <ha-icon icon="mdi:map-marker-path"></ha-icon>Route</div>
 <div class="seg dis"></div></div>
 <div class="set">
-<div class="sl">
+<div class="setn">
 <ha-icon icon="mdi:repeat"></ha-icon>Passes</div>
 <div class="seg dis"></div></div>
 <div class="set">
-<div class="sl">
+<div class="setn">
 <ha-icon icon="mdi:water"></ha-icon>Mop water</div>
 <div class="seg dis"></div></div>
 <div class="grid2 tg">
@@ -104,31 +104,31 @@
 <div class="pi">
 <div class="pn"><span>Filter</span><span>–</span></div>
 <div class="bar"><i style="width:0%;background:rgba(255,255,255,.3)"></i></div></div>
-<button class="rs " data-a="reset" data-e="button.xiaomi_ov21gl_39cb_reset_filter_life" data-n="Filter">Reset</button></div>
+<button class="pill sm rs " data-a="reset" data-e="button.xiaomi_ov21gl_39cb_reset_filter_life" data-n="Filter">Reset</button></div>
 <div class="part">
 <ha-icon icon="mdi:spray-bottle"></ha-icon>
 <div class="pi">
 <div class="pn"><span>Mop pads</span><span>–</span></div>
 <div class="bar"><i style="width:0%;background:rgba(255,255,255,.3)"></i></div></div>
-<button class="rs " data-a="reset" data-e="button.xiaomi_ov21gl_39cb_reset_mop_life" data-n="Mop pads">Reset</button></div>
+<button class="pill sm rs " data-a="reset" data-e="button.xiaomi_ov21gl_39cb_reset_mop_life" data-n="Mop pads">Reset</button></div>
 <div class="part">
 <ha-icon icon="mdi:sack"></ha-icon>
 <div class="pi">
 <div class="pn"><span>Dust bag</span><span>–</span></div>
 <div class="bar"><i style="width:0%;background:rgba(255,255,255,.3)"></i></div></div>
-<button class="rs " data-a="reset" data-e="button.xiaomi_ov21gl_39cb_reset_dust_bag_life" data-n="Dust bag">Reset</button></div>
+<button class="pill sm rs " data-a="reset" data-e="button.xiaomi_ov21gl_39cb_reset_dust_bag_life" data-n="Dust bag">Reset</button></div>
 <div class="part">
 <ha-icon icon="mdi:broom"></ha-icon>
 <div class="pi">
 <div class="pn"><span>Main brush</span><span>–</span></div>
 <div class="bar"><i style="width:0%;background:rgba(255,255,255,.3)"></i></div></div>
-<button class="rs " data-a="reset" data-e="button.xiaomi_ov21gl_39cb_reset_brush_life" data-n="Main brush">Reset</button></div>
+<button class="pill sm rs " data-a="reset" data-e="button.xiaomi_ov21gl_39cb_reset_brush_life" data-n="Main brush">Reset</button></div>
 <div class="part">
 <ha-icon icon="mdi:brush"></ha-icon>
 <div class="pi">
 <div class="pn"><span>Side brush</span><span>–</span></div>
 <div class="bar"><i style="width:0%;background:rgba(255,255,255,.3)"></i></div></div>
-<button class="rs " data-a="reset" data-e="miot:13:1" data-n="Side brush">Reset</button></div></div></div></div>
+<button class="pill sm rs " data-a="reset" data-e="miot:13:1" data-n="Side brush">Reset</button></div></div></div></div>
 <div class="toast"></div>
 
 ## Buttons

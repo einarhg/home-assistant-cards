@@ -2,20 +2,20 @@
 # Real states just after midnight: door unlocked, washer off, music idle, vacuum docked. History and forecast loaded.
 
 ## HTML
-<style>[styles.css.txt a23cc9ba]</style>
+<style>[styles.css.txt 6497e1c6]</style>
 <div class="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="wrap">
 <div id="s-alert"></div>
 <div class="head" id="s-head">
 <div>
-<div class="greet">Good night, Einar</div>
-<div class="clk">00:45</div>
-<div class="dt">Thursday, December 17</div></div>
-<div class="hr">
-<div class="wxn" data-a="info" data-e="weather.forecast_home">
-<ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>
-<div><b>6°</b><span>Partly cloudy · 42% humidity</span></div></div>
+<div class="h1">00:45</div>
+<div class="h2">Thursday, December 17</div></div>
+<div class="hsep"></div>
+<div class="sum" data-a="info" data-e="weather.forecast_home">
+<div class="s1">Good night, Einar</div>
+<div class="s2">
+<ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>6° · Partly cloudy · 42% humidity</div></div>
 <div class="chips">
 <div class="chip ">
 <ha-icon icon="mdi:lightbulb-on"></ha-icon>22 lights on</div>
@@ -24,7 +24,7 @@
 <div class="chip good">
 <ha-icon icon="mdi:account"></ha-icon>Home</div>
 <div class="chip " data-a="guest">
-<ha-icon icon="mdi:account-group-outline"></ha-icon>Guest mode off</div></div></div></div>
+<ha-icon icon="mdi:account-group-outline"></ha-icon>Guest mode off</div></div></div>
 <div class="cols">
 <div class="col">
 <div class="card" id="s-climate">
@@ -214,7 +214,7 @@
 <ellipse cx="40" cy="58" rx="10" ry="5" transform="rotate(-35 40 58)" fill="#fff" opacity=".14"></ellipse></svg>
 <div class="vt" data-a="info" data-e="sensor.laundry_room_siemens_washer_operation_state">
 <div class="big" style="color:#9aa6c0">Off</div>
-<div class="sub" style="white-space:normal"></div></div></div><span class="fl">Program</span>
+<div class="sub" style="white-space:normal"></div></div></div><span class="lbl">Program</span>
 <div class="selw">
 <select data-sel="select.laundry_room_siemens_washer_selected_program" disabled="">
 <option value="" selected="" disabled="">Choose program</option>
@@ -238,29 +238,29 @@
 <option value="laundrycare_washer_program_wool_wool_wool">Wool</option></select>
 <ha-icon icon="mdi:chevron-down"></ha-icon></div>
 <div class="grid2">
-<div><span class="fl">Temperature</span>
+<div><span class="lbl">Temperature</span>
 <div class="selw">
 <select data-sel="select.laundry_room_siemens_washer_washing_temperature" disabled="">
 <option value="" selected="" disabled="">Not used</option></select>
 <ha-icon icon="mdi:chevron-down"></ha-icon></div></div>
-<div><span class="fl">Spin</span>
+<div><span class="lbl">Spin</span>
 <div class="selw">
 <select data-sel="select.laundry_room_siemens_washer_spin_speed" disabled="">
 <option value="" selected="" disabled="">Not used</option></select>
-<ha-icon icon="mdi:chevron-down"></ha-icon></div></div></div><span class="fl" style="margin-bottom:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">&nbsp;</span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></div></div></div><span class="note">&nbsp;</span>
 <div class="wctl">
 <button class="rb " data-a="wpower" title="Power">
 <ha-icon icon="mdi:power"></ha-icon></button>
-<button class="rb go dis" data-a="wbtn" data-e="button.laundry_room_siemens_washer_start" title="Start">
+<button class="rb dis" data-a="wbtn" data-e="button.laundry_room_siemens_washer_start" title="Start">
 <ha-icon icon="mdi:play"></ha-icon></button>
 <button class="rb dis" data-a="wbtn" data-e="button.laundry_room_siemens_washer_pause" title="Pause">
 <ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="rb stop dis " data-a="wabort" title="Abort">
+<button class="rb dis " data-a="wabort" title="Abort">
 <ha-icon icon="mdi:stop"></ha-icon></button></div></div>
 <div class="card" id="s-security">
 <div class="ttl"><span>
 <ha-icon icon="mdi:shield-home"></ha-icon>Home &amp; security</span></div>
-<button class="lockb un" data-a="lock">
+<button class="lockb warn" data-a="lock">
 <ha-icon icon="mdi:lock-open-variant"></ha-icon>
 <div><b>Unlocked</b><span>Tap to lock</span></div></button>
 <div class="grid2" style="margin-top:calc(var(--u)*1.4)">
@@ -328,7 +328,7 @@
 <div class="card" id="s-vacuum">
 <div class="ttl"><span>
 <ha-icon icon="mdi:robot-vacuum"></ha-icon>Robot vacuum</span>
-<button class="lnk" data-a="nav" data-p="/vacuum-map/vacuum">Open</button></div>
+<button class="pill sm" data-a="nav" data-p="/vacuum-map/vacuum">Open</button></div>
 <div class="vac">
 <svg class="bot " viewBox="0 0 64 64" data-a="info" data-e="vacuum.xiaomi_ov21gl_39cb_robot_cleaner">
 <circle cx="32" cy="34" r="30" fill="#4ade80" opacity=".14"></circle>
@@ -350,14 +350,14 @@
 <div class="artbg" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.emergency_2?token=test')"></div>
 <div class="ttl" style="position:relative"><span>
 <ha-icon icon="mdi:music"></ha-icon>Living room music</span>
-<button class="lnk" data-a="nav" data-p="/living-room/music">Panel</button></div>
+<button class="pill sm" data-a="nav" data-p="/living-room/music">Panel</button></div>
 <div class="mrow">
 <div class="art" data-a="lib">
 <img src="http://cards.test/api/media_player_proxy/media_player.emergency_2?token=test" alt=""></div>
 <div class="vt" data-a="info" data-e="media_player.emergency_2">
 <div class="big">Nothing playing</div>
 <div class="sub">Pick a playlist, station or album</div></div>
-<button class="libb" data-a="lib">
+<button class="pill paper libb" data-a="lib">
 <ha-icon icon="mdi:music-box-multiple"></ha-icon>Choose music</button></div>
 <div class="mctl">
 <button class="rb" data-a="mp" data-s="media_previous_track" aria-label="Previous">
@@ -376,7 +376,7 @@
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
 <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
-<input class="sl vsl" type="range" min="0" max="100" step="1" value="100" style="--p:100%" aria-label="Volume"></div></div></div>
+<input class="sl thin vsl" type="range" min="0" max="100" step="1" value="100" style="--p:100%" aria-label="Volume"></div></div></div>
 <div class="card" id="s-weather">
 <div class="ttl"><span>
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>Weather</span></div>
@@ -397,26 +397,26 @@
 <div class="card" id="s-health">
 <div class="ttl"><span>
 <ha-icon icon="mdi:heart-pulse"></ha-icon>Home health</span></div>
-<div class="hl ">
+<div class="li ">
 <ha-icon icon="mdi:lightbulb-group"></ha-icon><span><b>22</b> lights on</span></div>
-<div class="hl ">
+<div class="li ">
 <ha-icon icon="mdi:toggle-switch"></ha-icon><span><b>1</b> switches on</span></div>
-<div class="hl ">
+<div class="li ">
 <ha-icon icon="mdi:robot"></ha-icon><span><b>3</b> of 4 automations active</span></div>
-<div class="hl warn">
+<div class="li warn">
 <ha-icon icon="mdi:package-up"></ha-icon><span><b>1</b> updates pending</span></div>
-<div class="hl ">
+<div class="li ">
 <ha-icon icon="mdi:lan-disconnect"></ha-icon><span><b>6</b> entities unavailable</span></div>
-<div class="hl warn">
+<div class="li warn">
 <ha-icon icon="mdi:battery-alert"></ha-icon><span><b>Low battery:</b> Bathroom radiator Battery (20%), Outside temp hum sensor (low)</span></div>
-<div class="hl warn">
+<div class="li warn">
 <ha-icon icon="mdi:lock-open-variant"></ha-icon><span>Smart lock is <b>unlocked</b></span></div>
-<div class="hl ">
+<div class="li ">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon><span>No smoke detected</span></div></div></div></div></div>
 <div class="toast"></div>
 
 ## Buttons
-[0] data-a=info data-e=weather.forecast_home "6°Partly cloudy · 42% humidity"
+[0] data-a=info data-e=weather.forecast_home "Good night, Einar6° · Partly cloudy · 42% humidity"
   tap 1: more-info weather.forecast_home
   tap 2: more-info weather.forecast_home
 [1] data-a=lock "Door unlocked · tap to lock"
@@ -513,8 +513,8 @@
   tap 1: call button.press {"entity_id":"button.laundry_room_siemens_washer_pause"}
   tap 2: call button.press {"entity_id":"button.laundry_room_siemens_washer_pause"}
 [32] data-a=wabort ""
-  tap 1: button class "rb stop dis arm"
-  tap 2: call button.press {"entity_id":"button.laundry_room_siemens_washer_abort"}; button class "rb stop dis "
+  tap 1: button class "rb dis arm"
+  tap 2: call button.press {"entity_id":"button.laundry_room_siemens_washer_abort"}; button class "rb dis "
 [33] data-a=lock "UnlockedTap to lock"
   tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Locking…"
   tap 2: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Locking…"
@@ -611,7 +611,7 @@
 [64] data-a=mute ""
   tap 1: call media_player.volume_mute {"entity_id":"media_player.emergency_2","is_volume_muted":true}
   tap 2: call media_player.volume_mute {"entity_id":"media_player.emergency_2","is_volume_muted":true}
-[65] input.sl.vsl ""
+[65] input.sl.thin.vsl ""
   tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.emergency_2","volume_level":0.37}
   tap 2: slid to 37; call media_player.volume_set {"entity_id":"media_player.emergency_2","volume_level":0.37}
 [66] data-a=info data-e=weather.forecast_home "6.3°Partly cloudy outsideWind 6 m/s · Humidity 42%"

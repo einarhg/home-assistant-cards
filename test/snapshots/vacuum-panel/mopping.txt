@@ -2,11 +2,11 @@
 # Same clean, now in the mop phase (input_boolean.vacuum_mop_phase on). Time in minutes.
 
 ## HTML
-<style>[styles.css.txt 6547032b]</style>
+<style>[styles.css.txt 6f0cb0a5]</style>
 <div class="bg" style="background:linear-gradient(180deg,#1d3f72,#4a86c4)"></div>
 <div class="shade"></div>
 <div class="wrap">
-<div class="top">
+<div class="head">
 <div>
 <div class="h1">Robot vacuum</div>
 <div class="h2">Xiaomi Robot Vacuum 5 Pro</div></div>
@@ -40,16 +40,16 @@
 <rect x="27" y="12" width="10" height="4" rx="2" fill="#64748b"></rect></g></svg>
 <div class="hs">
 <div class="st" style="color:#38bdf8">Mopping</div>
-<div class="sm">25 min · 70% done</div></div>
+<div class="sub">25 min · 70% done</div></div>
 <svg class="bat" viewBox="0 0 64 64" aria-label="Battery">
 <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="6"></circle>
 <circle cx="32" cy="32" r="26" fill="none" stroke="#4ade80" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.4 163.4" transform="rotate(-90 32 32)"></circle>
 <text x="32" y="37" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">100</text>
 <text x="32" y="47" text-anchor="middle" font-size="7" fill="#fff" opacity=".7">%</text></svg></div>
 <div class="prim">
-<button class="pb pause" data-a="pause">
+<button class="pb warn" data-a="pause">
 <ha-icon icon="mdi:pause"></ha-icon>Pause</button>
-<button class="pb home" data-a="home">
+<button class="pb" data-a="home">
 <ha-icon icon="mdi:home-import-outline"></ha-icon>Stop &amp; go home</button></div>
 <div class="grid2">
 <button class="abtn row" data-a="locate">
@@ -61,7 +61,7 @@
 <div class="ttl"><span>
 <ha-icon icon="mdi:tune-variant"></ha-icon>How to clean</span></div>
 <div class="set">
-<div class="sl">
+<div class="setn">
 <ha-icon icon="mdi:fan"></ha-icon>Suction</div>
 <div class="seg ">
 <button class="" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_mode" data-v="Silent" title="Silent">Silent</button>
@@ -69,7 +69,7 @@
 <button class="" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_mode" data-v="Strong" title="Strong">Strong</button>
 <button class="on" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_mode" data-v="Full Speed" title="Full Speed">Max</button></div></div>
 <div class="set">
-<div class="sl">
+<div class="setn">
 <ha-icon icon="mdi:broom"></ha-icon>Mode</div>
 <div class="seg ">
 <button class="" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_sweep_mop_type" data-v="Sweep" title="Sweep">Vacuum</button>
@@ -77,21 +77,21 @@
 <button class="" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_sweep_mop_type" data-v="Sweep Mop" title="Sweep Mop">Both</button>
 <button class="on" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_sweep_mop_type" data-v="Sweep Before Mopping" title="Sweep Before Mopping">Vac → mop</button></div></div>
 <div class="set">
-<div class="sl">
+<div class="setn">
 <ha-icon icon="mdi:map-marker-path"></ha-icon>Route</div>
 <div class="seg ">
 <button class="" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_sweep_route" data-v="Quick" title="Quick">Quick</button>
 <button class="on" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_sweep_route" data-v="Daily" title="Daily">Daily</button>
 <button class="" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_sweep_route" data-v="Careful" title="Careful">Careful</button></div></div>
 <div class="set">
-<div class="sl">
+<div class="setn">
 <ha-icon icon="mdi:repeat"></ha-icon>Passes</div>
 <div class="seg ">
 <button class="on" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_clean_times" data-v="One Time" title="One Time">1×</button>
 <button class="" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_clean_times" data-v="Two Time" title="Two Time">2×</button>
 <button class="" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_clean_times" data-v="Three Time" title="Three Time">3×</button></div></div>
 <div class="set">
-<div class="sl">
+<div class="setn">
 <ha-icon icon="mdi:water"></ha-icon>Mop water</div>
 <div class="seg ">
 <button class="" data-a="opt" data-e="select.xiaomi_ov21gl_39cb_mop_water_output_level" data-v="Off" title="Off">Off</button>
@@ -122,31 +122,31 @@
 <div class="pi">
 <div class="pn"><span>Filter<small>108 h left</small></span><span>72%</span></div>
 <div class="bar"><i style="width:72%;background:#4ade80"></i></div></div>
-<button class="rs " data-a="reset" data-e="button.xiaomi_ov21gl_39cb_reset_filter_life" data-n="Filter">Reset</button></div>
+<button class="pill sm rs " data-a="reset" data-e="button.xiaomi_ov21gl_39cb_reset_filter_life" data-n="Filter">Reset</button></div>
 <div class="part">
 <ha-icon icon="mdi:spray-bottle"></ha-icon>
 <div class="pi">
 <div class="pn"><span>Mop pads</span><span>80%</span></div>
 <div class="bar"><i style="width:80%;background:#4ade80"></i></div></div>
-<button class="rs " data-a="reset" data-e="button.xiaomi_ov21gl_39cb_reset_mop_life" data-n="Mop pads">Reset</button></div>
+<button class="pill sm rs " data-a="reset" data-e="button.xiaomi_ov21gl_39cb_reset_mop_life" data-n="Mop pads">Reset</button></div>
 <div class="part">
 <ha-icon icon="mdi:sack"></ha-icon>
 <div class="pi">
 <div class="pn"><span>Dust bag</span><span>40%</span></div>
 <div class="bar"><i style="width:40%;background:#fbbf24"></i></div></div>
-<button class="rs " data-a="reset" data-e="button.xiaomi_ov21gl_39cb_reset_dust_bag_life" data-n="Dust bag">Reset</button></div>
+<button class="pill sm rs " data-a="reset" data-e="button.xiaomi_ov21gl_39cb_reset_dust_bag_life" data-n="Dust bag">Reset</button></div>
 <div class="part">
 <ha-icon icon="mdi:broom"></ha-icon>
 <div class="pi">
 <div class="pn"><span>Main brush<small>247 h left</small></span><span>82%</span></div>
 <div class="bar"><i style="width:82%;background:#4ade80"></i></div></div>
-<button class="rs " data-a="reset" data-e="button.xiaomi_ov21gl_39cb_reset_brush_life" data-n="Main brush">Reset</button></div>
+<button class="pill sm rs " data-a="reset" data-e="button.xiaomi_ov21gl_39cb_reset_brush_life" data-n="Main brush">Reset</button></div>
 <div class="part">
 <ha-icon icon="mdi:brush"></ha-icon>
 <div class="pi">
 <div class="pn"><span>Side brush<small>194 h left</small></span><span>97%</span></div>
 <div class="bar"><i style="width:97%;background:#4ade80"></i></div></div>
-<button class="rs " data-a="reset" data-e="miot:13:1" data-n="Side brush">Reset</button></div></div></div></div>
+<button class="pill sm rs " data-a="reset" data-e="miot:13:1" data-n="Side brush">Reset</button></div></div></div></div>
 <div class="toast"></div>
 
 ## Buttons

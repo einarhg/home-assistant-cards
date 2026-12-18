@@ -2,12 +2,12 @@
 # Music page in portrait.
 
 ## HTML
-<style>[styles.css.txt 4708148d]</style>
+<style>[styles.css.txt b2e1a49a]</style>
 <div class="artbg" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.emergency_2?token=test')"></div>
 <div class="shade"></div>
-<button class="back" data-act="nav" data-path="home" aria-label="Back">
+<button class="rb back" data-act="nav" data-path="home" aria-label="Back">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
-<button class="lib" data-act="lib" aria-label="Music library">
+<button class="pill lib" data-act="lib" aria-label="Music library">
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path d="M3 6h13M3 12h9M3 18h9M21 15V6"></path>
 <circle cx="18.5" cy="16.5" r="2.5"></circle></svg>Library</button>
@@ -38,7 +38,7 @@
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
 <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
-<input id="vsl" class="sl" type="range" min="0" max="100" value="100" style="--p:100%;--ac:#fff" aria-label="Volume">
+<input id="vsl" class="sl thin" type="range" min="0" max="100" value="100" style="--p:100%" aria-label="Volume">
 <button class="rb" style="width:calc(var(--u)*10);height:calc(var(--u)*10)" data-act="mp_power" aria-label="Power">
 <ha-icon icon="mdi:power"></ha-icon></button></div></div></div>
 <div class="idle">

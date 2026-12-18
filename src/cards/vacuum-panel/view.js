@@ -14,7 +14,7 @@ export const NO_MAP = `<div class="none">${icon('mdi:map-search-outline')}Map no
 /** Status chips in the header. */
 export function chips(robot, dndOn) {
   const out = [];
-  out.push(`<div class="chip ${robot.cleaning ? 'live' : robot.error ? 'warn' : robot.docked ? 'good' : ''}">${icon('mdi:robot-vacuum')}${esc(humanize(robot.vac))}</div>`);
+  out.push(`<div class="chip ${robot.cleaning ? 'live' : robot.error ? 'bad' : robot.docked ? 'good' : ''}">${icon('mdi:robot-vacuum')}${esc(humanize(robot.vac))}</div>`);
   if (robot.battery != null) out.push(`<div class="chip ${robot.battery <= 20 ? 'warn' : ''}">${icon(robot.charging ? 'mdi:battery-charging' : 'mdi:battery')}${Math.round(robot.battery)}%</div>`);
   if (robot.mopKnown) out.push(`<div class="chip">${icon('mdi:spray-bottle')}${robot.mopOn ? 'Mop attached' : 'No mop'}</div>`);
   if (dndOn) out.push(`<div class="chip">${icon('mdi:sleep')}Do not disturb</div>`);
@@ -45,14 +45,14 @@ function batteryRing(pct, charging) {
 /** Robot, status text and battery. `status` may be a short "busy" text after a button press. */
 function hero(robot, status) {
   return `<div class="card hero">${robotSvg(robot)}
-      <div class="hs"><div class="st" style="color:${robot.color}">${esc(status)}</div><div class="sm">${esc(robot.summary)}</div></div>
+      <div class="hs"><div class="st" style="color:${robot.color}">${esc(status)}</div><div class="sub">${esc(robot.summary)}</div></div>
       ${batteryRing(robot.battery, robot.charging)}</div>`;
 }
 
 /** Big buttons: start, or pause/resume and go home. */
 function mainButtons(robot) {
-  if (robot.cleaning) return `<button class="pb pause" data-a="pause">${icon('mdi:pause')}Pause</button><button class="pb home" data-a="home">${icon('mdi:home-import-outline')}Stop &amp; go home</button>`;
-  if (robot.paused) return `<button class="pb res" data-a="resume">${icon('mdi:play')}Resume</button><button class="pb home" data-a="home">${icon('mdi:home-import-outline')}Go home</button>`;
+  if (robot.cleaning) return `<button class="pb warn" data-a="pause">${icon('mdi:pause')}Pause</button><button class="pb" data-a="home">${icon('mdi:home-import-outline')}Stop &amp; go home</button>`;
+  if (robot.paused) return `<button class="pb go" data-a="resume">${icon('mdi:play')}Resume</button><button class="pb" data-a="home">${icon('mdi:home-import-outline')}Go home</button>`;
   return `<button class="pb go" data-a="go">${icon('mdi:play')}Clean everything</button>`;
 }
 
@@ -77,7 +77,7 @@ export function settingRow(setting, options, current) {
   const buttons = options
     .map((o) => `<button class="${o === current ? 'on' : ''}" data-a="opt" data-e="${esc(setting.entity)}" data-v="${esc(o)}" title="${esc(o)}">${esc(labels[o] || o)}</button>`)
     .join('');
-  return `<div class="set"><div class="sl">${icon(setting.icon)}${esc(setting.name)}</div><div class="seg ${options.length ? '' : 'dis'}">${buttons}</div></div>`;
+  return `<div class="set"><div class="setn">${icon(setting.icon)}${esc(setting.name)}</div><div class="seg ${options.length ? '' : 'dis'}">${buttons}</div></div>`;
 }
 
 /** On/off switches. `isOn(entity)` says which are on. */
@@ -99,7 +99,7 @@ export function partRow(part, armed) {
   const reset = part.reset ? `data-a="reset" data-e="${esc(part.reset)}" data-n="${esc(part.name)}"` : 'tabindex="-1"';
   return `<div class="part">${icon(part.icon)}<div class="pi"><div class="pn"><span>${esc(part.name)}${left}</span><span>${part.pct == null ? '–' : Math.round(part.pct) + '%'}</span></div>
       <div class="bar"><i style="width:${part.pct == null ? 0 : part.pct}%;background:${part.color}"></i></div></div>
-      <button class="rs ${part.reset ? '' : 'no'} ${armed ? 'arm' : ''}" ${reset}>${armed ? 'Tap again' : 'Reset'}</button></div>`;
+      <button class="pill sm rs ${part.reset ? '' : 'no'} ${armed ? 'arm' : ''}" ${reset}>${armed ? 'Tap again' : 'Reset'}</button></div>`;
 }
 
 /**
@@ -110,7 +110,7 @@ export function page(p) {
   const { config: c, robot } = p;
   return `<div class="bg" style="background:${skyGradient(p.phase)}"></div><div class="shade"></div>
     <div class="wrap">
-      <div class="top"><div><div class="h1">${esc(c.name)}</div><div class="h2">${esc(robot.deviceName)}</div></div><div class="chips">${p.chips}</div></div>
+      <div class="head"><div><div class="h1">${esc(c.name)}</div><div class="h2">${esc(robot.deviceName)}</div></div><div class="chips">${p.chips}</div></div>
       <div class="main">
         <div class="card"><div class="ttl"><span>${icon('mdi:floor-plan')}Apartment map</span><span>tap to enlarge</span></div>
           <div class="map" data-a="zoom">${p.mapUrl ? `<img src="${esc(p.mapUrl)}" alt="Vacuum map">` : NO_MAP}</div></div>

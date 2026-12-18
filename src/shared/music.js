@@ -74,6 +74,14 @@ export const musicCss = {
     '.mi{width:50%;height:50%;display:block;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.mi .f{fill:currentColor;stroke-width:1.2}',
   art: '.art img{width:100%;height:100%;object-fit:cover;display:block}',
   muteButton: '.vol .rb{background:none!important;box-shadow:none!important}',
+  /**
+   * The player buttons (.mctl with .rb buttons, the play button .rb.big) and the volume row (.vol: mute
+   * .rb and a slider): plain icons, the play button a sky-blue disc. Sizes are the card's.
+   */
+  controls:
+    '.mctl{display:flex;align-items:center}.mctl .rb{background:none;opacity:.85}.mctl .rb .mi{width:46%;height:46%}' +
+    '.mctl .rb.big{background:#7dd3fc;color:#062033;opacity:1;box-shadow:0 0 calc(var(--u)*2.4) rgba(125,211,252,.35)}.mctl .rb.big .mi{width:42%;height:42%}' +
+    '.vol{display:flex;align-items:center}.vol .rb{background:none;opacity:.85}.vol .rb .mi{width:52%;height:52%}',
 };
 
 /** Mute or unmute. `call(domain, service, data)` is the card's service call. */

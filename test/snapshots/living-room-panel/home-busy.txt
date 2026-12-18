@@ -2,15 +2,15 @@
 # Golden hour: washer running (45 min left), vacuum cleaning, music playing, door locked, goodnight running.
 
 ## HTML
-<style>[styles.css.txt 4708148d]</style>
+<style>[styles.css.txt b2e1a49a]</style>
 <div class="bg" style="background:linear-gradient(180deg,#2a2f66,#b86a52)"></div>
 <div class="shade"></div>
 <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,182,74,.26),rgba(0,0,0,0) 62%)"></div>
 <div class="root">
 <div class="head">
-<div class="clock">
-<div class="clk">00:45</div>
-<div class="dt">Thursday, December 17</div></div>
+<div>
+<div class="h1 clk">00:45</div>
+<div class="h2 dt">Thursday, December 17</div></div>
 <div class="chips">
 <div class="chip">
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>6°</div>
@@ -51,7 +51,7 @@
 <ha-icon icon="mdi:power"></ha-icon></button></div>
 <button class="rb" data-act="plus" aria-label="Raise">
 <ha-icon icon="mdi:plus"></ha-icon></button></div></div>
-<div class="card light" style="--ac:rgb(255,182,74)">
+<div class="card light" style="--g:rgb(255,182,74)">
 <div class="lrow">
 <button class="bulbbtn" data-act="light" aria-label="Toggle light">
 <svg viewBox="-6 -9 76 76">
@@ -64,9 +64,9 @@
 <div class="lpct" id="lpct">50<small>%</small></div></div></div>
 <input id="lsl" class="sl" type="range" min="0" max="100" step="1" value="50" style="--p:50%" aria-label="Brightness">
 <div class="scenes">
-<button class="scn" data-act="scene" data-ent="scene.living_room_chill_2">
+<button class="pill scn" data-act="scene" data-ent="scene.living_room_chill_2">
 <ha-icon icon="mdi:ceiling-light-multiple-outline"></ha-icon>Chill</button>
-<button class="scn" data-act="scene" data-ent="scene.living_room_energize">
+<button class="pill scn" data-act="scene" data-ent="scene.living_room_energize">
 <ha-icon icon="mdi:lightbulb-alert"></ha-icon>Energize</button></div></div>
 <div class="act">
 <button class="abtn on" data-act="cleanup">
@@ -92,10 +92,10 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.laundry_room_siemens_washer_operation_state "Washing · 45 min"
-  tap 1: more-info sensor.laundry_room_siemens_washer_operation_state; html 532ad263
+  tap 1: more-info sensor.laundry_room_siemens_washer_operation_state; html a645b5ec
 [1] data-act=lock "Door locked"
-  tap 1: call lock.unlock {"entity_id":"lock.aqara_smart_lock_u200_2"}; html 532ad263
+  tap 1: call lock.unlock {"entity_id":"lock.aqara_smart_lock_u200_2"}; html a645b5ec
 [2] data-act=nav data-path=music "Play That Funky Music"
-  tap 1: navigate /harness.html/music; html 532ad263
+  tap 1: navigate /harness.html/music; html a645b5ec
 [3] data-act=cleanup "Stop & go homeSweeping"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; html 532ad263
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; html a645b5ec

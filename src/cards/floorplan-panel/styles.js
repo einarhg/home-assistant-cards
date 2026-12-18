@@ -2,23 +2,18 @@
 // unit); k(n) follows the plan, whose scale --k the card sets so the plan fits, so things drawn on the
 // map keep their size on it.
 
-import { boxSizingCss, controlResetCss, u } from '../../shared/styles.js';
+import { glassCss, screenCss, u } from '../../shared/styles.js';
 
 /** A size on the plan: n plan units at the plan's current scale. */
 const k = (n) => `calc(var(--k)*${n}px)`;
 
 export const CSS = [
   // Page
-  ':host{display:block;position:relative;--u:1vmin;height:calc(100vh - var(--header-height,0px));min-height:320px;overflow:hidden;color:#fff;font-family:var(--paper-font-body1_-_font-family,Roboto,-apple-system,sans-serif);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;background:#060b1c}',
-  boxSizingCss,
-  'ha-icon{display:inline-flex}',
-  controlResetCss(),
-  // Background layers, header, chips and the plan area
-  '.bg{position:absolute;inset:0;transition:background 2s}',
-  '.shade{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,rgba(0,0,0,0),rgba(0,0,0,.45))}',
+  screenCss(),
+  // Alarm glow, header, chips and the plan area
   `.alarm{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 ${u(18)} ${u(4)} rgba(255,40,40,.9);transition:opacity .4s}`,
   `.root{position:absolute;inset:0;padding:${u(2.2)};display:flex;flex-direction:column;gap:${u(1.8)}}`,
-  '.glass{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}',
+  glassCss,
   `.head{flex:0 0 ${u(11)};height:${u(11)};display:flex;align-items:center;gap:${u(1.6)};padding:0 ${u(2.4)};border-radius:${u(3.4)};min-width:0}`,
   '.clock{flex:0 0 auto;line-height:1}',
   `.clock .t{font-size:${u(6)};font-weight:300;letter-spacing:-.02em;font-variant-numeric:tabular-nums}`,
@@ -203,8 +198,6 @@ export const CSS = [
   '.rc .rc-btn.on{background:rgba(255,170,90,.45)}',
   '.rc-h.sm{font-size:calc(var(--u)*1.7)}',
   '.rc .rc-btn.xs{height:calc(var(--u)*3.2);padding:0 calc(var(--u)*1.3);font-size:calc(var(--u)*1.3)}',
-  // Firefox: no backdrop blur
-  `\n@supports (-moz-appearance:none){*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}`,
   // Radiators, curtains, hot tub
   '.rad{stroke:rgba(200,215,240,.75);stroke-width:7;stroke-dasharray:3 2;transition:stroke 2s}',
   '.radglow{opacity:0;transition:opacity 2s;pointer-events:none}',

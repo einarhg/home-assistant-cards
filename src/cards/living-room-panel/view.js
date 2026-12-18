@@ -82,14 +82,14 @@ export function homeHtml(h, c, css, idle) {
       return `<button class="mode ${m === t.mode ? 'on' : ''}" style="--mc:${look.color}" data-act="mode" data-mode="${esc(m)}" aria-label="${esc(m)}"><ha-icon icon="${look.icon}"></ha-icon></button>`;
     })
     .join('');
-  const scenes = h.scenes.map((s) => `<button class="scn" data-act="scene" data-ent="${esc(s.entity)}"><ha-icon icon="${esc(s.icon)}"></ha-icon>${esc(s.name)}</button>`).join('');
+  const scenes = h.scenes.map((s) => `<button class="pill scn" data-act="scene" data-ent="${esc(s.entity)}"><ha-icon icon="${esc(s.icon)}"></ha-icon>${esc(s.name)}</button>`).join('');
   return [
     `<style>${css}</style>`,
     `<div class="bg" style="background:${h.background}"></div><div class="shade"></div><div class="glow" style="background:${glow}"></div>`,
     '<div class="root">',
-    `<div class="head"><div class="clock"><div class="clk">${esc(h.clock.time)}</div><div class="dt">${esc(h.clock.date)}</div></div><div class="chips">${h.chips.map(chip).join('')}</div></div>`,
+    `<div class="head"><div><div class="h1 clk">${esc(h.clock.time)}</div><div class="h2 dt">${esc(h.clock.date)}</div></div><div class="chips">${h.chips.map(chip).join('')}</div></div>`,
     `<div class="card therm"><div class="dial">${dialSvg(t)}</div><div class="ctl"><button class="rb" data-act="minus" aria-label="Lower"><ha-icon icon="mdi:minus"></ha-icon></button><div class="modes">${modes}</div><button class="rb" data-act="plus" aria-label="Raise"><ha-icon icon="mdi:plus"></ha-icon></button></div></div>`,
-    `<div class="card light" style="--ac:${l.on ? l.color : '#8a94ad'}"><div class="lrow"><button class="bulbbtn" data-act="light" aria-label="Toggle light">${bulbSvg(l)}</button><div class="lt" data-act="more" data-ent="${esc(c.light)}"><div class="lname">${esc(l.name)}</div><div class="lpct" id="lpct">${l.pct}<small>%</small></div></div></div>`,
+    `<div class="card light" style="--g:${l.on ? l.color : '#8a94ad'}"><div class="lrow"><button class="bulbbtn" data-act="light" aria-label="Toggle light">${bulbSvg(l)}</button><div class="lt" data-act="more" data-ent="${esc(c.light)}"><div class="lname">${esc(l.name)}</div><div class="lpct" id="lpct">${l.pct}<small>%</small></div></div></div>`,
     `<input id="lsl" class="sl" type="range" min="0" max="100" step="1" value="${l.pct}" style="--p:${l.pct}%" aria-label="Brightness"/><div class="scenes">${scenes}</div></div>`,
     '<div class="act">',
     h.scooter ? `<button class="abtn ${h.scooter.on ? 'on' : ''}" data-act="scooter"><ha-icon icon="mdi:scooter-electric"></ha-icon>${esc(h.scooter.name)}</button>` : '',
@@ -111,8 +111,8 @@ export function musicHtml(m, css, idle) {
     `<style>${css}</style>`,
     art ? `<div class="artbg" style="background-image:url('${esc(art)}')"></div>` : `<div class="bg" style="background:${m.background}"></div>`,
     '<div class="shade"></div>',
-    '<button class="back" data-act="nav" data-path="home" aria-label="Back"><ha-icon icon="mdi:arrow-left"></ha-icon></button>',
-    `<button class="lib" data-act="lib" aria-label="Music library">${ICONS.library}Library</button>`,
+    '<button class="rb back" data-act="nav" data-path="home" aria-label="Back"><ha-icon icon="mdi:arrow-left"></ha-icon></button>',
+    `<button class="pill lib" data-act="lib" aria-label="Music library">${ICONS.library}Library</button>`,
     '<div class="mroot mus">',
     `<div class="art" data-act="lib">${art ? `<img src="${esc(art)}" alt=""/>` : '<ha-icon icon="mdi:music-note"></ha-icon>'}</div>`,
     '<div class="minfo">',
@@ -121,9 +121,9 @@ export function musicHtml(m, css, idle) {
     `<div class="times"><span id="ptime">${Number.isFinite(m.position) ? trackTime(m.position) : '0:00'}</span><span>${Number.isFinite(m.duration) ? trackTime(m.duration) : ''}</span></div>`,
     `<div class="mctl">${button('mp_prev', 'Previous', ICONS.prev)}${button('mp_pp', 'Play pause', m.playing ? ICONS.pause : ICONS.play, 'rb big')}${button('mp_next', 'Next', ICONS.next)}</div>`,
     `<div class="vol"><button class="rb" style="${small}" data-act="mp_mute" aria-label="Mute">${m.muted ? ICONS.muted : ICONS.sound}</button>`,
-    `<input id="vsl" class="sl" type="range" min="0" max="100" value="${m.volume == null ? 0 : m.volume}" style="--p:${m.volume == null ? 0 : m.volume}%;--ac:#fff" aria-label="Volume"/>`,
+    `<input id="vsl" class="sl thin" type="range" min="0" max="100" value="${m.volume == null ? 0 : m.volume}" style="--p:${m.volume == null ? 0 : m.volume}%" aria-label="Volume"/>`,
     `<button class="rb" style="${small}" data-act="mp_power" aria-label="Power"><ha-icon icon="mdi:power"></ha-icon></button></div>`,
-    m.pick ? '<button class="pick" data-act="lib"><ha-icon icon="mdi:music-box-multiple"></ha-icon>Choose music</button>' : '',
+    m.pick ? '<button class="pill paper pick" data-act="lib"><ha-icon icon="mdi:music-box-multiple"></ha-icon>Choose music</button>' : '',
     '</div></div>',
     idleHtml(idle),
     smokeHtml(m.smoke),

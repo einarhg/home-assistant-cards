@@ -2,15 +2,15 @@
 # Washer on, no program.
 
 ## HTML
-<style>[styles.css.txt 4708148d]</style>
+<style>[styles.css.txt b2e1a49a]</style>
 <div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
 <div class="shade"></div>
 <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,182,74,.26),rgba(0,0,0,0) 62%)"></div>
 <div class="root">
 <div class="head">
-<div class="clock">
-<div class="clk">00:45</div>
-<div class="dt">Thursday, December 17</div></div>
+<div>
+<div class="h1 clk">00:45</div>
+<div class="h2 dt">Thursday, December 17</div></div>
 <div class="chips">
 <div class="chip">
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>6°</div>
@@ -51,7 +51,7 @@
 <ha-icon icon="mdi:power"></ha-icon></button></div>
 <button class="rb" data-act="plus" aria-label="Raise">
 <ha-icon icon="mdi:plus"></ha-icon></button></div></div>
-<div class="card light" style="--ac:rgb(255,182,74)">
+<div class="card light" style="--g:rgb(255,182,74)">
 <div class="lrow">
 <button class="bulbbtn" data-act="light" aria-label="Toggle light">
 <svg viewBox="-6 -9 76 76">
@@ -64,9 +64,9 @@
 <div class="lpct" id="lpct">50<small>%</small></div></div></div>
 <input id="lsl" class="sl" type="range" min="0" max="100" step="1" value="50" style="--p:50%" aria-label="Brightness">
 <div class="scenes">
-<button class="scn" data-act="scene" data-ent="scene.living_room_chill_2">
+<button class="pill scn" data-act="scene" data-ent="scene.living_room_chill_2">
 <ha-icon icon="mdi:ceiling-light-multiple-outline"></ha-icon>Chill</button>
-<button class="scn" data-act="scene" data-ent="scene.living_room_energize">
+<button class="pill scn" data-act="scene" data-ent="scene.living_room_energize">
 <ha-icon icon="mdi:lightbulb-alert"></ha-icon>Energize</button></div></div>
 <div class="act">
 <button class="abtn " data-act="cleanup">
@@ -92,4 +92,4 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.laundry_room_siemens_washer_operation_state "Washer on"
-  tap 1: more-info sensor.laundry_room_siemens_washer_operation_state; html f0052099
+  tap 1: more-info sensor.laundry_room_siemens_washer_operation_state; html 0a11937c

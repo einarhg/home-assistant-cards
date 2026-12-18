@@ -15,11 +15,11 @@ export function headHtml(hass, rooms, lights) {
   const litRooms = rooms.filter((r) => [r.group].concat(r.extra || []).some((id) => isOn(hass, id))).length;
   return [
     `<div><div class="h1">Lights</div><div class="h2">${on ? `${on} of ${lights.length} lights on in ${litRooms} room${litRooms === 1 ? '' : 's'}` : 'Everything is off'}</div></div>`,
-    '<div class="acts">',
-    '<button class="act" data-a="dim"><ha-icon icon="mdi:brightness-4"></ha-icon>Dim to 30%</button>',
-    '<button class="act" data-a="warm"><ha-icon icon="mdi:white-balance-incandescent"></ha-icon>Warm white</button>',
-    '<button class="act" data-a="bright"><ha-icon icon="mdi:brightness-7"></ha-icon>Bright &amp; cool</button>',
-    '<button class="act" data-a="alloff"><ha-icon icon="mdi:power"></ha-icon>All lights off</button>',
+    '<div class="chips">',
+    '<button class="chip" data-a="dim"><ha-icon icon="mdi:brightness-4"></ha-icon>Dim to 30%</button>',
+    '<button class="chip" data-a="warm"><ha-icon icon="mdi:white-balance-incandescent"></ha-icon>Warm white</button>',
+    '<button class="chip" data-a="bright"><ha-icon icon="mdi:brightness-7"></ha-icon>Bright &amp; cool</button>',
+    '<button class="chip" data-a="alloff"><ha-icon icon="mdi:power"></ha-icon>All lights off</button>',
     '</div>',
   ].join('');
 }
@@ -36,7 +36,7 @@ function tileHtml(hass, item) {
     `<div class="lt ${on ? 'on' : ''} ${na ? 'na' : ''}" style="--g:${lightColor(hass, id)}" data-a="lt" data-e="${esc(id)}">`,
     `<div class="dot"><ha-icon icon="${on ? 'mdi:lightbulb-on' : 'mdi:lightbulb-outline'}"></ha-icon></div>`,
     `<div class="lx"><div class="ln">${esc(item.name)}</div><div class="lp">${item.n > 1 ? `${item.n} bulbs · ` : ''}${status}</div></div>`,
-    dimmable && !na ? `<button class="tb" data-a="sheet" data-e="${esc(id)}" aria-label="Adjust"><ha-icon icon="mdi:tune-variant"></ha-icon></button>` : '',
+    dimmable && !na ? `<button class="rb tb" data-a="sheet" data-e="${esc(id)}" aria-label="Adjust"><ha-icon icon="mdi:tune-variant"></ha-icon></button>` : '',
     '</div>',
   ].join('');
 }
@@ -53,19 +53,19 @@ export function roomHtml(hass, room, i, x) {
   const sceneList = x.allScenes || scenes.length <= 6 ? scenes : scenes.slice(0, 5);
   const more =
     scenes.length > 6
-      ? `<button class="sc more" data-a="smore" data-i="${i}"><ha-icon icon="${x.allScenes ? 'mdi:chevron-up' : 'mdi:dots-horizontal'}"></ha-icon><span>${x.allScenes ? 'Less' : `+${scenes.length - 5} more`}</span></button>`
+      ? `<button class="pill sc dash" data-a="smore" data-i="${i}"><ha-icon icon="${x.allScenes ? 'mdi:chevron-up' : 'mdi:dots-horizontal'}"></ha-icon><span>${x.allScenes ? 'Less' : `+${scenes.length - 5} more`}</span></button>`
       : '';
   return [
     `<div class="card room ${on ? 'on' : ''}" id="r-${i}" style="--g:${color}">`,
     `<div class="rh"><div class="ri"><ha-icon icon="${esc(room.icon || 'mdi:home')}"></ha-icon></div>`,
     `<div class="rt" data-a="sheet" data-e="${esc(room.group)}"><b>${esc(room.name)}</b><span>${lit.length ? `${items.filter((it) => isOn(hass, it.id)).length} of ${items.length} on · ${pct}%` : `${items.length} light${items.length === 1 ? '' : 's'} · off`}</span></div>`,
-    `<button class="tb" data-a="sheet" data-e="${esc(room.group)}" aria-label="Adjust room"><ha-icon icon="mdi:tune-variant"></ha-icon></button>`,
+    `<button class="rb" data-a="sheet" data-e="${esc(room.group)}" aria-label="Adjust room"><ha-icon icon="mdi:tune-variant"></ha-icon></button>`,
     `<button class="pw ${on ? 'on' : ''}" data-a="room" data-i="${i}" aria-label="Toggle room"><ha-icon icon="mdi:power"></ha-icon></button></div>`,
     isDimmable(hass, room.group)
       ? `<div class="srow"><ha-icon icon="mdi:brightness-6"></ha-icon><input class="sl bri" type="range" min="0" max="100" step="1" value="${pct}" style="--p:${pct}%" data-e="${esc(room.group)}" aria-label="${esc(room.name)} brightness"><span class="v">${pct}%</span></div>`
       : '',
     scenes.length
-      ? `<div class="scn">${sceneList.map((s) => `<button class="sc" data-a="scene" data-e="${esc(s.id)}" data-n="${esc(s.nm)}" title="${esc(s.nm)}"><ha-icon icon="${SCENE_ICONS[s.k] || 'mdi:palette'}"></ha-icon><span>${esc(s.nm)}</span></button>`).join('')}${more}</div>`
+      ? `<div class="scn">${sceneList.map((s) => `<button class="pill sc" data-a="scene" data-e="${esc(s.id)}" data-n="${esc(s.nm)}" title="${esc(s.nm)}"><ha-icon icon="${SCENE_ICONS[s.k] || 'mdi:palette'}"></ha-icon><span>${esc(s.nm)}</span></button>`).join('')}${more}</div>`
       : '',
     `<div class="lts">${items.map((it) => tileHtml(hass, it)).join('')}</div></div>`,
   ].join('');
@@ -97,7 +97,7 @@ export function sheetHtml(hass, id) {
   const gap = `style="margin-top:${u(1)}"`;
   return [
     `<div class="ov" data-a="close"><div class="sheet" style="--g:${lightColor(hass, id)}" data-a="noop">`,
-    '<button class="tb x" data-a="close" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button>',
+    '<button class="x" data-a="close" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button>',
     `<div class="sh"><button class="pw ${on ? 'on' : ''}" data-a="lt" data-e="${esc(id)}" aria-label="Toggle"><ha-icon icon="mdi:power"></ha-icon></button>`,
     `<div class="rt" data-a="info" data-e="${esc(id)}"><b>${esc(st.attributes.friendly_name || id)}</b><span>${Array.isArray(groupIds) ? `${groupIds.length} lights · ` : ''}${on ? (isDimmable(hass, id) ? `${pct}%` : 'On') : 'Off'}</span></div></div>`,
     isDimmable(hass, id)
