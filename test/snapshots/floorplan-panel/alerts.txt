@@ -2,7 +2,7 @@
 # Smoke, jammed lock, vacuum error, washer error, laundry waiting, a radiator offline, a thermostat offline, a stale sensor, safety mode, speaker offline.
 
 ## HTML
-<style>[styles.css.txt 22fbc469]</style>
+<style>[styles.css.txt c06e6600]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -32,7 +32,7 @@
 <ha-icon icon="mdi:weather-night"></ha-icon><span id="gnb-t">Goodnight</span></button></div>
 <div class="main">
 <div class="stage" id="stage">
-<div class="plan" id="plan" style="width: 970.198px; height: 712px;">
+<div class="plan" id="plan" style="width: 984px; height: 722.129px;">
 <svg class="map" viewBox="0 0 1240 910" preserveAspectRatio="xMidYMid meet">
 <defs>
 <mask id="rugm" maskUnits="userSpaceOnUse" x="0" y="0" width="1400" height="1100">
@@ -699,16 +699,16 @@
 
 ## Buttons
 [0] data-alert= "Smoke detected +6"
-  tap 1: more-info binary_sensor.smoke_detector_smoke; html 364a523a
+  tap 1: more-info binary_sensor.smoke_detector_smoke; html 79b421a0
 [1] data-more=lock.aqara_smart_lock_u200_2 "Jammed"
-  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Locking the front door"; html 5912c590
+  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Locking the front door"; html a8cf6a4a
 [2] data-more=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "Error"
-  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html 364a523a
+  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html 79b421a0
 [3] data-pl=info "Music · Living RoomNothing playingPick a playlist, station or album"
-  tap 1: more-info media_player.emergency_2; html 364a523a
+  tap 1: more-info media_player.emergency_2; html 79b421a0
 [4] data-pl=lib "Choose music"
-  tap 1: music library open (1) for media_player.emergency_2; html 364a523a
+  tap 1: music library open (1) for media_player.emergency_2; html 79b421a0
 [5] data-more=weather.forecast_home "-2°Unusual weatherWind 6 m/s N · 83% humidity"
-  tap 1: more-info weather.forecast_home; html 364a523a
+  tap 1: more-info weather.forecast_home; html 79b421a0
 [6] data-vac=all "Vacuum everywhereError · 100%"
-  tap 1: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum cleaning everywhere"; html f8890823
+  tap 1: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum cleaning everywhere"; html e9f2122d

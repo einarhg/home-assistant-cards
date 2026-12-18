@@ -29,7 +29,8 @@ button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none
 .chip.good{background:rgba(70,220,140,.28);border-color:rgba(120,240,170,.6)}
 .chip[data-a]{cursor:pointer}
 .chip[data-a]:active{scale:.95}
-.head{flex:0 0 auto;flex-wrap:nowrap;--u:.82vmin}
+.head{flex:0 0 auto;flex-wrap:nowrap;--u:max(.7vmin,3.4px)}
+.head .h1{font-size:calc(var(--u)*12)}
 .head .chips{flex:0 0 auto;flex-wrap:nowrap}
 .chip ha-icon{color:var(--cc,inherit)}
 .chip.al{flex:0 1 auto;min-width:0}

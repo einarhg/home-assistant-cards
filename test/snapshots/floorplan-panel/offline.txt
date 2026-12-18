@@ -2,7 +2,7 @@
 # Every entity unavailable and no forecast.
 
 ## HTML
-<style>[styles.css.txt 22fbc469]</style>
+<style>[styles.css.txt c06e6600]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -32,7 +32,7 @@
 <ha-icon icon="mdi:weather-night"></ha-icon><span id="gnb-t">Goodnight</span></button></div>
 <div class="main">
 <div class="stage" id="stage">
-<div class="plan" id="plan" style="width: 970.198px; height: 712px;">
+<div class="plan" id="plan" style="width: 984px; height: 722.129px;">
 <svg class="map" viewBox="0 0 1240 910" preserveAspectRatio="xMidYMid meet">
 <defs>
 <mask id="rugm" maskUnits="userSpaceOnUse" x="0" y="0" width="1400" height="1100">
@@ -671,38 +671,38 @@
 
 ## Buttons
 [0] data-alert= "Living room thermostat offline +3"
-  tap 1: html c232a1e9
+  tap 1: html d3ecf4cb
 [1] data-more=lock.aqara_smart_lock_u200_2 "Lock offline"
-  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Locking the front door"; html 3d0fa9fb
+  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Locking the front door"; html 2243b365
 [2] data-room=0 "Kitchen–°"
-  tap 1: button class "rchip sel"; html a2885b6b
+  tap 1: button class "rchip sel"; html 6513dca9
 [3] data-room=1 "Living room–°"
-  tap 1: button class "rchip sel"; html c232a1e9
+  tap 1: button class "rchip sel"; html d3ecf4cb
 [4] data-room=4 "Bathroom–°"
-  tap 1: button class "rchip sel"; html efb9aed8
+  tap 1: button class "rchip sel"; html 134308c2
 [5] data-room=5 "Office–°"
-  tap 1: button class "rchip sel"; html 6e8bd137
+  tap 1: button class "rchip sel"; html e4b6826d
 [6] data-room=6 "Bedroom–°"
-  tap 1: button class "rchip sel"; html 3e42e40a
+  tap 1: button class "rchip sel"; html 01ea098c
 [7] data-room=7 "LaundryWasher offline"
-  tap 1: html f6f87512
+  tap 1: html 458021b4
 [8] data-room=8 "Balcony–°"
-  tap 1: button class "rchip sel"; html 2c3ee5ba
+  tap 1: button class "rchip sel"; html dcb35ef4
 [9] data-more=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "–"
-  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html f0e1896b
+  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html 0f6a4521
 [10] data-more=weather.forecast_home "–Unavailable"
-  tap 1: more-info weather.forecast_home; html f0e1896b
+  tap 1: more-info weather.forecast_home; html 0f6a4521
 [11] data-vac=all "Vacuum everywhereUnavailable"
-  tap 1: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum cleaning everywhere"; html 81e6ae8c
+  tap 1: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum cleaning everywhere"; html fe19d4e6
 [12] data-rl=0 "KitchenOff"
-  tap 1: html f0e1896b
+  tap 1: html 0f6a4521
 [13] data-rl=1 "Living roomOff"
-  tap 1: html f0e1896b
+  tap 1: html 0f6a4521
 [14] data-rl=2 "HallwayOff"
-  tap 1: html f0e1896b
+  tap 1: html 0f6a4521
 [15] data-rl=8 "BalconyOff"
-  tap 1: html f0e1896b
+  tap 1: html 0f6a4521
 [16] hold data-rl=1 "Living roomOff"
-  tap 1: held; html c232a1e9
+  tap 1: held; html d3ecf4cb
 [17] slide data-rl=0 "KitchenOff"
-  tap 1: slid; button text "Kitchen67%"; button class "rc-lr on"; html 9ff7b583
+  tap 1: slid; button text "Kitchen67%"; button class "rc-lr on"; html 557a8d49

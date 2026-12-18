@@ -2,7 +2,7 @@
 # Office sheet with the thermostat and lights offline.
 
 ## HTML
-<style>[styles.css.txt 22fbc469]</style>
+<style>[styles.css.txt c06e6600]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -32,7 +32,7 @@
 <ha-icon icon="mdi:weather-night"></ha-icon><span id="gnb-t">Goodnight</span></button></div>
 <div class="main">
 <div class="stage" id="stage">
-<div class="plan" id="plan" style="width: 970.198px; height: 712px;">
+<div class="plan" id="plan" style="width: 984px; height: 722.129px;">
 <svg class="map" viewBox="0 0 1240 910" preserveAspectRatio="xMidYMid meet">
 <defs>
 <mask id="rugm" maskUnits="userSpaceOnUse" x="0" y="0" width="1400" height="1100">
@@ -726,20 +726,20 @@
 
 ## Buttons
 [0] data-roff=5 "All off"
-  tap 1: html 6e8bd137
+  tap 1: html e4b6826d
 [1] data-act=tg data-k=5-0 ""
-  tap 1: toast "Ceiling is offline"; html 5ea8078e
+  tap 1: toast "Ceiling is offline"; html c015ca80
 [2] data-act=tg data-k=5-1 ""
-  tap 1: toast "Monitor is offline"; html f47209f5
+  tap 1: toast "Monitor is offline"; html 63dcb863
 [3] data-act=tg data-k=5-2 ""
-  tap 1: toast "Desk strip is offline"; html 75a3c7ca
+  tap 1: toast "Desk strip is offline"; html 1f269924
 [4] data-act=tg data-k=5-3 ""
-  tap 1: toast "Lamp is offline"; html ff7f691d
+  tap 1: toast "Lamp is offline"; html 8996f12f
 [5] data-n=Office data-act=cleanroom data-id=9 "Clean"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner","siid":2,"aiid":16,"params":["9"]}; toast "Vacuum heading to office"; html 934b72b6
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner","siid":2,"aiid":16,"params":["9"]}; toast "Vacuum heading to office"; html 3fa8a99c
 [6] data-e=scene.office_bright data-act=scene "Bright"
-  tap 1: call scene.turn_on {"entity_id":"scene.office_bright"}; toast "Bright"; html 9929ff1c
+  tap 1: call scene.turn_on {"entity_id":"scene.office_bright"}; toast "Bright"; html 15f24012
 [7] data-e=scene.office_chill_2 data-act=scene "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.office_chill_2"}; toast "Chill"; html 58fbdfc6
+  tap 1: call scene.turn_on {"entity_id":"scene.office_chill_2"}; toast "Chill"; html e364cbe8
 [8] data-e=scene.office_orange_fields data-act=scene "Orange fields"
-  tap 1: call scene.turn_on {"entity_id":"scene.office_orange_fields"}; toast "Orange fields"; html 7ce256e7
+  tap 1: call scene.turn_on {"entity_id":"scene.office_orange_fields"}; toast "Orange fields"; html 25b0902d

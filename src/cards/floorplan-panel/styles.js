@@ -18,8 +18,9 @@ export const CSS = [
   headerCss,
   chipsCss,
   // top bar: the shared one; the lock chip's icon takes its colour (--cc), the alert chip shows only when there is an alert
-  // it holds more than the other panels (a summary and up to four chips), so it is drawn a little smaller and on one row
-  `.head{flex:0 0 auto;flex-wrap:nowrap;--u:.82vmin}`,
+  // it holds more than the other panels (a summary and up to four chips) and the plan needs the room, so it is drawn smaller, with a smaller clock, on one row
+  `.head{flex:0 0 auto;flex-wrap:nowrap;--u:max(.7vmin,3.4px)}`,
+  `.head .h1{font-size:${u(12)}}`,
   '.head .chips{flex:0 0 auto;flex-wrap:nowrap}',
   '.chip ha-icon{color:var(--cc,inherit)}',
   '.chip.al{flex:0 1 auto;min-width:0}',
