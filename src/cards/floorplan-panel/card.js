@@ -1117,6 +1117,18 @@ export class HomeMap extends BaseCard {
 
   _wireMusic() {
     const sr = this.shadowRoot;
+    // While the popup's volume slider is held the popup is not redrawn (it would jump under the finger).
+    sr.addEventListener('pointerdown', (ev) => {
+      if (ev.target.classList && ev.target.classList.contains('pl-v')) this._volumeDrag = true;
+    });
+    const letGo = () => {
+      if (!this._volumeDrag) return;
+      setTimeout(() => {
+        this._volumeDrag = false;
+        this._drawMusicPopup();
+      }, 600);
+    };
+    ['pointerup', 'pointercancel'].forEach((type) => window.addEventListener(type, letGo));
     bindPlayer(sr, () => ({
       hass: this._hass,
       call: (domain, service, data) => this.call(domain, service, data),
@@ -1238,7 +1250,7 @@ export class HomeMap extends BaseCard {
     const P = this._player();
     const box = sr.getElementById('mu');
     if (!box || !h.states[P]) return;
-    if (sr.activeElement && sr.activeElement.classList && sr.activeElement.classList.contains('pl-v')) return; // volume being dragged
+    if (this._volumeDrag) return; // the volume slider is held: redraw when it is let go
     const pend = this._pendingSpeaker && Date.now() < this._pendingSpeaker.until ? this._pendingSpeaker.id : null;
     const html = playerHtml(h, P, { extra: `<div class="mu-row">${speakersHtml(h, this._speakers(), P, pend)}</div>` });
     if (box._h !== html) {
@@ -1376,7 +1388,7 @@ export class HomeMap extends BaseCard {
       }
     };
     const player = this._player();
-    if (!(sr.activeElement && sr.activeElement.closest && sr.activeElement.closest('#rc-mu'))) put('rc-mu', playerHtml(h, player, { volume: false }));
+    put('rc-mu', playerHtml(h, player, { volume: false }));
     put('rc-wx', weatherCardHtml(h, c, this._forecast(), this._daily || []));
     put('rc-vac', vacuumCardHtml(h, c));
     if (!this._railLightsWired) {
