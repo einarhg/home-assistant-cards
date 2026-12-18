@@ -2,7 +2,7 @@
 # Golden hour: door locked but open, guest mode, washer running, vacuum cleaning, music playing, goodnight script running.
 
 ## HTML
-<style>[styles.css.txt 6497e1c6]</style>
+<style>[styles.css.txt 5ba078a0]</style>
 <div class="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="wrap">
@@ -350,36 +350,46 @@
 <button class="pb " data-a="vgo">
 <ha-icon icon="mdi:home-import-outline"></ha-icon>Stop &amp; go home</button></div></div>
 <div class="card mus" id="s-music">
-<div class="artbg" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.emergency_2?token=test')"></div>
-<div class="ttl" style="position:relative"><span><span class="eq"><i style="animation-delay:-0.00s"></i><i style="animation-delay:-0.23s"></i><i style="animation-delay:-0.46s"></i><i style="animation-delay:-0.69s"></i><i style="animation-delay:-0.92s"></i></span>Living room music</span>
+<div class="ttl"><span>
+<ha-icon icon="mdi:music"></ha-icon>Living room music</span>
 <button class="pill sm" data-a="nav" data-p="/living-room/music">Panel</button></div>
-<div class="mrow">
-<div class="art" data-a="lib">
-<img src="http://cards.test/api/media_player_proxy/media_player.emergency_2?token=test" alt=""></div>
-<div class="vt" data-a="info" data-e="media_player.emergency_2">
-<div class="big">Play That Funky Music</div>
-<div class="sub">Wild Cherry · Wild Cherry</div></div>
-<button class="pill paper libb" data-a="lib">
-<ha-icon icon="mdi:music-box-multiple"></ha-icon>Choose music</button></div>
-<div class="mctl">
-<button class="rb" data-a="mp" data-s="media_previous_track" aria-label="Previous">
+<div class="pl" data-ent="media_player.emergency_2">
+<div class="pl-top">
+<button class="pl-art pic" data-pl="lib" aria-label="Music library" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.emergency_2?token=test')">
+<ha-icon icon="mdi:music"></ha-icon></button>
+<div class="pl-tt" data-pl="info">
+<div class="pl-k"><span class="eq"><i style="animation-delay:-0.00s"></i><i style="animation-delay:-0.23s"></i><i style="animation-delay:-0.46s"></i><i style="animation-delay:-0.69s"></i><i style="animation-delay:-0.92s"></i></span><span>Now playing</span></div>
+<div class="pl-t">Play That Funky Music</div>
+<div class="pl-s">Wild Cherry · Wild Cherry</div></div></div>
+<div class="pl-prog off">
+<div class="pl-bar" data-pl="seek"><i style="width:0%"></i></div>
+<div class="pl-times"><span class="pl-pos">0:00</span><span class="pl-dur"></span></div></div>
+<div class="pl-ctl">
+<button class="pl-sh on" data-pl="shuf" aria-label="Shuffle">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg></button>
+<button class="" data-pl="prev" aria-label="Previous">
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path class="f" d="M18 19 9 12l9-7v14Z"></path>
 <path d="M6 5v14"></path></svg></button>
-<button class="rb big" data-a="mp" data-s="media_play_pause" aria-label="Play or pause">
+<button class="pl-pp" data-pl="pp" aria-label="Play or pause">
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <rect class="f" x="6.5" y="5" width="3.6" height="14" rx="1.2"></rect>
 <rect class="f" x="13.9" y="5" width="3.6" height="14" rx="1.2"></rect></svg></button>
-<button class="rb" data-a="mp" data-s="media_next_track" aria-label="Next">
+<button class="" data-pl="next" aria-label="Next">
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path class="f" d="m6 5 9 7-9 7V5Z"></path>
 <path d="M18 5v14"></path></svg></button>
-<div class="vol">
-<button class="rb" data-a="mute" aria-label="Mute">
+<button class="" data-pl="lib" aria-label="Music library">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<path d="M3 6h13M3 12h9M3 18h9M21 15V6"></path>
+<circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div>
+<div class="pl-vol">
+<button class="" data-pl="mute" aria-label="Mute">
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
 <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
-<input class="sl thin vsl" type="range" min="0" max="100" step="1" value="35" style="--p:35%" aria-label="Volume"></div></div></div>
+<input class="pl-v" type="range" min="0" max="100" step="1" value="35" style="--p:35%" aria-label="Volume"></div></div></div>
 <div class="card" id="s-weather">
 <div class="ttl"><span>
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>Weather</span></div>
@@ -447,6 +457,6 @@
 [12] data-a=vgo "Stop & go home"
   tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}
   tap 2: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}
-[13] data-a=info data-e=media_player.emergency_2 "Play That Funky MusicWild Cherry · Wild Cherry"
+[13] data-pl=info "Now playingPlay That Funky MusicWild Cherry · Wild Cherry"
   tap 1: more-info media_player.emergency_2
   tap 2: more-info media_player.emergency_2

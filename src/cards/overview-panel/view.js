@@ -4,7 +4,7 @@
 import { attrOf, isMissing, numberOf, stateObj, stateOf } from '../../shared/ha.js';
 import { arcPath, polar, readThermostat } from '../../shared/dial.js';
 import { readRoom } from '../../shared/house.js';
-import { ICONS, eqBars, readPlayer } from '../../shared/music.js';
+import { playerHtml } from '../../shared/music.js';
 import { clamp, oneDecimal } from '../../shared/num.js';
 import { u } from '../../shared/styles.js';
 import { cap, esc } from '../../shared/text.js';
@@ -114,11 +114,9 @@ export function vacuumSection(hass, c, busy) {
   return `<div class="ttl"><span><ha-icon icon="mdi:robot-vacuum"></ha-icon>Robot vacuum</span><button class="pill sm" data-a="nav" data-p="${esc(c.vacuum_path)}">Open</button></div> <div class="vac"><svg class="bot ${v.cleaning ? 'on' : ''}" viewBox="0 0 64 64" data-a="info" data-e="${esc(c.vacuum)}"><circle cx="32" cy="34" r="30" fill="${v.color}" opacity="${v.cleaning ? '.3' : '.14'}"/>${robotBody(v.color)}</svg> <div class="vt" data-a="info" data-e="${esc(c.vacuum)}"><div class="big" style="color:${v.color}">${esc(busy || v.text)}</div><div class="sub">${esc(line.join(' · '))}</div></div> <button class="pb ${v.cleaning ? '' : 'go'}" data-a="vgo"><ha-icon icon="${v.cleaning ? 'mdi:home-import-outline' : 'mdi:play'}"></ha-icon>${v.cleaning ? 'Stop &amp; go home' : 'Start cleanup'}</button></div>`;
 }
 
-/** Now playing, player buttons and volume. */
-export function musicSection(hass, c) {
-  const p = readPlayer(hass, c.player);
-  return `${p.art ? `<div class="artbg" style="background-image:url('${esc(p.art)}')"></div>` : ''} <div class="ttl" style="position:relative"><span>${p.playing ? `<span class="eq">${eqBars()}</span>` : '<ha-icon icon="mdi:music"></ha-icon>'}${esc(c.player_name)} music</span><button class="pill sm" data-a="nav" data-p="/living-room/music">Panel</button></div> <div class="mrow"><div class="art" data-a="lib">${p.art ? `<img src="${esc(p.art)}" alt="">` : '<ha-icon icon="mdi:music"></ha-icon>'}</div> <div class="vt" data-a="info" data-e="${esc(c.player)}"><div class="big">${esc(p.title)}</div><div class="sub">${esc(p.subtitle)}</div></div> <button class="pill paper libb" data-a="lib"><ha-icon icon="mdi:music-box-multiple"></ha-icon>Choose music</button></div> <div class="mctl"><button class="rb" data-a="mp" data-s="media_previous_track" aria-label="Previous">${ICONS.prev}</button> <button class="rb big" data-a="mp" data-s="media_play_pause" aria-label="Play or pause">${p.playing ? ICONS.pause : ICONS.play}</button> <button class="rb" data-a="mp" data-s="media_next_track" aria-label="Next">${ICONS.next}</button> <div class="vol"><button class="rb" data-a="mute" aria-label="Mute">${p.muted ? ICONS.muted : ICONS.sound}</button> <input class="sl thin vsl" type="range" min="0" max="100" step="1" value="${p.volume ?? 0}" style="--p:${p.volume ?? 0}%" ${p.volume == null ? 'disabled' : ''} aria-label="Volume"></div></div>`;
-}
+/** The living room speaker: the shared player. */
+export const musicSection = (hass, c) =>
+  `<div class="ttl"><span><ha-icon icon="mdi:music"></ha-icon>${esc(c.player_name)} music</span><button class="pill sm" data-a="nav" data-p="/living-room/music">Panel</button></div>${playerHtml(hass, c.player, { name: '' })}`;
 
 /** Lock button, front door, smoke detector and curtains. */
 export function securitySection(hass, c) {

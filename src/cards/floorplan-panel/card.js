@@ -7,7 +7,7 @@ import { BaseCard } from '../../shared/base-card.js';
 import { tempColor } from '../../shared/dial.js';
 import { attrOf, isMissing, numberOf, openMoreInfo, stateObj, stateOf, stateText } from '../../shared/ha.js';
 import { findLightGroup } from '../../shared/lights.js';
-import { ICON_PATHS, musicAssistantPlayers, openLibrary, readPlayer, setVolume, trackTime } from '../../shared/music.js';
+import { bindPlayer, musicAssistantPlayers, openLibrary, playerHtml, tickPlayers } from '../../shared/music.js';
 import { clamp, oneDecimal } from '../../shared/num.js';
 import { skyGradient, skyPhase } from '../../shared/sky.js';
 import { u } from '../../shared/styles.js';
@@ -20,7 +20,7 @@ import { closestWith } from './dom.js';
 import { VIEW, inPolygon, points } from './geometry.js';
 import { fixtureState } from './light.js';
 import { moonPosition } from './moon.js';
-import { POPUP_CONTENT, POPUP_FRAME, speakersHtml } from './music-popup.js';
+import { POPUP_FRAME, speakersHtml } from './music-popup.js';
 import { CELL, GRID, lampReach, lightGrid, paintLight, sunlight } from './lightmap.js';
 import { pageHtml } from './page.js';
 import {
@@ -35,7 +35,7 @@ import {
   WALLS,
   ripplesSvg,
 } from './plan.js';
-import { lightsCardHtml, musicCardHtml, vacuumCardHtml, weatherCardHtml } from './rail.js';
+import { lightsCardHtml, vacuumCardHtml, weatherCardHtml } from './rail.js';
 import { sheetBodyHtml, sheetHeadHtml } from './sheet.js';
 import { CSS, laundryOnlyCss } from './styles.js';
 import { alerts, areaName, houseHour, showerSteam, summaryLine } from './summary.js';
@@ -1117,6 +1117,14 @@ export class HomeMap extends BaseCard {
 
   _wireMusic() {
     const sr = this.shadowRoot;
+    bindPlayer(sr, () => ({
+      hass: this._hass,
+      call: (domain, service, data) => this.call(domain, service, data),
+      card: this,
+      library: (id) => {
+        if (!this._library) this._library = openLibrary(this, this._hass, id, () => (this._library = null));
+      },
+    }));
     const up = (el, attr) => closestWith(sr, el, attr);
     const isSpk = (t) => {
       const s = up(t, 'data-act');
@@ -1168,14 +1176,6 @@ export class HomeMap extends BaseCard {
       },
       true,
     );
-    sr.addEventListener(
-      'change',
-      (ev) => {
-        const t = ev.target;
-        if (t && t.hasAttribute && t.hasAttribute('data-mvol')) setVolume((d, s, data) => this.call(d, s, data), this._player(), t.value);
-      },
-      true,
-    );
   }
 
   _speakers() {
@@ -1224,52 +1224,27 @@ export class HomeMap extends BaseCard {
       return;
     }
     this._musicOpen = true;
-    sr.getElementById('mu').innerHTML = POPUP_CONTENT;
+    sr.getElementById('mu')._h = null;
     pop.classList.add('open');
     this._placePopup(pop);
     this._drawMusicPopup();
   }
 
+  /** The popup: the shared player for the speaker it controls, and a button per speaker to move the music there. */
   _drawMusicPopup() {
     if (!this._musicOpen) return;
     const h = this._hass;
     const sr = this.shadowRoot;
     const P = this._player();
-    const s = h.states[P];
-    if (!s) return;
-    const a = s.attributes || {};
-    const player = readPlayer(h, P);
-    const play = player.playing;
-    const has = !player.idle;
-    const set = (id, v) => {
-      const el = sr.getElementById(id);
-      if (el && el.textContent !== v) el.textContent = v;
-    };
-    set('mu-a', player.title);
-    set('mu-b', [has ? a.media_artist : '', a.friendly_name].filter(Boolean).join(' · '));
-    const art = sr.getElementById('mu-art');
-    const pic = has && a.entity_picture ? a.entity_picture : '';
-    if (art && art._p !== pic) {
-      art._p = pic;
-      art.style.backgroundImage = pic ? `url("${pic}")` : '';
-      art.classList.toggle('pic', !!pic);
-    }
-    const pp = sr.getElementById('mu-pp');
-    if (pp && pp._p !== play) {
-      pp._p = play;
-      pp.innerHTML = play ? ICON_PATHS.pause : ICON_PATHS.play;
-    }
-    const sh = sr.getElementById('mu-sh');
-    if (sh) sh.classList.toggle('on', !!a.shuffle);
-    const v = sr.getElementById('mu-v');
-    if (v && sr.activeElement !== v) v.value = Math.round((a.volume_level || 0) * 100);
-    const sp = sr.getElementById('mu-spk');
-    if (sp) {
-      const html = speakersHtml(h, this._speakers(), P);
-      if (sp._h !== html) {
-        sp._h = html;
-        sp.innerHTML = html;
-      }
+    const box = sr.getElementById('mu');
+    if (!box || !h.states[P]) return;
+    if (sr.activeElement && sr.activeElement.classList && sr.activeElement.classList.contains('pl-v')) return; // volume being dragged
+    const pend = this._pendingSpeaker && Date.now() < this._pendingSpeaker.until ? this._pendingSpeaker.id : null;
+    const html = playerHtml(h, P, { extra: `<div class="mu-row">${speakersHtml(h, this._speakers(), P, pend)}</div>` });
+    if (box._h !== html) {
+      box._h = html;
+      box.innerHTML = html;
+      tickPlayers(box, h);
     }
   }
 
@@ -1282,26 +1257,6 @@ export class HomeMap extends BaseCard {
       this._musicPopup(false);
       return;
     }
-    if (k === 'open' || k === 'lib') {
-      this._openLibrary();
-      return;
-    }
-    if (k === 'pp') {
-      svc('media_player', 'media_play_pause', { entity_id: P });
-      return;
-    }
-    if (k === 'prev') {
-      svc('media_player', 'media_previous_track', { entity_id: P });
-      return;
-    }
-    if (k === 'shuf') {
-      svc('media_player', 'shuffle_set', { entity_id: P, shuffle: !((h.states[P] || {}).attributes || {}).shuffle });
-      return;
-    }
-    if (k === 'next') {
-      svc('media_player', 'media_next_track', { entity_id: P });
-      return;
-    }
     if (k === 'spk') {
       const e = m.getAttribute('data-ent');
       if (e === P) return;
@@ -1310,8 +1265,7 @@ export class HomeMap extends BaseCard {
         svc('music_assistant', 'transfer_queue', { entity_id: e, source_player: P, auto_play: st === 'playing' });
         this.toast(`Moving the music to ${(h.states[e].attributes || {}).friendly_name || e}`);
       }
-      m.classList.add('pend');
-      setTimeout(() => m.classList.remove('pend'), 15000);
+      this._pendingSpeaker = { id: e, until: Date.now() + 15000 };
       this._pickedSpeaker = e;
       this._drawMusicPopup();
       return;
@@ -1344,10 +1298,6 @@ export class HomeMap extends BaseCard {
     return this._hourly || [];
   }
 
-  /** Opens the music library window for the player the popup controls. */
-  _openLibrary() {
-    if (!this._library) this._library = openLibrary(this, this._hass, this._player(), () => (this._library = null));
-  }
 
   /** The header: the summary line, a second line that rotates through a few facts, the downstairs and alert chips. */
   _drawHeader() {
@@ -1426,14 +1376,23 @@ export class HomeMap extends BaseCard {
       }
     };
     const player = this._player();
-    put('rc-mu', musicCardHtml(h, player, areaName(h, player)));
+    if (!(sr.activeElement && sr.activeElement.closest && sr.activeElement.closest('#rc-mu'))) put('rc-mu', playerHtml(h, player, { name: areaName(h, player) }));
     put('rc-wx', weatherCardHtml(h, c, this._forecast(), this._daily || []));
     put('rc-vac', vacuumCardHtml(h, c));
     if (!this._railLightsWired) {
       this._railLightsWired = 1;
       this._wireRailLights(sr);
     }
-    this._addProgressBar(sr);
+    tickPlayers(sr, h);
+    if (!this._progressTimer)
+      this._progressTimer = setInterval(() => {
+        if (!this.isConnected) {
+          clearInterval(this._progressTimer);
+          this._progressTimer = null;
+          return;
+        }
+        tickPlayers(this.shadowRoot, this._hass);
+      }, 1000);
     if (!this._rowDragging) put('rc-li', lightsCardHtml(c.rooms, (f) => this._fixtureState(f), this._rowLevel), true);
   }
 
@@ -1597,21 +1556,6 @@ export class HomeMap extends BaseCard {
       this._toggleLock();
       return true;
     }
-    const sk = up('data-seek');
-    if (sk) {
-      ev.stopPropagation();
-      const P0 = this._player();
-      const a = (this._hass.states[P0] || {}).attributes || {};
-      const d = +a.media_duration;
-      if (d > 0) {
-        const rc = sk.getBoundingClientRect();
-        const f = Math.max(0, Math.min(1, (ev.clientX - rc.left) / rc.width));
-        this.call('media_player', 'media_seek', { entity_id: P0, seek_position: Math.round(f * d) });
-        this._seek = { p: f * d, t: Date.now() };
-        this._tickProgress();
-      }
-      return true;
-    }
     const ro = up('data-roff');
     if (ro) {
       ev.stopPropagation();
@@ -1627,50 +1571,6 @@ export class HomeMap extends BaseCard {
     const locked = stateOf(this._hass, id) === 'locked';
     this.call('lock', locked ? 'unlock' : 'lock', { entity_id: id });
     this.toast(locked ? 'Unlocking the front door' : 'Locking the front door');
-  }
-
-  /** Music card: progress bar and times, from the player's position in HA. Ticks once a second; tap the bar to jump. */
-  _addProgressBar(sr) {
-    const mu = sr.getElementById('rc-mu');
-    if (!mu) return;
-    const ctl = mu.querySelector('.rc-ctl');
-    if (ctl && !mu.querySelector('.mp')) {
-      const d = document.createElement('div');
-      d.className = 'mp';
-      d.innerHTML = '<div class="mp-bar" data-seek><i></i></div><div class="mp-t"><span class="mp-a"></span><span class="mp-b"></span></div>';
-      mu.insertBefore(d, ctl);
-    }
-    this._tickProgress();
-    if (!this._progressTimer)
-      this._progressTimer = setInterval(() => {
-        if (!this.isConnected) {
-          clearInterval(this._progressTimer);
-          this._progressTimer = null;
-          return;
-        }
-        this._tickProgress();
-      }, 1000);
-  }
-
-  _tickProgress() {
-    const sr = this.shadowRoot;
-    const el = sr && sr.querySelector('#rc-mu .mp');
-    if (!el) return;
-    const ms = this._hass.states[this._player()] || { attributes: {} };
-    const a = ms.attributes || {};
-    const d = +a.media_duration;
-    const live = (ms.state === 'playing' || ms.state === 'paused') && d > 0;
-    el.classList.toggle('off', !live);
-    if (!live) return;
-    let p = +a.media_position || 0;
-    const updated = Date.parse(a.media_position_updated_at || '');
-    if (ms.state === 'playing' && Number.isFinite(updated)) p += (Date.now() - updated) / 1000;
-    const sk = this._seek;
-    if (sk && Date.now() - sk.t < 3000) p = sk.p + (ms.state === 'playing' ? (Date.now() - sk.t) / 1000 : 0);
-    p = Math.max(0, Math.min(d, p));
-    el.querySelector('i').style.width = `${((p / d) * 100).toFixed(2)}%`;
-    el.querySelector('.mp-a').textContent = trackTime(p);
-    el.querySelector('.mp-b').textContent = `-${trackTime(d - p)}`;
   }
 
   /** Dims a room: the lights that are on, or all of them when none are. Shows the new level for a moment until HA catches up. */

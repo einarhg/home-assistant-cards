@@ -16,7 +16,7 @@ import { BaseCard, defineCard } from '../../shared/base-card.js';
 import { ConfirmTap } from '../../shared/confirm-tap.js';
 import { polar } from '../../shared/dial.js';
 import { attrOf, navigate, openMoreInfo, stateObj, stateOf } from '../../shared/ha.js';
-import { openLibrary, setVolume, toggleMute } from '../../shared/music.js';
+import { bindPlayer, openLibrary, playerSignature, tickPlayers } from '../../shared/music.js';
 import { clamp, oneDecimal } from '../../shared/num.js';
 import { Pending } from '../../shared/pending.js';
 import { skyGradient, skyPhase } from '../../shared/sky.js';
@@ -89,6 +89,8 @@ class OverviewPanel extends BaseCard {
     }, 2e4);
     clearInterval(this._historyTimer);
     this._historyTimer = setInterval(() => this._loadHistory(), 6e5);
+    clearInterval(this._musicTimer);
+    this._musicTimer = setInterval(() => tickPlayers(this.shadowRoot, this._hass), 1e3);
     if (this._hass) {
       this._subscribe();
       this.refresh();
@@ -97,6 +99,7 @@ class OverviewPanel extends BaseCard {
 
   disconnectedCallback() {
     clearInterval(this._clockTimer);
+    clearInterval(this._musicTimer);
     clearInterval(this._historyTimer);
     if (this._forecastStop) this._forecastStop();
     this._forecastStop = null;
@@ -155,15 +158,12 @@ class OverviewPanel extends BaseCard {
     root.addEventListener('change', (ev) => this._onChange(ev));
     root.addEventListener('input', (ev) => {
       const el = ev.target;
-      if (el && el.classList && el.classList.contains('vsl')) {
-        this.volumeDragging = true;
-        el.style.setProperty('--p', el.value + '%');
-      }
+      if (el && el.classList && el.classList.contains('pl-v')) this.volumeDragging = true;
     });
     root.addEventListener('pointerdown', (ev) => {
       const el = ev.target;
       if (el && el.classList && el.classList.contains('hit')) this._dragDial(ev, el);
-      else if (el && el.classList && el.classList.contains('vsl')) this.volumeDragging = true;
+      else if (el && el.classList && el.classList.contains('pl-v')) this.volumeDragging = true;
     });
     // After letting go of the volume slider, the music section may redraw again.
     const released = () => {
@@ -175,6 +175,14 @@ class OverviewPanel extends BaseCard {
       }, 600);
     };
     root.addEventListener('pointerup', released);
+    bindPlayer(root, () => ({
+      hass: this._hass,
+      call: (domain, service, data) => this.call(domain, service, data),
+      card: this,
+      library: (id) => {
+        if (!this.library) this.library = openLibrary(this, this._hass, id, () => (this.library = null));
+      },
+    }));
     root.addEventListener('pointercancel', released);
     this.built = true;
   }
@@ -280,12 +288,8 @@ class OverviewPanel extends BaseCard {
         return c.actions.map((a) => stateOf(hass, a.script)).join('|') + armed;
       case 'vacuum':
         return [stateOf(hass, c.vacuum), stateOf(hass, c.vacuum_status), stateOf(hass, c.vacuum_battery), stateOf(hass, c.vacuum_area), stateOf(hass, c.vacuum_time), this.busy].join('|');
-      case 'music': {
-        const s = stateObj(hass, c.player);
-        if (!s) return 'x';
-        const a = s.attributes;
-        return [s.state, a.media_title, a.media_artist, a.entity_picture, a.volume_level, a.is_volume_muted].join('|');
-      }
+      case 'music':
+        return playerSignature(hass, c.player);
       case 'laundry':
         return (
           stamps(hass, [w.op, w.power_switch, w.power_state, w.active, w.program, w.progress, w.finished, w.temp, w.spin, w.start, w.pause, w.abort, w.count, c.laundry].concat(w.errors)) +
@@ -394,15 +398,6 @@ class OverviewPanel extends BaseCard {
       case 'nav':
         navigate(d.p);
         break;
-      case 'mp': // player buttons: data-s is the media_player service
-        this.call('media_player', d.s, { entity_id: c.player });
-        break;
-      case 'mute':
-        toggleMute(call, hass, c.player);
-        break;
-      case 'lib':
-        if (!this.library) this.library = openLibrary(this, hass, c.player, () => (this.library = null));
-        break;
       case 'guest':
         this.call('input_boolean', 'toggle', { entity_id: c.guest });
         this.toast('Guest mode switched');
@@ -474,9 +469,8 @@ class OverviewPanel extends BaseCard {
       }
       this.options.set(el.dataset.sel, el.value);
       this.call('select', 'select_option', { entity_id: el.dataset.sel, option: el.value });
-    } else if (el.classList && el.classList.contains('vsl')) {
+    } else if (el.classList && el.classList.contains('pl-v')) {
       this.volumeDragging = false;
-      setVolume((domain, service, data) => this.call(domain, service, data), c.player, el.value);
     }
     // A new program: the washer loads its settings a moment later, so show "Updating…" meanwhile.
     if (el.dataset && c && c.washer && el.dataset.sel === c.washer.program) {

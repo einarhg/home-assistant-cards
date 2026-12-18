@@ -40,7 +40,7 @@ const sky = (elevation) => ({ 'sun.sun': s(elevation > 0 ? 'above_horizon' : 'be
 export default {
   twice: true, // two-tap confirms
   tag: 'overview-panel-card',
-  controls: '[data-a],select,input,.hit',
+  controls: '[data-a],[data-pl],select,input,.hit',
   time: '2026-12-17T00:45:00Z',
   timezone: 'Atlantic/Reykjavik',
   scenarios: [

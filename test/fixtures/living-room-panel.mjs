@@ -41,7 +41,7 @@ const MUSIC = { page: 'music' };
 
 export default {
   tag: 'living-room-panel-card',
-  controls: '[data-act],[data-hold],input',
+  controls: '[data-act],[data-hold],[data-pl],input',
   dom: true,
   time: '2026-12-17T00:45:00Z',
   timezone: 'Atlantic/Reykjavik',

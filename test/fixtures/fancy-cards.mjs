@@ -26,7 +26,7 @@ const player = (state, attrs) => ({ [PLAYER]: s(state, { ...base[PLAYER].attribu
 export default {
   twice: true, // two-tap confirms
   tag: 'fancy-hero-card',
-  controls: '[data-act],[data-tap],button,input,select,.hit',
+  controls: '[data-act],[data-tap],[data-pl],button,input,select,.hit',
   time: '2026-12-17T00:45:00Z',
   timezone: 'Atlantic/Reykjavik',
   scenarios: [

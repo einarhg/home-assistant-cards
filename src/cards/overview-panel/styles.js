@@ -2,7 +2,7 @@ import {
   actionButtonCss, animationsCss, barCss, cardCss, chipsCss, headerCss, labelCss, listCss, pageCss, pillCss, portraitUnitCss, primaryButtonCss,
   roundButtonCss, selectCss, sliderCss, smokeCss, textCss, toastCss, toneCss, u,
 } from '../../shared/styles.js';
-import { musicCss } from '../../shared/music.js';
+import { playerCss } from '../../shared/music.js';
 import { roamKeyframes, robotMotionCss } from '../../shared/vacuum.js';
 
 // The shared house style, then the overview's own parts. Layout: header, then two columns (climate,
@@ -12,7 +12,6 @@ import { roamKeyframes, robotMotionCss } from '../../shared/vacuum.js';
 const keyframes = `
   ${roamKeyframes}
   @keyframes thpulse{0%{opacity:.12}10%{opacity:.133}20%{opacity:.168}30%{opacity:.212}40%{opacity:.247}50%{opacity:.26}60%{opacity:.247}70%{opacity:.212}80%{opacity:.168}90%{opacity:.133}100%{opacity:.12}}
-  ${musicCss.eqKeyframes}
 `;
 
 const layout = `
@@ -50,24 +49,13 @@ const climateRooms = `
   .rm{display:flex;justify-content:center;flex-wrap:wrap;gap:${u(0.4)} ${u(1.4)};font-size:${u(1.8)};opacity:.65;margin-top:${u(0.3)};font-variant-numeric:tabular-nums}
 `;
 
-// Vacuum and music.
+// Vacuum.
 const vacuumMusic = `
   .vac{display:flex;align-items:center;gap:${u(1.8)}}
   .bot{width:${u(12)};height:${u(12)};flex:none;cursor:pointer}
   ${robotMotionCss}
   .vac .pb{flex:none}
 
-  .mus{position:relative;overflow:hidden}
-  .artbg{position:absolute;top:-10%;left:-10%;right:-10%;bottom:-10%;background-size:cover;background-position:center;filter:blur(${u(5)}) brightness(.4);opacity:.9}
-  .mrow{position:relative;display:flex;align-items:center;gap:${u(1.8)}}
-  .art{width:${u(12)};height:${u(12)};flex:none;border-radius:${u(1.8)};overflow:hidden;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;cursor:pointer}
-  ${musicCss.art}.art ha-icon{--mdc-icon-size:${u(5)};opacity:.5}
-  .eq{display:inline-flex;align-items:flex-end;gap:2px;height:${u(2.4)}}${musicCss.eqBars}
-  ${musicCss.icons}${musicCss.controls}
-  .mctl{position:relative;gap:${u(1)};margin-top:${u(1.8)}}
-  .mctl .rb.big{width:${u(9)};height:${u(9)}}
-  .vol{flex:1;min-width:${u(16)};gap:${u(0.6)}}
-  .libb .mi{width:1.25em;height:1.25em}
 `;
 
 // Laundry, security, weather, health, chart.
@@ -144,6 +132,7 @@ export const styles =
   listCss +
   smokeCss +
   toastCss +
+  playerCss +
   layout +
   climateRooms +
   vacuumMusic +

@@ -2,7 +2,7 @@
 # Every entity unavailable and no forecast.
 
 ## HTML
-<style>[styles.css.txt dfce373d]</style>
+<style>[styles.css.txt e9879939]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -553,35 +553,41 @@
 <ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" id="spk-t" style="display: none;"></span></div></div></div></div>
 <div class="side" id="rail">
 <div id="rc-mu" class="rc">
-<div class="rc-row">
-<div class="rc-art">
-<ha-icon icon="mdi:music"></ha-icon></div>
-<div class="rc-grow">
-<div class="rc-k">Music · Living Room</div>
-<div class="rc-tt">Nothing playing</div>
-<div class="rc-s">Tap the list button to pick music</div></div></div>
-<div class="mp off">
-<div class="mp-bar" data-seek=""><i></i></div>
-<div class="mp-t"><span class="mp-a"></span><span class="mp-b"></span></div></div>
-<div class="rc-ctl">
-<button data-mu="shuf" class="sh" aria-label="Shuffle">
-<svg viewBox="0 0 24 24" aria-hidden="true">
+<div class="pl" data-ent="media_player.emergency_2">
+<div class="pl-top">
+<button class="pl-art" data-pl="lib" aria-label="Music library">
+<ha-icon icon="mdi:music"></ha-icon></button>
+<div class="pl-tt" data-pl="info">
+<div class="pl-k"><span>Music · Living Room</span></div>
+<div class="pl-t">Nothing playing</div>
+<div class="pl-s">Pick a playlist, station or album</div></div></div>
+<button class="pl-pick" data-pl="lib">
+<ha-icon icon="mdi:music-box-multiple"></ha-icon>Choose music</button>
+<div class="pl-ctl">
+<button class="pl-sh" data-pl="shuf" aria-label="Shuffle">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg></button>
-<button data-mu="prev" aria-label="Previous">
-<svg viewBox="0 0 24 24" aria-hidden="true">
+<button class="" data-pl="prev" aria-label="Previous">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path class="f" d="M18 19 9 12l9-7v14Z"></path>
 <path d="M6 5v14"></path></svg></button>
-<button data-mu="pp" class="big" aria-label="Play or pause">
-<svg viewBox="0 0 24 24" aria-hidden="true">
+<button class="pl-pp" data-pl="pp" aria-label="Play or pause">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path class="f" d="M8.5 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L10 4.64a1 1 0 0 0-1.5.86Z"></path></svg></button>
-<button data-mu="next" aria-label="Next">
-<svg viewBox="0 0 24 24" aria-hidden="true">
+<button class="" data-pl="next" aria-label="Next">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path class="f" d="m6 5 9 7-9 7V5Z"></path>
 <path d="M18 5v14"></path></svg></button>
-<button data-mu="open" aria-label="Music library">
-<svg viewBox="0 0 24 24" aria-hidden="true">
+<button class="" data-pl="lib" aria-label="Music library">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path d="M3 6h13M3 12h9M3 18h9M21 15V6"></path>
-<circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div></div>
+<circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div>
+<div class="pl-vol">
+<button class="" data-pl="mute" aria-label="Mute">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
+<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
+<input class="pl-v" type="range" min="0" max="100" step="1" value="0" style="--p:0%" disabled="" aria-label="Volume"></div></div></div>
 <div id="rc-wx" class="rc">
 <div class="wx-now" data-more="weather.forecast_home">
 <ha-icon icon="mdi:weather-cloudy"></ha-icon>
@@ -670,38 +676,38 @@
 
 ## Buttons
 [0] data-alert= "Living room thermostat offline +3"
-  tap 1: html b9e9fb9b
+  tap 1: html 649db2d5
 [1] data-more=lock.aqara_smart_lock_u200_2 "Lock offline"
-  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Locking the front door"; html 7a3e09b5
+  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Locking the front door"; html 05d93267
 [2] data-room=0 "Kitchen–°"
-  tap 1: button class "rchip sel"; html 94cc4fb9
+  tap 1: button class "rchip sel"; html f2ea97d7
 [3] data-room=1 "Living room–°"
-  tap 1: button class "rchip sel"; html b9e9fb9b
+  tap 1: button class "rchip sel"; html 649db2d5
 [4] data-room=4 "Bathroom–°"
-  tap 1: button class "rchip sel"; html f8b896c2
+  tap 1: button class "rchip sel"; html 531cb10c
 [5] data-room=5 "Office–°"
-  tap 1: button class "rchip sel"; html 916e8e65
+  tap 1: button class "rchip sel"; html 7836fe0b
 [6] data-room=6 "Bedroom–°"
-  tap 1: button class "rchip sel"; html 9b61dfc4
+  tap 1: button class "rchip sel"; html 8a8fc99e
 [7] data-room=7 "LaundryWasher offline"
-  tap 1: html c051cf44
+  tap 1: html 2f58263e
 [8] data-room=8 "Balcony–°"
-  tap 1: button class "rchip sel"; html bac0660c
+  tap 1: button class "rchip sel"; html f5fffbe6
 [9] data-more=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "–"
-  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html 50e9b991
+  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html 8537e0c7
 [10] data-more=weather.forecast_home "–Unavailable"
-  tap 1: more-info weather.forecast_home; html 50e9b991
+  tap 1: more-info weather.forecast_home; html 8537e0c7
 [11] data-vac=all "Vacuum everywhereUnavailable"
-  tap 1: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum cleaning everywhere"; html 9cc9be76
+  tap 1: call vacuum.start {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum cleaning everywhere"; html bbdd13d8
 [12] data-rl=0 "KitchenOff"
-  tap 1: html 50e9b991
+  tap 1: html 8537e0c7
 [13] data-rl=1 "Living roomOff"
-  tap 1: html 50e9b991
+  tap 1: html 8537e0c7
 [14] data-rl=2 "HallwayOff"
-  tap 1: html 50e9b991
+  tap 1: html 8537e0c7
 [15] data-rl=8 "BalconyOff"
-  tap 1: html 50e9b991
+  tap 1: html 8537e0c7
 [16] hold data-rl=1 "Living roomOff"
-  tap 1: held; html b9e9fb9b
+  tap 1: held; html 649db2d5
 [17] slide data-rl=0 "KitchenOff"
-  tap 1: slid; button text "Kitchen67%"; button class "rc-lr on"; html d7f25b79
+  tap 1: slid; button text "Kitchen67%"; button class "rc-lr on"; html 776fea1f

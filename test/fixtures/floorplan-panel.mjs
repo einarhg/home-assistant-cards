@@ -343,7 +343,7 @@ export default {
   tag: 'floorplan-panel-card',
   files: ['overview-panel', 'floorplan-panel'],
   controls:
-    '[data-act],[data-fx],[data-rfx],[data-room],[data-more],[data-wash],[data-cover],[data-mu],[data-vac],[data-dn],[data-aoff],[data-rl],[data-alert],[data-roff],[data-seek],input',
+    '[data-act],[data-fx],[data-rfx],[data-room],[data-more],[data-wash],[data-cover],[data-mu],[data-vac],[data-dn],[data-aoff],[data-rl],[data-alert],[data-roff],[data-pl],input',
   actions: [...MAP_HOLDS, { sel: '[data-rl="1"]', how: 'hold' }, { sel: '[data-rl="0"]', how: 'slide' }],
   dom: true,
   time: '2026-12-17T04:15:00Z',
@@ -493,7 +493,7 @@ export default {
       states: dayBusy,
       hass: hass(DAY, null, { 'history/history_during_period': { [POS]: TRACK } }),
       prep: [{ hold: '#spk' }],
-      controls: '#mpop [data-mu],#mpop input,#mpop',
+      controls: '#mpop [data-mu],#mpop [data-pl],#mpop input,#mpop',
       actions: [],
     },
     {
@@ -502,7 +502,7 @@ export default {
       states: base,
       hass: hass(NOW),
       prep: [{ hold: '#spk' }],
-      controls: '#mpop [data-mu],#mpop',
+      controls: '#mpop [data-mu],#mpop [data-pl],#mpop',
       actions: [],
     },
     {

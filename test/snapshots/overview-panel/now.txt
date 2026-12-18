@@ -2,7 +2,7 @@
 # Real states just after midnight: door unlocked, washer off, music idle, vacuum docked. History and forecast loaded.
 
 ## HTML
-<style>[styles.css.txt 6497e1c6]</style>
+<style>[styles.css.txt 5ba078a0]</style>
 <div class="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="wrap">
@@ -347,36 +347,45 @@
 <button class="pb go" data-a="vgo">
 <ha-icon icon="mdi:play"></ha-icon>Start cleanup</button></div></div>
 <div class="card mus" id="s-music">
-<div class="artbg" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.emergency_2?token=test')"></div>
-<div class="ttl" style="position:relative"><span>
+<div class="ttl"><span>
 <ha-icon icon="mdi:music"></ha-icon>Living room music</span>
 <button class="pill sm" data-a="nav" data-p="/living-room/music">Panel</button></div>
-<div class="mrow">
-<div class="art" data-a="lib">
-<img src="http://cards.test/api/media_player_proxy/media_player.emergency_2?token=test" alt=""></div>
-<div class="vt" data-a="info" data-e="media_player.emergency_2">
-<div class="big">Nothing playing</div>
-<div class="sub">Pick a playlist, station or album</div></div>
-<button class="pill paper libb" data-a="lib">
-<ha-icon icon="mdi:music-box-multiple"></ha-icon>Choose music</button></div>
-<div class="mctl">
-<button class="rb" data-a="mp" data-s="media_previous_track" aria-label="Previous">
+<div class="pl" data-ent="media_player.emergency_2">
+<div class="pl-top">
+<button class="pl-art pic" data-pl="lib" aria-label="Music library" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.emergency_2?token=test')">
+<ha-icon icon="mdi:music"></ha-icon></button>
+<div class="pl-tt" data-pl="info">
+<div class="pl-k"><span>Last played</span></div>
+<div class="pl-t">Play That Funky Music</div>
+<div class="pl-s">Wild Cherry · Wild Cherry</div></div></div>
+<div class="pl-prog off">
+<div class="pl-bar" data-pl="seek"><i style="width:0%"></i></div>
+<div class="pl-times"><span class="pl-pos">0:00</span><span class="pl-dur"></span></div></div>
+<div class="pl-ctl">
+<button class="pl-sh on" data-pl="shuf" aria-label="Shuffle">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg></button>
+<button class="" data-pl="prev" aria-label="Previous">
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path class="f" d="M18 19 9 12l9-7v14Z"></path>
 <path d="M6 5v14"></path></svg></button>
-<button class="rb big" data-a="mp" data-s="media_play_pause" aria-label="Play or pause">
+<button class="pl-pp" data-pl="pp" aria-label="Play or pause">
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path class="f" d="M8.5 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L10 4.64a1 1 0 0 0-1.5.86Z"></path></svg></button>
-<button class="rb" data-a="mp" data-s="media_next_track" aria-label="Next">
+<button class="" data-pl="next" aria-label="Next">
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path class="f" d="m6 5 9 7-9 7V5Z"></path>
 <path d="M18 5v14"></path></svg></button>
-<div class="vol">
-<button class="rb" data-a="mute" aria-label="Mute">
+<button class="" data-pl="lib" aria-label="Music library">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<path d="M3 6h13M3 12h9M3 18h9M21 15V6"></path>
+<circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div>
+<div class="pl-vol">
+<button class="" data-pl="mute" aria-label="Mute">
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
 <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
-<input class="sl thin vsl" type="range" min="0" max="100" step="1" value="100" style="--p:100%" aria-label="Volume"></div></div></div>
+<input class="pl-v" type="range" min="0" max="100" step="1" value="100" style="--p:100%" aria-label="Volume"></div></div></div>
 <div class="card" id="s-weather">
 <div class="ttl"><span>
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>Weather</span></div>
@@ -590,30 +599,33 @@
 [57] data-a=nav data-p=/living-room/music "Panel"
   tap 1: navigate /living-room/music
   tap 2: navigate /living-room/music
-[58] data-a=lib ""
+[58] data-pl=lib ""
   tap 1: music library open (1) for media_player.emergency_2
   tap 2: music library open (1) for media_player.emergency_2
-[59] data-a=info data-e=media_player.emergency_2 "Nothing playingPick a playlist, station or album"
+[59] data-pl=info "Last playedPlay That Funky MusicWild Cherry · Wild Cherry"
   tap 1: more-info media_player.emergency_2
   tap 2: more-info media_player.emergency_2
-[60] data-a=lib "Choose music"
-  tap 1: music library open (1) for media_player.emergency_2
-  tap 2: music library open (1) for media_player.emergency_2
-[61] data-a=mp data-s=media_previous_track ""
+[60] data-pl=seek ""
+  tap 1: nothing
+  tap 2: nothing
+[61] data-pl=shuf ""
+  tap 1: call media_player.shuffle_set {"entity_id":"media_player.emergency_2","shuffle":false}
+  tap 2: call media_player.shuffle_set {"entity_id":"media_player.emergency_2","shuffle":false}
+[62] data-pl=prev ""
   tap 1: call media_player.media_previous_track {"entity_id":"media_player.emergency_2"}
   tap 2: call media_player.media_previous_track {"entity_id":"media_player.emergency_2"}
-[62] data-a=mp data-s=media_play_pause ""
+[63] data-pl=pp ""
   tap 1: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}
   tap 2: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}
-[63] data-a=mp data-s=media_next_track ""
+[64] data-pl=next ""
   tap 1: call media_player.media_next_track {"entity_id":"media_player.emergency_2"}
   tap 2: call media_player.media_next_track {"entity_id":"media_player.emergency_2"}
-[64] data-a=mute ""
+[65] data-pl=mute ""
   tap 1: call media_player.volume_mute {"entity_id":"media_player.emergency_2","is_volume_muted":true}
   tap 2: call media_player.volume_mute {"entity_id":"media_player.emergency_2","is_volume_muted":true}
-[65] input.sl.thin.vsl ""
+[66] input.pl-v ""
   tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.emergency_2","volume_level":0.37}
   tap 2: slid to 37; call media_player.volume_set {"entity_id":"media_player.emergency_2","volume_level":0.37}
-[66] data-a=info data-e=weather.forecast_home "6.3°Partly cloudy outsideWind 6 m/s · Humidity 42%"
+[67] data-a=info data-e=weather.forecast_home "6.3°Partly cloudy outsideWind 6 m/s · Humidity 42%"
   tap 1: more-info weather.forecast_home
   tap 2: more-info weather.forecast_home

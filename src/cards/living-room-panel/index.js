@@ -13,14 +13,14 @@
 // openLibrary(). The page is redrawn whole when what it shows changes; not while a slider or the
 // dial is being dragged.
 
-import { attrOf, navigate, openMoreInfo, stateOf } from '../../shared/ha.js';
+import { navigate, openMoreInfo, stateOf } from '../../shared/ha.js';
 import { defineMusicLibrary } from '../../shared/music-library.js';
-import { setVolume, toggleMute, trackTime } from '../../shared/music.js';
+import { bindPlayer, playerHtml, tickPlayers } from '../../shared/music.js';
 import { clamp } from '../../shared/num.js';
 import { esc } from '../../shared/text.js';
 import { isCleaning } from '../../shared/vacuum.js';
 import { DEFAULTS } from './config.js';
-import { playPosition, readHome, readIdle, readMusic } from './model.js';
+import { readHome, readIdle, readMusic } from './model.js';
 import { CSS } from './styles.js';
 import { homeHtml, musicHtml } from './view.js';
 
@@ -32,6 +32,12 @@ class LivingRoomPanelCard extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: 'open' });
+    bindPlayer(this.shadowRoot, () => ({
+      hass: this._hass,
+      call: (domain, service, data) => this._svc(domain, service, data),
+      card: this,
+      library: () => this._openLib(),
+    }));
     this._sig = null; // what was last drawn
     this._last = Date.now(); // last touch
     this._hist = null; // humidity over 24 h
@@ -179,11 +185,7 @@ class LivingRoomPanelCard extends HTMLElement {
 
   _onAct(d) {
     const c = this._c;
-    const call = (domain, service, data) => this._svc(domain, service, data);
     switch (d.act) {
-      case 'lib':
-        this._openLib();
-        break;
       case 'plus':
         this._bump(1);
         break;
@@ -223,21 +225,6 @@ class LivingRoomPanelCard extends HTMLElement {
         break;
       case 'more':
         openMoreInfo(this, d.ent);
-        break;
-      case 'mp_pp':
-        this._svc('media_player', 'media_play_pause', { entity_id: c.player });
-        break;
-      case 'mp_prev':
-        this._svc('media_player', 'media_previous_track', { entity_id: c.player });
-        break;
-      case 'mp_next':
-        this._svc('media_player', 'media_next_track', { entity_id: c.player });
-        break;
-      case 'mp_mute':
-        toggleMute(call, this._hass, c.player);
-        break;
-      case 'mp_power':
-        this._svc('media_player', stateOf(this._hass, c.player) === 'off' ? 'turn_on' : 'turn_off', { entity_id: c.player });
         break;
       default:
     }
@@ -316,25 +303,13 @@ class LivingRoomPanelCard extends HTMLElement {
       });
       RELEASE_EVENTS.forEach((type) => brightness.addEventListener(type, () => setTimeout(release, 600)));
     }
-    const volume = sr.querySelector('#vsl');
+    // While the volume is dragged the page is not redrawn (the shared player sends it when let go).
+    const volume = sr.querySelector('.pl-v');
     if (volume) {
       PRESS_EVENTS.forEach((type) => volume.addEventListener(type, hold));
-      volume.addEventListener('input', () => volume.style.setProperty('--p', `${volume.value}%`));
-      volume.addEventListener('change', () => {
-        setVolume((d, s, data) => this._svc(d, s, data), this._c.player, volume.value);
-        setTimeout(release, 400);
-      });
+      volume.addEventListener('change', () => setTimeout(release, 400));
       RELEASE_EVENTS.forEach((type) => volume.addEventListener(type, () => setTimeout(release, 600)));
     }
-    const progress = sr.querySelector('#prog');
-    if (progress)
-      progress.addEventListener('click', (ev) => {
-        const duration = attrOf(this._hass, this._c.player, 'media_duration');
-        if (!duration) return;
-        const box = progress.getBoundingClientRect();
-        const f = clamp((ev.clientX - box.left) / (box.width || 1), 0, 1);
-        this._svc('media_player', 'media_seek', { entity_id: this._c.player, seek_position: Math.round(f * duration) });
-      });
     this._bindDial();
   }
 
@@ -440,13 +415,7 @@ class LivingRoomPanelCard extends HTMLElement {
   }
 
   _tickMusic() {
-    const bar = this.shadowRoot.querySelector('#pbar');
-    if (!bar) return;
-    const p = playPosition(this._hass, this._c.player);
-    if (!p) return;
-    bar.style.width = `${(p.position / p.duration) * 100}%`;
-    const time = this.shadowRoot.querySelector('#ptime');
-    if (time) time.textContent = trackTime(p.position);
+    tickPlayers(this.shadowRoot, this._hass);
   }
 
   /** Humidity over the last 24 h from HA's history, as 48 half-hour averages. */
@@ -504,7 +473,7 @@ class LivingRoomPanelCard extends HTMLElement {
   _render() {
     if (this._c && this._c.page !== 'music') this._libOpen = false;
     const idle = readIdle(this._hass, this._c);
-    if (this._c.page === 'music') this.shadowRoot.innerHTML = musicHtml(readMusic(this._hass, this._c), CSS, idle);
+    if (this._c.page === 'music') this.shadowRoot.innerHTML = musicHtml(readMusic(this._hass, this._c), CSS, idle, playerHtml(this._hass, this._c.player, { page: true, power: true }));
     else {
       const pending = this._pt != null && Date.now() < this._ptUntil ? this._pt : null;
       this.shadowRoot.innerHTML = homeHtml(readHome(this._hass, this._c, pending, this._hist), this._c, CSS, idle);

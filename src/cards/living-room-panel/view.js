@@ -1,9 +1,7 @@
 // The two pages as HTML, from what model.js read. Taps are data-act attributes (index.js handles them).
 
 import { arcPath, polar } from '../../shared/dial.js';
-import { ICONS, trackTime } from '../../shared/music.js';
 import { clamp, oneDecimal } from '../../shared/num.js';
-import { u } from '../../shared/styles.js';
 import { esc } from '../../shared/text.js';
 import { MODES } from './config.js';
 
@@ -103,28 +101,14 @@ export function homeHtml(h, c, css, idle) {
   ].join('');
 }
 
-export function musicHtml(m, css, idle) {
-  const art = m.art;
-  const button = (act, label, icon, cls = 'rb') => `<button class="${cls}" data-act="${act}" aria-label="${label}">${icon}</button>`;
-  const small = `width:${u(10)};height:${u(10)}`;
+/** The music page: the shared player, big, over the cover art (or the sky), with a back button. */
+export function musicHtml(m, css, idle, player) {
   return [
     `<style>${css}</style>`,
-    art ? `<div class="artbg" style="background-image:url('${esc(art)}')"></div>` : `<div class="bg" style="background:${m.background}"></div>`,
+    m.art ? `<div class="artbg" style="background-image:url('${esc(m.art)}')"></div>` : `<div class="bg" style="background:${m.background}"></div>`,
     '<div class="shade"></div>',
     '<button class="rb back" data-act="nav" data-path="home" aria-label="Back"><ha-icon icon="mdi:arrow-left"></ha-icon></button>',
-    `<button class="pill lib" data-act="lib" aria-label="Music library">${ICONS.library}Library</button>`,
-    '<div class="mroot mus">',
-    `<div class="art" data-act="lib">${art ? `<img src="${esc(art)}" alt=""/>` : '<ha-icon icon="mdi:music-note"></ha-icon>'}</div>`,
-    '<div class="minfo">',
-    `<div class="mt">${esc(m.title)}</div><div class="ma">${esc(m.subtitle || ' ')}</div><div class="ms">${esc(m.name)} · ${esc(m.stateText)}</div>`,
-    `<div class="prog" id="prog"><div><i id="pbar" style="width:${m.progress}%"></i></div></div>`,
-    `<div class="times"><span id="ptime">${Number.isFinite(m.position) ? trackTime(m.position) : '0:00'}</span><span>${Number.isFinite(m.duration) ? trackTime(m.duration) : ''}</span></div>`,
-    `<div class="mctl">${button('mp_prev', 'Previous', ICONS.prev)}${button('mp_pp', 'Play pause', m.playing ? ICONS.pause : ICONS.play, 'rb big')}${button('mp_next', 'Next', ICONS.next)}</div>`,
-    `<div class="vol"><button class="rb" style="${small}" data-act="mp_mute" aria-label="Mute">${m.muted ? ICONS.muted : ICONS.sound}</button>`,
-    `<input id="vsl" class="sl thin" type="range" min="0" max="100" value="${m.volume == null ? 0 : m.volume}" style="--p:${m.volume == null ? 0 : m.volume}%" aria-label="Volume"/>`,
-    `<button class="rb" style="${small}" data-act="mp_power" aria-label="Power"><ha-icon icon="mdi:power"></ha-icon></button></div>`,
-    m.pick ? '<button class="pill paper pick" data-act="lib"><ha-icon icon="mdi:music-box-multiple"></ha-icon>Choose music</button>' : '',
-    '</div></div>',
+    `<div class="mroot mus">${player}</div>`,
     idleHtml(idle),
     smokeHtml(m.smoke),
   ].join('');

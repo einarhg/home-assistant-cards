@@ -1,30 +1,13 @@
-// The side panel's cards as HTML: music, weather, the vacuum button and the lights (a row per room).
+// The side panel's cards as HTML: weather, the vacuum button and the lights (a row per room). The music card
+// is the shared player (music.js).
 // The card puts each into the panel and redraws it only when its HTML changes.
 
 import { stateOf } from '../../shared/ha.js';
 import { humanize, esc } from '../../shared/text.js';
 import { weatherIcon, weatherName } from '../../shared/weather.js';
-import { icon } from './music-popup.js';
 import { vacuumBusy, vacuumJob } from './vacuum.js';
 
 const WIND_DIRECTIONS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
-
-/** Music: what the player is playing (or last played), and its buttons. `area`: where the player is. */
-export function musicCardHtml(hass, playerId, area) {
-  const ms = hass.states[playerId] || { attributes: {} };
-  const a = ms.attributes || {};
-  const play = ms.state === 'playing';
-  const has = play || ms.state === 'paused' || (ms.state === 'idle' && !!a.media_title);
-  const pic = has && a.entity_picture ? a.entity_picture : '';
-  return (
-    `<div class="rc-row"><div class="rc-art${pic ? ' pic' : ''}"${pic ? ` style="background-image:url('${esc(pic)}')"` : ''}><ha-icon icon="mdi:music"></ha-icon></div><div class="rc-grow"><div class="rc-k">${play ? 'Now playing' : ms.state === 'paused' ? 'Paused' : has ? 'Last played' : 'Music'} · ${esc(area || a.friendly_name || 'Speaker')}</div><div class="rc-tt">${esc(has ? a.media_title || 'Playing' : 'Nothing playing')}</div><div class="rc-s">${esc(has ? a.media_artist || '' : 'Tap the list button to pick music')}</div></div></div>` +
-    `<div class="rc-ctl"><button data-mu="shuf" class="sh${a.shuffle ? ' on' : ''}" aria-label="Shuffle">${icon('shuffle')}</button>` +
-    `<button data-mu="prev" aria-label="Previous">${icon('prev')}</button>` +
-    `<button data-mu="pp" class="big" aria-label="Play or pause">${icon(play ? 'pause' : 'play')}</button>` +
-    `<button data-mu="next" aria-label="Next">${icon('next')}</button>` +
-    `<button data-mu="open" aria-label="Music library">${icon('library')}</button></div>`
-  );
-}
 
 /** Weather: now, the next 8 hours and the next 5 days. Tap the top row for HA's weather details. */
 export function weatherCardHtml(hass, c, hourly, daily) {

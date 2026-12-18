@@ -2,7 +2,7 @@
 # Laundry popup (the overview card) from the washer on the map, washer done.
 
 ## HTML
-<style>[styles.css.txt dfce373d]</style>
+<style>[styles.css.txt e9879939]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -553,35 +553,42 @@
 <ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" id="spk-t">Play That Funky Music · Wild Cherry</span></div></div></div></div>
 <div class="side" id="rail">
 <div id="rc-mu" class="rc">
-<div class="rc-row">
-<div class="rc-art pic" style="background-image:url('/api/media_player_proxy/media_player.emergency_2?token=test')">
-<ha-icon icon="mdi:music"></ha-icon></div>
-<div class="rc-grow">
-<div class="rc-k">Paused · Living Room</div>
-<div class="rc-tt">Play That Funky Music</div>
-<div class="rc-s">Wild Cherry</div></div></div>
-<div class="mp">
-<div class="mp-bar" data-seek=""><i style="width: 20.33%;"></i></div>
-<div class="mp-t"><span class="mp-a">1:01</span><span class="mp-b">-3:59</span></div></div>
-<div class="rc-ctl">
-<button data-mu="shuf" class="sh on" aria-label="Shuffle">
-<svg viewBox="0 0 24 24" aria-hidden="true">
+<div class="pl" data-ent="media_player.emergency_2">
+<div class="pl-top">
+<button class="pl-art pic" data-pl="lib" aria-label="Music library" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.emergency_2?token=test')">
+<ha-icon icon="mdi:music"></ha-icon></button>
+<div class="pl-tt" data-pl="info">
+<div class="pl-k"><span>Paused · Living Room</span></div>
+<div class="pl-t">Play That Funky Music</div>
+<div class="pl-s">Wild Cherry · Wild Cherry</div></div></div>
+<div class="pl-prog">
+<div class="pl-bar" data-pl="seek"><i style="width:20.33%"></i></div>
+<div class="pl-times"><span class="pl-pos">1:01</span><span class="pl-dur">-3:59</span></div></div>
+<div class="pl-ctl">
+<button class="pl-sh on" data-pl="shuf" aria-label="Shuffle">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg></button>
-<button data-mu="prev" aria-label="Previous">
-<svg viewBox="0 0 24 24" aria-hidden="true">
+<button class="" data-pl="prev" aria-label="Previous">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path class="f" d="M18 19 9 12l9-7v14Z"></path>
 <path d="M6 5v14"></path></svg></button>
-<button data-mu="pp" class="big" aria-label="Play or pause">
-<svg viewBox="0 0 24 24" aria-hidden="true">
+<button class="pl-pp" data-pl="pp" aria-label="Play or pause">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path class="f" d="M8.5 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L10 4.64a1 1 0 0 0-1.5.86Z"></path></svg></button>
-<button data-mu="next" aria-label="Next">
-<svg viewBox="0 0 24 24" aria-hidden="true">
+<button class="" data-pl="next" aria-label="Next">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path class="f" d="m6 5 9 7-9 7V5Z"></path>
 <path d="M18 5v14"></path></svg></button>
-<button data-mu="open" aria-label="Music library">
-<svg viewBox="0 0 24 24" aria-hidden="true">
+<button class="" data-pl="lib" aria-label="Music library">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path d="M3 6h13M3 12h9M3 18h9M21 15V6"></path>
-<circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div></div>
+<circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div>
+<div class="pl-vol">
+<button class="" data-pl="mute" aria-label="Mute">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
+<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
+<input class="pl-v" type="range" min="0" max="100" step="1" value="100" style="--p:100%" aria-label="Volume"></div></div></div>
 <div id="rc-wx" class="rc">
 <div class="wx-now" data-more="weather.forecast_home">
 <ha-icon icon="mdi:weather-night"></ha-icon>
@@ -701,4 +708,4 @@
 
 ## Buttons
 [0] div.wpop.open ""
-  tap 1: button class "wpop"; html 4750eb07
+  tap 1: button class "wpop"; html 10b6554a

@@ -4,7 +4,6 @@ import { tempColor } from '../../shared/dial.js';
 import { attrOf, numberOf, stateObj, stateOf, stateText } from '../../shared/ha.js';
 import { brightnessPct, lightColor } from '../../shared/lights.js';
 import { readPlayer } from '../../shared/music.js';
-import { clamp } from '../../shared/num.js';
 import { skyGradient, skyPhase } from '../../shared/sky.js';
 import { clock } from '../../shared/time.js';
 import { isCleaning } from '../../shared/vacuum.js';
@@ -109,33 +108,11 @@ export function readHome(hass, c, pending, history) {
 }
 
 /** Everything the music page shows. */
+/** The music page: the speaker (the shared player reads the rest), the sky behind it, smoke. */
 export function readMusic(hass, c) {
-  const p = readPlayer(hass, c.player);
-  const a = (stateObj(hass, c.player) || {}).attributes || {};
-  const duration = parseFloat(a.media_duration);
-  const position = parseFloat(a.media_position);
   return {
-    ...p,
+    art: readPlayer(hass, c.player).art,
     background: skyGradient(skyPhase(attrOf(hass, c.sun, 'elevation'))),
-    duration,
-    position,
-    progress: Number.isFinite(duration) && Number.isFinite(position) && duration > 0 ? clamp((position / duration) * 100, 0, 100) : 0,
-    name: a.friendly_name || 'Speaker',
-    stateText: stateText(p.state),
-    pick: p.state !== 'playing' && p.state !== 'paused', // offer "Choose music"
     smoke: stateOf(hass, c.smoke) === 'on',
   };
-}
-
-/** Where the track is now (seconds): its reported position plus the time since, while playing. Null when unknown. */
-export function playPosition(hass, id) {
-  const a = (stateObj(hass, id) || {}).attributes || {};
-  const duration = parseFloat(a.media_duration);
-  let position = parseFloat(a.media_position);
-  if (!Number.isFinite(duration) || !Number.isFinite(position)) return null;
-  if (stateOf(hass, id) === 'playing' && a.media_position_updated_at) {
-    const since = (Date.now() - Date.parse(a.media_position_updated_at)) / 1e3;
-    if (Number.isFinite(since) && since > 0) position += since;
-  }
-  return { position: clamp(position, 0, duration), duration };
 }

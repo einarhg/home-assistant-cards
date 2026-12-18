@@ -1,7 +1,7 @@
 // The Living Room panel's CSS: the shared house style, then the home page (thermostat, light, buttons,
 // humidity) and the music page. Sizes are in units of --u (1vmin), so the panel scales with the screen.
 
-import { musicCss } from '../../shared/music.js';
+import { playerCss } from '../../shared/music.js';
 import {
   actionButtonCss, animationsCss, cardCss, chipsCss, headerCss, pillCss, roundButtonCss, screenCss, sliderCss, smokeCss, u,
 } from '../../shared/styles.js';
@@ -75,33 +75,12 @@ export const CSS = [
   // landscape and portrait layouts
   '@media (orientation:landscape){.root{grid-template-columns:1.15fr 1fr .8fr;grid-template-rows:auto 1fr auto;grid-template-areas:"head head head" "therm light act" "therm hum act"}.act{grid-auto-rows:1fr}}',
   '@media (orientation:portrait){.root{grid-template-columns:1fr;grid-template-rows:auto 1.5fr 1.15fr auto auto;grid-template-areas:"head" "therm" "light" "act" "hum"}.act{grid-auto-flow:column;grid-auto-columns:1fr}.head .chips{justify-content:flex-start;margin-left:0;width:100%}}',
-  // music page
-  '.mroot{position:absolute;top:0;left:0;right:0;bottom:0}',
-  `.mus{display:grid;gap:${u(3)};align-items:center}`,
+  // music page: the shared player, big, over the blurred cover art
+  playerCss,
+  `.mroot{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;padding:${u(4)} ${u(6)}}`,
+  '.mroot>.pl{flex:1}',
   `.artbg{position:absolute;top:-6%;left:-6%;right:-6%;bottom:-6%;background-size:cover;background-position:center;-webkit-filter:blur(${u(5)}) brightness(.4);filter:blur(${u(5)}) brightness(.4)}`,
-  `.art{position:relative;border-radius:${u(3.4)};overflow:hidden;box-shadow:0 ${u(2)} ${u(6)} rgba(0,0,0,.5);background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;cursor:pointer}`,
-  musicCss.art,
-  `.art ha-icon{--mdc-icon-size:${u(20)};opacity:.4}`,
-  '.minfo{position:relative;min-width:0}',
-  `.mt{font-size:${u(5.2)};font-weight:600;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}`,
-  `.ma{font-size:${u(3.2)};opacity:.75;margin-top:${u(0.8)};overflow:hidden;text-overflow:ellipsis;white-space:nowrap}`,
-  `.ms{font-size:${u(1.9)};text-transform:uppercase;letter-spacing:.12em;opacity:.55;margin-top:${u(1.2)}}`,
-  `.prog{height:${u(4)};display:flex;align-items:center;margin-top:${u(3)};cursor:pointer}`,
-  `.prog div{position:relative;width:100%;height:${u(0.8)};border-radius:${u(0.4)};background:rgba(255,255,255,.16)}`,
-  '.prog i{position:absolute;left:0;top:0;bottom:0;border-radius:inherit;background:#7dd3fc;display:block}',
-  `.times{display:flex;justify-content:space-between;font-size:${u(2)};opacity:.6;font-variant-numeric:tabular-nums}`,
-  musicCss.icons,
-  musicCss.controls,
-  `.mctl{justify-content:center;gap:${u(3)};margin-top:${u(2)}}`,
-  `.mctl .rb{width:${u(12)};height:${u(12)}}`,
-  `.mctl .rb.big{width:${u(16)};height:${u(16)}}`,
-  `.vol{gap:${u(1.6)};margin-top:${u(2.5)}}`,
   `.back{position:absolute;z-index:3;top:${u(2.2)};left:${u(2.2)};width:${u(9)};height:${u(9)};background:rgba(10,16,36,.45)}`,
   `.back ha-icon{--mdc-icon-size:${u(4.4)}}`,
-  `.lib{position:absolute;z-index:3;top:${u(2.2)};right:${u(2.2)};height:${u(9)};padding:0 ${u(3)};border-radius:${u(4.5)};background:rgba(10,16,36,.45);font-size:${u(2.6)}}`,
-  '.lib .mi,.pick .mi{width:1.25em;height:1.25em}',
-  `.pick{display:flex;margin:${u(3)} auto 0;height:${u(8)};padding:0 ${u(4)};border-radius:${u(4)};font-size:${u(2.8)}}`,
-  `.pick ha-icon{--mdc-icon-size:${u(4.4)}}`,
-  `@media (orientation:landscape){.mus{grid-template-columns:.9fr 1.1fr;padding:${u(4)} ${u(6)}}.art{height:${u(74)};width:${u(74)};justify-self:center}}`,
-  `@media (orientation:portrait){.mus{grid-template-columns:1fr;grid-template-rows:auto 1fr;padding:${u(16)} ${u(5)} ${u(4)}}.art{width:${u(62)};height:${u(62)};justify-self:center}}`,
+  `@media (orientation:portrait){.mroot{padding:${u(14)} ${u(5)} ${u(4)}}}`,
 ].join('');
