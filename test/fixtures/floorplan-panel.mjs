@@ -527,6 +527,22 @@ export default {
       actions: [],
     },
     {
+      name: 'shower-starting',
+      about: 'A shower just started: bathroom humidity only 46%, but up from 39% four minutes ago (HA history), so steam already.',
+      time: iso(EVE),
+      states: { ...evening, 'sensor.bathroom_temp_hum_sensor_humidity': s('46.2', { unit_of_measurement: '%' }) },
+      hass: hass(EVE, null, {
+        'history/history_during_period': {
+          'sensor.bathroom_temp_hum_sensor_humidity': [
+            { s: '39.1', lu: (EVE - 4 * 60e3) / 1e3 },
+            { s: '42.5', lu: (EVE - 2 * 60e3) / 1e3 },
+          ],
+        },
+      }),
+      controls: '#fl-4',
+      actions: [],
+    },
+    {
       name: 'phone',
       about: 'Phone (portrait): the map turned, side panel below it.',
       viewport: 'phone',

@@ -11,7 +11,8 @@ import { closestWith } from './dom.js';
 import { VIEW, points } from './geometry.js';
 import { CELL, GRID } from './glow-part.js';
 import { DEFS, DOORS, FURNITURE, HOT_TUB, PRECIPITATION, RADIATOR_GLOW, SHOWER_STEAM, TV_LIGHT, WALLS, ripplesSvg } from './plan.js';
-import { showerSteam } from './summary.js';
+import { ShowerSteam, WINDOW } from './shower.js';
+import { bathroomHumidity } from './summary.js';
 import { vacuumJob } from './vacuum.js';
 
 export class MapPart {
@@ -19,6 +20,8 @@ export class MapPart {
     this.card = card;
     this.heldDown = false; // a light or the washer was held: skip the click that follows
     this.holdTimer = null;
+    this.shower = new ShowerSteam(); // is someone showering: from the bathroom's humidity and how fast it changes
+    this.showerHistory = false; // the last minutes of bathroom humidity were asked from HA
   }
 
   /** Builds the plan for the current orientation: the drawing, and on top of it chips, buttons and badges. */
@@ -207,6 +210,32 @@ export class MapPart {
   }
 
   /** Lights, rooms, the door, curtains, badges and the robot from HA state. */
+  /**
+   * Once: the bathroom's humidity of the last few minutes from HA's history, so a rise or fall that began
+   * before the card loaded still counts. Redraws if it got any.
+   */
+  loadShowerHistory(id) {
+    const h = this.card.hass;
+    if (this.showerHistory || !id || !h || !h.callWS) return;
+    this.showerHistory = true;
+    Promise.resolve(
+      h.callWS({
+        type: 'history/history_during_period',
+        start_time: new Date(Date.now() - WINDOW).toISOString(),
+        entity_ids: [id],
+        minimal_response: true,
+        no_attributes: true,
+        significant_changes_only: false,
+      }),
+    )
+      .then((r) => {
+        const rows = (r && r[id]) || [];
+        rows.forEach((o) => this.shower.add(1e3 * (o.lu != null ? o.lu : o.lc), parseFloat(o.s)));
+        if (rows.length) this.card.refresh();
+      })
+      .catch(() => {});
+  }
+
   draw() {
     const card = this.card;
     const sr = card.shadowRoot;
@@ -302,7 +331,9 @@ export class MapPart {
     if (steam) steam.classList.toggle('on', tubOn);
     const shower = sr.getElementById('shsteam');
     if (shower) {
-      const k = showerSteam(h, c.rooms);
+      const b = bathroomHumidity(h, c.rooms);
+      this.loadShowerHistory(b.id);
+      const k = this.shower.update(b.here, b.rest, b.at);
       shower.style.opacity = k ? (0.35 + 0.65 * k).toFixed(2) : '0';
       shower.querySelector('.steam').classList.toggle('on', k > 0);
     }

@@ -1,5 +1,5 @@
 // The header's words: things that need a look (alerts), and one line about what matters right now.
-// Also how steamy the shower is.
+// Also the bathroom's humidity, for the shower steam.
 
 import { numberOf, stateOf } from '../../shared/ha.js';
 import { WASHER, readWasher, secondsLeft, timeLeft } from '../../shared/washer.js';
@@ -37,19 +37,24 @@ export function alerts(hass, c) {
 }
 
 /**
- * How steamy the shower is (0–1): the bathroom's humidity above the average of the other indoor rooms.
- * A shower takes it 20 points over the rest of the home, full steam at 45 over, whatever the season.
+ * The bathroom's humidity for the shower steam (shower.js): `here` the bathroom's, `rest` the average of the
+ * other indoor rooms (null when unknown), `at` when the bathroom's reading was taken (ms).
  */
-export function showerSteam(hass, rooms) {
+export function bathroomHumidity(hass, rooms) {
   const bath = rooms.find((r) => r.id === 'bathroom');
   const here = bath && bath.hum ? numberOf(hass, bath.hum) : null;
   const rest = rooms
-    .filter((r) => r.hum && r.id !== 'bathroom' && r.id !== 'balcony')
+    .filter((r) => r.hum && r !== bath && !r.outdoor)
     .map((r) => numberOf(hass, r.hum))
     .filter((v) => v != null);
-  if (here == null || !rest.length) return 0;
-  const over = here - rest.reduce((a, b) => a + b, 0) / rest.length;
-  return Math.max(0, Math.min(1, (over - 20) / 25));
+  const s = bath && bath.hum && hass && hass.states ? hass.states[bath.hum] : null;
+  const at = s ? Date.parse(s.last_updated || s.last_changed) : NaN;
+  return {
+    id: bath && bath.hum,
+    here,
+    rest: rest.length ? rest.reduce((a, b) => a + b, 0) / rest.length : null,
+    at: Number.isFinite(at) ? at : Date.now(),
+  };
 }
 
 /** The room the vacuum is in: from its point on the plan, else from its own room sensor. */
