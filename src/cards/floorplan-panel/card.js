@@ -1056,6 +1056,8 @@ export class HomeMap extends BaseCard {
     lockIcon.setAttribute('icon', lock === 'locked' ? 'mdi:lock' : 'mdi:lock-open-variant');
     lockIcon.style.setProperty('--cc', lock === 'locked' ? '#7dffb0' : '#ffb347');
     this._setText('c-lk-a', lock === 'locked' ? 'Locked' : isMissing(lock) ? 'Lock offline' : stateText(lock));
+    const lockChip = lockIcon.closest('.chip');
+    if (lockChip) lockChip.classList.toggle('warn', lock !== 'locked' && !isMissing(lock));
     this._drawExtras();
     this._drawSheet();
   }

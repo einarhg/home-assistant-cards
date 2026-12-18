@@ -2,13 +2,13 @@
 # Phone (portrait).
 
 ## HTML
-<style>[styles.css.txt e8eef052]</style>
+<style>[styles.css.txt aafa0623]</style>
 <div class="bg" style="background: linear-gradient(rgb(20, 27, 61), rgb(106, 58, 98));"></div>
 <div class="shade"></div>
 <div class="wrap">
 <div class="head" id="s-head">
 <div>
-<div class="h1">Lights</div>
+<div class="h1 name">Lights</div>
 <div class="h2">22 of 36 lights on in 2 rooms</div></div>
 <div class="chips">
 <button class="chip" data-a="dim">

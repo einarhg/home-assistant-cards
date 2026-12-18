@@ -3,7 +3,7 @@
 // map keep their size on it.
 
 import { playerCss } from '../../shared/music.js';
-import { glassCss, screenCss, u } from '../../shared/styles.js';
+import { chipsCss, glassCss, headerCss, screenCss, u } from '../../shared/styles.js';
 
 /** A size on the plan: n plan units at the plan's current scale. */
 const k = (n) => `calc(var(--k)*${n}px)`;
@@ -15,15 +15,19 @@ export const CSS = [
   `.alarm{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 ${u(18)} ${u(4)} rgba(255,40,40,.9);transition:opacity .4s}`,
   `.root{position:absolute;inset:0;padding:${u(2.2)};display:flex;flex-direction:column;gap:${u(1.8)}}`,
   glassCss,
-  `.head{flex:0 0 ${u(11)};height:${u(11)};display:flex;align-items:center;gap:${u(1.6)};padding:0 ${u(2.4)};border-radius:${u(3.4)};min-width:0}`,
-  '.clock{flex:0 0 auto;line-height:1}',
-  `.clock .t{font-size:${u(6)};font-weight:300;letter-spacing:-.02em;font-variant-numeric:tabular-nums}`,
-  `.clock .d{font-size:${u(1.9)};opacity:.65;margin-top:${u(.6)};text-transform:uppercase;letter-spacing:.12em}`,
-  `.chips{flex:1 1 auto;display:flex;gap:${u(1.2)};justify-content:center;min-width:0;overflow:hidden}`,
-  `.chip{flex:0 1 ${u(22)};min-width:0;height:${u(6.6)};display:flex;align-items:center;gap:${u(1.1)};padding:0 ${u(1.6)};border-radius:${u(3.3)};background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}`,
-  `.chip ha-icon{--mdc-icon-size:${u(3.4)};flex:0 0 auto;color:var(--cc,#fff)}`,
-  '.chip .tx{min-width:0;line-height:1.1}',
-  `.chip .a{font-size:${u(2.2)};font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`,
+  headerCss,
+  chipsCss,
+  // top bar: the shared one; the lock chip's icon takes its colour (--cc), the alert chip shows only when there is an alert
+  // it holds more than the other panels (a summary and up to four chips), so it is drawn a little smaller and on one row
+  `.head{flex:0 0 auto;flex-wrap:nowrap;--u:.82vmin}`,
+  '.head .chips{flex:0 0 auto;flex-wrap:nowrap}',
+  '.chip ha-icon{color:var(--cc,inherit)}',
+  '.chip.al{flex:0 1 auto;min-width:0}',
+  '.chip .tx{min-width:0;overflow:hidden}',
+  '.chip .a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+  '.chip.lk,.chip.gn{cursor:pointer}',
+  '.chip.lk:active,.chip.gn:active,.chip.dn:active,.chip.al:active{scale:.95}',
+  '.chip.al{cursor:pointer}',
   '.stage{flex:1 1 auto;position:relative;min-height:0}',
   '.plan{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}',
   'svg.map{position:absolute;inset:0;width:100%;height:100%;overflow:visible}',
@@ -84,28 +88,11 @@ export const CSS = [
   '.mu-row ha-icon{--mdc-icon-size:calc(var(--u)*2.4)}',
   '.mu-row .on{background:rgba(125,211,252,.3);box-shadow:inset 0 0 0 1px rgba(125,211,252,.7)}',
   '.mu-row .live ha-icon{color:#7dd3fc}',
-  '.fx:active,.bd:active,.spk:active,.rchip:active,.hbtn:active,.btn:active,.rb:active,.x:active,.chip[data-more]:active,.mu button:active{scale:.92}',
+  '.fx:active,.bd:active,.spk:active,.rchip:active,.btn:active,.rb:active,.x:active,.chip[data-more]:active,.mu button:active{scale:.92}',
   '.mu-row button.pend{animation:blink 1s infinite}',
   // Summary header and side panel
-  '.hsep,.sum,.chip.al,.side{display:none}',
+  '.side{display:none}',
   '.main{flex:1 1 auto;display:flex;gap:calc(var(--u)*1.8);min-height:0}',
-  ':host(.v2) .hsep{display:block;flex:0 0 1px;height:calc(var(--u)*6);background:rgba(255,255,255,.14)}',
-  ':host(.v2) .sum{display:flex;flex-direction:column;gap:calc(var(--u)*.6);flex:1 1 auto;min-width:0}',
-  ':host(.v2) .sum .s1{font-size:calc(var(--u)*2.1);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-  ':host(.v2) .sum .s2{font-size:calc(var(--u)*1.6);opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-  ':host(.v2) .chips{flex:0 0 auto;justify-content:flex-end}',
-  ':host(.v2) .chip{flex:0 0 auto;height:calc(var(--u)*5.6);padding:0 calc(var(--u)*1.6)}',
-  ':host(.v2) .chip ha-icon{--mdc-icon-size:calc(var(--u)*2.8)}',
-  ':host(.v2) .chip .a{font-size:calc(var(--u)*1.9)}',
-  ':host(.v2) .hbtn{height:calc(var(--u)*5.6)}',
-  ':host(.v2) .chip.al{display:flex;cursor:pointer;background:rgba(245,182,110,.14);border-color:rgba(245,182,110,.5);color:#f8cf9c}',
-  ':host(.v2) .chip.al ha-icon{color:#f8cf9c}',
-  ':host(.v2) .chip.al.bad{background:rgba(255,93,93,.2);border-color:rgba(255,93,93,.6);color:#ffc2c2}',
-  ':host(.v2) .chip.al.bad ha-icon{color:#ff8a8a}',
-  ':host(.v2) .chip .tx{display:flex;align-items:baseline;gap:calc(var(--u)*.8)}',
-  ':host(.v2) .clock .t{font-weight:600}',
-  ':host(.v2) .clock .d{text-transform:none;letter-spacing:0;font-size:calc(var(--u)*1.8)}',
-  ':host(.v2) #gnb{background:#e9eef8;color:#10162a}',
   ':host(.v2.isport) .sum,:host(.v2.isport) .hsep,:host(.v2.isport) .chip.al .tx{display:none}',
   ':host(.v2:not(.isport)) .side{display:flex;flex:0 0 calc(var(--u)*40);flex-direction:column;gap:calc(var(--u)*1.2);min-height:0}',
   '.rc{flex:0 0 auto;border-radius:calc(var(--u)*3);padding:calc(var(--u)*1.6) calc(var(--u)*2);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:calc(var(--u)*1.3);min-height:0}',
@@ -115,10 +102,6 @@ export const CSS = [
   '.rc-row{display:flex;align-items:center;gap:calc(var(--u)*1.4)}',
   '.rc-hd{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*1)}',
   '.rc-grow{flex:1 1 auto;min-width:0}',
-  '.chip.dn{display:none}',
-  ':host(.v2) .chip.dn{display:flex;font:inherit;color:inherit;cursor:pointer;transition:background .3s,border-color .3s}',
-  ':host(.v2) .chip.dn:active{scale:.95}',
-  ':host(.v2) .chip.dn.run{background:rgba(125,211,252,.28);border-color:rgba(125,211,252,.8);color:#e0f5ff}',
   // Weather card and phone layout
   '#rc-wx{overflow:hidden}',
   '.wx-now{display:flex;align-items:center;gap:calc(var(--u)*1.4);cursor:pointer}',
@@ -278,9 +261,7 @@ export const CSS = [
   '.vdot.on{opacity:1}',
   '.vdot ha-icon{--mdc-icon-size:calc(var(--k)*17px)}',
   '.over>.vdot{pointer-events:none}',
-  '.hbtn{flex:0 0 auto;height:calc(var(--u)*6.6);min-width:calc(var(--u)*6.6);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1);padding:0 calc(var(--u)*1.8);border-radius:calc(var(--u)*3.3);background:rgba(255,255,255,.1);font-size:calc(var(--u)*2);font-weight:500;transition:background .3s}',
-  '.hbtn ha-icon{--mdc-icon-size:calc(var(--u)*3.2)}',
-  ':host(.isport) .hbtn span{display:none}',
+  ':host(.isport) .chip.gn span{display:none}',
   '.tv{transition:stroke .8s,filter .8s}',
   '.tv.on{stroke:#3d6390}',
   '.tvl{opacity:0;transition:opacity 1.5s}',
@@ -321,12 +302,11 @@ export const CSS = [
   '.rc .rc-fx.on{opacity:1;color:rgb(var(--fc,255,200,140));background:rgba(var(--fc,255,200,140),.2)}.rc .rc-fx.na{opacity:.15}',
   '.rc-lp{font-size:calc(var(--u)*1.75);font-weight:600;font-variant-numeric:tabular-nums;min-width:calc(var(--u)*4.8);text-align:right;opacity:.5}.rc-lr.on .rc-lp{opacity:1}',
   // side panel scrolls as a whole when it is taller than the screen; phone: weather card hidden
-  ':host(.v2.isport) #rc-wx{display:none}:host(.v2.isport) .chips{margin-left:auto}@media (max-width:1100px){:host(.v2:not(.isport)) .chip.al .tx{display:none}}',
+  ':host(.v2.isport) #rc-wx{display:none}@media (max-width:1100px){:host(.v2:not(.isport)) .chip.al .tx{display:none}}',
   // "All off" in a room's Lights section
   '.sec .h:has(.h-off){display:flex;align-items:center;justify-content:space-between}',
   '.h-off{font:inherit;font-size:calc(var(--u)*1.4);font-weight:600;letter-spacing:0;text-transform:none;color:inherit;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:calc(var(--u)*.45) calc(var(--u)*1.4);cursor:pointer;transition:opacity .3s}',
   '.h-off:active{scale:.94}.h-off.none{opacity:.4}',
-  ':host(.v2) .chip.lk{cursor:pointer;transition:background .3s,border-color .3s}:host(.v2) .chip.lk:active{scale:.95}',
 ].join('');
 
 /** Added to the overview card shown in the laundry popup: only its laundry section, on a see-through page. */

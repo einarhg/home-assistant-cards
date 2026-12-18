@@ -2,13 +2,13 @@
 # The adjust sheet for the floor lamp: brightness, warmth, colour, effect.
 
 ## HTML
-<style>[styles.css.txt e8eef052]</style>
+<style>[styles.css.txt aafa0623]</style>
 <div class="bg" style="background: linear-gradient(rgb(20, 27, 61), rgb(106, 58, 98));"></div>
 <div class="shade"></div>
 <div class="wrap">
 <div class="head" id="s-head">
 <div>
-<div class="h1">Lights</div>
+<div class="h1 name">Lights</div>
 <div class="h2">22 of 36 lights on in 2 rooms</div></div>
 <div class="chips">
 <button class="chip" data-a="dim">
@@ -370,44 +370,44 @@
 
 ## Buttons
 [0] data-a=close "Floor lamp27%Brightness27%Warmth2000K – 6535K2028KCandleWarmNeutralDaylightColourEffectNoneCandleFirePrismSparkleOpalGlisten"
-  tap 1: html 11e5bd20
+  tap 1: html 64a75ff5
 [1] data-a=noop "Floor lamp27%Brightness27%Warmth2000K – 6535K2028KCandleWarmNeutralDaylightColourEffectNoneCandleFirePrismSparkleOpalGlisten"
-  tap 1: html d4cf0d06
+  tap 1: html bb89ae25
 [2] data-a=close ""
-  tap 1: html 11e5bd20
+  tap 1: html 64a75ff5
 [3] data-a=lt data-e=light.hue_color_lamp_3 ""
-  tap 1: call light.toggle {"entity_id":"light.hue_color_lamp_3"}; html d4cf0d06
+  tap 1: call light.toggle {"entity_id":"light.hue_color_lamp_3"}; html bb89ae25
 [4] data-a=info data-e=light.hue_color_lamp_3 "Floor lamp27%"
-  tap 1: more-info light.hue_color_lamp_3; html d4cf0d06
+  tap 1: more-info light.hue_color_lamp_3; html bb89ae25
 [5] data-e=light.hue_color_lamp_3 ""
-  tap 1: slid to 37; call light.turn_on {"entity_id":"light.hue_color_lamp_3","brightness_pct":37}; html d4cf0d06
+  tap 1: slid to 37; call light.turn_on {"entity_id":"light.hue_color_lamp_3","brightness_pct":37}; html bb89ae25
 [6] data-a=kel data-e=light.hue_color_lamp_3 data-k=2200 "Candle"
-  tap 1: call light.turn_on {"entity_id":"light.hue_color_lamp_3","color_temp_kelvin":2200}; html d4cf0d06
+  tap 1: call light.turn_on {"entity_id":"light.hue_color_lamp_3","color_temp_kelvin":2200}; html bb89ae25
 [7] data-a=kel data-e=light.hue_color_lamp_3 data-k=2700 "Warm"
-  tap 1: call light.turn_on {"entity_id":"light.hue_color_lamp_3","color_temp_kelvin":2700}; html d4cf0d06
+  tap 1: call light.turn_on {"entity_id":"light.hue_color_lamp_3","color_temp_kelvin":2700}; html bb89ae25
 [8] data-a=kel data-e=light.hue_color_lamp_3 data-k=4000 "Neutral"
-  tap 1: call light.turn_on {"entity_id":"light.hue_color_lamp_3","color_temp_kelvin":4000}; html d4cf0d06
+  tap 1: call light.turn_on {"entity_id":"light.hue_color_lamp_3","color_temp_kelvin":4000}; html bb89ae25
 [9] data-a=kel data-e=light.hue_color_lamp_3 data-k=6500 "Daylight"
-  tap 1: call light.turn_on {"entity_id":"light.hue_color_lamp_3","color_temp_kelvin":6500}; html d4cf0d06
+  tap 1: call light.turn_on {"entity_id":"light.hue_color_lamp_3","color_temp_kelvin":6500}; html bb89ae25
 [10] data-a=hs data-e=light.hue_color_lamp_3 data-h=30 data-s=92 ""
-  tap 1: call light.turn_on {"entity_id":"light.hue_color_lamp_3","hs_color":[30,92]}; html d4cf0d06
+  tap 1: call light.turn_on {"entity_id":"light.hue_color_lamp_3","hs_color":[30,92]}; html bb89ae25
 [11] data-a=hs data-e=light.hue_color_lamp_3 data-h=8 data-s=90 ""
-  tap 1: call light.turn_on {"entity_id":"light.hue_color_lamp_3","hs_color":[8,90]}; html d4cf0d06
+  tap 1: call light.turn_on {"entity_id":"light.hue_color_lamp_3","hs_color":[8,90]}; html bb89ae25
 [12] data-a=hs data-e=light.hue_color_lamp_3 data-h=340 data-s=80 ""
-  tap 1: call light.turn_on {"entity_id":"light.hue_color_lamp_3","hs_color":[340,80]}; html d4cf0d06
+  tap 1: call light.turn_on {"entity_id":"light.hue_color_lamp_3","hs_color":[340,80]}; html bb89ae25
 [13] data-a=hs data-e=light.hue_color_lamp_3 data-h=300 data-s=65 ""
-  tap 1: call light.turn_on {"entity_id":"light.hue_color_lamp_3","hs_color":[300,65]}; html d4cf0d06
+  tap 1: call light.turn_on {"entity_id":"light.hue_color_lamp_3","hs_color":[300,65]}; html bb89ae25
 [14] data-a=hs data-e=light.hue_color_lamp_3 data-h=265 data-s=75 ""
-  tap 1: call light.turn_on {"entity_id":"light.hue_color_lamp_3","hs_color":[265,75]}; html d4cf0d06
+  tap 1: call light.turn_on {"entity_id":"light.hue_color_lamp_3","hs_color":[265,75]}; html bb89ae25
 [15] data-a=hs data-e=light.hue_color_lamp_3 data-h=230 data-s=85 ""
-  tap 1: call light.turn_on {"entity_id":"light.hue_color_lamp_3","hs_color":[230,85]}; html d4cf0d06
+  tap 1: call light.turn_on {"entity_id":"light.hue_color_lamp_3","hs_color":[230,85]}; html bb89ae25
 [16] data-a=hs data-e=light.hue_color_lamp_3 data-h=195 data-s=85 ""
-  tap 1: call light.turn_on {"entity_id":"light.hue_color_lamp_3","hs_color":[195,85]}; html d4cf0d06
+  tap 1: call light.turn_on {"entity_id":"light.hue_color_lamp_3","hs_color":[195,85]}; html bb89ae25
 [17] data-a=hs data-e=light.hue_color_lamp_3 data-h=160 data-s=70 ""
-  tap 1: call light.turn_on {"entity_id":"light.hue_color_lamp_3","hs_color":[160,70]}; html d4cf0d06
+  tap 1: call light.turn_on {"entity_id":"light.hue_color_lamp_3","hs_color":[160,70]}; html bb89ae25
 [18] data-a=hs data-e=light.hue_color_lamp_3 data-h=120 data-s=70 ""
-  tap 1: call light.turn_on {"entity_id":"light.hue_color_lamp_3","hs_color":[120,70]}; html d4cf0d06
+  tap 1: call light.turn_on {"entity_id":"light.hue_color_lamp_3","hs_color":[120,70]}; html bb89ae25
 [19] data-a=hs data-e=light.hue_color_lamp_3 data-h=55 data-s=90 ""
-  tap 1: call light.turn_on {"entity_id":"light.hue_color_lamp_3","hs_color":[55,90]}; html d4cf0d06
+  tap 1: call light.turn_on {"entity_id":"light.hue_color_lamp_3","hs_color":[55,90]}; html bb89ae25
 [20] data-fx=light.hue_color_lamp_3 "NoneCandleFirePrismSparkleOpalGlisten"
-  tap 1: picked glisten; call light.turn_on {"entity_id":"light.hue_color_lamp_3","effect":"glisten"}; html d4cf0d06
+  tap 1: picked glisten; call light.turn_on {"entity_id":"light.hue_color_lamp_3","effect":"glisten"}; html bb89ae25

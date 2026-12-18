@@ -2,13 +2,13 @@
 # The adjust sheet for "Quad", four living room bulbs that have no light group of their own.
 
 ## HTML
-<style>[styles.css.txt e8eef052]</style>
+<style>[styles.css.txt aafa0623]</style>
 <div class="bg" style="background: linear-gradient(rgb(20, 27, 61), rgb(106, 58, 98));"></div>
 <div class="shade"></div>
 <div class="wrap">
 <div class="head" id="s-head">
 <div>
-<div class="h1">Lights</div>
+<div class="h1 name">Lights</div>
 <div class="h2">22 of 36 lights on in 2 rooms</div></div>
 <div class="chips">
 <button class="chip" data-a="dim">
@@ -353,18 +353,18 @@
 
 ## Buttons
 [0] data-a=close "Globe3 lights · 32%Brightness32%Warmth2202K – 4504K2207KCandleWarmNeutralEffectNoneCandleSparkleGlistenSunriseSunset"
-  tap 1: html 11e5bd20
+  tap 1: html 64a75ff5
 [1] data-a=noop "Globe3 lights · 32%Brightness32%Warmth2202K – 4504K2207KCandleWarmNeutralEffectNoneCandleSparkleGlistenSunriseSunset"
-  tap 1: html 6d34a2f1
+  tap 1: html 4c18d080
 [2] data-a=lt data-e=fx:light.hue_filament_bulb_1,light.hue_filament_bulb_2,light.hue_filament_bulb_3 ""
-  tap 1: call light.turn_off {"entity_id":["light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3"]}; html 6d34a2f1
+  tap 1: call light.turn_off {"entity_id":["light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3"]}; html 4c18d080
 [3] data-a=info data-e=fx:light.hue_filament_bulb_1,light.hue_filament_bulb_2,light.hue_filament_bulb_3 "Globe3 lights · 32%"
-  tap 1: more-info fx:light.hue_filament_bulb_1,light.hue_filament_bulb_2,light.hue_filament_bulb_3; html 6d34a2f1
+  tap 1: more-info fx:light.hue_filament_bulb_1,light.hue_filament_bulb_2,light.hue_filament_bulb_3; html 4c18d080
 [4] data-e=fx:light.hue_filament_bulb_1,light.hue_filament_bulb_2,light.hue_filament_bulb_3 ""
-  tap 1: slid to 37; call light.turn_on {"entity_id":["light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3"],"brightness_pct":37}; html 6d34a2f1
+  tap 1: slid to 37; call light.turn_on {"entity_id":["light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3"],"brightness_pct":37}; html 4c18d080
 [5] data-a=kel data-e=fx:light.hue_filament_bulb_1,light.hue_filament_bulb_2,light.hue_filament_bulb_3 data-k=2200 "Candle"
-  tap 1: call light.turn_on {"entity_id":["light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3"],"color_temp_kelvin":2200}; html 6d34a2f1
+  tap 1: call light.turn_on {"entity_id":["light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3"],"color_temp_kelvin":2200}; html 4c18d080
 [6] data-a=kel data-e=fx:light.hue_filament_bulb_1,light.hue_filament_bulb_2,light.hue_filament_bulb_3 data-k=2700 "Warm"
-  tap 1: call light.turn_on {"entity_id":["light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3"],"color_temp_kelvin":2700}; html 6d34a2f1
+  tap 1: call light.turn_on {"entity_id":["light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3"],"color_temp_kelvin":2700}; html 4c18d080
 [7] data-a=kel data-e=fx:light.hue_filament_bulb_1,light.hue_filament_bulb_2,light.hue_filament_bulb_3 data-k=4000 "Neutral"
-  tap 1: call light.turn_on {"entity_id":["light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3"],"color_temp_kelvin":4000}; html 6d34a2f1
+  tap 1: call light.turn_on {"entity_id":["light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3"],"color_temp_kelvin":4000}; html 4c18d080

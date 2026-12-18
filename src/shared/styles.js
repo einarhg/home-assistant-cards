@@ -149,29 +149,33 @@ export const textCss = `
 // --- Header -----------------------------------------------------------------------------------
 
 /**
- * Page header bar (.head, glass): a title (.h1, a clock or a page name) with a line under it (.h2),
- * then whatever the card adds; .chips go to the right.
+ * The top bar (the Living Room panel's look): no bar behind it, a large thin title or clock (.h1) with a
+ * soft shadow and a line under it (.h2); .h1.name for a page's name instead of a clock (a little smaller), then status chips on the right. .hsep and .sum: a divider and
+ * a two-line summary (.s1 .s2) after the title.
  */
 export const headerCss = `
-  .head{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:${u(1.4)} ${u(2.4)};min-height:${u(13)};padding:${u(1.6)} ${u(2.6)};border-radius:${u(3.4)};
-    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-  .h1{font-size:${u(5.6)};font-weight:600;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .h2{font-size:${u(2)};opacity:.65;margin-top:${u(0.7)};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .head{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:${u(1.4)} ${u(3)};min-width:0}
+  .h1{font-size:${u(14)};font-weight:200;letter-spacing:-.03em;line-height:.95;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 ${u(0.4)} ${u(2)} rgba(0,0,0,.4)}
+  .h1.name{font-size:${u(9.5)};font-weight:300;letter-spacing:-.02em}
+  .h2{font-size:${u(3.2)};opacity:.8;margin-top:${u(0.9)};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .head .chips{margin-left:auto}
-  .hsep{flex:0 0 1px;align-self:stretch;margin:${u(0.6)} 0;background:rgba(255,255,255,.14)}
-  .sum{display:flex;flex-direction:column;gap:${u(0.6)};flex:1 1 ${u(30)};min-width:0}
-  .sum .s1{font-size:${u(2.6)};font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .sum .s2{display:flex;align-items:center;gap:${u(0.8)};font-size:${u(2)};opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .sum .s2 ha-icon{--mdc-icon-size:${u(2.8)}}
+  .hsep{flex:0 0 1px;align-self:stretch;margin:${u(1.4)} 0;background:rgba(255,255,255,.18)}
+  .sum{display:flex;flex-direction:column;gap:${u(0.8)};flex:1 1 ${u(18)};min-width:0}
+  .sum .s1{font-size:${u(3.2)};font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sum .s2{display:flex;align-items:center;gap:${u(1)};font-size:${u(2.5)};opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sum .s2 ha-icon{--mdc-icon-size:${u(3.2)}}
 `;
 
-/** Status chips (.chip in .chips; tones .sky .warn .bad .good). A chip with data-a is a button. */
+/** Status chips (.chip in .chips; tones .sky/.live .warn .bad .good). A chip with data-a is a button. */
 export const chipsCss = `
-  .chips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:${u(1.2)};min-width:0}
-  .chip{display:flex;align-items:center;gap:${u(1.1)};height:${u(6.8)};padding:0 ${u(2.2)};border-radius:${u(3.4)};background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);
-    font-size:${u(2.3)};font-weight:500;white-space:nowrap;transition:background .3s,border-color .3s,scale .12s}
-  .chip ha-icon{--mdc-icon-size:${u(3.4)};flex:none}
-  ${toneCss('.chip')}
+  .chips{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:${u(1.2)};min-width:0}
+  .chip{display:flex;align-items:center;gap:${u(1.1)};padding:${u(1.2)} ${u(2.2)};border-radius:${u(6)};background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);
+    color:#fff;font:inherit;font-size:${u(2.9)};font-weight:500;line-height:1.2;white-space:nowrap;transition:background .3s,border-color .3s,scale .12s}
+  .chip ha-icon{--mdc-icon-size:${u(4)};flex:none}
+  .chip.sky,.chip.live,.chip.run,.chip.on{background:rgba(60,190,255,.3);border-color:rgba(120,215,255,.7)}
+  .chip.warn{background:rgba(255,170,60,.3);border-color:rgba(255,190,100,.7)}
+  .chip.bad{background:rgba(255,90,90,.32);border-color:rgba(255,140,140,.75)}
+  .chip.good{background:rgba(70,220,140,.28);border-color:rgba(120,240,170,.6)}
   .chip[data-a]{cursor:pointer}
   .chip[data-a]:active{scale:.95}
 `;

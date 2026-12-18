@@ -2,21 +2,21 @@
 # Living room sheet while the vacuum cleans it: Return button.
 
 ## HTML
-<style>[styles.css.txt 58cede90]</style>
+<style>[styles.css.txt 22fbc469]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
 <div class="root" id="root">
-<div class="head glass">
+<div class="head">
 <div class="clock">
-<div class="t" id="time">13:20</div>
-<div class="d" id="date">Thursday 17 December</div></div>
+<div class="h1" id="time">13:20</div>
+<div class="h2" id="date">Thursday 17 December</div></div>
 <div class="hsep"></div>
 <div class="sum">
 <div class="s1" id="sum1">Vacuum is cleaning the living room.</div>
 <div class="s2" id="sum2" style="animation: 0.7s ease 0s 1 normal none running sfade;">22.1° inside · 6° outside</div></div>
 <div class="chips">
-<div class="chip al" id="alc" data-alert="" style="display:none">
+<div class="chip al warn" id="alc" data-alert="" style="display:none">
 <ha-icon icon="mdi:alert-outline"></ha-icon>
 <div class="tx">
 <div class="a" id="al-a"></div></div></div>
@@ -28,11 +28,11 @@
 <ha-icon id="c-lk-i" icon="mdi:lock" style="--cc: #7dffb0;"></ha-icon>
 <div class="tx">
 <div class="a" id="c-lk-a">Locked</div></div></div></div>
-<button class="hbtn" id="gnb" data-act="night">
+<button class="chip gn" id="gnb" data-act="night">
 <ha-icon icon="mdi:weather-night"></ha-icon><span id="gnb-t">Goodnight</span></button></div>
 <div class="main">
 <div class="stage" id="stage">
-<div class="plan" id="plan" style="width: 984px; height: 722.129px;">
+<div class="plan" id="plan" style="width: 970.198px; height: 712px;">
 <svg class="map" viewBox="0 0 1240 910" preserveAspectRatio="xMidYMid meet">
 <defs>
 <mask id="rugm" maskUnits="userSpaceOnUse" x="0" y="0" width="1400" height="1100">
@@ -774,4 +774,4 @@
 
 ## Buttons
 [0] data-n=Living room data-act=vacreturn data-id=8 "Return"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum going home"; html e8e3aaea
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum going home"; html d0635678

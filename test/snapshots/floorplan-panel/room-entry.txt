@@ -2,21 +2,21 @@
 # Entry sheet in the evening: door open, light on, motion.
 
 ## HTML
-<style>[styles.css.txt 58cede90]</style>
+<style>[styles.css.txt 22fbc469]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
 <div class="root" id="root">
-<div class="head glass">
+<div class="head">
 <div class="clock">
-<div class="t" id="time">20:30</div>
-<div class="d" id="date">Thursday 17 December</div></div>
+<div class="h1" id="time">20:30</div>
+<div class="h2" id="date">Thursday 17 December</div></div>
 <div class="hsep"></div>
 <div class="sum">
 <div class="s1" id="sum1">Front door open, -2° outside (+1 more).</div>
 <div class="s2" id="sum2" style="animation: 0.7s ease 0s 1 normal none running sfade;">11 lights on</div></div>
 <div class="chips">
-<div class="chip al" id="alc" data-alert="" style="">
+<div class="chip al warn" id="alc" data-alert="" style="">
 <ha-icon icon="mdi:alert-outline"></ha-icon>
 <div class="tx">
 <div class="a" id="al-a">Front door open +1</div></div></div>
@@ -24,15 +24,15 @@
 <ha-icon icon="mdi:door-open"></ha-icon>
 <div class="tx">
 <div class="a" id="dn-t">Open downstairs</div></div></button>
-<div class="chip lk" data-more="lock.aqara_smart_lock_u200_2">
+<div class="chip lk warn" data-more="lock.aqara_smart_lock_u200_2">
 <ha-icon id="c-lk-i" icon="mdi:lock-open-variant" style="--cc: #ffb347;"></ha-icon>
 <div class="tx">
 <div class="a" id="c-lk-a">Unlocked</div></div></div></div>
-<button class="hbtn" id="gnb" data-act="night">
+<button class="chip gn" id="gnb" data-act="night">
 <ha-icon icon="mdi:weather-night"></ha-icon><span id="gnb-t">Goodnight</span></button></div>
 <div class="main">
 <div class="stage" id="stage">
-<div class="plan" id="plan" style="width: 984px; height: 722.129px;">
+<div class="plan" id="plan" style="width: 970.198px; height: 712px;">
 <svg class="map" viewBox="0 0 1240 910" preserveAspectRatio="xMidYMid meet">
 <defs>
 <mask id="rugm" maskUnits="userSpaceOnUse" x="0" y="0" width="1400" height="1100">
@@ -738,16 +738,16 @@
 
 ## Buttons
 [0] data-roff=3 "All off"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.entry"]}; toast "Entry lights off"; html 7828eef3
+  tap 1: call homeassistant.turn_off {"entity_id":["light.entry"]}; toast "Entry lights off"; html ad6a2339
 [1] data-act=tg data-k=3-0 ""
-  tap 1: call light.turn_off {"entity_id":["light.entry"]}; html 203d6836
+  tap 1: call light.turn_off {"entity_id":["light.entry"]}; html 96ba394c
 [2] data-n=Entry data-act=cleanroom data-id=7 "Clean"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner","siid":2,"aiid":16,"params":["7"]}; toast "Vacuum heading to entry"; html 8b143a6b
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner","siid":2,"aiid":16,"params":["7"]}; toast "Vacuum heading to entry"; html 27ed765d
 [3] data-e=scene.entry_natural_light data-act=scene "Natural light"
-  tap 1: call scene.turn_on {"entity_id":"scene.entry_natural_light"}; toast "Natural light"; html 1fca4a68
+  tap 1: call scene.turn_on {"entity_id":"scene.entry_natural_light"}; toast "Natural light"; html eb27b7ba
 [4] data-e=scene.entry_relax data-act=scene "Relax"
-  tap 1: call scene.turn_on {"entity_id":"scene.entry_relax"}; toast "Relax"; html 99ea0363
+  tap 1: call scene.turn_on {"entity_id":"scene.entry_relax"}; toast "Relax"; html 1a6423cd
 [5] data-e=lock.aqara_smart_lock_u200_2 data-act=svc data-s=lock.lock "Lock"
-  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; html 203d6836
+  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; html 96ba394c
 [6] data-e=lock.aqara_smart_lock_u200_2 data-act=more "More"
-  tap 1: more-info lock.aqara_smart_lock_u200_2; html 203d6836
+  tap 1: more-info lock.aqara_smart_lock_u200_2; html 96ba394c

@@ -110,7 +110,7 @@ export function page(p) {
   const { config: c, robot } = p;
   return `<div class="bg" style="background:${skyGradient(p.phase)}"></div><div class="shade"></div>
     <div class="wrap">
-      <div class="head"><div><div class="h1">${esc(c.name)}</div><div class="h2">${esc(robot.deviceName)}</div></div><div class="chips">${p.chips}</div></div>
+      <div class="head"><div><div class="h1 name">${esc(c.name)}</div><div class="h2">${esc(robot.deviceName)}</div></div><div class="chips">${p.chips}</div></div>
       <div class="main">
         <div class="card"><div class="ttl"><span>${icon('mdi:floor-plan')}Apartment map</span><span>tap to enlarge</span></div>
           <div class="map" data-a="zoom">${p.mapUrl ? `<img src="${esc(p.mapUrl)}" alt="Vacuum map">` : NO_MAP}</div></div>

@@ -2,13 +2,13 @@
 # The adjust sheet for the bathroom (colour temperature only), opened from its name.
 
 ## HTML
-<style>[styles.css.txt e8eef052]</style>
+<style>[styles.css.txt aafa0623]</style>
 <div class="bg" style="background: linear-gradient(rgb(20, 27, 61), rgb(106, 58, 98));"></div>
 <div class="shade"></div>
 <div class="wrap">
 <div class="head" id="s-head">
 <div>
-<div class="h1">Lights</div>
+<div class="h1 name">Lights</div>
 <div class="h2">22 of 36 lights on in 2 rooms</div></div>
 <div class="chips">
 <button class="chip" data-a="dim">
@@ -343,16 +343,16 @@
 
 ## Buttons
 [0] data-a=close "Bathroom3 lights · OffBrightness0%Warmth2202K – 4000K3101KCandleWarmNeutral"
-  tap 1: html 11e5bd20
+  tap 1: html 64a75ff5
 [1] data-a=noop "Bathroom3 lights · OffBrightness0%Warmth2202K – 4000K3101KCandleWarmNeutral"
-  tap 1: html babcd526
+  tap 1: html 8d5a5de7
 [2] data-a=lt data-e=light.bathroom ""
-  tap 1: call light.toggle {"entity_id":"light.bathroom"}; html babcd526
+  tap 1: call light.toggle {"entity_id":"light.bathroom"}; html 8d5a5de7
 [3] data-a=info data-e=light.bathroom "Bathroom3 lights · Off"
-  tap 1: more-info light.bathroom; html babcd526
+  tap 1: more-info light.bathroom; html 8d5a5de7
 [4] data-a=kel data-e=light.bathroom data-k=2200 "Candle"
-  tap 1: call light.turn_on {"entity_id":"light.bathroom","color_temp_kelvin":2200}; html babcd526
+  tap 1: call light.turn_on {"entity_id":"light.bathroom","color_temp_kelvin":2200}; html 8d5a5de7
 [5] data-a=kel data-e=light.bathroom data-k=2700 "Warm"
-  tap 1: call light.turn_on {"entity_id":"light.bathroom","color_temp_kelvin":2700}; html babcd526
+  tap 1: call light.turn_on {"entity_id":"light.bathroom","color_temp_kelvin":2700}; html 8d5a5de7
 [6] data-a=kel data-e=light.bathroom data-k=4000 "Neutral"
-  tap 1: call light.turn_on {"entity_id":"light.bathroom","color_temp_kelvin":4000}; html babcd526
+  tap 1: call light.turn_on {"entity_id":"light.bathroom","color_temp_kelvin":4000}; html 8d5a5de7

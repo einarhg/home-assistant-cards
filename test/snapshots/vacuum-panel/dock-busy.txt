@@ -2,13 +2,13 @@
 # Mid-clean trip to the dock to wash the mop, 16% done. Night.
 
 ## HTML
-<style>[styles.css.txt 6f0cb0a5]</style>
+<style>[styles.css.txt bd4adb32]</style>
 <div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
 <div class="shade"></div>
 <div class="wrap">
 <div class="head">
 <div>
-<div class="h1">Robot vacuum</div>
+<div class="h1 name">Robot vacuum</div>
 <div class="h2">Xiaomi Robot Vacuum 5 Pro</div></div>
 <div class="chips">
 <div class="chip live">

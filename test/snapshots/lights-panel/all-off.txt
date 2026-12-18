@@ -2,13 +2,13 @@
 # Every light off, daytime.
 
 ## HTML
-<style>[styles.css.txt e8eef052]</style>
+<style>[styles.css.txt aafa0623]</style>
 <div class="bg" style="background: linear-gradient(rgb(29, 63, 114), rgb(74, 134, 196));"></div>
 <div class="shade"></div>
 <div class="wrap">
 <div class="head" id="s-head">
 <div>
-<div class="h1">Lights</div>
+<div class="h1 name">Lights</div>
 <div class="h2">Everything is off</div></div>
 <div class="chips">
 <button class="chip" data-a="dim">
@@ -323,26 +323,26 @@
 
 ## Buttons
 [0] data-a=sheet data-e=light.living_room "Living room7 lights · off"
-  tap 1: html 39df2fbc
+  tap 1: html 98f9de25
 [1] data-a=lt data-e=light.hue_color_lamp_3 "Floor lampOff"
-  tap 1: call light.toggle {"entity_id":"light.hue_color_lamp_3"}; html 4e357368
+  tap 1: call light.toggle {"entity_id":"light.hue_color_lamp_3"}; html c284fa4b
 [2] data-a=lt data-e=fx:light.hue_filament_bulb_1,light.hue_filament_bulb_2,light.hue_filament_bulb_3 "Globe3 bulbs · Off"
-  tap 1: call light.turn_on {"entity_id":["light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3"]}; html 4e357368
+  tap 1: call light.turn_on {"entity_id":["light.hue_filament_bulb_1","light.hue_filament_bulb_2","light.hue_filament_bulb_3"]}; html c284fa4b
 [3] data-a=lt data-e=light.hallway "Hallway3 bulbs · Off"
-  tap 1: call light.toggle {"entity_id":"light.hallway"}; html 4e357368
+  tap 1: call light.toggle {"entity_id":"light.hallway"}; html c284fa4b
 [4] data-a=lt data-e=light.lava_lamp "Lava lampOff"
-  tap 1: call light.toggle {"entity_id":"light.lava_lamp"}; html 4e357368
+  tap 1: call light.toggle {"entity_id":"light.lava_lamp"}; html c284fa4b
 [5] data-a=lt data-e=fx:light.extended_color_light_6,light.extended_color_light_8,light.extended_color_light_5,light.extended_color_light_7 "Quad4 bulbs · Off"
-  tap 1: call light.turn_on {"entity_id":["light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7"]}; html 4e357368
+  tap 1: call light.turn_on {"entity_id":["light.extended_color_light_6","light.extended_color_light_8","light.extended_color_light_5","light.extended_color_light_7"]}; html c284fa4b
 [6] data-a=lt data-e=fx:light.extended_color_light_5_2,light.extended_color_light_1_2,light.extended_color_light_6_2 "Tri3 bulbs · Off"
-  tap 1: call light.turn_on {"entity_id":["light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2"]}; html 4e357368
+  tap 1: call light.turn_on {"entity_id":["light.extended_color_light_5_2","light.extended_color_light_1_2","light.extended_color_light_6_2"]}; html c284fa4b
 [7] data-a=lt data-e=light.tv_backlight "TV backlightOff"
-  tap 1: call light.toggle {"entity_id":"light.tv_backlight"}; html 4e357368
+  tap 1: call light.toggle {"entity_id":"light.tv_backlight"}; html c284fa4b
 [8] data-a=sheet data-e=light.kitchen "Kitchen2 lights · off"
-  tap 1: html e9569dfb
+  tap 1: html e1cdd3b4
 [9] data-a=lt data-e=fx:light.kitchen_kitchen_ceiling_1,light.kitchen_kitchen_ceiling_2,light.kitchen_kitchen_ceiling_3,light.kitchen_kitchen_ceiling_4 "Ceiling4 bulbs · Off"
-  tap 1: call light.turn_on {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4"]}; html 4e357368
+  tap 1: call light.turn_on {"entity_id":["light.kitchen_kitchen_ceiling_1","light.kitchen_kitchen_ceiling_2","light.kitchen_kitchen_ceiling_3","light.kitchen_kitchen_ceiling_4"]}; html c284fa4b
 [10] data-a=lt data-e=fx:light.hue_color_lamp_1,light.hue_color_lamp_2 "Table2 bulbs · Off"
-  tap 1: call light.turn_on {"entity_id":["light.hue_color_lamp_1","light.hue_color_lamp_2"]}; html 4e357368
+  tap 1: call light.turn_on {"entity_id":["light.hue_color_lamp_1","light.hue_color_lamp_2"]}; html c284fa4b
 [11] hold data-a=lt data-e=light.lava_lamp "Lava lampOff"
-  tap 1: held; html e7df11a7
+  tap 1: held; html f882fc3a
