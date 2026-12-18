@@ -61,6 +61,12 @@ function hitBefore(list, px, py, qx, qy, tMax) {
   return false;
 }
 
+/** Whether the line p→q crosses any of the segments after `tMin` along it (one in line with it at tMin is not counted). */
+function hitAfter(list, px, py, qx, qy, tMin) {
+  for (const s of list) if (cross(px, py, qx, qy, s) > tMin + 1e-9) return true;
+  return false;
+}
+
 /** How much light gets from p to q: 0 through a wall, halved by each window. */
 function through(g, px, py, qx, qy) {
   for (const s of g.walls) if (cross(px, py, qx, qy, s) >= 0) return 0;
@@ -315,8 +321,9 @@ export function sunlight(g, sun) {
     const L1 = bal ? 0 : L1w;
     const L2 = bal ? L2b : L2w;
     if (t < L1 || t > L2) continue;
-    // anything in the way: a wall, or from the balcony a window
-    if (hitBefore(g.walls, px, py, qx, qy, tOpen) || (outside && hitBefore(g.windows, px, py, qx, qy, tOpen))) continue;
+    // anything in the way: a wall (also beyond the opening, e.g. the balcony's side wall in front of a
+    // window onto it), or from the balcony a window
+    if (hitBefore(g.walls, px, py, qx, qy, tOpen) || hitAfter(g.walls, px, py, qx, qy, tOpen) || (outside && hitBefore(g.windows, px, py, qx, qy, tOpen))) continue;
     const s = (t - L1) / (L2 - L1 || 1);
     direct[k] = strength[o] * (s < 0.55 ? 1 - (0.4 * s) / 0.55 : 0.6 * (1 - (s - 0.55) / 0.45));
   }

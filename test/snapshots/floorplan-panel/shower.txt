@@ -97,7 +97,7 @@
 <polygon class="floor" id="fl-8" data-room="8" points="65,755 300,755 300,838 715,838 715,735 1245,735 1245,935 65,935"></polygon>
 <g class="glow" clip-path="url(#cl-floor)">
 <image class="lm" id="lm0" x="40.5" y="50.5" width="1240" height="912" preserveAspectRatio="none" opacity="0"></image>
-<image class="lm" id="lm1" x="40.5" y="50.5" width="1240" height="912" preserveAspectRatio="none" opacity="1" href="data:image/png b8b1a853"></image></g>
+<image class="lm" id="lm1" x="40.5" y="50.5" width="1240" height="912" preserveAspectRatio="none" opacity="1" href="data:image/png 0f94749d"></image></g>
 <g class="glow">
 <g clip-path="url(#cl-open)">
 <circle class="rip" id="rp1" cx="507.5" cy="551.5" r="30"></circle></g>
