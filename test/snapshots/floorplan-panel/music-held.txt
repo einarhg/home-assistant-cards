@@ -2,7 +2,7 @@
 # Music popup opened by holding the speaker on the map, nothing playing.
 
 ## HTML
-<style>[styles.css.txt c06e6600]</style>
+<style>[styles.css.txt d83fc207]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>

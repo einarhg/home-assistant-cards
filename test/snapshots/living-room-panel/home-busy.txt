@@ -2,7 +2,7 @@
 # Golden hour: washer running (45 min left), vacuum cleaning, music playing, door locked, goodnight running.
 
 ## HTML
-<style>[styles.css.txt 8e1d7df0]</style>
+<style>[styles.css.txt 4bf78342]</style>
 <div class="bg" style="background:linear-gradient(180deg,#2a2f66,#b86a52)"></div>
 <div class="shade"></div>
 <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,182,74,.26),rgba(0,0,0,0) 62%)"></div>

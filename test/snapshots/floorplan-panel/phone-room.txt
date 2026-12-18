@@ -2,7 +2,7 @@
 # Phone with the bedroom sheet open.
 
 ## HTML
-<style>[styles.css.txt c06e6600]</style>
+<style>[styles.css.txt d83fc207]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>

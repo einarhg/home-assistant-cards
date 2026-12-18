@@ -2,7 +2,7 @@
 # Music page: idle (the real state): the "Choose music" button shows.
 
 ## HTML
-<style>[styles.css.txt 8e1d7df0]</style>
+<style>[styles.css.txt 4bf78342]</style>
 <div class="artbg" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.emergency_2?token=test')"></div>
 <div class="shade"></div>
 <button class="rb back" data-act="nav" data-path="home" aria-label="Back">
