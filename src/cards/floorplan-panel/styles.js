@@ -77,7 +77,7 @@ export const CSS = [
   '@keyframes ring{0%{transform:scale(1);opacity:.7}100%{transform:scale(3.4);opacity:0}}',
   // Music: the shared player (side panel and popup); the popup's box and its row of speakers
   playerCss,
-  '.mu{padding:calc(var(--u)*2.6);display:flex;flex-direction:column;gap:calc(var(--u)*1.8);background:rgba(14,20,44,.82);border:1px solid rgba(255,255,255,.14);border-radius:calc(var(--u)*3.4)}',
+  '#rc-mu{padding:0;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}',
   '.mu-row{display:flex;gap:calc(var(--u)*1);overflow-x:auto;scrollbar-width:none;min-height:calc(var(--u)*4.6)}',
   '.mu-row::-webkit-scrollbar{display:none}',
   '.mu-row button{flex:0 0 auto;display:flex;align-items:center;gap:calc(var(--u)*.8);height:calc(var(--u)*4.6);padding:0 calc(var(--u)*1.8);border-radius:calc(var(--u)*2.3);background:rgba(255,255,255,.08);font-size:calc(var(--u)*1.8);white-space:nowrap}',
@@ -143,7 +143,6 @@ export const CSS = [
   ':host(.v2.isport) .main{flex-direction:column}',
   ':host(.v2.isport) .stage{flex:0 0 auto;height:var(--stH,60vh)}',
   ':host(.v2.isport) .side{display:flex;flex-direction:column;gap:calc(var(--u)*1.2);--u:min(9px,calc(100vw / 44));padding-bottom:calc(var(--u)*1)}',
-  ':host(.isport) .mu{--u:min(9px,calc(100vw / 44))}',
   '@keyframes sfade{from{opacity:0}to{opacity:1}}',
   // Side panel: vacuum button, music card, buttons
   '#rc-vac{padding:0;background:none;border:0;overflow:visible}',

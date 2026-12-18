@@ -2,7 +2,7 @@
 # Entry sheet in the evening: door open, light on, motion.
 
 ## HTML
-<style>[styles.css.txt e9879939]</style>
+<style>[styles.css.txt b0cfa6fb]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -554,6 +554,7 @@
 <div class="side" id="rail">
 <div id="rc-mu" class="rc">
 <div class="pl" data-ent="media_player.emergency_2">
+<div class="pl-in">
 <div class="pl-top">
 <button class="pl-art pic" data-pl="lib" aria-label="Music library" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.emergency_2?token=test')">
 <ha-icon icon="mdi:music"></ha-icon></button>
@@ -588,7 +589,7 @@
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
 <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
-<input class="pl-v" type="range" min="0" max="100" step="1" value="100" style="--p:100%" aria-label="Volume"></div></div></div>
+<input class="pl-v" type="range" min="0" max="100" step="1" value="100" style="--p:100%" aria-label="Volume"></div></div></div></div>
 <div id="rc-wx" class="rc">
 <div class="wx-now" data-more="weather.forecast_home">
 <ha-icon icon="mdi:weather-night"></ha-icon>
@@ -743,16 +744,16 @@
 
 ## Buttons
 [0] data-roff=3 "All off"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.entry"]}; toast "Entry lights off"; html 459141f2
+  tap 1: call homeassistant.turn_off {"entity_id":["light.entry"]}; toast "Entry lights off"; html 66334986
 [1] data-act=tg data-k=3-0 ""
-  tap 1: call light.turn_off {"entity_id":["light.entry"]}; html 89fa2819
+  tap 1: call light.turn_off {"entity_id":["light.entry"]}; html d54ac0dd
 [2] data-n=Entry data-act=cleanroom data-id=7 "Clean"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner","siid":2,"aiid":16,"params":["7"]}; toast "Vacuum heading to entry"; html 409b82a8
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner","siid":2,"aiid":16,"params":["7"]}; toast "Vacuum heading to entry"; html b94f4154
 [3] data-e=scene.entry_natural_light data-act=scene "Natural light"
-  tap 1: call scene.turn_on {"entity_id":"scene.entry_natural_light"}; toast "Natural light"; html 7075eb4f
+  tap 1: call scene.turn_on {"entity_id":"scene.entry_natural_light"}; toast "Natural light"; html 239a689b
 [4] data-e=scene.entry_relax data-act=scene "Relax"
-  tap 1: call scene.turn_on {"entity_id":"scene.entry_relax"}; toast "Relax"; html a51cb4cc
+  tap 1: call scene.turn_on {"entity_id":"scene.entry_relax"}; toast "Relax"; html 6f321b30
 [5] data-e=lock.aqara_smart_lock_u200_2 data-act=svc data-s=lock.lock "Lock"
-  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; html 89fa2819
+  tap 1: call lock.lock {"entity_id":"lock.aqara_smart_lock_u200_2"}; html d54ac0dd
 [6] data-e=lock.aqara_smart_lock_u200_2 data-act=more "More"
-  tap 1: more-info lock.aqara_smart_lock_u200_2; html 89fa2819
+  tap 1: more-info lock.aqara_smart_lock_u200_2; html d54ac0dd

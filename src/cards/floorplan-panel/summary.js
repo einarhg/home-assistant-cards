@@ -52,13 +52,6 @@ export function showerSteam(hass, rooms) {
   return Math.max(0, Math.min(1, (over - 20) / 25));
 }
 
-/** The name of the area an entity (or its device) is in, or ''. */
-export function areaName(hass, id) {
-  const ent = (hass.entities || {})[id] || {};
-  const area = ent.area_id || ((hass.devices || {})[ent.device_id] || {}).area_id;
-  return area && hass.areas && hass.areas[area] ? hass.areas[area].name : '';
-}
-
 /** The room the vacuum is in: from its point on the plan, else from its own room sensor. */
 export function vacuumRoom(hass, c, point) {
   if (point) for (const r of c.rooms) if (inPolygon(point, r.poly || [])) return r.name;

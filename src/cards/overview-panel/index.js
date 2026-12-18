@@ -34,7 +34,7 @@ import * as view from './view.js';
 /** Sections in drawing order; each fills the element with id "s-<name>". */
 const SECTIONS = ['alert', 'head', 'climate', 'rooms', 'actions', 'vacuum', 'music', 'laundry', 'security', 'weather', 'health', 'history'];
 
-const PAGE = `<style>${styles}</style><div class="bg"></div><div class="shade"></div> <div class="wrap"><div id="s-alert"></div><div class="head" id="s-head"></div> <div class="cols"> <div class="col"><div class="card" id="s-climate"></div><div class="card" id="s-rooms"></div> <div class="pair"><div class="card" id="s-laundry"></div><div class="card" id="s-security"></div></div> <div class="card" id="s-history"></div></div> <div class="col"><div class="card" id="s-actions"></div><div class="card" id="s-vacuum"></div><div class="card mus" id="s-music"></div><div class="card" id="s-weather"></div><div class="card" id="s-health"></div></div> </div></div><div class="toast"></div>`;
+const PAGE = `<style>${styles}</style><div class="bg"></div><div class="shade"></div> <div class="wrap"><div id="s-alert"></div><div class="head" id="s-head"></div> <div class="cols"> <div class="col"><div class="card" id="s-climate"></div><div class="card" id="s-rooms"></div> <div class="pair"><div class="card" id="s-laundry"></div><div class="card" id="s-security"></div></div> <div class="card" id="s-history"></div></div> <div class="col"><div class="card" id="s-actions"></div><div class="card" id="s-vacuum"></div><div class="mus" id="s-music"></div><div class="card" id="s-weather"></div><div class="card" id="s-health"></div></div> </div></div><div class="toast"></div>`;
 
 /** State and last update of each entity, for section signatures. */
 const stamps = (hass, ids) =>

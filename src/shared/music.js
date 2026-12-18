@@ -3,7 +3,7 @@
 // bindPlayer() makes its buttons, volume and progress bar work, tickPlayers() moves the progress bars.
 // Also: the Music Assistant players, and opening the music library window (music-library.js).
 
-import { attrOf, isMissing, openMoreInfo, stateObj, stateOf } from './ha.js';
+import { areaName, attrOf, isMissing, openMoreInfo, stateObj, stateOf } from './ha.js';
 import { clamp } from './num.js';
 import { INK, PAPER, SKY, SKY_INK, u } from './styles.js';
 import { esc } from './text.js';
@@ -30,7 +30,7 @@ export function readPlayer(hass, id) {
     title: loaded ? a.media_title || 'Playing' : 'Nothing playing',
     subtitle: loaded ? [a.media_artist, a.media_album_name].filter(Boolean).join(' · ') : 'Pick a playlist, station or album',
     volume: Number.isFinite(vol) ? Math.round(100 * vol) : null, // 0–100
-    name: a.friendly_name || 'Speaker',
+    name: areaName(hass, id) || a.friendly_name || 'Speaker', // its room, else its own name
   };
 }
 
@@ -93,8 +93,8 @@ export const musicCss = {
  *   art (tap: music library), "Now playing · name", title and artist (tap: HA's details),
  *   progress bar with times (tap to jump), or "Choose music" when nothing is loaded,
  *   shuffle, previous, play/pause, next, music library, then mute and volume (and power).
- * opts: name    the speaker's name after the status ('' for none; default its HA name)
- *       page    the big layout of a whole page (art beside the rest; above it on portrait screens)
+ * It is a card of its own, the same everywhere: its sizes follow its own width (see playerCss).
+ * opts: name    the name after the status (default: the speaker's room, else its HA name)
  *       power   a power button after the volume
  *       extra   HTML added at the end (e.g. a row of speakers)
  * Buttons carry data-pl="<action>" (see bindPlayer).
@@ -108,7 +108,7 @@ export function playerHtml(hass, id, opts = {}) {
   const button = (act, icon, label, cls = '') => `<button class="${cls}" data-pl="${act}" aria-label="${label}">${ICONS[icon]}</button>`;
   const art = p.art ? ` style="background-image:url('${esc(p.art).replace(/'/g, '%27')}')"` : '';
   return [
-    `<div class="pl${opts.page ? ' page' : ''}" data-ent="${esc(id)}">`,
+    `<div class="pl" data-ent="${esc(id)}"><div class="pl-in">`,
     `<div class="pl-top"><button class="pl-art${p.art ? ' pic' : ''}" data-pl="lib" aria-label="Music library"${art}><ha-icon icon="mdi:music"></ha-icon></button>`,
     `<div class="pl-tt" data-pl="info"><div class="pl-k">${p.playing ? `<span class="eq">${eqBars()}</span>` : ''}<span>${esc(p.status)}${name ? ` · ${esc(name)}` : ''}</span></div>`,
     `<div class="pl-t">${esc(p.title)}</div><div class="pl-s">${esc(p.subtitle) || '&nbsp;'}</div></div></div>`,
@@ -124,7 +124,7 @@ export function playerHtml(hass, id, opts = {}) {
     '</div>',
     `<div class="pl-vol">${button('mute', p.muted ? 'muted' : 'sound', 'Mute')}<input class="pl-v" type="range" min="0" max="100" step="1" value="${vol}" style="--p:${vol}%" ${p.volume == null ? 'disabled' : ''} aria-label="Volume">${opts.power ? button('power', 'power', 'Power') : ''}</div>`,
     opts.extra ? `<div class="pl-x">${opts.extra}</div>` : '',
-    '</div>',
+    '</div></div>',
   ].join('');
 }
 
@@ -198,11 +198,17 @@ export function tickPlayers(root, hass) {
   });
 }
 
-/** The player's look. Sizes follow the card's --u; .page is the big layout of the Living Room's music page. */
+/**
+ * The player's look. The player is its own card, and its unit --u is a share of its own width
+ * (a container query), so it looks the same in every card: only bigger or smaller as a whole.
+ * --pl-max caps the unit (default 8px); a whole-page player sets it higher.
+ */
 export const playerCss = `
   ${musicCss.icons}
   @keyframes eq{0%,100%{height:20%}50%{height:100%}}
-  .pl{display:flex;flex-direction:column;gap:${u(1.4)};min-width:0}
+  .pl{container-type:inline-size;min-width:0;width:100%;max-width:calc(var(--pl-max,8px) * 72)}
+  .pl-in{--u:clamp(4.5px,2.2cqw,var(--pl-max,8px));display:flex;flex-direction:column;gap:${u(1.4)};padding:${u(2)} ${u(2.2)} ${u(1.6)};border-radius:${u(3)};color:#fff;
+    background:rgba(16,22,46,.72);border:1px solid rgba(255,255,255,.12);box-shadow:0 ${u(1)} ${u(3)} rgba(0,0,0,.25);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
   .pl button{font:inherit;color:inherit;-webkit-appearance:none;appearance:none;border:0;margin:0;padding:0;background:none;cursor:pointer;transition:scale .12s,opacity .3s,color .3s}
   .pl button:active{scale:.9}
   .pl-top{display:flex;align-items:center;gap:${u(1.6)};min-width:0}
@@ -224,7 +230,7 @@ export const playerCss = `
   .pl-times{display:flex;justify-content:space-between;font-size:${u(1.4)};opacity:.6;font-variant-numeric:tabular-nums}
   .pl .pl-pick{align-self:flex-start;display:flex;align-items:center;gap:${u(0.8)};height:${u(5.4)};padding:0 ${u(2.2)};border-radius:${u(2.7)};background:${PAPER};color:${INK};font-size:${u(1.9)};font-weight:600}
   .pl-pick ha-icon{--mdc-icon-size:${u(2.8)}}
-  .pl-ctl{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:${u(64)};align-self:center}
+  .pl-ctl{display:flex;align-items:center;justify-content:space-between}
   .pl-ctl button,.pl-vol button{flex:none;width:${u(5.6)};height:${u(5.6)};border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:.85}
   .pl-ctl .pl-sh{opacity:.45}
   .pl-ctl .pl-sh.on{opacity:1;color:${SKY}}
@@ -237,32 +243,6 @@ export const playerCss = `
   .pl-v::-moz-range-thumb{width:${u(3.4)};height:${u(3.4)};border-radius:50%;background:#fff;border:0}
   .pl-v:disabled{opacity:.35}
   .pl-x{min-width:0}
-
-  .pl.page{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-areas:"art tt" "art prog" "art ctl" "art vol" "art x";align-content:center;column-gap:${u(6)};row-gap:${u(2.6)}}
-  .pl.page .pl-top{display:contents}
-  .pl.page .pl-art{grid-area:art;justify-self:center;align-self:center;width:min(100%,${u(74)});height:auto;aspect-ratio:1;border-radius:${u(3.4)};box-shadow:0 ${u(2)} ${u(6)} rgba(0,0,0,.5)}
-  .pl.page .pl-art ha-icon{--mdc-icon-size:${u(18)}}
-  .pl.page .pl-tt{grid-area:tt}
-  .pl.page .pl-prog,.pl.page .pl-pick{grid-area:prog}
-  .pl.page .pl-ctl{grid-area:ctl;justify-content:center;gap:${u(3)}}
-  .pl.page .pl-vol{grid-area:vol}
-  .pl.page .pl-x{grid-area:x}
-  .pl.page .pl-k{font-size:${u(1.9)}}
-  .pl.page .eq{height:${u(2)}}
-  .pl.page .pl-t{font-size:${u(5)};margin-top:${u(1)}}
-  .pl.page .pl-s{font-size:${u(3)}}
-  .pl.page .pl-bar{height:${u(1)}}
-  .pl.page .pl-times{font-size:${u(2)}}
-  .pl.page .pl-pick{height:${u(8)};padding:0 ${u(4)};border-radius:${u(4)};font-size:${u(2.8)}}
-  .pl.page .pl-pick ha-icon{--mdc-icon-size:${u(4.4)}}
-  .pl.page .pl-ctl button,.pl.page .pl-vol button{width:${u(10)};height:${u(10)}}
-  .pl.page .pl-ctl .pl-pp{width:${u(15)};height:${u(15)}}
-  .pl.page .pl-v{height:${u(1.2)}}
-  .pl.page .pl-v::-webkit-slider-thumb{width:${u(5)};height:${u(5)}}
-  @media (orientation:portrait){
-    .pl.page{grid-template-columns:minmax(0,1fr);grid-template-areas:"art" "tt" "prog" "ctl" "vol" "x"}
-    .pl.page .pl-art{width:min(100%,${u(62)})}
-  }
 `;
 
 /** Mute or unmute. `call(domain, service, data)` is the card's service call. */

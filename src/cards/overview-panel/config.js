@@ -36,7 +36,6 @@ export const DEFAULTS = {
   vacuum_time: VACUUM.time,
   vacuum_path: MAP_PAGE,
   player: SPEAKER,
-  player_name: 'Living room',
   laundry: LAUNDRY_WAITING,
   washer: {
     op: WASHER.op,

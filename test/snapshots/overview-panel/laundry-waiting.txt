@@ -2,7 +2,7 @@
 # Day: wash done, laundry waiting, washer still on.
 
 ## HTML
-<style>[styles.css.txt 5ba078a0]</style>
+<style>[styles.css.txt 551a6d68]</style>
 <div class="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="wrap">
@@ -340,16 +340,14 @@
 <div class="sub">100% battery</div></div>
 <button class="pb go" data-a="vgo">
 <ha-icon icon="mdi:play"></ha-icon>Start cleanup</button></div></div>
-<div class="card mus" id="s-music">
-<div class="ttl"><span>
-<ha-icon icon="mdi:music"></ha-icon>Living room music</span>
-<button class="pill sm" data-a="nav" data-p="/living-room/music">Panel</button></div>
+<div class="mus" id="s-music">
 <div class="pl" data-ent="media_player.emergency_2">
+<div class="pl-in">
 <div class="pl-top">
 <button class="pl-art pic" data-pl="lib" aria-label="Music library" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.emergency_2?token=test')">
 <ha-icon icon="mdi:music"></ha-icon></button>
 <div class="pl-tt" data-pl="info">
-<div class="pl-k"><span>Last played</span></div>
+<div class="pl-k"><span>Last played · Emergency</span></div>
 <div class="pl-t">Play That Funky Music</div>
 <div class="pl-s">Wild Cherry · Wild Cherry</div></div></div>
 <div class="pl-prog off">
@@ -379,7 +377,7 @@
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
 <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
-<input class="pl-v" type="range" min="0" max="100" step="1" value="100" style="--p:100%" aria-label="Volume"></div></div></div>
+<input class="pl-v" type="range" min="0" max="100" step="1" value="100" style="--p:100%" aria-label="Volume"></div></div></div></div>
 <div class="card" id="s-weather">
 <div class="ttl"><span>
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>Weather</span></div>

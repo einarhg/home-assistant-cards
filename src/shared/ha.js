@@ -24,6 +24,13 @@ export const attrOf = (hass, id, name) => {
 };
 
 /** True for the values HA uses for "no reading". */
+/** The name of the area an entity (or its device) is in; '' when none. */
+export function areaName(hass, id) {
+  const ent = ((hass && hass.entities) || {})[id] || {};
+  const area = ent.area_id || ((hass.devices || {})[ent.device_id] || {}).area_id;
+  return area && hass.areas && hass.areas[area] ? hass.areas[area].name : '';
+}
+
 export const isMissing = (v) => v == null || v === '' || v === 'unavailable' || v === 'unknown';
 
 /** A state as words ("go_charging" becomes "Go charging"), or "–" when there is no reading. */

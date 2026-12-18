@@ -2,7 +2,7 @@
 # Low winter sun: music playing, vacuum cleaning the living room (with its track), washer running, hot tub heating, bedroom heating, curtains half shut, someone just walked in.
 
 ## HTML
-<style>[styles.css.txt e9879939]</style>
+<style>[styles.css.txt b0cfa6fb]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -554,6 +554,7 @@
 <div class="side" id="rail">
 <div id="rc-mu" class="rc">
 <div class="pl" data-ent="media_player.emergency_2">
+<div class="pl-in">
 <div class="pl-top">
 <button class="pl-art pic" data-pl="lib" aria-label="Music library" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.emergency_2?token=test')">
 <ha-icon icon="mdi:music"></ha-icon></button>
@@ -589,7 +590,7 @@
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
 <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
-<input class="pl-v" type="range" min="0" max="100" step="1" value="100" style="--p:100%" aria-label="Volume"></div></div></div>
+<input class="pl-v" type="range" min="0" max="100" step="1" value="100" style="--p:100%" aria-label="Volume"></div></div></div></div>
 <div id="rc-wx" class="rc">
 <div class="wx-now" data-more="weather.forecast_home">
 <ha-icon icon="mdi:weather-sunny"></ha-icon>
@@ -706,24 +707,24 @@
 
 ## Buttons
 [0] data-dn= "Opening…"
-  tap 1: call script.turn_on {"entity_id":"script.open_downstairs_door"}; toast "Opening the downstairs door"; html 532b659a
+  tap 1: call script.turn_on {"entity_id":"script.open_downstairs_door"}; toast "Opening the downstairs door"; html 90714262
 [1] data-more=lock.aqara_smart_lock_u200_2 "Locked"
-  tap 1: call lock.unlock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Unlocking the front door"; html 1953acfd
+  tap 1: call lock.unlock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Unlocking the front door"; html a3e4bd25
 [2] data-room=7 "Laundry45 min left"
-  tap 1: html d5d714d1
+  tap 1: html c4d07b29
 [3] data-more=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "Vacuuming + mopping"
-  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html cf906f94
+  tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html 148c4dbc
 [4] data-act=spk "Play That Funky Music · Wild Cherry"
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html cf906f94
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.emergency_2"}; html 148c4dbc
 [5] data-pl=info "Now playing · Living RoomPlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.emergency_2; html cf906f94
+  tap 1: more-info media_player.emergency_2; html 148c4dbc
 [6] data-more=weather.forecast_home "1°SunnyWind 3 m/s N · 71% humidity"
-  tap 1: more-info weather.forecast_home; html cf906f94
+  tap 1: more-info weather.forecast_home; html 148c4dbc
 [7] data-vac=home "Send vacuum homeVacuuming + mopping · 64%"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum going home"; html a39fbf2f
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner"}; toast "Vacuum going home"; html 920f5087
 [8] data-rl=5 "Office100%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_play_1"]}; toast "Office lights off"; html 229afa07
+  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_play_1"]}; toast "Office lights off"; html a3bd838f
 [9] data-rl=6 "Bedroom47%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_color_spot_1","light.hue_color_spot_2"]}; toast "Bedroom lights off"; html 78004975
+  tap 1: call homeassistant.turn_off {"entity_id":["light.hue_color_spot_1","light.hue_color_spot_2"]}; toast "Bedroom lights off"; html aedb1c5d
 [10] hold data-act=spk "Play That Funky Music · Wild Cherry"
-  tap 1: held; html 77da6e87
+  tap 1: held; html 87281842

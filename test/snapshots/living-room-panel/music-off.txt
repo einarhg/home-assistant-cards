@@ -2,13 +2,14 @@
 # Music page: speaker off and muted, no picture.
 
 ## HTML
-<style>[styles.css.txt b4e2b0d2]</style>
+<style>[styles.css.txt 0b1171f4]</style>
 <div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
 <div class="shade"></div>
 <button class="rb back" data-act="nav" data-path="home" aria-label="Back">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
 <div class="mroot mus">
-<div class="pl page" data-ent="media_player.emergency_2">
+<div class="pl" data-ent="media_player.emergency_2">
+<div class="pl-in">
 <div class="pl-top">
 <button class="pl-art" data-pl="lib" aria-label="Music library">
 <ha-icon icon="mdi:music"></ha-icon></button>
@@ -46,7 +47,7 @@
 <button class="" data-pl="power" aria-label="Power">
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path d="M12 3v8"></path>
-<path d="M6.4 6.6a8 8 0 1 0 11.2 0"></path></svg></button></div></div></div>
+<path d="M6.4 6.6a8 8 0 1 0 11.2 0"></path></svg></button></div></div></div></div>
 <div class="idle">
 <div class="clk">00:45</div>
 <div class="dt">Thursday, December 17</div>
@@ -56,6 +57,6 @@
 
 ## Buttons
 [0] data-pl=info "Off · EmergencyNothing playingPick a playlist, station or album"
-  tap 1: more-info media_player.emergency_2; html 93fb4003
+  tap 1: more-info media_player.emergency_2; html 3f73fa56
 [1] data-pl=lib "Choose music"
-  tap 1: html cb5a6458
+  tap 1: html c15f8993

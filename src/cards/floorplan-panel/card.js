@@ -5,7 +5,7 @@
 
 import { BaseCard } from '../../shared/base-card.js';
 import { tempColor } from '../../shared/dial.js';
-import { attrOf, isMissing, numberOf, openMoreInfo, stateObj, stateOf, stateText } from '../../shared/ha.js';
+import { areaName, attrOf, isMissing, numberOf, openMoreInfo, stateObj, stateOf, stateText } from '../../shared/ha.js';
 import { findLightGroup } from '../../shared/lights.js';
 import { bindPlayer, musicAssistantPlayers, openLibrary, playerHtml, tickPlayers } from '../../shared/music.js';
 import { clamp, oneDecimal } from '../../shared/num.js';
@@ -38,7 +38,7 @@ import {
 import { lightsCardHtml, vacuumCardHtml, weatherCardHtml } from './rail.js';
 import { sheetBodyHtml, sheetHeadHtml } from './sheet.js';
 import { CSS, laundryOnlyCss } from './styles.js';
-import { alerts, areaName, houseHour, showerSteam, summaryLine } from './summary.js';
+import { alerts, houseHour, showerSteam, summaryLine } from './summary.js';
 import { atDock, toPlan, vacuumJob } from './vacuum.js';
 
 export class HomeMap extends BaseCard {
@@ -1376,7 +1376,7 @@ export class HomeMap extends BaseCard {
       }
     };
     const player = this._player();
-    if (!(sr.activeElement && sr.activeElement.closest && sr.activeElement.closest('#rc-mu'))) put('rc-mu', playerHtml(h, player, { name: areaName(h, player) }));
+    if (!(sr.activeElement && sr.activeElement.closest && sr.activeElement.closest('#rc-mu'))) put('rc-mu', playerHtml(h, player));
     put('rc-wx', weatherCardHtml(h, c, this._forecast(), this._daily || []));
     put('rc-vac', vacuumCardHtml(h, c));
     if (!this._railLightsWired) {

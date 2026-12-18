@@ -5,7 +5,7 @@ import { bindPlayer, openLibrary, playerCss, playerHtml, playerSignature, tickPl
 import { FancyCard } from './base.js';
 
 class MusicCard extends FancyCard {
-  static defaults = { name: 'Living room music', player: SPEAKER };
+  static defaults = { player: SPEAKER };
 
   constructor() {
     super();
@@ -53,10 +53,9 @@ class MusicCard extends FancyCard {
   render() {
     const c = this.config;
     this.shadowRoot.innerHTML = `<style>
-          :host{display:block;--u:7px}*{box-sizing:border-box}
-          .card{height:100%;padding:16px 18px;border-radius:var(--ha-card-border-radius,16px);color:#fff;background:linear-gradient(180deg,rgba(20,28,58,.92),rgba(10,14,32,.95));border:1px solid rgba(255,255,255,.12);font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif)}
+          :host{display:block;font-family:var(--paper-font-body1_-_font-family,Roboto,-apple-system,sans-serif)}*{box-sizing:border-box}
           ${playerCss}
-        </style><ha-card style="background:none;border:none;box-shadow:none;height:100%"><div class="card">${playerHtml(this._hass, c.player, { name: c.name })}</div></ha-card>`;
+        </style><ha-card style="background:none;border:none;box-shadow:none;height:100%">${playerHtml(this._hass, c.player, c.name ? { name: c.name } : {})}</ha-card>`;
   }
 }
 

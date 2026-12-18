@@ -114,9 +114,8 @@ export function vacuumSection(hass, c, busy) {
   return `<div class="ttl"><span><ha-icon icon="mdi:robot-vacuum"></ha-icon>Robot vacuum</span><button class="pill sm" data-a="nav" data-p="${esc(c.vacuum_path)}">Open</button></div> <div class="vac"><svg class="bot ${v.cleaning ? 'on' : ''}" viewBox="0 0 64 64" data-a="info" data-e="${esc(c.vacuum)}"><circle cx="32" cy="34" r="30" fill="${v.color}" opacity="${v.cleaning ? '.3' : '.14'}"/>${robotBody(v.color)}</svg> <div class="vt" data-a="info" data-e="${esc(c.vacuum)}"><div class="big" style="color:${v.color}">${esc(busy || v.text)}</div><div class="sub">${esc(line.join(' · '))}</div></div> <button class="pb ${v.cleaning ? '' : 'go'}" data-a="vgo"><ha-icon icon="${v.cleaning ? 'mdi:home-import-outline' : 'mdi:play'}"></ha-icon>${v.cleaning ? 'Stop &amp; go home' : 'Start cleanup'}</button></div>`;
 }
 
-/** The living room speaker: the shared player. */
-export const musicSection = (hass, c) =>
-  `<div class="ttl"><span><ha-icon icon="mdi:music"></ha-icon>${esc(c.player_name)} music</span><button class="pill sm" data-a="nav" data-p="/living-room/music">Panel</button></div>${playerHtml(hass, c.player, { name: '' })}`;
+/** The living room speaker: the shared player (a card of its own). */
+export const musicSection = (hass, c) => playerHtml(hass, c.player);
 
 /** Lock button, front door, smoke detector and curtains. */
 export function securitySection(hass, c) {

@@ -2,7 +2,7 @@
 # Office sheet with the thermostat and lights offline.
 
 ## HTML
-<style>[styles.css.txt e9879939]</style>
+<style>[styles.css.txt b0cfa6fb]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -554,6 +554,7 @@
 <div class="side" id="rail">
 <div id="rc-mu" class="rc">
 <div class="pl" data-ent="media_player.emergency_2">
+<div class="pl-in">
 <div class="pl-top">
 <button class="pl-art" data-pl="lib" aria-label="Music library">
 <ha-icon icon="mdi:music"></ha-icon></button>
@@ -587,7 +588,7 @@
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
 <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
-<input class="pl-v" type="range" min="0" max="100" step="1" value="0" style="--p:0%" disabled="" aria-label="Volume"></div></div></div>
+<input class="pl-v" type="range" min="0" max="100" step="1" value="0" style="--p:0%" disabled="" aria-label="Volume"></div></div></div></div>
 <div id="rc-wx" class="rc">
 <div class="wx-now" data-more="weather.forecast_home">
 <ha-icon icon="mdi:weather-cloudy"></ha-icon>
@@ -731,20 +732,20 @@
 
 ## Buttons
 [0] data-roff=5 "All off"
-  tap 1: html 7836fe0b
+  tap 1: html 3be2c83f
 [1] data-act=tg data-k=5-0 ""
-  tap 1: toast "Ceiling is offline"; html cb535e0a
+  tap 1: toast "Ceiling is offline"; html bf7f6376
 [2] data-act=tg data-k=5-1 ""
-  tap 1: toast "Monitor is offline"; html 0f2a3239
+  tap 1: toast "Monitor is offline"; html 10f8f52d
 [3] data-act=tg data-k=5-2 ""
-  tap 1: toast "Desk strip is offline"; html 12ea2666
+  tap 1: toast "Desk strip is offline"; html 1f5b9f02
 [4] data-act=tg data-k=5-3 ""
-  tap 1: toast "Lamp is offline"; html 89d11401
+  tap 1: toast "Lamp is offline"; html b334de35
 [5] data-n=Office data-act=cleanroom data-id=9 "Clean"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner","siid":2,"aiid":16,"params":["9"]}; toast "Vacuum heading to office"; html 8edd5472
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner","siid":2,"aiid":16,"params":["9"]}; toast "Vacuum heading to office"; html 6fe1cffe
 [6] data-e=scene.office_bright data-act=scene "Bright"
-  tap 1: call scene.turn_on {"entity_id":"scene.office_bright"}; toast "Bright"; html 6aab2648
+  tap 1: call scene.turn_on {"entity_id":"scene.office_bright"}; toast "Bright"; html bcb86274
 [7] data-e=scene.office_chill_2 data-act=scene "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.office_chill_2"}; toast "Chill"; html fa2cc8ba
+  tap 1: call scene.turn_on {"entity_id":"scene.office_chill_2"}; toast "Chill"; html 42ab0fce
 [8] data-e=scene.office_orange_fields data-act=scene "Orange fields"
-  tap 1: call scene.turn_on {"entity_id":"scene.office_orange_fields"}; toast "Orange fields"; html c235e2ab
+  tap 1: call scene.turn_on {"entity_id":"scene.office_orange_fields"}; toast "Orange fields"; html a4aaac4f
