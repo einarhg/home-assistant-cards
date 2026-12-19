@@ -6,10 +6,11 @@ import { SPEAKER } from '../../shared/house.ts';
 import { bindPlayer, openLibrary, playerCss, playerHtml, playerSignature, tickPlayers } from '../../shared/music.ts';
 import { FancyCard } from './base.ts';
 
-class MusicCard extends FancyCard<{ player?: string; name?: string }> {
-  declare volumeDragging: boolean | undefined;
-  declare library: ReturnType<typeof openLibrary> | null | undefined;
-  declare _timer: ReturnType<typeof setInterval> | undefined;
+class MusicCard extends FancyCard<{ player?: string | undefined; name?: string }> {
+  volumeDragging: boolean | undefined;
+  library: ReturnType<typeof openLibrary> | null | undefined;
+  _timer: ReturnType<typeof setInterval> | undefined;
+  protected override get defaults() { return MusicCard.defaults; }
   static defaults = { player: SPEAKER };
 
   constructor() {
@@ -32,11 +33,11 @@ class MusicCard extends FancyCard<{ player?: string; name?: string }> {
     return { columns: 12, rows: 4, min_rows: 3 };
   }
 
-  getCardSize() {
+  override getCardSize() {
     return 4;
   }
 
-  shouldUpdate(hass: typeof this._hass) {
+  override shouldUpdate(hass: typeof this._hass) {
     if (this.library) this.library.setHass(hass);
     return !this.volumeDragging;
   }
@@ -51,11 +52,11 @@ class MusicCard extends FancyCard<{ player?: string; name?: string }> {
     if (this.library) this.library.close();
   }
 
-  signature(hass: typeof this._hass) {
+  override signature(hass: typeof this._hass) {
     return playerSignature(hass, this.config.player);
   }
 
-  render() {
+  override render(): string | void {
     if (!this.config.player) return '<div>No player configured</div>';
     const c = this.config;
     this.shadowRoot.innerHTML = `<style>

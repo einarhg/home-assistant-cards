@@ -19,11 +19,11 @@ const noWasher = Object.fromEntries(Object.keys(base).filter((k) => k.includes(W
 const sky = (elevation: number, azimuth: number) => ({ 'sun.sun': s(elevation > 0 ? 'above_horizon' : 'below_horizon', { elevation, azimuth }) });
 const weather = (state: string) => ({ 'weather.demo_forecast_home': s(state, { temperature: 3.2, humidity: 90 }) });
 const lock = (state: string) => ({ 'lock.demo_front': s(state) });
-const allLightsOff = Object.fromEntries(Object.keys(base).filter((k) => k.startsWith('light.')).map((k) => [k, s('off', base[k].attributes)]));
+const allLightsOff = Object.fromEntries(Object.keys(base).filter((k) => k.startsWith('light.')).map((k) => [k, s('off', base[k]!.attributes)]));
 
 const VAC = `vacuum.${V}robot_cleaner`;
 const PLAYER = 'media_player.demo_lounge_audio';
-const player = (state: string, attrs: Record<string, unknown>) => ({ [PLAYER]: s(state, { ...base[PLAYER].attributes, ...attrs }) });
+const player = (state: string, attrs: Record<string, unknown>) => ({ [PLAYER]: s(state, { ...base[PLAYER]!.attributes, ...attrs }) });
 
 export default {
   twice: true, // two-tap confirms
@@ -89,7 +89,7 @@ export default {
       name: 'washer-ready',
       about: 'Powered on, cotton picked, not started.',
       tag: 'fancy-washer-card',
-      states: washer('ready', { [`select.${W}selected_program`]: s(program('cotton_cotton_cotton'), base[`select.${W}selected_program`].attributes) }),
+      states: washer('ready', { [`select.${W}selected_program`]: s(program('cotton_cotton_cotton'), base[`select.${W}selected_program`]!.attributes) }),
     },
     {
       name: 'washer-running',

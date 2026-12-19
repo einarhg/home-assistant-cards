@@ -11,15 +11,15 @@ const { devices, rooms, home } = profile;
 export const { person: PERSON, weather: WEATHER, lock: LOCK, player: SPEAKER } = devices;
 export const OUTSIDE_TEMP = home.outside ? rooms[home.outside]?.temp : undefined;
 export const MAP_PAGE = home.vacuum_path;
-export const ROOMS = home.roomOrder.map((id) => ({ id, ...rooms[id] }));
+export const ROOMS = home.roomOrder.map((id) => ({ id, ...rooms[id]! }));
 export const THERMOSTATS = ROOMS.filter((room) => room.climate).map(({ name, climate }) => ({ name, entity: climate }));
 
 interface RoomSensors {
   outdoor?: boolean;
-  temp?: string;
-  humidity?: string;
+  temp?: string | undefined;
+  humidity?: string | undefined;
   hum?: string;
-  climate?: string;
+  climate?: string | undefined;
 }
 
 export function roomReadings(hass: HassStates | null | undefined, room: RoomSensors) {

@@ -108,7 +108,8 @@ function through(g: Pick<LightGrid, 'walls' | 'windows'>, px: number, py: number
 const centre = (i: number, j: number): Point => [GRID.x + (i + 0.5) * CELL, GRID.y + (j + 0.5) * CELL];
 
 // Moves to a neighbour cell: right, down, down-right, down-left.
-const MOVES = [
+// Indexed reads below use bounded heap positions or grid offsets into fixed-size buffers.
+const MOVES: [number, number][] = [
   [1, 0],
   [0, 1],
   [1, 1],
@@ -123,13 +124,14 @@ function push(h: HeapEntry[], x: HeapEntry) {
   let i = h.length - 1;
   while (i) {
     const p = (i - 1) >> 1;
-    if (h[p][0] <= h[i][0]) break;
-    [h[p], h[i]] = [h[i], h[p]];
+    if (h[p]![0] <= h[i]![0]) break;
+    [h[p], h[i]] = [h[i]!, h[p]!];
     i = p;
   }
 }
 function pop(h: HeapEntry[]) {
   const top = h[0];
+  if (!top) throw new Error('Empty light heap');
   const last = h.pop();
   if (h.length && last) {
     h[0] = last;
@@ -138,10 +140,10 @@ function pop(h: HeapEntry[]) {
       const l = 2 * i + 1;
       const r = l + 1;
       let m = i;
-      if (l < h.length && h[l][0] < h[m][0]) m = l;
-      if (r < h.length && h[r][0] < h[m][0]) m = r;
+      if (l < h.length && h[l]![0] < h[m]![0]) m = l;
+      if (r < h.length && h[r]![0] < h[m]![0]) m = r;
       if (m === i) break;
-      [h[m], h[i]] = [h[i], h[m]];
+      [h[m], h[i]] = [h[i]!, h[m]!];
       i = m;
     }
   }
@@ -206,12 +208,12 @@ function neighbours(g: LightGrid, k: number, fn: (cell: number, pass: number, di
   MOVES.forEach(([di, dj], m) => {
     const i2 = i + di;
     const j2 = j + dj;
-    if (i2 >= 0 && i2 < GRID.w && j2 < GRID.h) fn(j2 * GRID.w + i2, g.pass[k * 4 + m], di && dj);
+    if (i2 >= 0 && i2 < GRID.w && j2 < GRID.h) fn(j2 * GRID.w + i2, g.pass[k * 4 + m]!, di && dj);
     const i3 = i - di;
     const j3 = j - dj;
     if (i3 >= 0 && i3 < GRID.w && j3 >= 0) {
       const k3 = j3 * GRID.w + i3;
-      fn(k3, g.pass[k3 * 4 + m], di && dj);
+      fn(k3, g.pass[k3 * 4 + m]!, di && dj);
     }
   });
 }
@@ -230,7 +232,7 @@ export function lampReach(g: LightGrid, key: string, f: { r: number; x: number; 
   const i1 = Math.min(GRID.w - 1, Math.ceil((f.x + R - GRID.x) / CELL));
   const j1 = Math.min(GRID.h - 1, Math.ceil((f.y + R - GRID.y) / CELL));
   const cells: LampCell[] = [];
-  const SAMPLES = [
+  const SAMPLES: [number, number][] = [
     [0, 0],
     [12, 0],
     [-12, 0],
@@ -256,7 +258,7 @@ export function lampReach(g: LightGrid, key: string, f: { r: number; x: number; 
       if (!path) continue;
       const [len, light] = path;
       neighbours(g, k, (k2, pass, diagonal) => {
-        if (!pass || g.room[k2] < 0 || done.has(k2)) return;
+        if (!pass || g.room[k2]! < 0 || done.has(k2)) return;
         const l2 = len + (diagonal ? CELL * Math.SQRT2 : CELL);
         if (l2 >= R) return;
         const old = way.get(k2);
@@ -270,7 +272,7 @@ export function lampReach(g: LightGrid, key: string, f: { r: number; x: number; 
   for (let j = j0; j <= j1; j++)
     for (let i = i0; i <= i1; i++) {
       const k = j * GRID.w + i;
-      if (g.room[k] < 0) continue;
+      if (g.room[k]! < 0) continue;
       const [cx, cy] = centre(i, j);
       const d = Math.hypot(cx - f.x, cy - f.y);
       const w = way.get(k);
@@ -296,16 +298,16 @@ function spreadLinks(g: LightGrid) {
   const down = new Uint8Array(N);
   const cnt = new Float32Array(N).fill(1);
   for (let k = 0; k < N; k++) {
-    if (g.room[k] < 0) continue;
-    if ((k + 1) % GRID.w && g.pass[k * 4] && g.room[k + 1] >= 0) {
+    if (g.room[k]! < 0) continue;
+    if ((k + 1) % GRID.w && g.pass[k * 4] && g.room[k + 1]! >= 0) {
       right[k] = 1;
-      cnt[k]++;
-      cnt[k + 1]++;
+      cnt[k]!++;
+      cnt[k + 1]!++;
     }
-    if (k + GRID.w < N && g.pass[k * 4 + 1] && g.room[k + GRID.w] >= 0) {
+    if (k + GRID.w < N && g.pass[k * 4 + 1] && g.room[k + GRID.w]! >= 0) {
       down[k] = 1;
-      cnt[k]++;
-      cnt[k + GRID.w]++;
+      cnt[k]!++;
+      cnt[k + GRID.w]!++;
     }
   }
   g.links = { right, down, cnt };
@@ -318,19 +320,19 @@ function spread(g: LightGrid, src: Float32Array, times: number) {
   const bufs = [new Float32Array(N), new Float32Array(N)];
   let b = src;
   for (let it = 0; it < times; it++) {
-    const nb = bufs[it % 2];
+    const nb = bufs[it % 2]!;
     nb.set(b);
     for (let k = 0; k < N; k++) {
       if (right[k]) {
-        nb[k] += b[k + 1];
-        nb[k + 1] += b[k];
+        nb[k]! += b[k + 1]!;
+        nb[k + 1]! += b[k]!;
       }
       if (down[k]) {
-        nb[k] += b[k + GRID.w];
-        nb[k + GRID.w] += b[k];
+        nb[k]! += b[k + GRID.w]!;
+        nb[k + GRID.w]! += b[k]!;
       }
     }
-    for (let k = 0; k < N; k++) nb[k] /= cnt[k];
+    for (let k = 0; k < N; k++) nb[k]! /= cnt[k]!;
     b = nb;
   }
   return b;
@@ -349,8 +351,8 @@ export function clearSky(weather?: string | null) {
  * azimuth, elevation: sun.sun's attributes; weather: the weather entity's state; lat, lon: HA's location.
  */
 export function skyLight({ azimuth, elevation, weather, lat, lon, now }: {
-  azimuth?: unknown; elevation?: unknown; weather?: string | null;
-  lat?: number | null; lon?: number | null; now: number;
+  azimuth?: unknown; elevation?: unknown; weather?: string | null | undefined;
+  lat?: number | null | undefined; lon?: number | null | undefined; now: number;
 }) {
   let az = Number(azimuth);
   let el = Number(elevation);
@@ -396,7 +398,7 @@ export function sunlight(g: LightGrid, sun: Sun) {
   const reach = L2b + 20;
   const direct = new Float32Array(N);
   for (let k = 0; k < N; k++) {
-    const room = g.room[k];
+    const room = g.room[k]!;
     if (room < 0 || g.dark[room]) continue;
     const outside = g.outdoor[room] === 1;
     const i = k % GRID.w;
@@ -407,8 +409,8 @@ export function sunlight(g: LightGrid, sun: Sun) {
     let tOpen = 2;
     let o = -1;
     for (let n = 0; n < g.openings.length; n++) {
-      if (!strength[n] || (outside && !g.openings[n].bal)) continue;
-      const t = cross(px, py, qx, qy, g.openings[n].s);
+      if (!strength[n] || (outside && !g.openings[n]!.bal)) continue;
+      const t = cross(px, py, qx, qy, g.openings[n]!.s);
       if (t >= 0 && t < tOpen) {
         tOpen = t;
         o = n;
@@ -416,7 +418,7 @@ export function sunlight(g: LightGrid, sun: Sun) {
     }
     if (o < 0) continue;
     const t = tOpen * reach;
-    const bal = g.openings[o].bal;
+    const bal = g.openings[o]!.bal;
     const L1 = bal ? 0 : L1w;
     const L2 = bal ? L2b : L2w;
     if (t < L1 || t > L2) continue;
@@ -424,12 +426,12 @@ export function sunlight(g: LightGrid, sun: Sun) {
     // window onto it), or from the balcony a window
     if (hitBesides(g.walls, px, py, qx, qy, tOpen) || (outside && hitBefore(g.windows, px, py, qx, qy, tOpen))) continue;
     const s = (t - L1) / (L2 - L1 || 1);
-    direct[k] = strength[o] * (s < 0.55 ? 1 - (0.4 * s) / 0.55 : 0.6 * (1 - (s - 0.55) / 0.45));
+    direct[k] = strength[o]! * (s < 0.55 ? 1 - (0.4 * s) / 0.55 : 0.6 * (1 - (s - 0.55) / 0.45));
   }
   const soft = spread(g, direct, 4);
   const reflected = spread(g, soft, 14);
   const out = new Float32Array(N);
-  for (let k = 0; k < N; k++) if (g.room[k] >= 0 && !g.dark[g.room[k]]) out[k] = 1 - (1 - soft[k]) * (1 - 0.35 * reflected[k]);
+  for (let k = 0; k < N; k++) if (g.room[k]! >= 0 && !g.dark[g.room[k]!]) out[k] = 1 - (1 - soft[k]!) * (1 - 0.35 * reflected[k]!);
   return out;
 }
 
@@ -451,31 +453,31 @@ export function paintLight(_g: LightGrid, lamps: Lamp[], sun: SkyPixels | null, 
   const kg = new Float32Array(N).fill(1);
   const kb = new Float32Array(N).fill(1);
   lamps.forEach(({ cells, r, op, rgb }) => {
-    const [cr, cg, cb] = rgb.map((v) => v / 255);
+    const [cr = 0, cg = 0, cb = 0] = rgb.map((v) => v / 255);
     cells.forEach(([k, d, seen, len, light]) => {
       const a = op * ((1 - BEND) * seen * fall(d / r) + BEND * light * fall(len / r));
       if (a <= 0) return;
-      kr[k] *= 1 - a * cr;
-      kg[k] *= 1 - a * cg;
-      kb[k] *= 1 - a * cb;
+      kr[k]! *= 1 - a * cr;
+      kg[k]! *= 1 - a * cg;
+      kb[k]! *= 1 - a * cb;
     });
   });
   if (sun) {
-    const [cr, cg, cb] = sun.rgb.map((v) => v / 255);
+    const [cr = 0, cg = 0, cb = 0] = sun.rgb.map((v) => v / 255);
     for (let k = 0; k < N; k++) {
       const a = sun.a[k];
       if (!a) continue;
-      kr[k] *= 1 - a * cr;
-      kg[k] *= 1 - a * cg;
-      kb[k] *= 1 - a * cb;
+      kr[k]! *= 1 - a * cr;
+      kg[k]! *= 1 - a * cg;
+      kb[k]! *= 1 - a * cb;
     }
   }
   // the light's colour at full strength, and its strength as transparency: screen-blended that adds
   // exactly the light, and unlit floor stays see-through
   for (let k = 0; k < N; k++) {
-    const r = 1 - kr[k];
-    const gr = 1 - kg[k];
-    const bl = 1 - kb[k];
+    const r = 1 - kr[k]!;
+    const gr = 1 - kg[k]!;
+    const bl = 1 - kb[k]!;
     const a = Math.max(r, gr, bl);
     if (a <= 0) continue;
     out[k * 4] = (255 * r) / a;

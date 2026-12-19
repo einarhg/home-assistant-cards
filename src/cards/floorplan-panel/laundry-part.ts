@@ -3,8 +3,8 @@ import type { HomeMap } from './card.ts';
 import type { MapHass } from './model.ts';
 
 export class LaundryPart {
-  declare card: HomeMap;
-  declare panel: ReturnType<typeof createLaundryPanel> | null | undefined;
+  card: HomeMap;
+  panel: ReturnType<typeof createLaundryPanel> | null | undefined;
 
   constructor(card: HomeMap) {
     this.card = card;

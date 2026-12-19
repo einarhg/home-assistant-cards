@@ -9,7 +9,7 @@ import { LAUNDRY_WAITING, WASHER } from '../../shared/washer.ts';
 import { profile } from '../../shared/profile.ts';
 
 const { home, devices, rooms } = profile;
-const LIVING_ROOM = rooms[home.mainRoom];
+const LIVING_ROOM = rooms[home.mainRoom]!;
 
 export const DEFAULTS = {
   page: 'home' as 'home' | 'music',

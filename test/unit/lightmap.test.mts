@@ -9,14 +9,14 @@ import { CELL, GRID, clearSky, lampReach, lightGrid, paintLight, skyLight, sunli
 const rooms = DEFAULTS.rooms;
 const g = lightGrid(rooms);
 const idx = (id: string) => rooms.findIndex((r) => r.id === id);
-const room = (id: string) => rooms[idx(id)];
+const room = (id: string) => rooms[idx(id)]!;
 const cellAt = (x: number, y: number) => Math.floor((y - GRID.y) / CELL) * GRID.w + Math.floor((x - GRID.x) / CELL);
 /** Sun or moon from compass bearing `az` (0 north, 90 east), `el` degrees up, strength k. */
 const sky = (az: number, el: number, k = 0.5) => ({ sx: Math.sin((az * Math.PI) / 180), sy: -Math.cos((az * Math.PI) / 180), el, k });
 /** How many cells of each room the light reaches: { kitchen: 12, ... }, rooms with none left out. */
 function litCells(a: Float32Array, min = 0.02) {
   const out: Record<string, number> = {};
-  for (let k = 0; k < a.length; k++) if (a[k] > min && g.room[k] >= 0) out[rooms[g.room[k]].id] = (out[rooms[g.room[k]].id] || 0) + 1;
+  for (let k = 0; k < a.length; k++) if (a[k]! > min && g.room[k]! >= 0) out[rooms[g.room[k]!]!.id] = (out[rooms[g.room[k]!]!.id] || 0) + 1;
   return out;
 }
 /** Paints one lamp of a room at full strength; returns the RGBA pixels. */
@@ -37,7 +37,7 @@ test('moonlight from the west does not leak through the kitchen window past the 
   // the bug fixed in ea5b4e3: walls beyond the opening were not checked, so 63 kitchen cells were lit
   const lit = litCells(sunlight(g, sky(260, 15)));
   assert.equal(lit.kitchen, undefined, `kitchen cells lit: ${lit.kitchen}`);
-  assert.ok(lit.living > 0 && lit.balcony > 0, 'the light still comes in where it should');
+  assert.ok((lit.living ?? 0) > 0 && (lit.balcony ?? 0) > 0, 'the light still comes in where it should');
 });
 
 test('no window faces north: a sun in the north lights nothing', () => {
@@ -54,8 +54,8 @@ test('the laundry and the space outside the flat are never lit, from any directi
 });
 
 test('a low sun reaches deeper into the rooms than a high one', () => {
-  const low = litCells(sunlight(g, sky(180, 8))).living;
-  const high = litCells(sunlight(g, sky(180, 50))).living;
+  const low = litCells(sunlight(g, sky(180, 8))).living ?? 0;
+  const high = litCells(sunlight(g, sky(180, 50))).living ?? 0;
   assert.ok(low > high, `low ${low}, high ${high}`);
 });
 
@@ -68,13 +68,13 @@ test('a lamp lights its own spot in its own colour', () => {
   const { f, px } = paintLamp('bathroom', 'Ceiling');
   const k = cellAt(f.x, f.y);
   assert.deepEqual([...px.slice(k * 4, k * 4 + 3)], [255, 200, 100]);
-  assert.ok(px[k * 4 + 3] > 150, `alpha ${px[k * 4 + 3]}`);
+  assert.ok(px[k * 4 + 3]! > 150, `alpha ${px[k * 4 + 3]}`);
 });
 
 test('lamp light stops at walls: the bathroom light only spills into the hallway through the door', () => {
   const { px } = paintLamp('bathroom', 'Ceiling');
   const lit = new Set();
-  for (let k = 0; k < GRID.w * GRID.h; k++) if (px[k * 4 + 3] > 0 && g.room[k] >= 0) lit.add(rooms[g.room[k]].id);
+  for (let k = 0; k < GRID.w * GRID.h; k++) if (px[k * 4 + 3]! > 0 && g.room[k]! >= 0) lit.add(rooms[g.room[k]!]!.id);
   assert.deepEqual([...lit].sort(), ['bathroom', 'hallway']);
 });
 
@@ -115,7 +115,7 @@ test('at night the full moon gives faint blue light from where it is, and none w
   assert.ok(moon.sun.k > 0.2 && moon.sun.k <= 0.26, `k ${moon.sun.k}`);
   assert.ok(moon.sun.sy > 0.9, 'the moon is in the south, not where the sun is');
   const lit = litCells(sunlight(g, moon.sun));
-  assert.ok(lit.living > 0, 'moonlight comes in through the south windows');
+  assert.ok((lit.living ?? 0) > 0, 'moonlight comes in through the south windows');
   assert.equal(skyLight({ azimuth: 0, elevation: -20, weather: 'clear-night', now: FULL_MOON_UP, lat: null, lon: null }), null);
 });
 
@@ -136,5 +136,5 @@ test('the outdoor and no_daylight flags, not the room ids, decide how the sun co
   for (const az of [90, 200, 260]) assert.deepEqual(sunlight(g2, sky(az, 12)), sunlight(g, sky(az, 12)), `az ${az}`);
   // without outdoor the balcony is treated as a room behind windows: less of it is lit
   const indoors = rooms.map(({ outdoor, ...r }) => r);
-  assert.ok(litCells(sunlight(lightGrid(indoors), sky(200, 12))).balcony < litCells(sunlight(g, sky(200, 12))).balcony);
+  assert.ok((litCells(sunlight(lightGrid(indoors), sky(200, 12))).balcony ?? 0) < (litCells(sunlight(g, sky(200, 12))).balcony ?? 0));
 });

@@ -12,9 +12,9 @@ export interface CompiledHome {
     history: { entity: string; name: string; color?: string }[];
   };
   devices: RequiredDefaults<Omit<RawDevices, 'washer'>, 'sun' | 'curtains' | 'tv'> & {
-    washer?: Washer;
-    goodnight?: string;
-    downstairs?: string;
+    washer?: Washer | undefined;
+    goodnight?: string | undefined;
+    downstairs?: string | undefined;
   };
   rooms: ProfileRooms;
   layers: ProfileLayers;

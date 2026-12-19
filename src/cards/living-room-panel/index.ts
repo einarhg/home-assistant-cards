@@ -39,20 +39,21 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
   history = new HistoryRequest();
   vacuumControl = new VacuumControl(this);
 
-  static actionKey = 'act';
+  static override actionKey = 'act';
+  protected override get defaults() { return LivingRoomPanelCard.defaults; }
   static defaults = DEFAULTS;
 
-  declare _hist: number[] | null;
-  declare _histAt: number;
-  declare _minute: number | undefined;
-  declare _timer: ReturnType<typeof setInterval> | undefined;
-  declare _releaseLight: ReturnType<typeof setTimeout> | undefined;
-  declare library: ReturnType<typeof openLibrary> | null | undefined;
-  declare volumeDragging: boolean | undefined;
-  declare draggingDial: boolean | undefined;
-  declare draggingLight: boolean | undefined;
-  declare targets: ThermostatTargets;
-  declare pageModel: ReturnType<typeof readHome> | ReturnType<typeof readMusic>;
+  _hist: number[] | null;
+  _histAt: number;
+  _minute: number | undefined;
+  _timer: ReturnType<typeof setInterval> | undefined;
+  _releaseLight: ReturnType<typeof setTimeout> | undefined;
+  library: ReturnType<typeof openLibrary> | null | undefined;
+  volumeDragging: boolean | undefined;
+  draggingDial: boolean | undefined;
+  draggingLight: boolean | undefined;
+  targets: ThermostatTargets;
+  pageModel?: ReturnType<typeof readHome> | ReturnType<typeof readMusic>;
 
   constructor() {
     super();
@@ -76,11 +77,11 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
     this.targets = new ThermostatTargets(this);
   }
 
-  static getStubConfig() {
+  static override getStubConfig() {
     return { page: 'home' };
   }
 
-  getCardSize() {
+  override getCardSize() {
     return 10;
   }
 
@@ -88,7 +89,7 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
     return { columns: 'full', rows: 10 };
   }
 
-  setConfig(config?: Partial<LivingConfig> | null) {
+  override setConfig(config?: Partial<LivingConfig> | null) {
     this.history.cancel();
     this._hist = null;
     this._histAt = 0;
@@ -109,7 +110,7 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
     this.library?.close();
   }
 
-  shouldUpdate(hass: LivingHass | undefined) {
+  override shouldUpdate(hass: LivingHass | undefined) {
     if (this.library) {
       if (this.config.page === 'music' && stateOf(hass, this.config.smoke) !== 'on') {
         this.library.setHass(hass);
@@ -121,7 +122,7 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
   }
 
   // Draw the same model we compared. The clock ticks independently.
-  signature(hass: LivingHass | undefined) {
+  override signature(hass: LivingHass | undefined) {
     const c = this.config;
     if (c.page === 'music') {
       this.pageModel = readMusic(hass, c);
@@ -143,10 +144,10 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
   /** Turns a script or switch on, or off while it's on (a running script reads as on). */
   _toggle(id?: string | null) {
     if (!id) return;
-    this.call(id.split('.')[0], stateOf(this._hass, id) === 'on' ? 'turn_off' : 'turn_on', { entity_id: id });
+    this.call(id.split('.')[0]!, stateOf(this._hass, id) === 'on' ? 'turn_off' : 'turn_on', { entity_id: id });
   }
 
-  onAction(d: DOMStringMap) {
+  override onAction(d: DOMStringMap) {
     const c = this.config;
     switch (d.act) {
       case 'plus':
@@ -267,14 +268,14 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
       const counts = new Array<number>(48).fill(0);
       points.forEach(([t, v]) => {
         const i = clamp(Math.floor(((t - t0) / span) * 48), 0, 47);
-        sums[i] += v;
-        counts[i]++;
+        sums[i]! += v;
+        counts[i]!++;
       });
       // each half hour's average; a half hour with no reading keeps the last value
       const values = [];
-      let last = points.length ? points[0][1] : null;
+      let last = points.length ? points[0]![1] : null;
       for (let i = 0; i < 48; i++) {
-        if (counts[i]) last = sums[i] / counts[i];
+        if (counts[i]!) last = sums[i]! / counts[i]!;
         if (last != null) values.push(last);
       }
       this._hist = values;
@@ -282,8 +283,9 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
     }, { include_start_time_state: true });
   }
 
-  render() {
+  override render() {
     const model = this.pageModel;
+    if (!model) return;
     this.shadowRoot.innerHTML = 'art' in model
       ? musicHtml(model, CSS, playerHtml(this._hass, this.config.player, { page: true, power: true }))
       : homeHtml(model, this.config, CSS);

@@ -6,7 +6,7 @@ import { ROOMS } from '../../shared/house.ts';
 
 export interface LightRoom {
   name: string;
-  icon?: string;
+  icon?: string | undefined;
   group: string;
   scenes: string;
   extra?: string[];

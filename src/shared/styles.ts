@@ -34,12 +34,12 @@ const TONES = {
  * are sky too (`on: false` leaves .on out), .arm (a two-tap confirm) is bad.
  */
 export const toneCss = (sel: string, { on = true } = {}) =>
-  [
+  ([
     [`${sel}.sky,${sel}.live,${sel}.run${on ? `,${sel}.on` : ''}`, TONES.sky],
     [`${sel}.warn`, TONES.warn],
     [`${sel}.bad,${sel}.arm`, TONES.bad],
     [`${sel}.good`, TONES.good],
-  ]
+  ] as const)
     .map(([s, [bg, line, fg]]) => `${s}{background:${bg};border-color:${line};color:${fg}}`)
     .join('');
 

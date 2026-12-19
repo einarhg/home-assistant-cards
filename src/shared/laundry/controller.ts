@@ -9,7 +9,7 @@ import { laundrySection, optionsOf } from './view.ts';
 interface LaundryHost {
   shadowRoot: ShadowRoot;
   config: LaundryConfig;
-  hass?: HassStates;
+  hass?: HassStates | undefined;
   redraw(): void;
   toast(text: string): void;
   report(request: PromiseLike<boolean>, message: string): Promise<void>;
@@ -18,12 +18,12 @@ interface LaundryHost {
 
 // One instance per host. The host owns placement, service calls and redraws.
 export class Laundry {
-  declare host: LaundryHost;
-  declare confirm: ConfirmTap;
-  declare options: Pending;
-  declare waitingPick: { id: string; v: string; until: number } | null | undefined;
-  declare loading: boolean | undefined;
-  declare _loadingTimer: ReturnType<typeof setTimeout> | undefined;
+  host: LaundryHost;
+  confirm: ConfirmTap;
+  options: Pending;
+  waitingPick: { id: string; v: string; until: number } | null | undefined;
+  loading: boolean | undefined;
+  _loadingTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(host: LaundryHost) {
     this.host = host;

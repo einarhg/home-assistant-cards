@@ -9,9 +9,9 @@ export function freshNumber(hass: HassStates | null | undefined, id?: string) {
 }
 
 interface OutsideConfig {
-  outside_temp?: string;
-  outside_hum?: string;
-  weather?: string;
+  outside_temp?: string | undefined;
+  outside_hum?: string | undefined;
+  weather?: string | undefined;
 }
 
 export function outsideReading(hass: HassStates | null | undefined, c: OutsideConfig) {

@@ -4,6 +4,11 @@ Use Node 24. Each home has its own directory. A fresh checkout builds [example](
 a fictional nine-room plan with a full set of integrations. [studio](studio/) is a smaller
 starting point with one light, a thermostat, temperature, humidity and a reading script.
 
+The build rejects unknown fields on fixed configuration objects, including nested devices and
+rooms. Dictionaries such as room IDs and labels still accept custom keys. Keep notes and secrets
+outside the profile data. Dictionary values, service payloads and SVG artwork can appear in the
+public browser bundle.
+
 1. Copy either directory to `config/local/`. Keep the copy private. All profile directories
    except `example` and `studio` are ignored by Git. Back up the files separately.
 2. Edit the files below, then run `npm test`. The command runs the example snapshots and

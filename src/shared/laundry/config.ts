@@ -22,5 +22,5 @@ export const washerDefaults = {
 export type WasherConfig = typeof washerDefaults & { entry_id?: string };
 export interface LaundryConfig {
   washer: WasherConfig;
-  laundry?: string;
+  laundry?: string | undefined;
 }

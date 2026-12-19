@@ -16,15 +16,15 @@ export interface ActiveLamp {
 }
 
 export class GlowPart {
-  declare card: HomeMap;
-  declare grid: LightGrid | null;
-  declare sun: (SkyPixels & { key: string }) | null;
-  declare sunKey: string | null;
-  declare lamps: ActiveLamp[];
-  declare drawn: string | null;
-  declare front: number;
-  declare canvas: HTMLCanvasElement | null;
-  declare queued: boolean;
+  card: HomeMap;
+  grid: LightGrid | null;
+  sun: (SkyPixels & { key: string }) | null;
+  sunKey: string | null;
+  lamps: ActiveLamp[];
+  drawn: string | null;
+  front: number;
+  canvas: HTMLCanvasElement | null;
+  queued: boolean;
 
   constructor(card: HomeMap) {
     this.card = card;

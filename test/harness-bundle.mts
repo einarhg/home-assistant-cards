@@ -9,5 +9,6 @@ export async function buildHarness() {
     target: 'es2020',
     write: false,
   });
+  if (!outputFiles[0]) throw new Error('Missing compiled harness');
   return outputFiles[0].text;
 }

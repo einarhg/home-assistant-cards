@@ -11,6 +11,7 @@ const DRUM_Y = 178;
 const RING = 2 * Math.PI * 84; // length of the progress ring
 
 class WasherCard extends FancyCard<typeof WasherCard.defaults & { laundry?: string }> {
+  protected override get defaults() { return WasherCard.defaults; }
   static defaults = {
     name: WASHER.name || 'Washer',
     op: WASHER.op,
@@ -35,14 +36,14 @@ class WasherCard extends FancyCard<typeof WasherCard.defaults & { laundry?: stri
     return { columns: 12, rows: 8, min_rows: 6 };
   }
 
-  signature(hass: typeof this._hass) {
+  override signature(hass: typeof this._hass) {
     const c = this.config;
     const keys = ['op', 'power_sensor', 'power_switch', 'program_active', 'program_selected', 'progress', 'remaining', 'finished', 'temp', 'spin', 'spin_sensor', 'start', 'pause', 'abort', 'count'] as const;
     const left = secondsLeft(hass, c.remaining);
     return this.sigOf(hass, keys.map((k) => c[k])) + '#' + stateOf(hass, c.laundry || LAUNDRY_WAITING) + '|' + (left == null ? '' : Math.round(left / 60));
   }
 
-  onAction(d: DOMStringMap) {
+  override onAction(d: DOMStringMap) {
     const c = this.config;
     if (d.act === 'power') this.call('switch', 'toggle', { entity_id: c.power_switch });
     else if (d.act === 'start') this.call('button', 'press', { entity_id: c.start });
@@ -50,7 +51,7 @@ class WasherCard extends FancyCard<typeof WasherCard.defaults & { laundry?: stri
     else if (d.act === 'abort' && window.confirm('Abort the wash?')) this.call('button', 'press', { entity_id: c.abort });
   }
 
-  render() {
+  override render(): string | void {
     if (!this.config.op) return '<div>No washer configured</div>';
     const hass = this._hass;
     const c = this.config;

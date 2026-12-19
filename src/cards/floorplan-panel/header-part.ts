@@ -7,8 +7,8 @@ import { alerts, houseHour, summaryLine } from './summary.ts';
 import type { HomeMap } from './card.ts';
 
 export class HeaderPart {
-  declare card: HomeMap;
-  declare timer: ReturnType<typeof setInterval> | null;
+  card: HomeMap;
+  timer: ReturnType<typeof setInterval> | null;
 
   constructor(card: HomeMap) {
     this.card = card;
@@ -70,7 +70,7 @@ export class HeaderPart {
     card.setText('sum1', line.text);
     // the second line rotates through the facts every 8 s
     const s2 = sr.getElementById('sum2');
-    const fact = facts.length ? facts[Math.floor(Date.now() / 8000) % facts.length] : '';
+    const fact = facts.length ? facts[Math.floor(Date.now() / 8000) % facts.length] ?? '' : '';
     if (s2 && s2.textContent !== fact) {
       s2.textContent = fact;
       s2.style.animation = 'none';
@@ -95,8 +95,8 @@ export class HeaderPart {
     const chip = sr.getElementById('alc');
     if (chip) {
       chip.style.display = al.length ? '' : 'none';
-      chip.classList.toggle('bad', !!al.length && al[0].sev >= 3);
-      card.setText('al-a', al.length ? al[0].t + (al.length > 1 ? ` +${al.length - 1}` : '') : '');
+      chip.classList.toggle('bad', !!al.length && al[0]!.sev >= 3);
+      card.setText('al-a', al.length ? al[0]!.t + (al.length > 1 ? ` +${al.length - 1}` : '') : '');
     }
   }
 }

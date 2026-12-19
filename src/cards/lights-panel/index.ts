@@ -8,11 +8,11 @@
 //   config.ts    rooms (from house.js), scene order and icons, colour and white buttons
 //   index.ts     this file: the element, what each control does, redrawing
 //
-// Built on BaseCard (clicks on data-a, service calls, toast). Each part (header, each room, the sheet)
+// Built on SectionCard (clicks on data-a, service calls, toast). Each part (header, each room, the sheet)
 // redraws on its own when what it shows changes, and nothing redraws while a slider is dragged.
 
 import { bindHold } from '../../shared/hold.ts';
-import { BaseCard, defineCard } from '../../shared/base-card.ts';
+import { SectionCard, defineCard } from '../../shared/base-card.ts';
 import { attrOf, openMoreInfo, stateOf } from '../../shared/ha.ts';
 import type { HassServices, HassStates, ServiceData } from '../../shared/ha.ts';
 import { dragBrightness, dragLevel } from '../../shared/level-bar.ts';
@@ -27,16 +27,16 @@ import { headHtml, roomHtml, sheetHtml } from './view.ts';
 
 type LightsHass = HassStates & HassServices;
 
-class LightsPanel extends BaseCard<LightsConfig, LightsHass> {
-  declare _sigs: Record<string, string | null | undefined>;
-  declare _built: boolean;
-  declare _sheet: string | null;
-  declare _phase: ReturnType<typeof skyPhase> | null;
-  declare _drag: boolean;
-  declare _allScenes: Record<string, boolean | undefined>;
-  declare _items: LightItem[][];
-  declare _wired: boolean | undefined;
-  declare _dt: ReturnType<typeof setTimeout> | undefined;
+class LightsPanel extends SectionCard<LightsConfig, LightsHass> {
+  _sigs: Record<string, string | null | undefined>;
+  _built: boolean;
+  _sheet: string | null;
+  _phase: ReturnType<typeof skyPhase> | null = null;
+  _drag: boolean;
+  _allScenes: Record<string, boolean | undefined>;
+  _items: LightItem[][] = [];
+  _wired: boolean | undefined;
+  _dt: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     super();
@@ -47,9 +47,10 @@ class LightsPanel extends BaseCard<LightsConfig, LightsHass> {
     this._allScenes = {}; // rooms showing all their scenes
   }
 
+  protected override get defaults() { return LightsPanel.defaults; }
   static defaults = DEFAULTS;
 
-  setConfig(config?: Partial<LightsConfig> | null) {
+  override setConfig(config?: Partial<LightsConfig> | null) {
     this._sigs = {};
     this._built = false;
     this._phase = null;
@@ -60,11 +61,11 @@ class LightsPanel extends BaseCard<LightsConfig, LightsHass> {
     super.setConfig(config);
   }
 
-  getCardSize() {
+  override getCardSize() {
     return 14;
   }
 
-  update(hass: LightsHass | undefined) {
+  override update(hass: LightsHass | undefined) {
     if (!hass) return;
     this._items = this.config.rooms.map((room) => roomItems(hass, room, this.config.split));
     // Close a stale adjustment sheet before it can target a different group.
@@ -77,7 +78,7 @@ class LightsPanel extends BaseCard<LightsConfig, LightsHass> {
   }
 
   /** Service call; a made-up group ("fx:a,b") is sent as its lights. */
-  call(domain: string, service: string, data?: ServiceData) {
+  override call(domain: string, service: string, data?: ServiceData) {
     if (data?.entity_id) {
       const list: unknown[] = Array.isArray(data.entity_id) ? data.entity_id : [data.entity_id];
       const ids = list.filter((id): id is string => typeof id === 'string').flatMap(lightIds);
@@ -161,7 +162,7 @@ class LightsPanel extends BaseCard<LightsConfig, LightsHass> {
     this.refresh();
   }
 
-  async onAction(d: DOMStringMap) {
+  override async onAction(d: DOMStringMap) {
     const hass = this._hass;
     if (!hass) return;
     const c = this.config;
@@ -258,7 +259,7 @@ class LightsPanel extends BaseCard<LightsConfig, LightsHass> {
     }
     c.rooms.forEach((room, i) => {
       const scenes = roomScenes(hass, room);
-      const html = roomHtml(hass, room, i, { members: members(hass, room), items: this._items[i], scenes, allScenes: !!this._allScenes[i] });
+      const html = roomHtml(hass, room, i, { members: members(hass, room), items: this._items[i] ?? [], scenes, allScenes: !!this._allScenes[i] });
       if (html === this._sigs[`r${i}`]) return;
       this._sigs[`r${i}`] = html;
       const el = root.getElementById(`r-${i}`);

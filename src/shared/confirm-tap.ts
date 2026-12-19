@@ -4,10 +4,10 @@
  * Only the washer abort and the maintenance-part resets use this.
  */
 export class ConfirmTap {
-  declare armed: string | null;
-  declare ms: number;
-  declare onExpire: () => void;
-  declare _timer: ReturnType<typeof setTimeout> | undefined;
+  armed: string | null;
+  ms: number;
+  onExpire: () => void;
+  _timer: ReturnType<typeof setTimeout> | undefined;
 
   /** `onExpire` runs when an armed button times out (the card redraws to drop "Tap again"). */
   constructor(onExpire: () => void, ms = 3000) {

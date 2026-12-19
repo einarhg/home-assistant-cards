@@ -57,8 +57,8 @@ export function roomItems(hass: HassStates, room: LightRoom, split?: string[]): 
     byName[tile].push(id);
   });
   return order.map((name) => {
-    const ids = byName[name];
-    if (ids.length === 1) return { id: ids[0], name, n: 1 };
+    const ids = byName[name]!;
+    if (ids.length === 1) return { id: ids[0]!, name, n: 1 };
     const group = findLightGroup(hass, ids, room.group);
     return { id: group || `fx:${ids.join(',')}`, name, n: ids.length, ids };
   });

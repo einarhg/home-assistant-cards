@@ -36,12 +36,12 @@ const SPIN_SCALE = { rpm400: 40, rpm600: 60, rpm700: 70, rpm800: 80, rpm900: 90,
 
 /** The options a rule allows, in scale order: { list, fixed } where `fixed` is text to show instead of a list. */
 function allowed(rule: Rule | undefined, scale: Record<string, number>) {
-  const all = Object.keys(scale).sort((a, b) => scale[a] - scale[b]);
+  const all = Object.keys(scale).sort((a, b) => scale[a]! - scale[b]!);
   if (rule === undefined) return { list: all, fixed: null };
   if (rule === 0) return { list: [], fixed: 'Not used' };
   if (rule === 'A') return { list: [], fixed: 'Automatic' };
   if (typeof rule === 'string') return { list: [], fixed: rule.slice(2) };
-  return { list: all.filter((k) => scale[k] >= rule[0] && scale[k] <= rule[1]), fixed: null };
+  return { list: all.filter((k) => scale[k]! >= rule[0] && scale[k]! <= rule[1]), fixed: null };
 }
 
 /** Options of a select entity (they freeze when the washer integration loads). */
@@ -59,8 +59,8 @@ export const optionsOf = (hass: HassStates | undefined, id?: string) => {
 interface LaundryView {
   waiting: boolean;
   shown(id?: string): string;
-  pendingProgram?: string;
-  loading?: boolean;
+  pendingProgram?: string | undefined;
+  loading?: boolean | undefined;
   abortArmed: boolean;
 }
 

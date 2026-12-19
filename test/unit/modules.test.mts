@@ -23,7 +23,7 @@ test('the map and Lights stop targeting a group when its members change', () => 
     'light.pair': state({ entity_id: [...ids].reverse() }),
   } };
   const target = () => new PlanModel(hass, DEFAULTS, null, null).lightTarget({ ids });
-  const tile = () => roomItems(hass, { name: 'Room', group: 'light.room', scenes: 'room' })[0].id;
+  const tile = () => roomItems(hass, { name: 'Room', group: 'light.room', scenes: 'room' })[0]?.id;
   // The room itself is also a valid map target only while it matches exactly.
   hass.states['light.room'].attributes.entity_id = [...ids, 'light.other'];
   assert.deepEqual(target(), ['light.pair']);
@@ -77,6 +77,7 @@ test('a replaced forecast subscription ignores late events and releases late han
   feed.connect(hass, 'b');
   feed.connect(hass, 'b');
   const current = [{ datetime: '2026-12-17T12:00:00Z', temperature: 2 }];
+  assert.ok(callbacks.a && callbacks.b);
   callbacks.a({ forecast: [{ datetime: '2026-12-17T12:00:00Z', temperature: 1 }] });
   callbacks.b({ forecast: current });
   await Promise.resolve();

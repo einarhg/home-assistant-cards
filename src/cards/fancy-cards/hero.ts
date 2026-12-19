@@ -43,8 +43,9 @@ const cloud = (x: number, y: number, scale: number, opacity: number, secs: numbe
 
 type Phase = keyof typeof SKY;
 class HeroCard extends FancyCard<typeof HeroCard.defaults & { laundry?: string; washer_remaining?: string }> {
-  declare freshnessTimer: ReturnType<typeof setInterval> | undefined;
-  declare _lights: number | undefined;
+  freshnessTimer: ReturnType<typeof setInterval> | undefined;
+  _lights: number | undefined;
+  protected override get defaults() { return HeroCard.defaults; }
   static defaults = {
     person: PERSON,
     weather: WEATHER,
@@ -69,7 +70,7 @@ class HeroCard extends FancyCard<typeof HeroCard.defaults & { laundry?: string; 
     return { columns: 'full', rows: 5, min_rows: 4 };
   }
 
-  signature(hass: typeof this._hass) {
+  override signature(hass: typeof this._hass) {
     const c = this.config;
     let lights = 0; // single lights on (light groups have a list of members)
     for (const id in hass?.states)
@@ -95,7 +96,7 @@ class HeroCard extends FancyCard<typeof HeroCard.defaults & { laundry?: string; 
     ].join('|');
   }
 
-  render() {
+  override render() {
     const hass = this._hass;
     const c = this.config;
     const sun = stateObj(hass, c.sun);

@@ -12,10 +12,10 @@ export const points = (poly: readonly Point[]) => poly.map((p) => p.join(',')).j
 export function inPolygon(q: Point, pp: readonly Point[]) {
   let inside = false;
   for (let i = 0, j = pp.length - 1; i < pp.length; j = i++) {
-    const xi = pp[i][0];
-    const yi = pp[i][1];
-    const xj = pp[j][0];
-    const yj = pp[j][1];
+    const xi = pp[i]![0];
+    const yi = pp[i]![1];
+    const xj = pp[j]![0];
+    const yj = pp[j]![1];
     if (yi > q[1] !== yj > q[1] && q[0] < ((xj - xi) * (q[1] - yi)) / (yj - yi) + xi) inside = !inside;
   }
   return inside;

@@ -39,6 +39,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { checkScenarios, minimumScenarios } from './coverage.mts';
 import { behaviors } from './behavior.mts';
 import { buildHarness } from './harness-bundle.mts';
 import type { Fixture, Scenario } from './fixture-types.mts';
@@ -56,13 +57,14 @@ if (behaviorOnly && update) throw new Error('Choose --behavior or --update');
 const files: Record<string, string> = {};
 args.forEach((a, i) => {
   if (a === '--file') {
-    const [card, path] = args[i + 1].split('=');
+    const [card, path] = (args[i + 1] ?? '').split('=');
+    if (!card || !path) throw new Error('Expected --file card=path');
     files[card] = path;
   }
 });
 const named = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--file');
 
-const VIEWPORTS = { wide: [1400, 900], tablet: [1024, 768], phone: [390, 844] };
+const VIEWPORTS = { wide: [1400, 900], tablet: [1024, 768], phone: [390, 844] } as const;
 
 // --- making the output readable and stable ---------------------------------------------
 
@@ -96,13 +98,18 @@ const ART_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300
 
 async function testCard(browser: Browser, card: string, log: (line: string) => void) {
   const fixture: Fixture = (await import(pathToFileURL(join(HERE, 'fixtures', `${card}.mts`)).href)).default;
+  const snapDir = join(HERE, 'snapshots', card);
+  if (!behaviorOnly) {
+    mkdirSync(snapDir, { recursive: true });
+    checkScenarios(card, fixture.scenarios.map((sc) => sc.name), readdirSync(snapDir));
+  }
   const names = fixture.files || [card];
   const cardFiles = Object.fromEntries(names.map((n) => [n, files[n] || join(HERE, 'out', 'example', `${n}.js`)]));
   Object.values(cardFiles).forEach((f) => {
     if (!existsSync(f)) throw new Error(`${f} not found: run npm run build first`);
   });
   // One file is served as /card.js; several are loaded in order by a /card.js that imports each.
-  const cardJs = () => (fixture.files ? names.map((n) => `import '/files/${n}.js';`).join('\n') : readFileSync(cardFiles[card]));
+  const cardJs = () => (fixture.files ? names.map((n) => `import '/files/${n}.js';`).join('\n') : readFileSync(cardFiles[card]!));
   const page = await browser.newPage({
     viewport: { width: VIEWPORTS.wide[0], height: VIEWPORTS.wide[1] },
     ...(fixture.timezone ? { timezoneId: fixture.timezone } : {}),
@@ -118,17 +125,16 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
     if (path === '/card.js') return route.fulfill({ contentType: 'text/javascript', body: cardJs() });
     // the shared chunks the card files import (./chunks/<name>.js), from the folder beside the card file
     const chunk = path.match(/\/chunks\/([\w-]+\.js)$/);
-    if (chunk) return route.fulfill({ contentType: 'text/javascript', body: readFileSync(join(dirname(cardFiles[card] || Object.values(cardFiles)[0]), 'chunks', chunk[1])) });
+    if (chunk) return route.fulfill({ contentType: 'text/javascript', body: readFileSync(join(dirname(cardFiles[card] || Object.values(cardFiles)[0]!), 'chunks', chunk[1]!)) });
     const file = path.match(/^\/files\/(.+)\.js$/);
-    if (file && cardFiles[file[1]]) return route.fulfill({ contentType: 'text/javascript', body: readFileSync(cardFiles[file[1]]) });
+    const entry = file?.[1] && cardFiles[file[1]];
+    if (entry) return route.fulfill({ contentType: 'text/javascript', body: readFileSync(entry) });
     if (path.startsWith('/api/image_proxy/')) return route.fulfill({ contentType: 'image/svg+xml', body: MAP_SVG });
     if (path.startsWith('/api/media_player_proxy/')) return route.fulfill({ contentType: 'image/svg+xml', body: ART_SVG });
     return route.fulfill({ status: 404, body: '' });
   });
   await page.goto(`${ORIGIN}/harness.html`);
 
-  const snapDir = join(HERE, 'snapshots', card);
-  if (!behaviorOnly) mkdirSync(snapDir, { recursive: true });
   let failed = 0;
   let cssSeen: string | null = null;
 
@@ -211,7 +217,15 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
 }
 
 const available = readdirSync(join(HERE, 'fixtures')).filter((f) => f.endsWith('.mts')).map((f) => f.slice(0, -4));
-if (available.length !== 6) throw new Error(`Expected six card fixtures, found ${available.length}`);
+const expected = Object.keys(minimumScenarios);
+if (available.length !== expected.length || expected.some((card) => !available.includes(card))) {
+  throw new Error('Unexpected card fixture inventory: ' + available.join(', '));
+}
+if (!named.length && !behaviorOnly) {
+  for (const dir of readdirSync(join(HERE, 'snapshots'), { withFileTypes: true })) {
+    if (dir.isDirectory() && !available.includes(dir.name)) throw new Error('Orphan snapshot directory: ' + dir.name);
+  }
+}
 const cards = named.length ? named : behaviorOnly ? Object.keys(behaviors) : available;
 for (const name of Object.keys(behaviors)) {
   if (!available.includes(name)) throw new Error(`No fixture for ${name}`);

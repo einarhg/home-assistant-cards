@@ -10,19 +10,22 @@ test('a fictional studio loads without any full-home integrations or room names'
   assert.equal(studio.home.features.security, false);
   assert.equal(studio.home.features.laundry, false);
   assert.equal(studio.home.features.music, false);
-  assert.equal(studio.home.history[0].entity, studio.rooms.loft.temp);
-  assert.match(studio.layers.furniture, /<rect/);
+  assert.equal(studio.home.history[0]?.entity, studio.rooms.loft?.temp);
+  assert.match(studio.layers.furniture ?? '', /<rect/);
 });
 
 test('unknown rooms, invalid geometry, broken actions and credentials fail the build', () => {
   const invalid: Array<(profile: CompiledHome) => void> = [
+    (p) => { Object.assign(p.home, { privateNote: 'not for publication' }); },
+    (p) => { Object.assign(p.plan.rooms.loft!, { notes: 'private' }); },
+    (p) => { Object.assign(p.devices, { extraDevice: 'light.example' }); },
     (p) => { p.home.mainRoom = 'missing'; },
     (p) => { p.plan.roles.entry = 'missing'; },
-    (p) => { p.plan.rooms.loft.poly = [[0, 1]]; },
+    (p) => { p.plan.rooms.loft!.poly = [[0, 1]]; },
     (p) => { p.plan.cell = 0; },
     (p) => { p.home.wallPaths = { music: '//invalid' }; },
     (p) => { p.plan.walls.inner = 'not a path'; },
-    (p) => { p.home.actions[0].script = 'not_a_script'; },
+    (p) => { p.home.actions[0]!.script = 'not_a_script'; },
     (p) => { Object.assign(p.devices, { password: null }); },
     (p) => { p.home.features.vacuum = true; },
   ];
@@ -30,6 +33,10 @@ test('unknown rooms, invalid geometry, broken actions and credentials fail the b
     const p = loadHome('studio');
     p.home.history = [];
     p.home.features.history = false;
+    // Check the starting input too, so an unrelated validation failure cannot pass every case.
+    delete p.devices.goodnight;
+    delete p.devices.downstairs;
+    assert.doesNotThrow(() => compileHome(p));
     mutate(p);
     assert.throws(() => compileHome(p), /Invalid home profile/);
   }
@@ -41,7 +48,7 @@ test('example settings select their own artwork, helpers and scripted actions', 
   const goodnight = home.actions.find((a) => a.id === 'goodnight');
   assert.ok(goodnight);
   assert.equal(devices.goodnight, goodnight.script);
-  assert.match(layers.shower, /shsteam/);
+  assert.match(layers.shower ?? '', /shsteam/);
   assert.ok(devices.vacuum?.roomCommand);
   assert.equal(devices.washer?.entry, 'example_washer_entry');
 });

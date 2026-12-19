@@ -7,8 +7,8 @@ import type { HassStates } from './ha.ts';
  * Lives only in the open page, for a few seconds; HA stays the source of truth.
  */
 export class Pending {
-  declare ms: number;
-  declare items: Record<string, { v: string; until: number } | undefined>;
+  ms: number;
+  items: Record<string, { v: string; until: number } | undefined>;
 
   constructor(ms = 6000) {
     this.ms = ms;

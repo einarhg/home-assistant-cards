@@ -193,7 +193,7 @@ export function historySection(hass: States, c: OverviewConfig, hist?: HistoryRe
       const t = s.lu != null ? 1e3 * s.lu : Date.parse(s.last_updated || s.last_changed || '');
       if (Number.isFinite(v) && Number.isFinite(t)) pts.push([Math.max(t, hist.start), v]);
     });
-    if (freshNumber(hass, h.entity) != null && pts.length) pts.push([hist.end, pts[pts.length - 1][1]]);
+    if (freshNumber(hass, h.entity) != null && pts.length) pts.push([hist.end, pts[pts.length - 1]![1]]);
     return { h, pts };
   });
   const values: number[] = [];

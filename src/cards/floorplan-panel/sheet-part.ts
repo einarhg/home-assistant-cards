@@ -9,10 +9,10 @@ import { sheetBodyHtml, sheetHeadHtml } from './sheet.ts';
 import type { HomeMap } from './card.ts';
 
 export class SheetPart {
-  declare card: HomeMap;
-  declare dragging: boolean;
-  declare targets: ThermostatTargets;
-  declare releaseTimer: ReturnType<typeof setTimeout> | undefined;
+  card: HomeMap;
+  dragging: boolean;
+  targets: ThermostatTargets;
+  releaseTimer: ReturnType<typeof setTimeout> | undefined;
   visibleBoxes = new WeakMap<HTMLElement, ReturnType<HomeMap['visibleBox']>>();
 
   constructor(card: HomeMap) {

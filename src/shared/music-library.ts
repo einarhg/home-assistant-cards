@@ -150,23 +150,23 @@ const errorMessage = (error: unknown, fallback: string) => {
 
 class MusicLibrary extends HTMLElement {
   declare readonly shadowRoot: ShadowRoot;
-  declare entity: string;
-  declare _hass: MusicLibraryHass | undefined;
-  declare _tab: Tab;
-  declare _stack: Node[];
-  declare _cache: Record<string, MediaItem[] | undefined>;
-  declare _mode: 'replace' | 'add';
-  declare _q: string;
-  declare _res: MediaItem[] | null;
-  declare _items: MediaItem[] | null;
-  declare _limit: number;
-  declare _seq: number;
-  declare _loading: boolean;
-  declare _err: string;
-  declare _shown: MediaItem[];
-  declare _built: boolean;
-  declare _tt: ReturnType<typeof setTimeout> | undefined;
-  declare _qt: ReturnType<typeof setTimeout> | undefined;
+  entity = '';
+  _hass: MusicLibraryHass | undefined;
+  _tab: Tab;
+  _stack: Node[];
+  _cache: Record<string, MediaItem[] | undefined>;
+  _mode: 'replace' | 'add';
+  _q: string;
+  _res: MediaItem[] | null;
+  _items: MediaItem[] | null;
+  _limit: number;
+  _seq: number;
+  _loading: boolean;
+  _err: string;
+  _shown: MediaItem[];
+  _built: boolean;
+  _tt: ReturnType<typeof setTimeout> | undefined;
+  _qt: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     super();
@@ -233,7 +233,7 @@ class MusicLibrary extends HTMLElement {
 
   /** The folder on screen: the last one opened, or the tab's. */
   _node(): Node {
-    if (this._stack.length) return this._stack[this._stack.length - 1];
+    if (this._stack.length) return this._stack[this._stack.length - 1]!;
     const tab = TABS.find((t) => t.id === this._tab) || TABS[0];
     return { id: tab.id, type: 'music_assistant', title: tab.name, root: true };
   }
@@ -398,7 +398,7 @@ class MusicLibrary extends HTMLElement {
   _draw() {
     const stack = this._stack;
     const searching = this._tab === 'search' && !stack.length;
-    const title = stack.length ? stack[stack.length - 1].title : 'Music library';
+    const title = stack.length ? stack[stack.length - 1]!.title : 'Music library';
     const tabs = TABS.map((t) => `<button class="tab ${t.id === this._tab ? 'on' : ''}" data-a="tab" data-t="${t.id}"><ha-icon icon="${t.icon}"></ha-icon>${t.name}</button>`).join('');
     const search = searching
       ? `<div class="sbar"><ha-icon icon="mdi:magnify"></ha-icon><input id="q" type="text" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="Search songs, artists, playlists" value="${esc(this._q)}"/><button data-a="clear" aria-label="Clear"><ha-icon icon="mdi:close-circle"></ha-icon></button></div>`
@@ -477,11 +477,11 @@ class MusicLibrary extends HTMLElement {
     };
     order.sort((a, b) => rank(a) - rank(b));
     const headings = order.length > 1;
-    for (let g = 0; g < order.length && count < limit; g++) {
-      const kind = order[g];
-      const part = groups[kind].slice(0, limit - count);
+    for (const kind of order) {
+      if (count >= limit) break;
+      const part = (groups[kind] ?? []).slice(0, limit - count);
       count += part.length;
-      if (headings) html += `<div class="gh">${GROUPS[rank(kind)] ? GROUPS[rank(kind)][1] : 'More'}</div>`;
+      if (headings) html += `<div class="gh">${GROUPS[rank(kind)]?.[1] ?? 'More'}</div>`;
       html +=
         kind === 'track'
           ? part.map((item) => this._row(item, this._shown.push(item) - 1)).join('')

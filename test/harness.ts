@@ -24,8 +24,8 @@ interface Query {
   forecast_type?: string;
 }
 export interface ClickOptions {
-  how?: Use;
-  wait?: number;
+  how?: Use | undefined;
+  wait?: number | undefined;
   dom?: boolean;
   once?: boolean;
 }
@@ -282,7 +282,9 @@ async function clickTest(
 ) {
   await mount(tag, config, states, extra, prep);
   const root = mountedRoot();
-  const label = (opt.how ? `${opt.how} ` : '') + describe(root.querySelectorAll(selector)[index]);
+  const selected = root.querySelectorAll(selector)[index];
+  if (!selected) throw new Error('Missing control ' + selector + ' at index ' + index);
+  const label = (opt.how ? `${opt.how} ` : '') + describe(selected);
   const taps = [];
   for (let n = 0; n < (opt.once ? 1 : 2); n++) {
     const el = root.querySelectorAll(selector)[index];
@@ -309,7 +311,7 @@ async function clickTest(
     }
     if (root.querySelector('.zoom')) out.push('map enlarged');
     const lib = document.querySelectorAll('lr-music-browser');
-    if (lib.length) out.push(`music library open (${lib.length}) for ${'entity' in lib[0] ? lib[0].entity : undefined}`);
+    if (lib[0]) out.push(`music library open (${lib.length}) for ${'entity' in lib[0] ? lib[0].entity : undefined}`);
     if (opt.dom) out.push(`html ${fingerprint(root)}`);
     taps.push(out.join('; ') || 'nothing');
   }

@@ -16,6 +16,7 @@
 //   HA_TOKEN   a long-lived access token (HA: your profile > Security). Never put it in a file in git.
 //   HA_URL and HA_WWW override the selected private profile's deploy.json.
 
+import { connect } from './deploy-connection.mts';
 import { selected, profilePath } from './config/load.mts';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -65,7 +66,7 @@ const git = (...a: string[]) => execFileSync('git', a, { encoding: 'utf8' }).rep
  */
 export function gitProblems() {
   const out = [];
-  const dirty = git('status', '--porcelain', '--', 'src', 'test', 'config', 'deploy.mts', 'build.mts', 'package.json', 'package-lock.json', 'tsconfig.*.json');
+  const dirty = git('status', '--porcelain', '--', 'src', 'test', 'config', 'deploy.mts', 'deploy-connection.mts', 'build.mts', 'package.json', 'package-lock.json', 'tsconfig.*.json');
   if (dirty) out.push(`uncommitted changes: ${dirty.split('\n').map((l) => l.slice(3)).join(', ')}: commit them first`);
   let upstream = '';
   try {
@@ -139,41 +140,6 @@ export function planResources(cards: BuiltCard[], resources: Resource[]) {
 }
 
 /** A small client for HA's WebSocket API: send(msg) resolves with the result, or rejects with HA's error. */
-interface Connection {
-  send(message: Record<string, unknown>): Promise<unknown>;
-  close(): void;
-}
-
-function connect(url: string, token: string): Promise<Connection> {
-  return new Promise((resolve, reject) => {
-    const ws = new WebSocket(`${url.replace(/^http/, 'ws')}/api/websocket`);
-    let id = 0;
-    const waiting = new Map<number, { res(value: unknown): void; rej(reason: Error): void }>();
-    const send: Connection['send'] = (msg) =>
-      new Promise((res, rej) => {
-        const n = ++id;
-        waiting.set(n, { res, rej });
-        ws.send(JSON.stringify({ id: n, ...msg }));
-      });
-    ws.onerror = () => reject(new Error(`can't reach ${url}`));
-    ws.onmessage = (ev) => {
-      if (typeof ev.data !== 'string') return;
-      const msg: unknown = JSON.parse(ev.data);
-      if (!record(msg)) return;
-      if (msg.type === 'auth_required') ws.send(JSON.stringify({ type: 'auth', access_token: token }));
-      else if (msg.type === 'auth_invalid') reject(new Error('HA refused the token (HA_TOKEN)'));
-      else if (msg.type === 'auth_ok') resolve({ send, close: () => ws.close() });
-      else if (msg.type === 'result' && typeof msg.id === 'number') {
-        const w = waiting.get(msg.id);
-        if (!w) return;
-        waiting.delete(msg.id);
-        if (msg.success) w.res(msg.result);
-        else w.rej(new Error(String((record(msg.error) && msg.error.message) || 'failed')));
-      }
-    };
-  });
-}
-
 /** This build's shared chunks: their file names in dist/chunks. */
 export const builtChunks = () => (existsSync('dist/chunks') ? readdirSync('dist/chunks').filter((f) => f.endsWith('.js')) : []);
 

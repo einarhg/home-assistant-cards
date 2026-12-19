@@ -8,11 +8,12 @@ import { laundryCss, laundryGrid, laundryLayout } from './styles.ts';
 
 // A standalone host for the map popup. It never mounts an Overview dashboard.
 class LaundryPanel extends BaseCard<LaundryConfig> {
-  declare timer: ReturnType<typeof setInterval> | undefined;
-  declare body: string;
+  protected override get defaults() { return { washer: washerDefaults }; }
+  timer: ReturnType<typeof setInterval> | undefined;
+  body = '';
 
   laundry = new Laundry(this);
-  static styles = pageCss({ controls: 'button,select', portraitAt: null }) + animationsCss + cardCss() +
+  static override styles = pageCss({ controls: 'button,select', portraitAt: null }) + animationsCss + cardCss() +
     labelCss + textCss + pillCss + roundButtonCss + barCss + selectCss + laundryGrid + laundryLayout + laundryCss + `
     @media (max-width:980px),(orientation:portrait){${portraitUnitCss}}
     :host{min-height:0;height:auto;background:transparent;overflow:visible}
@@ -27,20 +28,20 @@ class LaundryPanel extends BaseCard<LaundryConfig> {
     this.laundry.reset();
   }
 
-  shouldUpdate() {
+  override shouldUpdate() {
     return this.shadowRoot.activeElement?.tagName !== 'SELECT';
   }
 
-  signature() {
+  override signature() {
     this.body = this.laundry.render();
     return this.body;
   }
 
-  render() {
+  override render() {
     return `<div class="card">${this.body}</div>`;
   }
 
-  onAction(d: DOMStringMap) {
+  override onAction(d: DOMStringMap) {
     if (d.a === 'info' && d.e) openMoreInfo(this, d.e);
     else this.laundry.action(d);
   }
@@ -53,9 +54,9 @@ declare global {
 }
 
 export function createLaundryPanel({ washer, washer_left, laundry }: {
-  washer?: string;
-  washer_left?: string;
-  laundry?: string;
+  washer?: string | undefined;
+  washer_left?: string | undefined;
+  laundry?: string | undefined;
 }) {
   const tag = 'dashboard-laundry-panel';
   if (!customElements.get(tag)) customElements.define(tag, LaundryPanel);

@@ -29,10 +29,10 @@ export interface RoomFixture {
 }
 
 export class PlanModel {
-  declare hass: MapHass | undefined;
-  declare config: MapConfig;
-  declare portrait: boolean | null;
-  declare room: number | null;
+  hass: MapHass | undefined;
+  config: MapConfig;
+  portrait: boolean | null;
+  room: number | null;
 
   constructor(hass: MapHass | undefined, config: MapConfig, portrait: boolean | null, room: number | null) {
     this.hass = hass;

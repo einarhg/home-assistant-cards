@@ -20,7 +20,7 @@ test('a steady, ordinary bathroom has no steam', () => {
 test('a rapid rise starts the steam long before the bathroom is far over the rest of the home', () => {
   const k = run([[0, 40], [2, 42], [4, 46]]); // 6 points in 4 minutes, only 9 over the rest
   assert.deepEqual(k.slice(0, 2), [0, 0]);
-  assert.ok(k[2] > 0, 'steam once it rises fast');
+  assert.ok(k[2]! > 0, 'steam once it rises fast');
 });
 
 test('a slow climb over an hour is not a shower until it is far over the rest of the home', () => {
@@ -30,14 +30,14 @@ test('a slow climb over an hour is not a shower until it is far over the rest of
     steam,
   );
   assert.ok(k.slice(0, 11).every((v) => v === 0), 'no steam while it creeps up');
-  assert.ok(k[12] > 0, 'steam at 58, 21 over the rest: the old absolute check still works');
+  assert.ok(k[12]! > 0, 'steam at 58, 21 over the rest: the old absolute check still works');
 });
 
 test('the steam thickens with the humidity and ends on a rapid fall that lasts a minute, even while still humid', () => {
   const k = run([[0, 40], [3, 55], [6, 70], [9, 80], [12, 79], [14, 72], [15, 71]]);
-  assert.ok(k[1] > 0 && k[2] > k[1] && k[3] >= k[2], 'thicker as it climbs');
-  assert.ok(k[4] > 0, 'a small dip keeps it on');
-  assert.ok(k[5] > 0, 'a 7-point fall has only just begun');
+  assert.ok(k[1]! > 0 && k[2]! > k[1]! && k[3]! >= k[2]!, 'thicker as it climbs');
+  assert.ok(k[4]! > 0, 'a small dip keeps it on');
+  assert.ok(k[5]! > 0, 'a 7-point fall has only just begun');
   assert.equal(k[6], 0, 'still down a minute later: it ends, at 34 over the rest');
 });
 
@@ -61,7 +61,7 @@ test('after a rapid fall it stays off while the bathroom dries, and a new rise s
   assert.equal(steam.on, false);
   const k = run([[20, 66], [30, 63], [40, 64]], steam); // still 26–29 over, drying slowly
   assert.deepEqual(k, [0, 0, 0], 'being far over alone does not restart it');
-  assert.ok(run([[42, 72]], steam)[0] > 0, 'a new rapid rise does');
+  assert.ok(run([[42, 72]], steam)[0]! > 0, 'a new rapid rise does');
 });
 
 test('it ends once the bathroom is back near the rest of the home, without a rapid fall', () => {

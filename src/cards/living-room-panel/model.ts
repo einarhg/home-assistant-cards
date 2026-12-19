@@ -22,7 +22,7 @@ import { weatherIcon } from '../../shared/weather.ts';
 type LivingStates = PlayerHass & { locale?: { language?: string } };
 interface ChipAction {
   act: string;
-  ent?: string;
+  ent?: string | undefined;
   path?: string;
 }
 interface HeaderChip {

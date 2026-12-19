@@ -10,13 +10,13 @@ import type { HomeMap } from './card.ts';
 import type { MapHass } from './model.ts';
 
 export class MusicPart {
-  declare card: HomeMap;
-  declare library: ReturnType<typeof openLibrary> | null;
-  declare isOpen: boolean;
-  declare volumeDrag: boolean;
-  declare picked: string | null;
-  declare pending: { id: string; until: number } | null;
-  declare rendered: string | null | undefined;
+  card: HomeMap;
+  library: ReturnType<typeof openLibrary> | null;
+  isOpen: boolean;
+  volumeDrag: boolean;
+  picked: string | null;
+  pending: { id: string; until: number } | null;
+  rendered: string | null | undefined;
 
   constructor(card: HomeMap) {
     this.card = card;

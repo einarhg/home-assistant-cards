@@ -9,10 +9,10 @@
 //   config.ts    default entities
 //   index.ts     this file: the card element, its sections, and what each control does
 //
-// It uses BaseCard for clicks on data-a controls, service calls and the toast, but draws
+// It uses SectionCard for clicks on data-a controls, service calls and the toast, but draws
 // section by section instead of redrawing the whole card.
 
-import { BaseCard, defineCard } from '../../shared/base-card.ts';
+import { SectionCard, defineCard } from '../../shared/base-card.ts';
 import { ThermostatTargets, dragDial } from '../../shared/dial.ts';
 import { attrOf, navigate, openMoreInfo } from '../../shared/ha.ts';
 import type { HassServices } from '../../shared/ha.ts';
@@ -35,26 +35,26 @@ import type { ForecastHass } from '../../shared/weather.ts';
 interface OverviewHass extends PlayerHass, HassServices, HassWebSocket, ForecastHass {
   locale?: { language?: string };
 }
-type OverviewOverrides = Omit<Partial<OverviewConfig>, 'washer'> & { washer?: Partial<OverviewConfig['washer']> };
+type OverviewOverrides = Omit<Partial<OverviewConfig>, 'washer'> & { washer?: OverviewConfig['washer'] | Partial<OverviewConfig['washer']> };
 
-export class OverviewPanel extends BaseCard<OverviewConfig, OverviewHass> {
+export class OverviewPanel extends SectionCard<OverviewConfig, OverviewHass> {
   vacuumControl = new VacuumControl(this);
 
-  declare sigs: Record<string, string | null | undefined>;
-  declare targets: ThermostatTargets;
-  declare laundry: Laundry;
-  declare feed: ForecastFeed;
-  declare history: HistoryRequest;
-  declare built: boolean;
-  declare library: ReturnType<typeof openLibrary> | null | undefined;
-  declare _clockTimer: ReturnType<typeof setInterval> | undefined;
-  declare _historyTimer: ReturnType<typeof setInterval> | undefined;
-  declare _musicTimer: ReturnType<typeof setInterval> | undefined;
-  declare _historyLoaded: boolean | undefined;
-  declare tempHistory: HistoryResult | null | undefined;
-  declare volumeDragging: boolean | undefined;
-  declare dragging: boolean | undefined;
-  declare phase: ReturnType<typeof skyPhase> | undefined;
+  sigs: Record<string, string | null | undefined>;
+  targets: ThermostatTargets;
+  laundry: Laundry;
+  feed: ForecastFeed;
+  history: HistoryRequest;
+  built: boolean;
+  library: ReturnType<typeof openLibrary> | null | undefined;
+  _clockTimer: ReturnType<typeof setInterval> | undefined;
+  _historyTimer: ReturnType<typeof setInterval> | undefined;
+  _musicTimer: ReturnType<typeof setInterval> | undefined;
+  _historyLoaded: boolean | undefined;
+  tempHistory: HistoryResult | null | undefined;
+  volumeDragging: boolean | undefined;
+  dragging: boolean | undefined;
+  phase: ReturnType<typeof skyPhase> | undefined;
 
   constructor() {
     super();
@@ -66,20 +66,21 @@ export class OverviewPanel extends BaseCard<OverviewConfig, OverviewHass> {
     this.built = false;
   }
 
+  protected override get defaults() { return OverviewPanel.defaults; }
   static defaults = DEFAULTS;
 
-  setConfig(config?: OverviewOverrides | null) {
+  override setConfig(config?: OverviewOverrides | null) {
     this.sigs = {};
     this.library?.close();
     this._resetData();
     super.setConfig({ ...config, washer: { ...DEFAULTS.washer, ...config?.washer } });
   }
 
-  getCardSize() {
+  override getCardSize() {
     return 20;
   }
 
-  update(hass: OverviewHass | undefined) {
+  override update(hass: OverviewHass | undefined) {
     this._subscribe();
     this.refresh();
     if (this.library) this.library.setHass(hass);
@@ -203,7 +204,7 @@ export class OverviewPanel extends BaseCard<OverviewConfig, OverviewHass> {
     }
   }
 
-  onAction(d: DOMStringMap) {
+  override onAction(d: DOMStringMap) {
     const c = this.config;
     switch (d.a) {
       case 'info':

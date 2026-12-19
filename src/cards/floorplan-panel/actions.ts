@@ -20,7 +20,8 @@ export function wireActions(card: HomeMap) {
   });
   bindHold(root, '[data-fx]', (el) => {
     const fixture = card.model.fixtureByKey(el.dataset.fx);
-    if (fixture) openMoreInfo(card, card.model.lightTarget(fixture.f)[0]);
+    const id = fixture && card.model.lightTarget(fixture.f)[0];
+    if (id) openMoreInfo(card, id);
   });
   root.addEventListener('pointerdown', (ev) => {
     if (!(ev instanceof PointerEvent) || !(ev.target instanceof Element)) return;
@@ -52,7 +53,7 @@ export function wireActions(card: HomeMap) {
       else if (x?.more) openMoreInfo(card, x.more);
     },
     more(el, id) {
-      if (!el.classList.contains('lk') || id !== card.config.lock) return openMoreInfo(card, id);
+      if (!el.classList.contains('lk') || id !== card.config.lock) { openMoreInfo(card, id); return; }
       const locked = stateOf(card.hass, id) === 'locked';
       card.report(card.call('lock', locked ? 'unlock' : 'lock', { entity_id: id }), locked ? 'Unlocking the front door' : 'Locking the front door');
     },
@@ -88,7 +89,7 @@ export function wireActions(card: HomeMap) {
     roff: (_el, ri) => card.side.roomOff(+ri),
     rfx: (_el, key) => {
       const [room, fixture] = key.split(':').map(Number);
-      card.side.toggleFixture(room, fixture);
+      if (room != null && fixture != null && Number.isInteger(room) && Number.isInteger(fixture)) card.side.toggleFixture(room, fixture);
     },
   };
   const keys = Object.keys(actions);
@@ -101,6 +102,6 @@ export function wireActions(card: HomeMap) {
     if (!(el instanceof HTMLElement || el instanceof SVGElement)) return;
     ev.stopPropagation();
     const key = keys.find((k) => el.hasAttribute('data-' + k));
-    if (key) actions[key](el, el.dataset[key] ?? '');
+    if (key) actions[key]?.(el, el.dataset[key] ?? '');
   });
 }

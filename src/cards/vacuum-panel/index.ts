@@ -25,14 +25,15 @@ interface VacuumHass extends HassStates, HassServices {
 }
 
 class VacuumPanel extends BaseCard<VacuumConfig, VacuumHass> {
-  declare pending: Pending;
-  declare confirm: ConfirmTap;
-  declare _mapSrc: string | undefined;
+  pending: Pending;
+  confirm: ConfirmTap;
+  _mapSrc: string | undefined;
 
   vacuumControl = new VacuumControl(this);
 
+  protected override get defaults() { return VacuumPanel.defaults; }
   static defaults = DEFAULTS;
-  static styles = styles;
+  static override styles = styles;
 
   constructor() {
     super();
@@ -40,7 +41,7 @@ class VacuumPanel extends BaseCard<VacuumConfig, VacuumHass> {
     this.confirm = new ConfirmTap(() => this.redraw()); // Reset on a maintenance part needs two taps
   }
 
-  getCardSize() {
+  override getCardSize() {
     return 12;
   }
 
@@ -57,7 +58,7 @@ class VacuumPanel extends BaseCard<VacuumConfig, VacuumHass> {
     return ids;
   }
 
-  signature(hass: VacuumHass | undefined) {
+  override signature(hass: VacuumHass | undefined) {
     const c = this.config;
     this.pending.settle(hass);
     return [
@@ -70,7 +71,7 @@ class VacuumPanel extends BaseCard<VacuumConfig, VacuumHass> {
     ].join('|');
   }
 
-  render() {
+  override render() {
     if (!this.config.vacuum) return '<div>No vacuum configured</div>';
     const hass = this.hass;
     const c = this.config;
@@ -95,7 +96,7 @@ class VacuumPanel extends BaseCard<VacuumConfig, VacuumHass> {
     });
   }
 
-  afterRender() {
+  override afterRender() {
     const img = this.shadowRoot.querySelector<HTMLImageElement>('.map img');
     if (img)
       img.addEventListener('error', () => {
@@ -104,7 +105,7 @@ class VacuumPanel extends BaseCard<VacuumConfig, VacuumHass> {
   }
 
   /** A new map picture doesn't redraw the page: it is loaded first, then swapped in without a flicker. */
-  quietUpdate() {
+  override quietUpdate() {
     const url = this._mapUrl();
     if (!url || url === this._mapSrc) return;
     const img = this.shadowRoot.querySelector<HTMLImageElement>('.map img');
@@ -120,7 +121,7 @@ class VacuumPanel extends BaseCard<VacuumConfig, VacuumHass> {
     next.src = url;
   }
 
-  onAction(d: DOMStringMap) {
+  override onAction(d: DOMStringMap) {
     const c = this.config;
     const vacuum = c.vacuum;
     switch (d.a) {
@@ -176,6 +177,7 @@ class VacuumPanel extends BaseCard<VacuumConfig, VacuumHass> {
   _resetPart(reset: string) {
     if (/^miot:/.test(reset)) {
       const [, siid, aiid] = reset.split(':');
+      if (!siid || !aiid) return Promise.resolve(false);
       return this.call('xiaomi_miot', 'call_action', { entity_id: this.config.vacuum, siid: +siid, aiid: +aiid, params: [] });
     } else return this.call('button', 'press', { entity_id: reset });
   }

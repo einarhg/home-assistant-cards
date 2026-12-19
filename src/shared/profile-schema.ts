@@ -13,10 +13,12 @@ const record = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 function shape<S extends Shape>(fields: S): Validator<Output<S>> {
-  return (value): value is Output<S> => record(value) && Object.entries(fields).every(([key, field]) => {
-    if (typeof field === 'function') return field(value[key]);
-    return value[key] === undefined || field.optional(value[key]);
-  });
+  return (value): value is Output<S> => record(value) &&
+    Object.keys(value).every((key) => Object.prototype.hasOwnProperty.call(fields, key)) &&
+    Object.entries(fields).every(([key, field]) => {
+      if (typeof field === 'function') return field(value[key]);
+      return value[key] === undefined || field.optional(value[key]);
+    });
 }
 
 const optional = <T>(validate: Validator<T>) => ({ optional: validate });

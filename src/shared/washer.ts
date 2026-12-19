@@ -46,7 +46,7 @@ export function programName(p: unknown) {
   const code = programCode(p);
   if (PROGRAM_NAMES[code]) return PROGRAM_NAMES[code];
   const parts = code.split('_');
-  return cap(parts[parts.length - 1].replace(/(\d+)/g, ' $1').trim());
+  return cap(parts[parts.length - 1]!.replace(/(\d+)/g, ' $1').trim());
 }
 
 const TEMP_NAMES: Record<string, string | undefined> = { cold: 'Cold', ulcold: 'Cold', ulwarm: 'Warm', ulhot: 'Hot', ulextrahot: 'Extra hot', auto: 'Auto', max: 'Max' };
@@ -68,7 +68,9 @@ export function spinName(v: unknown) {
 
 /** The operation state as a short code: "run", "pause", "finished", "delayedstart", "actionrequired", "error", … */
 type States = HassStates | undefined;
-type WasherStateIds = Pick<NonNullable<typeof profile.devices.washer>, 'op' | 'power' | 'powerSwitch' | 'finished' | 'progress'>;
+type WasherStateIds = {
+  [K in 'op' | 'power' | 'powerSwitch' | 'finished' | 'progress']?: string | undefined;
+};
 
 export const opCode = (hass: States, id?: string) =>
   String(stateOf(hass, id))
@@ -128,7 +130,7 @@ export function secondsLeft(hass: States, id?: string) {
   const unit = String((st.attributes && st.attributes.unit_of_measurement) || '').toLowerCase();
   let sec = NaN;
   const hms = /^(\d+):(\d{2})(?::(\d{2}))?$/.exec(v);
-  if (hms) sec = 3600 * +hms[1] + 60 * +hms[2] + +(hms[3] || 0);
+  if (hms) sec = 3600 * Number(hms[1]) + 60 * Number(hms[2]) + +(hms[3] || 0);
   else if (/^-?\d+(\.\d+)?$/.test(v)) sec = parseFloat(v) * (unit === 'h' ? 3600 : unit === 'min' ? 60 : unit === 'd' ? 86400 : unit === 'ms' ? 0.001 : 1);
   else {
     const t = Date.parse(v);

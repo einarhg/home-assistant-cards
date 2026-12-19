@@ -13,7 +13,7 @@ import { atDock, toPlan } from './vacuum.ts';
 
 interface RobotHost {
   config: MapConfig;
-  hass?: HassStates & Partial<HassWebSocket>;
+  hass?: (HassStates & Partial<HassWebSocket>) | undefined;
   shadowRoot: Pick<ShadowRoot, 'getElementById' | 'querySelector'>;
   model: Pick<PlanModel, 'planPercent'>;
   portrait: boolean | null;
@@ -22,19 +22,18 @@ interface RobotHost {
 type TrackPoint = [time: number, position: Point | null];
 
 export class RobotPart {
-  declare card: RobotHost;
-  declare history: HistoryRequest;
-  declare point: Point | null;
-  declare track: TrackPoint[];
-  declare trackKey: string | null;
-  declare loadedAt: number | null;
-  declare dock: string | null;
+  card: RobotHost;
+  history: HistoryRequest;
+  point: Point | null = null;
+  track: TrackPoint[] = [];
+  trackKey: string | null = null;
+  loadedAt: number | null = null;
+  dock: string | null = null;
   rendered = new WeakMap<SVGElement, string>();
 
   constructor(card: RobotHost) {
     this.card = card;
     this.history = new HistoryRequest();
-    this.reset();
   }
 
   reset() {
@@ -175,8 +174,8 @@ export class RobotPart {
     if (dot) {
       const n = run.length;
       if (pt && n > 1) {
-        const s0 = run[n - 2];
-        const s1 = run[n - 1];
+        const s0 = run[n - 2]!;
+        const s1 = run[n - 1]!;
         let dx = s1[0] - s0[0];
         let dy = s1[1] - s0[1];
         if (Math.hypot(dx, dy) > 4) {

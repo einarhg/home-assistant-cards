@@ -88,7 +88,7 @@ const ROOM_NAMES = { living_room: 'Living room', kitchen: 'Kitchen', bedroom: 'B
 const scenes: TestStates = {};
 SCENES.forEach(([room, list]) => {
   list.forEach((x) => {
-    const [name, slug] = x.split(':');
+    const [name = '', slug] = x.split(':');
     scenes[`scene.demo_${room}_${slug || name.toLowerCase().replace(/ /g, '_')}`] = s('2026-12-16T20:00:00+00:00', { friendly_name: `${ROOM_NAMES[room]} ${name}` });
   });
   scenes[`scene.demo_${room}_off`] = s('2026-12-16T23:10:00+00:00', { friendly_name: `${ROOM_NAMES[room]} off` });

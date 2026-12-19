@@ -25,10 +25,10 @@ interface FancyHass extends PlayerHass, HassServices {
   locale?: { language?: string };
 }
 
-export class FancyCard<C extends object> extends BaseCard<C, FancyHass> {
-  static actionKey = 'act';
+export abstract class FancyCard<C extends object> extends BaseCard<C, FancyHass> {
+  static override actionKey = 'act';
 
-  getCardSize() {
+  override getCardSize() {
     return 4;
   }
 }

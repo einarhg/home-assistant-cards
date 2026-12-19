@@ -86,7 +86,7 @@ export function roomHtml(hass: HassStates, room: LightRoom, i: number, x: RoomVi
 const whiteColor = (kelvin: number) => {
   const f = clamp((kelvin - 2e3) / 4500, 0, 1);
   const cool = [214, 230, 255];
-  return `rgb(${[255, 166, 87].map((v, k) => Math.round(v + (cool[k] - v) * f)).join(',')})`;
+  return `rgb(${[255, 166, 87].map((v, k) => Math.round(v + ((cool[k] ?? v) - v) * f)).join(',')})`;
 };
 
 /** The adjust sheet for a light or group: power, brightness, warmth, colour, effect. Tap outside to close. */

@@ -25,7 +25,7 @@ const HASS = { ws: { 'history/history_during_period': HISTORY } };
 const PLAYER = 'media_player.demo_lounge_audio';
 const playing = (state: string, extra: Record<string, unknown> = {}) => ({
   [PLAYER]: s(state, {
-    ...base[PLAYER].attributes,
+    ...base[PLAYER]!.attributes,
     media_duration: 212,
     media_position: 61,
     media_position_updated_at: '2026-12-17T00:44:30+00:00',
@@ -79,8 +79,8 @@ export default {
         ...sky(20),
         ...washer('Finished'),
         'input_boolean.demo_laundry_waiting': s('on', { friendly_name: 'Laundry waiting' }),
-        'light.demo_living_room': s('off', { friendly_name: 'Living room', entity_id: base['light.demo_living_room'].attributes.entity_id }),
-        'climate.demo_living_room_thermostat': s('off', { ...base['climate.demo_living_room_thermostat'].attributes, hvac_action: 'off' }),
+        'light.demo_living_room': s('off', { friendly_name: 'Living room', entity_id: base['light.demo_living_room']!.attributes.entity_id }),
+        'climate.demo_living_room_thermostat': s('off', { ...base['climate.demo_living_room_thermostat']!.attributes, hvac_action: 'off' }),
         'lock.demo_front': s('jammed'),
         [`sensor.${V}status`]: s('washing'),
       }),
@@ -95,7 +95,7 @@ export default {
         ...washer('Finished'),
         'lock.demo_front': s('locking'),
         ...playing('paused'),
-        'light.demo_living_room': s('on', { ...base['light.demo_living_room'].attributes, brightness: 40, rgb_color: [120, 80, 255] }),
+        'light.demo_living_room': s('on', { ...base['light.demo_living_room']!.attributes, brightness: 40, rgb_color: [120, 80, 255] }),
       }),
       hass: HASS,
     },

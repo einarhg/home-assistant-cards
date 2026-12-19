@@ -137,6 +137,7 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
             card.hass = window.makeHass(states);
             return ['#s-security', '#s-health'].map((s) => window.testElement(root, s, HTMLElement).innerText);
           }, state);
+          assert.ok(security != null && health != null);
           assert.doesNotMatch(security, /Closed|Clear|Tap to unlock/i);
           assert.match(security, /Offline\s*Front door/i);
           assert.match(security, /Offline\s*Smoke/i);

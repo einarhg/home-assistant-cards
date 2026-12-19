@@ -10,11 +10,11 @@ import { lightsCardHtml, vacuumCardHtml, weatherCardHtml } from './rail.ts';
 import type { HomeMap } from './card.ts';
 
 export class SidePart {
-  declare card: HomeMap;
-  declare progressTimer: ReturnType<typeof setInterval> | null;
-  declare rowDragging: boolean;
-  declare rowLevel: { ri: number; p: number } | null;
-  declare rowLevelTimer: ReturnType<typeof setTimeout> | null;
+  card: HomeMap;
+  progressTimer: ReturnType<typeof setInterval> | null;
+  rowDragging: boolean;
+  rowLevel: { ri: number; p: number } | null;
+  rowLevelTimer: ReturnType<typeof setTimeout> | null;
   rendered = new WeakMap<HTMLElement, string>();
 
   constructor(card: HomeMap) {

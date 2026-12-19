@@ -10,22 +10,23 @@ import { FancyCard } from './base.ts';
 class VacuumCard extends FancyCard<typeof VacuumCard.defaults> {
   vacuumControl = new VacuumControl(this);
 
+  protected override get defaults() { return VacuumCard.defaults; }
   static defaults = { name: 'Robot vacuum', ...VACUUM, map_path: MAP_PAGE };
 
   getGridOptions() {
     return { columns: 12, rows: 3, min_rows: 2 };
   }
 
-  getCardSize() {
+  override getCardSize() {
     return 3;
   }
 
-  signature(hass: typeof this._hass) {
+  override signature(hass: typeof this._hass) {
     const c = this.config;
     return [c.vacuum, c.status, c.battery, c.area, c.time].map((id) => stateOf(hass, id)).join('|') + '|' + (this.vacuumControl.busy || '');
   }
 
-  onAction(d: DOMStringMap) {
+  override onAction(d: DOMStringMap) {
     const c = this.config;
     if (d.act === 'go') {
       this.vacuumControl.toggle();
@@ -33,7 +34,7 @@ class VacuumCard extends FancyCard<typeof VacuumCard.defaults> {
     else if (d.act === 'info' && c.vacuum) openMoreInfo(this, c.vacuum);
   }
 
-  render() {
+  override render(): string | void {
     if (!this.config.vacuum) return '<div>No vacuum configured</div>';
     const hass = this._hass;
     const c = this.config;

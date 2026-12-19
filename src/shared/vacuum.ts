@@ -50,7 +50,7 @@ const commands = {
 export type VacuumAction = keyof typeof commands;
 
 interface VacuumHost {
-  config: { vacuum?: string; vacuum_status?: string; status?: string };
+  config: { vacuum?: string | undefined; vacuum_status?: string | undefined; status?: string | undefined };
   hass: HassStates | undefined;
   isConnected: boolean;
   redraw(): void;
@@ -58,23 +58,23 @@ interface VacuumHost {
 }
 
 interface VacuumOptions {
-  area?: string;
+  area?: string | undefined;
   room?: string | number;
-  button?: string;
+  button?: string | undefined;
 }
 
 /** A short pending status while the robot responds. Room and area starts keep their HA targets. */
 export class VacuumControl {
-  declare card: VacuumHost;
-  declare busy: string;
-  declare timer: ReturnType<typeof setTimeout> | undefined;
+  card: VacuumHost;
+  busy: string;
+  timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(card: VacuumHost) {
     this.card = card;
     this.busy = '';
   }
 
-  toggle(area?: string) {
+  toggle(area?: string | undefined) {
     const { config: c, hass } = this.card;
     const home = isCleaning(hass, c.vacuum, c.vacuum_status ?? c.status);
     return this.run(home ? 'home' : 'go', { area });

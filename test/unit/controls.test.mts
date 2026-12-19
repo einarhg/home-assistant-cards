@@ -72,15 +72,15 @@ test('dial and buttons respect the thermostat range and step', () => {
 
 test('temperature and humidity fall back independently, preserving real zeroes', () => {
   const room = profile.rooms.office;
-  assert.ok(room.climate && room.temp && room.humidity);
+  assert.ok(room && room.climate && room.temp && room.humidity);
   const states = {
     [room.climate]: { state: 'heat', attributes: { current_temperature: 22, current_humidity: 42 } },
     [room.temp]: { state: '0' },
     [room.humidity]: { state: 'unknown' },
   };
   assert.deepEqual(roomReadings({ states }, room), { temp: 0, humidity: 42 });
-  states[room.temp].state = 'unavailable';
-  states[room.humidity].state = '39';
+  states[room.temp]!.state = 'unavailable';
+  states[room.humidity]!.state = '39';
   assert.deepEqual(roomReadings({ states }, room), { temp: 22, humidity: 39 });
   assert.deepEqual(roomReadings({}, room), { temp: null, humidity: null });
 });

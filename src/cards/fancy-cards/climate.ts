@@ -13,7 +13,8 @@ const TO = 120;
 const angleOf = (t: number) => dialAngle(t, TO);
 
 class ClimateCard extends FancyCard<typeof ClimateCard.defaults> {
-  declare dragging: boolean | undefined;
+  dragging: boolean | undefined;
+  protected override get defaults() { return ClimateCard.defaults; }
   static defaults = { rooms: THERMOSTATS };
 
   getGridOptions() {
@@ -22,11 +23,11 @@ class ClimateCard extends FancyCard<typeof ClimateCard.defaults> {
 
   targets = new ThermostatTargets(this);
 
-  shouldUpdate() {
+  override shouldUpdate() {
     return !this.dragging;
   }
 
-  signature(hass: typeof this._hass) {
+  override signature(hass: typeof this._hass) {
     return this.sigOf(
       hass,
       (this.config.rooms || []).map((r) => r.entity),
@@ -34,11 +35,11 @@ class ClimateCard extends FancyCard<typeof ClimateCard.defaults> {
   }
 
   /** − and +: one step down or up. */
-  onAction(d: DOMStringMap) {
+  override onAction(d: DOMStringMap) {
     if (d.ent) this.targets.step(d.ent, Number(d.delta));
   }
 
-  render() {
+  override render() {
     const hass = this._hass;
     const cells = (this.config.rooms || []).map((room) => dial(readThermostat(hass, room.entity, room.entity ? this.targets.get(room.entity) : null), room)).join('');
     this.shadowRoot.innerHTML = `<style>${fancyCss}

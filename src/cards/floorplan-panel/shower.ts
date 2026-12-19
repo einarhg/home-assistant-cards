@@ -16,10 +16,10 @@ export const END_OVER = 10; // back within this of the other rooms (and not risi
 const FULL_OVER = 45; // points over at which the steam is at its thickest
 
 export class ShowerSteam {
-  declare samples: [time: number, humidity: number][];
-  declare on: boolean;
-  declare fell: boolean;
-  declare deadline: number | null;
+  samples: [time: number, humidity: number][];
+  on: boolean;
+  fell: boolean;
+  deadline: number | null = null;
 
   constructor() {
     this.samples = []; // [time ms, humidity], oldest first, the last WINDOW of them
@@ -35,10 +35,10 @@ export class ShowerSteam {
     if (same) same[1] = v;
     else {
       s.push([t, v]);
-      if (s.length > 1 && t < s[s.length - 2][0]) s.sort((a, b) => a[0] - b[0]);
+      if (s.length > 1 && t < s[s.length - 2]![0]) s.sort((a, b) => a[0] - b[0]);
     }
-    const newest = s[s.length - 1][0];
-    while (s.length && s[0][0] < newest - WINDOW) s.shift();
+    const newest = s[s.length - 1]![0];
+    while (s.length && s[0]![0] < newest - WINDOW) s.shift();
   }
 
   /**
@@ -48,7 +48,7 @@ export class ShowerSteam {
   trend() {
     const s = this.samples;
     if (!s.length) return { rise: 0, fall: 0, since: null };
-    const now = s[s.length - 1][1];
+    const now = s[s.length - 1]![1];
     let lo = now;
     let hi = now;
     for (const [, v] of s) {
@@ -56,7 +56,7 @@ export class ShowerSteam {
       hi = Math.max(hi, v);
     }
     let since: number | null = null;
-    for (let i = s.length - 1; i >= 0 && s[i][1] <= hi - JUMP; i--) since = s[i][0];
+    for (let i = s.length - 1; i >= 0 && s[i]![1] <= hi - JUMP; i--) since = s[i]![0];
     return { rise: now - lo, fall: hi - now, since };
   }
 

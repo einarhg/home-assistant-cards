@@ -57,7 +57,7 @@ try {
     assert.deepEqual(result.calls, []);
     if (tag === 'floorplan-panel') {
       assert.equal(result.rooms, Object.keys(plan.rooms).length);
-      for (const key of Object.keys(plan.rooms)) assert.ok(result.labels.some((name) => name.includes(rooms[key].name)), key);
+      for (const key of Object.keys(plan.rooms)) assert.ok(result.labels.some((name) => name.includes(rooms[key]!.name)), key);
     }
     if (tag === 'overview-panel') {
       for (const [key, visible] of Object.entries(result.sections)) assert.equal(visible, home.features[key], key);

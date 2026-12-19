@@ -6,7 +6,7 @@ import { playPosition, rememberSeek, trackTime } from './model.ts';
 
 type Call = (domain: string, service: string, data: ServiceData) => unknown;
 interface PlayerContext {
-  hass?: HassStates;
+  hass?: HassStates | undefined;
   call: Call;
   card: EventTarget;
   library(id: string): void;

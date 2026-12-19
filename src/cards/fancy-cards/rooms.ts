@@ -8,13 +8,14 @@ import { esc } from '../../shared/text.ts';
 import { FancyCard, fancyCss } from './base.ts';
 
 class RoomsCard extends FancyCard<typeof RoomsCard.defaults> {
+  protected override get defaults() { return RoomsCard.defaults; }
   static defaults = { rooms: ROOMS };
 
   getGridOptions() {
     return { columns: 24, rows: 5, min_rows: 3 };
   }
 
-  signature(hass: typeof this._hass) {
+  override signature(hass: typeof this._hass) {
     const ids: string[] = [];
     (this.config.rooms || []).forEach((room) => {
       [room.light, room.temp, room.humidity, room.climate].forEach((id) => {
@@ -26,11 +27,11 @@ class RoomsCard extends FancyCard<typeof RoomsCard.defaults> {
     return this.sigOf(hass, ids);
   }
 
-  onAction(d: DOMStringMap) {
+  override onAction(d: DOMStringMap) {
     this.call('light', 'toggle', { entity_id: d.ent });
   }
 
-  render() {
+  override render() {
     const hass = this._hass;
     const tiles = (this.config.rooms || []).map((room) => tile(room, readRoom(hass, room))).join('');
     this.shadowRoot.innerHTML = `<style>${fancyCss}

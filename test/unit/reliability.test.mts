@@ -12,7 +12,7 @@ const config = { outside_temp: 'temp', outside_hum: 'hum', weather: 'weather' };
 test('balcony values expire independently and an unchanged fresh report restores the temperature', (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 11, 18) });
   const temp: HassState = { state: '-2', last_updated: new Date().toISOString() };
-  const hum: HassState = { state: '58', last_changed: temp.last_updated };
+  const hum: HassState = { state: '58', last_changed: temp.last_updated! };
   const weather = { state: 'cloudy', attributes: { temperature: 4, humidity: 81 } };
   const read = () => outsideReading({ states: { temp, hum, weather } }, config);
   t.mock.timers.tick(6 * 3600_000);

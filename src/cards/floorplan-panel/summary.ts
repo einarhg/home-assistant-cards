@@ -20,7 +20,7 @@ import { vacuumBusy } from '../../shared/vacuum.ts';
 export interface Alert {
   sev: number;
   t: string;
-  more?: string;
+  more?: string | undefined;
   room?: number;
   wash?: boolean;
 }
@@ -133,7 +133,7 @@ export function summaryLine(hass: HassStates | undefined, c: MapConfig, x: {
   // 1. problems
   const al = x.alerts;
   if (al.length) {
-    let t = al[0].t;
+    let t = al[0]!.t;
     if (/door open/i.test(t) && outside) t += `, ${outside} outside`;
     return say(`${t}${al.length > 1 ? ` (+${al.length - 1} more)` : ''}.`);
   }

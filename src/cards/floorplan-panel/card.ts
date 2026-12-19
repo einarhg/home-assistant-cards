@@ -36,22 +36,26 @@ import { CSS } from './styles.ts';
 export class HomeMap extends BaseCard<MapConfig, MapHass> {
   vacuumControl = new VacuumControl(this);
 
-  declare _built: boolean;
-  declare _wired: boolean | undefined;
-  declare room: number | null;
-  declare portrait: boolean | null;
-  declare model: PlanModel;
-  declare map: MapPart;
-  declare feed: ForecastFeed;
-  declare glow: GlowPart;
-  declare robot: RobotPart;
-  declare header: HeaderPart;
-  declare side: SidePart;
-  declare sheet: SheetPart;
-  declare music: MusicPart;
-  declare laundry: LaundryPart;
-  declare _resizer: ResizeObserver | undefined;
-  declare _clockTimer: ReturnType<typeof setInterval> | undefined;
+  _built: boolean;
+  _wired: boolean | undefined;
+  room: number | null;
+  portrait: boolean | null;
+  private currentModel: PlanModel | undefined;
+  get model() {
+    if (!this.currentModel) throw new Error('Map model is not ready');
+    return this.currentModel;
+  }
+  map: MapPart;
+  feed: ForecastFeed;
+  glow: GlowPart;
+  robot: RobotPart;
+  header: HeaderPart;
+  side: SidePart;
+  sheet: SheetPart;
+  music: MusicPart;
+  laundry: LaundryPart;
+  _resizer: ResizeObserver | undefined;
+  _clockTimer: ReturnType<typeof setInterval> | undefined;
 
   constructor() {
     super();
@@ -72,20 +76,21 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     this.laundry = new LaundryPart(this);
   }
 
+  protected override get defaults() { return HomeMap.defaults; }
   static defaults = DEFAULTS;
 
-  setConfig(config?: Partial<MapConfig> | null) {
+  override setConfig(config?: Partial<MapConfig> | null) {
     this._built = false;
     this.resetData();
     if (this.music.isOpen) this.music.open(false);
     this.music.pending = null;
     this.room = null;
     // Older YAML used "hum" for the map's humidity sensor.
-    const rooms = config?.rooms?.map((room) => ({ ...room, humidity: room.humidity ?? room.hum })) ?? DEFAULTS.rooms;
+    const rooms = config?.rooms?.map((room) => ({ ...room, ...(room.hum && !room.humidity ? { humidity: room.hum } : {}) })) ?? DEFAULTS.rooms;
     super.setConfig({ ...config, rooms });
   }
 
-  getCardSize() {
+  override getCardSize() {
     return 12;
   }
 
@@ -120,8 +125,8 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     if (this.laundry.panel) this.laundry.open(false);
   }
 
-  shouldUpdate(hass: MapHass | undefined) {
-    this.model = new PlanModel(hass, this.config, this.portrait, this.room);
+  override shouldUpdate(hass: MapHass | undefined) {
+    this.currentModel = new PlanModel(hass, this.config, this.portrait, this.room);
     this.laundry.setHass(hass);
     this.music.setHass(hass);
     if (!this._built || !this.shadowRoot.getElementById('stage')) this._build();
@@ -140,7 +145,7 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     this.refresh();
   }
 
-  signature() {
+  override signature() {
     return this.model.signature(this.music.speakers());
   }
 
@@ -193,7 +198,7 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
   }
 
   /** Draws everything from the current HA state, part by part. */
-  render() {
+  override render() {
     const sr = this.shadowRoot;
     const h = this._hass;
     const c = this.config;

@@ -80,7 +80,9 @@ Use Node 24 and the Chromium revision installed by Playwright. You can run each 
   mounted card. Snapshot updates cannot rewrite these assertions.
 - After `npm run test:behavior`, `node test/run.mts overview-panel` runs the browser checks and snapshots for one
   panel. A missing or changed baseline fails the run and produces a proposed `.new` file.
-  Only an explicit `--update` writes baselines.
+  Only an explicit `--update` writes baselines. The runner rejects duplicate scenario names,
+  orphaned snapshots and missing fixtures. When intentionally retiring a scenario, review and
+  remove its baseline and adjust the minimum in `test/coverage.mts` if necessary.
 
 The Dashboard tests workflow runs `npm ci` and the same full suite on GitHub for pull requests
 and pushes to main. Failed snapshot comparisons are available as artifacts for seven days.
@@ -93,6 +95,10 @@ package files. It also checks whether the branch is ahead of or behind its upstr
 `-- --force` overrides Git checks only. Every real deploy runs the same build and tests as
 `npm test` before copying any files or updating HA resources. A failed test stops deployment.
 `-- --dry-run` warns about Git problems and only builds to preview the changes.
+
+The deployment WebSocket allows 15 seconds for authentication and each request. If it
+disconnects or times out, deployment fails and reports the error. Check HA connectivity and
+rerun the deploy to reconcile any files and resources already updated.
 
 The script copies chunks before entry points and updates existing resources matched by URL.
 Keep `HA_TOKEN` in the environment. Set `HA_URL` and `HA_WWW` or use a private `deploy.json`.

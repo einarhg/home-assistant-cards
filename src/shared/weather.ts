@@ -118,12 +118,12 @@ export function subscribeForecast(
 
 // Keep subscriptions scoped to a connection and weather entity, including YAML edits.
 export class ForecastFeed {
-  declare types: ForecastType[];
-  declare redraw: () => void;
-  declare data: Partial<Record<ForecastType, ForecastEntry[]>>;
-  declare stops: Array<() => void>;
-  declare connection: ForecastConnection | null | undefined;
-  declare id: string | null | undefined;
+  types: ForecastType[];
+  redraw: () => void;
+  data: Partial<Record<ForecastType, ForecastEntry[]>>;
+  stops: Array<() => void>;
+  connection: ForecastConnection | null | undefined;
+  id: string | null | undefined;
 
   constructor(types: ForecastType[], redraw: () => void) {
     this.types = types;

@@ -24,12 +24,12 @@ export function loadHome(name: string) {
   const layers: ProfileLayers = {};
   for (const row of svg.split(/(?=^<g data-layer=)/m)) {
     const match = row.match(/^<g data-layer="(\w+)">([\s\S]*)<\/g>\s*(?:<\/svg>)?\s*$/);
-    if (match) layers[match[1]] = match[2];
+    if (match) layers[match[1]!] = match[2]!;
   }
   if (!Object.keys(layers).length) {
     const body = svg.match(/<svg\b[^>]*>([\s\S]*)<\/svg>/);
     if (!body) throw new Error('Invalid floorplan.svg');
-    layers.furniture = body[1];
+    layers.furniture = body[1]!;
   }
   return compileHome({ home, devices, rooms, plan, layers });
 }
@@ -59,8 +59,8 @@ export function compileHome({ home, devices, rooms, plan, layers }: ProfileInput
   check(known(home.mainRoom), 'mainRoom');
   check(!home.outside || known(home.outside), 'outside');
   new Intl.DateTimeFormat('en', { timeZone: home.time_zone });
-  const order = home.roomOrder ?? Object.keys(rooms).filter((id) => rooms[id].light);
-  for (const id of order) check(known(id) && rooms[id].light, 'roomOrder.' + id + '.light');
+  const order = home.roomOrder ?? Object.keys(rooms).filter((id) => rooms[id]?.light);
+  for (const id of order) check(known(id) && rooms[id]?.light, 'roomOrder.' + id + '.light');
   for (const [id, room] of Object.entries(rooms)) {
     check(/^[a-z][\w-]*$/.test(id) && room.name && !room.id, 'rooms.' + id);
     for (const key of ['temp', 'humidity', 'light', 'climate'] as const) {
@@ -91,7 +91,7 @@ export function compileHome({ home, devices, rooms, plan, layers }: ProfileInput
   if (plan.vacuum?.transform) check(numbers(plan.vacuum.transform, 6), 'vacuum.transform');
   const history = (home.history ?? []).map(({ room, name, color }) => {
     check(rooms[room]?.temp, 'history.' + room);
-    return { entity: rooms[room].temp, name: name || rooms[room].name, color };
+    return { entity: rooms[room].temp, name: name || rooms[room].name, ...(color !== undefined && { color }) };
   });
   const actions = home.actions ?? [];
   for (const a of actions) check(/^script\.[a-z0-9_]+$/.test(a.script), 'actions.' + a.name);
@@ -99,7 +99,7 @@ export function compileHome({ home, devices, rooms, plan, layers }: ProfileInput
   const features: CompiledHome['home']['features'] = {
     music: !!devices.player, laundry: !!devices.washer, vacuum: !!devices.vacuum,
     security: !!(devices.lock || devices.door || devices.smoke || devices.curtains?.length), weather: !!devices.weather, history: !!history.length,
-    climate: order.some((id) => rooms[id].climate), hotTub: !!devices.hot_tub,
+    climate: order.some((id) => rooms[id]?.climate), hotTub: !!devices.hot_tub,
     shower: !!plan.roles?.shower, ...home.features,
   };
   for (const [flag, entity] of Object.entries({ music: devices.player, vacuum: devices.vacuum?.vacuum,

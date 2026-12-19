@@ -200,7 +200,11 @@ const states = (changes: Record<string, TestState | StateUpdater | null>, from: 
   const out = { ...from };
   Object.entries(changes).forEach(([id, v]) => {
     if (v == null) delete out[id];
-    else out[id] = typeof v === 'function' ? v(out[id]) : v;
+    else if (typeof v === 'function') {
+      const current = out[id];
+      if (!current) throw new Error('No fixture for ' + id);
+      out[id] = v(current);
+    } else out[id] = v;
   });
   return out;
 };

@@ -20,19 +20,18 @@ import { bathroomHumidity } from './summary.ts';
 import { vacuumJob } from './vacuum.ts';
 
 export class MapPart {
-  declare root: ShadowRoot;
-  declare refresh: () => void;
-  declare history: HistoryRequest;
-  declare shower: ShowerSteam;
-  declare showerTimer: ReturnType<typeof setTimeout> | undefined;
-  declare showerHistory: boolean;
+  root: ShadowRoot;
+  refresh: () => void;
+  history: HistoryRequest;
+  shower = new ShowerSteam();
+  showerTimer: ReturnType<typeof setTimeout> | undefined;
+  showerHistory = false;
   ripples = new WeakMap<Element, number>();
 
   constructor(root: ShadowRoot, refresh: () => void) {
     this.root = root;
     this.refresh = refresh;
     this.history = new HistoryRequest();
-    this.reset();
   }
 
   /** Builds the plan for the current orientation: the drawing, and on top of it chips, buttons and badges. */
