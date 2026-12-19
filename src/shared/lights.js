@@ -1,8 +1,8 @@
 // Lights: what a light can do (its colour modes), how bright it is and its colour, and light groups.
 // Used by the lights panel, the Living Room panel and the Home Map.
 
-import { attrOf, stateOf } from './ha.js';
-import { clamp } from './num.js';
+import { attrOf, stateOf } from './ha.ts';
+import { clamp } from './num.ts';
 
 /** The colour of a light that reports none (plain warm white), as CSS and as [r, g, b]. */
 export const WARM_WHITE = '#ffc861';

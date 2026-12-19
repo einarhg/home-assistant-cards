@@ -1,7 +1,7 @@
 // The top bar: the clock and date, the summary line, a second line that rotates through a few facts,
 // and the chips (alert, downstairs door, lock).
 
-import { areaName, isMissing, stateOf, stateText } from '../../shared/ha.js';
+import { areaName, isMissing, stateOf, stateText } from '../../shared/ha.ts';
 import { DOWNSTAIRS } from './config.js';
 import { alerts, houseHour, summaryLine } from './summary.js';
 

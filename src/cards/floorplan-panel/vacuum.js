@@ -1,8 +1,8 @@
 // The robot vacuum on the map: from its map coordinates (the position sensors) to plan units.
 
 import { profile } from '../../shared/profile.js';
-import { attrOf, stateOf } from '../../shared/ha.js';
-import { clamp } from '../../shared/num.js';
+import { attrOf, stateOf } from '../../shared/ha.ts';
+import { clamp } from '../../shared/num.ts';
 import { MOP_PHASE, jobName } from '../../shared/vacuum.js';
 import { VIEW } from './geometry.js';
 

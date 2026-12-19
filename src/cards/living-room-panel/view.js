@@ -2,7 +2,7 @@
 
 import { dialSvg } from '../../shared/dial.js';
 import { levelBarHtml } from '../../shared/level-bar.js';
-import { esc } from '../../shared/text.js';
+import { esc } from '../../shared/text.ts';
 import { MODES } from './config.js';
 
 const tapAttrs = (act) =>

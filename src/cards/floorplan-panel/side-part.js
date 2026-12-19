@@ -3,7 +3,7 @@
 // when its HTML changes.
 
 import { bindHold } from '../../shared/hold.js';
-import { stateOf } from '../../shared/ha.js';
+import { stateOf } from '../../shared/ha.ts';
 import { dragBrightness } from '../../shared/level-bar.js';
 import { playerHtml, tickPlayers } from '../../shared/music.js';
 import { lightsCardHtml, vacuumCardHtml, weatherCardHtml } from './rail.js';

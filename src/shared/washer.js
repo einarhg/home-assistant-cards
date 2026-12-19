@@ -1,8 +1,8 @@
 import { profile } from './profile.js';
-import { isMissing, numberOf, stateObj, stateOf } from './ha.js';
-import { cap } from './text.js';
-import { clamp } from './num.js';
-import { ALERT_RED, AMBER, BLUE, GREEN } from './colors.js';
+import { isMissing, numberOf, stateObj, stateOf } from './ha.ts';
+import { cap } from './text.ts';
+import { clamp } from './num.ts';
+import { ALERT_RED, AMBER, BLUE, GREEN } from './colors.ts';
 
 export const WASHER = profile.devices.washer ?? { errors: [] };
 

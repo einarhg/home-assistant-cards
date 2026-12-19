@@ -2,8 +2,8 @@
 // is the shared player (music.js).
 // The card puts each into the panel and redraws it only when its HTML changes.
 
-import { stateOf } from '../../shared/ha.js';
-import { humanize, esc } from '../../shared/text.js';
+import { stateOf } from '../../shared/ha.ts';
+import { humanize, esc } from '../../shared/text.ts';
 import { weatherIcon, weatherName } from '../../shared/weather.js';
 import { vacuumBusy } from '../../shared/vacuum.js';
 import { vacuumJob } from './vacuum.js';

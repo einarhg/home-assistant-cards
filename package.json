@@ -4,14 +4,17 @@
   "type": "module",
   "description": "Custom Home Assistant dashboard cards. Source in src/, build output in dist/ goes to /config/www/cards.",
   "scripts": {
-    "build": "node build.mjs",
-    "test": "node test/check.mjs",
-    "test:behavior": "node test/check.mjs --behavior",
-    "test:update": "node test/check.mjs --update",
+    "build": "node build.mts",
+    "typecheck": "tsc -p tsconfig.browser.json && tsc -p tsconfig.node.json",
+    "test": "node test/check.mts",
+    "test:behavior": "node test/check.mts --behavior",
+    "test:update": "node test/check.mts --update",
     "deploy": "node deploy.mjs"
   },
   "devDependencies": {
+    "@types/node": "24.19.5",
     "esbuild": "0.28.2",
-    "playwright": "1.63.0"
+    "playwright": "1.63.0",
+    "typescript": "5.9.3"
   }
 }

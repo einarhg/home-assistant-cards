@@ -1,9 +1,9 @@
 // HTML for each part of the page. Pure functions: data in, HTML string out.
 // Buttons carry data-a="<action>" (handled in index.js) and data-e="<entity>" where needed.
 
-import { esc, humanize } from '../../shared/text.js';
+import { esc, humanize } from '../../shared/text.ts';
 import { skyGradient } from '../../shared/sky.js';
-import { levelColor } from '../../shared/colors.js';
+import { levelColor } from '../../shared/colors.ts';
 import { robotBody } from '../../shared/vacuum.js';
 
 const icon = (name) => `<ha-icon icon="${esc(name)}"></ha-icon>`;

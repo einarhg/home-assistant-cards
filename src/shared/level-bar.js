@@ -8,7 +8,7 @@
 // when lit; dragLevel() adds .drag while dragged. The fill is an empty <b> first in the row; the rest sits
 // over it. An icon in a round well (the `icon` selector) glows in the light's colour when it is on.
 
-import { esc } from './text.js';
+import { esc } from './text.ts';
 import { INK, u } from './styles.js';
 
 /** The bar's look for the rows matching `sel` and their `icon` well; the card gives the row its layout. */

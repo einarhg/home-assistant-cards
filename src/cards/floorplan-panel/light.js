@@ -1,7 +1,7 @@
 // What a light fixture on the map shows: on, brightness, colour. A fixture is one light or several
 // (a lamp with several bulbs); it counts as on when any of them is.
 
-import { isMissing, stateObj, stateOf } from '../../shared/ha.js';
+import { isMissing, stateObj, stateOf } from '../../shared/ha.ts';
 import { WARM_RGB, brightnessPct, lightRgb } from '../../shared/lights.js';
 
 /**

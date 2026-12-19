@@ -1,7 +1,7 @@
 // The time and date the panels show, in the house's time zone.
 
 /** { time "08:20", date in HA's language "Thursday 17 December", hour 0–23 } now, in `timeZone`. */
-export function clock(timeZone, hass) {
+export function clock(timeZone: string | undefined, hass?: { locale?: { language?: string } } | null) {
   const now = new Date();
   const lang = (hass && hass.locale && hass.locale.language) || 'en-GB';
   try {

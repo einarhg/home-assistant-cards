@@ -6,7 +6,7 @@
 // the bathroom is still humid for a while, so being far over doesn't start it again until the room has
 // dried out or a new rise comes.
 
-import { clamp } from '../../shared/num.js';
+import { clamp } from '../../shared/num.ts';
 
 export const WINDOW = 6 * 60e3; // ms of readings kept to tell a rise or fall
 export const JUMP = 5; // points of humidity within WINDOW that count as a rapid rise or fall

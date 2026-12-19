@@ -2,7 +2,7 @@
 // become one tile: their light group when HA has one, else a made-up light "fx:<id>,<id>,…" whose state
 // withGroups() adds to hass. No HTML here.
 
-import { attrOf, stateObj, stateOf } from '../../shared/ha.js';
+import { attrOf, stateObj, stateOf } from '../../shared/ha.ts';
 import { findLightGroup } from '../../shared/lights.js';
 import { SCENE_ORDER } from './config.js';
 

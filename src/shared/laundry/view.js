@@ -1,8 +1,8 @@
 // The laundry section: the washer's state, program, temperature and spin, and its buttons.
 // Temperature and spin lists show only what the picked program allows.
 
-import { attrOf, isMissing, stateOf } from '../ha.js';
-import { esc } from '../text.js';
+import { attrOf, isMissing, stateOf } from '../ha.ts';
+import { esc } from '../text.ts';
 import { CLOTHES, displayTime, programCode, programName, readWasher, secondsLeft, spinName, tempName, timeLeft, washerColor } from '../washer.js';
 
 // What each program allows. t: temperature, s: spin, each one of:

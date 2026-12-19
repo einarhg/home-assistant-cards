@@ -1,11 +1,11 @@
 // The room sheet as HTML: its head (name, temperature, someone here), and its sections (thermostat,
 // lights, cleaning, scenes, and the door, curtains, hot tub or washer for the rooms that have them).
 
-import { attrOf, stateObj, stateOf, stateText } from '../../shared/ha.js';
+import { attrOf, stateObj, stateOf, stateText } from '../../shared/ha.ts';
 import { levelBarHtml } from '../../shared/level-bar.js';
-import { oneDecimal } from '../../shared/num.js';
+import { oneDecimal } from '../../shared/num.ts';
 import { u } from '../../shared/styles.js';
-import { cap, esc } from '../../shared/text.js';
+import { cap, esc } from '../../shared/text.ts';
 import { inPolygon } from './geometry.js';
 import { vacuumBusy } from '../../shared/vacuum.js';
 

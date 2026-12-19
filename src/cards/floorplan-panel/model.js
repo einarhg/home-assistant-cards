@@ -1,5 +1,5 @@
 // Snapshot of one HA update. Shared by the map, room sheet, header and side panel.
-import { attrOf, isMissing, stateOf } from '../../shared/ha.js';
+import { attrOf, isMissing, stateOf } from '../../shared/ha.ts';
 import { roomReadings } from '../../shared/house.js';
 import { findLightGroup } from '../../shared/lights.js';
 import { playerSignature } from '../../shared/music/model.js';

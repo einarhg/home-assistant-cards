@@ -2,12 +2,12 @@
 
 import { outsideReading } from '../../shared/outside.js';
 import { readThermostat } from '../../shared/dial.js';
-import { attrOf, stateObj, stateOf, stateText } from '../../shared/ha.js';
+import { attrOf, stateObj, stateOf, stateText } from '../../shared/ha.ts';
 import { roomReadings } from '../../shared/house.js';
 import { brightnessPct, lightColor, lightRgb } from '../../shared/lights.js';
 import { readPlayer } from '../../shared/music.js';
 import { skyGradient, skyPhase } from '../../shared/sky.js';
-import { clock } from '../../shared/time.js';
+import { clock } from '../../shared/time.ts';
 import { isCleaning } from '../../shared/vacuum.js';
 import { WASHER, readWasher, secondsLeft, timeLeft } from '../../shared/washer.js';
 import { weatherIcon } from '../../shared/weather.js';

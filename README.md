@@ -13,6 +13,7 @@ private backup of your own configuration. Never edit the deployed bundles by han
 ```
 npm install                once (and npx playwright install chromium, for the tests)
 npm run build              builds every card into dist/, minified, with shared code in dist/chunks/
+npm run typecheck          checks the TypeScript browser and Node projects
 npm test                   builds and runs unit, browser behavior and snapshot checks
 npm run test:behavior      builds and runs just the browser behavior checks
 npm run test:update        builds and accepts the current output as the new snapshots

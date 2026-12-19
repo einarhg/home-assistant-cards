@@ -1,9 +1,10 @@
 // Keep fixture output separate from dist. Deploy only the selected, browser-tested profile.
 import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { selected } from '../config/load.mjs';
 
-function run(name, ...args) {
-  const env = { ...process.env, CARDS_HOME: name, TEST_HOME: 'example' };
+function run(name: string, ...args: string[]) {
+  const env: NodeJS.ProcessEnv = { ...process.env, CARDS_HOME: name, TEST_HOME: 'example' };
   delete env.HA_TOKEN;
   const result = spawnSync(process.execPath, args, { stdio: 'inherit', env });
   if (result.error) throw result.error;
@@ -11,14 +12,17 @@ function run(name, ...args) {
 }
 
 const flags = process.argv.slice(2);
-run('example', 'build.mjs', '--fixture');
+const tsc = createRequire(import.meta.url).resolve('typescript/bin/tsc');
+run('example', tsc, '-p', 'tsconfig.browser.json');
+run('example', tsc, '-p', 'tsconfig.node.json');
+run('example', 'build.mts', '--fixture');
 if (!flags.length) {
   run('example', '--test', 'test/unit/*.test.mjs');
-  run('studio', 'build.mjs', '--fixture');
+  run('studio', 'build.mts', '--fixture');
   run('studio', 'test/profile.mjs', '--fixture');
 }
 run('example', 'test/run.mjs', ...flags);
 if (!flags.length) {
-  run(selected, 'build.mjs');
+  run(selected, 'build.mts');
   run(selected, 'test/profile.mjs');
 }

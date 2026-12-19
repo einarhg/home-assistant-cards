@@ -14,7 +14,7 @@
 import { wireActions } from './actions.js';
 import { PlanModel } from './model.js';
 import { BaseCard } from '../../shared/base-card.js';
-import { attrOf, stateOf } from '../../shared/ha.js';
+import { attrOf, stateOf } from '../../shared/ha.ts';
 import { skyGradient, skyPhase } from '../../shared/sky.js';
 import { VacuumControl } from '../../shared/vacuum.js';
 import { ForecastFeed } from '../../shared/weather.js';

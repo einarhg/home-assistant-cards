@@ -1,6 +1,6 @@
 import { profile } from '../profile.js';
-import { attrOf, openMoreInfo, stateOf } from '../ha.js';
-import { clamp } from '../num.js';
+import { attrOf, openMoreInfo, stateOf } from '../ha.ts';
+import { clamp } from '../num.ts';
 import { playPosition, rememberSeek, trackTime } from './model.js';
 
 /**

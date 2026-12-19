@@ -8,10 +8,10 @@
 
 import { BaseCard, defineCard } from '../../shared/base-card.js';
 import { ConfirmTap } from '../../shared/confirm-tap.js';
-import { attrOf, openMoreInfo, stateOf } from '../../shared/ha.js';
+import { attrOf, openMoreInfo, stateOf } from '../../shared/ha.ts';
 import { Pending } from '../../shared/pending.js';
 import { skyPhase } from '../../shared/sky.js';
-import { esc } from '../../shared/text.js';
+import { esc } from '../../shared/text.ts';
 import { MOP_PHASE, VacuumControl } from '../../shared/vacuum.js';
 import { DEFAULTS } from './config.js';
 import { readPart, readRobot } from './model.js';

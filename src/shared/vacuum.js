@@ -1,9 +1,9 @@
 // The robot vacuum (Xiaomi Robot Vacuum 5 Pro, xiaomi_miot): its entities, whether it is
 // cleaning, and the little robot drawing used by the cards.
 
-import { isMissing, stateOf } from './ha.js';
-import { humanize } from './text.js';
-import { ALERT_RED, BLUE, GREEN, VIOLET } from './colors.js';
+import { isMissing, stateOf } from './ha.ts';
+import { humanize } from './text.ts';
+import { ALERT_RED, BLUE, GREEN, VIOLET } from './colors.ts';
 
 import { profile } from './profile.js';
 

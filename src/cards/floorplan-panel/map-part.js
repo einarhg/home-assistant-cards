@@ -5,9 +5,9 @@ import { profile } from '../../shared/profile.js';
 
 import { HistoryRequest } from '../../shared/history.js';
 import { tempColor } from '../../shared/dial.js';
-import { attrOf, isMissing, numberOf, stateOf, stateText } from '../../shared/ha.js';
-import { oneDecimal } from '../../shared/num.js';
-import { esc } from '../../shared/text.js';
+import { attrOf, isMissing, numberOf, stateOf, stateText } from '../../shared/ha.ts';
+import { oneDecimal } from '../../shared/num.ts';
+import { esc } from '../../shared/text.ts';
 import { OPEN_PLAN } from './config.js';
 import { VIEW, points } from './geometry.js';
 import { CELL, GRID } from './glow-part.js';

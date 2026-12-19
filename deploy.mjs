@@ -50,7 +50,7 @@ const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).replace(/\s+$
  */
 export function gitProblems() {
   const out = [];
-  const dirty = git('status', '--porcelain', '--', 'src', 'test', 'config', 'deploy.mjs', 'build.mjs', 'package.json', 'package-lock.json');
+  const dirty = git('status', '--porcelain', '--', 'src', 'test', 'config', 'deploy.mjs', 'build.mts', 'package.json', 'package-lock.json', 'tsconfig.*.json');
   if (dirty) out.push(`uncommitted changes: ${dirty.split('\n').map((l) => l.slice(3)).join(', ')}: commit them first`);
   let upstream = '';
   try {
@@ -142,7 +142,7 @@ async function main() {
   // Even --force must pass the checks before touching a live file or resource.
   const env = { ...process.env };
   delete env.HA_TOKEN;
-  execFileSync(process.execPath, [dryRun ? 'build.mjs' : 'test/check.mjs'], { stdio: 'inherit', env });
+  execFileSync(process.execPath, [dryRun ? 'build.mts' : 'test/check.mts'], { stdio: 'inherit', env });
   const cards = builtCards();
   const chunks = builtChunks();
   if (!dryRun && !HA_TOKEN) fail('HA_TOKEN is not set (a long-lived access token from your HA profile)');

@@ -1,6 +1,6 @@
 import { profile } from '../profile.js';
-import { areaName, isMissing, stateObj, stateOf } from '../ha.js';
-import { clamp } from '../num.js';
+import { areaName, isMissing, stateObj, stateOf } from '../ha.ts';
+import { clamp } from '../num.ts';
 
 /** Everything a card shows about a media player. */
 export function readPlayer(hass, id) {

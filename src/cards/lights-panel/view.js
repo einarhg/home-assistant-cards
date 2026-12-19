@@ -1,11 +1,11 @@
 // The panel's parts as HTML: the header, a room card, and the adjust sheet for one light or group.
 // Taps are data-a attributes (index.js handles them).
 
-import { attrOf, stateObj, stateOf } from '../../shared/ha.js';
+import { attrOf, stateObj, stateOf } from '../../shared/ha.ts';
 import { HUE_SCALE, WARMTH_SCALE, levelBarHtml } from '../../shared/level-bar.js';
 import { WARM_RGB, WARM_WHITE, brightnessPct, hasColor, hasColorTemp, isDimmable, lightColor, lightRgb } from '../../shared/lights.js';
-import { clamp } from '../../shared/num.js';
-import { esc } from '../../shared/text.js';
+import { clamp } from '../../shared/num.ts';
+import { esc } from '../../shared/text.ts';
 import { SCENE_ICONS, SWATCHES, WHITES } from './config.js';
 import { isOn } from './model.js';
 

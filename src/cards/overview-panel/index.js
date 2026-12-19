@@ -14,10 +14,10 @@
 
 import { BaseCard, defineCard } from '../../shared/base-card.js';
 import { ThermostatTargets, dragDial } from '../../shared/dial.js';
-import { attrOf, navigate, openMoreInfo } from '../../shared/ha.js';
+import { attrOf, navigate, openMoreInfo } from '../../shared/ha.ts';
 import { bindPlayer, openLibrary, tickPlayers } from '../../shared/music.js';
 import { skyGradient, skyPhase } from '../../shared/sky.js';
-import { esc } from '../../shared/text.js';
+import { esc } from '../../shared/text.ts';
 import { VacuumControl } from '../../shared/vacuum.js';
 import { DEFAULTS } from './config.js';
 

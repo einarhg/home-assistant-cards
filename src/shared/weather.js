@@ -1,6 +1,6 @@
 // Weather: the conditions HA's weather entities report (icon and name), and their forecast.
 
-import { cap } from './text.js';
+import { cap } from './text.ts';
 
 /** The icon for each condition. */
 export const WEATHER_ICONS = {

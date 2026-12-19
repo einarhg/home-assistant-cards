@@ -1,8 +1,8 @@
 // Reads what the card shows from HA. Plain data in, plain data out: no HTML here.
 
-import { attrOf, isMissing, numberOf, stateOf } from '../../shared/ha.js';
-import { humanize } from '../../shared/text.js';
-import { ALERT_RED, AMBER, BLUE, GREEN, VIOLET, levelColor } from '../../shared/colors.js';
+import { attrOf, isMissing, numberOf, stateOf } from '../../shared/ha.ts';
+import { humanize } from '../../shared/text.ts';
+import { ALERT_RED, AMBER, BLUE, GREEN, VIOLET, levelColor } from '../../shared/colors.ts';
 import { MOP_PHASE, isCleaning, jobName } from '../../shared/vacuum.js';
 
 export const isPaused = (hass, c) => stateOf(hass, c.vacuum) === 'paused' || /pause/i.test(String(stateOf(hass, c.status)));

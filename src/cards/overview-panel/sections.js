@@ -2,7 +2,7 @@
 // Time-dependent playback and the history chart use keys to avoid rebuilding their DOM.
 import { playerSignature } from '../../shared/music.js';
 import { freshNumber } from '../../shared/outside.js';
-import { clock } from '../../shared/time.js';
+import { clock } from '../../shared/time.ts';
 import { lightsOn, readHealth } from './model.js';
 import * as view from './view.js';
 

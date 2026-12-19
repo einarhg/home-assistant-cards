@@ -1,5 +1,5 @@
 import { BaseCard } from '../base-card.js';
-import { openMoreInfo } from '../ha.js';
+import { openMoreInfo } from '../ha.ts';
 import { animationsCss, barCss, cardCss, labelCss, pageCss, pillCss, portraitUnitCss, roundButtonCss, selectCss, textCss } from '../styles.js';
 import { washerDefaults } from './config.js';
 import { Laundry } from './controller.js';

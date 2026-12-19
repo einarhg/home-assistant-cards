@@ -2,7 +2,7 @@ import { HistoryRequest } from '../../shared/history.js';
 // The robot vacuum on the plan: its dot (hidden at the dock), the room it is in, and the track of the
 // current clean from HA's history.
 
-import { stateObj, stateOf } from '../../shared/ha.js';
+import { stateObj, stateOf } from '../../shared/ha.ts';
 import { inPolygon } from './geometry.js';
 import { atDock, toPlan } from './vacuum.js';
 

@@ -1,9 +1,9 @@
 // Thermostat dials: what a thermostat reports, the colour of a room temperature, and drawing the ring.
 // Angles are in degrees, clockwise from 12 o'clock.
 
-import { clamp, oneDecimal } from './num.js';
-import { esc } from './text.js';
-import { stateObj } from './ha.js';
+import { clamp, oneDecimal } from './num.ts';
+import { esc } from './text.ts';
+import { stateObj } from './ha.ts';
 
 /** What a dial shows for a climate entity: temperatures in °C or null, heating, and off (or missing). */
 export function readThermostat(hass, id, pending) {

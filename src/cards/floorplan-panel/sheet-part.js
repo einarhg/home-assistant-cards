@@ -2,7 +2,7 @@
 // and its buttons: thermostat, light toggles and brightness bars, scenes, vacuum and other buttons.
 
 import { ThermostatTargets } from '../../shared/dial.js';
-import { openMoreInfo } from '../../shared/ha.js';
+import { openMoreInfo } from '../../shared/ha.ts';
 import { dragBrightness } from '../../shared/level-bar.js';
 import { u } from '../../shared/styles.js';
 import { sheetBodyHtml, sheetHeadHtml } from './sheet.js';

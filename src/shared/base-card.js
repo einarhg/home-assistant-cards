@@ -19,8 +19,8 @@
 // redraw only when their signature changes, not on every HA update.
 
 import { bindPressFeedback } from './press.js';
-import { callService, stateObj } from './ha.js';
-import { esc } from './text.js';
+import { callService, stateObj } from './ha.ts';
+import { esc } from './text.ts';
 import { toastCss } from './styles.js';
 
 export class BaseCard extends HTMLElement {

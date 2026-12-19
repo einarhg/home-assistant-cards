@@ -1,0 +1,86 @@
+// Reading Home Assistant state. None of these throw: a missing entity reads as 'unavailable'.
+
+import { humanize } from './text.ts';
+
+export interface HassState {
+  state: string;
+  attributes?: Readonly<Record<string, unknown>>;
+  last_changed?: string;
+  last_updated?: string;
+  last_reported?: string;
+}
+
+export interface HassStates {
+  states?: Readonly<Record<string, HassState | undefined>>;
+}
+
+interface HassRegistry {
+  entities?: Readonly<Record<string, { area_id?: string | null; device_id?: string | null } | undefined>>;
+  devices?: Readonly<Record<string, { area_id?: string | null } | undefined>>;
+  areas?: Readonly<Record<string, { name: string } | undefined>>;
+}
+
+export type ServiceData = Record<string, unknown>;
+
+export interface ServiceTarget {
+  entity_id?: string | string[];
+  device_id?: string | string[];
+  area_id?: string | string[];
+}
+
+export interface HassServices {
+  callService(domain: string, service: string, data: ServiceData, target?: ServiceTarget): unknown;
+}
+
+/** The full state object of an entity, or undefined. */
+export const stateObj = (hass: HassStates | null | undefined, id?: string | null) =>
+  (hass && hass.states && id ? hass.states[id] : undefined);
+
+/** The state of an entity as a string, or 'unavailable' when the entity doesn't exist. */
+export const stateOf = (hass: HassStates | null | undefined, id?: string | null) => {
+  const s = stateObj(hass, id);
+  return s ? s.state : 'unavailable';
+};
+
+/** The state as a number, or null when it isn't one. */
+export const numberOf = (hass: HassStates | null | undefined, id?: string | null) => {
+  const v = parseFloat(stateOf(hass, id));
+  return Number.isFinite(v) ? v : null;
+};
+
+/** One attribute of an entity, or undefined. */
+export const attrOf = (hass: HassStates | null | undefined, id: string | null | undefined, name: string) => {
+  const s = stateObj(hass, id);
+  return s && s.attributes ? s.attributes[name] : undefined;
+};
+
+/** The name of the area an entity (or its device) is in; '' when none. */
+export function areaName(hass: HassRegistry | null | undefined, id: string) {
+  const ent = hass?.entities?.[id];
+  const area = ent?.area_id || (ent?.device_id ? hass?.devices?.[ent.device_id]?.area_id : undefined);
+  return (area && hass?.areas?.[area]?.name) || '';
+}
+
+/** True for the values HA uses for "no reading". */
+export const isMissing = (v: unknown) => v == null || v === '' || v === 'unavailable' || v === 'unknown';
+
+/** A state as words ("go_charging" becomes "Go charging"), or "–" when there is no reading. */
+export const stateText = (v: unknown) => (isMissing(v) ? '–' : humanize(v));
+
+/** Opens HA's own details dialog for an entity. `el` is the card (the event must leave its shadow root). */
+export const openMoreInfo = (el: EventTarget, entityId: string) =>
+  el.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId }, bubbles: true, composed: true }));
+
+/** Opens another dashboard page, e.g. "/cleaning/robot", the way HA's own links do. */
+export const navigate = (path: string) => {
+  history.pushState(null, '', path);
+  window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } }));
+};
+
+/**
+ * Calls an HA service; every card's taps go through this. When a call fails, HA itself shows the
+ * error at the bottom of the screen, so this only stops the failure from also showing up in the
+ * console as an uncaught error. Resolves true only when HA accepts the call.
+ */
+export const callService = (hass: HassServices | null | undefined, domain: string, service: string, data?: ServiceData | null, target?: ServiceTarget) =>
+  hass ? Promise.resolve().then(() => hass.callService(domain, service, data || {}, target)).then(() => true, () => false) : Promise.resolve(false);

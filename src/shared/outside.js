@@ -1,4 +1,4 @@
-import { attrOf, numberOf, stateObj } from './ha.js';
+import { attrOf, numberOf, stateObj } from './ha.ts';
 
 // Match the indoor warning. Repeated reports of the same value count.
 export function freshNumber(hass, id) {

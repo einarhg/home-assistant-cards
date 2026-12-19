@@ -3,8 +3,8 @@
 
 import { THERMOSTATS } from '../../shared/house.js';
 import { ThermostatTargets, arcPath, dialAngle, dragDial, polar, readThermostat } from '../../shared/dial.js';
-import { oneDecimal } from '../../shared/num.js';
-import { esc } from '../../shared/text.js';
+import { oneDecimal } from '../../shared/num.ts';
+import { esc } from '../../shared/text.ts';
 import { FancyCard, fancyCss } from './base.js';
 
 // The ring runs from -120° to 120° and shows 10–30 °C.

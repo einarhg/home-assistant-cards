@@ -1,7 +1,7 @@
 // The card's page: header (clock, summary line, chips, buttons), the plan with the side panel, the smoke
 // banner, the room sheet, the laundry popup and the toast. The card fills the parts by id.
 
-import { esc } from '../../shared/text.js';
+import { esc } from '../../shared/text.ts';
 
 export const pageHtml = (c) =>
   [

@@ -4,11 +4,11 @@
 
 import { SUN } from '../../shared/entities.js';
 import { outsideReading } from '../../shared/outside.js';
-import { attrOf, isMissing, openMoreInfo, stateObj, stateOf } from '../../shared/ha.js';
+import { attrOf, isMissing, openMoreInfo, stateObj, stateOf } from '../../shared/ha.ts';
 import { LOCK, OUTSIDE_TEMP, PERSON, WEATHER } from '../../shared/house.js';
-import { clamp } from '../../shared/num.js';
+import { clamp } from '../../shared/num.ts';
 import { skyPhase } from '../../shared/sky.js';
-import { cap, esc } from '../../shared/text.js';
+import { cap, esc } from '../../shared/text.ts';
 import { weatherName } from '../../shared/weather.js';
 import { LAUNDRY_WAITING, WASHER, opCode, secondsLeft, timeLeft } from '../../shared/washer.js';
 import { FancyCard, fancyCss } from './base.js';

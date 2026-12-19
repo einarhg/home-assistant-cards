@@ -1,4 +1,4 @@
-import { stateOf } from './ha.js';
+import { stateOf } from './ha.ts';
 
 /**
  * Remembers a value the user just picked (a select option, a switch) until HA reports it,

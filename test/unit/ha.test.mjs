@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { callService } from '../../src/shared/ha.js';
+import { callService } from '../../src/shared/ha.ts';
 
 test('sends the call to HA, with empty data when none is given', async () => {
   const calls = [];

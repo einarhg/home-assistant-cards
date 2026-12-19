@@ -16,11 +16,11 @@
 import { HistoryRequest } from '../../shared/history.js';
 import { BaseCard, defineCard } from '../../shared/base-card.js';
 import { ThermostatTargets, dragDial } from '../../shared/dial.js';
-import { navigate, openMoreInfo, stateOf } from '../../shared/ha.js';
+import { navigate, openMoreInfo, stateOf } from '../../shared/ha.ts';
 import { dragBrightness } from '../../shared/level-bar.js';
 import { bindPlayer, openLibrary, playerHtml, playerSignature, tickPlayers } from '../../shared/music.js';
-import { clamp } from '../../shared/num.js';
-import { clock } from '../../shared/time.js';
+import { clamp } from '../../shared/num.ts';
+import { clock } from '../../shared/time.ts';
 import { VacuumControl } from '../../shared/vacuum.js';
 import { DEFAULTS } from './config.js';
 import { readHome, readMusic } from './model.js';

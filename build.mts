@@ -4,7 +4,7 @@
 // Those files are what goes into Home Assistant's /config/www/cards folder (the chunks into
 // www/cards/chunks); HA loads the card files as ES modules, so their imports work there.
 //
-//   node build.mjs                 build every card (the cards share code, so always all of them)
+//   node build.mts                 build every card (the cards share code, so always all of them)
 //
 // A chunk's name holds a hash of its contents, so a changed chunk is a new file and browsers fetch it.
 // For each card file it prints the resource address to use in Home Assistant, ending in
@@ -18,9 +18,19 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 
 const profile = loadHome(selected);
 console.log('Building home profile', selected);
-const all = readdirSync('src/cards', { withFileTypes: true })
-  .filter((d) => d.isDirectory() && existsSync(`src/cards/${d.name}/index.js`))
-  .map((d) => d.name);
+const all = ['fancy-cards', 'floorplan-panel', 'lights-panel', 'living-room-panel', 'overview-panel', 'vacuum-panel'];
+const entries = new Map<string, string>();
+for (const dir of readdirSync('src/cards', { withFileTypes: true })) {
+  if (!dir.isDirectory()) continue;
+  const base = `src/cards/${dir.name}/index`;
+  const files = [`${base}.ts`, `${base}.js`].filter((file) => existsSync(file));
+  if (files.length > 1) throw new Error(`Duplicate card entry for ${dir.name}`);
+  const [entry] = files;
+  if (entry) entries.set(dir.name, entry);
+}
+if (entries.size !== all.length || !all.every((name) => entries.has(name))) {
+  throw new Error(`Expected card entries: ${all.join(', ')}. Found: ${[...entries.keys()].join(', ')}`);
+}
 const fixture = process.argv.includes('--fixture');
 if (fixture && !['example', 'studio'].includes(selected)) throw new Error('Expected a public test profile');
 const outdir = fixture ? 'test/out/' + selected : 'dist';
@@ -33,12 +43,12 @@ await build({
   plugins: [{
     name: 'home-profile',
     setup(builder) {
-      builder.onLoad({ filter: /[\\/]shared[\\/]profile\.js$/ }, () => ({
+      builder.onLoad({ filter: /[\\/]shared[\\/]profile\.(js|ts)$/ }, () => ({
         contents: 'export const profile = ' + JSON.stringify(profile),
       }));
     },
   }],
-  entryPoints: Object.fromEntries(all.map((name) => [name, `src/cards/${name}/index.js`])),
+  entryPoints: Object.fromEntries(entries),
   outdir,
   chunkNames: 'chunks/[name]-[hash]',
   splitting: true,
@@ -54,7 +64,7 @@ await build({
   logLevel: 'warning',
 });
 
-const versions = {};
+const versions: Record<string, string> = {};
 let total = 0;
 for (const name of all) {
   const code = readFileSync(`${outdir}/${name}.js`);

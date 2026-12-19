@@ -1,9 +1,9 @@
 // fancy-vacuum-card: the robot (roaming while it cleans), its status, battery, and this clean's
 // area and time; a button to start, or to stop and go home, and one to open the map page.
 
-import { navigate, openMoreInfo, stateOf } from '../../shared/ha.js';
+import { navigate, openMoreInfo, stateOf } from '../../shared/ha.ts';
 import { MAP_PAGE } from '../../shared/house.js';
-import { esc } from '../../shared/text.js';
+import { esc } from '../../shared/text.ts';
 import { VACUUM, VacuumControl, readVacuum, robotBody } from '../../shared/vacuum.js';
 import { FancyCard } from './base.js';
 

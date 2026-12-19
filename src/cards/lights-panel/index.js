@@ -13,7 +13,7 @@
 
 import { bindHold } from '../../shared/hold.js';
 import { BaseCard, defineCard } from '../../shared/base-card.js';
-import { attrOf, openMoreInfo, stateOf } from '../../shared/ha.js';
+import { attrOf, openMoreInfo, stateOf } from '../../shared/ha.ts';
 import { dragBrightness, dragLevel } from '../../shared/level-bar.js';
 import { hasColorTemp, isDimmable } from '../../shared/lights.js';
 import { skyGradient, skyPhase } from '../../shared/sky.js';

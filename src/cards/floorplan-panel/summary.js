@@ -2,7 +2,7 @@
 // Also the bathroom's humidity, for the shower steam.
 
 import { outsideReading } from '../../shared/outside.js';
-import { numberOf, stateOf } from '../../shared/ha.js';
+import { numberOf, stateOf } from '../../shared/ha.ts';
 import { WASHER, readWasher, secondsLeft, timeLeft } from '../../shared/washer.js';
 import { weatherName } from '../../shared/weather.js';
 import { HOT_TUB_POWER, VACUUM_ROOM } from './config.js';

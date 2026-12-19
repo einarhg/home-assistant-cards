@@ -1,7 +1,7 @@
 // The music popup: its frame (the player inside is the shared one, music.js) and the row of speakers
 // to move the music to.
 
-import { esc } from '../../shared/text.js';
+import { esc } from '../../shared/text.ts';
 
 /** The popup's frame, added once after the laundry popup; the card puts the player in #mu. */
 export const POPUP_FRAME =

@@ -2,9 +2,9 @@
 // and reading a room.
 
 import { profile } from './profile.js';
-import { attrOf, numberOf, stateObj, stateOf } from './ha.js';
+import { attrOf, numberOf, stateObj, stateOf } from './ha.ts';
 import { freshNumber } from './outside.js';
-import { clamp } from './num.js';
+import { clamp } from './num.ts';
 
 const { devices, rooms, home } = profile;
 export const { person: PERSON, weather: WEATHER, lock: LOCK, player: SPEAKER } = devices;
