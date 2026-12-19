@@ -1,15 +1,17 @@
+import type { Fixture } from '../fixture-types.mts';
+import type { StateChanges } from '../states.mts';
 // Fake HA states for overview-panel-card (dashboard system-overview, config: just the type).
-// Starts from the demo states in test/states.mjs; each scenario changes what it needs.
+// Starts from the demo states in test/states.mts; each scenario changes what it needs.
 
-import { house, registry, s, SPINS, V, W, withChanges } from '../states.mjs';
+import { house, registry, s, SPINS, V, W, withChanges } from '../states.mts';
 
 const base = house();
-const at = (changes) => withChanges(base, changes);
+const at = (changes: StateChanges) => withChanges(base, changes);
 
 const NOW = Date.parse('2026-12-17T00:45:00Z');
 
 /** History as HA's minimal response gives it: a reading every 3 hours over the last 24 h. */
-const series = (values) => values.map((v, i) => ({ s: String(v), lu: (NOW - 864e5 + i * 3 * 36e5 + 6e4) / 1e3 }));
+const series = (values: number[]) => values.map((v, i) => ({ s: String(v), lu: (NOW - 864e5 + i * 3 * 36e5 + 6e4) / 1e3 }));
 const HISTORY = {
   'sensor.demo_living_room_air_temperature': series([21.8, 21.5, 21.2, 21.6, 22.3, 22.6, 22.5, 22.4]),
   'sensor.demo_bedroom_air_temperature': series([19.2, 19.0, 18.8, 19.1, 19.6, 19.9, 19.8, 19.7]),
@@ -33,10 +35,10 @@ const FULL = { entities: registry, ws: { 'history/history_during_period': HISTOR
 const OP = `sensor.${W}operation_state`;
 const POWER = { [`switch.${W}power`]: s('on'), [`sensor.${W}power_state`]: s('on') };
 const BUTTONS = { [`button.${W}start`]: s('unknown'), [`button.${W}pause`]: s('unknown'), [`button.${W}abort`]: s('unknown') };
-const program = (p) => `laundrycare_washer_program_${p}`;
-const selected = (p) => ({ [`select.${W}selected_program`]: s(program(p), base[`select.${W}selected_program`].attributes) });
+const program = (p: string) => `laundrycare_washer_program_${p}`;
+const selected = (p: string) => ({ [`select.${W}selected_program`]: s(program(p), base[`select.${W}selected_program`].attributes) });
 const VAC = `vacuum.${V}robot_cleaner`;
-const sky = (elevation) => ({ 'sun.sun': s(elevation > 0 ? 'above_horizon' : 'below_horizon', { elevation }) });
+const sky = (elevation: number) => ({ 'sun.sun': s(elevation > 0 ? 'above_horizon' : 'below_horizon', { elevation }) });
 
 export default {
   twice: true, // two-tap confirms
@@ -120,4 +122,4 @@ export default {
     },
     { name: 'offline', about: 'No entities at all.', states: {} },
   ],
-};
+} satisfies Fixture;

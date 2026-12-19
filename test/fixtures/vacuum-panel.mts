@@ -1,9 +1,11 @@
+import type { Fixture } from '../fixture-types.mts';
+import type { StateChanges, TestStates } from '../states.mts';
 // Fake HA states for vacuum-panel-card. `base` is a copy of the demo states (Dec 2026);
 // each scenario changes what it needs.
 
 const P = 'demo_robot_';
-const s = (state, attributes = {}) => ({ state, attributes });
-const pick = (state, options) => s(state, { options });
+const s = (state: string, attributes: Record<string, unknown> = {}) => ({ state, attributes });
+const pick = (state: string, options: string[]) => s(state, { options });
 
 const base = {
   'sun.sun': s('above_horizon', { elevation: 20 }),
@@ -39,8 +41,8 @@ const base = {
 };
 
 /** `base` with some states replaced (null removes the entity). Vacuum attributes are merged. */
-function states(changes) {
-  const out = { ...base };
+function states(changes: StateChanges) {
+  const out: TestStates = { ...base };
   Object.entries(changes).forEach(([id, v]) => {
     if (v == null) delete out[id];
     else if (id.startsWith('vacuum.') && out[id]) out[id] = { state: v.state, attributes: { ...out[id].attributes, ...v.attributes } };
@@ -142,4 +144,4 @@ export default {
     },
     { name: 'offline', about: 'None of the vacuum entities exist.', states: { 'sun.sun': s('below_horizon', { elevation: -20 }) } },
   ],
-};
+} satisfies Fixture;

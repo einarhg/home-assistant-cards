@@ -1,13 +1,15 @@
+import type { Fixture } from '../fixture-types.mts';
+import type { StateChanges } from '../states.mts';
 // Fake HA states for living-room-panel-card (dashboard living-room: view home with page: home, view music
-// with page: music). Starts from the demo states in test/states.mjs; each scenario changes what it needs.
+// with page: music). Starts from the demo states in test/states.mts; each scenario changes what it needs.
 
-import { house, s, V, W, withChanges } from '../states.mjs';
+import { house, s, V, W, withChanges } from '../states.mts';
 
 const base = withChanges(house(), {
   'scene.demo_living_room_chill_2': s('2026-12-16T20:11:04+00:00', { friendly_name: 'Living room Chill' }),
   'scene.demo_living_room_energize': s('2026-12-15T07:30:12+00:00', { friendly_name: 'Living room Energize' }),
 });
-const at = (changes) => withChanges(base, changes);
+const at = (changes: StateChanges) => withChanges(base, changes);
 
 const NOW = Date.parse('2026-12-17T00:45:00Z');
 const HUMIDITY = 'sensor.demo_living_room_air_humidity';
@@ -21,7 +23,7 @@ const HISTORY = {
 const HASS = { ws: { 'history/history_during_period': HISTORY } };
 
 const PLAYER = 'media_player.demo_lounge_audio';
-const playing = (state, extra = {}) => ({
+const playing = (state: string, extra: Record<string, unknown> = {}) => ({
   [PLAYER]: s(state, {
     ...base[PLAYER].attributes,
     media_duration: 212,
@@ -30,11 +32,11 @@ const playing = (state, extra = {}) => ({
     ...extra,
   }),
 });
-const washer = (op, remaining) => ({
+const washer = (op: string, remaining?: number) => ({
   [`sensor.${W}operation_state`]: s(op, { friendly_name: 'Siemens Washer Operation State' }),
   ...(remaining != null ? { [`sensor.${W}remaining_program_time`]: s(String(remaining), { unit_of_measurement: 'h', device_class: 'duration' }) } : {}),
 });
-const sky = (elevation) => ({ 'sun.sun': s(elevation > 0 ? 'above_horizon' : 'below_horizon', { elevation }) });
+const sky = (elevation: number) => ({ 'sun.sun': s(elevation > 0 ? 'above_horizon' : 'below_horizon', { elevation }) });
 
 const HOME = { page: 'home' };
 const MUSIC = { page: 'music' };
@@ -195,4 +197,4 @@ export default {
       states: at(playing('paused')),
     },
   ],
-};
+} satisfies Fixture;

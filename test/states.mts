@@ -1,7 +1,12 @@
 // Example home states for browser tests, with fictional devices and residents.
 // Only the attributes the cards read are kept. Fixtures copy this and change what a scenario needs.
 
-export const s = (state, attributes = {}) => ({ state, attributes });
+import type { HassState } from '../src/shared/ha.ts';
+
+export type TestState = HassState & { attributes: Record<string, unknown> };
+export type TestStates = Record<string, TestState>;
+export type StateChanges = Record<string, TestState | null | undefined>;
+export const s = (state: string, attributes: Record<string, unknown> = {}) => ({ state, attributes });
 
 export const W = 'demo_washing_machine_';
 export const V = 'demo_robot_';
@@ -16,10 +21,10 @@ export const PROGRAMS = [
 export const TEMPS = ['cold', 'gc20', 'gc30', 'gc40', 'gc50', 'gc60', 'gc70', 'gc80', 'gc90'];
 export const SPINS = ['rpm1000', 'ulhigh', 'rpm1200', 'rpm1400', 'rpm1500', 'rpm1600', 'rpm400', 'rpm600', 'rpm700', 'ulmedium', 'rpm800', 'rpm900'];
 
-const thermostat = (name, current, target, action) =>
+const thermostat = (name: string, current: number, target: number, action: string) =>
   s('heat', { hvac_modes: ['heat', 'sleep', 'off'], min_temp: 7, max_temp: 35, target_temp_step: 0.5, current_temperature: current, temperature: target, hvac_action: action, friendly_name: name });
 
-const room = (name, on, members, rgb, brightness) =>
+const room = (name: string, on: boolean, members: string[], rgb?: number[], brightness?: number) =>
   s(on ? 'on' : 'off', { brightness: on ? brightness : null, rgb_color: on ? rgb : null, is_hue_group: true, entity_id: members, friendly_name: name });
 
 const LIVING = [
@@ -139,8 +144,11 @@ export const registry = {
 };
 
 /** States with some entities changed (`null` removes one). */
-export const withChanges = (base, changes) => {
-  const out = { ...base, ...changes };
-  Object.keys(changes).forEach((k) => changes[k] == null && delete out[k]);
+export const withChanges = (base: TestStates, changes: StateChanges): TestStates => {
+  const out = { ...base };
+  for (const [key, state] of Object.entries(changes)) {
+    if (state == null) delete out[key];
+    else out[key] = state;
+  }
   return out;
 };

@@ -1,7 +1,9 @@
+import type { Fixture } from '../fixture-types.mts';
+import type { TestStates } from '../states.mts';
 // Fake HA states for lights-panel-card (dashboard dashboard-test, config: just the type).
 // The example lights and scenes (17 Dec 2026, afternoon), with the attributes the card reads.
 
-import { s } from '../states.mjs';
+import { s } from '../states.mts';
 
 const FULL = ['off', 'candle', 'fire', 'prism', 'sparkle', 'opal', 'glisten', 'underwater', 'cosmos', 'sunbeam', 'enchant', 'sunrise', 'sunset'];
 const LAMP = ['off', 'candle', 'fire', 'prism', 'sparkle', 'opal', 'glisten'];
@@ -14,9 +16,9 @@ const amber = { color_mode: 'xy', brightness: 138, rgb_color: [255, 179, 68], hs
 const quad = { color_mode: 'xy', brightness: 138, rgb_color: [255, 189, 86], hs_color: [36.568, 66.275] };
 const ceiling = { color_mode: 'xy', brightness: 255, rgb_color: [255, 236, 186], hs_color: [43.478, 27.059] };
 const table = { color_mode: 'color_temp', brightness: 255, rgb_color: [255, 214, 180], hs_color: [26.723, 29.217], color_temp_kelvin: 4329 };
-const globe = (b) => ({ color_mode: 'color_temp', brightness: b, rgb_color: [255, 147, 40], hs_color: [29.772, 84.328], color_temp_kelvin: 2207, min_color_temp_kelvin: 2202, max_color_temp_kelvin: 4504, effect_list: GLOBE, effect: 'off' });
+const globe = (b: number) => ({ color_mode: 'color_temp', brightness: b, rgb_color: [255, 147, 40], hs_color: [29.772, 84.328], color_temp_kelvin: 2207, min_color_temp_kelvin: 2202, max_color_temp_kelvin: 4504, effect_list: GLOBE, effect: 'off' });
 
-const L = (state, friendly_name, supported_color_modes, more = {}) => s(state, { friendly_name, supported_color_modes, ...more });
+const L = (state: string, friendly_name: string, supported_color_modes: string[], more: Record<string, unknown> = {}) => s(state, { friendly_name, supported_color_modes, ...more });
 
 const LIGHTS = {
   'light.demo_living_room': L('on', 'Living room', CX, { color_mode: 'xy', brightness: 131, rgb_color: [255, 182, 74], hs_color: [35.801, 70.98], ...HUE, is_hue_group: true,
@@ -74,7 +76,7 @@ const LIGHTS = {
   'light.demo_outdoor_stringlight': L('on', 'Outdoor stringlight', ['brightness'], { color_mode: 'brightness', brightness: 3 }),
 };
 
-const SCENES = [
+const SCENES: [keyof typeof ROOM_NAMES, string[]][] = [
   ['living_room', ['Concentrate', 'Energize', 'Relax', 'Read', 'Chill:chill_2', 'Rest', 'Nightlight', 'Natural light']],
   ['kitchen', ['Energize', 'Nightlight', 'Relax', 'Read', 'Chill:chill_2', 'Concentrate', 'Rest', 'Natural light']],
   ['bedroom', ['Chill']],
@@ -83,7 +85,7 @@ const SCENES = [
   ['entry', ['Energize', 'Nightlight', 'Relax', 'Concentrate', 'Rest', 'Read', 'Natural light']],
 ];
 const ROOM_NAMES = { living_room: 'Living room', kitchen: 'Kitchen', bedroom: 'Bedroom', office: 'Office', bathroom: 'Bathroom', entry: 'Entry' };
-const scenes = {};
+const scenes: TestStates = {};
 SCENES.forEach(([room, list]) => {
   list.forEach((x) => {
     const [name, slug] = x.split(':');
@@ -92,9 +94,9 @@ SCENES.forEach(([room, list]) => {
   scenes[`scene.demo_${room}_off`] = s('2026-12-16T23:10:00+00:00', { friendly_name: `${ROOM_NAMES[room]} off` });
 });
 
-const sky = (elevation) => ({ 'sun.sun': s(elevation > 0 ? 'above_horizon' : 'below_horizon', { elevation }) });
+const sky = (elevation: number) => ({ 'sun.sun': s(elevation > 0 ? 'above_horizon' : 'below_horizon', { elevation }) });
 const base = { ...sky(-2), ...LIGHTS, ...scenes };
-const at = (changes) => ({ ...base, ...changes });
+const at = (changes: TestStates) => ({ ...base, ...changes });
 const allOff = Object.fromEntries(
   Object.entries(LIGHTS).map(([id, st]) => {
     const a = { ...st.attributes };
@@ -148,4 +150,4 @@ export default {
     },
     { name: 'phone', about: 'Phone (portrait).', viewport: 'phone', states: base, actions: [] },
   ],
-};
+} satisfies Fixture;

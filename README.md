@@ -66,9 +66,9 @@ uses belongs in `src/shared/`.
 
 ## Tests
 
-`test/fixtures/<card>.mjs` describes a card's scenarios: fictional HA states (`test/states.mjs` and the example profile) and the card's config. For each scenario the test records the card's HTML and taps each
+`test/fixtures/<card>.mts` describes a card's scenarios: fictional HA states (`test/states.mts` and the example profile) and the card's config. For each scenario the test records the card's HTML and taps each
 control once per card (a control is tapped again when its label changes), recording service calls,
-toasts and what changed. The options are listed at the top of `test/run.mjs`.
+toasts and what changed. The options are listed at the top of `test/run.mts`.
 
 Use Node 24 and the Chromium revision installed by Playwright. You can run each layer separately.
 
@@ -78,7 +78,7 @@ Use Node 24 and the Chromium revision installed by Playwright. You can run each 
   Each check starts with a fresh fixture. For example, the lock test checks both the displayed label
   and the exact service call from one click. The music test changes one attribute at a time on a
   mounted card. Snapshot updates cannot rewrite these assertions.
-- After `npm run test:behavior`, `node test/run.mjs overview-panel` runs the browser checks and snapshots for one
+- After `npm run test:behavior`, `node test/run.mts overview-panel` runs the browser checks and snapshots for one
   panel. A missing or changed baseline fails the run and produces a proposed `.new` file.
   Only an explicit `--update` writes baselines.
 

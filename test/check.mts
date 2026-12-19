@@ -19,10 +19,10 @@ run('example', 'build.mts', '--fixture');
 if (!flags.length) {
   run('example', '--test', 'test/unit/*.test.mjs', 'test/unit/*.test.mts');
   run('studio', 'build.mts', '--fixture');
-  run('studio', 'test/profile.mjs', '--fixture');
+  run('studio', 'test/profile.mts', '--fixture');
 }
-run('example', 'test/run.mjs', ...flags);
+run('example', 'test/run.mts', ...flags);
 if (!flags.length) {
   run(selected, 'build.mts');
-  run(selected, 'test/profile.mjs');
+  run(selected, 'test/profile.mts');
 }

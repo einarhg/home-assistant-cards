@@ -1,0 +1,34 @@
+import type { Config, Extra, Prep, States, Use } from './harness.ts';
+
+interface Action {
+  sel: string;
+  how: Use;
+  wait?: number;
+}
+
+interface Controls {
+  actions?: Action[];
+  controls?: string;
+  time?: string;
+  wait?: number;
+}
+
+export interface Scenario extends Controls {
+  name: string;
+  about?: string;
+  tag?: string;
+  config?: Config;
+  states: States;
+  hass?: Extra;
+  prep?: Prep[];
+  viewport?: 'wide' | 'tablet' | 'phone';
+}
+
+export interface Fixture extends Controls {
+  tag: string;
+  scenarios: Scenario[];
+  files?: string[];
+  timezone?: string;
+  dom?: boolean;
+  twice?: boolean;
+}

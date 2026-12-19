@@ -1,27 +1,37 @@
+import type { Fixture } from '../fixture-types.mts';
+import type { TestState, TestStates } from '../states.mts';
+
+type StateUpdater = (state: TestState) => TestState;
+type Hour = [condition: string, temperature: number, precipitation: number, windSpeed: number];
+
+function specificStates(state: TestState) {
+  const value = state.attributes.specific_states;
+  return typeof value === 'object' && value !== null ? value : {};
+}
 // Fake HA states for the Home Map (floorplan-panel-card): the map with the top bar, side panel and
 // music popup.
 // `base` is the example home's starting states (17 Dec 2026, 04:15); each scenario changes what it needs.
 
-const s = (state, attributes = {}, extra = {}) => ({ state, attributes, ...extra });
+const s = (state: string, attributes: Record<string, unknown> = {}, extra: Partial<Omit<TestState, "state" | "attributes">> = {}) => ({ state, attributes, ...extra });
 const NOW = Date.parse('2026-12-17T04:15:00Z');
-const iso = (ms) => new Date(ms).toISOString();
-const ago = (min, from = NOW) => iso(from - min * 6e4);
+const iso = (ms: number) => new Date(ms).toISOString();
+const ago = (min: number, from = NOW) => iso(from - min * 6e4);
 
 const V = 'demo_robot_';
 const W = 'demo_washing_machine_';
 const POS = 'sensor.demo_robot_vacuum_position';
 const CHARGER = 'sensor.demo_robot_charger_position';
-const at = (x, y, time) => s(JSON.stringify({ x, y, a: 148.59 }).replace(/,/g, ', ').replace(/:/g, ': '), { x, y, a: 148.59 }, { last_changed: time, last_updated: time });
+const at = (x: number, y: number, time: string) => s(JSON.stringify({ x, y, a: 148.59 }).replace(/,/g, ', ').replace(/:/g, ': '), { x, y, a: 148.59 }, { last_changed: time, last_updated: time });
 
 // Lights: [state, brightness, rgb, kelvin]
-const light = (name, on, brightness, rgb, kelvin) =>
+const light = (name: string, on: string, brightness?: number, rgb?: number[] | null, kelvin?: number) =>
   s(on, on === 'on' ? { brightness, rgb_color: rgb || null, color_temp_kelvin: kelvin || null, friendly_name: name } : { friendly_name: name });
-const group = (name, on, members, brightness, rgb) => s(on, { brightness: on === 'on' ? brightness : null, rgb_color: on === 'on' ? rgb : null, entity_id: members, friendly_name: name });
+const group = (name: string, on: string, members: string[], brightness?: number, rgb?: number[] | null) => s(on, { brightness: on === 'on' ? brightness : null, rgb_color: on === 'on' ? rgb : null, entity_id: members, friendly_name: name });
 const AMBER = [255, 161, 40];
 const QUAD = [255, 189, 86];
 const TRI = [255, 179, 68];
 
-const thermostat = (name, current, target, action, extra = {}) =>
+const thermostat = (name: string, current: number, target: number, action: string, extra: Record<string, unknown> = {}) =>
   s('heat', {
     hvac_modes: ['heat', 'sleep', 'off'],
     min_temp: 7,
@@ -186,7 +196,7 @@ const base = {
 };
 
 /** `base` with some states replaced (null removes the entity; a function gets the old state). */
-const states = (changes, from = base) => {
+const states = (changes: Record<string, TestState | StateUpdater | null>, from: TestStates = base) => {
   const out = { ...from };
   Object.entries(changes).forEach(([id, v]) => {
     if (v == null) delete out[id];
@@ -194,8 +204,8 @@ const states = (changes, from = base) => {
   });
   return out;
 };
-const attrs = (more) => (st) => ({ ...st, attributes: { ...st.attributes, ...more } });
-const turn = (state, more = {}) => (st) => ({ ...st, state, attributes: { ...st.attributes, ...more } });
+const attrs = (more: Record<string, unknown>) => (st: TestState) => ({ ...st, attributes: { ...st.attributes, ...more } });
+const turn = (state: string, more: Record<string, unknown> = {}) => (st: TestState) => ({ ...st, state, attributes: { ...st.attributes, ...more } });
 
 // Music Assistant: registry entries, devices and areas (the header names the room music plays in).
 const REGISTRY = {
@@ -218,7 +228,7 @@ const REGISTRY = {
 };
 
 /** Hourly forecast from `start` (ms): one entry per item of `hours`: [condition, temp, precipitation, wind]. */
-const hourly = (start, hours) =>
+const hourly = (start: number, hours: Hour[]) =>
   hours.map(([condition, temperature, precipitation, wind_speed], i) => ({ datetime: iso(start + i * 36e5), condition, temperature, precipitation, wind_speed }));
 const DAILY = [
   ['partlycloudy', 1.2, -3.1],
@@ -228,15 +238,17 @@ const DAILY = [
   ['sunny', 0.3, null],
   ['fog', 1.0, -2.0],
 ].map(([condition, temperature, templow], i) => ({ datetime: iso(Date.parse('2026-12-17T12:00:00Z') + i * 864e5), condition, temperature, templow }));
-const forecast = (list) => ({ forecast: list });
-const CALM = (start) =>
+function forecast<T>(list: T[]) {
+  return { forecast: list };
+}
+const CALM = (start: number) =>
   hourly(start, [
     ['partlycloudy', -1.7, 0, 6.1], ['cloudy', -1.9, 0, 6.5], ['cloudy', -2.0, 0, 7.0], ['partlycloudy', -1.6, 0, 7.4], ['partlycloudy', -0.8, 0, 7.1],
     ['cloudy', 0.2, 0, 6.6], ['cloudy', 0.9, 0.1, 6.0], ['partlycloudy', 1.1, 0, 5.2], ['partlycloudy', 0.6, 0, 4.8], ['cloudy', 0.1, 0, 4.4],
     ['cloudy', -0.3, 0, 4.1], ['clear-night', -1.2, 0, 3.9], ['clear-night', -1.8, 0, 3.5],
   ]);
 
-const hass = (start, hours, more = {}) => ({
+const hass = (start: number, hours?: ReturnType<typeof hourly> | null, more: Record<string, unknown> = {}) => ({
   ...REGISTRY,
   subscribe: {
     'weather/subscribe_forecast hourly': forecast(hours || CALM(start)),
@@ -249,7 +261,7 @@ const hass = (start, hours, more = {}) => ({
 
 // --- Afternoon: everything busy -------------------------------------------------------------
 const DAY = Date.parse('2026-12-17T13:20:00Z');
-const dayClimate = (st, more = {}) => attrs({ specific_states: { ...st.attributes.specific_states, last_temperature_datetime: ago(15, DAY) }, ...more })(st);
+const dayClimate = (st: TestState, more: Record<string, unknown> = {}) => attrs({ specific_states: { ...specificStates(st), last_temperature_datetime: ago(15, DAY) }, ...more })(st);
 /** The vacuum's track over the last 40 minutes as HA's history gives it (position sensor, minimal response). */
 const TRACK = [
   [612, 15], [613, 15], [-928, 1537], [-3045, 1972], [-2456, -893], [-1486, -1371], [-1958, -2214], [-3860, -1874], [-4412, -3132], [-3173, -2879],
@@ -284,7 +296,7 @@ const dayBusy = states({
 
 // --- Evening: moonlight, washer done, door open ---------------------------------------------------
 const EVE = Date.parse('2026-12-17T20:30:00Z');
-const eveClimate = (st) => attrs({ specific_states: { ...st.attributes.specific_states, last_temperature_datetime: ago(5, EVE) } })(st);
+const eveClimate = (st: TestState) => attrs({ specific_states: { ...specificStates(st), last_temperature_datetime: ago(5, EVE) } })(st);
 const evening = states({
   'sun.sun': attrs({ elevation: -40.2, azimuth: 290.1, next_rising: '2026-12-18T11:14:02+00:00', next_setting: '2026-12-18T15:34:20+00:00' }),
   'weather.demo_forecast_home': turn('clear-night', { temperature: -4.2, humidity: 77, wind_speed: 1.4 }),
@@ -334,7 +346,7 @@ const offline = Object.fromEntries(Object.entries(base).map(([id, st]) => [id, s
 const SHEET = '#sheet [data-act],#sheet [data-roff]';
 // Long presses on the map: washer (laundry emptied), speaker (music popup), a light (its details);
 // and a tap on a light on the map (turns it on or off).
-const MAP_HOLDS = [
+const MAP_HOLDS: NonNullable<Fixture['actions']> = [
   { sel: '#b-wash', how: 'hold' },
   { sel: '#spk', how: 'hold' },
   { sel: '#fx1-0', how: 'hold' },
@@ -571,4 +583,4 @@ export default {
       actions: [],
     },
   ],
-};
+} satisfies Fixture;

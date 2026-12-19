@@ -1,27 +1,29 @@
+import type { Fixture } from '../fixture-types.mts';
+import type { StateChanges, TestStates } from '../states.mts';
 // Fake HA states for the six cards in fancy-cards.js. None of them is on a dashboard
 // (Dec 2026), so they run with their default config. Starts from the demo states in
-// test/states.mjs; each scenario changes what it needs.
+// test/states.mts; each scenario changes what it needs.
 
-import { house, s, V, W, withChanges } from '../states.mjs';
+import { house, s, V, W, withChanges } from '../states.mts';
 
-const base = house();
-const at = (changes) => withChanges(base, changes);
+const base: TestStates = house();
+const at = (changes: StateChanges) => withChanges(base, changes);
 
 const OP = `sensor.${W}operation_state`;
 const POWER = { [`switch.${W}power`]: s('on'), [`sensor.${W}power_state`]: s('on') };
 const BUTTONS = { [`button.${W}start`]: s('unknown'), [`button.${W}pause`]: s('unknown'), [`button.${W}abort`]: s('unknown') };
-const washer = (op, more = {}) => at({ [OP]: s(op), ...POWER, ...BUTTONS, ...more });
-const program = (p) => `laundrycare_washer_program_${p}`;
+const washer = (op: string, more: StateChanges = {}) => at({ [OP]: s(op), ...POWER, ...BUTTONS, ...more });
+const program = (p: string) => `laundrycare_washer_program_${p}`;
 const noWasher = Object.fromEntries(Object.keys(base).filter((k) => k.includes(W)).map((k) => [k, null]));
 
-const sky = (elevation, azimuth) => ({ 'sun.sun': s(elevation > 0 ? 'above_horizon' : 'below_horizon', { elevation, azimuth }) });
-const weather = (state) => ({ 'weather.demo_forecast_home': s(state, { temperature: 3.2, humidity: 90 }) });
-const lock = (state) => ({ 'lock.demo_front': s(state) });
+const sky = (elevation: number, azimuth: number) => ({ 'sun.sun': s(elevation > 0 ? 'above_horizon' : 'below_horizon', { elevation, azimuth }) });
+const weather = (state: string) => ({ 'weather.demo_forecast_home': s(state, { temperature: 3.2, humidity: 90 }) });
+const lock = (state: string) => ({ 'lock.demo_front': s(state) });
 const allLightsOff = Object.fromEntries(Object.keys(base).filter((k) => k.startsWith('light.')).map((k) => [k, s('off', base[k].attributes)]));
 
 const VAC = `vacuum.${V}robot_cleaner`;
 const PLAYER = 'media_player.demo_lounge_audio';
-const player = (state, attrs) => ({ [PLAYER]: s(state, { ...base[PLAYER].attributes, ...attrs }) });
+const player = (state: string, attrs: Record<string, unknown>) => ({ [PLAYER]: s(state, { ...base[PLAYER].attributes, ...attrs }) });
 
 export default {
   twice: true, // two-tap confirms
@@ -165,4 +167,4 @@ export default {
     },
     { name: 'music-offline', about: 'No speaker entity.', tag: 'fancy-music-card', states: {} },
   ],
-};
+} satisfies Fixture;
