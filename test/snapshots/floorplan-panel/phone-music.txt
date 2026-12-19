@@ -2,7 +2,7 @@
 # Phone with the music popup open.
 
 ## HTML
-<style>[styles.css.txt 44413876]</style>
+<style>[styles.css.txt 6aec38d1]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -16,10 +16,8 @@
 <div class="s1" id="sum1">Late. 10 lights still on.</div>
 <div class="s2" id="sum2" style="animation: 0.7s ease 0s 1 normal none running sfade;">22.1° inside · 6° outside</div></div>
 <div class="chips">
-<div class="chip al warn" id="alc" data-alert="" style="display:none">
-<ha-icon icon="mdi:alert-outline"></ha-icon>
-<div class="tx">
-<div class="a" id="al-a"></div></div></div>
+<button class="chip al warn" id="alc" aria-haspopup="dialog" aria-label="Warnings" data-alert="" style="display:none">
+<ha-icon icon="mdi:alert-outline"></ha-icon><span class="tx"><span class="a" id="al-a"></span></span></button>
 <button class="chip dn" id="dnb" data-dn="" aria-label="Open the downstairs door">
 <ha-icon icon="mdi:door-open"></ha-icon>
 <div class="tx">
@@ -342,7 +340,7 @@
 <ha-icon icon="mdi:pine-tree"></ha-icon></div>
 <div class="bd warn" id="b-lock" data-more="lock.demo_front" style="left:9.271%;top:64.375%">
 <ha-icon icon="mdi:lock-open-variant"></ha-icon></div>
-<div class="bd " id="b-wash" data-wash="1" style="left:15.833%;top:91.797%">
+<div class="bd " id="b-wash" data-wash="1" style="left:15.833%;top:91.797%" title="Washer ready">
 <ha-icon icon="mdi:washing-machine"></ha-icon></div>
 <div class="bd " id="b-vac" data-more="vacuum.demo_robot_robot_cleaner" style="left:24.896%;top:72.656%">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl" id="b-vac-l">Charged · 100%</span></div>

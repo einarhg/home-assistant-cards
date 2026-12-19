@@ -2,7 +2,7 @@
 # Smoke, jammed lock, vacuum error, washer error, laundry waiting, a radiator offline, a thermostat offline, a stale sensor, safety mode, speaker offline.
 
 ## HTML
-<style>[styles.css.txt 44413876]</style>
+<style>[styles.css.txt 6aec38d1]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -16,10 +16,8 @@
 <div class="s1" id="sum1">Smoke detected (+6 more).</div>
 <div class="s2" id="sum2" style="animation: 0.7s ease 0s 1 normal none running sfade;">23.5° inside · 6° outside</div></div>
 <div class="chips">
-<div class="chip al warn bad" id="alc" data-alert="" style="">
-<ha-icon icon="mdi:alert-outline"></ha-icon>
-<div class="tx">
-<div class="a" id="al-a">Smoke detected +6</div></div></div>
+<button class="chip al warn bad" id="alc" aria-haspopup="dialog" aria-label="Warnings" data-alert="" style="">
+<ha-icon icon="mdi:alert-outline"></ha-icon><span class="tx"><span class="a" id="al-a">Smoke detected +6</span></span></button>
 <button class="chip dn" id="dnb" data-dn="" aria-label="Open the downstairs door">
 <ha-icon icon="mdi:door-open"></ha-icon>
 <div class="tx">
@@ -342,7 +340,7 @@
 <ha-icon icon="mdi:pine-tree"></ha-icon></div>
 <div class="bd bad" id="b-lock" data-more="lock.demo_front" style="left:35.625%;top:9.271%">
 <ha-icon icon="mdi:lock-alert"></ha-icon></div>
-<div class="bd wait" id="b-wash" data-wash="1" style="left:8.203%;top:15.833%">
+<div class="bd wait" id="b-wash" data-wash="1" style="left:8.203%;top:15.833%" title="Empty washer">
 <ha-icon icon="mdi:washing-machine"></ha-icon></div>
 <div class="bd bad" id="b-vac" data-more="vacuum.demo_robot_robot_cleaner" style="left:27.344%;top:24.896%">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl" id="b-vac-l">Error</span></div>
@@ -502,16 +500,16 @@
 
 ## Buttons
 [0] data-alert= "Smoke detected +6"
-  tap 1: more-info binary_sensor.demo_smoke_detector_smoke; html 7ee87dd7
+  tap 1: html 30b59d9f
 [1] data-more=lock.demo_front "Jammed"
-  tap 1: call lock.lock {"entity_id":"lock.demo_front"}; toast "Locking the front door"; html 1f054397
+  tap 1: call lock.lock {"entity_id":"lock.demo_front"}; toast "Locking the front door"; html f2bff8b2
 [2] data-more=vacuum.demo_robot_robot_cleaner "Error"
-  tap 1: more-info vacuum.demo_robot_robot_cleaner; html 7ee87dd7
+  tap 1: more-info vacuum.demo_robot_robot_cleaner; html 26e73bd8
 [3] data-pl=info "Music · Living RoomNothing playingPick a playlist, station or album"
-  tap 1: more-info media_player.demo_lounge_audio; html 7ee87dd7
+  tap 1: more-info media_player.demo_lounge_audio; html 26e73bd8
 [4] data-pl=lib "Choose music"
-  tap 1: music library open (1) for media_player.demo_lounge_audio; html 7ee87dd7
+  tap 1: music library open (1) for media_player.demo_lounge_audio; html 26e73bd8
 [5] data-more=weather.demo_forecast_home "-2°Unusual weatherWind 6 m/s N · 83% humidity"
-  tap 1: more-info weather.demo_forecast_home; html 7ee87dd7
+  tap 1: more-info weather.demo_forecast_home; html 26e73bd8
 [6] data-vac=all "Vacuum everywhereError · 100%"
-  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum cleaning everywhere"; button text "Vacuum everywhereStarting… · 100%"; html 3fda259c
+  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum cleaning everywhere"; button text "Vacuum everywhereStarting… · 100%"; html a9233e39

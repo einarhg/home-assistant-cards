@@ -3,7 +3,7 @@
 import { bindHold } from '../../shared/hold.ts';
 import { attrOf, openMoreInfo, stateOf } from '../../shared/ha.ts';
 import { DOWNSTAIRS } from './config.ts';
-import { alerts } from './summary.ts';
+
 import type { HomeMap } from './card.ts';
 
 type Control = HTMLElement | SVGElement;
@@ -46,12 +46,9 @@ export function wireActions(card: HomeMap) {
       card.report(card.call('script', 'turn_on', { entity_id: card.config.downstairs || DOWNSTAIRS }), card.config.labels.doorMessage);
       card.header.draw();
     },
-    alert() {
-      const x = alerts(card.hass, card.config)[0];
-      if (x?.room != null) card.showRoom(x.room);
-      else if (x?.wash) card.laundry.open(true);
-      else if (x?.more) openMoreInfo(card, x.more);
-    },
+    alert: () => card.header.openWarnings(),
+    warningroom: (_el, index) => card.showRoom(Number(index)),
+    warningwash: () => card.laundry.open(true),
     more(el, id) {
       if (!el.classList.contains('lk') || id !== card.config.lock) { openMoreInfo(card, id); return; }
       const locked = stateOf(card.hass, id) === 'locked';
@@ -99,6 +96,10 @@ export function wireActions(card: HomeMap) {
     if (ev.target.id === 'mpop') return card.music.open(false);
     if (ev.target.id === 'wpop') return card.laundry.open(false);
     const el = ev.target.closest(selector);
+    if (!el && card.room != null && ev.target.closest('#stage')) {
+      card.showRoom(null);
+      return;
+    }
     if (!(el instanceof HTMLElement || el instanceof SVGElement)) return;
     ev.stopPropagation();
     const key = keys.find((k) => el.hasAttribute('data-' + k));

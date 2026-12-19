@@ -112,14 +112,16 @@ export function laundrySection(hass: HassStates | undefined, w: WasherConfig, x:
 
 const RING = 2 * Math.PI * 32; // length of the progress ring
 
+export const drumContents = CLOTHES.map((fill, i) => {
+  const a = (i / 5) * Math.PI * 2;
+  const x = 50 + 13 * Math.cos(a);
+  const y = 72 + 13 * Math.sin(a);
+  return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="8" ry="5" transform="rotate(${((180 * a) / Math.PI + 40).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${fill}" opacity=".9"/>`;
+}).join('');
+
 /** The small washing machine: power light, display (time left or state), progress ring, drum. */
 function machine(st: ReturnType<typeof readWasher>, color: string, secs: number | null) {
-  const clothes = CLOTHES.map((fill, i) => {
-    const a = (i / 5) * Math.PI * 2;
-    const x = 50 + 13 * Math.cos(a);
-    const y = 72 + 13 * Math.sin(a);
-    return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="8" ry="5" transform="rotate(${((180 * a) / Math.PI + 40).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${fill}" opacity=".9"/>`;
-  }).join('');
+  const clothes = drumContents;
   const display = st.run && secs != null ? displayTime(secs) : st.status.slice(0, 6).toUpperCase();
   return `<svg class="wm" viewBox="0 0 100 120"><rect x="6" y="4" width="88" height="112" rx="13" fill="rgba(255,255,255,.1)" stroke="rgba(255,255,255,.4)" stroke-width="2"/><line x1="6" y1="28" x2="94" y2="28" stroke="rgba(255,255,255,.3)" stroke-width="1.5"/> <circle cx="20" cy="16" r="4" fill="${st.off ? 'rgba(255,255,255,.3)' : color}"/><rect x="36" y="10" width="44" height="12" rx="3" fill="rgba(0,0,0,.4)"/> <text x="58" y="19.5" text-anchor="middle" font-size="8" font-family="ui-monospace,Menlo,monospace" font-weight="700" fill="${color}">${esc(display)}</text> <circle cx="50" cy="72" r="32" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="4"/> ${st.progress > 0 && (st.run || st.pause) ? `<circle cx="50" cy="72" r="32" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${((st.progress / 100) * RING).toFixed(1)} ${RING.toFixed(1)}" transform="rotate(-90 50 72)"/>` : ''} <circle cx="50" cy="72" r="26" fill="rgba(8,16,40,.65)"/><g class="drum ${st.run ? 'on' : ''}">${clothes}</g> ${st.finished ? '<path d="M39 72 l8 8 l15 -16" fill="none" stroke="#86efac" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' : ''} <ellipse cx="40" cy="58" rx="10" ry="5" transform="rotate(-35 40 58)" fill="#fff" opacity=".14"/></svg>`;
 }

@@ -161,7 +161,76 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
           window.events.length = 0;
           window.testElement(root, '[data-alert] ha-icon', HTMLElement).click();
         });
+        const rows = page.locator('dialog[open] .warning-list button');
+        assert.equal(await rows.count(), 7);
+        assert.equal(await rows.first().innerText(), 'Smoke detected');
+        assert.equal(await rows.last().innerText(), 'Laundry waiting');
+        assert.deepEqual(await page.evaluate(() => window.events), []);
+        await rows.first().click({ timeout: 3000 });
+        assert.equal(await page.locator('dialog[open]').count(), 0);
         assert.deepEqual(await page.evaluate(() => window.events), ['more-info binary_sensor.demo_smoke_detector_smoke']);
+      },
+    },
+    {
+      name: 'warnings refresh in place and Escape dismisses the list',
+      scenario: 'alerts',
+      async check(page) {
+        await page.locator('[data-alert]').click({ timeout: 3000 });
+        await page.evaluate(() => {
+          const { card, config } = window.testCard();
+          if (typeof config.smoke !== 'string') throw new Error('Missing smoke sensor');
+          const h = card.hass;
+          card.hass = { ...h, states: { ...h.states, [config.smoke]: { state: 'off' } } };
+        });
+        const rows = page.locator('dialog[open] .warning-list button');
+        assert.equal(await rows.count(), 6);
+        assert.equal(await rows.getByText('Smoke detected').count(), 0);
+        await page.keyboard.press('Escape');
+        await page.locator('dialog[open]').waitFor({ state: 'detached', timeout: 3000 });
+        assert.deepEqual(await page.evaluate(() => window.calls), []);
+      },
+    },
+    {
+      name: 'warnings open the selected room or laundry without toggling devices',
+      scenario: 'alerts',
+      async check(page) {
+        const pill = page.locator('[data-alert]');
+        await pill.click({ timeout: 3000 });
+        await page.locator('[data-warningroom]').first().click({ timeout: 3000 });
+        assert.equal(await page.locator('#sheet.open').count(), 1);
+        await pill.click({ timeout: 3000 });
+        await page.locator('[data-warningwash]').click({ timeout: 3000 });
+        assert.equal(await page.locator('#wpop.open').count(), 1);
+        assert.deepEqual(await page.evaluate(() => window.calls), []);
+      },
+    },
+    {
+      name: 'empty map background closes a sheet while a room tap switches rooms',
+      scenario: 'room-living',
+      async check(page) {
+        await page.locator('#rc2').dispatchEvent('click');
+        assert.equal(await page.locator('#sheet.open').count(), 1);
+        await page.locator('svg.map').dispatchEvent('click');
+        assert.equal(await page.locator('#sheet.open').count(), 0);
+        assert.deepEqual(await page.evaluate(() => window.calls), []);
+      },
+    },
+    {
+      name: 'washer animates only the clothes and stops on pause',
+      scenario: 'day-busy',
+      async check(page) {
+        const animations = await page.evaluate(() => {
+          const { card, config, root } = window.testCard();
+          const badge = window.testElement(root, '#b-wash', HTMLElement);
+          const moving = badge.getAnimations({ subtree: true }).filter((a) => a instanceof CSSAnimation && a.animationName === 'spin');
+          const targets = moving.map((a) => a.effect instanceof KeyframeEffect && a.effect.target?.matches('.drum'));
+          const id = config.washer;
+          if (typeof id !== 'string') throw new Error('Missing washer');
+          const h = card.hass;
+          card.hass = { ...h, states: { ...h.states, [id]: { state: 'pause' } } };
+          return [targets, !!badge.querySelector('.drum')];
+        });
+        assert.deepEqual(animations, [[true], false]);
       },
     },
     {

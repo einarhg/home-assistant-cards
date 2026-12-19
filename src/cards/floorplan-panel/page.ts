@@ -11,7 +11,7 @@ export const pageHtml = (c: MapConfig) =>
     '<div class="root" id="root">',
     '<div class="head"><div class="clock"><div class="h1" id="time">--:--</div><div class="h2" id="date"></div></div><div class="hsep"></div><div class="sum"><div class="s1" id="sum1"></div><div class="s2" id="sum2"></div></div>',
     '<div class="chips">',
-    '<div class="chip al warn" id="alc" data-alert style="display:none"><ha-icon icon="mdi:alert-outline"></ha-icon><div class="tx"><div class="a" id="al-a"></div></div></div>',
+    '<button class="chip al warn" id="alc" aria-haspopup="dialog" aria-label="Warnings" data-alert style="display:none"><ha-icon icon="mdi:alert-outline"></ha-icon><span class="tx"><span class="a" id="al-a"></span></span></button>',
     c.downstairs && `<button class="chip dn" id="dnb" data-dn aria-label="${esc(c.labels.doorAction)}"><ha-icon icon="mdi:door-open"></ha-icon><div class="tx"><div class="a" id="dn-t">${esc(c.labels.downstairs)}</div></div></button>`,
     c.lock && `<div class="chip lk" data-more="${esc(c.lock)}"><ha-icon id="c-lk-i" icon="mdi:lock"></ha-icon><div class="tx"><div class="a" id="c-lk-a"></div></div></div>`,
     c.goodnight && `<button class="chip gn" id="gnb" data-act="night"><ha-icon icon="mdi:weather-night"></ha-icon><span id="gnb-t">${esc(c.labels.night)}</span></button>`,

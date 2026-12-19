@@ -2,7 +2,7 @@
 # Raining now, dry from 16:00.
 
 ## HTML
-<style>[styles.css.txt 44413876]</style>
+<style>[styles.css.txt 6aec38d1]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -16,10 +16,8 @@
 <div class="s1" id="sum1">Living room temperature sensor not responding for 9 h (+3 more).</div>
 <div class="s2" id="sum2" style="animation: 0.7s ease 0s 1 normal none running sfade;">23.5° inside · 6° outside</div></div>
 <div class="chips">
-<div class="chip al warn" id="alc" data-alert="" style="">
-<ha-icon icon="mdi:alert-outline"></ha-icon>
-<div class="tx">
-<div class="a" id="al-a">Living room temperature sensor not responding for 9 h +3</div></div></div>
+<button class="chip al warn" id="alc" aria-haspopup="dialog" aria-label="Warnings" data-alert="" style="">
+<ha-icon icon="mdi:alert-outline"></ha-icon><span class="tx"><span class="a" id="al-a">Living room temperature sensor not responding for 9 h +3</span></span></button>
 <button class="chip dn" id="dnb" data-dn="" aria-label="Open the downstairs door">
 <ha-icon icon="mdi:door-open"></ha-icon>
 <div class="tx">
@@ -342,7 +340,7 @@
 <ha-icon icon="mdi:pine-tree"></ha-icon></div>
 <div class="bd warn" id="b-lock" data-more="lock.demo_front" style="left:35.625%;top:9.271%">
 <ha-icon icon="mdi:lock-open-variant"></ha-icon></div>
-<div class="bd " id="b-wash" data-wash="1" style="left:8.203%;top:15.833%">
+<div class="bd " id="b-wash" data-wash="1" style="left:8.203%;top:15.833%" title="Washer ready">
 <ha-icon icon="mdi:washing-machine"></ha-icon></div>
 <div class="bd " id="b-vac" data-more="vacuum.demo_robot_robot_cleaner" style="left:27.344%;top:24.896%">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl" id="b-vac-l">Charged · 100%</span></div>
@@ -495,4 +493,4 @@
 
 ## Buttons
 [0] data-more=weather.demo_forecast_home "-2°RainyWind 6 m/s N · 83% humidity"
-  tap 1: more-info weather.demo_forecast_home; html 69b5040c
+  tap 1: more-info weather.demo_forecast_home; html f191aea7

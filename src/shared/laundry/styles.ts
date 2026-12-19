@@ -1,9 +1,11 @@
 import { u, toneCss } from '../styles.ts';
 
+export const drumCss = '.drum.on{animation:spin 2.4s linear infinite;transform-origin:50px 72px;transform-box:view-box}';
+
 export const laundryCss = `
   .wtop{display:flex;align-items:center;gap:${u(2)}}
   .wm{width:${u(18)};height:auto;flex:none}
-  .drum.on{animation:spin 2.4s linear infinite;transform-origin:50px 72px;transform-box:view-box}
+  ${drumCss}
   .wbar{margin-top:${u(1.2)}}
   .ban{display:flex;align-items:center;gap:${u(1.4)};margin-top:${u(1.6)};padding:${u(1.4)} ${u(1.8)};border-radius:${u(2.6)};border:1px solid;font-size:${u(2)}}
   ${toneCss('.ban')}

@@ -2,7 +2,7 @@
 # Office sheet with the thermostat and lights offline.
 
 ## HTML
-<style>[styles.css.txt 44413876]</style>
+<style>[styles.css.txt 6aec38d1]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -16,10 +16,8 @@
 <div class="s1" id="sum1">Smoke detector offline (+6 more).</div>
 <div class="s2" id="sum2" style="animation: 0.7s ease 0s 1 normal none running sfade;">All lights off</div></div>
 <div class="chips">
-<div class="chip al warn" id="alc" data-alert="" style="">
-<ha-icon icon="mdi:alert-outline"></ha-icon>
-<div class="tx">
-<div class="a" id="al-a">Smoke detector offline +6</div></div></div>
+<button class="chip al warn" id="alc" aria-haspopup="dialog" aria-label="Warnings" data-alert="" style="">
+<ha-icon icon="mdi:alert-outline"></ha-icon><span class="tx"><span class="a" id="al-a">Smoke detector offline +6</span></span></button>
 <button class="chip dn" id="dnb" data-dn="" aria-label="Open the downstairs door">
 <ha-icon icon="mdi:door-open"></ha-icon>
 <div class="tx">
@@ -342,7 +340,7 @@
 <ha-icon icon="mdi:pine-tree"></ha-icon></div>
 <div class="bd " id="b-lock" data-more="lock.demo_front" style="left:35.625%;top:9.271%">
 <ha-icon icon="mdi:lock-open-variant"></ha-icon></div>
-<div class="bd " id="b-wash" data-wash="1" style="left:8.203%;top:15.833%">
+<div class="bd " id="b-wash" data-wash="1" style="left:8.203%;top:15.833%" title="Washer offline">
 <ha-icon icon="mdi:washing-machine"></ha-icon></div>
 <div class="bd " id="b-vac" data-more="vacuum.demo_robot_robot_cleaner" style="left:27.344%;top:24.896%">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl" id="b-vac-l">–</span></div>
@@ -521,20 +519,20 @@
 
 ## Buttons
 [0] data-roff=5 "All off"
-  tap 1: html 57505fff
+  tap 1: html 2dfc5a50
 [1] data-act=tg data-k=5-0 ""
-  tap 1: toast "Ceiling is offline"; html d2a3dcb6
+  tap 1: toast "Ceiling is offline"; html d475079f
 [2] data-act=tg data-k=5-1 ""
-  tap 1: toast "Monitor is offline"; html 68ac8f6d
+  tap 1: toast "Monitor is offline"; html daaf6a18
 [3] data-act=tg data-k=5-2 ""
-  tap 1: toast "Desk strip is offline"; html 3d93d9c2
+  tap 1: toast "Desk strip is offline"; html 2575da31
 [4] data-act=tg data-k=5-3 ""
-  tap 1: toast "Lamp is offline"; html 09909075
+  tap 1: toast "Lamp is offline"; html 62b437ea
 [5] data-n=Office data-act=cleanroom data-id=16 "Clean"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["16"]}; toast "Vacuum heading to office"; html 6910d432
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["16"]}; toast "Vacuum heading to office"; html a5023737
 [6] data-e=scene.demo_office_bright data-act=scene "Bright"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_bright"}; toast "Bright"; html e9e867b4
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_bright"}; toast "Bright"; html 09cb6bad
 [7] data-e=scene.demo_office_chill_2 data-act=scene "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_chill_2"}; toast "Chill"; html 1ab2fd0e
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_chill_2"}; toast "Chill"; html b70e6ae9
 [8] data-e=scene.demo_office_orange_fields data-act=scene "Orange fields"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_orange_fields"}; toast "Orange fields"; html 734ec00f
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_orange_fields"}; toast "Orange fields"; html 09c6ada8

@@ -3,6 +3,7 @@ import { profile } from '../../shared/profile.ts';
 // the washer), and drawing it from HA state (light buttons and strings, rooms, radiators, door, curtains,
 // badges, the TV, motion ripples, the speaker and the balcony weather).
 
+import { drumContents } from '../../shared/laundry/view.ts';
 import { HistoryRequest } from '../../shared/history.ts';
 import { tempColor } from '../../shared/dial.ts';
 import { attrOf, isMissing, numberOf, stateObj, stateOf, stateText } from '../../shared/ha.ts';
@@ -18,6 +19,15 @@ import { DEFS, DOORS, FURNITURE, HOT_TUB, PRECIPITATION, RADIATOR_GLOW, SHOWER_S
 import { ShowerSteam, WINDOW } from './shower.ts';
 import { bathroomHumidity } from './summary.ts';
 import { vacuumJob } from './vacuum.ts';
+
+// A simplified machine for the small map badge. Only the clothes move.
+const washerIcon = '<ha-icon icon="mdi:washing-machine"></ha-icon>';
+const runningWasher = `<svg class="washer" viewBox="0 0 100 120" aria-hidden="true">
+  <rect x="7" y="5" width="86" height="110" rx="14" fill="none" stroke="currentColor" stroke-width="7"/>
+  <path d="M23 22h12m23 0h17" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="50" cy="72" r="32" fill="#0c2037" stroke="currentColor" stroke-width="6"/>
+  <g class="drum on">${drumContents}</g>
+</svg>`;
 
 export class MapPart {
   root: ShadowRoot;
@@ -92,7 +102,7 @@ export class MapPart {
       over += `<div class="fx" id="fx${x.key}" data-fx="${x.key}" style="${at(x.f.x, x.f.y)}" title="${esc(x.f.name)}"><ha-icon icon="${esc(x.f.icon || 'mdi:lightbulb')}"></ha-icon></div>`;
     });
     if (c.lock && badges.lock) over += `<div class="bd" id="b-lock" data-more="${esc(c.lock)}" style="${at(...badges.lock)}"><ha-icon icon="mdi:lock"></ha-icon></div>`;
-    if (c.washer && badges.washer) over += `<div class="bd" id="b-wash" data-wash="1" style="${at(...badges.washer)}"><ha-icon icon="mdi:washing-machine"></ha-icon></div>`;
+    if (c.washer && badges.washer) over += `<div class="bd" id="b-wash" data-wash="1" style="${at(...badges.washer)}">${washerIcon}</div>`;
     if (c.vacuum && c.vac_dock) over += `<div class="bd" id="b-vac" data-more="${esc(c.vacuum)}" style="${at(...c.vac_dock)}"><ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl" id="b-vac-l"></span></div>`;
     if (c.vacuum && c.vac_dock) over += `<div class="vdot" id="vdot" style="${at(...c.vac_dock)}"><i class="nose"></i><ha-icon icon="mdi:robot-vacuum"></ha-icon></div>`;
     if (c.hot_tub && badges.tub) over += `<div class="bd" id="b-tub" data-more="${esc(c.hot_tub)}" style="${at(...badges.tub)}"><ha-icon icon="mdi:hot-tub"></ha-icon></div>`;
@@ -246,9 +256,13 @@ export class MapPart {
     }
     const smoke = sr.getElementById('b-smoke');
     if (smoke) smoke.className = 'bd ' + (stateOf(h, c.smoke) === 'on' ? 'bad' : stateOf(h, c.smoke) === 'off' ? 'good' : 'warn');
-    const running = model.washerState().running;
+    const { running, w } = model.washerState();
     const wash = sr.getElementById('b-wash');
-    if (wash) wash.className = 'bd ' + (running ? 'act spin' : stateOf(h, c.laundry) === 'on' ? 'wait' : stateOf(h, c.washer) === 'finished' ? 'warn' : '');
+    if (wash) {
+      wash.className = 'bd ' + (running ? 'act' : stateOf(h, c.laundry) === 'on' ? 'wait' : stateOf(h, c.washer) === 'finished' ? 'warn' : '');
+      if (w.run !== !!wash.querySelector('.washer')) wash.innerHTML = w.run ? runningWasher : washerIcon;
+      wash.title = model.washerText();
+    }
     const vac = stateOf(h, c.vacuum);
     const vstatus = stateOf(h, c.vacuum_status);
     const vacBadge = sr.getElementById('b-vac');

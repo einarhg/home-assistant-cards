@@ -2,6 +2,8 @@
 // and the chips (alert, downstairs door, lock).
 
 import { areaName, isMissing, stateOf, stateText } from '../../shared/ha.ts';
+import { esc } from '../../shared/text.ts';
+import type { Alert } from './summary.ts';
 import { DOWNSTAIRS } from './config.ts';
 import { alerts, houseHour, summaryLine } from './summary.ts';
 import type { HomeMap } from './card.ts';
@@ -13,6 +15,43 @@ export class HeaderPart {
   constructor(card: HomeMap) {
     this.card = card;
     this.timer = null; // turns the second line every 8 s
+  }
+
+  private warningMarkup = new WeakMap<Element, string>();
+
+  openWarnings() {
+    const root = this.card.shadowRoot;
+    if (root.querySelector('dialog.warnings')) return;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'warnings';
+    dialog.setAttribute('aria-labelledby', 'warning-title');
+    dialog.innerHTML = '<header><span id="warning-title">Warnings</span><button class="x" aria-label="Close warnings"><ha-icon icon="mdi:close"></ha-icon></button></header><div class="warning-list"></div>';
+    dialog.addEventListener('click', (ev) => {
+      if (ev.target === dialog || (ev.target instanceof Element && ev.target.closest('button'))) dialog.close();
+    });
+    dialog.addEventListener('close', () => dialog.remove(), { once: true });
+    root.append(dialog);
+    if (this.drawWarnings(dialog, alerts(this.card.hass, this.card.config))) dialog.showModal();
+    else dialog.remove();
+  }
+
+  private drawWarnings(dialog: HTMLDialogElement, items: Alert[]) {
+    if (!items.length) {
+      dialog.close();
+      return false;
+    }
+    const list = dialog.querySelector('.warning-list');
+    if (!list) return false;
+    const html = items.map(({ sev, t, room, wash, more }) => {
+      const target = room != null ? `data-warningroom="${room}"` : wash ? 'data-warningwash=""' : `data-more="${esc(more)}"`;
+      const icon = sev === 3 ? 'alert-octagon' : wash ? 'basket-unfill' : 'alert-outline';
+      return `<button class="li ${sev === 3 ? 'bad' : 'warn'}" ${target}><ha-icon icon="mdi:${icon}"></ha-icon><span>${esc(t)}</span><ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
+    }).join('');
+    if (this.warningMarkup.get(list) !== html) {
+      list.innerHTML = html;
+      this.warningMarkup.set(list, html);
+    }
+    return true;
   }
 
   drawClock() {
@@ -50,6 +89,8 @@ export class HeaderPart {
     const c = card.config;
     const sr = card.shadowRoot;
     const al = alerts(h, c);
+    const dialog = sr.querySelector<HTMLDialogElement>('dialog.warnings[open]');
+    if (dialog) this.drawWarnings(dialog, al);
     const lights = card.model.fixtures().filter((x) => card.model.fixtureState(x.f).on).length;
     const bad = new Set(al.filter((x) => x.room != null).map((x) => x.room));
     const temps: number[] = [];

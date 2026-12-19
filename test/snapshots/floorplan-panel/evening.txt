@@ -2,7 +2,7 @@
 # Clear night with the moon up: front door open, washer done and laundry waiting, vacuum heading home, music paused, Christmas light on.
 
 ## HTML
-<style>[styles.css.txt 44413876]</style>
+<style>[styles.css.txt 6aec38d1]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -16,10 +16,8 @@
 <div class="s1" id="sum1">Front door open, -2° outside (+1 more).</div>
 <div class="s2" id="sum2" style="animation: 0.7s ease 0s 1 normal none running sfade;">11 lights on</div></div>
 <div class="chips">
-<div class="chip al warn" id="alc" data-alert="" style="">
-<ha-icon icon="mdi:alert-outline"></ha-icon>
-<div class="tx">
-<div class="a" id="al-a">Front door open +1</div></div></div>
+<button class="chip al warn" id="alc" aria-haspopup="dialog" aria-label="Warnings" data-alert="" style="">
+<ha-icon icon="mdi:alert-outline"></ha-icon><span class="tx"><span class="a" id="al-a">Front door open +1</span></span></button>
 <button class="chip dn" id="dnb" data-dn="" aria-label="Open the downstairs door">
 <ha-icon icon="mdi:door-open"></ha-icon>
 <div class="tx">
@@ -342,7 +340,7 @@
 <ha-icon icon="mdi:pine-tree"></ha-icon></div>
 <div class="bd warn" id="b-lock" data-more="lock.demo_front" style="left:35.625%;top:9.271%">
 <ha-icon icon="mdi:lock-open-variant"></ha-icon></div>
-<div class="bd wait" id="b-wash" data-wash="1" style="left:8.203%;top:15.833%">
+<div class="bd wait" id="b-wash" data-wash="1" style="left:8.203%;top:15.833%" title="Empty washer">
 <ha-icon icon="mdi:washing-machine"></ha-icon></div>
 <div class="bd act" id="b-vac" data-more="vacuum.demo_robot_robot_cleaner" style="left:27.344%;top:24.896%">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl" id="b-vac-l">Returning</span></div>
@@ -505,22 +503,22 @@
 
 ## Buttons
 [0] data-alert= "Front door open +1"
-  tap 1: more-info binary_sensor.demo_door_sensor_contact; html 7dcd50fd
+  tap 1: html a985acb9
 [1] data-room=7 "LaundryEmpty washer"
-  tap 1: html 9394fa90
+  tap 1: html c3263d57
 [2] data-room=8 "Balcony-2.3° · 43%"
-  tap 1: button class "rchip sel"; html 296b026e
+  tap 1: button class "rchip sel"; html 4cb58bbd
 [3] data-more=vacuum.demo_robot_robot_cleaner "Returning"
-  tap 1: more-info vacuum.demo_robot_robot_cleaner; html 7dcd50fd
+  tap 1: more-info vacuum.demo_robot_robot_cleaner; html 332f949e
 [4] data-pl=info "Paused · Living RoomPlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html 7dcd50fd
+  tap 1: more-info media_player.demo_lounge_audio; html 332f949e
 [5] data-more=weather.demo_forecast_home "-4°Clear nightWind 1 m/s N · 77% humidity"
-  tap 1: more-info weather.demo_forecast_home; html 7dcd50fd
+  tap 1: more-info weather.demo_forecast_home; html 332f949e
 [6] data-vac=all "Vacuum everywhereGoing home · 31%"
-  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum cleaning everywhere"; button text "Vacuum everywhereStarting… · 31%"; html 62855137
+  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum cleaning everywhere"; button text "Vacuum everywhereStarting… · 31%"; html 44542d54
 [7] data-rl=3 "Entry100%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.demo_entry"]}; toast "Entry lights off"; html 7a9991e6
+  tap 1: call homeassistant.turn_off {"entity_id":["light.demo_entry"]}; toast "Entry lights off"; html 9c393eab
 [8] data-rl=8 "Balcony100%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.demo_christmas_light"]}; toast "Balcony lights off"; html 7a77ab7a
+  tap 1: call homeassistant.turn_off {"entity_id":["light.demo_christmas_light"]}; toast "Balcony lights off"; html 01dc2c9f
 [9] data-rfx=8:1 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.demo_christmas_light"]}; toast "Christmas off"; html ff190147
+  tap 1: call homeassistant.turn_off {"entity_id":["light.demo_christmas_light"]}; toast "Christmas off"; html ae099350

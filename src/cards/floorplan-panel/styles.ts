@@ -3,9 +3,10 @@ import { profile } from '../../shared/profile.ts';
 // unit); k(n) follows the plan, whose scale --k the card sets so the plan fits, so things drawn on the
 // map keep their size on it.
 
+import { drumCss } from '../../shared/laundry/styles.ts';
 import { levelBarCss, levelBarRowCss } from '../../shared/level-bar.ts';
 import { playerCss } from '../../shared/music.ts';
-import { blinkKeyframes, cardCss, chipsCss, headerCss, pillCss, primaryButtonCss, roundButtonCss, screenCss, sheetCss, smokeCss, toastCss, u } from '../../shared/styles.ts';
+import { blinkKeyframes, listCss, spinKeyframes, cardCss, chipsCss, headerCss, pillCss, primaryButtonCss, roundButtonCss, screenCss, sheetCss, smokeCss, toastCss, u } from '../../shared/styles.ts';
 
 /** A size on the plan: n plan units at the plan's current scale. */
 const k = (n: number) => `calc(var(--k)*${n}px)`;
@@ -21,6 +22,12 @@ export const CSS = [
   primaryButtonCss,
   roundButtonCss,
   sheetCss,
+  listCss,
+  `.warnings{padding:0;color:white;background:rgba(14,20,44,.97);border:1px solid #ffffff30;border-radius:${u(3)};width:min(92vw,${u(66)});max-height:80vh;overflow:auto;box-shadow:0 16px 64px #0008}`,
+  '.warnings::backdrop{background:#04081499;backdrop-filter:blur(6px)}',
+  `.warnings header{display:flex;align-items:center;justify-content:space-between;font-size:max(18px,${u(3.2)});font-weight:500;padding:${u(2)} ${u(2.5)}}`,
+  `.warnings .li{width:100%;text-align:left;min-height:44px;font-size:max(15px,${u(2.4)});padding:${u(1.8)} ${u(2.5)}}`,
+  '.warnings .li:active{background:#ffffff18}.warnings .li>ha-icon{--mdc-icon-size:1.3em}',
   smokeCss,
   toastCss,
   blinkKeyframes,
@@ -34,7 +41,7 @@ export const CSS = [
   '.chip ha-icon{color:var(--cc,inherit)}',
   '.chip.al{flex:0 1 auto;min-width:0}',
   '.chip .tx{min-width:0;overflow:hidden}',
-  '.chip .a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+  '.chip .a{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
   '.chip.lk,.chip.gn{cursor:pointer}',
   '.chip.lk:active,.chip.gn:active,.chip.dn:active,.chip.al:active{scale:.95}',
   '.chip.al{cursor:pointer}',
@@ -188,8 +195,10 @@ export const CSS = [
   '.bd.act{background:rgba(90,170,255,.45);border-color:rgba(160,210,255,.8)}',
   '.bd.hot{background:rgba(255,140,90,.45);border-color:rgba(255,190,140,.8)}',
   `.bd .lbl{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:${k(3)};font-size:${k(10.5)};white-space:nowrap;opacity:.8;font-variant-numeric:tabular-nums;background:rgba(10,16,36,.55);padding:${k(1)} ${k(6)};border-radius:${k(8)};height:${k(15)};line-height:${k(13)}}`,
-  '.spin ha-icon{animation:sp 2.4s linear infinite}',
-  '@keyframes sp{to{transform:rotate(360deg)}}',
+  spinKeyframes,
+  drumCss,
+  `.bd .washer{width:${k(23)};height:${k(28)}}`,
+  '@media(prefers-reduced-motion:reduce){.washer .drum.on{animation:none}}',
   '.roam{animation:roam 46s ease-in-out infinite}',
   '@keyframes roam{0%,100%{transform:translate(-50%,-50%)}20%{transform:translate(calc(-50% + var(--k)*120px),calc(-50% + var(--k)*230px))}40%{transform:translate(calc(-50% + var(--k)*260px),calc(-50% + var(--k)*420px))}60%{transform:translate(calc(-50% + var(--k)*60px),calc(-50% + var(--k)*540px))}80%{transform:translate(calc(-50% - var(--k)*150px),calc(-50% + var(--k)*260px))}}',
   '@keyframes roamp{0%,100%{transform:translate(-50%,-50%)}20%{transform:translate(calc(-50% + var(--k)*230px),calc(-50% - var(--k)*120px))}40%{transform:translate(calc(-50% + var(--k)*420px),calc(-50% - var(--k)*260px))}60%{transform:translate(calc(-50% + var(--k)*540px),calc(-50% - var(--k)*60px))}80%{transform:translate(calc(-50% + var(--k)*260px),calc(-50% + var(--k)*150px))}}',
