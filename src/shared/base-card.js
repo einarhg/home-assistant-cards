@@ -18,6 +18,7 @@
 // Redrawing is cheap but resets the page (scroll inside elements, open overlays), so cards
 // redraw only when their signature changes, not on every HA update.
 
+import { bindPressFeedback } from './press.js';
 import { callService, stateObj } from './ha.js';
 import { esc } from './text.js';
 import { toastCss } from './styles.js';
@@ -30,6 +31,7 @@ export class BaseCard extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: 'open' });
+    bindPressFeedback(this.shadowRoot);
     this._sig = null;
     const selector = '[data-' + this.constructor.actionKey + ']';
     this.shadowRoot.addEventListener('click', (ev) => {

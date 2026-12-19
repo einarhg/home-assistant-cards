@@ -4,6 +4,7 @@
 // The Living Room panel shows it inside its music page; other cards open it over the page with
 // openLibrary() in music.js. Both define it first (defineMusicLibrary), so every card has it.
 
+import { bindPressFeedback } from './press.js';
 import { ICONS } from './music/icons.js';
 import { boxSizingCss, controlResetCss, u } from './styles.js';
 import { esc } from './text.js';
@@ -105,6 +106,7 @@ class MusicLibrary extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: 'open' });
+    bindPressFeedback(this.shadowRoot);
     this._tab = 'playlists';
     this._stack = []; // opened folders: { id, type, title, item }
     this._cache = {};

@@ -18,6 +18,26 @@ function singleTap(selector, label, expected) {
 export const behaviors = {
   'overview-panel': [
     {
+      name: 'press feedback is immediate, does not stack, and never sends a command on pointerdown',
+      scenario: 'morning-busy',
+      async check(page) {
+        const result = await page.evaluate(() => {
+          const root = document.body.firstElementChild.shadowRoot;
+          const button = root.querySelector('.lockb');
+          const press = (el) => el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, isPrimary: true }));
+          const effects = (el) => el.getAnimations().filter((a) => a.effect.getKeyframes().some((k) => k.boxShadow));
+          const before = getComputedStyle(button).boxShadow;
+          press(button);
+          press(button);
+          const after = getComputedStyle(button).boxShadow;
+          const animations = effects(button);
+          animations.forEach((a) => a.finish());
+          return [before !== after, animations.length, before === getComputedStyle(button).boxShadow, window.calls];
+        });
+        assert.deepEqual(result, [true, 1, true, []]);
+      },
+    },
+    {
       name: 'a reconfigured Overview updates the lock target without duplicating listeners',
       scenario: 'morning-busy',
       async check(page) {
