@@ -9,7 +9,7 @@ import { playerHtml } from '../../shared/music.js';
 import { oneDecimal } from '../../shared/num.ts';
 import { u } from '../../shared/styles.ts';
 import { cap, esc } from '../../shared/text.ts';
-import { readVacuum, robotBody } from '../../shared/vacuum.js';
+import { readVacuum, robotBody } from '../../shared/vacuum.ts';
 import { opCode, secondsLeft, timeLeft } from '../../shared/washer.js';
 import { weatherIcon, weatherName } from '../../shared/weather.js';
 

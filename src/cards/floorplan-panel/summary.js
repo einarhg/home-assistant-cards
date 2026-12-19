@@ -7,7 +7,7 @@ import { WASHER, readWasher, secondsLeft, timeLeft } from '../../shared/washer.j
 import { weatherName } from '../../shared/weather.js';
 import { HOT_TUB_POWER, VACUUM_ROOM } from './config.js';
 import { inPolygon } from './geometry.ts';
-import { vacuumBusy } from '../../shared/vacuum.js';
+import { vacuumBusy } from '../../shared/vacuum.ts';
 
 /**
  * Things that need a look, worst first: { sev 1–3, t (text), and what a tap opens: more (entity),

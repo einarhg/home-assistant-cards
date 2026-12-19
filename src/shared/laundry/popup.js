@@ -1,4 +1,4 @@
-import { BaseCard } from '../base-card.js';
+import { BaseCard } from '../base-card.ts';
 import { openMoreInfo } from '../ha.ts';
 import { animationsCss, barCss, cardCss, labelCss, pageCss, pillCss, portraitUnitCss, roundButtonCss, selectCss, textCss } from '../styles.ts';
 import { washerDefaults } from './config.js';

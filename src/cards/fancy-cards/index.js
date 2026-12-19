@@ -10,7 +10,7 @@
 //
 // None of them is on a dashboard right now (Dec 2026); they stay available in the card picker.
 
-import { defineCard } from '../../shared/base-card.js';
+import { defineCard } from '../../shared/base-card.ts';
 import { hero } from './hero.js';
 import { washer } from './washer.js';
 import { climate } from './climate.js';

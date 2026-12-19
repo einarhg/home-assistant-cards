@@ -2,9 +2,9 @@
 // the taps there and in the top bar (downstairs door, alert chip, lock chip). Each card in it redraws only
 // when its HTML changes.
 
-import { bindHold } from '../../shared/hold.js';
+import { bindHold } from '../../shared/hold.ts';
 import { stateOf } from '../../shared/ha.ts';
-import { dragBrightness } from '../../shared/level-bar.js';
+import { dragBrightness } from '../../shared/level-bar.ts';
 import { playerHtml, tickPlayers } from '../../shared/music.js';
 import { lightsCardHtml, vacuumCardHtml, weatherCardHtml } from './rail.js';
 

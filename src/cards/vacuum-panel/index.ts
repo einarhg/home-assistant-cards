@@ -6,19 +6,29 @@
 //   config.js   default entities
 //   index.js    this file: the card element, and what each button does
 
-import { BaseCard, defineCard } from '../../shared/base-card.js';
+import { BaseCard, defineCard } from '../../shared/base-card.ts';
 import { ConfirmTap } from '../../shared/confirm-tap.ts';
 import { attrOf, openMoreInfo, stateOf } from '../../shared/ha.ts';
+import type { HassServices, HassStates } from '../../shared/ha.ts';
 import { Pending } from '../../shared/pending.ts';
 import { skyPhase } from '../../shared/sky.ts';
 import { esc } from '../../shared/text.ts';
-import { MOP_PHASE, VacuumControl } from '../../shared/vacuum.js';
-import { DEFAULTS } from './config.js';
-import { readPart, readRobot } from './model.js';
+import { MOP_PHASE, VacuumControl } from '../../shared/vacuum.ts';
+import { DEFAULTS } from './config.ts';
+import type { VacuumConfig } from './config.ts';
+import { readPart, readRobot } from './model.ts';
 import { styles } from './styles.ts';
-import * as view from './view.js';
+import * as view from './view.ts';
 
-class VacuumPanel extends BaseCard {
+interface VacuumHass extends HassStates, HassServices {
+  hassUrl?(path: string): string;
+}
+
+class VacuumPanel extends BaseCard<VacuumConfig, VacuumHass> {
+  declare pending: Pending;
+  declare confirm: ConfirmTap;
+  declare _mapSrc: string | undefined;
+
   vacuumControl = new VacuumControl(this);
 
   static defaults = DEFAULTS;
@@ -47,7 +57,7 @@ class VacuumPanel extends BaseCard {
     return ids;
   }
 
-  signature(hass) {
+  signature(hass: VacuumHass | undefined) {
     const c = this.config;
     this.pending.settle(hass);
     return [
@@ -65,7 +75,7 @@ class VacuumPanel extends BaseCard {
     const hass = this.hass;
     const c = this.config;
     const robot = readRobot(hass, c);
-    const shown = (id) => this.pending.value(hass, id);
+    const shown = (id: string) => this.pending.value(hass, id);
     const dnd = c.toggles.find((t) => /no_disturb/.test(t.entity));
     this._mapSrc = this._mapUrl();
     return view.page({
@@ -75,17 +85,21 @@ class VacuumPanel extends BaseCard {
       phase: skyPhase(attrOf(hass, c.sun, 'elevation')),
       mapUrl: this._mapSrc,
       chips: view.chips(robot, !!dnd && shown(dnd.entity) === 'on'),
-      settings: c.settings.map((s) => view.settingRow(s, attrOf(hass, s.entity, 'options') || [], shown(s.entity))).join(''),
+      settings: c.settings.map((setting) => {
+        const raw = attrOf(hass, setting.entity, 'options');
+        const options = Array.isArray(raw) ? raw.filter((value: unknown): value is string => typeof value === 'string') : [];
+        return view.settingRow(setting, options, shown(setting.entity));
+      }).join(''),
       toggles: view.toggleButtons(c.toggles, (id) => shown(id) === 'on'),
       parts: c.parts.map((p) => view.partRow(readPart(hass, p), !!p.reset && this.confirm.isArmed(p.reset))).join(''),
     });
   }
 
   afterRender() {
-    const img = this.shadowRoot.querySelector('.map img');
+    const img = this.shadowRoot.querySelector<HTMLImageElement>('.map img');
     if (img)
       img.addEventListener('error', () => {
-        if (img.parentNode) img.parentNode.innerHTML = view.NO_MAP;
+        if (img.parentElement) img.parentElement.innerHTML = view.NO_MAP;
       });
   }
 
@@ -93,7 +107,7 @@ class VacuumPanel extends BaseCard {
   quietUpdate() {
     const url = this._mapUrl();
     if (!url || url === this._mapSrc) return;
-    const img = this.shadowRoot.querySelector('.map img');
+    const img = this.shadowRoot.querySelector<HTMLImageElement>('.map img');
     if (!img) {
       this.redraw();
       return;
@@ -106,7 +120,7 @@ class VacuumPanel extends BaseCard {
     next.src = url;
   }
 
-  onAction(d) {
+  onAction(d: DOMStringMap) {
     const c = this.config;
     const vacuum = c.vacuum;
     switch (d.a) {
@@ -126,11 +140,13 @@ class VacuumPanel extends BaseCard {
         this.report(this.call('button', 'press', { entity_id: d.e }), (d.n || 'Done') + ' ✓');
         break;
       case 'opt':
+        if (!d.e || d.v == null) break;
         this.pending.set(d.e, d.v);
         this.pending.track(this, d.e, this.call('select', 'select_option', { entity_id: d.e, option: d.v }));
         this.redraw();
         break;
       case 'tog': {
+        if (!d.e) break;
         const on = stateOf(this.hass, d.e) === 'on';
         this.pending.set(d.e, on ? 'off' : 'on');
         this.pending.track(this, d.e, this.call('switch', on ? 'turn_off' : 'turn_on', { entity_id: d.e }));
@@ -138,6 +154,7 @@ class VacuumPanel extends BaseCard {
         break;
       }
       case 'reset':
+        if (!d.e) break;
         if (this.confirm.tap(d.e)) {
           this.report(this._resetPart(d.e), (d.n || 'Part') + ' reset requested');
         }
@@ -146,15 +163,17 @@ class VacuumPanel extends BaseCard {
       case 'zoom':
         this._zoom();
         break;
-      case 'info':
-        openMoreInfo(this, d.e || vacuum);
+      case 'info': {
+        const id = d.e || vacuum;
+        if (id) openMoreInfo(this, id);
         break;
+      }
       default:
     }
   }
 
   /** `reset` is a button entity or "miot:<siid>:<aiid>" (a MIoT action on the vacuum). */
-  _resetPart(reset) {
+  _resetPart(reset: string) {
     if (/^miot:/.test(reset)) {
       const [, siid, aiid] = reset.split(':');
       return this.call('xiaomi_miot', 'call_action', { entity_id: this.config.vacuum, siid: +siid, aiid: +aiid, params: [] });
@@ -164,8 +183,8 @@ class VacuumPanel extends BaseCard {
   _mapUrl() {
     const hass = this.hass;
     const pic = attrOf(hass, this.config.map, 'entity_picture');
-    if (!pic) return '';
-    return hass.hassUrl && pic.charAt(0) === '/' ? hass.hassUrl(pic) : pic;
+    if (typeof pic !== 'string' || !pic) return '';
+    return hass?.hassUrl && pic.charAt(0) === '/' ? hass.hassUrl(pic) : pic;
   }
 
   /** Full-screen map; a tap anywhere closes it. */

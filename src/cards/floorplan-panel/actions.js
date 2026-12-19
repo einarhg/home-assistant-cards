@@ -1,6 +1,6 @@
 // The map has a single tap router. A hold/drag consumes its own click first.
 // The closest control wins (e.g. a fixture inside a room row).
-import { bindHold } from '../../shared/hold.js';
+import { bindHold } from '../../shared/hold.ts';
 import { attrOf, openMoreInfo, stateOf } from '../../shared/ha.ts';
 import { DOWNSTAIRS } from './config.js';
 import { alerts } from './summary.js';

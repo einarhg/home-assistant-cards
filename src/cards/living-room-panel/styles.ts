@@ -1,7 +1,7 @@
 // The Living Room panel's CSS: the shared house style, then the home page (thermostat, light, buttons,
 // humidity) and the music page. Sizes are in units of --u (1vmin), so the panel scales with the screen.
 
-import { levelBarRowCss } from '../../shared/level-bar.js';
+import { levelBarRowCss } from '../../shared/level-bar.ts';
 import { playerCss } from '../../shared/music.js';
 import {
   actionButtonCss, animationsCss, cardCss, chipsCss, headerCss, pillCss, roundButtonCss, screenCss, smokeCss, u,

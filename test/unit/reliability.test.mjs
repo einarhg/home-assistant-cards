@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { outsideReading } from '../../src/shared/outside.ts';
 import { ShowerSteam, FALL_WAIT } from '../../src/cards/floorplan-panel/shower.js';
 import { Pending } from '../../src/shared/pending.ts';
-import { VacuumControl } from '../../src/shared/vacuum.js';
+import { VacuumControl } from '../../src/shared/vacuum.ts';
 import { ThermostatTargets } from '../../src/shared/dial.js';
 
 const config = { outside_temp: 'temp', outside_hum: 'hum', weather: 'weather' };

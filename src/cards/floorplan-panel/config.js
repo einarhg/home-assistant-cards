@@ -2,7 +2,7 @@
 import { profile } from '../../shared/profile.ts';
 import { SUN, DOOR, SMOKE, GOODNIGHT } from '../../shared/entities.ts';
 import { LOCK, OUTSIDE_TEMP, SPEAKER, WEATHER } from '../../shared/house.ts';
-import { VACUUM } from '../../shared/vacuum.js';
+import { VACUUM } from '../../shared/vacuum.ts';
 import { LAUNDRY_WAITING, WASHER } from '../../shared/washer.js';
 
 export { DOWNSTAIRS } from '../../shared/entities.ts';

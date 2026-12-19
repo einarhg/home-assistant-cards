@@ -3,18 +3,33 @@
 // withGroups() adds to hass. No HTML here.
 
 import { attrOf, stateObj, stateOf } from '../../shared/ha.ts';
-import { findLightGroup } from '../../shared/lights.js';
-import { SCENE_ORDER } from './config.js';
+import type { HassState, HassStates } from '../../shared/ha.ts';
+import { findLightGroup } from '../../shared/lights.ts';
+import { SCENE_ORDER } from './config.ts';
+import type { LightRoom } from './config.ts';
+
+export interface LightItem {
+  id: string;
+  name: string;
+  n: number;
+  ids?: string[];
+}
+
+export interface RoomScene {
+  id: string;
+  nm: string;
+  k: string;
+}
 
 /** The ids behind a tile: the lights of a made-up "fx:" group, or the id itself. */
-export const lightIds = (id) => (String(id).indexOf('fx:') === 0 ? String(id).slice(3).split(',') : [id]);
+export const lightIds = (id: string) => (id.startsWith('fx:') ? id.slice(3).split(',') : [id]);
 
-const nameOf = (hass, id) => String(attrOf(hass, id, 'friendly_name') || id);
+const nameOf = (hass: HassStates, id: string) => String(attrOf(hass, id, 'friendly_name') || id);
 
 /** A room's lights: its group's members and its extra lights, by name (numbers in order). */
-export function members(hass, room) {
+export function members(hass: HassStates, room: LightRoom) {
   const inGroup = attrOf(hass, room.group, 'entity_id');
-  const ids = Array.isArray(inGroup) ? inGroup.slice() : [];
+  const ids = Array.isArray(inGroup) ? inGroup.filter((id: unknown): id is string => typeof id === 'string') : [];
   (room.extra || []).forEach((id) => {
     if (ids.indexOf(id) < 0) ids.push(id);
   });
@@ -24,10 +39,10 @@ export function members(hass, room) {
 /**
  * A room's tiles: { id, name, n } for one light, { id, name, n, ids } for several of one kind.
  */
-export function roomItems(hass, room, split) {
+export function roomItems(hass: HassStates, room: LightRoom, split?: string[]): LightItem[] {
   const keep = (split || []).map((s) => String(s).toLowerCase());
-  const byName = {};
-  const order = [];
+  const byName: Record<string, string[]> = {};
+  const order: string[] = [];
   members(hass, room).forEach((id) => {
     const full = nameOf(hass, id);
     const short = full.replace(new RegExp(`^${room.name}\\s+`, 'i'), ''); // "Living room quad 1" → "quad 1"
@@ -50,16 +65,16 @@ export function roomItems(hass, room, split) {
 }
 
 /** hass with a state for each made-up group: on when any of its lights is, their average brightness, the first one's look. */
-export function withGroups(hass, itemsByRoom) {
-  const states = Object.assign({}, hass.states);
+export function withGroups<H extends HassStates>(hass: H, itemsByRoom: LightItem[][]) {
+  const states: Record<string, HassState | undefined> = { ...hass.states };
   itemsByRoom.forEach((items) =>
     items.forEach((item) => {
-      if (item.id.indexOf('fx:') !== 0) return;
-      const list = item.ids.map((id) => hass.states[id]).filter(Boolean);
+      if (item.id.indexOf('fx:') !== 0 || !item.ids) return;
+      const list = item.ids.map((id) => hass.states?.[id]).filter((s): s is HassState => s != null);
       const on = list.filter((s) => s.state === 'on');
-      const look = (on[0] || list[0] || { attributes: {} }).attributes;
-      const dimmed = on.filter((s) => s.attributes.brightness != null);
-      const sameEffects = list.every((s) => JSON.stringify(s.attributes.effect_list || []) === JSON.stringify(look.effect_list || []));
+      const look = (on[0] || list[0])?.attributes ?? {};
+      const dimmed = on.filter((s) => s.attributes?.brightness != null);
+      const sameEffects = list.every((s) => JSON.stringify(s.attributes?.effect_list || []) === JSON.stringify(look.effect_list || []));
       states[item.id] = {
         entity_id: item.id,
         state: on.length ? 'on' : list.every((s) => s.state === 'unavailable') ? 'unavailable' : 'off',
@@ -67,26 +82,26 @@ export function withGroups(hass, itemsByRoom) {
           friendly_name: item.name,
           entity_id: item.ids,
           effect_list: sameEffects ? look.effect_list : undefined,
-          brightness: dimmed.length ? Math.round(dimmed.reduce((sum, s) => sum + s.attributes.brightness, 0) / dimmed.length) : undefined,
-          min_color_temp_kelvin: Math.max(...list.map((s) => s.attributes.min_color_temp_kelvin || 2e3)),
-          max_color_temp_kelvin: Math.min(...list.map((s) => s.attributes.max_color_temp_kelvin || 6500)),
+          brightness: dimmed.length ? Math.round(dimmed.reduce((sum, s) => sum + Number(s.attributes?.brightness), 0) / dimmed.length) : undefined,
+          min_color_temp_kelvin: Math.max(...list.map((s) => Number(s.attributes?.min_color_temp_kelvin || 2e3))),
+          max_color_temp_kelvin: Math.min(...list.map((s) => Number(s.attributes?.max_color_temp_kelvin || 6500))),
         }),
       };
     }),
   );
-  return Object.assign({}, hass, { states });
+  return { ...hass, states };
 }
 
 /** A room's scenes (not its "_off" scene): { id, nm, k }, in SCENE_ORDER, then A–Z. */
-export function roomScenes(hass, room) {
+export function roomScenes(hass: HassStates, room: LightRoom): RoomScene[] {
   const prefix = `scene.${room.scenes}_`;
-  const out = [];
+  const out: RoomScene[] = [];
   for (const id in hass.states) {
     if (id.indexOf(prefix) !== 0 || /_off$/.test(id)) continue;
     const nm = nameOf(hass, id).replace(new RegExp(`^${room.name}\\s*`, 'i'), '').trim() || id;
     out.push({ id, nm, k: nm.toLowerCase() });
   }
-  const rank = (k) => {
+  const rank = (k: string) => {
     const i = SCENE_ORDER.indexOf(k);
     return i < 0 ? 99 : i;
   };
@@ -94,8 +109,8 @@ export function roomScenes(hass, room) {
 }
 
 /** Every light in every room, once. */
-export function allLights(hass, rooms) {
-  const out = [];
+export function allLights(hass: HassStates, rooms: LightRoom[]) {
+  const out: string[] = [];
   rooms.forEach((room) =>
     members(hass, room).forEach((id) => {
       if (out.indexOf(id) < 0) out.push(id);
@@ -105,4 +120,4 @@ export function allLights(hass, rooms) {
 }
 
 /** Whether a light (or a made-up group) is on. */
-export const isOn = (hass, id) => stateOf(hass, id) === 'on';
+export const isOn = (hass: HassStates, id: string) => stateOf(hass, id) === 'on';

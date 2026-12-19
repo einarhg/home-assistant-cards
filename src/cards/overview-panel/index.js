@@ -12,13 +12,13 @@
 // It uses BaseCard for clicks on data-a controls, service calls and the toast, but draws
 // section by section instead of redrawing the whole card.
 
-import { BaseCard, defineCard } from '../../shared/base-card.js';
+import { BaseCard, defineCard } from '../../shared/base-card.ts';
 import { ThermostatTargets, dragDial } from '../../shared/dial.js';
 import { attrOf, navigate, openMoreInfo } from '../../shared/ha.ts';
 import { bindPlayer, openLibrary, tickPlayers } from '../../shared/music.js';
 import { skyGradient, skyPhase } from '../../shared/sky.ts';
 import { esc } from '../../shared/text.ts';
-import { VacuumControl } from '../../shared/vacuum.js';
+import { VacuumControl } from '../../shared/vacuum.ts';
 import { DEFAULTS } from './config.js';
 
 import { PAGE } from './layout.js';

@@ -3,7 +3,7 @@
 
 import { ThermostatTargets } from '../../shared/dial.js';
 import { openMoreInfo } from '../../shared/ha.ts';
-import { dragBrightness } from '../../shared/level-bar.js';
+import { dragBrightness } from '../../shared/level-bar.ts';
 import { u } from '../../shared/styles.ts';
 import { sheetBodyHtml, sheetHeadHtml } from './sheet.js';
 

@@ -5,7 +5,7 @@
 import { stateOf } from '../../shared/ha.ts';
 import { humanize, esc } from '../../shared/text.ts';
 import { weatherIcon, weatherName } from '../../shared/weather.js';
-import { vacuumBusy } from '../../shared/vacuum.js';
+import { vacuumBusy } from '../../shared/vacuum.ts';
 import { vacuumJob } from './vacuum.js';
 
 const WIND_DIRECTIONS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];

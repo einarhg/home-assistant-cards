@@ -11,18 +11,33 @@
 // Built on BaseCard (clicks on data-a, service calls, toast). Each part (header, each room, the sheet)
 // redraws on its own when what it shows changes, and nothing redraws while a slider is dragged.
 
-import { bindHold } from '../../shared/hold.js';
-import { BaseCard, defineCard } from '../../shared/base-card.js';
+import { bindHold } from '../../shared/hold.ts';
+import { BaseCard, defineCard } from '../../shared/base-card.ts';
 import { attrOf, openMoreInfo, stateOf } from '../../shared/ha.ts';
-import { dragBrightness, dragLevel } from '../../shared/level-bar.js';
-import { hasColorTemp, isDimmable } from '../../shared/lights.js';
+import type { HassServices, HassStates, ServiceData } from '../../shared/ha.ts';
+import { dragBrightness, dragLevel } from '../../shared/level-bar.ts';
+import { hasColorTemp, isDimmable } from '../../shared/lights.ts';
 import { skyGradient, skyPhase } from '../../shared/sky.ts';
-import { DEFAULTS } from './config.js';
-import { allLights, lightIds, members, roomItems, roomScenes, withGroups } from './model.js';
+import { DEFAULTS } from './config.ts';
+import type { LightsConfig } from './config.ts';
+import { allLights, lightIds, members, roomItems, roomScenes, withGroups } from './model.ts';
+import type { LightItem } from './model.ts';
 import { CSS } from './styles.ts';
-import { headHtml, roomHtml, sheetHtml } from './view.js';
+import { headHtml, roomHtml, sheetHtml } from './view.ts';
 
-class LightsPanel extends BaseCard {
+type LightsHass = HassStates & HassServices;
+
+class LightsPanel extends BaseCard<LightsConfig, LightsHass> {
+  declare _sigs: Record<string, string | null | undefined>;
+  declare _built: boolean;
+  declare _sheet: string | null;
+  declare _phase: ReturnType<typeof skyPhase> | null;
+  declare _drag: boolean;
+  declare _allScenes: Record<string, boolean | undefined>;
+  declare _items: LightItem[][];
+  declare _wired: boolean | undefined;
+  declare _dt: ReturnType<typeof setTimeout> | undefined;
+
   constructor() {
     super();
     this._sigs = {}; // each part's signature when last drawn
@@ -34,7 +49,7 @@ class LightsPanel extends BaseCard {
 
   static defaults = DEFAULTS;
 
-  setConfig(config) {
+  setConfig(config?: Partial<LightsConfig> | null) {
     this._sigs = {};
     this._built = false;
     this._phase = null;
@@ -49,7 +64,8 @@ class LightsPanel extends BaseCard {
     return 14;
   }
 
-  update(hass) {
+  update(hass: LightsHass | undefined) {
+    if (!hass) return;
     this._items = this.config.rooms.map((room) => roomItems(hass, room, this.config.split));
     // Close a stale adjustment sheet before it can target a different group.
     if (this._sheet && !this.config.rooms.some((room) => room.group === this._sheet)
@@ -61,9 +77,10 @@ class LightsPanel extends BaseCard {
   }
 
   /** Service call; a made-up group ("fx:a,b") is sent as its lights. */
-  call(domain, service, data) {
-    if (data && data.entity_id) {
-      const ids = [].concat(...[].concat(data.entity_id).map(lightIds));
+  call(domain: string, service: string, data?: ServiceData) {
+    if (data?.entity_id) {
+      const list: unknown[] = Array.isArray(data.entity_id) ? data.entity_id : [data.entity_id];
+      const ids = list.filter((id): id is string => typeof id === 'string').flatMap(lightIds);
       data = Object.assign({}, data, { entity_id: ids.length === 1 ? ids[0] : ids });
     }
     return super.call(domain, service, data);
@@ -76,16 +93,15 @@ class LightsPanel extends BaseCard {
     this._built = true;
     if (this._wired) return;
     this._wired = true;
-    bindHold(root, '.lt', (tile) => this._open(tile.dataset.e), { ignore: '.tb,[data-lv]' });
+    bindHold(root, '.lt', (tile: HTMLElement) => this._open(tile.dataset.e), { ignore: '.tb,[data-lv]' });
     root.addEventListener('change', (ev) => {
       const el = ev.target;
-      if (!el) return;
-      if (el.dataset && el.dataset.fx) this.call('light', 'turn_on', { entity_id: el.dataset.fx, effect: el.value });
+      if (el instanceof HTMLSelectElement && el.dataset.fx) this.call('light', 'turn_on', { entity_id: el.dataset.fx, effect: el.value });
     });
     root.addEventListener('pointerdown', (ev) => {
       const el = ev.target;
-      const bar = el && el.closest ? el.closest('[data-lv]') : null;
-      if (bar) {
+      const bar = el instanceof Element ? el.closest('[data-lv]') : null;
+      if (bar instanceof HTMLElement && ev instanceof PointerEvent) {
         clearTimeout(this._dt);
         this._drag = true;
         this._dragBar(bar, ev);
@@ -109,7 +125,7 @@ class LightsPanel extends BaseCard {
    * Brightness, warmth or colour: press or drag along its level bar (data-lv bri, ctk or hue); sets the light
    * when let go. Brightness under 2 % is off.
    */
-  _dragBar(bar, ev) {
+  _dragBar(bar: HTMLElement, ev: PointerEvent) {
     ev.preventDefault();
     const kind = bar.dataset.lv;
     const id = bar.dataset.e;
@@ -117,7 +133,10 @@ class LightsPanel extends BaseCard {
       dragBrightness(bar, ev, this, id, { finish: () => { this._sigs = {}; } });
       return;
     }
-    const num = (k, d) => (bar.dataset[k] != null ? +bar.dataset[k] : d);
+    const num = (k: string, d: number) => {
+      const value = bar.dataset[k];
+      return value != null ? +value : d;
+    };
     const value = bar.querySelector('.lvb-v');
     dragLevel(bar, ev, {
       lo: num('lo', 0),
@@ -135,25 +154,29 @@ class LightsPanel extends BaseCard {
     });
   }
 
-  _open(id) {
+  _open(id?: string) {
+    if (!id) return;
     this._sheet = id;
     this._sigs.sheet = null;
     this.refresh();
   }
 
-  async onAction(d) {
+  async onAction(d: DOMStringMap) {
     const hass = this._hass;
+    if (!hass) return;
     const c = this.config;
-    const on = (id) => stateOf(hass, id) === 'on';
-    const lightsOn = (test) => allLights(hass, c.rooms).filter((id) => on(id) && test(hass, id));
+    const on = (id: string) => stateOf(hass, id) === 'on';
+    const lightsOn = (test: (hass: HassStates, id: string) => boolean) => allLights(hass, c.rooms).filter((id) => on(id) && test(hass, id));
     switch (d.a) {
       case 'lt':
-        if (String(d.e).indexOf('fx:') === 0) this.call('light', on(d.e) ? 'turn_off' : 'turn_on', { entity_id: d.e });
+        if (!d.e) break;
+        if (d.e.startsWith('fx:')) this.call('light', on(d.e) ? 'turn_off' : 'turn_on', { entity_id: d.e });
         else this.call('light', 'toggle', { entity_id: d.e });
         break;
       case 'room': {
         // anything on: the whole room off; else its group on
-        const room = c.rooms[+d.i];
+        const room = c.rooms[Number(d.i)];
+        if (!room) break;
         const own = [room.group].concat(room.extra || []);
         const anyOn = own.concat(members(hass, room)).some(on);
         this.call('light', anyOn ? 'turn_off' : 'turn_on', { entity_id: anyOn ? own : room.group });
@@ -163,6 +186,7 @@ class LightsPanel extends BaseCard {
         this.report(this.call('scene', 'turn_on', { entity_id: d.e }), `${d.n || 'Scene'} ✓`);
         break;
       case 'smore':
+        if (d.i == null) break;
         this._allScenes[d.i] = !this._allScenes[d.i];
         this._sigs[`r${d.i}`] = null;
         this.refresh();
@@ -176,13 +200,13 @@ class LightsPanel extends BaseCard {
         this.refresh();
         break;
       case 'info':
-        openMoreInfo(this, d.e);
+        if (d.e) openMoreInfo(this, d.e);
         break;
       case 'hs':
-        this.call('light', 'turn_on', { entity_id: d.e, hs_color: [+d.h, +d.s] });
+        if (d.e && d.h != null && d.s != null) this.call('light', 'turn_on', { entity_id: d.e, hs_color: [Number(d.h), Number(d.s)] });
         break;
       case 'kel':
-        this.call('light', 'turn_on', { entity_id: d.e, color_temp_kelvin: +d.k });
+        if (d.e && d.k != null) this.call('light', 'turn_on', { entity_id: d.e, color_temp_kelvin: Number(d.k) });
         break;
       case 'alloff':
         this.report(this.call('light', 'turn_off', { entity_id: c.rooms.map((r) => r.group).concat(...c.rooms.map((r) => r.extra || [])) }), 'All lights off');
@@ -221,14 +245,16 @@ class LightsPanel extends BaseCard {
     const phase = skyPhase(attrOf(hass, c.sun, 'elevation'));
     if (phase !== this._phase) {
       this._phase = phase;
-      root.querySelector('.bg').style.background = skyGradient(phase);
+      const background = root.querySelector<HTMLElement>('.bg');
+      if (background) background.style.background = skyGradient(phase);
     }
     if (this._drag) return;
     const lights = allLights(hass, c.rooms);
     const head = headHtml(hass, c.rooms, lights);
     if (head !== this._sigs.head) {
       this._sigs.head = head;
-      root.getElementById('s-head').innerHTML = head;
+      const header = root.getElementById('s-head');
+      if (header) header.innerHTML = head;
     }
     c.rooms.forEach((room, i) => {
       const scenes = roomScenes(hass, room);
@@ -241,7 +267,8 @@ class LightsPanel extends BaseCard {
     const sheet = this._sheet ? sheetHtml(hass, this._sheet) : '';
     if (sheet !== this._sigs.sheet) {
       this._sigs.sheet = sheet;
-      root.getElementById('s-sheet').innerHTML = sheet;
+      const panel = root.getElementById('s-sheet');
+      if (panel) panel.innerHTML = sheet;
     }
   }
 }

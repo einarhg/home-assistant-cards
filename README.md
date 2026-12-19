@@ -44,9 +44,9 @@ Each card is a folder in `src/cards/` (built to `dist/<name>.js`, served as `/lo
 The cards are built together: code two or more of them use goes into shared files in `dist/chunks/`
 (served from `/local/cards/chunks/`), which the card files import. HA loads every card file on every
 dashboard, and the browser loads a shared file once. A chunk's name holds a hash of its contents.
-Its `index.js` says what the card is and lists its files; most split reading HA (`model.js`) from HTML
-(`view.js`) and CSS (`styles.js`), with default entities in `config.js`. Code that more than one card
-uses belongs in `src/shared/`.
+Each card's `index` module registers its custom element. Most separate Home Assistant state in
+`model`, HTML in `view`, CSS in `styles` and default entities in `config`. Code used by more than one
+card belongs in `src/shared/`.
 
 ## Where to make changes
 

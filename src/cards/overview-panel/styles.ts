@@ -4,7 +4,7 @@ import {
 } from '../../shared/styles.ts';
 import { laundryCss, laundryGrid, laundryLayout } from '../../shared/laundry/styles.ts';
 import { playerCss } from '../../shared/music.js';
-import { roamKeyframes, robotMotionCss } from '../../shared/vacuum.js';
+import { roamKeyframes, robotMotionCss } from '../../shared/vacuum.ts';
 
 // The shared house style, then the overview's own parts. Layout: header, then two columns (climate,
 // rooms, laundry + security, history | actions, vacuum, music, weather, health). Narrow and portrait

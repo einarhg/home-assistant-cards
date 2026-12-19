@@ -1,7 +1,7 @@
 import {
   actionButtonCss, animationsCss, barCss, cardCss, chipsCss, headerCss, pageCss, pillCss, primaryButtonCss, segmentedCss, textCss, u,
 } from '../../shared/styles.ts';
-import { roamKeyframes, robotMotionCss } from '../../shared/vacuum.js';
+import { roamKeyframes, robotMotionCss } from '../../shared/vacuum.ts';
 
 // The shared house style, then the vacuum panel's own parts. Layout: map left, robot + buttons right;
 // below them three cards (settings, dock, maintenance). Narrower screens stack them.

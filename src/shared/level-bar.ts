@@ -10,9 +10,10 @@
 
 import { esc } from './text.ts';
 import { INK, u } from './styles.ts';
+import type { ServiceData } from './ha.ts';
 
 /** The bar's look for the rows matching `sel` and their `icon` well; the card gives the row its layout. */
-export const levelBarCss = (sel, icon) =>
+export const levelBarCss = (sel: string, icon: string) =>
   [
     `${sel}{position:relative;box-sizing:border-box;border-radius:${u(2)};background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);overflow:hidden;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:border-color .4s}`,
     `${sel}.on{border-color:rgba(var(--lc),.38)}`,
@@ -49,7 +50,22 @@ export const levelBarRowCss = [
  * card's own attributes, e.g. what it sets), `cls` more classes, `scale` a CSS gradient for a .grad bar,
  * `iconHtml` instead of the icon well (e.g. a toggle button with class lvb-i).
  */
-export function levelBarHtml(o) {
+interface LevelBarOptions {
+  level: number;
+  rgb?: readonly number[];
+  on?: boolean;
+  icon?: string;
+  name: string;
+  note?: string;
+  value?: string;
+  label?: string;
+  attrs?: string;
+  cls?: string;
+  scale?: string;
+  iconHtml?: string;
+}
+
+export function levelBarHtml(o: LevelBarOptions) {
   const rgb = (o.rgb || [255, 200, 140]).join(',');
   const cls = `lvb${o.on ? ' on' : ''}${o.scale ? ' grad' : ''}${o.cls ? ` ${o.cls}` : ''}`;
   const style = `--lc:${rgb};--lp:${Math.round(o.level)}%${o.scale ? `;--scale:${o.scale}` : ''}`;
@@ -59,13 +75,13 @@ export function levelBarHtml(o) {
 }
 
 /** Where `clientX` is along the bar `el`, 0–1. */
-const fraction = (el, clientX) => {
+const fraction = (el: Pick<Element, 'getBoundingClientRect'>, clientX: number) => {
   const r = el.getBoundingClientRect();
   return r.width > 0 ? Math.max(0, Math.min(1, (clientX - r.left) / r.width)) : 0;
 };
 
 /** The level (0–100) at `clientX` on the bar `el`. */
-export const levelAt = (el, clientX) => Math.round(fraction(el, clientX) * 100);
+export const levelAt = (el: Element, clientX: number) => Math.round(fraction(el, clientX) * 100);
 
 /**
  * Drags the bar `bar` from the pointer event `ev` (a press, or a move that turned into a drag) until it is
@@ -73,17 +89,25 @@ export const levelAt = (el, clientX) => Math.round(fraction(el, clientX) * 100);
  * it is; `onMove(value)` is told each new value (also the first), `onEnd(value)` the last when let go, or
  * `onEnd(null)` when the drag was cancelled.
  */
-export function dragLevel(bar, ev, { lo = 0, hi = 100, step = 1, onMove, onEnd } = {}) {
+interface DragOptions {
+  lo?: number;
+  hi?: number;
+  step?: number;
+  onMove?(value: number): void;
+  onEnd?(value: number | null): void;
+}
+
+export function dragLevel(bar: HTMLElement, ev: PointerEvent, { lo = 0, hi = 100, step = 1, onMove, onEnd }: DragOptions = {}) {
   const id = ev.pointerId;
-  const valueAt = (e) => Math.min(hi, lo + Math.round((fraction(bar, e.clientX) * (hi - lo)) / step) * step);
-  let value = null;
-  const show = (e) => {
+  const valueAt = (e: PointerEvent) => Math.min(hi, lo + Math.round((fraction(bar, e.clientX) * (hi - lo)) / step) * step);
+  let value: number | null = null;
+  const show = (e: PointerEvent) => {
     const v = valueAt(e);
     if (v === value) return;
     value = v;
     const at = hi > lo ? Math.round(((v - lo) / (hi - lo)) * 100) : 0;
     bar.style.setProperty('--lp', `${at}%`);
-    bar.setAttribute('aria-valuenow', at);
+    bar.setAttribute('aria-valuenow', String(at));
     if (onMove) onMove(v);
   };
   bar.classList.add('drag');
@@ -92,12 +116,12 @@ export function dragLevel(bar, ev, { lo = 0, hi = 100, step = 1, onMove, onEnd }
   } catch (err) {
     /* the pointer is gone already */
   }
-  const move = (e) => {
+  const move = (e: PointerEvent) => {
     if (e.pointerId !== id) return;
     show(e);
     e.preventDefault();
   };
-  const end = (e) => {
+  const end = (e: PointerEvent) => {
     if (e.pointerId !== id) return;
     bar.removeEventListener('pointermove', move);
     bar.removeEventListener('pointerup', end);
@@ -113,12 +137,25 @@ export function dragLevel(bar, ev, { lo = 0, hi = 100, step = 1, onMove, onEnd }
 }
 
 /** A brightness gesture previews locally, then sends one command on release. */
-export function setBrightness(card, entity_id, pct) {
+interface BrightnessHost {
+  call(domain: string, service: string, data: ServiceData): unknown;
+}
+type LightTarget = string | readonly string[];
+
+export function setBrightness(card: BrightnessHost, entity_id: LightTarget, pct: number) {
   if (pct < 2) return card.call('light', 'turn_off', { entity_id });
   return card.call('light', 'turn_on', { entity_id, brightness_pct: pct });
 }
 
-export function dragBrightness(bar, ev, card, target, { preview, finish } = {}) {
+interface BrightnessOptions {
+  preview?(value: number): void;
+  finish?(value: number | null): void;
+}
+
+export function dragBrightness(
+  bar: HTMLElement, ev: PointerEvent, card: BrightnessHost, target: LightTarget | undefined,
+  { preview, finish }: BrightnessOptions = {},
+) {
   ev.preventDefault();
   const value = bar.querySelector('.lvb-v,.rc-lp');
   dragLevel(bar, ev, {

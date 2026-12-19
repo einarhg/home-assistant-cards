@@ -13,10 +13,10 @@
 
 import { wireActions } from './actions.js';
 import { PlanModel } from './model.js';
-import { BaseCard } from '../../shared/base-card.js';
+import { BaseCard } from '../../shared/base-card.ts';
 import { attrOf, stateOf } from '../../shared/ha.ts';
 import { skyGradient, skyPhase } from '../../shared/sky.ts';
-import { VacuumControl } from '../../shared/vacuum.js';
+import { VacuumControl } from '../../shared/vacuum.ts';
 import { ForecastFeed } from '../../shared/weather.js';
 import { DEFAULTS } from './config.js';
 import { VIEW } from './geometry.ts';

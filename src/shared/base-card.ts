@@ -18,25 +18,51 @@
 // Redrawing is cheap but resets the page (scroll inside elements, open overlays), so cards
 // redraw only when their signature changes, not on every HA update.
 
-import { bindPressFeedback } from './press.js';
+import { bindPressFeedback } from './press.ts';
 import { callService, stateObj } from './ha.ts';
+import type { HassServices, HassStates, ServiceData, ServiceTarget } from './ha.ts';
 import { esc } from './text.ts';
 import { toastCss } from './styles.ts';
 
-export class BaseCard extends HTMLElement {
+type CardHass = HassStates & HassServices;
+type ActionElement = HTMLElement | SVGElement;
+
+interface CardInfo {
+  name: string;
+  description?: string;
+  preview?: boolean;
+}
+declare global {
+  interface Window {
+    customCards?: Array<CardInfo & { type: string }>;
+  }
+}
+
+export interface BaseCard<C extends object, H extends CardHass> {
+  signature(hass: H | undefined): string;
+  render(): string | void;
+}
+
+export class BaseCard<C extends object = Record<string, unknown>, H extends CardHass = CardHass> extends HTMLElement {
   static defaults = {};
   static styles = '';
   static actionKey = 'a';
+
+  declare readonly shadowRoot: ShadowRoot;
+  declare config: C;
+  declare _hass: H | undefined;
+  declare _sig: string | symbol | null;
+  declare _toastTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     super();
     this.attachShadow({ mode: 'open' });
     bindPressFeedback(this.shadowRoot);
     this._sig = null;
-    const selector = '[data-' + this.constructor.actionKey + ']';
+    const selector = '[data-' + (this.constructor as typeof BaseCard).actionKey + ']';
     this.shadowRoot.addEventListener('click', (ev) => {
-      const el = ev.target.closest ? ev.target.closest(selector) : null;
-      if (!el) return;
+      const el = ev.target instanceof Element ? ev.target.closest(selector) : null;
+      if (!(el instanceof HTMLElement || el instanceof SVGElement)) return;
       ev.stopPropagation();
       this.onAction(el.dataset, el);
     });
@@ -46,18 +72,19 @@ export class BaseCard extends HTMLElement {
     return {};
   }
 
-  setConfig(config) {
-    this.config = Object.assign({}, this.constructor.defaults, config || {});
+  setConfig(config?: Partial<C> | null) {
+    // Each subclass supplies its resolved config defaults through the static constructor.
+    this.config = Object.assign({}, (this.constructor as typeof BaseCard).defaults, config || {}) as C;
     this._sig = null;
     if (this._hass) this.hass = this._hass;
   }
 
-  set hass(hass) {
+  set hass(hass: H | undefined) {
     this._hass = hass;
     if (this.config) this.update(hass);
   }
 
-  update(hass) {
+  update(hass: H | undefined) {
     if (!this.shouldUpdate(hass)) {
       this._sig = null;
       return;
@@ -74,7 +101,7 @@ export class BaseCard extends HTMLElement {
         this._draw();
       } catch (e) {
         this._sig = null;
-        this.shadowRoot.innerHTML = `<div style="padding:16px;color:#f66">Card error: ${esc(e.message)}</div>`;
+        this.shadowRoot.innerHTML = `<div style="padding:16px;color:#f66">Card error: ${esc(e instanceof Error ? e.message : undefined)}</div>`;
         console.error(e);
       }
     } else this.quietUpdate();
@@ -95,17 +122,17 @@ export class BaseCard extends HTMLElement {
   }
 
   /** Calls an HA service (see callService: HA shows a failure itself). */
-  call(domain, service, data, target) {
+  call(domain: string, service: string, data?: ServiceData, target?: ServiceTarget) {
     return callService(this._hass, domain, service, data, target);
   }
 
   /** Only acknowledge an action once HA accepts it. HA reports failures itself. */
-  async report(request, message) {
+  async report(request: PromiseLike<boolean>, message: string) {
     if (await request) this.toast(message);
   }
 
   /** Shows a short message at the bottom of the screen for about two seconds. */
-  toast(text) {
+  toast(text: string) {
     const el = this.shadowRoot.querySelector('.toast');
     if (!el) return;
     el.textContent = text;
@@ -118,13 +145,13 @@ export class BaseCard extends HTMLElement {
 
   quietUpdate() {}
 
-  onAction() {}
+  onAction(_data: DOMStringMap, _element: ActionElement): void | Promise<void> {}
 
-  shouldUpdate() {
+  shouldUpdate(_hass: H | undefined) {
     return true;
   }
 
-  sigOf(hass, ids) {
+  sigOf(hass: HassStates | undefined, ids: readonly (string | undefined)[]) {
     return ids.map((id) => {
       const s = stateObj(hass, id);
       return s ? s.state + '~' + JSON.stringify(s.attributes) : 'x';
@@ -134,7 +161,7 @@ export class BaseCard extends HTMLElement {
   _draw() {
     // Full pages can return a body, self-contained views render into the root directly.
     const body = this.render();
-    if (body !== undefined) this.shadowRoot.innerHTML = `<style>${this.constructor.styles}${toastCss}</style>${body}<div class="toast"></div>`;
+    if (body !== undefined) this.shadowRoot.innerHTML = `<style>${(this.constructor as typeof BaseCard).styles}${toastCss}</style>${body}<div class="toast"></div>`;
     this.afterRender();
   }
 }
@@ -143,7 +170,7 @@ export class BaseCard extends HTMLElement {
  * Registers a card element and lists it in HA's card picker. Does nothing if the element
  * already exists, so loading the file twice is harmless.
  */
-export function defineCard(tag, cardClass, info) {
+export function defineCard(tag: string, cardClass: CustomElementConstructor, info: CardInfo) {
   if (customElements.get(tag)) return;
   customElements.define(tag, cardClass);
   window.customCards = window.customCards || [];

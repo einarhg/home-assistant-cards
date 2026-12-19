@@ -2,6 +2,7 @@
 // Used by the lights panel, the Living Room panel and the Home Map.
 
 import { attrOf, stateOf } from './ha.ts';
+import type { HassStates } from './ha.ts';
 import { clamp } from './num.ts';
 
 /** The colour of a light that reports none (plain warm white), as CSS and as [r, g, b]. */
@@ -9,7 +10,7 @@ export const WARM_WHITE = '#ffc861';
 export const WARM_RGB = [255, 200, 97];
 
 /** [r, g, b] for a colour temperature in kelvin (Tanner Helland's approximation). */
-export function kelvinRgb(kelvin) {
+export function kelvinRgb(kelvin: number) {
   const t = clamp(kelvin || 2700, 1e3, 4e4) / 100;
   let r;
   let g;
@@ -27,48 +28,53 @@ export function kelvinRgb(kelvin) {
 }
 
 /** A light's colour as [r, g, b]: its colour, else its white's colour temperature, else warm white. */
-export function lightRgb(hass, id) {
+type StateSource = HassStates | null | undefined;
+
+export function lightRgb(hass: StateSource, id?: string) {
   const rgb = attrOf(hass, id, 'rgb_color');
-  if (Array.isArray(rgb)) return rgb;
+  if (Array.isArray(rgb) && rgb.every((value: unknown): value is number => typeof value === 'number')) return rgb;
   const kelvin = attrOf(hass, id, 'color_temp_kelvin');
-  return kelvin ? kelvinRgb(kelvin) : WARM_RGB;
+  return kelvin ? kelvinRgb(Number(kelvin)) : WARM_RGB;
 }
 
 /** The light's supported colour modes, e.g. ['color_temp', 'xy']. */
-export const colorModes = (hass, id) => attrOf(hass, id, 'supported_color_modes') || [];
+export function colorModes(hass: StateSource, id?: string): string[] {
+  const modes = attrOf(hass, id, 'supported_color_modes');
+  return Array.isArray(modes) ? modes.filter((mode: unknown): mode is string => typeof mode === 'string') : [];
+}
 
 /** Can be dimmed (anything but on/off only). */
-export const isDimmable = (hass, id) => {
+export const isDimmable = (hass: StateSource, id?: string) => {
   const modes = colorModes(hass, id);
   return !!modes.length && modes.some((m) => m !== 'onoff');
 };
 
 /** Has a white from warm to cool. */
-export const hasColorTemp = (hass, id) => colorModes(hass, id).indexOf('color_temp') > -1;
+export const hasColorTemp = (hass: StateSource, id?: string) => colorModes(hass, id).indexOf('color_temp') > -1;
 
 /** Has colours. */
-export const hasColor = (hass, id) => colorModes(hass, id).some((m) => ['xy', 'hs', 'rgb', 'rgbw', 'rgbww'].indexOf(m) > -1);
+export const hasColor = (hass: StateSource, id?: string) => colorModes(hass, id).some((m) => ['xy', 'hs', 'rgb', 'rgbw', 'rgbww'].indexOf(m) > -1);
 
 /** Brightness 1–100 while on (100 when it doesn't report one), 0 when off. */
-export const brightnessPct = (hass, id) => {
+export const brightnessPct = (hass: StateSource, id?: string) => {
   const b = attrOf(hass, id, 'brightness');
   if (stateOf(hass, id) !== 'on') return 0;
-  return b != null ? Math.max(1, Math.round((b / 255) * 100)) : 100;
+  return b != null ? Math.max(1, Math.round((Number(b) / 255) * 100)) : 100;
 };
 
 /** The light's colour as CSS, or warm white. */
-export const lightColor = (hass, id) => {
+export const lightColor = (hass: StateSource, id?: string) => {
   const rgb = attrOf(hass, id, 'rgb_color');
   return Array.isArray(rgb) ? `rgb(${rgb.join(',')})` : WARM_WHITE;
 };
 
 /** The light group whose members are exactly `ids` (a light with them as its entity_id), or null. `skip`: a group to ignore. */
-export function findLightGroup(hass, ids, skip) {
+export function findLightGroup(hass: StateSource, ids: readonly string[], skip?: string) {
   const key = ids.slice().sort().join(',');
-  const states = hass.states;
+  const states = hass?.states;
   for (const id in states) {
     if (id.indexOf('light.') !== 0 || id === skip) continue;
-    const members = states[id].attributes && states[id].attributes.entity_id;
+    const members = states?.[id]?.attributes?.entity_id;
     if (Array.isArray(members) && members.slice().sort().join(',') === key) return id;
   }
   return null;

@@ -4,11 +4,11 @@ import { outsideReading } from '../../shared/outside.ts';
 import { readThermostat } from '../../shared/dial.js';
 import { attrOf, stateObj, stateOf, stateText } from '../../shared/ha.ts';
 import { roomReadings } from '../../shared/house.ts';
-import { brightnessPct, lightColor, lightRgb } from '../../shared/lights.js';
+import { brightnessPct, lightColor, lightRgb } from '../../shared/lights.ts';
 import { readPlayer } from '../../shared/music.js';
 import { skyGradient, skyPhase } from '../../shared/sky.ts';
 import { clock } from '../../shared/time.ts';
-import { isCleaning } from '../../shared/vacuum.js';
+import { isCleaning } from '../../shared/vacuum.ts';
 import { WASHER, readWasher, secondsLeft, timeLeft } from '../../shared/washer.js';
 import { weatherIcon } from '../../shared/weather.js';
 

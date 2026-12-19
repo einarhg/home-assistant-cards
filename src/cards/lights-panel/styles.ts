@@ -1,7 +1,7 @@
 // The lights panel's CSS: the shared house style, then its own parts (room cards, light tiles, the
 // adjust sheet's colour controls).
 
-import { levelBarRowCss } from '../../shared/level-bar.js';
+import { levelBarRowCss } from '../../shared/level-bar.ts';
 import { cardCss, chipsCss, headerCss, labelCss, pageCss, pillCss, roundButtonCss, selectCss, sheetCss, toastCss, u } from '../../shared/styles.ts';
 
 export const CSS = [

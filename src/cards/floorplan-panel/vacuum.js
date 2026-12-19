@@ -3,7 +3,7 @@
 import { profile } from '../../shared/profile.ts';
 import { attrOf, stateOf } from '../../shared/ha.ts';
 import { clamp } from '../../shared/num.ts';
-import { MOP_PHASE, jobName } from '../../shared/vacuum.js';
+import { MOP_PHASE, jobName } from '../../shared/vacuum.ts';
 import { VIEW } from './geometry.ts';
 
 /** Robot map x, y to plan x, y with the config's vac_tf, kept on the plan. */

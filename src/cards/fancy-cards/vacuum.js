@@ -4,7 +4,7 @@
 import { navigate, openMoreInfo, stateOf } from '../../shared/ha.ts';
 import { MAP_PAGE } from '../../shared/house.ts';
 import { esc } from '../../shared/text.ts';
-import { VACUUM, VacuumControl, readVacuum, robotBody } from '../../shared/vacuum.js';
+import { VACUUM, VacuumControl, readVacuum, robotBody } from '../../shared/vacuum.ts';
 import { FancyCard } from './base.js';
 
 class VacuumCard extends FancyCard {

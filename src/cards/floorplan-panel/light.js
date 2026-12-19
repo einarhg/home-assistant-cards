@@ -2,7 +2,7 @@
 // (a lamp with several bulbs); it counts as on when any of them is.
 
 import { isMissing, stateObj, stateOf } from '../../shared/ha.ts';
-import { WARM_RGB, brightnessPct, lightRgb } from '../../shared/lights.js';
+import { WARM_RGB, brightnessPct, lightRgb } from '../../shared/lights.ts';
 
 /**
  * A fixture's state: na (all its lights unavailable), on, pct (brightness 1–100 of the brightest light),

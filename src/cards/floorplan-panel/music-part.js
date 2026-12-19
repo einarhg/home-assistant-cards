@@ -2,7 +2,7 @@
 // the speaker on the map to open it; it shows the shared player for the speaker it controls and a button
 // per speaker to move the music there.
 
-import { bindHold } from '../../shared/hold.js';
+import { bindHold } from '../../shared/hold.ts';
 import { bindPlayer, musicAssistantPlayers, openLibrary, playerHtml, tickPlayers } from '../../shared/music.js';
 import { POPUP_FRAME, speakersHtml } from './music-popup.js';
 

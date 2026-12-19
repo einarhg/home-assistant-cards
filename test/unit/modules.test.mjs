@@ -3,7 +3,7 @@ import test from 'node:test';
 import { DEFAULTS } from '../../src/cards/floorplan-panel/config.js';
 import { PlanModel } from '../../src/cards/floorplan-panel/model.js';
 import { RobotPart } from '../../src/cards/floorplan-panel/robot-part.js';
-import { roomItems } from '../../src/cards/lights-panel/model.js';
+import { roomItems } from '../../src/cards/lights-panel/model.ts';
 import { HistoryRequest } from '../../src/shared/history.js';
 import { ForecastFeed } from '../../src/shared/weather.js';
 

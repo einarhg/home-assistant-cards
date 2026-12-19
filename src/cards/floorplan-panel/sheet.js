@@ -2,12 +2,12 @@
 // lights, cleaning, scenes, and the door, curtains, hot tub or washer for the rooms that have them).
 
 import { attrOf, stateObj, stateOf, stateText } from '../../shared/ha.ts';
-import { levelBarHtml } from '../../shared/level-bar.js';
+import { levelBarHtml } from '../../shared/level-bar.ts';
 import { oneDecimal } from '../../shared/num.ts';
 import { u } from '../../shared/styles.ts';
 import { cap, esc } from '../../shared/text.ts';
 import { inPolygon } from './geometry.ts';
-import { vacuumBusy } from '../../shared/vacuum.js';
+import { vacuumBusy } from '../../shared/vacuum.ts';
 
 const kv = (icon, label, right) => `<div class="kv"><div class="k"><ha-icon icon="${icon}"></ha-icon>${label}</div>${right}</div>`;
 

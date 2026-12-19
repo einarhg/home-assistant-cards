@@ -2,15 +2,18 @@
 // Taps are data-a attributes (index.js handles them).
 
 import { attrOf, stateObj, stateOf } from '../../shared/ha.ts';
-import { HUE_SCALE, WARMTH_SCALE, levelBarHtml } from '../../shared/level-bar.js';
-import { WARM_RGB, WARM_WHITE, brightnessPct, hasColor, hasColorTemp, isDimmable, lightColor, lightRgb } from '../../shared/lights.js';
+import type { HassStates } from '../../shared/ha.ts';
+import { HUE_SCALE, WARMTH_SCALE, levelBarHtml } from '../../shared/level-bar.ts';
+import { WARM_RGB, WARM_WHITE, brightnessPct, hasColor, hasColorTemp, isDimmable, lightColor, lightRgb } from '../../shared/lights.ts';
 import { clamp } from '../../shared/num.ts';
 import { esc } from '../../shared/text.ts';
-import { SCENE_ICONS, SWATCHES, WHITES } from './config.js';
-import { isOn } from './model.js';
+import { SCENE_ICONS, SWATCHES, WHITES } from './config.ts';
+import type { LightRoom } from './config.ts';
+import { isOn } from './model.ts';
+import type { LightItem, RoomScene } from './model.ts';
 
 /** Header: how many lights are on, and the buttons for all lights. */
-export function headHtml(hass, rooms, lights) {
+export function headHtml(hass: HassStates, rooms: LightRoom[], lights: string[]) {
   const on = lights.filter((id) => isOn(hass, id)).length;
   const litRooms = rooms.filter((r) => [r.group].concat(r.extra || []).some((id) => isOn(hass, id))).length;
   return [
@@ -25,7 +28,7 @@ export function headHtml(hass, rooms, lights) {
 }
 
 /** One light tile: tap = on/off, hold = adjust sheet, the tune button = adjust sheet. */
-function tileHtml(hass, item) {
+function tileHtml(hass: HassStates, item: LightItem) {
   const id = item.id;
   const state = stateOf(hass, id);
   const on = state === 'on';
@@ -42,7 +45,14 @@ function tileHtml(hass, item) {
 }
 
 /** A room card: name and how many lights are on, power, brightness, scenes, a tile per light. */
-export function roomHtml(hass, room, i, x) {
+interface RoomView {
+  members: string[];
+  items: LightItem[];
+  scenes: RoomScene[];
+  allScenes: boolean;
+}
+
+export function roomHtml(hass: HassStates, room: LightRoom, i: number, x: RoomView) {
   const lit = x.members.filter((id) => isOn(hass, id));
   const groupOn = isOn(hass, room.group);
   const on = lit.length > 0 || groupOn;
@@ -73,24 +83,25 @@ export function roomHtml(hass, room, i, x) {
 }
 
 /** A white button's colour: from candle orange to daylight blue. */
-const whiteColor = (kelvin) => {
+const whiteColor = (kelvin: number) => {
   const f = clamp((kelvin - 2e3) / 4500, 0, 1);
   const cool = [214, 230, 255];
   return `rgb(${[255, 166, 87].map((v, k) => Math.round(v + (cool[k] - v) * f)).join(',')})`;
 };
 
 /** The adjust sheet for a light or group: power, brightness, warmth, colour, effect. Tap outside to close. */
-export function sheetHtml(hass, id) {
+export function sheetHtml(hass: HassStates, id: string) {
   const st = stateObj(hass, id);
   if (!st) return '';
   const on = st.state === 'on';
   const pct = brightnessPct(hass, id);
-  const lo = attrOf(hass, id, 'min_color_temp_kelvin') || 2e3;
-  const hi = attrOf(hass, id, 'max_color_temp_kelvin') || 6500;
-  const kelvin = clamp(attrOf(hass, id, 'color_temp_kelvin') || Math.round((lo + hi) / 2), lo, hi);
+  const lo = Number(attrOf(hass, id, 'min_color_temp_kelvin') || 2e3);
+  const hi = Number(attrOf(hass, id, 'max_color_temp_kelvin') || 6500);
+  const kelvin = clamp(Number(attrOf(hass, id, 'color_temp_kelvin') || Math.round((lo + hi) / 2)), lo, hi);
   const hs = attrOf(hass, id, 'hs_color');
   const hue = Array.isArray(hs) ? Math.round(hs[0]) : 30;
-  const allEffects = attrOf(hass, id, 'effect_list') || [];
+  const reportedEffects = attrOf(hass, id, 'effect_list');
+  const allEffects = Array.isArray(reportedEffects) ? reportedEffects.filter((value: unknown): value is string => typeof value === 'string') : [];
   const effects = allEffects.indexOf('off') > -1 ? allEffects : []; // only lights whose effects can be turned off
   const effect = attrOf(hass, id, 'effect') || 'off';
   const groupIds = attrOf(hass, id, 'entity_id');
@@ -99,7 +110,7 @@ export function sheetHtml(hass, id) {
     `<div class="ov" data-a="close"><div class="sheet" style="--g:${lightColor(hass, id)}" data-a="noop">`,
     '<button class="x" data-a="close" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button>',
     `<div class="sh"><button class="pw ${on ? 'on' : ''}" data-a="lt" data-e="${esc(id)}" aria-label="Toggle"><ha-icon icon="mdi:power"></ha-icon></button>`,
-    `<div class="rt" data-a="info" data-e="${esc(id)}"><b>${esc(st.attributes.friendly_name || id)}</b><span>${Array.isArray(groupIds) ? `${groupIds.length} lights · ` : ''}${on ? (isDimmable(hass, id) ? `${pct}%` : 'On') : 'Off'}</span></div></div>`,
+    `<div class="rt" data-a="info" data-e="${esc(id)}"><b>${esc(st.attributes?.friendly_name || id)}</b><span>${Array.isArray(groupIds) ? `${groupIds.length} lights · ` : ''}${on ? (isDimmable(hass, id) ? `${pct}%` : 'On') : 'Off'}</span></div></div>`,
     isDimmable(hass, id)
       ? levelBarHtml({ level: on ? pct : 0, rgb: lightRgb(hass, id), on, icon: 'mdi:brightness-6', name: 'Brightness', value: on ? `${pct}%` : 'Off', attrs: `data-lv="bri" data-e="${esc(id)}"` })
       : '',

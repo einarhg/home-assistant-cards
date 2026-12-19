@@ -14,14 +14,14 @@
 // dial is being dragged.
 
 import { HistoryRequest } from '../../shared/history.js';
-import { BaseCard, defineCard } from '../../shared/base-card.js';
+import { BaseCard, defineCard } from '../../shared/base-card.ts';
 import { ThermostatTargets, dragDial } from '../../shared/dial.js';
 import { navigate, openMoreInfo, stateOf } from '../../shared/ha.ts';
-import { dragBrightness } from '../../shared/level-bar.js';
+import { dragBrightness } from '../../shared/level-bar.ts';
 import { bindPlayer, openLibrary, playerHtml, playerSignature, tickPlayers } from '../../shared/music.js';
 import { clamp } from '../../shared/num.ts';
 import { clock } from '../../shared/time.ts';
-import { VacuumControl } from '../../shared/vacuum.js';
+import { VacuumControl } from '../../shared/vacuum.ts';
 import { DEFAULTS } from './config.js';
 import { readHome, readMusic } from './model.js';
 import { CSS } from './styles.ts';

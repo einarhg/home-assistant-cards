@@ -1,7 +1,7 @@
 // The two pages as HTML, from what model.js read. Taps are data-act attributes (index.js handles them).
 
 import { dialSvg } from '../../shared/dial.js';
-import { levelBarHtml } from '../../shared/level-bar.js';
+import { levelBarHtml } from '../../shared/level-bar.ts';
 import { esc } from '../../shared/text.ts';
 import { MODES } from './config.js';
 
