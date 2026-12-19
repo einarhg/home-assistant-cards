@@ -1,0 +1,574 @@
+// Fake HA states for the Home Map (floorplan-panel-card): the map with the top bar, side panel and
+// music popup.
+// `base` is the example home's starting states (17 Dec 2026, 04:15); each scenario changes what it needs.
+
+const s = (state, attributes = {}, extra = {}) => ({ state, attributes, ...extra });
+const NOW = Date.parse('2026-12-17T04:15:00Z');
+const iso = (ms) => new Date(ms).toISOString();
+const ago = (min, from = NOW) => iso(from - min * 6e4);
+
+const V = 'demo_robot_';
+const W = 'demo_washing_machine_';
+const POS = 'sensor.demo_robot_vacuum_position';
+const CHARGER = 'sensor.demo_robot_charger_position';
+const at = (x, y, time) => s(JSON.stringify({ x, y, a: 148.59 }).replace(/,/g, ', ').replace(/:/g, ': '), { x, y, a: 148.59 }, { last_changed: time, last_updated: time });
+
+// Lights: [state, brightness, rgb, kelvin]
+const light = (name, on, brightness, rgb, kelvin) =>
+  s(on, on === 'on' ? { brightness, rgb_color: rgb || null, color_temp_kelvin: kelvin || null, friendly_name: name } : { friendly_name: name });
+const group = (name, on, members, brightness, rgb) => s(on, { brightness: on === 'on' ? brightness : null, rgb_color: on === 'on' ? rgb : null, entity_id: members, friendly_name: name });
+const AMBER = [255, 161, 40];
+const QUAD = [255, 189, 86];
+const TRI = [255, 179, 68];
+
+const thermostat = (name, current, target, action, extra = {}) =>
+  s('heat', {
+    hvac_modes: ['heat', 'sleep', 'off'],
+    min_temp: 7,
+    max_temp: 35,
+    target_temp_step: 0.5,
+    current_temperature: current,
+    temperature: target,
+    hvac_action: action,
+    specific_states: { last_temperature_datetime: ago(20), unavailable_underlying_entities: [], ...(extra.specific || {}) },
+    safety_manager: { safety_state: extra.safety || 'off' },
+    ...(extra.humidity != null ? { current_humidity: extra.humidity } : {}),
+    friendly_name: name,
+  });
+
+const base = {
+  'sun.sun': s('below_horizon', {
+    elevation: -41.56,
+    azimuth: 52.14,
+    next_rising: '2026-12-17T11:13:15+00:00',
+    next_setting: '2026-12-17T15:33:40+00:00',
+    friendly_name: 'Sun',
+  }),
+  'weather.demo_forecast_home': s('partlycloudy', {
+    temperature: -1.7,
+    humidity: 83,
+    wind_speed: 6.11,
+    wind_speed_unit: 'm/s',
+    wind_bearing: 355.2,
+    friendly_name: 'Home',
+  }),
+  'sensor.demo_balcony_air_temperature': s('5.84', { unit_of_measurement: '°C', device_class: 'temperature' }),
+  'sensor.demo_balcony_air_humidity': s('43.07', { unit_of_measurement: '%', device_class: 'humidity' }),
+  'lock.demo_front': s('unlocked', { friendly_name: 'Aqara Smart Lock U200' }),
+  'binary_sensor.demo_door_sensor_contact': s('off', { device_class: 'door' }, { last_changed: '2026-12-16T21:30:19+00:00' }),
+  'binary_sensor.demo_smoke_detector_smoke': s('off', { device_class: 'smoke' }),
+  [`vacuum.${V}robot_cleaner`]: s('docked', { 'vacuum.sweep_mop_type': 4, battery_level: 100, friendly_name: 'Xiaomi Robot Vacuum 5 Pro Robot Cleaner' }),
+  [`sensor.${V}status`]: s('charged'),
+  [`sensor.${V}battery_level`]: s('100.0', { unit_of_measurement: '%', device_class: 'battery' }),
+  'input_boolean.demo_vacuum_mop_phase': s('off'),
+  [POS]: at(612, 15, '2026-12-17T01:03:21+00:00'),
+  [CHARGER]: at(613, 15, '2026-12-17T01:03:21+00:00'),
+  'sensor.demo_robot_vacuum_room_name': s('unknown'),
+  [`sensor.${W}operation_state`]: s('inactive', { friendly_name: 'Siemens Washer Operation State' }, { last_changed: '2026-12-15T18:39:57+00:00' }),
+  [`sensor.${W}remaining_program_time`]: s('unavailable', { unit_of_measurement: 'h', device_class: 'duration' }),
+  'input_boolean.demo_laundry_waiting': s('off', { friendly_name: 'Laundry waiting' }),
+  'script.demo_goodnight': s('off', { friendly_name: 'Goodnight' }),
+  'script.demo_open_downstairs_door': s('off', { friendly_name: 'Open downstairs door' }),
+  'switch.demo_hot_tub': s('on', { friendly_name: 'Hot tub' }),
+  'sensor.demo_hot_tub_power': s('0', { unit_of_measurement: 'W', device_class: 'power' }),
+  'switch.demo_scooter_charger': s('on', { friendly_name: 'Scooter charger' }),
+  'cover.demo_curtain': s('open', { current_position: 100, device_class: 'curtain' }),
+  'cover.demo_curtain_2': s('open', { current_position: 100, device_class: 'curtain' }),
+  'media_player.demo_main_tv': s('on', { source: 'HDMI 4', friendly_name: 'Demo television' }),
+  'media_player.demo_main_cast': s('off', { friendly_name: '[LG] webOS TV OLED77B46LA' }),
+
+  // Music Assistant players (and two other players that are not Music Assistant's)
+  'media_player.demo_lounge_audio': s('idle', {
+    volume_level: 1,
+    is_volume_muted: false,
+    media_content_id: 'spotify://track/5uuJruktM9fMdN9Va0DUMl',
+    media_duration: 300,
+    media_position: 203,
+    media_position_updated_at: '2026-12-16T20:57:29+00:00',
+    media_title: 'Play That Funky Music',
+    media_artist: 'Wild Cherry',
+    media_album_name: 'Wild Cherry',
+    shuffle: true,
+    entity_picture: '/api/media_player_proxy/media_player.demo_lounge_audio?token=test',
+    friendly_name: 'Lounge speaker',
+  }),
+  'media_player.demo_speaker_2': s('idle', { volume_level: 0.73, is_volume_muted: false, shuffle: false, friendly_name: 'Demo speaker' }),
+  'media_player.demo_second_tv': s('idle', {
+    volume_level: 1,
+    media_content_id: 'spotify://track/5cwN1htZyoWqZCc33f3RfE',
+    media_duration: 232,
+    media_position: 2,
+    media_title: 'The High Road',
+    media_artist: 'Broken Bells/Danger Mouse/James Mercer',
+    shuffle: false,
+    friendly_name: '[LG] webOS TV OLED77B46LA',
+  }),
+  'media_player.demo_small_tv': s('unavailable', { friendly_name: '[LG] webOS TV OLED48CX6LB' }),
+  'media_player.demo_speaker': s('idle', { friendly_name: 'Demo speaker' }),
+
+  // Rooms
+  'sensor.demo_kitchen_air_temperature': s('23.46', { unit_of_measurement: '°C' }),
+  'sensor.demo_kitchen_air_humidity': s('32.86', { unit_of_measurement: '%' }),
+  'sensor.demo_office_air_temperature': s('21.42', { unit_of_measurement: '°C' }),
+  'sensor.demo_office_air_humidity': s('34.6', { unit_of_measurement: '%' }),
+  'sensor.demo_living_room_air_temperature': s('22.37', { unit_of_measurement: '°C' }),
+  'sensor.demo_living_room_air_humidity': s('38.75', { unit_of_measurement: '%' }),
+  'sensor.demo_bedroom_air_temperature': s('19.48', { unit_of_measurement: '°C' }),
+  'sensor.demo_bedroom_air_humidity': s('41.67', { unit_of_measurement: '%' }),
+  'sensor.demo_bathroom_air_temperature': s('23.91', { unit_of_measurement: '°C' }),
+  'sensor.demo_bathroom_air_humidity': s('56.48', { unit_of_measurement: '%' }),
+  'climate.demo_living_room_thermostat': thermostat('Living room thermostat', 22.4, 22, 'heating', { humidity: 38.75 }),
+  'climate.demo_bathroom_thermostat': thermostat('Bathroom thermostat', 24.9, 22, 'off'),
+  'climate.demo_office_thermostat': thermostat('Office thermostat', 21.1, 19, 'off'),
+  'climate.demo_bedroom_thermostat': thermostat('Bedroom thermostat', 19.5, 19, 'off', { humidity: 41.67 }),
+  'binary_sensor.demo_living_room_presence_occupancy': s('on', { device_class: 'occupancy' }, { last_changed: '2026-12-17T03:27:33+00:00' }),
+  'binary_sensor.demo_entry_presence_occupancy': s('off', { device_class: 'occupancy' }, { last_changed: '2026-12-16T09:31:17+00:00' }),
+  'binary_sensor.demo_ikea_motion_sensor_occupancy': s('off', { device_class: 'occupancy' }, { last_changed: '2026-12-16T21:31:03+00:00' }),
+  'binary_sensor.demo_bathroom_presence_sensor_presence': s('off', { device_class: 'occupancy' }, { last_changed: '2026-12-17T03:27:47+00:00' }),
+  'binary_sensor.demo_bathroom_motion_sensor_occupancy': s('off', { device_class: 'occupancy' }, { last_changed: '2026-12-15T18:40:37+00:00' }),
+
+  // Lights
+  'light.demo_kitchen_kitchen_ceiling_1': light('Kitchen ceiling 1', 'on', 164, AMBER),
+  'light.demo_kitchen_kitchen_ceiling_2': light('Kitchen ceiling 2', 'on', 165, AMBER),
+  'light.demo_kitchen_kitchen_ceiling_3': light('Kitchen ceiling 3', 'on', 90, AMBER),
+  'light.demo_kitchen_kitchen_ceiling_4': light('Kitchen ceiling 4', 'on', 166, AMBER),
+  'light.demo_hue_color_lamp_1': light('Kitchen table 1', 'on', 90, AMBER),
+  'light.demo_hue_color_lamp_2': light('Kitchen table 2', 'on', 90, AMBER),
+  'light.demo_extended_color_light_6': light('Living room quad 1', 'on', 138, QUAD),
+  'light.demo_extended_color_light_8': light('Living room quad 2', 'on', 138, QUAD),
+  'light.demo_extended_color_light_5': light('Living room quad 3', 'on', 138, QUAD),
+  'light.demo_extended_color_light_7': light('Living room quad 4', 'on', 138, QUAD),
+  'light.demo_extended_color_light_5_2': light('Living room tri 1', 'on', 138, TRI),
+  'light.demo_extended_color_light_1_2': light('Living room tri 2', 'on', 138, TRI),
+  'light.demo_extended_color_light_6_2': light('Living room tri 3', 'on', 138, TRI),
+  'light.demo_extended_color_light_2_2': light('Hallway 1', 'on', 120, TRI),
+  'light.demo_extended_color_light_3_2': light('Hallway 2', 'on', 120, TRI),
+  'light.demo_extended_color_light_4_2': light('Hallway 3', 'on', 120, TRI),
+  'light.demo_hue_filament_bulb_1': light('Globe 1', 'on', 83, [255, 147, 40], 2207),
+  'light.demo_hue_filament_bulb_2': light('Globe 2', 'on', 81, [255, 147, 40], 2207),
+  'light.demo_hue_filament_bulb_3': light('Globe 3', 'on', 83, [255, 147, 40], 2207),
+  'light.demo_hue_color_lamp_3': light('Floor lamp', 'on', 69, [255, 138, 18], 2028),
+  'light.demo_tv_backlight': light('TV backlight', 'on', 255, [255, 138, 17], 2020),
+  'light.demo_lava_lamp': light('Lava lamp', 'on', 138, TRI),
+  'light.demo_extended_color_light_2_3': light('Entry 1', 'off'),
+  'light.demo_extended_color_light_1_3': light('Entry 2', 'off'),
+  'light.demo_extended_color_light_3_3': light('Entry 3', 'off'),
+  'light.demo_color_temperature_light_1_2': light('Bathroom ceiling 1', 'off'),
+  'light.demo_color_temperature_light_2_2': light('Bathroom ceiling 2', 'off'),
+  'light.demo_hue_smart_plug_1': light('Bathroom mirror', 'off'),
+  'light.demo_hue_color_lamp_3_2': light('Office ceiling', 'off'),
+  'light.demo_hue_play_1': light('Monitor light', 'off'),
+  'light.demo_hue_lightstrip_plus_1': s('unavailable', { friendly_name: 'Desk lightstrip' }),
+  'light.demo_hue_color_lamp_4': light('Office lamp', 'off'),
+  'light.demo_bedroom_ceiling': light('Bedroom ceiling', 'off'),
+  'light.demo_dimmable_light_1': light('Bedroom wall', 'off'),
+  'light.demo_hue_color_spot_1': light('Bed 1', 'off'),
+  'light.demo_hue_color_spot_2': light('Bed 2', 'off'),
+  'light.demo_outdoor_stringlight': s('on', { color_mode: 'brightness', brightness: 3, friendly_name: 'Outdoor stringlight' }),
+  'light.demo_christmas_light': s('unavailable', { friendly_name: 'Christmas light' }),
+  // light groups: a fixture with several lights switches the group that has exactly those lights
+  'light.demo_hallway': group('Hallway', 'on', ['light.demo_extended_color_light_4_2', 'light.demo_extended_color_light_3_2', 'light.demo_extended_color_light_2_2'], 120, TRI),
+  'light.demo_entry': group('Entry', 'off', ['light.demo_extended_color_light_1_3', 'light.demo_extended_color_light_3_3', 'light.demo_extended_color_light_2_3']),
+  'light.demo_bathroom_ceiling': group('Bathroom ceiling', 'off', ['light.demo_color_temperature_light_1_2', 'light.demo_color_temperature_light_2_2']),
+  'light.demo_kitchen': group('Kitchen', 'on', ['light.demo_hue_color_lamp_2', 'light.demo_kitchen_kitchen_ceiling_3', 'light.demo_kitchen_kitchen_ceiling_1', 'light.demo_hue_color_lamp_1', 'light.demo_kitchen_kitchen_ceiling_2', 'light.demo_kitchen_kitchen_ceiling_4'], 128, AMBER),
+  'light.demo_bedroom': group('Bedroom', 'off', ['light.demo_hue_color_spot_1', 'light.demo_dimmable_light_1', 'light.demo_hue_color_spot_2']),
+  'light.demo_office': group('Office', 'off', ['light.demo_hue_play_1', 'light.demo_hue_color_lamp_3_2', 'light.demo_hue_color_lamp_4', 'light.demo_hue_lightstrip_plus_1']),
+
+  // Scenes (the room sheets list them)
+  ...Object.fromEntries(
+    [
+      'living_room_chill_2', 'living_room_concentrate', 'living_room_energize', 'living_room_natural_light', 'living_room_nightlight',
+      'living_room_read', 'living_room_relax', 'living_room_rest', 'living_room_ceiling_off', 'bedroom_chill', 'bedroom_off',
+      'kitchen_chill_2', 'kitchen_natural_light', 'kitchen_off', 'entry_natural_light', 'entry_relax', 'office_bright',
+      'office_chill_2', 'office_orange_fields', 'office_off', 'bathroom_natural_light', 'bathroom_relax', 'bathroom_off', 'hallway_off',
+    ].map((x) => [`scene.demo_${x}`, s('2026-12-16T21:29:26+00:00', { friendly_name: x })]),
+  ),
+};
+
+/** `base` with some states replaced (null removes the entity; a function gets the old state). */
+const states = (changes, from = base) => {
+  const out = { ...from };
+  Object.entries(changes).forEach(([id, v]) => {
+    if (v == null) delete out[id];
+    else out[id] = typeof v === 'function' ? v(out[id]) : v;
+  });
+  return out;
+};
+const attrs = (more) => (st) => ({ ...st, attributes: { ...st.attributes, ...more } });
+const turn = (state, more = {}) => (st) => ({ ...st, state, attributes: { ...st.attributes, ...more } });
+
+// Music Assistant: registry entries, devices and areas (the header names the room music plays in).
+const REGISTRY = {
+  entities: {
+    'media_player.demo_lounge_audio': { entity_id: 'media_player.demo_lounge_audio', platform: 'music_assistant', device_id: 'dev_emergency' },
+    'media_player.demo_speaker_2': { entity_id: 'media_player.demo_speaker_2', platform: 'music_assistant', device_id: 'dev_voice_ma' },
+    'media_player.demo_second_tv': { entity_id: 'media_player.demo_second_tv', platform: 'music_assistant', device_id: 'dev_tv_ma' },
+    'media_player.demo_small_tv': { entity_id: 'media_player.demo_small_tv', platform: 'music_assistant', device_id: 'dev_tv48_ma' },
+    'media_player.demo_speaker': { entity_id: 'media_player.demo_speaker', platform: 'esphome', device_id: 'dev_voice' },
+    'media_player.demo_main_tv': { entity_id: 'media_player.demo_main_tv', platform: 'webostv', device_id: 'dev_tv' },
+  },
+  devices: {
+    dev_emergency: { id: 'dev_emergency', area_id: 'living_room' },
+    dev_voice_ma: { id: 'dev_voice_ma', area_id: 'living_room' },
+    dev_tv_ma: { id: 'dev_tv_ma', area_id: null },
+    dev_tv48_ma: { id: 'dev_tv48_ma', area_id: null },
+  },
+  areas: { living_room: { area_id: 'living_room', name: 'Living Room' }, office: { area_id: 'office', name: 'Office' } },
+  config: { latitude: 64.1, longitude: -21.9 }, // Reykjavik, for the moon
+};
+
+/** Hourly forecast from `start` (ms): one entry per item of `hours`: [condition, temp, precipitation, wind]. */
+const hourly = (start, hours) =>
+  hours.map(([condition, temperature, precipitation, wind_speed], i) => ({ datetime: iso(start + i * 36e5), condition, temperature, precipitation, wind_speed }));
+const DAILY = [
+  ['partlycloudy', 1.2, -3.1],
+  ['snowy', -0.4, -4.8],
+  ['cloudy', 2.6, -1.0],
+  ['rainy', 4.1, 1.5],
+  ['sunny', 0.3, null],
+  ['fog', 1.0, -2.0],
+].map(([condition, temperature, templow], i) => ({ datetime: iso(Date.parse('2026-12-17T12:00:00Z') + i * 864e5), condition, temperature, templow }));
+const forecast = (list) => ({ forecast: list });
+const CALM = (start) =>
+  hourly(start, [
+    ['partlycloudy', -1.7, 0, 6.1], ['cloudy', -1.9, 0, 6.5], ['cloudy', -2.0, 0, 7.0], ['partlycloudy', -1.6, 0, 7.4], ['partlycloudy', -0.8, 0, 7.1],
+    ['cloudy', 0.2, 0, 6.6], ['cloudy', 0.9, 0.1, 6.0], ['partlycloudy', 1.1, 0, 5.2], ['partlycloudy', 0.6, 0, 4.8], ['cloudy', 0.1, 0, 4.4],
+    ['cloudy', -0.3, 0, 4.1], ['clear-night', -1.2, 0, 3.9], ['clear-night', -1.8, 0, 3.5],
+  ]);
+
+const hass = (start, hours, more = {}) => ({
+  ...REGISTRY,
+  subscribe: {
+    'weather/subscribe_forecast hourly': forecast(hours || CALM(start)),
+    'weather/subscribe_forecast daily': forecast(DAILY),
+  },
+  ws: {
+    ...more,
+  },
+});
+
+// --- Afternoon: everything busy -------------------------------------------------------------
+const DAY = Date.parse('2026-12-17T13:20:00Z');
+const dayClimate = (st, more = {}) => attrs({ specific_states: { ...st.attributes.specific_states, last_temperature_datetime: ago(15, DAY) }, ...more })(st);
+/** The vacuum's track over the last 40 minutes as HA's history gives it (position sensor, minimal response). */
+const TRACK = [
+  [612, 15], [613, 15], [-928, 1537], [-3045, 1972], [-2456, -893], [-1486, -1371], [-1958, -2214], [-3860, -1874], [-4412, -3132], [-3173, -2879],
+].map(([x, y], i) => ({ s: JSON.stringify({ x, y, a: 90 }), lu: (DAY - (40 - i * 4) * 6e4) / 1e3 }));
+const dayBusy = states({
+  'sun.sun': attrs({ elevation: 2.6, azimuth: 181.2 }),
+  'weather.demo_forecast_home': turn('sunny', { temperature: 1.4, humidity: 71, wind_speed: 3.2 }),
+  'lock.demo_front': turn('locked'),
+  [`vacuum.${V}robot_cleaner`]: turn('cleaning', { 'vacuum.sweep_mop_type': 3 }),
+  [`sensor.${V}status`]: s('sweeping'),
+  [`sensor.${V}battery_level`]: s('64.0', { unit_of_measurement: '%' }),
+  [POS]: at(-2768, -2657, ago(1, DAY)),
+  [`sensor.${W}operation_state`]: s('run', { friendly_name: 'Siemens Washer Operation State' }, { last_changed: ago(50, DAY) }),
+  [`sensor.${W}remaining_program_time`]: s('0.75', { unit_of_measurement: 'h', device_class: 'duration' }),
+  'sensor.demo_hot_tub_power': s('1500', { unit_of_measurement: 'W' }),
+  'script.demo_open_downstairs_door': s('on', { friendly_name: 'Open downstairs door' }),
+  'cover.demo_curtain': s('open', { current_position: 40, device_class: 'curtain' }),
+  'cover.demo_curtain_2': s('closed', { device_class: 'curtain' }),
+  'media_player.demo_main_tv': turn('off'),
+  'media_player.demo_lounge_audio': turn('playing', { media_position: 120, media_position_updated_at: ago(10 / 60, DAY), shuffle: false }),
+  'binary_sensor.demo_living_room_presence_occupancy': s('on', { device_class: 'occupancy' }, { last_changed: ago(3 / 60, DAY) }),
+  'binary_sensor.demo_bathroom_presence_sensor_presence': s('on', { device_class: 'occupancy' }, { last_changed: ago(30, DAY) }),
+  'climate.demo_living_room_thermostat': (st) => dayClimate(st, { hvac_action: 'off' }),
+  'climate.demo_bathroom_thermostat': (st) => dayClimate(st),
+  'climate.demo_office_thermostat': (st) => dayClimate(st),
+  'climate.demo_bedroom_thermostat': (st) => dayClimate(st, { hvac_action: 'heating', temperature: 21 }),
+  'light.demo_hue_color_spot_1': light('Bed 1', 'on', 200, null, 2700),
+  'light.demo_hue_color_spot_2': light('Bed 2', 'on', 40, null, 4000),
+  'light.demo_hue_play_1': light('Monitor light', 'on', 255, [80, 120, 255]),
+  'light.demo_bedroom': group('Bedroom', 'on', ['light.demo_hue_color_spot_1', 'light.demo_dimmable_light_1', 'light.demo_hue_color_spot_2'], 120, null),
+});
+
+// --- Evening: moonlight, washer done, door open ---------------------------------------------------
+const EVE = Date.parse('2026-12-17T20:30:00Z');
+const eveClimate = (st) => attrs({ specific_states: { ...st.attributes.specific_states, last_temperature_datetime: ago(5, EVE) } })(st);
+const evening = states({
+  'sun.sun': attrs({ elevation: -40.2, azimuth: 290.1, next_rising: '2026-12-18T11:14:02+00:00', next_setting: '2026-12-18T15:34:20+00:00' }),
+  'weather.demo_forecast_home': turn('clear-night', { temperature: -4.2, humidity: 77, wind_speed: 1.4 }),
+  'sensor.demo_balcony_air_temperature': s('-2.31', { unit_of_measurement: '°C' }),
+  'binary_sensor.demo_door_sensor_contact': s('on', { device_class: 'door' }, { last_changed: ago(2, EVE) }),
+  [`vacuum.${V}robot_cleaner`]: turn('returning'),
+  [`sensor.${V}status`]: s('go charging'),
+  [`sensor.${V}battery_level`]: s('31.0', { unit_of_measurement: '%' }),
+  [`sensor.${W}operation_state`]: s('finished', { friendly_name: 'Siemens Washer Operation State' }, { last_changed: ago(25, EVE) }),
+  'input_boolean.demo_laundry_waiting': s('on', { friendly_name: 'Laundry waiting' }),
+  'switch.demo_hot_tub': s('off', { friendly_name: 'Hot tub' }),
+  'switch.demo_scooter_charger': s('off', { friendly_name: 'Scooter charger' }),
+  'media_player.demo_lounge_audio': turn('paused', { media_position: 61, media_position_updated_at: ago(4, EVE) }),
+  'climate.demo_living_room_thermostat': eveClimate,
+  'climate.demo_bathroom_thermostat': eveClimate,
+  'climate.demo_office_thermostat': eveClimate,
+  'climate.demo_bedroom_thermostat': eveClimate,
+  'light.demo_outdoor_stringlight': s('off', { friendly_name: 'Outdoor stringlight' }),
+  'light.demo_christmas_light': s('on', { brightness: 255, friendly_name: 'Christmas light' }),
+  'light.demo_extended_color_light_2_3': light('Entry 1', 'on', 254, null, 3000),
+  'light.demo_extended_color_light_1_3': light('Entry 2', 'off'),
+  'light.demo_extended_color_light_3_3': light('Entry 3', 'off'),
+  'light.demo_entry': group('Entry', 'on', ['light.demo_extended_color_light_1_3', 'light.demo_extended_color_light_3_3', 'light.demo_extended_color_light_2_3'], 254, null),
+  'binary_sensor.demo_entry_presence_occupancy': s('on', { device_class: 'occupancy' }, { last_changed: ago(1, EVE) }),
+});
+
+// --- Problems: smoke, jammed lock, vacuum error, thermostats in trouble -------------------------
+const alerts = states({
+  'binary_sensor.demo_smoke_detector_smoke': s('on', { device_class: 'smoke' }),
+  'lock.demo_front': turn('jammed'),
+  [`vacuum.${V}robot_cleaner`]: turn('error'),
+  [`sensor.${V}status`]: s('error'),
+  [`sensor.${W}operation_state`]: s('error', { friendly_name: 'Siemens Washer Operation State' }),
+  'input_boolean.demo_laundry_waiting': s('on'),
+  'weather.demo_forecast_home': turn('exceptional'),
+  'climate.demo_living_room_thermostat': attrs({ specific_states: { last_temperature_datetime: ago(5), unavailable_underlying_entities: ['number.living_room_radiator_valve_opening_degree'] } }),
+  'climate.demo_bathroom_thermostat': s('unavailable', { friendly_name: 'Bathroom thermostat' }),
+  'climate.demo_office_thermostat': attrs({ specific_states: { last_temperature_datetime: ago(8 * 60 + 10), unavailable_underlying_entities: [] } }),
+  'climate.demo_bedroom_thermostat': attrs({ safety_manager: { safety_state: 'on' } }),
+  'media_player.demo_lounge_audio': s('unavailable', { friendly_name: 'Lounge speaker' }),
+  'cover.demo_curtain': s('unavailable'),
+});
+
+// --- Everything offline ---------------------------------------------------------------------
+const offline = Object.fromEntries(Object.entries(base).map(([id, st]) => [id, s('unavailable', { friendly_name: st.attributes.friendly_name })]));
+
+const SHEET = '#sheet [data-act],#sheet [data-roff]';
+// Long presses on the map: washer (laundry emptied), speaker (music popup), a light (its details);
+// and a tap on a light on the map (turns it on or off).
+const MAP_HOLDS = [
+  { sel: '#b-wash', how: 'hold' },
+  { sel: '#spk', how: 'hold' },
+  { sel: '#fx1-0', how: 'hold' },
+  { sel: '#fx1-0', how: 'click' },
+];
+
+export default {
+  tag: 'floorplan-panel-card',
+  controls:
+    '[data-act],[data-fx],[data-rfx],[data-room],[data-more],[data-wash],[data-cover],[data-mu],[data-vac],[data-dn],[data-aoff],[data-rl],[data-alert],[data-roff],[data-pl],input',
+  actions: [...MAP_HOLDS, { sel: '[data-rl="1"]', how: 'hold' }, { sel: '[data-rl="0"]', how: 'slide' }],
+  dom: true,
+  time: '2026-12-17T04:15:00Z',
+  timezone: 'Atlantic/Reykjavik',
+  scenarios: [
+    {
+      name: 'now',
+      about: 'Real states at 04:15: kitchen, living room and hallway lights on, TV on, music idle, vacuum docked, door unlocked. Calm forecast.',
+      states: base,
+      hass: hass(NOW),
+    },
+    {
+      name: 'day-busy',
+      about: 'Low winter sun: music playing, vacuum cleaning the living room (with its track), washer running, hot tub heating, bedroom heating, curtains half shut, someone just walked in.',
+      time: iso(DAY),
+      states: dayBusy,
+      hass: hass(DAY, null, { 'history/history_during_period': { [POS]: TRACK } }),
+    },
+    {
+      name: 'evening',
+      about: 'Clear night with the moon up: front door open, washer done and laundry waiting, vacuum heading home, music paused, Christmas light on.',
+      time: iso(EVE),
+      states: evening,
+      hass: hass(EVE),
+    },
+    {
+      name: 'alerts',
+      about: 'Smoke, jammed lock, vacuum error, washer error, laundry waiting, a radiator offline, a thermostat offline, a stale sensor, safety mode, speaker offline.',
+      states: alerts,
+      hass: hass(NOW),
+    },
+    {
+      name: 'offline',
+      about: 'Every entity unavailable and no forecast.',
+      states: offline,
+      hass: { ...REGISTRY },
+    },
+    {
+      name: 'weather-rain',
+      about: 'Raining now, dry from 16:00.',
+      time: iso(DAY),
+      states: states({ 'weather.demo_forecast_home': turn('rainy'), 'sun.sun': attrs({ elevation: 2.6, azimuth: 181.2 }) }),
+      hass: hass(DAY, hourly(DAY - 18e5, [['rainy', 1, 1.2, 5], ['rainy', 1, 0.8, 5], ['pouring', 1, 2.1, 6], ['cloudy', 2, 0, 5], ['cloudy', 2, 0, 4]])),
+      controls: '[data-more]',
+      actions: [],
+    },
+    {
+      name: 'weather-snow-ahead',
+      about: 'Before dawn, dry now, snow from 10:00.',
+      time: '2026-12-17T08:05:00Z',
+      states: states({ 'sun.sun': attrs({ elevation: -14.2 }) }),
+      hass: hass(Date.parse('2026-12-17T08:00:00Z'), hourly(Date.parse('2026-12-17T08:00:00Z'), [['cloudy', -1, 0, 4], ['cloudy', -1, 0, 4], ['snowy', -2, 0.6, 5], ['snowy', -2, 1.1, 6]])),
+      controls: '[data-more]',
+      actions: [],
+    },
+    {
+      name: 'weather-snowing-wind',
+      about: 'Snowing on the balcony; forecast dry but strong wind this evening.',
+      time: '2026-12-17T14:50:00Z',
+      states: states({ 'weather.demo_forecast_home': turn('snowy', { wind_speed: 9 }) }),
+      hass: hass(Date.parse('2026-12-17T14:00:00Z'), hourly(Date.parse('2026-12-17T14:00:00Z'), [['snowy', 0, 0.4, 9], ['cloudy', 0, 0, 12], ['cloudy', 0, 0, 17.4], ['windy', -1, 0, 16]])),
+      controls: '[data-more]',
+      actions: [],
+    },
+    {
+      name: 'sunset',
+      about: 'Calm afternoon 40 minutes before sunset, nothing going on.',
+      time: '2026-12-17T14:53:40Z',
+      states: states({ 'sun.sun': attrs({ elevation: 0.9, azimuth: 214 }), 'switch.demo_hot_tub': s('off') }),
+      hass: hass(Date.parse('2026-12-17T14:00:00Z')),
+      controls: '[data-more]',
+      actions: [],
+    },
+    {
+      name: 'morning',
+      about: 'Good morning line: dry forecast, a few lights.',
+      time: '2026-12-17T09:30:00Z',
+      states: states({ 'sun.sun': attrs({ elevation: -8.4, next_rising: '2026-12-17T11:13:15+00:00' }) }),
+      hass: hass(Date.parse('2026-12-17T09:00:00Z')),
+      controls: '[data-more]',
+      actions: [],
+    },
+    {
+      name: 'room-living',
+      about: 'Living room sheet open: thermostat, six light fixtures, scenes, clean this room.',
+      states: base,
+      hass: hass(NOW),
+      prep: [{ click: '[data-room="1"]' }],
+      controls: SHEET,
+      actions: [
+        { sel: '#sheet [data-bar]', how: 'slide' },
+        { sel: '#sheet [data-act="temp"]', how: 'click', wait: 1000 },
+      ],
+    },
+    {
+      name: 'room-bedroom',
+      about: 'Bedroom sheet in the afternoon: heating, bed lights on, curtains, the vacuum cleaning elsewhere.',
+      time: iso(DAY),
+      states: dayBusy,
+      hass: hass(DAY, null, { 'history/history_during_period': { [POS]: TRACK } }),
+      prep: [{ click: '[data-room="6"]' }],
+      controls: SHEET,
+      actions: [{ sel: '#sheet [data-bar]', how: 'slide' }],
+    },
+    {
+      name: 'room-living-cleaning',
+      about: 'Living room sheet while the vacuum cleans it: Return button.',
+      time: iso(DAY),
+      states: dayBusy,
+      hass: hass(DAY, null, { 'history/history_during_period': { [POS]: TRACK } }),
+      prep: [{ click: '#rc1' }],
+      controls: SHEET,
+      actions: [],
+    },
+    {
+      name: 'room-entry',
+      about: 'Entry sheet in the evening: door open, light on, motion.',
+      time: iso(EVE),
+      states: evening,
+      hass: hass(EVE),
+      prep: [{ click: '[data-room="3"]' }],
+      controls: SHEET,
+      actions: [],
+    },
+    {
+      name: 'room-balcony',
+      about: 'Balcony sheet: hot tub, string lights, Christmas light.',
+      states: base,
+      hass: hass(NOW),
+      prep: [{ click: '#rc8' }],
+      controls: SHEET,
+      actions: [],
+    },
+    {
+      name: 'room-office-offline',
+      about: 'Office sheet with the thermostat and lights offline.',
+      states: offline,
+      hass: { ...REGISTRY },
+      prep: [{ click: '[data-room="5"]' }],
+      controls: SHEET,
+      actions: [],
+    },
+    {
+      name: 'music',
+      about: 'Music popup (hold the speaker) while music plays: speakers, controls, the library button.',
+      time: iso(DAY),
+      states: dayBusy,
+      hass: hass(DAY, null, { 'history/history_during_period': { [POS]: TRACK } }),
+      prep: [{ hold: '#spk' }],
+      controls: '#mpop [data-mu],#mpop [data-pl],#mpop input,#mpop',
+      actions: [],
+    },
+    {
+      name: 'music-held',
+      about: 'Music popup opened by holding the speaker on the map, nothing playing.',
+      states: base,
+      hass: hass(NOW),
+      prep: [{ hold: '#spk' }],
+      controls: '#mpop [data-mu],#mpop [data-pl],#mpop',
+      actions: [],
+    },
+    {
+      name: 'laundry',
+      about: 'Laundry popup (standalone) from the washer on the map, washer done.',
+      time: iso(EVE),
+      states: evening,
+      hass: hass(EVE),
+      prep: [{ click: '#b-wash' }, { wait: 100 }],
+      controls: '#wpop,#wpop [data-act]',
+      actions: [],
+    },
+    {
+      name: 'shower',
+      about: 'Someone in the shower: bathroom humidity 78% against about 37% in the other rooms, so steam over the shower.',
+      time: iso(EVE),
+      states: { ...evening, 'sensor.demo_bathroom_air_humidity': s('78.4', { unit_of_measurement: '%' }) },
+      hass: hass(EVE),
+      controls: '#fl-4',
+      actions: [],
+    },
+    {
+      name: 'shower-starting',
+      about: 'A shower just started: bathroom humidity only 46%, but up from 39% four minutes ago (HA history), so steam already.',
+      time: iso(EVE),
+      states: { ...evening, 'sensor.demo_bathroom_air_humidity': s('46.2', { unit_of_measurement: '%' }) },
+      hass: hass(EVE, null, {
+        'history/history_during_period': {
+          'sensor.demo_bathroom_air_humidity': [
+            { s: '39.1', lu: (EVE - 4 * 60e3) / 1e3 },
+            { s: '42.5', lu: (EVE - 2 * 60e3) / 1e3 },
+          ],
+        },
+      }),
+      controls: '#fl-4',
+      actions: [],
+    },
+    {
+      name: 'phone',
+      about: 'Phone (portrait): the map turned, side panel below it.',
+      viewport: 'phone',
+      time: iso(DAY),
+      states: dayBusy,
+      hass: hass(DAY, null, { 'history/history_during_period': { [POS]: TRACK } }),
+    },
+    {
+      name: 'phone-room',
+      about: 'Phone with the bedroom sheet open.',
+      viewport: 'phone',
+      time: iso(DAY),
+      states: dayBusy,
+      hass: hass(DAY, null, { 'history/history_during_period': { [POS]: TRACK } }),
+      prep: [{ click: '#rc6' }],
+      controls: SHEET,
+      actions: [],
+    },
+    {
+      name: 'phone-music',
+      about: 'Phone with the music popup open.',
+      viewport: 'phone',
+      states: base,
+      hass: hass(NOW),
+      prep: [{ hold: '#spk' }],
+      controls: '#mpop [data-mu="close"],#mpop',
+      actions: [],
+    },
+  ],
+};

@@ -1,0 +1,16 @@
+node_modules/
+dist/
+test/out/
+*.new
+
+# Old copies from before the project setup: kept on disk, not in git.
+backup/
+readable/
+source/
+_to_delete/
+floor-plan.png
+
+# Local home data and any additional private profiles
+config/*/
+!config/example/
+!config/studio/

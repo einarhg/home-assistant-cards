@@ -1,0 +1,81 @@
+{
+  "kitchen": {
+    "name": "Kitchen",
+    "icon": "mdi:silverware-fork-knife",
+    "light": "light.demo_kitchen",
+    "temp": "sensor.demo_kitchen_air_temperature",
+    "humidity": "sensor.demo_kitchen_air_humidity",
+    "scenes": "demo_kitchen"
+  },
+  "living": {
+    "name": "Living room",
+    "icon": "mdi:sofa",
+    "light": "light.demo_living_room",
+    "temp": "sensor.demo_living_room_air_temperature",
+    "humidity": "sensor.demo_living_room_air_humidity",
+    "climate": "climate.demo_living_room_thermostat",
+    "scenes": "demo_living_room",
+    "presence": [
+      "binary_sensor.demo_living_room_presence_occupancy"
+    ]
+  },
+  "hallway": {
+    "name": "Hallway",
+    "icon": "mdi:shoe-print",
+    "scenes": "demo_hallway"
+  },
+  "entry": {
+    "name": "Entry",
+    "icon": "mdi:door",
+    "light": "light.demo_entry",
+    "scenes": "demo_entry",
+    "presence": [
+      "binary_sensor.demo_entry_presence_occupancy",
+      "binary_sensor.demo_ikea_motion_sensor_occupancy"
+    ]
+  },
+  "bathroom": {
+    "name": "Bathroom",
+    "icon": "mdi:shower",
+    "light": "light.demo_bathroom",
+    "temp": "sensor.demo_bathroom_air_temperature",
+    "humidity": "sensor.demo_bathroom_air_humidity",
+    "climate": "climate.demo_bathroom_thermostat",
+    "scenes": "demo_bathroom",
+    "presence": [
+      "binary_sensor.demo_bathroom_presence_sensor_presence",
+      "binary_sensor.demo_bathroom_motion_sensor_occupancy"
+    ]
+  },
+  "office": {
+    "name": "Office",
+    "icon": "mdi:desk",
+    "light": "light.demo_office",
+    "temp": "sensor.demo_office_air_temperature",
+    "humidity": "sensor.demo_office_air_humidity",
+    "climate": "climate.demo_office_thermostat",
+    "scenes": "demo_office"
+  },
+  "bedroom": {
+    "name": "Bedroom",
+    "icon": "mdi:bed",
+    "light": "light.demo_bedroom",
+    "extra": [
+      "light.demo_bedroom_ceiling"
+    ],
+    "temp": "sensor.demo_bedroom_air_temperature",
+    "humidity": "sensor.demo_bedroom_air_humidity",
+    "climate": "climate.demo_bedroom_thermostat",
+    "scenes": "demo_bedroom"
+  },
+  "laundry": {
+    "name": "Laundry",
+    "icon": "mdi:washing-machine"
+  },
+  "balcony": {
+    "name": "Balcony",
+    "icon": "mdi:balcony",
+    "temp": "sensor.demo_balcony_air_temperature",
+    "humidity": "sensor.demo_balcony_air_humidity"
+  }
+}

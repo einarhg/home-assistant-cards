@@ -1,0 +1,168 @@
+// Fake HA states for the six cards in fancy-cards.js. None of them is on a dashboard
+// (Dec 2026), so they run with their default config. Starts from the demo states in
+// test/states.mjs; each scenario changes what it needs.
+
+import { house, s, V, W, withChanges } from '../states.mjs';
+
+const base = house();
+const at = (changes) => withChanges(base, changes);
+
+const OP = `sensor.${W}operation_state`;
+const POWER = { [`switch.${W}power`]: s('on'), [`sensor.${W}power_state`]: s('on') };
+const BUTTONS = { [`button.${W}start`]: s('unknown'), [`button.${W}pause`]: s('unknown'), [`button.${W}abort`]: s('unknown') };
+const washer = (op, more = {}) => at({ [OP]: s(op), ...POWER, ...BUTTONS, ...more });
+const program = (p) => `laundrycare_washer_program_${p}`;
+const noWasher = Object.fromEntries(Object.keys(base).filter((k) => k.includes(W)).map((k) => [k, null]));
+
+const sky = (elevation, azimuth) => ({ 'sun.sun': s(elevation > 0 ? 'above_horizon' : 'below_horizon', { elevation, azimuth }) });
+const weather = (state) => ({ 'weather.demo_forecast_home': s(state, { temperature: 3.2, humidity: 90 }) });
+const lock = (state) => ({ 'lock.demo_front': s(state) });
+const allLightsOff = Object.fromEntries(Object.keys(base).filter((k) => k.startsWith('light.')).map((k) => [k, s('off', base[k].attributes)]));
+
+const VAC = `vacuum.${V}robot_cleaner`;
+const PLAYER = 'media_player.demo_lounge_audio';
+const player = (state, attrs) => ({ [PLAYER]: s(state, { ...base[PLAYER].attributes, ...attrs }) });
+
+export default {
+  twice: true, // two-tap confirms
+  tag: 'fancy-hero-card',
+  controls: '[data-act],[data-tap],[data-pl],button,input,select,.hit',
+  time: '2026-12-17T00:45:00Z',
+  timezone: 'Atlantic/Reykjavik',
+  scenarios: [
+    // Hero banner: sky, weather, greeting and chips.
+    { name: 'hero-night', about: 'Real states: night, partly cloudy, door unlocked, washer off, 22 lights on.', tag: 'fancy-hero-card', states: base },
+    {
+      name: 'hero-day-rain',
+      about: 'Morning, rain, door locked, washer running (1 h 15 left), away, one light on.',
+      tag: 'fancy-hero-card',
+      time: '2026-12-17T10:15:00Z',
+      states: at({
+        ...sky(20, 150), ...weather('rainy'), ...lock('locked'), ...allLightsOff,
+        'light.demo_tv_backlight': s('on'),
+        'person.demo_resident': s('not_home', { friendly_name: 'Alex Example' }),
+        [OP]: s('run'), [`sensor.${W}remaining_program_time`]: s('1.25', { unit_of_measurement: 'h' }),
+      }),
+    },
+    {
+      name: 'hero-golden-fog',
+      about: 'Golden hour, fog, lock jammed, wash done and laundry waiting.',
+      tag: 'fancy-hero-card',
+      time: '2026-12-17T15:20:00Z',
+      states: at({ ...sky(5, 230), ...weather('fog'), ...lock('jammed'), [OP]: s('finished'), 'input_boolean.demo_laundry_waiting': s('on') }),
+    },
+    {
+      name: 'hero-dusk-snow',
+      about: 'Dusk, snow, door locking, washer paused, person in another zone.',
+      tag: 'fancy-hero-card',
+      time: '2026-12-17T16:45:00Z',
+      states: at({ ...sky(-4, 250), ...weather('snowy'), ...lock('locking'), [OP]: s('pause'), 'person.demo_resident': s('work', { friendly_name: 'Alex' }) }),
+    },
+    {
+      name: 'hero-pouring',
+      about: 'Day, pouring rain, door open, washer error.',
+      tag: 'fancy-hero-card',
+      time: '2026-12-17T12:30:00Z',
+      states: at({ ...sky(30, 180), ...weather('pouring'), ...lock('open'), [OP]: s('error') }),
+    },
+    {
+      name: 'hero-thunder',
+      about: 'Evening, thunderstorm, door unlocking, washer needs you.',
+      tag: 'fancy-hero-card',
+      time: '2026-12-17T21:10:00Z',
+      states: at({ ...weather('lightning-rainy'), ...lock('unlocking'), [OP]: s('actionrequired') }),
+    },
+    {
+      name: 'hero-cloudy',
+      about: 'Afternoon, cloudy (overcast layer), lock state unknown, wash scheduled.',
+      tag: 'fancy-hero-card',
+      time: '2026-12-17T14:00:00Z',
+      states: at({ ...sky(8, 200), ...weather('cloudy'), ...lock('unknown'), [OP]: s('delayedstart') }),
+    },
+    { name: 'hero-offline', about: 'No entities at all.', tag: 'fancy-hero-card', states: {} },
+
+    // Washer.
+    { name: 'washer-off', about: 'Real states: washer switched off.', tag: 'fancy-washer-card', states: base },
+    {
+      name: 'washer-ready',
+      about: 'Powered on, cotton picked, not started.',
+      tag: 'fancy-washer-card',
+      states: washer('ready', { [`select.${W}selected_program`]: s(program('cotton_cotton_cotton'), base[`select.${W}selected_program`].attributes) }),
+    },
+    {
+      name: 'washer-running',
+      about: 'Washing cotton, 42%, 1 h 15 left (hours).',
+      tag: 'fancy-washer-card',
+      states: washer('run', {
+        [`sensor.${W}active_program`]: s(program('cotton_cotton_cotton')),
+        [`sensor.${W}program_progress`]: s('42', { unit_of_measurement: '%' }),
+        [`sensor.${W}remaining_program_time`]: s('1.25', { unit_of_measurement: 'h' }),
+      }),
+    },
+    {
+      name: 'washer-running-short',
+      about: 'Washing, progress as a fraction (0.8), 25 min left, no active program reported, spin select unknown.',
+      tag: 'fancy-washer-card',
+      states: washer('run', {
+        [`select.${W}selected_program`]: s(program('super153045_super1530_super1530')),
+        [`sensor.${W}program_progress`]: s('0.8'),
+        [`sensor.${W}remaining_program_time`]: s('25', { unit_of_measurement: 'min' }),
+        [`select.${W}spin_speed`]: s('unknown'),
+        [`sensor.${W}spin_speed`]: s('ulmedium'),
+        [`select.${W}washing_temperature`]: s('ulwarm'),
+      }),
+    },
+    { name: 'washer-paused', about: 'Paused mid-wash.', tag: 'fancy-washer-card', states: washer('pause', { [`sensor.${W}active_program`]: s(program('wool_wool_wool')) }) },
+    {
+      name: 'washer-finished-waiting',
+      about: 'Finished; laundry waiting banner with "Mark emptied".',
+      tag: 'fancy-washer-card',
+      states: washer('finished', { 'input_boolean.demo_laundry_waiting': s('on'), [`binary_sensor.${W}program_finished`]: s('on') }),
+    },
+    { name: 'washer-error', about: 'Washer error.', tag: 'fancy-washer-card', states: washer('error') },
+    { name: 'washer-delayed', about: 'Delayed start.', tag: 'fancy-washer-card', states: washer('delayedstart', { [`select.${W}washing_temperature`]: s('gc30') }) },
+    { name: 'washer-offline', about: 'No washer entities.', tag: 'fancy-washer-card', states: at(noWasher) },
+
+    // Thermostat dials.
+    { name: 'climate-now', about: 'Real states: living room heating, others idle.', tag: 'fancy-climate-card', states: base },
+    {
+      name: 'climate-mixed',
+      about: 'Living room hot and heating, bedroom cold, office off, bathroom missing.',
+      tag: 'fancy-climate-card',
+      states: at({
+        'climate.demo_living_room_thermostat': s('heat', { min_temp: 7, max_temp: 35, target_temp_step: 0.5, current_temperature: 27.4, temperature: 28, hvac_action: 'heating' }),
+        'climate.demo_bedroom_thermostat': s('heat', { min_temp: 7, max_temp: 35, target_temp_step: 0.5, current_temperature: 12.2, temperature: 17.5, hvac_action: 'idle' }),
+        'climate.demo_office_thermostat': s('off', { min_temp: 7, max_temp: 35, target_temp_step: 0.5, current_temperature: 18.1, temperature: null }),
+        'climate.demo_bathroom_thermostat': null,
+      }),
+    },
+    { name: 'climate-offline', about: 'No thermostats.', tag: 'fancy-climate-card', states: {} },
+
+    // Room tiles.
+    { name: 'rooms-now', about: 'Real states: living room and kitchen on.', tag: 'fancy-rooms-card', states: base },
+    { name: 'rooms-offline', about: 'No lights or sensors.', tag: 'fancy-rooms-card', states: {} },
+
+    // Robot vacuum.
+    { name: 'vacuum-docked', about: 'Real states: on the dock, full.', tag: 'fancy-vacuum-card', states: base },
+    {
+      name: 'vacuum-cleaning',
+      about: 'Cleaning, 18.3 m² in 13 min, 64% battery.',
+      tag: 'fancy-vacuum-card',
+      states: at({ [VAC]: s('cleaning'), [`sensor.${V}status`]: s('sweeping'), [`sensor.${V}battery_level`]: s('64'), [`sensor.${V}cleaning_area`]: s('1830'), [`sensor.${V}cleaning_time`]: s('760') }),
+    },
+    { name: 'vacuum-returning', about: 'Heading home.', tag: 'fancy-vacuum-card', states: at({ [VAC]: s('returning'), [`sensor.${V}status`]: s('go charging'), [`sensor.${V}battery_level`]: s('38') }) },
+    { name: 'vacuum-error', about: 'Error, status unknown, battery unavailable.', tag: 'fancy-vacuum-card', states: at({ [VAC]: s('error'), [`sensor.${V}status`]: s('unknown'), [`sensor.${V}battery_level`]: s('unavailable') }) },
+    { name: 'vacuum-offline', about: 'No vacuum entities.', tag: 'fancy-vacuum-card', states: {} },
+
+    // Music.
+    { name: 'music-idle', about: 'Real states: idle, last song shown, volume 100%.', tag: 'fancy-music-card', states: base },
+    { name: 'music-playing', about: 'Playing, volume 35%.', tag: 'fancy-music-card', states: at(player('playing', { volume_level: 0.35, media_album_name: 'Wild Cherry (1976)' })) },
+    {
+      name: 'music-paused-muted',
+      about: 'Paused, muted, no cover art, no album.',
+      tag: 'fancy-music-card',
+      states: at(player('paused', { is_volume_muted: true, entity_picture: null, media_album_name: null, media_title: 'Radio "Rás 2" & more <live>' })),
+    },
+    { name: 'music-offline', about: 'No speaker entity.', tag: 'fancy-music-card', states: {} },
+  ],
+};

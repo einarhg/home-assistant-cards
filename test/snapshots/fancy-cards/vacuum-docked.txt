@@ -1,0 +1,76 @@
+# fancy-cards / vacuum-docked
+# Real states: on the dock, full.
+
+## HTML
+<style>[styles.css.txt 210755f0]</style>
+<ha-card style="background:none;border:none;box-shadow:none">
+<div class="card">
+<svg class="bot " viewBox="0 0 64 64" data-act="info" aria-label="Robot vacuum">
+<circle class="glow" cx="32" cy="34" r="30" fill="#4ade80" opacity=".12"></circle>
+<g class="b">
+<circle cx="32" cy="32" r="22" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"></circle>
+<circle cx="32" cy="32" r="15" fill="#1e293b"></circle>
+<g class="br">
+<line x1="32" y1="32" x2="45.0" y2="32.0" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"></line>
+<line x1="32" y1="32" x2="25.5" y2="43.3" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"></line>
+<line x1="32" y1="32" x2="25.5" y2="20.7" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"></line></g>
+<circle cx="32" cy="32" r="4" fill="#4ade80"></circle>
+<rect x="27" y="12" width="10" height="4" rx="2" fill="#64748b"></rect></g></svg>
+<div class="txt" data-act="info">
+<div class="nm">Robot vacuum</div>
+<div class="stt">Charged</div>
+<div class="mt"><span>
+<ha-icon icon="mdi:battery"></ha-icon>100%</span></div></div>
+<div class="btns">
+<button class="go" data-act="go">
+<ha-icon icon="mdi:play"></ha-icon><span>Start cleanup</span></button>
+<button class="mp" data-act="map" aria-label="Map">
+<ha-icon icon="mdi:map-outline"></ha-icon></button></div></div></ha-card>
+
+## Buttons
+[0] data-act=info ""
+  tap 1: more-info vacuum.demo_robot_robot_cleaner
+  tap 2: more-info vacuum.demo_robot_robot_cleaner
+[1] data-act=info "Robot vacuumCharged 100%"
+  tap 1: more-info vacuum.demo_robot_robot_cleaner
+  tap 2: more-info vacuum.demo_robot_robot_cleaner
+[2] data-act=go "Start cleanup"
+  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}
+  tap 2: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}
+[3] data-act=map ""
+  tap 1: navigate /cleaning/robot
+  tap 2: navigate /cleaning/robot
+
+## CSS
+:host{display:block}
+*{box-sizing:border-box}
+ha-icon{--mdc-icon-size:20px}
+@keyframes spin{to{transform:rotate(360deg)}
+}
+@keyframes roam{0%,100%{transform:translate(0,0)}
+25%{transform:translate(6px,-3px)}
+50%{transform:translate(0,-6px)}
+75%{transform:translate(-6px,-3px)}
+}
+@keyframes pulse{0%,100%{opacity:.3}
+50%{opacity:.8}
+}
+.card{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--ha-card-border-radius,16px);color:var(--primary-text-color,#fff);background:linear-gradient(135deg,color-mix(in srgb,#4ade80 18%,var(--card-background-color,#1c1f26)),var(--card-background-color,#1c1f26) 70%);border:1px solid color-mix(in srgb,#4ade80 30%,transparent);font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif)}
+.bot{width:64px;height:64px;flex:none;cursor:pointer}
+.bot .b{transform-box:view-box;transform-origin:32px 32px}
+.bot.on .b{animation:roam 4s ease-in-out infinite}
+.bot.on .br{animation:spin .6s linear infinite;transform-box:view-box;transform-origin:32px 32px}
+.bot.on .glow{animation:pulse 1.6s ease-in-out infinite}
+.txt{flex:1;min-width:0;cursor:pointer}
+.nm{font-size:15px;font-weight:600}
+.stt{font-size:13px;font-weight:600;color:#4ade80;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt{font-size:12px;opacity:.7;margin-top:2px;display:flex;gap:10px;align-items:center}
+.mt ha-icon{--mdc-icon-size:15px;margin-right:2px;vertical-align:-3px}
+.btns{display:flex;gap:8px;flex:none}
+button{font-family:inherit;border:0;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+button:active{transform:scale(.94)}
+.go{display:flex;align-items:center;gap:6px;height:42px;padding:0 16px;border-radius:999px;font-weight:700;font-size:13px;background:#16a34a;color:#fff}
+.mp{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--primary-text-color,#fff) 11%,transparent)}
+@media(max-width:420px){.go span{display:none}
+.go{padding:0 12px}
+}

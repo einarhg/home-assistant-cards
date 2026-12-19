@@ -1,0 +1,44 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { compileHome, loadHome } from '../../config/load.mjs';
+
+test('a fictional studio loads without any full-home integrations or room names', () => {
+  const studio = loadHome('studio');
+  assert.deepEqual(Object.keys(studio.rooms), ['loft']);
+  assert.equal(studio.home.features.vacuum, false);
+  assert.equal(studio.home.features.security, false);
+  assert.equal(studio.home.features.laundry, false);
+  assert.equal(studio.home.features.music, false);
+  assert.equal(studio.home.history[0].entity, studio.rooms.loft.temp);
+  assert.match(studio.layers.furniture, /<rect/);
+});
+
+test('unknown rooms, invalid geometry, broken actions and credentials fail the build', () => {
+  const invalid = [
+    (p) => { p.home.mainRoom = 'missing'; },
+    (p) => { p.plan.roles.entry = 'missing'; },
+    (p) => { p.plan.rooms.loft.poly = [[0, 1]]; },
+    (p) => { p.plan.cell = 0; },
+    (p) => { p.home.wallPaths = { music: '//invalid' }; },
+    (p) => { p.plan.walls.inner = 'not a path'; },
+    (p) => { p.home.actions[0].script = 'not_a_script'; },
+    (p) => { p.devices.password = null; },
+    (p) => { p.home.features.vacuum = true; },
+  ];
+  for (const mutate of invalid) {
+    const p = loadHome('studio');
+    p.home.history = [];
+    p.home.features.history = false;
+    mutate(p);
+    assert.throws(() => compileHome(p), /Invalid home profile/);
+  }
+  assert.throws(() => loadHome('../example'), /Invalid CARDS_HOME/);
+});
+
+test('example settings select their own artwork, helpers and scripted actions', () => {
+  const { home, layers, devices } = loadHome('example');
+  assert.equal(devices.goodnight, home.actions.find((a) => a.id === 'goodnight').script);
+  assert.match(layers.shower, /shsteam/);
+  assert.ok(devices.vacuum.roomCommand);
+  assert.equal(devices.washer.entry, 'example_washer_entry');
+});

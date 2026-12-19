@@ -1,0 +1,135 @@
+# vacuum-panel / offline
+# None of the vacuum entities exist.
+
+## HTML
+<style>[styles.css.txt bd4adb32]</style>
+<div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
+<div class="shade"></div>
+<div class="wrap">
+<div class="head">
+<div>
+<div class="h1 name">Robot vacuum</div>
+<div class="h2"></div></div>
+<div class="chips">
+<div class="chip ">
+<ha-icon icon="mdi:robot-vacuum"></ha-icon>Unavailable</div></div></div>
+<div class="main">
+<div class="card">
+<div class="ttl"><span>
+<ha-icon icon="mdi:floor-plan"></ha-icon>Apartment map</span><span>tap to enlarge</span></div>
+<div class="map" data-a="zoom">
+<div class="none">
+<ha-icon icon="mdi:map-search-outline"></ha-icon>Map not available</div></div></div>
+<div class="side">
+<div class="card hero">
+<svg class="bot " viewBox="0 0 64 64" data-a="info" aria-label="Robot">
+<circle class="gl" cx="32" cy="34" r="30" fill="#4ade80" opacity=".14"></circle>
+<g class="b">
+<circle cx="32" cy="32" r="22" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"></circle>
+<circle cx="32" cy="32" r="15" fill="#1e293b"></circle>
+<g class="br">
+<line x1="32" y1="32" x2="45.0" y2="32.0" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"></line>
+<line x1="32" y1="32" x2="25.5" y2="43.3" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"></line>
+<line x1="32" y1="32" x2="25.5" y2="20.7" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"></line></g>
+<circle cx="32" cy="32" r="4" fill="#4ade80"></circle>
+<rect x="27" y="12" width="10" height="4" rx="2" fill="#64748b"></rect></g></svg>
+<div class="hs">
+<div class="st" style="color:#4ade80">Unavailable</div>
+<div class="sub">Unavailable</div></div>
+<svg class="bat" viewBox="0 0 64 64" aria-label="Battery">
+<circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="6"></circle>
+<circle cx="32" cy="32" r="26" fill="none" stroke="#f87171" stroke-width="6" stroke-linecap="round" stroke-dasharray="0.0 163.4" transform="rotate(-90 32 32)"></circle>
+<text x="32" y="37" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">–</text>
+<text x="32" y="47" text-anchor="middle" font-size="7" fill="#fff" opacity=".7">%</text></svg></div>
+<div class="prim">
+<button class="pb go" data-a="go">
+<ha-icon icon="mdi:play"></ha-icon>Clean everything</button></div>
+<div class="grid3">
+<button class="abtn" data-a="kind" data-e="button.demo_robot_start_only_sweep">
+<ha-icon icon="mdi:broom"></ha-icon>Vacuum only</button>
+<button class="abtn" data-a="kind" data-e="button.demo_robot_start_mop">
+<ha-icon icon="mdi:spray-bottle"></ha-icon>Mop only</button>
+<button class="abtn" data-a="kind" data-e="button.demo_robot_start_sweep_mop">
+<ha-icon icon="mdi:water-sync"></ha-icon>Vacuum + mop</button></div>
+<div class="grid2">
+<button class="abtn row" data-a="locate">
+<ha-icon icon="mdi:map-marker-question"></ha-icon>Find robot</button>
+<button class="abtn row" data-a="home">
+<ha-icon icon="mdi:home-import-outline"></ha-icon>Send home</button></div></div></div>
+<div class="lower">
+<div class="card">
+<div class="ttl"><span>
+<ha-icon icon="mdi:tune-variant"></ha-icon>How to clean</span></div>
+<div class="set">
+<div class="setn">
+<ha-icon icon="mdi:fan"></ha-icon>Suction</div>
+<div class="seg dis"></div></div>
+<div class="set">
+<div class="setn">
+<ha-icon icon="mdi:broom"></ha-icon>Mode</div>
+<div class="seg dis"></div></div>
+<div class="set">
+<div class="setn">
+<ha-icon icon="mdi:map-marker-path"></ha-icon>Route</div>
+<div class="seg dis"></div></div>
+<div class="set">
+<div class="setn">
+<ha-icon icon="mdi:repeat"></ha-icon>Passes</div>
+<div class="seg dis"></div></div>
+<div class="set">
+<div class="setn">
+<ha-icon icon="mdi:water"></ha-icon>Mop water</div>
+<div class="seg dis"></div></div>
+<div class="grid2 tg">
+<button class="abtn row " data-a="tog" data-e="switch.demo_robot_carpet_boost">
+<ha-icon icon="mdi:rug"></ha-icon>Carpet boost</button>
+<button class="abtn row " data-a="tog" data-e="switch.demo_robot_no_disturb">
+<ha-icon icon="mdi:sleep"></ha-icon>Do not disturb</button></div></div>
+<div class="card">
+<div class="ttl"><span>
+<ha-icon icon="mdi:home-roof"></ha-icon>Dock</span></div>
+<div class="grid3">
+<button class="abtn" data-a="press" data-e="button.demo_robot_start_mop_wash" data-n="Wash mop">
+<ha-icon icon="mdi:water-sync"></ha-icon>Wash mop</button>
+<button class="abtn" data-a="press" data-e="button.demo_robot_start_dry" data-n="Dry mop">
+<ha-icon icon="mdi:weather-windy"></ha-icon>Dry mop</button>
+<button class="abtn" data-a="press" data-e="button.demo_robot_start_dust_arrest" data-n="Empty bin">
+<ha-icon icon="mdi:delete-empty"></ha-icon>Empty bin</button></div>
+<div class="note">Mop pads not attached · Away from dock</div></div>
+<div class="card">
+<div class="ttl"><span>
+<ha-icon icon="mdi:wrench"></ha-icon>Maintenance</span><span>Reset after replacing</span></div>
+<div class="part">
+<ha-icon icon="mdi:air-filter"></ha-icon>
+<div class="pi">
+<div class="pn"><span>Filter</span><span>–</span></div>
+<div class="bar"><i style="width:0%;background:rgba(255,255,255,.3)"></i></div></div>
+<button class="pill sm rs " data-a="reset" data-e="button.demo_robot_reset_filter_life" data-n="Filter">Reset</button></div>
+<div class="part">
+<ha-icon icon="mdi:spray-bottle"></ha-icon>
+<div class="pi">
+<div class="pn"><span>Mop pads</span><span>–</span></div>
+<div class="bar"><i style="width:0%;background:rgba(255,255,255,.3)"></i></div></div>
+<button class="pill sm rs " data-a="reset" data-e="button.demo_robot_reset_mop_life" data-n="Mop pads">Reset</button></div>
+<div class="part">
+<ha-icon icon="mdi:sack"></ha-icon>
+<div class="pi">
+<div class="pn"><span>Dust bag</span><span>–</span></div>
+<div class="bar"><i style="width:0%;background:rgba(255,255,255,.3)"></i></div></div>
+<button class="pill sm rs " data-a="reset" data-e="button.demo_robot_reset_dust_bag_life" data-n="Dust bag">Reset</button></div>
+<div class="part">
+<ha-icon icon="mdi:broom"></ha-icon>
+<div class="pi">
+<div class="pn"><span>Main brush</span><span>–</span></div>
+<div class="bar"><i style="width:0%;background:rgba(255,255,255,.3)"></i></div></div>
+<button class="pill sm rs " data-a="reset" data-e="button.demo_robot_reset_brush_life" data-n="Main brush">Reset</button></div>
+<div class="part">
+<ha-icon icon="mdi:brush"></ha-icon>
+<div class="pi">
+<div class="pn"><span>Side brush</span><span>–</span></div>
+<div class="bar"><i style="width:0%;background:rgba(255,255,255,.3)"></i></div></div>
+<button class="pill sm rs " data-a="reset" data-e="miot:13:1" data-n="Side brush">Reset</button></div></div></div></div>
+<div class="toast"></div>
+
+## Buttons
+

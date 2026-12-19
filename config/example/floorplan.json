@@ -1,0 +1,604 @@
+{
+  "view": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 960
+  },
+  "unitsPerMetre": 85,
+  "cell": 8,
+  "open": [
+    "kitchen",
+    "living",
+    "hallway"
+  ],
+  "rooms": {
+    "kitchen": {
+      "chip": [
+        185,
+        742
+      ],
+      "poly": [
+        [
+          40,
+          260
+        ],
+        [
+          330,
+          260
+        ],
+        [
+          330,
+          780
+        ],
+        [
+          40,
+          780
+        ]
+      ],
+      "fixtures": [
+        {
+          "name": "Ceiling",
+          "icon": "mdi:ceiling-light-multiple",
+          "ids": [
+            "light.demo_kitchen_kitchen_ceiling_1",
+            "light.demo_kitchen_kitchen_ceiling_2",
+            "light.demo_kitchen_kitchen_ceiling_3",
+            "light.demo_kitchen_kitchen_ceiling_4"
+          ],
+          "x": 98,
+          "y": 312,
+          "r": 260
+        },
+        {
+          "name": "Table",
+          "icon": "mdi:ceiling-light",
+          "ids": [
+            "light.demo_hue_color_lamp_1",
+            "light.demo_hue_color_lamp_2"
+          ],
+          "x": 272,
+          "y": 312,
+          "r": 190
+        }
+      ]
+    },
+    "living": {
+      "chip": [
+        475,
+        742
+      ],
+      "radiator": [
+        355,
+        771,
+        450,
+        771
+      ],
+      "poly": [
+        [
+          330,
+          390
+        ],
+        [
+          620,
+          390
+        ],
+        [
+          620,
+          780
+        ],
+        [
+          330,
+          780
+        ]
+      ],
+      "fixtures": [
+        {
+          "name": "Ceiling",
+          "icon": "mdi:ceiling-light-multiple",
+          "ids": [
+            "light.demo_extended_color_light_6",
+            "light.demo_extended_color_light_8",
+            "light.demo_extended_color_light_5",
+            "light.demo_extended_color_light_7"
+          ],
+          "x": 388,
+          "y": 442,
+          "r": 280
+        },
+        {
+          "name": "Tri",
+          "icon": "mdi:track-light",
+          "ids": [
+            "light.demo_extended_color_light_5_2",
+            "light.demo_extended_color_light_1_2",
+            "light.demo_extended_color_light_6_2"
+          ],
+          "x": 562,
+          "y": 442,
+          "r": 230
+        },
+        {
+          "name": "Globe",
+          "icon": "mdi:globe-light",
+          "ids": [
+            "light.demo_hue_filament_bulb_1",
+            "light.demo_hue_filament_bulb_2",
+            "light.demo_hue_filament_bulb_3"
+          ],
+          "x": 388,
+          "y": 530,
+          "r": 210
+        },
+        {
+          "name": "Floor lamp",
+          "icon": "mdi:floor-lamp",
+          "ids": [
+            "light.demo_hue_color_lamp_3"
+          ],
+          "x": 562,
+          "y": 530,
+          "r": 160
+        },
+        {
+          "name": "TV backlight",
+          "icon": "mdi:television-ambient-light",
+          "ids": [
+            "light.demo_tv_backlight"
+          ],
+          "x": 388,
+          "y": 618,
+          "r": 170
+        },
+        {
+          "name": "Lava lamp",
+          "icon": "mdi:lava-lamp",
+          "ids": [
+            "light.demo_lava_lamp"
+          ],
+          "x": 562,
+          "y": 618,
+          "r": 110
+        }
+      ]
+    },
+    "hallway": {
+      "chip": [
+        615,
+        352
+      ],
+      "poly": [
+        [
+          330,
+          260
+        ],
+        [
+          900,
+          260
+        ],
+        [
+          900,
+          390
+        ],
+        [
+          330,
+          390
+        ]
+      ],
+      "fixtures": [
+        {
+          "name": "Hallway",
+          "icon": "mdi:ceiling-light",
+          "ids": [
+            "light.demo_hallway"
+          ],
+          "x": 388,
+          "y": 312,
+          "r": 220
+        }
+      ]
+    },
+    "entry": {
+      "chip": [
+        420,
+        222
+      ],
+      "poly": [
+        [
+          290,
+          40
+        ],
+        [
+          550,
+          40
+        ],
+        [
+          550,
+          260
+        ],
+        [
+          290,
+          260
+        ]
+      ],
+      "fixtures": [
+        {
+          "name": "Ceiling",
+          "icon": "mdi:ceiling-light",
+          "ids": [
+            "light.demo_extended_color_light_2_3",
+            "light.demo_extended_color_light_1_3",
+            "light.demo_extended_color_light_3_3"
+          ],
+          "x": 348,
+          "y": 92,
+          "r": 190
+        }
+      ]
+    },
+    "bathroom": {
+      "chip": [
+        680,
+        222
+      ],
+      "radiator": [
+        575,
+        251,
+        670,
+        251
+      ],
+      "poly": [
+        [
+          550,
+          40
+        ],
+        [
+          810,
+          40
+        ],
+        [
+          810,
+          260
+        ],
+        [
+          550,
+          260
+        ]
+      ],
+      "fixtures": [
+        {
+          "name": "Ceiling",
+          "icon": "mdi:ceiling-light",
+          "ids": [
+            "light.demo_bathroom_ceiling"
+          ],
+          "x": 684,
+          "y": 147,
+          "r": 200
+        },
+        {
+          "name": "Mirror",
+          "icon": "mdi:mirror",
+          "ids": [
+            "light.demo_hue_smart_plug_1"
+          ],
+          "x": 752,
+          "y": 92,
+          "r": 110
+        }
+      ]
+    },
+    "office": {
+      "chip": [
+        760,
+        742
+      ],
+      "radiator": [
+        645,
+        771,
+        740,
+        771
+      ],
+      "poly": [
+        [
+          620,
+          390
+        ],
+        [
+          900,
+          390
+        ],
+        [
+          900,
+          780
+        ],
+        [
+          620,
+          780
+        ]
+      ],
+      "fixtures": [
+        {
+          "name": "Ceiling",
+          "icon": "mdi:ceiling-light",
+          "ids": [
+            "light.demo_hue_color_lamp_3_2"
+          ],
+          "x": 678,
+          "y": 442,
+          "r": 220
+        },
+        {
+          "name": "Monitor",
+          "icon": "mdi:monitor-shimmer",
+          "ids": [
+            "light.demo_hue_play_1"
+          ],
+          "x": 842,
+          "y": 442,
+          "r": 120
+        },
+        {
+          "name": "Desk strip",
+          "icon": "mdi:led-strip-variant",
+          "ids": [
+            "light.demo_hue_lightstrip_plus_1"
+          ],
+          "x": 678,
+          "y": 530,
+          "r": 120
+        },
+        {
+          "name": "Lamp",
+          "icon": "mdi:desk-lamp",
+          "ids": [
+            "light.demo_hue_color_lamp_4"
+          ],
+          "x": 842,
+          "y": 530,
+          "r": 120
+        }
+      ]
+    },
+    "bedroom": {
+      "chip": [
+        1070,
+        742
+      ],
+      "radiator": [
+        925,
+        771,
+        1020,
+        771
+      ],
+      "poly": [
+        [
+          900,
+          260
+        ],
+        [
+          1240,
+          260
+        ],
+        [
+          1240,
+          780
+        ],
+        [
+          900,
+          780
+        ]
+      ],
+      "fixtures": [
+        {
+          "name": "Ceiling",
+          "icon": "mdi:ceiling-light",
+          "ids": [
+            "light.demo_bedroom_ceiling"
+          ],
+          "x": 958,
+          "y": 312,
+          "r": 250
+        },
+        {
+          "name": "Wall",
+          "icon": "mdi:wall-sconce-flat",
+          "ids": [
+            "light.demo_dimmable_light_1"
+          ],
+          "x": 1182,
+          "y": 312,
+          "r": 150
+        },
+        {
+          "name": "Bed 1",
+          "icon": "mdi:lamp",
+          "ids": [
+            "light.demo_hue_color_spot_1"
+          ],
+          "x": 958,
+          "y": 400,
+          "r": 110
+        },
+        {
+          "name": "Bed 2",
+          "icon": "mdi:lamp",
+          "ids": [
+            "light.demo_hue_color_spot_2"
+          ],
+          "x": 1182,
+          "y": 400,
+          "r": 110
+        }
+      ]
+    },
+    "laundry": {
+      "chip": [
+        165,
+        222
+      ],
+      "poly": [
+        [
+          40,
+          40
+        ],
+        [
+          290,
+          40
+        ],
+        [
+          290,
+          260
+        ],
+        [
+          40,
+          260
+        ]
+      ],
+      "fixtures": [],
+      "no_daylight": true
+    },
+    "balcony": {
+      "chip": [
+        770,
+        882
+      ],
+      "poly": [
+        [
+          300,
+          780
+        ],
+        [
+          1240,
+          780
+        ],
+        [
+          1240,
+          920
+        ],
+        [
+          300,
+          920
+        ]
+      ],
+      "fixtures": [
+        {
+          "name": "String lights",
+          "icon": "mdi:string-lights",
+          "ids": [
+            "light.demo_outdoor_stringlight"
+          ],
+          "x": 358,
+          "y": 832,
+          "r": 0,
+          "string": "M330 815H1210V890H330"
+        },
+        {
+          "name": "Christmas",
+          "icon": "mdi:pine-tree",
+          "hide_na": true,
+          "ids": [
+            "light.demo_christmas_light"
+          ],
+          "x": 1182,
+          "y": 832,
+          "r": 0,
+          "string": "M330 815H1210V890H330"
+        }
+      ],
+      "outdoor": true
+    }
+  },
+  "roles": {
+    "entry": "entry",
+    "laundry": "laundry",
+    "shower": "bathroom",
+    "curtains": "bedroom",
+    "hotTub": "balcony",
+    "precipitation": "balcony"
+  },
+  "walls": {
+    "outer": "M40 780V40H370 M450 40H1240V780",
+    "inner": "M40 260H120 M190 260H370 M290 40V260 M550 40V260H645 M720 260H810V40 M810 260H910 M1000 260H1240 M330 355V780 M620 390H742 M812 390H900V780 M620 390V780 M900 260V330 M40 780H125 M235 780H380 M590 780H640 M860 780H940 M1180 780H1240 M300 780V802 M100 780V810",
+    "windows": "M125 780H235 M380 780H590 M640 780H860 M940 780H1180",
+    "rail": "M300 920H1240V780"
+  },
+  "doors": [
+    {
+      "id": "front",
+      "leaf": "M370 40H450",
+      "arc": "M370 40A80 80 0 0 0 450 120"
+    }
+  ],
+  "badges": {
+    "lock": [
+      456,
+      89
+    ],
+    "washer": [
+      105,
+      152
+    ],
+    "smoke": [
+      728,
+      319
+    ],
+    "tub": [
+      1024,
+      865
+    ],
+    "speaker": [
+      548,
+      515
+    ]
+  },
+  "curtains": [
+    [
+      950,
+      755,
+      105
+    ],
+    [
+      1170,
+      755,
+      -105
+    ]
+  ],
+  "precipitation": [
+    365,
+    780,
+    860,
+    138
+  ],
+  "vacuum": {
+    "transform": [
+      0,
+      -0.1,
+      350,
+      -0.1,
+      0,
+      300
+    ],
+    "rooms": {
+      "kitchen": 11,
+      "living": 12,
+      "hallway": 13,
+      "entry": 14,
+      "bathroom": 15,
+      "office": 16,
+      "bedroom": 17
+    },
+    "dock": [
+      350,
+      239
+    ],
+    "dockRadius": 300
+  },
+  "frontDoor": "front",
+  "rippleOpen": [
+    "kitchen",
+    "living",
+    "hallway"
+  ],
+  "north": 0
+}

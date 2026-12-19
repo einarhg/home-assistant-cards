@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 960">
+<g data-layer="furniture"><rect class="f" x="420" y="575" width="90" height="110" rx="15"/><rect class="f" x="955" y="395" width="170" height="235" rx="12"/><circle class="f" cx="205" cy="555" r="72"/><rect class="f" x="725" y="540" width="140" height="65" rx="5"/></g>
+<g data-layer="shower"><g id="shsteam"><g class="steam"><circle cx="770" cy="150" r="30" fill="#fff" opacity=".4"/></g></g></g>
+<g data-layer="tub"><circle class="tub" id="tub" cx="1024" cy="865" r="42"/></g>
+</svg>

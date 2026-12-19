@@ -1,0 +1,50 @@
+// Default config of the Living Room panel. Any key can be overridden in the card's YAML; the dashboard
+// living-room sets only `page` (home or music).
+
+import { SUN, SMOKE, GOODNIGHT } from '../../shared/entities.js';
+import { LOCK, OUTSIDE_TEMP, SPEAKER, WEATHER } from '../../shared/house.js';
+import { VACUUM } from '../../shared/vacuum.js';
+import { LAUNDRY_WAITING, WASHER } from '../../shared/washer.js';
+
+import { profile } from '../../shared/profile.js';
+
+const { home, devices, rooms } = profile;
+const LIVING_ROOM = rooms[home.mainRoom];
+
+export const DEFAULTS = {
+  page: 'home',
+  paths: home.wallPaths ?? {},
+  time_zone: home.time_zone,
+  climate: LIVING_ROOM.climate,
+  name: LIVING_ROOM.name,
+  hvac_modes: home.hvac_modes ?? ['off', 'auto', 'heat', 'cool'],
+  light: LIVING_ROOM.light,
+  scenes: home.scenes ?? [],
+  scooter: devices.wall_switch,
+  goodnight: GOODNIGHT,
+  cleanup_area: home.cleanup_area,
+  vacuum: VACUUM.vacuum,
+  vacuum_status: VACUUM.status,
+  humidity: LIVING_ROOM.humidity,
+  room_temp: LIVING_ROOM.temp,
+  weather: WEATHER,
+  outside_temp: OUTSIDE_TEMP,
+  sun: SUN,
+  player: SPEAKER,
+  washer: WASHER.op,
+  laundry: LAUNDRY_WAITING,
+  washer_remaining: WASHER.remaining,
+  lock: LOCK,
+  smoke: SMOKE,
+};
+
+/** Icon and button colour for each thermostat mode. */
+export const MODES = {
+  off: { icon: 'mdi:power', color: '#8a94ad' },
+  auto: { icon: 'mdi:calendar-sync', color: '#4da3ff' },
+  heat: { icon: 'mdi:fire', color: '#ff7a3d' },
+  cool: { icon: 'mdi:snowflake', color: '#8a94ad' },
+  heat_cool: { icon: 'mdi:sun-snowflake-variant', color: '#8a94ad' },
+  dry: { icon: 'mdi:water-percent', color: '#8a94ad' },
+  fan_only: { icon: 'mdi:fan', color: '#8a94ad' },
+};

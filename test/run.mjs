@@ -1,0 +1,224 @@
+// Snapshot tests. For each card with a fixture in test/fixtures/<card>.mjs:
+//   1. render every scenario (fake HA states) in Chromium and record the card's HTML,
+//   2. tap each control once per card (twice with `twice`, for two-tap confirms) and record what happened:
+//      service calls, more-info dialogs, toasts, changed texts,
+//   3. compare with test/snapshots/<card>/<scenario>.txt.
+// The CSS goes to test/snapshots/<card>/styles.css.txt (the HTML snapshots only show its hash).
+//
+//   node test/run.mjs                    test every card, side by side (run npm run test:behavior first to build the example)
+//   node test/run.mjs vacuum-panel       only this card
+//   node test/run.mjs --update           accept the current output as the new snapshots
+//   node test/run.mjs --file vacuum-panel=/path/to/vacuum-panel.js
+//                                        test another copy of a card (e.g. the one in www/cards); its shared
+//                                        chunks come from the chunks/ folder beside it
+//
+// A fixture (test/fixtures/<card>.mjs) exports { tag, scenarios } and may add:
+//   files      the built files to load, in order, when the card needs more than dist/<card>.js
+//              (e.g. ['overview-panel', 'floorplan-panel']); --file works for each of them
+//   controls   which elements to use (default '[data-a]'): buttons are clicked, lists get another
+//              option picked, sliders are moved, thermostat rings (class "hit") are dragged
+//   actions    more uses after those: { sel, how: 'hold' | 'slide' | 'click', wait } (see harness.html)
+//   dom        true: after each use, also record a fingerprint of the card's HTML
+//   wait       ms to wait after each use of a control before recording (for cards that redraw a moment later)
+//   twice      true: tap each control twice (the second tap shows two-tap confirms, and OKs confirm() dialogs)
+//   time       a fixed clock for every scenario (ISO time); a scenario's own `time` wins
+//   timezone   the browser's time zone, e.g. 'Atlantic/Reykjavik'
+// and each scenario { name, about, states } may add: tag (for files with several cards), config,
+// time, hass (extra parts of the fake hass object: entities, devices, areas, config, ws answers,
+// subscribe messages), viewport ('wide', 'tablet' or 'phone' for the HTML and the uses),
+// controls and actions (instead of the fixture's), and prep (steps after mounting, before the
+// snapshot and before each use: { click: selector }, { hold: selector }, { wait: ms }).
+// When a scenario's CSS differs from styles.css.txt, its snapshot shows its own CSS.
+//
+// Needs Chromium for Playwright: npx playwright install chromium
+
+import { chromium } from 'playwright';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import { behaviors } from './behavior.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ORIGIN = 'http://cards.test';
+
+const args = process.argv.slice(2);
+const update = args.includes('--update');
+const behaviorOnly = args.includes('--behavior');
+if (behaviorOnly && update) throw new Error('Choose --behavior or --update');
+const files = {};
+args.forEach((a, i) => {
+  if (a === '--file') {
+    const [card, path] = args[i + 1].split('=');
+    files[card] = path;
+  }
+});
+const named = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--file');
+
+const VIEWPORTS = { wide: [1400, 900], tablet: [1024, 768], phone: [390, 844] };
+
+// --- making the output readable and stable ---------------------------------------------
+
+const sha8 = (s) => createHash('sha256').update(s).digest('hex').slice(0, 8);
+const squash = (s) => s.replace(/\s+/g, ' ').trim();
+
+/** The card's CSS, one rule per line. */
+const formatCss = (css) => squash(css).replace(/\s*([{};])\s*/g, '$1').replace(/}/g, '}\n').trim() + '\n';
+
+/** The card's HTML with the CSS replaced by its hash, and pictures (data: addresses) by theirs, one element per line. */
+function formatHtml(html) {
+  let css = '';
+  const body = html
+    .replace(/<style>([\s\S]*?)<\/style>/, (m, c) => {
+      css = c;
+      return `<style>[styles.css.txt ${sha8(formatCss(c))}]</style>`;
+    })
+    .replace(/"data:([\w/+.-]+);base64,[^"]*"/g, (m, type) => `"data:${type} ${sha8(m)}"`);
+  const text = squash(body)
+    .replace(/>\s+</g, '><')
+    .replace(/<(?!\/)(?!(?:i|span|small|b|em|strong)\b)/g, '\n<')
+    .trim();
+  return { css, text: text + '\n' };
+}
+
+// --- running ----------------------------------------------------------------------------
+
+const MAP_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="400" height="300" fill="#24324a"/><path d="M40 40h200v120h120v100H40z" fill="#4b6a8f" stroke="#9fb7d6" stroke-width="4"/><circle cx="150" cy="120" r="12" fill="#fff"/></svg>`;
+
+const ART_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300"><rect width="300" height="300" fill="#7c2d12"/><circle cx="150" cy="150" r="90" fill="#f59e0b"/><circle cx="150" cy="150" r="20" fill="#111"/></svg>`;
+
+async function testCard(browser, card, log) {
+  const fixture = (await import(pathToFileURL(join(HERE, 'fixtures', `${card}.mjs`)))).default;
+  const names = fixture.files || [card];
+  const cardFiles = Object.fromEntries(names.map((n) => [n, files[n] || join(HERE, 'out', 'example', `${n}.js`)]));
+  Object.values(cardFiles).forEach((f) => {
+    if (!existsSync(f)) throw new Error(`${f} not found: run npm run build first`);
+  });
+  // One file is served as /card.js; several are loaded in order by a /card.js that imports each.
+  const cardJs = () => (fixture.files ? names.map((n) => `import '/files/${n}.js';`).join('\n') : readFileSync(cardFiles[card]));
+  const page = await browser.newPage({
+    viewport: { width: VIEWPORTS.wide[0], height: VIEWPORTS.wide[1] },
+    ...(fixture.timezone ? { timezoneId: fixture.timezone } : {}),
+  });
+  const problems = [];
+  page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+  page.on('console', (m) => m.type() === 'error' && problems.push(`console error: ${m.text()}`));
+  await page.route('**/*', (route) => {
+    if (new URL(route.request().url()).origin !== ORIGIN) return route.abort();
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/harness.html') return route.fulfill({ contentType: 'text/html', body: readFileSync(join(HERE, 'harness.html')) });
+    if (path === '/card.js') return route.fulfill({ contentType: 'text/javascript', body: cardJs() });
+    // the shared chunks the card files import (./chunks/<name>.js), from the folder beside the card file
+    const chunk = path.match(/\/chunks\/([\w-]+\.js)$/);
+    if (chunk) return route.fulfill({ contentType: 'text/javascript', body: readFileSync(join(dirname(cardFiles[card] || Object.values(cardFiles)[0]), 'chunks', chunk[1])) });
+    const file = path.match(/^\/files\/(.+)\.js$/);
+    if (file && cardFiles[file[1]]) return route.fulfill({ contentType: 'text/javascript', body: readFileSync(cardFiles[file[1]]) });
+    if (path.startsWith('/api/image_proxy/')) return route.fulfill({ contentType: 'image/svg+xml', body: MAP_SVG });
+    if (path.startsWith('/api/media_player_proxy/')) return route.fulfill({ contentType: 'image/svg+xml', body: ART_SVG });
+    return route.fulfill({ status: 404, body: '' });
+  });
+  await page.goto(`${ORIGIN}/harness.html`);
+
+  const snapDir = join(HERE, 'snapshots', card);
+  if (!behaviorOnly) mkdirSync(snapDir, { recursive: true });
+  let failed = 0;
+  let cssSeen = null;
+
+  async function mount(sc) {
+    const tag = sc.tag || fixture.tag;
+    const config = { type: `custom:${tag}`, ...(sc.config || {}) };
+    const [width, height] = VIEWPORTS[sc.viewport || 'wide'];
+    await page.setViewportSize({ width, height });
+    if (sc.time || fixture.time) await page.clock.setFixedTime(new Date(sc.time || fixture.time));
+    const args = [tag, config, sc.states, sc.hass || {}, sc.prep || []];
+    const html = await page.evaluate((args) => window.mount(...args), args);
+    return { args, html };
+  }
+
+  // Each check gets a fresh card. Updating snapshots never changes these assertions.
+  for (const { scenario, name, check } of behaviors[card] || []) {
+    const sc = fixture.scenarios.find((s) => s.name === scenario);
+    try {
+      if (!sc) throw new Error('missing fixture');
+      await mount(sc);
+      await check(page);
+      log(`  pass ${name}`);
+    } catch (error) {
+      problems.push(`${scenario} / ${name}: ${error.message}`);
+    }
+  }
+  if (behaviorOnly || problems.length) {
+    problems.forEach((p) => log(`  FAIL ${p}`));
+    await page.close();
+    return problems.length;
+  }
+
+  function compare(name, output) {
+    const file = join(snapDir, name);
+    if (update) return writeFileSync(file, output);
+    const exists = existsSync(file);
+    if (exists && readFileSync(file, 'utf8') === output) return;
+    writeFileSync(file + '.new', output);
+    log(`  FAIL ${name}: ${exists ? 'changed' : 'missing baseline'} (see ${name}.new)`);
+    failed++;
+  }
+
+  const tapped = new Set(); // control labels already tapped in this card
+  for (const sc of fixture.scenarios) {
+    const { args: [tag, config, , extra, prep], html } = await mount(sc);
+    const controls = sc.controls || fixture.controls || '[data-a]';
+    const actions = sc.actions || fixture.actions || [];
+    const { css, text } = formatHtml(html);
+    if (cssSeen == null) cssSeen = css;
+
+    // Each control is tapped once per card: the first time it shows with a given label (its data
+    // attributes and text, so the same control in another state is tapped again).
+    const fresh = (label) => !tapped.has(label) && tapped.add(label);
+    const uses = [];
+    const wait = sc.wait != null ? sc.wait : fixture.wait;
+    const labels = await page.evaluate((sel) => window.labels(sel), controls);
+    labels.forEach((label, i) => fresh(label) && uses.push([controls, i, { wait }]));
+    for (const a of actions) {
+      const found = await page.evaluate((sel) => window.labels(sel), a.sel);
+      if (!found.length) throw new Error(`${card} / ${sc.name}: nothing matches action ${a.sel}`);
+      found.forEach((label, i) => fresh(`${a.how} ${label}`) && uses.push([a.sel, i, { how: a.how === 'click' ? undefined : a.how, wait: a.wait }]));
+    }
+    const clicks = [];
+    for (const [i, [sel, n, opt]] of uses.entries()) {
+      const r = await page.evaluate(([t, c, s, k, q, x, p, o]) => window.clickTest(t, c, s, k, q, x, p, o), [tag, config, sc.states, n, sel, extra, prep, { ...opt, dom: !!fixture.dom, once: !fixture.twice }]);
+      clicks.push(`[${i}] ${r.label}\n  tap 1: ${r.taps[0]}${fixture.twice ? `\n  tap 2: ${r.taps[1] || '-'}` : ''}`);
+    }
+
+    const ownCss = formatCss(css) !== formatCss(cssSeen) ? `\n## CSS\n${formatCss(css)}` : '';
+    const out = `# ${card} / ${sc.name}\n# ${sc.about || ''}\n\n## HTML\n${text}\n## Buttons\n${clicks.join('\n')}\n${ownCss}`;
+    compare(`${sc.name}.txt`, out);
+  }
+  compare('styles.css.txt', formatCss(cssSeen || ''));
+
+  problems.forEach((p) => log(`  FAIL ${p}`));
+  await page.close();
+  return failed + problems.length;
+}
+
+const available = readdirSync(join(HERE, 'fixtures')).filter((f) => f.endsWith('.mjs')).map((f) => f.slice(0, -4));
+const cards = named.length ? named : behaviorOnly ? Object.keys(behaviors) : available;
+for (const name of Object.keys(behaviors)) {
+  if (!available.includes(name)) throw new Error(`No fixture for ${name}`);
+}
+const browser = await chromium.launch();
+// The cards run side by side, each in its own page; each card's lines are printed together, in order.
+const runs = cards.map(async (card) => {
+  const lines = [`${card}${files[card] ? ` (${files[card]})` : ''}`];
+  const n = await testCard(browser, card, (line) => lines.push(line));
+  lines.push(n ? `  ${n} problem(s)` : update ? '  snapshots written' : '  ok');
+  return { n, lines };
+});
+let failures = 0;
+for (const run of runs) {
+  const { n, lines } = await run;
+  console.log(lines.join('\n'));
+  failures += n;
+}
+await browser.close();
+process.exit(failures ? 1 : 0);

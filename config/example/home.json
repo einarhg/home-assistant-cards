@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "time_zone": "UTC",
+  "mainRoom": "living",
+  "outside": "balcony",
+  "roomOrder": [
+    "living",
+    "kitchen",
+    "bedroom",
+    "office",
+    "bathroom",
+    "entry"
+  ],
+  "split": [
+    "bed"
+  ],
+  "vacuum_path": "/cleaning/robot",
+  "actions": [
+    {
+      "name": "Goodnight",
+      "icon": "mdi:weather-night",
+      "script": "script.demo_goodnight",
+      "color": "#818cf8",
+      "id": "goodnight"
+    },
+    {
+      "name": "Goodnight in bed",
+      "icon": "mdi:bed",
+      "script": "script.demo_goodnight_in_bed",
+      "color": "#c084fc"
+    },
+    {
+      "name": "All off",
+      "icon": "mdi:power",
+      "script": "script.demo_lights_out",
+      "color": "#f87171"
+    },
+    {
+      "name": "Open downstairs door",
+      "icon": "mdi:door-open",
+      "script": "script.demo_open_downstairs_door",
+      "color": "#fbbf24",
+      "id": "downstairs"
+    }
+  ],
+  "scenes": [
+    {
+      "entity": "scene.demo_living_room_chill_2",
+      "name": "Chill",
+      "icon": "mdi:ceiling-light-multiple-outline"
+    },
+    {
+      "entity": "scene.demo_living_room_energize",
+      "name": "Energize",
+      "icon": "mdi:lightbulb-alert"
+    }
+  ],
+  "hvac_modes": [
+    "off",
+    "auto",
+    "heat"
+  ],
+  "cleanup_area": "living_room",
+  "history": [
+    {
+      "room": "living",
+      "color": "#fb923c"
+    },
+    {
+      "room": "bedroom",
+      "color": "#c084fc"
+    },
+    {
+      "room": "kitchen",
+      "color": "#4ade80"
+    },
+    {
+      "room": "office",
+      "color": "#facc15"
+    },
+    {
+      "room": "bathroom",
+      "color": "#f472b6"
+    },
+    {
+      "room": "balcony",
+      "color": "#60a5fa",
+      "name": "Outside"
+    }
+  ],
+  "labels": {
+    "outside": "Balcony",
+    "entry": "Front door",
+    "night": "Goodnight",
+    "downstairs": "Open downstairs",
+    "doorAction": "Open the downstairs door",
+    "doorMessage": "Opening the downstairs door"
+  },
+  "features": {
+    "laundry": true,
+    "vacuum": true,
+    "music": true,
+    "security": true,
+    "weather": true,
+    "climate": true,
+    "history": true,
+    "hotTub": true,
+    "shower": true
+  },
+  "hotTubWatts": 200
+}

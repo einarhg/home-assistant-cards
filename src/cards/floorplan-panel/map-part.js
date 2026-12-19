@@ -1,0 +1,324 @@
+import { profile } from '../../shared/profile.js';
+// The floor plan: building it (turned a quarter in portrait), its lights, curtains, badges, rooms,
+// the washer), and drawing it from HA state (light buttons and strings, rooms, radiators, door, curtains,
+// badges, the TV, motion ripples, the speaker and the balcony weather).
+
+import { HistoryRequest } from '../../shared/history.js';
+import { tempColor } from '../../shared/dial.js';
+import { attrOf, isMissing, numberOf, stateOf, stateText } from '../../shared/ha.js';
+import { oneDecimal } from '../../shared/num.js';
+import { esc } from '../../shared/text.js';
+import { OPEN_PLAN } from './config.js';
+import { VIEW, points } from './geometry.js';
+import { CELL, GRID } from './glow-part.js';
+import { DEFS, DOORS, FURNITURE, HOT_TUB, PRECIPITATION, RADIATOR_GLOW, SHOWER_STEAM, TV_LIGHT, WALLS, ripplesSvg } from './plan.js';
+import { ShowerSteam, WINDOW } from './shower.js';
+import { bathroomHumidity } from './summary.js';
+import { vacuumJob } from './vacuum.js';
+
+export class MapPart {
+  constructor(root, refresh) {
+    this.root = root;
+    this.refresh = refresh;
+    this.history = new HistoryRequest();
+    this.reset();
+  }
+
+  /** Builds the plan for the current orientation: the drawing, and on top of it chips, buttons and badges. */
+  build(model) {
+    const sr = this.root;
+    const planEl = sr.getElementById('plan');
+    const c = model.config;
+    const port = model.portrait;
+    const badges = profile.plan.badges;
+    const viewBox = port ? `0 0 ${VIEW.h} ${VIEW.w}` : `0 0 ${VIEW.w} ${VIEW.h}`;
+    const turn = port ? `translate(0 ${VIEW.w}) rotate(-90) translate(${-VIEW.x} ${-VIEW.y})` : `translate(${-VIEW.x} ${-VIEW.y})`;
+    const isOpen = (r) => OPEN_PLAN.indexOf(r.id) > -1;
+    sr.host.classList.toggle('isport', !!port);
+    const fixtures = model.fixtures();
+    let defs = `${DEFS}<clipPath id="cl-open">${c.rooms
+      .filter(isOpen)
+      .map((r) => `<polygon points="${points(r.poly)}"/>`)
+      .join('')}</clipPath>`;
+    c.rooms.forEach((r) => {
+      if (!isOpen(r)) defs += `<clipPath id="cl-${r.id}"><polygon points="${points(r.poly)}"/></clipPath>`;
+    });
+    defs += `<clipPath id="cl-floor">${c.rooms.map((r) => `<polygon points="${points(r.poly)}"/>`).join('')}</clipPath>`;
+    const floors = c.rooms.map((r, ri) => `<polygon class="floor" id="fl-${ri}" data-room="${ri}" points="${points(r.poly)}"/>`).join('');
+    // light on the floor: two light map pictures, the new one fades in over the old one
+    const lightImage = (n) => `<image class="lm" id="lm${n}" x="${GRID.x}" y="${GRID.y}" width="${GRID.w * CELL}" height="${GRID.h * CELL}" preserveAspectRatio="none" opacity="0"/>`;
+    const glows = `<g class="glow" clip-path="url(#cl-floor)">${lightImage(0)}${lightImage(1)}</g>`;
+    const strings = fixtures
+      .filter((x) => x.f.string)
+      .map((x) => `<path class="bulbh" id="sh${x.key}" d="${x.f.string}"/><path class="bulbs" id="st${x.key}" d="${x.f.string}"/>`)
+      .join('');
+    const radiators =
+      RADIATOR_GLOW +
+      c.rooms
+        .map((r, ri) => {
+          if (!r.radiator) return '';
+          const p = r.radiator;
+          return `<g id="rd${ri}"><ellipse clip-path="url(#${isOpen(r) ? 'cl-open' : `cl-${r.id}`})" class="radglow" cx="${(p[0] + p[2]) / 2}" cy="${(p[1] + p[3]) / 2}" rx="${Math.abs(p[2] - p[0]) / 2 + 28}" ry="${Math.abs(p[3] - p[1]) / 2 + 28}" fill="url(#rgl)"/><path class="rad" d="M${p[0]} ${p[1]}L${p[2]} ${p[3]}"/></g>`;
+        })
+        .join('');
+    const doors = DOORS.map((d) => `<g id="dr-${d.id}"><path class="swing" d="${d.arc}"/><path class="leaf" d="${d.leaf}"/></g>`).join('');
+    const curtains = (c.curtains || []).map((id, ci) => `<path class="curt" id="ct${ci}" data-cover="${ci}" d=""/>`).join('');
+    const svg =
+      `<svg class="map" viewBox="${viewBox}" preserveAspectRatio="xMidYMid meet"><defs>${defs}</defs><g transform="${turn}">` +
+      `${floors}${glows}${ripplesSvg(c.rooms)}${TV_LIGHT}` +
+      `<g pointer-events="none">${FURNITURE}${HOT_TUB}${SHOWER_STEAM}${radiators}${strings}<path class="vtrail" id="vtrail" d=""/></g>` +
+      `${WALLS}<g pointer-events="none">${doors}</g>${curtains}</g></svg>`;
+
+    // On top of the plan: room chips, light buttons and badges.
+    const at = (x, y) => model.planStyle(x, y);
+    let over = '';
+    c.rooms.forEach((r, ri) => {
+      const small = !r.temp && !r.climate && !r.laundry;
+      const p = port && r.chipP ? r.chipP : r.chip;
+      over += `<div class="rchip${small ? ' sm' : ''}" id="rc${ri}" data-room="${ri}" style="${at(p[0], p[1])}"><div class="n"><span class="dot"></span>${esc(r.name)}</div>${small ? '' : `<div class="v" id="rv${ri}"></div>`}</div>`;
+    });
+    fixtures.forEach((x) => {
+      over += `<div class="fx" id="fx${x.key}" data-fx="${x.key}" style="${at(x.f.x, x.f.y)}" title="${esc(x.f.name)}"><ha-icon icon="${esc(x.f.icon || 'mdi:lightbulb')}"></ha-icon></div>`;
+    });
+    if (c.lock && badges.lock) over += `<div class="bd" id="b-lock" data-more="${esc(c.lock)}" style="${at(...badges.lock)}"><ha-icon icon="mdi:lock"></ha-icon></div>`;
+    if (c.washer && badges.washer) over += `<div class="bd" id="b-wash" data-wash="1" style="${at(...badges.washer)}"><ha-icon icon="mdi:washing-machine"></ha-icon></div>`;
+    if (c.vacuum && c.vac_dock) over += `<div class="bd" id="b-vac" data-more="${esc(c.vacuum)}" style="${at(...c.vac_dock)}"><ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl" id="b-vac-l"></span></div>`;
+    if (c.vacuum && c.vac_dock) over += `<div class="vdot" id="vdot" style="${at(...c.vac_dock)}"><i class="nose"></i><ha-icon icon="mdi:robot-vacuum"></ha-icon></div>`;
+    if (c.hot_tub && badges.tub) over += `<div class="bd" id="b-tub" data-more="${esc(c.hot_tub)}" style="${at(...badges.tub)}"><ha-icon icon="mdi:hot-tub"></ha-icon></div>`;
+    if (c.smoke && badges.smoke) over += `<div class="bd" id="b-smoke" data-more="${esc(c.smoke)}" style="${at(...((port && badges.smokePortrait) || badges.smoke))}"><ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>`;
+    planEl.innerHTML = `${svg}<div class="over" id="over">${over}</div>`;
+    this.addExtras(model);
+  }
+
+  /** Adds snow and rain on the balcony, and the speaker. */
+  addExtras(model) {
+    const sr = this.root;
+    const g = sr.querySelector('svg.map > g');
+    const over = sr.getElementById('over');
+    if (!g || !over) return;
+    if (profile.plan.roles.precipitation && PRECIPITATION) g.insertAdjacentHTML('beforeend', `<g id="wxp" class="wxp" clip-path="url(#cl-${profile.plan.roles.precipitation})" pointer-events="none">${PRECIPITATION}</g>`);
+    const at = model.config.speaker_pos;
+    if (!at || !model.config.player) return;
+    const p = model.planPercent(at[0], at[1]);
+    over.insertAdjacentHTML(
+      'beforeend',
+      `<div class="spk" id="spk" data-act="spk" title="Speaker" style="left:${p[0].toFixed(3)}%;top:${p[1].toFixed(3)}%"><ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" id="spk-t"></span></div>`,
+    );
+  }
+
+  reset() {
+    clearTimeout(this.showerTimer);
+    this.history.cancel();
+    this.shower = new ShowerSteam();
+    this.showerHistory = false;
+  }
+
+  loadShowerHistory(hass, id) {
+    if (this.showerHistory || !id || !hass.callWS) return;
+    this.showerHistory = true;
+    this.history.load(hass, [id], WINDOW, ({ r, err }) => {
+      if (err) this.showerHistory = false;
+      const rows = r[id] || [];
+      for (const o of rows) this.shower.add(Math.floor(1000 * (o.lu ?? o.lc)), parseFloat(o.s));
+      if (rows.length) this.refresh();
+    });
+  }
+
+  draw(model) {
+    const sr = this.root;
+    const h = model.hass;
+    const c = model.config;
+
+    // Lights: buttons, glow on the floor, light strings
+    const lamps = [];
+    model.fixtures().forEach((x) => {
+      const q = model.fixtureState(x.f);
+      const rgb = q.rgb.join(',');
+      const btn = sr.getElementById(`fx${x.key}`);
+      if (btn) {
+        btn.classList.toggle('on', q.on);
+        btn.classList.toggle('na', !!q.na);
+        btn.style.display = x.f.hide_na && q.na ? 'none' : '';
+        btn.style.setProperty('--lc', rgb);
+        btn.title = `${x.f.name}${q.on ? ` · ${q.pct}%` : ''}`;
+      }
+      if (q.on && x.f.r) lamps.push({ key: x.key, f: x.f, pct: q.pct, rgb: q.rgb });
+      const bulbs = sr.getElementById(`st${x.key}`);
+      if (bulbs) {
+        bulbs.style.display = x.f.hide_na && q.na ? 'none' : '';
+        bulbs.classList.toggle('on', q.on);
+        bulbs.style.stroke = q.on ? `rgba(${rgb},${(0.55 + (0.45 * q.pct) / 100).toFixed(2)})` : '';
+      }
+      const halo = sr.getElementById(`sh${x.key}`);
+      if (halo) {
+        halo.style.display = bulbs ? bulbs.style.display : '';
+        halo.style.stroke = q.on ? `rgba(${rgb},${(0.1 + (0.15 * q.pct) / 100).toFixed(2)})` : '';
+      }
+    });
+
+    // Rooms: presence, open sheet, radiators, temperature chips
+    c.rooms.forEach((r, ri) => {
+      const occ = model.occupied(r);
+      const heat = model.heating(r);
+      const floor = sr.getElementById(`fl-${ri}`);
+      if (floor) {
+        floor.classList.toggle('occ', occ);
+        floor.classList.toggle('sel', model.room === ri);
+      }
+      const chip = sr.getElementById(`rc${ri}`);
+      if (chip) {
+        chip.classList.toggle('occ', occ);
+        chip.classList.toggle('sel', model.room === ri);
+      }
+      const rad = sr.getElementById(`rd${ri}`);
+      if (rad) rad.classList.toggle('heat', heat);
+      const val = sr.getElementById(`rv${ri}`);
+      if (val) {
+        let text = '';
+        if (r.laundry) text = model.washerText();
+        else {
+          const rt = model.roomTemp(r);
+          text = `${oneDecimal(rt.t)}°${rt.hu != null ? ` · ${Math.round(rt.hu)}%` : ''}`;
+        }
+        if (val.textContent !== text) val.textContent = text;
+        if (!r.laundry) {
+          const rt = model.roomTemp(r);
+          val.style.color = rt.t != null ? tempColor(rt.t) : '';
+        }
+      }
+    });
+
+    // Door, lock, curtains, scooter, hot tub, smoke, washer, vacuum
+    const doorOpen = stateOf(h, c.door) === 'on';
+    const door = sr.getElementById('dr-' + profile.plan.frontDoor);
+    if (door) door.classList.toggle('door-open', doorOpen);
+    const lock = stateOf(h, c.lock);
+    const lockBadge = sr.getElementById('b-lock');
+    if (lockBadge) {
+      lockBadge.className = 'bd ' + (lock === 'locked' ? 'good' : lock === 'jammed' ? 'bad' : isMissing(lock) ? '' : 'warn');
+      lockBadge.querySelector('ha-icon').setAttribute('icon', lock === 'locked' ? 'mdi:lock' : lock === 'jammed' ? 'mdi:lock-alert' : 'mdi:lock-open-variant');
+    }
+    (c.curtains || []).forEach((id, ci) => {
+      const el = sr.getElementById(`ct${ci}`);
+      if (!el) return;
+      let pos = parseFloat(attrOf(h, id, 'current_position'));
+      if (!Number.isFinite(pos)) pos = stateOf(h, id) === 'closed' ? 0 : 100;
+      const shut = 0.12 + 0.88 * (1 - pos / 100);
+      const line = profile.plan.curtains[ci];
+      if (!line) return;
+      const [x, y, dx, dy = 0] = line;
+      const end = (x + dx * shut).toFixed(1);
+      el.setAttribute('d', `M${x} ${y}` + (dy ? `L${end} ${(y + dy * shut).toFixed(1)}` : `H${end}`));
+    });
+    const scooter = sr.getElementById('b-scoot');
+    if (scooter) scooter.className = 'bd ' + (stateOf(h, c.scooter) === 'on' ? 'act' : '');
+    const tubOn = stateOf(h, c.hot_tub) === 'on';
+    const tubBadge = sr.getElementById('b-tub');
+    if (tubBadge) tubBadge.className = 'bd ' + (tubOn ? 'hot' : '');
+    const tub = sr.getElementById('tub');
+    if (tub) tub.classList.toggle('on', tubOn);
+    const steam = sr.getElementById('steam');
+    if (steam) steam.classList.toggle('on', tubOn);
+    const shower = sr.getElementById('shsteam');
+    if (shower) {
+      const b = bathroomHumidity(h, c.rooms);
+      this.loadShowerHistory(h, b.id);
+      const k = this.shower.update(b.here, b.rest, b.at, Date.now());
+      clearTimeout(this.showerTimer);
+      if (this.shower.deadline != null) {
+        this.showerTimer = setTimeout(() => {
+          if (this.root.host.isConnected) this.refresh();
+        }, Math.max(0, this.shower.deadline - Date.now()));
+      }
+      shower.style.opacity = k ? (0.35 + 0.65 * k).toFixed(2) : '0';
+      shower.querySelector('.steam')?.classList.toggle('on', k > 0);
+    }
+    const smoke = sr.getElementById('b-smoke');
+    if (smoke) smoke.className = 'bd ' + (stateOf(h, c.smoke) === 'on' ? 'bad' : stateOf(h, c.smoke) === 'off' ? 'good' : 'warn');
+    const running = model.washerState().running;
+    const wash = sr.getElementById('b-wash');
+    if (wash) wash.className = 'bd ' + (running ? 'act spin' : stateOf(h, c.laundry) === 'on' ? 'wait' : stateOf(h, c.washer) === 'finished' ? 'warn' : '');
+    const vac = stateOf(h, c.vacuum);
+    const vstatus = stateOf(h, c.vacuum_status);
+    const vacBadge = sr.getElementById('b-vac');
+    if (vacBadge) {
+      const out = vac === 'cleaning' || vac === 'returning' || (/sweep|mop|clean|return/i.test(vstatus) && !/wash|dry/i.test(vstatus));
+      vacBadge.className = 'bd ' + (out ? 'act' : vac === 'error' ? 'bad' : '');
+    }
+    const battery = numberOf(h, c.vacuum_battery);
+    const label = sr.getElementById('b-vac-l');
+    const text =
+      vac === 'cleaning'
+        ? vacuumJob(h, c, vstatus) || 'Cleaning'
+        : vac === 'error'
+          ? 'Error'
+          : vac === 'returning'
+            ? 'Returning'
+            : `${vacuumJob(h, c, vstatus) || stateText(vstatus)}${battery != null ? ` · ${Math.round(battery)}%` : ''}`;
+    if (label && label.textContent !== text) label.textContent = text;
+    return lamps;
+  }
+
+  /** The TV and its light on the floor. */
+  drawTv(model) {
+    const sr = this.root;
+    const tv = sr.querySelector('path.tv');
+    const tvOn = (model.config.tv || []).some((id) => ['on', 'playing', 'paused', 'idle'].indexOf(stateOf(model.hass, id)) > -1);
+    if (tv) tv.classList.toggle('on', tvOn);
+    const tvLight = sr.getElementById('tvl');
+    if (tvLight) tvLight.classList.toggle('on', tvOn);
+  }
+
+  /** One soft ripple when a room's motion or presence sensor turns on (timed from HA's last_changed). */
+  drawRipples(model) {
+    const h = model.hass;
+    const sr = this.root;
+    const now = Date.now();
+    model.config.rooms.forEach((r, ri) => {
+      const el = sr.getElementById(`rp${ri}`);
+      if (!el) return;
+      let T = 0;
+      (r.presence || []).forEach((id) => {
+        const s = h.states[id];
+        if (s && s.state === 'on') {
+          const t = Date.parse(s.last_changed);
+          if (t > T) T = t;
+        }
+      });
+      if (!T || el._t === T) return;
+      el._t = T;
+      if (Math.abs(now - T) > 1e4) return;
+      el.classList.remove('go');
+      el.getBoundingClientRect();
+      el.classList.add('go');
+    });
+  }
+
+  /** The speaker on the map (rings while it plays, what plays beside it) and snow or rain on the balcony. */
+  drawSpeakerAndWeather(model) {
+    const sr = this.root;
+    const h = model.hass;
+    const c = model.config;
+    const spk = sr.getElementById('spk');
+    if (spk) {
+      const ps = stateOf(h, c.player);
+      const a = (h.states[c.player] || {}).attributes || {};
+      const playing = ps === 'playing';
+      spk.classList.toggle('on', playing);
+      spk.classList.toggle('paused', ps === 'paused');
+      const label = sr.getElementById('spk-t');
+      const text = playing || ps === 'paused' ? [a.media_title, a.media_artist].filter(Boolean).join(' · ') : '';
+      if (label) {
+        if (label.textContent !== text) label.textContent = text;
+        label.style.display = text ? '' : 'none';
+      }
+      spk.querySelector('ha-icon').setAttribute('icon', playing ? 'mdi:speaker-play' : 'mdi:speaker');
+    }
+    const wxp = sr.getElementById('wxp');
+    if (wxp) {
+      const w = stateOf(h, c.weather);
+      wxp.classList.toggle('snow', /snow/.test(w));
+      wxp.classList.toggle('rain', /rain|pour|hail/.test(w));
+    }
+  }
+}

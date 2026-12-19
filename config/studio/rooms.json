@@ -1,0 +1,10 @@
+{
+  "loft": {
+    "name": "Loft",
+    "icon": "mdi:sofa",
+    "light": "light.loft",
+    "temp": "sensor.loft_air",
+    "humidity": "sensor.loft_moisture",
+    "climate": "climate.loft"
+  }
+}

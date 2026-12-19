@@ -1,0 +1,129 @@
+# fancy-cards / hero-day-rain
+# Morning, rain, door locked, washer running (1 h 15 left), away, one light on.
+
+## HTML
+<style>[styles.css.txt 837248e9]</style>
+<ha-card>
+<div class="card">
+<svg class="bg" viewBox="0 0 800 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#2f80ed"></stop>
+<stop offset="1" stop-color="#8fd3ff"></stop></linearGradient>
+<radialGradient id="sunGlow">
+<stop offset="0" stop-color="#fff2b0" stop-opacity=".9"></stop>
+<stop offset="1" stop-color="#ffb347" stop-opacity="0"></stop></radialGradient>
+<linearGradient id="fogG" x1="0" x2="1">
+<stop offset="0" stop-color="#fff" stop-opacity="0"></stop>
+<stop offset=".5" stop-color="#fff" stop-opacity=".7"></stop>
+<stop offset="1" stop-color="#fff" stop-opacity="0"></stop></linearGradient>
+<filter id="blur" x="-50%" y="-50%" width="200%" height="200%">
+<feGaussianBlur stdDeviation="9"></feGaussianBlur></filter>
+<mask id="moonMask">
+<rect width="800" height="260" fill="#fff"></rect>
+<circle cx="661" cy="55" r="20" fill="#000"></circle></mask></defs>
+<rect width="800" height="260" fill="url(#sky)"></rect>
+<circle cx="313.3333333333333" cy="142" r="64" fill="url(#sunGlow)"></circle>
+<circle cx="313.3333333333333" cy="142" r="22" fill="#fff6c8"></circle>
+<g style="animation:drift 124.17389917885885s linear infinite;animation-delay:-70.63513952773064s;transform-box:view-box">
+<g transform="translate(507.48940772842616 77.98173740739003) scale(1.0815287049859763)" opacity="0.92" fill="#ffffff">
+<ellipse cx="0" cy="0" rx="46" ry="16"></ellipse>
+<ellipse cx="-22" cy="-10" rx="24" ry="17"></ellipse>
+<ellipse cx="10" cy="-16" rx="28" ry="20"></ellipse>
+<ellipse cx="34" cy="-6" rx="20" ry="13"></ellipse></g></g>
+<g style="animation:drift 123.38818257208914s linear infinite;animation-delay:-75.40046052541584s;transform-box:view-box">
+<g transform="translate(655.7099730148911 50.29176020761952) scale(1.2933538275770844)" opacity="0.92" fill="#ffffff">
+<ellipse cx="0" cy="0" rx="46" ry="16"></ellipse>
+<ellipse cx="-22" cy="-10" rx="24" ry="17"></ellipse>
+<ellipse cx="10" cy="-16" rx="28" ry="20"></ellipse>
+<ellipse cx="34" cy="-6" rx="20" ry="13"></ellipse></g></g>
+<g style="animation:drift 84.6024163858965s linear infinite;animation-delay:-68.1768763368018s;transform-box:view-box">
+<g transform="translate(480.77262634411454 54.99361213995144) scale(1.4725172174163164)" opacity="0.92" fill="#ffffff">
+<ellipse cx="0" cy="0" rx="46" ry="16"></ellipse>
+<ellipse cx="-22" cy="-10" rx="24" ry="17"></ellipse>
+<ellipse cx="10" cy="-16" rx="28" ry="20"></ellipse>
+<ellipse cx="34" cy="-6" rx="20" ry="13"></ellipse></g></g>
+<g style="animation:drift 122.32343055773526s linear infinite;animation-delay:-63.55582230957225s;transform-box:view-box">
+<g transform="translate(759.867763533257 44.501940433401614) scale(1.0159370456123724)" opacity="0.92" fill="#ffffff">
+<ellipse cx="0" cy="0" rx="46" ry="16"></ellipse>
+<ellipse cx="-22" cy="-10" rx="24" ry="17"></ellipse>
+<ellipse cx="10" cy="-16" rx="28" ry="20"></ellipse>
+<ellipse cx="34" cy="-6" rx="20" ry="13"></ellipse></g></g>
+<g style="animation:drift 80.27282598428428s linear infinite;animation-delay:-41.24613765394315s;transform-box:view-box">
+<g transform="translate(645.3261625627056 58.110457453876734) scale(1.5613252371083945)" opacity="0.92" fill="#ffffff">
+<ellipse cx="0" cy="0" rx="46" ry="16"></ellipse>
+<ellipse cx="-22" cy="-10" rx="24" ry="17"></ellipse>
+<ellipse cx="10" cy="-16" rx="28" ry="20"></ellipse>
+<ellipse cx="34" cy="-6" rx="20" ry="13"></ellipse></g></g>
+<polygon points="0,205 90,150 170,185 260,118 360,190 450,138 540,195 650,128 740,180 800,150 800,260 0,260" fill="#6d8fb8"></polygon>
+<polygon points="0,228 120,192 220,216 330,176 440,222 560,186 680,224 800,196 800,260 0,260" fill="#456a93"></polygon>
+<rect x="0" y="230" width="800" height="30" fill="#0a101e" opacity=".55"></rect>
+<circle cx="87" cy="214" r="34" fill="#ffc15e" opacity=".28" filter="url(#blur)"></circle>
+<rect x="60" y="198" width="54" height="34" fill="#141a2b"></rect>
+<polygon points="54,198 87,174 120,198" fill="#0a0f1c"></polygon>
+<rect x="70" y="208" width="12" height="12" fill="#ffd27a"></rect>
+<rect x="92" y="208" width="12" height="12" fill="#ffd27a"></rect>
+<polygon points="150,232 160,196 170,232" fill="#0a1a1c"></polygon>
+<polygon points="168,232 180,186 192,232" fill="#0a1a1c"></polygon>
+<rect width="800" height="260" fill="#6b7685" opacity="0.35"></rect>
+<line x1="168" y1="-20" x2="162" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 0.63s linear infinite;animation-delay:-1.13s"></line>
+<line x1="111" y1="-20" x2="105" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 1.14s linear infinite;animation-delay:-0.05s"></line>
+<line x1="564" y1="-20" x2="558" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 0.92s linear infinite;animation-delay:-0.85s"></line>
+<line x1="235" y1="-20" x2="229" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 0.98s linear infinite;animation-delay:-0.94s"></line>
+<line x1="815" y1="-20" x2="809" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 0.82s linear infinite;animation-delay:-0.91s"></line>
+<line x1="107" y1="-20" x2="101" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 0.71s linear infinite;animation-delay:-1.01s"></line>
+<line x1="172" y1="-20" x2="166" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 1.12s linear infinite;animation-delay:-0.61s"></line>
+<line x1="780" y1="-20" x2="774" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 0.72s linear infinite;animation-delay:-0.29s"></line>
+<line x1="349" y1="-20" x2="343" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 0.59s linear infinite;animation-delay:-0.53s"></line>
+<line x1="763" y1="-20" x2="757" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 1.06s linear infinite;animation-delay:-0.21s"></line>
+<line x1="105" y1="-20" x2="99" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 1.12s linear infinite;animation-delay:-0.24s"></line>
+<line x1="812" y1="-20" x2="806" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 0.57s linear infinite;animation-delay:-0.23s"></line>
+<line x1="504" y1="-20" x2="498" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 0.98s linear infinite;animation-delay:-0.42s"></line>
+<line x1="588" y1="-20" x2="582" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 1.02s linear infinite;animation-delay:-0.69s"></line>
+<line x1="363" y1="-20" x2="357" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 1.01s linear infinite;animation-delay:-0.75s"></line>
+<line x1="220" y1="-20" x2="214" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 1.06s linear infinite;animation-delay:-0.14s"></line>
+<line x1="785" y1="-20" x2="779" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 0.85s linear infinite;animation-delay:-0.44s"></line>
+<line x1="228" y1="-20" x2="222" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 0.70s linear infinite;animation-delay:-0.88s"></line>
+<line x1="51" y1="-20" x2="45" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 0.82s linear infinite;animation-delay:-0.17s"></line>
+<line x1="693" y1="-20" x2="687" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 0.66s linear infinite;animation-delay:-0.55s"></line>
+<line x1="775" y1="-20" x2="769" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 0.67s linear infinite;animation-delay:-0.27s"></line>
+<line x1="32" y1="-20" x2="26" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 0.67s linear infinite;animation-delay:-0.95s"></line>
+<line x1="583" y1="-20" x2="577" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 0.76s linear infinite;animation-delay:-0.78s"></line>
+<line x1="646" y1="-20" x2="640" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 0.89s linear infinite;animation-delay:-1.05s"></line>
+<line x1="624" y1="-20" x2="618" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 0.93s linear infinite;animation-delay:-0.08s"></line>
+<line x1="692" y1="-20" x2="686" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 0.62s linear infinite;animation-delay:-0.72s"></line>
+<line x1="414" y1="-20" x2="408" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 0.77s linear infinite;animation-delay:-0.05s"></line>
+<line x1="198" y1="-20" x2="192" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 0.99s linear infinite;animation-delay:-0.46s"></line>
+<line x1="363" y1="-20" x2="357" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 0.63s linear infinite;animation-delay:-0.63s"></line>
+<line x1="147" y1="-20" x2="141" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 0.82s linear infinite;animation-delay:-0.56s"></line>
+<line x1="163" y1="-20" x2="157" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 0.68s linear infinite;animation-delay:-0.85s"></line>
+<line x1="158" y1="-20" x2="152" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 1.02s linear infinite;animation-delay:-0.33s"></line>
+<line x1="287" y1="-20" x2="281" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 0.94s linear infinite;animation-delay:-0.58s"></line>
+<line x1="471" y1="-20" x2="465" y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style="animation:fall 1.08s linear infinite;animation-delay:-0.09s"></line></svg>
+<div class="ov">
+<div class="top">
+<div>
+<div class="greet">Good morning,</div>
+<div class="name">Alex</div>
+<div class="date">Thursday, December 17</div></div>
+<div class="temp">
+<div class="big">6°</div>
+<div class="wx">Rainy outside</div></div></div>
+<div class="chips">
+<div class="chip ">
+<ha-icon icon="mdi:lightbulb-on"></ha-icon><span>1 light on</span></div>
+<div class="chip " data-tap="unlock">
+<ha-icon icon="mdi:lock"></ha-icon><span>Door locked · tap to unlock</span></div>
+<div class="chip live" data-tap="washer">
+<ha-icon icon="mdi:washing-machine"></ha-icon><span>Washing · 1h 15m left</span></div>
+<div class="chip ">
+<ha-icon icon="mdi:account"></ha-icon><span>Away</span></div></div></div></div></ha-card>
+<style>.chip[data-tap]{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .12s,background .2s}.chip[data-tap]:active{transform:scale(.95)}.chip.arm{background:rgba(255,80,80,.38);border-color:rgba(255,140,140,.7)}</style>
+
+## Buttons
+[0] data-tap=unlock "Door locked · tap to unlock"
+  tap 1: call lock.unlock {"entity_id":"lock.demo_front"}
+  tap 2: call lock.unlock {"entity_id":"lock.demo_front"}
+[1] data-tap=washer "Washing · 1h 15m left"
+  tap 1: more-info sensor.demo_washing_machine_operation_state
+  tap 2: more-info sensor.demo_washing_machine_operation_state

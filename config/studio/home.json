@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "time_zone": "Europe/Paris",
+  "mainRoom": "loft",
+  "roomOrder": [
+    "loft"
+  ],
+  "actions": [
+    {
+      "name": "Reading",
+      "script": "script.reading",
+      "icon": "mdi:book",
+      "color": "#fde68a"
+    }
+  ],
+  "history": [
+    {
+      "room": "loft",
+      "color": "#38bdf8"
+    }
+  ]
+}
