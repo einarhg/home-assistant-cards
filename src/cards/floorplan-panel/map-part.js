@@ -113,8 +113,7 @@ export class MapPart {
     const up = (el, attr) => closestWith(sr, el, attr);
     bindHold(sr, '[data-wash]', () => {
       if (stateOf(card.hass, card.config.laundry) === 'on') {
-        card.call('input_boolean', 'turn_off', { entity_id: card.config.laundry });
-        card.toast('Marked as emptied');
+        card.report(card.call('input_boolean', 'turn_off', { entity_id: card.config.laundry }), 'Marked as emptied');
       } else card.toast('No laundry waiting');
     });
     bindHold(sr, '[data-fx]', (fx) => {
@@ -146,8 +145,7 @@ export class MapPart {
       const toggle = up(t, 'data-toggle');
       if (toggle) {
         const id = toggle.getAttribute('data-toggle');
-        card.call('switch', 'toggle', { entity_id: id });
-        card.toast(`${attrOf(card.hass, id, 'friendly_name') || id} ${stateOf(card.hass, id) === 'on' ? 'off' : 'on'}`);
+        card.report(card.call('switch', 'toggle', { entity_id: id }), `${attrOf(card.hass, id, 'friendly_name') || id} ${stateOf(card.hass, id) === 'on' ? 'off' : 'on'}`);
         return;
       }
       if (t.id === 'wpop') {
@@ -179,8 +177,7 @@ export class MapPart {
     const card = this.card;
     const pos = attrOf(card.hass, id, 'current_position');
     const open = pos != null ? pos > 50 : stateOf(card.hass, id) === 'open';
-    card.call('cover', open ? 'close_cover' : 'open_cover', { entity_id: id });
-    card.toast(open ? 'Closing curtain' : 'Opening curtain');
+    card.report(card.call('cover', open ? 'close_cover' : 'open_cover', { entity_id: id }), open ? 'Closing curtain' : 'Opening curtain');
   }
 
   /** Lights, rooms, the door, curtains, badges and the robot from HA state. */
@@ -309,11 +306,17 @@ export class MapPart {
       const b = bathroomHumidity(h, c.rooms);
       this.loadShowerHistory(b.id);
       const k = this.shower.update(b.here, b.rest, b.at, Date.now());
+      clearTimeout(this.showerTimer);
+      if (this.shower.deadline != null) {
+        this.showerTimer = setTimeout(() => {
+          if (card.isConnected) card.refresh();
+        }, Math.max(0, this.shower.deadline - Date.now()));
+      }
       shower.style.opacity = k ? (0.35 + 0.65 * k).toFixed(2) : '0';
       shower.querySelector('.steam').classList.toggle('on', k > 0);
     }
     const smoke = sr.getElementById('b-smoke');
-    if (smoke) smoke.className = 'bd ' + (stateOf(h, c.smoke) === 'on' ? 'bad' : 'good');
+    if (smoke) smoke.className = 'bd ' + (stateOf(h, c.smoke) === 'on' ? 'bad' : stateOf(h, c.smoke) === 'off' ? 'good' : 'warn');
     const running = card.washerState().running;
     const wash = sr.getElementById('b-wash');
     if (wash) wash.className = 'bd ' + (running ? 'act spin' : stateOf(h, c.laundry) === 'on' ? 'wait' : stateOf(h, c.washer) === 'finished' ? 'warn' : '');

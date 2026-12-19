@@ -97,6 +97,11 @@ export class BaseCard extends HTMLElement {
     return callService(this._hass, domain, service, data, target);
   }
 
+  /** Only acknowledge an action once HA accepts it. HA reports failures itself. */
+  async report(request, message) {
+    if (await request) this.toast(message);
+  }
+
   /** Shows a short message at the bottom of the screen for about two seconds. */
   toast(text) {
     const el = this.shadowRoot.querySelector('.toast');

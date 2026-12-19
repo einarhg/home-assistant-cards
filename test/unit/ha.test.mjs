@@ -8,7 +8,7 @@ import { callService } from '../../src/shared/ha.js';
 test('sends the call to HA, with empty data when none is given', async () => {
   const calls = [];
   const hass = { callService: (...a) => (calls.push(a), Promise.resolve({ ok: 1 })) };
-  assert.equal(await callService(hass, 'light', 'toggle', { entity_id: 'light.a' }), undefined);
+  assert.equal(await callService(hass, 'light', 'toggle', { entity_id: 'light.a' }), true);
   await callService(hass, 'vacuum', 'start', null, { area_id: 'kitchen' });
   assert.deepEqual(calls, [
     ['light', 'toggle', { entity_id: 'light.a' }, undefined],
@@ -18,7 +18,7 @@ test('sends the call to HA, with empty data when none is given', async () => {
 
 test('a failed call resolves instead of rejecting', async () => {
   const hass = { callService: () => Promise.reject(new Error('Action not found')) };
-  assert.equal(await callService(hass, 'x', 'y'), undefined);
+  assert.equal(await callService(hass, 'x', 'y'), false);
 });
 
 test('a call that throws at once resolves too', async () => {
@@ -27,9 +27,9 @@ test('a call that throws at once resolves too', async () => {
       throw new Error('not connected');
     },
   };
-  assert.equal(await callService(hass, 'x', 'y'), undefined);
+  assert.equal(await callService(hass, 'x', 'y'), false);
 });
 
 test('without hass nothing is called', async () => {
-  assert.equal(await callService(undefined, 'x', 'y'), undefined);
+  assert.equal(await callService(undefined, 'x', 'y'), false);
 });

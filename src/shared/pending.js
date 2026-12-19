@@ -16,6 +16,15 @@ export class Pending {
     this.items[entityId] = { v: value, until: Date.now() + ms };
   }
 
+  /** A late failure must not undo a subsequent choice. */
+  async track(card, id, request) {
+    const item = this.items[id];
+    if (!(await request) && item && this.items[id] === item) {
+      this.drop(id);
+      card.redraw();
+    }
+  }
+
   /** The picked value while it is pending, else undefined. */
   get(entityId) {
     const item = this.items[entityId];

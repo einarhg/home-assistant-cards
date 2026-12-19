@@ -49,7 +49,7 @@ export const navigate = (path) => {
 /**
  * Calls an HA service; every card's taps go through this. When a call fails, HA itself shows the
  * error at the bottom of the screen, so this only stops the failure from also showing up in the
- * console as an uncaught error. Returns a promise that always resolves.
+ * console as an uncaught error. Resolves true only when HA accepts the call.
  */
 export const callService = (hass, domain, service, data, target) =>
-  hass ? Promise.resolve().then(() => hass.callService(domain, service, data || {}, target)).then(() => undefined, () => undefined) : Promise.resolve();
+  hass ? Promise.resolve().then(() => hass.callService(domain, service, data || {}, target)).then(() => true, () => false) : Promise.resolve(false);

@@ -12,10 +12,12 @@
 <div class="h1 clk">00:45</div>
 <div class="h2 dt">Thursday, December 17</div></div>
 <div class="chips">
-<div class="chip">
+<div class="chip warn">
 <ha-icon icon="mdi:weather-cloudy"></ha-icon>–°</div>
 <div class="chip" data-act="more" data-ent="sensor.laundry_room_siemens_washer_operation_state" style="cursor:pointer">
 <ha-icon icon="mdi:washing-machine-off"></ha-icon>Washer off</div>
+<div class="chip warn">
+<ha-icon icon="mdi:lock-alert"></ha-icon>Lock offline</div>
 <div class="chip" data-act="nav" data-path="music" style="cursor:pointer">
 <ha-icon icon="mdi:music"></ha-icon>Music</div></div></div>
 <div class="card therm">
@@ -78,6 +80,6 @@
 
 ## Buttons
 [0] data-act=mode data-mode=auto ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.living_room_thermostat","hvac_mode":"auto"}; html 719ad850
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.living_room_thermostat","hvac_mode":"auto"}; html a702f4d5
 [1] data-act=cleanup "Start cleanup–"
-  tap 1: call vacuum.start {} target {"area_id":"living_room"}; button text "Start cleanupStarting…"; html f78b882d
+  tap 1: call vacuum.start {} target {"area_id":"living_room"}; button text "Start cleanupStarting…"; html 9235f5f0

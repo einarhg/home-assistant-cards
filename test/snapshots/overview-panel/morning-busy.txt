@@ -284,7 +284,7 @@
 <ha-icon icon="mdi:shield-home"></ha-icon>Home &amp; security</span></div>
 <button class="lockb good" data-a="unlock">
 <ha-icon icon="mdi:lock"></ha-icon>
-<div><b>Locked</b><span>Tap twice to unlock</span></div></button>
+<div><b>Locked</b><span>Tap to unlock</span></div></button>
 <div class="grid2" style="margin-top:calc(var(--u)*1.4)">
 <div class="st bad" data-a="info" data-e="binary_sensor.door_sensor_contact">
 <ha-icon icon="mdi:door-open"></ha-icon>
@@ -320,13 +320,13 @@
 <div class="ttl"><span>
 <ha-icon icon="mdi:gesture-tap-button"></ha-icon>Quick actions</span></div>
 <div class="grid2">
-<button class="abtn run" style="--ac:#818cf8" data-a="script" data-e="script.goodnight" data-n="Goodnight" data-c="0">
+<button class="abtn run" style="--ac:#818cf8" data-a="script" data-e="script.goodnight" data-n="Goodnight">
 <ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
-<button class="abtn " style="--ac:#c084fc" data-a="script" data-e="script.goodnight_in_bed" data-n="Goodnight in bed" data-c="0">
+<button class="abtn " style="--ac:#c084fc" data-a="script" data-e="script.goodnight_in_bed" data-n="Goodnight in bed">
 <ha-icon icon="mdi:bed"></ha-icon>Goodnight in bed</button>
-<button class="abtn " style="--ac:#f87171" data-a="script" data-e="script.new_script" data-n="All off" data-c="1">
+<button class="abtn " style="--ac:#f87171" data-a="script" data-e="script.new_script" data-n="All off">
 <ha-icon icon="mdi:power"></ha-icon>All off</button>
-<button class="abtn " style="--ac:#fbbf24" data-a="script" data-e="script.open_downstairs_door" data-n="Open downstairs door" data-c="1">
+<button class="abtn " style="--ac:#fbbf24" data-a="script" data-e="script.open_downstairs_door" data-n="Open downstairs door">
 <ha-icon icon="mdi:door-open"></ha-icon>Open downstairs door</button></div></div>
 <div class="card" id="s-vacuum">
 <div class="ttl"><span>
@@ -437,7 +437,7 @@
 [6] data-sel=select.laundry_room_siemens_washer_spin_speed "400 rpm600 rpm700 rpm800 rpm900 rpm1000 rpm1200 rpm1400 rpm1500 rpm1600 rpm"
   tap 1: picked rpm1500; call select.select_option {"entity_id":"select.laundry_room_siemens_washer_spin_speed","option":"rpm1500"}
   tap 2: picked rpm1600; call select.select_option {"entity_id":"select.laundry_room_siemens_washer_spin_speed","option":"rpm1600"}
-[7] data-a=unlock "LockedTap twice to unlock"
+[7] data-a=unlock "LockedTap to unlock"
   tap 1: call lock.unlock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Unlocking…"
   tap 2: call lock.unlock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Unlocking…"
 [8] data-a=info data-e=binary_sensor.door_sensor_contact "OpenFront door"

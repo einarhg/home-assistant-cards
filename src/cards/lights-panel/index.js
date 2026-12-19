@@ -131,7 +131,7 @@ class LightsPanel extends BaseCard {
     this.refresh();
   }
 
-  onAction(d) {
+  async onAction(d) {
     const hass = this._hass;
     const c = this.config;
     const on = (id) => stateOf(hass, id) === 'on';
@@ -150,8 +150,7 @@ class LightsPanel extends BaseCard {
         break;
       }
       case 'scene':
-        this.call('scene', 'turn_on', { entity_id: d.e });
-        this.toast(`${d.n || 'Scene'} ✓`);
+        this.report(this.call('scene', 'turn_on', { entity_id: d.e }), `${d.n || 'Scene'} ✓`);
         break;
       case 'smore':
         this._allScenes[d.i] = !this._allScenes[d.i];
@@ -176,28 +175,25 @@ class LightsPanel extends BaseCard {
         this.call('light', 'turn_on', { entity_id: d.e, color_temp_kelvin: +d.k });
         break;
       case 'alloff':
-        this.call('light', 'turn_off', { entity_id: c.rooms.map((r) => r.group).concat(...c.rooms.map((r) => r.extra || [])) });
-        this.toast('All lights off');
+        this.report(this.call('light', 'turn_off', { entity_id: c.rooms.map((r) => r.group).concat(...c.rooms.map((r) => r.extra || [])) }), 'All lights off');
         this._sigs = {};
         this.refresh();
         break;
       case 'dim': {
         const ids = lightsOn(isDimmable);
-        if (ids.length) this.call('light', 'turn_on', { entity_id: ids, brightness_pct: 30, transition: 2 });
-        this.toast('Dimmed to 30%');
+        if (ids.length) this.report(this.call('light', 'turn_on', { entity_id: ids, brightness_pct: 30, transition: 2 }), 'Dimmed to 30%');
         break;
       }
       case 'warm': {
         const ids = lightsOn(hasColorTemp);
-        if (ids.length) this.call('light', 'turn_on', { entity_id: ids, color_temp_kelvin: 2700, transition: 2 });
-        this.toast('Warm white');
+        if (ids.length) this.report(this.call('light', 'turn_on', { entity_id: ids, color_temp_kelvin: 2700, transition: 2 }), 'Warm white');
         break;
       }
       case 'bright': {
         const ids = lightsOn(isDimmable);
-        if (ids.length) this.call('light', 'turn_on', { entity_id: ids, brightness_pct: 100, transition: 1 });
+        if (!ids.length || !(await this.call('light', 'turn_on', { entity_id: ids, brightness_pct: 100, transition: 1 }))) return;
         const whites = ids.filter((id) => hasColorTemp(hass, id));
-        if (whites.length) this.call('light', 'turn_on', { entity_id: whites, color_temp_kelvin: 4e3 });
+        if (whites.length && !(await this.call('light', 'turn_on', { entity_id: whites, color_temp_kelvin: 4e3 }))) return;
         this.toast('Bright');
         break;
       }

@@ -54,13 +54,11 @@ export class SheetPart {
     if (act === 'cleanroom') {
       const id = el.getAttribute('data-id');
       const name = el.getAttribute('data-n');
-      card.vacuumControl.run('go', { room: id });
-      card.toast(`Vacuum heading to ${name.toLowerCase()}`);
+      card.report(card.vacuumControl.run('go', { room: id }), `Vacuum heading to ${name.toLowerCase()}`);
       return;
     }
     if (act === 'vacreturn') {
-      card.vacuumControl.run('home');
-      card.toast('Vacuum going home');
+      card.report(card.vacuumControl.run('home'), 'Vacuum going home');
       return;
     }
     if (act === 'close') {
@@ -73,8 +71,7 @@ export class SheetPart {
       return;
     }
     if (act === 'scene') {
-      card.call('scene', 'turn_on', { entity_id: el.getAttribute('data-e') });
-      card.toast(el.textContent.trim());
+      card.report(card.call('scene', 'turn_on', { entity_id: el.getAttribute('data-e') }), el.textContent.trim());
       return;
     }
     if (act === 'temp' && room && room.climate) {

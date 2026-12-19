@@ -13,6 +13,7 @@
 // other cards open it over the page with openLibrary(). The page is redrawn whole when what it shows changes; not while a slider or the
 // dial is being dragged.
 
+import { outsideReading } from '../../shared/outside.js';
 import { BaseCard, defineCard } from '../../shared/base-card.js';
 import { ThermostatTargets, dragDial } from '../../shared/dial.js';
 import { navigate, openMoreInfo, stateOf } from '../../shared/ha.js';
@@ -106,7 +107,7 @@ class LivingRoomPanelCard extends BaseCard {
 
   /** What the page shows, as one string: it redraws only when this changes (and every hour). */
   signature(hass) {
-    return [this.sigOf(hass, this._ents()), this.config.page, this.vacuumControl.busy, this.targets.get(this.config.climate), this._hist?.length, new Date().getHours()].join('|');
+    return [JSON.stringify(outsideReading(hass, this.config)), this.sigOf(hass, this._ents()), this.config.page, this.vacuumControl.busy, this.targets.get(this.config.climate), this._hist?.length, new Date().getHours()].join('|');
   }
 
   /** Goes to another view of this dashboard ("music", "home"). */
@@ -198,6 +199,10 @@ class LivingRoomPanelCard extends BaseCard {
 
   /** Every second: the clock, the music position; the humidity history every 15 min. */
   _tick() {
+    if (this._hass && this.config && this.config.page !== 'music' && this._minute !== Math.floor(Date.now() / 60000)) {
+      this._minute = Math.floor(Date.now() / 60000);
+      this.update(this._hass);
+    }
     const sr = this.shadowRoot;
     if (!sr || !this.config || !this._hass) return;
     const now = clock(this.config.time_zone, this._hass);

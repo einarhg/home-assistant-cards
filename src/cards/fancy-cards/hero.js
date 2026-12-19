@@ -2,7 +2,8 @@
 // over hills and the house, a greeting, the outside temperature, and status chips.
 // Tapping a chip locks or unlocks the door, marks the laundry emptied, or opens details.
 
-import { attrOf, isMissing, numberOf, openMoreInfo, stateObj, stateOf } from '../../shared/ha.js';
+import { outsideReading } from '../../shared/outside.js';
+import { attrOf, isMissing, openMoreInfo, stateObj, stateOf } from '../../shared/ha.js';
 import { LOCK, OUTSIDE_TEMP, PERSON, WEATHER } from '../../shared/house.js';
 import { clamp } from '../../shared/num.js';
 import { skyPhase } from '../../shared/sky.js';
@@ -50,6 +51,16 @@ class HeroCard extends FancyCard {
     // also optional: laundry (the "laundry waiting" flag) and washer_remaining (the time-left sensor)
   };
 
+  connectedCallback() {
+    this.freshnessTimer = setInterval(() => {
+      if (this.hass && this.config) this.update(this.hass);
+    }, 60000);
+  }
+
+  disconnectedCallback() {
+    clearInterval(this.freshnessTimer);
+  }
+
   getGridOptions() {
     return { columns: 'full', rows: 5, min_rows: 4 };
   }
@@ -70,7 +81,7 @@ class HeroCard extends FancyCard {
       new Date().getHours(),
       stateOf(hass, c.person),
       stateOf(hass, c.weather),
-      stateOf(hass, c.outside_temp),
+      JSON.stringify(outsideReading(hass, c)),
       stateOf(hass, c.lock),
       stateOf(hass, c.washer),
       stateOf(hass, c.sun),
@@ -87,7 +98,7 @@ class HeroCard extends FancyCard {
     const elevation = sun && sun.attributes && sun.attributes.elevation != null ? parseFloat(sun.attributes.elevation) : -30;
     const azimuth = sun && sun.attributes && sun.attributes.azimuth != null ? parseFloat(sun.attributes.azimuth) : 180;
     const weather = stateOf(hass, c.weather) || '';
-    const outside = numberOf(hass, c.outside_temp);
+    const { temp: outside, fallback } = outsideReading(hass, c);
     const phase = skyPhase(elevation);
     const sky = SKY[phase];
     const hour = new Date().getHours();
@@ -133,7 +144,7 @@ class HeroCard extends FancyCard {
         <div class="ov">
           <div class="top">
             <div><div class="greet">${greeting},</div><div class="name">${esc(firstName || 'friend')}</div><div class="date">${esc(date)}</div></div>
-            <div class="temp"><div class="big">${outside == null ? '–' : Math.round(outside)}°</div><div class="wx">${esc(weatherName(weather))} outside</div></div>
+            <div class="temp"><div class="big">${outside == null ? '–' : Math.round(outside)}°</div><div class="wx">${esc(weatherName(weather))} ${fallback ? 'forecast' : 'outside'}</div></div>
           </div>
           <div class="chips">${this.chips(lights)}</div>
         </div>
@@ -154,7 +165,8 @@ class HeroCard extends FancyCard {
     const out = [chip('mdi:lightbulb-on', lights + (lights === 1 ? ' light on' : ' lights on'), '')];
 
     const lock = stateOf(hass, c.lock);
-    if (!isMissing(lock))
+    if (isMissing(lock)) out.push(chip('mdi:lock-alert', 'Lock offline', 'warn', 'info-lock'));
+    else
       out.push(
         lock === 'unlocked'
           ? chip('mdi:lock-open-variant', 'Door unlocked · tap to lock', 'warn', 'lock')

@@ -231,12 +231,12 @@
 <ha-icon icon="mdi:lock-clock"></ha-icon>
 <div><b>Unavailable</b><span>Smart lock</span></div></button>
 <div class="grid2" style="margin-top:calc(var(--u)*1.4)">
-<div class="st " data-a="info" data-e="binary_sensor.door_sensor_contact">
-<ha-icon icon="mdi:door-closed"></ha-icon>
-<div><b>Closed</b>Front door</div></div>
-<div class="st " data-a="info" data-e="binary_sensor.smoke_detector_smoke">
+<div class="st warn" data-a="info" data-e="binary_sensor.door_sensor_contact">
+<ha-icon icon="mdi:help-circle"></ha-icon>
+<div><b>Offline</b>Front door</div></div>
+<div class="st warn" data-a="info" data-e="binary_sensor.smoke_detector_smoke">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon>
-<div><b>Clear</b>Smoke</div></div></div>
+<div><b>Offline</b>Smoke</div></div></div>
 <div class="cur">
 <ha-icon icon="mdi:curtains"></ha-icon>
 <div class="cn" data-a="info" data-e="cover.aqara_curtain_driver_e1">Curtain<small>Unavailable</small></div>
@@ -265,13 +265,13 @@
 <div class="ttl"><span>
 <ha-icon icon="mdi:gesture-tap-button"></ha-icon>Quick actions</span></div>
 <div class="grid2">
-<button class="abtn " style="--ac:#818cf8" data-a="script" data-e="script.goodnight" data-n="Goodnight" data-c="0">
+<button class="abtn " style="--ac:#818cf8" data-a="script" data-e="script.goodnight" data-n="Goodnight">
 <ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
-<button class="abtn " style="--ac:#c084fc" data-a="script" data-e="script.goodnight_in_bed" data-n="Goodnight in bed" data-c="0">
+<button class="abtn " style="--ac:#c084fc" data-a="script" data-e="script.goodnight_in_bed" data-n="Goodnight in bed">
 <ha-icon icon="mdi:bed"></ha-icon>Goodnight in bed</button>
-<button class="abtn " style="--ac:#f87171" data-a="script" data-e="script.new_script" data-n="All off" data-c="1">
+<button class="abtn " style="--ac:#f87171" data-a="script" data-e="script.new_script" data-n="All off">
 <ha-icon icon="mdi:power"></ha-icon>All off</button>
-<button class="abtn " style="--ac:#fbbf24" data-a="script" data-e="script.open_downstairs_door" data-n="Open downstairs door" data-c="1">
+<button class="abtn " style="--ac:#fbbf24" data-a="script" data-e="script.open_downstairs_door" data-n="Open downstairs door">
 <ha-icon icon="mdi:door-open"></ha-icon>Open downstairs door</button></div></div>
 <div class="card" id="s-vacuum">
 <div class="ttl"><span>
@@ -333,7 +333,7 @@
 <input class="pl-v" type="range" min="0" max="100" step="1" value="0" style="--p:0%" disabled="" aria-label="Volume"></div></div></div></div>
 <div class="card" id="s-weather">
 <div class="ttl"><span>
-<ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>Weather</span></div>
+<ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>Weather · Balcony not reporting</span></div>
 <div class="wnow" data-a="info" data-e="weather.forecast_home">
 <ha-icon icon="mdi:weather-cloudy"></ha-icon>
 <div><b>–°</b><span>Unavailable outside</span><small></small></div></div></div>
@@ -352,10 +352,10 @@
 <ha-icon icon="mdi:lan-disconnect"></ha-icon><span><b>0</b> entities unavailable</span></div>
 <div class="li ">
 <ha-icon icon="mdi:battery-check"></ha-icon><span>All batteries healthy</span></div>
-<div class="li ">
-<ha-icon icon="mdi:lock"></ha-icon><span>Smart lock is secured</span></div>
-<div class="li ">
-<ha-icon icon="mdi:smoke-detector-variant"></ha-icon><span>No smoke detected</span></div></div></div></div></div>
+<div class="li warn">
+<ha-icon icon="mdi:lock"></ha-icon><span>Smart lock is <b>offline</b></span></div>
+<div class="li warn">
+<ha-icon icon="mdi:smoke-detector-variant"></ha-icon><span>Smoke detector offline</span></div></div></div></div></div>
 <div class="toast"></div>
 
 ## Buttons
@@ -389,39 +389,45 @@
 [9] data-a=info data-e=lock.aqara_smart_lock_u200_2 "UnavailableSmart lock"
   tap 1: more-info lock.aqara_smart_lock_u200_2
   tap 2: more-info lock.aqara_smart_lock_u200_2
-[10] data-a=info data-e=cover.aqara_curtain_driver_e1 "CurtainUnavailable"
+[10] data-a=info data-e=binary_sensor.door_sensor_contact "OfflineFront door"
+  tap 1: more-info binary_sensor.door_sensor_contact
+  tap 2: more-info binary_sensor.door_sensor_contact
+[11] data-a=info data-e=binary_sensor.smoke_detector_smoke "OfflineSmoke"
+  tap 1: more-info binary_sensor.smoke_detector_smoke
+  tap 2: more-info binary_sensor.smoke_detector_smoke
+[12] data-a=info data-e=cover.aqara_curtain_driver_e1 "CurtainUnavailable"
   tap 1: more-info cover.aqara_curtain_driver_e1
   tap 2: more-info cover.aqara_curtain_driver_e1
-[11] data-a=info data-e=cover.aqara_curtain_driver_e1_2 "Curtain 2Unavailable"
+[13] data-a=info data-e=cover.aqara_curtain_driver_e1_2 "Curtain 2Unavailable"
   tap 1: more-info cover.aqara_curtain_driver_e1_2
   tap 2: more-info cover.aqara_curtain_driver_e1_2
-[12] data-a=info data-e=sensor.living_room_temp_hum_sensor_temperature "Living room –"
+[14] data-a=info data-e=sensor.living_room_temp_hum_sensor_temperature "Living room –"
   tap 1: more-info sensor.living_room_temp_hum_sensor_temperature
   tap 2: more-info sensor.living_room_temp_hum_sensor_temperature
-[13] data-a=info data-e=sensor.bedroom_temp_hum_sensor_temperature "Bedroom –"
+[15] data-a=info data-e=sensor.bedroom_temp_hum_sensor_temperature "Bedroom –"
   tap 1: more-info sensor.bedroom_temp_hum_sensor_temperature
   tap 2: more-info sensor.bedroom_temp_hum_sensor_temperature
-[14] data-a=info data-e=sensor.kitchen_temp_hum_sensor_temperature "Kitchen –"
+[16] data-a=info data-e=sensor.kitchen_temp_hum_sensor_temperature "Kitchen –"
   tap 1: more-info sensor.kitchen_temp_hum_sensor_temperature
   tap 2: more-info sensor.kitchen_temp_hum_sensor_temperature
-[15] data-a=info data-e=sensor.office_temp_hum_sensor_temperature "Office –"
+[17] data-a=info data-e=sensor.office_temp_hum_sensor_temperature "Office –"
   tap 1: more-info sensor.office_temp_hum_sensor_temperature
   tap 2: more-info sensor.office_temp_hum_sensor_temperature
-[16] data-a=info data-e=sensor.bathroom_temp_hum_sensor_temperature "Bathroom –"
+[18] data-a=info data-e=sensor.bathroom_temp_hum_sensor_temperature "Bathroom –"
   tap 1: more-info sensor.bathroom_temp_hum_sensor_temperature
   tap 2: more-info sensor.bathroom_temp_hum_sensor_temperature
-[17] data-a=info data-e=sensor.balcony_temp_hum_sensor_temperature "Outside –"
+[19] data-a=info data-e=sensor.balcony_temp_hum_sensor_temperature "Outside –"
   tap 1: more-info sensor.balcony_temp_hum_sensor_temperature
   tap 2: more-info sensor.balcony_temp_hum_sensor_temperature
-[18] data-a=info data-e=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "Unavailable"
+[20] data-a=info data-e=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "Unavailable"
   tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner
   tap 2: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner
-[19] data-pl=info "Music · SpeakerNothing playingPick a playlist, station or album"
+[21] data-pl=info "Music · SpeakerNothing playingPick a playlist, station or album"
   tap 1: more-info media_player.emergency_2
   tap 2: more-info media_player.emergency_2
-[20] data-pl=lib "Choose music"
+[22] data-pl=lib "Choose music"
   tap 1: music library open (1) for media_player.emergency_2
   tap 2: music library open (1) for media_player.emergency_2
-[21] data-a=info data-e=weather.forecast_home "–°Unavailable outside"
+[23] data-a=info data-e=weather.forecast_home "–°Unavailable outside"
   tap 1: more-info weather.forecast_home
   tap 2: more-info weather.forecast_home

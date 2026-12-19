@@ -107,13 +107,18 @@ export class ThermostatTargets {
     clearTimeout(this.pending.get(id)?.timer);
     const item = { value, sent: false };
     this.pending.set(id, item);
-    const send = () => {
+    const send = async () => {
       item.sent = true;
       item.timer = setTimeout(() => {
         this.pending.delete(id);
         if (this.card.isConnected) this.card.redraw();
       }, 5000);
-      this.card.call('climate', 'set_temperature', { entity_id: id, temperature: value });
+      const accepted = await this.card.call('climate', 'set_temperature', { entity_id: id, temperature: value });
+      if (!accepted && this.pending.get(id) === item) {
+        clearTimeout(item.timer);
+        this.pending.delete(id);
+        if (this.card.isConnected) this.card.redraw();
+      }
     };
     if (delay) item.timer = setTimeout(send, delay);
     else send();

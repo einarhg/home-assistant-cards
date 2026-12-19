@@ -74,8 +74,7 @@ export class SidePart {
         if (dn) {
           // one tap opens
           ev.stopPropagation();
-          card.call('script', 'turn_on', { entity_id: card.config.downstairs || DOWNSTAIRS });
-          card.toast('Opening the downstairs door');
+          card.report(card.call('script', 'turn_on', { entity_id: card.config.downstairs || DOWNSTAIRS }), 'Opening the downstairs door');
           card.header.draw();
           return;
         }
@@ -83,8 +82,7 @@ export class SidePart {
         if (vk) {
           ev.stopPropagation();
           const go = vk.getAttribute('data-vac') === 'home';
-          card.vacuumControl.run(go ? 'home' : 'go');
-          card.toast(go ? 'Vacuum going home' : 'Vacuum cleaning everywhere');
+          card.report(card.vacuumControl.run(go ? 'home' : 'go'), go ? 'Vacuum going home' : 'Vacuum cleaning everywhere');
           return;
         }
         if (ao) {
@@ -166,8 +164,7 @@ export class SidePart {
     const card = this.card;
     const id = card.config.lock;
     const locked = stateOf(card.hass, id) === 'locked';
-    card.call('lock', locked ? 'unlock' : 'lock', { entity_id: id });
-    card.toast(locked ? 'Unlocking the front door' : 'Locking the front door');
+    card.report(card.call('lock', locked ? 'unlock' : 'lock', { entity_id: id }), locked ? 'Unlocking the front door' : 'Locking the front door');
   }
 
   /** Every light on the map off. */
@@ -179,8 +176,8 @@ export class SidePart {
         if (stateOf(card.hass, id) === 'on') ids.push(id);
       }),
     );
-    if (ids.length) card.call('light', 'turn_off', { entity_id: ids });
-    card.toast(ids.length ? 'All lights off' : 'Already dark');
+    if (ids.length) card.report(card.call('light', 'turn_off', { entity_id: ids }), 'All lights off');
+    else card.toast('Already dark');
   }
 
   /** Room switch in the Lights card: anything on turns the room off, else every fixture on. */
@@ -190,8 +187,7 @@ export class SidePart {
     if (!r) return;
     const { ids, anyOn } = this.roomLights(ri);
     if (!ids.length) return;
-    card.call('homeassistant', anyOn ? 'turn_off' : 'turn_on', { entity_id: ids });
-    card.toast(`${r.name} lights ${anyOn ? 'off' : 'on'}`);
+    card.report(card.call('homeassistant', anyOn ? 'turn_off' : 'turn_on', { entity_id: ids }), `${r.name} lights ${anyOn ? 'off' : 'on'}`);
   }
 
   roomLights(ri) {
@@ -219,8 +215,7 @@ export class SidePart {
     if (!f) return;
     const q = card.fixtureState(f);
     if (q.na) return;
-    card.call('homeassistant', q.on ? 'turn_off' : 'turn_on', { entity_id: card.lightTarget(f) });
-    card.toast(`${f.name} ${q.on ? 'off' : 'on'}`);
+    card.report(card.call('homeassistant', q.on ? 'turn_off' : 'turn_on', { entity_id: card.lightTarget(f) }), `${f.name} ${q.on ? 'off' : 'on'}`);
   }
 
   /** "All off" in a room's Lights section: every fixture in the room. */
@@ -233,7 +228,6 @@ export class SidePart {
       if (!card.fixtureState(f).na) card.lightTarget(f).forEach((i) => ids.push(i));
     });
     if (!ids.length) return;
-    card.call('homeassistant', 'turn_off', { entity_id: ids });
-    card.toast(`${r.name} lights off`);
+    card.report(card.call('homeassistant', 'turn_off', { entity_id: ids }), `${r.name} lights off`);
   }
 }

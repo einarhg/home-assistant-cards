@@ -302,13 +302,13 @@
 <div class="ttl"><span>
 <ha-icon icon="mdi:gesture-tap-button"></ha-icon>Quick actions</span></div>
 <div class="grid2">
-<button class="abtn " style="--ac:#818cf8" data-a="script" data-e="script.goodnight" data-n="Goodnight" data-c="0">
+<button class="abtn " style="--ac:#818cf8" data-a="script" data-e="script.goodnight" data-n="Goodnight">
 <ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
-<button class="abtn " style="--ac:#c084fc" data-a="script" data-e="script.goodnight_in_bed" data-n="Goodnight in bed" data-c="0">
+<button class="abtn " style="--ac:#c084fc" data-a="script" data-e="script.goodnight_in_bed" data-n="Goodnight in bed">
 <ha-icon icon="mdi:bed"></ha-icon>Goodnight in bed</button>
-<button class="abtn " style="--ac:#f87171" data-a="script" data-e="script.new_script" data-n="All off" data-c="1">
+<button class="abtn " style="--ac:#f87171" data-a="script" data-e="script.new_script" data-n="All off">
 <ha-icon icon="mdi:power"></ha-icon>All off</button>
-<button class="abtn " style="--ac:#fbbf24" data-a="script" data-e="script.open_downstairs_door" data-n="Open downstairs door" data-c="1">
+<button class="abtn " style="--ac:#fbbf24" data-a="script" data-e="script.open_downstairs_door" data-n="Open downstairs door">
 <ha-icon icon="mdi:door-open"></ha-icon>Open downstairs door</button></div></div>
 <div class="card" id="s-vacuum">
 <div class="ttl"><span>
@@ -390,8 +390,8 @@
 <ha-icon icon="mdi:lan-disconnect"></ha-icon><span><b>7</b> entities unavailable</span></div>
 <div class="li warn">
 <ha-icon icon="mdi:battery-alert"></ha-icon><span><b>Low battery:</b> Bathroom radiator Battery (20%), Bathroom radiator (low), Outside temp hum sensor (low)</span></div>
-<div class="li ">
-<ha-icon icon="mdi:lock"></ha-icon><span>Smart lock is secured</span></div>
+<div class="li warn">
+<ha-icon icon="mdi:lock"></ha-icon><span>Smart lock is <b>jammed</b></span></div>
 <div class="li bad">
 <ha-icon icon="mdi:fire-alert"></ha-icon><span><b>Smoke detected</b></span></div></div></div></div></div>
 <div class="toast"></div>

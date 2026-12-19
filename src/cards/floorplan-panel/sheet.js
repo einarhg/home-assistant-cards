@@ -78,12 +78,12 @@ export function sheetBodyHtml(hass, c, room, ri, x) {
   }
   if (room.id === 'entry') {
     const lock = stateOf(hass, c.lock);
-    const open = stateOf(hass, c.door) === 'on';
+    const door = stateOf(hass, c.door);
     body += `<div class="sec"><div class="h">Door</div>${kv(
       lock === 'locked' ? 'mdi:lock' : 'mdi:lock-open-variant',
       `Front door · ${esc(stateText(lock))}`,
       `<div class="btns"><button class="pill ${lock === 'locked' ? 'on' : ''}" data-act="svc" data-s="lock.lock" data-e="${esc(c.lock)}">Lock</button><button class="pill" data-act="more" data-e="${esc(c.lock)}">More</button></div>`,
-    )}${kv(open ? 'mdi:door-open' : 'mdi:door-closed', open ? 'Door is open' : 'Door is closed', '')}</div>`;
+    )}${kv(door === 'on' ? 'mdi:door-open' : door === 'off' ? 'mdi:door-closed' : 'mdi:help-circle', door === 'on' ? 'Door is open' : door === 'off' ? 'Door is closed' : 'Door sensor offline', '')}</div>`;
   }
   if (room.id === 'bedroom' && (c.curtains || []).length) {
     const curtains = c.curtains

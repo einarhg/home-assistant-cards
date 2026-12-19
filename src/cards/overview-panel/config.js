@@ -22,12 +22,12 @@ export const DEFAULTS = {
   ],
   climates: THERMOSTATS,
   rooms: ROOMS,
-  // Quick actions: scripts to run (`confirm` is a leftover flag, shown as data-c only).
+  // Single-tap script actions.
   actions: [
     { name: 'Goodnight', icon: 'mdi:weather-night', script: 'script.goodnight', color: '#818cf8' },
     { name: 'Goodnight in bed', icon: 'mdi:bed', script: 'script.goodnight_in_bed', color: '#c084fc' },
-    { name: 'All off', icon: 'mdi:power', script: 'script.new_script', color: '#f87171', confirm: true },
-    { name: 'Open downstairs door', icon: 'mdi:door-open', script: 'script.open_downstairs_door', color: '#fbbf24', confirm: true },
+    { name: 'All off', icon: 'mdi:power', script: 'script.new_script', color: '#f87171' },
+    { name: 'Open downstairs door', icon: 'mdi:door-open', script: 'script.open_downstairs_door', color: '#fbbf24' },
   ],
   vacuum: VACUUM.vacuum,
   vacuum_status: VACUUM.status,

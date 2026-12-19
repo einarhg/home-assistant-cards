@@ -13,13 +13,13 @@
 <div class="h2" id="date">Thursday 17 December</div></div>
 <div class="hsep"></div>
 <div class="sum">
-<div class="s1" id="sum1">Living room thermostat offline (+3 more).</div>
+<div class="s1" id="sum1">Smoke detector offline (+6 more).</div>
 <div class="s2" id="sum2" style="animation: 0.7s ease 0s 1 normal none running sfade;">All lights off</div></div>
 <div class="chips">
 <div class="chip al warn" id="alc" data-alert="" style="">
 <ha-icon icon="mdi:alert-outline"></ha-icon>
 <div class="tx">
-<div class="a" id="al-a">Living room thermostat offline +3</div></div></div>
+<div class="a" id="al-a">Smoke detector offline +6</div></div></div>
 <button class="chip dn" id="dnb" data-dn="" aria-label="Open the downstairs door">
 <ha-icon icon="mdi:door-open"></ha-icon>
 <div class="tx">
@@ -547,7 +547,7 @@
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></div>
 <div class="bd " id="b-tub" data-more="switch.hot_tub" style="left:88.710%;top:86.044%">
 <ha-icon icon="mdi:hot-tub"></ha-icon></div>
-<div class="bd good" id="b-smoke" data-more="binary_sensor.smoke_detector_smoke" style="left:49.597%;top:28.132%">
+<div class="bd warn" id="b-smoke" data-more="binary_sensor.smoke_detector_smoke" style="left:49.597%;top:28.132%">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
 <div class="spk" id="spk" data-act="spk" title="Speaker" style="left:45.161%;top:45.934%">
 <ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" id="spk-t" style="display: none;"></span></div></div></div></div>
@@ -718,20 +718,20 @@
 
 ## Buttons
 [0] data-roff=5 "All off"
-  tap 1: html a8eda2cd
+  tap 1: html deaa33fa
 [1] data-act=tg data-k=5-0 ""
-  tap 1: toast "Ceiling is offline"; html 20b7bca0
+  tap 1: toast "Ceiling is offline"; html f586028d
 [2] data-act=tg data-k=5-1 ""
-  tap 1: toast "Monitor is offline"; html bb2beb83
+  tap 1: toast "Monitor is offline"; html 86868dfa
 [3] data-act=tg data-k=5-2 ""
-  tap 1: toast "Desk strip is offline"; html f6e5cbc4
+  tap 1: toast "Desk strip is offline"; html 7eadda6f
 [4] data-act=tg data-k=5-3 ""
-  tap 1: toast "Lamp is offline"; html 1a75fbcf
+  tap 1: toast "Lamp is offline"; html 8c90b7e8
 [5] data-n=Office data-act=cleanroom data-id=9 "Clean"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner","siid":2,"aiid":16,"params":["9"]}; toast "Vacuum heading to office"; html 1c81c780
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.xiaomi_ov21gl_39cb_robot_cleaner","siid":2,"aiid":16,"params":["9"]}; toast "Vacuum heading to office"; html 2f044971
 [6] data-e=scene.office_bright data-act=scene "Bright"
-  tap 1: call scene.turn_on {"entity_id":"scene.office_bright"}; toast "Bright"; html bdf37ab2
+  tap 1: call scene.turn_on {"entity_id":"scene.office_bright"}; toast "Bright"; html 04dba57f
 [7] data-e=scene.office_chill_2 data-act=scene "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.office_chill_2"}; toast "Chill"; html 70ad2188
+  tap 1: call scene.turn_on {"entity_id":"scene.office_chill_2"}; toast "Chill"; html ce8912e7
 [8] data-e=scene.office_orange_fields data-act=scene "Orange fields"
-  tap 1: call scene.turn_on {"entity_id":"scene.office_orange_fields"}; toast "Orange fields"; html ab19614d
+  tap 1: call scene.turn_on {"entity_id":"scene.office_orange_fields"}; toast "Orange fields"; html 315d8db2

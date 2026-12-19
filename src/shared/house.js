@@ -2,6 +2,7 @@
 // and reading a room.
 
 import { attrOf, numberOf, stateObj, stateOf } from './ha.js';
+import { freshNumber } from './outside.js';
 import { clamp } from './num.js';
 
 export const PERSON = 'person.einar_helgi_gudmundsson';
@@ -69,7 +70,7 @@ export const ROOMS = [
 
 export function roomReadings(hass, room) {
   const read = (id, attribute) => {
-    const sensor = id ? numberOf(hass, id) : null;
+    const sensor = room.outdoor ? freshNumber(hass, id) : numberOf(hass, id);
     if (sensor != null || !room.climate) return sensor;
     const fallback = parseFloat(attrOf(hass, room.climate, attribute));
     return Number.isFinite(fallback) ? fallback : null;

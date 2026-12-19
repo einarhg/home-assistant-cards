@@ -1,6 +1,7 @@
 // HTML for each section of the page. Pure functions: data in, HTML string out.
 // Controls carry data-a="<action>" (handled in index.js) and data-e="<entity>" where needed.
 
+import { freshNumber, outsideReading } from '../../shared/outside.js';
 import { attrOf, isMissing, numberOf, stateObj, stateOf } from '../../shared/ha.js';
 import { dialSvg, readThermostat } from '../../shared/dial.js';
 import { readRoom } from '../../shared/house.js';
@@ -22,9 +23,7 @@ export function headSection(hass, c, x) {
   const greeting = clock.hour < 5 ? 'Good night' : clock.hour < 12 ? 'Good morning' : clock.hour < 18 ? 'Good afternoon' : 'Good evening';
   const firstName = String(attrOf(hass, c.person, 'friendly_name') || '').split(' ')[0];
   const weather = stateOf(hass, c.weather);
-  const outside = numberOf(hass, c.outside_temp);
-  const temp = outside != null ? outside : parseFloat(attrOf(hass, c.weather, 'temperature'));
-  const humidity = numberOf(hass, c.outside_hum) != null ? numberOf(hass, c.outside_hum) : attrOf(hass, c.weather, 'humidity');
+  const { temp, humidity, fallback, humidityFallback } = outsideReading(hass, c);
   const chip = (icon, text, cls, action) => `<div class="chip ${cls || ''}" ${action ? `data-a="${action}"` : ''}><ha-icon icon="${icon}"></ha-icon>${esc(text)}</div>`;
 
   const chips = [chip(lights ? 'mdi:lightbulb-on' : 'mdi:lightbulb-outline', lights + (lights === 1 ? ' light on' : ' lights on'), '')];
@@ -49,7 +48,7 @@ export function headSection(hass, c, x) {
     stateOf(hass, c.guest) === 'on' ? chip('mdi:account-group', 'Guest mode on', 'live', 'guest') : chip('mdi:account-group-outline', 'Guest mode off', '', 'guest'),
   );
 
-  return `<div><div class="h1">${esc(clock.time)}</div><div class="h2">${esc(clock.date)}</div></div><div class="hsep"></div><div class="sum" data-a="info" data-e="${esc(c.weather)}"><div class="s1">${esc(greeting)}${firstName ? ', ' + esc(firstName) : ''}</div><div class="s2"><ha-icon icon="${weatherIcon(weather)}"></ha-icon>${Number.isFinite(temp) ? Math.round(temp) : '–'}° · ${esc(weatherName(weather))}${humidity != null ? ' · ' + Math.round(humidity) + '% humidity' : ''}</div></div> <div class="chips">${chips.join('')}</div>`;
+  return `<div><div class="h1">${esc(clock.time)}</div><div class="h2">${esc(clock.date)}</div></div><div class="hsep"></div><div class="sum" data-a="info" data-e="${esc(c.weather)}"><div class="s1">${esc(greeting)}${firstName ? ', ' + esc(firstName) : ''}</div><div class="s2"><ha-icon icon="${weatherIcon(weather)}"></ha-icon>${Number.isFinite(temp) ? Math.round(temp) : '–'}°${fallback && temp != null ? ' forecast' : ''} · ${esc(weatherName(weather))}${humidity != null ? ' · ' + Math.round(humidity) + '% humidity' + (humidityFallback ? ' (forecast)' : '') : ''}</div></div> <div class="chips">${chips.join('')}</div>`;
 }
 
 /** One thermostat dial. `target` overrides the thermostat's target (one just set, not yet confirmed). */
@@ -79,7 +78,7 @@ export function actionsSection(hass, c) {
   const buttons = c.actions
     .map(
       (a) =>
-        `<button class="abtn ${stateOf(hass, a.script) === 'on' ? 'run' : ''}" style="--ac:${esc(a.color || '#fff')}" data-a="script" data-e="${esc(a.script)}" data-n="${esc(a.name)}" data-c="${a.confirm ? 1 : 0}"><ha-icon icon="${esc(a.icon)}"></ha-icon>${esc(a.name)}</button>`,
+        `<button class="abtn ${stateOf(hass, a.script) === 'on' ? 'run' : ''}" style="--ac:${esc(a.color || '#fff')}" data-a="script" data-e="${esc(a.script)}" data-n="${esc(a.name)}"><ha-icon icon="${esc(a.icon)}"></ha-icon>${esc(a.name)}</button>`,
     )
     .join('');
   return `<div class="ttl"><span><ha-icon icon="mdi:gesture-tap-button"></ha-icon>Quick actions</span></div><div class="grid2">${buttons}</div>`;
@@ -104,15 +103,14 @@ export const musicSection = (hass, c) => playerHtml(hass, c.player);
 /** Lock button, front door, smoke detector and curtains. */
 export function securitySection(hass, c) {
   const lock = stateOf(hass, c.lock);
-  // The lock button says "Tap twice to unlock", but one tap unlocks (kept as it was).
   const lockButton =
     lock === 'unlocked'
       ? '<button class="lockb warn" data-a="lock"><ha-icon icon="mdi:lock-open-variant"></ha-icon><div><b>Unlocked</b><span>Tap to lock</span></div></button>'
       : lock === 'locked'
-        ? '<button class="lockb good" data-a="unlock"><ha-icon icon="mdi:lock"></ha-icon><div><b>Locked</b><span>Tap twice to unlock</span></div></button>'
+        ? '<button class="lockb good" data-a="unlock"><ha-icon icon="mdi:lock"></ha-icon><div><b>Locked</b><span>Tap to unlock</span></div></button>'
         : `<button class="lockb warn" data-a="info" data-e="${esc(c.lock)}"><ha-icon icon="mdi:lock-clock"></ha-icon><div><b>${esc(cap(lock))}</b><span>Smart lock</span></div></button>`;
-  const door = stateOf(hass, c.door) === 'on';
-  const smoke = stateOf(hass, c.smoke) === 'on';
+  const door = stateOf(hass, c.door);
+  const smoke = stateOf(hass, c.smoke);
   const curtains = c.curtains
     .map((cur) => {
       const pos = attrOf(hass, cur.entity, 'current_position');
@@ -122,15 +120,14 @@ export function securitySection(hass, c) {
       return `<div class="cur"><ha-icon icon="${state === 'closed' ? 'mdi:curtains-closed' : 'mdi:curtains'}"></ha-icon><div class="cn" data-a="info" data-e="${esc(cur.entity)}">${esc(cur.name)}<small>${pos != null ? (pos >= 99 ? 'Open' : pos <= 1 ? 'Closed' : pos + '% open') : esc(cap(state))}</small></div> ${button('open_cover', 'Open', 'mdi:arrow-expand-horizontal')} ${button('stop_cover', 'Stop', 'mdi:pause')} ${button('close_cover', 'Close', 'mdi:arrow-collapse-horizontal')}</div>`;
     })
     .join('');
-  return `<div class="ttl"><span><ha-icon icon="mdi:shield-home"></ha-icon>Home &amp; security</span></div>${lockButton} <div class="grid2" style="margin-top:${u(1.4)}"><div class="st ${door ? 'bad' : ''}" data-a="info" data-e="${esc(c.door)}"><ha-icon icon="${door ? 'mdi:door-open' : 'mdi:door-closed'}"></ha-icon><div><b>${door ? 'Open' : 'Closed'}</b>Front door</div></div> <div class="st ${smoke ? 'bad' : ''}" data-a="info" data-e="${esc(c.smoke)}"><ha-icon icon="${smoke ? 'mdi:fire-alert' : 'mdi:smoke-detector-variant'}"></ha-icon><div><b>${smoke ? 'SMOKE' : 'Clear'}</b>Smoke</div></div></div>${curtains}`;
+  return `<div class="ttl"><span><ha-icon icon="mdi:shield-home"></ha-icon>Home &amp; security</span></div>${lockButton} <div class="grid2" style="margin-top:${u(1.4)}"><div class="st ${door === 'on' ? 'bad' : door === 'off' ? '' : 'warn'}" data-a="info" data-e="${esc(c.door)}"><ha-icon icon="${door === 'on' ? 'mdi:door-open' : door === 'off' ? 'mdi:door-closed' : 'mdi:help-circle'}"></ha-icon><div><b>${door === 'on' ? 'Open' : door === 'off' ? 'Closed' : 'Offline'}</b>Front door</div></div> <div class="st ${smoke === 'on' ? 'bad' : smoke === 'off' ? '' : 'warn'}" data-a="info" data-e="${esc(c.smoke)}"><ha-icon icon="${smoke === 'on' ? 'mdi:fire-alert' : 'mdi:smoke-detector-variant'}"></ha-icon><div><b>${smoke === 'on' ? 'SMOKE' : smoke === 'off' ? 'Clear' : 'Offline'}</b>Smoke</div></div></div>${curtains}`;
 }
 
 /** Weather now (outside sensor first, else the forecast entity) and the next five days. */
 export function weatherSection(hass, c, forecast) {
   const state = stateOf(hass, c.weather);
   const a = (stateObj(hass, c.weather) || {}).attributes || {};
-  const temp = numberOf(hass, c.outside_temp);
-  const hum = numberOf(hass, c.outside_hum);
+  const { temp, humidity: hum, fallback, humidityFallback } = outsideReading(hass, c);
   const lang = (hass.locale && hass.locale.language) || 'en-GB';
   const days = (forecast || [])
     .slice(0, 5)
@@ -146,19 +143,19 @@ export function weatherSection(hass, c, forecast) {
     .join('');
   const details = [
     a.wind_speed != null ? `Wind ${Math.round(a.wind_speed)} ${a.wind_speed_unit || 'm/s'}` : '',
-    hum != null ? `Humidity ${Math.round(hum)}%` : a.humidity != null ? `Humidity ${Math.round(a.humidity)}%` : '',
+    hum != null ? `Humidity ${Math.round(hum)}%${humidityFallback ? ' (forecast)' : ''}` : a.humidity != null ? `Humidity ${Math.round(a.humidity)}%` : '',
   ]
     .filter(Boolean)
     .join(' · ');
-  return `<div class="ttl"><span><ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>Weather</span></div> <div class="wnow" data-a="info" data-e="${esc(c.weather)}"><ha-icon icon="${weatherIcon(state)}"></ha-icon><div><b>${temp != null ? oneDecimal(temp) : a.temperature != null ? oneDecimal(parseFloat(a.temperature)) : '–'}°</b><span>${esc(weatherName(state))} outside</span><small>${esc(details)}</small></div></div> ${days ? `<div class="fc">${days}</div>` : ''}`;
+  return `<div class="ttl"><span><ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>Weather${fallback ? ' · Balcony not reporting' : ''}</span></div> <div class="wnow" data-a="info" data-e="${esc(c.weather)}"><ha-icon icon="${weatherIcon(state)}"></ha-icon><div><b>${temp != null ? oneDecimal(temp) : a.temperature != null ? oneDecimal(parseFloat(a.temperature)) : '–'}°</b><span>${esc(weatherName(state))} ${fallback && temp != null ? 'forecast' : 'outside'}</span><small>${esc(details)}</small></div></div> ${days ? `<div class="fc">${days}</div>` : ''}`;
 }
 
 /** Home health lines. `h` from readHealth. */
 export function healthSection(hass, c, h) {
   const lock = stateOf(hass, c.lock);
-  const smoke = stateOf(hass, c.smoke) === 'on';
+  const smoke = stateOf(hass, c.smoke);
   const line = (icon, html, cls) => `<div class="li ${cls || ''}"><ha-icon icon="${icon}"></ha-icon><span>${html}</span></div>`;
-  return `<div class="ttl"><span><ha-icon icon="mdi:heart-pulse"></ha-icon>Home health</span></div> ${line('mdi:lightbulb-group', `<b>${h.li}</b> lights on`)}${line('mdi:toggle-switch', `<b>${h.sw}</b> switches on`)} ${line('mdi:robot', `<b>${h.au}</b> of ${h.aut} automations active`)}${line('mdi:package-up', `<b>${h.up}</b> updates pending`, h.up ? 'warn' : '')} ${line('mdi:lan-disconnect', `<b>${h.un}</b> entities unavailable`, h.un > 50 ? 'warn' : '')} ${line(h.low.length ? 'mdi:battery-alert' : 'mdi:battery-check', h.low.length ? '<b>Low battery:</b> ' + esc(h.low.join(', ')) : 'All batteries healthy', h.low.length ? 'warn' : '')} ${line(lock === 'unlocked' ? 'mdi:lock-open-variant' : 'mdi:lock', lock === 'unlocked' ? 'Smart lock is <b>unlocked</b>' : 'Smart lock is secured', lock === 'unlocked' ? 'warn' : '')} ${line(smoke ? 'mdi:fire-alert' : 'mdi:smoke-detector-variant', smoke ? '<b>Smoke detected</b>' : 'No smoke detected', smoke ? 'bad' : '')}`;
+  return `<div class="ttl"><span><ha-icon icon="mdi:heart-pulse"></ha-icon>Home health</span></div> ${line('mdi:lightbulb-group', `<b>${h.li}</b> lights on`)}${line('mdi:toggle-switch', `<b>${h.sw}</b> switches on`)} ${line('mdi:robot', `<b>${h.au}</b> of ${h.aut} automations active`)}${line('mdi:package-up', `<b>${h.up}</b> updates pending`, h.up ? 'warn' : '')} ${line('mdi:lan-disconnect', `<b>${h.un}</b> entities unavailable`, h.un > 50 ? 'warn' : '')} ${line(h.low.length ? 'mdi:battery-alert' : 'mdi:battery-check', h.low.length ? '<b>Low battery:</b> ' + esc(h.low.join(', ')) : 'All batteries healthy', h.low.length ? 'warn' : '')} ${line(lock === 'unlocked' ? 'mdi:lock-open-variant' : 'mdi:lock', lock === 'locked' ? 'Smart lock is secured' : 'Smart lock is <b>' + esc(isMissing(lock) ? 'offline' : lock) + '</b>', lock === 'locked' ? '' : 'warn')} ${line(smoke === 'on' ? 'mdi:fire-alert' : 'mdi:smoke-detector-variant', smoke === 'on' ? '<b>Smoke detected</b>' : smoke === 'off' ? 'No smoke detected' : 'Smoke detector offline', smoke === 'on' ? 'bad' : smoke === 'off' ? '' : 'warn')}`;
 }
 
 /**
@@ -169,7 +166,7 @@ export function historySection(hass, c, hist) {
   const title = '<div class="ttl"><span><ha-icon icon="mdi:chart-line"></ha-icon>Temperatures · last 24 h</span></div>';
   const legend = `<div class="leg">${c.history
     .map((h) => {
-      const now = numberOf(hass, h.entity);
+      const now = freshNumber(hass, h.entity);
       return `<span data-a="info" data-e="${esc(h.entity)}" style="cursor:pointer"><i style="background:${h.color}"></i>${esc(h.name)} <b>${now != null ? oneDecimal(now) + '°' : '–'}</b></span>`;
     })
     .join('')}</div>`;
@@ -183,7 +180,7 @@ export function historySection(hass, c, hist) {
       const t = s.lu != null ? 1e3 * s.lu : Date.parse(s.last_updated || s.last_changed);
       if (Number.isFinite(v) && Number.isFinite(t)) pts.push([Math.max(t, hist.start), v]);
     });
-    if (numberOf(hass, h.entity) != null && pts.length) pts.push([hist.end, pts[pts.length - 1][1]]);
+    if (freshNumber(hass, h.entity) != null && pts.length) pts.push([hist.end, pts[pts.length - 1][1]]);
     return { h, pts };
   });
   const values = [];

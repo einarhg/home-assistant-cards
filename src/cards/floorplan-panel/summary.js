@@ -1,6 +1,7 @@
 // The header's words: things that need a look (alerts), and one line about what matters right now.
 // Also the bathroom's humidity, for the shower steam.
 
+import { outsideReading } from '../../shared/outside.js';
 import { numberOf, stateOf } from '../../shared/ha.js';
 import { WASHER, readWasher, secondsLeft, timeLeft } from '../../shared/washer.js';
 import { weatherName } from '../../shared/weather.js';
@@ -18,6 +19,9 @@ export function alerts(hass, c) {
   const on = (id) => id && stateOf(hass, id) === 'on';
   if (on(c.smoke)) out.push({ sev: 3, t: 'Smoke detected', more: c.smoke });
   if (on(c.door)) out.push({ sev: 2, t: 'Front door open', more: c.door });
+  if (c.smoke && !['on', 'off'].includes(stateOf(hass, c.smoke))) out.push({ sev: 2, t: 'Smoke detector offline', more: c.smoke });
+  if (c.door && !['on', 'off'].includes(stateOf(hass, c.door))) out.push({ sev: 2, t: 'Door sensor offline', more: c.door });
+  if (c.outside_temp && outsideReading(hass, c).fallback) out.push({ sev: 2, t: 'Balcony temperature not reporting', more: c.outside_temp });
   c.rooms.forEach((r, ri) => {
     const s = r.climate && hass.states[r.climate];
     if (!s) return;
@@ -97,9 +101,8 @@ export function summaryLine(hass, c, x) {
   };
   const wx = hass.states[c.weather];
   const wa = (wx && wx.attributes) || {};
-  let ot = num(c.outside_temp);
-  if (ot == null && Number.isFinite(wa.temperature)) ot = wa.temperature;
-  const outside = ot != null ? `${Math.round(ot) === 0 ? 0 : Math.round(ot)}°` : '';
+  const { temp: ot, fallback } = outsideReading(hass, c);
+  const outside = ot != null ? `${Math.round(ot) === 0 ? 0 : Math.round(ot)}°${fallback ? ' forecast' : ''}` : '';
   const say = (text) => ({ text, outside });
   const at = (t) => {
     try {

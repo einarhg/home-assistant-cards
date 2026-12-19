@@ -119,29 +119,26 @@ class VacuumPanel extends BaseCard {
         this.vacuumControl.run('go', { button: d.e });
         break;
       case 'locate':
-        this.call('button', 'press', { entity_id: c.locate });
-        this.toast('Robot is saying hello');
+        this.report(this.call('button', 'press', { entity_id: c.locate }), 'Robot is saying hello');
         break;
       case 'press': // dock jobs
-        this.call('button', 'press', { entity_id: d.e });
-        this.toast((d.n || 'Done') + ' ✓');
+        this.report(this.call('button', 'press', { entity_id: d.e }), (d.n || 'Done') + ' ✓');
         break;
       case 'opt':
         this.pending.set(d.e, d.v);
-        this.call('select', 'select_option', { entity_id: d.e, option: d.v });
+        this.pending.track(this, d.e, this.call('select', 'select_option', { entity_id: d.e, option: d.v }));
         this.redraw();
         break;
       case 'tog': {
         const on = stateOf(this.hass, d.e) === 'on';
         this.pending.set(d.e, on ? 'off' : 'on');
-        this.call('switch', on ? 'turn_off' : 'turn_on', { entity_id: d.e });
+        this.pending.track(this, d.e, this.call('switch', on ? 'turn_off' : 'turn_on', { entity_id: d.e }));
         this.redraw();
         break;
       }
       case 'reset':
         if (this.confirm.tap(d.e)) {
-          this._resetPart(d.e);
-          this.toast((d.n || 'Part') + ' reset to 100%');
+          this.report(this._resetPart(d.e), (d.n || 'Part') + ' reset requested');
         }
         this.redraw();
         break;
@@ -159,8 +156,8 @@ class VacuumPanel extends BaseCard {
   _resetPart(reset) {
     if (/^miot:/.test(reset)) {
       const [, siid, aiid] = reset.split(':');
-      this.call('xiaomi_miot', 'call_action', { entity_id: this.config.vacuum, siid: +siid, aiid: +aiid, params: [] });
-    } else this.call('button', 'press', { entity_id: reset });
+      return this.call('xiaomi_miot', 'call_action', { entity_id: this.config.vacuum, siid: +siid, aiid: +aiid, params: [] });
+    } else return this.call('button', 'press', { entity_id: reset });
   }
 
   _mapUrl() {

@@ -118,7 +118,7 @@ export class MusicPart {
   }
 
   /** A popup button: close, or move the music to a speaker. */
-  action(m) {
+  async action(m) {
     const k = m.getAttribute('data-mu');
     const h = this.card.hass;
     const P = this.player();
@@ -131,7 +131,7 @@ export class MusicPart {
       if (e === P) return;
       const st = (h.states[P] || {}).state;
       if (st === 'playing' || st === 'paused') {
-        this.card.call('music_assistant', 'transfer_queue', { entity_id: e, source_player: P, auto_play: st === 'playing' });
+        if (!(await this.card.call('music_assistant', 'transfer_queue', { entity_id: e, source_player: P, auto_play: st === 'playing' }))) return;
         this.card.toast(`Moving the music to ${(h.states[e].attributes || {}).friendly_name || e}`);
       }
       this.pending = { id: e, until: Date.now() + 15000 };

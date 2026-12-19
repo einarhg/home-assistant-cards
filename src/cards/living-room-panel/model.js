@@ -1,7 +1,8 @@
 // Reads HA states into what the two pages show. No HTML here.
 
+import { outsideReading } from '../../shared/outside.js';
 import { readThermostat } from '../../shared/dial.js';
-import { attrOf, numberOf, stateObj, stateOf, stateText } from '../../shared/ha.js';
+import { attrOf, stateObj, stateOf, stateText } from '../../shared/ha.js';
 import { roomReadings } from '../../shared/house.js';
 import { brightnessPct, lightColor, lightRgb } from '../../shared/lights.js';
 import { readPlayer } from '../../shared/music.js';
@@ -17,8 +18,8 @@ import { weatherIcon } from '../../shared/weather.js';
  */
 function chips(hass, c) {
   const out = [];
-  const outside = numberOf(hass, c.outside_temp);
-  out.push({ icon: weatherIcon(stateOf(hass, c.weather)), text: `${outside == null ? '–' : Math.round(outside)}°`, cls: '', act: null });
+  const { temp: outside, fallback } = outsideReading(hass, c);
+  out.push({ icon: weatherIcon(stateOf(hass, c.weather)), text: `${outside == null ? '–' : Math.round(outside)}°${fallback && outside != null ? ' forecast' : ''}`, cls: fallback ? 'warn' : '', act: null });
 
   const w = readWasher(hass, { ...WASHER, op: c.washer });
   const left = timeLeft(secondsLeft(hass, c.washer_remaining));
@@ -40,6 +41,8 @@ function chips(hass, c) {
   else if (lock === 'locked') out.push({ icon: 'mdi:lock', text: 'Door locked', cls: '', act: tapLock });
   else if (lock === 'locking' || lock === 'unlocking') out.push({ icon: 'mdi:lock-clock', text: lock === 'locking' ? 'Locking…' : 'Unlocking…', cls: 'live', act: null });
   else if (lock === 'jammed') out.push({ icon: 'mdi:lock-alert', text: 'Lock jammed', cls: 'warn', act: tapLock });
+  else out.push({ icon: 'mdi:lock-alert', text: 'Lock offline', cls: 'warn', act: null });
+  if (c.smoke && !['on', 'off'].includes(stateOf(hass, c.smoke))) out.push({ icon: 'mdi:smoke-detector-alert', text: 'Smoke detector offline', cls: 'warn', act: null });
 
   const player = stateObj(hass, c.player);
   const toMusic = { act: 'nav', path: 'music' };

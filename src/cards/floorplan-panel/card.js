@@ -11,8 +11,10 @@
 //   music-part.js    the player taps and the music popup
 //   laundry-part.js  the laundry popup
 
+import { outsideReading } from '../../shared/outside.js';
 import { BaseCard } from '../../shared/base-card.js';
 import { attrOf, isMissing, stateObj, stateOf } from '../../shared/ha.js';
+import { playerSignature } from '../../shared/music.js';
 import { roomReadings } from '../../shared/house.js';
 import { findLightGroup } from '../../shared/lights.js';
 import { skyGradient, skyPhase } from '../../shared/sky.js';
@@ -72,12 +74,17 @@ export class HomeMap extends BaseCard {
   connectedCallback() {
     if (!this._resizer) this._resizer = new ResizeObserver(() => this._fitPlan());
     this._resizer.observe(this);
-    this._clockTimer = setInterval(() => this.header.drawClock(), 1e4);
+    if (this.map.shower.deadline != null && this.hass) this.refresh();
+    this._clockTimer = setInterval(() => {
+      this.header.drawClock();
+      if (this.hass && !this.sheet.dragging) this.update(this.hass);
+    }, 1e4);
   }
 
   disconnectedCallback() {
     if (this._resizer) this._resizer.disconnect();
     clearInterval(this._clockTimer);
+    clearTimeout(this.map.showerTimer);
     if (this._forecastStop) this._forecastStop();
     this._forecastStop = null;
     this.music.closeLibrary();
@@ -140,7 +147,7 @@ export class HomeMap extends BaseCard {
       const a = st.attributes || {};
       return `${st.state}~${a.brightness}~${a.rgb_color}~${a.current_temperature}~${a.current_humidity}~${a.temperature}~${a.hvac_action}~${a.current_position}~${a.elevation}~${a.media_title}~${a.shuffle}`;
     });
-    parts.push(this.room, this.portrait);
+    parts.push(this.room, this.portrait, JSON.stringify(outsideReading(hass, this.config)), playerSignature(hass, this.music.player()));
     return parts.join('|');
   }
 
@@ -219,8 +226,7 @@ export class HomeMap extends BaseCard {
     const act = el.getAttribute('data-act');
     const c = this.config;
     if (act === 'night') {
-      this.call('script', 'turn_on', { entity_id: c.goodnight });
-      this.toast('Goodnight');
+      this.report(this.call('script', 'turn_on', { entity_id: c.goodnight }), 'Goodnight');
     } else if (act === 'spk') this.call('media_player', 'media_play_pause', { entity_id: c.player });
     else if (act === 'wclose') this.laundry.open(false);
     else this.sheet.action(el);

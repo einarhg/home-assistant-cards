@@ -61,6 +61,7 @@ export class ShowerSteam {
    * (none) or 0.1–1.
    */
   update(here, rest, t, now = t) {
+    this.deadline = null;
     if (here == null || rest == null) {
       this.on = false;
       return 0;
@@ -71,7 +72,11 @@ export class ShowerSteam {
     const rising = rise >= JUMP;
     const falling = fall >= JUMP;
     if (this.on) {
-      if (falling && Math.max(now, t) - since >= FALL_WAIT) {
+      if (falling) this.deadline = since + FALL_WAIT;
+      if (falling && Math.max(now, t) >= this.deadline) {
+        this.deadline = null;
+        // Only a rise after this fall can start a new shower.
+        this.samples = [[t, here]];
         this.on = false;
         this.fell = true;
       } else if (over < END_OVER && !rising) this.on = false;
@@ -82,6 +87,7 @@ export class ShowerSteam {
         this.fell = false;
       }
     }
+    if (!this.on) this.deadline = null;
     return this.on ? Math.max(0.1, clamp((over - START_OVER) / (FULL_OVER - START_OVER), 0, 1)) : 0;
   }
 }

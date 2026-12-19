@@ -12,6 +12,7 @@
 // It uses BaseCard for clicks on data-a controls, service calls and the toast, but draws
 // section by section instead of redrawing the whole card.
 
+import { freshNumber, outsideReading } from '../../shared/outside.js';
 import { BaseCard, defineCard } from '../../shared/base-card.js';
 import { ConfirmTap } from '../../shared/confirm-tap.js';
 import { ThermostatTargets, dragDial } from '../../shared/dial.js';
@@ -225,7 +226,7 @@ class OverviewPanel extends BaseCard {
           lightsOn(hass),
           stateOf(hass, c.person),
           stateOf(hass, c.weather),
-          stateOf(hass, c.outside_temp),
+          JSON.stringify(outsideReading(hass, c)),
           attrOf(hass, c.weather, 'humidity'),
           stateOf(hass, c.lock),
           armed,
@@ -282,14 +283,14 @@ class OverviewPanel extends BaseCard {
           stateOf(hass, c.weather),
           attrOf(hass, c.weather, 'temperature'),
           attrOf(hass, c.weather, 'wind_speed'),
-          stateOf(hass, c.outside_temp),
+          JSON.stringify(outsideReading(hass, c)),
           stateOf(hass, c.outside_hum),
           JSON.stringify(this.forecast),
         ].join('|');
       case 'health':
         return JSON.stringify(readHealth(hass)) + stateOf(hass, c.lock) + stateOf(hass, c.smoke);
       case 'history':
-        return this.historyVersion + '|' + c.history.map((h) => stateOf(hass, h.entity)).join(',');
+        return this.historyVersion + '|' + c.history.map((h) => freshNumber(hass, h.entity)).join(',');
       default:
         return '';
     }
@@ -346,18 +347,15 @@ class OverviewPanel extends BaseCard {
         this.call('light', 'toggle', { entity_id: d.e });
         break;
       case 'lock':
-        this.call('lock', 'lock', { entity_id: c.lock });
-        this.toast('Locking…');
+        this.report(this.call('lock', 'lock', { entity_id: c.lock }), 'Locking…');
         break;
       case 'unlock':
         this._disarm();
-        this.call('lock', 'unlock', { entity_id: c.lock });
-        this.toast('Unlocking…');
+        this.report(this.call('lock', 'unlock', { entity_id: c.lock }), 'Unlocking…');
         break;
       case 'script':
         this._disarm();
-        this.call('script', 'turn_on', { entity_id: d.e });
-        this.toast((d.n || 'Done') + ' ✓');
+        this.report(this.call('script', 'turn_on', { entity_id: d.e }), (d.n || 'Done') + ' ✓');
         break;
       case 'tstep':
         this.targets.step(d.e, Number(d.d));
@@ -369,12 +367,10 @@ class OverviewPanel extends BaseCard {
         navigate(d.p);
         break;
       case 'guest':
-        this.call('input_boolean', 'toggle', { entity_id: c.guest });
-        this.toast('Guest mode switched');
+        this.report(this.call('input_boolean', 'toggle', { entity_id: c.guest }), 'Guest mode switched');
         break;
       case 'emptied':
-        this.call('input_boolean', 'turn_off', { entity_id: c.laundry });
-        this.toast('Marked as emptied');
+        this.report(this.call('input_boolean', 'turn_off', { entity_id: c.laundry }), 'Marked as emptied');
         break;
       case 'wpower':
         this.call('switch', 'toggle', { entity_id: c.washer.power_switch });
@@ -413,7 +409,7 @@ class OverviewPanel extends BaseCard {
         /* nothing focused */
       }
       this.options.set(el.dataset.sel, el.value);
-      this.call('select', 'select_option', { entity_id: el.dataset.sel, option: el.value });
+      this.options.track(this, el.dataset.sel, this.call('select', 'select_option', { entity_id: el.dataset.sel, option: el.value }));
     }
     // A new program: the washer loads its settings a moment later, so show "Updating…" meanwhile.
     if (el.dataset && c && c.washer && el.dataset.sel === c.washer.program) {
@@ -467,7 +463,7 @@ class OverviewPanel extends BaseCard {
     if (s && s.state !== 'unavailable' && optionsOf(hass, p.id).indexOf(p.v) > -1) {
       this.waitingPick = null;
       this.options.set(p.id, p.v);
-      this.call('select', 'select_option', { entity_id: p.id, option: p.v });
+      this.options.track(this, p.id, this.call('select', 'select_option', { entity_id: p.id, option: p.v }));
     }
   }
 

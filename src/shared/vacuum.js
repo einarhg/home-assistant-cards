@@ -65,24 +65,32 @@ export class VacuumControl {
   toggle(area) {
     const { config: c, hass } = this.card;
     const home = isCleaning(hass, c.vacuum, c.vacuum_status ?? c.status);
-    this.run(home ? 'home' : 'go', { area });
+    return this.run(home ? 'home' : 'go', { area });
   }
 
-  run(action, { area, room, button } = {}) {
+  async run(action, { area, room, button } = {}) {
     const card = this.card;
     const entity_id = card.config.vacuum;
     const [service, label] = commands[action];
-    if (button) card.call('button', 'press', { entity_id: button });
-    else if (room != null) card.call('xiaomi_miot', 'call_action', { entity_id, siid: 2, aiid: 16, params: [String(room)] });
-    else if (area && service === 'start') card.call('vacuum', service, {}, { area_id: area });
-    else card.call('vacuum', service, { entity_id });
+    let request;
+    if (button) request = card.call('button', 'press', { entity_id: button });
+    else if (room != null) request = card.call('xiaomi_miot', 'call_action', { entity_id, siid: 2, aiid: 16, params: [String(room)] });
+    else if (area && service === 'start') request = card.call('vacuum', service, {}, { area_id: area });
+    else request = card.call('vacuum', service, { entity_id });
     this.busy = label;
     clearTimeout(this.timer);
-    this.timer = setTimeout(() => {
+    const timer = this.timer = setTimeout(() => {
       this.busy = '';
       if (card.isConnected) card.redraw();
     }, 6000);
     card.redraw();
+    const accepted = await request;
+    if (!accepted && timer === this.timer) {
+      clearTimeout(timer);
+      this.busy = '';
+      if (card.isConnected) card.redraw();
+    }
+    return accepted;
   }
 }
 
