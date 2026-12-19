@@ -33,23 +33,17 @@
 // Needs Chromium for Playwright: npx playwright install chromium
 
 import { chromium } from 'playwright';
-import type { Browser, Page } from 'playwright';
+import type { Browser } from 'playwright';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { behaviors } from './behavior.mjs';
+import { behaviors } from './behavior.mts';
 import { buildHarness } from './harness-bundle.mts';
 import type { Fixture, Scenario } from './fixture-types.mts';
 import type { ClickOptions } from './harness.ts';
 
-interface Behavior {
-  scenario: string;
-  name: string;
-  check(page: Page): Promise<void>;
-}
-const checks: Readonly<Record<string, Behavior[] | undefined>> = behaviors;
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ORIGIN = 'http://cards.test';
@@ -151,7 +145,7 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
   }
 
   // Each check gets a fresh card. Updating snapshots never changes these assertions.
-  for (const { scenario, name, check } of checks[card] || []) {
+  for (const { scenario, name, check } of behaviors[card] || []) {
     const sc = fixture.scenarios.find((s) => s.name === scenario);
     try {
       if (!sc) throw new Error('missing fixture');
@@ -217,9 +211,9 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
 }
 
 const available = readdirSync(join(HERE, 'fixtures')).filter((f) => f.endsWith('.mts')).map((f) => f.slice(0, -4));
-if (!available.length) throw new Error('No card fixtures found');
-const cards = named.length ? named : behaviorOnly ? Object.keys(checks) : available;
-for (const name of Object.keys(checks)) {
+if (available.length !== 6) throw new Error(`Expected six card fixtures, found ${available.length}`);
+const cards = named.length ? named : behaviorOnly ? Object.keys(behaviors) : available;
+for (const name of Object.keys(behaviors)) {
   if (!available.includes(name)) throw new Error(`No fixture for ${name}`);
 }
 const browser = await chromium.launch();

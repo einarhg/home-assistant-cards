@@ -1,38 +1,57 @@
 // floorplan-panel-card: the Home Map. This file holds the card itself: its life (config, hass, timers),
 // when to redraw, fitting the plan to the screen, and placing popups.
-// actions.js routes taps. The parts share one PlanModel per update.
+// actions.ts routes taps. The parts share one PlanModel per update.
 //
-//   map-part.js      the floor plan: building it, lights, rooms, badges, TV, speaker
-//   glow-part.js     light on the floor from lamps, sun and moon
-//   robot-part.js    the robot vacuum's dot and track
-//   header-part.js   the top bar: clock, summary, chips
-//   side-part.js     the side panel (music, weather, vacuum, lights)
-//   sheet-part.js    the room sheet and its buttons
-//   music-part.js    the player taps and the music popup
-//   laundry-part.js  the laundry popup
+//   map-part.ts      the floor plan: building it, lights, rooms, badges, TV, speaker
+//   glow-part.ts     light on the floor from lamps, sun and moon
+//   robot-part.ts    the robot vacuum's dot and track
+//   header-part.ts   the top bar: clock, summary, chips
+//   side-part.ts     the side panel (music, weather, vacuum, lights)
+//   sheet-part.ts    the room sheet and its buttons
+//   music-part.ts    the player taps and the music popup
+//   laundry-part.ts  the laundry popup
 
-import { wireActions } from './actions.js';
-import { PlanModel } from './model.js';
+import { wireActions } from './actions.ts';
+import { PlanModel } from './model.ts';
+import type { MapHass } from './model.ts';
 import { BaseCard } from '../../shared/base-card.ts';
 import { attrOf, stateOf } from '../../shared/ha.ts';
 import { skyGradient, skyPhase } from '../../shared/sky.ts';
 import { VacuumControl } from '../../shared/vacuum.ts';
 import { ForecastFeed } from '../../shared/weather.ts';
 import { DEFAULTS } from './config.ts';
+import type { MapConfig, MapFixture } from './config.ts';
 import { VIEW } from './geometry.ts';
-import { GlowPart } from './glow-part.js';
-import { HeaderPart } from './header-part.js';
-import { LaundryPart } from './laundry-part.js';
-import { MapPart } from './map-part.js';
-import { MusicPart } from './music-part.js';
-import { pageHtml } from './page.js';
-import { RobotPart } from './robot-part.js';
-import { SheetPart } from './sheet-part.js';
-import { SidePart } from './side-part.js';
+import { GlowPart } from './glow-part.ts';
+import { HeaderPart } from './header-part.ts';
+import { LaundryPart } from './laundry-part.ts';
+import { MapPart } from './map-part.ts';
+import { MusicPart } from './music-part.ts';
+import { pageHtml } from './page.ts';
+import { RobotPart } from './robot-part.ts';
+import { SheetPart } from './sheet-part.ts';
+import { SidePart } from './side-part.ts';
 import { CSS } from './styles.ts';
 
-export class HomeMap extends BaseCard {
+export class HomeMap extends BaseCard<MapConfig, MapHass> {
   vacuumControl = new VacuumControl(this);
+
+  declare _built: boolean;
+  declare _wired: boolean | undefined;
+  declare room: number | null;
+  declare portrait: boolean | null;
+  declare model: PlanModel;
+  declare map: MapPart;
+  declare feed: ForecastFeed;
+  declare glow: GlowPart;
+  declare robot: RobotPart;
+  declare header: HeaderPart;
+  declare side: SidePart;
+  declare sheet: SheetPart;
+  declare music: MusicPart;
+  declare laundry: LaundryPart;
+  declare _resizer: ResizeObserver | undefined;
+  declare _clockTimer: ReturnType<typeof setInterval> | undefined;
 
   constructor() {
     super();
@@ -55,7 +74,7 @@ export class HomeMap extends BaseCard {
 
   static defaults = DEFAULTS;
 
-  setConfig(config) {
+  setConfig(config?: Partial<MapConfig> | null) {
     this._built = false;
     this.resetData();
     if (this.music.isOpen) this.music.open(false);
@@ -88,8 +107,8 @@ export class HomeMap extends BaseCard {
     if (this._resizer) this._resizer.disconnect();
     clearInterval(this._clockTimer);
     this.resetData();
-    clearInterval(this.header.timer);
-    clearInterval(this.side.progressTimer);
+    clearInterval(this.header.timer ?? undefined);
+    clearInterval(this.side.progressTimer ?? undefined);
     this.header.timer = this.side.progressTimer = null;
   }
 
@@ -101,7 +120,7 @@ export class HomeMap extends BaseCard {
     if (this.laundry.panel) this.laundry.open(false);
   }
 
-  shouldUpdate(hass) {
+  shouldUpdate(hass: MapHass | undefined) {
     this.model = new PlanModel(hass, this.config, this.portrait, this.room);
     this.laundry.setHass(hass);
     this.music.setHass(hass);
@@ -116,7 +135,7 @@ export class HomeMap extends BaseCard {
   }
 
   /** Opens room `ri`'s sheet; null closes it. */
-  showRoom(ri) {
+  showRoom(ri: number | null) {
     this.room = ri;
     this.refresh();
   }
@@ -138,7 +157,7 @@ export class HomeMap extends BaseCard {
   }
 
   /** Sizes the plan to the stage; rebuilds it when the screen turns between landscape and portrait. */
-  _fitPlan(force) {
+  _fitPlan(force?: boolean) {
     const sr = this.shadowRoot;
     const stage = sr.getElementById('stage');
     const plan = sr.getElementById('plan');
@@ -179,7 +198,8 @@ export class HomeMap extends BaseCard {
     const h = this._hass;
     const c = this.config;
     if (!sr.getElementById('over')) return;
-    sr.getElementById('bg').style.background = skyGradient(skyPhase(attrOf(h, c.sun, 'elevation')));
+    const background = sr.getElementById('bg');
+    if (background) background.style.background = skyGradient(skyPhase(attrOf(h, c.sun, 'elevation')));
     this.header.drawClock();
     sr.host.classList.toggle('alarmon', stateOf(h, c.smoke) === 'on');
     this.glow.setLamps(this.map.draw(this.model));
@@ -195,7 +215,7 @@ export class HomeMap extends BaseCard {
     this.sheet.draw();
   }
 
-  toggleFixture(fixture) {
+  toggleFixture(fixture: MapFixture) {
     const q = this.model.fixtureState(fixture);
     if (q.na) this.toast(`${fixture.name} is offline`);
     else this.call('light', q.on ? 'turn_off' : 'turn_on', { entity_id: this.model.lightTarget(fixture) });
@@ -209,7 +229,7 @@ export class HomeMap extends BaseCard {
     return this.feed.data.daily || [];
   }
 
-  setText(id, text) {
+  setText(id: string, text: string) {
     const el = this.shadowRoot.getElementById(id);
     if (el && el.textContent !== text) el.textContent = text;
   }
@@ -223,7 +243,7 @@ export class HomeMap extends BaseCard {
     return { top: Math.max(0, Math.round(t - r.top)), h: Math.max(220, Math.round(b - t)) };
   }
 
-  placePopup(pop) {
+  placePopup(pop: HTMLElement) {
     if (this.portrait) {
       const v = this.visibleBox();
       Object.assign(pop.style, { top: `${v.top}px`, bottom: 'auto', height: `${v.h}px` });

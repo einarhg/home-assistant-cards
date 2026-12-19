@@ -3,10 +3,14 @@
 
 import { areaName, isMissing, stateOf, stateText } from '../../shared/ha.ts';
 import { DOWNSTAIRS } from './config.ts';
-import { alerts, houseHour, summaryLine } from './summary.js';
+import { alerts, houseHour, summaryLine } from './summary.ts';
+import type { HomeMap } from './card.ts';
 
 export class HeaderPart {
-  constructor(card) {
+  declare card: HomeMap;
+  declare timer: ReturnType<typeof setInterval> | null;
+
+  constructor(card: HomeMap) {
     this.card = card;
     this.timer = null; // turns the second line every 8 s
   }
@@ -19,7 +23,8 @@ export class HeaderPart {
     const now = new Date();
     try {
       el.textContent = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: tz });
-      sr.getElementById('date').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', month: 'long', day: 'numeric', timeZone: tz });
+      const date = sr.getElementById('date');
+      if (date) date.textContent = now.toLocaleDateString('en-GB', { weekday: 'long', month: 'long', day: 'numeric', timeZone: tz });
     } catch (e) {
       el.textContent = now.toTimeString().slice(0, 5);
     }
@@ -47,7 +52,7 @@ export class HeaderPart {
     const al = alerts(h, c);
     const lights = card.model.fixtures().filter((x) => card.model.fixtureState(x.f).on).length;
     const bad = new Set(al.filter((x) => x.room != null).map((x) => x.room));
-    const temps = [];
+    const temps: number[] = [];
     c.rooms.forEach((r, ri) => {
       if (r.outdoor || bad.has(ri)) return;
       const t = card.model.roomTemp(r).t;
@@ -55,7 +60,7 @@ export class HeaderPart {
     });
     const player = card.music.player();
     let music = '';
-    if (stateOf(h, player) === 'playing') {
+    if (player && stateOf(h, player) === 'playing') {
       const area = areaName(h, player);
       music = area ? `Music in the ${area.toLowerCase()}` : 'Music playing';
     }
@@ -75,7 +80,7 @@ export class HeaderPart {
     if (!this.timer)
       this.timer = setInterval(() => {
         if (!card.isConnected) {
-          clearInterval(this.timer);
+          clearInterval(this.timer ?? undefined);
           this.timer = null;
           return;
         }

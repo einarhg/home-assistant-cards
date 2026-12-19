@@ -1,4 +1,4 @@
-// Builds every card in src/cards/<name>/index.js into dist/<name>.js, all in one go, so the code they
+// Builds every card in src/cards/<name>/index.ts into dist/<name>.js, all in one go, so the code they
 // share goes into common files in dist/chunks/ that each card file imports. Every dashboard loads every
 // card file (HA's resources are global), and the browser loads a shared file once.
 // Those files are what goes into Home Assistant's /config/www/cards folder (the chunks into
@@ -19,17 +19,11 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 const profile = loadHome(selected);
 console.log('Building home profile', selected);
 const all = ['fancy-cards', 'floorplan-panel', 'lights-panel', 'living-room-panel', 'overview-panel', 'vacuum-panel'];
-const entries = new Map<string, string>();
-for (const dir of readdirSync('src/cards', { withFileTypes: true })) {
-  if (!dir.isDirectory()) continue;
-  const base = `src/cards/${dir.name}/index`;
-  const files = [`${base}.ts`, `${base}.js`].filter((file) => existsSync(file));
-  if (files.length > 1) throw new Error(`Duplicate card entry for ${dir.name}`);
-  const [entry] = files;
-  if (entry) entries.set(dir.name, entry);
-}
-if (entries.size !== all.length || !all.every((name) => entries.has(name))) {
-  throw new Error(`Expected card entries: ${all.join(', ')}. Found: ${[...entries.keys()].join(', ')}`);
+const entries = readdirSync('src/cards', { withFileTypes: true })
+  .filter((dir) => dir.isDirectory() && existsSync(`src/cards/${dir.name}/index.ts`))
+  .map(({ name }) => name);
+if (entries.length !== all.length || !all.every((name) => entries.includes(name))) {
+  throw new Error(`Expected card entries: ${all.join(', ')}. Found: ${entries.join(', ')}`);
 }
 const fixture = process.argv.includes('--fixture');
 if (fixture && !['example', 'studio'].includes(selected)) throw new Error('Expected a public test profile');
@@ -43,12 +37,12 @@ await build({
   plugins: [{
     name: 'home-profile',
     setup(builder) {
-      builder.onLoad({ filter: /[\\/]shared[\\/]profile\.(js|ts)$/ }, () => ({
+      builder.onLoad({ filter: /[\\/]shared[\\/]profile\.ts$/ }, () => ({
         contents: 'export const profile = ' + JSON.stringify(profile),
       }));
     },
   }],
-  entryPoints: Object.fromEntries(entries),
+  entryPoints: Object.fromEntries(all.map((name) => [name, `src/cards/${name}/index.ts`])),
   outdir,
   chunkNames: 'chunks/[name]-[hash]',
   splitting: true,

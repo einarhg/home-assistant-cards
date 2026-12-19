@@ -1,5 +1,9 @@
 // Snapshot of one HA update. Shared by the map, room sheet, header and side panel.
 import { attrOf, isMissing, stateOf } from '../../shared/ha.ts';
+import type { HassServices } from '../../shared/ha.ts';
+import type { HassWebSocket } from '../../shared/history.ts';
+import type { PlayerHass } from '../../shared/music/model.ts';
+import type { ForecastHass } from '../../shared/weather.ts';
 import { roomReadings } from '../../shared/house.ts';
 import { findLightGroup } from '../../shared/lights.ts';
 import { playerSignature } from '../../shared/music/model.ts';
@@ -7,11 +11,30 @@ import { outsideReading } from '../../shared/outside.ts';
 import { MOP_PHASE } from '../../shared/vacuum.ts';
 import { WASHER, readWasher, secondsLeft, timeLeft } from '../../shared/washer.ts';
 import { DOWNSTAIRS, HOT_TUB_POWER, VACUUM_ROOM } from './config.ts';
+import type { MapConfig, MapFixture, MapRoom } from './config.ts';
 import { fixtureState } from './light.ts';
 import { VIEW } from './geometry.ts';
 
+export interface MapHass extends PlayerHass, HassServices, HassWebSocket, ForecastHass {
+  locale?: { language?: string };
+  config?: { latitude?: number; longitude?: number };
+}
+
+export interface RoomFixture {
+  r: MapRoom;
+  ri: number;
+  f: MapFixture;
+  fi: number;
+  key: string;
+}
+
 export class PlanModel {
-  constructor(hass, config, portrait, room) {
+  declare hass: MapHass | undefined;
+  declare config: MapConfig;
+  declare portrait: boolean | null;
+  declare room: number | null;
+
+  constructor(hass: MapHass | undefined, config: MapConfig, portrait: boolean | null, room: number | null) {
     this.hass = hass;
     this.config = config;
     this.portrait = portrait;
@@ -20,7 +43,7 @@ export class PlanModel {
 
   // Keep all attributes of the entities in this plan. A changed coordinate or
   // sun azimuth matters even if the state string hasn't changed.
-  signature(speakers) {
+  signature(speakers: string[]) {
     const { config: c, hass, room } = this;
     const ids = new Set([MOP_PHASE, VACUUM_ROOM, c.downstairs || DOWNSTAIRS, c.hot_tub_power || HOT_TUB_POWER, ...speakers]);
     for (const value of Object.values(c)) {
@@ -32,14 +55,14 @@ export class PlanModel {
       for (const id of [r.temp, r.humidity, r.climate, ...(r.presence || [])]) if (id) ids.add(id);
       for (const f of r.fixtures || []) for (const id of f.ids) ids.add(id);
     }
-    const prefix = c.rooms[room]?.scenes;
-    if (prefix) for (const id of Object.keys(hass.states)) if (id.startsWith(`scene.${prefix}_`)) ids.add(id);
+    const prefix = room == null ? undefined : c.rooms[room]?.scenes;
+    if (prefix) for (const id of Object.keys(hass?.states ?? {})) if (id.startsWith(`scene.${prefix}_`)) ids.add(id);
     return JSON.stringify([
       room, this.portrait, outsideReading(hass, c), this.washerText(),
       c.rooms.filter((r) => r.outdoor).map((r) => this.roomTemp(r)),
       speakers.map((id) => playerSignature(hass, id)),
       Array.from(ids, (id) => {
-        const s = hass.states[id];
+        const s = id ? hass?.states?.[id] : undefined;
         return [id, s?.state, s?.attributes, s?.last_changed, s?.last_updated];
       }),
     ]);
@@ -47,37 +70,37 @@ export class PlanModel {
 
   /** Every light fixture: room r (index ri), fixture f (index fi), key "ri-fi". */
   fixtures() {
-    const all = [];
+    const all: RoomFixture[] = [];
     this.config.rooms.forEach((r, ri) => (r.fixtures || []).forEach((f, fi) => all.push({ r, ri, f, fi, key: `${ri}-${fi}` })));
     return all;
   }
 
-  fixtureByKey(key) {
+  fixtureByKey(key?: string | null) {
     return this.fixtures().find((x) => x.key === key);
   }
 
-  fixtureState(fixture) {
+  fixtureState(fixture: MapFixture) {
     return fixtureState(this.hass, fixture);
   }
 
   /** What to switch for a fixture: its light, or the light group with exactly its lights, else all its lights. */
-  lightTarget(fixture) {
+  lightTarget(fixture: Pick<MapFixture, 'ids'>) {
     if (fixture.ids.length === 1) return fixture.ids;
     const group = findLightGroup(this.hass, fixture.ids);
     return group ? [group] : fixture.ids;
   }
 
   /** A room's temperature t and humidity hu: from its sensors, else from its thermostat (null when none). */
-  roomTemp(room) {
+  roomTemp(room: MapRoom) {
     const { temp, humidity } = roomReadings(this.hass, room);
     return { t: temp, hu: humidity };
   }
 
-  heating(room) {
+  heating(room: MapRoom) {
     return !!room.climate && attrOf(this.hass, room.climate, 'hvac_action') === 'heating';
   }
 
-  occupied(room) {
+  occupied(room: MapRoom) {
     return (room.presence || []).some((id) => stateOf(this.hass, id) === 'on');
   }
 
@@ -102,13 +125,13 @@ export class PlanModel {
   }
 
   /** Plan x, y as [left, top] in % of the plan box (turned in portrait). */
-  planPercent(x, y) {
+  planPercent(x: number, y: number): [number, number] {
     const fx = (x - VIEW.x) / VIEW.w;
     const fy = (y - VIEW.y) / VIEW.h;
     return this.portrait ? [100 * fy, 100 * (1 - fx)] : [100 * fx, 100 * fy];
   }
 
-  planStyle(x, y) {
+  planStyle(x: number, y: number) {
     const p = this.planPercent(x, y);
     return `left:${p[0].toFixed(3)}%;top:${p[1].toFixed(3)}%`;
   }

@@ -1,5 +1,7 @@
 import { test } from 'node:test';
+import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
+import type { HassServices, HassState } from '../../src/shared/ha.ts';
 import { targetTemperature, ThermostatTargets } from '../../src/shared/dial.ts';
 import { profile } from '../../src/shared/profile.ts';
 import { roomReadings } from '../../src/shared/house.ts';
@@ -7,25 +9,27 @@ import { dragBrightness } from '../../src/shared/level-bar.ts';
 import { bindHold } from '../../src/shared/hold.ts';
 import { VacuumControl, isCleaning } from '../../src/shared/vacuum.ts';
 
-function setup(t) {
+function setup(t: TestContext) {
   t.mock.timers.enable({ apis: ['setTimeout'] });
-  const calls = [];
-  const states = {
-    a: { attributes: { temperature: 20, target_temp_step: 0.5 } },
-    b: { attributes: { temperature: 21, target_temp_step: 0.1 } },
-  };
+  const calls: Parameters<HassServices['callService']>[] = [];
+  const a = { state: 'heat', attributes: { temperature: 20, target_temp_step: 0.5 } };
+  const b = { state: 'heat', attributes: { temperature: 21, target_temp_step: 0.1 } };
+  const states: Record<string, HassState> = { a, b };
   const card = {
     hass: { states },
     config: { vacuum: 'robot', vacuum_status: 'status' },
     isConnected: true,
-    call: (...args) => calls.push(args),
+    async call(...args: Parameters<HassServices['callService']>) {
+      calls.push(args);
+      return true;
+    },
     redraw() {},
   };
-  return { card, states, calls, tick: (ms) => t.mock.timers.tick(ms) };
+  return { card, states, calls, a, tick: (ms: number) => t.mock.timers.tick(ms) };
 }
 
 test('rapid thermostat taps combine within each room and never cancel another room', (t) => {
-  const { card, calls, states, tick } = setup(t);
+  const { card, calls, a, tick } = setup(t);
   const targets = new ThermostatTargets(card);
   targets.step('a', 1);
   targets.step('a', 1);
@@ -35,7 +39,7 @@ test('rapid thermostat taps combine within each room and never cancel another ro
   assert.deepEqual(calls, [['climate', 'set_temperature', { entity_id: 'a', temperature: 21 }]]);
   tick(100);
   assert.deepEqual(calls[1], ['climate', 'set_temperature', { entity_id: 'b', temperature: 20.9 }]);
-  states.a.attributes.temperature = 21;
+  a.attributes.temperature = 21;
   assert.equal(targets.get('a'), null);
   assert.equal(targets.get('b'), 20.9);
   tick(5000);
@@ -68,8 +72,9 @@ test('dial and buttons respect the thermostat range and step', () => {
 
 test('temperature and humidity fall back independently, preserving real zeroes', () => {
   const room = profile.rooms.office;
+  assert.ok(room.climate && room.temp && room.humidity);
   const states = {
-    [room.climate]: { attributes: { current_temperature: 22, current_humidity: 42 } },
+    [room.climate]: { state: 'heat', attributes: { current_temperature: 22, current_humidity: 42 } },
     [room.temp]: { state: '0' },
     [room.humidity]: { state: 'unknown' },
   };
@@ -89,7 +94,7 @@ test('brightness previews during the drag, sends only on release, and cancels cl
     setAttribute() {},
     querySelector: () => null,
   });
-  const pointer = (type, clientX) => Object.assign(new Event(type), { pointerId: 1, clientX });
+  const pointer = (type: string, clientX: number) => Object.assign(new Event(type), { pointerId: 1, clientX });
   for (const x of [0, 1, 2, 67]) {
     dragBrightness(bar, pointer('pointerdown', 45), card, 'light.a');
     bar.dispatchEvent(pointer('pointermove', 50));
@@ -104,11 +109,15 @@ test('brightness previews during the drag, sends only on release, and cancels cl
 
 test('a hold or scroll consumes its click, a new tap still works', (t) => {
   const { tick } = setup(t);
-  const el = Object.assign(new EventTarget(), { closest: () => el, contains: (t) => t === el, isConnected: true });
-  const actions = [];
+  const el = Object.assign(new EventTarget(), {
+    closest: (): EventTarget => el,
+    contains: (target: Node | EventTarget | null) => target === el,
+    isConnected: true,
+  });
+  const actions: string[] = [];
   bindHold(el, '.tile', () => actions.push('hold'));
   el.addEventListener('click', () => actions.push('tap'));
-  const fire = (type, clientY = 0) => el.dispatchEvent(Object.assign(new Event(type), { clientX: 0, clientY, pointerId: 1, button: 0 }));
+  const fire = (type: string, clientY = 0) => el.dispatchEvent(Object.assign(new Event(type), { clientX: 0, clientY, pointerId: 1, button: 0 }));
   for (const action of ['hold', 'scroll', 'tap', 'cancel']) {
     fire('pointerdown');
     if (action === 'scroll') fire('pointermove', 15);

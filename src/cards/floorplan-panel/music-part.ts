@@ -4,10 +4,21 @@
 
 import { bindHold } from '../../shared/hold.ts';
 import { bindPlayer, musicAssistantPlayers, openLibrary, playerHtml, tickPlayers } from '../../shared/music.ts';
-import { POPUP_FRAME, speakersHtml } from './music-popup.js';
+import { POPUP_FRAME, speakersHtml } from './music-popup.ts';
+import { stateObj } from '../../shared/ha.ts';
+import type { HomeMap } from './card.ts';
+import type { MapHass } from './model.ts';
 
 export class MusicPart {
-  constructor(card) {
+  declare card: HomeMap;
+  declare library: ReturnType<typeof openLibrary> | null;
+  declare isOpen: boolean;
+  declare volumeDrag: boolean;
+  declare picked: string | null;
+  declare pending: { id: string; until: number } | null;
+  declare rendered: string | null | undefined;
+
+  constructor(card: HomeMap) {
     this.card = card;
     this.library = null; // the music library window, while it is open
     this.isOpen = false; // the popup
@@ -16,7 +27,7 @@ export class MusicPart {
     this.pending = null; // { id, until }: the speaker the music is moving to
   }
 
-  setHass(hass) {
+  setHass(hass: MapHass | undefined) {
     if (this.library) this.library.setHass(hass);
   }
 
@@ -26,7 +37,7 @@ export class MusicPart {
 
   /** The Music Assistant speakers. */
   speakers() {
-    return musicAssistantPlayers(this.card.hass);
+    return this.card.hass ? musicAssistantPlayers(this.card.hass) : [];
   }
 
   /** The player the popup controls: this speaker if it is playing, else whatever plays, else the one picked. */
@@ -34,7 +45,7 @@ export class MusicPart {
     const h = this.card.hass;
     const c = this.card.config;
     const players = this.speakers();
-    const is = (id, s) => h.states[id] && h.states[id].state === s;
+    const is = (id: string | undefined, s: string) => stateObj(h, id)?.state === s;
     if (is(c.player, 'playing')) return c.player;
     return players.find((id) => is(id, 'playing')) || (is(c.player, 'paused') ? c.player : players.find((id) => is(id, 'paused'))) || this.picked || c.player;
   }
@@ -58,7 +69,7 @@ export class MusicPart {
   }
 
   /** Opens (or closes) the popup. */
-  open(open) {
+  open(open: boolean) {
     const sr = this.card.shadowRoot;
     let pop = sr.getElementById('mpop');
     if (!pop) {
@@ -67,6 +78,7 @@ export class MusicPart {
       w.insertAdjacentHTML('afterend', POPUP_FRAME);
       pop = sr.getElementById('mpop');
     }
+    if (!pop) return;
     if (!open) {
       pop.classList.remove('open');
       this.isOpen = false;
@@ -74,7 +86,7 @@ export class MusicPart {
       return;
     }
     this.isOpen = true;
-    sr.getElementById('mu')._h = null;
+    this.rendered = null;
     pop.classList.add('open');
     this.card.placePopup(pop);
     this.draw();
@@ -87,19 +99,19 @@ export class MusicPart {
     const sr = this.card.shadowRoot;
     const P = this.player();
     const box = sr.getElementById('mu');
-    if (!box || !h.states[P]) return;
+    if (!box || !stateObj(h, P)) return;
     if (this.volumeDrag) return; // the volume slider is held: redraw when it is let go
     const pend = this.pending && Date.now() < this.pending.until ? this.pending.id : null;
     const html = playerHtml(h, P, { extra: `<div class="mu-row">${speakersHtml(h, this.speakers(), P, pend)}</div>` });
-    if (box._h !== html) {
-      box._h = html;
+    if (this.rendered !== html) {
+      this.rendered = html;
       box.innerHTML = html;
       tickPlayers(box, h);
     }
   }
 
   /** A popup button: close, or move the music to a speaker. */
-  async action(m) {
+  async action(m: Element) {
     const k = m.getAttribute('data-mu');
     const h = this.card.hass;
     const P = this.player();
@@ -109,11 +121,11 @@ export class MusicPart {
     }
     if (k === 'spk') {
       const e = m.getAttribute('data-ent');
-      if (e === P) return;
-      const st = (h.states[P] || {}).state;
+      if (!e || e === P) return;
+      const st = stateObj(h, P)?.state;
       if (st === 'playing' || st === 'paused') {
         if (!(await this.card.call('music_assistant', 'transfer_queue', { entity_id: e, source_player: P, auto_play: st === 'playing' }))) return;
-        this.card.toast(`Moving the music to ${(h.states[e].attributes || {}).friendly_name || e}`);
+        this.card.toast(`Moving the music to ${stateObj(h, e)?.attributes?.friendly_name || e}`);
       }
       this.pending = { id: e, until: Date.now() + 15000 };
       this.picked = e;

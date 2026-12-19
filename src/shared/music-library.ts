@@ -2,12 +2,15 @@
 // search, for one player (its `entity`). Tap to play now or add to the queue; playlists and albums open
 // their tracks. It sends "lr-close" when closed and "lr-played" a moment after something starts playing.
 // The Living Room panel shows it inside its music page; other cards open it over the page with
-// openLibrary() in music.js. Both define it first (defineMusicLibrary), so every card has it.
+// openLibrary() in music.ts. Both define it first (defineMusicLibrary), so every card has it.
 
 import { bindPressFeedback } from './press.ts';
 import { ICONS } from './music/icons.ts';
 import { boxSizingCss, controlResetCss, u } from './styles.ts';
 import { esc } from './text.ts';
+import type { HassServices } from './ha.ts';
+import type { HassWebSocket } from './history.ts';
+import type { PlayerHass } from './music/model.ts';
 
 /** The tabs: each a Music Assistant library folder, except search. */
 const TABS = [
@@ -16,10 +19,10 @@ const TABS = [
   { id: 'albums', name: 'Albums', icon: 'mdi:album' },
   { id: 'artists', name: 'Artists', icon: 'mdi:account-music' },
   { id: 'search', name: 'Search', icon: 'mdi:magnify' },
-];
+] as const;
 
 /** Icon for each kind of item (its media_class). */
-const CLASS_ICONS = {
+const CLASS_ICONS: Readonly<Record<string, string | undefined>> = {
   artist: 'mdi:account-music',
   album: 'mdi:album',
   track: 'mdi:music-note',
@@ -102,7 +105,69 @@ const CSS = [
   '.toast.err{background:#e5484d;color:#fff}',
 ].join('');
 
+export type MusicLibraryHass = PlayerHass & Partial<HassServices & HassWebSocket>;
+type Tab = typeof TABS[number]['id'];
+
+interface MediaItem {
+  title: string;
+  media_content_id: string;
+  media_content_type: string;
+  media_class?: string | null;
+  thumbnail?: string | null;
+  can_play?: boolean | null;
+  can_expand?: boolean | null;
+}
+interface Node {
+  id: string;
+  type: string;
+  title: string;
+  item?: MediaItem;
+  root?: true;
+}
+
+function fields(value: unknown): Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? Object.fromEntries(Object.entries(value))
+    : {};
+}
+
+function isMediaItem(value: unknown): value is MediaItem {
+  const item = fields(value);
+  return typeof item.title === 'string' && typeof item.media_content_id === 'string' &&
+    typeof item.media_content_type === 'string' &&
+    (item.media_class == null || typeof item.media_class === 'string') &&
+    (item.thumbnail == null || typeof item.thumbnail === 'string') &&
+    (item.can_play == null || typeof item.can_play === 'boolean') &&
+    (item.can_expand == null || typeof item.can_expand === 'boolean');
+}
+
+const mediaItems = (value: unknown) => Array.isArray(value) ? value.filter(isMediaItem) : [];
+const errorMessage = (error: unknown, fallback: string) => {
+  if (error instanceof Error) return error.message || fallback;
+  const message = fields(error).message;
+  return typeof message === 'string' && message ? message : fallback;
+};
+
 class MusicLibrary extends HTMLElement {
+  declare readonly shadowRoot: ShadowRoot;
+  declare entity: string;
+  declare _hass: MusicLibraryHass | undefined;
+  declare _tab: Tab;
+  declare _stack: Node[];
+  declare _cache: Record<string, MediaItem[] | undefined>;
+  declare _mode: 'replace' | 'add';
+  declare _q: string;
+  declare _res: MediaItem[] | null;
+  declare _items: MediaItem[] | null;
+  declare _limit: number;
+  declare _seq: number;
+  declare _loading: boolean;
+  declare _err: string;
+  declare _shown: MediaItem[];
+  declare _built: boolean;
+  declare _tt: ReturnType<typeof setTimeout> | undefined;
+  declare _qt: ReturnType<typeof setTimeout> | undefined;
+
   constructor() {
     super();
     this.attachShadow({ mode: 'open' });
@@ -121,15 +186,15 @@ class MusicLibrary extends HTMLElement {
     this._shown = []; // items on screen, by data-i
     this._built = false;
     this.shadowRoot.addEventListener('click', (ev) => {
-      const el = ev.target && ev.target.closest ? ev.target.closest('[data-a]') : null;
-      if (el) {
+      const el = ev.target instanceof Element ? ev.target.closest('[data-a]') : null;
+      if (el instanceof HTMLElement) {
         ev.stopPropagation();
         this._act(el.dataset);
       }
     });
   }
 
-  set hass(hass) {
+  set hass(hass: MusicLibraryHass | undefined) {
     this._hass = hass;
     this._start();
   }
@@ -150,23 +215,24 @@ class MusicLibrary extends HTMLElement {
     }
   }
 
-  _url(url) {
-    if (!url) return '';
-    url = String(url);
+  _url(value?: string | null) {
+    if (!value) return '';
+    const url = String(value);
     return url.charAt(0) === '/' && this._hass && this._hass.hassUrl ? this._hass.hassUrl(url) : url;
   }
 
-  _browse(id, type) {
+  async _browse(id: string, type: string) {
     const key = `${type}|${id}`;
-    if (this._cache[key]) return Promise.resolve(this._cache[key]);
-    return this._hass.callWS({ type: 'media_player/browse_media', entity_id: this.entity, media_content_id: id, media_content_type: type }).then((r) => {
-      this._cache[key] = r;
-      return r;
-    });
+    const cached = this._cache[key];
+    if (cached) return cached;
+    const result = await this._hass?.callWS?.({ type: 'media_player/browse_media', entity_id: this.entity, media_content_id: id, media_content_type: type });
+    const children = mediaItems(fields(result).children);
+    this._cache[key] = children;
+    return children;
   }
 
   /** The folder on screen: the last one opened, or the tab's. */
-  _node() {
+  _node(): Node {
     if (this._stack.length) return this._stack[this._stack.length - 1];
     const tab = TABS.find((t) => t.id === this._tab) || TABS[0];
     return { id: tab.id, type: 'music_assistant', title: tab.name, root: true };
@@ -188,16 +254,16 @@ class MusicLibrary extends HTMLElement {
     this._items = null;
     this._drawList();
     this._browse(node.id, node.type)
-      .then((r) => {
+      .then((items) => {
         if (seq !== this._seq) return;
         this._loading = false;
-        this._items = (r && r.children) || [];
+        this._items = items;
         this._drawList();
       })
-      .catch((e) => {
+      .catch((e: unknown) => {
         if (seq !== this._seq) return;
         this._loading = false;
-        this._err = (e && e.message) || 'Could not load the library';
+        this._err = errorMessage(e, 'Could not load the library');
         this._drawList();
       });
   }
@@ -215,49 +281,51 @@ class MusicLibrary extends HTMLElement {
     this._loading = true;
     this._err = '';
     this._drawList();
-    this._hass
-      .callWS({ type: 'call_service', domain: 'media_player', service: 'search_media', service_data: { search_query: q }, target: { entity_id: this.entity }, return_response: true })
+    Promise.resolve(this._hass?.callWS?.({
+      type: 'call_service', domain: 'media_player', service: 'search_media',
+      service_data: { search_query: q }, target: { entity_id: this.entity }, return_response: true,
+    }))
       .then((r) => {
         if (seq !== this._seq) return;
-        const resp = (r && r.response) || {};
-        const mine = resp[this.entity] || resp;
-        this._res = (mine && mine.result) || [];
+        const resp = fields(fields(r).response);
+        const mine = fields(resp[this.entity] || resp);
+        this._res = mediaItems(mine.result);
         this._loading = false;
         this._drawList();
       })
-      .catch((e) => {
+      .catch((e: unknown) => {
         if (seq !== this._seq) return;
         this._loading = false;
-        this._err = (e && e.message) || 'Search failed';
+        this._err = errorMessage(e, 'Search failed');
         this._drawList();
       });
   }
 
   /** What a tap on an item does: artists open, playable items play, folders open. */
-  _actOf(item) {
+  _actOf(item: MediaItem) {
     if (item.media_class === 'artist' && item.can_expand) return 'open';
     if (item.can_play) return 'play';
     return item.can_expand ? 'open' : 'none';
   }
 
   /** Plays (or queues) an item; `shuffle` true/false sets shuffle first. */
-  _play(item, shuffle) {
+  _play(item?: MediaItem | null, shuffle?: boolean) {
     const hass = this._hass;
-    if (!hass || !item) return;
+    if (!hass?.callService || !item) return;
     const mode = this._mode;
     const before = shuffle == null ? Promise.resolve() : Promise.resolve(hass.callService('media_player', 'shuffle_set', { entity_id: this.entity, shuffle: !!shuffle })).catch(() => {});
     before
       .then(() =>
-        hass.callService('media_player', 'play_media', { entity_id: this.entity, media_content_id: item.media_content_id, media_content_type: item.media_content_type, enqueue: mode }),
+        hass.callService?.('media_player', 'play_media', { entity_id: this.entity, media_content_id: item.media_content_id, media_content_type: item.media_content_type, enqueue: mode }),
       )
       .then(() => {
         this._toast((mode === 'add' ? 'Added to queue: ' : 'Playing ') + item.title);
         if (mode !== 'add') setTimeout(() => this.dispatchEvent(new CustomEvent('lr-played')), 700);
       })
-      .catch((e) => this._toast(`Could not play: ${(e && e.message) || 'error'}`, true));
+      .catch((e: unknown) => this._toast(`Could not play: ${errorMessage(e, 'error')}`, true));
   }
 
-  _act(d) {
+  _act(d: DOMStringMap) {
     const item = d.i != null ? this._shown[parseInt(d.i, 10)] : null;
     switch (d.a) {
       case 'close':
@@ -268,15 +336,18 @@ class MusicLibrary extends HTMLElement {
         this._draw();
         this._go();
         break;
-      case 'tab':
-        this._tab = d.t;
+      case 'tab': {
+        const tab = TABS.find(({ id }) => id === d.t);
+        if (!tab) break;
+        this._tab = tab.id;
         this._stack = [];
         this._draw();
         this._go();
         break;
+      }
       case 'mode':
         this._mode = d.m === 'add' ? 'add' : 'replace';
-        this.shadowRoot.querySelectorAll('.seg button').forEach((b) => b.classList.toggle('on', b.dataset.m === this._mode));
+        this.shadowRoot.querySelectorAll<HTMLButtonElement>('.seg button').forEach((b) => b.classList.toggle('on', b.dataset.m === this._mode));
         break;
       case 'play':
         this._play(item);
@@ -300,7 +371,7 @@ class MusicLibrary extends HTMLElement {
       case 'clear': {
         this._q = '';
         this._res = null;
-        const input = this.shadowRoot.querySelector('#q');
+        const input = this.shadowRoot.querySelector<HTMLInputElement>('#q');
         if (input) {
           input.value = '';
           input.focus();
@@ -313,7 +384,7 @@ class MusicLibrary extends HTMLElement {
     }
   }
 
-  _toast(text, error) {
+  _toast(text: string, error?: boolean) {
     const el = this.shadowRoot.querySelector('.toast');
     if (!el) return;
     el.textContent = text;
@@ -333,10 +404,10 @@ class MusicLibrary extends HTMLElement {
       ? `<div class="sbar"><ha-icon icon="mdi:magnify"></ha-icon><input id="q" type="text" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="Search songs, artists, playlists" value="${esc(this._q)}"/><button data-a="clear" aria-label="Clear"><ha-icon icon="mdi:close-circle"></ha-icon></button></div>`
       : '';
     this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="wrap"><div class="top"><button class="ib" data-a="${stack.length ? 'back' : 'close'}" aria-label="${stack.length ? 'Back' : 'Close'}"><ha-icon icon="${stack.length ? 'mdi:arrow-left' : 'mdi:close'}"></ha-icon></button><div class="ttl">${esc(title)}</div><div class="seg"><button data-a="mode" data-m="replace" class="${this._mode === 'replace' ? 'on' : ''}">Play now</button><button data-a="mode" data-m="add" class="${this._mode === 'add' ? 'on' : ''}">Add to queue</button></div></div><div class="tabs">${tabs}</div>${search}<div class="dh"></div><div class="list"></div><div class="toast"></div></div>`;
-    const input = this.shadowRoot.querySelector('#q');
+    const input = this.shadowRoot.querySelector<HTMLInputElement>('#q');
     if (input) {
       // keys typed here must not reach HA's own shortcuts
-      const keep = (ev) => ev.stopPropagation();
+      const keep = (ev: Event) => ev.stopPropagation();
       ['keyup', 'keypress'].forEach((type) => input.addEventListener(type, keep));
       input.addEventListener('keydown', (ev) => {
         ev.stopPropagation();
@@ -362,19 +433,19 @@ class MusicLibrary extends HTMLElement {
     }
   }
 
-  _thumb(item) {
+  _thumb(item: MediaItem) {
     const url = this._url(item.thumbnail);
-    return `<div class="th"><ha-icon icon="${CLASS_ICONS[item.media_class] || 'mdi:music'}"></ha-icon>${url ? `<img loading="lazy" src="${esc(url)}" alt=""/>` : ''}</div>`;
+    return `<div class="th"><ha-icon icon="${CLASS_ICONS[item.media_class ?? ''] || 'mdi:music'}"></ha-icon>${url ? `<img loading="lazy" src="${esc(url)}" alt=""/>` : ''}</div>`;
   }
 
-  _tile(item, i) {
+  _tile(item: MediaItem, i: number) {
     const act = this._actOf(item);
-    const tracks = act === 'play' && item.can_expand && ['playlist', 'album', 'podcast'].indexOf(item.media_class) > -1;
+    const tracks = act === 'play' && item.can_expand && ['playlist', 'album', 'podcast'].includes(item.media_class ?? '');
     return `<div class="tile ${item.media_class === 'artist' ? 'round' : ''}" data-a="${act}" data-i="${i}" role="button">${this._thumb(item)}<div class="tname">${esc(item.title)}</div>${tracks ? `<button class="more" data-a="open" data-i="${i}" aria-label="Show tracks"><ha-icon icon="mdi:format-list-bulleted"></ha-icon></button>` : ''}</div>`;
   }
 
   /** A track row; "Artist - Title" shows as the title with the artist below. */
-  _row(item, i) {
+  _row(item: MediaItem, i: number) {
     const act = this._actOf(item);
     const full = String(item.title || '');
     const cut = full.indexOf(' - ');
@@ -384,22 +455,23 @@ class MusicLibrary extends HTMLElement {
   }
 
   /** Items grouped by kind (tracks as rows, the rest as tiles), up to the current limit. */
-  _listHtml(items) {
+  _listHtml(items: MediaItem[]) {
     this._shown = [];
     const limit = this._limit;
     let count = 0;
     let html = '';
-    const groups = {};
-    const order = [];
+    const groups: Record<string, MediaItem[]> = {};
+    const order: string[] = [];
     items.forEach((item) => {
-      const kind = CLASS_ICONS[item.media_class] ? item.media_class : 'directory';
+      const type = item.media_class ?? '';
+      const kind = CLASS_ICONS[type] ? type : 'directory';
       if (!groups[kind]) {
         groups[kind] = [];
         order.push(kind);
       }
       groups[kind].push(item);
     });
-    const rank = (kind) => {
+    const rank = (kind: string) => {
       const i = GROUPS.findIndex((g) => g[0] === kind);
       return i > -1 ? i : 99;
     };
@@ -454,4 +526,10 @@ class MusicLibrary extends HTMLElement {
 /** Defines <lr-music-browser> (once). */
 export function defineMusicLibrary() {
   if (!customElements.get('lr-music-browser')) customElements.define('lr-music-browser', MusicLibrary);
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'lr-music-browser': MusicLibrary;
+  }
 }

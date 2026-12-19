@@ -6,6 +6,6 @@
     "module": "NodeNext",
     "types": ["node"]
   },
-  "include": ["*.mts", "*.mjs", "config/*.mts", "src/shared/profile.ts", "test/**/*.mts", "test/**/*.mjs"],
+  "include": ["*.mts", "config/*.mts", "src/shared/profile.ts", "test/**/*.mts"],
   "exclude": ["test/out"]
 }

@@ -10,7 +10,11 @@ import { WARM_RGB, brightnessPct, lightRgb } from '../../shared/lights.ts';
  * A fixture's state: na (all its lights unavailable), on, pct (brightness 1–100 of the brightest light),
  * rgb (colour of the first light that is on), and n of `of` lights on.
  */
-export function fixtureState(hass: HassStates | undefined, fixture: Pick<MapFixture, 'ids'>) {
+type FixtureState =
+  | { on: true; pct: number; rgb: number[]; n: number; of: number; na?: undefined }
+  | { on: false; pct: 0; rgb: number[]; na?: true };
+
+export function fixtureState(hass: HassStates | undefined, fixture: Pick<MapFixture, 'ids'>): FixtureState {
   const known = fixture.ids.filter((id) => stateObj(hass, id) && !isMissing(stateOf(hass, id)));
   const on = known.filter((id) => stateOf(hass, id) === 'on');
   if (!known.length) return { na: true, on: false, pct: 0, rgb: WARM_RGB };

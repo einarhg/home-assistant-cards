@@ -5,19 +5,30 @@ import { profile } from '../../shared/profile.ts';
 
 import { HistoryRequest } from '../../shared/history.ts';
 import { tempColor } from '../../shared/dial.ts';
-import { attrOf, isMissing, numberOf, stateOf, stateText } from '../../shared/ha.ts';
+import { attrOf, isMissing, numberOf, stateObj, stateOf, stateText } from '../../shared/ha.ts';
 import { oneDecimal } from '../../shared/num.ts';
 import { esc } from '../../shared/text.ts';
 import { OPEN_PLAN } from './config.ts';
+import type { MapRoom } from './config.ts';
 import { VIEW, points } from './geometry.ts';
-import { CELL, GRID } from './glow-part.js';
+import { CELL, GRID } from './glow-part.ts';
+import type { ActiveLamp } from './glow-part.ts';
+import type { MapHass, PlanModel } from './model.ts';
 import { DEFS, DOORS, FURNITURE, HOT_TUB, PRECIPITATION, RADIATOR_GLOW, SHOWER_STEAM, TV_LIGHT, WALLS, ripplesSvg } from './plan.ts';
 import { ShowerSteam, WINDOW } from './shower.ts';
-import { bathroomHumidity } from './summary.js';
+import { bathroomHumidity } from './summary.ts';
 import { vacuumJob } from './vacuum.ts';
 
 export class MapPart {
-  constructor(root, refresh) {
+  declare root: ShadowRoot;
+  declare refresh: () => void;
+  declare history: HistoryRequest;
+  declare shower: ShowerSteam;
+  declare showerTimer: ReturnType<typeof setTimeout> | undefined;
+  declare showerHistory: boolean;
+  ripples = new WeakMap<Element, number>();
+
+  constructor(root: ShadowRoot, refresh: () => void) {
     this.root = root;
     this.refresh = refresh;
     this.history = new HistoryRequest();
@@ -25,15 +36,16 @@ export class MapPart {
   }
 
   /** Builds the plan for the current orientation: the drawing, and on top of it chips, buttons and badges. */
-  build(model) {
+  build(model: PlanModel) {
     const sr = this.root;
     const planEl = sr.getElementById('plan');
+    if (!planEl) return;
     const c = model.config;
     const port = model.portrait;
     const badges = profile.plan.badges;
     const viewBox = port ? `0 0 ${VIEW.h} ${VIEW.w}` : `0 0 ${VIEW.w} ${VIEW.h}`;
     const turn = port ? `translate(0 ${VIEW.w}) rotate(-90) translate(${-VIEW.x} ${-VIEW.y})` : `translate(${-VIEW.x} ${-VIEW.y})`;
-    const isOpen = (r) => OPEN_PLAN.indexOf(r.id) > -1;
+    const isOpen = (r: MapRoom) => OPEN_PLAN.indexOf(r.id) > -1;
     sr.host.classList.toggle('isport', !!port);
     const fixtures = model.fixtures();
     let defs = `${DEFS}<clipPath id="cl-open">${c.rooms
@@ -46,7 +58,7 @@ export class MapPart {
     defs += `<clipPath id="cl-floor">${c.rooms.map((r) => `<polygon points="${points(r.poly)}"/>`).join('')}</clipPath>`;
     const floors = c.rooms.map((r, ri) => `<polygon class="floor" id="fl-${ri}" data-room="${ri}" points="${points(r.poly)}"/>`).join('');
     // light on the floor: two light map pictures, the new one fades in over the old one
-    const lightImage = (n) => `<image class="lm" id="lm${n}" x="${GRID.x}" y="${GRID.y}" width="${GRID.w * CELL}" height="${GRID.h * CELL}" preserveAspectRatio="none" opacity="0"/>`;
+    const lightImage = (n: number) => `<image class="lm" id="lm${n}" x="${GRID.x}" y="${GRID.y}" width="${GRID.w * CELL}" height="${GRID.h * CELL}" preserveAspectRatio="none" opacity="0"/>`;
     const glows = `<g class="glow" clip-path="url(#cl-floor)">${lightImage(0)}${lightImage(1)}</g>`;
     const strings = fixtures
       .filter((x) => x.f.string)
@@ -70,7 +82,7 @@ export class MapPart {
       `${WALLS}<g pointer-events="none">${doors}</g>${curtains}</g></svg>`;
 
     // On top of the plan: room chips, light buttons and badges.
-    const at = (x, y) => model.planStyle(x, y);
+    const at = (x: number, y: number) => model.planStyle(x, y);
     let over = '';
     c.rooms.forEach((r, ri) => {
       const small = !r.temp && !r.climate && !r.laundry;
@@ -91,7 +103,7 @@ export class MapPart {
   }
 
   /** Adds snow and rain on the balcony, and the speaker. */
-  addExtras(model) {
+  addExtras(model: PlanModel) {
     const sr = this.root;
     const g = sr.querySelector('svg.map > g');
     const over = sr.getElementById('over');
@@ -113,24 +125,24 @@ export class MapPart {
     this.showerHistory = false;
   }
 
-  loadShowerHistory(hass, id) {
-    if (this.showerHistory || !id || !hass.callWS) return;
+  loadShowerHistory(hass: MapHass | undefined, id?: string) {
+    if (this.showerHistory || !id || !hass?.callWS) return;
     this.showerHistory = true;
     this.history.load(hass, [id], WINDOW, ({ r, err }) => {
       if (err) this.showerHistory = false;
       const rows = r[id] || [];
-      for (const o of rows) this.shower.add(Math.floor(1000 * (o.lu ?? o.lc)), parseFloat(o.s));
+      for (const o of rows) this.shower.add(Math.floor(1000 * Number(o.lu ?? o.lc)), parseFloat(o.s ?? ''));
       if (rows.length) this.refresh();
     });
   }
 
-  draw(model) {
+  draw(model: PlanModel) {
     const sr = this.root;
     const h = model.hass;
     const c = model.config;
 
     // Lights: buttons, glow on the floor, light strings
-    const lamps = [];
+    const lamps: ActiveLamp[] = [];
     model.fixtures().forEach((x) => {
       const q = model.fixtureState(x.f);
       const rgb = q.rgb.join(',');
@@ -142,7 +154,7 @@ export class MapPart {
         btn.style.setProperty('--lc', rgb);
         btn.title = `${x.f.name}${q.on ? ` · ${q.pct}%` : ''}`;
       }
-      if (q.on && x.f.r) lamps.push({ key: x.key, f: x.f, pct: q.pct, rgb: q.rgb });
+      if (q.on && x.f.r) lamps.push({ key: x.key, f: { x: x.f.x, y: x.f.y, r: x.f.r }, pct: q.pct, rgb: q.rgb });
       const bulbs = sr.getElementById(`st${x.key}`);
       if (bulbs) {
         bulbs.style.display = x.f.hide_na && q.na ? 'none' : '';
@@ -196,12 +208,12 @@ export class MapPart {
     const lockBadge = sr.getElementById('b-lock');
     if (lockBadge) {
       lockBadge.className = 'bd ' + (lock === 'locked' ? 'good' : lock === 'jammed' ? 'bad' : isMissing(lock) ? '' : 'warn');
-      lockBadge.querySelector('ha-icon').setAttribute('icon', lock === 'locked' ? 'mdi:lock' : lock === 'jammed' ? 'mdi:lock-alert' : 'mdi:lock-open-variant');
+      lockBadge.querySelector('ha-icon')?.setAttribute('icon', lock === 'locked' ? 'mdi:lock' : lock === 'jammed' ? 'mdi:lock-alert' : 'mdi:lock-open-variant');
     }
     (c.curtains || []).forEach((id, ci) => {
       const el = sr.getElementById(`ct${ci}`);
       if (!el) return;
-      let pos = parseFloat(attrOf(h, id, 'current_position'));
+      let pos = parseFloat(String(attrOf(h, id, 'current_position')));
       if (!Number.isFinite(pos)) pos = stateOf(h, id) === 'closed' ? 0 : 100;
       const shut = 0.12 + 0.88 * (1 - pos / 100);
       const line = profile.plan.curtains[ci];
@@ -260,7 +272,7 @@ export class MapPart {
   }
 
   /** The TV and its light on the floor. */
-  drawTv(model) {
+  drawTv(model: PlanModel) {
     const sr = this.root;
     const tv = sr.querySelector('path.tv');
     const tvOn = (model.config.tv || []).some((id) => ['on', 'playing', 'paused', 'idle'].indexOf(stateOf(model.hass, id)) > -1);
@@ -270,7 +282,7 @@ export class MapPart {
   }
 
   /** One soft ripple when a room's motion or presence sensor turns on (timed from HA's last_changed). */
-  drawRipples(model) {
+  drawRipples(model: PlanModel) {
     const h = model.hass;
     const sr = this.root;
     const now = Date.now();
@@ -279,14 +291,14 @@ export class MapPart {
       if (!el) return;
       let T = 0;
       (r.presence || []).forEach((id) => {
-        const s = h.states[id];
+        const s = stateObj(h, id);
         if (s && s.state === 'on') {
-          const t = Date.parse(s.last_changed);
+          const t = Date.parse(s.last_changed || '');
           if (t > T) T = t;
         }
       });
-      if (!T || el._t === T) return;
-      el._t = T;
+      if (!T || this.ripples.get(el) === T) return;
+      this.ripples.set(el, T);
       if (Math.abs(now - T) > 1e4) return;
       el.classList.remove('go');
       el.getBoundingClientRect();
@@ -295,14 +307,14 @@ export class MapPart {
   }
 
   /** The speaker on the map (rings while it plays, what plays beside it) and snow or rain on the balcony. */
-  drawSpeakerAndWeather(model) {
+  drawSpeakerAndWeather(model: PlanModel) {
     const sr = this.root;
     const h = model.hass;
     const c = model.config;
     const spk = sr.getElementById('spk');
     if (spk) {
       const ps = stateOf(h, c.player);
-      const a = (h.states[c.player] || {}).attributes || {};
+      const a = stateObj(h, c.player)?.attributes || {};
       const playing = ps === 'playing';
       spk.classList.toggle('on', playing);
       spk.classList.toggle('paused', ps === 'paused');
@@ -312,7 +324,7 @@ export class MapPart {
         if (label.textContent !== text) label.textContent = text;
         label.style.display = text ? '' : 'none';
       }
-      spk.querySelector('ha-icon').setAttribute('icon', playing ? 'mdi:speaker-play' : 'mdi:speaker');
+      spk.querySelector('ha-icon')?.setAttribute('icon', playing ? 'mdi:speaker-play' : 'mdi:speaker');
     }
     const wxp = sr.getElementById('wxp');
     if (wxp) {

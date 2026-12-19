@@ -3,9 +3,12 @@
 import { bindHold } from '../../shared/hold.ts';
 import { attrOf, openMoreInfo, stateOf } from '../../shared/ha.ts';
 import { DOWNSTAIRS } from './config.ts';
-import { alerts } from './summary.js';
+import { alerts } from './summary.ts';
+import type { HomeMap } from './card.ts';
 
-export function wireActions(card) {
+type Control = HTMLElement | SVGElement;
+
+export function wireActions(card: HomeMap) {
   const root = card.shadowRoot;
   card.music.wire();
   card.side.wireLights();
@@ -20,11 +23,12 @@ export function wireActions(card) {
     if (fixture) openMoreInfo(card, card.model.lightTarget(fixture.f)[0]);
   });
   root.addEventListener('pointerdown', (ev) => {
+    if (!(ev instanceof PointerEvent) || !(ev.target instanceof Element)) return;
     const bar = ev.target.closest('[data-bar]');
-    if (bar && !ev.target.closest('[data-k]')) card.sheet.dragBar(ev, bar);
+    if (bar instanceof HTMLElement && !ev.target.closest('[data-k]')) card.sheet.dragBar(ev, bar);
   });
 
-  const actions = {
+  const actions: Record<string, (el: Control, value: string) => unknown> = {
     act(el) {
       switch (el.dataset.act) {
         case 'night':
@@ -52,44 +56,51 @@ export function wireActions(card) {
       const locked = stateOf(card.hass, id) === 'locked';
       card.report(card.call('lock', locked ? 'unlock' : 'lock', { entity_id: id }), locked ? 'Unlocking the front door' : 'Locking the front door');
     },
-    vac(el, value) {
+    vac(_el, value) {
       const home = value === 'home';
       card.report(card.vacuumControl.run(home ? 'home' : 'go'), home ? 'Vacuum going home' : 'Vacuum cleaning everywhere');
     },
-    fx(el, key) {
+    fx(_el, key) {
       const item = card.model.fixtureByKey(key);
       if (item) card.toggleFixture(item.f);
     },
-    cover(el, index) {
+    cover(_el, index) {
       const id = card.config.curtains[+index];
+      if (!id) return;
       const pos = attrOf(card.hass, id, 'current_position');
-      const open = pos != null ? pos > 50 : stateOf(card.hass, id) === 'open';
+      const open = pos != null ? Number(pos) > 50 : stateOf(card.hass, id) === 'open';
       card.report(card.call('cover', open ? 'close_cover' : 'open_cover', { entity_id: id }), open ? 'Closing curtain' : 'Opening curtain');
     },
-    toggle(el, id) {
+    toggle(_el, id) {
       const name = attrOf(card.hass, id, 'friendly_name') || id;
       card.report(card.call('switch', 'toggle', { entity_id: id }), `${name} ${stateOf(card.hass, id) === 'on' ? 'off' : 'on'}`);
     },
-    room(el, index) {
-      if (card.config.rooms[index].laundry) card.laundry.open(true);
+    room(_el, index) {
+      const room = card.config.rooms[Number(index)];
+      if (!room) return;
+      if (room.laundry) card.laundry.open(true);
       else card.showRoom(card.room === +index ? null : +index);
     },
     wash: () => card.laundry.open(true),
     mu: (el) => card.music.action(el),
     aoff: () => card.side.allOff(),
-    rl: (el, ri) => card.side.toggleRoom(+ri),
-    roff: (el, ri) => card.side.roomOff(+ri),
-    rfx: (el, key) => card.side.toggleFixture(...key.split(':').map(Number)),
+    rl: (_el, ri) => card.side.toggleRoom(+ri),
+    roff: (_el, ri) => card.side.roomOff(+ri),
+    rfx: (_el, key) => {
+      const [room, fixture] = key.split(':').map(Number);
+      card.side.toggleFixture(room, fixture);
+    },
   };
   const keys = Object.keys(actions);
   const selector = keys.map((key) => `[data-${key}]`).join(',');
   root.addEventListener('click', (ev) => {
+    if (!(ev.target instanceof Element)) return;
     if (ev.target.id === 'mpop') return card.music.open(false);
     if (ev.target.id === 'wpop') return card.laundry.open(false);
     const el = ev.target.closest(selector);
-    if (!el) return;
+    if (!(el instanceof HTMLElement || el instanceof SVGElement)) return;
     ev.stopPropagation();
     const key = keys.find((k) => el.hasAttribute('data-' + k));
-    actions[key](el, el.dataset[key]);
+    if (key) actions[key](el, el.dataset[key] ?? '');
   });
 }

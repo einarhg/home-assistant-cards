@@ -3,7 +3,9 @@
 
 import { esc } from '../../shared/text.ts';
 
-export const pageHtml = (c) =>
+import type { MapConfig } from './config.ts';
+
+export const pageHtml = (c: MapConfig) =>
   [
     '<div class="bg" id="bg"></div><div class="shade"></div><div class="alarm"></div>',
     '<div class="root" id="root">',

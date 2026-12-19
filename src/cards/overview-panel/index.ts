@@ -2,12 +2,12 @@
 // panel style. Each section (climate, rooms, laundry, …) redraws on its own when its data
 // changes, so a dial being dragged or an open list isn't reset by unrelated updates.
 //
-//   view.js      HTML of each section
-//   sections.js  section rendering and interaction locks
-//   model.js     lights on, home health
-//   styles.js    the page's CSS
-//   config.js    default entities
-//   index.js     this file: the card element, its sections, and what each control does
+//   view.ts      HTML of each section
+//   sections.ts  section rendering and interaction locks
+//   model.ts     lights on, home health
+//   styles.ts    the page's CSS
+//   config.ts    default entities
+//   index.ts     this file: the card element, its sections, and what each control does
 //
 // It uses BaseCard for clicks on data-a controls, service calls and the toast, but draws
 // section by section instead of redrawing the whole card.

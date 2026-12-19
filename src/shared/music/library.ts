@@ -1,25 +1,15 @@
-import { defineMusicLibrary } from '../music-library.js';
-import type { PlayerHass } from './model.ts';
-
-interface MusicLibraryElement extends HTMLElement {
-  entity: string;
-  hass: PlayerHass | undefined;
-}
-declare global {
-  interface HTMLElementTagNameMap {
-    'lr-music-browser': MusicLibraryElement;
-  }
-}
+import { defineMusicLibrary } from '../music-library.ts';
+import type { MusicLibraryHass } from '../music-library.ts';
 
 /**
- * Opens the music library window (<lr-music-browser>, src/shared/music-library.js) over the page,
+ * Opens the music library window (<lr-music-browser>, src/shared/music-library.ts) over the page,
  * for player `playerId`.
  * It closes on Escape, a tap outside it, its close button, or when something starts playing;
  * then `onClose` runs.
  * Returns { setHass(hass), close() }.
  */
 export function openLibrary(
-  card: { shadowRoot: ShadowRoot }, hass: PlayerHass | undefined,
+  card: { shadowRoot: ShadowRoot }, hass: MusicLibraryHass | undefined,
   playerId: string, onClose: () => void, { inline = false } = {},
 ) {
   defineMusicLibrary();
@@ -45,7 +35,7 @@ export function openLibrary(
   });
   (inline ? card.shadowRoot : document.body).appendChild(backdrop);
   browser.hass = hass;
-  return { setHass(h: PlayerHass | undefined) { browser.hass = h; }, close };
+  return { setHass(h: MusicLibraryHass | undefined) { browser.hass = h; }, close };
 }
 
 function wrap(browser: HTMLElement) {

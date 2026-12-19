@@ -75,7 +75,10 @@ export function levelBarHtml(o: LevelBarOptions) {
 }
 
 /** Where `clientX` is along the bar `el`, 0–1. */
-const fraction = (el: Pick<Element, 'getBoundingClientRect'>, clientX: number) => {
+interface LevelBounds {
+  getBoundingClientRect(): { left: number; width: number };
+}
+const fraction = (el: LevelBounds, clientX: number) => {
   const r = el.getBoundingClientRect();
   return r.width > 0 ? Math.max(0, Math.min(1, (clientX - r.left) / r.width)) : 0;
 };
@@ -97,11 +100,29 @@ interface DragOptions {
   onEnd?(value: number | null): void;
 }
 
-export function dragLevel(bar: HTMLElement, ev: PointerEvent, { lo = 0, hi = 100, step = 1, onMove, onEnd }: DragOptions = {}) {
+interface LevelBar extends LevelBounds, Pick<EventTarget, 'addEventListener' | 'removeEventListener'> {
+  style: Pick<CSSStyleDeclaration, 'setProperty'>;
+  classList: {
+    add(name: string): void;
+    remove(name: string): void;
+    toggle(name: string, force: boolean): void;
+  };
+  setPointerCapture?(id: number): void;
+  setAttribute(name: string, value: string): void;
+  querySelector(selector: string): Pick<Element, 'textContent'> | null;
+}
+interface LevelPointer extends Pick<PointerEvent, 'type' | 'pointerId' | 'clientX' | 'preventDefault'> {}
+
+function isLevelPointer(event: Event): event is Event & LevelPointer {
+  return 'pointerId' in event && typeof event.pointerId === 'number' &&
+    'clientX' in event && typeof event.clientX === 'number';
+}
+
+export function dragLevel(bar: LevelBar, ev: LevelPointer, { lo = 0, hi = 100, step = 1, onMove, onEnd }: DragOptions = {}) {
   const id = ev.pointerId;
-  const valueAt = (e: PointerEvent) => Math.min(hi, lo + Math.round((fraction(bar, e.clientX) * (hi - lo)) / step) * step);
+  const valueAt = (e: LevelPointer) => Math.min(hi, lo + Math.round((fraction(bar, e.clientX) * (hi - lo)) / step) * step);
   let value: number | null = null;
-  const show = (e: PointerEvent) => {
+  const show = (e: LevelPointer) => {
     const v = valueAt(e);
     if (v === value) return;
     value = v;
@@ -112,17 +133,17 @@ export function dragLevel(bar: HTMLElement, ev: PointerEvent, { lo = 0, hi = 100
   };
   bar.classList.add('drag');
   try {
-    bar.setPointerCapture(id);
+    bar.setPointerCapture?.(id);
   } catch (err) {
     /* the pointer is gone already */
   }
-  const move = (e: PointerEvent) => {
-    if (e.pointerId !== id) return;
+  const move = (e: Event) => {
+    if (!isLevelPointer(e) || e.pointerId !== id) return;
     show(e);
     e.preventDefault();
   };
-  const end = (e: PointerEvent) => {
-    if (e.pointerId !== id) return;
+  const end = (e: Event) => {
+    if (!isLevelPointer(e) || e.pointerId !== id) return;
     bar.removeEventListener('pointermove', move);
     bar.removeEventListener('pointerup', end);
     bar.removeEventListener('pointercancel', end);
@@ -153,7 +174,7 @@ interface BrightnessOptions {
 }
 
 export function dragBrightness(
-  bar: HTMLElement, ev: PointerEvent, card: BrightnessHost, target: LightTarget | undefined,
+  bar: LevelBar, ev: LevelPointer, card: BrightnessHost, target: LightTarget | undefined,
   { preview, finish }: BrightnessOptions = {},
 ) {
   ev.preventDefault();

@@ -1,5 +1,5 @@
 // The panel's parts as HTML: the header, a room card, and the adjust sheet for one light or group.
-// Taps are data-a attributes (index.js handles them).
+// Taps are data-a attributes (index.ts handles them).
 
 import { attrOf, stateObj, stateOf } from '../../shared/ha.ts';
 import type { HassStates } from '../../shared/ha.ts';

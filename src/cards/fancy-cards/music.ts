@@ -1,4 +1,4 @@
-// fancy-music-card: the shared music player (music.js) for the living room speaker. It sits on ordinary
+// fancy-music-card: the shared music player (music.ts) for the living room speaker. It sits on ordinary
 // dashboards whose theme and background are unknown, so its player is dark navy instead of glass
 // (the white text stays readable on a light theme).
 

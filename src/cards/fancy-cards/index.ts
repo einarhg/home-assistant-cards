@@ -1,12 +1,12 @@
 // fancy-cards.js: six small dashboard cards with animated pictures, one file each.
 //
-//   hero.js      fancy-hero-card      sky, weather, greeting and house chips
-//   washer.js    fancy-washer-card    animated washing machine with controls
-//   climate.js   fancy-climate-card   round thermostat dials
-//   rooms.js     fancy-rooms-card     room tiles with glowing bulbs
-//   vacuum.js    fancy-vacuum-card    robot vacuum: start, or stop and go home
-//   music.js     fancy-music-card     now playing, with the music library
-//   base.js      their base class and shared look
+//   hero.ts      fancy-hero-card      sky, weather, greeting and house chips
+//   washer.ts    fancy-washer-card    animated washing machine with controls
+//   climate.ts   fancy-climate-card   round thermostat dials
+//   rooms.ts     fancy-rooms-card     room tiles with glowing bulbs
+//   vacuum.ts    fancy-vacuum-card    robot vacuum: start, or stop and go home
+//   music.ts     fancy-music-card     now playing, with the music library
+//   base.ts      their base class and shared look
 //
 // None of them is on a dashboard right now (Dec 2026); they stay available in the card picker.
 

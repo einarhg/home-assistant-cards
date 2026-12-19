@@ -1,10 +1,10 @@
 // vacuum-panel-card: the robot vacuum page (dashboard "vacuum-map"), in the Living Room panel style.
 //
-//   model.js    reads the robot's state from HA
-//   view.js     turns it into HTML
-//   styles.js   the page's CSS
-//   config.js   default entities
-//   index.js    this file: the card element, and what each button does
+//   model.ts    reads the robot's state from HA
+//   view.ts     turns it into HTML
+//   styles.ts   the page's CSS
+//   config.ts   default entities
+//   index.ts    this file: the card element, and what each button does
 
 import { BaseCard, defineCard } from '../../shared/base-card.ts';
 import { ConfirmTap } from '../../shared/confirm-tap.ts';

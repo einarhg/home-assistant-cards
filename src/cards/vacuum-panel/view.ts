@@ -1,5 +1,5 @@
 // HTML for each part of the page. Pure functions: data in, HTML string out.
-// Buttons carry data-a="<action>" (handled in index.js) and data-e="<entity>" where needed.
+// Buttons carry data-a="<action>" (handled in index.ts) and data-e="<entity>" where needed.
 
 import { esc, humanize } from '../../shared/text.ts';
 import { skyGradient } from '../../shared/sky.ts';

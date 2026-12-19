@@ -2,11 +2,11 @@
 // A room card has a power button, brightness, its Hue scenes and a tile per light; the tune button (or
 // holding a tile) opens a sheet with brightness, warmth, colour and effect.
 //
-//   model.js     the rooms' lights and scenes; numbered lights of one kind become one tile
-//   view.js      header, room card and adjust sheet as HTML
-//   styles.js    the CSS
-//   config.js    rooms (from house.js), scene order and icons, colour and white buttons
-//   index.js     this file: the element, what each control does, redrawing
+//   model.ts     the rooms' lights and scenes; numbered lights of one kind become one tile
+//   view.ts      header, room card and adjust sheet as HTML
+//   styles.ts    the CSS
+//   config.ts    rooms (from house.js), scene order and icons, colour and white buttons
+//   index.ts     this file: the element, what each control does, redrawing
 //
 // Built on BaseCard (clicks on data-a, service calls, toast). Each part (header, each room, the sheet)
 // redraws on its own when what it shows changes, and nothing redraws while a slider is dragged.

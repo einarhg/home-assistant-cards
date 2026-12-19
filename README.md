@@ -53,11 +53,11 @@ card belongs in `src/shared/`.
 - Change household data in your private profile. See [config/README.md](config/README.md).
   The build validates it in `config/load.mts` and supplies it to the cards through `src/shared/profile.ts`.
   Use stable room IDs to join the plan and devices.
-- For map state and redraw dependencies, start in `floorplan-panel/model.js`. The renderer takes
-  a model and returns the active lamps. Route taps in `actions.js` and keep gestures with their controls.
-- Add Overview sections in `overview-panel/layout.js` and `sections.js`. Small sections compare
+- For map state and redraw dependencies, start in `floorplan-panel/model.ts`. The renderer takes
+  a model and returns the active lamps. Route taps in `actions.ts` and keep gestures with their controls.
+- Add Overview sections in `overview-panel/layout.ts` and `sections.ts`. Small sections compare
   rendered HTML. If a section uses a custom key, cover each display dependency in a behavior test.
-- Music hosts import `shared/music.js`. Inside `shared/music/`, import individual modules directly
+- Music hosts import `shared/music.ts`. Inside `shared/music/`, import individual modules directly
   to avoid circular dependencies. The map and Overview use the same `shared/laundry/` controller and
   view. The map's popup can run with the map bundle alone and its imported chunks.
 - Use one `HistoryRequest` per independent history stream and a `ForecastFeed` for weather.
@@ -72,9 +72,9 @@ toasts and what changed. The options are listed at the top of `test/run.mts`.
 
 Use Node 24 and the Chromium revision installed by Playwright. You can run each layer separately.
 
-- `node --test 'test/unit/*.test.mjs' 'test/unit/*.test.mts'` checks logic such as sensor expiry, command rollback and shower
+- `node --test 'test/unit/*.test.mts'` checks logic such as sensor expiry, command rollback and shower
   timing. The tests can advance the clock without waiting for real time to pass.
-- `npm run test:behavior` runs the checks in `test/behavior.mjs` against built cards with a fake HA.
+- `npm run test:behavior` runs the checks in `test/behavior.mts` against built cards with a fake HA.
   Each check starts with a fresh fixture. For example, the lock test checks both the displayed label
   and the exact service call from one click. The music test changes one attribute at a time on a
   mounted card. Snapshot updates cannot rewrite these assertions.

@@ -3,13 +3,13 @@
 // page: music  the speaker: cover art, controls, volume, and the music library window
 // Smoke covers everything in red.
 //
-//   model.js     reads HA into what each page shows
-//   view.js      the pages as HTML
-//   styles.js    the CSS
-//   config.js    default entities, thermostat modes
-//   index.js     this file: the element, taps, sliders, the dial, timers
+//   model.ts     reads HA into what each page shows
+//   view.ts      the pages as HTML
+//   styles.ts    the CSS
+//   config.ts    default entities, thermostat modes
+//   index.ts     this file: the element, taps, sliders, the dial, timers
 //
-// It shows the music library (<lr-music-browser>, src/shared/music-library.js) inside its music page;
+// It shows the music library (<lr-music-browser>, src/shared/music-library.ts) inside its music page;
 // other cards open it over the page with openLibrary(). The page is redrawn whole when what it shows changes; not while a slider or the
 // dial is being dragged.
 

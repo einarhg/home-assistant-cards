@@ -50,6 +50,9 @@ export const DEFAULTS = {
   })),
 };
 
-export type MapConfig = typeof DEFAULTS;
+export type MapConfig = Omit<typeof DEFAULTS, 'rooms'> & {
+  hot_tub_power?: string;
+  rooms: (typeof DEFAULTS.rooms[number] & { hum?: string })[];
+};
 export type MapRoom = MapConfig['rooms'][number];
 export type MapFixture = MapRoom['fixtures'][number];

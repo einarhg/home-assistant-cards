@@ -9,7 +9,7 @@ import type { readHealth } from './model.ts';
 
 type States = HassStates | undefined;
 // HTML for each section of the page. Pure functions: data in, HTML string out.
-// Controls carry data-a="<action>" (handled in index.js) and data-e="<entity>" where needed.
+// Controls carry data-a="<action>" (handled in index.ts) and data-e="<entity>" where needed.
 
 import { freshNumber, outsideReading } from '../../shared/outside.ts';
 import { attrOf, isMissing, numberOf, stateObj, stateOf } from '../../shared/ha.ts';

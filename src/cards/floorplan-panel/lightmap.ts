@@ -18,7 +18,7 @@ import { moonPosition } from './moon.ts';
 import { INNER, OUTER, RAIL, WINDOWS } from './plan.ts';
 
 export const CELL = profile.plan.cell;
-// The grid covers the view (VIEW in geometry.js). Cell centres sit on .5 so never exactly on a wall.
+// The grid covers the view (VIEW in geometry.ts). Cell centres sit on .5 so never exactly on a wall.
 export const GRID = { x: VIEW.x + .5, y: VIEW.y + .5, w: Math.ceil(VIEW.w / CELL), h: Math.ceil(VIEW.h / CELL) };
 const N = GRID.w * GRID.h;
 const BEND = 0.35; // share of lamp light that bends around corners

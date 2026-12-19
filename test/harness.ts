@@ -40,6 +40,8 @@ declare global {
     mount: typeof mount;
     labels(selector: string): string[];
     clickTest: typeof clickTest;
+    testCard: typeof testCard;
+    testElement: typeof testElement;
   }
   interface WindowEventMap {
     'hass-more-info': CustomEvent<{ entityId: string }>;
@@ -125,6 +127,25 @@ function isTestCard(card: HTMLElement): card is HTMLElement & {
 } {
   return 'setConfig' in card && typeof card.setConfig === 'function';
 }
+
+function testCard() {
+  const card = document.body.firstElementChild;
+  if (!(card instanceof HTMLElement) || !isTestCard(card) || !card.shadowRoot ||
+    !('config' in card) || typeof card.config !== 'object' || card.config === null) {
+    throw new Error('No configured test card');
+  }
+  if (!card.hass) throw new Error('No fake Home Assistant state on test card');
+  const config: Config = Object.fromEntries(Object.entries(card.config));
+  return { card, root: card.shadowRoot, config };
+}
+window.testCard = testCard;
+
+function testElement<T extends Element>(root: ParentNode, selector: string, kind: { new(): T }): T {
+  const element = root.querySelector(selector);
+  if (!(element instanceof kind)) throw new Error(`Missing ${selector}`);
+  return element;
+}
+window.testElement = testElement;
 
 async function mount(tag: string, config: Config, states: States, extra?: Extra, prep?: Prep[]) {
   document.body.innerHTML = '';

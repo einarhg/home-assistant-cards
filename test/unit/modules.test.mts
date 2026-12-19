@@ -1,24 +1,29 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DEFAULTS } from '../../src/cards/floorplan-panel/config.ts';
-import { PlanModel } from '../../src/cards/floorplan-panel/model.js';
-import { RobotPart } from '../../src/cards/floorplan-panel/robot-part.js';
+import { PlanModel } from '../../src/cards/floorplan-panel/model.ts';
+import { RobotPart } from '../../src/cards/floorplan-panel/robot-part.ts';
 import { roomItems } from '../../src/cards/lights-panel/model.ts';
 import { HistoryRequest } from '../../src/shared/history.ts';
 import { ForecastFeed } from '../../src/shared/weather.ts';
+import type { ForecastEntry, ForecastHass } from '../../src/shared/weather.ts';
+import type { HistoryResult } from '../../src/shared/history.ts';
+import type { Point } from '../../src/cards/floorplan-panel/geometry.ts';
+import type { HassState } from '../../src/shared/ha.ts';
 
-const state = (attributes) => ({ state: 'on', attributes });
+const state = (attributes: Record<string, unknown> = {}) => ({ state: 'on', attributes });
+const noServices = { callService() {}, callWS: async () => ({}) };
 
 test('the map and Lights stop targeting a group when its members change', () => {
   const ids = ['light.a', 'light.b'];
-  const hass = { states: {
+  const hass = { ...noServices, states: {
     'light.room': state({ entity_id: ids }),
     'light.a': state({ friendly_name: 'Lamp 1' }),
     'light.b': state({ friendly_name: 'Lamp 2' }),
     'light.pair': state({ entity_id: [...ids].reverse() }),
   } };
-  const target = () => new PlanModel(hass, DEFAULTS).lightTarget({ ids });
-  const tile = () => roomItems(hass, { name: 'Room', group: 'light.room' })[0].id;
+  const target = () => new PlanModel(hass, DEFAULTS, null, null).lightTarget({ ids });
+  const tile = () => roomItems(hass, { name: 'Room', group: 'light.room', scenes: 'room' })[0].id;
   // The room itself is also a valid map target only while it matches exactly.
   hass.states['light.room'].attributes.entity_id = [...ids, 'light.other'];
   assert.deepEqual(target(), ['light.pair']);
@@ -29,12 +34,13 @@ test('the map and Lights stop targeting a group when its members change', () => 
 });
 
 test('map invalidation includes attribute-only changes and ignores unrelated states', () => {
-  const hass = { states: {} };
-  const signature = () => new PlanModel(hass, DEFAULTS).signature([]);
+  const hass = { ...noServices, states: {} as Record<string, HassState> };
+  const signature = () => new PlanModel(hass, DEFAULTS, null, null).signature([]);
   const first = signature();
   hass.states['sensor.unrelated'] = state({ x: 1 });
   assert.equal(signature(), first);
   for (const [id, key] of [[DEFAULTS.sun, 'azimuth'], [DEFAULTS.charger_pos, 'x'], [DEFAULTS.vacuum_pos, 'y']]) {
+    assert.ok(id && key);
     hass.states[id] = state({ [key]: 1 });
     const before = signature();
     hass.states[id] = state({ [key]: 2 });
@@ -44,8 +50,8 @@ test('map invalidation includes attribute-only changes and ignores unrelated sta
 
 test('only the latest history request can publish, including after disposal', async () => {
   const request = new HistoryRequest();
-  const results = [];
-  const load = (p) => request.load({ callWS: () => p }, ['sensor.test'], 60000, ({ r }) => results.push(r));
+  const results: HistoryResult['r'][] = [];
+  const load = (p: Promise<unknown>) => request.load({ callWS: () => p }, ['sensor.test'], 60000, ({ r }) => results.push(r));
   const old = Promise.withResolvers();
   const pending = load(old.promise);
   const current = { 'sensor.test': [{ s: '21', lu: 2 }] };
@@ -59,14 +65,14 @@ test('only the latest history request can publish, including after disposal', as
 });
 
 test('a replaced forecast subscription ignores late events and releases late handles', async () => {
-  const events = [];
-  const stopped = [];
+  const events: (ForecastEntry[] | undefined)[] = [];
+  const stopped: string[] = [];
   const feed = new ForecastFeed(['daily'], () => events.push(feed.data.daily));
-  const hass = { states: { a: {}, b: {} }, connection: { subscribeMessage(send, { entity_id: id }) {
+  const hass: ForecastHass = { states: { a: state(), b: state() }, connection: { subscribeMessage(send, { entity_id: id }) {
     callbacks[id] = send;
-    return Promise.resolve(() => stopped.push(id));
+    return Promise.resolve(() => { stopped.push(id); });
   } } };
-  const callbacks = {};
+  const callbacks: Record<string, (msg: unknown) => void> = {};
   feed.connect(hass, 'a');
   feed.connect(hass, 'b');
   feed.connect(hass, 'b');
@@ -83,11 +89,17 @@ test('a replaced forecast subscription ignores late events and releases late han
 test('vacuum samples survive a pending track fetch without requesting history per move', async () => {
   let calls = 0;
   const deferred = Promise.withResolvers();
-  const robot = new RobotPart({ config: DEFAULTS, hass: { callWS() { calls++; return deferred.promise; } } });
-  let drawn;
+  const robot = new RobotPart({
+    config: DEFAULTS,
+    hass: { callWS() { calls++; return deferred.promise; } },
+    model: { planPercent: () => [0, 0] },
+    shadowRoot: { getElementById: () => null, querySelector: () => null },
+    portrait: false,
+  });
+  let drawn: Point | null | undefined;
   robot.drawTrack = (pt) => { drawn = pt; };
   for (const x of [1, 2]) {
-    robot.loadTrack({ last_updated: new Date(Date.now() - 10000 + x).toISOString(), attributes: { x, y: 10 } }, 0, 0, [x, 10]);
+    robot.loadTrack({ state: 'position', last_updated: new Date(Date.now() - 10000 + x).toISOString(), attributes: { x, y: 10 } }, 0, 0, [x, 10]);
   }
   deferred.resolve({});
   await deferred.promise;

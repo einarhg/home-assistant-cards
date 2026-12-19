@@ -1,31 +1,40 @@
 // Assertions against built cards in the local harness. No HA credentials or live services.
 import assert from 'node:assert/strict';
+import type { Page } from 'playwright';
+import type { States } from './harness.ts';
 
-function singleTap(selector, label, expected) {
+export interface Behavior {
+  scenario: string;
+  name: string;
+  check(page: Page): Promise<void>;
+}
+
+function singleTap(selector: string, label: string, expected: string): Behavior {
   return {
     name: `one tap on ${label} sends exactly one command`,
     scenario: 'morning-busy',
     async check(page) {
       const button = page.locator(selector);
       assert.equal(await button.count(), 1);
-      assert.ok((await button.textContent()).includes(label));
+      assert.ok((await button.textContent())?.includes(label));
       await button.click({ timeout: 3000 });
       assert.deepEqual(await page.evaluate(() => window.calls), [expected]);
     },
   };
 }
 
-export const behaviors = {
+export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   'overview-panel': [
     {
       name: 'press feedback is immediate, does not stack, and never sends a command on pointerdown',
       scenario: 'morning-busy',
       async check(page) {
         const result = await page.evaluate(() => {
-          const root = document.body.firstElementChild.shadowRoot;
-          const button = root.querySelector('.lockb');
-          const press = (el) => el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, isPrimary: true }));
-          const effects = (el) => el.getAnimations().filter((a) => a.effect.getKeyframes().some((k) => k.boxShadow));
+          const { root } = window.testCard();
+          const button = window.testElement(root, '.lockb', HTMLButtonElement);
+          const press = (el: Element) => el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, isPrimary: true }));
+          const effects = (el: Element) => el.getAnimations().filter((a) =>
+            a.effect instanceof KeyframeEffect && a.effect.getKeyframes().some((k) => k.boxShadow));
           const before = getComputedStyle(button).boxShadow;
           press(button);
           press(button);
@@ -42,10 +51,11 @@ export const behaviors = {
       scenario: 'morning-busy',
       async check(page) {
         await page.evaluate(() => {
-          const card = document.body.firstElementChild;
+          const { card, config } = window.testCard();
           const id = 'lock.replacement';
           const h = card.hass;
-          card.hass = { ...h, states: { ...h.states, [id]: h.states[card.config.lock] } };
+          if (typeof config.lock !== 'string') throw new Error('Missing lock config');
+          card.hass = { ...h, states: { ...h.states, [id]: h.states[config.lock] } };
           card.setConfig({ lock: id });
           card.remove();
           document.body.appendChild(card);
@@ -59,20 +69,23 @@ export const behaviors = {
       scenario: 'morning-busy',
       async check(page) {
         const [old, fresh] = await page.evaluate(() => {
-          const card = document.body.firstElementChild;
-          const id = card.config.outside_temp;
-          const weather = card.config.weather;
+          const { card, config, root } = window.testCard();
+          const id = config.outside_temp;
+          const weather = config.weather;
+          if (typeof id !== 'string' || typeof weather !== 'string') throw new Error('Missing outside sensor or weather config');
           const h = card.hass;
-          const report = (age) => {
+          const reportedWeather = h.states[weather];
+          if (!reportedWeather) throw new Error('Missing fake weather state');
+          const report = (age: number) => {
             const states = {
               ...h.states,
               [id]: { ...h.states[id], state: '-2', last_reported: new Date(Date.now() - age).toISOString() },
-              [weather]: { ...h.states[weather], attributes: { ...h.states[weather].attributes, temperature: 4 } },
+              [weather]: { ...reportedWeather, attributes: { ...reportedWeather.attributes, temperature: 4 } },
             };
             card.hass = { ...h, states };
             return {
-              panel: card.shadowRoot.querySelector('#s-weather .wnow').innerText,
-              legend: card.shadowRoot.querySelector(`#s-history [data-e="${id}"] b`).textContent,
+              panel: window.testElement(root, '#s-weather .wnow', HTMLElement).innerText,
+              legend: window.testElement(root, `#s-history [data-e="${id}"] b`, HTMLElement).textContent ?? '',
             };
           };
           return [report(7 * 3600000), report(0)];
@@ -92,14 +105,14 @@ export const behaviors = {
       scenario: 'morning-busy',
       async check(page) {
         const result = await page.evaluate(async () => {
-          const card = document.body.firstElementChild;
-          const root = card.shadowRoot;
+          const { card, root } = window.testCard();
           const visible = () => !!root.querySelector('.toast.on');
-          let reject;
-          card.hass.callService = () => new Promise((_, fail) => { reject = fail; });
-          root.querySelector('[data-e="script.demo_lights_out"]').click();
+          let reject: ((reason: Error) => void) | undefined;
+          card.hass.callService = () => new Promise<void>((_, fail) => { reject = fail; });
+          window.testElement(root, '[data-e="script.demo_lights_out"]', HTMLButtonElement).click();
           await Promise.resolve();
           const pending = visible();
+          if (!reject) throw new Error('Service was not called');
           reject(new Error('simulated service failure'));
           await new Promise(requestAnimationFrame);
           return [pending, visible()];
@@ -113,15 +126,16 @@ export const behaviors = {
       async check(page) {
         for (const state of [null, 'unknown', 'unavailable', 'jammed']) {
           const [security, health] = await page.evaluate((state) => {
-            const card = document.body.firstElementChild;
-            const states = {};
+            const { card, config, root } = window.testCard();
+            const states: States = {};
             if (state) {
-              for (const id of [card.config.lock, card.config.smoke, card.config.door]) {
-                states[id] = { state: state === 'jammed' && id !== card.config.lock ? 'unknown' : state, attributes: {} };
+              for (const id of [config.lock, config.smoke, config.door]) {
+                if (typeof id !== 'string') throw new Error('Missing security entity config');
+                states[id] = { state: state === 'jammed' && id !== config.lock ? 'unknown' : state, attributes: {} };
               }
             }
             card.hass = window.makeHass(states);
-            return ['#s-security', '#s-health'].map((s) => card.shadowRoot.querySelector(s).innerText);
+            return ['#s-security', '#s-health'].map((s) => window.testElement(root, s, HTMLElement).innerText);
           }, state);
           assert.doesNotMatch(security, /Closed|Clear|Tap to unlock/i);
           assert.match(security, /Offline\s*Front door/i);
@@ -139,12 +153,12 @@ export const behaviors = {
       scenario: 'alerts',
       async check(page) {
         await page.evaluate(() => {
-          const card = document.body.firstElementChild;
+          const { card, config, root } = window.testCard();
           card.remove();
-          card.setConfig(card.config);
+          card.setConfig(config);
           document.body.appendChild(card);
           window.events.length = 0;
-          card.shadowRoot.querySelector('[data-alert] ha-icon').click();
+          window.testElement(root, '[data-alert] ha-icon', HTMLElement).click();
         });
         assert.deepEqual(await page.evaluate(() => window.events), ['more-info binary_sensor.demo_smoke_detector_smoke']);
       },
@@ -169,23 +183,23 @@ export const behaviors = {
       scenario: 'music',
       async check(page) {
         const result = await page.evaluate(() => {
-          const card = document.body.firstElementChild;
-          const root = card.shadowRoot;
+          const { card, root } = window.testCard();
           const id = 'media_player.demo_lounge_audio';
-          const change = (patch) => {
+          const change = (patch: Record<string, unknown>) => {
             const h = card.hass;
             const s = h.states[id];
+            if (!s) throw new Error('Missing fake speaker state');
             card.hass = { ...h, states: { ...h.states, [id]: { ...s, attributes: { ...s.attributes, ...patch } } } };
           };
-          const popup = (selector) => root.querySelector('#mpop ' + selector);
+          const popup = (selector: string) => window.testElement(root, '#mpop ' + selector, HTMLElement);
           const before = popup('.pl-dur').textContent;
           change({ media_duration: 600 });
           const durationChanged = popup('.pl-dur').textContent !== before;
           change({ volume_level: 0.43 });
-          const volume = popup('.pl-v').value;
+          const volume = window.testElement(root, '#mpop .pl-v', HTMLInputElement).value;
           change({ media_artist: 'Test Artist' });
-          const artist = popup('.pl-s').textContent;
-          const shuffle = () => root.querySelector('#rc-mu .pl-sh');
+          const artist = popup('.pl-s').textContent ?? '';
+          const shuffle = () => window.testElement(root, '#rc-mu .pl-sh', HTMLButtonElement);
           shuffle().focus();
           shuffle().click();
           change({ shuffle: true });

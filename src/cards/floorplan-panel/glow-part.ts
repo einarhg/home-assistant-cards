@@ -1,14 +1,34 @@
-// The light on the floor: lamps and sun or moon added up into a small picture (lightmap.js) that fades in
+// The light on the floor: lamps and sun or moon added up into a small picture (lightmap.ts) that fades in
 // over the last one. Redrawn only when a lamp, its level or colour, or the sun changes.
 
 import { CELL, GRID, lampReach, lightGrid, paintLight, skyLight, sunlight } from './lightmap.ts';
+import type { LightGrid, SkyPixels } from './lightmap.ts';
+import type { HomeMap } from './card.ts';
+import { stateObj } from '../../shared/ha.ts';
 
 export { CELL, GRID };
 
+export interface ActiveLamp {
+  key: string;
+  f: { x: number; y: number; r: number };
+  pct: number;
+  rgb: number[];
+}
+
 export class GlowPart {
-  constructor(card) {
+  declare card: HomeMap;
+  declare grid: LightGrid | null;
+  declare sun: (SkyPixels & { key: string }) | null;
+  declare sunKey: string | null;
+  declare lamps: ActiveLamp[];
+  declare drawn: string | null;
+  declare front: number;
+  declare canvas: HTMLCanvasElement | null;
+  declare queued: boolean;
+
+  constructor(card: HomeMap) {
     this.card = card;
-    this.grid = null; // the plan as a light grid (lightmap.js)
+    this.grid = null; // the plan as a light grid (lightmap.ts)
     this.sun = null; // { key, rgb, a: light per cell } or null
     this.sunKey = null;
     this.lamps = []; // lamps that are on: { key, f, pct, rgb }
@@ -26,7 +46,7 @@ export class GlowPart {
   }
 
   /** The lamps that are on, read by the plan. */
-  setLamps(lamps) {
+  setLamps(lamps: ActiveLamp[]) {
     this.lamps = lamps;
     this.queue();
   }
@@ -36,13 +56,13 @@ export class GlowPart {
     const h = this.card.hass;
     const c = this.card.config;
     if (!this.grid) return;
-    const a = (h.states[c.sun] || {}).attributes || {};
+    const a = stateObj(h, c.sun)?.attributes || {};
     const sky = skyLight({
       azimuth: a.azimuth,
       elevation: a.elevation,
-      weather: (h.states[c.weather] || {}).state,
-      lat: h.config ? h.config.latitude : null,
-      lon: h.config ? h.config.longitude : null,
+      weather: stateObj(h, c.weather)?.state,
+      lat: h?.config?.latitude,
+      lon: h?.config?.longitude,
       now: Date.now(),
     });
     const key = sky ? sky.key : 'off';
@@ -77,6 +97,7 @@ export class GlowPart {
       this.canvas.height = GRID.h;
     }
     const ctx = this.canvas.getContext('2d');
+    if (!ctx) return;
     const img = ctx.createImageData(GRID.w, GRID.h);
     paintLight(
       g,
@@ -92,6 +113,7 @@ export class GlowPart {
     ctx.putImageData(img, 0, 0);
     this.front = this.front ? 0 : 1;
     const back = sr.getElementById(`lm${this.front}`);
+    if (!back) return;
     back.setAttribute('href', this.canvas.toDataURL());
     back.setAttribute('opacity', '1');
     front.setAttribute('opacity', '0');

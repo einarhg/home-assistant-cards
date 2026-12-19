@@ -5,10 +5,17 @@ import { ThermostatTargets } from '../../shared/dial.ts';
 import { openMoreInfo } from '../../shared/ha.ts';
 import { dragBrightness } from '../../shared/level-bar.ts';
 import { u } from '../../shared/styles.ts';
-import { sheetBodyHtml, sheetHeadHtml } from './sheet.js';
+import { sheetBodyHtml, sheetHeadHtml } from './sheet.ts';
+import type { HomeMap } from './card.ts';
 
 export class SheetPart {
-  constructor(card) {
+  declare card: HomeMap;
+  declare dragging: boolean;
+  declare targets: ThermostatTargets;
+  declare releaseTimer: ReturnType<typeof setTimeout> | undefined;
+  visibleBoxes = new WeakMap<HTMLElement, ReturnType<HomeMap['visibleBox']>>();
+
+  constructor(card: HomeMap) {
     this.card = card;
     this.dragging = false; // a brightness bar is being dragged: the card doesn't redraw
     this.targets = new ThermostatTargets(card);
@@ -19,21 +26,26 @@ export class SheetPart {
     const card = this.card;
     const sr = card.shadowRoot;
     const sheet = sr.getElementById('sheet');
+    if (!sheet) return;
     const side = !card.portrait;
-    const open = card.room != null;
+    const index = card.room;
+    const open = index != null;
     sheet.classList.toggle('open', open);
     if (side) Object.assign(sheet.style, { top: u(14.8), bottom: u(2.2), right: u(2.2), left: 'auto', width: u(50), height: 'auto', transform: open ? 'none' : 'translateX(110%)' });
     else Object.assign(sheet.style, { left: u(2.2), right: u(2.2), bottom: u(2.2), top: 'auto', width: 'auto', height: '58%', transform: open ? 'none' : 'translateY(110%)' });
     if (!side && open) {
       // phone: the lower part of what is on screen
-      if (!sheet._vb) sheet._vb = card.visibleBox();
-      Object.assign(sheet.style, { top: Math.round(sheet._vb.top + 0.4 * sheet._vb.h) + 'px', bottom: 'auto', height: Math.round(0.6 * sheet._vb.h - 10) + 'px' });
-    } else sheet._vb = null;
-    const room = open ? card.config.rooms[card.room] : null;
+      const box = this.visibleBoxes.get(sheet) ?? card.visibleBox();
+      this.visibleBoxes.set(sheet, box);
+      Object.assign(sheet.style, { top: Math.round(box.top + 0.4 * box.h) + 'px', bottom: 'auto', height: Math.round(0.6 * box.h - 10) + 'px' });
+    } else this.visibleBoxes.delete(sheet);
+    if (index == null) return;
+    const room = card.config.rooms[index];
     if (!room) return;
     const washer = card.model.washerText();
-    sr.getElementById('sh-head').innerHTML = sheetHeadHtml(room, { temp: card.model.roomTemp(room), washer, occupied: card.model.occupied(room) });
-    const body = sheetBodyHtml(card.hass, card.config, room, card.room, {
+    const heading = sr.getElementById('sh-head');
+    if (heading) heading.innerHTML = sheetHeadHtml(room, { temp: card.model.roomTemp(room), washer, occupied: card.model.occupied(room) });
+    const body = sheetBodyHtml(card.hass, card.config, room, index, {
       fixtureState: (f) => card.model.fixtureState(f),
       heating: card.model.heating(room),
       target: room.climate ? this.targets.get(room.climate) : null,
@@ -41,13 +53,14 @@ export class SheetPart {
       washer,
     });
     const bodyEl = sr.getElementById('sh-body');
+    if (!bodyEl) return;
     const scroll = bodyEl.scrollTop;
     bodyEl.innerHTML = body;
     bodyEl.scrollTop = scroll;
   }
 
   /** A data-act button in the sheet. */
-  action(el) {
+  action(el: HTMLElement | SVGElement) {
     const card = this.card;
     const act = el.getAttribute('data-act');
     const c = card.config;
@@ -55,7 +68,7 @@ export class SheetPart {
     if (act === 'cleanroom') {
       const id = el.getAttribute('data-id');
       const name = el.getAttribute('data-n');
-      card.report(card.vacuumControl.run('go', { room: id }), `Vacuum heading to ${name.toLowerCase()}`);
+      if (id && name) card.report(card.vacuumControl.run('go', { room: id }), `Vacuum heading to ${name.toLowerCase()}`);
       return;
     }
     if (act === 'vacreturn') {
@@ -72,7 +85,7 @@ export class SheetPart {
       return;
     }
     if (act === 'scene') {
-      card.report(card.call('scene', 'turn_on', { entity_id: el.getAttribute('data-e') }), el.textContent.trim());
+      card.report(card.call('scene', 'turn_on', { entity_id: el.getAttribute('data-e') }), el.textContent?.trim() ?? '');
       return;
     }
     if (act === 'temp' && room && room.climate) {
@@ -81,13 +94,13 @@ export class SheetPart {
     }
     if (act === 'mode' && room && room.climate) card.call('climate', 'set_hvac_mode', { entity_id: room.climate, hvac_mode: el.getAttribute('data-m') });
     else if (act === 'svc') {
-      const [domain, service] = el.getAttribute('data-s').split('.');
-      card.call(domain, service, { entity_id: el.getAttribute('data-e') });
-    } else if (act === 'more') openMoreInfo(card, el.getAttribute('data-e'));
+      const [domain, service] = el.getAttribute('data-s')?.split('.') ?? [];
+      if (domain && service) card.call(domain, service, { entity_id: el.getAttribute('data-e') });
+    } else if (act === 'more' && el.dataset.e) openMoreInfo(card, el.dataset.e);
   }
 
   /** Press or drag along a light's level bar; sets the light when let go (under 2 % = off). */
-  dragBar(ev, bar) {
+  dragBar(ev: PointerEvent, bar: HTMLElement) {
     const card = this.card;
     const x = card.model.fixtureByKey(bar.getAttribute('data-bar'));
     if (!x) return;

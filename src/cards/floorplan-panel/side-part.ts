@@ -6,10 +6,18 @@ import { bindHold } from '../../shared/hold.ts';
 import { stateOf } from '../../shared/ha.ts';
 import { dragBrightness } from '../../shared/level-bar.ts';
 import { playerHtml, tickPlayers } from '../../shared/music.ts';
-import { lightsCardHtml, vacuumCardHtml, weatherCardHtml } from './rail.js';
+import { lightsCardHtml, vacuumCardHtml, weatherCardHtml } from './rail.ts';
+import type { HomeMap } from './card.ts';
 
 export class SidePart {
-  constructor(card) {
+  declare card: HomeMap;
+  declare progressTimer: ReturnType<typeof setInterval> | null;
+  declare rowDragging: boolean;
+  declare rowLevel: { ri: number; p: number } | null;
+  declare rowLevelTimer: ReturnType<typeof setTimeout> | null;
+  rendered = new WeakMap<HTMLElement, string>();
+
+  constructor(card: HomeMap) {
     this.card = card;
     this.progressTimer = null; // moves the music progress every second
     this.rowDragging = false; // a room row is being dragged: don't redraw the Lights card
@@ -24,7 +32,7 @@ export class SidePart {
     if (!rail) return;
     const h = card.hass;
     const c = card.config;
-    const put = (id, html, grow) => {
+    const put = (id: string, html: string, grow = false) => {
       let el = sr.getElementById(id);
       if (!el) {
         el = document.createElement('div');
@@ -32,8 +40,8 @@ export class SidePart {
         el.className = grow ? 'card rc grow' : 'card rc';
         rail.appendChild(el);
       }
-      if (el._h !== html) {
-        el._h = html;
+      if (this.rendered.get(el) !== html) {
+        this.rendered.set(el, html);
         el.innerHTML = html;
       }
     };
@@ -44,7 +52,7 @@ export class SidePart {
     if (!this.progressTimer)
       this.progressTimer = setInterval(() => {
         if (!card.isConnected) {
-          clearInterval(this.progressTimer);
+          clearInterval(this.progressTimer ?? undefined);
           this.progressTimer = null;
           return;
         }
@@ -69,7 +77,8 @@ export class SidePart {
             this.rowDragging = false;
             if (p != null) this.showLevel(ri, p);
             else {
-              sr.getElementById('rc-li')._h = null;
+              const lights = sr.getElementById('rc-li');
+              if (lights) this.rendered.delete(lights);
               card.refresh();
             }
           },
@@ -81,7 +90,7 @@ export class SidePart {
   /** Every light on the map off. */
   allOff() {
     const card = this.card;
-    const ids = [];
+    const ids: string[] = [];
     card.model.fixtures().forEach((x) =>
       x.f.ids.forEach((id) => {
         if (stateOf(card.hass, id) === 'on') ids.push(id);
@@ -92,7 +101,7 @@ export class SidePart {
   }
 
   /** Room switch in the Lights card: anything on turns the room off, else every fixture on. */
-  toggleRoom(ri) {
+  toggleRoom(ri: number) {
     const card = this.card;
     const r = card.config.rooms[ri];
     if (!r) return;
@@ -101,17 +110,17 @@ export class SidePart {
     card.report(card.call('homeassistant', anyOn ? 'turn_off' : 'turn_on', { entity_id: ids }), `${r.name} lights ${anyOn ? 'off' : 'on'}`);
   }
 
-  roomLights(ri) {
+  roomLights(ri: number) {
     const card = this.card;
     const fx = (card.config.rooms[ri]?.fixtures || []).filter((f) => !card.model.fixtureState(f).na);
     const on = fx.filter((f) => card.model.fixtureState(f).on);
     return { anyOn: on.length > 0, ids: (on.length ? on : fx).flatMap((f) => card.model.lightTarget(f)) };
   }
 
-  showLevel(ri, p) {
+  showLevel(ri: number, p: number) {
     const card = this.card;
     this.rowLevel = { ri, p };
-    clearTimeout(this.rowLevelTimer);
+    clearTimeout(this.rowLevelTimer ?? undefined);
     this.rowLevelTimer = setTimeout(() => {
       this.rowLevel = null;
       card.refresh();
@@ -119,7 +128,7 @@ export class SidePart {
     card.refresh();
   }
 
-  toggleFixture(ri, fi) {
+  toggleFixture(ri: number, fi: number) {
     const card = this.card;
     const r = card.config.rooms[ri];
     const f = r && (r.fixtures || [])[fi];
@@ -130,11 +139,11 @@ export class SidePart {
   }
 
   /** "All off" in a room's Lights section: every fixture in the room. */
-  roomOff(ri) {
+  roomOff(ri: number) {
     const card = this.card;
     const r = card.config.rooms[ri];
     if (!r) return;
-    const ids = [];
+    const ids: string[] = [];
     (r.fixtures || []).forEach((f) => {
       if (!card.model.fixtureState(f).na) card.model.lightTarget(f).forEach((i) => ids.push(i));
     });

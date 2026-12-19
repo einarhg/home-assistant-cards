@@ -1,3 +1,7 @@
+import type { HassStates } from '../../shared/ha.ts';
+import type { MapConfig, MapFixture, MapRoom } from './config.ts';
+import type { Point } from './geometry.ts';
+import type { fixtureState } from './light.ts';
 // The room sheet as HTML: its head (name, temperature, someone here), and its sections (thermostat,
 // lights, cleaning, scenes, and the door, curtains, hot tub or washer for the rooms that have them).
 
@@ -9,21 +13,21 @@ import { cap, esc } from '../../shared/text.ts';
 import { inPolygon } from './geometry.ts';
 import { vacuumBusy } from '../../shared/vacuum.ts';
 
-const kv = (icon, label, right) => `<div class="kv"><div class="k"><ha-icon icon="${icon}"></ha-icon>${label}</div>${right}</div>`;
+const kv = (icon: string, label: string, right: string) => `<div class="kv"><div class="k"><ha-icon icon="${icon}"></ha-icon>${label}</div>${right}</div>`;
 
 /** The head. x: { temp: { t, hu }, washer (text), occupied } */
-export function sheetHeadHtml(room, x) {
+export function sheetHeadHtml(room: MapRoom, x: { temp: { t: number | null; hu: number | null }; washer: string; occupied: boolean }) {
   const nFx = (room.fixtures || []).length;
   const sub = x.temp.t != null ? `${oneDecimal(x.temp.t)}°${x.temp.hu != null ? ` · ${Math.round(x.temp.hu)}%` : ''}` : room.laundry ? esc(x.washer) : `${nFx} light${nFx === 1 ? '' : 's'}`;
   return `<ha-icon icon="${esc(room.icon)}"></ha-icon><div class="ttl">${esc(room.name)}<div class="sub">${sub}${x.occupied ? ' · someone here' : ''}</div></div><button class="x" data-act="close" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button>`;
 }
 
 /** "Clean this room": send the vacuum there, or home when it is cleaning there (its point is in the room). */
-function cleanSection(hass, c, room, vacuumPoint) {
+function cleanSection(hass: HassStates | undefined, c: MapConfig, room: MapRoom, vacuumPoint: Point | null | undefined) {
   const id = (c.vac_rooms || {})[room.id];
   if (id == null) return '';
-  const vs = hass.states[c.vacuum];
-  const ss = hass.states[c.vacuum_status];
+  const vs = stateObj(hass, c.vacuum);
+  const ss = stateObj(hass, c.vacuum_status);
   const busy = vacuumBusy(vs ? vs.state : '', ss ? String(ss.state) : '');
   const here = busy && !!vacuumPoint && inPolygon(vacuumPoint, room.poly);
   return `<div class="sec"><div class="h">Clean this room</div><div class="kv"><div class="k"><ha-icon icon="mdi:robot-vacuum"></ha-icon>${here ? 'Cleaning here now' : 'Vacuum this room'}</div><div class="btns"><button class="pill ${here ? 'on' : ''}" data-act="${here ? 'vacreturn' : 'cleanroom'}" data-id="${id}" data-n="${esc(room.name)}">${here ? 'Return' : 'Clean'}</button></div></div></div>`;
@@ -33,13 +37,20 @@ function cleanSection(hass, c, room, vacuumPoint) {
  * The sections. x: { fixtureState(f), heating (thermostat heating), target (one just set, or null),
  * vacuumPoint, washer (text) }
  */
-export function sheetBodyHtml(hass, c, room, ri, x) {
+export function sheetBodyHtml(hass: HassStates | undefined, c: MapConfig, room: MapRoom, ri: number, x: {
+  fixtureState(fixture: MapFixture): ReturnType<typeof fixtureState>;
+  heating: boolean;
+  target: number | null;
+  vacuumPoint?: Point | null;
+  washer: string;
+}) {
   let body = '';
   if (room.climate && stateObj(hass, room.climate)) {
-    const current = parseFloat(attrOf(hass, room.climate, 'current_temperature'));
-    const target = x.target != null ? x.target : parseFloat(attrOf(hass, room.climate, 'temperature'));
+    const current = parseFloat(String(attrOf(hass, room.climate, 'current_temperature')));
+    const target = x.target != null ? x.target : parseFloat(String(attrOf(hass, room.climate, 'temperature')));
     const mode = stateOf(hass, room.climate);
-    const modes = (attrOf(hass, room.climate, 'hvac_modes') || []).filter((m) => ['off', 'heat', 'auto'].indexOf(m) > -1);
+    const rawModes = attrOf(hass, room.climate, 'hvac_modes');
+    const modes = Array.isArray(rawModes) ? rawModes.filter((mode: unknown): mode is string => typeof mode === 'string' && ['off', 'heat', 'auto'].includes(mode)) : [];
     const modeButtons = modes.map((m) => `<button class="pill ${m === mode ? (m === 'heat' ? 'warn' : 'on') : ''}" data-act="mode" data-m="${esc(m)}">${esc(cap(m))}</button>`).join('');
     body += `<div class="sec"><div class="h">Climate</div><div class="clim ${x.heating ? 'heat' : ''}"><div><div class="big">${Number.isFinite(current) ? oneDecimal(current) : '–'}<small>°C</small></div><div class="st"><ha-icon icon="mdi:radiator"></ha-icon>${x.heating ? 'Heating' : mode === 'off' ? 'Off' : 'Idle'}</div></div><div></div><div class="tgt"><button class="rb" data-act="temp" data-d="-1" aria-label="Lower"><ha-icon icon="mdi:minus"></ha-icon></button><div class="val" id="tgt-v">${Number.isFinite(target) ? `${oneDecimal(target)}°` : '–'}</div><button class="rb" data-act="temp" data-d="1" aria-label="Higher"><ha-icon icon="mdi:plus"></ha-icon></button></div></div>${modes.length > 1 ? `<div class="btns" style="margin-top:${u(1.2)}">${modeButtons}</div>` : ''}</div>`;
   }
@@ -69,11 +80,11 @@ export function sheetBodyHtml(hass, c, room, ri, x) {
   body += cleanSection(hass, c, room, x.vacuumPoint);
   if (room.scenes) {
     const prefix = `scene.${room.scenes}_`;
-    const scenes = Object.keys(hass.states)
+    const scenes = Object.keys(hass?.states ?? {})
       .filter((id) => id.indexOf(prefix) === 0 && !/_off$/.test(id))
       .sort();
     if (scenes.length) {
-      const name = (id) => cap(id.slice(prefix.length).replace(/_[0-9]+$/, '').replace(/_/g, ' '));
+      const name = (id: string) => cap(id.slice(prefix.length).replace(/_[0-9]+$/, '').replace(/_/g, ' '));
       body += `<div class="sec"><div class="h">Scenes</div><div class="scn">${scenes.map((id) => `<button class="pill" data-act="scene" data-e="${esc(id)}">${esc(name(id))}</button>`).join('')}</div></div>`;
     }
   }
@@ -89,7 +100,7 @@ export function sheetBodyHtml(hass, c, room, ri, x) {
   if (room.curtains && (c.curtains || []).length) {
     const curtains = c.curtains
       .map((id, i) => {
-        let pos = parseFloat(attrOf(hass, id, 'current_position'));
+        let pos = parseFloat(String(attrOf(hass, id, 'current_position')));
         if (!Number.isFinite(pos)) pos = stateOf(hass, id) === 'closed' ? 0 : 100;
         return kv(
           'mdi:curtains',

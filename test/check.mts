@@ -17,7 +17,7 @@ run('example', tsc, '-p', 'tsconfig.browser.json');
 run('example', tsc, '-p', 'tsconfig.node.json');
 run('example', 'build.mts', '--fixture');
 if (!flags.length) {
-  run('example', '--test', 'test/unit/*.test.mjs', 'test/unit/*.test.mts');
+  run('example', '--test', 'test/unit/*.test.mts');
   run('studio', 'build.mts', '--fixture');
   run('studio', 'test/profile.mts', '--fixture');
 }

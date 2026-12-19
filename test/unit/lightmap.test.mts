@@ -8,21 +8,22 @@ import { CELL, GRID, clearSky, lampReach, lightGrid, paintLight, skyLight, sunli
 
 const rooms = DEFAULTS.rooms;
 const g = lightGrid(rooms);
-const idx = (id) => rooms.findIndex((r) => r.id === id);
-const room = (id) => rooms[idx(id)];
-const cellAt = (x, y) => Math.floor((y - GRID.y) / CELL) * GRID.w + Math.floor((x - GRID.x) / CELL);
+const idx = (id: string) => rooms.findIndex((r) => r.id === id);
+const room = (id: string) => rooms[idx(id)];
+const cellAt = (x: number, y: number) => Math.floor((y - GRID.y) / CELL) * GRID.w + Math.floor((x - GRID.x) / CELL);
 /** Sun or moon from compass bearing `az` (0 north, 90 east), `el` degrees up, strength k. */
-const sky = (az, el, k = 0.5) => ({ sx: Math.sin((az * Math.PI) / 180), sy: -Math.cos((az * Math.PI) / 180), el, k });
+const sky = (az: number, el: number, k = 0.5) => ({ sx: Math.sin((az * Math.PI) / 180), sy: -Math.cos((az * Math.PI) / 180), el, k });
 /** How many cells of each room the light reaches: { kitchen: 12, ... }, rooms with none left out. */
-function litCells(a, min = 0.02) {
-  const out = {};
+function litCells(a: Float32Array, min = 0.02) {
+  const out: Record<string, number> = {};
   for (let k = 0; k < a.length; k++) if (a[k] > min && g.room[k] >= 0) out[rooms[g.room[k]].id] = (out[rooms[g.room[k]].id] || 0) + 1;
   return out;
 }
 /** Paints one lamp of a room at full strength; returns the RGBA pixels. */
-function paintLamp(roomId, name) {
+function paintLamp(roomId: string, name: string) {
   const f = room(roomId).fixtures.find((x) => x.name === name);
-  const cells = lampReach(g, `test:${roomId}:${name}`, f);
+  assert.ok(f && f.r != null);
+  const cells = lampReach(g, `test:${roomId}:${name}`, { ...f, r: f.r });
   return { f, px: paintLight(g, [{ cells, r: f.r, op: 1, rgb: [255, 200, 100] }], null, new Uint8ClampedArray(GRID.w * GRID.h * 4)) };
 }
 
@@ -59,7 +60,7 @@ test('a low sun reaches deeper into the rooms than a high one', () => {
 });
 
 test('a weaker sun gives less light', () => {
-  const max = (a) => a.reduce((m, v) => Math.max(m, v), 0);
+  const max = (a: Float32Array) => a.reduce((m, v) => Math.max(m, v), 0);
   assert.ok(max(sunlight(g, sky(180, 20, 0.2))) < max(sunlight(g, sky(180, 20, 0.6))));
 });
 
@@ -92,6 +93,7 @@ test('the sun is warm low down and nearly white higher up, stronger when it is c
   const low = skyLight({ azimuth: 180, elevation: 3, weather: 'sunny', now: 0, ...HERE });
   const high = skyLight({ azimuth: 180, elevation: 20, weather: 'sunny', now: 0, ...HERE });
   const cloudy = skyLight({ azimuth: 180, elevation: 20, weather: 'cloudy', now: 0, ...HERE });
+  assert.ok(low && high && cloudy);
   assert.deepEqual(low.rgb, [255, 199, 125]);
   assert.deepEqual(high.rgb, [255, 241, 207]);
   assert.equal(low.sun.k, 0.25);
@@ -108,6 +110,7 @@ test('twilight, a faint sun in the rain and a moon below the horizon give no lig
 
 test('at night the full moon gives faint blue light from where it is, and none without a location', () => {
   const moon = skyLight({ azimuth: 0, elevation: -20, weather: 'clear-night', now: FULL_MOON_UP, ...HERE });
+  assert.ok(moon);
   assert.deepEqual(moon.rgb, [180, 205, 255]);
   assert.ok(moon.sun.k > 0.2 && moon.sun.k <= 0.26, `k ${moon.sun.k}`);
   assert.ok(moon.sun.sy > 0.9, 'the moon is in the south, not where the sun is');
@@ -117,7 +120,11 @@ test('at night the full moon gives faint blue light from where it is, and none w
 });
 
 test('the sky key ignores changes too small to see, so the light is not traced again', () => {
-  const at = (azimuth, elevation) => skyLight({ azimuth, elevation, weather: 'sunny', now: 0, ...HERE }).key;
+  const at = (azimuth: number, elevation: number) => {
+    const light = skyLight({ azimuth, elevation, weather: 'sunny', now: 0, ...HERE });
+    assert.ok(light);
+    return light.key;
+  };
   assert.equal(at(180.1, 20.1), at(180.3, 20.2));
   assert.notEqual(at(180, 20), at(182, 20));
   assert.notEqual(at(180, 20), at(180, 21));
