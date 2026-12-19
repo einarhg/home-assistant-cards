@@ -14,15 +14,16 @@ HA's `/config/www/cards` (`H:\www\cards` on the PC).
 ```
 npm install                once (and npx playwright install chromium, for the tests)
 npm run build              builds every card into dist/, minified, with shared code in dist/chunks/
-npm test                   builds, runs the unit tests (test/unit/), then renders every card with fake
-                           data and compares with test/snapshots/
+npm test                   builds and runs unit, browser behavior and snapshot checks
+npm run test:behavior      builds and runs just the browser behavior checks
 npm run test:update        builds and accepts the current output as the new snapshots
-npm run deploy             builds and puts the changed cards into HA (-- --dry-run only says what would change)
+npm run deploy             builds, tests and puts the changed cards into HA (-- --dry-run only says what would change)
 ```
 
 1. Change `src/`.
-2. `npm test`. When the output is meant to change, `npm run test:update` and read the snapshot
-   changes in `git diff`.
+2. Run `npm test`. Review each changed snapshot with `git diff --no-index -- <file> <file>.new`.
+   For an intentional change, run `npm run test:update` and confirm the result with `git diff` and
+   `npm test`.
 3. Commit and push to `main`.
 4. `npm run deploy`, then hard refresh the dashboard (the phone app: pull down or restart).
 
@@ -55,16 +56,29 @@ real ones) and the card's config. For each scenario the test records the card's 
 control once per card (a control is tapped again when its label changes), recording service calls,
 toasts and what changed. The options are listed at the top of `test/run.mjs`.
 
-Snapshots only show that output changed, not that it is right. Logic that can be checked on its own
-(geometry, light, text) gets unit tests in `test/unit/*.test.mjs` (Node's test runner, no browser):
-`node --test test/unit/*.test.mjs` runs only those.
+Use Node 24 and the Chromium revision installed by Playwright. You can run each layer separately.
+
+- `node --test test/unit/*.test.mjs` checks logic such as sensor expiry, command rollback and shower
+  timing. The tests can advance the clock without waiting for real time to pass.
+- `npm run test:behavior` runs the checks in `test/behavior.mjs` against built cards with a fake HA.
+  Each check starts with a fresh fixture. For example, the lock test checks both the displayed label
+  and the exact service call from one click. The music test changes one attribute at a time on a
+  mounted card. Snapshot updates cannot rewrite these assertions.
+- After building, `node test/run.mjs overview-panel` runs the browser checks and snapshots for one
+  panel. A missing or changed baseline fails the run and produces a proposed `.new` file.
+  Only an explicit `--update` writes baselines.
+
+The Dashboard tests workflow runs `npm ci` and the same full suite on GitHub for pull requests
+and pushes to main. Failed snapshot comparisons are available as artifacts for seven days.
+The workflow has read-only repository access and no deployment step.
 
 ## Deploying
 
-`npm run deploy` first checks git: it refuses when `src/`, `build.mjs` or the package files have
-uncommitted changes, or when the branch is behind its upstream (that would put back older code that
-someone else deployed) or ahead of it (not pushed). `-- --force` deploys anyway, for trying something
-out; `-- --dry-run` only warns. Then it builds every card, so what goes out is exactly that commit.
+`npm run deploy` checks for uncommitted changes to source, tests, build and deployment scripts or
+package files. It also checks whether the branch is ahead of or behind its upstream.
+`-- --force` overrides Git checks only. Every real deploy runs the same build and tests as
+`npm test` before copying any files or updating HA resources. A failed test stops deployment.
+`-- --dry-run` warns about Git problems and only builds to preview the changes.
 
 It copies the chunks HA doesn't have yet to `H:\www\cards\chunks` (before the card files, so a card
 never imports a missing one). For each card whose built file differs from the one in `H:\www\cards`, it copies it there,

@@ -1,12 +1,12 @@
 // Puts the cards into Home Assistant:
 //   0. checks that what goes out is what is on GitHub: no uncommitted changes to the source, and the
-//      branch neither behind nor ahead of its upstream (git fetch first); then builds every card,
+//      branch neither behind nor ahead of its upstream (git fetch first); then builds and tests the cards,
 //   1. copies the shared chunks (dist/chunks) that HA doesn't have yet to www/cards/chunks, then each card
 //      whose file changed to www/cards,
 //   2. points its dashboard resource at the new ?v= address (HA's WebSocket API),
 //   3. fetches the new addresses from HA and checks they serve the new files (the chunks too),
 //   4. removes the chunks in www/cards/chunks that no card uses any more.
-// Cards that haven't changed are left alone. Run npm test first.
+// Cards that haven't changed are left alone. Dry runs only build.
 //
 //   npm run deploy                     deploy every changed card (the cards share code, so always all)
 //   npm run deploy -- --dry-run        say what would change, change nothing (git problems are only warnings)
@@ -48,7 +48,7 @@ const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).replace(/\s+$
  */
 export function gitProblems() {
   const out = [];
-  const dirty = git('status', '--porcelain', '--', 'src', 'build.mjs', 'package.json', 'package-lock.json');
+  const dirty = git('status', '--porcelain', '--', 'src', 'test', 'deploy.mjs', 'build.mjs', 'package.json', 'package-lock.json');
   if (dirty) out.push(`uncommitted changes: ${dirty.split('\n').map((l) => l.slice(3)).join(', ')}: commit them first`);
   let upstream = '';
   try {
@@ -135,8 +135,10 @@ async function main() {
   const problems = gitProblems();
   if (problems.length && !dryRun && !force) fail(`not deploying:\n  ${problems.join('\n  ')}\n(npm run deploy -- --force deploys anyway)`);
   problems.forEach((p) => console.log(`warning   ${p}`));
-  // build here, so what goes out is exactly this commit
-  execFileSync(process.execPath, ['build.mjs'], { stdio: ['ignore', 'ignore', 'inherit'] });
+  // Even --force must pass the checks before touching a live file or resource.
+  const env = { ...process.env };
+  delete env.HA_TOKEN;
+  execFileSync(process.execPath, [dryRun ? 'build.mjs' : 'test/check.mjs'], { stdio: 'inherit', env });
   const cards = builtCards();
   const chunks = builtChunks();
   if (!dryRun && !HA_TOKEN) fail('HA_TOKEN is not set (a long-lived access token from your HA profile)');

@@ -5,7 +5,8 @@
   "description": "Custom Home Assistant dashboard cards. Source in src/, build output in dist/ goes to /config/www/cards.",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node build.mjs && node --test test/unit/*.test.mjs && node test/run.mjs",
+    "test": "node test/check.mjs",
+    "test:behavior": "node build.mjs && node test/run.mjs --behavior",
     "test:update": "node build.mjs && node test/run.mjs --update",
     "deploy": "node deploy.mjs"
   },
