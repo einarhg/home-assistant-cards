@@ -18,6 +18,23 @@ function singleTap(selector, label, expected) {
 export const behaviors = {
   'overview-panel': [
     {
+      name: 'a reconfigured Overview updates the lock target without duplicating listeners',
+      scenario: 'morning-busy',
+      async check(page) {
+        await page.evaluate(() => {
+          const card = document.body.firstElementChild;
+          const id = 'lock.replacement';
+          const h = card.hass;
+          card.hass = { ...h, states: { ...h.states, [id]: h.states[card.config.lock] } };
+          card.setConfig({ lock: id });
+          card.remove();
+          document.body.appendChild(card);
+        });
+        await page.locator('.lockb[data-a="unlock"]').click({ timeout: 3000 });
+        assert.deepEqual(await page.evaluate(() => window.calls), ['lock.unlock {"entity_id":"lock.replacement"}']);
+      },
+    },
+    {
       name: 'the weather panel and chart drop stale balcony data and recover on a new report',
       scenario: 'morning-busy',
       async check(page) {
@@ -97,6 +114,36 @@ export const behaviors = {
     },
   ],
   'floorplan-panel': [
+    {
+      name: 'a map reconfigured and reattached still routes a nested alert tap exactly once',
+      scenario: 'alerts',
+      async check(page) {
+        await page.evaluate(() => {
+          const card = document.body.firstElementChild;
+          card.remove();
+          card.setConfig(card.config);
+          document.body.appendChild(card);
+          window.events.length = 0;
+          card.shadowRoot.querySelector('[data-alert] ha-icon').click();
+        });
+        assert.deepEqual(await page.evaluate(() => window.events), ['more-info binary_sensor.smoke_detector_smoke']);
+      },
+    },
+    {
+      name: 'map laundry runs independently and sends one washer command',
+      scenario: 'laundry',
+      async check(page) {
+        const panel = page.locator('#wbox dashboard-laundry-panel');
+        assert.equal(await panel.count(), 1);
+        assert.equal(await panel.locator('#s-history, #s-weather').count(), 0);
+        await panel.locator('[data-a="wpower"]').click({ timeout: 3000 });
+        assert.deepEqual(await page.evaluate(() => window.calls), [
+          'switch.toggle {"entity_id":"switch.laundry_room_siemens_washer_power"}',
+        ]);
+        await page.locator('#wpop [data-act="wclose"]').click({ timeout: 3000 });
+        assert.equal(await panel.count(), 0);
+      },
+    },
     {
       name: 'an open player reacts to one changed attribute at a time',
       scenario: 'music',

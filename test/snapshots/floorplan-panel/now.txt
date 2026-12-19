@@ -722,7 +722,7 @@
 [10] data-room=6 ""
   tap 1: button class "floor sel"; html 2ead5190
 [11] data-room=7 ""
-  tap 1: html a0cd0429
+  tap 1: html c55a6c31
 [12] data-room=8 ""
   tap 1: button class "floor sel"; html 9195b032
 [13] data-cover=0 ""
@@ -744,7 +744,7 @@
 [21] data-room=6 "Bedroom19.5° · 42%"
   tap 1: button class "rchip sel"; html 2ead5190
 [22] data-room=7 "LaundryWasher ready"
-  tap 1: html a0cd0429
+  tap 1: html c55a6c31
 [23] data-room=8 "Balcony5.8° · 43%"
   tap 1: button class "rchip sel"; html 9195b032
 [24] data-fx=0-0 ""
@@ -794,7 +794,7 @@
 [46] data-more=lock.aqara_smart_lock_u200_2 ""
   tap 1: more-info lock.aqara_smart_lock_u200_2; html 3acc16bc
 [47] data-wash=1 ""
-  tap 1: html a0cd0429
+  tap 1: html c55a6c31
 [48] data-more=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "Charged · 100%"
   tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html 3acc16bc
 [49] data-more=switch.hot_tub ""

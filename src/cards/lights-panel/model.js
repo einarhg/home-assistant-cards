@@ -23,9 +23,8 @@ export function members(hass, room) {
 
 /**
  * A room's tiles: { id, name, n } for one light, { id, name, n, ids } for several of one kind.
- * `groups` caches the group found for each set of lights.
  */
-export function roomItems(hass, room, split, groups) {
+export function roomItems(hass, room, split) {
   const keep = (split || []).map((s) => String(s).toLowerCase());
   const byName = {};
   const order = [];
@@ -45,17 +44,16 @@ export function roomItems(hass, room, split, groups) {
   return order.map((name) => {
     const ids = byName[name];
     if (ids.length === 1) return { id: ids[0], name, n: 1 };
-    const key = ids.slice().sort().join(',');
-    if (groups[key] === undefined) groups[key] = findLightGroup(hass, ids, room.group);
-    return { id: groups[key] || `fx:${ids.join(',')}`, name, n: ids.length, ids };
+    const group = findLightGroup(hass, ids, room.group);
+    return { id: group || `fx:${ids.join(',')}`, name, n: ids.length, ids };
   });
 }
 
 /** hass with a state for each made-up group: on when any of its lights is, their average brightness, the first one's look. */
-export function withGroups(hass, rooms, split, groups) {
+export function withGroups(hass, itemsByRoom) {
   const states = Object.assign({}, hass.states);
-  rooms.forEach((room) =>
-    roomItems(hass, room, split, groups).forEach((item) => {
+  itemsByRoom.forEach((items) =>
+    items.forEach((item) => {
       if (item.id.indexOf('fx:') !== 0) return;
       const list = item.ids.map((id) => hass.states[id]).filter(Boolean);
       const on = list.filter((s) => s.state === 'on');

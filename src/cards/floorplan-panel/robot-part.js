@@ -1,3 +1,4 @@
+import { HistoryRequest } from '../../shared/history.js';
 // The robot vacuum on the plan: its dot (hidden at the dock), the room it is in, and the track of the
 // current clean from HA's history.
 
@@ -8,9 +9,17 @@ import { atDock, toPlan } from './vacuum.js';
 export class RobotPart {
   constructor(card) {
     this.card = card;
-    this.point = null; // where the robot is on the plan, or null at the dock
-    this.track = null; // [time, plan point or null while at the dock]
+    this.history = new HistoryRequest();
+    this.reset();
+  }
+
+  reset() {
+    this.history.cancel();
+    this.point = null;
+    this.track = [];
     this.trackKey = null;
+    this.loadedAt = null;
+    this.dock = null;
   }
 
   /** Moves the dot to the robot's position (hidden at the dock) and marks the room it is in. */
@@ -28,10 +37,9 @@ export class RobotPart {
       const vy = parseFloat(pos.attributes.y);
       if (Number.isFinite(vx) && Number.isFinite(vy) && c.vac_tf) pt = toPlan(c.vac_tf, vx, vy);
     }
-    this.point = pt;
     const dot = sr.getElementById('vdot');
     const at = pt || c.vac_dock || [356, 238];
-    const p = this.card.planPercent(at[0], at[1]);
+    const p = this.card.model.planPercent(at[0], at[1]);
     if (dot) {
       dot.classList.toggle('on', !!pt);
       dot.style.left = p[0].toFixed(3) + '%';
@@ -44,40 +52,52 @@ export class RobotPart {
     this.loadTrack(pos, cx, cy, pt);
   }
 
-  /** Fetches the robot's track of the last 3 hours from HA's history (once per position update), then draws it. */
+  // Seed once from history, append live positions, then reconcile every 10 minutes.
+  // Keep live points received while the history request was in flight.
   loadTrack(pos, cx, cy, pt) {
-    const c = this.card.config;
-    const h = this.card.hass;
+    const { config: c, hass } = this.card;
     const tf = c.vac_tf;
-    const key = pos ? pos.last_updated : '';
-    if (pos && tf && h.callWS && this.trackKey !== key) {
+    if (!pos || !tf || !hass.callWS) return this.drawTrack(pt);
+    const dock = `${cx},${cy}`;
+    if (dock !== this.dock) {
+      this.reset();
+      this.dock = dock;
+    }
+    this.point = pt;
+    const now = Date.now();
+    const key = [pos.last_updated, pos.attributes.x, pos.attributes.y].join('|');
+    if (key !== this.trackKey) {
       this.trackKey = key;
-      h.callWS({
-        type: 'history/history_during_period',
-        start_time: new Date(Date.now() - 108e5).toISOString(),
-        entity_ids: [c.vacuum_pos],
-        minimal_response: true,
-        no_attributes: true,
-        significant_changes_only: false,
-      })
-        .then((r) => {
-          this.track = ((r && r[c.vacuum_pos]) || [])
-            .map((o) => {
-              let j;
-              try {
-                j = JSON.parse(o.s);
-              } catch (err) {
-                return null;
-              }
-              const x = +j.x;
-              const y = +j.y;
-              if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
-              return [1e3 * o.lu, atDock(x, y, cx, cy) ? null : toPlan(tf, x, y)];
-            })
-            .filter(Boolean);
-          this.drawTrack(this.point);
-        })
-        .catch(() => {});
+      const timestamp = Date.parse(pos.last_updated);
+      if (Number.isFinite(timestamp)) this.track.push([timestamp, pt]);
+    }
+    const duration = 3 * 3600e3;
+    this.track = this.track.filter(([time]) => time >= now - duration);
+    if (this.loadedAt == null || now - this.loadedAt >= 600000) {
+      this.loadedAt = now;
+      this.history.load(hass, [c.vacuum_pos], duration, ({ r, err }) => {
+        if (err) {
+          this.loadedAt = now - 540000; // retry after a minute
+          return;
+        }
+        const points = new Map();
+        for (const row of r[c.vacuum_pos] || []) {
+          let point;
+          try {
+            point = JSON.parse(row.s);
+          } catch {
+            continue;
+          }
+          const x = Number(point?.x);
+          const y = Number(point?.y);
+          const time = Math.round(1000 * (row.lu ?? row.lc));
+          if (![time, x, y].every(Number.isFinite)) continue;
+          points.set(time, atDock(x, y, cx, cy) ? null : toPlan(tf, x, y));
+        }
+        for (const [time, point] of this.track) points.set(time, point);
+        this.track = [...points].sort(([a], [b]) => a - b);
+        this.drawTrack(this.point);
+      });
     }
     this.drawTrack(pt);
   }
@@ -90,6 +110,7 @@ export class RobotPart {
     const sr = this.card.shadowRoot;
     const path = sr.getElementById('vtrail');
     const dot = sr.getElementById('vdot');
+    this.point = pt;
     const now = Date.now();
     let run = [];
     let docked = 0; // when the current stay at the dock began (0: out)

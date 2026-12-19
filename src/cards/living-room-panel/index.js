@@ -13,13 +13,12 @@
 // other cards open it over the page with openLibrary(). The page is redrawn whole when what it shows changes; not while a slider or the
 // dial is being dragged.
 
-import { outsideReading } from '../../shared/outside.js';
+import { HistoryRequest } from '../../shared/history.js';
 import { BaseCard, defineCard } from '../../shared/base-card.js';
 import { ThermostatTargets, dragDial } from '../../shared/dial.js';
 import { navigate, openMoreInfo, stateOf } from '../../shared/ha.js';
 import { dragBrightness } from '../../shared/level-bar.js';
-import { defineMusicLibrary } from '../../shared/music-library.js';
-import { bindPlayer, playerHtml, tickPlayers } from '../../shared/music.js';
+import { bindPlayer, openLibrary, playerHtml, playerSignature, tickPlayers } from '../../shared/music.js';
 import { clamp } from '../../shared/num.js';
 import { clock } from '../../shared/time.js';
 import { VacuumControl } from '../../shared/vacuum.js';
@@ -29,6 +28,7 @@ import { CSS } from './styles.js';
 import { homeHtml, musicHtml } from './view.js';
 
 class LivingRoomPanelCard extends BaseCard {
+  history = new HistoryRequest();
   vacuumControl = new VacuumControl(this);
 
   static actionKey = 'act';
@@ -44,7 +44,12 @@ class LivingRoomPanelCard extends BaseCard {
         this.volumeDragging = active;
         if (!active) this.redraw();
       },
-      library: () => this._openLib(),
+      library: (id) => {
+        this.library ??= openLibrary(this, this.hass, id, () => {
+          this.library = null;
+          if (this.isConnected) this.redraw();
+        }, { inline: true });
+      },
     }));
     this._hist = null; // humidity over 24 h
     this._histAt = 0;
@@ -63,6 +68,14 @@ class LivingRoomPanelCard extends BaseCard {
     return { columns: 'full', rows: 10 };
   }
 
+  setConfig(config) {
+    this.history.cancel();
+    this._hist = null;
+    this._histAt = 0;
+    this.library?.close();
+    super.setConfig(config);
+  }
+
   connectedCallback() {
     this._timer = setInterval(() => this._tick(), 1e3);
     this._tick();
@@ -70,44 +83,32 @@ class LivingRoomPanelCard extends BaseCard {
 
   disconnectedCallback() {
     clearInterval(this._timer);
+    this.history.cancel();
+    this._histAt = 0;
+    this.library?.close();
   }
 
   shouldUpdate(hass) {
-    if (this._mb) this._mb.hass = hass;
-    if (this._libOpen) {
-      if (stateOf(hass, this.config.smoke) !== 'on') return false;
-      this._libOpen = false;
-      this._removeLib();
+    if (this.library) {
+      if (this.config.page === 'music' && stateOf(hass, this.config.smoke) !== 'on') {
+        this.library.setHass(hass);
+        return false;
+      }
+      this.library.close();
     }
     return !this.volumeDragging && !this.draggingDial && !this.draggingLight;
   }
 
-  _ents() {
-    const c = this.config;
-    return [
-      c.climate,
-      c.light,
-      c.scooter,
-      c.goodnight,
-      c.vacuum_status,
-      c.vacuum,
-      c.humidity,
-      c.room_temp,
-      c.weather,
-      c.outside_temp,
-      c.sun,
-      c.player,
-      c.washer,
-      c.lock,
-      c.smoke,
-      c.laundry,
-      c.washer_remaining,
-    ].concat((c.scenes || []).map((s) => s.entity));
-  }
-
-  /** What the page shows, as one string: it redraws only when this changes (and every hour). */
+  // Draw the same model we compared. The clock ticks independently.
   signature(hass) {
-    return [JSON.stringify(outsideReading(hass, this.config)), this.sigOf(hass, this._ents()), this.config.page, this.vacuumControl.busy, this.targets.get(this.config.climate), this._hist?.length, new Date().getHours()].join('|');
+    const c = this.config;
+    if (c.page === 'music') {
+      this.pageModel = readMusic(hass, c);
+      return JSON.stringify(['music', this.pageModel, playerSignature(hass, c.player)]);
+    }
+    this.pageModel = readHome(hass, c, this.targets.get(c.climate), this._hist, this.vacuumControl.busy);
+    const { clock, ...home } = this.pageModel;
+    return JSON.stringify(['home', clock.hour, home]);
   }
 
   /** Goes to another view of this dashboard ("music", "home"). */
@@ -225,89 +226,44 @@ class LivingRoomPanelCard extends BaseCard {
     this._histAt = Date.now();
     const hass = this._hass;
     if (!hass || !hass.callWS) return;
-    const end = new Date();
-    const start = new Date(end.getTime() - 864e5);
     const id = this.config.humidity;
-    hass
-      .callWS({
-        type: 'history/history_during_period',
-        start_time: start.toISOString(),
-        end_time: end.toISOString(),
-        entity_ids: [id],
-        include_start_time_state: true,
-        significant_changes_only: false,
-        minimal_response: true,
-        no_attributes: true,
-      })
-      .then((r) => {
-        const points = [];
-        ((r && r[id]) || []).forEach((o) => {
-          const v = parseFloat(o.s != null ? o.s : o.state);
-          let t = o.lu != null ? 1e3 * o.lu : Date.parse(o.last_updated || o.last_changed || o.lc || '');
-          if (o.lc != null && typeof o.lc === 'number') t = 1e3 * o.lc;
-          if (Number.isFinite(v) && Number.isFinite(t)) points.push([t, v]);
-        });
-        const t0 = start.getTime();
-        const span = end.getTime() - t0;
-        const sums = new Array(48).fill(0);
-        const counts = new Array(48).fill(0);
-        points.forEach(([t, v]) => {
-          const i = clamp(Math.floor(((t - t0) / span) * 48), 0, 47);
-          sums[i] += v;
-          counts[i]++;
-        });
-        // each half hour's average; a half hour with no reading keeps the last value
-        const values = [];
-        let last = points.length ? points[0][1] : null;
-        for (let i = 0; i < 48; i++) {
-          if (counts[i]) last = sums[i] / counts[i];
-          if (last != null) values.push(last);
-        }
-        this._hist = values;
-        this._sig = null;
-        this.redraw();
-      })
-      .catch(() => {
-        this._hist = [];
+    this.history.load(hass, [id], 864e5, ({ r, start, end, err }) => {
+      if (err) return;
+      const points = [];
+      ((r && r[id]) || []).forEach((o) => {
+        const v = parseFloat(o.s != null ? o.s : o.state);
+        let t = o.lu != null ? 1e3 * o.lu : Date.parse(o.last_updated || o.last_changed || o.lc || '');
+        if (o.lc != null && typeof o.lc === 'number') t = 1e3 * o.lc;
+        if (Number.isFinite(v) && Number.isFinite(t)) points.push([t, v]);
       });
+      const t0 = start;
+      const span = end - t0;
+      const sums = new Array(48).fill(0);
+      const counts = new Array(48).fill(0);
+      points.forEach(([t, v]) => {
+        const i = clamp(Math.floor(((t - t0) / span) * 48), 0, 47);
+        sums[i] += v;
+        counts[i]++;
+      });
+      // each half hour's average; a half hour with no reading keeps the last value
+      const values = [];
+      let last = points.length ? points[0][1] : null;
+      for (let i = 0; i < 48; i++) {
+        if (counts[i]) last = sums[i] / counts[i];
+        if (last != null) values.push(last);
+      }
+      this._hist = values;
+      this.redraw();
+    }, { include_start_time_state: true });
   }
 
   render() {
-    if (this.config && this.config.page !== 'music') this._libOpen = false;
-    if (this.config.page === 'music') this.shadowRoot.innerHTML = musicHtml(readMusic(this._hass, this.config), CSS, playerHtml(this._hass, this.config.player, { page: true, power: true }));
-    else {
-      const pending = this.targets.get(this.config.climate);
-      this.shadowRoot.innerHTML = homeHtml(readHome(this._hass, this.config, pending, this._hist, this.vacuumControl.busy), this.config, CSS);
-    }
+    this.shadowRoot.innerHTML = this.config.page === 'music'
+      ? musicHtml(this.pageModel, CSS, playerHtml(this._hass, this.config.player, { page: true, power: true }))
+      : homeHtml(this.pageModel, this.config, CSS);
     this._bind();
     this._tick();
-    if (this._libOpen && this._mb) this.shadowRoot.appendChild(this._mb);
-  }
-
-  /** Opens the music library over the music page; it closes itself after starting something. */
-  _openLib() {
-    if (!this._mb) {
-      this._mb = document.createElement('lr-music-browser');
-      this._mb.addEventListener('lr-close', () => this._closeLib());
-      this._mb.addEventListener('lr-played', () => this._closeLib());
-    }
-    this._mb.entity = this.config.player;
-    this._mb.hass = this._hass;
-    this._libOpen = true;
-    this.shadowRoot.appendChild(this._mb);
-  }
-
-  _removeLib() {
-    if (this._mb && this._mb.parentNode) this._mb.parentNode.removeChild(this._mb);
-  }
-
-  _closeLib() {
-    this._libOpen = false;
-    this._removeLib();
-    this._sig = null;
-    if (this._hass) this.hass = this._hass;
   }
 }
 
-defineMusicLibrary();
 defineCard('living-room-panel-card', LivingRoomPanelCard, { name: 'Living room wall panel', description: 'Touch panel UI for the living room (home + music pages)' });

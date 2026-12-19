@@ -1,9 +1,9 @@
 // The laundry section: the washer's state, program, temperature and spin, and its buttons.
 // Temperature and spin lists show only what the picked program allows.
 
-import { attrOf, isMissing, stateOf } from '../../shared/ha.js';
-import { esc } from '../../shared/text.js';
-import { CLOTHES, displayTime, programCode, programName, readWasher, secondsLeft, spinName, tempName, timeLeft, washerColor } from '../../shared/washer.js';
+import { attrOf, isMissing, stateOf } from '../ha.js';
+import { esc } from '../text.js';
+import { CLOTHES, displayTime, programCode, programName, readWasher, secondsLeft, spinName, tempName, timeLeft, washerColor } from '../washer.js';
 
 // What each program allows. t: temperature, s: spin, each one of:
 //   [low, high]   a range on the scales below     "A"  automatic     0  not used
@@ -88,7 +88,12 @@ export function laundrySection(hass, w, x) {
     return `<div class="selw"><select data-sel="${esc(id)}" ${o.disabled || !list.length ? 'disabled' : ''}>${first}${options}</select><ha-icon icon="mdi:chevron-down"></ha-icon></div>`;
   };
 
-  return `<div class="ttl"><span><ha-icon icon="mdi:washing-machine"></ha-icon>Laundry</span><span>${esc(isMissing(stateOf(hass, w.count)) ? '' : stateOf(hass, w.count) + ' cycles')}</span></div> <div class="wtop">${machine(st, color, secs)}<div class="vt" data-a="info" data-e="${esc(w.op)}"><div class="big" style="color:${color}">${esc(st.status)}</div><div class="sub" style="white-space:normal">${esc(line)}</div> ${st.run || st.pause ? `<div class="bar wbar"><i style="width:${st.progress}%;background:${color}"></i></div>` : ''}</div></div> ${x.waiting && !st.run ? '<div class="ban warn"><ha-icon icon="mdi:basket-unfill"></ha-icon><div><b>Laundry waiting</b>Clean clothes are still in the drum</div><button class="pill paper sm" data-a="emptied">Mark emptied</button></div>' : ''} ${errors.length ? `<div class="ban bad"><ha-icon icon="mdi:alert-circle"></ha-icon><div><b>Washer needs attention</b>${esc(errors.join(', '))}</div></div>` : ''} <span class="lbl">Program</span>${select(w.program, programs, programName, 'Choose program', { disabled: locked })} <div class="grid2"><div><span class="lbl">Temperature</span>${select(w.temp, temps.list, tempName, prompt, { disabled: locked || updating, fixed: fixedTemp })}</div> <div><span class="lbl">Spin</span>${select(w.spin, spins.list, spinName, prompt, { disabled: locked || updating, fixed: spins.fixed })}</div></div> <span class="note">${note ? esc(note) : '&nbsp;'}</span> <div class="wctl"><button class="rb ${st.off ? '' : 'on'}" data-a="wpower" title="Power"><ha-icon icon="mdi:power"></ha-icon></button> <button class="rb ${dis(w.start)}" data-a="wbtn" data-e="${esc(w.start)}" title="Start"><ha-icon icon="mdi:play"></ha-icon></button> <button class="rb ${dis(w.pause)}" data-a="wbtn" data-e="${esc(w.pause)}" title="Pause"><ha-icon icon="mdi:pause"></ha-icon></button> <button class="rb ${dis(w.abort)} ${x.abortArmed ? 'arm' : ''}" data-a="wabort" title="${x.abortArmed ? 'Tap again to abort' : 'Abort'}"><ha-icon icon="${x.abortArmed ? 'mdi:alert' : 'mdi:stop'}"></ha-icon></button></div>`;
+  return `<div class="ttl"><span><ha-icon icon="mdi:washing-machine"></ha-icon>Laundry</span><span>${esc(isMissing(stateOf(hass, w.count)) ? '' : stateOf(hass, w.count) + ' cycles')}</span></div> <div class="wtop">${machine(st, color, secs)}<div class="vt" data-a="info" data-e="${esc(w.op)}"><div class="big" style="color:${color}">${esc(st.status)}</div><div class="sub" style="white-space:normal">${esc(line)}</div> ${st.run || st.pause ? `<div class="bar wbar"><i style="width:${st.progress}%;background:${color}"></i></div>` : ''}</div></div> ${x.waiting && !st.run ? '<div class="ban warn"><ha-icon icon="mdi:basket-unfill"></ha-icon><div><b>Laundry waiting</b>Clean clothes are still in the drum</div><button class="pill paper sm" data-a="emptied">Mark emptied</button></div>' : ''} ${errors.length ? `<div class="ban bad"><ha-icon icon="mdi:alert-circle"></ha-icon><div><b>Washer needs attention</b>${esc(errors.join(', '))}</div></div>` : ''}
+    <span class="lbl">Program</span>${select(w.program, programs, programName, 'Choose program', { disabled: locked })} <div class="grid2"><div><span class="lbl">Temperature</span>${select(w.temp, temps.list, tempName, prompt, { disabled: locked || updating, fixed: fixedTemp })}</div> <div><span class="lbl">Spin</span>${select(w.spin, spins.list, spinName, prompt, { disabled: locked || updating, fixed: spins.fixed })}</div></div> <span class="note">${note ? esc(note) : '&nbsp;'}</span>
+    <div class="wctl"><button class="rb ${st.off ? '' : 'on'}" data-a="wpower" title="Power"><ha-icon icon="mdi:power"></ha-icon></button>
+      <button class="rb ${dis(w.start)}" data-a="wbtn" data-e="${esc(w.start)}" title="Start"><ha-icon icon="mdi:play"></ha-icon></button>
+      <button class="rb ${dis(w.pause)}" data-a="wbtn" data-e="${esc(w.pause)}" title="Pause"><ha-icon icon="mdi:pause"></ha-icon></button>
+      <button class="rb ${dis(w.abort)} ${x.abortArmed ? 'arm' : ''}" data-a="wabort" title="${x.abortArmed ? 'Tap again to abort' : 'Abort'}"><ha-icon icon="${x.abortArmed ? 'mdi:alert' : 'mdi:stop'}"></ha-icon></button></div>`;
 }
 
 const RING = 2 * Math.PI * 32; // length of the progress ring
@@ -104,9 +109,3 @@ function machine(st, color, secs) {
   const display = st.run && secs != null ? displayTime(secs) : st.status.slice(0, 6).toUpperCase();
   return `<svg class="wm" viewBox="0 0 100 120"><rect x="6" y="4" width="88" height="112" rx="13" fill="rgba(255,255,255,.1)" stroke="rgba(255,255,255,.4)" stroke-width="2"/><line x1="6" y1="28" x2="94" y2="28" stroke="rgba(255,255,255,.3)" stroke-width="1.5"/> <circle cx="20" cy="16" r="4" fill="${st.off ? 'rgba(255,255,255,.3)' : color}"/><rect x="36" y="10" width="44" height="12" rx="3" fill="rgba(0,0,0,.4)"/> <text x="58" y="19.5" text-anchor="middle" font-size="8" font-family="ui-monospace,Menlo,monospace" font-weight="700" fill="${color}">${esc(display)}</text> <circle cx="50" cy="72" r="32" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="4"/> ${st.progress > 0 && (st.run || st.pause) ? `<circle cx="50" cy="72" r="32" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${((st.progress / 100) * RING).toFixed(1)} ${RING.toFixed(1)}" transform="rotate(-90 50 72)"/>` : ''} <circle cx="50" cy="72" r="26" fill="rgba(8,16,40,.65)"/><g class="drum ${st.run ? 'on' : ''}">${clothes}</g> ${st.finished ? '<path d="M39 72 l8 8 l15 -16" fill="none" stroke="#86efac" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' : ''} <ellipse cx="40" cy="58" rx="10" ry="5" transform="rotate(-35 40 58)" fill="#fff" opacity=".14"/></svg>`;
 }
-
-/** Whole minutes left, or '' when unknown (part of section signatures). */
-export const minutesLeft = (hass, w) => {
-  const secs = secondsLeft(hass, w.remaining);
-  return secs == null ? '' : Math.round(secs / 60);
-};

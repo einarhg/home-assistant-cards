@@ -44,12 +44,12 @@ export class HeaderPart {
     const c = card.config;
     const sr = card.shadowRoot;
     const al = alerts(h, c);
-    const lights = card.fixtures().filter((x) => card.fixtureState(x.f).on).length;
+    const lights = card.model.fixtures().filter((x) => card.model.fixtureState(x.f).on).length;
     const bad = new Set(al.filter((x) => x.room != null).map((x) => x.room));
     const temps = [];
     c.rooms.forEach((r, ri) => {
       if (r.id === 'balcony' || bad.has(ri)) return;
-      const t = card.roomTemp(r).t;
+      const t = card.model.roomTemp(r).t;
       if (t != null) temps.push(t);
     });
     const player = card.music.player();

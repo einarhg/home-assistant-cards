@@ -1,0 +1,95 @@
+// The map has a single tap router. A hold/drag consumes its own click first.
+// The closest control wins (e.g. a fixture inside a room row).
+import { bindHold } from '../../shared/hold.js';
+import { attrOf, openMoreInfo, stateOf } from '../../shared/ha.js';
+import { DOWNSTAIRS } from './config.js';
+import { alerts } from './summary.js';
+
+export function wireActions(card) {
+  const root = card.shadowRoot;
+  card.music.wire();
+  card.side.wireLights();
+  bindHold(root, '[data-wash]', () => {
+    const id = card.config.laundry;
+    if (stateOf(card.hass, id) === 'on') {
+      card.report(card.call('input_boolean', 'turn_off', { entity_id: id }), 'Marked as emptied');
+    } else card.toast('No laundry waiting');
+  });
+  bindHold(root, '[data-fx]', (el) => {
+    const fixture = card.model.fixtureByKey(el.dataset.fx);
+    if (fixture) openMoreInfo(card, card.model.lightTarget(fixture.f)[0]);
+  });
+  root.addEventListener('pointerdown', (ev) => {
+    const bar = ev.target.closest('[data-bar]');
+    if (bar && !ev.target.closest('[data-k]')) card.sheet.dragBar(ev, bar);
+  });
+
+  const actions = {
+    act(el) {
+      switch (el.dataset.act) {
+        case 'night':
+          return card.report(card.call('script', 'turn_on', { entity_id: card.config.goodnight }), 'Goodnight');
+        case 'spk':
+          return card.call('media_player', 'media_play_pause', { entity_id: card.config.player });
+        case 'wclose':
+          return card.laundry.open(false);
+        default:
+          return card.sheet.action(el);
+      }
+    },
+    dn() {
+      card.report(card.call('script', 'turn_on', { entity_id: card.config.downstairs || DOWNSTAIRS }), 'Opening the downstairs door');
+      card.header.draw();
+    },
+    alert() {
+      const x = alerts(card.hass, card.config)[0];
+      if (x?.room != null) card.showRoom(x.room);
+      else if (x?.wash) card.laundry.open(true);
+      else if (x?.more) openMoreInfo(card, x.more);
+    },
+    more(el, id) {
+      if (!el.classList.contains('lk') || id !== card.config.lock) return openMoreInfo(card, id);
+      const locked = stateOf(card.hass, id) === 'locked';
+      card.report(card.call('lock', locked ? 'unlock' : 'lock', { entity_id: id }), locked ? 'Unlocking the front door' : 'Locking the front door');
+    },
+    vac(el, value) {
+      const home = value === 'home';
+      card.report(card.vacuumControl.run(home ? 'home' : 'go'), home ? 'Vacuum going home' : 'Vacuum cleaning everywhere');
+    },
+    fx(el, key) {
+      const item = card.model.fixtureByKey(key);
+      if (item) card.toggleFixture(item.f);
+    },
+    cover(el, index) {
+      const id = card.config.curtains[+index];
+      const pos = attrOf(card.hass, id, 'current_position');
+      const open = pos != null ? pos > 50 : stateOf(card.hass, id) === 'open';
+      card.report(card.call('cover', open ? 'close_cover' : 'open_cover', { entity_id: id }), open ? 'Closing curtain' : 'Opening curtain');
+    },
+    toggle(el, id) {
+      const name = attrOf(card.hass, id, 'friendly_name') || id;
+      card.report(card.call('switch', 'toggle', { entity_id: id }), `${name} ${stateOf(card.hass, id) === 'on' ? 'off' : 'on'}`);
+    },
+    room(el, index) {
+      if (card.config.rooms[index].id === 'laundry') card.laundry.open(true);
+      else card.showRoom(card.room === +index ? null : +index);
+    },
+    wash: () => card.laundry.open(true),
+    mu: (el) => card.music.action(el),
+    aoff: () => card.side.allOff(),
+    rl: (el, ri) => card.side.toggleRoom(+ri),
+    roff: (el, ri) => card.side.roomOff(+ri),
+    rfx: (el, key) => card.side.toggleFixture(...key.split(':').map(Number)),
+  };
+  const keys = Object.keys(actions);
+  const selector = keys.map((key) => `[data-${key}]`).join(',');
+  root.addEventListener('click', (ev) => {
+    if (ev.target.id === 'mpop') return card.music.open(false);
+    if (ev.target.id === 'wpop') return card.laundry.open(false);
+    const el = ev.target.closest(selector);
+    if (!el) return;
+    ev.stopPropagation();
+    const key = keys.find((k) => el.hasAttribute('data-' + k));
+    actions[key](el, el.dataset[key]);
+  });
+}

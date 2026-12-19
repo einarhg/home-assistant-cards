@@ -705,7 +705,7 @@
 [1] data-more=lock.aqara_smart_lock_u200_2 "Locked"
   tap 1: call lock.unlock {"entity_id":"lock.aqara_smart_lock_u200_2"}; toast "Unlocking the front door"; html b838ce44
 [2] data-room=7 "Laundry45 min left"
-  tap 1: html 380249aa
+  tap 1: html 4a958f9a
 [3] data-more=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "Vacuuming + mopping"
   tap 1: more-info vacuum.xiaomi_ov21gl_39cb_robot_cleaner; html af52dd13
 [4] data-act=spk "Play That Funky Music · Wild Cherry"

@@ -1,6 +1,7 @@
 // Default config: the entities of the Xiaomi Robot Vacuum 5 Pro (xiaomi_miot integration).
 // Any key can be overridden in the card's YAML; the dashboard uses these as they are.
 
+import { SUN } from '../../shared/entities.js';
 import { VACUUM, VACUUM_PREFIX as P } from '../../shared/vacuum.js';
 
 export const DEFAULTS = {
@@ -10,7 +11,7 @@ export const DEFAULTS = {
   area_factor: 0.01, // the area sensor counts in 1/100 m²
   map: 'image.xiaomi_robot_vacuum_5_pro_live_map',
   mop: `binary_sensor.${P}mop_status`,
-  sun: 'sun.sun',
+  sun: SUN,
   locate: `button.${P}identify`, // "Find robot" (the vacuum has no vacuum.locate)
 
   // "How to clean": select entities shown as segmented choices. `labels` shortens option names.

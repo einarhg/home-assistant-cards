@@ -1,14 +1,13 @@
-// The floor plan: building it (turned a quarter in portrait), its taps (lights, curtains, badges, rooms,
+// The floor plan: building it (turned a quarter in portrait), its lights, curtains, badges, rooms,
 // the washer), and drawing it from HA state (light buttons and strings, rooms, radiators, door, curtains,
 // badges, the TV, motion ripples, the speaker and the balcony weather).
 
-import { bindHold } from '../../shared/hold.js';
+import { HistoryRequest } from '../../shared/history.js';
 import { tempColor } from '../../shared/dial.js';
-import { attrOf, isMissing, numberOf, openMoreInfo, stateOf, stateText } from '../../shared/ha.js';
+import { attrOf, isMissing, numberOf, stateOf, stateText } from '../../shared/ha.js';
 import { oneDecimal } from '../../shared/num.js';
 import { esc } from '../../shared/text.js';
 import { OPEN_PLAN } from './config.js';
-import { closestWith } from './dom.js';
 import { VIEW, points } from './geometry.js';
 import { CELL, GRID } from './glow-part.js';
 import { DEFS, DOORS, FURNITURE, HOT_TUB, PRECIPITATION, RADIATOR_GLOW, SHOWER_STEAM, TV_LIGHT, WALLS, ripplesSvg } from './plan.js';
@@ -17,24 +16,24 @@ import { bathroomHumidity } from './summary.js';
 import { vacuumJob } from './vacuum.js';
 
 export class MapPart {
-  constructor(card) {
-    this.card = card;
-    this.shower = new ShowerSteam(); // is someone showering: from the bathroom's humidity and how fast it changes
-    this.showerHistory = false; // the last minutes of bathroom humidity were asked from HA
+  constructor(root, refresh) {
+    this.root = root;
+    this.refresh = refresh;
+    this.history = new HistoryRequest();
+    this.reset();
   }
 
   /** Builds the plan for the current orientation: the drawing, and on top of it chips, buttons and badges. */
-  build() {
-    const card = this.card;
-    const sr = card.shadowRoot;
+  build(model) {
+    const sr = this.root;
     const planEl = sr.getElementById('plan');
-    const c = card.config;
-    const port = card.portrait;
+    const c = model.config;
+    const port = model.portrait;
     const viewBox = port ? `0 0 ${VIEW.h} ${VIEW.w}` : `0 0 ${VIEW.w} ${VIEW.h}`;
     const turn = port ? `translate(0 ${VIEW.w}) rotate(-90) translate(${-VIEW.x} ${-VIEW.y})` : `translate(${-VIEW.x} ${-VIEW.y})`;
     const isOpen = (r) => OPEN_PLAN.indexOf(r.id) > -1;
     sr.host.classList.toggle('isport', !!port);
-    const fixtures = card.fixtures();
+    const fixtures = model.fixtures();
     let defs = `${DEFS}<clipPath id="cl-open">${c.rooms
       .filter(isOpen)
       .map((r) => `<polygon points="${points(r.poly)}"/>`)
@@ -47,7 +46,6 @@ export class MapPart {
     // light on the floor: two light map pictures, the new one fades in over the old one
     const lightImage = (n) => `<image class="lm" id="lm${n}" x="${GRID.x}" y="${GRID.y}" width="${GRID.w * CELL}" height="${GRID.h * CELL}" preserveAspectRatio="none" opacity="0"/>`;
     const glows = `<g class="glow" clip-path="url(#cl-floor)">${lightImage(0)}${lightImage(1)}</g>`;
-    card.glow.reset();
     const strings = fixtures
       .filter((x) => x.f.string)
       .map((x) => `<path class="bulbh" id="sh${x.key}" d="${x.f.string}"/><path class="bulbs" id="st${x.key}" d="${x.f.string}"/>`)
@@ -70,7 +68,7 @@ export class MapPart {
       `${WALLS}<g pointer-events="none">${doors}</g>${curtains}</g></svg>`;
 
     // On top of the plan: room chips, light buttons and badges.
-    const at = (x, y) => card.planStyle(x, y);
+    const at = (x, y) => model.planStyle(x, y);
     let over = '';
     c.rooms.forEach((r, ri) => {
       const small = !r.temp && !r.climate && r.id !== 'laundry';
@@ -87,137 +85,51 @@ export class MapPart {
     over += `<div class="bd" id="b-tub" data-more="${esc(c.hot_tub)}" style="${at(1140, 833)}"><ha-icon icon="mdi:hot-tub"></ha-icon></div>`;
     over += `<div class="bd" id="b-smoke" data-more="${esc(c.smoke)}" style="${at(port ? 700 : 655, port ? 352 : 306)}"><ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>`;
     planEl.innerHTML = `${svg}<div class="over" id="over">${over}</div>`;
-    this.addExtras();
+    this.addExtras(model);
   }
 
   /** Adds snow and rain on the balcony, and the speaker. */
-  addExtras() {
-    const card = this.card;
-    const sr = card.shadowRoot;
+  addExtras(model) {
+    const sr = this.root;
     const g = sr.querySelector('svg.map > g');
     const over = sr.getElementById('over');
     if (!g || !over) return;
     g.insertAdjacentHTML('beforeend', `<g id="wxp" class="wxp" clip-path="url(#cl-balcony)" pointer-events="none">${PRECIPITATION}</g>`);
-    const at = card.config.speaker_pos || [600, 468];
-    const p = card.planPercent(at[0], at[1]);
+    const at = model.config.speaker_pos || [600, 468];
+    const p = model.planPercent(at[0], at[1]);
     over.insertAdjacentHTML(
       'beforeend',
       `<div class="spk" id="spk" data-act="spk" title="Speaker" style="left:${p[0].toFixed(3)}%;top:${p[1].toFixed(3)}%"><ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" id="spk-t"></span></div>`,
     );
   }
 
-  /** Taps on the map: hold the washer = laundry emptied, hold a light = its details, drag a brightness bar. */
-  wire() {
-    const card = this.card;
-    const sr = card.shadowRoot;
-    const up = (el, attr) => closestWith(sr, el, attr);
-    bindHold(sr, '[data-wash]', () => {
-      if (stateOf(card.hass, card.config.laundry) === 'on') {
-        card.report(card.call('input_boolean', 'turn_off', { entity_id: card.config.laundry }), 'Marked as emptied');
-      } else card.toast('No laundry waiting');
-    });
-    bindHold(sr, '[data-fx]', (fx) => {
-      const x = card.fixtureByKey(fx.dataset.fx);
-      if (x) openMoreInfo(card, card.lightTarget(x.f)[0]);
-    });
-    sr.addEventListener('pointerdown', (ev) => {
-      const bar = !up(ev.target, 'data-k') && up(ev.target, 'data-bar');
-      if (bar) card.sheet.dragBar(ev, bar);
-    });
-    sr.addEventListener('click', (ev) => {
-      const t = ev.target;
-      const act = up(t, 'data-act');
-      if (act) {
-        card.action(act);
-        return;
-      }
-      const fx = up(t, 'data-fx');
-      if (fx) {
-        const x = card.fixtureByKey(fx.getAttribute('data-fx'));
-        if (x) card.toggleFixture(x.f);
-        return;
-      }
-      const cover = up(t, 'data-cover');
-      if (cover) {
-        this.toggleCover(card.config.curtains[+cover.getAttribute('data-cover')]);
-        return;
-      }
-      const toggle = up(t, 'data-toggle');
-      if (toggle) {
-        const id = toggle.getAttribute('data-toggle');
-        card.report(card.call('switch', 'toggle', { entity_id: id }), `${attrOf(card.hass, id, 'friendly_name') || id} ${stateOf(card.hass, id) === 'on' ? 'off' : 'on'}`);
-        return;
-      }
-      if (t.id === 'wpop') {
-        card.laundry.open(false);
-        return;
-      }
-      if (up(t, 'data-wash')) {
-        card.laundry.open(true);
-        return;
-      }
-      const more = up(t, 'data-more');
-      if (more) {
-        openMoreInfo(card, more.getAttribute('data-more'));
-        return;
-      }
-      const room = up(t, 'data-room');
-      if (room) {
-        const ri = +room.getAttribute('data-room');
-        if (card.config.rooms[ri].id === 'laundry') {
-          card.laundry.open(true);
-          return;
-        }
-        card.showRoom(card.room === ri ? null : ri);
-      }
-    });
+  reset() {
+    clearTimeout(this.showerTimer);
+    this.history.cancel();
+    this.shower = new ShowerSteam();
+    this.showerHistory = false;
   }
 
-  toggleCover(id) {
-    const card = this.card;
-    const pos = attrOf(card.hass, id, 'current_position');
-    const open = pos != null ? pos > 50 : stateOf(card.hass, id) === 'open';
-    card.report(card.call('cover', open ? 'close_cover' : 'open_cover', { entity_id: id }), open ? 'Closing curtain' : 'Opening curtain');
-  }
-
-  /** Lights, rooms, the door, curtains, badges and the robot from HA state. */
-  /**
-   * Once: the bathroom's humidity of the last few minutes from HA's history, so a rise or fall that began
-   * before the card loaded still counts. Redraws if it got any.
-   */
-  loadShowerHistory(id) {
-    const h = this.card.hass;
-    if (this.showerHistory || !id || !h || !h.callWS) return;
+  loadShowerHistory(hass, id) {
+    if (this.showerHistory || !id || !hass.callWS) return;
     this.showerHistory = true;
-    Promise.resolve(
-      h.callWS({
-        type: 'history/history_during_period',
-        start_time: new Date(Date.now() - WINDOW).toISOString(),
-        entity_ids: [id],
-        minimal_response: true,
-        no_attributes: true,
-        significant_changes_only: false,
-      }),
-    )
-      .then((r) => {
-        const rows = (r && r[id]) || [];
-        // whole ms, as Date.parse reads the live state's time, so the newest reading isn't counted twice
-        rows.forEach((o) => this.shower.add(Math.floor(1e3 * (o.lu != null ? o.lu : o.lc)), parseFloat(o.s)));
-        if (rows.length) this.card.refresh();
-      })
-      .catch(() => {});
+    this.history.load(hass, [id], WINDOW, ({ r, err }) => {
+      if (err) this.showerHistory = false;
+      const rows = r[id] || [];
+      for (const o of rows) this.shower.add(Math.floor(1000 * (o.lu ?? o.lc)), parseFloat(o.s));
+      if (rows.length) this.refresh();
+    });
   }
 
-  draw() {
-    const card = this.card;
-    const sr = card.shadowRoot;
-    const h = card.hass;
-    const c = card.config;
+  draw(model) {
+    const sr = this.root;
+    const h = model.hass;
+    const c = model.config;
 
     // Lights: buttons, glow on the floor, light strings
     const lamps = [];
-    card.fixtures().forEach((x) => {
-      const q = card.fixtureState(x.f);
+    model.fixtures().forEach((x) => {
+      const q = model.fixtureState(x.f);
       const rgb = q.rgb.join(',');
       const btn = sr.getElementById(`fx${x.key}`);
       if (btn) {
@@ -240,35 +152,34 @@ export class MapPart {
         halo.style.stroke = q.on ? `rgba(${rgb},${(0.1 + (0.15 * q.pct) / 100).toFixed(2)})` : '';
       }
     });
-    card.glow.setLamps(lamps);
 
     // Rooms: presence, open sheet, radiators, temperature chips
     c.rooms.forEach((r, ri) => {
-      const occ = card.occupied(r);
-      const heat = card.heating(r);
+      const occ = model.occupied(r);
+      const heat = model.heating(r);
       const floor = sr.getElementById(`fl-${ri}`);
       if (floor) {
         floor.classList.toggle('occ', occ);
-        floor.classList.toggle('sel', card.room === ri);
+        floor.classList.toggle('sel', model.room === ri);
       }
       const chip = sr.getElementById(`rc${ri}`);
       if (chip) {
         chip.classList.toggle('occ', occ);
-        chip.classList.toggle('sel', card.room === ri);
+        chip.classList.toggle('sel', model.room === ri);
       }
       const rad = sr.getElementById(`rd${ri}`);
       if (rad) rad.classList.toggle('heat', heat);
       const val = sr.getElementById(`rv${ri}`);
       if (val) {
         let text = '';
-        if (r.id === 'laundry') text = card.washerText();
+        if (r.id === 'laundry') text = model.washerText();
         else {
-          const rt = card.roomTemp(r);
+          const rt = model.roomTemp(r);
           text = `${oneDecimal(rt.t)}°${rt.hu != null ? ` · ${Math.round(rt.hu)}%` : ''}`;
         }
         if (val.textContent !== text) val.textContent = text;
         if (r.id !== 'laundry') {
-          const rt = card.roomTemp(r);
+          const rt = model.roomTemp(r);
           val.style.color = rt.t != null ? tempColor(rt.t) : '';
         }
       }
@@ -304,12 +215,12 @@ export class MapPart {
     const shower = sr.getElementById('shsteam');
     if (shower) {
       const b = bathroomHumidity(h, c.rooms);
-      this.loadShowerHistory(b.id);
+      this.loadShowerHistory(h, b.id);
       const k = this.shower.update(b.here, b.rest, b.at, Date.now());
       clearTimeout(this.showerTimer);
       if (this.shower.deadline != null) {
         this.showerTimer = setTimeout(() => {
-          if (card.isConnected) card.refresh();
+          if (this.root.host.isConnected) this.refresh();
         }, Math.max(0, this.shower.deadline - Date.now()));
       }
       shower.style.opacity = k ? (0.35 + 0.65 * k).toFixed(2) : '0';
@@ -317,7 +228,7 @@ export class MapPart {
     }
     const smoke = sr.getElementById('b-smoke');
     if (smoke) smoke.className = 'bd ' + (stateOf(h, c.smoke) === 'on' ? 'bad' : stateOf(h, c.smoke) === 'off' ? 'good' : 'warn');
-    const running = card.washerState().running;
+    const running = model.washerState().running;
     const wash = sr.getElementById('b-wash');
     if (wash) wash.className = 'bd ' + (running ? 'act spin' : stateOf(h, c.laundry) === 'on' ? 'wait' : stateOf(h, c.washer) === 'finished' ? 'warn' : '');
     const vac = stateOf(h, c.vacuum);
@@ -327,38 +238,36 @@ export class MapPart {
       const out = vac === 'cleaning' || vac === 'returning' || (/sweep|mop|clean|return/i.test(vstatus) && !/wash|dry/i.test(vstatus));
       vacBadge.className = 'bd ' + (out ? 'act' : vac === 'error' ? 'bad' : '');
     }
-    card.robot.move();
     const battery = numberOf(h, c.vacuum_battery);
-    card.setText(
-      'b-vac-l',
+    const label = sr.getElementById('b-vac-l');
+    const text =
       vac === 'cleaning'
         ? vacuumJob(h, c, vstatus) || 'Cleaning'
         : vac === 'error'
           ? 'Error'
           : vac === 'returning'
             ? 'Returning'
-            : `${vacuumJob(h, c, vstatus) || stateText(vstatus)}${battery != null ? ` · ${Math.round(battery)}%` : ''}`,
-    );
+            : `${vacuumJob(h, c, vstatus) || stateText(vstatus)}${battery != null ? ` · ${Math.round(battery)}%` : ''}`;
+    if (label && label.textContent !== text) label.textContent = text;
+    return lamps;
   }
 
   /** The TV and its light on the floor. */
-  drawTv() {
-    const card = this.card;
-    const sr = card.shadowRoot;
+  drawTv(model) {
+    const sr = this.root;
     const tv = sr.querySelector('path.tv');
-    const tvOn = (card.config.tv || []).some((id) => ['on', 'playing', 'paused', 'idle'].indexOf(stateOf(card.hass, id)) > -1);
+    const tvOn = (model.config.tv || []).some((id) => ['on', 'playing', 'paused', 'idle'].indexOf(stateOf(model.hass, id)) > -1);
     if (tv) tv.classList.toggle('on', tvOn);
     const tvLight = sr.getElementById('tvl');
     if (tvLight) tvLight.classList.toggle('on', tvOn);
   }
 
   /** One soft ripple when a room's motion or presence sensor turns on (timed from HA's last_changed). */
-  drawRipples() {
-    const card = this.card;
-    const h = card.hass;
-    const sr = card.shadowRoot;
+  drawRipples(model) {
+    const h = model.hass;
+    const sr = this.root;
     const now = Date.now();
-    card.config.rooms.forEach((r, ri) => {
+    model.config.rooms.forEach((r, ri) => {
       const el = sr.getElementById(`rp${ri}`);
       if (!el) return;
       let T = 0;
@@ -379,11 +288,10 @@ export class MapPart {
   }
 
   /** The speaker on the map (rings while it plays, what plays beside it) and snow or rain on the balcony. */
-  drawSpeakerAndWeather() {
-    const card = this.card;
-    const sr = card.shadowRoot;
-    const h = card.hass;
-    const c = card.config;
+  drawSpeakerAndWeather(model) {
+    const sr = this.root;
+    const h = model.hass;
+    const c = model.config;
     const spk = sr.getElementById('spk');
     if (spk) {
       const ps = stateOf(h, c.player);

@@ -3,13 +3,10 @@
 // when its HTML changes.
 
 import { bindHold } from '../../shared/hold.js';
-import { openMoreInfo, stateOf } from '../../shared/ha.js';
+import { stateOf } from '../../shared/ha.js';
 import { dragBrightness } from '../../shared/level-bar.js';
 import { playerHtml, tickPlayers } from '../../shared/music.js';
-import { DOWNSTAIRS } from './config.js';
-import { closestWith } from './dom.js';
 import { lightsCardHtml, vacuumCardHtml, weatherCardHtml } from './rail.js';
-import { alerts } from './summary.js';
 
 export class SidePart {
   constructor(card) {
@@ -53,59 +50,7 @@ export class SidePart {
         }
         tickPlayers(card.shadowRoot, card.hass);
       }, 1000);
-    if (!this.rowDragging) put('rc-li', lightsCardHtml(c.rooms, (f) => card.fixtureState(f), this.rowLevel), true);
-  }
-
-  /** Taps in the top bar and side panel (capture phase, before the map's own handler). */
-  wire() {
-    const card = this.card;
-    const sr = card.shadowRoot;
-    const up = (el, attr) => closestWith(sr, el, attr);
-    this.wireLights();
-    sr.addEventListener(
-      'click',
-      (ev) => {
-        if (this.firstClick(ev)) return;
-        const t = ev.target;
-        const rl = up(t, 'data-rl');
-        const al = up(t, 'data-alert');
-        const ao = up(t, 'data-aoff');
-        const dn = up(t, 'data-dn');
-        if (dn) {
-          // one tap opens
-          ev.stopPropagation();
-          card.report(card.call('script', 'turn_on', { entity_id: card.config.downstairs || DOWNSTAIRS }), 'Opening the downstairs door');
-          card.header.draw();
-          return;
-        }
-        const vk = up(t, 'data-vac');
-        if (vk) {
-          ev.stopPropagation();
-          const go = vk.getAttribute('data-vac') === 'home';
-          card.report(card.vacuumControl.run(go ? 'home' : 'go'), go ? 'Vacuum going home' : 'Vacuum cleaning everywhere');
-          return;
-        }
-        if (ao) {
-          ev.stopPropagation();
-          this.allOff();
-          return;
-        }
-        if (rl) {
-          ev.stopPropagation();
-          this.toggleRoom(+rl.getAttribute('data-rl'));
-          return;
-        }
-        if (al) {
-          ev.stopPropagation();
-          const x = alerts(card.hass, card.config)[0];
-          if (!x) return;
-          if (x.room != null) card.showRoom(x.room);
-          else if (x.wash) card.laundry.open(true);
-          else if (x.more) openMoreInfo(card, x.more);
-        }
-      },
-      true,
-    );
+    if (!this.rowDragging) put('rc-li', lightsCardHtml(c.rooms, (f) => card.model.fixtureState(f), this.rowLevel), true);
   }
 
   /** Hold a room row to open the room, drag it sideways to dim it. The click handler skips the click after either. */
@@ -133,45 +78,11 @@ export class SidePart {
     });
   }
 
-  /** Checked first by the click handler: fixture icons, the lock chip, a room's "All off". True = handled. */
-  firstClick(ev) {
-    const card = this.card;
-    const up = (attr) => closestWith(card.shadowRoot, ev.target, attr);
-    const fb = up('data-rfx');
-    if (fb) {
-      ev.stopPropagation();
-      const k = fb.getAttribute('data-rfx').split(':');
-      this.toggleFixture(+k[0], +k[1]);
-      return true;
-    }
-    const lk = up('data-more');
-    if (lk && lk.classList.contains('lk') && lk.getAttribute('data-more') === card.config.lock) {
-      ev.stopPropagation();
-      this.toggleLock();
-      return true;
-    }
-    const ro = up('data-roff');
-    if (ro) {
-      ev.stopPropagation();
-      this.roomOff(+ro.getAttribute('data-roff'));
-      return true;
-    }
-    return false;
-  }
-
-  /** Lock chip: one tap locks or unlocks. */
-  toggleLock() {
-    const card = this.card;
-    const id = card.config.lock;
-    const locked = stateOf(card.hass, id) === 'locked';
-    card.report(card.call('lock', locked ? 'unlock' : 'lock', { entity_id: id }), locked ? 'Unlocking the front door' : 'Locking the front door');
-  }
-
   /** Every light on the map off. */
   allOff() {
     const card = this.card;
     const ids = [];
-    card.fixtures().forEach((x) =>
+    card.model.fixtures().forEach((x) =>
       x.f.ids.forEach((id) => {
         if (stateOf(card.hass, id) === 'on') ids.push(id);
       }),
@@ -192,9 +103,9 @@ export class SidePart {
 
   roomLights(ri) {
     const card = this.card;
-    const fx = (card.config.rooms[ri]?.fixtures || []).filter((f) => !card.fixtureState(f).na);
-    const on = fx.filter((f) => card.fixtureState(f).on);
-    return { anyOn: on.length > 0, ids: (on.length ? on : fx).flatMap((f) => card.lightTarget(f)) };
+    const fx = (card.config.rooms[ri]?.fixtures || []).filter((f) => !card.model.fixtureState(f).na);
+    const on = fx.filter((f) => card.model.fixtureState(f).on);
+    return { anyOn: on.length > 0, ids: (on.length ? on : fx).flatMap((f) => card.model.lightTarget(f)) };
   }
 
   showLevel(ri, p) {
@@ -213,9 +124,9 @@ export class SidePart {
     const r = card.config.rooms[ri];
     const f = r && (r.fixtures || [])[fi];
     if (!f) return;
-    const q = card.fixtureState(f);
+    const q = card.model.fixtureState(f);
     if (q.na) return;
-    card.report(card.call('homeassistant', q.on ? 'turn_off' : 'turn_on', { entity_id: card.lightTarget(f) }), `${f.name} ${q.on ? 'off' : 'on'}`);
+    card.report(card.call('homeassistant', q.on ? 'turn_off' : 'turn_on', { entity_id: card.model.lightTarget(f) }), `${f.name} ${q.on ? 'off' : 'on'}`);
   }
 
   /** "All off" in a room's Lights section: every fixture in the room. */
@@ -225,7 +136,7 @@ export class SidePart {
     if (!r) return;
     const ids = [];
     (r.fixtures || []).forEach((f) => {
-      if (!card.fixtureState(f).na) card.lightTarget(f).forEach((i) => ids.push(i));
+      if (!card.model.fixtureState(f).na) card.model.lightTarget(f).forEach((i) => ids.push(i));
     });
     if (!ids.length) return;
     card.report(card.call('homeassistant', 'turn_off', { entity_id: ids }), `${r.name} lights off`);

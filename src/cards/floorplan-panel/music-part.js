@@ -4,7 +4,6 @@
 
 import { bindHold } from '../../shared/hold.js';
 import { bindPlayer, musicAssistantPlayers, openLibrary, playerHtml, tickPlayers } from '../../shared/music.js';
-import { closestWith } from './dom.js';
 import { POPUP_FRAME, speakersHtml } from './music-popup.js';
 
 export class MusicPart {
@@ -55,25 +54,7 @@ export class MusicPart {
         if (!this.library) this.library = openLibrary(card, card.hass, id, () => (this.library = null));
       },
     }));
-    const up = (el, attr) => closestWith(sr, el, attr);
     bindHold(sr, '[data-act="spk"]', () => this.open(true));
-    sr.addEventListener(
-      'click',
-      (ev) => {
-        const t = ev.target;
-        if (t.id === 'mpop') {
-          ev.stopPropagation();
-          this.open(false);
-          return;
-        }
-        const m = up(t, 'data-mu');
-        if (m) {
-          ev.stopPropagation();
-          this.action(m);
-        }
-      },
-      true,
-    );
   }
 
   /** Opens (or closes) the popup. */

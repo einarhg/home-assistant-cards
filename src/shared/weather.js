@@ -56,7 +56,7 @@ export function subscribeForecast(hass, entityId, type, onForecast) {
   let stop = null;
   let ended = false;
   try {
-    Promise.resolve(conn.subscribeMessage((msg) => onForecast((msg && msg.forecast) || []), { type: 'weather/subscribe_forecast', forecast_type: type, entity_id: entityId }))
+    Promise.resolve(conn.subscribeMessage((msg) => !ended && onForecast((msg && msg.forecast) || []), { type: 'weather/subscribe_forecast', forecast_type: type, entity_id: entityId }))
       .then((unsub) => {
         if (ended && unsub) unsub();
         else stop = unsub;
@@ -74,4 +74,33 @@ export function subscribeForecast(hass, entityId, type, onForecast) {
         /* already gone */
       }
   };
+}
+
+// Keep subscriptions scoped to a connection and weather entity, including YAML edits.
+export class ForecastFeed {
+  constructor(types, redraw) {
+    this.types = types;
+    this.redraw = redraw;
+    this.data = {};
+    this.stops = [];
+  }
+
+  connect(hass, id) {
+    const connection = hass?.connection;
+    if (this.connection === connection && this.id === id) return;
+    this.close();
+    if (!connection?.subscribeMessage || !hass.states[id]) return;
+    this.connection = connection;
+    this.id = id;
+    this.stops = this.types.map((type) => subscribeForecast(hass, id, type, (forecast) => {
+      this.data[type] = forecast;
+      this.redraw();
+    }));
+  }
+
+  close() {
+    this.stops.splice(0).forEach((stop) => stop());
+    this.connection = this.id = null;
+    this.data = {};
+  }
 }

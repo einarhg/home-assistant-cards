@@ -4,7 +4,7 @@
 //
 //   card.js              the card: config, hass, when to redraw, fitting the plan, what the parts share
 //                        (extends the shared BaseCard); each part keeps its own state, taps and drawing:
-//   map-part.js            the floor plan: building it, its taps, lights, rooms, badges, TV, speaker
+//   map-part.js            the floor plan: building it, lights, rooms, badges, TV, speaker
 //   glow-part.js           light on the floor from lamps, sun and moon
 //   robot-part.js          the robot vacuum's dot and track
 //   header-part.js         the top bar: clock, summary, chips
@@ -23,7 +23,8 @@
 //   light.js             a light fixture's state and colour
 //   vacuum.js            the robot's position on the plan, its job in words
 //   moon.js              where the moon is
-//   dom.js               finding the control a tap was on
+//   actions.js           routing map taps and holds
+//   model.js             plan state, light targets and coordinates
 //   styles.js            the CSS
 //   config.js            rooms, fixtures and default entities
 

@@ -1,5 +1,5 @@
 // Fake HA states for the Home Map (floorplan-panel-card): the map with the top bar, side panel and
-// music popup. The overview card is loaded too, because the laundry popup shows it.
+// music popup.
 // `base` is the flat's real states (17 Dec 2026, 04:15); each scenario changes what it needs.
 
 const s = (state, attributes = {}, extra = {}) => ({ state, attributes, ...extra });
@@ -343,7 +343,6 @@ const MAP_HOLDS = [
 
 export default {
   tag: 'floorplan-panel-card',
-  files: ['overview-panel', 'floorplan-panel'],
   controls:
     '[data-act],[data-fx],[data-rfx],[data-room],[data-more],[data-wash],[data-cover],[data-mu],[data-vac],[data-dn],[data-aoff],[data-rl],[data-alert],[data-roff],[data-pl],input',
   actions: [...MAP_HOLDS, { sel: '[data-rl="1"]', how: 'hold' }, { sel: '[data-rl="0"]', how: 'slide' }],
@@ -509,7 +508,7 @@ export default {
     },
     {
       name: 'laundry',
-      about: 'Laundry popup (the overview card) from the washer on the map, washer done.',
+      about: 'Laundry popup (standalone) from the washer on the map, washer done.',
       time: iso(EVE),
       states: evening,
       hass: hass(EVE),

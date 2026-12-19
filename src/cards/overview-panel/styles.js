@@ -2,6 +2,7 @@ import {
   actionButtonCss, animationsCss, barCss, cardCss, chipsCss, headerCss, labelCss, listCss, pageCss, pillCss, portraitUnitCss, primaryButtonCss,
   roundButtonCss, selectCss, smokeCss, textCss, toastCss, toneCss, u,
 } from '../../shared/styles.js';
+import { laundryCss, laundryGrid, laundryLayout } from '../../shared/laundry/styles.js';
 import { playerCss } from '../../shared/music.js';
 import { roamKeyframes, robotMotionCss } from '../../shared/vacuum.js';
 
@@ -18,11 +19,7 @@ const layout = `
   .cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:${u(2)};align-items:start}
   .col,.pair{display:flex;flex-direction:column;gap:${u(2)};min-width:0}
   .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
-  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:${u(1.2)}}
-  .sum{cursor:pointer}
-  .big{font-size:${u(3.4)};font-weight:600;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .vt{flex:1;min-width:0;cursor:pointer}
-  .vt .sub{margin-top:${u(0.5)}}
+${laundryGrid}  .sum{cursor:pointer}${laundryLayout}
 `;
 
 // Climate dials and room tiles.
@@ -60,19 +57,7 @@ const vacuumMusic = `
 
 // Laundry, security, weather, health, chart.
 const sections = `
-  .wtop{display:flex;align-items:center;gap:${u(2)}}
-  .wm{width:${u(18)};height:auto;flex:none}
-  .drum.on{animation:spin 2.4s linear infinite;transform-origin:50px 72px;transform-box:view-box}
-  .wbar{margin-top:${u(1.2)}}
-  .ban{display:flex;align-items:center;gap:${u(1.4)};margin-top:${u(1.6)};padding:${u(1.4)} ${u(1.8)};border-radius:${u(2.6)};border:1px solid;font-size:${u(2)}}
-  ${toneCss('.ban')}
-  .ban ha-icon{flex:none}
-  .ban div{flex:1;min-width:0}.ban b{display:block;font-size:${u(2.2)}}
-  .note{display:block;font-size:${u(1.8)};opacity:.6;margin-top:${u(1.2)};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .wctl{display:flex;justify-content:space-between;gap:${u(1)};margin-top:${u(1.2)}}
-  .wctl .rb{width:${u(9)};height:${u(9)}}
-
-  .lockb{display:flex;align-items:center;gap:${u(1.8)};width:100%;padding:${u(1.8)} ${u(2)};border-radius:${u(2.6)};border:1px solid;text-align:left;transition:scale .12s}
+${laundryCss}  .lockb{display:flex;align-items:center;gap:${u(1.8)};width:100%;padding:${u(1.8)} ${u(2)};border-radius:${u(2.6)};border:1px solid;text-align:left;transition:scale .12s}
   ${toneCss('.lockb')}
   .lockb:active{scale:.97}
   .lockb ha-icon{--mdc-icon-size:${u(5.4)}}

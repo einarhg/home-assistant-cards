@@ -46,8 +46,23 @@ The cards are built together: code two or more of them use goes into shared file
 dashboard, and the browser loads a shared file once. A chunk's name holds a hash of its contents.
 Its `index.js` says what the card is and lists its files; most split reading HA (`model.js`) from HTML
 (`view.js`) and CSS (`styles.js`), with default entities in `config.js`. Code that more than one card
-uses is in `src/shared/`, one file per topic (each starts with a comment saying what it holds). Use
-it rather than copying: something used by two cards goes there.
+uses belongs in `src/shared/`.
+
+## Where to make changes
+
+- Set shared device IDs in `shared/entities.js` and rooms and sensors in `shared/house.js` under
+  `src/`. Use the stable room ID to join room data with the map's `room-shapes.js`. The map's
+  `config.js` keeps the fixtures and any map-specific overrides.
+- For map state and redraw dependencies, start in `floorplan-panel/model.js`. The renderer takes
+  a model and returns the active lamps. Route taps in `actions.js` and keep gestures with their controls.
+- Add Overview sections in `overview-panel/layout.js` and `sections.js`. Small sections compare
+  rendered HTML. If a section uses a custom key, cover each display dependency in a behavior test.
+- Music hosts import `shared/music.js`. Inside `shared/music/`, import individual modules directly
+  to avoid circular dependencies. The map and Overview use the same `shared/laundry/` controller and
+  view. The map's popup can run with the map bundle alone and its imported chunks.
+- Use one `HistoryRequest` per independent history stream and a `ForecastFeed` for weather.
+  Cancel requests and close subscriptions on reconfiguration and disconnect. A late response from
+  a previous configuration must never update the new view.
 
 ## Tests
 

@@ -1,6 +1,7 @@
 // The flat: entity IDs that several cards use as defaults (a card's YAML config can override them),
 // and reading a room.
 
+import { BEDROOM_CEILING } from './entities.js';
 import { attrOf, numberOf, stateObj, stateOf } from './ha.js';
 import { freshNumber } from './outside.js';
 import { clamp } from './num.js';
@@ -21,52 +22,48 @@ export const LOCK = 'lock.aqara_smart_lock_u200_2';
 export const SPEAKER = 'media_player.emergency_2'; // living room speaker
 export const MAP_PAGE = '/vacuum-map/vacuum'; // the robot vacuum dashboard
 
-/** The thermostats, one per room. */
-export const THERMOSTATS = [
-  { name: 'Living room', entity: SENSORS.living_room.climate },
-  { name: 'Bedroom', entity: SENSORS.bedroom.climate },
-  { name: 'Office', entity: SENSORS.office.climate },
-  { name: 'Bathroom', entity: SENSORS.bathroom.climate },
-];
-
 /**
  * Rooms: the Hue room light (and `extra` lights outside that group), and a temperature from a sensor or
  * else the room's thermostat.
  */
 export const ROOMS = [
   {
-    name: 'Living room',
+    id: 'living', name: 'Living room',
     icon: 'mdi:sofa',
     light: 'light.living_room',
     ...SENSORS.living_room,
   },
   {
-    name: 'Kitchen',
+    id: 'kitchen', name: 'Kitchen',
     icon: 'mdi:silverware-fork-knife',
     light: 'light.kitchen',
     ...SENSORS.kitchen,
   },
   {
-    name: 'Bedroom',
+    id: 'bedroom', name: 'Bedroom',
     icon: 'mdi:bed',
     light: 'light.bedroom',
-    extra: ['light.bedroom_ceiling'],
+    extra: [BEDROOM_CEILING],
     ...SENSORS.bedroom,
   },
   {
-    name: 'Office',
+    id: 'office', name: 'Office',
     icon: 'mdi:desk',
     light: 'light.office',
     ...SENSORS.office,
   },
   {
-    name: 'Bathroom',
+    id: 'bathroom', name: 'Bathroom',
     icon: 'mdi:shower',
     light: 'light.bathroom',
     ...SENSORS.bathroom,
   },
-  { name: 'Entry', icon: 'mdi:door', light: 'light.entry' },
+  { id: 'entry', name: 'Entry', icon: 'mdi:door', light: 'light.entry' },
 ];
+
+// Stable IDs are independent of display labels and Hue scene prefixes.
+export const ROOM = Object.fromEntries(ROOMS.map((room) => [room.id, room]));
+export const THERMOSTATS = ROOMS.filter((room) => room.climate).map(({ name, climate }) => ({ name, entity: climate }));
 
 export function roomReadings(hass, room) {
   const read = (id, attribute) => {

@@ -704,7 +704,7 @@
 [0] data-alert= "Front door open +1"
   tap 1: more-info binary_sensor.door_sensor_contact; html 803e5c4f
 [1] data-room=7 "LaundryEmpty washer"
-  tap 1: html b1a7c796
+  tap 1: html 9edd2136
 [2] data-room=8 "Balcony-2.3° · 43%"
   tap 1: button class "rchip sel"; html 4becde94
 [3] data-more=vacuum.xiaomi_ov21gl_39cb_robot_cleaner "Returning"

@@ -2,6 +2,7 @@
 // over hills and the house, a greeting, the outside temperature, and status chips.
 // Tapping a chip locks or unlocks the door, marks the laundry emptied, or opens details.
 
+import { SUN } from '../../shared/entities.js';
 import { outsideReading } from '../../shared/outside.js';
 import { attrOf, isMissing, openMoreInfo, stateObj, stateOf } from '../../shared/ha.js';
 import { LOCK, OUTSIDE_TEMP, PERSON, WEATHER } from '../../shared/house.js';
@@ -45,7 +46,7 @@ class HeroCard extends FancyCard {
     person: PERSON,
     weather: WEATHER,
     outside_temp: OUTSIDE_TEMP,
-    sun: 'sun.sun',
+    sun: SUN,
     lock: LOCK,
     washer: WASHER.op,
     // also optional: laundry (the "laundry waiting" flag) and washer_remaining (the time-left sensor)

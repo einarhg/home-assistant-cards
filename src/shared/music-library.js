@@ -4,7 +4,7 @@
 // The Living Room panel shows it inside its music page; other cards open it over the page with
 // openLibrary() in music.js. Both define it first (defineMusicLibrary), so every card has it.
 
-import { ICONS } from './music.js';
+import { ICONS } from './music/icons.js';
 import { boxSizingCss, controlResetCss, u } from './styles.js';
 import { esc } from './text.js';
 

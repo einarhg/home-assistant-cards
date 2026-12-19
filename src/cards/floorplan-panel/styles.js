@@ -286,7 +286,3 @@ export const CSS = [
   '.h-off{font:inherit;font-size:calc(var(--u)*1.4);font-weight:600;letter-spacing:0;text-transform:none;color:inherit;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:calc(var(--u)*.45) calc(var(--u)*1.4);cursor:pointer;transition:opacity .3s}',
   '.h-off:active{scale:.94}.h-off.none{opacity:.4}',
 ].join('');
-
-/** Added to the overview card shown in the laundry popup: only its laundry section, on a see-through page. */
-export const laundryOnlyCss =
-  ':host{min-height:0!important;height:auto!important;background:transparent!important;overflow:visible!important}.bg,.shade,#s-alert,#s-head,#s-climate,#s-rooms,#s-security,#s-history,#s-actions,#s-vacuum,#s-music,#s-weather,#s-health{display:none!important}.wrap{padding:0!important;max-width:none!important;margin:0!important}.cols,.col,.pair{display:block!important;margin:0!important;padding:0!important;gap:0!important}#s-laundry{margin:0!important;background:rgba(14,20,44,.82)!important}';

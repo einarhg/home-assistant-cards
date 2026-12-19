@@ -13,7 +13,7 @@
 
 import { bindHold } from '../../shared/hold.js';
 import { BaseCard, defineCard } from '../../shared/base-card.js';
-import { attrOf, openMoreInfo, stateObj, stateOf } from '../../shared/ha.js';
+import { attrOf, openMoreInfo, stateOf } from '../../shared/ha.js';
 import { dragBrightness, dragLevel } from '../../shared/level-bar.js';
 import { hasColorTemp, isDimmable } from '../../shared/lights.js';
 import { skyGradient, skyPhase } from '../../shared/sky.js';
@@ -29,7 +29,6 @@ class LightsPanel extends BaseCard {
     this._built = false;
     this._sheet = null; // the light whose adjust sheet is open
     this._drag = false; // a slider is being dragged
-    this._groups = {}; // light group found for each set of lights
     this._allScenes = {}; // rooms showing all their scenes
   }
 
@@ -38,6 +37,11 @@ class LightsPanel extends BaseCard {
   setConfig(config) {
     this._sigs = {};
     this._built = false;
+    this._phase = null;
+    this._sheet = null;
+    this._allScenes = {};
+    this._drag = false;
+    clearTimeout(this._dt);
     super.setConfig(config);
   }
 
@@ -46,7 +50,13 @@ class LightsPanel extends BaseCard {
   }
 
   update(hass) {
-    this._hass = withGroups(hass, this.config.rooms, this.config.split, this._groups);
+    this._items = this.config.rooms.map((room) => roomItems(hass, room, this.config.split));
+    // Close a stale adjustment sheet before it can target a different group.
+    if (this._sheet && !this.config.rooms.some((room) => room.group === this._sheet)
+        && !this._items.some((items) => items.some(({ id }) => id === this._sheet))) {
+      this._sheet = null;
+    }
+    this._hass = withGroups(hass, this._items);
     this.refresh();
   }
 
@@ -214,30 +224,24 @@ class LightsPanel extends BaseCard {
       root.querySelector('.bg').style.background = skyGradient(phase);
     }
     if (this._drag) return;
-    const look = (id) => {
-      const st = stateObj(hass, id);
-      if (!st) return 'x';
-      const a = st.attributes;
-      return [st.state, a.brightness, a.rgb_color, a.color_temp_kelvin, a.effect].join(',');
-    };
     const lights = allLights(hass, c.rooms);
-    const head = lights.map(look).join('|');
+    const head = headHtml(hass, c.rooms, lights);
     if (head !== this._sigs.head) {
       this._sigs.head = head;
-      root.getElementById('s-head').innerHTML = headHtml(hass, c.rooms, lights);
+      root.getElementById('s-head').innerHTML = head;
     }
     c.rooms.forEach((room, i) => {
       const scenes = roomScenes(hass, room);
-      const sig = [room.group].concat(members(hass, room)).map(look).join('|') + scenes.map((s) => s.id).join(',');
-      if (sig === this._sigs[`r${i}`]) return;
-      this._sigs[`r${i}`] = sig;
+      const html = roomHtml(hass, room, i, { members: members(hass, room), items: this._items[i], scenes, allScenes: !!this._allScenes[i] });
+      if (html === this._sigs[`r${i}`]) return;
+      this._sigs[`r${i}`] = html;
       const el = root.getElementById(`r-${i}`);
-      if (el) el.outerHTML = roomHtml(hass, room, i, { members: members(hass, room), items: roomItems(hass, room, c.split, this._groups), scenes, allScenes: !!this._allScenes[i] });
+      if (el) el.outerHTML = html;
     });
-    const sheet = this._sheet ? look(this._sheet) + JSON.stringify(attrOf(hass, this._sheet, 'effect_list') || []) : '';
+    const sheet = this._sheet ? sheetHtml(hass, this._sheet) : '';
     if (sheet !== this._sigs.sheet) {
       this._sigs.sheet = sheet;
-      root.getElementById('s-sheet').innerHTML = this._sheet ? sheetHtml(hass, this._sheet) : '';
+      root.getElementById('s-sheet').innerHTML = sheet;
     }
   }
 }

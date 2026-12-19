@@ -15,6 +15,7 @@ export class SheetPart {
   }
 
   draw() {
+    if (this.dragging) return;
     const card = this.card;
     const sr = card.shadowRoot;
     const sheet = sr.getElementById('sheet');
@@ -30,11 +31,11 @@ export class SheetPart {
     } else sheet._vb = null;
     const room = open ? card.config.rooms[card.room] : null;
     if (!room) return;
-    const washer = card.washerText();
-    sr.getElementById('sh-head').innerHTML = sheetHeadHtml(room, { temp: card.roomTemp(room), washer, occupied: card.occupied(room) });
+    const washer = card.model.washerText();
+    sr.getElementById('sh-head').innerHTML = sheetHeadHtml(room, { temp: card.model.roomTemp(room), washer, occupied: card.model.occupied(room) });
     const body = sheetBodyHtml(card.hass, card.config, room, card.room, {
-      fixtureState: (f) => card.fixtureState(f),
-      heating: card.heating(room),
+      fixtureState: (f) => card.model.fixtureState(f),
+      heating: card.model.heating(room),
       target: room.climate ? this.targets.get(room.climate) : null,
       vacuumPoint: card.robot.point,
       washer,
@@ -66,7 +67,7 @@ export class SheetPart {
       return;
     }
     if (act === 'tg') {
-      const x = card.fixtureByKey(el.getAttribute('data-k'));
+      const x = card.model.fixtureByKey(el.getAttribute('data-k'));
       if (x) card.toggleFixture(x.f);
       return;
     }
@@ -88,11 +89,11 @@ export class SheetPart {
   /** Press or drag along a light's level bar; sets the light when let go (under 2 % = off). */
   dragBar(ev, bar) {
     const card = this.card;
-    const x = card.fixtureByKey(bar.getAttribute('data-bar'));
+    const x = card.model.fixtureByKey(bar.getAttribute('data-bar'));
     if (!x) return;
     clearTimeout(this.releaseTimer);
     this.dragging = true;
-    dragBrightness(bar, ev, card, card.lightTarget(x.f), {
+    dragBrightness(bar, ev, card, card.model.lightTarget(x.f), {
       finish: (pct) => {
         this.releaseTimer = setTimeout(() => {
           this.dragging = false;

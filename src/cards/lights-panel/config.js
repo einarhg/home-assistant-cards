@@ -1,9 +1,10 @@
 // Default config of the lights panel, and the fixed choices it offers.
 
+import { SUN } from '../../shared/entities.js';
 import { ROOMS } from '../../shared/house.js';
 
 export const DEFAULTS = {
-  sun: 'sun.sun',
+  sun: SUN,
   // Lights named "<name> 1", "<name> 2"… show as one tile ("Globe" for Globe 1–3), except these names.
   split: ['bed'],
   // A room card per room: its Hue group, extra lights outside the group, and the prefix of its scenes (scene.<prefix>_*).
