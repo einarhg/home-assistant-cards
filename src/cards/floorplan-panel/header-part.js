@@ -2,7 +2,7 @@
 // and the chips (alert, downstairs door, lock).
 
 import { areaName, isMissing, stateOf, stateText } from '../../shared/ha.ts';
-import { DOWNSTAIRS } from './config.js';
+import { DOWNSTAIRS } from './config.ts';
 import { alerts, houseHour, summaryLine } from './summary.js';
 
 export class HeaderPart {

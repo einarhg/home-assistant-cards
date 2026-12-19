@@ -3,7 +3,7 @@ import {
   roundButtonCss, selectCss, smokeCss, textCss, toastCss, toneCss, u,
 } from '../../shared/styles.ts';
 import { laundryCss, laundryGrid, laundryLayout } from '../../shared/laundry/styles.ts';
-import { playerCss } from '../../shared/music.js';
+import { playerCss } from '../../shared/music.ts';
 import { roamKeyframes, robotMotionCss } from '../../shared/vacuum.ts';
 
 // The shared house style, then the overview's own parts. Layout: header, then two columns (climate,

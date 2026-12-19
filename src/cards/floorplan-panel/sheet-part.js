@@ -1,7 +1,7 @@
 // The room sheet: slides in from the right (landscape) or up from the bottom (portrait) for the open room,
 // and its buttons: thermostat, light toggles and brightness bars, scenes, vacuum and other buttons.
 
-import { ThermostatTargets } from '../../shared/dial.js';
+import { ThermostatTargets } from '../../shared/dial.ts';
 import { openMoreInfo } from '../../shared/ha.ts';
 import { dragBrightness } from '../../shared/level-bar.ts';
 import { u } from '../../shared/styles.ts';

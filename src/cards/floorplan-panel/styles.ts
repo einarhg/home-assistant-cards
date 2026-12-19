@@ -4,7 +4,7 @@ import { profile } from '../../shared/profile.ts';
 // map keep their size on it.
 
 import { levelBarCss, levelBarRowCss } from '../../shared/level-bar.ts';
-import { playerCss } from '../../shared/music.js';
+import { playerCss } from '../../shared/music.ts';
 import { blinkKeyframes, cardCss, chipsCss, headerCss, pillCss, primaryButtonCss, roundButtonCss, screenCss, sheetCss, smokeCss, toastCss, u } from '../../shared/styles.ts';
 
 /** A size on the plan: n plan units at the plan's current scale. */

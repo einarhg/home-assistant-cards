@@ -3,7 +3,7 @@
 // per speaker to move the music there.
 
 import { bindHold } from '../../shared/hold.ts';
-import { bindPlayer, musicAssistantPlayers, openLibrary, playerHtml, tickPlayers } from '../../shared/music.js';
+import { bindPlayer, musicAssistantPlayers, openLibrary, playerHtml, tickPlayers } from '../../shared/music.ts';
 import { POPUP_FRAME, speakersHtml } from './music-popup.js';
 
 export class MusicPart {

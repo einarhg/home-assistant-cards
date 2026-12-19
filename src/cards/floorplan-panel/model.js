@@ -2,12 +2,12 @@
 import { attrOf, isMissing, stateOf } from '../../shared/ha.ts';
 import { roomReadings } from '../../shared/house.ts';
 import { findLightGroup } from '../../shared/lights.ts';
-import { playerSignature } from '../../shared/music/model.js';
+import { playerSignature } from '../../shared/music/model.ts';
 import { outsideReading } from '../../shared/outside.ts';
 import { MOP_PHASE } from '../../shared/vacuum.ts';
-import { WASHER, readWasher, secondsLeft, timeLeft } from '../../shared/washer.js';
-import { DOWNSTAIRS, HOT_TUB_POWER, VACUUM_ROOM } from './config.js';
-import { fixtureState } from './light.js';
+import { WASHER, readWasher, secondsLeft, timeLeft } from '../../shared/washer.ts';
+import { DOWNSTAIRS, HOT_TUB_POWER, VACUUM_ROOM } from './config.ts';
+import { fixtureState } from './light.ts';
 import { VIEW } from './geometry.ts';
 
 export class PlanModel {

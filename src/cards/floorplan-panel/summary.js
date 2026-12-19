@@ -3,9 +3,9 @@
 
 import { outsideReading } from '../../shared/outside.ts';
 import { numberOf, stateOf } from '../../shared/ha.ts';
-import { WASHER, readWasher, secondsLeft, timeLeft } from '../../shared/washer.js';
-import { weatherName } from '../../shared/weather.js';
-import { HOT_TUB_POWER, VACUUM_ROOM } from './config.js';
+import { WASHER, readWasher, secondsLeft, timeLeft } from '../../shared/washer.ts';
+import { weatherName } from '../../shared/weather.ts';
+import { HOT_TUB_POWER, VACUUM_ROOM } from './config.ts';
 import { inPolygon } from './geometry.ts';
 import { vacuumBusy } from '../../shared/vacuum.ts';
 

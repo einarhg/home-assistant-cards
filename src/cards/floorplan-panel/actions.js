@@ -2,7 +2,7 @@
 // The closest control wins (e.g. a fixture inside a room row).
 import { bindHold } from '../../shared/hold.ts';
 import { attrOf, openMoreInfo, stateOf } from '../../shared/ha.ts';
-import { DOWNSTAIRS } from './config.js';
+import { DOWNSTAIRS } from './config.ts';
 import { alerts } from './summary.js';
 
 export function wireActions(card) {

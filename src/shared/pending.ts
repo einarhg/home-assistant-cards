@@ -50,8 +50,8 @@ export class Pending {
   }
 
   /** The value to show: the picked one while it is pending, else HA's state. */
-  value(hass: HassStates | null | undefined, entityId: string) {
-    const item = this.items[entityId];
+  value(hass: HassStates | null | undefined, entityId?: string) {
+    const item = entityId ? this.items[entityId] : undefined;
     return item ? item.v : stateOf(hass, entityId);
   }
 

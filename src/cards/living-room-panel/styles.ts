@@ -2,7 +2,7 @@
 // humidity) and the music page. Sizes are in units of --u (1vmin), so the panel scales with the screen.
 
 import { levelBarRowCss } from '../../shared/level-bar.ts';
-import { playerCss } from '../../shared/music.js';
+import { playerCss } from '../../shared/music.ts';
 import {
   actionButtonCss, animationsCss, cardCss, chipsCss, headerCss, pillCss, roundButtonCss, screenCss, smokeCss, u,
 } from '../../shared/styles.ts';

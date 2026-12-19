@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { targetTemperature, ThermostatTargets } from '../../src/shared/dial.js';
+import { targetTemperature, ThermostatTargets } from '../../src/shared/dial.ts';
 import { profile } from '../../src/shared/profile.ts';
 import { roomReadings } from '../../src/shared/house.ts';
 import { dragBrightness } from '../../src/shared/level-bar.ts';

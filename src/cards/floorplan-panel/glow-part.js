@@ -1,7 +1,7 @@
 // The light on the floor: lamps and sun or moon added up into a small picture (lightmap.js) that fades in
 // over the last one. Redrawn only when a lamp, its level or colour, or the sun changes.
 
-import { CELL, GRID, lampReach, lightGrid, paintLight, skyLight, sunlight } from './lightmap.js';
+import { CELL, GRID, lampReach, lightGrid, paintLight, skyLight, sunlight } from './lightmap.ts';
 
 export { CELL, GRID };
 

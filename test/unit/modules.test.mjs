@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DEFAULTS } from '../../src/cards/floorplan-panel/config.js';
+import { DEFAULTS } from '../../src/cards/floorplan-panel/config.ts';
 import { PlanModel } from '../../src/cards/floorplan-panel/model.js';
 import { RobotPart } from '../../src/cards/floorplan-panel/robot-part.js';
 import { roomItems } from '../../src/cards/lights-panel/model.ts';
-import { HistoryRequest } from '../../src/shared/history.js';
-import { ForecastFeed } from '../../src/shared/weather.js';
+import { HistoryRequest } from '../../src/shared/history.ts';
+import { ForecastFeed } from '../../src/shared/weather.ts';
 
 const state = (attributes) => ({ state: 'on', attributes });
 
@@ -48,13 +48,14 @@ test('only the latest history request can publish, including after disposal', as
   const load = (p) => request.load({ callWS: () => p }, ['sensor.test'], 60000, ({ r }) => results.push(r));
   const old = Promise.withResolvers();
   const pending = load(old.promise);
-  await load(Promise.resolve({ current: true }));
-  old.resolve({ old: true });
+  const current = { 'sensor.test': [{ s: '21', lu: 2 }] };
+  await load(Promise.resolve(current));
+  old.resolve({ 'sensor.test': [{ s: '20', lu: 1 }] });
   await pending;
   const late = load(Promise.reject(new Error('offline')));
   request.cancel();
   await late;
-  assert.deepEqual(results, [{ current: true }]);
+  assert.deepEqual(results, [current]);
 });
 
 test('a replaced forecast subscription ignores late events and releases late handles', async () => {
@@ -69,12 +70,13 @@ test('a replaced forecast subscription ignores late events and releases late han
   feed.connect(hass, 'a');
   feed.connect(hass, 'b');
   feed.connect(hass, 'b');
-  callbacks.a({ forecast: [1] });
-  callbacks.b({ forecast: [2] });
+  const current = [{ datetime: '2026-12-17T12:00:00Z', temperature: 2 }];
+  callbacks.a({ forecast: [{ datetime: '2026-12-17T12:00:00Z', temperature: 1 }] });
+  callbacks.b({ forecast: current });
   await Promise.resolve();
   feed.close();
-  callbacks.b({ forecast: [3] });
-  assert.deepEqual(events, [[2]]);
+  callbacks.b({ forecast: [{ datetime: '2026-12-17T12:00:00Z', temperature: 3 }] });
+  assert.deepEqual(events, [current]);
   assert.deepEqual(stopped, ['a', 'b']);
 });
 

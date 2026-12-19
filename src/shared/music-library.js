@@ -5,7 +5,7 @@
 // openLibrary() in music.js. Both define it first (defineMusicLibrary), so every card has it.
 
 import { bindPressFeedback } from './press.ts';
-import { ICONS } from './music/icons.js';
+import { ICONS } from './music/icons.ts';
 import { boxSizingCss, controlResetCss, u } from './styles.ts';
 import { esc } from './text.ts';
 

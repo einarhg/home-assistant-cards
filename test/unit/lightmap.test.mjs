@@ -1,10 +1,10 @@
-// Unit tests for the Home Map's light map (src/cards/floorplan-panel/lightmap.js), on the flat's real plan.
+// Unit tests for the Home Map's light map (src/cards/floorplan-panel/lightmap.ts), on the flat's real plan.
 // The snapshot tests can't see this: the light is a picture. Run with npm test (node --test test/unit/).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULTS } from '../../src/cards/floorplan-panel/config.js';
-import { CELL, GRID, clearSky, lampReach, lightGrid, paintLight, skyLight, sunlight } from '../../src/cards/floorplan-panel/lightmap.js';
+import { DEFAULTS } from '../../src/cards/floorplan-panel/config.ts';
+import { CELL, GRID, clearSky, lampReach, lightGrid, paintLight, skyLight, sunlight } from '../../src/cards/floorplan-panel/lightmap.ts';
 
 const rooms = DEFAULTS.rooms;
 const g = lightGrid(rooms);

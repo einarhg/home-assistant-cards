@@ -1,0 +1,63 @@
+import { defineMusicLibrary } from '../music-library.js';
+import type { PlayerHass } from './model.ts';
+
+interface MusicLibraryElement extends HTMLElement {
+  entity: string;
+  hass: PlayerHass | undefined;
+}
+declare global {
+  interface HTMLElementTagNameMap {
+    'lr-music-browser': MusicLibraryElement;
+  }
+}
+
+/**
+ * Opens the music library window (<lr-music-browser>, src/shared/music-library.js) over the page,
+ * for player `playerId`.
+ * It closes on Escape, a tap outside it, its close button, or when something starts playing;
+ * then `onClose` runs.
+ * Returns { setHass(hass), close() }.
+ */
+export function openLibrary(
+  card: { shadowRoot: ShadowRoot }, hass: PlayerHass | undefined,
+  playerId: string, onClose: () => void, { inline = false } = {},
+) {
+  defineMusicLibrary();
+  const browser = document.createElement('lr-music-browser');
+  const backdrop = inline ? browser : wrap(browser);
+  let closed = false;
+  const onKey = (ev: KeyboardEvent) => {
+    if (ev.key === 'Escape') close();
+  };
+  function close() {
+    if (closed) return;
+    closed = true;
+    backdrop.remove();
+    document.removeEventListener('keydown', onKey);
+    onClose();
+  }
+  browser.addEventListener('lr-close', close);
+  browser.addEventListener('lr-played', close);
+  document.addEventListener('keydown', onKey);
+  browser.entity = playerId;
+  if (!inline) backdrop.addEventListener('click', (ev) => {
+    if (ev.target === backdrop) close();
+  });
+  (inline ? card.shadowRoot : document.body).appendChild(backdrop);
+  browser.hass = hass;
+  return { setHass(h: PlayerHass | undefined) { browser.hass = h; }, close };
+}
+
+function wrap(browser: HTMLElement) {
+  const backdrop = document.createElement('div');
+  backdrop.setAttribute(
+    'style',
+    'position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)',
+  );
+  const box = document.createElement('div');
+  box.setAttribute('style', 'position:relative;width:min(100vw,680px);height:min(100%,820px);border-radius:min(22px,3vmin);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)');
+  browser.style.setProperty('--u', 'min(1vmin,5.2px)');
+  box.appendChild(browser);
+  backdrop.appendChild(box);
+  return backdrop;
+}

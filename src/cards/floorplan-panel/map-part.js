@@ -3,18 +3,18 @@ import { profile } from '../../shared/profile.ts';
 // the washer), and drawing it from HA state (light buttons and strings, rooms, radiators, door, curtains,
 // badges, the TV, motion ripples, the speaker and the balcony weather).
 
-import { HistoryRequest } from '../../shared/history.js';
-import { tempColor } from '../../shared/dial.js';
+import { HistoryRequest } from '../../shared/history.ts';
+import { tempColor } from '../../shared/dial.ts';
 import { attrOf, isMissing, numberOf, stateOf, stateText } from '../../shared/ha.ts';
 import { oneDecimal } from '../../shared/num.ts';
 import { esc } from '../../shared/text.ts';
-import { OPEN_PLAN } from './config.js';
+import { OPEN_PLAN } from './config.ts';
 import { VIEW, points } from './geometry.ts';
 import { CELL, GRID } from './glow-part.js';
-import { DEFS, DOORS, FURNITURE, HOT_TUB, PRECIPITATION, RADIATOR_GLOW, SHOWER_STEAM, TV_LIGHT, WALLS, ripplesSvg } from './plan.js';
-import { ShowerSteam, WINDOW } from './shower.js';
+import { DEFS, DOORS, FURNITURE, HOT_TUB, PRECIPITATION, RADIATOR_GLOW, SHOWER_STEAM, TV_LIGHT, WALLS, ripplesSvg } from './plan.ts';
+import { ShowerSteam, WINDOW } from './shower.ts';
 import { bathroomHumidity } from './summary.js';
-import { vacuumJob } from './vacuum.js';
+import { vacuumJob } from './vacuum.ts';
 
 export class MapPart {
   constructor(root, refresh) {

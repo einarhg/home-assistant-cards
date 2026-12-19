@@ -15,8 +15,13 @@ export interface HassStates {
   states?: Readonly<Record<string, HassState | undefined>>;
 }
 
-interface HassRegistry {
-  entities?: Readonly<Record<string, { area_id?: string | null; device_id?: string | null } | undefined>>;
+export interface HassRegistry {
+  entities?: Readonly<Record<string, {
+    area_id?: string | null;
+    device_id?: string | null;
+    platform?: string;
+    hidden?: boolean | null;
+  } | undefined>>;
   devices?: Readonly<Record<string, { area_id?: string | null } | undefined>>;
   areas?: Readonly<Record<string, { name: string } | undefined>>;
 }

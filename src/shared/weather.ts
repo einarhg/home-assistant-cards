@@ -1,0 +1,153 @@
+// Weather: the conditions HA's weather entities report (icon and name), and their forecast.
+
+import { cap } from './text.ts';
+import type { HassStates } from './ha.ts';
+
+/** The icon for each condition. */
+export const WEATHER_ICONS: Readonly<Record<string, string | undefined>> = {
+  'clear-night': 'mdi:weather-night',
+  cloudy: 'mdi:weather-cloudy',
+  exceptional: 'mdi:alert-circle-outline',
+  fog: 'mdi:weather-fog',
+  hail: 'mdi:weather-hail',
+  lightning: 'mdi:weather-lightning',
+  'lightning-rainy': 'mdi:weather-lightning-rainy',
+  partlycloudy: 'mdi:weather-partly-cloudy',
+  pouring: 'mdi:weather-pouring',
+  rainy: 'mdi:weather-rainy',
+  snowy: 'mdi:weather-snowy',
+  'snowy-rainy': 'mdi:weather-snowy-rainy',
+  sunny: 'mdi:weather-sunny',
+  windy: 'mdi:weather-windy',
+  'windy-variant': 'mdi:weather-windy-variant',
+};
+
+/** The icon for a condition; a cloud for one it doesn't know. */
+export const weatherIcon = (condition: string) => WEATHER_ICONS[condition] || 'mdi:weather-cloudy';
+
+/** The name of each condition. */
+export const WEATHER_NAMES: Readonly<Record<string, string | undefined>> = {
+  'clear-night': 'Clear night',
+  cloudy: 'Cloudy',
+  exceptional: 'Unusual weather',
+  fog: 'Foggy',
+  hail: 'Hail',
+  lightning: 'Thunder',
+  'lightning-rainy': 'Thunderstorm',
+  partlycloudy: 'Partly cloudy',
+  pouring: 'Pouring rain',
+  rainy: 'Rainy',
+  snowy: 'Snowy',
+  'snowy-rainy': 'Sleet',
+  sunny: 'Sunny',
+  windy: 'Windy',
+  'windy-variant': 'Windy',
+};
+
+/** A condition in words ("Partly cloudy"); one it doesn't know with its dashes as spaces; '' for none. */
+export const weatherName = (condition?: string | null) =>
+  (condition && (WEATHER_NAMES[condition] || cap(condition.replace(/-/g, ' ')))) || '';
+
+export type ForecastType = 'hourly' | 'daily';
+export interface ForecastEntry {
+  datetime: string;
+  condition?: string | null;
+  temperature?: number | null;
+  templow?: number | null;
+  precipitation?: number | null;
+  wind_speed?: number | null;
+}
+
+interface ForecastConnection {
+  subscribeMessage?(
+    listener: (message: unknown) => void,
+    query: { type: 'weather/subscribe_forecast'; forecast_type: ForecastType; entity_id: string },
+  ): PromiseLike<(() => void) | undefined> | (() => void) | undefined;
+}
+
+export interface ForecastHass extends HassStates {
+  connection?: ForecastConnection;
+}
+
+function isForecastEntry(value: unknown): value is ForecastEntry {
+  if (typeof value !== 'object' || value === null || !('datetime' in value) || typeof value.datetime !== 'string') return false;
+  if ('condition' in value && value.condition != null && typeof value.condition !== 'string') return false;
+  for (const key of ['temperature', 'templow', 'precipitation', 'wind_speed'] as const) {
+    const field: unknown = Reflect.get(value, key);
+    if (field != null && typeof field !== 'number') return false;
+  }
+  return true;
+}
+
+/**
+ * Subscribes to a weather entity's forecast (`type` 'hourly' or 'daily'): `onForecast(list)` runs now and
+ * whenever HA has a new one. Returns a function that ends the subscription.
+ */
+export function subscribeForecast(
+  hass: ForecastHass | undefined, entityId: string | undefined,
+  type: ForecastType, onForecast: (entries: ForecastEntry[]) => void,
+) {
+  const conn = hass && hass.connection;
+  if (!entityId || !conn || !conn.subscribeMessage) return () => {};
+  let stop: (() => void) | undefined;
+  let ended = false;
+  try {
+    Promise.resolve(conn.subscribeMessage((msg) => {
+      if (ended) return;
+      const forecast = typeof msg === 'object' && msg !== null && 'forecast' in msg ? msg.forecast : undefined;
+      onForecast(Array.isArray(forecast) ? forecast.filter(isForecastEntry) : []);
+    }, { type: 'weather/subscribe_forecast', forecast_type: type, entity_id: entityId }))
+      .then((unsub) => {
+        if (ended && unsub) unsub();
+        else stop = unsub;
+      })
+      .catch(() => {});
+  } catch (e) {
+    /* no forecast then */
+  }
+  return () => {
+    ended = true;
+    if (stop)
+      try {
+        stop();
+      } catch (e) {
+        /* already gone */
+      }
+  };
+}
+
+// Keep subscriptions scoped to a connection and weather entity, including YAML edits.
+export class ForecastFeed {
+  declare types: ForecastType[];
+  declare redraw: () => void;
+  declare data: Partial<Record<ForecastType, ForecastEntry[]>>;
+  declare stops: Array<() => void>;
+  declare connection: ForecastConnection | null | undefined;
+  declare id: string | null | undefined;
+
+  constructor(types: ForecastType[], redraw: () => void) {
+    this.types = types;
+    this.redraw = redraw;
+    this.data = {};
+    this.stops = [];
+  }
+
+  connect(hass: ForecastHass | undefined, id?: string) {
+    const connection = hass?.connection;
+    if (this.connection === connection && this.id === id) return;
+    this.close();
+    if (!connection?.subscribeMessage || !id || !hass?.states?.[id]) return;
+    this.connection = connection;
+    this.id = id;
+    this.stops = this.types.map((type) => subscribeForecast(hass, id, type, (forecast) => {
+      this.data[type] = forecast;
+      this.redraw();
+    }));
+  }
+
+  close() {
+    this.stops.splice(0).forEach((stop) => stop());
+    this.connection = this.id = null;
+    this.data = {};
+  }
+}

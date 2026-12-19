@@ -5,7 +5,7 @@
 import { bindHold } from '../../shared/hold.ts';
 import { stateOf } from '../../shared/ha.ts';
 import { dragBrightness } from '../../shared/level-bar.ts';
-import { playerHtml, tickPlayers } from '../../shared/music.js';
+import { playerHtml, tickPlayers } from '../../shared/music.ts';
 import { lightsCardHtml, vacuumCardHtml, weatherCardHtml } from './rail.js';
 
 export class SidePart {

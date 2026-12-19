@@ -1,4 +1,4 @@
-import { createLaundryPanel } from '../../shared/laundry/popup.js';
+import { createLaundryPanel } from '../../shared/laundry/popup.ts';
 
 export class LaundryPart {
   constructor(card) {
