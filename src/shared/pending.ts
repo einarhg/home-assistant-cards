@@ -1,4 +1,5 @@
 import { stateOf } from './ha.ts';
+import type { HassStates } from './ha.ts';
 
 /**
  * Remembers a value the user just picked (a select option, a switch) until HA reports it,
@@ -6,18 +7,21 @@ import { stateOf } from './ha.ts';
  * Lives only in the open page, for a few seconds; HA stays the source of truth.
  */
 export class Pending {
+  declare ms: number;
+  declare items: Record<string, { v: string; until: number } | undefined>;
+
   constructor(ms = 6000) {
     this.ms = ms;
     this.items = {};
   }
 
   /** Remembers `value` for `ms` milliseconds (the default given to the constructor). */
-  set(entityId, value, ms = this.ms) {
+  set(entityId: string, value: string, ms = this.ms) {
     this.items[entityId] = { v: value, until: Date.now() + ms };
   }
 
   /** A late failure must not undo a subsequent choice. */
-  async track(card, id, request) {
+  async track(card: { redraw(): void }, id: string, request: PromiseLike<boolean>) {
     const item = this.items[id];
     if (!(await request) && item && this.items[id] === item) {
       this.drop(id);
@@ -26,27 +30,27 @@ export class Pending {
   }
 
   /** The picked value while it is pending, else undefined. */
-  get(entityId) {
+  get(entityId: string) {
     const item = this.items[entityId];
     return item ? item.v : undefined;
   }
 
   /** Forgets a picked value (the device refused it). */
-  drop(entityId) {
+  drop(entityId: string) {
     delete this.items[entityId];
   }
 
   /** Forgets values that HA has confirmed or that timed out. Call this before reading. */
-  settle(hass) {
+  settle(hass: HassStates | null | undefined) {
     const now = Date.now();
     Object.keys(this.items).forEach((id) => {
       const item = this.items[id];
-      if (now > item.until || stateOf(hass, id) === item.v) delete this.items[id];
+      if (item && (now > item.until || stateOf(hass, id) === item.v)) delete this.items[id];
     });
   }
 
   /** The value to show: the picked one while it is pending, else HA's state. */
-  value(hass, entityId) {
+  value(hass: HassStates | null | undefined, entityId: string) {
     const item = this.items[entityId];
     return item ? item.v : stateOf(hass, entityId);
   }

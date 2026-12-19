@@ -1,4 +1,4 @@
-import { INK, PAPER, SKY, SKY_INK, u } from '../styles.js';
+import { INK, PAPER, SKY, SKY_INK, u } from '../styles.ts';
 import { esc } from '../text.ts';
 import { ICONS } from './icons.js';
 import { playPosition, readPlayer, trackTime } from './model.js';

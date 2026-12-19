@@ -24,7 +24,7 @@ import { clock } from '../../shared/time.ts';
 import { VacuumControl } from '../../shared/vacuum.js';
 import { DEFAULTS } from './config.js';
 import { readHome, readMusic } from './model.js';
-import { CSS } from './styles.js';
+import { CSS } from './styles.ts';
 import { homeHtml, musicHtml } from './view.js';
 
 class LivingRoomPanelCard extends BaseCard {

@@ -6,7 +6,7 @@
 
 import { bindPressFeedback } from './press.js';
 import { ICONS } from './music/icons.js';
-import { boxSizingCss, controlResetCss, u } from './styles.js';
+import { boxSizingCss, controlResetCss, u } from './styles.ts';
 import { esc } from './text.ts';
 
 /** The tabs: each a Music Assistant library folder, except search. */

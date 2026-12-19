@@ -1,14 +1,15 @@
-import { profile } from '../../shared/profile.js';
+import { profile } from '../../shared/profile.ts';
 // Coordinates shared by the renderer, lighting grid and robot tracker.
 
 /** The part of the plan that is drawn, in plan units. */
 export const VIEW = profile.plan.view;
 
 /** Polygon points as SVG wants them. */
-export const points = (poly) => poly.map((p) => p.join(',')).join(' ');
+export type Point = readonly [number, number];
+export const points = (poly: readonly Point[]) => poly.map((p) => p.join(',')).join(' ');
 
 /** Whether point q is inside polygon pp (ray casting). */
-export function inPolygon(q, pp) {
+export function inPolygon(q: Point, pp: readonly Point[]) {
   let inside = false;
   for (let i = 0, j = pp.length - 1; i < pp.length; j = i++) {
     const xi = pp[i][0];

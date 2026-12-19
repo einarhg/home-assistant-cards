@@ -4,9 +4,9 @@
 import { attrOf, stateObj, stateOf, stateText } from '../../shared/ha.ts';
 import { levelBarHtml } from '../../shared/level-bar.js';
 import { oneDecimal } from '../../shared/num.ts';
-import { u } from '../../shared/styles.js';
+import { u } from '../../shared/styles.ts';
 import { cap, esc } from '../../shared/text.ts';
-import { inPolygon } from './geometry.js';
+import { inPolygon } from './geometry.ts';
 import { vacuumBusy } from '../../shared/vacuum.js';
 
 const kv = (icon, label, right) => `<div class="kv"><div class="k"><ha-icon icon="${icon}"></ha-icon>${label}</div>${right}</div>`;

@@ -1,13 +1,13 @@
 // HTML for each section of the page. Pure functions: data in, HTML string out.
 // Controls carry data-a="<action>" (handled in index.js) and data-e="<entity>" where needed.
 
-import { freshNumber, outsideReading } from '../../shared/outside.js';
+import { freshNumber, outsideReading } from '../../shared/outside.ts';
 import { attrOf, isMissing, numberOf, stateObj, stateOf } from '../../shared/ha.ts';
 import { dialSvg, readThermostat } from '../../shared/dial.js';
-import { readRoom } from '../../shared/house.js';
+import { readRoom } from '../../shared/house.ts';
 import { playerHtml } from '../../shared/music.js';
 import { oneDecimal } from '../../shared/num.ts';
-import { u } from '../../shared/styles.js';
+import { u } from '../../shared/styles.ts';
 import { cap, esc } from '../../shared/text.ts';
 import { readVacuum, robotBody } from '../../shared/vacuum.js';
 import { opCode, secondsLeft, timeLeft } from '../../shared/washer.js';

@@ -1,5 +1,5 @@
 // SVG artwork is supplied by the home. Lighting and drawing share the same wall paths.
-import { profile } from '../../shared/profile.js';
+import { profile } from '../../shared/profile.ts';
 
 const { plan, layers, home } = profile;
 export const DEFS = layers.defs || '';

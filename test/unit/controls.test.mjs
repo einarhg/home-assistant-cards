@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { targetTemperature, ThermostatTargets } from '../../src/shared/dial.js';
-import { profile } from '../../src/shared/profile.js';
-import { roomReadings } from '../../src/shared/house.js';
+import { profile } from '../../src/shared/profile.ts';
+import { roomReadings } from '../../src/shared/house.ts';
 import { dragBrightness } from '../../src/shared/level-bar.js';
 import { bindHold } from '../../src/shared/hold.js';
 import { VacuumControl, isCleaning } from '../../src/shared/vacuum.js';

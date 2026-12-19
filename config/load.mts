@@ -1,24 +1,27 @@
 // Read profiles only at build time. Local deployment settings never enter the bundles.
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { devicesConfig, homeConfig, planConfig, roomsConfig } from '../src/shared/profile-schema.ts';
+import type { ProfileLayers } from '../src/shared/profile-schema.ts';
+import type { CompiledHome } from '../src/shared/profile-types.ts';
 
 export const selected = process.env.CARDS_HOME || (existsSync(new URL('./local/home.json', import.meta.url)) ? 'local' : 'example');
 
-export function profilePath(name) {
+export function profilePath(name: string) {
   if (!/^[a-z0-9][a-z0-9_-]*$/i.test(name)) throw new Error('Invalid CARDS_HOME profile name');
   return fileURLToPath(new URL('./' + name + '/', import.meta.url));
 }
 
-export function loadHome(name) {
+export function loadHome(name: string) {
   const dir = profilePath(name);
-  const json = (file) => JSON.parse(readFileSync(dir + file + '.json', 'utf8'));
+  const json = (file: string): unknown => JSON.parse(readFileSync(dir + file + '.json', 'utf8'));
   const home = json('home');
   const devices = json('devices');
   const rooms = json('rooms');
   const plan = json('floorplan');
   const svg = readFileSync(dir + 'floorplan.svg', 'utf8');
   // The drawing is trusted local artwork. Use named groups, one per line of the outer SVG.
-  const layers = {};
+  const layers: ProfileLayers = {};
   for (const row of svg.split(/(?=^<g data-layer=)/m)) {
     const match = row.match(/^<g data-layer="(\w+)">([\s\S]*)<\/g>\s*(?:<\/svg>)?\s*$/);
     if (match) layers[match[1]] = match[2];
@@ -31,13 +34,27 @@ export function loadHome(name) {
   return compileHome({ home, devices, rooms, plan, layers });
 }
 
-export function compileHome({ home, devices, rooms, plan, layers }) {
-  const check = (ok, field) => { if (!ok) throw new Error('Invalid home profile field ' + field); };
-  const numbers = (p, n) => Array.isArray(p) && p.length === n && p.every(Number.isFinite);
-  const known = (key) => Object.hasOwn(rooms, key);
+interface ProfileInput {
+  home: unknown;
+  devices: unknown;
+  rooms: unknown;
+  plan: unknown;
+  layers: ProfileLayers;
+}
+
+function check(ok: unknown, field: string): asserts ok {
+  if (!ok) throw new Error('Invalid home profile field ' + field);
+}
+
+export function compileHome({ home, devices, rooms, plan, layers }: ProfileInput): CompiledHome {
+  const numbers = (p: unknown, n: number) => Array.isArray(p) && p.length === n && p.every(Number.isFinite);
   check(!/"(?:password|access_token|refresh_token|ha_token|api_key|client_secret)"\s*:/i.test(
     JSON.stringify({ home, devices, rooms, plan })), 'credentials are forbidden in public card data');
-  check(home.version === 1, 'version');
+  check(homeConfig(home), 'home');
+  check(devicesConfig(devices), 'devices');
+  check(roomsConfig(rooms), 'rooms');
+  check(planConfig(plan), 'floorplan');
+  const known = (key: string) => Object.hasOwn(rooms, key);
   for (const path of Object.values(home.wallPaths ?? {})) check(/^\/[\w/-]+$/.test(path) && !path.startsWith('//'), 'wallPaths');
   check(known(home.mainRoom), 'mainRoom');
   check(!home.outside || known(home.outside), 'outside');
@@ -46,8 +63,9 @@ export function compileHome({ home, devices, rooms, plan, layers }) {
   for (const id of order) check(known(id) && rooms[id].light, 'roomOrder.' + id + '.light');
   for (const [id, room] of Object.entries(rooms)) {
     check(/^[a-z][\w-]*$/.test(id) && room.name && !room.id, 'rooms.' + id);
-    for (const key of ['temp', 'humidity', 'light', 'climate']) {
-      if (room[key]) check(/^[a-z_]+\.[a-z0-9_]+$/.test(room[key]), id + '.' + key);
+    for (const key of ['temp', 'humidity', 'light', 'climate'] as const) {
+      const entity = room[key];
+      if (entity) check(/^[a-z_]+\.[a-z0-9_]+$/.test(entity), id + '.' + key);
     }
   }
   const { view, rooms: shapes } = plan;
@@ -67,7 +85,7 @@ export function compileHome({ home, devices, rooms, plan, layers }) {
         numbers([f.x, f.y], 2), id + '.fixtures.' + f.name);
     }
   }
-  for (const key of ['outer', 'inner', 'windows', 'rail']) {
+  for (const key of ['outer', 'inner', 'windows', 'rail'] as const) {
     check(/^[\d\sMHV.,-]*$/.test(plan.walls[key] ?? ''), 'walls.' + key);
   }
   if (plan.vacuum?.transform) check(numbers(plan.vacuum.transform, 6), 'vacuum.transform');
@@ -77,8 +95,8 @@ export function compileHome({ home, devices, rooms, plan, layers }) {
   });
   const actions = home.actions ?? [];
   for (const a of actions) check(/^script\.[a-z0-9_]+$/.test(a.script), 'actions.' + a.name);
-  const script = (id) => actions.find((a) => a.id === id)?.script;
-  const features = {
+  const script = (id: string) => actions.find((a) => a.id === id)?.script;
+  const features: CompiledHome['home']['features'] = {
     music: !!devices.player, laundry: !!devices.washer, vacuum: !!devices.vacuum,
     security: !!(devices.lock || devices.door || devices.smoke || devices.curtains?.length), weather: !!devices.weather, history: !!history.length,
     climate: order.some((id) => rooms[id].climate), hotTub: !!devices.hot_tub,
@@ -97,11 +115,14 @@ export function compileHome({ home, devices, rooms, plan, layers }) {
     if (typeof id === 'string' && key !== 'music_library') check(/^[a-z_]+\.[a-z0-9_]+$/.test(id), 'devices.' + key);
   }
   if (devices.washer && features.laundry) {
-    for (const key of ['powerSwitch', 'program', 'start', 'pause', 'abort']) check(devices.washer[key], 'washer.' + key);
+    for (const key of ['powerSwitch', 'program', 'start', 'pause', 'abort'] as const) check(devices.washer[key], 'washer.' + key);
   }
   const labels = { outside: 'Outside', entry: 'Front door', night: 'Goodnight', downstairs: 'Open door', doorAction: 'Open door', doorMessage: 'Opening door', ...home.labels };
-  const d = { sun: 'sun.sun', curtains: [], tv: [], ...devices, goodnight: script('goodnight'), downstairs: script('downstairs') };
-  if (d.washer) d.washer = { errors: [], ...d.washer };
+  const d: CompiledHome['devices'] = {
+    sun: 'sun.sun', curtains: [], tv: [], ...devices,
+    washer: devices.washer && { errors: [], ...devices.washer },
+    goodnight: script('goodnight'), downstairs: script('downstairs'),
+  };
   if (!features.vacuum) delete d.vacuum;
   if (!features.laundry) { delete d.washer; delete d.laundry; }
   if (!features.music) delete d.player;

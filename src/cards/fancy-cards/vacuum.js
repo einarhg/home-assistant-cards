@@ -2,7 +2,7 @@
 // area and time; a button to start, or to stop and go home, and one to open the map page.
 
 import { navigate, openMoreInfo, stateOf } from '../../shared/ha.ts';
-import { MAP_PAGE } from '../../shared/house.js';
+import { MAP_PAGE } from '../../shared/house.ts';
 import { esc } from '../../shared/text.ts';
 import { VACUUM, VacuumControl, readVacuum, robotBody } from '../../shared/vacuum.js';
 import { FancyCard } from './base.js';

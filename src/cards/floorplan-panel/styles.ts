@@ -1,14 +1,14 @@
-import { profile } from '../../shared/profile.js';
+import { profile } from '../../shared/profile.ts';
 // The map card's CSS, in the order the live card had it. Sizes: u(n) follows the screen (the house style
 // unit); k(n) follows the plan, whose scale --k the card sets so the plan fits, so things drawn on the
 // map keep their size on it.
 
 import { levelBarCss, levelBarRowCss } from '../../shared/level-bar.js';
 import { playerCss } from '../../shared/music.js';
-import { blinkKeyframes, cardCss, chipsCss, headerCss, pillCss, primaryButtonCss, roundButtonCss, screenCss, sheetCss, smokeCss, toastCss, u } from '../../shared/styles.js';
+import { blinkKeyframes, cardCss, chipsCss, headerCss, pillCss, primaryButtonCss, roundButtonCss, screenCss, sheetCss, smokeCss, toastCss, u } from '../../shared/styles.ts';
 
 /** A size on the plan: n plan units at the plan's current scale. */
-const k = (n) => `calc(var(--k)*${n}px)`;
+const k = (n: number) => `calc(var(--k)*${n}px)`;
 
 export const CSS = [
   // Page

@@ -1,12 +1,12 @@
 // Default config of the Living Room panel. Any key can be overridden in the card's YAML; the dashboard
 // living-room sets only `page` (home or music).
 
-import { SUN, SMOKE, GOODNIGHT } from '../../shared/entities.js';
-import { LOCK, OUTSIDE_TEMP, SPEAKER, WEATHER } from '../../shared/house.js';
+import { SUN, SMOKE, GOODNIGHT } from '../../shared/entities.ts';
+import { LOCK, OUTSIDE_TEMP, SPEAKER, WEATHER } from '../../shared/house.ts';
 import { VACUUM } from '../../shared/vacuum.js';
 import { LAUNDRY_WAITING, WASHER } from '../../shared/washer.js';
 
-import { profile } from '../../shared/profile.js';
+import { profile } from '../../shared/profile.ts';
 
 const { home, devices, rooms } = profile;
 const LIVING_ROOM = rooms[home.mainRoom];

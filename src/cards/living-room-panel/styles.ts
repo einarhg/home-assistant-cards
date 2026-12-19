@@ -5,7 +5,7 @@ import { levelBarRowCss } from '../../shared/level-bar.js';
 import { playerCss } from '../../shared/music.js';
 import {
   actionButtonCss, animationsCss, cardCss, chipsCss, headerCss, pillCss, roundButtonCss, screenCss, smokeCss, u,
-} from '../../shared/styles.js';
+} from '../../shared/styles.ts';
 
 export const CSS = [
   screenCss(),

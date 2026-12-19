@@ -1,9 +1,9 @@
 import { BaseCard } from '../base-card.js';
 import { openMoreInfo } from '../ha.ts';
-import { animationsCss, barCss, cardCss, labelCss, pageCss, pillCss, portraitUnitCss, roundButtonCss, selectCss, textCss } from '../styles.js';
+import { animationsCss, barCss, cardCss, labelCss, pageCss, pillCss, portraitUnitCss, roundButtonCss, selectCss, textCss } from '../styles.ts';
 import { washerDefaults } from './config.js';
 import { Laundry } from './controller.js';
-import { laundryCss, laundryGrid, laundryLayout } from './styles.js';
+import { laundryCss, laundryGrid, laundryLayout } from './styles.ts';
 
 // A standalone host for the map popup. It never mounts an Overview dashboard.
 class LaundryPanel extends BaseCard {

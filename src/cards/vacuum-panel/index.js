@@ -7,15 +7,15 @@
 //   index.js    this file: the card element, and what each button does
 
 import { BaseCard, defineCard } from '../../shared/base-card.js';
-import { ConfirmTap } from '../../shared/confirm-tap.js';
+import { ConfirmTap } from '../../shared/confirm-tap.ts';
 import { attrOf, openMoreInfo, stateOf } from '../../shared/ha.ts';
-import { Pending } from '../../shared/pending.js';
-import { skyPhase } from '../../shared/sky.js';
+import { Pending } from '../../shared/pending.ts';
+import { skyPhase } from '../../shared/sky.ts';
 import { esc } from '../../shared/text.ts';
 import { MOP_PHASE, VacuumControl } from '../../shared/vacuum.js';
 import { DEFAULTS } from './config.js';
 import { readPart, readRobot } from './model.js';
-import { styles } from './styles.js';
+import { styles } from './styles.ts';
 import * as view from './view.js';
 
 class VacuumPanel extends BaseCard {

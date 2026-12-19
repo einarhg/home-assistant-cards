@@ -51,7 +51,7 @@ uses belongs in `src/shared/`.
 ## Where to make changes
 
 - Change household data in your private profile. See [config/README.md](config/README.md).
-  The build validates it in `config/load.mjs` and supplies it to the cards through `src/shared/profile.js`.
+  The build validates it in `config/load.mts` and supplies it to the cards through `src/shared/profile.ts`.
   Use stable room IDs to join the plan and devices.
 - For map state and redraw dependencies, start in `floorplan-panel/model.js`. The renderer takes
   a model and returns the active lamps. Route taps in `actions.js` and keep gestures with their controls.
@@ -72,7 +72,7 @@ toasts and what changed. The options are listed at the top of `test/run.mjs`.
 
 Use Node 24 and the Chromium revision installed by Playwright. You can run each layer separately.
 
-- `node --test test/unit/*.test.mjs` checks logic such as sensor expiry, command rollback and shower
+- `node --test 'test/unit/*.test.mjs' 'test/unit/*.test.mts'` checks logic such as sensor expiry, command rollback and shower
   timing. The tests can advance the clock without waiting for real time to pass.
 - `npm run test:behavior` runs the checks in `test/behavior.mjs` against built cards with a fake HA.
   Each check starts with a fresh fixture. For example, the lock test checks both the displayed label

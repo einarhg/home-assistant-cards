@@ -2,7 +2,7 @@
 // Buttons carry data-a="<action>" (handled in index.js) and data-e="<entity>" where needed.
 
 import { esc, humanize } from '../../shared/text.ts';
-import { skyGradient } from '../../shared/sky.js';
+import { skyGradient } from '../../shared/sky.ts';
 import { levelColor } from '../../shared/colors.ts';
 import { robotBody } from '../../shared/vacuum.js';
 

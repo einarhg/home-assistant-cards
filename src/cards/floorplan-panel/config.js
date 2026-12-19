@@ -1,11 +1,11 @@
 // Assemble map defaults from the selected home. Lovelace can still override them.
-import { profile } from '../../shared/profile.js';
-import { SUN, DOOR, SMOKE, GOODNIGHT } from '../../shared/entities.js';
-import { LOCK, OUTSIDE_TEMP, SPEAKER, WEATHER } from '../../shared/house.js';
+import { profile } from '../../shared/profile.ts';
+import { SUN, DOOR, SMOKE, GOODNIGHT } from '../../shared/entities.ts';
+import { LOCK, OUTSIDE_TEMP, SPEAKER, WEATHER } from '../../shared/house.ts';
 import { VACUUM } from '../../shared/vacuum.js';
 import { LAUNDRY_WAITING, WASHER } from '../../shared/washer.js';
 
-export { DOWNSTAIRS } from '../../shared/entities.js';
+export { DOWNSTAIRS } from '../../shared/entities.ts';
 const { home, devices, rooms, plan } = profile;
 export const HOT_TUB_POWER = devices.hot_tub_power;
 export const VACUUM_ROOM = VACUUM.room;

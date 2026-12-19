@@ -1,6 +1,6 @@
-import { profile } from '../../shared/profile.js';
-import { SUN, DOOR, SMOKE } from '../../shared/entities.js';
-import { LOCK, MAP_PAGE, OUTSIDE_TEMP, PERSON, ROOMS, SPEAKER, THERMOSTATS, WEATHER } from '../../shared/house.js';
+import { profile } from '../../shared/profile.ts';
+import { SUN, DOOR, SMOKE } from '../../shared/entities.ts';
+import { LOCK, MAP_PAGE, OUTSIDE_TEMP, PERSON, ROOMS, SPEAKER, THERMOSTATS, WEATHER } from '../../shared/house.ts';
 import { VACUUM } from '../../shared/vacuum.js';
 import { washerDefaults } from '../../shared/laundry/config.js';
 import { LAUNDRY_WAITING } from '../../shared/washer.js';

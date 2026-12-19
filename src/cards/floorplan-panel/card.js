@@ -15,11 +15,11 @@ import { wireActions } from './actions.js';
 import { PlanModel } from './model.js';
 import { BaseCard } from '../../shared/base-card.js';
 import { attrOf, stateOf } from '../../shared/ha.ts';
-import { skyGradient, skyPhase } from '../../shared/sky.js';
+import { skyGradient, skyPhase } from '../../shared/sky.ts';
 import { VacuumControl } from '../../shared/vacuum.js';
 import { ForecastFeed } from '../../shared/weather.js';
 import { DEFAULTS } from './config.js';
-import { VIEW } from './geometry.js';
+import { VIEW } from './geometry.ts';
 import { GlowPart } from './glow-part.js';
 import { HeaderPart } from './header-part.js';
 import { LaundryPart } from './laundry-part.js';
@@ -29,7 +29,7 @@ import { pageHtml } from './page.js';
 import { RobotPart } from './robot-part.js';
 import { SheetPart } from './sheet-part.js';
 import { SidePart } from './side-part.js';
-import { CSS } from './styles.js';
+import { CSS } from './styles.ts';
 
 export class HomeMap extends BaseCard {
   vacuumControl = new VacuumControl(this);

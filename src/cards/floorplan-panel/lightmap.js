@@ -1,4 +1,4 @@
-import { profile } from '../../shared/profile.js';
+import { profile } from '../../shared/profile.ts';
 // Light on the floor as one small picture (a light map): a cell per 8 plan units, drawn stretched over
 // the plan so the browser smooths it. Walls block light and windows let half of it through. Lamp light
 // goes straight through a doorway (with soft shadow edges) and also bends a little around the frame, so
@@ -12,7 +12,7 @@ import { profile } from '../../shared/profile.js';
 // Rooms flagged outdoor (the balcony) get sunlight over their open sides rather than through windows;
 // rooms flagged no_daylight (the laundry) get no sun or moon.
 
-import { VIEW, inPolygon } from './geometry.js';
+import { VIEW, inPolygon } from './geometry.ts';
 import { moonPosition } from './moon.js';
 import { INNER, OUTER, RAIL, WINDOWS } from './plan.js';
 

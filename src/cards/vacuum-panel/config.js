@@ -1,4 +1,4 @@
-import { profile } from '../../shared/profile.js';
+import { profile } from '../../shared/profile.ts';
 import { VACUUM } from '../../shared/vacuum.js';
 
 export const DEFAULTS = {

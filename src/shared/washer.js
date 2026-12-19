@@ -1,4 +1,4 @@
-import { profile } from './profile.js';
+import { profile } from './profile.ts';
 import { isMissing, numberOf, stateObj, stateOf } from './ha.ts';
 import { cap } from './text.ts';
 import { clamp } from './num.ts';

@@ -2,7 +2,7 @@
 // adjust sheet's colour controls).
 
 import { levelBarRowCss } from '../../shared/level-bar.js';
-import { cardCss, chipsCss, headerCss, labelCss, pageCss, pillCss, roundButtonCss, selectCss, sheetCss, toastCss, u } from '../../shared/styles.js';
+import { cardCss, chipsCss, headerCss, labelCss, pageCss, pillCss, roundButtonCss, selectCss, sheetCss, toastCss, u } from '../../shared/styles.ts';
 
 export const CSS = [
   pageCss({ maxWidth: 1600, controls: 'button,select' }),

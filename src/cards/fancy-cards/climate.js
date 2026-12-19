@@ -1,7 +1,7 @@
 // fancy-climate-card: a round dial per thermostat. The ring shows the room temperature in its
 // colour, the dot the target. Drag the ring, or use − and +, to change the target.
 
-import { THERMOSTATS } from '../../shared/house.js';
+import { THERMOSTATS } from '../../shared/house.ts';
 import { ThermostatTargets, arcPath, dialAngle, dragDial, polar, readThermostat } from '../../shared/dial.js';
 import { oneDecimal } from '../../shared/num.ts';
 import { esc } from '../../shared/text.ts';

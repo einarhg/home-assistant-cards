@@ -16,7 +16,7 @@
 //   HA_TOKEN   a long-lived access token (HA: your profile > Security). Never put it in a file in git.
 //   HA_URL and HA_WWW override the selected private profile's deploy.json.
 
-import { selected, profilePath } from './config/load.mjs';
+import { selected, profilePath } from './config/load.mts';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
@@ -30,18 +30,33 @@ if (args.some((a) => !a.startsWith('--'))) {
   process.exit(1);
 }
 const settings = join(profilePath(selected), 'deploy.json');
-const target = existsSync(settings) ? JSON.parse(readFileSync(settings, 'utf8')) : {};
-const HA_URL = (process.env.HA_URL || target.url || '').replace(/\/+$/, '');
-const HA_WWW = process.env.HA_WWW || (target.www && existsSync(target.www) ? target.www : target.fallback || target.www);
+function record(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function readJson(file: string): unknown {
+  return JSON.parse(readFileSync(file, 'utf8'));
+}
+
+const target = existsSync(settings) ? readJson(settings) : {};
+if (!record(target)) throw new Error('Invalid deploy.json');
+const settingsString = (key: string) => {
+  const value = target[key];
+  if (value != null && typeof value !== 'string') throw new Error(`Invalid deploy.json field ${key}`);
+  return value;
+};
+const HA_URL = (process.env.HA_URL || settingsString('url') || '').replace(/\/+$/, '');
+const www = settingsString('www');
+const HA_WWW = process.env.HA_WWW || (www && existsSync(www) ? www : settingsString('fallback') || www);
 const HA_TOKEN = process.env.HA_TOKEN || '';
 
-const sha8 = (buf) => createHash('sha256').update(buf).digest('hex').slice(0, 8);
-const fail = (msg) => {
+const sha8 = (buf: Buffer) => createHash('sha256').update(buf).digest('hex').slice(0, 8);
+const fail = (msg: string): never => {
   console.error(`deploy: ${msg}`);
   process.exit(1);
 };
 
-const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).replace(/\s+$/, ''); // keep leading spaces: git status puts the state there
+const git = (...a: string[]) => execFileSync('git', a, { encoding: 'utf8' }).replace(/\s+$/, ''); // keep leading spaces: git status puts the state there
 
 /**
  * What stops a deploy: uncommitted changes to what goes into the cards, or a branch that is behind its
@@ -50,7 +65,7 @@ const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).replace(/\s+$
  */
 export function gitProblems() {
   const out = [];
-  const dirty = git('status', '--porcelain', '--', 'src', 'test', 'config', 'deploy.mjs', 'build.mts', 'package.json', 'package-lock.json', 'tsconfig.*.json');
+  const dirty = git('status', '--porcelain', '--', 'src', 'test', 'config', 'deploy.mts', 'build.mts', 'package.json', 'package-lock.json', 'tsconfig.*.json');
   if (dirty) out.push(`uncommitted changes: ${dirty.split('\n').map((l) => l.slice(3)).join(', ')}: commit them first`);
   let upstream = '';
   try {
@@ -70,16 +85,19 @@ export function gitProblems() {
 }
 
 /** The cards to deploy: { file, path, version, url } from dist/versions.json, checked against the files. */
-export function builtCards(only = []) {
+export function builtCards(only: string[] = []) {
   if (!existsSync('dist/versions.json')) fail('no dist/versions.json: run npm run build first');
-  const versions = JSON.parse(readFileSync('dist/versions.json', 'utf8'));
+  const versions = readJson('dist/versions.json');
+  if (!record(versions)) return fail('invalid dist/versions.json: run npm run build');
   const cards = Object.entries(versions)
     .filter(([file]) => !only.length || only.includes(file.replace(/\.js$/, '')))
     .map(([file, url]) => {
       const path = join('dist', file);
       if (!existsSync(path)) fail(`${path} is missing: run npm run build`);
       const version = sha8(readFileSync(path));
-      if (!url.endsWith(`?v=${version}`)) fail(`${path} doesn't match dist/versions.json: run npm run build`);
+      if (typeof url !== 'string' || !url.endsWith(`?v=${version}`)) {
+        return fail(`${path} doesn't match dist/versions.json: run npm run build`);
+      }
       return { file, path, version, url };
     });
   const unknown = only.filter((n) => !cards.some((c) => c.file === `${n}.js`));
@@ -91,8 +109,26 @@ export function builtCards(only = []) {
  * Which resources to change: for each card, the resource whose address is /local/cards/<file>
  * (any ?v=). Returns { update: [{ card, resource }], same: [...], missing: [card] }.
  */
-export function planResources(cards, resources) {
-  const out = { update: [], same: [], missing: [] };
+type BuiltCard = ReturnType<typeof builtCards>[number];
+interface Resource {
+  id: string | number;
+  type: string;
+  url: string;
+}
+interface MappedResource {
+  card: BuiltCard;
+  resource: Resource;
+}
+
+function isResource(value: unknown): value is Resource {
+  return record(value) && (typeof value.id === 'string' || typeof value.id === 'number') &&
+    typeof value.type === 'string' && typeof value.url === 'string';
+}
+
+export function planResources(cards: BuiltCard[], resources: Resource[]) {
+  const out: { update: MappedResource[]; same: MappedResource[]; missing: BuiltCard[] } = {
+    update: [], same: [], missing: [],
+  };
   for (const card of cards) {
     const resource = resources.find((r) => String(r.url).split('?')[0] === `/local/cards/${card.file}`);
     if (!resource) out.missing.push(card);
@@ -103,12 +139,17 @@ export function planResources(cards, resources) {
 }
 
 /** A small client for HA's WebSocket API: send(msg) resolves with the result, or rejects with HA's error. */
-function connect(url, token) {
+interface Connection {
+  send(message: Record<string, unknown>): Promise<unknown>;
+  close(): void;
+}
+
+function connect(url: string, token: string): Promise<Connection> {
   return new Promise((resolve, reject) => {
     const ws = new WebSocket(`${url.replace(/^http/, 'ws')}/api/websocket`);
     let id = 0;
-    const waiting = new Map();
-    const send = (msg) =>
+    const waiting = new Map<number, { res(value: unknown): void; rej(reason: Error): void }>();
+    const send: Connection['send'] = (msg) =>
       new Promise((res, rej) => {
         const n = ++id;
         waiting.set(n, { res, rej });
@@ -116,15 +157,18 @@ function connect(url, token) {
       });
     ws.onerror = () => reject(new Error(`can't reach ${url}`));
     ws.onmessage = (ev) => {
-      const msg = JSON.parse(ev.data);
+      if (typeof ev.data !== 'string') return;
+      const msg: unknown = JSON.parse(ev.data);
+      if (!record(msg)) return;
       if (msg.type === 'auth_required') ws.send(JSON.stringify({ type: 'auth', access_token: token }));
       else if (msg.type === 'auth_invalid') reject(new Error('HA refused the token (HA_TOKEN)'));
       else if (msg.type === 'auth_ok') resolve({ send, close: () => ws.close() });
-      else if (msg.type === 'result' && waiting.has(msg.id)) {
+      else if (msg.type === 'result' && typeof msg.id === 'number') {
         const w = waiting.get(msg.id);
+        if (!w) return;
         waiting.delete(msg.id);
         if (msg.success) w.res(msg.result);
-        else w.rej(new Error(`${(msg.error && msg.error.message) || 'failed'}`));
+        else w.rej(new Error(String((record(msg.error) && msg.error.message) || 'failed')));
       }
     };
   });
@@ -135,7 +179,7 @@ export const builtChunks = () => (existsSync('dist/chunks') ? readdirSync('dist/
 
 async function main() {
   if (!dryRun && ['example', 'studio'].includes(selected)) fail('Copy the example to a private profile before deploying.');
-  if (!HA_URL || !HA_WWW) fail('Set HA_URL and HA_WWW or create deploy.json in your private profile');
+  if (!HA_URL || !HA_WWW) return fail('Set HA_URL and HA_WWW or create deploy.json in your private profile');
   const problems = gitProblems();
   if (problems.length && !dryRun && !force) fail(`not deploying:\n  ${problems.join('\n  ')}\n(npm run deploy -- --force deploys anyway)`);
   problems.forEach((p) => console.log(`warning   ${p}`));
@@ -177,7 +221,9 @@ async function main() {
   }
   const ha = await connect(HA_URL, HA_TOKEN);
   try {
-    const plan = planResources(cards, await ha.send({ type: 'lovelace/resources' }));
+    const resources = await ha.send({ type: 'lovelace/resources' });
+    if (!Array.isArray(resources) || !resources.every(isResource)) return fail('Invalid Home Assistant resource response');
+    const plan = planResources(cards, resources);
     plan.missing.forEach((c) => console.log(`resource  ${c.file}: no resource /local/cards/${c.file} in HA, left alone`));
     for (const { card, resource } of plan.update) {
       console.log(`resource  ${card.file}: ${resource.url} -> ${card.url}${dryRun ? ' (dry run)' : ''}`);
@@ -214,6 +260,6 @@ async function main() {
 }
 
 // Run only when started as a script (tests import the functions above).
-if (/deploy\.mjs$/.test(process.argv[1] || '')) {
-  main().catch((e) => fail(e.message));
+if (/deploy\.mts$/.test(process.argv[1] || '')) {
+  main().catch((error: unknown) => fail(error instanceof Error ? error.message : String(error)));
 }

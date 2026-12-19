@@ -1,12 +1,12 @@
 // Reads HA states into what the two pages show. No HTML here.
 
-import { outsideReading } from '../../shared/outside.js';
+import { outsideReading } from '../../shared/outside.ts';
 import { readThermostat } from '../../shared/dial.js';
 import { attrOf, stateObj, stateOf, stateText } from '../../shared/ha.ts';
-import { roomReadings } from '../../shared/house.js';
+import { roomReadings } from '../../shared/house.ts';
 import { brightnessPct, lightColor, lightRgb } from '../../shared/lights.js';
 import { readPlayer } from '../../shared/music.js';
-import { skyGradient, skyPhase } from '../../shared/sky.js';
+import { skyGradient, skyPhase } from '../../shared/sky.ts';
 import { clock } from '../../shared/time.ts';
 import { isCleaning } from '../../shared/vacuum.js';
 import { WASHER, readWasher, secondsLeft, timeLeft } from '../../shared/washer.js';

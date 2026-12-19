@@ -1,6 +1,6 @@
 import {
   actionButtonCss, animationsCss, barCss, cardCss, chipsCss, headerCss, pageCss, pillCss, primaryButtonCss, segmentedCss, textCss, u,
-} from '../../shared/styles.js';
+} from '../../shared/styles.ts';
 import { roamKeyframes, robotMotionCss } from '../../shared/vacuum.js';
 
 // The shared house style, then the vacuum panel's own parts. Layout: map left, robot + buttons right;

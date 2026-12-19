@@ -11,7 +11,7 @@
 // ?v=<first 8 characters of the file's SHA-256>, so browsers fetch the new version.
 // The same addresses are written to dist/versions.json.
 
-import { loadHome, selected } from './config/load.mjs';
+import { loadHome, selected } from './config/load.mts';
 import { build } from 'esbuild';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';

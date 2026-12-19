@@ -1,4 +1,4 @@
-import { profile } from '../profile.js';
+import { profile } from '../profile.ts';
 import { attrOf, openMoreInfo, stateOf } from '../ha.ts';
 import { clamp } from '../num.ts';
 import { playPosition, rememberSeek, trackTime } from './model.js';

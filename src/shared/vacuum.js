@@ -5,7 +5,7 @@ import { isMissing, stateOf } from './ha.ts';
 import { humanize } from './text.ts';
 import { ALERT_RED, BLUE, GREEN, VIOLET } from './colors.ts';
 
-import { profile } from './profile.js';
+import { profile } from './profile.ts';
 
 export const VACUUM = profile.devices.vacuum ?? {};
 export const MOP_PHASE = VACUUM.mopPhase;

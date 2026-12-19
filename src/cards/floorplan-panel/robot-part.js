@@ -3,7 +3,7 @@ import { HistoryRequest } from '../../shared/history.js';
 // current clean from HA's history.
 
 import { stateObj, stateOf } from '../../shared/ha.ts';
-import { inPolygon } from './geometry.js';
+import { inPolygon } from './geometry.ts';
 import { atDock, toPlan } from './vacuum.js';
 
 export class RobotPart {

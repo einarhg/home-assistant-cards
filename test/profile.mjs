@@ -2,7 +2,7 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { selected, loadHome } from '../config/load.mjs';
+import { selected, loadHome } from '../config/load.mts';
 
 const { plan, home, rooms, devices } = loadHome(selected);
 const out = process.argv.includes('--fixture') ? 'test/out/' + selected : 'dist';

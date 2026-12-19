@@ -1,7 +1,7 @@
 // Keep fixture output separate from dist. Deploy only the selected, browser-tested profile.
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { selected } from '../config/load.mjs';
+import { selected } from '../config/load.mts';
 
 function run(name: string, ...args: string[]) {
   const env: NodeJS.ProcessEnv = { ...process.env, CARDS_HOME: name, TEST_HOME: 'example' };
@@ -17,7 +17,7 @@ run('example', tsc, '-p', 'tsconfig.browser.json');
 run('example', tsc, '-p', 'tsconfig.node.json');
 run('example', 'build.mts', '--fixture');
 if (!flags.length) {
-  run('example', '--test', 'test/unit/*.test.mjs');
+  run('example', '--test', 'test/unit/*.test.mjs', 'test/unit/*.test.mts');
   run('studio', 'build.mts', '--fixture');
   run('studio', 'test/profile.mjs', '--fixture');
 }

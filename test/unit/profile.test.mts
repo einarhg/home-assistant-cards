@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { compileHome, loadHome } from '../../config/load.mjs';
+import { compileHome, loadHome } from '../../config/load.mts';
+import type { CompiledHome } from '../../src/shared/profile-types.ts';
 
 test('a fictional studio loads without any full-home integrations or room names', () => {
   const studio = loadHome('studio');
@@ -14,7 +15,7 @@ test('a fictional studio loads without any full-home integrations or room names'
 });
 
 test('unknown rooms, invalid geometry, broken actions and credentials fail the build', () => {
-  const invalid = [
+  const invalid: Array<(profile: CompiledHome) => void> = [
     (p) => { p.home.mainRoom = 'missing'; },
     (p) => { p.plan.roles.entry = 'missing'; },
     (p) => { p.plan.rooms.loft.poly = [[0, 1]]; },
@@ -22,7 +23,7 @@ test('unknown rooms, invalid geometry, broken actions and credentials fail the b
     (p) => { p.home.wallPaths = { music: '//invalid' }; },
     (p) => { p.plan.walls.inner = 'not a path'; },
     (p) => { p.home.actions[0].script = 'not_a_script'; },
-    (p) => { p.devices.password = null; },
+    (p) => { Object.assign(p.devices, { password: null }); },
     (p) => { p.home.features.vacuum = true; },
   ];
   for (const mutate of invalid) {
@@ -37,8 +38,10 @@ test('unknown rooms, invalid geometry, broken actions and credentials fail the b
 
 test('example settings select their own artwork, helpers and scripted actions', () => {
   const { home, layers, devices } = loadHome('example');
-  assert.equal(devices.goodnight, home.actions.find((a) => a.id === 'goodnight').script);
+  const goodnight = home.actions.find((a) => a.id === 'goodnight');
+  assert.ok(goodnight);
+  assert.equal(devices.goodnight, goodnight.script);
   assert.match(layers.shower, /shsteam/);
-  assert.ok(devices.vacuum.roomCommand);
-  assert.equal(devices.washer.entry, 'example_washer_entry');
+  assert.ok(devices.vacuum?.roomCommand);
+  assert.equal(devices.washer?.entry, 'example_washer_entry');
 });

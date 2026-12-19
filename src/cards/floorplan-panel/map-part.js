@@ -1,4 +1,4 @@
-import { profile } from '../../shared/profile.js';
+import { profile } from '../../shared/profile.ts';
 // The floor plan: building it (turned a quarter in portrait), its lights, curtains, badges, rooms,
 // the washer), and drawing it from HA state (light buttons and strings, rooms, radiators, door, curtains,
 // badges, the TV, motion ripples, the speaker and the balcony weather).
@@ -9,7 +9,7 @@ import { attrOf, isMissing, numberOf, stateOf, stateText } from '../../shared/ha
 import { oneDecimal } from '../../shared/num.ts';
 import { esc } from '../../shared/text.ts';
 import { OPEN_PLAN } from './config.js';
-import { VIEW, points } from './geometry.js';
+import { VIEW, points } from './geometry.ts';
 import { CELL, GRID } from './glow-part.js';
 import { DEFS, DOORS, FURNITURE, HOT_TUB, PRECIPITATION, RADIATOR_GLOW, SHOWER_STEAM, TV_LIGHT, WALLS, ripplesSvg } from './plan.js';
 import { ShowerSteam, WINDOW } from './shower.js';

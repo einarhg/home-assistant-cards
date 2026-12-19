@@ -21,7 +21,7 @@
 import { bindPressFeedback } from './press.js';
 import { callService, stateObj } from './ha.ts';
 import { esc } from './text.ts';
-import { toastCss } from './styles.js';
+import { toastCss } from './styles.ts';
 
 export class BaseCard extends HTMLElement {
   static defaults = {};

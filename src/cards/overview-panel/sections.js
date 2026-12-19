@@ -1,7 +1,7 @@
 // Each section owns its render inputs. Compare the resulting markup for small sections.
 // Time-dependent playback and the history chart use keys to avoid rebuilding their DOM.
 import { playerSignature } from '../../shared/music.js';
-import { freshNumber } from '../../shared/outside.js';
+import { freshNumber } from '../../shared/outside.ts';
 import { clock } from '../../shared/time.ts';
 import { lightsOn, readHealth } from './model.js';
 import * as view from './view.js';

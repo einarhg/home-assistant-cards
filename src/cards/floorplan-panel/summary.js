@@ -1,12 +1,12 @@
 // The header's words: things that need a look (alerts), and one line about what matters right now.
 // Also the bathroom's humidity, for the shower steam.
 
-import { outsideReading } from '../../shared/outside.js';
+import { outsideReading } from '../../shared/outside.ts';
 import { numberOf, stateOf } from '../../shared/ha.ts';
 import { WASHER, readWasher, secondsLeft, timeLeft } from '../../shared/washer.js';
 import { weatherName } from '../../shared/weather.js';
 import { HOT_TUB_POWER, VACUUM_ROOM } from './config.js';
-import { inPolygon } from './geometry.js';
+import { inPolygon } from './geometry.ts';
 import { vacuumBusy } from '../../shared/vacuum.js';
 
 /**

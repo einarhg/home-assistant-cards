@@ -1,5 +1,5 @@
-import { ConfirmTap } from '../confirm-tap.js';
-import { Pending } from '../pending.js';
+import { ConfirmTap } from '../confirm-tap.ts';
+import { Pending } from '../pending.ts';
 import { stateOf } from '../ha.ts';
 import { WASHER_ENTRY } from '../washer.js';
 import { laundrySection, optionsOf } from './view.js';

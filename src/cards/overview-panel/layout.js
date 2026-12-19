@@ -1,4 +1,4 @@
-import { styles } from './styles.js';
+import { styles } from './styles.ts';
 
 export const PAGE = `<style>${styles}</style><div class="bg"></div><div class="shade"></div>
   <div class="wrap"><div id="s-alert"></div><div class="head" id="s-head"></div>

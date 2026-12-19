@@ -2,12 +2,12 @@
 // over hills and the house, a greeting, the outside temperature, and status chips.
 // Tapping a chip locks or unlocks the door, marks the laundry emptied, or opens details.
 
-import { SUN } from '../../shared/entities.js';
-import { outsideReading } from '../../shared/outside.js';
+import { SUN } from '../../shared/entities.ts';
+import { outsideReading } from '../../shared/outside.ts';
 import { attrOf, isMissing, openMoreInfo, stateObj, stateOf } from '../../shared/ha.ts';
-import { LOCK, OUTSIDE_TEMP, PERSON, WEATHER } from '../../shared/house.js';
+import { LOCK, OUTSIDE_TEMP, PERSON, WEATHER } from '../../shared/house.ts';
 import { clamp } from '../../shared/num.ts';
-import { skyPhase } from '../../shared/sky.js';
+import { skyPhase } from '../../shared/sky.ts';
 import { cap, esc } from '../../shared/text.ts';
 import { weatherName } from '../../shared/weather.js';
 import { LAUNDRY_WAITING, WASHER, opCode, secondsLeft, timeLeft } from '../../shared/washer.js';

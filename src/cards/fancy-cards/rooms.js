@@ -2,7 +2,7 @@
 // temperature and humidity, and how many of its bulbs are on. Tap a tile to toggle the light.
 
 import { attrOf } from '../../shared/ha.ts';
-import { ROOMS, readRoom } from '../../shared/house.js';
+import { ROOMS, readRoom } from '../../shared/house.ts';
 import { oneDecimal } from '../../shared/num.ts';
 import { esc } from '../../shared/text.ts';
 import { FancyCard, fancyCss } from './base.js';

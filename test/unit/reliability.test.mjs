@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { outsideReading } from '../../src/shared/outside.js';
+import { outsideReading } from '../../src/shared/outside.ts';
 import { ShowerSteam, FALL_WAIT } from '../../src/cards/floorplan-panel/shower.js';
-import { Pending } from '../../src/shared/pending.js';
+import { Pending } from '../../src/shared/pending.ts';
 import { VacuumControl } from '../../src/shared/vacuum.js';
 import { ThermostatTargets } from '../../src/shared/dial.js';
 

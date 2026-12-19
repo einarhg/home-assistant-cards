@@ -1,14 +1,14 @@
 // Snapshot of one HA update. Shared by the map, room sheet, header and side panel.
 import { attrOf, isMissing, stateOf } from '../../shared/ha.ts';
-import { roomReadings } from '../../shared/house.js';
+import { roomReadings } from '../../shared/house.ts';
 import { findLightGroup } from '../../shared/lights.js';
 import { playerSignature } from '../../shared/music/model.js';
-import { outsideReading } from '../../shared/outside.js';
+import { outsideReading } from '../../shared/outside.ts';
 import { MOP_PHASE } from '../../shared/vacuum.js';
 import { WASHER, readWasher, secondsLeft, timeLeft } from '../../shared/washer.js';
 import { DOWNSTAIRS, HOT_TUB_POWER, VACUUM_ROOM } from './config.js';
 import { fixtureState } from './light.js';
-import { VIEW } from './geometry.js';
+import { VIEW } from './geometry.ts';
 
 export class PlanModel {
   constructor(hass, config, portrait, room) {

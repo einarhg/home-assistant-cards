@@ -1,8 +1,8 @@
 // Default config of the lights panel, and the fixed choices it offers.
 
-import { profile } from '../../shared/profile.js';
-import { SUN } from '../../shared/entities.js';
-import { ROOMS } from '../../shared/house.js';
+import { profile } from '../../shared/profile.ts';
+import { SUN } from '../../shared/entities.ts';
+import { ROOMS } from '../../shared/house.ts';
 
 export const DEFAULTS = {
   sun: SUN,

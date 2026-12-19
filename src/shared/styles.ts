@@ -6,7 +6,7 @@
  * Size unit. Every size is a multiple of --u, and --u follows the screen size,
  * so a page scales as a whole from phone to wall tablet.
  */
-export const u = (n) => `calc(var(--u)*${n})`;
+export const u = (n: number) => `calc(var(--u)*${n})`;
 
 // --- Colours -----------------------------------------------------------------------------------
 
@@ -33,7 +33,7 @@ const TONES = {
  * CSS rules giving `sel` + .sky/.warn/.bad/.good their tint (background, border, text). .on .live .run
  * are sky too (`on: false` leaves .on out), .arm (a two-tap confirm) is bad.
  */
-export const toneCss = (sel, { on = true } = {}) =>
+export const toneCss = (sel: string, { on = true } = {}) =>
   [
     [`${sel}.sky,${sel}.live,${sel}.run${on ? `,${sel}.on` : ''}`, TONES.sky],
     [`${sel}.warn`, TONES.warn],
@@ -56,7 +56,7 @@ export const controlResetCss = (controls = 'button') =>
   `${controls}{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none;border:0;margin:0;padding:0;cursor:pointer;background:none}`;
 
 /** The page box: font, colours, no text selection; `extra` adds to :host (size, unit). */
-const hostCss = (extra) =>
+const hostCss = (extra: string) =>
   `:host{display:block;position:relative;${extra};color:#fff;background:${NAVY};overflow:hidden;
     font-family:var(--paper-font-body1_-_font-family,Roboto,-apple-system,sans-serif);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}`;
 
@@ -89,7 +89,13 @@ export const screenCss = (controls = 'button') => `
  *   controls    the elements whose browser look is reset
  *   portraitAt  screen width (px) below which portraitUnitCss applies; null when the card's own media query has it
  */
-export const pageCss = ({ maxWidth = 1500, controls = 'button', portraitAt = 760 } = {}) => `
+export const pageCss = (
+  { maxWidth = 1500, controls = 'button', portraitAt = 760 }: {
+    maxWidth?: number;
+    controls?: string;
+    portraitAt?: number | null;
+  } = {},
+) => `
   ${hostCss('--u:clamp(3.4px,1vmin,7.2px);min-height:calc(100vh - var(--header-height,56px))')}
   ${boxSizingCss}
   ha-icon{--mdc-icon-size:${u(4)};display:inline-flex}

@@ -16,10 +16,10 @@ import { BaseCard, defineCard } from '../../shared/base-card.js';
 import { attrOf, openMoreInfo, stateOf } from '../../shared/ha.ts';
 import { dragBrightness, dragLevel } from '../../shared/level-bar.js';
 import { hasColorTemp, isDimmable } from '../../shared/lights.js';
-import { skyGradient, skyPhase } from '../../shared/sky.js';
+import { skyGradient, skyPhase } from '../../shared/sky.ts';
 import { DEFAULTS } from './config.js';
 import { allLights, lightIds, members, roomItems, roomScenes, withGroups } from './model.js';
-import { CSS } from './styles.js';
+import { CSS } from './styles.ts';
 import { headHtml, roomHtml, sheetHtml } from './view.js';
 
 class LightsPanel extends BaseCard {

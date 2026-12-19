@@ -1,8 +1,8 @@
 import {
   actionButtonCss, animationsCss, barCss, cardCss, chipsCss, headerCss, labelCss, listCss, pageCss, pillCss, portraitUnitCss, primaryButtonCss,
   roundButtonCss, selectCss, smokeCss, textCss, toastCss, toneCss, u,
-} from '../../shared/styles.js';
-import { laundryCss, laundryGrid, laundryLayout } from '../../shared/laundry/styles.js';
+} from '../../shared/styles.ts';
+import { laundryCss, laundryGrid, laundryLayout } from '../../shared/laundry/styles.ts';
 import { playerCss } from '../../shared/music.js';
 import { roamKeyframes, robotMotionCss } from '../../shared/vacuum.js';
 

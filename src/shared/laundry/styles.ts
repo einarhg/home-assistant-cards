@@ -1,4 +1,4 @@
-import { u, toneCss } from '../styles.js';
+import { u, toneCss } from '../styles.ts';
 
 export const laundryCss = `
   .wtop{display:flex;align-items:center;gap:${u(2)}}

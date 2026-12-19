@@ -9,7 +9,7 @@
 // over it. An icon in a round well (the `icon` selector) glows in the light's colour when it is on.
 
 import { esc } from './text.ts';
-import { INK, u } from './styles.js';
+import { INK, u } from './styles.ts';
 
 /** The bar's look for the rows matching `sel` and their `icon` well; the card gives the row its layout. */
 export const levelBarCss = (sel, icon) =>
