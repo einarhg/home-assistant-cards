@@ -51,7 +51,10 @@ History refreshes every five minutes. The target line uses the current setpoint 
 
 **Movie night** displays live brightness for four to six groups. Configure `lights` with arrays of
 entity IDs under `tv`, `floor`, `globe`, `lava` and optionally `hallway` and `kitchen`, plus a `script` entity and a `snapshot`
-scene ID. The script accepts a `preset` field. The installed presets use 32/0/0/18/10/0 percent
+scene ID. Set `settings` to a persistent input_text helper (255 characters, no initial value)
+to enable Edit presets. Save both writes one JSON object with `film` and `intermission`
+maps of group names to percentages. The script reads these when a preset runs.
+The script accepts a `preset` field. The default presets use 32/0/0/18/10/0 percent
 for `film` and 18/58/34/22/35/50 for `intermission`, in the group order above. The first preset
 captures the lights using `scene.create`. The `restore` preset applies and deletes that
 temporary scene. Restarting HA or reloading scenes clears the snapshot. The script

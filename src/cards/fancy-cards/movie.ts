@@ -9,7 +9,9 @@ const lamps = { tv: 'Backlight', floor: 'Floor', globe: 'Globes', lava: 'Lava', 
 const presets = { film: ['Film', 'play'], intermission: ['Intermission', 'pause'], restore: ['Restore', 'restore'] };
 type Group = keyof typeof lamps;
 const groups = Object.keys(lamps) as Group[];
-export type MovieConfig = { lights: Partial<Record<Group, string[]>>; script: string; snapshot: string };
+type Preset = 'film' | 'intermission';
+type Settings = Record<Preset, Record<Group, number>>;
+export type MovieConfig = { lights: Partial<Record<Group, string[]>>; script: string; snapshot: string; settings?: string };
 
 declare global {
   interface HTMLElementTagNameMap {
@@ -19,6 +21,22 @@ declare global {
 
 class Movie extends BaseCard<MovieConfig> {
   pending = false;
+  draft: Settings | null = null;
+  original = '';
+  tab: Preset = 'film';
+  message = '';
+
+  constructor() {
+    super();
+    this.shadowRoot.addEventListener('input', event => {
+      const input = event.target;
+      if (!this.draft || !(input instanceof HTMLInputElement)) return;
+      const key = input.name as Group;
+      this.draft[this.tab][key] = input.valueAsNumber;
+      const output = input.nextElementSibling;
+      if (output) output.textContent = input.value + '%';
+    });
+  }
   protected override get defaults(): MovieConfig {
     return { lights: { tv: [], floor: [], globe: [], lava: [] }, script: '', snapshot: '' };
   }
@@ -27,7 +45,8 @@ class Movie extends BaseCard<MovieConfig> {
   }
   override signature(h: HassStates | undefined) {
     const c = this.config;
-    return this.sigOf(h, [c.script, c.snapshot, ...groups.flatMap(k => c.lights[k])]);
+    if (this.draft) return 'editing';
+    return this.sigOf(h, [c.settings, c.script, c.snapshot, ...groups.flatMap(k => c.lights[k])]);
   }
   get ready() {
     return this.activeGroups.every(k => this.config.lights[k]?.length && this.config.lights[k].every(id =>
@@ -36,6 +55,43 @@ class Movie extends BaseCard<MovieConfig> {
   get saved() { return !!stateObj(this.hass, this.config.snapshot); }
   get busy() { return this.pending || stateOf(this.hass, this.config.script) !== 'off'; }
   override async onAction({ a }: DOMStringMap) {
+    const settings = this.config.settings;
+    if (this.pending) return;
+    if (a === 'edit' && settings) {
+      this.original = stateOf(this.hass, settings);
+      try {
+        const data: Settings = JSON.parse(this.original);
+        for (const preset of [data.film, data.intermission]) {
+          if (!this.activeGroups.every(k => Number.isInteger(preset[k]) && preset[k] >= 0 && preset[k] <= 100)) throw Error();
+        }
+        this.draft = data;
+        this.message = '';
+        this.redraw();
+      } catch { this.toast('Preset levels are unavailable'); }
+      return;
+    }
+    if (this.draft && settings) {
+      if (a === 'cancel') this.draft = null;
+      if (a === 'film' || a === 'intermission') this.tab = a;
+      if (a === 'save') {
+        if (this.original !== stateOf(this.hass, settings)) {
+          this.message = 'Settings changed elsewhere. Cancel and reopen to load them.';
+          this.redraw();
+          return;
+        }
+        this.pending = true;
+        this.redraw();
+        const ok = await this.call('input_text', 'set_value', { entity_id: settings, value: JSON.stringify(this.draft) });
+        this.pending = false;
+        if (ok) this.draft = null;
+        else this.message = 'Could not save. Try again.';
+        this.redraw();
+        if (ok) this.toast('Presets saved');
+        return;
+      }
+      this.redraw();
+      return;
+    }
     if (this.busy || !this.ready || !a || !Object.keys(presets).includes(a) || (a === 'restore' && !this.saved)) return;
     this.pending = true;
     this.redraw();
@@ -55,6 +111,16 @@ class Movie extends BaseCard<MovieConfig> {
   }
   override render() {
     const groups = this.activeGroups;
+    if (this.draft) {
+      const values = this.draft[this.tab];
+      return `<main><article><header><h2>Preset brightness</h2><span>0% turns a light off</span></header>
+        <nav class="pair">${(['film','intermission'] as const).map(k =>
+          `<button data-a="${k}" aria-pressed="${this.tab === k}">${presets[k][0]}</button>`).join('')}</nav>
+        <fieldset ${this.pending ? 'disabled' : ''}>${groups.map(k =>
+          `<label>${lamps[k]}<input type="range" name="${k}" min="0" max="100" value="${values[k]}"><output>${values[k]}%</output></label>`).join('')}</fieldset>
+        <nav class="pair"><button data-a="cancel">Cancel</button><button class="primary" data-a="save" ${this.pending ? 'disabled' : ''}>${this.pending ? 'Saving…' : 'Save both'}</button></nav>
+        <footer role="status">${this.message || 'Saving updates both presets without changing the lights.'}</footer></article></main>`;
+    }
     const levels = groups.map(k => this.level(k));
     const vars = groups.map((k, i) => {
       const f = (levels[i] ?? 0) / 100;
@@ -71,10 +137,17 @@ class Movie extends BaseCard<MovieConfig> {
       <nav>${Object.entries(presets).map(([key,[title,icon]]) =>
         `<button data-a="${key}" class="${key === 'film' ? 'primary' : ''}" ${this.busy || !this.ready || (key === 'restore' && !this.saved) ? 'disabled' : ''}>
         <ha-icon icon="mdi:${icon}"></ha-icon>${title}</button>`).join('')}</nav>
-      <footer>${this.saved ? 'Restore brings back the original lighting. Restarting Home Assistant or reloading scenes clears the saved settings.' : 'Film and Intermission save the current lighting first. Restore brings it back.'}</footer>
+      ${this.config.settings ? '<button class="edit" data-a="edit"><ha-icon icon="mdi:tune"></ha-icon>Edit presets</button>' : ''}
+      <footer>${this.saved ? 'Restore brings back the original lighting. Restarting Home Assistant or reloading scenes clears this snapshot.' : 'Film and Intermission save the current lighting first. Restore brings it back.'}</footer>
     </article></main>`;
   }
   static override styles = panelCss + `
+    .edit{margin:8px auto 0;min-height:44px;color:#acd7ff;font-weight:500;--mdc-icon-size:19px}
+    .pair{grid-template-columns:1fr 1fr;margin-top:14px}
+    fieldset{border:0;padding:0;margin:10px 0 0;min-width:0}
+    label{display:grid;grid-template-columns:5.5em 1fr 3em;align-items:center;gap:8px;font-size:clamp(13px,3.5cqw,16px)}
+    input{width:100%;min-width:0;height:44px;accent-color:#96cbff;margin:0;touch-action:pan-y}
+    output{text-align:right;color:#acd7ff}
     :host([embedded]) .scene{margin-top:14px}
     :host([embedded]) .levels{margin:15px 0}
     :host([embedded]) footer{margin-top:12px}

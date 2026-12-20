@@ -142,6 +142,29 @@ try {
   await page.locator('[data-a=restore]').click();
   assert.deepEqual(await page.evaluate(() => window.calls),
     ['film','intermission','restore'].map(preset => 'script.test_movie ' + JSON.stringify({ preset })));
+  const settings = 'input_text.test_levels';
+  const levels = Object.fromEntries(Object.keys(movie.lights).map(key => [key, 40]));
+  await page.evaluate(async ({movie, settings, levels}) => {
+    await window.mount('movie-night-card', {...movie, settings}, {
+      [settings]: {state: JSON.stringify({film: levels, intermission: levels})},
+    });
+  }, {movie, settings, levels});
+  const tap = (action: string) => page.locator('[data-a=' + action + ']').click({timeout:3000});
+  await tap('edit');
+  const slider = page.locator('input[name=kitchen]');
+  await slider.press('End');
+  await tap('cancel');
+  await tap('edit');
+  assert.equal(await slider.inputValue(), '40');
+  await slider.press('Home');
+  await tap('intermission');
+  await slider.press('End');
+  await tap('film');
+  assert.equal(await slider.inputValue(), '0');
+  await tap('save');
+  const value = JSON.stringify({film: {...levels,kitchen:0}, intermission: {...levels,kitchen:100}});
+  assert.deepEqual(await page.evaluate(() => window.calls),
+    ['input_text.set_value ' + JSON.stringify({entity_id:settings,value})]);
   assert.deepEqual(errors, []);
   console.log('Profile', selected, 'passed', tags.length + 2, 'mounted cards');
 } finally {
