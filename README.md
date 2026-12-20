@@ -58,13 +58,13 @@ temporary scene. Restarting HA or reloading scenes clears the snapshot. The scri
 and dashboard configuration live in Home Assistant and are separate from card deployment.
 
 **Home Map** opens in Lighting. Use the layers icon in the header to switch views.
-Set `climate_path` to open Heating by room from the header summary or the indoor
-average below the clock on phones. Set `movie_path` and `movie_pos: [x, y]` in plan
-coordinates to open Movie night from the TV. Set `movie_room` to the room ID to
-link its label and room sheet too. Tap the floor to open the room controls.
-Climate cards link to Heating by room, with temperature and mode buttons still active.
-A fixture at the same coordinates
-retains a separate button. Neither shortcut changes the lights.
+Put the Heating by room configuration under `heating` to open its popup from the header summary or the indoor
+average below the clock on phones. Put the Movie night configuration under `movie`
+and set `movie_pos: [x, y]` in plan coordinates to open the popup from the TV.
+Keep `fancy-cards.js` registered. Set `movie_room` to the room ID to open the popup
+from its label and room sheet too. Tap the floor to open the room controls.
+Climate cards open Heating by room, with temperature and mode buttons still active.
+A fixture at the TV coordinates retains a separate button. Neither shortcut changes the lights.
 Temperature and Humidity tint rooms by their readings. Occupancy shows **Occupied**
 when any sensor detects someone and **Clear** when all report clear. Rooms without a
 sensor show just their name. **Unknown** means a reading is missing.

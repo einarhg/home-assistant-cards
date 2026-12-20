@@ -11,7 +11,7 @@
 //   side-part.ts           the side panel (music, weather, vacuum, lights) and the top bar's taps
 //   sheet-part.ts          the room sheet and its buttons
 //   music-part.ts          the player taps and the music popup
-//   laundry-part.ts        the laundry popup
+//   popup-part.ts        washer, Climate and Movie night popups
 //   summary.ts           the header's words: alerts and the one-line summary
 //   rail.ts              the side panel's cards as HTML (music, weather, vacuum, lights)
 //   sheet.ts             the room sheet as HTML

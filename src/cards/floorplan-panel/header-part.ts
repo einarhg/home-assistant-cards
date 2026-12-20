@@ -114,7 +114,7 @@ export class HeaderPart {
     const avg = indoor && indoor + ' inside';
     const facts = [[avg, line.outside ? `${line.outside} outside` : ''].filter(Boolean).join(' · '), lights ? `${lights} light${lights === 1 ? '' : 's'} on` : offline ? offline + ' offline' : 'All lights off', music].filter(Boolean);
     card.setText('sum1', line.text);
-    if (c.climate_path) card.setText('indoor', indoor || 'Climate');
+    if (c.heating) card.setText('indoor', indoor || 'Climate');
     // the second line rotates through the facts every 8 s
     const s2 = sr.getElementById('sum2');
     const fact = facts.length ? facts[Math.floor(Date.now() / 8000) % facts.length] ?? '' : '';

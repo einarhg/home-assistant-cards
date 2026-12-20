@@ -9,11 +9,17 @@ const lamps = { tv: 'Backlight', floor: 'Floor', globe: 'Globes', lava: 'Lava', 
 const presets = { film: ['Film', 'play'], intermission: ['Intermission', 'pause'], restore: ['Restore', 'restore'] };
 type Group = keyof typeof lamps;
 const groups = Object.keys(lamps) as Group[];
-type Config = { lights: Partial<Record<Group, string[]>>; script: string; snapshot: string };
+export type MovieConfig = { lights: Partial<Record<Group, string[]>>; script: string; snapshot: string };
 
-class Movie extends BaseCard<Config> {
+declare global {
+  interface HTMLElementTagNameMap {
+    'movie-night-card': Movie;
+  }
+}
+
+class Movie extends BaseCard<MovieConfig> {
   pending = false;
-  protected override get defaults(): Config {
+  protected override get defaults(): MovieConfig {
     return { lights: { tv: [], floor: [], globe: [], lava: [] }, script: '', snapshot: '' };
   }
   get activeGroups() {
@@ -69,6 +75,9 @@ class Movie extends BaseCard<Config> {
     </article></main>`;
   }
   static override styles = panelCss + `
+    :host([embedded]) .scene{margin-top:14px}
+    :host([embedded]) .levels{margin:15px 0}
+    :host([embedded]) footer{margin-top:12px}
     .scene{margin-top:22px;--tvglow:#8491ff}
     svg{width:100%;display:block;border-radius:16px}
     .levels{display:flex;justify-content:space-evenly;flex-wrap:wrap;gap:12px;margin:22px 0;color:#bcc8df;font-size:clamp(13px,2cqw,17px)}

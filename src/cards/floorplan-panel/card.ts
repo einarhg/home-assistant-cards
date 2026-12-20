@@ -9,7 +9,7 @@
 //   side-part.ts     the side panel (music, weather, vacuum, lights)
 //   sheet-part.ts    the room sheet and its buttons
 //   music-part.ts    the player taps and the music popup
-//   laundry-part.ts  the laundry popup
+//   popup-part.ts  washer, Climate and Movie night popups
 
 import { wireActions } from './actions.ts';
 import { PlanModel } from './model.ts';
@@ -25,7 +25,7 @@ import type { MapConfig, MapFixture } from './config.ts';
 import { VIEW } from './geometry.ts';
 import { GlowPart } from './glow-part.ts';
 import { HeaderPart } from './header-part.ts';
-import { LaundryPart } from './laundry-part.ts';
+import { PopupPart } from './popup-part.ts';
 import { MapPart } from './map-part.ts';
 import { MusicPart } from './music-part.ts';
 import { pageHtml } from './page.ts';
@@ -54,7 +54,7 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
   side: SidePart;
   sheet: SheetPart;
   music: MusicPart;
-  laundry: LaundryPart;
+  popup: PopupPart;
   _resizer: ResizeObserver | undefined;
   _clockTimer: ReturnType<typeof setInterval> | undefined;
 
@@ -74,7 +74,7 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     this.side = new SidePart(this);
     this.sheet = new SheetPart(this);
     this.music = new MusicPart(this);
-    this.laundry = new LaundryPart(this);
+    this.popup = new PopupPart(this);
   }
 
   protected override get defaults() { return HomeMap.defaults; }
@@ -138,12 +138,12 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     this.map.reset();
     this.robot.reset();
     this.music.closeLibrary();
-    if (this.laundry.panel) this.laundry.open(false);
+    if (this.popup.panel) this.popup.close();
   }
 
   override shouldUpdate(hass: MapHass | undefined) {
     this.currentModel = new PlanModel(hass, this.config, this.portrait, this.room);
-    this.laundry.setHass(hass);
+    this.popup.setHass(hass);
     this.music.setHass(hass);
     if (!this._built || !this.shadowRoot.getElementById('stage')) this._build();
     if (this.isConnected) this.feed.connect(hass, this.config.weather);
@@ -211,7 +211,7 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
         this.style.setProperty('--stH', stH);
       }
     }
-    if (this.laundry.panel || this.music.isOpen) {
+    if (this.popup.panel || this.music.isOpen) {
       const popup = sr.querySelector<HTMLElement>('.wpop.open');
       if (popup) this.placePopup(popup);
     }

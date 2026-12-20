@@ -1,5 +1,7 @@
 // Assemble map defaults from the selected home. Lovelace can still override them.
 import { profile } from '../../shared/profile.ts';
+import type { MovieConfig } from '../fancy-cards/movie.ts';
+import type { HeatingConfig } from '../fancy-cards/heating.ts';
 import { SUN, DOOR, SMOKE, GOODNIGHT } from '../../shared/entities.ts';
 import { LOCK, OUTSIDE_TEMP, SPEAKER, WEATHER } from '../../shared/house.ts';
 import { VACUUM } from '../../shared/vacuum.ts';
@@ -50,8 +52,8 @@ export const DEFAULTS = {
 };
 
 export type MapConfig = Omit<typeof DEFAULTS, 'rooms'> & {
-  climate_path?: string;
-  movie_path?: string;
+  heating?: HeatingConfig;
+  movie?: MovieConfig;
   movie_room?: string;
   movie_pos?: [number, number];
   hot_tub_power?: string;

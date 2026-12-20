@@ -94,12 +94,12 @@ export class MapPart {
     let over = '';
     c.rooms.forEach((r, ri) => {
       const p = port && r.chipP ? r.chipP : r.chip;
-      const movie = c.movie_path && r.id === c.movie_room;
+      const movie = c.movie && r.id === c.movie_room;
       const tag = movie ? 'button' : 'div';
       const action = movie ? 'data-shortcut="movie" title="Movie night"' : `data-room="${ri}"`;
       over += `<${tag} class="rchip" id="rc${ri}" ${action} style="${at(p[0], p[1])}"><div class="n"><span class="dot"></span>${esc(r.name)}</div><div class="v" id="rv${ri}"></div></${tag}>`;
     });
-    const tv = c.movie_path && c.movie_pos;
+    const tv = c.movie && c.movie_pos;
     if (tv) over += `<button class="cinema" data-shortcut="movie" title="Movie night" aria-label="Movie night" style="${at(...tv)}"><ha-icon icon="mdi:movie-open-outline"></ha-icon></button>`;
     fixtures.forEach((x) => {
       const offset = tv && x.f.x === tv[0] && x.f.y === tv[1] ? ' data-backlight' : '';

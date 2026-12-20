@@ -12,7 +12,12 @@ const hour = 3600000;
 const metrics = { temp: 'Temperature', valve: 'Valve opening', humidity: 'Humidity' };
 type Metric = keyof typeof metrics;
 type Room = { name: string; climate: string; temp?: string; humidity?: string; valve?: string };
-type Config = { rooms: Room[] };
+export type HeatingConfig = { rooms: Room[] };
+declare global {
+  interface HTMLElementTagNameMap {
+    'heating-history-card': Heating;
+  }
+}
 type Home = HassStates & HassServices & HassWebSocket;
 
 // HA records changes, not evenly spaced samples. Weight each reading by time
@@ -55,15 +60,15 @@ function plot(values: (number | null)[], target: number | null, valve: boolean) 
     ${target == null ? '' : `<path d="M0 ${y(target)}h288" stroke="#c4d0e6" stroke-dasharray="4 4"/>`}${marks}</svg>`;
 }
 
-class Heating extends BaseCard<Config, Home> {
-  protected override get defaults(): Config {
+class Heating extends BaseCard<HeatingConfig, Home> {
+  protected override get defaults(): HeatingConfig {
     return { rooms: ROOMS.flatMap(r => r.climate ? [{ ...r, climate: r.climate }] : []) };
   }
   metric: Metric = 'temp';
   request = new HistoryRequest();
   history?: HistoryResult;
   timer?: ReturnType<typeof setInterval>;
-  override setConfig(config?: Partial<Config> | null) {
+  override setConfig(config?: Partial<HeatingConfig> | null) {
     this.request.cancel();
     delete this.history;
     super.setConfig(config);
@@ -128,6 +133,8 @@ class Heating extends BaseCard<Config, Home> {
     b{font-size:clamp(17px,4cqw,30px);font-weight:500;text-align:right}
     .room ha-icon{color:#a2b1cc;--mdc-icon-size:18px}
     footer{margin-top:18px}
+    :host([embedded]) .room{padding:12px 0}
+    :host([embedded]) nav{margin:14px 0 4px}
     @container(max-width:480px){.room{grid-template-columns:30% 1fr 21%;gap:6px}.room ha-icon{display:none}svg{height:44px}}
     @container(max-width:365px){nav button{font-size:12px}}
   `;

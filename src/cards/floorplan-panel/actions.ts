@@ -1,7 +1,7 @@
 // The map has a single tap router. A hold/drag consumes its own click first.
 // The closest control wins (e.g. a fixture inside a room row).
 import { bindHold } from '../../shared/hold.ts';
-import { attrOf, lockAction, navigate, openMoreInfo, stateOf } from '../../shared/ha.ts';
+import { attrOf, lockAction, openMoreInfo, stateOf } from '../../shared/ha.ts';
 import { DOWNSTAIRS } from './config.ts';
 import { LAYERS } from './layers.ts';
 
@@ -13,6 +13,12 @@ export function wireActions(card: HomeMap) {
   const root = card.shadowRoot;
   card.music.wire();
   card.side.wireLights();
+  root.addEventListener('keydown', ev => {
+    if (ev instanceof KeyboardEvent && ev.key === 'Escape' && card.popup.panel) {
+      ev.stopPropagation();
+      card.popup.close();
+    }
+  });
   bindHold(root, '[data-wash]', () => {
     const id = card.config.laundry;
     if (stateOf(card.hass, id) === 'on') {
@@ -35,8 +41,7 @@ export function wireActions(card: HomeMap) {
 
   const actions: Record<string, (el: Control, value: string) => unknown> = {
     shortcut(_el, key) {
-      const path = key === 'climate' ? card.config.climate_path : card.config.movie_path;
-      if (path) navigate(path);
+      if (key === 'movie' || key === 'climate') card.popup.open(key);
     },
     view(_el, id) {
       root.getElementById('layers')?.hidePopover();
@@ -52,7 +57,7 @@ export function wireActions(card: HomeMap) {
         case 'spk':
           return card.call('media_player', 'media_play_pause', { entity_id: card.config.player });
         case 'wclose':
-          return card.laundry.open(false);
+          return card.popup.close();
         default:
           return card.sheet.action(el);
       }
@@ -63,7 +68,7 @@ export function wireActions(card: HomeMap) {
     },
     alert: () => card.header.openWarnings(),
     warningroom: (_el, index) => card.showRoom(Number(index)),
-    warningwash: () => card.laundry.open(true),
+    warningwash: () => card.popup.open('washer'),
     more(el, id) {
       if (!el.classList.contains('lk') || id !== card.config.lock) { openMoreInfo(card, id); return; }
       const action = card.header.lockCommand;
@@ -96,10 +101,10 @@ export function wireActions(card: HomeMap) {
     room(_el, index) {
       const room = card.config.rooms[Number(index)];
       if (!room) return;
-      if (room.laundry) card.laundry.open(true);
+      if (room.laundry) card.popup.open('washer');
       else card.showRoom(card.room === +index ? null : +index);
     },
-    wash: () => card.laundry.open(true),
+    wash: () => card.popup.open('washer'),
     mu: (el) => card.music.action(el),
     aoff: () => card.side.allOff(),
     rl: (_el, ri) => card.side.toggleRoom(+ri),
@@ -114,7 +119,7 @@ export function wireActions(card: HomeMap) {
   root.addEventListener('click', (ev) => {
     if (!(ev.target instanceof Element)) return;
     if (ev.target.id === 'mpop') return card.music.open(false);
-    if (ev.target.id === 'wpop') return card.laundry.open(false);
+    if (ev.target.id === 'wpop') return card.popup.close();
     const el = ev.target.closest(selector);
     if (!el && card.room != null && ev.target.closest('#stage')) {
       card.showRoom(null);
