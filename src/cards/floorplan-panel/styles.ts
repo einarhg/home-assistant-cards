@@ -152,8 +152,6 @@ export const CSS = [
   '.wx-hi{font-weight:600}',
   '.wx-bar{position:relative;height:calc(var(--u)*.6);border-radius:calc(var(--u)*.3);background:rgba(255,255,255,.1)}',
   '.wx-bar i{position:absolute;top:0;bottom:0;border-radius:calc(var(--u)*.3);background:linear-gradient(90deg,#7dd3fc,#fcd38d);min-width:calc(var(--u)*.6)}',
-  ':host(.v2.isport){height:auto;overflow:hidden}',
-  ':host(.v2.isport) .root{position:relative;inset:auto}',
   ':host(.v2.isport) .main{flex-direction:column}',
   ':host(.v2.isport) .stage{flex:0 0 auto;height:var(--stH,60vh)}',
   ':host(.v2.isport) .side{display:flex;flex-direction:column;gap:calc(var(--u)*1.2);--u:min(9px,calc(100vw / 44));padding-bottom:calc(var(--u)*1)}',
@@ -328,8 +326,6 @@ export const CSS = [
   :host(.compact) .sheet :is(button,.lvb){min-height:44px;min-width:44px}
   :host(.compact) .sheet .lvb{grid-template-columns:44px minmax(0,1fr) auto}
   :host(.compact) .sheet .lvb-n{font-size:14px}
-  :host(.compact:not(.isport)){height:auto}
-  :host(.compact:not(.isport)) .root{position:relative}
   :host(.compact:not(.isport)) .main{flex-direction:column}
   :host(.compact:not(.isport)) .stage{flex:none;height:max(240px,calc(100dvh - var(--header-height,0px) - 90px))}
   :host(.compact:not(.isport)) .side{flex:auto;--u:7px}
@@ -342,7 +338,7 @@ export const CSS = [
     :host(.compact) .head .chips{flex:1 1 0}
   }`,
   // Unfolded phones keep the horizontal plan and fixture controls in both orientations.
-  `:host(.medium){--u:clamp(6px,.8vw,7px);height:calc(100dvh - var(--header-height,0px))}
+  `:host(.medium){--u:clamp(6px,.8vw,7px)}
   :host(.medium) .head{--u:4.5px;gap:8px}
   :host(.medium) .head .h1{font-size:32px}
   :host(.medium) .head .chip{min-height:44px}
@@ -357,10 +353,18 @@ export const CSS = [
   :host(.medium:not(.stacked)) .rchip .n{font-size:clamp(9px,${k(24)},11px)}
   :host(.medium:not(.stacked)) .rchip .v{font-size:clamp(9px,${k(22)},11px)}
   :host(.stacked){--u:clamp(6px,1vw,8px)}
-  :host(.stacked) .main{flex-direction:column;overflow-y:auto;overscroll-behavior-y:contain}
+  :host(.stacked) .main{flex-direction:column}
   :host(.stacked) .stage{flex:none;width:100%;aspect-ratio:${profile.plan.view.w}/${profile.plan.view.h}}
-  :host(.v2.stacked) .side{flex:none;overflow:visible;--u:8px;padding-bottom:env(safe-area-inset-bottom)}
+  :host(.v2.stacked) .side{flex:none;--u:8px;padding-bottom:env(safe-area-inset-bottom)}
   :host(.stacked) .rc-lg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   :host(.stacked) .rc-lr{min-height:56px}
   :host(.stacked) .sh-body{overscroll-behavior:contain}`,
+  // Let the browser pan the entire card, including the gutters and header.
+  `#rc-mu .pl{max-width:none}
+  :host(.v2:is(.medium,.compact,.isport)){height:calc(100dvh - var(--header-height,0px))}
+  :host(.v2:is(.medium,.compact,.isport)) .root{padding-top:0;overflow:auto;overscroll-behavior-y:contain;touch-action:pan-y pinch-zoom;scrollbar-width:none;--edge:calc(var(--u)*2.2)}
+  :host(:is(.medium,.compact,.isport)) .head{position:sticky;top:0;z-index:4;padding-block:var(--edge);background:#060b1c}
+  :host(:is(.medium,.compact,.isport)) .main{flex:1 0 auto;overflow:visible}
+  :host(.v2:is(.medium,.compact,.isport)) .side{overflow:visible}
+  :host(.medium:not(.stacked)) .stage{position:sticky;top:var(--map-top);height:var(--stH)}`,
 ].join('');

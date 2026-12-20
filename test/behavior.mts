@@ -520,6 +520,18 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
     {
       name: 'unfolding restores fixtures and portrait scrolls the plan and controls together', scenario: 'now',
       async check(page) {
+        const touch = await page.context().newCDPSession(page);
+        const swipe = async (x: number, y: number, step = -20) => {
+          for (let i = 0; i <= 6; i++) {
+            await touch.send('Input.dispatchTouchEvent', {
+              type: i === 0 ? 'touchStart' : 'touchMove', touchPoints: [{ x, y: y + i * step }],
+            });
+            await page.waitForTimeout(20);
+          }
+          // Release after the finger has stopped so inertia won't affect the next swipe.
+          await page.waitForTimeout(120);
+          await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        };
         for (const [width, height] of [[360, 740], [884, 752], [752, 884], [690, 830], [830, 690], [360, 740]] as const) {
           await page.setViewportSize({ width, height });
           const stacked = width > 360 && height > width;
@@ -532,20 +544,34 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
           }, { stacked, width }, { timeout: 3000 });
           assert.ok(await page.locator('#time').isVisible());
           assert.equal(await page.locator('#fx1-0').isVisible(), width !== 360);
+          const player = (await page.locator('#rc-mu .pl').boundingBox())!;
+          const lights = (await page.locator('#rc-li').boundingBox())!;
+          assert.equal(player.width, lights.width);
           if (width === 360) continue;
           const plan = (await page.locator('#plan').boundingBox())!;
           const rail = (await page.locator('#rail').boundingBox())!;
           if (stacked) {
             assert.ok(rail.y >= plan.y + plan.height - 1 && plan.width > width * .85);
-            await page.mouse.move(width / 2, height - 70);
-            await page.mouse.wheel(0, 2000);
-            await page.waitForFunction(() => window.testCard().root.querySelector('.main')!.scrollTop > 0);
+            await page.locator('#root').evaluate(el => { el.scrollTop = 0; });
+            await swipe(width / 2, height / 2);
+            await page.waitForFunction(() => window.testCard().root.querySelector('#root')!.scrollTop > 0, undefined, { timeout: 2000 });
             assert.ok((await page.locator('#time').boundingBox())!.y >= 0);
             assert.ok(await page.locator('#rail').evaluate(el => getComputedStyle(el).overflowY === 'visible'));
+            if (width === 752) {
+              const scroll = page.locator('#root');
+              await scroll.evaluate(el => { el.scrollTop = 300; });
+              const music = (await page.locator('#rc-mu .pl').boundingBox())!;
+              await swipe(music.x + music.width / 2, music.y + music.height / 2);
+              assert.ok(await scroll.evaluate(el => el.scrollTop > 300), 'swipe on player');
+              const before = await scroll.evaluate(el => el.scrollTop);
+              await swipe(width / 2, 30, 20);
+              assert.ok(await scroll.evaluate((el, start) => el.scrollTop < start, before), 'swipe on header');
+            }
           } else {
             assert.ok(rail.x >= plan.x + plan.width - 1 && plan.y >= 0);
           }
         }
+        await touch.detach();
         assert.deepEqual(await page.evaluate(() => window.calls), []);
       },
     },

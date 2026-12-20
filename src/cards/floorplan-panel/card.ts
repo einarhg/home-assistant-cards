@@ -202,10 +202,11 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     // The HA sidebar can make a landscape viewport's card taller than it is wide.
     this.classList.toggle('stacked', medium && height >= window.innerWidth);
     this.classList.toggle('isport', port);
-    if (port) {
-      // phone: the map fills the screen below the header, the side panel comes below it
-      const hh = parseFloat(getComputedStyle(this).getPropertyValue('--header-height')) || 0;
-      const stH = `${Math.max(240, Math.round(window.innerHeight - hh - (stage.getBoundingClientRect().top - box.top) - 12))}px`;
+    if (port || (medium && !this.classList.contains('stacked'))) {
+      // Measure in layout coordinates so an in-progress scroll cannot resize the map.
+      const top = stage.parentElement!.offsetTop;
+      this.style.setProperty('--map-top', `${top}px`);
+      const stH = `${Math.max(240, this.clientHeight - top - 12)}px`;
       if (this.style.getPropertyValue('--stH') !== stH) {
         this.style.setProperty('--stH', stH);
       }
