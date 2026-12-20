@@ -1,7 +1,7 @@
 import { profile } from '../../shared/profile.ts';
 // The floor plan: building it (turned a quarter in portrait), its lights, curtains, badges, rooms,
 // the washer), and drawing it from HA state (light buttons and strings, rooms, radiators, door, curtains,
-// badges, the TV, motion ripples, the speaker and the balcony weather).
+// badges, the TV, the speaker and the balcony weather).
 
 import { drumContents } from '../../shared/laundry/view.ts';
 import { HistoryRequest } from '../../shared/history.ts';
@@ -15,7 +15,7 @@ import { VIEW, points } from './geometry.ts';
 import { CELL, GRID } from './glow-part.ts';
 import type { ActiveLamp } from './glow-part.ts';
 import type { MapHass, PlanModel } from './model.ts';
-import { DEFS, DOORS, FURNITURE, HOT_TUB, PRECIPITATION, RADIATOR_GLOW, SHOWER_STEAM, TV_LIGHT, WALLS, ripplesSvg } from './plan.ts';
+import { DEFS, DOORS, FURNITURE, HOT_TUB, PRECIPITATION, RADIATOR_GLOW, SHOWER_STEAM, TV_LIGHT, WALLS } from './plan.ts';
 import { ShowerSteam, WINDOW } from './shower.ts';
 import { bathroomHumidity } from './summary.ts';
 import { vacuumJob } from './vacuum.ts';
@@ -36,7 +36,6 @@ export class MapPart {
   shower = new ShowerSteam();
   showerTimer: ReturnType<typeof setTimeout> | undefined;
   showerHistory = false;
-  ripples = new WeakMap<Element, number>();
 
   constructor(root: ShadowRoot, refresh: () => void) {
     this.root = root;
@@ -86,7 +85,7 @@ export class MapPart {
     const curtains = (c.curtains || []).map((id, ci) => `<path class="curt" id="ct${ci}" data-cover="${ci}" d=""/>`).join('');
     const svg =
       `<svg class="map" viewBox="${viewBox}" preserveAspectRatio="xMidYMid meet"><defs>${defs}</defs><g transform="${turn}">` +
-      `${floors}${glows}${ripplesSvg(c.rooms)}${TV_LIGHT}` +
+      `${floors}${glows}${TV_LIGHT}` +
       `<g pointer-events="none">${FURNITURE}${HOT_TUB}${SHOWER_STEAM}${radiators}${strings}<path class="vtrail" id="vtrail" d=""/></g>` +
       `${WALLS}<g pointer-events="none">${doors}</g>${curtains}</g></svg>`;
 
@@ -290,31 +289,6 @@ export class MapPart {
     if (tv) tv.classList.toggle('on', tvOn);
     const tvLight = sr.getElementById('tvl');
     if (tvLight) tvLight.classList.toggle('on', tvOn);
-  }
-
-  /** One soft ripple when a room's motion or presence sensor turns on (timed from HA's last_changed). */
-  drawRipples(model: PlanModel) {
-    const h = model.hass;
-    const sr = this.root;
-    const now = Date.now();
-    model.config.rooms.forEach((r, ri) => {
-      const el = sr.getElementById(`rp${ri}`);
-      if (!el) return;
-      let T = 0;
-      (r.presence || []).forEach((id) => {
-        const s = stateObj(h, id);
-        if (s && s.state === 'on') {
-          const t = Date.parse(s.last_changed || '');
-          if (t > T) T = t;
-        }
-      });
-      if (!T || this.ripples.get(el) === T) return;
-      this.ripples.set(el, T);
-      if (Math.abs(now - T) > 1e4) return;
-      el.classList.remove('go');
-      el.getBoundingClientRect();
-      el.classList.add('go');
-    });
   }
 
   /** The speaker on the map (rings while it plays, what plays beside it) and snow or rain on the balcony. */

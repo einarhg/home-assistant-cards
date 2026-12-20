@@ -2,7 +2,7 @@
 # Low winter sun: music playing, vacuum cleaning the living room (with its track), washer running, hot tub heating, bedroom heating, curtains half shut, someone just walked in.
 
 ## HTML
-<style>[styles.css.txt b9f5885e]</style>
+<style>[styles.css.txt af2bf6b3]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -72,13 +72,6 @@
 <g class="glow" clip-path="url(#cl-floor)">
 <image class="lm" id="lm0" x="0.5" y="0.5" width="1280" height="960" preserveAspectRatio="none" opacity="0"></image>
 <image class="lm" id="lm1" x="0.5" y="0.5" width="1280" height="960" preserveAspectRatio="none" opacity="1" href="data:image/png 5e84d972"></image></g>
-<g class="glow">
-<g clip-path="url(#cl-open)">
-<circle class="rip go" id="rp1" cx="475" cy="585" r="30"></circle></g>
-<g clip-path="url(#cl-entry)">
-<circle class="rip" id="rp3" cx="420" cy="150" r="30"></circle></g>
-<g clip-path="url(#cl-bathroom)">
-<circle class="rip" id="rp4" cx="680" cy="150" r="30"></circle></g></g>
 <g pointer-events="none">
 <rect class="f" x="420" y="575" width="90" height="110" rx="15"></rect>
 <rect class="f" x="955" y="395" width="170" height="235" rx="12"></rect>
@@ -511,24 +504,24 @@
 
 ## Buttons
 [0] data-dn= "Opening…"
-  tap 1: call script.turn_on {"entity_id":"script.demo_open_downstairs_door"}; toast "Opening the downstairs door"; html 65cf396b
+  tap 1: call script.turn_on {"entity_id":"script.demo_open_downstairs_door"}; toast "Opening the downstairs door"; html 6b0d3983
 [1] data-more=lock.demo_front "Unlock"
-  tap 1: call lock.unlock {"entity_id":"lock.demo_front"}; toast "Unlocking the front door"; html e5387ca6
+  tap 1: call lock.unlock {"entity_id":"lock.demo_front"}; toast "Unlocking the front door"; html d92c163e
 [2] data-room=7 "Laundry45 min left"
-  tap 1: html 5a171dd0
+  tap 1: html 7bba1718
 [3] data-more=vacuum.demo_robot_robot_cleaner "Vacuuming + mopping"
-  tap 1: more-info vacuum.demo_robot_robot_cleaner; html b30ace3d
+  tap 1: more-info vacuum.demo_robot_robot_cleaner; html 77463cb5
 [4] data-act=spk "Play That Funky Music · Wild Cherry"
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html b30ace3d
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html 77463cb5
 [5] data-pl=info "Now playing · Living RoomPlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html b30ace3d
+  tap 1: more-info media_player.demo_lounge_audio; html 77463cb5
 [6] data-more=weather.demo_forecast_home "1°SunnyWind 3 m/s N · 71% humidity"
-  tap 1: more-info weather.demo_forecast_home; html b30ace3d
+  tap 1: more-info weather.demo_forecast_home; html 77463cb5
 [7] data-vac=home "Send vacuum homeVacuuming + mopping · 64%"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum going home"; button text "Send vacuum homeHeading home… · 64%"; html f181d06d
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum going home"; button text "Send vacuum homeHeading home… · 64%"; html 8d508215
 [8] data-rl=5 "Office100%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.demo_hue_play_1"]}; toast "Office lights off"; html f2e4de72
+  tap 1: call homeassistant.turn_off {"entity_id":["light.demo_hue_play_1"]}; toast "Office lights off"; html 2fc99b0a
 [9] data-rl=6 "Bedroom47%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.demo_hue_color_spot_1","light.demo_hue_color_spot_2"]}; toast "Bedroom lights off"; html 3c5db702
+  tap 1: call homeassistant.turn_off {"entity_id":["light.demo_hue_color_spot_1","light.demo_hue_color_spot_2"]}; toast "Bedroom lights off"; html c6f3a0da
 [10] hold data-act=spk "Play That Funky Music · Wild Cherry"
-  tap 1: held; html 091a616f
+  tap 1: held; html 926fc877

@@ -233,7 +233,6 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     this.header.drawLock();
     this.map.drawTv(this.model);
     this.glow.drawSun();
-    this.map.drawRipples(this.model);
     this.music.draw();
     this.header.draw();
     this.side.draw();

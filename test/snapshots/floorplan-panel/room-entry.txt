@@ -2,7 +2,7 @@
 # Entry sheet in the evening: door open, light on, motion.
 
 ## HTML
-<style>[styles.css.txt b9f5885e]</style>
+<style>[styles.css.txt af2bf6b3]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -72,13 +72,6 @@
 <g class="glow" clip-path="url(#cl-floor)">
 <image class="lm" id="lm0" x="0.5" y="0.5" width="1280" height="960" preserveAspectRatio="none" opacity="0"></image>
 <image class="lm" id="lm1" x="0.5" y="0.5" width="1280" height="960" preserveAspectRatio="none" opacity="1" href="data:image/png 5799dc62"></image></g>
-<g class="glow">
-<g clip-path="url(#cl-open)">
-<circle class="rip" id="rp1" cx="475" cy="585" r="30"></circle></g>
-<g clip-path="url(#cl-entry)">
-<circle class="rip" id="rp3" cx="420" cy="150" r="30"></circle></g>
-<g clip-path="url(#cl-bathroom)">
-<circle class="rip" id="rp4" cx="680" cy="150" r="30"></circle></g></g>
 <g pointer-events="none">
 <rect class="f" x="420" y="575" width="90" height="110" rx="15"></rect>
 <rect class="f" x="955" y="395" width="170" height="235" rx="12"></rect>
@@ -537,16 +530,16 @@
 
 ## Buttons
 [0] data-roff=3 "All off"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.demo_entry"]}; toast "Entry lights off"; html dde302f6
+  tap 1: call homeassistant.turn_off {"entity_id":["light.demo_entry"]}; toast "Entry lights off"; html 5fd80550
 [1] data-act=tg data-k=3-0 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_entry"]}; html a92cb4cd
+  tap 1: call light.turn_off {"entity_id":["light.demo_entry"]}; html dc19ea37
 [2] data-n=Entry data-act=cleanroom data-id=14 "Clean"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["14"]}; toast "Vacuum heading to entry"; html a1c80003
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["14"]}; toast "Vacuum heading to entry"; html b9f82e1d
 [3] data-e=scene.demo_entry_natural_light data-act=scene "Natural light"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_natural_light"}; toast "Natural light"; html d3bac1cb
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_natural_light"}; toast "Natural light"; html 305b38c1
 [4] data-e=scene.demo_entry_relax data-act=scene "Relax"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_relax"}; toast "Relax"; html 014e6060
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_relax"}; toast "Relax"; html be0b8366
 [5] data-e=lock.demo_front data-act=lock "Lock"
-  tap 1: call lock.lock {"entity_id":"lock.demo_front"}; html a92cb4cd
+  tap 1: call lock.lock {"entity_id":"lock.demo_front"}; html dc19ea37
 [6] data-e=lock.demo_front data-act=more "More"
-  tap 1: more-info lock.demo_front; html a92cb4cd
+  tap 1: more-info lock.demo_front; html dc19ea37

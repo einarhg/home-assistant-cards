@@ -1,8 +1,6 @@
 // SVG artwork is supplied by the home. Lighting and drawing share the same wall paths.
 import { profile } from '../../shared/profile.ts';
 
-import type { MapRoom } from './config.ts';
-
 const { plan, layers, home } = profile;
 export const DEFS = layers.defs || '';
 export const TV_LIGHT = layers.tv || '';
@@ -39,20 +37,3 @@ export const PRECIPITATION = (() => {
   }
   return out;
 })();
-
-// Motion ripples in these rooms clip to the open-plan shape; in any other room, to its own.
-const CLIP_OPEN = plan.rippleOpen ?? plan.open;
-const clipOf = (room: Pick<MapRoom, 'id'>) => (CLIP_OPEN.indexOf(room.id) > -1 ? 'cl-open' : `cl-${room.id}`);
-
-/** A ripple circle ("rp<room index>") in the middle of each room with motion or presence sensors. */
-export const ripplesSvg = (rooms: MapRoom[]) =>
-  `<g class="glow">${rooms
-    .map((r, ri) => {
-      if (!(r.presence || []).length) return '';
-      const xs = r.poly.map((p) => p[0]);
-      const ys = r.poly.map((p) => p[1]);
-      const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
-      const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
-      return `<g clip-path="url(#${clipOf(r)})"><circle class="rip" id="rp${ri}" cx="${cx}" cy="${cy}" r="30"/></g>`;
-    })
-    .join('')}</g>`;
