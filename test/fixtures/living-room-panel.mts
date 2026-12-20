@@ -79,7 +79,7 @@ export default {
         ...sky(20),
         ...washer('Finished'),
         'input_boolean.demo_laundry_waiting': s('on', { friendly_name: 'Laundry waiting' }),
-        'light.demo_living_room': s('off', { friendly_name: 'Living room', entity_id: base['light.demo_living_room']!.attributes.entity_id }),
+        'light.demo_living_room': s('off', { friendly_name: 'Living room', supported_color_modes: ['brightness'], entity_id: base['light.demo_living_room']!.attributes.entity_id }),
         'climate.demo_living_room_thermostat': s('off', { ...base['climate.demo_living_room_thermostat']!.attributes, hvac_action: 'off' }),
         'lock.demo_front': s('jammed'),
         [`sensor.${V}status`]: s('washing'),
@@ -137,6 +137,7 @@ export default {
     {
       name: 'home-offline',
       about: 'Thermostat, light, speaker, weather and sensors unavailable; no history.',
+      actions: [], // An unavailable light has no brightness slider.
       config: HOME,
       states: at({
         'climate.demo_living_room_thermostat': s('unavailable'),

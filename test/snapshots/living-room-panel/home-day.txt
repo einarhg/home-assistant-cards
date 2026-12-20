@@ -16,7 +16,7 @@
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>6°</div>
 <div class="chip warn lwp" data-act="laundry" style="cursor:pointer">
 <ha-icon icon="mdi:washing-machine-alert"></ha-icon>Laundry waiting</div>
-<div class="chip warn" data-act="lock" style="cursor:pointer">
+<div class="chip warn" data-act="more" data-ent="lock.demo_front" style="cursor:pointer">
 <ha-icon icon="mdi:lock-alert"></ha-icon>Lock jammed</div>
 <div class="chip" data-act="nav" data-path="music" style="cursor:pointer">
 <ha-icon icon="mdi:music"></ha-icon>Music</div></div></div>
@@ -87,12 +87,12 @@
 
 ## Buttons
 [0] data-act=laundry "Laundry waiting"
-  tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.demo_laundry_waiting"}; html 9349224a
-[1] data-act=lock "Lock jammed"
-  tap 1: more-info lock.demo_front; html 9349224a
+  tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.demo_laundry_waiting"}; html dbbd78f3
+[1] data-act=more data-ent=lock.demo_front "Lock jammed"
+  tap 1: more-info lock.demo_front; html dbbd78f3
 [2] data-act=more data-ent=light.demo_living_room "Living room0%"
-  tap 1: more-info light.demo_living_room; html 9349224a
+  tap 1: more-info light.demo_living_room; html dbbd78f3
 [3] data-act=cleanup "Start cleanupWashing"
-  tap 1: call vacuum.start {} target {"area_id":"living_room"}; button text "Start cleanupStarting…"; html efdc3d5f
+  tap 1: call vacuum.start {} target {"area_id":"living_room"}; button text "Start cleanupStarting…"; html b9bf0fd6
 [4] slide div.lvb "BrightnessOff"
-  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Brightness67%"; button class "lvb on"; html 34004a5c
+  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Brightness67%"; button class "lvb on"; html d3e31ecd

@@ -1,10 +1,12 @@
 // Read-only profile and dashboard audit. Only report identifiers, never state attributes.
 import { existsSync, readFileSync } from 'node:fs';
 import { connect } from './deploy-connection.mts';
+import { configuredEntities } from './config/audit.mts';
 import { loadHome, profilePath, selected } from './config/load.mts';
 import type { HassState } from './src/shared/ha.ts';
 
-const { home, rooms, devices, plan } = loadHome(selected);
+const profile = loadHome(selected);
+const { home, rooms } = profile;
 const path = profilePath(selected) + 'deploy.json';
 const settings = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {};
 const url = process.env.HA_URL || settings.url;
@@ -15,15 +17,7 @@ function warn(message: string) { issues++; console.warn(message); }
 try {
   const states = await api.send({type:'get_states'}) as Required<HassState>[];
   const byId = new Map(states.map(s => [s.entity_id, s]));
-  const fixtures = Object.values(plan.rooms).flatMap(r => r.fixtures ?? []);
-  const targets = fixtures.flatMap(f => f.ids);
-  const ids = new Set<string>();
-  function collect(value: unknown) {
-    if (typeof value === 'string' && /^[a-z_]+\.[a-z0-9_]+$/.test(value)) ids.add(value);
-    if (value && typeof value === 'object') for (const [key, item] of Object.entries(value))
-      if (!['roomCommand','labels','entry','name','icon'].includes(key)) collect(item);
-  }
-  collect([devices, rooms, home.actions, home.scenes, targets]);
+  const { ids, targets } = configuredEntities(profile);
   for (const id of ids) {
     const state = byId.get(id);
     if (!state) warn('Missing ' + id);

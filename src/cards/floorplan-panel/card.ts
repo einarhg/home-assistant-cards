@@ -16,6 +16,7 @@ import { PlanModel } from './model.ts';
 import type { MapHass } from './model.ts';
 import { BaseCard } from '../../shared/base-card.ts';
 import { attrOf, stateOf } from '../../shared/ha.ts';
+import { powerDomain } from '../../shared/lights.ts';
 import { skyGradient, skyPhase } from '../../shared/sky.ts';
 import { VacuumControl } from '../../shared/vacuum.ts';
 import { ForecastFeed } from '../../shared/weather.ts';
@@ -126,6 +127,12 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
   }
 
   resetData() {
+    this.sheet.targets.cancel();
+    clearTimeout(this.sheet.releaseTimer);
+    this.sheet.dragging = false;
+    this.side.rowDragging = false;
+    clearTimeout(this.side.rowLevelTimer ?? undefined);
+    this.side.rowLevel = null;
     this.feed.close();
     this.map.reset();
     this.robot.reset();
@@ -237,7 +244,7 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
   toggleFixture(fixture: MapFixture) {
     const q = this.model.fixtureState(fixture);
     if (q.na) this.toast(`${fixture.name} is offline`);
-    else this.call('light', q.on ? 'turn_off' : 'turn_on', { entity_id: this.model.lightTarget(fixture) });
+    else this.call(powerDomain(fixture.ids), q.on ? 'turn_off' : 'turn_on', { entity_id: this.model.lightTarget(fixture) });
   }
 
   forecast() {

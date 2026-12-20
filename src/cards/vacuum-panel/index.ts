@@ -28,6 +28,7 @@ class VacuumPanel extends BaseCard<VacuumConfig, VacuumHass> {
   pending: Pending;
   confirm: ConfirmTap;
   _mapSrc: string | undefined;
+  private pendingMap: HTMLImageElement | undefined;
 
   vacuumControl = new VacuumControl(this);
 
@@ -66,6 +67,7 @@ class VacuumPanel extends BaseCard<VacuumConfig, VacuumHass> {
   }
 
   override render() {
+    this.pendingMap = undefined;
     if (!this.config.vacuum) return '<div>No vacuum configured</div>';
     const hass = this.hass;
     const c = this.config;
@@ -101,18 +103,43 @@ class VacuumPanel extends BaseCard<VacuumConfig, VacuumHass> {
   /** A new map picture doesn't redraw the page: it is loaded first, then swapped in without a flicker. */
   override quietUpdate() {
     const url = this._mapUrl();
-    if (!url || url === this._mapSrc) return;
+    if (url === this._mapSrc) {
+      this.pendingMap = undefined;
+      return;
+    }
+    if (!url) {
+      this.pendingMap = undefined;
+      this._mapSrc = '';
+      const map = this.shadowRoot.querySelector('.map');
+      if (map) map.innerHTML = view.NO_MAP;
+      this.shadowRoot.querySelector('.zoom')?.remove();
+      return;
+    }
+    if (this.pendingMap?.getAttribute('src') === url) return;
     const img = this.shadowRoot.querySelector<HTMLImageElement>('.map img');
     if (!img) {
       this.redraw();
       return;
     }
-    const next = new Image();
+    const next = this.pendingMap = new Image();
     next.onload = () => {
+      if (this.pendingMap !== next) return;
+      this.pendingMap = undefined;
       img.src = url;
       this._mapSrc = url;
     };
+    next.onerror = () => {
+      if (this.pendingMap === next) this.pendingMap = undefined;
+    };
     next.src = url;
+  }
+
+  disconnectedCallback() {
+    this.pendingMap = undefined;
+  }
+
+  connectedCallback() {
+    if (this.hass && this.config.vacuum) this.quietUpdate();
   }
 
   override onAction(d: DOMStringMap) {

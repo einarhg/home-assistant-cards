@@ -23,8 +23,11 @@ export function wireActions(card: HomeMap) {
     const id = fixture && card.model.lightTarget(fixture.f)[0];
     if (id) openMoreInfo(card, id);
   });
+  // The map updates the same chip in place, even during a press.
+  let pressedLock: typeof card.header.lockCommand | undefined;
   root.addEventListener('pointerdown', (ev) => {
     if (!(ev instanceof PointerEvent) || !(ev.target instanceof Element)) return;
+    pressedLock = ev.target.closest('.chip.lk') ? card.header.lockCommand : undefined;
     const bar = ev.target.closest('[data-bar]');
     if (bar instanceof HTMLElement && !ev.target.closest('[data-k]')) card.sheet.dragBar(ev, bar);
   });
@@ -51,7 +54,10 @@ export function wireActions(card: HomeMap) {
     warningwash: () => card.laundry.open(true),
     more(el, id) {
       if (!el.classList.contains('lk') || id !== card.config.lock) { openMoreInfo(card, id); return; }
-      const action = lockAction(stateOf(card.hass, id));
+      const action = card.header.lockCommand;
+      const pressed = pressedLock;
+      pressedLock = undefined;
+      if ((pressed !== undefined && action !== pressed) || action !== lockAction(stateOf(card.hass, id))) return;
       if (!action) { openMoreInfo(card, id); return; }
       const locked = action === 'unlock';
       card.report(card.call('lock', action, { entity_id: id }), locked ? 'Unlocking the front door' : 'Locking the front door');

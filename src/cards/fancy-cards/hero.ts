@@ -4,7 +4,7 @@
 
 import { SUN } from '../../shared/entities.ts';
 import { outsideReading } from '../../shared/outside.ts';
-import { attrOf, isMissing, openMoreInfo, stateObj, stateOf } from '../../shared/ha.ts';
+import { attrOf, isMissing, lockAction, openMoreInfo, stateObj, stateOf } from '../../shared/ha.ts';
 import { LOCK, OUTSIDE_TEMP, PERSON, WEATHER } from '../../shared/house.ts';
 import { clamp } from '../../shared/num.ts';
 import { skyPhase } from '../../shared/sky.ts';
@@ -222,10 +222,8 @@ class HeroCard extends FancyCard<typeof HeroCard.defaults & { laundry?: string; 
     const c = this.config;
     const hass = this._hass;
     if (!hass) return;
-    if (what === 'lock') this.call('lock', 'lock', { entity_id: c.lock });
-    else if (what === 'unlock') {
-      this.call('lock', 'unlock', { entity_id: c.lock });
-      this.redraw();
+    if (what === 'lock' || what === 'unlock') {
+      if (c.lock && lockAction(stateOf(hass, c.lock)) === what) this.call('lock', what, { entity_id: c.lock });
     } else if (what === 'info-lock' && c.lock) openMoreInfo(this, c.lock);
     else if (what === 'emptied') this.call('input_boolean', 'turn_off', { entity_id: c.laundry || LAUNDRY_WAITING });
     else if (what === 'washer' && c.washer) openMoreInfo(this, c.washer);

@@ -5,8 +5,9 @@ import type { fixtureState } from './light.ts';
 // The room sheet as HTML: its head (name, temperature, someone here), and its sections (thermostat,
 // lights, cleaning, scenes, and the door, curtains, hot tub or washer for the rooms that have them).
 
-import { attrOf, stateObj, stateOf, stateText } from '../../shared/ha.ts';
+import { attrOf, lockAction, stateObj, stateOf, stateText } from '../../shared/ha.ts';
 import { levelBarHtml } from '../../shared/level-bar.ts';
+import { brightnessTargets } from '../../shared/lights.ts';
 import { oneDecimal } from '../../shared/num.ts';
 import { u } from '../../shared/styles.ts';
 import { cap, esc } from '../../shared/text.ts';
@@ -61,6 +62,10 @@ export function sheetBodyHtml(hass: HassStates | undefined, c: MapConfig, room: 
         const q = x.fixtureState(f);
         const note = q.na ? 'Offline' : q.on ? (f.ids.length > 1 && q.n < q.of ? `${q.n} of ${q.of} on` : '') : 'Off';
         if (f.hide_na && q.na) return '';
+        if (!q.na && !brightnessTargets(hass, f.ids).length) {
+          return kv(esc(f.icon || 'mdi:lightbulb'), esc(f.name),
+            `<button class="pill${q.on ? ' on' : ''}" data-act="tg" data-k="${key}" aria-label="Toggle ${esc(f.name)}">${q.on ? 'On' : 'Off'}</button>`);
+        }
         // the shared level bar; its icon well is the fixture's on/off button
         return levelBarHtml({
           level: q.on ? q.pct : 0,
@@ -91,10 +96,12 @@ export function sheetBodyHtml(hass: HassStates | undefined, c: MapConfig, room: 
   if (room.entrance) {
     const lock = stateOf(hass, c.lock);
     const door = stateOf(hass, c.door);
+    const lockButton = lockAction(lock) === 'lock'
+      ? `<button class="pill" data-act="lock" data-e="${esc(c.lock)}">Lock</button>` : '';
     body += `<div class="sec"><div class="h">Door</div>${kv(
       lock === 'locked' ? 'mdi:lock' : 'mdi:lock-open-variant',
       `${esc(c.labels.entry)} · ${esc(stateText(lock))}`,
-      `<div class="btns"><button class="pill ${lock === 'locked' ? 'on' : ''}" data-act="svc" data-s="lock.lock" data-e="${esc(c.lock)}">Lock</button><button class="pill" data-act="more" data-e="${esc(c.lock)}">More</button></div>`,
+      `<div class="btns">${lockButton}<button class="pill" data-act="more" data-e="${esc(c.lock)}">More</button></div>`,
     )}${kv(door === 'on' ? 'mdi:door-open' : door === 'off' ? 'mdi:door-closed' : 'mdi:help-circle', door === 'on' ? 'Door is open' : door === 'off' ? 'Door is closed' : 'Door sensor offline', '')}</div>`;
   }
   if (room.curtains && (c.curtains || []).length) {

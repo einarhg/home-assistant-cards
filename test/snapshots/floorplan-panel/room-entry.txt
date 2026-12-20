@@ -523,7 +523,7 @@
 <div class="k">
 <ha-icon icon="mdi:lock-open-variant"></ha-icon>Front door · Unlocked</div>
 <div class="btns">
-<button class="pill " data-act="svc" data-s="lock.lock" data-e="lock.demo_front">Lock</button>
+<button class="pill" data-act="lock" data-e="lock.demo_front">Lock</button>
 <button class="pill" data-act="more" data-e="lock.demo_front">More</button></div></div>
 <div class="kv">
 <div class="k">
@@ -537,16 +537,16 @@
 
 ## Buttons
 [0] data-roff=3 "All off"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.demo_entry"]}; toast "Entry lights off"; html 63c05f04
+  tap 1: call homeassistant.turn_off {"entity_id":["light.demo_entry"]}; toast "Entry lights off"; html dde302f6
 [1] data-act=tg data-k=3-0 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_entry"]}; html 35916f9b
+  tap 1: call light.turn_off {"entity_id":["light.demo_entry"]}; html a92cb4cd
 [2] data-n=Entry data-act=cleanroom data-id=14 "Clean"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["14"]}; toast "Vacuum heading to entry"; html a02374d3
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["14"]}; toast "Vacuum heading to entry"; html a1c80003
 [3] data-e=scene.demo_entry_natural_light data-act=scene "Natural light"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_natural_light"}; toast "Natural light"; html 63a6dfed
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_natural_light"}; toast "Natural light"; html d3bac1cb
 [4] data-e=scene.demo_entry_relax data-act=scene "Relax"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_relax"}; toast "Relax"; html 60196e8a
-[5] data-e=lock.demo_front data-act=svc data-s=lock.lock "Lock"
-  tap 1: call lock.lock {"entity_id":"lock.demo_front"}; html 35916f9b
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_relax"}; toast "Relax"; html 014e6060
+[5] data-e=lock.demo_front data-act=lock "Lock"
+  tap 1: call lock.lock {"entity_id":"lock.demo_front"}; html a92cb4cd
 [6] data-e=lock.demo_front data-act=more "More"
-  tap 1: more-info lock.demo_front; html 35916f9b
+  tap 1: more-info lock.demo_front; html a92cb4cd

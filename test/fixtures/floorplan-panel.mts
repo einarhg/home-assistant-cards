@@ -25,8 +25,9 @@ const at = (x: number, y: number, time: string) => s(JSON.stringify({ x, y, a: 1
 
 // Lights: [state, brightness, rgb, kelvin]
 const light = (name: string, on: string, brightness?: number, rgb?: number[] | null, kelvin?: number) =>
-  s(on, on === 'on' ? { brightness, rgb_color: rgb || null, color_temp_kelvin: kelvin || null, friendly_name: name } : { friendly_name: name });
-const group = (name: string, on: string, members: string[], brightness?: number, rgb?: number[] | null) => s(on, { brightness: on === 'on' ? brightness : null, rgb_color: on === 'on' ? rgb : null, entity_id: members, friendly_name: name });
+  s(on, { friendly_name: name, supported_color_modes: ['brightness'],
+    ...(on === 'on' && { brightness, rgb_color: rgb || null, color_temp_kelvin: kelvin || null }) });
+const group = (name: string, on: string, members: string[], brightness?: number, rgb?: number[] | null) => s(on, { supported_color_modes: ['brightness'], brightness: on === 'on' ? brightness : null, rgb_color: on === 'on' ? rgb : null, entity_id: members, friendly_name: name });
 const AMBER = [255, 161, 40];
 const QUAD = [255, 189, 86];
 const TRI = [255, 179, 68];
@@ -165,7 +166,7 @@ const base = {
   'light.demo_extended_color_light_3_3': light('Entry 3', 'off'),
   'light.demo_color_temperature_light_1_2': light('Bathroom ceiling 1', 'off'),
   'light.demo_color_temperature_light_2_2': light('Bathroom ceiling 2', 'off'),
-  'light.demo_hue_smart_plug_1': light('Bathroom mirror', 'off'),
+  'light.demo_hue_smart_plug_1': s('off', { friendly_name: 'Bathroom mirror', supported_color_modes: ['onoff'] }),
   'light.demo_hue_color_lamp_3_2': light('Office ceiling', 'off'),
   'light.demo_hue_play_1': light('Monitor light', 'off'),
   'light.demo_hue_lightstrip_plus_1': s('unavailable', { friendly_name: 'Desk lightstrip' }),
@@ -174,7 +175,7 @@ const base = {
   'light.demo_dimmable_light_1': light('Bedroom wall', 'off'),
   'light.demo_hue_color_spot_1': light('Bed 1', 'off'),
   'light.demo_hue_color_spot_2': light('Bed 2', 'off'),
-  'light.demo_outdoor_stringlight': s('on', { color_mode: 'brightness', brightness: 3, friendly_name: 'Outdoor stringlight' }),
+  'light.demo_outdoor_stringlight': light('Outdoor stringlight', 'on', 3),
   'light.demo_christmas_light': s('unavailable', { friendly_name: 'Christmas light' }),
   // light groups: a fixture with several lights switches the group that has exactly those lights
   'light.demo_hallway': group('Hallway', 'on', ['light.demo_extended_color_light_4_2', 'light.demo_extended_color_light_3_2', 'light.demo_extended_color_light_2_2'], 120, TRI),
@@ -318,8 +319,8 @@ const evening = states({
   'climate.demo_bathroom_thermostat': eveClimate,
   'climate.demo_office_thermostat': eveClimate,
   'climate.demo_bedroom_thermostat': eveClimate,
-  'light.demo_outdoor_stringlight': s('off', { friendly_name: 'Outdoor stringlight' }),
-  'light.demo_christmas_light': s('on', { brightness: 255, friendly_name: 'Christmas light' }),
+  'light.demo_outdoor_stringlight': light('Outdoor stringlight', 'off'),
+  'light.demo_christmas_light': light('Christmas light', 'on', 255),
   'light.demo_extended_color_light_2_3': light('Entry 1', 'on', 254, null, 3000),
   'light.demo_extended_color_light_1_3': light('Entry 2', 'off'),
   'light.demo_extended_color_light_3_3': light('Entry 3', 'off'),

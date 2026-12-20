@@ -60,9 +60,7 @@
 <rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".55"></rect></svg></button>
 <div class="lt" data-act="more" data-ent="light.demo_living_room">
 <div class="lname">Living room</div>
-<div class="lpct" id="lpct">0<small>%</small></div></div></div>
-<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Brightness" aria-valuenow="0" id="lsl"><b></b><span class="lvb-i">
-<ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lvb-n">Brightness</span><span class="lvb-v">Off</span></div>
+<div class="lpct" id="lpct">Offline</div></div></div>
 <div class="scenes">
 <button class="pill scn" data-act="scene" data-ent="scene.demo_living_room_chill_2">
 <ha-icon icon="mdi:ceiling-light-multiple-outline"></ha-icon>Chill</button>
@@ -81,8 +79,10 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Washer offline"
-  tap 1: more-info sensor.demo_washing_machine_operation_state; html b892a38f
+  tap 1: more-info sensor.demo_washing_machine_operation_state; html c504367c
 [1] data-act=mode data-mode=auto ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"auto"}; html b892a38f
-[2] data-act=cleanup "Start cleanup–"
-  tap 1: call vacuum.start {} target {"area_id":"living_room"}; button text "Start cleanupStarting…"; html 628db774
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"auto"}; html c504367c
+[2] data-act=more data-ent=light.demo_living_room "Living roomOffline"
+  tap 1: more-info light.demo_living_room; html c504367c
+[3] data-act=cleanup "Start cleanup–"
+  tap 1: call vacuum.start {} target {"area_id":"living_room"}; button text "Start cleanupStarting…"; html 11830c5f

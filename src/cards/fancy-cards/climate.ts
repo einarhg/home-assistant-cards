@@ -23,6 +23,17 @@ class ClimateCard extends FancyCard<typeof ClimateCard.defaults> {
 
   targets = new ThermostatTargets(this);
 
+  override setConfig(config?: Partial<typeof ClimateCard.defaults> | null) {
+    this.targets.cancel();
+    this.dragging = false;
+    super.setConfig(config);
+  }
+
+  disconnectedCallback() {
+    this.targets.cancel();
+    this.dragging = false;
+  }
+
   override shouldUpdate() {
     return !this.dragging;
   }

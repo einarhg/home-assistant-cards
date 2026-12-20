@@ -10,7 +10,8 @@
 
 import { esc } from './text.ts';
 import { INK, u } from './styles.ts';
-import type { ServiceData } from './ha.ts';
+import type { HassStates, ServiceData } from './ha.ts';
+import { brightnessTargets, lightMembers } from './lights.ts';
 
 /** The bar's look for the rows matching `sel` and their `icon` well; the card gives the row its layout. */
 export const levelBarCss = (sel: string, icon: string) =>
@@ -101,6 +102,7 @@ interface DragOptions {
 }
 
 interface LevelBar extends LevelBounds, Pick<EventTarget, 'addEventListener' | 'removeEventListener'> {
+  readonly isConnected?: boolean;
   style: Pick<CSSStyleDeclaration, 'setProperty'>;
   classList: {
     add(name: string): void;
@@ -161,9 +163,18 @@ export function dragLevel(bar: LevelBar, ev: LevelPointer, { lo = 0, hi = 100, s
 
 /** A brightness gesture previews locally, then sends one command on release. */
 interface BrightnessHost {
+  hass?: HassStates | undefined;
   call(domain: string, service: string, data: ServiceData): unknown;
 }
 type LightTarget = string | readonly string[];
+
+/** Snapshot the addressed bulbs on press, including groups whose ID stays the same. */
+export function sameLightTargets(card: BrightnessHost, target: LightTarget) {
+  const ids = typeof target === 'string' ? [target] : target;
+  const key = () => lightMembers(card.hass, ids).sort().join(',');
+  const initial = key();
+  return () => !!initial && key() === initial;
+}
 
 export function setBrightness(card: BrightnessHost, entity_id: LightTarget, pct: number) {
   if (pct < 2) return card.call('light', 'turn_off', { entity_id });
@@ -180,6 +191,8 @@ export function dragBrightness(
   { preview, finish }: BrightnessOptions = {},
 ) {
   ev.preventDefault();
+  const ids = typeof target === 'string' ? [target] : target ?? [];
+  const unchanged = sameLightTargets(card, ids);
   const value = bar.querySelector('.lvb-v,.rc-lp');
   dragLevel(bar, ev, {
     onMove: (v) => {
@@ -189,8 +202,10 @@ export function dragBrightness(
       if (preview) preview(pct);
     },
     onEnd: (v) => {
-      const pct = v == null ? null : v < 2 ? 0 : v;
-      if (pct != null && target?.length) setBrightness(card, target, pct);
+      const valid = v != null && bar.isConnected !== false && unchanged();
+      const lights = valid ? brightnessTargets(card.hass, ids) : [];
+      const pct = v == null || !lights.length ? null : v < 2 ? 0 : v;
+      if (pct != null) setBrightness(card, typeof target === 'string' && lights.length === 1 ? lights[0]! : lights, pct);
       if (finish) finish(pct);
     },
   });

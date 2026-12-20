@@ -1,7 +1,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { compileHome, loadHome } from '../../config/load.mts';
+import { configuredEntities } from '../../config/audit.mts';
 import type { CompiledHome } from '../../src/shared/profile-types.ts';
+
+test('doctor checks every entry room entity and skips the washer configuration entry', () => {
+  const profile = loadHome('example');
+  profile.rooms.entry = { name: 'Entry', light: 'light.demo_entry_group', presence: ['binary_sensor.demo_missing'] };
+  profile.devices.washer!.entry = 'config.demo_washer';
+  const { ids } = configuredEntities(profile);
+  assert.ok(ids.has('light.demo_entry_group'));
+  assert.ok(ids.has('binary_sensor.demo_missing'));
+  assert.ok(!ids.has('config.demo_washer'));
+});
 
 test('a fictional studio loads without any full-home integrations or room names', () => {
   const studio = loadHome('studio');

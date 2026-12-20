@@ -61,6 +61,24 @@ test('a dial release supersedes queued taps and an older timeout cannot erase a 
   assert.equal(targets.get('missing'), null);
 });
 
+test('cancelling a thermostat configuration retires both delayed sends and expiry timers', (t) => {
+  const { card, calls, tick } = setup(t);
+  const targets = new ThermostatTargets(card);
+  targets.step('a', 1);
+  targets.set('b', 22);
+  tick(200);
+  targets.cancel();
+  assert.equal(targets.get('a'), null);
+  assert.equal(targets.get('b'), null);
+  targets.step('b', -1);
+  tick(4800);
+  assert.deepEqual(calls.map(([, , data]) => data), [
+    { entity_id: 'b', temperature: 22 },
+    { entity_id: 'b', temperature: 20.9 },
+  ]);
+  assert.equal(targets.get('b'), 20.9);
+});
+
 test('dial and buttons respect the thermostat range and step', () => {
   const attrs = { min_temp: 5, max_temp: 26, target_temp_step: 0.5 };
   assert.equal(targetTemperature(attrs, 22.3), 22.5);
@@ -86,7 +104,8 @@ test('temperature and humidity fall back independently, preserving real zeroes',
 });
 
 test('brightness previews during the drag, sends only on release, and cancels cleanly', (t) => {
-  const { card, calls } = setup(t);
+  const { card, calls, states } = setup(t);
+  states['light.a'] = { state: 'on', attributes: { supported_color_modes: ['brightness'] } };
   const bar = Object.assign(new EventTarget(), {
     getBoundingClientRect: () => ({ left: 0, width: 100 }),
     style: { setProperty() {} },

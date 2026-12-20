@@ -5,6 +5,7 @@
 import { bindHold } from '../../shared/hold.ts';
 import { stateOf } from '../../shared/ha.ts';
 import { dragBrightness } from '../../shared/level-bar.ts';
+import { brightnessTargets, powerDomain } from '../../shared/lights.ts';
 import { playerHtml, tickPlayers } from '../../shared/music.ts';
 import { lightsCardHtml, vacuumCardHtml, weatherCardHtml } from './rail.ts';
 import type { HomeMap } from './card.ts';
@@ -69,8 +70,8 @@ export class SidePart {
       ignore: '[data-rfx]',
       drag: (row, ev) => {
         const ri = Number(row.dataset.rl);
-        const ids = this.roomLights(ri).ids.filter((id) => id.startsWith('light.'));
-        if (!ids.length) return;
+        const ids = this.roomLights(ri).ids;
+        if (!brightnessTargets(card.hass, ids).length) return;
         this.rowDragging = true;
         dragBrightness(row, ev, card, ids, {
           finish: (p) => {
@@ -96,7 +97,7 @@ export class SidePart {
         if (stateOf(card.hass, id) === 'on') ids.push(id);
       }),
     );
-    if (ids.length) card.report(card.call('light', 'turn_off', { entity_id: ids }), 'All lights off');
+    if (ids.length) card.report(card.call(powerDomain(ids), 'turn_off', { entity_id: ids }), 'All lights off');
     else card.toast('Already dark');
   }
 

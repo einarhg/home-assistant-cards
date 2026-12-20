@@ -25,6 +25,40 @@ function singleTap(selector: string, label: string, expected: string): Behavior 
 
 export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   'vacuum-panel': [{
+    name: 'late vacuum pictures cannot replace a newer image or restore a missing map', scenario: 'cleaning',
+    async check(page) {
+      const result = await page.evaluate(() => {
+        const { card, root, config } = window.testCard();
+        const h = card.hass;
+        const loads: HTMLImageElement[] = [];
+        const Original = window.Image;
+        // Control only the preloads. The displayed image uses the normal fixture route.
+        window.Image = class extends Original {
+          override set src(url: string) {
+            this.dataset.url = url;
+            loads.push(this);
+          }
+        };
+        const change = (name?: string) => {
+          const attributes = name ? { entity_picture: '/api/image_proxy/' + name } : {};
+          card.hass = { ...h, states: { ...h.states, [String(config.map)]: { state: 'idle', attributes } } };
+        };
+        const image = () => root.querySelector<HTMLImageElement>('.map img')?.src.split('/').pop();
+        try {
+          change('first');
+          change('second');
+          loads[1]!.dispatchEvent(new Event('load'));
+          loads[0]!.dispatchEvent(new Event('load'));
+          const newest = image();
+          change('third');
+          change();
+          loads[2]!.dispatchEvent(new Event('load'));
+          return [newest, image() ?? null, root.querySelector('.map')?.textContent];
+        } finally { window.Image = Original; }
+      });
+      assert.deepEqual(result, ['second', null, 'Map not available']);
+    },
+  }, {
     name: 'attribute-only dock progress updates', scenario: 'dock-busy',
     async check(page) {
       await page.evaluate(() => {
@@ -37,6 +71,45 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
     },
   }],
   'living-room-panel': [{
+    name: 'replacing the thermostat cancels queued taps', scenario: 'home-now',
+    async check(page) {
+      await page.evaluate(() => {
+        const { card, root } = window.testCard();
+        window.testElement(root, '[data-act=plus]', HTMLButtonElement).click();
+        card.setConfig({ climate: 'climate.demo_bedroom_thermostat' });
+      });
+      await page.waitForTimeout(500);
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+    },
+  }, {
+    name: 'a held redraw never reverses the displayed lock command', scenario: 'home-now',
+    async check(page) {
+      const result = await page.evaluate(async () => {
+        const { card, config, root } = window.testCard();
+        const change = (state: string) => {
+          const h = card.hass;
+          card.hass = { ...h, states: { ...h.states, [String(config.lock)]: { state } } };
+        };
+        const labels = [];
+        for (const [before, after] of [['unlocked', 'locked'], ['locked', 'unlocked']] as const) {
+          change(before);
+          const slider = window.testElement(root, '#lsl', HTMLElement);
+          const fire = (type: string) => slider.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1 }));
+          fire('pointerdown');
+          change(after);
+          const chip = window.testElement(root, '.chip[data-act=lock],.chip[data-act=unlock]', HTMLElement);
+          labels.push(chip.textContent);
+          chip.click();
+          fire('pointercancel');
+          await new Promise(resolve => setTimeout(resolve, 10));
+        }
+        return { labels, calls: window.calls };
+      });
+      assert.deepEqual(result, { labels: ['Tap to lock', 'Tap to unlock'], calls: [] });
+      await page.locator('.chip[data-act=lock]').click({ timeout: 2000 });
+      assert.deepEqual(await page.evaluate(() => window.calls), ['lock.lock {"entity_id":"lock.demo_front"}']);
+    },
+  }, {
     name: 'a drag cannot suppress a smoke alert', scenario: 'home-phone',
     async check(page) {
       const box = (await page.locator('#lsl').boundingBox())!;
@@ -53,6 +126,56 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
       assert.equal(await page.locator('.smoke').count(),1);
     },
   }],
+  'lights-panel': [
+    {
+      name: 'a group membership change cancels an adjustment before release', scenario: 'now',
+      async check(page) {
+        await page.locator('.lt[data-e="light.demo_hallway"] [data-a=sheet]').click({ timeout: 2000 });
+        const box = (await page.locator('#s-sheet [data-lv=bri]').boundingBox())!;
+        await page.mouse.move(box.x + box.width / 3, box.y + box.height / 2);
+        await page.mouse.down();
+        assert.equal(await page.locator('#s-sheet [data-lv=bri].drag').count(), 1);
+        await page.evaluate(() => {
+          const { card } = window.testCard();
+          const h = card.hass, id = 'light.demo_hallway';
+          const group = h.states[id]!;
+          card.hass = { ...h, states: { ...h.states, [id]: {
+            ...group, attributes: { ...group.attributes, entity_id: ['light.demo_hue_color_lamp_3'] },
+          } } };
+        });
+        await page.mouse.up();
+        assert.deepEqual(await page.evaluate(() => window.calls), []);
+        assert.equal(await page.locator('#s-sheet .sheet').count(), 0);
+      },
+    },
+    {
+      name: 'cancel and lost capture restore the warmth value and allow further updates', scenario: 'sheet-lamp',
+      async check(page) {
+        const result = await page.evaluate(() => {
+          const { card, root } = window.testCard();
+          const bar = () => window.testElement(root, '#s-sheet [data-lv=ctk]', HTMLElement);
+          const value = () => bar().querySelector('.lvb-v')?.textContent;
+          const values = [value()];
+          for (const end of ['pointercancel', 'lostpointercapture']) {
+            const slider = bar();
+            const fire = (type: string) => slider.dispatchEvent(new PointerEvent(type, {
+              bubbles: true, pointerId: 1, isPrimary: true, clientX: slider.getBoundingClientRect().right,
+            }));
+            fire('pointerdown');
+            if (value() === values[0]) throw new Error('Warmth preview did not start');
+            fire(end);
+            values.push(value());
+          }
+          const h = card.hass, id = bar().dataset.e!;
+          card.hass = { ...h, states: { ...h.states, [id]: {
+            state: 'on', attributes: { ...h.states[id]!.attributes, color_temp_kelvin: 3000 },
+          } } };
+          return [values, value(), window.calls];
+        });
+        assert.deepEqual(result, [['2028K', '2028K', '2028K'], '3000K', []]);
+      },
+    },
+  ],
   'overview-panel': [
     {
       name: 'a newer washer choice cancels the delayed retry', scenario: 'washer-ready',
@@ -194,6 +317,49 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
     },
   ],
   'floorplan-panel': [
+    {
+      name: 'the on/off mirror has a toggle and room dimming skips it', scenario: 'now',
+      async check(page) {
+        await page.locator('#rc4').click({ timeout: 2000 });
+        assert.equal(await page.locator('#sheet [data-bar="4-1"]').count(), 0);
+        await page.locator('#sheet [data-k="4-1"]').click({ timeout: 2000 });
+        await page.locator('#sheet [data-act=close]').click();
+        await page.locator('[data-rl="4"]').evaluate(row => {
+          const box = row.getBoundingClientRect();
+          for (const type of ['pointerdown', 'pointermove', 'pointerup']) {
+            row.dispatchEvent(new PointerEvent(type, {
+              bubbles: true, isPrimary: true, pointerId: 1,
+              clientX: box.left + box.width * (type === 'pointerdown' ? .6 : .8),
+            }));
+          }
+        });
+        const calls = await page.evaluate(() => window.calls);
+        assert.equal(calls.length, 2);
+        assert.equal(calls[0], 'light.turn_on {"entity_id":["light.demo_hue_smart_plug_1"]}');
+        assert.match(calls[1]!, /bathroom_ceiling.*brightness_pct/);
+        assert.doesNotMatch(calls[1]!, /smart_plug/);
+      },
+    },
+    {
+      name: 'an entry lock change during a press cancels it and unsafe states offer only details', scenario: 'room-entry',
+      async check(page) {
+        const result = await page.evaluate(async () => {
+          const { card, root, config } = window.testCard();
+          const chip = window.testElement(root, '.chip.lk', HTMLElement);
+          chip.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+          const buttons = [];
+          for (const state of ['locked', 'jammed', 'locking', 'unlocking', 'unknown', 'unavailable']) {
+            const h = card.hass;
+            card.hass = { ...h, states: { ...h.states, [String(config.lock)]: { state } } };
+            if (state === 'locked') chip.click();
+            buttons.push(Array.from(root.querySelectorAll('#sh-body [data-e="' + config.lock + '"]'), el => el.textContent));
+          }
+          await Promise.resolve();
+          return { buttons, calls: window.calls };
+        });
+        assert.deepEqual(result, { buttons: Array(6).fill(['More']), calls: [] });
+      },
+    },
     {
       name: 'compact controls fit through folding and rotation', scenario: 'offline',
       async check(page) {

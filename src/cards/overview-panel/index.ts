@@ -110,6 +110,9 @@ export class OverviewPanel extends SectionCard<OverviewConfig, OverviewHass> {
   }
 
   _resetData() {
+    this.targets.cancel();
+    this.dragging = false;
+    this.sigs.climate = null;
     this.feed.close();
     this.history.cancel();
     this._historyLoaded = false;

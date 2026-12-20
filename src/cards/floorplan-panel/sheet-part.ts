@@ -2,7 +2,7 @@
 // and its buttons: thermostat, light toggles and brightness bars, scenes, vacuum and other buttons.
 
 import { ThermostatTargets } from '../../shared/dial.ts';
-import { openMoreInfo } from '../../shared/ha.ts';
+import { lockAction, openMoreInfo, stateOf } from '../../shared/ha.ts';
 import { dragBrightness } from '../../shared/level-bar.ts';
 import { u } from '../../shared/styles.ts';
 import { sheetBodyHtml, sheetHeadHtml } from './sheet.ts';
@@ -104,7 +104,9 @@ export class SheetPart {
       return;
     }
     if (act === 'mode' && room && room.climate) card.call('climate', 'set_hvac_mode', { entity_id: room.climate, hvac_mode: el.getAttribute('data-m') });
-    else if (act === 'svc') {
+    else if (act === 'lock' && c.lock && el.dataset.e === c.lock && lockAction(stateOf(card.hass, c.lock)) === 'lock') {
+      card.call('lock', 'lock', { entity_id: c.lock });
+    } else if (act === 'svc') {
       const [domain, service] = el.getAttribute('data-s')?.split('.') ?? [];
       if (domain && service) card.call(domain, service, { entity_id: el.getAttribute('data-e') });
     } else if (act === 'more' && el.dataset.e) openMoreInfo(card, el.dataset.e);

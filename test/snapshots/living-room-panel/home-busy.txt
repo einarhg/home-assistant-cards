@@ -16,7 +16,7 @@
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>6°</div>
 <div class="chip live" data-act="more" data-ent="sensor.demo_washing_machine_operation_state" style="cursor:pointer">
 <ha-icon icon="mdi:washing-machine"></ha-icon>Washing · 45 min</div>
-<div class="chip" data-act="lock" style="cursor:pointer">
+<div class="chip" data-act="unlock" style="cursor:pointer">
 <ha-icon icon="mdi:lock"></ha-icon>Tap to unlock</div>
 <div class="chip live" data-act="nav" data-path="music" style="cursor:pointer">
 <ha-icon icon="mdi:music"></ha-icon>Play That Funky Music</div></div></div>
@@ -89,10 +89,10 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Washing · 45 min"
-  tap 1: more-info sensor.demo_washing_machine_operation_state; html b36e8610
-[1] data-act=lock "Tap to unlock"
-  tap 1: call lock.unlock {"entity_id":"lock.demo_front"}; html b36e8610
+  tap 1: more-info sensor.demo_washing_machine_operation_state; html 1779d4eb
+[1] data-act=unlock "Tap to unlock"
+  tap 1: call lock.unlock {"entity_id":"lock.demo_front"}; html 1779d4eb
 [2] data-act=nav data-path=music "Play That Funky Music"
-  tap 1: navigate /harness.html/music; html b36e8610
+  tap 1: navigate /harness.html/music; html 1779d4eb
 [3] data-act=cleanup "Stop & go homeSweeping"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; button text "Stop & go homeHeading home…"; html 3bf9f0b3
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; button text "Stop & go homeHeading home…"; html c3ede346

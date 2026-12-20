@@ -49,6 +49,35 @@ export const isDimmable = (hass: StateSource, id?: string) => {
   return !!modes.length && modes.some((m) => m !== 'onoff');
 };
 
+/** Expand real and synthetic light groups, including nested groups, once per member. */
+export function lightMembers(hass: StateSource, ids: readonly string[]) {
+  const seen = new Set<string>();
+  const leaves: string[] = [];
+  function visit(id: string) {
+    if (seen.has(id)) return;
+    seen.add(id);
+    const members = attrOf(hass, id, 'entity_id');
+    if (!Array.isArray(members)) leaves.push(id);
+    else for (const member of members) if (typeof member === 'string') visit(member);
+  }
+  ids.forEach(visit);
+  return leaves;
+}
+
+/** Keep a group command when the whole group can dim. Split mixed groups. */
+export function brightnessTargets(hass: StateSource, ids: readonly string[]) {
+  const targets = ids.flatMap(id => {
+    const members = lightMembers(hass, [id]);
+    const dimmable = members.filter(member => member.startsWith('light.') && isDimmable(hass, member));
+    return dimmable.length && dimmable.length === members.length && id.startsWith('light.') && isDimmable(hass, id)
+      ? [id] : dimmable;
+  });
+  return [...new Set(targets)];
+}
+
+export const powerDomain = (ids: readonly string[]) =>
+  ids.every(id => id.startsWith('light.')) ? 'light' : 'homeassistant';
+
 /** Has a white from warm to cool. */
 export const hasColorTemp = (hass: StateSource, id?: string) => colorModes(hass, id).indexOf('color_temp') > -1;
 

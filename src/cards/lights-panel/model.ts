@@ -26,6 +26,13 @@ export const lightIds = (id: string) => (id.startsWith('fx:') ? id.slice(3).spli
 
 const nameOf = (hass: HassStates, id: string) => String(attrOf(hass, id, 'friendly_name') || id);
 
+/** Room names are literal. Bulbs require a space after the name, scenes may omit it. */
+function withoutRoom(full: string, room: string, space: boolean) {
+  if (full.slice(0, room.length).toLowerCase() !== room.toLowerCase()) return full;
+  const rest = full.slice(room.length);
+  return space && !/^\s/.test(rest) ? full : rest.trimStart();
+}
+
 /** A room's lights: its group's members and its extra lights, by name (numbers in order). */
 export function members(hass: HassStates, room: LightRoom) {
   const inGroup = attrOf(hass, room.group, 'entity_id');
@@ -45,7 +52,7 @@ export function roomItems(hass: HassStates, room: LightRoom, split?: string[]): 
   const order: string[] = [];
   members(hass, room).forEach((id) => {
     const full = nameOf(hass, id);
-    const short = full.replace(new RegExp(`^${room.name}\\s+`, 'i'), ''); // "Living room quad 1" → "quad 1"
+    const short = withoutRoom(full, room.name, true); // "Living room quad 1" → "quad 1"
     const name0 = /^\d+$/.test(short) ? full : short;
     const name = name0.charAt(0).toUpperCase() + name0.slice(1);
     const kind = name.replace(/\s*\d+$/, ''); // "Quad 1" → "Quad"
@@ -98,7 +105,7 @@ export function roomScenes(hass: HassStates, room: LightRoom, scenes = Object.ke
   const out: RoomScene[] = [];
   for (const id of scenes) {
     if (id.indexOf(prefix) !== 0 || /_off$/.test(id)) continue;
-    const nm = nameOf(hass, id).replace(new RegExp(`^${room.name}\\s*`, 'i'), '').trim() || id;
+    const nm = withoutRoom(nameOf(hass, id), room.name, false).trim() || id;
     out.push({ id, nm, k: nm.toLowerCase() });
   }
   const rank = (k: string) => {

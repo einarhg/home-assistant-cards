@@ -15,8 +15,8 @@ import { bindHold } from '../../shared/hold.ts';
 import { SectionCard, defineCard } from '../../shared/base-card.ts';
 import { attrOf, openMoreInfo, stateOf } from '../../shared/ha.ts';
 import type { HassServices, HassStates, ServiceData } from '../../shared/ha.ts';
-import { dragBrightness, dragLevel } from '../../shared/level-bar.ts';
-import { hasColorTemp, isDimmable } from '../../shared/lights.ts';
+import { dragBrightness, dragLevel, sameLightTargets } from '../../shared/level-bar.ts';
+import { brightnessTargets, hasColorTemp, powerDomain } from '../../shared/lights.ts';
 import { skyGradient, skyPhase } from '../../shared/sky.ts';
 import { DEFAULTS } from './config.ts';
 import type { LightsConfig } from './config.ts';
@@ -65,6 +65,12 @@ class LightsPanel extends SectionCard<LightsConfig, LightsHass> {
     return 14;
   }
 
+  disconnectedCallback() {
+    clearTimeout(this._dt);
+    this._drag = false;
+    this._sigs = {};
+  }
+
   override update(hass: LightsHass | undefined) {
     if (!hass) return;
     this._items = this.config.rooms.map((room) => roomItems(hass, room, this.config.split));
@@ -102,24 +108,27 @@ class LightsPanel extends SectionCard<LightsConfig, LightsHass> {
     root.addEventListener('pointerdown', (ev) => {
       const el = ev.target;
       const bar = el instanceof Element ? el.closest('[data-lv]') : null;
-      if (bar instanceof HTMLElement && ev instanceof PointerEvent) {
+      if (bar instanceof HTMLElement && ev instanceof PointerEvent && ev.isPrimary && ev.button === 0) {
         clearTimeout(this._dt);
         this._drag = true;
         this._dragBar(bar, ev);
         return;
       }
     });
-    // after letting go of a slider the page may redraw again
-    const released = () => {
-      if (!this._drag) return;
-      clearTimeout(this._dt);
-      this._dt = setTimeout(() => {
-        this._drag = false;
-        this.refresh();
-      }, 800);
+  }
+
+  private finishDrag(value: number | null) {
+    this._sigs = {}; // a cancelled gesture also changed the live DOM
+    clearTimeout(this._dt);
+    const release = () => {
+      this._drag = false;
+      this.refresh();
     };
-    root.addEventListener('pointerup', released);
-    root.addEventListener('pointercancel', released);
+    if (value == null) release();
+    else {
+      // Keep the preview until HA has had a chance to report the new value.
+      this._dt = setTimeout(release, 800);
+    }
   }
 
   /**
@@ -130,10 +139,12 @@ class LightsPanel extends SectionCard<LightsConfig, LightsHass> {
     ev.preventDefault();
     const kind = bar.dataset.lv;
     const id = bar.dataset.e;
+    if (!id) return this.finishDrag(null);
     if (kind === 'bri') {
-      dragBrightness(bar, ev, this, id, { finish: () => { this._sigs = {}; } });
+      dragBrightness(bar, ev, this, id, { finish: v => this.finishDrag(v) });
       return;
     }
+    const unchanged = sameLightTargets(this, id);
     const num = (k: string, d: number) => {
       const value = bar.dataset[k];
       return value != null ? +value : d;
@@ -147,10 +158,10 @@ class LightsPanel extends SectionCard<LightsConfig, LightsHass> {
         if (value) value.textContent = kind === 'ctk' ? v + 'K' : '';
       },
       onEnd: (v) => {
-        if (v == null) return;
+        if (v == null || !bar.isConnected || !unchanged()) return this.finishDrag(null);
         if (kind === 'ctk') this.call('light', 'turn_on', { entity_id: id, color_temp_kelvin: v });
         else if (kind === 'hue') this.call('light', 'turn_on', { entity_id: id, hs_color: [v, 100] });
-        this._sigs = {};
+        this.finishDrag(v);
       },
     });
   }
@@ -167,12 +178,14 @@ class LightsPanel extends SectionCard<LightsConfig, LightsHass> {
     if (!hass) return;
     const c = this.config;
     const on = (id: string) => stateOf(hass, id) === 'on';
-    const lightsOn = (test: (hass: HassStates, id: string) => boolean) => allLights(hass, c.rooms).filter((id) => on(id) && test(hass, id));
+    const lightsOn = () => allLights(hass, c.rooms).filter(on);
+    const power = (service: 'turn_on' | 'turn_off' | 'toggle', ids: string[]) =>
+      this.call(powerDomain(ids), service, { entity_id: ids });
     switch (d.a) {
       case 'lt':
         if (!d.e) break;
-        if (d.e.startsWith('fx:')) this.call('light', on(d.e) ? 'turn_off' : 'turn_on', { entity_id: d.e });
-        else this.call('light', 'toggle', { entity_id: d.e });
+        if (d.e.startsWith('fx:')) power(on(d.e) ? 'turn_off' : 'turn_on', lightIds(d.e));
+        else power('toggle', [d.e]);
         break;
       case 'room': {
         // anything on: the whole room off; else its group on
@@ -180,7 +193,7 @@ class LightsPanel extends SectionCard<LightsConfig, LightsHass> {
         if (!room) break;
         const own = [room.group].concat(room.extra || []);
         const anyOn = own.concat(members(hass, room)).some(on);
-        this.call('light', anyOn ? 'turn_off' : 'turn_on', { entity_id: anyOn ? own : room.group });
+        power(anyOn ? 'turn_off' : 'turn_on', anyOn ? own : [room.group]);
         break;
       }
       case 'scene':
@@ -210,22 +223,22 @@ class LightsPanel extends SectionCard<LightsConfig, LightsHass> {
         if (d.e && d.k != null) this.call('light', 'turn_on', { entity_id: d.e, color_temp_kelvin: Number(d.k) });
         break;
       case 'alloff':
-        this.report(this.call('light', 'turn_off', { entity_id: c.rooms.map((r) => r.group).concat(...c.rooms.map((r) => r.extra || [])) }), 'All lights off');
+        this.report(power('turn_off', c.rooms.map((r) => r.group).concat(...c.rooms.map((r) => r.extra || []))), 'All lights off');
         this._sigs = {};
         this.refresh();
         break;
       case 'dim': {
-        const ids = lightsOn(isDimmable);
+        const ids = brightnessTargets(hass, lightsOn());
         if (ids.length) this.report(this.call('light', 'turn_on', { entity_id: ids, brightness_pct: 30, transition: 2 }), 'Dimmed to 30%');
         break;
       }
       case 'warm': {
-        const ids = lightsOn(hasColorTemp);
+        const ids = lightsOn().filter(id => hasColorTemp(hass, id));
         if (ids.length) this.report(this.call('light', 'turn_on', { entity_id: ids, color_temp_kelvin: 2700, transition: 2 }), 'Warm white');
         break;
       }
       case 'bright': {
-        const ids = lightsOn(isDimmable);
+        const ids = brightnessTargets(hass, lightsOn());
         if (!ids.length || !(await this.call('light', 'turn_on', { entity_id: ids, brightness_pct: 100, transition: 1 }))) return;
         const whites = ids.filter((id) => hasColorTemp(hass, id));
         if (whites.length && !(await this.call('light', 'turn_on', { entity_id: whites, color_temp_kelvin: 4e3 }))) return;

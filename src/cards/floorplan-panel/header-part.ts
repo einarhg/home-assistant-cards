@@ -1,7 +1,7 @@
 // The top bar: the clock and date, the summary line, a second line that rotates through a few facts,
 // and the chips (alert, downstairs door, lock).
 
-import { areaName, isMissing, stateOf, stateText } from '../../shared/ha.ts';
+import { areaName, isMissing, lockAction, stateOf, stateText } from '../../shared/ha.ts';
 import { esc } from '../../shared/text.ts';
 import type { Alert } from './summary.ts';
 import { DOWNSTAIRS } from './config.ts';
@@ -10,6 +10,7 @@ import type { HomeMap } from './card.ts';
 
 export class HeaderPart {
   card: HomeMap;
+  lockCommand: ReturnType<typeof lockAction> = null;
   timer: ReturnType<typeof setInterval> | null;
 
   constructor(card: HomeMap) {
@@ -75,6 +76,7 @@ export class HeaderPart {
     const lock = stateOf(card.hass, card.config.lock);
     const lockIcon = card.shadowRoot.getElementById('c-lk-i');
     if (!lockIcon) return;
+    this.lockCommand = lockAction(lock);
     lockIcon.setAttribute('icon', lock === 'locked' ? 'mdi:lock' : 'mdi:lock-open-variant');
     lockIcon.style.setProperty('--cc', lock === 'locked' ? '#7dffb0' : '#ffb347');
     card.setText('c-lk-a', lock === 'locked' ? 'Unlock' : lock === 'unlocked' ? 'Lock' : isMissing(lock) ? 'Lock offline' : stateText(lock));

@@ -114,7 +114,11 @@ The deployment WebSocket allows 15 seconds for authentication and each request. 
 disconnects or times out, deployment fails and reports the error. Check HA connectivity and
 rerun the deploy to reconcile any files and resources already updated.
 
-The script copies chunks before entry points and updates existing resources matched by URL.
+The script compares deployed files byte for byte, including existing hashed chunks. It stages
+replacements beside each destination and renames them after checking the write. It verifies
+that HA serves the correct chunks before replacing entry points, then verifies the entry
+points before updating existing resources matched by URL. Rerun after an interrupted copy
+to repair incomplete files.
 Keep `HA_TOKEN` in the environment. Set `HA_URL` and `HA_WWW` or use a private `deploy.json`.
 Use a dedicated cards directory because deployment removes obsolete shared chunks.
 

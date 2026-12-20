@@ -505,6 +505,6 @@
 [93] slide data-e=light.demo_office data-lv=bri "BrightnessOff"
   tap 1: slid; call light.turn_on {"entity_id":"light.demo_office","brightness_pct":67}; button text "Brightness67%"; button class "lvb on"; html 045e01d2
 [94] slide data-e=light.demo_bathroom data-lv=bri "BrightnessOff"
-  tap 1: slid; call light.turn_on {"entity_id":"light.demo_bathroom","brightness_pct":67}; button text "Brightness67%"; button class "lvb on"; html b3853ed4
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_color_temperature_light_2_2","light.demo_color_temperature_light_1_2"],"brightness_pct":67}; button text "Brightness67%"; button class "lvb on"; html b3853ed4
 [95] slide data-e=light.demo_entry data-lv=bri "BrightnessOff"
   tap 1: slid; call light.turn_on {"entity_id":"light.demo_entry","brightness_pct":67}; button text "Brightness67%"; button class "lvb on"; html 7ad7e134

@@ -3,13 +3,14 @@ import test from 'node:test';
 import { DEFAULTS } from '../../src/cards/floorplan-panel/config.ts';
 import { PlanModel } from '../../src/cards/floorplan-panel/model.ts';
 import { RobotPart } from '../../src/cards/floorplan-panel/robot-part.ts';
-import { roomItems } from '../../src/cards/lights-panel/model.ts';
+import { roomItems, roomScenes } from '../../src/cards/lights-panel/model.ts';
 import { HistoryRequest } from '../../src/shared/history.ts';
 import { ForecastFeed } from '../../src/shared/weather.ts';
 import type { ForecastEntry, ForecastHass } from '../../src/shared/weather.ts';
 import type { HistoryResult } from '../../src/shared/history.ts';
 import type { Point } from '../../src/cards/floorplan-panel/geometry.ts';
 import type { HassState } from '../../src/shared/ha.ts';
+import { brightnessTargets, powerDomain } from '../../src/shared/lights.ts';
 
 const state = (attributes: Record<string, unknown> = {}) => ({ state: 'on', attributes });
 const noServices = { callService() {}, callWS: async () => ({}) };
@@ -31,6 +32,30 @@ test('the map and Lights stop targeting a group when its members change', () => 
   hass.states['light.pair'] = state({ entity_id: [...ids, 'light.c'] });
   assert.deepEqual(target(), ids);
   assert.equal(tile(), 'fx:light.a,light.b');
+});
+
+test('light and scene names treat punctuation in room names literally', () => {
+  const room = { name: 'Room (A', group: 'light.demo_room', scenes: 'demo_room' };
+  const hass = { states: {
+    'light.demo_room': state({ friendly_name: 'Room (A Lamp' }),
+    'scene.demo_room_warm': state({ friendly_name: 'ROOM (A Warm' }),
+  } };
+  assert.equal(roomItems(hass, room)[0]?.name, 'Lamp');
+  assert.equal(roomScenes(hass, room)[0]?.nm, 'Warm');
+});
+
+test('mixed fixtures keep switches for power but only dim capable lights', () => {
+  const ids = ['light.bulb', 'light.plug', 'switch.fixture'];
+  const hass = { states: {
+    'light.bulb': state({ supported_color_modes: ['color_temp'] }),
+    'light.plug': state({ supported_color_modes: ['onoff'] }),
+    'switch.fixture': state(),
+    'light.group': state({ entity_id: ids, supported_color_modes: ['color_temp'] }),
+  } };
+  assert.equal(powerDomain(ids), 'homeassistant');
+  assert.deepEqual(brightnessTargets(hass, ids), ['light.bulb']);
+  assert.deepEqual(brightnessTargets(hass, ['light.group']), ['light.bulb']);
+  assert.deepEqual(brightnessTargets(hass, ['light.plug', 'switch.fixture']), []);
 });
 
 test('map invalidation includes attribute-only changes and ignores unrelated states', () => {

@@ -96,6 +96,11 @@ export class ThermostatTargets {
     this.pending = new Map();
   }
 
+  cancel() {
+    for (const item of this.pending.values()) clearTimeout(item.timer);
+    this.pending.clear();
+  }
+
   attrs(id: string) {
     return stateObj(this.card.hass, id)?.attributes;
   }
@@ -186,6 +191,7 @@ export function dragDial(
     ring.removeEventListener('lostpointercapture', end);
     cell?.classList.remove('drag');
     lock(false);
+    if (!ring.isConnected) return;
     if (e.type === 'pointerup') show(e);
     const from = targets.get(id) ?? parseFloat(String(attrs.temperature));
     if (e.type === 'pointerup' && target != null && target !== from) targets.set(id, target);

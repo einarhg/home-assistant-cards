@@ -7,7 +7,7 @@ import type { HassStates } from '../../shared/ha.ts';
 import type { PlayerHass } from '../../shared/music/model.ts';
 import type { LivingConfig } from './config.ts';
 import { roomReadings } from '../../shared/house.ts';
-import { brightnessPct, lightColor, lightRgb } from '../../shared/lights.ts';
+import { brightnessPct, brightnessTargets, lightColor, lightRgb } from '../../shared/lights.ts';
 import { readPlayer } from '../../shared/music.ts';
 import { skyGradient, skyPhase } from '../../shared/sky.ts';
 import { clock } from '../../shared/time.ts';
@@ -53,11 +53,10 @@ function chips(hass: LivingStates | undefined, c: LivingConfig) {
   else washer('mdi:washing-machine-off', 'Washer off', '');
 
   const lock = stateOf(hass, c.lock);
-  const tapLock = { act: 'lock' };
-  if (lock === 'unlocked') out.push({ icon: 'mdi:lock-open-variant', text: 'Tap to lock', cls: 'warn', act: tapLock });
-  else if (lock === 'locked') out.push({ icon: 'mdi:lock', text: 'Tap to unlock', cls: '', act: tapLock });
+  if (lock === 'unlocked') out.push({ icon: 'mdi:lock-open-variant', text: 'Tap to lock', cls: 'warn', act: { act: 'lock' } });
+  else if (lock === 'locked') out.push({ icon: 'mdi:lock', text: 'Tap to unlock', cls: '', act: { act: 'unlock' } });
   else if (lock === 'locking' || lock === 'unlocking') out.push({ icon: 'mdi:lock-clock', text: lock === 'locking' ? 'Locking…' : 'Unlocking…', cls: 'live', act: null });
-  else if (lock === 'jammed') out.push({ icon: 'mdi:lock-alert', text: 'Lock jammed', cls: 'warn', act: tapLock });
+  else if (lock === 'jammed') out.push({ icon: 'mdi:lock-alert', text: 'Lock jammed', cls: 'warn', act: { act: 'more', ent: c.lock } });
   else if (c.lock) out.push({ icon: 'mdi:lock-alert', text: 'Lock offline', cls: 'warn', act: null });
   if (c.smoke && !['on', 'off'].includes(stateOf(hass, c.smoke))) out.push({ icon: 'mdi:smoke-detector-alert', text: 'Smoke detector offline', cls: 'warn', act: null });
 
@@ -82,8 +81,12 @@ function thermostat(hass: HassStates | undefined, c: LivingConfig, pending: numb
 
 /** The room light: on, brightness 0–100, its colour (warm white when it has none; also as [r, g, b]), name. */
 function light(hass: HassStates | undefined, c: LivingConfig) {
+  const state = stateOf(hass, c.light);
+  const offline = state !== 'on' && state !== 'off';
   return {
-    on: stateOf(hass, c.light) === 'on',
+    on: state === 'on',
+    offline,
+    dimmable: !offline && !!c.light && brightnessTargets(hass, [c.light]).length > 0,
     pct: brightnessPct(hass, c.light),
     color: lightColor(hass, c.light),
     rgb: lightRgb(hass, c.light),

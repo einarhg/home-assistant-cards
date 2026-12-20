@@ -20,6 +20,7 @@ import { ThermostatTargets, dragDial } from '../../shared/dial.ts';
 import { lockAction, navigate, openMoreInfo, stateOf } from '../../shared/ha.ts';
 import type { HassServices, ServiceData } from '../../shared/ha.ts';
 import { dragBrightness } from '../../shared/level-bar.ts';
+import { powerDomain } from '../../shared/lights.ts';
 import { bindPlayer, openLibrary, playerHtml, playerSignature, tickPlayers } from '../../shared/music.ts';
 import type { PlayerHass } from '../../shared/music/model.ts';
 import { clamp } from '../../shared/num.ts';
@@ -90,6 +91,7 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
   }
 
   override setConfig(config?: Partial<LivingConfig> | null) {
+    this.targets.cancel();
     this.resetGestures();
     this.history.cancel();
     this._hist = null;
@@ -110,6 +112,7 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
   }
 
   disconnectedCallback() {
+    this.targets.cancel();
     this.resetGestures();
     clearInterval(this._timer);
     this.history.cancel();
@@ -166,7 +169,7 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
         this.call('climate', 'set_hvac_mode', { entity_id: c.climate, hvac_mode: d.mode });
         break;
       case 'light':
-        this.call('light', 'toggle', { entity_id: c.light });
+        if (c.light) this.call(powerDomain([c.light]), 'toggle', { entity_id: c.light });
         break;
       case 'scene':
         this.call('scene', 'turn_on', { entity_id: d.ent });
@@ -187,11 +190,10 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
         this.call('input_boolean', 'turn_off', { entity_id: c.laundry });
         break;
       case 'lock':
-        if (c.lock) {
-          const action = lockAction(stateOf(this.hass, c.lock));
-          if (action) this.call('lock', action, { entity_id: c.lock });
-          else openMoreInfo(this, c.lock);
-        }
+      case 'unlock':
+        // A slider can hold the old label on screen while HA updates the lock.
+        if (c.lock && lockAction(stateOf(this.hass, c.lock)) === d.act)
+          this.call('lock', d.act, { entity_id: c.lock });
         break;
       case 'more':
         if (d.ent) openMoreInfo(this, d.ent);

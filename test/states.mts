@@ -25,7 +25,7 @@ const thermostat = (name: string, current: number, target: number, action: strin
   s('heat', { hvac_modes: ['heat', 'sleep', 'off'], min_temp: 7, max_temp: 35, target_temp_step: 0.5, current_temperature: current, temperature: target, hvac_action: action, friendly_name: name });
 
 const room = (name: string, on: boolean, members: string[], rgb?: number[], brightness?: number) =>
-  s(on ? 'on' : 'off', { brightness: on ? brightness : null, rgb_color: on ? rgb : null, is_hue_group: true, entity_id: members, friendly_name: name });
+  s(on ? 'on' : 'off', { supported_color_modes: ['brightness'], brightness: on ? brightness : null, rgb_color: on ? rgb : null, is_hue_group: true, entity_id: members, friendly_name: name });
 
 const LIVING = [
   'extended_color_light_5', 'extended_color_light_4_2', 'extended_color_light_1_2', 'extended_color_light_6_2', 'hue_filament_bulb_2',
@@ -62,7 +62,7 @@ export const house = () => ({
   'light.demo_office': room('Office', false, OFFICE),
   'light.demo_bathroom': room('Bathroom', false, BATHROOM),
   'light.demo_entry': room('Entry', false, ENTRY),
-  ...Object.fromEntries([...LIVING, ...KITCHEN].map((id) => [id, s('on')])),
+  ...Object.fromEntries([...LIVING, ...KITCHEN].map((id) => [id, s('on', { supported_color_modes: ['brightness'] })])),
   ...Object.fromEntries([...BEDROOM, ...OFFICE, ...BATHROOM, ...ENTRY].map((id) => [id, s('off')])),
   'light.demo_hue_lightstrip_plus_1': s('unavailable'),
   'sensor.demo_living_room_air_temperature': s('22.38', { unit_of_measurement: '°C', device_class: 'temperature' }),
