@@ -68,7 +68,13 @@ export function bindHold(
     if (press && !root.contains(e.relatedTarget instanceof Node ? e.relatedTarget : null)) end(e);
   });
   root.addEventListener('contextmenu', (e) => {
-    if (match(e)) e.preventDefault();
+    const el = match(e);
+    if (!el) return;
+    e.preventDefault();
+    // Touch can also emit contextmenu during a timed hold.
+    if (!('button' in e) || e.button !== 2 || ('pointerType' in e && e.pointerType === 'touch')) return;
+    stop();
+    hold(el);
   }, true);
   root.addEventListener('click', (e) => {
     if (!consumed || !consumed.contains(e.target as Node | null)) return;

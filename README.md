@@ -44,6 +44,8 @@ to customize the view paths.
 
 ### Controls
 
+Right-click any control that supports a long press to run the same action immediately.
+
 **Heating by room** shows 24 hours of time-weighted hourly readings and the current
 thermostat target. Tap a room to open its thermostat. The optional `rooms` array uses
 `name`, `climate`, `temp`, `humidity` and `valve` (a valve opening sensor in percent).

@@ -126,6 +126,26 @@ test('brightness previews during the drag, sends only on release, and cancels cl
   ]);
 });
 
+test('right-click invokes hold immediately and touch menus do not repeat it', (t) => {
+  const { tick } = setup(t);
+  const el = Object.assign(new EventTarget(), {
+    closest: (): EventTarget => el,
+    contains: () => true,
+    isConnected: true,
+  });
+  let holds = 0;
+  bindHold(el, '.tile', () => holds++);
+  const menu = (pointerType: string) => el.dispatchEvent(Object.assign(
+    new Event('contextmenu', { cancelable: true }), { button: 2, pointerType },
+  ));
+  assert.equal(menu('mouse'), false);
+  assert.equal(holds, 1);
+  el.dispatchEvent(Object.assign(new Event('pointerdown'), { pointerId: 1, button: 0 }));
+  assert.equal(menu('touch'), false);
+  tick(600);
+  assert.equal(holds, 2);
+});
+
 test('a hold or scroll consumes its click, a new tap still works', (t) => {
   const { tick } = setup(t);
   const el = Object.assign(new EventTarget(), {
