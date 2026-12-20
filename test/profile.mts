@@ -66,7 +66,42 @@ try {
     }
     assert.deepEqual(errors, [], tag + ' ' + errors.join(', '));
   }
-  console.log('Profile', selected, 'passed', tags.length, 'mounted cards');
+  await page.setViewportSize({width: 320, height: 740});
+  await page.evaluate(async () => {
+    const room = { name: 'Study', climate: 'climate.study', temp: 'sensor.temp', humidity: 'sensor.hum', valve: 'sensor.valve' };
+    const history = Object.fromEntries(['sensor.temp', 'sensor.hum', 'sensor.valve'].map(id =>
+      [id, [{ s: '20', lu: Date.now() / 1000 - 90000 }]]));
+    await window.mount('heating-history-card', { rooms: [room] }, {
+      'climate.study': { state: 'heat', attributes: { temperature: 21 } },
+      'sensor.temp': { state: '20.4' }, 'sensor.hum': { state: '44' }, 'sensor.valve': { state: '0' },
+    }, { ws: { 'history/history_during_period': history } });
+  });
+  assert.equal(await page.locator('.plot circle').count(), 24);
+  for (const [metric, label] of [['valve','0%'], ['humidity','44%'], ['temp','20.4°']] as const) {
+    await page.locator('[data-metric=' + metric + ']').click();
+    assert.equal(await page.locator('.room b').textContent(), label);
+    if (metric === 'valve') assert.equal(await page.locator('.plot rect').count(), 24);
+  }
+  await page.locator('.room').click();
+  assert.deepEqual(await page.evaluate(() => [window.events, window.calls]), [['more-info climate.study'], []]);
+  const movie = { script: 'script.test_movie', snapshot: 'scene.test_saved',
+    lights: { tv: ['light.tv'], globe: ['light.one','light.two'], lava: ['light.lava'], floor: ['light.floor'] } };
+  await page.evaluate(async config => {
+    const bulbs = Object.fromEntries(Object.values(config.lights).flat().map(id => [id, { state: 'off' }]));
+    await window.mount('movie-night-card', config, { ...bulbs, [config.script]: { state: 'off' } });
+  }, movie);
+  assert.ok(await page.locator('[data-a=restore]').isDisabled());
+  await page.locator('[data-a=film]').click();
+  await page.evaluate(config => {
+    const { card } = window.testCard();
+    card.hass = window.makeHass({ ...card.hass!.states, [config.snapshot]: { state: 'unknown' } });
+  }, movie);
+  await page.locator('[data-a=intermission]').click();
+  await page.locator('[data-a=restore]').click();
+  assert.deepEqual(await page.evaluate(() => window.calls),
+    ['film','intermission','restore'].map(preset => 'script.test_movie ' + JSON.stringify({ preset })));
+  assert.deepEqual(errors, []);
+  console.log('Profile', selected, 'passed', tags.length + 2, 'mounted cards');
 } finally {
   await browser.close();
 }

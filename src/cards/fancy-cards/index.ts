@@ -1,4 +1,4 @@
-// fancy-cards.js: six small dashboard cards with animated pictures, one file each.
+// fancy-cards.js: six small cards and two full-width dashboard views.
 //
 //   hero.ts      fancy-hero-card      sky, weather, greeting and house chips
 //   washer.ts    fancy-washer-card    animated washing machine with controls
@@ -8,7 +8,6 @@
 //   music.ts     fancy-music-card     now playing, with the music library
 //   base.ts      their base class and shared look
 //
-// None of them is on a dashboard right now (Dec 2026); they stay available in the card picker.
 
 import { defineCard } from '../../shared/base-card.ts';
 import { hero } from './hero.ts';
@@ -17,5 +16,7 @@ import { climate } from './climate.ts';
 import { rooms } from './rooms.ts';
 import { vacuum } from './vacuum.ts';
 import { music } from './music.ts';
+import { heating } from './heating.ts';
+import { movie } from './movie.ts';
 
-[hero, washer, climate, rooms, vacuum, music].forEach(([tag, cardClass, info]) => defineCard(tag, cardClass, info));
+[hero, washer, climate, rooms, vacuum, music, heating, movie].forEach(([tag, cardClass, info]) => defineCard(tag, cardClass, info));

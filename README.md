@@ -1,6 +1,6 @@
 # Home Assistant custom cards
 
-Five dashboard panels and six standalone cards share one profile for your floor plan,
+Five dashboard panels and eight standalone cards share one profile for your floor plan,
 rooms and devices.
 
 ## Quick start
@@ -37,11 +37,25 @@ include entity IDs and floor plan artwork. Keep secrets out of profiles.
 | Lights | `lights-panel.js` | `custom:lights-panel-card` |
 | Vacuum | `vacuum-panel.js` | `custom:vacuum-panel-card` |
 | Fancy cards | `fancy-cards.js` | `custom:fancy-hero-card`, `custom:fancy-washer-card`, `custom:fancy-climate-card`, `custom:fancy-rooms-card`, `custom:fancy-vacuum-card`, `custom:fancy-music-card` |
+| Heating by room and Movie night | `fancy-cards.js` | `custom:heating-history-card`, `custom:movie-night-card` |
 
 The room panel supports `page: home` and `page: music`. See [navigation](config/README.md#navigation)
 to customize the view paths.
 
 ### Controls
+
+**Heating by room** shows 24 hours of time-weighted hourly readings and the current
+thermostat target. Tap a room to open its thermostat. The optional `rooms` array uses
+`name`, `climate`, `temp`, `humidity` and `valve` (a valve opening sensor in percent).
+History refreshes every five minutes. The target line uses the current setpoint for comparison.
+
+**Movie night** displays live brightness for four groups. Configure `lights` with arrays of
+entity IDs under `tv`, `floor`, `globe` and `lava`, plus a `script` entity and a `snapshot`
+scene ID. The script accepts a `preset` field. The installed presets use 32/0/0/18 percent
+for `film` and 18/58/34/22 for `intermission`, in the group order above. The first preset
+captures the lights using `scene.create`. The `restore` preset applies and deletes that
+temporary scene. Restarting HA or reloading scenes clears the snapshot. The script
+and dashboard configuration live in Home Assistant and are separate from card deployment.
 
 **Home Map** opens in Lighting. Use the layers icon in the header to switch views.
 Temperature and Humidity tint rooms by their readings. Occupancy shows **Occupied**
