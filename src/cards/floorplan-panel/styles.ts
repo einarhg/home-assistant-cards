@@ -59,6 +59,17 @@ export const CSS = [
   'svg.map{position:absolute;inset:0;width:100%;height:100%;overflow:visible}',
   '.over{position:absolute;inset:0;pointer-events:none}',
   '.over>*{pointer-events:auto;position:absolute;transform:translate(-50%,-50%)}',
+  `button.sum{text-align:left;justify-content:center;min-height:44px}
+  button.sum:hover,.quick-temp{color:#a7daff}
+  .quick-temp{display:none}
+  :host(:is(.compact,.isport)) .clock:has(.quick-temp){position:relative;padding-bottom:17px}
+  :host(:is(.compact,.isport)) .quick-temp{display:flex;position:absolute;inset:0;min-height:44px;align-items:end;font-size:13px}
+  .cinema{display:grid;place-items:center;width:38px;height:max(44px,${k(180)});color:#c6e2ff}
+  .cinema ha-icon{display:grid;place-items:center;background:#101930ec;border:1px solid #addaff88;border-radius:50%;width:24px;height:24px;--mdc-icon-size:15px}
+  .cinema:hover ha-icon{background:#34516e}
+  .over>[data-backlight]{margin-top:min(-28px,${k(-78)})}
+  :host(.isport) .cinema{height:38px;width:max(44px,${k(180)})}
+  :host(.isport) .over>[data-backlight]{margin:0 0 0 min(-28px,${k(-78)})}`,
   '.floor{fill:rgba(255,255,255,.045);stroke:none;cursor:pointer;transition:fill .5s}',
   '.floor.sel{fill:rgba(140,190,255,.14)}',
   // Fade the alpha with the fill. A separate fill-opacity would jump to 1 on exit.
@@ -230,6 +241,8 @@ export const CSS = [
   `.sec{border-radius:${u(2.6)};background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);padding:${u(1.6)} ${u(1.8)}}`,
   `.sec .h{font-size:${u(1.7)};text-transform:uppercase;letter-spacing:.14em;opacity:.55;margin-bottom:${u(1.2)}}`,
   `.clim{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:${u(1.6)}}`,
+  '.sec[data-shortcut]{cursor:pointer}.sec button.h{display:flex;align-items:center;gap:5px;color:#a7daff;opacity:1;--mdc-icon-size:16px}',
+  '.sheet .movie-link{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;color:#c6e2ff;font-size:15px}',
   `.clim .big{font-size:${u(6.4)};font-weight:300;line-height:1;font-variant-numeric:tabular-nums}`,
   `.clim .big small{font-size:${u(2.4)};opacity:.6}`,
   `.clim .st{font-size:${u(1.9)};opacity:.75;display:flex;align-items:center;gap:${u(.8)};height:${u(2.6)}}`,

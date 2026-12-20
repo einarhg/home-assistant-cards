@@ -94,10 +94,16 @@ export class MapPart {
     let over = '';
     c.rooms.forEach((r, ri) => {
       const p = port && r.chipP ? r.chipP : r.chip;
-      over += `<div class="rchip" id="rc${ri}" data-room="${ri}" style="${at(p[0], p[1])}"><div class="n"><span class="dot"></span>${esc(r.name)}</div><div class="v" id="rv${ri}"></div></div>`;
+      const movie = c.movie_path && r.id === c.movie_room;
+      const tag = movie ? 'button' : 'div';
+      const action = movie ? 'data-shortcut="movie" title="Movie night"' : `data-room="${ri}"`;
+      over += `<${tag} class="rchip" id="rc${ri}" ${action} style="${at(p[0], p[1])}"><div class="n"><span class="dot"></span>${esc(r.name)}</div><div class="v" id="rv${ri}"></div></${tag}>`;
     });
+    const tv = c.movie_path && c.movie_pos;
+    if (tv) over += `<button class="cinema" data-shortcut="movie" title="Movie night" aria-label="Movie night" style="${at(...tv)}"><ha-icon icon="mdi:movie-open-outline"></ha-icon></button>`;
     fixtures.forEach((x) => {
-      over += `<div class="fx" id="fx${x.key}" data-fx="${x.key}" style="${at(x.f.x, x.f.y)}" title="${esc(x.f.name)}"><ha-icon icon="${esc(x.f.icon || 'mdi:lightbulb')}"></ha-icon></div>`;
+      const offset = tv && x.f.x === tv[0] && x.f.y === tv[1] ? ' data-backlight' : '';
+      over += `<div class="fx" id="fx${x.key}" data-fx="${x.key}"${offset} style="${at(x.f.x, x.f.y)}" title="${esc(x.f.name)}"><ha-icon icon="${esc(x.f.icon || 'mdi:lightbulb')}"></ha-icon></div>`;
     });
     if (c.lock && badges.lock) over += `<div class="bd" id="b-lock" data-more="${esc(c.lock)}" style="${at(...badges.lock)}"><ha-icon icon="mdi:lock"></ha-icon></div>`;
     if (c.washer && badges.washer) over += `<div class="bd" id="b-wash" data-wash="1" style="${at(...badges.washer)}">${washerIcon}</div>`;

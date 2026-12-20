@@ -10,7 +10,11 @@ export const pageHtml = (c: MapConfig) =>
   [
     '<div class="bg" id="bg"></div><div class="shade"></div><div class="alarm"></div>',
     '<div class="root" id="root">',
-    '<div class="head"><div class="clock"><div class="h1" id="time">--:--</div><div class="h2" id="date"></div></div><div class="hsep"></div><div class="sum"><div class="s1" id="sum1"></div><div class="s2" id="sum2"></div></div>',
+    '<div class="head"><div class="clock"><div class="h1" id="time">--:--</div><div class="h2" id="date"></div>',
+    c.climate_path && '<button class="quick-temp" data-shortcut="climate" aria-label="Open heating by room" title="Heating by room"><span id="indoor">Climate</span></button>',
+    '</div><div class="hsep"></div>',
+    c.climate_path ? '<button class="sum" data-shortcut="climate" aria-label="Open heating by room" title="Heating by room"><span class="s1" id="sum1"></span><span class="s2" id="sum2"></span></button>'
+      : '<div class="sum"><div class="s1" id="sum1"></div><div class="s2" id="sum2"></div></div>',
     '<div class="chips">',
     '<button class="chip layer-toggle" type="button" popovertarget="layers" aria-label="Map view" title="Map view"><ha-icon icon="mdi:layers-outline"></ha-icon></button>',
     '<div id="layers" class="layers" popover role="group" aria-label="Map view">',

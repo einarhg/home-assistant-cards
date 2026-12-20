@@ -50,6 +50,10 @@ export const DEFAULTS = {
 };
 
 export type MapConfig = Omit<typeof DEFAULTS, 'rooms'> & {
+  climate_path?: string;
+  movie_path?: string;
+  movie_room?: string;
+  movie_pos?: [number, number];
   hot_tub_power?: string;
   rooms: (typeof DEFAULTS.rooms[number] & { hum?: string })[];
 };

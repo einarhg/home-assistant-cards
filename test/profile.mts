@@ -66,7 +66,27 @@ try {
     }
     assert.deepEqual(errors, [], tag + ' ' + errors.join(', '));
   }
-  await page.setViewportSize({width: 320, height: 740});
+  const tv = Object.values(plan.rooms).flatMap(r => r.fixtures ?? []).find(f => f.icon === 'mdi:television-ambient-light');
+  const movie_room = Object.keys(plan.rooms).find(id => rooms[id]?.climate);
+  await page.evaluate(async ({states, movie_pos, movie_room}) => {
+    await window.mount('floorplan-panel-card', { climate_path: '/test/heat', movie_path: '/test/movie', movie_pos, movie_room }, states);
+  }, {states, movie_room, movie_pos: tv ? [tv.x, tv.y] : [plan.view.x + 60, plan.view.y + 60]});
+  for (const [width, height] of [[1200, 800], [320, 740]] as const) {
+    await page.setViewportSize({width, height});
+    await page.locator(width === 320 ? '.quick-temp' : 'button.sum').click({timeout:3000});
+    await page.locator('.cinema').click({timeout:3000});
+    if (width === 1200 && tv) assert.ok(await page.locator('[data-backlight]').isVisible());
+  }
+  assert.deepEqual(await page.evaluate(() => window.events), ['navigate /test/heat','navigate /test/movie','navigate /test/heat','navigate /test/movie']);
+  if (movie_room) {
+    await page.locator('button.rchip .n').click({timeout:3000});
+    const index = Object.keys(plan.rooms).indexOf(movie_room);
+    await page.locator('#fl-' + index).dispatchEvent('click', {bubbles:true});
+    await page.locator('.movie-link').click({timeout:3000});
+    await page.locator('.clim .big').click({timeout:3000});
+    assert.deepEqual(await page.evaluate(() => window.events.slice(4)), ['navigate /test/movie','navigate /test/movie','navigate /test/heat']);
+  }
+  assert.deepEqual(await page.evaluate(() => window.calls), []);
   await page.evaluate(async () => {
     const room = { name: 'Study', climate: 'climate.study', temp: 'sensor.temp', humidity: 'sensor.hum', valve: 'sensor.valve' };
     const history = Object.fromEntries(['sensor.temp', 'sensor.hum', 'sensor.valve'].map(id =>
@@ -85,12 +105,14 @@ try {
   await page.locator('.room').click();
   assert.deepEqual(await page.evaluate(() => [window.events, window.calls]), [['more-info climate.study'], []]);
   const movie = { script: 'script.test_movie', snapshot: 'scene.test_saved',
-    lights: { tv: ['light.tv'], globe: ['light.one','light.two'], lava: ['light.lava'], floor: ['light.floor'] } };
+    lights: { tv: ['light.tv'], globe: ['light.one','light.two'], lava: ['light.lava'], floor: ['light.floor'],
+      hallway: ['light.hall'], kitchen: ['light.table', 'light.counter'] } };
   await page.evaluate(async config => {
     const bulbs = Object.fromEntries(Object.values(config.lights).flat().map(id => [id, { state: 'off' }]));
     await window.mount('movie-night-card', config, { ...bulbs, [config.script]: { state: 'off' } });
   }, movie);
   assert.ok(await page.locator('[data-a=restore]').isDisabled());
+  assert.equal(await page.locator('.levels span').count(), 6);
   await page.locator('[data-a=film]').click();
   await page.evaluate(config => {
     const { card } = window.testCard();

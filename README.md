@@ -49,15 +49,22 @@ thermostat target. Tap a room to open its thermostat. The optional `rooms` array
 `name`, `climate`, `temp`, `humidity` and `valve` (a valve opening sensor in percent).
 History refreshes every five minutes. The target line uses the current setpoint for comparison.
 
-**Movie night** displays live brightness for four groups. Configure `lights` with arrays of
-entity IDs under `tv`, `floor`, `globe` and `lava`, plus a `script` entity and a `snapshot`
-scene ID. The script accepts a `preset` field. The installed presets use 32/0/0/18 percent
-for `film` and 18/58/34/22 for `intermission`, in the group order above. The first preset
+**Movie night** displays live brightness for four to six groups. Configure `lights` with arrays of
+entity IDs under `tv`, `floor`, `globe`, `lava` and optionally `hallway` and `kitchen`, plus a `script` entity and a `snapshot`
+scene ID. The script accepts a `preset` field. The installed presets use 32/0/0/18/10/0 percent
+for `film` and 18/58/34/22/35/50 for `intermission`, in the group order above. The first preset
 captures the lights using `scene.create`. The `restore` preset applies and deletes that
 temporary scene. Restarting HA or reloading scenes clears the snapshot. The script
 and dashboard configuration live in Home Assistant and are separate from card deployment.
 
 **Home Map** opens in Lighting. Use the layers icon in the header to switch views.
+Set `climate_path` to open Heating by room from the header summary or the indoor
+average below the clock on phones. Set `movie_path` and `movie_pos: [x, y]` in plan
+coordinates to open Movie night from the TV. Set `movie_room` to the room ID to
+link its label and room sheet too. Tap the floor to open the room controls.
+Climate cards link to Heating by room, with temperature and mode buttons still active.
+A fixture at the same coordinates
+retains a separate button. Neither shortcut changes the lights.
 Temperature and Humidity tint rooms by their readings. Occupancy shows **Occupied**
 when any sensor detects someone and **Clear** when all report clear. Rooms without a
 sensor show just their name. **Unknown** means a reading is missing.

@@ -2,7 +2,7 @@
 # Snowing on the balcony; forecast dry but strong wind this evening.
 
 ## HTML
-<style>[styles.css.txt 4490c1aa]</style>
+<style>[styles.css.txt ee3164d7]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>

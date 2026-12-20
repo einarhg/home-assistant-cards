@@ -1,7 +1,7 @@
 // The map has a single tap router. A hold/drag consumes its own click first.
 // The closest control wins (e.g. a fixture inside a room row).
 import { bindHold } from '../../shared/hold.ts';
-import { attrOf, lockAction, openMoreInfo, stateOf } from '../../shared/ha.ts';
+import { attrOf, lockAction, navigate, openMoreInfo, stateOf } from '../../shared/ha.ts';
 import { DOWNSTAIRS } from './config.ts';
 import { LAYERS } from './layers.ts';
 
@@ -34,6 +34,10 @@ export function wireActions(card: HomeMap) {
   });
 
   const actions: Record<string, (el: Control, value: string) => unknown> = {
+    shortcut(_el, key) {
+      const path = key === 'climate' ? card.config.climate_path : card.config.movie_path;
+      if (path) navigate(path);
+    },
     view(_el, id) {
       root.getElementById('layers')?.hidePopover();
       const layer = LAYERS.find((item) => item.id === id);
