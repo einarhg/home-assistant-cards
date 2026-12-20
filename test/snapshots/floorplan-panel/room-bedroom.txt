@@ -2,7 +2,7 @@
 # Bedroom sheet in the afternoon: heating, bed lights on, curtains, the vacuum cleaning elsewhere.
 
 ## HTML
-<style>[styles.css.txt 6aec38d1]</style>
+<style>[styles.css.txt 82ff80a5]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>

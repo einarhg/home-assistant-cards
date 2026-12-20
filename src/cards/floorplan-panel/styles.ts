@@ -246,6 +246,7 @@ export const CSS = [
   '.wpop.open{display:flex}',
   `.wcol{display:flex;flex-direction:column;align-items:flex-end;gap:${u(1.2)};width:min(100%,${u(100)});max-height:100%}`,
   `.wbox{width:100%;overflow-y:auto;scrollbar-width:none;border-radius:${u(3.4)}}`,
+  '#wpop .wcol{max-width:480px}',
   '.wbox::-webkit-scrollbar{display:none}',
   // Vacuum trail and dot, header buttons, TV, speaker, snow and rain
   '.vtrail{fill:none;stroke:rgba(120,210,255,.6);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 7}',

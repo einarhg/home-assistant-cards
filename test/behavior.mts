@@ -239,6 +239,15 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
       async check(page) {
         const panel = page.locator('#wbox dashboard-laundry-panel');
         assert.equal(await panel.count(), 1);
+        for (const [width, height] of [[1400, 900], [768, 1024], [390, 844]] as const) {
+          await page.setViewportSize({ width, height });
+          const size = await panel.evaluate((el) => ({
+            width: el.clientWidth,
+            overflow: el.scrollWidth - el.clientWidth,
+          }));
+          assert.ok(size.width >= Math.min(480, width * 0.9) && size.width <= Math.min(480, width));
+          assert.equal(size.overflow, 0);
+        }
         assert.equal(await panel.locator('#s-history, #s-weather').count(), 0);
         await panel.locator('[data-a="wpower"]').click({ timeout: 3000 });
         assert.deepEqual(await page.evaluate(() => window.calls), [
