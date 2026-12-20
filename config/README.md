@@ -74,6 +74,8 @@ admit daylight and `rail` describes an outdoor edge. Leave openings at doors.
 Each entry in `rooms` needs a polygon `poly` and label position `chip`. Optional `chipP`
 moves the label in portrait. `radiator` is a line `[x1, y1, x2, y2]`. Use `outdoor` for
 open sky and `no_daylight` for windowless rooms. `open` joins clipping regions.
+Set `climateColorFrom` to another room ID to borrow its Temperature and Humidity
+colours. The room keeps its own readings and occupancy.
 `fixtures` have a name, icon, entity IDs, x, y and glow radius `r`. `string` draws an optional
 light string. Set `r` to zero to omit the glow. The card matches multi-bulb groups by membership.
 

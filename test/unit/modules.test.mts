@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DEFAULTS } from '../../src/cards/floorplan-panel/config.ts';
 import { PlanModel } from '../../src/cards/floorplan-panel/model.ts';
+import { roomLabel } from '../../src/cards/floorplan-panel/layers.ts';
 import { RobotPart } from '../../src/cards/floorplan-panel/robot-part.ts';
 import { roomItems, roomScenes } from '../../src/cards/lights-panel/model.ts';
 import { HistoryRequest } from '../../src/shared/history.ts';
@@ -14,6 +15,25 @@ import { brightnessTargets, powerDomain } from '../../src/shared/lights.ts';
 
 const state = (attributes: Record<string, unknown> = {}) => ({ state: 'on', attributes });
 const noServices = { callService() {}, callWS: async () => ({}) };
+
+test('shared climate colours follow the source without copying readings or presence', () => {
+  const living = DEFAULTS.rooms.find(r => r.id === 'living')!;
+  const entry = { ...DEFAULTS.rooms.find(r => r.id === 'entry')!, climateColorFrom: living.id };
+  const states = {
+    [living.temp!]: { state: '22' }, [living.humidity!]: { state: '40' },
+    [living.presence![0]!]: { state: 'on' },
+  };
+  const model = new PlanModel({ ...noServices, states }, DEFAULTS, false, null);
+  for (const layer of ['temperature', 'humidity'] as const) {
+    const { color } = roomLabel(model, living, layer);
+    assert.ok(color);
+    assert.deepEqual(roomLabel(model, entry, layer), { text: '', color });
+    states[layer === 'temperature' ? living.temp! : living.humidity!]!.state = 'unavailable';
+    assert.equal(roomLabel(model, entry, layer).color, '');
+  }
+  assert.equal(roomLabel(model, entry, 'occupancy').text, 'Unknown');
+  assert.equal(roomLabel(model, entry, 'lighting').color, '');
+});
 
 test('the map and Lights stop targeting a group when its members change', () => {
   const ids = ['light.a', 'light.b'];

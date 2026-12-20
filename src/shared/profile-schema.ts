@@ -53,7 +53,7 @@ const fixture = shape({
   string: text, hide_na: flag,
 });
 const roomShape = shape({
-  chip: point, chipP: optional(point), poly: array(point), radiator: optional(rect),
+  chip: point, chipP: optional(point), poly: array(point), radiator: optional(rect), climateColorFrom: text,
   fixtures: optional(array(fixture)), outdoor: flag, no_daylight: flag, id: text,
 });
 const vacuumPlan = shape({

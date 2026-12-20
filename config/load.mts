@@ -79,6 +79,7 @@ export function compileHome({ home, devices, rooms, plan, layers }: ProfileInput
   for (const id of plan.open ?? []) check(Object.hasOwn(shapes, id), 'open.' + id);
   for (const [id, shape] of Object.entries(shapes)) {
     check(known(id) && !shape.id && numbers(shape.chip, 2), 'floorplan.rooms.' + id);
+    if (shape.climateColorFrom) check(Object.hasOwn(shapes, shape.climateColorFrom), 'climateColorFrom.' + id);
     check(shape.poly?.length >= 3 && shape.poly.every((p) => numbers(p, 2)), id + '.poly');
     for (const f of shape.fixtures ?? []) {
       check(f.ids?.length && f.ids.every((entity) => /^(light|switch)\.[a-z0-9_]+$/.test(entity)) &&

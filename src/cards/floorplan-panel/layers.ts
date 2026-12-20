@@ -18,6 +18,13 @@ const unmonitored = { text: '', color: '' };
 const unknown = { text: 'Unknown', color: '' };
 
 export function roomLabel(model: PlanModel, room: MapRoom, layer: MapLayer) {
+  const label = ownLabel(model, room, layer);
+  if (!room.climateColorFrom || (layer !== 'temperature' && layer !== 'humidity')) return label;
+  const source = model.config.rooms.find(r => r.id === room.climateColorFrom);
+  return source ? { ...label, color: ownLabel(model, source, layer).color } : label;
+}
+
+function ownLabel(model: PlanModel, room: MapRoom, layer: MapLayer) {
   if (layer === 'occupancy') {
     switch (model.occupancy(room)) {
       case 'occupied': return { text: 'Occupied', color: GREEN };
