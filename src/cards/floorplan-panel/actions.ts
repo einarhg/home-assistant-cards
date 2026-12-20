@@ -35,6 +35,7 @@ export function wireActions(card: HomeMap) {
 
   const actions: Record<string, (el: Control, value: string) => unknown> = {
     view(_el, id) {
+      root.getElementById('layers')?.hidePopover();
       const layer = LAYERS.find((item) => item.id === id);
       if (!layer || layer.id === card.map.layer) return;
       card.map.layer = layer.id;

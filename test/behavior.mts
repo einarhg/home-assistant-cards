@@ -326,12 +326,14 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
         assert.equal(await selected.textContent(), 'Lighting');
         assert.equal(await value.textContent(), '23.5° · 33%');
         assert.ok(await page.locator('#fx1-0').isVisible());
+        await page.getByRole('button', { name: 'Map view' }).click();
         await page.getByRole('button', { name: 'Temperature', exact: true }).click();
+        assert.equal(await page.locator('.layers').isVisible(), false);
         assert.equal(await selected.textContent(), 'Temperature');
         assert.equal(await value.textContent(), '23.5°C');
         const warm = await tint();
         assert.ok(warm);
-        assert.equal(await page.locator('#plan :is(.glow,.fx):visible').count(), 0);
+        assert.equal(await page.locator('#fx1-0').evaluate(el => getComputedStyle(el).pointerEvents), 'none');
         await page.evaluate(() => {
           const { card } = window.testCard();
           const h = card.hass;
@@ -343,12 +345,14 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
         assert.equal(await value.textContent(), '0.0°C');
         assert.notEqual(await tint(), warm);
         assert.equal(await page.locator('#rv1').textContent(), '22.4°C'); // thermostat fallback
+        await page.locator('.layer-toggle').press('Enter');
         await page.locator('[data-view=humidity]').press('Enter');
         assert.equal(await value.textContent(), '33%');
         assert.match(await tint(), /^hsl/);
         await page.locator('#rc0').click();
         assert.ok(await page.locator('#sheet.open').isVisible());
         await page.locator('#sheet [data-act=close]').click();
+        await page.locator('.layer-toggle').click();
         await page.locator('[data-view=lighting]').click();
         assert.equal(await value.textContent(), '0.0° · 33%');
         assert.equal(await tint(), '');
@@ -358,8 +362,43 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
       },
     },
     {
+      name: 'returning to lighting fades in the glow without flashing an opaque floor', scenario: 'now',
+      async check(page) {
+        await page.locator('.layer-toggle').click();
+        await page.locator('[data-view=temperature]').click();
+        const result = await page.evaluate(() => {
+          const { root } = window.testCard();
+          const floor = window.testElement(root, '#fl-0', SVGElement);
+          const glow = window.testElement(root, '.glow', SVGElement);
+          const ctx = document.createElement('canvas').getContext('2d')!;
+          const alpha = () => {
+            ctx.clearRect(0, 0, 1, 1);
+            ctx.fillStyle = getComputedStyle(floor).fill;
+            ctx.fillRect(0, 0, 1, 1);
+            return ctx.getImageData(0, 0, 1, 1).data[3]! / 255 * Number(getComputedStyle(floor).fillOpacity);
+          };
+          const animations = () => [...floor.getAnimations(), ...glow.getAnimations()];
+          animations().forEach(a => a.finish());
+          const start = alpha();
+          window.testElement(root, '.layer-toggle', HTMLButtonElement).click();
+          window.testElement(root, '[data-view=lighting]', HTMLButtonElement).click();
+          const frames = [0, 100, 250, 500, 650].map(ms => {
+            animations().forEach(a => { a.pause(); a.currentTime = ms; });
+            return { alpha: alpha(), glow: Number(getComputedStyle(glow).opacity) };
+          });
+          return { start, frames };
+        });
+        assert.ok(result.start > .3 && result.start < .4);
+        assert.ok(result.frames.every(f => f.alpha <= result.start + .01));
+        assert.equal(result.frames[0]!.glow, 0);
+        assert.ok(result.frames[2]!.glow > 0 && result.frames[2]!.glow < 1);
+        assert.equal(result.frames.at(-1)!.glow, 1);
+      },
+    },
+    {
       name: 'occupancy distinguishes unmonitored rooms, clear, partial outages and presence', scenario: 'now',
       async check(page) {
+        await page.locator('.layer-toggle').click();
         await page.locator('[data-view=occupancy] ha-icon').click();
         assert.equal(await page.locator('#rv0').textContent(), '');
         assert.equal(await page.locator('#rv1').textContent(), 'Occupied');
@@ -429,6 +468,7 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
     {
       name: 'compact controls fit through folding and rotation', scenario: 'offline',
       async check(page) {
+        await page.locator('.layer-toggle').click();
         await page.locator('[data-view=humidity]').click();
         for (const [width,height] of [[360,740],[480,620],[680,420],[820,840],[884,752],[360,740]] as const) {
           await page.setViewportSize({width,height});
@@ -438,7 +478,8 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
               card.classList.contains('isport') === (innerHeight > innerWidth * 1.15) &&
               root.querySelector('#gnb')!.getBoundingClientRect().height >= 44;
           }, undefined, {timeout:3000});
-          for (const selector of ['#gnb','#dnb','.lk','#alc','[data-view=lighting]','[data-view=temperature]','[data-view=humidity]','[data-view=occupancy]']) {
+          await page.locator('.layer-toggle').click();
+          for (const selector of ['#gnb','#dnb','.lk','#alc','.layer-toggle','[data-view=lighting]','[data-view=temperature]','[data-view=humidity]','[data-view=occupancy]']) {
             const box = (await page.locator(selector).boundingBox())!;
             assert.ok(box.height >= 44 && box.x >= 0 && box.x+box.width <= width, selector + ' at ' + width);
           }
@@ -446,6 +487,8 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
           assert.equal(await page.locator('#rv0').textContent(), 'Unknown');
           assert.equal(await page.locator('#plan.sensors').count(), 1);
           assert.ok(await page.locator('.layers button').evaluateAll(buttons => buttons.every(b => b.scrollWidth <= b.clientWidth)));
+          await page.keyboard.press('Escape');
+          assert.equal(await page.locator('.layers').isVisible(), false);
         }
         await page.locator('.lk').click();
         assert.deepEqual(await page.evaluate(() => window.calls), []);

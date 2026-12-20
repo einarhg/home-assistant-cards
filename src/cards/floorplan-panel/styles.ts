@@ -6,7 +6,7 @@ import { profile } from '../../shared/profile.ts';
 import { drumCss } from '../../shared/laundry/styles.ts';
 import { levelBarCss, levelBarRowCss } from '../../shared/level-bar.ts';
 import { playerCss } from '../../shared/music.ts';
-import { blinkKeyframes, listCss, spinKeyframes, cardCss, chipsCss, headerCss, pillCss, primaryButtonCss, roundButtonCss, screenCss, segmentedCss, sheetCss, smokeCss, toastCss, u } from '../../shared/styles.ts';
+import { blinkKeyframes, listCss, spinKeyframes, cardCss, chipsCss, headerCss, pillCss, primaryButtonCss, roundButtonCss, screenCss, sheetCss, smokeCss, toastCss, u } from '../../shared/styles.ts';
 
 /** A size on the plan: n plan units at the plan's current scale. */
 const k = (n: number) => `calc(var(--k)*${n}px)`;
@@ -45,15 +45,15 @@ export const CSS = [
   '.chip.lk,.chip.gn{cursor:pointer}',
   '.chip.lk:active,.chip.gn:active,.chip.dn:active,.chip.al:active{scale:.95}',
   '.chip.al{cursor:pointer}',
-  // Keep the selector outside the scaled plan so it stays readable in either orientation.
-  segmentedCss,
-  `.map-area{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:${u(1.2)};container-type:inline-size}
-  .layers{--u:clamp(6px,1vmin,8px);flex:none;align-self:center;width:min(100%,580px);background:rgba(10,16,36,.42);border-radius:999px}
-  .layers button{border-radius:999px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:clamp(11px,3cqw,15px)}
-  .layers button ha-icon{--mdc-icon-size:1.25em}
-  .layers button:focus-visible{outline:2px solid #7dd3fc;outline-offset:1px}
-  @container (max-width:510px){.layers button{flex:auto;padding:0 3px}.layers button ha-icon{display:none}}
-  @container (max-width:300px){.layers{display:grid;grid-template-columns:1fr 1fr;border-radius:23px}}`,
+  `.chip.layer-toggle{width:44px;height:44px;flex:none;padding:0;justify-content:center}
+  .layer-toggle ha-icon,.layers ha-icon{--mdc-icon-size:21px}
+  .layer-toggle:has(+ .layers :not([data-view=lighting]).on){color:#7dd3fc}
+  .layers{position:fixed;inset:auto;margin:0;padding:5px;width:188px;max-height:calc(100dvh - 140px);overflow:auto;border-radius:18px;color:white;background:#10182e;border:1px solid #ffffff30;box-shadow:0 10px 32px #0006}
+  .layers button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border-radius:13px;font-size:15px}
+  .layers button:hover{background:#ffffff12}
+  .layers button.on{background:#7dd3fc24;color:#7dd3fc;font-weight:600}
+  .layers button.on::after{content:"✓";margin-left:auto}
+  .layers button:focus-visible,.layer-toggle:focus-visible{outline:2px solid #7dd3fc}`,
   '.stage{flex:1 1 auto;position:relative;min-height:0}',
   '.plan{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}',
   'svg.map{position:absolute;inset:0;width:100%;height:100%;overflow:visible}',
@@ -61,16 +61,17 @@ export const CSS = [
   '.over>*{pointer-events:auto;position:absolute;transform:translate(-50%,-50%)}',
   '.floor{fill:rgba(255,255,255,.045);stroke:none;cursor:pointer;transition:fill .5s}',
   '.floor.sel{fill:rgba(140,190,255,.14)}',
-  // In sensor views the floor colour belongs to the reading, even under a moving vacuum.
-  `.plan.sensors .floor{fill:var(--reading,rgba(255,255,255,.09));fill-opacity:.38}
-  .plan.sensors .floor.sel{fill-opacity:.58}
-  .sensors :is(.glow,.fx,.bulbs,.bulbh,.radglow,.tvl,.vtrail,.vdot,.wxp,.steam,.shower,.spk,.bd){display:none}
+  // Fade the alpha with the fill. A separate fill-opacity would jump to 1 on exit.
+  `.plan.sensors .floor{fill:color-mix(in srgb,var(--reading,rgba(255,255,255,.09)) 38%,transparent)}
+  .plan.sensors .floor.sel{fill:color-mix(in srgb,var(--reading,rgba(255,255,255,.09)) 58%,transparent)}
+  .plan.sensors .glow,.plan.sensors .fx{opacity:0;pointer-events:none}
+  .sensors :is(.bulbs,.bulbh,.radglow,.tvl,.vtrail,.vdot,.wxp,.steam,.shower,.spk,.bd){display:none}
   .sensors .curt{pointer-events:none}
   .rchip.sm .v{display:none}
   .sensors .rchip{background:rgba(10,16,36,.78)}
   .sensors .rchip.sm{opacity:.72}
   .sensors .rchip .v{font-size:max(13px,${k(18)});font-weight:600;opacity:1;height:auto}
-  @media(prefers-reduced-motion:reduce){.floor,.layers button{transition:none}}`,
+  @media(prefers-reduced-motion:reduce){.plan :is(.floor,.glow,.fx){transition:none}}`,
   // Furniture, walls, windows and doors
   '.f{fill:none;stroke:rgba(225,235,255,.32);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}',
   '.f.solid{fill:rgba(255,255,255,.045)}',
@@ -103,7 +104,7 @@ export const CSS = [
   `#dr-${profile.plan.frontDoor || 'front'} .swing{opacity:0;transition:opacity .6s}`,
   `#dr-${profile.plan.frontDoor || 'front'}.door-open .swing{opacity:1}`,
   // Light glow and the speaker rings
-  '.glow{mix-blend-mode:screen;pointer-events:none}',
+  '.glow{mix-blend-mode:screen;pointer-events:none;transition:opacity .65s ease-in-out}',
   '.lm{transition:opacity 1.2s}',
   '.bulbs{fill:none;stroke-width:6;stroke-linecap:round;stroke-dasharray:0 16;stroke:rgba(255,255,255,.18);transition:stroke .8s}',
   '.wsh path{fill:none;stroke:rgba(0,0,0,.2);stroke-linecap:square}',
@@ -199,7 +200,7 @@ export const CSS = [
   '.rchip.occ .dot{opacity:1;animation:breathe 4s ease-in-out infinite}',
   '.rchip.sel{border-color:rgba(160,205,255,.8);background:rgba(40,70,130,.5)}',
   '@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}',
-  `.fx{width:${k(36)};height:${k(36)};border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(10,16,36,.55);border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.55);transition:background .5s,color .5s,box-shadow .5s,border-color .5s}`,
+  `.fx{width:${k(36)};height:${k(36)};border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(10,16,36,.55);border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.55);transition:opacity .65s,background .5s,color .5s,box-shadow .5s,border-color .5s}`,
   `.fx ha-icon{--mdc-icon-size:${k(19)}}`,
   `.fx.on{background:rgba(var(--lc),.9);color:#1a1208;border-color:rgba(255,255,255,.7);box-shadow:0 0 ${k(18)} rgba(var(--lc),.75)}`,
   '.fx.na{opacity:.35}',
@@ -328,13 +329,7 @@ export const CSS = [
   :host(.compact:not(.isport)){height:auto}
   :host(.compact:not(.isport)) .root{position:relative}
   :host(.compact:not(.isport)) .main{flex-direction:column}
-  :host(.compact:not(.isport)) .map-area{flex:none;height:max(240px,calc(100dvh - var(--header-height,0px) - 90px))}
-  @media(max-height:520px){
-    :host(.compact:not(.isport)) .map-area{flex-direction:row}
-    :host(.compact:not(.isport)) .layers{width:106px;flex-direction:column;border-radius:23px}
-    :host(.compact:not(.isport)) .layers button{font-size:12px}
-    :host(.compact:not(.isport)) .layers ha-icon{display:none}
-  }
+  :host(.compact:not(.isport)) .stage{flex:none;height:max(240px,calc(100dvh - var(--header-height,0px) - 90px))}
   :host(.compact:not(.isport)) .side{flex:auto;--u:7px}
   :host(.compact) .wpop{position:fixed;inset:0!important;height:auto!important}
   :host(.compact:not(.isport)) .sheet{max-width:95%}

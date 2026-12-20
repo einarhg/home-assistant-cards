@@ -2,7 +2,7 @@
 # Entry sheet in the evening: door open, light on, motion.
 
 ## HTML
-<style>[styles.css.txt 1bb410ba]</style>
+<style>[styles.css.txt 496d6f6c]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -16,6 +16,17 @@
 <div class="s1" id="sum1">Front door open, -2° outside (+1 more).</div>
 <div class="s2" id="sum2" style="animation: 0.7s ease 0s 1 normal none running sfade;">11 lights on</div></div>
 <div class="chips">
+<button class="chip layer-toggle" type="button" popovertarget="layers" aria-label="Map view" title="Map view">
+<ha-icon icon="mdi:layers-outline"></ha-icon></button>
+<div id="layers" class="layers" popover="" role="group" aria-label="Map view">
+<button type="button" data-view="lighting" class="on" aria-pressed="true">
+<ha-icon icon="mdi:lightbulb-outline" aria-hidden="true"></ha-icon>Lighting</button>
+<button type="button" data-view="temperature" aria-pressed="false">
+<ha-icon icon="mdi:thermometer" aria-hidden="true"></ha-icon>Temperature</button>
+<button type="button" data-view="humidity" aria-pressed="false">
+<ha-icon icon="mdi:water-percent" aria-hidden="true"></ha-icon>Humidity</button>
+<button type="button" data-view="occupancy" aria-pressed="false">
+<ha-icon icon="mdi:account-outline" aria-hidden="true"></ha-icon>Occupancy</button></div>
 <button class="chip al warn" id="alc" aria-haspopup="dialog" aria-label="Warnings" data-alert="" style="">
 <ha-icon icon="mdi:alert-outline"></ha-icon><span class="tx"><span class="a" id="al-a">Front door open +1</span></span></button>
 <button class="chip dn" id="dnb" data-dn="" aria-label="Open the downstairs door">
@@ -29,18 +40,8 @@
 <button class="chip gn" id="gnb" data-act="night">
 <ha-icon icon="mdi:weather-night"></ha-icon><span id="gnb-t">Goodnight</span></button></div></div>
 <div class="main">
-<div class="map-area">
-<div class="seg layers" role="group" aria-label="Map view">
-<button type="button" data-view="lighting" class="on" aria-pressed="true">
-<ha-icon icon="mdi:lightbulb-outline" aria-hidden="true"></ha-icon>Lighting</button>
-<button type="button" data-view="temperature" aria-pressed="false">
-<ha-icon icon="mdi:thermometer" aria-hidden="true"></ha-icon>Temperature</button>
-<button type="button" data-view="humidity" aria-pressed="false">
-<ha-icon icon="mdi:water-percent" aria-hidden="true"></ha-icon>Humidity</button>
-<button type="button" data-view="occupancy" aria-pressed="false">
-<ha-icon icon="mdi:account-outline" aria-hidden="true"></ha-icon>Occupancy</button></div>
 <div class="stage" id="stage">
-<div class="plan" id="plan" style="width: 908px; height: 681px;">
+<div class="plan" id="plan" style="width: 984px; height: 738px;">
 <svg class="map" viewBox="0 0 1280 960" preserveAspectRatio="xMidYMid meet">
 <defs>
 <clipPath id="cl-open">
@@ -356,7 +357,7 @@
 <div class="bd good" id="b-smoke" data-more="binary_sensor.demo_smoke_detector_smoke" style="left:56.875%;top:33.229%">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
 <div class="spk paused" id="spk" data-act="spk" title="Speaker" style="left:42.813%;top:53.646%">
-<ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" id="spk-t">Play That Funky Music · Wild Cherry</span></div></div></div></div></div>
+<ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" id="spk-t">Play That Funky Music · Wild Cherry</span></div></div></div></div>
 <div class="side" id="rail">
 <div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.demo_lounge_audio">
@@ -542,16 +543,16 @@
 
 ## Buttons
 [0] data-roff=3 "All off"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.demo_entry"]}; toast "Entry lights off"; html 59e07f45
+  tap 1: call homeassistant.turn_off {"entity_id":["light.demo_entry"]}; toast "Entry lights off"; html 342732dd
 [1] data-act=tg data-k=3-0 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_entry"]}; html 0fc38da8
+  tap 1: call light.turn_off {"entity_id":["light.demo_entry"]}; html c9637f10
 [2] data-n=Entry data-act=cleanroom data-id=14 "Clean"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["14"]}; toast "Vacuum heading to entry"; html eaf9e684
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["14"]}; toast "Vacuum heading to entry"; html 954ca44c
 [3] data-e=scene.demo_entry_natural_light data-act=scene "Natural light"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_natural_light"}; toast "Natural light"; html 76f148fe
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_natural_light"}; toast "Natural light"; html b0124556
 [4] data-e=scene.demo_entry_relax data-act=scene "Relax"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_relax"}; toast "Relax"; html ed7f37f9
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_relax"}; toast "Relax"; html fd9ae7e1
 [5] data-e=lock.demo_front data-act=lock "Lock"
-  tap 1: call lock.lock {"entity_id":"lock.demo_front"}; html 0fc38da8
+  tap 1: call lock.lock {"entity_id":"lock.demo_front"}; html c9637f10
 [6] data-e=lock.demo_front data-act=more "More"
-  tap 1: more-info lock.demo_front; html 0fc38da8
+  tap 1: more-info lock.demo_front; html c9637f10

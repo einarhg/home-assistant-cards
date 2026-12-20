@@ -168,6 +168,14 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
   _build() {
     this._built = true;
     this.shadowRoot.innerHTML = `<style>${CSS}</style>${pageHtml(this.config)}`;
+    const menu = this.shadowRoot.getElementById('layers');
+    const toggle = this.shadowRoot.querySelector('.layer-toggle');
+    if (menu && toggle) menu.addEventListener('beforetoggle', () => {
+      if (menu.matches(':popover-open')) return;
+      const box = toggle.getBoundingClientRect();
+      menu.style.left = `${Math.max(8, Math.min(box.left, innerWidth - 196))}px`;
+      menu.style.top = `${box.bottom + 6}px`;
+    });
     // These delegated listeners belong to the shadow root, which survives reconfiguration.
     if (!this._wired) {
       this._wired = true;

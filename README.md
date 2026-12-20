@@ -43,7 +43,7 @@ to customize the view paths.
 
 ### Controls
 
-**Home Map** opens in Lighting. Use the buttons above the plan to switch views.
+**Home Map** opens in Lighting. Use the layers icon in the header to switch views.
 Temperature and Humidity tint rooms by their readings. Occupancy shows **Occupied**
 when any sensor detects someone and **Clear** when all report clear. Rooms without a
 sensor show just their name. **Unknown** means a reading is missing.
