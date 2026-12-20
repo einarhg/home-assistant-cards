@@ -46,6 +46,10 @@ export class PlanModel {
   signature(speakers: string[]) {
     const { config: c, hass, room } = this;
     const ids = new Set([MOP_PHASE, VACUUM_ROOM, c.downstairs || DOWNSTAIRS, c.hot_tub_power || HOT_TUB_POWER, ...speakers]);
+    if (c.movie?.plex) {
+      ids.add(c.movie.plex);
+      ids.add(c.movie.snapshot);
+    }
     for (const value of Object.values(c)) {
       for (const id of Array.isArray(value) ? value : [value]) {
         if (typeof id === 'string' && /^[a-z_]+\./.test(id)) ids.add(id);

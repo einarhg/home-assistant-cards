@@ -60,6 +60,15 @@ captures the lights using `scene.create`. The `restore` preset applies and delet
 temporary scene. Restarting HA or reloading scenes clears the snapshot. The script
 and dashboard configuration live in Home Assistant and are separate from card deployment.
 
+Set `movie.plex` to the TV's Plex media player and `movie.mode` to the session
+input_select. Film starts Follow Plex. After three seconds paused, the automation
+selects Intermission and resumes Film on playback. Manual Intermission or disabling
+Follow Plex suspends the playback triggers. TV off restores the saved scene even
+when following is disabled. An existing scene is required for automatic changes.
+The Home Assistant script handles `follow` and `manual` for the switch and
+`pause`, `resume` and `shutdown` for the automation. Playback controls only
+send media commands. Opening the popup never activates lighting.
+
 **Home Map** opens in Lighting. Use the layers icon in the header to switch views.
 Put the Heating by room configuration under `heating` to open its popup from the header summary or the indoor
 average below the clock on phones. Put the Movie night configuration under `movie`

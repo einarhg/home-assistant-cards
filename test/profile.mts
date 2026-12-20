@@ -142,6 +142,26 @@ try {
   await page.locator('[data-a=restore]').click();
   assert.deepEqual(await page.evaluate(() => window.calls),
     ['film','intermission','restore'].map(preset => 'script.test_movie ' + JSON.stringify({ preset })));
+  await page.evaluate(async config => {
+    const plex = 'media_player.test_plex', mode = 'input_select.test_mode';
+    const bulbs = Object.fromEntries(Object.values(config.lights).flat().map(id => [id, {state:'off'}]));
+    await window.mount('movie-night-card', {...config, plex, mode}, {
+      ...bulbs, [config.script]: {state:'off'}, [mode]: {state:'Intermission · Plex'},
+      [config.snapshot]: {state:'unknown'}, [plex]: {state:'paused', attributes:{
+        media_title:'Example episode', media_series_title:'Test show', media_duration:120,
+        media_position:5, supported_features:152127,
+      }},
+    });
+  }, movie);
+  assert.equal(await page.locator('.follow').getAttribute('aria-checked'), 'true');
+  assert.equal(await page.locator('.times').textContent(), '0:05  /  −1:55');
+  for (const action of ['playback','back','ahead','toggle']) await page.locator('[data-a='+action+']').click({timeout:3000});
+  assert.deepEqual(await page.evaluate(() => window.calls), [
+    'media_player.media_play {"entity_id":"media_player.test_plex"}',
+    'media_player.media_seek {"entity_id":"media_player.test_plex","seek_position":0}',
+    'media_player.media_seek {"entity_id":"media_player.test_plex","seek_position":30}',
+    'script.test_movie {"preset":"manual"}',
+  ]);
   const settings = 'input_text.test_levels';
   const levels = Object.fromEntries(Object.keys(movie.lights).map(key => [key, 40]));
   await page.evaluate(async ({movie, settings, levels}) => {

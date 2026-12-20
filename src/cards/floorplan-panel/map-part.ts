@@ -293,6 +293,21 @@ export class MapPart {
     const tv = sr.querySelector('path.tv');
     const tvOn = (model.config.tv || []).some((id) => ['on', 'playing', 'paused', 'idle'].indexOf(stateOf(model.hass, id)) > -1);
     if (tv) tv.classList.toggle('on', tvOn);
+    const movie = model.config.movie;
+    if (movie?.plex) {
+      const playback = stateObj(model.hass, movie.snapshot) && stateOf(model.hass, movie.plex);
+      const glow = playback === 'playing' ? '#69baff' : playback === 'paused' ? '#ffc064' : '';
+      const screen = sr.querySelector<SVGPathElement>('path.tv');
+      if (screen) {
+        screen.style.stroke = glow;
+        screen.style.filter = glow ? `drop-shadow(0 0 12px ${glow})` : '';
+      }
+      const icon = sr.querySelector<HTMLElement>('.cinema ha-icon');
+      if (icon) {
+        icon.style.color = glow;
+        icon.style.boxShadow = glow ? `0 0 12px ${glow}99` : '';
+      }
+    }
     const tvLight = sr.getElementById('tvl');
     if (tvLight) tvLight.classList.toggle('on', tvOn);
   }
