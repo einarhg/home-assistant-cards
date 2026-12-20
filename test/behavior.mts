@@ -318,6 +318,28 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   ],
   'floorplan-panel': [
     {
+      name: 'phone presence dots clear the room text and header buttons stay grouped on the right', scenario: 'now',
+      async check(page) {
+        for (const width of [360, 390, 480]) {
+          await page.setViewportSize({ width, height: 844 });
+          await page.locator('.compact.isport').first().waitFor({ timeout: 3000 });
+          const spacing = await page.evaluate(() => {
+            const { root } = window.testCard();
+            const box = (sel: string) => window.testElement(root, sel, HTMLElement).getBoundingClientRect();
+            const range = document.createRange();
+            range.selectNodeContents(root.querySelector('.rchip.occ .n')!.lastChild!);
+            const buttons = [...root.querySelectorAll('.head .chip')].map(el => el.getBoundingClientRect()).filter(b => b.width);
+            return {
+              gap: range.getBoundingClientRect().left - box('.rchip.occ .dot').right,
+              edge: box('.head').right - buttons.at(-1)!.right,
+              grouped: buttons.slice(1).every((b, i) => b.left - buttons[i]!.right <= 5),
+            };
+          });
+          assert.ok(spacing.gap >= 3 && Math.abs(spacing.edge) < 1 && spacing.grouped, JSON.stringify(spacing));
+        }
+      },
+    },
+    {
       name: 'map views update in place, keep room taps and restore lighting without device commands', scenario: 'now',
       async check(page) {
         const selected = page.locator('.layers [aria-pressed=true]');

@@ -321,6 +321,8 @@ export const CSS = [
   :host(.compact) .fx{display:none!important}
   :host(.compact) .rchip{min-width:0;height:auto;padding:4px;border-radius:10px}
   :host(.compact) .rchip .n{font-size:12px;padding:0}
+  :host(.compact) .rchip .dot{display:none}
+  :host(.compact) .rchip.occ .dot{display:block;position:static;flex:none;width:5px;height:5px;margin:0 5px 0 0}
   :host(.compact) .rchip .v{font-size:11px;height:auto}
   :host(.compact) .sheet{--u:clamp(6px,1vmin,8px)}
   :host(.compact) .sheet :is(button,.lvb){min-height:44px;min-width:44px}
@@ -334,5 +336,5 @@ export const CSS = [
   :host(.compact) .wpop{position:fixed;inset:0!important;height:auto!important}
   :host(.compact:not(.isport)) .sheet{max-width:95%}
   :host(.compact) .bd,:host(.compact) .spk{min-width:26px;min-height:26px}
-  @media(max-width:480px){:host(.compact) .head .clock{display:none}:host(.compact) .head .chips{justify-content:space-between}}`,
+  @media(max-width:480px){:host(.compact) .head .clock{display:none}}`,
 ].join('');
