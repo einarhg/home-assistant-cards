@@ -492,7 +492,7 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
       async check(page) {
         await page.locator('.layer-toggle').click();
         await page.locator('[data-view=humidity]').click();
-        for (const [width,height] of [[360,740],[480,620],[680,420],[820,840],[884,752],[360,740]] as const) {
+        for (const [width,height] of [[360,740],[480,620],[680,420],[844,390],[360,740]] as const) {
           await page.setViewportSize({width,height});
           await page.waitForFunction(() => {
             const {card, root} = window.testCard();
@@ -501,6 +501,7 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
               root.querySelector('#gnb')!.getBoundingClientRect().height >= 44;
           }, undefined, {timeout:3000});
           await page.locator('.layer-toggle').click();
+          assert.ok(await page.locator('#time').isVisible());
           for (const selector of ['#gnb','#dnb','.lk','#alc','.layer-toggle','[data-view=lighting]','[data-view=temperature]','[data-view=humidity]','[data-view=occupancy]']) {
             const box = (await page.locator(selector).boundingBox())!;
             assert.ok(box.height >= 44 && box.x >= 0 && box.x+box.width <= width, selector + ' at ' + width);
@@ -513,6 +514,38 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
           assert.equal(await page.locator('.layers').isVisible(), false);
         }
         await page.locator('.lk').click();
+        assert.deepEqual(await page.evaluate(() => window.calls), []);
+      },
+    },
+    {
+      name: 'unfolding restores fixtures and portrait scrolls the plan and controls together', scenario: 'now',
+      async check(page) {
+        for (const [width, height] of [[360, 740], [884, 752], [752, 884], [690, 830], [830, 690], [360, 740]] as const) {
+          await page.setViewportSize({ width, height });
+          const stacked = width > 360 && height > width;
+          await page.waitForFunction(({ stacked, width }) => {
+            const { card, root } = window.testCard();
+            // Two consecutive portrait sizes share the class before ResizeObserver fits the plan.
+            if (stacked && Math.abs(root.querySelector('#plan')!.clientWidth - root.querySelector('#stage')!.clientWidth) > 1) return false;
+            return card.classList.contains('stacked') === stacked &&
+              card.classList.contains('compact') === (width === 360) && card.clientWidth === width;
+          }, { stacked, width }, { timeout: 3000 });
+          assert.ok(await page.locator('#time').isVisible());
+          assert.equal(await page.locator('#fx1-0').isVisible(), width !== 360);
+          if (width === 360) continue;
+          const plan = (await page.locator('#plan').boundingBox())!;
+          const rail = (await page.locator('#rail').boundingBox())!;
+          if (stacked) {
+            assert.ok(rail.y >= plan.y + plan.height - 1 && plan.width > width * .85);
+            await page.mouse.move(width / 2, height - 70);
+            await page.mouse.wheel(0, 2000);
+            await page.waitForFunction(() => window.testCard().root.querySelector('.main')!.scrollTop > 0);
+            assert.ok((await page.locator('#time').boundingBox())!.y >= 0);
+            assert.ok(await page.locator('#rail').evaluate(el => getComputedStyle(el).overflowY === 'visible'));
+          } else {
+            assert.ok(rail.x >= plan.x + plan.width - 1 && plan.y >= 0);
+          }
+        }
         assert.deepEqual(await page.evaluate(() => window.calls), []);
       },
     },

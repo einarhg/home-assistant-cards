@@ -55,7 +55,6 @@ export class MapPart {
     const viewBox = port ? `0 0 ${VIEW.h} ${VIEW.w}` : `0 0 ${VIEW.w} ${VIEW.h}`;
     const turn = port ? `translate(0 ${VIEW.w}) rotate(-90) translate(${-VIEW.x} ${-VIEW.y})` : `translate(${-VIEW.x} ${-VIEW.y})`;
     const isOpen = (r: MapRoom) => OPEN_PLAN.indexOf(r.id) > -1;
-    sr.host.classList.toggle('isport', !!port);
     const fixtures = model.fixtures();
     let defs = `${DEFS}<clipPath id="cl-open">${c.rooms
       .filter(isOpen)

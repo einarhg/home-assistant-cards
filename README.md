@@ -49,8 +49,11 @@ when any sensor detects someone and **Clear** when all report clear. Rooms witho
 sensor show just their name. **Unknown** means a reading is missing.
 Switching views leaves devices alone. Tap rooms for controls in any view.
 
-On compact screens (under 940 CSS pixels wide or 620 high), tap a room to adjust its lights.
+On compact phones, tap a room to adjust its lights.
 Lighting keeps showing the light glow. Individual fixture buttons remain available below the plan.
+Unfolded screens (600–939 CSS pixels wide, at least 560 high and at most 1.5 times as tall as wide)
+keep the fixture buttons on the plan. Landscape puts the controls beside it. Portrait keeps
+the header visible while the plan and controls scroll together.
 Tall screens rotate the plan. Short and near-square screens keep it horizontal.
 The lock chip names the command it sends. Transitional, offline and jammed locks open details
 or show status only. Lock and unlock still take one tap.

@@ -191,16 +191,23 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     const stage = sr.getElementById('stage');
     const plan = sr.getElementById('plan');
     if (!stage || !plan) return;
-    let box = this.getBoundingClientRect();
-    const port = window.innerHeight > 1.15 * box.width;
-    this.classList.toggle('compact', box.width < 940 || window.innerHeight < 620);
+    const box = this.getBoundingClientRect();
+    const { width } = box;
+    const height = window.innerHeight;
+    // Use available space so resizing and folding work without device detection.
+    const medium = width >= 600 && width < 940 && height >= 560 && height <= 1.5 * width;
+    const port = !medium && height > 1.15 * width;
+    this.classList.toggle('compact', !medium && (width < 940 || height < 620));
+    this.classList.toggle('medium', medium);
+    // The HA sidebar can make a landscape viewport's card taller than it is wide.
+    this.classList.toggle('stacked', medium && height >= window.innerWidth);
+    this.classList.toggle('isport', port);
     if (port) {
       // phone: the map fills the screen below the header, the side panel comes below it
       const hh = parseFloat(getComputedStyle(this).getPropertyValue('--header-height')) || 0;
       const stH = `${Math.max(240, Math.round(window.innerHeight - hh - (stage.getBoundingClientRect().top - box.top) - 12))}px`;
       if (this.style.getPropertyValue('--stH') !== stH) {
         this.style.setProperty('--stH', stH);
-        box = this.getBoundingClientRect();
       }
     }
     if (this.laundry.panel || this.music.isOpen) {

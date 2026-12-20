@@ -336,5 +336,31 @@ export const CSS = [
   :host(.compact) .wpop{position:fixed;inset:0!important;height:auto!important}
   :host(.compact:not(.isport)) .sheet{max-width:95%}
   :host(.compact) .bd,:host(.compact) .spk{min-width:26px;min-height:26px}
-  @media(max-width:480px){:host(.compact) .head .clock{display:none}}`,
+  @media(max-width:480px){
+    :host(.compact) .head .dn .tx{display:none}
+    :host(.compact) .head .h1{font-size:22px}
+    :host(.compact) .head .chips{flex:1 1 0}
+  }`,
+  // Unfolded phones keep the horizontal plan and fixture controls in both orientations.
+  `:host(.medium){--u:clamp(6px,.8vw,7px);height:calc(100dvh - var(--header-height,0px))}
+  :host(.medium) .head{--u:4.5px;gap:8px}
+  :host(.medium) .head .h1{font-size:32px}
+  :host(.medium) .head .chip{min-height:44px}
+  :host(.medium) .head :is(.gn span,.al .tx){display:none}
+  :host(.v2.medium:not(.stacked)) .side{flex-basis:31%;container-type:inline-size}
+  :host(.medium:not(.stacked)) .side>.rc{--u:clamp(5px,2.5cqw,7px)}
+  :host(.medium) .rchip{height:auto;min-width:0;padding:3px 5px;border-radius:10px}
+  :host(.medium) .rchip .n{font-size:11px}
+  :host(.medium) .rchip .v{font-size:11px;height:auto}
+  :host(.medium) :is(.fx,.bd,.spk){min-width:22px;min-height:22px}
+  :host(.medium) :is(.fx,.bd,.spk) ha-icon{--mdc-icon-size:14px}
+  :host(.medium:not(.stacked)) .rchip .n{font-size:clamp(9px,${k(24)},11px)}
+  :host(.medium:not(.stacked)) .rchip .v{font-size:clamp(9px,${k(22)},11px)}
+  :host(.stacked){--u:clamp(6px,1vw,8px)}
+  :host(.stacked) .main{flex-direction:column;overflow-y:auto;overscroll-behavior-y:contain}
+  :host(.stacked) .stage{flex:none;width:100%;aspect-ratio:${profile.plan.view.w}/${profile.plan.view.h}}
+  :host(.v2.stacked) .side{flex:none;overflow:visible;--u:8px;padding-bottom:env(safe-area-inset-bottom)}
+  :host(.stacked) .rc-lg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  :host(.stacked) .rc-lr{min-height:56px}
+  :host(.stacked) .sh-body{overscroll-behavior:contain}`,
 ].join('');
