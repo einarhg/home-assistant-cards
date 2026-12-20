@@ -1,41 +1,48 @@
-# Set up a home
+# Home profiles
 
-Use Node 24. Each home has its own directory. A fresh checkout builds [example](example/),
-a fictional nine-room plan with a full set of integrations. [studio](studio/) is a smaller
-starting point with one light, a thermostat, temperature, humidity and a reading script.
+Each build targets one Home Assistant installation. Choose a starting profile.
 
-The build rejects unknown fields on fixed configuration objects, including nested devices and
-rooms. Dictionaries such as room IDs and labels still accept custom keys. Keep notes and secrets
-outside the profile data. Dictionary values, service payloads and SVG artwork can appear in the
-public browser bundle.
+| Profile | Includes |
+|---|---|
+| [Studio](studio/) | One light, a thermostat, temperature and humidity sensors, and a reading script |
+| [Example](example/) | Nine fictional rooms and the full set of integrations |
 
-1. Copy either directory to `config/local/`. Keep the copy private. All profile directories
-   except `example` and `studio` are ignored by Git. Back up the files separately.
-2. Edit the files below, then run `npm test`. The command runs the example snapshots and
-   browser checks, mounts the studio, and finally builds and mounts the selected home.
-   Only this last build goes into `dist/`. No test sends commands to Home Assistant.
-3. Install the resources as described in the [README](../README.md). Add cards to your
-   Lovelace views by type. The room panel has two views, with `page: home` and `page: music`.
-   Navigation defaults to `home` and `music` under the same dashboard. To override them,
-   set `wallPaths` to `{"home":"/wall/main","music":"/wall/audio"}` in `home.json`.
-4. For subsequent deployments, set `HA_TOKEN` in the environment. Set `HA_URL` and `HA_WWW`
-   or add a private `deploy.json` with `{"url":"http://homeassistant.local:8123","www":"/mnt/ha/www/cards"}`.
-   Environment variables take precedence. Use `npm run deploy -- --dry-run` to check the
-   target and `npm run deploy` to publish. The script refuses to publish the bundled demos.
+## Setup
 
-By default `config/local/home.json` selects the local profile. To switch to another directory
-such as `config/cabin`, set `CARDS_HOME=cabin` in the shell. In PowerShell use
-`$env:CARDS_HOME = 'cabin'`. Run the build again after editing or switching. One build serves
-one HA installation. Lovelace overrides on individual cards still take precedence.
+1. Copy the chosen directory to `config/local/`. Git ignores private profiles, so back up your copy separately.
+2. Edit the [profile files](#files). Keep room IDs consistent across files.
+3. Run `npm test` from the repository root, then follow the [installation guide](../README.md#first-installation).
+   For updates, see [deployment](../README.md#deployment).
 
-**Privacy.** Treat the JSON and SVG as trusted, public-facing data. The build embeds them in
-the browser modules, which Home Assistant can serve without authentication. Never add secrets.
-`deploy.json` is read only by the deployment script. Never put the token in that file.
-The tests use a separate fictional profile so snapshot updates do not capture your home.
+The build selects `config/local/` when it contains `home.json`. Otherwise it uses the example.
+To select another directory such as `config/cabin/`, set `CARDS_HOME=cabin`
+(PowerShell `$env:CARDS_HOME = 'cabin'`). Rebuild after switching or editing profiles.
+Individual Lovelace settings override profile defaults.
+
+**Privacy** — Profile data and SVG artwork appear in public browser modules. Keep secrets
+out of these files. Store the deployment token only in the `HA_TOKEN` environment variable.
+Snapshot tests use fictional data.
+
+## Navigation
+
+The room panel links to `home` and `music` on the same dashboard by default.
+For custom paths, add a `wallPaths` entry to `home.json`.
+
+```json
+{
+  "wallPaths": {
+    "home": "/wall/main",
+    "music": "/wall/audio"
+  }
+}
+```
 
 ## Files
 
-- **home.json** defines version 1, `time_zone`, `mainRoom` for the wall panel, the optional
+The build rejects unknown fields in fixed objects, including rooms and devices.
+Dictionaries such as room IDs and labels accept custom keys.
+
+- [home.json](example/home.json) defines version 1, `time_zone`, `mainRoom` for the wall panel, the optional
   `outside` room, and `roomOrder` for room tiles, light groups and thermostat dials.
   Each room in this order needs a light. `history` references room IDs, so replacing the
   sensor in one place also changes the chart. `split` lists light names to leave ungrouped.
@@ -43,16 +50,16 @@ The tests use a separate fictional profile so snapshot updates do not capture yo
   `downstairs` to put it on the map. Omit it to remove the button. `scenes`, `hvac_modes`
   and `cleanup_area` customize the wall panel. `vacuum_path` is the link to the robot page.
   `labels` supplies button and sensor labels. `hotTubWatts` is the heating threshold.
-- **rooms.json** maps stable IDs to a name, icon and HA entities. Use `light` for the light
+- [rooms.json](example/rooms.json) maps stable IDs to a name, icon and HA entities. Use `light` for the light
   or group, `extra` for additional lights, `scenes` for the scene prefix without `scene.`,
   `temp` and `humidity` for sensors, `climate` for a thermostat and `presence` for a list
-  of occupancy sensors. Room map order is independent of the dashboard order.
-- **devices.json** maps shared roles to entity IDs. Remove optional devices you do not use.
+  of occupancy sensors. Room order is independent of dashboard order.
+- [devices.json](example/devices.json) maps shared roles to entity IDs. Remove optional devices you do not use.
   The `features` object in `home.json` overrides the defaults inferred from the devices.
   When starting from the full example, remove its explicit flags or set unused features to
   false. Skip dedicated pages and standalone cards for hardware you don't have.
-- **floorplan.json** sets the drawing coordinates and interactive layers described below.
-- **floorplan.svg** contains trusted inline vector artwork. Use a plain SVG for furniture
+- [floorplan.json](example/floorplan.json) sets the drawing coordinates and interactive layers described below.
+- [floorplan.svg](example/floorplan.svg) contains trusted inline vector artwork. Use a plain SVG for furniture
   or named groups like the example for dynamic layers. Use the same coordinates as the plan.
 
 ## Floor plan
@@ -62,17 +69,23 @@ to true north. `unitsPerMetre` scales daylight reach. `cell` sets the lighting g
 Use `M x y`, `H x` and `V y` in the wall paths. `outer` and `inner` block light, `windows`
 admit daylight and `rail` describes an outdoor edge. Leave openings at doors.
 
+### Rooms and fixtures
+
 Each entry in `rooms` needs a polygon `poly` and label position `chip`. Optional `chipP`
-moves the label in portrait. `radiator` is a line [x1, y1, x2, y2]. Use `outdoor` for
+moves the label in portrait. `radiator` is a line `[x1, y1, x2, y2]`. Use `outdoor` for
 open sky and `no_daylight` for windowless rooms. `open` joins clipping regions.
 `fixtures` have a name, icon, entity IDs, x, y and glow radius `r`. `string` draws an optional
 light string. Set `r` to zero to omit the glow. The card matches multi-bulb groups by membership.
 
+### Devices and overlays
+
 `roles` attaches entry, curtains, shower, laundry, precipitation and hot tub behavior to rooms.
 `badges` places icons. `doors` describes leaf and arc paths, `frontDoor` identifies the contact.
-Each curtain is [x, y, dx, dy] in device order. `precipitation` is [left, top, width, height].
-The optional vacuum transform [a,b,c,d,e,f] maps (x,y) to (ax+by+c, dx+ey+f).
+Each curtain is `[x, y, dx, dy]` in device order. `precipitation` is `[left, top, width, height]`.
+The optional vacuum transform `[a,b,c,d,e,f]` maps `(x, y)` to `(ax + by + c, dx + ey + f)`.
 `dock` is in plan coordinates and `dockRadius` is in robot coordinates.
+
+### SVG layers
 
 For layered SVG, start each outer `<g data-layer="…">` on a separate line. Available layers are
 `defs`, `furniture`, `tv`, `tub` and `shower`. The map toggles `path.tv`, `#tvl`, `#tub`,
