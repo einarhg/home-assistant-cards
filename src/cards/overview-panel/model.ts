@@ -19,6 +19,7 @@ export function lightsOn(hass: HassStates | undefined) {
  * sensors of devices not already listed).
  */
 export function readHealth(hass: (HassStates & HassRegistry) | undefined) {
+  let li = 0;
   let switches = 0;
   let automationsOn = 0;
   let automations = 0;
@@ -33,6 +34,7 @@ export function readHealth(hass: (HassStates & HassRegistry) | undefined) {
     if (!s) continue;
     const domain = id.slice(0, id.indexOf('.'));
     if (s.state === 'unavailable') unavailable++;
+    if (domain === 'light' && s.state === 'on' && !Array.isArray(s.attributes?.entity_id)) li++;
     if (domain === 'switch' && s.state === 'on') switches++;
     else if (domain === 'automation') {
       automations++;
@@ -54,5 +56,5 @@ export function readHealth(hass: (HassStates & HassRegistry) | undefined) {
     low.push(String(hass?.states?.[id]?.attributes?.friendly_name || id).replace(/ battery( low)?$/i, '') + ' (low)');
     listed.add(device);
   });
-  return { li: lightsOn(hass), sw: switches, au: automationsOn, aut: automations, up: updates, un: unavailable, low };
+  return { li, sw: switches, au: automationsOn, aut: automations, up: updates, un: unavailable, low };
 }

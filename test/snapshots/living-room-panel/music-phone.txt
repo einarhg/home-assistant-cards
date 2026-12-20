@@ -2,7 +2,7 @@
 # Music page in portrait.
 
 ## HTML
-<style>[styles.css.txt 3d46d0d6]</style>
+<style>[styles.css.txt 70d9b1b5]</style>
 <div class="artbg" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test')"></div>
 <div class="shade"></div>
 <button class="rb back" data-act="nav" data-path="home" aria-label="Back">
@@ -49,7 +49,8 @@
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path d="M12 3v8"></path>
 <path d="M6.4 6.6a8 8 0 1 0 11.2 0"></path></svg></button></div></div></div></div>
+<div class="toast"></div>
 
 ## Buttons
 [0] data-pl=info "Paused · Lounge speakerPlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html ce9296c1
+  tap 1: more-info media_player.demo_lounge_audio; html 53d526e2

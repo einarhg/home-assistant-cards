@@ -39,7 +39,7 @@ export function headSection(hass: States, c: OverviewConfig, x: { clock: ReturnT
   const chips = [chip(lights ? 'mdi:lightbulb-on' : 'mdi:lightbulb-outline', lights + (lights === 1 ? ' light on' : ' lights on'), '')];
   const lock = stateOf(hass, c.lock);
   if (lock === 'unlocked') chips.push(chip('mdi:lock-open-variant', 'Door unlocked · tap to lock', 'warn', 'lock'));
-  else if (lock === 'locked') chips.push(chip('mdi:lock', 'Door locked', '', 'unlock'));
+  else if (lock === 'locked') chips.push(chip('mdi:lock', 'Door locked · tap to unlock', '', 'unlock'));
   else if (lock === 'jammed') chips.push(`<div class="chip warn" data-a="info" data-e="${esc(c.lock)}"><ha-icon icon="mdi:lock-alert"></ha-icon>Lock jammed</div>`);
   else if (!isMissing(lock)) chips.push(chip('mdi:lock-clock', cap(lock) + '…', ''));
   if (stateOf(hass, c.door) === 'on') chips.push(chip('mdi:door-open', c.labels.entry + ' open', 'warn'));

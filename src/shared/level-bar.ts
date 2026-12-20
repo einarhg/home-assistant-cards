@@ -147,6 +147,7 @@ export function dragLevel(bar: LevelBar, ev: LevelPointer, { lo = 0, hi = 100, s
     bar.removeEventListener('pointermove', move);
     bar.removeEventListener('pointerup', end);
     bar.removeEventListener('pointercancel', end);
+    bar.removeEventListener('lostpointercapture', end);
     bar.classList.remove('drag');
     if (e.type === 'pointerup') show(e);
     if (onEnd) onEnd(e.type === 'pointerup' ? value : null);
@@ -154,6 +155,7 @@ export function dragLevel(bar: LevelBar, ev: LevelPointer, { lo = 0, hi = 100, s
   bar.addEventListener('pointermove', move);
   bar.addEventListener('pointerup', end);
   bar.addEventListener('pointercancel', end);
+  bar.addEventListener('lostpointercapture', end);
   show(ev);
 }
 

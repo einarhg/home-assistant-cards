@@ -29,7 +29,7 @@ const nameOf = (hass: HassStates, id: string) => String(attrOf(hass, id, 'friend
 /** A room's lights: its group's members and its extra lights, by name (numbers in order). */
 export function members(hass: HassStates, room: LightRoom) {
   const inGroup = attrOf(hass, room.group, 'entity_id');
-  const ids = Array.isArray(inGroup) ? inGroup.filter((id: unknown): id is string => typeof id === 'string') : [];
+  const ids = Array.isArray(inGroup) ? inGroup.filter((id: unknown): id is string => typeof id === 'string') : [room.group];
   (room.extra || []).forEach((id) => {
     if (ids.indexOf(id) < 0) ids.push(id);
   });
@@ -93,10 +93,10 @@ export function withGroups<H extends HassStates>(hass: H, itemsByRoom: LightItem
 }
 
 /** A room's scenes (not its "_off" scene): { id, nm, k }, in SCENE_ORDER, then A–Z. */
-export function roomScenes(hass: HassStates, room: LightRoom): RoomScene[] {
+export function roomScenes(hass: HassStates, room: LightRoom, scenes = Object.keys(hass.states ?? {}).filter(id => id.startsWith('scene.'))): RoomScene[] {
   const prefix = `scene.${room.scenes}_`;
   const out: RoomScene[] = [];
-  for (const id in hass.states) {
+  for (const id of scenes) {
     if (id.indexOf(prefix) !== 0 || /_off$/.test(id)) continue;
     const nm = nameOf(hass, id).replace(new RegExp(`^${room.name}\\s*`, 'i'), '').trim() || id;
     out.push({ id, nm, k: nm.toLowerCase() });

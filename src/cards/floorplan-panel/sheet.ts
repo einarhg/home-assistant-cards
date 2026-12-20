@@ -52,7 +52,7 @@ export function sheetBodyHtml(hass: HassStates | undefined, c: MapConfig, room: 
     const rawModes = attrOf(hass, room.climate, 'hvac_modes');
     const modes = Array.isArray(rawModes) ? rawModes.filter((mode: unknown): mode is string => typeof mode === 'string' && ['off', 'heat', 'auto'].includes(mode)) : [];
     const modeButtons = modes.map((m) => `<button class="pill ${m === mode ? (m === 'heat' ? 'warn' : 'on') : ''}" data-act="mode" data-m="${esc(m)}">${esc(cap(m))}</button>`).join('');
-    body += `<div class="sec"><div class="h">Climate</div><div class="clim ${x.heating ? 'heat' : ''}"><div><div class="big">${Number.isFinite(current) ? oneDecimal(current) : '–'}<small>°C</small></div><div class="st"><ha-icon icon="mdi:radiator"></ha-icon>${x.heating ? 'Heating' : mode === 'off' ? 'Off' : 'Idle'}</div></div><div></div><div class="tgt"><button class="rb" data-act="temp" data-d="-1" aria-label="Lower"><ha-icon icon="mdi:minus"></ha-icon></button><div class="val" id="tgt-v">${Number.isFinite(target) ? `${oneDecimal(target)}°` : '–'}</div><button class="rb" data-act="temp" data-d="1" aria-label="Higher"><ha-icon icon="mdi:plus"></ha-icon></button></div></div>${modes.length > 1 ? `<div class="btns" style="margin-top:${u(1.2)}">${modeButtons}</div>` : ''}</div>`;
+    body += `<div class="sec"><div class="h">Climate</div><div class="clim ${x.heating ? 'heat' : ''}"><div><div class="big">${Number.isFinite(current) ? oneDecimal(current) : '–'}<small>°C</small></div><div class="st"><ha-icon icon="mdi:radiator"></ha-icon>${x.heating ? 'Heating' : mode === 'off' ? 'Off' : ['unknown', 'unavailable'].includes(mode) ? 'Offline' : 'Idle'}</div></div><div></div><div class="tgt"><button class="rb" data-act="temp" data-d="-1" aria-label="Lower"><ha-icon icon="mdi:minus"></ha-icon></button><div class="val" id="tgt-v">${Number.isFinite(target) ? `${oneDecimal(target)}°` : '–'}</div><button class="rb" data-act="temp" data-d="1" aria-label="Higher"><ha-icon icon="mdi:plus"></ha-icon></button></div></div>${modes.length > 1 ? `<div class="btns" style="margin-top:${u(1.2)}">${modeButtons}</div>` : ''}</div>`;
   }
   if ((room.fixtures || []).length) {
     const rows = room.fixtures
@@ -70,7 +70,7 @@ export function sheetBodyHtml(hass: HassStates | undefined, c: MapConfig, room: 
           label: `${f.name} brightness`,
           note: q.on && note ? esc(note) : '',
           value: q.on ? `${q.pct}%` : note,
-          attrs: `data-bar="${key}"`,
+          attrs: q.na ? 'inert' : `data-bar="${key}"`,
           iconHtml: `<button class="lvb-i tg" data-act="tg" data-k="${key}" aria-label="Toggle ${esc(f.name)}"><ha-icon icon="${esc(f.icon || 'mdi:lightbulb')}"></ha-icon></button>`,
         });
       })

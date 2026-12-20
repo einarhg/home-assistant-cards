@@ -98,7 +98,14 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     return { columns: 'full', rows: 12 };
   }
 
+  private onResize = () => {
+    this.sheet.visibleBoxes = new WeakMap();
+    this._fitPlan();
+    if (this.room != null) this.sheet.draw();
+  };
+
   connectedCallback() {
+    window.addEventListener('resize', this.onResize);
     if (!this._resizer) this._resizer = new ResizeObserver(() => this._fitPlan());
     this._resizer.observe(this);
     if (this.hass) this.refresh();
@@ -109,6 +116,7 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
   }
 
   disconnectedCallback() {
+    window.removeEventListener('resize', this.onResize);
     if (this._resizer) this._resizer.disconnect();
     clearInterval(this._clockTimer);
     this.resetData();
@@ -168,7 +176,8 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     const plan = sr.getElementById('plan');
     if (!stage || !plan) return;
     let box = this.getBoundingClientRect();
-    const port = Math.min(box.height, window.innerHeight) > 1.05 * box.width;
+    const port = window.innerHeight > 1.15 * box.width;
+    this.classList.toggle('compact', box.width < 940 || window.innerHeight < 620);
     if (port) {
       // phone: the map fills the screen below the header, the side panel comes below it
       const hh = parseFloat(getComputedStyle(this).getPropertyValue('--header-height')) || 0;
@@ -177,6 +186,10 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
         this.style.setProperty('--stH', stH);
         box = this.getBoundingClientRect();
       }
+    }
+    if (this.laundry.panel || this.music.isOpen) {
+      const popup = sr.querySelector<HTMLElement>('.wpop.open');
+      if (popup) this.placePopup(popup);
     }
     const w = stage.clientWidth;
     const h = stage.clientHeight;
@@ -189,6 +202,7 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     this.style.setProperty('--k', k.toFixed(4));
     if (port !== this.portrait || force) {
       this.portrait = port;
+      this.sheet.visibleBoxes = new WeakMap();
       this.glow.reset();
       this.map.build(new PlanModel(this.hass, this.config, port, this.room));
       this._sig = null;

@@ -32,6 +32,10 @@ export class Laundry {
     host.shadowRoot.addEventListener('change', (ev) => {
       const el = ev.target;
       if (!(el instanceof HTMLSelectElement) || !el.dataset.sel) return;
+      if (this.waitingPick && (el.dataset.sel === this.waitingPick.id || el.dataset.sel === host.config.washer.program)) {
+        this.options.drop(this.waitingPick.id);
+        this.waitingPick = null;
+      }
       if (!this._pickNotOffered(ev, el)) this._onChange(el);
     });
   }

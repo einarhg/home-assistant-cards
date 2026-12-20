@@ -62,7 +62,7 @@
 <circle cx="120" cy="178" r="64" fill="none" stroke="#8d98b0" stroke-width="2" opacity=".6"></circle>
 <rect x="96" y="268" width="48" height="8" rx="4" fill="#b8c1d3"></rect></svg>
 <div class="title">Siemens washer</div>
-<div class="status">Off</div>
+<div class="status">Offline</div>
 <div class="sub">–</div>
 <div class="chips"><span class="chip">–</span><span class="chip">–</span><span class="chip">– cycles</span></div>
 <div class="ctrl">

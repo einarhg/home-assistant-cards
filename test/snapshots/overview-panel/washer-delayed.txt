@@ -2,7 +2,7 @@
 # Drum clean with delayed start: settings locked, temperature fixed.
 
 ## HTML
-<style>[styles.css.txt 89b5cf19]</style>
+<style>[styles.css.txt 2ed32fbd]</style>
 <div class="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="wrap">

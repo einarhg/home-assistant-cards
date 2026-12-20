@@ -2,7 +2,7 @@
 # Balcony sheet: hot tub, string lights, Christmas light.
 
 ## HTML
-<style>[styles.css.txt 82ff80a5]</style>
+<style>[styles.css.txt b9f5885e]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -25,7 +25,7 @@
 <div class="chip lk warn" data-more="lock.demo_front">
 <ha-icon id="c-lk-i" icon="mdi:lock-open-variant" style="--cc: #ffb347;"></ha-icon>
 <div class="tx">
-<div class="a" id="c-lk-a">Unlocked</div></div></div>
+<div class="a" id="c-lk-a">Lock</div></div></div>
 <button class="chip gn" id="gnb" data-act="night">
 <ha-icon icon="mdi:weather-night"></ha-icon><span id="gnb-t">Goodnight</span></button></div></div>
 <div class="main">
@@ -519,8 +519,8 @@
 
 ## Buttons
 [0] data-roff=8 "All off"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.demo_outdoor_stringlight"]}; toast "Balcony lights off"; html f220f6ec
+  tap 1: call homeassistant.turn_off {"entity_id":["light.demo_outdoor_stringlight"]}; toast "Balcony lights off"; html 625b9122
 [1] data-act=tg data-k=8-0 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_outdoor_stringlight"]}; html d4d65d6f
+  tap 1: call light.turn_off {"entity_id":["light.demo_outdoor_stringlight"]}; html 9056dad5
 [2] data-e=switch.demo_hot_tub data-act=more "On"
-  tap 1: more-info switch.demo_hot_tub; html d4d65d6f
+  tap 1: more-info switch.demo_hot_tub; html 9056dad5

@@ -67,7 +67,11 @@ export function areaName(hass: HassRegistry | null | undefined, id: string) {
   return (area && hass?.areas?.[area]?.name) || '';
 }
 
-/** True for the values HA uses for "no reading". */
+/** Only stable lock states have a direct command. */
+export function lockAction(state: string) {
+  return state === 'locked' ? 'unlock' : state === 'unlocked' ? 'lock' : null;
+}
+
 export const isMissing = (v: unknown) => v == null || v === '' || v === 'unavailable' || v === 'unknown';
 
 /** A state as words ("go_charging" becomes "Go charging"), or "–" when there is no reading. */

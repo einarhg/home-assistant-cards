@@ -296,4 +296,26 @@ export const CSS = [
   '.sec .h:has(.h-off){display:flex;align-items:center;justify-content:space-between}',
   '.h-off{font:inherit;font-size:calc(var(--u)*1.4);font-weight:600;letter-spacing:0;text-transform:none;color:inherit;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:calc(var(--u)*.45) calc(var(--u)*1.4);cursor:pointer;transition:opacity .3s}',
   '.h-off:active{scale:.94}.h-off.none{opacity:.4}',
+  `:host(.compact) .head{flex-wrap:wrap;gap:5px;--u:4px}
+  :host(.compact) .head .chips{flex-wrap:wrap;flex:1 1 auto;justify-content:flex-end;gap:4px}
+  :host(.compact) .head .chip{min-height:44px;min-width:44px;justify-content:center;font-size:13px;padding:5px 9px}
+  :host(.compact) .head :is(.sum,.hsep,.gn span,.al .tx,.clock .h2){display:none}
+  :host(.compact) .head .h1{font-size:26px}
+  :host(.compact) .fx{display:none!important}
+  :host(.compact) .rchip{min-width:0;height:auto;padding:4px;border-radius:10px}
+  :host(.compact) .rchip .n{font-size:12px;padding:0}
+  :host(.compact) .rchip .v{font-size:11px;height:auto}
+  :host(.compact) .sheet{--u:clamp(6px,1vmin,8px)}
+  :host(.compact) .sheet :is(button,.lvb){min-height:44px;min-width:44px}
+  :host(.compact) .sheet .lvb{grid-template-columns:44px minmax(0,1fr) auto}
+  :host(.compact) .sheet .lvb-n{font-size:14px}
+  :host(.compact:not(.isport)){height:auto}
+  :host(.compact:not(.isport)) .root{position:relative}
+  :host(.compact:not(.isport)) .main{flex-direction:column}
+  :host(.compact:not(.isport)) .stage{flex:none;height:calc(100dvh - var(--header-height,0px) - 90px)}
+  :host(.compact:not(.isport)) .side{flex:auto;--u:7px}
+  :host(.compact) .wpop{position:fixed;inset:0!important;height:auto!important}
+  :host(.compact:not(.isport)) .sheet{max-width:95%}
+  :host(.compact) .bd,:host(.compact) .spk{min-width:26px;min-height:26px}
+  @media(max-width:480px){:host(.compact) .head .clock{display:none}:host(.compact) .head .chips{justify-content:space-between}}`,
 ].join('');

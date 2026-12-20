@@ -50,9 +50,11 @@ try {
         rooms: root.querySelectorAll('polygon.floor').length,
         labels: Array.from(root.querySelectorAll('.rchip .n'), (el) => el.textContent?.trim() ?? ''),
         sections: Object.fromEntries(names.map((k) => [k, !!root.querySelector('#s-' + k + ':not([hidden])')])),
+        lights: root.querySelector('.h2')?.textContent,
         calls: window.calls,
       };
     }, { tag: tag + '-card', states });
+    if (selected === 'studio' && tag === 'lights-panel') assert.match(result.lights ?? '', /1 of 1 lights on/);
     assert.ok(result.text, tag + ' did not render');
     assert.deepEqual(result.calls, []);
     if (tag === 'floorplan-panel') {

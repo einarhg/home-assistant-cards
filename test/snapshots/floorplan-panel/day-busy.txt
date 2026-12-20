@@ -2,7 +2,7 @@
 # Low winter sun: music playing, vacuum cleaning the living room (with its track), washer running, hot tub heating, bedroom heating, curtains half shut, someone just walked in.
 
 ## HTML
-<style>[styles.css.txt 82ff80a5]</style>
+<style>[styles.css.txt b9f5885e]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -25,7 +25,7 @@
 <div class="chip lk" data-more="lock.demo_front">
 <ha-icon id="c-lk-i" icon="mdi:lock" style="--cc: #7dffb0;"></ha-icon>
 <div class="tx">
-<div class="a" id="c-lk-a">Locked</div></div></div>
+<div class="a" id="c-lk-a">Unlock</div></div></div>
 <button class="chip gn" id="gnb" data-act="night">
 <ha-icon icon="mdi:weather-night"></ha-icon><span id="gnb-t">Goodnight</span></button></div></div>
 <div class="main">
@@ -499,7 +499,7 @@
 <ha-icon icon="mdi:string-lights"></ha-icon></button></span></span><span class="rc-lp">1%</span></div></div></div></div></div></div>
 <div class="smoke banner">
 <ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>
-<div class="sheet" id="sheet" style="top: calc(var(--u)*14.8); bottom: calc(var(--u)*2.2); right: calc(var(--u)*2.2); left: auto; width: calc(var(--u)*50); height: auto; transform: translateX(110%);">
+<div class="sheet" id="sheet" inert="" style="top: calc(var(--u)*14.8); bottom: calc(var(--u)*2.2); right: calc(var(--u)*2.2); left: auto; width: calc(var(--u)*50); height: auto; transform: translateX(110%);">
 <div class="sh-head" id="sh-head"></div>
 <div class="sh-body" id="sh-body"></div></div>
 <div class="ov wpop" id="wpop">
@@ -511,24 +511,24 @@
 
 ## Buttons
 [0] data-dn= "Opening…"
-  tap 1: call script.turn_on {"entity_id":"script.demo_open_downstairs_door"}; toast "Opening the downstairs door"; html 784463a6
-[1] data-more=lock.demo_front "Locked"
-  tap 1: call lock.unlock {"entity_id":"lock.demo_front"}; toast "Unlocking the front door"; html edd260f1
+  tap 1: call script.turn_on {"entity_id":"script.demo_open_downstairs_door"}; toast "Opening the downstairs door"; html 65cf396b
+[1] data-more=lock.demo_front "Unlock"
+  tap 1: call lock.unlock {"entity_id":"lock.demo_front"}; toast "Unlocking the front door"; html e5387ca6
 [2] data-room=7 "Laundry45 min left"
-  tap 1: html 699e2a1d
+  tap 1: html 5a171dd0
 [3] data-more=vacuum.demo_robot_robot_cleaner "Vacuuming + mopping"
-  tap 1: more-info vacuum.demo_robot_robot_cleaner; html 5063db08
+  tap 1: more-info vacuum.demo_robot_robot_cleaner; html b30ace3d
 [4] data-act=spk "Play That Funky Music · Wild Cherry"
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html 5063db08
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html b30ace3d
 [5] data-pl=info "Now playing · Living RoomPlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html 5063db08
+  tap 1: more-info media_player.demo_lounge_audio; html b30ace3d
 [6] data-more=weather.demo_forecast_home "1°SunnyWind 3 m/s N · 71% humidity"
-  tap 1: more-info weather.demo_forecast_home; html 5063db08
+  tap 1: more-info weather.demo_forecast_home; html b30ace3d
 [7] data-vac=home "Send vacuum homeVacuuming + mopping · 64%"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum going home"; button text "Send vacuum homeHeading home… · 64%"; html 2e572836
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum going home"; button text "Send vacuum homeHeading home… · 64%"; html f181d06d
 [8] data-rl=5 "Office100%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.demo_hue_play_1"]}; toast "Office lights off"; html ffb229eb
+  tap 1: call homeassistant.turn_off {"entity_id":["light.demo_hue_play_1"]}; toast "Office lights off"; html f2e4de72
 [9] data-rl=6 "Bedroom47%"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.demo_hue_color_spot_1","light.demo_hue_color_spot_2"]}; toast "Bedroom lights off"; html d6e791e9
+  tap 1: call homeassistant.turn_off {"entity_id":["light.demo_hue_color_spot_1","light.demo_hue_color_spot_2"]}; toast "Bedroom lights off"; html 3c5db702
 [10] hold data-act=spk "Play That Funky Music · Wild Cherry"
-  tap 1: held; html e9c17972
+  tap 1: held; html 091a616f

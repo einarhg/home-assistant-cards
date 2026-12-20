@@ -2,7 +2,7 @@
 # Every entity unavailable and no forecast.
 
 ## HTML
-<style>[styles.css.txt 82ff80a5]</style>
+<style>[styles.css.txt b9f5885e]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -14,7 +14,7 @@
 <div class="hsep"></div>
 <div class="sum">
 <div class="s1" id="sum1">Smoke detector offline (+6 more).</div>
-<div class="s2" id="sum2" style="animation: 0.7s ease 0s 1 normal none running sfade;">All lights off</div></div>
+<div class="s2" id="sum2" style="animation: 0.7s ease 0s 1 normal none running sfade;">21 offline</div></div>
 <div class="chips">
 <button class="chip al warn" id="alc" aria-haspopup="dialog" aria-label="Warnings" data-alert="" style="">
 <ha-icon icon="mdi:alert-outline"></ha-icon><span class="tx"><span class="a" id="al-a">Smoke detector offline +6</span></span></button>
@@ -397,7 +397,7 @@
 <ha-icon class="rc-vc" icon="mdi:play"></ha-icon></button></div>
 <div id="rc-li" class="card rc grow">
 <div class="rc-hd">
-<div class="rc-h">Lights <span class="rc-s">· all off</span></div>
+<div class="rc-h">Lights <span class="rc-s">· 21 offline</span></div>
 <button class="pill sm" data-aoff="">All off</button></div>
 <div class="rc-lg">
 <div class="rc-lr" data-rl="0" style="--lc:255,200,140;--lp:0%" role="button" aria-label="Kitchen lights"><b></b><span class="rc-li">
@@ -460,7 +460,7 @@
 <ha-icon icon="mdi:string-lights"></ha-icon></button></span></span><span class="rc-lp">Off</span></div></div></div></div></div></div>
 <div class="smoke banner">
 <ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>
-<div class="sheet" id="sheet" style="top: calc(var(--u)*14.8); bottom: calc(var(--u)*2.2); right: calc(var(--u)*2.2); left: auto; width: calc(var(--u)*50); height: auto; transform: translateX(110%);">
+<div class="sheet" id="sheet" inert="" style="top: calc(var(--u)*14.8); bottom: calc(var(--u)*2.2); right: calc(var(--u)*2.2); left: auto; width: calc(var(--u)*50); height: auto; transform: translateX(110%);">
 <div class="sh-head" id="sh-head"></div>
 <div class="sh-body" id="sh-body"></div></div>
 <div class="ov wpop" id="wpop">
@@ -472,38 +472,38 @@
 
 ## Buttons
 [0] data-alert= "Smoke detector offline +6"
-  tap 1: html 45638247
+  tap 1: html 1f48960f
 [1] data-more=lock.demo_front "Lock offline"
-  tap 1: call lock.lock {"entity_id":"lock.demo_front"}; toast "Locking the front door"; html e5aa31c5
+  tap 1: more-info lock.demo_front; html f3d70db9
 [2] data-room=0 "Kitchen–°"
-  tap 1: button class "rchip sel"; html a1f41d9b
+  tap 1: button class "rchip sel"; html 3a2bc8bd
 [3] data-room=1 "Living room–°"
-  tap 1: button class "rchip sel"; html c6ecbdce
+  tap 1: button class "rchip sel"; html 3610ebc3
 [4] data-room=4 "Bathroom–°"
-  tap 1: button class "rchip sel"; html e66c41aa
+  tap 1: button class "rchip sel"; html 760be80f
 [5] data-room=5 "Office–°"
-  tap 1: button class "rchip sel"; html 2dfc5a50
+  tap 1: button class "rchip sel"; html cb118a6e
 [6] data-room=6 "Bedroom–°"
-  tap 1: button class "rchip sel"; html e9ea782a
+  tap 1: button class "rchip sel"; html aebc4240
 [7] data-room=7 "LaundryWasher offline"
-  tap 1: html 39fab874
+  tap 1: html 8f3cfedc
 [8] data-room=8 "Balcony–°"
-  tap 1: button class "rchip sel"; html c4b4a5f2
+  tap 1: button class "rchip sel"; html f2e985ec
 [9] data-more=vacuum.demo_robot_robot_cleaner "–"
-  tap 1: more-info vacuum.demo_robot_robot_cleaner; html 5a35d941
+  tap 1: more-info vacuum.demo_robot_robot_cleaner; html f3d70db9
 [10] data-more=weather.demo_forecast_home "–Unavailable"
-  tap 1: more-info weather.demo_forecast_home; html 5a35d941
+  tap 1: more-info weather.demo_forecast_home; html f3d70db9
 [11] data-vac=all "Vacuum everywhereUnavailable"
-  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum cleaning everywhere"; button text "Vacuum everywhereStarting…"; html d8f2686a
+  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum cleaning everywhere"; button text "Vacuum everywhereStarting…"; html aa395382
 [12] data-rl=0 "KitchenOff"
-  tap 1: html 5a35d941
+  tap 1: html f3d70db9
 [13] data-rl=1 "Living roomOff"
-  tap 1: html 5a35d941
+  tap 1: html f3d70db9
 [14] data-rl=2 "HallwayOff"
-  tap 1: html 5a35d941
+  tap 1: html f3d70db9
 [15] data-rl=8 "BalconyOff"
-  tap 1: html 5a35d941
+  tap 1: html f3d70db9
 [16] hold data-rl=1 "Living roomOff"
-  tap 1: held; html c6ecbdce
+  tap 1: held; html 3610ebc3
 [17] slide data-rl=0 "KitchenOff"
-  tap 1: slid; html 5a35d941
+  tap 1: slid; html f3d70db9

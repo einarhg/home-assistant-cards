@@ -13,7 +13,7 @@ import type { HassServices, HassStates } from '../../shared/ha.ts';
 import { Pending } from '../../shared/pending.ts';
 import { skyPhase } from '../../shared/sky.ts';
 import { esc } from '../../shared/text.ts';
-import { MOP_PHASE, VacuumControl } from '../../shared/vacuum.ts';
+import { VacuumControl } from '../../shared/vacuum.ts';
 import { DEFAULTS } from './config.ts';
 import type { VacuumConfig } from './config.ts';
 import { readPart, readRobot } from './model.ts';
@@ -45,37 +45,31 @@ class VacuumPanel extends BaseCard<VacuumConfig, VacuumHass> {
     return 12;
   }
 
-  /** Entities whose state is shown, so a change to any of them redraws the card. */
-  _watched() {
+  private model?: ReturnType<VacuumPanel['readModel']>;
+
+  private readModel(hass: VacuumHass | undefined) {
     const c = this.config;
-    const ids = [c.vacuum, c.status, c.battery, c.charging, c.area, c.time, c.mop, MOP_PHASE];
-    c.settings.forEach((s) => ids.push(s.entity));
-    c.toggles.forEach((t) => ids.push(t.entity));
-    c.parts.forEach((p) => {
-      ids.push(p.entity);
-      if (p.left) ids.push(p.left);
-    });
-    return ids;
+    this.pending.settle(hass);
+    return {
+      robot: readRobot(hass, c),
+      settings: c.settings.map(({ entity }) => attrOf(hass, entity, 'options')),
+      parts: c.parts.map(part => readPart(hass, part)),
+      values: [...c.settings, ...c.toggles].map(({ entity }) => this.pending.value(hass, entity)),
+      armed: this.confirm.armed, busy: this.vacuumControl.busy,
+      phase: skyPhase(attrOf(hass, c.sun, 'elevation')),
+    } as const;
   }
 
   override signature(hass: VacuumHass | undefined) {
-    const c = this.config;
-    this.pending.settle(hass);
-    return [
-      ...this._watched().map((id) => stateOf(hass, id)),
-      JSON.stringify(attrOf(hass, c.vacuum, 'vacuum.cleaning_progress')),
-      this.pending.key(),
-      this.confirm.armed,
-      this.vacuumControl.busy,
-      skyPhase(attrOf(hass, c.sun, 'elevation')),
-    ].join('|');
+    this.model = this.readModel(hass);
+    return JSON.stringify(this.model);
   }
 
   override render() {
     if (!this.config.vacuum) return '<div>No vacuum configured</div>';
     const hass = this.hass;
     const c = this.config;
-    const robot = readRobot(hass, c);
+    const { robot, parts, phase, settings } = this.model ?? this.readModel(hass);
     const shown = (id: string) => this.pending.value(hass, id);
     const dnd = c.toggles.find((t) => /no_disturb/.test(t.entity));
     this._mapSrc = this._mapUrl();
@@ -83,16 +77,16 @@ class VacuumPanel extends BaseCard<VacuumConfig, VacuumHass> {
       config: c,
       robot,
       status: this.vacuumControl.busy || robot.statusText,
-      phase: skyPhase(attrOf(hass, c.sun, 'elevation')),
+      phase,
       mapUrl: this._mapSrc,
       chips: view.chips(robot, !!dnd && shown(dnd.entity) === 'on'),
-      settings: c.settings.map((setting) => {
-        const raw = attrOf(hass, setting.entity, 'options');
+      settings: c.settings.map((setting, i) => {
+        const raw = settings[i];
         const options = Array.isArray(raw) ? raw.filter((value: unknown): value is string => typeof value === 'string') : [];
         return view.settingRow(setting, options, shown(setting.entity));
       }).join(''),
       toggles: view.toggleButtons(c.toggles, (id) => shown(id) === 'on'),
-      parts: c.parts.map((p) => view.partRow(readPart(hass, p), !!p.reset && this.confirm.isArmed(p.reset))).join(''),
+      parts: parts.map((p) => view.partRow(p, !!p.reset && this.confirm.isArmed(p.reset))).join(''),
     });
   }
 

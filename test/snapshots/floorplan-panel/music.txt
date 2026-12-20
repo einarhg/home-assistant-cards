@@ -2,7 +2,7 @@
 # Music popup (hold the speaker) while music plays: speakers, controls, the library button.
 
 ## HTML
-<style>[styles.css.txt 82ff80a5]</style>
+<style>[styles.css.txt b9f5885e]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -25,7 +25,7 @@
 <div class="chip lk" data-more="lock.demo_front">
 <ha-icon id="c-lk-i" icon="mdi:lock" style="--cc: #7dffb0;"></ha-icon>
 <div class="tx">
-<div class="a" id="c-lk-a">Locked</div></div></div>
+<div class="a" id="c-lk-a">Unlock</div></div></div>
 <button class="chip gn" id="gnb" data-act="night">
 <ha-icon icon="mdi:weather-night"></ha-icon><span id="gnb-t">Goodnight</span></button></div></div>
 <div class="main">
@@ -499,7 +499,7 @@
 <ha-icon icon="mdi:string-lights"></ha-icon></button></span></span><span class="rc-lp">1%</span></div></div></div></div></div></div>
 <div class="smoke banner">
 <ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>
-<div class="sheet" id="sheet" style="top: calc(var(--u)*14.8); bottom: calc(var(--u)*2.2); right: calc(var(--u)*2.2); left: auto; width: calc(var(--u)*50); height: auto; transform: translateX(110%);">
+<div class="sheet" id="sheet" inert="" style="top: calc(var(--u)*14.8); bottom: calc(var(--u)*2.2); right: calc(var(--u)*2.2); left: auto; width: calc(var(--u)*50); height: auto; transform: translateX(110%);">
 <div class="sh-head" id="sh-head"></div>
 <div class="sh-body" id="sh-body"></div></div>
 <div class="ov wpop" id="wpop">
@@ -563,16 +563,16 @@
 
 ## Buttons
 [0] div.ov.wpop.open "Now playing · Living RoomPlay That Funky MusicWild Cherry · Wild Cherry2:10-2:50Lounge speakerDemo speaker[LG] webOS TV OLED77B46LA"
-  tap 1: button class "ov wpop"; html fbafd4ac
+  tap 1: button class "ov wpop"; html 6502eab7
 [1] data-mu=close ""
-  tap 1: html fbafd4ac
+  tap 1: html 6502eab7
 [2] data-pl=mute ""
-  tap 1: call media_player.volume_mute {"entity_id":"media_player.demo_lounge_audio","is_volume_muted":true}; html e9c17972
+  tap 1: call media_player.volume_mute {"entity_id":"media_player.demo_lounge_audio","is_volume_muted":true}; html 091a616f
 [3] input.pl-v ""
-  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.demo_lounge_audio","volume_level":0.37}; html 58831f4a
+  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.demo_lounge_audio","volume_level":0.37}; html 23b765b9
 [4] data-ent=media_player.demo_lounge_audio data-mu=spk "Lounge speaker"
-  tap 1: html e9c17972
+  tap 1: html 091a616f
 [5] data-ent=media_player.demo_speaker_2 data-mu=spk "Demo speaker"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_speaker_2","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to Demo speaker"; button class "pill sm pend"; html fa8f5deb
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_speaker_2","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to Demo speaker"; button class "pill sm pend"; html 92ff13ba
 [6] data-ent=media_player.demo_second_tv data-mu=spk "[LG] webOS TV OLED77B46LA"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_second_tv","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to [LG] webOS TV OLED77B46LA"; button class "pill sm pend"; html 59f1873d
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_second_tv","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to [LG] webOS TV OLED77B46LA"; button class "pill sm pend"; html c0761f2a

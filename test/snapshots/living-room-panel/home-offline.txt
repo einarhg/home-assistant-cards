@@ -2,7 +2,7 @@
 # Thermostat, light, speaker, weather and sensors unavailable; no history.
 
 ## HTML
-<style>[styles.css.txt 3d46d0d6]</style>
+<style>[styles.css.txt 70d9b1b5]</style>
 <div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
 <div class="shade"></div>
 <div class="glow" style="background:none"></div>
@@ -14,8 +14,8 @@
 <div class="chips">
 <div class="chip warn">
 <ha-icon icon="mdi:weather-cloudy"></ha-icon>–°</div>
-<div class="chip" data-act="more" data-ent="sensor.demo_washing_machine_operation_state" style="cursor:pointer">
-<ha-icon icon="mdi:washing-machine-off"></ha-icon>Washer off</div>
+<div class="chip warn" data-act="more" data-ent="sensor.demo_washing_machine_operation_state" style="cursor:pointer">
+<ha-icon icon="mdi:washing-machine-alert"></ha-icon>Washer offline</div>
 <div class="chip warn">
 <ha-icon icon="mdi:lock-alert"></ha-icon>Lock offline</div>
 <div class="chip" data-act="nav" data-path="music" style="cursor:pointer">
@@ -77,9 +77,12 @@
 <div class="hv"><b>–%</b><span>Humidity</span></div>
 <div class="spark">
 <svg viewBox="0 0 200 60" preserveAspectRatio="none"></svg></div></div></div>
+<div class="toast"></div>
 
 ## Buttons
-[0] data-act=mode data-mode=auto ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"auto"}; html 74eeda67
-[1] data-act=cleanup "Start cleanup–"
-  tap 1: call vacuum.start {} target {"area_id":"living_room"}; button text "Start cleanupStarting…"; html fd90c4c2
+[0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Washer offline"
+  tap 1: more-info sensor.demo_washing_machine_operation_state; html b892a38f
+[1] data-act=mode data-mode=auto ""
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"auto"}; html b892a38f
+[2] data-act=cleanup "Start cleanup–"
+  tap 1: call vacuum.start {} target {"area_id":"living_room"}; button text "Start cleanupStarting…"; html 628db774

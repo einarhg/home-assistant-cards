@@ -9,6 +9,7 @@
     "test": "node test/check.mts",
     "test:behavior": "node test/check.mts --behavior",
     "test:update": "node test/check.mts --update",
+    "doctor": "node doctor.mts",
     "deploy": "node deploy.mts"
   },
   "devDependencies": {

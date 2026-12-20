@@ -1,5 +1,6 @@
 // The two pages as HTML, from what model.js read. Taps are data-act attributes (index.js handles them).
 
+import { toastCss } from '../../shared/styles.ts';
 import { dialSvg } from '../../shared/dial.ts';
 import { levelBarHtml } from '../../shared/level-bar.ts';
 import { esc } from '../../shared/text.ts';
@@ -48,7 +49,7 @@ export function homeHtml(h: HomeModel, c: LivingConfig, css: string) {
     .join('');
   const scenes = h.scenes.map((s) => `<button class="pill scn" data-act="scene" data-ent="${esc(s.entity)}"><ha-icon icon="${esc(s.icon)}"></ha-icon>${esc(s.name)}</button>`).join('');
   return [
-    `<style>${css}</style>`,
+    `<style>${css}${toastCss}</style>`,
     `<div class="bg" style="background:${h.background}"></div><div class="shade"></div><div class="glow" style="background:${glow}"></div>`,
     '<div class="root">',
     `<div class="head"><div><div class="h1 clk">${esc(h.clock.time)}</div><div class="h2 dt">${esc(h.clock.date)}</div></div><div class="chips">${h.chips.map(chip).join('')}</div></div>`,
@@ -63,6 +64,7 @@ export function homeHtml(h: HomeModel, c: LivingConfig, css: string) {
     '</div>',
     c.humidity && `<div class="card hum"><div class="hv"><b>${h.humidity == null ? '–' : Math.round(h.humidity)}%</b><span>Humidity</span></div><div class="spark">${sparkSvg(h.history)}</div></div>`,
     '</div>',
+    '<div class="toast"></div>',
     smokeHtml(h.smoke),
   ].filter(Boolean).join('');
 }
@@ -70,11 +72,12 @@ export function homeHtml(h: HomeModel, c: LivingConfig, css: string) {
 /** The music page: the shared player, big, over the cover art (or the sky), with a back button. */
 export function musicHtml(m: ReturnType<typeof readMusic>, css: string, player: string) {
   return [
-    `<style>${css}</style>`,
+    `<style>${css}${toastCss}</style>`,
     m.art ? `<div class="artbg" style="background-image:url('${esc(m.art)}')"></div>` : `<div class="bg" style="background:${m.background}"></div>`,
     '<div class="shade"></div>',
     '<button class="rb back" data-act="nav" data-path="home" aria-label="Back"><ha-icon icon="mdi:arrow-left"></ha-icon></button>',
     `<div class="mroot mus">${player}</div>`,
+    '<div class="toast"></div>',
     smokeHtml(m.smoke),
   ].join('');
 }

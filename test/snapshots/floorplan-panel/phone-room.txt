@@ -2,7 +2,7 @@
 # Phone with the bedroom sheet open.
 
 ## HTML
-<style>[styles.css.txt 82ff80a5]</style>
+<style>[styles.css.txt b9f5885e]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -25,7 +25,7 @@
 <div class="chip lk" data-more="lock.demo_front">
 <ha-icon id="c-lk-i" icon="mdi:lock" style="--cc: #7dffb0;"></ha-icon>
 <div class="tx">
-<div class="a" id="c-lk-a">Locked</div></div></div>
+<div class="a" id="c-lk-a">Unlock</div></div></div>
 <button class="chip gn" id="gnb" data-act="night">
 <ha-icon icon="mdi:weather-night"></ha-icon><span id="gnb-t">Goodnight</span></button></div></div>
 <div class="main">

@@ -2,7 +2,7 @@
 # Smoke, jammed lock, vacuum error, washer error, laundry waiting, a radiator offline, a thermostat offline, a stale sensor, safety mode, speaker offline.
 
 ## HTML
-<style>[styles.css.txt 82ff80a5]</style>
+<style>[styles.css.txt b9f5885e]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -488,7 +488,7 @@
 <ha-icon icon="mdi:string-lights"></ha-icon></button></span></span><span class="rc-lp">1%</span></div></div></div></div></div></div>
 <div class="smoke banner">
 <ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>
-<div class="sheet" id="sheet" style="top: calc(var(--u)*14.8); bottom: calc(var(--u)*2.2); right: calc(var(--u)*2.2); left: auto; width: calc(var(--u)*50); height: auto; transform: translateX(110%);">
+<div class="sheet" id="sheet" inert="" style="top: calc(var(--u)*14.8); bottom: calc(var(--u)*2.2); right: calc(var(--u)*2.2); left: auto; width: calc(var(--u)*50); height: auto; transform: translateX(110%);">
 <div class="sh-head" id="sh-head"></div>
 <div class="sh-body" id="sh-body"></div></div>
 <div class="ov wpop" id="wpop">
@@ -500,16 +500,16 @@
 
 ## Buttons
 [0] data-alert= "Smoke detected +6"
-  tap 1: html 30b59d9f
+  tap 1: html 70eedd70
 [1] data-more=lock.demo_front "Jammed"
-  tap 1: call lock.lock {"entity_id":"lock.demo_front"}; toast "Locking the front door"; html f2bff8b2
+  tap 1: more-info lock.demo_front; html fcf94cbb
 [2] data-more=vacuum.demo_robot_robot_cleaner "Error"
-  tap 1: more-info vacuum.demo_robot_robot_cleaner; html 26e73bd8
+  tap 1: more-info vacuum.demo_robot_robot_cleaner; html fcf94cbb
 [3] data-pl=info "Music · Living RoomNothing playingPick a playlist, station or album"
-  tap 1: more-info media_player.demo_lounge_audio; html 26e73bd8
+  tap 1: more-info media_player.demo_lounge_audio; html fcf94cbb
 [4] data-pl=lib "Choose music"
-  tap 1: music library open (1) for media_player.demo_lounge_audio; html 26e73bd8
+  tap 1: music library open (1) for media_player.demo_lounge_audio; html fcf94cbb
 [5] data-more=weather.demo_forecast_home "-2°Unusual weatherWind 6 m/s N · 83% humidity"
-  tap 1: more-info weather.demo_forecast_home; html 26e73bd8
+  tap 1: more-info weather.demo_forecast_home; html fcf94cbb
 [6] data-vac=all "Vacuum everywhereError · 100%"
-  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum cleaning everywhere"; button text "Vacuum everywhereStarting… · 100%"; html a9233e39
+  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum cleaning everywhere"; button text "Vacuum everywhereStarting… · 100%"; html 3e7c7828

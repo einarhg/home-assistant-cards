@@ -2,7 +2,7 @@
 # Office sheet with the thermostat and lights offline.
 
 ## HTML
-<style>[styles.css.txt 82ff80a5]</style>
+<style>[styles.css.txt b9f5885e]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -14,7 +14,7 @@
 <div class="hsep"></div>
 <div class="sum">
 <div class="s1" id="sum1">Smoke detector offline (+6 more).</div>
-<div class="s2" id="sum2" style="animation: 0.7s ease 0s 1 normal none running sfade;">All lights off</div></div>
+<div class="s2" id="sum2" style="animation: 0.7s ease 0s 1 normal none running sfade;">21 offline</div></div>
 <div class="chips">
 <button class="chip al warn" id="alc" aria-haspopup="dialog" aria-label="Warnings" data-alert="" style="">
 <ha-icon icon="mdi:alert-outline"></ha-icon><span class="tx"><span class="a" id="al-a">Smoke detector offline +6</span></span></button>
@@ -397,7 +397,7 @@
 <ha-icon class="rc-vc" icon="mdi:play"></ha-icon></button></div>
 <div id="rc-li" class="card rc grow">
 <div class="rc-hd">
-<div class="rc-h">Lights <span class="rc-s">· all off</span></div>
+<div class="rc-h">Lights <span class="rc-s">· 21 offline</span></div>
 <button class="pill sm" data-aoff="">All off</button></div>
 <div class="rc-lg">
 <div class="rc-lr" data-rl="0" style="--lc:255,200,140;--lp:0%" role="button" aria-label="Kitchen lights"><b></b><span class="rc-li">
@@ -474,7 +474,7 @@
 <div>
 <div class="big">–<small>°C</small></div>
 <div class="st">
-<ha-icon icon="mdi:radiator"></ha-icon>Idle</div></div>
+<ha-icon icon="mdi:radiator"></ha-icon>Offline</div></div>
 <div></div>
 <div class="tgt">
 <button class="rb" data-act="temp" data-d="-1" aria-label="Lower">
@@ -485,16 +485,16 @@
 <div class="sec">
 <div class="h">Lights
 <button class="h-off none" data-roff="5">All off</button></div>
-<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Ceiling brightness" aria-valuenow="0" data-bar="5-0"><b></b>
+<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Ceiling brightness" aria-valuenow="0" inert=""><b></b>
 <button class="lvb-i tg" data-act="tg" data-k="5-0" aria-label="Toggle Ceiling">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></button><span class="lvb-n">Ceiling</span><span class="lvb-v">Offline</span></div>
-<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Monitor brightness" aria-valuenow="0" data-bar="5-1"><b></b>
+<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Monitor brightness" aria-valuenow="0" inert=""><b></b>
 <button class="lvb-i tg" data-act="tg" data-k="5-1" aria-label="Toggle Monitor">
 <ha-icon icon="mdi:monitor-shimmer"></ha-icon></button><span class="lvb-n">Monitor</span><span class="lvb-v">Offline</span></div>
-<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Desk strip brightness" aria-valuenow="0" data-bar="5-2"><b></b>
+<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Desk strip brightness" aria-valuenow="0" inert=""><b></b>
 <button class="lvb-i tg" data-act="tg" data-k="5-2" aria-label="Toggle Desk strip">
 <ha-icon icon="mdi:led-strip-variant"></ha-icon></button><span class="lvb-n">Desk strip</span><span class="lvb-v">Offline</span></div>
-<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Lamp brightness" aria-valuenow="0" data-bar="5-3"><b></b>
+<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Lamp brightness" aria-valuenow="0" inert=""><b></b>
 <button class="lvb-i tg" data-act="tg" data-k="5-3" aria-label="Toggle Lamp">
 <ha-icon icon="mdi:desk-lamp"></ha-icon></button><span class="lvb-n">Lamp</span><span class="lvb-v">Offline</span></div></div>
 <div class="sec">
@@ -519,20 +519,20 @@
 
 ## Buttons
 [0] data-roff=5 "All off"
-  tap 1: html 2dfc5a50
+  tap 1: html cb118a6e
 [1] data-act=tg data-k=5-0 ""
-  tap 1: toast "Ceiling is offline"; html d475079f
+  tap 1: toast "Ceiling is offline"; html 6420ed19
 [2] data-act=tg data-k=5-1 ""
-  tap 1: toast "Monitor is offline"; html daaf6a18
+  tap 1: toast "Monitor is offline"; html a6a9988e
 [3] data-act=tg data-k=5-2 ""
-  tap 1: toast "Desk strip is offline"; html 2575da31
+  tap 1: toast "Desk strip is offline"; html 9c276e9b
 [4] data-act=tg data-k=5-3 ""
-  tap 1: toast "Lamp is offline"; html 62b437ea
+  tap 1: toast "Lamp is offline"; html bdd512ec
 [5] data-n=Office data-act=cleanroom data-id=16 "Clean"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["16"]}; toast "Vacuum heading to office"; html a5023737
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["16"]}; toast "Vacuum heading to office"; html b92af21d
 [6] data-e=scene.demo_office_bright data-act=scene "Bright"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_bright"}; toast "Bright"; html 09cb6bad
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_bright"}; toast "Bright"; html 07946edb
 [7] data-e=scene.demo_office_chill_2 data-act=scene "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_chill_2"}; toast "Chill"; html b70e6ae9
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_chill_2"}; toast "Chill"; html 62d09c0b
 [8] data-e=scene.demo_office_orange_fields data-act=scene "Orange fields"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_orange_fields"}; toast "Orange fields"; html 09c6ada8
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_orange_fields"}; toast "Orange fields"; html 334e2936

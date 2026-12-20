@@ -77,7 +77,7 @@ export class HeaderPart {
     if (!lockIcon) return;
     lockIcon.setAttribute('icon', lock === 'locked' ? 'mdi:lock' : 'mdi:lock-open-variant');
     lockIcon.style.setProperty('--cc', lock === 'locked' ? '#7dffb0' : '#ffb347');
-    card.setText('c-lk-a', lock === 'locked' ? 'Locked' : isMissing(lock) ? 'Lock offline' : stateText(lock));
+    card.setText('c-lk-a', lock === 'locked' ? 'Unlock' : lock === 'unlocked' ? 'Lock' : isMissing(lock) ? 'Lock offline' : stateText(lock));
     const lockChip = lockIcon.closest('.chip');
     if (lockChip) lockChip.classList.toggle('warn', lock !== 'locked' && !isMissing(lock));
   }
@@ -91,7 +91,9 @@ export class HeaderPart {
     const al = alerts(h, c);
     const dialog = sr.querySelector<HTMLDialogElement>('dialog.warnings[open]');
     if (dialog) this.drawWarnings(dialog, al);
-    const lights = card.model.fixtures().filter((x) => card.model.fixtureState(x.f).on).length;
+    const fixtures = card.model.fixtures().filter(x => !x.f.hide_na || !card.model.fixtureState(x.f).na).map(x => card.model.fixtureState(x.f));
+    const lights = fixtures.filter(x => x.on).length;
+    const offline = fixtures.filter(x => x.na).length;
     const bad = new Set(al.filter((x) => x.room != null).map((x) => x.room));
     const temps: number[] = [];
     c.rooms.forEach((r, ri) => {
@@ -107,7 +109,7 @@ export class HeaderPart {
     }
     const line = summaryLine(h, c, { hour: houseHour(c.time_zone), alerts: al, lights, forecast: card.forecast(), vacuumPoint: card.robot.point });
     const avg = temps.length ? `${(temps.reduce((p, q) => p + q, 0) / temps.length).toFixed(1)}° inside` : '';
-    const facts = [[avg, line.outside ? `${line.outside} outside` : ''].filter(Boolean).join(' · '), lights ? `${lights} light${lights === 1 ? '' : 's'} on` : 'All lights off', music].filter(Boolean);
+    const facts = [[avg, line.outside ? `${line.outside} outside` : ''].filter(Boolean).join(' · '), lights ? `${lights} light${lights === 1 ? '' : 's'} on` : offline ? offline + ' offline' : 'All lights off', music].filter(Boolean);
     card.setText('sum1', line.text);
     // the second line rotates through the facts every 8 s
     const s2 = sr.getElementById('sum2');

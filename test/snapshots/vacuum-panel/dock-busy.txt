@@ -2,7 +2,7 @@
 # Mid-clean trip to the dock to wash the mop, 16% done. Night.
 
 ## HTML
-<style>[styles.css.txt bd4adb32]</style>
+<style>[styles.css.txt 6d46819b]</style>
 <div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
 <div class="shade"></div>
 <div class="wrap">

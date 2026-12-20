@@ -71,6 +71,7 @@ export function vacuumCardHtml(hass: HassStates | undefined, c: MapConfig, pendi
  */
 export function lightsCardHtml(rooms: MapRoom[], fixtureState: (fixture: MapFixture) => ReturnType<typeof readFixture>, level?: { ri: number; p: number } | null) {
   let total = 0;
+  let offline = 0;
   const rows = rooms
     .map((r, ri) => {
       const fx = (r.fixtures || []).filter((f) => !(f.hide_na && fixtureState(f).na));
@@ -81,6 +82,7 @@ export function lightsCardHtml(rooms: MapRoom[], fixtureState: (fixture: MapFixt
       const icons = fx
         .map((f) => {
           const q = fixtureState(f);
+          if (q.na) offline++;
           if (q.on) {
             n++;
             pct += q.pct;
@@ -97,5 +99,5 @@ export function lightsCardHtml(rooms: MapRoom[], fixtureState: (fixture: MapFixt
       return `<div class="rc-lr${p ? ' on' : ''}" data-rl="${ri}" style="--lc:${col};--lp:${p}%" role="button" aria-label="${esc(r.name)} lights"><b></b><span class="rc-li"><ha-icon icon="${esc(r.icon || 'mdi:lightbulb')}"></ha-icon></span><span class="rc-lm"><span class="rc-ln">${esc(r.name)}</span><span class="rc-lf">${icons}</span></span><span class="rc-lp">${p ? `${p}%` : 'Off'}</span></div>`;
     })
     .join('');
-  return `<div class="rc-hd"><div class="rc-h">Lights <span class="rc-s">· ${total ? `${total} on` : 'all off'}</span></div><button class="pill sm" data-aoff>All off</button></div><div class="rc-lg">${rows}</div>`;
+  return `<div class="rc-hd"><div class="rc-h">Lights <span class="rc-s">· ${total ? `${total} on` : offline ? offline + ' offline' : 'all off'}</span></div><button class="pill sm" data-aoff>All off</button></div><div class="rc-lg">${rows}</div>`;
 }

@@ -99,7 +99,15 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
 
   /** Calls an HA service (see callService: HA shows a failure itself). */
   call(domain: string, service: string, data?: ServiceData, target?: ServiceTarget) {
-    return callService(this._hass, domain, service, data, target);
+    const request = callService(this._hass, domain, service, data, target);
+    const pending = setTimeout(() => {
+      if (this.isConnected) this.toast('Waiting for Home Assistant…');
+    }, 600);
+    request.then(accepted => {
+      clearTimeout(pending);
+      if (!accepted && this.isConnected) this.toast('Command failed');
+    });
+    return request;
   }
 
   /** Only acknowledge an action once HA accepts it. HA reports failures itself. */

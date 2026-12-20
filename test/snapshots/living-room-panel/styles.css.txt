@@ -242,3 +242,5 @@ button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none
 .artbg{position:absolute;top:-6%;left:-6%;right:-6%;bottom:-6%;background-size:cover;background-position:center;-webkit-filter:blur(calc(var(--u)*5)) brightness(.4);filter:blur(calc(var(--u)*5)) brightness(.4)}
 .back{position:absolute;z-index:3;top:calc(var(--u)*2.2);left:calc(var(--u)*2.2);width:calc(var(--u)*9);height:calc(var(--u)*9);background:rgba(10,16,36,.45)}
 .back ha-icon{--mdc-icon-size:calc(var(--u)*4.4)}
+.toast{position:fixed;left:50%;bottom:calc(var(--u)*4);transform:translate(-50%,calc(var(--u)*3));z-index:30;padding:calc(var(--u)*1.4) calc(var(--u)*2.8);border-radius:calc(var(--u)*2.8);background:rgba(10,16,36,.9);border:1px solid rgba(255,255,255,.14);font-size:calc(var(--u)*2.2);white-space:nowrap;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 calc(var(--u)*1) calc(var(--u)*4) rgba(0,0,0,.4)}
+.toast.on{opacity:1;transform:translate(-50%,0)}

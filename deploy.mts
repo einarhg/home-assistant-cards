@@ -26,8 +26,8 @@ import { join } from 'node:path';
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
 const force = args.includes('--force');
-if (args.some((a) => !a.startsWith('--'))) {
-  console.error('deploy: the cards share code, so they are deployed together: run npm run deploy without card names');
+if (args.some((a) => !['--dry-run','--force'].includes(a))) {
+  console.error('deploy: expected only --dry-run or --force');
   process.exit(1);
 }
 const settings = join(profilePath(selected), 'deploy.json');
@@ -154,6 +154,19 @@ async function main() {
   delete env.HA_TOKEN;
   execFileSync(process.execPath, [dryRun ? 'build.mts' : 'test/check.mts'], { stdio: 'inherit', env });
   const cards = builtCards();
+  // An existing registration must keep receiving its matching chunks.
+  if (record(target) && target.fancy === false) {
+    if (!HA_TOKEN) fail('Need HA_TOKEN to check optional Fancy registration');
+    const api = await connect(HA_URL, HA_TOKEN);
+    try {
+      const resources = await api.send({ type: 'lovelace/resources' });
+      if (!Array.isArray(resources) || !resources.every(isResource)) return fail('Invalid resources');
+      if (!resources.some(r => r.url.split('?')[0] === '/local/cards/fancy-cards.js')) {
+        const index = cards.findIndex(c => c.file === 'fancy-cards.js');
+        if (index >= 0) cards.splice(index, 1);
+      }
+    } finally { api.close(); }
+  }
   const chunks = builtChunks();
   if (!dryRun && !HA_TOKEN) fail('HA_TOKEN is not set (a long-lived access token from your HA profile)');
   if (!existsSync(HA_WWW)) fail(`can't see HA's cards folder at ${HA_WWW} (set HA_WWW)`);

@@ -2,7 +2,7 @@
 # Music page: playing, with cover art and a position.
 
 ## HTML
-<style>[styles.css.txt 3d46d0d6]</style>
+<style>[styles.css.txt 70d9b1b5]</style>
 <div class="artbg" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test')"></div>
 <div class="shade"></div>
 <button class="rb back" data-act="nav" data-path="home" aria-label="Back">
@@ -50,27 +50,28 @@
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path d="M12 3v8"></path>
 <path d="M6.4 6.6a8 8 0 1 0 11.2 0"></path></svg></button></div></div></div></div>
+<div class="toast"></div>
 
 ## Buttons
 [0] data-act=nav data-path=home ""
-  tap 1: navigate /harness.html/home; html 7360fadc
+  tap 1: navigate /harness.html/home; html c8ca39e5
 [1] data-pl=lib ""
-  tap 1: html 9337fb01
+  tap 1: html 314ba77a
 [2] data-pl=info "Now playing · Lounge speakerPlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html 7360fadc
+  tap 1: more-info media_player.demo_lounge_audio; html c8ca39e5
 [3] data-pl=seek ""
-  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_lounge_audio","seek_position":0}; html 0efdb4d2
+  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_lounge_audio","seek_position":0}; html db051f3f
 [4] data-pl=shuf ""
-  tap 1: call media_player.shuffle_set {"entity_id":"media_player.demo_lounge_audio","shuffle":false}; html c9250d7b
+  tap 1: call media_player.shuffle_set {"entity_id":"media_player.demo_lounge_audio","shuffle":false}; html 47bb54a8
 [5] data-pl=prev ""
-  tap 1: call media_player.media_previous_track {"entity_id":"media_player.demo_lounge_audio"}; html c9250d7b
+  tap 1: call media_player.media_previous_track {"entity_id":"media_player.demo_lounge_audio"}; html 47bb54a8
 [6] data-pl=pp ""
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html c9250d7b
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html 47bb54a8
 [7] data-pl=next ""
-  tap 1: call media_player.media_next_track {"entity_id":"media_player.demo_lounge_audio"}; html c9250d7b
+  tap 1: call media_player.media_next_track {"entity_id":"media_player.demo_lounge_audio"}; html 47bb54a8
 [8] data-pl=mute ""
-  tap 1: call media_player.volume_mute {"entity_id":"media_player.demo_lounge_audio","is_volume_muted":true}; html c9250d7b
+  tap 1: call media_player.volume_mute {"entity_id":"media_player.demo_lounge_audio","is_volume_muted":true}; html 47bb54a8
 [9] input.pl-v ""
-  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.demo_lounge_audio","volume_level":0.37}; html d379cdd1
+  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.demo_lounge_audio","volume_level":0.37}; html 74c44352
 [10] data-pl=power ""
-  tap 1: call media_player.turn_off {"entity_id":"media_player.demo_lounge_audio"}; html c9250d7b
+  tap 1: call media_player.turn_off {"entity_id":"media_player.demo_lounge_audio"}; html 47bb54a8

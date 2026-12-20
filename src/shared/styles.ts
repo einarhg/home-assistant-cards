@@ -46,7 +46,7 @@ export const toneCss = (sel: string, { on = true } = {}) =>
 // --- Page -------------------------------------------------------------------------------------
 
 /** On narrow or portrait screens the unit is a little bigger, so text stays readable. */
-export const portraitUnitCss = ':host{--u:clamp(3.4px,1.15vmin,7.2px)}';
+export const portraitUnitCss = ':host{--u:clamp(5.6px,1.15vmin,7.2px)}';
 
 /** Sizes include padding and border. */
 export const boxSizingCss = '*{box-sizing:border-box}';
@@ -102,6 +102,7 @@ export const pageCss = (
   ${controlResetCss(controls)}
   ${backgroundCss}
   ${noBlurCss}
+  @media(max-width:760px){.wrap :is(.chip,.rb,.pill,.lvb,.seg button,.pw){min-height:44px}.wrap :is(.rb,.pw){min-width:44px}}
   .wrap{position:relative;max-width:${maxWidth}px;margin:0 auto;padding:${u(2.4)};display:flex;flex-direction:column;gap:${u(2)}}
   ${portraitAt ? `@media (max-width:${portraitAt}px),(orientation:portrait){${portraitUnitCss}}` : ''}
 `;

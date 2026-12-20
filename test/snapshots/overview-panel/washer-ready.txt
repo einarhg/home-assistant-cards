@@ -2,7 +2,7 @@
 # Washer on, cotton picked; its temperature and spin lists are stale (only a few options), so picking another reloads the washer.
 
 ## HTML
-<style>[styles.css.txt 89b5cf19]</style>
+<style>[styles.css.txt 2ed32fbd]</style>
 <div class="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="wrap">

@@ -250,6 +250,7 @@ class LightsPanel extends SectionCard<LightsConfig, LightsHass> {
       if (background) background.style.background = skyGradient(phase);
     }
     if (this._drag) return;
+    const sceneIds = Object.keys(hass.states ?? {}).filter(id => id.startsWith('scene.'));
     const lights = allLights(hass, c.rooms);
     const head = headHtml(hass, c.rooms, lights);
     if (head !== this._sigs.head) {
@@ -258,7 +259,7 @@ class LightsPanel extends SectionCard<LightsConfig, LightsHass> {
       if (header) header.innerHTML = head;
     }
     c.rooms.forEach((room, i) => {
-      const scenes = roomScenes(hass, room);
+      const scenes = roomScenes(hass, room, sceneIds);
       const html = roomHtml(hass, room, i, { members: members(hass, room), items: this._items[i] ?? [], scenes, allScenes: !!this._allScenes[i] });
       if (html === this._sigs[`r${i}`]) return;
       this._sigs[`r${i}`] = html;

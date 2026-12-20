@@ -1,7 +1,7 @@
 // The map has a single tap router. A hold/drag consumes its own click first.
 // The closest control wins (e.g. a fixture inside a room row).
 import { bindHold } from '../../shared/hold.ts';
-import { attrOf, openMoreInfo, stateOf } from '../../shared/ha.ts';
+import { attrOf, lockAction, openMoreInfo, stateOf } from '../../shared/ha.ts';
 import { DOWNSTAIRS } from './config.ts';
 
 import type { HomeMap } from './card.ts';
@@ -51,8 +51,10 @@ export function wireActions(card: HomeMap) {
     warningwash: () => card.laundry.open(true),
     more(el, id) {
       if (!el.classList.contains('lk') || id !== card.config.lock) { openMoreInfo(card, id); return; }
-      const locked = stateOf(card.hass, id) === 'locked';
-      card.report(card.call('lock', locked ? 'unlock' : 'lock', { entity_id: id }), locked ? 'Unlocking the front door' : 'Locking the front door');
+      const action = lockAction(stateOf(card.hass, id));
+      if (!action) { openMoreInfo(card, id); return; }
+      const locked = action === 'unlock';
+      card.report(card.call('lock', action, { entity_id: id }), locked ? 'Unlocking the front door' : 'Locking the front door');
     },
     vac(_el, value) {
       const home = value === 'home';

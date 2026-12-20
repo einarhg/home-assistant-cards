@@ -112,7 +112,7 @@ export function readWasher(hass: States, ids: WasherStateIds) {
               ? op === 'delayedstart'
                 ? 'Delayed start'
                 : 'Needs attention'
-              : off || isMissing(raw)
+              : isMissing(raw) ? 'Offline' : off
                 ? 'Off'
                 : 'Ready',
   };

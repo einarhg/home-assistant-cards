@@ -209,7 +209,7 @@ export class MapPart {
       }
     });
 
-    // Door, lock, curtains, scooter, hot tub, smoke, washer, vacuum
+    // Door, lock, curtains, hot tub, smoke, washer, vacuum
     const doorOpen = stateOf(h, c.door) === 'on';
     const door = sr.getElementById('dr-' + profile.plan.frontDoor);
     if (door) door.classList.toggle('door-open', doorOpen);
@@ -231,8 +231,6 @@ export class MapPart {
       const end = (x + dx * shut).toFixed(1);
       el.setAttribute('d', `M${x} ${y}` + (dy ? `L${end} ${(y + dy * shut).toFixed(1)}` : `H${end}`));
     });
-    const scooter = sr.getElementById('b-scoot');
-    if (scooter) scooter.className = 'bd ' + (stateOf(h, c.scooter) === 'on' ? 'act' : '');
     const tubOn = stateOf(h, c.hot_tub) === 'on';
     const tubBadge = sr.getElementById('b-tub');
     if (tubBadge) tubBadge.className = 'bd ' + (tubOn ? 'hot' : '');

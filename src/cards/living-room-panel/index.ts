@@ -17,7 +17,7 @@ import { HistoryRequest } from '../../shared/history.ts';
 import type { HassWebSocket } from '../../shared/history.ts';
 import { BaseCard, defineCard } from '../../shared/base-card.ts';
 import { ThermostatTargets, dragDial } from '../../shared/dial.ts';
-import { navigate, openMoreInfo, stateOf } from '../../shared/ha.ts';
+import { lockAction, navigate, openMoreInfo, stateOf } from '../../shared/ha.ts';
 import type { HassServices, ServiceData } from '../../shared/ha.ts';
 import { dragBrightness } from '../../shared/level-bar.ts';
 import { bindPlayer, openLibrary, playerHtml, playerSignature, tickPlayers } from '../../shared/music.ts';
@@ -90,6 +90,7 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
   }
 
   override setConfig(config?: Partial<LivingConfig> | null) {
+    this.resetGestures();
     this.history.cancel();
     this._hist = null;
     this._histAt = 0;
@@ -103,7 +104,13 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
     this._tick();
   }
 
+  resetGestures() {
+    clearTimeout(this._releaseLight);
+    this.volumeDragging = this.draggingDial = this.draggingLight = false;
+  }
+
   disconnectedCallback() {
+    this.resetGestures();
     clearInterval(this._timer);
     this.history.cancel();
     this._histAt = 0;
@@ -118,6 +125,7 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
       }
       this.library.close();
     }
+    if (stateOf(hass, this.config.smoke) === 'on') this.resetGestures();
     return !this.volumeDragging && !this.draggingDial && !this.draggingLight;
   }
 
@@ -179,7 +187,11 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
         this.call('input_boolean', 'turn_off', { entity_id: c.laundry });
         break;
       case 'lock':
-        this.call('lock', stateOf(this._hass, c.lock) === 'locked' ? 'unlock' : 'lock', { entity_id: c.lock });
+        if (c.lock) {
+          const action = lockAction(stateOf(this.hass, c.lock));
+          if (action) this.call('lock', action, { entity_id: c.lock });
+          else openMoreInfo(this, c.lock);
+        }
         break;
       case 'more':
         if (d.ent) openMoreInfo(this, d.ent);

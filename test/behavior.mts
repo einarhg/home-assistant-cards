@@ -24,7 +24,52 @@ function singleTap(selector: string, label: string, expected: string): Behavior 
 }
 
 export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
+  'vacuum-panel': [{
+    name: 'attribute-only dock progress updates', scenario: 'dock-busy',
+    async check(page) {
+      await page.evaluate(() => {
+        const {card, config} = window.testCard();
+        const h = card.hass, id = String(config.vacuum), robot = h.states[id]!;
+        card.hass = {...h, states:{...h.states,[id]:{...robot,attributes:{...robot.attributes,
+          'base_station_working_status-2-18': JSON.stringify({progress:87})}}}};
+      });
+      assert.match(await page.locator('.side .st').first().textContent({timeout:1500}) ?? '', /87%/);
+    },
+  }],
+  'living-room-panel': [{
+    name: 'a drag cannot suppress a smoke alert', scenario: 'home-phone',
+    async check(page) {
+      const box = (await page.locator('#lsl').boundingBox())!;
+      await page.mouse.move(box.x+30,box.y+10);
+      await page.mouse.down();
+      await page.evaluate(() => {
+        const {card, config} = window.testCard();
+        card.remove();
+        document.body.append(card);
+        const h = card.hass;
+        card.hass = {...h,states:{...h.states,[String(config.smoke)]:{state:'on'}}};
+      });
+      await page.mouse.up();
+      assert.equal(await page.locator('.smoke').count(),1);
+    },
+  }],
   'overview-panel': [
+    {
+      name: 'a newer washer choice cancels the delayed retry', scenario: 'washer-ready',
+      async check(page) {
+        const temp = page.locator('select[data-sel$=washing_temperature]');
+        await temp.selectOption('gc90');
+        await temp.selectOption('gc20');
+        await page.evaluate(() => {
+          const {card} = window.testCard(), h = card.hass;
+          const id = Object.keys(h.states).find(id => id.endsWith('washing_temperature'))!;
+          card.hass = {...h,states:{...h.states,[id]:{state:'gc20',attributes:{options:['gc20','gc90']}}}};
+        });
+        const calls = await page.evaluate(() => window.calls.filter(x => x.startsWith('select.')));
+        assert.equal(calls.length,1);
+        assert.match(calls[0]!, /gc20/);
+      },
+    },
     {
       name: 'press feedback is immediate, does not stack, and never sends a command on pointerdown',
       scenario: 'morning-busy',
@@ -115,9 +160,9 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
           if (!reject) throw new Error('Service was not called');
           reject(new Error('simulated service failure'));
           await new Promise(requestAnimationFrame);
-          return [pending, visible()];
+          return [pending, root.querySelector('.toast.on')?.textContent];
         });
-        assert.deepEqual(result, [false, false]);
+        assert.deepEqual(result, [false, 'Command failed']);
       },
     },
     {
@@ -149,6 +194,26 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
     },
   ],
   'floorplan-panel': [
+    {
+      name: 'compact controls fit through folding and rotation', scenario: 'offline',
+      async check(page) {
+        for (const [width,height] of [[360,740],[480,620],[680,420],[820,840],[884,752],[360,740]] as const) {
+          await page.setViewportSize({width,height});
+          await page.waitForFunction(() => {
+            const {card, root} = window.testCard();
+            return card.classList.contains('compact') &&
+              card.classList.contains('isport') === (innerHeight > innerWidth * 1.15) &&
+              root.querySelector('#gnb')!.getBoundingClientRect().height >= 44;
+          }, undefined, {timeout:3000});
+          for (const selector of ['#gnb','#dnb','.lk','#alc']) {
+            const box = (await page.locator(selector).boundingBox())!;
+            assert.ok(box.height >= 44 && box.x >= 0 && box.x+box.width <= width, selector + ' at ' + width);
+          }
+        }
+        await page.locator('.lk').click();
+        assert.deepEqual(await page.evaluate(() => window.calls), []);
+      },
+    },
     {
       name: 'a map reconfigured and reattached still routes a nested alert tap exactly once',
       scenario: 'alerts',
@@ -212,6 +277,7 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
         assert.equal(await page.locator('#sheet.open').count(), 1);
         await page.locator('svg.map').dispatchEvent('click');
         assert.equal(await page.locator('#sheet.open').count(), 0);
+        assert.equal(await page.locator('#sheet button[data-act="tg"]').count(), 0);
         assert.deepEqual(await page.evaluate(() => window.calls), []);
       },
     },

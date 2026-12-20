@@ -2,7 +2,7 @@
 # Music page: speaker off and muted, no picture.
 
 ## HTML
-<style>[styles.css.txt 3d46d0d6]</style>
+<style>[styles.css.txt 70d9b1b5]</style>
 <div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
 <div class="shade"></div>
 <button class="rb back" data-act="nav" data-path="home" aria-label="Back">
@@ -48,9 +48,10 @@
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path d="M12 3v8"></path>
 <path d="M6.4 6.6a8 8 0 1 0 11.2 0"></path></svg></button></div></div></div></div>
+<div class="toast"></div>
 
 ## Buttons
 [0] data-pl=info "Off · Lounge speakerNothing playingPick a playlist, station or album"
-  tap 1: more-info media_player.demo_lounge_audio; html 2a4e798b
+  tap 1: more-info media_player.demo_lounge_audio; html 01685f98
 [1] data-pl=lib "Choose music"
-  tap 1: html f74ab960
+  tap 1: html a17d25cd

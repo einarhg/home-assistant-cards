@@ -2,7 +2,7 @@
 # Real states just after midnight: heating, lights on, door unlocked, washer off, music idle. Humidity history loaded.
 
 ## HTML
-<style>[styles.css.txt 3d46d0d6]</style>
+<style>[styles.css.txt 70d9b1b5]</style>
 <div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
 <div class="shade"></div>
 <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,182,74,.26),rgba(0,0,0,0) 62%)"></div>
@@ -17,7 +17,7 @@
 <div class="chip" data-act="more" data-ent="sensor.demo_washing_machine_operation_state" style="cursor:pointer">
 <ha-icon icon="mdi:washing-machine-off"></ha-icon>Washer off</div>
 <div class="chip warn" data-act="lock" style="cursor:pointer">
-<ha-icon icon="mdi:lock-open-variant"></ha-icon>Door unlocked</div>
+<ha-icon icon="mdi:lock-open-variant"></ha-icon>Tap to lock</div>
 <div class="chip" data-act="nav" data-path="music" style="cursor:pointer">
 <ha-icon icon="mdi:music"></ha-icon>Music</div></div></div>
 <div class="card therm">
@@ -85,35 +85,36 @@
 <stop offset="1" stop-color="#6ad0ff" stop-opacity="0"></stop></linearGradient></defs>
 <polygon points="0,60 0.0,17.2 4.3,17.2 8.5,17.2 12.8,17.2 17.0,24.1 21.3,24.1 25.5,24.1 29.8,24.1 34.0,32.2 38.3,32.2 42.6,32.2 46.8,32.2 51.1,41.3 55.3,41.3 59.6,41.3 63.8,41.3 68.1,49.4 72.3,49.4 76.6,49.4 80.9,49.4 85.1,54.0 89.4,54.0 93.6,54.0 97.9,54.0 102.1,47.1 106.4,47.1 110.6,47.1 114.9,47.1 119.1,37.9 123.4,37.9 127.7,37.9 131.9,37.9 136.2,28.7 140.4,28.7 144.7,28.7 148.9,28.7 153.2,20.7 157.4,20.7 161.7,20.7 166.0,20.7 170.2,34.4 174.5,34.4 178.7,34.4 183.0,34.4 187.2,43.7 191.5,43.7 195.7,43.7 200.0,43.7 200,60" fill="url(#sg)"></polygon>
 <polyline points="0.0,17.2 4.3,17.2 8.5,17.2 12.8,17.2 17.0,24.1 21.3,24.1 25.5,24.1 29.8,24.1 34.0,32.2 38.3,32.2 42.6,32.2 46.8,32.2 51.1,41.3 55.3,41.3 59.6,41.3 63.8,41.3 68.1,49.4 72.3,49.4 76.6,49.4 80.9,49.4 85.1,54.0 89.4,54.0 93.6,54.0 97.9,54.0 102.1,47.1 106.4,47.1 110.6,47.1 114.9,47.1 119.1,37.9 123.4,37.9 127.7,37.9 131.9,37.9 136.2,28.7 140.4,28.7 144.7,28.7 148.9,28.7 153.2,20.7 157.4,20.7 161.7,20.7 166.0,20.7 170.2,34.4 174.5,34.4 178.7,34.4 183.0,34.4 187.2,43.7 191.5,43.7 195.7,43.7 200.0,43.7" fill="none" stroke="#8fe0ff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></polyline></svg></div></div></div>
+<div class="toast"></div>
 
 ## Buttons
 [0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Washer off"
-  tap 1: more-info sensor.demo_washing_machine_operation_state; html cd6e7861
-[1] data-act=lock "Door unlocked"
-  tap 1: call lock.lock {"entity_id":"lock.demo_front"}; html cd6e7861
+  tap 1: more-info sensor.demo_washing_machine_operation_state; html 9d141cbe
+[1] data-act=lock "Tap to lock"
+  tap 1: call lock.lock {"entity_id":"lock.demo_front"}; html 9d141cbe
 [2] data-act=nav data-path=music "Music"
-  tap 1: navigate /harness.html/music; html cd6e7861
+  tap 1: navigate /harness.html/music; html 9d141cbe
 [3] drag data-e=climate.demo_living_room_thermostat ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":25}; html 36323917
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":25}; html 8785e368
 [4] data-act=minus ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":21.5}; html fb2b87da
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":21.5}; html dd2a4e8b
 [5] data-act=mode data-mode=heat ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"heat"}; html cd6e7861
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"heat"}; html 9d141cbe
 [6] data-act=mode data-mode=off ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"off"}; html cd6e7861
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"off"}; html 9d141cbe
 [7] data-act=plus ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":22.5}; html 8592e30c
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":22.5}; html a9ac5529
 [8] data-act=light ""
-  tap 1: call light.toggle {"entity_id":"light.demo_living_room"}; html cd6e7861
+  tap 1: call light.toggle {"entity_id":"light.demo_living_room"}; html 9d141cbe
 [9] data-act=more data-ent=light.demo_living_room "Living room50%"
-  tap 1: more-info light.demo_living_room; html cd6e7861
+  tap 1: more-info light.demo_living_room; html 9d141cbe
 [10] data-act=scene data-ent=scene.demo_living_room_chill_2 "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_chill_2"}; html cd6e7861
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_chill_2"}; html 9d141cbe
 [11] data-act=scene data-ent=scene.demo_living_room_energize "Energize"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_energize"}; html cd6e7861
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_energize"}; html 9d141cbe
 [12] data-act=cleanup "Start cleanupCharged"
-  tap 1: call vacuum.start {} target {"area_id":"living_room"}; button text "Start cleanupStarting…"; html 389f538f
+  tap 1: call vacuum.start {} target {"area_id":"living_room"}; button text "Start cleanupStarting…"; html cd545490
 [13] data-act=goodnight "Goodnight"
-  tap 1: call script.turn_on {"entity_id":"script.demo_goodnight"}; html cd6e7861
+  tap 1: call script.turn_on {"entity_id":"script.demo_goodnight"}; html 9d141cbe
 [14] slide div.lvb.on "Brightness50%"
-  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Brightness67%"; html 4ef4cf32
+  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Brightness67%"; html 9b372f2b

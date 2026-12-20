@@ -49,12 +49,13 @@ function chips(hass: LivingStates | undefined, c: LivingConfig) {
   else if (w.op === 'actionrequired') washer('mdi:washing-machine-alert', 'Washer needs you', 'warn');
   else if (w.op === 'delayedstart') washer('mdi:timer-outline', 'Wash scheduled', '');
   else if (w.op === 'ready') washer('mdi:washing-machine', 'Washer on', '');
+  else if (w.op === 'unavailable' || w.op === 'unknown') washer('mdi:washing-machine-alert', 'Washer offline', 'warn');
   else washer('mdi:washing-machine-off', 'Washer off', '');
 
   const lock = stateOf(hass, c.lock);
   const tapLock = { act: 'lock' };
-  if (lock === 'unlocked') out.push({ icon: 'mdi:lock-open-variant', text: 'Door unlocked', cls: 'warn', act: tapLock });
-  else if (lock === 'locked') out.push({ icon: 'mdi:lock', text: 'Door locked', cls: '', act: tapLock });
+  if (lock === 'unlocked') out.push({ icon: 'mdi:lock-open-variant', text: 'Tap to lock', cls: 'warn', act: tapLock });
+  else if (lock === 'locked') out.push({ icon: 'mdi:lock', text: 'Tap to unlock', cls: '', act: tapLock });
   else if (lock === 'locking' || lock === 'unlocking') out.push({ icon: 'mdi:lock-clock', text: lock === 'locking' ? 'Locking…' : 'Unlocking…', cls: 'live', act: null });
   else if (lock === 'jammed') out.push({ icon: 'mdi:lock-alert', text: 'Lock jammed', cls: 'warn', act: tapLock });
   else if (c.lock) out.push({ icon: 'mdi:lock-alert', text: 'Lock offline', cls: 'warn', act: null });

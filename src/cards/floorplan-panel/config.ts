@@ -34,7 +34,6 @@ export const DEFAULTS = {
   vac_rooms: VACUUM.roomCommand ? plan.vacuum.rooms ?? {} : {},
   hot_tub: devices.hot_tub,
   hot_tub_threshold: home.hotTubWatts ?? 200,
-  scooter: devices.scooter,
   vacuum_pos: VACUUM.position,
   vac_tf: plan.vacuum.transform,
   vac_dock: plan.vacuum.dock,

@@ -13,6 +13,7 @@ export class SheetPart {
   dragging: boolean;
   targets: ThermostatTargets;
   releaseTimer: ReturnType<typeof setTimeout> | undefined;
+  lastBody = new WeakMap<HTMLElement, string>();
   visibleBoxes = new WeakMap<HTMLElement, ReturnType<HomeMap['visibleBox']>>();
 
   constructor(card: HomeMap) {
@@ -33,13 +34,21 @@ export class SheetPart {
     sheet.classList.toggle('open', open);
     if (side) Object.assign(sheet.style, { top: u(14.8), bottom: u(2.2), right: u(2.2), left: 'auto', width: u(50), height: 'auto', transform: open ? 'none' : 'translateX(110%)' });
     else Object.assign(sheet.style, { left: u(2.2), right: u(2.2), bottom: u(2.2), top: 'auto', width: 'auto', height: '58%', transform: open ? 'none' : 'translateY(110%)' });
+    if (side && card.classList.contains('compact')) {
+      Object.assign(sheet.style, {position:'fixed', top:'calc(var(--header-height,0px) + 8px)', bottom:'8px'});
+    } else sheet.style.position = '';
     if (!side && open) {
       // phone: the lower part of what is on screen
       const box = this.visibleBoxes.get(sheet) ?? card.visibleBox();
       this.visibleBoxes.set(sheet, box);
       Object.assign(sheet.style, { top: Math.round(box.top + 0.4 * box.h) + 'px', bottom: 'auto', height: Math.round(0.6 * box.h - 10) + 'px' });
     } else this.visibleBoxes.delete(sheet);
-    if (index == null) return;
+    sheet.inert = !open;
+    if (index == null) {
+      const old = sr.getElementById('sh-body');
+      if (old) { this.lastBody.delete(old); old.replaceChildren(); }
+      return;
+    }
     const room = card.config.rooms[index];
     if (!room) return;
     const washer = card.model.washerText();
@@ -55,6 +64,8 @@ export class SheetPart {
     const bodyEl = sr.getElementById('sh-body');
     if (!bodyEl) return;
     const scroll = bodyEl.scrollTop;
+    if (this.lastBody.get(bodyEl) === body) return;
+    this.lastBody.set(bodyEl, body);
     bodyEl.innerHTML = body;
     bodyEl.scrollTop = scroll;
   }
@@ -108,6 +119,8 @@ export class SheetPart {
     this.dragging = true;
     dragBrightness(bar, ev, card, card.model.lightTarget(x.f), {
       finish: (pct) => {
+        const body = card.shadowRoot.getElementById('sh-body');
+        if (body) this.lastBody.delete(body);
         this.releaseTimer = setTimeout(() => {
           this.dragging = false;
           card.refresh();

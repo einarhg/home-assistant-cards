@@ -17,6 +17,7 @@ npm run typecheck          checks the TypeScript browser and Node projects
 npm test                   builds and runs unit, browser behavior and snapshot checks
 npm run test:behavior      builds and runs just the browser behavior checks
 npm run test:update        builds and accepts the current output as the new snapshots
+npm run doctor             audits the selected profile and current dist/ against HA (read-only)
 npm run deploy             builds, tests and puts the changed cards into HA (-- --dry-run only says what would change)
 ```
 
@@ -47,6 +48,19 @@ dashboard, and the browser loads a shared file once. A chunk's name holds a hash
 Each card's `index` module registers its custom element. Most separate Home Assistant state in
 `model`, HTML in `view`, CSS in `styles` and default entities in `config`. Code used by more than one
 card belongs in `src/shared/`.
+
+## Controls and screen sizes
+
+On compact screens (under 940 CSS pixels wide or 620 high), tap a room to adjust its lights.
+The map keeps showing the light glow. Individual fixture buttons remain available below the plan.
+Tall screens rotate the plan. Short and near-square screens keep it horizontal.
+The lock chip names the command it sends. Transitional, offline and jammed locks open details
+or show status only. Lock and unlock still take one tap.
+
+Home Map's All off targets the fixtures on the drawing that report on. Lights panel's
+All lights off targets groups and extras from rooms in roomOrder. Overview counts individual
+HA lights and its buttons run the scripts you configured. Choose the same lights in the plan
+and room groups for identical coverage.
 
 ## Where to make changes
 
@@ -103,6 +117,15 @@ rerun the deploy to reconcile any files and resources already updated.
 The script copies chunks before entry points and updates existing resources matched by URL.
 Keep `HA_TOKEN` in the environment. Set `HA_URL` and `HA_WWW` or use a private `deploy.json`.
 Use a dedicated cards directory because deployment removes obsolete shared chunks.
+
+After building, use `npm run doctor` with HA_TOKEN and your deployment URL. It reports
+missing or unavailable entities, on/off-only lights, differences in light coverage, configured
+navigation paths, dashboard usage and registered versions. It does not send commands.
+An unavailable washer control can be normal when the machine is off.
+
+To omit Fancy cards on an installation that does not use them, set `"fancy": false`
+in deploy.json and skip its initial registration. The build still tests all six bundles.
+Deployment keeps existing registrations up to date until you remove the unused resource in HA.
 
 For a first installation, copy `dist/chunks/` and the six `dist/*.js` files into a dedicated
 `www/cards/` directory and register each entry point in Home Assistant as a JavaScript module

@@ -15,9 +15,10 @@ import type { LightItem, RoomScene } from './model.ts';
 /** Header: how many lights are on, and the buttons for all lights. */
 export function headHtml(hass: HassStates, rooms: LightRoom[], lights: string[]) {
   const on = lights.filter((id) => isOn(hass, id)).length;
+  const offline = lights.filter(id => ['unknown','unavailable'].includes(stateOf(hass,id))).length;
   const litRooms = rooms.filter((r) => [r.group].concat(r.extra || []).some((id) => isOn(hass, id))).length;
   return [
-    `<div><div class="h1 name">Lights</div><div class="h2">${on ? `${on} of ${lights.length} lights on in ${litRooms} room${litRooms === 1 ? '' : 's'}` : 'Everything is off'}</div></div>`,
+    `<div><div class="h1 name">Lights</div><div class="h2">${on ? `${on} of ${lights.length} lights on in ${litRooms} room${litRooms === 1 ? '' : 's'}` : offline ? offline + ' offline' : 'Everything is off'}</div></div>`,
     '<div class="chips">',
     '<button class="chip" data-a="dim"><ha-icon icon="mdi:brightness-4"></ha-icon>Dim to 30%</button>',
     '<button class="chip" data-a="warm"><ha-icon icon="mdi:white-balance-incandescent"></ha-icon>Warm white</button>',
