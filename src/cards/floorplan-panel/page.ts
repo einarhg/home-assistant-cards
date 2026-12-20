@@ -2,6 +2,7 @@
 // banner, the room sheet, the laundry popup and the toast. The card fills the parts by id.
 
 import { esc } from '../../shared/text.ts';
+import { LAYERS } from './layers.ts';
 
 import type { MapConfig } from './config.ts';
 
@@ -16,7 +17,9 @@ export const pageHtml = (c: MapConfig) =>
     c.lock && `<div class="chip lk" data-more="${esc(c.lock)}"><ha-icon id="c-lk-i" icon="mdi:lock"></ha-icon><div class="tx"><div class="a" id="c-lk-a"></div></div></div>`,
     c.goodnight && `<button class="chip gn" id="gnb" data-act="night"><ha-icon icon="mdi:weather-night"></ha-icon><span id="gnb-t">${esc(c.labels.night)}</span></button>`,
     '</div></div>',
-    '<div class="main"><div class="stage" id="stage"><div class="plan" id="plan"></div></div><div class="side" id="rail"></div></div></div>',
+    '<div class="main"><div class="map-area"><div class="seg layers" role="group" aria-label="Map view">',
+    ...LAYERS.map(({ id, name, icon }) => `<button type="button" data-view="${id}"><ha-icon icon="mdi:${icon}" aria-hidden="true"></ha-icon>${name}</button>`),
+    '</div><div class="stage" id="stage"><div class="plan" id="plan"></div></div></div><div class="side" id="rail"></div></div></div>',
     '<div class="smoke banner"><ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>',
     '<div class="sheet" id="sheet"><div class="sh-head" id="sh-head"></div><div class="sh-body" id="sh-body"></div></div>',
     '<div class="ov wpop" id="wpop"><div class="wcol"><button class="x" data-act="wclose" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button><div class="wbox" id="wbox"></div></div></div>',

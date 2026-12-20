@@ -362,7 +362,7 @@ export default {
   tag: 'floorplan-panel-card',
   controls:
     '[data-act],[data-fx],[data-rfx],[data-room],[data-more],[data-wash],[data-cover],[data-mu],[data-vac],[data-dn],[data-aoff],[data-rl],[data-alert],[data-roff],[data-pl],input',
-  actions: [...MAP_HOLDS, { sel: '[data-rl="1"]', how: 'hold' }, { sel: '[data-rl="0"]', how: 'slide' }],
+  actions: [...MAP_HOLDS, { sel: '[data-rl="1"]', how: 'hold' }, { sel: '[data-rl="0"]', how: 'slide' }, { sel: '[data-view]', how: 'click' }],
   dom: true,
   time: '2026-12-17T04:15:00Z',
   timezone: 'Atlantic/Reykjavik',

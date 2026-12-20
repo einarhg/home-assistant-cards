@@ -318,6 +318,72 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   ],
   'floorplan-panel': [
     {
+      name: 'map views update in place, keep room taps and restore lighting without device commands', scenario: 'now',
+      async check(page) {
+        const selected = page.locator('.layers [aria-pressed=true]');
+        const value = page.locator('#rv0');
+        const tint = () => page.locator('#fl-0').evaluate(el => getComputedStyle(el).getPropertyValue('--reading'));
+        assert.equal(await selected.textContent(), 'Lighting');
+        assert.equal(await value.textContent(), '23.5° · 33%');
+        assert.ok(await page.locator('#fx1-0').isVisible());
+        await page.getByRole('button', { name: 'Temperature', exact: true }).click();
+        assert.equal(await selected.textContent(), 'Temperature');
+        assert.equal(await value.textContent(), '23.5°C');
+        const warm = await tint();
+        assert.ok(warm);
+        assert.equal(await page.locator('#plan :is(.glow,.fx):visible').count(), 0);
+        await page.evaluate(() => {
+          const { card } = window.testCard();
+          const h = card.hass;
+          card.hass = { ...h, states: { ...h.states,
+            'sensor.demo_kitchen_air_temperature': { state: '0' },
+            'sensor.demo_living_room_air_temperature': { state: 'unavailable' },
+          } };
+        });
+        assert.equal(await value.textContent(), '0.0°C');
+        assert.notEqual(await tint(), warm);
+        assert.equal(await page.locator('#rv1').textContent(), '22.4°C'); // thermostat fallback
+        await page.locator('[data-view=humidity]').press('Enter');
+        assert.equal(await value.textContent(), '33%');
+        assert.match(await tint(), /^hsl/);
+        await page.locator('#rc0').click();
+        assert.ok(await page.locator('#sheet.open').isVisible());
+        await page.locator('#sheet [data-act=close]').click();
+        await page.locator('[data-view=lighting]').click();
+        assert.equal(await value.textContent(), '0.0° · 33%');
+        assert.equal(await tint(), '');
+        assert.ok(await page.locator('#fx1-0').isVisible());
+        assert.ok(await page.locator('.glow').isVisible());
+        assert.deepEqual(await page.evaluate(() => window.calls), []);
+      },
+    },
+    {
+      name: 'occupancy distinguishes unmonitored rooms, clear, partial outages and presence', scenario: 'now',
+      async check(page) {
+        await page.locator('[data-view=occupancy] ha-icon').click();
+        assert.equal(await page.locator('#rv0').textContent(), '');
+        assert.equal(await page.locator('#rv1').textContent(), 'Occupied');
+        assert.equal(await page.locator('#rv3').textContent(), 'Clear');
+        const values = await page.evaluate(() => {
+          const { card, root, config } = window.testCard();
+          const change = (state: string) => {
+            const h = card.hass;
+            card.hass = { ...h, states: { ...h.states,
+              'binary_sensor.demo_entry_presence_occupancy': { state: 'unavailable' },
+              'binary_sensor.demo_ikea_motion_sensor_occupancy': { state },
+            } };
+            return root.querySelector('#rv3')?.textContent;
+          };
+          const results = ['off', 'unknown', 'on'].map(change);
+          card.setConfig(config);
+          return results;
+        });
+        assert.deepEqual(values, ['Unknown', 'Unknown', 'Occupied']);
+        assert.equal(await page.locator('.layers .on').textContent(), 'Lighting');
+        assert.deepEqual(await page.evaluate(() => window.calls), []);
+      },
+    },
+    {
       name: 'the on/off mirror has a toggle and room dimming skips it', scenario: 'now',
       async check(page) {
         await page.locator('#rc4').click({ timeout: 2000 });
@@ -363,6 +429,7 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
     {
       name: 'compact controls fit through folding and rotation', scenario: 'offline',
       async check(page) {
+        await page.locator('[data-view=humidity]').click();
         for (const [width,height] of [[360,740],[480,620],[680,420],[820,840],[884,752],[360,740]] as const) {
           await page.setViewportSize({width,height});
           await page.waitForFunction(() => {
@@ -371,10 +438,14 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
               card.classList.contains('isport') === (innerHeight > innerWidth * 1.15) &&
               root.querySelector('#gnb')!.getBoundingClientRect().height >= 44;
           }, undefined, {timeout:3000});
-          for (const selector of ['#gnb','#dnb','.lk','#alc']) {
+          for (const selector of ['#gnb','#dnb','.lk','#alc','[data-view=lighting]','[data-view=temperature]','[data-view=humidity]','[data-view=occupancy]']) {
             const box = (await page.locator(selector).boundingBox())!;
             assert.ok(box.height >= 44 && box.x >= 0 && box.x+box.width <= width, selector + ' at ' + width);
           }
+          assert.equal(await page.locator('.layers .on').textContent(), 'Humidity');
+          assert.equal(await page.locator('#rv0').textContent(), 'Unknown');
+          assert.equal(await page.locator('#plan.sensors').count(), 1);
+          assert.ok(await page.locator('.layers button').evaluateAll(buttons => buttons.every(b => b.scrollWidth <= b.clientWidth)));
         }
         await page.locator('.lk').click();
         assert.deepEqual(await page.evaluate(() => window.calls), []);

@@ -53,7 +53,7 @@ export class SheetPart {
     if (!room) return;
     const washer = card.model.washerText();
     const heading = sr.getElementById('sh-head');
-    if (heading) heading.innerHTML = sheetHeadHtml(room, { temp: card.model.roomTemp(room), washer, occupied: card.model.occupied(room) });
+    if (heading) heading.innerHTML = sheetHeadHtml(room, { temp: card.model.roomTemp(room), washer, occupied: card.model.occupancy(room) === 'occupied' });
     const body = sheetBodyHtml(card.hass, card.config, room, index, {
       fixtureState: (f) => card.model.fixtureState(f),
       heating: card.model.heating(room),

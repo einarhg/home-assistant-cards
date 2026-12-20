@@ -86,6 +86,7 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     if (this.music.isOpen) this.music.open(false);
     this.music.pending = null;
     this.room = null;
+    this.map.layer = 'lighting';
     // Older YAML used "hum" for the map's humidity sensor.
     const rooms = config?.rooms?.map((room) => ({ ...room, ...(room.hum && !room.humidity ? { humidity: room.hum } : {}) })) ?? DEFAULTS.rooms;
     super.setConfig({ ...config, rooms });

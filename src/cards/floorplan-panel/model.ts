@@ -100,8 +100,12 @@ export class PlanModel {
     return !!room.climate && attrOf(this.hass, room.climate, 'hvac_action') === 'heating';
   }
 
-  occupied(room: MapRoom) {
-    return (room.presence || []).some((id) => stateOf(this.hass, id) === 'on');
+  /** A positive reading is enough for presence. Only unanimous off readings mean clear. */
+  occupancy(room: MapRoom) {
+    if (!room.presence?.length) return null;
+    const states = room.presence.map((id) => stateOf(this.hass, id));
+    if (states.includes('on')) return 'occupied';
+    return states.every((s) => s === 'off') ? 'clear' : 'unknown';
   }
 
   /** The washer: { w (readWasher), running (a program on: running, paused or waiting) }. */

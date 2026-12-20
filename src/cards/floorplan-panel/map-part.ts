@@ -5,15 +5,15 @@ import { profile } from '../../shared/profile.ts';
 
 import { drumContents } from '../../shared/laundry/view.ts';
 import { HistoryRequest } from '../../shared/history.ts';
-import { tempColor } from '../../shared/dial.ts';
 import { attrOf, isMissing, numberOf, stateObj, stateOf, stateText } from '../../shared/ha.ts';
-import { oneDecimal } from '../../shared/num.ts';
 import { esc } from '../../shared/text.ts';
 import { OPEN_PLAN } from './config.ts';
 import type { MapRoom } from './config.ts';
 import { VIEW, points } from './geometry.ts';
 import { CELL, GRID } from './glow-part.ts';
 import type { ActiveLamp } from './glow-part.ts';
+import { roomLabel } from './layers.ts';
+import type { MapLayer } from './layers.ts';
 import type { MapHass, PlanModel } from './model.ts';
 import { DEFS, DOORS, FURNITURE, HOT_TUB, PRECIPITATION, RADIATOR_GLOW, SHOWER_STEAM, TV_LIGHT, WALLS } from './plan.ts';
 import { ShowerSteam, WINDOW } from './shower.ts';
@@ -30,6 +30,7 @@ const runningWasher = `<svg class="washer" viewBox="0 0 100 120" aria-hidden="tr
 </svg>`;
 
 export class MapPart {
+  layer: MapLayer = 'lighting';
   root: ShadowRoot;
   refresh: () => void;
   history: HistoryRequest;
@@ -93,9 +94,8 @@ export class MapPart {
     const at = (x: number, y: number) => model.planStyle(x, y);
     let over = '';
     c.rooms.forEach((r, ri) => {
-      const small = !r.temp && !r.climate && !r.laundry;
       const p = port && r.chipP ? r.chipP : r.chip;
-      over += `<div class="rchip${small ? ' sm' : ''}" id="rc${ri}" data-room="${ri}" style="${at(p[0], p[1])}"><div class="n"><span class="dot"></span>${esc(r.name)}</div>${small ? '' : `<div class="v" id="rv${ri}"></div>`}</div>`;
+      over += `<div class="rchip" id="rc${ri}" data-room="${ri}" style="${at(p[0], p[1])}"><div class="n"><span class="dot"></span>${esc(r.name)}</div><div class="v" id="rv${ri}"></div></div>`;
     });
     fixtures.forEach((x) => {
       over += `<div class="fx" id="fx${x.key}" data-fx="${x.key}" style="${at(x.f.x, x.f.y)}" title="${esc(x.f.name)}"><ha-icon icon="${esc(x.f.icon || 'mdi:lightbulb')}"></ha-icon></div>`;
@@ -176,17 +176,27 @@ export class MapPart {
       }
     });
 
-    // Rooms: presence, open sheet, radiators, temperature chips
+    // Keep the plan and room tap targets in place when switching views.
+    const sensors = this.layer !== 'lighting';
+    sr.getElementById('plan')?.classList.toggle('sensors', sensors);
+    for (const button of sr.querySelectorAll<HTMLButtonElement>('.layers button')) {
+      const active = button.dataset.view === this.layer;
+      button.classList.toggle('on', active);
+      button.setAttribute('aria-pressed', String(active));
+    }
     c.rooms.forEach((r, ri) => {
-      const occ = model.occupied(r);
+      const { text, color } = roomLabel(model, r, this.layer);
+      const occ = !sensors && model.occupancy(r) === 'occupied';
       const heat = model.heating(r);
       const floor = sr.getElementById(`fl-${ri}`);
       if (floor) {
+        floor.style.setProperty('--reading', sensors ? color : '');
         floor.classList.toggle('occ', occ);
         floor.classList.toggle('sel', model.room === ri);
       }
       const chip = sr.getElementById(`rc${ri}`);
       if (chip) {
+        chip.classList.toggle('sm', !text);
         chip.classList.toggle('occ', occ);
         chip.classList.toggle('sel', model.room === ri);
       }
@@ -194,17 +204,8 @@ export class MapPart {
       if (rad) rad.classList.toggle('heat', heat);
       const val = sr.getElementById(`rv${ri}`);
       if (val) {
-        let text = '';
-        if (r.laundry) text = model.washerText();
-        else {
-          const rt = model.roomTemp(r);
-          text = `${oneDecimal(rt.t)}°${rt.hu != null ? ` · ${Math.round(rt.hu)}%` : ''}`;
-        }
         if (val.textContent !== text) val.textContent = text;
-        if (!r.laundry) {
-          const rt = model.roomTemp(r);
-          val.style.color = rt.t != null ? tempColor(rt.t) : '';
-        }
+        val.style.color = color;
       }
     });
 

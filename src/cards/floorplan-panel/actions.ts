@@ -3,6 +3,7 @@
 import { bindHold } from '../../shared/hold.ts';
 import { attrOf, lockAction, openMoreInfo, stateOf } from '../../shared/ha.ts';
 import { DOWNSTAIRS } from './config.ts';
+import { LAYERS } from './layers.ts';
 
 import type { HomeMap } from './card.ts';
 
@@ -33,6 +34,12 @@ export function wireActions(card: HomeMap) {
   });
 
   const actions: Record<string, (el: Control, value: string) => unknown> = {
+    view(_el, id) {
+      const layer = LAYERS.find((item) => item.id === id);
+      if (!layer || layer.id === card.map.layer) return;
+      card.map.layer = layer.id;
+      card.refresh();
+    },
     act(el) {
       switch (el.dataset.act) {
         case 'night':

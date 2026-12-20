@@ -43,8 +43,14 @@ to customize the view paths.
 
 ### Controls
 
+**Home Map** opens in Lighting. Use the buttons above the plan to switch views.
+Temperature and Humidity tint rooms by their readings. Occupancy shows **Occupied**
+when any sensor detects someone and **Clear** when all report clear. Rooms without a
+sensor show just their name. **Unknown** means a reading is missing.
+Switching views leaves devices alone. Tap rooms for controls in any view.
+
 On compact screens (under 940 CSS pixels wide or 620 high), tap a room to adjust its lights.
-The map keeps showing the light glow. Individual fixture buttons remain available below the plan.
+Lighting keeps showing the light glow. Individual fixture buttons remain available below the plan.
 Tall screens rotate the plan. Short and near-square screens keep it horizontal.
 The lock chip names the command it sends. Transitional, offline and jammed locks open details
 or show status only. Lock and unlock still take one tap.

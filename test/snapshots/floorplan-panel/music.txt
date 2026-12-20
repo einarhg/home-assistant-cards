@@ -2,7 +2,7 @@
 # Music popup (hold the speaker) while music plays: speakers, controls, the library button.
 
 ## HTML
-<style>[styles.css.txt af2bf6b3]</style>
+<style>[styles.css.txt 1bb410ba]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -29,8 +29,18 @@
 <button class="chip gn" id="gnb" data-act="night">
 <ha-icon icon="mdi:weather-night"></ha-icon><span id="gnb-t">Goodnight</span></button></div></div>
 <div class="main">
+<div class="map-area">
+<div class="seg layers" role="group" aria-label="Map view">
+<button type="button" data-view="lighting" class="on" aria-pressed="true">
+<ha-icon icon="mdi:lightbulb-outline" aria-hidden="true"></ha-icon>Lighting</button>
+<button type="button" data-view="temperature" aria-pressed="false">
+<ha-icon icon="mdi:thermometer" aria-hidden="true"></ha-icon>Temperature</button>
+<button type="button" data-view="humidity" aria-pressed="false">
+<ha-icon icon="mdi:water-percent" aria-hidden="true"></ha-icon>Humidity</button>
+<button type="button" data-view="occupancy" aria-pressed="false">
+<ha-icon icon="mdi:account-outline" aria-hidden="true"></ha-icon>Occupancy</button></div>
 <div class="stage" id="stage">
-<div class="plan" id="plan" style="width: 984px; height: 738px;">
+<div class="plan" id="plan" style="width: 908px; height: 681px;">
 <svg class="map" viewBox="0 0 1280 960" preserveAspectRatio="xMidYMid meet">
 <defs>
 <clipPath id="cl-open">
@@ -269,9 +279,11 @@
 <div class="n"><span class="dot"></span>Living room</div>
 <div class="v" id="rv1" style="color: rgb(255, 200, 99);">22.4° · 39%</div></div>
 <div class="rchip sm" id="rc2" data-room="2" style="left:48.047%;top:36.667%">
-<div class="n"><span class="dot"></span>Hallway</div></div>
+<div class="n"><span class="dot"></span>Hallway</div>
+<div class="v" id="rv2"></div></div>
 <div class="rchip sm" id="rc3" data-room="3" style="left:32.813%;top:23.125%">
-<div class="n"><span class="dot"></span>Entry</div></div>
+<div class="n"><span class="dot"></span>Entry</div>
+<div class="v" id="rv3"></div></div>
 <div class="rchip occ" id="rc4" data-room="4" style="left:53.125%;top:23.125%">
 <div class="n"><span class="dot"></span>Bathroom</div>
 <div class="v" id="rv4" style="color: rgb(255, 164, 85);">23.9° · 56%</div></div>
@@ -353,7 +365,7 @@
 <div class="bd good" id="b-smoke" data-more="binary_sensor.demo_smoke_detector_smoke" style="left:56.875%;top:33.229%">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
 <div class="spk on" id="spk" data-act="spk" title="Speaker" style="left:42.813%;top:53.646%">
-<ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" id="spk-t">Play That Funky Music · Wild Cherry</span></div></div></div></div>
+<ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" id="spk-t">Play That Funky Music · Wild Cherry</span></div></div></div></div></div>
 <div class="side" id="rail">
 <div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.demo_lounge_audio">
@@ -556,16 +568,16 @@
 
 ## Buttons
 [0] div.ov.wpop.open "Now playing · Living RoomPlay That Funky MusicWild Cherry · Wild Cherry2:10-2:50Lounge speakerDemo speaker[LG] webOS TV OLED77B46LA"
-  tap 1: button class "ov wpop"; html 1c753d0f
+  tap 1: button class "ov wpop"; html ad65142a
 [1] data-mu=close ""
-  tap 1: html 1c753d0f
+  tap 1: html ad65142a
 [2] data-pl=mute ""
-  tap 1: call media_player.volume_mute {"entity_id":"media_player.demo_lounge_audio","is_volume_muted":true}; html 926fc877
+  tap 1: call media_player.volume_mute {"entity_id":"media_player.demo_lounge_audio","is_volume_muted":true}; html cd83ab54
 [3] input.pl-v ""
-  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.demo_lounge_audio","volume_level":0.37}; html d7c7caa1
+  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.demo_lounge_audio","volume_level":0.37}; html 9a3a1b2c
 [4] data-ent=media_player.demo_lounge_audio data-mu=spk "Lounge speaker"
-  tap 1: html 926fc877
+  tap 1: html cd83ab54
 [5] data-ent=media_player.demo_speaker_2 data-mu=spk "Demo speaker"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_speaker_2","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to Demo speaker"; button class "pill sm pend"; html 3b556c62
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_speaker_2","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to Demo speaker"; button class "pill sm pend"; html 38a20dcd
 [6] data-ent=media_player.demo_second_tv data-mu=spk "[LG] webOS TV OLED77B46LA"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_second_tv","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to [LG] webOS TV OLED77B46LA"; button class "pill sm pend"; html 9801f902
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_second_tv","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to [LG] webOS TV OLED77B46LA"; button class "pill sm pend"; html 68d79cf3
