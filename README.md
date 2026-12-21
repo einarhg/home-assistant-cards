@@ -70,6 +70,8 @@ when following is disabled. An existing scene is required for automatic changes.
 The Home Assistant script handles `follow` and `manual` for the switch and
 `pause`, `resume` and `shutdown` for the automation. Playback controls only
 send media commands. Opening the popup never activates lighting.
+Home Map checks the first configured TV (or an explicit `movie.tv`) for active
+Plex playback before showing the transport controls, progress and TV glow.
 
 **Home Map** opens in Lighting. Use the layers icon in the header to switch views.
 Put the Heating by room configuration under `heating` to open its popup from the header summary or the indoor

@@ -145,7 +145,8 @@ try {
   await page.evaluate(async config => {
     const plex = 'media_player.test_plex', mode = 'input_select.test_mode';
     const bulbs = Object.fromEntries(Object.values(config.lights).flat().map(id => [id, {state:'off'}]));
-    await window.mount('movie-night-card', {...config, plex, mode}, {
+    await window.mount('movie-night-card', {...config, plex, mode, tv:'media_player.test_tv'}, {
+      'media_player.test_tv': {state:'paused', attributes:{source:'Plex'}},
       ...bulbs, [config.script]: {state:'off'}, [mode]: {state:'Intermission · Plex'},
       [config.snapshot]: {state:'unknown'}, [plex]: {state:'paused', attributes:{
         media_title:'Example episode', media_series_title:'Test show', media_duration:120,
@@ -162,6 +163,20 @@ try {
     'media_player.media_seek {"entity_id":"media_player.test_plex","seek_position":30}',
     'script.test_movie {"preset":"manual"}',
   ]);
+  // The LG turns off and switches inputs while the Plex entity stays playing.
+  for (const [state, source, visible] of [['playing','Plex',true], ['off','Plex',false],
+    ['on','HDMI 4',false], ['playing','HDMI 4',false], ['playing','Plex',true]] as const) {
+    await page.evaluate(({state, source}) => {
+      const {card} = window.testCard();
+      const states = card.hass!.states;
+      card.hass = window.makeHass({...states,
+        'media_player.test_plex': {...states['media_player.test_plex'], state:'playing'},
+        'media_player.test_tv': {state, attributes:{source}},
+      });
+    }, {state,source});
+    assert.equal(await page.locator('progress').isVisible(), visible);
+    assert.equal(await page.locator('.transport').isVisible(), visible);
+  }
   const settings = 'input_text.test_levels';
   const levels = Object.fromEntries(Object.keys(movie.lights).map(key => [key, 40]));
   await page.evaluate(async ({movie, settings, levels}) => {

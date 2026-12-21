@@ -43,7 +43,8 @@ export class PopupPart {
         return;
       }
       const movie = document.createElement('movie-night-card');
-      movie.setConfig(config.movie);
+      const tv = config.tv?.[0];
+      movie.setConfig(tv ? { tv, ...config.movie } : config.movie);
       this.panel = movie;
     } else this.panel = createLaundryPanel(config);
     if (kind !== 'washer') this.panel.setAttribute('embedded', '');

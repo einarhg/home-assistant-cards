@@ -2,6 +2,7 @@ import { BaseCard } from '../../shared/base-card.ts';
 import { attrOf, stateObj, stateOf } from '../../shared/ha.ts';
 import type { HassStates } from '../../shared/ha.ts';
 import { clamp } from '../../shared/num.ts';
+import { activePlex } from '../../shared/plex.ts';
 import { dragLevel, levelBarHtml, levelBarRowCss } from '../../shared/level-bar.ts';
 import { esc } from '../../shared/text.ts';
 import { playPosition, trackTime, rememberSeek } from '../../shared/music/model.ts';
@@ -19,7 +20,7 @@ const percent = (v: number) => v ? v + '%' : 'Off';
 const groups = Object.keys(lamps) as Group[];
 type Preset = 'film' | 'intermission';
 type Settings = Record<Preset, Record<Group, number>>;
-export type MovieConfig = { lights: Partial<Record<Group, string[]>>; script: string; snapshot: string; settings?: string; plex?: string; mode?: string };
+export type MovieConfig = { lights: Partial<Record<Group, string[]>>; script: string; snapshot: string; settings?: string; plex?: string; tv?: string; mode?: string };
 
 declare global {
   interface HTMLElementTagNameMap {
@@ -79,28 +80,32 @@ class Movie extends BaseCard<MovieConfig> {
   override signature(h: HassStates | undefined) {
     const c = this.config;
     if (this.draft) return 'editing';
-    return this.sigOf(h, [c.plex, c.mode, c.settings, c.script, c.snapshot, ...groups.flatMap(k => c.lights[k])]);
+    return this.sigOf(h, [c.plex, c.tv, c.mode, c.settings, c.script, c.snapshot, ...groups.flatMap(k => c.lights[k])]);
   }
   timer?: ReturnType<typeof setInterval>;
-  connectedCallback() {
-    if (this.config.plex) this.timer = setInterval(() => this.tick(), 1000);
-  }
+  get playerId() { return activePlex(this.hass, this.config.plex, this.config.tv); }
+  connectedCallback() { this.afterRender(); }
   disconnectedCallback() { clearInterval(this.timer); }
-  override afterRender() { this.tick(); }
+  override afterRender() {
+    clearInterval(this.timer);
+    if (!this.isConnected || !this.shadowRoot.querySelector('progress')) return;
+    this.tick();
+    if (stateOf(this.hass, this.playerId) === 'playing') this.timer = setInterval(() => this.tick(), 1000);
+  }
   tick() {
     const bar = this.shadowRoot.querySelector('progress');
     const time = this.shadowRoot.querySelector('.times');
     if (!bar || !time) return;
-    const p = playPosition(this.hass, this.config.plex);
+    const p = playPosition(this.hass, this.playerId);
     if (!p) return;
     bar.value = p.position / p.duration;
     time.textContent = trackTime(p.position) + '  /  −' + trackTime(p.duration - p.position);
   }
   get following() { return this.saved && stateOf(this.hass, this.config.mode).endsWith(' · Plex'); }
   playback() {
-    const id = this.config.plex;
+    const id = this.playerId;
     const player = stateObj(this.hass, id);
-    if (!id || !player || !['playing','paused'].includes(player.state)) return '';
+    if (!id || !player) return '';
     const a = player.attributes ?? {};
     const playing = player.state === 'playing';
     const title = a.media_title || 'Plex';
@@ -128,7 +133,7 @@ class Movie extends BaseCard<MovieConfig> {
   override async onAction({ a }: DOMStringMap) {
     const settings = this.config.settings;
     if (this.pending) return;
-    const id = this.config.plex;
+    const id = this.playerId;
     if (id && !this.draft && (a === 'playback' || a === 'back' || a === 'ahead')) {
       if (a === 'playback') {
         await this.call('media_player', stateOf(this.hass,id) === 'playing' ? 'media_pause' : 'media_play', {entity_id:id});

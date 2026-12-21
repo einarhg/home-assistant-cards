@@ -1,4 +1,5 @@
 import { profile } from '../../shared/profile.ts';
+import { activePlex } from '../../shared/plex.ts';
 // The floor plan: building it (turned a quarter in portrait), its lights, curtains, badges, rooms,
 // the washer), and drawing it from HA state (light buttons and strings, rooms, radiators, door, curtains,
 // badges, the TV, the speaker and the balcony weather).
@@ -295,7 +296,8 @@ export class MapPart {
     if (tv) tv.classList.toggle('on', tvOn);
     const movie = model.config.movie;
     if (movie?.plex) {
-      const playback = stateObj(model.hass, movie.snapshot) && stateOf(model.hass, movie.plex);
+      const id = activePlex(model.hass, movie.plex, movie.tv ?? model.config.tv?.[0]);
+      const playback = id && stateObj(model.hass, movie.snapshot) && stateOf(model.hass, id);
       const glow = playback === 'playing' ? '#69baff' : playback === 'paused' ? '#ffc064' : '';
       const screen = sr.querySelector<SVGPathElement>('path.tv');
       if (screen) {
