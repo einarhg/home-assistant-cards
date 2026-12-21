@@ -2,6 +2,7 @@ import { BaseCard } from '../../shared/base-card.ts';
 import { attrOf, stateObj, stateOf } from '../../shared/ha.ts';
 import type { HassStates } from '../../shared/ha.ts';
 import { clamp } from '../../shared/num.ts';
+import { dragLevel, levelBarHtml, levelBarRowCss } from '../../shared/level-bar.ts';
 import { esc } from '../../shared/text.ts';
 import { playPosition, trackTime, rememberSeek } from '../../shared/music/model.ts';
 import { cinema } from './cinema.ts';
@@ -10,6 +11,11 @@ import { panelCss } from './panel.ts';
 const lamps = { tv: 'Backlight', floor: 'Floor', globe: 'Globes', lava: 'Lava', hallway: 'Hallway', kitchen: 'Kitchen' };
 const presets = { film: ['Film', 'play'], intermission: ['Intermission', 'pause'], restore: ['Restore', 'restore'] };
 type Group = keyof typeof lamps;
+const icons: Record<Group, string> = {
+  tv: 'mdi:television-ambient-light', floor: 'mdi:floor-lamp', globe: 'mdi:globe-light',
+  lava: 'mdi:lava-lamp', hallway: 'mdi:ceiling-light', kitchen: 'mdi:ceiling-light-multiple',
+};
+const percent = (v: number) => v ? v + '%' : 'Off';
 const groups = Object.keys(lamps) as Group[];
 type Preset = 'film' | 'intermission';
 type Settings = Record<Preset, Record<Group, number>>;
@@ -30,14 +36,39 @@ class Movie extends BaseCard<MovieConfig> {
 
   constructor() {
     super();
-    this.shadowRoot.addEventListener('input', event => {
-      const input = event.target;
-      if (!this.draft || !(input instanceof HTMLInputElement)) return;
-      const key = input.name as Group;
-      this.draft[this.tab][key] = input.valueAsNumber;
-      const output = input.nextElementSibling;
-      if (output) output.textContent = input.value + '%';
-    });
+    // Only edit the draft. Live brightness gestures send a service call on release.
+    const edit = (event: Event) => {
+      const bar = event.target instanceof Element && event.target.closest<HTMLElement>('[data-group]');
+      if (!bar || !this.draft || this.pending) return;
+      const key = bar.dataset.group as Group;
+      const values = this.draft[this.tab];
+      const start = values[key];
+      const show = (v: number) => {
+        bar.classList.toggle('on', v > 0);
+        bar.querySelector('.lvb-v')!.textContent = percent(v);
+      };
+      if (event instanceof PointerEvent && event.isPrimary && event.button === 0) {
+        dragLevel(bar, event, {
+          onMove: show,
+          onEnd: v => {
+            if (v == null) this.redraw();
+            else values[key] = v;
+          },
+        });
+      } else if (event instanceof KeyboardEvent) {
+        const steps: Record<string, number> = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1,
+          PageDown: -10, PageUp: 10, Home: -100, End: 100 };
+        const delta = steps[event.key];
+        if (delta == null) return;
+        event.preventDefault();
+        const v = values[key] = clamp(start + delta, 0, 100);
+        bar.style.setProperty('--lp', v + '%');
+        bar.setAttribute('aria-valuenow', String(v));
+        show(v);
+      }
+    };
+    this.shadowRoot.addEventListener('pointerdown', edit);
+    this.shadowRoot.addEventListener('keydown', edit);
   }
   protected override get defaults(): MovieConfig {
     return { lights: { tv: [], floor: [], globe: [], lava: [] }, script: '', snapshot: '' };
@@ -175,8 +206,10 @@ class Movie extends BaseCard<MovieConfig> {
       return `<main><article><header><h2>Preset brightness</h2><span>0% turns a light off</span></header>
         <nav class="pair">${(['film','intermission'] as const).map(k =>
           `<button data-a="${k}" aria-pressed="${this.tab === k}">${presets[k][0]}</button>`).join('')}</nav>
-        <fieldset ${this.pending ? 'disabled' : ''}>${groups.map(k =>
-          `<label>${lamps[k]}<input type="range" name="${k}" min="0" max="100" value="${values[k]}"><output>${values[k]}%</output></label>`).join('')}</fieldset>
+        <fieldset ${this.pending ? 'inert' : ''}>${groups.map(k => levelBarHtml({
+          name: lamps[k], icon: icons[k], level: values[k], on: values[k] > 0, value: percent(values[k]),
+          attrs: `data-group="${k}" tabindex="0" aria-valuemin="0" aria-valuemax="100"`,
+        })).join('')}</fieldset>
         <nav class="pair"><button data-a="cancel">Cancel</button><button class="primary" data-a="save" ${this.pending ? 'disabled' : ''}>${this.pending ? 'Saving…' : 'Save both'}</button></nav>
         <footer role="status">${this.message || 'Saving updates both presets without changing the lights.'}</footer></article></main>`;
     }
@@ -203,7 +236,7 @@ class Movie extends BaseCard<MovieConfig> {
       <footer>${this.saved ? 'Restore brings back the original lighting. Restarting Home Assistant or reloading scenes clears this snapshot.' : 'Film enables Follow Plex. Intermission keeps the lights up until you choose Film or Restore.'}</footer>
     </article></main>`;
   }
-  static override styles = panelCss + `
+  static override styles = panelCss + levelBarRowCss + `
     .plex{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:16px 0 6px;font-size:14px}
     .plex img{width:24%;height:118px;object-fit:cover;border-radius:10px}
     .plex div{min-width:0;flex:1;overflow-wrap:anywhere}
@@ -215,10 +248,8 @@ class Movie extends BaseCard<MovieConfig> {
     .follow[aria-checked=true] ha-icon{color:#97d7ff}
     .edit{margin:8px auto 0;min-height:44px;color:#acd7ff;font-weight:500;--mdc-icon-size:19px}
     .pair{grid-template-columns:1fr 1fr;margin-top:14px}
-    fieldset{border:0;padding:0;margin:10px 0 0;min-width:0}
-    label{display:grid;grid-template-columns:5.5em 1fr 3em;align-items:center;gap:8px;font-size:clamp(13px,3.5cqw,16px)}
-    input{width:100%;min-width:0;height:44px;accent-color:#96cbff;margin:0;touch-action:pan-y}
-    output{text-align:right;color:#acd7ff}
+    fieldset{--u:clamp(7px,1.8cqw,8px);--lvb-h:46px;display:grid;gap:6px;border:0;padding:0;margin:12px 0 0;min-width:0}
+    .lvb:focus-visible{outline:2px solid #98d6ff;outline-offset:1px}
     :host([embedded]) .scene{margin-top:14px}
     :host([embedded]) .levels{margin:15px 0}
     :host([embedded]) footer{margin-top:12px}

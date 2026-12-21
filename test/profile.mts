@@ -171,16 +171,23 @@ try {
   }, {movie, settings, levels});
   const tap = (action: string) => page.locator('[data-a=' + action + ']').click({timeout:3000});
   await tap('edit');
-  const slider = page.locator('input[name=kitchen]');
-  await slider.press('End');
+  const slider = page.getByRole('slider', {name:'Kitchen'});
+  const bounds = (await slider.boundingBox())!;
+  await page.mouse.move(bounds.x + 10, bounds.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + bounds.width * .75, bounds.y + 20, {steps:5});
+  await page.mouse.up();
+  assert.equal(await slider.locator('.lvb-v').textContent(), '75%');
+  assert.deepEqual(await page.evaluate(() => window.calls), []);
   await tap('cancel');
   await tap('edit');
-  assert.equal(await slider.inputValue(), '40');
+  assert.equal(await slider.getAttribute('aria-valuenow'), '40');
   await slider.press('Home');
   await tap('intermission');
   await slider.press('End');
   await tap('film');
-  assert.equal(await slider.inputValue(), '0');
+  assert.equal(await slider.locator('.lvb-v').textContent(), 'Off');
+  assert.deepEqual(await page.evaluate(() => window.calls), []);
   await tap('save');
   const value = JSON.stringify({film: {...levels,kitchen:0}, intermission: {...levels,kitchen:100}});
   assert.deepEqual(await page.evaluate(() => window.calls),
