@@ -1,5 +1,6 @@
 /** The drawing inside each button icon (a 24×24 viewBox). Parts with class "f" are filled. */
 export const ICON_PATHS = {
+  stop: '<rect class="f" x="5" y="5" width="14" height="14" rx="2"/>',
   prev: '<path class="f" d="M18 19 9 12l9-7v14Z"/><path d="M6 5v14"/>',
   play: '<path class="f" d="M8.5 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L10 4.64a1 1 0 0 0-1.5.86Z"/>',
   pause: '<rect class="f" x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect class="f" x="13.9" y="5" width="3.6" height="14" rx="1.2"/>',

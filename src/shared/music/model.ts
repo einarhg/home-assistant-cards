@@ -8,6 +8,10 @@ export interface PlayerHass extends HassStates, HassRegistry {
   hassUrl?(path: string): string;
 }
 
+export function canStop(hass: HassStates | undefined, id?: string) {
+  return !!(Number(stateObj(hass, id)?.attributes?.supported_features) & 16384); // MediaPlayerEntityFeature.STOP
+}
+
 export function readPlayer(hass: PlayerHass | undefined, id?: string) {
   const st = stateObj(hass, id);
   const a = (st && st.attributes) || {};
@@ -22,6 +26,7 @@ export function readPlayer(hass: PlayerHass | undefined, id?: string) {
     state,
     playing,
     idle: !loaded,
+    stoppable: (playing || paused) && canStop(hass, id),
     muted: !!a.is_volume_muted,
     shuffle: !!a.shuffle,
     art: typeof pic === 'string' && pic ? (hass?.hassUrl && pic.startsWith('/') ? hass.hassUrl(pic) : pic) : '',

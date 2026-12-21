@@ -103,7 +103,7 @@ class Movie extends BaseCard<MovieConfig> {
     const settings = this.config.settings;
     if (this.pending) return;
     const id = this.playerId;
-    if (id && !this.draft && (a === 'playback' || a === 'back' || a === 'ahead')) {
+    if (id && !this.draft && (a === 'playback' || a === 'back' || a === 'ahead' || a === 'stop')) {
       await controlPlex(this, id, a, () => this.tick());
       return;
     }

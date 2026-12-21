@@ -3,7 +3,7 @@ import type { ServiceData, HassStates } from './ha.ts';
 
 import { clamp } from './num.ts';
 import { esc } from './text.ts';
-import { playPosition, trackTime, rememberSeek } from './music/model.ts';
+import { canStop, playPosition, trackTime, rememberSeek } from './music/model.ts';
 
 // A disconnected Plex client can keep its last playing state indefinitely.
 export function activePlex(hass: HassStates | undefined, plex?: string, tv?: string) {
@@ -11,7 +11,7 @@ export function activePlex(hass: HassStates | undefined, plex?: string, tv?: str
   return plex && ['playing', 'paused'].includes(stateOf(hass, plex)) ? plex : undefined;
 }
 
-export function plexHtml(hass: HassStates | undefined, id?: string, action: 'data-a' | 'data-plex' = 'data-a') {
+export function plexHtml(hass: HassStates | undefined, id?: string, map?: { idle: boolean }) {
   const player = stateObj(hass, id);
   if (!id || !player) return '';
   const a = player.attributes ?? {};
@@ -21,16 +21,34 @@ export function plexHtml(hass: HassStates | undefined, id?: string, action: 'dat
   const picture = String(a.entity_picture_local || a.entity_picture || '');
   const progress = playPosition(hass, id);
   const seek = progress && (Number(a.supported_features) & 2) ? '' : 'disabled';
+  const action = map ? 'data-plex' : 'data-a';
+  const stop = canStop(hass, id);
+  const controls = `<button ${action}="back" aria-label="Rewind 10 seconds" ${seek}><ha-icon icon="mdi:rewind-10"></ha-icon></button>
+      <button class="pl-pp" ${action}="playback" aria-label="${playing ? 'Pause' : 'Play'}"><ha-icon icon="mdi:${playing ? 'pause' : 'play'}"></ha-icon></button>
+      <button ${action}="ahead" aria-label="Skip forward 30 seconds" ${seek}><ha-icon icon="mdi:fast-forward-30"></ha-icon></button>
+      ${stop ? `<button ${action}="stop" aria-label="Stop playback"><ha-icon icon="mdi:stop"></ha-icon></button>` : ''}`;
+  if (map) {
+    const art = picture.startsWith('/') && !picture.startsWith('//')
+      ? `<img class="pl-art" style="object-fit:cover" alt="" src="${esc(picture)}">`
+      : '<div class="pl-art"><ha-icon icon="mdi:plex"></ha-icon></div>';
+    return `<div class="pl" data-ent="${esc(id)}"><div class="pl-in">
+      <div class="pl-top">${art}<div class="pl-tt" style="cursor:default">
+        <div class="pl-k">Plex · ${playing ? 'Playing' : 'Paused'}</div>
+        <div class="pl-t">${esc(episode || title)}</div><div class="pl-s">${episode ? esc(title) : '&nbsp;'}</div>
+      </div></div>
+      <div class="pl-prog"${map.idle ? ' style="height:calc(var(--u)*5.4);justify-content:center"' : ''}>
+        <div class="pl-bar" style="cursor:default"><i></i></div>
+        <div class="pl-times"><span class="pl-pos"></span><span class="pl-dur"></span></div>
+      </div>
+      <div class="pl-ctl transport" style="--mdc-icon-size:calc(var(--u)*3.3)">${controls}</div>
+    </div></div>`;
+  }
   return `<section class="plex">
     ${picture.startsWith('/') && !picture.startsWith('//') ? `<img alt="" src="${esc(picture)}">` : ''}
     <div><small>Plex · ${playing ? 'Playing' : 'Paused'}</small>
     <strong>${esc(episode || title)}</strong>${episode ? esc(title) : ''}
     ${progress ? '<progress aria-label="Playback progress"></progress><small class="times"></small>' : ''}</div>
-    <div class="transport">
-      <button ${action}="back" aria-label="Rewind 10 seconds" ${seek}><ha-icon icon="mdi:rewind-10"></ha-icon></button>
-      <button ${action}="playback" aria-label="${playing ? 'Pause' : 'Play'}"><ha-icon icon="mdi:${playing ? 'pause' : 'play'}"></ha-icon></button>
-      <button ${action}="ahead" aria-label="Skip forward 30 seconds" ${seek}><ha-icon icon="mdi:fast-forward-30"></ha-icon></button>
-    </div></section>`;
+    <div class="transport">${controls}</div></section>`;
 }
 
 export function tickPlex(root: ParentNode, hass: HassStates | undefined, id?: string) {
@@ -44,7 +62,9 @@ export function tickPlex(root: ParentNode, hass: HassStates | undefined, id?: st
 }
 
 export async function controlPlex(card: { hass?: HassStates | undefined; call(domain: string, service: string, data: ServiceData): Promise<boolean> }, id: string, a: string, tick: () => void) {
-  if (a === 'playback') {
+  if (a === 'stop' && canStop(card.hass, id)) {
+    await card.call('media_player', 'media_stop', {entity_id:id});
+  } else if (a === 'playback') {
     await card.call('media_player', stateOf(card.hass,id) === 'playing' ? 'media_pause' : 'media_play', {entity_id:id});
   } else if (a === 'back' || a === 'ahead') {
     const p = playPosition(card.hass, id);

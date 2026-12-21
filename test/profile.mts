@@ -99,6 +99,7 @@ try {
       { ...states, ...bulbs, [movie.script]: {state:'off'} });
   }, {states, movie, movie_room, movie_pos: tv ? [tv.x, tv.y] : [plan.view.x + 60, plan.view.y + 60]});
   const media = page.locator('#rc-mu');
+  const musicSize = await media.evaluate(el => [el.clientWidth, el.clientHeight]);
   for (const [tvState, source, state, active] of [
     ['playing','Plex','playing',true], ['paused','Plex','paused',true],
     ['playing','Plex','idle',false], ['off','Plex','playing',false], ['playing','HDMI','playing',false],
@@ -107,18 +108,30 @@ try {
       const {card} = window.testCard();
       card.hass = window.makeHass({...card.hass!.states,
         'media_player.map_tv': {state:tvState, attributes:{source}},
-        'media_player.map_plex': {state, attributes:{media_title:'Example', media_duration:120, media_position:45, supported_features:2}},
+        'media_player.map_plex': {state, attributes:{media_title:'Example', media_duration:120, media_position:45, supported_features:16386}},
       });
     }, {tvState,source,state});
-    await media.locator(active ? '.transport' : '.pl-top').waitFor({state:'attached',timeout:3000});
+    await media.locator(active ? '.transport' : '[data-pl=pp]').waitFor({state:'attached',timeout:3000});
     assert.equal(await media.locator('.transport').count(), active ? 1 : 0);
-    assert.equal(await media.locator('.pl-top').count(), active ? 0 : 1);
+    assert.equal(await media.locator('.pl-top [data-pl=lib]').count(), active ? 0 : 1);
     if (active) {
+      assert.deepEqual(await media.evaluate(el => [el.clientWidth, el.clientHeight]), musicSize);
+      await media.locator('[data-plex=stop]').click({timeout:3000});
+      assert.equal(await page.evaluate(() => window.calls.pop()), 'media_player.media_stop {"entity_id":"media_player.map_plex"}');
       await media.locator('[data-plex=playback]').click({timeout:3000});
       const service = state === 'playing' ? 'media_pause' : 'media_play';
       assert.equal(await page.evaluate(() => window.calls.pop()), 'media_player.' + service + ' {"entity_id":"media_player.map_plex"}');
     }
   }
+  await page.evaluate(() => {
+    const {card} = window.testCard();
+    card.hass = window.makeHass({...card.hass!.states,
+      'media_player.map_music': {state:'playing', attributes:{supported_features:16384}},
+    });
+  });
+  await media.locator('[data-pl=stop]').click({timeout:3000});
+  assert.equal(await page.evaluate(() => window.calls.pop()), 'media_player.media_stop {"entity_id":"media_player.map_music"}');
+  assert.ok(await media.evaluate(el => el.scrollWidth <= el.clientWidth));
   const popup = page.locator('#wpop.open movie-night-card');
   const heating = page.locator('#wpop.open heating-history-card');
   for (const [width, height] of [[1200, 800], [320, 740]] as const) {

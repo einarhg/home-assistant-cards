@@ -2,7 +2,7 @@ import { profile } from '../profile.ts';
 import { attrOf, openMoreInfo, stateOf } from '../ha.ts';
 import type { HassStates, ServiceData } from '../ha.ts';
 import { clamp } from '../num.ts';
-import { playPosition, rememberSeek, trackTime } from './model.ts';
+import { canStop, playPosition, rememberSeek, trackTime } from './model.ts';
 
 type Call = (domain: string, service: string, data: ServiceData) => unknown;
 interface PlayerContext {
@@ -48,6 +48,7 @@ export function bindPlayer(root: ShadowRoot | HTMLElement, ctx: () => PlayerCont
     const media = (service: string, data: ServiceData = {}) => call('media_player', service, { entity_id: id, ...data });
     const act = el.getAttribute('data-pl');
     if (act === 'pp') media('media_play_pause');
+    else if (act === 'stop' && canStop(hass, id)) media('media_stop');
     else if (act === 'prev') media('media_previous_track');
     else if (act === 'next') media('media_next_track');
     else if (act === 'shuf') media('shuffle_set', { shuffle: !attrOf(hass, id, 'shuffle') });

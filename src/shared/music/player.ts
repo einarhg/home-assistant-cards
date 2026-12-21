@@ -53,11 +53,12 @@ export function playerHtml(hass: PlayerHass | undefined, id?: string, opts: Play
     p.idle
       ? '<button class="pl-pick" data-pl="lib"><ha-icon icon="mdi:music-box-multiple"></ha-icon>Choose music</button>'
       : `<div class="pl-prog${pos ? '' : ' off'}"><div class="pl-bar" data-pl="seek"><i style="width:${pct}%"></i></div><div class="pl-times"><span class="pl-pos">${trackTime(pos ? pos.position : 0)}</span><span class="pl-dur">${pos ? '-' + trackTime(pos.duration - pos.position) : ''}</span></div></div>`,
-    '<div class="pl-ctl">',
+    opts.page && p.stoppable ? '<div class="pl-ctl" style="gap:var(--u)">' : '<div class="pl-ctl">',
     button('shuf', 'shuffle', 'Shuffle', p.shuffle ? 'pl-sh on' : 'pl-sh'),
     button('prev', 'prev', 'Previous'),
     button('pp', p.playing ? 'pause' : 'play', 'Play or pause', 'pl-pp'),
     button('next', 'next', 'Next'),
+    p.stoppable ? button('stop', 'stop', 'Stop playback') : '',
     button('lib', 'library', 'Music library'),
     '</div>',
     opts.volume === false ? '' : `<div class="pl-vol">${button('mute', p.muted ? 'muted' : 'sound', 'Mute')}<input class="pl-v" type="range" min="0" max="100" step="1" value="${vol}" style="--p:${vol}%" ${p.volume == null ? 'disabled' : ''} aria-label="Volume">${opts.power ? button('power', 'power', 'Power') : ''}</div>`,

@@ -2,11 +2,12 @@
 // the taps there and in the top bar (downstairs door, alert chip, lock chip). Each card in it redraws only
 // when its HTML changes.
 
-import { activePlex, plexHtml, tickPlex } from '../../shared/plex.ts';
+import { activePlex, plexHtml } from '../../shared/plex.ts';
 import { bindHold } from '../../shared/hold.ts';
 import { stateOf } from '../../shared/ha.ts';
 import { dragBrightness } from '../../shared/level-bar.ts';
 import { brightnessTargets, powerDomain } from '../../shared/lights.ts';
+import { readPlayer } from '../../shared/music/model.ts';
 import { playerHtml, tickPlayers } from '../../shared/music.ts';
 import { lightsCardHtml, vacuumCardHtml, weatherCardHtml } from './rail.ts';
 import type { HomeMap } from './card.ts';
@@ -35,8 +36,6 @@ export class SidePart {
   tick() {
     const { shadowRoot, hass } = this.card;
     tickPlayers(shadowRoot, hass);
-    const panel = shadowRoot.getElementById('rc-mu');
-    if (panel && this.plex) tickPlex(panel, hass, this.plex);
   }
 
   draw() {
@@ -60,7 +59,7 @@ export class SidePart {
       }
     };
     const plex = this.plex;
-    if (plex) put('rc-mu', `<div class="pl"><div class="pl-in">${plexHtml(h, plex, 'data-plex')}</div></div>`);
+    if (plex) put('rc-mu', plexHtml(h, plex, { idle: readPlayer(h, card.music.player()).idle }));
     else if (c.player) put('rc-mu', playerHtml(h, card.music.player(), { volume: false }));
     else sr.getElementById('rc-mu')?.remove();
     if (c.weather) put('rc-wx', weatherCardHtml(h, c, card.forecast(), card.dailyForecast()));
