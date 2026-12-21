@@ -33,6 +33,7 @@ include entity IDs and floor plan artwork. Keep secrets out of profiles.
 |---|---|---|
 | Home Map | `floorplan-panel.js` | `custom:floorplan-panel-card` |
 | Overview | `overview-panel.js` | `custom:overview-panel-card` |
+| Home health | `overview-panel.js` | `custom:home-health-card` |
 | Room panel | `living-room-panel.js` | `custom:living-room-panel-card` |
 | Lights | `lights-panel.js` | `custom:lights-panel-card` |
 | Vacuum | `vacuum-panel.js` | `custom:vacuum-panel-card` |
@@ -43,6 +44,21 @@ The room panel supports `page: home` and `page: music`. See [navigation](config/
 to customize the view paths.
 
 ### Controls
+
+**Home health** groups unavailable entities by device. Add the card in a panel
+view, then set `health_path` on Home Map and Overview to that view's path
+(for example `/system-overview/health`). The map's existing warning button
+shows the first four findings below any immediate alerts. Overview links to
+the full list. Expand a row for troubleshooting and entity history.
+
+Complete outages lasting 15 minutes, low batteries (20% or a low flag),
+room temperature or humidity readings without a visible update for six hours,
+and the latest completed automation runs with errors need attention. The
+seven-day history check covers currently unavailable entities. Trace access
+depends on permissions and Home Assistant's retained runs. Partial outages,
+media integrations and disabled automations appear under Review. Washer
+controls are listed under Power off only with an explicit off reading.
+No check changes devices or enables automations.
 
 Right-click any control that supports a long press to run the same action immediately.
 

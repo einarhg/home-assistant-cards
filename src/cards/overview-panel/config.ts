@@ -35,4 +35,4 @@ export const DEFAULTS = {
   history: home.history,
 };
 
-export type OverviewConfig = typeof DEFAULTS;
+export type OverviewConfig = typeof DEFAULTS & { health_path?: string };

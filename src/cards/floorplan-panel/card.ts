@@ -144,6 +144,8 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
   override shouldUpdate(hass: MapHass | undefined) {
     this.currentModel = new PlanModel(hass, this.config, this.portrait, this.room);
     this.popup.setHass(hass);
+    const health = this.shadowRoot.querySelector('home-health-card');
+    if (health) health.hass = hass;
     this.music.setHass(hass);
     if (!this._built || !this.shadowRoot.getElementById('stage')) this._build();
     if (this.isConnected) this.feed.connect(hass, this.config.weather);

@@ -27,6 +27,15 @@ export class HeaderPart {
     dialog.className = 'warnings';
     dialog.setAttribute('aria-labelledby', 'warning-title');
     dialog.innerHTML = '<header><span id="warning-title">Warnings</span><button class="x" aria-label="Close warnings"><ha-icon icon="mdi:close"></ha-icon></button></header><div class="warning-list"></div>';
+    const path = this.card.config.health_path;
+    if (path && customElements.get('home-health-card')) {
+      const health = document.createElement('home-health-card');
+      health.setAttribute('embedded', '');
+      health.setConfig({path});
+      health.hass = this.card.hass;
+      dialog.style.width = 'min(94vw, 490px)';
+      dialog.append(health);
+    }
     dialog.addEventListener('click', (ev) => {
       if (ev.target === dialog || (ev.target instanceof Element && ev.target.closest('button'))) dialog.close();
     });
@@ -37,12 +46,14 @@ export class HeaderPart {
   }
 
   private drawWarnings(dialog: HTMLDialogElement, items: Alert[]) {
-    if (!items.length) {
+    if (!items.length && !dialog.querySelector('home-health-card')) {
       dialog.close();
       return false;
     }
     const list = dialog.querySelector('.warning-list');
     if (!list) return false;
+    const title = dialog.querySelector('#warning-title');
+    if (title) title.textContent = items.length ? 'Warnings' : 'System status';
     const html = items.map(({ sev, t, room, wash, more }) => {
       const target = room != null ? `data-warningroom="${room}"` : wash ? 'data-warningwash=""' : `data-more="${esc(more)}"`;
       const icon = sev === 3 ? 'alert-octagon' : wash ? 'basket-unfill' : 'alert-outline';
@@ -141,9 +152,14 @@ export class HeaderPart {
     }
     const chip = sr.getElementById('alc');
     if (chip) {
-      chip.style.display = al.length ? '' : 'none';
+      chip.style.display = al.length || c.health_path ? '' : 'none';
+      if (c.health_path) {
+        chip.classList.toggle('warn', !!al.length);
+        chip.setAttribute('aria-label', 'Warnings and Home health');
+        chip.querySelector('ha-icon')?.setAttribute('icon', al.length ? 'mdi:alert-outline' : 'mdi:heart-pulse');
+      }
       chip.classList.toggle('bad', !!al.length && al[0]!.sev >= 3);
-      card.setText('al-a', al.length ? al[0]!.t + (al.length > 1 ? ` +${al.length - 1}` : '') : '');
+      card.setText('al-a', al.length ? al[0]!.t + (al.length > 1 ? ` +${al.length - 1}` : '') : c.health_path ? 'Home health' : '');
     }
   }
 }

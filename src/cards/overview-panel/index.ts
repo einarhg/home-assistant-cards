@@ -13,6 +13,7 @@
 // section by section instead of redrawing the whole card.
 
 import { SectionCard, defineCard } from '../../shared/base-card.ts';
+import './health-card.ts';
 import { ThermostatTargets, dragDial } from '../../shared/dial.ts';
 import { attrOf, lockAction, stateOf, navigate, openMoreInfo } from '../../shared/ha.ts';
 import type { HassServices } from '../../shared/ha.ts';

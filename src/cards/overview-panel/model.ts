@@ -1,4 +1,5 @@
 import type { HassRegistry, HassStates } from '../../shared/ha.ts';
+import { lowBattery } from '../../shared/health.ts';
 // Reads what the overview shows from HA. Plain data in, plain data out: no HTML here.
 
 /** Single lights that are on (light groups, which list their members, don't count). */
@@ -40,14 +41,13 @@ export function readHealth(hass: (HassStates & HassRegistry) | undefined) {
       automations++;
       if (s.state === 'on') automationsOn++;
     } else if (domain === 'update' && s.state === 'on' && (1 & Number(s.attributes?.supported_features))) updates++;
-    else if (s.attributes && s.attributes.device_class === 'battery') {
-      if (domain === 'sensor') {
-        const pct = parseFloat(s.state);
-        if (Number.isFinite(pct) && pct <= 20) {
-          low.push((s.attributes.friendly_name || id) + ' (' + Math.round(pct) + '%)');
-          listed.add(deviceOf(id));
-        }
-      } else if (domain === 'binary_sensor' && s.state === 'on') lowFlags.push(id);
+    else {
+      const battery = lowBattery(id,s);
+      if (battery === 'low') lowFlags.push(id);
+      else if (battery) {
+        low.push((s.attributes?.friendly_name || id) + ' (' + battery + ')');
+        listed.add(deviceOf(id));
+      }
     }
   }
   lowFlags.forEach((id) => {

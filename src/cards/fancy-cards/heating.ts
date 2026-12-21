@@ -6,7 +6,7 @@ import type { HassWebSocket, HistoryResult } from '../../shared/history.ts';
 import { ROOMS } from '../../shared/house.ts';
 import { oneDecimal } from '../../shared/num.ts';
 import { esc } from '../../shared/text.ts';
-import { panelCss } from './panel.ts';
+import { panelCss } from '../../shared/panel.ts';
 
 const hour = 3600000;
 const metrics = { temp: 'Temperature', valve: 'Valve opening', humidity: 'Humidity' };

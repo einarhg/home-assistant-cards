@@ -7,7 +7,7 @@ import { dragLevel, levelBarHtml, levelBarRowCss } from '../../shared/level-bar.
 import { esc } from '../../shared/text.ts';
 import { playPosition, trackTime, rememberSeek } from '../../shared/music/model.ts';
 import { cinema } from './cinema.ts';
-import { panelCss } from './panel.ts';
+import { panelCss } from '../../shared/panel.ts';
 
 const lamps = { tv: 'Backlight', floor: 'Floor', globe: 'Globes', lava: 'Lava', hallway: 'Hallway', kitchen: 'Kitchen' };
 const presets = { film: ['Film', 'play'], intermission: ['Intermission', 'pause'], restore: ['Restore', 'restore'] };

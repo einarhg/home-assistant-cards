@@ -22,7 +22,12 @@ export interface HassRegistry {
     platform?: string;
     hidden?: boolean | null;
   } | undefined>>;
-  devices?: Readonly<Record<string, { area_id?: string | null } | undefined>>;
+  devices?: Readonly<Record<string, {
+    area_id?: string | null;
+    name?: string | null;
+    name_by_user?: string | null;
+    model?: string | null;
+  } | undefined>>;
   areas?: Readonly<Record<string, { name: string } | undefined>>;
 }
 

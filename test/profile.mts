@@ -66,6 +66,27 @@ try {
     }
     assert.deepEqual(errors, [], tag + ' ' + errors.join(', '));
   }
+  const healthPath = '/test/health';
+  await page.evaluate(async ({states,healthPath}) => {
+    await window.mount('floorplan-panel-card', {health_path:healthPath}, {...states,
+      'sensor.test_battery': {state:'12',attributes:{device_class:'battery',friendly_name:'Study battery'}}});
+  }, {states,healthPath});
+  await page.locator('#alc').click({timeout:3000});
+  const report = page.locator('dialog[open] home-health-card');
+  await report.locator('.row').filter({hasText:'Study battery'}).click({timeout:3000});
+  assert.ok(await report.locator('.detail').isVisible());
+  await report.locator('.link').click({timeout:3000});
+  assert.deepEqual(await page.evaluate(() => [window.events,window.calls]), [['navigate /test/health'],[]]);
+  await page.evaluate(async () => {
+    await window.mount('home-health-card', {}, {
+      'automation.test':{state:'off'}, 'sensor.test':{state:'10',attributes:{device_class:'battery'}},
+    });
+  });
+  await page.locator('[data-filter=review]').click({timeout:3000});
+  assert.equal(await page.locator('.row').count(),1);
+  await page.locator('.row').click();
+  await page.locator('[data-entity="automation.test"]').click();
+  assert.deepEqual(await page.evaluate(() => [window.events,window.calls]), [['more-info automation.test'],[]]);
   const tv = Object.values(plan.rooms).flatMap(r => r.fixtures ?? []).find(f => f.icon === 'mdi:television-ambient-light');
   const movie_room = Object.keys(plan.rooms).find(id => rooms[id]?.climate);
   const movie = { script: 'script.test_movie', snapshot: 'scene.test_saved',
@@ -208,7 +229,7 @@ try {
   assert.deepEqual(await page.evaluate(() => window.calls),
     ['input_text.set_value ' + JSON.stringify({entity_id:settings,value})]);
   assert.deepEqual(errors, []);
-  console.log('Profile', selected, 'passed', tags.length + 2, 'mounted cards');
+  console.log('Profile', selected, 'passed', tags.length + 3, 'mounted cards');
 } finally {
   await browser.close();
 }

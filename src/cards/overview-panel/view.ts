@@ -6,6 +6,7 @@ import type { clock as readClock } from '../../shared/time.ts';
 import type { ForecastEntry } from '../../shared/weather.ts';
 import type { OverviewConfig } from './config.ts';
 import type { readHealth } from './model.ts';
+import { findings } from '../../shared/health.ts';
 
 type States = HassStates | undefined;
 // HTML for each section of the page. Pure functions: data in, HTML string out.
@@ -168,7 +169,14 @@ export function healthSection(hass: States, c: OverviewConfig, h: ReturnType<typ
   const lock = stateOf(hass, c.lock);
   const smoke = stateOf(hass, c.smoke);
   const line = (icon: string, html: string, cls?: string) => `<div class="li ${cls || ''}"><ha-icon icon="${icon}"></ha-icon><span>${html}</span></div>`;
-  return `<div class="ttl"><span><ha-icon icon="mdi:heart-pulse"></ha-icon>Home health</span></div> ${line('mdi:lightbulb-group', `<b>${h.li}</b> lights on`)}${line('mdi:toggle-switch', `<b>${h.sw}</b> switches on`)} ${line('mdi:robot', `<b>${h.au}</b> of ${h.aut} automations active`)}${line('mdi:package-up', `<b>${h.up}</b> updates pending`, h.up ? 'warn' : '')} ${line('mdi:lan-disconnect', `<b>${h.un}</b> entities unavailable`, h.un > 50 ? 'warn' : '')} ${line(h.low.length ? 'mdi:battery-alert' : 'mdi:battery-check', h.low.length ? '<b>Low battery:</b> ' + esc(h.low.join(', ')) : 'All batteries healthy', h.low.length ? 'warn' : '')} ${!c.lock ? '' : line(lock === 'unlocked' ? 'mdi:lock-open-variant' : 'mdi:lock', lock === 'locked' ? 'Smart lock is secured' : 'Smart lock is <b>' + esc(isMissing(lock) ? 'offline' : lock) + '</b>', lock === 'locked' ? '' : 'warn')} ${!c.smoke ? '' : line(smoke === 'on' ? 'mdi:fire-alert' : 'mdi:smoke-detector-variant', smoke === 'on' ? '<b>Smoke detected</b>' : smoke === 'off' ? 'No smoke detected' : 'Smoke detector offline', smoke === 'on' ? 'bad' : smoke === 'off' ? '' : 'warn')}`;
+  const groups = c.health_path && hass ? findings(hass) : [];
+  const off = groups.filter(g => g.power).length;
+  const unavailable = groups.filter(g => !g.power && g.issues.some(i => i.kind === 'offline')).length;
+  const detail = c.health_path ? `<button class="pill" style="min-height:44px" data-a="nav" data-p="${esc(c.health_path)}">Details ↗</button>` : '';
+  const connectivity = c.health_path
+    ? line('mdi:lan-disconnect', `<b>${unavailable}</b> groups with unavailable entities${off ? ' · ' + off + ' powered off' : ''}`)
+    : line('mdi:lan-disconnect', `<b>${h.un}</b> entities unavailable`, h.un > 50 ? 'warn' : '');
+  return `<div class="ttl"><span><ha-icon icon="mdi:heart-pulse"></ha-icon>Home health</span>${detail}</div> ${line('mdi:lightbulb-group', `<b>${h.li}</b> lights on`)}${line('mdi:toggle-switch', `<b>${h.sw}</b> switches on`)} ${line('mdi:robot', `<b>${h.au}</b> of ${h.aut} automations active`)}${line('mdi:package-up', `<b>${h.up}</b> updates pending`, h.up ? 'warn' : '')} ${connectivity} ${line(h.low.length ? 'mdi:battery-alert' : 'mdi:battery-check', h.low.length ? '<b>Low battery:</b> ' + esc(h.low.join(', ')) : 'All batteries healthy', h.low.length ? 'warn' : '')} ${!c.lock ? '' : line(lock === 'unlocked' ? 'mdi:lock-open-variant' : 'mdi:lock', lock === 'locked' ? 'Smart lock is secured' : 'Smart lock is <b>' + esc(isMissing(lock) ? 'offline' : lock) + '</b>', lock === 'locked' ? '' : 'warn')} ${!c.smoke ? '' : line(smoke === 'on' ? 'mdi:fire-alert' : 'mdi:smoke-detector-variant', smoke === 'on' ? '<b>Smoke detected</b>' : smoke === 'off' ? 'No smoke detected' : 'Smoke detector offline', smoke === 'on' ? 'bad' : smoke === 'off' ? '' : 'warn')}`;
 }
 
 /**

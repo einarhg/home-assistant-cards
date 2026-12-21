@@ -1,4 +1,4 @@
-import { NAVY } from '../../shared/styles.ts';
+import { NAVY } from './styles.ts';
 
 // Shared shell for the full-width Lovelace views. Container queries also support smaller cards.
 export const panelCss = `
