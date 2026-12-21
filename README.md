@@ -88,6 +88,8 @@ The Home Assistant script handles `follow` and `manual` for the switch and
 send media commands. Opening the popup never activates lighting.
 Home Map checks the first configured TV (or an explicit `movie.tv`) for active
 Plex playback before showing the transport controls, progress and TV glow.
+While Plex is playing or paused, its controls replace music on the map. Hold
+the speaker to access music separately. Stopping or leaving Plex restores music.
 
 **Home Map** opens in Lighting. Use the layers icon in the header to switch views.
 Put the Heating by room configuration under `heating` to open its popup from the header summary or the indoor

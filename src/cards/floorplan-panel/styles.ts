@@ -1,3 +1,4 @@
+import { plexCss } from '../../shared/plex.ts';
 import { profile } from '../../shared/profile.ts';
 // The map card's CSS, in the order the live card had it. Sizes: u(n) follows the screen (the house style
 // unit); k(n) follows the plan, whose scale --k the card sets so the plan fits, so things drawn on the
@@ -126,6 +127,13 @@ export const CSS = [
   '@keyframes ring{0%{transform:scale(1);opacity:.7}100%{transform:scale(3.4);opacity:0}}',
   // Music: the shared player (side panel and popup); the popup's box and its row of speakers
   playerCss,
+  plexCss,
+  `#rc-mu .plex{margin:0;gap:10px;font-size:clamp(13px,4cqw,16px)}
+  #rc-mu .plex img{height:clamp(84px,31cqw,120px)}
+  #rc-mu .plex strong{font-size:1.12em}
+  #rc-mu .transport button{display:grid;place-items:center}
+  #rc-mu .transport button:disabled{opacity:.35}
+  #rc-mu [data-plex=playback]{background:#ffbb63;color:#171923}`,
   '#rc-mu{padding:0;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}',
   '.mu-row{display:flex;gap:calc(var(--u)*1);overflow-x:auto;scrollbar-width:none;min-height:calc(var(--u)*4.6)}',
   '.mu-row::-webkit-scrollbar{display:none}',

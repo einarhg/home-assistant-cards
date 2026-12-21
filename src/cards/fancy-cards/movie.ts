@@ -2,10 +2,9 @@ import { BaseCard } from '../../shared/base-card.ts';
 import { attrOf, stateObj, stateOf } from '../../shared/ha.ts';
 import type { HassStates } from '../../shared/ha.ts';
 import { clamp } from '../../shared/num.ts';
-import { activePlex } from '../../shared/plex.ts';
+import { activePlex, controlPlex, plexCss, plexHtml, tickPlex } from '../../shared/plex.ts';
 import { dragLevel, levelBarHtml, levelBarRowCss } from '../../shared/level-bar.ts';
 import { esc } from '../../shared/text.ts';
-import { playPosition, trackTime, rememberSeek } from '../../shared/music/model.ts';
 import { cinema } from './cinema.ts';
 import { panelCss } from '../../shared/panel.ts';
 
@@ -92,38 +91,8 @@ class Movie extends BaseCard<MovieConfig> {
     this.tick();
     if (stateOf(this.hass, this.playerId) === 'playing') this.timer = setInterval(() => this.tick(), 1000);
   }
-  tick() {
-    const bar = this.shadowRoot.querySelector('progress');
-    const time = this.shadowRoot.querySelector('.times');
-    if (!bar || !time) return;
-    const p = playPosition(this.hass, this.playerId);
-    if (!p) return;
-    bar.value = p.position / p.duration;
-    time.textContent = trackTime(p.position) + '  /  −' + trackTime(p.duration - p.position);
-  }
+  tick() { tickPlex(this.shadowRoot, this.hass, this.playerId); }
   get following() { return this.saved && stateOf(this.hass, this.config.mode).endsWith(' · Plex'); }
-  playback() {
-    const id = this.playerId;
-    const player = stateObj(this.hass, id);
-    if (!id || !player) return '';
-    const a = player.attributes ?? {};
-    const playing = player.state === 'playing';
-    const title = a.media_title || 'Plex';
-    const episode = a.media_series_title ? [a.media_series_title, a.media_season != null ? 'S'+String(a.media_season) : '', a.media_episode != null ? 'E'+String(a.media_episode) : ''].filter(Boolean).join(' · ') : '';
-    const picture = String(a.entity_picture_local || a.entity_picture || '');
-    const progress = playPosition(this.hass, id);
-    const seek = progress && (Number(a.supported_features) & 2) ? '' : 'disabled';
-    return `<section class="plex">
-      ${picture.startsWith('/') && !picture.startsWith('//') ? `<img alt="" src="${esc(picture)}">` : ''}
-      <div><small>Plex · ${playing ? 'Playing' : 'Paused'}</small>
-      <strong>${esc(episode || title)}</strong>${episode ? esc(title) : ''}
-      ${progress ? '<progress aria-label="Playback progress"></progress><small class="times"></small>' : ''}</div>
-      <div class="transport">
-        <button data-a="back" aria-label="Rewind 10 seconds" ${seek}><ha-icon icon="mdi:rewind-10"></ha-icon></button>
-        <button data-a="playback" aria-label="${playing ? 'Pause' : 'Play'}"><ha-icon icon="mdi:${playing ? 'pause' : 'play'}"></ha-icon></button>
-        <button data-a="ahead" aria-label="Skip forward 30 seconds" ${seek}><ha-icon icon="mdi:fast-forward-30"></ha-icon></button>
-      </div></section>`;
-  }
   get ready() {
     return this.activeGroups.every(k => this.config.lights[k]?.length && this.config.lights[k].every(id =>
       ['on','off'].includes(stateOf(this.hass, id))));
@@ -135,17 +104,7 @@ class Movie extends BaseCard<MovieConfig> {
     if (this.pending) return;
     const id = this.playerId;
     if (id && !this.draft && (a === 'playback' || a === 'back' || a === 'ahead')) {
-      if (a === 'playback') {
-        await this.call('media_player', stateOf(this.hass,id) === 'playing' ? 'media_pause' : 'media_play', {entity_id:id});
-      } else {
-        const p = playPosition(this.hass, id);
-        if (!p) return;
-        const position = clamp(Math.round(p.position + (a === 'back' ? -10 : 30)), 0, p.duration);
-        if (await this.call('media_player','media_seek',{entity_id:id,seek_position:position})) {
-          rememberSeek(id,position);
-          this.tick();
-        }
-      }
+      await controlPlex(this, id, a, () => this.tick());
       return;
     }
     if (a === 'toggle' && this.saved && !this.busy) {
@@ -227,7 +186,7 @@ class Movie extends BaseCard<MovieConfig> {
     const status = !['on','off'].includes(script) ? 'Lighting script unavailable' : this.busy ? 'Changing lights…' :
       !this.ready ? 'A light is unavailable' : this.saved ? 'Original lighting saved' :
       ['Living room', ...groups.filter(k => k === 'hallway' || k === 'kitchen').map(k => lamps[k])].join(' · ');
-    const playback = this.playback();
+    const playback = plexHtml(this.hass, this.playerId);
     const mode = this.saved ? stateOf(this.hass,this.config.mode).split(' · ')[0] : 'Inactive';
     return `<main><article>
       <header><h2><ha-icon icon="mdi:movie-open-outline"></ha-icon>Movie night</h2><span role="status">${this.config.mode && this.ready && !this.busy ? esc(mode) : status}</span></header>
@@ -242,13 +201,7 @@ class Movie extends BaseCard<MovieConfig> {
     </article></main>`;
   }
   static override styles = panelCss + levelBarRowCss + `
-    .plex{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:16px 0 6px;font-size:14px}
-    .plex img{width:24%;height:118px;object-fit:cover;border-radius:10px}
-    .plex div{min-width:0;flex:1;overflow-wrap:anywhere}
-    .plex strong{display:block;font-size:17px;margin:5px 0}
-    progress{display:block;width:100%;height:8px;margin:9px 0 4px;accent-color:#ffbb63}
-    .plex .transport{display:flex;flex-basis:100%;justify-content:center;gap:18px}
-    .transport button{width:46px;height:46px;border-radius:50%;background:#ffffff12}
+    ${plexCss}
     .follow{width:100%;min-height:44px;justify-content:space-between;font-size:15px;--mdc-icon-size:34px}
     .follow[aria-checked=true] ha-icon{color:#97d7ff}
     .edit{margin:8px auto 0;min-height:44px;color:#acd7ff;font-weight:500;--mdc-icon-size:19px}

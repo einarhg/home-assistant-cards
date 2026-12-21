@@ -1,3 +1,4 @@
+import { controlPlex } from '../../shared/plex.ts';
 // The map has a single tap router. A hold/drag consumes its own click first.
 // The closest control wins (e.g. a fixture inside a room row).
 import { bindHold } from '../../shared/hold.ts';
@@ -105,6 +106,10 @@ export function wireActions(card: HomeMap) {
       else card.showRoom(card.room === +index ? null : +index);
     },
     wash: () => card.popup.open('washer'),
+    plex(_el, action) {
+      const id = card.side.plex;
+      if (id) void controlPlex(card, id, action, () => card.side.tick());
+    },
     mu: (el) => card.music.action(el),
     aoff: () => card.side.allOff(),
     rl: (_el, ri) => card.side.toggleRoom(+ri),

@@ -2,6 +2,7 @@
 // the taps there and in the top bar (downstairs door, alert chip, lock chip). Each card in it redraws only
 // when its HTML changes.
 
+import { activePlex, plexHtml, tickPlex } from '../../shared/plex.ts';
 import { bindHold } from '../../shared/hold.ts';
 import { stateOf } from '../../shared/ha.ts';
 import { dragBrightness } from '../../shared/level-bar.ts';
@@ -26,6 +27,18 @@ export class SidePart {
     this.rowLevelTimer = null;
   }
 
+  get plex() {
+    const { hass, config: c } = this.card;
+    return activePlex(hass, c.movie?.plex, c.movie?.tv ?? c.tv?.[0]);
+  }
+
+  tick() {
+    const { shadowRoot, hass } = this.card;
+    tickPlayers(shadowRoot, hass);
+    const panel = shadowRoot.getElementById('rc-mu');
+    if (panel && this.plex) tickPlex(panel, hass, this.plex);
+  }
+
   draw() {
     const card = this.card;
     const sr = card.shadowRoot;
@@ -46,10 +59,13 @@ export class SidePart {
         el.innerHTML = html;
       }
     };
-    if (c.player) put('rc-mu', playerHtml(h, card.music.player(), { volume: false }));
+    const plex = this.plex;
+    if (plex) put('rc-mu', `<div class="pl"><div class="pl-in">${plexHtml(h, plex, 'data-plex')}</div></div>`);
+    else if (c.player) put('rc-mu', playerHtml(h, card.music.player(), { volume: false }));
+    else sr.getElementById('rc-mu')?.remove();
     if (c.weather) put('rc-wx', weatherCardHtml(h, c, card.forecast(), card.dailyForecast()));
     if (c.vacuum) put('rc-vac', vacuumCardHtml(h, c, card.vacuumControl.busy));
-    tickPlayers(sr, h);
+    this.tick();
     if (!this.progressTimer)
       this.progressTimer = setInterval(() => {
         if (!card.isConnected) {
@@ -57,7 +73,7 @@ export class SidePart {
           this.progressTimer = null;
           return;
         }
-        tickPlayers(card.shadowRoot, card.hass);
+        this.tick();
       }, 1000);
     if (!this.rowDragging) put('rc-li', lightsCardHtml(c.rooms, (f) => card.model.fixtureState(f), this.rowLevel), true);
   }

@@ -95,9 +95,30 @@ try {
   await page.evaluate(async ({states, movie, movie_pos, movie_room}) => {
     const bulbs = Object.fromEntries(Object.values(movie.lights).flat().map(id => [id, { state: 'off' }]));
     const heating = { rooms: [{ name: 'Study', climate: 'climate.study', temp: 'sensor.temp', valve: 'sensor.valve' }] };
-    await window.mount('floorplan-panel-card', { heating, movie, movie_pos, movie_room },
+    await window.mount('floorplan-panel-card', { heating, player:'media_player.map_music', movie: {...movie, plex:'media_player.map_plex', tv:'media_player.map_tv'}, movie_pos, movie_room },
       { ...states, ...bulbs, [movie.script]: {state:'off'} });
   }, {states, movie, movie_room, movie_pos: tv ? [tv.x, tv.y] : [plan.view.x + 60, plan.view.y + 60]});
+  const media = page.locator('#rc-mu');
+  for (const [tvState, source, state, active] of [
+    ['playing','Plex','playing',true], ['paused','Plex','paused',true],
+    ['playing','Plex','idle',false], ['off','Plex','playing',false], ['playing','HDMI','playing',false],
+  ] as const) {
+    await page.evaluate(({tvState, source, state}) => {
+      const {card} = window.testCard();
+      card.hass = window.makeHass({...card.hass!.states,
+        'media_player.map_tv': {state:tvState, attributes:{source}},
+        'media_player.map_plex': {state, attributes:{media_title:'Example', media_duration:120, media_position:45, supported_features:2}},
+      });
+    }, {tvState,source,state});
+    await media.locator(active ? '.transport' : '.pl-top').waitFor({state:'attached',timeout:3000});
+    assert.equal(await media.locator('.transport').count(), active ? 1 : 0);
+    assert.equal(await media.locator('.pl-top').count(), active ? 0 : 1);
+    if (active) {
+      await media.locator('[data-plex=playback]').click({timeout:3000});
+      const service = state === 'playing' ? 'media_pause' : 'media_play';
+      assert.equal(await page.evaluate(() => window.calls.pop()), 'media_player.' + service + ' {"entity_id":"media_player.map_plex"}');
+    }
+  }
   const popup = page.locator('#wpop.open movie-night-card');
   const heating = page.locator('#wpop.open heating-history-card');
   for (const [width, height] of [[1200, 800], [320, 740]] as const) {
