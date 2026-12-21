@@ -2,7 +2,7 @@
 # Phone (portrait): the map turned, side panel below it.
 
 ## HTML
-<style>[styles.css.txt ee3164d7]</style>
+<style>[styles.css.txt 9a71fd27]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
