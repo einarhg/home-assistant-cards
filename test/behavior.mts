@@ -550,6 +550,50 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
       },
     },
     {
+      name: 'panel links navigate while map layers open above the lower-left button', scenario: 'now',
+      async check(page) {
+        assert.equal(await page.locator('.panels [aria-current=page]').textContent(), 'Home Map');
+        assert.equal(await page.locator('#gnb,#dnb,[data-dn],[data-gn]').count(), 0);
+        const stage = (await page.locator('#stage').boundingBox())!;
+        const button = (await page.locator('.layer-toggle').boundingBox())!;
+        assert.ok(Math.abs(button.x - stage.x) < 1 && button.y >= stage.y + stage.height);
+        await page.locator('.layer-toggle').click();
+        const menu = (await page.locator('.layers').boundingBox())!;
+        assert.ok(menu.y + menu.height <= button.y);
+        await page.keyboard.press('Escape');
+        const url = page.url();
+        for (const key of ['overview', 'lights', 'climate', 'media', 'wall']) {
+          await page.locator('[data-panel=' + key + ']').click();
+        }
+        assert.deepEqual(await page.evaluate(() => window.events),
+          ['overview', 'lights', 'climate', 'music', 'wall'].map(view => 'navigate /demo-home/' + view));
+        assert.deepEqual(await page.evaluate(() => window.calls), []);
+        await page.evaluate(url => history.replaceState(null, '', url), url);
+      },
+    },
+    {
+      name: 'the room replaces the rail with one-tap cleaning, preferred scenes and more', scenario: 'now',
+      async check(page) {
+        const idle = page.locator('#rc-mu:visible,#rc-wx:visible,#rc-vac:visible');
+        assert.equal(await idle.count(), 3);
+        await page.locator('#rc1').click();
+        assert.equal(await idle.count(), 0);
+        const scenes = page.locator('#sheet [data-act=scene]:visible');
+        assert.deepEqual(await scenes.allTextContents(), ['Chill', 'Energize']);
+        await page.locator('#sheet .clean').click();
+        await scenes.first().click();
+        assert.deepEqual(await page.evaluate(() => window.calls), [
+          'xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}',
+          'scene.turn_on {"entity_id":"scene.demo_living_room_chill_2"}',
+        ]);
+        await page.locator('.scn summary').click();
+        assert.equal(await scenes.count(), 8);
+        await page.locator('[data-panel=map]').click();
+        assert.equal(await idle.count(), 3);
+        assert.equal(await page.locator('#sheet.open').count(), 0);
+      },
+    },
+    {
       name: 'compact controls fit through folding and rotation', scenario: 'offline',
       async check(page) {
         await page.locator('.layer-toggle').click();
@@ -560,11 +604,11 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
             const {card, root} = window.testCard();
             return card.classList.contains('compact') &&
               card.classList.contains('isport') === (innerHeight > innerWidth * 1.15) &&
-              root.querySelector('#gnb')!.getBoundingClientRect().height >= 44;
+              root.querySelector('[data-panel=overview]')!.getBoundingClientRect().height >= 44;
           }, undefined, {timeout:3000});
           await page.locator('.layer-toggle').click();
           assert.ok(await page.locator('#time').isVisible());
-          for (const selector of ['#gnb','#dnb','.lk','#alc','.layer-toggle','[data-view=lighting]','[data-view=temperature]','[data-view=humidity]','[data-view=occupancy]']) {
+          for (const selector of ['[data-panel=overview]','[data-panel=wall]','.lk','#alc','.layer-toggle','[data-view=lighting]','[data-view=temperature]','[data-view=humidity]','[data-view=occupancy]']) {
             const box = (await page.locator(selector).boundingBox())!;
             assert.ok(box.height >= 44 && box.x >= 0 && box.x+box.width <= width, selector + ' at ' + width);
           }
@@ -594,9 +638,9 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
           await page.waitForTimeout(120);
           await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
         };
-        for (const [width, height] of [[360, 740], [884, 752], [752, 884], [690, 830], [830, 690], [360, 740]] as const) {
+        for (const [width, height] of [[360, 740], [884, 752], [752, 884], [690, 830], [660, 600], [830, 690], [360, 740]] as const) {
           await page.setViewportSize({ width, height });
-          const stacked = width > 360 && height > width;
+          const stacked = width > 360 && (width < 750 || height > width);
           await page.waitForFunction(({ stacked, width }) => {
             const { card, root } = window.testCard();
             // Two consecutive portrait sizes share the class before ResizeObserver fits the plan.

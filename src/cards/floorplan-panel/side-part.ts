@@ -1,6 +1,5 @@
 // The side panel (below the map in portrait): music, weather, the vacuum button and the Lights card, and
-// the taps there and in the top bar (downstairs door, alert chip, lock chip). Each card in it redraws only
-// when its HTML changes.
+// their controls. Each card redraws only when its HTML changes.
 
 import { activePlex, plexHtml } from '../../shared/plex.ts';
 import { bindHold } from '../../shared/hold.ts';

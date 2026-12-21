@@ -2,12 +2,11 @@
 import { profile } from '../../shared/profile.ts';
 import type { MovieConfig } from '../fancy-cards/movie.ts';
 import type { HeatingConfig } from '../fancy-cards/heating.ts';
-import { SUN, DOOR, SMOKE, GOODNIGHT } from '../../shared/entities.ts';
+import { SUN, DOOR, SMOKE } from '../../shared/entities.ts';
 import { LOCK, OUTSIDE_TEMP, SPEAKER, WEATHER } from '../../shared/house.ts';
 import { VACUUM } from '../../shared/vacuum.ts';
 import { LAUNDRY_WAITING, WASHER } from '../../shared/washer.ts';
 
-export { DOWNSTAIRS } from '../../shared/entities.ts';
 const { home, devices, rooms, plan } = profile;
 export const HOT_TUB_POWER = devices.hot_tub_power;
 export const VACUUM_ROOM = VACUUM.room;
@@ -28,8 +27,8 @@ export const DEFAULTS = {
   washer: WASHER.op,
   washer_left: WASHER.remaining,
   laundry: LAUNDRY_WAITING,
-  goodnight: GOODNIGHT,
-  downstairs: devices.downstairs,
+  panel_paths: home.panelPaths ?? {},
+  preferred_scenes: home.scenes ?? [],
   player: SPEAKER,
   tv: devices.tv,
   speaker_pos: plan.badges.speaker,

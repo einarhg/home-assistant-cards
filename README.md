@@ -91,7 +91,13 @@ Plex playback before showing the transport controls, progress and TV glow.
 While Plex is playing or paused, its controls replace music on the map. Hold
 the speaker to access music separately. Stopping or leaving Plex restores music.
 
-**Home Map** opens in Lighting. Use the layers icon in the header to switch views.
+**Home Map** opens in Lighting. Use the layers icon at the bottom left of the plan to switch views.
+The header links to the [configured panels](config/README.md#files). Tap **Home Map** to clear the selection.
+With no room selected, the side panel shows media, weather, vacuum and lights.
+Tap a room to see its controls, including **Vacuum this room** for mapped rooms. The first
+two scenes are directly accessible. Tap the count to show more. The room power button
+controls the mapped lights, and each dimmable fixture has its own brightness bar.
+Goodnight and Open downstairs stay on Overview.
 Put the Heating by room configuration under `heating` to open its popup from the header summary or the indoor
 average below the clock on phones. Put the Movie night configuration under `movie`
 and set `movie_pos: [x, y]` in plan coordinates to open the popup from the TV.
@@ -113,8 +119,8 @@ The room highlight clears until a fresh reading arrives.
 On compact phones, tap a room to adjust its lights.
 Lighting keeps showing the light glow. Individual fixture buttons remain available below the plan.
 Unfolded screens (600–939 CSS pixels wide, at least 560 high and at most 1.5 times as tall as wide)
-keep the fixture buttons on the plan. Landscape puts the controls beside it. Portrait keeps
-the header visible while the plan and controls scroll together.
+keep the fixture buttons on the plan. Landscape puts the controls beside it when at least
+750 pixels are available. Portrait keeps the header visible while the plan and controls scroll together.
 Tall screens rotate the plan. Short and near-square screens keep it horizontal.
 The lock chip names the command it sends. Transitional, offline and jammed locks open details
 or show status only. Lock and unlock still take one tap.

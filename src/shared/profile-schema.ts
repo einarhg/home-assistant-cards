@@ -78,7 +78,7 @@ const vacuum = shape({
 
 export const homeConfig = shape({
   version, mainRoom: string, time_zone: text, outside: text, roomOrder: names, split: names,
-  wallPaths: optional(dictionary(string)), vacuum_path: text, actions: optional(array(action)),
+  wallPaths: optional(dictionary(string)), panelPaths: optional(dictionary(string)), vacuum_path: text, actions: optional(array(action)),
   scenes: optional(array(entityLabel)), hvac_modes: names, cleanup_area: text,
   history: optional(array(history)), labels: optional(dictionary(string)),
   features: optional(dictionary(boolean)), hotTubWatts: numeric,

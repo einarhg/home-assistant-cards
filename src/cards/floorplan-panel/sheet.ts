@@ -17,10 +17,13 @@ import { vacuumBusy } from '../../shared/vacuum.ts';
 const kv = (icon: string, label: string, right: string) => `<div class="kv"><div class="k"><ha-icon icon="${icon}"></ha-icon>${label}</div>${right}</div>`;
 
 /** The head. x: { temp: { t, hu }, washer (text), occupied } */
-export function sheetHeadHtml(room: MapRoom, x: { temp: { t: number | null; hu: number | null }; washer: string; occupied: boolean }) {
+export function sheetHeadHtml(room: MapRoom, ri: number, x: { lights: { anyOn: boolean; ids: string[] }; temp: { t: number | null; hu: number | null }; washer: string; occupied: boolean }) {
   const nFx = (room.fixtures || []).length;
   const sub = x.temp.t != null ? `${oneDecimal(x.temp.t)}°${x.temp.hu != null ? ` · ${Math.round(x.temp.hu)}%` : ''}` : room.laundry ? esc(x.washer) : `${nFx} light${nFx === 1 ? '' : 's'}`;
-  return `<ha-icon icon="${esc(room.icon)}"></ha-icon><div class="ttl">${esc(room.name)}<div class="sub">${sub}${x.occupied ? ' · someone here' : ''}</div></div><button class="x" data-act="close" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button>`;
+  const power = x.lights.ids.length
+    ? `<button class="rb room-power" aria-label="Toggle ${esc(room.name)} lights" aria-pressed="${x.lights.anyOn}" ${x.lights.anyOn ? `data-roff="${ri}"` : 'data-act="roompower"'}><ha-icon icon="mdi:power"></ha-icon></button>`
+    : '';
+  return `<div class="ttl">${esc(room.name)}<div class="sub">${sub}${x.occupied ? ' · Occupied' : ''}</div></div>${power}<button class="x" data-act="close" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button>`;
 }
 
 /** "Clean this room": send the vacuum there, or home when it is cleaning there (its point is in the room). */
@@ -31,7 +34,23 @@ function cleanSection(hass: HassStates | undefined, c: MapConfig, room: MapRoom,
   const ss = stateObj(hass, c.vacuum_status);
   const busy = vacuumBusy(vs ? vs.state : '', ss ? String(ss.state) : '');
   const here = busy && !!vacuumPoint && inPolygon(vacuumPoint, room.poly);
-  return `<div class="sec"><div class="h">Clean this room</div><div class="kv"><div class="k"><ha-icon icon="mdi:robot-vacuum"></ha-icon>${here ? 'Cleaning here now' : 'Vacuum this room'}</div><div class="btns"><button class="pill ${here ? 'on' : ''}" data-act="${here ? 'vacreturn' : 'cleanroom'}" data-id="${id}" data-n="${esc(room.name)}">${here ? 'Return' : 'Clean'}</button></div></div></div>`;
+  return `<button class="pill clean ${here ? 'on' : 'go'}" data-act="${here ? 'vacreturn' : 'cleanroom'}" data-id="${id}" data-n="${esc(room.name)}"><ha-icon icon="mdi:robot-vacuum"></ha-icon>${here ? 'Send vacuum home' : 'Vacuum this room'}</button>`;
+}
+
+function sceneButtons(hass: HassStates | undefined, c: MapConfig, room: MapRoom) {
+  if (!room.scenes) return '';
+  const prefix = `scene.${room.scenes}_`;
+  const scenes = Object.keys(hass?.states ?? {}).filter(id => id.startsWith(prefix) && !id.endsWith('_off')).sort();
+  if (!scenes.length) return '';
+  const preferred = c.preferred_scenes.filter(s => scenes.includes(s.entity));
+  const buttons = [...new Set([...preferred.map(s => s.entity), ...scenes])].map(id => {
+    const label = preferred.find(s => s.entity === id)?.name ?? cap(id.slice(prefix.length).replace(/_[0-9]+$/, '').replace(/_/g, ' '));
+    return `<button class="pill" data-act="scene" data-e="${esc(id)}">${esc(label)}</button>`;
+  });
+  const more = buttons.length > 2
+    ? `<details><summary class="pill" aria-label="More scenes">+${buttons.length - 2}</summary><div class="scn">${buttons.slice(2).join('')}</div></details>`
+    : '';
+  return `<div class="scn" role="group" aria-label="Scenes">${buttons.slice(0, 2).join('')}${more}</div>`;
 }
 
 /**
@@ -45,7 +64,7 @@ export function sheetBodyHtml(hass: HassStates | undefined, c: MapConfig, room: 
   vacuumPoint?: Point | null;
   washer: string;
 }) {
-  let body = '';
+  let climateBlock = '';
   if (room.climate && stateObj(hass, room.climate)) {
     const current = parseFloat(String(attrOf(hass, room.climate, 'current_temperature')));
     const target = x.target != null ? x.target : parseFloat(String(attrOf(hass, room.climate, 'temperature')));
@@ -56,8 +75,9 @@ export function sheetBodyHtml(hass: HassStates | undefined, c: MapConfig, room: 
     const climate = c.heating
       ? '<div class="sec" data-shortcut="climate"><button class="h" aria-label="Open heating by room">Climate <ha-icon icon="mdi:arrow-top-right"></ha-icon></button>'
       : '<div class="sec"><div class="h">Climate</div>';
-    body += `${climate}<div class="clim ${x.heating ? 'heat' : ''}"><div><div class="big">${Number.isFinite(current) ? oneDecimal(current) : '–'}<small>°C</small></div><div class="st"><ha-icon icon="mdi:radiator"></ha-icon>${x.heating ? 'Heating' : mode === 'off' ? 'Off' : ['unknown', 'unavailable'].includes(mode) ? 'Offline' : 'Idle'}</div></div><div></div><div class="tgt"><button class="rb" data-act="temp" data-d="-1" aria-label="Lower"><ha-icon icon="mdi:minus"></ha-icon></button><div class="val" id="tgt-v">${Number.isFinite(target) ? `${oneDecimal(target)}°` : '–'}</div><button class="rb" data-act="temp" data-d="1" aria-label="Higher"><ha-icon icon="mdi:plus"></ha-icon></button></div></div>${modes.length > 1 ? `<div class="btns" style="margin-top:${u(1.2)}">${modeButtons}</div>` : ''}</div>`;
+    climateBlock = `${climate}<div class="clim ${x.heating ? 'heat' : ''}"><div><div class="big">${Number.isFinite(current) ? oneDecimal(current) : '–'}<small>°C</small></div><div class="st"><ha-icon icon="mdi:radiator"></ha-icon>${x.heating ? 'Heating' : mode === 'off' ? 'Off' : ['unknown', 'unavailable'].includes(mode) ? 'Offline' : 'Idle'}</div></div><div class="tgt"><button class="rb" data-act="temp" data-d="-1" aria-label="Lower"><ha-icon icon="mdi:minus"></ha-icon></button><div class="val" id="tgt-v">${Number.isFinite(target) ? `${oneDecimal(target)}°` : '–'}</div><button class="rb" data-act="temp" data-d="1" aria-label="Higher"><ha-icon icon="mdi:plus"></ha-icon></button></div></div>${modes.length > 1 ? `<div class="btns" style="margin-top:${u(1.2)}">${modeButtons}</div>` : ''}</div>`;
   }
+  let body = cleanSection(hass, c, room, x.vacuumPoint) + sceneButtons(hass, c, room);
   if (c.movie && room.id === c.movie_room) {
     body += '<button class="sec movie-link" data-shortcut="movie"><ha-icon icon="mdi:movie-open-outline"></ha-icon>Movie night</button>';
   }
@@ -86,19 +106,9 @@ export function sheetBodyHtml(hass: HassStates | undefined, c: MapConfig, room: 
         });
       })
       .join('');
-    body += `<div class="sec"><div class="h">Lights<button class="h-off${room.fixtures.some((f) => x.fixtureState(f).on) ? '' : ' none'}" data-roff="${ri}">All off</button></div>${rows}</div>`;
+    if (rows) body += `<div class="sec fixtures">${rows}</div>`;
   }
-  body += cleanSection(hass, c, room, x.vacuumPoint);
-  if (room.scenes) {
-    const prefix = `scene.${room.scenes}_`;
-    const scenes = Object.keys(hass?.states ?? {})
-      .filter((id) => id.indexOf(prefix) === 0 && !/_off$/.test(id))
-      .sort();
-    if (scenes.length) {
-      const name = (id: string) => cap(id.slice(prefix.length).replace(/_[0-9]+$/, '').replace(/_/g, ' '));
-      body += `<div class="sec"><div class="h">Scenes</div><div class="scn">${scenes.map((id) => `<button class="pill" data-act="scene" data-e="${esc(id)}">${esc(name(id))}</button>`).join('')}</div></div>`;
-    }
-  }
+  body += climateBlock;
   if (room.entrance) {
     const lock = stateOf(hass, c.lock);
     const door = stateOf(hass, c.door);

@@ -2,8 +2,7 @@ import { controlPlex } from '../../shared/plex.ts';
 // The map has a single tap router. A hold/drag consumes its own click first.
 // The closest control wins (e.g. a fixture inside a room row).
 import { bindHold } from '../../shared/hold.ts';
-import { attrOf, lockAction, openMoreInfo, stateOf } from '../../shared/ha.ts';
-import { DOWNSTAIRS } from './config.ts';
+import { attrOf, lockAction, navigate, openMoreInfo, stateOf } from '../../shared/ha.ts';
 import { LAYERS } from './layers.ts';
 
 import type { HomeMap } from './card.ts';
@@ -41,6 +40,11 @@ export function wireActions(card: HomeMap) {
   });
 
   const actions: Record<string, (el: Control, value: string) => unknown> = {
+    panel(_el, key) {
+      if (key === 'map') return card.showRoom(null);
+      const path = card.config.panel_paths[key];
+      if (path) navigate(path + window.location.search);
+    },
     shortcut(_el, key) {
       if (key === 'movie' || key === 'climate') card.popup.open(key);
     },
@@ -53,8 +57,6 @@ export function wireActions(card: HomeMap) {
     },
     act(el) {
       switch (el.dataset.act) {
-        case 'night':
-          return card.report(card.call('script', 'turn_on', { entity_id: card.config.goodnight }), card.config.labels.night);
         case 'spk':
           return card.call('media_player', 'media_play_pause', { entity_id: card.config.player });
         case 'wclose':
@@ -62,10 +64,6 @@ export function wireActions(card: HomeMap) {
         default:
           return card.sheet.action(el);
       }
-    },
-    dn() {
-      card.report(card.call('script', 'turn_on', { entity_id: card.config.downstairs || DOWNSTAIRS }), card.config.labels.doorMessage);
-      card.header.draw();
     },
     alert: () => card.header.openWarnings(),
     warningroom: (_el, index) => card.showRoom(Number(index)),
@@ -126,7 +124,7 @@ export function wireActions(card: HomeMap) {
     if (ev.target.id === 'mpop') return card.music.open(false);
     if (ev.target.id === 'wpop') return card.popup.close();
     const el = ev.target.closest(selector);
-    if (!el && card.room != null && ev.target.closest('#stage')) {
+    if (!el && card.room != null && ev.target.closest('#stage') && !ev.target.closest('.layer-toggle,.layers')) {
       card.showRoom(null);
       return;
     }

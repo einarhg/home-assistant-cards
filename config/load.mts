@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { devicesConfig, homeConfig, planConfig, roomsConfig } from '../src/shared/profile-schema.ts';
 import type { ProfileLayers } from '../src/shared/profile-schema.ts';
 import type { CompiledHome } from '../src/shared/profile-types.ts';
+import { isDashboardPath } from '../src/shared/text.ts';
 
 export const selected = process.env.CARDS_HOME || (existsSync(new URL('./local/home.json', import.meta.url)) ? 'local' : 'example');
 
@@ -55,7 +56,9 @@ export function compileHome({ home, devices, rooms, plan, layers }: ProfileInput
   check(roomsConfig(rooms), 'rooms');
   check(planConfig(plan), 'floorplan');
   const known = (key: string) => Object.hasOwn(rooms, key);
-  for (const path of Object.values(home.wallPaths ?? {})) check(/^\/[\w/-]+$/.test(path) && !path.startsWith('//'), 'wallPaths');
+  for (const key of ['wallPaths', 'panelPaths'] as const) {
+    for (const path of Object.values(home[key] ?? {})) check(isDashboardPath(path), key);
+  }
   check(known(home.mainRoom), 'mainRoom');
   check(!home.outside || known(home.outside), 'outside');
   new Intl.DateTimeFormat('en', { timeZone: home.time_zone });

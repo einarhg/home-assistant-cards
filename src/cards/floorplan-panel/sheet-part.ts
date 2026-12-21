@@ -1,10 +1,8 @@
-// The room sheet: slides in from the right (landscape) or up from the bottom (portrait) for the open room,
-// and its buttons: thermostat, light toggles and brightness bars, scenes, vacuum and other buttons.
+// Selected room controls replace the rail on wide screens and slide up on phones.
 
 import { ThermostatTargets } from '../../shared/dial.ts';
 import { lockAction, openMoreInfo, stateOf } from '../../shared/ha.ts';
 import { dragBrightness } from '../../shared/level-bar.ts';
-import { u } from '../../shared/styles.ts';
 import { sheetBodyHtml, sheetHeadHtml } from './sheet.ts';
 import type { HomeMap } from './card.ts';
 
@@ -14,7 +12,7 @@ export class SheetPart {
   targets: ThermostatTargets;
   releaseTimer: ReturnType<typeof setTimeout> | undefined;
   lastBody = new WeakMap<HTMLElement, string>();
-  visibleBoxes = new WeakMap<HTMLElement, ReturnType<HomeMap['visibleBox']>>();
+  private previousRoom: number | null = null;
 
   constructor(card: HomeMap) {
     this.card = card;
@@ -28,22 +26,11 @@ export class SheetPart {
     const sr = card.shadowRoot;
     const sheet = sr.getElementById('sheet');
     if (!sheet) return;
-    const side = !card.portrait;
     const index = card.room;
-    const open = index != null;
-    sheet.classList.toggle('open', open);
-    if (side) Object.assign(sheet.style, { top: u(14.8), bottom: u(2.2), right: u(2.2), left: 'auto', width: u(50), height: 'auto', transform: open ? 'none' : 'translateX(110%)' });
-    else Object.assign(sheet.style, { left: u(2.2), right: u(2.2), bottom: u(2.2), top: 'auto', width: 'auto', height: '58%', transform: open ? 'none' : 'translateY(110%)' });
-    if (side && card.classList.contains('compact')) {
-      Object.assign(sheet.style, {position:'fixed', top:'calc(var(--header-height,0px) + 8px)', bottom:'8px'});
-    } else sheet.style.position = '';
-    if (!side && open) {
-      // phone: the lower part of what is on screen
-      const box = this.visibleBoxes.get(sheet) ?? card.visibleBox();
-      this.visibleBoxes.set(sheet, box);
-      Object.assign(sheet.style, { top: Math.round(box.top + 0.4 * box.h) + 'px', bottom: 'auto', height: Math.round(0.6 * box.h - 10) + 'px' });
-    } else this.visibleBoxes.delete(sheet);
-    sheet.inert = !open;
+    const changed = this.previousRoom !== index;
+    this.previousRoom = index;
+    sheet.classList.toggle('open', index != null);
+    sheet.inert = index == null;
     if (index == null) {
       const old = sr.getElementById('sh-body');
       if (old) { this.lastBody.delete(old); old.replaceChildren(); }
@@ -53,7 +40,7 @@ export class SheetPart {
     if (!room) return;
     const washer = card.model.washerText();
     const heading = sr.getElementById('sh-head');
-    if (heading) heading.innerHTML = sheetHeadHtml(room, { temp: card.model.roomTemp(room), washer, occupied: card.model.occupancy(room) === 'occupied' });
+    if (heading) heading.innerHTML = sheetHeadHtml(room, index, { lights: card.side.roomLights(index), temp: card.model.roomTemp(room), washer, occupied: card.model.occupancy(room) === 'occupied' });
     const body = sheetBodyHtml(card.hass, card.config, room, index, {
       fixtureState: (f) => card.model.fixtureState(f),
       heating: card.model.heating(room),
@@ -63,10 +50,13 @@ export class SheetPart {
     });
     const bodyEl = sr.getElementById('sh-body');
     if (!bodyEl) return;
-    const scroll = bodyEl.scrollTop;
+    const scroll = changed ? 0 : bodyEl.scrollTop;
+    const expanded = !changed && bodyEl.querySelector('details')?.open;
     if (this.lastBody.get(bodyEl) === body) return;
     this.lastBody.set(bodyEl, body);
     bodyEl.innerHTML = body;
+    const more = bodyEl.querySelector('details');
+    if (more && expanded) more.open = true;
     bodyEl.scrollTop = scroll;
   }
 
@@ -88,6 +78,10 @@ export class SheetPart {
     }
     if (act === 'close') {
       card.showRoom(null);
+      return;
+    }
+    if (act === 'roompower' && card.room != null) {
+      card.side.toggleRoom(card.room);
       return;
     }
     if (act === 'tg') {

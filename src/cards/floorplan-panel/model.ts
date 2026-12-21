@@ -10,7 +10,7 @@ import { playerSignature } from '../../shared/music/model.ts';
 import { outsideReading } from '../../shared/outside.ts';
 import { MOP_PHASE } from '../../shared/vacuum.ts';
 import { WASHER, readWasher, secondsLeft, timeLeft } from '../../shared/washer.ts';
-import { DOWNSTAIRS, HOT_TUB_POWER, VACUUM_ROOM } from './config.ts';
+import { HOT_TUB_POWER, VACUUM_ROOM } from './config.ts';
 import type { MapConfig, MapFixture, MapRoom } from './config.ts';
 import { fixtureState } from './light.ts';
 import { VIEW } from './geometry.ts';
@@ -46,7 +46,7 @@ export class PlanModel {
   // sun azimuth matters even if the state string hasn't changed.
   signature(speakers: string[]) {
     const { config: c, hass, room } = this;
-    const ids = new Set([MOP_PHASE, VACUUM_ROOM, c.downstairs || DOWNSTAIRS, c.hot_tub_power || HOT_TUB_POWER, ...speakers]);
+    const ids = new Set([MOP_PHASE, VACUUM_ROOM, c.hot_tub_power || HOT_TUB_POWER, ...speakers]);
     if (c.movie?.plex) {
       ids.add(c.movie.plex);
       if (c.movie.tv) ids.add(c.movie.tv);

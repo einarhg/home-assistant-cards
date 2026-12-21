@@ -54,7 +54,7 @@ try {
       if (types) console.log(url_path, ...new Set(types));
     } catch { warn('Cannot inspect ' + url_path); }
   }
-  for (const path of [home.vacuum_path,...Object.values(home.wallPaths ?? {})])
+  for (const path of [home.vacuum_path,...Object.values(home.wallPaths ?? {}),...Object.values(home.panelPaths ?? {})])
     if (path && !paths.has(path)) warn('Check dashboard path ' + path);
   console.log(ids.size, 'configured entities checked,', issues, 'items to review');
 } finally { api.close(); }

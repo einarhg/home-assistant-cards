@@ -100,11 +100,7 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     return { columns: 'full', rows: 12 };
   }
 
-  private onResize = () => {
-    this.sheet.visibleBoxes = new WeakMap();
-    this._fitPlan();
-    if (this.room != null) this.sheet.draw();
-  };
+  private onResize = () => this._fitPlan();
 
   connectedCallback() {
     window.addEventListener('resize', this.onResize);
@@ -176,7 +172,10 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
       if (menu.matches(':popover-open')) return;
       const box = toggle.getBoundingClientRect();
       menu.style.left = `${Math.max(8, Math.min(box.left, innerWidth - 196))}px`;
-      menu.style.top = `${box.bottom + 6}px`;
+      const above = box.top >= innerHeight - box.bottom;
+      menu.style.top = above ? 'auto' : `${box.bottom + 6}px`;
+      menu.style.bottom = above ? `${innerHeight - box.top + 6}px` : 'auto';
+      menu.style.maxHeight = `${Math.max(box.top, innerHeight - box.bottom) - 14}px`;
     });
     // These delegated listeners belong to the shadow root, which survives reconfiguration.
     if (!this._wired) {
@@ -201,18 +200,13 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     const port = !medium && height > 1.15 * width;
     this.classList.toggle('compact', !medium && (width < 940 || height < 620));
     this.classList.toggle('medium', medium);
-    // The HA sidebar can make a landscape viewport's card taller than it is wide.
-    this.classList.toggle('stacked', medium && height >= window.innerWidth);
+    // Keep the horizontal plan large enough to separate nearby fixtures.
+    this.classList.toggle('stacked', medium && (width < 750 || height >= window.innerWidth));
     this.classList.toggle('isport', port);
-    if (port || (medium && !this.classList.contains('stacked'))) {
-      // Measure in layout coordinates so an in-progress scroll cannot resize the map.
-      const top = stage.parentElement!.offsetTop;
-      this.style.setProperty('--map-top', `${top}px`);
-      const stH = `${Math.max(240, this.clientHeight - top - 12)}px`;
-      if (this.style.getPropertyValue('--stH') !== stH) {
-        this.style.setProperty('--stH', stH);
-      }
-    }
+    // Use layout coordinates so scrolling doesn't move the room panel or resize the plan.
+    const top = stage.parentElement!.offsetTop;
+    this.style.setProperty('--map-top', `${top}px`);
+    this.style.setProperty('--stH', `${Math.max(240, this.clientHeight - top - 12)}px`);
     if (this.popup.panel || this.music.isOpen) {
       const popup = sr.querySelector<HTMLElement>('.wpop.open');
       if (popup) this.placePopup(popup);
@@ -228,7 +222,6 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     this.style.setProperty('--k', k.toFixed(4));
     if (port !== this.portrait || force) {
       this.portrait = port;
-      this.sheet.visibleBoxes = new WeakMap();
       this.glow.reset();
       this.map.build(new PlanModel(this.hass, this.config, port, this.room));
       this._sig = null;

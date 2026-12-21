@@ -6,7 +6,7 @@ import { profile } from '../../shared/profile.ts';
 import { drumCss } from '../../shared/laundry/styles.ts';
 import { levelBarCss, levelBarRowCss } from '../../shared/level-bar.ts';
 import { playerCss } from '../../shared/music.ts';
-import { blinkKeyframes, listCss, spinKeyframes, cardCss, chipsCss, headerCss, pillCss, primaryButtonCss, roundButtonCss, screenCss, sheetCss, smokeCss, toastCss, u } from '../../shared/styles.ts';
+import { SKY, SKY_INK, blinkKeyframes, listCss, spinKeyframes, cardCss, chipsCss, headerCss, pillCss, primaryButtonCss, roundButtonCss, screenCss, segmentedCss, sheetCss, smokeCss, toastCss, u } from '../../shared/styles.ts';
 
 /** A size on the plan: n plan units at the plan's current scale. */
 const k = (n: number) => `calc(var(--k)*${n}px)`;
@@ -33,19 +33,33 @@ export const CSS = [
   blinkKeyframes,
   headerCss,
   chipsCss,
-  // top bar: the shared one; the lock chip's icon takes its colour (--cc), the alert chip shows only when there is an alert
-  // it holds more than the other panels (a summary and up to four chips) and the plan needs the room, so it is drawn smaller, with a smaller clock, on one row
-  `.head{flex:0 0 auto;flex-wrap:nowrap;--u:max(.7vmin,3.4px)}`,
-  `.head .h1{font-size:${u(12)}}`,
-  '.head .chips{flex:0 0 auto;flex-wrap:nowrap}',
+  segmentedCss,
+  // Keep the panel links and the security controls reachable as the summary shrinks.
+  `:host{--rail-width:clamp(308px,29vw,410px);--edge:${u(2.2)};--tools:50px;--map-accent:${SKY}}
+  .head{container-type:inline-size;flex:none;flex-wrap:nowrap;--u:clamp(4.5px,.7vmin,7px);gap:clamp(8px,1vw,16px)}
+  .head .h1{font-size:clamp(38px,6vmin,60px)}
+  .head .h2{font-size:clamp(12px,1.55vmin,16px)}
+  .head .sum{flex:1 1 0}
+  .head .sum .s1{font-size:clamp(14px,1.9vmin,20px)}
+  .head .sum .s2{font-size:clamp(13px,1.6vmin,17px)}
+  .head .chips{flex:none;flex-wrap:nowrap;margin-left:auto}
+  .head .panels+.chips{margin-left:0}
+  .head .chip{min-height:44px;min-width:44px;padding:0 12px;justify-content:center;font-size:14px}
+  .head .chip ha-icon,.panels ha-icon{--mdc-icon-size:20px}
+  .head .chip.al{max-width:clamp(130px,14vw,220px)}
+  .panels{flex:none;align-items:center;gap:2px;background:rgba(6,15,41,.45);padding:4px;border-radius:18px}
+  .panels button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;flex:auto;padding:0 clamp(8px,1vw,14px);border-radius:14px;font-size:14px;opacity:.9}
+  .panels button.on{background:var(--map-accent);color:${SKY_INK}}
+  .panels button:hover:not(.on){background:#ffffff20}
+  .panels button:focus-visible{outline:2px solid var(--map-accent)}
+  :host(:not(.compact)) .head:has(.panels) .chip.al .tx{display:none}
+  @container (max-width:1240px){.panels button{padding:0 9px}.panels button:not(.on) ha-icon{display:none}}`,
   '.chip ha-icon{color:var(--cc,inherit)}',
   '.chip.al{flex:0 1 auto;min-width:0}',
   '.chip .tx{min-width:0;overflow:hidden}',
   '.chip .a{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-  '.chip.lk,.chip.gn{cursor:pointer}',
-  '.chip.lk:active,.chip.gn:active,.chip.dn:active,.chip.al:active{scale:.95}',
-  '.chip.al{cursor:pointer}',
-  `.chip.layer-toggle{width:44px;height:44px;flex:none;padding:0;justify-content:center}
+  '.chip.lk:active,.chip.al:active{scale:.95}',
+  `.chip.layer-toggle{position:absolute;bottom:calc(-1 * var(--tools));left:0;width:44px;height:44px;flex:none;padding:0;justify-content:center}
   .layer-toggle ha-icon,.layers ha-icon{--mdc-icon-size:21px}
   .layer-toggle:has(+ .layers :not([data-view=lighting]).on){color:#7dd3fc}
   .layers{position:fixed;inset:auto;margin:0;padding:5px;width:188px;max-height:calc(100dvh - 140px);overflow:auto;border-radius:18px;color:white;background:#10182e;border:1px solid #ffffff30;box-shadow:0 10px 32px #0006}
@@ -54,7 +68,7 @@ export const CSS = [
   .layers button.on{background:#7dd3fc24;color:#7dd3fc;font-weight:600}
   .layers button.on::after{content:"✓";margin-left:auto}
   .layers button:focus-visible,.layer-toggle:focus-visible{outline:2px solid #7dd3fc}`,
-  '.stage{flex:1 1 auto;position:relative;min-height:0}',
+  '.stage{flex:1 1 auto;position:relative;min-height:0;min-width:0;margin-bottom:var(--tools)}',
   '.plan{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}',
   'svg.map{position:absolute;inset:0;width:100%;height:100%;overflow:visible}',
   '.over{position:absolute;inset:0;pointer-events:none}',
@@ -137,7 +151,7 @@ export const CSS = [
   '.side{display:none}',
   '.main{flex:1 1 auto;display:flex;gap:calc(var(--u)*1.8);min-height:0}',
   ':host(.v2.isport) .sum,:host(.v2.isport) .hsep,:host(.v2.isport) .chip.al .tx{display:none}',
-  ':host(.v2:not(.isport)) .side{display:flex;flex:0 0 calc(var(--u)*40);flex-direction:column;gap:calc(var(--u)*1.2);min-height:0}',
+  ':host(.v2:not(.isport)) .side{display:flex;flex:0 0 var(--rail-width);flex-direction:column;gap:calc(var(--u)*1.2);min-height:0}',
   `.rc{flex:0 0 auto;padding:${u(1.6)} ${u(2)};display:flex;flex-direction:column;gap:${u(1.3)};min-height:0}`,
   '.rc.grow{flex:1 1 auto}',
   '.rc button:active{scale:.94}',
@@ -164,7 +178,7 @@ export const CSS = [
   '.wx-bar{position:relative;height:calc(var(--u)*.6);border-radius:calc(var(--u)*.3);background:rgba(255,255,255,.1)}',
   '.wx-bar i{position:absolute;top:0;bottom:0;border-radius:calc(var(--u)*.3);background:linear-gradient(90deg,#7dd3fc,#fcd38d);min-width:calc(var(--u)*.6)}',
   ':host(.v2.isport) .main{flex-direction:column}',
-  ':host(.v2.isport) .stage{flex:0 0 auto;height:var(--stH,60vh)}',
+  ':host(.v2.isport) .stage{flex:0 0 auto;height:calc(var(--stH,60vh) - var(--tools))}',
   ':host(.v2.isport) .side{display:flex;flex-direction:column;gap:calc(var(--u)*1.2);--u:min(9px,calc(100vw / 44));padding-bottom:calc(var(--u)*1)}',
   '@keyframes sfade{from{opacity:0}to{opacity:1}}',
   // Side panel: vacuum button, music card, buttons
@@ -201,13 +215,15 @@ export const CSS = [
   '.steam path:nth-child(3){animation-delay:-4s}',
   '@keyframes steam{0%{opacity:0;transform:translateY(8px)}40%{opacity:.8}100%{opacity:0;transform:translateY(-22px)}}',
   // Room chips, light buttons and badges on the map
-  `.rchip{display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;min-width:${k(136)};padding:0 ${k(19)};height:${k(52)};border-radius:${k(26)};cursor:pointer;background:rgba(10,16,36,.42);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);line-height:1.1;transition:border-color .4s,background .4s}`,
-  `.rchip.sm{height:${k(34)};min-width:${k(112)}}`,
-  `.rchip .n{font-size:${k(16)};font-weight:600;letter-spacing:.02em;white-space:nowrap;display:flex;align-items:center;position:relative;padding:0 ${k(13)}}`,
-  `.rchip .v{font-size:${k(13.5)};opacity:.8;white-space:nowrap;font-variant-numeric:tabular-nums;height:${k(16)};margin-top:${k(1)}}`,
-  `.rchip .dot{position:absolute;left:0;top:50%;margin:${k(-3.5)} 0 0 0;width:${k(7)};height:${k(7)};border-radius:50%;background:#7dffb0;box-shadow:0 0 ${k(8)} #7dffb0;opacity:0;transition:opacity .6s}`,
-  '.rchip.occ .dot{opacity:1;animation:breathe 4s ease-in-out infinite}',
-  '.rchip.sel{border-color:rgba(160,205,255,.8);background:rgba(40,70,130,.5)}',
+  `.rchip{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;gap:2px;padding:4px 7px;border-radius:12px;cursor:pointer;
+    background:rgba(13,25,48,.86);border:1px solid #d4ebff48;box-shadow:0 2px 6px #06142633;line-height:1.1;transition:border-color .3s,background .3s}
+  .rchip .n{font-size:clamp(12px,${k(18)},16px);font-weight:600;white-space:nowrap;display:flex;align-items:center}
+  .rchip .v{font-size:clamp(11px,${k(16)},14px);opacity:.85;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .rchip .dot{display:none;width:5px;height:5px;margin-right:5px;border-radius:50%;background:#7dffb0;box-shadow:0 0 5px #7dffb0}
+  .rchip.occ .dot{display:block;animation:breathe 4s ease-in-out infinite}
+  .rchip:hover{border-color:white}
+  .rchip.sel{background:var(--map-accent);color:${SKY_INK};box-shadow:0 0 0 3px #0e1a2e66}
+  .rchip.sel .v{color:inherit!important;opacity:1}`,
   '@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}',
   `.fx{width:${k(36)};height:${k(36)};border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(10,16,36,.55);border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.55);transition:opacity .65s,background .5s,color .5s,box-shadow .5s,border-color .5s}`,
   `.fx ha-icon{--mdc-icon-size:${k(19)}}`,
@@ -230,40 +246,61 @@ export const CSS = [
   '@keyframes roamp{0%,100%{transform:translate(-50%,-50%)}20%{transform:translate(calc(-50% + var(--k)*230px),calc(-50% - var(--k)*120px))}40%{transform:translate(calc(-50% + var(--k)*420px),calc(-50% - var(--k)*260px))}60%{transform:translate(calc(-50% + var(--k)*540px),calc(-50% - var(--k)*60px))}80%{transform:translate(calc(-50% + var(--k)*260px),calc(-50% + var(--k)*150px))}}',
   ':host(.isport) .roam{animation-name:roamp}',
   // Room sheet, smoke banner, toast and the laundry popup
-  `.sheet{position:absolute;z-index:5;transform:translateX(110%);display:flex;flex-direction:column;padding:0;overflow:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .35s;opacity:0;pointer-events:none}`,
-  '.sheet.open{transform:none;opacity:1;pointer-events:auto}',
-  `.sh-head{flex:0 0 ${u(10)};display:flex;align-items:center;gap:${u(1.6)};padding:0 ${u(2.4)};border-bottom:1px solid rgba(255,255,255,.1)}`,
-  `.sh-head ha-icon{--mdc-icon-size:${u(4)}}`,
-  `.sh-head .ttl{flex:1;min-width:0;font-size:${u(3.4)};font-weight:500;line-height:1.15}`,
-  `.sh-head .sub{font-size:${u(1.8)};opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`,
-  `.sh-body{flex:1;overflow-y:auto;padding:${u(1.8)} ${u(2.4)} ${u(2.4)};display:flex;flex-direction:column;gap:${u(1.8)};scrollbar-width:none}`,
-  '.sh-body::-webkit-scrollbar{display:none}',
-  `.sec{border-radius:${u(2.6)};background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);padding:${u(1.6)} ${u(1.8)}}`,
-  `.sec .h{font-size:${u(1.7)};text-transform:uppercase;letter-spacing:.14em;opacity:.55;margin-bottom:${u(1.2)}}`,
-  `.clim{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:${u(1.6)}}`,
+  `.sheet{--u:7px;position:absolute;z-index:5;top:var(--map-top);right:var(--edge);bottom:var(--edge);width:var(--rail-width);display:flex;flex-direction:column;padding:0;overflow:hidden;
+    transform:translateX(110%);transition:transform .26s ease,opacity .22s;opacity:0;pointer-events:none}
+  :host(:not(.compact,.isport,.stacked)) .sheet{background:linear-gradient(140deg,#eef6ff0d,#06133112),#c9e0ff12;box-shadow:none}
+  :host(:not(.compact,.isport,.stacked)) .root:has(~.sheet.open) #rail{visibility:hidden}
+  :host(:is(.isport,.stacked)) .sheet{top:auto;left:var(--edge);width:auto;height:60%;transform:translateY(110%)}
+  .sheet.open,:host(:is(.isport,.stacked)) .sheet.open{transform:none;opacity:1;pointer-events:auto}
+  .sh-head{display:flex;align-items:center;gap:8px;padding:14px;flex-shrink:0}
+  .sh-head .room-power[aria-pressed=true]{background:#ffcf87;color:#392107}
+  .sheet .pill.clean{width:100%;min-height:46px;gap:9px;font-size:15px}
+  .sheet .fixtures{border:none;padding:0;background:none}
+  .sheet .sec .lvb{--lvb-h:48px;grid-template-columns:44px minmax(0,1fr) auto;padding:1px 10px 1px 1px;gap:6px;border-radius:14px}
+  .sheet .lvb .tg{width:44px;height:44px;background:none;box-shadow:none}
+  .sheet .lvb-i ha-icon{--mdc-icon-size:20px}
+  .sheet .lvb-n,.sheet .lvb-v{font-size:14px;font-weight:500}
+  .sheet .lvb-n{opacity:1}
+  .sheet .lvb-v{opacity:.8}
+  .sheet .scn{display:flex;gap:6px;flex-wrap:wrap}
+  .sheet .scn details{display:contents}
+  .sheet .scn details:not([open]) .scn{display:none}
+  .sheet .scn details::details-content,.sheet .scn .scn{flex-basis:100%}
+  .sheet .scn .pill{flex:1 1 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  .scn summary{cursor:pointer;list-style:none}
+  .scn summary::-webkit-details-marker{display:none}
+  .scn details[open] summary{background:#7dd3fc38}
+  .sheet .pill{height:auto;min-height:44px;padding:4px 10px;font-size:14px}
+  .sh-head ha-icon{--mdc-icon-size:23px}
+  .sh-head .ttl{flex:1;min-width:0;font-size:20px;font-weight:500;line-height:1.15;overflow-wrap:anywhere}
+  .sh-head .sub{font-size:13px;opacity:.8;margin-top:3px}
+  .sh-body{flex:1;overflow-y:auto;padding:0 14px 14px;display:flex;flex-direction:column;gap:10px;scrollbar-width:none;overscroll-behavior:contain}
+  .sh-body::-webkit-scrollbar{display:none}
+  .sec{flex-shrink:0;border-radius:${u(2.6)};background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);padding:10px}
+  .sec .h{font-size:12px;text-transform:uppercase;letter-spacing:.08em;opacity:.8;margin-bottom:${u(1.2)}}
+  .clim{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:4px}
+  @media(prefers-reduced-motion:reduce){.sheet{transition:none}}`,
   '.sec[data-shortcut]{cursor:pointer}.sec button.h{display:flex;align-items:center;gap:5px;color:#a7daff;opacity:1;--mdc-icon-size:16px}',
   '.sheet .movie-link{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;color:#c6e2ff;font-size:15px}',
-  `.clim .big{font-size:${u(6.4)};font-weight:300;line-height:1;font-variant-numeric:tabular-nums}`,
+  `.clim .big{font-size:30px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums}`,
   `.clim .big small{font-size:${u(2.4)};opacity:.6}`,
   `.clim .st{font-size:${u(1.9)};opacity:.75;display:flex;align-items:center;gap:${u(.8)};height:${u(2.6)}}`,
   `.clim .st ha-icon{--mdc-icon-size:${u(2.6)}}`,
   '.clim.heat .st{color:#ffb27a}',
   '.clim.heat .st ha-icon{animation:warmi 7s ease-in-out infinite}',
   '@keyframes warmi{0%,100%{opacity:.45}50%{opacity:1}}',
-  `.tgt{display:flex;align-items:center;gap:${u(1)}}`,
-  `.tgt .val{width:${u(10)};text-align:center;font-size:${u(3.4)};font-variant-numeric:tabular-nums}`,
+  `.tgt{display:flex;align-items:center;gap:2px}`,
+  `.tgt .val{width:54px;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}`,
   `.rb{width:${u(6.4)};height:${u(6.4)}}`,
   `.rb ha-icon{--mdc-icon-size:${u(3.2)}}`,
   // light rows: the shared level bar, a little taller, its icon well the on/off button
   levelBarRowCss,
-  `.sec .lvb{--lvb-h:${u(7.4)}}.sec .lvb+.lvb{margin-top:${u(0.8)}}`,
-  `.scn{display:flex;flex-wrap:wrap;gap:${u(1)}}`,
-  `.sheet .pill{height:${u(5.2)};padding:0 ${u(1.6)};font-size:${u(1.9)}}`,
-  `.kv{display:flex;align-items:center;justify-content:space-between;height:${u(6.4)};gap:${u(1.4)};font-size:${u(2.1)}}`,
+  `.sec .lvb+.lvb{margin-top:${u(0.8)}}`,
+  `.kv+.kv{margin-top:6px}.kv{display:flex;align-items:center;justify-content:space-between;min-height:44px;flex-wrap:wrap;gap:${u(1.4)};font-size:${u(2.1)}}`,
   `.kv .k{display:flex;align-items:center;gap:${u(1.2)};opacity:.85;min-width:0;white-space:nowrap}`,
   `.kv .k ha-icon{--mdc-icon-size:${u(3.2)}}`,
-  `.btns{display:flex;gap:${u(.8)}}`,
-  `.btns .pill{min-width:${u(9)}}`,
+  `.btns{display:flex;flex-wrap:wrap;gap:${u(.8)}}`,
+  `.btns .pill{min-width:44px}`,
   `.mini{width:${u(12)};height:${u(1.2)};border-radius:${u(.6)};background:rgba(255,255,255,.14);overflow:hidden}`,
   '.mini i{display:block;height:100%;width:var(--p);background:#d9c7ff}',
   `.smoke.banner{inset:${u(15)} auto auto 50%;transform:translateX(-50%);padding:${u(1.6)} ${u(3)};border-radius:${u(3)};font-size:${u(2.6)};display:none;flex-direction:row;gap:${u(1.2)};animation:none}`,
@@ -286,7 +323,6 @@ export const CSS = [
   '.vdot.delayed{background:#cbd5e1;box-shadow:0 0 0 1px #062033}',
   '.vdot.delayed::after{content:"Last seen";position:absolute;top:calc(100% + 3px);background:#10182e;color:white;font-size:11px;white-space:nowrap;border-radius:6px;padding:2px 5px}',
   '.over>.vdot{pointer-events:none}',
-  ':host(.isport) .chip.gn span{display:none}',
   '.tv{transition:stroke .8s,filter .8s}',
   '.tv.on{stroke:#3d6390}',
   '.tvl{opacity:0;transition:opacity 1.5s}',
@@ -320,35 +356,38 @@ export const CSS = [
   '.rc-fx ha-icon{--mdc-icon-size:calc(var(--u)*1.7)}',
   '.rc .rc-fx.on{opacity:1;color:rgb(var(--fc,255,200,140));background:rgba(var(--fc,255,200,140),.2)}.rc .rc-fx.na{opacity:.15}',
   '.rc-lp{font-size:calc(var(--u)*1.75);font-weight:600;font-variant-numeric:tabular-nums;min-width:calc(var(--u)*4.8);text-align:right;opacity:.5}.rc-lr.on .rc-lp{opacity:1}',
-  // side panel scrolls as a whole when it is taller than the screen; phone: weather card hidden
-  ':host(.v2.isport) #rc-wx{display:none}@media (max-width:1100px){:host(.v2:not(.isport)) .chip.al .tx{display:none}}',
-  // "All off" in a room's Lights section
-  '.sec .h:has(.h-off){display:flex;align-items:center;justify-content:space-between}',
-  '.h-off{font:inherit;font-size:calc(var(--u)*1.4);font-weight:600;letter-spacing:0;text-transform:none;color:inherit;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:calc(var(--u)*.45) calc(var(--u)*1.4);cursor:pointer;transition:opacity .3s}',
-  '.h-off:active{scale:.94}.h-off.none{opacity:.4}',
   `:host(.compact) .head{flex-wrap:wrap;gap:5px;--u:4px}
   :host(.compact) .head .chips{flex-wrap:wrap;flex:1 1 auto;justify-content:flex-end;gap:4px}
   :host(.compact) .head .chip{min-height:44px;min-width:44px;justify-content:center;font-size:13px;padding:5px 9px}
-  :host(.compact) .head :is(.sum,.hsep,.gn span,.al .tx,.clock .h2){display:none}
+  :host(.compact) .head :is(.sum,.hsep,.al .tx,.clock .h2){display:none}
   :host(.compact) .head .h1{font-size:26px}
   :host(.compact) .fx{display:none!important}
-  :host(.compact) .rchip{min-width:0;height:auto;padding:4px;border-radius:10px}
-  :host(.compact) .rchip .n{font-size:12px;padding:0}
-  :host(.compact) .rchip .dot{display:none}
-  :host(.compact) .rchip.occ .dot{display:block;position:static;flex:none;width:5px;height:5px;margin:0 5px 0 0}
-  :host(.compact) .rchip .v{font-size:11px;height:auto}
-  :host(.compact) .sheet{--u:clamp(6px,1vmin,8px)}
-  :host(.compact) .sheet :is(button,.lvb){min-height:44px;min-width:44px}
-  :host(.compact) .sheet .lvb{grid-template-columns:44px minmax(0,1fr) auto}
-  :host(.compact) .sheet .lvb-n{font-size:14px}
+  :host(.compact) .rchip{padding:4px;border-radius:10px}
+  :host(.compact) .panels{order:1;flex:1 0 100%}
+  :host(.compact) .panels button{padding:0 4px;font-size:13px}
+  :host(.compact) .panels button ha-icon{display:inline-flex}
+  :host(.compact) .panels button span{display:none}
+  @media(min-width:390px){
+    :host(.compact) .panels button{flex-direction:column;gap:2px;font-size:11px;padding:0 2px}
+    :host(.compact) .panels button span{display:block}
+  }
   :host(.compact:not(.isport)) .main{flex-direction:column}
-  :host(.compact:not(.isport)) .stage{flex:none;height:max(240px,calc(100dvh - var(--header-height,0px) - 90px))}
+  :host(.compact:not(.isport)) .stage{flex:none;height:max(400px,calc(var(--stH) - var(--tools)));container-type:inline-size}
   :host(.compact:not(.isport)) .side{flex:auto;--u:7px}
   :host(.compact) .wpop{position:fixed;inset:0!important;height:auto!important}
   :host(.compact:not(.isport)) .sheet{max-width:95%}
+  @container (max-width:660px){
+    :host(.medium) .clock .h2,:host(.medium) .panels button span{display:none}
+  }
+  @container (min-width:560px){
+    :host(.compact:not(.isport)) .panels{order:0;flex:1}
+    :host(.compact:not(.isport)) .head .chips{flex:none}
+  }
+  @container (min-width:520px){
+    :host(.compact:not(.isport)) .layer-toggle{top:calc(var(--stH) - 44px);bottom:auto}
+  }
   :host(.compact) .bd,:host(.compact) .spk{min-width:26px;min-height:26px}
   @media(max-width:480px){
-    :host(.compact) .head .dn .tx{display:none}
     :host(.compact) .head .h1{font-size:22px}
     :host(.compact) .head .chips{flex:1 1 0}
   }`,
@@ -357,14 +396,18 @@ export const CSS = [
   :host(.medium) .head{--u:4.5px;gap:8px}
   :host(.medium) .head .h1{font-size:32px}
   :host(.medium) .head .chip{min-height:44px}
-  :host(.medium) .head :is(.gn span,.al .tx){display:none}
-  :host(.v2.medium:not(.stacked)) .side{flex-basis:31%;container-type:inline-size}
+  :host(.medium) .head .al .tx{display:none}
+  :host(.medium) .panels button{flex-direction:column;padding:0 4px;gap:2px;font-size:11px}
+  :host(.medium) .panels button ha-icon{display:inline-flex}
+  :host(.medium:not(.stacked)){--rail-width:clamp(252px,31vw,292px)}
+  :host(.v2.medium:not(.stacked)) .side{container-type:inline-size}
   :host(.medium:not(.stacked)) .side>.rc{--u:clamp(5px,2.5cqw,7px)}
-  :host(.medium) .rchip{height:auto;min-width:0;padding:3px 5px;border-radius:10px}
+  :host(.medium) .rchip{padding:3px 5px;border-radius:10px}
   :host(.medium) .rchip .n{font-size:11px}
   :host(.medium) .rchip .v{font-size:11px;height:auto}
   :host(.medium) :is(.fx,.bd,.spk){min-width:22px;min-height:22px}
   :host(.medium) :is(.fx,.bd,.spk) ha-icon{--mdc-icon-size:14px}
+  :host(.medium:not(.stacked)) .rchip{padding:2px 4px;gap:0}
   :host(.medium:not(.stacked)) .rchip .n{font-size:clamp(9px,${k(24)},11px)}
   :host(.medium:not(.stacked)) .rchip .v{font-size:clamp(9px,${k(22)},11px)}
   :host(.stacked){--u:clamp(6px,1vw,8px)}
@@ -372,8 +415,7 @@ export const CSS = [
   :host(.stacked) .stage{flex:none;width:100%;aspect-ratio:${profile.plan.view.w}/${profile.plan.view.h}}
   :host(.v2.stacked) .side{flex:none;--u:8px;padding-bottom:env(safe-area-inset-bottom)}
   :host(.stacked) .rc-lg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  :host(.stacked) .rc-lr{min-height:56px}
-  :host(.stacked) .sh-body{overscroll-behavior:contain}`,
+  :host(.stacked) .rc-lr{min-height:56px}`,
   // Let the browser pan the entire card, including the gutters and header.
   `#rc-mu .pl{max-width:none}
   :host(.v2:is(.medium,.compact,.isport)){height:calc(100dvh - var(--header-height,0px))}
@@ -381,5 +423,5 @@ export const CSS = [
   :host(:is(.medium,.compact,.isport)) .head{position:sticky;top:0;z-index:4;padding-block:var(--edge);background:#060b1c}
   :host(:is(.medium,.compact,.isport)) .main{flex:1 0 auto;overflow:visible}
   :host(.v2:is(.medium,.compact,.isport)) .side{overflow:visible}
-  :host(.medium:not(.stacked)) .stage{position:sticky;top:var(--map-top);height:var(--stH)}`,
+  :host(.medium:not(.stacked)) .stage{position:sticky;top:var(--map-top);height:calc(var(--stH) - var(--tools))}`,
 ].join('');

@@ -1,10 +1,9 @@
 // The top bar: the clock and date, the summary line, a second line that rotates through a few facts,
-// and the chips (alert, downstairs door, lock).
+// and the warning and lock chips.
 
 import { areaName, isMissing, lockAction, stateOf, stateText } from '../../shared/ha.ts';
 import { esc } from '../../shared/text.ts';
 import type { Alert } from './summary.ts';
-import { DOWNSTAIRS } from './config.ts';
 import { alerts, houseHour, summaryLine } from './summary.ts';
 import type { HomeMap } from './card.ts';
 
@@ -95,7 +94,7 @@ export class HeaderPart {
     if (lockChip) lockChip.classList.toggle('warn', lock !== 'locked' && !isMissing(lock));
   }
 
-  /** The summary line, the rotating second line, the downstairs and alert chips. */
+  /** The summary line, the rotating second line and the alert chip. */
   draw() {
     const card = this.card;
     const h = card.hass;
@@ -144,12 +143,6 @@ export class HeaderPart {
         }
         this.draw();
       }, 8000);
-    const dnb = sr.getElementById('dnb');
-    if (dnb) {
-      const run = stateOf(h, c.downstairs || DOWNSTAIRS) === 'on';
-      dnb.classList.toggle('run', run);
-      card.setText('dn-t', run ? 'Opening…' : c.labels.downstairs);
-    }
     const chip = sr.getElementById('alc');
     if (chip) {
       chip.style.display = al.length || c.health_path ? '' : 'none';
