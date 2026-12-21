@@ -77,7 +77,6 @@ export const house = () => ({
   'sensor.demo_bathroom_air_humidity': s('57.12', { unit_of_measurement: '%', device_class: 'humidity' }),
 
   'script.demo_goodnight': s('off', { friendly_name: 'Goodnight' }),
-  'script.demo_goodnight_in_bed': s('off', { friendly_name: 'Goodnight (in bed)' }),
   'script.demo_lights_out': s('off', { friendly_name: 'All off' }),
   'script.demo_open_downstairs_door': s('off', { friendly_name: 'Open downstairs door' }),
 

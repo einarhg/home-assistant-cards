@@ -1,3 +1,5 @@
+import { panelLinks, panelStyles } from '../../shared/panels.ts';
+import { ThermostatTargets } from '../../shared/dial.ts';
 import { BaseCard } from '../../shared/base-card.ts';
 import { attrOf, numberOf, openMoreInfo } from '../../shared/ha.ts';
 import type { HassServices, HassStates } from '../../shared/ha.ts';
@@ -65,11 +67,16 @@ class Heating extends BaseCard<HeatingConfig, Home> {
     return { rooms: ROOMS.flatMap(r => r.climate ? [{ ...r, climate: r.climate }] : []) };
   }
   metric: Metric = 'temp';
+  selected = 0;
+  targets = new ThermostatTargets(this);
   request = new HistoryRequest();
   history?: HistoryResult;
   timer?: ReturnType<typeof setInterval>;
   override setConfig(config?: Partial<HeatingConfig> | null) {
     this.request.cancel();
+    this.targets.cancel();
+    this.selected = 0;
+    this.metric = 'temp';
     delete this.history;
     super.setConfig(config);
   }
@@ -78,6 +85,7 @@ class Heating extends BaseCard<HeatingConfig, Home> {
     this.load();
   }
   disconnectedCallback() {
+    this.targets.cancel();
     clearInterval(this.timer);
     this.request.cancel();
   }
@@ -98,33 +106,97 @@ class Heating extends BaseCard<HeatingConfig, Home> {
     return this.sigOf(h, this.config.rooms.flatMap(r => [r.climate, r.temp, r.humidity, r.valve]));
   }
   override onAction(data: DOMStringMap) {
-    if (data.a === 'room' && data.entity) openMoreInfo(this, data.entity);
+    const room = this.config.rooms[this.selected];
+    if (data.a === 'room' && data.entity) {
+      if (this.hasAttribute('embedded') || room?.climate === data.entity) openMoreInfo(this, data.entity);
+      else {
+        this.selected = Number(data.index);
+        this.redraw();
+      }
+    }
+    if (room && data.a === 'target') this.targets.step(room.climate, Number(data.step));
     if (data.a === 'metric') {
       this.metric = data.metric as Metric;
       this.redraw();
     }
   }
-  override render() {
+  private detail(r: Room) {
     const m = this.metric;
+    const target = this.targets.get(r.climate) ?? attrOf(this.hass, r.climate, 'temperature');
+    const set = typeof target === 'number' ? target : null;
+    const history = this.history;
+    const values = history && !history.err && r[m] ? hourly(history, r[m]) : [];
+    const numbers = values.filter((v): v is number => v != null);
+    const format = (v: number) => m === 'temp' ? oneDecimal(v) + '°' : Math.round(v) + '%';
+    const current = numberOf(this.hass, r[m]);
+    return `<section class="detail">
+      <header><h2>${esc(r.name)}</h2>${set == null ? '' : `<div class="target"><button data-a="target" data-step="-1" aria-label="Lower target">−</button>Target ${set}°<button data-a="target" data-step="1" aria-label="Raise target">+</button></div>`}</header>
+      <div class="reading"><strong>${current == null ? '—' : format(current)}</strong><span>${metrics[m]} now</span></div>
+      ${numbers.length ? `<div class="chart">${plot(values, m === 'temp' ? set : null, m === 'valve')}
+        <input type="range" min="0" max="23" value="23" aria-label="Inspect hourly averages"></div>
+        <footer><span>24 hours ago</span><span>Low ${format(Math.min(...numbers))} · High ${format(Math.max(...numbers))}</span><span>Now</span></footer>` : `<small>${history ? 'No history available' : 'Loading…'}</small>`}
+    </section>`;
+  }
+
+  override afterRender() {
+    const root = this.shadowRoot;
+    const slider = root.querySelector<HTMLInputElement>('.chart input');
+    const room = this.config.rooms[this.selected];
+    const history = this.history;
+    const id = room?.[this.metric];
+    if (!slider || !history || !id) return;
+    const values = hourly(history, id);
+    slider.addEventListener('input', () => {
+      const i = slider.valueAsNumber;
+      const value = values[i];
+      const time = new Date(history.start + i * hour).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+      root.querySelector('.reading strong')!.textContent = value == null ? '—' : this.metric === 'temp' ? oneDecimal(value)+'°' : Math.round(value)+'%';
+      root.querySelector('.reading span')!.textContent = time + ' · Hourly average';
+      slider.setAttribute('aria-valuetext', root.querySelector('.reading')!.textContent ?? '');
+    });
+  }
+
+  override render() {
     const history = this.history;
     const tabs = (Object.keys(metrics) as Metric[]).filter(k => this.config.rooms.some(r => r[k]));
-    return `<main><article><header><h2><ha-icon icon="mdi:thermometer-lines"></ha-icon>Heating by room</h2><span>Last 24 hours</span></header>
+    if (!tabs.includes(this.metric) && tabs.length) this.metric = tabs[0]!;
+    const m = this.metric;
+    const compact = this.hasAttribute('embedded');
+    const room = this.config.rooms[this.selected];
+    return `<main>${compact ? '' : panelLinks('climate')}<article><header><h2><ha-icon icon="mdi:thermometer-lines"></ha-icon>Heating by room</h2><span>Last 24 hours</span></header>
       <nav>${tabs.map(k => `<button data-a="metric" data-metric="${k}" aria-pressed="${m===k}">${metrics[k]}</button>`).join('')}</nav>
-      ${this.config.rooms.map(r => {
+      <div class="comparison"><div>${this.config.rooms.map((r,i) => {
         const value = numberOf(this.hass, r[m]);
-        const target = attrOf(this.hass, r.climate, 'temperature');
+        const target = this.targets.get(r.climate) ?? attrOf(this.hass, r.climate, 'temperature');
         const set = typeof target === 'number' ? target : null;
         const trend = !history ? 'Loading…' : history.err || !r[m] ? 'History unavailable' :
           plot(hourly(history, r[m]), m === 'temp' ? set : null, m === 'valve');
-        return `<button class="room" data-a="room" data-entity="${esc(r.climate)}">
+        return `<button class="room" data-a="room" data-index="${i}" data-selected="${!compact && i === this.selected}" data-entity="${esc(r.climate)}">
           <span>${esc(r.name)}<small>${set == null ? 'No target' : 'Target ' + set + '°'}</small></span>
           <span class="plot">${trend}</span><b>${value == null ? '—' : m === 'temp' ? oneDecimal(value)+'°' : Math.round(value)+'%'}</b>
           <ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
-      }).join('')}
-      <footer><span>Hourly averages${m === 'temp' ? ' · Dashed line shows target' : m === 'valve' ? ' · Each row scales to its peak' : ''}</span><span>Tap a room for its thermostat</span></footer>
+      }).join('')}</div>${!compact && room ? this.detail(room) : ''}</div>
+      <footer><span>Hourly averages${m === 'temp' ? ' · Dashed line shows target' : m === 'valve' ? ' · Each row scales to its peak' : ''}</span><span>${compact || this.config.rooms.length < 2 ? 'Tap a room for its thermostat' : 'Tap the selected room to open its thermostat'}</span></footer>
     </article></main>`;
   }
-  static override styles = panelCss + `
+  static override styles = panelCss + panelStyles + `
+    main{gap:22px;grid-template-columns:minmax(0,1fr);align-content:start;padding-top:18px}
+    article{width:min(100%,1320px)}
+    .comparison{display:grid;gap:18px}
+    .room[data-selected=true]{background:#7dd3fc1a;border-radius:16px;box-shadow:inset 3px 0 #7dd3fc}
+    .comparison .room{padding-inline:10px;overflow-wrap:anywhere;font-size:16px}
+    .comparison .room b{font-size:20px}
+    .detail{padding:clamp(14px,2cqw,28px);border-radius:20px;background:#081429a6;align-self:start;min-width:0}
+    .target,.reading{display:flex;align-items:center;gap:12px}
+    .target button{border-radius:50%;width:44px;height:44px;background:#ffffff17;font-size:25px}
+    .reading{margin:22px 0;color:#bdcde2;font-size:14px}
+    .reading strong{font-size:42px;color:#fff;font-weight:400}
+    .chart{position:relative;background:repeating-linear-gradient(#b1d7ff18 0 1px,transparent 1px 25%);color:#7dd3fc}
+    .chart svg{height:clamp(130px,19cqw,250px)}
+    .chart path{vector-effect:non-scaling-stroke}
+    .chart input{margin:0;width:100%;height:44px;accent-color:#7dd3fc;cursor:ew-resize}
+    @container(min-width:820px){.comparison:has(.detail){grid-template-columns:minmax(320px,2fr) minmax(0,3fr)}}
+    @container(max-width:819px){.detail{grid-row:1}}
     nav{margin:22px 0 10px;grid-template-columns:repeat(auto-fit,minmax(26%,1fr))}
     .room{width:100%;display:grid;grid-template-columns:26% 1fr 18% 18px;text-align:left;padding:19px 0;border-bottom:1px solid #ffffff17;font-size:clamp(14px,2.6cqw,21px)}
     .room small{display:block;margin-top:6px}

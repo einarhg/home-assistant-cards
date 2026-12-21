@@ -2,10 +2,23 @@
 # Every light off, daytime.
 
 ## HTML
-<style>[styles.css.txt 071b1154]</style>
+<style>[styles.css.txt ac0c557e]</style>
 <div class="bg" style="background: linear-gradient(rgb(29, 63, 114), rgb(74, 134, 196));"></div>
 <div class="shade"></div>
 <div class="wrap">
+<div class="panel-links" role="navigation" aria-label="Panels">
+<a data-panel-link="map" href="/demo-home/map" aria-label="Home Map" title="Home Map">
+<ha-icon icon="mdi:floor-plan"></ha-icon><span>Home Map</span></a>
+<a data-panel-link="overview" href="/demo-home/overview" aria-label="Overview" title="Overview">
+<ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>Overview</span></a>
+<a data-panel-link="lights" href="/demo-home/lights" aria-label="Lights" title="Lights" aria-current="page">
+<ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights</span></a>
+<a data-panel-link="climate" href="/demo-home/climate" aria-label="Climate" title="Climate">
+<ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></a>
+<a data-panel-link="media" href="/demo-home/music" aria-label="Media" title="Media">
+<ha-icon icon="mdi:play-circle-outline"></ha-icon><span>Media</span></a>
+<a data-panel-link="wall" href="/demo-home/wall" aria-label="Wall" title="Wall">
+<ha-icon icon="mdi:tablet-dashboard"></ha-icon><span>Wall</span></a></div>
 <div class="head" id="s-head">
 <div>
 <div class="h1 name">Lights</div>
@@ -19,6 +32,14 @@
 <ha-icon icon="mdi:brightness-7"></ha-icon>Bright &amp; cool</button>
 <button class="chip" data-a="alloff">
 <ha-icon icon="mdi:power"></ha-icon>All lights off</button></div></div>
+<div class="filters" role="group" aria-label="Show lights by room">
+<button data-filter="all" aria-pressed="true">All rooms</button>
+<button data-filter="0" aria-pressed="false">Living room</button>
+<button data-filter="1" aria-pressed="false">Kitchen</button>
+<button data-filter="2" aria-pressed="false">Bedroom</button>
+<button data-filter="3" aria-pressed="false">Office</button>
+<button data-filter="4" aria-pressed="false">Bathroom</button>
+<button data-filter="5" aria-pressed="false">Entry</button></div>
 <div class="rooms" id="s-rooms">
 <div class="card room " id="r-0" style="--g:#ffc861">
 <div class="rh">
@@ -317,30 +338,30 @@
 
 ## Buttons
 [0] data-a=sheet data-e=light.demo_living_room "Living room7 lights · off"
-  tap 1: html 2833abd6
+  tap 1: html 3e4439c8
 [1] data-a=lt data-e=light.demo_hue_color_lamp_3 "Floor lampOff"
-  tap 1: call light.toggle {"entity_id":"light.demo_hue_color_lamp_3"}; html f51bbd0d
+  tap 1: call light.toggle {"entity_id":"light.demo_hue_color_lamp_3"}; html 954d9e4f
 [2] data-a=lt data-e=fx:light.demo_hue_filament_bulb_1,light.demo_hue_filament_bulb_2,light.demo_hue_filament_bulb_3 "Globe3 bulbs · Off"
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3"]}; html f51bbd0d
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3"]}; html 954d9e4f
 [3] data-a=lt data-e=light.demo_hallway "Hallway3 bulbs · Off"
-  tap 1: call light.toggle {"entity_id":"light.demo_hallway"}; html f51bbd0d
+  tap 1: call light.toggle {"entity_id":"light.demo_hallway"}; html 954d9e4f
 [4] data-a=lt data-e=light.demo_lava_lamp "Lava lampOff"
-  tap 1: call light.toggle {"entity_id":"light.demo_lava_lamp"}; html f51bbd0d
+  tap 1: call light.toggle {"entity_id":"light.demo_lava_lamp"}; html 954d9e4f
 [5] data-a=lt data-e=fx:light.demo_extended_color_light_6,light.demo_extended_color_light_8,light.demo_extended_color_light_5,light.demo_extended_color_light_7 "Quad4 bulbs · Off"
-  tap 1: call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"]}; html f51bbd0d
+  tap 1: call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"]}; html 954d9e4f
 [6] data-a=lt data-e=fx:light.demo_extended_color_light_5_2,light.demo_extended_color_light_1_2,light.demo_extended_color_light_6_2 "Tri3 bulbs · Off"
-  tap 1: call light.turn_on {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"]}; html f51bbd0d
+  tap 1: call light.turn_on {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"]}; html 954d9e4f
 [7] data-a=lt data-e=light.demo_tv_backlight "TV backlightOff"
-  tap 1: call light.toggle {"entity_id":"light.demo_tv_backlight"}; html f51bbd0d
+  tap 1: call light.toggle {"entity_id":"light.demo_tv_backlight"}; html 954d9e4f
 [8] data-a=sheet data-e=light.demo_kitchen "Kitchen2 lights · off"
-  tap 1: html bbd19a15
+  tap 1: html 36d3fa2f
 [9] data-a=lt data-e=fx:light.demo_kitchen_kitchen_ceiling_1,light.demo_kitchen_kitchen_ceiling_2,light.demo_kitchen_kitchen_ceiling_3,light.demo_kitchen_kitchen_ceiling_4 "Ceiling4 bulbs · Off"
-  tap 1: call light.turn_on {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4"]}; html f51bbd0d
+  tap 1: call light.turn_on {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4"]}; html 954d9e4f
 [10] data-a=lt data-e=fx:light.demo_hue_color_lamp_1,light.demo_hue_color_lamp_2 "Table2 bulbs · Off"
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2"]}; html f51bbd0d
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2"]}; html 954d9e4f
 [11] hold data-a=lt data-e=light.demo_lava_lamp "Lava lampOff"
-  tap 1: held; html e74f02c7
+  tap 1: held; html 60d404d5
 [12] slide data-e=light.demo_living_room data-lv=bri "BrightnessOff"
-  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Brightness67%"; button class "lvb on"; html 2fd62522
+  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Brightness67%"; button class "lvb on"; html 20b54e98
 [13] slide data-e=light.demo_kitchen data-lv=bri "BrightnessOff"
-  tap 1: slid; call light.turn_on {"entity_id":"light.demo_kitchen","brightness_pct":67}; button text "Brightness67%"; button class "lvb on"; html 3ef6e0ce
+  tap 1: slid; call light.turn_on {"entity_id":"light.demo_kitchen","brightness_pct":67}; button text "Brightness67%"; button class "lvb on"; html 470ace94

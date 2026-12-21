@@ -6,13 +6,7 @@ import { LAYERS } from './layers.ts';
 
 import type { MapConfig } from './config.ts';
 
-const PANELS = [
-  ['overview', 'Overview', 'view-dashboard-outline'],
-  ['lights', 'Lights', 'lightbulb-outline'],
-  ['climate', 'Climate', 'thermometer'],
-  ['media', 'Media', 'play-circle-outline'],
-  ['wall', 'Wall', 'tablet-dashboard'],
-] as const;
+import { PANELS } from '../../shared/panels.ts';
 
 function navigation(paths: MapConfig['panel_paths']) {
   const links = PANELS.filter(([key]) => isDashboardPath(paths[key]));

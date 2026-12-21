@@ -1,6 +1,8 @@
 // The Living Room panel's CSS: the shared house style, then the home page (thermostat, light, buttons,
 // humidity) and the music page. Sizes are in units of --u (1vmin), so the panel scales with the screen.
 
+import { panelStyles } from '../../shared/panels.ts';
+import { plexCss } from '../../shared/plex.ts';
 import { levelBarRowCss } from '../../shared/level-bar.ts';
 import { playerCss } from '../../shared/music.ts';
 import {
@@ -94,4 +96,57 @@ export const CSS = [
   `.artbg{position:absolute;top:-6%;left:-6%;right:-6%;bottom:-6%;background-size:cover;background-position:center;-webkit-filter:blur(${u(5)}) brightness(.4);filter:blur(${u(5)}) brightness(.4)}`,
   `.back{position:absolute;z-index:3;top:${u(2.2)};left:${u(2.2)};width:${u(9)};height:${u(9)};background:rgba(10,16,36,.45)}`,
   `.back ha-icon{--mdc-icon-size:${u(4.4)}}`,
+  panelStyles, plexCss,
+  `:host{container-type:inline-size;--top:0px}
+  .panel-links{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:min(720px,96%);z-index:3}
+  .panel-links~.root,.panel-links~.media-head,.panel-links~.mroot{--top:72px}
+  .root{top:var(--top);overflow:auto}
+  @container(min-width:921px){
+    .root{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) minmax(0,.78fr);grid-template-areas:"head head head" "therm light act" "therm hum act";grid-template-rows:max-content minmax(320px,1fr) max-content}
+  }
+  .root .head{padding:14px 20px;border-radius:24px;isolation:isolate;position:relative;overflow:hidden;background:linear-gradient(115deg,#0a1937d9,#34427088 66%,#fdad7555)}
+  .root .head:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(20deg,#071730,#344975);clip-path:polygon(0 82%,24% 71%,35% 86%,55% 38%,72% 68%,89% 31%,100% 48%,100% 100%,0 100%);opacity:.55}
+  .place{font-size:15px;color:#d4e9ff;font-weight:550}
+  .root .clk{font-size:clamp(44px,8vmin,86px)}
+  .root .therm{min-height:280px}
+  .root .mode,.root .ctl .rb{width:clamp(44px,5cqw,66px);height:clamp(44px,5cqw,66px)}
+  .root .ctl,.root .modes,.root .scenes{flex-wrap:wrap}
+  .root .scn{min-height:44px;font-size:15px;flex:1 1 92px}
+  .root .act .abtn{border-radius:20px;border:1px solid #c2ddff29;min-height:82px}
+  .root .act .abtn span{font-size:clamp(14px,1.6cqw,20px);white-space:normal}
+  .root .light{background:radial-gradient(ellipse at top left,color-mix(in srgb,var(--g) 22%,transparent),transparent 75%),#0b1931aa}
+  .media-head{position:absolute;inset:var(--top) 4% auto;display:flex;align-items:center;gap:12px;font-size:clamp(16px,2.2cqw,27px)}
+  .media-head .back{position:static;width:46px;height:46px;flex:none}
+  .sources{display:flex;padding:4px;background:#07132ac9;border-radius:18px;margin-left:auto}
+  .sources button{min-height:44px;border-radius:14px;padding:0 14px;font-size:15px}
+  .sources button[aria-pressed=true],.plex .transport .pl-pp{background:#7dd3fc;color:#062033}
+  .mroot{top:calc(var(--top) + 58px);padding:3%;overflow:auto;align-items:safe center;--page-u:clamp(6px,min(1cqw,.88vmin),10px)}
+  .mroot .pl.page,.mroot .plex{width:min(100%,1200px);padding:clamp(12px,3cqw,36px);border-radius:26px;border:1px solid #cdeaff24;background:linear-gradient(135deg,#203351c9,#091326de);box-shadow:0 20px 60px #02071855}
+  .mroot .plex img{height:auto;max-height:48vh;width:34%;border-radius:18px}
+  .mroot .plex strong{font-size:clamp(24px,4cqw,54px);letter-spacing:-.04em}
+  .mroot .plex progress{margin-top:25px;width:100%;accent-color:#7dd3fc}
+  .mroot .plex .transport button{width:58px;height:58px}
+  .mroot .pl.page .pl-art{width:min(36cqw,50vh,490px)}
+  .mroot .pl.page .pl-ctl{gap:clamp(4px,1.25cqw,18px);justify-content:space-between;flex-wrap:wrap}
+  .mroot .pl.page .pl-ctl button{width:clamp(44px,5.4cqw,68px);height:clamp(44px,5.4cqw,68px)}
+  .mroot .pl.page .pl-ctl .pl-pp{width:clamp(56px,7.8cqw,96px);height:clamp(56px,7.8cqw,96px)}
+  @container(max-width:740px){
+    .mroot .pl.page .pl-in{grid-template-columns:minmax(0,1fr);grid-template-areas:"art" "tt" "prog" "ctl" "vol" "x";justify-items:stretch}
+    .mroot .pl.page .pl-art{justify-self:center;width:min(58cqw,30vh,100%);margin-bottom:14px}
+    .mroot .pl.page .pl-ctl{gap:3px}
+  }
+  @container(max-width:920px){
+    .root{grid-template-areas:"head head" "therm light" "act act" "hum hum";grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:max-content minmax(320px,1fr) max-content max-content}
+    .act{grid-auto-flow:column;grid-auto-columns:1fr}
+    .root .head .chips{width:auto}
+  }
+  @container(max-width:620px){
+    .root{grid-template-areas:"head" "light" "therm" "act" "hum";grid-template-columns:minmax(0,1fr);grid-template-rows:max-content max-content 315px max-content max-content;gap:12px;padding:12px}
+    .root .head{align-items:start;flex-wrap:wrap}.root .head .chips{width:100%}
+    .root .light{container-type:inline-size;gap:14px;padding:16px}.root .light .lvb{--lvb-h:48px}
+    .root .lname,.root .lvb-n,.root .lvb-v{font-size:15px}
+    .root .act .abtn{container-type:inline-size;padding:10px}.root .act{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(126px,1fr))}
+    .media-head{gap:6px}.sources button{font-size:13px;padding:0 9px}
+    .mroot .plex .transport{gap:9px}.mroot .plex .transport button{width:48px;height:48px}
+  }`,
 ].join('');

@@ -2,10 +2,23 @@
 # Real states just after midnight: door unlocked, washer off, music idle, vacuum docked. History and forecast loaded.
 
 ## HTML
-<style>[styles.css.txt 2ed32fbd]</style>
+<style>[styles.css.txt 43462e4f]</style>
 <div class="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="wrap">
+<div class="panel-links" role="navigation" aria-label="Panels">
+<a data-panel-link="map" href="/demo-home/map" aria-label="Home Map" title="Home Map">
+<ha-icon icon="mdi:floor-plan"></ha-icon><span>Home Map</span></a>
+<a data-panel-link="overview" href="/demo-home/overview" aria-label="Overview" title="Overview" aria-current="page">
+<ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>Overview</span></a>
+<a data-panel-link="lights" href="/demo-home/lights" aria-label="Lights" title="Lights">
+<ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights</span></a>
+<a data-panel-link="climate" href="/demo-home/climate" aria-label="Climate" title="Climate">
+<ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></a>
+<a data-panel-link="media" href="/demo-home/music" aria-label="Media" title="Media">
+<ha-icon icon="mdi:play-circle-outline"></ha-icon><span>Media</span></a>
+<a data-panel-link="wall" href="/demo-home/wall" aria-label="Wall" title="Wall">
+<ha-icon icon="mdi:tablet-dashboard"></ha-icon><span>Wall</span></a></div>
 <div id="s-alert"></div>
 <div class="head" id="s-head">
 <div>
@@ -25,6 +38,16 @@
 <ha-icon icon="mdi:account"></ha-icon>Home</div>
 <div class="chip " data-a="guest">
 <ha-icon icon="mdi:account-group-outline"></ha-icon>Guest mode off</div></div></div>
+<div class="card" id="s-actions">
+<div class="ttl"><span>
+<ha-icon icon="mdi:gesture-tap-button"></ha-icon>Quick actions</span></div>
+<div class="grid2">
+<button class="abtn " style="--ac:#818cf8" data-a="script" data-e="script.demo_goodnight" data-n="Goodnight">
+<ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
+<button class="abtn " style="--ac:#f87171" data-a="script" data-e="script.demo_lights_out" data-n="All off">
+<ha-icon icon="mdi:power"></ha-icon>All off</button>
+<button class="abtn " style="--ac:#fbbf24" data-a="script" data-e="script.demo_open_downstairs_door" data-n="Open downstairs door">
+<ha-icon icon="mdi:door-open"></ha-icon>Open downstairs door</button></div></div>
 <div class="cols">
 <div class="col">
 <div class="card" id="s-climate">
@@ -314,18 +337,6 @@
 <div class="xl"><span>00:45</span><span>06:45</span><span>12:45</span><span>18:45</span><span>now</span></div>
 <div class="leg"><span data-a="info" data-e="sensor.demo_living_room_air_temperature" style="cursor:pointer"><i style="background:#fb923c"></i>Living room <b>22.4°</b></span><span data-a="info" data-e="sensor.demo_bedroom_air_temperature" style="cursor:pointer"><i style="background:#c084fc"></i>Bedroom <b>19.7°</b></span><span data-a="info" data-e="sensor.demo_kitchen_air_temperature" style="cursor:pointer"><i style="background:#4ade80"></i>Kitchen <b>23.4°</b></span><span data-a="info" data-e="sensor.demo_office_air_temperature" style="cursor:pointer"><i style="background:#facc15"></i>Office <b>21.8°</b></span><span data-a="info" data-e="sensor.demo_bathroom_air_temperature" style="cursor:pointer"><i style="background:#f472b6"></i>Bathroom <b>23.8°</b></span><span data-a="info" data-e="sensor.demo_balcony_air_temperature" style="cursor:pointer"><i style="background:#60a5fa"></i>Outside <b>6.3°</b></span></div></div></div>
 <div class="col">
-<div class="card" id="s-actions">
-<div class="ttl"><span>
-<ha-icon icon="mdi:gesture-tap-button"></ha-icon>Quick actions</span></div>
-<div class="grid2">
-<button class="abtn " style="--ac:#818cf8" data-a="script" data-e="script.demo_goodnight" data-n="Goodnight">
-<ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
-<button class="abtn " style="--ac:#c084fc" data-a="script" data-e="script.demo_goodnight_in_bed" data-n="Goodnight in bed">
-<ha-icon icon="mdi:bed"></ha-icon>Goodnight in bed</button>
-<button class="abtn " style="--ac:#f87171" data-a="script" data-e="script.demo_lights_out" data-n="All off">
-<ha-icon icon="mdi:power"></ha-icon>All off</button>
-<button class="abtn " style="--ac:#fbbf24" data-a="script" data-e="script.demo_open_downstairs_door" data-n="Open downstairs door">
-<ha-icon icon="mdi:door-open"></ha-icon>Open downstairs door</button></div></div>
 <div class="card" id="s-vacuum">
 <div class="ttl"><span>
 <ha-icon icon="mdi:robot-vacuum"></ha-icon>Robot vacuum</span>
@@ -433,198 +444,195 @@
 [2] data-a=guest "Guest mode off"
   tap 1: call input_boolean.toggle {"entity_id":"input_boolean.demo_guest_mode"}; toast "Guest mode switched"
   tap 2: call input_boolean.toggle {"entity_id":"input_boolean.demo_guest_mode"}; toast "Guest mode switched"
-[3] data-a=info data-e=climate.demo_living_room_thermostat "Living room"
-  tap 1: more-info climate.demo_living_room_thermostat
-  tap 2: more-info climate.demo_living_room_thermostat
-[4] drag data-e=climate.demo_living_room_thermostat ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":25}
-  tap 2: nothing
-[5] data-a=tstep data-e=climate.demo_living_room_thermostat data-d=-1 "−"
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":21.5}
-  tap 2: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":21}
-[6] data-a=tstep data-e=climate.demo_living_room_thermostat data-d=1 "+"
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":22.5}
-  tap 2: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":23}
-[7] data-a=info data-e=climate.demo_bedroom_thermostat "Bedroom"
-  tap 1: more-info climate.demo_bedroom_thermostat
-  tap 2: more-info climate.demo_bedroom_thermostat
-[8] drag data-e=climate.demo_bedroom_thermostat ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_bedroom_thermostat","temperature":25}
-  tap 2: nothing
-[9] data-a=tstep data-e=climate.demo_bedroom_thermostat data-d=-1 "−"
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_bedroom_thermostat","temperature":18.5}
-  tap 2: call climate.set_temperature {"entity_id":"climate.demo_bedroom_thermostat","temperature":18}
-[10] data-a=tstep data-e=climate.demo_bedroom_thermostat data-d=1 "+"
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_bedroom_thermostat","temperature":19.5}
-  tap 2: call climate.set_temperature {"entity_id":"climate.demo_bedroom_thermostat","temperature":20}
-[11] data-a=info data-e=climate.demo_office_thermostat "Office"
-  tap 1: more-info climate.demo_office_thermostat
-  tap 2: more-info climate.demo_office_thermostat
-[12] drag data-e=climate.demo_office_thermostat ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_office_thermostat","temperature":25}
-  tap 2: nothing
-[13] data-a=tstep data-e=climate.demo_office_thermostat data-d=-1 "−"
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_office_thermostat","temperature":18.5}
-  tap 2: call climate.set_temperature {"entity_id":"climate.demo_office_thermostat","temperature":18}
-[14] data-a=tstep data-e=climate.demo_office_thermostat data-d=1 "+"
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_office_thermostat","temperature":19.5}
-  tap 2: call climate.set_temperature {"entity_id":"climate.demo_office_thermostat","temperature":20}
-[15] data-a=info data-e=climate.demo_bathroom_thermostat "Bathroom"
-  tap 1: more-info climate.demo_bathroom_thermostat
-  tap 2: more-info climate.demo_bathroom_thermostat
-[16] drag data-e=climate.demo_bathroom_thermostat ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_bathroom_thermostat","temperature":25}
-  tap 2: nothing
-[17] data-a=tstep data-e=climate.demo_bathroom_thermostat data-d=-1 "−"
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_bathroom_thermostat","temperature":21.5}
-  tap 2: call climate.set_temperature {"entity_id":"climate.demo_bathroom_thermostat","temperature":21}
-[18] data-a=tstep data-e=climate.demo_bathroom_thermostat data-d=1 "+"
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_bathroom_thermostat","temperature":22.5}
-  tap 2: call climate.set_temperature {"entity_id":"climate.demo_bathroom_thermostat","temperature":23}
-[19] data-a=light data-e=light.demo_living_room "Living room 22.4°39%16/16 on"
-  tap 1: call light.toggle {"entity_id":"light.demo_living_room"}
-  tap 2: call light.toggle {"entity_id":"light.demo_living_room"}
-[20] data-a=light data-e=light.demo_kitchen "Kitchen 23.4°33%6/6 on"
-  tap 1: call light.toggle {"entity_id":"light.demo_kitchen"}
-  tap 2: call light.toggle {"entity_id":"light.demo_kitchen"}
-[21] data-a=light data-e=light.demo_bedroom "Bedroom 19.7°42%0/3 on"
-  tap 1: call light.toggle {"entity_id":"light.demo_bedroom"}
-  tap 2: call light.toggle {"entity_id":"light.demo_bedroom"}
-[22] data-a=light data-e=light.demo_office "Office 21.8°34%0/4 on"
-  tap 1: call light.toggle {"entity_id":"light.demo_office"}
-  tap 2: call light.toggle {"entity_id":"light.demo_office"}
-[23] data-a=light data-e=light.demo_bathroom "Bathroom 23.8°57%0/3 on"
-  tap 1: call light.toggle {"entity_id":"light.demo_bathroom"}
-  tap 2: call light.toggle {"entity_id":"light.demo_bathroom"}
-[24] data-a=light data-e=light.demo_entry "Entry 0/3 on"
-  tap 1: call light.toggle {"entity_id":"light.demo_entry"}
-  tap 2: call light.toggle {"entity_id":"light.demo_entry"}
-[25] data-a=info data-e=sensor.demo_washing_machine_operation_state "Off"
-  tap 1: more-info sensor.demo_washing_machine_operation_state
-  tap 2: more-info sensor.demo_washing_machine_operation_state
-[26] data-sel=select.demo_washing_machine_selected_program "Choose programAuto 30°CottonDark washDelicates / SilkDelicates / Silk (alt)Drum clean 70°Easy careEco 40-60MixRinseSensitiveShirts / BlousesSpin / DrainSportswearSteamSuper 15-45 minWaterproofWool"
-  tap 1: picked laundrycare_washer_program_wool_wool_wool; call select.select_option {"entity_id":"select.demo_washing_machine_selected_program","option":"laundrycare_washer_program_wool_wool_wool"}; button text "Auto 30°CottonDark washDelicates / SilkDelicates / Silk (alt)Drum clean 70°Easy careEco 40-60MixRinseSensitiveShirts / BlousesSpin / DrainSportswearSteamSuper 15-45 minWaterproofWool"
-  tap 2: picked laundrycare_washer_program_waterproofidos_waterproofidos_waterproofidos; call select.select_option {"entity_id":"select.demo_washing_machine_selected_program","option":"laundrycare_washer_program_waterproofidos_waterproofidos_waterproofidos"}
-[27] data-sel=select.demo_washing_machine_washing_temperature "Not used"
-  tap 1: no option to pick
-  tap 2: no option to pick
-[28] data-sel=select.demo_washing_machine_spin_speed "Not used"
-  tap 1: no option to pick
-  tap 2: no option to pick
-[29] data-a=wpower ""
-  tap 1: call switch.toggle {"entity_id":"switch.demo_washing_machine_power"}
-  tap 2: call switch.toggle {"entity_id":"switch.demo_washing_machine_power"}
-[30] data-a=wbtn data-e=button.demo_washing_machine_start ""
-  tap 1: call button.press {"entity_id":"button.demo_washing_machine_start"}
-  tap 2: call button.press {"entity_id":"button.demo_washing_machine_start"}
-[31] data-a=wbtn data-e=button.demo_washing_machine_pause ""
-  tap 1: call button.press {"entity_id":"button.demo_washing_machine_pause"}
-  tap 2: call button.press {"entity_id":"button.demo_washing_machine_pause"}
-[32] data-a=wabort ""
-  tap 1: button class "rb dis arm"
-  tap 2: call button.press {"entity_id":"button.demo_washing_machine_abort"}; button class "rb dis "
-[33] data-a=lock "UnlockedTap to lock"
-  tap 1: call lock.lock {"entity_id":"lock.demo_front"}; toast "Locking…"
-  tap 2: call lock.lock {"entity_id":"lock.demo_front"}; toast "Locking…"
-[34] data-a=info data-e=binary_sensor.demo_door_sensor_contact "ClosedFront door"
-  tap 1: more-info binary_sensor.demo_door_sensor_contact
-  tap 2: more-info binary_sensor.demo_door_sensor_contact
-[35] data-a=info data-e=binary_sensor.demo_smoke_detector_smoke "ClearSmoke"
-  tap 1: more-info binary_sensor.demo_smoke_detector_smoke
-  tap 2: more-info binary_sensor.demo_smoke_detector_smoke
-[36] data-a=info data-e=cover.demo_curtain "CurtainOpen"
-  tap 1: more-info cover.demo_curtain
-  tap 2: more-info cover.demo_curtain
-[37] data-a=cover data-e=cover.demo_curtain data-s=open_cover ""
-  tap 1: call cover.open_cover {"entity_id":"cover.demo_curtain"}
-  tap 2: call cover.open_cover {"entity_id":"cover.demo_curtain"}
-[38] data-a=cover data-e=cover.demo_curtain data-s=stop_cover ""
-  tap 1: call cover.stop_cover {"entity_id":"cover.demo_curtain"}
-  tap 2: call cover.stop_cover {"entity_id":"cover.demo_curtain"}
-[39] data-a=cover data-e=cover.demo_curtain data-s=close_cover ""
-  tap 1: call cover.close_cover {"entity_id":"cover.demo_curtain"}
-  tap 2: call cover.close_cover {"entity_id":"cover.demo_curtain"}
-[40] data-a=info data-e=cover.demo_curtain_2 "Curtain 2Open"
-  tap 1: more-info cover.demo_curtain_2
-  tap 2: more-info cover.demo_curtain_2
-[41] data-a=cover data-e=cover.demo_curtain_2 data-s=open_cover ""
-  tap 1: call cover.open_cover {"entity_id":"cover.demo_curtain_2"}
-  tap 2: call cover.open_cover {"entity_id":"cover.demo_curtain_2"}
-[42] data-a=cover data-e=cover.demo_curtain_2 data-s=stop_cover ""
-  tap 1: call cover.stop_cover {"entity_id":"cover.demo_curtain_2"}
-  tap 2: call cover.stop_cover {"entity_id":"cover.demo_curtain_2"}
-[43] data-a=cover data-e=cover.demo_curtain_2 data-s=close_cover ""
-  tap 1: call cover.close_cover {"entity_id":"cover.demo_curtain_2"}
-  tap 2: call cover.close_cover {"entity_id":"cover.demo_curtain_2"}
-[44] data-a=info data-e=sensor.demo_living_room_air_temperature "Living room 22.4°"
-  tap 1: more-info sensor.demo_living_room_air_temperature
-  tap 2: more-info sensor.demo_living_room_air_temperature
-[45] data-a=info data-e=sensor.demo_bedroom_air_temperature "Bedroom 19.7°"
-  tap 1: more-info sensor.demo_bedroom_air_temperature
-  tap 2: more-info sensor.demo_bedroom_air_temperature
-[46] data-a=info data-e=sensor.demo_kitchen_air_temperature "Kitchen 23.4°"
-  tap 1: more-info sensor.demo_kitchen_air_temperature
-  tap 2: more-info sensor.demo_kitchen_air_temperature
-[47] data-a=info data-e=sensor.demo_office_air_temperature "Office 21.8°"
-  tap 1: more-info sensor.demo_office_air_temperature
-  tap 2: more-info sensor.demo_office_air_temperature
-[48] data-a=info data-e=sensor.demo_bathroom_air_temperature "Bathroom 23.8°"
-  tap 1: more-info sensor.demo_bathroom_air_temperature
-  tap 2: more-info sensor.demo_bathroom_air_temperature
-[49] data-a=info data-e=sensor.demo_balcony_air_temperature "Outside 6.3°"
-  tap 1: more-info sensor.demo_balcony_air_temperature
-  tap 2: more-info sensor.demo_balcony_air_temperature
-[50] data-a=script data-e=script.demo_goodnight data-n=Goodnight "Goodnight"
+[3] data-a=script data-e=script.demo_goodnight data-n=Goodnight "Goodnight"
   tap 1: call script.turn_on {"entity_id":"script.demo_goodnight"}; toast "Goodnight ✓"
   tap 2: call script.turn_on {"entity_id":"script.demo_goodnight"}; toast "Goodnight ✓"
-[51] data-a=script data-e=script.demo_goodnight_in_bed data-n=Goodnight in bed "Goodnight in bed"
-  tap 1: call script.turn_on {"entity_id":"script.demo_goodnight_in_bed"}; toast "Goodnight in bed ✓"
-  tap 2: call script.turn_on {"entity_id":"script.demo_goodnight_in_bed"}; toast "Goodnight in bed ✓"
-[52] data-a=script data-e=script.demo_lights_out data-n=All off "All off"
+[4] data-a=script data-e=script.demo_lights_out data-n=All off "All off"
   tap 1: call script.turn_on {"entity_id":"script.demo_lights_out"}; toast "All off ✓"
   tap 2: call script.turn_on {"entity_id":"script.demo_lights_out"}; toast "All off ✓"
-[53] data-a=script data-e=script.demo_open_downstairs_door data-n=Open downstairs door "Open downstairs door"
+[5] data-a=script data-e=script.demo_open_downstairs_door data-n=Open downstairs door "Open downstairs door"
   tap 1: call script.turn_on {"entity_id":"script.demo_open_downstairs_door"}; toast "Open downstairs door ✓"
   tap 2: call script.turn_on {"entity_id":"script.demo_open_downstairs_door"}; toast "Open downstairs door ✓"
-[54] data-a=nav data-p=/cleaning/robot "Open"
+[6] data-a=info data-e=climate.demo_living_room_thermostat "Living room"
+  tap 1: more-info climate.demo_living_room_thermostat
+  tap 2: more-info climate.demo_living_room_thermostat
+[7] drag data-e=climate.demo_living_room_thermostat ""
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":25}
+  tap 2: nothing
+[8] data-a=tstep data-e=climate.demo_living_room_thermostat data-d=-1 "−"
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":21.5}
+  tap 2: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":21}
+[9] data-a=tstep data-e=climate.demo_living_room_thermostat data-d=1 "+"
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":22.5}
+  tap 2: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":23}
+[10] data-a=info data-e=climate.demo_bedroom_thermostat "Bedroom"
+  tap 1: more-info climate.demo_bedroom_thermostat
+  tap 2: more-info climate.demo_bedroom_thermostat
+[11] drag data-e=climate.demo_bedroom_thermostat ""
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_bedroom_thermostat","temperature":25}
+  tap 2: nothing
+[12] data-a=tstep data-e=climate.demo_bedroom_thermostat data-d=-1 "−"
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_bedroom_thermostat","temperature":18.5}
+  tap 2: call climate.set_temperature {"entity_id":"climate.demo_bedroom_thermostat","temperature":18}
+[13] data-a=tstep data-e=climate.demo_bedroom_thermostat data-d=1 "+"
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_bedroom_thermostat","temperature":19.5}
+  tap 2: call climate.set_temperature {"entity_id":"climate.demo_bedroom_thermostat","temperature":20}
+[14] data-a=info data-e=climate.demo_office_thermostat "Office"
+  tap 1: more-info climate.demo_office_thermostat
+  tap 2: more-info climate.demo_office_thermostat
+[15] drag data-e=climate.demo_office_thermostat ""
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_office_thermostat","temperature":25}
+  tap 2: nothing
+[16] data-a=tstep data-e=climate.demo_office_thermostat data-d=-1 "−"
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_office_thermostat","temperature":18.5}
+  tap 2: call climate.set_temperature {"entity_id":"climate.demo_office_thermostat","temperature":18}
+[17] data-a=tstep data-e=climate.demo_office_thermostat data-d=1 "+"
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_office_thermostat","temperature":19.5}
+  tap 2: call climate.set_temperature {"entity_id":"climate.demo_office_thermostat","temperature":20}
+[18] data-a=info data-e=climate.demo_bathroom_thermostat "Bathroom"
+  tap 1: more-info climate.demo_bathroom_thermostat
+  tap 2: more-info climate.demo_bathroom_thermostat
+[19] drag data-e=climate.demo_bathroom_thermostat ""
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_bathroom_thermostat","temperature":25}
+  tap 2: nothing
+[20] data-a=tstep data-e=climate.demo_bathroom_thermostat data-d=-1 "−"
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_bathroom_thermostat","temperature":21.5}
+  tap 2: call climate.set_temperature {"entity_id":"climate.demo_bathroom_thermostat","temperature":21}
+[21] data-a=tstep data-e=climate.demo_bathroom_thermostat data-d=1 "+"
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_bathroom_thermostat","temperature":22.5}
+  tap 2: call climate.set_temperature {"entity_id":"climate.demo_bathroom_thermostat","temperature":23}
+[22] data-a=light data-e=light.demo_living_room "Living room 22.4°39%16/16 on"
+  tap 1: call light.toggle {"entity_id":"light.demo_living_room"}
+  tap 2: call light.toggle {"entity_id":"light.demo_living_room"}
+[23] data-a=light data-e=light.demo_kitchen "Kitchen 23.4°33%6/6 on"
+  tap 1: call light.toggle {"entity_id":"light.demo_kitchen"}
+  tap 2: call light.toggle {"entity_id":"light.demo_kitchen"}
+[24] data-a=light data-e=light.demo_bedroom "Bedroom 19.7°42%0/3 on"
+  tap 1: call light.toggle {"entity_id":"light.demo_bedroom"}
+  tap 2: call light.toggle {"entity_id":"light.demo_bedroom"}
+[25] data-a=light data-e=light.demo_office "Office 21.8°34%0/4 on"
+  tap 1: call light.toggle {"entity_id":"light.demo_office"}
+  tap 2: call light.toggle {"entity_id":"light.demo_office"}
+[26] data-a=light data-e=light.demo_bathroom "Bathroom 23.8°57%0/3 on"
+  tap 1: call light.toggle {"entity_id":"light.demo_bathroom"}
+  tap 2: call light.toggle {"entity_id":"light.demo_bathroom"}
+[27] data-a=light data-e=light.demo_entry "Entry 0/3 on"
+  tap 1: call light.toggle {"entity_id":"light.demo_entry"}
+  tap 2: call light.toggle {"entity_id":"light.demo_entry"}
+[28] data-a=info data-e=sensor.demo_washing_machine_operation_state "Off"
+  tap 1: more-info sensor.demo_washing_machine_operation_state
+  tap 2: more-info sensor.demo_washing_machine_operation_state
+[29] data-sel=select.demo_washing_machine_selected_program "Choose programAuto 30°CottonDark washDelicates / SilkDelicates / Silk (alt)Drum clean 70°Easy careEco 40-60MixRinseSensitiveShirts / BlousesSpin / DrainSportswearSteamSuper 15-45 minWaterproofWool"
+  tap 1: picked laundrycare_washer_program_wool_wool_wool; call select.select_option {"entity_id":"select.demo_washing_machine_selected_program","option":"laundrycare_washer_program_wool_wool_wool"}; button text "Auto 30°CottonDark washDelicates / SilkDelicates / Silk (alt)Drum clean 70°Easy careEco 40-60MixRinseSensitiveShirts / BlousesSpin / DrainSportswearSteamSuper 15-45 minWaterproofWool"
+  tap 2: picked laundrycare_washer_program_waterproofidos_waterproofidos_waterproofidos; call select.select_option {"entity_id":"select.demo_washing_machine_selected_program","option":"laundrycare_washer_program_waterproofidos_waterproofidos_waterproofidos"}
+[30] data-sel=select.demo_washing_machine_washing_temperature "Not used"
+  tap 1: no option to pick
+  tap 2: no option to pick
+[31] data-sel=select.demo_washing_machine_spin_speed "Not used"
+  tap 1: no option to pick
+  tap 2: no option to pick
+[32] data-a=wpower ""
+  tap 1: call switch.toggle {"entity_id":"switch.demo_washing_machine_power"}
+  tap 2: call switch.toggle {"entity_id":"switch.demo_washing_machine_power"}
+[33] data-a=wbtn data-e=button.demo_washing_machine_start ""
+  tap 1: call button.press {"entity_id":"button.demo_washing_machine_start"}
+  tap 2: call button.press {"entity_id":"button.demo_washing_machine_start"}
+[34] data-a=wbtn data-e=button.demo_washing_machine_pause ""
+  tap 1: call button.press {"entity_id":"button.demo_washing_machine_pause"}
+  tap 2: call button.press {"entity_id":"button.demo_washing_machine_pause"}
+[35] data-a=wabort ""
+  tap 1: button class "rb dis arm"
+  tap 2: call button.press {"entity_id":"button.demo_washing_machine_abort"}; button class "rb dis "
+[36] data-a=lock "UnlockedTap to lock"
+  tap 1: call lock.lock {"entity_id":"lock.demo_front"}; toast "Locking…"
+  tap 2: call lock.lock {"entity_id":"lock.demo_front"}; toast "Locking…"
+[37] data-a=info data-e=binary_sensor.demo_door_sensor_contact "ClosedFront door"
+  tap 1: more-info binary_sensor.demo_door_sensor_contact
+  tap 2: more-info binary_sensor.demo_door_sensor_contact
+[38] data-a=info data-e=binary_sensor.demo_smoke_detector_smoke "ClearSmoke"
+  tap 1: more-info binary_sensor.demo_smoke_detector_smoke
+  tap 2: more-info binary_sensor.demo_smoke_detector_smoke
+[39] data-a=info data-e=cover.demo_curtain "CurtainOpen"
+  tap 1: more-info cover.demo_curtain
+  tap 2: more-info cover.demo_curtain
+[40] data-a=cover data-e=cover.demo_curtain data-s=open_cover ""
+  tap 1: call cover.open_cover {"entity_id":"cover.demo_curtain"}
+  tap 2: call cover.open_cover {"entity_id":"cover.demo_curtain"}
+[41] data-a=cover data-e=cover.demo_curtain data-s=stop_cover ""
+  tap 1: call cover.stop_cover {"entity_id":"cover.demo_curtain"}
+  tap 2: call cover.stop_cover {"entity_id":"cover.demo_curtain"}
+[42] data-a=cover data-e=cover.demo_curtain data-s=close_cover ""
+  tap 1: call cover.close_cover {"entity_id":"cover.demo_curtain"}
+  tap 2: call cover.close_cover {"entity_id":"cover.demo_curtain"}
+[43] data-a=info data-e=cover.demo_curtain_2 "Curtain 2Open"
+  tap 1: more-info cover.demo_curtain_2
+  tap 2: more-info cover.demo_curtain_2
+[44] data-a=cover data-e=cover.demo_curtain_2 data-s=open_cover ""
+  tap 1: call cover.open_cover {"entity_id":"cover.demo_curtain_2"}
+  tap 2: call cover.open_cover {"entity_id":"cover.demo_curtain_2"}
+[45] data-a=cover data-e=cover.demo_curtain_2 data-s=stop_cover ""
+  tap 1: call cover.stop_cover {"entity_id":"cover.demo_curtain_2"}
+  tap 2: call cover.stop_cover {"entity_id":"cover.demo_curtain_2"}
+[46] data-a=cover data-e=cover.demo_curtain_2 data-s=close_cover ""
+  tap 1: call cover.close_cover {"entity_id":"cover.demo_curtain_2"}
+  tap 2: call cover.close_cover {"entity_id":"cover.demo_curtain_2"}
+[47] data-a=info data-e=sensor.demo_living_room_air_temperature "Living room 22.4°"
+  tap 1: more-info sensor.demo_living_room_air_temperature
+  tap 2: more-info sensor.demo_living_room_air_temperature
+[48] data-a=info data-e=sensor.demo_bedroom_air_temperature "Bedroom 19.7°"
+  tap 1: more-info sensor.demo_bedroom_air_temperature
+  tap 2: more-info sensor.demo_bedroom_air_temperature
+[49] data-a=info data-e=sensor.demo_kitchen_air_temperature "Kitchen 23.4°"
+  tap 1: more-info sensor.demo_kitchen_air_temperature
+  tap 2: more-info sensor.demo_kitchen_air_temperature
+[50] data-a=info data-e=sensor.demo_office_air_temperature "Office 21.8°"
+  tap 1: more-info sensor.demo_office_air_temperature
+  tap 2: more-info sensor.demo_office_air_temperature
+[51] data-a=info data-e=sensor.demo_bathroom_air_temperature "Bathroom 23.8°"
+  tap 1: more-info sensor.demo_bathroom_air_temperature
+  tap 2: more-info sensor.demo_bathroom_air_temperature
+[52] data-a=info data-e=sensor.demo_balcony_air_temperature "Outside 6.3°"
+  tap 1: more-info sensor.demo_balcony_air_temperature
+  tap 2: more-info sensor.demo_balcony_air_temperature
+[53] data-a=nav data-p=/cleaning/robot "Open"
   tap 1: navigate /cleaning/robot
   tap 2: navigate /cleaning/robot
-[55] data-a=info data-e=vacuum.demo_robot_robot_cleaner ""
+[54] data-a=info data-e=vacuum.demo_robot_robot_cleaner ""
   tap 1: more-info vacuum.demo_robot_robot_cleaner
   tap 2: more-info vacuum.demo_robot_robot_cleaner
-[56] data-a=info data-e=vacuum.demo_robot_robot_cleaner "Charged100% battery"
+[55] data-a=info data-e=vacuum.demo_robot_robot_cleaner "Charged100% battery"
   tap 1: more-info vacuum.demo_robot_robot_cleaner
   tap 2: more-info vacuum.demo_robot_robot_cleaner
-[57] data-a=vgo "Start cleanup"
+[56] data-a=vgo "Start cleanup"
   tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}
   tap 2: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}
-[58] data-pl=lib ""
+[57] data-pl=lib ""
   tap 1: music library open (1) for media_player.demo_lounge_audio
   tap 2: music library open (1) for media_player.demo_lounge_audio
-[59] data-pl=info "Last played · Lounge speakerPlay That Funky MusicWild Cherry · Wild Cherry"
+[58] data-pl=info "Last played · Lounge speakerPlay That Funky MusicWild Cherry · Wild Cherry"
   tap 1: more-info media_player.demo_lounge_audio
   tap 2: more-info media_player.demo_lounge_audio
-[60] data-pl=seek ""
+[59] data-pl=seek ""
   tap 1: nothing
   tap 2: nothing
-[61] data-pl=shuf ""
+[60] data-pl=shuf ""
   tap 1: call media_player.shuffle_set {"entity_id":"media_player.demo_lounge_audio","shuffle":false}
   tap 2: call media_player.shuffle_set {"entity_id":"media_player.demo_lounge_audio","shuffle":false}
-[62] data-pl=prev ""
+[61] data-pl=prev ""
   tap 1: call media_player.media_previous_track {"entity_id":"media_player.demo_lounge_audio"}
   tap 2: call media_player.media_previous_track {"entity_id":"media_player.demo_lounge_audio"}
-[63] data-pl=pp ""
+[62] data-pl=pp ""
   tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}
   tap 2: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}
-[64] data-pl=next ""
+[63] data-pl=next ""
   tap 1: call media_player.media_next_track {"entity_id":"media_player.demo_lounge_audio"}
   tap 2: call media_player.media_next_track {"entity_id":"media_player.demo_lounge_audio"}
-[65] data-pl=mute ""
+[64] data-pl=mute ""
   tap 1: call media_player.volume_mute {"entity_id":"media_player.demo_lounge_audio","is_volume_muted":true}
   tap 2: call media_player.volume_mute {"entity_id":"media_player.demo_lounge_audio","is_volume_muted":true}
-[66] input.pl-v ""
+[65] input.pl-v ""
   tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.demo_lounge_audio","volume_level":0.37}
   tap 2: slid to 37; call media_player.volume_set {"entity_id":"media_player.demo_lounge_audio","volume_level":0.37}
-[67] data-a=info data-e=weather.demo_forecast_home "6.3°Partly cloudy outsideWind 6 m/s · Humidity 42%"
+[66] data-a=info data-e=weather.demo_forecast_home "6.3°Partly cloudy outsideWind 6 m/s · Humidity 42%"
   tap 1: more-info weather.demo_forecast_home
   tap 2: more-info weather.demo_forecast_home

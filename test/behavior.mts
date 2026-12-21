@@ -71,6 +71,26 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
     },
   }],
   'living-room-panel': [{
+    name: 'media switches between Plex and music without interrupting either', scenario: 'music-playing',
+    async check(page) {
+      await page.evaluate(() => {
+        const { card, config } = window.testCard();
+        const h = card.hass;
+        card.setConfig({ ...config, plex:'media_player.demo_plex', tv:'media_player.demo_tv' });
+        card.hass = { ...h, states: { ...h.states,
+          'media_player.demo_plex': {state:'playing', attributes:{media_title:'Example'}},
+          'media_player.demo_tv': {state:'playing', attributes:{source:'Plex'}},
+        }};
+      });
+      assert.ok(await page.locator('.plex').isVisible());
+      await page.locator('[data-source=music]').click({timeout:2500});
+      assert.ok(await page.locator('.pl.page').isVisible());
+      await page.locator('[data-source=plex]').click({timeout:2500});
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+      await page.locator('.plex [data-a=playback]').click({timeout:2500});
+      assert.deepEqual(await page.evaluate(() => window.calls), ['media_player.media_pause {"entity_id":"media_player.demo_plex"}']);
+    },
+  }, {
     name: 'replacing the thermostat cancels queued taps', scenario: 'home-now',
     async check(page) {
       await page.evaluate(() => {
@@ -128,6 +148,21 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   }],
   'lights-panel': [
     {
+      name: 'room filters survive updates and never change a light', scenario: 'now',
+      async check(page) {
+        await page.locator('[data-filter="1"]').click();
+        await page.evaluate(() => {
+          const { card } = window.testCard();
+          card.hass = { ...card.hass, states: {} };
+        });
+        assert.equal(await page.locator('.room:visible').count(), 1);
+        assert.ok(await page.locator('#r-1').isVisible());
+        await page.locator('[data-filter=all]').click();
+        assert.ok(await page.locator('.room:visible').count() > 1);
+        assert.deepEqual(await page.evaluate(() => window.calls), []);
+      },
+    },
+    {
       name: 'a group membership change cancels an adjustment before release', scenario: 'now',
       async check(page) {
         await page.locator('.lt[data-e="light.demo_hallway"] [data-a=sheet]').click({ timeout: 2000 });
@@ -177,6 +212,15 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
     },
   ],
   'overview-panel': [
+    {
+      name: 'the three quick actions sit above room controls even on phones', scenario: 'now',
+      async check(page) {
+        await page.setViewportSize({width:360,height:740});
+        assert.deepEqual(await page.locator('#s-actions button').allTextContents(), ['Goodnight','All off','Open downstairs door']);
+        assert.ok((await page.locator('#s-actions').boundingBox())!.y < (await page.locator('#s-rooms').boundingBox())!.y);
+        assert.equal(await page.locator('[data-panel-link=map]').getAttribute('href'), '/demo-home/map');
+      },
+    },
     {
       name: 'a newer washer choice cancels the delayed retry', scenario: 'washer-ready',
       async check(page) {

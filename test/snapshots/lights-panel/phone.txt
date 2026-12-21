@@ -2,10 +2,23 @@
 # Phone (portrait).
 
 ## HTML
-<style>[styles.css.txt 071b1154]</style>
+<style>[styles.css.txt ac0c557e]</style>
 <div class="bg" style="background: linear-gradient(rgb(20, 27, 61), rgb(106, 58, 98));"></div>
 <div class="shade"></div>
 <div class="wrap">
+<div class="panel-links" role="navigation" aria-label="Panels">
+<a data-panel-link="map" href="/demo-home/map" aria-label="Home Map" title="Home Map">
+<ha-icon icon="mdi:floor-plan"></ha-icon><span>Home Map</span></a>
+<a data-panel-link="overview" href="/demo-home/overview" aria-label="Overview" title="Overview">
+<ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>Overview</span></a>
+<a data-panel-link="lights" href="/demo-home/lights" aria-label="Lights" title="Lights" aria-current="page">
+<ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights</span></a>
+<a data-panel-link="climate" href="/demo-home/climate" aria-label="Climate" title="Climate">
+<ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></a>
+<a data-panel-link="media" href="/demo-home/music" aria-label="Media" title="Media">
+<ha-icon icon="mdi:play-circle-outline"></ha-icon><span>Media</span></a>
+<a data-panel-link="wall" href="/demo-home/wall" aria-label="Wall" title="Wall">
+<ha-icon icon="mdi:tablet-dashboard"></ha-icon><span>Wall</span></a></div>
 <div class="head" id="s-head">
 <div>
 <div class="h1 name">Lights</div>
@@ -19,6 +32,14 @@
 <ha-icon icon="mdi:brightness-7"></ha-icon>Bright &amp; cool</button>
 <button class="chip" data-a="alloff">
 <ha-icon icon="mdi:power"></ha-icon>All lights off</button></div></div>
+<div class="filters" role="group" aria-label="Show lights by room">
+<button data-filter="all" aria-pressed="true">All rooms</button>
+<button data-filter="0" aria-pressed="false">Living room</button>
+<button data-filter="1" aria-pressed="false">Kitchen</button>
+<button data-filter="2" aria-pressed="false">Bedroom</button>
+<button data-filter="3" aria-pressed="false">Office</button>
+<button data-filter="4" aria-pressed="false">Bathroom</button>
+<button data-filter="5" aria-pressed="false">Entry</button></div>
 <div class="rooms" id="s-rooms">
 <div class="card room on" id="r-0" style="--g:rgb(255,182,74)">
 <div class="rh">

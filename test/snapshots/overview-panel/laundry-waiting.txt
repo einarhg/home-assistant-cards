@@ -2,10 +2,23 @@
 # Day: wash done, laundry waiting, washer still on.
 
 ## HTML
-<style>[styles.css.txt 2ed32fbd]</style>
+<style>[styles.css.txt 43462e4f]</style>
 <div class="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="wrap">
+<div class="panel-links" role="navigation" aria-label="Panels">
+<a data-panel-link="map" href="/demo-home/map" aria-label="Home Map" title="Home Map">
+<ha-icon icon="mdi:floor-plan"></ha-icon><span>Home Map</span></a>
+<a data-panel-link="overview" href="/demo-home/overview" aria-label="Overview" title="Overview" aria-current="page">
+<ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>Overview</span></a>
+<a data-panel-link="lights" href="/demo-home/lights" aria-label="Lights" title="Lights">
+<ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights</span></a>
+<a data-panel-link="climate" href="/demo-home/climate" aria-label="Climate" title="Climate">
+<ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></a>
+<a data-panel-link="media" href="/demo-home/music" aria-label="Media" title="Media">
+<ha-icon icon="mdi:play-circle-outline"></ha-icon><span>Media</span></a>
+<a data-panel-link="wall" href="/demo-home/wall" aria-label="Wall" title="Wall">
+<ha-icon icon="mdi:tablet-dashboard"></ha-icon><span>Wall</span></a></div>
 <div id="s-alert"></div>
 <div class="head" id="s-head">
 <div>
@@ -27,6 +40,16 @@
 <ha-icon icon="mdi:account"></ha-icon>Home</div>
 <div class="chip " data-a="guest">
 <ha-icon icon="mdi:account-group-outline"></ha-icon>Guest mode off</div></div></div>
+<div class="card" id="s-actions">
+<div class="ttl"><span>
+<ha-icon icon="mdi:gesture-tap-button"></ha-icon>Quick actions</span></div>
+<div class="grid2">
+<button class="abtn " style="--ac:#818cf8" data-a="script" data-e="script.demo_goodnight" data-n="Goodnight">
+<ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
+<button class="abtn " style="--ac:#f87171" data-a="script" data-e="script.demo_lights_out" data-n="All off">
+<ha-icon icon="mdi:power"></ha-icon>All off</button>
+<button class="abtn " style="--ac:#fbbf24" data-a="script" data-e="script.demo_open_downstairs_door" data-n="Open downstairs door">
+<ha-icon icon="mdi:door-open"></ha-icon>Open downstairs door</button></div></div>
 <div class="cols">
 <div class="col">
 <div class="card" id="s-climate">
@@ -307,18 +330,6 @@
 <div class="msg">No history yet</div>
 <div class="leg"><span data-a="info" data-e="sensor.demo_living_room_air_temperature" style="cursor:pointer"><i style="background:#fb923c"></i>Living room <b>22.4°</b></span><span data-a="info" data-e="sensor.demo_bedroom_air_temperature" style="cursor:pointer"><i style="background:#c084fc"></i>Bedroom <b>19.7°</b></span><span data-a="info" data-e="sensor.demo_kitchen_air_temperature" style="cursor:pointer"><i style="background:#4ade80"></i>Kitchen <b>23.4°</b></span><span data-a="info" data-e="sensor.demo_office_air_temperature" style="cursor:pointer"><i style="background:#facc15"></i>Office <b>21.8°</b></span><span data-a="info" data-e="sensor.demo_bathroom_air_temperature" style="cursor:pointer"><i style="background:#f472b6"></i>Bathroom <b>23.8°</b></span><span data-a="info" data-e="sensor.demo_balcony_air_temperature" style="cursor:pointer"><i style="background:#60a5fa"></i>Outside <b>6.3°</b></span></div></div></div>
 <div class="col">
-<div class="card" id="s-actions">
-<div class="ttl"><span>
-<ha-icon icon="mdi:gesture-tap-button"></ha-icon>Quick actions</span></div>
-<div class="grid2">
-<button class="abtn " style="--ac:#818cf8" data-a="script" data-e="script.demo_goodnight" data-n="Goodnight">
-<ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
-<button class="abtn " style="--ac:#c084fc" data-a="script" data-e="script.demo_goodnight_in_bed" data-n="Goodnight in bed">
-<ha-icon icon="mdi:bed"></ha-icon>Goodnight in bed</button>
-<button class="abtn " style="--ac:#f87171" data-a="script" data-e="script.demo_lights_out" data-n="All off">
-<ha-icon icon="mdi:power"></ha-icon>All off</button>
-<button class="abtn " style="--ac:#fbbf24" data-a="script" data-e="script.demo_open_downstairs_door" data-n="Open downstairs door">
-<ha-icon icon="mdi:door-open"></ha-icon>Open downstairs door</button></div></div>
 <div class="card" id="s-vacuum">
 <div class="ttl"><span>
 <ha-icon icon="mdi:robot-vacuum"></ha-icon>Robot vacuum</span>

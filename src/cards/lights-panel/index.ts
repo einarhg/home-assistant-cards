@@ -22,6 +22,8 @@ import { DEFAULTS } from './config.ts';
 import type { LightsConfig } from './config.ts';
 import { allLights, lightIds, members, roomItems, roomScenes, withGroups } from './model.ts';
 import type { LightItem } from './model.ts';
+import { esc } from '../../shared/text.ts';
+import { panelLinks, panelStyles } from '../../shared/panels.ts';
 import { CSS } from './styles.ts';
 import { headHtml, roomHtml, sheetHtml } from './view.ts';
 
@@ -96,7 +98,16 @@ class LightsPanel extends SectionCard<LightsConfig, LightsHass> {
   /** The page with empty parts, and the listeners for sliders, the effect list and holding a tile. */
   _build() {
     const root = this.shadowRoot;
-    root.innerHTML = `<style>${CSS}</style><div class="bg"></div><div class="shade"></div><div class="wrap"><div class="head" id="s-head"></div><div class="rooms" id="s-rooms">${this.config.rooms.map((r, i) => `<div class="card room" id="r-${i}"></div>`).join('')}</div></div><div id="s-sheet"></div><div class="toast"></div>`;
+    root.innerHTML = `<style>${CSS}${panelStyles}</style><div class="bg"></div><div class="shade"></div><div class="wrap">${panelLinks("lights")}<div class="head" id="s-head"></div><div class="filters" role="group" aria-label="Show lights by room"><button data-filter="all" aria-pressed="true">All rooms</button>${this.config.rooms.map((r,i) => `<button data-filter="${i}" aria-pressed="false">${esc(r.name)}</button>`).join('')}</div><div class="rooms" id="s-rooms">${this.config.rooms.map((r, i) => `<div class="card room" id="r-${i}"></div>`).join('')}</div></div><div id="s-sheet"></div><div class="toast"></div>`;
+    root.querySelector('.filters')?.addEventListener('click', ev => {
+      const button = ev.target;
+      if (!(button instanceof HTMLButtonElement)) return;
+      const filter = button.dataset.filter;
+      for (const b of root.querySelectorAll('[data-filter]')) b.setAttribute('aria-pressed', String(b === button));
+      const grid = root.getElementById('s-rooms')!;
+      grid.classList.toggle('focused', filter !== 'all');
+      for (const room of grid.children) room.toggleAttribute('hidden', filter !== 'all' && room.id !== 'r-' + filter);
+    });
     this._built = true;
     if (this._wired) return;
     this._wired = true;
@@ -277,7 +288,11 @@ class LightsPanel extends SectionCard<LightsConfig, LightsHass> {
       if (html === this._sigs[`r${i}`]) return;
       this._sigs[`r${i}`] = html;
       const el = root.getElementById(`r-${i}`);
-      if (el) el.outerHTML = html;
+      if (el) {
+        const hidden = el.hidden;
+        el.outerHTML = html;
+        if (hidden) root.getElementById(`r-${i}`)!.hidden = true;
+      }
     });
     const sheet = this._sheet ? sheetHtml(hass, this._sheet) : '';
     if (sheet !== this._sigs.sheet) {

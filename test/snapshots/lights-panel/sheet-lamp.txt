@@ -2,10 +2,23 @@
 # The adjust sheet for the floor lamp: brightness, warmth, colour, effect.
 
 ## HTML
-<style>[styles.css.txt 071b1154]</style>
+<style>[styles.css.txt ac0c557e]</style>
 <div class="bg" style="background: linear-gradient(rgb(20, 27, 61), rgb(106, 58, 98));"></div>
 <div class="shade"></div>
 <div class="wrap">
+<div class="panel-links" role="navigation" aria-label="Panels">
+<a data-panel-link="map" href="/demo-home/map" aria-label="Home Map" title="Home Map">
+<ha-icon icon="mdi:floor-plan"></ha-icon><span>Home Map</span></a>
+<a data-panel-link="overview" href="/demo-home/overview" aria-label="Overview" title="Overview">
+<ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>Overview</span></a>
+<a data-panel-link="lights" href="/demo-home/lights" aria-label="Lights" title="Lights" aria-current="page">
+<ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights</span></a>
+<a data-panel-link="climate" href="/demo-home/climate" aria-label="Climate" title="Climate">
+<ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></a>
+<a data-panel-link="media" href="/demo-home/music" aria-label="Media" title="Media">
+<ha-icon icon="mdi:play-circle-outline"></ha-icon><span>Media</span></a>
+<a data-panel-link="wall" href="/demo-home/wall" aria-label="Wall" title="Wall">
+<ha-icon icon="mdi:tablet-dashboard"></ha-icon><span>Wall</span></a></div>
 <div class="head" id="s-head">
 <div>
 <div class="h1 name">Lights</div>
@@ -19,6 +32,14 @@
 <ha-icon icon="mdi:brightness-7"></ha-icon>Bright &amp; cool</button>
 <button class="chip" data-a="alloff">
 <ha-icon icon="mdi:power"></ha-icon>All lights off</button></div></div>
+<div class="filters" role="group" aria-label="Show lights by room">
+<button data-filter="all" aria-pressed="true">All rooms</button>
+<button data-filter="0" aria-pressed="false">Living room</button>
+<button data-filter="1" aria-pressed="false">Kitchen</button>
+<button data-filter="2" aria-pressed="false">Bedroom</button>
+<button data-filter="3" aria-pressed="false">Office</button>
+<button data-filter="4" aria-pressed="false">Bathroom</button>
+<button data-filter="5" aria-pressed="false">Entry</button></div>
 <div class="rooms" id="s-rooms">
 <div class="card room on" id="r-0" style="--g:rgb(255,182,74)">
 <div class="rh">
@@ -358,48 +379,48 @@
 
 ## Buttons
 [0] data-a=close "Floor lamp27%Brightness27%Warmth2000K – 6535K2028KCandleWarmNeutralDaylightColourEffectNoneCandleFirePrismSparkleOpalGlisten"
-  tap 1: html ecd06939
+  tap 1: html ce4372a1
 [1] data-a=noop "Floor lamp27%Brightness27%Warmth2000K – 6535K2028KCandleWarmNeutralDaylightColourEffectNoneCandleFirePrismSparkleOpalGlisten"
-  tap 1: html 368425ff
+  tap 1: html b859e1d7
 [2] data-a=close ""
-  tap 1: html ecd06939
+  tap 1: html ce4372a1
 [3] data-a=lt data-e=light.demo_hue_color_lamp_3 ""
-  tap 1: call light.toggle {"entity_id":"light.demo_hue_color_lamp_3"}; html 368425ff
+  tap 1: call light.toggle {"entity_id":"light.demo_hue_color_lamp_3"}; html b859e1d7
 [4] data-a=info data-e=light.demo_hue_color_lamp_3 "Floor lamp27%"
-  tap 1: more-info light.demo_hue_color_lamp_3; html 368425ff
+  tap 1: more-info light.demo_hue_color_lamp_3; html b859e1d7
 [5] data-a=kel data-e=light.demo_hue_color_lamp_3 data-k=2200 "Candle"
-  tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","color_temp_kelvin":2200}; html 368425ff
+  tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","color_temp_kelvin":2200}; html b859e1d7
 [6] data-a=kel data-e=light.demo_hue_color_lamp_3 data-k=2700 "Warm"
-  tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","color_temp_kelvin":2700}; html 368425ff
+  tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","color_temp_kelvin":2700}; html b859e1d7
 [7] data-a=kel data-e=light.demo_hue_color_lamp_3 data-k=4000 "Neutral"
-  tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","color_temp_kelvin":4000}; html 368425ff
+  tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","color_temp_kelvin":4000}; html b859e1d7
 [8] data-a=kel data-e=light.demo_hue_color_lamp_3 data-k=6500 "Daylight"
-  tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","color_temp_kelvin":6500}; html 368425ff
+  tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","color_temp_kelvin":6500}; html b859e1d7
 [9] data-a=hs data-e=light.demo_hue_color_lamp_3 data-h=30 data-s=92 ""
-  tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","hs_color":[30,92]}; html 368425ff
+  tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","hs_color":[30,92]}; html b859e1d7
 [10] data-a=hs data-e=light.demo_hue_color_lamp_3 data-h=8 data-s=90 ""
-  tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","hs_color":[8,90]}; html 368425ff
+  tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","hs_color":[8,90]}; html b859e1d7
 [11] data-a=hs data-e=light.demo_hue_color_lamp_3 data-h=340 data-s=80 ""
-  tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","hs_color":[340,80]}; html 368425ff
+  tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","hs_color":[340,80]}; html b859e1d7
 [12] data-a=hs data-e=light.demo_hue_color_lamp_3 data-h=300 data-s=65 ""
-  tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","hs_color":[300,65]}; html 368425ff
+  tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","hs_color":[300,65]}; html b859e1d7
 [13] data-a=hs data-e=light.demo_hue_color_lamp_3 data-h=265 data-s=75 ""
-  tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","hs_color":[265,75]}; html 368425ff
+  tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","hs_color":[265,75]}; html b859e1d7
 [14] data-a=hs data-e=light.demo_hue_color_lamp_3 data-h=230 data-s=85 ""
-  tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","hs_color":[230,85]}; html 368425ff
+  tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","hs_color":[230,85]}; html b859e1d7
 [15] data-a=hs data-e=light.demo_hue_color_lamp_3 data-h=195 data-s=85 ""
-  tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","hs_color":[195,85]}; html 368425ff
+  tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","hs_color":[195,85]}; html b859e1d7
 [16] data-a=hs data-e=light.demo_hue_color_lamp_3 data-h=160 data-s=70 ""
-  tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","hs_color":[160,70]}; html 368425ff
+  tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","hs_color":[160,70]}; html b859e1d7
 [17] data-a=hs data-e=light.demo_hue_color_lamp_3 data-h=120 data-s=70 ""
-  tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","hs_color":[120,70]}; html 368425ff
+  tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","hs_color":[120,70]}; html b859e1d7
 [18] data-a=hs data-e=light.demo_hue_color_lamp_3 data-h=55 data-s=90 ""
-  tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","hs_color":[55,90]}; html 368425ff
+  tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","hs_color":[55,90]}; html b859e1d7
 [19] data-fx=light.demo_hue_color_lamp_3 "NoneCandleFirePrismSparkleOpalGlisten"
-  tap 1: picked glisten; call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","effect":"glisten"}; html 368425ff
+  tap 1: picked glisten; call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","effect":"glisten"}; html b859e1d7
 [20] slide data-e=light.demo_hue_color_lamp_3 data-lv=bri "Brightness27%"
-  tap 1: slid; call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","brightness_pct":67}; button text "Brightness67%"; html 932ff654
+  tap 1: slid; call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","brightness_pct":67}; button text "Brightness67%"; html 4a88e35c
 [21] slide data-e=light.demo_hue_color_lamp_3 data-hi=6535 data-lo=2000 data-lv=ctk data-step=50 "Warmth2000K – 6535K2028K"
-  tap 1: slid; call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","color_temp_kelvin":5050}; button text "Warmth2000K – 6535K5050K"; html 9602d798
+  tap 1: slid; call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","color_temp_kelvin":5050}; button text "Warmth2000K – 6535K5050K"; html 3c4063f0
 [22] slide data-e=light.demo_hue_color_lamp_3 data-hi=360 data-lo=0 data-lv=hue "Colour"
-  tap 1: slid; call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","hs_color":[241,100]}; html c67e45fc
+  tap 1: slid; call light.turn_on {"entity_id":"light.demo_hue_color_lamp_3","hs_color":[241,100]}; html a09b0164

@@ -2,11 +2,25 @@
 # Music page: speaker off and muted, no picture.
 
 ## HTML
-<style>[styles.css.txt 70d9b1b5]</style>
+<style>[styles.css.txt a76906bf]</style>
 <div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
 <div class="shade"></div>
+<div class="panel-links" role="navigation" aria-label="Panels">
+<a data-panel-link="map" href="/demo-home/map" aria-label="Home Map" title="Home Map">
+<ha-icon icon="mdi:floor-plan"></ha-icon><span>Home Map</span></a>
+<a data-panel-link="overview" href="/demo-home/overview" aria-label="Overview" title="Overview">
+<ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>Overview</span></a>
+<a data-panel-link="lights" href="/demo-home/lights" aria-label="Lights" title="Lights">
+<ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights</span></a>
+<a data-panel-link="climate" href="/demo-home/climate" aria-label="Climate" title="Climate">
+<ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></a>
+<a data-panel-link="media" href="/demo-home/music" aria-label="Media" title="Media" aria-current="page">
+<ha-icon icon="mdi:play-circle-outline"></ha-icon><span>Media</span></a>
+<a data-panel-link="wall" href="/demo-home/wall" aria-label="Wall" title="Wall">
+<ha-icon icon="mdi:tablet-dashboard"></ha-icon><span>Wall</span></a></div>
+<div class="media-head">
 <button class="rb back" data-act="nav" data-path="home" aria-label="Back">
-<ha-icon icon="mdi:arrow-left"></ha-icon></button>
+<ha-icon icon="mdi:arrow-left"></ha-icon></button><strong>Living room</strong></div>
 <div class="mroot mus">
 <div class="pl page" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
@@ -52,6 +66,6 @@
 
 ## Buttons
 [0] data-pl=info "Off · Lounge speakerNothing playingPick a playlist, station or album"
-  tap 1: more-info media_player.demo_lounge_audio; html 01685f98
+  tap 1: more-info media_player.demo_lounge_audio; html d7cef4bf
 [1] data-pl=lib "Choose music"
-  tap 1: html a17d25cd
+  tap 1: html 5f4b6aa4

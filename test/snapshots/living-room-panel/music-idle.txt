@@ -2,11 +2,25 @@
 # Music page: idle (the real state): the "Choose music" button shows.
 
 ## HTML
-<style>[styles.css.txt 70d9b1b5]</style>
+<style>[styles.css.txt a76906bf]</style>
 <div class="artbg" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test')"></div>
 <div class="shade"></div>
+<div class="panel-links" role="navigation" aria-label="Panels">
+<a data-panel-link="map" href="/demo-home/map" aria-label="Home Map" title="Home Map">
+<ha-icon icon="mdi:floor-plan"></ha-icon><span>Home Map</span></a>
+<a data-panel-link="overview" href="/demo-home/overview" aria-label="Overview" title="Overview">
+<ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>Overview</span></a>
+<a data-panel-link="lights" href="/demo-home/lights" aria-label="Lights" title="Lights">
+<ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights</span></a>
+<a data-panel-link="climate" href="/demo-home/climate" aria-label="Climate" title="Climate">
+<ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></a>
+<a data-panel-link="media" href="/demo-home/music" aria-label="Media" title="Media" aria-current="page">
+<ha-icon icon="mdi:play-circle-outline"></ha-icon><span>Media</span></a>
+<a data-panel-link="wall" href="/demo-home/wall" aria-label="Wall" title="Wall">
+<ha-icon icon="mdi:tablet-dashboard"></ha-icon><span>Wall</span></a></div>
+<div class="media-head">
 <button class="rb back" data-act="nav" data-path="home" aria-label="Back">
-<ha-icon icon="mdi:arrow-left"></ha-icon></button>
+<ha-icon icon="mdi:arrow-left"></ha-icon></button><strong>Living room</strong></div>
 <div class="mroot mus">
 <div class="pl page" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
@@ -53,4 +67,4 @@
 
 ## Buttons
 [0] data-pl=info "Last played · Lounge speakerPlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html 82621a61
+  tap 1: more-info media_player.demo_lounge_audio; html 0ecbba94

@@ -1,5 +1,6 @@
 // The two pages as HTML, from what model.js read. Taps are data-act attributes (index.js handles them).
 
+import { panelLinks } from '../../shared/panels.ts';
 import { toastCss } from '../../shared/styles.ts';
 import { dialSvg } from '../../shared/dial.ts';
 import { levelBarHtml } from '../../shared/level-bar.ts';
@@ -51,8 +52,9 @@ export function homeHtml(h: HomeModel, c: LivingConfig, css: string) {
   return [
     `<style>${css}${toastCss}</style>`,
     `<div class="bg" style="background:${h.background}"></div><div class="shade"></div><div class="glow" style="background:${glow}"></div>`,
+    panelLinks('wall'),
     '<div class="root">',
-    `<div class="head"><div><div class="h1 clk">${esc(h.clock.time)}</div><div class="h2 dt">${esc(h.clock.date)}</div></div><div class="chips">${h.chips.map(chip).join('')}</div></div>`,
+    `<div class="head"><div><div class="place">${esc(c.name)}</div><div class="h1 clk">${esc(h.clock.time)}</div><div class="h2 dt">${esc(h.clock.date)}</div></div><div class="chips">${h.chips.map(chip).join('')}</div></div>`,
     c.climate && `<div class="card therm"><div class="dial">${dialSvg(t, c.climate, true)}</div><div class="ctl"><button class="rb" data-act="minus" aria-label="Lower"><ha-icon icon="mdi:minus"></ha-icon></button><div class="modes">${modes}</div><button class="rb" data-act="plus" aria-label="Raise"><ha-icon icon="mdi:plus"></ha-icon></button></div></div>`,
     c.light && `<div class="card light" style="--g:${l.on ? l.color : '#8a94ad'}"><div class="lrow"><button class="bulbbtn" data-act="light" aria-label="Toggle light">${bulbSvg(l)}</button><div class="lt" data-act="more" data-ent="${esc(c.light)}"><div class="lname">${esc(l.name)}</div><div class="lpct" id="lpct">${l.offline ? 'Offline' : l.dimmable ? l.pct + '<small>%</small>' : l.on ? 'On' : 'Off'}</div></div></div>`,
     c.light && l.dimmable && levelBarHtml({ level: l.on ? l.pct : 0, rgb: l.rgb, on: l.on, icon: 'mdi:brightness-6', name: 'Brightness', value: l.on ? `${l.pct}%` : 'Off', attrs: 'id="lsl"' }),
@@ -70,12 +72,16 @@ export function homeHtml(h: HomeModel, c: LivingConfig, css: string) {
 }
 
 /** The music page: the shared player, big, over the cover art (or the sky), with a back button. */
-export function musicHtml(m: ReturnType<typeof readMusic>, css: string, player: string) {
+export function musicHtml(m: ReturnType<typeof readMusic>, css: string, player: string, name: string, hasPlex: boolean, showPlex: boolean) {
   return [
     `<style>${css}${toastCss}</style>`,
-    m.art ? `<div class="artbg" style="background-image:url('${esc(m.art)}')"></div>` : `<div class="bg" style="background:${m.background}"></div>`,
+    m.art && !showPlex ? `<div class="artbg" style="background-image:url('${esc(m.art)}')"></div>` : `<div class="bg" style="background:${m.background}"></div>`,
     '<div class="shade"></div>',
-    '<button class="rb back" data-act="nav" data-path="home" aria-label="Back"><ha-icon icon="mdi:arrow-left"></ha-icon></button>',
+    panelLinks('media'),
+    `<div class="media-head"><button class="rb back" data-act="nav" data-path="home" aria-label="Back"><ha-icon icon="mdi:arrow-left"></ha-icon></button>
+      <strong>${esc(name)}</strong>
+      ${hasPlex ? `<div class="sources"><button data-act="source" data-source="plex" aria-pressed="${showPlex}">Plex</button><button data-act="source" data-source="music" aria-pressed="${!showPlex}">Music</button></div>` : ''}
+    </div>`,
     `<div class="mroot mus">${player}</div>`,
     '<div class="toast"></div>',
     smokeHtml(m.smoke),

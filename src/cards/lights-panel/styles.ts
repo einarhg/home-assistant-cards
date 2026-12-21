@@ -62,4 +62,20 @@ export const CSS = [
   `.wb{display:flex;gap:${u(0.8)};margin-top:${u(1.2)}}`,
   `.wb button{flex:1;height:${u(5.4)};border-radius:${u(2.7)};font-size:${u(2)};font-weight:600;color:#111}`,
   `.selw{margin-top:${u(1)}}`,
+  `.filters{display:flex;flex-wrap:wrap;gap:7px}
+  .filters button{min-height:44px;padding:0 15px;background:#142442a6;border:1px solid #c2dfff26;border-radius:15px;font-size:15px}
+  .filters button[aria-pressed=true]{background:#7dd3fc;color:#062033;font-weight:600}
+  .filters button:hover{border-color:#7dd3fc}
+  .rooms{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+  .rooms.focused{grid-template-columns:minmax(0,960px);justify-content:center}
+  .rooms .room[hidden]{display:none}
+  .wrap .room.on{background:radial-gradient(ellipse at top left,color-mix(in srgb,var(--g) 16%,transparent),transparent 68%),#101d34dc;border-color:color-mix(in srgb,var(--g) 38%,transparent)}
+  .room .rh .rb,.room .pw,.room .scn .pill,.room .tb{min-width:44px;min-height:44px}
+  .room .rt b{font-size:20px}.room .rt span,.room .lp{font-size:13px}
+  .room .ln,.room .scn .pill{font-size:14px}
+  .room .lvb{--lvb-h:52px;border-radius:15px}
+  .room .lt{border-radius:15px;min-height:58px}
+  @container(max-width:620px){.filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.filters button{flex:none}
+  .head .chips{display:grid;grid-template-columns:1fr 1fr;width:100%}.wrap .head .chip{padding:7px;justify-content:center}}
+  `,
 ].join('');

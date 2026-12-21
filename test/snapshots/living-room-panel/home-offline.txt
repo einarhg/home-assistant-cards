@@ -2,13 +2,27 @@
 # Thermostat, light, speaker, weather and sensors unavailable; no history.
 
 ## HTML
-<style>[styles.css.txt 70d9b1b5]</style>
+<style>[styles.css.txt a76906bf]</style>
 <div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
 <div class="shade"></div>
 <div class="glow" style="background:none"></div>
+<div class="panel-links" role="navigation" aria-label="Panels">
+<a data-panel-link="map" href="/demo-home/map" aria-label="Home Map" title="Home Map">
+<ha-icon icon="mdi:floor-plan"></ha-icon><span>Home Map</span></a>
+<a data-panel-link="overview" href="/demo-home/overview" aria-label="Overview" title="Overview">
+<ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>Overview</span></a>
+<a data-panel-link="lights" href="/demo-home/lights" aria-label="Lights" title="Lights">
+<ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights</span></a>
+<a data-panel-link="climate" href="/demo-home/climate" aria-label="Climate" title="Climate">
+<ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></a>
+<a data-panel-link="media" href="/demo-home/music" aria-label="Media" title="Media">
+<ha-icon icon="mdi:play-circle-outline"></ha-icon><span>Media</span></a>
+<a data-panel-link="wall" href="/demo-home/wall" aria-label="Wall" title="Wall" aria-current="page">
+<ha-icon icon="mdi:tablet-dashboard"></ha-icon><span>Wall</span></a></div>
 <div class="root">
 <div class="head">
 <div>
+<div class="place">Living room</div>
 <div class="h1 clk">00:45</div>
 <div class="h2 dt">Thursday, December 17</div></div>
 <div class="chips">
@@ -79,10 +93,10 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Washer offline"
-  tap 1: more-info sensor.demo_washing_machine_operation_state; html c504367c
+  tap 1: more-info sensor.demo_washing_machine_operation_state; html 7d51089e
 [1] data-act=mode data-mode=auto ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"auto"}; html c504367c
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"auto"}; html 7d51089e
 [2] data-act=more data-ent=light.demo_living_room "Living roomOffline"
-  tap 1: more-info light.demo_living_room; html c504367c
+  tap 1: more-info light.demo_living_room; html 7d51089e
 [3] data-act=cleanup "Start cleanup–"
-  tap 1: call vacuum.start {} target {"area_id":"living_room"}; button text "Start cleanupStarting…"; html 11830c5f
+  tap 1: call vacuum.start {} target {"area_id":"living_room"}; button text "Start cleanupStarting…"; html 75e2ca81

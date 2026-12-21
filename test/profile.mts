@@ -175,6 +175,9 @@ try {
     }, { ws: { 'history/history_during_period': history } });
   });
   assert.equal(await page.locator('.plot circle').count(), 24);
+  await page.locator('.chart input').fill('10');
+  assert.equal(await page.locator('.reading strong').textContent(), '20.0°');
+  assert.match(await page.locator('.reading span').innerText(), /Hourly average/);
   for (const [metric, label] of [['valve','0%'], ['humidity','44%'], ['temp','20.4°']] as const) {
     await page.locator('[data-metric=' + metric + ']').click();
     assert.equal(await page.locator('.room b').textContent(), label);

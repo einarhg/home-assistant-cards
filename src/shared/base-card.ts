@@ -19,7 +19,7 @@
 // redraw only when their signature changes, not on every HA update.
 
 import { bindPressFeedback } from './press.ts';
-import { callService, stateObj } from './ha.ts';
+import { callService, navigate, stateObj } from './ha.ts';
 import type { HassServices, HassStates, ServiceData, ServiceTarget } from './ha.ts';
 import { esc } from './text.ts';
 import { toastCss } from './styles.ts';
@@ -59,6 +59,13 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
     this._sig = null;
     const selector = '[data-' + (this.constructor as typeof SectionCard).actionKey + ']';
     this.shadowRoot.addEventListener('click', (ev) => {
+      const link = ev.target instanceof Element ? ev.target.closest<HTMLAnchorElement>('a[data-panel-link]') : null;
+      if (link && ev instanceof MouseEvent && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.altKey) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        navigate(link.pathname + location.search);
+        return;
+      }
       const el = ev.target instanceof Element ? ev.target.closest(selector) : null;
       if (!(el instanceof HTMLElement || el instanceof SVGElement)) return;
       ev.stopPropagation();

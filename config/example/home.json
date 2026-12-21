@@ -16,6 +16,7 @@
   ],
   "vacuum_path": "/cleaning/robot",
   "panelPaths": {
+    "map": "/demo-home/map",
     "overview": "/demo-home/overview",
     "lights": "/demo-home/lights",
     "climate": "/demo-home/climate",
@@ -29,12 +30,6 @@
       "script": "script.demo_goodnight",
       "color": "#818cf8",
       "id": "goodnight"
-    },
-    {
-      "name": "Goodnight in bed",
-      "icon": "mdi:bed",
-      "script": "script.demo_goodnight_in_bed",
-      "color": "#c084fc"
     },
     {
       "name": "All off",

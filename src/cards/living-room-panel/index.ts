@@ -29,6 +29,7 @@ import { VacuumControl } from '../../shared/vacuum.ts';
 import { DEFAULTS } from './config.ts';
 import type { LivingConfig } from './config.ts';
 import { readHome, readMusic } from './model.ts';
+import { activePlex, controlPlex, plexHtml, tickPlex } from '../../shared/plex.ts';
 import { CSS } from './styles.ts';
 import { homeHtml, musicHtml } from './view.ts';
 
@@ -54,10 +55,18 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
   draggingDial: boolean | undefined;
   draggingLight: boolean | undefined;
   targets: ThermostatTargets;
+  private source: 'music' | 'plex' | null = null;
   pageModel?: ReturnType<typeof readHome> | ReturnType<typeof readMusic>;
 
   constructor() {
     super();
+    this.shadowRoot.addEventListener('click', event => {
+      const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('.plex [data-a]') : null;
+      const id = this.config.plex;
+      if (button?.dataset.a && id && this.config.page === 'music') {
+        void controlPlex(this, id, button.dataset.a, () => this._tickMusic());
+      }
+    });
     bindPlayer(this.shadowRoot, () => ({
       hass: this._hass,
       call: (domain: string, service: string, data: ServiceData) => this.call(domain, service, data),
@@ -73,6 +82,7 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
         }, { inline: true });
       },
     }));
+    this.source = null;
     this._hist = null; // humidity over 24 h
     this._histAt = 0;
     this.targets = new ThermostatTargets(this);
@@ -137,7 +147,7 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
     const c = this.config;
     if (c.page === 'music') {
       this.pageModel = readMusic(hass, c);
-      return JSON.stringify(['music', this.pageModel, playerSignature(hass, c.player)]);
+      return JSON.stringify(['music', this.pageModel, playerSignature(hass, c.player), this.sigOf(hass, [c.plex, c.tv]), this.source]);
     }
     this.pageModel = readHome(hass, c, c.climate ? this.targets.get(c.climate) : null, this._hist, this.vacuumControl.busy);
     const { clock, ...home } = this.pageModel;
@@ -161,6 +171,10 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
   override onAction(d: DOMStringMap) {
     const c = this.config;
     switch (d.act) {
+      case 'source':
+        this.source = d.source === 'plex' ? 'plex' : 'music';
+        this.redraw();
+        break;
       case 'plus':
       case 'minus':
         if (c.climate) this.targets.step(c.climate, d.act === 'plus' ? 1 : -1);
@@ -259,6 +273,7 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
 
   _tickMusic() {
     tickPlayers(this.shadowRoot, this._hass);
+    tickPlex(this.shadowRoot, this._hass, this.config.plex);
   }
 
   /** Humidity over the last 24 h from HA's history, as 48 half-hour averages. */
@@ -300,9 +315,13 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
   override render() {
     const model = this.pageModel;
     if (!model) return;
-    this.shadowRoot.innerHTML = 'art' in model
-      ? musicHtml(model, CSS, playerHtml(this._hass, this.config.player, { page: true, power: true }))
-      : homeHtml(model, this.config, CSS);
+    if ('art' in model) {
+      const c = this.config;
+      const plex = activePlex(this._hass, c.plex, c.tv);
+      const showPlex = !!plex && this.source !== 'music';
+      const player = showPlex ? plexHtml(this._hass, plex) : playerHtml(this._hass, c.player, { page: true, power: true });
+      this.shadowRoot.innerHTML = musicHtml(model, CSS, player, c.name, !!plex, showPlex);
+    } else this.shadowRoot.innerHTML = homeHtml(model, this.config, CSS);
     this._bind();
     this._tick();
   }

@@ -92,7 +92,7 @@ ${laundryCss}  .lockb{display:flex;align-items:center;gap:${u(1.8)};width:100%;p
   @media (max-width:980px),(orientation:portrait){
     ${portraitUnitCss}
     .cols{display:flex;flex-direction:column;align-items:stretch}.col,.pair{display:contents}
-    #s-climate{order:1}#s-actions{order:2}#s-rooms{order:3}#s-vacuum{order:4}#s-music{order:5}#s-laundry{order:6}#s-security{order:7}#s-weather{order:8}#s-health{order:9}#s-history{order:10}
+    #s-climate{order:1}#s-rooms{order:3}#s-vacuum{order:4}#s-music{order:5}#s-laundry{order:6}#s-security{order:7}#s-weather{order:8}#s-health{order:9}#s-history{order:10}
     .hsep,.sum{display:none}.head .chips{justify-content:flex-start;margin-left:0}
   }
   @media (max-width:640px){.dials{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -120,4 +120,27 @@ export const styles =
   layout +
   climateRooms +
   vacuumMusic +
-  sections;
+  sections + `
+    #s-actions{padding:0;border:0;background:none;box-shadow:none}
+    #s-actions .ttl{display:none}
+    #s-actions .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px}
+    #s-actions .abtn{flex-direction:row;align-items:center;justify-content:center;gap:10px;height:auto;min-height:60px;
+      padding:10px 14px;font-size:16px;border-radius:17px;background:color-mix(in srgb,var(--ac) 13%,#101d35);
+      border:1px solid color-mix(in srgb,var(--ac) 30%,transparent)}
+    #s-actions .abtn ha-icon{color:var(--ac);--mdc-icon-size:24px}
+    #s-actions .abtn:hover{filter:brightness(1.24)}
+    #s-actions .abtn.run{border-color:var(--ac)}
+    .wrap .ttl{font-size:clamp(16px,1.7vw,21px);font-weight:550;letter-spacing:-.02em}
+    .wrap .rt{border-radius:16px}
+    .wrap .rm,.wrap .dc small{font-size:13px}
+    @container(max-width:880px){
+      .cols{display:flex;flex-direction:column;align-items:stretch}.col,.pair{display:contents}
+      #s-actions .abtn{font-size:14px;flex-direction:column;gap:5px;min-height:76px;padding:8px 3px}
+      #s-actions .grid2{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+      #s-actions .abtn{white-space:normal;overflow-wrap:anywhere}
+      .wrap .head .h1{font-size:46px}
+      .wrap .head .chips{gap:6px}
+      .wrap .head .chip{font-size:13px;padding:6px 10px}
+    }
+    @container(max-width:540px){.wrap .dials{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  `;

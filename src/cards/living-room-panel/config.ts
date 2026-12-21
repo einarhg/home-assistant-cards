@@ -31,6 +31,8 @@ export const DEFAULTS = {
   outside_temp: OUTSIDE_TEMP,
   sun: SUN,
   player: SPEAKER,
+  plex: home.plex,
+  tv: devices.tv?.[0],
   washer: WASHER.op,
   laundry: LAUNDRY_WAITING,
   washer_remaining: WASHER.remaining,

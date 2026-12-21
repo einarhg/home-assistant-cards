@@ -1,5 +1,12 @@
 # Home Assistant custom cards
 
+The panel selector connects Home Map, Overview, Lights, Climate, Media and Wall.
+Overview keeps quick actions above the room controls. Lights can show all rooms or
+filter to one without changing any device. In Climate, select a room to inspect hourly
+averages and adjust the target. Tap the selected room again for thermostat details.
+Media offers the music player and switches to Plex when the configured TV is playing
+or paused on Plex. Switching between players leaves playback alone. Wall combines
+the clock, lighting, thermostat, humidity and household controls.
 Five dashboard panels and eight standalone cards share one profile for your floor plan,
 rooms and devices.
 

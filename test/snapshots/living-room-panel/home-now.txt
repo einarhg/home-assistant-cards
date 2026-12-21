@@ -2,13 +2,27 @@
 # Real states just after midnight: heating, lights on, door unlocked, washer off, music idle. Humidity history loaded.
 
 ## HTML
-<style>[styles.css.txt 70d9b1b5]</style>
+<style>[styles.css.txt a76906bf]</style>
 <div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
 <div class="shade"></div>
 <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,182,74,.26),rgba(0,0,0,0) 62%)"></div>
+<div class="panel-links" role="navigation" aria-label="Panels">
+<a data-panel-link="map" href="/demo-home/map" aria-label="Home Map" title="Home Map">
+<ha-icon icon="mdi:floor-plan"></ha-icon><span>Home Map</span></a>
+<a data-panel-link="overview" href="/demo-home/overview" aria-label="Overview" title="Overview">
+<ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>Overview</span></a>
+<a data-panel-link="lights" href="/demo-home/lights" aria-label="Lights" title="Lights">
+<ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights</span></a>
+<a data-panel-link="climate" href="/demo-home/climate" aria-label="Climate" title="Climate">
+<ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></a>
+<a data-panel-link="media" href="/demo-home/music" aria-label="Media" title="Media">
+<ha-icon icon="mdi:play-circle-outline"></ha-icon><span>Media</span></a>
+<a data-panel-link="wall" href="/demo-home/wall" aria-label="Wall" title="Wall" aria-current="page">
+<ha-icon icon="mdi:tablet-dashboard"></ha-icon><span>Wall</span></a></div>
 <div class="root">
 <div class="head">
 <div>
+<div class="place">Living room</div>
 <div class="h1 clk">00:45</div>
 <div class="h2 dt">Thursday, December 17</div></div>
 <div class="chips">
@@ -89,32 +103,32 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Washer off"
-  tap 1: more-info sensor.demo_washing_machine_operation_state; html 9d141cbe
+  tap 1: more-info sensor.demo_washing_machine_operation_state; html 161151f8
 [1] data-act=lock "Tap to lock"
-  tap 1: call lock.lock {"entity_id":"lock.demo_front"}; html 9d141cbe
+  tap 1: call lock.lock {"entity_id":"lock.demo_front"}; html 161151f8
 [2] data-act=nav data-path=music "Music"
-  tap 1: navigate /harness.html/music; html 9d141cbe
+  tap 1: navigate /harness.html/music; html 161151f8
 [3] drag data-e=climate.demo_living_room_thermostat ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":25}; html 8785e368
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":25}; html 8a549736
 [4] data-act=minus ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":21.5}; html dd2a4e8b
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":21.5}; html 96df8a29
 [5] data-act=mode data-mode=heat ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"heat"}; html 9d141cbe
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"heat"}; html 161151f8
 [6] data-act=mode data-mode=off ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"off"}; html 9d141cbe
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"off"}; html 161151f8
 [7] data-act=plus ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":22.5}; html a9ac5529
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":22.5}; html 12dae4ab
 [8] data-act=light ""
-  tap 1: call light.toggle {"entity_id":"light.demo_living_room"}; html 9d141cbe
+  tap 1: call light.toggle {"entity_id":"light.demo_living_room"}; html 161151f8
 [9] data-act=more data-ent=light.demo_living_room "Living room50%"
-  tap 1: more-info light.demo_living_room; html 9d141cbe
+  tap 1: more-info light.demo_living_room; html 161151f8
 [10] data-act=scene data-ent=scene.demo_living_room_chill_2 "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_chill_2"}; html 9d141cbe
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_chill_2"}; html 161151f8
 [11] data-act=scene data-ent=scene.demo_living_room_energize "Energize"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_energize"}; html 9d141cbe
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_energize"}; html 161151f8
 [12] data-act=cleanup "Start cleanupCharged"
-  tap 1: call vacuum.start {} target {"area_id":"living_room"}; button text "Start cleanupStarting…"; html cd545490
+  tap 1: call vacuum.start {} target {"area_id":"living_room"}; button text "Start cleanupStarting…"; html 794322f2
 [13] data-act=goodnight "Goodnight"
-  tap 1: call script.turn_on {"entity_id":"script.demo_goodnight"}; html 9d141cbe
+  tap 1: call script.turn_on {"entity_id":"script.demo_goodnight"}; html 161151f8
 [14] slide div.lvb.on "Brightness50%"
-  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Brightness67%"; html 9b372f2b
+  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Brightness67%"; html 62bdc1b1
