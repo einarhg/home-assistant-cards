@@ -2,7 +2,7 @@
 # Music popup (hold the speaker) while music plays: speakers, controls, the library button.
 
 ## HTML
-<style>[styles.css.txt ee3164d7]</style>
+<style>[styles.css.txt 6f7c3fb9]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -113,7 +113,7 @@
 <path class="bulbs on" id="st8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.55);"></path>
 <path class="bulbh" id="sh8-1" d="M330 815H1210V890H330" style="display: none;"></path>
 <path class="bulbs" id="st8-1" d="M330 815H1210V890H330" style="display: none;"></path>
-<path class="vtrail" id="vtrail" d="M196 393L153 605L439 546L487 449L571 496L537 686L663 741L638 617L616 577" style="transition: none; opacity: 1;"></path></g>
+<path class="vtrail" id="vtrail" d="M196 393L153 605M439 546L487 449L571 496L537 686M663 741L638 617M616 577" style="transition: none; opacity: 1;"></path></g>
 <g pointer-events="none">
 <g class="wsh">
 <path d="M40 780V40H370 M450 40H1240V780" stroke-width="21" transform="translate(0 2)" opacity=".5"></path>
@@ -358,8 +358,8 @@
 <ellipse cx="39.5" cy="64.4" rx="8" ry="5" transform="rotate(256 39.5 64.4)" fill="#8be0a4" opacity=".9"></ellipse>
 <ellipse cx="54.0" cy="59.6" rx="8" ry="5" transform="rotate(328 54.0 59.6)" fill="#c28bf2" opacity=".9"></ellipse></g></svg></div>
 <div class="bd act" id="b-vac" data-more="vacuum.demo_robot_robot_cleaner" style="left:27.344%;top:24.896%">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl" id="b-vac-l">Vacuuming + mopping</span></div>
-<div class="vdot on hd" id="vdot" style="left: 48.102%; top: 60.083%; --h: -29deg;"><i class="nose"></i>
+<ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span class="lbl" id="b-vac-l">Vacuuming + mopping</span></div>
+<div class="vdot on" id="vdot" style="left: 48.102%; top: 60.083%;"><i class="nose"></i>
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></div>
 <div class="bd hot" id="b-tub" data-more="switch.demo_hot_tub" style="left:80.000%;top:90.104%">
 <ha-icon icon="mdi:hot-tub"></ha-icon></div>
@@ -569,16 +569,16 @@
 
 ## Buttons
 [0] div.ov.wpop.open "Now playing · Living RoomPlay That Funky MusicWild Cherry · Wild Cherry2:10-2:50Lounge speakerDemo speaker[LG] webOS TV OLED77B46LA"
-  tap 1: button class "ov wpop"; html c728bbac
+  tap 1: button class "ov wpop"; html 7080016b
 [1] data-mu=close ""
-  tap 1: html c728bbac
+  tap 1: html 7080016b
 [2] data-pl=mute ""
-  tap 1: call media_player.volume_mute {"entity_id":"media_player.demo_lounge_audio","is_volume_muted":true}; html 1fea6e72
+  tap 1: call media_player.volume_mute {"entity_id":"media_player.demo_lounge_audio","is_volume_muted":true}; html 0ea30e73
 [3] input.pl-v ""
-  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.demo_lounge_audio","volume_level":0.37}; html 9afcce4a
+  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.demo_lounge_audio","volume_level":0.37}; html e83e85dd
 [4] data-ent=media_player.demo_lounge_audio data-mu=spk "Lounge speaker"
-  tap 1: html 1fea6e72
+  tap 1: html 0ea30e73
 [5] data-ent=media_player.demo_speaker_2 data-mu=spk "Demo speaker"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_speaker_2","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to Demo speaker"; button class "pill sm pend"; html b6b072eb
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_speaker_2","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to Demo speaker"; button class "pill sm pend"; html 2ee3df0e
 [6] data-ent=media_player.demo_second_tv data-mu=spk "[LG] webOS TV OLED77B46LA"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_second_tv","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to [LG] webOS TV OLED77B46LA"; button class "pill sm pend"; html 0058663d
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_second_tv","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to [LG] webOS TV OLED77B46LA"; button class "pill sm pend"; html 8774a53e

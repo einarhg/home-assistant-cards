@@ -97,6 +97,14 @@ function hitBesides(list: Segment[], px: number, py: number, qx: number, qy: num
   return false;
 }
 
+const walls = segments(OUTER, 5).concat(segments(INNER, 5));
+const windows = segments(WINDOWS, 0);
+
+/** A gap in the sampled vacuum route mustn't draw a shortcut through a wall or window. */
+export function crossesWall(p: Point, q: Point) {
+  return hitBefore(walls, ...p, ...q, 1) || hitBefore(windows, ...p, ...q, 1);
+}
+
 /** How much light gets from p to q: 0 through a wall, halved by each window. */
 function through(g: Pick<LightGrid, 'walls' | 'windows'>, px: number, py: number, qx: number, qy: number) {
   for (const s of g.walls) if (cross(px, py, qx, qy, s) >= 0) return 0;
@@ -159,7 +167,7 @@ export function lightGrid(rooms: readonly GridRoom[]): LightGrid {
   const cached = grids.get(rooms);
   if (cached) return cached;
   const g: LightGrid = {
-    rooms, walls: segments(OUTER, 5).concat(segments(INNER, 5)), windows: segments(WINDOWS, 0), lamps: new Map(),
+    rooms, walls, windows, lamps: new Map(),
     room: new Int16Array(N).fill(-1), pass: new Float32Array(N * 4), openings: [],
     outdoor: Uint8Array.from(rooms, (r) => (r.outdoor ? 1 : 0)),
     dark: Uint8Array.from(rooms, (r) => (r.no_daylight ? 1 : 0)),

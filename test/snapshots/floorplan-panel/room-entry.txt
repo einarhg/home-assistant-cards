@@ -2,7 +2,7 @@
 # Entry sheet in the evening: door open, light on, motion.
 
 ## HTML
-<style>[styles.css.txt ee3164d7]</style>
+<style>[styles.css.txt 6f7c3fb9]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>

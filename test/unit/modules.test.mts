@@ -3,7 +3,8 @@ import test from 'node:test';
 import { DEFAULTS } from '../../src/cards/floorplan-panel/config.ts';
 import { PlanModel } from '../../src/cards/floorplan-panel/model.ts';
 import { roomLabel } from '../../src/cards/floorplan-panel/layers.ts';
-import { RobotPart } from '../../src/cards/floorplan-panel/robot-part.ts';
+import { RobotPart, route } from '../../src/cards/floorplan-panel/robot-part.ts';
+import { readPosition } from '../../src/cards/floorplan-panel/vacuum.ts';
 import { roomItems, roomScenes } from '../../src/cards/lights-panel/model.ts';
 import { HistoryRequest } from '../../src/shared/history.ts';
 import { ForecastFeed } from '../../src/shared/weather.ts';
@@ -132,6 +133,26 @@ test('a replaced forecast subscription ignores late events and releases late han
   assert.deepEqual(stopped, ['a', 'b']);
 });
 
+test('vacuum coordinates accept local MIoT and map history without coercing missing data to zero', () => {
+  assert.deepEqual(readPosition('{"position":{"x":0,"y":-5,"yaw":1571}}'), { x: 0, y: -5, yaw: 1571 });
+  assert.deepEqual(readPosition('{"x":"20","y":0}'), { x: 20, y: 0, yaw: NaN });
+  assert.deepEqual(readPosition('live', { x: 5, y: 0 }), { x: 5, y: 0, yaw: NaN });
+  for (const state of ['unknown', 'unavailable', 'bad', 'null', '{"x":null,"y":1}', '{"position":{"x":0,"y":""}}']) {
+    assert.equal(readPosition(state), null);
+  }
+  assert.equal(readPosition('unavailable', { x: 5, y: 0 }), null);
+});
+
+test('vacuum trail breaks at walls, position gaps and dock visits, and resets after a long charge', () => {
+  const track: Parameters<typeof route>[0] = [
+    [1000, [300, 400]], [3000, [320, 400]], [5000, [350, 400]], // wall at x=330
+    [45000, [420, 400]], [47000, [430, 400]], [49000, null], [55000, [460, 400]],
+  ];
+  assert.deepEqual(route(track), { d: 'M300 400L320 400M350 400M420 400L430 400M460 400', docked: 0, direction: null });
+  track.push([57000, null], [980000, [450, 400]], [982000, [440, 400]]);
+  assert.deepEqual(route(track), { d: 'M450 400L440 400', docked: 0, direction: [-10, 0] });
+});
+
 test('vacuum samples survive a pending track fetch without requesting history per move', async () => {
   let calls = 0;
   const deferred = Promise.withResolvers();
@@ -147,9 +168,11 @@ test('vacuum samples survive a pending track fetch without requesting history pe
   for (const x of [1, 2]) {
     robot.loadTrack({ state: 'position', last_updated: new Date(Date.now() - 10000 + x).toISOString(), attributes: { x, y: 10 } }, 0, 0, [x, 10]);
   }
-  deferred.resolve({});
+  deferred.resolve({ [DEFAULTS.vacuum_pos!]: [
+    { s: '{"position":{"x":-2000,"y":-1000}}', lu: (Date.now() - 20_000) / 1000 },
+  ] });
   await deferred.promise;
   assert.equal(calls, 1);
-  assert.deepEqual(robot.track.map(([, pt]) => pt), [[1, 10], [2, 10]]);
+  assert.deepEqual(robot.track.map(([, pt]) => pt), [[450, 500], [1, 10], [2, 10]]);
   assert.deepEqual(drawn, [2, 10]);
 });

@@ -104,6 +104,12 @@ when any sensor detects someone and **Clear** when all report clear. Rooms witho
 sensor show just their name. **Unknown** means a reading is missing.
 Switching views leaves devices alone. Tap rooms for controls in any view.
 
+In Lighting, the vacuum marker follows the latest position. Its arrow shows
+the reported heading or the direction of travel when no heading is available.
+The dotted trail breaks at walls, dock stops and gaps of 30 seconds or more.
+During a job, **Last seen** marks a position unchanged for at least 30 seconds.
+The room highlight clears until a fresh reading arrives.
+
 On compact phones, tap a room to adjust its lights.
 Lighting keeps showing the light glow. Individual fixture buttons remain available below the plan.
 Unfolded screens (600–939 CSS pixels wide, at least 560 high and at most 1.5 times as tall as wide)

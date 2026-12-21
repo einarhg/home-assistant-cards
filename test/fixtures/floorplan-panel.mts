@@ -267,10 +267,10 @@ const hass = (start: number, hours?: ReturnType<typeof hourly> | null, more: Rec
 // --- Afternoon: everything busy -------------------------------------------------------------
 const DAY = Date.parse('2026-12-17T13:20:00Z');
 const dayClimate = (st: TestState, more: Record<string, unknown> = {}) => attrs({ specific_states: { ...specificStates(st), last_temperature_datetime: ago(15, DAY) }, ...more })(st);
-/** The vacuum's track over the last 40 minutes as HA's history gives it (position sensor, minimal response). */
+/** Map extractor samples every ten seconds (HA history, minimal response). */
 const TRACK = [
   [612, 15], [613, 15], [-928, 1537], [-3045, 1972], [-2456, -893], [-1486, -1371], [-1958, -2214], [-3860, -1874], [-4412, -3132], [-3173, -2879],
-].map(([x, y], i) => ({ s: JSON.stringify({ x, y, a: 90 }), lu: (DAY - (40 - i * 4) * 6e4) / 1e3 }));
+].map(([x, y], i) => ({ s: JSON.stringify({ x, y, a: 90 }), lu: DAY / 1e3 - (11 - i) * 10 }));
 const dayBusy = states({
   'sun.sun': attrs({ elevation: 2.6, azimuth: 181.2 }),
   'weather.demo_forecast_home': turn('sunny', { temperature: 1.4, humidity: 71, wind_speed: 3.2 }),
@@ -278,7 +278,7 @@ const dayBusy = states({
   [`vacuum.${V}robot_cleaner`]: turn('cleaning', { 'vacuum.sweep_mop_type': 3 }),
   [`sensor.${V}status`]: s('sweeping'),
   [`sensor.${V}battery_level`]: s('64.0', { unit_of_measurement: '%' }),
-  [POS]: at(-2768, -2657, ago(1, DAY)),
+  [POS]: at(-2768, -2657, iso(DAY - 10_000)),
   [`sensor.${W}operation_state`]: s('run', { friendly_name: 'Siemens Washer Operation State' }, { last_changed: ago(50, DAY) }),
   [`sensor.${W}remaining_program_time`]: s('0.75', { unit_of_measurement: 'h', device_class: 'duration' }),
   'sensor.demo_hot_tub_power': s('1500', { unit_of_measurement: 'W' }),

@@ -87,6 +87,14 @@ Each curtain is `[x, y, dx, dy]` in device order. `precipitation` is `[left, top
 The optional vacuum transform `[a,b,c,d,e,f]` maps `(x, y)` to `(ax + by + c, dx + ey + f)`.
 `dock` is in plan coordinates and `dockRadius` is in robot coordinates.
 
+Set `devices.json`'s `vacuum.position` to a position sensor. Home Map accepts
+`x` and `y` attributes, a JSON state with those fields, or Xiaomi MIoT's
+`{"position":{"x":250,"y":-400,"yaw":1571}}` format. The optional `yaw` is in
+milliradians. Use the same coordinate system for the charger and the robot.
+The card follows Home Assistant updates immediately. To get faster local
+readings, expose `vacuum_position` as a separate sensor in the integration
+and set its polling interval there. The Vacuum panel's map image is independent.
+
 ### SVG layers
 
 For layered SVG, start each outer `<g data-layer="…">` on a separate line. Available layers are

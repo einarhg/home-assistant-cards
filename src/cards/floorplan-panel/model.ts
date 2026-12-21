@@ -14,6 +14,7 @@ import { DOWNSTAIRS, HOT_TUB_POWER, VACUUM_ROOM } from './config.ts';
 import type { MapConfig, MapFixture, MapRoom } from './config.ts';
 import { fixtureState } from './light.ts';
 import { VIEW } from './geometry.ts';
+import { positionDelayed } from './vacuum.ts';
 
 export interface MapHass extends PlayerHass, HassServices, HassWebSocket, ForecastHass {
   locale?: { language?: string };
@@ -63,7 +64,7 @@ export class PlanModel {
     const prefix = room == null ? undefined : c.rooms[room]?.scenes;
     if (prefix) for (const id of Object.keys(hass?.states ?? {})) if (id.startsWith(`scene.${prefix}_`)) ids.add(id);
     return JSON.stringify([
-      room, this.portrait, outsideReading(hass, c), this.washerText(),
+      room, this.portrait, outsideReading(hass, c), this.washerText(), positionDelayed(hass, c),
       c.rooms.filter((r) => r.outdoor).map((r) => this.roomTemp(r)),
       speakers.map((id) => playerSignature(hass, id)),
       Array.from(ids, (id) => {

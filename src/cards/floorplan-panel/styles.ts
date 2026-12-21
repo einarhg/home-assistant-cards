@@ -279,9 +279,12 @@ export const CSS = [
   // Vacuum trail and dot, header buttons, TV, speaker, snow and rain
   '.vtrail{fill:none;stroke:rgba(120,210,255,.6);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 7}',
   '.floor.vac{fill:rgba(110,200,255,.13)}',
-  '.vdot{width:calc(var(--k)*28px);height:calc(var(--k)*28px);border-radius:50%;background:rgba(120,205,255,.92);color:#062033;display:flex;align-items:center;justify-content:center;box-shadow:0 0 calc(var(--k)*16px) rgba(110,200,255,.85);opacity:0;transition:left 3s linear,top 3s linear,opacity .6s}',
+  // Keep the marker on the latest sample, even on the first fix or after a gap.
+  `.vdot{width:max(22px,${k(28)});aspect-ratio:1;border-radius:50%;background:#78cdff;color:#062033;display:grid;place-items:center;box-shadow:0 0 0 1px #062033,0 0 ${k(16)} #6ec8ffcc;opacity:0}`,
   '.vdot.on{opacity:1}',
-  '.vdot ha-icon{--mdc-icon-size:calc(var(--k)*17px)}',
+  `.vdot ha-icon{--mdc-icon-size:max(14px,${k(17)})}`,
+  '.vdot.delayed{background:#cbd5e1;box-shadow:0 0 0 1px #062033}',
+  '.vdot.delayed::after{content:"Last seen";position:absolute;top:calc(100% + 3px);background:#10182e;color:white;font-size:11px;white-space:nowrap;border-radius:6px;padding:2px 5px}',
   '.over>.vdot{pointer-events:none}',
   ':host(.isport) .chip.gn span{display:none}',
   '.tv{transition:stroke .8s,filter .8s}',
@@ -302,10 +305,9 @@ export const CSS = [
   ':host(.isport) .wxp .sn,:host(.isport) .wxp .rn{animation-name:fallP}',
   '@keyframes fallL{from{transform:translate(0,-210px)}to{transform:translate(0,40px)}}',
   '@keyframes fallP{from{transform:translate(210px,0)}to{transform:translate(-40px,0)}}',
-  '.vdot .nose{position:absolute;inset:calc(var(--k)*-8px);transform:rotate(var(--h,0deg));transition:transform 1s,opacity .4s;opacity:0;pointer-events:none}',
+  '.vdot .nose{position:absolute;inset:-32%;transform:rotate(var(--h,0deg));opacity:0}',
   '.vdot.hd .nose{opacity:1}',
-  '.vdot .nose::before{content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);border-left:calc(var(--k)*5px) solid transparent;border-right:calc(var(--k)*5px) solid transparent;border-bottom:calc(var(--k)*7px) solid rgba(160,220,255,.95)}',
-  '.vtrail.old{opacity:0;transition:opacity 90s linear}',
+  '.vdot .nose::before{content:"";position:absolute;left:37%;top:0;width:26%;height:16%;background:#b5e6ff;clip-path:polygon(50% 0,100% 100%,50% 80%,0 100%)}',
   // Side panel extras: scrolling, light rows, room "All off", music progress, lock pill
   ':host(.v2:not(.isport)) .side{overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}:host(.v2:not(.isport)) .side::-webkit-scrollbar{display:none}:host(.v2) .side>.rc{flex-shrink:0}#rc-li{flex:1 0 auto}',
   '.rc-lg{display:flex;flex-direction:column;gap:calc(var(--u)*.7)}',

@@ -318,6 +318,68 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   ],
   'floorplan-panel': [
     {
+      name: 'local vacuum positions immediately move the marker, turn the arrow and update the room', scenario: 'day-busy',
+      async check(page) {
+        const result = await page.evaluate(() => {
+          const { root, card, config } = window.testCard();
+          const h = card.hass;
+          const dot = window.testElement(root, '#vdot', HTMLElement);
+          const plan = window.testElement(root, '#plan', HTMLElement).getBoundingClientRect();
+          const update = (x: number, y: number, yaw: number, seconds: number) => {
+            const pos = { state: JSON.stringify({ position: { x, y, yaw } }), last_updated: new Date(Date.now() - seconds * 1000).toISOString() };
+            card.hass = { ...h, states: { ...h.states, [String(config.vacuum_pos)]: pos } };
+            const box = dot.getBoundingClientRect();
+            return {
+              x: Math.round((box.x + box.width / 2 - plan.x) * 1280 / plan.width),
+              y: Math.round((box.y + box.height / 2 - plan.y) * 960 / plan.height),
+              heading: dot.style.getPropertyValue('--h'), room: root.querySelector('.floor.vac')?.id,
+              label: root.querySelector('#sum1')?.textContent,
+              on: dot.classList.contains('on'), icon: root.querySelector('#b-vac ha-icon')?.getAttribute('icon'),
+            };
+          };
+          const first = update(-1000, 1500, 0, 4);
+          const second = update(-1100, 1500, 1571, 2);
+          const trail = root.querySelector('#vtrail')?.getAttribute('d');
+          const docked = update(613, 15, 0, 0);
+          return { first, second, trail, docked, calls: window.calls };
+        });
+        assert.deepEqual([result.first.x, result.first.y, result.first.heading], [200, 400, '0deg']);
+        assert.deepEqual([result.second.x, result.second.y, result.second.heading], [200, 410, '270deg']);
+        assert.equal(result.second.label, 'Vacuum is cleaning the kitchen.');
+        assert.equal(result.second.room, 'fl-0');
+        assert.equal(result.second.icon, 'mdi:home-lightning-bolt-outline');
+        assert.match(result.trail ?? '', /M200 400L200 410$/);
+        assert.equal(result.docked.on, false);
+        assert.equal(result.docked.heading, '');
+        assert.equal(result.docked.icon, 'mdi:robot-vacuum');
+        assert.deepEqual(result.calls, []);
+      },
+    },
+    {
+      name: 'a stalled feed stops claiming a room and a fresh fix restores tracking in portrait', scenario: 'phone',
+      async check(page) {
+        const now = await page.evaluate(() => Date.now());
+        await page.clock.setFixedTime(new Date(now + 35_000));
+        await page.evaluate(() => {
+          const { card } = window.testCard();
+          card.hass = card.hass;
+        });
+        assert.equal(await page.locator('#vdot.on.delayed:not(.hd)').count(), 1);
+        assert.equal(await page.locator('.floor.vac').count(), 0);
+        assert.equal(await page.locator('#sum1').textContent(), 'Vacuum is cleaning.');
+        await page.evaluate(() => {
+          const { card, config } = window.testCard();
+          const h = card.hass;
+          const state = JSON.stringify({ position: { x: -2000, y: -1500, yaw: 0 } });
+          card.hass = { ...h, states: { ...h.states, [String(config.vacuum_pos)]: { state, last_updated: new Date().toISOString() } } };
+        });
+        const marker = page.locator('#vdot.on.hd:not(.delayed)');
+        assert.equal(await marker.evaluate(el => getComputedStyle(el).getPropertyValue('--h')), '-90deg');
+        assert.ok((await marker.boundingBox())!.width >= 22);
+        assert.equal(await page.locator('.floor.vac').count(), 1);
+      },
+    },
+    {
       name: 'phone presence dots clear the room text and header buttons stay grouped on the right', scenario: 'now',
       async check(page) {
         for (const width of [360, 390, 480]) {
