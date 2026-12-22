@@ -13,7 +13,7 @@
 //   music-part.ts          the player taps and the music popup
 //   popup-part.ts        washer, Climate and Movie night popups
 //   summary.ts           the header's words: alerts and the one-line summary
-//   rail.ts              the side panel's cards as HTML (music, weather, vacuum, lights)
+//   rail.ts              the side panel's own cards as HTML (weather, vacuum button)
 //   sheet.ts             the room sheet as HTML
 //   music-popup.ts       the music popup's markup and the player icons
 //   page.ts              the page around the map (header, chips, sheet, popups)

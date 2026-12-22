@@ -1,12 +1,38 @@
-// Reads what the card shows from HA. Plain data in, plain data out: no HTML here.
+// The robot vacuum in full: its settings, dock jobs and parts (config), what it is doing now, and its drawing
+// with the battery ring. Used by the vacuum panel and by Chores on the Home Map.
 
-import { attrOf, isMissing, numberOf, stateOf } from '../../shared/ha.ts';
-import { humanize } from '../../shared/text.ts';
-import { ALERT_RED, AMBER, BLUE, GREEN, VIOLET, levelColor } from '../../shared/colors.ts';
-import { MOP_PHASE, isCleaning, jobName } from '../../shared/vacuum.ts';
+import { attrOf, isMissing, numberOf, stateOf } from './ha.ts';
+import type { HassStates } from './ha.ts';
+import { humanize } from './text.ts';
+import { ALERT_RED, AMBER, BLUE, GREEN, VIOLET, levelColor } from './colors.ts';
+import { profile } from './profile.ts';
+import { MOP_PHASE, VACUUM, isCleaning, jobName, robotBody } from './vacuum.ts';
 
-import type { HassStates } from '../../shared/ha.ts';
-import type { VacuumConfig, VacuumItem } from './config.ts';
+export interface VacuumItem {
+  entity: string;
+  name: string;
+  icon?: string;
+  labels?: Record<string, string>;
+  left?: string;
+  reset?: string;
+}
+type VacuumDefaults = NonNullable<typeof profile.devices.vacuum>;
+export type VacuumConfig = VacuumDefaults & {
+  name: string;
+  sun: string;
+  area_factor: number;
+  settings: VacuumItem[];
+  toggles: VacuumItem[];
+  kinds: VacuumItem[];
+  dock: VacuumItem[];
+  parts: VacuumItem[];
+};
+
+export const ROBOT: VacuumConfig = {
+  name: 'Robot vacuum', sun: profile.devices.sun, area_factor: 1,
+  settings: [], toggles: [], kinds: [], dock: [], parts: [],
+  ...VACUUM,
+};
 
 type States = HassStates | undefined;
 export const isPaused = (hass: States, c: VacuumConfig) => stateOf(hass, c.vacuum) === 'paused' || /pause/i.test(String(stateOf(hass, c.status)));
@@ -89,4 +115,27 @@ export function readPart(hass: States, part: VacuumItem) {
     color: pct == null ? 'rgba(255,255,255,.3)' : levelColor(pct),
     leftText: left != null ? `${Math.round(left)} ${/^h/i.test(unit) ? 'h' : unit} left` : '',
   };
+}
+
+export type Robot = ReturnType<typeof readRobot>;
+
+// The robot drawing: a round robot seen from above; the brush spins and it roams while cleaning.
+export function robotSvg(robot: Robot) {
+  return `<svg class="bot ${robot.cleaning ? 'on' : ''}" viewBox="0 0 64 64" data-a="info" aria-label="Robot">
+      <circle class="gl" cx="32" cy="34" r="30" fill="${robot.color}" opacity="${robot.cleaning ? '.3' : '.14'}"/>
+      ${robotBody(robot.color)}
+    </svg>`;
+}
+
+/** Battery ring with the percentage inside, and a bolt while charging. */
+export function batteryRing(pct: number | null, charging: boolean) {
+  const r = 26;
+  const circ = 2 * Math.PI * r;
+  const p = pct == null ? 0 : Math.max(0, Math.min(100, pct));
+  return `<svg class="bat" viewBox="0 0 64 64" aria-label="Battery">
+      <circle cx="32" cy="32" r="${r}" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="6"/>
+      <circle cx="32" cy="32" r="${r}" fill="none" stroke="${levelColor(p)}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${((p / 100) * circ).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 32 32)"/>
+      <text x="32" y="${charging ? 33 : 37}" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">${pct == null ? '–' : Math.round(p)}</text>
+      ${charging ? '<path d="M33 38 l-4 7 h4 l-2 6 l6 -9 h-4 l2 -4z" fill="#fde047"/>' : '<text x="32" y="47" text-anchor="middle" font-size="7" fill="#fff" opacity=".7">%</text>'}
+    </svg>`;
 }

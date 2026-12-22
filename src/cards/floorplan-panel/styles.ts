@@ -4,7 +4,8 @@ import { profile } from '../../shared/profile.ts';
 // map keep their size on it.
 
 import { drumCss } from '../../shared/laundry/styles.ts';
-import { levelBarCss, levelBarRowCss } from '../../shared/level-bar.ts';
+import { levelBarRowCss } from '../../shared/level-bar.ts';
+import { lightRowsCss } from '../../shared/light-rows.ts';
 import { playerCss } from '../../shared/music.ts';
 import { SKY, SKY_INK, blinkKeyframes, listCss, spinKeyframes, cardCss, chipsCss, headerCss, pillCss, primaryButtonCss, roundButtonCss, screenCss, segmentedCss, sheetCss, smokeCss, toastCss, u } from '../../shared/styles.ts';
 
@@ -346,16 +347,7 @@ export const CSS = [
   '.vdot .nose::before{content:"";position:absolute;left:37%;top:0;width:26%;height:16%;background:#b5e6ff;clip-path:polygon(50% 0,100% 100%,50% 80%,0 100%)}',
   // Side panel extras: scrolling, light rows, room "All off", music progress, lock pill
   ':host(.v2:not(.isport)) .side{overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}:host(.v2:not(.isport)) .side::-webkit-scrollbar{display:none}:host(.v2) .side>.rc{flex-shrink:0}#rc-li{flex:1 0 auto}',
-  '.rc-lg{display:flex;flex-direction:column;gap:calc(var(--u)*.7)}',
-  levelBarCss('.rc-lr', '.rc-li'),
-  '.rc-lr{flex:0 0 auto;display:grid;grid-template-columns:calc(var(--u)*4.4) minmax(0,1fr) auto;align-items:center;gap:calc(var(--u)*1.2);min-height:calc(var(--u)*6.2);padding:calc(var(--u)*.6) calc(var(--u)*1.5) calc(var(--u)*.6) calc(var(--u)*1.1)}',
-  '.rc-lm{display:flex;flex-direction:column;gap:calc(var(--u)*.3);min-width:0}',
-  '.rc-lr .rc-ln{font-size:calc(var(--u)*1.65);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-  '.rc-lf{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.35);margin-left:calc(var(--u)*-.45)}',
-  '.rc .rc-fx{width:calc(var(--u)*2.8);height:calc(var(--u)*2.8);border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:.42;transition:background .3s,opacity .3s}',
-  '.rc-fx ha-icon{--mdc-icon-size:calc(var(--u)*1.7)}',
-  '.rc .rc-fx.on{opacity:1;color:rgb(var(--fc,255,200,140));background:rgba(var(--fc,255,200,140),.2)}.rc .rc-fx.na{opacity:.15}',
-  '.rc-lp{font-size:calc(var(--u)*1.75);font-weight:600;font-variant-numeric:tabular-nums;min-width:calc(var(--u)*4.8);text-align:right;opacity:.5}.rc-lr.on .rc-lp{opacity:1}',
+  lightRowsCss,
   `:host(.compact) .head{flex-wrap:wrap;gap:5px;--u:4px}
   :host(.compact) .head .chips{flex-wrap:wrap;flex:1 1 auto;justify-content:flex-end;gap:4px}
   :host(.compact) .head .chip{min-height:44px;min-width:44px;justify-content:center;font-size:13px;padding:5px 9px}

@@ -3,11 +3,13 @@ import { profile } from '../../shared/profile.ts';
 import type { MovieConfig } from '../fancy-cards/movie.ts';
 import type { HeatingConfig } from '../fancy-cards/heating.ts';
 import { SUN, DOOR, SMOKE } from '../../shared/entities.ts';
+import { PLAN_ROOMS } from '../../shared/plan-rooms.ts';
+import type { PlanFixture, PlanRoom } from '../../shared/plan-rooms.ts';
 import { LOCK, OUTSIDE_TEMP, SPEAKER, WEATHER } from '../../shared/house.ts';
 import { VACUUM } from '../../shared/vacuum.ts';
 import { LAUNDRY_WAITING, WASHER } from '../../shared/washer.ts';
 
-const { home, devices, rooms, plan } = profile;
+const { home, devices, plan } = profile;
 export const HOT_TUB_POWER = devices.hot_tub_power;
 export const VACUUM_ROOM = VACUUM.room;
 export const OPEN_PLAN = plan.open;
@@ -40,14 +42,7 @@ export const DEFAULTS = {
   vac_dock: plan.vacuum.dock,
   charger_pos: VACUUM.charger,
   curtains: devices.curtains.map(({ entity }) => entity),
-  rooms: Object.entries(plan.rooms).map(([id, shape]) => ({
-    id, ...rooms[id], fixtures: [], ...shape,
-    laundry: !!devices.washer && plan.roles.laundry === id,
-    shower: home.features.shower && plan.roles.shower === id,
-    entrance: !!devices.lock && plan.roles.entry === id,
-    curtains: plan.roles.curtains === id,
-    hotTub: !!devices.hot_tub && plan.roles.hotTub === id,
-  })),
+  rooms: PLAN_ROOMS,
 };
 
 export type MapConfig = Omit<typeof DEFAULTS, 'rooms'> & {
@@ -57,7 +52,7 @@ export type MapConfig = Omit<typeof DEFAULTS, 'rooms'> & {
   movie_room?: string;
   movie_pos?: [number, number];
   hot_tub_power?: string;
-  rooms: (typeof DEFAULTS.rooms[number] & { hum?: string })[];
+  rooms: PlanRoom[];
 };
-export type MapRoom = MapConfig['rooms'][number];
-export type MapFixture = MapRoom['fixtures'][number];
+export type MapRoom = PlanRoom;
+export type MapFixture = PlanFixture;

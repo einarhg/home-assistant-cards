@@ -3,14 +3,10 @@
 
 import { esc, humanize } from '../../shared/text.ts';
 import { skyGradient } from '../../shared/sky.ts';
-import { levelColor } from '../../shared/colors.ts';
-import { robotBody } from '../../shared/vacuum.ts';
-
-import type { VacuumConfig, VacuumItem } from './config.ts';
-import type { readPart, readRobot } from './model.ts';
+import { batteryRing, robotSvg } from '../../shared/robot.ts';
+import type { Robot, VacuumConfig, VacuumItem, readPart } from '../../shared/robot.ts';
 import type { skyPhase } from '../../shared/sky.ts';
 
-type Robot = ReturnType<typeof readRobot>;
 const icon = (name?: string) => `<ha-icon icon="${esc(name)}"></ha-icon>`;
 
 /** Shown when there is no map picture or it fails to load. */
@@ -24,27 +20,6 @@ export function chips(robot: Robot, dndOn: boolean) {
   if (robot.mopKnown) out.push(`<div class="chip">${icon('mdi:spray-bottle')}${robot.mopOn ? 'Mop attached' : 'No mop'}</div>`);
   if (dndOn) out.push(`<div class="chip">${icon('mdi:sleep')}Do not disturb</div>`);
   return out.join('');
-}
-
-// The robot drawing: a round robot seen from above; the brush spins and it roams while cleaning.
-function robotSvg(robot: Robot) {
-  return `<svg class="bot ${robot.cleaning ? 'on' : ''}" viewBox="0 0 64 64" data-a="info" aria-label="Robot">
-      <circle class="gl" cx="32" cy="34" r="30" fill="${robot.color}" opacity="${robot.cleaning ? '.3' : '.14'}"/>
-      ${robotBody(robot.color)}
-    </svg>`;
-}
-
-/** Battery ring with the percentage inside, and a bolt while charging. */
-function batteryRing(pct: number | null, charging: boolean) {
-  const r = 26;
-  const circ = 2 * Math.PI * r;
-  const p = pct == null ? 0 : Math.max(0, Math.min(100, pct));
-  return `<svg class="bat" viewBox="0 0 64 64" aria-label="Battery">
-      <circle cx="32" cy="32" r="${r}" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="6"/>
-      <circle cx="32" cy="32" r="${r}" fill="none" stroke="${levelColor(p)}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${((p / 100) * circ).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 32 32)"/>
-      <text x="32" y="${charging ? 33 : 37}" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">${pct == null ? '–' : Math.round(p)}</text>
-      ${charging ? '<path d="M33 38 l-4 7 h4 l-2 6 l6 -9 h-4 l2 -4z" fill="#fde047"/>' : '<text x="32" y="47" text-anchor="middle" font-size="7" fill="#fff" opacity=".7">%</text>'}
-    </svg>`;
 }
 
 /** Robot, status text and battery. `status` may be a short "busy" text after a button press. */

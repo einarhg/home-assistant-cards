@@ -8,7 +8,8 @@ import { dragBrightness } from '../../shared/level-bar.ts';
 import { brightnessTargets, powerDomain } from '../../shared/lights.ts';
 import { readPlayer } from '../../shared/music/model.ts';
 import { playerHtml, tickPlayers } from '../../shared/music.ts';
-import { lightsCardHtml, vacuumCardHtml, weatherCardHtml } from './rail.ts';
+import { lightRowsHtml, roomLights } from '../../shared/light-rows.ts';
+import { vacuumCardHtml, weatherCardHtml } from './rail.ts';
 import type { HomeMap } from './card.ts';
 
 export class SidePart {
@@ -73,7 +74,7 @@ export class SidePart {
         }
         this.tick();
       }, 1000);
-    if (!this.rowDragging) put('rc-li', lightsCardHtml(c.rooms, (f) => card.model.fixtureState(f), this.rowLevel), true);
+    if (!this.rowDragging) put('rc-li', lightRowsHtml(c.rooms, (f) => card.model.fixtureState(f), this.rowLevel), true);
   }
 
   /** Hold a room row to open the room, drag it sideways to dim it. The click handler skips the click after either. */
@@ -126,10 +127,7 @@ export class SidePart {
   }
 
   roomLights(ri: number) {
-    const card = this.card;
-    const fx = (card.config.rooms[ri]?.fixtures || []).filter((f) => !card.model.fixtureState(f).na);
-    const on = fx.filter((f) => card.model.fixtureState(f).on);
-    return { anyOn: on.length > 0, ids: (on.length ? on : fx).flatMap((f) => card.model.lightTarget(f)) };
+    return roomLights(this.card.hass, this.card.config.rooms[ri]);
   }
 
   showLevel(ri: number, p: number) {

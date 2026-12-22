@@ -5,14 +5,13 @@ import type { HassWebSocket } from '../../shared/history.ts';
 import type { PlayerHass } from '../../shared/music/model.ts';
 import type { ForecastHass } from '../../shared/weather.ts';
 import { roomReadings } from '../../shared/house.ts';
-import { findLightGroup } from '../../shared/lights.ts';
 import { playerSignature } from '../../shared/music/model.ts';
 import { outsideReading } from '../../shared/outside.ts';
 import { MOP_PHASE } from '../../shared/vacuum.ts';
 import { WASHER, readWasher, secondsLeft, timeLeft } from '../../shared/washer.ts';
 import { HOT_TUB_POWER, VACUUM_ROOM } from './config.ts';
 import type { MapConfig, MapFixture, MapRoom } from './config.ts';
-import { fixtureState } from '../../shared/lights.ts';
+import { fixtureState, fixtureTarget } from '../../shared/lights.ts';
 import { VIEW } from './geometry.ts';
 import { positionDelayed } from './vacuum.ts';
 
@@ -89,11 +88,8 @@ export class PlanModel {
     return fixtureState(this.hass, fixture);
   }
 
-  /** What to switch for a fixture: its light, or the light group with exactly its lights, else all its lights. */
   lightTarget(fixture: Pick<MapFixture, 'ids'>) {
-    if (fixture.ids.length === 1) return fixture.ids;
-    const group = findLightGroup(this.hass, fixture.ids);
-    return group ? [group] : fixture.ids;
+    return fixtureTarget(this.hass, fixture);
   }
 
   /** A room's temperature t and humidity hu: from its sensors, else from its thermostat (null when none). */

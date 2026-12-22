@@ -1,22 +1,21 @@
 // vacuum-panel-card: the robot vacuum page (dashboard "vacuum-map"), in the Living Room panel style.
 //
-//   model.ts    reads the robot's state from HA
-//   view.ts     turns it into HTML
+//   view.ts     the page as HTML
 //   styles.ts   the page's CSS
-//   config.ts   default entities
 //   index.ts    this file: the card element, and what each button does
+//
+// The robot's entities, state and drawing are shared: src/shared/robot.ts.
 
 import { BaseCard, defineCard } from '../../shared/base-card.ts';
 import { ConfirmTap } from '../../shared/confirm-tap.ts';
 import { attrOf, openMoreInfo, stateOf } from '../../shared/ha.ts';
 import type { HassServices, HassStates } from '../../shared/ha.ts';
 import { Pending } from '../../shared/pending.ts';
+import { ROBOT, readPart, readRobot } from '../../shared/robot.ts';
+import type { VacuumConfig } from '../../shared/robot.ts';
 import { skyPhase } from '../../shared/sky.ts';
 import { esc } from '../../shared/text.ts';
 import { VacuumControl } from '../../shared/vacuum.ts';
-import { DEFAULTS } from './config.ts';
-import type { VacuumConfig } from './config.ts';
-import { readPart, readRobot } from './model.ts';
 import { styles } from './styles.ts';
 import * as view from './view.ts';
 
@@ -33,7 +32,7 @@ class VacuumPanel extends BaseCard<VacuumConfig, VacuumHass> {
   vacuumControl = new VacuumControl(this);
 
   protected override get defaults() { return VacuumPanel.defaults; }
-  static defaults = DEFAULTS;
+  static defaults = ROBOT;
   static override styles = styles;
 
   constructor() {

@@ -1,10 +1,9 @@
 import type { HassStates } from '../../shared/ha.ts';
 import { stateObj } from '../../shared/ha.ts';
-import type { MapConfig, MapFixture, MapRoom } from './config.ts';
+import type { MapConfig } from './config.ts';
 import type { ForecastEntry } from '../../shared/weather.ts';
-import type { fixtureState as readFixture } from '../../shared/lights.ts';
-// The side panel's cards as HTML: weather, the vacuum button and the lights (a row per room). The music card
-// is the shared player (music.ts).
+// The side panel's own cards as HTML: weather and the vacuum button. The music card is the shared player
+// (music.ts), the lights are the shared rows (light-rows.ts).
 // The card puts each into the panel and redraws it only when its HTML changes.
 
 import { stateOf } from '../../shared/ha.ts';
@@ -63,41 +62,4 @@ export function vacuumCardHtml(hass: HassStates | undefined, c: MapConfig, pendi
   const battery = parseFloat(stateOf(hass, c.vacuum_battery));
   const busy = vacuumBusy(stateOf(hass, c.vacuum), vs);
   return `<button class="pb rc-vb${busy ? ' go' : ''}" data-vac="${busy ? 'home' : 'all'}" aria-label="${busy ? 'Send the vacuum home' : 'Clean everywhere'}"><span class="rc-vi"><ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">${busy ? 'Send vacuum home' : 'Vacuum everywhere'}</span><span class="rc-vs">${esc((pending || vacuumJob(hass, c, vs) || humanize(vs)) + (Number.isFinite(battery) ? ` · ${Math.round(battery)}%` : ''))}</span></span><ha-icon class="rc-vc" icon="${busy ? 'mdi:home-import-outline' : 'mdi:play'}"></ha-icon></button>`;
-}
-
-/**
- * Lights: a row per room (drag sideways = dim, tap = on/off, hold = open the room) with a small icon
- * per fixture. `fixtureState(f)` reads a fixture; `level` { ri, p } shows a level just set for a moment.
- */
-export function lightsCardHtml(rooms: MapRoom[], fixtureState: (fixture: MapFixture) => ReturnType<typeof readFixture>, level?: { ri: number; p: number } | null) {
-  let total = 0;
-  let offline = 0;
-  const rows = rooms
-    .map((r, ri) => {
-      const fx = (r.fixtures || []).filter((f) => !(f.hide_na && fixtureState(f).na));
-      if (!fx.length) return '';
-      let n = 0;
-      let pct = 0;
-      let rgb: number[] | undefined;
-      const icons = fx
-        .map((f) => {
-          const q = fixtureState(f);
-          if (q.na) offline++;
-          if (q.on) {
-            n++;
-            pct += q.pct;
-            if (!rgb) rgb = q.rgb;
-          }
-          const fc = q.on && q.rgb ? ` style="--fc:${q.rgb.join(',')}"` : '';
-          return `<button class="rc-fx${q.on ? ' on' : ''}${q.na ? ' na' : ''}" data-rfx="${ri}:${r.fixtures.indexOf(f)}"${fc} title="${esc(f.name)}" aria-label="${esc(f.name)} ${q.on ? 'off' : 'on'}"><ha-icon icon="${esc(f.icon || 'mdi:lightbulb')}"></ha-icon></button>`;
-        })
-        .join('');
-      total += n;
-      let p = n ? Math.round(pct / n) : 0;
-      if (level && level.ri === ri) p = level.p;
-      const col = rgb?.join(',') || '255,200,140';
-      return `<div class="rc-lr${p ? ' on' : ''}" data-rl="${ri}" style="--lc:${col};--lp:${p}%" role="button" aria-label="${esc(r.name)} lights"><b></b><span class="rc-li"><ha-icon icon="${esc(r.icon || 'mdi:lightbulb')}"></ha-icon></span><span class="rc-lm"><span class="rc-ln">${esc(r.name)}</span><span class="rc-lf">${icons}</span></span><span class="rc-lp">${p ? `${p}%` : 'Off'}</span></div>`;
-    })
-    .join('');
-  return `<div class="rc-hd"><div class="rc-h">Lights <span class="rc-s">· ${total ? `${total} on` : offline ? offline + ' offline' : 'all off'}</span></div><button class="pill sm" data-aoff>All off</button></div><div class="rc-lg">${rows}</div>`;
 }

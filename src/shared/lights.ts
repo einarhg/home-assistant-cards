@@ -126,3 +126,10 @@ export function fixtureState(hass: HassStates | undefined, fixture: { ids: reado
   if (!on.length) return { on: false, pct: 0, rgb: WARM_RGB };
   return { on: true, pct: Math.max(...on.map((id) => brightnessPct(hass, id))), rgb: lightRgb(hass, on[0]), n: on.length, of: known.length };
 }
+
+/** What to switch for a fixture: its light, or the light group with exactly its lights, else all its lights. */
+export function fixtureTarget(hass: HassStates | undefined, { ids }: { ids: string[] }) {
+  if (ids.length === 1) return ids;
+  const group = findLightGroup(hass, ids);
+  return group ? [group] : ids;
+}
