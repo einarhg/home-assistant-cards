@@ -1,25 +1,31 @@
 // Default config of the Living Room panel. Any key can be overridden in the card's YAML; the dashboard
-// living-room sets only `page` (home or music).
+// living-room sets `page` (home or music) and, for the Movie night button, `movie`.
 
 import { SUN, SMOKE, GOODNIGHT } from '../../shared/entities.ts';
-import { LOCK, OUTSIDE_TEMP, SPEAKER, WEATHER } from '../../shared/house.ts';
+import { OUTSIDE_TEMP, SPEAKER, WEATHER } from '../../shared/house.ts';
+import { scenePrefix } from '../../shared/scenes.ts';
 import { VACUUM } from '../../shared/vacuum.ts';
 import { LAUNDRY_WAITING, WASHER } from '../../shared/washer.ts';
 
 import { profile } from '../../shared/profile.ts';
+import type { MovieConfig } from '../fancy-cards/movie.ts';
 
 const { home, devices, rooms } = profile;
 const LIVING_ROOM = rooms[home.mainRoom]!;
 
+export type Page = 'home' | 'lights' | 'movie' | 'music';
+
 export const DEFAULTS = {
-  page: 'home' as 'home' | 'music',
+  page: 'home' as Page,
   paths: home.wallPaths ?? {},
   time_zone: home.time_zone,
   climate: LIVING_ROOM.climate,
   name: LIVING_ROOM.name,
   hvac_modes: home.hvac_modes ?? ['off', 'auto', 'heat', 'cool'],
   light: LIVING_ROOM.light,
-  scenes: home.scenes ?? [],
+  scenes: home.scenes ?? [], // the two on the home page; the Lights page finds the rest by prefix
+  scene_prefix: scenePrefix(LIVING_ROOM),
+  movie: undefined as MovieConfig | undefined, // the Movie night menu's config, as for movie-night-card
   scooter: devices.wall_switch,
   goodnight: GOODNIGHT,
   cleanup_area: home.cleanup_area,
@@ -36,7 +42,6 @@ export const DEFAULTS = {
   washer: WASHER.op,
   laundry: LAUNDRY_WAITING,
   washer_remaining: WASHER.remaining,
-  lock: LOCK,
   smoke: SMOKE,
 };
 export type LivingConfig = Omit<typeof DEFAULTS, 'paths'> & { paths: Record<string, string | undefined> };

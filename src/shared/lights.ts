@@ -1,7 +1,7 @@
 // Lights: what a light can do (its colour modes), how bright it is and its colour, and light groups.
 // Used by the lights panel, the Living Room panel and the Home Map.
 
-import { attrOf, stateOf } from './ha.ts';
+import { attrOf, isMissing, stateObj, stateOf } from './ha.ts';
 import type { HassStates } from './ha.ts';
 import { clamp } from './num.ts';
 
@@ -107,4 +107,22 @@ export function findLightGroup(hass: StateSource, ids: readonly string[], skip?:
     if (Array.isArray(members) && members.slice().sort().join(',') === key) return id;
   }
   return null;
+}
+
+// --- Fixtures: a lamp on the floor plan, with one light or several. It is on when any of them is. ---
+
+/**
+ * A fixture's state: na (all its lights unavailable), on, pct (brightness 1–100 of the brightest light),
+ * rgb (colour of the first light that is on), and n of `of` lights on.
+ */
+type FixtureState =
+  | { on: true; pct: number; rgb: number[]; n: number; of: number; na?: undefined }
+  | { on: false; pct: 0; rgb: number[]; na?: true };
+
+export function fixtureState(hass: HassStates | undefined, fixture: { ids: readonly string[] }): FixtureState {
+  const known = fixture.ids.filter((id) => stateObj(hass, id) && !isMissing(stateOf(hass, id)));
+  const on = known.filter((id) => stateOf(hass, id) === 'on');
+  if (!known.length) return { na: true, on: false, pct: 0, rgb: WARM_RGB };
+  if (!on.length) return { on: false, pct: 0, rgb: WARM_RGB };
+  return { on: true, pct: Math.max(...on.map((id) => brightnessPct(hass, id))), rgb: lightRgb(hass, on[0]), n: on.length, of: known.length };
 }

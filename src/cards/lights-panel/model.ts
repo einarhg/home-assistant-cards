@@ -5,7 +5,7 @@
 import { attrOf, stateObj, stateOf } from '../../shared/ha.ts';
 import type { HassState, HassStates } from '../../shared/ha.ts';
 import { findLightGroup } from '../../shared/lights.ts';
-import { SCENE_ORDER } from './config.ts';
+import { nameOf, withoutRoom } from '../../shared/scenes.ts';
 import type { LightRoom } from './config.ts';
 
 export interface LightItem {
@@ -15,23 +15,8 @@ export interface LightItem {
   ids?: string[];
 }
 
-export interface RoomScene {
-  id: string;
-  nm: string;
-  k: string;
-}
-
 /** The ids behind a tile: the lights of a made-up "fx:" group, or the id itself. */
 export const lightIds = (id: string) => (id.startsWith('fx:') ? id.slice(3).split(',') : [id]);
-
-const nameOf = (hass: HassStates, id: string) => String(attrOf(hass, id, 'friendly_name') || id);
-
-/** Room names are literal. Bulbs require a space after the name, scenes may omit it. */
-function withoutRoom(full: string, room: string, space: boolean) {
-  if (full.slice(0, room.length).toLowerCase() !== room.toLowerCase()) return full;
-  const rest = full.slice(room.length);
-  return space && !/^\s/.test(rest) ? full : rest.trimStart();
-}
 
 /** A room's lights: its group's members and its extra lights, by name (numbers in order). */
 export function members(hass: HassStates, room: LightRoom) {
@@ -97,22 +82,6 @@ export function withGroups<H extends HassStates>(hass: H, itemsByRoom: LightItem
     }),
   );
   return { ...hass, states };
-}
-
-/** A room's scenes (not its "_off" scene): { id, nm, k }, in SCENE_ORDER, then A–Z. */
-export function roomScenes(hass: HassStates, room: LightRoom, scenes = Object.keys(hass.states ?? {}).filter(id => id.startsWith('scene.'))): RoomScene[] {
-  const prefix = `scene.${room.scenes}_`;
-  const out: RoomScene[] = [];
-  for (const id of scenes) {
-    if (id.indexOf(prefix) !== 0 || /_off$/.test(id)) continue;
-    const nm = withoutRoom(nameOf(hass, id), room.name, false).trim() || id;
-    out.push({ id, nm, k: nm.toLowerCase() });
-  }
-  const rank = (k: string) => {
-    const i = SCENE_ORDER.indexOf(k);
-    return i < 0 ? 99 : i;
-  };
-  return out.sort((a, b) => rank(a.k) - rank(b.k) || a.nm.localeCompare(b.nm));
 }
 
 /** Every light in every room, once. */

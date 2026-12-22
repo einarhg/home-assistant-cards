@@ -25,7 +25,7 @@
 //   timezone   the browser's time zone, e.g. 'Atlantic/Reykjavik'
 // and each scenario { name, about, states } may add: tag (for files with several cards), config,
 // time, hass (extra parts of the fake hass object: entities, devices, areas, config, ws answers,
-// subscribe messages), viewport ('wide', 'tablet' or 'phone' for the HTML and the uses),
+// subscribe messages), viewport ('wide', 'tablet', 'phone' or 'panel' for the HTML and the uses),
 // controls and actions (instead of the fixture's), and prep (steps after mounting, before the
 // snapshot and before each use: { click: selector }, { hold: selector }, { wait: ms }).
 // When a scenario's CSS differs from styles.css.txt, its snapshot shows its own CSS.
@@ -64,7 +64,7 @@ args.forEach((a, i) => {
 });
 const named = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--file');
 
-const VIEWPORTS = { wide: [1400, 900], tablet: [1024, 768], phone: [390, 844] } as const;
+const VIEWPORTS = { wide: [1400, 900], tablet: [1024, 768], phone: [390, 844], panel: [667, 375] } as const;
 
 // --- making the output readable and stable ---------------------------------------------
 

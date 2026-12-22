@@ -11,36 +11,41 @@ export function activePlex(hass: HassStates | undefined, plex?: string, tv?: str
   return plex && ['playing', 'paused'].includes(stateOf(hass, plex)) ? plex : undefined;
 }
 
-export function plexHtml(hass: HassStates | undefined, id?: string, map?: { idle: boolean }) {
-  const player = stateObj(hass, id);
-  if (!id || !player) return '';
-  const a = player.attributes ?? {};
-  const playing = player.state === 'playing';
+/**
+ * What Plex is playing, with its controls. By default the Movie night block (.plex, plexCss). `player` draws it
+ * as the shared music player instead (playerCss): `page` the whole-page layout (playerPageCss), `idle` as low as a player with
+ * nothing loaded, so the Home Map's card keeps its height. Its buttons then carry data-plex, not data-a.
+ */
+export function plexHtml(hass: HassStates | undefined, id?: string, player?: { idle?: boolean; page?: boolean }) {
+  const st = stateObj(hass, id);
+  if (!id || !st) return '';
+  const a = st.attributes ?? {};
+  const playing = st.state === 'playing';
   const title = a.media_title || 'Plex';
   const episode = a.media_series_title ? [a.media_series_title, a.media_season != null ? 'S'+String(a.media_season) : '', a.media_episode != null ? 'E'+String(a.media_episode) : ''].filter(Boolean).join(' · ') : '';
   const picture = String(a.entity_picture_local || a.entity_picture || '');
   const progress = playPosition(hass, id);
   const seek = progress && (Number(a.supported_features) & 2) ? '' : 'disabled';
-  const action = map ? 'data-plex' : 'data-a';
+  const action = player ? 'data-plex' : 'data-a';
   const stop = canStop(hass, id);
   const controls = `<button ${action}="back" aria-label="Rewind 10 seconds" ${seek}><ha-icon icon="mdi:rewind-10"></ha-icon></button>
       <button class="pl-pp" ${action}="playback" aria-label="${playing ? 'Pause' : 'Play'}"><ha-icon icon="mdi:${playing ? 'pause' : 'play'}"></ha-icon></button>
       <button ${action}="ahead" aria-label="Skip forward 30 seconds" ${seek}><ha-icon icon="mdi:fast-forward-30"></ha-icon></button>
       ${stop ? `<button ${action}="stop" aria-label="Stop playback"><ha-icon icon="mdi:stop"></ha-icon></button>` : ''}`;
-  if (map) {
+  if (player) {
     const art = picture.startsWith('/') && !picture.startsWith('//')
       ? `<img class="pl-art" style="object-fit:cover" alt="" src="${esc(picture)}">`
       : '<div class="pl-art"><ha-icon icon="mdi:plex"></ha-icon></div>';
-    return `<div class="pl" data-ent="${esc(id)}"><div class="pl-in">
+    return `<div class="pl${player.page ? ' page' : ''}" data-ent="${esc(id)}"><div class="pl-in">
       <div class="pl-top">${art}<div class="pl-tt" style="cursor:default">
         <div class="pl-k">Plex · ${playing ? 'Playing' : 'Paused'}</div>
         <div class="pl-t">${esc(episode || title)}</div><div class="pl-s">${episode ? esc(title) : '&nbsp;'}</div>
       </div></div>
-      <div class="pl-prog"${map.idle ? ' style="height:calc(var(--u)*5.4);justify-content:center"' : ''}>
+      <div class="pl-prog"${player.idle ? ' style="height:calc(var(--u)*5.4);justify-content:center"' : ''}>
         <div class="pl-bar" style="cursor:default"><i></i></div>
         <div class="pl-times"><span class="pl-pos"></span><span class="pl-dur"></span></div>
       </div>
-      <div class="pl-ctl transport" style="--mdc-icon-size:calc(var(--u)*3.3)">${controls}</div>
+      <div class="pl-ctl transport" style="--mdc-icon-size:calc(var(--u)*${player.page ? 6 : 3.3})">${controls}</div>
     </div></div>`;
   }
   return `<section class="plex">

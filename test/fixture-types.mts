@@ -21,7 +21,7 @@ export interface Scenario extends Controls {
   states: States;
   hass?: Extra;
   prep?: Prep[];
-  viewport?: 'wide' | 'tablet' | 'phone';
+  viewport?: 'wide' | 'tablet' | 'phone' | 'panel';
 }
 
 export interface Fixture extends Controls {

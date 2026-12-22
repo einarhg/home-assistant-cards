@@ -1,14 +1,17 @@
-// Reads HA states into what the two pages show. No HTML here.
+// Reads HA states into what each page shows. No HTML here.
 
 import { outsideReading } from '../../shared/outside.ts';
+import { activePlex } from '../../shared/plex.ts';
 import { readThermostat } from '../../shared/dial.ts';
 import { attrOf, stateObj, stateOf, stateText } from '../../shared/ha.ts';
 import type { HassStates } from '../../shared/ha.ts';
 import type { PlayerHass } from '../../shared/music/model.ts';
 import type { LivingConfig } from './config.ts';
 import { roomReadings } from '../../shared/house.ts';
-import { brightnessPct, brightnessTargets, lightColor, lightRgb } from '../../shared/lights.ts';
+import { brightnessPct, brightnessTargets, fixtureState, hasColorTemp, lightColor, lightMembers, lightRgb } from '../../shared/lights.ts';
 import { readPlayer } from '../../shared/music.ts';
+import { profile } from '../../shared/profile.ts';
+import { roomScenes } from '../../shared/scenes.ts';
 import { skyGradient, skyPhase } from '../../shared/sky.ts';
 import { clock } from '../../shared/time.ts';
 import { isCleaning } from '../../shared/vacuum.ts';
@@ -16,8 +19,9 @@ import { WASHER, readWasher, secondsLeft, timeLeft } from '../../shared/washer.t
 import { weatherIcon } from '../../shared/weather.ts';
 
 /**
- * The header chips, left to right: weather, washer, door lock, music. Each { icon, text, cls, act }, where
- * act is what a tap does: { act, ent } or { act, path }, or null.
+ * The header chips, left to right: weather, the washer while it has something to say, a smoke detector that is
+ * offline, and music while nothing is loaded (else the player is on the page). Each { icon, text, cls, act },
+ * where act is what a tap does: { act, ent } or { act, path }, or null.
  */
 type LivingStates = PlayerHass & { locale?: { language?: string } };
 interface ChipAction {
@@ -50,20 +54,10 @@ function chips(hass: LivingStates | undefined, c: LivingConfig) {
   else if (w.op === 'delayedstart') washer('mdi:timer-outline', 'Wash scheduled', '');
   else if (w.op === 'ready') washer('mdi:washing-machine', 'Washer on', '');
   else if (w.op === 'unavailable' || w.op === 'unknown') washer('mdi:washing-machine-alert', 'Washer offline', 'warn');
-  else washer('mdi:washing-machine-off', 'Washer off', '');
 
-  const lock = stateOf(hass, c.lock);
-  if (lock === 'unlocked') out.push({ icon: 'mdi:lock-open-variant', text: 'Tap to lock', cls: 'warn', act: { act: 'lock' } });
-  else if (lock === 'locked') out.push({ icon: 'mdi:lock', text: 'Tap to unlock', cls: '', act: { act: 'unlock' } });
-  else if (lock === 'locking' || lock === 'unlocking') out.push({ icon: 'mdi:lock-clock', text: lock === 'locking' ? 'Locking…' : 'Unlocking…', cls: 'live', act: null });
-  else if (lock === 'jammed') out.push({ icon: 'mdi:lock-alert', text: 'Lock jammed', cls: 'warn', act: { act: 'more', ent: c.lock } });
-  else if (c.lock) out.push({ icon: 'mdi:lock-alert', text: 'Lock offline', cls: 'warn', act: null });
   if (c.smoke && !['on', 'off'].includes(stateOf(hass, c.smoke))) out.push({ icon: 'mdi:smoke-detector-alert', text: 'Smoke detector offline', cls: 'warn', act: null });
 
-  const player = stateObj(hass, c.player);
-  const toMusic = { act: 'nav', path: 'music' };
-  if (player && player.state === 'playing') out.push({ icon: 'mdi:music', text: String(player.attributes?.media_title || 'Playing').slice(0, 22), cls: 'live', act: toMusic });
-  else if (c.player) out.push({ icon: 'mdi:music', text: 'Music', cls: '', act: toMusic });
+  if (c.player && readPlayer(hass, c.player).idle) out.push({ icon: 'mdi:music', text: 'Music', cls: '', act: { act: 'nav', path: 'music' } });
   return out;
 }
 
@@ -94,6 +88,26 @@ function light(hass: HassStates | undefined, c: LivingConfig) {
   };
 }
 
+/**
+ * The lamps a room's light group covers, as the floor plan knows them, each with what the Home Map shows for it:
+ * the room's own lamps, then lamps elsewhere whose bulbs are all in the group (a hallway lamp, say).
+ */
+function roomLamps(hass: HassStates | undefined, light?: string) {
+  const inGroup = new Set(lightMembers(hass, light ? [light] : []));
+  const own = Object.keys(profile.rooms).find((id) => profile.rooms[id]?.light === light);
+  const lampsOf = (id: string) => (profile.plan.rooms[id]?.fixtures ?? []).filter((lamp) => lamp.ids.length);
+  const elsewhere = Object.keys(profile.plan.rooms).filter((id) => id !== own).flatMap(lampsOf)
+    .filter((lamp) => lightMembers(hass, lamp.ids).every((id) => inGroup.has(id)));
+  return [...(own ? lampsOf(own) : []), ...elsewhere].map(({ name, icon = 'mdi:lightbulb', ids }) =>
+    ({ name, icon, ids, dimmable: brightnessTargets(hass, ids).length > 0, ...fixtureState(hass, { ids }) }));
+}
+
+/** Behind and over every page: the sky, and the smoke warning. */
+const backdrop = (hass: HassStates | undefined, c: LivingConfig) => ({
+  background: skyGradient(skyPhase(attrOf(hass, c.sun, 'elevation'))),
+  smoke: stateOf(hass, c.smoke) === 'on',
+});
+
 /** Everything the home page shows. `pending` is a target temperature just set here; `history` the humidity line. */
 export function readHome(
   hass: LivingStates | undefined, c: LivingConfig, pending: number | null,
@@ -101,28 +115,47 @@ export function readHome(
 ) {
   const sw = (id?: string) => stateOf(hass, id) === 'on';
   return {
+    page: 'home' as const,
+    ...backdrop(hass, c),
     clock: clock(c.time_zone, hass),
-    background: skyGradient(skyPhase(attrOf(hass, c.sun, 'elevation'))),
     chips: chips(hass, c),
     thermostat: thermostat(hass, c, pending),
     light: light(hass, c),
+    lamps: roomLamps(hass, c.light),
     scenes: c.scenes || [],
     scooter: c.scooter ? { on: sw(c.scooter), name: attrOf(hass, c.scooter, 'friendly_name') || 'Charge scooter' } : null,
     cleaning: isCleaning(hass, c.vacuum, c.vacuum_status),
     vacuumText: vacuumPending || stateText(stateOf(hass, c.vacuum_status)),
     goodnight: { on: sw(c.goodnight), name: attrOf(hass, c.goodnight, 'friendly_name') || 'Goodnight' },
+    // the player while something is loaded, in the humidity's place
+    player: c.player && !readPlayer(hass, c.player).idle ? c.player : null,
     humidity: roomReadings(hass, c).humidity,
     history: history || [],
-    smoke: sw(c.smoke),
   };
 }
 
-/** Everything the music page shows. */
-/** The music page: the speaker (the shared player reads the rest), the sky behind it, smoke. */
-export function readMusic(hass: LivingStates | undefined, c: LivingConfig) {
+/** The Lights page: every lamp, the warmth of the lit ones that have it, and all the room's scenes. */
+export function readLights(hass: LivingStates | undefined, c: LivingConfig) {
+  const lamps = roomLamps(hass, c.light);
+  const ids = lamps.flatMap((lamp) => lamp.ids).filter((id) => stateOf(hass, id) === 'on' && hasColorTemp(hass, id));
+  const read = (name: string, fallback: number) => ids.map((id) => Number(attrOf(hass, id, name)) || fallback);
+  const lo = Math.min(...read('min_color_temp_kelvin', 2000));
+  const hi = Math.max(...read('max_color_temp_kelvin', 6500));
+  const now = read('color_temp_kelvin', 0).filter((kelvin) => kelvin > 0);
+  const kelvin = now.length ? now.reduce((sum, v) => sum + v, 0) / now.length : lo;
   return {
-    art: readPlayer(hass, c.player).art,
-    background: skyGradient(skyPhase(attrOf(hass, c.sun, 'elevation'))),
-    smoke: stateOf(hass, c.smoke) === 'on',
+    page: 'lights' as const,
+    ...backdrop(hass, c),
+    name: c.name,
+    lamps,
+    warmth: ids.length ? { ids, lo, hi, level: Math.round(((kelvin - lo) / (hi - lo || 1)) * 100) } : null,
+    scenes: hass ? roomScenes(hass, { name: c.name, scenes: c.scene_prefix }) : [],
   };
 }
+
+/** The Movie night page: the shared menu draws itself. */
+export const readMovie = (hass: LivingStates | undefined, c: LivingConfig) => ({ page: 'movie' as const, ...backdrop(hass, c) });
+
+/** The music page: the speaker's cover art (the shared player reads the rest), or Plex while it plays on the TV. */
+export const readMusic = (hass: LivingStates | undefined, c: LivingConfig) =>
+  ({ page: 'music' as const, ...backdrop(hass, c), art: readPlayer(hass, c.player).art, plex: activePlex(hass, c.plex, c.tv) ?? null });

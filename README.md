@@ -5,8 +5,8 @@ Overview keeps quick actions above the room controls. Lights can show all rooms 
 filter to one without changing any device. In Climate, select a room to inspect hourly
 averages and adjust the target. Tap the selected room again for thermostat details.
 Media offers the music player and switches to Plex when the configured TV is playing
-or paused on Plex. Switching between players leaves playback alone. Wall combines
-the clock, lighting, thermostat, humidity and household controls.
+or paused on Plex. Switching between players leaves playback alone. Wall is the room
+panel, for a small landscape touch screen in the room itself. It has no selector.
 Five dashboard panels and eight standalone cards share one profile for your floor plan,
 rooms and devices.
 
@@ -47,10 +47,19 @@ include entity IDs and floor plan artwork. Keep secrets out of profiles.
 | Fancy cards | `fancy-cards.js` | `custom:fancy-hero-card`, `custom:fancy-washer-card`, `custom:fancy-climate-card`, `custom:fancy-rooms-card`, `custom:fancy-vacuum-card`, `custom:fancy-music-card` |
 | Heating by room and Movie night | `fancy-cards.js` | `custom:heating-history-card`, `custom:movie-night-card` |
 
-The room panel supports `page: home` and `page: music`. See [navigation](config/README.md#navigation)
-to customize the view paths.
+The room panel supports `page: home` and `page: music`, each in its own view. See
+[navigation](config/README.md#navigation) to customize the view paths.
 
 ### Controls
+
+**Room panel** is laid out for a 667 × 375 landscape screen and scales with the space it gets. Nothing scrolls.
+Hide Home Assistant's own header on the panel, or everything shrinks to make room for it.
+Drag anywhere on the light tile to dim the room, or press the bulb to switch it. The row of lamps
+opens the Lights page, with a bar for each lamp, the warmth of the lit ones, and every scene. The lamps
+are the floor plan's fixtures in the room, plus any elsewhere whose lights are all in the room's light group.
+The low tile shows humidity, or a one-row player while the speaker has something loaded. Put the Movie
+night configuration under `movie` on the `page: home` card to add its button, and keep `fancy-cards.js`
+registered. The washer appears in the header only while it runs or needs attention.
 
 **Home health** groups unavailable entities by device. Add the card in a panel
 view, then set `health_path` on Home Map and Overview to that view's path

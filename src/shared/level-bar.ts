@@ -46,6 +46,18 @@ export const levelBarRowCss = [
 ].join('');
 
 /**
+ * A tall bar (.lvb.tall), a tile to drag anywhere on: a big icon (usually a button, .lvb-i, --lvb-i its size)
+ * with the name over the value beside it. The level shows as a soft fill with a line along the bottom, not an
+ * edge, which would cross the text. Goes after levelBarRowCss. The card sizes the text.
+ */
+export const levelBarTallCss = [
+  `.lvb.tall{grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) min-content min-content minmax(0,1fr);gap:0 ${u(1.4)};min-height:0;touch-action:none}`,
+  `.lvb.tall>b{background:rgba(var(--lc),.3);box-shadow:inset 0 ${u(-0.8)} 0 rgb(var(--lc))}`,
+  `.lvb.tall .lvb-i{grid-row:1/-1;align-self:center;width:var(--lvb-i,${u(12.8)});height:var(--lvb-i,${u(12.8)})}`,
+  '.lvb.tall .lvb-n{grid-area:2/2;opacity:1}.lvb.tall .lvb-v{grid-area:3/2;text-align:left;min-width:0}',
+].join('');
+
+/**
  * A standard bar's HTML. `level` where it is (0–100 along the row), `rgb` the light's colour ([r,g,b]),
  * `on`, `icon`, `name` (and `note`, a small line under it), `value` (the text on the right), `attrs` (the
  * card's own attributes, e.g. what it sets), `cls` more classes, `scale` a CSS gradient for a .grad bar,

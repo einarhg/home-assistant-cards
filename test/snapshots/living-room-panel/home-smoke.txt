@@ -2,38 +2,18 @@
 # Smoke detected: the red warning covers the panel.
 
 ## HTML
-<style>[styles.css.txt a76906bf]</style>
+<style>[styles.css.txt 8019428c]</style>
 <div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
 <div class="shade"></div>
 <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,182,74,.26),rgba(0,0,0,0) 62%)"></div>
-<div class="panel-links" role="navigation" aria-label="Panels">
-<a data-panel-link="map" href="/demo-home/map" aria-label="Home Map" title="Home Map">
-<ha-icon icon="mdi:floor-plan"></ha-icon><span>Home Map</span></a>
-<a data-panel-link="overview" href="/demo-home/overview" aria-label="Overview" title="Overview">
-<ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>Overview</span></a>
-<a data-panel-link="lights" href="/demo-home/lights" aria-label="Lights" title="Lights">
-<ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights</span></a>
-<a data-panel-link="climate" href="/demo-home/climate" aria-label="Climate" title="Climate">
-<ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></a>
-<a data-panel-link="media" href="/demo-home/music" aria-label="Media" title="Media">
-<ha-icon icon="mdi:play-circle-outline"></ha-icon><span>Media</span></a>
-<a data-panel-link="wall" href="/demo-home/wall" aria-label="Wall" title="Wall" aria-current="page">
-<ha-icon icon="mdi:tablet-dashboard"></ha-icon><span>Wall</span></a></div>
 <div class="root">
 <div class="head">
-<div>
-<div class="place">Living room</div>
+<div class="when">
 <div class="h1 clk">00:45</div>
 <div class="h2 dt">Thursday, December 17</div></div>
 <div class="chips">
 <div class="chip">
-<ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>6°</div>
-<div class="chip" data-act="more" data-ent="sensor.demo_washing_machine_operation_state" style="cursor:pointer">
-<ha-icon icon="mdi:washing-machine-off"></ha-icon>Washer off</div>
-<div class="chip warn" data-act="lock" style="cursor:pointer">
-<ha-icon icon="mdi:lock-open-variant"></ha-icon>Tap to lock</div>
-<div class="chip" data-act="nav" data-path="music" style="cursor:pointer">
-<ha-icon icon="mdi:music"></ha-icon>Music</div></div></div>
+<ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>6°</div></div></div>
 <div class="card therm">
 <div class="dial">
 <svg viewBox="-12 -12 224 204">
@@ -66,19 +46,22 @@
 <ha-icon icon="mdi:power"></ha-icon></button></div>
 <button class="rb" data-act="plus" aria-label="Raise">
 <ha-icon icon="mdi:plus"></ha-icon></button></div></div>
-<div class="card light" style="--g:rgb(255,182,74)">
-<div class="lrow">
-<button class="bulbbtn" data-act="light" aria-label="Toggle light">
+<div class="card light">
+<div class="lvb on tall" style="--lc:255,182,74;--lp:50%" role="slider" aria-label="Living room brightness" aria-valuenow="50" id="lsl"><b></b>
+<button class="lvb-i bulb" data-act="light" aria-label="Turn off">
 <svg viewBox="-6 -9 76 76">
 <circle class="halo" cx="32" cy="27" r="28" fill="rgb(255,182,74)" opacity=".35"></circle>
 <path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="rgb(255,182,74)" style="filter:drop-shadow(0 0 7px rgb(255,182,74))" stroke="#fff" stroke-width="2.4" opacity="1"></path>
 <rect x="23" y="52" width="18" height="4" rx="2" fill="#fff" opacity=".55"></rect>
-<rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".55"></rect></svg></button>
-<div class="lt" data-act="more" data-ent="light.demo_living_room">
-<div class="lname">Living room</div>
-<div class="lpct" id="lpct">50<small>%</small></div></div></div>
-<div class="lvb on" style="--lc:255,182,74;--lp:50%" role="slider" aria-label="Brightness" aria-valuenow="50" id="lsl"><b></b><span class="lvb-i">
-<ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lvb-n">Brightness</span><span class="lvb-v">50%</span></div>
+<rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".55"></rect></svg></button><span class="lvb-n">Living room</span><span class="lvb-v">50%</span></div>
+<button class="lamps" data-act="nav" data-path="lights" aria-label="Each lamp"><span class="lamp on" style="--lc:255,200,97">
+<ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></span><span class="lamp on" style="--lc:255,200,97">
+<ha-icon icon="mdi:track-light"></ha-icon></span><span class="lamp on" style="--lc:255,200,97">
+<ha-icon icon="mdi:globe-light"></ha-icon></span><span class="lamp on" style="--lc:255,200,97">
+<ha-icon icon="mdi:floor-lamp"></ha-icon></span><span class="lamp on" style="--lc:255,200,97">
+<ha-icon icon="mdi:television-ambient-light"></ha-icon></span><span class="lamp on" style="--lc:255,200,97">
+<ha-icon icon="mdi:lava-lamp"></ha-icon></span>
+<ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>
 <div class="scenes">
 <button class="pill scn" data-act="scene" data-ent="scene.demo_living_room_chill_2">
 <ha-icon icon="mdi:ceiling-light-multiple-outline"></ha-icon>Chill</button>
@@ -89,19 +72,19 @@
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Start cleanup</span><small>Charged</small></button>
 <button class="abtn " data-act="goodnight">
 <ha-icon icon="mdi:weather-night"></ha-icon><span>Goodnight</span></button></div>
-<div class="card hum">
-<div class="hv"><b>39%</b><span>Humidity</span></div>
-<div class="spark">
-<svg viewBox="0 0 200 60" preserveAspectRatio="none">
-<defs>
-<linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stop-color="#6ad0ff" stop-opacity=".55"></stop>
-<stop offset="1" stop-color="#6ad0ff" stop-opacity="0"></stop></linearGradient></defs>
-<polygon points="0,60 0.0,17.2 4.3,17.2 8.5,17.2 12.8,17.2 17.0,24.1 21.3,24.1 25.5,24.1 29.8,24.1 34.0,32.2 38.3,32.2 42.6,32.2 46.8,32.2 51.1,41.3 55.3,41.3 59.6,41.3 63.8,41.3 68.1,49.4 72.3,49.4 76.6,49.4 80.9,49.4 85.1,54.0 89.4,54.0 93.6,54.0 97.9,54.0 102.1,47.1 106.4,47.1 110.6,47.1 114.9,47.1 119.1,37.9 123.4,37.9 127.7,37.9 131.9,37.9 136.2,28.7 140.4,28.7 144.7,28.7 148.9,28.7 153.2,20.7 157.4,20.7 161.7,20.7 166.0,20.7 170.2,34.4 174.5,34.4 178.7,34.4 183.0,34.4 187.2,43.7 191.5,43.7 195.7,43.7 200.0,43.7 200,60" fill="url(#sg)"></polygon>
-<polyline points="0.0,17.2 4.3,17.2 8.5,17.2 12.8,17.2 17.0,24.1 21.3,24.1 25.5,24.1 29.8,24.1 34.0,32.2 38.3,32.2 42.6,32.2 46.8,32.2 51.1,41.3 55.3,41.3 59.6,41.3 63.8,41.3 68.1,49.4 72.3,49.4 76.6,49.4 80.9,49.4 85.1,54.0 89.4,54.0 93.6,54.0 97.9,54.0 102.1,47.1 106.4,47.1 110.6,47.1 114.9,47.1 119.1,37.9 123.4,37.9 127.7,37.9 131.9,37.9 136.2,28.7 140.4,28.7 144.7,28.7 148.9,28.7 153.2,20.7 157.4,20.7 161.7,20.7 166.0,20.7 170.2,34.4 174.5,34.4 178.7,34.4 183.0,34.4 187.2,43.7 191.5,43.7 195.7,43.7 200.0,43.7" fill="none" stroke="#8fe0ff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></polyline></svg></div></div></div>
-<div class="toast"></div>
+<div class="card low">
+<div class="pl strip" data-ent="media_player.demo_lounge_audio">
+<button class="pl-art pic" data-act="nav" data-path="music" aria-label="Open the player" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test')">
+<ha-icon icon="mdi:music"></ha-icon></button>
+<div class="pl-tt" data-act="nav" data-path="music">
+<div class="pl-t">Play That Funky Music</div>
+<div class="pl-s">Wild Cherry · Wild Cherry</div></div>
+<button class="pl-pp" data-pl="pp" aria-label="Play or pause">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<path class="f" d="M8.5 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L10 4.64a1 1 0 0 0-1.5.86Z"></path></svg></button></div></div></div>
 <div class="smoke">
 <ha-icon icon="mdi:smoke-detector-alert"></ha-icon><b>SMOKE DETECTED</b></div>
+<div class="toast"></div>
 
 ## Buttons
 

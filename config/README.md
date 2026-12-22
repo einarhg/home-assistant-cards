@@ -25,7 +25,8 @@ Snapshot tests use fictional data.
 
 ## Navigation
 
-The room panel links to `home` and `music` on the same dashboard by default.
+The room panel links to `home` and `music` on the same dashboard by default. Its Lights and
+Movie night pages open inside the card and need no view.
 For custom paths, add a `wallPaths` entry to `home.json`.
 
 ```json

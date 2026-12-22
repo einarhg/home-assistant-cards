@@ -2,7 +2,7 @@ import type { HassStates } from '../../shared/ha.ts';
 import { stateObj } from '../../shared/ha.ts';
 import type { MapConfig, MapFixture, MapRoom } from './config.ts';
 import type { ForecastEntry } from '../../shared/weather.ts';
-import type { fixtureState as readFixture } from './light.ts';
+import type { fixtureState as readFixture } from '../../shared/lights.ts';
 // The side panel's cards as HTML: weather, the vacuum button and the lights (a row per room). The music card
 // is the shared player (music.ts).
 // The card puts each into the panel and redraws it only when its HTML changes.

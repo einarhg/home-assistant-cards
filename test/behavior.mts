@@ -23,6 +23,30 @@ function singleTap(selector: string, label: string, expected: string): Behavior 
   };
 }
 
+/** The wall panel's rule: at its size nothing scrolls or leaves the screen, and all you tap is big enough for a finger. */
+function fitsPanel(scenario: string): Behavior {
+  return {
+    name: `${scenario} fits the wall panel, with buttons big enough to tap`, scenario,
+    async check(page) {
+      const problems = await page.evaluate(() => {
+        const found: string[] = [];
+        const look = (root: ParentNode) => root.querySelectorAll('*').forEach((el) => {
+          if (el.shadowRoot && el.localName !== 'ha-icon') look(el.shadowRoot);
+          const box = el.getBoundingClientRect();
+          const name = `${el.localName}.${el.getAttribute('class')} ${el.textContent?.trim().slice(0, 20)}`;
+          if (['auto', 'scroll'].includes(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 1) found.push('scrolls: ' + name);
+          if (!box.width || !el.matches('button,[data-act],[data-lamp],#lsl,#warm')) return;
+          if (box.left < 0 || box.top < 0 || box.right > innerWidth || box.bottom > innerHeight) found.push('off screen: ' + name);
+          if (Math.min(box.width, box.height) < 43.9) found.push(`small (${Math.round(box.width)} × ${Math.round(box.height)}): ${name}`);
+        });
+        look(window.testCard().root);
+        return found;
+      });
+      assert.deepEqual(problems, []);
+    },
+  };
+}
+
 export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   'vacuum-panel': [{
     name: 'late vacuum pictures cannot replace a newer image or restore a missing map', scenario: 'cleaning',
@@ -70,7 +94,7 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
       assert.match(await page.locator('.side .st').first().textContent({timeout:1500}) ?? '', /87%/);
     },
   }],
-  'living-room-panel': [{
+  'living-room-panel': [...['home-now', 'home-busy', 'lights', 'movie', 'music-playing', 'music-stop', 'music-plex'].map(fitsPanel), {
     name: 'media switches between Plex and music without interrupting either', scenario: 'music-playing',
     async check(page) {
       await page.evaluate(() => {
@@ -82,12 +106,12 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
           'media_player.demo_tv': {state:'playing', attributes:{source:'Plex'}},
         }};
       });
-      assert.ok(await page.locator('.plex').isVisible());
+      assert.ok(await page.locator('.pl.page .transport').isVisible());
       await page.locator('[data-source=music]').click({timeout:2500});
-      assert.ok(await page.locator('.pl.page').isVisible());
+      assert.ok(await page.locator('.pl.page .pl-vol').isVisible());
       await page.locator('[data-source=plex]').click({timeout:2500});
       assert.deepEqual(await page.evaluate(() => window.calls), []);
-      await page.locator('.plex [data-a=playback]').click({timeout:2500});
+      await page.locator('[data-plex=playback]').click({timeout:2500});
       assert.deepEqual(await page.evaluate(() => window.calls), ['media_player.media_pause {"entity_id":"media_player.demo_plex"}']);
     },
   }, {
@@ -102,32 +126,48 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
       assert.deepEqual(await page.evaluate(() => window.calls), []);
     },
   }, {
-    name: 'a held redraw never reverses the displayed lock command', scenario: 'home-now',
+    name: 'the bulb switches the light, and dragging anywhere else on its tile dims it', scenario: 'home-busy',
     async check(page) {
-      const result = await page.evaluate(async () => {
-        const { card, config, root } = window.testCard();
-        const change = (state: string) => {
-          const h = card.hass;
-          card.hass = { ...h, states: { ...h.states, [String(config.lock)]: { state } } };
-        };
-        const labels = [];
-        for (const [before, after] of [['unlocked', 'locked'], ['locked', 'unlocked']] as const) {
-          change(before);
-          const slider = window.testElement(root, '#lsl', HTMLElement);
-          const fire = (type: string) => slider.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1 }));
-          fire('pointerdown');
-          change(after);
-          const chip = window.testElement(root, '.chip[data-act=lock],.chip[data-act=unlock]', HTMLElement);
-          labels.push(chip.textContent);
-          chip.click();
-          fire('pointercancel');
-          await new Promise(resolve => setTimeout(resolve, 10));
-        }
-        return { labels, calls: window.calls };
-      });
-      assert.deepEqual(result, { labels: ['Tap to lock', 'Tap to unlock'], calls: [] });
-      await page.locator('.chip[data-act=lock]').click({ timeout: 2000 });
-      assert.deepEqual(await page.evaluate(() => window.calls), ['lock.lock {"entity_id":"lock.demo_front"}']);
+      await page.locator('.bulb').click({ timeout: 2000 });
+      const box = (await page.locator('#lsl').boundingBox())!;
+      await page.mouse.move(box.x + box.width * .4, box.y + 10);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width * .75, box.y + 30);
+      assert.equal(await page.locator('#lsl .lvb-v').textContent(), '75%');
+      await page.mouse.up();
+      // the lava lamp can't dim, so the command goes to the bulbs that can
+      const calls = await page.evaluate(() => window.calls);
+      assert.equal(calls.length, 2);
+      assert.equal(calls[0], 'light.toggle {"entity_id":"light.demo_living_room"}');
+      assert.match(calls[1]!, /^light\.turn_on .*"brightness_pct":75/);
+      assert.ok(!calls[1]!.includes('lava'));
+    },
+  }, {
+    name: 'each lamp has its own bar and switch, and the way back needs no other dashboard view', scenario: 'lights',
+    async check(page) {
+      assert.deepEqual(await page.locator('.lgrid .lvb-n').allTextContents(), ['Ceiling', 'Tri', 'Globe', 'Floor lamp', 'TV backlight', 'Lava lamp', 'Hallway']);
+      await page.locator('[data-act=lamp][data-k="6"]').click({ timeout: 2000 });
+      await page.locator('[data-act=lamp][data-k="2"]').click({ timeout: 2000 }); // offline
+      assert.equal(await page.locator('.toast.on').textContent(), 'Globe is offline');
+      await page.locator('.back').click({ timeout: 2000 });
+      assert.ok(await page.locator('.therm').isVisible());
+      assert.deepEqual(await page.evaluate(() => [window.calls, window.events]), [['light.turn_off {"entity_id":["light.demo_hallway"]}'], []]);
+    },
+  }, {
+    name: 'a redraw keeps unsaved Movie night levels, and smoke still covers them', scenario: 'movie',
+    async check(page) {
+      const set = (id: string, state: string, attributes = {}) => page.evaluate(({ id, state, attributes }) => {
+        const { card } = window.testCard();
+        card.hass = { ...card.hass, states: { ...card.hass.states, [id]: { state, attributes } } };
+      }, { id, state, attributes });
+      await page.locator('[data-a=edit]').click({ timeout: 2000 });
+      await page.locator('[data-group=floor]').press('End');
+      await set('sun.sun', 'above_horizon', { elevation: 30 }); // another sky, so the page is drawn again
+      assert.equal(await page.locator('[data-group=floor] .lvb-v').textContent(), '100%');
+      const { smoke } = await page.evaluate(() => window.testCard().config);
+      await set(String(smoke), 'on');
+      assert.ok(await page.locator('.smoke').isVisible());
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
     },
   }, {
     name: 'a drag cannot suppress a smoke alert', scenario: 'home-phone',

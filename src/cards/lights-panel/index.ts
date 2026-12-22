@@ -20,7 +20,8 @@ import { brightnessTargets, hasColorTemp, powerDomain } from '../../shared/light
 import { skyGradient, skyPhase } from '../../shared/sky.ts';
 import { DEFAULTS } from './config.ts';
 import type { LightsConfig } from './config.ts';
-import { allLights, lightIds, members, roomItems, roomScenes, withGroups } from './model.ts';
+import { allLights, lightIds, members, roomItems, withGroups } from './model.ts';
+import { roomScenes } from '../../shared/scenes.ts';
 import type { LightItem } from './model.ts';
 import { esc } from '../../shared/text.ts';
 import { panelLinks, panelStyles } from '../../shared/panels.ts';

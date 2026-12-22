@@ -1,0 +1,50 @@
+# living-room-panel / music-plex
+# Plex plays on the TV: its controls, and two buttons to switch to the music.
+
+## HTML
+<style>[styles.css.txt 8019428c]</style>
+<div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
+<div class="shade"></div>
+<button class="rb back" data-act="nav" data-path="home" aria-label="Back">
+<ha-icon icon="mdi:arrow-left"></ha-icon></button>
+<div class="sources">
+<button class="rb on" data-act="source" data-source="plex" aria-label="Plex" aria-pressed="true">
+<ha-icon icon="mdi:plex"></ha-icon></button>
+<button class="rb" data-act="source" data-source="music" aria-label="Music" aria-pressed="false">
+<ha-icon icon="mdi:music"></ha-icon></button></div>
+<div class="mroot">
+<div class="pl page" data-ent="media_player.demo_plex">
+<div class="pl-in">
+<div class="pl-top">
+<img class="pl-art" style="object-fit:cover" alt="" src="/api/media_player_proxy/demo?token=test">
+<div class="pl-tt" style="cursor:default">
+<div class="pl-k">Plex · Playing</div>
+<div class="pl-t">Example Show · S1 · E1</div>
+<div class="pl-s">Pilot</div></div></div>
+<div class="pl-prog">
+<div class="pl-bar" style="cursor:default"><i style="width: 27.88%;"></i></div>
+<div class="pl-times"><span class="pl-pos">14:30</span><span class="pl-dur">-37:30</span></div></div>
+<div class="pl-ctl transport" style="--mdc-icon-size:calc(var(--u)*6)">
+<button data-plex="back" aria-label="Rewind 10 seconds">
+<ha-icon icon="mdi:rewind-10"></ha-icon></button>
+<button class="pl-pp" data-plex="playback" aria-label="Pause">
+<ha-icon icon="mdi:pause"></ha-icon></button>
+<button data-plex="ahead" aria-label="Skip forward 30 seconds">
+<ha-icon icon="mdi:fast-forward-30"></ha-icon></button>
+<button data-plex="stop" aria-label="Stop playback">
+<ha-icon icon="mdi:stop"></ha-icon></button></div></div></div></div>
+<div class="toast"></div>
+
+## Buttons
+[0] data-act=source data-source=plex ""
+  tap 1: html f505211c
+[1] data-act=source data-source=music ""
+  tap 1: button class "rb on"; html c57bc173
+[2] data-plex=back ""
+  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":860}; html 6f0154f5
+[3] data-plex=playback ""
+  tap 1: call media_player.media_pause {"entity_id":"media_player.demo_plex"}; html 6f0154f5
+[4] data-plex=ahead ""
+  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":890}; html c66c2d27
+[5] data-plex=stop ""
+  tap 1: call media_player.media_stop {"entity_id":"media_player.demo_plex"}; html c66c2d27

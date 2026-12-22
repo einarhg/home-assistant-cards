@@ -2,7 +2,7 @@
 # Calm afternoon 40 minutes before sunset, nothing going on.
 
 ## HTML
-<style>[styles.css.txt 60ed05e8]</style>
+<style>[styles.css.txt a2ccf21f]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(20, 27, 61), rgb(106, 58, 98));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>

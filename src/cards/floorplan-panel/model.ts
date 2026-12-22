@@ -12,7 +12,7 @@ import { MOP_PHASE } from '../../shared/vacuum.ts';
 import { WASHER, readWasher, secondsLeft, timeLeft } from '../../shared/washer.ts';
 import { HOT_TUB_POWER, VACUUM_ROOM } from './config.ts';
 import type { MapConfig, MapFixture, MapRoom } from './config.ts';
-import { fixtureState } from './light.ts';
+import { fixtureState } from '../../shared/lights.ts';
 import { VIEW } from './geometry.ts';
 import { positionDelayed } from './vacuum.ts';
 

@@ -27,6 +27,45 @@ declare global {
   }
 }
 
+/**
+ * The `wide` attribute (with `embedded`): on a small landscape touch panel the menu fills the screen without
+ * scrolling, the picture and levels on the left, the buttons on the right. The parent gives it its height and its
+ * unit --u, and leaves the top left corner free for a back button. --px is one pixel on a panel 375 high.
+ */
+const px = (n: number) => `calc(var(--px)*${n})`;
+/** One rule per line, each only for the wide layout. */
+const wide = (rules: string) => rules.trim().split('\n').map((rule) => ':host([wide]) ' + rule.trim()).join('\n');
+const wideCss = `@media (orientation:landscape){
+  :host([wide]){--px:calc(var(--u,1vmin)*.26667)}
+  :host([wide]),:host([wide]) main,:host([wide]) article{height:100%}
+  ${wide(`
+    article{width:100%;border:0;border-radius:0;background:none;padding:0;display:grid;grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:${px(8)} ${px(16)}}
+    article>header{grid-column:1/-1;min-height:${px(48)};padding-left:${px(60)}}
+    h2{font-size:${px(26)}}
+    h2 ha-icon{--mdc-icon-size:${px(25)}}
+    header span{font-size:${px(15)}}
+    :is(.scene,.plex){margin:0;grid-area:2/1}
+    .scene svg{border-radius:${px(16)}}
+    .levels{grid-area:3/1;margin:0;display:grid;grid-template-columns:repeat(3,1fr);text-align:left;gap:${px(6)} ${px(12)};font-size:${px(15)};align-content:center}
+    .levels span{display:flex;justify-content:space-between;padding:0 ${px(6)}}
+    nav{padding:${px(4)};gap:${px(4)}}
+    nav button{min-height:${px(48)}}
+    article>nav{grid-area:2/2/4;grid-template-columns:1fr;border-radius:${px(20)}}
+    article>nav button{font-size:${px(18)};border-radius:${px(16)};justify-content:flex-start;padding-left:${px(22)};gap:${px(14)}}
+    article>nav button ha-icon{display:block;--mdc-icon-size:${px(24)}}
+    .follow{grid-area:4/1;padding:0 ${px(6)};font-size:${px(16)};min-height:${px(48)};--mdc-icon-size:${px(34)}}
+    .edit{grid-area:4/2;margin:0;width:100%;min-height:${px(48)};font-size:${px(16)};background:#ffffff12;border-radius:${px(16)};--mdc-icon-size:${px(20)}}
+    footer{grid-area:4/1;margin:0;font-size:${px(13)}}
+    article:has(.follow)>footer{display:none}
+    article:has(fieldset){grid-template-columns:1fr 1fr}
+    article:has(fieldset)>footer{grid-area:4/1/5/3;font-size:${px(15)}}
+    fieldset{grid-area:3/1/4/3;grid-template-columns:1fr 1fr;margin:0;align-content:start;--lvb-h:${px(52)};--u:${px(8)};gap:${px(6)}}
+    article>.pair{grid-area:2/1;grid-template-columns:1fr 1fr;margin:0}
+    article>fieldset~.pair{grid-column:2}
+    article>.pair button{justify-content:center;padding:0;font-size:${px(16)}}
+  `)}}
+`;
+
 class Movie extends BaseCard<MovieConfig> {
   pending = false;
   draft: Settings | null = null;
@@ -218,6 +257,7 @@ class Movie extends BaseCard<MovieConfig> {
     b{color:white;font-weight:550;margin-left:4px}
     footer{justify-content:center;text-align:center;margin-top:18px;line-height:1.45}
     @container(max-width:540px){.levels,.levels:has(span:nth-child(6)){display:grid;grid-template-columns:1fr 1fr;text-align:center}}
+    ${wideCss}
   `;
 }
 

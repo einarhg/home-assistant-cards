@@ -1,7 +1,10 @@
-// living-room-panel-card: the Living Room wall panel (dashboard living-room), a touch screen with two pages.
-// page: home   clock and chips, thermostat dial, light and scenes, cleanup and goodnight buttons, humidity
-// page: music  the speaker: cover art, controls, volume, and the music library window
-// Smoke covers everything in red.
+// living-room-panel-card: the Living Room wall panel (dashboard living-room), a small landscape touch screen.
+// home    clock and chips, thermostat dial, light with its lamps and two scenes, buttons, humidity or the player
+// lights  each lamp, warmth, every scene
+// movie   the Movie night menu (movie-night-card, in fancy-cards.js), when `movie` is configured
+// music   the speaker: cover art, controls, volume, the music library window; or Plex while it plays on the TV
+// Home, Lights and Movie night are pages of one card. Music is a dashboard view of its own (page: music), as it
+// was. Nothing scrolls. Smoke covers everything in red.
 //
 //   model.ts     reads HA into what each page shows
 //   view.ts      the pages as HTML
@@ -17,9 +20,9 @@ import { HistoryRequest } from '../../shared/history.ts';
 import type { HassWebSocket } from '../../shared/history.ts';
 import { BaseCard, defineCard } from '../../shared/base-card.ts';
 import { ThermostatTargets, dragDial } from '../../shared/dial.ts';
-import { lockAction, navigate, openMoreInfo, stateOf } from '../../shared/ha.ts';
+import { navigate, openMoreInfo, stateOf } from '../../shared/ha.ts';
 import type { HassServices, ServiceData } from '../../shared/ha.ts';
-import { dragBrightness } from '../../shared/level-bar.ts';
+import { dragBrightness, dragLevel } from '../../shared/level-bar.ts';
 import { powerDomain } from '../../shared/lights.ts';
 import { bindPlayer, openLibrary, playerHtml, playerSignature, tickPlayers } from '../../shared/music.ts';
 import type { PlayerHass } from '../../shared/music/model.ts';
@@ -27,11 +30,11 @@ import { clamp } from '../../shared/num.ts';
 import { clock } from '../../shared/time.ts';
 import { VacuumControl } from '../../shared/vacuum.ts';
 import { DEFAULTS } from './config.ts';
-import type { LivingConfig } from './config.ts';
-import { readHome, readMusic } from './model.ts';
-import { activePlex, controlPlex, plexHtml, tickPlex } from '../../shared/plex.ts';
+import type { LivingConfig, Page } from './config.ts';
+import { readHome, readLights, readMovie, readMusic } from './model.ts';
+import { controlPlex, plexHtml } from '../../shared/plex.ts';
 import { CSS } from './styles.ts';
-import { homeHtml, musicHtml } from './view.ts';
+import { homeHtml, lightsHtml, movieHtml, musicHtml } from './view.ts';
 
 interface LivingHass extends PlayerHass, HassServices, HassWebSocket {
   locale?: { language?: string };
@@ -42,6 +45,7 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
   vacuumControl = new VacuumControl(this);
 
   static override actionKey = 'act';
+  static override styles = CSS;
   protected override get defaults() { return LivingRoomPanelCard.defaults; }
   static defaults = DEFAULTS;
 
@@ -56,16 +60,19 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
   draggingLight: boolean | undefined;
   targets: ThermostatTargets;
   private source: 'music' | 'plex' | null = null;
-  pageModel?: ReturnType<typeof readHome> | ReturnType<typeof readMusic>;
+  pageModel?: ReturnType<typeof readHome | typeof readLights | typeof readMovie | typeof readMusic>;
+  /** The page opened from another one here; else the configured one. */
+  private opened: Page | null = null;
+  get page() { return this.opened ?? this.config.page; }
+  /** Kept while its page is open, so a redraw doesn't lose unsaved preset levels. */
+  private movieCard: HTMLElementTagNameMap['movie-night-card'] | null = null;
 
   constructor() {
     super();
     this.shadowRoot.addEventListener('click', event => {
-      const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('.plex [data-a]') : null;
+      const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-plex]') : null;
       const id = this.config.plex;
-      if (button?.dataset.a && id && this.config.page === 'music') {
-        void controlPlex(this, id, button.dataset.a, () => this._tickMusic());
-      }
+      if (button?.dataset.plex && id) void controlPlex(this, id, button.dataset.plex, () => tickPlayers(this.shadowRoot, this._hass));
     });
     bindPlayer(this.shadowRoot, () => ({
       hass: this._hass,
@@ -82,7 +89,6 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
         }, { inline: true });
       },
     }));
-    this.source = null;
     this._hist = null; // humidity over 24 h
     this._histAt = 0;
     this.targets = new ThermostatTargets(this);
@@ -107,8 +113,10 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
     this._hist = null;
     this._histAt = 0;
     this.library?.close();
-    const player = config?.player ?? DEFAULTS.player;
-    super.setConfig(!player && config?.page === 'music' ? { ...config, page: 'home' } : config);
+    this.opened = null;
+    this.movieCard = null;
+    const missing = config?.page === 'music' ? !(config.player ?? DEFAULTS.player) : config?.page === 'movie' && !config.movie;
+    super.setConfig(missing ? { ...config, page: 'home' } : config);
   }
 
   connectedCallback() {
@@ -132,7 +140,7 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
 
   override shouldUpdate(hass: LivingHass | undefined) {
     if (this.library) {
-      if (this.config.page === 'music' && stateOf(hass, this.config.smoke) !== 'on') {
+      if (this.page === 'music' && stateOf(hass, this.config.smoke) !== 'on') {
         this.library.setHass(hass);
         return false;
       }
@@ -145,18 +153,30 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
   // Draw the same model we compared. The clock ticks independently.
   override signature(hass: LivingHass | undefined) {
     const c = this.config;
-    if (c.page === 'music') {
+    if (this.page === 'lights') return JSON.stringify(this.pageModel = readLights(hass, c));
+    if (this.page === 'movie') return JSON.stringify(this.pageModel = readMovie(hass, c));
+    if (this.page === 'music') {
       this.pageModel = readMusic(hass, c);
-      return JSON.stringify(['music', this.pageModel, playerSignature(hass, c.player), this.sigOf(hass, [c.plex, c.tv]), this.source]);
+      return JSON.stringify([this.pageModel, playerSignature(hass, c.player), this.sigOf(hass, [c.plex, c.tv]), this.source]);
     }
     this.pageModel = readHome(hass, c, c.climate ? this.targets.get(c.climate) : null, this._hist, this.vacuumControl.busy);
     const { clock, ...home } = this.pageModel;
-    return JSON.stringify(['home', clock.hour, home]);
+    return JSON.stringify([clock.hour, home, home.player && playerSignature(hass, home.player)]);
   }
 
-  /** Goes to another view of this dashboard ("music", "home"). */
+  /** Opens another page: here, except to and from Music, which is another view of this dashboard. */
   _nav(view?: string) {
     if (!view) return;
+    if (this.config.page !== 'music' && (view === 'home' || view === 'lights' || view === 'movie')) {
+      if (view === 'movie' && !customElements.get('movie-night-card')) {
+        this.toast('Movie night is unavailable');
+        return;
+      }
+      this.opened = view;
+      this.resetGestures(); // a light just dragged would hold this redraw back
+      this.redraw();
+      return;
+    }
     const dashboard = window.location.pathname.split('/').slice(0, 2).join('/');
     const path = this.config.paths[view] || `${dashboard}/${view}`;
     navigate(path + (window.location.search || ''));
@@ -185,6 +205,12 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
       case 'light':
         if (c.light) this.call(powerDomain([c.light]), 'toggle', { entity_id: c.light });
         break;
+      case 'lamp': {
+        const lamp = this._lamp(d.k);
+        if (lamp?.na) this.toast(`${lamp.name} is offline`);
+        else if (lamp) this.call(powerDomain(lamp.ids), lamp.on ? 'turn_off' : 'turn_on', { entity_id: lamp.ids });
+        break;
+      }
       case 'scene':
         this.call('scene', 'turn_on', { entity_id: d.ent });
         break;
@@ -203,12 +229,6 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
       case 'laundry':
         this.call('input_boolean', 'turn_off', { entity_id: c.laundry });
         break;
-      case 'lock':
-      case 'unlock':
-        // A slider can hold the old label on screen while HA updates the lock.
-        if (c.lock && lockAction(stateOf(this.hass, c.lock)) === d.act)
-          this.call('lock', d.act, { entity_id: c.lock });
-        break;
       case 'more':
         if (d.ent) openMoreInfo(this, d.ent);
         break;
@@ -216,27 +236,54 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
     }
   }
 
-  /** Wires the page just drawn: sliders and the thermostat dial. */
-  _bind() {
-    const sr = this.shadowRoot;
-    const bar = sr.querySelector<HTMLElement>('#lsl');
-    if (bar) bar.addEventListener('pointerdown', (ev) => {
+  /** The lamp of a bar or button on the Lights page. */
+  _lamp(index?: string) {
+    return this.pageModel?.page === 'lights' ? this.pageModel.lamps[Number(index)] : undefined;
+  }
+
+  /**
+   * Drag anywhere on `bar`, except on its own button. The page isn't redrawn meanwhile, nor for a moment after a
+   * change (`done(true)`), until HA reports it.
+   */
+  _slider(bar: HTMLElement | null, start: (ev: PointerEvent, done: (changed: boolean) => void) => void) {
+    bar?.addEventListener('pointerdown', (ev) => {
+      if (ev.target instanceof Element && ev.target.closest('button')) return;
       clearTimeout(this._releaseLight);
       this.draggingLight = true;
-      dragBrightness(bar, ev, this, this.config.light, {
-        preview: (pct) => {
-          const label = sr.querySelector('#lpct');
-          if (label) label.innerHTML = pct + '<small>%</small>';
-        },
-        finish: (pct) => {
-          this._releaseLight = setTimeout(() => {
-            this.draggingLight = false;
-            this.redraw();
-          }, pct == null ? 0 : 700);
-        },
+      start(ev, (changed) => {
+        this._releaseLight = setTimeout(() => {
+          this.draggingLight = false;
+          this.redraw();
+        }, changed ? 700 : 0);
       });
     });
-    this._bindDial();
+  }
+
+  /** Wires the page just drawn: sliders and the thermostat dial. */
+  _bind() {
+    const model = this.pageModel;
+    if (model?.page === 'home') {
+      const bar = this.shadowRoot.querySelector<HTMLElement>('#lsl');
+      if (bar && model.light.dimmable) this._slider(bar, (ev, done) => dragBrightness(bar, ev, this, this.config.light, { finish: (pct) => done(pct != null) }));
+      this._bindDial();
+    } else if (model?.page === 'lights') {
+      this.shadowRoot.querySelectorAll<HTMLElement>('[data-lamp]').forEach((bar) => {
+        const lamp = this._lamp(bar.dataset.lamp);
+        if (lamp?.dimmable) this._slider(bar, (ev, done) => dragBrightness(bar, ev, this, lamp.ids, { finish: (pct) => done(pct != null) }));
+      });
+      const { warmth } = model;
+      const bar = this.shadowRoot.querySelector<HTMLElement>('#warm');
+      if (bar && warmth) this._slider(bar, (ev, done) => {
+        ev.preventDefault();
+        dragLevel(bar, ev, {
+          lo: warmth.lo, hi: warmth.hi, step: 50,
+          onEnd: (kelvin) => {
+            if (kelvin != null) this.call('light', 'turn_on', { entity_id: warmth.ids, color_temp_kelvin: kelvin });
+            done(kelvin != null);
+          },
+        });
+      });
+    }
   }
 
   /** Drag the target marker around the dial (the ring, not the middle); sent to HA when let go. */
@@ -254,7 +301,7 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
 
   /** Every second: the clock, the music position; the humidity history every 15 min. */
   _tick() {
-    if (this._hass && this.config && this.config.page !== 'music' && this._minute !== Math.floor(Date.now() / 60000)) {
+    if (this._hass && this.config && this.page !== 'music' && this._minute !== Math.floor(Date.now() / 60000)) {
       this._minute = Math.floor(Date.now() / 60000);
       this.update(this._hass);
     }
@@ -267,13 +314,8 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
     sr.querySelectorAll('.dt').forEach((el) => {
       if (el.textContent !== now.date) el.textContent = now.date;
     });
-    if (this.config.page === 'music') this._tickMusic();
-    else if (Date.now() - this._histAt > 9e5) this._loadHist();
-  }
-
-  _tickMusic() {
-    tickPlayers(this.shadowRoot, this._hass);
-    tickPlex(this.shadowRoot, this._hass, this.config.plex);
+    if (this.page === 'music') tickPlayers(sr, this._hass);
+    else if (this.page === 'home' && Date.now() - this._histAt > 9e5) this._loadHist();
   }
 
   /** Humidity over the last 24 h from HA's history, as 48 half-hour averages. */
@@ -313,18 +355,46 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
   }
 
   override render() {
+    const c = this.config;
     const model = this.pageModel;
-    if (!model) return;
-    if ('art' in model) {
-      const c = this.config;
-      const plex = activePlex(this._hass, c.plex, c.tv);
-      const showPlex = !!plex && this.source !== 'music';
-      const player = showPlex ? plexHtml(this._hass, plex) : playerHtml(this._hass, c.player, { page: true, power: true });
-      this.shadowRoot.innerHTML = musicHtml(model, CSS, player, c.name, !!plex, showPlex);
-    } else this.shadowRoot.innerHTML = homeHtml(model, this.config, CSS);
+    if (!model) return '';
+    if (model.page !== 'movie') this.movieCard = null;
+    switch (model.page) {
+      case 'lights': return lightsHtml(model);
+      case 'movie': return movieHtml(model);
+      case 'music': {
+        const showPlex = !!model.plex && this.source !== 'music';
+        return musicHtml(model, showPlex && model.plex
+          ? plexHtml(this._hass, model.plex, { page: true })
+          : playerHtml(this._hass, c.player, { page: true, power: true }), showPlex);
+      }
+      default: return homeHtml(model, c, model.player ? playerHtml(this._hass, model.player, { strip: 'data-act="nav" data-path="music"' }) : '');
+    }
+  }
+
+  override afterRender() {
+    if (this.page === 'movie') this._showMovie();
     this._bind();
     this._tick();
   }
+
+  override quietUpdate() {
+    if (this.movieCard) this.movieCard.hass = this._hass;
+  }
+
+  /** Puts the shared Movie night menu on its page. */
+  _showMovie() {
+    const { movie, tv } = this.config;
+    if (!movie) return;
+    if (!this.movieCard) {
+      this.movieCard = document.createElement('movie-night-card');
+      this.movieCard.setAttribute('embedded', '');
+      this.movieCard.setAttribute('wide', '');
+      this.movieCard.setConfig(tv ? { tv, ...movie } : movie);
+    }
+    this.movieCard.hass = this._hass;
+    this.shadowRoot.querySelector('.movie')?.append(this.movieCard);
+  }
 }
 
-defineCard('living-room-panel-card', LivingRoomPanelCard, { name: 'Living room wall panel', description: 'Touch panel UI for the living room (home + music pages)' });
+defineCard('living-room-panel-card', LivingRoomPanelCard, { name: 'Living room wall panel', description: 'Touch panel for the living room: home, lights, Movie night and music' });

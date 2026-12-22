@@ -7,10 +7,12 @@ import { HUE_SCALE, WARMTH_SCALE, levelBarHtml } from '../../shared/level-bar.ts
 import { WARM_RGB, WARM_WHITE, brightnessPct, hasColor, hasColorTemp, isDimmable, lightColor, lightRgb } from '../../shared/lights.ts';
 import { clamp } from '../../shared/num.ts';
 import { esc } from '../../shared/text.ts';
-import { SCENE_ICONS, SWATCHES, WHITES } from './config.ts';
+import { SCENE_ICONS } from '../../shared/scenes.ts';
+import type { RoomScene } from '../../shared/scenes.ts';
+import { SWATCHES, WHITES } from './config.ts';
 import type { LightRoom } from './config.ts';
 import { isOn } from './model.ts';
-import type { LightItem, RoomScene } from './model.ts';
+import type { LightItem } from './model.ts';
 
 /** Header: how many lights are on, and the buttons for all lights. */
 export function headHtml(hass: HassStates, rooms: LightRoom[], lights: string[]) {

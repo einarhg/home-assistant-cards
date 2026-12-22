@@ -1,7 +1,7 @@
 import type { HassStates } from '../../shared/ha.ts';
 import type { MapConfig, MapFixture, MapRoom } from './config.ts';
 import type { Point } from './geometry.ts';
-import type { fixtureState } from './light.ts';
+import type { fixtureState } from '../../shared/lights.ts';
 // The room sheet as HTML: its head (name, temperature, someone here), and its sections (thermostat,
 // lights, cleaning, scenes, and the door, curtains, hot tub or washer for the rooms that have them).
 

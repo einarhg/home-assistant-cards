@@ -2,26 +2,12 @@
 # Music page: playing, with cover art and a position.
 
 ## HTML
-<style>[styles.css.txt a76906bf]</style>
+<style>[styles.css.txt 8019428c]</style>
 <div class="artbg" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test')"></div>
 <div class="shade"></div>
-<div class="panel-links" role="navigation" aria-label="Panels">
-<a data-panel-link="map" href="/demo-home/map" aria-label="Home Map" title="Home Map">
-<ha-icon icon="mdi:floor-plan"></ha-icon><span>Home Map</span></a>
-<a data-panel-link="overview" href="/demo-home/overview" aria-label="Overview" title="Overview">
-<ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>Overview</span></a>
-<a data-panel-link="lights" href="/demo-home/lights" aria-label="Lights" title="Lights">
-<ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights</span></a>
-<a data-panel-link="climate" href="/demo-home/climate" aria-label="Climate" title="Climate">
-<ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></a>
-<a data-panel-link="media" href="/demo-home/music" aria-label="Media" title="Media" aria-current="page">
-<ha-icon icon="mdi:play-circle-outline"></ha-icon><span>Media</span></a>
-<a data-panel-link="wall" href="/demo-home/wall" aria-label="Wall" title="Wall">
-<ha-icon icon="mdi:tablet-dashboard"></ha-icon><span>Wall</span></a></div>
-<div class="media-head">
 <button class="rb back" data-act="nav" data-path="home" aria-label="Back">
-<ha-icon icon="mdi:arrow-left"></ha-icon></button><strong>Living room</strong></div>
-<div class="mroot mus">
+<ha-icon icon="mdi:arrow-left"></ha-icon></button>
+<div class="mroot">
 <div class="pl page" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
 <div class="pl-top">
@@ -67,25 +53,21 @@
 <div class="toast"></div>
 
 ## Buttons
-[0] data-act=nav data-path=home ""
-  tap 1: navigate /harness.html/home; html 8f4043e4
-[1] data-pl=lib ""
-  tap 1: html ec3ba229
-[2] data-pl=info "Now playing · Lounge speakerPlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html 8f4043e4
-[3] data-pl=seek ""
-  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_lounge_audio","seek_position":0}; html b118ab9a
-[4] data-pl=shuf ""
-  tap 1: call media_player.shuffle_set {"entity_id":"media_player.demo_lounge_audio","shuffle":false}; html 8c7d0fb7
-[5] data-pl=prev ""
-  tap 1: call media_player.media_previous_track {"entity_id":"media_player.demo_lounge_audio"}; html 8c7d0fb7
-[6] data-pl=pp ""
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html 8c7d0fb7
-[7] data-pl=next ""
-  tap 1: call media_player.media_next_track {"entity_id":"media_player.demo_lounge_audio"}; html 8c7d0fb7
-[8] data-pl=mute ""
-  tap 1: call media_player.volume_mute {"entity_id":"media_player.demo_lounge_audio","is_volume_muted":true}; html 8c7d0fb7
-[9] input.pl-v ""
-  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.demo_lounge_audio","volume_level":0.37}; html 16673adf
-[10] data-pl=power ""
-  tap 1: call media_player.turn_off {"entity_id":"media_player.demo_lounge_audio"}; html 8c7d0fb7
+[0] data-pl=lib ""
+  tap 1: html feeb2773
+[1] data-pl=info "Now playing · Lounge speakerPlay That Funky MusicWild Cherry · Wild Cherry"
+  tap 1: more-info media_player.demo_lounge_audio; html 601f3c36
+[2] data-pl=seek ""
+  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_lounge_audio","seek_position":0}; html 97bf2df0
+[3] data-pl=shuf ""
+  tap 1: call media_player.shuffle_set {"entity_id":"media_player.demo_lounge_audio","shuffle":false}; html 7bb34e49
+[4] data-pl=prev ""
+  tap 1: call media_player.media_previous_track {"entity_id":"media_player.demo_lounge_audio"}; html 7bb34e49
+[5] data-pl=next ""
+  tap 1: call media_player.media_next_track {"entity_id":"media_player.demo_lounge_audio"}; html 7bb34e49
+[6] data-pl=mute ""
+  tap 1: call media_player.volume_mute {"entity_id":"media_player.demo_lounge_audio","is_volume_muted":true}; html 7bb34e49
+[7] input.pl-v ""
+  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.demo_lounge_audio","volume_level":0.37}; html 95e69b31
+[8] data-pl=power ""
+  tap 1: call media_player.turn_off {"entity_id":"media_player.demo_lounge_audio"}; html 7bb34e49
