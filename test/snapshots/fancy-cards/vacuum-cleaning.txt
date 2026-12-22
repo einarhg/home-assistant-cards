@@ -18,7 +18,7 @@
 <rect x="27" y="12" width="10" height="4" rx="2" fill="#64748b"></rect></g></svg>
 <div class="txt" data-act="info">
 <div class="nm">Robot vacuum</div>
-<div class="stt">Sweeping</div>
+<div class="stt">Vacuuming</div>
 <div class="mt"><span>
 <ha-icon icon="mdi:battery-60"></ha-icon>64%</span><span>18.3 m² · 13 min</span></div></div>
 <div class="btns">
@@ -28,7 +28,7 @@
 <ha-icon icon="mdi:map-outline"></ha-icon></button></div></div></ha-card>
 
 ## Buttons
-[0] data-act=info "Robot vacuumSweeping 64%18.3 m² · 13 min"
+[0] data-act=info "Robot vacuumVacuuming 64%18.3 m² · 13 min"
   tap 1: more-info vacuum.demo_robot_robot_cleaner
   tap 2: more-info vacuum.demo_robot_robot_cleaner
 [1] data-act=go "Stop & go home"

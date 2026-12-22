@@ -343,7 +343,7 @@
 <circle cx="32" cy="32" r="4" fill="#38bdf8"></circle>
 <rect x="27" y="12" width="10" height="4" rx="2" fill="#64748b"></rect></g></svg>
 <div class="vt" data-a="info" data-e="vacuum.demo_robot_robot_cleaner">
-<div class="big" style="color:#38bdf8">Sweeping</div>
+<div class="big" style="color:#38bdf8">Vacuuming</div>
 <div class="sub">64% battery · 18.3 m² · 13 min</div></div>
 <button class="pb " data-a="vgo">
 <ha-icon icon="mdi:home-import-outline"></ha-icon>Stop &amp; go home</button></div></div>
@@ -447,7 +447,7 @@
 [10] data-a=info data-e=cover.demo_curtain_2 "Curtain 240% open"
   tap 1: more-info cover.demo_curtain_2
   tap 2: more-info cover.demo_curtain_2
-[11] data-a=info data-e=vacuum.demo_robot_robot_cleaner "Sweeping64% battery · 18.3 m² · 13 min"
+[11] data-a=info data-e=vacuum.demo_robot_robot_cleaner "Vacuuming64% battery · 18.3 m² · 13 min"
   tap 1: more-info vacuum.demo_robot_robot_cleaner
   tap 2: more-info vacuum.demo_robot_robot_cleaner
 [12] data-a=vgo "Stop & go home"

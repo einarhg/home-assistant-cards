@@ -6,7 +6,7 @@ import type { HassStates } from './ha.ts';
 import { humanize } from './text.ts';
 import { ALERT_RED, AMBER, BLUE, GREEN, VIOLET, levelColor } from './colors.ts';
 import { profile } from './profile.ts';
-import { MOP_PHASE, VACUUM, isCleaning, jobName, robotBody } from './vacuum.ts';
+import { VACUUM, isCleaning, robotBody, statusWords } from './vacuum.ts';
 
 export interface VacuumItem {
   entity: string;
@@ -43,7 +43,7 @@ type States = HassStates | undefined;
 export const isPaused = (hass: States, c: VacuumConfig) => stateOf(hass, c.vacuum) === 'paused' || /pause/i.test(String(stateOf(hass, c.status)));
 
 /**
- * Friendly text for the robot's status sensor (jobName), with the dock's progress while it is busy.
+ * Friendly text for the robot's status sensor, with the dock's progress while it is busy.
  */
 export function describeStatus(hass: States, c: VacuumConfig, raw: unknown) {
   if (/stationworking/.test(String(raw).toLowerCase())) {
@@ -57,7 +57,7 @@ export function describeStatus(hass: States, c: VacuumConfig, raw: unknown) {
     }
     return `Dock busy${progress != null ? ` · ${progress}%` : ''}`;
   }
-  return jobName(raw, Number(attrOf(hass, c.vacuum, 'vacuum.sweep_mop_type')), stateOf(hass, MOP_PHASE) === 'on') || humanize(raw);
+  return statusWords(hass, c.vacuum, raw);
 }
 
 /** The cleaning time sensor in minutes, whatever unit it reports. */

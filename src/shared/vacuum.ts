@@ -1,7 +1,7 @@
 // The robot vacuum (Xiaomi Robot Vacuum 5 Pro, xiaomi_miot): its entities, whether it is
 // cleaning, and the little robot drawing used by the cards.
 
-import { isMissing, stateOf } from './ha.ts';
+import { attrOf, isMissing, stateOf } from './ha.ts';
 import type { HassStates, ServiceData, ServiceTarget } from './ha.ts';
 import { humanize } from './text.ts';
 import { ALERT_RED, BLUE, GREEN, VIOLET } from './colors.ts';
@@ -12,7 +12,7 @@ export const VACUUM = profile.devices.vacuum ?? {};
 export const MOP_PHASE = VACUUM.mopPhase;
 
 /**
- * Words for the status sensor values that need explaining: the dock trips of a multitask clean,
+ * Words for the status sensor values that need explaining: the dock trips of a multitask clean, mapping,
  * and vacuuming versus mopping. The robot always says "sweeping", so the job comes from the vacuum's
  * vacuum.sweep_mop_type attribute (1 vacuum, 2 mop, 3 both, 4 vacuum then mop) and, for type 4,
  * whether MOP_PHASE is on. Null for any other status.
@@ -24,6 +24,7 @@ export function jobName(status: unknown, sweepMopType: number, mopPhaseOn: boole
   if (q === 'gochargebreak') return 'Going to recharge';
   if (q === 'go charging') return 'Going home';
   if (q === 'washbreak') return 'Mop wash paused';
+  if (q === 'buildingmap') return 'Making a map';
   if (q === 'sweeping') {
     if (sweepMopType === 2 || (sweepMopType === 4 && mopPhaseOn)) return 'Mopping';
     if (sweepMopType === 3) return 'Vacuuming + mopping';
@@ -32,6 +33,10 @@ export function jobName(status: unknown, sweepMopType: number, mopPhaseOn: boole
   }
   return null;
 }
+
+/** The status sensor's value in words, for every screen: jobName where it needs explaining, else the value itself. */
+export const statusWords = (hass: HassStates | undefined, vacuumId: string | undefined, status: unknown) =>
+  jobName(status, Number(attrOf(hass, vacuumId, 'vacuum.sweep_mop_type')), stateOf(hass, MOP_PHASE) === 'on') || humanize(status);
 
 // Include short dock visits during a multi-stage clean. A standalone wash or dry isn't a clean.
 export const vacuumBusy = (vac: string, status: string) =>
@@ -125,7 +130,7 @@ export function readVacuum(hass: HassStates | undefined, vacuumId?: string, stat
     cleaning,
     returning,
     color: cleaning ? BLUE : returning ? VIOLET : vac === 'error' ? ALERT_RED : GREEN,
-    text: humanize(isMissing(status) ? vac : status),
+    text: isMissing(status) ? humanize(vac) : statusWords(hass, vacuumId, status),
   };
 }
 

@@ -76,7 +76,7 @@
 <button class="abtn" data-act="nav" data-path="movie">
 <ha-icon icon="mdi:movie-open-outline"></ha-icon><span>Movie night</span></button>
 <button class="abtn on" data-act="cleanup">
-<ha-icon icon="mdi:home-import-outline"></ha-icon><span>Stop &amp; go home</span><small>Sweeping</small></button>
+<ha-icon icon="mdi:home-import-outline"></ha-icon><span>Stop &amp; go home</span><small>Vacuuming</small></button>
 <button class="abtn on" data-act="goodnight">
 <ha-icon icon="mdi:weather-night"></ha-icon><span>Goodnight</span></button></div>
 <div class="card low">
@@ -94,14 +94,14 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Washing · 45 min"
-  tap 1: more-info sensor.demo_washing_machine_operation_state; html 47dd4adc
+  tap 1: more-info sensor.demo_washing_machine_operation_state; html 8582a7e5
 [1] data-act=nav data-path=movie "Movie night"
   tap 1: html a0d3ebf3
-[2] data-act=cleanup "Stop & go homeSweeping"
+[2] data-act=cleanup "Stop & go homeVacuuming"
   tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; button text "Stop & go homeHeading home…"; html 1d0decd9
 [3] data-act=nav data-path=music ""
-  tap 1: navigate /harness.html/music; html 47dd4adc
+  tap 1: navigate /harness.html/music; html 8582a7e5
 [4] data-act=nav data-path=music "Play That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: navigate /harness.html/music; html 47dd4adc
+  tap 1: navigate /harness.html/music; html 8582a7e5
 [5] data-pl=pp ""
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html 47dd4adc
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html 8582a7e5

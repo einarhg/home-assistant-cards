@@ -3,7 +3,7 @@
 import { outsideReading } from '../../shared/outside.ts';
 import { activePlex } from '../../shared/plex.ts';
 import { readThermostat } from '../../shared/dial.ts';
-import { attrOf, stateObj, stateOf, stateText } from '../../shared/ha.ts';
+import { attrOf, isMissing, stateObj, stateOf } from '../../shared/ha.ts';
 import type { HassStates } from '../../shared/ha.ts';
 import type { PlayerHass } from '../../shared/music/model.ts';
 import type { LivingConfig } from './config.ts';
@@ -14,7 +14,7 @@ import { profile } from '../../shared/profile.ts';
 import { roomScenes } from '../../shared/scenes.ts';
 import { skyGradient, skyPhase } from '../../shared/sky.ts';
 import { clock } from '../../shared/time.ts';
-import { isCleaning } from '../../shared/vacuum.ts';
+import { isCleaning, statusWords } from '../../shared/vacuum.ts';
 import { WASHER, readWasher, secondsLeft, timeLeft } from '../../shared/washer.ts';
 import { weatherIcon } from '../../shared/weather.ts';
 
@@ -114,6 +114,7 @@ export function readHome(
   history: number[] | null | undefined, vacuumPending: string,
 ) {
   const sw = (id?: string) => stateOf(hass, id) === 'on';
+  const robot = stateOf(hass, c.vacuum_status);
   return {
     page: 'home' as const,
     ...backdrop(hass, c),
@@ -125,7 +126,7 @@ export function readHome(
     scenes: c.scenes || [],
     scooter: c.scooter ? { on: sw(c.scooter), name: attrOf(hass, c.scooter, 'friendly_name') || 'Charge scooter' } : null,
     cleaning: isCleaning(hass, c.vacuum, c.vacuum_status),
-    vacuumText: vacuumPending || stateText(stateOf(hass, c.vacuum_status)),
+    vacuumText: vacuumPending || (isMissing(robot) ? '–' : statusWords(hass, c.vacuum, robot)),
     goodnight: { on: sw(c.goodnight), name: attrOf(hass, c.goodnight, 'friendly_name') || 'Goodnight' },
     // the player while something is loaded, in the humidity's place
     player: c.player && !readPlayer(hass, c.player).idle ? c.player : null,

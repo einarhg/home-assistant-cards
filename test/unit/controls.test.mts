@@ -7,7 +7,17 @@ import { profile } from '../../src/shared/profile.ts';
 import { roomReadings } from '../../src/shared/house.ts';
 import { dragBrightness } from '../../src/shared/level-bar.ts';
 import { bindHold } from '../../src/shared/hold.ts';
-import { VacuumControl, isCleaning } from '../../src/shared/vacuum.ts';
+import { VacuumControl, isCleaning, readVacuum, statusWords } from '../../src/shared/vacuum.ts';
+
+test('the robot says what it is doing in the same words on every screen', () => {
+  const robot = { state: 'cleaning', attributes: { 'vacuum.sweep_mop_type': 3 } };
+  const hass = { states: { robot, status: { state: 'sweeping', attributes: {} } } };
+  assert.equal(statusWords(hass, 'robot', 'BuildingMap'), 'Making a map');
+  assert.equal(statusWords(hass, 'robot', 'stationworking'), 'Dock busy');
+  assert.equal(statusWords(hass, 'robot', 'charged'), 'Charged');
+  assert.equal(readVacuum(hass, 'robot', 'status').text, 'Vacuuming + mopping');
+  assert.equal(readVacuum({ states: { robot } }, 'robot', 'status').text, 'Cleaning');
+});
 
 function setup(t: TestContext) {
   t.mock.timers.enable({ apis: ['setTimeout'] });
