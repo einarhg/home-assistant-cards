@@ -13,6 +13,7 @@ test('the robot says what it is doing in the same words on every screen', () => 
   const robot = { state: 'cleaning', attributes: { 'vacuum.sweep_mop_type': 3 } };
   const hass = { states: { robot, status: { state: 'sweeping', attributes: {} } } };
   assert.equal(statusWords(hass, 'robot', 'BuildingMap'), 'Making a map');
+  assert.equal(statusWords(hass, 'robot', 'GoChargeBuildingMap'), 'Going home');
   assert.equal(statusWords(hass, 'robot', 'stationworking'), 'Dock busy');
   assert.equal(statusWords(hass, 'robot', 'charged'), 'Charged');
   assert.equal(readVacuum(hass, 'robot', 'status').text, 'Vacuuming + mopping');

@@ -22,7 +22,7 @@ export function jobName(status: unknown, sweepMopType: number, mopPhaseOn: boole
   if (/stationworking/.test(q)) return 'Dock busy';
   if (/multitaskrecharge|breakcharging/.test(q)) return 'Recharging mid-clean';
   if (q === 'gochargebreak') return 'Going to recharge';
-  if (q === 'go charging') return 'Going home';
+  if (q === 'go charging' || q === 'gochargebuildingmap') return 'Going home';
   if (q === 'washbreak') return 'Mop wash paused';
   if (q === 'buildingmap') return 'Making a map';
   if (q === 'sweeping') {
