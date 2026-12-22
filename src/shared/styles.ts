@@ -48,6 +48,12 @@ export const toneCss = (sel: string, { on = true } = {}) =>
 /** On narrow or portrait screens the unit is a little bigger, so text stays readable. */
 export const portraitUnitCss = ':host{--u:clamp(5.6px,1.15vmin,7.2px)}';
 
+/**
+ * The height of HA's own top bar, which a full-page card leaves free: 0 when kiosk mode hides the bar (it sets its
+ * own variable and leaves HA's at 56px).
+ */
+export const headerHeight = (fallback = '0px') => `var(--kiosk-header-height,var(--header-height,${fallback}))`;
+
 /** Sizes include padding and border. */
 export const boxSizingCss = '*{box-sizing:border-box}';
 
@@ -75,7 +81,7 @@ export const noBlurCss = '@supports (-moz-appearance:none){*{-webkit-backdrop-fi
  * background layers.
  */
 export const screenCss = (controls = 'button') => `
-  ${hostCss('--u:1vmin;height:calc(100vh - var(--header-height,0px));min-height:300px')}
+  ${hostCss(`--u:1vmin;height:calc(100vh - ${headerHeight()});min-height:300px`)}
   ${boxSizingCss}
   ha-icon{display:inline-flex}
   ${controlResetCss(controls)}
@@ -96,7 +102,7 @@ export const pageCss = (
     portraitAt?: number | null;
   } = {},
 ) => `
-  ${hostCss('--u:clamp(3.4px,1vmin,7.2px);min-height:calc(100vh - var(--header-height,56px))')}
+  ${hostCss(`--u:clamp(3.4px,1vmin,7.2px);min-height:calc(100vh - ${headerHeight('56px')})`)}
   ${boxSizingCss}
   ha-icon{--mdc-icon-size:${u(4)};display:inline-flex}
   ${controlResetCss(controls)}

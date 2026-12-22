@@ -1,4 +1,4 @@
-:host{display:block;position:relative;--u:1vmin;height:calc(100vh - var(--header-height,0px));min-height:300px;color:#fff;background:#060b1c;overflow:hidden;font-family:var(--paper-font-body1_-_font-family,Roboto,-apple-system,sans-serif);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+:host{display:block;position:relative;--u:1vmin;height:calc(100vh - var(--kiosk-header-height,var(--header-height,0px)));min-height:300px;color:#fff;background:#060b1c;overflow:hidden;font-family:var(--paper-font-body1_-_font-family,Roboto,-apple-system,sans-serif);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 *{box-sizing:border-box}
 ha-icon{display:inline-flex}
 button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none;border:0;margin:0;padding:0;cursor:pointer;background:none}

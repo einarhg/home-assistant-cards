@@ -2,7 +2,7 @@
 # Lights page, opened from home: lamps lit warm, violet, on/off only, off and offline; the hallway lamp is in the group; more scenes than fit.
 
 ## HTML
-<style>[styles.css.txt 8019428c]</style>
+<style>[styles.css.txt d385fc53]</style>
 <div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
 <div class="shade"></div>
 <button class="rb back" data-act="nav" data-path="home" aria-label="Back">

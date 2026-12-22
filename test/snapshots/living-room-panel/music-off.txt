@@ -2,7 +2,7 @@
 # Music page: speaker off and muted, no picture.
 
 ## HTML
-<style>[styles.css.txt 8019428c]</style>
+<style>[styles.css.txt d385fc53]</style>
 <div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
 <div class="shade"></div>
 <button class="rb back" data-act="nav" data-path="home" aria-label="Back">

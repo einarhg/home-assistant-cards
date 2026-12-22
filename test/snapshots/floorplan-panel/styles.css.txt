@@ -1,4 +1,4 @@
-:host{display:block;position:relative;--u:1vmin;height:calc(100vh - var(--header-height,0px));min-height:300px;color:#fff;background:#060b1c;overflow:hidden;font-family:var(--paper-font-body1_-_font-family,Roboto,-apple-system,sans-serif);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+:host{display:block;position:relative;--u:1vmin;height:calc(100vh - var(--kiosk-header-height,var(--header-height,0px)));min-height:300px;color:#fff;background:#060b1c;overflow:hidden;font-family:var(--paper-font-body1_-_font-family,Roboto,-apple-system,sans-serif);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 *{box-sizing:border-box}
 ha-icon{display:inline-flex}
 button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none;border:0;margin:0;padding:0;cursor:pointer;background:none}
@@ -564,7 +564,7 @@ to{transform:translate(-40px,0)}
 :host(.stacked) .rc-lg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 :host(.stacked) .rc-lr{min-height:56px}
 #rc-mu .pl{max-width:none}
-:host(.v2:is(.medium,.compact,.isport)){height:calc(100dvh - var(--header-height,0px))}
+:host(.v2:is(.medium,.compact,.isport)){height:calc(100dvh - var(--kiosk-header-height,var(--header-height,0px)))}
 :host(.v2:is(.medium,.compact,.isport)) .root{padding-top:0;overflow:auto;overscroll-behavior-y:contain;touch-action:pan-y pinch-zoom;scrollbar-width:none;--edge:calc(var(--u)*2.2)}
 :host(:is(.medium,.compact,.isport)) .head{position:sticky;top:0;z-index:4;padding-block:var(--edge);background:#060b1c}
 :host(:is(.medium,.compact,.isport)) .main{flex:1 0 auto;overflow:visible}

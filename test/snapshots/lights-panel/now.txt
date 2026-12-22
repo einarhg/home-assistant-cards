@@ -2,7 +2,7 @@
 # Demo states at dusk: living room and kitchen on, the rest off, the desk lightstrip unavailable.
 
 ## HTML
-<style>[styles.css.txt ac0c557e]</style>
+<style>[styles.css.txt 0d71afc2]</style>
 <div class="bg" style="background: linear-gradient(rgb(20, 27, 61), rgb(106, 58, 98));"></div>
 <div class="shade"></div>
 <div class="wrap">

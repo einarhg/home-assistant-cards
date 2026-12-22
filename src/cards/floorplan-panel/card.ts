@@ -274,7 +274,8 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
   /** Phone layout: the card is taller than the screen, so popups go where the user is looking. */
   visibleBox() {
     const r = this.getBoundingClientRect();
-    const hh = parseFloat(getComputedStyle(this).getPropertyValue('--header-height')) || 0;
+    const style = getComputedStyle(this);
+    const hh = parseFloat(style.getPropertyValue('--kiosk-header-height') || style.getPropertyValue('--header-height')) || 0;
     const t = Math.max(r.top, hh);
     const b = Math.min(r.bottom, window.innerHeight);
     return { top: Math.max(0, Math.round(t - r.top)), h: Math.max(220, Math.round(b - t)) };

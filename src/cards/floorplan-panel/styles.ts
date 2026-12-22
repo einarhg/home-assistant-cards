@@ -7,7 +7,7 @@ import { drumCss } from '../../shared/laundry/styles.ts';
 import { levelBarRowCss } from '../../shared/level-bar.ts';
 import { lightRowsCss } from '../../shared/light-rows.ts';
 import { playerCss } from '../../shared/music.ts';
-import { SKY, SKY_INK, blinkKeyframes, listCss, spinKeyframes, cardCss, chipsCss, headerCss, pillCss, primaryButtonCss, roundButtonCss, screenCss, segmentedCss, sheetCss, smokeCss, toastCss, u } from '../../shared/styles.ts';
+import { SKY, SKY_INK, blinkKeyframes, listCss, spinKeyframes, cardCss, chipsCss, headerCss, headerHeight, pillCss, primaryButtonCss, roundButtonCss, screenCss, segmentedCss, sheetCss, smokeCss, toastCss, u } from '../../shared/styles.ts';
 
 /** A size on the plan: n plan units at the plan's current scale. */
 const k = (n: number) => `calc(var(--k)*${n}px)`;
@@ -410,7 +410,7 @@ export const CSS = [
   :host(.stacked) .rc-lr{min-height:56px}`,
   // Let the browser pan the entire card, including the gutters and header.
   `#rc-mu .pl{max-width:none}
-  :host(.v2:is(.medium,.compact,.isport)){height:calc(100dvh - var(--header-height,0px))}
+  :host(.v2:is(.medium,.compact,.isport)){height:calc(100dvh - ${headerHeight()})}
   :host(.v2:is(.medium,.compact,.isport)) .root{padding-top:0;overflow:auto;overscroll-behavior-y:contain;touch-action:pan-y pinch-zoom;scrollbar-width:none;--edge:calc(var(--u)*2.2)}
   :host(:is(.medium,.compact,.isport)) .head{position:sticky;top:0;z-index:4;padding-block:var(--edge);background:#060b1c}
   :host(:is(.medium,.compact,.isport)) .main{flex:1 0 auto;overflow:visible}

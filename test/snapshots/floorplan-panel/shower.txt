@@ -2,7 +2,7 @@
 # Someone in the shower: bathroom humidity 78% against about 37% in the other rooms, so steam over the shower.
 
 ## HTML
-<style>[styles.css.txt a2ccf21f]</style>
+<style>[styles.css.txt 5a6942fe]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>

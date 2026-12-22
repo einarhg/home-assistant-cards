@@ -2,7 +2,7 @@
 # Music page in portrait.
 
 ## HTML
-<style>[styles.css.txt 8019428c]</style>
+<style>[styles.css.txt d385fc53]</style>
 <div class="artbg" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test')"></div>
 <div class="shade"></div>
 <button class="rb back" data-act="nav" data-path="home" aria-label="Back">

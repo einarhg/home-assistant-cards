@@ -1,4 +1,4 @@
-import { NAVY } from './styles.ts';
+import { NAVY, headerHeight } from './styles.ts';
 
 // Shared shell for the full-width Lovelace views. Container queries also support smaller cards.
 export const panelCss = `
@@ -7,7 +7,7 @@ export const panelCss = `
   :host([embedded]){background:transparent}
   :host([embedded]) main{display:block;min-height:0;padding:0;background:none}
   :host([embedded]) article{box-shadow:none}
-  main{min-height:calc(100dvh - var(--header-height,56px));padding:clamp(8px,4cqw,60px) clamp(8px,3cqw,34px);background:radial-gradient(ellipse at top,#1e2a48,transparent 80%);display:grid;align-content:safe center}
+  main{min-height:calc(100dvh - ${headerHeight('56px')});padding:clamp(8px,4cqw,60px) clamp(8px,3cqw,34px);background:radial-gradient(ellipse at top,#1e2a48,transparent 80%);display:grid;align-content:safe center}
   article{margin:auto;width:min(100%,920px);background:linear-gradient(130deg,#202942,#11192e);border:1px solid #ffffff1c;border-radius:26px;padding:clamp(14px,3cqw,32px);box-shadow:0 15px 60px #0003}
   header,footer,h2,button{display:flex;align-items:center;gap:10px}
   header,footer{flex-wrap:wrap;justify-content:space-between}
