@@ -2,7 +2,7 @@
 # Just after midnight: heating, lights on, washer off, nothing on the speaker, so humidity shows. No Movie night, so no button for it.
 
 ## HTML
-<style>[styles.css.txt d385fc53]</style>
+<style>[styles.css.txt 4a044821]</style>
 <div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
 <div class="shade"></div>
 <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,182,74,.26),rgba(0,0,0,0) 62%)"></div>

@@ -257,6 +257,9 @@ button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none
 .lside{display:flex;flex-direction:column;gap:calc(var(--u)*1.8);min-height:0}
 .lsc{flex:1;grid-template-rows:repeat(4,minmax(0,1fr))}
 .lsc .pill{justify-content:flex-start;gap:calc(var(--u)*1.2);padding:0 calc(var(--u)*1.8)}
+.lsc .abtn{min-width:0;min-height:0;gap:calc(var(--u)*0.6);padding:0 calc(var(--u)*0.4);border-radius:calc(var(--u)*4);font-size:calc(var(--u)*3.2);line-height:1.15}
+.lsc .abtn ha-icon{--mdc-icon-size:calc(var(--u)*5)}
+.lsc .abtn span{max-width:100%;max-height:2.3em;overflow:hidden;text-overflow:ellipsis}
 .warm{flex:none;--lvb-h:calc(var(--u)*13.4);grid-template-columns:minmax(0,1fr);padding:0 calc(var(--u)*3);touch-action:none}
 .warm :is(.lvb-i,.lvb-v){display:none}
 .warm .lvb-n{text-align:right}

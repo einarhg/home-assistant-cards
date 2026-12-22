@@ -241,6 +241,22 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
       assert.deepEqual(await page.evaluate(() => [window.calls, window.events]), [['light.turn_off {"entity_id":["light.demo_hallway"]}'], []]);
     },
   }, {
+    name: 'the Lights page has every scene, also when a room has more than usual', scenario: 'lights',
+    async check(page) {
+      const scenes = page.locator('.lsc button');
+      assert.equal(await scenes.count(), 9);
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        const more = ['Arctic aurora', 'Savanna sunset', 'Spring blossom', 'Tropical twilight', 'Dimmed', 'Galaxy', 'Starlight'].map((name, i) =>
+          [`scene.demo_living_room_more_${i}`, { state: 'unknown', attributes: { friendly_name: `Living room ${name}` } }]);
+        card.hass = { ...card.hass, states: { ...card.hass.states, ...Object.fromEntries(more) } };
+      });
+      assert.equal(await scenes.count(), 16);
+      await fitsPanel('lights').check(page);
+      await scenes.last().click({ timeout: 2000 });
+      assert.deepEqual(await page.evaluate(() => window.calls), ['scene.turn_on {"entity_id":"scene.demo_living_room_more_3"}']);
+    },
+  }, {
     name: 'a redraw keeps unsaved Movie night levels, and smoke still covers them', scenario: 'movie',
     async check(page) {
       const set = (id: string, state: string, attributes = {}) => page.evaluate(({ id, state, attributes }) => {
@@ -498,6 +514,18 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
         assert.match(fresh.panel, /-2(?:\.0)?°/);
         assert.doesNotMatch(fresh.panel, /forecast/i);
         assert.match(fresh.legend, /-2(?:\.0)?°/);
+      },
+    },
+    {
+      name: 'a silent outside sensor goes by its own name, and is not mentioned when there is none', scenario: 'offline',
+      async check(page) {
+        const title = (config: Record<string, unknown>) => page.evaluate((config) => {
+          const { card, root } = window.testCard();
+          card.setConfig(config);
+          return root.querySelector('#s-weather .ttl')?.textContent;
+        }, config);
+        assert.equal(await title({ labels: { outside: 'Garden & shed', entry: 'Door' } }), 'Weather · Garden & shed not reporting');
+        assert.equal(await title({ outside_temp: '' }), 'Weather');
       },
     },
     singleTap('.lockb[data-a="unlock"]', 'Tap to unlock', 'lock.unlock {"entity_id":"lock.demo_front"}'),

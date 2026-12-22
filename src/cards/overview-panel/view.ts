@@ -158,7 +158,7 @@ export function weatherSection(hass: (HassStates & { locale?: { language?: strin
   ]
     .filter(Boolean)
     .join(' · ');
-  return `<div class="ttl"><span><ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>Weather${fallback ? ' · Balcony not reporting' : ''}</span></div> <div class="wnow" data-a="info" data-e="${esc(c.weather)}"><ha-icon icon="${weatherIcon(state)}"></ha-icon><div><b>${temp != null ? oneDecimal(temp) : a.temperature != null ? oneDecimal(parseFloat(String(a.temperature))) : '–'}°</b><span>${esc(weatherName(state))} ${fallback && temp != null ? 'forecast' : 'outside'}</span><small>${esc(details)}</small></div></div> ${days ? `<div class="fc">${days}</div>` : ''}`;
+  return `<div class="ttl"><span><ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>Weather${fallback && c.outside_temp ? ` · ${esc(c.labels.outside)} not reporting` : ''}</span></div> <div class="wnow" data-a="info" data-e="${esc(c.weather)}"><ha-icon icon="${weatherIcon(state)}"></ha-icon><div><b>${temp != null ? oneDecimal(temp) : a.temperature != null ? oneDecimal(parseFloat(String(a.temperature))) : '–'}°</b><span>${esc(weatherName(state))} ${fallback && temp != null ? 'forecast' : 'outside'}</span><small>${esc(details)}</small></div></div> ${days ? `<div class="fc">${days}</div>` : ''}`;
 }
 
 /** Home health lines. `h` from readHealth. */

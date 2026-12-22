@@ -120,6 +120,9 @@ export const CSS = [
   `.lights .pill ha-icon{--mdc-icon-size:${u(5.4)}}`,
   `.lside{display:flex;flex-direction:column;gap:${u(1.8)};min-height:0}`,
   `.lsc{flex:1;grid-template-rows:repeat(4,minmax(0,1fr))}.lsc .pill{justify-content:flex-start;gap:${u(1.2)};padding:0 ${u(1.8)}}`,
+  `.lsc .abtn{min-width:0;min-height:0;gap:${u(.6)};padding:0 ${u(.4)};border-radius:${u(4)};font-size:${u(3.2)};line-height:1.15}`,
+  `.lsc .abtn ha-icon{--mdc-icon-size:${u(5)}}`,
+  '.lsc .abtn span{max-width:100%;max-height:2.3em;overflow:hidden;text-overflow:ellipsis}',
   // the warmth bar shows only its scale, the mark and its name at the right
   `.warm{flex:none;--lvb-h:${u(13.4)};grid-template-columns:minmax(0,1fr);padding:0 ${u(3)};touch-action:none}`,
   '.warm :is(.lvb-i,.lvb-v){display:none}.warm .lvb-n{text-align:right}',

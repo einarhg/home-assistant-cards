@@ -212,7 +212,7 @@ export default {
     },
     {
       name: 'lights',
-      about: 'Lights page, opened from home: lamps lit warm, violet, on/off only, off and offline; the hallway lamp is in the group; more scenes than fit.',
+      about: 'Lights page, opened from home: lamps lit warm, violet, on/off only, off and offline; the hallway lamp is in the group; nine scenes, so three columns.',
       viewport: 'panel',
       config: HOME,
       prep: [{ click: '.lamps' }],

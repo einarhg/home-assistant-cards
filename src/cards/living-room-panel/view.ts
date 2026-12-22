@@ -99,12 +99,14 @@ export function lightsHtml(m: ReturnType<typeof readLights>) {
     cls: 'tall', attrs: `data-lamp="${k}"`,
     iconHtml: `<button class="lvb-i" data-act="lamp" data-k="${k}" aria-label="Turn ${esc(lamp.name)} ${lamp.on ? 'off' : 'on'}"><ha-icon icon="${esc(lamp.icon)}"></ha-icon></button>`,
   })).join('');
-  const scenes = m.scenes.slice(0, 8).map((s) => `<button class="pill" data-act="scene" data-ent="${esc(s.id)}"><ha-icon icon="${SCENE_ICONS[s.k] || 'mdi:palette'}"></ha-icon><span>${esc(cap(s.nm))}</span></button>`).join('');
+  // Four rows fit. With more scenes than two columns hold, narrower buttons have the icon above the name.
+  const columns = Math.max(2, Math.ceil(m.scenes.length / 4));
+  const scenes = m.scenes.map((s) => `<button class="${columns > 2 ? 'abtn' : 'pill'}" data-act="scene" data-ent="${esc(s.id)}"><ha-icon icon="${SCENE_ICONS[s.k] || 'mdi:palette'}"></ha-icon><span>${esc(cap(s.nm))}</span></button>`).join('');
   return [
     skyHtml(m.background), backHtml,
     `<div class="lights"><div class="lh"><b>${esc(m.name)} lights</b><span>${on ? `${on} of ${m.lamps.length} on` : 'All off'}</span></div>`,
     `<div class="lgrid">${lamps}<button class="pill" data-act="light"><ha-icon icon="mdi:power"></ha-icon>${on ? 'All off' : 'All on'}</button></div>`,
-    `<div class="lside">${levelBarHtml({ level: m.warmth?.level ?? 0, scale: WARMTH_SCALE, icon: 'mdi:thermometer', name: 'Warmth', value: '', cls: m.warmth ? 'warm' : 'warm dis', attrs: 'id="warm"' })}<div class="lsc">${scenes}</div></div></div>`,
+    `<div class="lside">${levelBarHtml({ level: m.warmth?.level ?? 0, scale: WARMTH_SCALE, icon: 'mdi:thermometer', name: 'Warmth', value: '', cls: m.warmth ? 'warm' : 'warm dis', attrs: 'id="warm"' })}<div class="lsc"${columns > 2 ? ` style="grid-template:none/repeat(${columns},minmax(0,1fr))"` : ''}>${scenes}</div></div></div>`,
     smokeHtml(m.smoke),
   ].join('');
 }
