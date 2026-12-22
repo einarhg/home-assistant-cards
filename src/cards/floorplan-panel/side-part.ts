@@ -3,10 +3,9 @@
 
 import { activePlex, plexHtml } from '../../shared/plex.ts';
 import { stateOf } from '../../shared/ha.ts';
-import { powerDomain } from '../../shared/lights.ts';
+import { powerDomain, roomLights } from '../../shared/lights.ts';
 import { readPlayer } from '../../shared/music/model.ts';
 import { playerHtml, tickPlayers } from '../../shared/music.ts';
-import { roomLights } from '../../shared/light-rows.ts';
 import { actionsHtml, vacuumCardHtml, weatherCardHtml } from './rail.ts';
 import type { HomeMap } from './card.ts';
 

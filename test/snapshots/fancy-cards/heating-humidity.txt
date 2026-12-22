@@ -1,0 +1,266 @@
+# fancy-cards / heating-humidity
+# Humidity, the bathroom open.
+
+## HTML
+<style>[styles.css.txt 6f875ba3]</style>
+<main>
+<article>
+<header>
+<h2>
+<ha-icon icon="mdi:thermometer-lines"></ha-icon>Heating by room</h2><span>Last 24 hours</span></header>
+<nav>
+<button data-a="metric" data-metric="temp" aria-pressed="false">Temperature</button>
+<button data-a="metric" data-metric="humidity" aria-pressed="true">Humidity</button></nav>
+<div class="comparison">
+<div>
+<button class="room" data-a="room" data-index="0" data-selected="false" data-entity="climate.demo_living_room_thermostat"><span>Living room<small>Target 22°</small></span><span class="plot">
+<svg viewBox="0 0 288 60" preserveAspectRatio="none" aria-hidden="true">
+<circle cx="6" cy="33.54545454545455" r="1.7" fill="currentColor"></circle>
+<path d="M6 33.54545454545455L18 33.54545454545455" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="18" cy="33.54545454545455" r="1.7" fill="currentColor"></circle>
+<path d="M18 33.54545454545455L30 33.54545454545455" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="30" cy="33.54545454545455" r="1.7" fill="currentColor"></circle>
+<path d="M30 33.54545454545455L42 24.454545454545453" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="42" cy="24.454545454545453" r="1.7" fill="currentColor"></circle>
+<path d="M42 24.454545454545453L54 24.454545454545453" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="54" cy="24.454545454545453" r="1.7" fill="currentColor"></circle>
+<path d="M54 24.454545454545453L66 24.454545454545453" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="66" cy="24.454545454545453" r="1.7" fill="currentColor"></circle>
+<path d="M66 24.454545454545453L78 6.272727272727273" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="78" cy="6.272727272727273" r="1.7" fill="currentColor"></circle>
+<path d="M78 6.272727272727273L90 6.272727272727273" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="90" cy="6.272727272727273" r="1.7" fill="currentColor"></circle>
+<path d="M90 6.272727272727273L102 6.272727272727273" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="102" cy="6.272727272727273" r="1.7" fill="currentColor"></circle>
+<path d="M102 6.272727272727273L114 15.363636363636367" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="114" cy="15.363636363636367" r="1.7" fill="currentColor"></circle>
+<path d="M114 15.363636363636367L126 15.363636363636367" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="126" cy="15.363636363636367" r="1.7" fill="currentColor"></circle>
+<path d="M126 15.363636363636367L138 15.363636363636367" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="138" cy="15.363636363636367" r="1.7" fill="currentColor"></circle>
+<path d="M138 15.363636363636367L150 42.63636363636364" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="150" cy="42.63636363636364" r="1.7" fill="currentColor"></circle>
+<path d="M150 42.63636363636364L162 42.63636363636364" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="162" cy="42.63636363636364" r="1.7" fill="currentColor"></circle>
+<path d="M162 42.63636363636364L174 42.63636363636364" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="174" cy="42.63636363636364" r="1.7" fill="currentColor"></circle>
+<path d="M174 42.63636363636364L186 51.72727272727273" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="186" cy="51.72727272727273" r="1.7" fill="currentColor"></circle>
+<path d="M186 51.72727272727273L198 51.72727272727273" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="198" cy="51.72727272727273" r="1.7" fill="currentColor"></circle>
+<path d="M198 51.72727272727273L210 51.72727272727273" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="210" cy="51.72727272727273" r="1.7" fill="currentColor"></circle>
+<path d="M210 51.72727272727273L222 33.54545454545455" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="222" cy="33.54545454545455" r="1.7" fill="currentColor"></circle>
+<path d="M222 33.54545454545455L234 33.54545454545455" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="234" cy="33.54545454545455" r="1.7" fill="currentColor"></circle>
+<path d="M234 33.54545454545455L246 33.54545454545455" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="246" cy="33.54545454545455" r="1.7" fill="currentColor"></circle>
+<path d="M246 33.54545454545455L258 24.454545454545453" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="258" cy="24.454545454545453" r="1.7" fill="currentColor"></circle>
+<path d="M258 24.454545454545453L270 24.454545454545453" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="270" cy="24.454545454545453" r="1.7" fill="currentColor"></circle>
+<path d="M270 24.454545454545453L282 24.454545454545453" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="282" cy="24.454545454545453" r="1.7" fill="currentColor"></circle></svg></span><b>39%</b>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="room" data-a="room" data-index="1" data-selected="true" data-entity="climate.demo_bathroom_thermostat"><span>Bathroom<small>Target 22°</small></span><span class="plot">
+<svg viewBox="0 0 288 60" preserveAspectRatio="none" aria-hidden="true">
+<circle cx="6" cy="51.44897959183673" r="1.7" fill="currentColor"></circle>
+<path d="M6 51.44897959183673L18 51.44897959183673" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="18" cy="51.44897959183673" r="1.7" fill="currentColor"></circle>
+<path d="M18 51.44897959183673L30 51.44897959183673" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="30" cy="51.44897959183673" r="1.7" fill="currentColor"></circle>
+<path d="M30 51.44897959183673L42 53.48979591836735" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="42" cy="53.48979591836735" r="1.7" fill="currentColor"></circle>
+<path d="M42 53.48979591836735L54 53.48979591836735" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="54" cy="53.48979591836735" r="1.7" fill="currentColor"></circle>
+<path d="M54 53.48979591836735L66 53.48979591836735" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="66" cy="53.48979591836735" r="1.7" fill="currentColor"></circle>
+<path d="M66 53.48979591836735L78 53.48979591836735" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="78" cy="53.48979591836735" r="1.7" fill="currentColor"></circle>
+<path d="M78 53.48979591836735L90 53.48979591836735" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="90" cy="53.48979591836735" r="1.7" fill="currentColor"></circle>
+<path d="M90 53.48979591836735L102 53.48979591836735" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="102" cy="53.48979591836735" r="1.7" fill="currentColor"></circle>
+<path d="M102 53.48979591836735L114 4.510204081632651" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="114" cy="4.510204081632651" r="1.7" fill="currentColor"></circle>
+<path d="M114 4.510204081632651L126 4.510204081632651" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="126" cy="4.510204081632651" r="1.7" fill="currentColor"></circle>
+<path d="M126 4.510204081632651L138 4.510204081632651" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="138" cy="4.510204081632651" r="1.7" fill="currentColor"></circle>
+<path d="M138 4.510204081632651L150 31.040816326530614" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="150" cy="31.040816326530614" r="1.7" fill="currentColor"></circle>
+<path d="M150 31.040816326530614L162 31.040816326530614" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="162" cy="31.040816326530614" r="1.7" fill="currentColor"></circle>
+<path d="M162 31.040816326530614L174 31.040816326530614" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="174" cy="31.040816326530614" r="1.7" fill="currentColor"></circle>
+<path d="M174 31.040816326530614L186 43.285714285714285" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="186" cy="43.285714285714285" r="1.7" fill="currentColor"></circle>
+<path d="M186 43.285714285714285L198 43.285714285714285" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="198" cy="43.285714285714285" r="1.7" fill="currentColor"></circle>
+<path d="M198 43.285714285714285L210 43.285714285714285" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="210" cy="43.285714285714285" r="1.7" fill="currentColor"></circle>
+<path d="M210 43.285714285714285L222 47.36734693877551" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="222" cy="47.36734693877551" r="1.7" fill="currentColor"></circle>
+<path d="M222 47.36734693877551L234 47.36734693877551" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="234" cy="47.36734693877551" r="1.7" fill="currentColor"></circle>
+<path d="M234 47.36734693877551L246 47.36734693877551" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="246" cy="47.36734693877551" r="1.7" fill="currentColor"></circle>
+<path d="M246 47.36734693877551L258 49.40816326530612" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="258" cy="49.40816326530612" r="1.7" fill="currentColor"></circle>
+<path d="M258 49.40816326530612L270 49.40816326530612" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="270" cy="49.40816326530612" r="1.7" fill="currentColor"></circle>
+<path d="M270 49.40816326530612L282 49.40816326530612" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="282" cy="49.40816326530612" r="1.7" fill="currentColor"></circle></svg></span><b>49%</b>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button></div>
+<section class="detail">
+<header>
+<h2>Bathroom</h2>
+<div class="target">
+<button data-a="target" data-step="-1" aria-label="Lower target">−</button>Target 22°
+<button data-a="target" data-step="1" aria-label="Raise target">+</button></div></header>
+<div class="reading"><strong>49%</strong><span>Humidity now</span></div>
+<div class="chart">
+<svg viewBox="0 0 288 60" preserveAspectRatio="none" aria-hidden="true">
+<circle cx="6" cy="51.44897959183673" r="1.7" fill="currentColor"></circle>
+<path d="M6 51.44897959183673L18 51.44897959183673" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="18" cy="51.44897959183673" r="1.7" fill="currentColor"></circle>
+<path d="M18 51.44897959183673L30 51.44897959183673" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="30" cy="51.44897959183673" r="1.7" fill="currentColor"></circle>
+<path d="M30 51.44897959183673L42 53.48979591836735" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="42" cy="53.48979591836735" r="1.7" fill="currentColor"></circle>
+<path d="M42 53.48979591836735L54 53.48979591836735" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="54" cy="53.48979591836735" r="1.7" fill="currentColor"></circle>
+<path d="M54 53.48979591836735L66 53.48979591836735" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="66" cy="53.48979591836735" r="1.7" fill="currentColor"></circle>
+<path d="M66 53.48979591836735L78 53.48979591836735" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="78" cy="53.48979591836735" r="1.7" fill="currentColor"></circle>
+<path d="M78 53.48979591836735L90 53.48979591836735" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="90" cy="53.48979591836735" r="1.7" fill="currentColor"></circle>
+<path d="M90 53.48979591836735L102 53.48979591836735" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="102" cy="53.48979591836735" r="1.7" fill="currentColor"></circle>
+<path d="M102 53.48979591836735L114 4.510204081632651" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="114" cy="4.510204081632651" r="1.7" fill="currentColor"></circle>
+<path d="M114 4.510204081632651L126 4.510204081632651" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="126" cy="4.510204081632651" r="1.7" fill="currentColor"></circle>
+<path d="M126 4.510204081632651L138 4.510204081632651" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="138" cy="4.510204081632651" r="1.7" fill="currentColor"></circle>
+<path d="M138 4.510204081632651L150 31.040816326530614" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="150" cy="31.040816326530614" r="1.7" fill="currentColor"></circle>
+<path d="M150 31.040816326530614L162 31.040816326530614" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="162" cy="31.040816326530614" r="1.7" fill="currentColor"></circle>
+<path d="M162 31.040816326530614L174 31.040816326530614" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="174" cy="31.040816326530614" r="1.7" fill="currentColor"></circle>
+<path d="M174 31.040816326530614L186 43.285714285714285" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="186" cy="43.285714285714285" r="1.7" fill="currentColor"></circle>
+<path d="M186 43.285714285714285L198 43.285714285714285" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="198" cy="43.285714285714285" r="1.7" fill="currentColor"></circle>
+<path d="M198 43.285714285714285L210 43.285714285714285" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="210" cy="43.285714285714285" r="1.7" fill="currentColor"></circle>
+<path d="M210 43.285714285714285L222 47.36734693877551" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="222" cy="47.36734693877551" r="1.7" fill="currentColor"></circle>
+<path d="M222 47.36734693877551L234 47.36734693877551" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="234" cy="47.36734693877551" r="1.7" fill="currentColor"></circle>
+<path d="M234 47.36734693877551L246 47.36734693877551" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="246" cy="47.36734693877551" r="1.7" fill="currentColor"></circle>
+<path d="M246 47.36734693877551L258 49.40816326530612" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="258" cy="49.40816326530612" r="1.7" fill="currentColor"></circle>
+<path d="M258 49.40816326530612L270 49.40816326530612" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="270" cy="49.40816326530612" r="1.7" fill="currentColor"></circle>
+<path d="M270 49.40816326530612L282 49.40816326530612" stroke="currentColor" stroke-width="2.6"></path>
+<circle cx="282" cy="49.40816326530612" r="1.7" fill="currentColor"></circle></svg>
+<input type="range" min="0" max="23" value="23" aria-label="Inspect hourly averages"></div>
+<footer><span>24 hours ago</span><span>Low 47% · High 71%</span><span>Now</span></footer></section></div>
+<footer><span>Hourly averages</span><span>Tap the selected room to open its thermostat</span></footer></article></main>
+<div class="toast"></div>
+
+## Buttons
+[0] data-a=room data-entity=climate.demo_living_room_thermostat data-index=0 data-selected=false "Living roomTarget 22° 39%"
+  tap 1: nothing
+  tap 2: more-info climate.demo_living_room_thermostat
+[1] data-a=room data-entity=climate.demo_bathroom_thermostat data-index=1 data-selected=true "BathroomTarget 22° 49%"
+  tap 1: more-info climate.demo_bathroom_thermostat
+  tap 2: more-info climate.demo_bathroom_thermostat
+
+## CSS
+:host{display:block;color:#f5f6ff;background:#060b1c;font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif);font-variant-numeric:tabular-nums;container-type:inline-size}
+*{box-sizing:border-box}
+:host([embedded]){background:transparent}
+:host([embedded]) main{display:block;min-height:0;padding:0;background:none}
+:host([embedded]) article{box-shadow:none}
+main{min-height:calc(100dvh - var(--kiosk-header-height,var(--header-height,56px)));padding:clamp(8px,4cqw,60px) clamp(8px,3cqw,34px);background:radial-gradient(ellipse at top,#1e2a48,transparent 80%);display:grid;align-content:safe center}
+article{margin:auto;width:min(100%,920px);background:linear-gradient(130deg,#202942,#11192e);border:1px solid #ffffff1c;border-radius:26px;padding:clamp(14px,3cqw,32px);box-shadow:0 15px 60px #0003}
+header,footer,h2,button{display:flex;align-items:center;gap:10px}
+header,footer{flex-wrap:wrap;justify-content:space-between}
+h2{font-size:clamp(21px,4cqw,29px);font-weight:550;letter-spacing:-.03em;margin:0}
+h2 ha-icon{color:#9ccaff}
+footer,small,header span{font-size:14px;color:#b4c1da}
+button{font:inherit;color:inherit;background:transparent;border:0;justify-content:center;padding:0;cursor:pointer;min-width:0}
+button:focus-visible{outline:2px solid #98d6ff;outline-offset:1px}
+button:disabled{cursor:default;opacity:.46}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;gap:4px;border-radius:17px;background:#080f218f}
+nav button{min-height:48px;border-radius:13px;font-size:16px;font-weight:500}
+button:hover:enabled{background:#ffffff0c}
+nav button[aria-pressed=true],nav button.primary:enabled{background:#47688c;color:white}
+@container(max-width:540px){nav button{font-size:13px;gap:3px}
+nav button ha-icon{display:none}
+footer,small,header span{font-size:12px}
+}
+.comparison{display:grid;gap:18px}
+.room[data-selected=true]{background:#7dd3fc1a;border-radius:16px;box-shadow:inset 3px 0 #7dd3fc}
+.comparison .room{padding-inline:10px;overflow-wrap:anywhere;font-size:16px}
+.comparison .room b{font-size:20px}
+.detail{padding:clamp(14px,2cqw,28px);border-radius:20px;background:#081429a6;align-self:start;min-width:0}
+.target,.reading{display:flex;align-items:center;gap:12px}
+.target button{border-radius:50%;width:44px;height:44px;background:#ffffff17;font-size:25px}
+.reading{margin:22px 0;color:#bdcde2;font-size:14px}
+.reading strong{font-size:42px;color:#fff;font-weight:400}
+.chart{position:relative;background:repeating-linear-gradient(#b1d7ff18 0 1px,transparent 1px 25%);color:#7dd3fc}
+.chart svg{height:clamp(130px,19cqw,250px)}
+.chart path{vector-effect:non-scaling-stroke}
+.chart input{margin:0;width:100%;height:44px;accent-color:#7dd3fc;cursor:ew-resize}
+@container(min-width:820px){.comparison:has(.detail){grid-template-columns:minmax(320px,2fr) minmax(0,3fr)}
+}
+@container(max-width:819px){.detail{grid-row:1}
+}
+nav{margin:22px 0 10px;grid-template-columns:repeat(auto-fit,minmax(26%,1fr))}
+.room{width:100%;display:grid;grid-template-columns:26% 1fr 18% 18px;text-align:left;padding:19px 0;border-bottom:1px solid #ffffff17;font-size:clamp(14px,2.6cqw,21px)}
+.room small{display:block;margin-top:6px}
+.plot{color:#87cfff;font-size:12px;text-align:center}
+svg{display:block;width:100%;height:58px}
+b{font-size:clamp(17px,4cqw,30px);font-weight:500;text-align:right}
+.room ha-icon{color:#a2b1cc;--mdc-icon-size:18px}
+footer{margin-top:18px}
+:host([embedded]) .room{padding:12px 0}
+:host([embedded]) nav{margin:14px 0 4px}
+@container(max-width:480px){.room{grid-template-columns:30% 1fr 21%;gap:6px}
+.room ha-icon{display:none}
+svg{height:44px}
+}
+@container(max-width:365px){nav button{font-size:12px}
+}
+:host(:not([embedded])){height:calc(100dvh - var(--kiosk-header-height,var(--header-height,56px)));overflow:auto;scrollbar-width:none}
+:host(:not([embedded])) main{height:100%;min-height:0;display:flex;padding:clamp(12px,2.2vmin,20px)}
+:host(:not([embedded])) article{margin:0;width:100%;flex:1;display:flex;flex-direction:column;padding:0;background:none;border:0;box-shadow:none}
+:host(:not([embedded])) article>header{position:absolute;opacity:0;pointer-events:none}
+:host(:not([embedded])) nav{margin:0 0 14px;max-width:560px;width:100%}
+:host(:not([embedded])) article>footer{margin-top:10px}
+:host(:not([embedded])) .comparison{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
+:host(:not([embedded])) .comparison>div{display:grid;gap:10px;align-content:stretch;grid-auto-rows:minmax(74px,150px)}
+:host(:not([embedded])) .comparison .room{background:#ffffff12;border:1px solid #ffffff1f;border-radius:20px;padding:0 18px;align-items:center}
+:host(:not([embedded])) .room[data-selected=true]{background:#7dd3fc1f;border-color:#7dd3fc;box-shadow:none}
+:host(:not([embedded])) .detail{align-self:stretch;display:flex;flex-direction:column;background:#ffffff12;border:1px solid #ffffff1f}
+:host(:not([embedded])) .chart{flex:1;min-height:150px;display:flex;flex-direction:column}
+:host(:not([embedded])) .chart svg{flex:1;height:auto;min-height:0}
+@container(max-width:819px){:host(:not([embedded])) main{height:auto}
+:host(:not([embedded])) .comparison{grid-template-rows:auto auto}
+:host(:not([embedded])) .comparison>div{grid-auto-rows:72px;gap:8px}
+:host(:not([embedded])) .chart{flex:none;height:220px}
+}
+.chart circle{display:none}
+.chart path{stroke-linecap:round;stroke-width:3}
+:host([framed]){height:100%;min-height:0;background:none}
+:host([framed]) :is(.bg,.shade){display:none}
+:host([framed]) main{padding:0;background:none}
+.toast{position:fixed;left:50%;bottom:calc(var(--u)*4);transform:translate(-50%,calc(var(--u)*3));z-index:30;padding:calc(var(--u)*1.4) calc(var(--u)*2.8);border-radius:calc(var(--u)*2.8);background:rgba(10,16,36,.9);border:1px solid rgba(255,255,255,.14);font-size:calc(var(--u)*2.2);white-space:nowrap;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 calc(var(--u)*1) calc(var(--u)*4) rgba(0,0,0,.4)}
+.toast.on{opacity:1;transform:translate(-50%,0)}

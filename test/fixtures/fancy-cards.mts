@@ -9,6 +9,22 @@ import { house, s, V, W, withChanges } from '../states.mts';
 const base: TestStates = house();
 const at = (changes: StateChanges) => withChanges(base, changes);
 
+const HEATING_TIME = '2026-12-17T20:30:00Z';
+const HEATING = { rooms: [
+  { name: 'Living room', climate: 'climate.demo_living_room_thermostat', temp: 'sensor.demo_heat_living', humidity: 'sensor.demo_damp_living' },
+  { name: 'Bathroom', climate: 'climate.demo_bathroom_thermostat', temp: 'sensor.demo_heat_bath', humidity: 'sensor.demo_damp_bath' },
+] };
+const HEATING_NOW = {
+  'sensor.demo_heat_living': s('21.9', { unit_of_measurement: '°C' }), 'sensor.demo_damp_living': s('39', { unit_of_measurement: '%' }),
+  'sensor.demo_heat_bath': s('23', { unit_of_measurement: '°C' }), 'sensor.demo_damp_bath': s('49', { unit_of_measurement: '%' }),
+};
+// A reading every three hours of the last day.
+const readings = (values: number[]) => values.map((v, i) => ({ s: String(v), lu: Date.parse(HEATING_TIME) / 1000 - (24 - i * 3) * 3600 }));
+const HEATING_HISTORY = { ws: { 'history/history_during_period': {
+  'sensor.demo_heat_living': readings([21.4, 21, 20.6, 21.2, 22, 22.4, 22.1, 21.9]), 'sensor.demo_damp_living': readings([38, 39, 41, 40, 37, 36, 38, 39]),
+  'sensor.demo_heat_bath': readings([22.8, 22.6, 22.5, 23.4, 24, 23.6, 23.1, 23]), 'sensor.demo_damp_bath': readings([48, 47, 47, 71, 58, 52, 50, 49]),
+} } };
+
 const OP = `sensor.${W}operation_state`;
 const POWER = { [`switch.${W}power`]: s('on'), [`sensor.${W}power_state`]: s('on') };
 const BUTTONS = { [`button.${W}start`]: s('unknown'), [`button.${W}pause`]: s('unknown'), [`button.${W}abort`]: s('unknown') };
@@ -139,6 +155,10 @@ export default {
       }),
     },
     { name: 'climate-offline', about: 'No thermostats.', tag: 'fancy-climate-card', states: {} },
+
+    // Heating by room: the Climate tab of the Home Map and a page of its own.
+    { name: 'heating', about: 'Heating by room, the living room open, with a day of history.', tag: 'heating-history-card', config: HEATING, time: HEATING_TIME, states: at(HEATING_NOW), hass: HEATING_HISTORY },
+    { name: 'heating-humidity', about: 'Humidity, the bathroom open.', tag: 'heating-history-card', config: HEATING, time: HEATING_TIME, states: at(HEATING_NOW), hass: HEATING_HISTORY, prep: [{ click: '[data-metric="humidity"]' }, { click: '[data-index="1"]' }] },
 
     // Room tiles.
     { name: 'rooms-now', about: 'Real states: living room and kitchen on.', tag: 'fancy-rooms-card', states: base },

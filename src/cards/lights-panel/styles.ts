@@ -1,14 +1,14 @@
-// The lights panel's CSS: the shared house style, then its own parts (room cards, light tiles, the
-// adjust sheet's colour controls).
+// The lights panel's CSS: the shared house style, then its own parts (the list of rooms, the open room with its
+// light tiles, the adjust sheet's colour controls).
 
 import { levelBarRowCss } from '../../shared/level-bar.ts';
-import { cardCss, chipsCss, headerCss, labelCss, pageCss, pillCss, roundButtonCss, selectCss, sheetCss, toastCss, u } from '../../shared/styles.ts';
+import { cardCss, framedCss, headerHeight, labelCss, pillCss, SKY, roundButtonCss, screenCss, selectCss, sheetCss, toastCss, u } from '../../shared/styles.ts';
 
 export const CSS = [
-  pageCss({ maxWidth: 1600, controls: 'button,select' }),
-  cardCss({ titles: false }),
-  headerCss,
-  chipsCss,
+  screenCss('button,select'),
+  `:host{--u:clamp(6px,.84vmin,8px);height:calc(100dvh - ${headerHeight('56px')})}`,
+  framedCss,
+  cardCss(),
   labelCss,
   pillCss,
   roundButtonCss,
@@ -16,8 +16,7 @@ export const CSS = [
   selectCss,
   sheetCss,
   toastCss,
-  // Room cards: header row (icon, name, adjust, power), brightness, scenes, light tiles
-  `.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,${u(80)}),1fr));gap:${u(2)};align-items:start}`,
+  // The open room: header row (icon, name, adjust, power), brightness, scenes, light tiles
   '.room{transition:border-color .4s}',
   '.room.on{border-color:color-mix(in srgb,var(--g) 35%,rgba(255,255,255,.12))}',
   `.rh{display:flex;align-items:center;gap:${u(1.4)}}`,
@@ -62,20 +61,67 @@ export const CSS = [
   `.wb{display:flex;gap:${u(0.8)};margin-top:${u(1.2)}}`,
   `.wb button{flex:1;height:${u(5.4)};border-radius:${u(2.7)};font-size:${u(2)};font-weight:600;color:#111}`,
   `.selw{margin-top:${u(1)}}`,
-  `.filters{display:flex;flex-wrap:wrap;gap:7px}
-  .filters button{min-height:44px;padding:0 15px;background:#142442a6;border:1px solid #c2dfff26;border-radius:15px;font-size:15px}
-  .filters button[aria-pressed=true]{background:#7dd3fc;color:#062033;font-weight:600}
-  .filters button:hover{border-color:#7dd3fc}
-  .rooms{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
-  .rooms.focused{grid-template-columns:minmax(0,960px);justify-content:center}
-  .rooms .room[hidden]{display:none}
-  .wrap .room.on{background:radial-gradient(ellipse at top left,color-mix(in srgb,var(--g) 16%,transparent),transparent 68%),#101d34dc;border-color:color-mix(in srgb,var(--g) 38%,transparent)}
-  .room .rh .rb,.room .pw,.room .scn .pill,.room .tb{min-width:44px;min-height:44px}
+  `.room.on{background:radial-gradient(ellipse at top left,color-mix(in srgb,var(--g) 16%,transparent),transparent 68%),#101d34dc}
+  .room :is(.rb,.pw,.pill,.tb){min-width:44px;min-height:44px}
   .room .rt b{font-size:20px}.room .rt span,.room .lp{font-size:13px}
   .room .ln,.room .scn .pill{font-size:14px}
   .room .lvb{--lvb-h:52px;border-radius:15px}
   .room .lt{border-radius:15px;min-height:58px}
-  @container(max-width:620px){.filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.filters button{flex:none}
-  .head .chips{display:grid;grid-template-columns:1fr 1fr;width:100%}.wrap .head .chip{padding:7px;justify-content:center}}
-  `,
+  .room .scn{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+  .room .lts{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}`,
+  // The page: the list of rooms and the open room side by side
+  `.page{position:absolute;inset:0;container-type:size}
+  :host(:not([framed])) .page{inset:clamp(12px,2.2vmin,20px)}
+  .split{position:relative;height:100%;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+  :is(.list,.detail){min-height:0;overflow:auto;scrollbar-width:none}
+  .detail{display:flex;flex-direction:column;gap:14px}
+  .detail>*{flex:none}
+  .back{display:none}
+  .page .ttl{font-size:17px;margin-bottom:12px}
+  .ttl small{font-size:14px;font-weight:400;opacity:.7}
+  .page .ttl .pill,.every .pill{height:44px;font-size:14px;border-radius:16px}
+  .every{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .every .pill{padding:0 8px}`,
+  // a row of the list: its icon switches the room, the small buttons its lamps
+  `.list{--u:clamp(7px,.92vmin,10px);display:flex;flex-direction:column}
+  .rows{flex:1;display:flex;flex-direction:column;gap:calc(var(--u)*.8)}
+  .rows .lvb{flex:1 0 auto;grid-template-columns:44px minmax(0,1fr) auto;max-height:104px;min-height:62px;padding-left:8px}
+  .rows .lvb.sel{outline:2px solid ${SKY};outline-offset:-1px}
+  .rows .lvb-i{width:44px;height:44px}
+  .rows .lvb-n{font-size:max(15px,calc(var(--u)*1.8));opacity:1}
+  .rows .lvb-n small{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px;opacity:1}
+  .rows .lvb-v{font-size:max(15px,calc(var(--u)*1.9))}
+  .fx{width:max(30px,calc(var(--u)*3.2));height:max(30px,calc(var(--u)*3.2));border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:.42;transition:background .3s,opacity .3s}
+  .fx ha-icon{--mdc-icon-size:18px}
+  .fx.on{opacity:1;color:rgb(var(--fc));background:rgba(var(--fc),.2)}.fx.na{opacity:.15}
+  :is(.rows .lvb,button):focus-visible{outline:2px solid ${SKY};outline-offset:2px}`,
+  // An unfolded phone: everything a little tighter, so the open room fits
+  `@container(max-width:1100px){
+    .every{grid-template-columns:1fr 1fr}
+    .room .scn{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .room .scn .pill{padding:0 6px;font-size:13px}
+    .room .scn .pill ha-icon{display:none}
+  }
+  @container(min-width:600px) and (max-height:650px){
+    .list{padding:12px}.rows{gap:6px}
+    .page .ttl{margin-bottom:8px}
+    .rows .lvb{min-height:52px;padding-block:3px}
+    .rows .lvb-n small{margin-top:0}
+    .fx{width:26px;height:26px}.fx ha-icon{--mdc-icon-size:16px}
+    .detail{gap:10px}.detail .card{padding:12px 14px}
+    .room .lvb{--lvb-h:48px;margin-top:10px}.room :is(.scn,.lts){margin-top:9px;gap:6px}
+    .room .lts{grid-template-columns:1fr 1fr}.room .lt{min-height:50px}
+    .detail>.card{padding:8px}.detail>.card .ttl{display:none}
+    .every{grid-template-columns:repeat(4,1fr)}
+    .every .pill{flex-direction:column;gap:3px;height:54px;font-size:11.5px;padding:0 2px}
+    .every .pill ha-icon{--mdc-icon-size:20px}
+  }
+  @container(max-width:599px){
+    .split{grid-template-columns:minmax(0,1fr)}
+    .detail{position:absolute;inset:0;background:#0a1128;visibility:hidden;transform:translateX(30px);opacity:0;transition:transform .2s,opacity .2s,visibility .2s}
+    .split.open .detail{visibility:visible;transform:none;opacity:1}
+    .split.open .list{visibility:hidden}
+    .detail .back{display:flex;width:44px;height:44px}
+    .room .lts{grid-template-columns:1fr 1fr}
+  }`,
 ].join('');

@@ -6,6 +6,8 @@ import { ROOMS } from '../../shared/house.ts';
 import { scenePrefix } from '../../shared/scenes.ts';
 
 export interface LightRoom {
+  /** The room's id in the profile, to find it on the floor plan. */
+  id?: string;
   name: string;
   icon?: string | undefined;
   group: string;
@@ -15,18 +17,21 @@ export interface LightRoom {
 
 export interface LightsConfig {
   sun: string;
+  /** The room shown first. */
+  main: string;
   split: string[];
   rooms: LightRoom[];
 }
 
 export const DEFAULTS: LightsConfig = {
   sun: SUN,
+  main: profile.home.mainRoom,
   // Lights named "<name> 1", "<name> 2"… show as one tile ("Globe" for Globe 1–3), except these names.
   split: profile.home.split ?? [],
-  // A room card per room: its Hue group, extra lights outside the group, and the prefix of its scenes (scene.<prefix>_*).
+  // The rooms' lights: the Hue group, extra lights outside the group, and the prefix of its scenes (scene.<prefix>_*).
   rooms: ROOMS.map((r) => {
     if (!r.light) throw new Error(`Missing light for ${r.id}`);
-    return { name: r.name, icon: r.icon, group: r.light, scenes: scenePrefix(r), ...(r.extra ? { extra: r.extra } : {}) };
+    return { id: r.id, name: r.name, icon: r.icon, group: r.light, scenes: scenePrefix(r), ...(r.extra ? { extra: r.extra } : {}) };
   }),
 };
 

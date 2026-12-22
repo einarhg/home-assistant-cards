@@ -350,6 +350,11 @@ const offline = Object.fromEntries(Object.entries(base).map(([id, st]) => [id, s
 
 const SHEET = '#sheet [data-act],#sheet [data-roff]';
 const CHORES = '#chore-vac [data-cl],#chore-more [data-cl],#chore-laundry,.rchip';
+const MOVIE = {
+  script: 'script.demo_movie_night', snapshot: 'scene.demo_before_movie_night', settings: 'input_text.demo_movie_levels',
+  plex: 'media_player.demo_plex', tv: 'media_player.demo_main_tv',
+  lights: { tv: ['light.demo_tv_backlight'], globe: ['light.demo_hue_filament_bulb_1'], lava: ['light.demo_lava_lamp'], floor: ['light.demo_hue_color_lamp_3'] },
+};
 // The vacuum's settings and parts, which only Chores shows.
 const VACUUM_PARTS = {
   [`select.${V}sweep_mop_type`]: s('Sweep Before Mopping', { options: ['Sweep', 'Mop', 'Sweep Mop', 'Sweep Before Mopping'] }),
@@ -368,7 +373,7 @@ const MAP_HOLDS: NonNullable<Fixture['actions']> = [
 
 export default {
   tag: 'floorplan-panel-card',
-  files: ['floorplan-panel', 'vacuum-panel'], // the vacuum's popups in Chores
+  files: ['floorplan-panel', 'vacuum-panel', 'lights-panel', 'fancy-cards'], // the tabs' screens and the vacuum's popups
   controls:
     '[data-act],[data-fx],[data-room],[data-more],[data-wash],[data-cover],[data-mu],[data-vac],[data-aoff],[data-script],[data-alert],[data-roff],[data-pl],[data-cl],.head [data-tab],input',
   actions: [...MAP_HOLDS, { sel: '[data-view]', how: 'click' }],
@@ -603,6 +608,45 @@ export default {
       hass: hass(DAY),
       prep: [{ click: '.head [data-tab="chores"]' }],
       controls: CHORES,
+      actions: [],
+    },
+    {
+      name: 'lights',
+      about: 'The Lights tab: lights-panel-card in place of the plan (its own snapshots show what is in it).',
+      states: base,
+      hass: hass(NOW),
+      prep: [{ click: '.head [data-tab="lights"]' }],
+      controls: '.head [data-tab]',
+      actions: [],
+    },
+    {
+      name: 'media',
+      about: 'The Media tab: the player with volume and power, and Movie night beside it.',
+      config: { movie: MOVIE },
+      states: { ...base, 'media_player.demo_lounge_audio': s('playing', { friendly_name: 'Lounge speaker', supported_features: 8320959, media_title: 'Play That Funky Music', media_artist: 'Wild Cherry', media_duration: 300, media_position: 61, media_position_updated_at: ago(0, NOW), volume_level: 0.4, is_volume_muted: false }) },
+      hass: hass(NOW),
+      prep: [{ click: '.head [data-tab="media"]' }],
+      controls: '#screen [data-pl]',
+      actions: [],
+    },
+    {
+      name: 'media-plex',
+      about: 'The Media tab while Plex plays on the TV, with a switch to the music player.',
+      config: { movie: MOVIE },
+      states: { ...base, [MOVIE.tv]: s('playing', { source: 'Plex' }), [MOVIE.plex]: s('playing', { media_title: 'Example episode', media_series_title: 'Test show', media_season: 1, media_episode: 2, media_duration: 1200, media_position: 300, media_position_updated_at: iso(NOW), supported_features: 152127 }) },
+      hass: hass(NOW),
+      prep: [{ click: '.head [data-tab="media"]' }],
+      controls: '#screen [data-plex],#screen [data-source]',
+      actions: [],
+    },
+    {
+      name: 'phone-climate',
+      about: 'Phone (portrait) with the Climate tab: heating-history-card in place of the plan.',
+      viewport: 'phone',
+      states: base,
+      hass: hass(NOW),
+      prep: [{ click: '.low [data-tab="climate"]' }],
+      controls: '.low [data-tab]',
       actions: [],
     },
     {

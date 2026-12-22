@@ -188,18 +188,54 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   }],
   'lights-panel': [
     {
-      name: 'room filters survive updates and never change a light', scenario: 'now',
+      name: 'picking a room changes no light and survives updates, on a phone with a way back', scenario: 'now',
       async check(page) {
-        await page.locator('[data-filter="1"]').click();
+        const room = page.locator('#s-room .rt b');
+        assert.equal(await room.textContent(), 'Living room');
+        await page.locator('.rows [data-i="0"].lvb').click();
+        assert.equal(await room.textContent(), 'Kitchen');
         await page.evaluate(() => {
           const { card } = window.testCard();
           card.hass = { ...card.hass, states: {} };
         });
-        assert.equal(await page.locator('.room:visible').count(), 1);
-        assert.ok(await page.locator('#r-1').isVisible());
-        await page.locator('[data-filter=all]').click();
-        assert.ok(await page.locator('.room:visible').count() > 1);
+        assert.equal(await room.textContent(), 'Kitchen');
+        assert.equal(await page.locator('.rows .sel').getAttribute('data-i'), '0');
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.locator('#s-list').waitFor({ state: 'hidden', timeout: 3000 });
+        await page.locator('[data-a=back]').click();
+        assert.ok(await page.locator('#s-list').isVisible());
+        await page.locator('#s-room').waitFor({ state: 'hidden', timeout: 3000 });
         assert.deepEqual(await page.evaluate(() => window.calls), []);
+      },
+    },
+    {
+      name: 'a row switches its room and lamps, and dims only the lamps that can', scenario: 'now',
+      async check(page) {
+        const calls = () => page.evaluate(() => window.calls.splice(0));
+        await page.locator('[data-a=lamp][title=Mirror]').click();
+        await page.evaluate(() => {
+          const { card } = window.testCard();
+          const h = card.hass;
+          const on = (id: string) => ({ ...h.states[id], state: 'on', attributes: { ...h.states[id]?.attributes, brightness: 100 } });
+          const ids = ['light.demo_hue_smart_plug_1', 'light.demo_bathroom_ceiling', 'light.demo_color_temperature_light_1_2', 'light.demo_color_temperature_light_2_2'];
+          card.hass = { ...h, states: { ...h.states, ...Object.fromEntries(ids.map((id) => [id, on(id)])) } };
+        });
+        assert.deepEqual(await calls(), ['light.turn_on {"entity_id":"light.demo_hue_smart_plug_1"}']);
+        const bar = page.locator('.rows [data-i="4"].lvb');
+        const box = (await bar.boundingBox())!;
+        await page.mouse.move(box.x + box.width * .6, box.y + 8);
+        await page.mouse.down();
+        await page.mouse.move(box.x + box.width * .8, box.y + 8, { steps: 4 });
+        await page.mouse.up();
+        assert.equal(await page.locator('#s-room .rt b').textContent(), 'Living room', 'a drag opens no room');
+        const [dim, ...rest] = await calls();
+        assert.match(dim!, /bathroom_ceiling.*"brightness_pct":80/);
+        assert.doesNotMatch(dim!, /smart_plug/);
+        assert.deepEqual(rest, []);
+        await page.waitForTimeout(900); // the bar keeps the new level until HA has had time to report it
+        await bar.locator('[data-a=switch]').click();
+        const [off] = await calls();
+        assert.match(off!, /turn_off.*smart_plug_1/);
       },
     },
     {
@@ -613,7 +649,7 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
       },
     },
     {
-      name: 'tabs open other pages while map layers open above the lower-left button', scenario: 'now',
+      name: 'map layers open above the lower-left button', scenario: 'now',
       async check(page) {
         assert.deepEqual(await page.locator('.head [data-tab]').allTextContents(), ['Home', 'Lights', 'Climate', 'Media', 'Chores']);
         assert.equal(await page.locator('.head [aria-current=page]').textContent(), 'Home');
@@ -624,14 +660,49 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
         const menu = (await page.locator('.layers').boundingBox())!;
         assert.ok(menu.y + menu.height <= button.y);
         await page.keyboard.press('Escape');
-        const url = page.url();
-        for (const key of ['lights', 'climate', 'media']) {
-          await page.locator('.head [data-tab=' + key + ']').click();
-        }
-        assert.deepEqual(await page.evaluate(() => window.events),
-          ['lights', 'climate', 'music'].map(view => 'navigate /demo-home/' + view));
         assert.deepEqual(await page.evaluate(() => window.calls), []);
-        await page.evaluate(url => history.replaceState(null, '', url), url);
+      },
+    },
+    {
+      name: 'Lights, Climate and Media replace the plan and open on the room picked last', scenario: 'now',
+      async check(page) {
+        const tab = (name: string) => page.locator(`.head [data-tab=${name}]`).click();
+        await page.locator('#rc4').click(); // the bathroom's sheet
+        await tab('lights');
+        assert.equal(await page.evaluate(() => location.hash), '#lights');
+        assert.ok(!await page.locator('#stage').isVisible());
+        assert.equal(await page.locator('lights-panel-card #s-room .rt b').textContent(), 'Bathroom');
+        assert.equal(await page.locator('.list .ttl small').textContent(), `${await page.locator('#over .fx.on').count()} on`, 'both count the same lamps');
+        await page.locator('lights-panel-card .rows [data-i="5"].lvb').click(); // the office
+        await tab('climate');
+        assert.equal(await page.locator('heating-history-card .detail h2').textContent(), 'Office');
+        await tab('media');
+        assert.ok(await page.locator('#screen .pl.page').isVisible());
+        await page.goBack(); // one step from any tab to Home
+        await page.waitForFunction(() => !window.testCard().card.classList.contains('away'), undefined, { timeout: 3000 });
+        assert.ok(await page.locator('#stage').isVisible());
+        assert.equal(await page.locator('#screen > *').count(), 0);
+        assert.ok((await page.locator('#plan').boundingBox())!.width > 300);
+        assert.deepEqual(await page.evaluate(() => [window.calls, window.events]), [[], []]);
+      },
+    },
+    {
+      name: 'a link to a tab opens it, and the plan has its size when Home shows', scenario: 'now',
+      async check(page) {
+        await page.evaluate(() => {
+          const { card } = window.testCard();
+          history.replaceState(null, '', '#lights');
+          const copy = document.createElement('floorplan-panel-card') as typeof card;
+          copy.setConfig({});
+          copy.hass = card.hass;
+          card.replaceWith(copy);
+        });
+        assert.equal(await page.locator('.head [aria-current=page]').textContent(), 'Lights');
+        assert.ok(await page.locator('lights-panel-card .list').isVisible());
+        assert.match(await page.locator('#sum1').textContent() ?? '', /./);
+        await page.locator('.head [data-tab=home]').click();
+        await page.waitForFunction(() => window.testElement(window.testCard().root, '#plan', HTMLElement).clientWidth > 300, undefined, { timeout: 3000 });
+        assert.equal(await page.locator('.rchip').count(), 9);
       },
     },
     {

@@ -1,12 +1,7 @@
 # Home Assistant custom cards
 
-The panel selector connects Home Map, Overview, Lights, Climate, Media and Wall.
-Overview keeps quick actions above the room controls. Lights can show all rooms or
-filter to one without changing any device. In Climate, select a room to inspect hourly
-averages and adjust the target. Tap the selected room again for thermostat details.
-Media offers the music player and switches to Plex when the configured TV is playing
-or paused on Plex. Switching between players leaves playback alone. Wall is the room
-panel, for a small landscape touch screen in the room itself. It has no selector.
+The Home Map is the screen for a computer, a wall tablet or a phone: your floor plan, with tabs for Lights, Climate,
+Media and Chores. The living room panel is for a small landscape touch screen in the room itself, without tabs.
 Five dashboard panels and eight standalone cards share one profile for your floor plan,
 rooms and devices.
 
@@ -107,9 +102,18 @@ Plex playback before showing the transport controls, progress and TV glow.
 While Plex is playing or paused, its controls replace music on the map. Hold
 the speaker to access music separately. Stopping or leaving Plex restores music.
 
-**Home Map** has tabs in its top bar, or along the bottom edge on phones: Home, Chores and links to the
-[configured panels](config/README.md#files). Tap **Home** to clear the selection. The open tab is in the address
-(`#chores`), so Back returns to Home.
+**Home Map** has tabs in its top bar, or along the bottom edge on phones: Home, Lights, Climate, Media and Chores.
+A tab shows when the profile has something for it. Tap **Home** to clear the selection. The open tab is in the
+address (`#lights`), so Back returns to Home. Lights and Climate open on the room picked last.
+
+- **Lights** is `lights-panel-card`. Tap a room to open it beside the list, drag its bar sideways to dim it, tap its
+  icon to switch it. The small buttons switch one lamp each. It counts the same lamps as the plan.
+- **Climate** is `heating-history-card` with the map's `heating` configuration. Select a room to inspect hourly
+  averages and adjust the target. Tap the selected room again for thermostat details.
+- **Media** is the music player, or Plex while the configured TV is playing or paused on Plex, with Movie night
+  beside it. Switching between the players leaves playback alone.
+
+Keep `lights-panel.js` and `fancy-cards.js` registered for these. Both cards also work on a dashboard of their own.
 
 Home opens in Lighting. Use the layers icon at the bottom left of the plan to switch views.
 With no room selected, the side panel shows media, weather, vacuum, Goodnight, All off and Downstairs.

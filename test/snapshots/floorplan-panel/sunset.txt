@@ -2,7 +2,7 @@
 # Calm afternoon 40 minutes before sunset, nothing going on.
 
 ## HTML
-<style>[styles.css.txt 5c8b2172]</style>
+<style>[styles.css.txt e76475a6]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(20, 27, 61), rgb(106, 58, 98));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -446,7 +446,8 @@
 <button class="abtn" data-aoff="">
 <ha-icon icon="mdi:power"></ha-icon>All off</button>
 <button class="abtn" data-script="script.demo_open_downstairs_door">
-<ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div></div></div></div>
+<ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div></div></div>
+<div class="screen" id="screen"></div></div>
 <nav class="panels low" aria-label="Screens">
 <button data-tab="home" aria-current="page">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>

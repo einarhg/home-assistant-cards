@@ -1,0 +1,163 @@
+# lights-panel / room-kitchen
+# The kitchen picked in the list.
+
+## HTML
+<style>[styles.css.txt c82f9eee]</style>
+<div class="bg" style="background: linear-gradient(rgb(20, 27, 61), rgb(106, 58, 98));"></div>
+<div class="shade"></div>
+<div class="page">
+<div class="split open">
+<div class="card list" id="s-list">
+<div class="ttl"><span>Lights<small>10 on</small></span>
+<button class="pill" data-a="alloff">All off</button></div>
+<div class="rows">
+<div class="lvb on sel" style="--lc:255,236,186;--lp:100%" role="slider" aria-label="Kitchen brightness" aria-valuenow="100" data-a="pick" data-i="0"><b></b>
+<button class="lvb-i" data-a="switch" data-i="0" aria-label="Kitchen lights off">
+<ha-icon icon="mdi:silverware-fork-knife"></ha-icon></button><span class="lvb-n">Kitchen<small>
+<button class="fx on" style="--fc:255,236,186" data-a="lamp" data-i="0" data-n="0" title="Ceiling" aria-label="Ceiling off">
+<ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></button>
+<button class="fx on" style="--fc:255,214,180" data-a="lamp" data-i="0" data-n="1" title="Table" aria-label="Table off">
+<ha-icon icon="mdi:ceiling-light"></ha-icon></button></small></span><span class="lvb-v">100%</span></div>
+<div class="lvb on" style="--lc:255,189,86;--lp:54%" role="slider" aria-label="Living room brightness" aria-valuenow="54" data-a="pick" data-i="1"><b></b>
+<button class="lvb-i" data-a="switch" data-i="1" aria-label="Living room lights off">
+<ha-icon icon="mdi:sofa"></ha-icon></button><span class="lvb-n">Living room<small>
+<button class="fx on" style="--fc:255,189,86" data-a="lamp" data-i="1" data-n="0" title="Ceiling" aria-label="Ceiling off">
+<ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></button>
+<button class="fx on" style="--fc:255,179,68" data-a="lamp" data-i="1" data-n="1" title="Tri" aria-label="Tri off">
+<ha-icon icon="mdi:track-light"></ha-icon></button>
+<button class="fx on" style="--fc:255,147,40" data-a="lamp" data-i="1" data-n="2" title="Globe" aria-label="Globe off">
+<ha-icon icon="mdi:globe-light"></ha-icon></button>
+<button class="fx on" style="--fc:255,138,18" data-a="lamp" data-i="1" data-n="3" title="Floor lamp" aria-label="Floor lamp off">
+<ha-icon icon="mdi:floor-lamp"></ha-icon></button>
+<button class="fx on" style="--fc:255,138,17" data-a="lamp" data-i="1" data-n="4" title="TV backlight" aria-label="TV backlight off">
+<ha-icon icon="mdi:television-ambient-light"></ha-icon></button>
+<button class="fx on" style="--fc:255,179,68" data-a="lamp" data-i="1" data-n="5" title="Lava lamp" aria-label="Lava lamp off">
+<ha-icon icon="mdi:lava-lamp"></ha-icon></button></small></span><span class="lvb-v">54%</span></div>
+<div class="lvb on" style="--lc:255,179,68;--lp:54%" role="slider" aria-label="Hallway brightness" aria-valuenow="54" data-a="pick" data-i="2"><b></b>
+<button class="lvb-i" data-a="switch" data-i="2" aria-label="Hallway lights off">
+<ha-icon icon="mdi:shoe-print"></ha-icon></button><span class="lvb-n">Hallway<small>
+<button class="fx on" style="--fc:255,179,68" data-a="lamp" data-i="2" data-n="0" title="Hallway" aria-label="Hallway off">
+<ha-icon icon="mdi:ceiling-light"></ha-icon></button></small></span><span class="lvb-v">54%</span></div>
+<div class="lvb" style="--lc:255,200,140;--lp:0%" role="slider" aria-label="Entry brightness" aria-valuenow="0" data-a="pick" data-i="3"><b></b>
+<button class="lvb-i" data-a="switch" data-i="3" aria-label="Entry lights on">
+<ha-icon icon="mdi:door"></ha-icon></button><span class="lvb-n">Entry<small>
+<button class="fx" data-a="lamp" data-i="3" data-n="0" title="Ceiling" aria-label="Ceiling on">
+<ha-icon icon="mdi:ceiling-light"></ha-icon></button></small></span><span class="lvb-v">Off</span></div>
+<div class="lvb" style="--lc:255,200,140;--lp:0%" role="slider" aria-label="Bathroom brightness" aria-valuenow="0" data-a="pick" data-i="4"><b></b>
+<button class="lvb-i" data-a="switch" data-i="4" aria-label="Bathroom lights on">
+<ha-icon icon="mdi:shower"></ha-icon></button><span class="lvb-n">Bathroom<small>
+<button class="fx" data-a="lamp" data-i="4" data-n="0" title="Ceiling" aria-label="Ceiling on">
+<ha-icon icon="mdi:ceiling-light"></ha-icon></button>
+<button class="fx" data-a="lamp" data-i="4" data-n="1" title="Mirror" aria-label="Mirror on">
+<ha-icon icon="mdi:mirror"></ha-icon></button></small></span><span class="lvb-v">Off</span></div>
+<div class="lvb" style="--lc:255,200,140;--lp:0%" role="slider" aria-label="Office brightness" aria-valuenow="0" data-a="pick" data-i="5"><b></b>
+<button class="lvb-i" data-a="switch" data-i="5" aria-label="Office lights on">
+<ha-icon icon="mdi:desk"></ha-icon></button><span class="lvb-n">Office<small>
+<button class="fx" data-a="lamp" data-i="5" data-n="0" title="Ceiling" aria-label="Ceiling on">
+<ha-icon icon="mdi:ceiling-light"></ha-icon></button>
+<button class="fx" data-a="lamp" data-i="5" data-n="1" title="Monitor" aria-label="Monitor on">
+<ha-icon icon="mdi:monitor-shimmer"></ha-icon></button>
+<button class="fx na" data-a="lamp" data-i="5" data-n="2" title="Desk strip" aria-label="Desk strip on">
+<ha-icon icon="mdi:led-strip-variant"></ha-icon></button>
+<button class="fx" data-a="lamp" data-i="5" data-n="3" title="Lamp" aria-label="Lamp on">
+<ha-icon icon="mdi:desk-lamp"></ha-icon></button></small></span><span class="lvb-v">Off</span></div>
+<div class="lvb" style="--lc:255,200,140;--lp:0%" role="slider" aria-label="Bedroom brightness" aria-valuenow="0" data-a="pick" data-i="6"><b></b>
+<button class="lvb-i" data-a="switch" data-i="6" aria-label="Bedroom lights on">
+<ha-icon icon="mdi:bed"></ha-icon></button><span class="lvb-n">Bedroom<small>
+<button class="fx" data-a="lamp" data-i="6" data-n="0" title="Ceiling" aria-label="Ceiling on">
+<ha-icon icon="mdi:ceiling-light"></ha-icon></button>
+<button class="fx" data-a="lamp" data-i="6" data-n="1" title="Wall" aria-label="Wall on">
+<ha-icon icon="mdi:wall-sconce-flat"></ha-icon></button>
+<button class="fx" data-a="lamp" data-i="6" data-n="2" title="Bed 1" aria-label="Bed 1 on">
+<ha-icon icon="mdi:lamp"></ha-icon></button>
+<button class="fx" data-a="lamp" data-i="6" data-n="3" title="Bed 2" aria-label="Bed 2 on">
+<ha-icon icon="mdi:lamp"></ha-icon></button></small></span><span class="lvb-v">Off</span></div>
+<div class="lvb on" style="--lc:255,200,97;--lp:1%" role="slider" aria-label="Balcony brightness" aria-valuenow="1" data-a="pick" data-i="7"><b></b>
+<button class="lvb-i" data-a="switch" data-i="7" aria-label="Balcony lights off">
+<ha-icon icon="mdi:balcony"></ha-icon></button><span class="lvb-n">Balcony<small>
+<button class="fx on" style="--fc:255,200,97" data-a="lamp" data-i="7" data-n="0" title="String lights" aria-label="String lights off">
+<ha-icon icon="mdi:string-lights"></ha-icon></button></small></span><span class="lvb-v">1%</span></div></div></div>
+<div class="detail">
+<button class="rb back" data-a="back" aria-label="All rooms">
+<ha-icon icon="mdi:arrow-left"></ha-icon></button>
+<div id="s-room">
+<div class="card room on" style="--g:rgb(255,209,171)">
+<div class="rh">
+<div class="ri">
+<ha-icon icon="mdi:silverware-fork-knife"></ha-icon></div>
+<div class="rt" data-a="sheet" data-e="light.demo_kitchen"><b>Kitchen</b><span>2 of 2 on · 100%</span></div>
+<button class="rb" data-a="sheet" data-e="light.demo_kitchen" aria-label="Adjust room">
+<ha-icon icon="mdi:tune-variant"></ha-icon></button>
+<button class="pw on" data-a="room" aria-label="Toggle room">
+<ha-icon icon="mdi:power"></ha-icon></button></div>
+<div class="lvb on" style="--lc:255,209,171;--lp:100%" role="slider" aria-label="Kitchen brightness" aria-valuenow="100" data-lv="bri" data-e="light.demo_kitchen"><b></b><span class="lvb-i">
+<ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lvb-n">Brightness</span><span class="lvb-v">100%</span></div>
+<div class="scn">
+<button class="pill sc" data-a="scene" data-e="scene.demo_kitchen_energize" data-n="Energize" title="Energize">
+<ha-icon icon="mdi:lightning-bolt"></ha-icon><span>Energize</span></button>
+<button class="pill sc" data-a="scene" data-e="scene.demo_kitchen_concentrate" data-n="Concentrate" title="Concentrate">
+<ha-icon icon="mdi:target"></ha-icon><span>Concentrate</span></button>
+<button class="pill sc" data-a="scene" data-e="scene.demo_kitchen_read" data-n="Read" title="Read">
+<ha-icon icon="mdi:book-open-variant"></ha-icon><span>Read</span></button>
+<button class="pill sc" data-a="scene" data-e="scene.demo_kitchen_natural_light" data-n="Natural light" title="Natural light">
+<ha-icon icon="mdi:white-balance-sunny"></ha-icon><span>Natural light</span></button>
+<button class="pill sc" data-a="scene" data-e="scene.demo_kitchen_chill_2" data-n="Chill" title="Chill">
+<ha-icon icon="mdi:coffee"></ha-icon><span>Chill</span></button>
+<button class="pill sc dash" data-a="smore">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>+3 more</span></button></div>
+<div class="lts">
+<div class="lt on " style="--g:rgb(255,236,186)" data-a="lt" data-e="fx:light.demo_kitchen_kitchen_ceiling_1,light.demo_kitchen_kitchen_ceiling_2,light.demo_kitchen_kitchen_ceiling_3,light.demo_kitchen_kitchen_ceiling_4">
+<div class="dot">
+<ha-icon icon="mdi:lightbulb-on"></ha-icon></div>
+<div class="lx">
+<div class="ln">Ceiling</div>
+<div class="lp">4 bulbs · 100%</div></div>
+<button class="rb tb" data-a="sheet" data-e="fx:light.demo_kitchen_kitchen_ceiling_1,light.demo_kitchen_kitchen_ceiling_2,light.demo_kitchen_kitchen_ceiling_3,light.demo_kitchen_kitchen_ceiling_4" aria-label="Adjust">
+<ha-icon icon="mdi:tune-variant"></ha-icon></button></div>
+<div class="lt on " style="--g:rgb(255,214,180)" data-a="lt" data-e="fx:light.demo_hue_color_lamp_1,light.demo_hue_color_lamp_2">
+<div class="dot">
+<ha-icon icon="mdi:lightbulb-on"></ha-icon></div>
+<div class="lx">
+<div class="ln">Table</div>
+<div class="lp">2 bulbs · 100%</div></div>
+<button class="rb tb" data-a="sheet" data-e="fx:light.demo_hue_color_lamp_1,light.demo_hue_color_lamp_2" aria-label="Adjust">
+<ha-icon icon="mdi:tune-variant"></ha-icon></button></div></div></div></div>
+<div class="card">
+<div class="ttl"><span>Every light that is on</span></div>
+<div class="every">
+<button class="pill" data-a="dim">
+<ha-icon icon="mdi:brightness-4"></ha-icon><span>Dim to 30%</span></button>
+<button class="pill" data-a="warm">
+<ha-icon icon="mdi:white-balance-incandescent"></ha-icon><span>Warm white</span></button>
+<button class="pill" data-a="bright">
+<ha-icon icon="mdi:brightness-7"></ha-icon><span>Bright &amp; cool</span></button>
+<button class="pill" data-a="alloff">
+<ha-icon icon="mdi:power"></ha-icon><span>All off</span></button></div></div></div></div></div>
+<div id="s-sheet"></div>
+<div class="toast"></div>
+
+## Buttons
+[0] data-a=sheet data-e=light.demo_kitchen "Kitchen2 of 2 on · 100%"
+  tap 1: html fd4639f1
+[1] data-a=sheet data-e=light.demo_kitchen ""
+  tap 1: html fd4639f1
+[2] data-a=scene data-e=scene.demo_kitchen_energize data-n=Energize "Energize"
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_energize"}; toast "Energize ✓"; html 49baade6
+[3] data-a=scene data-e=scene.demo_kitchen_concentrate data-n=Concentrate "Concentrate"
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_concentrate"}; toast "Concentrate ✓"; html 7f06dc8b
+[4] data-a=scene data-e=scene.demo_kitchen_read data-n=Read "Read"
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_read"}; toast "Read ✓"; html 998a8d5f
+[5] data-a=scene data-e=scene.demo_kitchen_natural_light data-n=Natural light "Natural light"
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_natural_light"}; toast "Natural light ✓"; html c71e5016
+[6] data-a=scene data-e=scene.demo_kitchen_chill_2 data-n=Chill "Chill"
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_chill_2"}; toast "Chill ✓"; html 9b0dc891
+[7] data-a=lt data-e=fx:light.demo_kitchen_kitchen_ceiling_1,light.demo_kitchen_kitchen_ceiling_2,light.demo_kitchen_kitchen_ceiling_3,light.demo_kitchen_kitchen_ceiling_4 "Ceiling4 bulbs · 100%"
+  tap 1: call light.turn_off {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4"]}; html 314d0f71
+[8] data-a=sheet data-e=fx:light.demo_kitchen_kitchen_ceiling_1,light.demo_kitchen_kitchen_ceiling_2,light.demo_kitchen_kitchen_ceiling_3,light.demo_kitchen_kitchen_ceiling_4 ""
+  tap 1: html 996cc5fb
+[9] data-a=lt data-e=fx:light.demo_hue_color_lamp_1,light.demo_hue_color_lamp_2 "Table2 bulbs · 100%"
+  tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2"]}; html 314d0f71
+[10] data-a=sheet data-e=fx:light.demo_hue_color_lamp_1,light.demo_hue_color_lamp_2 ""
+  tap 1: html 59dce0a9
+[11] slide data-e=light.demo_kitchen data-lv=bri "Brightness100%"
+  tap 1: slid; call light.turn_on {"entity_id":"light.demo_kitchen","brightness_pct":67}; button text "Brightness67%"; html b915c746

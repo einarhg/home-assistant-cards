@@ -1,10 +1,11 @@
-// The panel's parts as HTML: the header, a room card, and the adjust sheet for one light or group.
+// The panel's parts as HTML: the list of rooms, the open room's card, the buttons for every light, and the adjust
+// sheet for one light or group.
 // Taps are data-a attributes (index.ts handles them).
 
 import { attrOf, stateObj, stateOf } from '../../shared/ha.ts';
 import type { HassStates } from '../../shared/ha.ts';
 import { HUE_SCALE, WARMTH_SCALE, levelBarHtml } from '../../shared/level-bar.ts';
-import { WARM_RGB, WARM_WHITE, brightnessPct, hasColor, hasColorTemp, isDimmable, lightColor, lightRgb } from '../../shared/lights.ts';
+import { WARM_RGB, WARM_WHITE, brightnessPct, fixtureState, hasColor, hasColorTemp, isDimmable, lightColor, lightRgb } from '../../shared/lights.ts';
 import { clamp } from '../../shared/num.ts';
 import { esc } from '../../shared/text.ts';
 import { SCENE_ICONS } from '../../shared/scenes.ts';
@@ -12,23 +13,46 @@ import type { RoomScene } from '../../shared/scenes.ts';
 import { SWATCHES, WHITES } from './config.ts';
 import type { LightRoom } from './config.ts';
 import { isOn } from './model.ts';
-import type { LightItem } from './model.ts';
+import type { LightItem, LightRow } from './model.ts';
 
-/** Header: how many lights are on, and the buttons for all lights. */
-export function headHtml(hass: HassStates, rooms: LightRoom[], lights: string[]) {
-  const on = lights.filter((id) => isOn(hass, id)).length;
-  const offline = lights.filter(id => ['unknown','unavailable'].includes(stateOf(hass,id))).length;
-  const litRooms = rooms.filter((r) => [r.group].concat(r.extra || []).some((id) => isOn(hass, id))).length;
-  return [
-    `<div><div class="h1 name">Lights</div><div class="h2">${on ? `${on} of ${lights.length} lights on in ${litRooms} room${litRooms === 1 ? '' : 's'}` : offline ? offline + ' offline' : 'Everything is off'}</div></div>`,
-    '<div class="chips">',
-    '<button class="chip" data-a="dim"><ha-icon icon="mdi:brightness-4"></ha-icon>Dim to 30%</button>',
-    '<button class="chip" data-a="warm"><ha-icon icon="mdi:white-balance-incandescent"></ha-icon>Warm white</button>',
-    '<button class="chip" data-a="bright"><ha-icon icon="mdi:brightness-7"></ha-icon>Bright &amp; cool</button>',
-    '<button class="chip" data-a="alloff"><ha-icon icon="mdi:power"></ha-icon>All lights off</button>',
-    '</div>',
-  ].join('');
+/**
+ * The rooms, a level bar each: tap to open the room beside the list, drag sideways to dim it, its icon switches it,
+ * and a small button per lamp switches the lamp.
+ */
+export function listHtml(hass: HassStates, rows: LightRow[], shown: string) {
+  let on = 0;
+  let offline = 0;
+  const bars = rows.map((row, i) => {
+    let rgb: number[] | undefined;
+    const levels: number[] = [];
+    const lamps = row.fixtures.map((f, n) => {
+      const q = fixtureState(hass, f);
+      if (q.na) offline++;
+      if (q.na && f.hide_na) return '';
+      if (q.on) {
+        on++;
+        levels.push(q.pct);
+        rgb ??= q.rgb;
+      }
+      return `<button class="fx${q.on ? ' on' : ''}${q.na ? ' na' : ''}"${q.on ? ` style="--fc:${q.rgb.join(',')}"` : ''} data-a="lamp" data-i="${i}" data-n="${n}" title="${esc(f.name)}" aria-label="${esc(f.name)} ${q.on ? 'off' : 'on'}"><ha-icon icon="${esc(f.icon || 'mdi:lightbulb')}"></ha-icon></button>`;
+    }).join('');
+    const level = levels.length ? Math.round(levels.reduce((a, b) => a + b, 0) / levels.length) : 0;
+    return levelBarHtml({
+      level, on: level > 0, name: row.name, label: `${row.name} brightness`, note: lamps, value: level ? `${level}%` : 'Off', ...(rgb && { rgb }),
+      cls: row.id === shown ? 'sel' : '', attrs: `data-a="pick" data-i="${i}"`,
+      iconHtml: `<button class="lvb-i" data-a="switch" data-i="${i}" aria-label="${esc(row.name)} lights ${level ? 'off' : 'on'}"><ha-icon icon="${esc(row.icon || 'mdi:lightbulb')}"></ha-icon></button>`,
+    });
+  }).join('');
+  return `<div class="ttl"><span>Lights<small>${on ? `${on} on` : offline ? `${offline} offline` : 'All off'}</small></span><button class="pill" data-a="alloff">All off</button></div><div class="rows">${bars}</div>`;
 }
+
+/** The buttons for every light that is on. */
+export const everyHtml = `<div class="ttl"><span>Every light that is on</span></div><div class="every">${[
+  ['dim', 'brightness-4', 'Dim to 30%'],
+  ['warm', 'white-balance-incandescent', 'Warm white'],
+  ['bright', 'brightness-7', 'Bright &amp; cool'],
+  ['alloff', 'power', 'All off'],
+].map(([action, icon, name]) => `<button class="pill" data-a="${action}"><ha-icon icon="mdi:${icon}"></ha-icon><span>${name}</span></button>`).join('')}</div>`;
 
 /** One light tile: tap = on/off, hold = adjust sheet, the tune button = adjust sheet. */
 function tileHtml(hass: HassStates, item: LightItem) {
@@ -55,7 +79,7 @@ interface RoomView {
   allScenes: boolean;
 }
 
-export function roomHtml(hass: HassStates, room: LightRoom, i: number, x: RoomView) {
+export function roomHtml(hass: HassStates, room: LightRoom, x: RoomView) {
   const lit = x.members.filter((id) => isOn(hass, id));
   const groupOn = isOn(hass, room.group);
   const on = lit.length > 0 || groupOn;
@@ -67,14 +91,14 @@ export function roomHtml(hass: HassStates, room: LightRoom, i: number, x: RoomVi
   const sceneList = x.allScenes || scenes.length <= 6 ? scenes : scenes.slice(0, 5);
   const more =
     scenes.length > 6
-      ? `<button class="pill sc dash" data-a="smore" data-i="${i}"><ha-icon icon="${x.allScenes ? 'mdi:chevron-up' : 'mdi:dots-horizontal'}"></ha-icon><span>${x.allScenes ? 'Less' : `+${scenes.length - 5} more`}</span></button>`
+      ? `<button class="pill sc dash" data-a="smore"><ha-icon icon="${x.allScenes ? 'mdi:chevron-up' : 'mdi:dots-horizontal'}"></ha-icon><span>${x.allScenes ? 'Less' : `+${scenes.length - 5} more`}</span></button>`
       : '';
   return [
-    `<div class="card room ${on ? 'on' : ''}" id="r-${i}" style="--g:${color}">`,
+    `<div class="card room ${on ? 'on' : ''}" style="--g:${color}">`,
     `<div class="rh"><div class="ri"><ha-icon icon="${esc(room.icon || 'mdi:home')}"></ha-icon></div>`,
     `<div class="rt" data-a="sheet" data-e="${esc(room.group)}"><b>${esc(room.name)}</b><span>${lit.length ? `${items.filter((it) => isOn(hass, it.id)).length} of ${items.length} on · ${pct}%` : `${items.length} light${items.length === 1 ? '' : 's'} · off`}</span></div>`,
     `<button class="rb" data-a="sheet" data-e="${esc(room.group)}" aria-label="Adjust room"><ha-icon icon="mdi:tune-variant"></ha-icon></button>`,
-    `<button class="pw ${on ? 'on' : ''}" data-a="room" data-i="${i}" aria-label="Toggle room"><ha-icon icon="mdi:power"></ha-icon></button></div>`,
+    `<button class="pw ${on ? 'on' : ''}" data-a="room" aria-label="Toggle room"><ha-icon icon="mdi:power"></ha-icon></button></div>`,
     isDimmable(hass, room.group)
       ? levelBarHtml({ level: pct, rgb, on, icon: 'mdi:brightness-6', name: 'Brightness', label: `${room.name} brightness`, value: on ? `${pct}%` : 'Off', attrs: `data-lv="bri" data-e="${esc(room.group)}"` })
       : '',

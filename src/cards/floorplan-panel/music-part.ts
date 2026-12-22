@@ -59,7 +59,9 @@ export class MusicPart {
       card,
       volumeDrag: (active) => {
         this.volumeDrag = active;
-        if (!active) this.draw();
+        if (active) return;
+        this.draw();
+        card.media.draw();
       },
       library: (id) => {
         if (!this.library) this.library = openLibrary(card, card.hass, id, () => (this.library = null));

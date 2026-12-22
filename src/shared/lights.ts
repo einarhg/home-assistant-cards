@@ -127,6 +127,13 @@ export function fixtureState(hass: HassStates | undefined, fixture: { ids: reado
   return { on: true, pct: Math.max(...on.map((id) => brightnessPct(hass, id))), rgb: lightRgb(hass, on[0]), n: on.length, of: known.length };
 }
 
+/** What a room's switch and dimmer act on: the lamps that are on, else every lamp that answers. */
+export function roomLights(hass: HassStates | undefined, room?: { fixtures: { ids: string[] }[] }) {
+  const lamps = (room?.fixtures || []).filter((f) => !fixtureState(hass, f).na);
+  const on = lamps.filter((f) => fixtureState(hass, f).on);
+  return { anyOn: on.length > 0, ids: (on.length ? on : lamps).flatMap((f) => fixtureTarget(hass, f)) };
+}
+
 /** What to switch for a fixture: its light, or the light group with exactly its lights, else all its lights. */
 export function fixtureTarget(hass: HassStates | undefined, { ids }: { ids: string[] }) {
   if (ids.length === 1) return ids;

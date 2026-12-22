@@ -1,10 +1,13 @@
-// The rooms' lights as the panel shows them. Numbered lights of one kind ("Globe 1", "Globe 2", "Globe 3")
+// The rooms' lights as the panel shows them. The list has a row per room of the floor plan, with the lamps the Home
+// Map counts. In the open room, numbered lights of one kind ("Globe 1", "Globe 2", "Globe 3")
 // become one tile: their light group when HA has one, else a made-up light "fx:<id>,<id>,…" whose state
 // withGroups() adds to hass. No HTML here.
 
 import { attrOf, stateObj, stateOf } from '../../shared/ha.ts';
 import type { HassState, HassStates } from '../../shared/ha.ts';
-import { findLightGroup } from '../../shared/lights.ts';
+import { findLightGroup, lightMembers } from '../../shared/lights.ts';
+import { PLAN_ROOMS } from '../../shared/plan-rooms.ts';
+import type { PlanFixture } from '../../shared/plan-rooms.ts';
 import { nameOf, withoutRoom } from '../../shared/scenes.ts';
 import type { LightRoom } from './config.ts';
 
@@ -13,6 +16,49 @@ export interface LightItem {
   name: string;
   n: number;
   ids?: string[];
+}
+
+/** A row of the list: a room and its lamps. */
+export interface LightRow {
+  id: string;
+  name: string;
+  icon?: string | undefined;
+  fixtures: (Pick<PlanFixture, 'name' | 'ids' | 'hide_na'> & { icon?: string | undefined })[];
+}
+
+/** The floor plan's rooms with lamps, then the rooms whose lights aren't on the plan. */
+export function lightRows(rooms: LightRoom[]): LightRow[] {
+  const plan = PLAN_ROOMS.filter((room) => room.fixtures.length);
+  const others = rooms.filter((room) => !plan.some(({ id }) => id === room.id));
+  return [
+    ...plan.map(({ id, name, icon, fixtures }) => ({ id, name: name ?? id, icon, fixtures })),
+    ...others.map((room) => ({
+      id: room.id ?? room.group, name: room.name, icon: room.icon,
+      fixtures: [{ name: room.name, icon: room.icon, ids: [room.group, ...(room.extra ?? [])] }],
+    })),
+  ];
+}
+
+/** One id for several lights: their light group when HA has one, else a made-up group. */
+const groupId = (hass: HassStates, ids: string[]) => (ids.length === 1 ? ids[0]! : findLightGroup(hass, ids) || `fx:${ids.join(',')}`);
+
+/** What the open room shows: its light group with its tiles, or for a room without a group its lamps on the plan. */
+export function openRoom(hass: HassStates, row: LightRow, rooms: LightRoom[], split?: string[]) {
+  const room = rooms.find(({ id, group }) => (id ?? group) === row.id);
+  if (room) return { room, items: roomItems(hass, room, split), made: [] };
+  const item = (name: string, ids: string[]): LightItem => ({ id: groupId(hass, ids), name, n: ids.length, ids });
+  const whole = item(row.name, [...new Set(row.fixtures.flatMap(({ ids }) => ids))]);
+  return {
+    room: { name: row.name, icon: row.icon, group: whole.id, scenes: '' } satisfies LightRoom,
+    items: row.fixtures.map((f) => item(f.name, f.ids)),
+    made: [whole],
+  };
+}
+
+/** Every light on the page that is on: the rows' lamps and the rooms' groups. */
+export function litLights(hass: HassStates, rows: LightRow[], rooms: LightRoom[]) {
+  const ids = [...rows.flatMap((row) => row.fixtures.flatMap((f) => f.ids)), ...allLights(hass, rooms)];
+  return lightMembers(hass, ids).filter((id) => isOn(hass, id));
 }
 
 /** The ids behind a tile: the lights of a made-up "fx:" group, or the id itself. */

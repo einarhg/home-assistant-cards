@@ -9,6 +9,7 @@ import { playerCss } from '../../shared/music.ts';
 import { SKY, SKY_INK, actionButtonCss, blinkKeyframes, listCss, spinKeyframes, cardCss, chipsCss, headerCss, headerHeight, pillCss, primaryButtonCss, roundButtonCss, screenCss, segmentedCss, sheetCss, smokeCss, toastCss, u } from '../../shared/styles.ts';
 
 import { choresCss } from './chores-styles.ts';
+import { screensCss } from './screens-styles.ts';
 import { k } from './geometry.ts';
 
 export const CSS = [
@@ -393,4 +394,5 @@ export const CSS = [
   :host(.v2:is(.medium,.compact,.isport)) .side{overflow:visible}
   :host(.medium:not(.stacked)) .stage{position:sticky;top:var(--map-top);height:calc(var(--stH) - var(--tools))}`,
   choresCss,
+  screensCss,
 ].join('');

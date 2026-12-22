@@ -1,9 +1,7 @@
 // The tabs in the top bar; on a narrow phone they are a bar along the bottom edge. Home and Chores are both the map:
-// only the side panel and what a tap on a room does change. The open tab is in the address (#chores), so a link or a
-// reload keeps it and Back returns to Home.
+// only the side panel and what a tap on a room does change. The others are screens-part.ts. The open tab is in the
+// address (#chores), so a link or a reload keeps it and Back returns to Home.
 
-import { navigate } from '../../shared/ha.ts';
-import { isDashboardPath } from '../../shared/text.ts';
 import type { HomeMap } from './card.ts';
 import type { MapConfig } from './config.ts';
 
@@ -18,7 +16,14 @@ export type Tab = typeof TABS[number][0];
 
 /** The tabs this home has something for. */
 function tabsOf(c: MapConfig) {
-  const tabs = TABS.filter(([key]) => key === 'home' || (key === 'chores' ? !!c.vacuum : isDashboardPath(c.panel_paths[key])));
+  const has: Record<Tab, boolean> = {
+    home: true,
+    lights: c.rooms.some((room) => room.fixtures.length || room.light),
+    climate: !!c.heating || c.rooms.some((room) => room.climate),
+    media: !!c.player,
+    chores: !!c.vacuum,
+  };
+  const tabs = TABS.filter(([key]) => has[key]);
   return tabs.length > 1 ? tabs : [];
 }
 
@@ -54,20 +59,19 @@ export class TabsPart {
     return location.pathname.split('/')[1] ?? '';
   }
 
+  get onMap() {
+    return this.tab === 'home' || this.tab === 'chores';
+  }
+
   /** Shows the tab in the address, unless the address is already another dashboard's. */
   private follow = () => {
     if (this.dashboardNow() !== this.dashboard) return;
-    this.show(location.hash === '#chores' && this.card.config.vacuum ? 'chores' : 'home');
+    this.show(tabsOf(this.card.config).find(([key]) => '#' + key === location.hash)?.[0] ?? 'home');
   };
 
   open(tab: Tab) {
     if (tab === this.tab) {
       if (tab === 'home') this.card.showRoom(null);
-      return;
-    }
-    if (tab !== 'home' && tab !== 'chores') {
-      const path = this.card.config.panel_paths[tab];
-      if (isDashboardPath(path)) navigate(path + location.search);
       return;
     }
     const address = location.pathname + location.search + (tab === 'home' ? '' : `#${tab}`);

@@ -33,7 +33,7 @@
 // Needs Chromium for Playwright: npx playwright install chromium
 
 import { chromium } from 'playwright';
-import type { Browser } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -110,35 +110,38 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
   });
   // One file is served as /card.js; several are loaded in order by a /card.js that imports each.
   const cardJs = () => (fixture.files ? names.map((n) => `import '/files/${n}.js';`).join('\n') : readFileSync(cardFiles[card]!));
-  const page = await browser.newPage({
-    viewport: { width: VIEWPORTS.wide[0], height: VIEWPORTS.wide[1] },
-    ...(fixture.timezone ? { timezoneId: fixture.timezone } : {}),
-  });
   const problems: string[] = [];
-  page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
-  page.on('console', (m) => m.type() === 'error' && problems.push(`console error: ${m.text()}`));
-  await page.route('**/*', (route) => {
-    if (new URL(route.request().url()).origin !== ORIGIN) return route.abort();
-    const path = new URL(route.request().url()).pathname;
-    if (path === '/harness.html') return route.fulfill({ contentType: 'text/html', body: readFileSync(join(HERE, 'harness.html')) });
-    if (path === '/harness.js') return route.fulfill({ contentType: 'text/javascript', body: harness });
-    if (path === '/card.js') return route.fulfill({ contentType: 'text/javascript', body: cardJs() });
-    // the shared chunks the card files import (./chunks/<name>.js), from the folder beside the card file
-    const chunk = path.match(/\/chunks\/([\w-]+\.js)$/);
-    if (chunk) return route.fulfill({ contentType: 'text/javascript', body: readFileSync(join(dirname(cardFiles[card] || Object.values(cardFiles)[0]!), 'chunks', chunk[1]!)) });
-    const file = path.match(/^\/files\/(.+)\.js$/);
-    const entry = file?.[1] && cardFiles[file[1]];
-    if (entry) return route.fulfill({ contentType: 'text/javascript', body: readFileSync(entry) });
-    if (path.startsWith('/api/image_proxy/')) return route.fulfill({ contentType: 'image/svg+xml', body: MAP_SVG });
-    if (path.startsWith('/api/media_player_proxy/')) return route.fulfill({ contentType: 'image/svg+xml', body: ART_SVG });
-    return route.fulfill({ status: 404, body: '' });
-  });
-  await page.goto(`${ORIGIN}/harness.html`);
+  const openPage = async () => {
+    const page = await browser.newPage({
+      viewport: { width: VIEWPORTS.wide[0], height: VIEWPORTS.wide[1] },
+      ...(fixture.timezone ? { timezoneId: fixture.timezone } : {}),
+    });
+    page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+    page.on('console', (m) => m.type() === 'error' && problems.push(`console error: ${m.text()}`));
+    await page.route('**/*', (route) => {
+      if (new URL(route.request().url()).origin !== ORIGIN) return route.abort();
+      const path = new URL(route.request().url()).pathname;
+      if (path === '/harness.html') return route.fulfill({ contentType: 'text/html', body: readFileSync(join(HERE, 'harness.html')) });
+      if (path === '/harness.js') return route.fulfill({ contentType: 'text/javascript', body: harness });
+      if (path === '/card.js') return route.fulfill({ contentType: 'text/javascript', body: cardJs() });
+      // the shared chunks the card files import (./chunks/<name>.js), from the folder beside the card file
+      const chunk = path.match(/\/chunks\/([\w-]+\.js)$/);
+      if (chunk) return route.fulfill({ contentType: 'text/javascript', body: readFileSync(join(dirname(cardFiles[card] || Object.values(cardFiles)[0]!), 'chunks', chunk[1]!)) });
+      const file = path.match(/^\/files\/(.+)\.js$/);
+      const entry = file?.[1] && cardFiles[file[1]];
+      if (entry) return route.fulfill({ contentType: 'text/javascript', body: readFileSync(entry) });
+      if (path.startsWith('/api/image_proxy/')) return route.fulfill({ contentType: 'image/svg+xml', body: MAP_SVG });
+      if (path.startsWith('/api/media_player_proxy/')) return route.fulfill({ contentType: 'image/svg+xml', body: ART_SVG });
+      return route.fulfill({ status: 404, body: '' });
+    });
+    await page.goto(`${ORIGIN}/harness.html`);
+    return page;
+  };
 
   let failed = 0;
   let cssSeen: string | null = null;
 
-  async function mount(sc: Scenario) {
+  async function mount(page: Page, sc: Scenario) {
     const tag = sc.tag || fixture.tag;
     const config = { type: `custom:${tag}`, ...(sc.config || {}) };
     const [width, height] = VIEWPORTS[sc.viewport || 'wide'];
@@ -151,20 +154,28 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
   }
 
   // Each check gets a fresh card. Updating snapshots never changes these assertions.
-  for (const { scenario, name, check } of behaviors[card] || []) {
-    const sc = fixture.scenarios.find((s) => s.name === scenario);
-    try {
-      if (!sc) throw new Error('missing fixture');
-      await mount(sc);
-      await check(page);
-      log(`  pass ${name}`);
-    } catch (error) {
-      problems.push(`${scenario} / ${name}: ${error instanceof Error ? error.message : String(error)}`);
+  async function runChecks() {
+    const checks = behaviors[card] || [];
+    if (!checks.length) return;
+    const page = await openPage();
+    for (const { scenario, name, check } of checks) {
+      const sc = fixture.scenarios.find((s) => s.name === scenario);
+      try {
+        if (!sc) throw new Error('missing fixture');
+        await mount(page, sc);
+        await check(page);
+        log(`  pass ${name}`);
+      } catch (error) {
+        problems.push(`${scenario} / ${name}: ${error instanceof Error ? error.message : String(error)}`);
+      }
     }
-  }
-  if (behaviorOnly || problems.length) {
-    problems.forEach((p) => log(`  FAIL ${p}`));
     await page.close();
+  }
+  // The checks run beside the snapshots, on a page of their own.
+  const checking = runChecks();
+  if (behaviorOnly) {
+    await checking;
+    problems.forEach((p) => log(`  FAIL ${p}`));
     return problems.length;
   }
 
@@ -178,9 +189,10 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
     failed++;
   }
 
+  const page = await openPage();
   const tapped = new Set<string>(); // control labels already tapped in this card
   for (const sc of fixture.scenarios) {
-    const { args: [tag, config, , extra, prep], html } = await mount(sc);
+    const { args: [tag, config, , extra, prep], html } = await mount(page, sc);
     const controls = sc.controls || fixture.controls || '[data-a]';
     const actions = sc.actions || fixture.actions || [];
     const { css, text } = formatHtml(html);
@@ -211,8 +223,9 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
   }
   compare('styles.css.txt', formatCss(cssSeen || ''));
 
-  problems.forEach((p) => log(`  FAIL ${p}`));
   await page.close();
+  await checking;
+  problems.forEach((p) => log(`  FAIL ${p}`));
   return failed + problems.length;
 }
 

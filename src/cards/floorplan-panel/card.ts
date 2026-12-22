@@ -9,6 +9,8 @@
 //   tabs-part.ts     the top bar's tabs
 //   side-part.ts     the side panel on Home (music, weather, vacuum, three buttons)
 //   clean-part.ts    Chores: picking rooms for the vacuum, and its side panel
+//   screens-part.ts  the other tabs' screens: Lights and Climate
+//   media-part.ts    the Media tab: the player or Plex, and Movie night
 //   sheet-part.ts    the room sheet and its buttons
 //   music-part.ts    the player taps and the music popup
 //   popup-part.ts    washer, Climate, Movie night and vacuum popups
@@ -30,12 +32,14 @@ import { GlowPart } from './glow-part.ts';
 import { HeaderPart } from './header-part.ts';
 import { PopupPart } from './popup-part.ts';
 import { MapPart } from './map-part.ts';
+import { MediaPart } from './media-part.ts';
 import { MusicPart } from './music-part.ts';
 import { pageHtml } from './page.ts';
 import { RobotPart } from './robot-part.ts';
 import { SheetPart } from './sheet-part.ts';
 import { SidePart } from './side-part.ts';
 import { CSS } from './styles.ts';
+import { ScreensPart } from './screens-part.ts';
 import { TabsPart } from './tabs-part.ts';
 import type { Tab } from './tabs-part.ts';
 
@@ -59,6 +63,10 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
   tabs: TabsPart;
   side: SidePart;
   clean: CleanPart;
+  screens: ScreensPart;
+  media: MediaPart;
+  /** Index of the room last opened on the map or picked in Lights or Climate, -1 for none. */
+  picked = -1;
   sheet: SheetPart;
   music: MusicPart;
   popup: PopupPart;
@@ -81,6 +89,8 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     this.tabs = new TabsPart(this);
     this.side = new SidePart(this);
     this.clean = new CleanPart(this);
+    this.screens = new ScreensPart(this);
+    this.media = new MediaPart(this);
     this.sheet = new SheetPart(this);
     this.music = new MusicPart(this);
     this.popup = new PopupPart(this);
@@ -95,6 +105,9 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     if (this.music.isOpen) this.music.open(false);
     this.music.pending = null;
     this.room = null;
+    this.picked = -1;
+    this.screens.reset();
+    this.media.reset();
     this.map.layer = 'lighting';
     // Older YAML used "hum" for the map's humidity sensor.
     const rooms = config?.rooms?.map((room) => ({ ...room, ...(room.hum && !room.humidity ? { humidity: room.hum } : {}) })) ?? DEFAULTS.rooms;
@@ -148,6 +161,7 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
   override shouldUpdate(hass: MapHass | undefined) {
     this.currentModel = new PlanModel(hass, this.config, this.portrait, this.room);
     this.popup.setHass(hass);
+    this.screens.setHass(hass);
     const health = this.shadowRoot.querySelector('home-health-card');
     if (health) health.hass = hass;
     this.music.setHass(hass);
@@ -164,15 +178,18 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
   /** Opens room `ri`'s sheet; null closes it. */
   showRoom(ri: number | null) {
     this.room = ri;
+    this.picked = ri ?? -1;
     this.refresh();
   }
 
-  /** Home and Chores are one map: only the side panel and what a tap on a room does change. */
+  /** Home and Chores are one map: only the side panel and what a tap on a room does change. The others replace it. */
   showTab(tab: Tab) {
     if (tab === 'chores') this.clean.start(this.room == null ? undefined : this.config.rooms[this.room]);
     this.room = null;
     this.map.layer = 'lighting';
     this.classList.toggle('chores', tab === 'chores');
+    this.classList.toggle('away', !this.tabs.onMap);
+    this.screens.open();
     if (!this.hass) return;
     this.refresh();
     this._fitPlan();
@@ -233,13 +250,16 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     }
     const w = stage.clientWidth;
     const h = stage.clientHeight;
-    if (!w || !h) return;
+    const away = !this.tabs.onMap && width > 0; // another screen is open: build the plan now, size it when it shows
+    if (!away && (!w || !h)) return;
     const pw = port ? VIEW.h : VIEW.w;
     const ph = port ? VIEW.w : VIEW.h;
     const k = Math.min(w / pw, h / ph);
-    plan.style.width = pw * k + 'px';
-    plan.style.height = ph * k + 'px';
-    this.style.setProperty('--k', k.toFixed(4));
+    if (k) {
+      plan.style.width = pw * k + 'px';
+      plan.style.height = ph * k + 'px';
+      this.style.setProperty('--k', k.toFixed(4));
+    }
     if (port !== this.portrait || force) {
       this.portrait = port;
       this.glow.reset();
@@ -269,6 +289,7 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     this.tabs.draw();
     this.side.draw();
     this.clean.draw();
+    this.screens.draw();
     this.map.drawSpeakerAndWeather(this.model);
     this.sheet.draw();
   }

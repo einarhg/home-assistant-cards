@@ -1,5 +1,5 @@
-// The card's page: the top bar (clock, summary line, tabs, warnings), the plan with the side panel, the smoke
-// banner, the room sheet, the laundry popup and the toast. The card fills the parts by id.
+// The card's page: the top bar (clock, summary line, tabs, warnings), the plan with the side panel or another
+// tab's screen, the smoke banner, the room sheet, the laundry popup and the toast. The card fills the parts by id.
 
 import { LAYERS } from './layers.ts';
 import { tabsHtml } from './tabs-part.ts';
@@ -19,7 +19,7 @@ export const pageHtml = (c: MapConfig) =>
     '<button class="chip layer-toggle" type="button" popovertarget="layers" aria-label="Map view" title="Map view"><ha-icon icon="mdi:layers-outline"></ha-icon></button>',
     '<div id="layers" class="layers" popover role="group" aria-label="Map view">',
     ...LAYERS.map(({ id, name, icon }) => `<button type="button" data-view="${id}"><ha-icon icon="mdi:${icon}" aria-hidden="true"></ha-icon>${name}</button>`),
-    '</div></div><div class="side" id="rail"></div></div></div>',
+    '</div></div><div class="side" id="rail"></div></div><div class="screen" id="screen"></div></div>',
     tabsHtml(c, true),
     '<div class="smoke banner"><ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>',
     '<div class="sheet" id="sheet"><div class="sh-head" id="sh-head"></div><div class="sh-body" id="sh-body"></div></div>',

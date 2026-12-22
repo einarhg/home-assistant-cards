@@ -113,6 +113,9 @@ export const pageCss = (
   ${portraitAt ? `@media (max-width:${portraitAt}px),(orientation:portrait){${portraitUnitCss}}` : ''}
 `;
 
+/** A page's card shown as a tab of the Home Map (attribute `framed`): it fills the tab, over the map's own sky. */
+export const framedCss = ':host([framed]){height:100%;min-height:0;background:none}:host([framed]) :is(.bg,.shade){display:none}';
+
 // --- Animations -------------------------------------------------------------------------------
 
 export const spinKeyframes = '@keyframes spin{to{transform:rotate(360deg)}}';

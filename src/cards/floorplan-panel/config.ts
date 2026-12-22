@@ -31,7 +31,6 @@ export const DEFAULTS = {
   washer: WASHER.op,
   washer_left: WASHER.remaining,
   laundry: LAUNDRY_WAITING,
-  panel_paths: home.panelPaths ?? {},
   preferred_scenes: home.scenes ?? [],
   player: SPEAKER,
   tv: devices.tv,

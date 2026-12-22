@@ -2,7 +2,7 @@
 # Chores with the vacuum on the dock: the kitchen, then the bathroom picked for cleaning.
 
 ## HTML
-<style>[styles.css.txt 5c8b2172]</style>
+<style>[styles.css.txt e76475a6]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -489,7 +489,8 @@
 <ha-icon icon="mdi:washing-machine"></ha-icon><span><b>Washer</b><small>Washer ready</small></span>
 <ha-icon icon="mdi:chevron-right"></ha-icon></button>
 <div class="cl" id="chore-wash">
-<dashboard-laundry-panel></dashboard-laundry-panel></div></div></div></div>
+<dashboard-laundry-panel></dashboard-laundry-panel></div></div></div>
+<div class="screen" id="screen"></div></div>
 <nav class="panels low" aria-label="Screens">
 <button data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
@@ -515,22 +516,22 @@
 
 ## Buttons
 [0] data-cl=clear "Clear"
-  tap 1: button text "Vacuum"; button class ""; html 296e9cc8
+  tap 1: button text "Vacuum"; button class ""; html d8c6d9fe
 [1] data-e=select.demo_robot_sweep_mop_type data-v=Sweep data-cl=mode "Vacuum"
-  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep"}; button class "on"; html 20b66fbe
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep"}; button class "on"; html 4f75ae6c
 [2] data-e=select.demo_robot_sweep_mop_type data-v=Mop data-cl=mode "Mop"
-  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Mop"}; button class "on"; html 091e6470
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Mop"}; button class "on"; html 89c16436
 [3] data-e=select.demo_robot_sweep_mop_type data-v=Sweep Mop data-cl=mode "Both"
-  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep Mop"}; button class "on"; html 7d05ea98
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep Mop"}; button class "on"; html 55af90ce
 [4] data-e=select.demo_robot_sweep_mop_type data-v=Sweep Before Mopping data-cl=mode "Vac → mop"
-  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep Before Mopping"}; html 7fa3238e
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep Before Mopping"}; html c1ef267c
 [5] data-cl=go "Clean 2 rooms"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["11,15"]}; html e5627cc2
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["11,15"]}; html 1cd6d1a8
 [6] data-cl=settings "Settings"
-  tap 1: html 7192208c
+  tap 1: html 8c94dd6a
 [7] data-cl=dock "Dock"
-  tap 1: html 7192208c
+  tap 1: html 8c94dd6a
 [8] data-cl=parts "Upkeep"
-  tap 1: html 7192208c
+  tap 1: html 8c94dd6a
 [9] data-wash=1 "WasherWasher ready"
-  tap 1: html 4dbcc467
+  tap 1: html acdc95f1

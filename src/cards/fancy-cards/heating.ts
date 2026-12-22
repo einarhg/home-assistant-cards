@@ -1,4 +1,3 @@
-import { panelLinks, panelStyles } from '../../shared/panels.ts';
 import { ThermostatTargets } from '../../shared/dial.ts';
 import { BaseCard } from '../../shared/base-card.ts';
 import { attrOf, numberOf, openMoreInfo } from '../../shared/ha.ts';
@@ -9,6 +8,7 @@ import { ROOMS } from '../../shared/house.ts';
 import { oneDecimal } from '../../shared/num.ts';
 import { esc } from '../../shared/text.ts';
 import { panelCss } from '../../shared/panel.ts';
+import { framedCss, headerHeight } from '../../shared/styles.ts';
 
 const hour = 3600000;
 const metrics = { temp: 'Temperature', valve: 'Valve opening', humidity: 'Humidity' };
@@ -62,6 +62,9 @@ function plot(values: (number | null)[], target: number | null, valve: boolean) 
     ${target == null ? '' : `<path d="M0 ${y(target)}h288" stroke="#c4d0e6" stroke-dasharray="4 4"/>`}${marks}</svg>`;
 }
 
+/** One rule per line, each only for the card as a page of its own or a tab, not in a popup. */
+const page = (rules: string) => rules.trim().split('\n').map((rule) => `:host(:not([embedded])) ${rule.trim()}`.replace(' {', '{')).join('\n');
+
 class Heating extends BaseCard<HeatingConfig, Home> {
   protected override get defaults(): HeatingConfig {
     return { rooms: ROOMS.flatMap(r => r.climate ? [{ ...r, climate: r.climate }] : []) };
@@ -89,6 +92,13 @@ class Heating extends BaseCard<HeatingConfig, Home> {
     clearInterval(this.timer);
     this.request.cancel();
   }
+  /** Opens the room with this thermostat. */
+  showRoom(climate: string) {
+    const index = this.config.rooms.findIndex((room) => room.climate === climate);
+    if (index < 0) return;
+    this.selected = index;
+    this.redraw();
+  }
   load() {
     if (!this.isConnected || !this.hass?.callWS) return;
     const ids = this.config.rooms.flatMap(r => [r.temp, r.humidity, r.valve].filter((s): s is string => !!s));
@@ -112,6 +122,8 @@ class Heating extends BaseCard<HeatingConfig, Home> {
       else {
         this.selected = Number(data.index);
         this.redraw();
+        this.scrollTo({ top: 0, behavior: 'smooth' }); // on a phone the room is above the list
+        this.dispatchEvent(new CustomEvent('room-picked', { detail: data.entity }));
       }
     }
     if (room && data.a === 'target') this.targets.step(room.climate, Number(data.step));
@@ -163,7 +175,7 @@ class Heating extends BaseCard<HeatingConfig, Home> {
     const m = this.metric;
     const compact = this.hasAttribute('embedded');
     const room = this.config.rooms[this.selected];
-    return `<main>${compact ? '' : panelLinks('climate')}<article><header><h2><ha-icon icon="mdi:thermometer-lines"></ha-icon>Heating by room</h2><span>Last 24 hours</span></header>
+    return `<main><article><header><h2><ha-icon icon="mdi:thermometer-lines"></ha-icon>Heating by room</h2><span>Last 24 hours</span></header>
       <nav>${tabs.map(k => `<button data-a="metric" data-metric="${k}" aria-pressed="${m===k}">${metrics[k]}</button>`).join('')}</nav>
       <div class="comparison"><div>${this.config.rooms.map((r,i) => {
         const value = numberOf(this.hass, r[m]);
@@ -179,9 +191,7 @@ class Heating extends BaseCard<HeatingConfig, Home> {
       <footer><span>Hourly averages${m === 'temp' ? ' · Dashed line shows target' : m === 'valve' ? ' · Each row scales to its peak' : ''}</span><span>${compact || this.config.rooms.length < 2 ? 'Tap a room for its thermostat' : 'Tap the selected room to open its thermostat'}</span></footer>
     </article></main>`;
   }
-  static override styles = panelCss + panelStyles + `
-    main{gap:22px;grid-template-columns:minmax(0,1fr);align-content:start;padding-top:18px}
-    article{width:min(100%,1320px)}
+  static override styles = panelCss + `
     .comparison{display:grid;gap:18px}
     .room[data-selected=true]{background:#7dd3fc1a;border-radius:16px;box-shadow:inset 3px 0 #7dd3fc}
     .comparison .room{padding-inline:10px;overflow-wrap:anywhere;font-size:16px}
@@ -209,6 +219,28 @@ class Heating extends BaseCard<HeatingConfig, Home> {
     :host([embedded]) nav{margin:14px 0 4px}
     @container(max-width:480px){.room{grid-template-columns:30% 1fr 21%;gap:6px}.room ha-icon{display:none}svg{height:44px}}
     @container(max-width:365px){nav button{font-size:12px}}
+    ${page(`
+      {height:calc(100dvh - ${headerHeight('56px')});overflow:auto;scrollbar-width:none}
+      main{height:100%;min-height:0;display:flex;padding:clamp(12px,2.2vmin,20px)}
+      article{margin:0;width:100%;flex:1;display:flex;flex-direction:column;padding:0;background:none;border:0;box-shadow:none}
+      article>header{position:absolute;opacity:0;pointer-events:none}
+      nav{margin:0 0 14px;max-width:560px;width:100%}
+      article>footer{margin-top:10px}
+      .comparison{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
+      .comparison>div{display:grid;gap:10px;align-content:stretch;grid-auto-rows:minmax(74px,150px)}
+      .comparison .room{background:#ffffff12;border:1px solid #ffffff1f;border-radius:20px;padding:0 18px;align-items:center}
+      .room[data-selected=true]{background:#7dd3fc1f;border-color:#7dd3fc;box-shadow:none}
+      .detail{align-self:stretch;display:flex;flex-direction:column;background:#ffffff12;border:1px solid #ffffff1f}
+      .chart{flex:1;min-height:150px;display:flex;flex-direction:column}
+      .chart svg{flex:1;height:auto;min-height:0}`)}
+    @container(max-width:819px){${page(`
+      main{height:auto}
+      .comparison{grid-template-rows:auto auto}
+      .comparison>div{grid-auto-rows:72px;gap:8px}
+      .chart{flex:none;height:220px}`)}}
+    .chart circle{display:none}.chart path{stroke-linecap:round;stroke-width:3}
+    ${framedCss}
+    :host([framed]) main{padding:0;background:none}
   `;
 }
 
