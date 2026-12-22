@@ -4,6 +4,9 @@ import { profile } from '../../shared/profile.ts';
 /** The part of the plan that is drawn, in plan units. */
 export const VIEW = profile.plan.view;
 
+/** A size on the plan: n plan units at the plan's current scale. */
+export const k = (n: number) => `calc(var(--k)*${n}px)`;
+
 /** Polygon points as SVG wants them. */
 export type Point = readonly [number, number];
 export const points = (poly: readonly Point[]) => poly.map((p) => p.join(',')).join(' ');

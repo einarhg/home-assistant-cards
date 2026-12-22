@@ -1,0 +1,25 @@
+# vacuum-panel / only-dock
+# Only the dock.
+
+## HTML
+<style>[styles.css.txt a14d276b]</style>
+<div class="card only">
+<div class="ttl"><span>
+<ha-icon icon="mdi:home-roof"></ha-icon>Dock</span></div>
+<div class="grid3">
+<button class="abtn" data-a="press" data-e="button.demo_robot_start_mop_wash" data-n="Wash mop">
+<ha-icon icon="mdi:water-sync"></ha-icon>Wash mop</button>
+<button class="abtn" data-a="press" data-e="button.demo_robot_start_dry" data-n="Dry mop">
+<ha-icon icon="mdi:weather-windy"></ha-icon>Dry mop</button>
+<button class="abtn" data-a="press" data-e="button.demo_robot_start_dust_arrest" data-n="Empty bin">
+<ha-icon icon="mdi:delete-empty"></ha-icon>Empty bin</button></div>
+<div class="note">Mop pads attached · Charging</div>
+<div class="grid2 tg">
+<button class="abtn row" data-a="locate">
+<ha-icon icon="mdi:map-marker-question"></ha-icon>Find robot</button>
+<button class="abtn row" data-a="info">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon>More</button></div></div>
+<div class="toast"></div>
+
+## Buttons
+

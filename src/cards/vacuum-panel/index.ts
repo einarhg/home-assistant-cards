@@ -11,7 +11,7 @@ import { ConfirmTap } from '../../shared/confirm-tap.ts';
 import { attrOf, openMoreInfo, stateOf } from '../../shared/ha.ts';
 import type { HassServices, HassStates } from '../../shared/ha.ts';
 import { Pending } from '../../shared/pending.ts';
-import { ROBOT, readPart, readRobot } from '../../shared/robot.ts';
+import { ROBOT, cleanMode, readPart, readRobot } from '../../shared/robot.ts';
 import type { VacuumConfig } from '../../shared/robot.ts';
 import { skyPhase } from '../../shared/sky.ts';
 import { esc } from '../../shared/text.ts';
@@ -82,6 +82,7 @@ class VacuumPanel extends BaseCard<VacuumConfig, VacuumHass> {
       mapUrl: this._mapSrc,
       chips: view.chips(robot, !!dnd && shown(dnd.entity) === 'on'),
       settings: c.settings.map((setting, i) => {
+        if (c.only && setting === cleanMode(c)) return ''; // Chores has it beside the map
         const raw = settings[i];
         const options = Array.isArray(raw) ? raw.filter((value: unknown): value is string => typeof value === 'string') : [];
         return view.settingRow(setting, options, shown(setting.entity));
@@ -218,6 +219,12 @@ class VacuumPanel extends BaseCard<VacuumConfig, VacuumHass> {
     box.innerHTML = `<img src="${esc(url)}" alt="Map">`;
     box.addEventListener('click', () => box.remove());
     this.shadowRoot.appendChild(box);
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'vacuum-panel-card': VacuumPanel;
   }
 }
 

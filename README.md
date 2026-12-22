@@ -107,15 +107,17 @@ Plex playback before showing the transport controls, progress and TV glow.
 While Plex is playing or paused, its controls replace music on the map. Hold
 the speaker to access music separately. Stopping or leaving Plex restores music.
 
-**Home Map** opens in Lighting. Use the layers icon at the bottom left of the plan to switch views.
-The header links to the [configured panels](config/README.md#files). Tap **Home Map** to clear the selection.
-With no room selected, the side panel shows media, weather, vacuum and lights.
+**Home Map** has tabs in its top bar, or along the bottom edge on phones: Home, Chores and links to the
+[configured panels](config/README.md#files). Tap **Home** to clear the selection. The open tab is in the address
+(`#chores`), so Back returns to Home.
+
+Home opens in Lighting. Use the layers icon at the bottom left of the plan to switch views.
+With no room selected, the side panel shows media, weather, vacuum, Goodnight, All off and Downstairs.
+Goodnight and Downstairs run the `goodnight` and `downstairs` scripts from the profile's `actions`.
 Tap a room to see its controls, including **Vacuum this room** for mapped rooms. The first
 two scenes are directly accessible. Tap the count to show more. The room power button
 controls the mapped lights, and each dimmable fixture has its own brightness bar.
-Goodnight and Open downstairs stay on Overview.
-Put the Heating by room configuration under `heating` to open its popup from the header summary or the indoor
-average below the clock on phones. Put the Movie night configuration under `movie`
+Put the Heating by room configuration under `heating` to open its popup from a room's climate card. Put the Movie night configuration under `movie`
 and set `movie_pos: [x, y]` in plan coordinates to open the popup from the TV.
 Keep `fancy-cards.js` registered. Set `movie_room` to the room ID to open the popup
 from its label and room sheet too. Tap the floor to open the room controls.
@@ -125,6 +127,12 @@ Temperature and Humidity tint rooms by their readings. Occupancy shows **Occupie
 when any sensor detects someone and **Clear** when all report clear. Rooms without a
 sensor show just their name. **Unknown** means a reading is missing.
 Switching views leaves devices alone. Tap rooms for controls in any view.
+
+**Chores** uses the same plan to pick rooms for the vacuum. Tap rooms, choose how to clean and start: one command
+takes all of them, and with nothing picked it cleans everywhere. Map rooms that share a robot room ID in
+`floorplan.json` are picked together. The picks stay on the screen where they were made, and clear when the clean
+ends. Settings, Dock and Upkeep open the matching part of `vacuum-panel-card`, so keep `vacuum-panel.js`
+registered. The laundry room opens the washer. The vacuum's marker on Home opens Chores.
 
 In Lighting, the vacuum marker follows the latest position. Its arrow shows
 the reported heading or the direction of travel when no heading is available.
@@ -138,12 +146,12 @@ Unfolded screens (600–939 CSS pixels wide, at least 560 high and at most 1.5 t
 keep the fixture buttons on the plan. Landscape puts the controls beside it when at least
 750 pixels are available. Portrait keeps the header visible while the plan and controls scroll together.
 Tall screens rotate the plan. Short and near-square screens keep it horizontal.
-The lock chip names the command it sends. Transitional, offline and jammed locks open details
-or show status only. Lock and unlock still take one tap.
+Lock and unlock the front door from the Entry room or the door on the plan. Transitional, offline and jammed
+locks open details or show status only.
 
 For consistent light controls, include the same fixtures in the plan and room groups.
 
-- **Home Map** turns off mapped fixtures that report being on.
+- **Home Map** turns off mapped fixtures that report being on, with **All off** as well as from a room.
 - **Lights** turns off groups and extra lights in `roomOrder`.
 - **Overview** counts individual lights and runs your configured scripts.
 

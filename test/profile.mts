@@ -136,10 +136,6 @@ try {
   const heating = page.locator('#wpop.open heating-history-card');
   for (const [width, height] of [[1200, 800], [320, 740]] as const) {
     await page.setViewportSize({width, height});
-    await page.locator(width === 320 ? '.quick-temp' : 'button.sum').click({timeout:3000});
-    await heating.locator('[data-metric=valve]').click({timeout:3000});
-    assert.ok(await heating.locator('[data-metric=valve][aria-pressed=true]').isVisible());
-    await page.locator('#wpop .x').click({timeout:3000});
     await page.locator('.cinema').click({timeout:3000});
     assert.equal(await popup.locator('.levels span').count(), 6);
     assert.ok(await popup.locator('[data-a=film]').isEnabled());
@@ -159,7 +155,8 @@ try {
     assert.ok(await popup.isVisible());
     await page.locator('#wpop').click({position:{x:3,y:3},timeout:3000});
     await page.locator('.clim .big').click({timeout:3000});
-    assert.ok(await heating.isVisible());
+    await heating.locator('[data-metric=valve]').click({timeout:3000});
+    assert.ok(await heating.locator('[data-metric=valve][aria-pressed=true]').isVisible());
     await page.keyboard.press('Escape');
     assert.ok(await page.locator('.clim .big').isVisible());
     assert.deepEqual(await page.evaluate(() => window.events), []);

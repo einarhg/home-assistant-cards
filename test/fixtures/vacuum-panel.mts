@@ -143,5 +143,8 @@ export default {
       }),
     },
     { name: 'offline', about: 'None of the vacuum entities exist.', states: { 'sun.sun': s('below_horizon', { elevation: -20 }) } },
+    { name: 'only-settings', about: 'Only the settings, as in the popup from Chores (which has the mode beside the map).', config: { only: 'settings' }, states: base },
+    { name: 'only-dock', about: 'Only the dock.', config: { only: 'dock' }, states: base },
+    { name: 'only-parts', about: 'Only the parts to replace.', config: { only: 'parts' }, states: base },
   ],
 } satisfies Fixture;

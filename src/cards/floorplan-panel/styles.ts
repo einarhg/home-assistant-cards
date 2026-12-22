@@ -5,12 +5,11 @@ import { profile } from '../../shared/profile.ts';
 
 import { drumCss } from '../../shared/laundry/styles.ts';
 import { levelBarRowCss } from '../../shared/level-bar.ts';
-import { lightRowsCss } from '../../shared/light-rows.ts';
 import { playerCss } from '../../shared/music.ts';
-import { SKY, SKY_INK, blinkKeyframes, listCss, spinKeyframes, cardCss, chipsCss, headerCss, headerHeight, pillCss, primaryButtonCss, roundButtonCss, screenCss, segmentedCss, sheetCss, smokeCss, toastCss, u } from '../../shared/styles.ts';
+import { SKY, SKY_INK, actionButtonCss, blinkKeyframes, listCss, spinKeyframes, cardCss, chipsCss, headerCss, headerHeight, pillCss, primaryButtonCss, roundButtonCss, screenCss, segmentedCss, sheetCss, smokeCss, toastCss, u } from '../../shared/styles.ts';
 
-/** A size on the plan: n plan units at the plan's current scale. */
-const k = (n: number) => `calc(var(--k)*${n}px)`;
+import { choresCss } from './chores-styles.ts';
+import { k } from './geometry.ts';
 
 export const CSS = [
   // Page
@@ -35,31 +34,28 @@ export const CSS = [
   headerCss,
   chipsCss,
   segmentedCss,
-  // Keep the panel links and the security controls reachable as the summary shrinks.
-  `:host{--rail-width:clamp(308px,29vw,410px);--edge:${u(2.2)};--tools:50px;--map-accent:${SKY}}
+  actionButtonCss,
+  // The top bar. The tabs stay in the middle while there is room; the summary gives way first.
+  `:host{--rail-width:clamp(308px,29vw,410px);--edge:${u(2.2)};--tools:50px;--low:0px;--map-accent:${SKY}}
   .head{container-type:inline-size;flex:none;flex-wrap:nowrap;--u:clamp(4.5px,.7vmin,7px);gap:clamp(8px,1vw,16px)}
   .head .h1{font-size:clamp(38px,6vmin,60px)}
   .head .h2{font-size:clamp(12px,1.55vmin,16px)}
-  .head .sum{flex:1 1 0}
+  .head .sum{flex:1 1 0;gap:3px}
   .head .sum .s1{font-size:clamp(14px,1.9vmin,20px)}
   .head .sum .s2{font-size:clamp(13px,1.6vmin,17px)}
-  .head .chips{flex:none;flex-wrap:nowrap;margin-left:auto}
-  .head .panels+.chips{margin-left:0}
-  .head .chip{min-height:44px;min-width:44px;padding:0 12px;justify-content:center;font-size:14px}
-  .head .chip ha-icon,.panels ha-icon{--mdc-icon-size:20px}
-  .head .chip.al{max-width:clamp(130px,14vw,220px)}
-  .panels{flex:none;align-items:center;gap:2px;background:rgba(6,15,41,.45);padding:4px;border-radius:18px}
-  .panels button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;flex:auto;padding:0 clamp(8px,1vw,14px);border-radius:14px;font-size:14px;opacity:.9}
-  .panels button.on{background:var(--map-accent);color:${SKY_INK}}
-  .panels button:hover:not(.on){background:#ffffff20}
-  .panels button:focus-visible{outline:2px solid var(--map-accent)}
-  :host(:not(.compact)) .head:has(.panels) .chip.al .tx{display:none}
-  @container (max-width:1240px){.panels button{padding:0 9px}.panels button:not(.on) ha-icon{display:none}}`,
+  .head .chips{flex:1 1 0;flex-wrap:nowrap}
+  .head .chip{min-height:46px;min-width:46px;padding:0 13px;gap:8px;justify-content:center;font-size:15px}
+  .head .chip ha-icon,.panels ha-icon{--mdc-icon-size:21px}
+  .panels{display:flex;flex:none;align-items:center;gap:2px;padding:4px;border-radius:18px;background:rgba(6,15,41,.55);border:1px solid #d8edff1c}
+  .panels button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:46px;padding:0 clamp(12px,1.2vw,20px);border-radius:14px;font-size:15px;font-weight:550;color:#d3e4ff}
+  .panels button[aria-current]{background:var(--map-accent);color:${SKY_INK}}
+  .panels button:hover:not([aria-current]){background:#ffffff18}
+  .panels button:focus-visible{outline:2px solid var(--map-accent);outline-offset:2px}
+  .low{display:none}
+  @container (max-width:1240px){.head .chips{flex:none}}
+  @container (max-width:1060px){.panels button{flex-direction:column;gap:2px;padding:0 10px;min-width:62px;font-size:12px}}`,
   '.chip ha-icon{color:var(--cc,inherit)}',
-  '.chip.al{flex:0 1 auto;min-width:0}',
-  '.chip .tx{min-width:0;overflow:hidden}',
-  '.chip .a{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-  '.chip.lk:active,.chip.al:active{scale:.95}',
+  '.chip b{font-weight:600}.chip b:empty{display:none}.chip.al:active{scale:.95}',
   `.chip.layer-toggle{position:absolute;bottom:calc(-1 * var(--tools));left:0;width:44px;height:44px;flex:none;padding:0;justify-content:center}
   .layer-toggle ha-icon,.layers ha-icon{--mdc-icon-size:21px}
   .layer-toggle:has(+ .layers :not([data-view=lighting]).on){color:#7dd3fc}
@@ -74,12 +70,7 @@ export const CSS = [
   'svg.map{position:absolute;inset:0;width:100%;height:100%;overflow:visible}',
   '.over{position:absolute;inset:0;pointer-events:none}',
   '.over>*{pointer-events:auto;position:absolute;transform:translate(-50%,-50%)}',
-  `button.sum{text-align:left;justify-content:center;min-height:44px}
-  button.sum:hover,.quick-temp{color:#a7daff}
-  .quick-temp{display:none}
-  :host(:is(.compact,.isport)) .clock:has(.quick-temp){position:relative;padding-bottom:17px}
-  :host(:is(.compact,.isport)) .quick-temp{display:flex;position:absolute;inset:0;min-height:44px;align-items:end;font-size:13px}
-  .cinema{display:grid;place-items:center;width:38px;height:max(44px,${k(180)});color:#c6e2ff}
+  `.cinema{display:grid;place-items:center;width:38px;height:max(44px,${k(180)});color:#c6e2ff}
   .cinema ha-icon{display:grid;place-items:center;background:#101930ec;border:1px solid #addaff88;border-radius:50%;width:24px;height:24px;--mdc-icon-size:15px}
   .cinema:hover ha-icon{background:#34516e}
   .over>[data-backlight]{margin-top:min(-28px,${k(-78)})}
@@ -151,7 +142,6 @@ export const CSS = [
   // Summary header and side panel
   '.side{display:none}',
   '.main{flex:1 1 auto;display:flex;gap:calc(var(--u)*1.8);min-height:0}',
-  ':host(.v2.isport) .sum,:host(.v2.isport) .hsep,:host(.v2.isport) .chip.al .tx{display:none}',
   ':host(.v2:not(.isport)) .side{display:flex;flex:0 0 var(--rail-width);flex-direction:column;gap:calc(var(--u)*1.2);min-height:0}',
   `.rc{flex:0 0 auto;padding:${u(1.6)} ${u(2)};display:flex;flex-direction:column;gap:${u(1.3)};min-height:0}`,
   '.rc.grow{flex:1 1 auto}',
@@ -345,52 +335,38 @@ export const CSS = [
   '.vdot .nose{position:absolute;inset:-32%;transform:rotate(var(--h,0deg));opacity:0}',
   '.vdot.hd .nose{opacity:1}',
   '.vdot .nose::before{content:"";position:absolute;left:37%;top:0;width:26%;height:16%;background:#b5e6ff;clip-path:polygon(50% 0,100% 100%,50% 80%,0 100%)}',
-  // Side panel extras: scrolling, light rows, room "All off", music progress, lock pill
-  ':host(.v2:not(.isport)) .side{overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}:host(.v2:not(.isport)) .side::-webkit-scrollbar{display:none}:host(.v2) .side>.rc{flex-shrink:0}#rc-li{flex:1 0 auto}',
-  lightRowsCss,
-  `:host(.compact) .head{flex-wrap:wrap;gap:5px;--u:4px}
-  :host(.compact) .head .chips{flex-wrap:wrap;flex:1 1 auto;justify-content:flex-end;gap:4px}
-  :host(.compact) .head .chip{min-height:44px;min-width:44px;justify-content:center;font-size:13px;padding:5px 9px}
-  :host(.compact) .head :is(.sum,.hsep,.al .tx,.clock .h2){display:none}
-  :host(.compact) .head .h1{font-size:26px}
+  // Side panel: scrolling, and Goodnight, All off, Downstairs
+  ':host(.v2:not(.isport)) .side{overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}:host(.v2:not(.isport)) .side::-webkit-scrollbar{display:none}:host(.v2) .side>.rc{flex-shrink:0}',
+  `:host(.compact) .head{gap:10px;--u:4px}
+  :host(.compact) .head :is(.hsep,.clock .h2){display:none}
+  :host(.compact) .head .h1{font-size:28px}
+  :host(.compact) .head .sum .s2{font-size:12.5px}
+  :host(.compact) .head .chip{min-height:44px;min-width:44px}
   :host(.compact) .fx{display:none!important}
   :host(.compact) .rchip{padding:4px;border-radius:10px}
-  :host(.compact) .panels{order:1;flex:1 0 100%}
-  :host(.compact) .panels button{padding:0 4px;font-size:13px}
-  :host(.compact) .panels button ha-icon{display:inline-flex}
-  :host(.compact) .panels button span{display:none}
-  @media(min-width:390px){
-    :host(.compact) .panels button{flex-direction:column;gap:2px;font-size:11px;padding:0 2px}
-    :host(.compact) .panels button span{display:block}
-  }
+  :host(.narrow){--low:calc(60px + env(safe-area-inset-bottom,0px))}
+  :host(.narrow) .root{bottom:var(--low)}
+  :host(.narrow) .head .panels{display:none}
+  :host(.narrow) .low{display:flex;position:absolute;z-index:3;inset:auto 0 0;height:var(--low);align-items:start;border:solid #d8edff1c;border-width:1px 0 0;border-radius:0;background:#0a1226;padding:4px 6px}
+  :host(.narrow) .low button{flex:1;flex-direction:column;gap:2px;min-width:0;min-height:50px;padding:0;font-size:12px}
+  :host(.narrow) .sheet{bottom:calc(var(--low) + var(--edge))}
+  :host(.narrow) .toast{bottom:calc(var(--low) + 16px)}
   :host(.compact:not(.isport)) .main{flex-direction:column}
   :host(.compact:not(.isport)) .stage{flex:none;height:max(400px,calc(var(--stH) - var(--tools)));container-type:inline-size}
   :host(.compact:not(.isport)) .side{flex:auto;--u:7px}
   :host(.compact) .wpop{position:fixed;inset:0!important;height:auto!important}
   :host(.compact:not(.isport)) .sheet{max-width:95%}
   @container (max-width:660px){
-    :host(.medium) .clock .h2,:host(.medium) .panels button span{display:none}
-  }
-  @container (min-width:560px){
-    :host(.compact:not(.isport)) .panels{order:0;flex:1}
-    :host(.compact:not(.isport)) .head .chips{flex:none}
+    :host(.medium) .clock .h2{display:none}
   }
   @container (min-width:520px){
     :host(.compact:not(.isport)) .layer-toggle{top:calc(var(--stH) - 44px);bottom:auto}
   }
-  :host(.compact) .bd,:host(.compact) .spk{min-width:26px;min-height:26px}
-  @media(max-width:480px){
-    :host(.compact) .head .h1{font-size:22px}
-    :host(.compact) .head .chips{flex:1 1 0}
-  }`,
+  :host(.compact) .bd,:host(.compact) .spk{min-width:26px;min-height:26px}`,
   // Unfolded phones keep the horizontal plan and fixture controls in both orientations.
   `:host(.medium){--u:clamp(6px,.8vw,7px)}
   :host(.medium) .head{--u:4.5px;gap:8px}
   :host(.medium) .head .h1{font-size:32px}
-  :host(.medium) .head .chip{min-height:44px}
-  :host(.medium) .head .al .tx{display:none}
-  :host(.medium) .panels button{flex-direction:column;padding:0 4px;gap:2px;font-size:11px}
-  :host(.medium) .panels button ha-icon{display:inline-flex}
   :host(.medium:not(.stacked)){--rail-width:clamp(252px,31vw,292px)}
   :host(.v2.medium:not(.stacked)) .side{container-type:inline-size}
   :host(.medium:not(.stacked)) .side>.rc{--u:clamp(5px,2.5cqw,7px)}
@@ -405,15 +381,16 @@ export const CSS = [
   :host(.stacked){--u:clamp(6px,1vw,8px)}
   :host(.stacked) .main{flex-direction:column}
   :host(.stacked) .stage{flex:none;width:100%;aspect-ratio:${profile.plan.view.w}/${profile.plan.view.h}}
-  :host(.v2.stacked) .side{flex:none;--u:8px;padding-bottom:env(safe-area-inset-bottom)}
-  :host(.stacked) .rc-lg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  :host(.stacked) .rc-lr{min-height:56px}`,
+  :host(.v2.stacked) .side{flex:none;--u:8px;padding-bottom:env(safe-area-inset-bottom)}`,
   // Let the browser pan the entire card, including the gutters and header.
-  `#rc-mu .pl{max-width:none}
+  `#rc-act{padding:0;background:none;border:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:calc(var(--u)*1.2);-webkit-backdrop-filter:none;backdrop-filter:none}
+  #rc-act .abtn{min-height:max(56px,calc(var(--u)*10));font-size:max(12.5px,calc(var(--u)*1.75))}
+  #rc-mu .pl{max-width:none}
   :host(.v2:is(.medium,.compact,.isport)){height:calc(100dvh - ${headerHeight()})}
   :host(.v2:is(.medium,.compact,.isport)) .root{padding-top:0;overflow:auto;overscroll-behavior-y:contain;touch-action:pan-y pinch-zoom;scrollbar-width:none;--edge:calc(var(--u)*2.2)}
   :host(:is(.medium,.compact,.isport)) .head{position:sticky;top:0;z-index:4;padding-block:var(--edge);background:#060b1c}
   :host(:is(.medium,.compact,.isport)) .main{flex:1 0 auto;overflow:visible}
   :host(.v2:is(.medium,.compact,.isport)) .side{overflow:visible}
   :host(.medium:not(.stacked)) .stage{position:sticky;top:var(--map-top);height:calc(var(--stH) - var(--tools))}`,
+  choresCss,
 ].join('');

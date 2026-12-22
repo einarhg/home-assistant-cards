@@ -5,13 +5,16 @@
 //   map-part.ts      the floor plan: building it, lights, rooms, badges, TV, speaker
 //   glow-part.ts     light on the floor from lamps, sun and moon
 //   robot-part.ts    the robot vacuum's dot and track
-//   header-part.ts   the top bar: clock, summary, chips
-//   side-part.ts     the side panel (music, weather, vacuum, lights)
+//   header-part.ts   the top bar: clock, summary, warnings
+//   tabs-part.ts     the top bar's tabs
+//   side-part.ts     the side panel on Home (music, weather, vacuum, three buttons)
+//   clean-part.ts    Chores: picking rooms for the vacuum, and its side panel
 //   sheet-part.ts    the room sheet and its buttons
 //   music-part.ts    the player taps and the music popup
-//   popup-part.ts  washer, Climate and Movie night popups
+//   popup-part.ts    washer, Climate, Movie night and vacuum popups
 
 import { wireActions } from './actions.ts';
+import { CleanPart } from './clean-part.ts';
 import { PlanModel } from './model.ts';
 import type { MapHass } from './model.ts';
 import { BaseCard } from '../../shared/base-card.ts';
@@ -33,6 +36,8 @@ import { RobotPart } from './robot-part.ts';
 import { SheetPart } from './sheet-part.ts';
 import { SidePart } from './side-part.ts';
 import { CSS } from './styles.ts';
+import { TabsPart } from './tabs-part.ts';
+import type { Tab } from './tabs-part.ts';
 
 export class HomeMap extends BaseCard<MapConfig, MapHass> {
   vacuumControl = new VacuumControl(this);
@@ -51,7 +56,9 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
   glow: GlowPart;
   robot: RobotPart;
   header: HeaderPart;
+  tabs: TabsPart;
   side: SidePart;
+  clean: CleanPart;
   sheet: SheetPart;
   music: MusicPart;
   popup: PopupPart;
@@ -71,7 +78,9 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     this.glow = new GlowPart(this);
     this.robot = new RobotPart(this);
     this.header = new HeaderPart(this);
+    this.tabs = new TabsPart(this);
     this.side = new SidePart(this);
+    this.clean = new CleanPart(this);
     this.sheet = new SheetPart(this);
     this.music = new MusicPart(this);
     this.popup = new PopupPart(this);
@@ -106,6 +115,7 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     window.addEventListener('resize', this.onResize);
     if (!this._resizer) this._resizer = new ResizeObserver(() => this._fitPlan());
     this._resizer.observe(this);
+    this.tabs.connect();
     if (this.hass) this.refresh();
     this._clockTimer = setInterval(() => {
       this.header.drawClock();
@@ -115,6 +125,7 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
 
   disconnectedCallback() {
     window.removeEventListener('resize', this.onResize);
+    this.tabs.disconnect();
     if (this._resizer) this._resizer.disconnect();
     clearInterval(this._clockTimer);
     this.resetData();
@@ -127,9 +138,6 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     this.sheet.targets.cancel();
     clearTimeout(this.sheet.releaseTimer);
     this.sheet.dragging = false;
-    this.side.rowDragging = false;
-    clearTimeout(this.side.rowLevelTimer ?? undefined);
-    this.side.rowLevel = null;
     this.feed.close();
     this.map.reset();
     this.robot.reset();
@@ -159,8 +167,19 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     this.refresh();
   }
 
+  /** Home and Chores are one map: only the side panel and what a tap on a room does change. */
+  showTab(tab: Tab) {
+    if (tab === 'chores') this.clean.start(this.room == null ? undefined : this.config.rooms[this.room]);
+    this.room = null;
+    this.map.layer = 'lighting';
+    this.classList.toggle('chores', tab === 'chores');
+    if (!this.hass) return;
+    this.refresh();
+    this._fitPlan();
+  }
+
   override signature() {
-    return this.model.signature(this.music.speakers());
+    return this.model.signature(this.music.speakers()) + this.clean.signature();
   }
 
   _build() {
@@ -203,10 +222,11 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     // Keep the horizontal plan large enough to separate nearby fixtures.
     this.classList.toggle('stacked', medium && (width < 750 || height >= window.innerWidth));
     this.classList.toggle('isport', port);
+    this.classList.toggle('narrow', width < 600); // the tabs go to the bottom edge
     // Use layout coordinates so scrolling doesn't move the room panel or resize the plan.
     const top = stage.parentElement!.offsetTop;
     this.style.setProperty('--map-top', `${top}px`);
-    this.style.setProperty('--stH', `${Math.max(240, this.clientHeight - top - 12)}px`);
+    this.style.setProperty('--stH', `${Math.max(240, (sr.getElementById('root')?.clientHeight ?? 0) - top - 12)}px`);
     if (this.popup.panel || this.music.isOpen) {
       const popup = sr.querySelector<HTMLElement>('.wpop.open');
       if (popup) this.placePopup(popup);
@@ -242,12 +262,13 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     sr.host.classList.toggle('alarmon', stateOf(h, c.smoke) === 'on');
     this.glow.setLamps(this.map.draw(this.model));
     this.robot.move();
-    this.header.drawLock();
     this.map.drawTv(this.model);
     this.glow.drawSun();
     this.music.draw();
     this.header.draw();
+    this.tabs.draw();
     this.side.draw();
+    this.clean.draw();
     this.map.drawSpeakerAndWeather(this.model);
     this.sheet.draw();
   }

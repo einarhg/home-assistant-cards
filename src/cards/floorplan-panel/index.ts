@@ -1,17 +1,20 @@
 // floorplan-panel-card: the Home Map (dashboard home-map). The floor plan with lights, radiators, doors,
-// curtains, the hot tub, the vacuum, sunlight and motion, the room sheet; above it the summary header,
-// beside it the side panel (music, weather, vacuum button, lights), and the music popup.
+// curtains, the hot tub, the vacuum, sunlight and motion, the room sheet; above it the top bar with the tabs,
+// beside it the side panel (music, weather, vacuum button), and the music popup. In Chores the same plan picks
+// rooms for the vacuum.
 //
 //   card.ts              the card: config, hass, when to redraw, fitting the plan, what the parts share
 //                        (extends the shared BaseCard); each part keeps its own state, taps and drawing:
 //   map-part.ts            the floor plan: building it, lights, rooms, badges, TV, speaker
 //   glow-part.ts           light on the floor from lamps, sun and moon
 //   robot-part.ts          the robot vacuum's dot and track
-//   header-part.ts         the top bar: clock, summary, chips
-//   side-part.ts           the side panel (music, weather, vacuum, lights) and the top bar's taps
+//   header-part.ts         the top bar: clock, summary, warnings
+//   tabs-part.ts           the top bar's tabs
+//   side-part.ts           the side panel on Home (music, weather, vacuum, three buttons)
+//   clean-part.ts          Chores: picking rooms, the vacuum and the washer
 //   sheet-part.ts          the room sheet and its buttons
 //   music-part.ts          the player taps and the music popup
-//   popup-part.ts        washer, Climate and Movie night popups
+//   popup-part.ts        washer, Climate, Movie night and vacuum popups
 //   summary.ts           the header's words: alerts and the one-line summary
 //   rail.ts              the side panel's own cards as HTML (weather, vacuum button)
 //   sheet.ts             the room sheet as HTML

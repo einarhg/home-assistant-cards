@@ -152,6 +152,7 @@ async function mount(tag: string, config: Config, states: States, extra?: Extra,
   window.mountNo++;
   window.calls = [];
   window.events = [];
+  history.replaceState(null, '', '/harness.html'); // a card before this one may have opened a tab or another page
   await customElements.whenDefined(tag);
   const card = document.createElement(tag);
   if (!isTestCard(card)) throw new Error(`Missing setConfig on ${tag}`);

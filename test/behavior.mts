@@ -464,7 +464,7 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
       },
     },
     {
-      name: 'phone presence dots clear the room text and header buttons stay grouped on the right', scenario: 'now',
+      name: 'phone presence dots clear the room text', scenario: 'now',
       async check(page) {
         for (const width of [360, 390, 480]) {
           await page.setViewportSize({ width, height: 844 });
@@ -474,14 +474,9 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
             const box = (sel: string) => window.testElement(root, sel, HTMLElement).getBoundingClientRect();
             const range = document.createRange();
             range.selectNodeContents(root.querySelector('.rchip.occ .n')!.lastChild!);
-            const buttons = [...root.querySelectorAll('.head .chip')].map(el => el.getBoundingClientRect()).filter(b => b.width);
-            return {
-              gap: range.getBoundingClientRect().left - box('.rchip.occ .dot').right,
-              edge: box('.head').right - buttons.at(-1)!.right,
-              grouped: buttons.slice(1).every((b, i) => b.left - buttons[i]!.right <= 5),
-            };
+            return { gap: range.getBoundingClientRect().left - box('.rchip.occ .dot').right };
           });
-          assert.ok(spacing.gap >= 3 && Math.abs(spacing.edge) < 1 && spacing.grouped, JSON.stringify(spacing));
+          assert.ok(spacing.gap >= 3, JSON.stringify(spacing));
         }
       },
     },
@@ -591,53 +586,37 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
       },
     },
     {
-      name: 'the on/off mirror has a toggle and room dimming skips it', scenario: 'now',
+      name: 'the on/off mirror has a toggle instead of a bar', scenario: 'now',
       async check(page) {
         await page.locator('#rc4').click({ timeout: 2000 });
         assert.equal(await page.locator('#sheet [data-bar="4-1"]').count(), 0);
         await page.locator('#sheet [data-k="4-1"]').click({ timeout: 2000 });
-        await page.locator('#sheet [data-act=close]').click();
-        await page.locator('[data-rl="4"]').evaluate(row => {
-          const box = row.getBoundingClientRect();
-          for (const type of ['pointerdown', 'pointermove', 'pointerup']) {
-            row.dispatchEvent(new PointerEvent(type, {
-              bubbles: true, isPrimary: true, pointerId: 1,
-              clientX: box.left + box.width * (type === 'pointerdown' ? .6 : .8),
-            }));
-          }
-        });
-        const calls = await page.evaluate(() => window.calls);
-        assert.equal(calls.length, 2);
-        assert.equal(calls[0], 'light.turn_on {"entity_id":["light.demo_hue_smart_plug_1"]}');
-        assert.match(calls[1]!, /bathroom_ceiling.*brightness_pct/);
-        assert.doesNotMatch(calls[1]!, /smart_plug/);
+        assert.deepEqual(await page.evaluate(() => window.calls), ['light.turn_on {"entity_id":["light.demo_hue_smart_plug_1"]}']);
       },
     },
     {
-      name: 'an entry lock change during a press cancels it and unsafe states offer only details', scenario: 'room-entry',
+      name: 'the entry offers to lock an open lock and only details otherwise', scenario: 'room-entry',
       async check(page) {
         const result = await page.evaluate(async () => {
           const { card, root, config } = window.testCard();
-          const chip = window.testElement(root, '.chip.lk', HTMLElement);
-          chip.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
           const buttons = [];
-          for (const state of ['locked', 'jammed', 'locking', 'unlocking', 'unknown', 'unavailable']) {
+          for (const state of ['unlocked', 'locked', 'jammed', 'locking', 'unlocking', 'unknown', 'unavailable']) {
             const h = card.hass;
             card.hass = { ...h, states: { ...h.states, [String(config.lock)]: { state } } };
-            if (state === 'locked') chip.click();
             buttons.push(Array.from(root.querySelectorAll('#sh-body [data-e="' + config.lock + '"]'), el => el.textContent));
           }
           await Promise.resolve();
           return { buttons, calls: window.calls };
         });
-        assert.deepEqual(result, { buttons: Array(6).fill(['More']), calls: [] });
+        assert.deepEqual(result, { buttons: [['Lock', 'More'], ...Array(6).fill(['More'])], calls: [] });
+        assert.equal(await page.locator('.head [data-more],.head .lk').count(), 0); // no lock button in the top bar
       },
     },
     {
-      name: 'panel links navigate while map layers open above the lower-left button', scenario: 'now',
+      name: 'tabs open other pages while map layers open above the lower-left button', scenario: 'now',
       async check(page) {
-        assert.equal(await page.locator('.panels [aria-current=page]').textContent(), 'Home Map');
-        assert.equal(await page.locator('#gnb,#dnb,[data-dn],[data-gn]').count(), 0);
+        assert.deepEqual(await page.locator('.head [data-tab]').allTextContents(), ['Home', 'Lights', 'Climate', 'Media', 'Chores']);
+        assert.equal(await page.locator('.head [aria-current=page]').textContent(), 'Home');
         const stage = (await page.locator('#stage').boundingBox())!;
         const button = (await page.locator('.layer-toggle').boundingBox())!;
         assert.ok(Math.abs(button.x - stage.x) < 1 && button.y >= stage.y + stage.height);
@@ -646,11 +625,11 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
         assert.ok(menu.y + menu.height <= button.y);
         await page.keyboard.press('Escape');
         const url = page.url();
-        for (const key of ['overview', 'lights', 'climate', 'media', 'wall']) {
-          await page.locator('[data-panel=' + key + ']').click();
+        for (const key of ['lights', 'climate', 'media']) {
+          await page.locator('.head [data-tab=' + key + ']').click();
         }
         assert.deepEqual(await page.evaluate(() => window.events),
-          ['overview', 'lights', 'climate', 'music', 'wall'].map(view => 'navigate /demo-home/' + view));
+          ['lights', 'climate', 'music'].map(view => 'navigate /demo-home/' + view));
         assert.deepEqual(await page.evaluate(() => window.calls), []);
         await page.evaluate(url => history.replaceState(null, '', url), url);
       },
@@ -672,9 +651,77 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
         ]);
         await page.locator('.scn summary').click();
         assert.equal(await scenes.count(), 8);
-        await page.locator('[data-panel=map]').click();
+        await page.locator('.head [data-tab=home]').click();
         assert.equal(await idle.count(), 3);
         assert.equal(await page.locator('#sheet.open').count(), 0);
+      },
+    },
+    {
+      name: 'chores picks rooms on the map and cleans them with one command, then follows the robot', scenario: 'now',
+      async check(page) {
+        const robot = (state: string, status: string) => page.evaluate(({ state, status }) => {
+          const { card, config } = window.testCard();
+          const h = card.hass;
+          card.hass = { ...h, states: { ...h.states, [String(config.vacuum)]: { state, attributes: {} }, [String(config.vacuum_status)]: { state: status } } };
+        }, { state, status });
+        const go = page.locator('[data-cl=go]');
+        await page.locator('#rc4').click(); // the bathroom's sheet: it is the first pick
+        await page.locator('.head [data-tab=chores]').click();
+        assert.equal(await page.evaluate(() => location.hash), '#chores');
+        assert.equal(await page.locator('#sheet.open').count(), 0);
+        assert.equal(await go.textContent(), 'Clean bathroom');
+        await page.locator('#fl-5').dispatchEvent('click');
+        assert.equal(await go.textContent(), 'Clean 2 rooms');
+        assert.equal(await page.locator('.cl-what > span').textContent(), 'Bathroom and office');
+        assert.deepEqual(await page.locator('.rchip.pick .n').allTextContents(), ['Bathroom', 'Office']);
+        await page.locator('#rc8').dispatchEvent('click'); // the balcony
+        assert.match(await page.locator('.toast.on').textContent() ?? '', /doesn’t clean the balcony/);
+        await go.click();
+        const calls = await page.evaluate(() => window.calls);
+        assert.equal(calls.length, 1);
+        assert.match(calls[0]!, /"aiid":16,"params":\["\d+,\d+"\]/);
+        await robot('cleaning', 'sweeping');
+        assert.deepEqual(await page.locator('.cl-go button').allTextContents(), ['Pause', 'Send home']);
+        await page.locator('#rc0').click();
+        assert.equal(await page.locator('.rchip.pick').count(), 2, 'no new picks while it cleans');
+        await robot('docked', 'charging');
+        assert.equal(await go.textContent(), 'Clean everywhere');
+        await page.evaluate(() => { window.calls = []; });
+        await go.click();
+        assert.deepEqual(await page.evaluate(() => window.calls), ['vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}']);
+        await page.goBack();
+        await page.waitForFunction(() => !window.testCard().card.classList.contains('chores'), undefined, { timeout: 3000 });
+        assert.equal(await page.locator('.head [aria-current=page]').textContent(), 'Home');
+        assert.equal(await page.locator('.rchip.pick,.rchip[aria-pressed]').count(), 0);
+        assert.ok(await page.locator('#rc-mu').isVisible());
+      },
+    },
+    {
+      name: 'chores picks two map rooms the robot knows as one together, and waits for the dock', scenario: 'now',
+      async check(page) {
+        await page.evaluate(() => {
+          const { card, config } = window.testCard();
+          const rooms = config.vac_rooms as Record<string, number>;
+          const hass = card.hass;
+          card.setConfig({ vac_rooms: { ...rooms, hallway: rooms.living } });
+          card.hass = { ...hass };
+        });
+        await page.locator('#b-vac').click(); // the dock on the map opens Chores
+        await page.locator('#rc2').click(); // the hallway
+        assert.equal(await page.locator('.cl-what > span').textContent(), 'Living room and hallway');
+        assert.equal(await page.locator('[data-cl=go]').textContent(), 'Clean living room and hallway');
+        await page.locator('[data-cl=go]').click();
+        await page.evaluate(() => {
+          const { card, config } = window.testCard();
+          const h = card.hass;
+          card.hass = { ...h, states: { ...h.states, [String(config.vacuum_status)]: { state: 'stationworking' } } };
+        });
+        assert.match(await page.locator('.cl-sub').textContent() ?? '', /Getting ready to clean/);
+        assert.deepEqual(await page.locator('.cl-go button').allTextContents(), ['Send home']);
+        await page.locator('.cl [data-cl=settings]').click();
+        assert.ok(await page.locator('#wpop vacuum-panel-card .only').isVisible());
+        await page.keyboard.press('Escape');
+        assert.equal(await page.locator('#wpop.open').count(), 0);
       },
     },
     {
@@ -688,11 +735,12 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
             const {card, root} = window.testCard();
             return card.classList.contains('compact') &&
               card.classList.contains('isport') === (innerHeight > innerWidth * 1.15) &&
-              root.querySelector('[data-panel=overview]')!.getBoundingClientRect().height >= 44;
+              card.classList.contains('narrow') === (innerWidth < 600);
           }, undefined, {timeout:3000});
           await page.locator('.layer-toggle').click();
           assert.ok(await page.locator('#time').isVisible());
-          for (const selector of ['[data-panel=overview]','[data-panel=wall]','.lk','#alc','.layer-toggle','[data-view=lighting]','[data-view=temperature]','[data-view=humidity]','[data-view=occupancy]']) {
+          const bar = width < 600 ? '.low' : '.head';
+          for (const selector of [bar + ' [data-tab=home]', bar + ' [data-tab=chores]', '#alc', '.layer-toggle','[data-view=lighting]','[data-view=temperature]','[data-view=humidity]','[data-view=occupancy]']) {
             const box = (await page.locator(selector).boundingBox())!;
             assert.ok(box.height >= 44 && box.x >= 0 && box.x+box.width <= width, selector + ' at ' + width);
           }
@@ -703,7 +751,6 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
           await page.keyboard.press('Escape');
           assert.equal(await page.locator('.layers').isVisible(), false);
         }
-        await page.locator('.lk').click();
         assert.deepEqual(await page.evaluate(() => window.calls), []);
       },
     },
@@ -735,8 +782,8 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
           assert.ok(await page.locator('#time').isVisible());
           assert.equal(await page.locator('#fx1-0').isVisible(), width !== 360);
           const player = (await page.locator('#rc-mu .pl').boundingBox())!;
-          const lights = (await page.locator('#rc-li').boundingBox())!;
-          assert.equal(player.width, lights.width);
+          const actions = (await page.locator('#rc-act').boundingBox())!;
+          assert.equal(player.width, actions.width);
           if (width === 360) continue;
           const plan = (await page.locator('#plan').boundingBox())!;
           const rail = (await page.locator('#rail').boundingBox())!;

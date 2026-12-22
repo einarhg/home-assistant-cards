@@ -2,11 +2,12 @@ import type { HassStates } from '../../shared/ha.ts';
 import { stateObj } from '../../shared/ha.ts';
 import type { MapConfig } from './config.ts';
 import type { ForecastEntry } from '../../shared/weather.ts';
-// The side panel's own cards as HTML: weather and the vacuum button. The music card is the shared player
-// (music.ts), the lights are the shared rows (light-rows.ts).
+// The side panel's own cards as HTML: weather, the vacuum button and three more. The music card is the shared
+// player (music.ts).
 // The card puts each into the panel and redraws it only when its HTML changes.
 
 import { stateOf } from '../../shared/ha.ts';
+import { outsideReading } from '../../shared/outside.ts';
 import { humanize, esc } from '../../shared/text.ts';
 import { weatherIcon, weatherName } from '../../shared/weather.ts';
 import { vacuumBusy } from '../../shared/vacuum.ts';
@@ -14,7 +15,7 @@ import { vacuumJob } from './vacuum.ts';
 
 const WIND_DIRECTIONS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
-/** Weather: now, the next 8 hours and the next 5 days. Tap the top row for HA's weather details. */
+/** Weather: now (our own thermometer's temperature), the next 8 hours and the next 5 days. Tap the top row for HA's weather details. */
 export function weatherCardHtml(hass: HassStates | undefined, c: MapConfig, hourly: ForecastEntry[], daily: ForecastEntry[]) {
   const wxs = stateObj(hass, c.weather);
   const wa = (wxs && wxs.attributes) || {};
@@ -53,7 +54,7 @@ export function weatherCardHtml(hass: HassStates | undefined, c: MapConfig, hour
     })
     .join('');
   const wind = Number.isFinite(wa.wind_speed) ? `Wind ${Math.round(Number(wa.wind_speed))} ${wa.wind_speed_unit || 'm/s'}${wbr ? ` ${wbr}` : ''}` : '';
-  return `<div class="wx-now" data-more="${esc(c.weather)}"><ha-icon icon="${weatherIcon(wc)}"></ha-icon><div class="wx-t">${dg(wa.temperature)}</div><div class="rc-grow"><div class="wx-c">${esc(weatherName(wc))}</div><div class="rc-s">${esc([wind, Number.isFinite(wa.humidity) ? `${Math.round(Number(wa.humidity))}% humidity` : ''].filter(Boolean).join(' · '))}</div></div></div>${hrs ? `<div class="wx-hrs">${hrs}</div>` : ''}${days ? `<div class="wx-days">${days}</div>` : ''}`;
+  return `<div class="wx-now" data-more="${esc(c.weather)}"><ha-icon icon="${weatherIcon(wc)}"></ha-icon><div class="wx-t">${dg(outsideReading(hass, c).temp)}</div><div class="rc-grow"><div class="wx-c">${esc(weatherName(wc))}</div><div class="rc-s">${esc([wind, Number.isFinite(wa.humidity) ? `${Math.round(Number(wa.humidity))}% humidity` : ''].filter(Boolean).join(' · '))}</div></div></div>${hrs ? `<div class="wx-hrs">${hrs}</div>` : ''}${days ? `<div class="wx-days">${days}</div>` : ''}`;
 }
 
 /** Vacuum: one button, "Vacuum everywhere", or "Send vacuum home" while it cleans. */
@@ -62,4 +63,13 @@ export function vacuumCardHtml(hass: HassStates | undefined, c: MapConfig, pendi
   const battery = parseFloat(stateOf(hass, c.vacuum_battery));
   const busy = vacuumBusy(stateOf(hass, c.vacuum), vs);
   return `<button class="pb rc-vb${busy ? ' go' : ''}" data-vac="${busy ? 'home' : 'all'}" aria-label="${busy ? 'Send the vacuum home' : 'Clean everywhere'}"><span class="rc-vi"><ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">${busy ? 'Send vacuum home' : 'Vacuum everywhere'}</span><span class="rc-vs">${esc((pending || vacuumJob(hass, c, vs) || humanize(vs)) + (Number.isFinite(battery) ? ` · ${Math.round(battery)}%` : ''))}</span></span><ha-icon class="rc-vc" icon="${busy ? 'mdi:home-import-outline' : 'mdi:play'}"></ha-icon></button>`;
+}
+
+/** Goodnight, every light off, and the downstairs door. A script that is running lights its button. */
+export function actionsHtml(hass: HassStates | undefined, c: MapConfig) {
+  const script = (id: string | undefined, name: string, icon: string) => id
+    ? `<button class="abtn${stateOf(hass, id) === 'on' ? ' run' : ''}" data-script="${esc(id)}"><ha-icon icon="mdi:${icon}"></ha-icon>${esc(name)}</button>` : '';
+  return script(c.goodnight, c.labels.night, 'weather-night')
+    + (c.rooms.some((r) => r.fixtures.length) ? '<button class="abtn" data-aoff><ha-icon icon="mdi:power"></ha-icon>All off</button>' : '')
+    + script(c.downstairs, 'Downstairs', 'door-open');
 }

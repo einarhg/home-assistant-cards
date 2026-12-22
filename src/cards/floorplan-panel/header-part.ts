@@ -1,7 +1,7 @@
 // The top bar: the clock and date, the summary line, a second line that rotates through a few facts,
-// and the warning and lock chips.
+// and the warnings button. The tabs are tabs-part.ts.
 
-import { areaName, isMissing, lockAction, stateOf, stateText } from '../../shared/ha.ts';
+import { areaName, stateOf } from '../../shared/ha.ts';
 import { esc } from '../../shared/text.ts';
 import type { Alert } from './summary.ts';
 import { alerts, houseHour, summaryLine } from './summary.ts';
@@ -9,7 +9,6 @@ import type { HomeMap } from './card.ts';
 
 export class HeaderPart {
   card: HomeMap;
-  lockCommand: ReturnType<typeof lockAction> = null;
   timer: ReturnType<typeof setInterval> | null;
 
   constructor(card: HomeMap) {
@@ -80,21 +79,7 @@ export class HeaderPart {
     }
   }
 
-  /** The lock chip: green icon when locked, orange chip when not. */
-  drawLock() {
-    const card = this.card;
-    const lock = stateOf(card.hass, card.config.lock);
-    const lockIcon = card.shadowRoot.getElementById('c-lk-i');
-    if (!lockIcon) return;
-    this.lockCommand = lockAction(lock);
-    lockIcon.setAttribute('icon', lock === 'locked' ? 'mdi:lock' : 'mdi:lock-open-variant');
-    lockIcon.style.setProperty('--cc', lock === 'locked' ? '#7dffb0' : '#ffb347');
-    card.setText('c-lk-a', lock === 'locked' ? 'Unlock' : lock === 'unlocked' ? 'Lock' : isMissing(lock) ? 'Lock offline' : stateText(lock));
-    const lockChip = lockIcon.closest('.chip');
-    if (lockChip) lockChip.classList.toggle('warn', lock !== 'locked' && !isMissing(lock));
-  }
-
-  /** The summary line, the rotating second line and the alert chip. */
+  /** The summary line, the rotating second line and the warnings button. */
   draw() {
     const card = this.card;
     const h = card.hass;
@@ -124,7 +109,6 @@ export class HeaderPart {
     const avg = indoor && indoor + ' inside';
     const facts = [[avg, line.outside ? `${line.outside} outside` : ''].filter(Boolean).join(' · '), lights ? `${lights} light${lights === 1 ? '' : 's'} on` : offline ? offline + ' offline' : 'All lights off', music].filter(Boolean);
     card.setText('sum1', line.text);
-    if (c.heating) card.setText('indoor', indoor || 'Climate');
     // the second line rotates through the facts every 8 s
     const s2 = sr.getElementById('sum2');
     const fact = facts.length ? facts[Math.floor(Date.now() / 8000) % facts.length] ?? '' : '';
@@ -152,7 +136,7 @@ export class HeaderPart {
         chip.querySelector('ha-icon')?.setAttribute('icon', al.length ? 'mdi:alert-outline' : 'mdi:heart-pulse');
       }
       chip.classList.toggle('bad', !!al.length && al[0]!.sev >= 3);
-      card.setText('al-a', al.length ? al[0]!.t + (al.length > 1 ? ` +${al.length - 1}` : '') : c.health_path ? 'Home health' : '');
+      card.setText('al-n', al.length ? String(al.length) : '');
     }
   }
 }

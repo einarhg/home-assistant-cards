@@ -2,7 +2,7 @@
 import { profile } from '../../shared/profile.ts';
 import type { MovieConfig } from '../fancy-cards/movie.ts';
 import type { HeatingConfig } from '../fancy-cards/heating.ts';
-import { SUN, DOOR, SMOKE } from '../../shared/entities.ts';
+import { SUN, DOOR, SMOKE, GOODNIGHT, DOWNSTAIRS } from '../../shared/entities.ts';
 import { PLAN_ROOMS } from '../../shared/plan-rooms.ts';
 import type { PlanFixture, PlanRoom } from '../../shared/plan-rooms.ts';
 import { LOCK, OUTSIDE_TEMP, SPEAKER, WEATHER } from '../../shared/house.ts';
@@ -23,6 +23,8 @@ export const DEFAULTS = {
   lock: LOCK,
   door: DOOR,
   smoke: SMOKE,
+  goodnight: GOODNIGHT,
+  downstairs: DOWNSTAIRS,
   vacuum: VACUUM.vacuum,
   vacuum_status: VACUUM.status,
   vacuum_battery: VACUUM.battery,

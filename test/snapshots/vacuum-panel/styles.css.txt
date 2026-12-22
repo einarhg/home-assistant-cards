@@ -126,6 +126,12 @@ button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none
 .note{font-size:calc(var(--u)*1.9);opacity:.6;margin-top:calc(var(--u)*1.4)}
 .zoom{position:fixed;top:0;left:0;right:0;bottom:0;z-index:10;background:rgba(4,8,20,.9);display:flex;align-items:center;justify-content:center;cursor:zoom-out}
 .zoom img{max-width:96vw;max-height:94vh;object-fit:contain}
+:host([embedded]){--u:7.4px;min-height:0;background:transparent}
+.only{padding:20px;background:#0e142cf2}
+.only .setn{width:auto;min-width:112px;font-size:14px}
+.only .seg button{height:44px;font-size:13px}
+.only .abtn{min-height:64px;font-size:14px}
+.only .rs{height:44px;min-width:64px}
 @media (max-width:1100px){.lower{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .lower .card:first-child{grid-column:1/-1}
 }

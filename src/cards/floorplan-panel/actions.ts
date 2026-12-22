@@ -2,17 +2,17 @@ import { controlPlex } from '../../shared/plex.ts';
 // The map has a single tap router. A hold/drag consumes its own click first.
 // The closest control wins (e.g. a fixture inside a room row).
 import { bindHold } from '../../shared/hold.ts';
-import { attrOf, lockAction, navigate, openMoreInfo, stateOf } from '../../shared/ha.ts';
+import { attrOf, openMoreInfo, stateOf } from '../../shared/ha.ts';
 import { LAYERS } from './layers.ts';
 
 import type { HomeMap } from './card.ts';
+import type { Tab } from './tabs-part.ts';
 
 type Control = HTMLElement | SVGElement;
 
 export function wireActions(card: HomeMap) {
   const root = card.shadowRoot;
   card.music.wire();
-  card.side.wireLights();
   root.addEventListener('keydown', ev => {
     if (ev instanceof KeyboardEvent && ev.key === 'Escape' && card.popup.panel) {
       ev.stopPropagation();
@@ -30,22 +30,18 @@ export function wireActions(card: HomeMap) {
     const id = fixture && card.model.lightTarget(fixture.f)[0];
     if (id) openMoreInfo(card, id);
   });
-  // The map updates the same chip in place, even during a press.
-  let pressedLock: typeof card.header.lockCommand | undefined;
   root.addEventListener('pointerdown', (ev) => {
     if (!(ev instanceof PointerEvent) || !(ev.target instanceof Element)) return;
-    pressedLock = ev.target.closest('.chip.lk') ? card.header.lockCommand : undefined;
     const bar = ev.target.closest('[data-bar]');
     if (bar instanceof HTMLElement && !ev.target.closest('[data-k]')) card.sheet.dragBar(ev, bar);
   });
 
   const actions: Record<string, (el: Control, value: string) => unknown> = {
-    panel(_el, key) {
-      if (key === 'map') return card.showRoom(null);
-      const path = card.config.panel_paths[key];
-      if (path) navigate(path + window.location.search);
-    },
-    shortcut(_el, key) {
+    tab: (_el, tab) => card.tabs.open(tab as Tab),
+    cl: (el, value) => card.clean.action(el, value),
+    shortcut(el, key) {
+      // the Movie night room's name on the map; in Chores it picks the room like the others
+      if (card.clean.open && el.id.startsWith('rc')) return card.clean.toggle(Number(el.id.slice(2)));
       if (key === 'movie' || key === 'climate') card.popup.open(key);
     },
     view(_el, id) {
@@ -69,14 +65,12 @@ export function wireActions(card: HomeMap) {
     warningroom: (_el, index) => card.showRoom(Number(index)),
     warningwash: () => card.popup.open('washer'),
     more(el, id) {
-      if (!el.classList.contains('lk') || id !== card.config.lock) { openMoreInfo(card, id); return; }
-      const action = card.header.lockCommand;
-      const pressed = pressedLock;
-      pressedLock = undefined;
-      if ((pressed !== undefined && action !== pressed) || action !== lockAction(stateOf(card.hass, id))) return;
-      if (!action) { openMoreInfo(card, id); return; }
-      const locked = action === 'unlock';
-      card.report(card.call('lock', action, { entity_id: id }), locked ? 'Unlocking the front door' : 'Locking the front door');
+      if (el.id === 'b-vac' && !card.clean.open) card.tabs.open('chores');
+      else openMoreInfo(card, id);
+    },
+    script(_el, id) {
+      const { downstairs, labels } = card.config;
+      card.report(card.call('script', 'turn_on', { entity_id: id }), id === downstairs ? labels.doorMessage : labels.night);
     },
     vac(_el, value) {
       const home = value === 'home';
@@ -101,6 +95,7 @@ export function wireActions(card: HomeMap) {
       const room = card.config.rooms[Number(index)];
       if (!room) return;
       if (room.laundry) card.popup.open('washer');
+      else if (card.clean.open) card.clean.toggle(+index);
       else card.showRoom(card.room === +index ? null : +index);
     },
     wash: () => card.popup.open('washer'),
@@ -110,12 +105,7 @@ export function wireActions(card: HomeMap) {
     },
     mu: (el) => card.music.action(el),
     aoff: () => card.side.allOff(),
-    rl: (_el, ri) => card.side.toggleRoom(+ri),
     roff: (_el, ri) => card.side.roomOff(+ri),
-    rfx: (_el, key) => {
-      const [room, fixture] = key.split(':').map(Number);
-      if (room != null && fixture != null && Number.isInteger(room) && Number.isInteger(fixture)) card.side.toggleFixture(room, fixture);
-    },
   };
   const keys = Object.keys(actions);
   const selector = keys.map((key) => `[data-${key}]`).join(',');

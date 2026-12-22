@@ -349,6 +349,14 @@ const alerts = states({
 const offline = Object.fromEntries(Object.entries(base).map(([id, st]) => [id, s('unavailable', { friendly_name: st.attributes.friendly_name })]));
 
 const SHEET = '#sheet [data-act],#sheet [data-roff]';
+const CHORES = '#chore-vac [data-cl],#chore-more [data-cl],#chore-laundry,.rchip';
+// The vacuum's settings and parts, which only Chores shows.
+const VACUUM_PARTS = {
+  [`select.${V}sweep_mop_type`]: s('Sweep Before Mopping', { options: ['Sweep', 'Mop', 'Sweep Mop', 'Sweep Before Mopping'] }),
+  [`sensor.${V}cleaning_area`]: s('1830'),
+  [`sensor.${V}cleaning_time`]: s('760', { unit_of_measurement: 'seconds' }),
+  [`sensor.${V}filter_life_level`]: s('72', { unit_of_measurement: '%' }),
+};
 // Long presses on the map: washer (laundry emptied), speaker (music popup), a light (its details);
 // and a tap on a light on the map (turns it on or off).
 const MAP_HOLDS: NonNullable<Fixture['actions']> = [
@@ -360,9 +368,10 @@ const MAP_HOLDS: NonNullable<Fixture['actions']> = [
 
 export default {
   tag: 'floorplan-panel-card',
+  files: ['floorplan-panel', 'vacuum-panel'], // the vacuum's popups in Chores
   controls:
-    '[data-act],[data-fx],[data-rfx],[data-room],[data-more],[data-wash],[data-cover],[data-mu],[data-vac],[data-aoff],[data-rl],[data-alert],[data-roff],[data-pl],input',
-  actions: [...MAP_HOLDS, { sel: '[data-rl="1"]', how: 'hold' }, { sel: '[data-rl="0"]', how: 'slide' }, { sel: '[data-view]', how: 'click' }],
+    '[data-act],[data-fx],[data-room],[data-more],[data-wash],[data-cover],[data-mu],[data-vac],[data-aoff],[data-script],[data-alert],[data-roff],[data-pl],[data-cl],.head [data-tab],input',
+  actions: [...MAP_HOLDS, { sel: '[data-view]', how: 'click' }],
   dom: true,
   time: '2026-12-17T04:15:00Z',
   timezone: 'Atlantic/Reykjavik',
@@ -556,6 +565,63 @@ export default {
         },
       }),
       controls: '#fl-4',
+      actions: [],
+    },
+    {
+      name: 'chores',
+      about: 'Chores with the vacuum on the dock: the kitchen, then the bathroom picked for cleaning.',
+      states: { ...base, ...VACUUM_PARTS },
+      hass: hass(NOW),
+      prep: [{ click: '.head [data-tab="chores"]' }, { click: '#rc0' }, { click: '#rc4' }],
+      controls: CHORES,
+      actions: [],
+    },
+    {
+      name: 'chores-all',
+      about: 'Chores with nothing picked yet, the mop is being washed, the filter worn and the laundry waiting.',
+      states: { ...base, ...VACUUM_PARTS, 'sensor.demo_robot_filter_life_level': s('12', { unit_of_measurement: '%' }), [`sensor.${V}status`]: s('stationworking'), 'input_boolean.demo_laundry_waiting': s('on') },
+      hass: hass(NOW),
+      prep: [{ click: '.head [data-tab="chores"]' }],
+      controls: CHORES,
+      actions: [],
+    },
+    {
+      name: 'chores-cleaning',
+      about: 'Chores while the vacuum cleans the living room and the washer runs.',
+      time: iso(DAY),
+      states: { ...dayBusy, ...VACUUM_PARTS },
+      hass: hass(DAY, null, { 'history/history_during_period': { [POS]: TRACK } }),
+      prep: [{ click: '.head [data-tab="chores"]' }],
+      controls: CHORES,
+      actions: [],
+    },
+    {
+      name: 'chores-paused',
+      about: 'Chores with the clean paused.',
+      time: iso(DAY),
+      states: { ...dayBusy, ...VACUUM_PARTS, [`vacuum.${V}robot_cleaner`]: s('paused'), [`sensor.${V}status`]: s('paused') },
+      hass: hass(DAY),
+      prep: [{ click: '.head [data-tab="chores"]' }],
+      controls: CHORES,
+      actions: [],
+    },
+    {
+      name: 'chores-dock',
+      about: 'The dock popup from Chores.',
+      states: { ...base, ...VACUUM_PARTS },
+      hass: hass(NOW),
+      prep: [{ click: '.head [data-tab="chores"]' }, { click: '[data-cl="dock"]' }],
+      controls: '#wpop [data-act]',
+      actions: [],
+    },
+    {
+      name: 'phone-chores',
+      about: 'Phone (portrait) with Chores open and the office picked.',
+      viewport: 'phone',
+      states: { ...base, ...VACUUM_PARTS },
+      hass: hass(NOW),
+      prep: [{ click: '.low [data-tab="chores"]' }, { click: '#rc5' }],
+      controls: '.low [data-tab]',
       actions: [],
     },
     {

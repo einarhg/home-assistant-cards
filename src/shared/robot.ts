@@ -26,6 +26,8 @@ export type VacuumConfig = VacuumDefaults & {
   kinds: VacuumItem[];
   dock: VacuumItem[];
   parts: VacuumItem[];
+  /** Only this card of the vacuum page, for a popup. */
+  only?: 'settings' | 'dock' | 'parts';
 };
 
 export const ROBOT: VacuumConfig = {
@@ -33,6 +35,9 @@ export const ROBOT: VacuumConfig = {
   settings: [], toggles: [], kinds: [], dock: [], parts: [],
   ...VACUUM,
 };
+
+/** The setting for how to clean: vacuum, mop or both. */
+export const cleanMode = (c: VacuumConfig) => c.settings.find(({ entity }) => /sweep_mop_type/.test(entity));
 
 type States = HassStates | undefined;
 export const isPaused = (hass: States, c: VacuumConfig) => stateOf(hass, c.vacuum) === 'paused' || /pause/i.test(String(stateOf(hass, c.status)));

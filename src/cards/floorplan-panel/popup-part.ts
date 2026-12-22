@@ -4,7 +4,7 @@ import type { MapHass } from './model.ts';
 
 export class PopupPart {
   card: HomeMap;
-  panel: ReturnType<typeof createLaundryPanel> | HTMLElementTagNameMap['movie-night-card' | 'heating-history-card'] | null = null;
+  panel: ReturnType<typeof createLaundryPanel> | HTMLElementTagNameMap['movie-night-card' | 'heating-history-card' | 'vacuum-panel-card'] | null = null;
   private opener: HTMLElement | null = null;
 
   constructor(card: HomeMap) {
@@ -24,7 +24,7 @@ export class PopupPart {
     this.opener = null;
   }
 
-  open(kind: 'washer' | 'movie' | 'climate') {
+  open(kind: 'washer' | 'movie' | 'climate' | 'settings' | 'dock' | 'parts') {
     const { shadowRoot: root, config, hass } = this.card;
     const pop = root.getElementById('wpop');
     if (!pop) return;
@@ -46,6 +46,14 @@ export class PopupPart {
       const tv = config.tv?.[0];
       movie.setConfig(tv ? { tv, ...config.movie } : config.movie);
       this.panel = movie;
+    } else if (kind !== 'washer') {
+      if (!customElements.get('vacuum-panel-card')) {
+        this.card.toast('The vacuum’s settings are unavailable');
+        return;
+      }
+      const vacuum = document.createElement('vacuum-panel-card');
+      vacuum.setConfig({ only: kind });
+      this.panel = vacuum;
     } else this.panel = createLaundryPanel(config);
     if (kind !== 'washer') this.panel.setAttribute('embedded', '');
     this.opener = root.activeElement instanceof HTMLElement ? root.activeElement : null;

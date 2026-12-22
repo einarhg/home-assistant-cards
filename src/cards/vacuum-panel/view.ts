@@ -98,6 +98,13 @@ export function page(p: {
   parts: string;
 }) {
   const { config: c, robot } = p;
+  // One card alone, for the popups in Chores on the Home Map.
+  if (c.only === 'settings') return `<div class="card only"><div class="ttl"><span>${icon('mdi:tune-variant')}Settings</span></div>${p.settings}${p.toggles}</div>`;
+  if (c.only === 'dock') {
+    return `<div class="card only"><div class="ttl"><span>${icon('mdi:home-roof')}Dock</span></div>${dockSection(c.dock, robot)}
+      <div class="grid2 tg"><button class="abtn row" data-a="locate">${icon('mdi:map-marker-question')}Find robot</button><button class="abtn row" data-a="info">${icon('mdi:dots-horizontal')}More</button></div></div>`;
+  }
+  if (c.only === 'parts') return `<div class="card only"><div class="ttl"><span>${icon('mdi:wrench')}Upkeep</span><span>Reset after replacing</span></div>${p.parts}</div>`;
   return `<div class="bg" style="background:${skyGradient(p.phase)}"></div><div class="shade"></div>
     <div class="wrap">
       <div class="head"><div><div class="h1 name">${esc(c.name)}</div><div class="h2">${esc(robot.deviceName)}</div></div><div class="chips">${p.chips}</div></div>

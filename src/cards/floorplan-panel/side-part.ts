@@ -1,31 +1,23 @@
-// The side panel (below the map in portrait): music, weather, the vacuum button and the Lights card, and
-// their controls. Each card redraws only when its HTML changes.
+// The side panel on Home (below the map in portrait): music, weather, the vacuum button, and Goodnight, All off
+// and Downstairs. Each card redraws only when its HTML changes. Also what switches a room's or every light.
 
 import { activePlex, plexHtml } from '../../shared/plex.ts';
-import { bindHold } from '../../shared/hold.ts';
 import { stateOf } from '../../shared/ha.ts';
-import { dragBrightness } from '../../shared/level-bar.ts';
-import { brightnessTargets, powerDomain } from '../../shared/lights.ts';
+import { powerDomain } from '../../shared/lights.ts';
 import { readPlayer } from '../../shared/music/model.ts';
 import { playerHtml, tickPlayers } from '../../shared/music.ts';
-import { lightRowsHtml, roomLights } from '../../shared/light-rows.ts';
-import { vacuumCardHtml, weatherCardHtml } from './rail.ts';
+import { roomLights } from '../../shared/light-rows.ts';
+import { actionsHtml, vacuumCardHtml, weatherCardHtml } from './rail.ts';
 import type { HomeMap } from './card.ts';
 
 export class SidePart {
   card: HomeMap;
   progressTimer: ReturnType<typeof setInterval> | null;
-  rowDragging: boolean;
-  rowLevel: { ri: number; p: number } | null;
-  rowLevelTimer: ReturnType<typeof setTimeout> | null;
   rendered = new WeakMap<HTMLElement, string>();
 
   constructor(card: HomeMap) {
     this.card = card;
     this.progressTimer = null; // moves the music progress every second
-    this.rowDragging = false; // a room row is being dragged: don't redraw the Lights card
-    this.rowLevel = null; // { ri, p }: a level just set by dragging, shown until HA catches up
-    this.rowLevelTimer = null;
   }
 
   get plex() {
@@ -45,12 +37,12 @@ export class SidePart {
     if (!rail) return;
     const h = card.hass;
     const c = card.config;
-    const put = (id: string, html: string, grow = false) => {
+    const put = (id: string, html: string) => {
       let el = sr.getElementById(id);
       if (!el) {
         el = document.createElement('div');
         el.id = id;
-        el.className = grow ? 'card rc grow' : 'card rc';
+        el.className = 'card rc';
         rail.appendChild(el);
       }
       if (this.rendered.get(el) !== html) {
@@ -64,6 +56,8 @@ export class SidePart {
     else sr.getElementById('rc-mu')?.remove();
     if (c.weather) put('rc-wx', weatherCardHtml(h, c, card.forecast(), card.dailyForecast()));
     if (c.vacuum) put('rc-vac', vacuumCardHtml(h, c, card.vacuumControl.busy));
+    const actions = actionsHtml(h, c);
+    if (actions) put('rc-act', actions);
     this.tick();
     if (!this.progressTimer)
       this.progressTimer = setInterval(() => {
@@ -74,33 +68,6 @@ export class SidePart {
         }
         this.tick();
       }, 1000);
-    if (!this.rowDragging) put('rc-li', lightRowsHtml(c.rooms, (f) => card.model.fixtureState(f), this.rowLevel), true);
-  }
-
-  /** Hold a room row to open the room, drag it sideways to dim it. The click handler skips the click after either. */
-  wireLights() {
-    const card = this.card;
-    const sr = card.shadowRoot;
-    bindHold(sr, '[data-rl]', (row) => card.showRoom(Number(row.dataset.rl)), {
-      ignore: '[data-rfx]',
-      drag: (row, ev) => {
-        const ri = Number(row.dataset.rl);
-        const ids = this.roomLights(ri).ids;
-        if (!brightnessTargets(card.hass, ids).length) return;
-        this.rowDragging = true;
-        dragBrightness(row, ev, card, ids, {
-          finish: (p) => {
-            this.rowDragging = false;
-            if (p != null) this.showLevel(ri, p);
-            else {
-              const lights = sr.getElementById('rc-li');
-              if (lights) this.rendered.delete(lights);
-              card.refresh();
-            }
-          },
-        });
-      },
-    });
   }
 
   /** Every light on the map off. */
@@ -116,7 +83,7 @@ export class SidePart {
     else card.toast('Already dark');
   }
 
-  /** Room switch in the Lights card: anything on turns the room off, else every fixture on. */
+  /** The switch in a room's sheet: anything on turns the room off, else every fixture on. */
   toggleRoom(ri: number) {
     const card = this.card;
     const r = card.config.rooms[ri];
@@ -128,27 +95,6 @@ export class SidePart {
 
   roomLights(ri: number) {
     return roomLights(this.card.hass, this.card.config.rooms[ri]);
-  }
-
-  showLevel(ri: number, p: number) {
-    const card = this.card;
-    this.rowLevel = { ri, p };
-    clearTimeout(this.rowLevelTimer ?? undefined);
-    this.rowLevelTimer = setTimeout(() => {
-      this.rowLevel = null;
-      card.refresh();
-    }, 2500);
-    card.refresh();
-  }
-
-  toggleFixture(ri: number, fi: number) {
-    const card = this.card;
-    const r = card.config.rooms[ri];
-    const f = r && (r.fixtures || [])[fi];
-    if (!f) return;
-    const q = card.model.fixtureState(f);
-    if (q.na) return;
-    card.report(card.call('homeassistant', q.on ? 'turn_off' : 'turn_on', { entity_id: card.model.lightTarget(f) }), `${f.name} ${q.on ? 'off' : 'on'}`);
   }
 
   /** "All off" in a room's Lights section: every fixture in the room. */

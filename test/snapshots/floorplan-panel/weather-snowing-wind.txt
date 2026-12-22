@@ -2,7 +2,7 @@
 # Snowing on the balcony; forecast dry but strong wind this evening.
 
 ## HTML
-<style>[styles.css.txt 5a6942fe]</style>
+<style>[styles.css.txt 5c8b2172]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -15,24 +15,20 @@
 <div class="sum">
 <div class="s1" id="sum1">Living room temperature sensor not responding for 10 h (+3 more).</div>
 <div class="s2" id="sum2" style="animation: 0.7s ease 0s 1 normal none running sfade;">10 lights on</div></div>
-<nav class="panels seg" aria-label="Panels">
-<button data-panel="map" class="on" aria-current="page" aria-label="Home Map" title="Home Map">
-<ha-icon icon="mdi:floor-plan"></ha-icon><span>Home Map</span></button>
-<button data-panel="overview" aria-label="Overview" title="Overview">
-<ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>Overview</span></button>
-<button data-panel="lights" aria-label="Lights" title="Lights">
+<nav class="panels" aria-label="Screens">
+<button data-tab="home" aria-current="page">
+<ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
+<button data-tab="lights">
 <ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights</span></button>
-<button data-panel="climate" aria-label="Climate" title="Climate">
+<button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
-<button data-panel="media" aria-label="Media" title="Media">
+<button data-tab="media">
 <ha-icon icon="mdi:play-circle-outline"></ha-icon><span>Media</span></button>
-<button data-panel="wall" aria-label="Wall" title="Wall">
-<ha-icon icon="mdi:tablet-dashboard"></ha-icon><span>Wall</span></button></nav>
+<button data-tab="chores">
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
 <div class="chips">
 <button class="chip al warn" id="alc" aria-haspopup="dialog" aria-label="Warnings" data-alert="" style="">
-<ha-icon icon="mdi:alert-outline"></ha-icon><span class="tx"><span class="a" id="al-a">Living room temperature sensor not responding for 10 h +3</span></span></button>
-<button class="chip lk warn" data-more="lock.demo_front">
-<ha-icon id="c-lk-i" icon="mdi:lock-open-variant" style="--cc: #ffb347;"></ha-icon><span class="tx"><span class="a" id="c-lk-a">Lock</span></span></button></div></div>
+<ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n">4</b></button></div></div>
 <div class="main">
 <div class="stage" id="stage">
 <div class="plan" id="plan" style="width: 938px; height: 703.5px;">
@@ -268,31 +264,40 @@
 <path class="rn" d="M892 811l-2 11" style="animation-delay:-1.55s;animation-duration:1.00s"></path></g></g></svg>
 <div class="over" id="over">
 <div class="rchip" id="rc0" data-room="0" style="left:14.453%;top:77.292%">
-<div class="n"><span class="dot"></span>Kitchen</div>
+<div class="n">
+<ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Kitchen</div>
 <div class="v" id="rv0" style="color: rgb(255, 174, 89);">23.5° · 33%</div></div>
 <div class="rchip occ" id="rc1" data-room="1" style="left:37.109%;top:77.292%">
-<div class="n"><span class="dot"></span>Living room</div>
+<div class="n">
+<ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Living room</div>
 <div class="v" id="rv1" style="color: rgb(255, 200, 99);">22.4° · 39%</div></div>
 <div class="rchip sm" id="rc2" data-room="2" style="left:48.047%;top:36.667%">
-<div class="n"><span class="dot"></span>Hallway</div>
+<div class="n">
+<ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Hallway</div>
 <div class="v" id="rv2"></div></div>
 <div class="rchip sm" id="rc3" data-room="3" style="left:32.813%;top:23.125%">
-<div class="n"><span class="dot"></span>Entry</div>
+<div class="n">
+<ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Entry</div>
 <div class="v" id="rv3"></div></div>
 <div class="rchip" id="rc4" data-room="4" style="left:53.125%;top:23.125%">
-<div class="n"><span class="dot"></span>Bathroom</div>
+<div class="n">
+<ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Bathroom</div>
 <div class="v" id="rv4" style="color: rgb(255, 164, 85);">23.9° · 56%</div></div>
 <div class="rchip" id="rc5" data-room="5" style="left:59.375%;top:77.292%">
-<div class="n"><span class="dot"></span>Office</div>
+<div class="n">
+<ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Office</div>
 <div class="v" id="rv5" style="color: rgb(221, 212, 119);">21.4° · 35%</div></div>
 <div class="rchip" id="rc6" data-room="6" style="left:83.594%;top:77.292%">
-<div class="n"><span class="dot"></span>Bedroom</div>
+<div class="n">
+<ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Bedroom</div>
 <div class="v" id="rv6" style="color: rgb(105, 222, 178);">19.5° · 42%</div></div>
 <div class="rchip" id="rc7" data-room="7" style="left:12.891%;top:23.125%">
-<div class="n"><span class="dot"></span>Laundry</div>
+<div class="n">
+<ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Laundry</div>
 <div class="v" id="rv7">Washer ready</div></div>
 <div class="rchip" id="rc8" data-room="8" style="left:60.156%;top:91.875%">
-<div class="n"><span class="dot"></span>Balcony</div>
+<div class="n">
+<ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Balcony</div>
 <div class="v" id="rv8" style="color: rgb(77, 163, 255);">5.8° · 43%</div></div>
 <div class="fx on" id="fx0-0" data-fx="0-0" style="left: 7.656%; top: 32.5%; --lc: 255,161,40;" title="Ceiling · 65%">
 <ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></div>
@@ -399,7 +404,7 @@
 <div id="rc-wx" class="card rc">
 <div class="wx-now" data-more="weather.demo_forecast_home">
 <ha-icon icon="mdi:weather-snowy"></ha-icon>
-<div class="wx-t">-2°</div>
+<div class="wx-t">6°</div>
 <div class="rc-grow">
 <div class="wx-c">Snowy</div>
 <div class="rc-s">Wind 9 m/s N · 83% humidity</div></div></div>
@@ -425,69 +430,24 @@
 <button class="pb rc-vb" data-vac="all" aria-label="Clean everywhere"><span class="rc-vi">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">Vacuum everywhere</span><span class="rc-vs">Charged · 100%</span></span>
 <ha-icon class="rc-vc" icon="mdi:play"></ha-icon></button></div>
-<div id="rc-li" class="card rc grow">
-<div class="rc-hd">
-<div class="rc-h">Lights <span class="rc-s">· 10 on</span></div>
-<button class="pill sm" data-aoff="">All off</button></div>
-<div class="rc-lg">
-<div class="rc-lr on" data-rl="0" style="--lc:255,161,40;--lp:50%" role="button" aria-label="Kitchen lights"><b></b><span class="rc-li">
-<ha-icon icon="mdi:silverware-fork-knife"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Kitchen</span><span class="rc-lf">
-<button class="rc-fx on" data-rfx="0:0" style="--fc:255,161,40" title="Ceiling" aria-label="Ceiling off">
-<ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></button>
-<button class="rc-fx on" data-rfx="0:1" style="--fc:255,161,40" title="Table" aria-label="Table off">
-<ha-icon icon="mdi:ceiling-light"></ha-icon></button></span></span><span class="rc-lp">50%</span></div>
-<div class="rc-lr on" data-rl="1" style="--lc:255,189,86;--lp:54%" role="button" aria-label="Living room lights"><b></b><span class="rc-li">
-<ha-icon icon="mdi:sofa"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Living room</span><span class="rc-lf">
-<button class="rc-fx on" data-rfx="1:0" style="--fc:255,189,86" title="Ceiling" aria-label="Ceiling off">
-<ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></button>
-<button class="rc-fx on" data-rfx="1:1" style="--fc:255,179,68" title="Tri" aria-label="Tri off">
-<ha-icon icon="mdi:track-light"></ha-icon></button>
-<button class="rc-fx on" data-rfx="1:2" style="--fc:255,147,40" title="Globe" aria-label="Globe off">
-<ha-icon icon="mdi:globe-light"></ha-icon></button>
-<button class="rc-fx on" data-rfx="1:3" style="--fc:255,138,18" title="Floor lamp" aria-label="Floor lamp off">
-<ha-icon icon="mdi:floor-lamp"></ha-icon></button>
-<button class="rc-fx on" data-rfx="1:4" style="--fc:255,138,17" title="TV backlight" aria-label="TV backlight off">
-<ha-icon icon="mdi:television-ambient-light"></ha-icon></button>
-<button class="rc-fx on" data-rfx="1:5" style="--fc:255,179,68" title="Lava lamp" aria-label="Lava lamp off">
-<ha-icon icon="mdi:lava-lamp"></ha-icon></button></span></span><span class="rc-lp">54%</span></div>
-<div class="rc-lr on" data-rl="2" style="--lc:255,179,68;--lp:47%" role="button" aria-label="Hallway lights"><b></b><span class="rc-li">
-<ha-icon icon="mdi:shoe-print"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Hallway</span><span class="rc-lf">
-<button class="rc-fx on" data-rfx="2:0" style="--fc:255,179,68" title="Hallway" aria-label="Hallway off">
-<ha-icon icon="mdi:ceiling-light"></ha-icon></button></span></span><span class="rc-lp">47%</span></div>
-<div class="rc-lr" data-rl="3" style="--lc:255,200,140;--lp:0%" role="button" aria-label="Entry lights"><b></b><span class="rc-li">
-<ha-icon icon="mdi:door"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Entry</span><span class="rc-lf">
-<button class="rc-fx" data-rfx="3:0" title="Ceiling" aria-label="Ceiling on">
-<ha-icon icon="mdi:ceiling-light"></ha-icon></button></span></span><span class="rc-lp">Off</span></div>
-<div class="rc-lr" data-rl="4" style="--lc:255,200,140;--lp:0%" role="button" aria-label="Bathroom lights"><b></b><span class="rc-li">
-<ha-icon icon="mdi:shower"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Bathroom</span><span class="rc-lf">
-<button class="rc-fx" data-rfx="4:0" title="Ceiling" aria-label="Ceiling on">
-<ha-icon icon="mdi:ceiling-light"></ha-icon></button>
-<button class="rc-fx" data-rfx="4:1" title="Mirror" aria-label="Mirror on">
-<ha-icon icon="mdi:mirror"></ha-icon></button></span></span><span class="rc-lp">Off</span></div>
-<div class="rc-lr" data-rl="5" style="--lc:255,200,140;--lp:0%" role="button" aria-label="Office lights"><b></b><span class="rc-li">
-<ha-icon icon="mdi:desk"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Office</span><span class="rc-lf">
-<button class="rc-fx" data-rfx="5:0" title="Ceiling" aria-label="Ceiling on">
-<ha-icon icon="mdi:ceiling-light"></ha-icon></button>
-<button class="rc-fx" data-rfx="5:1" title="Monitor" aria-label="Monitor on">
-<ha-icon icon="mdi:monitor-shimmer"></ha-icon></button>
-<button class="rc-fx na" data-rfx="5:2" title="Desk strip" aria-label="Desk strip on">
-<ha-icon icon="mdi:led-strip-variant"></ha-icon></button>
-<button class="rc-fx" data-rfx="5:3" title="Lamp" aria-label="Lamp on">
-<ha-icon icon="mdi:desk-lamp"></ha-icon></button></span></span><span class="rc-lp">Off</span></div>
-<div class="rc-lr" data-rl="6" style="--lc:255,200,140;--lp:0%" role="button" aria-label="Bedroom lights"><b></b><span class="rc-li">
-<ha-icon icon="mdi:bed"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Bedroom</span><span class="rc-lf">
-<button class="rc-fx" data-rfx="6:0" title="Ceiling" aria-label="Ceiling on">
-<ha-icon icon="mdi:ceiling-light"></ha-icon></button>
-<button class="rc-fx" data-rfx="6:1" title="Wall" aria-label="Wall on">
-<ha-icon icon="mdi:wall-sconce-flat"></ha-icon></button>
-<button class="rc-fx" data-rfx="6:2" title="Bed 1" aria-label="Bed 1 on">
-<ha-icon icon="mdi:lamp"></ha-icon></button>
-<button class="rc-fx" data-rfx="6:3" title="Bed 2" aria-label="Bed 2 on">
-<ha-icon icon="mdi:lamp"></ha-icon></button></span></span><span class="rc-lp">Off</span></div>
-<div class="rc-lr on" data-rl="8" style="--lc:255,200,97;--lp:1%" role="button" aria-label="Balcony lights"><b></b><span class="rc-li">
-<ha-icon icon="mdi:balcony"></ha-icon></span><span class="rc-lm"><span class="rc-ln">Balcony</span><span class="rc-lf">
-<button class="rc-fx on" data-rfx="8:0" style="--fc:255,200,97" title="String lights" aria-label="String lights off">
-<ha-icon icon="mdi:string-lights"></ha-icon></button></span></span><span class="rc-lp">1%</span></div></div></div></div></div></div>
+<div id="rc-act" class="card rc">
+<button class="abtn" data-script="script.demo_goodnight">
+<ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
+<button class="abtn" data-aoff="">
+<ha-icon icon="mdi:power"></ha-icon>All off</button>
+<button class="abtn" data-script="script.demo_open_downstairs_door">
+<ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div></div></div></div>
+<nav class="panels low" aria-label="Screens">
+<button data-tab="home" aria-current="page">
+<ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
+<button data-tab="lights">
+<ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights</span></button>
+<button data-tab="climate">
+<ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
+<button data-tab="media">
+<ha-icon icon="mdi:play-circle-outline"></ha-icon><span>Media</span></button>
+<button data-tab="chores">
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
 <div class="smoke banner">
 <ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>
 <div class="sheet" id="sheet" inert="">
@@ -501,5 +461,5 @@
 <div class="toast" id="toast"></div>
 
 ## Buttons
-[0] data-more=weather.demo_forecast_home "-2°SnowyWind 9 m/s N · 83% humidity"
-  tap 1: more-info weather.demo_forecast_home; html a1d4aead
+[0] data-more=weather.demo_forecast_home "6°SnowyWind 9 m/s N · 83% humidity"
+  tap 1: more-info weather.demo_forecast_home; html 11d677c4

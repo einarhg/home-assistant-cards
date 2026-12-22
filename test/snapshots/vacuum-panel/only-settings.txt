@@ -1,0 +1,47 @@
+# vacuum-panel / only-settings
+# Only the settings, as in the popup from Chores (which has the mode beside the map).
+
+## HTML
+<style>[styles.css.txt a14d276b]</style>
+<div class="card only">
+<div class="ttl"><span>
+<ha-icon icon="mdi:tune-variant"></ha-icon>Settings</span></div>
+<div class="set">
+<div class="setn">
+<ha-icon icon="mdi:fan"></ha-icon>Suction</div>
+<div class="seg ">
+<button class="" data-a="opt" data-e="select.demo_robot_mode" data-v="Silent" title="Silent">Silent</button>
+<button class="" data-a="opt" data-e="select.demo_robot_mode" data-v="Basic" title="Basic">Basic</button>
+<button class="" data-a="opt" data-e="select.demo_robot_mode" data-v="Strong" title="Strong">Strong</button>
+<button class="on" data-a="opt" data-e="select.demo_robot_mode" data-v="Full Speed" title="Full Speed">Max</button></div></div>
+<div class="set">
+<div class="setn">
+<ha-icon icon="mdi:map-marker-path"></ha-icon>Route</div>
+<div class="seg ">
+<button class="" data-a="opt" data-e="select.demo_robot_sweep_route" data-v="Quick" title="Quick">Quick</button>
+<button class="on" data-a="opt" data-e="select.demo_robot_sweep_route" data-v="Daily" title="Daily">Daily</button>
+<button class="" data-a="opt" data-e="select.demo_robot_sweep_route" data-v="Careful" title="Careful">Careful</button></div></div>
+<div class="set">
+<div class="setn">
+<ha-icon icon="mdi:repeat"></ha-icon>Passes</div>
+<div class="seg ">
+<button class="on" data-a="opt" data-e="select.demo_robot_clean_times" data-v="One Time" title="One Time">1×</button>
+<button class="" data-a="opt" data-e="select.demo_robot_clean_times" data-v="Two Time" title="Two Time">2×</button>
+<button class="" data-a="opt" data-e="select.demo_robot_clean_times" data-v="Three Time" title="Three Time">3×</button></div></div>
+<div class="set">
+<div class="setn">
+<ha-icon icon="mdi:water"></ha-icon>Mop water</div>
+<div class="seg ">
+<button class="" data-a="opt" data-e="select.demo_robot_mop_water_output_level" data-v="Off" title="Off">Off</button>
+<button class="" data-a="opt" data-e="select.demo_robot_mop_water_output_level" data-v="Level1" title="Level1">Low</button>
+<button class="" data-a="opt" data-e="select.demo_robot_mop_water_output_level" data-v="Level2" title="Level2">Mid</button>
+<button class="on" data-a="opt" data-e="select.demo_robot_mop_water_output_level" data-v="Level3" title="Level3">High</button></div></div>
+<div class="grid2 tg">
+<button class="abtn row on" data-a="tog" data-e="switch.demo_robot_carpet_boost">
+<ha-icon icon="mdi:rug"></ha-icon>Carpet boost</button>
+<button class="abtn row on" data-a="tog" data-e="switch.demo_robot_no_disturb">
+<ha-icon icon="mdi:sleep"></ha-icon>Do not disturb</button></div></div>
+<div class="toast"></div>
+
+## Buttons
+

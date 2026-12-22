@@ -2,7 +2,7 @@
 # Charging after a clean; low battery, worn filter, no mop, do not disturb off. Dusk.
 
 ## HTML
-<style>[styles.css.txt f0a9279c]</style>
+<style>[styles.css.txt a14d276b]</style>
 <div class="bg" style="background:linear-gradient(180deg,#141b3d,#6a3a62)"></div>
 <div class="shade"></div>
 <div class="wrap">

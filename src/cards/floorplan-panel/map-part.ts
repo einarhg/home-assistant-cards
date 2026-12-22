@@ -98,7 +98,7 @@ export class MapPart {
       const movie = c.movie && r.id === c.movie_room;
       const tag = movie ? 'button' : 'div';
       const action = movie ? 'data-shortcut="movie" title="Movie night"' : `data-room="${ri}"`;
-      over += `<${tag} class="rchip" id="rc${ri}" ${action} style="${at(p[0], p[1])}"><div class="n"><span class="dot"></span>${esc(r.name)}</div><div class="v" id="rv${ri}"></div></${tag}>`;
+      over += `<${tag} class="rchip" id="rc${ri}" ${action} style="${at(p[0], p[1])}"><div class="n"><ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>${esc(r.name)}</div><div class="v" id="rv${ri}"></div></${tag}>`;
     });
     const tv = c.movie && c.movie_pos;
     if (tv) over += `<button class="cinema" data-shortcut="movie" title="Movie night" aria-label="Movie night" style="${at(...tv)}"><ha-icon icon="mdi:movie-open-outline"></ha-icon></button>`;
