@@ -48,7 +48,7 @@ Dictionaries such as room IDs and labels accept custom keys.
   Each room in this order needs a light. `history` references room IDs, so replacing the
   sensor in one place also changes the chart. `split` lists light names to leave ungrouped.
   `actions` contains the single-tap script buttons for Overview.
-  Optional `plex` sets the player on the map's Media tab when the first configured TV is playing Plex.
+  Optional `plex` sets the player on the wall panel's music page when the first configured TV is playing Plex.
   `scenes`, `hvac_modes` and `cleanup_area` customize the wall panel. Home Map also lists
   matching `scenes` first for each room, followed by the remaining scenes in entity ID order.
   `vacuum_path` is the link to the robot page.
@@ -108,7 +108,8 @@ For layered SVG, start each outer `<g data-layer="…">` on a separate line. Ava
 
 Standard HA entities handle light, climate, weather and media transport. Set `music_library`
 to `music_assistant` for library browsing and queue transfer. Otherwise the library action
-opens HA's player details. The washer uses Home Connect operation codes, selects, buttons
+opens HA's player details. Optional `speakers` gives players short names for the buttons that move the
+music: `{ "media_player.kitchen": "Kitchen" }`. The washer uses Home Connect operation codes, selects, buttons
 and optional entry reload. The vacuum supports HA start, pause and return, optional Xiaomi
 settings and maintenance, and an optional `roomCommand` service with a `{room}` value in its
 data. Its map room numbers live in `floorplan.json`. Omit room mappings when unsupported.

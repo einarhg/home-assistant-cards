@@ -12,6 +12,8 @@
 //   tabs-part.ts           the top bar's tabs
 //   side-part.ts           the side panel on Home (music, weather, vacuum, three buttons)
 //   clean-part.ts          Chores: picking rooms, the vacuum and the washer
+//   screens-part.ts        Lights and Climate in place of the plan
+//   media-part.ts          the Media tab: the player with the music library, and Movie night
 //   sheet-part.ts          the room sheet and its buttons
 //   music-part.ts          the player taps and the music popup
 //   popup-part.ts        washer, Climate, Movie night and vacuum popups

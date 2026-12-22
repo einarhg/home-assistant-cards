@@ -2,7 +2,7 @@
 # Phone with the music popup open.
 
 ## HTML
-<style>[styles.css.txt e76475a6]</style>
+<style>[styles.css.txt b38d26f5]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -513,13 +513,13 @@
 <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
 <input class="pl-v" type="range" min="0" max="100" step="1" value="100" style="--p:100%" aria-label="Volume"></div>
 <div class="pl-x">
-<div class="mu-row">
+<div class="mu-row" role="group" aria-label="Speaker">
 <button data-mu="spk" data-ent="media_player.demo_lounge_audio" class="pill sm on">
-<ha-icon icon="mdi:speaker"></ha-icon>Lounge speaker</button>
+<ha-icon icon="mdi:speaker"></ha-icon>Lounge</button>
 <button data-mu="spk" data-ent="media_player.demo_speaker_2" class="pill sm">
-<ha-icon icon="mdi:speaker"></ha-icon>Demo speaker</button>
+<ha-icon icon="mdi:speaker"></ha-icon>Study</button>
 <button data-mu="spk" data-ent="media_player.demo_second_tv" class="pill sm">
-<ha-icon icon="mdi:television"></ha-icon>[LG] webOS TV OLED77B46LA</button></div></div></div></div></div></div></div></div>
+<ha-icon icon="mdi:television"></ha-icon>TV</button></div></div></div></div></div></div></div></div>
 <div class="toast" id="toast"></div>
 
 ## Buttons

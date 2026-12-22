@@ -355,6 +355,19 @@ const MOVIE = {
   plex: 'media_player.demo_plex', tv: 'media_player.demo_main_tv',
   lights: { tv: ['light.demo_tv_backlight'], globe: ['light.demo_hue_filament_bulb_1'], lava: ['light.demo_lava_lamp'], floor: ['light.demo_hue_color_lamp_3'] },
 };
+// The lounge speaker playing, and a small Music Assistant library.
+const PLAYING = s('playing', { friendly_name: 'Lounge speaker', supported_features: 8320959, media_title: 'Play That Funky Music', media_artist: 'Wild Cherry', media_duration: 300, media_position: 61, media_position_updated_at: ago(0, NOW), volume_level: 0.4, is_volume_muted: false, repeat: 'off' });
+const item = (kind: string, id: number, title: string, open = true) => ({ title, media_class: kind, media_content_type: 'music', media_content_id: `library://${kind}/${id}`, can_play: true, can_expand: open });
+const LIBRARY = {
+  'config/entity_registry/get': { config_entry_id: 'demo_music' },
+  'music_assistant.get_library playlist': { response: { items: [{ uri: 'library://playlist/2', name: 'Evening' }, { uri: 'library://playlist/1', name: 'Morning' }] } },
+  'music_assistant.get_library album': { response: { items: [{ uri: 'library://album/7', name: 'Example Album', artists: [{ name: 'Example Band' }] }] } },
+  'media_player/browse_media playlists': { children: [item('playlist', 1, 'Morning'), item('playlist', 2, 'Evening'), item('playlist', 3, 'Party')] },
+  'media_player/browse_media albums': { children: [item('album', 7, 'Example Band - Example Album')] },
+  'media_player/browse_media artists': { children: [item('artist', 4, 'Example Band')] },
+  'media_player/browse_media library://playlist/2': { children: [item('track', 11, 'Example Band - First Song', false), item('track', 12, 'Example Band - Second Song', false)] },
+  'media_player.search_media': { response: { 'media_player.demo_lounge_audio': { result: [item('artist', 4, 'Example Band'), item('track', 11, 'Example Band - First Song', false)] } } },
+};
 // The vacuum's settings and parts, which only Chores shows.
 const VACUUM_PARTS = {
   [`select.${V}sweep_mop_type`]: s('Sweep Before Mopping', { options: ['Sweep', 'Mop', 'Sweep Mop', 'Sweep Before Mopping'] }),
@@ -621,22 +634,22 @@ export default {
     },
     {
       name: 'media',
-      about: 'The Media tab: the player with volume and power, and Movie night beside it.',
+      about: 'The Media tab: the music card with its speakers and the library, and Movie night beside it.',
       config: { movie: MOVIE },
-      states: { ...base, 'media_player.demo_lounge_audio': s('playing', { friendly_name: 'Lounge speaker', supported_features: 8320959, media_title: 'Play That Funky Music', media_artist: 'Wild Cherry', media_duration: 300, media_position: 61, media_position_updated_at: ago(0, NOW), volume_level: 0.4, is_volume_muted: false }) },
-      hass: hass(NOW),
+      states: { ...base, 'media_player.demo_lounge_audio': PLAYING },
+      hass: hass(NOW, null, LIBRARY),
       prep: [{ click: '.head [data-tab="media"]' }],
-      controls: '#screen [data-pl]',
+      controls: '#screen [data-pl],#screen [data-mu]',
       actions: [],
     },
     {
       name: 'media-plex',
-      about: 'The Media tab while Plex plays on the TV, with a switch to the music player.',
+      about: 'The Media tab while Plex plays on the TV: Movie night has its controls, the music card stays.',
       config: { movie: MOVIE },
       states: { ...base, [MOVIE.tv]: s('playing', { source: 'Plex' }), [MOVIE.plex]: s('playing', { media_title: 'Example episode', media_series_title: 'Test show', media_season: 1, media_episode: 2, media_duration: 1200, media_position: 300, media_position_updated_at: iso(NOW), supported_features: 152127 }) },
-      hass: hass(NOW),
+      hass: hass(NOW, null, LIBRARY),
       prep: [{ click: '.head [data-tab="media"]' }],
-      controls: '#screen [data-plex],#screen [data-source]',
+      controls: '#screen [data-pl]',
       actions: [],
     },
     {
@@ -695,6 +708,15 @@ export default {
       hass: hass(NOW),
       prep: [{ hold: '#spk' }],
       controls: '#mpop [data-mu="close"],#mpop',
+      actions: [],
+    },
+    {
+      name: 'media-offline',
+      about: 'The Media tab with the speaker offline and no Movie night.',
+      states: alerts,
+      hass: hass(NOW),
+      prep: [{ click: '.head [data-tab="media"]' }],
+      controls: '#screen [data-mu]',
       actions: [],
     },
   ],

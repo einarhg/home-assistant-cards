@@ -2,7 +2,7 @@
 # Living room sheet open: thermostat, six light fixtures, scenes, clean this room.
 
 ## HTML
-<style>[styles.css.txt e76475a6]</style>
+<style>[styles.css.txt b38d26f5]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>

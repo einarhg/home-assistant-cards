@@ -204,5 +204,10 @@
       }
     }
   },
-  "music_library": "music_assistant"
+  "music_library": "music_assistant",
+  "speakers": {
+    "media_player.demo_lounge_audio": "Lounge",
+    "media_player.demo_speaker_2": "Study",
+    "media_player.demo_second_tv": "TV"
+  }
 }

@@ -2,7 +2,7 @@
 # Low winter sun: music playing, vacuum cleaning the living room (with its track), washer running, hot tub heating, bedroom heating, curtains half shut, someone just walked in.
 
 ## HTML
-<style>[styles.css.txt e76475a6]</style>
+<style>[styles.css.txt b38d26f5]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -495,4 +495,4 @@
 [5] data-vac=home "Send vacuum homeVacuuming + mopping · 64%"
   tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum going home"; button text "Send vacuum homeHeading home… · 64%"; html d1dbc774
 [6] hold data-act=spk "Play That Funky Music · Wild Cherry"
-  tap 1: held; html 14c6cdb0
+  tap 1: held; html acd2a086

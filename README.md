@@ -110,8 +110,11 @@ address (`#lights`), so Back returns to Home. Lights and Climate open on the roo
   icon to switch it. The small buttons switch one lamp each. It counts the same lamps as the plan.
 - **Climate** is `heating-history-card` with the map's `heating` configuration. Select a room to inspect hourly
   averages and adjust the target. Tap the selected room again for thermostat details.
-- **Media** is the music player, or Plex while the configured TV is playing or paused on Plex, with Movie night
-  beside it. Switching between the players leaves playback alone.
+- **Media** has the music card and Movie night, which shows Plex and its controls while the configured TV plays it.
+  The music card is the player, a button per speaker to move the music there, and the Music Assistant library.
+  **Recent** lists playlists and albums in Music Assistant's order: played last, then added last. Tap a cover to
+  play it, its name to see the songs. Radio shows once the library has stations. On narrow screens the library is
+  one row to swipe, and on a phone Movie night comes first while a film plays.
 
 Keep `lights-panel.js` and `fancy-cards.js` registered for these. Both cards also work on a dashboard of their own.
 

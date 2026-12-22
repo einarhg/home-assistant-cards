@@ -39,7 +39,6 @@ export function wireActions(card: HomeMap) {
   const actions: Record<string, (el: Control, value: string) => unknown> = {
     tab: (_el, tab) => card.tabs.open(tab as Tab),
     cl: (el, value) => card.clean.action(el, value),
-    source: (_el, source) => card.media.pick(source),
     shortcut(el, key) {
       // the Movie night room's name on the map; in Chores it picks the room like the others
       if (card.clean.open && el.id.startsWith('rc')) return card.clean.toggle(Number(el.id.slice(2)));

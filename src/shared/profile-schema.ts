@@ -87,7 +87,7 @@ export const devicesConfig = shape({
   sun: text, weather: text, person: text, guest: text, smoke: text, lock: text, door: text,
   player: text, tv: names, curtains: optional(array(entityLabel)), hot_tub: text, hot_tub_power: text,
   scooter: text, wall_switch: optional((value): value is string | null => value === null || string(value)), laundry: text, washer: optional(washer),
-  vacuum: optional(vacuum), music_library: text,
+  vacuum: optional(vacuum), music_library: text, speakers: optional(dictionary(string)),
 });
 export const roomsConfig = dictionary(room);
 export const planConfig = shape({

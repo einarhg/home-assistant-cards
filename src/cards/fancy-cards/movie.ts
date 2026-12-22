@@ -28,6 +28,8 @@ declare global {
 }
 
 /**
+ * The `fill` attribute (with `embedded`): as high as its parent, the parts spread out.
+ *
  * The `wide` attribute (with `embedded`): on a small landscape touch panel the menu fills the screen without
  * scrolling, the picture and levels on the left, the buttons on the right. The parent gives it its height and its
  * unit --u, and leaves the top left corner free for a back button. --px is one pixel on a panel 375 high.
@@ -250,6 +252,8 @@ class Movie extends BaseCard<MovieConfig> {
     :host([embedded]) .scene{margin-top:14px}
     :host([embedded]) .levels{margin:15px 0}
     :host([embedded]) footer{margin-top:12px}
+    :host([fill]),:host([fill]) :is(main,article){height:100%}
+    :host([fill]) article{display:flex;flex-direction:column;justify-content:space-between}
     .scene{margin-top:22px;--tvglow:#8491ff}
     svg{width:100%;display:block;border-radius:16px}
     .levels{display:flex;justify-content:space-evenly;flex-wrap:wrap;gap:12px;margin:22px 0;color:#bcc8df;font-size:clamp(13px,2cqw,17px)}

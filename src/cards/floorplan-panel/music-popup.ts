@@ -9,12 +9,13 @@ export const POPUP_FRAME =
 
 /** A button per Music Assistant player: the one the popup controls "on", playing ones "live", one just picked "pend". */
 import type { HassStates } from '../../shared/ha.ts';
+import { speakerName } from '../../shared/music.ts';
 
 export const speakersHtml = (hass: HassStates | undefined, players: string[], current?: string, pending?: string | null) =>
   players
     .map((id) => {
       const st = hass?.states?.[id];
       const cls = ['pill sm', id === current ? 'on' : '', st?.state === 'playing' ? 'playing' : '', id === pending && id !== current ? 'pend' : ''].filter(Boolean).join(' ');
-      return `<button data-mu="spk" data-ent="${esc(id)}" class="${cls}"><ha-icon icon="${/tv|webos/i.test(id) ? 'mdi:television' : 'mdi:speaker'}"></ha-icon>${esc(st?.attributes?.friendly_name || id)}</button>`;
+      return `<button data-mu="spk" data-ent="${esc(id)}" class="${cls}"><ha-icon icon="${/tv|webos/i.test(id) ? 'mdi:television' : 'mdi:speaker'}"></ha-icon>${esc(speakerName(hass, id))}</button>`;
     })
     .join('');

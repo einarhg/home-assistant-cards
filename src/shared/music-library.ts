@@ -3,10 +3,13 @@
 // their tracks. It sends "lr-close" when closed and "lr-played" a moment after something starts playing.
 // The Living Room panel shows it inside its music page; other cards open it over the page with
 // openLibrary() in music.ts. Both define it first (defineMusicLibrary), so every card has it.
+// With the `embedded` attribute (libraryElement() in music.ts) it is part of a page: always open, starting with what was
+// played or added last. `shelf` then lays everything in one row to swipe.
 
 import { bindPressFeedback } from './press.ts';
 import { ICONS } from './music/icons.ts';
-import { boxSizingCss, controlResetCss, u } from './styles.ts';
+import { PICKED, TRAY } from './panel.ts';
+import { SKY, SKY_INK, boxSizingCss, controlResetCss, u } from './styles.ts';
 import { esc } from './text.ts';
 import type { HassServices } from './ha.ts';
 import type { HassWebSocket } from './history.ts';
@@ -20,6 +23,8 @@ const TABS = [
   { id: 'artists', name: 'Artists', icon: 'mdi:account-music' },
   { id: 'search', name: 'Search', icon: 'mdi:magnify' },
 ] as const;
+/** The first tab when embedded. */
+const RECENT = { id: 'recent', name: 'Recent', icon: 'mdi:history' } as const;
 
 /** Icon for each kind of item (its media_class). */
 const CLASS_ICONS: Readonly<Record<string, string | undefined>> = {
@@ -105,8 +110,57 @@ const CSS = [
   '.toast.err{background:#e5484d;color:#fff}',
 ].join('');
 
+/** As part of a page: the page's own card is round it. */
+const EMBEDDED_CSS = `
+  :host{--u:4.2px;z-index:0}
+  .wrap{padding:0;background:none}
+  .bar{display:flex;align-items:center;gap:8px;flex:none}
+  .bar .ttl{margin:0 4px;font-size:16px}
+  .bar button{flex:none;width:52px;height:52px;border-radius:17px;background:${TRAY};color:#acd7ff;display:grid;place-items:center;--mdc-icon-size:24px}
+  .bar button[aria-pressed=true]{background:${PICKED};color:#fff}
+  .bar .go{background:${SKY};color:${SKY_INK}}
+  .bar .mi{width:24px;height:24px}
+  .bar nav{flex:1;min-width:0;display:flex;padding:4px;gap:4px;border-radius:17px;background:${TRAY}}
+  .bar nav button{flex:1 1 auto;width:auto;min-width:0;height:44px;padding:0 4px;border-radius:13px;background:none;color:inherit;font-size:14px;font-weight:500}
+  .bar nav button[aria-pressed=true]{background:${PICKED}}
+  .bar .sbar{flex:1;min-width:0;height:52px;margin:0;padding:0 14px;border-radius:17px;background:${TRAY}}
+  .bar .sbar input{font-size:16px}
+  .bar .sbar button{width:32px;height:44px;background:none;color:inherit}
+  .list{margin-top:14px;padding:2px 2px 28px;scrollbar-width:none;-webkit-mask:linear-gradient(#000 calc(100% - 36px),#0000);mask:linear-gradient(#000 calc(100% - 36px),#0000)}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:16px 14px}
+  .th{border-radius:12px}
+  .tt{padding-top:7px;min-height:44px}
+  .tname{position:relative;margin:0;font-weight:500;line-height:1.3;white-space:nowrap;text-overflow:ellipsis}
+  .tt[data-a] .tname{width:fit-content;max-width:100%;padding-right:16px}
+  .tname ha-icon{position:absolute;top:0;right:-2px;--mdc-icon-size:17px;color:#8ea0c4}
+  .tby{font-size:13px;line-height:1.3;color:#a9b7d2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .round{text-align:center}
+  .msg{padding:24px 0;font-size:15px}
+  .toast{bottom:14px}
+  :host([shelf]){position:static}
+  :host([shelf]) .wrap{position:relative}
+  :host([shelf]) .list{flex:none;display:flex;gap:12px;min-height:151px;margin:12px -15px 0;padding:3px 15px 0;overflow:auto hidden;-webkit-mask:none;mask:none}
+  :host([shelf]) .grid{display:contents}
+  :host([shelf]) :is(.tile,.row){flex:0 0 104px;width:104px}
+  :host([shelf]) .row{display:block;padding:0;border:0}
+  :host([shelf]) .row .th{width:100%;height:auto;padding-top:100%;border-radius:12px}
+  :host([shelf]) .rt{margin:7px 0 0}
+  :host([shelf]) .rt b{font-size:13px;font-weight:500;line-height:1.3}
+  :host([shelf]) .rt span{font-size:13px;line-height:1.3;color:#a9b7d2;opacity:1}
+  :host([shelf]) :is(.gh,.row>ha-icon){display:none}
+  :host([shelf]) :is(.msg,.spin){margin:auto}
+  :host([shelf]) .moreb{flex:none;align-self:center;margin:0}
+  @media(max-width:599px){
+    .bar nav button{font-size:13px;padding:0 2px}
+    :host([shelf]) .list{min-height:129px;margin-top:10px}
+    :host([shelf]) .tt{min-height:32px}
+    :host([shelf]) :is(.tile,.row){flex-basis:94px;width:94px}
+    :host([shelf]) :is(.tby,.rt span){display:none}
+  }
+`;
+
 export type MusicLibraryHass = PlayerHass & Partial<HassServices & HassWebSocket>;
-type Tab = typeof TABS[number]['id'];
+type Tab = typeof TABS[number]['id'] | 'recent';
 
 interface MediaItem {
   title: string;
@@ -141,6 +195,12 @@ function isMediaItem(value: unknown): value is MediaItem {
     (item.can_expand == null || typeof item.can_expand === 'boolean');
 }
 
+/** "Artist - Title" as [title, artist]. */
+function names(title: string) {
+  const cut = title.indexOf(' - ');
+  return cut > 0 ? [title.slice(cut + 3), title.slice(0, cut)] as const : [title, ''] as const;
+}
+
 const mediaItems = (value: unknown) => Array.isArray(value) ? value.filter(isMediaItem) : [];
 const errorMessage = (error: unknown, fallback: string) => {
   if (error instanceof Error) return error.message || fallback;
@@ -165,6 +225,7 @@ class MusicLibrary extends HTMLElement {
   _err: string;
   _shown: MediaItem[];
   _built: boolean;
+  _noRecent = false;
   _tt: ReturnType<typeof setTimeout> | undefined;
   _qt: ReturnType<typeof setTimeout> | undefined;
 
@@ -210,9 +271,48 @@ class MusicLibrary extends HTMLElement {
   _start() {
     if (!this._built && this._hass && this.entity) {
       this._built = true;
+      if (this._embedded) {
+        this._tab = 'recent';
+        this._browse('radio', 'music_assistant').then((stations) => {
+          if (!stations.length || this._stack.length || this._tab === 'search') return;
+          this._draw(); // with its tab
+          this._drawList();
+        }, () => {});
+      }
       this._draw();
       this._go();
     }
+  }
+
+  get _embedded() {
+    return this.hasAttribute('embedded');
+  }
+
+  /** The tabs in the bar when embedded: Recent when Music Assistant answers, Radio when there are stations. */
+  _pageTabs() {
+    const has = (id: string) => this._cache[`music_assistant|${id}`]?.length;
+    return [...(this._noRecent ? [] : [RECENT]), ...TABS.filter(({ id }) => id !== 'search' && (id !== 'radio' || has(id)))];
+  }
+
+  /** Playlists and albums in Music Assistant's own order: played last, then added last. */
+  async _recent(): Promise<MediaItem[]> {
+    const ask = (message: Record<string, unknown> & { type: string }) => Promise.resolve(this._hass?.callWS?.(message));
+    const entry = fields(await ask({ type: 'config/entity_registry/get', entity_id: this.entity })).config_entry_id;
+    const [playlists = [], albums = []] = await Promise.all(['playlist', 'album'].map(async (kind) => {
+      const answer = await ask({
+        type: 'call_service', domain: 'music_assistant', service: 'get_library', return_response: true,
+        service_data: { config_entry_id: entry, media_type: kind, order_by: 'last_played_desc', limit: 12 },
+      });
+      const items = fields(fields(answer).response).items;
+      return mediaItems((Array.isArray(items) ? items : []).map(fields).map(({ name, uri, image, artists }) => {
+        const artist = Array.isArray(artists) ? artists.map((a) => fields(a).name).filter(Boolean).join('/') : '';
+        return {
+          title: artist ? `${artist} - ${String(name)}` : name, media_class: kind, media_content_id: uri, media_content_type: 'music',
+          thumbnail: image, can_play: true, can_expand: true,
+        };
+      }));
+    }));
+    return Array.from({ length: Math.max(playlists.length, albums.length) }, (_, i) => [playlists[i], albums[i]]).flat().filter((item) => !!item);
   }
 
   _url(value?: string | null) {
@@ -225,6 +325,7 @@ class MusicLibrary extends HTMLElement {
     const key = `${type}|${id}`;
     const cached = this._cache[key];
     if (cached) return cached;
+    if (id === 'recent') return this._cache[key] = await this._recent();
     const result = await this._hass?.callWS?.({ type: 'media_player/browse_media', entity_id: this.entity, media_content_id: id, media_content_type: type });
     const children = mediaItems(fields(result).children);
     this._cache[key] = children;
@@ -234,7 +335,7 @@ class MusicLibrary extends HTMLElement {
   /** The folder on screen: the last one opened, or the tab's. */
   _node(): Node {
     if (this._stack.length) return this._stack[this._stack.length - 1]!;
-    const tab = TABS.find((t) => t.id === this._tab) || TABS[0];
+    const tab = this._tab === 'recent' ? RECENT : TABS.find((t) => t.id === this._tab) || TABS[0];
     return { id: tab.id, type: 'music_assistant', title: tab.name, root: true };
   }
 
@@ -256,16 +357,26 @@ class MusicLibrary extends HTMLElement {
     this._browse(node.id, node.type)
       .then((items) => {
         if (seq !== this._seq) return;
+        if (node.id === 'recent' && !items.length) return this._skipRecent();
         this._loading = false;
         this._items = items;
         this._drawList();
       })
       .catch((e: unknown) => {
         if (seq !== this._seq) return;
+        if (node.id === 'recent') return this._skipRecent();
         this._loading = false;
         this._err = errorMessage(e, 'Could not load the library');
         this._drawList();
       });
+  }
+
+  /** No recent items to show: start with the playlists instead. */
+  _skipRecent() {
+    this._noRecent = true;
+    this._tab = 'playlists';
+    this._draw();
+    this._go();
   }
 
   _search() {
@@ -320,6 +431,7 @@ class MusicLibrary extends HTMLElement {
       )
       .then(() => {
         this._toast((mode === 'add' ? 'Added to queue: ' : 'Playing ') + item.title);
+        delete this._cache['music_assistant|recent']; // its order just changed
         if (mode !== 'add') setTimeout(() => this.dispatchEvent(new CustomEvent('lr-played')), 700);
       })
       .catch((e: unknown) => this._toast(`Could not play: ${errorMessage(e, 'error')}`, true));
@@ -333,14 +445,16 @@ class MusicLibrary extends HTMLElement {
         break;
       case 'back':
         this._stack.pop();
+        if (this._embedded && !this._stack.length && this._tab !== 'search') this._mode = 'replace';
         this._draw();
         this._go();
         break;
       case 'tab': {
-        const tab = TABS.find(({ id }) => id === d.t);
+        const tab = [RECENT, ...TABS].find(({ id }) => id === d.t);
         if (!tab) break;
         this._tab = tab.id;
         this._stack = [];
+        if (this._embedded) this._mode = 'replace'; // its button is not on the tabs
         this._draw();
         this._go();
         break;
@@ -348,6 +462,10 @@ class MusicLibrary extends HTMLElement {
       case 'mode':
         this._mode = d.m === 'add' ? 'add' : 'replace';
         this.shadowRoot.querySelectorAll<HTMLButtonElement>('.seg button').forEach((b) => b.classList.toggle('on', b.dataset.m === this._mode));
+        break;
+      case 'queue':
+        this._mode = this._mode === 'add' ? 'replace' : 'add';
+        this.shadowRoot.querySelector('[data-a=queue]')?.setAttribute('aria-pressed', String(this._mode === 'add'));
         break;
       case 'play':
         this._play(item);
@@ -394,6 +512,20 @@ class MusicLibrary extends HTMLElement {
     this._tt = setTimeout(() => el.classList.remove('on'), 2600);
   }
 
+  /** The bar when embedded: the tabs and search, the search box, or what is open with its buttons. */
+  _bar(search: string) {
+    const button = (a: string, label: string, icon: string, attrs = '') => `<button data-a="${a}" aria-label="${label}" title="${label}"${attrs}>${icon.startsWith('mdi:') ? `<ha-icon icon="${icon}"></ha-icon>` : icon}</button>`;
+    const queue = button('queue', 'Add to queue', 'mdi:playlist-plus', ` aria-pressed="${this._mode === 'add'}"`);
+    const open = this._stack[this._stack.length - 1];
+    if (open) {
+      const play = open.item?.can_play ? button('playall', 'Play all', ICONS.play!, ' class="go"') + button('shuffle', 'Shuffle', ICONS.shuffle!) : '';
+      return button('back', 'Back', 'mdi:arrow-left') + `<div class="ttl">${esc(open.item?.media_class === 'album' ? names(open.title)[0] : open.title)}</div>${play}${queue}`;
+    }
+    if (search) return search + queue + button('tab', 'Close search', 'mdi:close', ` data-t="${this._pageTabs()[0]!.id}"`);
+    return `<nav>${this._pageTabs().map((t) => `<button data-a="tab" data-t="${t.id}" aria-pressed="${t.id === this._tab}">${t.name}</button>`).join('')}</nav>`
+      + button('tab', 'Search', 'mdi:magnify', ' data-t="search"');
+  }
+
   /** The frame: top bar, tabs, search box; the list is filled by _drawList. */
   _draw() {
     const stack = this._stack;
@@ -403,7 +535,8 @@ class MusicLibrary extends HTMLElement {
     const search = searching
       ? `<div class="sbar"><ha-icon icon="mdi:magnify"></ha-icon><input id="q" type="text" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="Search songs, artists, playlists" value="${esc(this._q)}"/><button data-a="clear" aria-label="Clear"><ha-icon icon="mdi:close-circle"></ha-icon></button></div>`
       : '';
-    this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="wrap"><div class="top"><button class="ib" data-a="${stack.length ? 'back' : 'close'}" aria-label="${stack.length ? 'Back' : 'Close'}"><ha-icon icon="${stack.length ? 'mdi:arrow-left' : 'mdi:close'}"></ha-icon></button><div class="ttl">${esc(title)}</div><div class="seg"><button data-a="mode" data-m="replace" class="${this._mode === 'replace' ? 'on' : ''}">Play now</button><button data-a="mode" data-m="add" class="${this._mode === 'add' ? 'on' : ''}">Add to queue</button></div></div><div class="tabs">${tabs}</div>${search}<div class="dh"></div><div class="list"></div><div class="toast"></div></div>`;
+    this.shadowRoot.innerHTML = this._embedded ? `<style>${CSS}${EMBEDDED_CSS}</style><div class="wrap"><div class="bar">${this._bar(search)}</div><div class="list"></div><div class="toast"></div></div>`
+      : `<style>${CSS}</style><div class="wrap"><div class="top"><button class="ib" data-a="${stack.length ? 'back' : 'close'}" aria-label="${stack.length ? 'Back' : 'Close'}"><ha-icon icon="${stack.length ? 'mdi:arrow-left' : 'mdi:close'}"></ha-icon></button><div class="ttl">${esc(title)}</div><div class="seg"><button data-a="mode" data-m="replace" class="${this._mode === 'replace' ? 'on' : ''}">Play now</button><button data-a="mode" data-m="add" class="${this._mode === 'add' ? 'on' : ''}">Add to queue</button></div></div><div class="tabs">${tabs}</div>${search}<div class="dh"></div><div class="list"></div><div class="toast"></div></div>`;
     const input = this.shadowRoot.querySelector<HTMLInputElement>('#q');
     if (input) {
       // keys typed here must not reach HA's own shortcuts
@@ -442,22 +575,24 @@ class MusicLibrary extends HTMLElement {
   _tile(item: MediaItem, i: number) {
     const act = this._actOf(item);
     const tracks = act === 'play' && item.can_expand && ['playlist', 'album', 'podcast'].includes(item.media_class ?? '');
+    if (this._embedded) {
+      const [title, artist] = item.media_class === 'album' ? names(item.title) : [item.title, ''];
+      return `<div class="tile ${item.media_class === 'artist' ? 'round' : ''}" data-a="${act}" data-i="${i}" role="button">${this._thumb(item)}<div class="tt"${tracks ? ` data-a="open" data-i="${i}" role="button" title="Show the songs"` : ''}><div class="tname">${esc(title)}${tracks ? '<ha-icon icon="mdi:chevron-right"></ha-icon>' : ''}</div>${artist ? `<div class="tby">${esc(artist)}</div>` : ''}</div></div>`;
+    }
     return `<div class="tile ${item.media_class === 'artist' ? 'round' : ''}" data-a="${act}" data-i="${i}" role="button">${this._thumb(item)}<div class="tname">${esc(item.title)}</div>${tracks ? `<button class="more" data-a="open" data-i="${i}" aria-label="Show tracks"><ha-icon icon="mdi:format-list-bulleted"></ha-icon></button>` : ''}</div>`;
   }
 
   /** A track row; "Artist - Title" shows as the title with the artist below. */
   _row(item: MediaItem, i: number) {
     const act = this._actOf(item);
-    const full = String(item.title || '');
-    const cut = full.indexOf(' - ');
-    const title = cut > 0 ? full.slice(cut + 3) : full;
-    const artist = cut > 0 ? full.slice(0, cut) : '';
+    const [title, artist] = names(item.title);
     return `<div class="row" data-a="${act}" data-i="${i}" role="button">${this._thumb(item)}<div class="rt"><b>${esc(title)}</b>${artist ? `<span>${esc(artist)}</span>` : ''}</div><ha-icon icon="${act === 'open' ? 'mdi:chevron-right' : 'mdi:play-circle-outline'}"></ha-icon></div>`;
   }
 
   /** Items grouped by kind (tracks as rows, the rest as tiles), up to the current limit. */
   _listHtml(items: MediaItem[]) {
     this._shown = [];
+    if (this._node().id === 'recent') return `<div class="grid">${items.map((item) => this._tile(item, this._shown.push(item) - 1)).join('')}</div>`;
     const limit = this._limit;
     let count = 0;
     let html = '';

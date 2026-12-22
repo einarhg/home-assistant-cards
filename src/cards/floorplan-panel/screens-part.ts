@@ -42,6 +42,8 @@ export class ScreensPart {
     const { tab } = tabs;
     if (tab === 'home' || tab === 'chores') return box.replaceChildren();
     if (tab === 'media') {
+      if (this.opening) media.open();
+      this.opening = false;
       if (box.firstChild !== media.element) box.replaceChildren(media.element);
       return media.draw();
     }

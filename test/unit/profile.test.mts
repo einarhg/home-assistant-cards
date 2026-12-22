@@ -38,6 +38,7 @@ test('unknown rooms, invalid geometry, broken actions and credentials fail the b
     (p) => { p.plan.walls.inner = 'not a path'; },
     (p) => { p.home.actions[0]!.script = 'not_a_script'; },
     (p) => { Object.assign(p.devices, { password: null }); },
+    (p) => { p.devices.speakers = { 'light.example': 'Lounge' }; },
     (p) => { p.home.features.vacuum = true; },
   ];
   for (const mutate of invalid) {

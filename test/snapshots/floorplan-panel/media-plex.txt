@@ -1,8 +1,8 @@
 # floorplan-panel / media-plex
-# The Media tab while Plex plays on the TV, with a switch to the music player.
+# The Media tab while Plex plays on the TV: Movie night has its controls, the music card stays.
 
 ## HTML
-<style>[styles.css.txt e76475a6]</style>
+<style>[styles.css.txt b38d26f5]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -438,36 +438,53 @@
 <button class="abtn" data-script="script.demo_open_downstairs_door">
 <ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div></div></div>
 <div class="screen" id="screen">
-<div class="media">
-<div class="play">
-<div class="seg sources" role="group" aria-label="Player">
-<button class="on" aria-pressed="true" data-source="plex">
-<ha-icon icon="mdi:plex"></ha-icon>Plex</button>
-<button class="" aria-pressed="false" data-source="music">
-<ha-icon icon="mdi:music"></ha-icon>Music</button></div>
-<div class="pl page" data-ent="media_player.demo_plex">
-<div class="pl-in">
-<div class="pl-top">
-<div class="pl-art">
-<ha-icon icon="mdi:plex"></ha-icon></div>
-<div class="pl-tt" style="cursor:default">
-<div class="pl-k">Plex · Playing</div>
-<div class="pl-t">Test show · S1 · E2</div>
-<div class="pl-s">Example episode</div></div></div>
-<div class="pl-prog">
-<div class="pl-bar" style="cursor:default"><i style="width: 25%;"></i></div>
-<div class="pl-times"><span class="pl-pos">5:00</span><span class="pl-dur">-15:00</span></div></div>
-<div class="pl-ctl transport" style="--mdc-icon-size:calc(var(--u)*6)">
-<button data-plex="back" aria-label="Rewind 10 seconds">
-<ha-icon icon="mdi:rewind-10"></ha-icon></button>
-<button class="pl-pp" data-plex="playback" aria-label="Pause">
-<ha-icon icon="mdi:pause"></ha-icon></button>
-<button data-plex="ahead" aria-label="Skip forward 30 seconds">
-<ha-icon icon="mdi:fast-forward-30"></ha-icon></button>
-<button data-plex="stop" aria-label="Stop playback">
-<ha-icon icon="mdi:stop"></ha-icon></button></div></div></div></div>
+<div class="media film-on">
+<section class="music">
+<header>
+<h2>
+<ha-icon icon="mdi:music"></ha-icon>Music</h2><span role="status">Last played</span></header>
+<div class="pl deck pic" data-ent="media_player.demo_lounge_audio">
+<div class="dk-art" style="--art: url(&quot;http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test&quot;);"><i class="dk-back"></i><i class="dk-disc"><i></i></i><i class="dk-sleeve">
+<ha-icon icon="mdi:music"></ha-icon></i></div>
+<div class="dk-title" data-pl="info">
+<div class="pl-t">Play That Funky Music</div>
+<div class="pl-s">Wild Cherry · Wild Cherry</div></div>
+<div class="dk-prog">
+<div class="pl-prog"><span class="pl-pos">0:00</span>
+<div class="pl-bar" data-pl="seek"><i style="width: 0%;"></i></div><span class="pl-dur">-5:00</span></div></div>
+<div class="dk-ctl">
+<button class="on" data-pl="shuf" aria-label="Shuffle">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg></button>
+<button data-pl="prev" aria-label="Previous">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<path class="f" d="M18 19 9 12l9-7v14Z"></path>
+<path d="M6 5v14"></path></svg></button>
+<button class="pl-pp" data-pl="pp" aria-label="Play or pause">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<path class="f" d="M8.5 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L10 4.64a1 1 0 0 0-1.5.86Z"></path></svg></button>
+<button data-pl="next" aria-label="Next">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<path class="f" d="m6 5 9 7-9 7V5Z"></path>
+<path d="M18 5v14"></path></svg></button></div>
+<div class="dk-vol">
+<button data-pl="mute" aria-label="Mute">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
+<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
+<input class="pl-v" type="range" min="0" max="100" step="1" value="100" style="--p:100%" aria-label="Volume"><b class="pl-n">100%</b></div>
+<div class="dk-more">
+<div class="speakers" role="group" aria-label="Speaker">
+<button data-mu="spk" data-ent="media_player.demo_lounge_audio" class="pill sm on">
+<ha-icon icon="mdi:speaker"></ha-icon>Lounge</button>
+<button data-mu="spk" data-ent="media_player.demo_speaker_2" class="pill sm">
+<ha-icon icon="mdi:speaker"></ha-icon>Study</button>
+<button data-mu="spk" data-ent="media_player.demo_second_tv" class="pill sm">
+<ha-icon icon="mdi:television"></ha-icon>TV</button></div></div></div>
+<div class="lib">
+<lr-music-browser embedded=""></lr-music-browser></div></section>
 <div class="film">
-<movie-night-card embedded=""></movie-night-card></div></div></div></div>
+<movie-night-card embedded="" fill=""></movie-night-card></div></div></div></div>
 <nav class="panels low" aria-label="Screens">
 <button data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
@@ -492,15 +509,5 @@
 <div class="toast" id="toast"></div>
 
 ## Buttons
-[0] data-source=plex "Plex"
-  tap 1: html 9218f113
-[1] data-source=music "Music"
-  tap 1: button class "on"; html 3f26a79b
-[2] data-plex=back ""
-  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":290}; html beece901
-[3] data-plex=playback ""
-  tap 1: call media_player.media_pause {"entity_id":"media_player.demo_plex"}; html beece901
-[4] data-plex=ahead ""
-  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":320}; html 0357c8cf
-[5] data-plex=stop ""
-  tap 1: call media_player.media_stop {"entity_id":"media_player.demo_plex"}; html 0357c8cf
+[0] data-pl=info "Play That Funky MusicWild Cherry · Wild Cherry"
+  tap 1: more-info media_player.demo_lounge_audio; html 20bbce55

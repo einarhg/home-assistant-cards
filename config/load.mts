@@ -116,6 +116,7 @@ export function compileHome({ home, devices, rooms, plan, layers }: ProfileInput
   for (const [key, id] of Object.entries(devices)) {
     if (typeof id === 'string' && key !== 'music_library') check(/^[a-z_]+\.[a-z0-9_]+$/.test(id), 'devices.' + key);
   }
+  for (const id of Object.keys(devices.speakers ?? {})) check(/^media_player\.[a-z0-9_]+$/.test(id), 'devices.speakers.' + id);
   if (devices.washer && features.laundry) {
     for (const key of ['powerSwitch', 'program', 'start', 'pause', 'abort'] as const) check(devices.washer[key], 'washer.' + key);
   }

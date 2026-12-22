@@ -1,50 +1,53 @@
-// The screen beside the plan (Lights, Climate, Media), and the Media tab's layout: the player and Movie night side
-// by side, the player's cover above its title where there is less room, and one column on a phone.
+// The screen beside the plan (Lights, Climate, Media), and the Media tab's layout: the music card and Movie night, as
+// high as each other with their pictures in line. The music card has the player beside the library where there is room,
+// else above it; on a phone, or a tall screen, Movie night goes below, or above while a film plays.
 
-import { playerPageCss } from '../../shared/music.ts';
-import { u } from '../../shared/styles.ts';
-
-const page = (rules: string) => rules.trim().split('\n').map((rule) => `.media .pl.page ${rule.trim()}`).join('\n');
+import { deckCss } from '../../shared/music.ts';
+import { CARD, PICKED, TRAY } from '../../shared/panel.ts';
 
 export const screensCss = `
   .screen{display:none;position:relative;flex:1 1 0;min-height:0;container-type:size}
   :host(.away) .main{display:none!important}
   :host(.away) .screen{display:block}
   .screen>*{position:absolute;inset:0}
-  ${playerPageCss}
-  .media{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,33%);gap:clamp(20px,4vw,72px);align-items:center;overflow:auto;scrollbar-width:none;padding-left:clamp(0px,3vw,52px)}
-  .media:not(:has(.film)){grid-template-columns:1fr}
-  .play{--page-u:clamp(4.4px,.92vmin,9px);min-width:0}
-  .play .sources{width:min(100%,280px);margin-bottom:${u(3)}}
-  .play .sources button{height:44px;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
-  .play .sources ha-icon{--mdc-icon-size:20px}
-  ${page(`
-    .pl-in{column-gap:clamp(20px,4vw,64px)}
-    .pl-art{width:min(${u(58)},23vw);margin:0}
-    .pl-ctl{gap:clamp(4px,1.4vw,28px)}
-    :is(.pl-k,.pl-times){font-size:max(13px,${u(1.9)})}
-    :is(.pl-ctl,.pl-vol) button{min-width:46px;min-height:46px}`)}
-  @container(min-width:600px) and (max-width:1360px){
-    .play{--page-u:clamp(4.4px,.78cqh,8px)}
-    ${page(`
-      .pl-in{grid-template-columns:minmax(0,1fr);grid-template-areas:"art" "tt" "prog" "ctl" "vol"}
-      .pl-art{width:min(38cqh,30vw);justify-self:center;margin-bottom:18px}
-      .pl-ctl{justify-content:space-between}
-      .pl-prog{margin-top:14px}`)}
+  ${deckCss}
+  .media{--film:clamp(340px,33cqw,600px);--pad:clamp(14px,calc(var(--film)*.03),32px);--pic:calc((var(--film) - 2*var(--pad) - 2px)*.3866);
+    display:grid;grid-template-columns:minmax(0,1fr) var(--film);align-content:safe center;gap:clamp(14px,1.6cqw,28px);overflow:auto;scrollbar-width:none}
+  .media:not(:has(.film)){grid-template-columns:minmax(0,1fr)}
+  .media>*{min-width:0}
+  .music{display:grid;grid-template:auto minmax(0,1fr)/minmax(300px,.8fr) minmax(0,1fr);gap:14px 28px;padding:var(--pad);border:1px solid #ffffff1c;border-radius:26px;background:${CARD};color:#f5f6ff}
+  .music:not(:has(.lib)){grid-template-columns:minmax(0,1fr)}
+  .music header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .music h2{display:flex;align-items:center;gap:10px;margin:0;font-size:21px;font-weight:550;letter-spacing:-.03em}
+  .music h2 ha-icon{color:#9ccaff;--mdc-icon-size:24px}
+  .music header span{font-size:13px;color:#b4c1da}
+  .speakers{display:flex;padding:4px;gap:4px;border-radius:17px;background:${TRAY}}
+  .deck .speakers button{display:block;flex:1 1 auto;min-width:0;height:44px;padding:0 8px;border:0;border-radius:13px;background:none;color:inherit;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .deck .speakers button.on{background:${PICKED};color:#fff}
+  .speakers button.pend{animation:blink 1s infinite}
+  .speakers ha-icon{display:none}
+  .lib{position:relative;min-width:0;min-height:0}
+  @container(max-width:1100px){
+    .media .music{grid-template:auto/minmax(0,1fr);gap:12px}
+    .music .deck{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px}
+    .music .dk-art{grid-area:1/1/4;width:152px;height:152px}
+    .music .dk-sleeve{height:100%;border-radius:0;box-shadow:none;transform:translate(-50%,-50%)!important}
+    .music .dk-disc{display:none}
+    .music .dk-title{margin:0;align-self:end}
+    .music .dk-prog{margin:0}
+    .music .dk-vol{grid-column:1/-1;margin-top:6px}
+    .music .dk-more{grid-column:1/-1;margin-top:2px}
   }
-  @container(min-width:600px) and (max-width:780px){
-    .play{--page-u:4.6px}
-    .media{grid-template-columns:1fr;align-content:space-evenly;gap:18px;padding:0 8px}
-    .media>.film{width:min(100%,560px);justify-self:center}
-    ${page(`
-      .pl-in{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"art tt" "art prog" "art ctl" "art vol";column-gap:28px}
-      .pl-art{width:min(26cqh,36vw);margin:0}`)}
+  @container(max-width:780px){
+    .media{grid-template-columns:minmax(0,1fr);align-content:start;gap:14px;padding-bottom:12px}
+    .media.film-on .film{order:-1}
   }
   @container(max-width:599px){
-    .media{grid-template-columns:1fr;align-items:start;gap:22px;padding:0 4px 12px}
-    ${page(`
-      .pl-in{grid-template-columns:minmax(0,1fr);grid-template-areas:"art" "tt" "prog" "ctl" "vol"}
-      .pl-art{width:min(58cqw,38cqh);justify-self:center;margin-bottom:14px}
-      .pl-prog{margin-top:12px}`)}
+    .media .music{gap:10px}
+    .music .deck{column-gap:14px}
+    .music .dk-art{grid-area:1/1/3;width:96px;height:96px}
+    .music .dk-title{align-self:center}
+    .music .dk-ctl{grid-column:1/-1}
+    .music .dk-vol{margin:0}
   }
 `;

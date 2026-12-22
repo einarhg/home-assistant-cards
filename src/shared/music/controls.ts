@@ -1,8 +1,7 @@
-import { profile } from '../profile.ts';
 import { attrOf, openMoreInfo, stateOf } from '../ha.ts';
 import type { HassStates, ServiceData } from '../ha.ts';
 import { clamp } from '../num.ts';
-import { canStop, playPosition, rememberSeek, trackTime } from './model.ts';
+import { canStop, hasLibrary, playPosition, rememberSeek, trackTime } from './model.ts';
 
 type Call = (domain: string, service: string, data: ServiceData) => unknown;
 interface PlayerContext {
@@ -52,11 +51,12 @@ export function bindPlayer(root: ShadowRoot | HTMLElement, ctx: () => PlayerCont
     else if (act === 'prev') media('media_previous_track');
     else if (act === 'next') media('media_next_track');
     else if (act === 'shuf') media('shuffle_set', { shuffle: !attrOf(hass, id, 'shuffle') });
+    else if (act === 'rep') media('repeat_set', { repeat: ({ off: 'all', all: 'one' } as Record<string, string>)[String(attrOf(hass, id, 'repeat') || 'off')] ?? 'off' });
     else if (act === 'mute') toggleMute(call, hass, id);
     else if (act === 'power') media(stateOf(hass, id) === 'off' ? 'turn_on' : 'turn_off');
     else if (act === 'info') openMoreInfo(card, id);
     else if (act === 'lib') {
-      if (profile.devices.music_library === 'music_assistant') library(id);
+      if (hasLibrary) library(id);
       else openMoreInfo(card, id);
     }
     else if (act === 'seek' && ev instanceof MouseEvent) {
@@ -71,7 +71,11 @@ export function bindPlayer(root: ShadowRoot | HTMLElement, ctx: () => PlayerCont
   });
   root.addEventListener('input', (ev) => {
     const el = ev.target;
-    if (el instanceof HTMLInputElement && el.classList.contains('pl-v')) el.style.setProperty('--p', `${el.value}%`);
+    if (el instanceof HTMLInputElement && el.classList.contains('pl-v')) {
+      el.style.setProperty('--p', `${el.value}%`);
+      const value = el.parentElement?.querySelector('.pl-n');
+      if (value) value.textContent = `${el.value}%`;
+    }
   });
   root.addEventListener('change', (ev) => {
     const el = ev.target;

@@ -38,6 +38,14 @@ export function openLibrary(
   return { setHass(h: MusicLibraryHass | undefined) { browser.hass = h; }, close };
 }
 
+/** The library as part of a page, always open. Give it an `entity` and `hass`; `shelf` lays it in one row to swipe. */
+export function libraryElement() {
+  defineMusicLibrary();
+  const library = document.createElement('lr-music-browser');
+  library.setAttribute('embedded', '');
+  return library;
+}
+
 function wrap(browser: HTMLElement) {
   const backdrop = document.createElement('div');
   backdrop.setAttribute(

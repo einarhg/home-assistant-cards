@@ -2,7 +2,7 @@
 # Real states at 04:15: kitchen, living room and hallway lights on, TV on, music idle, vacuum docked, door unlocked. Calm forecast.
 
 ## HTML
-<style>[styles.css.txt e76475a6]</style>
+<style>[styles.css.txt b38d26f5]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -479,7 +479,7 @@
 [2] data-tab=climate "Climate"
   tap 1: html 640034f6
 [3] data-tab=media "Media"
-  tap 1: html 857fa17a
+  tap 1: html 1ada8e33
 [4] data-tab=chores "Chores"
   tap 1: html b555349c
 [5] data-alert= ""
@@ -609,7 +609,7 @@
 [67] hold data-wash=1 ""
   tap 1: held; toast "No laundry waiting"; html 37aef547
 [68] hold data-act=spk ""
-  tap 1: held; html 6d2d239f
+  tap 1: held; html 1425e9b9
 [69] hold data-fx=1-0 ""
   tap 1: held; more-info light.demo_extended_color_light_6; html 4d30d6fd
 [70] data-fx=1-0 ""

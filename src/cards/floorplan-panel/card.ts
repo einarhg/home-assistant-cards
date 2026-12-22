@@ -10,7 +10,7 @@
 //   side-part.ts     the side panel on Home (music, weather, vacuum, three buttons)
 //   clean-part.ts    Chores: picking rooms for the vacuum, and its side panel
 //   screens-part.ts  the other tabs' screens: Lights and Climate
-//   media-part.ts    the Media tab: the player or Plex, and Movie night
+//   media-part.ts    the Media tab: the player with the music library, and Movie night
 //   sheet-part.ts    the room sheet and its buttons
 //   music-part.ts    the player taps and the music popup
 //   popup-part.ts    washer, Climate, Movie night and vacuum popups

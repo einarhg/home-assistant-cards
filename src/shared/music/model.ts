@@ -8,6 +8,13 @@ export interface PlayerHass extends HassStates, HassRegistry {
   hassUrl?(path: string): string;
 }
 
+/** Music Assistant's library can be browsed (else "Choose music" opens HA's own dialog). */
+export const hasLibrary = profile.devices.music_library === 'music_assistant';
+
+/** A speaker's short name: the profile's, else HA's. */
+export const speakerName = (hass: HassStates | undefined, id: string) =>
+  profile.devices.speakers?.[id] ?? String(stateObj(hass, id)?.attributes?.friendly_name || id);
+
 export function canStop(hass: HassStates | undefined, id?: string) {
   return !!(Number(stateObj(hass, id)?.attributes?.supported_features) & 16384); // MediaPlayerEntityFeature.STOP
 }
@@ -29,6 +36,7 @@ export function readPlayer(hass: PlayerHass | undefined, id?: string) {
     stoppable: (playing || paused) && canStop(hass, id),
     muted: !!a.is_volume_muted,
     shuffle: !!a.shuffle,
+    repeat: Number(a.supported_features) & 262144 ? String(a.repeat || 'off') : '', // MediaPlayerEntityFeature.REPEAT_SET: off, all, one
     art: typeof pic === 'string' && pic ? (hass?.hassUrl && pic.startsWith('/') ? hass.hassUrl(pic) : pic) : '',
     status: playing ? 'Now playing' : paused ? 'Paused' : loaded ? 'Last played' : state === 'off' ? 'Off' : 'Music',
     title: loaded ? String(a.media_title || 'Playing') : 'Nothing playing',
@@ -77,7 +85,7 @@ export function playerSignature(hass: PlayerHass | undefined, id?: string) {
 }
 
 export const musicAssistantPlayers = (hass: PlayerHass) => {
-  if (profile.devices.music_library !== 'music_assistant') return [];
+  if (!hasLibrary) return [];
   const ents = hass.entities || {};
   return Object.keys(hass.states || {}).filter((id) => {
     const entry = ents[id];

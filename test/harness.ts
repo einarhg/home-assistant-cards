@@ -22,6 +22,7 @@ interface Query {
   service?: string;
   service_data?: ServiceData;
   forecast_type?: string;
+  media_content_id?: string;
 }
 export interface ClickOptions {
   how?: Use | undefined;
@@ -61,7 +62,7 @@ customElements.define('ha-icon', class extends HTMLElement {
 // A fake `hass` object: the states from the test fixture, and service calls recorded instead of sent.
 // `extra` (a scenario's `hass`) may add: entities (the entity registry), devices, areas, config
 // (e.g. latitude), ws (answers to callWS: by "domain.service type" or "domain.service" for
-// call_service messages, else by message type), subscribe (a message sent once to subscribeMessage, by type, or "type forecast_type").
+// call_service messages, by "type media_content_id" for the media browser, else by message type), subscribe (a message sent once to subscribeMessage, by type, or "type forecast_type").
 // Calls from a card of an earlier mount (a timer that fires late) are not recorded.
 window.calls = [];
 window.events = [];
@@ -72,6 +73,7 @@ function makeHass(states: States, extra: Extra = {}) {
   const answer = (msg: Query) => {
     const sd = msg.service_data || {};
     const keys = msg.type === 'call_service' ? [`${msg.domain}.${msg.service} ${sd.type || sd.media_type || ''}`.trim(), `${msg.domain}.${msg.service}`] : [];
+    if (msg.media_content_id) keys.push(`${msg.type} ${msg.media_content_id}`);
     const key = keys.concat(msg.type).find((k) => ws[k] != null);
     return key ? ws[key] : {};
   };

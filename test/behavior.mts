@@ -820,13 +820,105 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
         await tab('climate');
         assert.equal(await page.locator('heating-history-card .detail h2').textContent(), 'Office');
         await tab('media');
-        assert.ok(await page.locator('#screen .pl.page').isVisible());
+        assert.ok(await page.locator('#screen .deck').isVisible());
         await page.goBack(); // one step from any tab to Home
         await page.waitForFunction(() => !window.testCard().card.classList.contains('away'), undefined, { timeout: 3000 });
         assert.ok(await page.locator('#stage').isVisible());
         assert.equal(await page.locator('#screen > *').count(), 0);
         assert.ok((await page.locator('#plan').boundingBox())!.width > 300);
         assert.deepEqual(await page.evaluate(() => [window.calls, window.events]), [[], []]);
+      },
+    },
+    {
+      name: 'the Media tab opens on recent music: a cover plays, a name shows the songs, a song can be queued', scenario: 'media',
+      async check(page) {
+        const library = page.locator('lr-music-browser');
+        const calls = () => page.evaluate(() => window.calls.splice(0));
+        const names = () => library.locator('.tname').allTextContents();
+        assert.equal(await library.locator('.bar [aria-pressed=true]').textContent(), 'Recent');
+        assert.deepEqual(await library.locator('.bar nav button').allTextContents(), ['Recent', 'Playlists', 'Albums', 'Artists'], 'no Radio without stations');
+        assert.deepEqual(await names(), ['Evening', 'Example Album', 'Morning']);
+        assert.equal(await library.locator('.tby').textContent(), 'Example Band');
+        await library.locator('.th').first().click({ timeout: 2000 });
+        const play = (id: string, enqueue: string) => `media_player.play_media ${JSON.stringify({ entity_id: 'media_player.demo_lounge_audio', media_content_id: id, media_content_type: 'music', enqueue })}`;
+        assert.deepEqual(await calls(), [play('library://playlist/2', 'replace')]);
+        await library.locator('.tt').first().click({ timeout: 2000 });
+        assert.deepEqual(await library.locator('.row b').allTextContents(), ['First Song', 'Second Song']);
+        await library.locator('[data-a=queue]').click({ timeout: 2000 });
+        await library.locator('.row').nth(1).click({ timeout: 2000 });
+        assert.deepEqual(await calls(), [play('library://track/12', 'add')]);
+        await library.locator('[data-a=back]').click({ timeout: 2000 });
+        await library.locator('.th').first().click({ timeout: 2000 });
+        assert.deepEqual(await calls(), [play('library://playlist/2', 'replace')], 'queueing ends with the list');
+        await library.locator('[data-t=search]').click({ timeout: 2000 });
+        await library.locator('#q').fill('example');
+        await library.locator('.row').waitFor({ timeout: 2000 });
+        assert.deepEqual(await library.locator('.gh').allTextContents(), ['Artists', 'Songs']);
+        await library.locator('[aria-label="Close search"]').click({ timeout: 2000 });
+        assert.deepEqual(await names(), ['Evening', 'Example Album', 'Morning']);
+        assert.ok(await library.isVisible(), 'the library stays when something plays');
+      },
+    },
+    {
+      name: 'the library starts with the playlists when Music Assistant has no recent music', scenario: 'media-plex',
+      async check(page) {
+        await page.evaluate(() => {
+          const { card } = window.testCard();
+          const { callWS } = card.hass;
+          card.hass = { ...card.hass, callWS: (msg) => msg.type === 'call_service' ? Promise.reject(new Error('Unknown action')) : callWS(msg) };
+        });
+        await page.locator('.head [data-tab=lights]').click();
+        await page.locator('.head [data-tab=media]').click();
+        const library = page.locator('lr-music-browser');
+        await library.locator('.tile').first().waitFor({ timeout: 2000 });
+        assert.deepEqual(await library.locator('.bar nav button').allTextContents(), ['Playlists', 'Albums', 'Artists']);
+        assert.equal(await library.locator('.bar [aria-pressed=true]').textContent(), 'Playlists');
+        assert.equal(await library.locator('.tile').count(), 3);
+      },
+    },
+    {
+      name: 'a speaker on the Media tab takes over the music, and the record stays in place through updates', scenario: 'media',
+      async check(page) {
+        const picked = () => page.locator('.speakers .on').textContent();
+        assert.deepEqual(await page.locator('.speakers button').allTextContents(), ['Lounge', 'Study', 'TV'], 'the names in the profile');
+        assert.equal(await picked(), 'Lounge');
+        const kept = await page.evaluate(() => {
+          const { card, root } = window.testCard();
+          const id = 'media_player.demo_lounge_audio';
+          const state = card.hass.states[id]!;
+          const record = root.querySelector('.dk-disc');
+          card.hass = { ...card.hass, states: { ...card.hass.states, [id]: { ...state, attributes: { ...state.attributes, volume_level: 0.7, media_title: 'Next Song' } } } };
+          return [record === root.querySelector('.dk-disc'), window.testElement(root, '.deck .pl-n', HTMLElement).textContent, window.testElement(root, '.deck .pl-t', HTMLElement).textContent];
+        });
+        assert.deepEqual(kept, [true, '70%', 'Next Song']);
+        await page.locator('.speakers button', { hasText: 'Study' }).click({ timeout: 2000 });
+        assert.deepEqual(await page.evaluate(() => window.calls), ['music_assistant.transfer_queue {"entity_id":"media_player.demo_speaker_2","source_player":"media_player.demo_lounge_audio","auto_play":true}']);
+        await page.evaluate(() => {
+          const { card } = window.testCard();
+          const { states } = card.hass;
+          const from = 'media_player.demo_lounge_audio';
+          const to = 'media_player.demo_speaker_2';
+          card.hass = { ...card.hass, states: { ...states, [from]: { ...states[from]!, state: 'idle' }, [to]: { ...states[to]!, state: 'playing' } } };
+        });
+        assert.equal(await picked(), 'Study');
+      },
+    },
+    {
+      name: 'on a narrow screen the library is one row, and Movie night comes first while a film plays', scenario: 'media-plex',
+      async check(page) {
+        const tops = () => page.evaluate(() => ['.music', '.film'].map((part) => window.testElement(window.testCard().root, part, HTMLElement).getBoundingClientRect().top));
+        const [music, film] = await tops();
+        assert.ok(Math.abs(music! - film!) < 1, 'side by side');
+        await page.setViewportSize({ width: 475, height: 718 });
+        await page.locator('lr-music-browser[shelf]').waitFor({ timeout: 2000 });
+        const [below, first] = await tops();
+        assert.ok(first! < below!);
+        await page.evaluate(() => {
+          const { card } = window.testCard();
+          card.hass = { ...card.hass, states: { ...card.hass.states, 'media_player.demo_plex': { state: 'idle', attributes: {} } } };
+        });
+        const [top, after] = await tops();
+        assert.ok(top! < after!);
       },
     },
     {
