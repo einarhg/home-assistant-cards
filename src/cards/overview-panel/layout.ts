@@ -1,8 +1,7 @@
-import { panelLinks, panelStyles } from '../../shared/panels.ts';
 import { styles } from './styles.ts';
 
-export const PAGE = `<style>${styles}${panelStyles}</style><div class="bg"></div><div class="shade"></div>
-  <div class="wrap">${panelLinks("overview")}<div id="s-alert"></div><div class="head" id="s-head"></div>
+export const PAGE = `<style>${styles}</style><div class="bg"></div><div class="shade"></div>
+  <div class="wrap"><div id="s-alert"></div><div class="head" id="s-head"></div>
   <div class="card" id="s-actions"></div>
   <div class="cols">
   <div class="col"><div class="card" id="s-climate"></div><div class="card" id="s-rooms"></div>

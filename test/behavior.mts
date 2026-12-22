@@ -294,7 +294,6 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
         await page.setViewportSize({width:360,height:740});
         assert.deepEqual(await page.locator('#s-actions button').allTextContents(), ['Goodnight','All off','Open downstairs door']);
         assert.ok((await page.locator('#s-actions').boundingBox())!.y < (await page.locator('#s-rooms').boundingBox())!.y);
-        assert.equal(await page.locator('[data-panel-link=map]').getAttribute('href'), '/demo-home/map');
       },
     },
     {

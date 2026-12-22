@@ -2,23 +2,10 @@
 # No entities at all.
 
 ## HTML
-<style>[styles.css.txt 64f0c1b2]</style>
+<style>[styles.css.txt 3239e481]</style>
 <div class="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="wrap">
-<div class="panel-links" role="navigation" aria-label="Panels">
-<a data-panel-link="map" href="/demo-home/map" aria-label="Home Map" title="Home Map">
-<ha-icon icon="mdi:floor-plan"></ha-icon><span>Home Map</span></a>
-<a data-panel-link="overview" href="/demo-home/overview" aria-label="Overview" title="Overview" aria-current="page">
-<ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>Overview</span></a>
-<a data-panel-link="lights" href="/demo-home/lights" aria-label="Lights" title="Lights">
-<ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights</span></a>
-<a data-panel-link="climate" href="/demo-home/climate" aria-label="Climate" title="Climate">
-<ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></a>
-<a data-panel-link="media" href="/demo-home/music" aria-label="Media" title="Media">
-<ha-icon icon="mdi:play-circle-outline"></ha-icon><span>Media</span></a>
-<a data-panel-link="wall" href="/demo-home/wall" aria-label="Wall" title="Wall">
-<ha-icon icon="mdi:tablet-dashboard"></ha-icon><span>Wall</span></a></div>
 <div id="s-alert"></div>
 <div class="head" id="s-head">
 <div>

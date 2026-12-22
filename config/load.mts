@@ -56,9 +56,7 @@ export function compileHome({ home, devices, rooms, plan, layers }: ProfileInput
   check(roomsConfig(rooms), 'rooms');
   check(planConfig(plan), 'floorplan');
   const known = (key: string) => Object.hasOwn(rooms, key);
-  for (const key of ['wallPaths', 'panelPaths'] as const) {
-    for (const path of Object.values(home[key] ?? {})) check(isDashboardPath(path), key);
-  }
+  for (const path of Object.values(home.wallPaths ?? {})) check(isDashboardPath(path), 'wallPaths');
   check(known(home.mainRoom), 'mainRoom');
   check(!home.outside || known(home.outside), 'outside');
   new Intl.DateTimeFormat('en', { timeZone: home.time_zone });

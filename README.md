@@ -157,7 +157,7 @@ For consistent light controls, include the same fixtures in the plan and room gr
 
 - **Home Map** turns off mapped fixtures that report being on, with **All off** as well as from a room.
 - **Lights** turns off groups and extra lights in `roomOrder`.
-- **Overview** counts individual lights and runs your configured scripts.
+- **Overview** counts the plan's lamps and runs your configured scripts.
 
 ## Deployment
 

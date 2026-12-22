@@ -48,10 +48,7 @@ Dictionaries such as room IDs and labels accept custom keys.
   Each room in this order needs a light. `history` references room IDs, so replacing the
   sensor in one place also changes the chart. `split` lists light names to leave ungrouped.
   `actions` contains the single-tap script buttons for Overview.
-  `panelPaths` sets the navigation links across the dashboards. Use the keys `map`, `overview`, `lights`, `climate`,
-  `media` and `wall` with dashboard paths such as `/demo-home/lights`. Omit unused links
-  or override the set on Home Map using its `panel_paths` card option.
-  Optional `plex` sets the Media page player when the first configured TV is playing Plex.
+  Optional `plex` sets the player on the map's Media tab when the first configured TV is playing Plex.
   `scenes`, `hvac_modes` and `cleanup_area` customize the wall panel. Home Map also lists
   matching `scenes` first for each room, followed by the remaining scenes in entity ID order.
   `vacuum_path` is the link to the robot page.

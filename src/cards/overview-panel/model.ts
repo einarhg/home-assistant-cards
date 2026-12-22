@@ -1,18 +1,12 @@
 import type { HassRegistry, HassStates } from '../../shared/ha.ts';
 import { lowBattery } from '../../shared/health.ts';
+import { fixtureState } from '../../shared/lights.ts';
+import { PLAN_ROOMS } from '../../shared/plan-rooms.ts';
 // Reads what the overview shows from HA. Plain data in, plain data out: no HTML here.
 
-/** Single lights that are on (light groups, which list their members, don't count). */
-export function lightsOn(hass: HassStates | undefined) {
-  let n = 0;
-  for (const id in hass?.states)
-    if (id.indexOf('light.') === 0) {
-      const s = hass?.states?.[id];
-    if (!s) continue;
-      if (s.state === 'on' && !(s.attributes && Array.isArray(s.attributes.entity_id))) n++;
-    }
-  return n;
-}
+/** Lamps on the floor plan that are on, counted as the Home Map counts them. */
+export const lightsOn = (hass: HassStates | undefined) =>
+  PLAN_ROOMS.flatMap((room) => room.fixtures).filter((fixture) => fixtureState(hass, fixture).on).length;
 
 /**
  * Counts for "Home health": lights, switches and automations on, updates that HA can install,

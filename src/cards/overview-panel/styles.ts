@@ -1,6 +1,6 @@
 import {
   actionButtonCss, animationsCss, barCss, cardCss, chipsCss, headerCss, labelCss, listCss, pageCss, pillCss, portraitUnitCss, primaryButtonCss,
-  roundButtonCss, selectCss, smokeCss, textCss, toastCss, toneCss, u,
+  roundButtonCss, selectCss, SKY, smokeCss, textCss, toastCss, toneCss, u,
 } from '../../shared/styles.ts';
 import { laundryCss, laundryGrid, laundryLayout } from '../../shared/laundry/styles.ts';
 import { playerCss } from '../../shared/music.ts';
@@ -143,4 +143,10 @@ export const styles =
       .wrap .head .chip{font-size:13px;padding:6px 10px}
     }
     @container(max-width:540px){.wrap .dials{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .wrap{container-type:inline-size}
+    .wrap .card{border-radius:22px;border:1px solid #d2e8ff24;background:linear-gradient(140deg,#c2dcff10,transparent 75%),#0b1830a8;box-shadow:0 10px 28px #030a1c24}
+    .wrap .head .h1{letter-spacing:-.045em;font-weight:450}
+    .wrap .head .h2{font-size:clamp(13px,1.4vw,18px);color:#ccddf5}
+    .wrap .head .chip{min-height:44px;font-size:clamp(13px,1.25vw,17px)}
+    .wrap button:focus-visible{outline:2px solid ${SKY};outline-offset:2px}
   `;

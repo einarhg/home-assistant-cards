@@ -15,14 +15,6 @@
     "bed"
   ],
   "vacuum_path": "/cleaning/robot",
-  "panelPaths": {
-    "map": "/demo-home/map",
-    "overview": "/demo-home/overview",
-    "lights": "/demo-home/lights",
-    "climate": "/demo-home/climate",
-    "media": "/demo-home/music",
-    "wall": "/demo-home/wall"
-  },
   "actions": [
     {
       "name": "Goodnight",
