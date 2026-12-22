@@ -130,7 +130,7 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
   }
 
   disconnectedCallback() {
-    this.targets.cancel();
+    this.targets.flush();
     this.resetGestures();
     clearInterval(this._timer);
     this.history.cancel();

@@ -28,6 +28,7 @@ class VacuumPanel extends BaseCard<VacuumConfig, VacuumHass> {
   confirm: ConfirmTap;
   _mapSrc: string | undefined;
   private pendingMap: HTMLImageElement | undefined;
+  private zoomed: HTMLElement | undefined;
 
   vacuumControl = new VacuumControl(this);
 
@@ -98,6 +99,7 @@ class VacuumPanel extends BaseCard<VacuumConfig, VacuumHass> {
       img.addEventListener('error', () => {
         if (img.parentElement) img.parentElement.innerHTML = view.NO_MAP;
       });
+    if (this.zoomed) this._zoom(); // the redraw took the open map away
   }
 
   /** A new map picture doesn't redraw the page: it is loaded first, then swapped in without a flicker. */
@@ -112,7 +114,7 @@ class VacuumPanel extends BaseCard<VacuumConfig, VacuumHass> {
       this._mapSrc = '';
       const map = this.shadowRoot.querySelector('.map');
       if (map) map.innerHTML = view.NO_MAP;
-      this.shadowRoot.querySelector('.zoom')?.remove();
+      this._closeZoom();
       return;
     }
     if (this.pendingMap?.getAttribute('src') === url) return;
@@ -127,6 +129,7 @@ class VacuumPanel extends BaseCard<VacuumConfig, VacuumHass> {
       this.pendingMap = undefined;
       img.src = url;
       this._mapSrc = url;
+      if (this.zoomed) this._zoom();
     };
     next.onerror = () => {
       if (this.pendingMap === next) this.pendingMap = undefined;
@@ -136,6 +139,7 @@ class VacuumPanel extends BaseCard<VacuumConfig, VacuumHass> {
 
   disconnectedCallback() {
     this.pendingMap = undefined;
+    this._closeZoom();
   }
 
   connectedCallback() {
@@ -210,15 +214,24 @@ class VacuumPanel extends BaseCard<VacuumConfig, VacuumHass> {
     return hass?.hassUrl && pic.charAt(0) === '/' ? hass.hassUrl(pic) : pic;
   }
 
-  /** Full-screen map; a tap anywhere closes it. */
+  /** Full-screen map, open until a tap anywhere closes it. Called again to show the latest picture. */
   _zoom() {
-    const url = this._mapUrl();
-    if (!url) return;
-    const box = document.createElement('div');
-    box.className = 'zoom';
-    box.innerHTML = `<img src="${esc(url)}" alt="Map">`;
-    box.addEventListener('click', () => box.remove());
-    this.shadowRoot.appendChild(box);
+    const url = this._mapSrc;
+    if (!url) return this._closeZoom();
+    if (!this.zoomed) {
+      this.zoomed = document.createElement('div');
+      this.zoomed.className = 'zoom';
+      this.zoomed.innerHTML = `<img src="${esc(url)}" alt="Map">`;
+      this.zoomed.addEventListener('click', () => this._closeZoom());
+    }
+    const img = this.zoomed.querySelector('img')!;
+    if (img.getAttribute('src') !== url) img.src = url;
+    if (!this.zoomed.isConnected) this.shadowRoot.append(this.zoomed);
+  }
+
+  _closeZoom() {
+    this.zoomed?.remove();
+    this.zoomed = undefined;
   }
 }
 

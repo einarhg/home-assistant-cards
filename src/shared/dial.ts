@@ -84,6 +84,7 @@ interface ThermostatHost {
 interface PendingTarget {
   value: number;
   sent: boolean;
+  send(): void;
   timer?: ReturnType<typeof setTimeout>;
 }
 
@@ -96,9 +97,15 @@ export class ThermostatTargets {
     this.pending = new Map();
   }
 
+  /** The card shows other thermostats now: drops taps not sent yet. */
   cancel() {
     for (const item of this.pending.values()) clearTimeout(item.timer);
     this.pending.clear();
+  }
+
+  /** The card leaves the page: sends taps still waiting for more, so a target it showed isn't lost. */
+  flush() {
+    for (const item of this.pending.values()) if (!item.sent) item.send();
   }
 
   attrs(id: string) {
@@ -127,9 +134,8 @@ export class ThermostatTargets {
 
   set(id: string, value: number, delay = 0) {
     clearTimeout(this.pending.get(id)?.timer);
-    const item: PendingTarget = { value, sent: false };
-    this.pending.set(id, item);
     const send = async () => {
+      clearTimeout(item.timer);
       item.sent = true;
       item.timer = setTimeout(() => {
         this.pending.delete(id);
@@ -142,6 +148,8 @@ export class ThermostatTargets {
         if (this.card.isConnected) this.card.redraw();
       }
     };
+    const item: PendingTarget = { value, sent: false, send };
+    this.pending.set(id, item);
     if (delay) item.timer = setTimeout(send, delay);
     else send();
     this.card.redraw();

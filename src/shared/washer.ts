@@ -1,5 +1,5 @@
 import { profile } from './profile.ts';
-import { isMissing, numberOf, stateObj, stateOf } from './ha.ts';
+import { attrOf, isMissing, numberOf, stateObj, stateOf } from './ha.ts';
 import type { HassStates } from './ha.ts';
 import { cap } from './text.ts';
 import { clamp } from './num.ts';
@@ -79,7 +79,7 @@ export const opCode = (hass: States, id?: string) =>
 
 /**
  * What the washer is doing. `ids` names its entities: op, power, powerSwitch, finished, progress.
- * progress is 0–100 (the sensor may report a fraction while running).
+ * progress is 0–100 (a sensor without a % unit may report a fraction while running).
  */
 export function readWasher(hass: States, ids: WasherStateIds) {
   const raw = stateOf(hass, ids.op);
@@ -91,6 +91,7 @@ export function readWasher(hass: States, ids: WasherStateIds) {
   const finished = op === 'finished' || stateOf(hass, ids.finished) === 'on';
   const waiting = op === 'delayedstart' || op === 'actionrequired';
   const p = numberOf(hass, ids.progress);
+  const fraction = p != null && p <= 1 && run && attrOf(hass, ids.progress, 'unit_of_measurement') !== '%';
   return {
     op,
     off,
@@ -99,7 +100,7 @@ export function readWasher(hass: States, ids: WasherStateIds) {
     error,
     finished,
     waiting,
-    progress: p == null ? 0 : clamp(p <= 1 && run ? 100 * p : p, 0, 100),
+    progress: p == null ? 0 : clamp(fraction ? 100 * p : p, 0, 100),
     status: error
       ? 'Error'
       : finished

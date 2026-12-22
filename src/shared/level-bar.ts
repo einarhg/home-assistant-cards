@@ -96,9 +96,6 @@ const fraction = (el: LevelBounds, clientX: number) => {
   return r.width > 0 ? Math.max(0, Math.min(1, (clientX - r.left) / r.width)) : 0;
 };
 
-/** The level (0–100) at `clientX` on the bar `el`. */
-export const levelAt = (el: Element, clientX: number) => Math.round(fraction(el, clientX) * 100);
-
 /**
  * Drags the bar `bar` from the pointer event `ev` (a press, or a move that turned into a drag) until it is
  * let go. The value runs from `lo` to `hi` in `step`s along the bar (0–100 by default). The bar shows where

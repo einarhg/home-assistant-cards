@@ -1,6 +1,6 @@
 // Puts the cards into Home Assistant:
-//   0. checks that what goes out is what is on GitHub: no uncommitted changes to the source, and the
-//      branch neither behind nor ahead of its upstream (git fetch first); then builds and tests the cards,
+//   0. checks that what goes out is main as it is on GitHub: no uncommitted changes to the source, and
+//      no commit more or less than origin/main (git fetch first); then builds and tests the cards,
 //   1. installs and verifies all shared chunks, repairing partial files,
 //   2. installs and verifies all card entry points,
 //   3. points dashboard resources at the new ?v= addresses (HA's WebSocket API),
@@ -9,7 +9,7 @@
 //
 //   npm run deploy                     deploy every changed card (the cards share code, so always all)
 //   npm run deploy -- --dry-run        say what would change, change nothing (git problems are only warnings)
-//   npm run deploy -- --force          deploy even with uncommitted or unpushed changes (e.g. trying something out)
+//   npm run deploy -- --force          deploy even with other code than main's (e.g. trying something out)
 //
 // Settings come from the environment:
 //   HA_TOKEN   a long-lived access token (HA: your profile > Security). Never put it in a file in git.
@@ -59,29 +59,29 @@ const fail = (msg: string): never => {
 
 const git = (...a: string[]) => execFileSync('git', a, { encoding: 'utf8' }).replace(/\s+$/, ''); // keep leading spaces: git status puts the state there
 
+const MAIN = 'origin/main';
+
 /**
- * What stops a deploy: uncommitted changes to what goes into the cards, or a branch that is behind its
- * upstream (it would put back older code that another session deployed) or ahead of it (code that is
- * not on GitHub yet). Returns the problems as sentences; none means it is safe.
+ * What stops a deploy: uncommitted changes to what goes into the cards, or a commit that is behind GitHub's
+ * main (it would put back older code that another session deployed) or ahead of it (code that is not on
+ * main yet), whatever branch is checked out. Returns the problems as sentences; none means it is safe.
  */
 export function gitProblems() {
-  const out = [];
+  const out: string[] = [];
   const dirty = git('status', '--porcelain', '--', 'src', 'test', 'config', 'deploy.mts', 'deploy-*.mts', 'build.mts', 'package.json', 'package-lock.json', 'tsconfig.*.json');
   if (dirty) out.push(`uncommitted changes: ${dirty.split('\n').map((l) => l.slice(3)).join(', ')}: commit them first`);
-  let upstream = '';
   try {
-    upstream = git('rev-parse', '--abbrev-ref', '@{upstream}');
+    git('fetch', '--quiet', 'origin');
   } catch {
-    return [...out, 'this branch has no upstream on GitHub: push it first'];
+    out.push(`can't fetch ${MAIN}: checked against the last fetched copy`);
   }
   try {
-    git('fetch', '--quiet');
+    const [behind, ahead] = git('rev-list', '--left-right', '--count', `${MAIN}...HEAD`).split(/\s+/).map(Number);
+    if (behind) out.push(`${behind} commit(s) behind ${MAIN}: git pull origin main first, or this deploy puts back older code`);
+    if (ahead) out.push(`${ahead} commit(s) not on ${MAIN}: push or merge them to main first`);
   } catch {
-    out.push(`can't fetch ${upstream}: checked against the last fetched copy`);
+    out.push(`no ${MAIN} to compare with: deploy from a clone of the GitHub repository`);
   }
-  const [behind, ahead] = git('rev-list', '--left-right', '--count', `${upstream}...HEAD`).split(/\s+/).map(Number);
-  if (behind) out.push(`${behind} commit(s) behind ${upstream}: git pull first, or this deploy puts back older code`);
-  if (ahead) out.push(`${ahead} commit(s) not pushed to ${upstream}: git push first`);
   return out;
 }
 

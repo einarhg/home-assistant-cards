@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULTS } from '../../src/cards/floorplan-panel/config.ts';
-import { CELL, GRID, clearSky, lampReach, lightGrid, paintLight, skyLight, sunlight } from '../../src/cards/floorplan-panel/lightmap.ts';
+import { CELL, GRID, clearSky, lampReach, lightGrid, paintLight, segments, skyLight, sunlight } from '../../src/cards/floorplan-panel/lightmap.ts';
 
 const rooms = DEFAULTS.rooms;
 const g = lightGrid(rooms);
@@ -31,6 +31,13 @@ test('the grid is worked out once per rooms list, and every room has floor', () 
   assert.equal(lightGrid(rooms), g);
   for (const r of rooms) assert.ok(g.room.some((n) => n === idx(r.id)), `${r.id} has no cells`);
   assert.ok(g.room.some((n) => n === -1), 'cells outside the flat belong to no room');
+});
+
+test('wall paths may separate coordinates with commas, as the profile check allows', () => {
+  const walls = segments('M0 10H50V-20', 5);
+  assert.equal(walls.length, 2);
+  assert.deepEqual(segments('M0,10 H50 V-20', 5), walls);
+  assert.deepEqual(segments('M 0, 10H50V-20', 5), walls);
 });
 
 test('moonlight from the west does not leak through the kitchen window past the wall below it', () => {

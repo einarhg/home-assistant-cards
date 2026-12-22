@@ -410,6 +410,7 @@ class MusicLibrary extends HTMLElement {
       const keep = (ev: Event) => ev.stopPropagation();
       ['keyup', 'keypress'].forEach((type) => input.addEventListener(type, keep));
       input.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape') return; // closes the library
         ev.stopPropagation();
         if (ev.key === 'Enter') {
           clearTimeout(this._qt);

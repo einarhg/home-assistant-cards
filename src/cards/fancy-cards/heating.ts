@@ -71,6 +71,9 @@ class Heating extends BaseCard<HeatingConfig, Home> {
   }
   metric: Metric = 'temp';
   selected = 0;
+  /** The hour picked on the chart's slider, 0 (24 hours ago) to 22; null at its right end, for now. */
+  private picked: number | null = null;
+  private sliding = false;
   targets = new ThermostatTargets(this);
   request = new HistoryRequest();
   history?: HistoryResult;
@@ -78,6 +81,8 @@ class Heating extends BaseCard<HeatingConfig, Home> {
   override setConfig(config?: Partial<HeatingConfig> | null) {
     this.request.cancel();
     this.targets.cancel();
+    this.picked = null;
+    this.sliding = false;
     this.selected = 0;
     this.metric = 'temp';
     delete this.history;
@@ -88,7 +93,8 @@ class Heating extends BaseCard<HeatingConfig, Home> {
     this.load();
   }
   disconnectedCallback() {
-    this.targets.cancel();
+    this.targets.flush();
+    this.sliding = false;
     clearInterval(this.timer);
     this.request.cancel();
   }
@@ -97,6 +103,7 @@ class Heating extends BaseCard<HeatingConfig, Home> {
     const index = this.config.rooms.findIndex((room) => room.climate === climate);
     if (index < 0) return;
     this.selected = index;
+    this.picked = null;
     this.redraw();
   }
   load() {
@@ -112,6 +119,10 @@ class Heating extends BaseCard<HeatingConfig, Home> {
     super.update(h);
     if (initial) this.load();
   }
+  /** The slider keeps its element while a finger is on it. */
+  override shouldUpdate() {
+    return !this.sliding;
+  }
   override signature(h: Home | undefined) {
     return this.sigOf(h, this.config.rooms.flatMap(r => [r.climate, r.temp, r.humidity, r.valve]));
   }
@@ -121,6 +132,7 @@ class Heating extends BaseCard<HeatingConfig, Home> {
       if (this.hasAttribute('embedded') || room?.climate === data.entity) openMoreInfo(this, data.entity);
       else {
         this.selected = Number(data.index);
+        this.picked = null;
         this.redraw();
         this.scrollTo({ top: 0, behavior: 'smooth' }); // on a phone the room is above the list
         this.dispatchEvent(new CustomEvent('room-picked', { detail: data.entity }));
@@ -129,8 +141,17 @@ class Heating extends BaseCard<HeatingConfig, Home> {
     if (room && data.a === 'target') this.targets.step(room.climate, Number(data.step));
     if (data.a === 'metric') {
       this.metric = data.metric as Metric;
+      this.picked = null;
       this.redraw();
     }
+  }
+  /** The big number and what it is: the reading now, or the average of the hour picked on the chart. */
+  private reading(r: Room, values: (number | null)[]) {
+    const m = this.metric;
+    const format = (v?: number | null) => v == null ? '—' : m === 'temp' ? oneDecimal(v) + '°' : Math.round(v) + '%';
+    if (this.picked == null || !this.history || !values.length) return [format(numberOf(this.hass, r[m])), metrics[m] + ' now'] as const;
+    const time = new Date(this.history.start + this.picked * hour).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    return [format(values[this.picked]), time + ' · Hourly average'] as const;
   }
   private detail(r: Room) {
     const m = this.metric;
@@ -140,12 +161,12 @@ class Heating extends BaseCard<HeatingConfig, Home> {
     const values = history && !history.err && r[m] ? hourly(history, r[m]) : [];
     const numbers = values.filter((v): v is number => v != null);
     const format = (v: number) => m === 'temp' ? oneDecimal(v) + '°' : Math.round(v) + '%';
-    const current = numberOf(this.hass, r[m]);
+    const [value, label] = this.reading(r, numbers.length ? values : []);
     return `<section class="detail">
       <header><h2>${esc(r.name)}</h2>${set == null ? '' : `<div class="target"><button data-a="target" data-step="-1" aria-label="Lower target">−</button>Target ${set}°<button data-a="target" data-step="1" aria-label="Raise target">+</button></div>`}</header>
-      <div class="reading"><strong>${current == null ? '—' : format(current)}</strong><span>${metrics[m]} now</span></div>
+      <div class="reading"><strong>${value}</strong><span>${label}</span></div>
       ${numbers.length ? `<div class="chart">${plot(values, m === 'temp' ? set : null, m === 'valve')}
-        <input type="range" min="0" max="23" value="23" aria-label="Inspect hourly averages"></div>
+        <input type="range" min="0" max="23" value="${this.picked ?? 23}" aria-label="Inspect hourly averages"></div>
         <footer><span>24 hours ago</span><span>Low ${format(Math.min(...numbers))} · High ${format(Math.max(...numbers))}</span><span>Now</span></footer>` : `<small>${history ? 'No history available' : 'Loading…'}</small>`}
     </section>`;
   }
@@ -158,13 +179,22 @@ class Heating extends BaseCard<HeatingConfig, Home> {
     const id = room?.[this.metric];
     if (!slider || !history || !id) return;
     const values = hourly(history, id);
+    const describe = () => {
+      const [value, label] = this.reading(room, values);
+      root.querySelector('.reading strong')!.textContent = value;
+      root.querySelector('.reading span')!.textContent = label;
+      slider.setAttribute('aria-valuetext', `${value} ${label}`);
+    };
+    if (this.picked != null) describe();
     slider.addEventListener('input', () => {
-      const i = slider.valueAsNumber;
-      const value = values[i];
-      const time = new Date(history.start + i * hour).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-      root.querySelector('.reading strong')!.textContent = value == null ? '—' : this.metric === 'temp' ? oneDecimal(value)+'°' : Math.round(value)+'%';
-      root.querySelector('.reading span')!.textContent = time + ' · Hourly average';
-      slider.setAttribute('aria-valuetext', root.querySelector('.reading')!.textContent ?? '');
+      this.picked = slider.valueAsNumber < 23 ? slider.valueAsNumber : null;
+      describe();
+    });
+    slider.addEventListener('pointerdown', () => { this.sliding = true; });
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) slider.addEventListener(type, () => {
+      this.sliding = false;
+      // Catch up with updates that came meanwhile, once the browser is done with the slider.
+      setTimeout(() => { if (this._sig === null && this.isConnected) this.redraw(); });
     });
   }
 

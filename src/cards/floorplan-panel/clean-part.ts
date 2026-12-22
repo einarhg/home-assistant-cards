@@ -8,7 +8,7 @@ import { Pending } from '../../shared/pending.ts';
 import { ROBOT, batteryRing, cleanMode, readPart, readRobot, robotSvg } from '../../shared/robot.ts';
 import type { Robot, VacuumConfig } from '../../shared/robot.ts';
 import { esc } from '../../shared/text.ts';
-import { vacuumBusy } from '../../shared/vacuum.ts';
+import { isReturning, vacuumBusy } from '../../shared/vacuum.ts';
 import type { HomeMap } from './card.ts';
 import type { MapRoom } from './config.ts';
 import { inPolygon } from './geometry.ts';
@@ -60,7 +60,8 @@ export class CleanPart {
   private get busy() {
     const { hass, config: c } = this.card;
     const vac = stateOf(hass, c.vacuum);
-    return vac === 'paused' || vac === 'returning' || vacuumBusy(vac, stateOf(hass, c.vacuum_status));
+    const status = stateOf(hass, c.vacuum_status);
+    return vac === 'paused' || isReturning(vac, status) || vacuumBusy(vac, status);
   }
 
   private get preparing() {
@@ -219,7 +220,7 @@ export class CleanPart {
     const start = !names.length || everywhere ? 'Clean everywhere' : this.picked.size === 1 ? `Clean ${rooms.toLowerCase()}` : `Clean ${names.length} rooms`;
     const buttons = robot.cleaning ? button('pause', 'Pause', 'pause') + home
       : robot.paused ? button('resume', 'Resume', 'play', true) + home
-        : robot.vac === 'returning' ? `<button class="pb" disabled>${icon('home-import-outline')}On its way home</button>`
+        : robot.returning ? `<button class="pb" disabled>${icon('home-import-outline')}On its way home</button>`
           : preparing ? home
             : button('go', start, 'play', true) + (robot.docked ? '' : home);
     const waiting = !busy && !preparing;

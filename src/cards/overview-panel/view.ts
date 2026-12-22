@@ -20,7 +20,7 @@ import { playerHtml } from '../../shared/music.ts';
 import { oneDecimal } from '../../shared/num.ts';
 import { u } from '../../shared/styles.ts';
 import { cap, esc } from '../../shared/text.ts';
-import { readVacuum, robotBody } from '../../shared/vacuum.ts';
+import { cleanedWords, readVacuum, robotBody } from '../../shared/vacuum.ts';
 import { opCode, secondsLeft, timeLeft } from '../../shared/washer.ts';
 import { weatherIcon, weatherName } from '../../shared/weather.ts';
 
@@ -100,12 +100,9 @@ export function actionsSection(hass: States, c: OverviewConfig) {
 export function vacuumSection(hass: States, c: OverviewConfig, busy: string) {
   const v = readVacuum(hass, c.vacuum, c.vacuum_status);
   const battery = numberOf(hass, c.vacuum_battery);
-  const area = numberOf(hass, c.vacuum_area);
-  const time = numberOf(hass, c.vacuum_time);
   const line = [];
   if (battery != null) line.push(Math.round(battery) + '% battery');
-  if (v.cleaning && area != null) line.push((area / 100).toFixed(1) + ' m²');
-  if (v.cleaning && time != null) line.push(Math.max(1, Math.round(time / 60)) + ' min');
+  if (v.cleaning) line.push(...cleanedWords(hass, c.vacuum_area, c.vacuum_time));
   return `<div class="ttl"><span><ha-icon icon="mdi:robot-vacuum"></ha-icon>Robot vacuum</span><button class="pill sm" data-a="nav" data-p="${esc(c.vacuum_path)}">Open</button></div> <div class="vac"><svg class="bot ${v.cleaning ? 'on' : ''}" viewBox="0 0 64 64" data-a="info" data-e="${esc(c.vacuum)}"><circle cx="32" cy="34" r="30" fill="${v.color}" opacity="${v.cleaning ? '.3' : '.14'}"/>${robotBody(v.color)}</svg> <div class="vt" data-a="info" data-e="${esc(c.vacuum)}"><div class="big" style="color:${v.color}">${esc(busy || v.text)}</div><div class="sub">${esc(line.join(' · '))}</div></div> <button class="pb ${v.cleaning ? '' : 'go'}" data-a="vgo"><ha-icon icon="${v.cleaning ? 'mdi:home-import-outline' : 'mdi:play'}"></ha-icon>${v.cleaning ? 'Stop &amp; go home' : 'Start cleanup'}</button></div>`;
 }
 

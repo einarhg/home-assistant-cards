@@ -2,6 +2,7 @@ node_modules/
 dist/
 test/out/
 *.new
+debug.log
 
 # Old copies from before the project setup: kept on disk, not in git.
 backup/

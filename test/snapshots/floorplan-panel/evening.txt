@@ -479,7 +479,7 @@
 [2] data-room=8 "Balcony-2.3° · 43%"
   tap 1: button class "rchip sel"; html 22e06e35
 [3] data-more=vacuum.demo_robot_robot_cleaner "Returning"
-  tap 1: html e864fdfe
+  tap 1: html e9b70fc6
 [4] data-pl=info "Paused · Living RoomPlay That Funky MusicWild Cherry · Wild Cherry"
   tap 1: more-info media_player.demo_lounge_audio; html 45c1776b
 [5] data-more=weather.demo_forecast_home "-2°Clear nightWind 1 m/s N · 77% humidity"

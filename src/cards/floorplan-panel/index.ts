@@ -23,7 +23,6 @@
 //   plan.ts              the floor plan drawing: furniture, walls, windows, doors
 //   lightmap.ts          light on the floor from lamps, sun and moon, through doorways and windows
 //   geometry.ts          the drawn part of the plan, points in polygons
-//   light.ts             a light fixture's state and colour
 //   vacuum.ts            the robot's position on the plan, its job in words
 //   moon.ts              where the moon is
 //   actions.ts           routing map taps and holds

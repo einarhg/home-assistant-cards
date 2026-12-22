@@ -101,6 +101,7 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
 
   override setConfig(config?: Partial<MapConfig> | null) {
     this._built = false;
+    this.sheet.targets.cancel();
     this.resetData();
     if (this.music.isOpen) this.music.open(false);
     this.music.pending = null;
@@ -141,6 +142,7 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     this.tabs.disconnect();
     if (this._resizer) this._resizer.disconnect();
     clearInterval(this._clockTimer);
+    this.sheet.targets.flush();
     this.resetData();
     clearInterval(this.header.timer ?? undefined);
     clearInterval(this.side.progressTimer ?? undefined);
@@ -148,7 +150,6 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
   }
 
   resetData() {
-    this.sheet.targets.cancel();
     clearTimeout(this.sheet.releaseTimer);
     this.sheet.dragging = false;
     this.feed.close();

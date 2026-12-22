@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { connect } from '../../deploy-connection.mts';
 import { publishFiles } from '../../deploy-files.mts';
+import { gitProblems } from '../../deploy.mts';
 
 test('deployment repairs partial chunks, verifies before publishing and retries safely', async t => {
   const dir = mkdtempSync(join(tmpdir(), 'card-deploy-'));
@@ -37,6 +39,45 @@ test('deployment repairs partial chunks, verifies before publishing and retries 
   assert.deepEqual(await run(), []);
   assert.deepEqual(urls.slice(-2), [chunk.url, entry.url]);
   assert.deepEqual(readdirSync(join(www, 'chunks')), ['shared.js']);
+});
+
+test('only the main branch as it is on GitHub may be deployed', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'card-git-'));
+  const home = process.cwd();
+  t.after(() => {
+    process.chdir(home);
+    rmSync(dir, { recursive: true, force: true });
+  });
+  const git = (...args: string[]) => execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', ...args], { stdio: 'pipe' });
+  const commit = () => git('commit', '--quiet', '--allow-empty', '-m', 'change');
+  process.chdir(dir);
+  git('init', '--quiet', '--bare', '-b', 'main', 'github');
+  git('clone', '--quiet', 'github', 'work');
+  process.chdir('work');
+  git('checkout', '--quiet', '-B', 'main');
+  assert.match(gitProblems().join(), /no origin\/main/);
+  commit();
+  git('push', '--quiet', '-u', 'origin', 'main');
+  assert.deepEqual(gitProblems(), []);
+
+  // A pushed branch in step with its own copy on GitHub, while main moved on.
+  git('checkout', '--quiet', '-b', 'old');
+  git('push', '--quiet', '-u', 'origin', 'old');
+  assert.deepEqual(gitProblems(), [], 'the same commit as main');
+  git('checkout', '--quiet', 'main');
+  commit();
+  assert.match(gitProblems().join(), /1 commit\(s\) not on origin\/main/);
+  git('push', '--quiet');
+  git('checkout', '--quiet', 'old');
+  assert.match(gitProblems().join(), /1 commit\(s\) behind origin\/main/);
+  commit();
+  git('push', '--quiet');
+  assert.equal(gitProblems().length, 2);
+
+  git('checkout', '--quiet', 'main');
+  mkdirSync('src');
+  writeFileSync('src/new.ts', '');
+  assert.match(gitProblems().join(), /uncommitted changes: src/);
 });
 
 function socket() {

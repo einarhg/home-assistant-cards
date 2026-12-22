@@ -1,7 +1,7 @@
 // The robot vacuum (Xiaomi Robot Vacuum 5 Pro, xiaomi_miot): its entities, whether it is
 // cleaning, and the little robot drawing used by the cards.
 
-import { attrOf, isMissing, stateOf } from './ha.ts';
+import { attrOf, isMissing, numberOf, stateOf } from './ha.ts';
 import type { HassStates, ServiceData, ServiceTarget } from './ha.ts';
 import { humanize } from './text.ts';
 import { ALERT_RED, BLUE, GREEN, VIOLET } from './colors.ts';
@@ -44,6 +44,13 @@ export const vacuumBusy = (vac: string, status: string) =>
 
 export const isCleaning = (hass: HassStates | undefined, vacuumId?: string, statusId?: string) =>
   vacuumBusy(stateOf(hass, vacuumId), stateOf(hass, statusId));
+
+/**
+ * Whether the robot is driving to the dock. The status knows first: the vacuum itself can say "docked" before the
+ * robot gets there, and "returning" for a minute after it did.
+ */
+export const isReturning = (vac: string, status: string) =>
+  /go ?charg|recharg|back|return/i.test(status) || (vac === 'returning' && !/charg/i.test(status));
 
 const commands = {
   go: ['start', 'Starting…'],
@@ -119,12 +126,30 @@ export class VacuumControl {
   }
 }
 
+/** The cleaning time sensor in minutes, whatever unit it reports. */
+const minutesOf = (hass: HassStates | undefined, id?: string) => {
+  const t = numberOf(hass, id);
+  if (t == null) return null;
+  const unit = String(attrOf(hass, id, 'unit_of_measurement') || 's').toLowerCase();
+  return unit.startsWith('min') ? t : unit.startsWith('h') ? t * 60 : t / 60;
+};
+
+/** This clean's (or the last one's) area and time as words, without the ones not reported. `factor` makes the area m². */
+export function cleanedWords(hass: HassStates | undefined, areaId?: string, timeId?: string, factor = VACUUM.area_factor ?? 1) {
+  const area = numberOf(hass, areaId);
+  const minutes = minutesOf(hass, timeId);
+  const out: string[] = [];
+  if (area != null && area > 0) out.push((area * factor).toFixed(1) + ' m²');
+  if (minutes != null && minutes > 0) out.push(Math.max(1, Math.round(minutes)) + ' min');
+  return out;
+}
+
 /** The robot's state for a small status line: cleaning, heading home, its colour, and its status as words. */
 export function readVacuum(hass: HassStates | undefined, vacuumId?: string, statusId?: string) {
   const vac = stateOf(hass, vacuumId);
   const status = stateOf(hass, statusId);
   const cleaning = isCleaning(hass, vacuumId, statusId);
-  const returning = vac === 'returning' || /back|return/i.test(String(status));
+  const returning = isReturning(vac, status);
   return {
     vac,
     cleaning,

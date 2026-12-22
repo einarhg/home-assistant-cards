@@ -11,7 +11,8 @@ export class SheetPart {
   dragging: boolean;
   targets: ThermostatTargets;
   releaseTimer: ReturnType<typeof setTimeout> | undefined;
-  lastBody = new WeakMap<HTMLElement, string>();
+  /** The HTML last put in the head and the body. */
+  private last = new WeakMap<HTMLElement, string>();
   private previousRoom: number | null = null;
 
   constructor(card: HomeMap) {
@@ -33,14 +34,14 @@ export class SheetPart {
     sheet.inert = index == null;
     if (index == null) {
       const old = sr.getElementById('sh-body');
-      if (old) { this.lastBody.delete(old); old.replaceChildren(); }
+      if (old) { this.last.delete(old); old.replaceChildren(); }
       return;
     }
     const room = card.config.rooms[index];
     if (!room) return;
     const washer = card.model.washerText();
     const heading = sr.getElementById('sh-head');
-    if (heading) heading.innerHTML = sheetHeadHtml(room, index, { lights: card.side.roomLights(index), temp: card.model.roomTemp(room), washer, occupied: card.model.occupancy(room) === 'occupied' });
+    if (heading) this.put(heading, sheetHeadHtml(room, index, { lights: card.side.roomLights(index), temp: card.model.roomTemp(room), washer, occupied: card.model.occupancy(room) === 'occupied' }));
     const body = sheetBodyHtml(card.hass, card.config, room, index, {
       fixtureState: (f) => card.model.fixtureState(f),
       heating: card.model.heating(room),
@@ -52,12 +53,18 @@ export class SheetPart {
     if (!bodyEl) return;
     const scroll = changed ? 0 : bodyEl.scrollTop;
     const expanded = !changed && bodyEl.querySelector('details')?.open;
-    if (this.lastBody.get(bodyEl) === body) return;
-    this.lastBody.set(bodyEl, body);
-    bodyEl.innerHTML = body;
+    if (!this.put(bodyEl, body)) return;
     const more = bodyEl.querySelector('details');
     if (more && expanded) more.open = true;
     bodyEl.scrollTop = scroll;
+  }
+
+  /** Redraws `el` only when its HTML changed, so a button isn't replaced under a finger. Whether it was. */
+  private put(el: HTMLElement, html: string) {
+    if (this.last.get(el) === html) return false;
+    this.last.set(el, html);
+    el.innerHTML = html;
+    return true;
   }
 
   /** A data-act button in the sheet. */
@@ -116,7 +123,7 @@ export class SheetPart {
     dragBrightness(bar, ev, card, card.model.lightTarget(x.f), {
       finish: (pct) => {
         const body = card.shadowRoot.getElementById('sh-body');
-        if (body) this.lastBody.delete(body);
+        if (body) this.last.delete(body);
         this.releaseTimer = setTimeout(() => {
           this.dragging = false;
           card.refresh();

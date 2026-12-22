@@ -88,10 +88,6 @@ export function wireActions(card: HomeMap) {
       const open = pos != null ? Number(pos) > 50 : stateOf(card.hass, id) === 'open';
       card.report(card.call('cover', open ? 'close_cover' : 'open_cover', { entity_id: id }), open ? 'Closing curtain' : 'Opening curtain');
     },
-    toggle(_el, id) {
-      const name = attrOf(card.hass, id, 'friendly_name') || id;
-      card.report(card.call('switch', 'toggle', { entity_id: id }), `${name} ${stateOf(card.hass, id) === 'on' ? 'off' : 'on'}`);
-    },
     room(_el, index) {
       const room = card.config.rooms[Number(index)];
       if (!room) return;

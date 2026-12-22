@@ -37,6 +37,7 @@ export class Laundry {
         this.waitingPick = null;
       }
       if (!this._pickNotOffered(ev, el)) this._onChange(el);
+      this.disarm();
     });
   }
 
@@ -67,6 +68,7 @@ export class Laundry {
 
   action(d: DOMStringMap) {
     const c = this.host.config;
+    if (d.a !== 'wabort') this.disarm();
     switch (d.a) {
       case 'emptied':
         this.host.report(this.host.call('input_boolean', 'turn_off', { entity_id: c.laundry }), 'Marked as emptied');
@@ -86,8 +88,9 @@ export class Laundry {
     }
   }
 
-  /** Another button was used: a first tap on Abort no longer counts. */
+  /** Another control was used: a first tap on Abort no longer counts. */
   disarm() {
+    if (!this.confirm.armed) return;
     this.confirm.clear();
     this.refresh();
   }

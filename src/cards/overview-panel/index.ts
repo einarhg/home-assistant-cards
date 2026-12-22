@@ -73,6 +73,7 @@ export class OverviewPanel extends SectionCard<OverviewConfig, OverviewHass> {
   override setConfig(config?: OverviewOverrides | null) {
     this.sigs = {};
     this.library?.close();
+    this.targets.cancel();
     this._resetData();
     super.setConfig({ ...config, washer: { ...DEFAULTS.washer, ...config?.washer } });
   }
@@ -106,12 +107,12 @@ export class OverviewPanel extends SectionCard<OverviewConfig, OverviewHass> {
     clearInterval(this._clockTimer);
     clearInterval(this._musicTimer);
     clearInterval(this._historyTimer);
+    this.targets.flush();
     this._resetData();
     this.library?.close();
   }
 
   _resetData() {
-    this.targets.cancel();
     this.dragging = false;
     this.sigs.climate = null;
     this.feed.close();
@@ -210,6 +211,7 @@ export class OverviewPanel extends SectionCard<OverviewConfig, OverviewHass> {
 
   override onAction(d: DOMStringMap) {
     const c = this.config;
+    if (d.a !== 'wabort') this.laundry.disarm();
     switch (d.a) {
       case 'info':
         if (d.e) openMoreInfo(this, d.e);
@@ -222,12 +224,10 @@ export class OverviewPanel extends SectionCard<OverviewConfig, OverviewHass> {
         this.report(this.call('lock', 'lock', { entity_id: c.lock }), 'Locking…');
         break;
       case 'unlock':
-        this.laundry.disarm();
         if (lockAction(stateOf(this.hass, c.lock)) !== 'unlock') return;
         this.report(this.call('lock', 'unlock', { entity_id: c.lock }), 'Unlocking…');
         break;
       case 'script':
-        this.laundry.disarm();
         this.report(this.call('script', 'turn_on', { entity_id: d.e }), (d.n || 'Done') + ' ✓');
         break;
       case 'tstep':

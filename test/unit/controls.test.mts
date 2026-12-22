@@ -7,7 +7,9 @@ import { profile } from '../../src/shared/profile.ts';
 import { roomReadings } from '../../src/shared/house.ts';
 import { dragBrightness } from '../../src/shared/level-bar.ts';
 import { bindHold } from '../../src/shared/hold.ts';
-import { VacuumControl, isCleaning, readVacuum, statusWords } from '../../src/shared/vacuum.ts';
+import { VacuumControl, cleanedWords, isCleaning, readVacuum, statusWords } from '../../src/shared/vacuum.ts';
+import { ROBOT, readRobot } from '../../src/shared/robot.ts';
+import { readWasher } from '../../src/shared/washer.ts';
 
 test('the robot says what it is doing in the same words on every screen', () => {
   const robot = { state: 'cleaning', attributes: { 'vacuum.sweep_mop_type': 3 } };
@@ -18,6 +20,40 @@ test('the robot says what it is doing in the same words on every screen', () => 
   assert.equal(statusWords(hass, 'robot', 'charged'), 'Charged');
   assert.equal(readVacuum(hass, 'robot', 'status').text, 'Vacuuming + mopping');
   assert.equal(readVacuum({ states: { robot } }, 'robot', 'status').text, 'Cleaning');
+});
+
+test('the robot is on the dock only once it is there, whatever its two sensors say first', () => {
+  const c = { ...ROBOT, vacuum: 'robot', status: 'status', battery: 'battery', charging: 'charging', area: 'none', time: 'none' };
+  const read = (vac: string, status: string) => {
+    const { docked, returning, charging } = readRobot({ states: { robot: { state: vac }, status: { state: status }, battery: { state: '60' }, charging: { state: 'not charging' } } }, c);
+    return [docked, returning, charging];
+  };
+  const [driving, there] = [[false, true, false], [true, false, true]];
+  // Pairs the robot reported on 21 and 22 December 2026.
+  for (const vac of ['cleaning', 'returning', 'docked']) {
+    assert.deepEqual(read(vac, 'go charging'), driving, vac);
+    assert.deepEqual(read(vac, 'multitaskrecharge'), driving, vac);
+  }
+  assert.deepEqual(read('idle', 'gochargebuildingmap'), driving);
+  assert.deepEqual(read('returning', 'charging'), there);
+  assert.deepEqual(read('docked', 'charged'), there);
+  assert.deepEqual(read('docked', 'breakcharging'), there);
+  assert.deepEqual(read('returning', 'unknown'), driving);
+});
+
+test('area and time cleaned read the same on every card', () => {
+  const states = { area: { state: '1830' }, time: { state: '760', attributes: { unit_of_measurement: 'seconds' } }, minutes: { state: '12', attributes: { unit_of_measurement: 'min' } }, none: { state: '0' } };
+  assert.deepEqual(cleanedWords({ states }, 'area', 'time', 0.01), ['18.3 m²', '13 min']);
+  assert.deepEqual(cleanedWords({ states }, 'area', 'minutes', 1), ['1830.0 m²', '12 min']);
+  assert.deepEqual(cleanedWords({ states }, 'none', 'missing'), []);
+});
+
+test('a wash at 1 % is not shown as done, and a sensor of fractions still works', () => {
+  const progress = (state: string, unit?: string) =>
+    readWasher({ states: { op: { state: 'run' }, progress: { state, attributes: unit ? { unit_of_measurement: unit } : {} } } }, { op: 'op', progress: 'progress' }).progress;
+  assert.equal(progress('1', '%'), 1);
+  assert.equal(progress('0.8'), 80);
+  assert.equal(progress('42', '%'), 42);
 });
 
 function setup(t: TestContext) {
@@ -88,6 +124,22 @@ test('cancelling a thermostat configuration retires both delayed sends and expir
     { entity_id: 'b', temperature: 20.9 },
   ]);
   assert.equal(targets.get('b'), 20.9);
+});
+
+test('a card leaving the page sends the taps still waiting, once', (t) => {
+  const { card, calls, tick } = setup(t);
+  const targets = new ThermostatTargets(card);
+  targets.set('b', 22);
+  targets.step('a', 1);
+  targets.step('a', 1);
+  targets.flush();
+  targets.flush();
+  tick(1000);
+  assert.deepEqual(calls.map(([, , data]) => data), [
+    { entity_id: 'b', temperature: 22 },
+    { entity_id: 'a', temperature: 21 },
+  ]);
+  assert.equal(targets.get('a'), 21);
 });
 
 test('dial and buttons respect the thermostat range and step', () => {

@@ -4,7 +4,7 @@
 import { navigate, openMoreInfo, stateOf } from '../../shared/ha.ts';
 import { MAP_PAGE } from '../../shared/house.ts';
 import { esc } from '../../shared/text.ts';
-import { VACUUM, VacuumControl, readVacuum, robotBody } from '../../shared/vacuum.ts';
+import { VACUUM, VacuumControl, cleanedWords, readVacuum, robotBody } from '../../shared/vacuum.ts';
 import { FancyCard } from './base.ts';
 
 class VacuumCard extends FancyCard<typeof VacuumCard.defaults> {
@@ -41,14 +41,7 @@ class VacuumCard extends FancyCard<typeof VacuumCard.defaults> {
     const v = readVacuum(hass, c.vacuum, c.status);
     const pct = parseFloat(stateOf(hass, c.battery));
     const battery = Number.isFinite(pct) ? Math.round(pct) : null;
-    const area = parseFloat(stateOf(hass, c.area));
-    const time = parseFloat(stateOf(hass, c.time));
-    const hasArea = Number.isFinite(area);
-    const hasTime = Number.isFinite(time);
-    const progress =
-      v.cleaning && (hasArea || hasTime)
-        ? `${hasArea ? (area / 100).toFixed(1) + ' m²' : ''}${hasArea && hasTime ? ' · ' : ''}${hasTime ? Math.max(1, Math.round(time / 60)) + ' min' : ''}`
-        : '';
+    const progress = v.cleaning ? cleanedWords(hass, c.area, c.time, c.area_factor).join(' · ') : '';
     const color = v.color;
     this.shadowRoot.innerHTML = `<style>
           :host{display:block}*{box-sizing:border-box}ha-icon{--mdc-icon-size:20px}

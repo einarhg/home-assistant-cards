@@ -150,8 +150,8 @@ Unfolded screens (600–939 CSS pixels wide, at least 560 high and at most 1.5 t
 keep the fixture buttons on the plan. Landscape puts the controls beside it when at least
 750 pixels are available. Portrait keeps the header visible while the plan and controls scroll together.
 Tall screens rotate the plan. Short and near-square screens keep it horizontal.
-Lock and unlock the front door from the Entry room or the door on the plan. Transitional, offline and jammed
-locks open details or show status only.
+Lock the front door from the Entry room. To unlock it, tap the lock on the plan, or **More** in the Entry room, and
+use Home Assistant's own dialog.
 
 For consistent light controls, include the same fixtures in the plan and room groups.
 
@@ -177,7 +177,8 @@ in your private profile’s `deploy.json`. Environment variables take precedence
 | `npm run deploy -- --dry-run` | Build and preview changes without publishing. |
 | `npm run deploy` | Check Git status, run the full suite, verify served files and update existing resource URLs. |
 
-Commit and push to `main` before deploying. The script rejects bundled demos.
+Commit and push to `main` before deploying: the script refuses anything but GitHub's `main`. It also rejects
+bundled demos.
 `-- --force` bypasses only Git checks. Deployment removes obsolete chunks.
 Keep the cards directory dedicated to this project and never edit deployed files by hand.
 

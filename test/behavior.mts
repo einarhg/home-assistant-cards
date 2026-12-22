@@ -47,6 +47,14 @@ function fitsPanel(scenario: string): Behavior {
   };
 }
 
+/** Changes one entity's state; `key` is the card setting that names it. */
+const setState = (page: Page, key: string, state: string) => page.evaluate(({ key, state }) => {
+  const { card, config } = window.testCard();
+  const h = card.hass;
+  const id = String(config[key]);
+  card.hass = { ...h, states: { ...h.states, [id]: { ...h.states[id], state } } };
+}, { key, state });
+
 export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   'vacuum-panel': [{
     name: 'late vacuum pictures cannot replace a newer image or restore a missing map', scenario: 'cleaning',
@@ -93,6 +101,75 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
       });
       assert.match(await page.locator('.side .st').first().textContent({timeout:1500}) ?? '', /87%/);
     },
+  }, {
+    name: 'the enlarged map stays open through updates and shows the latest picture until it is tapped', scenario: 'cleaning',
+    async check(page) {
+      await page.locator('.map').click({ timeout: 2000 });
+      await page.evaluate(() => {
+        const { card, config } = window.testCard();
+        const h = card.hass;
+        card.hass = { ...h, states: { ...h.states, [String(config.area)]: { state: '1900' },
+          [String(config.map)]: { state: 'idle', attributes: { entity_picture: '/api/image_proxy/newer' } } } };
+      });
+      assert.match(await page.locator('.side .sub').first().textContent() ?? '', /19\.0 m²/);
+      assert.match(await page.locator('.zoom img').getAttribute('src', { timeout: 2000 }) ?? '', /newer$/);
+      await page.locator('.zoom').click({ timeout: 2000 });
+      await setState(page, 'area', '1950');
+      assert.equal(await page.locator('.zoom').count(), 0);
+    },
+  }, {
+    name: 'a message stays when what it reports redraws the page', scenario: 'docked',
+    async check(page) {
+      await page.locator('[data-a=locate]').click({ timeout: 2000 });
+      await page.locator('.toast.on').waitFor({ timeout: 1000 });
+      await setState(page, 'battery', '97');
+      assert.match(await page.locator('.bat text').first().textContent() ?? '', /97/);
+      assert.equal(await page.locator('.toast.on').textContent(), 'Robot is saying hello');
+      await page.locator('.toast.on').waitFor({ state: 'detached', timeout: 4000 });
+      await page.evaluate(() => { window.testCard().card.hass.callService = () => Promise.reject(new Error('refused')); });
+      await page.locator('[data-a=opt]:not(.on)').first().click({ timeout: 2000 });
+      await page.waitForFunction(() => window.testCard().root.querySelector('.toast.on')?.textContent === 'Command failed', undefined, { timeout: 1000 });
+    },
+  }],
+  'fancy-cards': [{
+    name: 'a target just tapped is still sent when the card leaves the page', scenario: 'heating',
+    async check(page) {
+      await page.locator('[data-a=target][data-step="1"]').click({ timeout: 2000 });
+      await page.evaluate(() => window.testCard().card.remove());
+      await page.waitForTimeout(500);
+      const calls = await page.evaluate(() => window.calls);
+      assert.equal(calls.length, 1);
+      assert.match(calls[0]!, /^climate\.set_temperature /);
+    },
+  }, {
+    name: 'the hour picked on the heating chart survives updates, also while the slider is held', scenario: 'heating',
+    async check(page) {
+      const slider = page.locator('.chart input');
+      const label = page.locator('.reading span');
+      const update = (current: number) => page.evaluate((current) => {
+        const { card, config } = window.testCard();
+        const id = (config.rooms as { climate: string }[])[0]!.climate;
+        const h = card.hass;
+        card.hass = { ...h, states: { ...h.states, [id]: { ...h.states[id]!, attributes: { ...h.states[id]!.attributes, current_temperature: current, temperature: current } } } };
+      }, current);
+      const box = (await slider.boundingBox())!;
+      await page.mouse.move(box.x + box.width * .25, box.y + box.height / 2);
+      await page.mouse.down();
+      const element = await slider.elementHandle();
+      await update(19);
+      assert.ok(await element!.evaluate((el) => el.isConnected), 'the slider is not replaced under the finger');
+      await page.mouse.move(box.x + box.width * .5, box.y + box.height / 2);
+      const [hour, text] = [await slider.inputValue(), await label.textContent()];
+      assert.match(text ?? '', /Hourly average/);
+      await page.mouse.up();
+      await page.locator('.target', { hasText: '19°' }).waitFor({ timeout: 1000 }); // the update that waited
+      await update(18);
+      await page.locator('.target', { hasText: '18°' }).waitFor({ timeout: 1000 });
+      assert.deepEqual([await slider.inputValue(), await label.textContent()], [hour, text]);
+      await slider.press('End');
+      assert.equal(await label.textContent(), 'Temperature now');
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+    },
   }],
   'living-room-panel': [...['home-now', 'home-busy', 'lights', 'movie', 'music-playing', 'music-stop', 'music-plex'].map(fitsPanel), {
     name: 'media switches between Plex and music without interrupting either', scenario: 'music-playing',
@@ -124,6 +201,16 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
       });
       await page.waitForTimeout(500);
       assert.deepEqual(await page.evaluate(() => window.calls), []);
+    },
+  }, {
+    name: 'a target just tapped is still sent when the panel goes to another page', scenario: 'home-now',
+    async check(page) {
+      await page.locator('[data-act=plus]').click({ timeout: 2000 });
+      await page.evaluate(() => window.testCard().card.remove());
+      await page.waitForTimeout(500);
+      const calls = await page.evaluate(() => window.calls);
+      assert.equal(calls.length, 1);
+      assert.match(calls[0]!, /^climate\.set_temperature /);
     },
   }, {
     name: 'the bulb switches the light, and dragging anywhere else on its tile dims it', scenario: 'home-busy',
@@ -310,6 +397,35 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
         const calls = await page.evaluate(() => window.calls.filter(x => x.startsWith('select.')));
         assert.equal(calls.length,1);
         assert.match(calls[0]!, /gc20/);
+      },
+    },
+    {
+      name: 'any other button disarms the washer’s Abort', scenario: 'washer-ready',
+      async check(page) {
+        const abort = page.locator('[data-a=wabort]');
+        const start = page.locator('[data-a=wbtn]').first();
+        await abort.click({ timeout: 2000 });
+        assert.ok(await page.locator('[data-a=wabort].arm').isVisible());
+        await start.click({ timeout: 2000 });
+        assert.equal(await page.locator('[data-a=wabort].arm').count(), 0);
+        await abort.click({ timeout: 2000 });
+        await page.locator('select[data-sel$=spin_speed]').selectOption('rpm400');
+        await abort.click({ timeout: 2000 });
+        const pressed = () => page.evaluate(() => window.calls.filter((call) => call.startsWith('button.press')));
+        assert.equal((await pressed()).length, 1, 'only Start');
+        await abort.click({ timeout: 2000 });
+        assert.equal((await pressed()).length, 2, 'two taps in a row still abort');
+      },
+    },
+    {
+      name: 'Escape closes the music library, also from its search box', scenario: 'now',
+      async check(page) {
+        await page.locator('[data-pl=lib]').first().click({ timeout: 2000 });
+        const library = page.locator('lr-music-browser');
+        await library.locator('[data-t=search]').click({ timeout: 2000 });
+        await library.locator('#q').fill('jazz');
+        await page.keyboard.press('Escape');
+        await library.waitFor({ state: 'detached', timeout: 1000 });
       },
     },
     {
@@ -705,6 +821,20 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
       },
     },
     {
+      name: 'an update in the middle of a press does not lose the tap on a room’s power button', scenario: 'room-living',
+      async check(page) {
+        await page.locator('.room-power').hover(); // once the sheet has stopped sliding in
+        await page.mouse.down();
+        await page.evaluate(() => {
+          const { card } = window.testCard();
+          const h = card.hass;
+          card.hass = { ...h, states: { ...h.states, 'sun.sun': { state: 'above_horizon', attributes: { elevation: 30, azimuth: 180 } } } };
+        });
+        await page.mouse.up();
+        assert.equal(await page.evaluate(() => window.calls.length), 1);
+      },
+    },
+    {
       name: 'the room replaces the rail with one-tap cleaning, preferred scenes and more', scenario: 'now',
       async check(page) {
         const idle = page.locator('#rc-mu:visible,#rc-wx:visible,#rc-vac:visible');
@@ -754,7 +884,10 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
         assert.deepEqual(await page.locator('.cl-go button').allTextContents(), ['Pause', 'Send home']);
         await page.locator('#rc0').click();
         assert.equal(await page.locator('.rchip.pick').count(), 2, 'no new picks while it cleans');
-        await robot('docked', 'charging');
+        await robot('docked', 'gochargebuildingmap'); // the vacuum says so before it is there
+        assert.deepEqual(await page.locator('.cl-go button').allTextContents(), ['On its way home']);
+        assert.ok(!(await page.locator('.cl-top').textContent())!.includes('On the dock'));
+        await robot('returning', 'charging'); // and later than the status
         assert.equal(await go.textContent(), 'Clean everywhere');
         await page.evaluate(() => { window.calls = []; });
         await go.click();

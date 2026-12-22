@@ -30,7 +30,7 @@ class ClimateCard extends FancyCard<typeof ClimateCard.defaults> {
   }
 
   disconnectedCallback() {
-    this.targets.cancel();
+    this.targets.flush();
     this.dragging = false;
   }
 

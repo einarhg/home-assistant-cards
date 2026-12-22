@@ -45,11 +45,11 @@ interface Sun { sx: number; sy: number; el: number; k: number }
 type HeapEntry = [length: number, cell: number];
 
 /** Axis-aligned segments of an SVG path of M, H and V commands, each end grown by `grow`. */
-function segments(d: string, grow: number) {
+export function segments(d: string, grow: number) {
   const out: Segment[] = [];
   let x = 0;
   let y = 0;
-  d.replace(/([MHV])\s*(-?[\d.]+)(?:\s+(-?[\d.]+))?/g, (m, c, a, b) => {
+  d.replace(/([MHV])\s*(-?[\d.]+)(?:[\s,]+(-?[\d.]+))?/g, (m, c, a, b) => {
     if (c === 'M') {
       x = +a;
       y = +b;

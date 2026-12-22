@@ -15,8 +15,8 @@
 //   quietUpdate()          runs on HA updates that didn't change the signature
 //   getCardSize()
 //
-// Redrawing is cheap but resets the page (scroll inside elements, open overlays), so cards
-// redraw only when their signature changes, not on every HA update.
+// Redrawing is cheap but resets the page (scroll inside elements, open overlays; not a toast), so
+// cards redraw only when their signature changes, not on every HA update.
 
 import { bindPressFeedback } from './press.ts';
 import { callService, stateObj } from './ha.ts';
@@ -172,9 +172,13 @@ export abstract class BaseCard<C extends object, H extends CardHass = CardHass> 
   }
 
   _draw() {
+    const toast = this.shadowRoot.querySelector('.toast.on');
     // Full pages can return a body, self-contained views render into the root directly.
     const body = this.render();
     if (body !== undefined) this.shadowRoot.innerHTML = `<style>${(this.constructor as typeof SectionCard).styles}${toastCss}</style>${body}<div class="toast"></div>`;
+    // A message that shows stays its two seconds: what it reports often causes the redraw.
+    const fresh = this.shadowRoot.querySelector('.toast');
+    if (toast && fresh !== toast) fresh?.replaceWith(toast);
     this.afterRender();
   }
 }
