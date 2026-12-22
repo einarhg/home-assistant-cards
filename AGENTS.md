@@ -1,22 +1,114 @@
-# Notes for coding agents
+# Rules for changing this project
 
-Read `README.md` first: the workflow, the cards and their resource IDs, tests and deploying. These are
-the rules on top of it.
+These cards are meant to work in any home. What is special about one home is a setting, never code. Keeping that true,
+and keeping the code in good order through every change, matters more than being done quickly.
 
-- Work in this clone, on `main` unless told otherwise; commit and push to GitHub. End commit messages
-  with the `Co-Authored-By` line your tool asks for.
-- Never edit the deployed `www/cards` directory; deploy with `npm run deploy` (it needs the `HA_TOKEN` user environment
-  variable). Without the token: copy `dist/chunks/*` to its `chunks` folder and every `dist/<card>.js`
-  there, and change the resource addresses through HA's API (e.g. the Home Assistant MCP tools). Nothing deploys on push.
-- After a deploy, check the dashboard in a browser: the new `?v=` script loads, the card draws, no new
-  console errors.
-- Keep element names (`custom:<tag>`) and `www` file names: dashboards and resources refer to them.
-- Shared code wins over a card's own near-copy: use `src/shared/` even when the card did something
-  slightly differently, and tell the user what changed (from the snapshot diff).
-- Read every snapshot change in `git diff` before `npm run test:update`; each must be intended.
-- No tokens or passwords in cards, the repo or test fixtures. Fixtures use fictional device IDs and city-level
-  coordinates (Reykjavik, lat 64.1, lon -21.9), fake picture tokens (`?token=test`) and local image
-  paths (no LAN addresses).
-- Change HA (dashboards, resources) through its API, never by editing `.storage`. Keep a copy of a
-  dashboard's config before changing it.
-- No screenshot comparisons: the snapshot tests are the check.
+[README.md](README.md) says what the project is. Read what fits the work before you start:
+
+| You are about to | Read |
+|---|---|
+| Change code | [docs/architecture.md](docs/architecture.md): where code goes, what exists already, what is out of place today |
+| Do anything about a device, or meet one the cards don't know | [docs/devices.md](docs/devices.md) |
+| Change settings, rooms or the floor plan | [config/README.md](config/README.md) |
+| Change what a card does | [docs/cards.md](docs/cards.md) |
+| Test or deploy | [docs/development.md](docs/development.md) |
+| Work towards "any home, set up by an LLM" | [docs/any-home-plan.md](docs/any-home-plan.md). It is a proposal. Start a phase only when the owner asks for it |
+
+## 1. Decide where it belongs
+
+Before writing anything, ask these in order. The first yes decides.
+
+1. **Would it make sense in a home with other rooms and other brands?** Then it is a *component*: general code in
+   `src/`, named after what it does. Whatever differs between homes is a setting.
+2. **Is it how one brand or integration behaves?** Status words, program codes, units, odd attributes. Then it belongs
+   in that brand's *device module*.
+3. **Is it only true in this home?** Rooms, names, entity IDs, positions, levels, which buttons there are. Then it is a
+   *setting* in the home's profile. Never in code, comments, tests or docs.
+
+Most requests are a mix. Take them apart:
+
+| Asked for | Component | Device module | Setting |
+|---|---|---|---|
+| "Add a button for the garage door" | Any script can be a button | – | Which script, its name and icon |
+| "Tell me when the dishwasher is done" | A notice for a finished appliance | How this dishwasher says it is finished | Which dishwasher, in which room |
+| "Dim the lava lamp during films" | A level for each group of lamps | – | The group and its level |
+| "The robot says Stationworking" | – | What the word means | – |
+
+- **Build the general version, then set up this home with it.** Say in one line what became general and what became a
+  setting.
+- **No code asks which home it is in.** Never test for a room, a name, a brand or an entity ID in a component. If a
+  setting is missing, add it: optional, and existing homes look the same without it.
+- **Don't build for needs nobody has.** A new setting needs two real values: the one asked for, and one another home
+  would plausibly use. Otherwise keep it fixed.
+- **If a request can't be met without breaking a rule here, say so,** and offer the version that keeps it. The owner
+  decides.
+
+## 2. Offer a module for a device the project doesn't know
+
+When a home has a device or brand without support, say so and offer to build a module, without being asked. Say what
+works now, what is missing and what you would build. [docs/devices.md](docs/devices.md) has the steps and an example.
+Don't work around it in a card or the profile, and don't leave the device out silently.
+
+## 3. Keep the structure
+
+- **Imports go one way.** A card uses `src/shared/` and its own folder, never another card. Shared code never knows a
+  card.
+- **Settings are handed in.** Only a card's `config.ts` reads the profile. Everything else gets what it needs from its
+  caller.
+- **Every fact and every piece of logic exists once.** Look in `src/shared/` before writing a helper. Shared code wins
+  over a card's own near-copy, even when the card did something slightly differently. Tell the owner what changed, from
+  the snapshot diff.
+- **One name for each thing,** the same in the profile, the code and the docs. It says what the thing is for, not which
+  room, brand or home it was first made for.
+- **One job for each file.** When a file passes about 400 lines, or describing it takes an "and", split it before you
+  add to it.
+- **The [known exceptions](docs/architecture.md#known-exceptions) only get fewer.** Never add one, and don't build on
+  one. If your change touches one, fix it first. If that is far bigger than the request, leave it as it is and tell the
+  owner.
+- **Moving and changing are separate commits.** Moving or renaming code leaves every snapshot as it was.
+- **Take out what you replace,** in the same change: the old setting, branch, style, test and text.
+- **Keep element names (`custom:<tag>`) and `www` file names.** Dashboards and resources refer to them.
+
+## 4. Finish the change
+
+A change is done when all of this is true:
+
+- It sits where [rule 1](#1-decide-where-it-belongs) puts it, and the owner knows what became general.
+- Without the device or setting, its part of the screen is hidden and everything else works.
+- `npm test` passes, and there is a test for what is new.
+- You have read every changed snapshot in `git diff` before `npm run test:update`, and each change is intended.
+- The docs say what is true now, in the same commit:
+
+| You changed | Update |
+|---|---|
+| A setting | `src/shared/profile-schema.ts`, the checks in `config/load.mts`, `config/example/`, `test/unit/profile.test.mts`, [config/README.md](config/README.md) |
+| What a card shows or does | A scenario in `test/fixtures/`, [docs/cards.md](docs/cards.md) |
+| Support for a device or brand | Its recorded states in a fixture, the table in [docs/devices.md](docs/devices.md) |
+| Where code lives, or a known exception | [docs/architecture.md](docs/architecture.md) |
+| What the cards need in Home Assistant: a helper, script, automation or dashboard setting | [The table in config/README.md](config/README.md#what-lives-in-home-assistant-only) |
+| A step of the plan | Its status in [docs/any-home-plan.md](docs/any-home-plan.md) |
+
+Each fact has one place in the docs too. Link to it instead of repeating it.
+
+## 5. Keep the home private
+
+The repository is public.
+
+- Nothing from `config/local/`, from the live Home Assistant or from a conversation about the home goes into it: not in
+  code, comments, tests, docs or commit messages.
+- No tokens or passwords in cards, the repository or fixtures. Fixtures use made-up device IDs and names, a city's
+  coordinates (Reykjavik, lat 64.1, lon -21.9), fake picture tokens (`?token=test`) and local image paths, never
+  addresses on a home network.
+
+## 6. Commit, deploy, and touch Home Assistant
+
+- Work in this clone, on `main` unless told otherwise. Commit and push to GitHub. End commit messages with the
+  `Co-Authored-By` line your tool asks for. Other sessions may be working in the same clone, so add only your own files.
+- Never edit the deployed `www/cards` folder. Deploy with `npm run deploy`, which needs the `HA_TOKEN` user environment
+  variable. Nothing deploys on push. Without the token: copy `dist/chunks/*` to its `chunks` folder and every
+  `dist/<card>.js` there, and change the resource addresses through Home Assistant's API, for example with ha-mcp.
+- After a deployment, check the dashboard in a browser: the new `?v=` script loads, the card draws, and the console has
+  no new errors.
+- Change dashboards and resources through Home Assistant's API, never by editing `.storage`. Keep a copy of a
+  dashboard's configuration before you change it.
+- No screenshot comparisons. The snapshot tests are the check.
