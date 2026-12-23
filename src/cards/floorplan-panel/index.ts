@@ -17,7 +17,7 @@
 //   overlay-part.ts        what can lie over the plan, one thing at a time
 //   sheet-part.ts          the room sheet and its buttons
 //   music-part.ts          which speaker it controls, and the player's taps
-//   popup-part.ts          appliances and vacuum popups
+//   popup-part.ts          a robot's settings, dock and upkeep
 //   plan-view.ts         the plan as HTML: the drawing, names, light buttons
 //   labels.ts            what a room's name says, and its colour
 //   room-tiles.ts        a tile for each room over the plan, and how what is on the plan flies there and back

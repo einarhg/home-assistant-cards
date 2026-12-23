@@ -1,5 +1,5 @@
 # floorplan-panel / laundry
-# Laundry popup (standalone) from the washer on the map, washer done.
+# The washer on the map opens Chores, with the washer and its controls. It is done, and the laundry waits.
 
 ## HTML
 <style></style>
@@ -16,20 +16,20 @@
 <div class="s1" id="sum1">Front door open, -2° outside (+1 more).</div>
 <div class="s2" id="sum2" style="animation: 0.7s ease 0s 1 normal none running sfade;">11 lights on</div></div>
 <nav class="panels" aria-label="Screens">
-<button data-tab="home" aria-current="page">
+<button data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
 <button data-tab="lights">
 <ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights</span></button>
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
-<button data-tab="chores">
+<button data-tab="chores" aria-current="page">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
 <div class="chips">
 <button class="chip al warn" id="alc" aria-haspopup="dialog" aria-label="Warnings and Home health" data-alert="" style="">
 <ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n">2</b></button></div></div>
 <div class="main">
 <div class="stage" id="stage">
-<div class="plan" id="plan" style="width: 938px; height: 703.5px;">
+<div class="plan run" id="plan" style="width: 938px; height: 703.5px;">
 <svg class="map" viewBox="0 0 1280 960" preserveAspectRatio="xMidYMid meet">
 <defs>
 <clipPath id="cl-open">
@@ -67,7 +67,7 @@
 <polygon class="floor" id="fl-5" data-room="5" points="620,390 900,390 900,780 620,780"></polygon>
 <polygon class="floor" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
 <polygon class="floor" id="fl-7" data-room="7" points="40,40 290,40 290,260 40,260"></polygon>
-<polygon class="floor" id="fl-8" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
+<polygon class="floor no" id="fl-8" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
 <g class="glow" clip-path="url(#cl-floor)">
 <image class="lm" id="lm0" x="0.5" y="0.5" width="1280" height="960" preserveAspectRatio="none" opacity="0"></image>
 <image class="lm" id="lm1" x="0.5" y="0.5" width="1280" height="960" preserveAspectRatio="none" opacity="1" href="data:image/png 5799dc62"></image></g>
@@ -301,31 +301,31 @@
 <circle class="sn" cx="892" cy="811" r="2.0" style="animation-delay:-4.65s;animation-duration:6.00s"></circle>
 <path class="rn" d="M892 811l-2 11" style="animation-delay:-1.55s;animation-duration:1.00s"></path></g></g></svg>
 <div class="over" id="over">
-<div class="rchip" id="rc0" data-room="0" style="left:14.453%;top:77.292%">
+<div class="rchip" id="rc0" data-room="0" style="left:14.453%;top:77.292%" aria-pressed="false">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Kitchen</div>
 <div class="v" id="rv0" style="color: rgb(255, 174, 89);">23.5° · 33%</div></div>
-<div class="rchip occ" id="rc1" data-room="1" style="left:37.109%;top:77.292%">
+<div class="rchip occ" id="rc1" data-room="1" style="left:37.109%;top:77.292%" aria-pressed="false">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Living room</div>
 <div class="v" id="rv1" style="color: rgb(255, 200, 99);">22.4° · 39%</div></div>
-<div class="rchip sm" id="rc2" data-room="2" style="left:48.047%;top:36.667%">
+<div class="rchip sm" id="rc2" data-room="2" style="left:48.047%;top:36.667%" aria-pressed="false">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Hallway</div>
 <div class="v" id="rv2"></div></div>
-<div class="rchip sm occ" id="rc3" data-room="3" style="left:32.813%;top:23.125%">
+<div class="rchip sm occ" id="rc3" data-room="3" style="left:32.813%;top:23.125%" aria-pressed="false">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Entry</div>
 <div class="v" id="rv3"></div></div>
-<div class="rchip" id="rc4" data-room="4" style="left:53.125%;top:23.125%">
+<div class="rchip" id="rc4" data-room="4" style="left:53.125%;top:23.125%" aria-pressed="false">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Bathroom</div>
 <div class="v" id="rv4" style="color: rgb(255, 164, 85);">23.9° · 56%</div></div>
-<div class="rchip" id="rc5" data-room="5" style="left:59.375%;top:77.292%">
+<div class="rchip" id="rc5" data-room="5" style="left:59.375%;top:77.292%" aria-pressed="false">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Office</div>
 <div class="v" id="rv5" style="color: rgb(221, 212, 119);">21.4° · 35%</div></div>
-<div class="rchip" id="rc6" data-room="6" style="left:83.594%;top:77.292%">
+<div class="rchip" id="rc6" data-room="6" style="left:83.594%;top:77.292%" aria-pressed="false">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Bedroom</div>
 <div class="v" id="rv6" style="color: rgb(105, 222, 178);">19.5° · 42%</div></div>
@@ -333,7 +333,7 @@
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Laundry</div>
 <div class="v" id="rv7">Empty washer</div></div>
-<div class="rchip" id="rc8" data-room="8" style="left:60.156%;top:91.875%">
+<div class="rchip no" id="rc8" data-room="8" style="left:60.156%;top:91.875%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Balcony</div>
 <div class="v" id="rv8" style="color: rgb(77, 163, 255);">-2.3° · 43%</div></div>
@@ -480,30 +480,61 @@
 <button class="abtn" data-action="lights-off">
 <ha-icon icon="mdi:power"></ha-icon>All off</button>
 <button class="abtn" data-action="script.demo_open_downstairs_door">
-<ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div></div></div></div>
+<ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div>
+<div class="card rc cl" id="chore-vac">
+<div class="cl-top">
+<svg class="bot " viewBox="0 0 64 64" data-a="info" aria-label="Robot">
+<circle class="gl" cx="32" cy="34" r="30" fill="#a78bfa" opacity=".14"></circle>
+<g class="b">
+<circle cx="32" cy="32" r="22" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"></circle>
+<circle cx="32" cy="32" r="15" fill="#1e293b"></circle>
+<g class="br">
+<line x1="32" y1="32" x2="45.0" y2="32.0" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"></line>
+<line x1="32" y1="32" x2="25.5" y2="43.3" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"></line>
+<line x1="32" y1="32" x2="25.5" y2="20.7" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"></line></g>
+<circle cx="32" cy="32" r="4" fill="#a78bfa"></circle>
+<rect x="27" y="12" width="10" height="4" rx="2" fill="#64748b"></rect></g></svg>
+<div class="rc-grow">
+<div class="cl-st" style="color:#a78bfa">Going home</div>
+<div class="cl-sub"><span>On its way to the dock</span></div></div>
+<svg class="bat" viewBox="0 0 64 64" aria-label="Battery">
+<circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="6"></circle>
+<circle cx="32" cy="32" r="26" fill="none" stroke="#fbbf24" stroke-width="6" stroke-linecap="round" stroke-dasharray="50.6 163.4" transform="rotate(-90 32 32)"></circle>
+<text x="32" y="37" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">31</text>
+<text x="32" y="47" text-anchor="middle" font-size="7" fill="#fff" opacity=".7">%</text></svg></div>
+<div class="cl-go">
+<button class="pb" disabled="">
+<ha-icon icon="mdi:home-import-outline"></ha-icon>On its way home</button></div></div>
+<div class="cl" id="chore-more">
+<button class="abtn" data-cl="settings">
+<ha-icon icon="mdi:tune-variant"></ha-icon>Settings</button>
+<button class="abtn" data-cl="dock">
+<ha-icon icon="mdi:home-roof"></ha-icon>Dock</button>
+<button class="abtn" data-cl="parts">
+<ha-icon icon="mdi:wrench"></ha-icon>Upkeep</button></div>
+<div class="cl" id="chore-wash">
+<dashboard-laundry-panel></dashboard-laundry-panel></div></div></div></div>
 <nav class="panels low" aria-label="Screens">
-<button data-tab="home" aria-current="page">
+<button data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
 <button data-tab="lights">
 <ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights</span></button>
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
-<button data-tab="chores">
+<button data-tab="chores" aria-current="page">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
 <div class="smoke banner">
 <ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>
 <div class="sheet" id="sheet" inert="">
 <div class="sh-head" id="sh-head"></div>
 <div class="sh-body" id="sh-body"></div></div>
-<div class="ov wpop open" id="wpop">
+<div class="ov wpop" id="wpop">
 <div class="wcol">
 <button class="x" data-act="wclose" aria-label="Close">
 <ha-icon icon="mdi:close"></ha-icon></button>
-<div class="wbox" id="wbox">
-<dashboard-laundry-panel></dashboard-laundry-panel></div></div></div>
+<div class="wbox" id="wbox"></div></div></div>
 <div class="sky" id="sky"></div>
 <div class="toast" id="toast"></div>
 
 ## Buttons
-[0] div.ov.wpop.open ""
-  tap 1: button class "ov wpop"; html d4565b8b
+

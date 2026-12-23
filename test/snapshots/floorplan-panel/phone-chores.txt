@@ -497,9 +497,6 @@
 <ha-icon icon="mdi:home-roof"></ha-icon>Dock</button>
 <button class="abtn" data-cl="parts">
 <ha-icon icon="mdi:wrench"></ha-icon>Upkeep</button></div>
-<button class="abtn cl chore-machine" id="chore-washer" data-wash="washer">
-<ha-icon icon="mdi:washing-machine"></ha-icon><span><b>Washer</b><small>Ready</small></span>
-<ha-icon icon="mdi:chevron-right"></ha-icon></button>
 <div class="cl" id="chore-wash">
 <dashboard-laundry-panel></dashboard-laundry-panel></div></div></div></div>
 <nav class="panels low" aria-label="Screens">

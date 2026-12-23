@@ -489,7 +489,7 @@
 [2] data-tab=climate "Climate"
   tap 1: html a63f1e66
 [3] data-tab=chores "Chores"
-  tap 1: html a8d83c14
+  tap 1: html cbf252b7
 [4] data-alert= ""
   tap 1: html 89cefb2e
 [5] data-room=0 ""
@@ -507,7 +507,7 @@
 [11] data-room=6 ""
   tap 1: button class "floor sel"; html a3ad6238
 [12] data-room=7 ""
-  tap 1: html c2388bf5
+  tap 1: html cbf252b7
 [13] data-room=8 ""
   tap 1: button class "floor sel"; html 35f4f567
 [14] data-cover=curtain-1 ""
@@ -529,15 +529,15 @@
 [22] data-room=6 "Bedroom19.5° · 42%"
   tap 1: button class "rchip sel"; html a3ad6238
 [23] data-room=7 "LaundryWasher ready"
-  tap 1: html c2388bf5
+  tap 1: html cbf252b7
 [24] data-room=8 "Balcony5.8° · 43%"
   tap 1: button class "rchip sel"; html 35f4f567
 [25] data-kind=lock data-more=lock.demo_front ""
   tap 1: more-info lock.demo_front; html 2c5a0198
 [26] data-kind=appliance data-wash=washer ""
-  tap 1: html c2388bf5
+  tap 1: html cbf252b7
 [27] data-dock=robot data-kind=vacuum ""
-  tap 1: html a8d83c14
+  tap 1: html cbf252b7
 [28] data-kind=heater data-more=switch.demo_hot_tub ""
   tap 1: more-info switch.demo_hot_tub; html 2c5a0198
 [29] data-kind=smoke data-more=binary_sensor.demo_smoke_detector_smoke ""

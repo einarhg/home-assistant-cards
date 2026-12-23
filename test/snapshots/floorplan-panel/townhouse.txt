@@ -433,11 +433,11 @@
 [1] data-kind=lock data-more=lock.garage_side ""
   tap 1: more-info lock.garage_side; html f88a7f30
 [2] data-kind=appliance data-wash=dishwasher ""
-  tap 1: html 0f41829d
+  tap 1: html 9c6975fb
 [3] data-kind=appliance data-wash=dryer ""
-  tap 1: html 0f41829d
+  tap 1: html 9c6975fb
 [4] data-dock=robot-down data-kind=vacuum ""
-  tap 1: html e41791ef
+  tap 1: html 9c6975fb
 [5] data-kind=smoke data-more=binary_sensor.smoke_downstairs ""
   tap 1: more-info binary_sensor.smoke_downstairs; html f88a7f30
 [6] data-e=media_player.kitchen data-act=spk "Morning Song · The Examples"

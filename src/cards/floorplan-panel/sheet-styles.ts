@@ -1,4 +1,4 @@
-// A room’s sheet, the smoke banner and the popups.
+// A room’s sheet, the smoke banner and the popup with a part of a robot's page.
 
 import { adjustCss } from '../../features/lights/adjust.ts';
 import { roomLightsCss } from '../../features/lights/room.ts';
@@ -6,7 +6,7 @@ import { closeCss } from '../../ui/close.ts';
 import { u } from '../../ui/styles.ts';
 
 export const roomSheetCss = [
-  // Room sheet, smoke banner, toast and the laundry popup
+  // Room sheet, smoke banner, toast and the popup
   `.sheet{--u:7px;position:absolute;z-index:5;top:var(--map-top);right:var(--edge);bottom:var(--edge);
     width:var(--rail-width);display:flex;flex-direction:column;padding:0;overflow:hidden;
     transform:translateX(110%);transition:transform .26s ease,opacity .22s;opacity:0;pointer-events:none}

@@ -757,7 +757,9 @@ export const floorplanPanel: Behavior[] = [
       assert.equal(await page.locator('#sheet.open').count(), 1);
       await pill.click({ timeout: 3000 });
       await page.locator('dialog [data-wash]').click({ timeout: 3000 });
-      assert.equal(await page.locator('#wpop.open').count(), 1);
+      assert.equal(await page.locator('.head [aria-current=page]').textContent(), 'Chores');
+      assert.equal(await page.locator('#sheet.open').count(), 0);
+      assert.ok(await page.locator('#chore-wash [data-machine=washer]').isVisible());
       assert.deepEqual(await page.evaluate(() => window.calls), []);
     },
   },
@@ -791,27 +793,59 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
-    name: 'map laundry runs independently and sends one washer command',
-    scenario: 'laundry',
+    name: 'every way to the washer leads to Chores, with all its controls in view', scenario: 'day-busy',
     async check(page) {
-      const panel = page.locator('#wbox dashboard-laundry-panel');
-      assert.equal(await panel.count(), 1);
-      for (const [width, height] of [[1400, 900], [768, 1024], [390, 844]] as const) {
+      const washer = page.locator('#chore-wash [data-machine=washer]');
+      const inView = () => page.waitForFunction(() => {
+        const { root } = window.testCard();
+        const box = root.querySelector('dashboard-laundry-panel')?.shadowRoot?.querySelector('[data-machine=washer]')?.getBoundingClientRect();
+        const low = root.querySelector('.low')!.getBoundingClientRect();
+        return box && box.top >= 0 && box.bottom <= (low.height ? low.top : innerHeight);
+      });
+      for (const [width, height] of [[1400, 900], [884, 752], [390, 844]] as const) {
         await page.setViewportSize({ width, height });
-        const size = await panel.evaluate((el) => ({
-          width: el.clientWidth,
-          overflow: el.scrollWidth - el.clientWidth,
-        }));
-        assert.ok(size.width >= Math.min(480, width * 0.9) && size.width <= Math.min(480, width));
-        assert.equal(size.overflow, 0);
+        await page.waitForFunction((narrow) => window.testCard().card.classList.contains('narrow') === narrow, width < 600);
+        for (const way of ['#bd-washer', '#rc7']) {
+          await page.locator('[data-tab=home]:visible').click();
+          assert.equal(await washer.isVisible(), false);
+          await page.locator(way).click();
+          assert.equal(await page.locator('[aria-current=page]:visible').textContent(), 'Chores');
+          await inView(); // it scrolls there
+          assert.equal(await washer.evaluate((el) => el.scrollWidth - el.clientWidth), 0);
+        }
       }
-      assert.equal(await panel.locator('#s-history, #s-weather').count(), 0);
-      await panel.locator('[data-a="wpower"]').click({ timeout: 3000 });
-      assert.deepEqual(await page.evaluate(() => window.calls), [
-        'switch.toggle {"entity_id":"switch.demo_washing_machine_power"}',
+      await washer.locator('[data-a=wpower]').click();
+      assert.deepEqual(await page.evaluate(() => window.calls), ['switch.toggle {"entity_id":"switch.demo_washing_machine_power"}']);
+    },
+  },
+  {
+    name: 'a home with appliances and no robot has Chores for them', scenario: 'now',
+    async check(page) {
+      await page.evaluate(() => {
+        const settings = structuredClone(window.settings) as { devices: { kind: string }[] };
+        settings.devices = settings.devices.filter(({ kind }) => kind !== 'vacuum');
+        return window.changeHome({ devices: settings.devices });
+      });
+      const tab = page.locator('.head [data-tab=chores]');
+      assert.equal(await tab.locator('ha-icon').getAttribute('icon'), 'mdi:washing-machine');
+      await tab.click();
+      assert.ok(await page.locator('#chore-wash [data-machine=washer]').isVisible());
+      assert.equal(await page.locator('#chore-vac').count(), 0);
+      await page.locator('#rc0').click(); // no robot to pick it for
+      assert.equal(await page.locator('.toast.on').count(), 0);
+      await page.evaluate(() => window.changeHome({ devices: null }));
+      assert.equal(await page.locator('.head [data-tab=chores]').count(), 0);
+    },
+  },
+  {
+    name: 'a home that leaves Chores out shows the details of its washer and robot instead', scenario: 'now',
+    async check(page) {
+      await page.evaluate(() => window.changeHome({ 'home.tabs': ['home', 'lights'] }));
+      for (const marker of ['#bd-washer', '#rc7', '#bd-robot']) await page.locator(marker).click();
+      assert.equal(await page.locator('.head [aria-current=page]').textContent(), 'Home');
+      assert.deepEqual(await page.evaluate(() => window.events), [
+        'more-info sensor.demo_washing_machine_operation_state', 'more-info sensor.demo_washing_machine_operation_state', 'more-info vacuum.demo_robot_robot_cleaner',
       ]);
-      await page.locator('#wpop [data-act="wclose"]').click({ timeout: 3000 });
-      assert.equal(await panel.count(), 0);
     },
   },
   {

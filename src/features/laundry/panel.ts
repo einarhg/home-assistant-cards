@@ -1,9 +1,10 @@
-// A room's appliances on their own, for a popup of the Home Map.
+// The home's appliances on their own, a card each, for the side panel of the Home Map.
 
 import { openMoreInfo } from '../../core/ha.ts';
+import { esc } from '../../core/text.ts';
 import type { Appliance } from '../../devices/appliance/index.ts';
 import { BaseCard } from '../../ui/base-card.ts';
-import { animationsCss, barCss, cardCss, labelCss, pageCss, pillCss, portraitUnitCss, roundButtonCss, selectCss, textCss } from '../../ui/styles.ts';
+import { animationsCss, barCss, cardCss, labelCss, pageCss, pillCss, portraitUnitCss, roundButtonCss, selectCss, SKY, textCss, u } from '../../ui/styles.ts';
 import { Laundry } from './controller.ts';
 import { laundryCss, laundryGrid, laundryLayout } from './styles.ts';
 
@@ -19,7 +20,7 @@ class LaundryPanel extends BaseCard<{ appliances: Appliance[] }> {
     labelCss + textCss + pillCss + roundButtonCss + barCss + selectCss + laundryGrid + laundryLayout + laundryCss + `
     @media (max-width:980px),(orientation:portrait){${portraitUnitCss}}
     :host{min-height:0;height:auto;background:transparent;overflow:visible}
-    .card{margin:0;background:rgba(14,20,44,.82)}hr{border:0;border-top:1px solid #ffffff1c;margin:18px 0}`;
+    .card{margin:0;scroll-margin:${u(2)} 0}.card+.card{margin-top:10px}.wm{width:${u(15)}}`;
 
   override reset() {
     this.laundries.forEach((laundry) => laundry.stop());
@@ -39,12 +40,19 @@ class LaundryPanel extends BaseCard<{ appliances: Appliance[] }> {
   }
 
   override signature() {
-    this.body = this.laundries.map((laundry) => laundry.render()).join('<hr>');
+    this.body = this.config.appliances.map(({ id }, i) => `<section class="card" data-machine="${esc(id)}">${this.laundries[i]!.render()}</section>`).join('');
     return this.body;
   }
 
   override render() {
-    return `<div class="card">${this.body}</div>`;
+    return this.body;
+  }
+
+  /** Scrolls to an appliance, and shows for a moment which one it is. */
+  find(id: string) {
+    const machine = [...this.shadowRoot.querySelectorAll<HTMLElement>('[data-machine]')].find(({ dataset }) => dataset.machine === id);
+    machine?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    machine?.animate([{ borderColor: SKY }, { borderColor: SKY, offset: 0.6 }, {}], 1600);
   }
 
   override onAction(d: DOMStringMap) {

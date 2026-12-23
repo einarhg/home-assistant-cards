@@ -1,15 +1,16 @@
 // Chores: a tap on the map picks a room for the vacuum instead of opening it. The side panel shows the vacuum (what
-// it is doing, what to clean and how) and the appliances. Rooms the robot knows as one are picked as one. The picks live
-// on this screen only: another screen doesn't know them. With several robots, the one on this floor is shown.
+// it is doing, what to clean and how) and the appliances with all their controls. Rooms the robot knows as one are picked as
+// one. The picks live on this screen only: another screen doesn't know them. With several robots, the one on this floor is
+// shown.
 
+import { openMoreInfo } from '../../core/ha.ts';
 import { Pending } from '../../core/pending.ts';
 import { esc } from '../../core/text.ts';
-import { isWaiting, wordsOf } from '../../devices/appliance/index.ts';
 import type { Appliance } from '../../devices/appliance/index.ts';
 import { batteryRing, robotSvg } from '../../devices/vacuum/drawing.ts';
 import { canDo, isBusy, moduleOf, readVacuum, roomZones, vacuumColour, vacuumSummary } from '../../devices/vacuum/index.ts';
 import type { Vacuum, VacuumCommand, VacuumState } from '../../devices/vacuum/index.ts';
-import { createLaundryPanel } from '../../features/laundry/popup.ts';
+import { createLaundryPanel } from '../../features/laundry/panel.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { MapRoom } from '../../home/home.ts';
 import { haIcon } from '../../ui/icon.ts';
@@ -87,6 +88,7 @@ export class CleanPart {
     const { card } = this;
     const room = card.floor.rooms[index];
     const id = room && this.zoneOf[room.id];
+    if (!this.vacuum) return;
     if (id == null) return card.toast(`The vacuum doesn’t clean the ${nameOf(room).toLowerCase()}`);
     if (this.busy || this.preparing) return card.toast('Already cleaning. Send it home to pick again');
     if (!this.picked.delete(id)) this.picked.add(id);
@@ -113,7 +115,7 @@ export class CleanPart {
       case 'settings':
       case 'dock':
       case 'parts':
-        return card.popup.open({ vacuum, only: value });
+        return card.popup.open(vacuum, value);
       case 'go': {
         const all = this.zones;
         if (!this.picked.size) this.picked = new Set(all);
@@ -155,35 +157,29 @@ export class CleanPart {
     this.wasBusy = busy;
     const here = vacuum && state?.cleaning ? card.roomOf(vacuum) : undefined;
     this.markRooms(this.open && here ? this.zoneOf[here.id] : undefined);
-    if (!this.open || !vacuum || !state) return;
     const rail = card.shadowRoot.getElementById('rail');
-    if (!rail) return;
-    const appliances = devicesOf(card.home, 'appliance');
-    if (!card.shadowRoot.getElementById('chore-vac')) {
-      rail.insertAdjacentHTML('beforeend', '<div class="card rc cl" id="chore-vac"></div><div class="cl" id="chore-more"></div>');
-      if (appliances.length) {
-        const machines = appliances.map(({ id }) => `<button class="abtn cl chore-machine" id="chore-${id}" data-wash="${esc(id)}"></button>`);
-        rail.insertAdjacentHTML('beforeend', `${machines.join('')}<div class="cl" id="chore-wash"></div>`);
-        this.washers = createLaundryPanel(appliances);
-        card.shadowRoot.getElementById('chore-wash')?.append(this.washers);
-      }
+    if (!this.open || !rail) return;
+    if (!card.shadowRoot.getElementById('chore-wash')) {
+      rail.insertAdjacentHTML('beforeend', [
+        vacuum ? '<div class="card rc cl" id="chore-vac"></div><div class="cl" id="chore-more"></div>' : '', '<div class="cl" id="chore-wash"></div>',
+      ].join(''));
+      const appliances = devicesOf(card.home, 'appliance');
+      this.washers = appliances.length ? createLaundryPanel(appliances) : null;
+      if (this.washers) card.shadowRoot.getElementById('chore-wash')?.append(this.washers);
     }
     if (this.washers) this.washers.hass = card.hass;
+    if (!vacuum || !state) return;
     this.put('chore-vac', this.vacuumHtml(vacuum, state, busy, here));
     this.put('chore-more', this.moreHtml(vacuum));
-    for (const appliance of appliances) this.drawMachine(appliance);
   }
 
-  /** A button per appliance, on screens too small for the machine itself. */
-  private drawMachine(appliance: Appliance) {
+  /** An appliance was tapped anywhere: Chores opens with it in view, or in a home without Chores its details. */
+  showAppliance({ id, entity }: Appliance): void {
     const { card } = this;
-    const waiting = isWaiting(card.hass, appliance);
-    const words = wordsOf(appliance);
-    card.shadowRoot.getElementById('chore-' + appliance.id)?.classList.toggle('warn', waiting);
-    this.put('chore-' + appliance.id, [
-      haIcon(words.icon + (waiting ? '-alert' : '')), `<span><b>${waiting ? words.waiting : esc(appliance.name)}</b>`,
-      `<small>${esc(card.model.applianceText(appliance, false))}</small></span>${icon('chevron-right')}`,
-    ].join(''));
+    if (!card.tabs.has('chores')) return void openMoreInfo(card, entity);
+    if (card.room) card.showRoom(undefined);
+    if (!this.open) card.tabs.open('chores');
+    requestAnimationFrame(() => this.washers?.find(id)); // once it has its place
   }
 
   private put(id: string, html: string) {
@@ -205,7 +201,7 @@ export class CleanPart {
       for (const el of [root.getElementById(`fl-${i}`), chip]) {
         el?.classList.toggle('pick', picked);
         el?.classList.toggle('now', now != null && id === now);
-        el?.classList.toggle('no', open && id == null && !card.model.isLaundry(room));
+        el?.classList.toggle('no', open && !!this.vacuum && id == null && !card.model.isLaundry(room));
       }
       if (open && id != null) chip?.setAttribute('aria-pressed', String(picked));
       else chip?.removeAttribute('aria-pressed');

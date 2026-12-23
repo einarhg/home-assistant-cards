@@ -354,7 +354,7 @@ const alerts = states({
 const offline = Object.fromEntries(Object.entries(base).map(([id, st]) => [id, s('unavailable', { friendly_name: st.attributes.friendly_name })]));
 
 const SHEET = '#sheet [data-act],#sheet button[data-light]';
-const CHORES = '#chore-vac [data-cl],#chore-more [data-cl],#chore-washer,.rchip';
+const CHORES = '#chore-vac [data-cl],#chore-more [data-cl],.rchip,#bd-washer';
 // The lounge speaker playing, and a small Music Assistant library.
 const PLAYING = s('playing', { friendly_name: 'Lounge speaker', supported_features: 8320959, media_title: 'Play That Funky Music', media_artist: 'Wild Cherry', media_duration: 300, media_position: 61, media_position_updated_at: ago(0, NOW), volume_level: 0.4, is_volume_muted: false, repeat: 'off' });
 const item = (kind: string, id: number, title: string, open = true) => ({ title, media_class: kind, media_content_type: 'music', media_content_id: `library://${kind}/${id}`, can_play: true, can_expand: open });
@@ -529,12 +529,12 @@ export default {
     },
     {
       name: 'laundry',
-      about: 'Laundry popup (standalone) from the washer on the map, washer done.',
+      about: 'The washer on the map opens Chores, with the washer and its controls. It is done, and the laundry waits.',
       time: iso(EVE),
       states: evening,
       hass: hass(EVE),
       prep: [{ click: '#bd-washer' }, { wait: 100 }],
-      controls: '#wpop,#wpop [data-act]',
+      controls: '[data-wash]',
       actions: [],
     },
     {

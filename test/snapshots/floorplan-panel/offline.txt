@@ -462,7 +462,7 @@
 [4] data-room=6 "Bedroom–°"
   tap 1: button class "rchip sel"; html 4fb77663
 [5] data-room=7 "LaundryWasher offline"
-  tap 1: html b4ba7cc4
+  tap 1: html 4c18c38c
 [6] data-room=8 "Balcony–°"
   tap 1: button class "rchip sel"; html 57c0bb04
 [7] data-more=weather.demo_forecast_home "–Unavailable"

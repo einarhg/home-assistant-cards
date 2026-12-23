@@ -51,15 +51,7 @@ export const choresCss = `
   #chore-more .abtn{min-height:62px;font-size:14px}
   #chore-more .abtn ha-icon{--mdc-icon-size:22px}
   #chore-wash>*{--u:clamp(5.6px,.72vmin,6.6px)}
-  .chore-machine{display:none;flex-direction:row;justify-content:flex-start;gap:14px;min-height:64px;padding:0 16px;text-align:left}
-  .chore-machine span{flex:1}
-  .chore-machine :is(b,small){display:block;font-size:16px;font-weight:600}
-  .chore-machine small{font-size:13.5px;font-weight:400;opacity:.8;margin-top:2px}
-  .chore-machine ha-icon{--mdc-icon-size:26px;flex:none}
-  @media(max-width:1099px),(max-height:999px){
-    .chore-machine{display:flex}
-    #chore-wash{display:none}
-  }
+  #chore-wash:empty{display:none}
   ${roamKeyframes}${robotMotionCss}
   @media(prefers-reduced-motion:reduce){.bot.on :is(.b,.br){animation:none}}
   :host(.medium:not(.stacked)) #chore-vac{padding:14px 12px}

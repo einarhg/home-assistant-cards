@@ -7,6 +7,7 @@ export const laundryCss = `
   .wm{width:${u(18)};height:auto;flex:none}
   ${drumCss}
   .wbar{margin-top:${u(1.2)}}
+  .selw+.grid2{margin-top:${u(1.4)}}
   .ban{display:flex;align-items:center;gap:${u(1.4)};margin-top:${u(1.6)};padding:${u(1.4)} ${u(1.8)};
     border-radius:${u(2.6)};border:1px solid;font-size:${u(2)}}
   ${toneCss('.ban')}

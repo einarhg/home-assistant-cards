@@ -44,7 +44,7 @@ export function wireActions(card: HomeMap) {
     if (!room) return;
     if (card.lights.open) card.lights.pick(room.id);
     else if (card.climate.open) card.climate.pick(index);
-    else if (card.model.isLaundry(room)) card.popup.open(card.model.appliances(room));
+    else if (card.model.isLaundry(room)) card.clean.showAppliance(card.model.appliances(room)[0]!);
     else if (card.clean.open) card.clean.toggle(index);
     else card.showRoom(card.room === room ? undefined : room.id);
   };
@@ -81,7 +81,7 @@ export function wireActions(card: HomeMap) {
     alert: () => card.header.openWarnings(),
     warningroom: (_el, id) => card.showRoom(id),
     dock(_el, id) {
-      if (!card.clean.open) return card.tabs.open('chores');
+      if (!card.clean.open && card.tabs.has('chores')) return card.tabs.open('chores');
       const robot = vacuum(id);
       if (robot) openMoreInfo(card, robot.entity);
     },
@@ -114,7 +114,7 @@ export function wireActions(card: HomeMap) {
     room: (_el, index) => tapRoom(Number(index)),
     wash(_el, id) {
       const machine = appliance(id);
-      if (machine) card.popup.open([machine]);
+      if (machine) card.clean.showAppliance(machine);
     },
     film(_el, action) {
       const id = card.side.film;

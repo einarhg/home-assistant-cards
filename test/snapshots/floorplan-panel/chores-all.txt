@@ -496,9 +496,6 @@
 <ha-icon icon="mdi:home-roof"></ha-icon>Dock</button>
 <button class="abtn warn" data-cl="parts">
 <ha-icon icon="mdi:wrench"></ha-icon>Upkeep</button></div>
-<button class="abtn cl chore-machine warn" id="chore-washer" data-wash="washer">
-<ha-icon icon="mdi:washing-machine-alert"></ha-icon><span><b>Laundry waiting</b><small>Empty washer</small></span>
-<ha-icon icon="mdi:chevron-right"></ha-icon></button>
 <div class="cl" id="chore-wash">
 <dashboard-laundry-panel></dashboard-laundry-panel></div></div></div></div>
 <nav class="panels low" aria-label="Screens">
@@ -525,6 +522,4 @@
 
 ## Buttons
 [0] data-cl=go "Clean everywhere"
-  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; button text "Laundry waitingEmpty washer"; button class "abtn cl chore-machine warn"; html cb5840d8
-[1] data-wash=washer "Laundry waitingEmpty washer"
-  tap 1: html 8d9a81a2
+  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; html 2cfdba3c

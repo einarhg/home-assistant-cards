@@ -507,11 +507,11 @@
 [0] data-alert= "2"
   tap 1: html 8f619df4
 [1] data-room=7 "LaundryEmpty washer"
-  tap 1: html 27aafbb2
+  tap 1: html ffca6506
 [2] data-room=8 "Balcony-2.3° · 43%"
   tap 1: button class "rchip sel"; html 8d234e4f
 [3] data-dock=robot data-kind=vacuum "Going home"
-  tap 1: html 94e7b08a
+  tap 1: html ffca6506
 [4] data-pl=info "Paused · LoungePlay That Funky MusicWild Cherry · Wild Cherry"
   tap 1: more-info media_player.demo_lounge_audio; html d4565b8b
 [5] data-more=weather.demo_forecast_home "-2°Clear nightWind 1 m/s N · 77% humidity"

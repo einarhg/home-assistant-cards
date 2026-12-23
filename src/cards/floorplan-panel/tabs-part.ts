@@ -21,7 +21,7 @@ export function tabsOf(home: Home) {
     home: true,
     lights: home.lit.length > 0 || home.floors.some((floor) => floor.rooms.some((room) => room.lamps.length)),
     climate: home.rooms.some((room) => room.climate || room.temperature || room.humidity),
-    chores: devicesOf(home, 'vacuum').length > 0,
+    chores: devicesOf(home, 'vacuum').length + devicesOf(home, 'appliance').length > 0,
   };
   const tabs = (home.tabs ?? TABS).filter((tab) => has[tab]);
   return tabs.length > 1 ? tabs : [];
@@ -30,8 +30,9 @@ export function tabsOf(home: Home) {
 export function tabsHtml(home: Home, low = false) {
   const tabs = tabsOf(home);
   if (!tabs.length) return '';
+  const icon = (tab: Tab) => (tab === 'chores' && !devicesOf(home, 'vacuum').length ? 'washing-machine' : LOOK[tab].icon);
   return `<nav class="panels${low ? ' low' : ''}" aria-label="Screens">${tabs.map((tab) =>
-    `<button data-tab="${tab}"><ha-icon icon="mdi:${LOOK[tab].icon}"></ha-icon><span>${LOOK[tab].name}</span></button>`).join('')}</nav>`;
+    `<button data-tab="${tab}"><ha-icon icon="mdi:${icon(tab)}"></ha-icon><span>${LOOK[tab].name}</span></button>`).join('')}</nav>`;
 }
 
 export class TabsPart {
@@ -64,6 +65,11 @@ export class TabsPart {
     if (this.dashboardNow() !== this.dashboard) return;
     this.show(tabsOf(this.card.home).find((tab) => '#' + tab === location.hash) ?? 'home');
   };
+
+  /** This home has the tab. */
+  has(tab: Tab) {
+    return tabsOf(this.card.home).includes(tab);
+  }
 
   open(tab: Tab) {
     if (tab === this.tab) {

@@ -197,6 +197,7 @@ button,select{font-family:inherit;color:inherit;-webkit-appearance:none;appearan
 .wm{width:calc(var(--u)*18);height:auto;flex:none}
 .drum.on{animation:spin 2.4s linear infinite;transform-origin:50px 72px;transform-box:view-box}
 .wbar{margin-top:calc(var(--u)*1.2)}
+.selw+.grid2{margin-top:calc(var(--u)*1.4)}
 .ban{display:flex;align-items:center;gap:calc(var(--u)*1.4);margin-top:calc(var(--u)*1.6);padding:calc(var(--u)*1.4) calc(var(--u)*1.8);border-radius:calc(var(--u)*2.6);border:1px solid;font-size:calc(var(--u)*2)}
 .ban.sky,.ban.live,.ban.run,.ban.on{background:rgba(125,211,252,.24);border-color:rgba(125,211,252,.7);color:#e0f5ff}
 .ban.warn{background:rgba(245,182,110,.16);border-color:rgba(245,182,110,.55);color:#f8cf9c}
