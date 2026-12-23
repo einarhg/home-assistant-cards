@@ -79,7 +79,9 @@ What goes wrong most often:
 | Know what a robot or appliance does, in words | `readVacuum`, `readAppliance`, `noteOf`, `timeLeft` in `devices/` |
 | Command a robot | `VacuumControl` |
 | Call an action and say how it went | `card.call`, `card.report`, `card.toast` in `ui/base-card.ts` |
-| Run one of the home's buttons | `runAction` in `features/actions/` |
+| Run one of the home's buttons, or lock a door | `runAction`, `lockDoor` in `features/actions/` |
+| Say in a header what goes on in the home | `homeFacts` in `features/warnings/facts.ts` |
+| Draw a light bulb, or a room as a tile | `ui/bulb.ts`, `features/lights/tile.ts` |
 | Show the new value until Home Assistant confirms it | `Pending` |
 | Ask for a second tap | `ConfirmTap` |
 | React to a long press | `bindHold` |
@@ -88,7 +90,9 @@ What goes wrong most often:
 | Count or switch a room's lamps | `lampState`, `roomLights` in `devices/light/lamps.ts` |
 | Load history or a forecast | `HistoryRequest`, `ForecastFeed` |
 | Show a time, date or area | `timeText`, `dateText`, `areaText` |
-| Turn a code into words, or make text safe | `humanize`, `esc` in `core/text.ts` |
+| Turn a code into words, or make text or an address in a style safe | `humanize`, `esc`, `cssUrl` in `core/text.ts` |
+| Show a picture from Home Assistant | `pictureUrl` in `core/ha.ts` |
+| Let code outside a card use the card | `Pick<CardHost, …>` in `ui/host.ts` |
 | Style a page, card, toast or button | `ui/styles.ts`, `ui/panel.ts`, `ui/colors.ts` |
 
 ## How to add something

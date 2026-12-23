@@ -1,18 +1,18 @@
-// The home's own buttons: scripts, scenes, switches, or every lamp off.
+// What a tap does that isn't about one card: the home's own buttons (scripts, scenes, switches, or every lamp off), and
+// locking a door.
 
-import { stateOf } from '../../core/ha.ts';
-import type { HassStates, ServiceData } from '../../core/ha.ts';
+import { canLock, stateOf } from '../../core/ha.ts';
 import { switchLights } from '../../devices/light/lights.ts';
 import { lampsOf } from '../../home/home.ts';
-import type { Action, Home } from '../../home/home.ts';
+import type { Action } from '../../home/home.ts';
 import type { ConfirmTap } from '../../ui/confirm-tap.ts';
+import type { CardHost } from '../../ui/host.ts';
 
-interface Host {
-  readonly home: Home;
-  hass: HassStates | undefined;
-  toast(text: string): void;
-  report(request: PromiseLike<boolean>, message: string): Promise<void>;
-  call(domain: string, service: string, data: ServiceData): PromiseLike<boolean>;
+type Host = Pick<CardHost, 'home' | 'hass' | 'toast' | 'report' | 'call'>;
+
+/** Locks a door that is unlocked. No card unlocks one. */
+export function lockDoor(card: Host, entity: string) {
+  if (canLock(stateOf(card.hass, entity))) void card.report(card.call('lock', 'lock', { entity_id: entity }), 'Locking…');
 }
 
 /** Turns off every lamp that is on. */

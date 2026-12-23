@@ -19,6 +19,7 @@ import type { HassServices, ServiceData } from '../../core/ha.ts';
 import { HistoryRequest } from '../../core/history.ts';
 import type { HassWebSocket } from '../../core/history.ts';
 import { clock } from '../../core/time.ts';
+import { markEmptied } from '../../devices/appliance/index.ts';
 import { ThermostatTargets } from '../../devices/climate/thermostat.ts';
 import { switchLights } from '../../devices/light/lights.ts';
 import { filmModule, filmSetup } from '../../devices/player/film.ts';
@@ -227,9 +228,11 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
       case 'nav':
         this.nav(d.path);
         break;
-      case 'emptied':
-        void this.call('input_boolean', 'turn_off', { entity_id: devicesOf(home, 'appliance').find(({ id }) => id === d.id)?.waiting });
+      case 'emptied': {
+        const appliance = devicesOf(home, 'appliance').find(({ id }) => id === d.id);
+        if (appliance) void this.report(this.call(...markEmptied(appliance)), 'Marked as emptied');
         break;
+      }
       case 'more':
         if (d.ent) openMoreInfo(this, d.ent);
         break;

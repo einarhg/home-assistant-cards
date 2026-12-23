@@ -107,7 +107,9 @@ the ones that are only in one of them.
 The home on one page, in sections: the home's buttons, thermostat dials, rooms, appliances, locks and doors, a chart of
 temperatures, robots, music, weather, and counts from Home health. A section shows when the home has something for it,
 or only the ones in `home.sections`. The lock button locks a door with one tap. To unlock it, it opens Home Assistant's
-own dialog. With `home.pages.health` it links to [Home health](#home-health), with `home.pages.vacuum` to the robot's
+own dialog. The chips at the top say how many lights are on, how the locks are, which doors are open, which appliances run or
+need you, and who is home. Tap one for its details. Tapping an unlocked lock locks it, and tapping a finished load marks it
+as emptied. With `home.pages.health` it links to [Home health](#home-health), with `home.pages.vacuum` to the robot's
 page.
 
 ## Room panel
@@ -193,7 +195,7 @@ The Home Map uses the first two as tabs and pop-ups. All of them also work on an
 |---|---|---|
 | `custom:lights-panel-card` | Every light, by room | `room`: opens there |
 | `custom:vacuum-panel-card` | A robot: what it does, how it cleans, its dock, wear of its parts, its map | `vacuum`: which one, by its ID |
-| `custom:fancy-hero-card` | The sky, weather and a greeting, with lights, locks, appliances and who is home | |
+| `custom:fancy-hero-card` | The sky, weather and a greeting, with the same chips as Overview | |
 | `custom:fancy-washer-card` | An appliance, with its controls | `device`: which one, by its ID |
 | `custom:fancy-climate-card` | Thermostat dials | |
 | `custom:fancy-rooms-card` | Room tiles with their lights | |

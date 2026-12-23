@@ -422,7 +422,7 @@
 <div class="pl" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
 <div class="pl-top">
-<button class="pl-art pic" data-pl="lib" aria-label="Music library" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test')">
+<button class="pl-art pic" data-pl="lib" aria-label="Music library" style="background-image:url(&quot;http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test&quot;)">
 <ha-icon icon="mdi:music"></ha-icon></button>
 <div class="pl-tt" data-pl="info">
 <div class="pl-k"><span class="eq"><i style="animation-delay:-0.00s"></i><i style="animation-delay:-0.23s"></i><i style="animation-delay:-0.46s"></i><i style="animation-delay:-0.69s"></i><i style="animation-delay:-0.92s"></i></span><span>Now playing · Lounge</span></div>
@@ -523,16 +523,16 @@
 
 ## Buttons
 [0] data-room=7 "Laundry45 min left"
-  tap 1: html df023a3f
+  tap 1: html b5bda95f
 [1] data-dock=robot data-kind=vacuum "Vacuuming + mopping"
-  tap 1: html bc2b4053
+  tap 1: html be172853
 [2] data-e=media_player.demo_lounge_audio data-act=spk "Play That Funky Music · Wild Cherry"
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html 762840d6
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html 87d537f6
 [3] data-pl=info "Now playing · LoungePlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html 762840d6
+  tap 1: more-info media_player.demo_lounge_audio; html 87d537f6
 [4] data-more=weather.demo_forecast_home "6°SunnyWind 3 m/s N · 71% humidity"
-  tap 1: more-info weather.demo_forecast_home; html 762840d6
+  tap 1: more-info weather.demo_forecast_home; html 87d537f6
 [5] data-robot=robot data-vac=home "Send vacuum homeVacuuming + mopping · 64%"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum going home"; button text "Send vacuum homeHeading home… · 64%"; html 7e9523a8
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum going home"; button text "Send vacuum homeHeading home… · 64%"; html 8930de88
 [6] hold data-e=media_player.demo_lounge_audio data-act=spk "Play That Funky Music · Wild Cherry"
-  tap 1: held; html a24c97f2
+  tap 1: held; html 9ba0c582

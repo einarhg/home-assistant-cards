@@ -8,6 +8,9 @@ const htmlEntities: Readonly<Record<string, string | undefined>> = {
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 };
 
+/** An address for a style: a quote or a line break in it would end it too early. In HTML it still needs `esc`. */
+export const cssUrl = (address: string) => `url("${address.replace(/["\\\n]/g, encodeURIComponent)}")`;
+
 /** First letter upper case. */
 export const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 

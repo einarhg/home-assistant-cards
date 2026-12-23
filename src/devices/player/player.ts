@@ -1,18 +1,22 @@
 // Media players: what they play and where in it they are. Any media_player entity works.
 
-import { areaName, isMissing, stateObj, stateOf } from '../../core/ha.ts';
-import type { HassRegistry, HassStates } from '../../core/ha.ts';
+import { areaName, isMissing, pictureUrl, stateObj, stateOf } from '../../core/ha.ts';
+import type { HassPictures, HassRegistry, HassStates } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
 
-/** Everything a card shows about a media player. */
-export interface PlayerHass extends HassStates, HassRegistry {
-  hassUrl?(path: string): string;
-}
+export interface PlayerHass extends HassStates, HassRegistry, HassPictures {}
 
 export function canStop(hass: HassStates | undefined, id?: string) {
   return !!(Number(stateObj(hass, id)?.attributes?.supported_features) & 16384); // MediaPlayerEntityFeature.STOP
 }
 
+/** The address of the cover of what a player has loaded, or ''. */
+export function coverOf(hass: (HassStates & HassPictures) | undefined, id?: string) {
+  const { entity_picture_local: local, entity_picture: picture } = stateObj(hass, id)?.attributes ?? {};
+  return pictureUrl(hass, local || picture);
+}
+
+/** Everything a card shows about a media player. */
 export function readPlayer(hass: PlayerHass | undefined, id?: string) {
   const st = stateObj(hass, id);
   const a = (st && st.attributes) || {};
@@ -21,7 +25,6 @@ export function readPlayer(hass: PlayerHass | undefined, id?: string) {
   const paused = state === 'paused';
   // Something loaded: playing, paused, or a last song still shown. Otherwise invite to pick music.
   const loaded = playing || paused || (!!a.media_title && !isMissing(state) && state !== 'off' && state !== 'standby');
-  const pic = loaded ? a.entity_picture_local || a.entity_picture : '';
   const vol = parseFloat(String(a.volume_level));
   return {
     state,
@@ -31,7 +34,7 @@ export function readPlayer(hass: PlayerHass | undefined, id?: string) {
     muted: !!a.is_volume_muted,
     shuffle: !!a.shuffle,
     repeat: Number(a.supported_features) & 262144 ? String(a.repeat || 'off') : '', // MediaPlayerEntityFeature.REPEAT_SET: off, all, one
-    art: typeof pic === 'string' && pic ? (hass?.hassUrl && pic.startsWith('/') ? hass.hassUrl(pic) : pic) : '',
+    art: loaded ? coverOf(hass, id) : '',
     status: playing ? 'Now playing' : paused ? 'Paused' : loaded ? 'Last played' : state === 'off' ? 'Off' : 'Music',
     title: loaded ? String(a.media_title || 'Playing') : 'Nothing playing',
     subtitle: loaded ? [a.media_artist, a.media_album_name].filter(Boolean).join(' · ') : 'Pick a playlist, station or album',

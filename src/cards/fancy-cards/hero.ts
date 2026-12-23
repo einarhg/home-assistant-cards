@@ -2,14 +2,15 @@
 // over hills and the house, a greeting, the outside temperature, and status chips.
 // Tapping a chip locks the door, marks the laundry emptied, or opens details.
 
-import { attrOf, canLock, isMissing, openMoreInfo, stateObj, stateOf } from '../../core/ha.ts';
+import { attrOf, openMoreInfo, stateObj, stateOf } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
-import { cap, esc } from '../../core/text.ts';
+import { esc } from '../../core/text.ts';
 import { dateText, greeting, hourNow } from '../../core/time.ts';
-import { isWaiting, noteOf, readAppliance } from '../../devices/appliance/index.ts';
+import { markEmptied } from '../../devices/appliance/index.ts';
 import { lampsOn } from '../../devices/light/lamps.ts';
-import { personName, whereabouts } from '../../devices/person.ts';
 import { weatherName } from '../../devices/weather.ts';
+import { lockDoor } from '../../features/actions/actions.ts';
+import { greetedName, homeFacts } from '../../features/warnings/facts.ts';
 import { devicesOf, lampsOf } from '../../home/home.ts';
 import { outsideReading } from '../../home/rooms.ts';
 import { skyPhase } from '../../ui/sky.ts';
@@ -34,16 +35,12 @@ const rand = (n: number) => {
   return ((e ^ (e >>> 14)) >>> 0) / 4294967296;
 };
 
-const chip = (icon: string, text: string, cls: string, act?: string, id = '') =>
-  `<div class="chip ${cls || ''}"${act ? ` data-act="${act}" data-id="${esc(id)}"` : ''}><ha-icon icon="${esc(icon)}"></ha-icon><span>${esc(text)}</span></div>`;
-
 const cloud = (x: number, y: number, scale: number, opacity: number, secs: number, delay: number, fill: string) => `<g style="animation:drift ${secs}s linear infinite;animation-delay:-${delay}s;transform-box:view-box"><g transform="translate(${x} ${y}) scale(${scale})" opacity="${opacity}" fill="${fill}">
         <ellipse cx="0" cy="0" rx="46" ry="16"/><ellipse cx="-22" cy="-10" rx="24" ry="17"/><ellipse cx="10" cy="-16" rx="28" ry="20"/><ellipse cx="34" cy="-6" rx="20" ry="13"/></g></g>`;
 
 type Phase = keyof typeof SKY;
 class HeroCard extends FancyCard {
   private timer: ReturnType<typeof setInterval> | undefined;
-  private lights = 0;
 
   override start() {
     this.timer = setInterval(() => {
@@ -61,7 +58,6 @@ class HeroCard extends FancyCard {
 
   override signature(hass: typeof this._hass) {
     const { home } = this;
-    this.lights = lampsOn(hass, lampsOf(home));
     const elevation = attrOf(hass, home.sun, 'elevation');
     return JSON.stringify([
       hourNow(home), stateOf(hass, home.weather), outsideReading(hass, home), stateOf(hass, home.sun),
@@ -70,7 +66,7 @@ class HeroCard extends FancyCard {
   }
 
   override render() {
-    const { _hass: hass, home, lights } = this;
+    const { _hass: hass, home } = this;
     const sun = stateObj(hass, home.sun);
     const elevation = sun && sun.attributes && sun.attributes.elevation != null ? parseFloat(String(sun.attributes.elevation)) : -30;
     const azimuth = sun && sun.attributes && sun.attributes.azimuth != null ? parseFloat(String(sun.attributes.azimuth)) : 180;
@@ -78,8 +74,7 @@ class HeroCard extends FancyCard {
     const { temp: outside, fallback } = outsideReading(hass, home);
     const phase = skyPhase(elevation);
     const sky = SKY[phase];
-    const people = devicesOf(home, 'person');
-    const firstName = people.length === 1 ? personName(hass, people[0]!) : '';
+    const name = greetedName(hass, home);
     const date = dateText(Date.now(), home);
 
     this.shadowRoot.innerHTML = `<style>${fancyCss}
@@ -114,11 +109,11 @@ class HeroCard extends FancyCard {
           <polygon points="0,205 90,150 170,185 260,118 360,190 450,138 540,195 650,128 740,180 800,150 800,260 0,260" fill="${sky.m1}"/>
           <polygon points="0,228 120,192 220,216 330,176 440,222 560,186 680,224 800,196 800,260 0,260" fill="${sky.m2}"/>
           <rect x="0" y="230" width="800" height="30" fill="#0a101e" opacity=".55"/>
-          ${house(lights > 0)}${overcast(weather, phase)}${fog(weather)}${rain(weather)}${snow(weather)}
+          ${house(lampsOn(hass, lampsOf(home)) > 0)}${overcast(weather, phase)}${fog(weather)}${rain(weather)}${snow(weather)}
         </svg>
         <div class="ov">
           <div class="top">
-            <div><div class="greet">${greeting(hourNow(home))}${firstName ? ',' : ''}</div><div class="name">${esc(firstName || 'Welcome home')}</div><div class="date">${esc(date)}</div></div>
+            <div><div class="greet">${greeting(hourNow(home))}${name ? ',' : ''}</div><div class="name">${esc(name || 'Welcome home')}</div><div class="date">${esc(date)}</div></div>
             <div class="temp"><div class="big">${outside == null ? '–' : Math.round(outside)}°</div><div class="wx">${esc(weatherName(weather))} ${fallback ? 'forecast' : 'outside'}</div></div>
           </div>
           <div class="chips">${this.chips()}</div>
@@ -126,37 +121,20 @@ class HeroCard extends FancyCard {
       </div></ha-card><style>.chip[data-act]{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .12s,background .2s}.chip[data-act]:active{transform:scale(.95)}.chip.arm{background:rgba(255,80,80,.38);border-color:rgba(255,140,140,.7)}</style>`;
   }
 
-  /** Lights on; locks (tap to lock, or for the lock's own dialog); appliances; who is home. */
   private chips() {
-    const { _hass: hass, home, lights } = this;
-    const out = [chip('mdi:lightbulb-on', lights + (lights === 1 ? ' light on' : ' lights on'), '')];
-    const locks = devicesOf(home, 'lock');
-    for (const { entity, name } of locks) {
-      const lock = stateOf(hass, entity);
-      const [door, device] = locks.length > 1 ? [name, name] : ['Door', 'Lock'];
-      out.push(isMissing(lock) ? chip('mdi:lock-alert', `${device} offline`, 'warn', 'info', entity)
-        : lock === 'unlocked' ? chip('mdi:lock-open-variant', `${door} unlocked · tap to lock`, 'warn', 'lock', entity)
-          : lock === 'locked' ? chip('mdi:lock', `${door} locked`, '', 'info', entity)
-            : lock === 'locking' || lock === 'unlocking' ? chip('mdi:lock-clock', `${cap(lock)}…`, '')
-              : lock === 'jammed' ? chip('mdi:lock-alert', `${device} jammed`, 'warn', 'info', entity)
-                : lock === 'open' ? chip('mdi:door-open', `${door} open`, 'warn', 'info', entity) : chip('mdi:lock', cap(lock), '', 'info', entity));
-    }
-    for (const appliance of devicesOf(home, 'appliance')) {
-      const note = noteOf(appliance, readAppliance(hass, appliance), isWaiting(hass, appliance));
-      if (note && !note.quiet) out.push(note.act === 'emptied' ? chip(note.icon, `${note.text} · tap when emptied`, note.tone, 'emptied', appliance.id) : chip(note.icon, note.text, note.tone, 'info', appliance.entity));
-    }
-    const people = devicesOf(home, 'person');
-    for (const person of people) {
-      const where = whereabouts(hass, person.entity);
-      if (where) out.push(chip('mdi:account', people.length > 1 ? `${personName(hass, person)} · ${where.toLowerCase()}` : where, ''));
-    }
-    return out.join('');
+    return homeFacts(this._hass, this.home).map(({ icon, text, tone, hint, tap }) => {
+      const act = tap && ` data-act="${tap.do}" data-id="${esc(tap.do === 'emptied' ? tap.appliance.id : tap.entity)}"`;
+      return `<div class="chip ${tone}"${act ?? ''}><ha-icon icon="${icon}"></ha-icon><span>${esc(text)}${hint ? ' · ' + hint : ''}</span></div>`;
+    }).join('');
   }
 
   override onAction({ act, id = '' }: DOMStringMap) {
-    if (act === 'lock' && canLock(stateOf(this._hass, id))) void this.call('lock', 'lock', { entity_id: id });
+    if (act === 'lock') lockDoor(this, id);
     else if (act === 'info') openMoreInfo(this, id);
-    else if (act === 'emptied') void this.call('input_boolean', 'turn_off', { entity_id: devicesOf(this.home, 'appliance').find((a) => a.id === id)?.waiting });
+    else if (act === 'emptied') {
+      const appliance = devicesOf(this.home, 'appliance').find((a) => a.id === id);
+      if (appliance) void this.call(...markEmptied(appliance));
+    }
   }
 }
 

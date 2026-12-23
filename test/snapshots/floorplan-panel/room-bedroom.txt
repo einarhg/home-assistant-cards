@@ -422,7 +422,7 @@
 <div class="pl" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
 <div class="pl-top">
-<button class="pl-art pic" data-pl="lib" aria-label="Music library" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test')">
+<button class="pl-art pic" data-pl="lib" aria-label="Music library" style="background-image:url(&quot;http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test&quot;)">
 <ha-icon icon="mdi:music"></ha-icon></button>
 <div class="pl-tt" data-pl="info">
 <div class="pl-k"><span class="eq"><i style="animation-delay:-0.00s"></i><i style="animation-delay:-0.23s"></i><i style="animation-delay:-0.46s"></i><i style="animation-delay:-0.69s"></i><i style="animation-delay:-0.92s"></i></span><span>Now playing · Lounge</span></div>
@@ -585,36 +585,36 @@
 
 ## Buttons
 [0] data-roff=6 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_bedroom_ceiling","light.demo_dimmable_light_1","light.demo_hue_color_spot_1","light.demo_hue_color_spot_2"]}; toast "Bedroom lights off"; html 8def9039
+  tap 1: call light.turn_off {"entity_id":["light.demo_bedroom_ceiling","light.demo_dimmable_light_1","light.demo_hue_color_spot_1","light.demo_hue_color_spot_2"]}; toast "Bedroom lights off"; html 9210e129
 [1] data-act=cleanroom data-id=17 data-robot=robot "Vacuum this room"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["17"]}; toast "Vacuum heading to bedroom"; html 9228514b
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["17"]}; toast "Vacuum heading to bedroom"; html dc7cf0fb
 [2] data-e=scene.demo_bedroom_chill data-act=scene "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_bedroom_chill"}; toast "Chill"; html 59514331
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_bedroom_chill"}; toast "Chill"; html 14584ba1
 [3] data-act=tg data-k=6-0 ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_bedroom_ceiling"]}; html 31a07618
+  tap 1: call light.turn_on {"entity_id":["light.demo_bedroom_ceiling"]}; html f40184c8
 [4] data-act=tg data-k=6-1 ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_dimmable_light_1"]}; html 31a07618
+  tap 1: call light.turn_on {"entity_id":["light.demo_dimmable_light_1"]}; html f40184c8
 [5] data-act=tg data-k=6-2 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_spot_1"]}; html 31a07618
+  tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_spot_1"]}; html f40184c8
 [6] data-act=tg data-k=6-3 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_spot_2"]}; html 31a07618
+  tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_spot_2"]}; html f40184c8
 [7] data-e=cover.demo_curtain data-act=svc data-s=cover.open_cover ""
-  tap 1: call cover.open_cover {"entity_id":"cover.demo_curtain"}; html 31a07618
+  tap 1: call cover.open_cover {"entity_id":"cover.demo_curtain"}; html f40184c8
 [8] data-e=cover.demo_curtain data-act=svc data-s=cover.stop_cover ""
-  tap 1: call cover.stop_cover {"entity_id":"cover.demo_curtain"}; html 31a07618
+  tap 1: call cover.stop_cover {"entity_id":"cover.demo_curtain"}; html f40184c8
 [9] data-e=cover.demo_curtain data-act=svc data-s=cover.close_cover ""
-  tap 1: call cover.close_cover {"entity_id":"cover.demo_curtain"}; html 31a07618
+  tap 1: call cover.close_cover {"entity_id":"cover.demo_curtain"}; html f40184c8
 [10] data-e=cover.demo_curtain_2 data-act=svc data-s=cover.open_cover ""
-  tap 1: call cover.open_cover {"entity_id":"cover.demo_curtain_2"}; html 31a07618
+  tap 1: call cover.open_cover {"entity_id":"cover.demo_curtain_2"}; html f40184c8
 [11] data-e=cover.demo_curtain_2 data-act=svc data-s=cover.stop_cover ""
-  tap 1: call cover.stop_cover {"entity_id":"cover.demo_curtain_2"}; html 31a07618
+  tap 1: call cover.stop_cover {"entity_id":"cover.demo_curtain_2"}; html f40184c8
 [12] data-e=cover.demo_curtain_2 data-act=svc data-s=cover.close_cover ""
-  tap 1: call cover.close_cover {"entity_id":"cover.demo_curtain_2"}; html 31a07618
+  tap 1: call cover.close_cover {"entity_id":"cover.demo_curtain_2"}; html f40184c8
 [13] slide data-bar=6-0 "CeilingOff"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_bedroom_ceiling"],"brightness_pct":67}; button text "Ceiling67%"; button class "lvb on"; html 3e07386b
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_bedroom_ceiling"],"brightness_pct":67}; button text "Ceiling67%"; button class "lvb on"; html efdd1e1b
 [14] slide data-bar=6-1 "WallOff"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_dimmable_light_1"],"brightness_pct":67}; button text "Wall67%"; button class "lvb on"; html 11c1c027
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_dimmable_light_1"],"brightness_pct":67}; button text "Wall67%"; button class "lvb on"; html 63d68b97
 [15] slide data-bar=6-2 "Bed 178%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_spot_1"],"brightness_pct":67}; button text "Bed 167%"; html 31588b19
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_spot_1"],"brightness_pct":67}; button text "Bed 167%"; html 2a8b0e29
 [16] slide data-bar=6-3 "Bed 216%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_spot_2"],"brightness_pct":67}; button text "Bed 267%"; html 3f02f233
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_spot_2"],"brightness_pct":67}; button text "Bed 267%"; html 932cd543

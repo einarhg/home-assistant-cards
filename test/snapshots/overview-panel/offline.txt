@@ -19,6 +19,8 @@
 <div class="chips">
 <div class="chip ">
 <ha-icon icon="mdi:lightbulb-outline"></ha-icon>0 lights on</div>
+<div class="chip warn" data-a="info" data-e="lock.demo_front">
+<ha-icon icon="mdi:lock-alert"></ha-icon>Lock offline</div>
 <div class="chip " data-a="guest">
 <ha-icon icon="mdi:account-group-outline"></ha-icon>Guest mode off</div></div></div>
 <div class="card" id="s-actions">
@@ -133,7 +135,7 @@
 <div class="ttl"><span>
 <ha-icon icon="mdi:floor-plan"></ha-icon>Rooms</span><span>tap to toggle lights</span></div>
 <div class="rooms">
-<div class="rt " style="--g:#ffc861" data-a="light" data-e="light.demo_living_room" role="button">
+<div class="rt" style="--g:#ffc861" data-a="light" data-e="light.demo_living_room" role="button" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:sofa"></ha-icon></div>
 <svg viewBox="0 0 64 64" class="bulb">
@@ -142,7 +144,7 @@
 <rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".5"></rect></svg>
 <div class="rn">Living room</div>
 <div class="rm"></div></div>
-<div class="rt " style="--g:#ffc861" data-a="light" data-e="light.demo_kitchen" role="button">
+<div class="rt" style="--g:#ffc861" data-a="light" data-e="light.demo_kitchen" role="button" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:silverware-fork-knife"></ha-icon></div>
 <svg viewBox="0 0 64 64" class="bulb">
@@ -151,7 +153,7 @@
 <rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".5"></rect></svg>
 <div class="rn">Kitchen</div>
 <div class="rm"></div></div>
-<div class="rt " style="--g:#ffc861" data-a="light" data-e="light.demo_bedroom" role="button">
+<div class="rt" style="--g:#ffc861" data-a="light" data-e="light.demo_bedroom" role="button" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:bed"></ha-icon></div>
 <svg viewBox="0 0 64 64" class="bulb">
@@ -160,7 +162,7 @@
 <rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".5"></rect></svg>
 <div class="rn">Bedroom</div>
 <div class="rm"><span>0/2 on</span></div></div>
-<div class="rt " style="--g:#ffc861" data-a="light" data-e="light.demo_office" role="button">
+<div class="rt" style="--g:#ffc861" data-a="light" data-e="light.demo_office" role="button" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:desk"></ha-icon></div>
 <svg viewBox="0 0 64 64" class="bulb">
@@ -169,7 +171,7 @@
 <rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".5"></rect></svg>
 <div class="rn">Office</div>
 <div class="rm"></div></div>
-<div class="rt " style="--g:#ffc861" data-a="light" data-e="light.demo_bathroom" role="button">
+<div class="rt" style="--g:#ffc861" data-a="light" data-e="light.demo_bathroom" role="button" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:shower"></ha-icon></div>
 <svg viewBox="0 0 64 64" class="bulb">
@@ -178,7 +180,7 @@
 <rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".5"></rect></svg>
 <div class="rn">Bathroom</div>
 <div class="rm"></div></div>
-<div class="rt " style="--g:#ffc861" data-a="light" data-e="light.demo_entry" role="button">
+<div class="rt" style="--g:#ffc861" data-a="light" data-e="light.demo_entry" role="button" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:door"></ha-icon></div>
 <svg viewBox="0 0 64 64" class="bulb">
@@ -361,72 +363,75 @@
 [0] data-a=info data-e=weather.demo_forecast_home "Good night–° · Unavailable"
   tap 1: more-info weather.demo_forecast_home
   tap 2: more-info weather.demo_forecast_home
-[1] data-a=light data-e=light.demo_living_room "Living room"
-  tap 1: call light.toggle {"entity_id":"light.demo_living_room"}
-  tap 2: call light.toggle {"entity_id":"light.demo_living_room"}
-[2] data-a=light data-e=light.demo_kitchen "Kitchen"
-  tap 1: call light.toggle {"entity_id":"light.demo_kitchen"}
-  tap 2: call light.toggle {"entity_id":"light.demo_kitchen"}
-[3] data-a=light data-e=light.demo_bedroom "Bedroom 0/2 on"
-  tap 1: call light.toggle {"entity_id":"light.demo_bedroom"}
-  tap 2: call light.toggle {"entity_id":"light.demo_bedroom"}
-[4] data-a=light data-e=light.demo_office "Office"
-  tap 1: call light.toggle {"entity_id":"light.demo_office"}
-  tap 2: call light.toggle {"entity_id":"light.demo_office"}
-[5] data-a=light data-e=light.demo_bathroom "Bathroom"
-  tap 1: call light.toggle {"entity_id":"light.demo_bathroom"}
-  tap 2: call light.toggle {"entity_id":"light.demo_bathroom"}
-[6] data-a=light data-e=light.demo_entry "Entry"
-  tap 1: call light.toggle {"entity_id":"light.demo_entry"}
-  tap 2: call light.toggle {"entity_id":"light.demo_entry"}
-[7] data-a=info data-e=sensor.demo_washing_machine_operation_state "OfflinePick a program"
-  tap 1: more-info sensor.demo_washing_machine_operation_state
-  tap 2: more-info sensor.demo_washing_machine_operation_state
-[8] data-sel=select.demo_washing_machine_selected_program data-w=washer "Choose program"
-  tap 1: no option to pick
-  tap 2: no option to pick
-[9] data-a=info data-e=lock.demo_front "UnavailableSmart lock"
+[1] data-a=info data-e=lock.demo_front "Lock offline"
   tap 1: more-info lock.demo_front
   tap 2: more-info lock.demo_front
-[10] data-a=info data-e=binary_sensor.demo_door_sensor_contact "OfflineFront door"
+[2] data-a=light data-e=light.demo_living_room "Living room"
+  tap 1: call light.toggle {"entity_id":"light.demo_living_room"}
+  tap 2: call light.toggle {"entity_id":"light.demo_living_room"}
+[3] data-a=light data-e=light.demo_kitchen "Kitchen"
+  tap 1: call light.toggle {"entity_id":"light.demo_kitchen"}
+  tap 2: call light.toggle {"entity_id":"light.demo_kitchen"}
+[4] data-a=light data-e=light.demo_bedroom "Bedroom0/2 on"
+  tap 1: call light.toggle {"entity_id":"light.demo_bedroom"}
+  tap 2: call light.toggle {"entity_id":"light.demo_bedroom"}
+[5] data-a=light data-e=light.demo_office "Office"
+  tap 1: call light.toggle {"entity_id":"light.demo_office"}
+  tap 2: call light.toggle {"entity_id":"light.demo_office"}
+[6] data-a=light data-e=light.demo_bathroom "Bathroom"
+  tap 1: call light.toggle {"entity_id":"light.demo_bathroom"}
+  tap 2: call light.toggle {"entity_id":"light.demo_bathroom"}
+[7] data-a=light data-e=light.demo_entry "Entry"
+  tap 1: call light.toggle {"entity_id":"light.demo_entry"}
+  tap 2: call light.toggle {"entity_id":"light.demo_entry"}
+[8] data-a=info data-e=sensor.demo_washing_machine_operation_state "OfflinePick a program"
+  tap 1: more-info sensor.demo_washing_machine_operation_state
+  tap 2: more-info sensor.demo_washing_machine_operation_state
+[9] data-sel=select.demo_washing_machine_selected_program data-w=washer "Choose program"
+  tap 1: no option to pick
+  tap 2: no option to pick
+[10] data-a=info data-e=lock.demo_front "UnavailableSmart lock"
+  tap 1: more-info lock.demo_front
+  tap 2: more-info lock.demo_front
+[11] data-a=info data-e=binary_sensor.demo_door_sensor_contact "OfflineFront door"
   tap 1: more-info binary_sensor.demo_door_sensor_contact
   tap 2: more-info binary_sensor.demo_door_sensor_contact
-[11] data-a=info data-e=binary_sensor.demo_smoke_detector_smoke "OfflineSmoke"
+[12] data-a=info data-e=binary_sensor.demo_smoke_detector_smoke "OfflineSmoke"
   tap 1: more-info binary_sensor.demo_smoke_detector_smoke
   tap 2: more-info binary_sensor.demo_smoke_detector_smoke
-[12] data-a=info data-e=cover.demo_curtain "Left curtainUnavailable"
+[13] data-a=info data-e=cover.demo_curtain "Left curtainUnavailable"
   tap 1: more-info cover.demo_curtain
   tap 2: more-info cover.demo_curtain
-[13] data-a=info data-e=cover.demo_curtain_2 "Right curtainUnavailable"
+[14] data-a=info data-e=cover.demo_curtain_2 "Right curtainUnavailable"
   tap 1: more-info cover.demo_curtain_2
   tap 2: more-info cover.demo_curtain_2
-[14] data-a=info data-e=sensor.demo_living_room_air_temperature "Living room –"
+[15] data-a=info data-e=sensor.demo_living_room_air_temperature "Living room –"
   tap 1: more-info sensor.demo_living_room_air_temperature
   tap 2: more-info sensor.demo_living_room_air_temperature
-[15] data-a=info data-e=sensor.demo_bedroom_air_temperature "Bedroom –"
+[16] data-a=info data-e=sensor.demo_bedroom_air_temperature "Bedroom –"
   tap 1: more-info sensor.demo_bedroom_air_temperature
   tap 2: more-info sensor.demo_bedroom_air_temperature
-[16] data-a=info data-e=sensor.demo_kitchen_air_temperature "Kitchen –"
+[17] data-a=info data-e=sensor.demo_kitchen_air_temperature "Kitchen –"
   tap 1: more-info sensor.demo_kitchen_air_temperature
   tap 2: more-info sensor.demo_kitchen_air_temperature
-[17] data-a=info data-e=sensor.demo_office_air_temperature "Office –"
+[18] data-a=info data-e=sensor.demo_office_air_temperature "Office –"
   tap 1: more-info sensor.demo_office_air_temperature
   tap 2: more-info sensor.demo_office_air_temperature
-[18] data-a=info data-e=sensor.demo_bathroom_air_temperature "Bathroom –"
+[19] data-a=info data-e=sensor.demo_bathroom_air_temperature "Bathroom –"
   tap 1: more-info sensor.demo_bathroom_air_temperature
   tap 2: more-info sensor.demo_bathroom_air_temperature
-[19] data-a=info data-e=sensor.demo_balcony_air_temperature "Outside –"
+[20] data-a=info data-e=sensor.demo_balcony_air_temperature "Outside –"
   tap 1: more-info sensor.demo_balcony_air_temperature
   tap 2: more-info sensor.demo_balcony_air_temperature
-[20] data-a=info data-e=vacuum.demo_robot_robot_cleaner "Unavailable"
+[21] data-a=info data-e=vacuum.demo_robot_robot_cleaner "Unavailable"
   tap 1: more-info vacuum.demo_robot_robot_cleaner
   tap 2: more-info vacuum.demo_robot_robot_cleaner
-[21] data-pl=info "Music · LoungeNothing playingPick a playlist, station or album"
+[22] data-pl=info "Music · LoungeNothing playingPick a playlist, station or album"
   tap 1: more-info media_player.demo_lounge_audio
   tap 2: more-info media_player.demo_lounge_audio
-[22] data-pl=lib "Choose music"
+[23] data-pl=lib "Choose music"
   tap 1: music library open (1) for media_player.demo_lounge_audio
   tap 2: music library open (1) for media_player.demo_lounge_audio
-[23] data-a=info data-e=weather.demo_forecast_home "–°Unavailable outside"
+[24] data-a=info data-e=weather.demo_forecast_home "–°Unavailable outside"
   tap 1: more-info weather.demo_forecast_home
   tap 2: more-info weather.demo_forecast_home

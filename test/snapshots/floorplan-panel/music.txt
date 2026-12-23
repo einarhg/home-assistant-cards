@@ -422,7 +422,7 @@
 <div class="pl" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
 <div class="pl-top">
-<button class="pl-art pic" data-pl="lib" aria-label="Music library" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test')">
+<button class="pl-art pic" data-pl="lib" aria-label="Music library" style="background-image:url(&quot;http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test&quot;)">
 <ha-icon icon="mdi:music"></ha-icon></button>
 <div class="pl-tt" data-pl="info">
 <div class="pl-k"><span class="eq"><i style="animation-delay:-0.00s"></i><i style="animation-delay:-0.23s"></i><i style="animation-delay:-0.46s"></i><i style="animation-delay:-0.69s"></i><i style="animation-delay:-0.92s"></i></span><span>Now playing · Lounge</span></div>
@@ -528,7 +528,7 @@
 <div class="pl" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
 <div class="pl-top">
-<button class="pl-art pic" data-pl="lib" aria-label="Music library" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test')">
+<button class="pl-art pic" data-pl="lib" aria-label="Music library" style="background-image:url(&quot;http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test&quot;)">
 <ha-icon icon="mdi:music"></ha-icon></button>
 <div class="pl-tt" data-pl="info">
 <div class="pl-k"><span class="eq"><i style="animation-delay:-0.00s"></i><i style="animation-delay:-0.23s"></i><i style="animation-delay:-0.46s"></i><i style="animation-delay:-0.69s"></i><i style="animation-delay:-0.92s"></i></span><span>Now playing · Lounge</span></div>
@@ -575,16 +575,16 @@
 
 ## Buttons
 [0] div.ov.wpop.open "Now playing · LoungePlay That Funky MusicWild Cherry · Wild Cherry2:10-2:50LoungeStudyTV"
-  tap 1: button class "ov wpop"; html 0d31d924
+  tap 1: button class "ov wpop"; html fe67d754
 [1] data-mu=close ""
-  tap 1: html 0d31d924
+  tap 1: html fe67d754
 [2] data-pl=mute ""
-  tap 1: call media_player.volume_mute {"entity_id":"media_player.demo_lounge_audio","is_volume_muted":true}; html a24c97f2
+  tap 1: call media_player.volume_mute {"entity_id":"media_player.demo_lounge_audio","is_volume_muted":true}; html 9ba0c582
 [3] input.pl-v ""
-  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.demo_lounge_audio","volume_level":0.37}; html c5c8fb8a
+  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.demo_lounge_audio","volume_level":0.37}; html 9a89d7ba
 [4] data-ent=media_player.demo_lounge_audio data-mu=spk "Lounge"
-  tap 1: html a24c97f2
+  tap 1: html 9ba0c582
 [5] data-ent=media_player.demo_speaker_2 data-mu=spk "Study"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_speaker_2","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to Study"; button class "pill sm pend"; html 35d1929c
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_speaker_2","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to Study"; button class "pill sm pend"; html 4115fd4c
 [6] data-ent=media_player.demo_second_tv data-mu=spk "TV"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_second_tv","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to TV"; button class "pill sm pend"; html 519ebbc3
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_second_tv","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to TV"; button class "pill sm pend"; html 440b0cd3

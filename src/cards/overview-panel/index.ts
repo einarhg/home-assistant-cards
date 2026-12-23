@@ -8,7 +8,7 @@
 //   styles.ts    the page's CSS
 //   index.ts     this file: the card element, and what each control does
 
-import { attrOf, canLock, stateOf, navigate, openMoreInfo } from '../../core/ha.ts';
+import { attrOf, navigate, openMoreInfo } from '../../core/ha.ts';
 import type { HassServices } from '../../core/ha.ts';
 import { HistoryRequest } from '../../core/history.ts';
 import type { HassWebSocket, HistoryResult } from '../../core/history.ts';
@@ -19,7 +19,7 @@ import type { PlayerHass } from '../../devices/player/player.ts';
 import { VacuumControl } from '../../devices/vacuum/index.ts';
 import { dragDial } from '../../features/climate/dial.ts';
 import '../../features/health/health-card.ts';
-import { runAction } from '../../features/actions/actions.ts';
+import { lockDoor, runAction } from '../../features/actions/actions.ts';
 import { Laundry } from '../../features/laundry/controller.ts';
 import { LibraryHost, bindPlayer, tickPlayers } from '../../features/music/music.ts';
 import { ForecastFeed } from '../../devices/weather.ts';
@@ -192,7 +192,7 @@ export class OverviewPanel extends SectionCard<object, OverviewHass> {
         if (d.e) void this.call(...switchLights('toggle', d.e));
         break;
       case 'lock':
-        if (d.e && canLock(stateOf(this.hass, d.e))) void this.report(this.call('lock', 'lock', { entity_id: d.e }), 'Locking…');
+        if (d.e) lockDoor(this, d.e);
         break;
       case 'action': {
         const action = this.home.actions.find(({ run }) => run === d.e);

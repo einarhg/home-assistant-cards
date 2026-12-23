@@ -8,22 +8,23 @@ import { oneDecimal } from '../../core/num.ts';
 import { cap, esc } from '../../core/text.ts';
 import { dateText, greeting, timeText } from '../../core/time.ts';
 import type { clock as readClock } from '../../core/time.ts';
-import { isWaiting, noteOf, readAppliance } from '../../devices/appliance/index.ts';
 import { readThermostat } from '../../devices/climate/thermostat.ts';
 import type { Target, ThermostatTargets } from '../../devices/climate/thermostat.ts';
-import { personName, whereabouts } from '../../devices/person.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 import { robotBody } from '../../devices/vacuum/drawing.ts';
 import { cleanedWords, readVacuum, vacuumColour } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { dialSvg } from '../../features/climate/dial.ts';
 import { findings } from '../../features/health/health.ts';
+import { roomTile } from '../../features/lights/tile.ts';
 import { playerHtml } from '../../features/music/music.ts';
+import { greetedName, homeFacts } from '../../features/warnings/facts.ts';
+import type { Fact } from '../../features/warnings/facts.ts';
 import { weatherIcon, weatherName } from '../../devices/weather.ts';
 import type { ForecastEntry } from '../../devices/weather.ts';
 import { actionsOn, devicesOf, mainPlayer } from '../../home/home.ts';
 import type { Home, Room } from '../../home/home.ts';
-import { outsideReading, readRoom } from '../../home/rooms.ts';
+import { outsideReading } from '../../home/rooms.ts';
 import { u } from '../../ui/styles.ts';
 import type { readHealth } from './model.ts';
 
@@ -36,47 +37,34 @@ export function alertSection(hass: States, home: Home) {
   return smoke.length ? `<div class="smoke"><ha-icon icon="mdi:fire-alert"></ha-icon><b>Smoke detected${where && devicesOf(home, 'smoke').length > 1 ? ` · ${esc(where)}` : ''}</b></div>` : '';
 }
 
-/** Greeting, clock and date; weather now; chips for lights, doors, appliances, who is home, guest mode. */
-export function headSection(hass: States, home: Home, x: { clock: ReturnType<typeof readClock>; lights: number }) {
-  const { clock, lights } = x;
-  const people = devicesOf(home, 'person');
-  // One person is greeted by name.
-  const firstName = people.length === 1 ? personName(hass, people[0]!) : '';
+/** A fact as a chip. */
+function chip({ icon, text, tone, hint, tap }: Fact) {
+  const act = !tap ? '' : tap.do === 'emptied' ? `data-a="emptied" data-w="${esc(tap.appliance.id)}"` : `data-a="${tap.do}" data-e="${esc(tap.entity)}"`;
+  return `<div class="chip ${tone}" ${act}><ha-icon icon="${icon}"></ha-icon>${esc(text)}${hint ? ' · ' + hint : ''}</div>`;
+}
+
+/** Greeting, clock and date; weather now; chips for what goes on in the home, and guest mode. */
+export function headSection(hass: States, home: Home, clock: ReturnType<typeof readClock>) {
+  const guests = stateOf(hass, home.guestMode) === 'on';
+  const guestMode = home.guestMode
+    ? `<div class="chip ${guests ? 'live' : ''}" data-a="guest"><ha-icon icon="mdi:account-group${guests ? '' : '-outline'}"></ha-icon>Guest mode ${guests ? 'on' : 'off'}</div>` : '';
+  const time = `<div><div class="h1">${esc(clock.time)}</div><div class="h2">${esc(clock.date)}</div></div>`;
+  const chips = `<div class="chips">${homeFacts(hass, home).map(chip).join('')}${guestMode}</div>`;
+  if (!home.weather && !home.outside?.temperature) return time + chips;
+
+  const name = greetedName(hass, home);
   const weather = stateOf(hass, home.weather);
   const { temp, humidity, fallback, humidityFallback } = outsideReading(hass, home);
-  const chip = (icon: string, text: string, cls: string, action = '', entity = '') =>
-    `<div class="chip ${cls}" ${action ? `data-a="${action}"` : ''}${entity ? ` data-e="${esc(entity)}"` : ''}><ha-icon icon="${icon}"></ha-icon>${esc(text)}</div>`;
-
-  const chips = [chip(lights ? 'mdi:lightbulb-on' : 'mdi:lightbulb-outline', lights + (lights === 1 ? ' light on' : ' lights on'), '')];
-  const locks = devicesOf(home, 'lock');
-  for (const { entity, name } of locks) {
-    const lock = stateOf(hass, entity);
-    const door = locks.length > 1 ? name : 'Door';
-    if (lock === 'unlocked') chips.push(chip('mdi:lock-open-variant', `${door} unlocked · tap to lock`, 'warn', 'lock', entity));
-    else if (lock === 'locked') chips.push(chip('mdi:lock', `${door} locked`, '', 'info', entity));
-    else if (lock === 'jammed') chips.push(chip('mdi:lock-alert', `${locks.length > 1 ? name : 'Lock'} jammed`, 'warn', 'info', entity));
-    else if (!isMissing(lock)) chips.push(chip('mdi:lock-clock', cap(lock) + '…', ''));
-  }
-  for (const { entity, name } of devicesOf(home, 'door')) if (stateOf(hass, entity) === 'on') chips.push(chip('mdi:door-open', name + ' open', 'warn'));
-
-  for (const appliance of devicesOf(home, 'appliance')) {
-    const note = noteOf(appliance, readAppliance(hass, appliance), isWaiting(hass, appliance));
-    if (!note || note.quiet) continue;
-    const emptied = note.act === 'emptied';
-    chips.push(`<div class="chip ${note.tone}" ${emptied ? `data-a="emptied" data-w="${esc(appliance.id)}"` : `data-a="info" data-e="${esc(appliance.entity)}"`}><ha-icon icon="${note.icon}"></ha-icon>${esc(note.text)}${emptied ? ' · tap when emptied' : ''}</div>`);
-  }
-
-  for (const person of people) {
-    const where = whereabouts(hass, person.entity);
-    if (where) chips.push(chip('mdi:account', people.length > 1 ? `${personName(hass, person)} · ${where.toLowerCase()}` : where, where === 'Home' ? 'good' : ''));
-  }
-  if (home.guestMode) chips.push(
-    stateOf(hass, home.guestMode) === 'on' ? chip('mdi:account-group', 'Guest mode on', 'live', 'guest') : chip('mdi:account-group-outline', 'Guest mode off', '', 'guest'),
-  );
-
-  const time = `<div><div class="h1">${esc(clock.time)}</div><div class="h2">${esc(clock.date)}</div></div>`;
-  if (!home.weather && !home.outside?.temperature) return `${time}<div class="chips">${chips.join('')}</div>`;
-  return `${time}<div class="hsep"></div><div class="sum"${home.weather ? ` data-a="info" data-e="${esc(home.weather)}"` : ''}><div class="s1">${greeting(clock.hour)}${firstName ? ', ' + esc(firstName) : ''}</div><div class="s2"><ha-icon icon="${weatherIcon(weather)}"></ha-icon>${temp != null && Number.isFinite(temp) ? Math.round(temp) : '–'}°${fallback && temp != null ? ' forecast' : ''} · ${esc(weatherName(weather))}${humidity != null ? ' · ' + Math.round(Number(humidity)) + '% humidity' + (humidityFallback ? ' (forecast)' : '') : ''}</div></div> <div class="chips">${chips.join('')}</div>`;
+  const degrees = temp != null && Number.isFinite(temp) ? Math.round(temp) : '–';
+  const damp = humidity == null ? '' : ` · ${Math.round(Number(humidity))}% humidity${humidityFallback ? ' (forecast)' : ''}`;
+  return [
+    time, '<div class="hsep"></div>',
+    `<div class="sum"${home.weather ? ` data-a="info" data-e="${esc(home.weather)}"` : ''}>`,
+    `<div class="s1">${greeting(clock.hour)}${name ? ', ' + esc(name) : ''}</div>`,
+    `<div class="s2"><ha-icon icon="${weatherIcon(weather)}"></ha-icon>`,
+    `${degrees}°${fallback && temp != null ? ' forecast' : ''} · ${esc(weatherName(weather))}${damp}</div></div>`,
+    chips,
+  ].join('');
 }
 
 /** One thermostat dial. `target` overrides the thermostat's target (one just set, not yet confirmed). */
@@ -96,16 +84,10 @@ export const climateSection = (hass: States, home: Home, targets: ThermostatTarg
   `<div class="ttl"><span><ha-icon icon="mdi:thermostat"></ha-icon>Climate</span><span>drag a ring to set</span></div><div class="dials">${home.rooms.filter((room) => room.climate).map((room) => dial(hass, home, room, targets.get(room.climate!))).join('')}</div>`;
 
 /** Room tiles: tap to toggle the light. */
-export function roomsSection(hass: States, home: Home) {
-  const tiles = home.lit
-    .map((room) => {
-      const r = readRoom(hass, room);
-      const bulb = `<svg viewBox="0 0 64 64" class="bulb">${r.on ? `<circle cx="32" cy="27" r="27" fill="${r.glow}" opacity="${(0.18 + 0.22 * r.level).toFixed(2)}"/>` : ''}<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="${r.on ? r.glow : 'none'}" ${r.on ? `style="filter:drop-shadow(0 0 6px ${r.glow})"` : ''} stroke="#fff" stroke-width="2.4" opacity="${r.on ? 1 : 0.45}"/><rect x="23" y="52" width="18" height="4" rx="2" fill="#fff" opacity=".5"/><rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".5"/></svg>`;
-      return `<div class="rt ${r.on ? 'on' : ''}" style="--g:${r.glow}" data-a="light" data-e="${esc(room.light)}" role="button"><div class="ic"><ha-icon icon="${esc(room.icon || 'mdi:home')}"></ha-icon></div>${bulb}<div class="rn">${esc(room.name)}</div> <div class="rm">${r.temp != null ? `<span>${oneDecimal(r.temp)}°</span>` : ''}${r.humidity != null ? `<span>${Math.round(r.humidity)}%</span>` : ''}${r.bulbsOn != null ? `<span>${r.bulbsOn}/${r.bulbs} on</span>` : ''}</div></div>`;
-    })
-    .join('');
-  return `<div class="ttl"><span><ha-icon icon="mdi:floor-plan"></ha-icon>Rooms</span><span>tap to toggle lights</span></div><div class="rooms">${tiles}</div>`;
-}
+export const roomsSection = (hass: States, home: Home) => [
+  '<div class="ttl"><span><ha-icon icon="mdi:floor-plan"></ha-icon>Rooms</span><span>tap to toggle lights</span></div>',
+  `<div class="rooms">${home.lit.map((room) => roomTile(hass, room, `data-a="light" data-e="${esc(room.light)}"`)).join('')}</div>`,
+].join('');
 
 /** Quick action buttons; a running script lights up. `armed`: the first tap on a button that needs two. */
 export function actionsSection(hass: States, home: Home, armed: string | null) {

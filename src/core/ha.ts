@@ -101,6 +101,12 @@ export const isMissing = (v: unknown) => v == null || v === '' || v === 'unavail
 /** A state as words ("go_charging" becomes "Go charging"), or "–" when there is no reading. */
 export const stateText = (v: unknown) => (isMissing(v) ? '–' : humanize(v));
 
+/** Home Assistant's app can run at another address than its server, and then says where its pictures are. */
+export interface HassPictures { hassUrl?(path: string): string }
+/** The address of a picture that an entity or a library names, or '' for none. */
+export const pictureUrl = (hass: HassPictures | null | undefined, path: unknown) =>
+  (typeof path !== 'string' ? '' : path.startsWith('/') && hass?.hassUrl ? hass.hassUrl(path) : path);
+
 /** Opens HA's own details dialog for an entity. `el` is the card (the event must leave its shadow root). */
 export const openMoreInfo = (el: EventTarget, entityId: string) =>
   el.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId }, bubbles: true, composed: true }));

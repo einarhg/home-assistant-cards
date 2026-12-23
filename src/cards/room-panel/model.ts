@@ -3,7 +3,6 @@
 import { attrOf, isMissing, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { clock } from '../../core/time.ts';
-import { isWaiting, noteOf, readAppliance } from '../../devices/appliance/index.ts';
 import { readThermostat } from '../../devices/climate/thermostat.ts';
 import type { Target } from '../../devices/climate/thermostat.ts';
 import { lampState } from '../../devices/light/lamps.ts';
@@ -14,6 +13,7 @@ import type { PlayerHass } from '../../devices/player/player.ts';
 import { readVacuum, roomZones } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { readPlayer } from '../../features/music/music.ts';
+import { applianceFacts } from '../../features/warnings/facts.ts';
 import { weatherIcon } from '../../devices/weather.ts';
 import { actionsOn, devicesOf, floorOf, mainPlayer } from '../../home/home.ts';
 import type { Home, Room } from '../../home/home.ts';
@@ -38,11 +38,9 @@ function chips(hass: States | undefined, home: Home) {
   const out: HeaderChip[] = [];
   const { temp: outside, fallback } = outsideReading(hass, home);
   if (home.weather || home.outside?.temperature) out.push({ icon: weatherIcon(stateOf(hass, home.weather)), text: `${outside == null ? '–' : Math.round(outside)}°${fallback && outside != null ? ' forecast' : ''}`, cls: fallback ? 'warn' : '', act: null });
-  for (const appliance of devicesOf(home, 'appliance')) {
-    const note = noteOf(appliance, readAppliance(hass, appliance), isWaiting(hass, appliance));
-    if (!note) continue;
-    const emptied = note.act === 'emptied';
-    out.push({ icon: note.icon, text: note.text, cls: emptied ? note.tone + ' lwp' : note.tone, act: emptied ? { act: 'emptied', id: appliance.id } : { act: 'more', ent: appliance.entity } });
+  for (const { icon, text, tone, tap } of applianceFacts(hass, home, true)) {
+    out.push(tap?.do === 'emptied' ? { icon, text, cls: tone + ' lwp', act: { act: 'emptied', id: tap.appliance.id } }
+      : { icon, text, cls: tone, act: { act: 'more', ent: tap?.entity } });
   }
   if (devicesOf(home, 'smoke').some(({ entity }) => !['on', 'off'].includes(stateOf(hass, entity)))) out.push({ icon: 'mdi:smoke-detector-alert', text: 'Smoke detector offline', cls: 'warn', act: null });
   const player = mainPlayer(home);

@@ -16,7 +16,7 @@
 <div class="pl page" data-ent="media_player.demo_plex">
 <div class="pl-in">
 <div class="pl-top">
-<img class="pl-art" style="object-fit:cover" alt="" src="/api/media_player_proxy/demo?token=test">
+<img class="pl-art" style="object-fit:cover" alt="" src="http://cards.test/api/media_player_proxy/demo?token=test">
 <div class="pl-tt" style="cursor:default">
 <div class="pl-k">Plex · Playing</div>
 <div class="pl-t">Example Show · S1 · E1</div>
@@ -37,14 +37,14 @@
 
 ## Buttons
 [0] data-act=source data-source=film ""
-  tap 1: html fcb96a65
+  tap 1: html c31eb1f0
 [1] data-act=source data-source=music ""
-  tap 1: button class "rb on"; html 59bb75f7
+  tap 1: button class "rb on"; html 19d7bc37
 [2] data-film=back ""
-  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":860}; html 2d9c479c
+  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":860}; html b0e27969
 [3] data-film=playback ""
-  tap 1: call media_player.media_pause {"entity_id":"media_player.demo_plex"}; html 2d9c479c
+  tap 1: call media_player.media_pause {"entity_id":"media_player.demo_plex"}; html b0e27969
 [4] data-film=ahead ""
-  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":890}; html 09427a5e
+  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":890}; html 1a066cd3
 [5] data-film=stop ""
-  tap 1: call media_player.media_stop {"entity_id":"media_player.demo_plex"}; html 09427a5e
+  tap 1: call media_player.media_stop {"entity_id":"media_player.demo_plex"}; html 1a066cd3

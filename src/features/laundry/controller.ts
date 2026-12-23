@@ -1,20 +1,13 @@
 // What an appliance's section does: its buttons, and choices that the machine only offers after a while.
 
-import type { HassStates, ServiceData } from '../../core/ha.ts';
 import { Pending } from '../../core/pending.ts';
-import { moduleOf } from '../../devices/appliance/index.ts';
+import { markEmptied, moduleOf } from '../../devices/appliance/index.ts';
 import type { Appliance, ApplianceCommand } from '../../devices/appliance/index.ts';
 import { ConfirmTap } from '../../ui/confirm-tap.ts';
+import type { CardHost } from '../../ui/host.ts';
 import { laundrySection } from './view.ts';
 
-interface LaundryHost {
-  shadowRoot: ShadowRoot;
-  hass?: HassStates | undefined;
-  redraw(): void;
-  toast(text: string): void;
-  report(request: PromiseLike<boolean>, message: string): Promise<void>;
-  call(domain: string, service: string, data: ServiceData): PromiseLike<boolean>;
-}
+type LaundryHost = Omit<CardHost, 'home' | 'isConnected'>;
 
 /** One per appliance and host. The host owns placement, service calls and redraws. */
 export class Laundry {
@@ -68,7 +61,7 @@ export class Laundry {
     if (d.w !== this.appliance.id) return;
     switch (d.a) {
       case 'emptied':
-        void this.host.report(this.host.call('input_boolean', 'turn_off', { entity_id: this.appliance.waiting }), 'Marked as emptied');
+        void this.host.report(this.host.call(...markEmptied(this.appliance)), 'Marked as emptied');
         break;
       case 'wpower': void this.send({ do: 'power' }); break;
       case 'wstart': void this.send({ do: 'start' }); break;

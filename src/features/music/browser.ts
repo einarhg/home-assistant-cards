@@ -10,7 +10,7 @@ import { bindPressFeedback } from '../../ui/press.ts';
 import { barHtml, itemsHtml, thumbHtml } from './browser-view.ts';
 import { ICONS } from './icons.ts';
 import { esc } from '../../core/text.ts';
-import { fields } from '../../core/ha.ts';
+import { fields, pictureUrl } from '../../core/ha.ts';
 import type { Folder, LibraryHass, MediaItem, PlayerModule } from '../../devices/player/types.ts';
 import { CSS, EMBEDDED_CSS } from './browser-styles.ts';
 
@@ -125,12 +125,6 @@ class MusicLibrary extends HTMLElement {
   _pageTabs() {
     const stations = this._tabs.find(({ id }) => id === 'radio');
     return [...(this._noRecent ? [] : [RECENT]), ...this._tabs.filter((tab) => tab !== SEARCH && (tab !== stations || this._cache[key(tab)]?.length))];
-  }
-
-  _url(value?: string | null) {
-    if (!value) return '';
-    const url = String(value);
-    return url.charAt(0) === '/' && this._hass && this._hass.hassUrl ? this._hass.hassUrl(url) : url;
   }
 
   async _browse(folder: Folder) {
@@ -343,7 +337,7 @@ class MusicLibrary extends HTMLElement {
   }
 
   private get _view() {
-    return { embedded: this._embedded, url: (value?: string | null) => this._url(value) };
+    return { embedded: this._embedded, url: (path?: string | null) => pictureUrl(this._hass, path) };
   }
 
   _listHtml(items: MediaItem[]) {

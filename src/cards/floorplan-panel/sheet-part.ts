@@ -1,8 +1,9 @@
 // Selected room controls replace the rail on wide screens and slide up on phones.
 
 import { ThermostatTargets } from '../../devices/climate/thermostat.ts';
-import { canLock, openMoreInfo, stateOf } from '../../core/ha.ts';
+import { openMoreInfo } from '../../core/ha.ts';
 import { dragBrightness } from '../../devices/light/brightness.ts';
+import { lockDoor } from '../../features/actions/actions.ts';
 import { sheetBodyHtml, sheetHeadHtml } from './sheet.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { HomeMap } from './card.ts';
@@ -96,9 +97,8 @@ export class SheetPart {
       return;
     }
     if (act === 'mode' && room && room.climate) card.call('climate', 'set_hvac_mode', { entity_id: room.climate, hvac_mode: el.getAttribute('data-m') });
-    else if (act === 'lock' && canLock(stateOf(card.hass, entity))) {
-      card.call('lock', 'lock', { entity_id: entity });
-    } else if (act === 'svc') {
+    else if (act === 'lock') lockDoor(card, entity);
+    else if (act === 'svc') {
       const [domain, service] = el.getAttribute('data-s')?.split('.') ?? [];
       if (domain && service) card.call(domain, service, { entity_id: el.getAttribute('data-e') });
     } else if (act === 'more' && el.dataset.e) openMoreInfo(card, el.dataset.e);

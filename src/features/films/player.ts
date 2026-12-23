@@ -1,19 +1,20 @@
 // What plays on the TV: a film or an episode, with its controls.
 
 import { stateOf, stateObj } from '../../core/ha.ts';
-import type { ServiceData, HassStates } from '../../core/ha.ts';
+import type { HassPictures, HassStates } from '../../core/ha.ts';
 import { filmModule } from '../../devices/player/film.ts';
 import type { FilmSetup } from '../../devices/player/film.ts';
 import { clamp } from '../../core/num.ts';
 import { esc } from '../../core/text.ts';
-import { canStop, playPosition, trackTime, rememberSeek } from '../../devices/player/player.ts';
+import { canStop, coverOf, playPosition, trackTime, rememberSeek } from '../../devices/player/player.ts';
+import type { CardHost } from '../../ui/host.ts';
 
 /**
  * What player `id` is playing. By default the block in the films menu (.film, filmCss). `player` draws it
  * as the shared music player instead (playerCss): `page` the whole-page layout (playerPageCss), `idle` as low as a player with
  * nothing loaded, so the Home Map's card keeps its height. Its buttons then carry data-film, not data-a.
  */
-export function filmHtml(hass: HassStates | undefined, setup: FilmSetup, id?: string, player?: { idle?: boolean; page?: boolean }) {
+export function filmHtml(hass: (HassStates & HassPictures) | undefined, setup: FilmSetup, id?: string, player?: { idle?: boolean; page?: boolean }) {
   const st = stateObj(hass, id);
   if (!id || !st) return '';
   const { id: module, name, icon } = filmModule(setup);
@@ -22,7 +23,7 @@ export function filmHtml(hass: HassStates | undefined, setup: FilmSetup, id?: st
   const playing = st.state === 'playing';
   const title = a.media_title || from;
   const episode = a.media_series_title ? [a.media_series_title, a.media_season != null ? 'S'+String(a.media_season) : '', a.media_episode != null ? 'E'+String(a.media_episode) : ''].filter(Boolean).join(' · ') : '';
-  const picture = String(a.entity_picture_local || a.entity_picture || '');
+  const picture = coverOf(hass, id);
   const progress = playPosition(hass, id);
   const seek = progress && (Number(a.supported_features) & 2) ? '' : 'disabled';
   const action = player ? 'data-film' : 'data-a';
@@ -32,7 +33,7 @@ export function filmHtml(hass: HassStates | undefined, setup: FilmSetup, id?: st
       <button ${action}="ahead" aria-label="Skip forward 30 seconds" ${seek}><ha-icon icon="mdi:fast-forward-30"></ha-icon></button>
       ${stop ? `<button ${action}="stop" aria-label="Stop playback"><ha-icon icon="mdi:stop"></ha-icon></button>` : ''}`;
   if (player) {
-    const art = picture.startsWith('/') && !picture.startsWith('//')
+    const art = picture
       ? `<img class="pl-art" style="object-fit:cover" alt="" src="${esc(picture)}">`
       : `<div class="pl-art"><ha-icon icon="${esc(icon)}"></ha-icon></div>`;
     return `<div class="pl${player.page ? ' page' : ''}" data-ent="${esc(id)}"><div class="pl-in">
@@ -48,7 +49,7 @@ export function filmHtml(hass: HassStates | undefined, setup: FilmSetup, id?: st
     </div></div>`;
   }
   return `<section class="film">
-    ${picture.startsWith('/') && !picture.startsWith('//') ? `<img alt="" src="${esc(picture)}">` : ''}
+    ${picture ? `<img alt="" src="${esc(picture)}">` : ''}
     <div><small>${esc(from)} · ${playing ? 'Playing' : 'Paused'}</small>
     <strong>${esc(episode || title)}</strong>${episode ? esc(title) : ''}
     ${progress ? '<progress aria-label="Playback progress"></progress><small class="times"></small>' : ''}</div>
@@ -65,7 +66,7 @@ export function tickFilm(root: ParentNode, hass: HassStates | undefined, id?: st
   time.textContent = trackTime(p.position) + '  /  −' + trackTime(p.duration - p.position);
 }
 
-export async function controlFilm(card: { hass?: HassStates | undefined; call(domain: string, service: string, data: ServiceData): Promise<boolean> }, id: string, a: string, tick: () => void) {
+export async function controlFilm(card: Pick<CardHost, 'hass' | 'call'>, id: string, a: string, tick: () => void) {
   if (a === 'stop' && canStop(card.hass, id)) {
     await card.call('media_player', 'media_stop', {entity_id:id});
   } else if (a === 'playback') {

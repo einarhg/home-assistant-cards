@@ -104,17 +104,17 @@
 <div class="ttl"><span>
 <ha-icon icon="mdi:floor-plan"></ha-icon>Rooms</span><span>tap to toggle lights</span></div>
 <div class="rooms">
-<div class="rt on" style="--g:#ffc861" data-a="light" data-e="light.living_room_all" role="button">
+<div class="rt on" style="--g:#ffc861" data-a="light" data-e="light.living_room_all" role="button" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:sofa"></ha-icon></div>
 <svg viewBox="0 0 64 64" class="bulb">
-<circle cx="32" cy="27" r="27" fill="#ffc861" opacity="0.35"></circle>
+<circle class="shine" cx="32" cy="27" r="27" fill="#ffc861" opacity="0.35"></circle>
 <path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="#ffc861" style="filter:drop-shadow(0 0 6px #ffc861)" stroke="#fff" stroke-width="2.4" opacity="1"></path>
 <rect x="23" y="52" width="18" height="4" rx="2" fill="#fff" opacity=".5"></rect>
 <rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".5"></rect></svg>
 <div class="rn">Living room</div>
 <div class="rm"><span>70.5°</span><span>41%</span><span>1/2 on</span></div></div>
-<div class="rt " style="--g:#ffc861" data-a="light" data-e="light.kitchen_all" role="button">
+<div class="rt" style="--g:#ffc861" data-a="light" data-e="light.kitchen_all" role="button" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:stove"></ha-icon></div>
 <svg viewBox="0 0 64 64" class="bulb">
@@ -123,7 +123,7 @@
 <rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".5"></rect></svg>
 <div class="rn">Kitchen</div>
 <div class="rm"><span>72.1°</span><span>1/3 on</span></div></div>
-<div class="rt " style="--g:#ffc861" data-a="light" data-e="light.hall" role="button">
+<div class="rt" style="--g:#ffc861" data-a="light" data-e="light.hall" role="button" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:coat-rack"></ha-icon></div>
 <svg viewBox="0 0 64 64" class="bulb">
@@ -132,7 +132,7 @@
 <rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".5"></rect></svg>
 <div class="rn">Hall</div>
 <div class="rm"></div></div>
-<div class="rt " style="--g:#ffc861" data-a="light" data-e="switch.garage_light" role="button">
+<div class="rt" style="--g:#ffc861" data-a="light" data-e="switch.garage_light" role="button" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:garage"></ha-icon></div>
 <svg viewBox="0 0 64 64" class="bulb">
@@ -141,7 +141,7 @@
 <rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".5"></rect></svg>
 <div class="rn">Garage</div>
 <div class="rm"></div></div>
-<div class="rt " style="--g:#ffc861" data-a="light" data-e="light.bedroom_all" role="button">
+<div class="rt" style="--g:#ffc861" data-a="light" data-e="light.bedroom_all" role="button" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:bed"></ha-icon></div>
 <svg viewBox="0 0 64 64" class="bulb">
@@ -150,17 +150,17 @@
 <rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".5"></rect></svg>
 <div class="rn">Bedroom</div>
 <div class="rm"><span>66.4°</span><span>0/2 on</span></div></div>
-<div class="rt on" style="--g:rgb(140,110,255)" data-a="light" data-e="light.kids_room" role="button">
+<div class="rt on" style="--g:rgb(140,110,255)" data-a="light" data-e="light.kids_room" role="button" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:teddy-bear"></ha-icon></div>
 <svg viewBox="0 0 64 64" class="bulb">
-<circle cx="32" cy="27" r="27" fill="rgb(140,110,255)" opacity="0.26"></circle>
+<circle class="shine" cx="32" cy="27" r="27" fill="rgb(140,110,255)" opacity="0.24"></circle>
 <path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="rgb(140,110,255)" style="filter:drop-shadow(0 0 6px rgb(140,110,255))" stroke="#fff" stroke-width="2.4" opacity="1"></path>
 <rect x="23" y="52" width="18" height="4" rx="2" fill="#fff" opacity=".5"></rect>
 <rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".5"></rect></svg>
 <div class="rn">Kids’ room</div>
 <div class="rm"></div></div>
-<div class="rt " style="--g:#ffc861" data-a="light" data-e="light.study" role="button">
+<div class="rt" style="--g:#ffc861" data-a="light" data-e="light.study" role="button" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:desk"></ha-icon></div>
 <svg viewBox="0 0 64 64" class="bulb">
@@ -169,7 +169,7 @@
 <rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".5"></rect></svg>
 <div class="rn">Study</div>
 <div class="rm"><span>73.4°</span></div></div>
-<div class="rt " style="--g:#ffc861" data-a="light" data-e="light.bathroom_mirror" role="button">
+<div class="rt" style="--g:#ffc861" data-a="light" data-e="light.bathroom_mirror" role="button" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:shower"></ha-icon></div>
 <svg viewBox="0 0 64 64" class="bulb">
@@ -178,7 +178,7 @@
 <rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".5"></rect></svg>
 <div class="rn">Bathroom</div>
 <div class="rm"><span>74.3°</span><span>52%</span></div></div>
-<div class="rt " style="--g:#ffc861" data-a="light" data-e="light.landing" role="button">
+<div class="rt" style="--g:#ffc861" data-a="light" data-e="light.landing" role="button" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:home"></ha-icon></div>
 <svg viewBox="0 0 64 64" class="bulb">
@@ -428,10 +428,10 @@
 [14] data-a=tstep data-e=climate.upstairs data-d=1 "+"
   tap 1: call climate.set_temperature {"entity_id":"climate.upstairs","temperature":70}
   tap 2: call climate.set_temperature {"entity_id":"climate.upstairs","temperature":71}
-[15] data-a=light data-e=light.living_room_all "Living room 70.5°41%1/2 on"
+[15] data-a=light data-e=light.living_room_all "Living room70.5°41%1/2 on"
   tap 1: call light.toggle {"entity_id":"light.living_room_all"}
   tap 2: call light.toggle {"entity_id":"light.living_room_all"}
-[16] data-a=light data-e=light.kitchen_all "Kitchen 72.1°1/3 on"
+[16] data-a=light data-e=light.kitchen_all "Kitchen72.1°1/3 on"
   tap 1: call light.toggle {"entity_id":"light.kitchen_all"}
   tap 2: call light.toggle {"entity_id":"light.kitchen_all"}
 [17] data-a=light data-e=light.hall "Hall"
@@ -440,16 +440,16 @@
 [18] data-a=light data-e=switch.garage_light "Garage"
   tap 1: call homeassistant.toggle {"entity_id":"switch.garage_light"}
   tap 2: call homeassistant.toggle {"entity_id":"switch.garage_light"}
-[19] data-a=light data-e=light.bedroom_all "Bedroom 66.4°0/2 on"
+[19] data-a=light data-e=light.bedroom_all "Bedroom66.4°0/2 on"
   tap 1: call light.toggle {"entity_id":"light.bedroom_all"}
   tap 2: call light.toggle {"entity_id":"light.bedroom_all"}
 [20] data-a=light data-e=light.kids_room "Kids’ room"
   tap 1: call light.toggle {"entity_id":"light.kids_room"}
   tap 2: call light.toggle {"entity_id":"light.kids_room"}
-[21] data-a=light data-e=light.study "Study 73.4°"
+[21] data-a=light data-e=light.study "Study73.4°"
   tap 1: call light.toggle {"entity_id":"light.study"}
   tap 2: call light.toggle {"entity_id":"light.study"}
-[22] data-a=light data-e=light.bathroom_mirror "Bathroom 74.3°52%"
+[22] data-a=light data-e=light.bathroom_mirror "Bathroom74.3°52%"
   tap 1: call light.toggle {"entity_id":"light.bathroom_mirror"}
   tap 2: call light.toggle {"entity_id":"light.bathroom_mirror"}
 [23] data-a=light data-e=light.landing "Landing"

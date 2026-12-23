@@ -413,7 +413,7 @@
 <div class="pl" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
 <div class="pl-top">
-<button class="pl-art pic" data-pl="lib" aria-label="Music library" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test')">
+<button class="pl-art pic" data-pl="lib" aria-label="Music library" style="background-image:url(&quot;http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test&quot;)">
 <ha-icon icon="mdi:music"></ha-icon></button>
 <div class="pl-tt" data-pl="info">
 <div class="pl-k"><span>Paused · Lounge</span></div>
@@ -513,16 +513,16 @@
 
 ## Buttons
 [0] data-alert= "2"
-  tap 1: html de903660
+  tap 1: html 879d5d10
 [1] data-room=7 "LaundryEmpty washer"
-  tap 1: html a57ffc53
+  tap 1: html 8712baa3
 [2] data-room=8 "Balcony-2.3° · 43%"
-  tap 1: button class "rchip sel"; html 99b75d3f
+  tap 1: button class "rchip sel"; html 6cee38cf
 [3] data-dock=robot data-kind=vacuum "Going home"
-  tap 1: html fa8b9a8d
+  tap 1: html 5a66fbed
 [4] data-pl=info "Paused · LoungePlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html b4f57faa
+  tap 1: more-info media_player.demo_lounge_audio; html efc6855a
 [5] data-more=weather.demo_forecast_home "-2°Clear nightWind 1 m/s N · 77% humidity"
-  tap 1: more-info weather.demo_forecast_home; html b4f57faa
+  tap 1: more-info weather.demo_forecast_home; html efc6855a
 [6] data-robot=robot data-vac=all "Vacuum everywhereGoing home · 31%"
-  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum cleaning everywhere"; button text "Vacuum everywhereStarting… · 31%"; html 595ee1b4
+  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum cleaning everywhere"; button text "Vacuum everywhereStarting… · 31%"; html 0995d0a4

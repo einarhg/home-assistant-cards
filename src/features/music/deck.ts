@@ -3,7 +3,7 @@
 // Its buttons are the shared player's (bindPlayer, tickPlayers). CSS: deckCss, after playerCss.
 
 import { SKY } from '../../ui/styles.ts';
-import { esc } from '../../core/text.ts';
+import { cssUrl, esc } from '../../core/text.ts';
 import { ICONS } from './icons.ts';
 import type { ICON_PATHS } from './icons.ts';
 import { readPlayer } from '../../devices/player/player.ts';
@@ -37,7 +37,7 @@ export class Deck {
     element.classList.toggle('playing', p.playing);
     element.classList.toggle('pic', !!p.art);
     const art = element.querySelector<HTMLElement>('.dk-art')!;
-    const url = p.art ? `url("${p.art.replace(/["\\\n]/g, encodeURIComponent)}")` : '';
+    const url = p.art && cssUrl(p.art);
     if (art.style.getPropertyValue('--art') !== url) art.style.setProperty('--art', url); // '' takes it off
     this.put('title', `<div class="pl-t">${esc(p.title)}</div><div class="pl-s">${esc(p.subtitle) || '&nbsp;'}</div>`);
     this.put('prog', p.idle && !library ? '<button class="pl-pick" data-pl="lib"><ha-icon icon="mdi:music-box-multiple"></ha-icon>Choose music</button>' : PROGRESS);

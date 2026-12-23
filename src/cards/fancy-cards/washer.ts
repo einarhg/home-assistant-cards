@@ -3,9 +3,10 @@
 
 import { stateOf } from '../../core/ha.ts';
 import { esc } from '../../core/text.ts';
-import { applianceColour, displayTime, isWaiting, moduleOf, readAppliance, statusWord, timeLeft, wordsOf } from '../../devices/appliance/index.ts';
+import {
+  applianceColour, displayTime, isWaiting, markEmptied, moduleOf, readAppliance, statusWord, timeLeft, watches, wordsOf,
+} from '../../devices/appliance/index.ts';
 import type { ApplianceCommand, ApplianceState } from '../../devices/appliance/index.ts';
-import { watches } from '../../devices/appliance/index.ts';
 import { CLOTHES } from '../../features/laundry/view.ts';
 import { devicesOf } from '../../home/home.ts';
 import { ConfirmTap } from '../../ui/confirm-tap.ts';
@@ -37,7 +38,7 @@ class WasherCard extends FancyCard {
   override onAction(d: DOMStringMap) {
     const { appliance } = this;
     if (!appliance || !d.act) return;
-    if (d.act === 'emptied') return void this.call('input_boolean', 'turn_off', { entity_id: appliance.waiting });
+    if (d.act === 'emptied') return void this.call(...markEmptied(appliance));
     const command = d.act as Button;
     if (command !== 'stop') this.confirm.clear();
     else if (!this.confirm.tap('stop')) return this.redraw();

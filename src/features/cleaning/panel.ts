@@ -7,8 +7,8 @@
 //
 // What a robot can do and says comes from its device module: src/devices/vacuum/.
 
-import { attrOf, openMoreInfo } from '../../core/ha.ts';
-import type { HassServices, HassStates } from '../../core/ha.ts';
+import { attrOf, openMoreInfo, pictureUrl } from '../../core/ha.ts';
+import type { HassPictures, HassServices, HassStates } from '../../core/ha.ts';
 import { Pending } from '../../core/pending.ts';
 import { esc } from '../../core/text.ts';
 import { VacuumControl, canDo, moduleOf, readVacuum } from '../../devices/vacuum/index.ts';
@@ -20,9 +20,7 @@ import { skyPhase } from '../../ui/sky.ts';
 import { styles } from './styles.ts';
 import * as view from './view.ts';
 
-interface VacuumHass extends HassStates, HassServices {
-  hassUrl?(path: string): string;
-}
+interface VacuumHass extends HassStates, HassServices, HassPictures {}
 interface Options { vacuum?: string; only?: 'settings' | 'dock' | 'parts' }
 
 class VacuumPanel extends BaseCard<Options, VacuumHass> {
@@ -192,10 +190,7 @@ class VacuumPanel extends BaseCard<Options, VacuumHass> {
   }
 
   private mapUrl() {
-    const hass = this.hass;
-    const pic = attrOf(hass, this.vacuum?.entities?.picture, 'entity_picture');
-    if (typeof pic !== 'string' || !pic) return '';
-    return hass?.hassUrl && pic.charAt(0) === '/' ? hass.hassUrl(pic) : pic;
+    return pictureUrl(this.hass, attrOf(this.hass, this.vacuum?.entities?.picture, 'entity_picture'));
   }
 
   /** Full-screen map, open until a tap anywhere closes it. Called again to show the latest picture. */

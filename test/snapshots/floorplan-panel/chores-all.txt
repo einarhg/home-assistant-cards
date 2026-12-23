@@ -413,7 +413,7 @@
 <div class="pl" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
 <div class="pl-top">
-<button class="pl-art pic" data-pl="lib" aria-label="Music library" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test')">
+<button class="pl-art pic" data-pl="lib" aria-label="Music library" style="background-image:url(&quot;http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test&quot;)">
 <ha-icon icon="mdi:music"></ha-icon></button>
 <div class="pl-tt" data-pl="info">
 <div class="pl-k"><span>Last played · Lounge</span></div>
@@ -555,6 +555,6 @@
 
 ## Buttons
 [0] data-cl=go "Clean everywhere"
-  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; button text "Laundry waitingEmpty washer"; button class "abtn cl chore-machine warn"; html b4443f2f
+  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; button text "Laundry waitingEmpty washer"; button class "abtn cl chore-machine warn"; html 0755191f
 [1] data-wash=washer "Laundry waitingEmpty washer"
-  tap 1: html 9f3802a5
+  tap 1: html 2d9c32e5

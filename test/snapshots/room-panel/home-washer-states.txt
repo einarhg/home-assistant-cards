@@ -50,12 +50,12 @@
 <ha-icon icon="mdi:plus"></ha-icon></button></div></div>
 <div class="card light">
 <div class="lvb on tall" style="--lc:255,182,74;--lp:50%" role="slider" aria-label="Living room brightness" aria-valuenow="50" id="lsl"><b></b>
-<button class="lvb-i bulb" data-act="light" aria-label="Turn off">
-<svg viewBox="-6 -9 76 76">
-<circle class="halo" cx="32" cy="27" r="28" fill="rgb(255,182,74)" opacity=".35"></circle>
-<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="rgb(255,182,74)" style="filter:drop-shadow(0 0 7px rgb(255,182,74))" stroke="#fff" stroke-width="2.4" opacity="1"></path>
-<rect x="23" y="52" width="18" height="4" rx="2" fill="#fff" opacity=".55"></rect>
-<rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".55"></rect></svg></button><span class="lvb-n">Living room</span><span class="lvb-v">50%</span></div>
+<button class="lvb-i" data-act="light" aria-label="Turn off">
+<svg viewBox="-6 -9 76 76" class="bulb">
+<circle class="shine" cx="32" cy="27" r="27" fill="rgb(255,182,74)" opacity="0.35"></circle>
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="rgb(255,182,74)" style="filter:drop-shadow(0 0 6px rgb(255,182,74))" stroke="#fff" stroke-width="2.4" opacity="1"></path>
+<rect x="23" y="52" width="18" height="4" rx="2" fill="#fff" opacity=".5"></rect>
+<rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".5"></rect></svg></button><span class="lvb-n">Living room</span><span class="lvb-v">50%</span></div>
 <button class="lamps" data-act="nav" data-path="lights" aria-label="Each lamp"><span class="lamp on" style="--lc:255,200,97">
 <ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></span><span class="lamp on" style="--lc:255,200,97">
 <ha-icon icon="mdi:track-light"></ha-icon></span><span class="lamp on" style="--lc:255,200,97">
@@ -76,7 +76,7 @@
 <ha-icon icon="mdi:weather-night"></ha-icon><span>Goodnight</span></button></div>
 <div class="card low">
 <div class="pl strip" data-ent="media_player.demo_lounge_audio">
-<button class="pl-art pic" data-act="nav" data-path="music" aria-label="Open the player" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test')">
+<button class="pl-art pic" data-act="nav" data-path="music" aria-label="Open the player" style="background-image:url(&quot;http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test&quot;)">
 <ha-icon icon="mdi:music"></ha-icon></button>
 <div class="pl-tt" data-act="nav" data-path="music">
 <div class="pl-t">Play That Funky Music</div>
@@ -88,4 +88,4 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Washer paused"
-  tap 1: more-info sensor.demo_washing_machine_operation_state; html cf3e279e
+  tap 1: more-info sensor.demo_washing_machine_operation_state; html 8e54ee2c

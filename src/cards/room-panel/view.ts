@@ -1,8 +1,9 @@
 // The pages as HTML, from what model.ts read. Taps are data-act attributes (index.ts handles them).
 
 import { dialSvg } from '../../features/climate/dial.ts';
+import { bulbSvg } from '../../ui/bulb.ts';
 import { WARMTH_SCALE, levelBarHtml } from '../../ui/level-bar.ts';
-import { cap, esc } from '../../core/text.ts';
+import { cap, cssUrl, esc } from '../../core/text.ts';
 import { MODES } from './config.ts';
 import type { homePage, readLights, readMovie, readMusic } from './model.ts';
 
@@ -13,16 +14,6 @@ const tapAttrs = (act: HeaderChip['act']) =>
   !act ? '' : `data-act="${act.act}"${act.ent ? ` data-ent="${esc(act.ent)}"` : ''}${act.path ? ` data-path="${act.path}"` : ''}${act.id ? ` data-id="${esc(act.id)}"` : ''} style="cursor:pointer"`;
 
 const chip = (x: HeaderChip) => `<div class="chip${x.cls ? ` ${x.cls}` : ''}" ${tapAttrs(x.act)}><ha-icon icon="${x.icon}"></ha-icon>${esc(x.text)}</div>`;
-
-/** The light bulb button, lit in the light's colour. */
-function bulbSvg(l: HomeModel['light']) {
-  return [
-    '<svg viewBox="-6 -9 76 76">',
-    l.on ? `<circle class="halo" cx="32" cy="27" r="28" fill="${l.color}" opacity=".35"/>` : '',
-    `<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="${l.on ? l.color : 'none'}" ${l.on ? `style="filter:drop-shadow(0 0 7px ${l.color})"` : ''} stroke="#fff" stroke-width="2.4" opacity="${l.on ? 1 : 0.5}"/>`,
-    '<rect x="23" y="52" width="18" height="4" rx="2" fill="#fff" opacity=".55"/><rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".55"/></svg>',
-  ].join('');
-}
 
 /** The humidity line over the last 24 h. */
 function sparkSvg(values: number[]) {
@@ -47,7 +38,7 @@ function lightTile(h: HomeModel) {
   const value = l.offline ? 'Offline' : !l.on ? 'Off' : l.dimmable ? `${l.pct}%` : 'On';
   const dimmer = levelBarHtml({
     level: l.on ? l.pct : 0, rgb: l.rgb, on: l.on, name: String(l.name), label: `${l.name} brightness`, value, cls: 'tall', attrs: 'id="lsl"',
-    iconHtml: `<button class="lvb-i bulb" data-act="light" aria-label="Turn ${l.on ? 'off' : 'on'}">${bulbSvg(l)}</button>`,
+    iconHtml: `<button class="lvb-i" data-act="light" aria-label="Turn ${l.on ? 'off' : 'on'}">${bulbSvg(l.on ? l.color : null, { box: '-6 -9 76 76' })}</button>`,
   });
   const lamps = h.lamps.map((lamp) => `<span class="lamp${lamp.on ? ' on' : ''}${lamp.na ? ' na' : ''}" style="--lc:${lamp.rgb.join(',')}"><ha-icon icon="${esc(lamp.icon)}"></ha-icon></span>`).join('');
   const scenes = h.scenes.map((s) => `<button class="pill scn" data-act="scene" data-ent="${esc(s.entity)}"><ha-icon icon="${esc(s.icon ?? 'mdi:palette')}"></ha-icon>${esc(s.name)}</button>`).join('');
@@ -124,7 +115,7 @@ export function musicHtml(m: ReturnType<typeof readMusic>, player: string, film:
   const source = (id: string, icon: string, label: string, on: boolean) =>
     `<button class="rb${on ? ' on' : ''}" data-act="source" data-source="${id}" aria-label="${esc(label)}" aria-pressed="${on}"><ha-icon icon="${icon}"></ha-icon></button>`;
   return [
-    m.art && !showFilm ? `<div class="artbg" style="background-image:url('${esc(m.art)}')"></div><div class="shade"></div>` : skyHtml(m.background),
+    m.art && !showFilm ? `<div class="artbg" style="background-image:${esc(cssUrl(m.art))}"></div><div class="shade"></div>` : skyHtml(m.background),
     backHtml,
     m.film ? `<div class="sources">${source('film', film.icon, film.name, showFilm)}${source('music', 'mdi:music', 'Music', !showFilm)}</div>` : '',
     `<div class="mroot">${player}</div>`,

@@ -422,7 +422,7 @@
 <div class="pl" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
 <div class="pl-top">
-<button class="pl-art pic" data-pl="lib" aria-label="Music library" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test')">
+<button class="pl-art pic" data-pl="lib" aria-label="Music library" style="background-image:url(&quot;http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test&quot;)">
 <ha-icon icon="mdi:music"></ha-icon></button>
 <div class="pl-tt" data-pl="info">
 <div class="pl-k"><span class="eq"><i style="animation-delay:-0.00s"></i><i style="animation-delay:-0.23s"></i><i style="animation-delay:-0.46s"></i><i style="animation-delay:-0.69s"></i><i style="animation-delay:-0.92s"></i></span><span>Now playing · Lounge</span></div>
@@ -561,8 +561,8 @@
 
 ## Buttons
 [0] data-cl=pause "Pause"
-  tap 1: call vacuum.pause {"entity_id":"vacuum.demo_robot_robot_cleaner"}; html 44edb451
+  tap 1: call vacuum.pause {"entity_id":"vacuum.demo_robot_robot_cleaner"}; html 65f41c51
 [1] data-cl=home "Send home"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; html d416d599
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; html 87f2fd99
 [2] data-wash=washer "Washer45 min left"
-  tap 1: html c8b0b1da
+  tap 1: html 88cf99da

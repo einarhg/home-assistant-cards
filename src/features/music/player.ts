@@ -1,7 +1,7 @@
 import { devicesOf } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
 import { INK, PAPER, SKY, SKY_INK, u } from '../../ui/styles.ts';
-import { esc } from '../../core/text.ts';
+import { cssUrl, esc } from '../../core/text.ts';
 import { ICONS } from './icons.ts';
 import type { ICON_PATHS } from './icons.ts';
 import { playPosition, readPlayer, trackTime } from '../../devices/player/player.ts';
@@ -49,7 +49,7 @@ export function playerHtml(hass: PlayerHass | undefined, home: Home, id?: string
   const vol = p.volume == null ? 0 : p.volume;
   const button = (act: string, icon: keyof typeof ICON_PATHS, label: string, cls = '') =>
     `<button class="${cls}" data-pl="${act}" aria-label="${label}">${ICONS[icon]}</button>`;
-  const art = p.art ? ` style="background-image:url('${esc(p.art).replace(/'/g, '%27')}')"` : '';
+  const art = p.art && ` style="background-image:${esc(cssUrl(p.art))}"`;
   if (opts.strip) {
     return [
       `<div class="pl strip" data-ent="${esc(id)}"><button class="pl-art${p.art ? ' pic' : ''}" ${opts.strip} aria-label="Open the player"${art}><ha-icon icon="mdi:music"></ha-icon></button>`,

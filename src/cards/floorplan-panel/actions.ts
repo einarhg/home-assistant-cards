@@ -2,7 +2,7 @@
 // The closest control wins (e.g. a lamp inside a room row).
 
 import { openMoreInfo } from '../../core/ha.ts';
-import { isWaiting } from '../../devices/appliance/index.ts';
+import { isWaiting, markEmptied } from '../../devices/appliance/index.ts';
 import { coverPosition } from '../../devices/cover.ts';
 import { runAction } from '../../features/actions/actions.ts';
 import { controlFilm } from '../../features/films/player.ts';
@@ -28,7 +28,7 @@ export function wireActions(card: HomeMap) {
   bindHold(root, '[data-wash]', (el) => {
     const machine = appliance(el.dataset.wash);
     if (machine && isWaiting(card.hass, machine)) {
-      void card.report(card.call('input_boolean', 'turn_off', { entity_id: machine.waiting }), 'Marked as emptied');
+      void card.report(card.call(...markEmptied(machine)), 'Marked as emptied');
     } else card.toast('Nothing waiting inside');
   });
   bindHold(root, '[data-fx]', (el) => {

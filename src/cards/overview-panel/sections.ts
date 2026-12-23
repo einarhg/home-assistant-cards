@@ -2,9 +2,8 @@
 // for small sections. Time-dependent playback and the history chart use keys to avoid rebuilding their DOM.
 import { freshNumber } from '../../core/ha.ts';
 import { clock } from '../../core/time.ts';
-import { lampsOn } from '../../devices/light/lamps.ts';
 import { playerSignature } from '../../features/music/music.ts';
-import { actionsOn, devicesOf, lampsOf, mainPlayer } from '../../home/home.ts';
+import { actionsOn, devicesOf, mainPlayer } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
 import type { OverviewPanel } from './index.ts';
 import { readHealth } from './model.ts';
@@ -19,9 +18,7 @@ interface Section {
 
 export const sections: Record<string, Section> = {
   alert: { draw: ({ hass, home }) => view.alertSection(hass, home) },
-  head: {
-    draw: ({ hass, home }) => view.headSection(hass, home, { clock: clock(home), lights: lampsOn(hass, lampsOf(home)) }),
-  },
+  head: { draw: ({ hass, home }) => view.headSection(hass, home, clock(home)) },
   climate: {
     has: (home) => home.rooms.some((room) => room.climate),
     paused: (card) => card.dragging,

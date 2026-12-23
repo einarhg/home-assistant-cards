@@ -1,6 +1,7 @@
 // Washers, dryers and dishwashers, whatever their brand. The cards read and command an appliance here.
 
 import { stateOf } from '../../core/ha.ts';
+import type { Call } from '../facts.ts';
 import { moduleFinder } from '../registry.ts';
 import { general } from './general.ts';
 import { homeConnect } from './home-connect.ts';
@@ -16,6 +17,8 @@ export const moduleOf = (appliance: Appliance) => find(appliance.module);
 export const readAppliance = (hass: Hass, appliance: Appliance): ApplianceState => moduleOf(appliance).read(hass, appliance);
 /** The finished load is still inside. */
 export const isWaiting = (hass: Hass, appliance: Appliance) => stateOf(hass, appliance.waiting) === 'on';
+/** Says that the finished load was taken out. */
+export const markEmptied = ({ waiting }: Appliance): Call => ['input_boolean', 'turn_off', { entity_id: waiting }];
 /** A program is on: running, paused or about to. */
 export const isUnderWay = (s: ApplianceState) => s.running || s.paused || s.scheduled || s.attention;
 /** Every entity the cards must watch. */
