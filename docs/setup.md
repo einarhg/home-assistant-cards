@@ -27,6 +27,7 @@ see what happens.
 | 5 [Check](#5-check) | `npm run settings -- check` | The settings page says what is wrong |
 | 6 [Install](#6-install) | Marketplace, `npm run settings -- push` | Marketplace, `ha_config_set_dashboard` |
 | 7 [Look at it](#7-look-at-it) | A browser | A browser, or the person's eyes |
+| 8 [Say where you got stuck](#8-say-where-you-got-stuck) | – | – |
 
 **The columns mix.** `report` and `push` log in to Home Assistant themselves, with [a token of their
 own](development.md#access-to-home-assistant): they can't use the connection of ha-mcp. `plan` and `check` need none.
@@ -148,6 +149,13 @@ Show what you are about to make, and wait for a yes:
 
 Open each dashboard, and the settings page at `/home-cards`. The cards draw, the browser's console has no errors, and
 the page's report lists nothing by surprise. Tap a lamp together with the person. Then ask what they miss.
+
+## 8 Say where you got stuck
+
+Keep a list from the first step on, and show it to the person at the end: what this guide left unclear, what you had to
+guess, what a check didn't find, and what looked wrong on the screen. Each is a fault here, not in their home. Say which step it
+was and what you did instead. Leave out names, entity IDs, addresses and pictures of the home. The person decides whether
+to pass it on to the project.
 
 ## Changing it later
 

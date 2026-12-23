@@ -89,7 +89,9 @@ ha_manage_hacs(action="download", repository_id="einarhg/home-assistant-cards", 
   dashboard or the settings are being edited. Where the card files are listed in YAML, load the page by hand.
 - **With a new setting,** install the version first and push the settings after: open pages with older cards then load the
   new ones at once.
-- **To go back,** install an older version the same way.
+- **To go back,** first take out of the settings what the older version doesn't know, such as a setting that is new in the version
+  you leave. The cards take it for a mistake, and a browser without a copy from before then shows only that. Then install the
+  older version the same way.
 - **A test version** is offered to nobody who hasn't asked for test versions. Install it by its name, and the newest normal
   one when you are done. The Marketplace doesn't recognise a repository that has nothing but test versions.
 - **When GitHub's tests fail,** there is no release, and the tag alone does nothing. The run's page says which test failed.
