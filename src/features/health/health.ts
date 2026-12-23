@@ -64,6 +64,15 @@ function offlineSince(id: string, s: HassState, history?: HistoryResult) {
   return at;
 }
 
+/** The pairs of the registries seen last. Home Assistant hands over the same ones until something in them changes. */
+let paired: { devices: unknown; entities: unknown; pairs: Map<string, string> } | undefined;
+function pairsOf(h: Hass) {
+  if (!paired || paired.devices !== h.devices || paired.entities !== h.entities) {
+    paired = { devices: h.devices, entities: h.entities, pairs: pairedDevices(h) };
+  }
+  return paired.pairs;
+}
+
 /** Devices that two integrations show: the second one, and which one it is. Only pairs that are beyond doubt. */
 function pairedDevices(h: Hass) {
   const names = new Map<string, string[]>();
@@ -111,19 +120,19 @@ interface Seen {
 
 /** What is wrong with an entity, if anything. */
 function issueOf(h: Hass, id: string, s: HassState, { history, failures, climate, now }: Seen): Issue | undefined {
-  const name = String(s.attributes?.friendly_name || id);
-  const since = Date.parse(s.last_changed ?? '');
-  if (s.state === 'unavailable') return { id, name, kind: 'offline', since: offlineSince(id, s, history), value: 'Unavailable' };
+  const issue = (kind: Kind, value: string, since = Date.parse(s.last_changed ?? '')) =>
+    ({ id, name: String(s.attributes?.friendly_name || id), kind, since, value });
+  if (s.state === 'unavailable') return issue('offline', 'Unavailable', offlineSince(id, s, history));
   const battery = lowBattery(id, s);
-  if (battery) return { id, name, kind: 'battery', since, value: battery };
+  if (battery) return issue('battery', battery);
   if (id.startsWith('automation.')) {
-    if (s.state === 'off') return { id, name, kind: 'disabled', since, value: 'Disabled' };
+    if (s.state === 'off') return issue('disabled', 'Disabled');
     const failure = failures?.get(String(s.attributes?.id ?? ''));
-    if (failure) return { id, name, kind: 'failed', since: failure, value: 'Run failed' };
+    if (failure) return issue('failed', 'Run failed', failure);
   }
   if (climate.has(id) && freshNumber(h, id) == null) {
     const last = Date.parse(s.last_reported || s.last_updated || s.last_changed || '');
-    if (now - last >= 6 * hour) return { id, name, kind: 'stale', since: last, value: s.last_reported ? 'No report' : 'Unchanged' };
+    if (now - last >= 6 * hour) return issue('stale', s.last_reported ? 'No report' : 'Unchanged', last);
   }
   return undefined;
 }
@@ -151,26 +160,28 @@ function needsAttention({ issues, working, integration }: Finding, now: number) 
 
 export function findings(h: Hass, home: Home, history?: HistoryResult, failures?: Map<string, number> | null, now = Date.now()) {
   const groups = new Map<string, Finding>();
-  const reporting = new Map<string, number>();
-  const pairs = pairedDevices(h);
+  const pairs = pairsOf(h);
   const deviceOf = (id?: string) => (id && h.entities?.[id]?.device_id) || undefined;
   const sleeping = sleepingAppliances(h, home, deviceOf);
   const seen = { history, failures, now, climate: new Set(home.lit.flatMap((room) => [room.temperature, room.humidity])) };
 
-  for (const [id, s] of Object.entries(h.states ?? {})) {
-    if (!s) continue;
+  const states = Object.entries(h.states ?? {});
+  for (const [id, s] of states) {
+    const issue = s && issueOf(h, id, s, seen);
+    if (!issue) continue;
     const device = deviceOf(id);
     const key = device ? pairs.get(device) ?? device : id;
-    if (device && isReporting(id, s)) reporting.set(key, (reporting.get(key) ?? 0) + 1);
-    const issue = issueOf(h, id, s, seen);
-    if (!issue) continue;
     const group = groups.get(key) ?? groupFor(h, key, device, issue);
     groups.set(key, group);
     if (!comesAndGoes(h.entities?.[id]?.platform)) group.integration = false;
     group.issues.push(issue);
   }
+  for (const [id, s] of groups.size ? states : []) {
+    const device = deviceOf(id);
+    const group = device && groups.get(pairs.get(device) ?? device);
+    if (group && s && isReporting(id, s)) group.working++;
+  }
   for (const group of groups.values()) {
-    group.working = reporting.get(group.key) ?? 0;
     group.issues.sort((a, b) => a.since - b.since || a.name.localeCompare(b.name));
     const power = group.device && sleeping.get(group.device);
     if (power && group.issues.every(({ kind }) => kind === 'offline')) Object.assign(group, { category: 'off', power });
