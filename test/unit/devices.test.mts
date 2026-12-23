@@ -156,7 +156,7 @@ test('a device finds its module, and the module its entities', () => {
   assert.deepEqual(findRoles(xiaomiMiot.roles, xiaomi), {
     status: 'sensor.r_status', battery: 'sensor.r_battery_level', brush: 'sensor.r_brush_life_level', side_brush: 'sensor.r_brush_life_level_2', start_mop: 'button.r_start_mop', wash: 'button.r_start_mop_wash',
   });
-  assert.equal(bestFit(vacuumModules, facts('roborock', 'vacuum.s8', 'sensor.s8_battery'))?.id, 'general');
+  assert.equal(bestFit(vacuumModules, facts('examplebot', 'vacuum.s8', 'sensor.s8_battery'))?.id, 'general');
   assert.equal(bestFit(vacuumModules, facts('hue', 'light.a')), undefined);
   assert.equal(bestFit(applianceModules, facts('home_connect', 'sensor.w_operation_state'))?.id, 'home-connect');
 });

@@ -1,11 +1,12 @@
 // What a home has, as Home Assistant's registries tell it: devices with their entities, and which of the project's kinds
-// and modules suits each.
+// and modules suits each. One device can be several things: a hub with two shutters, or an alarm for smoke and gas.
 
 import { stateObj } from '../../core/ha.ts';
 import type { HassRegistry, HassStates } from '../../core/ha.ts';
-import { applianceModules, saysState, typeOf } from '../../devices/appliance/index.ts';
-import { bestFit, findRoles, hasDomain } from '../../devices/facts.ts';
-import type { Described, DeviceFacts } from '../../devices/facts.ts';
+import { applianceModules, stateEntity, typeOf } from '../../devices/appliance/index.ts';
+import { DETECTORS } from '../../devices/detector.ts';
+import { bestFit, findRoles } from '../../devices/facts.ts';
+import type { Described, DeviceFacts, EntityFacts } from '../../devices/facts.ts';
 import { playerModules } from '../../devices/player/index.ts';
 import { vacuumModules } from '../../devices/vacuum/index.ts';
 import type { Kind } from '../../home/home.ts';
@@ -29,36 +30,47 @@ export interface FoundDevice extends DeviceFacts {
   type?: 'washer' | 'dryer' | 'dishwasher' | undefined;
   /** It says what it is doing, like an appliance, and nothing says what it is. */
   unclear?: boolean;
+  /** What no card has anything for, in words: "a camera". */
+  lacks?: string | undefined;
+  /** Its switches, when it is nothing else. */
+  switches?: string[];
 }
-
-const classOf = (hass: SetupHass, id: string) => String(stateObj(hass, id)?.attributes?.device_class ?? '');
+type Thing = Partial<FoundDevice>;
 
 /** Kinds that need nothing but one entity: any brand works fully. */
 const SIMPLE: readonly { kind: Kind; domain: string; classes?: readonly string[] }[] = [
   { kind: 'lock', domain: 'lock' },
-  { kind: 'smoke', domain: 'binary_sensor', classes: ['smoke'] },
-  { kind: 'cover', domain: 'cover', classes: ['curtain', 'blind', 'shade', 'shutter', ''] },
+  ...Object.entries(DETECTORS).map(([kind, { deviceClass }]) => ({ kind: kind as keyof typeof DETECTORS, domain: 'binary_sensor', classes: [deviceClass] })),
+  { kind: 'cover', domain: 'cover', classes: ['curtain', 'blind', 'shade', 'shutter', 'awning', ''] },
   { kind: 'heater', domain: 'water_heater' },
   { kind: 'tv', domain: 'media_player', classes: ['tv'] },
   { kind: 'door', domain: 'binary_sensor', classes: ['door'] },
 ];
 /** Kinds with modules, and which entity stands for the device. */
-const MODULES: readonly { kind: Kind; modules: readonly Described[]; isMain(id: string): boolean }[] = [
-  { kind: 'vacuum', modules: vacuumModules, isMain: (id) => id.startsWith('vacuum.') },
-  { kind: 'appliance', modules: applianceModules, isMain: saysState },
-  { kind: 'player', modules: playerModules, isMain: (id) => id.startsWith('media_player.') },
+const first = (domain: string) => (entities: readonly EntityFacts[]) => entities.find(({ id }) => id.startsWith(domain + '.'))?.id;
+const MODULES: readonly { kind: Kind; modules: readonly Described[]; main(entities: readonly EntityFacts[]): string | undefined }[] = [
+  { kind: 'vacuum', modules: vacuumModules, main: first('vacuum') },
+  { kind: 'appliance', modules: applianceModules, main: stateEntity },
+  { kind: 'player', modules: playerModules, main: first('media_player') },
 ];
-/** Domains no card has anything for. A device with one of these deserves an offer. */
-export const NOT_YET: Readonly<Record<string, string>> = {
-  lawn_mower: 'a lawn mower', fan: 'a fan or air purifier', humidifier: 'a humidifier', camera: 'a camera', alarm_control_panel: 'an alarm',
-  valve: 'a valve', siren: 'a siren', garage: 'a garage door or gate',
-};
+/** What no card has anything for. A device with one of these deserves an offer. */
+const NOT_YET: readonly { domain: string; classes?: readonly string[]; what: string }[] = [
+  { domain: 'lawn_mower', what: 'a lawn mower' }, { domain: 'fan', what: 'a fan or air purifier' }, { domain: 'humidifier', what: 'a humidifier' },
+  { domain: 'camera', what: 'a camera' }, { domain: 'alarm_control_panel', what: 'an alarm' }, { domain: 'valve', what: 'a valve' },
+  { domain: 'siren', what: 'a siren' },
+  { domain: 'cover', classes: ['garage', 'gate', 'door'], what: 'a garage door or gate' },
+  { domain: 'cover', classes: ['damper', 'window'], what: 'a motor for a window or damper' },
+  { domain: 'binary_sensor', classes: ['window'], what: 'a window sensor' },
+  { domain: 'binary_sensor', classes: ['garage_door', 'opening'], what: 'a sensor for a garage door or another opening' },
+];
+const suits = ({ id, deviceClass = '', detail }: EntityFacts, { domain, classes }: { domain: string; classes?: readonly string[] }) =>
+  !detail && id.startsWith(domain + '.') && (!classes || classes.includes(deviceClass));
 
-function match(hass: SetupHass, device: DeviceFacts): Partial<FoundDevice> {
-  const ids = device.entities.map((e) => e.id);
-  for (const { kind, modules, isMain } of MODULES) {
+/** What a device is, by the integration that brings it. */
+function byModule(device: DeviceFacts): Thing | undefined {
+  for (const { kind, modules, main } of MODULES) {
     const module = bestFit(modules, device);
-    const entity = module && ids.find(isMain);
+    const entity = module && main(device.entities);
     if (!module || !entity) continue;
     const type = kind === 'appliance' ? typeOf(device) : undefined;
     if (kind === 'appliance' && !type) return { unclear: true };
@@ -69,42 +81,56 @@ function match(hass: SetupHass, device: DeviceFacts): Partial<FoundDevice> {
       ...(type && { type }),
     };
   }
-  for (const { kind, domain, classes } of SIMPLE) {
-    const entity = ids.find((id) => id.startsWith(domain + '.') && (!classes || classes.includes(classOf(hass, id))));
-    if (entity) return { kind, entity, support: 'full' };
-  }
-  // A speaker of any brand has the basics. Players that are only a window into another one have no device class.
-  const speaker = ids.find((id) => id.startsWith('media_player.') && ['speaker', 'receiver'].includes(classOf(hass, id)));
-  return speaker ? { kind: 'player', entity: speaker, support: 'basics' } : {};
+  return undefined;
 }
 
-/** Every device with something to show or control, the ones without support included. */
+/** Everything that a device is. */
+function thingsOf(hass: SetupHass, device: DeviceFacts): Thing[] {
+  const own = byModule(device);
+  if (own) return [own];
+  const nameOf = (id: string) => String(stateObj(hass, id)?.attributes?.friendly_name ?? id);
+  const things: Thing[] = device.entities.flatMap((entity) => {
+    const kind = SIMPLE.find((simple) => suits(entity, simple))?.kind;
+    return kind ? [{ kind, entity: entity.id, support: 'full' as const }] : [];
+  });
+  // A speaker of any brand has the basics. Players that are only a window into another one have no device class.
+  const speaker = device.entities.find((e) => suits(e, { domain: 'media_player', classes: ['speaker', 'receiver'] }));
+  if (speaker) things.push({ kind: 'player', entity: speaker.id, support: 'basics' });
+  // Two of a kind need a name of their own.
+  const named = things.map((thing) => (things.filter(({ kind }) => kind === thing.kind).length > 1 ? { ...thing, name: nameOf(thing.entity!) } : thing));
+  const lacks = [...new Set(NOT_YET.filter((not) => device.entities.some((entity) => suits(entity, not))).map(({ what }) => what))].join(' and ');
+  const isLit = device.entities.some(({ id }) => /^(?:light|climate)\./.test(id));
+  const switches = things.length || lacks || isLit ? [] : device.entities.filter((entity) => suits(entity, { domain: 'switch' })).map(({ id }) => id);
+  return lacks || !things.length ? [...named, { ...(lacks && { lacks }), ...(switches.length && { switches }) }] : named;
+}
+
+/** Every device with what it can be shown as, the ones without support included. An entity without a device counts as one. */
 export function inventory(hass: SetupHass): FoundDevice[] {
-  const entities = new Map<string, DeviceFacts['entities']>();
-  for (const [id, e] of Object.entries(hass.entities ?? {})) {
-    if (!e?.device_id || e.hidden) continue;
-    const attributes = stateObj(hass, id)?.attributes;
-    const list = entities.get(e.device_id) ?? [];
-    list.push({
-      id, platform: e.platform ?? '', deviceClass: classOf(hass, id) || undefined,
-      unit: attributes?.unit_of_measurement as string | undefined, features: Number(attributes?.supported_features) || undefined,
-    });
-    entities.set(e.device_id, list);
+  const entities = new Map<string, EntityFacts[]>();
+  for (const [id, state] of Object.entries(hass.states ?? {})) {
+    const e = hass.entities?.[id];
+    const { entity_id: members, device_class: deviceClass, unit_of_measurement: unit, supported_features: features } = state?.attributes ?? {};
+    // A group is what its members are.
+    if (e?.hidden || (!e?.device_id && Array.isArray(members))) continue;
+    const device = e?.device_id || id;
+    entities.set(device, [...(entities.get(device) ?? []), {
+      id, platform: e?.platform ?? '', key: e?.translation_key ?? undefined, deviceClass: deviceClass ? String(deviceClass) : undefined,
+      unit: unit as string | undefined, features: Number(features) || undefined, detail: !!e?.entity_category,
+    }]);
   }
-  return [...entities].map(([id, list]) => {
+  return [...entities].flatMap(([id, all]) => {
     const about = hass.devices?.[id];
     const device: DeviceFacts = {
-      name: about?.name_by_user || about?.name || id, manufacturer: about?.manufacturer ?? undefined, model: about?.model ?? undefined,
-      entities: list,
+      name: about?.name_by_user || about?.name || String(stateObj(hass, id)?.attributes?.friendly_name ?? id),
+      manufacturer: about?.manufacturer ?? undefined, model: about?.model ?? undefined, entities: all,
     };
-    const area = about?.area_id ?? list.map((e) => hass.entities?.[e.id]?.area_id).find(Boolean) ?? undefined;
-    return { support: 'none' as const, roles: {}, ...device, id, area, ...match(hass, device) };
+    const area = about?.area_id ?? all.map((e) => hass.entities?.[e.id]?.area_id).find(Boolean) ?? undefined;
+    return thingsOf(hass, device).map((thing): FoundDevice => ({ support: 'none', roles: {}, ...device, id, area, ...thing }));
   }).sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/** What no card shows, in words: "a camera", or nothing when it is only sensors, updates and the like. */
-export function missingSupport(hass: SetupHass, device: FoundDevice) {
-  if (device.support !== 'none') return undefined;
-  if (device.entities.some(({ id }) => id.startsWith('cover.') && ['garage', 'gate', 'door'].includes(classOf(hass, id)))) return NOT_YET.garage;
-  return Object.entries(NOT_YET).find(([domain]) => hasDomain(device, domain))?.[1];
-}
+/** Lights and thermostats, wherever they are: they belong to a room, not in the list of devices. */
+export const roomEntities = (hass: SetupHass) => Object.entries(hass.states ?? {}).filter(([id, state]) => {
+  const { hidden, entity_category: detail } = hass.entities?.[id] ?? {};
+  return /^(?:light|climate)\./.test(id) && !hidden && !detail && !Array.isArray(state?.attributes?.entity_id);
+}).map(([id]) => id).sort();

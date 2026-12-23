@@ -19,7 +19,7 @@ export const general: VacuumModule = {
   id: 'general',
   name: 'Any robot vacuum',
   roles: {
-    battery: { domain: 'sensor', ends: /battery(?:_level)?$/, about: 'Battery in percent' },
+    battery: { domain: 'sensor', ends: /battery(?:_level)?$/, deviceClass: 'battery', about: 'Battery in percent' },
   },
   fits: (device) => (hasDomain(device, 'vacuum') ? 1 : 0),
 

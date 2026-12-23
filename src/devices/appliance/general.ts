@@ -4,7 +4,8 @@
 import { attrOf, isMissing, numberOf, stateObj, stateOf } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
 import { humanize } from '../../core/text.ts';
-import type { DeviceFacts } from '../facts.ts';
+import { isCalled } from '../facts.ts';
+import type { DeviceFacts, EntityFacts } from '../facts.ts';
 import type { Appliance, ApplianceModule, Hass } from './types.ts';
 
 /** Seconds left from a duration, an "h:mm" text or the time it finishes, or null. */
@@ -45,14 +46,17 @@ const WORDS = [
   ['running', /run|wash|dry|rins|spin|clean|soak|heat|cool|in ?use|active|progress/],
 ] as const;
 
-/** A sensor for what an appliance is doing, and one that many other devices have as well. */
-const STATE = /^sensor\..*(?:operation_state|machine_state|job_state|run_state)$/;
-const STATUS = /^sensor\..*_status$/;
-export const saysState = (id: string) => STATE.test(id) || STATUS.test(id);
+/** Sensors for what an appliance is doing, the one that says most first: a job's step is "none" between two jobs. */
+const STATES = [/^sensor\..*(?:operation_state|machine_state|run_state)$/, /^sensor\..*job_state$/];
+/** Many other devices have one of these as well. */
+const STATUS = /^sensor\..*_(?:status|current_state)$/;
+/** The entity that says what an appliance is doing. */
+export const stateEntity = (entities: readonly EntityFacts[]) =>
+  [...STATES, STATUS].map((ends) => entities.find((e) => isCalled(e, ends))).find((found) => found)?.id;
 
 /** What a device is, from its name or its entities'. */
 export function typeOf({ name, entities }: Pick<DeviceFacts, 'name' | 'entities'>): Appliance['type'] | undefined {
-  for (const text of [name, entities.map(({ id }) => id).join(' ')]) {
+  for (const text of [name, entities.map(({ id, key = '' }) => `${id} ${key}`).join(' ')]) {
     const words = text.replace(/[^\p{L}]+/gu, ' ');
     if (/dish/i.test(words)) return 'dishwasher';
     if (/\bdryer|tumble/i.test(words)) return 'dryer';
@@ -75,7 +79,7 @@ export const general: ApplianceModule = {
     power: { domain: 'switch', ends: /power$/, about: 'Turns it on and off' },
   },
   // A printer and a router have a status too: that alone counts only for a device that says what it is.
-  fits: (device) => (device.entities.some(({ id }) => STATE.test(id) || (typeOf(device) && STATUS.test(id))) ? 1 : 0),
+  fits: (device) => (device.entities.some((e) => STATES.some((ends) => isCalled(e, ends)) || (typeOf(device) && isCalled(e, STATUS))) ? 1 : 0),
 
   read(hass, appliance) {
     const { entity, entities = {}, running_watts: watts = 5 } = appliance;

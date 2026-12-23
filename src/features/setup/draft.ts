@@ -3,7 +3,7 @@
 
 import { stateObj } from '../../core/ha.ts';
 import type { DeviceSettings, RoomSettings, Settings } from '../../home/settings.ts';
-import { inventory } from './inventory.ts';
+import { inventory, roomEntities } from './inventory.ts';
 import type { SetupHass } from './inventory.ts';
 import { settingsFor } from './report.ts';
 
@@ -12,9 +12,13 @@ type Area = NonNullable<NonNullable<SetupHass['areas']>[string]>;
 
 /** Letters that are not a letter with an accent. */
 const LETTERS: Record<string, string> = { ð: 'd', þ: 'th', æ: 'ae', ø: 'o', ß: 'ss', ł: 'l' };
-export function idFrom(text: string, taken: ReadonlySet<string> = new Set()) {
-  const plain = text.toLowerCase().replace(/[ðþæøßł]/g, (c) => LETTERS[c]!).normalize('NFD').replace(/\p{M}/gu, '');
-  const id = plain.replace(/[^a-z0-9]+/g, '-').replace(/^[^a-z]+|-+$/g, '') || 'item';
+const plainId = (text: string) => text.toLowerCase().replace(/[ðþæøßł]/g, (c) => LETTERS[c]!).normalize('NFD').replace(/\p{M}/gu, '')
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+  // An ID starts with a letter: "2nd bedroom" is bedroom-2nd.
+  .replace(/^(\d[a-z0-9]*)-(.*[a-z].*)$/, '$2-$1').replace(/^[^a-z]+/, '');
+/** `other`: what to go by when the name has no plain letters. */
+export function idFrom(text: string, taken: ReadonlySet<string> = new Set(), other = '') {
+  const id = plainId(text) || plainId(other) || 'item';
   let n = 1;
   while (taken.has(n > 1 ? `${id}-${n}` : id)) n++;
   return n > 1 ? `${id}-${n}` : id;
@@ -33,7 +37,8 @@ function lookup(hass: SetupHass) {
     return Array.isArray(list) ? list.map(String) : [];
   };
   const classOf = (id: string) => String(stateObj(hass, id)?.attributes?.device_class ?? '');
-  const isHidden = (id: string) => !!hass.entities?.[id]?.hidden;
+  // A light that shows whether a plug is on, or the temperature of a chip, is no light or temperature of the room.
+  const isHidden = (id: string) => !!(hass.entities?.[id]?.hidden || hass.entities?.[id]?.entity_category);
   return { ids, of: (domain: string) => ids.filter((id) => id.startsWith(domain + '.')), areaOf, deviceOf, members, classOf, isHidden };
 }
 type Lookup = ReturnType<typeof lookup>;
@@ -87,6 +92,7 @@ function devicesFrom(hass: SetupHass, { of }: Lookup, roomOf: ReadonlyMap<string
   const all = inventory(hass);
   const found = all.filter(({ kind }) => kind);
   const unclear = all.filter((device) => device.unclear).map(({ name }) => name);
+  const names = (kind: AnyDevice['kind']) => devices.filter((device) => device.kind === kind).map(({ name, id }) => name ?? id);
   if (unclear.length) ask(`Is one of these a washer, dryer or dishwasher: ${unclear.join(', ')}? They say what they are doing, but not what they are.`);
   const library = found.some(({ kind, module }) => kind === 'player' && module);
   for (const device of found) {
@@ -100,6 +106,10 @@ function devicesFrom(hass: SetupHass, { of }: Lookup, roomOf: ReadonlyMap<string
         + ' or areas matched in its settings in Home Assistant.');
     }
   }
+  const [doors, speakers, leaks] = [names('door'), names('player'), names('leak')];
+  if (doors.length) ask(`Which of these doors are inside the home: ${doors.join(', ')}? They get "inside": true, so that an open one is no warning.`);
+  if (speakers.length > 1) ask(`Which is the main speaker: ${speakers.join(', ')}? It gets "main": true. Now it is the first.`);
+  if (leaks.length) ask(`Do these all notice a leak: ${leaks.join(', ')}? One that notices rain doesn't belong in the devices.`);
   const people = of('person');
   for (const entity of people) {
     const name = String(stateObj(hass, entity)?.attributes?.friendly_name ?? entity.slice('person.'.length));
@@ -117,9 +127,17 @@ export function draft(hass: SetupHass): { settings: Settings; questions: string[
   const roomOf = new Map<string, string>();
   for (const [area, about] of Object.entries(hass.areas ?? {})) {
     if (!about) continue;
-    const id = idFrom(about.name || area, new Set(Object.keys(rooms)));
+    const id = idFrom(about.name, new Set(Object.keys(rooms)), area);
     rooms[id] = roomFrom(known, area, about, ask);
     roomOf.set(area, id);
+  }
+  const homeless = roomEntities(hass).filter((id) => !known.areaOf(id));
+  if (!roomOf.size) {
+    ask('Home Assistant has no areas, so there are no rooms yet. Make them there first, and put the devices in them. Or name the rooms here.');
+  }
+  if (homeless.length) {
+    const more = homeless.length > 20 ? ` and ${homeless.length - 20} more` : '';
+    ask(`Which rooms are these in: ${homeless.slice(0, 20).join(', ')}${more}? They have no area, so no room has them.`);
   }
   const devices = devicesFrom(hass, known, roomOf, ask);
   const [weather] = known.of('weather');

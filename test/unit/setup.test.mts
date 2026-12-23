@@ -16,15 +16,15 @@ function withHidden(id: string, hass: SetupHass): SetupHass {
   return hass;
 }
 /** A made-up flat: [device, area, integration, its entities with a state and attributes]. */
-type Entity = [id: string, state?: string, attributes?: Record<string, unknown>];
+type Entity = [id: string, state?: string, attributes?: Record<string, unknown>, registry?: Record<string, unknown>];
 function homeWith(areas: Record<string, string>, devices: Record<string, [area: string | null, platform: string, ...entities: Entity[]]>): SetupHass {
   const hass = { states: {} as Record<string, unknown>, entities: {} as Record<string, unknown>, devices: {} as Record<string, unknown>, areas: {} as Record<string, unknown> };
   for (const [id, name] of Object.entries(areas)) hass.areas[id] = { name, icon: null, temperature_entity_id: null, humidity_entity_id: null };
   for (const [name, [area, platform, ...entities]] of Object.entries(devices)) {
     hass.devices[name] = { name, area_id: area, manufacturer: 'Example', model: 'One' };
-    for (const [id, state = 'on', attributes = {}] of entities) {
+    for (const [id, state = 'on', attributes = {}, registry = {}] of entities) {
       hass.states[id] = { state, attributes };
-      hass.entities[id] = { device_id: name, platform, area_id: null };
+      hass.entities[id] = { device_id: name, platform, area_id: null, ...registry };
     }
   }
   return hass as SetupHass;
@@ -36,7 +36,7 @@ const flat = () => withHidden('light.stue', homeWith({ stue: 'Stüe', bath: 'Bat
   'Lamp C': ['stue', 'zha', ['light.c']],
   'Air sensor': ['stue', 'zha', ['sensor.stue_air', '21', { device_class: 'temperature' }], ['sensor.stue_damp', '40', { device_class: 'humidity' }]],
   'A radiator': ['stue', 'zha', ['climate.stue', 'heat'], ['sensor.a_radiator_temperature', '25', { device_class: 'temperature' }]],
-  Robbie: ['stue', 'roborock', ['vacuum.robbie', 'docked'], ['sensor.robbie_battery', '80']],
+  Robbie: ['stue', 'examplebot', ['vacuum.robbie', 'docked'], ['sensor.robbie_battery', '80']],
   'Dish machine': ['stue', 'smartthings', ['sensor.dish_machine_state', 'stop'], ['sensor.dish_completion_time', '2026-12-20T10:00:00Z']],
   Washer: ['bath', 'home_connect', ['sensor.w_operation_state', 'ready'], ['select.w_selected_program', 'unknown'], ['sensor.w_dry_level', '0'], ['button.w_start', 'unknown']],
   Smoke: ['bath', 'zha', ['binary_sensor.smoke', 'off', { device_class: 'smoke' }]],
@@ -48,7 +48,7 @@ const flat = () => withHidden('light.stue', homeWith({ stue: 'Stüe', bath: 'Bat
 test('each device gets the kind and module that suit it, and how far the support goes', () => {
   const found = Object.fromEntries(inventory(flat()).map((d) => [d.name, [d.kind, d.support, d.module, d.type].filter(Boolean).join(' ')]));
   assert.deepEqual(found, {
-    'A radiator': 'none', 'Air sensor': 'none', 'Bath lamp': 'none', 'Ceiling group': 'none', 'Dish machine': 'appliance basics dishwasher', 'Lamp A': 'none', 'Lamp C': 'none', Mower: 'none', Plug: 'none', 
+    'A radiator': 'none', 'Air sensor': 'none', 'Bath lamp': 'none', 'Ceiling group': 'none', 'Dish machine': 'appliance basics dishwasher', 'Lamp A': 'none', 'Lamp C': 'none', Mower: 'none', Plug: 'none',
     Robbie: 'vacuum basics', Smoke: 'smoke full', Speaker: 'player basics', Washer: 'appliance full home-connect washer',
   });
 });
@@ -83,8 +83,8 @@ test('only a device that says what it is becomes an appliance, and one that migh
 
 test('IDs are made of plain letters, whatever the name, and never twice', () => {
   assert.equal(idFrom('Þvottahús & bað'), 'thvottahus-bad');
-  assert.equal(idFrom('1. Etage'), 'etage');
-  assert.equal(idFrom('厨房'), 'item');
+  assert.deepEqual(['1. Etage', '2nd bedroom', '2.'].map((name) => idFrom(name)), ['etage-1', 'bedroom-2nd', 'item']);
+  assert.deepEqual([idFrom('厨房'), idFrom('厨房', new Set(), 'chu_fang')], ['item', 'chu-fang']);
   assert.equal(idFrom('Kitchen', new Set(['kitchen', 'kitchen-2'])), 'kitchen-3');
 });
 
@@ -106,6 +106,80 @@ test('the report names what is gone, what could be added, and what no card has a
     'Could be added: Smoke (Example One): {"kind":"smoke","room":"bathroom","entity":"binary_sensor.smoke"}',
     'No card for these yet. Offer to build one: Mower (Example One): a lawn mower',
   ]);
+});
+
+const seen = (hass: SetupHass) => inventory(hass).map((d) => [d.name, d.kind ?? d.lacks ?? (d.unclear ? 'unclear' : 'none'), d.entity ?? d.switches?.join() ?? ''].join(': '));
+const say = (hass: SetupHass, settings: unknown) => reportLines(report(hass, settings, readHome(settings, { areas: hass.areas }).home!)).map(({ title, lines }) => `${title}: ${lines.join(' | ')}`);
+const being = (device_class: string, friendly_name?: string) => ({ device_class, ...(friendly_name && { friendly_name }) });
+
+test('an area may have any ID that Home Assistant gives one', () => {
+  const hass = homeWith({ '2nd_bedroom': '2nd bedroom', '5d3c2b1a0f': 'Office' }, { Lamp: ['2nd_bedroom', 'hue', ['light.lamp']] });
+  const { settings } = draft(hass);
+  const { home, problems } = readHome(settings, { areas: hass.areas });
+  assert.deepEqual(problems, []);
+  assert.deepEqual(home?.rooms.map(({ id, name }) => `${id} ${name}`), ['office Office', 'bedroom-2nd 2nd bedroom'].sort((a) => (a.startsWith('bedroom') ? -1 : 1)));
+});
+
+test('a device can be several things, and one without a device counts too', () => {
+  const hass = homeWith({ hall: 'Hall' }, {
+    Shutters: ['hall', 'shelly', ['cover.left', 'open', being('shutter', 'Left shutter')], ['cover.right', 'open', being('shutter', 'Right shutter')]],
+    Alarm: ['hall', 'nest_protect', ['binary_sensor.a_smoke', 'off', being('smoke')], ['binary_sensor.a_co', 'on', being('carbon_monoxide')]],
+    Bell: ['hall', 'ring', ['camera.bell', 'idle'], ['switch.bell_chime', 'on', {}, { entity_category: 'config' }]],
+    Washer: ['hall', 'examplewash', ['sensor.washer_machine_state', 'run'], ['binary_sensor.washer_door', 'off', being('door')]],
+  });
+  hass.states = { ...hass.states, 'cover.template': { state: 'open', attributes: being('blind', 'Made of a template') }, 'cover.all': { state: 'open', attributes: { entity_id: ['cover.left', 'cover.right'] } } };
+  assert.deepEqual(seen(hass), [
+    'Alarm: smoke: binary_sensor.a_smoke', 'Alarm: carbon-monoxide: binary_sensor.a_co', 'Bell: a camera: ', 'Left shutter: cover: cover.left',
+    'Made of a template: cover: cover.template', 'Right shutter: cover: cover.right', 'Washer: appliance: sensor.washer_machine_state',
+  ]);
+  const { settings } = draft(hass);
+  settings.devices = settings.devices!.filter(({ entity }) => !['cover.right', 'binary_sensor.a_co'].includes(entity));
+  assert.match(say(hass, settings).join('\n'), /Could be added: Alarm.*binary_sensor\.a_co.* \| Right shutter.*cover\.right/);
+});
+
+test('whatever is on no screen is named: detectors, windows, plugs, lights and thermostats without an area', () => {
+  const hass = homeWith({ hall: 'Hall' }, {
+    Lamp: ['hall', 'hue', ['light.hall']], Lost: [null, 'hue', ['light.lost']], Heat: [null, 'ecobee', ['climate.lost', 'heat']],
+    Led: ['hall', 'zha', ['light.led', 'on', {}, { entity_category: 'config' }]], Leak: ['hall', 'zha', ['binary_sensor.leak', 'on', being('moisture')]],
+    Window: ['hall', 'zha', ['binary_sensor.window', 'on', being('window')]], Plug: ['hall', 'zha', ['switch.plug']],
+  });
+  const { settings, questions } = draft(hass);
+  assert.deepEqual(settings.rooms, { hall: { area: 'hall', light: 'light.hall' } });
+  assert.deepEqual(settings.devices?.map(({ kind, entity }) => [kind, entity]), [['leak', 'binary_sensor.leak']]);
+  assert.match(questions.join('\n'), /Which rooms are these in: climate\.lost, light\.lost\?/);
+  assert.match(questions.join('\n'), /Do these all notice a leak: Leak\?/);
+  assert.deepEqual(say(hass, settings), [
+    'Lights and thermostats in no room: climate.lost | light.lost', 'No card for these yet. Offer to build one: Window (Example One): a window sensor',
+    'Switches on no screen. One can be a button in actions, or a light of a room: switch.plug',
+  ]);
+  delete settings.devices;
+  assert.match(say(hass, settings).join('\n'), /Could be added: Leak/);
+});
+
+test('a home without areas is told why it has no rooms', () => {
+  const { settings, questions } = draft(homeWith({}, { Lamp: [null, 'hue', ['light.lamp']] }));
+  assert.deepEqual(settings.rooms, {});
+  assert.match(questions.join('\n'), /Home Assistant has no areas/);
+  assert.match(questions.join('\n'), /Which rooms are these in: light\.lamp\?/);
+});
+
+test('entities are found by what the integration calls them, in whatever language their IDs are', () => {
+  const key = (translation_key: string) => ({ translation_key });
+  const hass = homeWith({ kueche: 'Küche' }, {
+    Dishwasher: ['kueche', 'home_connect', ['sensor.dishwasher_betriebszustand', 'run', {}, key('operation_state')], ['select.dishwasher_ausgewahltes_programm', 'x', {}, key('selected_program')]],
+    Geschirrspüler: ['kueche', 'home_connect', ['sensor.geschirrspuler_betriebszustand', 'run', {}, key('operation_state')]],
+    Trockner: ['kueche', 'smartthings', ['sensor.trockner_auftrag', 'none', {}, key('dryer_job_state')], ['sensor.trockner_zustand', 'run', {}, key('dryer_machine_state')]],
+    Waschmaschine: ['kueche', 'miele', ['sensor.waschmaschine', 'in_use', {}, key('status')]], 'Washing machine': ['kueche', 'miele', ['sensor.washing_machine', 'in_use', {}, key('status')]],
+    Robbie: ['kueche', 'examplebot', ['vacuum.robbie', 'docked'], ['sensor.robbie_batterie', '90', being('battery')]],
+  });
+  const found = Object.fromEntries(inventory(hass).map((d) => [d.name, d]));
+  assert.deepEqual([found.Dishwasher?.entity, found.Dishwasher?.roles.program], ['sensor.dishwasher_betriebszustand', 'select.dishwasher_ausgewahltes_programm']);
+  assert.deepEqual([found.Trockner?.type, found.Trockner?.entity], ['dryer', 'sensor.trockner_zustand'], 'the step of a job is none between two jobs');
+  assert.equal(found['Washing machine']?.entity, 'sensor.washing_machine');
+  assert.equal(found.Robbie?.roles.battery, 'sensor.robbie_batterie');
+  // Nothing says in English what it is: then somebody has to.
+  assert.ok(found['Geschirrspüler']?.unclear);
+  assert.match(draft(hass).questions.join('\n'), /Is one of these a washer, dryer or dishwasher: Geschirrspüler\?/);
 });
 
 test('every entity of the settings is checked, and nothing that only looks like one', () => {

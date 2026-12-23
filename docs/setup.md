@@ -36,8 +36,8 @@ Without it, collect the same: areas, and per area the light group, thermostat, t
 sensors. Then the devices of [the kinds the cards know](devices.md#what-works-today), scenes, scripts and people. Match
 their entities to [the names each module uses](settings.md#entities-of-a-device-by-module).
 
-If areas are missing or things are in the wrong one, say so first. Tidy areas make everything after this easier, also
-outside these cards.
+If areas are missing or things are in the wrong one, say so first. The draft names the lights and thermostats without
+an area. Tidy areas make everything after this easier, also outside these cards.
 
 ## 2 Tell what works
 
@@ -69,10 +69,11 @@ Ask everything together, each with a suggestion, so the person can answer "fine"
 | 11 | Which rooms may the robot clean? | All on its floor | `rooms` of the robot |
 | 12 | Should the screens remember that a finished wash is still inside? What shows it was emptied: a door sensor, or a tap? | Yes, a tap | `waiting`, [a blueprint](../home-assistant/README.md) |
 | 13 | Which speaker belongs to which room, and which is the main one? | The area's player | `main` |
-| 14 | Should lights change for films? Which ones, how bright, and in the break? | No | `films`, [two blueprints](../home-assistant/README.md) |
+| 14 | Which doors are inside the home, such as a closet's? | The front door outside, the rest inside | `inside` |
+| 15 | Should lights change for films? Which ones, how bright, and in the break? | No | `films`, [two blueprints](../home-assistant/README.md) |
 | | **Permission** | | |
-| 15 | May I make helpers, scripts, automations and dashboards? | After you have seen the list | – |
-| 16 | These devices have no module: write one now, later, or keep the basics? May it go into the public project? | Basics now | – |
+| 16 | May I make helpers, scripts, automations and dashboards? | After you have seen the list | – |
+| 17 | These devices have no module: write one now, later, or keep the basics? May it go into the public project? | Basics now | – |
 
 Unlocking a door isn't a question: no card does it with a tap. The cards open Home Assistant's own dialog.
 

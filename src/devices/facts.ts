@@ -8,6 +8,10 @@ export interface EntityFacts {
   unit?: string | undefined;
   features?: number | undefined;
   disabled?: boolean;
+  /** A setting or a detail of its device, not what the device is for. */
+  detail?: boolean;
+  /** What the integration calls it, in every language the same. */
+  key?: string | undefined;
 }
 
 export interface DeviceFacts {
@@ -21,6 +25,8 @@ export interface DeviceFacts {
 export interface Role {
   domain: string;
   ends: RegExp;
+  /** Or any sensor of this device class. */
+  deviceClass?: string;
   /** What it is for, in the report. */
   about: string;
 }
@@ -28,15 +34,22 @@ export interface Role {
 /** How well a module suits a device: not at all, any device of this kind, or this integration. */
 export type Fit = 0 | 1 | 2;
 
+/**
+ * Whether an entity is called so. Home Assistant makes entity IDs in the language of its server, so what the integration calls
+ * the entity counts like the end of an English ID.
+ */
+export const isCalled = ({ id, key }: Pick<EntityFacts, 'id' | 'key'>, ends: RegExp) => ends.test(id) || (!!key && ends.test(`${id.split('.')[0]}.its_${key}`));
+
 /** Which entity does what: of several that fit, the one with the shortest ID. Each entity gets one role, a disabled one none. */
 export function findRoles(roles: Readonly<Record<string, Role>>, { entities }: DeviceFacts) {
   const found: Record<string, string> = {};
-  const free = new Set(entities.filter((e) => !e.disabled).map((e) => e.id).sort((a, b) => a.length - b.length));
-  for (const [role, { domain, ends }] of Object.entries(roles)) {
-    const id = [...free].find((id) => id.startsWith(domain + '.') && ends.test(id));
-    if (!id) continue;
-    found[role] = id;
-    free.delete(id);
+  const free = new Set(entities.filter((e) => !e.disabled).sort((a, b) => a.id.length - b.id.length));
+  for (const [role, { domain, ends, deviceClass }] of Object.entries(roles)) {
+    const own = [...free].filter(({ id }) => id.startsWith(domain + '.'));
+    const entity = own.find((e) => isCalled(e, ends)) ?? own.find((e) => deviceClass && e.deviceClass === deviceClass);
+    if (!entity) continue;
+    found[role] = entity.id;
+    free.delete(entity);
   }
   return found;
 }

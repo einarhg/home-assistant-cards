@@ -21,6 +21,10 @@ export interface HassRegistry {
     device_id?: string | null;
     platform?: string;
     hidden?: boolean | null;
+    /** "config" or "diagnostic": a setting or a detail of its device, not what the device is for. */
+    entity_category?: string | null;
+    /** What the integration calls it. The same in every language, unlike the entity ID. */
+    translation_key?: string | null;
   } | undefined>>;
   devices?: Readonly<Record<string, {
     area_id?: string | null;

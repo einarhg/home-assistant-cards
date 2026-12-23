@@ -127,7 +127,7 @@ class HomeSettings extends BaseCard<object, Hass> {
       const parts = reportLines(report(this.hass ?? {}, settings, home)).map(({ title, lines }) =>
         `<details><summary>${esc(title)} <b>${lines.length}</b></summary>${listHtml(lines.map(esc))}</details>`);
       return `<p>${has.join(', ')}. The settings have no mistakes.</p>
-        ${parts.join('') || '<p>Everything in them is in Home Assistant, and every device is on a screen.</p>'}`;
+        ${parts.join('') || '<p>Everything in them is in Home Assistant. Nothing was found that is on no screen, apart from plain sensors.</p>'}`;
     }
     if (trouble.kind === 'wrong') return `<p>The cards wait until this is right:</p>${problemsHtml(trouble.problems)}`;
     if (trouble.kind === 'missing') {

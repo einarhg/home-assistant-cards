@@ -1,5 +1,5 @@
-// How the settings and Home Assistant fit together: entities that are gone, lights the plan doesn't have, and devices
-// that no card shows or that a module could do more with. The settings card and `npm run report` show the same.
+// How the settings and Home Assistant fit together: entities that are gone, lights the plan or no room has, and devices
+// that no card shows or that a module could do more with. Whatever is on no screen has to be named here. The settings card and `npm run report` show the same.
 
 import { stateObj, stateOf } from '../../core/ha.ts';
 import { lightMembers } from '../../devices/light/lights.ts';
@@ -7,7 +7,7 @@ import { lampsOnPlan, readHome } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
 import type { Problem } from '../../home/rules.ts';
 import { usedEntities } from '../../home/used.ts';
-import { inventory, missingSupport } from './inventory.ts';
+import { inventory, roomEntities } from './inventory.ts';
 import type { FoundDevice, SetupHass } from './inventory.ts';
 
 export interface SetupReport {
@@ -19,6 +19,8 @@ export interface SetupReport {
   /** Lights in a room's group that are no lamp on the plan, and lamps in no room's group. */
   notOnPlan: string[];
   notInRooms: string[];
+  /** Lights and thermostats that are in no room of the settings. */
+  roomless: string[];
   /** Devices the settings don't have yet, that a card could show. */
   addable: { device: FoundDevice; room?: string | undefined }[];
   /** Devices in the settings that a module could do more with than now. */
@@ -27,6 +29,10 @@ export interface SetupReport {
   basics: FoundDevice[];
   /** Devices no card has anything for, with what they are. */
   unsupported: { device: FoundDevice; what: string }[];
+  /** Like an appliance, but nothing says which. */
+  unclear: FoundDevice[];
+  /** Switches of devices that are nothing else, such as plugs. */
+  switches: string[];
 }
 
 export function report(hass: SetupHass, settings: unknown, home: Home): SetupReport {
@@ -38,7 +44,9 @@ export function report(hass: SetupHass, settings: unknown, home: Home): SetupRep
   const lamps = lightMembers(hass, lampsOnPlan(home).flatMap(({ lights }) => lights));
   const exists = (id: string) => !!stateObj(hass, id);
 
-  const inUse = (device: FoundDevice) => device.entities.some(({ id }) => used.has(id));
+  // Of a device that is several things, each counts for itself.
+  const several = new Set(found.filter(({ id }, i) => found.findIndex((other) => other.id === id) !== i).map(({ id }) => id));
+  const inUse = (device: FoundDevice) => (several.has(device.id) && device.entity ? used.has(device.entity) : device.entities.some(({ id }) => used.has(id)));
   const moduleNow = (device: FoundDevice) => home.devices.find((d) => d.entity === device.entity);
   const roomOf = (device: FoundDevice) => home.rooms.find(({ area }) => area && area === device.area)?.id;
   const settled = found.filter(inUse);
@@ -48,16 +56,16 @@ export function report(hass: SetupHass, settings: unknown, home: Home): SetupRep
     unavailable: named.filter(({ entity }) => stateOf(hass, entity) === 'unavailable' && exists(entity)),
     notOnPlan: home.floors.length ? groups.filter((id) => !lamps.includes(id) && exists(id)) : [],
     notInRooms: lamps.filter((id) => !groups.includes(id) && exists(id)),
+    roomless: roomEntities(hass).filter((id) => !used.has(id) && !groups.includes(id) && !lamps.includes(id)),
     addable: found.filter((device) => device.kind && !inUse(device)).map((device) => ({ device, room: roomOf(device) })),
     better: settled.filter((device) => {
       const now = moduleNow(device);
       return device.module && now && (now as { module?: string }).module !== device.module;
     }),
     basics: settled.filter((device) => device.support === 'basics' && ['vacuum', 'appliance'].includes(device.kind ?? '')),
-    unsupported: found.flatMap((device) => {
-      const what = missingSupport(hass, device);
-      return what ? [{ device, what }] : [];
-    }),
+    unsupported: found.flatMap((device) => (device.lacks ? [{ device, what: device.lacks }] : [])),
+    unclear: found.filter((device) => device.unclear && !inUse(device)),
+    switches: found.flatMap(({ switches = [] }) => switches.filter((id) => !used.has(id))),
   };
 }
 
@@ -75,9 +83,12 @@ export function reportLines(r: SetupReport): { title: string; lines: string[] }[
     { title: 'Unavailable right now', lines: r.unavailable.map(({ entity }) => entity) },
     { title: 'Lights that are not on the plan', lines: r.notOnPlan },
     { title: 'Lamps on the plan that are in no room’s light', lines: r.notInRooms },
+    { title: 'Lights and thermostats in no room', lines: r.roomless },
     { title: 'Can do more with a module', lines: r.better.map((d) => `${label(d)}: "module": "${d.module}"`) },
     { title: 'Works with the basics. A module would bring the rest', lines: r.basics.map(label) },
     { title: 'Could be added', lines: r.addable.map(({ device, room }) => `${label(device)}: ${JSON.stringify(settingsFor(device, room))}`) },
+    { title: 'A washer, dryer or dishwasher?', lines: r.unclear.map(label) },
     { title: 'No card for these yet. Offer to build one', lines: r.unsupported.map(({ device, what }) => `${label(device)}: ${what}`) },
+    { title: 'Switches on no screen. One can be a button in actions, or a light of a room', lines: r.switches },
   ].filter(({ lines }) => lines.length);
 }

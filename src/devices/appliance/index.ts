@@ -3,11 +3,11 @@
 import { stateOf } from '../../core/ha.ts';
 import type { Call } from '../facts.ts';
 import { moduleFinder } from '../registry.ts';
-import { general, saysState, typeOf } from './general.ts';
+import { general, stateEntity, typeOf } from './general.ts';
 import { homeConnect } from './home-connect.ts';
 import type { Appliance, ApplianceModule, ApplianceState, Hass } from './types.ts';
 
-export { saysState, typeOf };
+export { stateEntity, typeOf };
 export type { Appliance, ApplianceCommand, ApplianceState, ProgramChoice } from './types.ts';
 export { applianceColour, displayTime, noteOf, statusWord, timeLeft, wordsOf } from './words.ts';
 
