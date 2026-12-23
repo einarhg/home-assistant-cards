@@ -84,8 +84,24 @@ function byModule(device: DeviceFacts): Thing | undefined {
   return undefined;
 }
 
+/** What a device is mainly, also when somebody hid the entity that says so. Its switches are options then, not plugs. */
+interface Nature {
+  light?: boolean;
+  thermostat?: boolean;
+  /** It notices people, or other devices are connected through it. */
+  other?: boolean;
+}
+function natureOf(hass: SetupHass, entities: readonly string[], isHub: boolean): Nature {
+  const senses = (id: string) =>
+    id.startsWith('binary_sensor.') && ['motion', 'occupancy', 'presence'].includes(String(stateObj(hass, id)?.attributes?.device_class));
+  return {
+    light: entities.some((id) => id.startsWith('light.')), thermostat: entities.some((id) => id.startsWith('climate.')),
+    other: isHub || entities.some(senses),
+  };
+}
+
 /** Everything that a device is. */
-function thingsOf(hass: SetupHass, device: DeviceFacts): Thing[] {
+function thingsOf(hass: SetupHass, device: DeviceFacts, { light, thermostat, other }: Nature): Thing[] {
   const own = byModule(device);
   if (own) return [own];
   const nameOf = (id: string) => String(stateObj(hass, id)?.attributes?.friendly_name ?? id);
@@ -98,21 +114,28 @@ function thingsOf(hass: SetupHass, device: DeviceFacts): Thing[] {
   if (speaker) things.push({ kind: 'player', entity: speaker.id, support: 'basics' });
   // Two of a kind need a name of their own.
   const named = things.map((thing) => (things.filter(({ kind }) => kind === thing.kind).length > 1 ? { ...thing, name: nameOf(thing.entity!) } : thing));
-  const lacks = [...new Set(NOT_YET.filter((not) => device.entities.some((entity) => suits(entity, not))).map(({ what }) => what))].join(' and ');
-  const isLit = device.entities.some(({ id }) => /^(?:light|climate)\./.test(id));
-  const switches = things.length || lacks || isLit ? [] : device.entities.filter((entity) => suits(entity, { domain: 'switch' })).map(({ id }) => id);
+  // A thermostat's own "window" is its guess that one is open.
+  const telling = device.entities.filter((entity) => !thermostat || !suits(entity, { domain: 'binary_sensor', classes: ['window'] }));
+  const lacks = [...new Set(NOT_YET.filter((not) => telling.some((entity) => suits(entity, not))).map(({ what }) => what))].join(' and ');
+  // A wall switch that notices people too has a switch called like the device itself.
+  const switches = things.length || lacks || light || thermostat ? []
+    : device.entities.filter((entity) => suits(entity, { domain: 'switch' }) && (!other || nameOf(entity.id) === device.name)).map(({ id }) => id);
   return lacks || !things.length ? [...named, { ...(lacks && { lacks }), ...(switches.length && { switches }) }] : named;
 }
 
 /** Every device with what it can be shown as, the ones without support included. An entity without a device counts as one. */
 export function inventory(hass: SetupHass): FoundDevice[] {
   const entities = new Map<string, EntityFacts[]>();
+  const hubs = new Set(Object.values(hass.devices ?? {}).map((device) => device?.via_device_id));
+  /** Of each device, the hidden ones too. The light that shows whether a plug is on makes it no lamp. */
+  const everything = new Map<string, string[]>();
   for (const [id, state] of Object.entries(hass.states ?? {})) {
     const e = hass.entities?.[id];
     const { entity_id: members, device_class: deviceClass, unit_of_measurement: unit, supported_features: features } = state?.attributes ?? {};
+    const device = e?.device_id || id;
+    if (!e?.entity_category) everything.set(device, [...(everything.get(device) ?? []), id]);
     // A group is what its members are.
     if (e?.hidden || (!e?.device_id && Array.isArray(members))) continue;
-    const device = e?.device_id || id;
     entities.set(device, [...(entities.get(device) ?? []), {
       id, platform: e?.platform ?? '', key: e?.translation_key ?? undefined, deviceClass: deviceClass ? String(deviceClass) : undefined,
       unit: unit as string | undefined, features: Number(features) || undefined, detail: !!e?.entity_category,
@@ -125,7 +148,8 @@ export function inventory(hass: SetupHass): FoundDevice[] {
       manufacturer: about?.manufacturer ?? undefined, model: about?.model ?? undefined, entities: all,
     };
     const area = about?.area_id ?? all.map((e) => hass.entities?.[e.id]?.area_id).find(Boolean) ?? undefined;
-    return thingsOf(hass, device).map((thing): FoundDevice => ({ support: 'none', roles: {}, ...device, id, area, ...thing }));
+    const nature = natureOf(hass, everything.get(id) ?? [], hubs.has(id));
+    return thingsOf(hass, device, nature).map((thing): FoundDevice => ({ support: 'none', roles: {}, ...device, id, area, ...thing }));
   }).sort((a, b) => a.name.localeCompare(b.name));
 }
 

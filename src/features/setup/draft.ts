@@ -1,7 +1,7 @@
 // First settings for a home, from what Home Assistant knows: areas become rooms, devices get their module and entities.
 // It guesses where it has to, and says what somebody should look at. A floor plan needs a picture (docs/floor-plan.md).
 
-import { stateObj } from '../../core/ha.ts';
+import { areaOf, stateObj } from '../../core/ha.ts';
 import type { DeviceSettings, RoomSettings, Settings } from '../../home/settings.ts';
 import { inventory, roomEntities } from './inventory.ts';
 import type { SetupHass } from './inventory.ts';
@@ -28,10 +28,6 @@ export function idFrom(text: string, taken: ReadonlySet<string> = new Set(), oth
 function lookup(hass: SetupHass) {
   const ids = Object.keys(hass.states ?? {}).sort();
   const deviceOf = (id: string) => hass.entities?.[id]?.device_id || undefined;
-  const areaOf = (id: string) => {
-    const device = deviceOf(id);
-    return hass.entities?.[id]?.area_id || (device && hass.devices?.[device]?.area_id) || undefined;
-  };
   const members = (id: string) => {
     const list = stateObj(hass, id)?.attributes?.entity_id;
     return Array.isArray(list) ? list.map(String) : [];
@@ -39,7 +35,10 @@ function lookup(hass: SetupHass) {
   const classOf = (id: string) => String(stateObj(hass, id)?.attributes?.device_class ?? '');
   // A light that shows whether a plug is on, or the temperature of a chip, is no light or temperature of the room.
   const isHidden = (id: string) => !!(hass.entities?.[id]?.hidden || hass.entities?.[id]?.entity_category);
-  return { ids, of: (domain: string) => ids.filter((id) => id.startsWith(domain + '.')), areaOf, deviceOf, members, classOf, isHidden };
+  return {
+    ids, of: (domain: string) => ids.filter((id) => id.startsWith(domain + '.')), areaOf: (id: string) => areaOf(hass, id),
+    deviceOf, members, classOf, isHidden,
+  };
 }
 type Lookup = ReturnType<typeof lookup>;
 type Ask = (question: string) => void;
@@ -72,7 +71,8 @@ function roomFrom(known: Lookup, area: string, about: Area, ask: Ask): RoomSetti
   const temperature = about.temperature_entity_id ? undefined : best('temperature', 'humidity');
   const humidity = about.humidity_entity_id ? undefined : best('humidity', 'temperature');
   if (temperature && pick('sensor', 'temperature').length > 1) ask(`${about.name}: which temperature sensor counts? Taken: ${temperature}`);
-  const [climate] = pick('climate');
+  const [climate, ...others] = pick('climate');
+  if (others.length) ask(`${about.name}: which thermostat counts? Taken: ${climate}, not ${others.join(', ')}`);
   const presence = pick('binary_sensor', 'occupancy', 'presence', 'motion');
   return {
     area, ...(light && { light }), ...(more.length && { more_lights: more }), ...(temperature && { temperature }), ...(humidity && { humidity }),

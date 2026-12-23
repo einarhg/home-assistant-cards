@@ -156,6 +156,39 @@ test('whatever is on no screen is named: detectors, windows, plugs, lights and t
   assert.match(say(hass, settings).join('\n'), /Could be added: Leak/);
 });
 
+test('the options of a device and the radiators of a room’s thermostat are not what is missing', () => {
+  const modes = (...hvac_modes: string[]) => ({ hvac_modes });
+  const named = (friendly_name: string) => ({ friendly_name });
+  const hass = homeWith({ hall: 'Hall', den: 'Den' }, {
+    // One hidden radiator, one that isn't, and a cooler: only the cooler can do more than the room's thermostat.
+    Thermostat: ['hall', 'example_thermostat', ['climate.hall', 'heat', modes('heat', 'off')], ['binary_sensor.hall_window', 'off', being('window')]],
+    'Hidden radiator': ['hall', 'zha', ['climate.hidden', 'heat', modes('heat', 'off'), { hidden: true }], ['switch.hidden_smart_control', 'off', named('Hidden radiator Smart control')]],
+    Radiator: ['hall', 'zha', ['climate.radiator', 'heat', modes('off', 'auto', 'heat')]],
+    Cooler: ['hall', 'zha', ['climate.cooler', 'off', modes('off', 'heat_cool')]],
+    // A room without a thermostat of its own.
+    'Den radiator': ['den', 'zha', ['climate.den_radiator', 'heat', modes('heat', 'off')]],
+    Eye: ['hall', 'zha', ['binary_sensor.eye', 'on', being('occupancy')], ['switch.eye_adaptive', 'on', named('Eye Adaptive')]],
+    'Wall switch': ['hall', 'zha', ['binary_sensor.wall', 'on', being('motion')], ['switch.wall', 'on', named('Wall switch')], ['switch.wall_led', 'on', named('Wall switch Led')]],
+    Plug: ['hall', 'zha', ['switch.plug', 'on', named('Plug')], ['light.plug_led', 'on', {}, { entity_category: 'config' }]],
+    Bridge: [null, 'mqtt', ['switch.bridge_permit_join', 'off', named('Bridge Permit join')]],
+    'Two outputs': ['hall', 'zha', ['switch.output_1', 'on', named('Two outputs Left')], ['switch.output_2', 'on', named('Two outputs Right')]],
+  });
+  Object.assign(hass.devices!['Two outputs']!, { via_device_id: 'Bridge' });
+  const settings = { version: 2, rooms: { hall: { area: 'hall', climate: 'climate.hall' }, den: { area: 'den' } } };
+  const switches = 'Switches on no screen. One can be a button in actions, or a light of a room: switch.plug | switch.output_1 | switch.output_2 | switch.wall';
+  assert.deepEqual(say(hass, settings), ['Lights and thermostats in no room: climate.cooler | climate.den_radiator', switches]);
+
+  // A thermostat that is gone covers nothing.
+  delete (hass.states as Record<string, unknown>)['climate.hall'];
+  assert.match(say(hass, settings).join('\n'), /in no room: climate\.cooler \| climate\.den_radiator \| climate\.radiator/);
+});
+
+test('a room with two thermostats is asked about, because it shows one', () => {
+  const { settings, questions } = draft(homeWith({ hall: 'Hall' }, { A: ['hall', 'zha', ['climate.a', 'heat']], B: ['hall', 'zha', ['climate.b', 'heat']] }));
+  assert.equal(settings.rooms.hall?.climate, 'climate.a');
+  assert.match(questions.join('\n'), /Hall: which thermostat counts\? Taken: climate\.a, not climate\.b/);
+});
+
 test('a home without areas is told why it has no rooms', () => {
   const { settings, questions } = draft(homeWith({}, { Lamp: [null, 'hue', ['light.lamp']] }));
   assert.deepEqual(settings.rooms, {});

@@ -32,6 +32,8 @@ export interface HassRegistry {
     name_by_user?: string | null;
     manufacturer?: string | null;
     model?: string | null;
+    /** The hub it is connected through. */
+    via_device_id?: string | null;
   } | undefined>>;
   areas?: Readonly<Record<string, {
     name: string;
@@ -83,10 +85,15 @@ export const attrOf = (hass: HassStates | null | undefined, id: string | null | 
   return s && s.attributes ? s.attributes[name] : undefined;
 };
 
-/** The name of the area an entity (or its device) is in; '' when none. */
-export function areaName(hass: HassRegistry | null | undefined, id: string) {
+/** The ID of the area an entity (or its device) is in. */
+export function areaOf(hass: HassRegistry | null | undefined, id: string) {
   const ent = hass?.entities?.[id];
-  const area = ent?.area_id || (ent?.device_id ? hass?.devices?.[ent.device_id]?.area_id : undefined);
+  return ent?.area_id || (ent?.device_id ? hass?.devices?.[ent.device_id]?.area_id : undefined) || undefined;
+}
+
+/** Its name; '' when none. */
+export function areaName(hass: HassRegistry | null | undefined, id: string) {
+  const area = areaOf(hass, id);
   return (area && hass?.areas?.[area]?.name) || '';
 }
 

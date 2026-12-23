@@ -1,7 +1,7 @@
 // How the settings and Home Assistant fit together: entities that are gone, lights the plan or no room has, and devices
 // that no card shows or that a module could do more with. Whatever is on no screen has to be named here. The settings card and `npm run report` show the same.
 
-import { stateObj, stateOf } from '../../core/ha.ts';
+import { areaOf, attrOf, stateObj, stateOf } from '../../core/ha.ts';
 import { lightMembers } from '../../devices/light/lights.ts';
 import { lampsOnPlan, readHome } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
@@ -19,7 +19,7 @@ export interface SetupReport {
   /** Lights in a room's group that are no lamp on the plan, and lamps in no room's group. */
   notOnPlan: string[];
   notInRooms: string[];
-  /** Lights and thermostats that are in no room of the settings. */
+  /** Lights and thermostats that are in no room of the settings, without the radiators of a room's thermostat. */
   roomless: string[];
   /** Devices the settings don't have yet, that a card could show. */
   addable: { device: FoundDevice; room?: string | undefined }[];
@@ -33,6 +33,17 @@ export interface SetupReport {
   unclear: FoundDevice[];
   /** Switches of devices that are nothing else, such as plugs. */
   switches: string[];
+}
+
+/**
+ * Whether a room's own thermostat does all that this one can: it drives this radiator, or heats the same room. A cooler
+ * beside a radiator can do more, so it is named.
+ */
+function isCovered(hass: SetupHass, home: Home, id: string) {
+  const does = (thermostat: string) => [attrOf(hass, thermostat, 'hvac_modes') ?? []].flat().map(String)
+    .flatMap((mode) => (mode === 'heat_cool' ? ['heat', 'cool'] : mode === 'off' || mode === 'auto' ? [] : [mode]));
+  return id.startsWith('climate.') && home.rooms.some(({ area, climate }) =>
+    climate && stateObj(hass, climate) && area && area === areaOf(hass, id) && does(id).every((mode) => does(climate).includes(mode)));
 }
 
 export function report(hass: SetupHass, settings: unknown, home: Home): SetupReport {
@@ -56,7 +67,7 @@ export function report(hass: SetupHass, settings: unknown, home: Home): SetupRep
     unavailable: named.filter(({ entity }) => stateOf(hass, entity) === 'unavailable' && exists(entity)),
     notOnPlan: home.floors.length ? groups.filter((id) => !lamps.includes(id) && exists(id)) : [],
     notInRooms: lamps.filter((id) => !groups.includes(id) && exists(id)),
-    roomless: roomEntities(hass).filter((id) => !used.has(id) && !groups.includes(id) && !lamps.includes(id)),
+    roomless: roomEntities(hass).filter((id) => !used.has(id) && !groups.includes(id) && !lamps.includes(id) && !isCovered(hass, home, id)),
     addable: found.filter((device) => device.kind && !inUse(device)).map((device) => ({ device, room: roomOf(device) })),
     better: settled.filter((device) => {
       const now = moduleNow(device);
