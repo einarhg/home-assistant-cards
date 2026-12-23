@@ -111,9 +111,9 @@ What goes wrong most often:
 
 - **A script, scene, switch or button on the screen:** `actions` in the settings. No code needed.
 - **A section on Overview:** its place in `layout.ts`, when it shows in `sections.ts`, its HTML in `view.ts`, its name
-  in
-  `SECTIONS` in `src/home/settings.ts`.
-- **A tab on the Home Map:** `tabs-part.ts`, a part for its screen, its name in `TABS`.
+  in `SECTIONS` in `src/home/settings.ts`.
+- **A tab on the Home Map:** its name in `TABS` there, its look and when it shows in `tabs-part.ts`, a part for its
+  screen.
 
 Hide it when the home has nothing for it. Add a scenario with it.
 

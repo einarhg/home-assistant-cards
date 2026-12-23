@@ -22,6 +22,7 @@ import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { ForecastFeed } from '../../devices/weather.ts';
 import { devicesOf, floorOf } from '../../home/home.ts';
 import type { Floor, Lamp, MapRoom } from '../../home/home.ts';
+import type { Tab } from '../../home/settings.ts';
 import { inside } from '../../home/plan.ts';
 import { warnings } from '../../features/warnings/warnings.ts';
 import { BaseCard } from '../../ui/base-card.ts';
@@ -44,7 +45,6 @@ import { SheetPart } from './sheet-part.ts';
 import { SidePart } from './side-part.ts';
 import { CSS } from './styles.ts';
 import { TabsPart } from './tabs-part.ts';
-import type { Tab } from './tabs-part.ts';
 
 /** On a dashboard `floor` says which floor shows first; the first one unless set. */
 export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {

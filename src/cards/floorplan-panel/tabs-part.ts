@@ -5,15 +5,16 @@
 import type { HomeMap } from './card.ts';
 import { devicesOf, mainPlayer } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
+import { TABS } from '../../home/settings.ts';
+import type { Tab } from '../../home/settings.ts';
 
-const TABS = [
-  ['home', 'Home', 'floor-plan'],
-  ['lights', 'Lights', 'lightbulb-outline'],
-  ['climate', 'Climate', 'thermometer'],
-  ['media', 'Media', 'play-circle-outline'],
-  ['chores', 'Chores', 'robot-vacuum'],
-] as const;
-export type Tab = typeof TABS[number][0];
+const LOOK: Record<Tab, { name: string; icon: string }> = {
+  home: { name: 'Home', icon: 'floor-plan' },
+  lights: { name: 'Lights', icon: 'lightbulb-outline' },
+  climate: { name: 'Climate', icon: 'thermometer' },
+  media: { name: 'Media', icon: 'play-circle-outline' },
+  chores: { name: 'Chores', icon: 'robot-vacuum' },
+};
 
 /** The tabs this home has something for, or the ones it picked. */
 function tabsOf(home: Home) {
@@ -24,16 +25,15 @@ function tabsOf(home: Home) {
     media: !!mainPlayer(home),
     chores: devicesOf(home, 'vacuum').length > 0,
   };
-  const picked = home.tabs?.flatMap((id) => TABS.filter(([key]) => key === id)) ?? TABS;
-  const tabs = picked.filter(([key]) => has[key]);
+  const tabs = (home.tabs ?? TABS).filter((tab) => has[tab]);
   return tabs.length > 1 ? tabs : [];
 }
 
 export function tabsHtml(home: Home, low = false) {
   const tabs = tabsOf(home);
   if (!tabs.length) return '';
-  return `<nav class="panels${low ? ' low' : ''}" aria-label="Screens">${tabs.map(([key, name, icon]) =>
-    `<button data-tab="${key}"><ha-icon icon="mdi:${icon}"></ha-icon><span>${name}</span></button>`).join('')}</nav>`;
+  return `<nav class="panels${low ? ' low' : ''}" aria-label="Screens">${tabs.map((tab) =>
+    `<button data-tab="${tab}"><ha-icon icon="mdi:${LOOK[tab].icon}"></ha-icon><span>${LOOK[tab].name}</span></button>`).join('')}</nav>`;
 }
 
 export class TabsPart {
@@ -68,7 +68,7 @@ export class TabsPart {
   /** Shows the tab in the address, unless the address is already another dashboard's. */
   private follow = () => {
     if (this.dashboardNow() !== this.dashboard) return;
-    this.show(tabsOf(this.card.home).find(([key]) => '#' + key === location.hash)?.[0] ?? 'home');
+    this.show(tabsOf(this.card.home).find((tab) => '#' + tab === location.hash) ?? 'home');
   };
 
   open(tab: Tab) {

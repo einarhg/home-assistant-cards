@@ -5,6 +5,7 @@ import { clock } from '../../core/time.ts';
 import { playerSignature } from '../../features/music/music.ts';
 import { actionsOn, devicesOf, mainPlayer } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
+import type { Section as Picked } from '../../home/settings.ts';
 import type { OverviewPanel } from './index.ts';
 import { readHealth } from './model.ts';
 import * as view from './view.ts';
@@ -16,7 +17,13 @@ interface Section {
   draw(card: OverviewPanel): string;
 }
 
-export const sections: Record<string, Section> = {
+/** A section that shows in every home. */
+type Fixed = 'alert' | 'head';
+type Name = Picked | Fixed;
+
+const always = (name: Name): name is Fixed => name === 'alert' || name === 'head';
+
+const sections: Record<Name, Section> = {
   alert: { draw: ({ hass, home }) => view.alertSection(hass, home) },
   head: { draw: ({ hass, home }) => view.headSection(hass, home, clock(home)) },
   climate: {
@@ -56,6 +63,8 @@ export const sections: Record<string, Section> = {
   },
 };
 
-/** The alert and the header always show; the others when the home has something for them and wants them. */
-export const isShown = (home: Home, name: string) =>
-  name === 'alert' || name === 'head' || (!home.sections || home.sections.includes(name)) && (sections[name]?.has?.(home) ?? true);
+export const allSections = Object.entries(sections) as [Name, Section][];
+
+/** Whether the home wants the section, and has something for it. */
+export const isShown = (home: Home, name: Name) =>
+  always(name) || (!home.sections || home.sections.includes(name)) && (sections[name].has?.(home) ?? true);

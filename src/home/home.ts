@@ -7,7 +7,7 @@ import type { UnitSource, Units } from '../core/units.ts';
 import { geometry } from './plan.ts';
 import type { Point } from './plan.ts';
 import { settings as rules } from './settings.ts';
-import type { ActionSettings, DeviceSettings, FloorSettings, RoomSettings, Screen, Settings } from './settings.ts';
+import type { ActionSettings, DeviceSettings, FloorSettings, RoomSettings, Screen, Section, Settings, Tab } from './settings.ts';
 import type { Problem } from './rules.ts';
 
 export interface Room {
@@ -90,8 +90,8 @@ export interface Home {
   climateModes: string[];
   separateLights: string[];
   pages: NonNullable<NonNullable<Settings['home']>['pages']>;
-  tabs?: string[] | undefined;
-  sections?: string[] | undefined;
+  tabs?: Tab[] | undefined;
+  sections?: Section[] | undefined;
   floors: Floor[];
   films?: Films | undefined;
 }

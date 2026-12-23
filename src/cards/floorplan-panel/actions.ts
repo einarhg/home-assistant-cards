@@ -7,10 +7,10 @@ import { coverPosition } from '../../devices/cover.ts';
 import { runAction } from '../../features/actions/actions.ts';
 import { controlFilm } from '../../features/films/player.ts';
 import { devicesOf } from '../../home/home.ts';
+import type { Tab } from '../../home/settings.ts';
 import { bindHold } from '../../ui/hold.ts';
 import type { HomeMap } from './card.ts';
 import { LAYERS } from './layers.ts';
-import type { Tab } from './tabs-part.ts';
 
 type Control = HTMLElement | SVGElement;
 

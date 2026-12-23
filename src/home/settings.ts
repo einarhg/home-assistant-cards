@@ -179,8 +179,12 @@ const films = object({
   artwork: maybe(about('Your own SVG drawing of the room. Without it the menu shows level bars', text)),
 });
 
+/** The Home Map's tabs, in the order they have unless the home sets another. */
 export const TABS = ['home', 'lights', 'climate', 'media', 'chores'] as const;
+export type Tab = typeof TABS[number];
+/** Overview's sections, apart from the alert and the header, which always show. */
 export const SECTIONS = ['actions', 'climate', 'rooms', 'laundry', 'security', 'history', 'vacuum', 'music', 'weather', 'health'] as const;
+export type Section = typeof SECTIONS[number];
 
 const moduleFile: Rule<string> = {
   schema: { type: 'string', pattern: '^/local/' },

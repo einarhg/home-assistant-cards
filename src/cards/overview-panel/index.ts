@@ -29,7 +29,7 @@ import { SectionCard, defineCard } from '../../ui/base-card.ts';
 import { ConfirmTap } from '../../ui/confirm-tap.ts';
 import { skyGradient, skyPhase } from '../../ui/sky.ts';
 import { PAGE } from './layout.ts';
-import { isShown, sections } from './sections.ts';
+import { allSections, isShown } from './sections.ts';
 
 interface OverviewHass extends PlayerHass, HassServices, HassWebSocket, ForecastHass {
   locale?: { language?: string };
@@ -147,7 +147,7 @@ export class OverviewPanel extends SectionCard<object, OverviewHass> {
       const background = root.querySelector<HTMLElement>('.bg');
       if (background) background.style.background = skyGradient(phase);
     }
-    for (const [name, section] of Object.entries(sections)) {
+    for (const [name, section] of allSections) {
       if (section.paused?.(this)) continue;
       const el = root.getElementById('s-' + name);
       if (!el) continue;
