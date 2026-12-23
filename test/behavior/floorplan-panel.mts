@@ -365,7 +365,6 @@ export const floorplanPanel: Behavior[] = [
       await page.locator('[data-overlay=lights]').click();
       assert.equal(await page.locator('.flying,#sky > *').count(), 0);
       assert.equal(await page.locator('#overlay .lvb').count(), 8);
-      await page.emulateMedia({ reducedMotion: null });
     },
   },
   {
