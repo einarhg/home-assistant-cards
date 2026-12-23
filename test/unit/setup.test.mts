@@ -82,7 +82,7 @@ test('the report names what is gone, what could be added, and what no card has a
     'Not in Home Assistant: sensor.renamed (rooms.stue.humidity)',
     'Can do more with a module: Washer (Example One): "module": "home-connect"',
     'Works with the basics. A module would bring the rest: Dish machine (Example One) | Robbie (Example One)',
-    'Could be added: Smoke (Example One): {"kind":"smoke","room":"bath","entity":"binary_sensor.smoke"}',
+    'Could be added: Smoke (Example One): {"kind":"smoke","room":"bathroom","entity":"binary_sensor.smoke"}',
     'No card for these yet. Offer to build one: Mower (Example One): a lawn mower',
   ]);
 });

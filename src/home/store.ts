@@ -111,9 +111,9 @@ export class HomeStore {
         name: a.name, icon: a.icon ?? null, temperature_entity_id: a.temperature_entity_id ?? null, humidity_entity_id: a.humidity_entity_id ?? null,
       }])),
     };
+    this.settings = settings;
     const kept = JSON.stringify([settings, surroundings]);
     if (kept === this.shown) return;
-    this.settings = settings;
     const { home, problems } = readHome(settings, surroundings);
     if (home) await loadModules(isRecord(settings) && Array.isArray(settings.modules) ? settings.modules : []);
     this.shown = kept;
@@ -141,6 +141,7 @@ export class HomeStore {
       const { home } = readHome(settings, surroundings);
       if (!home) return;
       this.shown = text!;
+      this.settings = settings;
       this.tell(home, this.trouble);
     } catch { /* nothing usable was kept */ }
   }

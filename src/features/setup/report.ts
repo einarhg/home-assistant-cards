@@ -17,7 +17,7 @@ export interface SetupReport {
   notOnPlan: string[];
   notInRooms: string[];
   /** Devices the settings don't have yet, that a card could show. */
-  addable: FoundDevice[];
+  addable: { device: FoundDevice; room?: string | undefined }[];
   /** Devices in the settings that a module could do more with than now. */
   better: FoundDevice[];
   /** Devices with only the basics: a module for the integration would bring the rest. */
@@ -43,7 +43,7 @@ export function report(hass: SetupHass, settings: unknown, home: Home): SetupRep
     unavailable: named.filter(({ entity }) => stateOf(hass, entity) === 'unavailable' && exists(entity)),
     notOnPlan: home.floors.length ? groups.filter((id) => !lamps.includes(id) && exists(id)) : [],
     notInRooms: lamps.filter((id) => !groups.includes(id) && exists(id)),
-    addable: found.filter((device) => device.kind && !inUse(device)),
+    addable: found.filter((device) => device.kind && !inUse(device)).map((device) => ({ device, room: home.rooms.find(({ area }) => area && area === device.area)?.id })),
     better: settled.filter((device) => {
       const now = moduleNow(device);
       return device.module && now && (now as { module?: string }).module !== device.module;
@@ -71,7 +71,7 @@ export function reportLines(r: SetupReport): { title: string; lines: string[] }[
     { title: 'Lamps on the plan that are in no room’s light', lines: r.notInRooms },
     { title: 'Can do more with a module', lines: r.better.map((d) => `${label(d)}: "module": "${d.module}"`) },
     { title: 'Works with the basics. A module would bring the rest', lines: r.basics.map(label) },
-    { title: 'Could be added', lines: r.addable.map((d) => `${label(d)}: ${JSON.stringify(settingsFor(d, d.area))}`) },
+    { title: 'Could be added', lines: r.addable.map(({ device, room }) => `${label(device)}: ${JSON.stringify(settingsFor(device, room))}`) },
     { title: 'No card for these yet. Offer to build one', lines: r.unsupported.map(({ device, what }) => `${label(device)}: ${what}`) },
   ].filter(({ lines }) => lines.length);
 }

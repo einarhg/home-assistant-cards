@@ -132,3 +132,21 @@ test('the reference and the schema for editors say what the rules say now', () =
   assert.equal(readFileSync('docs/settings.md', 'utf8'), reference(), 'run npm run reference');
   assert.equal(readFileSync('config/settings.schema.json', 'utf8'), schema(), 'run npm run reference');
 });
+
+test('the page draws from the copy the browser kept, with its settings, and the same ones from Home Assistant change nothing', async (t) => {
+  const kept = new Map<string, string>();
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => kept.set(key, value) } });
+  t.after(() => { Reflect.deleteProperty(globalThis, 'localStorage'); });
+  const settings = readSettings('studio');
+  const hass = { callWS: async () => ({ [SETTINGS_KEY]: settings }) };
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
+  new HomeStore().connect(hass);
+  await settle();
+  const next = new HomeStore();
+  let told = 0;
+  next.subscribe(() => { told++; });
+  next.connect({ ...hass });
+  assert.deepEqual([next.home?.rooms[0]?.name, next.settings], ['Loft', settings], 'before Home Assistant answered');
+  await settle();
+  assert.deepEqual([told, next.settings], [1, settings]);
+});
