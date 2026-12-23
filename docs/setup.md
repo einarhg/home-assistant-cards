@@ -8,6 +8,11 @@ picture of the home with one length you know, and answers to [the questions](#th
 and Node.js 24 make it easier: they check the settings and draw the plan before anything goes to Home Assistant. The
 first two commands [here](../README.md#try-it) prepare the copy. The second gets the browser that draws the plan.
 
+**Versions.** The cards run every day on Home Assistant 2026.12. The Marketplace offers them from 2026.3 on, but nobody has tried
+them on anything that old: with an older one than 2026.12, say so to the person first. Every screen needs a browser from 2023 or later:
+Chrome or Android's WebView 111, Safari 16.2, Firefox 121. That goes by the CSS they use. An older one shows the cards without some of
+their colours, or with parts in the wrong place. Ask about wall tablets: many keep the browser they came with.
+
 **What you make** is one document, the home's *settings*: [every field](settings.md),
 [a small example](../config/studio/settings.json), [a big one](../config/example/settings.json),
 [one with two floors](../config/townhouse/settings.json). You never change `src/` for one home. If a home has a device

@@ -39,6 +39,9 @@ you change how a card is laid out or takes a touch. It needs `npx playwright ins
 finger there, so those that do are skipped. Don't go by Playwright's `tap()` in it: unlike an iPhone, it sends no click to a
 card that listens on its shadow root.
 
+All of this runs in the newest browsers. Before you use CSS that is newer than what [the guide promises](setup.md), change the promise
+or find another way: no test notices.
+
 Tests send nothing to Home Assistant. GitHub runs them on pull requests and on pushes to `main`, says on the run's
 page which test failed, and keeps the output of failed comparisons for seven days.
 
