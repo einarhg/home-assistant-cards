@@ -25,6 +25,7 @@
 // Redrawing is cheap but resets the page (scroll inside elements, open overlays; not a toast), so
 // cards redraw only when their signature changes, not on every HA update.
 
+import { tellFailure } from './failure.ts';
 import { bindPressFeedback } from './press.ts';
 import { selfUpdate } from './self-update.ts';
 import { callService, stateObj } from '../core/ha.ts';
@@ -259,7 +260,7 @@ export abstract class BaseCard<C extends object, H extends CardHass = CardHass> 
       } catch (e) {
         this.drawnAs = null;
         this.shadowRoot.innerHTML = `<div style="padding:16px;color:#f66">Card error: ${esc(e instanceof Error ? e.message : undefined)}</div>`;
-        console.error(e);
+        tellFailure(this.localName, e);
       }
     } else this.quietUpdate();
   }

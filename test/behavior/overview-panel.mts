@@ -321,6 +321,32 @@ export const overviewPanel: Behavior[] = [
     },
   },
   {
+    name: 'what can’t be drawn is told to Home Assistant once, the rest stays, and it comes back by itself', scenario: 'now',
+    async check(page) {
+      const said = await page.evaluate(async () => {
+        const told: string[] = [];
+        // Home Assistant's page listens like this.
+        window.addEventListener('error', (event) => { told.push(event.message); event.preventDefault(); });
+        const { card, root } = window.testCard();
+        const { hass } = card;
+        const broken = () => ({ ...hass, states: { ...hass.states, get 'vacuum.demo_robot_robot_cleaner'(): never { throw new Error('odd robot'); } } });
+        const map = document.createElement('floorplan-panel-card') as typeof card;
+        map.setConfig({});
+        document.body.append(map);
+        const text = () => [root.querySelector('#s-vacuum')?.textContent, !!root.querySelector('#s-rooms')?.textContent, /Card error/.test(map.shadowRoot!.textContent ?? '')];
+        for (let i = 0; i < 3; i++) card.hass = map.hass = broken();
+        const during = text();
+        card.hass = map.hass = { ...hass };
+        return { told, during, after: text() };
+      });
+      assert.deepEqual(said.during, ['Error: odd robot', true, true]);
+      const where = said.told.map((text) => /Home cards: (.*) can’t be drawn: odd robot/.exec(text)?.[1]);
+      assert.deepEqual(where.sort(), ['floorplan-panel-card', 'health on overview-panel-card', 'vacuum on overview-panel-card'], 'each once');
+      assert.doesNotMatch(String(said.after[0]), /Error/);
+      assert.equal(said.after[2], false);
+    },
+  },
+  {
     name: 'the short report leads to the page with everything', scenario: 'now',
     async check(page) {
       await page.locator('#s-health [data-a=nav]').first().click({ timeout: 3000 });

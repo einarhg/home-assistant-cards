@@ -26,6 +26,7 @@ import type { ForecastHass } from '../../devices/weather.ts';
 import { devicesOf } from '../../home/home.ts';
 import { SectionCard, defineCard } from '../../ui/base-card.ts';
 import { ConfirmTap } from '../../ui/confirm-tap.ts';
+import { tellFailure } from '../../ui/failure.ts';
 import { skyGradient, skyPhase } from '../../ui/sky.ts';
 import { PAGE } from './layout.ts';
 import { allSections, isShown } from './sections.ts';
@@ -170,7 +171,7 @@ export class OverviewPanel extends SectionCard<object, OverviewHass> {
       } catch (e) {
         delete this.sigs[name];
         el.innerHTML = `<div class="msg">Error: ${esc(e instanceof Error ? e.message : undefined)}</div>`;
-        console.error(e);
+        tellFailure(`${name} on ${this.localName}`, e);
       }
       el.querySelectorAll('img').forEach((img) =>
         img.addEventListener('error', () => {

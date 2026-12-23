@@ -103,6 +103,7 @@ What goes wrong most often:
 | Turn a code into words, or make text or an address in a style safe | `humanize`, `esc`, `cssUrl` in `core/text.ts` |
 | Show a picture from Home Assistant | `pictureUrl` in `core/ha.ts` |
 | Keep an open page from loading newer cards while something is unsaved | `unsaved` of the card. `ui/self-update.ts` does the rest |
+| Tell Home Assistant's log that something can't be drawn | `tellFailure` in `ui/failure.ts`. The base card does it for a whole card |
 | Let code outside a card use the card | `Pick<CardHost, …>` in `ui/host.ts` |
 | Close a panel over a page | `ui/close.ts` |
 | Fill the screen, or fix something to it, clear of Home Assistant's top bar and a phone's camera and home bar | `pageHeight`, `TOP_EDGE` and `BOTTOM_EDGE` in `ui/styles.ts` |
