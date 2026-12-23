@@ -543,7 +543,8 @@ export const floorplanPanel: Behavior[] = [
       const size = page.viewportSize()!;
       try {
         await set({ '--header-height': '56px' });
-        await page.waitForTimeout(100);
+        // Drawn with the bar first: added and gone at once, it would never have been there.
+        await page.evaluate(() => new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); }));
         assert.ok(await menu.isHidden(), 'the top bar has it');
         await set({ '--kiosk-header-height': '0px' }); // kiosk mode may come after the card
         await shows(true);

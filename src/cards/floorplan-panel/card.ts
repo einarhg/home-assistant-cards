@@ -172,6 +172,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     if (this.hass) this.redraw();
     this.clockTimer = setInterval(() => {
       this.header.drawClock();
+      this.findMenu(); // kiosk mode can hide it later than the bar, and then nothing changes size
       if (this.hass) this.update(this.hass);
     }, 1e4);
   }
@@ -262,6 +263,11 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.fitPlan(true);
   }
 
+  /** Shows the button for Home Assistant's menu where nothing else opens it. */
+  private findMenu() {
+    this.classList.toggle('stuck', menuIsStuck(this, this.hass));
+  }
+
   /** Sizes the plan to the stage; rebuilds it when the screen turns between landscape and portrait. */
   private fitPlan(force = false) {
     const sr = this.shadowRoot;
@@ -269,7 +275,8 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     const plan = sr.getElementById('plan');
     if (!stage || !plan) return;
     const { width } = this.getBoundingClientRect();
-    const layout = { ...layoutFor(width), stuck: menuIsStuck(this, this.hass) };
+    const layout = layoutFor(width);
+    this.findMenu();
     for (const [name, on] of Object.entries(layout)) this.classList.toggle(name, on);
     const port = layout.isport;
     // Use layout coordinates so scrolling doesn't move the room panel or resize the plan.
