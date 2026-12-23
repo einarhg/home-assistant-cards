@@ -1,0 +1,128 @@
+// Publishes a version of the cards on GitHub, from where Home Assistant's Marketplace installs it:
+//   1. checks that what goes out is main as it is on GitHub (git.mts), and runs every test,
+//   2. pushes a tag with the new version and what is new in it,
+//   3. waits while GitHub tests it again and makes the release (.github/workflows/release.yml).
+//
+//   npm run release                    say what is new, and what the next version would be called. Publishes nothing
+//   npm run release -- patch           a mistake is mended:                    1.2.3 -> 1.2.4
+//   npm run release -- minor           something is new:                       1.2.3 -> 1.3.0
+//   npm run release -- major           homes have to change something:         1.2.3 -> 2.0.0
+//   npm run release -- test            to try something out, from any branch:  1.2.3 -> 1.3.0-test.1
+//
+// Everybody can see a release, and it can't be taken back from those who installed it: only when the owner says so.
+
+import { execFileSync } from 'node:child_process';
+import { isRecord } from '../src/home/rules.ts';
+import { git, gitProblems, uncommitted } from './git.mts';
+
+const STEPS = ['patch', 'minor', 'major', 'test'] as const;
+type Step = typeof STEPS[number];
+const isStep = (value: string | undefined): value is Step => STEPS.some((step) => step === value);
+
+interface Version { major: number; minor: number; patch: number; test?: number | undefined }
+function readVersion(tag: string): Version | undefined {
+  const [, major, minor, patch, test] = /^v(\d+)\.(\d+)\.(\d+)(?:-test\.(\d+))?$/.exec(tag) ?? [];
+  return major === undefined ? undefined : { major: Number(major), minor: Number(minor), patch: Number(patch), test: test === undefined ? undefined : Number(test) };
+}
+
+/** The newest version among these tags that isn't a test. */
+function newestOf(tags: readonly string[]) {
+  const versions = tags.flatMap((tag) => readVersion(tag) ?? []).filter(({ test }) => test === undefined);
+  return versions.sort((a, b) => a.major - b.major || a.minor - b.minor || a.patch - b.patch).at(-1);
+}
+const nameOf = ({ major, minor, patch }: Version) => `v${major}.${minor}.${patch}`;
+export function newest(tags: readonly string[]) {
+  const last = newestOf(tags);
+  return last && nameOf(last);
+}
+
+/** What the next version is called. The first one is v1.0.0, however big the step. A test is one of the next minor version. */
+export function nextVersion(tags: readonly string[], step: Step) {
+  const last = newestOf(tags);
+  const { major, minor, patch } = last ?? { major: 1, minor: 0, patch: 0 };
+  const next = !last ? 'v1.0.0' : step === 'major' ? `v${major + 1}.0.0` : step === 'patch' ? `v${major}.${minor}.${patch + 1}` : `v${major}.${minor + 1}.0`;
+  if (step !== 'test') return next;
+  const tests = tags.filter((tag) => tag.startsWith(`${next}-test.`)).map((tag) => readVersion(tag)?.test ?? 0);
+  return `${next}-test.${Math.max(0, ...tests) + 1}`;
+}
+
+/** What is new since a version, a line for each commit. Home Assistant shows it beside the update. */
+export const notesSince = (last: string | undefined) => (last ? git('log', '--no-merges', '--format=- %s', `${last}..HEAD`) : 'The first release.');
+
+/** Owner and name of the repository on GitHub that `origin` is. */
+export function repositoryOf(address: string) {
+  const found = /github\.com[:/]([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/.exec(address)?.[1];
+  if (!found) throw new Error(`origin isn't a repository on GitHub: ${address}`);
+  return found;
+}
+
+/** Nothing when GitHub doesn't answer now, or has no such thing yet. */
+async function askGitHub(path: string): Promise<unknown> {
+  try {
+    const answer = await fetch(`https://api.github.com/repos/${path}`, { signal: AbortSignal.timeout(15000) });
+    return answer.ok ? await answer.json() : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Waits until GitHub has made the release, and gives its address. GitHub answers 60 questions an hour without a login. */
+export async function released(repository: string, tag: string, ask = askGitHub, pause = () => new Promise<void>((go) => { setTimeout(go, 30e3); })) {
+  for (let asked = 0; asked < 40; asked++) {
+    const answer = await ask(`${repository}/actions/workflows/release.yml/runs?branch=${tag}&per_page=1`);
+    const run: unknown = isRecord(answer) && Array.isArray(answer.workflow_runs) ? answer.workflow_runs[0] : undefined;
+    if (isRecord(run) && run.status === 'completed') {
+      if (run.conclusion === 'success') return `https://github.com/${repository}/releases/tag/${tag}`;
+      throw new Error(`GitHub made no release of ${tag}: ${run.html_url}\nMend it, and publish the next version. The tag alone does nothing: nobody is offered it`);
+    }
+    await pause();
+  }
+  throw new Error(`GitHub isn't done yet. Look at https://github.com/${repository}/actions`);
+}
+
+async function main() {
+  const [step, ...more] = process.argv.slice(2);
+  if (more.length || step !== undefined && !isStep(step)) throw new Error(`expected one of ${STEPS.join(', ')}, or nothing to see what is new`);
+  git('fetch', '--quiet', '--tags', 'origin');
+  const tags = git('tag', '--list', 'v*').split('\n');
+  const last = newest(tags);
+  const notes = notesSince(last);
+  // A test version may come from any branch: that is what it is for.
+  const problems = step === 'test' ? uncommitted() : gitProblems();
+  if (step === undefined) {
+    console.log(`${last ? `New since ${last}` : 'Nothing is released yet'}:\n${notes || '(nothing)'}\n`);
+    for (const each of STEPS) console.log(`npm run release -- ${each.padEnd(6)} ${nextVersion(tags, each)}`);
+    if (problems.length) console.log(`\nNot now:\n  ${problems.join('\n  ')}`);
+    return;
+  }
+  if (problems.length) throw new Error(`not releasing:\n  ${problems.join('\n  ')}`);
+  if (!notes) throw new Error(`nothing is new since ${last}`);
+  const repository = repositoryOf(git('remote', 'get-url', 'origin'));
+  const tag = nextVersion(tags, step);
+  const env = { ...process.env };
+  delete env.HA_TOKEN;
+  execFileSync(process.execPath, ['test/check.mts'], { stdio: 'inherit', env });
+
+  execFileSync('git', ['tag', '--annotate', tag, '--file=-'], { input: `${tag}\n\n${notes}\n` });
+  try {
+    git('push', '--quiet', 'origin', `refs/tags/${tag}`);
+  } catch (error) {
+    git('tag', '--delete', tag);
+    throw error;
+  }
+  console.log(`\n${tag} is on GitHub. It tests it again and makes the release, in about five minutes…`);
+  const address = await released(repository, tag);
+  console.log(`released  ${address}
+
+Home Assistant offers it within two days, under Settings > Updates. At once, through ha-mcp:
+  ha_manage_hacs(action="update_information", repository_id="${repository}")
+  ha_manage_hacs(action="download", repository_id="${repository}", version="${tag}")`);
+}
+
+// Run only when started as a script (tests import the functions above).
+if (/release\.mts$/.test(process.argv[1] || '')) {
+  main().catch((error: unknown) => {
+    console.error(`release: ${error instanceof Error ? error.message : String(error)}`);
+    process.exit(1);
+  });
+}

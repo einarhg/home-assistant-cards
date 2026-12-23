@@ -1,4 +1,4 @@
-# A tag such as v1.2.0 makes a release with home-cards.js, for Home Assistant's Marketplace.
+# A tag that `npm run release` pushes makes a release with home-cards.js, for Home Assistant's Marketplace.
 name: Release
 
 on:
@@ -12,8 +12,17 @@ jobs:
   release:
     runs-on: windows-latest
     timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # Everybody's home is offered a release. A test version, such as v1.3.0-test.1, only those who ask for it.
+      - name: Only main is released
+        if: ${{ !contains(github.ref_name, '-') }}
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::$GITHUB_REF_NAME isn't on main"; exit 1; }
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -21,6 +30,11 @@ jobs:
       - run: npm ci
       - run: npx playwright install chromium
       - run: npm test
-      - run: gh release create $env:GITHUB_REF_NAME dist/home-cards.js --generate-notes
+      # The checkout leaves out the tag's own text, which says what is new.
+      - run: |
+          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          git tag --list "$GITHUB_REF_NAME" --format='%(contents:body)' > notes.md
+          case "$GITHUB_REF_NAME" in *-*) kind=--prerelease ;; *) kind=--latest ;; esac
+          gh release create "$GITHUB_REF_NAME" dist/home-cards.js --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md $kind
         env:
           GH_TOKEN: ${{ github.token }}

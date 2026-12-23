@@ -114,6 +114,8 @@ The repository is public.
 - Never edit the deployed `www/cards` folder. Deploy with `npm run deploy`, which needs the `HA_TOKEN` user environment
   variable. Nothing deploys on push. Without the token: copy `dist/home-cards.js` there, and change the resource's
   address to the one in `dist/versions.json` through Home Assistant's API, for example with ha-mcp.
+- `npm run release -- …` publishes a version [for every home](docs/development.md#releases). Only when the owner asks for
+  it. Alone, `npm run release` only says what is new. The first line of each commit is what homes read about an update.
 - After a deployment, check the dashboard in a browser: the new `?v=` script loads, the card draws, and the console has
   no new errors.
 - Change dashboards, settings and resources through Home Assistant's API, never by editing `.storage`. Keep a copy of a

@@ -1,5 +1,6 @@
 {
   "name": "Home cards",
   "filename": "home-cards.js",
-  "homeassistant": "2026.3.0"
+  "homeassistant": "2026.3.0",
+  "hide_default_branch": true
 }

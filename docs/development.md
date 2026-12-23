@@ -11,7 +11,8 @@ The rules for changes are in [AGENTS.md](../AGENTS.md). How the code is organise
 | `npm run report` | How the settings fit Home Assistant, and which devices could do more. `-- --draft` makes first settings |
 | `npm run plan` | Checks the floor plan, says how big each room is, and draws it. [More](floor-plan.md) |
 | `npm run reference` | Makes [settings.md](settings.md) and the JSON Schema from the rules |
-| `npm run deploy` | [Deploys](#deployment) |
+| `npm run deploy` | [Deploys](#deployment) into one home, over its network |
+| `npm run release` | Says what is new since the last [release](#releases). With `-- patch`, `minor`, `major` or `test` it publishes one |
 
 The tools work on the home in `config/local/`. `CARDS_HOME=townhouse` picks another folder.
 
@@ -73,5 +74,33 @@ go with [`npm run settings -- push`](../config/README.md#changing-it).
 
 ## Releases
 
-A tag such as `v1.2.0` on `main` makes a GitHub release with `home-cards.js`. Home Assistant's Marketplace installs from
-those, when this repository is added as a custom one of the type Dashboard. Install in one way only: twice doesn't work.
+Home Assistant's Marketplace installs releases, when this repository is added as a custom one of the type Dashboard. It
+needs no connection to Home Assistant's folders. Install in one way only: twice doesn't work.
+
+**A release is public, and only the owner decides on it.** Every home that has the cards is offered it.
+
+`npm run release` says what is new since the last one, and publishes nothing. To publish:
+
+| | For | After 1.2.3 |
+|---|---|---|
+| `npm run release -- patch` | A mistake is mended | 1.2.4 |
+| `npm run release -- minor` | Something is new | 1.3.0 |
+| `npm run release -- major` | Homes have to change something, such as their settings | 2.0.0 |
+| `npm run release -- test` | Trying something out, from any branch | 1.3.0-test.1 |
+
+It refuses anything but GitHub's `main`, except for a test. It runs all tests and pushes a tag that says what is new: the
+first line of every commit, so write those for the people who read them. GitHub tests it once more, makes the release with
+`home-cards.js`, and the command says when it is there.
+
+**To install it:** Home Assistant offers it under **Settings → Updates**, within two days. At once, through ha-mcp:
+
+```
+ha_manage_hacs(action="update_information", repository_id="einarhg/home-assistant-cards")
+ha_manage_hacs(action="download", repository_id="einarhg/home-assistant-cards", version="v1.3.0")
+```
+
+- **To go back,** install an older version the same way.
+- **A test version** is offered to nobody who hasn't asked for test versions. Install it by its name, and the newest normal
+  one when you are done.
+- **When GitHub's tests fail,** there is no release, and the tag alone does nothing. Mend it and publish the next version.
+- Pages that are open load the new cards by themselves, as after a deployment.

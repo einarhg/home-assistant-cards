@@ -27,7 +27,7 @@ All of it is one file, `dist/home-cards.js`, the same for every home. No home is
 | `src/cards/<card>/` | The Lovelace cards: layout, taps, and which features are on the screen |
 | `config/` | Example homes, your own one, and the code that reads them |
 | `home-assistant/` | [Blueprints](../home-assistant/README.md) for what has to happen when no card is open |
-| `tools/` | Building, deploying, the report, the plan preview |
+| `tools/` | Building, deploying, releasing, the report, the plan preview |
 | `test/` | Fixtures, snapshots, and behaviour and unit tests |
 
 In `src/`, a folder may import the ones above it in this table, never the ones below. Two kinds of device don't import

@@ -95,7 +95,7 @@ Show what you are about to make, and wait for a yes:
 1. **The cards.** With the repository: `npm run deploy` ([how](development.md#deployment)). It copies one file and
    registers it. Without: Home Assistant's Marketplace (HACS before 2026.11), where this repository is added as a custom
    one of the type Dashboard. The person accepts its notice and connects GitHub themselves. The Marketplace installs
-   [releases](development.md#releases), and there is none yet: until then, deploy from a clone of the repository.
+   [releases](development.md#releases). While there is none yet, deploy from a clone of the repository.
 2. **Helpers, scripts and automations** for what they chose, from [the blueprints](../home-assistant/README.md).
 3. **The settings.** With the repository: `npm run settings -- push`. Without:
 
