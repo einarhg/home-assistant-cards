@@ -16,7 +16,8 @@ export const pageCss = [
   roundButtonCss,
   sheetCss,
   listCss,
-  `.warnings{padding:0;color:white;background:rgba(14,20,44,.97);border:1px solid #ffffff30;border-radius:${u(3)};width:min(92vw,${u(66)});max-height:80vh;overflow:auto;box-shadow:0 16px 64px #0008}`,
+  `.warnings{padding:0;color:white;background:rgba(14,20,44,.97);border:1px solid #ffffff30;border-radius:${u(3)};
+    width:min(92vw,${u(66)});max-height:80vh;overflow:auto;box-shadow:0 16px 64px #0008}`,
   '.warnings::backdrop{background:#04081499;backdrop-filter:blur(6px)}',
   `.warnings header{display:flex;align-items:center;justify-content:space-between;font-size:max(18px,${u(3.2)});font-weight:500;padding:${u(2)} ${u(2.5)}}`,
   `.warnings .li{width:100%;text-align:left;min-height:44px;font-size:max(15px,${u(2.4)});padding:${u(1.8)} ${u(2.5)}}`,
@@ -40,7 +41,8 @@ export const pageCss = [
   .head .chip{min-height:46px;min-width:46px;padding:0 13px;gap:8px;justify-content:center;font-size:15px}
   .head .chip ha-icon,.panels ha-icon{--mdc-icon-size:21px}
   .panels{display:flex;flex:none;align-items:center;gap:2px;padding:4px;border-radius:18px;background:rgba(6,15,41,.55);border:1px solid #d8edff1c}
-  .panels button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:46px;padding:0 clamp(12px,1.2vw,20px);border-radius:14px;font-size:15px;font-weight:550;color:#d3e4ff}
+  .panels button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:46px;
+    padding:0 clamp(12px,1.2vw,20px);border-radius:14px;font-size:15px;font-weight:550;color:#d3e4ff}
   .panels button[aria-current]{background:var(--map-accent);color:${SKY_INK}}
   .panels button:hover:not([aria-current]){background:#ffffff18}
   .panels button:focus-visible{outline:2px solid var(--map-accent);outline-offset:2px}
@@ -52,7 +54,8 @@ export const pageCss = [
   `.chip.layer-toggle{position:absolute;bottom:calc(-1 * var(--tools));left:0;width:44px;height:44px;flex:none;padding:0;justify-content:center}
   .layer-toggle ha-icon,.layers ha-icon{--mdc-icon-size:21px}
   .layer-toggle:has(+ .layers :not([data-view=lighting]).on){color:#7dd3fc}
-  .layers{position:fixed;inset:auto;margin:0;padding:5px;width:188px;max-height:calc(100dvh - 140px);overflow:auto;border-radius:18px;color:white;background:#10182e;border:1px solid #ffffff30;box-shadow:0 10px 32px #0006}
+  .layers{position:fixed;inset:auto;margin:0;padding:5px;width:188px;max-height:calc(100dvh - 140px);overflow:auto;
+    border-radius:18px;color:white;background:#10182e;border:1px solid #ffffff30;box-shadow:0 10px 32px #0006}
   .layers button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border-radius:13px;font-size:15px}
   .layers button:hover{background:#ffffff12}
   .layers button.on{background:#7dd3fc24;color:#7dd3fc;font-weight:600}

@@ -11,7 +11,7 @@ import { oneDecimal } from '../../core/num.ts';
 import { timeText } from '../../core/time.ts';
 import { esc } from '../../core/text.ts';
 import { panelCss } from '../../ui/panel.ts';
-import { framedCss, headerHeight } from '../../ui/styles.ts';
+import { framedCss, headerHeight, onlyFor } from '../../ui/styles.ts';
 
 const hour = 3600000;
 const metrics = { temperature: 'Temperature', valve: 'Valve opening', humidity: 'Humidity' };
@@ -59,8 +59,8 @@ function plot(values: (number | null)[], targets: readonly number[], valve: bool
 }
 const format = (m: Metric, v: number | null | undefined) => (v == null ? '—' : m === 'temperature' ? oneDecimal(v) + '°' : Math.round(v) + '%');
 
-/** One rule per line, each only for the card as a page of its own or a tab, not in a popup. */
-const page = (rules: string) => rules.trim().split('\n').map((rule) => `:host(:not([embedded])) ${rule.trim()}`.replace(' {', '{')).join('\n');
+/** Rules for the card as a page of its own or a tab, not in a popup. */
+const page = (rules: string) => onlyFor(':host(:not([embedded]))', rules);
 
 export class Heating extends BaseCard<object, Hass> {
   protected override get defaults() { return {}; }
@@ -251,7 +251,8 @@ export class Heating extends BaseCard<object, Hass> {
     @container(min-width:820px){.comparison:has(.detail){grid-template-columns:minmax(320px,2fr) minmax(0,3fr)}}
     @container(max-width:819px){.detail{grid-row:1}}
     nav{margin:22px 0 10px;grid-template-columns:repeat(auto-fit,minmax(26%,1fr))}
-    .room{width:100%;display:grid;grid-template-columns:26% 1fr 18% 18px;text-align:left;padding:19px 0;border-bottom:1px solid #ffffff17;font-size:clamp(14px,2.6cqw,21px)}
+    .room{width:100%;display:grid;grid-template-columns:26% 1fr 18% 18px;text-align:left;padding:19px 0;
+      border-bottom:1px solid #ffffff17;font-size:clamp(14px,2.6cqw,21px)}
     .room small{display:block;margin-top:6px}
     .plot{color:#87cfff;font-size:12px;text-align:center}
     svg{display:block;width:100%;height:58px}

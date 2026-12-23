@@ -44,15 +44,23 @@ class ClimateCard extends FancyCard {
     const cells = this.rooms.map((room) => dial(readThermostat(this._hass, room.climate, this.home, this.targets.get(room.climate!)), room)).join('');
     this.shadowRoot.innerHTML = `<style>${fancyCss}
         .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-        .cell{position:relative;text-align:center;padding:10px 6px 12px;border-radius:22px;color:var(--primary-text-color,#fff);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 10%,transparent),color-mix(in srgb,var(--primary-text-color,#fff) 4%,transparent));border:1px solid color-mix(in srgb,var(--c) 22%,transparent)}
+        .cell{position:relative;text-align:center;padding:10px 6px 12px;border-radius:22px;
+          color:var(--primary-text-color,#fff);
+          background:linear-gradient(180deg,color-mix(in srgb,var(--c) 10%,transparent),color-mix(in srgb,var(--primary-text-color,#fff) 4%,transparent));
+          border:1px solid color-mix(in srgb,var(--c) 22%,transparent)}
         .cell.busy{border-color:color-mix(in srgb,var(--c) 55%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--c) 22%,transparent)}
         .cell.off{opacity:.55}
         svg{width:100%;max-width:190px;height:auto;margin-bottom:-16px}
         .halo{animation:pulse 2.4s ease-in-out infinite;transform-origin:100px 100px;transform-box:view-box}
         .nm{font-size:14px;font-weight:600}
         .pm{display:flex;justify-content:center;gap:14px;margin-top:8px}
-        .pb{width:38px;height:38px;border-radius:50%;border:0;font-size:22px;line-height:1;cursor:pointer;color:var(--primary-text-color,#fff);background:color-mix(in srgb,var(--primary-text-color,#fff) 11%,transparent);transition:transform .15s,background .2s}
-        .pb:hover{background:color-mix(in srgb,var(--c) 40%,transparent);transform:scale(1.1)}.pb:active{transform:scale(.92)}.pb:disabled{opacity:.35;pointer-events:none}
+        .pb{width:38px;height:38px;border-radius:50%;border:0;font-size:22px;line-height:1;cursor:pointer;
+          color:var(--primary-text-color,#fff);
+          background:color-mix(in srgb,var(--primary-text-color,#fff) 11%,transparent);
+          transition:transform .15s,background .2s}
+        .pb:hover{background:color-mix(in srgb,var(--c) 40%,transparent);transform:scale(1.1)}
+        .pb:active{transform:scale(.92)}
+        .pb:disabled{opacity:.35;pointer-events:none}
       </style><ha-card style="background:none;box-shadow:none;border:none"><div class="grid">${cells}</div></ha-card><style data-v2="">.hit{cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}.cell.drag .hit{cursor:grabbing}.cell.drag{border-color:color-mix(in srgb,var(--c) 70%,transparent)}.cell.drag .tg{opacity:1;font-weight:700}</style>`;
     for (const ring of this.shadowRoot.querySelectorAll<SVGElement>('.hit')) {
       ring.addEventListener('pointerdown', (ev) => dragDial(ev, ring, this.targets, ring.dataset.e!, (active) => { this.dragging = active; }));

@@ -11,6 +11,10 @@ export const u = (n: number) => `calc(var(--u)*${n})`;
 /** A size on the floor plan: n plan units at the plan's current scale. */
 export const k = (n: number) => `calc(var(--k)*${n}px)`;
 
+/** Rules that count only while the card is `host`, like :host([wide]). A rule without a selector is for the card itself. */
+export const onlyFor = (host: string, rules: string) =>
+  rules.replace(/([^{}]*)(\{[^{}]*\})/g, (_, selector: string, body: string) => `${`${host} ${selector.trim()}`.trim()}${body}\n`).trim();
+
 // --- Colours -----------------------------------------------------------------------------------
 
 /** Page background under the sky gradient. */
@@ -67,7 +71,9 @@ export const controlResetCss = (controls = 'button') =>
 /** The page box: font, colours, no text selection; `extra` adds to :host (size, unit). */
 const hostCss = (extra: string) =>
   `:host{display:block;position:relative;${extra};color:#fff;background:${NAVY};overflow:hidden;
-    font-family:var(--paper-font-body1_-_font-family,Roboto,-apple-system,sans-serif);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}`;
+    font-family:var(--paper-font-body1_-_font-family,Roboto,-apple-system,sans-serif);
+    -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+    `;
 
 /** Sky background layers (.bg, set by the card, and .shade over it). */
 export const backgroundCss = `
@@ -144,7 +150,8 @@ export const cardCss = ({ titles = true } = {}) => `
   .card{position:relative;border-radius:${u(3.4)};padding:${u(2.2)} ${u(2.6)};min-width:0}
 ${
   titles
-    ? `  .ttl{display:flex;align-items:center;justify-content:space-between;gap:${u(1)};min-height:${u(4.4)};font-size:${u(2.5)};font-weight:600;margin-bottom:${u(1.6)}}
+    ? `  .ttl{display:flex;align-items:center;justify-content:space-between;gap:${u(1)};min-height:${u(4.4)};
+      font-size:${u(2.5)};font-weight:600;margin-bottom:${u(1.6)}}
   .ttl>span:first-child{display:flex;align-items:center;gap:${u(1.2)};min-width:0}
   .ttl>span:first-child ha-icon{--mdc-icon-size:${u(3.2)};opacity:.7}
   .ttl>span+span,.ttl .hint{font-size:${u(1.9)};font-weight:400;opacity:.6}
@@ -154,7 +161,8 @@ ${
 
 /** Small uppercase label above a group (.lbl); a second child sits on the right. */
 export const labelCss = `
-  .lbl{display:flex;align-items:center;justify-content:space-between;gap:${u(1)};font-size:${u(1.7)};text-transform:uppercase;letter-spacing:.12em;opacity:.55;margin:${u(2)} 0 ${u(1)}}
+  .lbl{display:flex;align-items:center;justify-content:space-between;gap:${u(1)};font-size:${u(1.7)};
+    text-transform:uppercase;letter-spacing:.12em;opacity:.55;margin:${u(2)} 0 ${u(1)}}
   .lbl:first-child{margin-top:0}
 `;
 
@@ -174,7 +182,8 @@ export const textCss = `
  */
 export const headerCss = `
   .head{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:${u(1.4)} ${u(3)};min-width:0}
-  .h1{font-size:${u(14)};font-weight:200;letter-spacing:-.03em;line-height:.95;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 ${u(0.4)} ${u(2)} rgba(0,0,0,.4)}
+  .h1{font-size:${u(14)};font-weight:200;letter-spacing:-.03em;line-height:.95;font-variant-numeric:tabular-nums;
+    white-space:nowrap;text-shadow:0 ${u(0.4)} ${u(2)} rgba(0,0,0,.4)}
   .h1.name{font-size:${u(9.5)};font-weight:300;letter-spacing:-.02em}
   .h2{font-size:${u(3.2)};opacity:.8;margin-top:${u(0.9)};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .head .chips{margin-left:auto}
@@ -188,7 +197,8 @@ export const headerCss = `
 /** Status chips (.chip in .chips; tones .sky/.live .warn .bad .good). A chip with data-a is a button. */
 export const chipsCss = `
   .chips{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:${u(1.2)};min-width:0}
-  .chip{display:flex;align-items:center;gap:${u(1.1)};padding:${u(1.2)} ${u(2.2)};border-radius:${u(6)};background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);
+  .chip{display:flex;align-items:center;gap:${u(1.1)};padding:${u(1.2)} ${u(2.2)};border-radius:${u(6)};
+    background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);
     color:#fff;font:inherit;font-size:${u(2.9)};font-weight:500;line-height:1.2;white-space:nowrap;transition:background .3s,border-color .3s,scale .12s}
   .chip ha-icon{--mdc-icon-size:${u(4)};flex:none}
   .chip.sky,.chip.live,.chip.run,.chip.on{background:rgba(60,190,255,.3);border-color:rgba(120,215,255,.7)}
@@ -203,8 +213,10 @@ export const chipsCss = `
 
 /** Pill button (.pill): small text button; .sm smaller; tones .sky .warn .bad .good; .paper light solid; .go sky solid. */
 export const pillCss = `
-  .pill{display:inline-flex;align-items:center;justify-content:center;gap:${u(0.8)};height:${u(5.8)};min-width:0;padding:0 ${u(2.2)};border-radius:${u(2.9)};border:1px solid transparent;
-    background:rgba(255,255,255,.1);font-size:${u(2.1)};font-weight:600;white-space:nowrap;flex:none;transition:background .3s,border-color .3s,opacity .3s,scale .12s}
+  .pill{display:inline-flex;align-items:center;justify-content:center;gap:${u(0.8)};height:${u(5.8)};min-width:0;
+    padding:0 ${u(2.2)};border-radius:${u(2.9)};border:1px solid transparent;
+    background:rgba(255,255,255,.1);font-size:${u(2.1)};font-weight:600;white-space:nowrap;flex:none;
+    transition:background .3s,border-color .3s,opacity .3s,scale .12s}
   .pill ha-icon{--mdc-icon-size:${u(3)};flex:none}
   .pill>span{overflow:hidden;text-overflow:ellipsis}
   .pill.sm{height:${u(4.6)};padding:0 ${u(1.7)};font-size:${u(1.8)}}
@@ -217,7 +229,9 @@ export const pillCss = `
 
 /** Round icon button (.rb): .on sky, .dis greyed out. Cards set other sizes with width/height. */
 export const roundButtonCss = `
-  .rb{width:${u(7.6)};height:${u(7.6)};border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;flex:none;font-size:${u(4)};line-height:1;transition:background .3s,color .3s,scale .12s}
+  .rb{width:${u(7.6)};height:${u(7.6)};border-radius:50%;background:rgba(255,255,255,.1);display:flex;
+    align-items:center;justify-content:center;flex:none;font-size:${u(4)};line-height:1;
+    transition:background .3s,color .3s,scale .12s}
   .rb ha-icon{--mdc-icon-size:${u(3.6)}}
   .rb:active{scale:.9}
   .rb.on{background:${SKY};color:${SKY_INK}}
@@ -227,8 +241,10 @@ export const roundButtonCss = `
 
 /** Glass action tile (.abtn): icon over label (in its --ac colour), a <small> line; .row side by side; tones. */
 export const actionButtonCss = `
-  .abtn{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:${u(0.8)};min-height:${u(13)};padding:${u(1.6)} ${u(1)};border-radius:${u(3)};text-align:center;
-    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font-size:${u(2.2)};font-weight:600;transition:background .3s,border-color .3s,box-shadow .3s,scale .12s}
+  .abtn{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:${u(0.8)};
+    min-height:${u(13)};padding:${u(1.6)} ${u(1)};border-radius:${u(3)};text-align:center;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font-size:${u(2.2)};font-weight:600;
+    transition:background .3s,border-color .3s,box-shadow .3s,scale .12s}
   .abtn ha-icon{--mdc-icon-size:${u(4.6)};color:var(--ac,#fff)}
   .abtn small{display:block;font-size:${u(1.8)};font-weight:400;opacity:.65}
   .abtn:active{scale:.95}
@@ -244,11 +260,14 @@ export const actionButtonCss = `
  */
 export const primaryButtonCss = `
   .pb{display:flex;align-items:center;justify-content:center;gap:${u(1.4)};min-height:${u(9.6)};padding:${u(1.2)} ${u(2.6)};border-radius:${u(3.4)};
-    background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.09));border:1px solid rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 ${u(0.6)} ${u(1.8)} rgba(0,0,0,.22);
+    background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.09));
+    border:1px solid rgba(255,255,255,.24);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 ${u(0.6)} ${u(1.8)} rgba(0,0,0,.22);
     font-size:${u(2.5)};font-weight:600;white-space:nowrap;transition:background .4s,color .4s,border-color .4s,box-shadow .4s,scale .12s}
   .pb ha-icon{--mdc-icon-size:${u(3.6)}}
   .pb:active{scale:.97}
-  .pb.go{background:linear-gradient(180deg,#a5e3fd,#6fc9f3);color:${SKY_INK};border-color:rgba(190,235,255,.9);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 ${u(0.6)} ${u(2.2)} rgba(125,211,252,.4)}
+  .pb.go{background:linear-gradient(180deg,#a5e3fd,#6fc9f3);color:${SKY_INK};border-color:rgba(190,235,255,.9);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 ${u(0.6)} ${u(2.2)} rgba(125,211,252,.4)}
   .pb.warn{background:linear-gradient(180deg,rgba(245,182,110,.42),rgba(245,182,110,.22));border-color:rgba(245,182,110,.6)}
   .pb.bad{background:linear-gradient(180deg,rgba(255,93,93,.5),rgba(255,93,93,.28));border-color:rgba(255,93,93,.7)}
 `;
@@ -256,7 +275,9 @@ export const primaryButtonCss = `
 /** Segmented choice (.seg with buttons; the picked one has .on; .dis greys it out). */
 export const segmentedCss = `
   .seg{flex:1;display:flex;background:rgba(255,255,255,.08);border-radius:${u(3)};padding:${u(0.5)};min-width:0}
-  .seg button{flex:1;min-width:0;height:${u(5)};padding:0 ${u(0.6)};border-radius:${u(2.5)};font-size:${u(2)};font-weight:600;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .3s,color .3s}
+  .seg button{flex:1;min-width:0;height:${u(5)};padding:0 ${u(0.6)};border-radius:${u(2.5)};font-size:${u(2)};
+    font-weight:600;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    transition:background .3s,color .3s}
   .seg button.on{background:${PAPER};color:${INK};opacity:1}
   .seg.dis{opacity:.4;pointer-events:none}
 `;
@@ -270,7 +291,8 @@ export const barCss = `
 /** Drop-down (.selw holding a <select> and a chevron ha-icon). */
 export const selectCss = `
   .selw{position:relative}
-  .selw select{width:100%;height:${u(6.4)};padding:0 ${u(6)} 0 ${u(2)};border-radius:${u(2.6)};background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font-size:${u(2.2)};font-weight:600}
+  .selw select{width:100%;height:${u(6.4)};padding:0 ${u(6)} 0 ${u(2)};border-radius:${u(2.6)};
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font-size:${u(2.2)};font-weight:600}
   .selw select option{color:${INK};background:#fff}
   .selw select:disabled{opacity:.45}
   .selw ha-icon{position:absolute;right:${u(1.8)};top:50%;transform:translateY(-50%);pointer-events:none;opacity:.7;--mdc-icon-size:${u(3.2)}}
@@ -288,25 +310,32 @@ export const listCss = `
 
 /** Popup sheet (.sheet) over a dimmed page (.ov), with a round close button (.x). */
 export const sheetCss = `
-  .ov{position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:${u(3)};background:rgba(4,8,20,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .ov{position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;justify-content:center;
+    padding:${u(3)};background:rgba(4,8,20,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
   .sheet{position:relative;width:min(94vw,${u(100)});max-height:92vh;overflow-y:auto;scrollbar-width:none;border-radius:${u(3.4)};padding:${u(2.6)};
-    background:${PANEL};border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 ${u(2)} ${u(6)} rgba(0,0,0,.45)}
+    background:${PANEL};border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(18px);
+    backdrop-filter:blur(18px);box-shadow:0 ${u(2)} ${u(6)} rgba(0,0,0,.45)}
   .sheet::-webkit-scrollbar{display:none}
-  .x{position:absolute;top:${u(2)};right:${u(2)};width:${u(6.4)};height:${u(6.4)};border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center}
+  .x{position:absolute;top:${u(2)};right:${u(2)};width:${u(6.4)};height:${u(6.4)};border-radius:50%;
+    background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center}
   .x ha-icon{--mdc-icon-size:${u(3.4)}}
   .x:active{scale:.9}
 `;
 
 /** Short message at the bottom of the screen (see BaseCard.toast). */
 export const toastCss = `
-  .toast{position:fixed;left:50%;bottom:${u(4)};transform:translate(-50%,${u(3)});z-index:30;padding:${u(1.4)} ${u(2.8)};border-radius:${u(2.8)};background:rgba(10,16,36,.9);border:1px solid rgba(255,255,255,.14);
+  .toast{position:fixed;left:50%;bottom:${u(4)};transform:translate(-50%,${u(3)});z-index:30;
+    padding:${u(1.4)} ${u(2.8)};border-radius:${u(2.8)};background:rgba(10,16,36,.9);
+    border:1px solid rgba(255,255,255,.14);
     font-size:${u(2.2)};white-space:nowrap;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 ${u(1)} ${u(4)} rgba(0,0,0,.4)}
   .toast.on{opacity:1;transform:translate(-50%,0)}
 `;
 
 /** Full-screen smoke warning (.smoke: big icon and a <b> line), blinking red over everything. */
 export const smokeCss = `
-  .smoke{position:absolute;top:0;left:0;right:0;bottom:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${u(2)};background:rgba(200,20,20,.9);font-weight:700;animation:blink 1s ease-in-out infinite}
+  .smoke{position:absolute;top:0;left:0;right:0;bottom:0;z-index:9;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:${u(2)};background:rgba(200,20,20,.9);font-weight:700;
+    animation:blink 1s ease-in-out infinite}
   .smoke ha-icon{--mdc-icon-size:${u(18)}}
   .smoke b{font-size:${u(7)}}
 `;

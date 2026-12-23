@@ -8,6 +8,7 @@ import { controlFilm, filmCss, filmHtml, tickFilm } from './player.ts';
 import { dragLevel, levelBarHtml, levelBarRowCss } from '../../ui/level-bar.ts';
 import { esc } from '../../core/text.ts';
 import { panelCss } from '../../ui/panel.ts';
+import { onlyFor } from '../../ui/styles.ts';
 
 const presets = { film: ['Film', 'play'], intermission: ['Intermission', 'pause'], restore: ['Restore', 'restore'] };
 const percent = (v: number) => v ? v + '%' : 'Off';
@@ -23,20 +24,21 @@ type Levels = Record<Preset, Record<string, number>>;
  * unit --u, and leaves the top left corner free for a back button. --px is one pixel on a panel 375 high.
  */
 const px = (n: number) => `calc(var(--px)*${n})`;
-/** One rule per line, each only for the wide layout. */
-const wide = (rules: string) => rules.trim().split('\n').map((rule) => ':host([wide]) ' + rule.trim()).join('\n');
 const wideCss = `@media (orientation:landscape){
   :host([wide]){--px:calc(var(--u,1vmin)*.26667)}
   :host([wide]),:host([wide]) main,:host([wide]) article{height:100%}
-  ${wide(`
-    article{width:100%;border:0;border-radius:0;background:none;padding:0;display:grid;grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:${px(8)} ${px(16)}}
+  ${onlyFor(':host([wide])', `
+    article{width:100%;border:0;border-radius:0;background:none;padding:0;display:grid;
+      grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;
+      gap:${px(8)} ${px(16)}}
     article>header{grid-column:1/-1;min-height:${px(48)};padding-left:${px(60)}}
     h2{font-size:${px(26)}}
     h2 ha-icon{--mdc-icon-size:${px(25)}}
     header span{font-size:${px(15)}}
     :is(.scene,.film,.bars){margin:0;grid-area:2/1}
     .scene svg{border-radius:${px(16)}}
-    .levels{grid-area:3/1;margin:0;display:grid;grid-template-columns:repeat(3,1fr);text-align:left;gap:${px(6)} ${px(12)};font-size:${px(15)};align-content:center}
+    .levels{grid-area:3/1;margin:0;display:grid;grid-template-columns:repeat(3,1fr);text-align:left;
+      gap:${px(6)} ${px(12)};font-size:${px(15)};align-content:center}
     .levels span{display:flex;justify-content:space-between;padding:0 ${px(6)}}
     nav{padding:${px(4)};gap:${px(4)}}
     nav button{min-height:${px(48)}}

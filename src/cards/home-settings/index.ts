@@ -148,7 +148,9 @@ class HomeSettings extends BaseCard<object, Hass> {
     details{border-top:1px solid #ffffff1c;padding:6px 0}
     summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:16px}
     summary b{margin-left:auto;background:${TRAY};border-radius:12px;padding:2px 10px;font-weight:550}
-    textarea{width:100%;height:min(56vh,640px);margin-top:14px;padding:12px;border-radius:14px;border:1px solid #ffffff26;background:${TRAY};color:#e9eef8;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre;resize:vertical}
+    textarea{width:100%;height:min(56vh,640px);margin-top:14px;padding:12px;border-radius:14px;
+      border:1px solid #ffffff26;background:${TRAY};color:#e9eef8;font:13px/1.5 ui-monospace,Consolas,monospace;
+      white-space:pre;resize:vertical}
     .check{min-height:28px;margin:10px 2px;font-size:14px;color:#9fe6b0}
     .check:has(ul){color:inherit}
     nav{margin-top:14px}

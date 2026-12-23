@@ -7,7 +7,8 @@ export const laundryCss = `
   .wm{width:${u(18)};height:auto;flex:none}
   ${drumCss}
   .wbar{margin-top:${u(1.2)}}
-  .ban{display:flex;align-items:center;gap:${u(1.4)};margin-top:${u(1.6)};padding:${u(1.4)} ${u(1.8)};border-radius:${u(2.6)};border:1px solid;font-size:${u(2)}}
+  .ban{display:flex;align-items:center;gap:${u(1.4)};margin-top:${u(1.6)};padding:${u(1.4)} ${u(1.8)};
+    border-radius:${u(2.6)};border:1px solid;font-size:${u(2)}}
   ${toneCss('.ban')}
   .ban ha-icon{flex:none}
   .ban div{flex:1;min-width:0}.ban b{display:block;font-size:${u(2.2)}}

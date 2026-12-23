@@ -1,17 +1,14 @@
 // Chores on the map: the lights fade out, so what glows is the rooms picked for the vacuum. Then the side panel's
 // vacuum and washer.
 
-import { k, SKY, SKY_INK } from '../../ui/styles.ts';
+import { k, onlyFor, SKY, SKY_INK } from '../../ui/styles.ts';
 import { roamKeyframes, robotMotionCss } from '../../devices/vacuum/drawing.ts';
 
 const tint = (strength: number) => `color-mix(in srgb,${SKY} ${strength}%,transparent)`;
 
-/** Rules that apply only while Chores is open. */
-const chores = (rules: string) => rules.trim().split('\n').map((rule) => `:host(.chores) ${rule.trim()}`).join('\n');
-
 export const choresCss = `
   :host(:not(.chores)) .cl{display:none!important}
-  ${chores(`
+  ${onlyFor(':host(.chores)', `
     .rc:not(.cl){display:none!important}
     .layer-toggle{visibility:hidden}
     .glow{opacity:.1}
@@ -42,7 +39,8 @@ export const choresCss = `
   .cl-st{font-size:19px;font-weight:600;line-height:1.15}
   .cl-sub{font-size:14px;opacity:.75;margin-top:3px}
   .cl-picks{display:none}
-  .cl-what{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-size:17px;font-weight:500;line-height:1.25;border-top:1px solid #ffffff17;padding-top:12px}
+  .cl-what{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-size:17px;
+    font-weight:500;line-height:1.25;border-top:1px solid #ffffff17;padding-top:12px}
   .cl-what .pill{height:44px;padding:0 16px;font-size:14px}
   .cl-mode{display:grid;grid-auto-flow:column;grid-auto-columns:auto;width:100%}
   .cl-mode button{height:44px;padding:0 4px;font-size:14px}
@@ -68,7 +66,7 @@ export const choresCss = `
   :host(.medium:not(.stacked)) #chore-vac{padding:14px 12px}
   :host(.medium:not(.stacked)) .cl-mode button{font-size:12.5px;padding:0 1px}
   :host(.chores:is(.stacked,.isport)){--tools:0px}
-  ${`
+  ${onlyFor(':host(.v2.isport.chores)', `
     .side{display:contents}
     .stage{height:calc(var(--stH,60vh) - 200px)}
     .main{gap:12px;padding-bottom:12px}
@@ -79,5 +77,5 @@ export const choresCss = `
     .cl-picks~*{display:none}
     .cl-top :is(.bot,.bat){width:42px;height:42px}
     .cl-go .pb{min-height:48px}
-    .rchip.no{display:none}`.trim().split('\n').map((rule) => `:host(.v2.isport.chores) ${rule.trim()}`).join('\n')}
+    .rchip.no{display:none}`)}
 `;

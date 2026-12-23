@@ -10,7 +10,8 @@ const own = `
   .main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:${u(2)};align-items:start}
   .main.nomap{grid-template-columns:minmax(0,1fr)}
   .pick{flex:0 1 auto}
-  .map{position:relative;display:flex;align-items:center;justify-content:center;height:min(56vh,${u(78)});border-radius:${u(2.4)};background:rgba(0,0,0,.22);overflow:hidden;cursor:zoom-in}
+  .map{position:relative;display:flex;align-items:center;justify-content:center;height:min(56vh,${u(78)});
+    border-radius:${u(2.4)};background:rgba(0,0,0,.22);overflow:hidden;cursor:zoom-in}
   .map img{max-width:100%;max-height:100%;object-fit:contain;display:block}
   .map .none{opacity:.55;font-size:${u(2.4)};display:flex;flex-direction:column;align-items:center;gap:${u(1.2)}}
   .map .none ha-icon{--mdc-icon-size:${u(8)}}
@@ -47,7 +48,8 @@ const own = `
   .rs.no{visibility:hidden}
   .note{font-size:${u(1.9)};opacity:.6;margin-top:${u(1.4)}}
 
-  .zoom{position:fixed;top:0;left:0;right:0;bottom:0;z-index:10;background:rgba(4,8,20,.9);display:flex;align-items:center;justify-content:center;cursor:zoom-out}
+  .zoom{position:fixed;top:0;left:0;right:0;bottom:0;z-index:10;background:rgba(4,8,20,.9);display:flex;
+    align-items:center;justify-content:center;cursor:zoom-out}
   .zoom img{max-width:96vw;max-height:94vh;object-fit:contain}
 
   :host([embedded]){--u:7.4px;min-height:0;background:transparent}

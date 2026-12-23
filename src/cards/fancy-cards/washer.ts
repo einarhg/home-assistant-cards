@@ -69,7 +69,10 @@ class WasherCard extends FancyCard {
     };
 
     this.shadowRoot.innerHTML = `<style>${fancyCss}
-        .card{padding:18px 16px 16px;background:linear-gradient(160deg,color-mix(in srgb,${color} 16%,var(--card-background-color,#1c1f26)) 0%,var(--card-background-color,#1c1f26) 62%);border:1px solid color-mix(in srgb,${color} 30%,transparent);display:flex;flex-direction:column;align-items:center}
+        .card{padding:18px 16px 16px;
+          background:linear-gradient(160deg,color-mix(in srgb,${color} 16%,var(--card-background-color,#1c1f26)) 0%,var(--card-background-color,#1c1f26) 62%);
+          border:1px solid color-mix(in srgb,${color} 30%,transparent);display:flex;flex-direction:column;
+          align-items:center}
         svg{width:100%;max-width:236px;height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
         .drum{animation:spin 2.4s linear infinite;transform-origin:120px 178px;transform-box:view-box}
         .drum.stop{animation:none}
@@ -81,7 +84,10 @@ class WasherCard extends FancyCard {
         .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}
         .chip{padding:5px 11px;border-radius:999px;font-size:12px;background:color-mix(in srgb,var(--primary-text-color,#fff) 9%,transparent)}
         .ctrl{display:flex;gap:12px;margin-top:14px}
-        .rb{width:46px;height:46px;border-radius:50%;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--primary-text-color,#fff);background:color-mix(in srgb,var(--primary-text-color,#fff) 11%,transparent);transition:transform .15s,background .2s}
+        .rb{width:46px;height:46px;border-radius:50%;border:0;cursor:pointer;display:flex;align-items:center;
+          justify-content:center;color:var(--primary-text-color,#fff);
+          background:color-mix(in srgb,var(--primary-text-color,#fff) 11%,transparent);
+          transition:transform .15s,background .2s}
         .rb:hover{transform:scale(1.08)}.rb:active{transform:scale(.94)}
         .rb.on{background:#22c55e;color:#fff}.rb.go{background:#16a34a;color:#fff}.rb.stopb{background:#dc2626;color:#fff}.rb.dis{opacity:.35}
       </style>

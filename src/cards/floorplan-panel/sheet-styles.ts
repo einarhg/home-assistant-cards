@@ -5,7 +5,8 @@ import { u } from '../../ui/styles.ts';
 
 export const roomSheetCss = [
   // Room sheet, smoke banner, toast and the laundry popup
-  `.sheet{--u:7px;position:absolute;z-index:5;top:var(--map-top);right:var(--edge);bottom:var(--edge);width:var(--rail-width);display:flex;flex-direction:column;padding:0;overflow:hidden;
+  `.sheet{--u:7px;position:absolute;z-index:5;top:var(--map-top);right:var(--edge);bottom:var(--edge);
+    width:var(--rail-width);display:flex;flex-direction:column;padding:0;overflow:hidden;
     transform:translateX(110%);transition:transform .26s ease,opacity .22s;opacity:0;pointer-events:none}
   :host(:not(.compact,.isport,.stacked)) .sheet{background:linear-gradient(140deg,#eef6ff0d,#06133112),#c9e0ff12;box-shadow:none}
   :host(:not(.compact,.isport,.stacked)) .root:has(~.sheet.open) #rail{visibility:hidden}
@@ -62,7 +63,8 @@ export const roomSheetCss = [
   `.btns .pill{min-width:44px}`,
   `.mini{width:${u(12)};height:${u(1.2)};border-radius:${u(.6)};background:rgba(255,255,255,.14);overflow:hidden}`,
   '.mini i{display:block;height:100%;width:var(--p);background:#d9c7ff}',
-  `.smoke.banner{inset:${u(15)} auto auto 50%;transform:translateX(-50%);padding:${u(1.6)} ${u(3)};border-radius:${u(3)};font-size:${u(2.6)};display:none;flex-direction:row;gap:${u(1.2)};animation:none}`,
+  `.smoke.banner{inset:${u(15)} auto auto 50%;transform:translateX(-50%);padding:${u(1.6)} ${u(3)};
+    border-radius:${u(3)};font-size:${u(2.6)};display:none;flex-direction:row;gap:${u(1.2)};animation:none}`,
   `.banner ha-icon{--mdc-icon-size:${u(3.6)}}`,
   ':host(.alarmon) .alarm{opacity:1;animation:blink 1.2s infinite}',
   ':host(.alarmon) .banner{display:flex}',

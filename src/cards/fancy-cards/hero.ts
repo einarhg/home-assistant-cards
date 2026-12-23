@@ -80,7 +80,8 @@ class HeroCard extends FancyCard {
     this.shadowRoot.innerHTML = `<style>${fancyCss}
         .card{min-height:268px;background:#0b1220;box-shadow:0 8px 28px rgba(0,0,0,.28)}
         svg.bg{position:absolute;inset:0;width:100%;height:100%}
-        .ov{position:relative;z-index:1;min-height:268px;padding:22px 26px 18px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+        .ov{position:relative;z-index:1;min-height:268px;padding:22px 26px 18px;display:flex;flex-direction:column;
+          justify-content:space-between;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.35)}
         .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
         .greet{font-size:15px;opacity:.9;letter-spacing:.3px}
         .name{font-size:34px;font-weight:700;line-height:1.1;letter-spacing:-.5px}
@@ -89,7 +90,9 @@ class HeroCard extends FancyCard {
         .big{font-size:64px;font-weight:200;line-height:1;letter-spacing:-2px}
         .wx{font-size:14px;opacity:.92;margin-top:2px}
         .chips{display:flex;flex-wrap:wrap;gap:8px}
-        .chip{display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.22);font-size:13px;font-weight:500;text-shadow:none}
+        .chip{display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;
+          background:rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+          border:1px solid rgba(255,255,255,.22);font-size:13px;font-weight:500;text-shadow:none}
         .chip.warn{background:rgba(255,170,60,.3);border-color:rgba(255,190,100,.6)}
         .chip.good{background:rgba(70,220,140,.28);border-color:rgba(120,240,170,.55)}
         .chip.live{background:rgba(60,190,255,.3);border-color:rgba(120,215,255,.6);animation:flicker 2.2s ease-in-out infinite}

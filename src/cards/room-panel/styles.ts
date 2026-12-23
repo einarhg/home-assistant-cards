@@ -59,7 +59,9 @@ export const CSS = [
   `.ctl{display:flex;align-items:center;gap:${u(1)}}`,
   `.ctl>.rb{width:${TAP};height:${TAP}}`,
   `.modes{display:flex;align-items:center;justify-content:space-evenly;gap:${u(1)};flex:1;min-width:0}`,
-  `.mode{flex:0 1 ${TAP};min-width:0;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.08);color:rgba(255,255,255,.65);display:flex;align-items:center;justify-content:center;transition:background .4s,color .4s,box-shadow .4s,scale .12s}`,
+  `.mode{flex:0 1 ${TAP};min-width:0;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.08);
+    color:rgba(255,255,255,.65);display:flex;align-items:center;justify-content:center;
+    transition:background .4s,color .4s,box-shadow .4s,scale .12s}`,
   `.mode.on{background:var(--mc,#ff8a4c);color:#1a1208;box-shadow:0 0 ${u(2.4)} var(--mc,#ff8a4c)}`,
   '.mode:active{scale:.9}',
   `.ctl ha-icon{--mdc-icon-size:${u(6.4)}}`,
@@ -78,7 +80,8 @@ export const CSS = [
   '.bulb{width:100%;height:100%;display:block}',
   `.light .lvb-n{font-size:${u(4.2)}}`,
   `.light .lvb-v{font-size:${u(10.4)};font-weight:300;line-height:1.05}`,
-  `.lamps{display:flex;align-items:center;justify-content:space-between;height:${TAP};padding:0 ${u(1.4)} 0 ${u(1.8)};border-radius:${u(4)};background:rgba(255,255,255,.07);transition:background .3s}`,
+  `.lamps{display:flex;align-items:center;justify-content:space-between;height:${TAP};padding:0 ${u(1.4)} 0 ${u(1.8)};
+    border-radius:${u(4)};background:rgba(255,255,255,.07);transition:background .3s}`,
   '.lamps:active{background:rgba(255,255,255,.16)}',
   `.lamp{flex:0 1 ${u(6.6)};min-width:0;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:.4}`,
   `.lamp ha-icon{--mdc-icon-size:${u(4.7)}}`,
@@ -107,7 +110,8 @@ export const CSS = [
 
   // lights: each lamp's bar on the left, warmth and scenes on the right
   `.lights{position:absolute;top:0;left:0;right:0;bottom:0;padding:${TOP} ${SIDE} ${SIDE};display:grid;gap:${u(2.2)} ${u(3)}}`,
-  `.lh{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:${u(2)};padding-left:${u(16)};font-size:${u(6.6)};white-space:nowrap}`,
+  `.lh{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:${u(2)};padding-left:${u(16)};
+    font-size:${u(6.6)};white-space:nowrap}`,
   '.lh b{font-weight:600;overflow:hidden;text-overflow:ellipsis}',
   `.lh span{font-size:${u(4)};opacity:.75}`,
   `.lgrid,.lsc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:${u(1.8)};min-height:0}`,
@@ -133,7 +137,8 @@ export const CSS = [
 
   // music: the shared player, big, over the blurred cover art; Plex or music under the back button
   '.mroot{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;--page-u:var(--u)}',
-  `.artbg{position:absolute;top:-6%;left:-6%;right:-6%;bottom:-6%;background-size:cover;background-position:center;-webkit-filter:blur(${u(5)}) brightness(.4);filter:blur(${u(5)}) brightness(.4)}`,
+  `.artbg{position:absolute;top:-6%;left:-6%;right:-6%;bottom:-6%;background-size:cover;background-position:center;
+    -webkit-filter:blur(${u(5)}) brightness(.4);filter:blur(${u(5)}) brightness(.4)}`,
   `.sources{position:absolute;z-index:3;display:flex;gap:${u(1.8)}}`,
   `.sources .rb{width:${TAP};height:${TAP}}`,
   `.sources ha-icon{--mdc-icon-size:${u(6)}}`,

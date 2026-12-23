@@ -9,7 +9,8 @@ import type { PlayerHass } from '../../devices/player/player.ts';
 export const fancyCss = `
     :host{display:block}
     *{box-sizing:border-box}
-    .card{position:relative;overflow:hidden;border-radius:24px;color:var(--primary-text-color,#fff);font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif)}
+    .card{position:relative;overflow:hidden;border-radius:24px;color:var(--primary-text-color,#fff);
+      font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif)}
     ha-icon{--mdc-icon-size:20px}
     @keyframes spin{to{transform:rotate(360deg)}}
     @keyframes drift{from{transform:translateX(-120px)}to{transform:translateX(920px)}}

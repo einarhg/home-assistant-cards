@@ -7,13 +7,17 @@ export const PICKED = '#47688c';
 
 // Shared shell for the full-width Lovelace views. Container queries also support smaller cards.
 export const panelCss = `
-  :host{display:block;color:#f5f6ff;background:${NAVY};font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif);font-variant-numeric:tabular-nums;container-type:inline-size}
+  :host{display:block;color:#f5f6ff;background:${NAVY};
+    font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif);font-variant-numeric:tabular-nums;
+    container-type:inline-size}
   *{box-sizing:border-box}
   :host([embedded]){background:transparent}
   :host([embedded]) main{display:block;min-height:0;padding:0;background:none}
   :host([embedded]) article{box-shadow:none}
-  main{min-height:calc(100dvh - ${headerHeight('56px')});padding:clamp(8px,4cqw,60px) clamp(8px,3cqw,34px);background:radial-gradient(ellipse at top,#1e2a48,transparent 80%);display:grid;align-content:safe center}
-  article{margin:auto;width:min(100%,920px);background:${CARD};border:1px solid #ffffff1c;border-radius:26px;padding:clamp(14px,3cqw,32px);box-shadow:0 15px 60px #0003}
+  main{min-height:calc(100dvh - ${headerHeight('56px')});padding:clamp(8px,4cqw,60px) clamp(8px,3cqw,34px);
+    background:radial-gradient(ellipse at top,#1e2a48,transparent 80%);display:grid;align-content:safe center}
+  article{margin:auto;width:min(100%,920px);background:${CARD};border:1px solid #ffffff1c;border-radius:26px;
+    padding:clamp(14px,3cqw,32px);box-shadow:0 15px 60px #0003}
   header,footer,h2,button{display:flex;align-items:center;gap:10px}
   header,footer{flex-wrap:wrap;justify-content:space-between}
   h2{font-size:clamp(21px,4cqw,29px);font-weight:550;letter-spacing:-.03em;margin:0}

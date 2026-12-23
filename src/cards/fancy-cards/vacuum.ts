@@ -46,9 +46,15 @@ class VacuumCard extends FancyCard {
     const color = vacuumColour(v);
     this.shadowRoot.innerHTML = `<style>
           :host{display:block}*{box-sizing:border-box}ha-icon{--mdc-icon-size:20px}
-          @keyframes spin{to{transform:rotate(360deg)}}@keyframes roam{0%,100%{transform:translate(0,0)}25%{transform:translate(6px,-3px)}50%{transform:translate(0,-6px)}75%{transform:translate(-6px,-3px)}}@keyframes pulse{0%,100%{opacity:.3}50%{opacity:.8}}
-          .card{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--ha-card-border-radius,16px);color:var(--primary-text-color,#fff);
-            background:linear-gradient(135deg,color-mix(in srgb,${color} 18%,var(--card-background-color,#1c1f26)),var(--card-background-color,#1c1f26) 70%);border:1px solid color-mix(in srgb,${color} 30%,transparent);font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif)}
+          @keyframes spin{to{transform:rotate(360deg)}}
+          @keyframes roam{0%,100%{transform:translate(0,0)}25%{transform:translate(6px,-3px)}
+            50%{transform:translate(0,-6px)}75%{transform:translate(-6px,-3px)}}
+          @keyframes pulse{0%,100%{opacity:.3}50%{opacity:.8}}
+          .card{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:14px 16px;
+            border-radius:var(--ha-card-border-radius,16px);color:var(--primary-text-color,#fff);
+            background:linear-gradient(135deg,color-mix(in srgb,${color} 18%,var(--card-background-color,#1c1f26)),var(--card-background-color,#1c1f26) 70%);
+            border:1px solid color-mix(in srgb,${color} 30%,transparent);
+            font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif)}
           .bot{width:64px;height:64px;flex:none;cursor:pointer}
           .bot .b{transform-box:view-box;transform-origin:32px 32px}
           .bot.on .b{animation:roam 4s ease-in-out infinite}
@@ -62,8 +68,10 @@ class VacuumCard extends FancyCard {
           .btns{display:flex;gap:8px;flex:none}
           button{font-family:inherit;border:0;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent;transition:transform .12s}
           button:active{transform:scale(.94)}
-          .go{display:flex;align-items:center;gap:6px;height:42px;padding:0 16px;border-radius:999px;font-weight:700;font-size:13px;background:${v.cleaning ? '#7c3aed' : '#16a34a'};color:#fff}
-          .mp{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--primary-text-color,#fff) 11%,transparent)}
+          .go{display:flex;align-items:center;gap:6px;height:42px;padding:0 16px;border-radius:999px;font-weight:700;
+            font-size:13px;background:${v.cleaning ? '#7c3aed' : '#16a34a'};color:#fff}
+          .mp{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+            background:color-mix(in srgb,var(--primary-text-color,#fff) 11%,transparent)}
           @media(max-width:420px){.go span{display:none}.go{padding:0 12px}}
         </style><ha-card style="background:none;border:none;box-shadow:none"><div class="card">
           <svg class="bot ${v.cleaning ? 'on' : ''}" viewBox="0 0 64 64" data-act="info" aria-label="${esc(name)}">

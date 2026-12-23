@@ -4,7 +4,9 @@ import { headerHeight, k } from '../../ui/styles.ts';
 
 export const layoutCss = [
   // Side panel: scrolling, and Goodnight, All off, Downstairs
-  ':host(.v2:not(.isport)) .side{overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}:host(.v2:not(.isport)) .side::-webkit-scrollbar{display:none}:host(.v2) .side>.rc{flex-shrink:0}',
+  `:host(.v2:not(.isport)) .side{overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
+  :host(.v2:not(.isport)) .side::-webkit-scrollbar{display:none}
+  :host(.v2) .side>.rc{flex-shrink:0}`,
   `:host(.compact) .head{gap:10px;--u:4px}
   :host(.compact) .head :is(.hsep,.clock .h2){display:none}
   :host(.compact) .head .h1{font-size:28px}
@@ -15,7 +17,8 @@ export const layoutCss = [
   :host(.narrow){--low:calc(60px + env(safe-area-inset-bottom,0px))}
   :host(.narrow) .root{bottom:var(--low)}
   :host(.narrow) .head .panels{display:none}
-  :host(.narrow) .low{display:flex;position:absolute;z-index:3;inset:auto 0 0;height:var(--low);align-items:start;border:solid #d8edff1c;border-width:1px 0 0;border-radius:0;background:#0a1226;padding:4px 6px}
+  :host(.narrow) .low{display:flex;position:absolute;z-index:3;inset:auto 0 0;height:var(--low);align-items:start;
+    border:solid #d8edff1c;border-width:1px 0 0;border-radius:0;background:#0a1226;padding:4px 6px}
   :host(.narrow) .low button{flex:1;flex-direction:column;gap:2px;min-width:0;min-height:50px;padding:0;font-size:12px}
   :host(.narrow) .sheet{bottom:calc(var(--low) + var(--edge))}
   :host(.narrow) .toast{bottom:calc(var(--low) + 16px)}
@@ -51,11 +54,13 @@ export const layoutCss = [
   :host(.stacked) .stage{flex:none;width:100%;aspect-ratio:var(--plan)}
   :host(.v2.stacked) .side{flex:none;--u:8px;padding-bottom:env(safe-area-inset-bottom)}`,
   // Let the browser pan the entire card, including the gutters and header.
-  `#rc-act{padding:0;background:none;border:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:calc(var(--u)*1.2);-webkit-backdrop-filter:none;backdrop-filter:none}
+  `#rc-act{padding:0;background:none;border:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));
+    gap:calc(var(--u)*1.2);-webkit-backdrop-filter:none;backdrop-filter:none}
   #rc-act .abtn{min-height:max(56px,calc(var(--u)*10));font-size:max(12.5px,calc(var(--u)*1.75))}
   #rc-mu .pl{max-width:none}
   :host(.v2:is(.medium,.compact,.isport)){height:calc(100dvh - ${headerHeight()})}
-  :host(.v2:is(.medium,.compact,.isport)) .root{padding-top:0;overflow:auto;overscroll-behavior-y:contain;touch-action:pan-y pinch-zoom;scrollbar-width:none;--edge:calc(var(--u)*2.2)}
+  :host(.v2:is(.medium,.compact,.isport)) .root{padding-top:0;overflow:auto;overscroll-behavior-y:contain;
+    touch-action:pan-y pinch-zoom;scrollbar-width:none;--edge:calc(var(--u)*2.2)}
   :host(:is(.medium,.compact,.isport)) .head{position:sticky;top:0;z-index:4;padding-block:var(--edge);background:#060b1c}
   :host(:is(.medium,.compact,.isport)) .main{flex:1 0 auto;overflow:visible}
   :host(.v2:is(.medium,.compact,.isport)) .side{overflow:visible}

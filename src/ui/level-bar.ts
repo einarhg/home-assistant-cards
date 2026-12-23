@@ -16,7 +16,9 @@ export const levelBarCss = (sel: string, icon: string) =>
   [
     `${sel}{position:relative;box-sizing:border-box;border-radius:${u(2)};background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);overflow:hidden;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:border-color .4s}`,
     `${sel}.on{border-color:rgba(var(--lc),.38)}`,
-    `${sel}>b{position:absolute;left:0;top:0;bottom:0;width:var(--lp,0%);background:linear-gradient(90deg,rgba(var(--lc),.12),rgba(var(--lc),.34));box-shadow:inset -2px 0 0 rgba(var(--lc),.8);transition:width .35s;pointer-events:none}`,
+    `${sel}>b{position:absolute;left:0;top:0;bottom:0;width:var(--lp,0%);
+      background:linear-gradient(90deg,rgba(var(--lc),.12),rgba(var(--lc),.34));
+      box-shadow:inset -2px 0 0 rgba(var(--lc),.8);transition:width .35s;pointer-events:none}`,
     `${sel}:not(.on)>b{box-shadow:none}${sel}.drag>b{transition:none}${sel}>:not(b){position:relative}`,
     `${icon}{width:${u(4.4)};height:${u(4.4)};border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);transition:background .4s,box-shadow .4s}`,
     `${icon} ha-icon{--mdc-icon-size:${u(2.3)};opacity:.6}`,
@@ -34,7 +36,8 @@ export const HUE_SCALE =
  */
 export const levelBarRowCss = [
   levelBarCss('.lvb', '.lvb-i'),
-  `.lvb{display:grid;grid-template-columns:${u(4.4)} minmax(0,1fr) auto;align-items:center;gap:${u(1.2)};min-height:var(--lvb-h,${u(6.2)});padding:${u(0.6)} ${u(1.5)} ${u(0.6)} ${u(1.1)}}`,
+  `.lvb{display:grid;grid-template-columns:${u(4.4)} minmax(0,1fr) auto;align-items:center;gap:${u(1.2)};
+    min-height:var(--lvb-h,${u(6.2)});padding:${u(0.6)} ${u(1.5)} ${u(0.6)} ${u(1.1)}}`,
   `.lvb-n{font-size:${u(1.9)};font-weight:600;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}`,
   `.lvb-n small{display:block;font-size:${u(1.6)};font-weight:400;opacity:.65;font-variant-numeric:tabular-nums}`,
   `.lvb-v{font-size:${u(1.9)};font-weight:600;font-variant-numeric:tabular-nums;min-width:${u(4.8)};text-align:right;opacity:.5}.lvb.on .lvb-v{opacity:1}`,
@@ -49,7 +52,9 @@ export const levelBarRowCss = [
  * edge, which would cross the text. Goes after levelBarRowCss. The card sizes the text.
  */
 export const levelBarTallCss = [
-  `.lvb.tall{grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) min-content min-content minmax(0,1fr);gap:0 ${u(1.4)};min-height:0;touch-action:none}`,
+  `.lvb.tall{grid-template-columns:auto minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr) min-content min-content minmax(0,1fr);gap:0 ${u(1.4)};min-height:0;
+    touch-action:none}`,
   `.lvb.tall>b{background:rgba(var(--lc),.3);box-shadow:inset 0 ${u(-0.8)} 0 rgb(var(--lc))}`,
   `.lvb.tall .lvb-i{grid-row:1/-1;align-self:center;width:var(--lvb-i,${u(12.8)});height:var(--lvb-i,${u(12.8)})}`,
   '.lvb.tall .lvb-n{grid-area:2/2;opacity:1}.lvb.tall .lvb-v{grid-area:3/2;text-align:left;min-width:0}',

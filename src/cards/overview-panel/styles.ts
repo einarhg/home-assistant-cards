@@ -25,7 +25,8 @@ ${laundryGrid}  .sum{cursor:pointer}${laundryLayout}
 // Climate dials and room tiles.
 const climateRooms = `
   .dials{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:${u(1.2)}}
-  .dc{display:flex;flex-direction:column;align-items:center;padding:${u(1.4)} ${u(0.6)};border-radius:${u(2.6)};background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
+  .dc{display:flex;flex-direction:column;align-items:center;padding:${u(1.4)} ${u(0.6)};border-radius:${u(2.6)};
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
   .dc.off{opacity:.55}
   .dn{font-size:${u(2.2)};font-weight:600;cursor:pointer}
   .dial{width:100%;max-width:${u(32)};margin-top:${u(0.4)}}
@@ -36,14 +37,18 @@ const climateRooms = `
   .halo{animation:thpulse 8s linear infinite}
 
   .rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(${u(24)},1fr));gap:${u(1.2)}}
-  .rt{position:relative;cursor:pointer;text-align:center;padding:${u(1.6)} ${u(1)};border-radius:${u(2.6)};background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);transition:background .4s,border-color .4s,scale .12s}
-  .rt.on{background:linear-gradient(180deg,color-mix(in srgb,var(--g) 22%,transparent),color-mix(in srgb,var(--g) 5%,transparent));border-color:color-mix(in srgb,var(--g) 38%,transparent)}
+  .rt{position:relative;cursor:pointer;text-align:center;padding:${u(1.6)} ${u(1)};border-radius:${u(2.6)};
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);
+    transition:background .4s,border-color .4s,scale .12s}
+  .rt.on{background:linear-gradient(180deg,color-mix(in srgb,var(--g) 22%,transparent),color-mix(in srgb,var(--g) 5%,transparent));
+    border-color:color-mix(in srgb,var(--g) 38%,transparent)}
   .rt:active{scale:.96}
   .rt .ic{position:absolute;top:${u(1.2)};left:${u(1.4)};opacity:.5}
   .rt .ic ha-icon{--mdc-icon-size:${u(3)}}
   .bulb{width:${u(9)};height:${u(9)};display:block;margin:${u(0.4)} auto 0}
   .rn{font-size:${u(2.2)};font-weight:600;margin-top:${u(0.6)}}
-  .rm{display:flex;justify-content:center;flex-wrap:wrap;gap:${u(0.4)} ${u(1.4)};font-size:${u(1.8)};opacity:.65;margin-top:${u(0.3)};font-variant-numeric:tabular-nums}
+  .rm{display:flex;justify-content:center;flex-wrap:wrap;gap:${u(0.4)} ${u(1.4)};font-size:${u(1.8)};opacity:.65;
+    margin-top:${u(0.3)};font-variant-numeric:tabular-nums}
 `;
 
 // Vacuum.
@@ -57,12 +62,14 @@ const vacuumMusic = `
 
 // Laundry, security, weather, health, chart.
 const sections = `
-${laundryCss}  .lockb{display:flex;align-items:center;gap:${u(1.8)};width:100%;padding:${u(1.8)} ${u(2)};border-radius:${u(2.6)};border:1px solid;text-align:left;transition:scale .12s}
+${laundryCss}  .lockb{display:flex;align-items:center;gap:${u(1.8)};width:100%;padding:${u(1.8)} ${u(2)};
+  border-radius:${u(2.6)};border:1px solid;text-align:left;transition:scale .12s}
   ${toneCss('.lockb')}
   .lockb:active{scale:.97}
   .lockb ha-icon{--mdc-icon-size:${u(5.4)}}
   .lockb b{display:block;font-size:${u(2.8)};font-weight:600}.lockb span{font-size:${u(1.9)};opacity:.75}
-  .st{display:flex;align-items:center;gap:${u(1.2)};padding:${u(1.4)} ${u(1.6)};border-radius:${u(2.4)};background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);cursor:pointer;font-size:${u(1.9)}}
+  .st{display:flex;align-items:center;gap:${u(1.2)};padding:${u(1.4)} ${u(1.6)};border-radius:${u(2.4)};
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);cursor:pointer;font-size:${u(1.9)}}
   ${toneCss('.st')}
   .st b{display:block;font-size:${u(2.3)}}
   .cur{display:flex;align-items:center;gap:${u(1.2)};margin-top:${u(1.2)};font-size:${u(2.2)}}
@@ -74,7 +81,8 @@ ${laundryCss}  .lockb{display:flex;align-items:center;gap:${u(1.8)};width:100%;p
   .wnow span{display:block;font-size:${u(2.2)};font-weight:600}
   .wnow small{display:block;font-size:${u(1.9)};opacity:.65;margin-top:${u(0.3)}}
   .fc{display:flex;justify-content:space-between;gap:${u(0.8)};margin-top:${u(1.8)}}
-  .fd{flex:1;display:flex;flex-direction:column;align-items:center;gap:${u(0.5)};padding:${u(1)} 0;border-radius:${u(2.2)};background:rgba(255,255,255,.05);font-size:${u(1.9)}}
+  .fd{flex:1;display:flex;flex-direction:column;align-items:center;gap:${u(0.5)};padding:${u(1)} 0;
+    border-radius:${u(2.2)};background:rgba(255,255,255,.05);font-size:${u(1.9)}}
   .fd ha-icon{--mdc-icon-size:${u(3.6)}}
   .fd b{font-size:${u(2.2)};font-weight:600}.fd i{font-style:normal;opacity:.6}
 
@@ -92,7 +100,15 @@ ${laundryCss}  .lockb{display:flex;align-items:center;gap:${u(1.8)};width:100%;p
   @media (max-width:980px),(orientation:portrait){
     ${portraitUnitCss}
     .cols{display:flex;flex-direction:column;align-items:stretch}.col,.pair{display:contents}
-    #s-climate{order:1}#s-rooms{order:3}#s-vacuum{order:4}#s-music{order:5}#s-laundry{order:6}#s-security{order:7}#s-weather{order:8}#s-health{order:9}#s-history{order:10}
+    #s-climate{order:1}
+    #s-rooms{order:3}
+    #s-vacuum{order:4}
+    #s-music{order:5}
+    #s-laundry{order:6}
+    #s-security{order:7}
+    #s-weather{order:8}
+    #s-health{order:9}
+    #s-history{order:10}
     .hsep,.sum{display:none}.head .chips{justify-content:flex-start;margin-left:0}
   }
   @media (max-width:640px){.dials{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -146,7 +162,8 @@ export const styles =
     }
     @container(max-width:540px){.wrap .dials{grid-template-columns:repeat(2,minmax(0,1fr))}}
     .wrap{container-type:inline-size}
-    .wrap .card{border-radius:22px;border:1px solid #d2e8ff24;background:linear-gradient(140deg,#c2dcff10,transparent 75%),#0b1830a8;box-shadow:0 10px 28px #030a1c24}
+    .wrap .card{border-radius:22px;border:1px solid #d2e8ff24;
+      background:linear-gradient(140deg,#c2dcff10,transparent 75%),#0b1830a8;box-shadow:0 10px 28px #030a1c24}
     .wrap .head .h1{letter-spacing:-.045em;font-weight:450}
     .wrap .head .h2{font-size:clamp(13px,1.4vw,18px);color:#ccddf5}
     .wrap .head .chip{min-height:44px;font-size:clamp(13px,1.25vw,17px)}

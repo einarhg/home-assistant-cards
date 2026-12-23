@@ -65,7 +65,9 @@ export const deckCss = `
   .dk-sleeve{border-radius:8px;background:#1c2744 var(--art,none) center/cover;box-shadow:0 10px 30px #000a;color:#7f90b5}
   .dk-sleeve ha-icon{position:absolute;inset:0;margin:auto;--mdc-icon-size:44px;width:44px;height:44px}
   .deck.pic .dk-sleeve ha-icon{display:none}
-  .dk-disc{border-radius:50%;scale:.94;background:conic-gradient(#fff0 0 8%,#ffffff1f 13%,#fff0 19% 57%,#ffffff1f 63%,#fff0 69%),repeating-radial-gradient(circle,#15161b 0 2px,#23252d 2px 3px);box-shadow:0 8px 26px #000a}
+  .dk-disc{border-radius:50%;scale:.94;
+    background:conic-gradient(#fff0 0 8%,#ffffff1f 13%,#fff0 19% 57%,#ffffff1f 63%,#fff0 69%),repeating-radial-gradient(circle,#15161b 0 2px,#23252d 2px 3px);
+    box-shadow:0 8px 26px #000a}
   .dk-disc i{inset:33%;border-radius:50%;background:#2c3a5f var(--art,none) center/cover}
   .deck.playing .dk-sleeve{transform:translate(-74%,-50%)}
   .deck.playing .dk-disc{transform:translate(-22%,-50%)}

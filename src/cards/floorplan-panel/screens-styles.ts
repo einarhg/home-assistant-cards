@@ -15,14 +15,17 @@ export const screensCss = `
     display:grid;grid-template-columns:minmax(0,1fr) var(--film);align-content:safe center;gap:clamp(14px,1.6cqw,28px);overflow:auto;scrollbar-width:none}
   .media:not(:has(.film-menu)){grid-template-columns:minmax(0,1fr)}
   .media>*{min-width:0}
-  .music{display:grid;grid-template:auto minmax(0,1fr)/minmax(300px,.8fr) minmax(0,1fr);gap:14px 28px;padding:var(--pad);border:1px solid #ffffff1c;border-radius:26px;background:${CARD};color:#f5f6ff}
+  .music{display:grid;grid-template:auto minmax(0,1fr)/minmax(300px,.8fr) minmax(0,1fr);gap:14px 28px;
+    padding:var(--pad);border:1px solid #ffffff1c;border-radius:26px;background:${CARD};color:#f5f6ff}
   .music:not(:has(.lib)){grid-template-columns:minmax(0,1fr)}
   .music header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px}
   .music h2{display:flex;align-items:center;gap:10px;margin:0;font-size:21px;font-weight:550;letter-spacing:-.03em}
   .music h2 ha-icon{color:#9ccaff;--mdc-icon-size:24px}
   .music header span{font-size:13px;color:#b4c1da}
   .speakers{display:flex;padding:4px;gap:4px;border-radius:17px;background:${TRAY}}
-  .deck .speakers button{display:block;flex:1 1 auto;min-width:0;height:44px;padding:0 8px;border:0;border-radius:13px;background:none;color:inherit;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .deck .speakers button{display:block;flex:1 1 auto;min-width:0;height:44px;padding:0 8px;border:0;border-radius:13px;
+    background:none;color:inherit;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis}
   .deck .speakers button.on{background:${PICKED};color:#fff}
   .speakers button.pend{animation:blink 1s infinite}
   .speakers ha-icon{display:none}
