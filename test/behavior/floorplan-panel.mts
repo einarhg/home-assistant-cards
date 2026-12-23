@@ -542,9 +542,11 @@ export const floorplanPanel: Behavior[] = [
       const shows = (is: boolean) => menu.waitFor({ state: is ? 'visible' : 'hidden', timeout: 3000 });
       const size = page.viewportSize()!;
       try {
+        // The map has to have made room for the bar: added and gone before that, it would never have been there. The tests'
+        // clock runs animation frames by itself, whether something was drawn or not, so they say nothing.
+        const room = await page.evaluate(() => window.testCard().card.style.getPropertyValue('--stH'));
         await set({ '--header-height': '56px' });
-        // Drawn with the bar first: added and gone at once, it would never have been there.
-        await page.evaluate(() => new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); }));
+        await page.waitForFunction((room) => window.testCard().card.style.getPropertyValue('--stH') !== room, room, { timeout: 3000 });
         assert.ok(await menu.isHidden(), 'the top bar has it');
         await set({ '--kiosk-header-height': '0px' }); // kiosk mode may come after the card
         await shows(true);
