@@ -11,12 +11,16 @@ import type { Problem } from '../../home/rules.ts';
 import { homeStore, saveSettings } from '../../home/store.ts';
 import type { SettingsHass } from '../../home/store.ts';
 import { BaseCard, defineCard } from '../../ui/base-card.ts';
+import { haIcon } from '../../ui/icon.ts';
 import { panelCss, TRAY } from '../../ui/panel.ts';
 import { GUIDE } from '../../ui/trouble.ts';
 
 type Hass = HassStates & HassServices & HassRegistry & SettingsHass & { user?: { is_admin?: boolean } };
 
-const problemsHtml = (problems: Problem[]) => `<ul class="wrong">${problems.map(({ path, message }) => `<li><code>${esc(path || 'settings')}</code> ${esc(message)}</li>`).join('')}</ul>`;
+/** `items` are HTML. */
+const listHtml = (items: string[], look = '') => `<ul${look && ` class="${look}"`}>${items.map((item) => `<li>${item}</li>`).join('')}</ul>`;
+const problemsHtml = (problems: Problem[]) =>
+  listHtml(problems.map(({ path, message }) => `<code>${esc(path || 'settings')}</code> ${esc(message)}`), 'wrong');
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 class HomeSettings extends BaseCard<object, Hass> {
@@ -112,18 +116,24 @@ class HomeSettings extends BaseCard<object, Hass> {
   private statusHtml() {
     const { home, trouble, settings } = homeStore;
     if (home) {
-      const lines = reportLines(report(this.hass ?? {}, settings, home));
-      return `<p>${plural(home.rooms.length, 'room')}, ${plural(home.devices.length, 'device')}, ${home.floors.length ? plural(home.floors.length, 'floor') : 'no floor plan'}. The settings have no mistakes.</p>
-        ${lines.map(({ title, lines }) => `<details><summary>${esc(title)} <b>${lines.length}</b></summary><ul>${lines.map((line) => `<li>${esc(line)}</li>`).join('')}</ul></details>`).join('')
-          || '<p>Everything in them is in Home Assistant, and every device is on a screen.</p>'}`;
+      const { rooms, devices, floors } = home;
+      const has = [plural(rooms.length, 'room'), plural(devices.length, 'device'), floors.length ? plural(floors.length, 'floor') : 'no floor plan'];
+      const parts = reportLines(report(this.hass ?? {}, settings, home)).map(({ title, lines }) =>
+        `<details><summary>${esc(title)} <b>${lines.length}</b></summary>${listHtml(lines.map(esc))}</details>`);
+      return `<p>${has.join(', ')}. The settings have no mistakes.</p>
+        ${parts.join('') || '<p>Everything in them is in Home Assistant, and every device is on a screen.</p>'}`;
     }
     if (trouble.kind === 'wrong') return `<p>The cards wait until this is right:</p>${problemsHtml(trouble.problems)}`;
-    if (trouble.kind === 'missing') return `<p>This home has no settings yet. An LLM can write them with you: <a href="${GUIDE}" target="_blank" rel="noreferrer">how to set up a home</a>. Or start with what Home Assistant knows.</p>`;
+    if (trouble.kind === 'missing') {
+      const guide = `<a href="${GUIDE}" target="_blank" rel="noreferrer">how to set up a home</a>`;
+      return `<p>This home has no settings yet. An LLM can write them with you: ${guide}. Or start with what Home Assistant knows.</p>`;
+    }
     return trouble.kind === 'loading' ? '<p>Reading the settings…</p>' : '<p>Home Assistant didn’t answer.</p>';
   }
 
   private editorHtml() {
-    return `${this.questions.length ? `<p>This is a first version. Look at these before you save, or later:</p><ul>${this.questions.map((q) => `<li>${esc(q)}</li>`).join('')}</ul>` : ''}
+    const ask = '<p>This is a first version. Look at these before you save, or later:</p>';
+    return `${this.questions.length ? ask + listHtml(this.questions.map(esc)) : ''}
       <textarea spellcheck="false" autocomplete="off" aria-label="Settings as JSON">${esc(this.text)}</textarea>
       <div class="check" role="status"></div>
       <nav><button data-a="cancel">Cancel</button><button data-a="copy">Copy</button><button class="primary" data-a="save">Save</button></nav>`;
@@ -131,11 +141,11 @@ class HomeSettings extends BaseCard<object, Hass> {
 
   override render() {
     const { home, trouble } = homeStore;
-    const start = !home && trouble.kind === 'missing';
-    const buttons = this.mayEdit
-      ? `<nav class="two">${start ? '<button class="primary" data-a="draft">Make a first version</button>' : '<button data-a="copy">Copy</button><button class="primary" data-a="edit">Edit</button>'}</nav>`
-      : '<p>An administrator can change them.</p>';
-    return `<main><article><header><h2><ha-icon icon="mdi:home-edit"></ha-icon>Home cards</h2><span>${home ? 'Set up' : trouble.kind === 'wrong' ? plural(trouble.problems.length, 'mistake') : ''}</span></header>
+    const actions = !home && trouble.kind === 'missing' ? '<button class="primary" data-a="draft">Make a first version</button>'
+      : '<button data-a="copy">Copy</button><button class="primary" data-a="edit">Edit</button>';
+    const buttons = this.mayEdit ? `<nav class="two">${actions}</nav>` : '<p>An administrator can change them.</p>';
+    const state = home ? 'Set up' : trouble.kind === 'wrong' ? plural(trouble.problems.length, 'mistake') : '';
+    return `<main><article><header><h2>${haIcon('mdi:home-edit')}Home cards</h2><span>${state}</span></header>
       ${this.text === null ? this.statusHtml() + buttons : this.editorHtml()}</article></main>`;
   }
 

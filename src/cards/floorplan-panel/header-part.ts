@@ -9,6 +9,7 @@ import { warnings } from '../../features/warnings/warnings.ts';
 import type { Warning } from '../../features/warnings/warnings.ts';
 import { lampsOf } from '../../home/home.ts';
 import { roomReadings } from '../../home/rooms.ts';
+import { haIcon } from '../../ui/icon.ts';
 import type { HomeMap } from './card.ts';
 
 export class HeaderPart {
@@ -28,7 +29,10 @@ export class HeaderPart {
     const dialog = document.createElement('dialog');
     dialog.className = 'warnings';
     dialog.setAttribute('aria-labelledby', 'warning-title');
-    dialog.innerHTML = '<header><span id="warning-title">Warnings</span><button class="x" aria-label="Close warnings"><ha-icon icon="mdi:close"></ha-icon></button></header><div class="warning-list"></div>';
+    dialog.innerHTML = [
+      `<header><span id="warning-title">Warnings</span><button class="x" aria-label="Close warnings">${haIcon('mdi:close')}</button></header>`,
+      '<div class="warning-list"></div>',
+    ].join('');
     const path = this.card.home.pages.health;
     if (path) {
       const health = document.createElement('home-health-card');
@@ -58,8 +62,8 @@ export class HeaderPart {
     if (title) title.textContent = items.length ? 'Warnings' : 'System status';
     const html = items.map(({ level, text, room, appliance, entity }) => {
       const target = room ? `data-warningroom="${esc(room)}"` : appliance ? `data-wash="${esc(appliance)}"` : `data-more="${esc(entity)}"`;
-      const icon = level === 3 ? 'alert-octagon' : appliance ? 'basket-unfill' : 'alert-outline';
-      return `<button class="li ${level === 3 ? 'bad' : 'warn'}" ${target}><ha-icon icon="mdi:${icon}"></ha-icon><span>${esc(text)}</span><ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
+      const icon = haIcon(level === 3 ? 'mdi:alert-octagon' : appliance ? 'mdi:basket-unfill' : 'mdi:alert-outline');
+      return `<button class="li ${level === 3 ? 'bad' : 'warn'}" ${target}>${icon}<span>${esc(text)}</span>${haIcon('mdi:chevron-right')}</button>`;
     }).join('');
     if (this.warningMarkup.get(list) !== html) {
       list.innerHTML = html;
@@ -78,6 +82,22 @@ export class HeaderPart {
     if (day) day.textContent = date;
   }
 
+  /** What the second line says in turn: how warm it is inside and outside, the lamps, the music. */
+  private facts(outside: string, lights: number, offline: number, alerts: Warning[]) {
+    const { hass, home, music } = this.card;
+    // A room with a warning may have a sensor that is stuck.
+    const bad = new Set(alerts.map(({ room }) => room));
+    const temps = home.rooms.filter((room) => !room.outdoor && !bad.has(room.id)).map((room) => roomReadings(hass, room).temp).filter((t) => t != null);
+    const inside = temps.length ? `${(temps.reduce((a, b) => a + b, 0) / temps.length).toFixed(1)}° inside` : '';
+    const player = music.player();
+    const area = player && areaName(hass, player);
+    return [
+      [inside, outside && `${outside} outside`].filter(Boolean).join(' · '),
+      lights ? `${lights} light${lights === 1 ? '' : 's'} on` : offline ? `${offline} offline` : 'All lights off',
+      player && stateOf(hass, player) === 'playing' ? (area ? `Music in the ${area.toLowerCase()}` : 'Music playing') : '',
+    ].filter(Boolean);
+  }
+
   /** The summary line, the rotating second line and the warnings button. */
   draw() {
     const card = this.card;
@@ -88,21 +108,10 @@ export class HeaderPart {
     if (dialog) this.drawWarnings(dialog, al);
     const lamps = lampsOf(home).map((lamp) => ({ lamp, state: card.model.lampState(lamp) })).filter(({ lamp, state }) => !lamp.hideOffline || !state.na);
     const lights = lamps.filter(({ state }) => state.on).length;
-    const offline = lamps.filter(({ state }) => state.na).length;
-    const bad = new Set(al.map(({ room }) => room));
-    const temps = home.rooms.filter((room) => !room.outdoor && !bad.has(room.id)).map((room) => roomReadings(h, room).temp).filter((t) => t != null);
-    const player = card.music.player();
-    let music = '';
-    if (player && stateOf(h, player) === 'playing') {
-      const area = areaName(h, player);
-      music = area ? `Music in the ${area.toLowerCase()}` : 'Music playing';
-    }
     const line = summaryLine(h, home, {
       hour: hourNow(home), warnings: al, lights, forecast: card.forecast(), roomOf: (vacuum) => card.roomOf(vacuum)?.name ?? card.robotRoom(vacuum),
     });
-    const indoor = temps.length ? `${(temps.reduce((p, q) => p + q, 0) / temps.length).toFixed(1)}°` : '';
-    const avg = indoor && indoor + ' inside';
-    const facts = [[avg, line.outside ? `${line.outside} outside` : ''].filter(Boolean).join(' · '), lights ? `${lights} light${lights === 1 ? '' : 's'} on` : offline ? offline + ' offline' : 'All lights off', music].filter(Boolean);
+    const facts = this.facts(line.outside, lights, lamps.filter(({ state }) => state.na).length, al);
     card.setText('sum1', line.text);
     // the second line rotates through the facts every 8 s
     const s2 = sr.getElementById('sum2');

@@ -41,7 +41,8 @@ export class MusicPart {
   speakersHtml(cls: string) {
     const players = this.speakers();
     const moving = this.pending && Date.now() < this.pending.until ? this.pending.id : null;
-    return players.length > 1 ? `<div class="${cls}" role="group" aria-label="Speaker">${speakersHtml(this.card.home, this.card.hass, players, this.player(), moving)}</div>` : '';
+    const buttons = speakersHtml(this.card.home, this.card.hass, players, this.player(), moving);
+    return players.length > 1 ? `<div class="${cls}" role="group" aria-label="Speaker">${buttons}</div>` : '';
   }
 
   /** The player the popup and the Media tab control: this speaker if it is playing, else whatever plays, else the one picked. */

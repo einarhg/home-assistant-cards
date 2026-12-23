@@ -37,12 +37,17 @@ interface HeaderChip {
 function chips(hass: States | undefined, home: Home) {
   const out: HeaderChip[] = [];
   const { temp: outside, fallback } = outsideReading(hass, home);
-  if (home.weather || home.outside?.temperature) out.push({ icon: weatherIcon(stateOf(hass, home.weather)), text: `${outside == null ? '–' : Math.round(outside)}°${fallback && outside != null ? ' forecast' : ''}`, cls: fallback ? 'warn' : '', act: null });
+  if (home.weather || home.outside?.temperature) {
+    const text = outside == null ? '–°' : `${Math.round(outside)}°${fallback ? ' forecast' : ''}`;
+    out.push({ icon: weatherIcon(stateOf(hass, home.weather)), text, cls: fallback ? 'warn' : '', act: null });
+  }
   for (const { icon, text, tone, tap } of applianceFacts(hass, home, true)) {
     out.push(tap?.do === 'emptied' ? { icon, text, cls: tone + ' lwp', act: { act: 'emptied', id: tap.appliance.id } }
       : { icon, text, cls: tone, act: { act: 'more', ent: tap?.entity } });
   }
-  if (devicesOf(home, 'smoke').some(({ entity }) => !['on', 'off'].includes(stateOf(hass, entity)))) out.push({ icon: 'mdi:smoke-detector-alert', text: 'Smoke detector offline', cls: 'warn', act: null });
+  if (devicesOf(home, 'smoke').some(({ entity }) => !['on', 'off'].includes(stateOf(hass, entity)))) {
+    out.push({ icon: 'mdi:smoke-detector-alert', text: 'Smoke detector offline', cls: 'warn', act: null });
+  }
   const player = mainPlayer(home);
   if (player && readPlayer(hass, player.entity).idle) out.push({ icon: 'mdi:music', text: 'Music', cls: '', act: { act: 'nav', path: 'music' } });
   return out;

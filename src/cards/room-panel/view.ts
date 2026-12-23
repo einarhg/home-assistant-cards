@@ -57,7 +57,10 @@ function lightTile(h: HomeModel) {
     `<button class="pill scn" data-act="scene" data-ent="${esc(entity)}">${haIcon(icon)}${esc(name)}</button>`).join('');
   return [
     '<div class="card light">', dimmer,
-    lamps && `<button class="lamps" data-act="nav" data-path="lights" aria-label="Each lamp">${lamps}<ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>`,
+    lamps && [
+      `<button class="lamps" data-act="nav" data-path="lights" aria-label="Each lamp">${lamps}`,
+      '<ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>',
+    ].join(''),
     scenes && `<div class="scenes">${scenes}</div>`,
     '</div>',
   ].join('');
@@ -119,13 +122,15 @@ export function lightsHtml(m: ReturnType<typeof readLights>) {
   const scenes = m.scenes.map(({ id, icon, name }) =>
     `<button class="${columns > 2 ? 'abtn' : 'pill'}" data-act="scene" data-ent="${esc(id)}">${haIcon(icon)}<span>${esc(cap(name))}</span></button>`).join('');
   const warmth = levelBarHtml({
-    level: m.warmth?.level ?? 0, scale: WARMTH_SCALE, icon: 'mdi:thermometer', name: 'Warmth', value: '', cls: m.warmth ? 'warm' : 'warm dis', attrs: 'id="warm"',
+    level: m.warmth?.level ?? 0, scale: WARMTH_SCALE, icon: 'mdi:thermometer', name: 'Warmth', value: '',
+    cls: m.warmth ? 'warm' : 'warm dis', attrs: 'id="warm"',
   });
   return [
     skyHtml(m.background), backHtml,
     `<div class="lights"><div class="lh"><b>${esc(m.name)} lights</b><span>${on ? `${on} of ${m.lamps.length} on` : 'All off'}</span></div>`,
     `<div class="lgrid">${lamps}<button class="pill" data-act="light">${haIcon('mdi:power')}${on ? 'All off' : 'All on'}</button></div>`,
-    `<div class="lside">${warmth}<div class="lsc"${columns > 2 ? ` style="grid-template:none/repeat(${columns},minmax(0,1fr))"` : ''}>${scenes}</div></div></div>`,
+    `<div class="lside">${warmth}`,
+    `<div class="lsc"${columns > 2 ? ` style="grid-template:none/repeat(${columns},minmax(0,1fr))"` : ''}>${scenes}</div></div></div>`,
     smokeHtml(m.smoke),
   ].join('');
 }

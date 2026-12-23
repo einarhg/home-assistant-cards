@@ -25,6 +25,7 @@ import { switchLights } from '../../devices/light/lights.ts';
 import { filmModule, filmSetup } from '../../devices/player/film.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 import { VacuumControl } from '../../devices/vacuum/index.ts';
+import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { runAction } from '../../features/actions/actions.ts';
 import { controlFilm, filmHtml } from '../../features/films/player.ts';
 import { LibraryHost, bindPlayer, playerHtml, playerSignature, tickPlayers } from '../../features/music/music.ts';
@@ -162,7 +163,9 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
         return JSON.stringify([this.pageModel, playerSignature(hass, player), this.sigOf(hass, [setup.player, setup.tv]), this.source]);
       }
       default: {
-        this.pageModel = homePage(hass, home, room, room.climate ? this.targets.get(room.climate) : null, this.humidity, (vacuum) => this.vacuumControl.busy(vacuum), this.confirm.armed);
+        const target = room.climate ? this.targets.get(room.climate) : null;
+        const pressed = (vacuum: Vacuum) => this.vacuumControl.busy(vacuum);
+        this.pageModel = homePage(hass, home, room, target, this.humidity, pressed, this.confirm.armed);
         const { clock, ...shown } = this.pageModel;
         return JSON.stringify([clock.hour, shown, shown.player && playerSignature(hass, shown.player)]);
       }
@@ -213,7 +216,8 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
       case 'action': {
         const action = home.actions.find(({ run }) => run === d.id);
         // a script that runs is stopped by its button
-        if (action && action.run.startsWith('script.') && stateOf(this.hass, action.run) === 'on') void this.call('script', 'turn_off', { entity_id: action.run });
+        const running = !!action?.run.startsWith('script.') && stateOf(this.hass, action.run) === 'on';
+        if (action && running) void this.call('script', 'turn_off', { entity_id: action.run });
         else if (action) runAction(this, action, this.confirm);
         this.redraw();
         break;

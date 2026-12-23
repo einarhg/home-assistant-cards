@@ -263,7 +263,8 @@ export function historySection(hass: States, { chart, ...when }: Pick<Home, 'cha
   const head = title('chart-line', 'Temperatures · last 24 h');
   const names = chart.map(({ entity, name, colour }) => {
     const now = freshNumber(hass, entity);
-    return `<span ${info(entity)} style="cursor:pointer"><i style="background:${colour}"></i>${esc(name)} <b>${now == null ? '–' : `${oneDecimal(now)}°`}</b></span>`;
+    const reading = now == null ? '–' : `${oneDecimal(now)}°`;
+    return `<span ${info(entity)} style="cursor:pointer"><i style="background:${colour}"></i>${esc(name)} <b>${reading}</b></span>`;
   });
   const legend = `<div class="leg">${names.join('')}</div>`;
   const message = (text: string) => `${head}<div class="msg">${text}</div>${legend}`;

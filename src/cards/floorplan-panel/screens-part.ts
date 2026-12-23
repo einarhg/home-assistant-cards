@@ -61,7 +61,8 @@ export class ScreensPart {
     screen.setConfig({});
     screen.setAttribute('framed', '');
     screen.addEventListener('room-picked', (ev) => {
-      if (ev instanceof CustomEvent) this.card.picked = this.card.home.rooms.find((room) => room.id === ev.detail || (room.climate && room.climate === ev.detail))?.id;
+      const picked: unknown = ev instanceof CustomEvent && ev.detail;
+      if (picked) this.card.picked = this.card.home.rooms.find(({ id, climate }) => id === picked || climate === picked)?.id;
     });
     this.made[tab] = screen;
     return screen;

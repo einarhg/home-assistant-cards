@@ -12,12 +12,13 @@ import type { Vacuum, VacuumCommand, VacuumState } from '../../devices/vacuum/in
 import { createLaundryPanel } from '../../features/laundry/popup.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { MapRoom } from '../../home/home.ts';
+import { haIcon } from '../../ui/icon.ts';
 import type { HomeMap } from './card.ts';
 
 /** The dock may wash the mop for a while before the robot sets off. */
 const START_WAIT = 3 * 60_000;
 
-const icon = (name: string) => `<ha-icon icon="mdi:${name}"></ha-icon>`;
+const icon = (name: string) => haIcon(`mdi:${name}`);
 
 const nameOf = (room: MapRoom | undefined) => room?.name ?? '';
 
@@ -141,7 +142,10 @@ export class CleanPart {
     const { card, vacuum } = this;
     this.pending.settle(card.hass);
     if (!this.open || !vacuum) return '';
-    return JSON.stringify([vacuum.id, [...this.picked], this.pending.key(), this.preparing, card.vacuumControl.busy(vacuum), card.sigOf(card.hass, moduleOf(vacuum).watches(vacuum))]);
+    return JSON.stringify([
+      vacuum.id, [...this.picked], this.pending.key(), this.preparing, card.vacuumControl.busy(vacuum),
+      card.sigOf(card.hass, moduleOf(vacuum).watches(vacuum)),
+    ]);
   }
 
   draw() {
@@ -158,7 +162,8 @@ export class CleanPart {
     if (!card.shadowRoot.getElementById('chore-vac')) {
       rail.insertAdjacentHTML('beforeend', '<div class="card rc cl" id="chore-vac"></div><div class="cl" id="chore-more"></div>');
       if (appliances.length) {
-        rail.insertAdjacentHTML('beforeend', `${appliances.map(({ id }) => `<button class="abtn cl chore-machine" id="chore-${id}" data-wash="${esc(id)}"></button>`).join('')}<div class="cl" id="chore-wash"></div>`);
+        const machines = appliances.map(({ id }) => `<button class="abtn cl chore-machine" id="chore-${id}" data-wash="${esc(id)}"></button>`);
+        rail.insertAdjacentHTML('beforeend', `${machines.join('')}<div class="cl" id="chore-wash"></div>`);
         this.washers = createLaundryPanel(appliances);
         card.shadowRoot.getElementById('chore-wash')?.append(this.washers);
       }
@@ -175,7 +180,10 @@ export class CleanPart {
     const waiting = isWaiting(card.hass, appliance);
     const words = wordsOf(appliance);
     card.shadowRoot.getElementById('chore-' + appliance.id)?.classList.toggle('warn', waiting);
-    this.put('chore-' + appliance.id, `<ha-icon icon="${words.icon}${waiting ? '-alert' : ''}"></ha-icon><span><b>${waiting ? words.waiting : esc(appliance.name)}</b><small>${esc(card.model.applianceText(appliance, false))}</small></span>${icon('chevron-right')}`);
+    this.put('chore-' + appliance.id, [
+      haIcon(words.icon + (waiting ? '-alert' : '')), `<span><b>${waiting ? words.waiting : esc(appliance.name)}</b>`,
+      `<small>${esc(card.model.applianceText(appliance, false))}</small></span>${icon('chevron-right')}`,
+    ].join(''));
   }
 
   private put(id: string, html: string) {
@@ -204,31 +212,42 @@ export class CleanPart {
     });
   }
 
+  /** The robot's card: which robot, what it does and where, what is picked, how to clean, and its buttons. */
   private vacuumHtml(vacuum: Vacuum, robot: VacuumState, busy: boolean, here: MapRoom | undefined) {
     const { card, names, preparing, vacuums } = this;
+    const waiting = !busy && !preparing;
     const everywhere = this.picked.size === this.zones.length;
     const rooms = everywhere && names.length ? 'Everywhere' : sentence(names);
-    const what = rooms || (busy ? '' : this.zones.length ? 'Tap rooms on the map' : 'Everywhere');
+    const what = esc(rooms || (busy ? '' : this.zones.length ? 'Tap rooms on the map' : 'Everywhere'));
     const pressed = robot.text === this.sentText ? card.vacuumControl.busy(vacuum) : '';
     const colour = vacuumColour(robot);
     const where = preparing ? 'Getting ready to clean'
       : here ? `In the ${nameOf(here).toLowerCase()}`
         : robot.docked && !robot.cleaning ? 'On the dock' : vacuumSummary(robot, card.home.units);
-    const pick = vacuums.length > 1 ? `<div class="seg" role="group" aria-label="Robot">${vacuums.map((v) => `<button class="${v === vacuum ? 'on' : ''}" data-cl="robot" data-e="${esc(v.id)}">${esc(v.name)}</button>`).join('')}</div>` : '';
+    const robots = vacuums.map((v) => `<button class="${v === vacuum ? 'on' : ''}" data-cl="robot" data-e="${esc(v.id)}">${esc(v.name)}</button>`);
+    const clear = waiting && names.length ? '<button class="pill" data-cl="clear">Clear</button>' : '';
+    const start = !names.length || everywhere ? 'Clean everywhere' : this.picked.size === 1 ? `Clean ${rooms.toLowerCase()}` : `Clean ${names.length} rooms`;
+    return [
+      robots.length > 1 ? `<div class="seg" role="group" aria-label="Robot">${robots.join('')}</div>` : '',
+      `<div class="cl-top">${robotSvg(robot.cleaning, colour)}<div class="rc-grow">`,
+      `<div class="cl-st" style="color:${colour}">${esc(pressed || robot.text)}</div>`,
+      `<div class="cl-sub">${waiting ? `<span class="cl-picks">${what}</span>` : ''}<span>${esc(where)}</span></div></div>`,
+      `${batteryRing(robot.battery, robot.charging)}</div>`,
+      what && `<div class="cl-what${waiting ? '' : ' busy'}"><span>${what}</span>${clear}</div>`,
+      waiting ? this.modeHtml(vacuum) : '',
+      `<div class="cl-go">${this.buttonsHtml(vacuum, robot, start)}</div>`,
+    ].join('');
+  }
+
+  private buttonsHtml(vacuum: Vacuum, robot: VacuumState, start: string) {
     const button = (action: string, name: string, symbol: string, go = false) =>
       `<button class="pb${go ? ' go' : ''}" data-cl="${action}">${icon(symbol)}${esc(name)}</button>`;
     const home = button('home', 'Send home', 'home-import-outline');
-    const start = !names.length || everywhere ? 'Clean everywhere' : this.picked.size === 1 ? `Clean ${rooms.toLowerCase()}` : `Clean ${names.length} rooms`;
-    const buttons = robot.cleaning ? (canDo(card.hass, vacuum, { do: 'pause' }) ? button('pause', 'Pause', 'pause') : '') + home
-      : robot.paused ? button('resume', 'Resume', 'play', true) + home
-        : robot.returning ? `<button class="pb" disabled>${icon('home-import-outline')}On its way home</button>`
-          : preparing ? home
-            : button('go', start, 'play', true) + (robot.docked ? '' : home);
-    const waiting = !busy && !preparing;
-    return `${pick}<div class="cl-top">${robotSvg(robot.cleaning, colour)}<div class="rc-grow"><div class="cl-st" style="color:${colour}">${esc(pressed || robot.text)}</div><div class="cl-sub">${waiting ? `<span class="cl-picks">${esc(what)}</span>` : ''}<span>${esc(where)}</span></div></div>${batteryRing(robot.battery, robot.charging)}</div>`
-      + (what ? `<div class="cl-what${waiting ? '' : ' busy'}"><span>${esc(what)}</span>${waiting && names.length ? '<button class="pill" data-cl="clear">Clear</button>' : ''}</div>` : '')
-      + (waiting ? this.modeHtml(vacuum) : '')
-      + `<div class="cl-go">${buttons}</div>`;
+    if (robot.cleaning) return (canDo(this.card.hass, vacuum, { do: 'pause' }) ? button('pause', 'Pause', 'pause') : '') + home;
+    if (robot.paused) return button('resume', 'Resume', 'play', true) + home;
+    if (robot.returning) return `<button class="pb" disabled>${icon('home-import-outline')}On its way home</button>`;
+    if (this.preparing) return home;
+    return button('go', start, 'play', true) + (robot.docked ? '' : home);
   }
 
   /** How to clean: vacuum, mop or both. */
@@ -236,8 +255,11 @@ export class CleanPart {
     const mode = moduleOf(vacuum).choices(this.card.hass, vacuum).find(({ how }) => how);
     if (!mode?.options.length) return '';
     const current = this.pending.get(mode.id) ?? mode.value;
-    return `<div class="seg cl-mode" role="group" aria-label="How to clean">${mode.options.map(({ value, label }) =>
-      `<button class="${value === current ? 'on' : ''}" aria-pressed="${value === current}" data-cl="mode" data-e="${esc(mode.id)}" data-v="${esc(value)}">${esc(label)}</button>`).join('')}</div>`;
+    const options = mode.options.map(({ value, label }) => [
+      `<button class="${value === current ? 'on' : ''}" aria-pressed="${value === current}" data-cl="mode"`,
+      ` data-e="${esc(mode.id)}" data-v="${esc(value)}">${esc(label)}</button>`,
+    ].join(''));
+    return `<div class="seg cl-mode" role="group" aria-label="How to clean">${options.join('')}</div>`;
   }
 
   private moreHtml(vacuum: Vacuum) {

@@ -321,7 +321,10 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     sr.host.classList.toggle('alarmon', warnings(this._hass, this.home).some(({ level }) => level === 3));
     this.glow.setLamps(this.map.draw(this.model));
     this.robots.forEach((robot) => robot.move());
-    this.floor.rooms.forEach((room, ri) => sr.getElementById('fl-' + ri)?.classList.toggle('vac', this.robots.some(({ point }) => point && inside(point, room.outline))));
+    this.floor.rooms.forEach(({ outline }, ri) => {
+      const robot = this.robots.some(({ point }) => point && inside(point, outline));
+      sr.getElementById('fl-' + ri)?.classList.toggle('vac', robot);
+    });
     this.map.drawTv(this.model);
     this.glow.drawSun();
     this.music.draw();

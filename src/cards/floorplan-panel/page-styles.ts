@@ -1,7 +1,8 @@
 // The Home Map’s page: the parts every card shares, the top bar with its tabs, and the menu of views.
 
 import {
-  SKY, SKY_INK, actionButtonCss, blinkKeyframes, listCss, cardCss, chipsCss, headerCss, pillCss, primaryButtonCss, roundButtonCss, screenCss, segmentedCss, sheetCss, smokeCss, toastCss, u,
+  SKY, SKY_INK, actionButtonCss, blinkKeyframes, cardCss, chipsCss, headerCss, listCss, pillCss, primaryButtonCss, roundButtonCss,
+  screenCss, segmentedCss, sheetCss, smokeCss, toastCss, u,
 } from '../../ui/styles.ts';
 
 export const pageCss = [

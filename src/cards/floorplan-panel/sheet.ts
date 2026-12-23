@@ -15,12 +15,14 @@ import { sceneIds } from '../../devices/light/scenes.ts';
 import { readVacuum, roomZones } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { devicesIn, devicesOf } from '../../home/home.ts';
-import type { MapRoom } from '../../home/home.ts';
+import type { Device, MapRoom } from '../../home/home.ts';
 import { levelBarHtml } from '../../ui/level-bar.ts';
+import { haIcon } from '../../ui/icon.ts';
 import { u } from '../../ui/styles.ts';
 import type { PlanModel } from './model.ts';
 
-const kv = (icon: string, label: string, right: string) => `<div class="kv"><div class="k"><ha-icon icon="${icon}"></ha-icon>${label}</div>${right}</div>`;
+/** A row: an icon, `label` and what is on the right, both HTML. */
+const kv = (icon: string, label: string, right = '') => `<div class="kv"><div class="k">${haIcon(icon)}${label}</div>${right}</div>`;
 
 const section = (title: string, body: string) => `<div class="sec"><div class="h">${title}</div>${body}</div>`;
 
@@ -30,10 +32,13 @@ export function sheetHeadHtml(model: PlanModel, room: MapRoom, ri: number, light
   const count = room.lamps.length;
   const sub = temp != null ? `${oneDecimal(temp)}°${humidity != null ? ` · ${Math.round(humidity)}%` : ''}`
     : appliance && !count ? esc(model.applianceText(appliance)) : `${count} light${count === 1 ? '' : 's'}`;
-  const power = lights.ids.length
-    ? `<button class="rb room-power" aria-label="Toggle ${esc(room.name)} lights" aria-pressed="${lights.anyOn}" ${lights.anyOn ? `data-roff="${ri}"` : 'data-act="roompower"'}><ha-icon icon="mdi:power"></ha-icon></button>`
-    : '';
-  return `<div class="ttl">${esc(room.name)}<div class="sub">${sub}${model.occupancy(room) === 'occupied' ? ' · Occupied' : ''}</div></div>${power}<button class="x" data-act="close" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button>`;
+  const tap = lights.anyOn ? `data-roff="${ri}"` : 'data-act="roompower"';
+  const power = `<button class="rb room-power" aria-label="Toggle ${esc(room.name)} lights" aria-pressed="${lights.anyOn}" ${tap}>${haIcon('mdi:power')}</button>`;
+  return [
+    `<div class="ttl">${esc(room.name)}<div class="sub">${sub}${model.occupancy(room) === 'occupied' ? ' · Occupied' : ''}</div></div>`,
+    lights.ids.length ? power : '',
+    `<button class="x" data-act="close" aria-label="Close">${haIcon('mdi:close')}</button>`,
+  ].join('');
 }
 
 /** "Vacuum this room", or send the robot home when it is cleaning there. `at`: the room each robot is in. */
@@ -44,7 +49,11 @@ function cleanSection({ hass, home }: PlanModel, room: MapRoom, at: (vacuum: Vac
     if (zone == null) return '';
     const here = readVacuum(hass, vacuum).cleaning && at(vacuum) === room.id;
     const which = vacuums.length > 1 ? ` · ${esc(vacuum.name)}` : '';
-    return `<button class="pill clean ${here ? 'on' : 'go'}" data-act="${here ? 'vacreturn' : 'cleanroom'}" data-id="${esc(zone)}" data-robot="${esc(vacuum.id)}"><ha-icon icon="mdi:robot-vacuum"></ha-icon>${here ? 'Send vacuum home' : 'Vacuum this room'}${which}</button>`;
+    const [look, act, text] = here ? ['on', 'vacreturn', 'Send vacuum home'] : ['go', 'cleanroom', 'Vacuum this room'];
+    return [
+      `<button class="pill clean ${look}" data-act="${act}" data-id="${esc(zone)}" data-robot="${esc(vacuum.id)}">`,
+      `${haIcon('mdi:robot-vacuum')}${text}${which}</button>`,
+    ].join('');
   }).join('');
 }
 
@@ -68,17 +77,19 @@ export function sheetBodyHtml(model: PlanModel, room: MapRoom, ri: number, x: {
   target: Target | null;
   at(vacuum: Vacuum): string | undefined;
 }) {
-  const { hass, home } = model;
-  return cleanSection(model, room, x.at) + sceneButtons(hass, room)
-    + (home.films && room.id === home.films.room ? `<button class="sec movie-link" data-shortcut="movie"><ha-icon icon="mdi:movie-open-outline"></ha-icon>${esc(home.films.name ?? 'Movie night')}</button>` : '')
-    + lampRows(model, room, ri) + climateSection(model, room, x.target) + deviceSections(model, room);
+  const { hass, home: { films } } = model;
+  const menu = `<button class="sec movie-link" data-shortcut="movie">${haIcon('mdi:movie-open-outline')}${esc(films?.name ?? 'Movie night')}</button>`;
+  return [
+    cleanSection(model, room, x.at), sceneButtons(hass, room), films && room.id === films.room ? menu : '',
+    lampRows(model, room, ri), climateSection(model, room, x.target), deviceSections(model, room),
+  ].join('');
 }
 
 function climateSection(model: PlanModel, room: MapRoom, pending: Target | null) {
   if (!room.climate || !stateObj(model.hass, room.climate)) return '';
   const t = model.thermostat(room, pending);
   const step = (by: number, label: string, icon: string) =>
-    `<button class="rb${t.target == null ? ' dis' : ''}" data-act="temp" data-d="${by}" aria-label="${label}"><ha-icon icon="mdi:${icon}"></ha-icon></button>`;
+    `<button class="rb${t.target == null ? ' dis' : ''}" data-act="temp" data-d="${by}" aria-label="${label}">${haIcon(`mdi:${icon}`)}</button>`;
   const mode = (m: string) =>
     `<button class="pill ${m === t.mode ? (m === 'heat' ? 'warn' : 'on') : ''}" data-act="mode" data-m="${esc(m)}">${esc(modeName(m))}</button>`;
   return [
@@ -99,54 +110,64 @@ function lampRows(model: PlanModel, room: MapRoom, ri: number) {
   const rows = room.lamps.map((lamp, li) => {
     const key = `${ri}-${li}`;
     const q = model.lampState(lamp);
-    const icon = esc(lamp.icon || 'mdi:lightbulb');
+    const icon = lamp.icon || 'mdi:lightbulb';
     const name = esc(lamp.name);
+    const toggle = `data-act="tg" data-k="${key}" aria-label="Toggle ${name}"`;
     const note = q.na ? 'Offline' : q.on ? (lamp.lights.length > 1 && q.n < q.of ? `${q.n} of ${q.of} on` : '') : 'Off';
     if (lamp.hideOffline && q.na) return '';
     if (!q.na && !brightnessTargets(hass, lamp.lights).length) {
-      return kv(icon, name, `<button class="pill${q.on ? ' on' : ''}" data-act="tg" data-k="${key}" aria-label="Toggle ${name}">${q.on ? 'On' : 'Off'}</button>`);
+      return kv(icon, name, `<button class="pill${q.on ? ' on' : ''}" ${toggle}>${q.on ? 'On' : 'Off'}</button>`);
     }
     // the shared level bar; its icon well is the lamp's on/off button
     return levelBarHtml({
       level: q.on ? q.pct : 0, rgb: q.rgb, on: q.on, name: lamp.name, label: `${lamp.name} brightness`,
       note: q.on && note ? esc(note) : '', value: q.on ? `${q.pct}%` : note,
       attrs: q.na ? 'inert' : `data-bar="${key}"`,
-      iconHtml: `<button class="lvb-i tg" data-act="tg" data-k="${key}" aria-label="Toggle ${name}"><ha-icon icon="${icon}"></ha-icon></button>`,
+      iconHtml: `<button class="lvb-i tg" ${toggle}>${haIcon(icon)}</button>`,
     });
   }).join('');
   return rows && `<div class="sec fixtures">${rows}</div>`;
+}
+
+/** Buttons on the right of a row, each with a look and its attributes. */
+const buttons = (...list: (readonly [look: string, attrs: string, html: string] | false)[]) =>
+  `<div class="btns">${list.map((b) => b && `<button class="pill${b[0]}" ${b[1]}>${b[2]}</button>`).filter(Boolean).join('')}</div>`;
+const more = (entity: string, html: string, look = '') => [look, `data-act="more" data-e="${esc(entity)}"`, html] as const;
+
+function lockRow(hass: HassStates | undefined, { entity, name }: Device<'lock'>) {
+  const lock = stateOf(hass, entity);
+  return kv(lock === 'locked' ? 'mdi:lock' : 'mdi:lock-open-variant', `${esc(name)} · ${esc(stateText(lock))}`,
+    buttons(canLock(lock) && ['', `data-act="lock" data-e="${esc(entity)}"`, 'Lock'], more(entity, 'More')));
+}
+
+function doorRow(hass: HassStates | undefined, { entity, name }: Device<'door'>, named: boolean) {
+  const door = stateOf(hass, entity);
+  const [icon, text] = door === 'on' ? ['mdi:door-open', 'is open'] : door === 'off' ? ['mdi:door-closed', 'is closed'] : ['mdi:help-circle', 'sensor offline'];
+  return kv(icon, `${named ? esc(name) : 'Door'} ${text}`);
+}
+
+function curtainRow(hass: HassStates | undefined, { entity, name }: Device<'cover'>) {
+  const button = (service: string, icon: string) =>
+    ['', `data-act="svc" data-s="cover.${service}" data-e="${esc(entity)}"`, haIcon(`mdi:${icon}`)] as const;
+  return kv('mdi:curtains', `${esc(name)} <span class="mini" style="--p:${coverPosition(hass, entity)}%"><i></i></span>`,
+    buttons(button('open_cover', 'arrow-expand-horizontal'), button('stop_cover', 'pause'), button('close_cover', 'arrow-collapse-horizontal')));
+}
+
+function heaterRow(hass: HassStates | undefined, heater: Device<'heater'>) {
+  const { on, heating } = readHeater(hass, heater);
+  return kv(heater.icon ?? 'mdi:hot-tub', esc(heater.name), buttons(more(heater.entity, heating ? 'Heating' : on ? 'On' : 'Off', on ? ' warn' : ' ')));
 }
 
 /** The room's own devices: locks and doors, curtains, heaters and appliances. */
 function deviceSections(model: PlanModel, room: MapRoom) {
   const { hass, home } = model;
   const own = <K extends Parameters<typeof devicesIn>[2]>(kind: K) => devicesIn(home, room.id, kind);
-  const more = (entity: string, label: string, cls = '') => `<div class="btns"><button class="pill ${cls}" data-act="more" data-e="${esc(entity)}">${label}</button></div>`;
-
-  const doors = own('door');
-  const locks = own('lock').map(({ entity, name }) => {
-    const lock = stateOf(hass, entity);
-    const button = canLock(lock) ? `<button class="pill" data-act="lock" data-e="${esc(entity)}">Lock</button>` : '';
-    return kv(lock === 'locked' ? 'mdi:lock' : 'mdi:lock-open-variant', `${esc(name)} · ${esc(stateText(lock))}`,
-      `<div class="btns">${button}<button class="pill" data-act="more" data-e="${esc(entity)}">More</button></div>`);
-  });
-  const contacts = doors.map(({ entity, name }) => {
-    const door = stateOf(hass, entity);
-    const who = doors.length > 1 ? esc(name) : 'Door';
-    return kv(door === 'on' ? 'mdi:door-open' : door === 'off' ? 'mdi:door-closed' : 'mdi:help-circle', door === 'on' ? who + ' is open' : door === 'off' ? who + ' is closed' : who + ' sensor offline', '');
-  });
-  const curtains = own('cover').map(({ entity, name }) => {
-    const button = (service: string, icon: string) => `<button class="pill" data-act="svc" data-s="cover.${service}" data-e="${esc(entity)}"><ha-icon icon="mdi:${icon}"></ha-icon></button>`;
-    return kv('mdi:curtains', `${esc(name)} <span class="mini" style="--p:${coverPosition(hass, entity)}%"><i></i></span>`,
-      `<div class="btns">${button('open_cover', 'arrow-expand-horizontal')}${button('stop_cover', 'pause')}${button('close_cover', 'arrow-collapse-horizontal')}</div>`);
-  });
-  const heaters = own('heater').map((heater) => {
-    const { on, heating } = readHeater(hass, heater);
-    return kv(esc(heater.icon ?? 'mdi:hot-tub'), esc(heater.name), more(heater.entity, heating ? 'Heating' : on ? 'On' : 'Off', on ? 'warn' : ''));
-  });
-  const appliances = own('appliance').map((appliance) =>
-    section(esc(appliance.name), kv(wordsOf(appliance).icon, esc(model.applianceText(appliance)), `<div class="btns"><button class="pill" data-wash="${esc(appliance.id)}">Details</button></div>`)));
-  return (locks.length || contacts.length ? section('Door', locks.join('') + contacts.join('')) : '')
-    + (curtains.length ? section('Curtains', curtains.join('')) : '')
-    + (heaters.length ? section('Heating', heaters.join('')) : '') + appliances.join('');
+  const doors = [
+    ...own('lock').map((lock) => lockRow(hass, lock)), ...own('door').map((door, _, all) => doorRow(hass, door, all.length > 1)),
+  ].join('');
+  const curtains = own('cover').map((cover) => curtainRow(hass, cover)).join('');
+  const heaters = own('heater').map((heater) => heaterRow(hass, heater)).join('');
+  const machines = own('appliance').map((machine) => section(esc(machine.name),
+    kv(wordsOf(machine).icon, esc(model.applianceText(machine)), buttons(['', `data-wash="${esc(machine.id)}"`, 'Details']))));
+  return [doors && section('Door', doors), curtains && section('Curtains', curtains), heaters && section('Heating', heaters), ...machines].join('');
 }
