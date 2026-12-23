@@ -5,6 +5,7 @@ import { age, failedRuns, findings, week } from './health.ts';
 import type { Category, Finding } from './health.ts';
 import { HistoryRequest } from '../../core/history.ts';
 import type { HassWebSocket, HistoryResult } from '../../core/history.ts';
+import { haIcon } from '../../ui/icon.ts';
 import { panelCss } from '../../ui/panel.ts';
 import { esc } from '../../core/text.ts';
 
@@ -13,14 +14,21 @@ type Config = { path: string };
 const labels = { all:'All', attention:'Needs attention', review:'Review', off:'Power off' };
 const icon = { offline:'lan-disconnect', stale:'clock-alert-outline', battery:'battery-alert', failed:'robot-dead', disabled:'robot-off-outline' };
 
+const EXPLAINED: Partial<Record<Finding['issues'][number]['kind'], string>> = {
+  battery: 'A battery is at 20% or less or reports low. Check the battery and confirm the reading after charging or replacement.',
+  stale: 'A room reading has no visible update for six hours. A steady reading can look stale. Check the sensor history and connectivity.',
+  failed: 'The latest completed run on record failed. Open the trace and inspect the last action.',
+  disabled: 'This automation is switched off. It may be intentional. Check the trigger and schedule before enabling it.',
+};
+
 function explain(g: Finding) {
   if (g.power) return 'The appliance reports power off. Some controls are unavailable until it turns on. Check again after powering up.';
-  if (g.issues.some(i => i.kind === 'battery')) return 'A battery is at 20% or less or reports low. Check the battery and confirm the reading after charging or replacement.';
-  if (g.issues.some(i => i.kind === 'stale')) return 'A room reading has no visible update for six hours. A steady reading can look stale. Check the sensor history and connectivity.';
-  if (g.issues.some(i => i.kind === 'failed')) return 'The latest completed run on record failed. Open the trace and inspect the last action.';
-  if (g.issues.some(i => i.kind === 'disabled')) return 'This automation is switched off. It may be intentional. Check the trigger and schedule before enabling it.';
+  for (const [kind, text] of Object.entries(EXPLAINED)) if (g.issues.some((issue) => issue.kind === kind)) return text;
   if (g.issues[0]?.id.startsWith('automation.')) return 'Home Assistant cannot load this automation. Check its configuration and linked devices.';
-  if (g.integration) return 'The media integration is unavailable. Players can disconnect when idle. Check the source app and player connection before troubleshooting power.';
+  if (g.integration) {
+    return 'The media integration is unavailable. Players can disconnect when idle.'
+      + ' Check the source app and player connection before troubleshooting power.';
+  }
   if (g.working) return 'Other entities on this device still report a state. Check the affected controls before restarting the device.';
   return 'Check power and connectivity, then open the entity history to see when reporting stopped.';
 }
@@ -132,19 +140,29 @@ export class HealthCard extends BaseCard<Config, Hass> {
   }
 
   override render() {
-    const compact = !!this.config.path;
+    const { rows, filter, config: { path } } = this;
     const now = Date.now();
-    const count = (k: string) => this.rows.filter(g => k === 'all' || g.category === k).length;
-    const visible = compact ? this.rows.filter(g => !g.power).slice(0,4) :
-      this.rows.filter(g => this.filter === 'all' || this.filter === g.category);
-    const title = compact ? `<header><h2>Home health</h2><small>${count('attention')} need attention</small></header>` :
-      `<header><h2><ha-icon icon="mdi:heart-pulse"></ha-icon>Home health</h2><span>Live status · 7-day history</span></header>
-       <nav>${Object.entries(labels).map(([key,label]) => `<button data-a="filter" data-filter="${key}" aria-pressed="${this.filter === key}">${label} <b>${count(key)}</b></button>`).join('')}</nav>`;
-    const footer = compact ? `<button class="link" data-a="nav" data-path="${esc(this.config.path)}">View all (${this.rows.length}) <ha-icon icon="mdi:arrow-right"></ha-icon></button>` :
-      `<footer>Grouped by device. Tap a row for checks and entity history. Power-off groups are excluded from alerts.
+    const count = (category: string) => rows.filter((g) => category === 'all' || g.category === category).length;
+    if (path) { // the short one, for a dashboard
+      return `<main><article><header><h2>Home health</h2><small>${count('attention')} need attention</small></header>
+        ${this.list(rows.filter((g) => !g.power).slice(0, 4), now)}
+        <button class="link" data-a="nav" data-path="${esc(path)}">View all (${rows.length}) ${haIcon('mdi:arrow-right')}</button></article></main>`;
+    }
+    const tabs = Object.entries(labels).map(([key, label]) =>
+      `<button data-a="filter" data-filter="${key}" aria-pressed="${filter === key}">${label} <b>${count(key)}</b></button>`);
+    const runs = this.failures === null ? 'Automation traces unavailable.'
+      : this.failures ? 'Only the latest retained completed run per automation is checked.' : 'Checking automation traces…';
+    return `<main><article>
+      <header><h2>${haIcon('mdi:heart-pulse')}Home health</h2><span>Live status · 7-day history</span></header>
+      <nav>${tabs.join('')}</nav>
+      ${this.list(rows.filter((g) => filter === 'all' || filter === g.category), now)}
+      <footer>Grouped by device. Tap a row for checks and entity history. Power-off groups are excluded from alerts.
         ${this.history?.err ? 'History unavailable. Times use current states.' : ''}
-        ${this.failures === null ? 'Automation traces unavailable.' : this.failures ? 'Only the latest retained completed run per automation is checked.' : 'Checking automation traces…'}</footer>`;
-    return `<main><article>${title}${visible.map(g => this.row(g,now)).join('') || '<p>No issues in this group.</p>'}${footer}</article></main>`;
+        ${runs}</footer></article></main>`;
+  }
+
+  private list(rows: Finding[], now: number) {
+    return rows.map((g) => this.row(g, now)).join('') || '<p>No issues in this group.</p>';
   }
 
   static override styles = panelCss + `

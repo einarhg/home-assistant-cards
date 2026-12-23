@@ -48,12 +48,15 @@ export function libraryElement() {
 
 function wrap(browser: HTMLElement) {
   const backdrop = document.createElement('div');
-  backdrop.setAttribute(
-    'style',
-    'position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)',
-  );
+  backdrop.setAttribute('style', [
+    'position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center',
+    '-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)',
+  ].join(';'));
   const box = document.createElement('div');
-  box.setAttribute('style', 'position:relative;width:min(100vw,680px);height:min(100%,820px);border-radius:min(22px,3vmin);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)');
+  box.setAttribute('style', [
+    'position:relative;width:min(100vw,680px);height:min(100%,820px);border-radius:min(22px,3vmin);overflow:hidden',
+    'box-shadow:0 20px 60px rgba(0,0,0,.5)',
+  ].join(';'));
   browser.style.setProperty('--u', 'min(1vmin,5.2px)');
   box.appendChild(browser);
   backdrop.appendChild(box);

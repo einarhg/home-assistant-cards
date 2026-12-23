@@ -16,6 +16,7 @@ import { bindHold } from '../../ui/hold.ts';
 import { SectionCard } from '../../ui/base-card.ts';
 import { attrOf, openMoreInfo, stateOf } from '../../core/ha.ts';
 import type { HassServices, HassStates, ServiceData } from '../../core/ha.ts';
+import { haIcon } from '../../ui/icon.ts';
 import { dragLevel } from '../../ui/level-bar.ts';
 import { dragBrightness, sameLightTargets } from '../../devices/light/brightness.ts';
 import { lampState, lampTarget, roomLights } from '../../devices/light/lamps.ts';
@@ -117,7 +118,13 @@ export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
   /** The page with empty parts, and the listeners for sliders, the effect list and holding a tile. */
   _build() {
     const root = this.shadowRoot;
-    root.innerHTML = `<style>${CSS}</style><div class="bg"></div><div class="shade"></div><div class="page"><div class="split${this._over ? ' open' : ''}"><div class="card list" id="s-list"></div><div class="detail"><button class="rb back" data-a="back" aria-label="All rooms"><ha-icon icon="mdi:arrow-left"></ha-icon></button><div id="s-room"></div><div class="card">${everyHtml}</div></div></div></div><div id="s-sheet"></div><div class="toast"></div>`;
+    root.innerHTML = [
+      `<style>${CSS}</style><div class="bg"></div><div class="shade"></div>`,
+      `<div class="page"><div class="split${this._over ? ' open' : ''}"><div class="card list" id="s-list"></div><div class="detail">`,
+      `<button class="rb back" data-a="back" aria-label="All rooms">${haIcon('mdi:arrow-left')}</button>`,
+      `<div id="s-room"></div><div class="card">${everyHtml}</div></div></div></div>`,
+      '<div id="s-sheet"></div><div class="toast"></div>',
+    ].join('');
     this._built = true;
     if (this._wired) return;
     this._wired = true;

@@ -1,5 +1,6 @@
 import { devicesOf } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
+import { haIcon } from '../../ui/icon.ts';
 import { INK, PAPER, SKY, SKY_INK, u } from '../../ui/styles.ts';
 import { cssUrl, esc } from '../../core/text.ts';
 import { ICONS } from './icons.ts';
@@ -25,7 +26,7 @@ export const musicCss = {
  *   shuffle, previous, play/pause, next, music library, then mute and volume (and power).
  * It is a card of its own, the same everywhere: its sizes follow its own width (see playerCss).
  * opts: name    the name after the status (default: the speaker's room, else its HA name)
- *       page    the whole-page layout (add playerPageCss; Living Room music page): big art beside the rest, no card frame,
+ *       page    the whole-page layout (add playerPageCss), as on the room panel: big art beside the rest, no card frame,
  *               sized by the page's --page-u for a small wall panel (375 px high), so buttons and text are big
  *       volume  false: no mute button and volume slider
  *       power   a power button after the volume
@@ -43,18 +44,37 @@ interface PlayerOptions {
   strip?: string;
 }
 
+/** The button for a player with nothing on: it opens the library. */
+export const CHOOSE_MUSIC = `<button class="pl-pick" data-pl="lib">${haIcon('mdi:music-box-multiple')}Choose music</button>`;
+
+/** `volume` in percent, null while the player says none. */
+export const volumeSlider = (volume: number | null) => [
+  `<input class="pl-v" type="range" min="0" max="100" step="1" value="${volume ?? 0}" style="--p:${volume ?? 0}%"`,
+  ` ${volume == null ? 'disabled' : ''} aria-label="Volume">`,
+].join('');
+
+/** How far a track is, and what is left of it. */
+function progressHtml(at: ReturnType<typeof playPosition>) {
+  const done = at ? ((at.position / at.duration) * 100).toFixed(2) : 0;
+  return [
+    `<div class="pl-prog${at ? '' : ' off'}"><div class="pl-bar" data-pl="seek"><i style="width:${done}%"></i></div>`,
+    `<div class="pl-times"><span class="pl-pos">${trackTime(at?.position ?? 0)}</span>`,
+    `<span class="pl-dur">${at ? '-' + trackTime(at.duration - at.position) : ''}</span></div></div>`,
+  ].join('');
+}
+
 export function playerHtml(hass: PlayerHass | undefined, home: Home, id?: string, opts: PlayerOptions = {}) {
   const p = readPlayer(hass, id);
   const name = opts.name ?? devicesOf(home, 'player').find(({ entity }) => entity === id)?.name ?? p.name;
-  const pos = playPosition(hass, id);
-  const pct = pos ? ((pos.position / pos.duration) * 100).toFixed(2) : 0;
-  const vol = p.volume == null ? 0 : p.volume;
   const button = (act: string, icon: keyof typeof ICON_PATHS, label: string, cls = '') =>
     `<button class="${cls}" data-pl="${act}" aria-label="${label}">${ICONS[icon]}</button>`;
-  const art = p.art && ` style="background-image:${esc(cssUrl(p.art))}"`;
+  const cover = (attrs: string) => {
+    const art = p.art && ` style="background-image:${esc(cssUrl(p.art))}"`;
+    return `<button class="pl-art${p.art ? ' pic' : ''}" ${attrs}${art}>${haIcon('mdi:music')}</button>`;
+  };
   if (opts.strip) {
     return [
-      `<div class="pl strip" data-ent="${esc(id)}"><button class="pl-art${p.art ? ' pic' : ''}" ${opts.strip} aria-label="Open the player"${art}><ha-icon icon="mdi:music"></ha-icon></button>`,
+      `<div class="pl strip" data-ent="${esc(id)}">${cover(`${opts.strip} aria-label="Open the player"`)}`,
       `<div class="pl-tt" ${opts.strip}><div class="pl-t">${esc(p.title)}</div><div class="pl-s">${esc(p.subtitle) || '&nbsp;'}</div></div>`,
       button('pp', p.playing ? 'pause' : 'play', 'Play or pause', 'pl-pp'),
       '</div>',
@@ -62,12 +82,10 @@ export function playerHtml(hass: PlayerHass | undefined, home: Home, id?: string
   }
   return [
     `<div class="pl${opts.page ? ' page' : ''}" data-ent="${esc(id)}"><div class="pl-in">`,
-    `<div class="pl-top"><button class="pl-art${p.art ? ' pic' : ''}" data-pl="lib" aria-label="Music library"${art}><ha-icon icon="mdi:music"></ha-icon></button>`,
-    `<div class="pl-tt" data-pl="info"><div class="pl-k">${p.playing ? `<span class="eq">${eqBars()}</span>` : ''}<span>${esc(p.status)}${name ? ` · ${esc(name)}` : ''}</span></div>`,
+    `<div class="pl-top">${cover('data-pl="lib" aria-label="Music library"')}<div class="pl-tt" data-pl="info">`,
+    `<div class="pl-k">${p.playing ? `<span class="eq">${eqBars()}</span>` : ''}<span>${esc(p.status)}${name ? ` · ${esc(name)}` : ''}</span></div>`,
     `<div class="pl-t">${esc(p.title)}</div><div class="pl-s">${esc(p.subtitle) || '&nbsp;'}</div></div></div>`,
-    p.idle
-      ? '<button class="pl-pick" data-pl="lib"><ha-icon icon="mdi:music-box-multiple"></ha-icon>Choose music</button>'
-      : `<div class="pl-prog${pos ? '' : ' off'}"><div class="pl-bar" data-pl="seek"><i style="width:${pct}%"></i></div><div class="pl-times"><span class="pl-pos">${trackTime(pos ? pos.position : 0)}</span><span class="pl-dur">${pos ? '-' + trackTime(pos.duration - pos.position) : ''}</span></div></div>`,
+    p.idle ? CHOOSE_MUSIC : progressHtml(playPosition(hass, id)),
     '<div class="pl-ctl">',
     button('shuf', 'shuffle', 'Shuffle', p.shuffle ? 'pl-sh on' : 'pl-sh'),
     button('prev', 'prev', 'Previous'),
@@ -76,7 +94,10 @@ export function playerHtml(hass: PlayerHass | undefined, home: Home, id?: string
     p.stoppable ? button('stop', 'stop', 'Stop playback') : '',
     button('lib', 'library', 'Music library'),
     '</div>',
-    opts.volume === false ? '' : `<div class="pl-vol">${button('mute', p.muted ? 'muted' : 'sound', 'Mute')}<input class="pl-v" type="range" min="0" max="100" step="1" value="${vol}" style="--p:${vol}%" ${p.volume == null ? 'disabled' : ''} aria-label="Volume">${opts.power ? button('power', 'power', 'Power') : ''}</div>`,
+    opts.volume === false ? '' : [
+      `<div class="pl-vol">${button('mute', p.muted ? 'muted' : 'sound', 'Mute')}${volumeSlider(p.volume)}`,
+      `${opts.power ? button('power', 'power', 'Power') : ''}</div>`,
+    ].join(''),
     opts.extra ? `<div class="pl-x">${opts.extra}</div>` : '',
     '</div></div>',
   ].join('');

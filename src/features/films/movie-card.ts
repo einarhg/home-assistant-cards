@@ -5,6 +5,7 @@ import { clamp } from '../../core/num.ts';
 import { filmModule, filmOn, filmSetup } from '../../devices/player/film.ts';
 import type { Films } from '../../home/home.ts';
 import { controlFilm, filmCss, filmHtml, tickFilm } from './player.ts';
+import { haIcon } from '../../ui/icon.ts';
 import { dragLevel, levelBarHtml, levelBarRowCss } from '../../ui/level-bar.ts';
 import { esc } from '../../core/text.ts';
 import { panelCss } from '../../ui/panel.ts';
@@ -204,46 +205,75 @@ export class Movie extends BaseCard<object> {
     return clamp(Math.round(total / ids.length / 2.55), 0, 100);
   }
   override render() {
-    const { films, setup } = this;
+    const { films } = this;
     if (!films) return '<main><article>This home has no settings for films</article></main>';
-    const groups = films.lamps;
-    if (this.draft) {
-      const values = this.draft[this.tab];
-      return `<main><article><header><h2>Preset brightness</h2><span>0% turns a light off</span></header>
-        <nav class="pair">${(['film','intermission'] as const).map(k =>
-          `<button data-a="${k}" aria-pressed="${this.tab === k}">${presets[k][0]}</button>`).join('')}</nav>
-        <fieldset ${this.pending ? 'inert' : ''}>${groups.map(({ id, name, icon = 'mdi:lightbulb' }) => levelBarHtml({
-          name, icon, level: values[id]!, on: values[id]! > 0, value: percent(values[id]!),
-          attrs: `data-group="${id}" tabindex="0" aria-valuemin="0" aria-valuemax="100"`,
-        })).join('')}</fieldset>
-        <nav class="pair"><button data-a="cancel">Cancel</button><button class="primary" data-a="save" ${this.pending ? 'disabled' : ''}>${this.pending ? 'Saving…' : 'Save both'}</button></nav>
-        <footer role="status">${this.message || 'Saving updates both presets without changing the lights.'}</footer></article></main>`;
-    }
-    const levels = groups.map((group) => this.level(group));
-    const vars = groups.map(({ id }, i) => {
-      const f = (levels[i] ?? 0) / 100;
-      return `--${id}glow:${Math.sqrt(f)};--${id}lit:${Math.min(1, Math.sqrt(f * 2))}`;
-    }).join(';');
-    const script = stateOf(this.hass, this.films.script);
-    const status = !['on','off'].includes(script) ? 'Lighting script unavailable' : this.busy ? 'Changing lights…' :
-      !this.ready ? 'A light is unavailable' : this.saved ? 'Original lighting saved' :
-      this.home.rooms.find(({ id }) => id === films.room)?.name ?? '';
-    const playback = filmHtml(this.hass, setup, this.playerId);
-    const mode = this.saved ? stateOf(this.hass, films.mode).split(' · ')[0] : 'Inactive';
-    const picture = films.artwork ? `<div class="scene" style="${vars}">${films.artwork}</div>` : `<div class="bars">${groups.map(({ name, icon = 'mdi:lightbulb' }, i) =>
-      `<span><ha-icon icon="${esc(icon)}"></ha-icon>${esc(name)}<i style="--p:${levels[i] ?? 0}%"></i></span>`).join('')}</div>`;
-    return `<main><article>
-      <header><h2><ha-icon icon="mdi:movie-open-outline"></ha-icon>${esc(films.name ?? 'Movie night')}</h2><span role="status">${films.mode && this.ready && !this.busy ? esc(mode) : esc(status)}</span></header>
-      ${playback || picture}
-      ${films.mode ? `<button class="follow" data-a="toggle" role="switch" aria-checked="${this.following}" ${!this.saved || this.busy ? 'disabled' : ''}>Follow ${esc(filmModule(setup).name)} <ha-icon icon="mdi:toggle-switch${this.following ? '' : '-off-outline'}"></ha-icon></button>` : ''}
-      <div class="levels">${groups.map(({ name }, i) => `<span>${esc(name)} <b>${levels[i] == null ? '—' : levels[i]+'%'}</b></span>`).join('')}</div>
-      <nav>${Object.entries(presets).map(([key,[title,icon]]) =>
-        `<button data-a="${key}" class="${key === 'film' ? 'primary' : ''}" ${this.busy || !this.ready || (key === 'restore' && !this.saved) ? 'disabled' : ''}>
-        <ha-icon icon="mdi:${icon}"></ha-icon>${title}</button>`).join('')}</nav>
-      ${films.levels ? '<button class="edit" data-a="edit"><ha-icon icon="mdi:tune"></ha-icon>Edit presets</button>' : ''}
-      <footer>${this.saved ? 'Restore brings back the original lighting. Restarting Home Assistant or reloading scenes clears this snapshot.' : `Film also turns on Follow ${esc(filmModule(setup).name)}. Intermission keeps the lights up until you choose Film or Restore.`}</footer>
-    </article></main>`;
+    return `<main><article>${this.draft ? this.editor(films.lamps, this.draft[this.tab]) : this.menu(films)}</article></main>`;
   }
+
+  /** The two presets, a bar for each group of lamps. */
+  private editor(groups: readonly Group[], values: Record<string, number>) {
+    const tabs = (['film', 'intermission'] as const).map((key) => `<button data-a="${key}" aria-pressed="${this.tab === key}">${presets[key][0]}</button>`);
+    const bars = groups.map(({ id, name, icon = 'mdi:lightbulb' }) => levelBarHtml({
+      name, icon, level: values[id]!, on: values[id]! > 0, value: percent(values[id]!),
+      attrs: `data-group="${id}" tabindex="0" aria-valuemin="0" aria-valuemax="100"`,
+    }));
+    const [save, busy] = this.pending ? ['Saving…', 'disabled'] : ['Save both', ''];
+    return `<header><h2>Preset brightness</h2><span>0% turns a light off</span></header>
+      <nav class="pair">${tabs.join('')}</nav>
+      <fieldset ${this.pending ? 'inert' : ''}>${bars.join('')}</fieldset>
+      <nav class="pair"><button data-a="cancel">Cancel</button><button class="primary" data-a="save" ${busy}>${save}</button></nav>
+      <footer role="status">${this.message || 'Saving updates both presets without changing the lights.'}</footer>`;
+  }
+
+  /** What stands in the way, or what is going on. */
+  private status(films: Films) {
+    if (films.mode && this.ready && !this.busy) return this.saved ? stateOf(this.hass, films.mode).split(' · ')[0]! : 'Inactive';
+    if (!['on', 'off'].includes(stateOf(this.hass, films.script))) return 'Lighting script unavailable';
+    if (this.busy) return 'Changing lights…';
+    if (!this.ready) return 'A light is unavailable';
+    return this.saved ? 'Original lighting saved' : this.home.rooms.find(({ id }) => id === films.room)?.name ?? '';
+  }
+
+  /** The home's drawing of the room, its lamps glowing as they do, or a bar for each group. */
+  private picture({ artwork, lamps }: Films, levels: (number | null)[]) {
+    if (!artwork) {
+      const bars = lamps.map(({ name, icon = 'mdi:lightbulb' }, i) =>
+        `<span>${haIcon(icon)}${esc(name)}<i style="--p:${levels[i] ?? 0}%"></i></span>`);
+      return `<div class="bars">${bars.join('')}</div>`;
+    }
+    const vars = lamps.map(({ id }, i) => {
+      const part = (levels[i] ?? 0) / 100;
+      return `--${id}glow:${Math.sqrt(part)};--${id}lit:${Math.min(1, Math.sqrt(part * 2))}`;
+    });
+    return `<div class="scene" style="${vars.join(';')}">${artwork}</div>`;
+  }
+
+  /** The film or the room, the lamps' levels, and what to do with them. */
+  private menu(films: Films) {
+    const { setup, saved, busy } = this;
+    const levels = films.lamps.map((group) => this.level(group));
+    const source = esc(filmModule(setup).name);
+    const follow = [
+      `<button class="follow" data-a="toggle" role="switch" aria-checked="${this.following}" ${!saved || busy ? 'disabled' : ''}>`,
+      `Follow ${source} ${haIcon(`mdi:toggle-switch${this.following ? '' : '-off-outline'}`)}</button>`,
+    ].join('');
+    const buttons = Object.entries(presets).map(([key, [title, icon]]) => [
+      `<button data-a="${key}" class="${key === 'film' ? 'primary' : ''}" ${busy || !this.ready || (key === 'restore' && !saved) ? 'disabled' : ''}>`,
+      `${haIcon(`mdi:${icon}`)}${title}</button>`,
+    ].join(''));
+    const note = saved ? 'Restore brings back the original lighting. Restarting Home Assistant or reloading scenes clears this snapshot.'
+      : `Film also turns on Follow ${source}. Intermission keeps the lights up until you choose Film or Restore.`;
+    return `<header>
+        <h2>${haIcon('mdi:movie-open-outline')}${esc(films.name ?? 'Movie night')}</h2><span role="status">${esc(this.status(films))}</span>
+      </header>
+      ${filmHtml(this.hass, setup, this.playerId) || this.picture(films, levels)}
+      ${films.mode ? follow : ''}
+      <div class="levels">${films.lamps.map(({ name }, i) => `<span>${esc(name)} <b>${levels[i] == null ? '—' : `${levels[i]}%`}</b></span>`).join('')}</div>
+      <nav>${buttons.join('')}</nav>
+      ${films.levels ? `<button class="edit" data-a="edit">${haIcon('mdi:tune')}Edit presets</button>` : ''}
+      <footer>${note}</footer>`;
+  }
+
   static override styles = panelCss + levelBarRowCss + `
     ${filmCss}
     .bars{display:grid;gap:10px;margin-top:18px}

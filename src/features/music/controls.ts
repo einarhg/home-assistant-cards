@@ -4,6 +4,9 @@ import { clamp } from '../../core/num.ts';
 import { canStop, playPosition, rememberSeek, trackTime } from '../../devices/player/player.ts';
 
 type Call = (domain: string, service: string, data: ServiceData) => unknown;
+/** What a tap on Repeat asks for, by how it is now. */
+const NEXT_REPEAT: Record<string, string> = { off: 'all', all: 'one', one: 'off' };
+
 interface PlayerContext {
   hass?: HassStates | undefined;
   call: Call;
@@ -52,7 +55,7 @@ export function bindPlayer(root: ShadowRoot | HTMLElement, ctx: () => PlayerCont
     else if (act === 'prev') media('media_previous_track');
     else if (act === 'next') media('media_next_track');
     else if (act === 'shuf') media('shuffle_set', { shuffle: !attrOf(hass, id, 'shuffle') });
-    else if (act === 'rep') media('repeat_set', { repeat: ({ off: 'all', all: 'one' } as Record<string, string>)[String(attrOf(hass, id, 'repeat') || 'off')] ?? 'off' });
+    else if (act === 'rep') media('repeat_set', { repeat: NEXT_REPEAT[String(attrOf(hass, id, 'repeat') || 'off')] ?? 'off' });
     else if (act === 'mute') toggleMute(call, hass, id);
     else if (act === 'power') media(stateOf(hass, id) === 'off' ? 'turn_on' : 'turn_off');
     else if (act === 'info') openMoreInfo(card, id);

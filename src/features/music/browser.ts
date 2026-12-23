@@ -7,8 +7,7 @@
 // played or added last. `shelf` then lays everything in one row to swipe.
 
 import { bindPressFeedback } from '../../ui/press.ts';
-import { barHtml, itemsHtml, thumbHtml } from './browser-view.ts';
-import { ICONS } from './icons.ts';
+import { barHtml, itemsHtml, openedHtml, searchHtml, topHtml } from './browser-view.ts';
 import { esc } from '../../core/text.ts';
 import { fields, pictureUrl } from '../../core/ha.ts';
 import type { Folder, LibraryHass, MediaItem, PlayerModule } from '../../devices/player/types.ts';
@@ -215,8 +214,8 @@ class MusicLibrary extends HTMLElement {
     const { _hass: hass, library } = this;
     if (!hass?.callService || !library || !item) return;
     const mode = this._mode;
-    const before = shuffle == null ? Promise.resolve() : Promise.resolve(hass.callService('media_player', 'shuffle_set', { entity_id: this.entity, shuffle: !!shuffle })).catch(() => {});
-    before
+    const order = shuffle == null ? undefined : hass.callService('media_player', 'shuffle_set', { entity_id: this.entity, shuffle });
+    Promise.resolve(order).catch(() => {})
       .then(() => hass.callService?.(...library.play(this.entity, item, mode === 'add')))
       .then(() => {
         this._toast((mode === 'add' ? 'Added to queue: ' : 'Playing ') + item.title);
@@ -303,15 +302,14 @@ class MusicLibrary extends HTMLElement {
 
   /** The frame: top bar, tabs, search box; the list is filled by _drawList. */
   _draw() {
-    const stack = this._stack;
-    const searching = this._tab === 'search' && !stack.length;
-    const title = stack.length ? stack[stack.length - 1]!.title : 'Music library';
-    const tabs = this._tabs.map((t) => `<button class="tab ${t.id === this._tab ? 'on' : ''}" data-a="tab" data-t="${t.id}"><ha-icon icon="${t.icon}"></ha-icon>${t.name}</button>`).join('');
-    const search = searching
-      ? `<div class="sbar"><ha-icon icon="mdi:magnify"></ha-icon><input id="q" type="text" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="Search songs, artists, playlists" value="${esc(this._q)}"/><button data-a="clear" aria-label="Clear"><ha-icon icon="mdi:close-circle"></ha-icon></button></div>`
-      : '';
-    this.shadowRoot.innerHTML = this._embedded ? `<style>${CSS}${EMBEDDED_CSS}</style><div class="wrap"><div class="bar">${barHtml({ tabs: this._pageTabs(), tab: this._tab, open: stack[stack.length - 1], search, adding: this._mode === 'add' })}</div><div class="list"></div><div class="toast"></div></div>`
-      : `<style>${CSS}</style><div class="wrap"><div class="top"><button class="ib" data-a="${stack.length ? 'back' : 'close'}" aria-label="${stack.length ? 'Back' : 'Close'}"><ha-icon icon="${stack.length ? 'mdi:arrow-left' : 'mdi:close'}"></ha-icon></button><div class="ttl">${esc(title)}</div><div class="seg"><button data-a="mode" data-m="replace" class="${this._mode === 'replace' ? 'on' : ''}">Play now</button><button data-a="mode" data-m="add" class="${this._mode === 'add' ? 'on' : ''}">Add to queue</button></div></div><div class="tabs">${tabs}</div>${search}<div class="dh"></div><div class="list"></div><div class="toast"></div></div>`;
+    const open = this._stack[this._stack.length - 1];
+    const search = this._tab === 'search' && !open ? searchHtml(this._q) : '';
+    const adding = this._mode === 'add';
+    const frame = this._embedded
+      ? `<div class="bar">${barHtml({ tabs: this._pageTabs(), tab: this._tab, open, search, adding })}</div>`
+      : topHtml({ tabs: this._tabs, tab: this._tab, open, search, adding });
+    const css = this._embedded ? CSS + EMBEDDED_CSS : CSS;
+    this.shadowRoot.innerHTML = `<style>${css}</style><div class="wrap">${frame}<div class="list"></div><div class="toast"></div></div>`;
     const input = this.shadowRoot.querySelector<HTMLInputElement>('#q');
     if (input) {
       // keys typed here must not reach HA's own shortcuts
@@ -356,10 +354,7 @@ class MusicLibrary extends HTMLElement {
     if (head) {
       const node = stack.length ? stack[stack.length - 1] : null;
       const item = node && node.item;
-      head.innerHTML =
-        item && item.can_play
-          ? `<div class="dhead">${thumbHtml(item, this._view)}<div class="dn">${esc(item.title)}</div><button class="pbtn" data-a="playall">${ICONS.play}Play</button><button class="pbtn alt" data-a="shuffle">${ICONS.shuffle}Shuffle</button></div>`
-          : '';
+      head.innerHTML = item && item.can_play ? openedHtml(item, this._view) : '';
     }
     let html;
     if (this._loading) html = '<div class="spin"></div>';

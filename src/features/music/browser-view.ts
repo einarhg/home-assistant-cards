@@ -1,6 +1,7 @@
 // The music library's items and bar as HTML: tiles, track rows and groups.
 
 import { esc } from '../../core/text.ts';
+import { haIcon } from '../../ui/icon.ts';
 import type { Folder, MediaItem } from '../../devices/player/types.ts';
 import { ICONS } from './icons.ts';
 
@@ -44,25 +45,37 @@ export interface ItemView { embedded: boolean; url(value?: string | null): strin
 
 export function thumbHtml(item: MediaItem, { url }: Pick<ItemView, 'url'>) {
   const src = url(item.thumbnail);
-  return `<div class="th"><ha-icon icon="${CLASS_ICONS[item.media_class ?? ''] || 'mdi:music'}"></ha-icon>${src ? `<img loading="lazy" src="${esc(src)}" alt=""/>` : ''}</div>`;
+  const picture = src ? `<img loading="lazy" src="${esc(src)}" alt=""/>` : '';
+  return `<div class="th">${haIcon(CLASS_ICONS[item.media_class ?? ''] || 'mdi:music')}${picture}</div>`;
 }
 
 function tileHtml(item: MediaItem, i: number, view: ItemView) {
   const act = tapOf(item);
   const tracks = act === 'play' && item.can_expand && ['playlist', 'album', 'podcast'].includes(item.media_class ?? '');
   const round = item.media_class === 'artist' ? 'round' : '';
+  const tile = (text: string) =>
+    `<div class="tile ${round}" data-a="${act}" data-i="${i}" role="button">${thumbHtml(item, view)}${text}</div>`;
   if (view.embedded) {
     const [title, artist] = item.media_class === 'album' ? names(item.title) : [item.title, ''];
-    return `<div class="tile ${round}" data-a="${act}" data-i="${i}" role="button">${thumbHtml(item, view)}<div class="tt"${tracks ? ` data-a="open" data-i="${i}" role="button" title="Show the songs"` : ''}><div class="tname">${esc(title)}${tracks ? '<ha-icon icon="mdi:chevron-right"></ha-icon>' : ''}</div>${artist ? `<div class="tby">${esc(artist)}</div>` : ''}</div></div>`;
+    return tile([
+      `<div class="tt"${tracks ? ` data-a="open" data-i="${i}" role="button" title="Show the songs"` : ''}>`,
+      `<div class="tname">${esc(title)}${tracks ? haIcon('mdi:chevron-right') : ''}</div>`,
+      artist ? `<div class="tby">${esc(artist)}</div>` : '', '</div>',
+    ].join(''));
   }
-  return `<div class="tile ${round}" data-a="${act}" data-i="${i}" role="button">${thumbHtml(item, view)}<div class="tname">${esc(item.title)}</div>${tracks ? `<button class="more" data-a="open" data-i="${i}" aria-label="Show tracks"><ha-icon icon="mdi:format-list-bulleted"></ha-icon></button>` : ''}</div>`;
+  const more = `<button class="more" data-a="open" data-i="${i}" aria-label="Show tracks">${haIcon('mdi:format-list-bulleted')}</button>`;
+  return tile(`<div class="tname">${esc(item.title)}</div>${tracks ? more : ''}`);
 }
 
 /** A track; "Artist - Title" shows as the title with the artist below. */
 function rowHtml(item: MediaItem, i: number, view: ItemView) {
   const act = tapOf(item);
   const [title, artist] = names(item.title);
-  return `<div class="row" data-a="${act}" data-i="${i}" role="button">${thumbHtml(item, view)}<div class="rt"><b>${esc(title)}</b>${artist ? `<span>${esc(artist)}</span>` : ''}</div><ha-icon icon="${act === 'open' ? 'mdi:chevron-right' : 'mdi:play-circle-outline'}"></ha-icon></div>`;
+  return [
+    `<div class="row" data-a="${act}" data-i="${i}" role="button">${thumbHtml(item, view)}`,
+    `<div class="rt"><b>${esc(title)}</b>${artist ? `<span>${esc(artist)}</span>` : ''}</div>`,
+    haIcon(act === 'open' ? 'mdi:chevron-right' : 'mdi:play-circle-outline'), '</div>',
+  ].join('');
 }
 
 /** Items grouped by kind (tracks as rows, the rest as tiles), up to `limit`, or all in one `grid`. `shown`: by data-i. */
@@ -86,9 +99,21 @@ export function itemsHtml(items: MediaItem[], { limit, grid, ...view }: ItemView
   return { html, shown };
 }
 
+interface Bar {
+  tabs: readonly (Folder & { name: string })[];
+  tab: string;
+  /** The album, artist or playlist that is open. */
+  open?: { title: string; item?: MediaItem } | undefined;
+  /** The search box, while searching. */
+  search: string;
+  /** What is tapped goes to the queue. */
+  adding: boolean;
+}
+
 /** The bar when embedded: the tabs and search, the search box, or what is open with its buttons. */
-export function barHtml(x: { tabs: readonly (Folder & { name: string })[]; tab: string; open?: { title: string; item?: MediaItem } | undefined; search: string; adding: boolean }) {
-  const button = (a: string, label: string, icon: string, attrs = '') => `<button data-a="${a}" aria-label="${label}" title="${label}"${attrs}>${icon.startsWith('mdi:') ? `<ha-icon icon="${icon}"></ha-icon>` : icon}</button>`;
+export function barHtml(x: Bar) {
+  const button = (a: string, label: string, icon: string, attrs = '') =>
+    `<button data-a="${a}" aria-label="${label}" title="${label}"${attrs}>${icon.startsWith('mdi:') ? haIcon(icon) : icon}</button>`;
   const queue = button('queue', 'Add to queue', 'mdi:playlist-plus', ` aria-pressed="${x.adding}"`);
   if (x.open) {
     const { item, title } = x.open;
@@ -99,3 +124,31 @@ export function barHtml(x: { tabs: readonly (Folder & { name: string })[]; tab: 
   return `<nav>${x.tabs.map((t) => `<button data-a="tab" data-t="${t.id}" aria-pressed="${t.id === x.tab}">${t.name}</button>`).join('')}</nav>`
     + button('tab', 'Search', 'mdi:magnify', ' data-t="search"');
 }
+
+/** The search box with what is in it. */
+export const searchHtml = (query: string) => [
+  `<div class="sbar">${haIcon('mdi:magnify')}<input id="q" type="text" autocomplete="off" autocorrect="off" spellcheck="false"`,
+  ` enterkeyhint="search" placeholder="Search songs, artists, playlists" value="${esc(query)}"/>`,
+  `<button data-a="clear" aria-label="Clear">${haIcon('mdi:close-circle')}</button></div>`,
+].join('');
+
+/** The top of the library as a window of its own: back or close, its title, play or queue, the tabs. */
+export function topHtml({ tabs, tab, open, search, adding }: Omit<Bar, 'tabs'> & { tabs: readonly (Folder & { name: string; icon?: string })[] }) {
+  const [action, label, icon] = open ? ['back', 'Back', 'mdi:arrow-left'] : ['close', 'Close', 'mdi:close'];
+  const mode = (id: string, on: boolean, name: string) => `<button data-a="mode" data-m="${id}" class="${on ? 'on' : ''}">${name}</button>`;
+  const buttons = tabs.map(({ id, name, icon: symbol }) =>
+    `<button class="tab ${id === tab ? 'on' : ''}" data-a="tab" data-t="${id}">${haIcon(symbol)}${name}</button>`);
+  return [
+    `<div class="top"><button class="ib" data-a="${action}" aria-label="${label}">${haIcon(icon)}</button>`,
+    `<div class="ttl">${esc(open?.title ?? 'Music library')}</div>`,
+    `<div class="seg">${mode('replace', !adding, 'Play now')}${mode('add', adding, 'Add to queue')}</div></div>`,
+    `<div class="tabs">${buttons.join('')}</div>${search}<div class="dh"></div>`,
+  ].join('');
+}
+
+/** The head of an open album or playlist: its cover and name, and buttons to play all of it. */
+export const openedHtml = (item: MediaItem, view: ItemView) => [
+  `<div class="dhead">${thumbHtml(item, view)}<div class="dn">${esc(item.title)}</div>`,
+  `<button class="pbtn" data-a="playall">${ICONS.play}Play</button>`,
+  `<button class="pbtn alt" data-a="shuffle">${ICONS.shuffle}Shuffle</button></div>`,
+].join('');

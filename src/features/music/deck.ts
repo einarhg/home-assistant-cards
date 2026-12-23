@@ -2,10 +2,12 @@
 // music plays. Only the parts that changed are drawn again, so the record keeps its place through updates.
 // Its buttons are the shared player's (bindPlayer, tickPlayers). CSS: deckCss, after playerCss.
 
+import { haIcon } from '../../ui/icon.ts';
 import { SKY } from '../../ui/styles.ts';
 import { cssUrl, esc } from '../../core/text.ts';
 import { ICONS } from './icons.ts';
 import type { ICON_PATHS } from './icons.ts';
+import { CHOOSE_MUSIC, volumeSlider } from './player.ts';
 import { readPlayer } from '../../devices/player/player.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 
@@ -19,8 +21,11 @@ export class Deck {
 
   constructor() {
     this.element.className = 'pl deck';
-    this.element.innerHTML = '<div class="dk-art"><i class="dk-back"></i><i class="dk-disc"><i></i></i><i class="dk-sleeve"><ha-icon icon="mdi:music"></ha-icon></i></div>'
-      + '<div class="dk-title" data-pl="info"></div><div class="dk-prog"></div><div class="dk-ctl"></div><div class="dk-vol"></div><div class="dk-more"></div>';
+    this.element.innerHTML = [
+      `<div class="dk-art"><i class="dk-back"></i><i class="dk-disc"><i></i></i><i class="dk-sleeve">${haIcon('mdi:music')}</i></div>`,
+      '<div class="dk-title" data-pl="info"></div><div class="dk-prog"></div><div class="dk-ctl"></div>',
+      '<div class="dk-vol"></div><div class="dk-more"></div>',
+    ].join('');
   }
 
   private put(part: string, html: string) {
@@ -40,7 +45,7 @@ export class Deck {
     const url = p.art && cssUrl(p.art);
     if (art.style.getPropertyValue('--art') !== url) art.style.setProperty('--art', url); // '' takes it off
     this.put('title', `<div class="pl-t">${esc(p.title)}</div><div class="pl-s">${esc(p.subtitle) || '&nbsp;'}</div>`);
-    this.put('prog', p.idle && !library ? '<button class="pl-pick" data-pl="lib"><ha-icon icon="mdi:music-box-multiple"></ha-icon>Choose music</button>' : PROGRESS);
+    this.put('prog', p.idle && !library ? CHOOSE_MUSIC : PROGRESS);
     this.put('ctl', [
       button('shuf', 'shuffle', 'Shuffle', p.shuffle),
       button('prev', 'prev', 'Previous'),
@@ -48,8 +53,10 @@ export class Deck {
       button('next', 'next', 'Next'),
       p.repeat ? button('rep', p.repeat === 'one' ? 'repeatOne' : 'repeat', p.repeat === 'one' ? 'Repeat this song' : 'Repeat', p.repeat !== 'off') : '',
     ].join(''));
-    const volume = p.volume ?? 0;
-    this.put('vol', `${button('mute', p.muted ? 'muted' : 'sound', 'Mute', p.muted)}<input class="pl-v" type="range" min="0" max="100" step="1" value="${volume}" style="--p:${volume}%" ${p.volume == null ? 'disabled' : ''} aria-label="Volume"><b class="pl-n">${p.volume == null ? '' : `${volume}%`}</b>`);
+    this.put('vol', [
+      button('mute', p.muted ? 'muted' : 'sound', 'Mute', p.muted), volumeSlider(p.volume),
+      `<b class="pl-n">${p.volume == null ? '' : `${p.volume}%`}</b>`,
+    ].join(''));
     this.put('more', more);
   }
 }
