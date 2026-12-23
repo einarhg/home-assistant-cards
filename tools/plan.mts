@@ -8,6 +8,7 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
+import type { Page } from 'playwright';
 import { folderOf, loadHome, readSettings, selected } from '../config/load.mts';
 import type { Settings } from '../config/load.mts';
 import { checkPlan } from '../src/features/floorplan/check.ts';
@@ -85,6 +86,14 @@ function drawingOf({ floor, rooms }: FloorCheck, home: Home, picture?: Picture &
 </svg>`;
 }
 
+/** The map as an address in the drawing. The browser goes by its bytes, whatever the file is called, and leaves out what it can't draw. */
+export async function pictureData(page: Pick<Page, 'evaluate'>, folder: string, file: string) {
+  const data = `data:image/png;base64,${readFileSync(folder + file, 'base64')}`;
+  const drawn = await page.evaluate((src) => Object.assign(new Image(), { src }).decode().then(() => true, () => false), data);
+  if (!drawn) throw new Error(`${file} can't be drawn under the plan. Save it as a PNG, JPEG or WebP, and measure in that one`);
+  return data;
+}
+
 async function preview(name: string, checks: FloorCheck[], home: Home) {
   const folder = folderOf(name);
   const file = folder + 'pictures.json';
@@ -95,9 +104,8 @@ async function preview(name: string, checks: FloorCheck[], home: Home) {
     await Promise.all(checks.map(async (check) => {
       const { floor } = check;
       const p = pictures[floor.id];
-      const type = /\.jpe?g$/i.test(p?.file ?? '') ? 'jpeg' : 'png';
-      const svg = drawingOf(check, home, p && { ...p, data: `data:image/${type};base64,${readFileSync(folder + p.file, 'base64')}` });
       const page = await browser.newPage({ viewport: { width: Math.ceil(floor.view.w), height: Math.ceil(floor.view.h) } });
+      const svg = drawingOf(check, home, p && { ...p, data: await pictureData(page, folder, p.file) });
       await page.setContent(`<body style="margin:0">${svg}</body>`);
       await page.waitForFunction(() => [...document.querySelectorAll('image')].length === 0 || document.readyState === 'complete');
       writeFileSync(`${folder}preview/${floor.id}.png`, await page.screenshot());

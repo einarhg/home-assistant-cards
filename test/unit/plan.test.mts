@@ -1,12 +1,16 @@
 // Floor plans: walls with their openings cut out, doors that turn, what the checker finds, and lining up a robot's map.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { chromium } from 'playwright';
 import { loadHome, readSettings } from '../../config/load.mts';
 import type { Settings } from '../../config/load.mts';
 import { areaOf, checkPlan } from '../../src/features/floorplan/check.ts';
 import { readHome } from '../../src/home/home.ts';
 import { cut, door, geometry } from '../../src/home/plan.ts';
-import { fitMatrix } from '../../tools/plan.mts';
+import { fitMatrix, pictureData } from '../../tools/plan.mts';
 
 test('openings are cut out of a wall at any angle, and a wall that is whole stays whole', () => {
   assert.deepEqual(cut([[[0, 0], [100, 0], [100, 80]]], [[[20, 0], [40, 0]]]), [[[0, 0], [20, 0]], [[40, 0], [100, 0], [100, 80]]]);
@@ -45,6 +49,25 @@ test('rooms are as big as on the map, and mistakes in a drawing are named with a
   assert.match(problems[0]!, /^loft and nook overlap by 2\.\d m², at \[\d+, \d+\]$/);
   assert.match(problems[1]!, /^\d\.\d m² inside the walls belongs to no room, at \[5\d\d, \d+\]$/);
   assert.deepEqual(problems.slice(2), ['door lost is on no wall, at [300, 200]', 'door wide is 2.35 m wide', 'the label is outside loft, at [600, 100]', 'there is no symbol "piano"']);
+});
+
+test('a map that can’t be drawn is refused, not left out, and its name says nothing', async () => {
+  const folder = mkdtempSync(join(tmpdir(), 'plan-')) + '/';
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 40, height: 30 } });
+    writeFileSync(folder + 'photo.png', await page.screenshot({ type: 'jpeg' }));
+    assert.match(await pictureData(page, folder, 'photo.png'), /^data:image\/png;base64,/);
+    writeFileSync(folder + 'map.svg', '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30"><path d="M0 0h40"/></svg>');
+    writeFileSync(folder + 'map.pdf', '%PDF-1.7');
+    writeFileSync(folder + 'renamed.png', '%PDF-1.7');
+    for (const file of ['map.svg', 'map.pdf', 'renamed.png']) {
+      await assert.rejects(pictureData(page, folder, file), { message: `${file} can't be drawn under the plan. Save it as a PNG, JPEG or WebP, and measure in that one` });
+    }
+  } finally {
+    await browser.close();
+    rmSync(folder, { recursive: true });
+  }
 });
 
 test('three places line up a robot’s map, turned, mirrored and scaled, and a fourth shows a mistake', () => {

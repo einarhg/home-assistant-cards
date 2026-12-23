@@ -14,8 +14,9 @@ To go from the picture to the plan, measure in pixels:
 - x on the plan = (x in the picture − x of the origin) × 85 ÷ `pixels_per_metre`. The same for y.
 - The origin is the pixel that becomes 0, 0: a little left of and above the home.
 
-Write the picture into `pictures.json` beside `settings.json`, with the picture itself in the same folder. `npm run
-plan` then draws the plan over it:
+Write the picture into `pictures.json` beside `settings.json`, with the picture itself in the same folder. It has to be a
+PNG, JPEG or WebP: save a PDF or SVG as one of those first, and measure in that one. `npm run plan` then draws the plan
+over it:
 
 ```json
 { "ground": { "file": "ground.png", "pixels_per_metre": 52, "origin": [96, 74] } }
