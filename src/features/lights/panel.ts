@@ -13,7 +13,7 @@
 // redraws on its own when what it shows changes, and nothing redraws while a slider is dragged.
 
 import { bindHold } from '../../ui/hold.ts';
-import { SectionCard, defineCard } from '../../ui/base-card.ts';
+import { SectionCard } from '../../ui/base-card.ts';
 import { attrOf, openMoreInfo, stateOf } from '../../core/ha.ts';
 import type { HassServices, HassStates, ServiceData } from '../../core/ha.ts';
 import { dragLevel } from '../../ui/level-bar.ts';
@@ -30,7 +30,7 @@ import { everyHtml, listHtml, roomHtml, sheetHtml } from './view.ts';
 type LightsHass = HassStates & HassServices;
 
 /** On a dashboard `room` says which room opens first; else the home's main room. */
-class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
+export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
   _sigs: Record<string, string | null | undefined>;
   _built: boolean;
   _sheet: string | null;
@@ -340,11 +340,3 @@ class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
     put('s-sheet', this._sheet ? sheetHtml(hass, this._sheet) : '');
   }
 }
-
-declare global {
-  interface HTMLElementTagNameMap {
-    'lights-panel-card': LightsPanel;
-  }
-}
-
-defineCard('lights-panel-card', LightsPanel, { name: 'Lights panel', description: 'Lights page in the Living Room panel style' });

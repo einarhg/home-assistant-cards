@@ -1,7 +1,4 @@
 import { createLaundryPanel } from '../../features/laundry/popup.ts';
-import '../../features/cleaning/panel.ts';
-import '../../features/climate/heating-card.ts';
-import '../../features/films/movie-card.ts';
 import type { Appliance } from '../../devices/appliance/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import type { HomeMap } from './card.ts';

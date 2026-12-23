@@ -14,7 +14,7 @@ import { esc } from '../../core/text.ts';
 import { VacuumControl, canDo, moduleOf, readVacuum } from '../../devices/vacuum/index.ts';
 import type { Vacuum, VacuumCommand } from '../../devices/vacuum/index.ts';
 import { devicesOf } from '../../home/home.ts';
-import { BaseCard, defineCard } from '../../ui/base-card.ts';
+import { BaseCard } from '../../ui/base-card.ts';
 import { ConfirmTap } from '../../ui/confirm-tap.ts';
 import { skyPhase } from '../../ui/sky.ts';
 import { styles } from './styles.ts';
@@ -23,7 +23,7 @@ import * as view from './view.ts';
 interface VacuumHass extends HassStates, HassServices, HassPictures {}
 interface Options { vacuum?: string; only?: 'settings' | 'dock' | 'parts' }
 
-class VacuumPanel extends BaseCard<Options, VacuumHass> {
+export class VacuumPanel extends BaseCard<Options, VacuumHass> {
   private pending = new Pending(); // options and switches just picked, until HA confirms them
   private confirm = new ConfirmTap(() => this.redraw()); // Reset on a maintenance part needs two taps
   private control = new VacuumControl(this);
@@ -213,11 +213,3 @@ class VacuumPanel extends BaseCard<Options, VacuumHass> {
     this.zoomed = undefined;
   }
 }
-
-declare global {
-  interface HTMLElementTagNameMap {
-    'vacuum-panel-card': VacuumPanel;
-  }
-}
-
-defineCard('vacuum-panel-card', VacuumPanel, { name: 'Vacuum panel', description: 'A robot vacuum with its map, settings, dock and upkeep' });

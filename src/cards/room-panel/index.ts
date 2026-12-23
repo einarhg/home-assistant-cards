@@ -26,7 +26,6 @@ import { filmModule, filmSetup } from '../../devices/player/film.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 import { VacuumControl } from '../../devices/vacuum/index.ts';
 import { runAction } from '../../features/actions/actions.ts';
-import '../../features/films/movie-card.ts';
 import { controlFilm, filmHtml } from '../../features/films/player.ts';
 import { LibraryHost, bindPlayer, playerHtml, playerSignature, tickPlayers } from '../../features/music/music.ts';
 import { devicesOf, mainPlayer } from '../../home/home.ts';

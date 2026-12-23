@@ -2,7 +2,6 @@
 // (movie-night-card) beside it, which shows the film and its controls while one is on.
 
 import { isMissing } from '../../core/ha.ts';
-import '../../features/films/movie-card.ts';
 import { Deck, libraryElement, libraryOf, readPlayer } from '../../features/music/music.ts';
 import { mainPlayer } from '../../home/home.ts';
 import type { HomeMap } from './card.ts';

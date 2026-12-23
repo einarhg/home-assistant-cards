@@ -1,4 +1,4 @@
-import { BaseCard, defineCard } from '../../ui/base-card.ts';
+import { BaseCard } from '../../ui/base-card.ts';
 import { navigate, openMoreInfo } from '../../core/ha.ts';
 import type { HassRegistry, HassServices, HassStates } from '../../core/ha.ts';
 import { age, failedRuns, findings, week } from './health.ts';
@@ -179,8 +179,3 @@ export class HealthCard extends BaseCard<Config, Hass> {
     }
   `;
 }
-
-declare global {
-  interface HTMLElementTagNameMap { 'home-health-card': HealthCard }
-}
-defineCard('home-health-card', HealthCard, {name:'Home health', description:'Device and automation diagnostics'});

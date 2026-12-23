@@ -1,6 +1,6 @@
 import { ThermostatTargets, readThermostat, targetEnds, targetText } from '../../devices/climate/thermostat.ts';
 import type { Target } from '../../devices/climate/thermostat.ts';
-import { BaseCard, defineCard } from '../../ui/base-card.ts';
+import { BaseCard } from '../../ui/base-card.ts';
 import { numberOf, openMoreInfo } from '../../core/ha.ts';
 import type { HassServices, HassStates } from '../../core/ha.ts';
 import { HistoryRequest } from '../../core/history.ts';
@@ -17,11 +17,6 @@ const hour = 3600000;
 const metrics = { temperature: 'Temperature', valve: 'Valve opening', humidity: 'Humidity' };
 type Metric = keyof typeof metrics;
 type HeatedRoom = Room & { climate: string };
-declare global {
-  interface HTMLElementTagNameMap {
-    'heating-history-card': Heating;
-  }
-}
 type Hass = HassStates & HassServices & HassWebSocket;
 
 // HA records changes, not evenly spaced samples. Weight each reading by time
@@ -67,7 +62,7 @@ const format = (m: Metric, v: number | null | undefined) => (v == null ? '—' :
 /** One rule per line, each only for the card as a page of its own or a tab, not in a popup. */
 const page = (rules: string) => rules.trim().split('\n').map((rule) => `:host(:not([embedded])) ${rule.trim()}`.replace(' {', '{')).join('\n');
 
-class Heating extends BaseCard<object, Hass> {
+export class Heating extends BaseCard<object, Hass> {
   protected override get defaults() { return {}; }
   /** The rooms with a thermostat. */
   private rooms: HeatedRoom[] = [];
@@ -291,5 +286,3 @@ class Heating extends BaseCard<object, Hass> {
     :host([framed]) main{padding:0;background:none}
   `;
 }
-
-defineCard('heating-history-card', Heating, { name: 'Heating by room', description: 'Each room’s temperature, humidity and valve over a day' });

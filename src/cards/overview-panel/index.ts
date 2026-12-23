@@ -18,7 +18,6 @@ import { switchLights } from '../../devices/light/lights.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 import { VacuumControl } from '../../devices/vacuum/index.ts';
 import { dragDial } from '../../features/climate/dial.ts';
-import '../../features/health/health-card.ts';
 import { lockDoor, runAction } from '../../features/actions/actions.ts';
 import { Laundry } from '../../features/laundry/controller.ts';
 import { LibraryHost, bindPlayer, tickPlayers } from '../../features/music/music.ts';

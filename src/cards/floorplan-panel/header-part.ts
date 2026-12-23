@@ -4,7 +4,6 @@
 import { areaName, stateOf } from '../../core/ha.ts';
 import { esc } from '../../core/text.ts';
 import { clock, hourNow } from '../../core/time.ts';
-import '../../features/health/health-card.ts';
 import { summaryLine } from '../../features/warnings/summary.ts';
 import { warnings } from '../../features/warnings/warnings.ts';
 import type { Warning } from '../../features/warnings/warnings.ts';

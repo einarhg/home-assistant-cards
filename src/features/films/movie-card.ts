@@ -1,4 +1,4 @@
-import { BaseCard, defineCard } from '../../ui/base-card.ts';
+import { BaseCard } from '../../ui/base-card.ts';
 import { attrOf, fields, isMissing, stateObj, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
@@ -14,12 +14,6 @@ const percent = (v: number) => v ? v + '%' : 'Off';
 type Preset = 'film' | 'intermission';
 type Group = Films['lamps'][number];
 type Levels = Record<Preset, Record<string, number>>;
-
-declare global {
-  interface HTMLElementTagNameMap {
-    'movie-night-card': Movie;
-  }
-}
 
 /**
  * The `fill` attribute (with `embedded`): as high as its parent, the parts spread out.
@@ -62,7 +56,7 @@ const wideCss = `@media (orientation:landscape){
   `)}}
 `;
 
-class Movie extends BaseCard<object> {
+export class Movie extends BaseCard<object> {
   pending = false;
   draft: Levels | null = null;
   original = '';
@@ -274,5 +268,3 @@ class Movie extends BaseCard<object> {
     ${wideCss}
   `;
 }
-
-defineCard('movie-night-card', Movie, { name: 'Movie night', description: 'Light levels for films, and the player' });

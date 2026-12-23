@@ -19,6 +19,8 @@ test('each rule is noticed when it is broken', () => {
   assert.match(found('features/music/a.ts', "import { b } from '../films/b.ts';")[0]!, /neighbour features\/films\/b\.ts/);
   assert.match(found('cards/one/index.ts', "import '../two/index.ts';")[0]!, /neighbour/);
   assert.match(found('cards/one/index.ts', "const id = 'xiaomi_miot.call';")[0]!, /brand/);
+  assert.match(found('features/music/card.ts', "import { BaseCard, defineCard } from '../../ui/base-card.ts';")[0]!, /registers a card/);
+  assert.deepEqual(found('cards/music/index.ts', "import { defineCard } from '../../ui/base-card.ts';"), []);
   assert.deepEqual(found('devices/vacuum/xiaomi.ts', "const id = 'xiaomi_miot.call';"), []);
   assert.deepEqual(found('ui/dial.ts', '// drawn like a Hue lamp\nconst hue = 3;'), []);
   assert.match(found('core/ha.ts', '\n'.repeat(401))[0]!, /longer than 400/);

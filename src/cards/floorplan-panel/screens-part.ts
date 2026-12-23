@@ -2,8 +2,6 @@
 // (lights-panel-card, heating-history-card), made the first time their tab opens. Media is media-part.ts.
 // The room open on the map, or picked on one of these screens, is the one the next screen opens on.
 
-import '../../features/climate/heating-card.ts';
-import '../../features/lights/panel.ts';
 import type { HomeMap } from './card.ts';
 import type { MapHass } from './model.ts';
 

@@ -11,6 +11,8 @@ const APART = ['devices', 'features', 'cards'];
 /** Words of one brand, integration or model. They belong in that brand's device module. */
 const BRANDS = /[Xx]iaomi|\bmiot\b|[Ss]iemens|[Bb]osch|[Hh]ome ?[Cc]onnect|[Rr]oborock|[Dd]reame|[Ee]covacs|\bHue\b|'hue'|[Pp]lex|[Ss]onos|[Mm]usic[ _][Aa]ssistant|[Vv]ersatile|[Ww]eb[Oo][Ss]|[Aa]qara|[Ss]helly/;
 const LONGEST = 400;
+/** The only place that registers a card, so a card has one folder to look in, and importing a feature adds no card. */
+const CARD = /^cards\/[^/]+\/index\.ts$/;
 /** Puts every card in one file, and does nothing else. */
 const ENTRY = 'home-cards.ts';
 
@@ -36,6 +38,7 @@ export function problems(sources: Source[]) {
       const brand = text.replace(/^\s*(?:\/\/|\*|\/\*).*$/gm, '').match(BRANDS)?.[0];
       if (brand) out.push(`${path}: names a brand`);
     }
+    if (/^import [^;]*\bdefineCard\b/m.test(text) && !CARD.test(path)) out.push(`${path}: registers a card outside src/cards/<name>/index.ts`);
     if (text.split('\n').length > LONGEST + 1) out.push(`${path}: is longer than ${LONGEST} lines`);
   }
   return [...new Set(out)];

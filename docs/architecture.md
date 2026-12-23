@@ -32,7 +32,7 @@ All of it is one file, `dist/home-cards.js`, the same for every home. No home is
 
 In `src/`, a folder may import the ones above it in this table, never the ones below. Two kinds of device don't import
 each other, two features don't, and two cards don't: a card puts them together. `test/structure.mts` checks this on
-every test run, along with brand names outside `devices/` and files over 400 lines.
+every test run, along with brand names outside `devices/`, cards registered elsewhere and files over 400 lines.
 
 A device kind with little to know is one file, such as `devices/cover.ts`.
 
@@ -40,7 +40,7 @@ A device kind with little to know is one file, such as `devices/cover.ts`.
 
 | File | Does | Doesn't |
 |---|---|---|
-| `index.ts` | Registers the element with `defineCard`, ties the rest together | |
+| `index.ts` | Registers the element with `defineCard`, ties the rest together | Leave that to a feature |
 | `model.ts` | Turns states into what the card shows | Make HTML |
 | `view.ts` | Turns the model into HTML | Call Home Assistant |
 | `styles.ts` | CSS | |
@@ -48,7 +48,8 @@ A device kind with little to know is one file, such as `devices/cover.ts`.
 | `*-part.ts` (Home Map) | One part of the screen, with its own state, taps and drawing | Change another part's state. It asks that part, through `card` |
 
 Cards extend `SectionCard` (parts that redraw on their own: Overview, Lights) or `BaseCard` (one signature, one
-drawing), both in `src/ui/base-card.ts`. The Fancy cards are small: one file each. In the Home Map, start at
+drawing), both in `src/ui/base-card.ts`. A card that other cards show too, such as Lights on the Home Map, lives in its
+feature, and its folder in `cards/` only registers it. The Fancy cards are small: one file each. In the Home Map, start at
 `model.ts` for what the map shows and when it redraws, and at `actions.ts` for where a tap goes.
 
 What goes wrong most often:
