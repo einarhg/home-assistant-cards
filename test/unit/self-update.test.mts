@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { LOOK, SelfUpdate, UNTOUCHED } from '../../src/ui/self-update.ts';
 import type { Page } from '../../src/ui/self-update.ts';
 
-const OLD = 'http://ha.test/local/cards/home-cards.js?v=1', NEW = '/local/cards/home-cards.js?v=2';
+const OLD = 'http://ha.test/local/community/home-assistant-cards/home-cards.js?v=1', NEW = '/local/community/home-assistant-cards/home-cards.js?v=2';
 
 /** A page with old cards that nobody has touched for long, and Home Assistant's list of card files. */
 function open(t: TestContext, is: { untouched?: number; editing?: boolean; broken?: boolean; there?: boolean; refuses?: boolean } = {}) {

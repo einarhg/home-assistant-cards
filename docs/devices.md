@@ -224,7 +224,7 @@ From a private module it is a short way:
 4. **Say in its text** which device and integration, which states you saw and which you only read about, and which
    actions you tried on the real one.
 5. **Show the owner, and wait for their yes.** Then send it: from a fork, on a branch of its own, to `main`. GitHub runs the
-   tests on it. Who may push to this repository follows [AGENTS.md](../AGENTS.md#6-commit-deploy-and-touch-home-assistant).
+   tests on it. Who may push to this repository follows [AGENTS.md](../AGENTS.md#6-commit-release-and-touch-home-assistant).
 6. **Once the home has the version with it, delete the private module.** A private one wins over the project's with the
    same ID, so the home would keep the old one. `/home-cards` reminds you. The `module` of the device stays.
 

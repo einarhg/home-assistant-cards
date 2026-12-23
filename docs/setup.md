@@ -100,8 +100,8 @@ Show what you are about to make, and wait for a yes:
    ha_manage_hacs(action="download", repository_id="einarhg/home-assistant-cards")
    ```
 
-   By hand: add this repository there from its link, as the type Dashboard, and install it. To try out changes to the code
-   in one home, [`npm run deploy`](development.md#deployment) instead. Never both: twice doesn't work.
+   By hand: add this repository there from its link, as the type Dashboard, and install it. If the home already loads
+   `home-cards.js` from another address, remove that resource: twice doesn't work.
 2. **Helpers, scripts and automations** for what they chose, from [the blueprints](../home-assistant/README.md).
 3. **The settings.** With the repository: `npm run settings -- push`. Without:
 

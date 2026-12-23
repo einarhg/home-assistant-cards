@@ -12,7 +12,7 @@ and keeping the code in good order through every change, matters more than being
 | Do anything about a device, or meet one the cards don't know | [docs/devices.md](docs/devices.md) |
 | Change settings, rooms or the floor plan | [config/README.md](config/README.md), [docs/settings.md](docs/settings.md) |
 | Change what a card does | [docs/cards.md](docs/cards.md) |
-| Test or deploy | [docs/development.md](docs/development.md) |
+| Test or release | [docs/development.md](docs/development.md) |
 | Question why something is built this way | [docs/any-home-plan.md](docs/any-home-plan.md) |
 
 ## 1. Decide where it belongs
@@ -106,18 +106,17 @@ The repository is public.
   coordinates (Reykjavik, lat 64.1, lon -21.9), fake picture tokens (`?token=test`) and local image paths, never
   addresses on a home network.
 
-## 6. Commit, deploy, and touch Home Assistant
+## 6. Commit, release, and touch Home Assistant
 
 - Work in this clone, on `main` unless told otherwise. Commit and push to GitHub. Without the right to push there,
   make [a pull request](docs/devices.md#making-a-pull-request). End commit messages with the `Co-Authored-By` line your
   tool asks for. Other sessions may be working in the same clone, so add only your own files.
-- Never edit the deployed `www/cards` folder. Deploy with `npm run deploy`, which needs the `HA_TOKEN` user environment
-  variable. Nothing deploys on push. Without the token: copy `dist/home-cards.js` there, and change the resource's
-  address to the one in `dist/versions.json` through Home Assistant's API, for example with ha-mcp.
-- `npm run release -- …` publishes a version [for every home](docs/development.md#releases). Only when the owner asks for
-  it. Alone, `npm run release` only says what is new. The first line of each commit is what homes read about an update.
-- After a deployment, check the dashboard in a browser: the new `?v=` script loads, the card draws, and the console has
-  no new errors.
+- A home gets the cards as [releases](docs/development.md#releases), from Home Assistant's Marketplace. Nothing goes out on a
+  push. Never copy a file into Home Assistant's folders, or edit one there.
+- `npm run release -- …` publishes a version for every home. Only when the owner asks for it. Alone, `npm run release`
+  only says what is new. The first line of each commit is what homes read about an update.
+- After installing a version, check the dashboard in a browser: the script with the new version in its address loads, the
+  card draws, and the console has no new errors.
 - Change dashboards, settings and resources through Home Assistant's API, never by editing `.storage`. Keep a copy of a
   dashboard's configuration before you change it. `npm run settings -- push` keeps one of the settings.
 - No screenshot comparisons. The snapshot tests are the check.

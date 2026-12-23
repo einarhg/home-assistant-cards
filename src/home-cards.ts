@@ -1,4 +1,4 @@
-// Everything in one file for Home Assistant: www/cards/home-cards.js registers every card.
+// Everything in one file for Home Assistant: home-cards.js registers every card.
 
 import './cards/fancy-cards/index.ts';
 import './cards/floorplan-panel/index.ts';

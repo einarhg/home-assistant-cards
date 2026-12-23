@@ -1,3 +1,4 @@
+// The tools' connection to Home Assistant: what it does when that goes wrong.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { connect } from '../../tools/connection.mts';
@@ -13,7 +14,7 @@ function socket() {
   return { ws, connected };
 }
 
-test('disconnect rejects every pending deployment request and prevents further sends', async () => {
+test('disconnect rejects every pending request and prevents further sends', async () => {
   const { ws, connected } = socket();
   ws.receive({ type: 'auth_ok' });
   const ha = await connected;
@@ -35,7 +36,7 @@ test('silent authentication and request timeouts close the connection', async ()
   assert.equal(ws.closes, 1);
 });
 
-test('out-of-order deployment responses settle the correct requests', async () => {
+test('out-of-order responses settle the correct requests', async () => {
   const { ws, connected } = socket();
   ws.receive({ type: 'auth_required' });
   ws.receive({ type: 'auth_ok' });

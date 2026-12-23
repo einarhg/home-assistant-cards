@@ -45,7 +45,7 @@ Both say what differs, and keep the settings they replace in `config/local/backu
 
 A folder has `settings.json`. Drawings are files beside it, `<floor>.svg` and `films.svg`, and become `artwork` in the
 settings. So are [private modules](../docs/devices.md#writing-a-private-module): `modules/<id>.js` becomes `modules`.
-`config/local/` can also hold [`deploy.json`](../docs/development.md#access-to-home-assistant) and pictures of the home for
+`config/local/` can also hold [`home-assistant.json`](../docs/development.md#access-to-home-assistant) and pictures of the home for
 the floor plan.
 
 The tools use `config/local/` when it is there, else the example. `CARDS_HOME=townhouse` picks another folder.

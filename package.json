@@ -14,8 +14,7 @@
     "plan": "node tools/plan.mts",
     "report": "node tools/report.mts",
     "reference": "node tools/reference.mts",
-    "release": "node tools/release.mts",
-    "deploy": "node tools/deploy.mts"
+    "release": "node tools/release.mts"
   },
   "devDependencies": {
     "@types/node": "24.19.5",

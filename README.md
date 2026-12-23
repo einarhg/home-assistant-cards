@@ -55,7 +55,7 @@ The last one draws an example home into `config/townhouse/preview/`.
 | Which devices work, and how to add support for others | [docs/devices.md](docs/devices.md) |
 | What each card does | [docs/cards.md](docs/cards.md) |
 | Which helpers and automations it needs | [home-assistant/README.md](home-assistant/README.md) |
-| How to test and deploy | [docs/development.md](docs/development.md) |
+| How to test and release | [docs/development.md](docs/development.md) |
 | How the code is organised | [docs/architecture.md](docs/architecture.md) |
 | The rules for changes, for people and LLMs | [AGENTS.md](AGENTS.md) |
 | Why it is built this way | [docs/any-home-plan.md](docs/any-home-plan.md) |

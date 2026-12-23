@@ -24,7 +24,7 @@ test('the repository is the one that origin is', () => {
   assert.throws(() => repositoryOf('https://example.com/some-one/cards.git'), /isn't a repository on GitHub/);
 });
 
-test('only the main branch as it is on GitHub may be deployed', t => {
+test('only the main branch as it is on GitHub may be released', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'card-git-'));
   const home = process.cwd();
   t.after(() => {

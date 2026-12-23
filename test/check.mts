@@ -1,4 +1,4 @@
-// Every check, those that don't depend on each other side by side. The browser tests use dist, which is what is deployed.
+// Every check, those that don't depend on each other side by side. The browser tests use dist, which is what is released.
 //
 //   node test/check.mts                 everything
 //   node test/check.mts --behavior      types, then the behaviour checks in Chromium

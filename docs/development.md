@@ -1,4 +1,4 @@
-# Testing and deploying
+# Testing and releasing
 
 The rules for changes are in [AGENTS.md](../AGENTS.md). How the code is organised is in
 [architecture.md](architecture.md).
@@ -11,7 +11,6 @@ The rules for changes are in [AGENTS.md](../AGENTS.md). How the code is organise
 | `npm run report` | How the settings fit Home Assistant, and which devices could do more. `-- --draft` makes first settings |
 | `npm run plan` | Checks the floor plan, says how big each room is, and draws it. [More](floor-plan.md) |
 | `npm run reference` | Makes [settings.md](settings.md) and the JSON Schema from the rules |
-| `npm run deploy` | [Deploys](#deployment) into one home, over its network |
 | `npm run release` | Says what is new since the last [release](#releases). With `-- patch`, `minor`, `major` or `test` it publishes one |
 
 The tools work on the home in `config/local/`. `CARDS_HOME=townhouse` picks another folder.
@@ -41,41 +40,20 @@ page which test failed, and keeps the output of failed comparisons for seven day
 ## Access to Home Assistant
 
 The tools need its address and a long-lived access token (in Home Assistant: your profile, Security). The token goes
-into the environment variable `HA_TOKEN`, never into a file. The address goes into `config/local/deploy.json`, which git
-ignores, or into `HA_URL`:
+into the environment variable `HA_TOKEN`, never into a file. The address goes into
+`config/local/home-assistant.json`, which git ignores, or into `HA_URL`:
 
 ```json
-{ "url": "http://homeassistant.local:8123", "www": "/mnt/ha/www/cards" }
+{ "url": "http://homeassistant.local:8123" }
 ```
-
-`www` is only for deploying: the folder `cards` in Home Assistant's `www` folder, as this computer sees it, for example
-through the Samba app. `HA_WWW` wins over it.
-
-## Deployment
-
-Deploying is always done by hand. Nothing goes out on a push.
-
-`npm run deploy` checks Git, runs all tests, copies the file into `www/cards`, checks that it is served, and gives the
-dashboard resource its new address. The first time it adds the resource. `-- --dry-run` only says what would
-change. It refuses anything but GitHub's `main`: commit and push first. `-- --force` skips only that check.
-
-Settings aren't part of it, and neither are [private modules](devices.md#writing-a-private-module), which are in them. They
-go with [`npm run settings -- push`](../config/README.md#changing-it).
-
-- If Home Assistant had no `www` folder, make it, restart Home Assistant once, and deploy again.
-- Keep `www/cards` for this project alone, and never edit files there.
-- Afterwards open the dashboards in a browser: the new `?v=` address loads, the cards draw, the console has no new
-  errors.
-- Pages that are open load the new cards by themselves, once nobody has touched them for a minute. They wait while a
-  dashboard or the settings are being edited. Where the card files are listed in YAML, load the page by hand.
-- With a new setting, deploy first and push the settings after: open pages with older cards then load the new ones at once.
-- If a deployment stops midway, run it again: it repairs what is incomplete. To go back, revert the commit, push and
-  deploy.
 
 ## Releases
 
-Home Assistant's Marketplace installs releases, when this repository is added as a custom one of the type Dashboard. It
-needs no connection to Home Assistant's folders. Install in one way only: twice doesn't work.
+Home Assistant's Marketplace installs releases, when this repository is added as a custom one of the type Dashboard. It is
+the only way in, and nobody needs a connection to Home Assistant's folders. Nothing goes out on a push.
+
+[Settings](../config/README.md#changing-it) and the [private modules](devices.md#writing-a-private-module) in them aren't
+part of a release. They are in each Home Assistant.
 
 **A release is public, and only the owner decides on it.** Every home that has the cards is offered it.
 
@@ -99,9 +77,14 @@ ha_manage_hacs(action="update_information", repository_id="einarhg/home-assistan
 ha_manage_hacs(action="download", repository_id="einarhg/home-assistant-cards", version="v1.3.0")
 ```
 
+- **Afterwards** open the dashboards in a browser: the address with the new version loads, the cards draw, the console has no
+  new errors.
+- **Pages that are open** load the new cards by themselves, once nobody has touched them for a minute. They wait while a
+  dashboard or the settings are being edited. Where the card files are listed in YAML, load the page by hand.
+- **With a new setting,** install the version first and push the settings after: open pages with older cards then load the
+  new ones at once.
 - **To go back,** install an older version the same way.
 - **A test version** is offered to nobody who hasn't asked for test versions. Install it by its name, and the newest normal
   one when you are done. The Marketplace doesn't recognise a repository that has nothing but test versions.
 - **When GitHub's tests fail,** there is no release, and the tag alone does nothing. The run's page says which test failed.
   Mend it and publish the next version. If only GitHub's machine was slow, **Re-run jobs** there makes the same version.
-- Pages that are open load the new cards by themselves, as after a deployment.

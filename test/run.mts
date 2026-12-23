@@ -10,7 +10,7 @@
 //   node test/run.mts vacuum-panel       only this card
 //   node test/run.mts --update           accept the current output as the new snapshots
 //   node test/run.mts --file /path/to/home-cards.js
-//                                        test another build (e.g. the one in www/cards)
+//                                        test another build (e.g. the one of a release)
 //
 // A fixture (test/fixtures/<card>.mts) exports { tag, scenarios } and may add:
 //   controls   which elements to use (default '[data-a]'): buttons are clicked, lists get another
