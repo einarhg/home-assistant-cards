@@ -8,7 +8,7 @@ const FOLDED = '(max-width:870px)';
 
 const lengthOf = (style: CSSStyleDeclaration, name: string) => parseFloat(style.getPropertyValue(name));
 
-/** The height of Home Assistant's top bar above the card, in pixels: 0 when it is hidden, NaN when nothing says (styles.ts, headerHeight). */
+/** The height of Home Assistant's top bar above the card, in pixels: 0 when it is hidden, NaN when nothing says (headerHeight in styles.ts). */
 export function barHeight(card: Element) {
   const style = getComputedStyle(card);
   const kiosk = lengthOf(style, '--kiosk-header-height');

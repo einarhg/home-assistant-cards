@@ -9,6 +9,7 @@
 //   node test/run.mts                    test every card, side by side (run npm run build first)
 //   node test/run.mts vacuum-panel       only this card
 //   node test/run.mts --update           accept the current output as the new snapshots
+//   node test/run.mts --webkit           only the behaviour checks, in Safari's engine: npx playwright install webkit
 //   node test/run.mts --file /path/to/home-cards.js
 //                                        test another build (e.g. the one of a release)
 //
@@ -33,7 +34,7 @@
 //
 // Needs Chromium for Playwright: npx playwright install chromium
 
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 import type { Browser, Page } from 'playwright';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -56,7 +57,8 @@ const harness = await buildHarness();
 
 const args = process.argv.slice(2);
 const update = args.includes('--update');
-const behaviorOnly = args.includes('--behavior');
+const safari = args.includes('--webkit');
+const behaviorOnly = args.includes('--behavior') || safari; // the snapshots are Chromium's
 if (behaviorOnly && update) throw new Error('Choose --behavior or --update');
 const other = args[args.indexOf('--file') + 1];
 const built = args.includes('--file') && other ? other : join(HERE, '..', 'dist', 'home-cards.js');
@@ -175,7 +177,8 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
   // Each check gets a fresh card. Updating snapshots never changes these assertions.
   async function runChecks() {
     const results = new Map<string, string>();
-    await share(behaviors[card] || [], 3, async (next) => {
+    const skipped = (behaviors[card] || []).filter(({ finger }) => finger && safari);
+    await share((behaviors[card] || []).filter((item) => !skipped.includes(item)), 3, async (next) => {
       const page = await openPage();
       page.setDefaultTimeout(10_000); // something that never comes fails soon
       for (let item = next(); item; item = next()) {
@@ -194,6 +197,7 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
       await page.close();
     });
     for (const { name } of behaviors[card] || []) if (results.has(name)) log(results.get(name)!);
+    for (const { name } of skipped) log(`  skip ${name}`);
   }
   // The checks run beside the snapshots, on a page of their own.
   const checking = runChecks();
@@ -301,7 +305,7 @@ const cards = named.length ? named : behaviorOnly ? Object.keys(behaviors) : ava
 for (const name of Object.keys(behaviors)) {
   if (!available.includes(name)) throw new Error(`No fixture for ${name}`);
 }
-const browser = await chromium.launch();
+const browser = await (safari ? webkit : chromium).launch();
 // The cards run side by side, each in its own page; each card's lines are printed together, in order.
 const runs = cards.map(async (card) => {
   const lines = [card];

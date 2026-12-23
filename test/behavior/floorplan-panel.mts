@@ -1,8 +1,18 @@
 import assert from 'node:assert/strict';
-import { swipe } from './common.mts';
+import { fitsPhone, overPhone, swipe } from './common.mts';
 import type { Behavior } from './common.mts';
 
 export const floorplanPanel: Behavior[] = [
+  fitsPhone('phone', '.low button'),
+  {
+    name: 'a popup as high as the phone keeps its button to close clear of the camera', scenario: 'phone',
+    async check(page) {
+      await page.locator('.low [data-tab=chores]').click();
+      await page.locator('.cl [data-cl=settings]').click();
+      await page.locator('#wpop vacuum-panel-card').evaluate((panel: HTMLElement) => { panel.style.height = '2000px'; });
+      await overPhone(page, '#wpop .wcol');
+    },
+  },
   {
     name: 'local vacuum positions immediately move the marker, turn the arrow and update the room', scenario: 'day-busy',
     async check(page) {
@@ -325,7 +335,7 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
-    name: 'a finger dims a room on the plan and in the list, and the plan shows it before the lamps do', scenario: 'now',
+    name: 'a finger dims a room on the plan and in the list, and the plan shows it before the lamps do', scenario: 'now', finger: true,
     async check(page) {
       const calls = () => page.evaluate(() => window.calls.splice(0));
       const kitchen = page.locator('#rv0');
@@ -713,7 +723,7 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
-    name: 'the panel is beside the plan, or slides over it while the plan keeps its place on every tab', scenario: 'now',
+    name: 'the panel is beside the plan, or slides over it while the plan keeps its place on every tab', scenario: 'now', finger: true,
     async check(page) {
       const box = async (part: string) => (await page.locator(part).boundingBox())!;
       const place = async (part: string) => { const { x, y, width, height } = await box(part); return [x, y, width, height].map(Math.round); };

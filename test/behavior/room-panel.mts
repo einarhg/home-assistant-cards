@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { fitsPanel, setState, SMOKE } from './common.mts';
+import { fitsPanel, fitsPhone, setState, SMOKE } from './common.mts';
 import type { Behavior } from './common.mts';
 
-export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'movie', 'music-playing', 'music-stop', 'music-plex', 'townhouse-bedroom'].map(fitsPanel), {
+export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'movie', 'music-playing', 'music-stop', 'music-plex', 'townhouse-bedroom'].map(fitsPanel), fitsPhone('home-now'), {
   name: 'media switches between Plex and music without interrupting either', scenario: 'music-playing',
   async check(page) {
     await page.evaluate(async () => {

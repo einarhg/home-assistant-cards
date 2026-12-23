@@ -9,7 +9,7 @@ import type { HassWebSocket } from '../../core/history.ts';
 import type { Room } from '../../home/home.ts';
 import { esc } from '../../core/text.ts';
 import { panelCss } from '../../ui/panel.ts';
-import { headerHeight } from '../../ui/styles.ts';
+import { pageHeight } from '../../ui/styles.ts';
 import { METRICS, chartCss, metricText, smallChart } from './chart.ts';
 import type { Metric } from './chart.ts';
 import { SensorDay, hourly } from './day.ts';
@@ -95,7 +95,7 @@ export class Heating extends BaseCard<object, Hass> {
     </article></main>`;
   }
   static override styles = `${panelCss}${chartCss}${climateRoomCss}
-    :host{height:calc(100dvh - ${headerHeight('56px')});overflow:auto;scrollbar-width:none}
+    :host{height:${pageHeight('100dvh', '56px')};overflow:auto;scrollbar-width:none}
     main{height:100%;min-height:0;display:flex;padding:clamp(12px,2.2vmin,20px)}
     article{margin:0;width:100%;flex:1;display:flex;flex-direction:column;padding:0;background:none;border:0;box-shadow:none}
     article>header{position:absolute;opacity:0;pointer-events:none}

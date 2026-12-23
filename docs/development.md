@@ -34,6 +34,11 @@ other home. The [runner](../test/run.mts) records HTML, service calls, notificat
 **every** changed snapshot before you accept it: `npm run test:update`, then `git diff`. When you retire a scenario,
 remove its snapshot and adjust the [smallest number of scenarios](../test/coverage.mts).
 
+`npm run test:behavior -- --webkit` does the behaviour checks in Safari's engine, the one on iPhones and iPads. Do it when
+you change how a card is laid out or takes a touch. It needs `npx playwright install webkit` once. A test can't drag with a
+finger there, so those that do are skipped. Don't go by Playwright's `tap()` in it: unlike an iPhone, it sends no click to a
+card that listens on its shadow root.
+
 Tests send nothing to Home Assistant. GitHub runs them on pull requests and on pushes to `main`, says on the run's
 page which test failed, and keeps the output of failed comparisons for seven days.
 

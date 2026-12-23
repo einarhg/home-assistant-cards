@@ -52,11 +52,12 @@
 
 ## CSS
 :host{display:block;color:#f5f6ff;background:#060b1c;font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif);font-variant-numeric:tabular-nums;container-type:inline-size}
+:host(:not([embedded])){box-shadow:0 var(--safe-area-inset-bottom,0px) var(--under,#060b1c)}
 *{box-sizing:border-box}
 :host([embedded]){background:transparent}
 :host([embedded]) main{display:block;min-height:0;padding:0;background:none}
 :host([embedded]) article{box-shadow:none}
-main{min-height:calc(100dvh - var(--kiosk-header-height,var(--header-height,56px)));padding:clamp(8px,4cqw,60px) clamp(8px,3cqw,34px);background:radial-gradient(ellipse at top,#1e2a48,transparent 80%);display:grid;align-content:safe center}
+main{min-height:calc(100dvh - var(--kiosk-header-height,var(--header-height,56px)) - var(--safe-area-inset-top,0px) - var(--safe-area-inset-bottom,0px));padding:clamp(8px,4cqw,60px) clamp(8px,3cqw,34px);background:radial-gradient(ellipse at top,#1e2a48,transparent 80%);display:grid;align-content:safe center}
 article{margin:auto;width:min(100%,920px);background:linear-gradient(130deg,#202942,#11192e);border:1px solid #ffffff1c;border-radius:26px;padding:clamp(14px,3cqw,32px);box-shadow:0 15px 60px #0003}
 header,footer,h2,button{display:flex;align-items:center;gap:10px}
 header,footer{flex-wrap:wrap;justify-content:space-between}
@@ -143,5 +144,5 @@ footer{justify-content:center;text-align:center;margin-top:18px;line-height:1.45
 :host([wide]) article>fieldset~.pair{grid-column:2}
 :host([wide]) article>.pair button{justify-content:center;padding:0;font-size:calc(var(--px)*16)}
 }
-.toast{position:fixed;left:50%;bottom:calc(var(--u)*4);transform:translate(-50%,calc(var(--u)*3));z-index:30;padding:calc(var(--u)*1.4) calc(var(--u)*2.8);border-radius:calc(var(--u)*2.8);background:rgba(10,16,36,.9);border:1px solid rgba(255,255,255,.14);font-size:calc(var(--u)*2.2);white-space:nowrap;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 calc(var(--u)*1) calc(var(--u)*4) rgba(0,0,0,.4)}
+.toast{position:fixed;left:50%;bottom:calc(calc(var(--u)*4) + var(--safe-area-inset-bottom,0px));transform:translate(-50%,calc(var(--u)*3));z-index:30;padding:calc(var(--u)*1.4) calc(var(--u)*2.8);border-radius:calc(var(--u)*2.8);background:rgba(10,16,36,.9);border:1px solid rgba(255,255,255,.14);font-size:calc(var(--u)*2.2);white-space:nowrap;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 calc(var(--u)*1) calc(var(--u)*4) rgba(0,0,0,.4)}
 .toast.on{opacity:1;transform:translate(-50%,0)}

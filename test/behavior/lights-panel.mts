@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
-import { swipe } from './common.mts';
+import { fitsPhone, swipe } from './common.mts';
 import type { Behavior } from './common.mts';
 
 export const lightsPanel: Behavior[] = [
+  fitsPhone('now'),
   {
     name: 'picking a room changes no light and survives updates, on a phone with a way back', scenario: 'now',
     async check(page) {
@@ -55,7 +56,7 @@ export const lightsPanel: Behavior[] = [
     },
   },
   {
-    name: 'a finger dims a room in the list like a mouse does, and opens nothing', scenario: 'now',
+    name: 'a finger dims a room in the list like a mouse does, and opens nothing', scenario: 'now', finger: true,
     async check(page) {
       await swipe(page, '.rooms [data-i="0"].lvb', [.45, .3], [.7, .3]);
       const [dim, ...rest] = await page.evaluate(() => window.calls);

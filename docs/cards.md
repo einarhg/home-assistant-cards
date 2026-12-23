@@ -130,6 +130,7 @@ new reading arrives. Any other robot says at its dock that it cleans, goes home 
 - Unfolded screens (600–939 CSS pixels wide, at least 560 high, at most 1.5 times as tall as wide) have the lamps' buttons
   in Lights. Landscape puts the controls beside the plan from 750 pixels.
 - Tall screens turn the plan. Short and nearly square screens keep it lying down.
+- Every page keeps clear of a phone's camera and home bar. Home Assistant's app says how much room they take.
 
 ### Which lamps count
 

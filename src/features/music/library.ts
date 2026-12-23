@@ -1,5 +1,6 @@
 import { defineMusicLibrary } from './browser.ts';
 import type { LibraryHass, PlayerModule } from '../../devices/player/types.ts';
+import { BOTTOM_EDGE, TOP_EDGE } from '../../ui/styles.ts';
 
 /**
  * Opens the music library window (<home-music-library>, browser.ts) over the page, for player `playerId`.
@@ -50,6 +51,7 @@ function wrap(browser: HTMLElement) {
   const backdrop = document.createElement('div');
   backdrop.setAttribute('style', [
     'position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center',
+    `box-sizing:border-box;padding:${TOP_EDGE} 0 ${BOTTOM_EDGE}`,
     '-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)',
   ].join(';'));
   const box = document.createElement('div');

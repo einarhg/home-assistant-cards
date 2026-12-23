@@ -5,6 +5,7 @@ import { esc } from '../core/text.ts';
 import type { Problem } from '../home/rules.ts';
 import { homeStore, SETTINGS_PAGE } from '../home/store.ts';
 import type { Trouble } from '../home/store.ts';
+import { BOTTOM_EDGE } from './styles.ts';
 
 export const GUIDE = 'https://github.com/einarhg/home-assistant-cards/blob/main/docs/setup.md';
 
@@ -50,7 +51,7 @@ function boxHtml(title: string, text: string) {
   return `<style>${CSS}</style><div class="trouble" role="alert"><b>${title}</b><div>${text}</div></div>`;
 }
 
-const NOTICE = `:host{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;max-width:min(94vw,640px)}
+const NOTICE = `:host{position:fixed;left:50%;bottom:max(10px,${BOTTOM_EDGE});transform:translateX(-50%);z-index:40;max-width:min(94vw,640px)}
   div{display:flex;align-items:center;gap:12px;padding:6px 6px 6px 16px;border-radius:26px;background:#3a2410;border:1px solid #f5b66e8c;color:#ffe3c2;
     font:14px/1.35 var(--paper-font-body1_-_font-family,Roboto,sans-serif);box-shadow:0 8px 30px #0008}
   a{color:#ffd9a0;white-space:nowrap}

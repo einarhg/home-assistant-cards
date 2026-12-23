@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import type { States } from '../harness.ts';
-import { setState, singleTap } from './common.mts';
+import { overPhone, setState, singleTap } from './common.mts';
 import type { Behavior } from './common.mts';
 
 export const overviewPanel: Behavior[] = [
@@ -44,6 +44,13 @@ export const overviewPanel: Behavior[] = [
       assert.equal((await pressed()).length, 1, 'only Start');
       await stop.click({ timeout: 2000 });
       assert.equal((await pressed()).length, 2, 'two taps in a row still stop it');
+    },
+  },
+  {
+    name: 'the music library fills a phone between its camera and its home bar', scenario: 'now',
+    async check(page) {
+      await page.locator('[data-pl=lib]').first().click({ timeout: 2000 });
+      await overPhone(page, 'home-music-library');
     },
   },
   {
@@ -309,7 +316,7 @@ export const overviewPanel: Behavior[] = [
       assert.equal(await laundry(), usual);
       const said = await page.evaluate(() => window.events);
       assert.equal(said.length, 1);
-      assert.match(said[0]!, /"home-connect" isn't used: .*'there'/);
+      assert.match(said[0]!, /"home-connect" isn't used: .*there/); // each browser in its own words
       assert.doesNotMatch(await page.evaluate(() => window.testCard().root.textContent ?? ''), /Card error/);
     },
   },

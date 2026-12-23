@@ -5,6 +5,8 @@ import type { Page } from 'playwright';
 export interface Behavior {
   scenario: string;
   name: string;
+  /** It drags with a finger (swipe). Only in Chromium a test can. */
+  finger?: true;
   check(page: Page): Promise<void>;
 }
 
@@ -49,6 +51,60 @@ export function fitsPanel(scenario: string): Behavior {
       assert.deepEqual(problems, []);
     },
   };
+}
+
+/** A phone with a camera in its screen, held upright, and the edges that Home Assistant's app says it has. */
+const PHONE = { width: 393, height: 852, top: 59, bottom: 34 };
+
+/**
+ * Runs `check` on that phone, with the page as Home Assistant lays it out (hui-root.ts of its frontend): below `bar` pixels of
+ * its top bar, 0 in kiosk mode, and with both edges free.
+ */
+async function onPhone(page: Page, bar: number, check: () => Promise<void>) {
+  const { top, bottom, ...size } = PHONE;
+  const lay = (root: string, body: string) => page.evaluate(([root, body]) => {
+    document.documentElement.style.cssText = root!;
+    document.body.style.cssText = body!;
+  }, [root, body]);
+  const before = page.viewportSize()!;
+  await page.setViewportSize(size);
+  await lay(`--header-height:56px;--safe-area-inset-top:${top}px;--safe-area-inset-bottom:${bottom}px${bar ? '' : ';--kiosk-header-height:0px'}`,
+    `display:flow-root;box-sizing:border-box;min-height:100vh;padding:${bar + top}px 0 ${bottom}px`);
+  try {
+    await check();
+  } finally {
+    await lay('', '');
+    await page.setViewportSize(before);
+  }
+}
+
+/** A card that fills the screen ends where the edge begins. Longer, and what is at its bottom can't be seen. */
+export function fitsPhone(scenario: string, lowest?: string): Behavior {
+  return {
+    name: `${scenario} fits a phone with a camera in its screen, below Home Assistant’s top bar and in kiosk mode`, scenario,
+    async check(page) {
+      for (const bar of [56, 0]) await onPhone(page, bar, async () => {
+        const box = await page.evaluate(() => {
+          const { top, bottom } = window.testCard().card.getBoundingClientRect();
+          return { top, bottom, scrolls: document.documentElement.scrollHeight - innerHeight };
+        });
+        assert.deepEqual(box, { top: bar + PHONE.top, bottom: PHONE.height - PHONE.bottom, scrolls: 0 });
+        if (lowest) await clearOfEdges(page, lowest);
+      });
+    },
+  };
+}
+
+/** What lies over the whole screen leaves a phone's edges free. */
+export const overPhone = (page: Page, selector: string) => onPhone(page, 56, () => clearOfEdges(page, selector));
+
+async function clearOfEdges(page: Page, selector: string) {
+  const parts = page.locator(selector);
+  await parts.first().waitFor({ timeout: 3000 });
+  for (const part of await parts.all()) {
+    const { y, height } = (await part.boundingBox())!;
+    assert.ok(height > 0 && y >= PHONE.top && y + height <= PHONE.height - PHONE.bottom, `${selector} is from ${y} to ${y + height}`);
+  }
 }
 
 type Place = readonly [x: number, y: number];

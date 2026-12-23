@@ -9,7 +9,7 @@ import { brightnessPct, effectsOf, hasColor, hasColorTemp, isDimmable, lightColo
 import { closeButton } from '../../ui/close.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { HUE_SCALE, WARMTH_SCALE, levelBarHtml } from '../../ui/level-bar.ts';
-import { selectCss } from '../../ui/styles.ts';
+import { BOTTOM_EDGE, TOP_EDGE, selectCss } from '../../ui/styles.ts';
 import { SWATCHES, WHITES } from './choices.ts';
 
 /** A white button's colour: from candle orange to daylight blue. */
@@ -74,7 +74,8 @@ export function adjustHtml(name: string, light: HassState, count: number) {
 }
 
 export const adjustCss = `
-  .adjust{--u:7px;width:min(94vw,460px);max-height:92dvh;overflow:auto;scrollbar-width:none;padding:18px;border-radius:26px;color:#fff;
+  .adjust{--u:7px;width:min(94vw,460px);max-height:calc(92dvh - ${TOP_EDGE} - ${BOTTOM_EDGE});overflow:auto;scrollbar-width:none;
+    padding:18px;border-radius:26px;color:#fff;
     background:rgb(16,23,48);border:1px solid #ffffff2b;box-shadow:0 16px 64px #0008}
   .adjust::backdrop{background:#04081499;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
   .adjust>*+*{margin-top:12px}

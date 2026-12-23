@@ -105,6 +105,7 @@ What goes wrong most often:
 | Keep an open page from loading newer cards while something is unsaved | `unsaved` of the card. `ui/self-update.ts` does the rest |
 | Let code outside a card use the card | `Pick<CardHost, …>` in `ui/host.ts` |
 | Close a panel over a page | `ui/close.ts` |
+| Fill the screen, or fix something to it, clear of Home Assistant's top bar and a phone's camera and home bar | `pageHeight`, `TOP_EDGE` and `BOTTOM_EDGE` in `ui/styles.ts` |
 | Open Home Assistant's menu where its top bar is hidden, or know how high that bar is | `ui/menu.ts` |
 | Move something from one place on the screen to another | `ui/fly.ts` |
 | Lay something over the Home Map's plan | an `Overlay` for `overlay-part.ts`, and `RoomTiles` when it has a tile for each room |

@@ -1,6 +1,6 @@
 // How the page fits phones, unfolded phones and tall screens.
 
-import { headerHeight, k } from '../../ui/styles.ts';
+import { BOTTOM_EDGE, TOP_EDGE, k, pageHeight, u } from '../../ui/styles.ts';
 
 export const layoutCss = [
   // Side panel: scrolling, and the home's buttons
@@ -15,18 +15,19 @@ export const layoutCss = [
   :host(.compact) :is(.fx,.spk .st){display:none!important}
   :host(.compact) .bd .lbl{top:50%;left:100%;transform:translateY(-50%);margin:0 0 0 4px}
   :host(.compact) .rchip{padding:4px;border-radius:10px}
-  :host(.narrow){--low:calc(60px + env(safe-area-inset-bottom,0px))}
+  :host(.narrow){--low:60px;--under:#0a1226}
   :host(.narrow) .root{bottom:var(--low)}
   :host(.narrow) .head .panels{display:none}
   :host(.narrow) .low{display:flex;position:absolute;z-index:3;inset:auto 0 0;height:var(--low);align-items:start;
     border:solid #d8edff1c;border-width:1px 0 0;border-radius:0;background:#0a1226;padding:4px 6px}
   :host(.narrow) .low button{flex:1;flex-direction:column;gap:2px;min-width:0;min-height:50px;padding:0;font-size:12px}
   :host(.narrow) .sheet{bottom:calc(var(--low) + var(--edge))}
-  :host(.narrow) .toast{bottom:calc(var(--low) + 16px)}
+  :host(.narrow) .toast{bottom:calc(var(--low) + 16px + ${BOTTOM_EDGE})}
   :host(.compact:not(.isport)) .main{flex-direction:column}
   :host(.compact:not(.isport)) .stage{flex:none;height:max(400px,calc(var(--stH) - var(--tools)));container-type:inline-size}
   :host(.compact:not(.isport)) .side{flex:auto;--u:7px}
-  :host(.compact) .wpop{position:fixed;inset:0!important;height:auto!important}
+  :host(.compact) .wpop{position:fixed;inset:0!important;height:auto!important;
+    padding-block:calc(${u(3)} + ${TOP_EDGE}) calc(${u(3)} + ${BOTTOM_EDGE})}
   :host(.compact:not(.isport)) .sheet{max-width:95%}
   @container (max-width:660px){
     :host(.medium) .clock .h2{display:none}
@@ -56,7 +57,7 @@ export const layoutCss = [
     gap:calc(var(--u)*1.2);-webkit-backdrop-filter:none;backdrop-filter:none}
   #rc-act .abtn{min-height:max(56px,calc(var(--u)*10));font-size:max(12.5px,calc(var(--u)*1.75))}
   #rc-mu .pl{max-width:none}
-  :host(.v2:is(.medium,.compact,.isport)){height:calc(100dvh - ${headerHeight()})}
+  :host(.v2:is(.medium,.compact,.isport)){height:${pageHeight('100dvh')}}
   :host(.v2:is(.medium,.compact,.isport)) .root{padding-top:0;overflow:auto;overscroll-behavior-y:contain;
     touch-action:pan-y pinch-zoom;scrollbar-width:none;--edge:calc(var(--u)*2.2)}
   :host(:is(.medium,.compact,.isport)) .head{position:sticky;top:0;z-index:4;margin-inline:calc(-1*var(--edge));padding:var(--edge);
@@ -74,7 +75,7 @@ export const layoutCss = [
   :host(.v2:is(.isport,.stacked)) .stage{position:sticky;top:var(--map-top)}
   :host(.v2:is(.isport,.stacked)) .main{gap:0}
   :host(.v2:is(.isport,.stacked)) .side{position:relative;z-index:3;flex:auto;gap:10px;margin:8px calc(-1*var(--edge)) 0;
-    padding:18px var(--edge) calc(14px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;background:linear-gradient(#151e3df7,#0e1530fa);
+    padding:18px var(--edge) 14px;border-radius:26px 26px 0 0;background:linear-gradient(#151e3df7,#0e1530fa);
     border-top:1px solid #ffffff2e;box-shadow:0 -10px 30px #0007}
   :host(.v2:is(.isport,.stacked)) .side::before{content:"";position:absolute;top:7px;left:50%;width:44px;height:5px;margin-left:-22px;
     border-radius:3px;background:#ffffff4d}`,

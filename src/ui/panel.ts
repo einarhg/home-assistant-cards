@@ -1,4 +1,4 @@
-import { NAVY, SKY, SKY_INK, headerHeight } from './styles.ts';
+import { NAVY, SKY, SKY_INK, bottomEdgeCss, pageHeight } from './styles.ts';
 
 /** A card on these pages; a dark tray of choices in it. */
 export const CARD = 'linear-gradient(130deg,#202942,#11192e)';
@@ -9,11 +9,12 @@ export const panelCss = `
   :host{display:block;color:#f5f6ff;background:${NAVY};
     font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif);font-variant-numeric:tabular-nums;
     container-type:inline-size}
+  ${bottomEdgeCss}
   *{box-sizing:border-box}
   :host([embedded]){background:transparent}
   :host([embedded]) main{display:block;min-height:0;padding:0;background:none}
   :host([embedded]) article{box-shadow:none}
-  main{min-height:calc(100dvh - ${headerHeight('56px')});padding:clamp(8px,4cqw,60px) clamp(8px,3cqw,34px);
+  main{min-height:${pageHeight('100dvh', '56px')};padding:clamp(8px,4cqw,60px) clamp(8px,3cqw,34px);
     background:radial-gradient(ellipse at top,#1e2a48,transparent 80%);display:grid;align-content:safe center}
   article{margin:auto;width:min(100%,920px);background:${CARD};border:1px solid #ffffff1c;border-radius:26px;
     padding:clamp(14px,3cqw,32px);box-shadow:0 15px 60px #0003}

@@ -59,7 +59,21 @@ export const portraitUnitCss = ':host{--u:clamp(5.6px,1.15vmin,7.2px)}';
  * The height of HA's own top bar, which a full-page card leaves free: 0 when kiosk mode hides the bar (it sets its
  * own variable and leaves HA's at 56px).
  */
-export const headerHeight = (fallback = '0px') => `var(--kiosk-header-height,var(--header-height,${fallback}))`;
+const headerHeight = (fallback = '0px') => `var(--kiosk-header-height,var(--header-height,${fallback}))`;
+
+/**
+ * The edges of a phone's screen: the top one with its camera and clock, and the bottom one with its home bar. HA's own variables, which
+ * its apps fill in. HA keeps both free around a card. What a card fixes to the screen itself has to keep them free too.
+ */
+export const TOP_EDGE = 'var(--safe-area-inset-top,0px)';
+export const BOTTOM_EDGE = 'var(--safe-area-inset-bottom,0px)';
+
+/** The height that HA leaves for a full-page card: the screen without HA's top bar and without its edges. */
+export const pageHeight = (screen: '100vh' | '100dvh', fallback?: string) =>
+  `calc(${screen} - ${headerHeight(fallback)} - ${TOP_EDGE} - ${BOTTOM_EDGE})`;
+
+/** In the bottom edge, below a full-page card, HA shows its own background. This paints it in the card's colour, or in --under. */
+export const bottomEdgeCss = `:host(:not([embedded])){box-shadow:0 ${BOTTOM_EDGE} var(--under,${NAVY})}`;
 
 /** Sizes include padding and border. */
 export const boxSizingCss = '*{box-sizing:border-box}';
@@ -73,6 +87,7 @@ const hostCss = (extra: string) =>
   `:host{display:block;position:relative;${extra};color:#fff;background:${NAVY};overflow:hidden;
     font-family:var(--paper-font-body1_-_font-family,Roboto,-apple-system,sans-serif);
     -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  ${bottomEdgeCss}
     `;
 
 /** Sky background layers (.bg, set by the card, and .shade over it). */
@@ -90,7 +105,7 @@ export const noBlurCss = '@supports (-moz-appearance:none){*{-webkit-backdrop-fi
  * background layers.
  */
 export const screenCss = (controls = 'button') => `
-  ${hostCss(`--u:1vmin;height:calc(100vh - ${headerHeight()});min-height:300px`)}
+  ${hostCss(`--u:1vmin;height:${pageHeight('100vh')};min-height:300px`)}
   ${boxSizingCss}
   ha-icon{display:inline-flex}
   ${controlResetCss(controls)}
@@ -111,7 +126,7 @@ export const pageCss = (
     portraitAt?: number | null;
   } = {},
 ) => `
-  ${hostCss(`--u:clamp(3.4px,1vmin,7.2px);min-height:calc(100vh - ${headerHeight('56px')})`)}
+  ${hostCss(`--u:clamp(3.4px,1vmin,7.2px);min-height:${pageHeight('100vh', '56px')}`)}
   ${boxSizingCss}
   ha-icon{--mdc-icon-size:${u(4)};display:inline-flex}
   ${controlResetCss(controls)}
@@ -318,7 +333,7 @@ export const sheetCss = `
 
 /** Short message at the bottom of the screen (see BaseCard.toast). */
 export const toastCss = `
-  .toast{position:fixed;left:50%;bottom:${u(4)};transform:translate(-50%,${u(3)});z-index:30;
+  .toast{position:fixed;left:50%;bottom:calc(${u(4)} + ${BOTTOM_EDGE});transform:translate(-50%,${u(3)});z-index:30;
     padding:${u(1.4)} ${u(2.8)};border-radius:${u(2.8)};background:rgba(10,16,36,.9);
     border:1px solid rgba(255,255,255,.14);
     font-size:${u(2.2)};white-space:nowrap;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 ${u(1)} ${u(4)} rgba(0,0,0,.4)}
