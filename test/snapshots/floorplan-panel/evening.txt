@@ -490,8 +490,8 @@
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
-<div class="smoke banner">
-<ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>
+<div class="danger banner" role="alert">
+<ha-icon icon="mdi:alert"></ha-icon><span id="danger"></span></div>
 <div class="sheet" id="sheet" inert="">
 <div class="sh-head" id="sh-head"></div>
 <div class="sh-body" id="sh-body"></div></div>
@@ -505,16 +505,16 @@
 
 ## Buttons
 [0] data-alert= "2"
-  tap 1: html 8f619df4
+  tap 1: html 71af13dd
 [1] data-room=7 "LaundryEmpty washer"
-  tap 1: html ffca6506
+  tap 1: html 28de354d
 [2] data-room=8 "Balcony-2.3° · 43%"
-  tap 1: button class "rchip sel"; html 8d234e4f
+  tap 1: button class "rchip sel"; html e14d0d7e
 [3] data-dock=robot data-kind=vacuum "Going home"
-  tap 1: html ffca6506
+  tap 1: html 28de354d
 [4] data-pl=info "Paused · LoungePlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html d4565b8b
+  tap 1: more-info media_player.demo_lounge_audio; html 77e46f88
 [5] data-more=weather.demo_forecast_home "-2°Clear nightWind 1 m/s N · 77% humidity"
-  tap 1: more-info weather.demo_forecast_home; html d4565b8b
+  tap 1: more-info weather.demo_forecast_home; html 77e46f88
 [6] data-robot=robot data-vac=all "Vacuum everywhereGoing home · 31%"
-  tap 1: button text "Tap againGoing home · 31%"; button class "pb rc-vb warn"; html 152c41eb
+  tap 1: button text "Tap againGoing home · 31%"; button class "pb rc-vb warn"; html 71b67e28

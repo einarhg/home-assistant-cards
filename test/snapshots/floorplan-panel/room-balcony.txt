@@ -468,8 +468,8 @@
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
-<div class="smoke banner">
-<ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>
+<div class="danger banner" role="alert">
+<ha-icon icon="mdi:alert"></ha-icon><span id="danger"></span></div>
 <div class="sheet open" id="sheet">
 <div class="sh-head" id="sh-head">
 <div class="ttl">Balcony
@@ -500,4 +500,4 @@
 
 ## Buttons
 [0] data-e=switch.demo_hot_tub data-act=more "On"
-  tap 1: more-info switch.demo_hot_tub; html 35f4f567
+  tap 1: more-info switch.demo_hot_tub; html 345cb6fa

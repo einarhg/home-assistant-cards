@@ -57,6 +57,8 @@ const written = (says: string, form: RegExp) =>
 export const icon = written('an icon like mdi:sofa', /^[a-z]+:[a-z0-9-]+$/);
 export const colour = written('a colour like #fb923c', /^#[0-9a-fA-F]{6}$/);
 export const id = written('an ID of small letters, digits and dashes, starting with a letter', /^[a-z][a-z0-9_-]*$/);
+/** Home Assistant makes these. They may start with a digit: "2nd_floor", or random letters and digits in an old home. */
+export const areaId = written('the ID of an area in Home Assistant', /^[a-z0-9][a-z0-9_-]*$/);
 /** A page of this Home Assistant, never another site. */
 export const isDashboardPath = (v: unknown): v is string => typeof v === 'string' && /^\/(?!\/)[\w/-]+$/.test(v);
 export const page = rule<string>('a page like /home-map/home', { type: 'string', pattern: '^/(?!/)[\\w/-]+$' }, isDashboardPath);

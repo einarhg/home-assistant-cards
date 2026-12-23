@@ -478,8 +478,8 @@
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
-<div class="smoke banner">
-<ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>
+<div class="danger banner" role="alert">
+<ha-icon icon="mdi:alert"></ha-icon><span id="danger"></span></div>
 <div class="sheet" id="sheet" inert="">
 <div class="sh-head" id="sh-head"></div>
 <div class="sh-body" id="sh-body"></div></div>
@@ -493,8 +493,8 @@
 
 ## Buttons
 [0] data-recent=0 ""
-  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://playlist/2","media_content_type":"music","enqueue":"replace"}; toast "Playing Evening"; html 5ea1b7a3
+  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://playlist/2","media_content_type":"music","enqueue":"replace"}; toast "Playing Evening"; html 52f364bc
 [1] data-recent=1 ""
-  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://album/7","media_content_type":"music","enqueue":"replace"}; toast "Playing Example Band - Example Album"; html 38e5df57
+  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://album/7","media_content_type":"music","enqueue":"replace"}; toast "Playing Example Band - Example Album"; html cb102c8e
 [2] data-recent=2 ""
-  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://playlist/1","media_content_type":"music","enqueue":"replace"}; toast "Playing Morning"; html 361b0a00
+  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://playlist/1","media_content_type":"music","enqueue":"replace"}; toast "Playing Morning"; html fe1999e7

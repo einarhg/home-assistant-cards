@@ -2,7 +2,7 @@
 // (store.ts), and homes for tests are folders in config/. docs/settings.md is made from this file.
 
 import {
-  about, box, byName, colour, entity, flag, formerly, icon, id, line, list, matrix, maybe, number, object, oneOf, page, percent,
+  about, areaId, box, byName, colour, entity, flag, formerly, icon, id, line, list, matrix, maybe, number, object, oneOf, page, percent,
   point, positive, text, variants,
 } from './rules.ts';
 import type { Of, Rule } from './rules.ts';
@@ -16,7 +16,7 @@ const favourite = object({
 });
 
 const room = object({
-  area: maybe(about('The ID of its area in Home Assistant. Name, icon, temperature and humidity come from the area unless they are set here', id)),
+  area: maybe(about('The ID of its area in Home Assistant. Name, icon, temperature and humidity come from the area unless they are set here', areaId)),
   name: maybe(about('What the room is called on screen. Needed without an area', text)),
   icon: maybe(icon),
   light: maybe(about('The light, or the group of lights, that stands for the room', entity('light', 'switch'))),
@@ -42,6 +42,8 @@ const device = {
 };
 const moduleName = maybe(about('The device module that knows this brand or integration. Without it the basics work', id));
 const entities = maybe(about('The device\'s other entities, by what they are for. The names are at the end of docs/settings.md', byName(entity())));
+
+const detector = <K extends string>(kind: K) => object({ ...device, kind: oneOf(kind), entity: about('On in danger', entity('binary_sensor')) });
 
 const devices = {
   vacuum: object({
@@ -73,8 +75,12 @@ const devices = {
   door: object({
     ...device, kind: oneOf('door'), entity: about('On while the door is open', entity('binary_sensor')),
     opening: maybe(about('Which door on the plan it is, by the opening\'s ID', id)),
+    inside: maybe(about('A door between rooms or of a closet: that it is open is no warning', flag)),
   }),
-  smoke: object({ ...device, kind: oneOf('smoke'), entity: entity('binary_sensor') }),
+  smoke: detector('smoke'),
+  'carbon-monoxide': detector('carbon-monoxide'),
+  gas: detector('gas'),
+  leak: detector('leak'),
   cover: object({
     ...device, kind: oneOf('cover'), entity: entity('cover'),
     line: maybe(about('Where it hangs on the plan: [x, y, dx, dy], from its fixed end to where it ends when closed', line)),

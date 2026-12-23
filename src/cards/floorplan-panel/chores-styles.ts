@@ -11,7 +11,7 @@ export const choresCss = `
   ${onlyFor(':host(.chores)', `
     .rc:not(.cl){display:none!important}
     .glow{opacity:.1}
-    :is(.fx,.spk,.cinema,[data-kind=heater],[data-kind=smoke],[data-kind=lock]){opacity:0;pointer-events:none}
+    :is(.fx,.spk,.cinema,.bd:not([data-kind=vacuum],[data-kind=appliance])){opacity:0;pointer-events:none}
     :is(.bulbs,.bulbh,.tvl,.radglow,.steam,.curt){opacity:0;pointer-events:none}
     .floor{fill:rgba(185,215,255,.08);transition:fill .3s}
     .floor.no{fill:rgba(2,6,18,.35);cursor:default}

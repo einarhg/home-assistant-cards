@@ -34,7 +34,7 @@ function sparkSvg(values: number[]) {
   ].join('');
 }
 
-const smokeHtml = (on: boolean) => (on ? `<div class="smoke">${haIcon('mdi:smoke-detector-alert')}<b>SMOKE DETECTED</b></div>` : '');
+const dangerHtml = (danger: HomeModel['danger']) => (danger ? `<div class="danger" role="alert">${haIcon(danger.icon)}<b>${esc(danger.text)}</b></div>` : '');
 
 const skyHtml = (background: string) => `<div class="bg" style="background:${background}"></div><div class="shade"></div>`;
 const backHtml = `<button class="rb back" data-act="nav" data-path="home" aria-label="Back">${haIcon('mdi:arrow-left')}</button>`;
@@ -104,7 +104,7 @@ export function homeHtml(h: HomeModel, player: string) {
         `<div class="spark">${sparkSvg(h.history)}</div></div>`,
       ].join(''),
     '</div>',
-    smokeHtml(h.smoke),
+    dangerHtml(h.danger),
   ].filter(Boolean).join('');
 }
 
@@ -132,12 +132,12 @@ export function lightsHtml(m: ReturnType<typeof readLights>) {
     `<div class="lgrid">${lamps}<button class="pill" data-act="light">${haIcon('mdi:power')}${on ? 'All off' : 'All on'}</button></div>`,
     `<div class="lside">${warmth}`,
     `<div class="lsc"${columns > 2 ? ` style="grid-template:none/repeat(${columns},minmax(0,1fr))"` : ''}>${scenes}</div></div></div>`,
-    smokeHtml(m.smoke),
+    dangerHtml(m.danger),
   ].join('');
 }
 
 /** The Movie night page: a place for the shared menu (index.ts puts it in). */
-export const movieHtml = (m: ReturnType<typeof readMovie>) => `${skyHtml(m.background)}${backHtml}<div class="movie"></div>${smokeHtml(m.smoke)}`;
+export const movieHtml = (m: ReturnType<typeof readMovie>) => `${skyHtml(m.background)}${backHtml}<div class="movie"></div>${dangerHtml(m.danger)}`;
 
 /**
  * The music page: the shared player, big, over the cover art (or the sky), with a back button. While a film plays on
@@ -152,6 +152,6 @@ export function musicHtml(m: ReturnType<typeof readMusic>, player: string, film:
     backHtml,
     m.film ? `<div class="sources">${sources()}</div>` : '',
     `<div class="mroot">${player}</div>`,
-    smokeHtml(m.smoke),
+    dangerHtml(m.danger),
   ].join('');
 }

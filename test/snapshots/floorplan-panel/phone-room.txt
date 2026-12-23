@@ -500,8 +500,8 @@
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
-<div class="smoke banner">
-<ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>
+<div class="danger banner" role="alert">
+<ha-icon icon="mdi:alert"></ha-icon><span id="danger"></span></div>
 <div class="sheet open" id="sheet">
 <div class="sh-head" id="sh-head">
 <div class="ttl">Bedroom
@@ -572,7 +572,7 @@
 <ha-icon icon="mdi:arrow-collapse-horizontal"></ha-icon></button></div></div>
 <div class="kv">
 <div class="k">
-<ha-icon icon="mdi:curtains"></ha-icon>Right curtain <span class="mini" style="--p:0%"><i></i></span></div>
+<ha-icon icon="mdi:curtains-closed"></ha-icon>Right curtain <span class="mini" style="--p:0%"><i></i></span></div>
 <div class="btns">
 <button class="pill" data-act="svc" data-s="cover.open_cover" data-e="cover.demo_curtain_2" aria-label="Open">
 <ha-icon icon="mdi:arrow-expand-horizontal"></ha-icon></button>

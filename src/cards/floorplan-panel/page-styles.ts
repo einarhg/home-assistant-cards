@@ -2,7 +2,7 @@
 
 import {
   SKY, SKY_INK, actionButtonCss, blinkKeyframes, cardCss, chipsCss, headerCss, listCss, pillCss, primaryButtonCss, roundButtonCss,
-  screenCss, segmentedCss, sheetCss, smokeCss, toastCss, u,
+  screenCss, segmentedCss, sheetCss, dangerCss, toastCss, u,
 } from '../../ui/styles.ts';
 
 export const pageCss = [
@@ -23,7 +23,7 @@ export const pageCss = [
   `.warnings header{display:flex;align-items:center;justify-content:space-between;font-size:max(18px,${u(3.2)});font-weight:500;padding:${u(2)} ${u(2.5)}}`,
   `.warnings .li{width:100%;text-align:left;min-height:44px;font-size:max(15px,${u(2.4)});padding:${u(1.8)} ${u(2.5)}}`,
   '.warnings .li:active{background:#ffffff18}.warnings .li>ha-icon{--mdc-icon-size:1.3em}',
-  smokeCss,
+  dangerCss,
   toastCss,
   blinkKeyframes,
   headerCss,

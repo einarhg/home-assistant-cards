@@ -23,13 +23,15 @@ and special actions. Support comes in three levels:
 | Lights | On, off, brightness, warmth and colour, each only if the light can. Groups count and switch their members | Philips Hue scenes come in a sensible order, with icons |
 | Thermostat | Target or range, mode, readings, and what it is doing, in °C or °F | Versatile Thermostat: warnings about safety mode, and radiators and sensors that went silent |
 | Lock | State, and locking with one tap. Unlocking opens Home Assistant's own dialog | – |
-| Door, smoke detector | State, on the plan and as a warning | – |
-| Curtain, blind | Open, stop, close, and how far | – |
+| Door | State, on the plan and as a warning. One with `inside` is no warning | – |
+| Smoke, carbon monoxide, gas and leak detector | State, on the plan, and an alarm. Smoke, carbon monoxide and gas cover Overview and the room panel in red | – |
+| Curtain, blind, shade, shutter, awning | Open, stop, close, and how far | – |
 | Hot tub, water heater | On, off, and heating by its power | – |
 | Weather, people, TV | State. The forecast of any weather entity | – |
 
-Any number of each. Everything else has no support yet: lawn mowers, chargers, garage doors, fans, cameras, alarms. A
-script can stand in for a single action, as a button.
+Any number of each, also on one device: an alarm for smoke and carbon monoxide is two. Everything else has no support yet:
+lawn mowers, chargers, garage doors, windows, fans, cameras, alarm systems. A script can stand in for a single action, as a
+button.
 
 ## When a home has a device the project doesn't know
 
@@ -82,8 +84,9 @@ Each kind of device has a folder in `src/devices/` with the same files:
    button. Prefer Home Assistant's own over the integration's, such as
    [`vacuum.clean_area`](https://www.home-assistant.io/actions/vacuum.clean_area/) over a brand's room command. Try each
    one once on the real device, with the owner's yes.
-5. **`roles`** name the entities it uses and how their IDs end. The report and the first draft of the settings find them
-   by it. `npm run reference` puts them into [settings.md](settings.md#entities-of-a-device-by-module).
+5. **`roles`** name the entities it uses and how their IDs end. Home Assistant makes IDs in the language of its server, so
+   what the integration calls an entity (`translation_key`) counts too, as if it were the end of an English ID, and a role
+   may name a `deviceClass`. The report and the first draft of the settings find the entities by it. `npm run reference` puts them into [settings.md](settings.md#entities-of-a-device-by-module).
 6. **Add it to the list** in `index.ts`. `fits` says which integration it is for.
 7. **Test it** in `test/unit/devices.test.mts`: the recorded states, and the words. The test there that asks every
    module the same questions about a device with only its main entity covers it by itself. Give the example home such a

@@ -142,12 +142,31 @@ Every device has a `kind`, an `entity`, and these:
 |---|---|---|
 | `entity` * | `binary_sensor.…` | On while the door is open |
 | `opening` | ID | Which door on the plan it is, by the opening's ID |
+| `inside` | `true` or `false` | A door between rooms or of a closet: that it is open is no warning |
 
 ### Kind `smoke`
 
 | Field | Value | |
 |---|---|---|
-| `entity` * | `binary_sensor.…` |  |
+| `entity` * | `binary_sensor.…` | On in danger |
+
+### Kind `carbon-monoxide`
+
+| Field | Value | |
+|---|---|---|
+| `entity` * | `binary_sensor.…` | On in danger |
+
+### Kind `gas`
+
+| Field | Value | |
+|---|---|---|
+| `entity` * | `binary_sensor.…` | On in danger |
+
+### Kind `leak`
+
+| Field | Value | |
+|---|---|---|
+| `entity` * | `binary_sensor.…` | On in danger |
 
 ### Kind `cover`
 

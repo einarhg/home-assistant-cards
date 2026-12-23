@@ -9,6 +9,7 @@ import { lampState } from '../../devices/light/lamps.ts';
 import { brightnessPct, brightnessTargets, hasColorTemp, lightColor, lightMembers, lightRgb } from '../../devices/light/lights.ts';
 import { roomScenes } from '../../devices/light/scenes.ts';
 import { filmOn, filmSetup } from '../../devices/player/film.ts';
+import { dangerOf, detectorsOf, wordsOf } from '../../devices/detector.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 import { readVacuum, roomZones } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
@@ -31,7 +32,7 @@ interface HeaderChip {
 }
 
 /**
- * The header chips, left to right: weather, appliances while they have something to say, a smoke detector that is
+ * The header chips, left to right: weather, a leak, appliances while they have something to say, a detector that is
  * offline, and music while nothing is loaded (else the player is on the page).
  */
 function chips(hass: States | undefined, home: Home) {
@@ -41,13 +42,18 @@ function chips(hass: States | undefined, home: Home) {
     const text = outside == null ? '–°' : `${Math.round(outside)}°${fallback ? ' forecast' : ''}`;
     out.push({ icon: weatherIcon(stateOf(hass, home.weather)), text, cls: fallback ? 'warn' : '', act: null });
   }
+  // What is deadly covers the whole panel instead (backdrop).
+  const detectors = detectorsOf(hass, home);
+  for (const { icon, text, says, deadly, detector } of detectors) {
+    if (says === 'danger' && !deadly) out.push({ icon, text, cls: 'bad', act: { act: 'more', ent: detector.entity } });
+  }
   for (const { icon, text, tone, tap } of applianceFacts(hass, home, true)) {
     out.push(tap?.do === 'emptied' ? { icon, text, cls: tone + ' lwp', act: { act: 'emptied', id: tap.appliance.id } }
       : { icon, text, cls: tone, act: { act: 'more', ent: tap?.entity } });
   }
-  if (devicesOf(home, 'smoke').some(({ entity }) => !['on', 'off'].includes(stateOf(hass, entity)))) {
-    out.push({ icon: 'mdi:smoke-detector-alert', text: 'Smoke detector offline', cls: 'warn', act: null });
-  }
+  // Of several of a kind that are offline one is enough here.
+  const offline = new Map(detectors.filter(({ says }) => says === 'offline').map(({ detector, icon }) => [wordsOf(detector).offline, icon]));
+  for (const [text, icon] of offline) out.push({ icon, text, cls: 'warn', act: null });
   const player = mainPlayer(home);
   if (player && readPlayer(hass, player.entity).idle) out.push({ icon: 'mdi:music', text: 'Music', cls: '', act: { act: 'nav', path: 'music' } });
   return out;
@@ -82,12 +88,11 @@ function roomLamps(hass: HassStates | undefined, home: Home, room: Room) {
     ({ name, icon, ids: lights, dimmable: brightnessTargets(hass, lights).length > 0, ...lampState(hass, { lights }) }));
 }
 
-/** Behind and over every page: the sky, and the smoke warning. */
+/** Behind and over every page: the sky, and what is deadly. */
 const backdrop = (hass: HassStates | undefined, home: Home) => ({
   background: skyGradient(skyPhase(attrOf(hass, home.sun, 'elevation'))),
-  smoke: isSmoke(hass, home),
+  danger: dangerOf(hass, home),
 });
-export const isSmoke = (hass: HassStates | undefined, home: Home) => devicesOf(home, 'smoke').some(({ entity }) => stateOf(hass, entity) === 'on');
 
 /** Which zone of a robot this room is, if it can clean the room on its own. */
 export const zoneOf = (hass: HassStates | undefined, home: Home, room: Room, vacuum: Vacuum) =>

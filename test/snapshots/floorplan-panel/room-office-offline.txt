@@ -381,8 +381,8 @@
 <ha-icon icon="mdi:string-lights"></ha-icon></div>
 <div class="fx na" id="fx8-1" data-fx="8-1" style="left: 92.344%; top: 86.667%; display: none; --lc: 255,200,97;" title="Christmas">
 <ha-icon icon="mdi:pine-tree"></ha-icon></div>
-<div class="bd " id="bd-front-lock" data-kind="lock" data-more="lock.demo_front" style="left:35.625%;top:9.271%">
-<ha-icon icon="mdi:lock-open-variant"></ha-icon></div>
+<div class="bd warn" id="bd-front-lock" data-kind="lock" data-more="lock.demo_front" style="left:35.625%;top:9.271%">
+<ha-icon icon="mdi:lock-question"></ha-icon></div>
 <div class="bd " id="bd-washer" data-kind="appliance" data-wash="washer" style="left:8.203%;top:15.833%" title="Washer offline">
 <ha-icon icon="mdi:washing-machine"></ha-icon></div>
 <div class="bd " id="bd-robot" data-kind="vacuum" data-dock="robot" style="left:27.344%;top:24.896%">
@@ -437,8 +437,8 @@
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
-<div class="smoke banner">
-<ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>
+<div class="danger banner" role="alert">
+<ha-icon icon="mdi:alert"></ha-icon><span id="danger"></span></div>
 <div class="sheet open" id="sheet">
 <div class="sh-head" id="sh-head">
 <div class="ttl">Office
@@ -492,10 +492,10 @@
 
 ## Buttons
 [0] data-e=scene.demo_office_bright data-light=scene "Bright"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_bright"}; toast "Bright"; html 33986376
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_bright"}; toast "Bright"; html 36d36ab1
 [1] data-e=scene.demo_office_chill_2 data-light=scene "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_chill_2"}; toast "Chill"; html 419f9d94
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_chill_2"}; toast "Chill"; html 4aa6ea75
 [2] data-e=scene.demo_office_orange_fields data-light=scene "Orange fields"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_orange_fields"}; toast "Orange fields"; html a2220499
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_orange_fields"}; toast "Orange fields"; html d94b2334
 [3] data-act=cleanroom data-id=16 data-robot=robot "Vacuum this room"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["16"]}; toast "Vacuum heading to office"; html aaa7345c
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["16"]}; toast "Vacuum heading to office"; html 619e9e13

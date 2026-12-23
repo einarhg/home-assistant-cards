@@ -545,8 +545,8 @@
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
-<div class="smoke banner">
-<ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>
+<div class="danger banner" role="alert">
+<ha-icon icon="mdi:alert"></ha-icon><span id="danger"></span></div>
 <div class="sheet" id="sheet" inert="">
 <div class="sh-head" id="sh-head"></div>
 <div class="sh-body" id="sh-body"></div></div>
@@ -560,12 +560,12 @@
 
 ## Buttons
 [0] data-pl=info "Play That Funky MusicWild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html 167c62e5
+  tap 1: more-info media_player.demo_lounge_audio; html 50022726
 [1] data-pl=rep ""
-  tap 1: call media_player.repeat_set {"entity_id":"media_player.demo_lounge_audio","repeat":"all"}; html 167c62e5
+  tap 1: call media_player.repeat_set {"entity_id":"media_player.demo_lounge_audio","repeat":"all"}; html 50022726
 [2] data-ent=media_player.demo_lounge_audio data-mu=spk "Lounge"
-  tap 1: html 167c62e5
+  tap 1: html 50022726
 [3] data-ent=media_player.demo_speaker_2 data-mu=spk "Study"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_speaker_2","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to Study"; button class "pend"; html cbda1bc1
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_speaker_2","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to Study"; button class "pend"; html 9e2bf1b6
 [4] data-ent=media_player.demo_second_tv data-mu=spk "TV"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_second_tv","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to TV"; button class "pend"; html 30d0df56
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_second_tv","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to TV"; button class "pend"; html b9dca797

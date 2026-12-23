@@ -381,8 +381,8 @@
 <ha-icon icon="mdi:string-lights"></ha-icon></div>
 <div class="fx na" id="fx8-1" data-fx="8-1" style="left: 92.344%; top: 86.667%; display: none; --lc: 255,200,97;" title="Christmas">
 <ha-icon icon="mdi:pine-tree"></ha-icon></div>
-<div class="bd " id="bd-front-lock" data-kind="lock" data-more="lock.demo_front" style="left:35.625%;top:9.271%">
-<ha-icon icon="mdi:lock-open-variant"></ha-icon></div>
+<div class="bd warn" id="bd-front-lock" data-kind="lock" data-more="lock.demo_front" style="left:35.625%;top:9.271%">
+<ha-icon icon="mdi:lock-question"></ha-icon></div>
 <div class="bd " id="bd-washer" data-kind="appliance" data-wash="washer" style="left:8.203%;top:15.833%" title="Washer offline">
 <ha-icon icon="mdi:washing-machine"></ha-icon></div>
 <div class="bd " id="bd-robot" data-kind="vacuum" data-dock="robot" style="left:27.344%;top:24.896%">
@@ -437,8 +437,8 @@
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
-<div class="smoke banner">
-<ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>
+<div class="danger banner" role="alert">
+<ha-icon icon="mdi:alert"></ha-icon><span id="danger"></span></div>
 <div class="sheet" id="sheet" inert="">
 <div class="sh-head" id="sh-head"></div>
 <div class="sh-body" id="sh-body"></div></div>
@@ -452,20 +452,20 @@
 
 ## Buttons
 [0] data-room=0 "Kitchen–°"
-  tap 1: button class "rchip sel"; html 008ebc52
+  tap 1: button class "rchip sel"; html fbf5142f
 [1] data-room=1 "Living room–°"
-  tap 1: button class "rchip sel"; html 5ebcd3ba
+  tap 1: button class "rchip sel"; html 59f45ea3
 [2] data-room=4 "Bathroom–°"
-  tap 1: button class "rchip sel"; html c7434437
+  tap 1: button class "rchip sel"; html 575e3a74
 [3] data-room=5 "Office–°"
-  tap 1: button class "rchip sel"; html ed0807e9
+  tap 1: button class "rchip sel"; html 1114ae4c
 [4] data-room=6 "Bedroom–°"
-  tap 1: button class "rchip sel"; html 4fb77663
+  tap 1: button class "rchip sel"; html ce5ba5c0
 [5] data-room=7 "LaundryWasher offline"
-  tap 1: html 4c18c38c
+  tap 1: html 17a7dce7
 [6] data-room=8 "Balcony–°"
-  tap 1: button class "rchip sel"; html 57c0bb04
+  tap 1: button class "rchip sel"; html 5db25bf3
 [7] data-more=weather.demo_forecast_home "–Unavailable"
-  tap 1: more-info weather.demo_forecast_home; html 3e270049
+  tap 1: more-info weather.demo_forecast_home; html 973dace2
 [8] data-robot=robot data-vac=all "Vacuum everywhereUnavailable"
-  tap 1: button text "Tap againUnavailable"; button class "pb rc-vb warn"; html bbd3faf3
+  tap 1: button text "Tap againUnavailable"; button class "pb rc-vb warn"; html 7344a998

@@ -335,6 +335,8 @@
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl"></span></div>
 <div class="bd good" id="bd-smoke-down" data-kind="smoke" data-more="binary_sensor.smoke_downstairs" style="left:13.298%;top:21.500%">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
+<div class="bd good" id="bd-co" data-kind="carbon-monoxide" data-more="binary_sensor.garage_co" style="left:74.468%;top:42.000%">
+<ha-icon icon="mdi:molecule-co"></ha-icon></div>
 <div class="spk on" id="spk-kitchen-speaker" data-act="spk" data-e="media_player.kitchen" title="Kitchen" style="left:62.766%;top:8.000%">
 <ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Morning Song · The Examples</span></div></div></div>
 <div class="seg floors" role="group" aria-label="Floor">
@@ -443,8 +445,8 @@
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores" aria-current="page">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
-<div class="smoke banner">
-<ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>
+<div class="danger banner" role="alert">
+<ha-icon icon="mdi:alert"></ha-icon><span id="danger"></span></div>
 <div class="sheet" id="sheet" inert="">
 <div class="sh-head" id="sh-head"></div>
 <div class="sh-body" id="sh-body"></div></div>
@@ -458,8 +460,8 @@
 
 ## Buttons
 [0] data-e=robot-down data-cl=robot "Dusty"
-  tap 1: html 9c6975fb
+  tap 1: html 7585c230
 [1] data-e=robot-up data-cl=robot "Sweeps"
-  tap 1: button class "on"; html c3ebe358
+  tap 1: button class "on"; html 01692635
 [2] data-cl=go "Clean kitchen"
-  tap 1: call vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}; html fafcac38
+  tap 1: call vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}; html cdc244b9

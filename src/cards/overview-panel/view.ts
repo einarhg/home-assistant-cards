@@ -1,7 +1,7 @@
 // HTML for each section of the page. Pure functions: data in, HTML string out.
 // Controls carry data-a="<action>" (handled in index.ts) and data-e="<entity>" where needed.
 
-import { attrOf, freshNumber, isMissing, stateObj, stateOf } from '../../core/ha.ts';
+import { attrOf, canLock, freshNumber, stateObj, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import type { HistoryResult } from '../../core/history.ts';
 import { oneDecimal } from '../../core/num.ts';
@@ -10,6 +10,9 @@ import { dateText, greeting, timeText } from '../../core/time.ts';
 import type { clock as readClock } from '../../core/time.ts';
 import { readThermostat } from '../../devices/climate/thermostat.ts';
 import type { Target, ThermostatTargets } from '../../devices/climate/thermostat.ts';
+import { coverLook } from '../../devices/cover.ts';
+import { dangerOf, detectorsOf } from '../../devices/detector.ts';
+import { readLock } from '../../devices/lock.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 import { robotBody } from '../../devices/vacuum/drawing.ts';
 import { cleanedWords, readVacuum, vacuumColour } from '../../devices/vacuum/index.ts';
@@ -31,19 +34,15 @@ import type { readHealth } from './model.ts';
 
 type States = HassStates | undefined;
 
-const on = (hass: States) => ({ entity }: { entity: string }) => stateOf(hass, entity) === 'on';
 /** The head of a section. `right` is HTML. */
 const title = (icon: string, text: string, right = '') => `<div class="ttl"><span>${haIcon(`mdi:${icon}`)}${text}</span>${right}</div>`;
 /** A tap opens the entity's details. */
 const info = (entity?: string) => `data-a="info" data-e="${esc(entity)}"`;
 
-/** Red banner while a smoke detector goes off. */
+/** Smoke or gas covers the page in red. */
 export function alertSection(hass: States, home: Home) {
-  const detectors = devicesOf(home, 'smoke');
-  const smoke = detectors.filter(on(hass));
-  if (!smoke.length) return '';
-  const where = detectors.length > 1 ? smoke.map(({ room }) => room?.name).filter(Boolean).join(', ') : '';
-  return `<div class="smoke">${haIcon('mdi:fire-alert')}<b>Smoke detected${where && ` · ${esc(where)}`}</b></div>`;
+  const danger = dangerOf(hass, home);
+  return danger ? `<div class="danger">${haIcon(danger.icon)}<b>${esc(danger.text)}</b></div>` : '';
 }
 
 /** A fact as a chip. */
@@ -137,28 +136,22 @@ export function vacuumSection(hass: States, home: Home, busy: (vacuum: Vacuum) =
 export const musicSection = (hass: PlayerHass | undefined, home: Home) => playerHtml(hass, home, mainPlayer(home)?.entity);
 
 /** A lock as a button. It locks an unlocked door, else it opens the lock's details. */
-function lockButton(hass: States, { entity, name }: Device<'lock'>, named: boolean) {
-  const lock = stateOf(hass, entity);
-  const [look, act, icon, word, hint] = lock === 'unlocked' ? ['warn', 'lock', 'mdi:lock-open-variant', 'Unlocked', 'Tap to lock']
-    : lock === 'locked' ? ['good', 'info', 'mdi:lock', 'Locked', 'Unlock…'] : ['warn', 'info', 'mdi:lock-clock', cap(lock), 'Smart lock'];
+function lockButton(hass: States, lock: Device<'lock'>, named: boolean) {
+  const { state, icon, tone, word } = readLock(hass, lock);
+  const [act, hint] = canLock(state) ? ['lock', 'Tap to lock'] : ['info', state === 'locked' ? 'Unlock…' : 'Smart lock'];
   return [
-    `<button class="lockb ${look}" data-a="${act}" data-e="${esc(entity)}">${haIcon(icon)}`,
-    `<div><b>${esc(word)}</b><span>${named ? `${esc(name)} · ` : ''}${hint}</span></div></button>`,
+    `<button class="lockb ${tone}" data-a="${act}" data-e="${esc(lock.entity)}">${haIcon(icon)}`,
+    `<div><b>${esc(cap(word))}</b><span>${named ? `${esc(lock.name)} · ` : ''}${hint}</span></div></button>`,
   ].join('');
 }
 
-/** What a sensor's states look like: a class, an icon and a word. */
-type Looks = Record<'on' | 'off' | 'unknown', readonly [look: string, icon: string, word: string]>;
-const DOOR: Looks = {
-  on: ['bad', 'mdi:door-open', 'Open'], off: ['', 'mdi:door-closed', 'Closed'], unknown: ['warn', 'mdi:help-circle', 'Offline'],
-};
-const SMOKE: Looks = {
-  on: ['bad', 'mdi:fire-alert', 'SMOKE'], off: ['', 'mdi:smoke-detector-variant', 'Clear'], unknown: ['warn', 'mdi:smoke-detector-variant', 'Offline'],
-};
-function sensorTile(hass: States, entity: string, name: string, looks: Looks) {
+const sensorTile = (entity: string, name: string, [look, icon, word]: readonly [look: string, icon: string, word: string]) =>
+  `<div class="st ${look}" ${info(entity)}>${haIcon(icon)}<div><b>${word}</b>${esc(name)}</div></div>`;
+
+function doorTile(hass: States, { entity, name, inside }: Device<'door'>) {
   const state = stateOf(hass, entity);
-  const [look, icon, word] = looks[state === 'on' || state === 'off' ? state : 'unknown'];
-  return `<div class="st ${look}" ${info(entity)}>${haIcon(icon)}<div><b>${word}</b>${esc(name)}</div></div>`;
+  return sensorTile(entity, name, state === 'on' ? [inside ? '' : 'bad', 'mdi:door-open', 'Open'] : state === 'off' ? ['', 'mdi:door-closed', 'Closed']
+    : ['warn', 'mdi:help-circle', 'Offline']);
 }
 
 /** A curtain or blind: how far it is open, and its three buttons. */
@@ -166,22 +159,26 @@ function coverRow(hass: States, { entity, name }: Device<'cover'>) {
   const position = attrOf(hass, entity, 'current_position');
   const state = stateOf(hass, entity);
   const open = position == null ? cap(state) : Number(position) >= 99 ? 'Open' : Number(position) <= 1 ? 'Closed' : `${String(position)}% open`;
+  const { icon, arrows } = coverLook(hass, entity);
   const button = (service: string, label: string, icon: string) =>
-    `<button class="rb" data-a="cover" data-s="${service}" data-e="${esc(entity)}" aria-label="${label}">${haIcon(`mdi:${icon}`)}</button>`;
+    `<button class="rb" data-a="cover" data-s="${service}" data-e="${esc(entity)}" aria-label="${label}">${haIcon(icon)}</button>`;
   return [
-    `<div class="cur">${haIcon(state === 'closed' ? 'mdi:curtains-closed' : 'mdi:curtains')}`,
+    `<div class="cur">${haIcon(icon)}`,
     `<div class="cn" ${info(entity)}>${esc(name)}<small>${esc(open)}</small></div>`,
-    button('open_cover', 'Open', 'arrow-expand-horizontal'), button('stop_cover', 'Stop', 'pause'),
-    button('close_cover', 'Close', 'arrow-collapse-horizontal'), '</div>',
+    button('open_cover', 'Open', arrows.open), button('stop_cover', 'Stop', 'mdi:pause'),
+    button('close_cover', 'Close', arrows.close),
+    '</div>',
   ].join('');
 }
 
-/** Lock buttons, doors, smoke detectors and curtains. */
+/** Lock buttons, doors, detectors and curtains. */
 export function securitySection(hass: States, home: Home) {
   const locks = devicesOf(home, 'lock').map((lock, _, all) => lockButton(hass, lock, all.length > 1));
-  const doors = devicesOf(home, 'door').map(({ entity, name }) => sensorTile(hass, entity, name, DOOR));
-  const detectors = devicesOf(home, 'smoke').map(({ entity, room }, _, all) =>
-    sensorTile(hass, entity, all.length > 1 && room ? `Smoke · ${room.name}` : 'Smoke', SMOKE));
+  const doors = devicesOf(home, 'door').map((door) => doorTile(hass, door));
+  const detectors = detectorsOf(hass, home).map(({ detector: { entity }, says, name, icon }) => {
+    const [look, word] = says === 'danger' ? ['bad', 'DANGER'] : says === 'clear' ? ['', 'Clear'] : ['warn', 'Offline'];
+    return sensorTile(entity, name, [look!, icon, word!]);
+  });
   const covers = devicesOf(home, 'cover').map((cover) => coverRow(hass, cover));
   return [
     title('shield-home', 'Home &amp; security'), ...locks,
@@ -217,24 +214,20 @@ export function weatherSection(hass: States, home: Home, forecast: ForecastEntry
 
 /** Home health lines. `h` from readHealth. */
 export function healthSection(hass: States, home: Home, h: ReturnType<typeof readHealth>) {
-  const line = (icon: string, html: string, look = '') => `<div class="li ${look}">${haIcon(`mdi:${icon}`)}<span>${html}</span></div>`;
+  const row = (icon: string, html: string, look = '') => `<div class="li ${look}">${haIcon(icon)}<span>${html}</span></div>`;
+  const line = (icon: string, html: string, look = '') => row(`mdi:${icon}`, html, look);
   const count = (icon: string, n: number, one: string, many: string, look = '') => line(icon, `<b>${n}</b> ${n === 1 ? one : many}`, look);
   const path = home.pages.health;
   const groups = path && hass ? findings(hass, home) : [];
   const off = groups.filter((g) => g.power).length;
   const unavailable = groups.filter((g) => !g.power && g.issues.some((i) => i.kind === 'offline')).length;
-  const locks = devicesOf(home, 'lock').map(({ entity, name }, _, all) => {
-    const lock = stateOf(hass, entity);
-    const who = all.length > 1 ? esc(name) : 'Smart lock';
-    if (lock === 'locked') return line('lock', `${who} is secured`);
-    return line(lock === 'unlocked' ? 'lock-open-variant' : 'lock', `${who} is <b>${esc(isMissing(lock) ? 'offline' : lock)}</b>`, 'warn');
+  const locks = devicesOf(home, 'lock').map((lock, _, all) => {
+    const { state, icon, word } = readLock(hass, lock);
+    const who = all.length > 1 ? esc(lock.name) : 'Smart lock';
+    return state === 'locked' ? row(icon, `${who} is secured`) : row(icon, `${who} is <b>${esc(word)}</b>`, 'warn');
   });
-  const smoke = devicesOf(home, 'smoke').map(({ entity, room }, _, all) => {
-    const state = stateOf(hass, entity);
-    const where = all.length > 1 && room ? ` · ${esc(room.name)}` : '';
-    if (state === 'on') return line('fire-alert', `<b>Smoke detected</b>${where}`, 'bad');
-    return line('smoke-detector-variant', (state === 'off' ? 'No smoke detected' : 'Smoke detector offline') + where, state === 'off' ? '' : 'warn');
-  });
+  const detectors = detectorsOf(hass, home).map(({ says, text, icon }) =>
+    row(icon, says === 'danger' ? `<b>${esc(text)}</b>` : esc(text), { danger: 'bad', clear: '', offline: 'warn' }[says]));
   return [
     title('heart-pulse', 'Home health', path && `<button class="pill" style="min-height:44px" data-a="nav" data-p="${esc(path)}">Details ↗</button>`),
     count('lightbulb-group', h.li, 'light on', 'lights on'), count('toggle-switch', h.sw, 'switch on', 'switches on'),
@@ -242,7 +235,7 @@ export function healthSection(hass: States, home: Home, h: ReturnType<typeof rea
     path ? line('lan-disconnect', `<b>${unavailable}</b> groups with unavailable entities${off ? ` · ${off} powered off` : ''}`)
       : line('lan-disconnect', `<b>${h.un}</b> entities unavailable`, h.un > 50 ? 'warn' : ''),
     h.low.length ? line('battery-alert', `<b>Low battery:</b> ${esc(h.low.join(', '))}`, 'warn') : line('battery-check', 'All batteries healthy'),
-    ...locks, ...smoke,
+    ...locks, ...detectors,
   ].join('');
 }
 

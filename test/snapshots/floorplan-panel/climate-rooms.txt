@@ -573,8 +573,8 @@
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
-<div class="smoke banner">
-<ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>
+<div class="danger banner" role="alert">
+<ha-icon icon="mdi:alert"></ha-icon><span id="danger"></span></div>
 <div class="sheet" id="sheet" inert="">
 <div class="sh-head" id="sh-head"></div>
 <div class="sh-body" id="sh-body"></div></div>
@@ -588,20 +588,20 @@
 
 ## Buttons
 [0] data-v=valve data-climate=metric "Valve opening"
-  tap 1: button class "on"; html 52b7bbf8
+  tap 1: button class "on"; html 976a0b8b
 [1] data-v=bathroom data-climate=room "BathroomTarget 22.0°23.9°No history available"
-  tap 1: button class "rd sel"; html 9debfe12
+  tap 1: button class "rd sel"; html b0ac7739
 [2] data-v=bedroom data-climate=room "BedroomTarget 21.0°19.5°18°19°20°21°14:0020:0002:0008:00now"
-  tap 1: html 07157ad2
+  tap 1: html 5057d6f9
 [3] data-v=kitchen data-climate=room "Kitchen23.5°No history available"
-  tap 1: button class "rd sel"; html 9c436fa1
+  tap 1: button class "rd sel"; html 727c7d62
 [4] data-v=office data-climate=room "OfficeTarget 19.0°21.4°No history available"
-  tap 1: button class "rd sel"; html 6c4b6af8
+  tap 1: button class "rd sel"; html 2c54b28b
 [5] data-v=living data-climate=room "Living roomTarget 22.0°22.4°21°22°23°14:0020:0002:0008:00now"
-  tap 1: button class "rd sel"; html 136247c6
+  tap 1: button class "rd sel"; html 73c53d0d
 [6] data-v=balcony data-climate=room "Balcony5.8°No history available"
-  tap 1: button class "rd sel"; html 4934500d
+  tap 1: button class "rd sel"; html 4075b67e
 [7] data-overlay=climate "Back to the mapLast 24 hours"
-  tap 1: button text "All roomsLast 24 hours"; html bc82b009
+  tap 1: button text "All roomsLast 24 hours"; html 5ab344f2
 [8] data-climate=page "More"
-  tap 1: navigate /dashboard-climate/graphs; html 07157ad2
+  tap 1: navigate /dashboard-climate/graphs; html 5057d6f9

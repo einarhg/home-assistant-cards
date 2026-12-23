@@ -66,9 +66,9 @@ button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none
 .abtn.bad,.abtn.arm{background:rgba(255,93,93,.22);border-color:rgba(255,93,93,.65);color:#ffc2c2}
 .abtn.good{background:rgba(125,255,176,.12);border-color:rgba(125,255,176,.45);color:#c4ffdc}
 .abtn.on,.abtn.run{box-shadow:0 0 calc(var(--u)*2.4) rgba(125,211,252,.3)}
-.smoke{position:absolute;top:0;left:0;right:0;bottom:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2);background:rgba(200,20,20,.9);font-weight:700;animation:blink 1s ease-in-out infinite}
-.smoke ha-icon{--mdc-icon-size:calc(var(--u)*18)}
-.smoke b{font-size:calc(var(--u)*7)}
+.danger{position:absolute;top:0;left:0;right:0;bottom:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2);background:rgba(200,20,20,.9);font-weight:700;animation:blink 1s ease-in-out infinite}
+.danger ha-icon{--mdc-icon-size:calc(var(--u)*18)}
+.danger b{font-size:calc(var(--u)*7)}
 .lvb{position:relative;box-sizing:border-box;border-radius:calc(var(--u)*2);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);overflow:hidden;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:border-color .4s}
 .lvb.on{border-color:rgba(var(--lc),.38)}
 .lvb>b{position:absolute;left:0;top:0;bottom:0;width:var(--lp,0%);background:linear-gradient(90deg,rgba(var(--lc),.12),rgba(var(--lc),.34));box-shadow:inset -2px 0 0 rgba(var(--lc),.8);transition:width .35s;pointer-events:none}
@@ -268,14 +268,14 @@ button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none
 .sources{position:absolute;z-index:3;display:flex;gap:calc(var(--u)*1.8)}
 .sources .rb{width:calc(var(--u)*12.8);height:calc(var(--u)*12.8)}
 .sources ha-icon{--mdc-icon-size:calc(var(--u)*6)}
-@media (orientation:landscape){:is(.root,.lights,.movie,.mroot,.artbg,.back,.sources,.smoke,.toast){--u:min(0.595cqw,1.000cqh)}
+@media (orientation:landscape){:is(.root,.lights,.movie,.mroot,.artbg,.back,.sources,.danger,.toast){--u:min(0.595cqw,1.000cqh)}
 .root{grid-template:"head head head" auto "therm light act" minmax(0,1fr) "therm low act" auto/minmax(0,1.1fr) minmax(0,1.08fr) minmax(0,.78fr)}
 .act{grid-auto-rows:minmax(0,1fr)}
 .lights{grid-template:calc(var(--u)*12.8) minmax(0,1fr)/minmax(0,1.35fr) minmax(0,1fr)}
 .mroot{padding:calc(var(--u)*4) calc(var(--u)*5) calc(var(--u)*4) calc(var(--u)*20)}
 .sources{flex-direction:column;left:calc(var(--u)*2.4);top:calc(var(--u)*17)}
 }
-@media (orientation:portrait){:is(.root,.lights,.movie,.mroot,.artbg,.back,.sources,.smoke,.toast){--u:min(1.000cqw,0.526cqh)}
+@media (orientation:portrait){:is(.root,.lights,.movie,.mroot,.artbg,.back,.sources,.danger,.toast){--u:min(1.000cqw,0.526cqh)}
 .root{grid-template:"head" auto "therm" minmax(0,1.3fr) "light" minmax(calc(var(--u)*50),1fr) "act" calc(var(--u)*23) "low" auto/minmax(0,1fr)}
 .head{flex-wrap:wrap}
 .when{flex:1 1 100%}
@@ -286,7 +286,7 @@ button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none
 .sources{right:calc(var(--u)*2.4);top:calc(var(--u)*2.2)}
 .movie{padding-top:calc(var(--u)*17);overflow-y:auto}
 }
-@media (orientation:portrait) and (min-aspect-ratio:3/5){:is(.root,.lights,.movie,.mroot,.artbg,.back,.sources,.smoke,.toast){--u:min(1.000cqw,0.667cqh)}
+@media (orientation:portrait) and (min-aspect-ratio:3/5){:is(.root,.lights,.movie,.mroot,.artbg,.back,.sources,.danger,.toast){--u:min(1.000cqw,0.667cqh)}
 .root{grid-template:"head head" auto "therm light" minmax(0,1fr) "act act" calc(var(--u)*20) "low low" auto/minmax(0,1fr) minmax(0,1fr)}
 }
 .toast{position:fixed;left:50%;bottom:calc(var(--u)*4);transform:translate(-50%,calc(var(--u)*3));z-index:30;padding:calc(var(--u)*1.4) calc(var(--u)*2.8);border-radius:calc(var(--u)*2.8);background:rgba(10,16,36,.9);border:1px solid rgba(255,255,255,.14);font-size:calc(var(--u)*2.2);white-space:nowrap;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 calc(var(--u)*1) calc(var(--u)*4) rgba(0,0,0,.4)}

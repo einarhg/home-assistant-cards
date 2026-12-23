@@ -73,7 +73,7 @@
 <div class="chip ">
 <ha-icon icon="mdi:lightbulb-on"></ha-icon><span>8 lights on</span></div>
 <div class="chip warn" data-act="info" data-id="lock.demo_front">
-<ha-icon icon="mdi:lock-alert"></ha-icon><span>Lock offline</span></div>
+<ha-icon icon="mdi:lock-question"></ha-icon><span>Lock offline</span></div>
 <div class="chip " data-act="info" data-id="sensor.demo_washing_machine_operation_state">
 <ha-icon icon="mdi:timer-outline"></ha-icon><span>Wash scheduled</span></div>
 <div class="chip good">

@@ -1,11 +1,13 @@
-// Short facts about the home for the header of a card: its lights, locks, open doors, appliances and who is there.
+// Short facts about the home for the header of a card: its lights, dangers, locks, open doors, appliances and who is there.
 
 import { cap } from '../../core/text.ts';
-import { isMissing, stateOf } from '../../core/ha.ts';
+import { canLock, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { isWaiting, noteOf, readAppliance } from '../../devices/appliance/index.ts';
 import type { Appliance } from '../../devices/appliance/index.ts';
 import { lampsOn } from '../../devices/light/lamps.ts';
+import { detectorsOf } from '../../devices/detector.ts';
+import { readLock } from '../../devices/lock.ts';
 import { personName, whereabouts } from '../../devices/person.ts';
 import { devicesOf, lampsOf } from '../../home/home.ts';
 import type { Device, Home } from '../../home/home.ts';
@@ -23,18 +25,15 @@ export interface Fact {
 }
 
 /** `named`: the home has several locks. */
-function lockFact(hass: Hass, { entity, name }: Device<'lock'>, named: boolean): Fact {
-  const state = stateOf(hass, entity);
-  const [door, lock] = named ? [name, name] : ['Door', 'Lock'];
-  const tap = { do: 'info', entity } as const;
-  if (isMissing(state)) return { icon: 'mdi:lock-alert', text: `${lock} offline`, tone: 'warn', tap };
-  switch (state) {
-    case 'unlocked': return { icon: 'mdi:lock-open-variant', text: `${door} unlocked`, tone: 'warn', hint: 'tap to lock', tap: { do: 'lock', entity } };
-    case 'locked': return { icon: 'mdi:lock', text: `${door} locked`, tone: '', tap };
-    case 'jammed': return { icon: 'mdi:lock-alert', text: `${lock} jammed`, tone: 'warn', tap };
-    case 'open': return { icon: 'mdi:door-open', text: `${door} open`, tone: 'warn', tap };
-    default: return { icon: 'mdi:lock-clock', text: `${cap(state)}…`, tone: '', tap }; // locking, unlocking, opening
-  }
+function lockFact(hass: Hass, lock: Device<'lock'>, named: boolean): Fact {
+  const { entity } = lock;
+  const { state, icon, tone, word } = readLock(hass, lock);
+  const who = named ? lock.name : ['jammed', 'offline'].includes(word) ? 'Lock' : 'Door';
+  const text = word.endsWith('…') && !named ? cap(word) : `${who} ${word}`;
+  return {
+    icon, text, tone: tone === 'warn' || tone === 'bad' ? 'warn' : '',
+    ...(canLock(state) ? { hint: 'tap to lock', tap: { do: 'lock', entity } } : { tap: { do: 'info', entity } }),
+  };
 }
 
 /** `quiet`: also the ones with nothing going on, for a screen with room for them. */
@@ -51,8 +50,10 @@ export function homeFacts(hass: Hass, home: Home): Fact[] {
   const lights = lampsOn(hass, lampsOf(home));
   return [
     { icon: lights ? 'mdi:lightbulb-on' : 'mdi:lightbulb-outline', text: `${lights} ${lights === 1 ? 'light' : 'lights'} on`, tone: '' },
+    ...detectorsOf(hass, home).filter(({ says }) => says === 'danger')
+      .map(({ icon, text, detector: { entity } }): Fact => ({ icon, text, tone: 'warn', tap: { do: 'info', entity } })),
     ...devicesOf(home, 'lock').map((lock, _, all) => lockFact(hass, lock, all.length > 1)),
-    ...devicesOf(home, 'door').filter(({ entity }) => stateOf(hass, entity) === 'on')
+    ...devicesOf(home, 'door').filter(({ entity, inside }) => !inside && stateOf(hass, entity) === 'on')
       .map(({ entity, name }): Fact => ({ icon: 'mdi:door-open', text: `${name} open`, tone: 'warn', tap: { do: 'info', entity } })),
     ...applianceFacts(hass, home),
     ...people.flatMap((person): Fact[] => {

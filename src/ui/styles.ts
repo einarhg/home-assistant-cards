@@ -325,11 +325,11 @@ export const toastCss = `
   .toast.on{opacity:1;transform:translate(-50%,0)}
 `;
 
-/** Full-screen smoke warning (.smoke: big icon and a <b> line), blinking red over everything. */
-export const smokeCss = `
-  .smoke{position:absolute;top:0;left:0;right:0;bottom:0;z-index:9;display:flex;flex-direction:column;
+/** Full-screen warning of danger, such as smoke (.danger: big icon and a <b> line), blinking red over everything. */
+export const dangerCss = `
+  .danger{position:absolute;top:0;left:0;right:0;bottom:0;z-index:9;display:flex;flex-direction:column;
     align-items:center;justify-content:center;gap:${u(2)};background:rgba(200,20,20,.9);font-weight:700;
     animation:blink 1s ease-in-out infinite}
-  .smoke ha-icon{--mdc-icon-size:${u(18)}}
-  .smoke b{font-size:${u(7)}}
+  .danger ha-icon{--mdc-icon-size:${u(18)}}
+  .danger b{font-size:${u(7)}}
 `;

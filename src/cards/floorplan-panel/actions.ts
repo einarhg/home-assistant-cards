@@ -109,7 +109,7 @@ export function wireActions(card: HomeMap) {
       const cover = devicesOf(card.home, 'cover').find((c) => c.id === id);
       if (!cover) return;
       const open = coverPosition(card.hass, cover.entity) > 50;
-      void card.report(card.call('cover', open ? 'close_cover' : 'open_cover', { entity_id: cover.entity }), open ? 'Closing curtain' : 'Opening curtain');
+      void card.report(card.call('cover', open ? 'close_cover' : 'open_cover', { entity_id: cover.entity }), `${cover.name} ${open ? 'closes' : 'opens'}`);
     },
     room: (_el, index) => tapRoom(Number(index)),
     wash(_el, id) {

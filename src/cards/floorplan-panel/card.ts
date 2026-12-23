@@ -305,7 +305,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     const background = sr.getElementById('bg');
     if (background) background.style.background = skyGradient(skyPhase(attrOf(this.hass, this.home.sun, 'elevation')));
     this.header.drawClock();
-    sr.host.classList.toggle('alarmon', warnings(this.hass, this.home).some(({ level }) => level === 3));
+    this.drawDanger();
     this.drawPlan();
     this.robots.forEach((robot) => robot.move());
     this.floor.rooms.forEach(({ outline }, ri) => {
@@ -324,6 +324,15 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.map.drawWeather(this.model);
     this.sheet.draw();
     this.overlay.draw();
+  }
+
+  /** The banner over everything: smoke, gas or a leak. */
+  private drawDanger() {
+    const root = this.shadowRoot;
+    const dangers = warnings(this.hass, this.home).filter(({ level }) => level === 3);
+    this.classList.toggle('alarmon', dangers.length > 0);
+    this.setText('danger', dangers.map(({ text }) => text).join(', '));
+    if (dangers[0]?.icon) root.querySelector('.banner ha-icon')?.setAttribute('icon', dangers[0].icon);
   }
 
   /** The rooms, their names, the lamps and the light on the floor. */

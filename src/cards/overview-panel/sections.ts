@@ -2,6 +2,7 @@
 // for small sections. Time-dependent playback and the history chart use keys to avoid rebuilding their DOM.
 import { freshNumber } from '../../core/ha.ts';
 import { clock } from '../../core/time.ts';
+import { isDetector } from '../../devices/detector.ts';
 import { playerSignature } from '../../features/music/music.ts';
 import { actionsOn, devicesOf, mainPlayer } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
@@ -49,7 +50,7 @@ const sections: Record<Name, Section> = {
     draw: ({ laundries }) => laundries.map((laundry) => laundry.render()).join('<hr>'),
   },
   security: {
-    has: (home) => (['lock', 'door', 'smoke', 'cover'] as const).some((kind) => devicesOf(home, kind).length),
+    has: (home) => home.devices.some((device) => ['lock', 'door', 'cover'].includes(device.kind) || isDetector(device)),
     draw: ({ hass, home }) => view.securitySection(hass, home),
   },
   weather: { has: (home) => !!home.weather, draw: ({ hass, home, feed }) => view.weatherSection(hass, home, feed.data.daily) },

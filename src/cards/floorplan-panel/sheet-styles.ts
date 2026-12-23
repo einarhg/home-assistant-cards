@@ -1,4 +1,4 @@
-// A room’s sheet, the smoke banner and the popup with a part of a robot's page.
+// A room’s sheet, the banner for danger and the popup with a part of a robot's page.
 
 import { adjustCss } from '../../features/lights/adjust.ts';
 import { roomLightsCss } from '../../features/lights/room.ts';
@@ -6,7 +6,7 @@ import { closeCss } from '../../ui/close.ts';
 import { u } from '../../ui/styles.ts';
 
 export const roomSheetCss = [
-  // Room sheet, smoke banner, toast and the popup
+  // Room sheet, banner for danger, toast and the popup
   `.sheet{--u:7px;position:absolute;z-index:5;top:var(--map-top);right:var(--edge);bottom:var(--edge);
     width:var(--rail-width);display:flex;flex-direction:column;padding:0;overflow:hidden;
     transform:translateX(110%);transition:transform .26s ease,opacity .22s;opacity:0;pointer-events:none}
@@ -52,7 +52,7 @@ export const roomSheetCss = [
   `.btns .pill{min-width:44px}`,
   `.mini{flex:0 1 ${u(12)};min-width:20px;height:${u(1.2)};border-radius:${u(.6)};background:rgba(255,255,255,.14);overflow:hidden}`,
   '.mini i{display:block;height:100%;width:var(--p);background:#d9c7ff}',
-  `.smoke.banner{inset:${u(15)} auto auto 50%;transform:translateX(-50%);padding:${u(1.6)} ${u(3)};
+  `.danger.banner{inset:${u(15)} auto auto 50%;transform:translateX(-50%);padding:${u(1.6)} ${u(3)};
     border-radius:${u(3)};font-size:${u(2.6)};display:none;flex-direction:row;gap:${u(1.2)};animation:none}`,
   `.banner ha-icon{--mdc-icon-size:${u(3.6)}}`,
   ':host(.alarmon) .alarm{opacity:1;animation:blink 1.2s infinite}',

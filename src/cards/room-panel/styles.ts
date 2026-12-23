@@ -7,7 +7,7 @@ import { levelBarRowCss, levelBarTallCss } from '../../ui/level-bar.ts';
 import { dialGlowCss } from '../../features/climate/dial.ts';
 import { playerCss, playerPageCss, playerStripCss } from '../../features/music/music.ts';
 import {
-  actionButtonCss, animationsCss, cardCss, chipsCss, headerCss, pillCss, roundButtonCss, screenCss, smokeCss, u,
+  actionButtonCss, animationsCss, cardCss, chipsCss, headerCss, pillCss, roundButtonCss, screenCss, dangerCss, u,
 } from '../../ui/styles.ts';
 
 /** The height of a button, and the row a back button takes at the top left. */
@@ -16,7 +16,7 @@ const TOP = u(2.2);
 const SIDE = u(2.4);
 /** Each page's unit: the largest that still gives it the `across` by `down` units it is drawn for. */
 const unit = (across: number, down: number) =>
-  `:is(.root,.lights,.movie,.mroot,.artbg,.back,.sources,.smoke,.toast){--u:min(${(100 / across).toFixed(3)}cqw,${(100 / down).toFixed(3)}cqh)}`;
+  `:is(.root,.lights,.movie,.mroot,.artbg,.back,.sources,.danger,.toast){--u:min(${(100 / across).toFixed(3)}cqw,${(100 / down).toFixed(3)}cqh)}`;
 
 export const CSS = [
   screenCss(),
@@ -28,7 +28,7 @@ export const CSS = [
   pillCss,
   roundButtonCss,
   actionButtonCss,
-  smokeCss,
+  dangerCss,
   levelBarRowCss,
   levelBarTallCss,
   playerCss,

@@ -102,7 +102,7 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     await set('sun.sun', 'above_horizon', { elevation: 30 }); // another sky, so the page is drawn again
     assert.equal(await page.locator('[data-group=floor] .lvb-v').textContent(), '100%');
     await set(SMOKE, 'on');
-    assert.ok(await page.locator('.smoke').isVisible());
+    assert.ok(await page.locator('.danger').isVisible());
     assert.deepEqual(await page.evaluate(() => window.calls), []);
   },
 }, {
@@ -119,6 +119,6 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
       card.hass = {...h,states:{...h.states,'binary_sensor.demo_smoke_detector_smoke':{state:'on'}}};
     });
     await page.mouse.up();
-    assert.equal(await page.locator('.smoke').count(),1);
+    assert.equal(await page.locator('.danger').count(),1);
   },
 }];

@@ -109,7 +109,8 @@ try {
       if (home.floors.length > 1) await page.locator(`[data-floor="${floor.id}"]`).click();
       const labels = await page.locator('.rchip .n').allTextContents();
       for (const room of floor.rooms) assert.ok(labels.some((label) => label.includes(room.name)), `${room.name} is not on ${floor.name}`);
-      const placed = home.devices.filter((d) => 'at' in d && d.at && d.kind !== 'tv' && d.kind !== 'door' && floor.rooms.some(({ id }) => id === d.room?.id));
+      // A TV has the menu for films, a door is drawn where it is in the wall, and people move about.
+      const placed = home.devices.filter((d) => d.at && !['tv', 'door', 'person'].includes(d.kind) && !(d.kind === 'cover' && d.line) && floor.rooms.some(({ id }) => id === d.room?.id));
       for (const { id } of placed) assert.equal(await page.locator(`#bd-${id},#spk-${id}`).count(), 1, `${id} is not on ${floor.name}`);
     }
     // A battery that is low leads to Home health, whatever else the home has.

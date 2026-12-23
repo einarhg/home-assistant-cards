@@ -20,7 +20,7 @@
 <div class="chip ">
 <ha-icon icon="mdi:lightbulb-outline"></ha-icon>0 lights on</div>
 <div class="chip warn" data-a="info" data-e="lock.demo_front">
-<ha-icon icon="mdi:lock-alert"></ha-icon>Lock offline</div>
+<ha-icon icon="mdi:lock-question"></ha-icon>Lock offline</div>
 <div class="chip " data-a="guest">
 <ha-icon icon="mdi:account-group-outline"></ha-icon>Guest mode off</div></div></div>
 <div class="card" id="s-actions">
@@ -234,8 +234,8 @@
 <div class="ttl"><span>
 <ha-icon icon="mdi:shield-home"></ha-icon>Home &amp; security</span></div>
 <button class="lockb warn" data-a="info" data-e="lock.demo_front">
-<ha-icon icon="mdi:lock-clock"></ha-icon>
-<div><b>Unavailable</b><span>Smart lock</span></div></button>
+<ha-icon icon="mdi:lock-question"></ha-icon>
+<div><b>Offline</b><span>Smart lock</span></div></button>
 <div class="grid2" style="margin-top:calc(var(--u)*1.4)">
 <div class="st warn" data-a="info" data-e="binary_sensor.demo_door_sensor_contact">
 <ha-icon icon="mdi:help-circle"></ha-icon>
@@ -348,7 +348,7 @@
 <div class="li ">
 <ha-icon icon="mdi:battery-check"></ha-icon><span>All batteries healthy</span></div>
 <div class="li warn">
-<ha-icon icon="mdi:lock"></ha-icon><span>Smart lock is <b>offline</b></span></div>
+<ha-icon icon="mdi:lock-question"></ha-icon><span>Smart lock is <b>offline</b></span></div>
 <div class="li warn">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon><span>Smoke detector offline</span></div></div></div></div></div>
 <div class="toast"></div>
@@ -384,7 +384,7 @@
 [9] data-sel=select.demo_washing_machine_selected_program data-w=washer "Choose program"
   tap 1: no option to pick
   tap 2: no option to pick
-[10] data-a=info data-e=lock.demo_front "UnavailableSmart lock"
+[10] data-a=info data-e=lock.demo_front "OfflineSmart lock"
   tap 1: more-info lock.demo_front
   tap 2: more-info lock.demo_front
 [11] data-a=info data-e=binary_sensor.demo_door_sensor_contact "OfflineFront door"

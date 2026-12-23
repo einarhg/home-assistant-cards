@@ -465,8 +465,8 @@
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
-<div class="smoke banner">
-<ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>
+<div class="danger banner" role="alert">
+<ha-icon icon="mdi:smoke-detector-alert"></ha-icon><span id="danger">Smoke detected</span></div>
 <div class="sheet" id="sheet" inert="">
 <div class="sh-head" id="sh-head"></div>
 <div class="sh-body" id="sh-body"></div></div>
@@ -480,12 +480,12 @@
 
 ## Buttons
 [0] data-alert= "7"
-  tap 1: html 89603c79
+  tap 1: html 3ec82141
 [1] data-dock=robot data-kind=vacuum "Needs help"
-  tap 1: html ccce9d37
+  tap 1: html a4292086
 [2] data-pl=lib "Music · LoungeNothing playingPick a playlist, station or album"
-  tap 1: html d702164e
+  tap 1: html 9fca4489
 [3] data-more=weather.demo_forecast_home "6°Unusual weatherWind 6 m/s N · 83% humidity"
-  tap 1: more-info weather.demo_forecast_home; html d67bae15
+  tap 1: more-info weather.demo_forecast_home; html 6c5a6d8c
 [4] data-robot=robot data-vac=all "Vacuum everywhereError · 100%"
-  tap 1: button text "Tap againError · 100%"; button class "pb rc-vb warn"; html 33930dcd
+  tap 1: button text "Tap againError · 100%"; button class "pb rc-vb warn"; html 0affb8f4

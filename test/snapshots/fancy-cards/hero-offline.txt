@@ -94,7 +94,7 @@
 <div class="chip ">
 <ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>0 lights on</span></div>
 <div class="chip warn" data-act="info" data-id="lock.demo_front">
-<ha-icon icon="mdi:lock-alert"></ha-icon><span>Lock offline</span></div></div></div></div></ha-card>
+<ha-icon icon="mdi:lock-question"></ha-icon><span>Lock offline</span></div></div></div></div></ha-card>
 
 ## Buttons
 

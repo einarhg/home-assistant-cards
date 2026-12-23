@@ -3,8 +3,31 @@
 import { attrOf, stateOf } from '../core/ha.ts';
 import type { HassStates } from '../core/ha.ts';
 
+type Hass = HassStates | undefined;
+
 /** How far it is open, 0–100, also for one that only says open or closed. */
-export function coverPosition(hass: HassStates | undefined, id: string) {
+export function coverPosition(hass: Hass, id: string) {
   const position = parseFloat(String(attrOf(hass, id, 'current_position')));
   return Number.isFinite(position) ? position : stateOf(hass, id) === 'closed' ? 0 : 100;
+}
+
+const SIDEWAYS = { open: 'mdi:arrow-expand-horizontal', close: 'mdi:arrow-collapse-horizontal' }, UPRIGHT = { open: 'mdi:arrow-up', close: 'mdi:arrow-down' };
+/** By the device class in Home Assistant. */
+const LOOKS = {
+  curtain: { several: 'Curtains', icon: 'mdi:curtains', closed: 'mdi:curtains-closed', arrows: SIDEWAYS },
+  blind: { several: 'Blinds', icon: 'mdi:blinds-open', closed: 'mdi:blinds', arrows: UPRIGHT },
+  shade: { several: 'Shades', icon: 'mdi:roller-shade', closed: 'mdi:roller-shade-closed', arrows: UPRIGHT },
+  shutter: { several: 'Shutters', icon: 'mdi:window-shutter-open', closed: 'mdi:window-shutter', arrows: UPRIGHT },
+  awning: { several: 'Awnings', icon: 'mdi:awning-outline', closed: 'mdi:awning-outline', arrows: { open: 'mdi:arrow-down', close: 'mdi:arrow-up' } },
+};
+const lookOf = (hass: Hass, id: string) => LOOKS[String(attrOf(hass, id, 'device_class')) as keyof typeof LOOKS] ?? LOOKS.curtain;
+
+export function coverLook(hass: Hass, id: string) {
+  const { icon, closed, arrows } = lookOf(hass, id);
+  return { icon: stateOf(hass, id) === 'closed' ? closed : icon, arrows };
+}
+/** What some covers are together: "Blinds", or "Covers" when they are of several kinds. */
+export function coversName(hass: Hass, ids: readonly string[]) {
+  const names = new Set(ids.map((id) => lookOf(hass, id).several));
+  return names.size === 1 ? [...names][0]! : 'Covers';
 }

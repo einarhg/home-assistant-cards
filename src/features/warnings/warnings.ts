@@ -4,15 +4,18 @@ import { stateObj, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { isWaiting, wordsOf } from '../../devices/appliance/index.ts';
 import { climateProblem } from '../../devices/climate/problems.ts';
+import { detectorsOf } from '../../devices/detector.ts';
 import { readVacuum } from '../../devices/vacuum/index.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { Home, Room } from '../../home/home.ts';
 import { outsideReading } from '../../home/rooms.ts';
 
 export interface Warning {
-  /** 3 is the worst, 1 a reminder. */
+  /** 3 is danger, 1 a reminder. */
   level: 1 | 2 | 3;
   text: string;
+  /** Of a danger. */
+  icon?: string;
   /** What a tap opens: an entity's details, a room, or an appliance. */
   entity?: string;
   room?: string;
@@ -32,15 +35,15 @@ function climateWarning(hass: HassStates | undefined, room: Room, now: number): 
 
 /** Worst first. */
 export function warnings(hass: HassStates | undefined, home: Home, now = Date.now()): Warning[] {
-  const smoke = devicesOf(home, 'smoke'), doors = devicesOf(home, 'door'), vacuums = devicesOf(home, 'vacuum');
+  const detectors = detectorsOf(hass, home), doors = devicesOf(home, 'door'), vacuums = devicesOf(home, 'vacuum');
   const on = ({ entity }: { entity: string }) => stateOf(hass, entity) === 'on';
   const offline = ({ entity }: { entity: string }) => !['on', 'off'].includes(stateOf(hass, entity));
-  const place = (room?: Room) => (smoke.length > 1 && room ? ` · ${room.name}` : '');
   const { outside } = home;
   const found: (Warning | false | '' | undefined)[] = [
-    ...smoke.filter(on).map(({ entity, room }): Warning => ({ level: 3, text: 'Smoke detected' + place(room), entity })),
-    ...doors.filter(on).map(({ entity, name }): Warning => ({ level: 2, text: `${name} open`, entity })),
-    ...smoke.filter(offline).map(({ entity, room }): Warning => ({ level: 2, text: 'Smoke detector offline' + place(room), entity })),
+    ...detectors.filter(({ says }) => says === 'danger').map(({ detector: { entity }, text, icon }): Warning => ({ level: 3, text, entity, icon })),
+    // A door between rooms may stay open.
+    ...doors.filter((door) => on(door) && !door.inside).map(({ entity, name }): Warning => ({ level: 2, text: `${name} open`, entity })),
+    ...detectors.filter(({ says }) => says === 'offline').map(({ detector: { entity }, text }): Warning => ({ level: 2, text, entity })),
     ...doors.filter(offline)
       .map(({ entity, name }): Warning => ({ level: 2, text: `${doors.length > 1 ? name : 'Door'} sensor offline`, entity })),
     outside?.temperature && outsideReading(hass, home).fallback

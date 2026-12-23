@@ -1,11 +1,14 @@
-// The badges on the plan: locks, smoke detectors, heaters, appliances, robots at their dock and speakers, wherever the
+// The badges on the plan: locks, detectors, heaters, appliances, robots at their dock and speakers, wherever the
 // home's settings place them; and the doors and curtains that move.
 
-import { isMissing, stateObj, stateOf } from '../../core/ha.ts';
+import { stateObj, stateOf } from '../../core/ha.ts';
 import { esc } from '../../core/text.ts';
 import { isUnderWay, isWaiting, readAppliance, wordsOf } from '../../devices/appliance/index.ts';
-import { coverPosition } from '../../devices/cover.ts';
-import { readHeater } from '../../devices/heater.ts';
+import { coverLook, coverPosition } from '../../devices/cover.ts';
+import { DETECTORS, isDetector, readDetector, wordsOf as detectorWords } from '../../devices/detector.ts';
+import type { Detector } from '../../devices/detector.ts';
+import { heaterIcon, readHeater } from '../../devices/heater.ts';
+import { readLock } from '../../devices/lock.ts';
 import { readVacuum } from '../../devices/vacuum/index.ts';
 import { drumContents } from '../../features/laundry/view.ts';
 import type { Device } from '../../home/home.ts';
@@ -50,10 +53,16 @@ export function badgesHtml(model: PlanModel) {
     ...model.placed('lock').map((device) => badge(device, 'mdi:lock')),
     ...model.placed('appliance').map((machine) => badge(machine, machine.icon ?? wordsOf(machine).icon, `data-wash="${machine.id}"`)),
     ...model.placed('vacuum').map(robot),
-    ...model.placed('heater').map((device) => badge(device, device.icon ?? 'mdi:hot-tub')),
-    ...model.placed('smoke').map((device) => badge(device, 'mdi:smoke-detector-variant')),
+    ...model.placed('heater').map((device) => badge(device, heaterIcon(device))),
+    ...model.here().filter(isDetector).map((device) => badge(device, device.icon ?? detectorWords(device).icon)),
+    // One with a line is drawn as it hangs.
+    ...model.placed('cover').filter(({ line }) => !line).map((device) => badge(device, 'mdi:curtains', `data-cover="${device.id}"`)),
     ...model.placed('player').map(speaker),
   ].join('');
+}
+
+function drawDetector(root: ShadowRoot, hass: MapHass | undefined, device: Detector) {
+  toned(root, device, { danger: 'bad', clear: 'good', offline: 'warn' }[readDetector(hass, device)]);
 }
 
 /** What each kind of device changes on the plan. */
@@ -62,12 +71,11 @@ const DRAW: { [K in Device['kind']]?: (root: ShadowRoot, hass: MapHass | undefin
     if (opening) root.getElementById('dr-' + opening)?.classList.toggle('door-open', stateOf(hass, entity) === 'on');
   },
   lock(root, hass, device) {
-    const lock = stateOf(hass, device.entity);
-    const [tone, icon] = lock === 'locked' ? ['good', 'mdi:lock'] : lock === 'jammed' ? ['bad', 'mdi:lock-alert']
-      : [isMissing(lock) ? '' : 'warn', 'mdi:lock-open-variant'];
+    const { tone, icon } = readLock(hass, device);
     toned(root, device, tone)?.querySelector('ha-icon')?.setAttribute('icon', icon);
   },
-  cover(root, hass, { id, entity, line }) {
+  cover(root, hass, { id, entity, line, icon }) {
+    root.querySelector(`#bd-${id} ha-icon`)?.setAttribute('icon', icon ?? coverLook(hass, entity).icon);
     const el = root.getElementById('ct-' + id);
     if (!el || !line) return;
     const shut = 0.12 + 0.88 * (1 - coverPosition(hass, entity) / 100);
@@ -78,10 +86,7 @@ const DRAW: { [K in Device['kind']]?: (root: ShadowRoot, hass: MapHass | undefin
   heater(root, hass, heater) {
     toned(root, heater, readHeater(hass, heater).on ? 'hot' : '');
   },
-  smoke(root, hass, device) {
-    const smoke = stateOf(hass, device.entity);
-    toned(root, device, smoke === 'on' ? 'bad' : smoke === 'off' ? 'good' : 'warn');
-  },
+  ...Object.fromEntries(Object.keys(DETECTORS).map((kind) => [kind, drawDetector])),
   appliance(root, hass, appliance, model) {
     const state = readAppliance(hass, appliance);
     const el = toned(root, appliance, isUnderWay(state) ? 'act' : isWaiting(hass, appliance) ? 'wait' : state.finished ? 'warn' : '');

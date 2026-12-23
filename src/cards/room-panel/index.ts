@@ -4,7 +4,7 @@
 // movie   the films menu, when the home has settings for films
 // music   the speaker: cover art, controls, volume, the music library window; or the film while one is on
 // Home, Lights and films are pages of one card. Music is a dashboard view of its own (page: music). Nothing scrolls.
-// Smoke covers everything in red.
+// Smoke and gas cover everything in red.
 //
 //   model.ts     reads HA into what each page shows
 //   view.ts      the pages as HTML
@@ -21,6 +21,7 @@ import type { HassWebSocket } from '../../core/history.ts';
 import { clock } from '../../core/time.ts';
 import { markEmptied } from '../../devices/appliance/index.ts';
 import { ThermostatTargets } from '../../devices/climate/thermostat.ts';
+import { dangerOf } from '../../devices/detector.ts';
 import { switchLights } from '../../devices/light/lights.ts';
 import { filmModule, filmSetup } from '../../devices/player/film.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
@@ -35,7 +36,7 @@ import { BaseCard, defineCard } from '../../ui/base-card.ts';
 import { ConfirmTap } from '../../ui/confirm-tap.ts';
 import type { Page, PanelOptions } from './config.ts';
 import { dayOfHumidity } from './humidity.ts';
-import { isSmoke, homePage, readLights, readMovie, readMusic, zoneOf } from './model.ts';
+import { homePage, readLights, readMovie, readMusic, zoneOf } from './model.ts';
 import { Sliders } from './sliders.ts';
 import { CSS } from './styles.ts';
 import { homeHtml, lightsHtml, movieHtml, musicHtml } from './view.ts';
@@ -138,15 +139,15 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
   }
 
   override shouldUpdate(hass: PanelHass | undefined) {
-    const smoke = isSmoke(hass, this.home);
+    const danger = dangerOf(hass, this.home);
     if (this.library.isOpen) {
-      if (this.page === 'music' && !smoke) {
+      if (this.page === 'music' && !danger) {
         this.library.update();
         return false;
       }
       this.library.close();
     }
-    if (smoke) this.resetGestures();
+    if (danger) this.resetGestures();
     return !this.volumeDragging && !this.sliders.active;
   }
 

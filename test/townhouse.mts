@@ -42,6 +42,7 @@ export const townhouseStates = (): TestStates => ({
   'media_player.kitchen': s('playing', { media_title: 'Morning Song', media_artist: 'The Examples', volume_level: 0.3, supported_features: 152463 }), 'media_player.bedroom': s('idle'),
   'lock.front': s('locked'), 'lock.garage_side': s('unlocked'), 'binary_sensor.front_door': s('off'),
   'binary_sensor.smoke_downstairs': s('off'), 'binary_sensor.smoke_upstairs': s('unavailable'),
-  'cover.bedroom_blind': s('open', { current_position: 70 }), 'person.robin': s('home', { friendly_name: 'Robin' }), 'person.sam': s('not_home', { friendly_name: 'Sam' }),
+  'binary_sensor.garage_co': s('off'), 'binary_sensor.kitchen_gas': s('off'), 'binary_sensor.bathroom_leak': s('off'), 'binary_sensor.closet_door': s('on'),
+  'cover.bedroom_blind': s('open', { current_position: 70, device_class: 'blind' }), 'cover.study_blind': s('closed', { device_class: 'blind' }), 'person.robin': s('home', { friendly_name: 'Robin' }), 'person.sam': s('not_home', { friendly_name: 'Sam' }),
   'script.garage_door': s('off'), 'scene.away': s('unknown'),
 });

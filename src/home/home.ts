@@ -108,7 +108,7 @@ export interface Surroundings {
 
 const NAMES: Record<Kind, string> = {
   vacuum: 'Robot vacuum', appliance: 'Appliance', player: 'Speaker', tv: 'TV', lock: 'Lock', door: 'Door',
-  smoke: 'Smoke detector', cover: 'Curtain', heater: 'Hot tub',
+  smoke: 'Smoke detector', 'carbon-monoxide': 'Carbon monoxide detector', gas: 'Gas detector', leak: 'Leak detector', cover: 'Curtain', heater: 'Hot tub',
   person: '', // their own (devices/person.ts)
 };
 const APPLIANCES = { washer: 'Washer', dryer: 'Dryer', dishwasher: 'Dishwasher' };

@@ -1,4 +1,4 @@
-// The card's page: the top bar (clock, summary line, tabs, warnings), the plan with the side panel, the smoke banner, the room
+// The card's page: the top bar (clock, summary line, tabs, warnings), the plan with the side panel, the banner for danger, the room
 // sheet, popups, what flies and the toast. The card fills the parts by id.
 
 import { closeButton } from '../../ui/close.ts';
@@ -27,7 +27,7 @@ export const pageHtml = (home: Home, floor: Floor) =>
     floorsHtml(home, floor),
     '<div class="overlay" id="overlay"></div></div><div class="side" id="rail"></div></div></div>',
     tabsHtml(home, true),
-    '<div class="smoke banner"><ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>',
+    `<div class="danger banner" role="alert">${haIcon('mdi:alert')}<span id="danger"></span></div>`,
     '<div class="sheet" id="sheet"><div class="sh-head" id="sh-head"></div><div class="sh-body" id="sh-body"></div></div>',
     `<div class="ov wpop" id="wpop"><div class="wcol">${closeButton('data-act="wclose"')}<div class="wbox" id="wbox"></div></div></div>`,
     '<div class="sky" id="sky"></div><div class="toast" id="toast"></div>',

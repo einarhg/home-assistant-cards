@@ -80,7 +80,12 @@ export class PlanModel {
     ]);
   }
 
-  /** The devices of a kind on this floor, those with a place on the plan. */
+  /** The devices on this floor. */
+  here() {
+    return this.home.devices.filter((device) => floorOf(this.home, device) === this.floor);
+  }
+
+  /** The ones of a kind on this floor. */
   placed<K extends Device['kind']>(kind: K) {
     return devicesOf(this.home, kind).filter((device) => floorOf(this.home, device) === this.floor);
   }

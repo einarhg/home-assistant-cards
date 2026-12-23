@@ -1,6 +1,6 @@
 import {
   actionButtonCss, animationsCss, barCss, cardCss, chipsCss, headerCss, labelCss, listCss, pageCss, pillCss, portraitUnitCss, primaryButtonCss,
-  roundButtonCss, selectCss, SKY, smokeCss, textCss, toastCss, toneCss, u,
+  roundButtonCss, selectCss, SKY, dangerCss, textCss, toastCss, toneCss, u,
 } from '../../ui/styles.ts';
 import { dialGlowCss } from '../../features/climate/dial.ts';
 import { laundryCss, laundryGrid, laundryLayout } from '../../features/laundry/styles.ts';
@@ -130,7 +130,7 @@ export const styles =
   barCss +
   selectCss +
   listCss +
-  smokeCss +
+  dangerCss +
   toastCss +
   playerCss +
   layout +

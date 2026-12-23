@@ -468,8 +468,8 @@
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
-<div class="smoke banner">
-<ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>
+<div class="danger banner" role="alert">
+<ha-icon icon="mdi:alert"></ha-icon><span id="danger"></span></div>
 <div class="sheet" id="sheet" inert="">
 <div class="sh-head" id="sh-head"></div>
 <div class="sh-body" id="sh-body"></div></div>
@@ -483,88 +483,88 @@
 
 ## Buttons
 [0] data-tab=home "Home"
-  tap 1: html 2c5a0198
+  tap 1: html af02e4eb
 [1] data-tab=lights "Lights"
-  tap 1: html f1c0150b
+  tap 1: html 7fa5b508
 [2] data-tab=climate "Climate"
-  tap 1: html a63f1e66
+  tap 1: html bc2e7eed
 [3] data-tab=chores "Chores"
-  tap 1: html cbf252b7
+  tap 1: html 3f6aed04
 [4] data-alert= ""
-  tap 1: html 89cefb2e
+  tap 1: html a4b92c49
 [5] data-room=0 ""
-  tap 1: button class "floor sel"; html c8662ef9
+  tap 1: button class "floor sel"; html 8e5a3c10
 [6] data-room=1 ""
-  tap 1: button class "floor occ sel"; html f8197a80
+  tap 1: button class "floor occ sel"; html 4d473191
 [7] data-room=2 ""
-  tap 1: button class "floor sel"; html 0bf273a5
+  tap 1: button class "floor sel"; html 2e0105ae
 [8] data-room=3 ""
-  tap 1: button class "floor sel"; html a2029b2e
+  tap 1: button class "floor sel"; html ce5e510b
 [9] data-room=4 ""
-  tap 1: button class "floor sel"; html 31bd0ff0
+  tap 1: button class "floor sel"; html 72d19af9
 [10] data-room=5 ""
-  tap 1: button class "floor sel"; html 7309b4dd
+  tap 1: button class "floor sel"; html 10a978ac
 [11] data-room=6 ""
-  tap 1: button class "floor sel"; html a3ad6238
+  tap 1: button class "floor sel"; html 4fbd6901
 [12] data-room=7 ""
-  tap 1: html cbf252b7
+  tap 1: html 3f6aed04
 [13] data-room=8 ""
-  tap 1: button class "floor sel"; html 35f4f567
+  tap 1: button class "floor sel"; html 345cb6fa
 [14] data-cover=curtain-1 ""
-  tap 1: call cover.close_cover {"entity_id":"cover.demo_curtain"}; toast "Closing curtain"; html addbec0a
+  tap 1: call cover.close_cover {"entity_id":"cover.demo_curtain"}; toast "Left curtain closes"; html 20d42764
 [15] data-cover=curtain-2 ""
-  tap 1: call cover.close_cover {"entity_id":"cover.demo_curtain_2"}; toast "Closing curtain"; html addbec0a
+  tap 1: call cover.close_cover {"entity_id":"cover.demo_curtain_2"}; toast "Right curtain closes"; html 8b786521
 [16] data-room=0 "Kitchen23.5° · 33%"
-  tap 1: button class "rchip sel"; html c8662ef9
+  tap 1: button class "rchip sel"; html 8e5a3c10
 [17] data-room=1 "Living room22.4° · 39%"
-  tap 1: button class "rchip occ sel"; html f8197a80
+  tap 1: button class "rchip occ sel"; html 4d473191
 [18] data-room=2 "Hallway"
-  tap 1: button class "rchip sm sel"; html 0bf273a5
+  tap 1: button class "rchip sm sel"; html 2e0105ae
 [19] data-room=3 "Entry"
-  tap 1: button class "rchip sm sel"; html a2029b2e
+  tap 1: button class "rchip sm sel"; html ce5e510b
 [20] data-room=4 "Bathroom23.9° · 56%"
-  tap 1: button class "rchip sel"; html 31bd0ff0
+  tap 1: button class "rchip sel"; html 72d19af9
 [21] data-room=5 "Office21.4° · 35%"
-  tap 1: button class "rchip sel"; html 7309b4dd
+  tap 1: button class "rchip sel"; html 10a978ac
 [22] data-room=6 "Bedroom19.5° · 42%"
-  tap 1: button class "rchip sel"; html a3ad6238
+  tap 1: button class "rchip sel"; html 4fbd6901
 [23] data-room=7 "LaundryWasher ready"
-  tap 1: html cbf252b7
+  tap 1: html 3f6aed04
 [24] data-room=8 "Balcony5.8° · 43%"
-  tap 1: button class "rchip sel"; html 35f4f567
+  tap 1: button class "rchip sel"; html 345cb6fa
 [25] data-kind=lock data-more=lock.demo_front ""
-  tap 1: more-info lock.demo_front; html 2c5a0198
+  tap 1: more-info lock.demo_front; html af02e4eb
 [26] data-kind=appliance data-wash=washer ""
-  tap 1: html cbf252b7
+  tap 1: html 3f6aed04
 [27] data-dock=robot data-kind=vacuum ""
-  tap 1: html cbf252b7
+  tap 1: html 3f6aed04
 [28] data-kind=heater data-more=switch.demo_hot_tub ""
-  tap 1: more-info switch.demo_hot_tub; html 2c5a0198
+  tap 1: more-info switch.demo_hot_tub; html af02e4eb
 [29] data-kind=smoke data-more=binary_sensor.demo_smoke_detector_smoke ""
-  tap 1: more-info binary_sensor.demo_smoke_detector_smoke; html 2c5a0198
+  tap 1: more-info binary_sensor.demo_smoke_detector_smoke; html af02e4eb
 [30] data-e=media_player.demo_lounge_audio data-act=spk ""
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html 2c5a0198
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html af02e4eb
 [31] data-pl=lib ""
-  tap 1: html 2df08fda
+  tap 1: html 639cd471
 [32] data-pl=lib "Last played · LoungePlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: html 2df08fda
+  tap 1: html 639cd471
 [33] data-pl=pp ""
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html 2c5a0198
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html af02e4eb
 [34] data-pl=lib "All music"
-  tap 1: html 2df08fda
+  tap 1: html 639cd471
 [35] data-more=weather.demo_forecast_home "6°Partly cloudyWind 6 m/s N · 83% humidity"
-  tap 1: more-info weather.demo_forecast_home; html 2c5a0198
+  tap 1: more-info weather.demo_forecast_home; html af02e4eb
 [36] data-robot=robot data-vac=all "Vacuum everywhereCharged · 100%"
-  tap 1: button text "Tap againCharged · 100%"; button class "pb rc-vb warn"; html fb4aeee2
+  tap 1: button text "Tap againCharged · 100%"; button class "pb rc-vb warn"; html cbf4c7a9
 [37] data-action=script.demo_goodnight "Goodnight"
-  tap 1: call script.turn_on {"entity_id":"script.demo_goodnight"}; toast "Goodnight"; html 5500bdfe
+  tap 1: call script.turn_on {"entity_id":"script.demo_goodnight"}; toast "Goodnight"; html 2033f9c9
 [38] data-action=lights-off "All off"
-  tap 1: call light.turn_off {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4","light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2","light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp","light.demo_hallway","light.demo_outdoor_stringlight"]}; toast "All lights off"; html 1c16ba68
+  tap 1: call light.turn_off {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4","light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2","light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp","light.demo_hallway","light.demo_outdoor_stringlight"]}; toast "All lights off"; html 64385f39
 [39] data-action=script.demo_open_downstairs_door "Downstairs"
-  tap 1: call script.turn_on {"entity_id":"script.demo_open_downstairs_door"}; toast "Opening the downstairs door"; html 3c5103b6
+  tap 1: call script.turn_on {"entity_id":"script.demo_open_downstairs_door"}; toast "Opening the downstairs door"; html 8cec45d5
 [40] data-act=wclose ""
-  tap 1: html 2c5a0198
+  tap 1: html af02e4eb
 [41] hold data-kind=appliance data-wash=washer ""
-  tap 1: held; toast "Nothing waiting inside"; html 60bbc08b
+  tap 1: held; toast "Nothing waiting inside"; html 3bb04042
 [42] hold data-e=media_player.demo_lounge_audio data-act=spk ""
-  tap 1: held; html 2df08fda
+  tap 1: held; html 639cd471

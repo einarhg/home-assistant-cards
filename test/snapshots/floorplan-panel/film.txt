@@ -484,8 +484,8 @@
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
-<div class="smoke banner">
-<ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>
+<div class="danger banner" role="alert">
+<ha-icon icon="mdi:alert"></ha-icon><span id="danger"></span></div>
 <div class="sheet" id="sheet" inert="">
 <div class="sh-head" id="sh-head"></div>
 <div class="sh-body" id="sh-body"></div></div>
@@ -499,16 +499,16 @@
 
 ## Buttons
 [0] data-film=back ""
-  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":290}; html 42d16540
+  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":290}; html 29d33583
 [1] data-film=playback ""
-  tap 1: call media_player.media_pause {"entity_id":"media_player.demo_plex"}; html 42d16540
+  tap 1: call media_player.media_pause {"entity_id":"media_player.demo_plex"}; html 29d33583
 [2] data-film=ahead ""
-  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":320}; html 27e22223
+  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":320}; html 812910d0
 [3] data-film=stop ""
-  tap 1: call media_player.media_stop {"entity_id":"media_player.demo_plex"}; html 27e22223
+  tap 1: call media_player.media_stop {"entity_id":"media_player.demo_plex"}; html 812910d0
 [4] data-preset=film "Film"
-  tap 1: call script.demo_movie {"preset":"film"}; html 27e22223
+  tap 1: call script.demo_movie {"preset":"film"}; html 812910d0
 [5] data-preset=intermission "Intermission"
-  tap 1: call script.demo_movie {"preset":"intermission"}; html 27e22223
+  tap 1: call script.demo_movie {"preset":"intermission"}; html 812910d0
 [6] data-preset=restore "Restore"
-  tap 1: call script.demo_movie {"preset":"restore"}; html 6973fdd6
+  tap 1: call script.demo_movie {"preset":"restore"}; html dece477d

@@ -7,8 +7,8 @@
 <div class="shade"></div>
 <div class="wrap">
 <div id="s-alert">
-<div class="smoke">
-<ha-icon icon="mdi:fire-alert"></ha-icon><b>Smoke detected</b></div></div>
+<div class="danger">
+<ha-icon icon="mdi:smoke-detector-alert"></ha-icon><b>Smoke detected</b></div></div>
 <div class="head" id="s-head">
 <div>
 <div class="h1">19:30</div>
@@ -21,6 +21,8 @@
 <div class="chips">
 <div class="chip ">
 <ha-icon icon="mdi:lightbulb-on"></ha-icon>8 lights on</div>
+<div class="chip warn" data-a="info" data-e="binary_sensor.demo_smoke_detector_smoke">
+<ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>
 <div class="chip warn" data-a="info" data-e="lock.demo_front">
 <ha-icon icon="mdi:lock-alert"></ha-icon>Lock jammed</div>
 <div class="chip warn" data-a="info" data-e="sensor.demo_washing_machine_operation_state">
@@ -268,16 +270,16 @@
 <div class="card" id="s-security">
 <div class="ttl"><span>
 <ha-icon icon="mdi:shield-home"></ha-icon>Home &amp; security</span></div>
-<button class="lockb warn" data-a="info" data-e="lock.demo_front">
-<ha-icon icon="mdi:lock-clock"></ha-icon>
+<button class="lockb bad" data-a="info" data-e="lock.demo_front">
+<ha-icon icon="mdi:lock-alert"></ha-icon>
 <div><b>Jammed</b><span>Smart lock</span></div></button>
 <div class="grid2" style="margin-top:calc(var(--u)*1.4)">
 <div class="st " data-a="info" data-e="binary_sensor.demo_door_sensor_contact">
 <ha-icon icon="mdi:door-closed"></ha-icon>
 <div><b>Closed</b>Front door</div></div>
 <div class="st bad" data-a="info" data-e="binary_sensor.demo_smoke_detector_smoke">
-<ha-icon icon="mdi:fire-alert"></ha-icon>
-<div><b>SMOKE</b>Smoke</div></div></div>
+<ha-icon icon="mdi:smoke-detector-alert"></ha-icon>
+<div><b>DANGER</b>Smoke</div></div></div>
 <div class="cur">
 <ha-icon icon="mdi:curtains-closed"></ha-icon>
 <div class="cn" data-a="info" data-e="cover.demo_curtain">Left curtain<small>Closed</small></div>
@@ -384,39 +386,42 @@
 <div class="li warn">
 <ha-icon icon="mdi:battery-alert"></ha-icon><span><b>Low battery:</b> Bathroom radiator Battery (20%), Bathroom radiator (low), Outside temp hum sensor (low)</span></div>
 <div class="li warn">
-<ha-icon icon="mdi:lock"></ha-icon><span>Smart lock is <b>jammed</b></span></div>
+<ha-icon icon="mdi:lock-alert"></ha-icon><span>Smart lock is <b>jammed</b></span></div>
 <div class="li bad">
-<ha-icon icon="mdi:fire-alert"></ha-icon><span><b>Smoke detected</b></span></div></div></div></div></div>
+<ha-icon icon="mdi:smoke-detector-alert"></ha-icon><span><b>Smoke detected</b></span></div></div></div></div></div>
 <div class="toast"></div>
 
 ## Buttons
-[0] data-a=info data-e=lock.demo_front "Lock jammed"
-  tap 1: more-info lock.demo_front
-  tap 2: more-info lock.demo_front
-[1] data-a=info data-e=sensor.demo_washing_machine_operation_state "Washer error"
-  tap 1: more-info sensor.demo_washing_machine_operation_state
-  tap 2: more-info sensor.demo_washing_machine_operation_state
-[2] data-a=info data-e=sensor.demo_washing_machine_operation_state "ErrorPick a program"
-  tap 1: more-info sensor.demo_washing_machine_operation_state
-  tap 2: more-info sensor.demo_washing_machine_operation_state
-[3] data-sel=select.demo_washing_machine_selected_program data-w=washer "Choose programAuto 30°CottonDark washDelicates / SilkDelicates / Silk (alt)Drum clean 70°Easy careEco 40-60MixRinseSensitiveShirts / BlousesSpin / DrainSportswearSteamSuper 15-45 minWaterproofWool"
-  tap 1: picked laundrycare_washer_program_wool_wool_wool; call select.select_option {"entity_id":"select.demo_washing_machine_selected_program","option":"laundrycare_washer_program_wool_wool_wool"}; button text "Auto 30°CottonDark washDelicates / SilkDelicates / Silk (alt)Drum clean 70°Easy careEco 40-60MixRinseSensitiveShirts / BlousesSpin / DrainSportswearSteamSuper 15-45 minWaterproofWool"
-  tap 2: picked laundrycare_washer_program_waterproofidos_waterproofidos_waterproofidos; call select.select_option {"entity_id":"select.demo_washing_machine_selected_program","option":"laundrycare_washer_program_waterproofidos_waterproofidos_waterproofidos"}
-[4] data-sel=select.demo_washing_machine_washing_temperature data-w=washer "Not used"
-  tap 1: no option to pick
-  tap 2: no option to pick
-[5] data-sel=select.demo_washing_machine_spin_speed data-w=washer "Not used"
-  tap 1: no option to pick
-  tap 2: no option to pick
-[6] data-a=info data-e=lock.demo_front "JammedSmart lock"
-  tap 1: more-info lock.demo_front
-  tap 2: more-info lock.demo_front
-[7] data-a=info data-e=binary_sensor.demo_smoke_detector_smoke "SMOKESmoke"
+[0] data-a=info data-e=binary_sensor.demo_smoke_detector_smoke "Smoke detected"
   tap 1: more-info binary_sensor.demo_smoke_detector_smoke
   tap 2: more-info binary_sensor.demo_smoke_detector_smoke
-[8] data-a=info data-e=cover.demo_curtain_2 "Right curtainOpening"
+[1] data-a=info data-e=lock.demo_front "Lock jammed"
+  tap 1: more-info lock.demo_front
+  tap 2: more-info lock.demo_front
+[2] data-a=info data-e=sensor.demo_washing_machine_operation_state "Washer error"
+  tap 1: more-info sensor.demo_washing_machine_operation_state
+  tap 2: more-info sensor.demo_washing_machine_operation_state
+[3] data-a=info data-e=sensor.demo_washing_machine_operation_state "ErrorPick a program"
+  tap 1: more-info sensor.demo_washing_machine_operation_state
+  tap 2: more-info sensor.demo_washing_machine_operation_state
+[4] data-sel=select.demo_washing_machine_selected_program data-w=washer "Choose programAuto 30°CottonDark washDelicates / SilkDelicates / Silk (alt)Drum clean 70°Easy careEco 40-60MixRinseSensitiveShirts / BlousesSpin / DrainSportswearSteamSuper 15-45 minWaterproofWool"
+  tap 1: picked laundrycare_washer_program_wool_wool_wool; call select.select_option {"entity_id":"select.demo_washing_machine_selected_program","option":"laundrycare_washer_program_wool_wool_wool"}; button text "Auto 30°CottonDark washDelicates / SilkDelicates / Silk (alt)Drum clean 70°Easy careEco 40-60MixRinseSensitiveShirts / BlousesSpin / DrainSportswearSteamSuper 15-45 minWaterproofWool"
+  tap 2: picked laundrycare_washer_program_waterproofidos_waterproofidos_waterproofidos; call select.select_option {"entity_id":"select.demo_washing_machine_selected_program","option":"laundrycare_washer_program_waterproofidos_waterproofidos_waterproofidos"}
+[5] data-sel=select.demo_washing_machine_washing_temperature data-w=washer "Not used"
+  tap 1: no option to pick
+  tap 2: no option to pick
+[6] data-sel=select.demo_washing_machine_spin_speed data-w=washer "Not used"
+  tap 1: no option to pick
+  tap 2: no option to pick
+[7] data-a=info data-e=lock.demo_front "JammedSmart lock"
+  tap 1: more-info lock.demo_front
+  tap 2: more-info lock.demo_front
+[8] data-a=info data-e=binary_sensor.demo_smoke_detector_smoke "DANGERSmoke"
+  tap 1: more-info binary_sensor.demo_smoke_detector_smoke
+  tap 2: more-info binary_sensor.demo_smoke_detector_smoke
+[9] data-a=info data-e=cover.demo_curtain_2 "Right curtainOpening"
   tap 1: more-info cover.demo_curtain_2
   tap 2: more-info cover.demo_curtain_2
-[9] data-pl=info "Paused · LoungeRadio "Rás 2" & more <live>"
+[10] data-pl=info "Paused · LoungeRadio "Rás 2" & more <live>"
   tap 1: more-info media_player.demo_lounge_audio
   tap 2: more-info media_player.demo_lounge_audio

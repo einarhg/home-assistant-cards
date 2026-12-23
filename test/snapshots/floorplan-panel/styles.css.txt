@@ -50,9 +50,9 @@ button,select{font-family:inherit;color:inherit;-webkit-appearance:none;appearan
 .warnings .li{width:100%;text-align:left;min-height:44px;font-size:max(15px,calc(var(--u)*2.4));padding:calc(var(--u)*1.8) calc(var(--u)*2.5)}
 .warnings .li:active{background:#ffffff18}
 .warnings .li>ha-icon{--mdc-icon-size:1.3em}
-.smoke{position:absolute;top:0;left:0;right:0;bottom:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2);background:rgba(200,20,20,.9);font-weight:700;animation:blink 1s ease-in-out infinite}
-.smoke ha-icon{--mdc-icon-size:calc(var(--u)*18)}
-.smoke b{font-size:calc(var(--u)*7)}
+.danger{position:absolute;top:0;left:0;right:0;bottom:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2);background:rgba(200,20,20,.9);font-weight:700;animation:blink 1s ease-in-out infinite}
+.danger ha-icon{--mdc-icon-size:calc(var(--u)*18)}
+.danger b{font-size:calc(var(--u)*7)}
 .toast{position:fixed;left:50%;bottom:calc(var(--u)*4);transform:translate(-50%,calc(var(--u)*3));z-index:30;padding:calc(var(--u)*1.4) calc(var(--u)*2.8);border-radius:calc(var(--u)*2.8);background:rgba(10,16,36,.9);border:1px solid rgba(255,255,255,.14);font-size:calc(var(--u)*2.2);white-space:nowrap;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 calc(var(--u)*1) calc(var(--u)*4) rgba(0,0,0,.4)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @keyframes blink{0%,100%{opacity:1}
@@ -427,7 +427,7 @@ to{opacity:1}
 .btns .pill{min-width:44px}
 .mini{flex:0 1 calc(var(--u)*12);min-width:20px;height:calc(var(--u)*1.2);border-radius:calc(var(--u)*0.6);background:rgba(255,255,255,.14);overflow:hidden}
 .mini i{display:block;height:100%;width:var(--p);background:#d9c7ff}
-.smoke.banner{inset:calc(var(--u)*15) auto auto 50%;transform:translateX(-50%);padding:calc(var(--u)*1.6) calc(var(--u)*3);border-radius:calc(var(--u)*3);font-size:calc(var(--u)*2.6);display:none;flex-direction:row;gap:calc(var(--u)*1.2);animation:none}
+.danger.banner{inset:calc(var(--u)*15) auto auto 50%;transform:translateX(-50%);padding:calc(var(--u)*1.6) calc(var(--u)*3);border-radius:calc(var(--u)*3);font-size:calc(var(--u)*2.6);display:none;flex-direction:row;gap:calc(var(--u)*1.2);animation:none}
 .banner ha-icon{--mdc-icon-size:calc(var(--u)*3.6)}
 :host(.alarmon) .alarm{opacity:1;animation:blink 1.2s infinite}
 :host(.alarmon) .banner{display:flex}
@@ -852,7 +852,7 @@ svg rect{fill:#ffbb7c}
 :host(:not(.chores)) .cl{display:none!important}
 :host(.chores) .rc:not(.cl){display:none!important}
 :host(.chores) .glow{opacity:.1}
-:host(.chores) :is(.fx,.spk,.cinema,[data-kind=heater],[data-kind=smoke],[data-kind=lock]){opacity:0;pointer-events:none}
+:host(.chores) :is(.fx,.spk,.cinema,.bd:not([data-kind=vacuum],[data-kind=appliance])){opacity:0;pointer-events:none}
 :host(.chores) :is(.bulbs,.bulbh,.tvl,.radglow,.steam,.curt){opacity:0;pointer-events:none}
 :host(.chores) .floor{fill:rgba(185,215,255,.08);transition:fill .3s}
 :host(.chores) .floor.no{fill:rgba(2,6,18,.35);cursor:default}

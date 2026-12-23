@@ -137,7 +137,7 @@
         "properties": {
           "area": {
             "type": "string",
-            "pattern": "^[a-z][a-z0-9_-]*$",
+            "pattern": "^[a-z0-9][a-z0-9_-]*$",
             "description": "The ID of its area in Home Assistant. Name, icon, temperature and humidity come from the area unless they are set here"
           },
           "name": {
@@ -689,6 +689,10 @@
                 "type": "string",
                 "pattern": "^[a-z][a-z0-9_-]*$",
                 "description": "Which door on the plan it is, by the opening's ID"
+              },
+              "inside": {
+                "type": "boolean",
+                "description": "A door between rooms or of a closet: that it is open is no warning"
               }
             },
             "required": [
@@ -744,7 +748,179 @@
               },
               "entity": {
                 "type": "string",
-                "pattern": "^(?:binary_sensor)\\.[a-z0-9_]+$"
+                "pattern": "^(?:binary_sensor)\\.[a-z0-9_]+$",
+                "description": "On in danger"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "entity"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What it is called on screen. A short name fits best"
+              },
+              "icon": {
+                "type": "string",
+                "pattern": "^[a-z]+:[a-z0-9-]+$"
+              },
+              "room": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$",
+                "description": "Where it is. Its controls are in that room's sheet"
+              },
+              "at": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Where it is on the plan. For a robot: its dock"
+              },
+              "at_portrait": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Another place when the plan is turned for an upright screen"
+              },
+              "kind": {
+                "enum": [
+                  "carbon-monoxide"
+                ]
+              },
+              "entity": {
+                "type": "string",
+                "pattern": "^(?:binary_sensor)\\.[a-z0-9_]+$",
+                "description": "On in danger"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "entity"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What it is called on screen. A short name fits best"
+              },
+              "icon": {
+                "type": "string",
+                "pattern": "^[a-z]+:[a-z0-9-]+$"
+              },
+              "room": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$",
+                "description": "Where it is. Its controls are in that room's sheet"
+              },
+              "at": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Where it is on the plan. For a robot: its dock"
+              },
+              "at_portrait": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Another place when the plan is turned for an upright screen"
+              },
+              "kind": {
+                "enum": [
+                  "gas"
+                ]
+              },
+              "entity": {
+                "type": "string",
+                "pattern": "^(?:binary_sensor)\\.[a-z0-9_]+$",
+                "description": "On in danger"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "entity"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What it is called on screen. A short name fits best"
+              },
+              "icon": {
+                "type": "string",
+                "pattern": "^[a-z]+:[a-z0-9-]+$"
+              },
+              "room": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$",
+                "description": "Where it is. Its controls are in that room's sheet"
+              },
+              "at": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Where it is on the plan. For a robot: its dock"
+              },
+              "at_portrait": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Another place when the plan is turned for an upright screen"
+              },
+              "kind": {
+                "enum": [
+                  "leak"
+                ]
+              },
+              "entity": {
+                "type": "string",
+                "pattern": "^(?:binary_sensor)\\.[a-z0-9_]+$",
+                "description": "On in danger"
               }
             },
             "required": [

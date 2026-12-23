@@ -1,15 +1,16 @@
 // The room sheet as HTML: its head (name, temperature, someone here), and below the room's lights its other sections: films,
 // the thermostat, whatever devices the room has, and last the robot.
 
-import { canLock, stateObj, stateOf, stateText } from '../../core/ha.ts';
+import { canLock, stateObj, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { oneDecimal } from '../../core/num.ts';
-import { esc } from '../../core/text.ts';
+import { cap, esc } from '../../core/text.ts';
 import { wordsOf } from '../../devices/appliance/index.ts';
 import { modeName, targetText } from '../../devices/climate/thermostat.ts';
 import type { Target } from '../../devices/climate/thermostat.ts';
-import { coverPosition } from '../../devices/cover.ts';
-import { readHeater } from '../../devices/heater.ts';
+import { coverLook, coverPosition, coversName } from '../../devices/cover.ts';
+import { heaterIcon, readHeater } from '../../devices/heater.ts';
+import { readLock } from '../../devices/lock.ts';
 import { readVacuum, roomZones } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { devicesIn, devicesOf } from '../../home/home.ts';
@@ -92,10 +93,11 @@ const buttons = (...list: (readonly [look: string, attrs: string, html: string] 
   `<div class="btns">${list.map((b) => b && `<button class="pill${b[0]}" ${b[1]}>${b[2]}</button>`).filter(Boolean).join('')}</div>`;
 const more = (entity: string, html: string, look = '') => [look, `data-act="more" data-e="${esc(entity)}"`, html] as const;
 
-function lockRow(hass: HassStates | undefined, { entity, name }: Device<'lock'>) {
-  const lock = stateOf(hass, entity);
-  return kv(lock === 'locked' ? 'mdi:lock' : 'mdi:lock-open-variant', `${esc(name)} · ${esc(stateText(lock))}`,
-    buttons(canLock(lock) && ['', `data-act="lock" data-e="${esc(entity)}"`, 'Lock'], more(entity, 'More')));
+function lockRow(hass: HassStates | undefined, lock: Device<'lock'>) {
+  const { entity } = lock;
+  const { state, icon, word } = readLock(hass, lock);
+  return kv(icon, `${esc(lock.name)} · ${esc(cap(word))}`,
+    buttons(canLock(state) && ['', `data-act="lock" data-e="${esc(entity)}"`, 'Lock'], more(entity, 'More')));
 }
 
 function doorRow(hass: HassStates | undefined, { entity, name }: Device<'door'>, named: boolean) {
@@ -104,16 +106,18 @@ function doorRow(hass: HassStates | undefined, { entity, name }: Device<'door'>,
   return kv(icon, `${named ? esc(name) : 'Door'} ${text}`);
 }
 
-const curtainButtons = (entities: string) => buttons(...([
-  ['open_cover', 'arrow-expand-horizontal', 'Open'], ['stop_cover', 'pause', 'Stop'], ['close_cover', 'arrow-collapse-horizontal', 'Close'],
+const coverButtons = (entities: string, { open, close }: ReturnType<typeof coverLook>['arrows']) => buttons(...([
+  ['open_cover', open, 'Open'], ['stop_cover', 'mdi:pause', 'Stop'], ['close_cover', close, 'Close'],
 ] as const).map(([service, icon, label]) =>
-  ['', `data-act="svc" data-s="cover.${service}" data-e="${esc(entities)}" aria-label="${label}"`, haIcon(`mdi:${icon}`)] as const));
+  ['', `data-act="svc" data-s="cover.${service}" data-e="${esc(entities)}" aria-label="${label}"`, haIcon(icon)] as const));
 
-/** One row moves every curtain of the room. With several, each on its own is a tap away. */
-function curtains(hass: HassStates | undefined, covers: Device<'cover'>[]) {
+/** One row moves every curtain or blind of the room. With several, each on its own is a tap away. */
+function coverRows(hass: HassStates | undefined, covers: Device<'cover'>[]) {
   const mini = ({ entity }: Device<'cover'>) => `<span class="mini" style="--p:${coverPosition(hass, entity)}%"><i></i></span>`;
-  const row = (name: string, some: Device<'cover'>[]) =>
-    kv('mdi:curtains', `${esc(name)} ${some.map(mini).join('')}`, curtainButtons(some.map(({ entity }) => entity).join(',')));
+  const row = (name: string, some: Device<'cover'>[]) => {
+    const { icon, arrows } = coverLook(hass, some[0]!.entity);
+    return kv(icon, `${esc(name)} ${some.map(mini).join('')}`, coverButtons(some.map(({ entity }) => entity).join(','), arrows));
+  };
   const [first, ...others] = covers;
   if (!first) return '';
   if (!others.length) return row(first.name, covers);
@@ -123,7 +127,7 @@ function curtains(hass: HassStates | undefined, covers: Device<'cover'>[]) {
 
 function heaterRow(hass: HassStates | undefined, heater: Device<'heater'>) {
   const { on, heating } = readHeater(hass, heater);
-  return kv(heater.icon ?? 'mdi:hot-tub', esc(heater.name), buttons(more(heater.entity, heating ? 'Heating' : on ? 'On' : 'Off', on ? ' warn' : ' ')));
+  return kv(heaterIcon(heater), esc(heater.name), buttons(more(heater.entity, heating ? 'Heating' : on ? 'On' : 'Off', on ? ' warn' : ' ')));
 }
 
 /** The room's own devices: locks and doors, curtains, heaters and appliances. */
@@ -133,9 +137,10 @@ function deviceSections(model: PlanModel, room: MapRoom) {
   const doors = [
     ...own('lock').map((lock) => lockRow(hass, lock)), ...own('door').map((door, _, all) => doorRow(hass, door, all.length > 1)),
   ].join('');
-  const covers = curtains(hass, own('cover'));
+  const covers = coverRows(hass, own('cover'));
   const heaters = own('heater').map((heater) => heaterRow(hass, heater)).join('');
   const machines = own('appliance').map((machine) => section(esc(machine.name),
     kv(wordsOf(machine).icon, esc(model.applianceText(machine)), buttons(['', `data-wash="${esc(machine.id)}"`, 'Details']))));
-  return [doors && section('Door', doors), covers && section('Curtains', covers), heaters && section('Heating', heaters), ...machines].join('');
+  const coverTitle = coversName(hass, own('cover').map(({ entity }) => entity));
+  return [doors && section('Door', doors), covers && section(coverTitle, covers), heaters && section('Heating', heaters), ...machines].join('');
 }

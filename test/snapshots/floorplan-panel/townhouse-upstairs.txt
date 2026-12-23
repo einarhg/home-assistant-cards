@@ -160,6 +160,10 @@
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl">Cleaning</span></div>
 <div class="bd warn" id="bd-smoke-up" data-kind="smoke" data-more="binary_sensor.smoke_upstairs" style="left:82.353%;top:44.706%">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
+<div class="bd good" id="bd-leak" data-kind="leak" data-more="binary_sensor.bathroom_leak" style="left:11.765%;top:27.059%">
+<ha-icon icon="mdi:water-check-outline"></ha-icon></div>
+<div class="bd" id="bd-study-blind" data-kind="cover" data-cover="study-blind" style="left:64.706%;top:8.235%">
+<ha-icon icon="mdi:blinds"></ha-icon></div>
 <div class="spk" id="spk-bedroom-speaker" data-act="spk" data-e="media_player.bedroom" title="Bedroom" style="left:11.765%;top:55.294%">
 <ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" style="display: none;"></span></div></div></div>
 <div class="seg floors" role="group" aria-label="Floor">
@@ -239,8 +243,8 @@
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
-<div class="smoke banner">
-<ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>
+<div class="danger banner" role="alert">
+<ha-icon icon="mdi:alert"></ha-icon><span id="danger"></span></div>
 <div class="sheet open" id="sheet">
 <div class="sh-head" id="sh-head">
 <div class="ttl">Bedroom
@@ -286,17 +290,22 @@
 <button class="pill warn" data-act="mode" data-m="heat">Heat</button>
 <button class="pill " data-act="mode" data-m="cool">Cool</button></div></div>
 <div class="sec">
-<div class="h">Curtains</div>
+<div class="h">Door</div>
 <div class="kv">
 <div class="k">
-<ha-icon icon="mdi:curtains"></ha-icon>Blind <span class="mini" style="--p:70%"><i></i></span></div>
+<ha-icon icon="mdi:door-open"></ha-icon>Door is open</div></div></div>
+<div class="sec">
+<div class="h">Blinds</div>
+<div class="kv">
+<div class="k">
+<ha-icon icon="mdi:blinds-open"></ha-icon>Blind <span class="mini" style="--p:70%"><i></i></span></div>
 <div class="btns">
 <button class="pill" data-act="svc" data-s="cover.open_cover" data-e="cover.bedroom_blind" aria-label="Open">
-<ha-icon icon="mdi:arrow-expand-horizontal"></ha-icon></button>
+<ha-icon icon="mdi:arrow-up"></ha-icon></button>
 <button class="pill" data-act="svc" data-s="cover.stop_cover" data-e="cover.bedroom_blind" aria-label="Stop">
 <ha-icon icon="mdi:pause"></ha-icon></button>
 <button class="pill" data-act="svc" data-s="cover.close_cover" data-e="cover.bedroom_blind" aria-label="Close">
-<ha-icon icon="mdi:arrow-collapse-horizontal"></ha-icon></button></div></div></div></div></div>
+<ha-icon icon="mdi:arrow-down"></ha-icon></button></div></div></div></div></div>
 <div class="ov wpop" id="wpop">
 <div class="wcol">
 <button class="x" data-act="wclose" aria-label="Close">
@@ -307,18 +316,18 @@
 
 ## Buttons
 [0] data-n=all data-light=adjust ""
-  tap 1: html 3a465116
+  tap 1: html d419fe4c
 [1] data-n=0 data-light=adjust ""
-  tap 1: html 11f2aa84
+  tap 1: html 443d6ea6
 [2] data-n=1 data-light=adjust ""
-  tap 1: html 3ce760f4
+  tap 1: html 0b65996e
 [3] data-act=mode data-m=heat_cool "Heat/cool"
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"heat_cool"}; html a98cdfe8
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"heat_cool"}; html 6f7638b2
 [4] data-act=mode data-m=cool "Cool"
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"cool"}; html a98cdfe8
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"cool"}; html 6f7638b2
 [5] data-e=cover.bedroom_blind data-act=svc data-s=cover.open_cover ""
-  tap 1: call cover.open_cover {"entity_id":"cover.bedroom_blind"}; html a98cdfe8
+  tap 1: call cover.open_cover {"entity_id":"cover.bedroom_blind"}; html 6f7638b2
 [6] data-e=cover.bedroom_blind data-act=svc data-s=cover.stop_cover ""
-  tap 1: call cover.stop_cover {"entity_id":"cover.bedroom_blind"}; html a98cdfe8
+  tap 1: call cover.stop_cover {"entity_id":"cover.bedroom_blind"}; html 6f7638b2
 [7] data-e=cover.bedroom_blind data-act=svc data-s=cover.close_cover ""
-  tap 1: call cover.close_cover {"entity_id":"cover.bedroom_blind"}; html a98cdfe8
+  tap 1: call cover.close_cover {"entity_id":"cover.bedroom_blind"}; html 6f7638b2
