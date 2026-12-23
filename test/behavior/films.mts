@@ -93,10 +93,8 @@ export const filmsOnMap: Behavior[] = [
         assert.equal(await popup.count(), 0);
         if (width === 1200) assert.ok(await page.locator('[data-backlight]').isVisible());
       }
-      await page.locator('button.rchip .n').click({ timeout: 3000 });
-      assert.ok(await popup.isVisible());
-      await page.locator('#wpop .x').click({ timeout: 3000 });
-      await page.locator('#fl-1').dispatchEvent('click', { bubbles: true });
+      await page.locator('#rc1').click({ timeout: 3000 }); // the films room's name opens the room, like any other
+      assert.equal(await popup.count(), 0);
       await page.locator('.movie-link').click({ timeout: 3000 });
       assert.ok(await popup.isVisible());
       await page.locator('#wpop').click({ position: { x: 3, y: 3 }, timeout: 3000 });

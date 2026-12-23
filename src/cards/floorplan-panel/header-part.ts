@@ -9,6 +9,7 @@ import { warnings } from '../../features/warnings/warnings.ts';
 import type { Warning } from '../../features/warnings/warnings.ts';
 import { lampsOf } from '../../home/home.ts';
 import { roomReadings } from '../../home/rooms.ts';
+import { closeButton } from '../../ui/close.ts';
 import { haIcon } from '../../ui/icon.ts';
 import type { HomeMap } from './card.ts';
 
@@ -30,7 +31,7 @@ export class HeaderPart {
     dialog.className = 'warnings';
     dialog.setAttribute('aria-labelledby', 'warning-title');
     dialog.innerHTML = [
-      `<header><span id="warning-title">Warnings</span><button class="x" aria-label="Close warnings">${haIcon('mdi:close')}</button></header>`,
+      `<header><span id="warning-title">Warnings</span>${closeButton()}</header>`,
       '<div class="warning-list"></div>',
     ].join('');
     const path = this.card.home.pages.health;

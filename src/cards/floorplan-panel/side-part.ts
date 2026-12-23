@@ -1,13 +1,10 @@
 // The side panel on Home (below the map in portrait): music, weather, the vacuum and the home's buttons. Each card redraws
-// only when its HTML changes. Also what switches a room's lamps.
+// only when its HTML changes.
 
-import { roomLights } from '../../devices/light/lamps.ts';
-import { switchLights } from '../../devices/light/lights.ts';
 import { filmOn, filmSetup } from '../../devices/player/film.ts';
 import { filmHtml } from '../../features/films/player.ts';
 import { playerHtml, readPlayer, tickPlayers } from '../../features/music/music.ts';
 import { mainPlayer } from '../../home/home.ts';
-import type { MapRoom } from '../../home/home.ts';
 import type { HomeMap } from './card.ts';
 import { actionsHtml, vacuumsHtml, weatherCardHtml } from './rail.ts';
 
@@ -70,28 +67,5 @@ export class SidePart {
         }
         this.tick();
       }, 1000);
-  }
-
-  roomLights(ri: number) {
-    return roomLights(this.card.hass, this.card.floor.rooms[ri]?.lamps);
-  }
-
-  /** The switch in a room's sheet: anything on turns the room off, else every lamp on. */
-  toggleRoom(room: MapRoom) {
-    const { ids, anyOn } = roomLights(this.card.hass, room.lamps);
-    if (ids.length) this.switchRoom(room, ids, !anyOn);
-  }
-
-  /** Every lamp in the room off. */
-  roomOff(ri: number) {
-    const { card } = this;
-    const room = card.floor.rooms[ri];
-    const ids = (room?.lamps ?? []).filter((lamp) => !card.model.lampState(lamp).na).flatMap((lamp) => card.model.lampTarget(lamp));
-    if (room && ids.length) this.switchRoom(room, ids, false);
-  }
-
-  private switchRoom(room: MapRoom, ids: string[], on: boolean) {
-    const { card } = this;
-    void card.report(card.call(...switchLights(on ? 'turn_on' : 'turn_off', ids)), `${room.name} lights ${on ? 'on' : 'off'}`);
   }
 }

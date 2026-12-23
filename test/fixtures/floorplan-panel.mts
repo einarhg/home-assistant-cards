@@ -1,3 +1,4 @@
+import { humanize } from '../../src/core/text.ts';
 import { townhouse, townhouseStates } from '../townhouse.mts';
 import type { Fixture } from '../fixture-types.mts';
 import { films, PLEX, TV, withFilms } from '../states.mts';
@@ -194,7 +195,7 @@ const base = {
       'living_room_read', 'living_room_relax', 'living_room_rest', 'living_room_ceiling_off', 'bedroom_chill', 'bedroom_off',
       'kitchen_chill_2', 'kitchen_natural_light', 'kitchen_off', 'entry_natural_light', 'entry_relax', 'office_bright',
       'office_chill_2', 'office_orange_fields', 'office_off', 'bathroom_natural_light', 'bathroom_relax', 'bathroom_off', 'hallway_off',
-    ].map((x) => [`scene.demo_${x}`, s('2026-12-16T21:29:26+00:00', { friendly_name: x })]),
+    ].map((x) => [`scene.demo_${x}`, s('2026-12-16T21:29:26+00:00', { friendly_name: humanize(x.replace(/_\d+$/, '')) })]),
   ),
 };
 
@@ -353,7 +354,7 @@ const alerts = states({
 // --- Everything offline ---------------------------------------------------------------------
 const offline = Object.fromEntries(Object.entries(base).map(([id, st]) => [id, s('unavailable', { friendly_name: st.attributes.friendly_name })]));
 
-const SHEET = '#sheet [data-act],#sheet [data-roff]';
+const SHEET = '#sheet [data-act],#sheet button[data-light]';
 const CHORES = '#chore-vac [data-cl],#chore-more [data-cl],#chore-washer,.rchip';
 // The lounge speaker playing, and a small Music Assistant library.
 const PLAYING = s('playing', { friendly_name: 'Lounge speaker', supported_features: 8320959, media_title: 'Play That Funky Music', media_artist: 'Wild Cherry', media_duration: 300, media_position: 61, media_position_updated_at: ago(0, NOW), volume_level: 0.4, is_volume_muted: false, repeat: 'off' });
@@ -375,7 +376,7 @@ const VACUUM_PARTS = {
   [`sensor.${V}cleaning_time`]: s('760', { unit_of_measurement: 'seconds' }),
   [`sensor.${V}filter_life_level`]: s('72', { unit_of_measurement: '%' }),
 };
-// Long presses on the map: washer (laundry emptied), speaker (music popup), a light (its details);
+// Long presses on the map: washer (laundry emptied), speaker (music popup), a light (its colour and brightness);
 // and a tap on a light on the map (turns it on or off).
 const MAP_HOLDS: NonNullable<Fixture['actions']> = [
   { sel: '#bd-washer', how: 'hold' },
@@ -387,7 +388,7 @@ const MAP_HOLDS: NonNullable<Fixture['actions']> = [
 export default {
   tag: 'floorplan-panel-card',
   controls:
-    '[data-act],[data-fx],[data-room],[data-more],[data-wash],[data-cover],[data-mu],[data-vac],[data-dock],[data-action],[data-alert],[data-roff],[data-pl],[data-cl],.head [data-tab],input',
+    '[data-act],[data-fx],[data-room],[data-more],[data-wash],[data-cover],[data-mu],[data-vac],[data-dock],[data-action],[data-alert],[data-pl],[data-cl],.head [data-tab],input',
   actions: MAP_HOLDS,
   dom: true,
   time: '2026-12-17T04:15:00Z',
@@ -472,13 +473,13 @@ export default {
     },
     {
       name: 'room-living',
-      about: 'Living room sheet open: thermostat, six light fixtures, scenes, clean this room.',
+      about: 'Living room sheet open: its six lamps, scenes, the thermostat, and the vacuum last.',
       states: base,
       hass: hass(NOW),
       prep: [{ click: '[data-room="1"]' }],
       controls: SHEET,
       actions: [
-        { sel: '#sheet [data-bar]', how: 'slide' },
+        { sel: '#sheet [data-light=bar]', how: 'slide' },
         { sel: '#sheet [data-act="temp"]', how: 'click', wait: 1000 },
       ],
     },
@@ -490,7 +491,7 @@ export default {
       hass: hass(DAY, null, { 'history/history_during_period': { [POS]: TRACK } }),
       prep: [{ click: '[data-room="6"]' }],
       controls: SHEET,
-      actions: [{ sel: '#sheet [data-bar]', how: 'slide' }],
+      actions: [{ sel: '#sheet [data-light=bar]', how: 'slide' }],
     },
     {
       name: 'room-living-cleaning',
@@ -643,7 +644,7 @@ export default {
     },
     {
       name: 'films',
-      about: 'A home with the menu for films, before one starts: the TV and the room’s name open it.',
+      about: 'A home with the menu for films, before one starts: the TV opens it.',
       home: withFilms,
       states: { ...base, ...films() },
       hass: hass(NOW),

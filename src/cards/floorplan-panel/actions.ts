@@ -6,6 +6,7 @@ import { isWaiting, markEmptied } from '../../devices/appliance/index.ts';
 import { coverPosition } from '../../devices/cover.ts';
 import { runAction } from '../../features/actions/actions.ts';
 import { controlFilm } from '../../features/films/player.ts';
+import { toggleLamp } from '../../features/lights/controls.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { Tab } from '../../home/settings.ts';
 import { bindHold } from '../../ui/hold.ts';
@@ -18,6 +19,7 @@ export function wireActions(card: HomeMap) {
   const appliance = (id?: string) => devicesOf(card.home, 'appliance').find((a) => a.id === id);
   const vacuum = (id?: string) => devicesOf(card.home, 'vacuum').find((v) => v.id === id);
   card.music.wire();
+  card.sheet.lights.bind();
   root.addEventListener('keydown', ev => {
     if (ev instanceof KeyboardEvent && ev.key === 'Escape' && card.popup.panel) {
       ev.stopPropagation();
@@ -32,21 +34,13 @@ export function wireActions(card: HomeMap) {
   });
   bindHold(root, '[data-fx]', (el) => {
     const item = card.model.lampByKey(el.dataset.fx);
-    const id = item && card.model.lampTarget(item.lamp)[0];
-    if (id) openMoreInfo(card, id);
-  });
-  root.addEventListener('pointerdown', (ev) => {
-    if (!(ev instanceof PointerEvent) || !(ev.target instanceof Element)) return;
-    const bar = ev.target.closest('[data-bar]');
-    if (bar instanceof HTMLElement && !ev.target.closest('[data-k]')) card.sheet.dragBar(ev, bar);
+    if (item) card.sheet.lights.adjust(() => item.lamp);
   });
 
   const actions: Record<string, (el: Control, value: string) => unknown> = {
     tab: (_el, tab) => card.tabs.open(tab as Tab),
     cl: (el, value) => card.clean.action(el, value),
-    shortcut(el, key) {
-      // the Movie night room's name on the map; in Chores it picks the room like the others
-      if (card.clean.open && el.id.startsWith('rc')) return card.clean.toggle(Number(el.id.slice(2)));
+    shortcut(_el, key) {
       if (key === 'movie') card.popup.open(key);
       if (key === 'climate') card.tabs.open(key);
     },
@@ -84,7 +78,7 @@ export function wireActions(card: HomeMap) {
     },
     fx(_el, key) {
       const item = card.model.lampByKey(key);
-      if (item) card.toggleLamp(item.lamp);
+      if (item) toggleLamp(card, item.lamp);
     },
     cover(_el, id) {
       const cover = devicesOf(card.home, 'cover').find((c) => c.id === id);
@@ -109,7 +103,6 @@ export function wireActions(card: HomeMap) {
       if (id) void controlFilm(card, id, action, () => card.side.tick());
     },
     mu: (el) => card.music.action(el),
-    roff: (_el, ri) => card.side.roomOff(Number(ri)),
   };
   const keys = Object.keys(actions);
   const selector = keys.map((key) => `[data-${key}]`).join(',');

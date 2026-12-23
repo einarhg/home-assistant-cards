@@ -1,5 +1,5 @@
 # floorplan-panel / films
-# A home with the menu for films, before one starts: the TV and the room’s name open it.
+# A home with the menu for films, before one starts: the TV opens it.
 
 ## HTML
 <style></style>
@@ -307,10 +307,10 @@
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Kitchen</div>
 <div class="v" id="rv0" style="color: rgb(255, 174, 89);">23.5° · 33%</div></div>
-<button class="rchip occ" id="rc1" data-shortcut="movie" title="Movie night" style="left:37.109%;top:77.292%">
+<div class="rchip occ" id="rc1" data-room="1" style="left:37.109%;top:77.292%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Living room</div>
-<div class="v" id="rv1" style="color: rgb(255, 200, 99);">22.4° · 39%</div></button>
+<div class="v" id="rv1" style="color: rgb(255, 200, 99);">22.4° · 39%</div></div>
 <div class="rchip sm" id="rc2" data-room="2" style="left:48.047%;top:36.667%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Hallway</div>
@@ -503,7 +503,5 @@
 <div class="toast" id="toast"></div>
 
 ## Buttons
-[0] data-shortcut=movie "Living room22.4° · 39%"
-  tap 1: html 5103782e
-[1] data-shortcut=movie ""
-  tap 1: html 5103782e
+[0] data-shortcut=movie ""
+  tap 1: html bf90275b

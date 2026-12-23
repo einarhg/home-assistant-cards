@@ -1,6 +1,7 @@
 // The card's page: the top bar (clock, summary line, tabs, warnings), the plan with the side panel or another
 // tab's screen, the smoke banner, the room sheet, the laundry popup and the toast. The card fills the parts by id.
 
+import { closeButton } from '../../ui/close.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { tabsHtml } from './tabs-part.ts';
 import { esc } from '../../core/text.ts';
@@ -28,7 +29,6 @@ export const pageHtml = (home: Home, floor: Floor) =>
     tabsHtml(home, true),
     '<div class="smoke banner"><ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>',
     '<div class="sheet" id="sheet"><div class="sh-head" id="sh-head"></div><div class="sh-body" id="sh-body"></div></div>',
-    `<div class="ov wpop" id="wpop"><div class="wcol"><button class="x" data-act="wclose" aria-label="Close">${haIcon('mdi:close')}</button>`,
-    '<div class="wbox" id="wbox"></div></div></div>',
+    `<div class="ov wpop" id="wpop"><div class="wcol">${closeButton('data-act="wclose"')}<div class="wbox" id="wbox"></div></div></div>`,
     '<div class="toast" id="toast"></div>',
   ].filter(Boolean).join('');

@@ -35,7 +35,7 @@ export const lightsPanel: Behavior[] = [
         const ids = ['light.demo_hue_smart_plug_1', 'light.demo_bathroom_ceiling', 'light.demo_color_temperature_light_1_2', 'light.demo_color_temperature_light_2_2'];
         card.hass = { ...h, states: { ...h.states, ...Object.fromEntries(ids.map((id) => [id, on(id)])) } };
       });
-      assert.deepEqual(await calls(), ['light.turn_on {"entity_id":"light.demo_hue_smart_plug_1"}']);
+      assert.deepEqual(await calls(), ['light.turn_on {"entity_id":["light.demo_hue_smart_plug_1"]}']);
       const bar = page.locator('.rows [data-i="4"].lvb');
       const box = (await bar.boundingBox())!;
       await page.mouse.move(box.x + box.width * .6, box.y + 8);
@@ -54,13 +54,13 @@ export const lightsPanel: Behavior[] = [
     },
   },
   {
-    name: 'a group membership change cancels an adjustment before release', scenario: 'now',
+    name: 'a group membership change cancels an adjustment before release', scenario: 'room-hallway',
     async check(page) {
-      await page.locator('.lt[data-e="light.demo_hallway"] [data-a=sheet]').click({ timeout: 2000 });
-      const box = (await page.locator('#s-sheet [data-lv=bri]').boundingBox())!;
+      await page.locator('[data-light=adjust][data-n="0"]').click({ timeout: 2000 });
+      const box = (await page.locator('.adjust [data-lv=brightness]').boundingBox())!;
       await page.mouse.move(box.x + box.width / 3, box.y + box.height / 2);
       await page.mouse.down();
-      assert.equal(await page.locator('#s-sheet [data-lv=bri].drag').count(), 1);
+      assert.equal(await page.locator('.adjust [data-lv=brightness].drag').count(), 1);
       await page.evaluate(() => {
         const { card } = window.testCard();
         const h = card.hass, id = 'light.demo_hallway';
@@ -71,15 +71,32 @@ export const lightsPanel: Behavior[] = [
       });
       await page.mouse.up();
       assert.deepEqual(await page.evaluate(() => window.calls), []);
-      assert.equal(await page.locator('#s-sheet .sheet').count(), 0);
     },
   },
   {
-    name: 'cancel and lost capture restore the warmth value and allow further updates', scenario: 'sheet-lamp',
+    name: 'the open room, its row and its panel say the same, and Escape or a tap beside it closes the panel', scenario: 'now',
+    async check(page) {
+      const text = (selector: string) => page.locator(selector).textContent();
+      const level = await text('.lamps .all .lvb-v');
+      assert.match(level ?? '', /^\d+%$/);
+      assert.equal(await text('.rows .sel .lvb-v'), level);
+      assert.ok((await text('.room .rt span'))?.endsWith(`· ${level}`));
+      const panel = page.locator('.adjust');
+      for (const close of [() => page.keyboard.press('Escape'), () => page.mouse.click(5, 5), () => panel.locator('.x').click()]) {
+        await page.locator('[data-light=adjust][data-n=all]').click();
+        assert.ok(await panel.isVisible());
+        await close();
+        await panel.waitFor({ state: 'detached', timeout: 2000 });
+      }
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+    },
+  },
+  {
+    name: 'cancel and lost capture restore the warmth value and allow further updates', scenario: 'adjust-lamp',
     async check(page) {
       const result = await page.evaluate(() => {
         const { card, root } = window.testCard();
-        const bar = () => window.testElement(root, '#s-sheet [data-lv=ctk]', HTMLElement);
+        const bar = () => window.testElement(root, '.adjust [data-lv=ctk]', HTMLElement);
         const value = () => bar().querySelector('.lvb-v')?.textContent;
         const values = [value()];
         for (const end of ['pointercancel', 'lostpointercapture']) {
@@ -92,7 +109,7 @@ export const lightsPanel: Behavior[] = [
           fire(end);
           values.push(value());
         }
-        const h = card.hass, id = bar().dataset.e!;
+        const h = card.hass, id = 'light.demo_hue_color_lamp_3';
         card.hass = { ...h, states: { ...h.states, [id]: {
           state: 'on', attributes: { ...h.states[id]!.attributes, color_temp_kelvin: 3000 },
         } } };

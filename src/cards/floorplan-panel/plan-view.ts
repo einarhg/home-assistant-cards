@@ -79,10 +79,9 @@ function overlayHtml(model: PlanModel) {
   const menu = esc(films?.name ?? 'Movie night');
   const labels = floor.rooms.map((room, i) => {
     const [x, y] = (portrait && room.labelPortrait) || room.label;
-    const [tag, action] = films && room.id === films.room ? ['button', `data-shortcut="movie" title="${menu}"`] : ['div', `data-room="${i}"`];
     return [
-      `<${tag} class="rchip" id="rc${i}" ${action} ${place(x, y)}><div class="n"><ha-icon class="ck" icon="mdi:check"></ha-icon>`,
-      `<span class="dot"></span>${esc(room.name)}</div><div class="v" id="rv${i}"></div></${tag}>`,
+      `<div class="rchip" id="rc${i}" data-room="${i}" ${place(x, y)}><div class="n"><ha-icon class="ck" icon="mdi:check"></ha-icon>`,
+      `<span class="dot"></span>${esc(room.name)}</div><div class="v" id="rv${i}"></div></div>`,
     ].join('');
   });
   const screen = films && model.placed('tv').find((tv) => tv.at && (!films.tv || tv.id === films.tv))?.at;

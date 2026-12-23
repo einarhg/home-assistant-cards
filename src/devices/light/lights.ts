@@ -85,6 +85,13 @@ export const hasColorTemp = (hass: StateSource, id?: string) => colorModes(hass,
 /** Has colours. */
 export const hasColor = (hass: StateSource, id?: string) => colorModes(hass, id).some((m) => ['xy', 'hs', 'rgb', 'rgbw', 'rgbww'].indexOf(m) > -1);
 
+/** The light's effects, if it can turn them off again. */
+export function effectsOf(hass: StateSource, id?: string) {
+  const reported = attrOf(hass, id, 'effect_list');
+  const effects = Array.isArray(reported) ? reported.filter((value: unknown): value is string => typeof value === 'string') : [];
+  return effects.includes('off') ? effects : [];
+}
+
 /** Brightness 1–100 while on (100 when it doesn't report one), 0 when off. */
 export const brightnessPct = (hass: StateSource, id?: string) => {
   const b = attrOf(hass, id, 'brightness');

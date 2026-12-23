@@ -6,11 +6,12 @@ import { esc } from '../../core/text.ts';
 import { speakerName } from '../../features/music/music.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
+import { closeButton } from '../../ui/close.ts';
 import { haIcon } from '../../ui/icon.ts';
 
 /** The popup's frame, added once after the laundry popup; the card puts the player in #mu. */
 export const POPUP_FRAME = [
-  `<div class="ov wpop" id="mpop"><div class="wcol"><button class="x" data-mu="close" aria-label="Close">${haIcon('mdi:close')}</button>`,
+  `<div class="ov wpop" id="mpop"><div class="wcol">${closeButton('data-mu="close"')}`,
   '<div class="wbox"><div class="mu" id="mu"></div></div></div></div>',
 ].join('');
 

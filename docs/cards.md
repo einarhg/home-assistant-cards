@@ -39,17 +39,27 @@ switch to the right floor by themselves.
 With no room selected, the side panel shows media, weather, the robots and the home's buttons (`actions`). A button with
 `confirm` waits for a second tap.
 
-Tap a room for its controls, in any view, including **Vacuum this room** for rooms the robot can clean on their own. The
-first two scenes are there directly. Tap the count for the rest. The power button switches the room's lamps on the plan,
-and each lamp that can be dimmed has its own bar. The climate card opens the Climate tab, and its temperature and mode
-buttons still work. Below are the room's own devices: locks, doors, curtains, heaters and appliances.
+Tap a room for its controls. First come [its lights](#a-rooms-lights), with three scenes and the rest behind their count.
+The climate card opens the Climate tab, and its temperature and mode buttons still work. Below are the room's own
+devices: locks, doors, curtains, heaters and appliances. One row moves all the curtains of a room, and **One at a time**
+has a row for each. Last comes **Vacuum this room**, for rooms the robot can clean on their own.
 
 Lock a door from its room. To unlock it, tap the lock on the plan or **More** in the room, and use Home Assistant's own
 dialog.
 
 While a film plays or is paused on the TV, its controls and progress replace the music on the map, and the TV glows.
-Hold the speaker to reach the music. When the film stops, the music comes back. The TV on the plan and the name of the
-films room open the menu for films.
+Hold the speaker to reach the music. When the film stops, the music comes back. The TV on the plan opens the menu for
+films, and so does the films room's sheet.
+
+### A room's lights
+
+They are the same on Home and in Lights. **All lights** dims what is on in the room, or everything when nothing is. Each
+lamp has its own bar, and its icon switches it. The button at the end sets warmth, colour and effects, and so does
+holding the lamp on the plan. The scenes start with the room's `favourite_scenes`, then come the ones used last. They keep
+their places until the room is opened again.
+
+Lights of the room's `light` group that are no lamp on the plan are at the end. Numbered ones, like "Spot 1" and
+"Spot 2", are one lamp there, unless `home.separate_lights` has their name.
 
 ### Climate
 
@@ -59,8 +69,9 @@ The rooms take the colour of their temperature, or of their humidity. A room wit
 
 ### Lights and Media
 
-- **Lights** is `lights-panel-card`. Tap a room to open it beside the list, drag its bar sideways to dim it, tap its
-  icon to switch it. The small buttons switch one lamp each. It counts the same lamps as the plan.
+- **Lights** is `lights-panel-card`. Tap a room to open [its lights](#a-rooms-lights) beside the list, drag its bar
+  sideways to dim it, tap its icon to switch it. The small buttons switch one lamp each. It counts the same lamps as the
+  plan.
 - **Media** has the music card and the menu for films, which shows the film and its controls while one is on. The music
   card is the player, and with a music library a button for each speaker to move the music there, and the library.
   **Recent** lists playlists and albums: played last, then added last. Tap a cover to play it, its name to see the
@@ -84,8 +95,8 @@ new reading arrives. Any other robot shows its state at its dock.
 
 ### Phones, folding screens and tablets
 
-- On compact phones, tap a room to set its lights. The plan keeps showing the light, and buttons for the lamps are below
-  it. The home's buttons are right under the plan.
+- On compact phones, tap a room to set its lights. The plan moves so that the room stays in view above its controls. The
+  home's buttons are right under the plan.
 - Unfolded screens (600–939 CSS pixels wide, at least 560 high, at most 1.5 times as tall as wide) keep the lamp buttons
   on the plan. Landscape puts the controls beside it from 750 pixels. Portrait keeps the header visible while the plan
   and the controls scroll together.

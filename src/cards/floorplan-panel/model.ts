@@ -8,6 +8,7 @@ import type { Appliance } from '../../devices/appliance/index.ts';
 import { readThermostat } from '../../devices/climate/thermostat.ts';
 import type { Target } from '../../devices/climate/thermostat.ts';
 import { lampState, lampTarget } from '../../devices/light/lamps.ts';
+import { lightMembers } from '../../devices/light/lights.ts';
 import { sceneIds } from '../../devices/light/scenes.ts';
 import { filmSetup } from '../../devices/player/film.ts';
 import { playerSignature } from '../../devices/player/player.ts';
@@ -62,6 +63,8 @@ export class PlanModel {
     const ids = new Set<string | undefined>([home.sun, home.weather, player, tv, home.films?.saved, ...speakers,
       ...home.devices.flatMap(watched), ...home.actions.map(({ run }) => run), ...sceneIds(hass, room?.scenes)]);
     for (const r of home.rooms) for (const id of [r.temperature, r.humidity, r.climate, ...r.presence]) ids.add(id);
+    // The sheet also shows lights that are no lamp on the plan.
+    if (room?.light) for (const id of lightMembers(hass, [room.light, ...room.moreLights])) ids.add(id);
     for (const { lamps } of home.floors.flatMap((floor) => floor.rooms)) for (const lamp of lamps) lamp.lights.forEach((id) => ids.add(id));
     return JSON.stringify([
       this.floor.id, room?.id, this.portrait, outsideReading(hass, home),

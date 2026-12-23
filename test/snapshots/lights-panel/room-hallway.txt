@@ -80,27 +80,19 @@
 <div class="detail">
 <button class="rb back" data-a="back" aria-label="All rooms">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
-<div id="s-room">
-<div class="card room on" style="--g:rgb(255,179,68)">
-<div class="rh">
-<div class="ri">
+<div class="card room" id="s-room">
+<div class="rh" style="--g:rgb(255,179,68)">
+<div class="ri on">
 <ha-icon icon="mdi:shoe-print"></ha-icon></div>
-<div class="rt" data-a="sheet" data-e="light.demo_hallway"><b>Hallway</b><span>1 of 1 on · 54%</span></div>
-<button class="rb" data-a="sheet" data-e="light.demo_hallway" aria-label="Adjust room">
-<ha-icon icon="mdi:tune-variant"></ha-icon></button>
-<button class="pw on" data-a="room" aria-label="Toggle room">
+<div class="rt"><b>Hallway</b><span>1 of 1 on · 54%</span></div>
+<button class="pw on" data-light="switch" data-n="all" aria-label="Toggle Hallway lights">
 <ha-icon icon="mdi:power"></ha-icon></button></div>
-<div class="lvb on" style="--lc:255,179,68;--lp:54%" role="slider" aria-label="Hallway brightness" aria-valuenow="54" data-lv="bri" data-e="light.demo_hallway"><b></b><span class="lvb-i">
-<ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lvb-n">Brightness</span><span class="lvb-v">54%</span></div>
-<div class="lts">
-<div class="lt on " style="--g:rgb(255,179,68)" data-a="lt" data-e="light.demo_hallway">
-<div class="dot">
-<ha-icon icon="mdi:lightbulb-on"></ha-icon></div>
-<div class="lx">
-<div class="ln">Hallway</div>
-<div class="lp">54%</div></div>
-<button class="rb tb" data-a="sheet" data-e="light.demo_hallway" aria-label="Adjust">
-<ha-icon icon="mdi:tune-variant"></ha-icon></button></div></div></div></div>
+<div class="lamps">
+<div class="lvb on" style="--lc:255,179,68;--lp:54%" role="slider" aria-label="Hallway brightness" aria-valuenow="54" data-light="bar" data-n="0"><b></b>
+<button class="lvb-i" data-light="switch" data-n="0" aria-label="Toggle Hallway">
+<ha-icon icon="mdi:ceiling-light"></ha-icon></button><span class="lvb-n">Hallway</span><span class="lvb-v">54%</span>
+<button class="lvb-t" data-light="adjust" data-n="0" aria-label="Colour of Hallway">
+<ha-icon icon="mdi:tune-variant"></ha-icon></button></div></div></div>
 <div class="card">
 <div class="ttl"><span>Every light that is on</span></div>
 <div class="every">
@@ -112,13 +104,8 @@
 <ha-icon icon="mdi:brightness-7"></ha-icon><span>Bright &amp; cool</span></button>
 <button class="pill" data-a="alloff">
 <ha-icon icon="mdi:power"></ha-icon><span>All off</span></button></div></div></div></div></div>
-<div id="s-sheet"></div>
 <div class="toast"></div>
 
 ## Buttons
-[0] data-a=sheet data-e=light.demo_hallway "Hallway1 of 1 on · 54%"
-  tap 1: html 4d6d1ae4
-[1] data-a=lt data-e=light.demo_hallway "Hallway54%"
-  tap 1: call light.toggle {"entity_id":"light.demo_hallway"}; html 1e60b010
-[2] slide data-e=light.demo_hallway data-lv=bri "Brightness54%"
-  tap 1: slid; call light.turn_on {"entity_id":"light.demo_hallway","brightness_pct":67}; button text "Brightness67%"; html a2e0b261
+[0] slide data-n=0 data-light=bar "Hallway54%"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hallway"],"brightness_pct":67}; button text "Hallway67%"; html 2498eccb

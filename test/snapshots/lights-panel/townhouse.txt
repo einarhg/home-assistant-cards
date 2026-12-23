@@ -68,35 +68,29 @@
 <div class="detail">
 <button class="rb back" data-a="back" aria-label="All rooms">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
-<div id="s-room">
-<div class="card room on" style="--g:#ffc861">
-<div class="rh">
-<div class="ri">
+<div class="card room" id="s-room">
+<div class="rh" style="--g:rgb(255,190,110)">
+<div class="ri on">
 <ha-icon icon="mdi:sofa"></ha-icon></div>
-<div class="rt" data-a="sheet" data-e="light.living_room_all"><b>Living room</b><span>1 of 2 on · 78%</span></div>
-<button class="rb" data-a="sheet" data-e="light.living_room_all" aria-label="Adjust room">
-<ha-icon icon="mdi:tune-variant"></ha-icon></button>
-<button class="pw on" data-a="room" aria-label="Toggle room">
+<div class="rt"><b>Living room</b><span>1 of 2 on · 78%</span></div>
+<button class="pw on" data-light="switch" data-n="all" aria-label="Toggle Living room lights">
 <ha-icon icon="mdi:power"></ha-icon></button></div>
-<div class="lvb on" style="--lc:255,200,97;--lp:78%" role="slider" aria-label="Living room brightness" aria-valuenow="78" data-lv="bri" data-e="light.living_room_all"><b></b><span class="lvb-i">
-<ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lvb-n">Brightness</span><span class="lvb-v">78%</span></div>
-<div class="lts">
-<div class="lt on " style="--g:rgb(255,190,110)" data-a="lt" data-e="light.living_room_ceiling">
-<div class="dot">
-<ha-icon icon="mdi:lightbulb-on"></ha-icon></div>
-<div class="lx">
-<div class="ln">Light.living_room_ceiling</div>
-<div class="lp">78%</div></div>
-<button class="rb tb" data-a="sheet" data-e="light.living_room_ceiling" aria-label="Adjust">
+<div class="lamps">
+<div class="lvb on all" style="--lc:255,190,110;--lp:78%" role="slider" aria-label="Living room brightness" aria-valuenow="78" data-light="bar" data-n="all"><b></b>
+<button class="lvb-i" data-light="switch" data-n="all" aria-label="Toggle Living room lights">
+<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n">All lights</span><span class="lvb-v">78%</span>
+<button class="lvb-t" data-light="adjust" data-n="all" aria-label="Colour of Living room lights">
 <ha-icon icon="mdi:tune-variant"></ha-icon></button></div>
-<div class="lt " style="--g:#ffc861" data-a="lt" data-e="light.living_room_reading">
-<div class="dot">
-<ha-icon icon="mdi:lightbulb-outline"></ha-icon></div>
-<div class="lx">
-<div class="ln">Light.living_room_reading</div>
-<div class="lp">Off</div></div>
-<button class="rb tb" data-a="sheet" data-e="light.living_room_reading" aria-label="Adjust">
-<ha-icon icon="mdi:tune-variant"></ha-icon></button></div></div></div></div>
+<div class="lvb on" style="--lc:255,190,110;--lp:78%" role="slider" aria-label="Ceiling brightness" aria-valuenow="78" data-light="bar" data-n="0"><b></b>
+<button class="lvb-i" data-light="switch" data-n="0" aria-label="Toggle Ceiling">
+<ha-icon icon="mdi:ceiling-light"></ha-icon></button><span class="lvb-n">Ceiling</span><span class="lvb-v">78%</span>
+<button class="lvb-t" data-light="adjust" data-n="0" aria-label="Colour of Ceiling">
+<ha-icon icon="mdi:tune-variant"></ha-icon></button></div>
+<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Reading brightness" aria-valuenow="0" data-light="bar" data-n="1"><b></b>
+<button class="lvb-i" data-light="switch" data-n="1" aria-label="Toggle Reading">
+<ha-icon icon="mdi:floor-lamp"></ha-icon></button><span class="lvb-n">Reading</span><span class="lvb-v">Off</span>
+<button class="lvb-t" data-light="adjust" data-n="1" aria-label="Colour of Reading">
+<ha-icon icon="mdi:tune-variant"></ha-icon></button></div></div></div>
 <div class="card">
 <div class="ttl"><span>Every light that is on</span></div>
 <div class="every">
@@ -108,7 +102,6 @@
 <ha-icon icon="mdi:brightness-7"></ha-icon><span>Bright &amp; cool</span></button>
 <button class="pill" data-a="alloff">
 <ha-icon icon="mdi:power"></ha-icon><span>All off</span></button></div></div></div></div></div>
-<div id="s-sheet"></div>
 <div class="toast"></div>
 
 ## Buttons

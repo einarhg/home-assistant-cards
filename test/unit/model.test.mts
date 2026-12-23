@@ -5,14 +5,15 @@ import { roomLabel } from '../../src/cards/floorplan-panel/labels.ts';
 import { RobotPart } from '../../src/cards/floorplan-panel/robot-part.ts';
 import { route } from '../../src/cards/floorplan-panel/track.ts';
 import { scaleOf } from '../../src/features/climate/chart.ts';
-import { roomItems } from '../../src/features/lights/model.ts';
-import { roomScenes } from '../../src/devices/light/scenes.ts';
+import { asOneLight, lampsIn, namedLamps } from '../../src/features/lights/model.ts';
+import { SceneList, roomScenes } from '../../src/devices/light/scenes.ts';
 import { HistoryRequest } from '../../src/core/history.ts';
 import { ForecastFeed } from '../../src/devices/weather.ts';
 import type { ForecastEntry, ForecastHass } from '../../src/devices/weather.ts';
 import type { HistoryResult } from '../../src/core/history.ts';
 import type { Point } from '../../src/home/plan.ts';
 import type { HassState } from '../../src/core/ha.ts';
+import { roomLights } from '../../src/devices/light/lamps.ts';
 import { brightnessTargets, switchLights } from '../../src/devices/light/lights.ts';
 import { device, exampleHome } from '../example.mts';
 
@@ -60,23 +61,70 @@ test('the map and Lights stop targeting a group when its members change', () => 
     'light.pair': state({ entity_id: [...ids].reverse() }),
   } };
   const target = () => new PlanModel(hass, home, floor, null).lampTarget({ lights: ids });
-  const tile = () => roomItems(hass, { name: 'Room', light: 'light.room', moreLights: [], scenes: 'room' })[0]?.id;
   // The room itself is also a valid map target only while it matches exactly.
   hass.states['light.room'].attributes.entity_id = [...ids, 'light.other'];
   assert.deepEqual(target(), ['light.pair']);
-  assert.equal(tile(), 'light.pair');
   hass.states['light.pair'] = state({ entity_id: [...ids, 'light.c'] });
   assert.deepEqual(target(), ids);
-  assert.equal(tile(), 'fx:light.a,light.b');
+});
+
+test('a room is switched as its group while all of it is meant, and lamp by lamp otherwise', () => {
+  const lamps = [{ lights: ['light.a'] }, { lights: ['light.b', 'light.c'] }];
+  const hass = { states: {
+    'light.room': state({ entity_id: ['light.a', 'light.b', 'light.c'] }), 'light.a': state(), 'light.b': state(), 'light.c': { state: 'off' },
+  } as Record<string, HassState> };
+  assert.deepEqual(roomLights(hass, lamps), { anyOn: true, ids: ['light.room'] });
+  hass.states['light.a'] = { state: 'off' };
+  assert.deepEqual(roomLights(hass, lamps), { anyOn: true, ids: ['light.b', 'light.c'] });
+  hass.states['light.b'] = { state: 'off' };
+  assert.deepEqual(roomLights(hass, lamps), { anyOn: false, ids: ['light.room'] });
+});
+
+test('the open room has its lamps on the plan, then what its group has beside them, by name', () => {
+  const shared = exampleHome((s) => { s.rooms.living!.light = 'light.group'; });
+  const living = shared.floors[0]!.rooms.find(({ id }) => id === 'living')!;
+  const elsewhere = shared.floors[0]!.rooms.find(({ id }) => id === 'kitchen')!.lamps[0]!.lights[0]!;
+  const names: Record<string, string> = { 'light.spot_1': 'Living room spot 1', 'light.spot_2': 'Living room spot 2', 'light.shelf': 'Shelf', [elsewhere]: 'Kitchen 1' };
+  const states: Record<string, HassState> = Object.fromEntries(Object.entries(names).map(([id, name]) => [id, state({ friendly_name: name })]));
+  states['light.group'] = state({ entity_id: [...Object.keys(names), ...living.lamps[0]!.lights] });
+  const lamps = lampsIn({ states }, living, shared);
+  assert.deepEqual(lamps.slice(0, living.lamps.length), living.lamps);
+  assert.deepEqual(lamps.slice(living.lamps.length).map(({ name, lights }) => [name, ...lights]), [['Spot', 'light.spot_1', 'light.spot_2'], ['Shelf', 'light.shelf']]);
+});
+
+test('lights that are set together show their average, and only the warmth that all of them have', () => {
+  const both = asOneLight({ states: {
+    'light.a': state({ brightness: 100, min_color_temp_kelvin: 2000, max_color_temp_kelvin: 6500, effect_list: ['off', 'candle'] }),
+    'light.b': state({ brightness: 200, min_color_temp_kelvin: 2200, max_color_temp_kelvin: 4000 }),
+    'light.c': { state: 'off' },
+  } }, ['light.a', 'light.b', 'light.c'])!;
+  assert.equal(both.state, 'on');
+  assert.deepEqual(['brightness', 'min_color_temp_kelvin', 'max_color_temp_kelvin', 'effect_list'].map((name) => both.attributes?.[name]), [150, 2200, 4000, undefined]);
+});
+
+test('scenes are the favourites, then the ones used last, and stay in place while the room is open', () => {
+  const scene = (name: string, used: string) => ({ state: used, attributes: { friendly_name: 'Den ' + name } });
+  const states: Record<string, HassState> = {
+    'scene.den_read': scene('Read', 'unknown'), 'scene.den_energize': scene('Energize', 'unknown'), 'scene.den_relax': scene('Relax', '2026-12-01T10:00:00+00:00'),
+    'scene.den_chill': scene('Chill', '2026-12-20T10:00:00+00:00'), 'scene.den_rest': scene('Rest', 'unavailable'), 'scene.den_off': scene('off', '2026-12-21T10:00:00+00:00'),
+  };
+  const room = { id: 'den', name: 'Den', scenes: 'den', favourites: [{ entity: 'scene.den_rest', name: 'Sleep' }, { entity: 'scene.den_gone', name: 'Gone' }] };
+  const list = new SceneList();
+  const names = () => list.of({ states }, room).map(({ name }) => name);
+  assert.deepEqual(names(), ['Sleep', 'Chill', 'Relax', 'Energize', 'Read']);
+  states['scene.den_read'] = scene('Read', '2026-12-22T10:00:00+00:00');
+  assert.deepEqual(names(), ['Sleep', 'Chill', 'Relax', 'Energize', 'Read']);
+  list.forget();
+  assert.deepEqual(names(), ['Sleep', 'Read', 'Chill', 'Relax', 'Energize']);
 });
 
 test('light and scene names treat punctuation in room names literally', () => {
-  const room = { name: 'Room (A', light: 'light.demo_room', moreLights: [], scenes: 'demo_room' };
+  const room = { name: 'Room (A', scenes: 'demo_room', favourites: [] };
   const hass = { states: {
     'light.demo_room': state({ friendly_name: 'Room (A Lamp' }),
     'scene.demo_room_warm': state({ friendly_name: 'ROOM (A Warm' }),
   } };
-  assert.equal(roomItems(hass, room)[0]?.name, 'Lamp');
+  assert.equal(namedLamps(hass, room.name, ['light.demo_room'])[0]?.name, 'Lamp');
   assert.equal(roomScenes(hass, room)[0]?.name, 'Warm');
 });
 

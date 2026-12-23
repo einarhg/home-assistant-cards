@@ -494,14 +494,14 @@
 <div class="sh-head" id="sh-head">
 <div class="ttl">Balcony
 <div class="sub">5.8° · 43%</div></div>
-<button class="rb room-power" aria-label="Toggle Balcony lights" aria-pressed="true" data-roff="8">
+<button class="rb room-power" data-light="switch" data-n="all" aria-label="Toggle Balcony lights" aria-pressed="true">
 <ha-icon icon="mdi:power"></ha-icon></button>
 <button class="x" data-act="close" aria-label="Close">
 <ha-icon icon="mdi:close"></ha-icon></button></div>
 <div class="sh-body" id="sh-body">
-<div class="sec fixtures">
-<div class="lvb on" style="--lc:255,200,97;--lp:1%" role="slider" aria-label="String lights brightness" aria-valuenow="1" data-bar="8-0"><b></b>
-<button class="lvb-i tg" data-act="tg" data-k="8-0" aria-label="Toggle String lights">
+<div class="lamps">
+<div class="lvb on" style="--lc:255,200,97;--lp:1%" role="slider" aria-label="String lights brightness" aria-valuenow="1" data-light="bar" data-n="0"><b></b>
+<button class="lvb-i" data-light="switch" data-n="0" aria-label="Toggle String lights">
 <ha-icon icon="mdi:string-lights"></ha-icon></button><span class="lvb-n">String lights</span><span class="lvb-v">1%</span></div></div>
 <div class="sec">
 <div class="h">Heating</div>
@@ -518,9 +518,5 @@
 <div class="toast" id="toast"></div>
 
 ## Buttons
-[0] data-roff=8 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_outdoor_stringlight"]}; toast "Balcony lights off"; html 21bae6da
-[1] data-act=tg data-k=8-0 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_outdoor_stringlight"]}; html beeaac1d
-[2] data-e=switch.demo_hot_tub data-act=more "On"
-  tap 1: more-info switch.demo_hot_tub; html beeaac1d
+[0] data-e=switch.demo_hot_tub data-act=more "On"
+  tap 1: more-info switch.demo_hot_tub; html bdc07f8e

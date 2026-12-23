@@ -473,19 +473,19 @@
 
 ## Buttons
 [0] data-room=0 "Kitchen–°"
-  tap 1: button class "rchip sel"; html 91fb86c0
+  tap 1: button class "rchip sel"; html 710fcd0b
 [1] data-room=1 "Living room–°"
-  tap 1: button class "rchip sel"; html 0ea4ef04
+  tap 1: button class "rchip sel"; html ce2354d7
 [2] data-room=4 "Bathroom–°"
-  tap 1: button class "rchip sel"; html 520fcc9c
+  tap 1: button class "rchip sel"; html 926ec7f8
 [3] data-room=5 "Office–°"
-  tap 1: button class "rchip sel"; html 31a0ea04
+  tap 1: button class "rchip sel"; html f9af0260
 [4] data-room=6 "Bedroom–°"
-  tap 1: button class "rchip sel"; html 146d0cf2
+  tap 1: button class "rchip sel"; html af09dd1c
 [5] data-room=7 "LaundryWasher offline"
   tap 1: html 5122957f
 [6] data-room=8 "Balcony–°"
-  tap 1: button class "rchip sel"; html f4dd2f3b
+  tap 1: button class "rchip sel"; html f8a6ecf7
 [7] data-dock=robot data-kind=vacuum "–"
   tap 1: html 4e1dd8d4
 [8] data-more=weather.demo_forecast_home "–Unavailable"

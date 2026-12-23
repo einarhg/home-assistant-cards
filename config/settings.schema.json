@@ -57,7 +57,7 @@
             "type": "string",
             "minLength": 1
           },
-          "description": "Lights named \"Bed 1\", \"Bed 2\" share a tile. Names in this list don't"
+          "description": "Lights that are no lamp on the plan count as one when they are named like \"Bed 1\" and \"Bed 2\". Names in this list, like \"Bed\", stay apart"
         },
         "tabs": {
           "type": "array",

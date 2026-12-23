@@ -29,11 +29,14 @@ export function lampTarget(hass: HassStates | undefined, { lights }: Bulbs) {
   return group ? [group] : lights;
 }
 
-/** What a room's switch and dimmer act on: the lamps that are on, else every lamp that answers. */
+/** What a room's switch and dimmer act on: the lamps that are on, else every lamp that answers. A group with exactly their
+ *  lights stands for them, so they change together. */
 export function roomLights(hass: HassStates | undefined, lamps: readonly Bulbs[] = []) {
   const known = lamps.filter((lamp) => !lampState(hass, lamp).na);
   const on = known.filter((lamp) => lampState(hass, lamp).on);
-  return { anyOn: on.length > 0, ids: (on.length ? on : known).flatMap((lamp) => lampTarget(hass, lamp)) };
+  const some = on.length ? on : known;
+  const group = some.length > 1 && findLightGroup(hass, some.flatMap(({ lights }) => lights));
+  return { anyOn: on.length > 0, ids: group ? [group] : some.flatMap((lamp) => lampTarget(hass, lamp)) };
 }
 
 export const lampsOn = (hass: HassStates | undefined, lamps: readonly Bulbs[]) => lamps.filter((lamp) => lampState(hass, lamp).on).length;

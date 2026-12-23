@@ -67,7 +67,7 @@ export const levelBarTallCss = [
  * A standard bar's HTML. `level` where it is (0–100 along the row), `rgb` the light's colour ([r,g,b]),
  * `on`, `icon`, `name` (and `note`, a small line under it), `value` (the text on the right), `attrs` (the
  * card's own attributes, e.g. what it sets), `cls` more classes, `scale` a CSS gradient for a .grad bar,
- * `iconHtml` instead of the icon well (e.g. a toggle button with class lvb-i).
+ * `iconHtml` instead of the icon well (e.g. a toggle button with class lvb-i), `endHtml` after the value.
  */
 interface LevelBarOptions {
   level: number;
@@ -82,6 +82,7 @@ interface LevelBarOptions {
   cls?: string;
   scale?: string;
   iconHtml?: string;
+  endHtml?: string;
 }
 
 export function levelBarHtml(o: LevelBarOptions) {
@@ -93,7 +94,7 @@ export function levelBarHtml(o: LevelBarOptions) {
   const level = Math.round(o.level);
   return [
     `<div class="${cls}" style="${style}" role="slider" aria-label="${esc(o.label || o.name)}" aria-valuenow="${level}" ${o.attrs || ''}>`,
-    `<b></b>${icon}<span class="lvb-n">${esc(o.name)}${note}</span><span class="lvb-v">${esc(o.value)}</span></div>`,
+    `<b></b>${icon}<span class="lvb-n">${esc(o.name)}${note}</span><span class="lvb-v">${esc(o.value)}</span>${o.endHtml ?? ''}</div>`,
   ].join('');
 }
 

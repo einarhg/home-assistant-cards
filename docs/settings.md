@@ -29,7 +29,7 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 | `main_room` | ID | The room that opens first, and the one of a room panel without its own. The first room with a light unless set |
 | `guest_mode` | `input_boolean.…` |  |
 | `climate_modes` | list of text | Which thermostat modes get a button |
-| `separate_lights` | list of text | Lights named "Bed 1", "Bed 2" share a tile. Names in this list don't |
+| `separate_lights` | list of text | Lights that are no lamp on the plan count as one when they are named like "Bed 1" and "Bed 2". Names in this list, like "Bed", stay apart |
 | `tabs` | list of `home`, `lights`, `climate`, `media`, `chores` | Which tabs the Home Map has, in order. All there is something for unless set |
 | `sections` | list of `actions`, `climate`, `rooms`, `laundry`, `security`, `history`, `vacuum`, `music`, `weather`, `health` | Which sections Overview has. All there is something for unless set |
 | `pages` | fields below | Where the cards link to |

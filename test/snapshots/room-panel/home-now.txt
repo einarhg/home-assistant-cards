@@ -102,7 +102,7 @@
 [6] data-act=light ""
   tap 1: call light.toggle {"entity_id":"light.demo_living_room"}; html 96fa1a7f
 [7] data-act=nav data-path=lights ""
-  tap 1: button text "All off"; button class "pill"; html 096891e1
+  tap 1: button text "All off"; button class "pill"; html 5e5abb73
 [8] data-act=scene data-ent=scene.demo_living_room_chill_2 "Chill"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_chill_2"}; html 96fa1a7f
 [9] data-act=scene data-ent=scene.demo_living_room_energize "Energize"

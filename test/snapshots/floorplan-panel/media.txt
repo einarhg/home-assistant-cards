@@ -307,10 +307,10 @@
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Kitchen</div>
 <div class="v" id="rv0" style="color: rgb(255, 174, 89);">23.5° · 33%</div></div>
-<button class="rchip occ" id="rc1" data-shortcut="movie" title="Movie night" style="left:37.109%;top:77.292%">
+<div class="rchip occ" id="rc1" data-room="1" style="left:37.109%;top:77.292%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Living room</div>
-<div class="v" id="rv1" style="color: rgb(255, 200, 99);">22.4° · 39%</div></button>
+<div class="v" id="rv1" style="color: rgb(255, 200, 99);">22.4° · 39%</div></div>
 <div class="rchip sm" id="rc2" data-room="2" style="left:48.047%;top:36.667%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Hallway</div>
@@ -559,6 +559,6 @@
 
 ## Buttons
 [0] data-pl=info "Play That Funky MusicWild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html 712afe8d
+  tap 1: more-info media_player.demo_lounge_audio; html e5c364ac
 [1] data-pl=rep ""
-  tap 1: call media_player.repeat_set {"entity_id":"media_player.demo_lounge_audio","repeat":"all"}; html 712afe8d
+  tap 1: call media_player.repeat_set {"entity_id":"media_player.demo_lounge_audio","repeat":"all"}; html e5c364ac

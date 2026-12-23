@@ -504,44 +504,45 @@
 <div class="sh-head" id="sh-head">
 <div class="ttl">Living room
 <div class="sub">22.4° · 39% · Occupied</div></div>
-<button class="rb room-power" aria-label="Toggle Living room lights" aria-pressed="true" data-roff="1">
+<button class="rb room-power" data-light="switch" data-n="all" aria-label="Toggle Living room lights" aria-pressed="true">
 <ha-icon icon="mdi:power"></ha-icon></button>
 <button class="x" data-act="close" aria-label="Close">
 <ha-icon icon="mdi:close"></ha-icon></button></div>
 <div class="sh-body" id="sh-body">
-<button class="pill clean on" data-act="vacreturn" data-id="12" data-robot="robot">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon>Send vacuum home</button>
-<div class="scn" role="group" aria-label="Scenes">
-<button class="pill" data-act="scene" data-e="scene.demo_living_room_chill_2">Chill</button>
-<button class="pill" data-act="scene" data-e="scene.demo_living_room_energize">Energize</button>
-<details>
-<summary class="pill" aria-label="More scenes">+6</summary>
-<div class="scn">
-<button class="pill" data-act="scene" data-e="scene.demo_living_room_concentrate">Concentrate</button>
-<button class="pill" data-act="scene" data-e="scene.demo_living_room_natural_light">Natural light</button>
-<button class="pill" data-act="scene" data-e="scene.demo_living_room_nightlight">Nightlight</button>
-<button class="pill" data-act="scene" data-e="scene.demo_living_room_read">Read</button>
-<button class="pill" data-act="scene" data-e="scene.demo_living_room_relax">Relax</button>
-<button class="pill" data-act="scene" data-e="scene.demo_living_room_rest">Rest</button></div></details></div>
-<div class="sec fixtures">
-<div class="lvb on" style="--lc:255,189,86;--lp:54%" role="slider" aria-label="Ceiling brightness" aria-valuenow="54" data-bar="1-0"><b></b>
-<button class="lvb-i tg" data-act="tg" data-k="1-0" aria-label="Toggle Ceiling">
+<div class="lamps">
+<div class="lvb on all" style="--lc:255,189,86;--lp:54%" role="slider" aria-label="Living room brightness" aria-valuenow="54" data-light="bar" data-n="all"><b></b>
+<button class="lvb-i" data-light="switch" data-n="all" aria-label="Toggle Living room lights">
+<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n">All lights</span><span class="lvb-v">54%</span></div>
+<div class="lvb on" style="--lc:255,189,86;--lp:54%" role="slider" aria-label="Ceiling brightness" aria-valuenow="54" data-light="bar" data-n="0"><b></b>
+<button class="lvb-i" data-light="switch" data-n="0" aria-label="Toggle Ceiling">
 <ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></button><span class="lvb-n">Ceiling</span><span class="lvb-v">54%</span></div>
-<div class="lvb on" style="--lc:255,179,68;--lp:54%" role="slider" aria-label="Tri brightness" aria-valuenow="54" data-bar="1-1"><b></b>
-<button class="lvb-i tg" data-act="tg" data-k="1-1" aria-label="Toggle Tri">
+<div class="lvb on" style="--lc:255,179,68;--lp:54%" role="slider" aria-label="Tri brightness" aria-valuenow="54" data-light="bar" data-n="1"><b></b>
+<button class="lvb-i" data-light="switch" data-n="1" aria-label="Toggle Tri">
 <ha-icon icon="mdi:track-light"></ha-icon></button><span class="lvb-n">Tri</span><span class="lvb-v">54%</span></div>
-<div class="lvb on" style="--lc:255,147,40;--lp:33%" role="slider" aria-label="Globe brightness" aria-valuenow="33" data-bar="1-2"><b></b>
-<button class="lvb-i tg" data-act="tg" data-k="1-2" aria-label="Toggle Globe">
+<div class="lvb on" style="--lc:255,147,40;--lp:33%" role="slider" aria-label="Globe brightness" aria-valuenow="33" data-light="bar" data-n="2"><b></b>
+<button class="lvb-i" data-light="switch" data-n="2" aria-label="Toggle Globe">
 <ha-icon icon="mdi:globe-light"></ha-icon></button><span class="lvb-n">Globe</span><span class="lvb-v">33%</span></div>
-<div class="lvb on" style="--lc:255,138,18;--lp:27%" role="slider" aria-label="Floor lamp brightness" aria-valuenow="27" data-bar="1-3"><b></b>
-<button class="lvb-i tg" data-act="tg" data-k="1-3" aria-label="Toggle Floor lamp">
+<div class="lvb on" style="--lc:255,138,18;--lp:27%" role="slider" aria-label="Floor lamp brightness" aria-valuenow="27" data-light="bar" data-n="3"><b></b>
+<button class="lvb-i" data-light="switch" data-n="3" aria-label="Toggle Floor lamp">
 <ha-icon icon="mdi:floor-lamp"></ha-icon></button><span class="lvb-n">Floor lamp</span><span class="lvb-v">27%</span></div>
-<div class="lvb on" style="--lc:255,138,17;--lp:100%" role="slider" aria-label="TV backlight brightness" aria-valuenow="100" data-bar="1-4"><b></b>
-<button class="lvb-i tg" data-act="tg" data-k="1-4" aria-label="Toggle TV backlight">
+<div class="lvb on" style="--lc:255,138,17;--lp:100%" role="slider" aria-label="TV backlight brightness" aria-valuenow="100" data-light="bar" data-n="4"><b></b>
+<button class="lvb-i" data-light="switch" data-n="4" aria-label="Toggle TV backlight">
 <ha-icon icon="mdi:television-ambient-light"></ha-icon></button><span class="lvb-n">TV backlight</span><span class="lvb-v">100%</span></div>
-<div class="lvb on" style="--lc:255,179,68;--lp:54%" role="slider" aria-label="Lava lamp brightness" aria-valuenow="54" data-bar="1-5"><b></b>
-<button class="lvb-i tg" data-act="tg" data-k="1-5" aria-label="Toggle Lava lamp">
+<div class="lvb on" style="--lc:255,179,68;--lp:54%" role="slider" aria-label="Lava lamp brightness" aria-valuenow="54" data-light="bar" data-n="5"><b></b>
+<button class="lvb-i" data-light="switch" data-n="5" aria-label="Toggle Lava lamp">
 <ha-icon icon="mdi:lava-lamp"></ha-icon></button><span class="lvb-n">Lava lamp</span><span class="lvb-v">54%</span></div></div>
+<div class="scn" role="group" aria-label="Scenes">
+<button class="pill" data-light="scene" data-e="scene.demo_living_room_chill_2">Chill</button>
+<button class="pill" data-light="scene" data-e="scene.demo_living_room_energize">Energize</button>
+<button class="pill" data-light="scene" data-e="scene.demo_living_room_concentrate">Concentrate</button>
+<details>
+<summary class="pill" aria-label="More scenes">+5</summary>
+<div class="scn">
+<button class="pill" data-light="scene" data-e="scene.demo_living_room_read">Read</button>
+<button class="pill" data-light="scene" data-e="scene.demo_living_room_natural_light">Natural light</button>
+<button class="pill" data-light="scene" data-e="scene.demo_living_room_relax">Relax</button>
+<button class="pill" data-light="scene" data-e="scene.demo_living_room_rest">Rest</button>
+<button class="pill" data-light="scene" data-e="scene.demo_living_room_nightlight">Nightlight</button></div></details></div>
 <div class="sec" data-shortcut="climate">
 <button class="h" aria-label="Open Climate">Climate 
 <ha-icon icon="mdi:arrow-top-right"></ha-icon></button>
@@ -558,7 +559,9 @@
 <ha-icon icon="mdi:plus"></ha-icon></button></div></div>
 <div class="btns" style="margin-top:calc(var(--u)*1.2)">
 <button class="pill warn" data-act="mode" data-m="heat">Heat</button>
-<button class="pill " data-act="mode" data-m="off">Off</button></div></div></div></div>
+<button class="pill " data-act="mode" data-m="off">Off</button></div></div>
+<button class="pill clean on" data-act="vacreturn" data-id="12" data-robot="robot">
+<ha-icon icon="mdi:robot-vacuum"></ha-icon>Send vacuum home</button></div></div>
 <div class="ov wpop" id="wpop">
 <div class="wcol">
 <button class="x" data-act="wclose" aria-label="Close">
@@ -568,4 +571,4 @@
 
 ## Buttons
 [0] data-act=vacreturn data-id=12 data-robot=robot "Send vacuum home"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum going home"; html 028061e6
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum going home"; html 3946fb49

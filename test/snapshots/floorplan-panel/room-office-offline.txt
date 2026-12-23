@@ -468,28 +468,26 @@
 <button class="x" data-act="close" aria-label="Close">
 <ha-icon icon="mdi:close"></ha-icon></button></div>
 <div class="sh-body" id="sh-body">
-<button class="pill clean go" data-act="cleanroom" data-id="16" data-robot="robot">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon>Vacuum this room</button>
-<div class="scn" role="group" aria-label="Scenes">
-<button class="pill" data-act="scene" data-e="scene.demo_office_bright">Bright</button>
-<button class="pill" data-act="scene" data-e="scene.demo_office_chill_2">Chill</button>
-<details>
-<summary class="pill" aria-label="More scenes">+1</summary>
-<div class="scn">
-<button class="pill" data-act="scene" data-e="scene.demo_office_orange_fields">Orange fields</button></div></details></div>
-<div class="sec fixtures">
+<div class="lamps">
 <div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Ceiling brightness" aria-valuenow="0" inert=""><b></b>
-<button class="lvb-i tg" data-act="tg" data-k="5-0" aria-label="Toggle Ceiling">
+<button class="lvb-i" data-light="switch" data-n="0" aria-label="Toggle Ceiling">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></button><span class="lvb-n">Ceiling</span><span class="lvb-v">Offline</span></div>
 <div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Monitor brightness" aria-valuenow="0" inert=""><b></b>
-<button class="lvb-i tg" data-act="tg" data-k="5-1" aria-label="Toggle Monitor">
+<button class="lvb-i" data-light="switch" data-n="1" aria-label="Toggle Monitor">
 <ha-icon icon="mdi:monitor-shimmer"></ha-icon></button><span class="lvb-n">Monitor</span><span class="lvb-v">Offline</span></div>
 <div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Desk strip brightness" aria-valuenow="0" inert=""><b></b>
-<button class="lvb-i tg" data-act="tg" data-k="5-2" aria-label="Toggle Desk strip">
+<button class="lvb-i" data-light="switch" data-n="2" aria-label="Toggle Desk strip">
 <ha-icon icon="mdi:led-strip-variant"></ha-icon></button><span class="lvb-n">Desk strip</span><span class="lvb-v">Offline</span></div>
 <div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Lamp brightness" aria-valuenow="0" inert=""><b></b>
-<button class="lvb-i tg" data-act="tg" data-k="5-3" aria-label="Toggle Lamp">
-<ha-icon icon="mdi:desk-lamp"></ha-icon></button><span class="lvb-n">Lamp</span><span class="lvb-v">Offline</span></div></div>
+<button class="lvb-i" data-light="switch" data-n="3" aria-label="Toggle Lamp">
+<ha-icon icon="mdi:desk-lamp"></ha-icon></button><span class="lvb-n">Lamp</span><span class="lvb-v">Offline</span></div>
+<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Office brightness" aria-valuenow="0" inert=""><b></b>
+<button class="lvb-i" data-light="switch" data-n="4" aria-label="Toggle Office">
+<ha-icon icon="mdi:lightbulb"></ha-icon></button><span class="lvb-n">Office</span><span class="lvb-v">Offline</span></div></div>
+<div class="scn" role="group" aria-label="Scenes">
+<button class="pill" data-light="scene" data-e="scene.demo_office_bright">Bright</button>
+<button class="pill" data-light="scene" data-e="scene.demo_office_chill_2">Chill</button>
+<button class="pill" data-light="scene" data-e="scene.demo_office_orange_fields">Orange fields</button></div>
 <div class="sec" data-shortcut="climate">
 <button class="h" aria-label="Open Climate">Climate 
 <ha-icon icon="mdi:arrow-top-right"></ha-icon></button>
@@ -503,7 +501,9 @@
 <ha-icon icon="mdi:minus"></ha-icon></button>
 <div class="val" id="tgt-v">–</div>
 <button class="rb dis" data-act="temp" data-d="1" aria-label="Higher">
-<ha-icon icon="mdi:plus"></ha-icon></button></div></div></div></div></div>
+<ha-icon icon="mdi:plus"></ha-icon></button></div></div></div>
+<button class="pill clean" data-act="cleanroom" data-id="16" data-robot="robot">
+<ha-icon icon="mdi:robot-vacuum"></ha-icon>Vacuum this room</button></div></div>
 <div class="ov wpop" id="wpop">
 <div class="wcol">
 <button class="x" data-act="wclose" aria-label="Close">
@@ -512,19 +512,11 @@
 <div class="toast" id="toast"></div>
 
 ## Buttons
-[0] data-act=cleanroom data-id=16 data-robot=robot "Vacuum this room"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["16"]}; toast "Vacuum heading to office"; html 2c4bf57b
-[1] data-e=scene.demo_office_bright data-act=scene "Bright"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_bright"}; toast "Bright"; html 9a229b59
-[2] data-e=scene.demo_office_chill_2 data-act=scene "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_chill_2"}; toast "Chill"; html f7179aad
-[3] data-e=scene.demo_office_orange_fields data-act=scene "Orange fields"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_orange_fields"}; toast "Orange fields"; html 2d14988c
-[4] data-act=tg data-k=5-0 ""
-  tap 1: toast "Ceiling is offline"; html fd504a2b
-[5] data-act=tg data-k=5-1 ""
-  tap 1: toast "Monitor is offline"; html 9c48ca5c
-[6] data-act=tg data-k=5-2 ""
-  tap 1: toast "Desk strip is offline"; html a5a9fd3d
-[7] data-act=tg data-k=5-3 ""
-  tap 1: toast "Lamp is offline"; html 5b8ce00e
+[0] data-e=scene.demo_office_bright data-light=scene "Bright"
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_bright"}; toast "Bright"; html 5800295d
+[1] data-e=scene.demo_office_chill_2 data-light=scene "Chill"
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_chill_2"}; toast "Chill"; html 4b81e7f9
+[2] data-e=scene.demo_office_orange_fields data-light=scene "Orange fields"
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_orange_fields"}; toast "Orange fields"; html 6b41de38
+[3] data-act=cleanroom data-id=16 data-robot=robot "Vacuum this room"
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["16"]}; toast "Vacuum heading to office"; html 83def017

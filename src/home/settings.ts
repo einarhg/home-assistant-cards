@@ -208,7 +208,8 @@ export const settings = object({
     main_room: maybe(about('The room that opens first, and the one of a room panel without its own. The first room with a light unless set', roomId)),
     guest_mode: maybe(entity('input_boolean')),
     climate_modes: maybe(about('Which thermostat modes get a button', list(text))),
-    separate_lights: maybe(about('Lights named "Bed 1", "Bed 2" share a tile. Names in this list don\'t', list(text))),
+    separate_lights: maybe(about('Lights that are no lamp on the plan count as one when they are named like "Bed 1" and "Bed 2".'
+      + ' Names in this list, like "Bed", stay apart', list(text))),
     tabs: maybe(about('Which tabs the Home Map has, in order. All there is something for unless set', list(oneOf(...TABS)))),
     sections: maybe(about('Which sections Overview has. All there is something for unless set', list(oneOf(...SECTIONS)))),
     pages: maybe(about('Where the cards link to', object({

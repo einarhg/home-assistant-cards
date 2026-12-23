@@ -1,56 +1,101 @@
-// Selected room controls replace the rail on wide screens and slide up on phones.
+// Selected room controls replace the rail on wide screens and slide up on phones, where the plan makes room for them.
 
 import { openMoreInfo } from '../../core/ha.ts';
-import { dragBrightness } from '../../devices/light/brightness.ts';
+import { clamp } from '../../core/num.ts';
+import { roomLights } from '../../devices/light/lamps.ts';
+import { SceneList } from '../../devices/light/scenes.ts';
 import { lockDoor } from '../../features/actions/actions.ts';
+import { LightControls } from '../../features/lights/controls.ts';
+import { lampsIn } from '../../features/lights/model.ts';
+import { roomLightsHtml } from '../../features/lights/room.ts';
+import type { OpenRoom } from '../../features/lights/room.ts';
 import { sheetBodyHtml, sheetHeadHtml } from './sheet.ts';
 import { devicesOf } from '../../home/home.ts';
+import type { MapRoom } from '../../home/home.ts';
 import type { HomeMap } from './card.ts';
+
+/** So many scenes show at once. The rest are behind their count. */
+const FIRST_SCENES = 3;
 
 export class SheetPart {
   card: HomeMap;
-  dragging: boolean;
-  releaseTimer: ReturnType<typeof setTimeout> | undefined;
+  /** The room's lamps, here and on the plan. */
+  lights: LightControls;
+  private open: OpenRoom | undefined;
+  private scenes = new SceneList();
   /** The HTML last put in the head and the body. */
   private last = new WeakMap<HTMLElement, string>();
   private previousRoom: string | undefined;
+  /** What the plan was last moved for. */
+  private placed = '';
 
   constructor(card: HomeMap) {
     this.card = card;
-    this.dragging = false; // a brightness bar is being dragged: the card doesn't redraw
+    this.lights = new LightControls(card, () => this.open, () => {
+      this.last = new WeakMap();
+      card.redraw();
+    });
   }
 
   draw() {
-    if (this.dragging) return;
-    const card = this.card;
-    const sr = card.shadowRoot;
+    this.lights.draw();
+    if (this.lights.dragging) return;
+    const { card } = this;
+    const { hass, home, room, shadowRoot: sr } = card;
     const sheet = sr.getElementById('sheet');
-    if (!sheet) return;
-    const { room } = card;
+    const body = sr.getElementById('sh-body');
+    const head = sr.getElementById('sh-head');
+    if (!sheet || !body || !head) return;
     const changed = this.previousRoom !== room?.id;
     this.previousRoom = room?.id;
     sheet.classList.toggle('open', !!room);
     sheet.inert = !room;
-    if (!room) {
-      const old = sr.getElementById('sh-body');
-      if (old) { this.last.delete(old); old.replaceChildren(); }
+    if (changed) this.scenes.forget();
+    this.open = room && { row: room, lamps: lampsIn(hass ?? {}, room, home) };
+    if (!room || !this.open) {
+      this.last.delete(body);
+      body.replaceChildren();
+      this.showRoom(undefined, sheet);
       return;
     }
-    const index = card.floor.rooms.indexOf(room);
-    const heading = sr.getElementById('sh-head');
-    if (heading) this.put(heading, sheetHeadHtml(card.model, room, index, card.side.roomLights(index)));
-    const body = sheetBodyHtml(card.model, room, index, {
+    this.put(head, sheetHeadHtml(card.model, room, roomLights(hass, room.lamps)));
+    const html = roomLightsHtml(hass, this.open, this.scenes.of(hass, room), FIRST_SCENES) + sheetBodyHtml(card.model, room, {
       target: room.climate ? card.targets.get(room.climate) : null,
       at: (vacuum) => card.roomOf(vacuum)?.id,
     });
-    const bodyEl = sr.getElementById('sh-body');
-    if (!bodyEl) return;
-    const scroll = changed ? 0 : bodyEl.scrollTop;
-    const expanded = !changed && bodyEl.querySelector('details')?.open;
-    if (!this.put(bodyEl, body)) return;
-    const more = bodyEl.querySelector('details');
-    if (more && expanded) more.open = true;
-    bodyEl.scrollTop = scroll;
+    const scroll = changed ? 0 : body.scrollTop;
+    const expanded = changed ? [] : [...body.querySelectorAll('details')].map(({ open }) => open);
+    if (this.put(body, html)) {
+      body.querySelectorAll('details').forEach((details, i) => { details.open = !!expanded[i]; });
+      body.scrollTop = scroll;
+    }
+    this.showRoom(room, sheet);
+  }
+
+  /** Where the sheet comes up from below, the plan moves so that the room stays in view above it. */
+  private showRoom(room: MapRoom | undefined, sheet: HTMLElement) {
+    const { card, card: { model, shadowRoot: sr } } = this;
+    const root = sr.getElementById('root');
+    const stage = sr.getElementById('stage');
+    const plan = sr.getElementById('plan');
+    const head = sr.querySelector<HTMLElement>('.head');
+    if (!root || !stage || !plan || !head) return;
+    const below = room && card.matches('.isport,.stacked');
+    // Only for another room, sheet or screen: whoever scrolls meanwhile keeps their place.
+    const placed = below ? [room.id, sheet.offsetHeight, plan.offsetHeight, root.clientHeight].join() : '';
+    if (this.placed === placed) return;
+    this.placed = placed;
+    let lift = 0;
+    if (below) {
+      // The stage is the first thing in .main, which is what moves: its own offset doesn't count that.
+      const top = stage.parentElement!.offsetTop + (stage.clientHeight - plan.offsetHeight) / 2 - root.scrollTop;
+      const edges = room.outline.map(([x, y]) => top + (model.planPercent(x, y)[1] / 100) * plan.offsetHeight);
+      // How far the plan must go up for the room's lower edge, and how far it can for its upper one.
+      const must = Math.max(...edges) + 12 - sheet.offsetTop;
+      const can = Math.min(...edges) - 8 - head.offsetHeight;
+      lift = must > can ? (must + can) / 2 : clamp(0, must, can);
+    }
+    card.style.setProperty('--lift', `${Math.round(-lift)}px`);
   }
 
   /** Redraws `el` only when its HTML changed, so a button isn't replaced under a finger. Whether it was. */
@@ -63,60 +108,35 @@ export class SheetPart {
 
   /** A data-act button in the sheet. */
   action(el: HTMLElement | SVGElement) {
-    const card = this.card;
-    const act = el.getAttribute('data-act');
+    const { card } = this;
     const { room } = card;
-    const { e: entity = '', id: zone } = el.dataset;
+    const { act, e: entity = '', id: zone, s: command = '' } = el.dataset;
     const vacuum = devicesOf(card.home, 'vacuum').find(({ id }) => id === el.dataset.robot);
-    if (act === 'cleanroom' && vacuum && zone && room) {
-      void card.report(card.vacuumControl.run(vacuum, { do: 'rooms', zones: [zone] }), `Vacuum heading to ${room.name.toLowerCase()}`);
-      return;
+    switch (act) {
+      case 'cleanroom':
+        if (!vacuum || !zone || !room) return;
+        void card.report(card.vacuumControl.run(vacuum, { do: 'rooms', zones: [zone] }), `Vacuum heading to ${room.name.toLowerCase()}`);
+        return;
+      case 'vacreturn':
+        if (vacuum) void card.report(card.vacuumControl.run(vacuum, { do: 'home' }), 'Vacuum going home');
+        return;
+      case 'temp':
+        if (room?.climate) card.targets.step(room.climate, Number(el.dataset.d));
+        return;
+      case 'mode':
+        if (room?.climate) void card.call('climate', 'set_hvac_mode', { entity_id: room.climate, hvac_mode: el.dataset.m });
+        return;
+      case 'lock': return lockDoor(card, entity);
+      case 'svc': {
+        const [domain, service] = command.split('.');
+        const entities = entity.split(',');
+        if (domain && service) void card.call(domain, service, { entity_id: entities.length > 1 ? entities : entity });
+        return;
+      }
+      case 'more':
+        if (entity) openMoreInfo(card, entity);
+        return;
+      default:
     }
-    if (act === 'vacreturn' && vacuum) {
-      void card.report(card.vacuumControl.run(vacuum, { do: 'home' }), 'Vacuum going home');
-      return;
-    }
-    if (act === 'roompower' && room) {
-      card.side.toggleRoom(room);
-      return;
-    }
-    if (act === 'tg') {
-      const x = card.model.lampByKey(el.getAttribute('data-k'));
-      if (x) card.toggleLamp(x.lamp);
-      return;
-    }
-    if (act === 'scene') {
-      card.report(card.call('scene', 'turn_on', { entity_id: el.getAttribute('data-e') }), el.textContent?.trim() ?? '');
-      return;
-    }
-    if (act === 'temp' && room && room.climate) {
-      card.targets.step(room.climate, Number(el.dataset.d));
-      return;
-    }
-    if (act === 'mode' && room && room.climate) card.call('climate', 'set_hvac_mode', { entity_id: room.climate, hvac_mode: el.getAttribute('data-m') });
-    else if (act === 'lock') lockDoor(card, entity);
-    else if (act === 'svc') {
-      const [domain, service] = el.getAttribute('data-s')?.split('.') ?? [];
-      if (domain && service) card.call(domain, service, { entity_id: el.getAttribute('data-e') });
-    } else if (act === 'more' && el.dataset.e) openMoreInfo(card, el.dataset.e);
-  }
-
-  /** Press or drag along a light's level bar; sets the light when let go (under 2 % = off). */
-  dragBar(ev: PointerEvent, bar: HTMLElement) {
-    const card = this.card;
-    const x = card.model.lampByKey(bar.getAttribute('data-bar'));
-    if (!x) return;
-    clearTimeout(this.releaseTimer);
-    this.dragging = true;
-    dragBrightness(bar, ev, card, card.model.lampTarget(x.lamp), {
-      finish: (pct) => {
-        const body = card.shadowRoot.getElementById('sh-body');
-        if (body) this.last.delete(body);
-        this.releaseTimer = setTimeout(() => {
-          this.dragging = false;
-          card.redraw();
-        }, pct == null ? 0 : 700);
-      },
-    });
   }
 }

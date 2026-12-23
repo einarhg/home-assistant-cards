@@ -308,7 +308,7 @@ export const listCss = `
   .li.bad>ha-icon{color:#ff8a8a;opacity:1}
 `;
 
-/** Popup sheet (.sheet) over a dimmed page (.ov), with a round close button (.x). */
+/** Popup sheet (.sheet) over a dimmed page (.ov). */
 export const sheetCss = `
   .ov{position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;justify-content:center;
     padding:${u(3)};background:rgba(4,8,20,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -316,10 +316,6 @@ export const sheetCss = `
     background:${PANEL};border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(18px);
     backdrop-filter:blur(18px);box-shadow:0 ${u(2)} ${u(6)} rgba(0,0,0,.45)}
   .sheet::-webkit-scrollbar{display:none}
-  .x{position:absolute;top:${u(2)};right:${u(2)};width:${u(6.4)};height:${u(6.4)};border-radius:50%;
-    background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center}
-  .x ha-icon{--mdc-icon-size:${u(3.4)}}
-  .x:active{scale:.9}
 `;
 
 /** Short message at the bottom of the screen (see BaseCard.toast). */

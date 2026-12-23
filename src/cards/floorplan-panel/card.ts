@@ -2,12 +2,11 @@
 // popups. Its parts share one PlanModel per update. index.ts lists them.
 
 import { attrOf } from '../../core/ha.ts';
-import { switchLights } from '../../devices/light/lights.ts';
 import { readVacuum, VacuumControl } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { ForecastFeed } from '../../devices/weather.ts';
 import { devicesOf, floorOf } from '../../home/home.ts';
-import type { Floor, Lamp, MapRoom } from '../../home/home.ts';
+import type { Floor, MapRoom } from '../../home/home.ts';
 import type { Tab } from '../../home/settings.ts';
 import { inside } from '../../home/plan.ts';
 import { warnings } from '../../features/warnings/warnings.ts';
@@ -188,8 +187,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   }
 
   resetData() {
-    clearTimeout(this.sheet.releaseTimer);
-    this.sheet.dragging = false;
+    this.sheet.lights.reset();
     this.feed.close();
     this.climate.close();
     this.map.reset();
@@ -318,12 +316,6 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.screens.draw();
     this.map.drawWeather(this.model);
     this.sheet.draw();
-  }
-
-  toggleLamp(lamp: Lamp) {
-    const q = this.model.lampState(lamp);
-    if (q.na) this.toast(`${lamp.name} is offline`);
-    else void this.call(...switchLights(q.on ? 'turn_off' : 'turn_on', this.model.lampTarget(lamp)));
   }
 
   forecast() {

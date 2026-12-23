@@ -7,7 +7,7 @@ import {
 
 export const pageCss = [
   // Page
-  screenCss(),
+  screenCss('button,select'),
   // Alarm glow, header, chips and the plan area
   `.alarm{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 ${u(18)} ${u(4)} rgba(255,40,40,.9);transition:opacity .4s}`,
   `.root{position:absolute;inset:0;padding:${u(2.2)};display:flex;flex-direction:column;gap:${u(1.8)}}`,

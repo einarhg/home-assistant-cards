@@ -193,8 +193,8 @@ export const floorplanPanel: Behavior[] = [
     name: 'the on/off mirror has a toggle instead of a bar', scenario: 'now',
     async check(page) {
       await page.locator('#rc4').click({ timeout: 2000 });
-      assert.equal(await page.locator('#sheet [data-bar="4-1"]').count(), 0);
-      await page.locator('#sheet [data-k="4-1"]').click({ timeout: 2000 });
+      assert.equal(await page.locator('#sheet [data-light=bar][data-n="1"]').count(), 0);
+      await page.locator('#sheet .plain .pill').click({ timeout: 2000 });
       assert.deepEqual(await page.evaluate(() => window.calls), ['light.turn_on {"entity_id":["light.demo_hue_smart_plug_1"]}']);
     },
   },
@@ -373,8 +373,9 @@ export const floorplanPanel: Behavior[] = [
       assert.equal(await idle.count(), 3);
       await page.locator('#rc1').click();
       assert.equal(await idle.count(), 0);
-      const scenes = page.locator('#sheet [data-act=scene]:visible');
-      assert.deepEqual(await scenes.allTextContents(), ['Chill', 'Energize']);
+      const scenes = page.locator('#sheet [data-light=scene]:visible');
+      assert.deepEqual(await scenes.allTextContents(), ['Chill', 'Energize', 'Concentrate']);
+      assert.equal(await page.locator('#sh-body > :last-child').textContent(), 'Vacuum this room');
       await page.locator('#sheet .clean').click();
       await scenes.first().click();
       assert.deepEqual(await page.evaluate(() => window.calls), [
@@ -386,6 +387,52 @@ export const floorplanPanel: Behavior[] = [
       await page.locator('.head [data-tab=home]').click();
       assert.equal(await idle.count(), 3);
       assert.equal(await page.locator('#sheet.open').count(), 0);
+    },
+  },
+  {
+    name: 'on a phone the plan makes room for the sheet, so the room picked stays in view', scenario: 'now',
+    async check(page) {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.locator('.compact.isport').first().waitFor({ timeout: 3000 });
+      for (const room of [0, 6, 1]) {
+        await page.locator('#rc' + room).dispatchEvent('click');
+        await page.waitForTimeout(350); // the sheet and the plan have moved
+        const [name, sheet, head] = await Promise.all(['#rc' + room, '#sheet', '.head'].map((part) => page.locator(part).boundingBox()));
+        assert.ok(name!.y > head!.y + head!.height - 1 && name!.y + name!.height < sheet!.y, `${room}: ${JSON.stringify([name, sheet])}`);
+        assert.ok(sheet!.height <= 844 * .67);
+      }
+      await page.locator('#sheet .x').click();
+      assert.equal(await page.evaluate(() => window.testCard().card.style.getPropertyValue('--lift')), '0px');
+    },
+  },
+  {
+    name: 'holding a lamp on the plan opens its panel, with the controls of the Lights tab', scenario: 'now',
+    async check(page) {
+      const lamp = (await page.locator('#fx1-0').boundingBox())!;
+      await page.mouse.move(lamp.x + lamp.width / 2, lamp.y + lamp.height / 2);
+      await page.mouse.down();
+      await page.locator('.adjust').waitFor({ timeout: 3000 });
+      await page.mouse.up();
+      assert.ok(await page.locator('.adjust').isVisible());
+      await page.locator('.adjust [data-light=details]').click();
+      assert.equal(await page.locator('.adjust').count(), 0);
+      const [event] = await page.evaluate(() => window.events);
+      assert.match(event ?? '', /^more-info light\./);
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+    },
+  },
+  {
+    name: 'one row moves both curtains, and each has its own a tap away', scenario: 'room-bedroom',
+    async check(page) {
+      const open = page.locator('#sheet [data-s="cover.open_cover"]:visible');
+      assert.equal(await open.count(), 1);
+      await open.click();
+      await page.locator('.each summary').click();
+      assert.equal(await open.count(), 3);
+      await open.nth(2).click();
+      assert.deepEqual(await page.evaluate(() => window.calls), [
+        'cover.open_cover {"entity_id":["cover.demo_curtain","cover.demo_curtain_2"]}', 'cover.open_cover {"entity_id":"cover.demo_curtain_2"}',
+      ]);
     },
   },
   {
@@ -598,7 +645,7 @@ export const floorplanPanel: Behavior[] = [
       assert.equal(await page.locator('#sheet.open').count(), 1);
       await page.locator('svg.map').dispatchEvent('click');
       assert.equal(await page.locator('#sheet.open').count(), 0);
-      assert.equal(await page.locator('#sheet button[data-act="tg"]').count(), 0);
+      assert.equal(await page.locator('#sheet [data-light=bar]').count(), 0);
       assert.deepEqual(await page.evaluate(() => window.calls), []);
     },
   },
