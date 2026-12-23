@@ -396,18 +396,7 @@
 <div class="bd warn" id="bd-smoke" data-kind="smoke" data-more="binary_sensor.demo_smoke_detector_smoke" style="left:56.875%;top:33.229%">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
 <div class="spk" id="spk-lounge-speaker" data-act="spk" data-e="media_player.demo_lounge_audio" title="Lounge" style="left:42.813%;top:53.646%">
-<ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" style="display: none;"></span></div></div></div>
-<button class="chip layer-toggle" type="button" popovertarget="layers" aria-label="Map view" title="Map view">
-<ha-icon icon="mdi:layers-outline"></ha-icon></button>
-<div id="layers" class="layers" popover="" role="group" aria-label="Map view">
-<button type="button" data-view="lighting" class="on" aria-pressed="true">
-<ha-icon icon="mdi:lightbulb-outline" aria-hidden="true"></ha-icon>Lighting</button>
-<button type="button" data-view="temperature" aria-pressed="false">
-<ha-icon icon="mdi:thermometer" aria-hidden="true"></ha-icon>Temperature</button>
-<button type="button" data-view="humidity" aria-pressed="false">
-<ha-icon icon="mdi:water-percent" aria-hidden="true"></ha-icon>Humidity</button>
-<button type="button" data-view="occupancy" aria-pressed="false">
-<ha-icon icon="mdi:account-outline" aria-hidden="true"></ha-icon>Occupancy</button></div></div>
+<ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" style="display: none;"></span></div></div></div></div>
 <div class="side" id="rail">
 <div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.demo_lounge_audio">
@@ -502,7 +491,7 @@
 <button class="lvb-i tg" data-act="tg" data-k="5-3" aria-label="Toggle Lamp">
 <ha-icon icon="mdi:desk-lamp"></ha-icon></button><span class="lvb-n">Lamp</span><span class="lvb-v">Offline</span></div></div>
 <div class="sec" data-shortcut="climate">
-<button class="h" aria-label="Open heating by room">Climate 
+<button class="h" aria-label="Open Climate">Climate 
 <ha-icon icon="mdi:arrow-top-right"></ha-icon></button>
 <div class="clim ">
 <div>
@@ -524,18 +513,18 @@
 
 ## Buttons
 [0] data-act=cleanroom data-id=16 data-robot=robot "Vacuum this room"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["16"]}; toast "Vacuum heading to office"; html 44e1074a
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["16"]}; toast "Vacuum heading to office"; html 2c4bf57b
 [1] data-e=scene.demo_office_bright data-act=scene "Bright"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_bright"}; toast "Bright"; html 0d3deb64
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_bright"}; toast "Bright"; html 9a229b59
 [2] data-e=scene.demo_office_chill_2 data-act=scene "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_chill_2"}; toast "Chill"; html d079af9e
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_chill_2"}; toast "Chill"; html f7179aad
 [3] data-e=scene.demo_office_orange_fields data-act=scene "Orange fields"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_orange_fields"}; toast "Orange fields"; html c8a33e1f
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_orange_fields"}; toast "Orange fields"; html 2d14988c
 [4] data-act=tg data-k=5-0 ""
-  tap 1: toast "Ceiling is offline"; html ad377986
+  tap 1: toast "Ceiling is offline"; html fd504a2b
 [5] data-act=tg data-k=5-1 ""
-  tap 1: toast "Monitor is offline"; html 06fd1cfd
+  tap 1: toast "Monitor is offline"; html 9c48ca5c
 [6] data-act=tg data-k=5-2 ""
-  tap 1: toast "Desk strip is offline"; html 4f498f52
+  tap 1: toast "Desk strip is offline"; html a5a9fd3d
 [7] data-act=tg data-k=5-3 ""
-  tap 1: toast "Lamp is offline"; html 8e815a45
+  tap 1: toast "Lamp is offline"; html 5b8ce00e

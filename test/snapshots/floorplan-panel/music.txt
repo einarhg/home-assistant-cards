@@ -405,18 +405,7 @@
 <div class="bd good" id="bd-smoke" data-kind="smoke" data-more="binary_sensor.demo_smoke_detector_smoke" style="left:56.875%;top:33.229%">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
 <div class="spk on" id="spk-lounge-speaker" data-act="spk" data-e="media_player.demo_lounge_audio" title="Lounge" style="left:42.813%;top:53.646%">
-<ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Play That Funky Music · Wild Cherry</span></div></div></div>
-<button class="chip layer-toggle" type="button" popovertarget="layers" aria-label="Map view" title="Map view">
-<ha-icon icon="mdi:layers-outline"></ha-icon></button>
-<div id="layers" class="layers" popover="" role="group" aria-label="Map view">
-<button type="button" data-view="lighting" class="on" aria-pressed="true">
-<ha-icon icon="mdi:lightbulb-outline" aria-hidden="true"></ha-icon>Lighting</button>
-<button type="button" data-view="temperature" aria-pressed="false">
-<ha-icon icon="mdi:thermometer" aria-hidden="true"></ha-icon>Temperature</button>
-<button type="button" data-view="humidity" aria-pressed="false">
-<ha-icon icon="mdi:water-percent" aria-hidden="true"></ha-icon>Humidity</button>
-<button type="button" data-view="occupancy" aria-pressed="false">
-<ha-icon icon="mdi:account-outline" aria-hidden="true"></ha-icon>Occupancy</button></div></div>
+<ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Play That Funky Music · Wild Cherry</span></div></div></div></div>
 <div class="side" id="rail">
 <div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.demo_lounge_audio">
@@ -575,16 +564,16 @@
 
 ## Buttons
 [0] div.ov.wpop.open "Now playing · LoungePlay That Funky MusicWild Cherry · Wild Cherry2:10-2:50LoungeStudyTV"
-  tap 1: button class "ov wpop"; html 53b6e156
+  tap 1: button class "ov wpop"; html 004c0f0c
 [1] data-mu=close ""
-  tap 1: html 53b6e156
+  tap 1: html 004c0f0c
 [2] data-pl=mute ""
-  tap 1: call media_player.volume_mute {"entity_id":"media_player.demo_lounge_audio","is_volume_muted":true}; html ec66b548
+  tap 1: call media_player.volume_mute {"entity_id":"media_player.demo_lounge_audio","is_volume_muted":true}; html 6c70076a
 [3] input.pl-v ""
-  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.demo_lounge_audio","volume_level":0.37}; html 64633410
+  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.demo_lounge_audio","volume_level":0.37}; html bcb63582
 [4] data-ent=media_player.demo_lounge_audio data-mu=spk "Lounge"
-  tap 1: html ec66b548
+  tap 1: html 6c70076a
 [5] data-ent=media_player.demo_speaker_2 data-mu=spk "Study"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_speaker_2","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to Study"; button class "pill sm pend"; html 357ace32
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_speaker_2","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to Study"; button class "pill sm pend"; html ae17dc04
 [6] data-ent=media_player.demo_second_tv data-mu=spk "TV"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_second_tv","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to TV"; button class "pill sm pend"; html 475bf3d5
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_second_tv","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to TV"; button class "pill sm pend"; html e90c9aab

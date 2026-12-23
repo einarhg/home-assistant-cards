@@ -101,9 +101,7 @@ export const filmsOnMap: Behavior[] = [
       assert.ok(await popup.isVisible());
       await page.locator('#wpop').click({ position: { x: 3, y: 3 }, timeout: 3000 });
       await page.locator('.clim .big').click({ timeout: 3000 });
-      assert.ok(await page.locator('#wpop.open heating-history-card').isVisible());
-      await page.keyboard.press('Escape');
-      assert.ok(await page.locator('.clim .big').isVisible());
+      assert.equal(await page.locator('#climate-room .cr-name').textContent(), 'Living room');
       assert.deepEqual(await page.evaluate(() => [window.events, window.calls]), [[], []]);
     },
   },

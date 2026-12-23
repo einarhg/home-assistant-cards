@@ -90,7 +90,8 @@ What goes wrong most often:
 | Set brightness, warmth or colour | `ui/level-bar.ts`, `devices/light/brightness.ts` |
 | Read, show and set a thermostat | `readThermostat`, `features/climate/dial.ts`, `ThermostatTargets` |
 | Count or switch a room's lamps | `lampState`, `roomLights` in `devices/light/lamps.ts` |
-| Load history or a forecast | `HistoryRequest`, `ForecastFeed` |
+| Load history or a forecast | `HistoryRequest`, `ForecastFeed`, and `SensorDay` for a day of the rooms' sensors |
+| Draw a sensor's day, or a room's climate | `features/climate/chart.ts`, `features/climate/room.ts` |
 | Show a time, date or area | `timeText`, `dateText`, `areaText` |
 | Turn a code into words, or make text or an address in a style safe | `humanize`, `esc`, `cssUrl` in `core/text.ts` |
 | Show a picture from Home Assistant | `pictureUrl` in `core/ha.ts` |

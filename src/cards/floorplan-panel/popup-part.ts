@@ -6,7 +6,7 @@ import type { MapHass } from './model.ts';
 
 export class PopupPart {
   card: HomeMap;
-  panel: ReturnType<typeof createLaundryPanel> | HTMLElementTagNameMap['movie-night-card' | 'heating-history-card' | 'vacuum-panel-card'] | null = null;
+  panel: ReturnType<typeof createLaundryPanel> | HTMLElementTagNameMap['movie-night-card' | 'vacuum-panel-card'] | null = null;
   private opener: HTMLElement | null = null;
 
   constructor(card: HomeMap) {
@@ -26,16 +26,16 @@ export class PopupPart {
     this.opener = null;
   }
 
-  /** Appliances, one card of a robot's page, or the menu for films or heating. */
-  open(what: Appliance[] | { vacuum: Vacuum; only: 'settings' | 'dock' | 'parts' } | 'movie' | 'climate') {
+  /** Appliances, one card of a robot's page, or the menu for films. */
+  open(what: Appliance[] | { vacuum: Vacuum; only: 'settings' | 'dock' | 'parts' } | 'movie') {
     const { shadowRoot: root, hass } = this.card;
     const pop = root.getElementById('wpop');
     if (!pop) return;
     if (this.panel) this.close();
     if (Array.isArray(what)) this.panel = createLaundryPanel(what);
     else {
-      if (what === 'climate' || what === 'movie') {
-        this.panel = document.createElement(what === 'climate' ? 'heating-history-card' : 'movie-night-card');
+      if (what === 'movie') {
+        this.panel = document.createElement('movie-night-card');
         this.panel.setConfig({});
       } else {
         const page = document.createElement('vacuum-panel-card');

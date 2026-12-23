@@ -10,7 +10,6 @@ export const choresCss = `
   :host(:not(.chores)) .cl{display:none!important}
   ${onlyFor(':host(.chores)', `
     .rc:not(.cl){display:none!important}
-    .layer-toggle{visibility:hidden}
     .glow{opacity:.1}
     :is(.fx,.spk,.cinema,[data-kind=heater],[data-kind=smoke],[data-kind=lock]){opacity:0;pointer-events:none}
     :is(.bulbs,.bulbh,.tvl,.radglow,.steam,.curt){opacity:0;pointer-events:none}
@@ -65,10 +64,9 @@ export const choresCss = `
   @media(prefers-reduced-motion:reduce){.bot.on :is(.b,.br){animation:none}}
   :host(.medium:not(.stacked)) #chore-vac{padding:14px 12px}
   :host(.medium:not(.stacked)) .cl-mode button{font-size:12.5px;padding:0 1px}
-  :host(.chores:is(.stacked,.isport)){--tools:0px}
   ${onlyFor(':host(.v2.isport.chores)', `
     .side{display:contents}
-    .stage{height:calc(var(--stH,60vh) - 200px)}
+    .stage{height:calc(var(--stH,60vh) - var(--tools) - 200px)}
     .main{gap:12px;padding-bottom:12px}
     #chore-vac{position:sticky;bottom:0;z-index:4;background:#111c36;gap:8px;padding:12px}
     .cl-what:not(.busy){display:none}

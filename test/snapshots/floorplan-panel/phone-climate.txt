@@ -1,5 +1,5 @@
 # floorplan-panel / phone-climate
-# Phone (portrait) with the Climate tab: heating-history-card in place of the plan.
+# Phone (portrait) with the Climate tab: the rooms in their colours, the living room and its day below.
 
 ## HTML
 <style></style>
@@ -31,7 +31,7 @@
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
 <div class="main">
 <div class="stage" id="stage">
-<div class="plan" id="plan" style="width: 373px; height: 497.333px;">
+<div class="plan sensors" id="plan" style="width: 372.75px; height: 497px;">
 <svg class="map" viewBox="0 0 960 1280" preserveAspectRatio="xMidYMid meet">
 <defs>
 <clipPath id="cl-open">
@@ -61,15 +61,15 @@
 <polygon points="40,40 290,40 290,260 40,260"></polygon>
 <polygon points="300,780 1240,780 1240,920 300,920"></polygon></clipPath></defs>
 <g transform="translate(0 1280) rotate(-90) translate(0 0)">
-<polygon class="floor" id="fl-0" data-room="0" points="40,260 330,260 330,780 40,780"></polygon>
-<polygon class="floor occ" id="fl-1" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
+<polygon class="floor" id="fl-0" data-room="0" points="40,260 330,260 330,780 40,780" style="--reading: rgb(255,174,89);"></polygon>
+<polygon class="floor sel" id="fl-1" data-room="1" points="330,390 620,390 620,780 330,780" style="--reading: rgb(255,200,99);"></polygon>
 <polygon class="floor" id="fl-2" data-room="2" points="330,260 900,260 900,390 330,390"></polygon>
 <polygon class="floor" id="fl-3" data-room="3" points="290,40 550,40 550,260 290,260"></polygon>
-<polygon class="floor" id="fl-4" data-room="4" points="550,40 810,40 810,260 550,260"></polygon>
-<polygon class="floor" id="fl-5" data-room="5" points="620,390 900,390 900,780 620,780"></polygon>
-<polygon class="floor" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
+<polygon class="floor" id="fl-4" data-room="4" points="550,40 810,40 810,260 550,260" style="--reading: rgb(255,164,85);"></polygon>
+<polygon class="floor" id="fl-5" data-room="5" points="620,390 900,390 900,780 620,780" style="--reading: rgb(221,212,119);"></polygon>
+<polygon class="floor" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780" style="--reading: rgb(105,222,178);"></polygon>
 <polygon class="floor" id="fl-7" data-room="7" points="40,40 290,40 290,260 40,260"></polygon>
-<polygon class="floor" id="fl-8" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
+<polygon class="floor" id="fl-8" data-room="8" points="300,780 1240,780 1240,920 300,920" style="--reading: #4da3ff;"></polygon>
 <g class="glow" clip-path="url(#cl-floor)">
 <image class="lm" id="lm0" x="0.5" y="0.5" width="1280" height="960" preserveAspectRatio="none" opacity="0"></image>
 <image class="lm" id="lm1" x="0.5" y="0.5" width="1280" height="960" preserveAspectRatio="none" opacity="1" href="data:image/png 188b42ae"></image></g>
@@ -306,11 +306,11 @@
 <div class="rchip" id="rc0" data-room="0" style="left:77.292%;top:85.547%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Kitchen</div>
-<div class="v" id="rv0" style="color: rgb(255, 174, 89);">23.5° · 33%</div></div>
-<div class="rchip occ" id="rc1" data-room="1" style="left:77.292%;top:62.891%">
+<div class="v" id="rv0" style="color: rgb(255, 174, 89);">23.5°C</div></div>
+<div class="rchip sel" id="rc1" data-room="1" style="left:77.292%;top:62.891%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Living room</div>
-<div class="v" id="rv1" style="color: rgb(255, 200, 99);">22.4° · 39%</div></div>
+<div class="v" id="rv1" style="color: rgb(255, 200, 99);">22.4°C</div></div>
 <div class="rchip sm" id="rc2" data-room="2" style="left:36.667%;top:51.953%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Hallway</div>
@@ -322,23 +322,23 @@
 <div class="rchip" id="rc4" data-room="4" style="left:23.125%;top:46.875%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Bathroom</div>
-<div class="v" id="rv4" style="color: rgb(255, 164, 85);">23.9° · 56%</div></div>
+<div class="v" id="rv4" style="color: rgb(255, 164, 85);">23.9°C</div></div>
 <div class="rchip" id="rc5" data-room="5" style="left:77.292%;top:40.625%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Office</div>
-<div class="v" id="rv5" style="color: rgb(221, 212, 119);">21.4° · 35%</div></div>
+<div class="v" id="rv5" style="color: rgb(221, 212, 119);">21.4°C</div></div>
 <div class="rchip" id="rc6" data-room="6" style="left:77.292%;top:16.406%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Bedroom</div>
-<div class="v" id="rv6" style="color: rgb(105, 222, 178);">19.5° · 42%</div></div>
-<div class="rchip" id="rc7" data-room="7" style="left:23.125%;top:87.109%">
+<div class="v" id="rv6" style="color: rgb(105, 222, 178);">19.5°C</div></div>
+<div class="rchip sm" id="rc7" data-room="7" style="left:23.125%;top:87.109%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Laundry</div>
-<div class="v" id="rv7">Washer ready</div></div>
+<div class="v" id="rv7"></div></div>
 <div class="rchip" id="rc8" data-room="8" style="left:91.875%;top:39.844%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Balcony</div>
-<div class="v" id="rv8" style="color: rgb(77, 163, 255);">5.8° · 43%</div></div>
+<div class="v" id="rv8" style="color: rgb(77, 163, 255);">5.8°C</div></div>
 <div class="fx on" id="fx0-0" data-fx="0-0" style="left: 32.5%; top: 92.344%; --lc: 255,161,40;" title="Ceiling · 65%">
 <ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></div>
 <div class="fx on" id="fx0-1" data-fx="0-1" style="left: 32.5%; top: 78.75%; --lc: 255,161,40;" title="Table · 35%">
@@ -396,18 +396,7 @@
 <div class="bd good" id="bd-smoke" data-kind="smoke" data-more="binary_sensor.demo_smoke_detector_smoke" style="left:33.229%;top:43.125%">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
 <div class="spk" id="spk-lounge-speaker" data-act="spk" data-e="media_player.demo_lounge_audio" title="Lounge" style="left:53.646%;top:57.188%">
-<ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" style="display: none;"></span></div></div></div>
-<button class="chip layer-toggle" type="button" popovertarget="layers" aria-label="Map view" title="Map view">
-<ha-icon icon="mdi:layers-outline"></ha-icon></button>
-<div id="layers" class="layers" popover="" role="group" aria-label="Map view">
-<button type="button" data-view="lighting" class="on" aria-pressed="true">
-<ha-icon icon="mdi:lightbulb-outline" aria-hidden="true"></ha-icon>Lighting</button>
-<button type="button" data-view="temperature" aria-pressed="false">
-<ha-icon icon="mdi:thermometer" aria-hidden="true"></ha-icon>Temperature</button>
-<button type="button" data-view="humidity" aria-pressed="false">
-<ha-icon icon="mdi:water-percent" aria-hidden="true"></ha-icon>Humidity</button>
-<button type="button" data-view="occupancy" aria-pressed="false">
-<ha-icon icon="mdi:account-outline" aria-hidden="true"></ha-icon>Occupancy</button></div></div>
+<ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" style="display: none;"></span></div></div></div></div>
 <div class="side" id="rail">
 <div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.demo_lounge_audio">
@@ -486,9 +475,37 @@
 <button class="abtn" data-action="lights-off">
 <ha-icon icon="mdi:power"></ha-icon>All off</button>
 <button class="abtn" data-action="script.demo_open_downstairs_door">
-<ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div></div></div>
-<div class="screen" id="screen">
-<heating-history-card framed=""></heating-history-card></div></div>
+<ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div>
+<div class="seg cm" id="climate-view" role="group" aria-label="Colours on the map">
+<button class="on" aria-pressed="true" data-climate="metric" data-v="temperature">Temperature</button>
+<button class="" aria-pressed="false" data-climate="metric" data-v="humidity">Humidity</button></div>
+<div class="card cm" id="climate-room">
+<div class="cr-top">
+<button class="cr-name" data-climate="details">Living room
+<ha-icon icon="mdi:chevron-right"></ha-icon></button><span class="cr-do heat">
+<ha-icon icon="mdi:fire"></ha-icon>Heating</span></div>
+<div class="cr-now">22.4° now · 39% humidity</div>
+<div class="cr-target">
+<button class="cr-step" data-climate="lower" aria-label="Lower target">
+<ha-icon icon="mdi:minus"></ha-icon></button>
+<div><b>22.0°</b><span>Target</span></div>
+<button class="cr-step" data-climate="raise" aria-label="Raise target">
+<ha-icon icon="mdi:plus"></ha-icon></button></div>
+<div class="cr-day" style="--line:rgb(255,200,99)">
+<div class="day">
+<div class="day-y"><span style="bottom:0.0%">21°</span><span style="bottom:50.0%">22°</span><span style="bottom:100.0%">23°</span></div>
+<div class="day-in">
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+<path class="grid" d="M0 100.0h100"></path>
+<path class="grid" d="M0 50.0h100"></path>
+<path class="grid" d="M0 0.0h100"></path>
+<path class="aim" d="M0 50.0h100"></path>
+<path class="line" d="M2.1 80.0L6.3 80.0L10.4 80.0L14.6 60.0L18.8 60.0L22.9 60.0L27.1 20.0L31.3 20.0L35.4 20.0L39.6 5.0L43.8 5.0L47.9 5.0L52.1 30.0L56.3 30.0L60.4 30.0L64.6 55.0L68.8 55.0L72.9 55.0L77.1 45.0L81.3 45.0L85.4 45.0L89.6 30.0L93.8 30.0L97.9 30.0"></path></svg></div>
+<div class="day-x"><span style="left:3.1%">05:00</span><span style="left:28.1%">11:00</span><span style="left:53.1%">17:00</span><span style="left:78.1%">23:00</span><b>now</b></div></div></div>
+<div class="cr-modes" role="group" aria-label="Thermostat mode">
+<button class="cr-mode on heat" data-climate="mode" data-v="heat" aria-pressed="true">Heat</button>
+<button class="cr-mode" data-climate="mode" data-v="off" aria-pressed="false">Off</button></div></div></div></div>
+<div class="screen" id="screen"></div></div>
 <nav class="panels low" aria-label="Screens">
 <button data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>

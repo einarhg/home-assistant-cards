@@ -396,18 +396,7 @@
 <div class="bd warn" id="bd-smoke" data-kind="smoke" data-more="binary_sensor.demo_smoke_detector_smoke" style="left:56.875%;top:33.229%">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
 <div class="spk" id="spk-lounge-speaker" data-act="spk" data-e="media_player.demo_lounge_audio" title="Lounge" style="left:42.813%;top:53.646%">
-<ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" style="display: none;"></span></div></div></div>
-<button class="chip layer-toggle" type="button" popovertarget="layers" aria-label="Map view" title="Map view">
-<ha-icon icon="mdi:layers-outline"></ha-icon></button>
-<div id="layers" class="layers" popover="" role="group" aria-label="Map view">
-<button type="button" data-view="lighting" class="on" aria-pressed="true">
-<ha-icon icon="mdi:lightbulb-outline" aria-hidden="true"></ha-icon>Lighting</button>
-<button type="button" data-view="temperature" aria-pressed="false">
-<ha-icon icon="mdi:thermometer" aria-hidden="true"></ha-icon>Temperature</button>
-<button type="button" data-view="humidity" aria-pressed="false">
-<ha-icon icon="mdi:water-percent" aria-hidden="true"></ha-icon>Humidity</button>
-<button type="button" data-view="occupancy" aria-pressed="false">
-<ha-icon icon="mdi:account-outline" aria-hidden="true"></ha-icon>Occupancy</button></div></div>
+<ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" style="display: none;"></span></div></div></div></div>
 <div class="side" id="rail">
 <div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.demo_lounge_audio">
@@ -484,22 +473,22 @@
 
 ## Buttons
 [0] data-room=0 "Kitchen–°"
-  tap 1: button class "rchip sel"; html 3c952e3e
+  tap 1: button class "rchip sel"; html 91fb86c0
 [1] data-room=1 "Living room–°"
-  tap 1: button class "rchip sel"; html f253f08b
+  tap 1: button class "rchip sel"; html 0ea4ef04
 [2] data-room=4 "Bathroom–°"
-  tap 1: button class "rchip sel"; html 1e5575bb
+  tap 1: button class "rchip sel"; html 520fcc9c
 [3] data-room=5 "Office–°"
-  tap 1: button class "rchip sel"; html 34142e4f
+  tap 1: button class "rchip sel"; html 31a0ea04
 [4] data-room=6 "Bedroom–°"
-  tap 1: button class "rchip sel"; html 49865adb
+  tap 1: button class "rchip sel"; html 146d0cf2
 [5] data-room=7 "LaundryWasher offline"
-  tap 1: html 136dc781
+  tap 1: html 5122957f
 [6] data-room=8 "Balcony–°"
-  tap 1: button class "rchip sel"; html ff696305
+  tap 1: button class "rchip sel"; html f4dd2f3b
 [7] data-dock=robot data-kind=vacuum "–"
-  tap 1: html 1c9fdd22
+  tap 1: html 4e1dd8d4
 [8] data-more=weather.demo_forecast_home "–Unavailable"
-  tap 1: more-info weather.demo_forecast_home; html 570f22ac
+  tap 1: more-info weather.demo_forecast_home; html f22c3b16
 [9] data-robot=robot data-vac=all "Vacuum everywhereUnavailable"
-  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum cleaning everywhere"; button text "Vacuum everywhereStarting…"; html f75d3a6d
+  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum cleaning everywhere"; button text "Vacuum everywhereStarting…"; html 98261ccb

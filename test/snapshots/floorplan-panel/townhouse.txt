@@ -341,18 +341,7 @@
 <ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Morning Song · The Examples</span></div></div></div>
 <div class="seg floors" role="group" aria-label="Floor">
 <button class="on" data-floor="ground" aria-pressed="true">Downstairs</button>
-<button class="" data-floor="upper" aria-pressed="false">Upstairs</button></div>
-<button class="chip layer-toggle" type="button" popovertarget="layers" aria-label="Map view" title="Map view">
-<ha-icon icon="mdi:layers-outline"></ha-icon></button>
-<div id="layers" class="layers" popover="" role="group" aria-label="Map view">
-<button type="button" data-view="lighting" class="on" aria-pressed="true">
-<ha-icon icon="mdi:lightbulb-outline" aria-hidden="true"></ha-icon>Lighting</button>
-<button type="button" data-view="temperature" aria-pressed="false">
-<ha-icon icon="mdi:thermometer" aria-hidden="true"></ha-icon>Temperature</button>
-<button type="button" data-view="humidity" aria-pressed="false">
-<ha-icon icon="mdi:water-percent" aria-hidden="true"></ha-icon>Humidity</button>
-<button type="button" data-view="occupancy" aria-pressed="false">
-<ha-icon icon="mdi:account-outline" aria-hidden="true"></ha-icon>Occupancy</button></div></div>
+<button class="" data-floor="upper" aria-pressed="false">Upstairs</button></div></div>
 <div class="side" id="rail">
 <div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.kitchen">
@@ -437,30 +426,30 @@
 
 ## Buttons
 [0] data-kind=lock data-more=lock.front ""
-  tap 1: more-info lock.front; html ed278cd1
+  tap 1: more-info lock.front; html 8aacec93
 [1] data-kind=lock data-more=lock.garage_side ""
-  tap 1: more-info lock.garage_side; html ed278cd1
+  tap 1: more-info lock.garage_side; html 8aacec93
 [2] data-kind=appliance data-wash=dishwasher ""
-  tap 1: html 311b5c24
+  tap 1: html 21f6af1a
 [3] data-kind=appliance data-wash=dryer ""
-  tap 1: html 311b5c24
+  tap 1: html 21f6af1a
 [4] data-dock=robot-down data-kind=vacuum "Docked"
-  tap 1: html 0d19da5a
+  tap 1: html ae12a5c4
 [5] data-kind=smoke data-more=binary_sensor.smoke_downstairs ""
-  tap 1: more-info binary_sensor.smoke_downstairs; html ed278cd1
+  tap 1: more-info binary_sensor.smoke_downstairs; html 8aacec93
 [6] data-e=media_player.kitchen data-act=spk "Morning Song · The Examples"
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.kitchen"}; html ed278cd1
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.kitchen"}; html 8aacec93
 [7] data-floor=ground "Downstairs"
-  tap 1: html ed278cd1
+  tap 1: html 8aacec93
 [8] data-floor=upper "Upstairs"
-  tap 1: status ""; button text "Garage"; button class "abtn"; html 416dcca7
+  tap 1: status ""; button text "Garage"; button class "abtn"; html 462f6455
 [9] data-more=weather.home "39°Partly cloudyWind 9 mph · 60% humidity"
-  tap 1: more-info weather.home; html ed278cd1
+  tap 1: more-info weather.home; html 8aacec93
 [10] data-robot=robot-down data-vac=all "Dusty everywhereDocked"
-  tap 1: call vacuum.start {"entity_id":"vacuum.downstairs"}; toast "Vacuum cleaning everywhere"; button text "Dusty everywhereStarting…"; html f5e0adea
+  tap 1: call vacuum.start {"entity_id":"vacuum.downstairs"}; toast "Vacuum cleaning everywhere"; button text "Dusty everywhereStarting…"; html 83438e34
 [11] data-robot=robot-up data-vac=home "Send Sweeps homeCleaning · 64%"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.upstairs"}; toast "Vacuum going home"; button text "Send Sweeps homeHeading home… · 64%"; html 7d25f314
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.upstairs"}; toast "Vacuum going home"; button text "Send Sweeps homeHeading home… · 64%"; html 6fb4cdb6
 [12] data-action=script.garage_door "Garage"
-  tap 1: button text "Tap again"; button class "abtn arm"; html 94ac79b5
+  tap 1: button text "Tap again"; button class "abtn arm"; html 3dfb2ca3
 [13] data-action=scene.away "Out"
-  tap 1: call scene.turn_on {"entity_id":"scene.away"}; toast "Everybody out"; html a3d9f751
+  tap 1: call scene.turn_on {"entity_id":"scene.away"}; toast "Everybody out"; html 0ccb27cf

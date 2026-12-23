@@ -1,4 +1,4 @@
-// The Home Map’s page: the parts every card shares, the top bar with its tabs, and the menu of views.
+// The Home Map’s page: the parts every card shares, and the top bar with its tabs.
 
 import {
   SKY, SKY_INK, actionButtonCss, blinkKeyframes, cardCss, chipsCss, headerCss, listCss, pillCss, primaryButtonCss, roundButtonCss,
@@ -31,7 +31,7 @@ export const pageCss = [
   segmentedCss,
   actionButtonCss,
   // The top bar. The tabs stay in the middle while there is room; the summary gives way first.
-  `:host{--rail-width:clamp(308px,29vw,410px);--edge:${u(2.2)};--tools:50px;--low:0px;--map-accent:${SKY}}
+  `:host{--rail-width:clamp(308px,29vw,410px);--edge:${u(2.2)};--low:0px;--map-accent:${SKY}}
   .head{container-type:inline-size;flex:none;flex-wrap:nowrap;--u:clamp(4.5px,.7vmin,7px);gap:clamp(8px,1vw,16px)}
   .head .h1{font-size:clamp(38px,6vmin,60px)}
   .head .h2{font-size:clamp(12px,1.55vmin,16px)}
@@ -52,14 +52,6 @@ export const pageCss = [
   @container (max-width:1060px){.panels button{flex-direction:column;gap:2px;padding:0 10px;min-width:62px;font-size:12px}}`,
   '.chip ha-icon{color:var(--cc,inherit)}',
   '.chip b{font-weight:600}.chip b:empty{display:none}.chip.al:active{scale:.95}',
-  `.chip.layer-toggle{position:absolute;bottom:calc(-1 * var(--tools));left:0;width:44px;height:44px;flex:none;padding:0;justify-content:center}
-  .layer-toggle ha-icon,.layers ha-icon{--mdc-icon-size:21px}
-  .layer-toggle:has(+ .layers :not([data-view=lighting]).on){color:#7dd3fc}
-  .layers{position:fixed;inset:auto;margin:0;padding:5px;width:188px;max-height:calc(100dvh - 140px);overflow:auto;
-    border-radius:18px;color:white;background:#10182e;border:1px solid #ffffff30;box-shadow:0 10px 32px #0006}
-  .layers button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border-radius:13px;font-size:15px}
-  .layers button:hover{background:#ffffff12}
-  .layers button.on{background:#7dd3fc24;color:#7dd3fc;font-weight:600}
-  .layers button.on::after{content:"✓";margin-left:auto}
-  .layers button:focus-visible,.layer-toggle:focus-visible{outline:2px solid #7dd3fc}`,
+  // The strip under the plan for the buttons of the floors.
+  '.main{--tools:0px}.main:has(.floors){--tools:50px}',
 ].join('');

@@ -4,6 +4,7 @@
 // fits, so things drawn on the map keep their size on it.
 
 import { choresCss } from './chores-styles.ts';
+import { climateCss } from './climate-styles.ts';
 import { layoutCss } from './layout-styles.ts';
 import { pageCss } from './page-styles.ts';
 import { fixturesCss, liveCss, planCss } from './plan-styles.ts';
@@ -11,4 +12,4 @@ import { screensCss } from './screens-styles.ts';
 import { roomSheetCss } from './sheet-styles.ts';
 import { sideCss } from './side-styles.ts';
 
-export const CSS = [pageCss, planCss, sideCss, fixturesCss, roomSheetCss, liveCss, layoutCss, choresCss, screensCss].join('');
+export const CSS = [pageCss, planCss, sideCss, fixturesCss, roomSheetCss, liveCss, layoutCss, climateCss, choresCss, screensCss].join('');

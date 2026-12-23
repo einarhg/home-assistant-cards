@@ -10,7 +10,6 @@ import { devicesOf } from '../../home/home.ts';
 import type { Tab } from '../../home/settings.ts';
 import { bindHold } from '../../ui/hold.ts';
 import type { HomeMap } from './card.ts';
-import { LAYERS } from './layers.ts';
 
 type Control = HTMLElement | SVGElement;
 
@@ -48,15 +47,10 @@ export function wireActions(card: HomeMap) {
     shortcut(el, key) {
       // the Movie night room's name on the map; in Chores it picks the room like the others
       if (card.clean.open && el.id.startsWith('rc')) return card.clean.toggle(Number(el.id.slice(2)));
-      if (key === 'movie' || key === 'climate') card.popup.open(key);
+      if (key === 'movie') card.popup.open(key);
+      if (key === 'climate') card.tabs.open(key);
     },
-    view(_el, id) {
-      root.getElementById('layers')?.hidePopover();
-      const layer = LAYERS.find((item) => item.id === id);
-      if (!layer || layer.id === card.map.layer) return;
-      card.map.layer = layer.id;
-      card.redraw();
-    },
+    climate: (el, what) => card.climate.action(what, el.dataset.v),
     act(el) {
       switch (el.dataset.act) {
         case 'spk':
@@ -101,7 +95,8 @@ export function wireActions(card: HomeMap) {
     room(_el, index) {
       const room = card.floor.rooms[Number(index)];
       if (!room) return;
-      if (card.model.isLaundry(room)) card.popup.open(card.model.appliances(room));
+      if (card.climate.open) card.climate.pick(Number(index));
+      else if (card.model.isLaundry(room)) card.popup.open(card.model.appliances(room));
       else if (card.clean.open) card.clean.toggle(Number(index));
       else card.showRoom(card.room === room ? undefined : room.id);
     },
@@ -123,7 +118,7 @@ export function wireActions(card: HomeMap) {
     if (ev.target.id === 'mpop') return card.music.open(false);
     if (ev.target.id === 'wpop') return card.popup.close();
     const el = ev.target.closest(selector);
-    if (!el && card.room && ev.target.closest('#stage') && !ev.target.closest('.layer-toggle,.layers')) {
+    if (!el && card.room && ev.target.closest('#stage')) {
       card.showRoom(undefined);
       return;
     }

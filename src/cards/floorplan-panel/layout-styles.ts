@@ -30,9 +30,6 @@ export const layoutCss = [
   @container (max-width:660px){
     :host(.medium) .clock .h2{display:none}
   }
-  @container (min-width:520px){
-    :host(.compact:not(.isport)) .layer-toggle{top:calc(var(--stH) - 44px);bottom:auto}
-  }
   :host(.compact) .bd,:host(.compact) .spk{min-width:26px;min-height:26px}`,
   // Unfolded phones keep the horizontal plan and fixture controls in both orientations.
   `:host(.medium){--u:clamp(6px,.8vw,7px)}
@@ -61,8 +58,16 @@ export const layoutCss = [
   :host(.v2:is(.medium,.compact,.isport)){height:calc(100dvh - ${headerHeight()})}
   :host(.v2:is(.medium,.compact,.isport)) .root{padding-top:0;overflow:auto;overscroll-behavior-y:contain;
     touch-action:pan-y pinch-zoom;scrollbar-width:none;--edge:calc(var(--u)*2.2)}
-  :host(:is(.medium,.compact,.isport)) .head{position:sticky;top:0;z-index:4;padding-block:var(--edge);background:#060b1c}
+  :host(:is(.medium,.compact,.isport)) .head{position:sticky;top:0;z-index:4;margin-inline:calc(-1*var(--edge));padding:var(--edge);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
   :host(:is(.medium,.compact,.isport)) .main{flex:1 0 auto;overflow:visible}
   :host(.v2:is(.medium,.compact,.isport)) .side{overflow:visible}
   :host(.medium:not(.stacked)) .stage{position:sticky;top:var(--map-top);height:calc(var(--stH) - var(--tools))}`,
+  // Where the side panel is below the plan, the home's buttons come first. On an upright phone the plan is as high as it
+  // needs, and leaves --below for what should be there without scrolling: those buttons, or the target in Climate.
+  `:host(:is(.compact,.isport,.stacked)) #rc-act{order:-1}
+  :host(:is(.compact,.isport,.stacked)) #climate-view{order:1}
+  :host(.v2.isport) .stage{flex:none;aspect-ratio:calc(1/(var(--plan)));max-height:calc(var(--stH) - var(--tools) - var(--below))}
+  .main{--below:0px}.main:has(#rc-act){--below:92px}
+  :host(.climate) .main{--below:190px}`,
 ].join('');

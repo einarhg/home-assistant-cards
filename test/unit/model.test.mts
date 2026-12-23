@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PlanModel } from '../../src/cards/floorplan-panel/model.ts';
-import { roomLabel } from '../../src/cards/floorplan-panel/layers.ts';
+import { roomLabel } from '../../src/cards/floorplan-panel/labels.ts';
 import { RobotPart } from '../../src/cards/floorplan-panel/robot-part.ts';
 import { route } from '../../src/cards/floorplan-panel/track.ts';
+import { scaleOf } from '../../src/features/climate/chart.ts';
 import { roomItems } from '../../src/features/lights/model.ts';
 import { roomScenes } from '../../src/devices/light/scenes.ts';
 import { HistoryRequest } from '../../src/core/history.ts';
@@ -22,25 +23,32 @@ const robot = device(home, 'vacuum');
 const state = (attributes: Record<string, unknown> = {}) => ({ state: 'on', attributes });
 const noServices = { callService() {}, callWS: async () => ({}) };
 
-test('shared climate colours follow the source without copying readings or presence', () => {
+test('shared climate colours follow the source without copying readings', () => {
   const shared = exampleHome((s) => { s.plan!.floors[0]!.rooms.entry!.colours_from = 'living'; });
   const plan = shared.floors[0]!;
   const living = plan.rooms.find((r) => r.id === 'living')!;
   const entry = plan.rooms.find((r) => r.id === 'entry')!;
   const states = {
     [living.temperature!]: { state: '22' }, [living.humidity!]: { state: '40' },
-    [living.presence[0]!]: { state: 'on' },
   };
   const model = new PlanModel({ ...noServices, states }, shared, plan, false);
-  for (const layer of ['temperature', 'humidity'] as const) {
-    const { color } = roomLabel(model, living, layer);
+  for (const view of ['temperature', 'humidity'] as const) {
+    const { color } = roomLabel(model, living, view);
     assert.ok(color);
-    assert.deepEqual(roomLabel(model, entry, layer), { text: '', color });
-    states[living[layer]!]!.state = 'unavailable';
-    assert.equal(roomLabel(model, entry, layer).color, '');
+    assert.deepEqual(roomLabel(model, entry, view), { text: '', color });
+    states[living[view]!]!.state = 'unavailable';
+    assert.equal(roomLabel(model, entry, view).color, '');
   }
-  assert.equal(roomLabel(model, entry, 'occupancy').text, 'Unknown');
-  assert.equal(roomLabel(model, entry, 'lighting').color, '');
+  assert.equal(roomLabel(model, entry, 'light').color, '');
+});
+
+test('a chart has a few round numbers around its values', () => {
+  assert.deepEqual(scaleOf([18.8, 20.1, 19], 'temperature'), [18, 19, 20, 21]);
+  assert.deepEqual(scaleOf([21, 21], 'temperature'), [20, 21, 22]);
+  assert.deepEqual(scaleOf([64, 71.5], 'temperature'), [64, 66, 68, 70, 72]);
+  assert.deepEqual(scaleOf([36, 41], 'humidity'), [35, 40, 45]);
+  assert.deepEqual(scaleOf([0, 3], 'valve'), [0, 5, 10]);
+  assert.deepEqual(scaleOf([40, 100], 'valve'), [0, 25, 50, 75, 100]);
 });
 
 test('the map and Lights stop targeting a group when its members change', () => {

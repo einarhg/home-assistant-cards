@@ -255,6 +255,9 @@ const CALM = (start: number) =>
     ['cloudy', -0.3, 0, 4.1], ['clear-night', -1.2, 0, 3.9], ['clear-night', -1.8, 0, 3.5],
   ]);
 
+/** A reading every three hours of the day before `now`. */
+const warmth = (now: number, values: number[]) => values.map((v, i) => ({ s: String(v), lu: now / 1e3 - (24 - i * 3) * 3600 }));
+const WARMTH = { 'history/history_during_period': { 'sensor.demo_living_room_air_temperature': warmth(NOW, [21.4, 21.8, 22.6, 22.9, 22.4, 21.9, 22.1, 22.4]) } };
 const hass = (start: number, hours?: ReturnType<typeof hourly> | null, more: Record<string, unknown> = {}) => ({
   ...REGISTRY,
   subscribe: {
@@ -385,7 +388,7 @@ export default {
   tag: 'floorplan-panel-card',
   controls:
     '[data-act],[data-fx],[data-room],[data-more],[data-wash],[data-cover],[data-mu],[data-vac],[data-dock],[data-action],[data-alert],[data-roff],[data-pl],[data-cl],.head [data-tab],input',
-  actions: [...MAP_HOLDS, { sel: '[data-view]', how: 'click' }],
+  actions: MAP_HOLDS,
   dom: true,
   time: '2026-12-17T04:15:00Z',
   timezone: 'Atlantic/Reykjavik',
@@ -629,6 +632,16 @@ export default {
       actions: [],
     },
     {
+      name: 'climate',
+      about: 'The Climate tab in the afternoon: the bedroom picked, which is heating, with its day.',
+      time: iso(DAY),
+      states: dayBusy,
+      hass: hass(DAY, null, { 'history/history_during_period': { 'sensor.demo_bedroom_air_temperature': warmth(DAY, [19.2, 19, 18.8, 19.6, 20.1, 19.9, 19.5, 19.4]) } }),
+      prep: [{ click: '.head [data-tab="climate"]' }, { click: '#rc6' }],
+      controls: '#rail [data-climate]',
+      actions: [],
+    },
+    {
       name: 'films',
       about: 'A home with the menu for films, before one starts: the TV and the room’s name open it.',
       home: withFilms,
@@ -659,10 +672,10 @@ export default {
     },
     {
       name: 'phone-climate',
-      about: 'Phone (portrait) with the Climate tab: heating-history-card in place of the plan.',
+      about: 'Phone (portrait) with the Climate tab: the rooms in their colours, the living room and its day below.',
       viewport: 'phone',
       states: base,
-      hass: hass(NOW),
+      hass: hass(NOW, null, WARMTH),
       prep: [{ click: '.low [data-tab="climate"]' }],
       controls: '.low [data-tab]',
       actions: [],

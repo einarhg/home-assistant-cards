@@ -1,4 +1,4 @@
-// heating-history-card. The Home Map shows it as its Climate tab and over the plan.
+// heating-history-card. The Home Map's Climate tab shows the same for one room, on the plan.
 
 import { Heating } from '../../features/climate/heating-card.ts';
 import { defineCard } from '../../ui/base-card.ts';

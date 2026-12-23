@@ -82,22 +82,28 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
-    name: 'map views update in place, keep room taps and restore lighting without device commands', scenario: 'now',
+    name: 'Climate colours the plan and opens a room beside it, and Home shows the light again', scenario: 'now',
     async check(page) {
-      const selected = page.locator('.layers [aria-pressed=true]');
       const value = page.locator('#rv0');
       const tint = () => page.locator('#fl-0').evaluate(el => getComputedStyle(el).getPropertyValue('--reading'));
-      assert.equal(await selected.textContent(), 'Lighting');
+      const calls = () => page.evaluate(() => window.calls.splice(0));
+      const room = page.locator('#climate-room');
       assert.equal(await value.textContent(), '23.5° · 33%');
       assert.ok(await page.locator('#fx1-0').isVisible());
-      await page.getByRole('button', { name: 'Map view' }).click();
-      await page.getByRole('button', { name: 'Temperature', exact: true }).click();
-      assert.equal(await page.locator('.layers').isVisible(), false);
-      assert.equal(await selected.textContent(), 'Temperature');
+      await page.locator('.head [data-tab=climate]').click();
       assert.equal(await value.textContent(), '23.5°C');
       const warm = await tint();
       assert.ok(warm);
       assert.equal(await page.locator('#fx1-0').evaluate(el => getComputedStyle(el).pointerEvents), 'none');
+      assert.equal(await room.locator('.cr-name').textContent(), 'Living room', 'the main room first');
+      await page.evaluate(() => {
+        for (let tap = 0; tap < 2; tap++) window.testElement(window.testCard().root, '[data-climate=raise]', HTMLButtonElement).click();
+      });
+      assert.equal(await room.locator('.cr-target b').textContent(), '23.0°');
+      await page.waitForTimeout(450); // both taps go as one
+      assert.deepEqual(await calls(), ['climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":23}']);
+      await room.locator('.cr-mode', { hasText: 'Off' }).click();
+      assert.deepEqual(await calls(), ['climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"off"}']);
       await page.evaluate(() => {
         const { card } = window.testCard();
         const h = card.hass;
@@ -109,27 +115,33 @@ export const floorplanPanel: Behavior[] = [
       assert.equal(await value.textContent(), '0.0°C');
       assert.notEqual(await tint(), warm);
       assert.equal(await page.locator('#rv1').textContent(), '22.4°C'); // thermostat fallback
-      await page.locator('.layer-toggle').press('Enter');
-      await page.locator('[data-view=humidity]').press('Enter');
+      await page.locator('[data-climate=metric]', { hasText: 'Humidity' }).click();
       assert.equal(await value.textContent(), '33%');
       assert.match(await tint(), /^hsl/);
       await page.locator('#rc0').click();
-      assert.ok(await page.locator('#sheet.open').isVisible());
-      await page.locator('#sheet [data-act=close]').click();
-      await page.locator('.layer-toggle').click();
-      await page.locator('[data-view=lighting]').click();
+      assert.equal(await page.locator('#sheet.open').count(), 0);
+      assert.equal(await room.locator('.cr-name').textContent(), 'Kitchen');
+      assert.equal(await room.locator('.cr-target').count(), 0, 'a room with only sensors has no target');
+      await page.locator('#rc7').click();
+      assert.match(await page.locator('.toast.on').textContent() ?? '', /No sensor in the laundry/);
+      await page.evaluate(() => window.changeHome({ 'plan.floors.0.rooms.hallway.colours_from': 'living' }));
+      await page.locator('#rc2').click();
+      assert.equal(await room.locator('.cr-name').textContent(), 'Living room');
+      await room.locator('.cr-name').click();
+      assert.deepEqual(await page.evaluate(() => window.events.splice(0)), ['more-info climate.demo_living_room_thermostat']);
+      await page.locator('.head [data-tab=home]').click();
       assert.equal(await value.textContent(), '0.0° · 33%');
       assert.equal(await tint(), '');
       assert.ok(await page.locator('#fx1-0').isVisible());
       assert.ok(await page.locator('.glow').isVisible());
-      assert.deepEqual(await page.evaluate(() => window.calls), []);
+      assert.equal(await room.isVisible(), false);
+      assert.deepEqual(await calls(), []);
     },
   },
   {
-    name: 'returning to lighting fades in the glow without flashing an opaque floor', scenario: 'now',
+    name: 'returning to Home fades in the glow without flashing an opaque floor', scenario: 'now',
     async check(page) {
-      await page.locator('.layer-toggle').click();
-      await page.locator('[data-view=temperature]').click();
+      await page.locator('.head [data-tab=climate]').click();
       const result = await page.evaluate(() => {
         const { root } = window.testCard();
         const floor = window.testElement(root, '#fl-0', SVGElement);
@@ -144,8 +156,7 @@ export const floorplanPanel: Behavior[] = [
         const animations = () => [...floor.getAnimations(), ...glow.getAnimations()];
         animations().forEach(a => a.finish());
         const start = alpha();
-        window.testElement(root, '.layer-toggle', HTMLButtonElement).click();
-        window.testElement(root, '[data-view=lighting]', HTMLButtonElement).click();
+        window.testElement(root, '.head [data-tab=home]', HTMLButtonElement).click();
         const frames = [0, 100, 250, 500, 650].map(ms => {
           animations().forEach(a => { a.pause(); a.currentTime = ms; });
           return { alpha: alpha(), glow: Number(getComputedStyle(glow).opacity) };
@@ -160,30 +171,22 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
-    name: 'occupancy distinguishes unmonitored rooms, clear, partial outages and presence', scenario: 'now',
+    name: 'a room shows somebody is there when any of its sensors says so', scenario: 'now',
     async check(page) {
-      await page.locator('.layer-toggle').click();
-      await page.locator('[data-view=occupancy] ha-icon').click();
-      assert.equal(await page.locator('#rv0').textContent(), '');
-      assert.equal(await page.locator('#rv1').textContent(), 'Occupied');
-      assert.equal(await page.locator('#rv3').textContent(), 'Clear');
-      const values = await page.evaluate(() => {
-        const { card, root } = window.testCard();
-        const change = (state: string) => {
+      const dots = () => page.locator('.rchip.occ .n').allTextContents();
+      assert.deepEqual(await dots(), ['Living room']);
+      for (const [state, rooms] of [['unknown', []], ['on', ['Entry']]] as const) {
+        await page.evaluate((state) => {
+          const { card } = window.testCard();
           const h = card.hass;
           card.hass = { ...h, states: { ...h.states,
+            'binary_sensor.demo_living_room_presence_occupancy': { state: 'unavailable' },
             'binary_sensor.demo_entry_presence_occupancy': { state: 'unavailable' },
             'binary_sensor.demo_ikea_motion_sensor_occupancy': { state },
           } };
-          return root.querySelector('#rv3')?.textContent;
-        };
-        const results = ['off', 'unknown', 'on'].map(change);
-        card.setConfig({});
-        return results;
-      });
-      assert.deepEqual(values, ['Unknown', 'Unknown', 'Occupied']);
-      assert.equal(await page.locator('.layers .on').textContent(), 'Lighting');
-      assert.deepEqual(await page.evaluate(() => window.calls), []);
+        }, state);
+        assert.deepEqual(await dots(), rooms);
+      }
     },
   },
   {
@@ -215,22 +218,7 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
-    name: 'map layers open above the lower-left button', scenario: 'now',
-    async check(page) {
-      assert.deepEqual(await page.locator('.head [data-tab]').allTextContents(), ['Home', 'Lights', 'Climate', 'Media', 'Chores']);
-      assert.equal(await page.locator('.head [aria-current=page]').textContent(), 'Home');
-      const stage = (await page.locator('#stage').boundingBox())!;
-      const button = (await page.locator('.layer-toggle').boundingBox())!;
-      assert.ok(Math.abs(button.x - stage.x) < 1 && button.y >= stage.y + stage.height);
-      await page.locator('.layer-toggle').click();
-      const menu = (await page.locator('.layers').boundingBox())!;
-      assert.ok(menu.y + menu.height <= button.y);
-      await page.keyboard.press('Escape');
-      assert.deepEqual(await page.evaluate(() => window.calls), []);
-    },
-  },
-  {
-    name: 'Lights, Climate and Media replace the plan and open on the room picked last', scenario: 'now',
+    name: 'Lights and Media replace the plan, and the tabs open on the room picked last', scenario: 'now',
     async check(page) {
       const tab = (name: string) => page.locator(`.head [data-tab=${name}]`).click();
       await page.locator('#rc4').click(); // the bathroom's sheet
@@ -241,7 +229,8 @@ export const floorplanPanel: Behavior[] = [
       assert.equal(await page.locator('.list .ttl small').textContent(), `${await page.locator('#over .fx.on').count()} on`, 'both count the same lamps');
       await page.locator('lights-panel-card .rows [data-i="5"].lvb').click(); // the office
       await tab('climate');
-      assert.equal(await page.locator('heating-history-card .detail h2').textContent(), 'Office');
+      assert.ok(await page.locator('#stage').isVisible());
+      assert.equal(await page.locator('#climate-room .cr-name').textContent(), 'Office');
       await tab('media');
       assert.ok(await page.locator('#screen .deck').isVisible());
       await page.goBack(); // one step from any tab to Home
@@ -467,8 +456,8 @@ export const floorplanPanel: Behavior[] = [
   {
     name: 'compact controls fit through folding and rotation', scenario: 'offline',
     async check(page) {
-      await page.locator('.layer-toggle').click();
-      await page.locator('[data-view=humidity]').click();
+      await page.locator('.head [data-tab=climate]').click();
+      await page.locator('[data-climate=metric][data-v=humidity]').click();
       for (const [width,height] of [[360,740],[480,620],[680,420],[844,390],[360,740]] as const) {
         await page.setViewportSize({width,height});
         await page.waitForFunction(() => {
@@ -477,19 +466,14 @@ export const floorplanPanel: Behavior[] = [
             card.classList.contains('isport') === (innerHeight > innerWidth * 1.15) &&
             card.classList.contains('narrow') === (innerWidth < 600);
         }, undefined, {timeout:3000});
-        await page.locator('.layer-toggle').click();
         assert.ok(await page.locator('#time').isVisible());
         const bar = width < 600 ? '.low' : '.head';
-        for (const selector of [bar + ' [data-tab=home]', bar + ' [data-tab=chores]', '#alc', '.layer-toggle','[data-view=lighting]','[data-view=temperature]','[data-view=humidity]','[data-view=occupancy]']) {
+        for (const selector of [bar + ' [data-tab=home]', bar + ' [data-tab=chores]', '#alc', '[data-climate=raise]', '[data-climate=metric][data-v=humidity]']) {
           const box = (await page.locator(selector).boundingBox())!;
           assert.ok(box.height >= 44 && box.x >= 0 && box.x+box.width <= width, selector + ' at ' + width);
         }
-        assert.equal(await page.locator('.layers .on').textContent(), 'Humidity');
         assert.equal(await page.locator('#rv0').textContent(), 'Unknown');
         assert.equal(await page.locator('#plan.sensors').count(), 1);
-        assert.ok(await page.locator('.layers button').evaluateAll(buttons => buttons.every(b => b.scrollWidth <= b.clientWidth)));
-        await page.keyboard.press('Escape');
-        assert.equal(await page.locator('.layers').isVisible(), false);
       }
       assert.deepEqual(await page.evaluate(() => window.calls), []);
     },

@@ -6,14 +6,14 @@ import { HistoryRequest } from '../../core/history.ts';
 import { filmOn, filmSetup } from '../../devices/player/film.ts';
 import { ShowerSteam, WINDOW, humidityCompared } from '../../features/floorplan/shower.ts';
 import { drawBadges } from './badges.ts';
+import type { MapRoom } from '../../home/home.ts';
 import type { ActiveLamp } from './glow-part.ts';
-import { roomLabel } from './layers.ts';
-import type { MapLayer } from './layers.ts';
+import { roomLabel } from './labels.ts';
+import type { PlanView } from './labels.ts';
 import type { MapHass, PlanModel } from './model.ts';
 import { planHtml } from './plan-view.ts';
 
 export class MapPart {
-  layer: MapLayer = 'lighting';
   root: ShadowRoot;
   refresh: () => void;
   history: HistoryRequest;
@@ -51,7 +51,8 @@ export class MapPart {
     });
   }
 
-  draw(model: PlanModel) {
+  /** `selected`: the room that the side panel or the sheet shows. */
+  draw(model: PlanModel, view: PlanView, selected: MapRoom | undefined) {
     const sr = this.root;
     const { floor } = model;
 
@@ -83,29 +84,23 @@ export class MapPart {
       }
     });
 
-    // Keep the plan and room tap targets in place when switching views.
-    const sensors = this.layer !== 'lighting';
+    const sensors = view !== 'light';
     sr.getElementById('plan')?.classList.toggle('sensors', sensors);
-    for (const button of sr.querySelectorAll<HTMLButtonElement>('.layers button')) {
-      const active = button.dataset.view === this.layer;
-      button.classList.toggle('on', active);
-      button.setAttribute('aria-pressed', String(active));
-    }
     floor.rooms.forEach((r, ri) => {
-      const { text, color } = roomLabel(model, r, this.layer);
-      const occ = !sensors && model.occupancy(r) === 'occupied';
+      const { text, color } = roomLabel(model, r, view);
+      const occ = !sensors && model.isOccupied(r);
       const { heating } = model.thermostat(r);
       const floor = sr.getElementById(`fl-${ri}`);
       if (floor) {
         floor.style.setProperty('--reading', sensors ? color : '');
         floor.classList.toggle('occ', occ);
-        floor.classList.toggle('sel', model.room === r);
+        floor.classList.toggle('sel', selected === r);
       }
       const chip = sr.getElementById(`rc${ri}`);
       if (chip) {
         chip.classList.toggle('sm', !text);
         chip.classList.toggle('occ', occ);
-        chip.classList.toggle('sel', model.room === r);
+        chip.classList.toggle('sel', selected === r);
       }
       const rad = sr.getElementById(`rd${ri}`);
       if (rad) rad.classList.toggle('heat', heating);

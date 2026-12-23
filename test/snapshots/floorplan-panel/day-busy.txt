@@ -405,18 +405,7 @@
 <div class="bd good" id="bd-smoke" data-kind="smoke" data-more="binary_sensor.demo_smoke_detector_smoke" style="left:56.875%;top:33.229%">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
 <div class="spk on" id="spk-lounge-speaker" data-act="spk" data-e="media_player.demo_lounge_audio" title="Lounge" style="left:42.813%;top:53.646%">
-<ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Play That Funky Music · Wild Cherry</span></div></div></div>
-<button class="chip layer-toggle" type="button" popovertarget="layers" aria-label="Map view" title="Map view">
-<ha-icon icon="mdi:layers-outline"></ha-icon></button>
-<div id="layers" class="layers" popover="" role="group" aria-label="Map view">
-<button type="button" data-view="lighting" class="on" aria-pressed="true">
-<ha-icon icon="mdi:lightbulb-outline" aria-hidden="true"></ha-icon>Lighting</button>
-<button type="button" data-view="temperature" aria-pressed="false">
-<ha-icon icon="mdi:thermometer" aria-hidden="true"></ha-icon>Temperature</button>
-<button type="button" data-view="humidity" aria-pressed="false">
-<ha-icon icon="mdi:water-percent" aria-hidden="true"></ha-icon>Humidity</button>
-<button type="button" data-view="occupancy" aria-pressed="false">
-<ha-icon icon="mdi:account-outline" aria-hidden="true"></ha-icon>Occupancy</button></div></div>
+<ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Play That Funky Music · Wild Cherry</span></div></div></div></div>
 <div class="side" id="rail">
 <div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.demo_lounge_audio">
@@ -523,16 +512,16 @@
 
 ## Buttons
 [0] data-room=7 "Laundry45 min left"
-  tap 1: html 3d92c645
+  tap 1: html 67624df7
 [1] data-dock=robot data-kind=vacuum "Vacuuming + mopping"
-  tap 1: html 6e47d0ab
+  tap 1: html f9f7ecad
 [2] data-e=media_player.demo_lounge_audio data-act=spk "Play That Funky Music · Wild Cherry"
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html 36db96a0
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html dfacf63e
 [3] data-pl=info "Now playing · LoungePlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html 36db96a0
+  tap 1: more-info media_player.demo_lounge_audio; html dfacf63e
 [4] data-more=weather.demo_forecast_home "6°SunnyWind 3 m/s N · 71% humidity"
-  tap 1: more-info weather.demo_forecast_home; html 36db96a0
+  tap 1: more-info weather.demo_forecast_home; html dfacf63e
 [5] data-robot=robot data-vac=home "Send vacuum homeVacuuming + mopping · 64%"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum going home"; button text "Send vacuum homeHeading home… · 64%"; html d8603b2e
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum going home"; button text "Send vacuum homeHeading home… · 64%"; html 46c55d40
 [6] hold data-e=media_player.demo_lounge_audio data-act=spk "Play That Funky Music · Wild Cherry"
-  tap 1: held; html ec66b548
+  tap 1: held; html 6c70076a

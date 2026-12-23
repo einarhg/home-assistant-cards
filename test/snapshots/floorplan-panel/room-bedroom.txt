@@ -405,18 +405,7 @@
 <div class="bd good" id="bd-smoke" data-kind="smoke" data-more="binary_sensor.demo_smoke_detector_smoke" style="left:56.875%;top:33.229%">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
 <div class="spk on" id="spk-lounge-speaker" data-act="spk" data-e="media_player.demo_lounge_audio" title="Lounge" style="left:42.813%;top:53.646%">
-<ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Play That Funky Music · Wild Cherry</span></div></div></div>
-<button class="chip layer-toggle" type="button" popovertarget="layers" aria-label="Map view" title="Map view">
-<ha-icon icon="mdi:layers-outline"></ha-icon></button>
-<div id="layers" class="layers" popover="" role="group" aria-label="Map view">
-<button type="button" data-view="lighting" class="on" aria-pressed="true">
-<ha-icon icon="mdi:lightbulb-outline" aria-hidden="true"></ha-icon>Lighting</button>
-<button type="button" data-view="temperature" aria-pressed="false">
-<ha-icon icon="mdi:thermometer" aria-hidden="true"></ha-icon>Temperature</button>
-<button type="button" data-view="humidity" aria-pressed="false">
-<ha-icon icon="mdi:water-percent" aria-hidden="true"></ha-icon>Humidity</button>
-<button type="button" data-view="occupancy" aria-pressed="false">
-<ha-icon icon="mdi:account-outline" aria-hidden="true"></ha-icon>Occupancy</button></div></div>
+<ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Play That Funky Music · Wild Cherry</span></div></div></div></div>
 <div class="side" id="rail">
 <div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.demo_lounge_audio">
@@ -538,7 +527,7 @@
 <button class="lvb-i tg" data-act="tg" data-k="6-3" aria-label="Toggle Bed 2">
 <ha-icon icon="mdi:lamp"></ha-icon></button><span class="lvb-n">Bed 2</span><span class="lvb-v">16%</span></div></div>
 <div class="sec" data-shortcut="climate">
-<button class="h" aria-label="Open heating by room">Climate 
+<button class="h" aria-label="Open Climate">Climate 
 <ha-icon icon="mdi:arrow-top-right"></ha-icon></button>
 <div class="clim heat">
 <div>
@@ -585,36 +574,36 @@
 
 ## Buttons
 [0] data-roff=6 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_bedroom_ceiling","light.demo_dimmable_light_1","light.demo_hue_color_spot_1","light.demo_hue_color_spot_2"]}; toast "Bedroom lights off"; html e9c29723
+  tap 1: call light.turn_off {"entity_id":["light.demo_bedroom_ceiling","light.demo_dimmable_light_1","light.demo_hue_color_spot_1","light.demo_hue_color_spot_2"]}; toast "Bedroom lights off"; html 8f500e84
 [1] data-act=cleanroom data-id=17 data-robot=robot "Vacuum this room"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["17"]}; toast "Vacuum heading to bedroom"; html 321e16a5
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["17"]}; toast "Vacuum heading to bedroom"; html 3c0912f0
 [2] data-e=scene.demo_bedroom_chill data-act=scene "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_bedroom_chill"}; toast "Chill"; html 78bb0e2f
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_bedroom_chill"}; toast "Chill"; html fa9e6f56
 [3] data-act=tg data-k=6-0 ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_bedroom_ceiling"]}; html e804f642
+  tap 1: call light.turn_on {"entity_id":["light.demo_bedroom_ceiling"]}; html e7560a07
 [4] data-act=tg data-k=6-1 ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_dimmable_light_1"]}; html e804f642
+  tap 1: call light.turn_on {"entity_id":["light.demo_dimmable_light_1"]}; html e7560a07
 [5] data-act=tg data-k=6-2 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_spot_1"]}; html e804f642
+  tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_spot_1"]}; html e7560a07
 [6] data-act=tg data-k=6-3 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_spot_2"]}; html e804f642
+  tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_spot_2"]}; html e7560a07
 [7] data-e=cover.demo_curtain data-act=svc data-s=cover.open_cover ""
-  tap 1: call cover.open_cover {"entity_id":"cover.demo_curtain"}; html e804f642
+  tap 1: call cover.open_cover {"entity_id":"cover.demo_curtain"}; html e7560a07
 [8] data-e=cover.demo_curtain data-act=svc data-s=cover.stop_cover ""
-  tap 1: call cover.stop_cover {"entity_id":"cover.demo_curtain"}; html e804f642
+  tap 1: call cover.stop_cover {"entity_id":"cover.demo_curtain"}; html e7560a07
 [9] data-e=cover.demo_curtain data-act=svc data-s=cover.close_cover ""
-  tap 1: call cover.close_cover {"entity_id":"cover.demo_curtain"}; html e804f642
+  tap 1: call cover.close_cover {"entity_id":"cover.demo_curtain"}; html e7560a07
 [10] data-e=cover.demo_curtain_2 data-act=svc data-s=cover.open_cover ""
-  tap 1: call cover.open_cover {"entity_id":"cover.demo_curtain_2"}; html e804f642
+  tap 1: call cover.open_cover {"entity_id":"cover.demo_curtain_2"}; html e7560a07
 [11] data-e=cover.demo_curtain_2 data-act=svc data-s=cover.stop_cover ""
-  tap 1: call cover.stop_cover {"entity_id":"cover.demo_curtain_2"}; html e804f642
+  tap 1: call cover.stop_cover {"entity_id":"cover.demo_curtain_2"}; html e7560a07
 [12] data-e=cover.demo_curtain_2 data-act=svc data-s=cover.close_cover ""
-  tap 1: call cover.close_cover {"entity_id":"cover.demo_curtain_2"}; html e804f642
+  tap 1: call cover.close_cover {"entity_id":"cover.demo_curtain_2"}; html e7560a07
 [13] slide data-bar=6-0 "CeilingOff"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_bedroom_ceiling"],"brightness_pct":67}; button text "Ceiling67%"; button class "lvb on"; html a5087eb1
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_bedroom_ceiling"],"brightness_pct":67}; button text "Ceiling67%"; button class "lvb on"; html ebf66898
 [14] slide data-bar=6-1 "WallOff"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_dimmable_light_1"],"brightness_pct":67}; button text "Wall67%"; button class "lvb on"; html ba9051ed
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_dimmable_light_1"],"brightness_pct":67}; button text "Wall67%"; button class "lvb on"; html 9d16e2fc
 [15] slide data-bar=6-2 "Bed 178%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_spot_1"],"brightness_pct":67}; button text "Bed 167%"; html babdc0c3
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_spot_1"],"brightness_pct":67}; button text "Bed 167%"; html 91481b0a
 [16] slide data-bar=6-3 "Bed 216%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_spot_2"],"brightness_pct":67}; button text "Bed 267%"; html 0f40750d
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_spot_2"],"brightness_pct":67}; button text "Bed 267%"; html a73563c0

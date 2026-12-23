@@ -12,10 +12,12 @@ import type { Tab } from '../../home/settings.ts';
 import { inside } from '../../home/plan.ts';
 import { warnings } from '../../features/warnings/warnings.ts';
 import { BaseCard } from '../../ui/base-card.ts';
+import { ThermostatTargets } from '../../devices/climate/thermostat.ts';
 import { ConfirmTap } from '../../ui/confirm-tap.ts';
 import { skyGradient, skyPhase } from '../../ui/sky.ts';
 import { wireActions } from './actions.ts';
 import { CleanPart } from './clean-part.ts';
+import { ClimatePart } from './climate-part.ts';
 import { GlowPart } from './glow-part.ts';
 import { HeaderPart } from './header-part.ts';
 import { MapPart } from './map-part.ts';
@@ -52,6 +54,8 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   vacuumControl = new VacuumControl(this);
   /** The first tap on a button that needs two. */
   confirm = new ConfirmTap(() => this.redraw());
+  /** Targets just set in a room's sheet or in Climate. */
+  targets = new ThermostatTargets(this);
 
   private built = false;
   private wired = false;
@@ -74,6 +78,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   tabs: TabsPart;
   side: SidePart;
   clean: CleanPart;
+  climate: ClimatePart;
   screens: ScreensPart;
   media: MediaPart;
   /** The room last opened on the map or picked in Lights or Climate. */
@@ -96,6 +101,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.tabs = new TabsPart(this);
     this.side = new SidePart(this);
     this.clean = new CleanPart(this);
+    this.climate = new ClimatePart(this);
     this.screens = new ScreensPart(this);
     this.media = new MediaPart(this);
     this.sheet = new SheetPart(this);
@@ -114,7 +120,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.picked = undefined;
     this.screens.reset();
     this.media.reset();
-    this.map.layer = 'lighting';
+    this.climate.reset();
     this.pickFloor(this.config.floor);
   }
 
@@ -172,8 +178,8 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.tabs.disconnect();
     if (this.resizer) this.resizer.disconnect();
     clearInterval(this.clockTimer);
-    if (leaving) this.sheet.targets.flush();
-    else this.sheet.targets.cancel();
+    if (leaving) this.targets.flush();
+    else this.targets.cancel();
     this.confirm.clear();
     this.resetData();
     clearInterval(this.header.timer ?? undefined);
@@ -185,6 +191,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     clearTimeout(this.sheet.releaseTimer);
     this.sheet.dragging = false;
     this.feed.close();
+    this.climate.close();
     this.map.reset();
     this.robots.forEach((robot) => robot.reset());
     this.music.library.close();
@@ -216,11 +223,11 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.redraw();
   }
 
-  /** Home and Chores are one map: only the side panel and what a tap on a room does change. The others replace it. */
+  /** Home, Climate and Chores are one map: its colours, the side panel and what a tap on a room does change. The others replace it. */
   showTab(tab: Tab) {
     if (tab === 'chores') this.clean.start(this.room);
     this.room = undefined;
-    this.map.layer = 'lighting';
+    this.classList.toggle('climate', tab === 'climate');
     this.classList.toggle('chores', tab === 'chores');
     this.classList.toggle('away', !this.tabs.onMap);
     this.screens.open();
@@ -230,23 +237,12 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   }
 
   override signature() {
-    return this.model.signature(this.music.speakers()) + this.clean.signature();
+    return this.model.signature(this.music.speakers()) + this.climate.signature() + this.clean.signature();
   }
 
   private build() {
     this.built = true;
     this.shadowRoot.innerHTML = `<style>${CSS}</style>${pageHtml(this.home, this.floor)}`;
-    const menu = this.shadowRoot.getElementById('layers');
-    const toggle = this.shadowRoot.querySelector('.layer-toggle');
-    if (menu && toggle) menu.addEventListener('beforetoggle', () => {
-      if (menu.matches(':popover-open')) return;
-      const box = toggle.getBoundingClientRect();
-      menu.style.left = `${Math.max(8, Math.min(box.left, innerWidth - 196))}px`;
-      const above = box.top >= innerHeight - box.bottom;
-      menu.style.top = above ? 'auto' : `${box.bottom + 6}px`;
-      menu.style.bottom = above ? `${innerHeight - box.top + 6}px` : 'auto';
-      menu.style.maxHeight = `${Math.max(box.top, innerHeight - box.bottom) - 14}px`;
-    });
     // These delegated listeners belong to the shadow root, which survives reconfiguration.
     if (!this.wired) {
       this.wired = true;
@@ -305,7 +301,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     if (background) background.style.background = skyGradient(skyPhase(attrOf(this.hass, this.home.sun, 'elevation')));
     this.header.drawClock();
     sr.host.classList.toggle('alarmon', warnings(this.hass, this.home).some(({ level }) => level === 3));
-    this.glow.setLamps(this.map.draw(this.model));
+    this.glow.setLamps(this.map.draw(this.model, this.climate.view, this.climate.room ?? this.room));
     this.robots.forEach((robot) => robot.move());
     this.floor.rooms.forEach(({ outline }, ri) => {
       const robot = this.robots.some(({ point }) => point && inside(point, outline));
@@ -317,6 +313,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.header.draw();
     this.tabs.draw();
     this.side.draw();
+    this.climate.draw();
     this.clean.draw();
     this.screens.draw();
     this.map.drawWeather(this.model);

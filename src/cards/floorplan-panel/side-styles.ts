@@ -43,7 +43,6 @@ export const sideCss = [
   '.wx-bar{position:relative;height:calc(var(--u)*.6);border-radius:calc(var(--u)*.3);background:rgba(255,255,255,.1)}',
   '.wx-bar i{position:absolute;top:0;bottom:0;border-radius:calc(var(--u)*.3);background:linear-gradient(90deg,#7dd3fc,#fcd38d);min-width:calc(var(--u)*.6)}',
   ':host(.v2.isport) .main{flex-direction:column}',
-  ':host(.v2.isport) .stage{flex:0 0 auto;height:calc(var(--stH,60vh) - var(--tools))}',
   ':host(.v2.isport) .side{display:flex;flex-direction:column;gap:calc(var(--u)*1.2);--u:min(9px,calc(100vw / 44));padding-bottom:calc(var(--u)*1)}',
   '@keyframes sfade{from{opacity:0}to{opacity:1}}',
   // Side panel: vacuum button, music card, buttons

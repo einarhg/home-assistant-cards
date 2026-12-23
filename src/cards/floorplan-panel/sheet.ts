@@ -20,6 +20,7 @@ import { levelBarHtml } from '../../ui/level-bar.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { u } from '../../ui/styles.ts';
 import type { PlanModel } from './model.ts';
+import { tabsOf } from './tabs-part.ts';
 
 /** A row: an icon, `label` and what is on the right, both HTML. */
 const kv = (icon: string, label: string, right = '') => `<div class="kv"><div class="k">${haIcon(icon)}${label}</div>${right}</div>`;
@@ -36,7 +37,7 @@ export function sheetHeadHtml(model: PlanModel, room: MapRoom, ri: number, light
   const label = `aria-label="Toggle ${esc(room.name)} lights" aria-pressed="${lights.anyOn}"`;
   const power = `<button class="rb room-power" ${label} ${tap}>${haIcon('mdi:power')}</button>`;
   return [
-    `<div class="ttl">${esc(room.name)}<div class="sub">${sub}${model.occupancy(room) === 'occupied' ? ' · Occupied' : ''}</div></div>`,
+    `<div class="ttl">${esc(room.name)}<div class="sub">${sub}${model.isOccupied(room) ? ' · Occupied' : ''}</div></div>`,
     lights.ids.length ? power : '',
     `<button class="x" data-act="close" aria-label="Close">${haIcon('mdi:close')}</button>`,
   ].join('');
@@ -93,9 +94,11 @@ function climateSection(model: PlanModel, room: MapRoom, pending: Target | null)
     `<button class="rb${t.target == null ? ' dis' : ''}" data-act="temp" data-d="${by}" aria-label="${label}">${haIcon(`mdi:${icon}`)}</button>`;
   const mode = (m: string) =>
     `<button class="pill ${m === t.mode ? (m === 'heat' ? 'warn' : 'on') : ''}" data-act="mode" data-m="${esc(m)}">${esc(modeName(m))}</button>`;
+  const heading = tabsOf(model.home).includes('climate')
+    ? ['<div class="sec" data-shortcut="climate">', `<button class="h" aria-label="Open Climate">Climate ${haIcon('mdi:arrow-top-right')}</button>`]
+    : ['<div class="sec"><div class="h">Climate</div>'];
   return [
-    '<div class="sec" data-shortcut="climate">',
-    '<button class="h" aria-label="Open heating by room">Climate <ha-icon icon="mdi:arrow-top-right"></ha-icon></button>',
+    ...heading,
     `<div class="clim ${t.heating ? 'heat' : t.cooling ? 'cool' : ''}">`,
     `<div><div class="big">${oneDecimal(t.current)}<small>${model.home.units.temperature}</small></div>`,
     `<div class="st"><ha-icon icon="mdi:${t.cooling ? 'snowflake' : 'radiator'}"></ha-icon>${esc(t.word)}</div></div>`,

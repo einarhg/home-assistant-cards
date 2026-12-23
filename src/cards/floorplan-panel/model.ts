@@ -107,12 +107,9 @@ export class PlanModel {
     return readThermostat(this.hass, room.climate, this.home, pending);
   }
 
-  /** A positive reading is enough for presence. Only unanimous off readings mean clear. */
-  occupancy(room: MapRoom) {
-    if (!room.presence.length) return null;
-    const states = room.presence.map((id) => stateOf(this.hass, id));
-    if (states.includes('on')) return 'occupied';
-    return states.every((s) => s === 'off') ? 'clear' : 'unknown';
+  /** Any of its sensors notices somebody. */
+  isOccupied(room: MapRoom) {
+    return room.presence.some((id) => stateOf(this.hass, id) === 'on');
   }
 
   /** An appliance in a few words. `named`: where its name isn't beside them, as on its room's label. */

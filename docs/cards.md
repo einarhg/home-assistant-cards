@@ -28,25 +28,21 @@ On every card, right-click a control that has a long press to run the same actio
 
 The tabs are in the top bar, or along the bottom edge on phones: Home, Lights, Climate, Media and Chores. A tab shows
 when the home has something for it. Tap **Home** to clear the selection. The open tab is in the address (`#lights`),
-so Back returns to Home. Lights and Climate open on the room picked last.
+so Back returns to Home. Home, Climate and Chores are the plan. Lights and Climate open on the room picked last.
 
 ### Home
 
-The plan opens in Lighting. The layers icon at the bottom left switches to Temperature, Humidity or Occupancy, which
-changes no device. A home with several floors has a button for each beside it. Robots, warnings and rooms switch to the
-right floor by themselves.
+The plan shows the light of the lamps and the sun, and each room's temperature and humidity. A green dot means that a
+sensor notices somebody. A home with several floors has a button for each below the plan. Robots, warnings and rooms
+switch to the right floor by themselves.
 
 With no room selected, the side panel shows media, weather, the robots and the home's buttons (`actions`). A button with
 `confirm` waits for a second tap.
 
 Tap a room for its controls, in any view, including **Vacuum this room** for rooms the robot can clean on their own. The
 first two scenes are there directly. Tap the count for the rest. The power button switches the room's lamps on the plan,
-and each lamp that can be dimmed has its own bar. The climate card opens Heating by room, and its temperature and mode
+and each lamp that can be dimmed has its own bar. The climate card opens the Climate tab, and its temperature and mode
 buttons still work. Below are the room's own devices: locks, doors, curtains, heaters and appliances.
-
-Temperature and Humidity colour the rooms by their readings. Occupancy shows **Occupied** when any sensor detects
-someone and **Clear** when all of them report clear. A room without a sensor shows just its name. **Unknown** means that
-a reading is missing.
 
 Lock a door from its room. To unlock it, tap the lock on the plan or **More** in the room, and use Home Assistant's own
 dialog.
@@ -55,12 +51,16 @@ While a film plays or is paused on the TV, its controls and progress replace the
 Hold the speaker to reach the music. When the film stops, the music comes back. The TV on the plan and the name of the
 films room open the menu for films.
 
-### Lights, Climate and Media
+### Climate
+
+The rooms take the colour of their temperature, or of their humidity. A room without a sensor shows just its name, and
+**Unknown** means that a reading is missing. Tap a room to open it beside the plan: what it is now, its target with
+− and +, its last 24 hours, and the modes of its thermostat. Its name opens the thermostat's details.
+
+### Lights and Media
 
 - **Lights** is `lights-panel-card`. Tap a room to open it beside the list, drag its bar sideways to dim it, tap its
   icon to switch it. The small buttons switch one lamp each. It counts the same lamps as the plan.
-- **Climate** is `heating-history-card`. Select a room to see its hourly averages and set the target. Tap the selected
-  room again for the thermostat's details.
 - **Media** has the music card and the menu for films, which shows the film and its controls while one is on. The music
   card is the player, and with a music library a button for each speaker to move the music there, and the library.
   **Recent** lists playlists and albums: played last, then added last. Tap a cover to play it, its name to see the
@@ -85,7 +85,7 @@ new reading arrives. Any other robot shows its state at its dock.
 ### Phones, folding screens and tablets
 
 - On compact phones, tap a room to set its lights. The plan keeps showing the light, and buttons for the lamps are below
-  it.
+  it. The home's buttons are right under the plan.
 - Unfolded screens (600–939 CSS pixels wide, at least 560 high, at most 1.5 times as tall as wide) keep the lamp buttons
   on the plan. Landscape puts the controls beside it from 750 pixels. Portrait keeps the header visible while the plan
   and the controls scroll together.
@@ -139,8 +139,8 @@ The home's buttons with `room-panel` in `show` are here, and the menu for films 
 
 24 hours of time-weighted hourly readings of every room with a thermostat, and its current target, which is drawn for
 comparison. Rooms with a `valve` also show how far the radiator was open. A room without a sensor of its own shows what
-its thermostat reads now: Home Assistant keeps no history of that. Tap a room to open its thermostat. The history
-refreshes every five minutes.
+its thermostat reads now: Home Assistant keeps no history of that. Tap a room to open it, as in the Home Map's Climate
+tab. The history refreshes every five minutes.
 
 On every card, a thermostat that keeps a range shows both ends. − and + move them together, and the ring moves the end
 nearest to your finger.

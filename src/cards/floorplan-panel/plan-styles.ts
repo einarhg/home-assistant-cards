@@ -19,17 +19,7 @@ export const planCss = [
   :host(.isport) .over>[data-backlight]{margin:0 0 0 min(-28px,${k(-78)})}`,
   '.floor{fill:rgba(255,255,255,.045);stroke:none;cursor:pointer;transition:fill .5s}',
   '.floor.sel{fill:rgba(140,190,255,.14)}',
-  // Fade the alpha with the fill. A separate fill-opacity would jump to 1 on exit.
-  `.plan.sensors .floor{fill:color-mix(in srgb,var(--reading,rgba(255,255,255,.09)) 38%,transparent)}
-  .plan.sensors .floor.sel{fill:color-mix(in srgb,var(--reading,rgba(255,255,255,.09)) 58%,transparent)}
-  .plan.sensors .glow,.plan.sensors .fx{opacity:0;pointer-events:none}
-  .sensors :is(.bulbs,.bulbh,.radglow,.tvl,.vtrail,.vdot,.wxp,.steam,.shower,.spk,.bd){display:none}
-  .sensors .curt{pointer-events:none}
-  .rchip.sm .v{display:none}
-  .sensors .rchip{background:rgba(10,16,36,.78)}
-  .sensors .rchip.sm{opacity:.72}
-  .sensors .rchip .v{font-size:max(13px,${k(18)});font-weight:600;opacity:1;height:auto}
-  @media(prefers-reduced-motion:reduce){.plan :is(.floor,.glow,.fx){transition:none}}`,
+  '.rchip.sm .v{display:none}',
   artworkCss,
   // Walls, windows and doors
   '.tv{stroke:rgba(20,24,40,.9);stroke-width:7;stroke-linecap:round}',
@@ -47,7 +37,7 @@ export const planCss = [
   '.sensed.door-open .leaf{transform:rotate(var(--turn))}',
   '.sensed .swing{opacity:0;transition:opacity .6s}',
   '.sensed.door-open .swing{opacity:1}',
-  `.floors{position:absolute;left:56px;bottom:calc(-1 * var(--tools));width:max-content;margin:0;z-index:3;
+  `.floors{position:absolute;left:0;bottom:calc(-1 * var(--tools));width:max-content;margin:0;z-index:3;
     background:rgba(10,16,36,.72)}
   .floors button{min-height:38px;padding:0 ${u(1.8)};overflow:visible}`,
   // Light glow and the speaker rings

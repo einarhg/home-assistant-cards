@@ -1,5 +1,5 @@
-// The tabs in the top bar; on a narrow phone they are a bar along the bottom edge. Home and Chores are both the map:
-// only the side panel and what a tap on a room does change. The others are screens-part.ts. The open tab is in the
+// The tabs in the top bar; on a narrow phone they are a bar along the bottom edge. Home, Climate and Chores are the map:
+// its colours, the side panel and what a tap on a room does change. The others are screens-part.ts. The open tab is in the
 // address (#chores), so a link or a reload keeps it and Back returns to Home.
 
 import type { HomeMap } from './card.ts';
@@ -17,11 +17,11 @@ const LOOK: Record<Tab, { name: string; icon: string }> = {
 };
 
 /** The tabs this home has something for, or the ones it picked. */
-function tabsOf(home: Home) {
+export function tabsOf(home: Home) {
   const has: Record<Tab, boolean> = {
     home: true,
     lights: home.lit.length > 0 || home.floors.some((floor) => floor.rooms.some((room) => room.lamps.length)),
-    climate: home.rooms.some((room) => room.climate),
+    climate: home.rooms.some((room) => room.climate || room.temperature || room.humidity),
     media: !!mainPlayer(home),
     chores: devicesOf(home, 'vacuum').length > 0,
   };
@@ -62,7 +62,7 @@ export class TabsPart {
   }
 
   get onMap() {
-    return this.tab === 'home' || this.tab === 'chores';
+    return this.tab === 'home' || this.tab === 'climate' || this.tab === 'chores';
   }
 
   /** Shows the tab in the address, unless the address is already another dashboard's. */

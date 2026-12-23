@@ -161,9 +161,9 @@ export default {
     { name: 'films-off', about: 'The menu for films before one starts: level bars, nothing to restore.', tag: 'movie-night-card', home: withFilms, states: at(films()) },
     { name: 'films-break', about: 'The break: the lights follow the player, which waits.', tag: 'movie-night-card', home: withFilms, states: at({ ...films('Intermission · Plex'), ...episode('paused') }) },
 
-    // Heating by room: the Climate tab of the Home Map and a page of its own.
+    // Heating by room.
     { name: 'heating', about: 'Heating by room, the living room open, with a day of history.', tag: 'heating-history-card', home: twoHeated, time: HEATING_TIME, states: at(HEATING_NOW), hass: HEATING_HISTORY },
-    { name: 'heating-humidity', about: 'Humidity, the bathroom open.', tag: 'heating-history-card', home: twoHeated, time: HEATING_TIME, states: at(HEATING_NOW), hass: HEATING_HISTORY, prep: [{ click: '[data-metric="humidity"]' }, { click: '[data-index="1"]' }] },
+    { name: 'heating-humidity', about: 'Humidity, the bathroom open.', tag: 'heating-history-card', home: twoHeated, time: HEATING_TIME, states: at(HEATING_NOW), hass: HEATING_HISTORY, prep: [{ click: '[data-v="humidity"]' }, { click: '[data-v="1"]' }] },
 
     // Room tiles.
     { name: 'rooms-now', about: 'Real states: living room and kitchen on.', tag: 'fancy-rooms-card', states: base },

@@ -1,6 +1,5 @@
 // Selected room controls replace the rail on wide screens and slide up on phones.
 
-import { ThermostatTargets } from '../../devices/climate/thermostat.ts';
 import { openMoreInfo } from '../../core/ha.ts';
 import { dragBrightness } from '../../devices/light/brightness.ts';
 import { lockDoor } from '../../features/actions/actions.ts';
@@ -11,7 +10,6 @@ import type { HomeMap } from './card.ts';
 export class SheetPart {
   card: HomeMap;
   dragging: boolean;
-  targets: ThermostatTargets;
   releaseTimer: ReturnType<typeof setTimeout> | undefined;
   /** The HTML last put in the head and the body. */
   private last = new WeakMap<HTMLElement, string>();
@@ -20,7 +18,6 @@ export class SheetPart {
   constructor(card: HomeMap) {
     this.card = card;
     this.dragging = false; // a brightness bar is being dragged: the card doesn't redraw
-    this.targets = new ThermostatTargets(card);
   }
 
   draw() {
@@ -43,7 +40,7 @@ export class SheetPart {
     const heading = sr.getElementById('sh-head');
     if (heading) this.put(heading, sheetHeadHtml(card.model, room, index, card.side.roomLights(index)));
     const body = sheetBodyHtml(card.model, room, index, {
-      target: room.climate ? this.targets.get(room.climate) : null,
+      target: room.climate ? card.targets.get(room.climate) : null,
       at: (vacuum) => card.roomOf(vacuum)?.id,
     });
     const bodyEl = sr.getElementById('sh-body');
@@ -93,7 +90,7 @@ export class SheetPart {
       return;
     }
     if (act === 'temp' && room && room.climate) {
-      this.targets.step(room.climate, Number(el.dataset.d));
+      card.targets.step(room.climate, Number(el.dataset.d));
       return;
     }
     if (act === 'mode' && room && room.climate) card.call('climate', 'set_hvac_mode', { entity_id: room.climate, hvac_mode: el.getAttribute('data-m') });
