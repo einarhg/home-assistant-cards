@@ -4,11 +4,13 @@
 import { areaOf, attrOf, stateObj, stateOf } from '../../core/ha.ts';
 import { lightMembers } from '../../devices/light/lights.ts';
 import { lampsOnPlan, readHome } from '../../home/home.ts';
-import type { Home } from '../../home/home.ts';
+import type { Device, Home } from '../../home/home.ts';
 import type { Problem } from '../../home/rules.ts';
 import { usedEntities } from '../../home/used.ts';
 import { inventory, roomEntities } from './inventory.ts';
 import type { FoundDevice, SetupHass } from './inventory.ts';
+import { privateModules } from './private.ts';
+import type { PrivateReport } from './private.ts';
 
 export interface SetupReport {
   /** Left to an area in the settings, and the area doesn't have it any more. */
@@ -27,6 +29,9 @@ export interface SetupReport {
   better: FoundDevice[];
   /** Devices with only the basics: a module for the integration would bring the rest. */
   basics: FoundDevice[];
+  /** The home's private modules, and the devices that ask for a module that is nowhere. */
+  own: PrivateReport[];
+  nowhere: Device[];
   /** Devices no card has anything for, with what they are. */
   unsupported: { device: FoundDevice; what: string }[];
   /** Like an appliance, but nothing says which. */
@@ -59,6 +64,9 @@ export function report(hass: SetupHass, settings: unknown, home: Home): SetupRep
   const several = new Set(found.filter(({ id }, i) => found.findIndex((other) => other.id === id) !== i).map(({ id }) => id));
   const inUse = (device: FoundDevice) => (several.has(device.id) && device.entity ? used.has(device.entity) : device.entities.some(({ id }) => used.has(id)));
   const moduleNow = (device: FoundDevice) => home.devices.find((d) => d.entity === device.entity);
+  const { own, nowhere } = privateModules(hass, settings, home);
+  // What the home made for a device knows better than any of the project's.
+  const hasOwn = (device: FoundDevice) => own.some(({ devices }) => devices.some((d) => d === moduleNow(device)));
   const roomOf = (device: FoundDevice) => home.rooms.find(({ area }) => area && area === device.area)?.id;
   const settled = found.filter(inUse);
   return {
@@ -71,9 +79,10 @@ export function report(hass: SetupHass, settings: unknown, home: Home): SetupRep
     addable: found.filter((device) => device.kind && !inUse(device)).map((device) => ({ device, room: roomOf(device) })),
     better: settled.filter((device) => {
       const now = moduleNow(device);
-      return device.module && now && (now as { module?: string }).module !== device.module;
+      return device.module && !hasOwn(device) && now && (now as { module?: string }).module !== device.module;
     }),
-    basics: settled.filter((device) => device.support === 'basics' && ['vacuum', 'appliance'].includes(device.kind ?? '')),
+    basics: settled.filter((device) => device.support === 'basics' && !hasOwn(device) && ['vacuum', 'appliance'].includes(device.kind ?? '')),
+    own, nowhere,
     unsupported: found.flatMap((device) => (device.lacks ? [{ device, what: device.lacks }] : [])),
     unclear: found.filter((device) => device.unclear && !inUse(device)),
     switches: found.flatMap(({ switches = [] }) => switches.filter((id) => !used.has(id))),
@@ -86,6 +95,12 @@ export const settingsFor = ({ kind, entity, module, roles, type }: FoundDevice, 
   kind, ...(type && { type }), ...(room && { room }), entity, ...(module && { module }), ...(Object.keys(roles).length && { entities: roles }),
 });
 
+function privateLine({ id, devices, films, replaces }: PrivateReport) {
+  const users = [...devices.map(({ name }) => name), ...(films ? ['the film menu'] : [])];
+  return `${id}: ${users.length ? `used by ${users.join(', ')}` : 'no device asks for it'}`
+    + (replaces ? '. The cards have this module too. Delete yours when theirs does all you need' : '');
+}
+
 /** The report as short paragraphs, each a heading and its lines. Empty ones are left out. */
 export function reportLines(r: SetupReport): { title: string; lines: string[] }[] {
   return [
@@ -97,6 +112,12 @@ export function reportLines(r: SetupReport): { title: string; lines: string[] }[
     { title: 'Lights and thermostats in no room', lines: r.roomless },
     { title: 'Can do more with a module', lines: r.better.map((d) => `${label(d)}: "module": "${d.module}"`) },
     { title: 'Works with the basics. A module would bring the rest', lines: r.basics.map(label) },
+    {
+      title: 'Private modules that don’t work. Their devices work as without them',
+      lines: r.own.flatMap(({ id, trouble }) => (trouble ? `${id}: ${trouble}` : [])),
+    },
+    { title: 'Private modules', lines: r.own.filter(({ trouble }) => !trouble).map(privateLine) },
+    { title: 'Ask for a module that is nowhere', lines: r.nowhere.map((d) => `${d.name}: "${(d as { module?: string }).module}"`) },
     { title: 'Could be added', lines: r.addable.map(({ device, room }) => `${label(device)}: ${JSON.stringify(settingsFor(device, room))}`) },
     { title: 'A washer, dryer or dishwasher?', lines: r.unclear.map(label) },
     { title: 'No card for these yet. Offer to build one', lines: r.unsupported.map(({ device, what }) => `${label(device)}: ${what}`) },

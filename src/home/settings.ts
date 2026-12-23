@@ -2,7 +2,7 @@
 // (store.ts), and homes for tests are folders in config/. docs/settings.md is made from this file.
 
 import {
-  about, areaId, box, byName, colour, drawing, entity, flag, formerly, icon, id, line, list, matrix, maybe, number, object, oneOf, page, percent,
+  about, areaId, box, byName, code, colour, drawing, entity, flag, formerly, icon, id, line, list, matrix, maybe, number, object, oneOf, page, percent,
   point, positive, text, variants,
 } from './rules.ts';
 import type { Of, Rule } from './rules.ts';
@@ -196,14 +196,6 @@ export type Tab = typeof TABS[number];
 export const SECTIONS = ['actions', 'climate', 'rooms', 'laundry', 'security', 'history', 'vacuum', 'music', 'weather', 'health'] as const;
 export type Section = typeof SECTIONS[number];
 
-const moduleFile: Rule<string> = {
-  schema: { type: 'string', pattern: '^/local/' },
-  check(value, path, problems) {
-    const local = typeof value === 'string' && /^\/local\/[\w./-]+\.js(?:\?[\w=.-]*)?$/.test(value) && !value.includes('..');
-    if (!local) problems.push({ path, message: 'expected a file of this Home Assistant like /local/home-cards-modules/my-robot.js' });
-  },
-};
-
 export const settings = object({
   version: oneOf(2),
   home: maybe(object({
@@ -234,7 +226,8 @@ export const settings = object({
   })))),
   plan: maybe(plan),
   films: maybe(films),
-  modules: maybe(about('Addresses of your own device modules, such as /local/home-cards-modules/my-robot.js', list(moduleFile))),
+  modules: maybe(about('Private device modules: their code, by the ID that a device has as its `module`. docs/devices.md says when and how',
+    byName(code))),
 });
 
 export type Settings = Of<typeof settings>;

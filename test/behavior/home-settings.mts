@@ -36,6 +36,52 @@ export const homeSettings: Behavior[] = [
     },
   },
   {
+    name: 'a device module is added in a box of its own, one that doesn’t run can’t be saved, and an empty box deletes it', scenario: 'fine',
+    async check(page) {
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        const { callWS } = card.hass;
+        card.hass.callWS = (message) => {
+          if (message.type === 'lovelace/config/save') window.settings = (message as unknown as { config: { home_cards: unknown } }).config.home_cards;
+          if (message.type === 'lovelace/config') return Promise.resolve({ home_cards: window.settings });
+          return message.type === 'lovelace/dashboards/list' ? Promise.resolve([{ url_path: 'home-cards' }]) : callWS(message);
+        };
+      });
+      const modules = () => page.evaluate(() => (window.settings as { modules?: Record<string, string> }).modules);
+      const code = page.locator('textarea[data-module]');
+      const toast = page.locator('.toast.on');
+      const save = async (says: RegExp) => {
+        await page.locator('[data-a=save]').click();
+        await toast.filter({ hasText: says }).waitFor({ timeout: 2000 });
+      };
+      await page.locator('[data-a=edit]').click();
+      await page.locator('.new input').fill('My robot');
+      await page.locator('[data-a=module]').click();
+      assert.match(await toast.textContent() ?? '', /small letters/);
+      assert.equal(await code.count(), 0);
+      await page.locator('.new input').fill('my-robot');
+      await page.locator('[data-a=module]').click();
+      await page.locator('summary', { hasText: 'my-robot' }).click();
+      assert.equal(await page.locator('.check').textContent(), 'No mistakes', 'what a new one starts as');
+      await code.fill('const a = 1;');
+      assert.match(await page.locator('.check').textContent() ?? '', /modules\.my-robot expected the code of a device module/);
+      await code.fill('export default () => ({');
+      await save(/Not saved: the module my-robot doesn’t run/);
+      assert.equal(await modules(), undefined);
+      await code.fill('export default () => ({});');
+      await save(/Saved/);
+      assert.deepEqual(await modules(), { 'my-robot': 'export default () => ({});' });
+      await page.locator('summary', { hasText: 'Private modules' }).click();
+      assert.ok(await page.getByText('my-robot: no device asks for it').isVisible());
+      await page.locator('[data-a=edit]').click();
+      assert.doesNotMatch(await page.locator('textarea').first().inputValue(), /my-robot/);
+      await page.locator('summary', { hasText: 'my-robot' }).click();
+      await code.fill('');
+      await save(/Saved/);
+      assert.equal(await modules(), undefined);
+    },
+  },
+  {
     name: 'settings that somebody else changed meanwhile are not replaced, and the editor keeps what was typed', scenario: 'fine',
     async check(page) {
       await page.locator('[data-a=edit]').click();

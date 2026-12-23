@@ -24,7 +24,8 @@ Before writing anything, ask these in order. The first yes decides.
 2. **Is it how one brand or integration behaves?** Status words, program codes, units, odd attributes. Then it belongs
    in that brand's *device module*.
 3. **Is it only true in this home?** Rooms, names, entity IDs, positions, levels, which buttons there are. Then it is a
-   *setting* of that home. Never in code, comments, tests or docs.
+   *setting* of that home. Never in code, comments, tests or docs. If only code can say it, it is a [private
+   module](docs/devices.md#private-or-a-pull-request), which is in the settings too.
 
 Most requests are a mix. Take them apart:
 
@@ -49,6 +50,9 @@ Most requests are a mix. Take them apart:
 When a home has a device or brand without support, say so and offer to build a module, without being asked. Say what
 works now, what is missing and what you would build. [docs/devices.md](docs/devices.md) has the steps and an example.
 Don't work around it in a card or the settings, and don't leave the device out silently.
+
+Decide with the owner whether it is [private or a pull request](docs/devices.md#private-or-a-pull-request). A private one
+lives in the home's settings, never in this repository. Nothing about a home becomes public without its owner's yes.
 
 ## 3. Keep the structure
 
@@ -104,8 +108,9 @@ The repository is public.
 
 ## 6. Commit, deploy, and touch Home Assistant
 
-- Work in this clone, on `main` unless told otherwise. Commit and push to GitHub. End commit messages with the
-  `Co-Authored-By` line your tool asks for. Other sessions may be working in the same clone, so add only your own files.
+- Work in this clone, on `main` unless told otherwise. Commit and push to GitHub. Without the right to push there,
+  make [a pull request](docs/devices.md#making-a-pull-request). End commit messages with the `Co-Authored-By` line your
+  tool asks for. Other sessions may be working in the same clone, so add only your own files.
 - Never edit the deployed `www/cards` folder. Deploy with `npm run deploy`, which needs the `HA_TOKEN` user environment
   variable. Nothing deploys on push. Without the token: copy `dist/home-cards.js` there, and change the resource's
   address to the one in `dist/versions.json` through Home Assistant's API, for example with ha-mcp.

@@ -73,7 +73,7 @@ Ask everything together, each with a suggestion, so the person can answer "fine"
 | 15 | Should lights change for films? Which ones, how bright, and in the break? | No | `films`, [two blueprints](../home-assistant/README.md) |
 | | **Permission** | | |
 | 16 | May I make helpers, scripts, automations and dashboards? | After you have seen the list | – |
-| 17 | These devices have no module: write one now, later, or keep the basics? May it go into the public project? | Basics now | – |
+| 17 | These devices have no module: write one now, later, or keep the basics? [Private, or a pull request](devices.md#private-or-a-pull-request) so other homes get it? | Basics now | `modules` |
 
 Unlocking a door isn't a question: no card does it with a tap. The cards open Home Assistant's own dialog.
 

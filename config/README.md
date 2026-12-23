@@ -39,12 +39,13 @@ Both say what differs, and keep the settings they replace in `config/local/backu
 | Folder | Home |
 |---|---|
 | [example](example/) | A flat with a device of every kind, each with its module. Most tests use it |
-| [townhouse](townhouse/) | Two floors, areas from Home Assistant, two of most things, no modules. In the tests it has °F and a 12-hour clock |
+| [townhouse](townhouse/) | Two floors, areas from Home Assistant, two of most things, one [private module](../docs/devices.md#writing-a-private-module). In the tests it has °F and a 12-hour clock |
 | [studio](studio/) | One room and no devices: proof that everything else is optional |
 | `local` | Your own home. Git ignores it |
 
 A folder has `settings.json`. Drawings are files beside it, `<floor>.svg` and `films.svg`, and become `artwork` in the
-settings. `config/local/` can also hold [`deploy.json`](../docs/development.md#access-to-home-assistant), pictures of
-the home for the floor plan, and [your own modules](../docs/devices.md#a-module-of-your-own).
+settings. So are [private modules](../docs/devices.md#writing-a-private-module): `modules/<id>.js` becomes `modules`.
+`config/local/` can also hold [`deploy.json`](../docs/development.md#access-to-home-assistant) and pictures of the home for
+the floor plan.
 
 The tools use `config/local/` when it is there, else the example. `CARDS_HOME=townhouse` picks another folder.

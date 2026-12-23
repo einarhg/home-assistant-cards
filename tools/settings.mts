@@ -8,6 +8,7 @@
 //
 // Small changes are easier directly in Home Assistant: in the dashboard /home-cards, or through ha-mcp (docs/settings.md).
 
+import { transform } from 'esbuild';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { folderOf, hasHome, readSettings, sayProblems, selected, writeSettings } from '../config/load.mts';
@@ -46,9 +47,17 @@ function keep(settings: unknown, where: 'home-assistant' | 'local') {
   console.log(`the ones before are in config/local/backups/${file}`);
 }
 
-function check(settings: unknown, around?: Surroundings) {
+/** Slips in the code of the home's private modules, with their line. It isn't run here: `npm test` does that. */
+async function slips(settings: unknown) {
+  const modules = isRecord(settings) && isRecord(settings.modules) ? Object.entries(settings.modules) : [];
+  const found = await Promise.all(modules.map(([id, code]) => transform(String(code), { loader: 'js', logLevel: 'silent' }).then(() => [], (error: { errors?: { text: string; location: { line: number } | null }[] }) =>
+    (error.errors ?? []).map(({ text, location }) => ({ path: `modules/${id}.js${location ? `, line ${location.line}` : ''}`, message: text })))));
+  return found.flat();
+}
+
+async function check(settings: unknown, around?: Surroundings) {
   const { home, problems, missing } = readHome(settings, around);
-  const wrong = [...problems, ...missing];
+  const wrong = [...problems, ...missing, ...await slips(settings)];
   if (!home || wrong.length) throw new Error(`the settings have ${wrong.length} mistake${wrong.length === 1 ? '' : 's'}:\n${sayProblems(wrong)}`);
   return home;
 }
@@ -56,7 +65,7 @@ function check(settings: unknown, around?: Surroundings) {
 async function main() {
   const [command, folder = selected] = process.argv.slice(2);
   if (command === 'check') {
-    const home = check(readSettings(folder));
+    const home = await check(readSettings(folder));
     console.log(`${folder}: ${home.rooms.length} rooms, ${home.devices.length} devices, ${home.floors.length} floor${home.floors.length === 1 ? '' : 's'}, no mistakes`);
     return;
   }
@@ -77,7 +86,7 @@ async function main() {
       return console.log('config/local is what Home Assistant has');
     }
     if (mine === undefined) throw new Error('there is no config/local/settings.json');
-    check(mine, await surroundings(ha));
+    await check(mine, await surroundings(ha));
     if (!changed.length) return console.log('Home Assistant has these settings already');
     say();
     if (live !== undefined) keep(live, 'home-assistant');

@@ -3,6 +3,7 @@
 import type { HassStates } from '../../core/ha.ts';
 import type { Device } from '../../home/home.ts';
 import type { Call, Described } from '../facts.ts';
+import type { MakeModule } from '../registry.ts';
 
 export type Appliance = Device<'appliance'>;
 export type Hass = HassStates | undefined;
@@ -57,3 +58,5 @@ export interface ApplianceModule extends Described {
   /** Short facts about the next job, such as temperature and spin. */
   facts(hass: Hass, appliance: Appliance): string[];
 }
+/** The code of a private module (docs/devices.md) exports this. */
+export type PrivateApplianceModule = MakeModule<ApplianceModule>;

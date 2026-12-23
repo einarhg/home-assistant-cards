@@ -16,6 +16,8 @@
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>39°</div>
 <div class="chip live" data-act="more" data-ent="sensor.dishwasher_status" style="cursor:pointer">
 <ha-icon icon="mdi:dishwasher"></ha-icon>Washing up · 48 min left</div>
+<div class="chip" data-act="more" data-ent="sensor.dryer_plug_power" style="cursor:pointer">
+<ha-icon icon="mdi:tumble-dryer"></ha-icon>Dryer on</div>
 <div class="chip warn">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon>Smoke detector offline</div></div></div>
 <div class="card therm">
@@ -85,18 +87,20 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.dishwasher_status "Washing up · 48 min left"
-  tap 1: more-info sensor.dishwasher_status; html 40d13894
-[1] drag data-e=climate.upstairs ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.upstairs","temperature":77}; html ea22a00c
-[2] data-act=more data-ent=climate.upstairs ""
-  tap 1: more-info climate.upstairs; html 40d13894
-[3] data-act=cleanup data-id=robot-up "Stop & go homeCleaning"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.upstairs"}; button text "Stop & go homeHeading home…"; html 0ad1fdfc
-[4] data-act=action data-id=script.garage_door "Garage door"
-  tap 1: button text "Tap again"; html b6df4586
-[5] data-act=action data-id=scene.away "Everybody out"
-  tap 1: call scene.turn_on {"entity_id":"scene.away"}; toast "Everybody out"; html 39609294
-[6] data-act=action data-id=lights-off "All off"
-  tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf","light.living_room_ceiling","light.kids_room"]}; toast "All lights off"; html b65ed2b4
-[7] data-act=nav data-path=music "Morning SongThe Examples"
-  tap 1: navigate /harness.html/music; html 40d13894
+  tap 1: more-info sensor.dishwasher_status; html 98d77e02
+[1] data-act=more data-ent=sensor.dryer_plug_power "Dryer on"
+  tap 1: more-info sensor.dryer_plug_power; html 98d77e02
+[2] drag data-e=climate.upstairs ""
+  tap 1: call climate.set_temperature {"entity_id":"climate.upstairs","temperature":77}; html 74957b72
+[3] data-act=more data-ent=climate.upstairs ""
+  tap 1: more-info climate.upstairs; html 98d77e02
+[4] data-act=cleanup data-id=robot-up "Stop & go homeCleaning"
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.upstairs"}; button text "Stop & go homeHeading home…"; html b29acd8e
+[5] data-act=action data-id=script.garage_door "Garage door"
+  tap 1: button text "Tap again"; html 05eccc74
+[6] data-act=action data-id=scene.away "Everybody out"
+  tap 1: call scene.turn_on {"entity_id":"scene.away"}; toast "Everybody out"; html 03ddd57e
+[7] data-act=action data-id=lights-off "All off"
+  tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf","light.living_room_ceiling","light.kids_room"]}; toast "All lights off"; html 74331882
+[8] data-act=nav data-path=music "Morning SongThe Examples"
+  tap 1: navigate /harness.html/music; html 98d77e02

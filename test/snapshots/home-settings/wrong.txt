@@ -23,4 +23,4 @@
 [0] data-a=copy "Copy"
   tap 1: toast "Copied"
 [1] data-a=edit "Edit"
-  tap 1: button text "Copy"; button class "null"
+  tap 1: button text "Cancel"; button class "null"

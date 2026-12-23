@@ -75,6 +75,16 @@ export const drawing: Rule<string> = {
     if (found) problems.push({ path, message: `a drawing may not run code or load anything: ${found}` });
   },
 };
+/** The code of a device module. It gets all it needs from the cards, so it loads nothing. Whether it works shows when it runs. */
+export const code: Rule<string> = {
+  schema: { type: 'string', minLength: 1, contentMediaType: 'text/javascript' },
+  check(value, path, problems) {
+    const say = (message: string) => problems.push({ path, message });
+    const bare = typeof value === 'string' ? value.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '') : '';
+    if (!/\bexport\s+default\b/.test(bare)) say(`expected the code of a device module, with \`export default\`, got ${shown(value)}`);
+    else if (/^\s*import\b|\bimport\s*\(/m.test(bare)) say('a device module can\'t import anything: it is given `base` and helpers');
+  },
+};
 /** Home Assistant makes these. They may start with a digit: "2nd_floor", or random letters and digits in an old home. */
 export const areaId = written('the ID of an area in Home Assistant', /^[a-z0-9][a-z0-9_-]*$/);
 /** A page of this Home Assistant, never another site. */

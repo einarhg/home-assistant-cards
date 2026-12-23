@@ -1,12 +1,77 @@
-// Finds the module a device asks for in its settings: the home's own first, then the project's, else the general one.
+// Finds the module a device asks for in its settings: a private one of the home first, then the project's, else the general one.
+// A private module only says what it does differently. One that fails is put aside, and the device works as without it.
 
-import { ownModules } from '../home/modules.ts';
+import { attrOf, isMissing, numberOf, stateObj, stateOf } from '../core/ha.ts';
+import { clamp } from '../core/num.ts';
+import { cap, humanize } from '../core/text.ts';
+import { giveUp, privateModule } from '../home/modules.ts';
+import type { PrivateModule } from '../home/modules.ts';
+import { isRecord } from '../home/rules.ts';
 
-export function moduleFinder<M extends { id: string }>(kind: string, modules: readonly M[], general: M) {
-  return (id: string | undefined): M => {
+/** What a private module is given. Homes rely on these names: add to them, but never rename, change or remove one. */
+export const HELPERS = { attrOf, cap, clamp, humanize, isMissing, numberOf, stateObj, stateOf };
+
+/** `base`: the project's module with the same ID, else the general one. Players have no general one. */
+export type Given<M> = typeof HELPERS & { base: M };
+/** What the code of a private module exports. */
+export type MakeModule<M> = (given: Given<M>) => Partial<M>;
+
+type Answers = Record<string, unknown>;
+const formOf = (value: unknown) => (Array.isArray(value) ? 'a list' : value === null || value === undefined ? 'nothing' : typeof value);
+
+/** What is wrong with an answer, going by what the base says to the same question. These may always say nothing: a call, a track. */
+function wrongWith(name: string, answer: unknown, like: unknown) {
+  if (['call', 'track'].includes(name) && [answer, like].some((value) => formOf(value) === 'nothing')) return undefined;
+  if (formOf(answer) !== formOf(like)) return `${name}() gives ${formOf(answer)}, expected ${formOf(like)}`;
+  if (name !== 'read' || !isRecord(answer) || !isRecord(like)) return undefined;
+  const field = Object.keys(like).find((key) => like[key] !== undefined && answer[key] === undefined);
+  return field && `read() leaves out "${field}"`;
+}
+
+/** The home's private module, on top of its base. When it fails, the base answers, and from then on it is no longer used. */
+function build<M extends object>(own: PrivateModule, base: M | undefined): M {
+  const made = own.make!({ ...HELPERS, base });
+  if (!isRecord(made)) throw new Error(`it gives ${formOf(made)}, expected a module`);
+  const answers: Answers = { ...base, ...made, id: own.id };
+  for (const [name, answer] of Object.entries(made)) {
+    if (typeof answer !== 'function') continue;
+    const general = (base as Answers | undefined)?.[name];
+    answers[name] = (...args: unknown[]) => {
+      const usual = (given = args) => (typeof general === 'function' ? general(...given) as unknown : undefined);
+      try {
+        const said: unknown = answer.apply(made, args);
+        // An answer that Home Assistant still has to give. Asking the base too would ask it twice.
+        if (said instanceof Promise) return said;
+        // A device that isn't there: what a state always has, whatever this one says now.
+        const wrong = typeof general === 'function' && wrongWith(name, said, usual(name === 'read' ? [undefined, ...args.slice(1)] : args));
+        if (wrong) throw new Error(wrong);
+        return said;
+      } catch (error) {
+        giveUp(own, error);
+        if (typeof general !== 'function') throw error;
+        return usual();
+      }
+    };
+  }
+  return answers as M;
+}
+
+export function moduleFinder<M extends { id: string }, G extends M | undefined>(kind: string, modules: readonly M[], general: G) {
+  const built = new WeakMap<PrivateModule, M>();
+  return (id: string | undefined): M | G => {
     if (!id) return general;
-    const found = (ownModules(kind) as unknown as M[]).find((module) => module.id === id) ?? modules.find((module) => module.id === id);
-    if (!found) console.warn(`There is no ${kind} module "${id}": using the basics`);
-    return found ?? general;
+    const base = modules.find((module) => module.id === id) ?? general;
+    const own = privateModule(id);
+    if (own && !own.trouble) {
+      try {
+        const module = built.get(own) ?? build<M>(own, base);
+        built.set(own, module);
+        return module;
+      } catch (error) {
+        giveUp(own, error);
+      }
+    }
+    if (!own && base === general) console.warn(`There is no ${kind} module "${id}": using the basics`);
+    return base;
   };
 }

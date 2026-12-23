@@ -1,9 +1,8 @@
 // Puts the cards into Home Assistant:
 //   1. checks that what goes out is main as it is on GitHub: no uncommitted changes to the source, and no commit more or
 //      less than origin/main (git fetch first); then builds and runs every test,
-//   2. copies home-cards.js and your own device modules into www/cards, and checks that they are served,
-//   3. points the dashboard resource at the new ?v= address, or adds it the first time,
-//   4. does the same for your own modules in the home's settings.
+//   2. copies home-cards.js into www/cards, and checks that it is served,
+//   3. points the dashboard resource at the new ?v= address, or adds it the first time.
 //
 //   npm run deploy                     deploy
 //   npm run deploy -- --dry-run        say what would change, change nothing (git problems are only warnings)
@@ -19,7 +18,7 @@ import { isRecord } from '../src/home/rules.ts';
 import type { Connection } from './connection.mts';
 import { publishFiles } from './files.mts';
 import type { File } from './files.mts';
-import { readSettings, saveSettings } from '../src/home/store.ts';
+import { readSettings } from '../src/home/store.ts';
 import { open, target } from './target.mts';
 
 const git = (...a: string[]) => execFileSync('git', a, { encoding: 'utf8' }).replace(/\s+$/, ''); // keep leading spaces: git status puts the state there
@@ -74,13 +73,6 @@ export function planResource(url: string, resources: Resource[]) {
   return !ours ? { do: 'create' as const } : ours.url === url ? { do: 'nothing' as const } : { do: 'update' as const, ours };
 }
 
-/** The home's list of own modules with the addresses of this build. Other addresses in it stay. */
-export function withVersions(modules: readonly string[], built: readonly File[]) {
-  const ours = new Map(built.filter(({ file }) => file.startsWith('modules/')).map(({ url }) => [bare(url), url]));
-  const kept = modules.map((address) => ours.get(bare(address)) ?? address);
-  return [...kept, ...[...ours].filter(([address]) => !modules.some((m) => bare(m) === address)).map(([, url]) => url)];
-}
-
 async function register(ha: Connection, files: File[], dryRun: boolean) {
   const { url } = files.find(({ file }) => file === 'home-cards.js')!;
   const resources = await ha.send({ type: 'lovelace/resources' });
@@ -90,13 +82,7 @@ async function register(ha: Connection, files: File[], dryRun: boolean) {
   if (!dryRun && plan.do === 'create') await ha.send({ type: 'lovelace/resources/create', res_type: 'module', url });
   if (!dryRun && plan.do === 'update') await ha.send({ type: 'lovelace/resources/update', resource_id: plan.ours.id, res_type: 'module', url });
 
-  const settings = await readSettings(ha.send);
-  if (!isRecord(settings)) return console.log('settings  none yet: npm run settings -- push');
-  const before = Array.isArray(settings.modules) ? settings.modules.map(String) : [];
-  const after = withVersions(before, files);
-  if (after.join() === before.join()) return;
-  console.log(`settings  modules: ${after.join(', ')}`);
-  if (!dryRun) await saveSettings(ha.send, { ...settings, modules: after }, { settings });
+  if (await readSettings(ha.send) === undefined) console.log('settings  none yet: npm run settings -- push');
 }
 
 async function main() {

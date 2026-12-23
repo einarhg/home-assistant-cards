@@ -16,7 +16,7 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 | `chart` | list of fields below | The lines in Overview's temperature chart. Every room with a sensor unless set |
 | `plan` | fields below |  |
 | `films` | fields below |  |
-| `modules` | list of file, like `/local/…/robot.js` | Addresses of your own device modules, such as /local/home-cards-modules/my-robot.js |
+| `modules` | by name: text | Private device modules: their code, by the ID that a device has as its `module`. docs/devices.md says when and how |
 
 ## `home`
 

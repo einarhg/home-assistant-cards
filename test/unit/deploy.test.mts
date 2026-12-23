@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { connect } from '../../tools/connection.mts';
 import { publishFiles } from '../../tools/files.mts';
-import { gitProblems, planResource, withVersions } from '../../tools/deploy.mts';
+import { gitProblems, planResource } from '../../tools/deploy.mts';
 import { differences } from '../../tools/settings.mts';
 
 test('deployment repairs partial files, checks what is served and retries safely', async (t) => {
@@ -37,11 +37,6 @@ test('the resource is added once, then updated, and never a second time from ano
   assert.equal(planResource(url, [resource('/local/cards/home-cards.js?v=1')]).do, 'update');
   assert.equal(planResource(url, [resource(url)]).do, 'nothing');
   assert.throws(() => planResource(url, [resource('/hacsfiles/home-assistant-cards/home-cards.js')]), /already loads the cards/);
-});
-
-test('own modules get their new address in the settings, and other addresses stay', () => {
-  const built = [{ file: 'home-cards.js', path: '', url: '/local/cards/home-cards.js?v=9' }, { file: 'modules/a.js', path: '', url: '/local/cards/modules/a.js?v=9' }, { file: 'modules/b.js', path: '', url: '/local/cards/modules/b.js?v=9' }];
-  assert.deepEqual(withVersions(['/local/cards/modules/a.js?v=1', '/local/mine.js'], built), ['/local/cards/modules/a.js?v=9', '/local/mine.js', '/local/cards/modules/b.js?v=9']);
 });
 
 test('settings are compared by place', () => {

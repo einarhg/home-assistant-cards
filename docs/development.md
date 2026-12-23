@@ -6,7 +6,7 @@ The rules for changes are in [AGENTS.md](../AGENTS.md). How the code is organise
 | Command | What it does |
 |---|---|
 | `npm test` | Everything below under [Tests](#tests) |
-| `npm run build` | Makes `dist/home-cards.js`, and `dist/modules/` from [your own modules](devices.md#a-module-of-your-own) |
+| `npm run build` | Makes `dist/home-cards.js` |
 | `npm run settings -- check`, `pull`, `push` | [The home's settings](../config/README.md#changing-it) |
 | `npm run report` | How the settings fit Home Assistant, and which devices could do more. `-- --draft` makes first settings |
 | `npm run plan` | Checks the floor plan, says how big each room is, and draws it. [More](floor-plan.md) |
@@ -25,7 +25,7 @@ Run `npm test` before pushing. What doesn't depend on each other runs side by si
 - every scenario's HTML and what each tap does, compared with the snapshots (`node test/run.mts overview-panel` for one
   card),
 - the behaviour checks (`npm run test:behavior`),
-- every card with each home in `config/`, your own included: with its states, with nothing in Home Assistant, and after
+- every card with each home in `config/`, your own and its private modules included: with its states, with nothing in Home Assistant, and after
   the settings changed from another home (`node test/homes.mts studio`).
 
 [Fixtures](../test/fixtures/) define scenarios: a home, its states, and what to tap first. Most start from
@@ -54,12 +54,12 @@ through the Samba app. `HA_WWW` wins over it.
 
 Deploying is always done by hand. Nothing goes out on a push.
 
-`npm run deploy` checks Git, runs all tests, copies the files into `www/cards`, checks that they are served, and gives
-the dashboard resource their new address. The first time it adds the resource. `-- --dry-run` only says what would
+`npm run deploy` checks Git, runs all tests, copies the file into `www/cards`, checks that it is served, and gives the
+dashboard resource its new address. The first time it adds the resource. `-- --dry-run` only says what would
 change. It refuses anything but GitHub's `main`: commit and push first. `-- --force` skips only that check.
 
-Settings aren't part of it, apart from the addresses of your own modules. They go with
-[`npm run settings -- push`](../config/README.md#changing-it).
+Settings aren't part of it, and neither are [private modules](devices.md#writing-a-private-module), which are in them. They
+go with [`npm run settings -- push`](../config/README.md#changing-it).
 
 - If Home Assistant had no `www` folder, make it, restart Home Assistant once, and deploy again.
 - Keep `www/cards` for this project alone, and never edit files there.

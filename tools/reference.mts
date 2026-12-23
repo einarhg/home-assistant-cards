@@ -17,7 +17,7 @@ type Schema = Record<string, unknown>;
 export const schema = () => JSON.stringify({ $schema: 'https://json-schema.org/draft/2020-12/schema', title: 'Settings of the Home Assistant cards', ...settings.schema }, null, 2) + '\n';
 
 const NAMES: [pattern: RegExp, name: string][] = [
-  [/^\^\(\?:([a-z_|]+)\)\\\./, ''], [/^\^\(\?:\[a-z_\]\+\)/, 'any entity'], [/mdi|\[a-z\]\+:/, 'icon, like `mdi:sofa`'], [/#\[0-9/, 'colour, like `#fb923c`'], [/\/local\//, 'file, like `/local/…/robot.js`'], [/\(\?!\/\)/, 'page, like `/home-map/home`'], [/a-z0-9_-/, 'ID'],
+  [/^\^\(\?:([a-z_|]+)\)\\\./, ''], [/^\^\(\?:\[a-z_\]\+\)/, 'any entity'], [/mdi|\[a-z\]\+:/, 'icon, like `mdi:sofa`'], [/#\[0-9/, 'colour, like `#fb923c`'], [/\(\?!\/\)/, 'page, like `/home-map/home`'], [/a-z0-9_-/, 'ID'],
 ];
 /** What a value is, in a few words. */
 function kindOf(s: Schema): string {

@@ -16,4 +16,4 @@
 
 ## Buttons
 [0] data-a=draft "Make a first version"
-  tap 1: button text "Cancel"; button class "null"
+  tap 1: button text "Add a module"; button class "null"

@@ -4,7 +4,7 @@
 
 import type { HassConnection } from '../core/ha.ts';
 import type { UnitSource } from '../core/units.ts';
-import { loadModules } from './modules.ts';
+import { loadModules, onFailure, useModules } from './modules.ts';
 import { readHome } from './home.ts';
 import type { Home, Surroundings } from './home.ts';
 import { isRecord } from './rules.ts';
@@ -168,11 +168,17 @@ export class HomeStore {
     }
     const { home, problems } = readHome(settings, surroundings);
     if (!home) return this.tell(this.home, { kind: 'wrong', problems });
-    await loadModules(isRecord(settings) && Array.isArray(settings.modules) ? settings.modules : []);
+    const modules = await loadModules(isRecord(settings) ? settings.modules : undefined);
     if (turn !== this.turn) return;
+    useModules(modules);
     this.shown = kept;
     this.tell(home, { kind: 'none' });
     this.keep(kept);
+  }
+
+  /** Starts every card over, although the settings are the same. */
+  again() {
+    if (this.home) this.tell({ ...this.home }, this.trouble);
   }
 
   private tell(home: Home | undefined, trouble: Trouble) {
@@ -191,7 +197,7 @@ export class HomeStore {
       const text = localStorage.getItem(KEPT);
       const [settings, surroundings] = text ? JSON.parse(text) as [Record<string, unknown>, Surroundings] : [undefined, {}];
       // Own modules have to load first: then wait for Home Assistant like any other time.
-      if (!settings || Array.isArray(settings.modules) && settings.modules.length) return;
+      if (!settings || isRecord(settings.modules) && Object.keys(settings.modules).length) return;
       const { home } = readHome(settings, surroundings);
       if (!home) return;
       this.shown = text!;
@@ -203,3 +209,4 @@ export class HomeStore {
 
 /** One for the whole page: the cards share this file. */
 export const homeStore = new HomeStore();
+onFailure(() => homeStore.again());

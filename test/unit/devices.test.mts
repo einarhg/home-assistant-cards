@@ -1,9 +1,6 @@
 // The device modules: every brand answers the same questions, and what a robot or appliance says reads the same everywhere.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
-import { folderOf } from '../../config/load.mts';
 import type { HassState } from '../../src/core/ha.ts';
 import { applianceModules, noteOf, readAppliance, statusWord, timeLeft } from '../../src/devices/appliance/index.ts';
 import { general as anyAppliance } from '../../src/devices/appliance/general.ts';
@@ -16,7 +13,6 @@ import { cleanedWords, moduleOf, readVacuum, vacuumModules } from '../../src/dev
 import type { Vacuum, VacuumCommand } from '../../src/devices/vacuum/index.ts';
 import { general as anyVacuum } from '../../src/devices/vacuum/general.ts';
 import { readPlace, xiaomiMiot } from '../../src/devices/vacuum/xiaomi-miot.ts';
-import { loadModules } from '../../src/home/modules.ts';
 import { device, exampleHome } from '../example.mts';
 
 const home = exampleHome();
@@ -89,17 +85,8 @@ test('any robot works through Home Assistant’s own actions, and gets no button
   assert.deepEqual(anyVacuum.call(simple, plain, { do: 'start' }), ['vacuum', 'start', { entity_id: 'vacuum.any' }]);
 });
 
-/** Modules of your own home, which git doesn't know. */
-async function ownModules() {
-  const folder = folderOf('local') + 'modules/';
-  const files = existsSync(folder) ? readdirSync(folder).filter((file) => file.endsWith('.ts')) : [];
-  const found = await Promise.all(files.map(async (file) => (await import(pathToFileURL(folder + file).href)).default));
-  return found.flat() as (typeof vacuumModules[number] | typeof applianceModules[number])[];
-}
-
-test('every module answers for a device that has nothing but its main entity', async () => {
-  const own = await ownModules();
-  for (const module of [...vacuumModules, ...own.filter((m) => m.kind === 'vacuum')]) {
+test('every module answers for a device that has nothing but its main entity', () => {
+  for (const module of vacuumModules) {
     const alone = { ...plain, module: module.id };
     assert.equal(module.read(undefined, alone).offline, true, module.id);
     for (const list of [module.choices, module.switches, module.jobs, module.dockJobs, module.parts]) assert.ok(Array.isArray(list(undefined, alone)));
@@ -107,7 +94,7 @@ test('every module answers for a device that has nothing but its main entity', a
     assert.equal(module.track(alone), undefined);
     assert.deepEqual(module.watches(alone), ['vacuum.any']);
   }
-  for (const module of [...applianceModules, ...own.filter((m) => m.kind === 'appliance')]) {
+  for (const module of applianceModules) {
     const alone: Appliance = { id: 'any', kind: 'appliance', type: 'dryer', name: 'Dryer', entity: 'sensor.any', module: module.id };
     assert.equal(module.read(undefined, alone).offline, true, module.id);
     assert.equal(module.call(undefined, alone, { do: 'start' }), undefined);
@@ -181,17 +168,6 @@ test('a device finds its module, and the module its entities', () => {
   assert.equal(bestFit(vacuumModules, facts('hue', 'light.a')), undefined);
   assert.equal(bestFit(applianceModules, facts('homeconnect_direct', 'sensor.w_operation_state'))?.id, 'home-connect');
   assert.equal(bestFit(applianceModules, facts('home_connect', 'sensor.w_operation_state'))?.id, 'home-connect-cloud');
-});
-
-test('a home’s own module is used by its ID and wins over the project’s, and a broken file changes nothing', async (t) => {
-  const errors = t.mock.method(console, 'error', () => {});
-  const own = { ...anyVacuum, id: 'attic-robot', read: () => ({ ...anyVacuum.read(undefined, plain), text: 'Up here' }) };
-  const files: Record<string, unknown> = { '/local/own.js': { default: [own, { ...own, id: 'xiaomi-miot' }] }, '/local/empty.js': {} };
-  const load = async (address: string) => files[address] ?? Promise.reject(new Error('404'));
-  await loadModules(['/local/own.js', '/local/empty.js', '/local/gone.js'], load);
-  assert.equal(readVacuum(undefined, { ...plain, module: 'attic-robot' }).text, 'Up here');
-  assert.equal(readVacuum(undefined, robot).text, 'Up here');
-  assert.deepEqual(errors.mock.calls.map(({ arguments: [text] }) => text), ['Device module /local/empty.js: it exports no device module', 'Device module /local/gone.js: 404']);
 });
 
 test('a thermostat says when its radiator or its sensor is gone, and any thermostat when it is offline itself', () => {

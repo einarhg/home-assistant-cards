@@ -296,6 +296,24 @@ export const overviewPanel: Behavior[] = [
     },
   },
   {
+    name: 'a private module works at once, and one that fails while a card draws leaves the card as it was without it', scenario: 'now',
+    async check(page) {
+      const laundry = () => page.locator('#s-laundry').textContent();
+      const usual = await laundry();
+      const use = (code: string) => page.evaluate((code) => window.changeHome({ modules: { 'home-connect': code } }), code);
+      await use('export default ({ base }) => ({ read: (hass, it) => ({ ...base.read(hass, it), error: true }) });');
+      assert.match(await laundry() ?? '', /Error/);
+      // What it says in the console is expected here.
+      await page.evaluate(() => { console.error = (text: unknown) => window.events.push(String(text)); });
+      await use('export default ({ base }) => ({ read: (hass, it) => ({ ...base.read(hass, it), error: it.nothing.there }) });');
+      assert.equal(await laundry(), usual);
+      const said = await page.evaluate(() => window.events);
+      assert.equal(said.length, 1);
+      assert.match(said[0]!, /"home-connect" isn't used: .*'there'/);
+      assert.doesNotMatch(await page.evaluate(() => window.testCard().root.textContent ?? ''), /Card error/);
+    },
+  },
+  {
     name: 'the short report leads to the page with everything', scenario: 'now',
     async check(page) {
       await page.locator('#s-health [data-a=nav]').first().click({ timeout: 3000 });

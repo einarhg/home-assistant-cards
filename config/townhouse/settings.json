@@ -21,7 +21,7 @@
     { "id": "robot-down", "kind": "vacuum", "name": "Dusty", "room": "kitchen", "entity": "vacuum.downstairs", "at": [600, 330] },
     { "id": "robot-up", "kind": "vacuum", "name": "Sweeps", "room": "landing", "entity": "vacuum.upstairs", "entities": { "battery": "sensor.upstairs_battery" }, "at": [70, 380] },
     { "id": "dishwasher", "kind": "appliance", "type": "dishwasher", "room": "kitchen", "at": [330, 75], "entity": "sensor.dishwasher_status", "entities": { "time_left": "sensor.dishwasher_remaining_time", "stop": "button.dishwasher_stop" }, "waiting": "input_boolean.dishes_waiting" },
-    { "id": "dryer", "kind": "appliance", "type": "dryer", "room": "garage", "at": [840, 430], "entity": "sensor.dryer_plug_power", "running_watts": 20 },
+    { "id": "dryer", "kind": "appliance", "type": "dryer", "room": "garage", "at": [840, 430], "entity": "sensor.dryer_plug_power", "running_watts": 20, "module": "old-dryer", "entities": { "drum": "sensor.dryer_drum_temperature" } },
     { "id": "sofa-tv", "kind": "tv", "name": "TV", "room": "living", "at": [80, 590], "entity": "media_player.living_room_tv" },
     { "id": "study-tv", "kind": "tv", "name": "Study TV", "room": "study", "entity": "media_player.study_tv" },
     { "id": "kitchen-speaker", "kind": "player", "name": "Kitchen", "room": "kitchen", "at": [590, 80], "entity": "media_player.kitchen", "main": true },

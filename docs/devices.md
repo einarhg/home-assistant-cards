@@ -42,13 +42,14 @@ can't do here yet.
    and what its actions accept. With ha-mcp: `ha_get_device`, `ha_get_entity`, `ha_get_state`, `ha_list_services`. Only
    read. Don't press or start anything to see what happens.
 2. **Compare it with the table above.** What works now, and what would the owner miss?
-3. **Tell the owner, and offer to write a module.** Say what works, what is missing, what you would build, and ask when.
-   Do it without being asked. An example:
+3. **Tell the owner, and offer to write a module.** Say what works, what is missing, what you would build, and whether it
+   should be [private or a pull request](#private-or-a-pull-request). Do it without being asked. An example:
 
    > **Your Roborock works with the basics. The rest needs a module.**
    > Works now: start, pause, return to the dock, suction, battery, and cleaning single rooms.
    > Missing: what the dock is doing, wear of the brush and filter, its place on the map.
-   > I can write a module for the Roborock integration, with tests. Other homes with a Roborock get it too.
+   > I can write a module for the Roborock integration. I suggest a private one now, so it works today, and a pull request
+   > once you have used it for a few days, so other homes with a Roborock get it too.
    > Shall I write it now, later, or keep the basics?
 
 4. **Until there is a module, keep the basics.** HA template entities can present a device in the form the cards expect.
@@ -103,33 +104,129 @@ A module must:
 **A fix or addition for a brand that is already there** goes into its module. Don't add checks for the brand anywhere
 else. Two brands never share a file.
 
-### A module of your own
+## Private, or a pull request
 
-New modules belong in this repository, with made-up device names, so other homes get them. If you don't want to share
-one, it has a place of its own: `config/local/modules/<name>.ts`, which git ignores.
+A module can be *private*, in the settings of one home, or part of this project, for every home.
 
-```ts
-// config/local/modules/attic-robot.ts
-import { general } from '../../../src/devices/vacuum/general.ts';
-import type { VacuumModule } from '../../../src/devices/vacuum/types.ts';
+| | Private module | Pull request |
+|---|---|---|
+| Where it is | In the home's settings, in Home Assistant | In `src/devices/`, for everybody to see |
+| Works | As soon as it is saved | Once it is merged, released, and installed |
+| Tested | With what every module must answer | Also with recorded states, on every later change |
+| Kept working by | The home | The project |
 
-export default {
-  ...general,
-  id: 'attic-robot',
-  name: 'The robot in the attic',
-  read(hass, vacuum) {
-    return { ...general.read(hass, vacuum), resting: hass?.states?.['sensor.attic_dock']?.state === 'washing' };
+Ask in this order. The first yes decides:
+
+1. **Is it something else than a module?** What is only a name, a place, an entity or a level is a
+   [setting](../AGENTS.md#1-decide-where-it-belongs). A [new kind of device](#a-new-kind-of-device), another look or a
+   mistake in the cards needs a pull request: a private module can't do that.
+2. **Would it be wrong, or mean nothing, in another home with the same device?** A device somebody built, a sensor put on
+   an old machine, a template sensor, a habit like "done means ten minutes later": **private**.
+3. **Does the owner not want it public?** **Private.** That needs no reason.
+4. **Else a pull request.** Also for a word, a program or an entity that a module of the project doesn't know yet.
+
+| For example | |
+|---|---|
+| "My robot's dock says `wash_duster`" | Pull request: it says so in every home |
+| "The old dryer is only done when the drum is cool" | Private: [the thermometer](../config/townhouse/modules/old-dryer.js) is this home's idea |
+| "My washer has a program the cards don't know" | Pull request, and until then a private module with the ID of the project's |
+| "Call the robot Dusty" | A setting |
+| "Show my lawn mower" | Pull request: a new kind of device |
+
+**Both, when the home shouldn't wait:** start private, use it for a few days, then make the pull request. A module that
+has met the real device is a better one.
+
+**Not sure? Private.** It can go public later. What was public once can't be taken back.
+
+**Nothing goes out without the owner's yes.** Show them what would be sent, all of it. A yes to a private module isn't one
+to a pull request.
+
+## Writing a private module
+
+For a robot vacuum, an appliance or a player: the kinds that have modules. Its code is in the home's settings under
+`modules`, by its ID. Only administrators can change it, it is part of Home Assistant's backups, and nothing has to be
+built, copied or installed.
+
+The module says only what it does differently. This is
+[a whole one](../config/townhouse/modules/old-dryer.js):
+
+```js
+/** @type {import('../../../src/devices/appliance/types.ts').PrivateApplianceModule} */
+export default ({ base, numberOf }) => ({
+  read(hass, dryer) {
+    const state = base.read(hass, dryer);
+    const hot = (numberOf(hass, dryer.entities?.drum) ?? 0) > 105;
+    return state.off && hot ? { ...state, off: false, says: 'Cooling down' } : state;
   },
-} satisfies VacuumModule;
+});
 ```
 
-`npm test` checks it with the project's own. `npm run deploy` builds it into a file of its own, copies it beside the
-cards, and adds its address to `modules` in the home's settings. The device asks for it with `"module": "attic-robot"`.
-Such a module wins over one of the project with the same ID. It only knows this home, so it may name its entities.
+- **`base`** is the project's module with the same ID, or the basics when there is none. Whatever the module leaves out
+  comes from there. So a private `home-connect` with one function changes one thing about the project's. A player has no
+  basics: a new one has to offer everything in [its contract](../src/devices/player/types.ts).
+- **The helpers** are `HELPERS` in [registry.ts](../src/devices/registry.ts), such as `stateOf`, `numberOf` and
+  `isMissing`. The module can't import anything.
+- **What it may do** is in the contract of its kind, `types.ts`, and in what [a module must](#writing-a-module).
 
-Without this repository, any JavaScript file in Home Assistant's `www` folder works that exports such a module, or a
-list of them, as `default`. Add its address, like `/local/attic-robot.js?v=1`, to `modules`, and raise the version with
-each change: browsers keep the old file for a month.
+### Step by step
+
+1. [Look at the device](#when-a-home-has-a-device-the-project-doesnt-know), and agree with the owner on what is missing.
+2. **Choose its ID.** For a brand, what the project's module would be called: the integration's name. Then the settings
+   stay as they are when it becomes a pull request.
+3. **Put its entities into the settings of the device,** under names you choose: `"entities": {"drum": "sensor.…"}`. The
+   code asks for them by that name. An entity ID in the code would not be watched, so the screen would stand still.
+4. **Write it, test it, save it:**
+
+   | With this repository | With ha-mcp only | By hand |
+   |---|---|---|
+   | `npm run settings -- pull` | Read `types.ts` and `general.ts` of its kind [on GitHub](https://github.com/einarhg/home-assistant-cards/tree/main/src/devices) | Open `/home-cards` as an administrator, **Edit** |
+   | Write `config/local/modules/<id>.js`, and give the device `"module": "<id>"` | Write the code | **Add a module**, and write or paste the code |
+   | `npm test` asks it what every module must answer, and draws every card with it | – | It checks the code when you save |
+   | `npm run settings -- push` | Save it as below | Give the device `"module": "<id>"`, **Save** |
+
+5. **Look at `/home-cards`.** It says which device uses the module, or why it isn't used.
+6. **Try each action once** on the real device, with the owner's yes.
+
+With ha-mcp, the first module of a home. Later ones go to `/home_cards/modules/<id>`:
+
+```
+ha_config_set_dashboard(url_path="home-cards", config_hash="…", patch=[
+  {"op": "add", "path": "/home_cards/modules", "value": {"old-dryer": "export default ({ base }) => ({ … });"}},
+  {"op": "add", "path": "/home_cards/devices/3/module", "value": "old-dryer"}])
+```
+
+**To change it,** start from what is in Home Assistant: `pull` first. Somebody may have changed it there. `push` keeps the
+one it replaces in `config/local/backups/`. **To delete it,** take out the file, or empty its box on the page, and the
+`module` of the device.
+
+### When it fails
+
+A module that doesn't run, throws, or answers in another form than `base` is put aside as a whole, and its devices work as
+without it. `/home-cards` and the browser's console say why. It gets another chance when the settings change or the page
+is loaded again.
+
+After an update of the cards, look at `/home-cards`, or run `npm test` with your own home in `config/local/`. The names of
+the helpers stay, and so does what a module is given. `base` may learn more.
+
+**It is code.** It runs for everybody who opens a dashboard, with their rights in Home Assistant. Read what comes from
+somebody else before you put it in. Everybody who can log in can read it, so no passwords in it.
+
+## Making a pull request
+
+From a private module it is a short way:
+
+1. **Move it** to `src/devices/<kind>/<integration>.ts`, with the import of `general` in place of `base`. Add `name`,
+   `fits` and `roles`, and take the steps of [Writing a module](#writing-a-module): its test with recorded states, its line
+   in the table above. A fix goes into the module that is there.
+2. **Take the home out of it:** no entity IDs, names, serial numbers, pictures, positions, addresses or tokens, in the
+   code, the test, the text or the commit messages. Read the whole diff for that alone.
+3. **One device or one fix for each.** `npm test` passes.
+4. **Say in its text** which device and integration, which states you saw and which you only read about, and which
+   actions you tried on the real one.
+5. **Show the owner, and wait for their yes.** Then send it: from a fork, on a branch of its own, to `main`. GitHub runs the
+   tests on it. Who may push to this repository follows [AGENTS.md](../AGENTS.md#6-commit-deploy-and-touch-home-assistant).
+6. **Once the home has the version with it, delete the private module.** A private one wins over the project's with the
+   same ID, so the home would keep the old one. `/home-cards` reminds you. The `module` of the device stays.
 
 ## A new kind of device
 

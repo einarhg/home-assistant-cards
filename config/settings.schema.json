@@ -1666,12 +1666,16 @@
       ]
     },
     "modules": {
-      "type": "array",
-      "items": {
+      "type": "object",
+      "additionalProperties": {
         "type": "string",
-        "pattern": "^/local/"
+        "minLength": 1,
+        "contentMediaType": "text/javascript"
       },
-      "description": "Addresses of your own device modules, such as /local/home-cards-modules/my-robot.js"
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_-]*$"
+      },
+      "description": "Private device modules: their code, by the ID that a device has as its `module`. docs/devices.md says when and how"
     }
   },
   "required": [

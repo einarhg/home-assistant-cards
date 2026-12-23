@@ -67,6 +67,8 @@ What goes wrong most often:
   close subscriptions in `stop()`. An answer for the old settings must never reach the new view.
 - **Overview sections** redraw when their HTML changes. If a section uses its own key, cover everything it shows with a
   behaviour test.
+- **Private modules** rely on `HELPERS` in `devices/registry.ts` and on each kind's `types.ts`. Add to them. A change that
+  breaks what homes have written needs a way over, like a setting.
 - **Unlocking** opens Home Assistant's own dialog (`canLock` in `ha.ts`). No card unlocks a door with a tap.
 - **Music:** hosts import `features/music/music.ts`. Files inside `features/music/` import each other directly, to avoid
   circles.

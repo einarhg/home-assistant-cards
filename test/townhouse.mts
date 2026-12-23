@@ -1,5 +1,5 @@
 // The townhouse of config/townhouse in Home Assistant: °F and 12 hours, areas with names, robots without a module,
-// two of most things. All made up.
+// a dryer with a private one, two of most things. All made up.
 import type { Extra } from './harness.ts';
 import { s } from './states.mts';
 import type { TestStates } from './states.mts';
@@ -37,7 +37,7 @@ export const townhouseStates = (): TestStates => ({
   'binary_sensor.living_room_motion': s('on'),
   'vacuum.downstairs': robot('docked', true), 'vacuum.upstairs': robot('cleaning', false), 'sensor.upstairs_battery': s('64'),
   'sensor.dishwasher_status': s('in_use'), 'sensor.dishwasher_remaining_time': s('48', { unit_of_measurement: 'min' }), 'button.dishwasher_stop': s('unknown'), 'input_boolean.dishes_waiting': s('off'),
-  'sensor.dryer_plug_power': s('3.1', { unit_of_measurement: 'W' }),
+  'sensor.dryer_plug_power': s('3.1', { unit_of_measurement: 'W' }), 'sensor.dryer_drum_temperature': s('118.4', fahrenheit),
   'media_player.living_room_tv': s('off'), 'media_player.study_tv': s('playing', { source: 'HDMI 1' }),
   'media_player.kitchen': s('playing', { media_title: 'Morning Song', media_artist: 'The Examples', volume_level: 0.3, supported_features: 152463 }), 'media_player.bedroom': s('idle'),
   'lock.front': s('locked'), 'lock.garage_side': s('unlocked'), 'binary_sensor.front_door': s('off'),

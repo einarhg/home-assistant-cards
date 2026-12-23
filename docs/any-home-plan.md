@@ -14,12 +14,13 @@ module for it.
 |---|---|
 | A home's settings live in its Home Assistant, in the configuration of a hidden dashboard | People can edit them there, and an LLM with ha-mcp alone can. A change needs no build. Only people who can log in see the floor plan, which files in `www` don't guarantee. No integration in Python is needed for it |
 | Anybody may use it: MIT licence | |
-| New device modules belong in this repository, with made-up names. A home that doesn't want to share one has [a private place](devices.md#a-module-of-your-own) | Every home with that device gets it |
+| New device modules belong in this repository, with made-up names, unless they are [private](devices.md#private-or-a-pull-request) | Every home with that device gets it |
+| The code of a private module is in the settings, not in a file | It needs no connection to Home Assistant's folders and no build. An LLM with ha-mcp alone can write it, backups have it, and only people who can log in can read it |
 | One file for all cards | One thing to install, one resource, one version. Home Assistant loads every card on every dashboard anyway |
 | Devices are a list, each with a kind, a room and an ID | A home can have none, one or several of anything |
 | Dashboards have almost no options of their own | The same fact in two places goes wrong. What differs between two screens is still an option |
 | Walls, doors, windows and furniture are data | An LLM places a door between two points far more reliably than it draws one |
-| Three example homes in the tests: a flat with everything, a townhouse with almost no modules, a room without devices | What only works in one home shows at once |
+| Three example homes in the tests: a flat with everything, a townhouse with only a private module, a room without devices | What only works in one home shows at once |
 
 ## What is left
 

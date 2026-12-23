@@ -3,6 +3,7 @@
 import type { HassState, HassStates } from '../../core/ha.ts';
 import type { Device, Room } from '../../home/home.ts';
 import type { Call, Described } from '../facts.ts';
+import type { MakeModule } from '../registry.ts';
 
 export type Vacuum = Device<'vacuum'>;
 export type Hass = HassStates | undefined;
@@ -81,3 +82,5 @@ export interface VacuumModule extends Described {
   /** Every entity the cards must watch. */
   watches(vacuum: Vacuum): string[];
 }
+/** The code of a private module (docs/devices.md) exports this. */
+export type PrivateVacuumModule = MakeModule<VacuumModule>;

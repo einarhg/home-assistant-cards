@@ -1,0 +1,153 @@
+// The home's private device modules: code in the settings, on top of the project's modules. One that fails changes nothing.
+import { test } from 'node:test';
+import type { TestContext } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { folderOf, hasHome, readSettings, writeSettings } from '../../config/load.mts';
+import type { Settings } from '../../config/load.mts';
+import { moduleOf as applianceModule } from '../../src/devices/appliance/index.ts';
+import type { Appliance } from '../../src/devices/appliance/index.ts';
+import { libraryOf } from '../../src/devices/player/index.ts';
+import { HELPERS } from '../../src/devices/registry.ts';
+import { moduleOf, readVacuum, vacuumModules } from '../../src/devices/vacuum/index.ts';
+import type { Vacuum } from '../../src/devices/vacuum/index.ts';
+import { general as anyVacuum } from '../../src/devices/vacuum/general.ts';
+import { report, reportLines } from '../../src/features/setup/report.ts';
+import { readHome } from '../../src/home/home.ts';
+import { loadModules, onFailure, useModules } from '../../src/home/modules.ts';
+import { townhouse, townhouseStates } from '../townhouse.mts';
+
+const robot: Vacuum = { id: 'any', kind: 'vacuum', name: 'Robot', entity: 'vacuum.any' };
+const docked = { states: { 'vacuum.any': { state: 'docked', attributes: { supported_features: 8192 + 32, fan_speed_list: ['quiet', 'max'] } } } };
+/** From now on the home has these modules. Gives what the console says about them. */
+async function use(t: TestContext, codes: Record<string, string>) {
+  const { mock } = t.mock.method(console, 'error', () => {});
+  useModules(await loadModules(codes));
+  t.after(() => useModules(new Map()));
+  return () => mock.calls.map(({ arguments: [text] }) => String(text));
+}
+
+test('a module only says what it does differently: the rest is the basics, or the project’s module with the same ID', async (t) => {
+  const said = await use(t, {
+    'attic-robot': 'export default ({ base, stateOf }) => ({ read: (hass, robot) => ({ ...base.read(hass, robot), text: `Up here, ${stateOf(hass, robot.entity)}` }) });',
+    'xiaomi-miot': 'export default ({ base }) => ({ name: `Mine, on top of ${base.id}` });',
+  });
+  const attic = { ...robot, module: 'attic-robot' };
+  assert.deepEqual(readVacuum(docked, attic), { ...anyVacuum.read(docked, robot), text: 'Up here, docked' });
+  assert.deepEqual(moduleOf(attic).choices(docked, attic), anyVacuum.choices(docked, robot));
+  const mine = moduleOf({ ...robot, module: 'xiaomi-miot' }), theirs = vacuumModules.find(({ id }) => id === 'xiaomi-miot')!;
+  assert.deepEqual([mine.id, mine.name, mine.track], ['xiaomi-miot', 'Mine, on top of xiaomi-miot', theirs.track]);
+  assert.equal(moduleOf(attic), moduleOf(attic), 'made once');
+  assert.deepEqual(said(), []);
+});
+
+test('code that doesn’t run, or gives no module, leaves the device with the basics', async (t) => {
+  const said = await use(t, {
+    slip: 'export default ({ base }) => ({', list: 'export default [];', nothing: 'export default () => {};', throws: 'export default ({ base }) => base.gone.id;',
+  });
+  for (const module of ['slip', 'list', 'nothing', 'throws']) assert.equal(moduleOf({ ...robot, module }), anyVacuum, module);
+  assert.equal(said().length, 4);
+  assert.match(said().join('\n'), /"list" isn't used: its `export default` is no function[\s\S]*"nothing" isn't used: it gives nothing, expected a module/);
+});
+
+test('a module that fails later is put aside as a whole, once, and the cards start over', async (t) => {
+  let told = 0;
+  onFailure(() => { told++; });
+  const said = await use(t, {
+    throws: 'export default ({ base }) => ({ read: (hass, robot) => ({ ...base.read(hass, robot), text: hass.states[robot.entity].attributes.job.name }), jobs: () => [{ id: "a", name: "A", icon: "mdi:a" }] });',
+    'leaves-out': 'export default () => ({ read: () => ({ cleaning: true }) });',
+    'no-list': 'export default () => ({ choices: () => undefined, call: () => undefined });',
+  });
+  const module = (id: string) => moduleOf({ ...robot, module: id });
+  assert.equal(module('throws').jobs(docked, robot).length, 1);
+  assert.deepEqual(module('throws').read(docked, robot), anyVacuum.read(docked, robot), 'the very answer that failed');
+  assert.equal(module('throws'), anyVacuum, 'none of it any more, so nothing it made up reaches the robot');
+  assert.deepEqual(module('leaves-out').read(docked, robot), anyVacuum.read(docked, robot));
+  assert.equal(module('no-list').call(docked, robot, { do: 'start' }), undefined, 'it may offer less than the basics');
+  assert.deepEqual(module('no-list').choices(docked, robot), anyVacuum.choices(docked, robot));
+  await Promise.resolve();
+  assert.equal(told, 3);
+  assert.match(said().join('\n'), /"throws" isn't used: .*name[\s\S]*read\(\) leaves out "paused"[\s\S]*choices\(\) gives nothing, expected a list/);
+});
+
+test('a player has no basics to fall back to: without its module there is no library, and its answers are asked for once', async (t) => {
+  await use(t, {
+    radio: 'export default () => ({ folders: [], speakers: () => { throw new Error("no") }, open: async () => [] });',
+    'music-assistant': 'export default () => ({ open: async (hass) => hass.asked.push(1) });',
+  });
+  const radio = libraryOf({ module: 'radio' })!;
+  assert.throws(() => radio.speakers(undefined), /no/);
+  assert.equal(libraryOf({ module: 'radio' }), undefined);
+  const hass = { asked: [] as number[], callWS: () => { throw new Error('asked twice'); } };
+  await libraryOf({ module: 'music-assistant' })!.open(hass as never, 'media_player.a', { id: 'a', type: 'b' });
+  assert.deepEqual(hass.asked, [1]);
+});
+
+test('homes rely on the helpers a module is given: add to this list, never take from it', () => {
+  assert.deepEqual(Object.keys(HELPERS).sort(), ['attrOf', 'cap', 'clamp', 'humanize', 'isMissing', 'numberOf', 'stateObj', 'stateOf']);
+});
+
+for (const name of ['townhouse', 'local'].filter(hasHome)) {
+  test(`the modules of ${name} work for a device that has nothing but its main entity`, async (t) => {
+    const settings = readSettings(name) as Settings;
+    const { home } = readHome(settings, name === 'townhouse' ? { areas: townhouse.areas as never } : undefined);
+    const said = await use(t, settings.modules ?? {});
+    for (const { kind, module, entity, ...more } of home?.devices as (Vacuum | Appliance)[]) {
+      if (!module || !settings.modules?.[module]) continue;
+      const alone = { id: 'any', kind, name: 'Any', entity, module, ...('type' in more && { type: more.type }) };
+      if (kind === 'vacuum') {
+        const own = moduleOf(alone as Vacuum);
+        assert.equal(own.read(undefined, alone as Vacuum).offline, true, module);
+        for (const list of [own.choices, own.switches, own.jobs, own.dockJobs, own.parts]) assert.ok(Array.isArray(list(undefined, alone as Vacuum)), module);
+        assert.deepEqual(own.zones(undefined, alone as Vacuum, home!.rooms), {}, module);
+        assert.deepEqual(own.watches(alone as Vacuum), [entity], `${module}: its other entities belong in the settings of the device`);
+      } else if (kind === 'appliance') {
+        const own = applianceModule(alone as Appliance);
+        assert.equal(own.read(undefined, alone as Appliance).offline, true, module);
+        assert.equal(own.call(undefined, alone as Appliance, { do: 'start' }), undefined, module);
+        assert.ok(Array.isArray(own.choices(undefined, alone as Appliance)), module);
+      }
+    }
+    assert.deepEqual(said(), []);
+  });
+}
+
+const said = (settings: Settings) => {
+  const hass = { ...townhouse, states: townhouseStates() } as never;
+  const home = readHome(settings, { areas: townhouse.areas as never }).home!;
+  return reportLines(report(hass, settings, home)).filter(({ title }) => /^Private|nowhere/.test(title)).map(({ title, lines }) => `${title}: ${lines.join(' | ')}`);
+};
+test('the report says who uses a module, why one isn’t used, and which is nowhere', async (t) => {
+  const settings = readSettings('townhouse') as Settings;
+  await use(t, settings.modules!);
+  assert.deepEqual(said(settings), ['Private modules: old-dryer: used by Dryer']);
+  const [down, up] = settings.devices!.filter((d) => d.kind === 'vacuum');
+  down!.module = 'gone';
+  up!.module = 'xiaomi-miot';
+  settings.modules = { 'old-dryer': 'export default () => ({ facts: () => "warm" });', 'xiaomi-miot': 'export default () => ({});', spare: 'export default () => ({});' };
+  await use(t, settings.modules);
+  assert.deepEqual(said(settings), [
+    'Private modules that don’t work. Their devices work as without them: old-dryer: facts() gives string, expected a list',
+    'Private modules: xiaomi-miot: used by Sweeps. The cards have this module too. Delete yours when theirs does all you need | spare: no device asks for it',
+    'Ask for a module that is nowhere: Dusty: "gone"',
+  ]);
+});
+
+test('in a folder every module is a file, and one that is gone from the settings is gone there too', (t) => {
+  const name = `test-${process.pid}`;
+  const folder = folderOf(name);
+  assert.ok(!existsSync(folder));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  const settings = readSettings('studio') as Settings;
+  const code = 'export default () => ({\n  jobs: () => [],\n});';
+  writeSettings(name, { ...settings, modules: { one: code, two: code } });
+  assert.equal(readFileSync(folder + 'modules/one.js', 'utf8'), code + '\n');
+  assert.doesNotMatch(readFileSync(folder + 'settings.json', 'utf8'), /modules/);
+  assert.deepEqual(readSettings(name), { ...settings, modules: { one: code, two: code } });
+  writeSettings(name, { ...settings, modules: { two: code } });
+  assert.deepEqual(Object.keys((readSettings(name) as Settings).modules!), ['two']);
+  assert.throws(() => writeSettings(name, { ...settings, modules: { '../../outside': code } }), /can't be a file/);
+  assert.deepEqual(Object.keys((readSettings(name) as Settings).modules!), ['two'], 'nothing was written');
+  writeSettings(name, settings);
+  assert.deepEqual(readSettings(name), settings);
+});

@@ -62,7 +62,10 @@ test('names that lead nowhere are mistakes: rooms, openings, the TV of the film 
     [(s) => { s.plan!.floors.push({ id: s.plan!.floors[0]!.id, view: [0, 0, 100, 100], walls: { outer: [] }, rooms: {} }); }, /plan\.floors\[1\]\.id: "\w+" is used twice/],
     [(s) => { const all = s.plan!.floors[0]!.openings!; all.push(all.find(({ id }) => id)!); }, /openings\[\d+\]\.id: ".+" is used twice/],
     [(s) => { s.home!.pages!.health = '//elsewhere/page'; }, /expected a page like/],
-    [(s) => { s.modules = ['https://example.com/robot.js']; }, /expected a file of this Home Assistant/],
+    [(s) => { Object.assign(s, { modules: ['/local/robot.js'] }); }, /modules: expected named entries/],
+    [(s) => { s.modules = { robot: 'https://example.com/robot.js' }; }, /modules\.robot: expected the code of a device module/],
+    [(s) => { s.modules = { robot: '// export default\nexport const a = 1;' }; }, /modules\.robot: expected the code of a device module/],
+    [(s) => { s.modules = { robot: "import { a } from './a.js';\nexport default () => a;" }; }, /modules\.robot: a device module can't import anything/],
     [(s) => { s.chart = [{ room: 'entry' }]; }, /"entry" has no temperature sensor/],
     [(s) => { s.plan!.floors[0]!.view = [0, 0, 0, 100]; }, /width and height must be above 0/],
     [(s) => { s.plan!.cell = 0.1; }, /too small for a plan of this size/],
@@ -205,7 +208,7 @@ test('of two saves shortly after each other the newer one shows, also when the o
   t.mock.method(console, 'error', () => {});
   const store = new HomeStore();
   const named = (name: string, more = {}) => ({ version: 2, rooms: { loft: { name } }, ...more });
-  await Promise.all([store.show(named('Older', { modules: ['/local/not-there.js'] })), store.show(named('Newer'))]);
+  await Promise.all([store.show(named('Older', { modules: { slow: 'export default () => ({});' } })), store.show(named('Newer'))]);
   await new Promise((resolve) => setTimeout(resolve, 50));
   assert.equal(store.home?.rooms[0]?.name, 'Newer');
 });

@@ -237,6 +237,9 @@ Home Assistant they work on without it, and this page says what to add. For a ho
 version from areas and devices. Administrators can edit the settings here. It checks while you type, and doesn't replace
 what somebody else saved meanwhile.
 
+It also says which devices use a [private module](devices.md#writing-a-private-module), why one isn't used, and when the
+project has one with the same ID. In the editor each has a box of its own.
+
 ## Pages and small cards
 
 These work on any dashboard.

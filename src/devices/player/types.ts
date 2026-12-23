@@ -4,6 +4,7 @@
 import type { HassServices } from '../../core/ha.ts';
 import type { HassWebSocket } from '../../core/history.ts';
 import type { Call, Described } from '../facts.ts';
+import type { MakeModule } from '../registry.ts';
 import type { PlayerHass } from './player.ts';
 
 export type LibraryHass = PlayerHass & Partial<HassServices & HassWebSocket>;
@@ -33,3 +34,5 @@ export interface PlayerModule extends Described {
   speakers(hass: PlayerHass | undefined): string[];
   move(from: string, to: string, playing: boolean): Call;
 }
+/** The code of a private module (docs/devices.md) exports this. */
+export type PrivatePlayerModule = MakeModule<PlayerModule>;

@@ -7,6 +7,8 @@ import { draft } from '../../features/setup/draft.ts';
 import { report, reportLines } from '../../features/setup/report.ts';
 import { readHome } from '../../home/home.ts';
 import { print } from '../../home/print.ts';
+import { loadModules } from '../../home/modules.ts';
+import { id as moduleId, isRecord } from '../../home/rules.ts';
 import type { Problem } from '../../home/rules.ts';
 import { homeStore, saveSettings } from '../../home/store.ts';
 import type { SettingsHass } from '../../home/store.ts';
@@ -21,12 +23,18 @@ type Hass = HassStates & HassServices & HassRegistry & SettingsHass & { user?: {
 const listHtml = (items: string[], look = '') => `<ul${look && ` class="${look}"`}>${items.map((item) => `<li>${item}</li>`).join('')}</ul>`;
 const problemsHtml = (problems: Problem[]) =>
   listHtml(problems.map(({ path, message }) => `<code>${esc(path || 'settings')}</code> ${esc(message)}`), 'wrong');
+/** What a new module starts as. */
+const NEW_MODULE = `export default ({ base, stateOf }) => ({
+  // Only what it does differently from the basics
+});`;
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 class HomeSettings extends BaseCard<object, Hass> {
   static override worksWithoutHome = true;
-  /** What is in the editor, while it is open. */
+  /** What is in the editor, while it is open: the settings, without the code of the home's private modules. */
   private text: string | null = null;
+  /** That code, each in a box of its own. In the middle of JSON nobody can read it. */
+  private codes: Record<string, string> = {};
   /** The settings there were when it was opened. */
   private from: unknown;
   private questions: string[] = [];
@@ -34,15 +42,16 @@ class HomeSettings extends BaseCard<object, Hass> {
 
   constructor() {
     super();
-    this.shadowRoot.addEventListener('input', () => {
-      this.text = this.editor?.value ?? null;
+    this.shadowRoot.addEventListener('input', ({ target }) => {
+      if (!(target instanceof HTMLTextAreaElement)) return;
+      if (target.dataset.module) this.codes[target.dataset.module] = target.value;
+      else this.text = target.value;
       this.showProblems();
     });
   }
 
   protected override get defaults() { return {}; }
   override get unsaved() { return this.text !== null; }
-  private get editor() { return this.shadowRoot.querySelector('textarea'); }
   /** Only administrators may change dashboards, and the settings are in one. */
   private get mayEdit() { return !!this.hass?.user?.is_admin; }
 
@@ -51,9 +60,29 @@ class HomeSettings extends BaseCard<object, Hass> {
     return JSON.stringify([homeStore.trouble.kind, !!hass?.states, this.mayEdit]);
   }
 
+  /** Opens the editor with these settings. */
+  private open(settings: unknown) {
+    const { modules, ...rest } = isRecord(settings) ? settings : {};
+    this.codes = Object.fromEntries(Object.entries(isRecord(modules) ? modules : {}).map(([id, code]) => [id, String(code)]));
+    this.text = print(isRecord(modules) ? rest : settings);
+    this.from = homeStore.settings;
+  }
+
+  private close() {
+    this.text = null;
+    this.codes = {};
+    this.questions = [];
+  }
+
+  /** The settings in the editor, with the modules from their boxes. An empty box is a module less. */
   private read(text: string): { settings?: unknown; problems: Problem[] } {
     try {
       const settings: unknown = JSON.parse(text);
+      if (isRecord(settings) && Object.keys(this.codes).length && (settings.modules === undefined || isRecord(settings.modules))) {
+        const all = Object.entries({ ...settings.modules, ...this.codes }).filter(([, code]) => typeof code !== 'string' || code.trim());
+        delete settings.modules;
+        if (all.length) settings.modules = Object.fromEntries(all);
+      }
       const { problems, missing } = readHome(settings, { areas: this.hass?.areas, timeZone: this.hass?.config?.time_zone });
       return { settings, problems: [...problems, ...missing] };
     } catch (error) {
@@ -73,22 +102,29 @@ class HomeSettings extends BaseCard<object, Hass> {
     switch (a) {
       case 'draft': {
         const { settings, questions } = draft(this.hass ?? {});
-        this.text = print(settings);
-        this.from = homeStore.settings;
+        this.open(settings);
         this.questions = questions;
         break;
       }
       case 'edit':
-        this.text = print(homeStore.settings);
-        this.from = homeStore.settings;
+        this.open(homeStore.settings);
         break;
+      case 'module': {
+        const name = this.shadowRoot.querySelector('input')?.value.trim() ?? '';
+        const wrong: Problem[] = [];
+        moduleId.check(name, '', wrong);
+        if (wrong.length) return this.toast('A name has small letters, digits and dashes, and starts with a letter');
+        this.codes[name] ||= NEW_MODULE;
+        break;
+      }
       case 'cancel':
-        this.text = null;
-        this.questions = [];
+        this.close();
         break;
-      case 'copy':
-        await navigator.clipboard?.writeText(this.text ?? print(homeStore.settings));
+      case 'copy': {
+        const { settings = this.text } = this.text === null ? homeStore : this.read(this.text);
+        await navigator.clipboard?.writeText(typeof settings === 'string' ? settings : print(settings));
         return this.toast('Copied');
+      }
       case 'save': {
         const { settings, problems } = this.read(this.text ?? '');
         const ask = this.hass?.callWS;
@@ -96,9 +132,10 @@ class HomeSettings extends BaseCard<object, Hass> {
         this.saving = true;
         this.showProblems();
         try {
+          const broken = [...(await loadModules(isRecord(settings) ? settings.modules : undefined)).values()].find(({ trouble }) => trouble);
+          if (broken) throw new Error(`the module ${broken.id} doesn’t run: ${broken.trouble}`);
           await saveSettings((message) => this.hass!.callWS!(message), settings, { settings: this.from });
-          this.text = null;
-          this.questions = [];
+          this.close();
           await homeStore.load();
         } catch (error) {
           this.toast(`Not saved: ${error instanceof Error ? error.message : 'Home Assistant refused'}`);
@@ -140,10 +177,20 @@ class HomeSettings extends BaseCard<object, Hass> {
     return trouble.kind === 'loading' ? '<p>Reading the settings…</p>' : '<p>Home Assistant didn’t answer.</p>';
   }
 
+  /** The home's private device modules, and a way to add one. */
+  private modulesHtml() {
+    const boxes = Object.entries(this.codes).map(([id, code]) => `<details><summary>Module ${esc(id)}</summary>
+      <textarea data-module="${esc(id)}" spellcheck="false" autocomplete="off" aria-label="Code of the module ${esc(id)}">${esc(code)}</textarea></details>`);
+    return `${boxes.join('')}${boxes.length ? '<p>A module with an empty box is deleted when you save.</p>' : ''}
+      <p class="new"><input aria-label="Name of a new device module" placeholder="my-robot" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <button data-a="module">Add a module</button></p>`;
+  }
+
   private editorHtml() {
     const ask = '<p>This is a first version. Look at these before you save, or later:</p>';
     return `${this.questions.length ? ask + listHtml(this.questions.map(esc)) : ''}
       <textarea spellcheck="false" autocomplete="off" aria-label="Settings as JSON">${esc(this.text)}</textarea>
+      ${this.modulesHtml()}
       <div class="check" role="status"></div>
       <nav><button data-a="cancel">Cancel</button><button data-a="copy">Copy</button><button class="primary" data-a="save">Save</button></nav>`;
   }
@@ -170,6 +217,10 @@ class HomeSettings extends BaseCard<object, Hass> {
     textarea{width:100%;height:min(56vh,640px);margin-top:14px;padding:12px;border-radius:14px;
       border:1px solid #ffffff26;background:${TRAY};color:#e9eef8;font:13px/1.5 ui-monospace,Consolas,monospace;
       white-space:pre;resize:vertical}
+    details textarea{height:min(40vh,420px);margin:0 0 10px}
+    .new{display:flex;gap:10px}
+    .new input{flex:1;min-width:0;padding:0 12px;border-radius:14px;
+      border:1px solid #ffffff26;background:${TRAY};color:#e9eef8;font:15px ui-monospace,Consolas,monospace}
     .check{min-height:28px;margin:10px 2px;font-size:14px;color:#9fe6b0}
     .check:has(ul){color:inherit}
     nav{margin-top:14px}
