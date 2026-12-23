@@ -6,6 +6,7 @@ import { devicesOf } from '../../home/home.ts';
 import { esc } from '../../core/text.ts';
 import { robotBody } from '../../devices/vacuum/drawing.ts';
 import { VacuumControl, cleanedWords, moduleOf, readVacuum, vacuumColour } from '../../devices/vacuum/index.ts';
+import { haIcon } from '../../ui/icon.ts';
 import { FancyCard } from './base.ts';
 
 class VacuumCard extends FancyCard {
@@ -44,6 +45,9 @@ class VacuumCard extends FancyCard {
     const battery = v.battery == null ? null : Math.round(v.battery);
     const progress = v.cleaning ? cleanedWords(v, this.home.units).join(' · ') : '';
     const color = vacuumColour(v);
+    const tens = battery == null || battery >= 95 ? '' : `-${Math.max(10, 10 * Math.round(battery / 10))}`;
+    const level = battery == null ? '' : `<span>${haIcon(`mdi:battery${tens}`)}${battery}%</span>`;
+    const [icon, text] = v.cleaning ? ['mdi:home-import-outline', 'Stop &amp; go home'] : ['mdi:play', 'Start cleanup'];
     this.shadowRoot.innerHTML = `<style>
           :host{display:block}*{box-sizing:border-box}ha-icon{--mdc-icon-size:20px}
           @keyframes spin{to{transform:rotate(360deg)}}
@@ -79,11 +83,13 @@ class VacuumCard extends FancyCard {
             ${robotBody(color)}
           </svg>
           <div class="txt" data-act="info"><div class="nm">${esc(name)}</div><div class="stt">${esc(this.control.busy(vacuum) || v.text)}</div>
-            <div class="mt">${battery != null ? `<span><ha-icon icon="mdi:battery${battery >= 95 ? '' : '-' + Math.max(10, 10 * Math.round(battery / 10))}"></ha-icon>${battery}%</span>` : ''}${progress ? `<span>${esc(progress)}</span>` : ''}</div></div>
-          <div class="btns"><button class="go" data-act="go"><ha-icon icon="${v.cleaning ? 'mdi:home-import-outline' : 'mdi:play'}"></ha-icon><span>${v.cleaning ? 'Stop &amp; go home' : 'Start cleanup'}</span></button>
+            <div class="mt">${level}${progress ? `<span>${esc(progress)}</span>` : ''}</div></div>
+          <div class="btns"><button class="go" data-act="go">${haIcon(icon)}<span>${text}</span></button>
             ${this.home.pages.vacuum ? '<button class="mp" data-act="map" aria-label="Map"><ha-icon icon="mdi:map-outline"></ha-icon></button>' : ''}</div>
         </div></ha-card>`;
   }
 }
 
-export const vacuum = ['fancy-vacuum-card', VacuumCard, { name: 'Fancy robot vacuum', description: 'Start cleanup / stop and go home, with map shortcut' }] as const;
+export const vacuum = ['fancy-vacuum-card', VacuumCard, {
+  name: 'Fancy robot vacuum', description: 'Start cleanup / stop and go home, with map shortcut',
+}] as const;

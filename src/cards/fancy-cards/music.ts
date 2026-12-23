@@ -57,12 +57,13 @@ class MusicCard extends FancyCard {
   override render(): string | void {
     const { player, config: { name } } = this;
     if (!player) return '<div>This home has no player in its settings</div>';
+    const html = playerHtml(this._hass, this.home, player, name ? { name } : {});
     this.shadowRoot.innerHTML = `<style>
           :host{display:block;--pl-bg:rgba(16,22,46,.72);
             font-family:var(--paper-font-body1_-_font-family,Roboto,-apple-system,sans-serif)}
           *{box-sizing:border-box}
           ${playerCss}
-        </style><ha-card style="background:none;border:none;box-shadow:none;height:100%">${playerHtml(this._hass, this.home, player, name ? { name } : {})}</ha-card>`;
+        </style><ha-card style="background:none;border:none;box-shadow:none;height:100%">${html}</ha-card>`;
   }
 }
 

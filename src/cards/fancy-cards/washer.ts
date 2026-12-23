@@ -10,6 +10,7 @@ import type { ApplianceCommand, ApplianceState } from '../../devices/appliance/i
 import { CLOTHES } from '../../features/laundry/view.ts';
 import { devicesOf } from '../../home/home.ts';
 import { ConfirmTap } from '../../ui/confirm-tap.ts';
+import { haIcon } from '../../ui/icon.ts';
 import { FancyCard, fancyCss } from './base.ts';
 
 const DRUM_X = 120;
@@ -65,9 +66,17 @@ class WasherCard extends FancyCard {
       const call = module.call(hass, appliance, { do: command });
       if (!call) return '';
       const armed = command === 'stop' && this.confirm.isArmed('stop');
-      return `<button class="rb ${cls} ${['unavailable', 'unknown'].includes(stateOf(hass, String(call[2].entity_id))) ? 'dis' : ''}" data-act="${command}" title="${armed ? 'Tap again to stop' : title}"><ha-icon icon="${armed ? 'mdi:alert' : icon}"></ha-icon></button>`;
+      const dead = ['unavailable', 'unknown'].includes(stateOf(hass, String(call[2].entity_id)));
+      return [
+        `<button class="rb ${cls} ${dead ? 'dis' : ''}" data-act="${command}" title="${armed ? 'Tap again to stop' : title}">`,
+        haIcon(armed ? 'mdi:alert' : icon), '</button>',
+      ].join('');
     };
 
+    const inside = [
+      `<div class="lw">${haIcon('mdi:basket-unfill')}<div class="t"><b>${words.waiting}</b>${words.inside}</div>`,
+      '<button type="button" data-act="emptied">Mark emptied</button></div>',
+    ].join('');
     this.shadowRoot.innerHTML = `<style>${fancyCss}
         .card{padding:18px 16px 16px;
           background:linear-gradient(160deg,color-mix(in srgb,${color} 16%,var(--card-background-color,#1c1f26)) 0%,var(--card-background-color,#1c1f26) 62%);
@@ -105,7 +114,7 @@ class WasherCard extends FancyCard {
         <div class="status">${esc(statusWord(appliance, w))}${w.running && w.progress ? ' · ' + Math.round(w.progress) + '%' : ''}</div>
         <div class="sub">${esc(w.program || '–')}${w.running && left ? ' · ' + left + ' left' : ''}</div>
         <div class="chips">${facts.map((fact) => `<span class="chip">${esc(fact)}</span>`).join('')}</div>
-        ${waiting ? `<div class="lw"><ha-icon icon="mdi:basket-unfill"></ha-icon><div class="t"><b>${words.waiting}</b>${words.inside}</div><button type="button" data-act="emptied">Mark emptied</button></div>` : ''}<div class="ctrl">
+        ${waiting ? inside : ''}<div class="ctrl">
           ${button('power', 'mdi:power', 'Power', w.off ? '' : 'on')}
           ${button('start', 'mdi:play', 'Start', 'go')}
           ${button('pause', 'mdi:pause', 'Pause', '')}
@@ -115,60 +124,77 @@ class WasherCard extends FancyCard {
   }
 }
 
+/** A spot in the drum: `share` of the way round, `radius` from the middle. */
+const inDrum = (share: number, radius: number) =>
+  [DRUM_X + radius * Math.cos(share * 2 * Math.PI), DRUM_Y + radius * Math.sin(share * 2 * Math.PI)].map((v) => v.toFixed(1));
+
+/** What turns: the holes of the drum and the clothes. */
+const drum = [
+  ...Array.from({ length: 16 }, (_, i) => {
+    const [x, y] = inDrum(i / 16, 50);
+    return `<circle cx="${x}" cy="${y}" r="1.8" fill="#0b1426" opacity=".5"/>`;
+  }),
+  ...[...CLOTHES, '#ffffff'].map((fill, i) => {
+    const [x, y] = inDrum(i / 6, 26);
+    return `<ellipse cx="${x}" cy="${y}" rx="17" ry="11" transform="rotate(${(60 * i + 40).toFixed(0)} ${x} ${y})" fill="${fill}" opacity=".92"/>`;
+  }),
+].join('');
+
+const bubbles = [0, 1, 2, 3, 4].map((i) => {
+  const rise = `style="animation:rise ${(2 + 0.5 * i).toFixed(1)}s ease-in infinite;animation-delay:-${0.7 * i}s"`;
+  return `<circle cx="${86 + 17 * i}" cy="222" r="${2 + (i % 3)}" fill="#dff4ff" opacity=".7" ${rise}/>`;
+}).join('');
+
+/** Over the glass: a tick when it is done, red for an error. */
+const DONE = `<circle cx="120" cy="178" r="64" fill="#22c55e" opacity=".22" class="glow"/>
+  <path d="M98 178 l16 16 l30 -34" fill="none" stroke="#eafff2" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`;
+const FAILED = '<circle cx="120" cy="178" r="64" fill="#ef4444" opacity=".25" class="glow"/>';
+
 /** The washing machine drawing: display, dial, progress ring, drum with clothes, water and bubbles. */
 function machine(w: ApplianceState, color: string, display: string) {
-  const clothes = [...CLOTHES, '#ffffff'].map((fill, i) => {
-    const a = (i / 6) * Math.PI * 2;
-    const x = DRUM_X + 26 * Math.cos(a);
-    const y = DRUM_Y + 26 * Math.sin(a);
-    return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="17" ry="11" transform="rotate(${((180 * a) / Math.PI + 40).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${fill}" opacity=".92"/>`;
-  }).join('');
-  let holes = '';
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * Math.PI * 2;
-    holes += `<circle cx="${(DRUM_X + 50 * Math.cos(a)).toFixed(1)}" cy="${(DRUM_Y + 50 * Math.sin(a)).toFixed(1)}" r="1.8" fill="#0b1426" opacity=".5"/>`;
-  }
-  const bubbles = w.running
-    ? [0, 1, 2, 3, 4]
-        .map(
-          (i) =>
-            `<circle cx="${86 + 17 * i}" cy="222" r="${2 + (i % 3)}" fill="#dff4ff" opacity=".7" style="animation:rise ${(2 + 0.5 * i).toFixed(1)}s ease-in infinite;animation-delay:-${0.7 * i}s"/>`,
-        )
-        .join('')
-    : '';
   const water = w.running ? 192 : w.paused ? 196 : 248; // how high the water stands
+  const dial = w.running ? 60 : w.off ? -50 : 20;
+  const done = `${((w.progress / 100) * RING).toFixed(1)} ${RING.toFixed(1)}`;
+  const progress = `<circle cx="120" cy="178" r="84" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round"
+    stroke-dasharray="${done}" transform="rotate(-90 120 178)"/>`;
   return `<svg viewBox="0 0 240 306" role="img" aria-label="Washing machine">
-          <defs>
-            <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfcfe"/><stop offset="1" stop-color="#cfd6e4"/></linearGradient>
-            <radialGradient id="glass" cx=".35" cy=".3"><stop offset="0" stop-color="#2b4170"/><stop offset="1" stop-color="#0d1630"/></radialGradient>
-            <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd4ff" stop-opacity=".85"/><stop offset="1" stop-color="#2b7fd6" stop-opacity=".9"/></linearGradient>
-            <clipPath id="drumClip"><circle cx="120" cy="178" r="59"/></clipPath>
-          </defs>
-          <ellipse cx="120" cy="298" rx="92" ry="6" fill="#000" opacity=".25"/>
-          <rect x="20" y="8" width="200" height="284" rx="24" fill="url(#body)" stroke="#aeb8cb" stroke-width="2"/>
-          <rect x="20" y="8" width="200" height="66" rx="24" fill="#e6ebf4"/>
-          <rect x="20" y="52" width="200" height="22" fill="#e6ebf4"/>
-          <line x1="28" y1="74" x2="212" y2="74" stroke="#aeb8cb" stroke-width="1.5"/>
-          <rect x="58" y="24" width="96" height="32" rx="8" fill="#0a1220"/>
-          <text x="106" y="47" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="19" font-weight="700" fill="${color}" ${w.running ? '' : 'opacity=".9"'}>${esc(display)}</text>
-          <circle cx="188" cy="40" r="15" fill="#d3dae8" stroke="#aeb8cb" stroke-width="2"/>
-          <line x1="188" y1="40" x2="188" y2="29" stroke="#4b5870" stroke-width="3" stroke-linecap="round" transform="rotate(${w.running ? 60 : w.off ? -50 : 20} 188 40)"/>
-          <circle cx="40" cy="40" r="5" fill="${w.off ? '#9aa5ba' : color}" ${w.running ? 'class="glow"' : ''}/>
-          <circle cx="120" cy="178" r="84" fill="none" stroke="#c0c9da" stroke-width="7" opacity=".7"/>
-          ${w.progress > 0 ? `<circle cx="120" cy="178" r="84" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${((w.progress / 100) * RING).toFixed(1)} ${RING.toFixed(1)}" transform="rotate(-90 120 178)"/>` : ''}
-          <circle cx="120" cy="178" r="76" fill="#cfd6e4" stroke="#a9b3c8" stroke-width="4"/>
-          <circle cx="120" cy="178" r="64" fill="url(#glass)"/>
-          <g clip-path="url(#drumClip)">
-            <g class="drum ${w.running ? '' : 'stop'}">${holes}${clothes}</g>
-            <g transform="translate(0 ${water})"><g class="wave" style="${w.running ? '' : 'animation:none'}"><path d="M40 0 q10 -8 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 V90 H40 Z" fill="url(#water)"/></g></g>
-            ${bubbles}
-          </g>
-          <ellipse cx="96" cy="148" rx="26" ry="12" transform="rotate(-35 96 148)" fill="#fff" opacity=".16"/>
-          <circle cx="120" cy="178" r="64" fill="none" stroke="#8d98b0" stroke-width="2" opacity=".6"/>
-          ${w.finished ? '<circle cx="120" cy="178" r="64" fill="#22c55e" opacity=".22" class="glow"/><path d="M98 178 l16 16 l30 -34" fill="none" stroke="#eafff2" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>' : ''}
-          ${w.error ? '<circle cx="120" cy="178" r="64" fill="#ef4444" opacity=".25" class="glow"/>' : ''}
-          <rect x="96" y="268" width="48" height="8" rx="4" fill="#b8c1d3"/>
-        </svg>`;
+    <defs>
+      <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfcfe"/><stop offset="1" stop-color="#cfd6e4"/></linearGradient>
+      <radialGradient id="glass" cx=".35" cy=".3"><stop offset="0" stop-color="#2b4170"/><stop offset="1" stop-color="#0d1630"/></radialGradient>
+      <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#7fd4ff" stop-opacity=".85"/><stop offset="1" stop-color="#2b7fd6" stop-opacity=".9"/>
+      </linearGradient>
+      <clipPath id="drumClip"><circle cx="120" cy="178" r="59"/></clipPath>
+    </defs>
+    <ellipse cx="120" cy="298" rx="92" ry="6" fill="#000" opacity=".25"/>
+    <rect x="20" y="8" width="200" height="284" rx="24" fill="url(#body)" stroke="#aeb8cb" stroke-width="2"/>
+    <rect x="20" y="8" width="200" height="66" rx="24" fill="#e6ebf4"/>
+    <rect x="20" y="52" width="200" height="22" fill="#e6ebf4"/>
+    <line x1="28" y1="74" x2="212" y2="74" stroke="#aeb8cb" stroke-width="1.5"/>
+    <rect x="58" y="24" width="96" height="32" rx="8" fill="#0a1220"/>
+    <text x="106" y="47" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="19" font-weight="700"
+      fill="${color}" ${w.running ? '' : 'opacity=".9"'}>${esc(display)}</text>
+    <circle cx="188" cy="40" r="15" fill="#d3dae8" stroke="#aeb8cb" stroke-width="2"/>
+    <line x1="188" y1="40" x2="188" y2="29" stroke="#4b5870" stroke-width="3" stroke-linecap="round" transform="rotate(${dial} 188 40)"/>
+    <circle cx="40" cy="40" r="5" fill="${w.off ? '#9aa5ba' : color}" ${w.running ? 'class="glow"' : ''}/>
+    <circle cx="120" cy="178" r="84" fill="none" stroke="#c0c9da" stroke-width="7" opacity=".7"/>
+    ${w.progress > 0 ? progress : ''}
+    <circle cx="120" cy="178" r="76" fill="#cfd6e4" stroke="#a9b3c8" stroke-width="4"/>
+    <circle cx="120" cy="178" r="64" fill="url(#glass)"/>
+    <g clip-path="url(#drumClip)">
+      <g class="drum ${w.running ? '' : 'stop'}">${drum}</g>
+      <g transform="translate(0 ${water})"><g class="wave" style="${w.running ? '' : 'animation:none'}">
+        <path d="M40 0 q10 -8 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 V90 H40 Z" fill="url(#water)"/></g></g>
+      ${w.running ? bubbles : ''}
+    </g>
+    <ellipse cx="96" cy="148" rx="26" ry="12" transform="rotate(-35 96 148)" fill="#fff" opacity=".16"/>
+    <circle cx="120" cy="178" r="64" fill="none" stroke="#8d98b0" stroke-width="2" opacity=".6"/>
+    ${w.finished ? DONE : ''}
+    ${w.error ? FAILED : ''}
+    <rect x="96" y="268" width="48" height="8" rx="4" fill="#b8c1d3"/>
+  </svg>`;
 }
 
-export const washer = ['fancy-washer-card', WasherCard, { name: 'Fancy washing machine', description: 'An animated washer, dryer or dishwasher with its controls' }] as const;
+export const washer = ['fancy-washer-card', WasherCard, {
+  name: 'Fancy washing machine', description: 'An animated washer, dryer or dishwasher with its controls',
+}] as const;

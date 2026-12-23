@@ -74,7 +74,10 @@ class ClimateCard extends FancyCard {
 
 function dial(t: ReturnType<typeof readThermostat>, room: Room) {
   const step = (by: number, sign: string, label: string) =>
-    `<button class="pb" data-act="temp" data-ent="${esc(room.climate)}" data-delta="${by}" aria-label="${label}"${t.target == null ? ' disabled' : ''}>${sign}</button>`;
+    [
+      `<button class="pb" data-act="temp" data-ent="${esc(room.climate)}" data-delta="${by}" aria-label="${label}"`,
+      `${t.target == null ? ' disabled' : ''}>${sign}</button>`,
+    ].join('');
   return [
     `<div class="cell${t.heating || t.cooling ? ' busy' : ''}${t.off ? ' off' : ''}" style="--c:${t.color}">`,
     dialSvg(t, room.climate, { ink: 'currentColor' }),
