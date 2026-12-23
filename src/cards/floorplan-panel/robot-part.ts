@@ -73,7 +73,7 @@ export class RobotPart {
     const delayed = !!pt && isDelayed(h, vacuum);
     this.direction = sample?.heading != null ? planDirection(map.matrix, sample.heading) : null;
     const dot = sr.getElementById('vdot-' + vacuum.id);
-    const p = model.planPercent(...(pt ?? map.dock));
+    const p = model.planPercent(...(pt ?? vacuum.at ?? [0, 0]));
     if (dot) {
       dot.classList.toggle('on', !!pt);
       dot.classList.toggle('delayed', delayed);

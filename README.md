@@ -1,64 +1,64 @@
-# Home Assistant custom cards
+# Home Assistant dashboards for any home
 
-Dashboards for a home in Home Assistant. The Home Map is the screen for a computer, a wall tablet or a phone: your floor
-plan, with tabs for Lights, Climate, Media and Chores. The room panel is for a small landscape touch screen in the room
-itself, without tabs. Five dashboard panels and eight standalone cards share one description of your home, its *profile*:
-rooms, devices and floor plan.
+Your floor plan as a live dashboard, and cards for everything around it: lights, heating, robot vacuums, appliances,
+music, films, locks and warnings.
 
-The cards are general and the profile holds everything that is special about one home. That isn't true everywhere yet:
-[known exceptions](docs/architecture.md#known-exceptions) lists where it isn't, and the
-[plan](docs/any-home-plan.md) how to get there.
+The cards are the same for every home. Yours is described in [one document](config/README.md) inside your Home
+Assistant: rooms, devices, buttons and the floor plan. It is made to be written by an LLM that can see your home through
+[ha-mcp](https://github.com/homeassistant-ai/ha-mcp), and to be read and changed by you.
 
-## Quick start
+## Set up your home
 
-Use Node.js 24. From the repository root, install dependencies and test the fictional example.
+Give an LLM access to your Home Assistant through ha-mcp, a picture of your home with one length you know, and this
+sentence:
+
+> Set up the cards from https://github.com/einarhg/home-assistant-cards in my Home Assistant. Follow docs/setup.md.
+
+It looks at what you have, asks [a few questions](docs/setup.md#the-questions), draws your floor plan, and shows you
+what it will make before it makes it. For a device that the cards don't know well yet, it offers to write [a
+module](docs/devices.md). [docs/setup.md](docs/setup.md) also works without an LLM.
+
+## Cards
+
+| Card | Lovelace type |
+|---|---|
+| Home Map: the floor plan with tabs for Lights, Climate, Media and Chores | `custom:floorplan-panel-card` |
+| Overview: the home on one page | `custom:overview-panel-card` |
+| Room panel: a small touch screen in one room | `custom:living-room-panel-card` |
+| Lights, robot vacuum | `custom:lights-panel-card`, `custom:vacuum-panel-card` |
+| Heating by room, films | `custom:heating-history-card`, `custom:movie-night-card` |
+| Home health: what is offline, silent or low on battery | `custom:home-health-card` |
+| Home settings: what is wrong with them, what could be added, an editor | `custom:home-settings-card` |
+| Small cards for any dashboard | `custom:fancy-hero-card`, `custom:fancy-washer-card`, `custom:fancy-climate-card`, `custom:fancy-rooms-card`, `custom:fancy-vacuum-card`, `custom:fancy-music-card` |
+
+All are in one file. [docs/cards.md](docs/cards.md) says what each does.
+
+## Try it
+
+With Node.js 24:
 
 ```sh
 npm ci
 npx playwright install chromium
 npm test
+npm run plan -- townhouse
 ```
 
-[Create your home profile](config/README.md), then run `npm test` again to build your cards
-in `dist/`. Tests send no commands to Home Assistant.
-
-**Privacy.** Home Assistant serves files in `www/` without asking for a login. The built cards contain entity IDs and
-your floor plan. Keep secrets out of profiles.
-
-## First installation
-
-1. Copy `dist/chunks/` and the six `dist/*.js` files into a `www/cards/` folder that holds nothing else.
-2. Register each entry in `dist/versions.json` as a JavaScript module in Home Assistant.
-   Use the full address including `?v=`. The modules load the shared chunks by themselves.
-3. Add cards to your dashboard by type. For example, use `type: custom:floorplan-panel-card`
-   for the map.
-
-For updates, use [`npm run deploy`](docs/development.md#deployment).
-
-## Cards
-
-| Card | Module | Lovelace type |
-|---|---|---|
-| Home Map | `floorplan-panel.js` | `custom:floorplan-panel-card` |
-| Overview | `overview-panel.js` | `custom:overview-panel-card` |
-| Home health | `overview-panel.js` | `custom:home-health-card` |
-| Room panel | `living-room-panel.js` | `custom:living-room-panel-card` |
-| Lights | `lights-panel.js` | `custom:lights-panel-card` |
-| Vacuum | `vacuum-panel.js` | `custom:vacuum-panel-card` |
-| Fancy cards | `fancy-cards.js` | `custom:fancy-hero-card`, `custom:fancy-washer-card`, `custom:fancy-climate-card`, `custom:fancy-rooms-card`, `custom:fancy-vacuum-card`, `custom:fancy-music-card` |
-| Heating by room and Movie night | `fancy-cards.js` | `custom:heating-history-card`, `custom:movie-night-card` |
+The last one draws an example home into `config/townhouse/preview/`.
 
 ## Documentation
 
 | To find out | Read |
 |---|---|
-| What each card does, and its settings | [docs/cards.md](docs/cards.md) |
-| How to describe your home | [config/README.md](config/README.md) |
-| Which devices work, and what to do about others | [docs/devices.md](docs/devices.md) |
+| How to set up a home | [docs/setup.md](docs/setup.md), [docs/floor-plan.md](docs/floor-plan.md) |
+| What a home's settings are, and how to change them | [config/README.md](config/README.md), [docs/settings.md](docs/settings.md) |
+| Which devices work, and how to add support for others | [docs/devices.md](docs/devices.md) |
+| What each card does | [docs/cards.md](docs/cards.md) |
+| Which helpers and automations it needs | [home-assistant/README.md](home-assistant/README.md) |
 | How to test and deploy | [docs/development.md](docs/development.md) |
-| How the code is organised, and what is out of place | [docs/architecture.md](docs/architecture.md) |
+| How the code is organised | [docs/architecture.md](docs/architecture.md) |
 | The rules for changes, for people and LLMs | [AGENTS.md](AGENTS.md) |
-| The plan for "any home, set up by an LLM" | [docs/any-home-plan.md](docs/any-home-plan.md) |
+| Why it is built this way | [docs/any-home-plan.md](docs/any-home-plan.md) |
 
 ## Licence
 

@@ -1,3 +1,4 @@
+import { townhouse, townhouseStates } from '../townhouse.mts';
 import type { Fixture } from '../fixture-types.mts';
 import type { TestStates } from '../states.mts';
 // Fake HA states for lights-panel-card (dashboard dashboard-test, config: just the type).
@@ -173,6 +174,11 @@ export default {
       prep: [{ click: '.rows [data-i="0"].lvb' }],
       controls: '[data-a="back"]',
       actions: [],
+    },
+    {
+      name: 'townhouse',
+      about: 'Another home: a room without a group, one that is a switch, no scenes.',
+      base: 'townhouse', states: townhouseStates(), hass: townhouse, time: '2026-12-20T15:20:00Z', controls: '[data-a="none"]', actions: [],
     },
   ],
 } satisfies Fixture;

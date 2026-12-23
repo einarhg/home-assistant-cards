@@ -1,18 +1,19 @@
 # Rules for changing this project
 
-These cards are meant to work in any home. What is special about one home is a setting, never code. Keeping that true,
+These cards work in any home. What is special about one home is a setting, never code. Keeping that true,
 and keeping the code in good order through every change, matters more than being done quickly.
 
 [README.md](README.md) says what the project is. Read what fits the work before you start:
 
 | You are about to | Read |
 |---|---|
-| Change code | [docs/architecture.md](docs/architecture.md): where code goes, what exists already, what is out of place today |
+| Set up somebody's home | [docs/setup.md](docs/setup.md), [docs/floor-plan.md](docs/floor-plan.md) |
+| Change code | [docs/architecture.md](docs/architecture.md): where code goes, what exists already |
 | Do anything about a device, or meet one the cards don't know | [docs/devices.md](docs/devices.md) |
-| Change settings, rooms or the floor plan | [config/README.md](config/README.md) |
+| Change settings, rooms or the floor plan | [config/README.md](config/README.md), [docs/settings.md](docs/settings.md) |
 | Change what a card does | [docs/cards.md](docs/cards.md) |
 | Test or deploy | [docs/development.md](docs/development.md) |
-| Work towards "any home, set up by an LLM" | [docs/any-home-plan.md](docs/any-home-plan.md). It is a proposal. Start a phase only when the owner asks for it |
+| Question why something is built this way | [docs/any-home-plan.md](docs/any-home-plan.md) |
 
 ## 1. Decide where it belongs
 
@@ -23,7 +24,7 @@ Before writing anything, ask these in order. The first yes decides.
 2. **Is it how one brand or integration behaves?** Status words, program codes, units, odd attributes. Then it belongs
    in that brand's *device module*.
 3. **Is it only true in this home?** Rooms, names, entity IDs, positions, levels, which buttons there are. Then it is a
-   *setting* in the home's profile. Never in code, comments, tests or docs.
+   *setting* of that home. Never in code, comments, tests or docs.
 
 Most requests are a mix. Take them apart:
 
@@ -47,18 +48,18 @@ Most requests are a mix. Take them apart:
 
 When a home has a device or brand without support, say so and offer to build a module, without being asked. Say what
 works now, what is missing and what you would build. [docs/devices.md](docs/devices.md) has the steps and an example.
-Don't work around it in a card or the profile, and don't leave the device out silently.
+Don't work around it in a card or the settings, and don't leave the device out silently.
 
 ## 3. Keep the structure
 
-- **Imports go one way,** down the [layers](docs/architecture.md#folders-and-imports): core, home, ui, devices, features,
-  cards. Two features, two kinds of device or two cards never import each other. The tests check it.
-- **Settings are handed in.** Only a card's `config.ts` reads the profile. Everything else gets what it needs from its
-  caller.
+- **Imports go one way,** down the [layers](docs/architecture.md#folders-and-imports): core, home, ui, devices,
+  features, cards. Two features, two kinds of device or two cards never import each other. The tests check it.
+- **Settings are handed in.** A card has its home as `this.home`. Everything else gets what it needs from its caller.
+- **There may be none, one or several of everything:** rooms, floors, each kind of device. Loop, and try the townhouse.
 - **Every fact and every piece of logic exists once.** Look for it before writing a helper. Shared code wins
   over a card's own near-copy, even when the card did something slightly differently. Tell the owner what changed, from
   the snapshot diff.
-- **One name for each thing,** the same in the profile, the code and the docs. It says what the thing is for, not which
+- **One name for each thing,** the same in the settings, the code and the docs. It says what the thing is for, not which
   room, brand or home it was first made for.
 - **One job for each file.** When a file passes about 400 lines, or describing it takes an "and", split it before you
   add to it.
@@ -67,7 +68,8 @@ Don't work around it in a card or the profile, and don't leave the device out si
   owner.
 - **Moving and changing are separate commits.** Moving or renaming code leaves every snapshot as it was.
 - **Take out what you replace,** in the same change: the old setting, branch, style, test and text.
-- **Keep element names (`custom:<tag>`) and `www` file names.** Dashboards and resources refer to them.
+- **Keep element names (`custom:<tag>`) and the names of settings.** Every home's dashboards and settings refer to them.
+  A setting that must change needs a way over for homes that have it.
 
 ## 4. Finish the change
 
@@ -81,12 +83,12 @@ A change is done when all of this is true:
 
 | You changed | Update |
 |---|---|
-| A setting | `src/home/profile-schema.ts`, the checks in `config/load.mts`, `config/example/`, `test/unit/profile.test.mts`, [config/README.md](config/README.md) |
+| A setting | `src/home/settings.ts`, `npm run reference`, an example home in `config/`, `test/unit/settings.test.mts` |
 | What a card shows or does | A scenario in `test/fixtures/`, [docs/cards.md](docs/cards.md) |
-| Support for a device or brand | Its recorded states in a fixture, the table in [docs/devices.md](docs/devices.md) |
+| Support for a device or brand | Its recorded states in a test, the table in [docs/devices.md](docs/devices.md) |
 | Where code lives, or a known exception | [docs/architecture.md](docs/architecture.md) |
-| What the cards need in Home Assistant: a helper, script, automation or dashboard setting | [The table in config/README.md](config/README.md#what-lives-in-home-assistant-only) |
-| A step of the plan | Its status in [docs/any-home-plan.md](docs/any-home-plan.md) |
+| What the cards need in Home Assistant: a helper, script or automation | [home-assistant/](home-assistant/README.md) |
+| How a home is set up | [docs/setup.md](docs/setup.md) |
 
 Each fact has one place in the docs too. Link to it instead of repeating it.
 
@@ -105,10 +107,10 @@ The repository is public.
 - Work in this clone, on `main` unless told otherwise. Commit and push to GitHub. End commit messages with the
   `Co-Authored-By` line your tool asks for. Other sessions may be working in the same clone, so add only your own files.
 - Never edit the deployed `www/cards` folder. Deploy with `npm run deploy`, which needs the `HA_TOKEN` user environment
-  variable. Nothing deploys on push. Without the token: copy `dist/chunks/*` to its `chunks` folder and every
-  `dist/<card>.js` there, and change the resource addresses through Home Assistant's API, for example with ha-mcp.
+  variable. Nothing deploys on push. Without the token: copy `dist/home-cards.js` there, and change the resource's
+  address to the one in `dist/versions.json` through Home Assistant's API, for example with ha-mcp.
 - After a deployment, check the dashboard in a browser: the new `?v=` script loads, the card draws, and the console has
   no new errors.
-- Change dashboards and resources through Home Assistant's API, never by editing `.storage`. Keep a copy of a
-  dashboard's configuration before you change it.
+- Change dashboards, settings and resources through Home Assistant's API, never by editing `.storage`. Keep a copy of a
+  dashboard's configuration before you change it. `npm run settings -- push` keeps one of the settings.
 - No screenshot comparisons. The snapshot tests are the check.

@@ -34,13 +34,14 @@ export function robotSvg(cleaning: boolean, color: string) {
 
 /** Battery ring with the percentage inside, and a bolt while charging. */
 export function batteryRing(pct: number | null, charging: boolean) {
+  if (pct == null) return '';
   const r = 26;
   const circ = 2 * Math.PI * r;
-  const p = pct == null ? 0 : Math.max(0, Math.min(100, pct));
+  const p = Math.max(0, Math.min(100, pct));
   return `<svg class="bat" viewBox="0 0 64 64" aria-label="Battery">
       <circle cx="32" cy="32" r="${r}" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="6"/>
       <circle cx="32" cy="32" r="${r}" fill="none" stroke="${levelColor(p)}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${((p / 100) * circ).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 32 32)"/>
-      <text x="32" y="${charging ? 33 : 37}" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">${pct == null ? '–' : Math.round(p)}</text>
+      <text x="32" y="${charging ? 33 : 37}" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">${Math.round(p)}</text>
       ${charging ? '<path d="M33 38 l-4 7 h4 l-2 6 l6 -9 h-4 l2 -4z" fill="#fde047"/>' : '<text x="32" y="47" text-anchor="middle" font-size="7" fill="#fff" opacity=".7">%</text>'}
     </svg>`;
 }

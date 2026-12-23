@@ -7,7 +7,7 @@ import { esc } from '../../core/text.ts';
 import { isWaiting, wordsOf } from '../../devices/appliance/index.ts';
 import type { Appliance } from '../../devices/appliance/index.ts';
 import { batteryRing, robotSvg } from '../../devices/vacuum/drawing.ts';
-import { canDo, isBusy, moduleOf, readVacuum, vacuumColour, vacuumSummary } from '../../devices/vacuum/index.ts';
+import { canDo, isBusy, moduleOf, readVacuum, roomZones, vacuumColour, vacuumSummary } from '../../devices/vacuum/index.ts';
 import type { Vacuum, VacuumCommand, VacuumState } from '../../devices/vacuum/index.ts';
 import { createLaundryPanel } from '../../features/laundry/popup.ts';
 import { devicesOf } from '../../home/home.ts';
@@ -65,7 +65,7 @@ export class CleanPart {
   /** The rooms the robot can clean on their own, each with its zone. */
   private get zoneOf() {
     const { vacuum, card } = this;
-    return vacuum ? moduleOf(vacuum).zones(card.hass, vacuum, card.home.rooms) : {};
+    return vacuum ? roomZones(card.hass, card.home, vacuum) : {};
   }
 
   private get zones() { return [...new Set(Object.values(this.zoneOf))]; }
@@ -175,7 +175,7 @@ export class CleanPart {
     const waiting = isWaiting(card.hass, appliance);
     const words = wordsOf(appliance);
     card.shadowRoot.getElementById('chore-' + appliance.id)?.classList.toggle('warn', waiting);
-    this.put('chore-' + appliance.id, `<ha-icon icon="${words.icon}${waiting ? '-alert' : ''}"></ha-icon><span><b>${waiting ? words.waiting : esc(appliance.name)}</b><small>${esc(card.model.applianceText(appliance))}</small></span>${icon('chevron-right')}`);
+    this.put('chore-' + appliance.id, `<ha-icon icon="${words.icon}${waiting ? '-alert' : ''}"></ha-icon><span><b>${waiting ? words.waiting : esc(appliance.name)}</b><small>${esc(card.model.applianceText(appliance, false))}</small></span>${icon('chevron-right')}`);
   }
 
   private put(id: string, html: string) {
@@ -213,7 +213,7 @@ export class CleanPart {
     const colour = vacuumColour(robot);
     const where = preparing ? 'Getting ready to clean'
       : here ? `In the ${nameOf(here).toLowerCase()}`
-        : robot.docked && !robot.cleaning ? 'On the dock' : vacuumSummary(robot);
+        : robot.docked && !robot.cleaning ? 'On the dock' : vacuumSummary(robot, card.home.units);
     const pick = vacuums.length > 1 ? `<div class="seg" role="group" aria-label="Robot">${vacuums.map((v) => `<button class="${v === vacuum ? 'on' : ''}" data-cl="robot" data-e="${esc(v.id)}">${esc(v.name)}</button>`).join('')}</div>` : '';
     const button = (action: string, name: string, symbol: string, go = false) =>
       `<button class="pb${go ? ' go' : ''}" data-cl="${action}">${icon(symbol)}${esc(name)}</button>`;

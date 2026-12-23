@@ -2,7 +2,7 @@
 
 import { stateObj } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
-import { greeting } from '../../core/time.ts';
+import { greeting, timeText } from '../../core/time.ts';
 import { readAppliance, timeLeft } from '../../devices/appliance/index.ts';
 import { readHeater } from '../../devices/heater.ts';
 import { readVacuum } from '../../devices/vacuum/index.ts';
@@ -42,13 +42,7 @@ export function summaryLine(hass: HassStates | undefined, home: Home, x: {
   const { temp: ot, fallback } = outsideReading(hass, home);
   const outside = ot != null ? `${Math.round(ot) === 0 ? 0 : Math.round(ot)}°${fallback ? ' forecast' : ''}` : '';
   const say = (text: string) => ({ text, outside });
-  const at = (t: string) => {
-    try {
-      return new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: home.timeZone });
-    } catch (e) {
-      return '';
-    }
-  };
+  const at = (t: string) => timeText(t, home);
   // 1. problems
   const [worst, ...others] = x.warnings;
   if (worst) {
@@ -83,7 +77,8 @@ export function summaryLine(hass: HassStates | undefined, home: Home, x: {
     return t > now - 1800e3 && t < now + 12 * 3600e3;
   });
   const wetWord = (cd?: string | null) => /rain|pour|snow|hail/.test(cd || '');
-  const wet = (f: ForecastEntry) => wetWord(f.condition) || (f.precipitation || 0) >= 0.3;
+  const least = wa.precipitation_unit === 'in' ? 0.012 : 0.3; // 0.3 mm
+  const wet = (f: ForecastEntry) => wetWord(f.condition) || (f.precipitation || 0) >= least;
   const kind = (cd?: string | null) => (/snowy-rainy/.test(cd || '') ? 'Sleet' : /snow/.test(cd || '') ? 'Snow' : 'Rain');
   if (fc.length) {
     if (wx && wetWord(wx.state)) {
@@ -93,14 +88,14 @@ export function summaryLine(hass: HassStates | undefined, home: Home, x: {
       const f = fc.find((h) => Date.parse(h.datetime) > now && wet(h));
       if (f) return say(`${greet}. ${kind(f.condition)} from ${at(f.datetime)}.`);
     }
-    const unit = wa.wind_speed_unit || 'm/s';
+    const unit = String(wa.wind_speed_unit || 'm/s');
     const toMs = unit === 'km/h' ? 1 / 3.6 : unit === 'mph' ? 0.447 : unit === 'kn' ? 0.514 : 1;
     let windiest: (ForecastEntry & { wind_speed: number }) | undefined;
     for (const h of fc) {
       const speed = h.wind_speed;
       if (speed != null && Number.isFinite(speed) && (!windiest || speed > windiest.wind_speed)) windiest = { ...h, wind_speed: speed };
     }
-    if (windiest && windiest.wind_speed * toMs >= 15) return say(`Strong wind ahead, ${Math.round(windiest.wind_speed * toMs)} m/s around ${at(windiest.datetime)}.`);
+    if (windiest && windiest.wind_speed * toMs >= 15) return say(`Strong wind ahead, ${Math.round(windiest.wind_speed)} ${unit} around ${at(windiest.datetime)}.`);
   }
   // 4. time of day
   const sun = stateObj(hass, home.sun)?.attributes || {};

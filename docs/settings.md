@@ -23,6 +23,7 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 | Field | Value | |
 |---|---|---|
 | `time_zone` | text | Like Europe/Paris. Home Assistant's own unless set |
+| `clock` | `12`, `24` | 12 or 24 hours. As in the Home Assistant profile unless set |
 | `weather` | `weather.…` |  |
 | `outside` | ID | The room whose sensors are the outside reading |
 | `main_room` | ID | The room that opens first, and the one of a room panel without its own. The first room with a light unless set |
@@ -79,7 +80,7 @@ Every device has a `kind`, an `entity`, and these:
 | `name` | text | What it is called on screen. A short name fits best |
 | `icon` | icon, like `mdi:sofa` |  |
 | `room` | ID | Where it is. Its controls are in that room's sheet |
-| `at` | 2 numbers | Where it is on the plan |
+| `at` | 2 numbers | Where it is on the plan. For a robot: its dock |
 | `at_portrait` | 2 numbers | Another place when the plan is turned for an upright screen |
 
 ### Kind `vacuum`
@@ -90,14 +91,13 @@ Every device has a `kind`, an `entity`, and these:
 | `module` | ID | The device module that knows this brand or integration. Without it the basics work |
 | `entities` | by name: any entity | The device's other entities, by what they are for. The names are at the end of docs/settings.md |
 | `rooms` | by name: number | Which room has which number on the robot's own map. Rooms it knows as one have the same number |
-| `map` | fields below | Where the robot is on the plan |
+| `map` | fields below | For a robot that says where it is: how its own map lies on the plan. `npm run plan -- robot` works it out |
 
 #### `devices[].map`
 
 | Field | Value | |
 |---|---|---|
 | `matrix` * | 6 numbers | Turns the robot's x, y into plan coordinates: `x' = a·x + b·y + c`, `y' = d·x + e·y + f` |
-| `dock` * | 2 numbers | The dock on the plan |
 | `dock_radius` | number above 0 | How close to the dock counts as being there, in the robot's units. 300 unless set |
 
 ### Kind `appliance`
@@ -291,7 +291,7 @@ Every device has a `kind`, an `entity`, and these:
 | `icon` | icon, like `mdi:sofa` |  |
 | `lights` * | list of `light.…` |  |
 | `film` * | whole number, 0–100 | Brightness during the film, in percent. 0 is off |
-| `break` * | whole number, 0–100 | Brightness in the break |
+| `intermission` * | whole number, 0–100 | Brightness in the break |
 
 ## Entities of a device, by module
 

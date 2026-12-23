@@ -157,7 +157,7 @@ export const PLEX = 'media_player.demo_plex';
 export const TV = 'media_player.demo_main_tv';
 /** The menu for films, with a drop-down for what goes on and a text for the levels. */
 export function withFilms(settings: Settings) {
-  const lamp = (id: string, name: string, light: string, film: number, pause: number) => ({ id, name, lights: ['light.demo_' + light], film, break: pause });
+  const lamp = (id: string, name: string, light: string, film: number, intermission: number) => ({ id, name, lights: ['light.demo_' + light], film, intermission });
   settings.films = {
     room: 'living', tv: 'tv', player: PLEX, module: 'plex',
     script: 'script.demo_movie', saved: 'scene.demo_movie_before', levels: 'input_text.demo_movie_levels', mode: 'input_select.demo_movie_mode',

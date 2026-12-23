@@ -52,7 +52,7 @@ export class SidePart {
     const { film } = this;
     const player = card.music.player();
     if (film) put('rc-mu', filmHtml(h, filmSetup(home), film, { idle: readPlayer(h, player).idle }));
-    else if (mainPlayer(home)) put('rc-mu', playerHtml(h, player, { volume: false }));
+    else if (mainPlayer(home)) put('rc-mu', playerHtml(h, home, player, { volume: false }));
     else sr.getElementById('rc-mu')?.remove();
     if (home.weather) put('rc-wx', weatherCardHtml(h, home, card.forecast(), card.dailyForecast()));
     const vacuums = vacuumsHtml(h, home, (vacuum) => card.vacuumControl.busy(vacuum));

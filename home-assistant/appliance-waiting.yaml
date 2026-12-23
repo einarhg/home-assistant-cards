@@ -1,0 +1,79 @@
+blueprint:
+  name: Appliance is still full
+  description: >-
+    Turns on a helper when a washer, dryer or dishwasher is done, and off again when it is opened or started. The Home
+    Assistant cards then say that the load is still inside (`waiting` of the appliance in their settings).
+  domain: automation
+  author: einarhg
+  source_url: https://github.com/einarhg/home-assistant-cards/blob/main/home-assistant/appliance-waiting.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    state:
+      name: State
+      description: The sensor that says what the appliance is doing (`entity` of the appliance).
+      selector:
+        entity:
+          domain: [sensor, binary_sensor, switch]
+    helper:
+      name: Helper
+      description: The toggle that is on while the load is inside.
+      selector:
+        entity:
+          domain: input_boolean
+    done:
+      name: States that mean it is done
+      default: [finished, finish, complete, completed, done, end, program_ended]
+      selector:
+        select:
+          multiple: true
+          custom_value: true
+          options: [finished, finish, complete, completed, done, end, program_ended, "off"]
+    started:
+      name: States that mean it runs again
+      default: [run, running, in_use, "on"]
+      selector:
+        select:
+          multiple: true
+          custom_value: true
+          options: [run, running, in_use, "on"]
+    door:
+      name: Door
+      description: A sensor that is on while its door is open. Without one, somebody marks it as emptied on a card.
+      default: []
+      selector:
+        entity:
+          domain: binary_sensor
+          multiple: true
+
+mode: queued
+max_exceeded: silent
+triggers:
+  - trigger: state
+    id: done
+    entity_id: !input state
+    to: !input done
+  - trigger: state
+    id: started
+    entity_id: !input state
+    to: !input started
+  - trigger: state
+    id: opened
+    entity_id: !input door
+    to: "on"
+conditions:
+  - alias: Coming back online is no news
+    condition: template
+    value_template: "{{ trigger.from_state is not none and trigger.from_state.state not in ['unavailable', 'unknown'] }}"
+actions:
+  - if:
+      - condition: trigger
+        id: done
+    then:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: !input helper
+    else:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: !input helper

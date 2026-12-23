@@ -1,0 +1,140 @@
+# Setting up a home
+
+For an LLM that sets up the cards in somebody's Home Assistant, together with the person who lives there. People can
+follow it too.
+
+**You need** a connection to their Home Assistant through [ha-mcp](https://github.com/homeassistant-ai/ha-mcp), a
+picture of the home with one length you know, and answers to [the questions](#the-questions). A copy of this repository
+and Node.js 24 make it easier: they check the settings and draw the plan before anything goes to Home Assistant.
+
+**What you make** is one document, the home's *settings*: [every field](settings.md),
+[a small example](../config/studio/settings.json), [a big one](../config/example/settings.json),
+[one with two floors](../config/townhouse/settings.json). You never change `src/` for one home. If a home has a device
+the project doesn't know, say so and offer to [write a
+module](devices.md#when-a-home-has-a-device-the-project-doesnt-know).
+
+**Ask before you change anything in Home Assistant.** Steps 1 to 5 only read. Show the list of what step 6 will make,
+and wait for a yes. Never send a command to a device just to see what happens.
+
+| Step | With this repository | With ha-mcp only |
+|---|---|---|
+| 1 [Look](#1-look) | `npm run report -- --draft` | `ha_get_overview`, `ha_list_floors_areas`, `ha_search` |
+| 2 [Tell](#2-tell-what-works) | The report | The settings page, after step 6 |
+| 3 [Ask](#3-ask) | – | – |
+| 4 [Draw](#4-draw-the-floor-plan) | `npm run plan` | By [floor-plan.md](floor-plan.md), without the check |
+| 5 [Check](#5-check) | `npm run settings -- check` | The settings page says what is wrong |
+| 6 [Install](#6-install) | `npm run deploy`, `npm run settings -- push` | Marketplace, `ha_config_set_dashboard` |
+| 7 [Look at it](#7-look-at-it) | A browser | A browser, or the person's eyes |
+
+## 1 Look
+
+With the repository, give the tools [access](development.md#access-to-home-assistant) and run `npm run report --
+--draft`. It writes `config/local/settings.json` with the rooms from Home Assistant's areas, the devices with the module
+that suits each, and their entities. It also prints what it had to guess.
+
+Without it, collect the same: areas, and per area the light group, thermostat, temperature, humidity and presence
+sensors. Then the devices of [the kinds the cards know](devices.md#what-works-today), scenes, scripts and people. Match
+their entities to [the names each module uses](settings.md#entities-of-a-device-by-module).
+
+If areas are missing or things are in the wrong one, say so first. Tidy areas make everything after this easier, also
+outside these cards.
+
+## 2 Tell what works
+
+For each device that matters: fully supported, only the basics, or nothing. Be concrete about what is missing.
+[devices.md](devices.md#when-a-home-has-a-device-the-project-doesnt-know) has an example. Offer to write the module, now
+or later.
+
+## 3 Ask
+
+Ask everything together, each with a suggestion, so the person can answer "fine" to most.
+
+### The questions
+
+| | Question | Suggest | Goes to |
+|---|---|---|---|
+| | **Home and screens** | | |
+| 1 | What are the rooms called? Is one missing, or not worth showing? In which order? | The areas | `rooms` |
+| 2 | Which length on the picture do you know in metres, and which way is north? | The scale on the map | `plan` |
+| 3 | Where will you use it: phone, computer, a tablet on a wall? In which room? | Phone and computer | The dashboards |
+| 4 | Do you want every tab and section there are devices for? | Yes | `home.tabs`, `home.sections` |
+| 5 | Which buttons should be one tap away, such as Goodnight or a garage door? | Their scripts | `actions` |
+| 6 | Which of those need a second tap? | Everything that opens something | `confirm` |
+| | **Rooms** | | |
+| 7 | Which light or group is "the light" of each room? | The area's group | `light` |
+| 8 | Which sensor counts where a room has several? | The area's own | `temperature`, `humidity` |
+| 9 | Is there a balcony, terrace or garden, with a sensor? | – | `outdoor`, `home.outside` |
+| 10 | Which scenes do you use most? | – | `favourite_scenes` |
+| | **Devices** | | |
+| 11 | Which rooms may the robot clean? | All on its floor | `rooms` of the robot |
+| 12 | Should the screens remember that a finished wash is still inside? What shows it was emptied: a door sensor, or a tap? | Yes, a tap | `waiting`, [a blueprint](../home-assistant/README.md) |
+| 13 | Which speaker belongs to which room, and which is the main one? | The area's player | `main` |
+| 14 | Should lights change for films? Which ones, how bright, and in the break? | No | `films`, [two blueprints](../home-assistant/README.md) |
+| | **Permission** | | |
+| 15 | May I make helpers, scripts, automations and dashboards? | After you have seen the list | – |
+| 16 | These devices have no module: write one now, later, or keep the basics? May it go into the public project? | Basics now | – |
+
+Unlocking a door isn't a question: no card does it with a tap. The cards open Home Assistant's own dialog.
+
+## 4 Draw the floor plan
+
+[floor-plan.md](floor-plan.md) has the steps from a picture to a plan. A home works without one: leave out `plan`, and
+make the dashboards of Overview, Lights and the room panel first.
+
+## 5 Check
+
+`npm run settings -- check` names every mistake with its place, all at once. `npm run plan` finds rooms that overlap,
+doors beside their wall and lamps in the wrong room, and draws the plan over the picture. Show that drawing to the
+person.
+
+## 6 Install
+
+Show what you are about to make, and wait for a yes:
+
+1. **The cards.** With the repository: `npm run deploy` ([how](development.md#deployment)). It copies one file and
+   registers it. Without: Home Assistant's Marketplace (HACS before 2026.11), where this repository is added as a custom
+   one of the type Dashboard. The person accepts its notice and connects GitHub themselves.
+2. **Helpers, scripts and automations** for what they chose, from [the blueprints](../home-assistant/README.md).
+3. **The settings.** With the repository: `npm run settings -- push`. Without:
+
+   ```
+   ha_config_set_dashboard(url_path="home-cards", title="Home cards", icon="mdi:home-edit", show_in_sidebar=false,
+     config={"views": [{"title": "Home cards", "path": "settings", "type": "panel",
+                        "cards": [{"type": "custom:home-settings-card"}]}],
+             "home_cards": { …the settings… }})
+   ```
+
+4. **The dashboards.** One card fills a view of the type `panel`:
+
+   ```json
+   {"views": [{"title": "Home", "path": "home", "type": "panel", "cards": [{"type": "custom:floorplan-panel-card"}]}]}
+   ```
+
+   | For | Card |
+   |---|---|
+   | Phone, computer, wall tablet | `custom:floorplan-panel-card`, or `custom:overview-panel-card` without a floor plan
+   |
+   | A small touch screen in one room | `custom:living-room-panel-card` with `page: home` and `room: <room>`, and a
+   second view with `page: music` |
+   | Links from the map | `custom:vacuum-panel-card` and `custom:home-health-card`, each in a view. Put their addresses
+   in `home.pages` |
+
+5. Keep a list of everything you made, with its ID, and give it to the person. That is how it can be undone.
+
+## 7 Look at it
+
+Open each dashboard, and the settings page at `/home-cards`. The cards draw, the browser's console has no errors, and
+the page's report lists nothing by surprise. Tap a lamp together with the person. Then ask what they miss.
+
+## Changing it later
+
+One value at a time, in place:
+
+```
+ha_config_set_dashboard(url_path="home-cards", config_hash="…",
+  patch=[{"op": "replace", "path": "/home_cards/rooms/kitchen/light", "value": "light.kitchen_new"}])
+```
+
+`ha_config_get_dashboard(url_path="home-cards")` gives the settings and the hash. Open dashboards show the change at
+once. If it was a mistake they say so, with the place. People can edit on the page `/home-cards`, which doesn't save a
+mistake. With a copy of this repository, `npm run settings -- pull` brings the changes into it.

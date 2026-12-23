@@ -693,4 +693,55 @@ export const floorplanPanel: Behavior[] = [
       assert.deepEqual(await page.evaluate(() => window.calls), ['media_player.shuffle_set {"entity_id":"media_player.demo_lounge_audio","shuffle":true}']);
     },
   },
+  {
+    name: 'each floor has its own rooms and devices, and a warning leads to the right one', scenario: 'townhouse',
+    async check(page) {
+      const names = () => page.locator('.rchip .n').allTextContents();
+      assert.deepEqual(await names(), ['Hall', 'Kitchen', 'Living room', 'Garage', 'Garden']);
+      assert.equal(await page.locator('#bd-robot-down').count(), 1);
+      assert.equal(await page.locator('#time').textContent().then((t) => t?.replace(/\s/g, ' ')), '10:20 AM');
+      await page.locator('[data-floor=upper]').click();
+      assert.deepEqual(await names(), ['Bathroom', 'Study', 'Landing', 'Bedroom', 'Kids’ room']);
+      assert.equal(await page.locator('#bd-robot-down').count(), 0);
+      assert.match(await page.locator('#bd-robot-up .lbl').textContent() ?? '', /Cleaning/);
+      assert.match(await page.locator('#rv3').textContent() ?? '', /66\.4°/);
+      await page.locator('[data-floor=ground]').click();
+      await page.locator('#alc').click({ timeout: 3000 });
+      assert.deepEqual(await page.locator('.warning-list button').allTextContents(), ['Smoke detector offline · Landing']);
+      await page.keyboard.press('Escape');
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        card.hass = { ...card.hass, states: { ...card.hass.states, 'climate.upstairs': { state: 'unavailable' } } };
+      });
+      await page.locator('#alc').click({ timeout: 3000 });
+      await page.locator('.warning-list button', { hasText: 'Bedroom thermostat offline' }).click({ timeout: 3000 });
+      assert.equal(await page.locator('#sheet.open .ttl').textContent().then((t) => t?.startsWith('Bedroom')), true);
+      assert.equal(await page.locator('.floors .on').textContent(), 'Upstairs');
+    },
+  },
+  {
+    name: 'a button that needs a second tap waits for it', scenario: 'townhouse',
+    async check(page) {
+      const garage = page.locator('[data-action="script.garage_door"]');
+      await garage.click();
+      assert.equal(await garage.textContent(), 'Tap again');
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+      await garage.click();
+      assert.deepEqual(await page.evaluate(() => window.calls), ['script.turn_on {"entity_id":"script.garage_door"}']);
+      assert.equal(await page.locator('.toast.on').textContent(), 'The garage door moves');
+    },
+  },
+  {
+    name: 'a robot without a module cleans Home Assistant’s areas, and the other one is a tap away', scenario: 'townhouse-chores',
+    async check(page) {
+      assert.equal(await page.locator('[data-cl=go]').textContent(), 'Clean kitchen');
+      assert.equal(await page.locator('.rchip.no').count(), 1, 'only the garden is left out downstairs');
+      await page.locator('[data-cl=go]').click();
+      assert.deepEqual(await page.evaluate(() => window.calls.splice(0)), ['vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}']);
+      await page.locator('[data-cl=robot]', { hasText: 'Sweeps' }).click();
+      assert.deepEqual(await page.locator('.cl-go button').allTextContents(), ['Pause', 'Send home']);
+      await page.locator('[data-cl=home]').click();
+      assert.deepEqual(await page.evaluate(() => window.calls), ['vacuum.return_to_base {"entity_id":"vacuum.upstairs"}']);
+    },
+  },
 ];

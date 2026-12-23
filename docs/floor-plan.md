@@ -1,0 +1,81 @@
+# From a picture to a floor plan
+
+How to turn a picture of a home into `plan` in its [settings](settings.md#plan). The
+[townhouse](../config/townhouse/settings.json) is an example with two floors.
+
+## Coordinates
+
+x goes right and y goes down, like in a picture. **One metre is 85 units**, unless `units_per_metre` says otherwise.
+Keep 85: labels and buttons are made for it. Outer corners start at about 40, 40, so walls have room to be drawn.
+
+To go from the picture to the plan, measure in pixels:
+
+- `pixels_per_metre` = the pixels of a length you know, divided by its metres. Check it with a second length.
+- x on the plan = (x in the picture − x of the origin) × 85 ÷ `pixels_per_metre`. The same for y.
+- The origin is the pixel that becomes 0, 0: a little left of and above the home.
+
+Write the picture into `pictures.json` beside `settings.json`, with the picture itself in the same folder. `npm run
+plan` then draws the plan over it:
+
+```json
+{ "ground": { "file": "ground.png", "pixels_per_metre": 52, "origin": [96, 74] } }
+```
+
+## The steps
+
+Run `npm run plan` after each one, and look at `config/local/preview/<floor>.png`.
+
+1. **Outer walls.** One list of corners, all the way round, closed by the first corner again. Draw the middle of the
+   wall. Walls can have any angle.
+2. **Rooms.** Each room's `outline`, corner by corner. Neighbours share their corners exactly. Open areas such as a
+   kitchen in a living room are still a room each, without a wall between them. Compare each size with the number on the
+   map: within 5% is good.
+3. **Inner walls.** Lists of corners, right through every door and window.
+4. **Openings.** Each door, window and gap, with its two ends *on* the wall. The wall is cut there by itself. A door has
+   a `hinge` (`from` or `to`) and a `swing`: stand at `from`, look towards `to`, and say to which side it opens. A `gap`
+   is a doorway without a door. Interior doors are 0.8 to 0.9 m wide.
+5. **Outside.** A balcony or garden is a room with `outdoor: true` in `rooms`. Its open sides are `walls.railing`.
+   `weather` is where rain and snow fall.
+6. **Lamps.** Where they hang, with their light entities. `glow` is how far they shine: 250 for a ceiling lamp, 110 for
+   a small one. Lamps you can't place from the map: put them where they make sense, and ask. Keep them 60 units apart,
+   so a finger finds the right one.
+7. **Labels** near the bottom of each room, away from lamps. On a phone the plan is turned: `label_portrait` moves a
+   label that would then lie on another one.
+8. **Devices.** `at` in each device, inside its room. For a robot it is the dock.
+9. **Furniture,** only what helps to recognise the room: bed, sofa, table, kitchen counter, bath.
+   [The symbols](settings.md#symbols-for-furniture) are drawn round their middle, with their back at the top. `turn` is
+   clockwise: 90 puts the back to the right, 180 to the bottom, 270 to the left.
+10. **`north`:** degrees clockwise from the top of the plan to north. The sun comes in through the right windows only
+    if this is right.
+
+Several floors are several entries in `floors`, from the lowest up. A room is on one floor. The stairs are drawn on
+both.
+
+Show the preview to the person before you go on. They see at once what you can't.
+
+## A robot that says where it is
+
+Some modules read the robot's place on its own map. To line it up with the plan, take three or more places that you know
+on both, not on one line: the dock, and the robot standing in two far corners. Then:
+
+```sh
+npm run plan -- robot 0,0=350,240 2150,-480=398,455 -900,3100=40,150
+```
+
+Each pair is x,y on the robot's map, then x,y on the plan. The result goes to `map.matrix` of the robot. A fourth place
+shows whether one of them is wrong.
+
+## Your own drawing
+
+`artwork` of a floor is an SVG drawing in plan coordinates, drawn under the lamps. In a folder it is a file of its own:
+`<floor>.svg`. Start each `<g data-layer="…">` on a new line:
+
+| Layer | For |
+|---|---|
+| `defs` | Gradients and patterns for the others |
+| `furniture` | Drawn with the symbols |
+| `tv` | A line `class="tv"` that glows while a TV on this floor is on, and `id="tvl"` for its light on the floor |
+| `tub` | `id="tub"` and `id="steam"`, shown while a heater on this floor is on |
+| `shower` | `id="shsteam"`, shown while somebody showers in the room with `shower: true` |
+
+A drawing without layers is all furniture. Nothing in it may run code or load anything.

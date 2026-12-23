@@ -1,0 +1,136 @@
+blueprint:
+  name: Lights for films
+  description: >-
+    Dims a home's lamps for a film and for the break, and puts them back as they were. The menu for films in the Home
+    Assistant cards runs it. Needs a text helper for the levels (255 characters or less) and a drop-down helper with the options Inactive, Film,
+    Intermission, "Film · <name>" and "Intermission · <name>", where <name> is the player that the lights follow.
+  domain: script
+  author: einarhg
+  source_url: https://github.com/einarhg/home-assistant-cards/blob/main/home-assistant/film-lights.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    lamps:
+      name: Lamps
+      description: The list `films.lamps` from the settings of the cards, as it is there.
+      selector:
+        object:
+    levels:
+      name: Levels
+      description: The text helper that keeps levels changed on screen (`films.levels`).
+      selector:
+        entity:
+          domain: input_text
+    mode:
+      name: What is going on
+      description: The drop-down helper (`films.mode`).
+      selector:
+        entity:
+          domain: input_select
+    saved:
+      name: Saved lights
+      description: The scene that keeps the lights as they were (`films.saved`), without `scene.`.
+      default: before_film
+      selector:
+        text:
+    follow:
+      name: Follows
+      description: The name in the drop-down helper's options for a film that the lights follow.
+      default: Plex
+      selector:
+        text:
+    transition:
+      name: Fade
+      default: 1.5
+      selector:
+        number:
+          min: 0
+          max: 30
+          step: 0.5
+          unit_of_measurement: seconds
+
+mode: queued
+fields:
+  preset:
+    name: Lighting
+    required: true
+    selector:
+      select:
+        options: [film, intermission, restore, follow, manual, pause, resume]
+variables:
+  lamps: !input lamps
+  levels_helper: !input levels
+  mode_helper: !input mode
+  saved: !input saved
+  follow_name: !input follow
+sequence:
+  - variables:
+      lights: "{{ lamps | map(attribute='lights') | sum(start=[]) }}"
+      is_saved: "{{ ('scene.' ~ saved) in (states.scene | map(attribute='entity_id') | list) }}"
+      lighting: "{{ {'pause': 'intermission', 'resume': 'film'}.get(preset, preset) }}"
+  - choose:
+      - alias: Only say whether the lights follow the player
+        conditions: "{{ preset in ['follow', 'manual'] }}"
+        sequence:
+          - condition: template
+            value_template: "{{ is_saved }}"
+          - action: input_select.select_option
+            target:
+              entity_id: !input mode
+            data:
+              option: "{{ states(mode_helper).split(' · ')[0] ~ (' · ' ~ follow_name if preset == 'follow' else '') }}"
+          - stop: Changed whether the lights follow the player
+  - alias: A lamp that is offline could not be put back later
+    if:
+      - condition: template
+        value_template: "{{ lights | map('states') | reject('in', ['on', 'off']) | list | count > 0 }}"
+    then:
+      - stop: Every lamp must be available to change or restore the lights
+        error: true
+  - choose:
+      - conditions: "{{ lighting == 'restore' }}"
+        sequence:
+          - condition: template
+            value_template: "{{ is_saved }}"
+          - action: scene.turn_on
+            target:
+              entity_id: "{{ 'scene.' ~ saved }}"
+            data:
+              transition: !input transition
+          - action: input_select.select_option
+            target:
+              entity_id: !input mode
+            data:
+              option: Inactive
+          - action: scene.delete
+            target:
+              entity_id: "{{ 'scene.' ~ saved }}"
+      - conditions: "{{ lighting in ['film', 'intermission'] }}"
+        sequence:
+          - if:
+              - condition: template
+                value_template: "{{ not is_saved }}"
+            then:
+              - action: scene.create
+                data:
+                  scene_id: "{{ saved }}"
+                  snapshot_entities: "{{ lights }}"
+          - action: scene.apply
+            data:
+              entities: >-
+                {% set kept = states(levels_helper) | from_json({}) %}
+                {% set kept = kept.get(lighting, {}) if kept is mapping else {} %}
+                {% set ns = namespace(items=[]) %}
+                {% for lamp in lamps %}
+                  {% set pct = kept.get(lamp.id) if kept is mapping else none %}
+                  {% set pct = pct if pct is integer and 0 <= pct <= 100 else lamp[lighting] %}
+                  {% set light = {'state': 'on', 'brightness': (pct * 255 / 100) | round(0, 'common') | int} if pct else {'state': 'off'} %}
+                  {% for id in lamp.lights %}{% set ns.items = ns.items + [(id, light)] %}{% endfor %}
+                {% endfor %}
+                {{ dict(ns.items) }}
+              transition: !input transition
+          - action: input_select.select_option
+            target:
+              entity_id: !input mode
+            data:
+              option: "{{ ('Film' if lighting == 'film' else 'Intermission') ~ (' · ' ~ follow_name if preset != 'intermission' else '') }}"

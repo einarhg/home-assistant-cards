@@ -2,7 +2,7 @@
 # The Media tab while Plex plays on the TV: Movie night has its controls, the music card stays.
 
 ## HTML
-<style>[styles.css.txt f29241ee]</style>
+<style>[styles.css.txt 83688d75]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -74,14 +74,54 @@
 <image class="lm" id="lm0" x="0.5" y="0.5" width="1280" height="960" preserveAspectRatio="none" opacity="0"></image>
 <image class="lm" id="lm1" x="0.5" y="0.5" width="1280" height="960" preserveAspectRatio="none" opacity="1" href="data:image/png 188b42ae"></image></g>
 <g pointer-events="none">
-<rect class="f" x="420" y="575" width="90" height="110" rx="15"></rect>
-<rect class="f" x="955" y="395" width="170" height="235" rx="12"></rect>
-<circle class="f" cx="205" cy="555" r="72"></circle>
-<rect class="f" x="725" y="540" width="140" height="65" rx="5"></rect>
+<g transform="translate(68 420) rotate(270) scale(2.100 0.520)">
+<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="2"></rect></g>
+<g transform="translate(68 360) rotate(270) scale(0.510 0.425)">
+<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="8"></rect>
+<rect class="f" vector-effect="non-scaling-stroke" x="-34" y="-28" width="68" height="64" rx="12"></rect>
+<circle class="f" vector-effect="non-scaling-stroke" cx="0" cy="4" r="5"></circle></g>
+<g transform="translate(68 470) rotate(270) scale(0.510 0.510)">
+<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="4"></rect>
+<circle class="f" vector-effect="non-scaling-stroke" cx="-22" cy="-22" r="15"></circle>
+<circle class="f" vector-effect="non-scaling-stroke" cx="22" cy="-22" r="15"></circle>
+<circle class="f" vector-effect="non-scaling-stroke" cx="-22" cy="22" r="15"></circle>
+<circle class="f" vector-effect="non-scaling-stroke" cx="22" cy="22" r="15"></circle></g>
+<g transform="translate(205 555) rotate(0) scale(0.935 0.935)">
+<circle class="f" vector-effect="non-scaling-stroke" cx="0" cy="0" r="50"></circle></g>
+<g transform="translate(500 690) rotate(180) scale(1.870 0.765)">
+<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="8"></rect>
+<path class="f" vector-effect="non-scaling-stroke" d="M-50 -22H50M-38 -22V50M38 -22V50M0 -22V50"></path></g>
+<g transform="translate(470 600) rotate(0) scale(1.700 1.190)">
+<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="3"></rect>
+<rect class="f" vector-effect="non-scaling-stroke" x="-44" y="-42" width="88" height="84" rx="2"></rect></g>
+<g transform="translate(1070 560) rotate(0) scale(1.360 1.700)">
+<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="5"></rect>
+<rect class="f" vector-effect="non-scaling-stroke" x="-44" y="-44" width="40" height="20" rx="5"></rect>
+<rect class="f" vector-effect="non-scaling-stroke" x="4" y="-44" width="40" height="20" rx="5"></rect>
+<path class="f" vector-effect="non-scaling-stroke" d="M-50 -14H50"></path></g>
+<g transform="translate(1205 640) rotate(90) scale(1.530 0.510)">
+<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="2"></rect>
+<path class="f" vector-effect="non-scaling-stroke" d="M0 -50V50M-50 50L50 -50"></path></g>
+<g transform="translate(865 620) rotate(90) scale(1.190 0.595)">
+<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="4"></rect>
+<rect class="f" vector-effect="non-scaling-stroke" x="-20" y="-40" width="40" height="22" rx="3"></rect></g>
+<g transform="translate(800 620) rotate(270) scale(0.383 0.383)">
+<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-36" width="100" height="86" rx="14"></rect>
+<path class="f" vector-effect="non-scaling-stroke" d="M-50 -50H50"></path></g>
+<g transform="translate(105 152) rotate(0) scale(0.510 0.510)">
+<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="6"></rect>
+<circle class="f" vector-effect="non-scaling-stroke" cx="0" cy="6" r="30"></circle></g>
+<g transform="translate(585 80) rotate(0) scale(0.340 0.552)">
+<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="28" rx="6"></rect>
+<ellipse class="f" vector-effect="non-scaling-stroke" cx="0" cy="14" rx="42" ry="36"></ellipse></g>
+<g transform="translate(770 210) rotate(0) scale(0.765 0.765)">
+<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="3"></rect>
+<path class="f" vector-effect="non-scaling-stroke" d="M-50 -50L50 50M50 -50L-50 50"></path>
+<circle class="f" vector-effect="non-scaling-stroke" cx="0" cy="0" r="6"></circle></g>
 <circle class="tub on" id="tub" cx="1024" cy="865" r="42"></circle>
 <g id="shsteam" style="opacity: 0;">
 <g class="steam">
-<circle cx="770" cy="150" r="30" fill="#fff" opacity=".4"></circle></g></g>
+<circle cx="770" cy="210" r="30" fill="#fff" opacity=".4"></circle></g></g>
 <defs>
 <radialGradient id="rgl">
 <stop offset="0" stop-color="#e48f57" stop-opacity=".6"></stop>
@@ -106,13 +146,13 @@
 <path class="vtrail" id="vtrail-robot" d="" style="transition: none; opacity: 0;"></path></g>
 <g pointer-events="none">
 <g class="wsh">
-<path d="M1240 780V40H450 M370 40H40V780" stroke-width="21" transform="translate(0 2)" opacity=".5"></path>
-<path d="M40 260H120 M190 260H370 M550 40V260H645 M720 260H910 M1000 260H1240 M290 40V260 M810 40V260 M330 355V780 M620 780V390H742 M812 390H900 M900 260V330 M900 390V780 M40 780H125 M235 780H380 M590 780H640 M860 780H940 M1180 780H1240 M300 780V802 M100 780V810" stroke-width="17" transform="translate(0 2)" opacity=".5"></path>
-<path d="M1240 780V40H450 M370 40H40V780" stroke-width="15" transform="translate(0 3)"></path>
-<path d="M40 260H120 M190 260H370 M550 40V260H645 M720 260H910 M1000 260H1240 M290 40V260 M810 40V260 M330 355V780 M620 780V390H742 M812 390H900 M900 260V330 M900 390V780 M40 780H125 M235 780H380 M590 780H640 M860 780H940 M1180 780H1240 M300 780V802 M100 780V810" stroke-width="11" transform="translate(0 3)"></path></g>
+<path d="M1240 780V260H810V40H450 M370 40H40V780" stroke-width="21" transform="translate(0 2)" opacity=".5"></path>
+<path d="M40 260H120 M190 260H370 M550 40V260H645 M720 260H810 M290 40V260 M330 355V780 M620 780V390H742 M812 390H900 M900 260V330 M900 390V780 M40 780H125 M235 780H380 M590 780H640 M860 780H940 M1180 780H1240 M300 780V802 M100 780V810" stroke-width="17" transform="translate(0 2)" opacity=".5"></path>
+<path d="M1240 780V260H810V40H450 M370 40H40V780" stroke-width="15" transform="translate(0 3)"></path>
+<path d="M40 260H120 M190 260H370 M550 40V260H645 M720 260H810 M290 40V260 M330 355V780 M620 780V390H742 M812 390H900 M900 260V330 M900 390V780 M40 780H125 M235 780H380 M590 780H640 M860 780H940 M1180 780H1240 M300 780V802 M100 780V810" stroke-width="11" transform="translate(0 3)"></path></g>
 <path class="win1" d="M125 780H235 M380 780H590 M640 780H860 M940 780H1180"></path>
-<path class="wo" d="M1240 780V40H450 M370 40H40V780"></path>
-<path class="wi" d="M40 260H120 M190 260H370 M550 40V260H645 M720 260H910 M1000 260H1240 M290 40V260 M810 40V260 M330 355V780 M620 780V390H742 M812 390H900 M900 260V330 M900 390V780 M40 780H125 M235 780H380 M590 780H640 M860 780H940 M1180 780H1240 M300 780V802 M100 780V810"></path>
+<path class="wo" d="M1240 780V260H810V40H450 M370 40H40V780"></path>
+<path class="wi" d="M40 260H120 M190 260H370 M550 40V260H645 M720 260H810 M290 40V260 M330 355V780 M620 780V390H742 M812 390H900 M900 260V330 M900 390V780 M40 780H125 M235 780H380 M590 780H640 M860 780H940 M1180 780H1240 M300 780V802 M100 780V810"></path>
 <path class="win2" d="M125 780H235 M380 780H590 M640 780H860 M940 780H1180"></path>
 <path class="rail" d="M300 920H1240V780"></path></g>
 <g pointer-events="none">
@@ -512,4 +552,4 @@
 
 ## Buttons
 [0] data-pl=info "Play That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html 97a52249
+  tap 1: more-info media_player.demo_lounge_audio; html e619c420

@@ -120,7 +120,7 @@ export const CSS = [
   '.sensed.door-open .leaf{transform:rotate(var(--turn))}',
   '.sensed .swing{opacity:0;transition:opacity .6s}',
   '.sensed.door-open .swing{opacity:1}',
-  `.floors{position:absolute;left:${u(7)};bottom:0;flex:none;z-index:3;background:rgba(10,16,36,.72)}.floors button{min-height:44px;padding:0 ${u(1.8)}}`,
+  `.floors{position:absolute;left:56px;bottom:calc(-1 * var(--tools));width:max-content;margin:0;z-index:3;background:rgba(10,16,36,.72)}.floors button{min-height:38px;padding:0 ${u(1.8)};overflow:visible}`,
   // Light glow and the speaker rings
   '.glow{mix-blend-mode:screen;pointer-events:none;transition:opacity .65s ease-in-out}',
   '.lm{transition:opacity 1.2s}',

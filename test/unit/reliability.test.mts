@@ -60,7 +60,7 @@ test('a late rejection cannot cancel a newer selection, even if the value is ide
 test('rejected vacuum and heating actions clear pending indicators immediately', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const robot = device(home, 'vacuum');
-  const card = { hass: undefined, isConnected: true, call: async () => false, redraw() {} };
+  const card = { home, hass: undefined, isConnected: true, call: async () => false, redraw() {} };
   const vacuum = new VacuumControl(card);
   const targets = new ThermostatTargets(card);
   targets.set('office', 23);

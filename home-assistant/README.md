@@ -1,0 +1,41 @@
+# What lives in Home Assistant
+
+The cards show and command. What has to happen when no card is open is an automation, and those are Home Assistant's.
+These blueprints make them. An LLM creates them through ha-mcp and fills them in from the home's
+[settings](../docs/settings.md). By hand: **Settings → Automations → Blueprints → Import**, with the address of the
+file.
+
+| Blueprint | Makes | For |
+|---|---|---|
+| [film-lights.yaml](film-lights.yaml) | A script | The menu for films: `films.script` |
+| [film-follow.yaml](film-follow.yaml) | An automation | Lights that follow the film: up in a pause, down when it goes on, restored when the TV goes off |
+| [appliance-waiting.yaml](appliance-waiting.yaml) | An automation | "Laundry waiting" for an appliance that says what it does: `waiting` |
+| [appliance-waiting-power.yaml](appliance-waiting-power.yaml) | An automation | The same for an appliance on a plug that measures power |
+
+## Films
+
+1. Two helpers: a text (`input_text`, 255 characters at most, no first value) for `films.levels`, and a drop-down
+   (`input_select`) for `films.mode` with the options `Inactive`, `Film`, `Intermission`, `Film · Plex` and
+   `Intermission · Plex`. Another player has its own name in place of Plex.
+2. The script from `film-lights.yaml`. Its `lamps` are the list `films.lamps` from the settings, unchanged. **When the
+   lamps change, change both:** the script has to know them while no card is open.
+3. The automation from `film-follow.yaml`, if the lights should follow the player.
+
+`films.saved` is the scene in which the script keeps the lights as they were: `scene.before_film` unless you change it.
+It exists only while a film is on. Restarting Home Assistant or reloading scenes clears it.
+
+A script of your own works too, if it takes the field `preset`: `film` and `intermission` set the lights and save them
+the first time, `restore` puts them back and deletes the scene, `follow` and `manual` switch following on and off.
+
+## A finished load that is still inside
+
+A toggle (`input_boolean`) for `waiting` of the appliance, and one of the two automations. The cards say so until it is
+opened, started again, or marked as emptied on a card.
+
+## Other things a home may need
+
+| What | For | How |
+|---|---|---|
+| A toggle for mopping, and an automation | "Mopping" while a robot vacuums first and then mops: `entities.mopping` of a Xiaomi robot | On at the first wash of the mop in the middle of a job, off when the robot is back in the dock |
+| Scripts, scenes, switches | The buttons in `actions` | Anything. The cards only start them |
+| Areas matched to the robot's rooms | Cleaning rooms with a robot without a module | In the settings of the robot's entity in Home Assistant |

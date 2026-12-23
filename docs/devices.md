@@ -6,27 +6,30 @@ A *device module* is the one place that knows how a brand or integration behaves
 and special actions. Support comes in three levels:
 
 - **Basics.** Home Assistant's own actions and states for that kind of device, such as `vacuum.start`. Works for any
-  brand.
-- **Full.** Somebody taught the project the rest of what the integration offers.
-- **None.** The device is on no screen. It can still show up in Home health when it is offline or low on battery.
+  brand, without a `module` in the settings.
+- **Full.** A module knows the rest of what the integration offers.
+- **None.** No card has anything for it. It can still show up in Home health when it is offline or low on battery.
+
+`npm run report` and the page `/home-cards` say which device of a home is which.
 
 ## What works today
 
-| Device | Any brand | More with |
+| Device | Any brand | More with a module |
 |---|---|---|
-| Lights | On, off, brightness, warmth and colour, each only if the light can. Groups count and switch their members | Philips Hue: scenes in a sensible order, with icons |
-| Thermostat | Target, mode, readings, heating or not (°C only) | Versatile Thermostat: warnings about safety mode and unreachable radiators |
-| Robot vacuum | Start, pause, return, battery. A room, if the profile names an action that cleans it | Xiaomi through Xiaomi Miot: status in words, clean modes, dock jobs, part wear and reset, place on the map |
-| Washer | – | Siemens through Home Connect Direct. Other Home Connect brands haven't been tried |
-| Music | Play, pause, skip, volume, seek | Music Assistant: the library, and moving the music to another speaker |
-| TV and films | – | Plex, on a TV that reports "Plex" as its source |
-| Curtains | Open and close | – |
-| Lock, door, smoke sensor | State, and locking with one tap. Unlocking opens Home Assistant's own dialog. One of each | – |
-| Weather | Any weather entity with a forecast | – |
-| Hot tub | A switch and a power sensor. One | – |
+| Robot vacuum | Start, pause, return, find, suction, battery. Rooms, when its rooms are matched to areas in Home Assistant | `xiaomi-miot`, Xiaomi through Xiaomi Miot: status in words, clean modes, dock jobs, part wear and reset, place on the map |
+| Washer, dryer, dishwasher | Running, paused, done, time left, "still inside", from a state in words, a switch, or only the power it uses. Start, pause and stop, if there are buttons | `home-connect`, Siemens through Home Connect Direct: programs, temperature and spin with what each program allows. Other Home Connect brands haven't been tried |
+| Speakers | Play, pause, skip, volume, seek | `music-assistant`: the library, and moving the music to another speaker |
+| Films | Any player, or the TV itself | `plex`: a TV that reports "Plex" as its source. A Plex player alone can say that it plays long after it stopped |
+| Lights | On, off, brightness, warmth and colour, each only if the light can. Groups count and switch their members | Philips Hue scenes come in a sensible order, with icons |
+| Thermostat | Target, mode, readings, heating or not, in °C or °F | Versatile Thermostat: warnings about safety mode, and radiators and sensors that went silent |
+| Lock | State, and locking with one tap. Unlocking opens Home Assistant's own dialog | – |
+| Door, smoke detector | State, on the plan and as a warning | – |
+| Curtain, blind | Open, stop, close, and how far | – |
+| Hot tub, water heater | On, off, and heating by its power | – |
+| Weather, people, TV | State. The forecast of any weather entity | – |
 
-Everything else has no support yet: dryers, dishwashers, lawn mowers, chargers, garage doors, fans, cameras, alarms. A
-script can stand in for a single action, as a button on Overview.
+Any number of each. Everything else has no support yet: lawn mowers, chargers, garage doors, fans, cameras, alarms. A
+script can stand in for a single action, as a button.
 
 ## When a home has a device the project doesn't know
 
@@ -41,8 +44,8 @@ can't do here yet.
    Do it without being asked. An example:
 
    > **Your Roborock works with the basics. The rest needs a module.**
-   > Works now: start, pause, return to the dock, battery.
-   > Missing: what it is doing in words, dock jobs, wear of the brush and filter, its place on the map.
+   > Works now: start, pause, return to the dock, suction, battery, and cleaning single rooms.
+   > Missing: what the dock is doing, wear of the brush and filter, its place on the map.
    > I can write a module for the Roborock integration, with tests. Other homes with a Roborock get it too.
    > Shall I write it now, later, or keep the basics?
 
@@ -52,40 +55,78 @@ can't do here yet.
 Never do these instead of a module:
 
 - Leave the device out without saying so.
-- Test for a brand, model or entity ID in a card or in shared code.
-- Put the brand's words in the profile. They are the same in every home that has the device.
+- Test for a brand, model or entity ID in a card or a feature.
+- Put the brand's words in the settings. They are the same in every home that has the device.
 
 ## Writing a module
 
-There is no `src/devices/` folder yet. [Phase 3 of the plan](any-home-plan.md#phase-3-device-modules) makes it, along
-with the contract every module follows. Until then, brand code sits in the files listed under
-[known exceptions](architecture.md#known-exceptions).
+Each kind of device has a folder in `src/devices/` with the same files:
 
-- **A fix or addition for a brand that is already there** goes next to what is there. Don't add checks for the brand
-  anywhere else.
-- **A second brand of the same kind** is the moment to do that kind's part of phase 3, and the owner should know that it
-  is part of the job. First move the existing brand into a module of its own, without changing what it does. Then add
-  the new one. Two brands never share a file, and code never chooses between brands with `if`.
+| File | Holds |
+|---|---|
+| `types.ts` | The contract: what every module of this kind offers. Cards see only this |
+| `general.ts` | The basics for any brand. A module can take over what it doesn't do better |
+| `<integration>.ts` | One module: all that is known about one integration |
+| `words.ts` | The words and icons on the screen, the same for every brand |
+| `index.ts` | The list of modules, and what the cards import |
 
-The steps:
+[vacuum/xiaomi-miot.ts](../src/devices/vacuum/xiaomi-miot.ts) is a big module, and
+[vacuum/general.ts](../src/devices/vacuum/general.ts) a small one to copy.
 
 1. **Record the device.** Save its states and attributes in every situation you can see: idle, working, paused,
    returning, finished, error, offline. Replace IDs, names, serial numbers, pictures and positions with made-up ones.
-   They become a fixture in `test/fixtures/` or `test/states.mts`.
+   They become the states of a test.
 2. **Write down what you know and how.** Which status words you saw, and which ones you only read about.
-3. **Read before you act.** Turn every state into the project's own words. Show a word you don't know as it is.
-4. **Then the actions.** Prefer Home Assistant's own over the integration's, such as
+3. **Read before you act.** `read` turns every state into the project's own terms. Show a word you don't know as it is.
+4. **Then the actions.** `call` gives the action for a command, or nothing when this device can't: then there is no
+   button. Prefer Home Assistant's own over the integration's, such as
    [`vacuum.clean_area`](https://www.home-assistant.io/actions/vacuum.clean_area/) over a brand's room command. Try each
    one once on the real device, with the owner's yes.
-5. **Test it:** a scenario for each state, a unit test for the words, and one that a missing entity hides its part.
-6. **Document it:** the table above, and any new settings in [config/README.md](../config/README.md).
+5. **`roles`** name the entities it uses and how their IDs end. The report and the first draft of the settings find them
+   by it. `npm run reference` puts them into [settings.md](settings.md#entities-of-a-device-by-module).
+6. **Add it to the list** in `index.ts`. `fits` says which integration it is for.
+7. **Test it** in `test/unit/devices.test.mts`: the recorded states, and the words. The test there that asks every
+   module the same questions about a device with only its main entity covers it by itself. Give the example home such a
+   device if its screens look new.
+8. **Document it:** the table above.
 
 A module must:
 
 - work when some of its entities are missing, and never throw on a state it hasn't seen,
 - offer only what this device can do, so no button does nothing,
-- give square metres, minutes, percent and °C, whatever the device reports,
+- give square metres, minutes and percent, whatever the device reports. Temperatures stay in Home Assistant's unit,
 - contain no entity ID, room name or habit of one home, and no HTML.
+
+**A fix or addition for a brand that is already there** goes into its module. Don't add checks for the brand anywhere
+else. Two brands never share a file.
+
+### A module of your own
+
+New modules belong in this repository, with made-up device names, so other homes get them. If you don't want to share
+one, it has a place of its own: `config/local/modules/<name>.ts`, which git ignores.
+
+```ts
+// config/local/modules/attic-robot.ts
+import { general } from '../../../src/devices/vacuum/general.ts';
+import type { VacuumModule } from '../../../src/devices/vacuum/types.ts';
+
+export default {
+  ...general,
+  id: 'attic-robot',
+  name: 'The robot in the attic',
+  read(hass, vacuum) {
+    return { ...general.read(hass, vacuum), resting: hass?.states?.['sensor.attic_dock']?.state === 'washing' };
+  },
+} satisfies VacuumModule;
+```
+
+`npm test` checks it with the project's own. `npm run deploy` builds it into a file of its own, copies it beside the
+cards, and adds its address to `modules` in the home's settings. The device asks for it with `"module": "attic-robot"`.
+Such a module wins over one of the project with the same ID. It only knows this home, so it may name its entities.
+
+Without this repository, any JavaScript file in Home Assistant's `www` folder works that exports such a module, or a
+list of them, as `default`. Add its address, like `/local/attic-robot.js?v=1`, to `modules`, and raise the version with
+each change: browsers keep the old file for a month.
 
 ## A new kind of device
 
@@ -93,3 +134,6 @@ For something like a lawn mower or a car charger, ask first what the owner wants
 screen. Start from Home Assistant's own entity type for it, if there is one. Then build in this order: what every device
 of that kind offers, the basics for any brand, the module for this brand, the part of the screen, its place on the
 cards. The owner agrees to the first and last before you write the rest.
+
+It touches: a folder in `src/devices/`, the kind in `src/home/settings.ts`, `src/features/setup/inventory.ts` so that
+the report finds it, a feature for its screen, and the cards that show it.

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import type { HassServices, HassState } from '../../src/core/ha.ts';
-import { targetTemperature, ThermostatTargets } from '../../src/devices/climate/thermostat.ts';
+import { dialScale, targetTemperature, ThermostatTargets } from '../../src/devices/climate/thermostat.ts';
 import { roomReadings } from '../../src/home/rooms.ts';
 import { dragBrightness } from '../../src/devices/light/brightness.ts';
 import { bindHold } from '../../src/ui/hold.ts';
@@ -16,6 +16,7 @@ function setup(t: TestContext) {
   const b = { state: 'heat', attributes: { temperature: 21, target_temp_step: 0.1 } };
   const states: Record<string, HassState> = { a, b };
   const card = {
+    home: exampleHome(),
     hass: { states },
     isConnected: true,
     async call(...args: Parameters<HassServices['callService']>) {
@@ -96,11 +97,15 @@ test('a card leaving the page sends the taps still waiting, once', (t) => {
 
 test('dial and buttons respect the thermostat range and step', () => {
   const attrs = { min_temp: 5, max_temp: 26, target_temp_step: 0.5 };
-  assert.equal(targetTemperature(attrs, 22.3), 22.5);
-  assert.equal(targetTemperature(attrs, 2), 5);
-  assert.equal(targetTemperature(attrs, 2, true), 10);
-  assert.equal(targetTemperature(attrs, 30, true), 26);
-  assert.equal(targetTemperature(attrs, NaN), null);
+  const scale = dialScale({ temperature: '°C' });
+  assert.equal(targetTemperature(attrs, 22.3, scale), 22.5);
+  assert.equal(targetTemperature(attrs, 2, scale), 5);
+  assert.equal(targetTemperature(attrs, 2, scale, true), 10);
+  assert.equal(targetTemperature(attrs, 30, scale, true), 26);
+  assert.equal(targetTemperature(attrs, NaN, scale), null);
+  const fahrenheit = dialScale({ temperature: '°F' });
+  assert.equal(targetTemperature({}, 71.6, fahrenheit), 72);
+  assert.equal(targetTemperature({ min_temp: 45, max_temp: 95 }, 120, fahrenheit, true), 86);
 });
 
 test('temperature and humidity fall back independently, preserving real zeroes', () => {

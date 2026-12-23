@@ -10,7 +10,7 @@
 <button class="pl-art pic" data-pl="lib" aria-label="Music library" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test')">
 <ha-icon icon="mdi:music"></ha-icon></button>
 <div class="pl-tt" data-pl="info">
-<div class="pl-k"><span>Last played · Lounge speaker</span></div>
+<div class="pl-k"><span>Last played · Lounge</span></div>
 <div class="pl-t">Play That Funky Music</div>
 <div class="pl-s">Wild Cherry · Wild Cherry</div></div></div>
 <div class="pl-prog off">
@@ -46,7 +46,7 @@
 [0] data-pl=lib ""
   tap 1: music library open (1) for media_player.demo_lounge_audio
   tap 2: music library open (1) for media_player.demo_lounge_audio
-[1] data-pl=info "Last played · Lounge speakerPlay That Funky MusicWild Cherry · Wild Cherry"
+[1] data-pl=info "Last played · LoungePlay That Funky MusicWild Cherry · Wild Cherry"
   tap 1: more-info media_player.demo_lounge_audio
   tap 2: more-info media_player.demo_lounge_audio
 [2] data-pl=seek ""

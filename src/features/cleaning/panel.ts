@@ -81,8 +81,8 @@ class VacuumPanel extends BaseCard<Options, VacuumHass> {
     const module = moduleOf(vacuum);
     this.mapSrc = this.mapUrl();
     return view.page({
-      vacuum, vacuums: this.vacuums, only, robot, can, phase,
-      model: name.replace(/ (?:robot|vacuum) cleaner$/i, ''),
+      vacuum, vacuums: this.vacuums, only, robot, can, phase, units: this.home.units,
+      model: name === vacuum.name ? '' : name.replace(/ (?:robot|vacuum) cleaner$/i, ''),
       status: busy || robot.text,
       mapUrl: vacuum.entities?.picture ? this.mapSrc : undefined,
       jobs: module.jobs(hass, vacuum), dockJobs: module.dockJobs(hass, vacuum),

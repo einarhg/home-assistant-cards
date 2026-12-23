@@ -1,0 +1,15 @@
+# room-panel / movie
+# Movie night, opened from home: the shared menu in its wide layout.
+
+## HTML
+<style>[styles.css.txt 4a044821]</style>
+<div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
+<div class="shade"></div>
+<button class="rb back" data-act="nav" data-path="home" aria-label="Back">
+<ha-icon icon="mdi:arrow-left"></ha-icon></button>
+<div class="movie">
+<movie-night-card embedded="" wide=""></movie-night-card></div>
+<div class="toast"></div>
+
+## Buttons
+

@@ -6,11 +6,12 @@ import type { HassStates } from '../../core/ha.ts';
 import { oneDecimal } from '../../core/num.ts';
 import { cap, esc } from '../../core/text.ts';
 import { wordsOf } from '../../devices/appliance/index.ts';
+import { modeName } from '../../devices/climate/thermostat.ts';
 import { coverPosition } from '../../devices/cover.ts';
 import { readHeater } from '../../devices/heater.ts';
 import { brightnessTargets } from '../../devices/light/lights.ts';
 import { sceneIds } from '../../devices/light/scenes.ts';
-import { moduleOf, readVacuum } from '../../devices/vacuum/index.ts';
+import { readVacuum, roomZones } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { devicesIn, devicesOf } from '../../home/home.ts';
 import type { MapRoom } from '../../home/home.ts';
@@ -38,7 +39,7 @@ export function sheetHeadHtml(model: PlanModel, room: MapRoom, ri: number, light
 function cleanSection({ hass, home }: PlanModel, room: MapRoom, at: (vacuum: Vacuum) => string | undefined) {
   const vacuums = devicesOf(home, 'vacuum');
   return vacuums.map((vacuum) => {
-    const zone = moduleOf(vacuum).zones(hass, vacuum, home.rooms)[room.id];
+    const zone = roomZones(hass, home, vacuum)[room.id];
     if (zone == null) return '';
     const here = readVacuum(hass, vacuum).cleaning && at(vacuum) === room.id;
     const which = vacuums.length > 1 ? ` · ${esc(vacuum.name)}` : '';
@@ -80,9 +81,9 @@ function climateSection({ hass, home }: PlanModel, room: MapRoom, pending: numbe
     const mode = stateOf(hass, room.climate);
     const rawModes = attrOf(hass, room.climate, 'hvac_modes');
     const modes = Array.isArray(rawModes) ? rawModes.filter((mode: unknown): mode is string => typeof mode === 'string' && home.climateModes.includes(mode)) : [];
-    const modeButtons = modes.map((m) => `<button class="pill ${m === mode ? (m === 'heat' ? 'warn' : 'on') : ''}" data-act="mode" data-m="${esc(m)}">${esc(cap(m))}</button>`).join('');
+    const modeButtons = modes.map((m) => `<button class="pill ${m === mode ? (m === 'heat' ? 'warn' : 'on') : ''}" data-act="mode" data-m="${esc(m)}">${esc(modeName(m))}</button>`).join('');
     const climate = '<div class="sec" data-shortcut="climate"><button class="h" aria-label="Open heating by room">Climate <ha-icon icon="mdi:arrow-top-right"></ha-icon></button>';
-    return `${climate}<div class="clim ${heating ? 'heat' : ''}"><div><div class="big">${Number.isFinite(current) ? oneDecimal(current) : '–'}<small>°C</small></div><div class="st"><ha-icon icon="mdi:radiator"></ha-icon>${heating ? 'Heating' : mode === 'off' ? 'Off' : ['unknown', 'unavailable'].includes(mode) ? 'Offline' : 'Idle'}</div></div><div class="tgt"><button class="rb" data-act="temp" data-d="-1" aria-label="Lower"><ha-icon icon="mdi:minus"></ha-icon></button><div class="val" id="tgt-v">${Number.isFinite(target) ? `${oneDecimal(target)}°` : '–'}</div><button class="rb" data-act="temp" data-d="1" aria-label="Higher"><ha-icon icon="mdi:plus"></ha-icon></button></div></div>${modes.length > 1 ? `<div class="btns" style="margin-top:${u(1.2)}">${modeButtons}</div>` : ''}</div>`;
+    return `${climate}<div class="clim ${heating ? 'heat' : ''}"><div><div class="big">${Number.isFinite(current) ? oneDecimal(current) : '–'}<small>${home.units.temperature}</small></div><div class="st"><ha-icon icon="mdi:radiator"></ha-icon>${heating ? 'Heating' : mode === 'off' ? 'Off' : ['unknown', 'unavailable'].includes(mode) ? 'Offline' : 'Idle'}</div></div><div class="tgt"><button class="rb" data-act="temp" data-d="-1" aria-label="Lower"><ha-icon icon="mdi:minus"></ha-icon></button><div class="val" id="tgt-v">${Number.isFinite(target) ? `${oneDecimal(target)}°` : '–'}</div><button class="rb" data-act="temp" data-d="1" aria-label="Higher"><ha-icon icon="mdi:plus"></ha-icon></button></div></div>${modes.length > 1 ? `<div class="btns" style="margin-top:${u(1.2)}">${modeButtons}</div>` : ''}</div>`;
   }
 
 /** A level bar per lamp; one that can't be dimmed gets a switch. */

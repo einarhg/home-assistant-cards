@@ -3,6 +3,7 @@
 // LLM through ha-mcp. Cards draw at once from the copy this browser kept, and again when the settings change.
 
 import type { HassConnection } from '../core/ha.ts';
+import type { UnitSource } from '../core/units.ts';
 import { loadModules } from './modules.ts';
 import { readHome } from './home.ts';
 import type { Home, Surroundings } from './home.ts';
@@ -44,7 +45,8 @@ export interface SettingsHass {
   callWS?: Ask;
   connection?: HassConnection | undefined;
   areas?: Surroundings['areas'];
-  config?: { time_zone?: string } | undefined;
+  config?: ({ time_zone?: string } & UnitSource['config']) | undefined;
+  locale?: UnitSource['locale'];
 }
 
 /** Why there is no home to show. */
@@ -99,11 +101,12 @@ export class HomeStore {
 
   /** Shows a home. The same settings again change nothing, so no card is drawn anew. */
   async show(settings: unknown) {
-    const { areas, config } = this.hass ?? {};
+    const { areas, config, locale } = this.hass ?? {};
     // Only the areas the settings use, so a change elsewhere in Home Assistant isn't a change here.
     const used = new Set(isRecord(settings) && isRecord(settings.rooms) ? Object.values(settings.rooms).map((r) => isRecord(r) ? r.area : undefined) : []);
     const surroundings: Surroundings = {
       timeZone: config?.time_zone,
+      shows: { config: { unit_system: config?.unit_system ?? {} }, locale: { language: locale?.language ?? '', time_format: locale?.time_format ?? '' } },
       areas: areas && Object.fromEntries(Object.entries(areas).filter(([id]) => used.has(id)).map(([id, a]) => [id, a && {
         name: a.name, icon: a.icon ?? null, temperature_entity_id: a.temperature_entity_id ?? null, humidity_entity_id: a.humidity_entity_id ?? null,
       }])),

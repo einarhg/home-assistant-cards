@@ -20,7 +20,7 @@ interface Section {
 export const sections: Record<string, Section> = {
   alert: { draw: ({ hass, home }) => view.alertSection(hass, home) },
   head: {
-    draw: ({ hass, home }) => view.headSection(hass, home, { clock: clock(home.timeZone, hass), lights: lampsOn(hass, lampsOf(home)) }),
+    draw: ({ hass, home }) => view.headSection(hass, home, { clock: clock(home), lights: lampsOn(hass, lampsOf(home)) }),
   },
   climate: {
     has: (home) => home.rooms.some((room) => room.climate),

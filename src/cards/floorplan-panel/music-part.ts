@@ -105,7 +105,7 @@ export class MusicPart {
     const box = sr.getElementById('mu');
     if (!box || !stateObj(h, P)) return;
     if (this.volumeDrag) return; // the volume slider is held: redraw when it is let go
-    const html = playerHtml(h, P, { extra: this.speakersHtml('mu-row') });
+    const html = playerHtml(h, this.card.home, P, { extra: this.speakersHtml('mu-row') });
     if (this.rendered !== html) {
       this.rendered = html;
       box.innerHTML = html;

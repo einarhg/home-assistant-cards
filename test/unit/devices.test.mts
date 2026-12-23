@@ -1,6 +1,9 @@
 // The device modules: every brand answers the same questions, and what a robot or appliance says reads the same everywhere.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync, readdirSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { folderOf } from '../../config/load.mts';
 import type { HassState } from '../../src/core/ha.ts';
 import { applianceModules, noteOf, readAppliance, statusWord, timeLeft } from '../../src/devices/appliance/index.ts';
 import { general as anyAppliance } from '../../src/devices/appliance/general.ts';
@@ -51,7 +54,7 @@ test('the robot is on the dock only once it is there, whatever its two sensors s
 });
 
 test('area and time cleaned come in square metres and minutes, whatever units the sensors have', () => {
-  const read = (states: Record<string, HassState>) => cleanedWords(readVacuum({ states }, robot));
+  const read = (states: Record<string, HassState>) => cleanedWords(readVacuum({ states }, robot), home.units);
   assert.deepEqual(read({ [area!]: { state: '1830' }, [time!]: { state: '760', attributes: { unit_of_measurement: 'seconds' } } }), ['18.3 m²', '13 min']);
   assert.deepEqual(read({ [area!]: { state: '18', attributes: { unit_of_measurement: 'm²' } }, [time!]: { state: '12', attributes: { unit_of_measurement: 'min' } } }), ['18.0 m²', '12 min']);
   assert.deepEqual(read({ [area!]: { state: '0' } }), []);
@@ -83,8 +86,17 @@ test('any robot works through Home Assistant’s own actions, and gets no button
   assert.deepEqual(anyVacuum.call(simple, plain, { do: 'start' }), ['vacuum', 'start', { entity_id: 'vacuum.any' }]);
 });
 
-test('every module answers for a device that has nothing but its main entity', () => {
-  for (const module of vacuumModules) {
+/** Modules of your own home, which git doesn't know. */
+async function ownModules() {
+  const folder = folderOf('local') + 'modules/';
+  const files = existsSync(folder) ? readdirSync(folder).filter((file) => file.endsWith('.ts')) : [];
+  const found = await Promise.all(files.map(async (file) => (await import(pathToFileURL(folder + file).href)).default));
+  return found.flat() as (typeof vacuumModules[number] | typeof applianceModules[number])[];
+}
+
+test('every module answers for a device that has nothing but its main entity', async () => {
+  const own = await ownModules();
+  for (const module of [...vacuumModules, ...own.filter((m) => m.kind === 'vacuum')]) {
     const alone = { ...plain, module: module.id };
     assert.equal(module.read(undefined, alone).offline, true, module.id);
     for (const list of [module.choices, module.switches, module.jobs, module.dockJobs, module.parts]) assert.ok(Array.isArray(list(undefined, alone)));
@@ -92,7 +104,7 @@ test('every module answers for a device that has nothing but its main entity', (
     assert.equal(module.track(alone), undefined);
     assert.deepEqual(module.watches(alone), ['vacuum.any']);
   }
-  for (const module of applianceModules) {
+  for (const module of [...applianceModules, ...own.filter((m) => m.kind === 'appliance')]) {
     const alone: Appliance = { id: 'any', kind: 'appliance', type: 'dryer', name: 'Dryer', entity: 'sensor.any', module: module.id };
     assert.equal(module.read(undefined, alone).offline, true, module.id);
     assert.equal(module.call(undefined, alone, { do: 'start' }), undefined);

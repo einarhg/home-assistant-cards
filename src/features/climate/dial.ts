@@ -3,7 +3,7 @@
 import { clamp, oneDecimal } from '../../core/num.ts';
 import { esc } from '../../core/text.ts';
 import { targetTemperature } from '../../devices/climate/thermostat.ts';
-import type { ThermostatTargets, readThermostat } from '../../devices/climate/thermostat.ts';
+import type { DialScale, ThermostatTargets, readThermostat } from '../../devices/climate/thermostat.ts';
 
 /** A point on a circle (centre cx, cy and radius r) at angle `deg`, as [x, y]. */
 export const polar = (cx: number, cy: number, r: number, deg: number): [number, number] => {
@@ -18,7 +18,14 @@ export const arcPath = (cx: number, cy: number, r: number, from: number, to: num
   return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
 };
 
-export const dialAngle = (t: number, arc = 130) => arc * clamp((t - 20) / 10, -1, 1);
+/** Where a temperature is on a ring that spans `arc` degrees to both sides of the top. */
+export const dialAngle = (t: number, { low, high }: DialScale, arc = 130) => arc * clamp((2 * t - low - high) / (high - low), -1, 1);
+/** Lines at every few degrees: their angle, and whether it is a longer one. */
+export const dialTicks = (scale: DialScale, arc = 130) => {
+  const ticks: { angle: number; major: boolean }[] = [];
+  for (let t = scale.low; t <= scale.high; t += scale.tick) ticks.push({ angle: dialAngle(t, scale, arc), major: (t - scale.low) % scale.major === 0 });
+  return ticks;
+};
 
 /** All dials use a centre of (100,100) in SVG coordinates, including the cropped Fancy dial. */
 interface DialDrag {
@@ -34,6 +41,7 @@ export function dragDial(
 ) {
   const svg = ring.ownerSVGElement;
   const attrs = targets.attrs(id);
+  const { scale } = targets;
   const matrix = svg?.getScreenCTM();
   if (!svg || !attrs || !dot || !matrix || ev.isPrimary === false || ev.button !== 0) return;
   const inverse = matrix.inverse();
@@ -45,9 +53,9 @@ export function dragDial(
     if (e.pointerId !== ev.pointerId) return;
     const { x, y } = point(e);
     const angle = Math.atan2(x - 100, 100 - y) * 180 / Math.PI;
-    target = targetTemperature(attrs, 20 + angle * 10 / arc, true);
+    target = targetTemperature(attrs, (scale.low + scale.high) / 2 + angle * (scale.high - scale.low) / 2 / arc, scale, true);
     if (target == null) return;
-    const [cx, cy] = polar(100, 100, radius, dialAngle(target, arc));
+    const [cx, cy] = polar(100, 100, radius, dialAngle(target, scale, arc));
     dot.setAttribute('cx', cx.toFixed(1));
     dot.setAttribute('cy', cy.toFixed(1));
     dot.setAttribute('r', radius === 96 ? '10' : '9');
@@ -85,14 +93,14 @@ export function dialSvg(t: ReturnType<typeof readThermostat>, entity?: string, l
   const DIAL_FROM = -130;
   const DIAL_TO = 130;
   let ticks = '';
-  for (let deg = 10; deg <= 30; deg += 2) {
-    const a = dialAngle(deg);
-    const p1 = polar(100, 100, 86, a);
-    const p2 = polar(100, 100, deg % 10 == 0 ? 74 : 79, a);
-    ticks += `<line x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}" stroke="#fff" stroke-width="${deg % 10 == 0 ? 2.2 : 1.3}" opacity=".35"/>`;
+  const { scale } = t;
+  for (const { angle, major } of dialTicks(scale)) {
+    const p1 = polar(100, 100, 86, angle);
+    const p2 = polar(100, 100, major ? 74 : 79, angle);
+    ticks += `<line x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}" stroke="#fff" stroke-width="${major ? 2.2 : 1.3}" opacity=".35"/>`;
   }
-  const dot = polar(100, 100, 96, dialAngle(t.target ?? 10));
-  const end = t.current != null ? Math.max(dialAngle(t.current), -129) : -129;
+  const dot = polar(100, 100, 96, dialAngle(t.target ?? scale.low, scale));
+  const end = t.current != null ? Math.max(dialAngle(t.current, scale), -129) : -129;
   const ring = arcPath(100, 100, 96, DIAL_FROM, DIAL_TO);
   return `<svg viewBox="${large ? '-12 -12 224 204' : '0 0 200 200'}">
     ${t.heating ? `<circle class="halo${large ? ' th' : ''}" cx="100" cy="100" r="92" fill="${t.color}" opacity=".2"/>` : ''}

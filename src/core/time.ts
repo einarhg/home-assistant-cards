@@ -1,22 +1,37 @@
-// The time and date the panels show, in the house's time zone.
+// Times and dates, in the home's time zone and the way Home Assistant shows them.
 
-/** { time "08:20", date in HA's language "Thursday 17 December", hour 0–23 } now, in `timeZone`. */
-export function clock(timeZone: string | undefined, hass?: { locale?: { language?: string } } | null) {
-  const now = new Date();
-  const lang = (hass && hass.locale && hass.locale.language) || 'en-GB';
-  try {
-    return {
-      time: new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone }).format(now),
-      date: new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'long', timeZone }).format(now),
-      hour: parseInt(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone }).format(now), 10),
-    };
-  } catch (e) {
-    // unknown time zone: the browser's own
-    return { time: now.toTimeString().slice(0, 5), date: now.toDateString(), hour: now.getHours() };
-  }
+import type { Units } from './units.ts';
+
+export interface When { timeZone?: string | undefined; units: Pick<Units, 'language' | 'hour12'> }
+type Moment = Date | number | string;
+
+/** A date in the user's language, or '' when it is none. */
+export function dateText(at: Moment, { timeZone, units }: When, options: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long' }) {
+  const date = new Date(at);
+  return Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat(units.language, { ...options, timeZone }).format(date);
 }
 
-/** The hour now (0–23) in the home's time zone. */
-export const hourNow = (timeZone: string | undefined) => clock(timeZone).hour;
+/** "08:20", or "8:20 AM". */
+export function timeText(at: Moment, { timeZone, units: { hour12, language } }: When) {
+  const date = new Date(at);
+  if (Number.isNaN(date.getTime())) return '';
+  return hour12 ? new Intl.DateTimeFormat(language, { hour: 'numeric', minute: '2-digit', hour12, timeZone }).format(date)
+    : new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone }).format(date);
+}
+
+/** A whole hour in little space: "08", or "8 AM". */
+export function hourText(at: Moment, { timeZone, units: { hour12, language } }: When) {
+  const date = new Date(at);
+  if (Number.isNaN(date.getTime())) return '';
+  return hour12 ? new Intl.DateTimeFormat(language, { hour: 'numeric', hour12, timeZone }).format(date)
+    : new Intl.DateTimeFormat('en-GB', { hour: '2-digit', timeZone }).format(date);
+}
+
+/** The hour now, 0–23. */
+export const hourNow = ({ timeZone }: Pick<When, 'timeZone'>) =>
+  parseInt(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone }).format(new Date()), 10);
+
+/** The time and date now, for a clock on the screen. */
+export const clock = (when: When) => ({ time: timeText(Date.now(), when), date: dateText(Date.now(), when), hour: hourNow(when) });
 
 export const greeting = (hour: number) => (hour < 5 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening');

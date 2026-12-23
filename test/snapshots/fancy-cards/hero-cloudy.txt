@@ -65,7 +65,7 @@
 <div>
 <div class="greet">Good afternoon,</div>
 <div class="name">Alex</div>
-<div class="date">Thursday, December 17</div></div>
+<div class="date">Thursday 17 December</div></div>
 <div class="temp">
 <div class="big">6°</div>
 <div class="wx">Cloudy outside</div></div></div>

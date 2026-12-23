@@ -1,5 +1,5 @@
 import { BaseCard, defineCard } from '../../ui/base-card.ts';
-import { attrOf, stateObj, stateOf } from '../../core/ha.ts';
+import { attrOf, fields, isMissing, stateObj, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
 import { filmModule, filmOn, filmSetup } from '../../devices/player/film.ts';
@@ -150,15 +150,10 @@ class Movie extends BaseCard<object> {
     }
     if (a === 'edit' && settings) {
       this.original = stateOf(this.hass, settings);
-      try {
-        const data: Levels = JSON.parse(this.original);
-        for (const preset of [data.film, data.intermission]) {
-          if (!this.films.lamps.every(({ id: k }) => Number.isInteger(preset[k]) && preset[k]! >= 0 && preset[k]! <= 100)) throw Error();
-        }
-        this.draft = data;
-        this.message = '';
-        this.redraw();
-      } catch { this.toast('Preset levels are unavailable'); }
+      if (isMissing(this.original)) return this.toast('Preset levels are unavailable');
+      this.draft = this.levelsFrom(this.original);
+      this.message = '';
+      this.redraw();
       return;
     }
     if (this.draft && settings) {
@@ -192,6 +187,19 @@ class Movie extends BaseCard<object> {
       this.pending = false;
       this.redraw();
     }
+  }
+  /** The levels kept in the helper. A lamp it doesn't have yet gets the ones of the settings. */
+  private levelsFrom(text: string): Levels {
+    let kept: unknown;
+    try { kept = JSON.parse(text); } catch { /* nothing kept yet */ }
+    const of = (preset: Preset) => {
+      const values = fields(fields(kept)[preset]);
+      return Object.fromEntries(this.films.lamps.map((lamp) => {
+        const value = values[lamp.id];
+        return [lamp.id, typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 100 ? value : lamp[preset]];
+      }));
+    };
+    return { film: of('film'), intermission: of('intermission') };
   }
   level({ lights: ids }: Group) {
     if (ids.some(id => !['on','off'].includes(stateOf(this.hass,id)))) return null;

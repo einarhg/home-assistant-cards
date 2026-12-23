@@ -10,7 +10,7 @@
 <button class="pl-art" data-pl="lib" aria-label="Music library">
 <ha-icon icon="mdi:music"></ha-icon></button>
 <div class="pl-tt" data-pl="info">
-<div class="pl-k"><span>Music · Speaker</span></div>
+<div class="pl-k"><span>Music · Lounge</span></div>
 <div class="pl-t">Nothing playing</div>
 <div class="pl-s">Pick a playlist, station or album</div></div></div>
 <button class="pl-pick" data-pl="lib">
@@ -42,7 +42,7 @@
 <input class="pl-v" type="range" min="0" max="100" step="1" value="0" style="--p:0%" disabled="" aria-label="Volume"></div></div></div></ha-card>
 
 ## Buttons
-[0] data-pl=info "Music · SpeakerNothing playingPick a playlist, station or album"
+[0] data-pl=info "Music · LoungeNothing playingPick a playlist, station or album"
   tap 1: more-info media_player.demo_lounge_audio
   tap 2: more-info media_player.demo_lounge_audio
 [1] data-pl=lib "Choose music"

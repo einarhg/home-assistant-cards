@@ -1,0 +1,78 @@
+blueprint:
+  name: Appliance is still full, by its power
+  description: >-
+    The same as "Appliance is still full" for an appliance on a plug that only measures power: it is done when it used
+    power for a while and then stays below a limit.
+  domain: automation
+  author: einarhg
+  source_url: https://github.com/einarhg/home-assistant-cards/blob/main/home-assistant/appliance-waiting-power.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    power:
+      name: Power
+      selector:
+        entity:
+          domain: sensor
+          device_class: power
+    helper:
+      name: Helper
+      description: The toggle that is on while the load is inside.
+      selector:
+        entity:
+          domain: input_boolean
+    watts:
+      name: Runs above
+      description: The same as `running_watts` of the appliance in the settings of the cards.
+      default: 5
+      selector:
+        number:
+          min: 1
+          max: 200
+          unit_of_measurement: W
+    pause:
+      name: Done after
+      description: Longer than the longest time it stands still in a program.
+      default: 5
+      selector:
+        number:
+          min: 1
+          max: 60
+          unit_of_measurement: minutes
+    door:
+      name: Door
+      description: A sensor that is on while its door is open. Without one, somebody marks it as emptied on a card.
+      default: []
+      selector:
+        entity:
+          domain: binary_sensor
+          multiple: true
+
+mode: restart
+triggers:
+  - trigger: numeric_state
+    id: started
+    entity_id: !input power
+    above: !input watts
+    for:
+      minutes: 1
+  - trigger: state
+    id: opened
+    entity_id: !input door
+    to: "on"
+actions:
+  - action: input_boolean.turn_off
+    target:
+      entity_id: !input helper
+  - condition: trigger
+    id: started
+  - alias: Until it has been still for long enough
+    wait_for_trigger:
+      - trigger: numeric_state
+        entity_id: !input power
+        below: !input watts
+        for:
+          minutes: !input pause
+  - action: input_boolean.turn_on
+    target:
+      entity_id: !input helper

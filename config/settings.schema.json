@@ -18,6 +18,13 @@
           "minLength": 1,
           "description": "Like Europe/Paris. Home Assistant's own unless set"
         },
+        "clock": {
+          "enum": [
+            "12",
+            "24"
+          ],
+          "description": "12 or 24 hours. As in the Home Assistant profile unless set"
+        },
         "weather": {
           "type": "string",
           "pattern": "^(?:weather)\\.[a-z0-9_]+$"
@@ -250,7 +257,7 @@
                 },
                 "minItems": 2,
                 "maxItems": 2,
-                "description": "Where it is on the plan"
+                "description": "Where it is on the plan. For a robot: its dock"
               },
               "at_portrait": {
                 "type": "array",
@@ -309,15 +316,6 @@
                     "maxItems": 6,
                     "description": "Turns the robot's x, y into plan coordinates: `x' = a·x + b·y + c`, `y' = d·x + e·y + f`"
                   },
-                  "dock": {
-                    "type": "array",
-                    "items": {
-                      "type": "number"
-                    },
-                    "minItems": 2,
-                    "maxItems": 2,
-                    "description": "The dock on the plan"
-                  },
                   "dock_radius": {
                     "type": "number",
                     "exclusiveMinimum": 0,
@@ -325,10 +323,9 @@
                   }
                 },
                 "required": [
-                  "matrix",
-                  "dock"
+                  "matrix"
                 ],
-                "description": "Where the robot is on the plan"
+                "description": "For a robot that says where it is: how its own map lies on the plan. `npm run plan -- robot` works it out"
               }
             },
             "required": [
@@ -366,7 +363,7 @@
                 },
                 "minItems": 2,
                 "maxItems": 2,
-                "description": "Where it is on the plan"
+                "description": "Where it is on the plan. For a robot: its dock"
               },
               "at_portrait": {
                 "type": "array",
@@ -470,7 +467,7 @@
                 },
                 "minItems": 2,
                 "maxItems": 2,
-                "description": "Where it is on the plan"
+                "description": "Where it is on the plan. For a robot: its dock"
               },
               "at_portrait": {
                 "type": "array",
@@ -535,7 +532,7 @@
                 },
                 "minItems": 2,
                 "maxItems": 2,
-                "description": "Where it is on the plan"
+                "description": "Where it is on the plan. For a robot: its dock"
               },
               "at_portrait": {
                 "type": "array",
@@ -599,7 +596,7 @@
                 },
                 "minItems": 2,
                 "maxItems": 2,
-                "description": "Where it is on the plan"
+                "description": "Where it is on the plan. For a robot: its dock"
               },
               "at_portrait": {
                 "type": "array",
@@ -655,7 +652,7 @@
                 },
                 "minItems": 2,
                 "maxItems": 2,
-                "description": "Where it is on the plan"
+                "description": "Where it is on the plan. For a robot: its dock"
               },
               "at_portrait": {
                 "type": "array",
@@ -717,7 +714,7 @@
                 },
                 "minItems": 2,
                 "maxItems": 2,
-                "description": "Where it is on the plan"
+                "description": "Where it is on the plan. For a robot: its dock"
               },
               "at_portrait": {
                 "type": "array",
@@ -773,7 +770,7 @@
                 },
                 "minItems": 2,
                 "maxItems": 2,
-                "description": "Where it is on the plan"
+                "description": "Where it is on the plan. For a robot: its dock"
               },
               "at_portrait": {
                 "type": "array",
@@ -838,7 +835,7 @@
                 },
                 "minItems": 2,
                 "maxItems": 2,
-                "description": "Where it is on the plan"
+                "description": "Where it is on the plan. For a robot: its dock"
               },
               "at_portrait": {
                 "type": "array",
@@ -905,7 +902,7 @@
                 },
                 "minItems": 2,
                 "maxItems": 2,
-                "description": "Where it is on the plan"
+                "description": "Where it is on the plan. For a robot: its dock"
               },
               "at_portrait": {
                 "type": "array",
@@ -1430,7 +1427,7 @@
                 "maximum": 100,
                 "description": "Brightness during the film, in percent. 0 is off"
               },
-              "break": {
+              "intermission": {
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 100,
@@ -1442,7 +1439,7 @@
               "name",
               "lights",
               "film",
-              "break"
+              "intermission"
             ]
           },
           "minItems": 1,

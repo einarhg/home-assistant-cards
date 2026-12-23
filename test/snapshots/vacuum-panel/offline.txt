@@ -35,12 +35,7 @@
 <rect x="27" y="12" width="10" height="4" rx="2" fill="#64748b"></rect></g></svg>
 <div class="hs">
 <div class="st" style="color:#4ade80">Unavailable</div>
-<div class="sub">Unavailable</div></div>
-<svg class="bat" viewBox="0 0 64 64" aria-label="Battery">
-<circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="6"></circle>
-<circle cx="32" cy="32" r="26" fill="none" stroke="#f87171" stroke-width="6" stroke-linecap="round" stroke-dasharray="0.0 163.4" transform="rotate(-90 32 32)"></circle>
-<text x="32" y="37" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">–</text>
-<text x="32" y="47" text-anchor="middle" font-size="7" fill="#fff" opacity=".7">%</text></svg></div>
+<div class="sub">Unavailable</div></div></div>
 <div class="prim">
 <button class="pb go" data-a="go">
 <ha-icon icon="mdi:play"></ha-icon>Clean everything</button></div>

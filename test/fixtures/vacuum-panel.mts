@@ -1,3 +1,4 @@
+import { townhouse, townhouseStates } from '../townhouse.mts';
 import type { Fixture } from '../fixture-types.mts';
 import type { StateChanges, TestStates } from '../states.mts';
 // Fake HA states for vacuum-panel-card. `base` is a copy of the demo states (Dec 2026);
@@ -146,5 +147,10 @@ export default {
     { name: 'only-settings', about: 'Only the settings, as in the popup from Chores (which has the mode beside the map).', config: { only: 'settings' }, states: base },
     { name: 'only-dock', about: 'Only the dock.', config: { only: 'dock' }, states: base },
     { name: 'only-parts', about: 'Only the parts to replace.', config: { only: 'parts' }, states: base },
+    {
+      name: 'townhouse',
+      about: 'Two robots without a module: a picker, and only what every robot can do.',
+      base: 'townhouse', states: townhouseStates(), hass: townhouse, time: '2026-12-20T15:20:00Z',
+    },
   ],
 } satisfies Fixture;

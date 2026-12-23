@@ -1,0 +1,479 @@
+# floorplan-panel / townhouse-chores
+# Chores with two robots: the one downstairs cleans the areas of Home Assistant, with the general module.
+
+## HTML
+<style>[styles.css.txt 83688d75]</style>
+<div class="bg" id="bg" style="background: linear-gradient(rgb(29, 63, 114), rgb(74, 134, 196));"></div>
+<div class="shade"></div>
+<div class="alarm"></div>
+<div class="root" id="root">
+<div class="head">
+<div class="clock">
+<div class="h1" id="time">10:20 AM</div>
+<div class="h2" id="date">Sunday, December 20</div></div>
+<div class="hsep"></div>
+<div class="sum">
+<div class="s1" id="sum1">Smoke detector offline · Landing.</div>
+<div class="s2" id="sum2" style="animation: 0.7s ease 0s 1 normal none running sfade;">71.3° inside · 39° outside</div></div>
+<nav class="panels" aria-label="Screens">
+<button data-tab="home">
+<ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
+<button data-tab="lights">
+<ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights</span></button>
+<button data-tab="climate">
+<ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
+<button data-tab="media">
+<ha-icon icon="mdi:play-circle-outline"></ha-icon><span>Media</span></button>
+<button data-tab="chores" aria-current="page">
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<div class="chips">
+<button class="chip al warn" id="alc" aria-haspopup="dialog" aria-label="Warnings and Home health" data-alert="" style="">
+<ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n">1</b></button></div></div>
+<div class="main">
+<div class="stage" id="stage">
+<div class="plan" id="plan" style="width: 677.74px; height: 721px;">
+<svg class="map" viewBox="0 0 940 1000" preserveAspectRatio="xMidYMid meet">
+<defs>
+<clipPath id="cl-open">
+<polygon points="210,40 635,40 635,380 210,380"></polygon>
+<polygon points="40,380 635,380 635,805 40,805"></polygon></clipPath>
+<clipPath id="cl-hall">
+<polygon points="40,40 210,40 210,380 40,380"></polygon></clipPath>
+<clipPath id="cl-garage">
+<polygon points="635,380 890,380 890,805 635,805"></polygon></clipPath>
+<clipPath id="cl-garden">
+<polygon points="40,805 635,805 635,975 40,975"></polygon></clipPath>
+<clipPath id="cl-floor">
+<polygon points="40,40 210,40 210,380 40,380"></polygon>
+<polygon points="210,40 635,40 635,380 210,380"></polygon>
+<polygon points="40,380 635,380 635,805 40,805"></polygon>
+<polygon points="635,380 890,380 890,805 635,805"></polygon>
+<polygon points="40,805 635,805 635,975 40,975"></polygon></clipPath></defs>
+<g transform="translate(0 0)">
+<polygon class="floor" id="fl-0" data-room="0" points="40,40 210,40 210,380 40,380"></polygon>
+<polygon class="floor pick" id="fl-1" data-room="1" points="210,40 635,40 635,380 210,380"></polygon>
+<polygon class="floor occ" id="fl-2" data-room="2" points="40,380 635,380 635,805 40,805"></polygon>
+<polygon class="floor" id="fl-3" data-room="3" points="635,380 890,380 890,805 635,805"></polygon>
+<polygon class="floor no" id="fl-4" data-room="4" points="40,805 635,805 635,975 40,975"></polygon>
+<g class="glow" clip-path="url(#cl-floor)">
+<image class="lm" id="lm0" x="0.5" y="0.5" width="944" height="1000" preserveAspectRatio="none" opacity="0"></image>
+<image class="lm" id="lm1" x="0.5" y="0.5" width="944" height="1000" preserveAspectRatio="none" opacity="1" href="data:image/png 78e5f643"></image></g>
+<g pointer-events="none">
+<g transform="translate(170 240) rotate(0) scale(0.850 2.380)">
+<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100"></rect>
+<path class="f" vector-effect="non-scaling-stroke" d="M-50 -30H50M-50 -10H50M-50 10H50M-50 30H50M0 44V-44M-12 -30L0 -44L12 -30"></path></g>
+<g transform="translate(380 68) rotate(0) scale(3.300 0.520)">
+<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="2"></rect></g>
+<g transform="translate(440 68) rotate(0) scale(0.510 0.510)">
+<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="4"></rect>
+<circle class="f" vector-effect="non-scaling-stroke" cx="-22" cy="-22" r="15"></circle>
+<circle class="f" vector-effect="non-scaling-stroke" cx="22" cy="-22" r="15"></circle>
+<circle class="f" vector-effect="non-scaling-stroke" cx="-22" cy="22" r="15"></circle>
+<circle class="f" vector-effect="non-scaling-stroke" cx="22" cy="22" r="15"></circle></g>
+<g transform="translate(260 68) rotate(0) scale(0.510 0.425)">
+<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="8"></rect>
+<rect class="f" vector-effect="non-scaling-stroke" x="-34" y="-28" width="68" height="64" rx="12"></rect>
+<circle class="f" vector-effect="non-scaling-stroke" cx="0" cy="4" r="5"></circle></g>
+<g transform="translate(605 170) rotate(90) scale(0.510 0.552)">
+<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="4"></rect>
+<path class="f" vector-effect="non-scaling-stroke" d="M-50 34H50"></path></g>
+<g transform="translate(420 260) rotate(0) scale(1.360 0.765)">
+<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="6"></rect></g>
+<g transform="translate(385 208) rotate(0) scale(0.383 0.383)">
+<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-36" width="100" height="86" rx="14"></rect>
+<path class="f" vector-effect="non-scaling-stroke" d="M-50 -50H50"></path></g>
+<g transform="translate(455 208) rotate(0) scale(0.383 0.383)">
+<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-36" width="100" height="86" rx="14"></rect>
+<path class="f" vector-effect="non-scaling-stroke" d="M-50 -50H50"></path></g>
+<g transform="translate(385 312) rotate(180) scale(0.383 0.383)">
+<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-36" width="100" height="86" rx="14"></rect>
+<path class="f" vector-effect="non-scaling-stroke" d="M-50 -50H50"></path></g>
+<g transform="translate(330 600) rotate(90) scale(1.870 0.765)">
+<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="8"></rect>
+<path class="f" vector-effect="non-scaling-stroke" d="M-50 -22H50M-38 -22V50M38 -22V50M0 -22V50"></path></g>
+<g transform="translate(220 740) rotate(180) scale(0.765 0.765)">
+<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="14"></rect>
+<path class="f" vector-effect="non-scaling-stroke" d="M-30 50V-22H30V50"></path></g>
+<g transform="translate(205 600) rotate(90) scale(1.700 1.190)">
+<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="3"></rect>
+<rect class="f" vector-effect="non-scaling-stroke" x="-44" y="-42" width="88" height="84" rx="2"></rect></g>
+<g transform="translate(58 590) rotate(270) scale(1.105 0.085)">
+<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="2"></rect></g>
+<g transform="translate(600 770) rotate(0) scale(0.425 0.425)">
+<circle class="f" vector-effect="non-scaling-stroke" cx="0" cy="0" r="46"></circle>
+<path class="f" vector-effect="non-scaling-stroke" d="M0 0L30 -30M0 0L-32 -26M0 0L6 40"></path></g>
+<g transform="translate(840 430) rotate(0) scale(0.510 0.510)">
+<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="6"></rect>
+<circle class="f" vector-effect="non-scaling-stroke" cx="0" cy="6" r="30"></circle></g>
+<defs>
+<radialGradient id="rgl">
+<stop offset="0" stop-color="#e48f57" stop-opacity=".6"></stop>
+<stop offset=".6" stop-color="#e48f57" stop-opacity=".4"></stop>
+<stop offset="1" stop-color="#e48f57" stop-opacity="0"></stop></radialGradient></defs>
+<g id="rd2">
+<ellipse clip-path="url(#cl-open)" class="radglow" cx="220" cy="797" rx="118" ry="28" fill="url(#rgl)"></ellipse>
+<path class="rad" d="M130 797L310 797"></path></g>
+<path class="bulbh" id="sh4-0" d="M60 830L340 870L615 830" style="display: none;"></path>
+<path class="bulbs" id="st4-0" d="M60 830L340 870L615 830" style="display: none;"></path>
+<path class="vtrail" id="vtrail-robot-down" d=""></path></g>
+<g pointer-events="none">
+<g class="wsh">
+<path d="M40 40H80 M165 40H290 M540 40H635V380H890V805H860 M670 805H510 M420 805H320 M120 805H40V700 M40 480V40" stroke-width="21" transform="translate(0 2)" opacity=".5"></path>
+<path d="M210 40V380 M40 380H75 M150 380H260 M430 380H635V420 M635 495V805" stroke-width="17" transform="translate(0 2)" opacity=".5"></path>
+<path d="M40 40H80 M165 40H290 M540 40H635V380H890V805H860 M670 805H510 M420 805H320 M120 805H40V700 M40 480V40" stroke-width="15" transform="translate(0 3)"></path>
+<path d="M210 40V380 M40 380H75 M150 380H260 M430 380H635V420 M635 495V805" stroke-width="11" transform="translate(0 3)"></path></g>
+<path class="win1" d="M290 40H540 M40 480V700 M120 805H320"></path>
+<path class="wo" d="M40 40H80 M165 40H290 M540 40H635V380H890V805H860 M670 805H510 M420 805H320 M120 805H40V700 M40 480V40"></path>
+<path class="wi" d="M210 40V380 M40 380H75 M150 380H260 M430 380H635V420 M635 495V805"></path>
+<path class="win2" d="M290 40H540 M40 480V700 M120 805H320"></path>
+<path class="rail" d=""></path></g>
+<g pointer-events="none">
+<g id="dr-front" class="sensed" style="--hinge:80px 40px;--turn:90deg">
+<path class="swing" d="M165 40A85 85 0 0 1 80 125"></path>
+<path class="leaf" d="M80 40H165"></path></g>
+<g id="dr-hall-living">
+<path class="swing" d="M150 380A75 75 0 0 1 75 455"></path>
+<path class="leaf" d="M75 380V455"></path></g>
+<g id="dr-garage-side">
+<path class="swing" d="M635 495A75 75 0 0 0 710 420"></path>
+<path class="leaf" d="M635 420V495"></path></g>
+<g id="dr-garden">
+<path class="swing" d="M420 805A90 90 0 0 1 510 715"></path>
+<path class="leaf" d="M420 805H510"></path></g></g>
+<g class="wxp" clip-path="url(#cl-garden)" pointer-events="none">
+<circle class="sn" cx="40" cy="962" r="2.8" style="animation-delay:-2.31s;animation-duration:5.84s"></circle>
+<path class="rn" d="M40 962l-2 11" style="animation-delay:-0.77s;animation-duration:0.97s"></path>
+<circle class="sn" cx="357" cy="861" r="2.5" style="animation-delay:-6.02s;animation-duration:8.02s"></circle>
+<path class="rn" d="M357 861l-2 11" style="animation-delay:-2.01s;animation-duration:1.34s"></path>
+<circle class="sn" cx="447" cy="913" r="2.2" style="animation-delay:-6.53s;animation-duration:5.97s"></circle>
+<path class="rn" d="M447 913l-2 11" style="animation-delay:-2.18s;animation-duration:0.99s"></path>
+<circle class="sn" cx="461" cy="924" r="2.3" style="animation-delay:-0.43s;animation-duration:7.74s"></circle>
+<path class="rn" d="M461 924l-2 11" style="animation-delay:-0.14s;animation-duration:1.29s"></path>
+<circle class="sn" cx="589" cy="942" r="3.1" style="animation-delay:-0.98s;animation-duration:7.05s"></circle>
+<path class="rn" d="M589 942l-2 11" style="animation-delay:-0.33s;animation-duration:1.18s"></path>
+<circle class="sn" cx="450" cy="914" r="3.1" style="animation-delay:-4.62s;animation-duration:8.65s"></circle>
+<path class="rn" d="M450 914l-2 11" style="animation-delay:-1.54s;animation-duration:1.44s"></path>
+<circle class="sn" cx="261" cy="862" r="1.8" style="animation-delay:-6.70s;animation-duration:6.33s"></circle>
+<path class="rn" d="M261 862l-2 11" style="animation-delay:-2.23s;animation-duration:1.05s"></path>
+<circle class="sn" cx="217" cy="878" r="2.5" style="animation-delay:-2.36s;animation-duration:8.75s"></circle>
+<path class="rn" d="M217 878l-2 11" style="animation-delay:-0.79s;animation-duration:1.46s"></path>
+<circle class="sn" cx="474" cy="954" r="2.5" style="animation-delay:-0.47s;animation-duration:6.09s"></circle>
+<path class="rn" d="M474 954l-2 11" style="animation-delay:-0.16s;animation-duration:1.02s"></path>
+<circle class="sn" cx="343" cy="877" r="1.7" style="animation-delay:-1.54s;animation-duration:8.64s"></circle>
+<path class="rn" d="M343 877l-2 11" style="animation-delay:-0.51s;animation-duration:1.44s"></path>
+<circle class="sn" cx="257" cy="864" r="2.4" style="animation-delay:-5.32s;animation-duration:8.70s"></circle>
+<path class="rn" d="M257 864l-2 11" style="animation-delay:-1.77s;animation-duration:1.45s"></path>
+<circle class="sn" cx="139" cy="874" r="2.3" style="animation-delay:-2.27s;animation-duration:6.46s"></circle>
+<path class="rn" d="M139 874l-2 11" style="animation-delay:-0.76s;animation-duration:1.08s"></path>
+<circle class="sn" cx="238" cy="895" r="3.1" style="animation-delay:-4.91s;animation-duration:5.93s"></circle>
+<path class="rn" d="M238 895l-2 11" style="animation-delay:-1.64s;animation-duration:0.99s"></path>
+<circle class="sn" cx="312" cy="952" r="2.4" style="animation-delay:-5.08s;animation-duration:7.54s"></circle>
+<path class="rn" d="M312 952l-2 11" style="animation-delay:-1.69s;animation-duration:1.26s"></path>
+<circle class="sn" cx="340" cy="922" r="2.7" style="animation-delay:-7.52s;animation-duration:6.59s"></circle>
+<path class="rn" d="M340 922l-2 11" style="animation-delay:-2.51s;animation-duration:1.10s"></path>
+<circle class="sn" cx="189" cy="905" r="2.2" style="animation-delay:-2.80s;animation-duration:6.32s"></circle>
+<path class="rn" d="M189 905l-2 11" style="animation-delay:-0.93s;animation-duration:1.05s"></path>
+<circle class="sn" cx="513" cy="954" r="1.7" style="animation-delay:-0.89s;animation-duration:8.28s"></circle>
+<path class="rn" d="M513 954l-2 11" style="animation-delay:-0.30s;animation-duration:1.38s"></path>
+<circle class="sn" cx="282" cy="831" r="2.0" style="animation-delay:-0.62s;animation-duration:8.98s"></circle>
+<path class="rn" d="M282 831l-2 11" style="animation-delay:-0.21s;animation-duration:1.50s"></path>
+<circle class="sn" cx="416" cy="830" r="1.8" style="animation-delay:-3.66s;animation-duration:7.37s"></circle>
+<path class="rn" d="M416 830l-2 11" style="animation-delay:-1.22s;animation-duration:1.23s"></path>
+<circle class="sn" cx="589" cy="955" r="3.1" style="animation-delay:-7.12s;animation-duration:8.54s"></circle>
+<path class="rn" d="M589 955l-2 11" style="animation-delay:-2.37s;animation-duration:1.42s"></path>
+<circle class="sn" cx="493" cy="852" r="1.7" style="animation-delay:-0.08s;animation-duration:5.99s"></circle>
+<path class="rn" d="M493 852l-2 11" style="animation-delay:-0.03s;animation-duration:1.00s"></path>
+<circle class="sn" cx="41" cy="910" r="2.4" style="animation-delay:-1.85s;animation-duration:7.96s"></circle>
+<path class="rn" d="M41 910l-2 11" style="animation-delay:-0.62s;animation-duration:1.33s"></path>
+<circle class="sn" cx="449" cy="845" r="2.2" style="animation-delay:-7.06s;animation-duration:5.94s"></circle>
+<path class="rn" d="M449 845l-2 11" style="animation-delay:-2.35s;animation-duration:0.99s"></path>
+<circle class="sn" cx="572" cy="825" r="3.1" style="animation-delay:-3.91s;animation-duration:5.01s"></circle>
+<path class="rn" d="M572 825l-2 11" style="animation-delay:-1.30s;animation-duration:0.84s"></path>
+<circle class="sn" cx="419" cy="962" r="1.9" style="animation-delay:-0.17s;animation-duration:8.60s"></circle>
+<path class="rn" d="M419 962l-2 11" style="animation-delay:-0.06s;animation-duration:1.43s"></path>
+<circle class="sn" cx="616" cy="901" r="2.0" style="animation-delay:-5.44s;animation-duration:6.07s"></circle>
+<path class="rn" d="M616 901l-2 11" style="animation-delay:-1.81s;animation-duration:1.01s"></path>
+<circle class="sn" cx="164" cy="901" r="2.7" style="animation-delay:-0.42s;animation-duration:8.08s"></circle>
+<path class="rn" d="M164 901l-2 11" style="animation-delay:-0.14s;animation-duration:1.35s"></path>
+<circle class="sn" cx="465" cy="890" r="3.1" style="animation-delay:-0.26s;animation-duration:5.44s"></circle>
+<path class="rn" d="M465 890l-2 11" style="animation-delay:-0.09s;animation-duration:0.91s"></path>
+<circle class="sn" cx="118" cy="922" r="3.0" style="animation-delay:-7.14s;animation-duration:5.15s"></circle>
+<path class="rn" d="M118 922l-2 11" style="animation-delay:-2.38s;animation-duration:0.86s"></path>
+<circle class="sn" cx="553" cy="974" r="2.3" style="animation-delay:-7.63s;animation-duration:8.06s"></circle>
+<path class="rn" d="M553 974l-2 11" style="animation-delay:-2.54s;animation-duration:1.34s"></path>
+<circle class="sn" cx="188" cy="929" r="2.0" style="animation-delay:-7.06s;animation-duration:6.59s"></circle>
+<path class="rn" d="M188 929l-2 11" style="animation-delay:-2.35s;animation-duration:1.10s"></path>
+<circle class="sn" cx="281" cy="956" r="2.6" style="animation-delay:-4.47s;animation-duration:6.41s"></circle>
+<path class="rn" d="M281 956l-2 11" style="animation-delay:-1.49s;animation-duration:1.07s"></path>
+<circle class="sn" cx="477" cy="862" r="1.9" style="animation-delay:-5.80s;animation-duration:6.69s"></circle>
+<path class="rn" d="M477 862l-2 11" style="animation-delay:-1.93s;animation-duration:1.12s"></path>
+<circle class="sn" cx="225" cy="973" r="3.0" style="animation-delay:-7.95s;animation-duration:7.53s"></circle>
+<path class="rn" d="M225 973l-2 11" style="animation-delay:-2.65s;animation-duration:1.25s"></path>
+<circle class="sn" cx="586" cy="839" r="2.4" style="animation-delay:-5.16s;animation-duration:5.54s"></circle>
+<path class="rn" d="M586 839l-2 11" style="animation-delay:-1.72s;animation-duration:0.92s"></path>
+<circle class="sn" cx="372" cy="936" r="1.9" style="animation-delay:-7.57s;animation-duration:6.93s"></circle>
+<path class="rn" d="M372 936l-2 11" style="animation-delay:-2.52s;animation-duration:1.15s"></path>
+<circle class="sn" cx="306" cy="833" r="2.5" style="animation-delay:-5.30s;animation-duration:7.09s"></circle>
+<path class="rn" d="M306 833l-2 11" style="animation-delay:-1.77s;animation-duration:1.18s"></path>
+<circle class="sn" cx="342" cy="934" r="1.6" style="animation-delay:-2.90s;animation-duration:8.00s"></circle>
+<path class="rn" d="M342 934l-2 11" style="animation-delay:-0.97s;animation-duration:1.33s"></path>
+<circle class="sn" cx="218" cy="897" r="2.1" style="animation-delay:-1.62s;animation-duration:7.89s"></circle>
+<path class="rn" d="M218 897l-2 11" style="animation-delay:-0.54s;animation-duration:1.32s"></path>
+<circle class="sn" cx="180" cy="917" r="2.8" style="animation-delay:-3.43s;animation-duration:5.30s"></circle>
+<path class="rn" d="M180 917l-2 11" style="animation-delay:-1.14s;animation-duration:0.88s"></path>
+<circle class="sn" cx="530" cy="961" r="3.1" style="animation-delay:-7.28s;animation-duration:7.72s"></circle>
+<path class="rn" d="M530 961l-2 11" style="animation-delay:-2.43s;animation-duration:1.29s"></path>
+<circle class="sn" cx="55" cy="935" r="3.0" style="animation-delay:-4.81s;animation-duration:7.90s"></circle>
+<path class="rn" d="M55 935l-2 11" style="animation-delay:-1.60s;animation-duration:1.32s"></path>
+<circle class="sn" cx="62" cy="828" r="1.7" style="animation-delay:-0.64s;animation-duration:5.43s"></circle>
+<path class="rn" d="M62 828l-2 11" style="animation-delay:-0.21s;animation-duration:0.91s"></path>
+<circle class="sn" cx="46" cy="908" r="1.8" style="animation-delay:-7.57s;animation-duration:5.77s"></circle>
+<path class="rn" d="M46 908l-2 11" style="animation-delay:-2.52s;animation-duration:0.96s"></path>
+<circle class="sn" cx="160" cy="920" r="3.2" style="animation-delay:-1.95s;animation-duration:6.83s"></circle>
+<path class="rn" d="M160 920l-2 11" style="animation-delay:-0.65s;animation-duration:1.14s"></path>
+<circle class="sn" cx="291" cy="920" r="2.3" style="animation-delay:-6.19s;animation-duration:6.59s"></circle>
+<path class="rn" d="M291 920l-2 11" style="animation-delay:-2.06s;animation-duration:1.10s"></path>
+<circle class="sn" cx="76" cy="844" r="1.8" style="animation-delay:-6.46s;animation-duration:8.90s"></circle>
+<path class="rn" d="M76 844l-2 11" style="animation-delay:-2.15s;animation-duration:1.48s"></path>
+<circle class="sn" cx="591" cy="891" r="2.6" style="animation-delay:-0.98s;animation-duration:5.84s"></circle>
+<path class="rn" d="M591 891l-2 11" style="animation-delay:-0.33s;animation-duration:0.97s"></path>
+<circle class="sn" cx="141" cy="818" r="2.5" style="animation-delay:-2.18s;animation-duration:7.59s"></circle>
+<path class="rn" d="M141 818l-2 11" style="animation-delay:-0.73s;animation-duration:1.26s"></path>
+<circle class="sn" cx="326" cy="974" r="2.1" style="animation-delay:-0.60s;animation-duration:6.65s"></circle>
+<path class="rn" d="M326 974l-2 11" style="animation-delay:-0.20s;animation-duration:1.11s"></path>
+<circle class="sn" cx="42" cy="806" r="2.0" style="animation-delay:-3.31s;animation-duration:5.37s"></circle>
+<path class="rn" d="M42 806l-2 11" style="animation-delay:-1.10s;animation-duration:0.89s"></path>
+<circle class="sn" cx="590" cy="937" r="3.0" style="animation-delay:-6.11s;animation-duration:6.75s"></circle>
+<path class="rn" d="M590 937l-2 11" style="animation-delay:-2.04s;animation-duration:1.12s"></path>
+<circle class="sn" cx="613" cy="941" r="2.2" style="animation-delay:-5.29s;animation-duration:7.29s"></circle>
+<path class="rn" d="M613 941l-2 11" style="animation-delay:-1.76s;animation-duration:1.21s"></path>
+<circle class="sn" cx="282" cy="889" r="2.8" style="animation-delay:-3.96s;animation-duration:7.27s"></circle>
+<path class="rn" d="M282 889l-2 11" style="animation-delay:-1.32s;animation-duration:1.21s"></path>
+<circle class="sn" cx="436" cy="913" r="3.0" style="animation-delay:-5.83s;animation-duration:8.54s"></circle>
+<path class="rn" d="M436 913l-2 11" style="animation-delay:-1.94s;animation-duration:1.42s"></path>
+<circle class="sn" cx="628" cy="879" r="3.2" style="animation-delay:-3.90s;animation-duration:8.83s"></circle>
+<path class="rn" d="M628 879l-2 11" style="animation-delay:-1.30s;animation-duration:1.47s"></path>
+<circle class="sn" cx="253" cy="818" r="2.7" style="animation-delay:-2.74s;animation-duration:8.53s"></circle>
+<path class="rn" d="M253 818l-2 11" style="animation-delay:-0.91s;animation-duration:1.42s"></path>
+<circle class="sn" cx="479" cy="967" r="2.0" style="animation-delay:-6.30s;animation-duration:5.83s"></circle>
+<path class="rn" d="M479 967l-2 11" style="animation-delay:-2.10s;animation-duration:0.97s"></path>
+<circle class="sn" cx="515" cy="823" r="2.6" style="animation-delay:-7.32s;animation-duration:8.20s"></circle>
+<path class="rn" d="M515 823l-2 11" style="animation-delay:-2.44s;animation-duration:1.37s"></path>
+<circle class="sn" cx="463" cy="896" r="2.5" style="animation-delay:-3.54s;animation-duration:8.49s"></circle>
+<path class="rn" d="M463 896l-2 11" style="animation-delay:-1.18s;animation-duration:1.41s"></path>
+<circle class="sn" cx="560" cy="851" r="2.2" style="animation-delay:-5.49s;animation-duration:6.74s"></circle>
+<path class="rn" d="M560 851l-2 11" style="animation-delay:-1.83s;animation-duration:1.12s"></path>
+<circle class="sn" cx="152" cy="905" r="2.9" style="animation-delay:-1.85s;animation-duration:8.60s"></circle>
+<path class="rn" d="M152 905l-2 11" style="animation-delay:-0.62s;animation-duration:1.43s"></path>
+<circle class="sn" cx="241" cy="921" r="2.1" style="animation-delay:-7.02s;animation-duration:5.46s"></circle>
+<path class="rn" d="M241 921l-2 11" style="animation-delay:-2.34s;animation-duration:0.91s"></path>
+<circle class="sn" cx="588" cy="805" r="1.6" style="animation-delay:-1.05s;animation-duration:6.59s"></circle>
+<path class="rn" d="M588 805l-2 11" style="animation-delay:-0.35s;animation-duration:1.10s"></path>
+<circle class="sn" cx="452" cy="958" r="3.1" style="animation-delay:-1.38s;animation-duration:5.85s"></circle>
+<path class="rn" d="M452 958l-2 11" style="animation-delay:-0.46s;animation-duration:0.97s"></path>
+<circle class="sn" cx="456" cy="835" r="1.6" style="animation-delay:-0.93s;animation-duration:7.51s"></circle>
+<path class="rn" d="M456 835l-2 11" style="animation-delay:-0.31s;animation-duration:1.25s"></path>
+<circle class="sn" cx="523" cy="906" r="2.1" style="animation-delay:-6.01s;animation-duration:5.51s"></circle>
+<path class="rn" d="M523 906l-2 11" style="animation-delay:-2.00s;animation-duration:0.92s"></path>
+<circle class="sn" cx="465" cy="967" r="2.8" style="animation-delay:-4.38s;animation-duration:7.35s"></circle>
+<path class="rn" d="M465 967l-2 11" style="animation-delay:-1.46s;animation-duration:1.23s"></path>
+<circle class="sn" cx="458" cy="930" r="1.7" style="animation-delay:-4.78s;animation-duration:5.40s"></circle>
+<path class="rn" d="M458 930l-2 11" style="animation-delay:-1.59s;animation-duration:0.90s"></path>
+<circle class="sn" cx="405" cy="843" r="2.0" style="animation-delay:-4.65s;animation-duration:6.00s"></circle>
+<path class="rn" d="M405 843l-2 11" style="animation-delay:-1.55s;animation-duration:1.00s"></path></g></g></svg>
+<div class="over" id="over">
+<div class="rchip sm" id="rc0" data-room="0" style="left:13.298%;top:34.000%" aria-pressed="false">
+<div class="n">
+<ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Hall</div>
+<div class="v" id="rv0"></div></div>
+<div class="rchip pick" id="rc1" data-room="1" style="left:45.745%;top:34.000%" aria-pressed="true">
+<div class="n">
+<ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Kitchen</div>
+<div class="v" id="rv1" style="color: rgb(255, 202, 100);">72.1°</div></div>
+<div class="rchip occ" id="rc2" data-room="2" style="left:36.170%;top:77.000%" aria-pressed="false">
+<div class="n">
+<ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Living room</div>
+<div class="v" id="rv2" style="color: rgb(219, 212, 120);">70.5° · 41%</div></div>
+<div class="rchip" id="rc3" data-room="3" style="left:81.064%;top:70.000%" aria-pressed="false">
+<div class="n">
+<ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Garage</div>
+<div class="v" id="rv3">Dryer off</div></div>
+<div class="rchip no" id="rc4" data-room="4" style="left:36.170%;top:93.000%">
+<div class="n">
+<ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Garden</div>
+<div class="v" id="rv4" style="color: rgb(77, 163, 255);">39.2°</div></div>
+<div class="fx" id="fx0-0" data-fx="0-0" style="left: 9.574%; top: 15%; --lc: 255,200,97;" title="Hall">
+<ha-icon icon="mdi:ceiling-light"></ha-icon></div>
+<div class="fx" id="fx1-0" data-fx="1-0" style="left: 44.681%; top: 20%; --lc: 255,200,97;" title="Ceiling">
+<ha-icon icon="mdi:ceiling-light"></ha-icon></div>
+<div class="fx on" id="fx1-1" data-fx="1-1" style="left: 53.191%; top: 8%; --lc: 255,200,97;" title="Shelf · 100%">
+<ha-icon icon="mdi:led-strip-variant"></ha-icon></div>
+<div class="fx on" id="fx2-0" data-fx="2-0" style="left: 36.17%; top: 59%; --lc: 255,190,110;" title="Ceiling · 78%">
+<ha-icon icon="mdi:ceiling-light"></ha-icon></div>
+<div class="fx" id="fx2-1" data-fx="2-1" style="left: 62.766%; top: 44%; --lc: 255,200,97;" title="Reading">
+<ha-icon icon="mdi:floor-lamp"></ha-icon></div>
+<div class="fx" id="fx3-0" data-fx="3-0" style="left: 81.064%; top: 56%; --lc: 255,200,97;" title="Garage">
+<ha-icon icon="mdi:track-light"></ha-icon></div>
+<div class="fx na" id="fx4-0" data-fx="4-0" style="left: 9.574%; top: 86%; display: none; --lc: 255,200,97;" title="Garden string">
+<ha-icon icon="mdi:string-lights"></ha-icon></div>
+<div class="bd good" id="bd-front-lock" data-kind="lock" data-more="lock.front" style="left:19.149%;top:9.000%">
+<ha-icon icon="mdi:lock"></ha-icon></div>
+<div class="bd warn" id="bd-garage-lock" data-kind="lock" data-more="lock.garage_side" style="left:89.362%;top:62.000%">
+<ha-icon icon="mdi:lock-open-variant"></ha-icon></div>
+<div class="bd act" id="bd-dishwasher" data-kind="appliance" data-wash="dishwasher" style="left:35.106%;top:7.500%" title="48 min left">
+<svg class="washer" viewBox="0 0 100 120" aria-hidden="true">
+<rect x="7" y="5" width="86" height="110" rx="14" fill="none" stroke="currentColor" stroke-width="7"></rect>
+<path d="M23 22h12m23 0h17" stroke="currentColor" stroke-width="7" stroke-linecap="round"></path>
+<circle cx="50" cy="72" r="32" fill="#0c2037" stroke="currentColor" stroke-width="6"></circle>
+<g class="drum on">
+<ellipse cx="63.0" cy="72.0" rx="8" ry="5" transform="rotate(40 63.0 72.0)" fill="#ef6f8e" opacity=".9"></ellipse>
+<ellipse cx="54.0" cy="84.4" rx="8" ry="5" transform="rotate(112 54.0 84.4)" fill="#6fa8ef" opacity=".9"></ellipse>
+<ellipse cx="39.5" cy="79.6" rx="8" ry="5" transform="rotate(184 39.5 79.6)" fill="#f2c14e" opacity=".9"></ellipse>
+<ellipse cx="39.5" cy="64.4" rx="8" ry="5" transform="rotate(256 39.5 64.4)" fill="#8be0a4" opacity=".9"></ellipse>
+<ellipse cx="54.0" cy="59.6" rx="8" ry="5" transform="rotate(328 54.0 59.6)" fill="#c28bf2" opacity=".9"></ellipse></g></svg></div>
+<div class="bd " id="bd-dryer" data-kind="appliance" data-wash="dryer" style="left:89.362%;top:43.000%" title="Dryer off">
+<ha-icon icon="mdi:tumble-dryer"></ha-icon></div>
+<div class="bd " id="bd-robot-down" data-kind="vacuum" data-dock="robot-down" style="left:63.830%;top:33.000%">
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl">Docked</span></div>
+<div class="bd good" id="bd-smoke-down" data-kind="smoke" data-more="binary_sensor.smoke_downstairs" style="left:13.298%;top:21.500%">
+<ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
+<div class="spk on" id="spk-kitchen-speaker" data-act="spk" data-e="media_player.kitchen" title="Kitchen" style="left:62.766%;top:8.000%">
+<ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Morning Song · The Examples</span></div></div></div>
+<div class="seg floors" role="group" aria-label="Floor">
+<button class="on" data-floor="ground" aria-pressed="true">Downstairs</button>
+<button class="" data-floor="upper" aria-pressed="false">Upstairs</button></div>
+<button class="chip layer-toggle" type="button" popovertarget="layers" aria-label="Map view" title="Map view">
+<ha-icon icon="mdi:layers-outline"></ha-icon></button>
+<div id="layers" class="layers" popover="" role="group" aria-label="Map view">
+<button type="button" data-view="lighting" class="on" aria-pressed="true">
+<ha-icon icon="mdi:lightbulb-outline" aria-hidden="true"></ha-icon>Lighting</button>
+<button type="button" data-view="temperature" aria-pressed="false">
+<ha-icon icon="mdi:thermometer" aria-hidden="true"></ha-icon>Temperature</button>
+<button type="button" data-view="humidity" aria-pressed="false">
+<ha-icon icon="mdi:water-percent" aria-hidden="true"></ha-icon>Humidity</button>
+<button type="button" data-view="occupancy" aria-pressed="false">
+<ha-icon icon="mdi:account-outline" aria-hidden="true"></ha-icon>Occupancy</button></div></div>
+<div class="side" id="rail">
+<div id="rc-mu" class="card rc">
+<div class="pl" data-ent="media_player.kitchen">
+<div class="pl-in">
+<div class="pl-top">
+<button class="pl-art" data-pl="lib" aria-label="Music library">
+<ha-icon icon="mdi:music"></ha-icon></button>
+<div class="pl-tt" data-pl="info">
+<div class="pl-k"><span class="eq"><i style="animation-delay:-0.00s"></i><i style="animation-delay:-0.23s"></i><i style="animation-delay:-0.46s"></i><i style="animation-delay:-0.69s"></i><i style="animation-delay:-0.92s"></i></span><span>Now playing · Kitchen</span></div>
+<div class="pl-t">Morning Song</div>
+<div class="pl-s">The Examples</div></div></div>
+<div class="pl-prog off">
+<div class="pl-bar" data-pl="seek"><i style="width:0%"></i></div>
+<div class="pl-times"><span class="pl-pos">0:00</span><span class="pl-dur"></span></div></div>
+<div class="pl-ctl">
+<button class="pl-sh" data-pl="shuf" aria-label="Shuffle">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg></button>
+<button class="" data-pl="prev" aria-label="Previous">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<path class="f" d="M18 19 9 12l9-7v14Z"></path>
+<path d="M6 5v14"></path></svg></button>
+<button class="pl-pp" data-pl="pp" aria-label="Play or pause">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<rect class="f" x="6.5" y="5" width="3.6" height="14" rx="1.2"></rect>
+<rect class="f" x="13.9" y="5" width="3.6" height="14" rx="1.2"></rect></svg></button>
+<button class="" data-pl="next" aria-label="Next">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<path class="f" d="m6 5 9 7-9 7V5Z"></path>
+<path d="M18 5v14"></path></svg></button>
+<button class="" data-pl="stop" aria-label="Stop playback">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<rect class="f" x="5" y="5" width="14" height="14" rx="2"></rect></svg></button>
+<button class="" data-pl="lib" aria-label="Music library">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<path d="M3 6h13M3 12h9M3 18h9M21 15V6"></path>
+<circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div></div></div></div>
+<div id="rc-wx" class="card rc">
+<div class="wx-now" data-more="weather.home">
+<ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>
+<div class="wx-t">39°</div>
+<div class="rc-grow">
+<div class="wx-c">Partly cloudy</div>
+<div class="rc-s">Wind 9 mph · 60% humidity</div></div></div></div>
+<div id="rc-vac" class="card rc">
+<button class="pb rc-vb" data-vac="all" data-robot="robot-down" aria-label="Clean everywhere"><span class="rc-vi">
+<ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">Dusty everywhere</span><span class="rc-vs">Docked</span></span>
+<ha-icon class="rc-vc" icon="mdi:play"></ha-icon></button>
+<button class="pb rc-vb go" data-vac="home" data-robot="robot-up" aria-label="Send the vacuum home"><span class="rc-vi">
+<ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">Send Sweeps home</span><span class="rc-vs">Cleaning · 64%</span></span>
+<ha-icon class="rc-vc" icon="mdi:home-import-outline"></ha-icon></button></div>
+<div id="rc-act" class="card rc">
+<button class="abtn" data-action="script.garage_door">
+<ha-icon icon="mdi:garage"></ha-icon>Garage</button>
+<button class="abtn" data-action="scene.away">
+<ha-icon icon="mdi:exit-run"></ha-icon>Out</button>
+<button class="abtn" data-action="lights-off">
+<ha-icon icon="mdi:power"></ha-icon>All off</button></div>
+<div class="card rc cl" id="chore-vac">
+<div class="seg" role="group" aria-label="Robot">
+<button class="on" data-cl="robot" data-e="robot-down">Dusty</button>
+<button class="" data-cl="robot" data-e="robot-up">Sweeps</button></div>
+<div class="cl-top">
+<svg class="bot " viewBox="0 0 64 64" data-a="info" aria-label="Robot">
+<circle class="gl" cx="32" cy="34" r="30" fill="#4ade80" opacity=".14"></circle>
+<g class="b">
+<circle cx="32" cy="32" r="22" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"></circle>
+<circle cx="32" cy="32" r="15" fill="#1e293b"></circle>
+<g class="br">
+<line x1="32" y1="32" x2="45.0" y2="32.0" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"></line>
+<line x1="32" y1="32" x2="25.5" y2="43.3" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"></line>
+<line x1="32" y1="32" x2="25.5" y2="20.7" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"></line></g>
+<circle cx="32" cy="32" r="4" fill="#4ade80"></circle>
+<rect x="27" y="12" width="10" height="4" rx="2" fill="#64748b"></rect></g></svg>
+<div class="rc-grow">
+<div class="cl-st" style="color:#4ade80">Docked</div>
+<div class="cl-sub"><span class="cl-picks">Kitchen</span><span>On the dock</span></div></div></div>
+<div class="cl-what"><span>Kitchen</span>
+<button class="pill" data-cl="clear">Clear</button></div>
+<div class="cl-go">
+<button class="pb go" data-cl="go">
+<ha-icon icon="mdi:play"></ha-icon>Clean kitchen</button></div></div>
+<div class="cl" id="chore-more">
+<button class="abtn" data-cl="settings">
+<ha-icon icon="mdi:tune-variant"></ha-icon>Settings</button></div>
+<button class="abtn cl chore-machine" id="chore-dishwasher" data-wash="dishwasher">
+<ha-icon icon="mdi:dishwasher"></ha-icon><span><b>Dishwasher</b><small>48 min left</small></span>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="abtn cl chore-machine" id="chore-dryer" data-wash="dryer">
+<ha-icon icon="mdi:tumble-dryer"></ha-icon><span><b>Dryer</b><small>Off</small></span>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<div class="cl" id="chore-wash">
+<dashboard-laundry-panel></dashboard-laundry-panel></div></div></div>
+<div class="screen" id="screen"></div></div>
+<nav class="panels low" aria-label="Screens">
+<button data-tab="home">
+<ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
+<button data-tab="lights">
+<ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights</span></button>
+<button data-tab="climate">
+<ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
+<button data-tab="media">
+<ha-icon icon="mdi:play-circle-outline"></ha-icon><span>Media</span></button>
+<button data-tab="chores" aria-current="page">
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<div class="smoke banner">
+<ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detected</div>
+<div class="sheet" id="sheet" inert="">
+<div class="sh-head" id="sh-head"></div>
+<div class="sh-body" id="sh-body"></div></div>
+<div class="ov wpop" id="wpop">
+<div class="wcol">
+<button class="x" data-act="wclose" aria-label="Close">
+<ha-icon icon="mdi:close"></ha-icon></button>
+<div class="wbox" id="wbox"></div></div></div>
+<div class="toast" id="toast"></div>
+
+## Buttons
+[0] data-e=robot-down data-cl=robot "Dusty"
+  tap 1: html a7a91f42
+[1] data-e=robot-up data-cl=robot "Sweeps"
+  tap 1: button class "on"; html 174d6b4b
+[2] data-cl=go "Clean kitchen"
+  tap 1: call vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}; html 2d3cc22b

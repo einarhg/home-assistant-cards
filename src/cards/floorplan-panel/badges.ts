@@ -29,10 +29,12 @@ export function badgesHtml(model: PlanModel) {
   };
   const machines = model.placed('appliance').map((a) => badge(a, icon(a.icon ?? wordsOf(a).icon), `data-wash="${a.id}"`)).join('');
   const locks = model.placed('lock').map((d) => badge(d, icon('mdi:lock'))).join('');
-  const robots = model.placed('vacuum').filter(({ map }) => map).map((v) => {
-    const dock = model.planStyle(...v.map!.dock);
+  const robots = model.placed('vacuum').map((v) => {
+    const at = place(v);
+    if (!at) return '';
+    const dock = model.planStyle(...at);
     return `<div class="bd" id="bd-${v.id}" data-kind="vacuum" data-dock="${v.id}" style="${dock}">${icon('mdi:robot-vacuum')}<span class="lbl"></span></div>`
-      + `<div class="vdot" id="vdot-${v.id}" style="${dock}"><i class="nose"></i>${icon('mdi:robot-vacuum')}</div>`;
+      + (v.map ? `<div class="vdot" id="vdot-${v.id}" style="${dock}"><i class="nose"></i>${icon('mdi:robot-vacuum')}</div>` : '');
   }).join('');
   const heaters = model.placed('heater').map((d) => badge(d, icon(d.icon ?? 'mdi:hot-tub'))).join('');
   const smoke = model.placed('smoke').map((d) => badge(d, icon('mdi:smoke-detector-variant'))).join('');

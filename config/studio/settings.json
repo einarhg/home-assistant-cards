@@ -27,7 +27,8 @@
             "label": [350, 310],
             "lamps": [{ "name": "Reading", "icon": "mdi:lamp", "lights": ["light.loft"], "at": [410, 125], "glow": 230 }]
           }
-        }
+        },
+        "furniture": [{ "symbol": "sofa", "at": [180, 330], "turn": 180 }, { "symbol": "single-bed", "at": [600, 120] }, { "symbol": "counter", "at": [220, 48] }]
       }
     ]
   }

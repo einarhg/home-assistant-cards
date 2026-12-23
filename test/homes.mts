@@ -7,20 +7,23 @@ import { readFileSync } from 'node:fs';
 import { loadHome, readSettings } from '../config/load.mts';
 import { devicesOf } from '../src/home/home.ts';
 import { buildHarness } from './harness-bundle.mts';
-import type { States } from './harness.ts';
+import type { Extra, States } from './harness.ts';
+import { townhouse, townhouseStates } from './townhouse.mts';
 
 const [name = 'example'] = process.argv.slice(2);
-const home = loadHome(name);
+/** The townhouse takes names and units from Home Assistant. */
+const hass: Extra = name === 'townhouse' ? townhouse : {};
+const home = loadHome(name, { areas: hass.areas as never, shows: hass as never });
 const settings = readSettings(name);
 const CARDS = ['floorplan-panel', 'overview-panel', 'living-room-panel', 'lights-panel', 'vacuum-panel', 'home-health', 'heating-history', 'movie-night',
-  'fancy-hero', 'fancy-washer', 'fancy-climate', 'fancy-rooms', 'fancy-vacuum', 'fancy-music'];
+  'home-settings', 'fancy-hero', 'fancy-washer', 'fancy-climate', 'fancy-rooms', 'fancy-vacuum', 'fancy-music'];
 
 /** Rooms that work, and devices that say nothing. */
-const states: States = {};
+const states: States = name === 'townhouse' ? townhouseStates() : {};
 for (const { light, temperature, climate, name: roomName } of home.rooms) {
-  if (light) states[light] = { state: 'on', attributes: { friendly_name: roomName, brightness: 128, supported_color_modes: ['brightness'] } };
-  if (temperature) states[temperature] = { state: '20', attributes: {} };
-  if (climate) states[climate] = { state: 'heat', attributes: { current_temperature: 20, temperature: 21 } };
+  if (light) states[light] ??= { state: 'on', attributes: { friendly_name: roomName, brightness: 128, supported_color_modes: ['brightness'] } };
+  if (temperature) states[temperature] ??= { state: '20', attributes: {} };
+  if (climate) states[climate] ??= { state: 'heat', attributes: { current_temperature: 20, temperature: 21 } };
 }
 
 const [harness, browser] = await Promise.all([buildHarness(), chromium.launch()]);
@@ -37,8 +40,8 @@ try {
     return route.abort();
   });
   await page.goto('http://cards.test/harness.html');
-  const draw = (tag: string, states: States) => page.evaluate(async ({ tag, states, settings }) => {
-    await window.mount(tag, {}, states, { settings });
+  const draw = (tag: string, states: States) => page.evaluate(async ({ tag, states, settings, hass }) => {
+    await window.mount(tag, {}, states, { ...hass, settings });
     const root = document.body.firstElementChild?.shadowRoot;
     if (!root) throw new Error('Nothing drawn for ' + tag);
     return {
@@ -48,7 +51,7 @@ try {
       labels: Array.from(root.querySelectorAll('.rchip .n'), (el) => el.textContent?.trim() ?? ''),
       calls: window.calls,
     };
-  }, { tag: tag + '-card', states, settings });
+  }, { tag: tag + '-card', states, settings, hass });
 
   for (const card of CARDS) {
     for (const [what, given] of [['', states], [' with nothing in Home Assistant', {}]] as const) {

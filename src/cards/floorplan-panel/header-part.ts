@@ -3,7 +3,7 @@
 
 import { areaName, stateOf } from '../../core/ha.ts';
 import { esc } from '../../core/text.ts';
-import { hourNow } from '../../core/time.ts';
+import { clock, hourNow } from '../../core/time.ts';
 import '../../features/health/health-card.ts';
 import { summaryLine } from '../../features/warnings/summary.ts';
 import { warnings } from '../../features/warnings/warnings.ts';
@@ -72,15 +72,10 @@ export class HeaderPart {
     const sr = this.card.shadowRoot;
     const el = sr.getElementById('time');
     if (!el) return;
-    const tz = this.card.home.timeZone;
-    const now = new Date();
-    try {
-      el.textContent = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: tz });
-      const date = sr.getElementById('date');
-      if (date) date.textContent = now.toLocaleDateString('en-GB', { weekday: 'long', month: 'long', day: 'numeric', timeZone: tz });
-    } catch (e) {
-      el.textContent = now.toTimeString().slice(0, 5);
-    }
+    const { time, date } = clock(this.card.home);
+    el.textContent = time;
+    const day = sr.getElementById('date');
+    if (day) day.textContent = date;
   }
 
   /** The summary line, the rotating second line and the warnings button. */
@@ -104,7 +99,7 @@ export class HeaderPart {
       music = area ? `Music in the ${area.toLowerCase()}` : 'Music playing';
     }
     const line = summaryLine(h, home, {
-      hour: hourNow(home.timeZone), warnings: al, lights, forecast: card.forecast(), roomOf: (vacuum) => card.roomOf(vacuum)?.name ?? card.robotRoom(vacuum),
+      hour: hourNow(home), warnings: al, lights, forecast: card.forecast(), roomOf: (vacuum) => card.roomOf(vacuum)?.name ?? card.robotRoom(vacuum),
     });
     const indoor = temps.length ? `${(temps.reduce((p, q) => p + q, 0) / temps.length).toFixed(1)}°` : '';
     const avg = indoor && indoor + ' inside';

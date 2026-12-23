@@ -17,6 +17,7 @@ export interface Extra {
   areas?: Config;
   config?: Config;
   user?: Config;
+  locale?: Config;
   /** The home's settings. The runner fills them in. */
   settings?: unknown;
 }
@@ -104,7 +105,7 @@ function makeHass(states: States, extra: Extra = {}) {
       subscribeEvents: () => Promise.resolve(() => {}),
     },
     hassUrl: (path: string) => location.origin + path,
-    locale: { language: 'en' },
+    locale: { language: 'en', time_format: '24', ...(extra.locale) },
     language: 'en',
     themes: { darkMode: true },
     ...(extra.entities ? { entities: extra.entities } : {}),

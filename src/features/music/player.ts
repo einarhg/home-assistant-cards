@@ -1,3 +1,5 @@
+import { devicesOf } from '../../home/home.ts';
+import type { Home } from '../../home/home.ts';
 import { INK, PAPER, SKY, SKY_INK, u } from '../../ui/styles.ts';
 import { esc } from '../../core/text.ts';
 import { ICONS } from './icons.ts';
@@ -39,9 +41,9 @@ interface PlayerOptions {
   strip?: string;
 }
 
-export function playerHtml(hass: PlayerHass | undefined, id?: string, opts: PlayerOptions = {}) {
+export function playerHtml(hass: PlayerHass | undefined, home: Home, id?: string, opts: PlayerOptions = {}) {
   const p = readPlayer(hass, id);
-  const name = opts.name != null ? opts.name : p.name;
+  const name = opts.name ?? devicesOf(home, 'player').find(({ entity }) => entity === id)?.name ?? p.name;
   const pos = playPosition(hass, id);
   const pct = pos ? ((pos.position / pos.duration) * 100).toFixed(2) : 0;
   const vol = p.volume == null ? 0 : p.volume;

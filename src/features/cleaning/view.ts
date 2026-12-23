@@ -6,6 +6,7 @@ import { batteryRing, robotSvg } from '../../devices/vacuum/drawing.ts';
 import { vacuumColour, vacuumSummary } from '../../devices/vacuum/index.ts';
 import type { Vacuum, VacuumState } from '../../devices/vacuum/index.ts';
 import type { Button, Choice, Part, Switch } from '../../devices/vacuum/types.ts';
+import type { Units } from '../../core/units.ts';
 import { levelColor } from '../../ui/colors.ts';
 import { skyGradient } from '../../ui/sky.ts';
 import type { skyPhase } from '../../ui/sky.ts';
@@ -27,10 +28,10 @@ export function chips(robot: VacuumState, quiet: boolean) {
 }
 
 /** Robot, status text and battery. `status` may be a short "busy" text after a button press. */
-function hero(robot: VacuumState, status: string) {
+function hero(robot: VacuumState, status: string, units: Pick<Units, 'area'>) {
   const colour = vacuumColour(robot);
   return `<div class="card hero">${robotSvg(robot.cleaning, colour)}
-      <div class="hs"><div class="st" style="color:${colour}">${esc(status)}</div><div class="sub">${esc(vacuumSummary(robot))}</div></div>
+      <div class="hs"><div class="st" style="color:${colour}">${esc(status)}</div><div class="sub">${esc(vacuumSummary(robot, units))}</div></div>
       ${batteryRing(robot.battery, robot.charging)}</div>`;
 }
 
@@ -103,6 +104,7 @@ export function page(p: {
   status: string;
   phase: ReturnType<typeof skyPhase>;
   /** The address of the map's picture; '' when there is none now, undefined when the robot has none. */
+  units: Pick<Units, 'area'>;
   mapUrl: string | undefined;
   chips: string;
   settings: string;
@@ -126,7 +128,7 @@ export function page(p: {
         ${p.mapUrl == null ? '' : `<div class="card"><div class="ttl"><span>${icon('mdi:floor-plan')}Map</span><span>tap to enlarge</span></div>
           <div class="map" data-a="zoom">${p.mapUrl ? `<img src="${esc(p.mapUrl)}" alt="Vacuum map">` : NO_MAP}</div></div>`}
         <div class="side">
-          ${hero(robot, p.status)}
+          ${hero(robot, p.status, p.units)}
           <div class="prim">${mainButtons(robot, can)}</div>
           ${kindButtons(p.jobs, robot)}
           ${moreButtons(robot, can)}

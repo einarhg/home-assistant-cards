@@ -1,8 +1,13 @@
 // Who is home.
 
-import { isMissing, stateOf } from '../core/ha.ts';
+import { attrOf, isMissing, stateOf } from '../core/ha.ts';
 import type { HassStates } from '../core/ha.ts';
 import { cap } from '../core/text.ts';
+import type { Device } from '../home/home.ts';
+
+/** What somebody is called: as in the settings, else the first name Home Assistant has. */
+export const personName = (hass: HassStates | undefined, { name, entity }: Pick<Device<'person'>, 'name' | 'entity'>) =>
+  name || String(attrOf(hass, entity, 'friendly_name') || '').split(' ')[0]!;
 
 /** Where a person is, in one word; '' when unknown. */
 export function whereabouts(hass: HassStates | undefined, id: string) {

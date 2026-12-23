@@ -1,0 +1,90 @@
+blueprint:
+  name: Lights follow the film
+  description: >-
+    Brings the lights up when the film is paused, dims them when it goes on, and restores them when the TV is turned off.
+    Only while a film was started from the menu and the lights follow the player. Runs a script made with "Lights for films".
+  domain: automation
+  author: einarhg
+  source_url: https://github.com/einarhg/home-assistant-cards/blob/main/home-assistant/film-follow.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    script:
+      name: Script
+      description: The script made with "Lights for films" (`films.script`).
+      selector:
+        entity:
+          domain: script
+    mode:
+      name: What is going on
+      description: The drop-down helper of that script (`films.mode`).
+      selector:
+        entity:
+          domain: input_select
+    player:
+      name: Player
+      description: What plays the film (`films.player`).
+      selector:
+        entity:
+          domain: media_player
+    tv:
+      name: TV
+      selector:
+        entity:
+          domain: media_player
+    source:
+      name: Source
+      description: The app or input the TV must show. Empty takes any, for a TV that plays the film itself.
+      default: ""
+      selector:
+        text:
+    patience:
+      name: Wait before the lights come up
+      description: So that a short pause changes nothing.
+      default: 2
+      selector:
+        number:
+          min: 0
+          max: 60
+          unit_of_measurement: seconds
+
+mode: queued
+max_exceeded: silent
+variables:
+  mode_helper: !input mode
+  tv: !input tv
+  source: !input source
+triggers:
+  - trigger: state
+    id: pause
+    entity_id: !input player
+    to: paused
+    for:
+      seconds: !input patience
+  - trigger: state
+    id: resume
+    entity_id: !input player
+    to: playing
+  - trigger: state
+    id: restore
+    entity_id: !input tv
+    to: "off"
+conditions:
+  - condition: template
+    value_template: "{{ states(mode_helper) not in ['Inactive', 'unknown', 'unavailable'] }}"
+  - condition: or
+    conditions:
+      - condition: trigger
+        id: restore
+      - alias: The TV shows the film, and the lights are not already so
+        condition: template
+        value_template: >-
+          {{ ' · ' in states(mode_helper) and (source == '' or is_state_attr(tv, 'source', source))
+             and states(mode_helper).startswith('Film' if trigger.id == 'pause' else 'Intermission') }}
+actions:
+  - action: script.turn_on
+    target:
+      entity_id: !input script
+    data:
+      variables:
+        preset: "{{ trigger.id }}"

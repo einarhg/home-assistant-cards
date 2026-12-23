@@ -1,0 +1,110 @@
+# room-panel / townhouse-bedroom
+# The panel in the bedroom of another home, in °F.
+
+## HTML
+<style>[styles.css.txt 4a044821]</style>
+<div class="bg" style="background:linear-gradient(180deg,#1d3f72,#4a86c4)"></div>
+<div class="shade"></div>
+<div class="glow" style="background:none"></div>
+<div class="root">
+<div class="head">
+<div class="when">
+<div class="h1 clk">10:20 AM</div>
+<div class="h2 dt">Sunday, December 20</div></div>
+<div class="chips">
+<div class="chip">
+<ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>39°</div>
+<div class="chip live" data-act="more" data-ent="sensor.dishwasher_status" style="cursor:pointer">
+<ha-icon icon="mdi:dishwasher"></ha-icon>Washing up · 48 min left</div>
+<div class="chip warn">
+<ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detector offline</div></div></div>
+<div class="card therm">
+<div class="dial">
+<svg viewBox="-12 -12 224 204">
+<circle class="halo th" cx="100" cy="100" r="92" fill="rgb(77,223,193)" opacity=".2"></circle>
+<path d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" opacity=".14"></path>
+<path d="M26.46 161.71 A96 96 0 0 1 76.05 7.03" fill="none" stroke="rgb(77,223,193)" stroke-width="13" stroke-linecap="round" style="filter:drop-shadow(0 0 6px rgb(77,223,193))"></path>
+<line x1="34.1" y1="155.3" x2="43.3" y2="147.6" stroke="#fff" stroke-width="2.2" opacity=".35"></line>
+<line x1="18.4" y1="127.1" x2="25.0" y2="124.8" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="14.1" y1="95.0" x2="21.1" y2="95.4" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="22.1" y1="63.7" x2="28.4" y2="66.6" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="41.0" y1="37.4" x2="45.8" y2="42.5" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="68.2" y1="20.1" x2="70.8" y2="26.6" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="100.0" y1="14.0" x2="100.0" y2="26.0" stroke="#fff" stroke-width="2.2" opacity=".35"></line>
+<line x1="131.8" y1="20.1" x2="129.2" y2="26.6" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="159.0" y1="37.4" x2="154.2" y2="42.5" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="177.9" y1="63.7" x2="171.6" y2="66.6" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="185.9" y1="95.0" x2="178.9" y2="95.4" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="181.6" y1="127.1" x2="175.0" y2="124.8" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
+<line x1="165.9" y1="155.3" x2="156.7" y2="147.6" stroke="#fff" stroke-width="2.2" opacity=".35"></line>
+<circle class="mk" cx="112.1" cy="4.8" r="8" fill="#fff" stroke="rgb(77,223,193)" stroke-width="4"></circle>
+<text x="100" y="112" text-anchor="middle" font-size="50" font-weight="200" fill="#fff">66.0
+<tspan font-size="20" dy="-17">°</tspan></text>
+<text class="tg" x="100" y="136" text-anchor="middle" font-size="15" fill="#fff" opacity=".75">target 69.0°</text>
+<path class="hit" data-e="climate.upstairs" d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" fill="none" stroke="transparent" stroke-width="36" stroke-linecap="round" pointer-events="stroke"></path></svg></div>
+<div class="ctl">
+<button class="rb" data-act="minus" aria-label="Lower">
+<ha-icon icon="mdi:minus"></ha-icon></button>
+<div class="modes">
+<button class="mode " style="--mc:#8a94ad" data-act="mode" data-mode="off" aria-label="off">
+<ha-icon icon="mdi:power"></ha-icon></button>
+<button class="mode " style="--mc:#8a94ad" data-act="mode" data-mode="heat_cool" aria-label="heat_cool">
+<ha-icon icon="mdi:sun-snowflake-variant"></ha-icon></button>
+<button class="mode on" style="--mc:#ff7a3d" data-act="mode" data-mode="heat" aria-label="heat">
+<ha-icon icon="mdi:fire"></ha-icon></button>
+<button class="mode " style="--mc:#8a94ad" data-act="mode" data-mode="cool" aria-label="cool">
+<ha-icon icon="mdi:snowflake"></ha-icon></button></div>
+<button class="rb" data-act="plus" aria-label="Raise">
+<ha-icon icon="mdi:plus"></ha-icon></button></div></div>
+<div class="card light">
+<div class="lvb tall" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Bedroom brightness" aria-valuenow="0" id="lsl"><b></b>
+<button class="lvb-i bulb" data-act="light" aria-label="Turn on">
+<svg viewBox="-6 -9 76 76">
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="none" stroke="#fff" stroke-width="2.4" opacity="0.5"></path>
+<rect x="23" y="52" width="18" height="4" rx="2" fill="#fff" opacity=".55"></rect>
+<rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".55"></rect></svg></button><span class="lvb-n">Bedroom</span><span class="lvb-v">Off</span></div>
+<button class="lamps" data-act="nav" data-path="lights" aria-label="Each lamp"><span class="lamp" style="--lc:255,200,97">
+<ha-icon icon="mdi:ceiling-light"></ha-icon></span><span class="lamp" style="--lc:255,200,97">
+<ha-icon icon="mdi:lamp"></ha-icon></span>
+<ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button></div>
+<div class="act">
+<button class="abtn on" data-act="cleanup" data-id="robot-up">
+<ha-icon icon="mdi:home-import-outline"></ha-icon><span>Stop &amp; go home</span><small>Cleaning</small></button>
+<button class="abtn " data-act="action" data-id="script.garage_door">
+<ha-icon icon="mdi:garage"></ha-icon><span>Garage door</span></button>
+<button class="abtn " data-act="action" data-id="scene.away">
+<ha-icon icon="mdi:exit-run"></ha-icon><span>Everybody out</span></button>
+<button class="abtn " data-act="action" data-id="lights-off">
+<ha-icon icon="mdi:power"></ha-icon><span>All off</span></button></div>
+<div class="card low">
+<div class="pl strip" data-ent="media_player.kitchen">
+<button class="pl-art" data-act="nav" data-path="music" aria-label="Open the player">
+<ha-icon icon="mdi:music"></ha-icon></button>
+<div class="pl-tt" data-act="nav" data-path="music">
+<div class="pl-t">Morning Song</div>
+<div class="pl-s">The Examples</div></div>
+<button class="pl-pp" data-pl="pp" aria-label="Play or pause">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<rect class="f" x="6.5" y="5" width="3.6" height="14" rx="1.2"></rect>
+<rect class="f" x="13.9" y="5" width="3.6" height="14" rx="1.2"></rect></svg></button></div></div></div>
+<div class="toast"></div>
+
+## Buttons
+[0] data-act=more data-ent=sensor.dishwasher_status "Washing up · 48 min left"
+  tap 1: more-info sensor.dishwasher_status; html a19330a6
+[1] drag data-e=climate.upstairs ""
+  tap 1: call climate.set_temperature {"entity_id":"climate.upstairs","temperature":77}; html 1f85cb2a
+[2] data-act=mode data-mode=heat_cool ""
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"heat_cool"}; html a19330a6
+[3] data-act=mode data-mode=cool ""
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"cool"}; html a19330a6
+[4] data-act=cleanup data-id=robot-up "Stop & go homeCleaning"
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.upstairs"}; button text "Stop & go homeHeading home…"; html 79caad72
+[5] data-act=action data-id=script.garage_door "Garage door"
+  tap 1: button text "Tap again"; html 1dd58ed0
+[6] data-act=action data-id=scene.away "Everybody out"
+  tap 1: call scene.turn_on {"entity_id":"scene.away"}; toast "Everybody out"; html 3f0635a2
+[7] data-act=action data-id=lights-off "All off"
+  tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf","light.living_room_ceiling","light.kids_room"]}; toast "All lights off"; html 7776c61e
+[8] data-act=nav data-path=music "Morning SongThe Examples"
+  tap 1: navigate /harness.html/music; html a19330a6

@@ -42,7 +42,7 @@ class VacuumCard extends FancyCard {
     const v = readVacuum(hass, vacuum);
     const name = this.config.name ?? vacuum.name;
     const battery = v.battery == null ? null : Math.round(v.battery);
-    const progress = v.cleaning ? cleanedWords(v).join(' · ') : '';
+    const progress = v.cleaning ? cleanedWords(v, this.home.units).join(' · ') : '';
     const color = vacuumColour(v);
     this.shadowRoot.innerHTML = `<style>
           :host{display:block}*{box-sizing:border-box}ha-icon{--mdc-icon-size:20px}

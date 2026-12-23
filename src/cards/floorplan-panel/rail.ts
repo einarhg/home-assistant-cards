@@ -4,6 +4,7 @@
 import { stateObj, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { esc } from '../../core/text.ts';
+import { dateText, hourText } from '../../core/time.ts';
 import { readVacuum } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { weatherIcon, weatherName } from '../../devices/weather.ts';
@@ -19,13 +20,6 @@ export function weatherCardHtml(hass: HassStates | undefined, home: Home, hourly
   const wxs = stateObj(hass, home.weather);
   const wa = (wxs && wxs.attributes) || {};
   const wc = wxs ? String(wxs.state) : '';
-  const tf = (d: string | number, o: Intl.DateTimeFormatOptions) => {
-    try {
-      return new Date(d).toLocaleString('en-GB', Object.assign({ timeZone: home.timeZone }, o));
-    } catch (e) {
-      return '';
-    }
-  };
   const dg = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? `${Math.round(v) === 0 ? 0 : Math.round(v)}°` : '–');
   const fcH = hourly.filter((f) => Date.parse(f.datetime) > Date.now() - 1800e3).slice(0, 8);
   const fcD = daily.slice(0, 5);
@@ -33,7 +27,7 @@ export function weatherCardHtml(hass: HassStates | undefined, home: Home, hourly
   const hrs = fcH
     .map(
       (f) =>
-        `<div class="wx-h"><span>${esc(tf(f.datetime, { hour: '2-digit' }))}</span><ha-icon icon="${weatherIcon(f.condition ?? '')}"></ha-icon><b>${dg(f.temperature)}</b><i>${(f.precipitation || 0) >= 0.1 ? Math.round(Number(f.precipitation) * 10) / 10 : ''}</i></div>`,
+        `<div class="wx-h"><span>${esc(hourText(f.datetime, home))}</span><ha-icon icon="${weatherIcon(f.condition ?? '')}"></ha-icon><b>${dg(f.temperature)}</b><i>${(f.precipitation || 0) >= 0.1 ? Math.round(Number(f.precipitation) * 10) / 10 : ''}</i></div>`,
     )
     .join('');
   let lo = Infinity;
@@ -44,11 +38,12 @@ export function weatherCardHtml(hass: HassStates | undefined, home: Home, hourly
     hi = Math.max(hi, Number(f.temperature));
   });
   const sp = hi - lo || 1;
-  const today = tf(Date.now(), { weekday: 'short', day: 'numeric' });
+  const day = { weekday: 'short', day: 'numeric' } as const;
+  const today = dateText(Date.now(), home, day);
   const days = fcD
     .map((f) => {
       const l = Number.isFinite(f.templow) ? f.templow : f.temperature;
-      const nm = tf(f.datetime, { weekday: 'short', day: 'numeric' }) === today ? 'Today' : tf(f.datetime, { weekday: 'short' });
+      const nm = dateText(f.datetime, home, day) === today ? 'Today' : dateText(f.datetime, home, { weekday: 'short' });
       return `<div class="wx-d"><span>${esc(nm)}</span><ha-icon icon="${weatherIcon(f.condition ?? '')}"></ha-icon><span class="wx-lo">${dg(l)}</span><span class="wx-bar"><i style="left:${(((Number(l) - lo) / sp) * 100).toFixed(0)}%;right:${(((hi - Number(f.temperature)) / sp) * 100).toFixed(0)}%"></i></span><span class="wx-hi">${dg(f.temperature)}</span></div>`;
     })
     .join('');

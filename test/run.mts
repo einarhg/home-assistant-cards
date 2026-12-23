@@ -21,7 +21,7 @@
 //   time       a fixed clock for every scenario (ISO time); a scenario's own `time` wins
 //   timezone   the browser's time zone, e.g. 'Atlantic/Reykjavik'
 // and each scenario { name, about, states } may add: tag (for files with several cards), config,
-// home (changes the example's settings), time, hass (extra parts of the fake hass object: entities, devices, areas, config, ws answers,
+// base and home (another home, and changes to its settings), time, hass (extra parts of the fake hass object: entities, devices, areas, config, ws answers,
 // subscribe messages), viewport ('wide', 'tablet', 'phone' or 'panel' for the HTML and the uses),
 // controls and actions (instead of the fixture's), and prep (steps after mounting, before the
 // snapshot and before each use: { click: selector }, { hold: selector }, { wait: ms }).
@@ -63,11 +63,11 @@ if (!existsSync(built)) throw new Error(`${built} not found: run npm run build f
 const cardJs = readFileSync(built);
 const named = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--file');
 
-/** The example home, with what is different in the scenario. */
-const example = readSettings('example') as Settings;
-function settingsOf({ home }: Scenario) {
+/** The scenario's home, with what is different in it. */
+const homes = { example: readSettings('example') as Settings, townhouse: readSettings('townhouse') as Settings };
+function settingsOf({ home, base = 'example' }: Scenario) {
   if (home === null) return undefined;
-  const settings = structuredClone(example);
+  const settings = structuredClone(homes[base]);
   home?.(settings);
   return settings;
 }
@@ -281,7 +281,7 @@ if (available.length !== expected.length || expected.some((card) => !available.i
 }
 if (!named.length && !behaviorOnly) {
   for (const dir of readdirSync(join(HERE, 'snapshots'), { withFileTypes: true })) {
-    if (dir.isDirectory() && !available.includes(dir.name)) throw new Error('Orphan snapshot directory: ' + dir.name);
+    if (dir.isDirectory() && !available.includes(dir.name) && readdirSync(join(HERE, 'snapshots', dir.name)).some((file) => file.endsWith('.txt'))) throw new Error('Orphan snapshot directory: ' + dir.name);
   }
 }
 const cards = named.length ? named : behaviorOnly ? Object.keys(behaviors) : available;

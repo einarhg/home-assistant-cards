@@ -1,0 +1,131 @@
+{
+  "version": 2,
+  "home": {
+    "weather": "weather.home", "outside": "garden", "main_room": "living", "climate_modes": ["off", "heat_cool", "heat", "cool"],
+    "pages": { "vacuum": "/house/robots", "health": "/house/health" }
+  },
+  "rooms": {
+    "living": { "area": "living_room", "icon": "mdi:sofa", "light": "light.living_room_all", "climate": "climate.downstairs", "presence": ["binary_sensor.living_room_motion"] },
+    "kitchen": { "area": "kitchen", "icon": "mdi:stove", "light": "light.kitchen_all", "more_lights": ["switch.kitchen_shelf"] },
+    "hall": { "area": "hall", "icon": "mdi:coat-rack", "light": "light.hall" },
+    "garage": { "area": "garage", "icon": "mdi:garage", "light": "switch.garage_light" },
+    "bedroom": { "area": "bedroom", "icon": "mdi:bed", "light": "light.bedroom_all", "climate": "climate.upstairs" },
+    "kids": { "area": "kids_room", "icon": "mdi:teddy-bear", "light": "light.kids_room" },
+    "study": { "area": "study", "icon": "mdi:desk", "light": "light.study", "temperature": "sensor.study_desk_temperature" },
+    "bath": { "area": "bathroom", "icon": "mdi:shower", "light": "light.bathroom_mirror", "shower": true },
+    "landing": { "name": "Landing", "light": "light.landing" },
+    "garden": { "name": "Garden", "icon": "mdi:flower", "temperature": "sensor.garden_temperature", "outdoor": true }
+  },
+  "devices": [
+    { "id": "robot-down", "kind": "vacuum", "name": "Dusty", "room": "kitchen", "entity": "vacuum.downstairs", "at": [600, 330] },
+    { "id": "robot-up", "kind": "vacuum", "name": "Sweeps", "room": "landing", "entity": "vacuum.upstairs", "entities": { "battery": "sensor.upstairs_battery" }, "at": [70, 380] },
+    { "id": "dishwasher", "kind": "appliance", "type": "dishwasher", "room": "kitchen", "at": [330, 75], "entity": "sensor.dishwasher_status", "entities": { "time_left": "sensor.dishwasher_remaining_time", "stop": "button.dishwasher_stop" }, "waiting": "input_boolean.dishes_waiting" },
+    { "id": "dryer", "kind": "appliance", "type": "dryer", "room": "garage", "at": [840, 430], "entity": "sensor.dryer_plug_power", "running_watts": 20 },
+    { "id": "sofa-tv", "kind": "tv", "name": "TV", "room": "living", "at": [80, 590], "entity": "media_player.living_room_tv" },
+    { "id": "study-tv", "kind": "tv", "name": "Study TV", "room": "study", "entity": "media_player.study_tv" },
+    { "id": "kitchen-speaker", "kind": "player", "name": "Kitchen", "room": "kitchen", "at": [590, 80], "entity": "media_player.kitchen", "main": true },
+    { "id": "bedroom-speaker", "kind": "player", "name": "Bedroom", "room": "bedroom", "at": [80, 470], "entity": "media_player.bedroom" },
+    { "id": "front-lock", "kind": "lock", "name": "Front door", "room": "hall", "at": [180, 90], "entity": "lock.front" },
+    { "id": "garage-lock", "kind": "lock", "name": "Side door", "room": "garage", "at": [840, 620], "entity": "lock.garage_side" },
+    { "id": "front-door", "kind": "door", "name": "Front door", "room": "hall", "entity": "binary_sensor.front_door", "opening": "front" },
+    { "id": "smoke-down", "kind": "smoke", "room": "hall", "at": [125, 215], "entity": "binary_sensor.smoke_downstairs" },
+    { "id": "smoke-up", "kind": "smoke", "room": "landing", "at": [560, 380], "entity": "binary_sensor.smoke_upstairs" },
+    { "id": "blind", "kind": "cover", "name": "Blind", "room": "bedroom", "entity": "cover.bedroom_blind", "line": [100, 792, 190, 0] },
+    { "id": "robin", "kind": "person", "entity": "person.robin" },
+    { "id": "sam", "kind": "person", "entity": "person.sam" }
+  ],
+  "actions": [
+    { "name": "Garage door", "short": "Garage", "icon": "mdi:garage", "colour": "#fbbf24", "run": "script.garage_door", "message": "The garage door moves", "confirm": true },
+    { "name": "Everybody out", "short": "Out", "icon": "mdi:exit-run", "colour": "#818cf8", "run": "scene.away" },
+    { "name": "All off", "icon": "mdi:power", "run": "lights-off", "message": "All lights off" }
+  ],
+  "plan": {
+    "north": 90,
+    "floors": [
+      {
+        "id": "ground",
+        "name": "Downstairs",
+        "view": [0, 0, 940, 1000],
+        "walls": {
+          "outer": [[[40, 40], [635, 40], [635, 380], [890, 380], [890, 805], [40, 805], [40, 40]]],
+          "inner": [[[210, 40], [210, 380]], [[40, 380], [635, 380], [635, 805]]]
+        },
+        "openings": [
+          { "id": "front", "type": "door", "from": [80, 40], "to": [165, 40], "swing": "right" },
+          { "id": "hall-living", "type": "door", "from": [75, 380], "to": [150, 380], "swing": "right", "leaf": "open" },
+          { "type": "gap", "from": [260, 380], "to": [430, 380] },
+          { "id": "garage-side", "type": "door", "from": [635, 420], "to": [635, 495] },
+          { "id": "garage", "type": "gap", "from": [670, 805], "to": [860, 805] },
+          { "type": "window", "from": [290, 40], "to": [540, 40] },
+          { "type": "window", "from": [40, 480], "to": [40, 700] },
+          { "type": "window", "from": [120, 805], "to": [320, 805] },
+          { "id": "garden", "type": "door", "from": [420, 805], "to": [510, 805], "hinge": "to" }
+        ],
+        "rooms": {
+          "hall": { "outline": [[40, 40], [210, 40], [210, 380], [40, 380]], "label": [125, 340], "lamps": [{ "name": "Hall", "icon": "mdi:ceiling-light", "lights": ["light.hall"], "at": [90, 150], "glow": 180 }] },
+          "kitchen": {
+            "outline": [[210, 40], [635, 40], [635, 380], [210, 380]], "label": [430, 340], "joined": true,
+            "lamps": [
+              { "name": "Ceiling", "icon": "mdi:ceiling-light", "lights": ["light.kitchen_ceiling_1", "light.kitchen_ceiling_2"], "at": [420, 200], "glow": 260 },
+              { "name": "Shelf", "icon": "mdi:led-strip-variant", "lights": ["switch.kitchen_shelf"], "at": [500, 80], "glow": 110 }
+            ]
+          },
+          "living": {
+            "outline": [[40, 380], [635, 380], [635, 805], [40, 805]], "label": [340, 770], "label_portrait": [500, 640], "joined": true, "radiator": [130, 797, 310, 797],
+            "lamps": [
+              { "name": "Ceiling", "icon": "mdi:ceiling-light", "lights": ["light.living_room_ceiling"], "at": [340, 590], "glow": 280 },
+              { "name": "Reading", "icon": "mdi:floor-lamp", "lights": ["light.living_room_reading"], "at": [590, 440], "glow": 150 }
+            ]
+          },
+          "garage": { "outline": [[635, 380], [890, 380], [890, 805], [635, 805]], "label": [762, 700], "windowless": true, "lamps": [{ "name": "Garage", "icon": "mdi:track-light", "lights": ["switch.garage_light"], "at": [762, 560], "glow": 240 }] },
+          "garden": {
+            "outline": [[40, 805], [635, 805], [635, 975], [40, 975]], "label": [340, 930], "weather": [40, 805, 595, 170],
+            "lamps": [{ "name": "Garden string", "icon": "mdi:string-lights", "lights": ["light.garden_string"], "at": [90, 860], "string": "M60 830L340 870L615 830", "hide_offline": true }]
+          }
+        },
+        "furniture": [
+          { "symbol": "stairs", "at": [170, 240] }, { "symbol": "counter", "at": [380, 68], "size": [330, 52] }, { "symbol": "stove", "at": [440, 68] }, { "symbol": "sink", "at": [260, 68] },
+          { "symbol": "fridge", "at": [605, 170], "turn": 90 }, { "symbol": "table", "at": [420, 260] },
+          { "symbol": "chair", "at": [385, 208] }, { "symbol": "chair", "at": [455, 208] }, { "symbol": "chair", "at": [385, 312], "turn": 180 },
+          { "symbol": "sofa", "at": [330, 600], "turn": 90 }, { "symbol": "armchair", "at": [220, 740], "turn": 180 }, { "symbol": "rug", "at": [205, 600], "turn": 90 }, { "symbol": "tv", "at": [58, 590], "turn": 270 },
+          { "symbol": "plant", "at": [600, 770] }, { "symbol": "washing-machine", "at": [840, 430] }
+        ]
+      },
+      {
+        "id": "upper",
+        "name": "Upstairs",
+        "view": [0, 0, 680, 850],
+        "walls": {
+          "outer": [[[40, 40], [635, 40], [635, 700], [530, 805], [40, 805], [40, 40]]],
+          "inner": [[[40, 330], [635, 330]], [[40, 430], [635, 430]], [[250, 40], [250, 330]], [[350, 430], [350, 805]]]
+        },
+        "openings": [
+          { "id": "bath", "type": "door", "from": [150, 330], "to": [220, 330], "leaf": "open" },
+          { "id": "study", "type": "door", "from": [300, 330], "to": [375, 330] },
+          { "id": "bedroom", "type": "door", "from": [230, 430], "to": [305, 430], "swing": "right", "leaf": "open" },
+          { "id": "kids", "type": "door", "from": [390, 430], "to": [465, 430], "swing": "right" },
+          { "type": "window", "from": [100, 40], "to": [190, 40] },
+          { "type": "window", "from": [340, 40], "to": [540, 40] },
+          { "type": "window", "from": [100, 805], "to": [290, 805] },
+          { "type": "window", "from": [614, 721], "to": [551, 784] }
+        ],
+        "rooms": {
+          "bath": { "outline": [[40, 40], [250, 40], [250, 330], [40, 330]], "label": [145, 200], "lamps": [{ "name": "Mirror", "icon": "mdi:mirror", "lights": ["light.bathroom_mirror"], "at": [215, 110], "glow": 170 }] },
+          "study": { "outline": [[250, 40], [635, 40], [635, 330], [250, 330]], "label": [440, 290], "lamps": [{ "name": "Desk", "icon": "mdi:desk-lamp", "lights": ["light.study"], "at": [590, 100], "glow": 200 }] },
+          "landing": { "outline": [[40, 330], [635, 330], [635, 430], [40, 430]], "label": [340, 385], "lamps": [{ "name": "Landing", "icon": "mdi:ceiling-light", "lights": ["light.landing"], "at": [180, 380], "glow": 160 }] },
+          "bedroom": {
+            "outline": [[40, 430], [350, 430], [350, 805], [40, 805]], "label": [195, 740],
+            "lamps": [{ "name": "Ceiling", "icon": "mdi:ceiling-light", "lights": ["light.bedroom_ceiling_lamp"], "at": [195, 560], "glow": 230 }, { "name": "Bedside", "icon": "mdi:lamp", "lights": ["light.bedroom_bedside"], "at": [315, 640], "glow": 110 }]
+          },
+          "kids": { "outline": [[350, 430], [635, 430], [635, 700], [530, 805], [350, 805]], "label": [480, 740], "lamps": [{ "name": "Star lamp", "icon": "mdi:star", "lights": ["light.kids_room"], "at": [490, 580], "glow": 200 }] }
+        },
+        "furniture": [
+          { "symbol": "bath", "at": [80, 130], "turn": 270 }, { "symbol": "toilet", "at": [95, 300], "turn": 180 }, { "symbol": "sink", "at": [225, 110], "turn": 90 },
+          { "symbol": "desk", "at": [590, 130], "turn": 90 }, { "symbol": "shelf", "at": [270, 180], "size": [140, 26], "turn": 270 },
+          { "symbol": "bed", "at": [260, 620], "turn": 90 }, { "symbol": "wardrobe", "at": [70, 560], "turn": 270 },
+          { "symbol": "single-bed", "at": [590, 540] }, { "symbol": "rug", "at": [440, 620] }, { "symbol": "stairs", "at": [520, 380], "size": [85, 190], "turn": 90 }
+        ]
+      }
+    ]
+  }
+}

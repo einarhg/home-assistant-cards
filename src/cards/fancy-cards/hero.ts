@@ -5,9 +5,9 @@
 import { attrOf, canLock, isMissing, openMoreInfo, stateObj, stateOf } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
 import { cap, esc } from '../../core/text.ts';
-import { greeting, hourNow } from '../../core/time.ts';
+import { dateText, greeting, hourNow } from '../../core/time.ts';
 import { isWaiting, noteOf, readAppliance } from '../../devices/appliance/index.ts';
-import { whereabouts } from '../../devices/person.ts';
+import { personName, whereabouts } from '../../devices/person.ts';
 import { weatherName } from '../../devices/weather.ts';
 import { devicesOf } from '../../home/home.ts';
 import { outsideReading } from '../../home/rooms.ts';
@@ -69,7 +69,7 @@ class HeroCard extends FancyCard {
     this.lights = lights;
     const elevation = attrOf(hass, home.sun, 'elevation');
     return JSON.stringify([
-      lights, hourNow(home.timeZone), stateOf(hass, home.weather), outsideReading(hass, home), stateOf(hass, home.sun),
+      lights, hourNow(home), stateOf(hass, home.weather), outsideReading(hass, home), stateOf(hass, home.sun),
       elevation == null ? '' : Math.round(2 * parseFloat(String(elevation))), this.chips(),
     ]);
   }
@@ -84,8 +84,8 @@ class HeroCard extends FancyCard {
     const phase = skyPhase(elevation);
     const sky = SKY[phase];
     const people = devicesOf(home, 'person');
-    const firstName = people.length === 1 ? String(attrOf(hass, people[0]!.entity, 'friendly_name') || '').split(' ')[0] : '';
-    const date = new Date().toLocaleDateString(hass?.locale?.language || undefined, { weekday: 'long', day: 'numeric', month: 'long', timeZone: home.timeZone });
+    const firstName = people.length === 1 ? personName(hass, people[0]!) : '';
+    const date = dateText(Date.now(), home);
 
     this.shadowRoot.innerHTML = `<style>${fancyCss}
         .card{min-height:268px;background:#0b1220;box-shadow:0 8px 28px rgba(0,0,0,.28)}
@@ -123,7 +123,7 @@ class HeroCard extends FancyCard {
         </svg>
         <div class="ov">
           <div class="top">
-            <div><div class="greet">${greeting(hourNow(home.timeZone))}${firstName ? ',' : ''}</div><div class="name">${esc(firstName || 'Welcome home')}</div><div class="date">${esc(date)}</div></div>
+            <div><div class="greet">${greeting(hourNow(home))}${firstName ? ',' : ''}</div><div class="name">${esc(firstName || 'Welcome home')}</div><div class="date">${esc(date)}</div></div>
             <div class="temp"><div class="big">${outside == null ? '–' : Math.round(outside)}°</div><div class="wx">${esc(weatherName(weather))} ${fallback ? 'forecast' : 'outside'}</div></div>
           </div>
           <div class="chips">${this.chips()}</div>
@@ -151,9 +151,9 @@ class HeroCard extends FancyCard {
       if (note && !note.quiet) out.push(note.act === 'emptied' ? chip(note.icon, `${note.text} · tap when emptied`, note.tone, 'emptied', appliance.id) : chip(note.icon, note.text, note.tone, 'info', appliance.entity));
     }
     const people = devicesOf(home, 'person');
-    for (const { entity, name } of people) {
-      const where = whereabouts(hass, entity);
-      if (where) out.push(chip('mdi:account', people.length > 1 ? `${name} · ${where.toLowerCase()}` : where, ''));
+    for (const person of people) {
+      const where = whereabouts(hass, person.entity);
+      if (where) out.push(chip('mdi:account', people.length > 1 ? `${personName(hass, person)} · ${where.toLowerCase()}` : where, ''));
     }
     return out.join('');
   }

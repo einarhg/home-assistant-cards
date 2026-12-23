@@ -2,7 +2,7 @@
 // colour, the dot the target. Drag the ring, or use − and +, to change the target.
 
 import { ThermostatTargets, readThermostat } from '../../devices/climate/thermostat.ts';
-import { arcPath, dialAngle, dragDial, polar } from '../../features/climate/dial.ts';
+import { arcPath, dialAngle, dialTicks, dragDial, polar } from '../../features/climate/dial.ts';
 import type { Room } from '../../home/home.ts';
 import { oneDecimal } from '../../core/num.ts';
 import { esc } from '../../core/text.ts';
@@ -11,7 +11,6 @@ import { FancyCard, fancyCss } from './base.ts';
 // The ring runs from -120° to 120° and shows 10–30 °C.
 const FROM = -120;
 const TO = 120;
-const angleOf = (t: number) => dialAngle(t, TO);
 
 class ClimateCard extends FancyCard {
   dragging = false;
@@ -48,7 +47,7 @@ class ClimateCard extends FancyCard {
 
   override render() {
     const hass = this._hass;
-    const cells = this.rooms.map((room) => dial(readThermostat(hass, room.climate, this.targets.get(room.climate!)), room)).join('');
+    const cells = this.rooms.map((room) => dial(readThermostat(hass, room.climate, this.home.units, this.targets.get(room.climate!)), room)).join('');
     this.shadowRoot.innerHTML = `<style>${fancyCss}
         .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
         .cell{position:relative;text-align:center;padding:10px 6px 12px;border-radius:22px;color:var(--primary-text-color,#fff);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 10%,transparent),color-mix(in srgb,var(--primary-text-color,#fff) 4%,transparent));border:1px solid color-mix(in srgb,var(--c) 22%,transparent)}
@@ -74,13 +73,13 @@ class ClimateCard extends FancyCard {
 
 /** One dial: halo while heating, ring, ticks, target dot, temperatures, name, − and +, and the drag ring. */
 function dial(t: ReturnType<typeof readThermostat>, room: Room) {
+  const angleOf = (degrees: number) => dialAngle(degrees, t.scale, TO);
   const end = t.current != null ? angleOf(t.current) : FROM;
   let ticks = '';
-  for (let deg = 10; deg <= 30; deg += 2) {
-    const a = angleOf(deg);
-    const [x1, y1] = polar(100, 100, 62, a);
-    const [x2, y2] = polar(100, 100, deg % 10 == 0 ? 54 : 57, a);
-    ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="currentColor" stroke-width="${deg % 10 == 0 ? 1.8 : 1}" opacity=".3"/>`;
+  for (const { angle, major } of dialTicks(t.scale, TO)) {
+    const [x1, y1] = polar(100, 100, 62, angle);
+    const [x2, y2] = polar(100, 100, major ? 54 : 57, angle);
+    ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="currentColor" stroke-width="${major ? 1.8 : 1}" opacity=".3"/>`;
   }
   let dot = '';
   if (t.target != null) {

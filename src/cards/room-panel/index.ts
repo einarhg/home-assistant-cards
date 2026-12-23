@@ -1,0 +1,317 @@
+// living-room-panel-card: a wall panel for one room, a small landscape touch screen. On a dashboard `room` says which.
+// home    clock and chips, thermostat dial, light with its lamps and favourite scenes, buttons, humidity or the player
+// lights  each lamp, warmth, every scene
+// movie   the films menu, when the home has settings for films
+// music   the speaker: cover art, controls, volume, the music library window; or the film while one is on
+// Home, Lights and films are pages of one card. Music is a dashboard view of its own (page: music). Nothing scrolls.
+// Smoke covers everything in red.
+//
+//   model.ts     reads HA into what each page shows
+//   view.ts      the pages as HTML
+//   styles.ts    the CSS
+//   sliders.ts   dragging the light, lamps, warmth and the dial
+//   humidity.ts  the humidity line over a day
+//   config.ts    the panel's options, thermostat modes
+//   index.ts     this file: the element, taps, timers
+
+import { navigate, openMoreInfo, stateOf } from '../../core/ha.ts';
+import type { HassServices, ServiceData } from '../../core/ha.ts';
+import { HistoryRequest } from '../../core/history.ts';
+import type { HassWebSocket } from '../../core/history.ts';
+import { clock } from '../../core/time.ts';
+import { ThermostatTargets } from '../../devices/climate/thermostat.ts';
+import { powerDomain } from '../../devices/light/lights.ts';
+import { filmModule, filmSetup } from '../../devices/player/film.ts';
+import type { PlayerHass } from '../../devices/player/player.ts';
+import { VacuumControl } from '../../devices/vacuum/index.ts';
+import { runAction } from '../../features/actions/actions.ts';
+import '../../features/films/movie-card.ts';
+import { controlFilm, filmHtml } from '../../features/films/player.ts';
+import { LibraryHost, bindPlayer, playerHtml, playerSignature, tickPlayers } from '../../features/music/music.ts';
+import { devicesOf, mainPlayer } from '../../home/home.ts';
+import type { Room } from '../../home/home.ts';
+import { BaseCard, defineCard } from '../../ui/base-card.ts';
+import { ConfirmTap } from '../../ui/confirm-tap.ts';
+import type { Page, PanelOptions } from './config.ts';
+import { dayOfHumidity } from './humidity.ts';
+import { isSmoke, homePage, readLights, readMovie, readMusic, zoneOf } from './model.ts';
+import { Sliders } from './sliders.ts';
+import { CSS } from './styles.ts';
+import { homeHtml, lightsHtml, movieHtml, musicHtml } from './view.ts';
+
+interface PanelHass extends PlayerHass, HassServices, HassWebSocket {
+  locale?: { language?: string };
+}
+export type PageModel = ReturnType<typeof homePage | typeof readLights | typeof readMovie | typeof readMusic>;
+
+export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
+  static override actionKey = 'act';
+  static override styles = CSS;
+  protected override get defaults(): PanelOptions { return { page: 'home' }; }
+
+  private vacuumControl = new VacuumControl(this);
+  private history = new HistoryRequest();
+  private humidity: number[] | null = null;
+  private humidityAt = 0;
+  private minute: number | undefined;
+  private timer: ReturnType<typeof setInterval> | undefined;
+  private library = new LibraryHost(this, { inline: true, onClose: () => { if (this.isConnected) this.redraw(); } });
+  private confirm = new ConfirmTap(() => this.redraw());
+  private volumeDragging = false;
+  private source: 'music' | 'film' | null = null;
+  targets = new ThermostatTargets(this);
+  private sliders = new Sliders(this);
+  room!: Room;
+  pageModel?: PageModel;
+  /** The page opened from another one here; else the configured one. */
+  private opened: Page | null = null;
+  /** Kept while its page is open, so a redraw doesn't lose unsaved preset levels. */
+  private movieCard: HTMLElementTagNameMap['movie-night-card'] | null = null;
+
+  constructor() {
+    super();
+    this.shadowRoot.addEventListener('click', event => {
+      const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-film]') : null;
+      const id = this.home.films?.player;
+      if (button?.dataset.film && id) void controlFilm(this, id, button.dataset.film, () => tickPlayers(this.shadowRoot, this._hass));
+    });
+    bindPlayer(this.shadowRoot, () => ({
+      hass: this._hass,
+      call: (domain: string, service: string, data: ServiceData) => this.call(domain, service, data),
+      card: this,
+      volumeDrag: (active: boolean) => {
+        this.volumeDragging = active;
+        if (!active) this.redraw();
+      },
+      library: (id: string) => this.library.open(id),
+    }));
+  }
+
+  static override getStubConfig() {
+    return { page: 'home' };
+  }
+
+  override getCardSize() {
+    return 10;
+  }
+
+  getGridOptions() {
+    return { columns: 'full', rows: 10 };
+  }
+
+  /** The page on screen. Music and films need something to show. */
+  get page(): Page {
+    const page = this.opened ?? this.config.page;
+    return page === 'music' && !mainPlayer(this.home) || page === 'movie' && !this.home.films ? 'home' : page;
+  }
+
+  override reset() {
+    const { home, config } = this;
+    this.room = home.rooms.find(({ id }) => id === config.room) ?? home.main!;
+    this.history.cancel();
+    this.humidity = null;
+    this.humidityAt = 0;
+    this.opened = null;
+    this.movieCard = null;
+  }
+
+  override start() {
+    this.timer = setInterval(() => this.tick(), 1e3);
+    this.tick();
+  }
+
+  resetGestures() {
+    this.sliders.cancel();
+    this.volumeDragging = false;
+  }
+
+  override stop(leaving: boolean) {
+    if (leaving) this.targets.flush();
+    else this.targets.cancel();
+    this.resetGestures();
+    this.confirm.clear();
+    clearInterval(this.timer);
+    this.history.cancel();
+    this.humidityAt = 0;
+    this.library.close();
+  }
+
+  override shouldUpdate(hass: PanelHass | undefined) {
+    const smoke = isSmoke(hass, this.home);
+    if (this.library.isOpen) {
+      if (this.page === 'music' && !smoke) {
+        this.library.update();
+        return false;
+      }
+      this.library.close();
+    }
+    if (smoke) this.resetGestures();
+    return !this.volumeDragging && !this.sliders.active;
+  }
+
+  // Draw the same model we compared. The clock ticks independently.
+  override signature(hass: PanelHass | undefined) {
+    const { home, room } = this;
+    const player = mainPlayer(home)?.entity;
+    switch (this.page) {
+      case 'lights': return JSON.stringify(this.pageModel = readLights(hass, home, room));
+      case 'movie': return JSON.stringify(this.pageModel = readMovie(hass, home));
+      case 'music': {
+        const setup = filmSetup(home);
+        this.pageModel = readMusic(hass, home);
+        return JSON.stringify([this.pageModel, playerSignature(hass, player), this.sigOf(hass, [setup.player, setup.tv]), this.source]);
+      }
+      default: {
+        this.pageModel = homePage(hass, home, room, room.climate ? this.targets.get(room.climate) : null, this.humidity, (vacuum) => this.vacuumControl.busy(vacuum), this.confirm.armed);
+        const { clock, ...shown } = this.pageModel;
+        return JSON.stringify([clock.hour, shown, shown.player && playerSignature(hass, shown.player)]);
+      }
+    }
+  }
+
+  /** Opens another page: here, except to and from Music, which is another view of this dashboard. */
+  private nav(view?: string) {
+    if (!view) return;
+    if (this.config.page !== 'music' && (view === 'home' || view === 'lights' || view === 'movie')) {
+      this.opened = view;
+      this.resetGestures(); // a light just dragged would hold this redraw back
+      this.redraw();
+      return;
+    }
+    const { panel_home: home, panel_music: music } = this.home.pages;
+    const dashboard = window.location.pathname.split('/').slice(0, 2).join('/');
+    navigate(((view === 'music' ? music : home) || `${dashboard}/${view}`) + (window.location.search || ''));
+  }
+
+  override onAction(d: DOMStringMap) {
+    const { home, room } = this;
+    if (d.act !== 'action' && this.confirm.armed) this.confirm.clear();
+    switch (d.act) {
+      case 'source':
+        this.source = d.source === 'film' ? 'film' : 'music';
+        this.redraw();
+        break;
+      case 'plus':
+      case 'minus':
+        if (room.climate) this.targets.step(room.climate, d.act === 'plus' ? 1 : -1);
+        break;
+      case 'mode':
+        void this.call('climate', 'set_hvac_mode', { entity_id: room.climate, hvac_mode: d.mode });
+        break;
+      case 'light':
+        if (room.light) void this.call(powerDomain([room.light]), 'toggle', { entity_id: room.light });
+        break;
+      case 'lamp': {
+        const lamp = this.lamp(d.k);
+        if (lamp?.na) this.toast(`${lamp.name} is offline`);
+        else if (lamp) void this.call(powerDomain(lamp.ids), lamp.on ? 'turn_off' : 'turn_on', { entity_id: lamp.ids });
+        break;
+      }
+      case 'scene':
+        void this.call('scene', 'turn_on', { entity_id: d.ent });
+        break;
+      case 'action': {
+        const action = home.actions.find(({ run }) => run === d.id);
+        // a script that runs is stopped by its button
+        if (action && action.run.startsWith('script.') && stateOf(this.hass, action.run) === 'on') void this.call('script', 'turn_off', { entity_id: action.run });
+        else if (action) runAction(this, action, this.confirm);
+        this.redraw();
+        break;
+      }
+      case 'cleanup': {
+        const vacuum = devicesOf(home, 'vacuum').find(({ id }) => id === d.id);
+        const zone = vacuum && zoneOf(this.hass, home, room, vacuum);
+        if (vacuum) void this.vacuumControl.toggle(vacuum, zone == null ? [] : [zone]);
+        break;
+      }
+      case 'nav':
+        this.nav(d.path);
+        break;
+      case 'emptied':
+        void this.call('input_boolean', 'turn_off', { entity_id: devicesOf(home, 'appliance').find(({ id }) => id === d.id)?.waiting });
+        break;
+      case 'more':
+        if (d.ent) openMoreInfo(this, d.ent);
+        break;
+      default:
+    }
+  }
+
+  /** The lamp of a bar or button on the Lights page. */
+  lamp(index?: string) {
+    return this.pageModel?.page === 'lights' ? this.pageModel.lamps[Number(index)] : undefined;
+  }
+
+  /** Every second: the clock, the music position; the humidity history every 15 min. */
+  private tick() {
+    const minute = Math.floor(Date.now() / 60000);
+    if (this._hass && this.page !== 'music' && this.minute !== minute) {
+      this.minute = minute;
+      this.update(this._hass);
+    }
+    if (!this._hass) return;
+    const sr = this.shadowRoot;
+    const now = clock(this.home);
+    sr.querySelectorAll('.clk').forEach((el) => {
+      if (el.textContent !== now.time) el.textContent = now.time;
+    });
+    sr.querySelectorAll('.dt').forEach((el) => {
+      if (el.textContent !== now.date) el.textContent = now.date;
+    });
+    if (this.page === 'music') tickPlayers(sr, this._hass);
+    else if (this.page === 'home' && Date.now() - this.humidityAt > 9e5) this.loadHumidity();
+  }
+
+  private loadHumidity() {
+    this.humidityAt = Date.now();
+    const { _hass: hass, room: { humidity: id } } = this;
+    if (!hass?.callWS || !id) return;
+    void this.history.load(hass, [id], 864e5, (history) => {
+      if (history.err) return;
+      this.humidity = dayOfHumidity(history, id);
+      this.redraw();
+    }, { include_start_time_state: true });
+  }
+
+  override render() {
+    const { pageModel: model, home } = this;
+    if (!model) return '';
+    if (model.page !== 'movie') this.movieCard = null;
+    switch (model.page) {
+      case 'lights': return lightsHtml(model);
+      case 'movie': return movieHtml(model);
+      case 'music': {
+        const setup = filmSetup(home);
+        const showFilm = !!model.film && this.source !== 'music';
+        return musicHtml(model, showFilm && model.film
+          ? filmHtml(this._hass, setup, model.film, { page: true })
+          : playerHtml(this._hass, home, mainPlayer(home)?.entity, { page: true, power: true }), filmModule(setup), showFilm);
+      }
+      default: return homeHtml(model, model.player ? playerHtml(this._hass, this.home, model.player, { strip: 'data-act="nav" data-path="music"' }) : '');
+    }
+  }
+
+  override afterRender() {
+    if (this.page === 'movie') this.showMovie();
+    this.sliders.bind();
+    this.tick();
+  }
+
+  override quietUpdate() {
+    if (this.movieCard) this.movieCard.hass = this._hass;
+  }
+
+  /** Puts the shared films menu on its page. */
+  private showMovie() {
+    if (!this.movieCard) {
+      this.movieCard = document.createElement('movie-night-card');
+      this.movieCard.setAttribute('embedded', '');
+      this.movieCard.setAttribute('wide', '');
+      this.movieCard.setConfig({});
+    }
+    this.movieCard.hass = this._hass;
+    this.shadowRoot.querySelector('.movie')?.append(this.movieCard);
+  }
+}
+
+defineCard('living-room-panel-card', RoomPanel, { name: 'Room panel', description: 'A small touch screen for one room: climate, lights, films and music' });

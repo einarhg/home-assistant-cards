@@ -6,6 +6,7 @@ import { HistoryRequest } from '../../core/history.ts';
 import type { HassWebSocket, HistoryResult } from '../../core/history.ts';
 import type { Room } from '../../home/home.ts';
 import { oneDecimal } from '../../core/num.ts';
+import { timeText } from '../../core/time.ts';
 import { esc } from '../../core/text.ts';
 import { panelCss } from '../../ui/panel.ts';
 import { framedCss, headerHeight } from '../../ui/styles.ts';
@@ -149,7 +150,7 @@ class Heating extends BaseCard<object, Hass> {
     const m = this.metric;
     const format = (v?: number | null) => v == null ? '—' : m === 'temperature' ? oneDecimal(v) + '°' : Math.round(v) + '%';
     if (this.picked == null || !this.history || !values.length) return [format(numberOf(this.hass, r[m])), metrics[m] + ' now'] as const;
-    const time = new Date(this.history.start + this.picked * hour).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    const time = timeText(this.history.start + this.picked * hour, this.home);
     return [format(values[this.picked]), time + ' · Hourly average'] as const;
   }
   private detail(r: HeatedRoom) {

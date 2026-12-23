@@ -20,19 +20,21 @@ export function roomReadings(hass: HassStates | null | undefined, room: Readings
 
 /**
  * What a room tile shows: light on, glow colour and brightness (0.25–1), temperature, humidity,
- * and for a light group how many of its bulbs are on.
+ * and for a room with several lights how many of them are on.
  */
 export function readRoom(hass: HassStates | null | undefined, room: Room) {
   const light = stateObj(hass, room.light);
   const a = light?.attributes ?? {};
   const members = attrOf(hass, room.light, 'entity_id');
+  const group = Array.isArray(members) ? members.map(String) : room.light ? [room.light] : [];
+  const bulbs = Array.isArray(members) || room.moreLights.length ? [...group, ...room.moreLights] : null;
   return {
     on: light?.state === 'on',
     glow: Array.isArray(a.rgb_color) ? `rgb(${a.rgb_color.join(',')})` : '#ffc861',
     level: a.brightness != null ? clamp(Number(a.brightness) / 255, 0.25, 1) : 0.85,
     ...roomReadings(hass, room),
-    bulbs: Array.isArray(members) ? members.length : null,
-    bulbsOn: Array.isArray(members) ? members.filter((id) => stateOf(hass, id) === 'on').length : null,
+    bulbs: bulbs?.length ?? null,
+    bulbsOn: bulbs?.filter((id) => stateOf(hass, id) === 'on').length ?? null,
   };
 }
 

@@ -11,9 +11,10 @@
     "test:behavior": "node test/check.mts --behavior",
     "test:update": "node test/check.mts --update",
     "settings": "node tools/settings.mts",
+    "plan": "node tools/plan.mts",
     "report": "node tools/report.mts",
-    "deploy": "node tools/deploy.mts",
-    "reference": "node tools/reference.mts"
+    "reference": "node tools/reference.mts",
+    "deploy": "node tools/deploy.mts"
   },
   "devDependencies": {
     "@types/node": "24.19.5",

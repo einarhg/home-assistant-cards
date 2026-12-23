@@ -20,7 +20,9 @@ export interface Scenario extends Controls {
   tag?: string;
   config?: Config;
   states: States;
-  /** What is different in the example home. null: a home without settings. */
+  /** The home in config/ it starts from. The example unless set. */
+  base?: 'example' | 'townhouse';
+  /** What is different in that home. null: a home without settings. */
   home?: ((settings: Settings) => void) | null;
   hass?: Extra;
   prep?: Prep[];

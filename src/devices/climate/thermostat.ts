@@ -3,10 +3,21 @@
 import { stateObj } from '../../core/ha.ts';
 import type { HassStates, ServiceData } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
+import { humanize } from '../../core/text.ts';
+import { celsius } from '../../core/units.ts';
+import type { Units } from '../../core/units.ts';
 import { tempColor } from '../../ui/colors.ts';
 
-/** What a dial shows for a climate entity: temperatures in °C or null, heating, and off (or missing). */
-export function readThermostat(hass: HassStates | undefined, id?: string, pending?: number | null) {
+/** The temperatures on a dial, and what a thermostat that doesn't say gets. */
+export interface DialScale { low: number; high: number; tick: number; major: number; step: number; min: number; max: number }
+const SCALES: Record<Units['temperature'], DialScale> = {
+  '°C': { low: 10, high: 30, tick: 2, major: 10, step: 0.5, min: 7, max: 35 },
+  '°F': { low: 50, high: 86, tick: 3, major: 18, step: 1, min: 45, max: 95 },
+};
+export const dialScale = ({ temperature }: Pick<Units, 'temperature'>) => SCALES[temperature];
+
+/** What a dial shows for a climate entity: temperatures in the home's unit or null, heating, and off (or missing). */
+export function readThermostat(hass: HassStates | undefined, id: string | undefined, units: Pick<Units, 'temperature'>, pending?: number | null) {
   const st = stateObj(hass, id);
   const a = st?.attributes || {};
   const current = a.current_temperature != null ? parseFloat(String(a.current_temperature)) : null;
@@ -15,18 +26,22 @@ export function readThermostat(hass: HassStates | undefined, id?: string, pendin
     target: pending ?? (a.temperature != null ? parseFloat(String(a.temperature)) : null),
     heating: a.hvac_action === 'heating',
     off: !st || st.state === 'off' || st.state === 'unavailable',
-    color: tempColor(current),
+    color: tempColor(current == null ? null : celsius(current, units)),
+    scale: dialScale(units),
   };
 }
 
-type ThermostatAttributes = Readonly<Record<string, unknown>>;
-const stepOf = (attrs: ThermostatAttributes) => Number(attrs.target_temp_step) > 0 ? Number(attrs.target_temp_step) : 0.5;
+/** A mode in words: "heat_cool" is "Heat/cool". */
+export const modeName = (mode: string) => ({ heat_cool: 'Heat/cool', fan_only: 'Fan' })[mode] ?? humanize(mode);
 
-/** Apply the device's step and limits. Only the visible ring is restricted to 10–30. */
-export function targetTemperature(attrs: ThermostatAttributes, value: number, ring = false) {
-  const step = stepOf(attrs);
-  const min = Math.max(Number(attrs.min_temp ?? 7), ring ? 10 : -Infinity);
-  const max = Math.min(Number(attrs.max_temp ?? 35), ring ? 30 : Infinity);
+type ThermostatAttributes = Readonly<Record<string, unknown>>;
+const stepOf = (attrs: ThermostatAttributes, scale: DialScale) => Number(attrs.target_temp_step) > 0 ? Number(attrs.target_temp_step) : scale.step;
+
+/** Apply the device's step and limits. Only the ring is restricted to what it shows. */
+export function targetTemperature(attrs: ThermostatAttributes, value: number, scale: DialScale, ring = false) {
+  const step = stepOf(attrs, scale);
+  const min = Math.max(Number(attrs.min_temp ?? scale.min), ring ? scale.low : -Infinity);
+  const max = Math.min(Number(attrs.max_temp ?? scale.max), ring ? scale.high : Infinity);
   if (min > max || !Number.isFinite(value)) return null;
   const t = clamp(Math.round(value / step) * step, min, max);
   return Number.isFinite(t) ? Number(t.toFixed(4)) : null;
@@ -34,6 +49,7 @@ export function targetTemperature(attrs: ThermostatAttributes, value: number, ri
 
 /** Coalesce rapid taps per entity. A drag supersedes taps on the same thermostat only. */
 interface ThermostatHost {
+  readonly home: { units: Pick<Units, 'temperature'> };
   hass?: HassStates | undefined;
   isConnected: boolean;
   redraw(): void;
@@ -66,6 +82,8 @@ export class ThermostatTargets {
     for (const item of this.pending.values()) if (!item.sent) item.send();
   }
 
+  get scale() { return dialScale(this.card.home.units); }
+
   attrs(id: string) {
     return stateObj(this.card.hass, id)?.attributes;
   }
@@ -85,8 +103,8 @@ export class ThermostatTargets {
     const attrs = this.attrs(id);
     if (!attrs) return;
     const from = this.get(id) ?? parseFloat(String(attrs.temperature));
-    const step = stepOf(attrs);
-    const value = targetTemperature(attrs, from + direction * step);
+    const { scale } = this;
+    const value = targetTemperature(attrs, from + direction * stepOf(attrs, scale), scale);
     if (value != null && value !== from) this.set(id, value, 400);
   }
 

@@ -2,6 +2,8 @@
 // features ask here, never for a room or device by name.
 
 import type { HassRegistry } from '../core/ha.ts';
+import { unitsOf } from '../core/units.ts';
+import type { UnitSource, Units } from '../core/units.ts';
 import { geometry } from './plan.ts';
 import type { Point } from './plan.ts';
 import { settings as rules } from './settings.ts';
@@ -73,6 +75,7 @@ export type Films = NonNullable<Settings['films']>;
 
 export interface Home {
   timeZone?: string | undefined;
+  units: Units;
   weather?: string | undefined;
   sun: string;
   outside?: Room | undefined;
@@ -97,11 +100,14 @@ export interface Home {
 export interface Surroundings {
   areas?: HassRegistry['areas'] | undefined;
   timeZone?: string | undefined;
+  /** How it shows numbers and times: a part of `hass`. */
+  shows?: UnitSource | undefined;
 }
 
 const NAMES: Record<Kind, string> = {
   vacuum: 'Robot vacuum', appliance: 'Appliance', player: 'Speaker', tv: 'TV', lock: 'Lock', door: 'Door',
-  smoke: 'Smoke detector', cover: 'Curtain', heater: 'Hot tub', person: 'Person',
+  smoke: 'Smoke detector', cover: 'Curtain', heater: 'Hot tub',
+  person: '', // their own (devices/person.ts)
 };
 const APPLIANCES = { washer: 'Washer', dryer: 'Dryer', dishwasher: 'Dishwasher' };
 const COLOURS = ['#fb923c', '#c084fc', '#4ade80', '#facc15', '#f472b6', '#60a5fa', '#2dd4bf', '#f87171'];
@@ -121,7 +127,8 @@ export function layersOf(artwork?: string) {
 
 function room(id: string, set: RoomSettings, areas: Surroundings['areas'], problem: (path: string, message: string) => void): Room {
   const area = set.area ? areas?.[set.area] : undefined;
-  if (!set.name && !area) problem(`rooms.${id}.name`, set.area && areas ? `is missing, and Home Assistant has no area ${set.area}` : 'is missing');
+  // Without a connection the areas aren't known, and the ID has to do.
+  if (!set.name && !area && (!set.area || areas)) problem(`rooms.${id}.name`, set.area ? `is missing, and Home Assistant has no area ${set.area}` : 'is missing');
   return {
     id, name: set.name ?? area?.name ?? id, icon: set.icon ?? area?.icon ?? undefined, area: set.area,
     light: set.light, moreLights: set.more_lights ?? [],
@@ -134,7 +141,7 @@ function room(id: string, set: RoomSettings, areas: Surroundings['areas'], probl
 }
 
 /** The home the settings describe, or what is wrong with them. All mistakes are found at once. */
-export function readHome(value: unknown, { areas, timeZone }: Surroundings = {}): { home?: Home; problems: Problem[] } {
+export function readHome(value: unknown, { areas, timeZone, shows }: Surroundings = {}): { home?: Home; problems: Problem[] } {
   const problems: Problem[] = [];
   rules.check(value, '', problems);
   if (problems.length) return { problems };
@@ -208,7 +215,7 @@ export function readHome(value: unknown, { areas, timeZone }: Surroundings = {})
   });
   const lit = rooms.filter((r): r is Home['lit'][number] => !!r.light);
   const home: Home = {
-    timeZone: zone, weather: set.home?.weather, sun: 'sun.sun', guestMode: set.home?.guest_mode,
+    timeZone: zone, units: unitsOf(shows, set.home?.clock), weather: set.home?.weather, sun: 'sun.sun', guestMode: set.home?.guest_mode,
     outside: find(set.home?.outside, 'home.outside'), main: find(set.home?.main_room, 'home.main_room') ?? lit[0] ?? rooms[0],
     rooms, lit, devices, floors, films: set.films, chart,
     actions: (set.actions ?? []).map(({ show = SCREENS, message, ...a }) => ({ ...a, show, message: message ?? a.name })),
@@ -220,6 +227,9 @@ export function readHome(value: unknown, { areas, timeZone }: Surroundings = {})
 
 /** The devices of a kind, in the order of the settings. */
 export const devicesOf = <K extends Kind>(home: Home, kind: K) => home.devices.filter((d) => d.kind === kind) as Device<K>[];
+/** The floor a device is on: its room's, or the first one. */
+export const floorOf = (home: Home, device: Pick<Device, 'room'>) =>
+  home.floors.find((floor) => floor.rooms.some(({ id }) => id === device.room?.id)) ?? home.floors[0];
 /** The devices of a kind in a room. */
 export const devicesIn = <K extends Kind>(home: Home, roomId: string, kind: K) => devicesOf(home, kind).filter((d) => d.room?.id === roomId);
 /** The player shown where there is place for one. */

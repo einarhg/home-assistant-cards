@@ -1,3 +1,4 @@
+import { townhouse, townhouseStates } from '../townhouse.mts';
 import type { Fixture } from '../fixture-types.mts';
 import type { StateChanges } from '../states.mts';
 // Fake HA states for overview-panel-card (dashboard system-overview, config: just the type).
@@ -127,6 +128,11 @@ export default {
       tag: 'home-health-card',
       states: at({ 'light.demo_gone': s('unavailable', { friendly_name: 'Desk lamp' }) }),
       hass: { entities: registry },
+    },
+    {
+      name: 'townhouse',
+      about: 'Another home: °F, two locks, two robots, two appliances, two people.',
+      base: 'townhouse', states: townhouseStates(), hass: townhouse, time: '2026-12-20T15:20:00Z',
     },
   ],
 } satisfies Fixture;

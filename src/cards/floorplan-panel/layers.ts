@@ -1,7 +1,10 @@
 import { clamp, oneDecimal } from '../../core/num.ts';
+import { celsius } from '../../core/units.ts';
 import type { MapRoom } from '../../home/home.ts';
 import { GREEN, tempColor } from '../../ui/colors.ts';
 import type { PlanModel } from './model.ts';
+
+const colourOf = ({ home }: PlanModel, t: number) => tempColor(celsius(t, home.units));
 
 export const LAYERS = [
   { id: 'lighting', name: 'Lighting', icon: 'lightbulb-outline' },
@@ -35,7 +38,7 @@ function ownLabel(model: PlanModel, room: MapRoom, layer: MapLayer) {
   const { temp: t, humidity: hu } = model.readings(room);
   if (layer === 'temperature') {
     if (t == null) return room.temperature || room.climate ? unknown : unmonitored;
-    return { text: `${oneDecimal(t)}°C`, color: tempColor(t) };
+    return { text: `${oneDecimal(t)}${model.home.units.temperature}`, color: colourOf(model, t) };
   }
   if (layer === 'humidity') {
     if (hu == null) return room.humidity ? unknown : unmonitored;
@@ -49,6 +52,6 @@ function ownLabel(model: PlanModel, room: MapRoom, layer: MapLayer) {
   }
   return {
     text: `${oneDecimal(t)}°${hu != null ? ` · ${Math.round(hu)}%` : ''}`,
-    color: t != null ? tempColor(t) : '',
+    color: t != null ? colourOf(model, t) : '',
   };
 }

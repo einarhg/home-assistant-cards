@@ -10,7 +10,7 @@
 <div class="head" id="s-head">
 <div>
 <div class="h1">00:45</div>
-<div class="h2">Thursday, December 17</div></div>
+<div class="h2">Thursday 17 December</div></div>
 <div class="hsep"></div>
 <div class="sum" data-a="info" data-e="weather.demo_forecast_home">
 <div class="s1">Good night, Alex</div>
@@ -174,7 +174,7 @@
 <rect x="23" y="52" width="18" height="4" rx="2" fill="#fff" opacity=".5"></rect>
 <rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".5"></rect></svg>
 <div class="rn">Bedroom</div>
-<div class="rm"><span>19.7°</span><span>42%</span><span>0/3 on</span></div></div>
+<div class="rm"><span>19.7°</span><span>42%</span><span>0/4 on</span></div></div>
 <div class="rt " style="--g:#ffc861" data-a="light" data-e="light.demo_office" role="button">
 <div class="ic">
 <ha-icon icon="mdi:desk"></ha-icon></div>
@@ -352,7 +352,7 @@
 <button class="pl-art pic" data-pl="lib" aria-label="Music library" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test')">
 <ha-icon icon="mdi:music"></ha-icon></button>
 <div class="pl-tt" data-pl="info">
-<div class="pl-k"><span>Last played · Lounge speaker</span></div>
+<div class="pl-k"><span>Last played · Lounge</span></div>
 <div class="pl-t">Play That Funky Music</div>
 <div class="pl-s">Wild Cherry · Wild Cherry</div></div></div>
 <div class="pl-prog off">
@@ -407,11 +407,11 @@
 <div class="li ">
 <ha-icon icon="mdi:lightbulb-group"></ha-icon><span><b>22</b> lights on</span></div>
 <div class="li ">
-<ha-icon icon="mdi:toggle-switch"></ha-icon><span><b>1</b> switches on</span></div>
+<ha-icon icon="mdi:toggle-switch"></ha-icon><span><b>1</b> switch on</span></div>
 <div class="li ">
 <ha-icon icon="mdi:robot"></ha-icon><span><b>3</b> of 4 automations active</span></div>
 <div class="li warn">
-<ha-icon icon="mdi:package-up"></ha-icon><span><b>1</b> updates pending</span></div>
+<ha-icon icon="mdi:package-up"></ha-icon><span><b>1</b> update pending</span></div>
 <div class="li ">
 <ha-icon icon="mdi:lan-disconnect"></ha-icon><span><b>6</b> groups with unavailable entities</span></div>
 <div class="li warn">
@@ -495,7 +495,7 @@
 [23] data-a=light data-e=light.demo_kitchen "Kitchen 23.4°33%6/6 on"
   tap 1: call light.toggle {"entity_id":"light.demo_kitchen"}
   tap 2: call light.toggle {"entity_id":"light.demo_kitchen"}
-[24] data-a=light data-e=light.demo_bedroom "Bedroom 19.7°42%0/3 on"
+[24] data-a=light data-e=light.demo_bedroom "Bedroom 19.7°42%0/4 on"
   tap 1: call light.toggle {"entity_id":"light.demo_bedroom"}
   tap 2: call light.toggle {"entity_id":"light.demo_bedroom"}
 [25] data-a=light data-e=light.demo_office "Office 21.8°34%0/4 on"
@@ -597,7 +597,7 @@
 [57] data-pl=lib ""
   tap 1: music library open (1) for media_player.demo_lounge_audio
   tap 2: music library open (1) for media_player.demo_lounge_audio
-[58] data-pl=info "Last played · Lounge speakerPlay That Funky MusicWild Cherry · Wild Cherry"
+[58] data-pl=info "Last played · LoungePlay That Funky MusicWild Cherry · Wild Cherry"
   tap 1: more-info media_player.demo_lounge_audio
   tap 2: more-info media_player.demo_lounge_audio
 [59] data-pl=seek ""

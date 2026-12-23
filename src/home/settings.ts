@@ -34,7 +34,7 @@ const device = {
   name: maybe(about('What it is called on screen. A short name fits best', text)),
   icon: maybe(icon),
   room: maybe(about('Where it is. Its controls are in that room\'s sheet', roomId)),
-  at: maybe(about('Where it is on the plan', point)),
+  at: maybe(about('Where it is on the plan. For a robot: its dock', point)),
   at_portrait: maybe(about('Another place when the plan is turned for an upright screen', point)),
 };
 const moduleName = maybe(about('The device module that knows this brand or integration. Without it the basics work', id));
@@ -44,9 +44,8 @@ const devices = {
   vacuum: object({
     ...device, kind: oneOf('vacuum'), entity: entity('vacuum'), module: moduleName, entities,
     rooms: maybe(about('Which room has which number on the robot\'s own map. Rooms it knows as one have the same number', byName(number, roomId))),
-    map: maybe(about('Where the robot is on the plan', object({
+    map: maybe(about('For a robot that says where it is: how its own map lies on the plan. `npm run plan -- robot` works it out', object({
       matrix: about('Turns the robot\'s x, y into plan coordinates: `x\' = a·x + b·y + c`, `y\' = d·x + e·y + f`', matrix),
-      dock: about('The dock on the plan', point),
       dock_radius: maybe(about('How close to the dock counts as being there, in the robot\'s units. 300 unless set', positive)),
     }))),
   }),
@@ -171,7 +170,7 @@ const films = object({
     icon: maybe(icon),
     lights: list(entity('light'), 1),
     film: about('Brightness during the film, in percent. 0 is off', percent),
-    break: about('Brightness in the break', percent),
+    intermission: about('Brightness in the break', percent),
   }), 1)),
   script: about('Sets the lights. home-assistant/README.md says how it is made', entity('script')),
   saved: about('The scene in which the script keeps the lights as they were', entity('scene')),
@@ -194,6 +193,7 @@ export const settings = object({
   version: oneOf(2),
   home: maybe(object({
     time_zone: maybe(about('Like Europe/Paris. Home Assistant\'s own unless set', text)),
+    clock: maybe(about('12 or 24 hours. As in the Home Assistant profile unless set', oneOf('12', '24'))),
     weather: maybe(entity('weather')),
     outside: maybe(about('The room whose sensors are the outside reading', roomId)),
     main_room: maybe(about('The room that opens first, and the one of a room panel without its own. The first room with a light unless set', roomId)),

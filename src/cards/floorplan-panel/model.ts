@@ -12,7 +12,7 @@ import { playerSignature } from '../../devices/player/player.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 import { moduleOf } from '../../devices/vacuum/index.ts';
 import type { ForecastHass } from '../../devices/weather.ts';
-import { devicesIn, devicesOf } from '../../home/home.ts';
+import { devicesIn, devicesOf, floorOf } from '../../home/home.ts';
 import type { Device, Floor, Home, Lamp, MapRoom } from '../../home/home.ts';
 import { outsideReading, roomReadings } from '../../home/rooms.ts';
 import { isDelayed } from './track.ts';
@@ -35,10 +35,6 @@ function watched(device: Device): (string | undefined)[] {
     default: return [device.entity];
   }
 }
-
-/** The floor a device is on: its room's, or the first one. */
-export const floorOf = (home: Home, device: Pick<Device, 'room'>) =>
-  home.floors.find((floor) => floor.rooms.some(({ id }) => id === device.room?.id)) ?? home.floors[0];
 
 export class PlanModel {
   readonly hass: MapHass | undefined;
@@ -116,8 +112,8 @@ export class PlanModel {
     return states.every((s) => s === 'off') ? 'clear' : 'unknown';
   }
 
-  /** An appliance in a few words, for its room's label and sheet. */
-  applianceText(appliance: Appliance) {
+  /** An appliance in a few words. `named`: where its name isn't beside them, as on its room's label. */
+  applianceText(appliance: Appliance, named = true) {
     const { hass } = this;
     const { name } = appliance;
     const state = readAppliance(hass, appliance);
@@ -127,8 +123,9 @@ export class PlanModel {
       const left = timeLeft(state.secondsLeft);
       return left ? `${left} left` : 'Running';
     }
-    if (state.offline) return `${name} offline`;
-    return state.finished ? 'Done' : `${name} ${statusWord(appliance, state).toLowerCase()}`;
+    if (state.finished) return 'Done';
+    const word = statusWord(appliance, state);
+    return named ? `${name} ${word.toLowerCase()}` : word;
   }
 
   appliances(room: MapRoom) {

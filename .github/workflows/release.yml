@@ -1,0 +1,26 @@
+# A tag such as v1.2.0 makes a release with home-cards.js, for Home Assistant's Marketplace.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install chromium
+      - run: npm test
+      - run: gh release create $env:GITHUB_REF_NAME dist/home-cards.js --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

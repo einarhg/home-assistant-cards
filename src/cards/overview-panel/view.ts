@@ -6,12 +6,12 @@ import type { HassStates } from '../../core/ha.ts';
 import type { HistoryResult } from '../../core/history.ts';
 import { oneDecimal } from '../../core/num.ts';
 import { cap, esc } from '../../core/text.ts';
-import { greeting } from '../../core/time.ts';
+import { dateText, greeting, timeText } from '../../core/time.ts';
 import type { clock as readClock } from '../../core/time.ts';
 import { isWaiting, noteOf, readAppliance } from '../../devices/appliance/index.ts';
 import { readThermostat } from '../../devices/climate/thermostat.ts';
 import type { ThermostatTargets } from '../../devices/climate/thermostat.ts';
-import { whereabouts } from '../../devices/person.ts';
+import { personName, whereabouts } from '../../devices/person.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 import { robotBody } from '../../devices/vacuum/drawing.ts';
 import { cleanedWords, readVacuum, vacuumColour } from '../../devices/vacuum/index.ts';
@@ -41,7 +41,7 @@ export function headSection(hass: States, home: Home, x: { clock: ReturnType<typ
   const { clock, lights } = x;
   const people = devicesOf(home, 'person');
   // One person is greeted by name.
-  const firstName = people.length === 1 ? String(attrOf(hass, people[0]!.entity, 'friendly_name') || '').split(' ')[0] : '';
+  const firstName = people.length === 1 ? personName(hass, people[0]!) : '';
   const weather = stateOf(hass, home.weather);
   const { temp, humidity, fallback, humidityFallback } = outsideReading(hass, home);
   const chip = (icon: string, text: string, cls: string, action = '', entity = '') =>
@@ -66,9 +66,9 @@ export function headSection(hass: States, home: Home, x: { clock: ReturnType<typ
     chips.push(`<div class="chip ${note.tone}" ${emptied ? `data-a="emptied" data-w="${esc(appliance.id)}"` : `data-a="info" data-e="${esc(appliance.entity)}"`}><ha-icon icon="${note.icon}"></ha-icon>${esc(note.text)}${emptied ? ' · tap when emptied' : ''}</div>`);
   }
 
-  for (const { entity, name } of people) {
-    const where = whereabouts(hass, entity);
-    if (where) chips.push(chip('mdi:account', people.length > 1 ? `${name} · ${where.toLowerCase()}` : where, where === 'Home' ? 'good' : ''));
+  for (const person of people) {
+    const where = whereabouts(hass, person.entity);
+    if (where) chips.push(chip('mdi:account', people.length > 1 ? `${personName(hass, person)} · ${where.toLowerCase()}` : where, where === 'Home' ? 'good' : ''));
   }
   if (home.guestMode) chips.push(
     stateOf(hass, home.guestMode) === 'on' ? chip('mdi:account-group', 'Guest mode on', 'live', 'guest') : chip('mdi:account-group-outline', 'Guest mode off', '', 'guest'),
@@ -80,14 +80,14 @@ export function headSection(hass: States, home: Home, x: { clock: ReturnType<typ
 }
 
 /** One thermostat dial. `target` overrides the thermostat's target (one just set, not yet confirmed). */
-function dial(hass: States, { name, climate }: Room, target: number | null) {
-  const t = readThermostat(hass, climate, target);
+function dial(hass: States, { name, climate }: Room, units: Home['units'], target: number | null) {
+  const t = readThermostat(hass, climate, units, target);
   return `<div class="dc ${t.off ? 'off' : ''}"><div class="dn" data-a="info" data-e="${esc(climate)}">${esc(name)}</div><div class="dial">${dialSvg(t, climate)}</div><div class="dctl"><button class="rb" data-a="tstep" data-e="${esc(climate)}" data-d="-1" aria-label="Lower">−</button><button class="rb" data-a="tstep" data-e="${esc(climate)}" data-d="1" aria-label="Raise">+</button></div></div>`;
 }
 
 /** Thermostat dials. `targets`: entity → target just set. */
 export const climateSection = (hass: States, home: Home, targets: ThermostatTargets) =>
-  `<div class="ttl"><span><ha-icon icon="mdi:thermostat"></ha-icon>Climate</span><span>drag a ring to set</span></div><div class="dials">${home.rooms.filter((room) => room.climate).map((room) => dial(hass, room, targets.get(room.climate!))).join('')}</div>`;
+  `<div class="ttl"><span><ha-icon icon="mdi:thermostat"></ha-icon>Climate</span><span>drag a ring to set</span></div><div class="dials">${home.rooms.filter((room) => room.climate).map((room) => dial(hass, room, home.units, targets.get(room.climate!))).join('')}</div>`;
 
 /** Room tiles: tap to toggle the light. */
 export function roomsSection(hass: States, home: Home) {
@@ -119,7 +119,7 @@ export function vacuumSection(hass: States, home: Home, busy: (vacuum: Vacuum) =
     const line = [];
     if (vacuums.length > 1) line.push(vacuum.name);
     if (v.battery != null) line.push(Math.round(v.battery) + '% battery');
-    if (v.cleaning) line.push(...cleanedWords(v));
+    if (v.cleaning) line.push(...cleanedWords(v, home.units));
     const id = esc(vacuum.entity);
     return `<div class="vac"><svg class="bot ${v.cleaning ? 'on' : ''}" viewBox="0 0 64 64" data-a="info" data-e="${id}"><circle cx="32" cy="34" r="30" fill="${colour}" opacity="${v.cleaning ? '.3' : '.14'}"/>${robotBody(colour)}</svg> <div class="vt" data-a="info" data-e="${id}"><div class="big" style="color:${colour}">${esc(busy(vacuum) || v.text)}</div><div class="sub">${esc(line.join(' · '))}</div></div> <button class="pb ${v.cleaning ? '' : 'go'}" data-a="vgo" data-v="${esc(vacuum.id)}"><ha-icon icon="${v.cleaning ? 'mdi:home-import-outline' : 'mdi:play'}"></ha-icon>${v.cleaning ? 'Stop &amp; go home' : 'Start cleanup'}</button></div>`;
   });
@@ -128,7 +128,7 @@ export function vacuumSection(hass: States, home: Home, busy: (vacuum: Vacuum) =
 }
 
 /** The home's main speaker: the shared player (a card of its own). */
-export const musicSection = (hass: PlayerHass | undefined, home: Home) => playerHtml(hass, mainPlayer(home)?.entity);
+export const musicSection = (hass: PlayerHass | undefined, home: Home) => playerHtml(hass, home, mainPlayer(home)?.entity);
 
 /** Lock buttons, doors, smoke detectors and curtains. */
 export function securitySection(hass: States, home: Home) {
@@ -166,17 +166,10 @@ export function weatherSection(hass: (HassStates & { locale?: { language?: strin
   const state = stateOf(hass, weather);
   const a = stateObj(hass, weather)?.attributes ?? {};
   const { temp, humidity: hum, fallback, humidityFallback } = outsideReading(hass, home);
-  const lang = hass?.locale?.language || 'en-GB';
   const days = (forecast || [])
     .slice(0, 5)
     .map((d) => {
-      let day = '';
-      try {
-        day = new Intl.DateTimeFormat(lang, { weekday: 'short', timeZone: home.timeZone }).format(new Date(d.datetime));
-      } catch (e) {
-        day = '';
-      }
-      return `<div class="fd"><span>${esc(day)}</span><ha-icon icon="${weatherIcon(d.condition ?? '')}"></ha-icon><b>${d.temperature != null ? Math.round(d.temperature) + '°' : '–'}</b><i>${d.templow != null ? Math.round(d.templow) + '°' : ''}</i></div>`;
+      return `<div class="fd"><span>${esc(dateText(d.datetime, home, { weekday: 'short' }))}</span><ha-icon icon="${weatherIcon(d.condition ?? '')}"></ha-icon><b>${d.temperature != null ? Math.round(d.temperature) + '°' : '–'}</b><i>${d.templow != null ? Math.round(d.templow) + '°' : ''}</i></div>`;
     })
     .join('');
   const details = [
@@ -209,14 +202,14 @@ export function healthSection(hass: States, home: Home, h: ReturnType<typeof rea
     const where = all.length > 1 && room ? ` · ${esc(room.name)}` : '';
     return line(state === 'on' ? 'mdi:fire-alert' : 'mdi:smoke-detector-variant', (state === 'on' ? '<b>Smoke detected</b>' : state === 'off' ? 'No smoke detected' : 'Smoke detector offline') + where, state === 'on' ? 'bad' : state === 'off' ? '' : 'warn');
   });
-  return `<div class="ttl"><span><ha-icon icon="mdi:heart-pulse"></ha-icon>Home health</span>${detail}</div> ${line('mdi:lightbulb-group', `<b>${h.li}</b> lights on`)}${line('mdi:toggle-switch', `<b>${h.sw}</b> switches on`)} ${line('mdi:robot', `<b>${h.au}</b> of ${h.aut} automations active`)}${line('mdi:package-up', `<b>${h.up}</b> updates pending`, h.up ? 'warn' : '')} ${connectivity} ${line(h.low.length ? 'mdi:battery-alert' : 'mdi:battery-check', h.low.length ? '<b>Low battery:</b> ' + esc(h.low.join(', ')) : 'All batteries healthy', h.low.length ? 'warn' : '')} ${locks.join('')} ${smoke.join('')}`;
+  return `<div class="ttl"><span><ha-icon icon="mdi:heart-pulse"></ha-icon>Home health</span>${detail}</div> ${line('mdi:lightbulb-group', `<b>${h.li}</b> ${h.li === 1 ? 'light' : 'lights'} on`)}${line('mdi:toggle-switch', `<b>${h.sw}</b> ${h.sw === 1 ? 'switch' : 'switches'} on`)} ${line('mdi:robot', `<b>${h.au}</b> of ${h.aut} automations active`)}${line('mdi:package-up', `<b>${h.up}</b> ${h.up === 1 ? 'update' : 'updates'} pending`, h.up ? 'warn' : '')} ${connectivity} ${line(h.low.length ? 'mdi:battery-alert' : 'mdi:battery-check', h.low.length ? '<b>Low battery:</b> ' + esc(h.low.join(', ')) : 'All batteries healthy', h.low.length ? 'warn' : '')} ${locks.join('')} ${smoke.join('')}`;
 }
 
 /**
  * Temperature chart of the last 24 hours, with a legend of the current temperatures.
  * `hist`: { r: HA's history answer, start, end (ms), err } or null while loading.
  */
-export function historySection(hass: States, { chart, timeZone }: Pick<Home, 'chart' | 'timeZone'>, hist?: HistoryResult | null) {
+export function historySection(hass: States, { chart, ...when }: Pick<Home, 'chart' | 'timeZone' | 'units'>, hist?: HistoryResult | null) {
   const title = '<div class="ttl"><span><ha-icon icon="mdi:chart-line"></ha-icon>Temperatures · last 24 h</span></div>';
   const legend = `<div class="leg">${chart
     .map((h) => {
@@ -249,7 +242,7 @@ export function historySection(hass: States, { chart, timeZone }: Pick<Home, 'ch
     lo -= 2;
   }
   const y = (t: number) => (((hi - t) / (hi - lo)) * 300).toFixed(1);
-  const step = hi - lo > 16 ? 5 : hi - lo > 8 ? 2 : 1;
+  const step = hi - lo > 40 ? 10 : hi - lo > 16 ? 5 : hi - lo > 8 ? 2 : 1;
   let grid = '';
   let labels = '';
   for (let t = Math.ceil(lo / step) * step; t <= hi; t += step) {
@@ -264,15 +257,7 @@ export function historySection(hass: States, { chart, timeZone }: Pick<Home, 'ch
     )
     .join('');
   const hours = [0, 6, 12, 18, 24]
-    .map((h) => {
-      let text = '';
-      try {
-        text = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone }).format(new Date(hist.start + 36e5 * h));
-      } catch (e) {
-        text = '';
-      }
-      return `<span>${h === 24 ? 'now' : esc(text)}</span>`;
-    })
+    .map((h) => `<span>${h === 24 ? 'now' : timeText(hist.start + 36e5 * h, when)}</span>`)
     .join('');
   return `${title}<div class="chart">${labels}<svg viewBox="0 0 1000 300" preserveAspectRatio="none">${grid}${lines}</svg></div><div class="xl">${hours}</div>${legend}`;
 }

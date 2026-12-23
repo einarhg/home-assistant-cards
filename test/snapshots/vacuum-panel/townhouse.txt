@@ -1,0 +1,72 @@
+# vacuum-panel / townhouse
+# Two robots without a module: a picker, and only what every robot can do.
+
+## HTML
+<style>[styles.css.txt 32a5a9ea]</style>
+<div class="bg" style="background:linear-gradient(180deg,#1d3f72,#4a86c4)"></div>
+<div class="shade"></div>
+<div class="wrap">
+<div class="head">
+<div>
+<div class="h1 name">Dusty</div>
+<div class="h2"></div></div>
+<div class="seg pick" role="group" aria-label="Robot">
+<button class="on" data-a="robot" data-e="robot-down">Dusty</button>
+<button class="" data-a="robot" data-e="robot-up">Sweeps</button></div>
+<div class="chips">
+<div class="chip good">
+<ha-icon icon="mdi:robot-vacuum"></ha-icon>Docked</div></div></div>
+<div class="main nomap">
+<div class="side">
+<div class="card hero">
+<svg class="bot " viewBox="0 0 64 64" data-a="info" aria-label="Robot">
+<circle class="gl" cx="32" cy="34" r="30" fill="#4ade80" opacity=".14"></circle>
+<g class="b">
+<circle cx="32" cy="32" r="22" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"></circle>
+<circle cx="32" cy="32" r="15" fill="#1e293b"></circle>
+<g class="br">
+<line x1="32" y1="32" x2="45.0" y2="32.0" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"></line>
+<line x1="32" y1="32" x2="25.5" y2="43.3" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"></line>
+<line x1="32" y1="32" x2="25.5" y2="20.7" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"></line></g>
+<circle cx="32" cy="32" r="4" fill="#4ade80"></circle>
+<rect x="27" y="12" width="10" height="4" rx="2" fill="#64748b"></rect></g></svg>
+<div class="hs">
+<div class="st" style="color:#4ade80">Docked</div>
+<div class="sub">On the dock</div></div></div>
+<div class="prim">
+<button class="pb go" data-a="go">
+<ha-icon icon="mdi:play"></ha-icon>Clean everything</button></div>
+<div class="grid2">
+<button class="abtn row" data-a="locate">
+<ha-icon icon="mdi:map-marker-question"></ha-icon>Find robot</button>
+<button class="abtn row" data-a="info">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon>More</button></div></div></div>
+<div class="lower">
+<div class="card">
+<div class="ttl"><span>
+<ha-icon icon="mdi:tune-variant"></ha-icon>How to clean</span></div>
+<div class="set">
+<div class="setn">
+<ha-icon icon="mdi:fan"></ha-icon>Suction</div>
+<div class="seg ">
+<button class="" data-a="opt" data-e="fan_speed" data-v="quiet" title="quiet">Quiet</button>
+<button class="on" data-a="opt" data-e="fan_speed" data-v="standard" title="standard">Standard</button>
+<button class="" data-a="opt" data-e="fan_speed" data-v="turbo" title="turbo">Turbo</button></div></div></div></div></div>
+<div class="toast"></div>
+
+## Buttons
+[0] data-a=robot data-e=robot-down "Dusty"
+  tap 1: nothing
+  tap 2: nothing
+[1] data-a=robot data-e=robot-up "Sweeps"
+  tap 1: status "Cleaning"; button class "on"
+  tap 2: nothing
+[2] data-a=opt data-e=fan_speed data-v=quiet "Quiet"
+  tap 1: call vacuum.set_fan_speed {"entity_id":"vacuum.downstairs","fan_speed":"quiet"}; button class "on"
+  tap 2: call vacuum.set_fan_speed {"entity_id":"vacuum.downstairs","fan_speed":"quiet"}
+[3] data-a=opt data-e=fan_speed data-v=standard "Standard"
+  tap 1: call vacuum.set_fan_speed {"entity_id":"vacuum.downstairs","fan_speed":"standard"}
+  tap 2: call vacuum.set_fan_speed {"entity_id":"vacuum.downstairs","fan_speed":"standard"}
+[4] data-a=opt data-e=fan_speed data-v=turbo "Turbo"
+  tap 1: call vacuum.set_fan_speed {"entity_id":"vacuum.downstairs","fan_speed":"turbo"}; button class "on"
+  tap 2: call vacuum.set_fan_speed {"entity_id":"vacuum.downstairs","fan_speed":"turbo"}

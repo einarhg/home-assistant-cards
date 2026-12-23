@@ -15,3 +15,5 @@ floor-plan.png
 config/*/
 !config/example/
 !config/studio/
+!config/townhouse/
+config/*/preview/

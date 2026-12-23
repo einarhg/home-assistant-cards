@@ -3,56 +3,72 @@
 The rules for changes are in [AGENTS.md](../AGENTS.md). How the code is organised is in
 [architecture.md](architecture.md).
 
-## Building
+| Command | What it does |
+|---|---|
+| `npm test` | Everything below under [Tests](#tests) |
+| `npm run build` | Makes `dist/home-cards.js`, and `dist/modules/` from [your own modules](devices.md#a-module-of-your-own) |
+| `npm run settings -- check`, `pull`, `push` | [The home's settings](../config/README.md#changing-it) |
+| `npm run report` | How the settings fit Home Assistant, and which devices could do more. `-- --draft` makes first settings |
+| `npm run plan` | Checks the floor plan, says how big each room is, and draws it. [More](floor-plan.md) |
+| `npm run reference` | Makes [settings.md](settings.md) and the JSON Schema from the rules |
+| `npm run deploy` | [Deploys](#deployment) |
 
-`npm run build` compiles the [cards](../src/cards/) into minified modules in `dist/`, and the code they share into
-`dist/chunks/`. A chunk's name holds a hash of its contents. `npm run typecheck` checks the browser and the Node.js code
-separately.
+The tools work on the home in `config/local/`. `CARDS_HOME=townhouse` picks another folder.
 
 ## Tests
 
-Run `npm test` before pushing. It checks types, runs the unit, behaviour and snapshot tests, and mounts the cards with
-both the studio and the selected profile. What doesn't depend on each other runs side by side, in half a minute.
+Run `npm test` before pushing. What doesn't depend on each other runs side by side, in about 40 seconds:
 
-- `node --test 'test/unit/*.test.mts'` runs the unit tests.
-- `npm run test:behavior` builds the fixtures and checks interactions in Chromium.
-- After that build, `node test/run.mts overview-panel` checks one card and its snapshots.
+- the types, of the browser's code and the tools,
+- the unit tests, with the structure of the code and the reference of the settings (`node --test
+  "test/unit/*.test.mts"`),
+- every scenario's HTML and what each tap does, compared with the snapshots (`node test/run.mts overview-panel` for one
+  card),
+- the behaviour checks (`npm run test:behavior`),
+- every card with each home in `config/`, your own included, and with nothing in Home Assistant
+  (`node test/homes.mts studio`).
 
-[Fixtures](../test/fixtures/) define scenarios. The [runner](../test/run.mts) records HTML, service calls, notifications
-and what changes after taps. Read **every** proposed snapshot with `git diff --no-index -- <file> <file>.new` before you
-run `npm run test:update`. Check the update with `git diff` and run `npm test` again. When you retire a scenario, remove
-its snapshot and adjust the [smallest number of scenarios](../test/coverage.mts).
+[Fixtures](../test/fixtures/) define scenarios: a home, its states, and what to tap first. Most start from
+`config/example` and [its states](../test/states.mts). `home` changes its settings, and `base: 'townhouse'` takes the
+other home. The [runner](../test/run.mts) records HTML, service calls, notifications and what changes after taps. Read
+**every** changed snapshot before you accept it: `npm run test:update`, then `git diff`. When you retire a scenario,
+remove its snapshot and adjust the [smallest number of scenarios](../test/coverage.mts).
 
-GitHub runs the tests on pull requests and on pushes to `main`. It keeps the output of failed comparisons for seven
-days.
+Tests send nothing to Home Assistant. GitHub runs them on pull requests and on pushes to `main`, and keeps the output of
+failed comparisons for seven days.
+
+## Access to Home Assistant
+
+The tools need its address and a long-lived access token (in Home Assistant: your profile, Security). The token goes
+into the environment variable `HA_TOKEN`, never into a file. The address goes into `config/local/deploy.json`, which git
+ignores, or into `HA_URL`:
+
+```json
+{ "url": "http://homeassistant.local:8123", "www": "/mnt/ha/www/cards" }
+```
+
+`www` is only for deploying: the folder `cards` in Home Assistant's `www` folder, as this computer sees it, for example
+through the Samba app. `HA_WWW` wins over it.
 
 ## Deployment
 
 Deploying is always done by hand. Nothing goes out on a push.
 
-Keep `HA_TOKEN` in the environment. Set `HA_URL` and `HA_WWW` there too, or save the target in your private profile's
-`deploy.json`. Environment variables win.
+`npm run deploy` checks Git, runs all tests, copies the files into `www/cards`, checks that they are served, and gives
+the dashboard resource their new address. The first time it adds the resource. `-- --dry-run` only says what would
+change. It refuses anything but GitHub's `main`: commit and push first. `-- --force` skips only that check.
 
-```json
-{
-  "url": "http://homeassistant.local:8123",
-  "www": "/mnt/ha/www/cards"
-}
-```
+Settings aren't part of it, apart from the addresses of your own modules. They go with
+[`npm run settings -- push`](../config/README.md#changing-it).
 
-| Command | What it does |
-|---|---|
-| `npm run doctor` | Checks the current build and profile against live entities, light coverage, dashboard paths and resource versions. Changes nothing |
-| `npm run deploy -- --dry-run` | Builds, and says what would change |
-| `npm run deploy` | Checks Git, runs all tests, copies and verifies the files, and updates the addresses of existing resources |
+- If Home Assistant had no `www` folder, make it, restart Home Assistant once, and deploy again.
+- Keep `www/cards` for this project alone, and never edit files there.
+- Afterwards open the dashboards in a browser: the new `?v=` address loads, the cards draw, the console has no new
+  errors. An open page keeps the old cards until it is loaded again.
+- If a deployment stops midway, run it again: it repairs what is incomplete. To go back, revert the commit, push and
+  deploy.
 
-Commit and push to `main` first: the script refuses anything but GitHub's `main`, and the bundled example homes.
-`-- --force` skips only the Git checks. Deploying removes chunks that no card uses any more. Keep the cards folder for
-this project alone, and never edit deployed files by hand.
+## Releases
 
-To leave out the Fancy cards, add `"fancy": false` to `deploy.json` and skip or remove their resource. A resource that is
-still registered keeps getting updates. The tests cover all six modules either way.
-
-Afterwards, reload the dashboard without the cache, or restart the app. Check the new `?v=` addresses, that the cards
-draw, and the browser's console. If a deployment stops midway, check the connection and run it again: it repairs what is
-incomplete. To go back, revert the commit, push and deploy again.
+A tag such as `v1.2.0` on `main` makes a GitHub release with `home-cards.js`. Home Assistant's Marketplace installs from
+those, when this repository is added as a custom one of the type Dashboard. Install in one way only: twice doesn't work.

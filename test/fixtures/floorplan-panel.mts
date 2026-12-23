@@ -1,3 +1,4 @@
+import { townhouse, townhouseStates } from '../townhouse.mts';
 import type { Fixture } from '../fixture-types.mts';
 import { films, PLEX, TV, withFilms } from '../states.mts';
 import type { TestState, TestStates } from '../states.mts';
@@ -722,6 +723,27 @@ export default {
       prep: [{ click: '.head [data-tab="media"]' }],
       controls: '#screen [data-mu]',
       actions: [],
+    },
+    {
+      name: 'townhouse',
+      about: 'Another home: two floors, °F and 12 hours, doors with sensors, a dishwasher under way, no music library.',
+      base: 'townhouse', states: townhouseStates(), hass: townhouse, time: '2026-12-20T15:20:00Z',
+      controls: '[data-more],[data-wash],[data-dock],[data-action],[data-vac],[data-floor],[data-act=spk]',
+      actions: [],
+    },
+    {
+      name: 'townhouse-upstairs',
+      about: 'Its other floor, with a slanted wall, and the bedroom’s sheet.',
+      base: 'townhouse', states: townhouseStates(), hass: townhouse, time: '2026-12-20T15:20:00Z',
+      prep: [{ click: '[data-floor=upper]' }, { click: '#fl-3' }],
+      controls: SHEET, actions: [],
+    },
+    {
+      name: 'townhouse-chores',
+      about: 'Chores with two robots: the one downstairs cleans the areas of Home Assistant, with the general module.',
+      base: 'townhouse', states: townhouseStates(), hass: townhouse, time: '2026-12-20T15:20:00Z',
+      prep: [{ click: '.head [data-tab="chores"]' }, { click: '#fl-1' }],
+      controls: '#chore-vac [data-cl],#chore-more [data-cl]', actions: [],
     },
   ],
 } satisfies Fixture;
