@@ -147,7 +147,7 @@
 <path d="M350 500h0"></path>
 <path d="M350 560h0"></path>
 <path d="M350 620h0"></path></g>
-<path class="bulbh strip" id="sh5-2" d="M888 562V678"></path>
+<path class="bulbh strip" id="sh5-2" data-fx="5-2" d="M888 562V678"></path>
 <path class="bulbs strip" id="st5-2" d="M888 562V678"></path>
 <path class="bulbh" id="sh8-0" d="M330 815H1210V890H330"></path>
 <path class="bulbs" id="st8-0" d="M330 815H1210V890H330"></path>
@@ -517,16 +517,16 @@
 
 ## Buttons
 [0] data-alert= "2"
-  tap 1: html 2ab8ed6f
+  tap 1: html e6363793
 [1] data-room=7 "LaundryEmpty washer"
-  tap 1: html 57480911
+  tap 1: html f77baec5
 [2] data-room=8 "Balcony-2.3° · 43%"
-  tap 1: button class "rchip sel"; html 1e6d4c50
+  tap 1: button class "rchip sel"; html 0cbc68ec
 [3] data-dock=robot data-kind=vacuum "Going home"
-  tap 1: html 57480911
+  tap 1: html f77baec5
 [4] data-pl=info "Paused · LoungePlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html 1f46753e
+  tap 1: more-info media_player.demo_lounge_audio; html 1c8f41e2
 [5] data-more=weather.demo_forecast_home "-2°Clear nightWind 1 m/s N · 77% humidity"
-  tap 1: more-info weather.demo_forecast_home; html 1f46753e
+  tap 1: more-info weather.demo_forecast_home; html 1c8f41e2
 [6] data-robot=robot data-vac=all "Vacuum everywhereGoing home · 31%"
-  tap 1: button text "Tap againGoing home · 31%"; button class "pb rc-vb warn"; html 05f0b706
+  tap 1: button text "Tap againGoing home · 31%"; button class "pb rc-vb warn"; html 5018dd2a

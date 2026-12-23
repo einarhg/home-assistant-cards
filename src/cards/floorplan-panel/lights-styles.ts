@@ -13,6 +13,7 @@ export const lightsCss = `
   ${lampLookCss('.fx')}
   .fx{width:max(30px,${k(44)});height:max(30px,${k(44)});--mdc-icon-size:max(17px,${k(23)})}
   .fx ha-icon{--mdc-icon-size:inherit}
+  :host(.lights:not(.compact)) .bulbh.strip{pointer-events:stroke;cursor:pointer}
   .fx.on{box-shadow:0 0 ${k(18)} rgba(var(--lc),.75)}
   :host(:not(.lights)) :is(.fx,.lt){display:none!important}
   ${onlyFor(':host(.lights)', `

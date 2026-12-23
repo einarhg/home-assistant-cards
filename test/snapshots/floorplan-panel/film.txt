@@ -147,7 +147,7 @@
 <path d="M350 500h0"></path>
 <path d="M350 560h0"></path>
 <path d="M350 620h0"></path></g>
-<path class="bulbh strip" id="sh5-2" d="M888 562V678"></path>
+<path class="bulbh strip" id="sh5-2" data-fx="5-2" d="M888 562V678"></path>
 <path class="bulbs strip" id="st5-2" d="M888 562V678"></path>
 <path class="bulbh" id="sh8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.1);"></path>
 <path class="bulbs on" id="st8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.55);"></path>
@@ -511,16 +511,16 @@
 
 ## Buttons
 [0] data-film=back ""
-  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":290}; html a5079970
+  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":290}; html 09a4af44
 [1] data-film=playback ""
-  tap 1: call media_player.media_pause {"entity_id":"media_player.demo_plex"}; html a5079970
+  tap 1: call media_player.media_pause {"entity_id":"media_player.demo_plex"}; html 09a4af44
 [2] data-film=ahead ""
-  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":320}; html 8bf1905f
+  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":320}; html 5f0940eb
 [3] data-film=stop ""
-  tap 1: call media_player.media_stop {"entity_id":"media_player.demo_plex"}; html 8bf1905f
+  tap 1: call media_player.media_stop {"entity_id":"media_player.demo_plex"}; html 5f0940eb
 [4] data-preset=film "Film"
-  tap 1: call script.demo_movie {"preset":"film"}; html 8bf1905f
+  tap 1: call script.demo_movie {"preset":"film"}; html 5f0940eb
 [5] data-preset=intermission "Intermission"
-  tap 1: call script.demo_movie {"preset":"intermission"}; html 8bf1905f
+  tap 1: call script.demo_movie {"preset":"intermission"}; html 5f0940eb
 [6] data-preset=restore "Restore"
-  tap 1: call script.demo_movie {"preset":"restore"}; html 9612898c
+  tap 1: call script.demo_movie {"preset":"restore"}; html 6a3990c0

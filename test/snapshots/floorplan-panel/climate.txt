@@ -147,7 +147,7 @@
 <path d="M350 500h0"></path>
 <path d="M350 560h0"></path>
 <path d="M350 620h0"></path></g>
-<path class="bulbh strip" id="sh5-2" d="M888 562V678"></path>
+<path class="bulbh strip" id="sh5-2" data-fx="5-2" d="M888 562V678"></path>
 <path class="bulbs strip" id="st5-2" d="M888 562V678"></path>
 <path class="bulbh" id="sh8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.1);"></path>
 <path class="bulbs on" id="st8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.55);"></path>
@@ -562,16 +562,16 @@
 
 ## Buttons
 [0] data-v=temperature data-climate=metric "Temperature"
-  tap 1: html 5b7f3279
+  tap 1: html 34149c15
 [1] data-v=humidity data-climate=metric "Humidity"
-  tap 1: button class "on"; html a0a11f33
+  tap 1: button class "on"; html ee2cd1ef
 [2] data-climate=details "Bedroom"
-  tap 1: more-info climate.demo_bedroom_thermostat; html 5b7f3279
+  tap 1: more-info climate.demo_bedroom_thermostat; html 34149c15
 [3] data-climate=lower ""
-  tap 1: html dc2ead03
+  tap 1: html 95a923cf
 [4] data-climate=raise ""
-  tap 1: html f93ff7a7
+  tap 1: html 7991b973
 [5] data-v=heat data-climate=mode "Heat"
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_bedroom_thermostat","hvac_mode":"heat"}; html 5b7f3279
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_bedroom_thermostat","hvac_mode":"heat"}; html 34149c15
 [6] data-v=off data-climate=mode "Off"
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_bedroom_thermostat","hvac_mode":"off"}; html 5b7f3279
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_bedroom_thermostat","hvac_mode":"off"}; html 34149c15

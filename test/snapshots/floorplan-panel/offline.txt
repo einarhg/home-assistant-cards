@@ -147,7 +147,7 @@
 <path d="M350 500h0"></path>
 <path d="M350 560h0"></path>
 <path d="M350 620h0"></path></g>
-<path class="bulbh strip" id="sh5-2" d="M888 562V678"></path>
+<path class="bulbh strip" id="sh5-2" data-fx="5-2" d="M888 562V678"></path>
 <path class="bulbs strip" id="st5-2" d="M888 562V678"></path>
 <path class="bulbh" id="sh8-0" d="M330 815H1210V890H330"></path>
 <path class="bulbs" id="st8-0" d="M330 815H1210V890H330"></path>
@@ -464,22 +464,22 @@
 
 ## Buttons
 [0] data-alert= "7"
-  tap 1: html f9133353
+  tap 1: html a8eefb07
 [1] data-room=0 "Kitchen–°"
-  tap 1: button class "rchip sel"; html a0d438b5
+  tap 1: button class "rchip sel"; html 72dd1fa9
 [2] data-room=1 "Living room–°"
-  tap 1: button class "rchip sel"; html c35b76a5
+  tap 1: button class "rchip sel"; html 94e85681
 [3] data-room=4 "Bathroom–°"
-  tap 1: button class "rchip sel"; html 143cc52e
+  tap 1: button class "rchip sel"; html 26bd74c2
 [4] data-room=5 "Office–°"
-  tap 1: button class "rchip sel"; html 198a33fa
+  tap 1: button class "rchip sel"; html 890c25e6
 [5] data-room=6 "Bedroom–°"
-  tap 1: button class "rchip sel"; html 1efab2ca
+  tap 1: button class "rchip sel"; html 9cf7b93e
 [6] data-room=7 "LaundryWasher offline"
-  tap 1: html 0307a10f
+  tap 1: html 5efaf5a3
 [7] data-room=8 "Balcony–°"
-  tap 1: button class "rchip sel"; html 3e97a3b5
+  tap 1: button class "rchip sel"; html bb67ee41
 [8] data-more=weather.demo_forecast_home "–Unavailable"
-  tap 1: more-info weather.demo_forecast_home; html 30f5f3fc
+  tap 1: more-info weather.demo_forecast_home; html fcfd26a8
 [9] data-robot=robot data-vac=all "Vacuum everywhereUnavailable"
-  tap 1: button text "Tap againUnavailable"; button class "pb rc-vb warn"; html a2f1f39a
+  tap 1: button text "Tap againUnavailable"; button class "pb rc-vb warn"; html faf93c96

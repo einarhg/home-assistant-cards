@@ -147,7 +147,7 @@
 <path d="M350 500h0"></path>
 <path d="M350 560h0"></path>
 <path d="M350 620h0"></path></g>
-<path class="bulbh strip" id="sh5-2" d="M888 562V678"></path>
+<path class="bulbh strip" id="sh5-2" data-fx="5-2" d="M888 562V678"></path>
 <path class="bulbs strip" id="st5-2" d="M888 562V678"></path>
 <path class="bulbh" id="sh8-0" d="M330 815H1210V890H330"></path>
 <path class="bulbs" id="st8-0" d="M330 815H1210V890H330"></path>
@@ -543,12 +543,12 @@
 
 ## Buttons
 [0] data-e=scene.demo_entry_natural_light data-light=scene "Natural light"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_natural_light"}; toast "Natural light"; html 04991496
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_natural_light"}; toast "Natural light"; html 7988cefa
 [1] data-e=scene.demo_entry_relax data-light=scene "Relax"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_relax"}; toast "Relax"; html cc0380a1
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_relax"}; toast "Relax"; html a392668d
 [2] data-e=lock.demo_front data-act=lock "Lock"
-  tap 1: call lock.lock {"entity_id":"lock.demo_front"}; toast "Locking…"; html 1abeb83c
+  tap 1: call lock.lock {"entity_id":"lock.demo_front"}; toast "Locking…"; html d6e6f018
 [3] data-e=lock.demo_front data-act=more "More"
-  tap 1: more-info lock.demo_front; html 0b0fd050
+  tap 1: more-info lock.demo_front; html d08f218c
 [4] data-act=cleanroom data-id=14 data-robot=robot "Vacuum this room"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["14"]}; toast "Vacuum heading to entry"; html eee29756
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["14"]}; toast "Vacuum heading to entry"; html d29d08e2

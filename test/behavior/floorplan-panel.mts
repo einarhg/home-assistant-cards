@@ -5,6 +5,25 @@ import type { Behavior } from './common.mts';
 export const floorplanPanel: Behavior[] = [
   fitsPhone('phone', '.low button'),
   {
+    name: 'a light strip is switched where it hangs, only in Lights', scenario: 'lights',
+    async check(page) {
+      const tapStrip = async () => {
+        const at = await page.locator('.bulbh.strip').evaluate((strip: SVGPathElement) => {
+          const { x, y } = strip.getPointAtLength(strip.getTotalLength() * 0.95).matrixTransform(strip.getScreenCTM()!);
+          return { x, y };
+        });
+        await page.mouse.click(at.x, at.y);
+      };
+      const switched = () => page.evaluate(() => JSON.stringify(window.calls).includes('light.demo_hue_lightstrip_plus_1'));
+      await page.locator('[data-tab=home]').first().click();
+      await tapStrip();
+      assert.equal(await switched(), false, 'on Home a tap there opens the room');
+      await page.locator('[data-tab=lights]').first().click();
+      await tapStrip();
+      assert.equal(await switched(), true);
+    },
+  },
+  {
     name: 'a popup as high as the phone keeps its button to close clear of the camera', scenario: 'phone',
     async check(page) {
       await page.locator('.low [data-tab=chores]').click();

@@ -147,7 +147,7 @@
 <path d="M350 500h0"></path>
 <path d="M350 560h0"></path>
 <path d="M350 620h0"></path></g>
-<path class="bulbh strip" id="sh5-2" d="M888 562V678"></path>
+<path class="bulbh strip" id="sh5-2" data-fx="5-2" d="M888 562V678"></path>
 <path class="bulbs strip" id="st5-2" d="M888 562V678"></path>
 <path class="bulbh" id="sh8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.1);"></path>
 <path class="bulbs on" id="st8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.55);"></path>
@@ -600,20 +600,20 @@
 
 ## Buttons
 [0] data-v=valve data-climate=metric "Valve opening"
-  tap 1: button class "on"; html 76eac659
+  tap 1: button class "on"; html 5a323d7d
 [1] data-v=bathroom data-climate=room "BathroomTarget 22.0°23.9°No history available"
-  tap 1: button class "rd sel"; html c60600bb
+  tap 1: button class "rd sel"; html 2b649ebf
 [2] data-v=bedroom data-climate=room "BedroomTarget 21.0°19.5°18°19°20°21°14:0020:0002:0008:00now"
-  tap 1: html 6cc304ab
+  tap 1: html 4f26a54f
 [3] data-v=kitchen data-climate=room "Kitchen23.5°No history available"
-  tap 1: button class "rd sel"; html e37055a0
+  tap 1: button class "rd sel"; html cc2c87cc
 [4] data-v=office data-climate=room "OfficeTarget 19.0°21.4°No history available"
-  tap 1: button class "rd sel"; html c2d1ba99
+  tap 1: button class "rd sel"; html ad8b432d
 [5] data-v=living data-climate=room "Living roomTarget 22.0°22.4°21°22°23°14:0020:0002:0008:00now"
-  tap 1: button class "rd sel"; html 72df8e4f
+  tap 1: button class "rd sel"; html 733d9133
 [6] data-v=balcony data-climate=room "Balcony5.8°No history available"
-  tap 1: button class "rd sel"; html 5fd187c4
+  tap 1: button class "rd sel"; html 60243a68
 [7] data-overlay=climate "Back to the mapLast 24 hours"
-  tap 1: button text "All roomsLast 24 hours"; html 6a39376c
+  tap 1: button text "All roomsLast 24 hours"; html 4701110f
 [8] data-climate=page "More"
-  tap 1: navigate /dashboard-climate/graphs; html 6cc304ab
+  tap 1: navigate /dashboard-climate/graphs; html 4f26a54f

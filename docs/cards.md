@@ -94,7 +94,8 @@ room like the others: a tap on its tile turns off whatever is on.
 ### Lights
 
 The plan shows only light, with one button for each lamp, however many bulbs it has: tap it to switch the lamp, hold it for its
-colour. The rooms' names say how bright they are, and rooms without light are darker. Tap a room to open [its
+colour. A light strip can be tapped and held where it hangs, too. The rooms' names say how bright they are, and rooms without
+light are darker. Tap a room to open [its
 lights](#a-rooms-lights) beside the plan. Drag sideways across a room to dim it: the light on the plan follows. A folded
 phone has no room for the lamps' buttons.
 

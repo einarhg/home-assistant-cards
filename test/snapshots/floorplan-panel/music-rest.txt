@@ -147,7 +147,7 @@
 <path d="M350 500h0"></path>
 <path d="M350 560h0"></path>
 <path d="M350 620h0"></path></g>
-<path class="bulbh strip" id="sh5-2" d="M888 562V678"></path>
+<path class="bulbh strip" id="sh5-2" data-fx="5-2" d="M888 562V678"></path>
 <path class="bulbs strip" id="st5-2" d="M888 562V678"></path>
 <path class="bulbh" id="sh8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.1);"></path>
 <path class="bulbs on" id="st8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.55);"></path>
@@ -505,8 +505,8 @@
 
 ## Buttons
 [0] data-recent=0 ""
-  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://playlist/2","media_content_type":"music","enqueue":"replace"}; toast "Playing Evening"; html 4b8dee19
+  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://playlist/2","media_content_type":"music","enqueue":"replace"}; toast "Playing Evening"; html 70b53ae5
 [1] data-recent=1 ""
-  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://album/7","media_content_type":"music","enqueue":"replace"}; toast "Playing Example Band - Example Album"; html 1f9daa71
+  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://album/7","media_content_type":"music","enqueue":"replace"}; toast "Playing Example Band - Example Album"; html 985af395
 [2] data-recent=2 ""
-  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://playlist/1","media_content_type":"music","enqueue":"replace"}; toast "Playing Morning"; html 9cd6d5be
+  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://playlist/1","media_content_type":"music","enqueue":"replace"}; toast "Playing Morning"; html 5074f1a2

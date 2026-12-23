@@ -54,7 +54,9 @@ function lampSvg(key: string, lamp: Lamp) {
     return `<g class="bulbh${look}" id="sh${key}">${bulbs}</g><g class="bulbs${look}" id="st${key}">${bulbs}</g>`;
   }
   const look = lamp.strip ? ' strip' : '';
-  return `<path class="bulbh${look}" id="sh${key}" d="${esc(line)}"/><path class="bulbs${look}" id="st${key}" d="${esc(line)}"/>`;
+  // The halo of a strip is wide enough for a finger.
+  const tap = lamp.strip ? ` data-fx="${key}"` : '';
+  return `<path class="bulbh${look}" id="sh${key}"${tap} d="${esc(line)}"/><path class="bulbs${look}" id="st${key}" d="${esc(line)}"/>`;
 }
 
 /** `sensed`: a sensor says whether it is open, so it turns on its hinge. */

@@ -566,6 +566,7 @@ to{transform:translate(-40px,0)}
 .fx.na{opacity:.35}
 .fx{width:max(30px,calc(var(--k)*44px));height:max(30px,calc(var(--k)*44px));--mdc-icon-size:max(17px,calc(var(--k)*23px))}
 .fx ha-icon{--mdc-icon-size:inherit}
+:host(.lights:not(.compact)) .bulbh.strip{pointer-events:stroke;cursor:pointer}
 .fx.on{box-shadow:0 0 calc(var(--k)*18px) rgba(var(--lc),.75)}
 :host(:not(.lights)) :is(.fx,.lt){display:none!important}
 :host(.lights) .rc{display:none!important}
