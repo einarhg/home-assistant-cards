@@ -1,7 +1,7 @@
 // Robot vacuums, whatever their brand. The cards read and command a robot here.
 
-import type { HassStates, ServiceData } from '../../core/ha.ts';
 import { ALERT_RED, AMBER, BLUE, GREEN, VIOLET } from '../../ui/colors.ts';
+import type { CardHost } from '../../ui/host.ts';
 import { areaText } from '../../core/units.ts';
 import type { Units } from '../../core/units.ts';
 import { floorOf } from '../../home/home.ts';
@@ -51,12 +51,7 @@ const PRESSED: Partial<Record<VacuumCommand['do'], string>> = {
   start: 'Starting…', rooms: 'Starting…', job: 'Starting…', resume: 'Resuming…', pause: 'Pausing…', home: 'Heading home…',
 };
 
-interface VacuumHost {
-  hass: HassStates | undefined;
-  isConnected: boolean;
-  redraw(): void;
-  call(domain: string, service: string, data: ServiceData): PromiseLike<boolean>;
-}
+type VacuumHost = Pick<CardHost, 'hass' | 'isConnected' | 'redraw' | 'call'>;
 
 /** Commands from a card, with a short text while the robot responds. */
 export class VacuumControl {

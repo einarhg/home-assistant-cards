@@ -1,15 +1,11 @@
 // Setting lights with a level bar.
 
-import type { HassStates, ServiceData } from '../../core/ha.ts';
+import type { CardHost } from '../../ui/host.ts';
 import { dragLevel } from '../../ui/level-bar.ts';
 import type { LevelBar, LevelPointer } from '../../ui/level-bar.ts';
 import { brightnessTargets, lightMembers } from './lights.ts';
 
-/** A brightness gesture previews locally, then sends one command on release. */
-interface BrightnessHost {
-  hass?: HassStates | undefined;
-  call(domain: string, service: string, data: ServiceData): unknown;
-}
+type BrightnessHost = Pick<CardHost, 'hass' | 'call'>;
 type LightTarget = string | readonly string[];
 
 /** Snapshot the addressed bulbs on press, including groups whose ID stays the same. */
@@ -30,6 +26,7 @@ interface BrightnessOptions {
   finish?(value: number | null): void;
 }
 
+/** A brightness gesture previews locally, then sends one command on release. */
 export function dragBrightness(
   bar: LevelBar, ev: LevelPointer, card: BrightnessHost, target: LightTarget | undefined,
   { preview, finish }: BrightnessOptions = {},

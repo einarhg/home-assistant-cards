@@ -1,13 +1,14 @@
 // Thermostats: what they report, and setting their target. Any climate entity works.
 
 import { isMissing, stateObj } from '../../core/ha.ts';
-import type { HassStates, ServiceData } from '../../core/ha.ts';
+import type { HassStates } from '../../core/ha.ts';
 import { clamp, oneDecimal } from '../../core/num.ts';
 import { humanize } from '../../core/text.ts';
 import { celsius } from '../../core/units.ts';
 import type { Units } from '../../core/units.ts';
 import type { Home } from '../../home/home.ts';
 import { tempColor } from '../../ui/colors.ts';
+import type { CardHost } from '../../ui/host.ts';
 
 /** The temperatures on a dial, and what a thermostat that doesn't say gets. */
 export interface DialScale { low: number; high: number; tick: number; major: number; step: number; min: number; max: number }
@@ -93,14 +94,7 @@ function moved(attrs: ThermostatAttributes, from: Target, by: number, scale: Dia
   return [Number((low + end - first).toFixed(4)), Number((high + end - first).toFixed(4))];
 }
 
-/** Coalesce rapid taps per entity. A drag supersedes taps on the same thermostat only. */
-interface ThermostatHost {
-  readonly home: { units: Pick<Units, 'temperature'> };
-  hass?: HassStates | undefined;
-  isConnected: boolean;
-  redraw(): void;
-  call(domain: string, service: string, data: ServiceData): PromiseLike<boolean>;
-}
+type ThermostatHost = Pick<CardHost, 'home' | 'hass' | 'isConnected' | 'redraw' | 'call'>;
 interface PendingTarget {
   value: Target;
   sent: boolean;
@@ -108,6 +102,7 @@ interface PendingTarget {
   timer?: ReturnType<typeof setTimeout>;
 }
 
+/** Targets on their way. Rapid taps on a thermostat become one command, and a drag replaces its taps. */
 export class ThermostatTargets {
   card: ThermostatHost;
   pending: Map<string, PendingTarget>;
