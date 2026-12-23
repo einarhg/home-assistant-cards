@@ -83,7 +83,7 @@
 <details>
 <summary>Could be added <b>1</b></summary>
 <ul>
-<li>Back door lock: {"kind":"lock","room":"kitchen","entity":"lock.demo_back"}</li></ul></details>
+<li>Back door lock: {"kind":"lock","entity":"lock.demo_back"}</li></ul></details>
 <details>
 <summary>No card for these yet. Offer to build one <b>1</b></summary>
 <ul>
