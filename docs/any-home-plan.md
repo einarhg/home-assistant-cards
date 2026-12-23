@@ -27,8 +27,8 @@ module for it.
 - **Prove it with somebody new.** An LLM that has never seen the project, a home it doesn't know, and a person who only
   answers questions. Everything where it gets stuck is a fault in [setup.md](setup.md), the checks or the code. The
   parts are tested, the whole path by a stranger isn't.
-- **The first release** for the Marketplace, when the owner wants others to find it: [`npm run release`](development.md#releases).
-  Once the project's own home installs from there too, `npm run deploy` and its connection to Home Assistant's folders go.
+- **One way to install.** Once the project's own home gets its cards from the Marketplace too, `npm run deploy` and its
+  connection to Home Assistant's folders go.
 - **Kinds of devices** nobody has asked for yet: lawn mowers, chargers, garage doors, fans, cameras, alarms.
 
 ## Left out on purpose

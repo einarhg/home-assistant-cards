@@ -23,7 +23,7 @@ and wait for a yes. Never send a command to a device just to see what happens.
 | 3 [Ask](#3-ask) | – | – |
 | 4 [Draw](#4-draw-the-floor-plan) | `npm run plan` | By [floor-plan.md](floor-plan.md), without the check |
 | 5 [Check](#5-check) | `npm run settings -- check` | The settings page says what is wrong |
-| 6 [Install](#6-install) | `npm run deploy`, `npm run settings -- push` | Marketplace, `ha_config_set_dashboard` |
+| 6 [Install](#6-install) | Marketplace, `npm run settings -- push` | Marketplace, `ha_config_set_dashboard` |
 | 7 [Look at it](#7-look-at-it) | A browser | A browser, or the person's eyes |
 
 ## 1 Look
@@ -92,10 +92,16 @@ person.
 
 Show what you are about to make, and wait for a yes:
 
-1. **The cards.** With the repository: `npm run deploy` ([how](development.md#deployment)). It copies one file and
-   registers it. Without: Home Assistant's Marketplace (HACS before 2026.11), where this repository is added as a custom
-   one of the type Dashboard. The person accepts its notice and connects GitHub themselves. The Marketplace installs
-   [releases](development.md#releases). While there is none yet, deploy from a clone of the repository.
+1. **The cards,** from Home Assistant's Marketplace (HACS before 2026.11), which installs [releases](development.md#releases)
+   and registers them. The person accepts its notice and connects GitHub themselves, under **Settings → Marketplace**. Then:
+
+   ```
+   ha_manage_hacs(action="add_repository", repository="einarhg/home-assistant-cards", category="plugin")
+   ha_manage_hacs(action="download", repository_id="einarhg/home-assistant-cards")
+   ```
+
+   By hand: add this repository there from its link, as the type Dashboard, and install it. To try out changes to the code
+   in one home, [`npm run deploy`](development.md#deployment) instead. Never both: twice doesn't work.
 2. **Helpers, scripts and automations** for what they chose, from [the blueprints](../home-assistant/README.md).
 3. **The settings.** With the repository: `npm run settings -- push`. Without:
 
