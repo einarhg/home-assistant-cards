@@ -17,7 +17,7 @@ const isMeasured = ({ climate, temperature, humidity }: MapRoom) => !!(climate |
 
 export class ClimatePart {
   card: HomeMap;
-  private metric: Exclude<PlanView, 'light'> = 'temperature';
+  private metric: 'temperature' | 'humidity' = 'temperature';
   private day = new SensorDay(() => this.card.redraw());
   private rendered = new WeakMap<Element, string>();
 

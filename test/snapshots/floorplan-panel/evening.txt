@@ -396,7 +396,8 @@
 <div class="bd good" id="bd-smoke" data-kind="smoke" data-more="binary_sensor.demo_smoke_detector_smoke" style="left:56.875%;top:33.229%">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
 <div class="spk paused" id="spk-lounge-speaker" data-act="spk" data-e="media_player.demo_lounge_audio" title="Lounge" style="left:42.813%;top:53.646%">
-<ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Play That Funky Music · Wild Cherry</span></div></div></div></div>
+<ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Play That Funky Music · Wild Cherry</span></div></div></div>
+<div class="overlay" id="overlay"></div></div>
 <div class="side" id="rail">
 <div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.demo_lounge_audio">
@@ -498,20 +499,21 @@
 <button class="x" data-act="wclose" aria-label="Close">
 <ha-icon icon="mdi:close"></ha-icon></button>
 <div class="wbox" id="wbox"></div></div></div>
+<div class="sky" id="sky"></div>
 <div class="toast" id="toast"></div>
 
 ## Buttons
 [0] data-alert= "2"
-  tap 1: html 8cf3ea9d
+  tap 1: html a2969d13
 [1] data-room=7 "LaundryEmpty washer"
-  tap 1: html b766e3dd
+  tap 1: html 8be3f0cb
 [2] data-room=8 "Balcony-2.3° · 43%"
-  tap 1: button class "rchip sel"; html b9450aee
+  tap 1: button class "rchip sel"; html 694f6d34
 [3] data-dock=robot data-kind=vacuum "Going home"
-  tap 1: html e2e410e7
+  tap 1: html 1ffb7645
 [4] data-pl=info "Paused · LoungePlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html 6901b6c8
+  tap 1: more-info media_player.demo_lounge_audio; html 7be61a62
 [5] data-more=weather.demo_forecast_home "-2°Clear nightWind 1 m/s N · 77% humidity"
-  tap 1: more-info weather.demo_forecast_home; html 6901b6c8
+  tap 1: more-info weather.demo_forecast_home; html 7be61a62
 [6] data-robot=robot data-vac=all "Vacuum everywhereGoing home · 31%"
-  tap 1: button text "Tap againGoing home · 31%"; button class "pb rc-vb warn"; html ea5f8e02
+  tap 1: button text "Tap againGoing home · 31%"; button class "pb rc-vb warn"; html 6e7538bc

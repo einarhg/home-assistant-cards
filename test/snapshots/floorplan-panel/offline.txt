@@ -396,7 +396,8 @@
 <div class="bd warn" id="bd-smoke" data-kind="smoke" data-more="binary_sensor.demo_smoke_detector_smoke" style="left:56.875%;top:33.229%">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
 <div class="spk" id="spk-lounge-speaker" data-act="spk" data-e="media_player.demo_lounge_audio" title="Lounge" style="left:42.813%;top:53.646%">
-<ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" style="display: none;"></span></div></div></div></div>
+<ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" style="display: none;"></span></div></div></div>
+<div class="overlay" id="overlay"></div></div>
 <div class="side" id="rail">
 <div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.demo_lounge_audio">
@@ -469,24 +470,25 @@
 <button class="x" data-act="wclose" aria-label="Close">
 <ha-icon icon="mdi:close"></ha-icon></button>
 <div class="wbox" id="wbox"></div></div></div>
+<div class="sky" id="sky"></div>
 <div class="toast" id="toast"></div>
 
 ## Buttons
 [0] data-room=0 "Kitchen–°"
-  tap 1: button class "rchip sel"; html 81035f6a
+  tap 1: button class "rchip sel"; html fea95824
 [1] data-room=1 "Living room–°"
-  tap 1: button class "rchip sel"; html fad49182
+  tap 1: button class "rchip sel"; html 345e4004
 [2] data-room=4 "Bathroom–°"
-  tap 1: button class "rchip sel"; html e703b8cf
+  tap 1: button class "rchip sel"; html edcd8d6d
 [3] data-room=5 "Office–°"
-  tap 1: button class "rchip sel"; html 177f2f59
+  tap 1: button class "rchip sel"; html 814ce8db
 [4] data-room=6 "Bedroom–°"
-  tap 1: button class "rchip sel"; html 9cec9cbb
+  tap 1: button class "rchip sel"; html f2b0ddf1
 [5] data-room=7 "LaundryWasher offline"
-  tap 1: html efc5a9fc
+  tap 1: html 2f13a8e6
 [6] data-room=8 "Balcony–°"
-  tap 1: button class "rchip sel"; html dc37ec34
+  tap 1: button class "rchip sel"; html 00be5a92
 [7] data-more=weather.demo_forecast_home "–Unavailable"
-  tap 1: more-info weather.demo_forecast_home; html 24efacd9
+  tap 1: more-info weather.demo_forecast_home; html 3f0a1aaf
 [8] data-robot=robot data-vac=all "Vacuum everywhereUnavailable"
-  tap 1: button text "Tap againUnavailable"; button class "pb rc-vb warn"; html 384f9a2f
+  tap 1: button text "Tap againUnavailable"; button class "pb rc-vb warn"; html de77ab35

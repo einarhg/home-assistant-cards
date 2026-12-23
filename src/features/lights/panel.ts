@@ -1,37 +1,48 @@
-// lights-panel-card: every room's lights, as the Lights tab of the Home Map (attribute `framed`) and on a page of
-// its own. A list of the rooms, with the lamps the Home Map counts, and beside it the open room with its lamps and
-// scenes, as the Home Map shows it too. On a narrow screen the open room covers the list.
+// lights-panel-card: every room's lights on a page of their own. A list of the rooms, with the lamps the Home Map counts,
+// and beside it the open room with its lamps and scenes, as the Home Map shows them too. On a narrow screen the open room
+// covers the list.
 //
-//   model.ts     the rooms, their lamps, and what several of them are at together
-//   view.ts      the list and the open room's head as HTML
-//   room.ts      a room's lamps and scenes as HTML
-//   controls.ts  what taps and drags on those do
-//   adjust.ts    the panel for one lamp: brightness, warmth, colour, effect; choices.ts has its buttons
-//   styles.ts    the CSS
-//   panel.ts     this file: the element, what each control of the list does, redrawing
+//   model.ts           the rooms, their lamps, and what several of them are at together
+//   rooms.ts           the rooms' bars as HTML, and rooms-controls.ts what taps and drags on them do
+//   room.ts            the open room as HTML, and controls.ts what taps and drags in it do
+//   adjust.ts          the panel for one lamp: brightness, warmth, colour, effect; choices.ts has its buttons
+//   styles.ts          this page's CSS
+//   panel.ts           this file: the element, which room is open, redrawing
 //
-// Built on SectionCard (clicks on data-a, service calls, toast). Each part (the list, the room) redraws on its own when
-// what it shows changes, and nothing redraws while a slider is dragged.
+// Built on SectionCard (service calls, toast). Each part (the list, the room) redraws on its own when what it shows changes,
+// and nothing redraws while a slider is dragged.
 
-import { bindHold } from '../../ui/hold.ts';
 import { SectionCard } from '../../ui/base-card.ts';
 import { attrOf } from '../../core/ha.ts';
-import type { HassServices, HassStates, ServiceData } from '../../core/ha.ts';
+import type { HassServices, HassStates } from '../../core/ha.ts';
 import { haIcon } from '../../ui/icon.ts';
-import { dragBrightness } from '../../devices/light/brightness.ts';
-import { roomLights } from '../../devices/light/lamps.ts';
-import { brightnessTargets, hasColorTemp, lightMembers, switchLights } from '../../devices/light/lights.ts';
+import { lampState } from '../../devices/light/lamps.ts';
 import { SceneList } from '../../devices/light/scenes.ts';
 import { skyGradient, skyPhase } from '../../ui/sky.ts';
-import { LightControls, toggleLamp, toggleRoom } from './controls.ts';
-import { lampsIn, lightRows, litLights } from './model.ts';
+import { LightControls } from './controls.ts';
+import { lampsIn, lightRows } from './model.ts';
 import type { LightRow } from './model.ts';
-import { roomLightsHtml } from './room.ts';
+import { roomHeadHtml, roomLightsHtml } from './room.ts';
 import type { OpenRoom } from './room.ts';
+import { everyLightHtml, roomBarHtml } from './rooms.ts';
+import { RoomControls } from './rooms-controls.ts';
 import { CSS } from './styles.ts';
-import { everyHtml, listHtml, roomHeadHtml } from './view.ts';
 
 type LightsHass = HassStates & HassServices;
+
+const EVERY = everyLightHtml({ dim: 'Dim to 30%', warm: 'Warm white', bright: 'Bright &amp; cool', alloff: 'All off' });
+
+/** The rooms, a bar each, under how many lamps are on. */
+function listHtml(hass: HassStates, rows: LightRow[], shown: string) {
+  const states = rows.flatMap((row) => row.lamps.map((lamp) => lampState(hass, lamp)));
+  const on = states.filter((lamp) => lamp.on).length;
+  const offline = states.filter((lamp) => lamp.na).length;
+  return [
+    `<div class="ttl"><span>Lights<small>${on ? `${on} on` : offline ? `${offline} offline` : 'All off'}</small></span>`,
+    '<button class="pill" data-rooms="alloff">All off</button></div>',
+    `<div class="rooms">${rows.map((row, i) => roomBarHtml(hass, row, i, row.id === shown)).join('')}</div>`,
+  ].join('');
+}
 
 /** On a dashboard `room` says which room opens first; else the home's main room. */
 export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
@@ -44,12 +55,12 @@ export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
   private open: OpenRoom | undefined;
   private scenes = new SceneList();
   private controls = new LightControls(this, () => this.open, () => this.released());
+  private rooms = new RoomControls(this, {
+    rows: () => this.rows, pick: (row) => this.showRoom(row), adjust: (lamp) => this.controls.adjust(() => lamp), released: () => this.released(),
+  });
   /** On a narrow screen the open room covers the list. */
   private covering = false;
   private phase: ReturnType<typeof skyPhase> | null = null;
-  /** A room's bar in the list is being dragged. */
-  private dragging = false;
-  private dragTimer: ReturnType<typeof setTimeout> | undefined;
 
   protected override get defaults() { return {}; }
 
@@ -59,8 +70,7 @@ export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
     this.phase = null;
     this.open = undefined;
     this.scenes.forget();
-    this.dragging = false;
-    clearTimeout(this.dragTimer);
+    this.rooms.reset();
     this.controls.reset();
     this.rows = lightRows(this.home);
   }
@@ -70,8 +80,7 @@ export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
   }
 
   override stop() {
-    clearTimeout(this.dragTimer);
-    this.dragging = false;
+    this.rooms.reset();
     this.controls.reset();
     this.drawnParts = {};
   }
@@ -84,14 +93,12 @@ export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
     this.refresh();
   }
 
-  /** Opens a room beside the list; `over` also slides it over the list on a narrow screen. */
-  showRoom(id: string, over = false) {
-    const row = this.rows.find((r) => r.id === id);
-    if (!row) return;
+  /** Opens a room beside the list, or over it on a narrow screen. */
+  private showRoom(row: LightRow) {
     this.open = { row, lamps: row.lamps };
     this.scenes.forget();
     this.controls.close();
-    this.cover(over);
+    this.cover(true);
     if (this.latest) this.update(this.latest);
   }
 
@@ -106,44 +113,15 @@ export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
     root.innerHTML = [
       `<style>${CSS}</style><div class="bg"></div><div class="shade"></div>`,
       `<div class="page"><div class="split${this.covering ? ' open' : ''}"><div class="card list" id="s-list"></div><div class="detail">`,
-      `<button class="rb back" data-a="back" aria-label="All rooms">${haIcon('mdi:arrow-left')}</button>`,
-      `<div class="card room" id="s-room"></div><div class="card">${everyHtml}</div></div></div></div>`,
+      `<button class="rb back" data-a="back" aria-label="All rooms">${haIcon('mdi:arrow-left')}</button><div class="card room" id="s-room"></div>`,
+      `<div class="card"><div class="ttl"><span>Every light that is on</span></div><div class="every">${EVERY}</div></div></div></div></div>`,
       '<div class="toast"></div>',
     ].join('');
     this.built = true;
     if (this.wired) return;
     this.wired = true;
     this.controls.bind();
-    // Dragging a room's bar sideways dims it; scrolling up and down stays with the list.
-    bindHold(root, '.rows .lvb', (bar) => this.pick(bar.dataset.i), {
-      ignore: 'button',
-      drag: (bar, ev) => {
-        const { ids } = roomLights(this.latest, this.rows[Number(bar.dataset.i)]?.lamps);
-        if (!brightnessTargets(this.latest, ids).length) return;
-        clearTimeout(this.dragTimer);
-        this.dragging = true;
-        dragBrightness(bar, ev, this, ids, { finish: (v) => this.finishDrag(v) });
-      },
-    });
-  }
-
-  /** A room picked here is also the one the Home Map's other tabs open on. */
-  private pick(index?: string) {
-    const row = this.rows[Number(index)];
-    if (!row) return;
-    this.showRoom(row.id, true);
-    this.dispatchEvent(new CustomEvent('room-picked', { detail: row.id }));
-  }
-
-  private finishDrag(value: number | null) {
-    clearTimeout(this.dragTimer);
-    const release = () => {
-      this.dragging = false;
-      this.released();
-    };
-    if (value == null) release();
-    // Keep the preview until HA has had a chance to report the new value.
-    else this.dragTimer = setTimeout(release, 800);
+    this.rooms.bind();
   }
 
   /** A drag changed the page itself: everything is drawn again. */
@@ -152,60 +130,8 @@ export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
     this.refresh();
   }
 
-  private get lightsOn() { return this.latest ? litLights(this.latest, this.rows, this.home.lit) : []; }
-
-  private allOff() {
-    // the rooms' groups, so they go dark together, and what is on beside them
-    const groups = this.home.lit.flatMap((r) => [r.light, ...r.moreLights]);
-    const covered = new Set(lightMembers(this.latest, groups));
-    const alone = this.lightsOn.filter((id) => !covered.has(id));
-    void this.report(this.call(...switchLights('turn_off', [...groups, ...alone])), 'All lights off');
-    this.released();
-  }
-
-  /** Every light that is on: dimmed, warm white, or bright and cool. */
-  private async setAll(how: 'dim' | 'warm' | 'bright') {
-    const set = (ids: string[], data: ServiceData) => this.call('light', 'turn_on', { entity_id: ids, ...data });
-    const lit = this.lightsOn;
-    const dimmable = brightnessTargets(this.latest, lit);
-    const white = lit.filter((id) => hasColorTemp(this.latest, id));
-    if (how === 'warm') {
-      if (white.length) await this.report(set(white, { color_temp_kelvin: 2700, transition: 2 }), 'Warm white');
-    } else if (dimmable.length && how === 'dim') await this.report(set(dimmable, { brightness_pct: 30, transition: 2 }), 'Dimmed to 30%');
-    else if (dimmable.length && await set(dimmable, { brightness_pct: 100, transition: 1 })) {
-      const cool = dimmable.filter((id) => white.includes(id));
-      if (!cool.length || await set(cool, { color_temp_kelvin: 4e3 })) this.toast('Bright');
-    }
-  }
-
-  override async onAction(d: DOMStringMap) {
-    if (!this.latest) return;
-    const row = this.rows[Number(d.i)];
-    switch (d.a) {
-      case 'pick':
-        this.pick(d.i);
-        break;
-      case 'back':
-        this.cover(false);
-        break;
-      case 'switch':
-        if (row) toggleRoom(this, row);
-        break;
-      case 'lamp': {
-        const lamp = row?.lamps[Number(d.n)];
-        if (lamp) toggleLamp(this, lamp);
-        break;
-      }
-      case 'alloff':
-        this.allOff();
-        break;
-      case 'dim':
-      case 'warm':
-      case 'bright':
-        await this.setAll(d.a);
-        break;
-      default:
-    }
+  override onAction({ a }: DOMStringMap) {
+    if (a === 'back') this.cover(false);
   }
 
   /** Redraws the parts whose data changed: the background, the list, the open room, the panel over them. */
@@ -220,7 +146,7 @@ export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
       const background = root.querySelector<HTMLElement>('.bg');
       if (background) background.style.background = skyGradient(phase);
     }
-    if (this.dragging || this.controls.dragging) return;
+    if (this.rooms.dragging || this.controls.dragging) return;
     const put = (id: string, html: string) => {
       const el = root.getElementById(id);
       if (!el || this.drawnParts[id] === html) return;

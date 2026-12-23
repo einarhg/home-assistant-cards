@@ -19,11 +19,13 @@ import { CleanPart } from './clean-part.ts';
 import { ClimatePart } from './climate-part.ts';
 import { GlowPart } from './glow-part.ts';
 import { HeaderPart } from './header-part.ts';
+import { atLevel, LightsPart } from './lights-part.ts';
 import { MapPart } from './map-part.ts';
 import { MediaPart } from './media-part.ts';
 import { PlanModel } from './model.ts';
 import type { MapHass } from './model.ts';
 import { MusicPart } from './music-part.ts';
+import { OverlayPart } from './overlay-part.ts';
 import { pageHtml } from './page.ts';
 import { PopupPart } from './popup-part.ts';
 import { RobotPart } from './robot-part.ts';
@@ -78,6 +80,8 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   side: SidePart;
   clean: CleanPart;
   climate: ClimatePart;
+  lights: LightsPart;
+  overlay: OverlayPart;
   screens: ScreensPart;
   media: MediaPart;
   /** The room last opened on the map or picked in Lights or Climate. */
@@ -87,6 +91,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   popup: PopupPart;
   private resizer: ResizeObserver | undefined;
   private clockTimer: ReturnType<typeof setInterval> | undefined;
+  private previewing: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     super();
@@ -101,6 +106,8 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.side = new SidePart(this);
     this.clean = new CleanPart(this);
     this.climate = new ClimatePart(this);
+    this.lights = new LightsPart(this);
+    this.overlay = new OverlayPart(this);
     this.screens = new ScreensPart(this);
     this.media = new MediaPart(this);
     this.sheet = new SheetPart(this);
@@ -116,9 +123,9 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.music.reset();
     this.room = undefined;
     this.picked = undefined;
-    this.screens.reset();
     this.media.reset();
     this.climate.reset();
+    this.lights.reset();
     this.pickFloor(this.config.floor);
   }
 
@@ -187,6 +194,9 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
 
   resetData() {
     this.sheet.lights.reset();
+    this.overlay.close({ atOnce: true });
+    clearTimeout(this.previewing);
+    this.glow.live = false;
     this.feed.close();
     this.climate.close();
     this.header.health.close();
@@ -202,7 +212,6 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     }
     this.currentModel = new PlanModel(hass, this.home, this.floor, this.portrait, this.room);
     this.popup.setHass(hass);
-    this.screens.setHass(hass);
     const health = this.shadowRoot.querySelector('home-health-card');
     if (health) health.hass = hass;
     if (!this.built || !this.shadowRoot.getElementById('stage')) this.build();
@@ -219,12 +228,12 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.redraw();
   }
 
-  /** Home, Climate and Chores are one map: its colours, the side panel and what a tap on a room does change. The others replace it. */
+  /** The tabs are one map: its colours, the side panel and what a tap on a room does change. Media replaces it. */
   showTab(tab: Tab) {
+    this.overlay.close();
     if (tab === 'chores') this.clean.start(this.room);
     this.room = undefined;
-    this.classList.toggle('climate', tab === 'climate');
-    this.classList.toggle('chores', tab === 'chores');
+    for (const name of ['lights', 'climate', 'chores']) this.classList.toggle(name, tab === name);
     this.classList.toggle('away', !this.tabs.onMap);
     this.screens.open();
     if (!this.hass) return;
@@ -233,7 +242,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   }
 
   override signature() {
-    return this.model.signature(this.music.speakers()) + this.climate.signature() + this.clean.signature();
+    return this.model.signature(this.music.speakers()) + this.climate.signature() + this.lights.signature() + this.clean.signature();
   }
 
   private build() {
@@ -294,7 +303,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     if (background) background.style.background = skyGradient(skyPhase(attrOf(this.hass, this.home.sun, 'elevation')));
     this.header.drawClock();
     sr.host.classList.toggle('alarmon', warnings(this.hass, this.home).some(({ level }) => level === 3));
-    this.glow.setLamps(this.map.draw(this.model, this.climate.view, this.climate.room ?? this.room));
+    this.drawPlan();
     this.robots.forEach((robot) => robot.move());
     this.floor.rooms.forEach(({ outline }, ri) => {
       const robot = this.robots.some(({ point }) => point && inside(point, outline));
@@ -306,10 +315,35 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.tabs.draw();
     this.side.draw();
     this.climate.draw();
+    this.lights.draw();
     this.clean.draw();
     this.screens.draw();
     this.map.drawWeather(this.model);
     this.sheet.draw();
+    this.overlay.draw();
+  }
+
+  /** The rooms, their names, the lamps and the light on the floor. */
+  private drawPlan() {
+    const { climate, lights } = this;
+    this.glow.setLamps(this.map.draw(this.model, lights.open ? 'brightness' : climate.view, lights.room ?? climate.room ?? this.room));
+  }
+
+  /** Shows some lights at another level on the plan, while a bar is held anywhere. `null`: it was let go. */
+  previewLights(ids: readonly string[] | null, level = 0) {
+    clearTimeout(this.previewing);
+    if (!ids || !this.hass) {
+      // What it showed stays until Home Assistant has had a chance to say the same.
+      this.previewing = setTimeout(() => {
+        this.glow.live = false;
+        this.redraw();
+      }, 800);
+      return;
+    }
+    this.glow.live = true;
+    this.currentModel = new PlanModel(atLevel(this.hass, ids, level), this.home, this.floor, this.portrait, this.room);
+    this.drawPlan();
+    if (this.lights.open) this.lights.drawButtons();
   }
 
   forecast() {

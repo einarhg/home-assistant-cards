@@ -396,7 +396,8 @@
 <div class="bd good" id="bd-smoke" data-kind="smoke" data-more="binary_sensor.demo_smoke_detector_smoke" style="left:56.875%;top:33.229%">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
 <div class="spk paused" id="spk-lounge-speaker" data-act="spk" data-e="media_player.demo_lounge_audio" title="Lounge" style="left:42.813%;top:53.646%">
-<ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Play That Funky Music · Wild Cherry</span></div></div></div></div>
+<ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Play That Funky Music · Wild Cherry</span></div></div></div>
+<div class="overlay" id="overlay"></div></div>
 <div class="side" id="rail">
 <div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.demo_lounge_audio">
@@ -524,16 +525,17 @@
 <button class="x" data-act="wclose" aria-label="Close">
 <ha-icon icon="mdi:close"></ha-icon></button>
 <div class="wbox" id="wbox"></div></div></div>
+<div class="sky" id="sky"></div>
 <div class="toast" id="toast"></div>
 
 ## Buttons
 [0] data-e=scene.demo_entry_natural_light data-light=scene "Natural light"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_natural_light"}; toast "Natural light"; html 07fa0b28
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_natural_light"}; toast "Natural light"; html 1685f872
 [1] data-e=scene.demo_entry_relax data-light=scene "Relax"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_relax"}; toast "Relax"; html d84fb8a3
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_relax"}; toast "Relax"; html d0f537b5
 [2] data-e=lock.demo_front data-act=lock "Lock"
-  tap 1: call lock.lock {"entity_id":"lock.demo_front"}; toast "Locking…"; html 1fa2176e
+  tap 1: call lock.lock {"entity_id":"lock.demo_front"}; toast "Locking…"; html 79246660
 [3] data-e=lock.demo_front data-act=more "More"
-  tap 1: more-info lock.demo_front; html 4f8589f6
+  tap 1: more-info lock.demo_front; html 85934e94
 [4] data-act=cleanroom data-id=14 data-robot=robot "Vacuum this room"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["14"]}; toast "Vacuum heading to entry"; html 5b8110e6
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["14"]}; toast "Vacuum heading to entry"; html fcea0fd4

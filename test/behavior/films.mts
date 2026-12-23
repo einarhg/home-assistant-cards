@@ -94,7 +94,6 @@ export const filmsOnMap: Behavior[] = [
         assert.ok(await popup.evaluate((el) => el.clientHeight < innerHeight && el.clientWidth <= 480));
         await page.keyboard.press('Escape');
         assert.equal(await popup.count(), 0);
-        if (width === 1200) assert.ok(await page.locator('[data-backlight]').isVisible());
       }
       await page.locator('#rc1').click({ timeout: 3000 }); // the films room's name opens the room, like any other
       assert.equal(await popup.count(), 0);

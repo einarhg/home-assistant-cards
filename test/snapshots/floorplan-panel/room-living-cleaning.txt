@@ -405,7 +405,8 @@
 <div class="bd good" id="bd-smoke" data-kind="smoke" data-more="binary_sensor.demo_smoke_detector_smoke" style="left:56.875%;top:33.229%">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
 <div class="spk on" id="spk-lounge-speaker" data-act="spk" data-e="media_player.demo_lounge_audio" title="Lounge" style="left:42.813%;top:53.646%">
-<ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Play That Funky Music · Wild Cherry</span></div></div></div></div>
+<ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Play That Funky Music · Wild Cherry</span></div></div></div>
+<div class="overlay" id="overlay"></div></div>
 <div class="side" id="rail">
 <div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.demo_lounge_audio">
@@ -567,8 +568,9 @@
 <button class="x" data-act="wclose" aria-label="Close">
 <ha-icon icon="mdi:close"></ha-icon></button>
 <div class="wbox" id="wbox"></div></div></div>
+<div class="sky" id="sky"></div>
 <div class="toast" id="toast"></div>
 
 ## Buttons
 [0] data-act=vacreturn data-id=12 data-robot=robot "Send vacuum home"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum going home"; html ad52397c
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum going home"; html b42f002a

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { swipe } from './common.mts';
 import type { Behavior } from './common.mts';
 
 export const floorplanPanel: Behavior[] = [
@@ -89,12 +90,10 @@ export const floorplanPanel: Behavior[] = [
       const calls = () => page.evaluate(() => window.calls.splice(0));
       const room = page.locator('#climate-room');
       assert.equal(await value.textContent(), '23.5° · 33%');
-      assert.ok(await page.locator('#fx1-0').isVisible());
       await page.locator('.head [data-tab=climate]').click();
       assert.equal(await value.textContent(), '23.5°C');
       const warm = await tint();
       assert.ok(warm);
-      assert.equal(await page.locator('#fx1-0').evaluate(el => getComputedStyle(el).pointerEvents), 'none');
       assert.equal(await room.locator('.cr-name').textContent(), 'Living room', 'the main room first');
       await page.evaluate(() => {
         for (let tap = 0; tap < 2; tap++) window.testElement(window.testCard().root, '[data-climate=raise]', HTMLButtonElement).click();
@@ -132,7 +131,6 @@ export const floorplanPanel: Behavior[] = [
       await page.locator('.head [data-tab=home]').click();
       assert.equal(await value.textContent(), '0.0° · 33%');
       assert.equal(await tint(), '');
-      assert.ok(await page.locator('#fx1-0').isVisible());
       assert.ok(await page.locator('.glow').isVisible());
       assert.equal(await room.isVisible(), false);
       assert.deepEqual(await calls(), []);
@@ -218,18 +216,17 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
-    name: 'Lights and Media replace the plan, and the tabs open on the room picked last', scenario: 'now',
+    name: 'the tabs open on the room picked last, and Back leads to Home from any of them', scenario: 'now',
     async check(page) {
       const tab = (name: string) => page.locator(`.head [data-tab=${name}]`).click();
       await page.locator('#rc4').click(); // the bathroom's sheet
       await tab('lights');
       assert.equal(await page.evaluate(() => location.hash), '#lights');
-      assert.ok(!await page.locator('#stage').isVisible());
-      assert.equal(await page.locator('lights-panel-card #s-room .rt b').textContent(), 'Bathroom');
-      assert.equal(await page.locator('.list .ttl small').textContent(), `${await page.locator('#over .fx.on').count()} on`, 'both count the same lamps');
-      await page.locator('lights-panel-card .rows [data-i="5"].lvb').click(); // the office
+      assert.equal(await page.locator('#lights-room .rt b').textContent(), 'Bathroom');
+      await page.locator('#rc5').click(); // the office
+      assert.equal(await page.locator('#lights-room .rt b').textContent(), 'Office');
+      assert.equal(await page.locator('#sheet.open').count(), 0);
       await tab('climate');
-      assert.ok(await page.locator('#stage').isVisible());
       assert.equal(await page.locator('#climate-room .cr-name').textContent(), 'Office');
       await tab('media');
       assert.ok(await page.locator('#screen .deck').isVisible());
@@ -239,6 +236,113 @@ export const floorplanPanel: Behavior[] = [
       assert.equal(await page.locator('#screen > *').count(), 0);
       assert.ok((await page.locator('#plan').boundingBox())!.width > 300);
       assert.deepEqual(await page.evaluate(() => [window.calls, window.events]), [[], []]);
+    },
+  },
+  {
+    name: 'only Lights has the lamps on the plan, and says how bright each room is', scenario: 'now',
+    async check(page) {
+      const lamps = page.locator('#over .fx:visible');
+      for (const tab of ['climate', 'chores', 'home']) {
+        assert.equal(await lamps.count(), 0);
+        await page.locator(`.head [data-tab=${tab}]`).click();
+      }
+      assert.equal(await lamps.count(), 0);
+      await page.locator('.head [data-tab=lights]').click();
+      assert.equal(await lamps.count(), 21);
+      assert.deepEqual(await Promise.all(['#rv0', '#rv3', '#rv7'].map((name) => page.locator(name).textContent())), ['50%', 'Off', '']);
+      assert.equal(await page.locator('#fl-3.dark').count(), 1);
+      assert.equal(await page.locator('#over :is(.bd,.spk):visible').count(), 0);
+      await page.locator('#fx0-0').click();
+      assert.match((await page.evaluate(() => window.calls))[0]!, /^light\.turn_off .*kitchen_ceiling_1/);
+      // A folded phone has no room for them, an unfolded one does.
+      for (const [width, height, shown] of [[390, 844, 0], [884, 752, 21], [752, 884, 21]] as const) {
+        await page.setViewportSize({ width, height });
+        await page.waitForFunction((phone) => window.testCard().card.classList.contains('compact') === phone, !shown, { timeout: 3000 });
+        assert.equal(await lamps.count(), shown, `${width} pixels`);
+      }
+    },
+  },
+  {
+    name: 'All rooms turns the plan into a list that works, and every way back leads to the plan', scenario: 'now',
+    async check(page) {
+      const calls = () => page.evaluate(() => window.calls.splice(0));
+      const bars = page.locator('#overlay .lvb');
+      const button = page.locator('[data-overlay=lights]');
+      const landed = () => page.waitForFunction(() => !window.testCard().root.querySelector('.flying,.leaving'), undefined, { timeout: 3000 });
+      await page.locator('.head [data-tab=lights]').click();
+      await button.click();
+      await landed();
+      assert.equal(await button.getAttribute('aria-expanded'), 'true');
+      assert.equal(await page.locator('#sky > *').count(), 0, 'nothing that flew stays');
+      const places = await page.evaluate(() => Array.from(window.testCard().root.querySelectorAll('#overlay .lvb'), (bar) => {
+        const { x, y } = bar.getBoundingClientRect();
+        return [bar.querySelector('.lvb-n')!.textContent, x, y] as const;
+      }));
+      const at = (name: string) => places.find(([n]) => n === name)!;
+      assert.ok(at('Kitchen')[1] < at('Bedroom')[1] && at('Entry')[2] < at('Kitchen')[2], 'they lie as on the plan');
+      await page.locator('#overlay [title=Table]').click();
+      assert.match((await calls()).join(), /^light\.turn_off .*hue_color_lamp_1/);
+      await bars.filter({ hasText: 'Office' }).click({ position: { x: 300, y: 12 } });
+      assert.equal(await page.locator('#lights-room .rt b').textContent(), 'Office');
+      await page.locator('#overlay [data-rooms=dim]').click();
+      assert.match((await calls()).join(), /"brightness_pct":30/);
+      const ways: [string, () => Promise<unknown>][] = [
+        ['its button', () => button.click()], ['the ✕', () => page.locator('#overlay .x').click()], ['Escape', () => page.keyboard.press('Escape')],
+        ['a tap beside it', () => page.locator('#overlay .tiles').click({ position: { x: 4, y: 0 }, force: true })],
+        ['another tab', () => page.locator('.head [data-tab=climate]').click()],
+      ];
+      for (const [way, leave] of ways) {
+        if (await bars.count() === 0) await button.click();
+        await landed();
+        await leave();
+        await bars.first().waitFor({ state: 'detached', timeout: 3000 });
+        assert.equal(await page.locator('.covered,.landing,#sky > *').count(), 0, way);
+      }
+      assert.deepEqual(await calls(), []);
+    },
+  },
+  {
+    name: 'a finger dims a room on the plan and in the list, and the plan shows it before the lamps do', scenario: 'now',
+    async check(page) {
+      const calls = () => page.evaluate(() => window.calls.splice(0));
+      const kitchen = page.locator('#rv0');
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.locator('.compact.isport').first().waitFor({ timeout: 3000 });
+      await page.locator('.low [data-tab=lights]').click();
+      assert.equal(await kitchen.textContent(), '50%');
+      const wide = (await page.locator('#fl-0').boundingBox())!.width;
+      // 47 of the 234 pixels from dark to full: 20 %
+      await swipe(page, '#fl-0', [.2, .5], [.2 + 47 / wide, .5], async () => {
+        assert.equal(await kitchen.textContent(), '70%');
+        assert.match(await page.locator('#lights-all .mix i').first().getAttribute('style') ?? '', /--h:70%/);
+      });
+      assert.match((await calls()).join(), /^light\.turn_on .*"brightness_pct":70}$/);
+      assert.equal(await page.locator('#lights-room .rt b').textContent(), 'Kitchen');
+      await page.waitForFunction(() => window.testCard().root.querySelector('#rv0')!.textContent === '50%', undefined, { timeout: 3000 }); // these lamps never answer
+      await page.locator('[data-overlay=lights]').click();
+      await page.waitForFunction(() => !window.testCard().root.querySelector('.flying'), undefined, { timeout: 3000 });
+      let shown: string | null = '';
+      await swipe(page, '#overlay [data-i="0"] .lvb-i', [.5, .5], [2.5, .5], async () => { // from its switch on
+        assert.equal(await page.locator('.peek').count(), 1, 'the plan shows through');
+        shown = await kitchen.textContent();
+      });
+      const [dim, ...rest] = await calls();
+      assert.match(dim ?? '', new RegExp(`^light\\.turn_on .*"brightness_pct":${parseInt(shown)}}$`));
+      assert.deepEqual(rest, []);
+      await page.locator('.peek').waitFor({ state: 'detached', timeout: 3000 });
+      await swipe(page, '#fl-0', [.5, .5], [.5, .1]); // up and down is for scrolling
+      assert.deepEqual(await calls(), []);
+    },
+  },
+  {
+    name: 'who asks for less movement gets the list at once', scenario: 'now',
+    async check(page) {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.locator('.head [data-tab=lights]').click();
+      await page.locator('[data-overlay=lights]').click();
+      assert.equal(await page.locator('.flying,#sky > *').count(), 0);
+      assert.equal(await page.locator('#overlay .lvb').count(), 8);
+      await page.emulateMedia({ reducedMotion: null });
     },
   },
   {
@@ -345,7 +449,8 @@ export const floorplanPanel: Behavior[] = [
         card.replaceWith(copy);
       });
       assert.equal(await page.locator('.head [aria-current=page]').textContent(), 'Lights');
-      assert.ok(await page.locator('lights-panel-card .list').isVisible());
+      assert.ok(await page.locator('#lights-room').isVisible());
+      assert.equal(await page.locator('#rv0').textContent(), '50%');
       assert.match(await page.locator('#sum1').textContent() ?? '', /./);
       await page.locator('.head [data-tab=home]').click();
       await page.waitForFunction(() => window.testElement(window.testCard().root, '#plan', HTMLElement).clientWidth > 300, undefined, { timeout: 3000 });
@@ -396,7 +501,9 @@ export const floorplanPanel: Behavior[] = [
       await page.locator('.compact.isport').first().waitFor({ timeout: 3000 });
       for (const room of [0, 6, 1]) {
         await page.locator('#rc' + room).dispatchEvent('click');
-        await page.waitForTimeout(350); // the sheet and the plan have moved
+        // Until the sheet and the plan have moved, however busy the computer is.
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        await page.waitForFunction(() => ['#sheet', '.main'].every((part) => !window.testCard().root.querySelector(part)!.getAnimations().length), undefined, { timeout: 5000 });
         const [name, sheet, head] = await Promise.all(['#rc' + room, '#sheet', '.head'].map((part) => page.locator(part).boundingBox()));
         assert.ok(name!.y > head!.y + head!.height - 1 && name!.y + name!.height < sheet!.y, `${room}: ${JSON.stringify([name, sheet])}`);
         assert.ok(sheet!.height <= 844 * .67);
@@ -406,8 +513,9 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
-    name: 'holding a lamp on the plan opens its panel, with the controls of the Lights tab', scenario: 'now',
+    name: 'holding a lamp on the plan opens its panel, with the controls of the room', scenario: 'now',
     async check(page) {
+      await page.locator('.head [data-tab=lights]').click();
       const lamp = (await page.locator('#fx1-0').boundingBox())!;
       await page.mouse.move(lamp.x + lamp.width / 2, lamp.y + lamp.height / 2);
       await page.mouse.down();
@@ -526,7 +634,7 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
-    name: 'unfolding restores fixtures and portrait scrolls the plan and controls together', scenario: 'now',
+    name: 'unfolding puts the controls beside the plan or below it, and they scroll together', scenario: 'now',
     async check(page) {
       const touch = await page.context().newCDPSession(page);
       const swipe = async (x: number, y: number, step = -20) => {
@@ -551,7 +659,6 @@ export const floorplanPanel: Behavior[] = [
             card.classList.contains('compact') === (width === 360) && card.clientWidth === width;
         }, { stacked, width }, { timeout: 3000 });
         assert.ok(await page.locator('#time').isVisible());
-        assert.equal(await page.locator('#fx1-0').isVisible(), width !== 360);
         const player = (await page.locator('#rc-mu .pl').boundingBox())!;
         const actions = (await page.locator('#rc-act').boundingBox())!;
         assert.equal(player.width, actions.width);

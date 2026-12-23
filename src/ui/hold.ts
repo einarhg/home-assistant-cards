@@ -2,7 +2,8 @@
 // the click belonging to the gesture. A horizontal drag can take over a row.
 interface HoldOptions {
   ignore?: string;
-  drag?(element: HTMLElement, event: PointerEvent): void;
+  /** `x`: where the finger went down, which may be well before the first event of the drag. */
+  drag?(element: HTMLElement, event: PointerEvent, x: number): void;
   delay?: number;
 }
 
@@ -57,7 +58,7 @@ export function bindHold(
     if (Math.max(dx, dy) < 8) return;
     stop();
     consumed = el;
-    if (drag && dx > dy) drag(el, e);
+    if (drag && dx > dy) drag(el, e, x);
   });
   const end = (e: PointerEvent) => {
     if (press?.id === e.pointerId) stop();

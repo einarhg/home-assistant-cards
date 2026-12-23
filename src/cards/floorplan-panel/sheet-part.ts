@@ -20,7 +20,7 @@ const FIRST_SCENES = 3;
 
 export class SheetPart {
   card: HomeMap;
-  /** The room's lamps, here and on the plan. */
+  /** The open room's lamps, here and in Lights, and the panel for one lamp. */
   lights: LightControls;
   private open: OpenRoom | undefined;
   private scenes = new SceneList();
@@ -32,9 +32,9 @@ export class SheetPart {
 
   constructor(card: HomeMap) {
     this.card = card;
-    this.lights = new LightControls(card, () => this.open, () => {
+    this.lights = new LightControls(card, () => card.lights.opened ?? this.open, () => {
       this.last = new WeakMap();
-      card.redraw();
+      card.lights.forget();
     });
   }
 

@@ -341,7 +341,8 @@
 <ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Morning Song · The Examples</span></div></div></div>
 <div class="seg floors" role="group" aria-label="Floor">
 <button class="on" data-floor="ground" aria-pressed="true">Downstairs</button>
-<button class="" data-floor="upper" aria-pressed="false">Upstairs</button></div></div>
+<button class="" data-floor="upper" aria-pressed="false">Upstairs</button></div>
+<div class="overlay" id="overlay"></div></div>
 <div class="side" id="rail">
 <div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.kitchen">
@@ -422,34 +423,35 @@
 <button class="x" data-act="wclose" aria-label="Close">
 <ha-icon icon="mdi:close"></ha-icon></button>
 <div class="wbox" id="wbox"></div></div></div>
+<div class="sky" id="sky"></div>
 <div class="toast" id="toast"></div>
 
 ## Buttons
 [0] data-kind=lock data-more=lock.front ""
-  tap 1: more-info lock.front; html c1ad57b5
+  tap 1: more-info lock.front; html 1a100887
 [1] data-kind=lock data-more=lock.garage_side ""
-  tap 1: more-info lock.garage_side; html c1ad57b5
+  tap 1: more-info lock.garage_side; html 1a100887
 [2] data-kind=appliance data-wash=dishwasher ""
-  tap 1: html b517d218
+  tap 1: html ffd0588e
 [3] data-kind=appliance data-wash=dryer ""
-  tap 1: html b517d218
+  tap 1: html ffd0588e
 [4] data-dock=robot-down data-kind=vacuum ""
-  tap 1: html 50a77526
+  tap 1: html 9de827b0
 [5] data-kind=smoke data-more=binary_sensor.smoke_downstairs ""
-  tap 1: more-info binary_sensor.smoke_downstairs; html c1ad57b5
+  tap 1: more-info binary_sensor.smoke_downstairs; html 1a100887
 [6] data-e=media_player.kitchen data-act=spk "Morning Song · The Examples"
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.kitchen"}; html c1ad57b5
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.kitchen"}; html 1a100887
 [7] data-floor=ground "Downstairs"
-  tap 1: html c1ad57b5
+  tap 1: html 1a100887
 [8] data-floor=upper "Upstairs"
-  tap 1: status ""; button text "Garage"; button class "abtn"; html 462f6455
+  tap 1: status ""; button text "Garage"; button class "abtn"; html 05adb327
 [9] data-more=weather.home "39°Partly cloudyWind 9 mph · 60% humidity"
-  tap 1: more-info weather.home; html c1ad57b5
+  tap 1: more-info weather.home; html 1a100887
 [10] data-robot=robot-down data-vac=all "Dusty everywhereDocked"
-  tap 1: button text "Tap againDocked"; button class "pb rc-vb warn"; html 5f80563d
+  tap 1: button text "Tap againDocked"; button class "pb rc-vb warn"; html 3f26ac2f
 [11] data-robot=robot-up data-vac=home "Send Sweeps homeCleaning · 64%"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.upstairs"}; toast "Vacuum going home"; button text "Send Sweeps homeHeading home… · 64%"; html b10a7010
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.upstairs"}; toast "Vacuum going home"; button text "Send Sweeps homeHeading home… · 64%"; html 4fa37542
 [12] data-action=script.garage_door "Garage"
-  tap 1: button text "Tap again"; button class "abtn arm"; html 055d3da9
+  tap 1: button text "Tap again"; button class "abtn arm"; html 09c3b6d7
 [13] data-action=scene.away "Out"
-  tap 1: call scene.turn_on {"entity_id":"scene.away"}; toast "Everybody out"; html 5af342c5
+  tap 1: call scene.turn_on {"entity_id":"scene.away"}; toast "Everybody out"; html a86aeca3

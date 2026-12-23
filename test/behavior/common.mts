@@ -49,9 +49,9 @@ export function fitsPanel(scenario: string): Behavior {
 type Place = readonly [x: number, y: number];
 /**
  * Drags a finger over an element, from one place in it to another (parts of its size). These are the touches of a phone: a mouse,
- * or an event made in the page, doesn't show that a finger belongs to what it touched first.
+ * or an event made in the page, doesn't show that a finger belongs to what it touched first. `held` runs before it lets go.
  */
-export async function swipe(page: Page, selector: string, from: Place, to: Place) {
+export async function swipe(page: Page, selector: string, from: Place, to: Place, held?: () => Promise<unknown>) {
   const box = (await page.locator(selector).first().boundingBox())!;
   const at = ([x, y]: Place) => ({ x: box.x + box.width * x, y: box.y + box.height * y });
   const [start, end] = [at(from), at(to)];
@@ -60,8 +60,9 @@ export async function swipe(page: Page, selector: string, from: Place, to: Place
     type, touchPoints: part == null ? [] : [{ x: start.x + (end.x - start.x) * part, y: start.y + (end.y - start.y) * part }],
   });
   await client.send('Emulation.setTouchEmulationEnabled', { enabled: true });
-  await touch('touchStart', 0);
-  for (let i = 1; i <= 10; i++) await touch('touchMove', i / 10);
+  // Sent together: on a busy computer a pause between them would be a hold.
+  await Promise.all([touch('touchStart', 0), ...Array.from({ length: 10 }, (_, i) => touch('touchMove', (i + 1) / 10))]);
+  await held?.();
   await touch('touchEnd');
   await client.send('Emulation.setTouchEmulationEnabled', { enabled: false });
   await client.detach();

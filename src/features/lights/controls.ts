@@ -14,17 +14,20 @@ import { asOneLight } from './model.ts';
 import type { LightRow } from './model.ts';
 import type { OpenRoom } from './room.ts';
 
-type Host = Pick<CardHost, 'hass' | 'call' | 'report' | 'toast' | 'shadowRoot'> & EventTarget;
+export type LightHost = Pick<CardHost, 'home' | 'hass' | 'call' | 'report' | 'toast' | 'shadowRoot'> & EventTarget & {
+  /** Shows some lights at another level before they are at it, while a bar is held. `null`: it was let go. */
+  previewLights?(ids: readonly string[] | null, level?: number): void;
+};
 type Lights = Pick<HomeLamp, 'name' | 'lights'>;
 
 /** Anything on turns the room off, else every lamp that answers goes on. */
-export function toggleRoom(card: Host, { name, lamps }: Pick<LightRow, 'name' | 'lamps'>) {
+export function toggleRoom(card: LightHost, { name, lamps }: Pick<LightRow, 'name' | 'lamps'>) {
   const { anyOn, ids } = roomLights(card.hass, lamps);
   if (ids.length) void card.report(card.call(...switchLights(anyOn ? 'turn_off' : 'turn_on', ids)), `${name} lights ${anyOn ? 'off' : 'on'}`);
   else card.toast(`${name} lights are offline`);
 }
 
-export function toggleLamp(card: Host, lamp: Lights) {
+export function toggleLamp(card: LightHost, lamp: Lights) {
   const { on, na } = lampState(card.hass, lamp);
   if (na) card.toast(`${lamp.name} is offline`);
   else void card.call(...switchLights(on ? 'turn_off' : 'turn_on', lampTarget(card.hass, lamp)));
@@ -33,7 +36,7 @@ export function toggleLamp(card: Host, lamp: Lights) {
 export class LightControls {
   /** A bar is held, or was let go so shortly ago that Home Assistant hasn't said the new value yet. */
   dragging = false;
-  private card: Host;
+  private card: LightHost;
   private open: () => OpenRoom | undefined;
   private released: () => void;
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -43,7 +46,7 @@ export class LightControls {
   private drawn = '';
 
   /** `open`: the room that is open. `released`: the bars may be drawn again, from scratch. */
-  constructor(card: Host, open: () => OpenRoom | undefined, released: () => void) {
+  constructor(card: LightHost, open: () => OpenRoom | undefined, released: () => void) {
     this.card = card;
     this.open = open;
     this.released = released;
@@ -158,7 +161,15 @@ export class LightControls {
     const ids = lampTarget(card.hass, lamp);
     clearTimeout(this.timer);
     this.dragging = true;
-    if (light || lv === 'brightness') return dragBrightness(bar, ev, card, ids, { finish: (v) => this.finish(v) });
+    if (light || lv === 'brightness') {
+      return dragBrightness(bar, ev, card, ids, {
+        preview: (v) => card.previewLights?.(ids, v),
+        finish: (v) => {
+          card.previewLights?.(null);
+          this.finish(v);
+        },
+      });
+    }
     ev.preventDefault();
     const unchanged = sameLightTargets(card, ids);
     const num = (name: string, fallback: number) => Number(bar.dataset[name] ?? fallback);

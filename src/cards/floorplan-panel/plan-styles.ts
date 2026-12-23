@@ -14,9 +14,7 @@ export const planCss = [
   `.cinema{display:grid;place-items:center;width:38px;height:max(44px,${k(180)});color:#c6e2ff}
   .cinema ha-icon{display:grid;place-items:center;background:#101930ec;border:1px solid #addaff88;border-radius:50%;width:24px;height:24px;--mdc-icon-size:15px}
   .cinema:hover ha-icon{background:#34516e}
-  .over>[data-backlight]{margin-top:min(-28px,${k(-78)})}
-  :host(.isport) .cinema{height:38px;width:max(44px,${k(180)})}
-  :host(.isport) .over>[data-backlight]{margin:0 0 0 min(-28px,${k(-78)})}`,
+  :host(.isport) .cinema{height:38px;width:max(44px,${k(180)})}`,
   '.floor{fill:rgba(255,255,255,.045);stroke:none;cursor:pointer;transition:fill .5s}',
   '.floor.sel{fill:rgba(140,190,255,.14)}',
   '.rchip.sm .v{display:none}',
@@ -52,7 +50,7 @@ export const planCss = [
   '@keyframes ring{0%{transform:scale(1);opacity:.7}100%{transform:scale(3.4);opacity:0}}',
 ].join('');
 
-/** Radiators, curtains, and the chips, buttons and badges on the plan. */
+/** Radiators, curtains, and the chips and badges on the plan. The lamps' buttons are in lights-styles.ts. */
 export const fixturesCss = [
   // Radiators and curtains
   '.rad{stroke:rgba(200,215,240,.75);stroke-width:7;stroke-dasharray:3 2;transition:stroke 2s}',
@@ -61,7 +59,7 @@ export const fixturesCss = [
   '.heat .radglow{animation:warm 12s ease-in-out infinite}',
   '@keyframes warm{0%,100%{opacity:.42}50%{opacity:.62}}',
   '.curt{stroke:#d9c7ff;stroke-width:7;stroke-linecap:round;stroke-dasharray:3 3;transition:d .8s;opacity:.85}',
-  // Room chips, light buttons and badges on the map
+  // Room chips and badges on the map
   `.rchip{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;gap:2px;padding:4px 7px;border-radius:12px;cursor:pointer;
     background:rgba(13,25,48,.86);border:1px solid #d4ebff48;box-shadow:0 2px 6px #06142633;line-height:1.1;transition:border-color .3s,background .3s}
   .rchip .n{font-size:clamp(12px,${k(18)},16px);font-weight:600;white-space:nowrap;display:flex;align-items:center}
@@ -72,12 +70,6 @@ export const fixturesCss = [
   .rchip.sel{background:var(--map-accent);color:${SKY_INK};box-shadow:0 0 0 3px #0e1a2e66}
   .rchip.sel .v{color:inherit!important;opacity:1}`,
   '@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}',
-  `.fx{width:${k(36)};height:${k(36)};border-radius:50%;display:flex;align-items:center;justify-content:center;
-    cursor:pointer;background:rgba(10,16,36,.55);border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.55);
-    transition:opacity .65s,background .5s,color .5s,box-shadow .5s,border-color .5s}`,
-  `.fx ha-icon{--mdc-icon-size:${k(19)}}`,
-  `.fx.on{background:rgba(var(--lc),.9);color:#1a1208;border-color:rgba(255,255,255,.7);box-shadow:0 0 ${k(18)} rgba(var(--lc),.75)}`,
-  '.fx.na{opacity:.35}',
   `.bd{width:${k(40)};height:${k(40)};border-radius:${k(13)};display:flex;align-items:center;justify-content:center;
     cursor:pointer;background:rgba(10,16,36,.6);border:1px solid rgba(255,255,255,.2);color:#fff;
     transition:background .5s,border-color .5s}`,

@@ -21,6 +21,7 @@ export function wireActions(card: HomeMap) {
   const vacuum = (id?: string) => devicesOf(card.home, 'vacuum').find((v) => v.id === id);
   card.music.wire();
   card.sheet.lights.bind();
+  card.lights.controls.bind();
   root.addEventListener('keydown', ev => {
     if (ev instanceof KeyboardEvent && ev.key === 'Escape' && card.popup.panel) {
       ev.stopPropagation();
@@ -38,7 +39,25 @@ export function wireActions(card: HomeMap) {
     if (item) card.sheet.lights.adjust(() => item.lamp);
   });
 
+  const tapRoom = (index: number) => {
+    const room = card.floor.rooms[index];
+    if (!room) return;
+    if (card.lights.open) card.lights.pick(room.id);
+    else if (card.climate.open) card.climate.pick(index);
+    else if (card.model.isLaundry(room)) card.popup.open(card.model.appliances(room));
+    else if (card.clean.open) card.clean.toggle(index);
+    else card.showRoom(card.room === room ? undefined : room.id);
+  };
+  bindHold(root, '[data-room]', (el) => tapRoom(Number(el.dataset.room)), {
+    drag: (el, ev, x) => { if (card.lights.open) card.lights.drag(Number(el.dataset.room), ev, x); },
+  });
+
+  const overlays: Record<string, () => unknown> = {
+    close: () => card.overlay.close(),
+    lights: () => card.overlay.toggle(card.lights.overlay),
+  };
   const actions: Record<string, (el: Control, value: string) => unknown> = {
+    overlay: (_el, name) => overlays[name]?.(),
     tab: (_el, tab) => card.tabs.open(tab as Tab),
     cl: (el, value) => card.clean.action(el, value),
     shortcut(_el, key) {
@@ -91,14 +110,7 @@ export function wireActions(card: HomeMap) {
       const open = coverPosition(card.hass, cover.entity) > 50;
       void card.report(card.call('cover', open ? 'close_cover' : 'open_cover', { entity_id: cover.entity }), open ? 'Closing curtain' : 'Opening curtain');
     },
-    room(_el, index) {
-      const room = card.floor.rooms[Number(index)];
-      if (!room) return;
-      if (card.climate.open) card.climate.pick(Number(index));
-      else if (card.model.isLaundry(room)) card.popup.open(card.model.appliances(room));
-      else if (card.clean.open) card.clean.toggle(Number(index));
-      else card.showRoom(card.room === room ? undefined : room.id);
-    },
+    room: (_el, index) => tapRoom(Number(index)),
     wash(_el, id) {
       const machine = appliance(id);
       if (machine) card.popup.open([machine]);
@@ -114,6 +126,7 @@ export function wireActions(card: HomeMap) {
   root.addEventListener('click', (ev) => {
     if (!(ev.target instanceof Element)) return;
     if (ev.target.id === 'wpop') return card.popup.close();
+    if (ev.target.matches('.overlay,.tiles')) return card.overlay.close();
     const el = ev.target.closest(selector);
     if (!el && card.room && ev.target.closest('#stage')) {
       card.showRoom(undefined);

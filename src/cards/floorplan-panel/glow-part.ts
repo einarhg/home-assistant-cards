@@ -26,6 +26,8 @@ export class GlowPart {
   front: number;
   canvas: HTMLCanvasElement | null;
   queued: boolean;
+  /** A lamp is being dimmed: its light follows at once, instead of fading. */
+  live = false;
 
   constructor(card: HomeMap) {
     this.card = card;
@@ -115,6 +117,7 @@ export class GlowPart {
       img.data,
     );
     ctx.putImageData(img, 0, 0);
+    sr.getElementById('plan')?.classList.toggle('live', this.live);
     this.front = this.front ? 0 : 1;
     const back = sr.getElementById(`lm${this.front}`);
     if (!back) return;

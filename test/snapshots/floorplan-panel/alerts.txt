@@ -396,7 +396,8 @@
 <div class="bd bad" id="bd-smoke" data-kind="smoke" data-more="binary_sensor.demo_smoke_detector_smoke" style="left:56.875%;top:33.229%">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
 <div class="spk" id="spk-lounge-speaker" data-act="spk" data-e="media_player.demo_lounge_audio" title="Lounge" style="left:42.813%;top:53.646%">
-<ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" style="display: none;"></span></div></div></div></div>
+<ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" style="display: none;"></span></div></div></div>
+<div class="overlay" id="overlay"></div></div>
 <div class="side" id="rail">
 <div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.demo_lounge_audio">
@@ -497,18 +498,19 @@
 <button class="x" data-act="wclose" aria-label="Close">
 <ha-icon icon="mdi:close"></ha-icon></button>
 <div class="wbox" id="wbox"></div></div></div>
+<div class="sky" id="sky"></div>
 <div class="toast" id="toast"></div>
 
 ## Buttons
 [0] data-alert= "7"
-  tap 1: html 20480fc9
+  tap 1: html a1dd0b9b
 [1] data-dock=robot data-kind=vacuum "Needs help"
-  tap 1: html eb40854d
+  tap 1: html 1e10d003
 [2] data-pl=info "Music · LoungeNothing playingPick a playlist, station or album"
-  tap 1: more-info media_player.demo_lounge_audio; html 175f3cc5
+  tap 1: more-info media_player.demo_lounge_audio; html 0028590b
 [3] data-pl=lib "Choose music"
-  tap 1: html 73b0f74d
+  tap 1: html 5c253e83
 [4] data-more=weather.demo_forecast_home "6°Unusual weatherWind 6 m/s N · 83% humidity"
-  tap 1: more-info weather.demo_forecast_home; html 175f3cc5
+  tap 1: more-info weather.demo_forecast_home; html 0028590b
 [5] data-robot=robot data-vac=all "Vacuum everywhereError · 100%"
-  tap 1: button text "Tap againError · 100%"; button class "pb rc-vb warn"; html 55a96d15
+  tap 1: button text "Tap againError · 100%"; button class "pb rc-vb warn"; html dfcca9b3

@@ -375,19 +375,16 @@ const VACUUM_PARTS = {
   [`sensor.${V}cleaning_time`]: s('760', { unit_of_measurement: 'seconds' }),
   [`sensor.${V}filter_life_level`]: s('72', { unit_of_measurement: '%' }),
 };
-// Long presses on the map: washer (laundry emptied), speaker (the Media tab), a light (its colour and brightness);
-// and a tap on a light on the map (turns it on or off).
+// Long presses on the map: washer (laundry emptied), speaker (the Media tab).
 const MAP_HOLDS: NonNullable<Fixture['actions']> = [
   { sel: '#bd-washer', how: 'hold' },
   { sel: '#spk-lounge-speaker', how: 'hold' },
-  { sel: '#fx1-0', how: 'hold' },
-  { sel: '#fx1-0', how: 'click' },
 ];
 
 export default {
   tag: 'floorplan-panel-card',
   controls:
-    '[data-act],[data-fx],[data-room],[data-more],[data-wash],[data-cover],[data-mu],[data-vac],[data-dock],[data-action],[data-alert],[data-pl],[data-cl],.head [data-tab],input',
+    '[data-act],[data-room],[data-more],[data-wash],[data-cover],[data-mu],[data-vac],[data-dock],[data-action],[data-alert],[data-pl],[data-cl],.head [data-tab],input',
   actions: MAP_HOLDS,
   dom: true,
   time: '2026-12-17T04:15:00Z',
@@ -605,11 +602,30 @@ export default {
     },
     {
       name: 'lights',
-      about: 'The Lights tab: lights-panel-card in place of the plan (its own snapshots show what is in it).',
+      about: 'The Lights tab: only light on the plan, with how bright each room is, and the living room beside it.',
       states: base,
       hass: hass(NOW),
       prep: [{ click: '.head [data-tab="lights"]' }],
-      controls: '.head [data-tab]',
+      controls: '[data-fx],.rchip,#lights-all button,#lights-room button',
+      actions: [{ sel: '#fx1-0', how: 'hold' }, { sel: '#lights-room [data-light=bar]', how: 'slide' }],
+    },
+    {
+      name: 'lights-rooms',
+      about: 'Every room’s lights over the plan, the kitchen picked.',
+      states: base,
+      hass: hass(NOW),
+      prep: [{ click: '.head [data-tab="lights"]' }, { click: '[data-overlay=lights]' }, { wait: 700 }, { click: '#overlay [data-i="0"].lvb' }],
+      controls: '#overlay button,#lights-all button',
+      actions: [{ sel: '#overlay [data-i="0"].lvb', how: 'slide' }],
+    },
+    {
+      name: 'phone-lights',
+      about: 'Phone (portrait) with Lights: the plan has the light, and no buttons for the lamps.',
+      viewport: 'phone',
+      states: base,
+      hass: hass(NOW),
+      prep: [{ click: '.low [data-tab="lights"]' }],
+      controls: '.low [data-tab]',
       actions: [],
     },
     {

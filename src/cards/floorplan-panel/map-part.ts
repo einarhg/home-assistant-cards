@@ -8,7 +8,7 @@ import { ShowerSteam, WINDOW, humidityCompared } from '../../features/floorplan/
 import { drawBadges } from './badges.ts';
 import type { MapRoom } from '../../home/home.ts';
 import type { ActiveLamp } from './glow-part.ts';
-import { roomLabel } from './labels.ts';
+import { brightness, roomLabel } from './labels.ts';
 import type { PlanView } from './labels.ts';
 import type { MapHass, PlanModel } from './model.ts';
 import { planHtml } from './plan-view.ts';
@@ -84,23 +84,27 @@ export class MapPart {
       }
     });
 
-    const sensors = view !== 'light';
+    const sensors = view === 'temperature' || view === 'humidity';
+    const lights = view === 'brightness';
     sr.getElementById('plan')?.classList.toggle('sensors', sensors);
     floor.rooms.forEach((r, ri) => {
       const { text, color } = roomLabel(model, r, view);
-      const occ = !sensors && model.isOccupied(r);
+      const occ = view === 'light' && model.isOccupied(r);
+      const level = lights ? brightness(model, r) : undefined;
       const { heating } = model.thermostat(r);
       const floor = sr.getElementById(`fl-${ri}`);
       if (floor) {
         floor.style.setProperty('--reading', sensors ? color : '');
         floor.classList.toggle('occ', occ);
         floor.classList.toggle('sel', selected === r);
+        floor.classList.toggle('dark', level === 0);
       }
       const chip = sr.getElementById(`rc${ri}`);
       if (chip) {
         chip.classList.toggle('sm', !text);
         chip.classList.toggle('occ', occ);
         chip.classList.toggle('sel', selected === r);
+        chip.classList.toggle('quiet', lights && level == null);
       }
       const rad = sr.getElementById(`rd${ri}`);
       if (rad) rad.classList.toggle('heat', heating);

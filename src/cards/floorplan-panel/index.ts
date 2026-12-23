@@ -1,6 +1,6 @@
 // floorplan-panel-card: the Home Map. The floor plan with lights, radiators, doors, curtains, robots, sunlight and motion,
-// the room sheet; above it the top bar with the tabs, beside it the side panel (music, weather, vacuums, buttons). In
-// Climate the same plan shows how warm the rooms are, in Chores it picks rooms for the vacuum.
+// the room sheet; above it the top bar with the tabs, beside it the side panel (music, weather, vacuums, buttons). In Lights
+// the same plan shows only light, in Climate how warm the rooms are, and in Chores it picks rooms for the vacuum.
 //
 //   card.ts              the card: floor, hass, when to redraw, fitting the plan, what the parts share
 //                        (extends the shared BaseCard); each part keeps its own state, taps and drawing:
@@ -10,15 +10,18 @@
 //   header-part.ts         the top bar: clock, summary, warnings
 //   tabs-part.ts           the top bar's tabs
 //   side-part.ts           the side panel on Home
+//   lights-part.ts         Lights: how bright the rooms are, the room picked, and all of them over the plan
 //   climate-part.ts        Climate: how warm the rooms are, and the room picked
 //   clean-part.ts          Chores: picking rooms, the vacuum and the appliances
-//   screens-part.ts        Lights in place of the plan
+//   screens-part.ts        Media in place of the plan
 //   media-part.ts          the Media tab: the player with the music library, and films
+//   overlay-part.ts        what can lie over the plan, one thing at a time
 //   sheet-part.ts          the room sheet and its buttons
 //   music-part.ts          which speaker it controls, and the player's taps
 //   popup-part.ts          appliances, Climate, films and vacuum popups
 //   plan-view.ts         the plan as HTML: the drawing, names, light buttons
 //   labels.ts            what a room's name says, and its colour
+//   room-tiles.ts        a tile for each room over the plan, and how what is on the plan flies there and back
 //   badges.ts            the devices on the plan
 //   rail.ts              the side panel's own cards as HTML (weather, vacuum buttons, the home's buttons)
 //   sheet.ts             the room sheet as HTML

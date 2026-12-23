@@ -28,7 +28,8 @@ On every card, right-click a control that has a long press to run the same actio
 
 The tabs are in the top bar, or along the bottom edge on phones: Home, Lights, Climate, Media and Chores. A tab shows
 when the home has something for it. Tap **Home** to clear the selection. The open tab is in the address (`#lights`),
-so Back returns to Home. Home, Climate and Chores are the plan. Lights and Climate open on the room picked last.
+so Back returns to Home. All but Media are the plan, at the same place and size: what it shows changes, and what a tap on a
+room does. Lights and Climate open on the room picked last.
 
 ### Home
 
@@ -57,13 +58,24 @@ films, and so does the films room's sheet.
 
 ### A room's lights
 
-They are the same on Home and in Lights. **All lights** dims what is on in the room, or everything when nothing is. Each
+They are the same in the room's sheet on Home and in Lights. **All lights** dims what is on in the room, or everything when nothing is. Each
 lamp has its own bar, and its icon switches it. The button at the end sets warmth, colour and effects, and so does
-holding the lamp on the plan. The scenes start with the room's `favourite_scenes`, then come the ones used last. They keep
+holding the lamp on the plan of Lights. The scenes start with the room's `favourite_scenes`, then come the ones used last. They keep
 their places until the room is opened again.
 
 Lights of the room's `light` group that are no lamp on the plan are at the end. Numbered ones, like "Spot 1" and
 "Spot 2", are one lamp there, unless `home.separate_lights` has their name.
+
+### Lights
+
+The plan shows only light, with a button for each lamp: tap one to switch it, hold it for its colour. The rooms' names say how
+bright they are, and rooms without light are darker. Tap a room to open [its lights](#a-rooms-lights) beside the plan. Drag
+sideways across a room to dim it: the light on the plan follows. A folded phone has no room for the lamps' buttons.
+
+**All rooms** turns the plan into a list. The names, levels and lamps fly from their rooms into a bar for each, left and right
+as on the plan. Drag a bar to dim its room, and everything else steps aside so you see the light change. Its icon switches the
+room, the small buttons switch one lamp, and holding one sets its colour. **Dim**, **Warm** and **Bright** are for every light
+that is on. The same button, ✕, Escape or a tap beside the list goes back to the plan. **All off** is always in the panel.
 
 ### Climate
 
@@ -71,12 +83,9 @@ The rooms take the colour of their temperature, or of their humidity. A room wit
 **Unknown** means that a reading is missing. Tap a room to open it beside the plan: what it is now, its target with
 − and +, its last 24 hours, and the modes of its thermostat. Its name opens the thermostat's details.
 
-### Lights and Media
+### Media
 
-- **Lights** is `lights-panel-card`. Tap a room to open [its lights](#a-rooms-lights) beside the list, drag its bar
-  sideways to dim it, tap its icon to switch it. The small buttons switch one lamp each. It counts the same lamps as the
-  plan.
-- **Media** has the music card and the menu for films, which shows the film and its controls while one is on. The music
+It has the music card and the menu for films, which shows the film and its controls while one is on. The music
   card is the player, and with a music library a button for each speaker to move the music there, and the library.
   **Recent** lists playlists and albums: played last, then added last. Tap a cover to play it, its name to see the
   songs. Radio shows once the library has stations. On narrow screens the library is one row to swipe, and on a phone
@@ -101,8 +110,8 @@ new reading arrives. Any other robot says at its dock that it cleans, goes home 
 
 - On compact phones, tap a room to set its lights. The plan moves so that the room stays in view above its controls. The
   home's buttons are right under the plan.
-- Unfolded screens (600–939 CSS pixels wide, at least 560 high, at most 1.5 times as tall as wide) keep the lamp buttons
-  on the plan. Landscape puts the controls beside it from 750 pixels. Portrait keeps the header visible while the plan
+- Unfolded screens (600–939 CSS pixels wide, at least 560 high, at most 1.5 times as tall as wide) have the lamps' buttons
+  in Lights. Landscape puts the controls beside it from 750 pixels. Portrait keeps the header visible while the plan
   and the controls scroll together.
 - Tall screens turn the plan. Short and nearly square screens keep it lying down.
 

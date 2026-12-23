@@ -1,5 +1,5 @@
-// A room's lights as HTML, the same wherever a room is open: a bar for all of them, one for each lamp, and its scenes. Taps
-// are data-light attributes with the number of the lamp, or "all" (controls.ts).
+// A room's lights as HTML, the same wherever a room is open: its name with a switch, a bar for all of them, one for each lamp,
+// and its scenes. Taps are data-light attributes with the number of the lamp, or "all" (controls.ts).
 
 import type { HassStates } from '../../core/ha.ts';
 import { esc } from '../../core/text.ts';
@@ -72,6 +72,31 @@ function scenesHtml(scenes: readonly RoomScene[], first = scenes.length) {
     ? `<details><summary class="pill" aria-label="More scenes">+${more.length}</summary><div class="scn">${buttons(more)}</div></details>` : '';
   return `<div class="scn" role="group" aria-label="Scenes">${buttons(shown)}${rest}</div>`;
 }
+
+/** The open room's name, what its lamps are at, and its switch. */
+export function roomHeadHtml(hass: HassStates | undefined, { name, icon, lamps: all }: LightRow) {
+  const lamps = lampsShown(hass, all);
+  const { lit, level, rgb } = together(lamps.map((lamp) => lampState(hass, lamp)));
+  const count = lit ? `${lit} of ${lamps.length} on · ${level}%` : `${lamps.length} light${lamps.length === 1 ? '' : 's'} · off`;
+  return [
+    `<div class="rh"${rgb ? ` style="--g:rgb(${rgb.join(',')})"` : ''}><div class="ri${lit ? ' on' : ''}">${haIcon(icon || 'mdi:home')}</div>`,
+    `<div class="rt"><b>${esc(name)}</b><span>${count}</span></div>`,
+    `<button class="pw${lit ? ' on' : ''}" ${attrs('switch', 'all', `Toggle ${esc(name)} lights`)}>${haIcon('mdi:power')}</button></div>`,
+  ].join('');
+}
+
+/** Its switch looks like the one in the panel for a lamp (adjustCss). */
+export const roomHeadCss = `
+  .rh{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .ri{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);
+    --mdc-icon-size:24px;transition:background .4s}
+  .ri ha-icon{opacity:.7}
+  .ri.on{background:color-mix(in srgb,var(--g) 28%,transparent);color:var(--g)}
+  .ri.on ha-icon{opacity:1}
+  .rt{flex:1;min-width:0}
+  .rt b{display:block;font-size:20px;font-weight:600}
+  .rt span{font-size:14px;opacity:.7}
+`;
 
 export const roomLightsHtml = (hass: HassStates | undefined, { row, lamps }: OpenRoom, scenes: readonly RoomScene[], first?: number) =>
   `<div class="lamps">${wholeRow(hass, row)}${lamps.map((lamp, n) => lampRow(hass, lamp, n)).join('')}</div>${scenesHtml(scenes, first)}`;

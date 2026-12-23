@@ -49,7 +49,7 @@ A device kind with little to know is one file, such as `devices/cover.ts`.
 | `*-part.ts` (Home Map) | One part of the screen, with its own state, taps and drawing | Change another part's state. It asks that part, through `card` |
 
 Cards extend `SectionCard` (parts that redraw on their own: Overview, Lights) or `BaseCard` (one signature, one
-drawing), both in `src/ui/base-card.ts`. A card that other cards show too, such as Lights on the Home Map, lives in its
+drawing), both in `src/ui/base-card.ts`. A card that other cards show too, such as Movie night on the Home Map, lives in its
 feature, and its folder in `cards/` only registers it. The Fancy cards are small: one file each. In the Home Map, start
 at `model.ts` for what the map shows and when it redraws, and at `actions.ts` for where a tap goes.
 
@@ -91,6 +91,7 @@ What goes wrong most often:
 | Read, show and set a thermostat | `readThermostat`, `features/climate/dial.ts`, `ThermostatTargets` |
 | Count or switch a room's lamps | `lampState`, `roomLights` in `devices/light/lamps.ts` |
 | Show a room's lights and scenes, and make them work | `features/lights/room.ts`, `LightControls`, `SceneList` |
+| Show every room's light as a bar, and make it work | `features/lights/rooms.ts`, `RoomControls` |
 | Know what needs attention in the home | `HealthWatch` in `features/health/watch.ts` |
 | Load history or a forecast | `HistoryRequest`, `ForecastFeed`, and `SensorDay` for a day of the rooms' sensors |
 | Draw a sensor's day, or a room's climate | `features/climate/chart.ts`, `features/climate/room.ts` |
@@ -99,6 +100,8 @@ What goes wrong most often:
 | Show a picture from Home Assistant | `pictureUrl` in `core/ha.ts` |
 | Let code outside a card use the card | `Pick<CardHost, …>` in `ui/host.ts` |
 | Close a panel over a page | `ui/close.ts` |
+| Move something from one place on the screen to another | `ui/fly.ts` |
+| Lay something over the Home Map's plan | an `Overlay` for `overlay-part.ts`, and `RoomTiles` when it has a tile for each room |
 | Style a page, card, toast or button | `ui/styles.ts`, `ui/panel.ts`, `ui/colors.ts` |
 
 ## How to add something

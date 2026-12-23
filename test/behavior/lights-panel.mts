@@ -8,14 +8,14 @@ export const lightsPanel: Behavior[] = [
     async check(page) {
       const room = page.locator('#s-room .rt b');
       assert.equal(await room.textContent(), 'Living room');
-      await page.locator('.rows [data-i="0"].lvb').click();
+      await page.locator('.rooms [data-i="0"].lvb').click();
       assert.equal(await room.textContent(), 'Kitchen');
       await page.evaluate(() => {
         const { card } = window.testCard();
         card.hass = { ...card.hass, states: {} };
       });
       assert.equal(await room.textContent(), 'Kitchen');
-      assert.equal(await page.locator('.rows .sel').getAttribute('data-i'), '0');
+      assert.equal(await page.locator('.rooms .sel').getAttribute('data-i'), '0');
       await page.setViewportSize({ width: 390, height: 844 });
       await page.locator('#s-list').waitFor({ state: 'hidden', timeout: 3000 });
       await page.locator('[data-a=back]').click();
@@ -28,7 +28,7 @@ export const lightsPanel: Behavior[] = [
     name: 'a row switches its room and lamps, and dims only the lamps that can', scenario: 'now',
     async check(page) {
       const calls = () => page.evaluate(() => window.calls.splice(0));
-      await page.locator('[data-a=lamp][title=Mirror]').click();
+      await page.locator('[data-rooms=lamp][title=Mirror]').click();
       await page.evaluate(() => {
         const { card } = window.testCard();
         const h = card.hass;
@@ -37,7 +37,7 @@ export const lightsPanel: Behavior[] = [
         card.hass = { ...h, states: { ...h.states, ...Object.fromEntries(ids.map((id) => [id, on(id)])) } };
       });
       assert.deepEqual(await calls(), ['light.turn_on {"entity_id":["light.demo_hue_smart_plug_1"]}']);
-      const bar = page.locator('.rows [data-i="4"].lvb');
+      const bar = page.locator('.rooms [data-i="4"].lvb');
       const box = (await bar.boundingBox())!;
       await page.mouse.move(box.x + box.width * .6, box.y + 8);
       // Sent together: on a busy computer a pause between them would be a hold, which opens the room.
@@ -49,7 +49,7 @@ export const lightsPanel: Behavior[] = [
       assert.doesNotMatch(dim!, /smart_plug/);
       assert.deepEqual(rest, []);
       await page.waitForTimeout(900); // the bar keeps the new level until HA has had time to report it
-      await bar.locator('[data-a=switch]').click();
+      await bar.locator('[data-rooms=switch]').click();
       const [off] = await calls();
       assert.match(off!, /turn_off.*smart_plug_1/);
     },
@@ -57,7 +57,7 @@ export const lightsPanel: Behavior[] = [
   {
     name: 'a finger dims a room in the list like a mouse does, and opens nothing', scenario: 'now',
     async check(page) {
-      await swipe(page, '.rows [data-i="0"].lvb', [.45, .3], [.7, .3]);
+      await swipe(page, '.rooms [data-i="0"].lvb', [.45, .3], [.7, .3]);
       const [dim, ...rest] = await page.evaluate(() => window.calls);
       assert.match(dim ?? 'nothing sent', /light\.turn_on .*"brightness_pct":(?:69|70|71)/);
       assert.deepEqual(rest, []);
@@ -90,7 +90,7 @@ export const lightsPanel: Behavior[] = [
       const text = (selector: string) => page.locator(selector).textContent();
       const level = await text('.lamps .all .lvb-v');
       assert.match(level ?? '', /^\d+%$/);
-      assert.equal(await text('.rows .sel .lvb-v'), level);
+      assert.equal(await text('.rooms .sel .lvb-v'), level);
       assert.ok((await text('.room .rt span'))?.endsWith(`· ${level}`));
       const panel = page.locator('.adjust');
       for (const close of [() => page.keyboard.press('Escape'), () => page.mouse.click(5, 5), () => panel.locator('.x').click()]) {

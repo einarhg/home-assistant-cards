@@ -88,13 +88,8 @@ function overlayHtml(model: PlanModel) {
   const cinema = screen && [
     `<button class="cinema" data-shortcut="movie" title="${menu}" aria-label="${menu}" ${place(...screen)}>`, haIcon('mdi:movie-open-outline'), '</button>',
   ].join('');
-  const buttons = model.lamps().map(({ key, lamp }) => {
-    const behind = screen && lamp.x === screen[0] && lamp.y === screen[1] ? ' data-backlight' : '';
-    return [
-      `<div class="fx" id="fx${key}" data-fx="${key}"${behind} ${place(lamp.x, lamp.y)} title="${esc(lamp.name)}">`,
-      haIcon(lamp.icon || 'mdi:lightbulb'), '</div>',
-    ].join('');
-  });
+  const buttons = model.lamps().map(({ key, lamp }) =>
+    `<div class="fx" id="fx${key}" data-fx="${key}" ${place(lamp.x, lamp.y)} title="${esc(lamp.name)}">${haIcon(lamp.icon || 'mdi:lightbulb')}</div>`);
   return labels.join('') + (cinema ?? '') + buttons.join('') + badgesHtml(model);
 }
 

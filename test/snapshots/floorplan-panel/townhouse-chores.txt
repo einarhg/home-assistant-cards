@@ -341,7 +341,8 @@
 <ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Morning Song · The Examples</span></div></div></div>
 <div class="seg floors" role="group" aria-label="Floor">
 <button class="on" data-floor="ground" aria-pressed="true">Downstairs</button>
-<button class="" data-floor="upper" aria-pressed="false">Upstairs</button></div></div>
+<button class="" data-floor="upper" aria-pressed="false">Upstairs</button></div>
+<div class="overlay" id="overlay"></div></div>
 <div class="side" id="rail">
 <div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.kitchen">
@@ -457,12 +458,13 @@
 <button class="x" data-act="wclose" aria-label="Close">
 <ha-icon icon="mdi:close"></ha-icon></button>
 <div class="wbox" id="wbox"></div></div></div>
+<div class="sky" id="sky"></div>
 <div class="toast" id="toast"></div>
 
 ## Buttons
 [0] data-e=robot-down data-cl=robot "Dusty"
-  tap 1: html 50a77526
+  tap 1: html 9de827b0
 [1] data-e=robot-up data-cl=robot "Sweeps"
-  tap 1: button class "on"; html d9526dd1
+  tap 1: button class "on"; html e96f4c2f
 [2] data-cl=go "Clean kitchen"
-  tap 1: call vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}; html 24c3fe87
+  tap 1: call vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}; html f304d921
