@@ -123,6 +123,10 @@ travel when there is none. The dotted trail breaks at walls, stops at the dock, 
 job, **Last seen** marks a position that hasn't changed for at least 30 seconds, and the room's highlight clears until a
 new reading arrives. Any other robot says at its dock that it cleans, goes home or needs help.
 
+A robot that says which rooms its map has is compared with the settings. When they no longer fit, a warning leads to the
+page `/home-cards`, which says what to match again. A room that its map doesn't have can't be picked. With
+[`map_id`](floor-plan.md#a-robot-that-says-where-it-is) in the settings, another map is noticed too.
+
 ### Phones, folding screens and tablets
 
 - Where the side panel is below the plan, the plan is pinned and the panel slides over it, with the home's buttons first.

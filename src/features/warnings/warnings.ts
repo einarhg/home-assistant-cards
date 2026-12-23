@@ -5,7 +5,7 @@ import type { HassStates } from '../../core/ha.ts';
 import { isWaiting, wordsOf } from '../../devices/appliance/index.ts';
 import { climateProblem } from '../../devices/climate/problems.ts';
 import { detectorsOf } from '../../devices/detector.ts';
-import { readVacuum } from '../../devices/vacuum/index.ts';
+import { mapChange, readVacuum } from '../../devices/vacuum/index.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { Home, Room } from '../../home/home.ts';
 import { outsideReading } from '../../home/rooms.ts';
@@ -16,10 +16,11 @@ export interface Warning {
   text: string;
   /** Of a danger. */
   icon?: string;
-  /** What a tap opens: an entity's details, a room, or an appliance. */
+  /** What a tap opens: an entity's details, a room, an appliance, or the page of the settings, which says more. */
   entity?: string;
   room?: string;
   appliance?: string;
+  settings?: true;
 }
 
 function climateWarning(hass: HassStates | undefined, room: Room, now: number): Warning | undefined {
@@ -39,6 +40,7 @@ export function warnings(hass: HassStates | undefined, home: Home, now = Date.no
   const on = ({ entity }: { entity: string }) => stateOf(hass, entity) === 'on';
   const offline = ({ entity }: { entity: string }) => !['on', 'off'].includes(stateOf(hass, entity));
   const { outside } = home;
+  const robotName = ({ name }: { name: string }) => (vacuums.length > 1 ? name : 'Vacuum');
   const found: (Warning | false | '' | undefined)[] = [
     ...detectors.filter(({ says }) => says === 'danger').map(({ detector: { entity }, text, icon }): Warning => ({ level: 3, text, entity, icon })),
     // A door between rooms may stay open.
@@ -50,7 +52,10 @@ export function warnings(hass: HassStates | undefined, home: Home, now = Date.no
       && { level: 2, text: `${outside.name} temperature not reporting`, entity: outside.temperature },
     ...home.rooms.map((room) => climateWarning(hass, room, now)),
     ...vacuums.filter((vacuum) => readVacuum(hass, vacuum).error)
-      .map(({ entity, name }): Warning => ({ level: 2, text: `${vacuums.length > 1 ? name : 'Vacuum'} needs help`, entity })),
+      .map((vacuum): Warning => ({ level: 2, text: `${robotName(vacuum)} needs help`, entity: vacuum.entity })),
+    // It cleans, but maybe another room than the one that was tapped.
+    ...vacuums.filter((vacuum) => mapChange(hass, vacuum))
+      .map((vacuum): Warning => ({ level: 1, text: `${robotName(vacuum)}’s map has changed`, settings: true })),
     ...devicesOf(home, 'appliance').filter((appliance) => isWaiting(hass, appliance))
       .map((appliance): Warning => ({ level: 1, text: wordsOf(appliance).waiting, appliance: appliance.id })),
   ];

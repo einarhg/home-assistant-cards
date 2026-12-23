@@ -23,6 +23,17 @@ export const readVacuum = (hass: Hass, vacuum: Vacuum) => moduleOf(vacuum).read(
 /** The rooms a robot can clean on their own, each with its zone. A robot doesn't climb stairs: only those on its floor. */
 export const roomZones = (hass: Hass, home: Home, vacuum: Vacuum) =>
   moduleOf(vacuum).zones(hass, vacuum, home.floors.length > 1 ? floorOf(home, vacuum)!.rooms : home.rooms);
+/** The robot's own map as it is now, when it says. */
+export const mapNow = (hass: Hass, vacuum: Vacuum) => moduleOf(vacuum).layout(hass, vacuum);
+/** How that map no longer fits the settings: `gone` are rooms whose zone it doesn't have, `another` that it was made anew. */
+export function mapChange(hass: Hass, vacuum: Vacuum) {
+  const now = mapNow(hass, vacuum);
+  if (!now) return undefined;
+  const { rooms = {}, map_id: madeFor } = vacuum;
+  const gone = Object.keys(rooms).filter((room) => !now.zones.includes(String(rooms[room])));
+  const another = !!madeFor && !!now.id && madeFor !== now.id;
+  return gone.length || another ? { now, gone, another } : undefined;
+}
 export const canDo = (hass: Hass, vacuum: Vacuum, command: VacuumCommand) => !!moduleOf(vacuum).call(hass, vacuum, command);
 
 /** Cleaning, paused or on its way home: no new job can start. */

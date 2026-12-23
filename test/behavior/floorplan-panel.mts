@@ -770,7 +770,7 @@ export const floorplanPanel: Behavior[] = [
         window.testElement(root, '[data-alert] ha-icon', HTMLElement).click();
       });
       const rows = page.locator('dialog[open] .warning-list button');
-      assert.equal(await rows.count(), 7);
+      assert.equal(await rows.count(), 8);
       assert.equal(await rows.first().innerText(), 'Smoke detected');
       assert.equal(await rows.last().innerText(), 'Laundry waiting');
       assert.deepEqual(await page.evaluate(() => window.events), []);
@@ -790,7 +790,7 @@ export const floorplanPanel: Behavior[] = [
         card.hass = { ...h, states: { ...h.states, 'binary_sensor.demo_smoke_detector_smoke': { state: 'off' } } };
       });
       const rows = page.locator('dialog[open] .warning-list button');
-      assert.equal(await rows.count(), 6);
+      assert.equal(await rows.count(), 7);
       assert.equal(await rows.getByText('Smoke detected').count(), 0);
       await page.keyboard.press('Escape');
       await page.locator('dialog[open]').waitFor({ state: 'detached', timeout: 3000 });
@@ -810,6 +810,9 @@ export const floorplanPanel: Behavior[] = [
       assert.equal(await page.locator('.head [aria-current=page]').textContent(), 'Chores');
       assert.equal(await page.locator('#sheet.open').count(), 0);
       assert.ok(await page.locator('#chore-wash [data-machine=washer]').isVisible());
+      await pill.click({ timeout: 3000 });
+      await page.locator('dialog button').filter({ hasText: 'Vacuum’s map has changed' }).click({ timeout: 3000 });
+      assert.deepEqual(await page.evaluate(() => window.events), ['navigate /home-cards']);
       assert.deepEqual(await page.evaluate(() => window.calls), []);
     },
   },

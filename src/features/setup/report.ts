@@ -11,6 +11,8 @@ import { inventory, roomEntities } from './inventory.ts';
 import type { FoundDevice, SetupHass } from './inventory.ts';
 import { privateModules } from './private.ts';
 import type { PrivateReport } from './private.ts';
+import { robotMaps } from './robot-maps.ts';
+import type { RobotMaps } from './robot-maps.ts';
 
 export interface SetupReport {
   /** Left to an area in the settings, and the area doesn't have it any more. */
@@ -38,6 +40,7 @@ export interface SetupReport {
   unclear: FoundDevice[];
   /** Switches of devices that are nothing else, such as plugs. */
   switches: string[];
+  maps: RobotMaps;
 }
 
 /**
@@ -86,6 +89,7 @@ export function report(hass: SetupHass, settings: unknown, home: Home): SetupRep
     unsupported: found.flatMap((device) => (device.lacks ? [{ device, what: device.lacks }] : [])),
     unclear: found.filter((device) => device.unclear && !inUse(device)),
     switches: found.flatMap(({ switches = [] }) => switches.filter((id) => !used.has(id))),
+    maps: robotMaps(hass, home),
   };
 }
 
@@ -105,6 +109,7 @@ function privateLine({ id, devices, films, replaces }: PrivateReport) {
 export function reportLines(r: SetupReport): { title: string; lines: string[] }[] {
   return [
     { title: 'Add to the settings', lines: r.missing.map(({ path, message }) => `${path} ${message}`) },
+    { title: 'A robot’s map has changed, so it may clean the wrong room', lines: r.maps.changed },
     { title: 'Not in Home Assistant', lines: r.gone.map(({ entity, path }) => `${entity} (${path})`) },
     { title: 'Unavailable right now', lines: r.unavailable.map(({ entity }) => entity) },
     { title: 'Lights that are not on the plan', lines: r.notOnPlan },
@@ -118,6 +123,8 @@ export function reportLines(r: SetupReport): { title: string; lines: string[] }[
     },
     { title: 'Private modules', lines: r.own.filter(({ trouble }) => !trouble).map(privateLine) },
     { title: 'Ask for a module that is nowhere', lines: r.nowhere.map((d) => `${d.name}: "${(d as { module?: string }).module}"`) },
+    { title: 'On a robot’s map, and no room here', lines: r.maps.spare },
+    { title: 'Set this, to be warned when a robot makes another map', lines: r.maps.unmarked },
     { title: 'Could be added', lines: r.addable.map(({ device, room }) => `${label(device)}: ${JSON.stringify(settingsFor(device, room))}`) },
     { title: 'A washer, dryer or dishwasher?', lines: r.unclear.map(label) },
     { title: 'No card for these yet. Offer to build one', lines: r.unsupported.map(({ device, what }) => `${label(device)}: ${what}`) },

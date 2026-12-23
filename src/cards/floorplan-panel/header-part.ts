@@ -65,8 +65,9 @@ export class HeaderPart {
     if (!list) return false;
     const title = dialog.querySelector('#warning-title');
     if (title) title.textContent = items.length ? 'Warnings' : 'System status';
-    const html = items.map(({ level, text, icon: own, room, appliance, entity }) => {
-      const target = room ? `data-warningroom="${esc(room)}"` : appliance ? `data-wash="${esc(appliance)}"` : `data-more="${esc(entity)}"`;
+    const html = items.map(({ level, text, icon: own, room, appliance, entity, settings }) => {
+      const target = settings ? 'data-settings'
+        : room ? `data-warningroom="${esc(room)}"` : appliance ? `data-wash="${esc(appliance)}"` : `data-more="${esc(entity)}"`;
       const icon = haIcon(own ?? (appliance ? 'mdi:basket-unfill' : 'mdi:alert-outline'));
       return `<button class="li ${level === 3 ? 'bad' : 'warn'}" ${target}>${icon}<span>${esc(text)}</span>${haIcon('mdi:chevron-right')}</button>`;
     }).join('');

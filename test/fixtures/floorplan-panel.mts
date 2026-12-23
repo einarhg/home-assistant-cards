@@ -337,7 +337,7 @@ const evening = states({
 const alerts = states({
   'binary_sensor.demo_smoke_detector_smoke': s('on', { device_class: 'smoke' }),
   'lock.demo_front': turn('jammed'),
-  [`vacuum.${V}robot_cleaner`]: turn('error'),
+  [`vacuum.${V}robot_cleaner`]: turn('error', { 'vacuum.room_information': JSON.stringify({ rooms: [11, 12, 13, 14, 15, 16, 17].map((id) => ({ id, name: '' })), map_uid: 1800000000 }) }),
   [`sensor.${V}status`]: s('error'),
   [`sensor.${W}operation_state`]: s('error', { friendly_name: 'Siemens Washer Operation State' }),
   'input_boolean.demo_laundry_waiting': s('on'),
@@ -412,7 +412,7 @@ export default {
     },
     {
       name: 'alerts',
-      about: 'Smoke, jammed lock, vacuum error, washer error, laundry waiting, a radiator offline, a thermostat offline, a stale sensor, safety mode, speaker offline.',
+      about: 'Smoke, jammed lock, vacuum error, another map, washer error, laundry waiting, a radiator offline, a thermostat offline, a stale sensor, safety mode, speaker offline.',
       states: alerts,
       hass: hass(NOW),
     },

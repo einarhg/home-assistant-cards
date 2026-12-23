@@ -66,6 +66,10 @@ npm run plan -- robot 0,0=350,240 2150,-480=398,455 -900,3100=40,150
 Each pair is x,y on the robot's map, then x,y on the plan. The result goes to `map.matrix` of the robot. A fourth place
 shows whether one of them is wrong.
 
+When the robot makes another map, its places and the numbers of its rooms change. Set `map_id` of the robot to the map that these
+were made for: the page `/home-cards` says which one it has now. Then the cards warn when it is another. It needs version 1.1.0 of the cards: older ones take it for
+a mistake.
+
 ## Your own drawing
 
 `artwork` of a floor is an SVG drawing in plan coordinates, drawn under the lamps. In a folder it is a file of its own:

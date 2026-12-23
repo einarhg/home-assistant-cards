@@ -117,7 +117,8 @@ What goes wrong most often:
 
 1. Check that it is one: [rule 1](../AGENTS.md#1-decide-where-it-belongs).
 2. Add it to `src/home/settings.ts` as optional, with `about` in words for somebody who doesn't know the code. The
-   check, the type, the reference and the schema all come from there.
+   check, the type, the reference and the schema all come from there. Say which version it is new in: people read these guides
+   from `main`, and older cards take a setting that they don't know for a mistake.
 3. Give it to the cards through `src/home/home.ts`. If it names a room or a device, check there that it exists.
 4. `npm run reference`.
 5. Set it in one of the example homes, not in `config/studio/`, which proves that it is optional.

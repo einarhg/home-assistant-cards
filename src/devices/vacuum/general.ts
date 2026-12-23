@@ -55,6 +55,7 @@ export const general: VacuumModule = {
     const known = rooms.filter(({ id, area, outdoor }) => area && !outdoor && (!vacuum.rooms || id in vacuum.rooms));
     return Object.fromEntries(known.map(({ id, area }) => [id, area!]));
   },
+  layout: () => undefined,
   choices: (hass, vacuum) => speeds(hass, vacuum).length > 1 ? [{
     id: 'fan_speed', name: 'Suction', icon: 'mdi:fan', value: String(attrOf(hass, vacuum.entity, 'fan_speed') ?? ''),
     options: speeds(hass, vacuum).map((value) => ({ value, label: humanize(value) })),

@@ -121,6 +121,7 @@
         "side_brush_time": "sensor.demo_robot_brush_left_time_2"
       },
       "rooms": { "kitchen": 11, "living": 12, "hallway": 13, "entry": 14, "bathroom": 15, "office": 16, "bedroom": 17 },
+      "map_id": "1700000000",
       "at": [350, 239],
       "map": { "matrix": [0, -0.1, 350, -0.1, 0, 300] }
     },

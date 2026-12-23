@@ -1,7 +1,7 @@
 // Xiaomi robots through the Xiaomi Miot integration (xiaomi_miot). Written for a Robot Vacuum 5 Pro: status words,
 // clean modes, dock jobs, parts and the place on its map were recorded from one.
 
-import { attrOf, isMissing, numberOf, stateOf } from '../../core/ha.ts';
+import { attrOf, fields, isMissing, numberOf, stateOf } from '../../core/ha.ts';
 import type { HassState } from '../../core/ha.ts';
 import { humanize } from '../../core/text.ts';
 import { usesPlatform } from '../facts.ts';
@@ -112,12 +112,23 @@ function words(hass: Hass, vacuum: Vacuum, status: string) {
   }
 }
 
-function dockProgress(value: unknown) {
+/** The fields of an attribute that is JSON, or none. */
+function jsonFields(value: unknown) {
   try {
-    const status: unknown = typeof value === 'string' ? JSON.parse(value) : value;
-    if (typeof status === 'object' && status !== null && 'progress' in status) return Number(status.progress);
-  } catch { /* not JSON: no progress */ }
-  return null;
+    return fields(typeof value === 'string' ? JSON.parse(value) : value);
+  } catch { return {}; }
+}
+function dockProgress(value: unknown) {
+  const { progress } = jsonFields(value);
+  return progress === undefined ? null : Number(progress);
+}
+
+/** The rooms on its map. The number of a room changes when its app splits or joins rooms, and `map_uid` is when the map was made. */
+function layout(hass: Hass, vacuum: Vacuum) {
+  const { rooms, map_uid: id } = jsonFields(attrOf(hass, vacuum.entity, 'vacuum.room_information'));
+  const zones = (Array.isArray(rooms) ? rooms : []).map((room) => fields(room).id).filter((number) => number != null).map(String);
+  // None while it makes one.
+  return zones.length ? { zones, id: id == null ? undefined : String(id) } : undefined;
 }
 
 const number = (value: unknown) => typeof value === 'number' || (typeof value === 'string' && value.trim()) ? Number(value) : NaN;
@@ -202,7 +213,13 @@ export const xiaomiMiot: VacuumModule = {
     }
   },
 
-  zones: (_hass, vacuum) => Object.fromEntries(Object.entries(vacuum.rooms ?? {}).map(([room, zone]) => [room, String(zone)])),
+  // A number that its map doesn't have would clean nothing.
+  zones(hass, vacuum) {
+    const now = layout(hass, vacuum)?.zones;
+    const known = Object.entries(vacuum.rooms ?? {}).map(([room, zone]) => [room, String(zone)] as const);
+    return Object.fromEntries(known.filter(([, zone]) => !now || now.includes(zone)));
+  },
+  layout,
   choices: (hass, vacuum) => CHOICES.filter(has(vacuum)).map(({ role, name, icon, labels = {}, how = false }) => {
     const id = entityOf(vacuum, role)!;
     const options = attrOf(hass, id, 'options');

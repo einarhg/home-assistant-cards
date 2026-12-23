@@ -37,6 +37,14 @@ export interface VacuumState {
   room: string;
 }
 
+/** The robot's own map, as it is now. */
+export interface RobotMap {
+  /** Every zone on it. */
+  zones: string[];
+  /** Another one for another map. */
+  id?: string | undefined;
+}
+
 /** A setting with a few options, such as suction. */
 export interface Choice {
   id: string;
@@ -70,6 +78,8 @@ export interface VacuumModule extends Described {
   call(hass: Hass, vacuum: Vacuum, command: VacuumCommand): Call | undefined;
   /** The rooms it can clean on their own: the robot's zone for each. Rooms it knows as one share a zone. */
   zones(hass: Hass, vacuum: Vacuum, rooms: readonly Room[]): Record<string, string>;
+  /** Its map now, or nothing when it doesn't say: then nobody is warned when the settings no longer fit it. */
+  layout(hass: Hass, vacuum: Vacuum): RobotMap | undefined;
   choices(hass: Hass, vacuum: Vacuum): Choice[];
   switches(hass: Hass, vacuum: Vacuum): Switch[];
   /** Start buttons for one kind of clean. */

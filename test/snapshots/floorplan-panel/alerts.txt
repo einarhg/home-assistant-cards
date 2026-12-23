@@ -1,5 +1,5 @@
 # floorplan-panel / alerts
-# Smoke, jammed lock, vacuum error, washer error, laundry waiting, a radiator offline, a thermostat offline, a stale sensor, safety mode, speaker offline.
+# Smoke, jammed lock, vacuum error, another map, washer error, laundry waiting, a radiator offline, a thermostat offline, a stale sensor, safety mode, speaker offline.
 
 ## HTML
 <style></style>
@@ -15,7 +15,7 @@
 <div class="h2" id="date">Thursday 17 December</div></div>
 <div class="hsep"></div>
 <div class="sum">
-<div class="s1" id="sum1">Smoke detected (+6 more).</div>
+<div class="s1" id="sum1">Smoke detected (+7 more).</div>
 <div class="s2" id="sum2" style="animation: 0.7s ease 0s 1 normal none running sfade;">23.5° inside · 6° outside</div></div>
 <nav class="panels" aria-label="Screens">
 <button data-tab="home" aria-current="page">
@@ -28,7 +28,7 @@
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
 <div class="chips">
 <button class="chip al warn bad" id="alc" aria-haspopup="dialog" aria-label="Warnings and Home health" data-alert="" style="">
-<ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n">7</b></button></div></div>
+<ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n">8</b></button></div></div>
 <div class="main">
 <div class="stage" id="stage">
 <div class="plan" id="plan" style="width: 938px; height: 703.5px;">
@@ -481,13 +481,13 @@
 <div class="toast" id="toast"></div>
 
 ## Buttons
-[0] data-alert= "7"
-  tap 1: html 77842606
+[0] data-alert= "8"
+  tap 1: html 53a024f1
 [1] data-dock=robot data-kind=vacuum "Needs help"
-  tap 1: html 5b888ad7
+  tap 1: html e67fc6e3
 [2] data-pl=lib "Music · LoungeNothing playingPick a playlist, station or album"
-  tap 1: html 9c03b7b0
+  tap 1: html 58d8b32c
 [3] data-more=weather.demo_forecast_home "6°Unusual weatherWind 6 m/s N · 83% humidity"
-  tap 1: more-info weather.demo_forecast_home; html a4b75393
+  tap 1: more-info weather.demo_forecast_home; html 9fa17f9f
 [4] data-robot=robot data-vac=all "Vacuum everywhereError · 100%"
-  tap 1: button text "Tap againError · 100%"; button class "pb rc-vb warn"; html ccbee549
+  tap 1: button text "Tap againError · 100%"; button class "pb rc-vb warn"; html 8b06bf05

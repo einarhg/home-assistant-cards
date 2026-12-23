@@ -9,10 +9,12 @@ import type { Appliance } from '../../src/devices/appliance/index.ts';
 import { climateProblem } from '../../src/devices/climate/problems.ts';
 import { bestFit, findRoles } from '../../src/devices/facts.ts';
 import type { DeviceFacts } from '../../src/devices/facts.ts';
-import { cleanedWords, moduleOf, readVacuum, vacuumModules } from '../../src/devices/vacuum/index.ts';
+import { cleanedWords, mapChange, moduleOf, readVacuum, vacuumModules } from '../../src/devices/vacuum/index.ts';
 import type { Vacuum, VacuumCommand } from '../../src/devices/vacuum/index.ts';
 import { general as anyVacuum } from '../../src/devices/vacuum/general.ts';
 import { readPlace, xiaomiMiot } from '../../src/devices/vacuum/xiaomi-miot.ts';
+import { robotMaps } from '../../src/features/setup/robot-maps.ts';
+import { warnings } from '../../src/features/warnings/warnings.ts';
 import { device, exampleHome } from '../example.mts';
 
 const home = exampleHome();
@@ -85,6 +87,35 @@ test('any robot works through Home Assistant’s own actions, and gets no button
   assert.deepEqual(anyVacuum.call(simple, plain, { do: 'start' }), ['vacuum', 'start', { entity_id: 'vacuum.any' }]);
 });
 
+test('a robot’s map that no longer fits the settings is noticed, and rooms it doesn’t have aren’t offered', () => {
+  // As a robot reported it, with other numbers.
+  const now = (ids: number[], uid?: number) => robotStates('docked', {}, { 'vacuum.room_information': JSON.stringify({ rooms: ids.map((id) => ({ id, name: '' })), map_uid: uid }) });
+  const all = Object.values(robot.rooms!);
+  const made = Number(robot.map_id);
+  assert.equal(mapChange(now(all, made), robot), undefined);
+  assert.equal(mapChange(now([...all, 99], made), robot), undefined, 'a room more is no harm');
+  for (const quiet of [now([], made), robotStates('docked', {}), robotStates('docked', {}, { 'vacuum.room_information': 'odd' }), undefined]) {
+    assert.equal(mapChange(quiet, robot), undefined, 'it doesn’t say, or is making one');
+    assert.equal(Object.keys(xiaomiMiot.zones(quiet, robot, home.rooms)).length, 7);
+  }
+  assert.deepEqual(mapChange(now(all, made + 1), robot), { now: { zones: all.map(String), id: String(made + 1) }, gone: [], another: true });
+  const { map_id: _, ...unmarked } = robot;
+  assert.equal(mapChange(now(all, made + 1), unmarked), undefined);
+
+  const split = now(all.filter((id) => id !== robot.rooms!.bedroom), made);
+  assert.deepEqual(mapChange(split, robot)?.gone, ['bedroom']);
+  assert.ok(!('bedroom' in xiaomiMiot.zones(split, robot, home.rooms)) && 'kitchen' in xiaomiMiot.zones(split, robot, home.rooms));
+
+  assert.deepEqual(warnings(split, { ...home, devices: [robot], rooms: [], outside: undefined }), [{ level: 1, text: 'Vacuum’s map has changed', settings: true }]);
+  const says = (hass: ReturnType<typeof now>, vacuum: Vacuum = robot) => robotMaps(hass, { ...home, devices: [vacuum] });
+  assert.deepEqual(says(now([...all.filter((id) => id !== 17), 99], made + 1)), {
+    changed: ['Robot vacuum: its map has no Bedroom (17). It has 11, 12, 13, 14, 15, 16, 99',
+      `Robot vacuum: it has made another map. Match its rooms and its place on the plan again, then set "map_id": "${made + 1}"`],
+    spare: ['Robot vacuum: 99'], unmarked: [],
+  });
+  assert.deepEqual(says(now(all, made), unmarked), { changed: [], spare: [], unmarked: [`Robot vacuum: "map_id": "${made}"`] });
+});
+
 test('every module answers for a device that has nothing but its main entity', () => {
   for (const module of vacuumModules) {
     const alone = { ...plain, module: module.id };
@@ -92,6 +123,7 @@ test('every module answers for a device that has nothing but its main entity', (
     for (const list of [module.choices, module.switches, module.jobs, module.dockJobs, module.parts]) assert.ok(Array.isArray(list(undefined, alone)));
     assert.deepEqual(module.zones(undefined, alone, home.rooms), {});
     assert.equal(module.track(alone), undefined);
+    assert.equal(module.layout(undefined, alone), undefined);
     assert.deepEqual(module.watches(alone), ['vacuum.any']);
   }
   for (const module of applianceModules) {

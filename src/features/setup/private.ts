@@ -30,6 +30,7 @@ function ask(hass: SetupHass, home: Home, device: Device) {
     module.read(hass, device);
     for (const list of [module.choices, module.switches, module.jobs, module.dockJobs, module.parts]) list(hass, device);
     module.zones(hass, device, home.rooms);
+    module.layout(hass, device);
     module.call(hass, device, { do: 'start' });
     module.track(device);
     module.watches(device);

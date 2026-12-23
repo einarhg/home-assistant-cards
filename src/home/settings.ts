@@ -50,6 +50,8 @@ const devices = {
     ...device, kind: oneOf('vacuum'), entity: entity('vacuum'), module: moduleName, entities,
     rooms: maybe(about('Which room has which number on the robot\'s own map. Rooms it knows as one have the same number.'
       + ' A robot that cleans areas of Home Assistant takes only these rooms, whatever their number', byName(number, roomId))),
+    map_id: maybe(about('Which of the robot\'s own maps `rooms` and `map` were made for, when it says. The cards warn once it has another one.'
+      + ' The page /home-cards says the ID it has now. New in 1.1.0: older cards take it for a mistake', text)),
     map: maybe(about('For a robot that says where it is: how its own map lies on the plan. `npm run plan -- robot` works it out', object({
       matrix: about('Turns the robot\'s x, y into plan coordinates: `x\' = a·x + b·y + c`, `y\' = d·x + e·y + f`', matrix),
       dock_radius: maybe(about('How close to the dock counts as being there, in the robot\'s units. 300 unless set', positive)),

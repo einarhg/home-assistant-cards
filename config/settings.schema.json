@@ -315,6 +315,11 @@
                 },
                 "description": "Which room has which number on the robot's own map. Rooms it knows as one have the same number. A robot that cleans areas of Home Assistant takes only these rooms, whatever their number"
               },
+              "map_id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Which of the robot's own maps `rooms` and `map` were made for, when it says. The cards warn once it has another one. The page /home-cards says the ID it has now. New in 1.1.0: older cards take it for a mistake"
+              },
               "map": {
                 "type": "object",
                 "additionalProperties": false,
