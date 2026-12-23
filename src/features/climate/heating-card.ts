@@ -52,7 +52,8 @@ function plot(values: (number | null)[], targets: readonly number[], valve: bool
     const x = 6 + i * 12;
     if (valve) return `<rect x="${x - 4}" y="${y(v)}" width="8" height="${Math.max(1,55-y(v))}" fill="#ffbb7c" rx="2"/>`;
     const prev = values[i-1];
-    return `${prev == null ? '' : `<path d="M${x-12} ${y(prev)}L${x} ${y(v)}" stroke="currentColor" stroke-width="2.6"/>`}<circle cx="${x}" cy="${y(v)}" r="1.7" fill="currentColor"/>`;
+    const line = prev == null ? '' : `<path d="M${x-12} ${y(prev)}L${x} ${y(v)}" stroke="currentColor" stroke-width="2.6"/>`;
+    return `${line}<circle cx="${x}" cy="${y(v)}" r="1.7" fill="currentColor"/>`;
   }).join('');
   const lines = targets.map((target) => `<path d="M0 ${y(target)}h288" stroke="#c4d0e6" stroke-dasharray="4 4"/>`).join('');
   return `<svg viewBox="0 0 288 60" preserveAspectRatio="none" aria-hidden="true">${lines}${marks}</svg>`;

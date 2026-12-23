@@ -128,7 +128,9 @@ export function layersOf(artwork?: string) {
 function room(id: string, set: RoomSettings, areas: Surroundings['areas'], problem: (path: string, message: string) => void): Room {
   const area = set.area ? areas?.[set.area] : undefined;
   // Without a connection the areas aren't known, and the ID has to do.
-  if (!set.name && !area && (!set.area || areas)) problem(`rooms.${id}.name`, set.area ? `is missing, and Home Assistant has no area ${set.area}` : 'is missing');
+  if (!set.name && !area && (!set.area || areas)) {
+    problem(`rooms.${id}.name`, set.area ? `is missing, and Home Assistant has no area ${set.area}` : 'is missing');
+  }
   return {
     id, name: set.name ?? area?.name ?? id, icon: set.icon ?? area?.icon ?? undefined, area: set.area,
     light: set.light, moreLights: set.more_lights ?? [],
@@ -238,7 +240,8 @@ export const actionsOn = (home: Home, screen: Screen) => home.actions.filter((a)
 /** What there is to say and switch of a lamp, wherever it is. */
 export type HomeLamp = Pick<Lamp, 'name' | 'icon' | 'lights' | 'hideOffline'>;
 /** A room whose lamps aren't on the plan: all its lights are one lamp. */
-export const roomLamp = ({ name, icon, light, moreLights }: Home['lit'][number]): HomeLamp => ({ name, icon, lights: [light, ...moreLights], hideOffline: false });
+export const roomLamp = ({ name, icon, light, moreLights }: Home['lit'][number]): HomeLamp =>
+  ({ name, icon, lights: [light, ...moreLights], hideOffline: false });
 export const lampsOnPlan = ({ floors }: Pick<Home, 'floors'>) => floors.flatMap((floor) => floor.rooms.flatMap((room) => room.lamps));
 /** Every lamp of the home: the ones on the plan, or the light of each room when there are none on it. */
 export function lampsOf(home: Pick<Home, 'floors' | 'lit'>): HomeLamp[] {

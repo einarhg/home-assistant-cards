@@ -19,7 +19,8 @@ export function unitsOf({ config, locale }: UnitSource = {}, clock?: string): Un
   const language = locale?.language || 'en-GB';
   const wish = clock ?? locale?.time_format;
   // Home Assistant follows the language, or with "system" the computer, unless the profile says 12 or 24.
-  const hour12 = wish === '12' || (wish !== '24' && !!new Intl.DateTimeFormat(wish === 'system' ? undefined : language, { hour: 'numeric' }).resolvedOptions().hour12);
+  const speaks = wish === 'system' ? undefined : language;
+  const hour12 = wish === '12' || (wish !== '24' && !!new Intl.DateTimeFormat(speaks, { hour: 'numeric' }).resolvedOptions().hour12);
   return {
     temperature: temperature === '°F' ? '°F' : '°C', area: area === 'ft²' || (!area && length === 'mi') ? 'ft²' : 'm²',
     language: language === 'en' && !hour12 ? 'en-GB' : language, hour12,

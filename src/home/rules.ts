@@ -48,11 +48,15 @@ function rule<T>(expected: string, schema: Schema, fits: (value: unknown) => boo
 export const text = rule<string>('some text', { type: 'string', minLength: 1 }, (v) => typeof v === 'string' && v.trim() !== '');
 export const number = rule<number>('a number', { type: 'number' }, (v) => typeof v === 'number' && Number.isFinite(v));
 export const positive = rule<number>('a number above 0', { type: 'number', exclusiveMinimum: 0 }, (v) => typeof v === 'number' && v > 0 && Number.isFinite(v));
-export const percent = rule<number>('a whole number from 0 to 100', { type: 'integer', minimum: 0, maximum: 100 }, (v) => Number.isInteger(v) && Number(v) >= 0 && Number(v) <= 100);
+export const percent = rule<number>('a whole number from 0 to 100', { type: 'integer', minimum: 0, maximum: 100 },
+  (v) => Number.isInteger(v) && Number(v) >= 0 && Number(v) <= 100);
 export const flag = rule<boolean>('true or false', { type: 'boolean' }, (v) => typeof v === 'boolean');
-export const icon = rule<string>('an icon like mdi:sofa', { type: 'string', pattern: '^[a-z]+:[a-z0-9-]+$' }, (v) => typeof v === 'string' && /^[a-z]+:[a-z0-9-]+$/.test(v));
-export const colour = rule<string>('a colour like #fb923c', { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' }, (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v));
-export const id = rule<string>('an ID of small letters, digits and dashes, starting with a letter', { type: 'string', pattern: '^[a-z][a-z0-9_-]*$' }, (v) => typeof v === 'string' && /^[a-z][a-z0-9_-]*$/.test(v));
+/** Text of one form. */
+const written = (says: string, form: RegExp) =>
+  rule<string>(says, { type: 'string', pattern: form.source }, (v) => typeof v === 'string' && form.test(v));
+export const icon = written('an icon like mdi:sofa', /^[a-z]+:[a-z0-9-]+$/);
+export const colour = written('a colour like #fb923c', /^#[0-9a-fA-F]{6}$/);
+export const id = written('an ID of small letters, digits and dashes, starting with a letter', /^[a-z][a-z0-9_-]*$/);
 /** A page of this Home Assistant, never another site. */
 export const isDashboardPath = (v: unknown): v is string => typeof v === 'string' && /^\/(?!\/)[\w/-]+$/.test(v);
 export const page = rule<string>('a page like /home-map/home', { type: 'string', pattern: '^/(?!/)[\\w/-]+$' }, isDashboardPath);
@@ -82,8 +86,8 @@ export function list<T>(item: Rule<T>, least = 0): Rule<T[]> {
   return {
     schema: { type: 'array', items: item.schema, ...(least && { minItems: least }) },
     check(value, path, problems) {
-      if (!Array.isArray(value) || value.length < least) problems.push({ path, message: `expected a list${least ? ` of at least ${least}` : ''}, got ${shown(value)}` });
-      else value.forEach((v, i) => item.check(v, `${path}[${i}]`, problems));
+      if (Array.isArray(value) && value.length >= least) value.forEach((v, i) => item.check(v, `${path}[${i}]`, problems));
+      else problems.push({ path, message: `expected a list${least ? ` of at least ${least}` : ''}, got ${shown(value)}` });
     },
   };
 }
@@ -105,11 +109,12 @@ export function byName<T>(item: Rule<T>, key: Rule<string> = id): Rule<Record<st
 /** Fixed fields. A field that isn't known is a mistake, so a wrong name never goes unnoticed. */
 export function object<F extends Fields>(fields: F): Rule<Shape<F>> {
   const names = Object.keys(fields);
+  const known = (name: string) => Object.prototype.hasOwnProperty.call(fields, name);
   return {
     get schema() {
       return {
         type: 'object', additionalProperties: false,
-        properties: Object.fromEntries(names.map((name) => [name, { ...fields[name]!.schema, ...(fields[name]!.about && { description: fields[name]!.about }) }])),
+        properties: Object.fromEntries(Object.entries(fields).map(([name, { schema, about }]) => [name, { ...schema, ...(about && { description: about }) }])),
         required: names.filter((name) => !fields[name]!.optional),
       };
     },
@@ -117,7 +122,7 @@ export function object<F extends Fields>(fields: F): Rule<Shape<F>> {
       if (!isRecord(value)) return void problems.push({ path, message: `expected ${names.slice(0, 3).join(', ')}…, got ${shown(value)}` });
       const at = (name: string) => (path ? `${path}.${name}` : name);
       for (const name of Object.keys(value)) {
-        if (!Object.prototype.hasOwnProperty.call(fields, name)) problems.push({ path: at(name), message: `is not a setting. Known here: ${names.join(', ')}` });
+        if (!known(name)) problems.push({ path: at(name), message: `is not a setting. Known here: ${names.join(', ')}` });
       }
       for (const [name, field] of Object.entries(fields)) {
         if (value[name] !== undefined) field.check(value[name], at(name), problems);

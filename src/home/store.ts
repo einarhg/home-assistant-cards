@@ -30,11 +30,15 @@ export async function readSettings(ask: Ask): Promise<unknown> {
   }
 }
 
+const NEW_PAGE = {
+  url_path: SETTINGS_PAGE, title: 'Home cards', icon: 'mdi:home-edit', show_in_sidebar: false, require_admin: false, mode: 'storage',
+};
+
 /** Saves the settings (an administrator only), and makes their page the first time. What else is on the page stays. */
 export async function saveSettings(ask: Ask, settings: unknown) {
   const pages = await ask({ type: 'lovelace/dashboards/list' });
   const exists = !Array.isArray(pages) || pages.some((page) => isRecord(page) && page.url_path === SETTINGS_PAGE);
-  if (!exists) await ask({ type: 'lovelace/dashboards/create', url_path: SETTINGS_PAGE, title: 'Home cards', icon: 'mdi:home-edit', show_in_sidebar: false, require_admin: false, mode: 'storage' });
+  if (!exists) await ask({ type: 'lovelace/dashboards/create', ...NEW_PAGE });
   const now = exists ? await Promise.resolve(ask({ type: 'lovelace/config', url_path: SETTINGS_PAGE, force: true })).catch(() => ({})) : {};
   const page = isRecord(now) ? now : {};
   const views = Array.isArray(page.views) && page.views.length ? page.views : [VIEW];

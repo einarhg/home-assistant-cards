@@ -4,9 +4,18 @@ import { ALERT_RED, AMBER, BLUE, GREEN } from '../../ui/colors.ts';
 import type { Appliance, ApplianceState } from './types.ts';
 
 const TYPES = {
-  washer: { running: 'Washing', done: 'Wash done', scheduled: 'Wash scheduled', waiting: 'Laundry waiting', inside: 'Clean clothes are still in the drum', section: 'Laundry', icon: 'mdi:washing-machine' },
-  dryer: { running: 'Drying', done: 'Drying done', scheduled: 'Drying scheduled', waiting: 'Laundry waiting', inside: 'Dry clothes are still in the drum', section: 'Dryer', icon: 'mdi:tumble-dryer' },
-  dishwasher: { running: 'Washing up', done: 'Dishes done', scheduled: 'Dishwasher scheduled', waiting: 'Dishes waiting', inside: 'Clean dishes are still inside', section: 'Dishwasher', icon: 'mdi:dishwasher' },
+  washer: {
+    section: 'Laundry', icon: 'mdi:washing-machine',
+    running: 'Washing', done: 'Wash done', scheduled: 'Wash scheduled', waiting: 'Laundry waiting', inside: 'Clean clothes are still in the drum',
+  },
+  dryer: {
+    section: 'Dryer', icon: 'mdi:tumble-dryer',
+    running: 'Drying', done: 'Drying done', scheduled: 'Drying scheduled', waiting: 'Laundry waiting', inside: 'Dry clothes are still in the drum',
+  },
+  dishwasher: {
+    section: 'Dishwasher', icon: 'mdi:dishwasher',
+    running: 'Washing up', done: 'Dishes done', scheduled: 'Dishwasher scheduled', waiting: 'Dishes waiting', inside: 'Clean dishes are still inside',
+  },
 };
 export const wordsOf = (appliance: Appliance) => TYPES[appliance.type];
 

@@ -176,9 +176,9 @@ export const textCss = `
 // --- Header -----------------------------------------------------------------------------------
 
 /**
- * The top bar (the Living Room panel's look): no bar behind it, a large thin title or clock (.h1) with a
- * soft shadow and a line under it (.h2); .h1.name for a page's name instead of a clock (a little smaller), then status chips on the right. .hsep and .sum: a divider and
- * a two-line summary (.s1 .s2) after the title.
+ * The top bar: no bar behind it, a large thin title or clock (.h1) with a soft shadow and a line under it (.h2);
+ * .h1.name for a page's name instead of a clock (a little smaller), then status chips on the right. .hsep and .sum: a
+ * divider and a two-line summary (.s1 .s2) after the title.
  */
 export const headerCss = `
   .head{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:${u(1.4)} ${u(3)};min-width:0}

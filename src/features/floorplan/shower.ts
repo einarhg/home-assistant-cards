@@ -1,10 +1,10 @@
 // The steam over the shower: whether someone is showering, from the bathroom's humidity.
 //
-// A shower starts on a rapid rise (JUMP points within WINDOW) or when the bathroom is far more humid than
-// the rest of the home (START_OVER points over). It ends on a rapid fall (the door or the fan opened) that
-// lasts FALL_WAIT without the humidity coming back (a short dip mid-shower doesn't end it), or once the bathroom is back near the rest of the home (END_OVER) and no longer rising. After a rapid fall
-// the bathroom is still humid for a while, so being far over doesn't start it again until the room has
-// dried out or a new rise comes.
+// A shower starts on a rapid rise (JUMP points within WINDOW) or when the bathroom is far more humid than the rest of the
+// home (START_OVER points over). It ends on a rapid fall (the door or the fan opened) that lasts FALL_WAIT without the
+// humidity coming back (a short dip mid-shower doesn't end it), or once the bathroom is back near the rest of the home
+// (END_OVER) and no longer rising. After a rapid fall the bathroom is still humid for a while, so being far over doesn't
+// start it again until the room has dried out or a new rise comes.
 
 import { numberOf, stateObj } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';

@@ -1,7 +1,10 @@
 // What the settings of a home may contain (version 2). One document describes one home. It lives in Home Assistant
 // (store.ts), and homes for tests are folders in config/. docs/settings.md is made from this file.
 
-import { about, box, byName, colour, entity, flag, icon, id, line, list, matrix, maybe, number, object, oneOf, page, percent, point, positive, text, variants } from './rules.ts';
+import {
+  about, box, byName, colour, entity, flag, icon, id, line, list, matrix, maybe, number, object, oneOf, page, percent, point,
+  positive, text, variants,
+} from './rules.ts';
 import type { Of, Rule } from './rules.ts';
 
 const roomId = about('A room, by its ID in `rooms`', id);
@@ -189,7 +192,8 @@ export type Section = typeof SECTIONS[number];
 const moduleFile: Rule<string> = {
   schema: { type: 'string', pattern: '^/local/' },
   check(value, path, problems) {
-    if (typeof value !== 'string' || !/^\/local\/[\w./-]+\.js(?:\?[\w=.-]*)?$/.test(value) || value.includes('..')) problems.push({ path, message: 'expected a file of this Home Assistant like /local/home-cards-modules/my-robot.js' });
+    const local = typeof value === 'string' && /^\/local\/[\w./-]+\.js(?:\?[\w=.-]*)?$/.test(value) && !value.includes('..');
+    if (!local) problems.push({ path, message: 'expected a file of this Home Assistant like /local/home-cards-modules/my-robot.js' });
   },
 };
 

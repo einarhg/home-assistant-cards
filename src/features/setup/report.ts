@@ -37,13 +37,14 @@ export function report(hass: SetupHass, settings: unknown, home: Home): SetupRep
 
   const inUse = (device: FoundDevice) => device.entities.some(({ id }) => used.has(id));
   const moduleNow = (device: FoundDevice) => home.devices.find((d) => d.entity === device.entity);
+  const roomOf = (device: FoundDevice) => home.rooms.find(({ area }) => area && area === device.area)?.id;
   const settled = found.filter(inUse);
   return {
     gone: named.filter(({ entity }) => !exists(entity)),
     unavailable: named.filter(({ entity }) => stateOf(hass, entity) === 'unavailable' && exists(entity)),
     notOnPlan: home.floors.length ? groups.filter((id) => !lamps.includes(id) && exists(id)) : [],
     notInRooms: lamps.filter((id) => !groups.includes(id) && exists(id)),
-    addable: found.filter((device) => device.kind && !inUse(device)).map((device) => ({ device, room: home.rooms.find(({ area }) => area && area === device.area)?.id })),
+    addable: found.filter((device) => device.kind && !inUse(device)).map((device) => ({ device, room: roomOf(device) })),
     better: settled.filter((device) => {
       const now = moduleNow(device);
       return device.module && now && (now as { module?: string }).module !== device.module;

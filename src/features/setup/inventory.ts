@@ -52,7 +52,8 @@ export const NOT_YET: Readonly<Record<string, string>> = {
   valve: 'a valve', siren: 'a siren', garage: 'a garage door or gate',
 };
 
-const applianceType = (name: string): FoundDevice['type'] => (/dish/i.test(name) ? 'dishwasher' : /dry/i.test(name) ? 'dryer' : /wash/i.test(name) ? 'washer' : undefined);
+const applianceType = (name: string): FoundDevice['type'] =>
+  (/dish/i.test(name) ? 'dishwasher' : /dry/i.test(name) ? 'dryer' : /wash/i.test(name) ? 'washer' : undefined);
 
 function match(hass: SetupHass, device: DeviceFacts): Partial<FoundDevice> {
   const ids = device.entities.map((e) => e.id);
@@ -61,8 +62,9 @@ function match(hass: SetupHass, device: DeviceFacts): Partial<FoundDevice> {
     const entity = module && ids.find((id) => main.test(id));
     if (!module || !entity) continue;
     const roles = findRoles(module.roles, { ...device, entities: device.entities.filter(({ id }) => id !== entity) });
+    const general = module.id === 'general';
     return {
-      kind, entity, roles, support: module.id === 'general' ? 'basics' : 'full', module: module.id === 'general' ? undefined : module.id, moduleName: module.name,
+      kind, entity, roles, support: general ? 'basics' : 'full', module: general ? undefined : module.id, moduleName: module.name,
       ...(kind === 'appliance' && { type: applianceType(device.name) ?? applianceType(ids.join()) ?? 'washer' }),
     };
   }
@@ -82,12 +84,18 @@ export function inventory(hass: SetupHass): FoundDevice[] {
     if (!e?.device_id || e.hidden) continue;
     const attributes = stateObj(hass, id)?.attributes;
     const list = entities.get(e.device_id) ?? [];
-    list.push({ id, platform: e.platform ?? '', deviceClass: classOf(hass, id) || undefined, unit: attributes?.unit_of_measurement as string | undefined, features: Number(attributes?.supported_features) || undefined });
+    list.push({
+      id, platform: e.platform ?? '', deviceClass: classOf(hass, id) || undefined,
+      unit: attributes?.unit_of_measurement as string | undefined, features: Number(attributes?.supported_features) || undefined,
+    });
     entities.set(e.device_id, list);
   }
   return [...entities].map(([id, list]) => {
     const about = hass.devices?.[id];
-    const device: DeviceFacts = { name: about?.name_by_user || about?.name || id, manufacturer: about?.manufacturer ?? undefined, model: about?.model ?? undefined, entities: list };
+    const device: DeviceFacts = {
+      name: about?.name_by_user || about?.name || id, manufacturer: about?.manufacturer ?? undefined, model: about?.model ?? undefined,
+      entities: list,
+    };
     const area = about?.area_id ?? list.map((e) => hass.entities?.[e.id]?.area_id).find(Boolean) ?? undefined;
     return { support: 'none' as const, roles: {}, ...device, id, area, ...match(hass, device) };
   }).sort((a, b) => a.name.localeCompare(b.name));

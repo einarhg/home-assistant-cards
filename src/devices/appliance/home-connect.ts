@@ -42,8 +42,12 @@ export function programName(p: unknown) {
   return cap(parts[parts.length - 1]!.replace(/(\d+)/g, ' $1').trim());
 }
 
-const TEMP_NAMES: Record<string, string | undefined> = { cold: 'Cold', ulcold: 'Cold', ulwarm: 'Warm', ulhot: 'Hot', ulextrahot: 'Extra hot', auto: 'Auto', max: 'Max' };
-const SPIN_NAMES: Record<string, string | undefined> = { off: 'No spin', uloff: 'No spin', ullow: 'Low', ulmedium: 'Medium', ulhigh: 'High', rinsehold: 'Rinse hold', auto: 'Auto', max: 'Max' };
+const TEMP_NAMES: Record<string, string | undefined> = {
+  cold: 'Cold', ulcold: 'Cold', ulwarm: 'Warm', ulhot: 'Hot', ulextrahot: 'Extra hot', auto: 'Auto', max: 'Max',
+};
+const SPIN_NAMES: Record<string, string | undefined> = {
+  off: 'No spin', uloff: 'No spin', ullow: 'Low', ulmedium: 'Medium', ulhigh: 'High', rinsehold: 'Rinse hold', auto: 'Auto', max: 'Max',
+};
 
 /** A temperature option as words: "gc40" is "40°C". */
 export function tempName(v: unknown) {

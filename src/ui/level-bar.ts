@@ -14,13 +14,16 @@ import { INK, u } from './styles.ts';
 /** The bar's look for the rows matching `sel` and their `icon` well; the card gives the row its layout. */
 export const levelBarCss = (sel: string, icon: string) =>
   [
-    `${sel}{position:relative;box-sizing:border-box;border-radius:${u(2)};background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);overflow:hidden;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:border-color .4s}`,
+    `${sel}{position:relative;box-sizing:border-box;border-radius:${u(2)};background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.07);overflow:hidden;cursor:pointer;touch-action:pan-y;user-select:none;
+      -webkit-user-select:none;transition:border-color .4s}`,
     `${sel}.on{border-color:rgba(var(--lc),.38)}`,
     `${sel}>b{position:absolute;left:0;top:0;bottom:0;width:var(--lp,0%);
       background:linear-gradient(90deg,rgba(var(--lc),.12),rgba(var(--lc),.34));
       box-shadow:inset -2px 0 0 rgba(var(--lc),.8);transition:width .35s;pointer-events:none}`,
     `${sel}:not(.on)>b{box-shadow:none}${sel}.drag>b{transition:none}${sel}>:not(b){position:relative}`,
-    `${icon}{width:${u(4.4)};height:${u(4.4)};border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);transition:background .4s,box-shadow .4s}`,
+    `${icon}{width:${u(4.4)};height:${u(4.4)};border-radius:50%;display:flex;align-items:center;justify-content:center;
+      background:rgba(255,255,255,.08);transition:background .4s,box-shadow .4s}`,
     `${icon} ha-icon{--mdc-icon-size:${u(2.3)};opacity:.6}`,
     `${sel}.on ${icon}{background:rgba(var(--lc),.28);box-shadow:0 0 ${u(1.8)} rgba(var(--lc),.35)}${sel}.on ${icon} ha-icon{opacity:1;color:rgb(var(--lc))}`,
   ].join('');
@@ -87,7 +90,11 @@ export function levelBarHtml(o: LevelBarOptions) {
   const style = `--lc:${rgb};--lp:${Math.round(o.level)}%${o.scale ? `;--scale:${o.scale}` : ''}`;
   const icon = o.iconHtml || `<span class="lvb-i"><ha-icon icon="${esc(o.icon)}"></ha-icon></span>`;
   const note = o.note ? `<small>${o.note}</small>` : '';
-  return `<div class="${cls}" style="${style}" role="slider" aria-label="${esc(o.label || o.name)}" aria-valuenow="${Math.round(o.level)}" ${o.attrs || ''}><b></b>${icon}<span class="lvb-n">${esc(o.name)}${note}</span><span class="lvb-v">${esc(o.value)}</span></div>`;
+  const level = Math.round(o.level);
+  return [
+    `<div class="${cls}" style="${style}" role="slider" aria-label="${esc(o.label || o.name)}" aria-valuenow="${level}" ${o.attrs || ''}>`,
+    `<b></b>${icon}<span class="lvb-n">${esc(o.name)}${note}</span><span class="lvb-v">${esc(o.value)}</span></div>`,
+  ].join('');
 }
 
 /** Where `clientX` is along the bar `el`, 0–1. */

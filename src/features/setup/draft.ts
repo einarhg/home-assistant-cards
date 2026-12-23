@@ -44,12 +44,16 @@ export function draft(hass: SetupHass): { settings: Settings; questions: string[
     const lights = pick('light');
     // The biggest group: one in this area, or one without an area whose lights are all in it.
     // Also a hidden one: people hide the groups that they only use on dashboards.
-    const groups = ids.filter((e) => e.startsWith('light.') && members(e).length && (areaOf(e) ? areaOf(e) === area : members(e).every((m) => areaOf(m) === area)));
+    const belongs = (e: string) => areaOf(e) ? areaOf(e) === area : members(e).every((m) => areaOf(m) === area);
+    const groups = ids.filter((e) => e.startsWith('light.') && members(e).length && belongs(e));
     const group = groups.sort((a, b) => members(b).length - members(a).length)[0];
     const inGroup = new Set(group && members(group));
     const light = group ?? lights[0];
     const more = lights.filter((e) => e !== light && !inGroup.has(e) && !members(e).length);
-    if (lights.length > 1 && !group) questions.push(`${about.name}: which light stands for the room? It has ${lights.length} and no group. A light group in Home Assistant works best.`);
+    if (lights.length > 1 && !group) {
+      questions.push(`${about.name}: which light stands for the room? It has ${lights.length} and no group.`
+        + ' A light group in Home Assistant works best.');
+    }
     if (!lights.length) questions.push(`${about.name} has no light. Is that right, and should it be shown at all?`);
     const [climate] = pick('climate');
     const presence = pick('binary_sensor', 'occupancy', 'presence', 'motion');
@@ -80,12 +84,19 @@ export function draft(hass: SetupHass): { settings: Settings; questions: string[
     // With a music library, its players are the speakers: the others would show the same ones twice.
     if (device.kind === 'player' && library && !device.module) continue;
     add(device.name, settingsFor(device, device.area && roomOf.get(device.area)));
-    if (device.kind === 'appliance') questions.push(`${device.name}: is it a ${device.type}? Should the cards remember that the finished load is still inside?`);
-    if (device.kind === 'vacuum') questions.push(`${device.name}: which rooms may it clean? Its page needs their numbers from the robot’s app, or areas matched in its settings in Home Assistant.`);
+    if (device.kind === 'appliance') {
+      questions.push(`${device.name}: is it a ${device.type}? Should the cards remember that the finished load is still inside?`);
+    }
+    if (device.kind === 'vacuum') {
+      questions.push(`${device.name}: which rooms may it clean? Its page needs their numbers from the robot’s app,`
+        + ' or areas matched in its settings in Home Assistant.');
+    }
   }
-  for (const id of ids.filter((e) => e.startsWith('person.'))) add(String(stateObj(hass, id)?.attributes?.friendly_name ?? id.slice(7)).split(' ')[0]!, { kind: 'person', entity: id });
-
   const people = ids.filter((e) => e.startsWith('person.'));
+  for (const entity of people) {
+    const name = String(stateObj(hass, entity)?.attributes?.friendly_name ?? entity.slice('person.'.length));
+    add(name.split(' ')[0]!, { kind: 'person', entity });
+  }
   if (people.length > 1) questions.push(`Whose presence should show? Taken: everybody in Home Assistant, ${people.length} people.`);
   const weather = ids.find((e) => e.startsWith('weather.'));
   const scripts = ids.filter((e) => e.startsWith('script.'));
@@ -93,7 +104,10 @@ export function draft(hass: SetupHass): { settings: Settings; questions: string[
   questions.push('Is one of the rooms a balcony, terrace or garden? It gets "outdoor": true, and home.outside if its sensors are the outside reading.');
   questions.push('Is there a picture of the home for the floor plan, with one length you know?');
   return {
-    settings: { version: 2, ...(weather && { home: { weather } }), rooms, ...(devices.length && { devices }), actions: [{ name: 'All off', icon: 'mdi:power', run: 'lights-off', message: 'All lights off' }] } as Settings,
+    settings: {
+      version: 2, ...(weather && { home: { weather } }), rooms, ...(devices.length && { devices }),
+      actions: [{ name: 'All off', icon: 'mdi:power', run: 'lights-off', message: 'All lights off' }],
+    } as Settings,
     questions,
   };
 }

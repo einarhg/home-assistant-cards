@@ -47,7 +47,8 @@ export function cut(walls: readonly (readonly Point[])[], openings: readonly Lin
       const gaps = openings.map(([p, q]) => [along(a, b, p), along(a, b, q)] as const)
         .flatMap(([s, t]) => (s == null || t == null ? [] : [[Math.max(0, Math.min(s, t)), Math.min(1, Math.max(s, t))] as const]))
         .filter(([s, t]) => t - s > 1e-6).sort((x, y) => x[0] - y[0]);
-      const at = (t: number): Point => t === 0 ? a : t === 1 ? b : [Number((a[0] + (b[0] - a[0]) * t).toFixed(2)), Number((a[1] + (b[1] - a[1]) * t).toFixed(2))];
+      const between = (from: number, to: number, t: number) => Number((from + (to - from) * t).toFixed(2));
+      const at = (t: number): Point => t === 0 ? a : t === 1 ? b : [between(a[0], b[0], t), between(a[1], b[1], t)];
       let from = 0;
       for (const [s, t] of gaps) {
         if (s > from) add(at(from), at(s));
