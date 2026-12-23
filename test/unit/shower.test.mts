@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ShowerSteam } from '../../src/cards/floorplan-panel/shower.ts';
+import { ShowerSteam } from '../../src/features/floorplan/shower.ts';
 
 const MIN = 60e3;
 const REST = 37; // the other rooms' humidity

@@ -1,13 +1,13 @@
 // The robot vacuum on the map: from its map coordinates (the position sensors) to plan units.
 
-import { profile } from '../../shared/profile.ts';
-import { attrOf, isMissing, stateObj, stateOf } from '../../shared/ha.ts';
-import { clamp } from '../../shared/num.ts';
-import { MOP_PHASE, jobName, vacuumBusy } from '../../shared/vacuum.ts';
-import type { HassState, HassStates } from '../../shared/ha.ts';
+import { profile } from '../../home/profile.ts';
+import { attrOf, isMissing, stateObj, stateOf } from '../../core/ha.ts';
+import { clamp } from '../../core/num.ts';
+import { MOP_PHASE, jobName, vacuumBusy } from '../../devices/vacuum/vacuum.ts';
+import type { HassState, HassStates } from '../../core/ha.ts';
 import type { MapConfig } from './config.ts';
-import { VIEW } from './geometry.ts';
-import type { Point } from './geometry.ts';
+import { VIEW } from '../../features/floorplan/geometry.ts';
+import type { Point } from '../../features/floorplan/geometry.ts';
 
 type Transform = NonNullable<MapConfig['vac_tf']>;
 export const POSITION_GAP = 30_000;

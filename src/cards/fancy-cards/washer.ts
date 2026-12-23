@@ -1,9 +1,9 @@
 // fancy-washer-card: an animated washing machine (spinning drum, water, bubbles, a display with
 // the time left), its program, temperature, spin and cycle count, and power/start/pause/abort buttons.
 
-import { isMissing, stateOf } from '../../shared/ha.ts';
-import { esc } from '../../shared/text.ts';
-import { CLOTHES, LAUNDRY_WAITING, WASHER, displayTime, programName, readWasher, secondsLeft, spinName, tempName, timeLeft, washerColor } from '../../shared/washer.ts';
+import { isMissing, stateOf } from '../../core/ha.ts';
+import { esc } from '../../core/text.ts';
+import { CLOTHES, LAUNDRY_WAITING, WASHER, displayTime, programName, readWasher, secondsLeft, spinName, tempName, timeLeft, washerColor } from '../../devices/appliance/washer.ts';
 import { FancyCard, fancyCss } from './base.ts';
 
 const DRUM_X = 120;

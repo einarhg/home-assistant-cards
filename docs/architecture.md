@@ -17,15 +17,23 @@ The code as it is today, how to add to it, and [what is still in the wrong place
 
 ## Folders and imports
 
-| Folder | Holds | May import |
-|---|---|---|
-| `src/shared/` | Everything more than one card uses | Other files in `src/shared/` |
-| `src/cards/<card>/` | Layout, taps, and what only that card shows | `src/shared/` and its own folder, never another card |
-| `config/` | Profiles, and the code that checks them | The profile's schema in `src/shared/` |
-| `test/` | Fixtures, snapshots, and behaviour and unit tests | Anything |
-| `*.mts` in the root | Building, checking and deploying | `config/` |
+| Folder | Holds |
+|---|---|
+| `src/core/` | Reading Home Assistant's states and calling its actions, numbers, text, time. Knows no home and no brand |
+| `src/home/` | The profile: what it may contain, and looking things up in it |
+| `src/ui/` | The base card and what is drawn everywhere: dial, level bar, buttons, colours. Knows no device |
+| `src/devices/<kind>/` | How a kind of device, a brand or an integration behaves |
+| `src/features/<feature>/` | What people use in any home: lights, climate, cleaning, laundry, music, films, weather, health, the floor plan |
+| `src/cards/<card>/` | The Lovelace cards: layout, taps, and which features are on the screen |
+| `config/` | Profiles, and the code that checks them |
+| `test/` | Fixtures, snapshots, and behaviour and unit tests |
+| `*.mts` in the root | Building, checking and deploying |
 
-`src/shared/profile.ts` is the only way to the profile. Code that needs a setting gets it from its caller, or from the
+A folder may import the ones above it in this table, never the ones below. Two kinds of device don't import each other,
+two features don't, and two cards don't: a card puts them together. `test/structure.mts` checks this on every test run,
+along with brand names in general code and files over 400 lines.
+
+`src/home/profile.ts` is the only way to the profile. Code that needs a setting gets it from its caller, or from the
 card's `config.ts`.
 
 ## Inside a card
@@ -41,7 +49,7 @@ card's `config.ts`.
 | `*-part.ts` (Home Map) | One part of the screen, with its own state, taps and drawing | Change another part's state. It asks that part, through `card` |
 
 Cards extend `SectionCard` (parts that redraw on their own: Overview, Lights) or `BaseCard` (one signature, one
-drawing), both in `src/shared/base-card.ts`. The Fancy cards are small: one file each. In the Home Map, start at
+drawing), both in `src/ui/base-card.ts`. The Fancy cards are small: one file each. In the Home Map, start at
 `model.ts` for what the map shows and when it redraws, and at `actions.ts` for where a tap goes.
 
 What goes wrong most often:
@@ -57,8 +65,8 @@ What goes wrong most often:
 - **Overview sections** redraw when their HTML changes. If a section uses its own key, cover everything it shows with a
   behaviour test.
 - **Unlocking** opens Home Assistant's own dialog (`canLock` in `ha.ts`). No card unlocks a door with a tap.
-- **Music:** hosts import `shared/music.ts`. Files inside `shared/music/` import each other directly, to avoid circles.
-- **The map and Overview share the laundry** controller and view in `shared/laundry/`. The map's laundry pop-up needs no
+- **Music:** hosts import `features/music/music.ts`. Files inside `features/music/` import each other directly, to avoid circles.
+- **The map and Overview share the laundry** controller and view in `features/laundry/`. The map's laundry pop-up needs no
   other card's file.
 
 ## It probably exists already
@@ -84,7 +92,7 @@ What goes wrong most often:
 ### A setting
 
 1. Check that it is one: [rule 1](../AGENTS.md#1-decide-where-it-belongs).
-2. Add it to `src/shared/profile-schema.ts` as optional, and to `config/load.mts` any check it needs, such as a room
+2. Add it to `src/home/profile-schema.ts` as optional, and to `config/load.mts` any check it needs, such as a room
    that has to exist.
 3. Read it in the card's `config.ts`. Without the setting, the card looks as it did before.
 4. Set it in `config/example/`. Leave it out of `config/studio/`, which proves that it is optional.
@@ -111,7 +119,7 @@ Hide it when its device or setting is missing. Add a scenario with it and one wi
 
 ### Something two cards need
 
-Move it to `src/shared/` in a commit of its own, use it in both cards, and delete the copies. If a card's snapshot
+Move it to `src/core/`, `src/ui/`, `src/devices/` and `src/features/` in a commit of its own, use it in both cards, and delete the copies. If a card's snapshot
 changes because the shared version is slightly different, that is fine: say what changed.
 
 ## Known exceptions
@@ -124,43 +132,44 @@ care of it.
 
 | Where | What |
 |---|---|
-| `shared/vacuum.ts`: `jobName`, `vacuumBusy`, `isReturning`, `MOP_PHASE` | Status words of one Xiaomi integration, and the helper that follows its mopping |
-| `shared/robot.ts`: `cleanMode`, `describeStatus`, `readRobot` | Xiaomi's clean mode setting, dock and cleaning progress, and device name |
-| `vacuum-panel/index.ts`: `_resetPart`, the do-not-disturb switch | A Xiaomi action, and a switch found by its entity ID |
+| `devices/vacuum/vacuum.ts`: `jobName`, `vacuumBusy`, `isReturning`, `MOP_PHASE` | Status words of one Xiaomi integration, and the helper that follows its mopping |
+| `devices/vacuum/robot.ts`: `cleanMode`, `describeStatus`, `readRobot` | Xiaomi's clean mode setting, dock and cleaning progress, and device name |
+| `features/cleaning/panel.ts`: `_resetPart`, the do-not-disturb switch | A Xiaomi action, and a switch found by its entity ID |
 | `floorplan-panel/`: `vacuum.ts`, `robot-part.ts`, `map-part.ts`, `clean-part.ts` | Xiaomi's position format and angles, its status words again, and several rooms in one command |
-| `shared/washer.ts`, `shared/laundry/`, `config/load.mts` | Home Connect's codes, Siemens rules for temperature and spin, and five entities that every washer must have |
-| `shared/scenes.ts` | Hue's scene names, order and icons. Scenes found by the start of their entity ID |
-| `shared/plex.ts`, `fancy-cards/movie.ts` | Plex, on a TV that reports "Plex" as its source |
-| `shared/music-library.ts`, `shared/music/model.ts`, `floorplan-panel/music-part.ts` | Music Assistant |
+| `devices/appliance/washer.ts`, `features/laundry/`, `config/load.mts` | Home Connect's codes, Siemens rules for temperature and spin, and five entities that every washer must have |
+| `devices/light/scenes.ts` | Hue's scene names, order and icons. Scenes found by the start of their entity ID |
+| `features/films/plex.ts`, `features/films/movie-card.ts` | Plex, on a TV that reports "Plex" as its source |
+| `features/music/browser.ts`, `features/music/model.ts`, `floorplan-panel/music-part.ts` | Music Assistant |
 | `floorplan-panel/summary.ts`: `alerts` | Versatile Thermostat's attributes |
-| `shared/health.ts`: `pairedDevices`, `findings` | Which integrations show the same device twice, and which ones are media |
+| `features/health/health.ts`: `pairedDevices`, `findings` | Which integrations show the same device twice, and which ones are media |
 
 **One home in the code** (settings in phase 1, features in phase 4)
 
 | Where | What |
 |---|---|
-| `fancy-cards/movie.ts`, `fancy-cards/cinema.ts` | Six fixed lamp groups, "Living room", mode names that end in " · Plex", and a drawing of one room |
-| `shared/entities.ts`, `floorplan-panel/rail.ts`, `floorplan-panel/actions.ts`, `config/load.mts` | Fixed places and labels for "Goodnight" and "Downstairs" |
+| `features/films/movie-card.ts`, `features/films/cinema.ts` | Six fixed lamp groups, "Living room", mode names that end in " · Plex", and a drawing of one room |
+| `home/entities.ts`, `floorplan-panel/rail.ts`, `floorplan-panel/actions.ts`, `config/load.mts` | Fixed places and labels for "Goodnight" and "Downstairs" |
 | `living-room-panel/` | Named after a room and always shows `mainRoom`. A switch that is called and drawn as a scooter |
-| `shared/profile-schema.ts`: `devicesConfig`, and `roles` in `planConfig` | One lock, door, smoke sensor, person, washer, robot and hot tub, and one room for each role |
+| `home/profile-schema.ts`: `devicesConfig`, and `roles` in `planConfig` | One lock, door, smoke sensor, person, washer, robot and hot tub, and one room for each role |
 | `floorplan-panel/sheet.ts` | The hot tub under the heading "Outside" |
-| `vacuum-panel/view.ts`, `floorplan-panel/index.ts` | "Apartment" in a title and a description |
+| `features/cleaning/view.ts`, `floorplan-panel/index.ts` | "Apartment" in a title and a description |
+
+`test/structure-exceptions.json` lists the files that break a rule the tests can check.
 
 **Structure** (phase 2)
 
 | Where | What |
 |---|---|
-| `shared/`: `entities`, `house`, `music/model`, `plan-rooms`, `robot`, `vacuum`, `washer`. `floorplan-panel/`: `config`, `geometry`, `lightmap`, `map-part`, `plan`, `styles`, `vacuum`. `lights-panel/config`, `overview-panel/config`. `living-room-panel/`: `config`, `model` | Read the profile while loading. Only the four `config` files should |
-| `floorplan-panel/config.ts`, `living-room-panel/config.ts` | Import types from `fancy-cards` |
+| `home/`: `entities`, `house`, `plan-rooms`. `devices/`: `vacuum/`, `appliance/washer`. `features/`: `music/model`, `floorplan/`, `lights/config`. `floorplan-panel/`: `config`, `map-part`, `styles`, `vacuum`. `overview-panel/config`, `living-room-panel/`: `config`, `model` | Read the profile while loading |
 | `floorplan-panel/`: `header-part`, `media-part`, `popup-part`, `screens-part`. `living-room-panel/index.ts` | Show another file's card, which then has to be registered too |
 | `fancy-cards/hero.ts`, `floorplan-panel/summary.ts`, `overview-panel/view.ts` | A copy each of the greeting |
 | `fancy-cards/hero.ts`, `living-room-panel/model.ts`, `overview-panel/view.ts`, `floorplan-panel/clean-part.ts` | Their own words for the washer |
-| `shared/music-library.ts`, `floorplan-panel/lightmap.ts` | Longer than 400 lines |
+| `features/music/browser.ts`, `features/floorplan/lightmap.ts` | Longer than 400 lines |
 | The washer's, robot's and humidity settings | [Several names for the same thing](any-home-plan.md#where-todays-files-and-settings-go) |
 
 **Limits** (phases 5 and 6)
 
 | Where | What |
 |---|---|
-| `shared/dial.ts`, `shared/time.ts`, `shared/washer.ts`, `floorplan-panel/`: `header-part`, `layers`, `rail`, `summary`. `overview-panel/view.ts` | °C and a 24-hour clock |
+| `ui/dial.ts`, `core/time.ts`, `devices/appliance/washer.ts`, `floorplan-panel/`: `header-part`, `layers`, `rail`, `summary`. `overview-panel/view.ts` | °C and a 24-hour clock |
 | `config/load.mts`, `planConfig` | Walls are only horizontal or vertical, doors are hand-written paths, and there is one floor |

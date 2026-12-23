@@ -1,4 +1,4 @@
-import type { HassState, ServiceData, ServiceTarget } from '../src/shared/ha.ts';
+import type { HassState, ServiceData, ServiceTarget } from '../src/core/ha.ts';
 
 export type States = Record<string, HassState | undefined>;
 export type Config = Record<string, unknown>;

@@ -1,23 +1,23 @@
-import { profile } from '../../shared/profile.ts';
-import { activePlex } from '../../shared/plex.ts';
+import { profile } from '../../home/profile.ts';
+import { activePlex } from '../../features/films/plex.ts';
 // The floor plan: building it (turned a quarter in portrait), its lights, curtains, badges, rooms,
 // the washer), and drawing it from HA state (light buttons and strings, rooms, radiators, door, curtains,
 // badges, the TV, the speaker and the balcony weather).
 
-import { drumContents } from '../../shared/laundry/view.ts';
-import { HistoryRequest } from '../../shared/history.ts';
-import { attrOf, isMissing, numberOf, stateObj, stateOf, stateText } from '../../shared/ha.ts';
-import { esc } from '../../shared/text.ts';
+import { drumContents } from '../../features/laundry/view.ts';
+import { HistoryRequest } from '../../core/history.ts';
+import { attrOf, isMissing, numberOf, stateObj, stateOf, stateText } from '../../core/ha.ts';
+import { esc } from '../../core/text.ts';
 import { OPEN_PLAN } from './config.ts';
 import type { MapRoom } from './config.ts';
-import { VIEW, points } from './geometry.ts';
+import { VIEW, points } from '../../features/floorplan/geometry.ts';
 import { CELL, GRID } from './glow-part.ts';
 import type { ActiveLamp } from './glow-part.ts';
 import { roomLabel } from './layers.ts';
 import type { MapLayer } from './layers.ts';
 import type { MapHass, PlanModel } from './model.ts';
-import { DEFS, DOORS, FURNITURE, HOT_TUB, PRECIPITATION, RADIATOR_GLOW, SHOWER_STEAM, TV_LIGHT, WALLS } from './plan.ts';
-import { ShowerSteam, WINDOW } from './shower.ts';
+import { DEFS, DOORS, FURNITURE, HOT_TUB, PRECIPITATION, RADIATOR_GLOW, SHOWER_STEAM, TV_LIGHT, WALLS } from '../../features/floorplan/plan.ts';
+import { ShowerSteam, WINDOW } from '../../features/floorplan/shower.ts';
 import { bathroomHumidity } from './summary.ts';
 import { vacuumJob } from './vacuum.ts';
 

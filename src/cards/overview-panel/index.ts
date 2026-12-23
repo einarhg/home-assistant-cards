@@ -12,26 +12,26 @@
 // It uses SectionCard for clicks on data-a controls, service calls and the toast, but draws
 // section by section instead of redrawing the whole card.
 
-import { SectionCard, defineCard } from '../../shared/base-card.ts';
-import './health-card.ts';
-import { ThermostatTargets, dragDial } from '../../shared/dial.ts';
-import { attrOf, canLock, stateOf, navigate, openMoreInfo } from '../../shared/ha.ts';
-import type { HassServices } from '../../shared/ha.ts';
-import { bindPlayer, openLibrary, tickPlayers } from '../../shared/music.ts';
-import type { PlayerHass } from '../../shared/music/model.ts';
-import { skyGradient, skyPhase } from '../../shared/sky.ts';
-import { esc } from '../../shared/text.ts';
-import { VacuumControl } from '../../shared/vacuum.ts';
+import { SectionCard, defineCard } from '../../ui/base-card.ts';
+import '../../features/health/health-card.ts';
+import { ThermostatTargets, dragDial } from '../../ui/dial.ts';
+import { attrOf, canLock, stateOf, navigate, openMoreInfo } from '../../core/ha.ts';
+import type { HassServices } from '../../core/ha.ts';
+import { bindPlayer, openLibrary, tickPlayers } from '../../features/music/music.ts';
+import type { PlayerHass } from '../../features/music/model.ts';
+import { skyGradient, skyPhase } from '../../ui/sky.ts';
+import { esc } from '../../core/text.ts';
+import { VacuumControl } from '../../devices/vacuum/vacuum.ts';
 import { DEFAULTS } from './config.ts';
 import type { OverviewConfig } from './config.ts';
 
 import { PAGE } from './layout.ts';
 import { sections } from './sections.ts';
-import { Laundry } from '../../shared/laundry/controller.ts';
-import { HistoryRequest } from '../../shared/history.ts';
-import type { HassWebSocket, HistoryResult } from '../../shared/history.ts';
-import { ForecastFeed } from '../../shared/weather.ts';
-import type { ForecastHass } from '../../shared/weather.ts';
+import { Laundry } from '../../features/laundry/controller.ts';
+import { HistoryRequest } from '../../core/history.ts';
+import type { HassWebSocket, HistoryResult } from '../../core/history.ts';
+import { ForecastFeed } from '../../features/weather/weather.ts';
+import type { ForecastHass } from '../../features/weather/weather.ts';
 
 interface OverviewHass extends PlayerHass, HassServices, HassWebSocket, ForecastHass {
   locale?: { language?: string };

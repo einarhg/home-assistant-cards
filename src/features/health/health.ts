@@ -1,0 +1,153 @@
+import { areaName, freshNumber, stateOf } from '../../core/ha.ts';
+import type { HassStates, HassRegistry, HassState } from '../../core/ha.ts';
+import type { HistoryResult } from '../../core/history.ts';
+import { ROOMS } from '../../home/house.ts';
+import { readWasher, WASHER } from '../../devices/appliance/washer.ts';
+
+type Home = HassStates & HassRegistry;
+const climateSensors = new Set(ROOMS.flatMap(room => [room.temp, room.humidity]));
+const day = 86400000;
+export const week = 7 * day;
+export type Category = 'attention' | 'review' | 'off';
+type Kind = 'battery' | 'offline' | 'stale' | 'disabled' | 'failed';
+interface Issue { id: string; name: string; kind: Kind; since: number; value: string }
+export interface Finding {
+  key: string; name: string; area: string; device?: string | undefined;
+  category: Category; issues: Issue[]; working: number; power?: string | undefined;
+  integration: boolean;
+}
+
+export function lowBattery(id: string, s: HassState) {
+  if (s.attributes?.device_class !== 'battery') return;
+  if (id.startsWith('binary_sensor.') && s.state === 'on') return 'low';
+  const pct = parseFloat(s.state);
+  if (id.startsWith('sensor.') && pct >= 0 && pct <= 20) return Math.round(pct) + '%';
+  return undefined;
+}
+
+// Only the newest retained run is actionable. Skipped conditions and cancellations
+// are normal, and an old failure must clear when the next run succeeds.
+export function failedRuns(raw: unknown, now = Date.now()) {
+  const latest = new Map<string, { at: number; failed: boolean }>();
+  if (!Array.isArray(raw)) return null;
+  for (const run of raw) {
+    if (!run?.item_id || !run.timestamp?.finish) continue;
+    const at = Date.parse(run.timestamp.finish);
+    const id = String(run.item_id);
+    if (at > now - week && at > (latest.get(id)?.at ?? 0))
+      latest.set(id, { at, failed: !!run.error || run.script_execution === 'error' });
+  }
+  return new Map([...latest].flatMap(([key, record]) => record.failed ? [[key, record.at] as const] : []));
+}
+
+export function age(since: number, now: number) {
+  const ms = now - since;
+  if (!Number.isFinite(ms) || ms < 0) return '';
+  if (ms >= week - 1000) return '7d+';
+  if (ms >= day) return Math.floor(ms / day) + 'd';
+  if (ms >= 3600000) return Math.floor(ms / 3600000) + 'h';
+  return ms < 60000 ? '<1m' : Math.floor(ms / 60000) + 'm';
+}
+
+// Walk back only through uninterrupted unavailable samples. In particular, a
+// restart resets last_changed even when the device was already offline.
+function offlineSince(id: string, s: HassState, history?: HistoryResult) {
+  let at = Date.parse(s.last_changed ?? '');
+  const rows = history?.r[id];
+  if (!rows || !history || at > history.end) return at;
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const row = rows[i]!;
+    if ((row.s ?? row.state) !== 'unavailable') break;
+    const t = row.lu != null ? row.lu * 1000 : Date.parse(row.last_updated ?? row.last_changed ?? '');
+    if (Number.isFinite(t)) at = Math.min(at, t);
+  }
+  return at;
+}
+
+// Hue/Matter can expose one light twice. Music Assistant can also mirror a TV.
+// Only join unambiguous pairs across integrations with the same name and area.
+function pairedDevices(h: Home) {
+  const names = new Map<string, string[]>();
+  const platforms = new Map<string,string>();
+  for (const e of Object.values(h.entities ?? {})) {
+    if (e?.device_id && e.platform) platforms.set(e.device_id,e.platform);
+  }
+  for (const [id,d] of Object.entries(h.devices ?? {})) {
+    const name = d?.name_by_user || d?.name;
+    if (!d?.area_id || !name || !platforms.has(id)) continue;
+    const key = JSON.stringify([d.area_id,name]);
+    names.set(key,[...(names.get(key) ?? []),id]);
+  }
+  const paired = new Map<string,string>();
+  for (const ids of names.values()) {
+    const [a,b] = ids;
+    if (ids.length !== 2 || !a || !b) continue;
+    const pair = new Set([platforms.get(a),platforms.get(b)]);
+    const model = h.devices?.[a]?.model;
+    if (pair.has('hue') && pair.has('matter') && model && model === h.devices?.[b]?.model) paired.set(b,a);
+    if (pair.has('music_assistant') && pair.has('webostv')) paired.set(b,a);
+  }
+  return paired;
+}
+
+export function findings(h: Home, history?: HistoryResult, failures?: Map<string, number> | null, now = Date.now()) {
+  const groups = new Map<string, Finding>();
+  const reporting = new Map<string, number>();
+  const pairs = pairedDevices(h);
+  const deviceOf = (id?: string) => id && h.entities?.[id]?.device_id;
+  const washer = readWasher(h, WASHER);
+  const power = [WASHER.power, WASHER.powerSwitch].find(id => stateOf(h, id) === 'off');
+  const sleeping = washer.off && !washer.run && !washer.error && !washer.pause &&
+    ![WASHER.power, WASHER.powerSwitch].some(id => stateOf(h, id) === 'on') && deviceOf(power);
+
+  for (const [id,s] of Object.entries(h.states ?? {})) {
+    if (!s) continue;
+    const device = deviceOf(id) || undefined;
+    const key = device ? pairs.get(device) ?? device : id;
+    const domain = id.split('.')[0];
+    const name = String(s.attributes?.friendly_name || id);
+    const since = Date.parse(s.last_changed ?? '');
+    const battery = lowBattery(id, s);
+    const failure = failures?.get(String(s.attributes?.id ?? ''));
+    let issue: Issue | undefined;
+    if (s.state === 'unavailable') {
+      issue = { id, name, kind:'offline', since:offlineSince(id,s,history), value:'Unavailable' };
+    } else {
+      if (device && s.state !== 'unknown' && !['button','update','event'].includes(domain!))
+        reporting.set(key, (reporting.get(key) ?? 0) + 1);
+      if (battery) issue = {id,name,kind:'battery',since,value:battery};
+      else if (domain === 'automation' && s.state === 'off') issue = {id,name,kind:'disabled',since,value:'Disabled'};
+      else if (domain === 'automation' && failure) issue = {id,name,kind:'failed',since:failure,value:'Run failed'};
+      else if (climateSensors.has(id) && freshNumber(h,id) == null) {
+        const last = Date.parse(s.last_reported || s.last_updated || s.last_changed || '');
+        if (now - last >= 6 * 3600000) issue = {id,name,kind:'stale',since:last,value:s.last_reported ? 'No report' : 'Unchanged'};
+      }
+    }
+    if (!issue) continue;
+    let group = groups.get(key);
+    if (!group) {
+      const reg = device ? h.devices?.[device] : undefined;
+      const title = reg?.name_by_user || reg?.name || name;
+      group = {key, device, integration:true, name:/^[a-f0-9-]{32,}$/i.test(title) ? 'Media player' : title,
+        area:areaName(h,id), category:'review', working:0, issues:[]};
+      groups.set(key,group);
+    }
+    if (!['music_assistant','plex','cast'].includes(h.entities?.[id]?.platform ?? '')) group.integration = false;
+    group.issues.push(issue);
+  }
+  for (const g of groups.values()) {
+    g.working = reporting.get(g.key) ?? 0;
+    g.issues.sort((a,b) => a.since - b.since || a.name.localeCompare(b.name));
+    if (g.device && g.device === sleeping && g.issues.every(i => i.kind === 'offline')) {
+      g.category = 'off';
+      g.power = power;
+    } else if (g.issues.some(i => {
+      if (i.kind === 'disabled') return false;
+      if (i.kind === 'offline') return !g.working && !g.integration && now-i.since >= 15*60000;
+      return true;
+    })) g.category = 'attention';
+  }
+  const rank = {attention:0,review:1,off:2};
+  return [...groups.values()].sort((a,b) => rank[a.category]-rank[b.category] ||
+    a.issues[0]!.since-b.issues[0]!.since || a.name.localeCompare(b.name));
+}

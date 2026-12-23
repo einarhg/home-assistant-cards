@@ -1,13 +1,13 @@
 // Assemble map defaults from the selected home. Lovelace can still override them.
-import { profile } from '../../shared/profile.ts';
-import type { MovieConfig } from '../fancy-cards/movie.ts';
-import type { HeatingConfig } from '../fancy-cards/heating.ts';
-import { SUN, DOOR, SMOKE, GOODNIGHT, DOWNSTAIRS } from '../../shared/entities.ts';
-import { PLAN_ROOMS } from '../../shared/plan-rooms.ts';
-import type { PlanFixture, PlanRoom } from '../../shared/plan-rooms.ts';
-import { LOCK, OUTSIDE_TEMP, SPEAKER, WEATHER } from '../../shared/house.ts';
-import { VACUUM } from '../../shared/vacuum.ts';
-import { LAUNDRY_WAITING, WASHER } from '../../shared/washer.ts';
+import { profile } from '../../home/profile.ts';
+import type { MovieConfig } from '../../features/films/movie-card.ts';
+import type { HeatingConfig } from '../../features/climate/heating-card.ts';
+import { SUN, DOOR, SMOKE, GOODNIGHT, DOWNSTAIRS } from '../../home/entities.ts';
+import { PLAN_ROOMS } from '../../home/plan-rooms.ts';
+import type { PlanFixture, PlanRoom } from '../../home/plan-rooms.ts';
+import { LOCK, OUTSIDE_TEMP, SPEAKER, WEATHER } from '../../home/house.ts';
+import { VACUUM } from '../../devices/vacuum/vacuum.ts';
+import { LAUNDRY_WAITING, WASHER } from '../../devices/appliance/washer.ts';
 
 const { home, devices, plan } = profile;
 export const HOT_TUB_POWER = devices.hot_tub_power;

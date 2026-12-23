@@ -1,0 +1,45 @@
+// What the source must look like (docs/architecture.md): which folder may import which, no brand or home in general
+// code, and files that do one thing. structure-exceptions.json lists what breaks a rule today. An entry that is no
+// longer needed fails the test too, so the list can only get shorter.
+import { readFileSync, readdirSync } from 'node:fs';
+import { posix } from 'node:path';
+
+/** A folder may import the ones before it, and itself. */
+const LAYERS = ['core', 'home', 'ui', 'devices', 'features', 'cards'];
+/** In these, each folder stands alone: the layers after them put them together. */
+const APART = ['devices', 'features', 'cards'];
+/** Words of one brand, integration or model. They belong in that brand's device module. */
+const BRANDS = /[Xx]iaomi|\bmiot\b|[Ss]iemens|[Bb]osch|[Hh]ome ?[Cc]onnect|[Rr]oborock|[Dd]reame|[Ee]covacs|\bHue\b|'hue'|[Pp]lex|[Ss]onos|[Mm]usic[ _][Aa]ssistant|[Vv]ersatile|[Ww]eb[Oo][Ss]|[Aa]qara|[Ss]helly/;
+const LONGEST = 400;
+
+export interface Source { path: string; text: string }
+
+const importsOf = ({ path, text }: Source) => [...text.matchAll(/(?:from|import)\s*\(?\s*['"](\.[^'"]+)['"]/g)]
+  .map((match) => posix.normalize(posix.join(posix.dirname(path), match[1]!)));
+
+/** Every broken rule, as "file: what is wrong". Paths start in src/. */
+export function problems(sources: Source[]) {
+  const out: string[] = [];
+  for (const source of sources) {
+    const { path, text } = source;
+    const [layer = '', folder] = path.split('/');
+    if (!LAYERS.includes(layer)) out.push(`${path}: is in no layer`);
+    for (const target of importsOf(source)) {
+      const [theirs = '', other] = target.split('/');
+      if (LAYERS.indexOf(theirs) > LAYERS.indexOf(layer)) out.push(`${path}: ${layer} must not import ${target}`);
+      else if (theirs === layer && APART.includes(layer) && other !== folder && target.split('/').length > 2) out.push(`${path}: must not import its neighbour ${target}`);
+    }
+    if (layer !== 'devices') {
+      const brand = text.replace(/^\s*(?:\/\/|\*|\/\*).*$/gm, '').match(BRANDS)?.[0];
+      if (brand) out.push(`${path}: names a brand`);
+    }
+    if (text.split('\n').length > LONGEST + 1) out.push(`${path}: is longer than ${LONGEST} lines`);
+  }
+  return [...new Set(out)];
+}
+
+/** The project's own source files. */
+export function sources(): Source[] {
+  return readdirSync('src', { recursive: true, encoding: 'utf8' }).map((path) => path.replaceAll('\\', '/'))
+    .filter((path) => path.endsWith('.ts')).map((path) => ({ path, text: readFileSync('src/' + path, 'utf8') }));
+}

@@ -32,7 +32,7 @@
 //   styles.ts            the CSS
 //   config.ts            rooms, fixtures and default entities
 
-import { defineCard } from '../../shared/base-card.ts';
+import { defineCard } from '../../ui/base-card.ts';
 import { HomeMap } from './card.ts';
 
 defineCard('floorplan-panel-card', HomeMap, { name: 'Floor plan panel', description: 'Live apartment floor plan with lights, heat, doors and room controls' });

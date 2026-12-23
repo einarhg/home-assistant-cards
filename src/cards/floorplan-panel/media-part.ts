@@ -1,8 +1,8 @@
 // The Media tab: the music card (the player, its speakers, and the library always open) with the Movie night menu
 // (movie-night-card) beside it. Movie night shows Plex and its controls while it plays on the TV.
 
-import { isMissing } from '../../shared/ha.ts';
-import { Deck, hasLibrary, libraryElement, readPlayer } from '../../shared/music.ts';
+import { isMissing } from '../../core/ha.ts';
+import { Deck, hasLibrary, libraryElement, readPlayer } from '../../features/music/music.ts';
 import type { HomeMap } from './card.ts';
 
 /** Up to this width the music card is one column, with the library in one row (the same width as in screens-styles.ts). */

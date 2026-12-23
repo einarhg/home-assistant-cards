@@ -51,11 +51,11 @@ Don't work around it in a card or the profile, and don't leave the device out si
 
 ## 3. Keep the structure
 
-- **Imports go one way.** A card uses `src/shared/` and its own folder, never another card. Shared code never knows a
-  card.
+- **Imports go one way,** down the [layers](docs/architecture.md#folders-and-imports): core, home, ui, devices, features,
+  cards. Two features, two kinds of device or two cards never import each other. The tests check it.
 - **Settings are handed in.** Only a card's `config.ts` reads the profile. Everything else gets what it needs from its
   caller.
-- **Every fact and every piece of logic exists once.** Look in `src/shared/` before writing a helper. Shared code wins
+- **Every fact and every piece of logic exists once.** Look for it before writing a helper. Shared code wins
   over a card's own near-copy, even when the card did something slightly differently. Tell the owner what changed, from
   the snapshot diff.
 - **One name for each thing,** the same in the profile, the code and the docs. It says what the thing is for, not which
@@ -81,7 +81,7 @@ A change is done when all of this is true:
 
 | You changed | Update |
 |---|---|
-| A setting | `src/shared/profile-schema.ts`, the checks in `config/load.mts`, `config/example/`, `test/unit/profile.test.mts`, [config/README.md](config/README.md) |
+| A setting | `src/home/profile-schema.ts`, the checks in `config/load.mts`, `config/example/`, `test/unit/profile.test.mts`, [config/README.md](config/README.md) |
 | What a card shows or does | A scenario in `test/fixtures/`, [docs/cards.md](docs/cards.md) |
 | Support for a device or brand | Its recorded states in a fixture, the table in [docs/devices.md](docs/devices.md) |
 | Where code lives, or a known exception | [docs/architecture.md](docs/architecture.md) |

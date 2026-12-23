@@ -3,8 +3,8 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { callService } from '../../src/shared/ha.ts';
-import type { HassServices } from '../../src/shared/ha.ts';
+import { callService } from '../../src/core/ha.ts';
+import type { HassServices } from '../../src/core/ha.ts';
 
 test('sends the call to HA, with empty data when none is given', async () => {
   const calls: Parameters<HassServices['callService']>[] = [];

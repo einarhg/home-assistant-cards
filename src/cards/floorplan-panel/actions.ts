@@ -1,8 +1,8 @@
-import { controlPlex } from '../../shared/plex.ts';
+import { controlPlex } from '../../features/films/plex.ts';
 // The map has a single tap router. A hold/drag consumes its own click first.
 // The closest control wins (e.g. a fixture inside a room row).
-import { bindHold } from '../../shared/hold.ts';
-import { attrOf, openMoreInfo, stateOf } from '../../shared/ha.ts';
+import { bindHold } from '../../ui/hold.ts';
+import { attrOf, openMoreInfo, stateOf } from '../../core/ha.ts';
 import { LAYERS } from './layers.ts';
 
 import type { HomeMap } from './card.ts';

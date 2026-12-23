@@ -37,7 +37,7 @@ await build({
   plugins: [{
     name: 'home-profile',
     setup(builder) {
-      builder.onLoad({ filter: /[\\/]shared[\\/]profile\.ts$/ }, () => ({
+      builder.onLoad({ filter: /[\\/]home[\\/]profile\.ts$/ }, () => ({
         contents: 'export const profile = ' + JSON.stringify(profile),
       }));
     },

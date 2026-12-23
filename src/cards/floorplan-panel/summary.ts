@@ -1,17 +1,17 @@
 // The header's words: things that need a look (alerts), and one line about what matters right now.
 // Also the bathroom's humidity, for the shower steam.
 
-import { outsideReading } from '../../shared/outside.ts';
-import { numberOf, stateObj, stateOf } from '../../shared/ha.ts';
-import type { HassStates } from '../../shared/ha.ts';
-import { WASHER, readWasher, secondsLeft, timeLeft } from '../../shared/washer.ts';
-import { weatherName } from '../../shared/weather.ts';
-import type { ForecastEntry } from '../../shared/weather.ts';
+import { outsideReading } from '../../features/weather/outside.ts';
+import { numberOf, stateObj, stateOf } from '../../core/ha.ts';
+import type { HassStates } from '../../core/ha.ts';
+import { WASHER, readWasher, secondsLeft, timeLeft } from '../../devices/appliance/washer.ts';
+import { weatherName } from '../../features/weather/weather.ts';
+import type { ForecastEntry } from '../../features/weather/weather.ts';
 import { HOT_TUB_POWER, VACUUM_ROOM } from './config.ts';
 import type { MapConfig, MapRoom } from './config.ts';
-import { inPolygon } from './geometry.ts';
-import type { Point } from './geometry.ts';
-import { vacuumBusy } from '../../shared/vacuum.ts';
+import { inPolygon } from '../../features/floorplan/geometry.ts';
+import type { Point } from '../../features/floorplan/geometry.ts';
+import { vacuumBusy } from '../../devices/vacuum/vacuum.ts';
 
 /**
  * Things that need a look, worst first: { sev 1–3, t (text), and what a tap opens: more (entity),

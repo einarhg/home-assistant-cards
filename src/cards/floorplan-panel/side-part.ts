@@ -1,11 +1,11 @@
 // The side panel on Home (below the map in portrait): music, weather, the vacuum button, and Goodnight, All off
 // and Downstairs. Each card redraws only when its HTML changes. Also what switches a room's or every light.
 
-import { activePlex, plexHtml } from '../../shared/plex.ts';
-import { stateOf } from '../../shared/ha.ts';
-import { powerDomain, roomLights } from '../../shared/lights.ts';
-import { readPlayer } from '../../shared/music/model.ts';
-import { playerHtml, tickPlayers } from '../../shared/music.ts';
+import { activePlex, plexHtml } from '../../features/films/plex.ts';
+import { stateOf } from '../../core/ha.ts';
+import { powerDomain, roomLights } from '../../devices/light/lights.ts';
+import { readPlayer } from '../../features/music/model.ts';
+import { playerHtml, tickPlayers } from '../../features/music/music.ts';
 import { actionsHtml, vacuumCardHtml, weatherCardHtml } from './rail.ts';
 import type { HomeMap } from './card.ts';
 

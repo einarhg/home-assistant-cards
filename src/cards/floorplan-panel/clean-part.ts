@@ -2,16 +2,16 @@
 // it is doing, what to clean and how) and the washer. Rooms the robot knows as one are picked as one. The picks live
 // on this screen only: another screen doesn't know them.
 
-import { attrOf, stateOf } from '../../shared/ha.ts';
-import { createLaundryPanel } from '../../shared/laundry/popup.ts';
-import { Pending } from '../../shared/pending.ts';
-import { ROBOT, batteryRing, cleanMode, readPart, readRobot, robotSvg } from '../../shared/robot.ts';
-import type { Robot, VacuumConfig } from '../../shared/robot.ts';
-import { esc } from '../../shared/text.ts';
-import { isReturning, vacuumBusy } from '../../shared/vacuum.ts';
+import { attrOf, stateOf } from '../../core/ha.ts';
+import { createLaundryPanel } from '../../features/laundry/popup.ts';
+import { Pending } from '../../core/pending.ts';
+import { ROBOT, batteryRing, cleanMode, readPart, readRobot, robotSvg } from '../../devices/vacuum/robot.ts';
+import type { Robot, VacuumConfig } from '../../devices/vacuum/robot.ts';
+import { esc } from '../../core/text.ts';
+import { isReturning, vacuumBusy } from '../../devices/vacuum/vacuum.ts';
 import type { HomeMap } from './card.ts';
 import type { MapRoom } from './config.ts';
-import { inPolygon } from './geometry.ts';
+import { inPolygon } from '../../features/floorplan/geometry.ts';
 
 /** The dock may wash the mop for a while before the robot sets off. */
 const START_WAIT = 3 * 60_000;

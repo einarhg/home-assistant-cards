@@ -1,8 +1,8 @@
 // The top bar: the clock and date, the summary line, a second line that rotates through a few facts,
 // and the warnings button. The tabs are tabs-part.ts.
 
-import { areaName, stateOf } from '../../shared/ha.ts';
-import { esc } from '../../shared/text.ts';
+import { areaName, stateOf } from '../../core/ha.ts';
+import { esc } from '../../core/text.ts';
 import type { Alert } from './summary.ts';
 import { alerts, houseHour, summaryLine } from './summary.ts';
 import type { HomeMap } from './card.ts';

@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { connect } from './deploy-connection.mts';
 import { configuredEntities } from './config/audit.mts';
 import { loadHome, profilePath, selected } from './config/load.mts';
-import type { HassState } from './src/shared/ha.ts';
+import type { HassState } from './src/core/ha.ts';
 
 const profile = loadHome(selected);
 const { home, rooms } = profile;

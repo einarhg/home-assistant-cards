@@ -1,8 +1,8 @@
 // Selected room controls replace the rail on wide screens and slide up on phones.
 
-import { ThermostatTargets } from '../../shared/dial.ts';
-import { canLock, openMoreInfo, stateOf } from '../../shared/ha.ts';
-import { dragBrightness } from '../../shared/level-bar.ts';
+import { ThermostatTargets } from '../../ui/dial.ts';
+import { canLock, openMoreInfo, stateOf } from '../../core/ha.ts';
+import { dragBrightness } from '../../devices/light/brightness.ts';
 import { sheetBodyHtml, sheetHeadHtml } from './sheet.ts';
 import type { HomeMap } from './card.ts';
 

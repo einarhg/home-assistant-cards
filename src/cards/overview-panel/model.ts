@@ -1,7 +1,7 @@
-import type { HassRegistry, HassStates } from '../../shared/ha.ts';
-import { lowBattery } from '../../shared/health.ts';
-import { fixtureState } from '../../shared/lights.ts';
-import { PLAN_ROOMS } from '../../shared/plan-rooms.ts';
+import type { HassRegistry, HassStates } from '../../core/ha.ts';
+import { lowBattery } from '../../features/health/health.ts';
+import { fixtureState } from '../../devices/light/lights.ts';
+import { PLAN_ROOMS } from '../../home/plan-rooms.ts';
 // Reads what the overview shows from HA. Plain data in, plain data out: no HTML here.
 
 /** Lamps on the floor plan that are on, counted as the Home Map counts them. */

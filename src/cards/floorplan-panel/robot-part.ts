@@ -1,13 +1,13 @@
-import { HistoryRequest } from '../../shared/history.ts';
+import { HistoryRequest } from '../../core/history.ts';
 // The robot vacuum on the plan: its dot (hidden at the dock), the room it is in, and the track of the
 // current clean from HA's history.
 
-import { stateObj, stateOf } from '../../shared/ha.ts';
-import type { HassState, HassStates } from '../../shared/ha.ts';
-import type { HassWebSocket } from '../../shared/history.ts';
-import { inPolygon } from './geometry.ts';
-import { crossesWall } from './lightmap.ts';
-import type { Point } from './geometry.ts';
+import { stateObj, stateOf } from '../../core/ha.ts';
+import type { HassState, HassStates } from '../../core/ha.ts';
+import type { HassWebSocket } from '../../core/history.ts';
+import { inPolygon } from '../../features/floorplan/geometry.ts';
+import { crossesWall } from '../../features/floorplan/lightmap.ts';
+import type { Point } from '../../features/floorplan/geometry.ts';
 import type { MapConfig } from './config.ts';
 import type { PlanModel } from './model.ts';
 import { atDock, planDirection, positionDelayed, POSITION_GAP, readPosition, toPlan } from './vacuum.ts';

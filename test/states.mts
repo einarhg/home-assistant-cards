@@ -1,7 +1,7 @@
 // Example home states for browser tests, with fictional devices and residents.
 // Only the attributes the cards read are kept. Fixtures copy this and change what a scenario needs.
 
-import type { HassState } from '../src/shared/ha.ts';
+import type { HassState } from '../src/core/ha.ts';
 
 export type TestState = HassState & { attributes: Record<string, unknown> };
 export type TestStates = Record<string, TestState>;

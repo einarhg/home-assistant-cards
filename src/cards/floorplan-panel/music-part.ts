@@ -2,10 +2,10 @@
 // the speaker on the map to open it; it shows the shared player for the speaker it controls and a button
 // per speaker to move the music there.
 
-import { bindHold } from '../../shared/hold.ts';
-import { bindPlayer, musicAssistantPlayers, openLibrary, playerHtml, speakerName, tickPlayers } from '../../shared/music.ts';
+import { bindHold } from '../../ui/hold.ts';
+import { bindPlayer, musicAssistantPlayers, openLibrary, playerHtml, speakerName, tickPlayers } from '../../features/music/music.ts';
 import { POPUP_FRAME, speakersHtml } from './music-popup.ts';
-import { stateObj } from '../../shared/ha.ts';
+import { stateObj } from '../../core/ha.ts';
 import type { HomeMap } from './card.ts';
 import type { MapHass } from './model.ts';
 

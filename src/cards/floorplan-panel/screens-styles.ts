@@ -2,8 +2,8 @@
 // high as each other with their pictures in line. The music card has the player beside the library where there is room,
 // else above it; on a phone, or a tall screen, Movie night goes below, or above while a film plays.
 
-import { deckCss } from '../../shared/music.ts';
-import { CARD, PICKED, TRAY } from '../../shared/panel.ts';
+import { deckCss } from '../../features/music/music.ts';
+import { CARD, PICKED, TRAY } from '../../ui/panel.ts';
 
 export const screensCss = `
   .screen{display:none;position:relative;flex:1 1 0;min-height:0;container-type:size}

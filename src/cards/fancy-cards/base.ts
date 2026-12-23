@@ -1,9 +1,9 @@
 // What the fancy cards share: their base class and the look of the hero, washer, climate and
 // rooms cards. These are small dashboard cards (each in an <ha-card>) with animated pictures.
 
-import { BaseCard } from '../../shared/base-card.ts';
-import type { HassServices } from '../../shared/ha.ts';
-import type { PlayerHass } from '../../shared/music/model.ts';
+import { BaseCard } from '../../ui/base-card.ts';
+import type { HassServices } from '../../core/ha.ts';
+import type { PlayerHass } from '../../features/music/model.ts';
 
 /** Basics and animations of the hero, washer, climate and rooms cards. */
 export const fancyCss = `

@@ -3,11 +3,11 @@
 // in units of --u, which follows the card's own size, so it all scales with the screen. Portrait (a phone) stacks the
 // same parts.
 
-import { levelBarRowCss, levelBarTallCss } from '../../shared/level-bar.ts';
-import { playerCss, playerPageCss, playerStripCss } from '../../shared/music.ts';
+import { levelBarRowCss, levelBarTallCss } from '../../ui/level-bar.ts';
+import { playerCss, playerPageCss, playerStripCss } from '../../features/music/music.ts';
 import {
   actionButtonCss, animationsCss, cardCss, chipsCss, headerCss, pillCss, roundButtonCss, screenCss, smokeCss, u,
-} from '../../shared/styles.ts';
+} from '../../ui/styles.ts';
 
 /** The height of a button, and the row a back button takes at the top left. */
 const TAP = u(12.8);

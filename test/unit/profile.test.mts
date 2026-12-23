@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { compileHome, loadHome } from '../../config/load.mts';
 import { configuredEntities } from '../../config/audit.mts';
-import type { CompiledHome } from '../../src/shared/profile-types.ts';
+import type { CompiledHome } from '../../src/home/profile-types.ts';
 
 test('doctor checks every entry room entity and skips the washer configuration entry', () => {
   const profile = loadHome('example');

@@ -1,10 +1,10 @@
 // The light on the floor: lamps and sun or moon added up into a small picture (lightmap.ts) that fades in
 // over the last one. Redrawn only when a lamp, its level or colour, or the sun changes.
 
-import { CELL, GRID, lampReach, lightGrid, paintLight, skyLight, sunlight } from './lightmap.ts';
-import type { LightGrid, SkyPixels } from './lightmap.ts';
+import { CELL, GRID, lampReach, lightGrid, paintLight, skyLight, sunlight } from '../../features/floorplan/lightmap.ts';
+import type { LightGrid, SkyPixels } from '../../features/floorplan/lightmap.ts';
 import type { HomeMap } from './card.ts';
-import { stateObj } from '../../shared/ha.ts';
+import { stateObj } from '../../core/ha.ts';
 
 export { CELL, GRID };
 

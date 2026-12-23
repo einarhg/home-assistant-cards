@@ -1,10 +1,10 @@
 // Read profiles only at build time. Local deployment settings never enter the bundles.
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { devicesConfig, homeConfig, planConfig, roomsConfig } from '../src/shared/profile-schema.ts';
-import type { ProfileLayers } from '../src/shared/profile-schema.ts';
-import type { CompiledHome } from '../src/shared/profile-types.ts';
-import { isDashboardPath } from '../src/shared/text.ts';
+import { devicesConfig, homeConfig, planConfig, roomsConfig } from '../src/home/profile-schema.ts';
+import type { ProfileLayers } from '../src/home/profile-schema.ts';
+import type { CompiledHome } from '../src/home/profile-types.ts';
+import { isDashboardPath } from '../src/core/text.ts';
 
 export const selected = process.env.CARDS_HOME || (existsSync(new URL('./local/home.json', import.meta.url)) ? 'local' : 'example');
 

@@ -1,10 +1,10 @@
 // fancy-vacuum-card: the robot (roaming while it cleans), its status, battery, and this clean's
 // area and time; a button to start, or to stop and go home, and one to open the map page.
 
-import { navigate, openMoreInfo, stateOf } from '../../shared/ha.ts';
-import { MAP_PAGE } from '../../shared/house.ts';
-import { esc } from '../../shared/text.ts';
-import { VACUUM, VacuumControl, cleanedWords, readVacuum, robotBody } from '../../shared/vacuum.ts';
+import { navigate, openMoreInfo, stateOf } from '../../core/ha.ts';
+import { MAP_PAGE } from '../../home/house.ts';
+import { esc } from '../../core/text.ts';
+import { VACUUM, VacuumControl, cleanedWords, readVacuum, robotBody } from '../../devices/vacuum/vacuum.ts';
 import { FancyCard } from './base.ts';
 
 class VacuumCard extends FancyCard<typeof VacuumCard.defaults> {

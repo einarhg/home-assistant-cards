@@ -1,16 +1,16 @@
-import type { HassStates } from '../../shared/ha.ts';
-import { stateObj } from '../../shared/ha.ts';
+import type { HassStates } from '../../core/ha.ts';
+import { stateObj } from '../../core/ha.ts';
 import type { MapConfig } from './config.ts';
-import type { ForecastEntry } from '../../shared/weather.ts';
+import type { ForecastEntry } from '../../features/weather/weather.ts';
 // The side panel's own cards as HTML: weather, the vacuum button and three more. The music card is the shared
 // player (music.ts).
 // The card puts each into the panel and redraws it only when its HTML changes.
 
-import { stateOf } from '../../shared/ha.ts';
-import { outsideReading } from '../../shared/outside.ts';
-import { humanize, esc } from '../../shared/text.ts';
-import { weatherIcon, weatherName } from '../../shared/weather.ts';
-import { vacuumBusy } from '../../shared/vacuum.ts';
+import { stateOf } from '../../core/ha.ts';
+import { outsideReading } from '../../features/weather/outside.ts';
+import { humanize, esc } from '../../core/text.ts';
+import { weatherIcon, weatherName } from '../../features/weather/weather.ts';
+import { vacuumBusy } from '../../devices/vacuum/vacuum.ts';
 import { vacuumJob } from './vacuum.ts';
 
 const WIND_DIRECTIONS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];

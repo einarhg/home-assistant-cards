@@ -1,6 +1,6 @@
-import { GREEN } from '../../shared/colors.ts';
-import { tempColor } from '../../shared/dial.ts';
-import { clamp, oneDecimal } from '../../shared/num.ts';
+import { GREEN } from '../../ui/colors.ts';
+import { tempColor } from '../../ui/dial.ts';
+import { clamp, oneDecimal } from '../../core/num.ts';
 import type { MapRoom } from './config.ts';
 import type { PlanModel } from './model.ts';
 

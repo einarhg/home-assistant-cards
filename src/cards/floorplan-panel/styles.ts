@@ -1,16 +1,16 @@
-import { profile } from '../../shared/profile.ts';
+import { profile } from '../../home/profile.ts';
 // The map card's CSS, in the order the live card had it. Sizes: u(n) follows the screen (the house style
 // unit); k(n) follows the plan, whose scale --k the card sets so the plan fits, so things drawn on the
 // map keep their size on it.
 
-import { drumCss } from '../../shared/laundry/styles.ts';
-import { levelBarRowCss } from '../../shared/level-bar.ts';
-import { playerCss } from '../../shared/music.ts';
-import { SKY, SKY_INK, actionButtonCss, blinkKeyframes, listCss, spinKeyframes, cardCss, chipsCss, headerCss, headerHeight, pillCss, primaryButtonCss, roundButtonCss, screenCss, segmentedCss, sheetCss, smokeCss, toastCss, u } from '../../shared/styles.ts';
+import { drumCss } from '../../features/laundry/styles.ts';
+import { levelBarRowCss } from '../../ui/level-bar.ts';
+import { playerCss } from '../../features/music/music.ts';
+import { SKY, SKY_INK, actionButtonCss, blinkKeyframes, listCss, spinKeyframes, cardCss, chipsCss, headerCss, headerHeight, pillCss, primaryButtonCss, roundButtonCss, screenCss, segmentedCss, sheetCss, smokeCss, toastCss, u } from '../../ui/styles.ts';
 
 import { choresCss } from './chores-styles.ts';
 import { screensCss } from './screens-styles.ts';
-import { k } from './geometry.ts';
+import { k } from '../../features/floorplan/geometry.ts';
 
 export const CSS = [
   // Page

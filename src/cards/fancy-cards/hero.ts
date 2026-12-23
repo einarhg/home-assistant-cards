@@ -2,15 +2,15 @@
 // over hills and the house, a greeting, the outside temperature, and status chips.
 // Tapping a chip locks the door, marks the laundry emptied, or opens details.
 
-import { SUN } from '../../shared/entities.ts';
-import { outsideReading } from '../../shared/outside.ts';
-import { attrOf, canLock, isMissing, openMoreInfo, stateObj, stateOf } from '../../shared/ha.ts';
-import { LOCK, OUTSIDE_TEMP, PERSON, WEATHER } from '../../shared/house.ts';
-import { clamp } from '../../shared/num.ts';
-import { skyPhase } from '../../shared/sky.ts';
-import { cap, esc } from '../../shared/text.ts';
-import { weatherName } from '../../shared/weather.ts';
-import { LAUNDRY_WAITING, WASHER, opCode, secondsLeft, timeLeft } from '../../shared/washer.ts';
+import { SUN } from '../../home/entities.ts';
+import { outsideReading } from '../../features/weather/outside.ts';
+import { attrOf, canLock, isMissing, openMoreInfo, stateObj, stateOf } from '../../core/ha.ts';
+import { LOCK, OUTSIDE_TEMP, PERSON, WEATHER } from '../../home/house.ts';
+import { clamp } from '../../core/num.ts';
+import { skyPhase } from '../../ui/sky.ts';
+import { cap, esc } from '../../core/text.ts';
+import { weatherName } from '../../features/weather/weather.ts';
+import { LAUNDRY_WAITING, WASHER, opCode, secondsLeft, timeLeft } from '../../devices/appliance/washer.ts';
 import { FancyCard, fancyCss } from './base.ts';
 
 /** Sky colours for each phase of the day: gradient a→b, near and far hills m1 m2, cloud colour and opacity. */

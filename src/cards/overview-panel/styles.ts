@@ -1,10 +1,10 @@
 import {
   actionButtonCss, animationsCss, barCss, cardCss, chipsCss, headerCss, labelCss, listCss, pageCss, pillCss, portraitUnitCss, primaryButtonCss,
   roundButtonCss, selectCss, SKY, smokeCss, textCss, toastCss, toneCss, u,
-} from '../../shared/styles.ts';
-import { laundryCss, laundryGrid, laundryLayout } from '../../shared/laundry/styles.ts';
-import { playerCss } from '../../shared/music.ts';
-import { roamKeyframes, robotMotionCss } from '../../shared/vacuum.ts';
+} from '../../ui/styles.ts';
+import { laundryCss, laundryGrid, laundryLayout } from '../../features/laundry/styles.ts';
+import { playerCss } from '../../features/music/music.ts';
+import { roamKeyframes, robotMotionCss } from '../../devices/vacuum/vacuum.ts';
 
 // The shared house style, then the overview's own parts. Layout: header, then two columns (climate,
 // rooms, laundry + security, history | actions, vacuum, music, weather, health). Narrow and portrait

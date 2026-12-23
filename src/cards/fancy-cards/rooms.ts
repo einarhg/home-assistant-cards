@@ -1,10 +1,10 @@
 // fancy-rooms-card: a tile per room with a bulb that glows in the light's colour, the room's
 // temperature and humidity, and how many of its bulbs are on. Tap a tile to toggle the light.
 
-import { attrOf } from '../../shared/ha.ts';
-import { ROOMS, readRoom } from '../../shared/house.ts';
-import { oneDecimal } from '../../shared/num.ts';
-import { esc } from '../../shared/text.ts';
+import { attrOf } from '../../core/ha.ts';
+import { ROOMS, readRoom } from '../../home/house.ts';
+import { oneDecimal } from '../../core/num.ts';
+import { esc } from '../../core/text.ts';
 import { FancyCard, fancyCss } from './base.ts';
 
 class RoomsCard extends FancyCard<typeof RoomsCard.defaults> {

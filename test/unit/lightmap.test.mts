@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULTS } from '../../src/cards/floorplan-panel/config.ts';
-import { CELL, GRID, clearSky, lampReach, lightGrid, paintLight, segments, skyLight, sunlight } from '../../src/cards/floorplan-panel/lightmap.ts';
+import { CELL, GRID, clearSky, lampReach, lightGrid, paintLight, segments, skyLight, sunlight } from '../../src/features/floorplan/lightmap.ts';
 
 const rooms = DEFAULTS.rooms;
 const g = lightGrid(rooms);

@@ -1,18 +1,18 @@
 // Snapshot of one HA update. Shared by the map, room sheet, header and side panel.
-import { attrOf, isMissing, stateOf } from '../../shared/ha.ts';
-import type { HassServices } from '../../shared/ha.ts';
-import type { HassWebSocket } from '../../shared/history.ts';
-import type { PlayerHass } from '../../shared/music/model.ts';
-import type { ForecastHass } from '../../shared/weather.ts';
-import { roomReadings } from '../../shared/house.ts';
-import { playerSignature } from '../../shared/music/model.ts';
-import { outsideReading } from '../../shared/outside.ts';
-import { MOP_PHASE } from '../../shared/vacuum.ts';
-import { WASHER, readWasher, secondsLeft, timeLeft } from '../../shared/washer.ts';
+import { attrOf, isMissing, stateOf } from '../../core/ha.ts';
+import type { HassServices } from '../../core/ha.ts';
+import type { HassWebSocket } from '../../core/history.ts';
+import type { PlayerHass } from '../../features/music/model.ts';
+import type { ForecastHass } from '../../features/weather/weather.ts';
+import { roomReadings } from '../../home/house.ts';
+import { playerSignature } from '../../features/music/model.ts';
+import { outsideReading } from '../../features/weather/outside.ts';
+import { MOP_PHASE } from '../../devices/vacuum/vacuum.ts';
+import { WASHER, readWasher, secondsLeft, timeLeft } from '../../devices/appliance/washer.ts';
 import { HOT_TUB_POWER, VACUUM_ROOM } from './config.ts';
 import type { MapConfig, MapFixture, MapRoom } from './config.ts';
-import { fixtureState, fixtureTarget } from '../../shared/lights.ts';
-import { VIEW } from './geometry.ts';
+import { fixtureState, fixtureTarget } from '../../devices/light/lights.ts';
+import { VIEW } from '../../features/floorplan/geometry.ts';
 import { positionDelayed } from './vacuum.ts';
 
 export interface MapHass extends PlayerHass, HassServices, HassWebSocket, ForecastHass {

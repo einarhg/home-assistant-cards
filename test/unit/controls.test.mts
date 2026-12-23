@@ -1,15 +1,15 @@
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
-import type { HassServices, HassState } from '../../src/shared/ha.ts';
-import { targetTemperature, ThermostatTargets } from '../../src/shared/dial.ts';
-import { profile } from '../../src/shared/profile.ts';
-import { roomReadings } from '../../src/shared/house.ts';
-import { dragBrightness } from '../../src/shared/level-bar.ts';
-import { bindHold } from '../../src/shared/hold.ts';
-import { VacuumControl, cleanedWords, isCleaning, readVacuum, statusWords } from '../../src/shared/vacuum.ts';
-import { ROBOT, readRobot } from '../../src/shared/robot.ts';
-import { readWasher } from '../../src/shared/washer.ts';
+import type { HassServices, HassState } from '../../src/core/ha.ts';
+import { targetTemperature, ThermostatTargets } from '../../src/ui/dial.ts';
+import { profile } from '../../src/home/profile.ts';
+import { roomReadings } from '../../src/home/house.ts';
+import { dragBrightness } from '../../src/devices/light/brightness.ts';
+import { bindHold } from '../../src/ui/hold.ts';
+import { VacuumControl, cleanedWords, isCleaning, readVacuum, statusWords } from '../../src/devices/vacuum/vacuum.ts';
+import { ROBOT, readRobot } from '../../src/devices/vacuum/robot.ts';
+import { readWasher } from '../../src/devices/appliance/washer.ts';
 
 test('the robot says what it is doing in the same words on every screen', () => {
   const robot = { state: 'cleaning', attributes: { 'vacuum.sweep_mop_type': 3 } };

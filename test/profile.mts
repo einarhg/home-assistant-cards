@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { selected, loadHome } from '../config/load.mts';
 import { buildHarness } from './harness-bundle.mts';
-import type { HassState } from '../src/shared/ha.ts';
+import type { HassState } from '../src/core/ha.ts';
 import type {} from './harness.ts';
 
 const { plan, home, rooms, devices } = loadHome(selected);

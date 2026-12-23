@@ -1,18 +1,18 @@
-import type { HassStates } from '../../shared/ha.ts';
+import type { HassStates } from '../../core/ha.ts';
 import type { MapConfig, MapFixture, MapRoom } from './config.ts';
-import type { Point } from './geometry.ts';
-import type { fixtureState } from '../../shared/lights.ts';
+import type { Point } from '../../features/floorplan/geometry.ts';
+import type { fixtureState } from '../../devices/light/lights.ts';
 // The room sheet as HTML: its head (name, temperature, someone here), and its sections (thermostat,
 // lights, cleaning, scenes, and the door, curtains, hot tub or washer for the rooms that have them).
 
-import { attrOf, canLock, stateObj, stateOf, stateText } from '../../shared/ha.ts';
-import { levelBarHtml } from '../../shared/level-bar.ts';
-import { brightnessTargets } from '../../shared/lights.ts';
-import { oneDecimal } from '../../shared/num.ts';
-import { u } from '../../shared/styles.ts';
-import { cap, esc } from '../../shared/text.ts';
-import { inPolygon } from './geometry.ts';
-import { vacuumBusy } from '../../shared/vacuum.ts';
+import { attrOf, canLock, stateObj, stateOf, stateText } from '../../core/ha.ts';
+import { levelBarHtml } from '../../ui/level-bar.ts';
+import { brightnessTargets } from '../../devices/light/lights.ts';
+import { oneDecimal } from '../../core/num.ts';
+import { u } from '../../ui/styles.ts';
+import { cap, esc } from '../../core/text.ts';
+import { inPolygon } from '../../features/floorplan/geometry.ts';
+import { vacuumBusy } from '../../devices/vacuum/vacuum.ts';
 
 const kv = (icon: string, label: string, right: string) => `<div class="kv"><div class="k"><ha-icon icon="${icon}"></ha-icon>${label}</div>${right}</div>`;
 

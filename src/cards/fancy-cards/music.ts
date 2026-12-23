@@ -2,8 +2,8 @@
 // dashboards whose theme and background are unknown, so its player is dark navy instead of glass
 // (the white text stays readable on a light theme).
 
-import { SPEAKER } from '../../shared/house.ts';
-import { bindPlayer, openLibrary, playerCss, playerHtml, playerSignature, tickPlayers } from '../../shared/music.ts';
+import { SPEAKER } from '../../home/house.ts';
+import { bindPlayer, openLibrary, playerCss, playerHtml, playerSignature, tickPlayers } from '../../features/music/music.ts';
 import { FancyCard } from './base.ts';
 
 class MusicCard extends FancyCard<{ player?: string | undefined; name?: string }> {

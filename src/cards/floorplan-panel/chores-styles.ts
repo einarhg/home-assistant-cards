@@ -1,9 +1,9 @@
 // Chores on the map: the lights fade out, so what glows is the rooms picked for the vacuum. Then the side panel's
 // vacuum and washer.
 
-import { SKY, SKY_INK } from '../../shared/styles.ts';
-import { roamKeyframes, robotMotionCss } from '../../shared/vacuum.ts';
-import { k } from './geometry.ts';
+import { SKY, SKY_INK } from '../../ui/styles.ts';
+import { roamKeyframes, robotMotionCss } from '../../devices/vacuum/vacuum.ts';
+import { k } from '../../features/floorplan/geometry.ts';
 
 const tint = (strength: number) => `color-mix(in srgb,${SKY} ${strength}%,transparent)`;
 

@@ -1,9 +1,9 @@
-import { profile } from '../../shared/profile.ts';
-import { SUN, DOOR, SMOKE } from '../../shared/entities.ts';
-import { LOCK, MAP_PAGE, OUTSIDE_TEMP, PERSON, ROOMS, SPEAKER, THERMOSTATS, WEATHER } from '../../shared/house.ts';
-import { VACUUM } from '../../shared/vacuum.ts';
-import { washerDefaults } from '../../shared/laundry/config.ts';
-import { LAUNDRY_WAITING } from '../../shared/washer.ts';
+import { profile } from '../../home/profile.ts';
+import { SUN, DOOR, SMOKE } from '../../home/entities.ts';
+import { LOCK, MAP_PAGE, OUTSIDE_TEMP, PERSON, ROOMS, SPEAKER, THERMOSTATS, WEATHER } from '../../home/house.ts';
+import { VACUUM } from '../../devices/vacuum/vacuum.ts';
+import { washerDefaults } from '../../features/laundry/config.ts';
+import { LAUNDRY_WAITING } from '../../devices/appliance/washer.ts';
 
 const { home, devices, rooms } = profile;
 export const DEFAULTS = {

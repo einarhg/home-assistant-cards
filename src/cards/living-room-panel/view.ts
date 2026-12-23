@@ -1,9 +1,9 @@
 // The pages as HTML, from what model.ts read. Taps are data-act attributes (index.ts handles them).
 
-import { dialSvg } from '../../shared/dial.ts';
-import { WARMTH_SCALE, levelBarHtml } from '../../shared/level-bar.ts';
-import { SCENE_ICONS } from '../../shared/scenes.ts';
-import { cap, esc } from '../../shared/text.ts';
+import { dialSvg } from '../../ui/dial.ts';
+import { WARMTH_SCALE, levelBarHtml } from '../../ui/level-bar.ts';
+import { SCENE_ICONS } from '../../devices/light/scenes.ts';
+import { cap, esc } from '../../core/text.ts';
 import { MODES } from './config.ts';
 import type { LivingConfig } from './config.ts';
 import type { readHome, readLights, readMovie, readMusic } from './model.ts';

@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { outsideReading } from '../../src/shared/outside.ts';
-import { ShowerSteam, FALL_WAIT } from '../../src/cards/floorplan-panel/shower.ts';
-import { Pending } from '../../src/shared/pending.ts';
-import { VacuumControl } from '../../src/shared/vacuum.ts';
-import { ThermostatTargets } from '../../src/shared/dial.ts';
-import type { HassState } from '../../src/shared/ha.ts';
+import { outsideReading } from '../../src/features/weather/outside.ts';
+import { ShowerSteam, FALL_WAIT } from '../../src/features/floorplan/shower.ts';
+import { Pending } from '../../src/core/pending.ts';
+import { VacuumControl } from '../../src/devices/vacuum/vacuum.ts';
+import { ThermostatTargets } from '../../src/ui/dial.ts';
+import type { HassState } from '../../src/core/ha.ts';
 
 const config = { outside_temp: 'temp', outside_hum: 'hum', weather: 'weather' };
 

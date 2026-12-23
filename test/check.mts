@@ -30,16 +30,27 @@ function run(home: string, ...args: string[]) {
 
 const flags = process.argv.slice(2);
 const tsc = createRequire(import.meta.url).resolve('typescript/bin/tsc');
-const jobs = [
+/** Waits for all of them, and says which failed. */
+async function all(jobs: Promise<void>[]) {
+  const failed = (await Promise.allSettled(jobs)).filter((job) => job.status === 'rejected');
+  for (const { reason } of failed) console.error('\nFAIL', reason instanceof Error ? reason.message : reason);
+  return failed.length;
+}
+
+const full = !flags.length;
+// First what only needs the processor. The browser tests press and hold, so nothing else runs beside them.
+const quick = [
   run('example', tsc, '-p', 'tsconfig.browser.json'),
   run('example', tsc, '-p', 'tsconfig.node.json'),
-  run('example', 'build.mts', '--fixture').then(() => run('example', 'test/run.mts', ...flags)),
+  run('example', 'build.mts', '--fixture'),
 ];
-if (!flags.length) jobs.push(
+if (full) quick.push(
   run('example', '--test', 'test/unit/*.test.mts'),
-  run('studio', 'build.mts', '--fixture').then(() => run('studio', 'test/profile.mts', '--fixture')),
-  run(selected, 'build.mts').then(() => run(selected, 'test/profile.mts')),
+  run('studio', 'build.mts', '--fixture'),
+  run(selected, 'build.mts'),
 );
-const failed = (await Promise.allSettled(jobs)).filter((job) => job.status === 'rejected');
-for (const { reason } of failed) console.error('\nFAIL', reason instanceof Error ? reason.message : reason);
-process.exit(failed.length ? 1 : 0);
+const failed = await all(quick) || await all([
+  run('example', 'test/run.mts', ...flags),
+  ...(full ? [run('studio', 'test/profile.mts', '--fixture'), run(selected, 'test/profile.mts')] : []),
+]);
+process.exit(failed ? 1 : 0);

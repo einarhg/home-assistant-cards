@@ -1,22 +1,22 @@
 // Reads HA states into what each page shows. No HTML here.
 
-import { outsideReading } from '../../shared/outside.ts';
-import { activePlex } from '../../shared/plex.ts';
-import { readThermostat } from '../../shared/dial.ts';
-import { attrOf, isMissing, stateObj, stateOf } from '../../shared/ha.ts';
-import type { HassStates } from '../../shared/ha.ts';
-import type { PlayerHass } from '../../shared/music/model.ts';
+import { outsideReading } from '../../features/weather/outside.ts';
+import { activePlex } from '../../features/films/plex.ts';
+import { readThermostat } from '../../ui/dial.ts';
+import { attrOf, isMissing, stateObj, stateOf } from '../../core/ha.ts';
+import type { HassStates } from '../../core/ha.ts';
+import type { PlayerHass } from '../../features/music/model.ts';
 import type { LivingConfig } from './config.ts';
-import { roomReadings } from '../../shared/house.ts';
-import { brightnessPct, brightnessTargets, fixtureState, hasColorTemp, lightColor, lightMembers, lightRgb } from '../../shared/lights.ts';
-import { readPlayer } from '../../shared/music.ts';
-import { profile } from '../../shared/profile.ts';
-import { roomScenes } from '../../shared/scenes.ts';
-import { skyGradient, skyPhase } from '../../shared/sky.ts';
-import { clock } from '../../shared/time.ts';
-import { isCleaning, statusWords } from '../../shared/vacuum.ts';
-import { WASHER, readWasher, secondsLeft, timeLeft } from '../../shared/washer.ts';
-import { weatherIcon } from '../../shared/weather.ts';
+import { roomReadings } from '../../home/house.ts';
+import { brightnessPct, brightnessTargets, fixtureState, hasColorTemp, lightColor, lightMembers, lightRgb } from '../../devices/light/lights.ts';
+import { readPlayer } from '../../features/music/music.ts';
+import { profile } from '../../home/profile.ts';
+import { roomScenes } from '../../devices/light/scenes.ts';
+import { skyGradient, skyPhase } from '../../ui/sky.ts';
+import { clock } from '../../core/time.ts';
+import { isCleaning, statusWords } from '../../devices/vacuum/vacuum.ts';
+import { WASHER, readWasher, secondsLeft, timeLeft } from '../../devices/appliance/washer.ts';
+import { weatherIcon } from '../../features/weather/weather.ts';
 
 /**
  * The header chips, left to right: weather, the washer while it has something to say, a smoke detector that is

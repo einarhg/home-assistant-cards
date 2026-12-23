@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { findings, failedRuns, age, week } from '../../src/shared/health.ts';
-import { WASHER } from '../../src/shared/washer.ts';
-import { ROOMS } from '../../src/shared/house.ts';
+import { findings, failedRuns, age, week } from '../../src/features/health/health.ts';
+import { WASHER } from '../../src/devices/appliance/washer.ts';
+import { ROOMS } from '../../src/home/house.ts';
 
 const now = Date.now();
 const recent = new Date(now - 60000).toISOString();

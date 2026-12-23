@@ -1,28 +1,28 @@
-import type { HassStates } from '../../shared/ha.ts';
-import type { ThermostatTargets } from '../../shared/dial.ts';
-import type { HistoryResult } from '../../shared/history.ts';
-import type { PlayerHass } from '../../shared/music/model.ts';
-import type { clock as readClock } from '../../shared/time.ts';
-import type { ForecastEntry } from '../../shared/weather.ts';
+import type { HassStates } from '../../core/ha.ts';
+import type { ThermostatTargets } from '../../ui/dial.ts';
+import type { HistoryResult } from '../../core/history.ts';
+import type { PlayerHass } from '../../features/music/model.ts';
+import type { clock as readClock } from '../../core/time.ts';
+import type { ForecastEntry } from '../../features/weather/weather.ts';
 import type { OverviewConfig } from './config.ts';
 import type { readHealth } from './model.ts';
-import { findings } from '../../shared/health.ts';
+import { findings } from '../../features/health/health.ts';
 
 type States = HassStates | undefined;
 // HTML for each section of the page. Pure functions: data in, HTML string out.
 // Controls carry data-a="<action>" (handled in index.ts) and data-e="<entity>" where needed.
 
-import { freshNumber, outsideReading } from '../../shared/outside.ts';
-import { attrOf, isMissing, numberOf, stateObj, stateOf } from '../../shared/ha.ts';
-import { dialSvg, readThermostat } from '../../shared/dial.ts';
-import { readRoom } from '../../shared/house.ts';
-import { playerHtml } from '../../shared/music.ts';
-import { oneDecimal } from '../../shared/num.ts';
-import { u } from '../../shared/styles.ts';
-import { cap, esc } from '../../shared/text.ts';
-import { cleanedWords, readVacuum, robotBody } from '../../shared/vacuum.ts';
-import { opCode, secondsLeft, timeLeft } from '../../shared/washer.ts';
-import { weatherIcon, weatherName } from '../../shared/weather.ts';
+import { outsideReading } from '../../features/weather/outside.ts';
+import { attrOf, freshNumber, isMissing, numberOf, stateObj, stateOf } from '../../core/ha.ts';
+import { dialSvg, readThermostat } from '../../ui/dial.ts';
+import { readRoom } from '../../home/house.ts';
+import { playerHtml } from '../../features/music/music.ts';
+import { oneDecimal } from '../../core/num.ts';
+import { u } from '../../ui/styles.ts';
+import { cap, esc } from '../../core/text.ts';
+import { cleanedWords, readVacuum, robotBody } from '../../devices/vacuum/vacuum.ts';
+import { opCode, secondsLeft, timeLeft } from '../../devices/appliance/washer.ts';
+import { weatherIcon, weatherName } from '../../features/weather/weather.ts';
 
 /** Red banner while the smoke detector goes off. */
 export const alertSection = (hass: States, c: OverviewConfig) =>

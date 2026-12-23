@@ -1,14 +1,14 @@
 // Default config of the Living Room panel. Any key can be overridden in the card's YAML; the dashboard
 // living-room sets `page` (home or music) and, for the Movie night button, `movie`.
 
-import { SUN, SMOKE, GOODNIGHT } from '../../shared/entities.ts';
-import { OUTSIDE_TEMP, SPEAKER, WEATHER } from '../../shared/house.ts';
-import { scenePrefix } from '../../shared/scenes.ts';
-import { VACUUM } from '../../shared/vacuum.ts';
-import { LAUNDRY_WAITING, WASHER } from '../../shared/washer.ts';
+import { SUN, SMOKE, GOODNIGHT } from '../../home/entities.ts';
+import { OUTSIDE_TEMP, SPEAKER, WEATHER } from '../../home/house.ts';
+import { scenePrefix } from '../../devices/light/scenes.ts';
+import { VACUUM } from '../../devices/vacuum/vacuum.ts';
+import { LAUNDRY_WAITING, WASHER } from '../../devices/appliance/washer.ts';
 
-import { profile } from '../../shared/profile.ts';
-import type { MovieConfig } from '../fancy-cards/movie.ts';
+import { profile } from '../../home/profile.ts';
+import type { MovieConfig } from '../../features/films/movie-card.ts';
 
 const { home, devices, plan, rooms } = profile;
 const LIVING_ROOM = rooms[home.mainRoom]!;

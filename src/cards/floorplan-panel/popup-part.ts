@@ -1,4 +1,4 @@
-import { createLaundryPanel } from '../../shared/laundry/popup.ts';
+import { createLaundryPanel } from '../../features/laundry/popup.ts';
 import type { HomeMap } from './card.ts';
 import type { MapHass } from './model.ts';
 

@@ -1,4 +1,4 @@
-import type { CompiledHome } from '../src/shared/profile-types.ts';
+import type { CompiledHome } from '../src/home/profile-types.ts';
 
 /** Room IDs are arbitrary, so never treat them as field names such as washer.entry. */
 export function configuredEntities({ devices, rooms, home, plan }: CompiledHome) {

@@ -9,5 +9,5 @@
     "types": []
   },
   "include": ["src/**/*.ts", "test/harness.ts"],
-  "exclude": ["src/shared/profile.ts"]
+  "exclude": ["src/home/profile.ts"]
 }

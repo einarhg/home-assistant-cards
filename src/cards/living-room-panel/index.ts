@@ -16,23 +16,24 @@
 // other cards open it over the page with openLibrary(). The page is redrawn whole when what it shows changes; not while a slider or the
 // dial is being dragged.
 
-import { HistoryRequest } from '../../shared/history.ts';
-import type { HassWebSocket } from '../../shared/history.ts';
-import { BaseCard, defineCard } from '../../shared/base-card.ts';
-import { ThermostatTargets, dragDial } from '../../shared/dial.ts';
-import { navigate, openMoreInfo, stateOf } from '../../shared/ha.ts';
-import type { HassServices, ServiceData } from '../../shared/ha.ts';
-import { dragBrightness, dragLevel } from '../../shared/level-bar.ts';
-import { powerDomain } from '../../shared/lights.ts';
-import { bindPlayer, openLibrary, playerHtml, playerSignature, tickPlayers } from '../../shared/music.ts';
-import type { PlayerHass } from '../../shared/music/model.ts';
-import { clamp } from '../../shared/num.ts';
-import { clock } from '../../shared/time.ts';
-import { VacuumControl } from '../../shared/vacuum.ts';
+import { HistoryRequest } from '../../core/history.ts';
+import type { HassWebSocket } from '../../core/history.ts';
+import { BaseCard, defineCard } from '../../ui/base-card.ts';
+import { ThermostatTargets, dragDial } from '../../ui/dial.ts';
+import { navigate, openMoreInfo, stateOf } from '../../core/ha.ts';
+import type { HassServices, ServiceData } from '../../core/ha.ts';
+import { dragLevel } from '../../ui/level-bar.ts';
+import { dragBrightness } from '../../devices/light/brightness.ts';
+import { powerDomain } from '../../devices/light/lights.ts';
+import { bindPlayer, openLibrary, playerHtml, playerSignature, tickPlayers } from '../../features/music/music.ts';
+import type { PlayerHass } from '../../features/music/model.ts';
+import { clamp } from '../../core/num.ts';
+import { clock } from '../../core/time.ts';
+import { VacuumControl } from '../../devices/vacuum/vacuum.ts';
 import { DEFAULTS } from './config.ts';
 import type { LivingConfig, Page } from './config.ts';
 import { readHome, readLights, readMovie, readMusic } from './model.ts';
-import { controlPlex, plexHtml } from '../../shared/plex.ts';
+import { controlPlex, plexHtml } from '../../features/films/plex.ts';
 import { CSS } from './styles.ts';
 import { homeHtml, lightsHtml, movieHtml, musicHtml } from './view.ts';
 

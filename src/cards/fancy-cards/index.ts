@@ -9,14 +9,14 @@
 //   base.ts      their base class and shared look
 //
 
-import { defineCard } from '../../shared/base-card.ts';
+import { defineCard } from '../../ui/base-card.ts';
 import { hero } from './hero.ts';
 import { washer } from './washer.ts';
 import { climate } from './climate.ts';
 import { rooms } from './rooms.ts';
 import { vacuum } from './vacuum.ts';
 import { music } from './music.ts';
-import { heating } from './heating.ts';
-import { movie } from './movie.ts';
+import { heating } from '../../features/climate/heating-card.ts';
+import { movie } from '../../features/films/movie-card.ts';
 
 [hero, washer, climate, rooms, vacuum, music, heating, movie].forEach(([tag, cardClass, info]) => defineCard(tag, cardClass, info));
