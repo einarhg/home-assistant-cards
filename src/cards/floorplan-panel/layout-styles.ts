@@ -66,7 +66,6 @@ export const layoutCss = [
   :host(.medium:not(.stacked)) .stage{position:sticky;top:var(--map-top);height:calc(var(--stH) - var(--tools))}`,
   // Where the side panel is below the plan, the home's buttons come first, low enough to leave room for the music.
   `:host(:is(.compact,.isport,.stacked)) #rc-act{order:-1}
-  :host(:is(.compact,.isport,.stacked)) #climate-view{order:1}
   :host(.v2:is(.isport,.stacked)) #rc-act .abtn{flex-direction:row;gap:10px;min-height:56px;padding:0 10px;border-radius:18px;font-size:15px}
   :host(.v2:is(.isport,.stacked)) #rc-act .abtn ha-icon{--mdc-icon-size:28px}`,
   // There the plan is pinned at the same place and size on every tab, and the panel slides over it like a sheet. On an

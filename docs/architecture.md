@@ -94,7 +94,7 @@ What goes wrong most often:
 | Show every room's light as a bar, and make it work | `features/lights/rooms.ts`, `RoomControls` |
 | Know what needs attention in the home | `HealthWatch` in `features/health/watch.ts` |
 | Load history or a forecast | `HistoryRequest`, `ForecastFeed`, and `SensorDay` for a day of the rooms' sensors |
-| Draw a sensor's day, or a room's climate | `features/climate/chart.ts`, `features/climate/room.ts` |
+| Draw a sensor's day, a room's climate, or every room's day | `chart.ts`, `room.ts` and `rooms.ts` in `features/climate/` |
 | Show a time, date or area | `timeText`, `dateText`, `areaText` |
 | Turn a code into words, or make text or an address in a style safe | `humanize`, `esc`, `cssUrl` in `core/text.ts` |
 | Show a picture from Home Assistant | `pictureUrl` in `core/ha.ts` |

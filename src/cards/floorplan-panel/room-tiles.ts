@@ -11,7 +11,7 @@ const FLIGHT = 440;
 const STEP = 16;
 
 /** Where in a tile the parts are that fly, as selectors. */
-export interface TileParts { name: string; value: string; lamps?: string; rest: string }
+export interface TileParts { name: string; value: string; lamps?: string; /** Appears at the end. */ rest: string }
 
 export class RoomTiles {
   private card: HomeMap;
@@ -64,7 +64,7 @@ export class RoomTiles {
       const onPlan = this.roomOnPlan(id);
       const ways = (far: Keyframe, near: Keyframe) => (out ? [near, far] : [far, near]);
       const rest = tile.querySelector<HTMLElement>(parts.rest);
-      rest?.animate(ways({ opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1 }), { duration: 200, delay: out ? 0 : delay + 240, easing: EASE, fill: 'both' });
+      rest?.animate(ways({ opacity: 0 }, { opacity: 1 }), { duration: 200, delay: out ? 0 : delay + 240, fill: 'both' });
       if (!onPlan) return void tile.animate(ways({ opacity: 0 }, { opacity: 1 }), { duration: FLIGHT / 2, delay, fill: 'both' });
       const chip = root.getElementById(`rc${onPlan.index}`);
       for (const [from, to] of [['.n', parts.name], ['.v', parts.value]] as const) {

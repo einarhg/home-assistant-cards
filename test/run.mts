@@ -177,6 +177,7 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
     const results = new Map<string, string>();
     await share(behaviors[card] || [], 3, async (next) => {
       const page = await openPage();
+      page.setDefaultTimeout(10_000); // something that never comes fails soon
       for (let item = next(); item; item = next()) {
         const { scenario, name, check } = item;
         const sc = fixture.scenarios.find((s) => s.name === scenario);

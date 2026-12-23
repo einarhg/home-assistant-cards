@@ -11,7 +11,7 @@
 //   tabs-part.ts           the top bar's tabs
 //   side-part.ts           the side panel on Home
 //   lights-part.ts         Lights: how bright the rooms are, the room picked, and all of them over the plan
-//   climate-part.ts        Climate: how warm the rooms are, and the room picked
+//   climate-part.ts        Climate: how warm the rooms are, the room picked, and every room's day over the plan
 //   clean-part.ts          Chores: picking rooms, the vacuum and the appliances
 //   media-part.ts          music and films in the side panel, and the library over the plan
 //   overlay-part.ts        what can lie over the plan, one thing at a time

@@ -487,7 +487,7 @@
 [1] data-tab=lights "Lights"
   tap 1: html f1c0150b
 [2] data-tab=climate "Climate"
-  tap 1: html db30f3b0
+  tap 1: html a63f1e66
 [3] data-tab=chores "Chores"
   tap 1: html a8d83c14
 [4] data-alert= ""

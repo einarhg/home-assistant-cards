@@ -217,6 +217,7 @@ export const settings = object({
       + ' Its Ignore button adds them', list(entity()))),
     pages: maybe(about('Where the cards link to', object({
       vacuum: maybe(page), health: maybe(page), panel_home: maybe(page), panel_music: maybe(page),
+      climate: maybe(about('More about the climate, such as the thermostats\' own graphs. The Home Map\'s Climate has a button for it', page)),
     }))),
   })),
   rooms: about('The rooms, in the order they are shown', byName(room)),

@@ -33,6 +33,7 @@ export const lightsCss = `
   #lights-room .rh{margin-bottom:12px}
   #lights-room .lamps+.scn{margin-top:12px}
   .over-lights{--room-icon:54px;--room-lamp:42px}
+  .flying :is(.lvb-n,.lvb-v,.lvb-b){visibility:hidden}
   .over-lights .lvb{padding:10px 18px 10px 14px}
   .over-lights .lvb-n{font-size:19px;align-self:end}
   .over-lights .lvb-v{font-size:23px;align-self:end}

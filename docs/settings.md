@@ -43,6 +43,7 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 | `health` | page, like `/home-map/home` |  |
 | `panel_home` | page, like `/home-map/home` |  |
 | `panel_music` | page, like `/home-map/home` |  |
+| `climate` | page, like `/home-map/home` | More about the climate, such as the thermostats' own graphs. The Home Map's Climate has a button for it |
 
 ## `rooms.<room>`
 

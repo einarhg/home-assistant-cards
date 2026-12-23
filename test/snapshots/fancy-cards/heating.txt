@@ -114,9 +114,11 @@ svg rect{fill:#ffbb7c}
 .day-y span{position:absolute;right:0;line-height:1;transform:translateY(50%)}
 .day-in{position:relative;margin:8px 0;color:var(--line,#7dd3fc)}
 .day-in svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.day-x{position:relative;grid-column:2}
+.day-x{position:relative;grid-column:2;container-type:inline-size}
 .day-x>*{position:absolute;bottom:0;font-weight:400}
 .day-x b{right:0}
+@container(max-width:250px){.day-x span:nth-child(4){display:none}
+}
 .cr-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px}
 .cr-name{display:flex;align-items:center;gap:2px;min-width:0;font-size:21px;font-weight:600;line-height:1.2;text-align:left;--mdc-icon-size:22px}
 .cr-name ha-icon{opacity:.6}
@@ -132,6 +134,7 @@ svg rect{fill:#ffbb7c}
 .cr-step:active{scale:.92}
 .cr-step:disabled{opacity:.35;cursor:default}
 .cr-day{margin:18px 0;height:200px}
+.cr-none{display:block;margin:0 0 16px;font-size:14px;color:#b4c1da}
 .cr-day .day{height:100%}
 .cr-modes{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
 .cr-modes .cr-mode{min-height:48px;border-radius:16px;font-size:15px;font-weight:600;background:#ffffff1a;border:1px solid transparent}

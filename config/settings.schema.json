@@ -116,6 +116,11 @@
             "panel_music": {
               "type": "string",
               "pattern": "^/(?!/)[\\w/-]+$"
+            },
+            "climate": {
+              "type": "string",
+              "pattern": "^/(?!/)[\\w/-]+$",
+              "description": "More about the climate, such as the thermostats' own graphs. The Home Map's Climate has a button for it"
             }
           },
           "required": [],

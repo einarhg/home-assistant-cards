@@ -34,14 +34,23 @@ interface View {
 export const climateSensors = (rooms: readonly Room[]) =>
   [...new Set(rooms.flatMap(({ temperature, humidity, valve }) => [temperature, humidity, valve]).filter((id): id is string => !!id))];
 
-function chart(home: Home, room: Room, target: Target | null, line: string, { metric, history }: View) {
+/** What a room is at now: by its sensor, else by its thermostat. */
+export const readingOf = (hass: HassStates | undefined, room: Room, metric: Metric) =>
+  (metric === 'valve' ? numberOf(hass, room.valve) : roomReadings(hass, room)[metric === 'temperature' ? 'temp' : metric]);
+
+/** A room's day with its numbers, in the colour of its temperature. Home Assistant keeps the readings of sensors, not of a thermostat. */
+export function dayHtml(hass: HassStates | undefined, home: Home, room: Room, { metric, history, pending }: Pick<View, 'metric' | 'history' | 'pending'>) {
+  const why = (words: string) => `<small class="cr-none">${words}</small>`;
   const id = room[metric];
-  if (!id) return '<small>No history: this room has no sensor for it</small>';
-  if (!history) return '<small>Loading…</small>';
-  if (history.err) return '<small>History unavailable</small>';
+  if (!id) return why('No history: this room has no sensor for it');
+  if (!history) return why('Loading…');
+  if (history.err) return why('History unavailable');
   const values = hourly(history, id);
-  if (!values.some((v) => v != null)) return '<small>No history available</small>';
-  return `<div class="cr-day" style="--line:${line}">${dayChart(history, values, metric === 'temperature' ? targetEnds(target) : [], metric, home)}</div>`;
+  if (!values.some((v) => v != null)) return why('No history available');
+  const { temp } = roomReadings(hass, room);
+  const line = metric === 'temperature' && temp != null ? tempColor(celsius(temp, home.units)) : SKY;
+  const targets = metric === 'temperature' ? targetEnds(readThermostat(hass, room.climate, home, pending).target) : [];
+  return `<div class="cr-day" style="--line:${line}">${dayChart(history, values, targets, metric, home)}</div>`;
 }
 
 export function climateRoomHtml(hass: HassStates | undefined, home: Home, room: Room, view: View) {
@@ -66,11 +75,10 @@ export function climateRoomHtml(hass: HassStates | undefined, home: Home, room: 
     '<div class="cr-target">', step('lower', 'Lower target', 'minus'), `<div><b>${targetText(t.target)}</b><span>Target</span></div>`,
     step('raise', 'Raise target', 'plus'), '</div>',
   ].join('');
-  const line = view.metric === 'temperature' && temp != null ? tempColor(celsius(temp, home.units)) : SKY;
   return [
     `<div class="cr-top">${name}${doing || ''}</div><div class="cr-now">${facts || 'No reading'}</div>`,
     room.climate ? target : '',
-    chart(home, room, t.target, line, view),
+    dayHtml(hass, home, room, view),
     modes.length > 1 ? `<div class="cr-modes" role="group" aria-label="Thermostat mode">${modes.join('')}</div>` : '',
   ].join('');
 }
@@ -92,6 +100,7 @@ export const climateRoomCss = `
     display:grid;place-items:center;--mdc-icon-size:28px;transition:scale .12s}
   .cr-step:active{scale:.92}.cr-step:disabled{opacity:.35;cursor:default}
   .cr-day{margin:18px 0;height:200px}
+  .cr-none{display:block;margin:0 0 16px;font-size:14px;color:#b4c1da}
   .cr-day .day{height:100%}
   .cr-modes{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
   .cr-modes .cr-mode{min-height:48px;border-radius:16px;font-size:15px;font-weight:600;background:#ffffff1a;border:1px solid transparent}

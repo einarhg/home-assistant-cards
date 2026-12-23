@@ -31,7 +31,7 @@ has something for it. Tap **Home** to clear the selection. The open tab is in th
 Home. The plan keeps its place and size on every tab: what it shows changes, and what a tap on a room does. Lights and
 Climate open on the room picked last.
 
-One thing at a time can lie over the plan: the list of all rooms in Lights, or the music library on Home. The same button
+One thing at a time can lie over the plan: every room's lights or climate, or the music library. The same button
 closes it again, and so do its ✕, Escape and another tab.
 
 ### Home
@@ -97,6 +97,10 @@ that is on. The same button, ✕, Escape or a tap beside the list goes back to t
 The rooms take the colour of their temperature, or of their humidity. A room without a sensor shows just its name, and
 **Unknown** means that a reading is missing. Tap a room to open it beside the plan: what it is now, its target with
 − and +, its last 24 hours, and the modes of its thermostat. Its name opens the thermostat's details.
+
+**All rooms** lays every room's last 24 hours over the plan, with the target as a dashed line: temperature, humidity, or how
+far each radiator is open. Tap one to open that room beside them. [Heating by room](#heating-by-room) has them on a page of
+its own. With `home.pages.climate`, **More** opens the home's page about the climate.
 
 ### Chores
 

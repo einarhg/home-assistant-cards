@@ -26,7 +26,6 @@ export const overlayCss = `
   .tiles>*{background:${GLASS};border:1px solid rgba(255,255,255,.16);border-radius:22px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
     transition:background .2s,opacity .2s,border-color .3s}
   .flying .over-head,.leaving .over-head{opacity:0}
-  .flying :is(.lvb-n,.lvb-v,.lvb-b){visibility:hidden}
   .sky{position:absolute;inset:0;z-index:30;overflow:hidden;pointer-events:none}
   .over-btn{display:flex;align-items:center;gap:14px;min-height:60px;padding:0 16px;border-radius:20px;text-align:left;background:rgba(255,255,255,.1);
     border:1px solid rgba(255,255,255,.15);transition:background .3s,border-color .3s,scale .12s}

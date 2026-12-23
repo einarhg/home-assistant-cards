@@ -137,6 +137,32 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
+    name: 'All rooms in Climate lays every room’s day over the plan, and there the valves too', scenario: 'climate-rooms',
+    async check(page) {
+      const tiles = page.locator('#overlay .rd');
+      const names = () => tiles.locator('.rd-n').allTextContents();
+      const choice = (name: string) => page.locator('#climate-metric button', { hasText: name });
+      assert.deepEqual((await names()).sort(), ['Balcony', 'Bathroom', 'Bedroom', 'Kitchen', 'Living room', 'Office']);
+      assert.equal(await tiles.locator('.cr-day').count(), 2, 'the others have no history here');
+      assert.equal(await page.locator('#climate-view button').count(), 0, 'one choice of what to see, not two');
+      assert.match(await tiles.filter({ hasText: 'Bedroom' }).textContent() ?? '', /^BedroomTarget 21\.0°19\.5°/);
+      await tiles.filter({ hasText: 'Kitchen' }).click();
+      assert.equal(await page.locator('#climate-room .cr-name').textContent(), 'Kitchen');
+      assert.equal(await page.locator('#overlay .sel .rd-n').textContent(), 'Kitchen');
+      const kitchen = page.locator('#rv0');
+      const warm = await kitchen.textContent();
+      await choice('Valve').click();
+      assert.deepEqual((await names()).sort(), ['Bedroom', 'Living room'], 'only rooms with a radiator that says so');
+      assert.equal(await tiles.filter({ hasText: 'Bedroom' }).locator('.rd-v').textContent(), '9%');
+      assert.equal(await kitchen.textContent(), warm, 'the plan has no colours for them');
+      await page.keyboard.press('Escape');
+      await tiles.first().waitFor({ state: 'detached', timeout: 3000 });
+      assert.equal(await page.locator('#climate-view .on').textContent(), 'Temperature');
+      await page.locator('[data-climate=page]').click();
+      assert.deepEqual(await page.evaluate(() => [window.calls, window.events, location.pathname]), [[], ['navigate /dashboard-climate/graphs'], '/dashboard-climate/graphs']);
+    },
+  },
+  {
     name: 'returning to Home fades in the glow without flashing an opaque floor', scenario: 'now',
     async check(page) {
       await page.locator('.head [data-tab=climate]').click();

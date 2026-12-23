@@ -55,6 +55,7 @@ export function wireActions(card: HomeMap) {
   const overlays: Record<string, () => unknown> = {
     close: () => card.overlay.close(),
     lights: () => card.overlay.toggle(card.lights.overlay),
+    climate: () => card.overlay.toggle(card.climate.overlay),
   };
   const actions: Record<string, (el: Control, value: string) => unknown> = {
     overlay: (_el, name) => overlays[name]?.(),

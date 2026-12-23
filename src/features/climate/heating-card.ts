@@ -3,18 +3,17 @@
 import { readThermostat, targetEnds, targetText, ThermostatTargets } from '../../devices/climate/thermostat.ts';
 import type { Target } from '../../devices/climate/thermostat.ts';
 import { BaseCard } from '../../ui/base-card.ts';
-import { numberOf, openMoreInfo } from '../../core/ha.ts';
+import { openMoreInfo } from '../../core/ha.ts';
 import type { HassServices, HassStates } from '../../core/ha.ts';
 import type { HassWebSocket } from '../../core/history.ts';
 import type { Room } from '../../home/home.ts';
-import { roomReadings } from '../../home/rooms.ts';
 import { esc } from '../../core/text.ts';
 import { panelCss } from '../../ui/panel.ts';
 import { headerHeight } from '../../ui/styles.ts';
 import { METRICS, chartCss, metricText, smallChart } from './chart.ts';
 import type { Metric } from './chart.ts';
 import { SensorDay, hourly } from './day.ts';
-import { climateRoomCss, climateRoomHtml, climateSensors } from './room.ts';
+import { climateRoomCss, climateRoomHtml, climateSensors, readingOf } from './room.ts';
 
 type HeatedRoom = Room & { climate: string };
 type Hass = HassStates & HassServices & HassWebSocket;
@@ -62,10 +61,6 @@ export class Heating extends BaseCard<object, Hass> {
     if (a === 'lower' || a === 'raise') this.targets.step(room.climate, a === 'raise' ? 1 : -1);
     if (a === 'mode') void this.call('climate', 'set_hvac_mode', { entity_id: room.climate, hvac_mode: v });
   }
-  /** The reading now: from the room's sensor, else from its thermostat. */
-  private now(r: HeatedRoom, m = this.metric) {
-    return m === 'valve' ? numberOf(this.hass, r.valve) : roomReadings(this.hass, r)[m === 'temperature' ? 'temp' : m];
-  }
   /** The day of a room, or why there is none. Home Assistant keeps the readings of sensors, not of a thermostat. */
   private trend(r: HeatedRoom, target: Target | null) {
     const { day: { history }, metric } = this;
@@ -79,11 +74,11 @@ export class Heating extends BaseCard<object, Hass> {
     const { target } = readThermostat(this.hass, r.climate, this.home, this.targets.get(r.climate));
     return `<button class="room" data-a="room" data-v="${i}" aria-pressed="${i === this.selected}">
       <span>${esc(r.name)}<small>${target == null ? 'No target' : 'Target ' + targetText(target)}</small></span>
-      <span class="plot">${this.trend(r, target)}</span><b>${metricText(this.metric, this.now(r))}</b></button>`;
+      <span class="plot">${this.trend(r, target)}</span><b>${metricText(this.metric, readingOf(this.hass, r, this.metric))}</b></button>`;
   }
 
   override render() {
-    const tabs = (Object.keys(METRICS) as Metric[]).filter((k) => k === 'temperature' || this.rooms.some((r) => r[k] || this.now(r, k) != null));
+    const tabs = (Object.keys(METRICS) as Metric[]).filter((k) => k === 'temperature' || this.rooms.some((r) => r[k] || readingOf(this.hass, r, k) != null));
     if (!tabs.includes(this.metric)) this.metric = 'temperature';
     const { metric } = this;
     const room = this.rooms[this.selected];
