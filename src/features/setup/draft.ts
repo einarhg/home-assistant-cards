@@ -29,7 +29,10 @@ export function draft(hass: SetupHass): { settings: Settings; questions: string[
     return entity?.area_id || (entity?.device_id ? hass.devices?.[entity.device_id]?.area_id : undefined) || undefined;
   };
   const classOf = (id: string) => String(stateObj(hass, id)?.attributes?.device_class ?? '');
-  const members = (id: string) => stateObj(hass, id)?.attributes?.entity_id;
+  const members = (id: string) => {
+    const list = stateObj(hass, id)?.attributes?.entity_id;
+    return Array.isArray(list) ? list.map(String) : [];
+  };
 
   const rooms: Settings['rooms'] = {};
   const roomOf = new Map<string, string>();
@@ -39,17 +42,24 @@ export function draft(hass: SetupHass): { settings: Settings; questions: string[
     const own = ids.filter((e) => areaOf(e) === area && !hidden(e));
     const pick = (domain: string, ...classes: string[]) => own.filter((e) => e.startsWith(domain + '.') && (!classes.length || classes.includes(classOf(e))));
     const lights = pick('light');
-    const group = lights.filter((e) => Array.isArray(members(e))).sort((a, b) => (members(b) as unknown[]).length - (members(a) as unknown[]).length)[0];
-    const inGroup = new Set(group ? (members(group) as string[]) : []);
+    // The biggest group: one in this area, or one without an area whose lights are all in it.
+    // Also a hidden one: people hide the groups that they only use on dashboards.
+    const groups = ids.filter((e) => e.startsWith('light.') && members(e).length && (areaOf(e) ? areaOf(e) === area : members(e).every((m) => areaOf(m) === area)));
+    const group = groups.sort((a, b) => members(b).length - members(a).length)[0];
+    const inGroup = new Set(group && members(group));
     const light = group ?? lights[0];
-    const more = lights.filter((e) => e !== light && !inGroup.has(e) && !Array.isArray(members(e)));
+    const more = lights.filter((e) => e !== light && !inGroup.has(e) && !members(e).length);
     if (lights.length > 1 && !group) questions.push(`${about.name}: which light stands for the room? It has ${lights.length} and no group. A light group in Home Assistant works best.`);
     if (!lights.length) questions.push(`${about.name} has no light. Is that right, and should it be shown at all?`);
     const [climate] = pick('climate');
     const presence = pick('binary_sensor', 'occupancy', 'presence', 'motion');
-    const [temperature] = about.temperature_entity_id ? [] : pick('sensor', 'temperature');
-    const [humidity] = about.humidity_entity_id ? [] : pick('sensor', 'humidity');
-    if (!about.temperature_entity_id && pick('sensor', 'temperature').length > 1) questions.push(`${about.name}: which temperature sensor counts? Taken: ${temperature}`);
+    // A sensor for the room measures both. A thermostat's or a plug's own temperature comes last.
+    const deviceOf = (e: string) => hass.entities?.[e]?.device_id;
+    const measures = (e: string, other: string) => own.some((o) => o !== e && deviceOf(o) === deviceOf(e) && classOf(o) === other && o.startsWith('sensor.'));
+    const best = (what: string, other: string) => pick('sensor', what).sort((a, b) => Number(measures(b, other)) - Number(measures(a, other)))[0];
+    const temperature = about.temperature_entity_id ? undefined : best('temperature', 'humidity');
+    const humidity = about.humidity_entity_id ? undefined : best('humidity', 'temperature');
+    if (temperature && pick('sensor', 'temperature').length > 1) questions.push(`${about.name}: which temperature sensor counts? Taken: ${temperature}`);
     rooms[id] = {
       area, ...(light && { light }), ...(more.length && { more_lights: more }), ...(temperature && { temperature }), ...(humidity && { humidity }),
       ...(climate && { climate }), ...(presence.length && { presence }),
@@ -75,6 +85,8 @@ export function draft(hass: SetupHass): { settings: Settings; questions: string[
   }
   for (const id of ids.filter((e) => e.startsWith('person.'))) add(String(stateObj(hass, id)?.attributes?.friendly_name ?? id.slice(7)).split(' ')[0]!, { kind: 'person', entity: id });
 
+  const people = ids.filter((e) => e.startsWith('person.'));
+  if (people.length > 1) questions.push(`Whose presence should show? Taken: everybody in Home Assistant, ${people.length} people.`);
   const weather = ids.find((e) => e.startsWith('weather.'));
   const scripts = ids.filter((e) => e.startsWith('script.'));
   if (scripts.length) questions.push(`Which of these should be buttons: ${scripts.slice(0, 12).join(', ')}?`);

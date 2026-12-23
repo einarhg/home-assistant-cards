@@ -10,6 +10,11 @@ import { report, reportLines } from '../../src/features/setup/report.ts';
 import { readHome } from '../../src/home/home.ts';
 import { usedEntities } from '../../src/home/used.ts';
 
+/** Somebody hid an entity in Home Assistant. */
+function withHidden(id: string, hass: SetupHass): SetupHass {
+  Object.assign(hass.entities![id]!, { hidden: true });
+  return hass;
+}
 /** A made-up flat: [device, area, integration, its entities with a state and attributes]. */
 type Entity = [id: string, state?: string, attributes?: Record<string, unknown>];
 function homeWith(areas: Record<string, string>, devices: Record<string, [area: string | null, platform: string, ...entities: Entity[]]>): SetupHass {
@@ -24,25 +29,26 @@ function homeWith(areas: Record<string, string>, devices: Record<string, [area: 
   }
   return hass as SetupHass;
 }
-const flat = () => homeWith({ stue: 'Stüe', bath: 'Bathroom' }, {
-  'Ceiling group': ['stue', 'group', ['light.stue', 'on', { entity_id: ['light.a', 'light.b'] }]],
+const flat = () => withHidden('light.stue', homeWith({ stue: 'Stüe', bath: 'Bathroom' }, {
+  'Ceiling group': [null, 'group', ['light.stue', 'on', { entity_id: ['light.a', 'light.c'] }], ['light.everything', 'on', { entity_id: ['light.a', 'light.c', 'light.bath'] }]],
+  'Bath lamp': ['bath', 'zha', ['light.bath']],
   'Lamp A': ['stue', 'zha', ['light.a']],
   'Lamp C': ['stue', 'zha', ['light.c']],
   'Air sensor': ['stue', 'zha', ['sensor.stue_air', '21', { device_class: 'temperature' }], ['sensor.stue_damp', '40', { device_class: 'humidity' }]],
-  Radiator: ['stue', 'zha', ['climate.stue', 'heat']],
+  'A radiator': ['stue', 'zha', ['climate.stue', 'heat'], ['sensor.a_radiator_temperature', '25', { device_class: 'temperature' }]],
   Robbie: ['stue', 'roborock', ['vacuum.robbie', 'docked'], ['sensor.robbie_battery', '80']],
   'Dish machine': ['stue', 'smartthings', ['sensor.dish_machine_state', 'stop'], ['sensor.dish_completion_time', '2026-12-20T10:00:00Z']],
-  Washer: ['bath', 'home_connect', ['sensor.w_operation_state', 'ready'], ['select.w_selected_program', 'unknown'], ['button.w_start', 'unknown']],
+  Washer: ['bath', 'home_connect', ['sensor.w_operation_state', 'ready'], ['select.w_selected_program', 'unknown'], ['sensor.w_dry_level', '0'], ['button.w_start', 'unknown']],
   Smoke: ['bath', 'zha', ['binary_sensor.smoke', 'off', { device_class: 'smoke' }]],
   Mower: [null, 'husqvarna', ['lawn_mower.garden', 'docked']],
   Speaker: ['stue', 'sonos', ['media_player.speaker', 'idle', { device_class: 'speaker' }]],
   Plug: ['bath', 'zha', ['sensor.plug_battery', '50', { device_class: 'battery' }]],
-});
+}));
 
 test('each device gets the kind and module that suit it, and how far the support goes', () => {
   const found = Object.fromEntries(inventory(flat()).map((d) => [d.name, [d.kind, d.support, d.module, d.type].filter(Boolean).join(' ')]));
   assert.deepEqual(found, {
-    'Air sensor': 'none', 'Ceiling group': 'none', 'Dish machine': 'appliance basics dishwasher', 'Lamp A': 'none', 'Lamp C': 'none', Mower: 'none', Plug: 'none', Radiator: 'none',
+    'A radiator': 'none', 'Air sensor': 'none', 'Bath lamp': 'none', 'Ceiling group': 'none', 'Dish machine': 'appliance basics dishwasher', 'Lamp A': 'none', 'Lamp C': 'none', Mower: 'none', Plug: 'none', 
     Robbie: 'vacuum basics', Smoke: 'smoke full', Speaker: 'player basics', Washer: 'appliance full home-connect washer',
   });
 });
@@ -52,11 +58,12 @@ test('first settings come from the areas and devices, have no mistakes, and say 
   const { settings, questions } = draft(hass);
   const { home, problems } = readHome(settings, { areas: hass.areas, timeZone: 'Europe/Oslo' });
   assert.deepEqual(problems, []);
-  assert.deepEqual(settings.rooms.stue, { area: 'stue', light: 'light.stue', more_lights: ['light.c'], temperature: 'sensor.stue_air', humidity: 'sensor.stue_damp', climate: 'climate.stue' });
+  assert.deepEqual(settings.rooms.stue, { area: 'stue', light: 'light.stue', temperature: 'sensor.stue_air', humidity: 'sensor.stue_damp', climate: 'climate.stue' });
   assert.equal(home?.rooms[0]?.name, 'Stüe');
   const washer = settings.devices?.find((d) => d.id === 'washer');
   assert.deepEqual(washer, { id: 'washer', name: 'Washer', kind: 'appliance', type: 'washer', room: 'bathroom', entity: 'sensor.w_operation_state', module: 'home-connect', entities: { program: 'select.w_selected_program', start: 'button.w_start' } });
-  assert.match(questions.join('\n'), /Bathroom has no light/);
+  assert.equal(settings.rooms.bathroom?.light, 'light.bath');
+  assert.match(questions.join('\n'), /which temperature sensor counts\? Taken: sensor\.stue_air/);
   assert.match(questions.join('\n'), /Robbie: which rooms may it clean\?/);
 });
 

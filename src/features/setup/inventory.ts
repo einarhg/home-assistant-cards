@@ -63,7 +63,7 @@ function match(hass: SetupHass, device: DeviceFacts): Partial<FoundDevice> {
     const roles = findRoles(module.roles, { ...device, entities: device.entities.filter(({ id }) => id !== entity) });
     return {
       kind, entity, roles, support: module.id === 'general' ? 'basics' : 'full', module: module.id === 'general' ? undefined : module.id, moduleName: module.name,
-      ...(kind === 'appliance' && { type: applianceType(device.name + ids.join()) ?? 'washer' }),
+      ...(kind === 'appliance' && { type: applianceType(device.name) ?? applianceType(ids.join()) ?? 'washer' }),
     };
   }
   for (const { kind, domain, classes } of SIMPLE) {
