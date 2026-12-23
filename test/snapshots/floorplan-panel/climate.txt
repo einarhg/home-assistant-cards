@@ -72,7 +72,7 @@
 <polygon class="floor" id="fl-8" data-room="8" points="300,780 1240,780 1240,920 300,920" style="--reading: #4da3ff;"></polygon>
 <g class="glow" clip-path="url(#cl-floor)">
 <image class="lm" id="lm0" x="0.5" y="0.5" width="1280" height="960" preserveAspectRatio="none" opacity="0"></image>
-<image class="lm" id="lm1" x="0.5" y="0.5" width="1280" height="960" preserveAspectRatio="none" opacity="1" href="data:image/png 5e84d972"></image></g>
+<image class="lm" id="lm1" x="0.5" y="0.5" width="1280" height="960" preserveAspectRatio="none" opacity="1" href="data:image/png c4709fdf"></image></g>
 <g pointer-events="none">
 <g transform="translate(68 420) rotate(270) scale(2.100 0.520)">
 <rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="2"></rect></g>
@@ -139,6 +139,8 @@
 <g id="rd6" class="heat">
 <ellipse clip-path="url(#cl-bedroom)" class="radglow" cx="972.5" cy="771" rx="75.5" ry="28" fill="url(#rgl)"></ellipse>
 <path class="rad" d="M925 771L1020 771"></path></g>
+<path class="bulbh spots" id="sh1-2" d="M350 500h0M350 560h0M350 620h0" style="stroke: rgba(255, 147, 40, 0.15);"></path>
+<path class="bulbs spots on" id="st1-2" d="M350 500h0M350 560h0M350 620h0" style="stroke: rgba(255, 147, 40, 0.7);"></path>
 <path class="bulbh strip" id="sh5-2" d="M888 562V678"></path>
 <path class="bulbs strip" id="st5-2" d="M888 562V678"></path>
 <path class="bulbh" id="sh8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.1);"></path>
@@ -554,16 +556,16 @@
 
 ## Buttons
 [0] data-v=temperature data-climate=metric "Temperature"
-  tap 1: html 2e323e50
+  tap 1: html dfca4add
 [1] data-v=humidity data-climate=metric "Humidity"
-  tap 1: button class "on"; html 6d2c5746
+  tap 1: button class "on"; html 83971d3f
 [2] data-climate=details "Bedroom"
-  tap 1: more-info climate.demo_bedroom_thermostat; html 2e323e50
+  tap 1: more-info climate.demo_bedroom_thermostat; html dfca4add
 [3] data-climate=lower ""
-  tap 1: html 0c65b590
+  tap 1: html 23871647
 [4] data-climate=raise ""
-  tap 1: html e0806746
+  tap 1: html 74e58a1b
 [5] data-v=heat data-climate=mode "Heat"
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_bedroom_thermostat","hvac_mode":"heat"}; html 2e323e50
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_bedroom_thermostat","hvac_mode":"heat"}; html dfca4add
 [6] data-v=off data-climate=mode "Off"
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_bedroom_thermostat","hvac_mode":"off"}; html 2e323e50
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_bedroom_thermostat","hvac_mode":"off"}; html dfca4add

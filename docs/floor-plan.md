@@ -39,8 +39,10 @@ Run `npm run plan` after each one, and look at `config/local/preview/<floor>.png
    `weather` is where rain and snow fall.
 6. **Lamps.** Where they hang, with their light entities. `glow` is how far they shine: 250 for a ceiling lamp, 110 for
    a small one. Lamps you can't place from the map: put them where they make sense, and ask. Keep them 60 units apart,
-   so a finger finds the right one. A light strip has a `strip` too: the corners it runs through, about 10 units off the wall
-   it is on. Then all of it shines, and `at` is only where its button is.
+   so a finger finds the right one. A lamp that isn't in one place still has one button, `at`. Its light comes from one of these:
+   - `spots`: where each bulb hangs, for a few that are switched as one. `glow` is how far each of them shines.
+   - `strip`: the corners that a light strip runs through, about 10 units off the wall it is on.
+   - `string`: the SVG path of a string of lights. Without `glow` only its bulbs are drawn.
 7. **Labels** near the bottom of each room, away from lamps. On a phone the plan is turned: `label_portrait` moves a
    label that would then lie on another one.
 8. **Devices.** `at` in each device, inside its room. For a robot it is the dock.

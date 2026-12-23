@@ -1,9 +1,11 @@
-// The floor plan as it changes with Home Assistant's states: light buttons, strings and strips, rooms, radiators, the TV and the
+// The floor plan as it changes with Home Assistant's states: lamps and their buttons, rooms, radiators, the TV and the
 // weather on a balcony. plan-view.ts builds it, badges.ts draws its badges.
 
 import { stateObj, stateOf } from '../../core/ha.ts';
 import { HistoryRequest } from '../../core/history.ts';
 import { filmOn, filmSetup } from '../../devices/player/film.ts';
+import { lampShapes } from '../../features/floorplan/lamp-shape.ts';
+import type { LampShape } from '../../features/floorplan/lightmap.ts';
 import { ShowerSteam, WINDOW, humidityCompared } from '../../features/floorplan/shower.ts';
 import { drawBadges } from './badges.ts';
 import type { MapRoom } from '../../home/home.ts';
@@ -17,6 +19,8 @@ export class MapPart {
   root: ShadowRoot;
   refresh: () => void;
   history: HistoryRequest;
+  /** Where the light of each lamp on the plan comes from. */
+  shapes = new Map<string, LampShape[]>();
   shower = new ShowerSteam();
   showerTimer: ReturnType<typeof setTimeout> | undefined;
   showerHistory = false;
@@ -31,6 +35,7 @@ export class MapPart {
   build(model: PlanModel) {
     const plan = this.root.getElementById('plan');
     if (plan) plan.innerHTML = planHtml(model);
+    this.shapes = new Map(model.lamps().map(({ key, lamp }) => [key, lampShapes(lamp, this.root.querySelector<SVGPathElement>(`#st${key}`))]));
   }
 
   reset() {
@@ -56,7 +61,7 @@ export class MapPart {
     const sr = this.root;
     const { floor } = model;
 
-    // Lights: buttons, glow on the floor, strings and strips
+    // Lights: buttons, glow on the floor, and what is drawn of the lamps themselves
     const lamps: ActiveLamp[] = [];
     model.lamps().forEach(({ key, lamp }) => {
       const q = model.lampState(lamp);
@@ -70,7 +75,7 @@ export class MapPart {
         btn.style.setProperty('--lc', rgb);
         btn.title = `${lamp.name}${q.on ? ` · ${q.pct}%` : ''}`;
       }
-      if (q.on && lamp.glow) lamps.push({ key, f: { x: lamp.x, y: lamp.y, r: lamp.glow, strip: lamp.strip }, pct: q.pct, rgb: q.rgb });
+      if (q.on) this.shapes.get(key)?.forEach((f, n) => lamps.push({ key: `${key}-${n}`, f, pct: q.pct, rgb: q.rgb }));
       const bulbs = sr.getElementById(`st${key}`);
       if (bulbs) {
         bulbs.style.display = hidden;

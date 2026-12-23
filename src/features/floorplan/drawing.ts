@@ -1,8 +1,7 @@
 // The floor plan's drawing: the home's own artwork or furniture symbols, walls, windows and railings, and falling snow
 // and rain. Light and drawing share the same walls.
 
-import type { Floor, Lamp } from '../../home/home.ts';
-import { path } from '../../home/plan.ts';
+import type { Floor } from '../../home/home.ts';
 import { furnitureSvg } from './furniture.ts';
 
 export const RADIATOR_GLOW =
@@ -20,9 +19,6 @@ export const wallsSvg = ({ paths: { outer, inner, windows, railing } }: Pick<Flo
     line('win1', windows), line('wo', outer), line('wi', inner), line('win2', windows), line('rail', railing), '</g>',
   ].join('');
 };
-
-/** The line that a lamp is on the plan, if it is one: a string of lights or a strip. */
-export const lampPath = ({ string, strip }: Pick<Lamp, 'string' | 'strip'>) => string ?? (strip && path([strip]));
 
 export const furniture = (floor: Floor) => (floor.layers.furniture ?? '') + furnitureSvg(floor.furniture, floor.unitsPerMetre);
 

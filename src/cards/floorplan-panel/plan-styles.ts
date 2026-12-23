@@ -1,6 +1,7 @@
 // The plan and what is drawn on it. The Home Map’s order of rules (styles.ts) puts other parts in between.
 
 import { artworkCss } from '../../features/floorplan/artwork-styles.ts';
+import { BULBS_APART } from '../../features/floorplan/lamp-shape.ts';
 import { drumCss } from '../../features/laundry/styles.ts';
 import { SKY_INK, spinKeyframes, k, u } from '../../ui/styles.ts';
 
@@ -41,10 +42,12 @@ export const planCss = [
   // Light glow and the speaker rings
   '.glow{mix-blend-mode:screen;pointer-events:none;transition:opacity .65s ease-in-out}',
   '.lm{transition:opacity 1.2s}',
-  '.bulbs{fill:none;stroke-width:6;stroke-linecap:round;stroke-dasharray:0 16;stroke:rgba(255,255,255,.18);transition:stroke .8s}',
+  `.bulbs{fill:none;stroke-width:6;stroke-linecap:round;stroke-dasharray:0 ${BULBS_APART};stroke:rgba(255,255,255,.18);transition:stroke .8s}`,
   '.wsh path{fill:none;stroke:rgba(0,0,0,.2);stroke-linecap:square}',
-  '.bulbh{fill:none;stroke-width:15;stroke-linecap:round;stroke-dasharray:0 16;stroke:transparent;transition:stroke .8s}',
-  '.strip:is(.bulbs,.bulbh){stroke-dasharray:none;stroke-linejoin:round}',
+  `.bulbh{fill:none;stroke-width:15;stroke-linecap:round;stroke-dasharray:0 ${BULBS_APART};stroke:transparent;transition:stroke .8s}`,
+  ':is(.strip,.spots):is(.bulbs,.bulbh){stroke-dasharray:none;stroke-linejoin:round}',
+  '.spots.bulbs{stroke-width:12}',
+  '.spots.bulbh{stroke-width:26}',
   '.spk .ring{position:absolute;inset:-1px;border-radius:50%;border:calc(var(--k)*1.5px) solid rgba(125,211,252,.55);opacity:0;pointer-events:none}',
   '.spk.on .ring{animation:ring 3.6s ease-out infinite}',
   '.spk.on .ring.r2{animation-delay:1.8s}',

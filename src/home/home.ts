@@ -40,6 +40,8 @@ export interface Lamp {
   string?: string | undefined;
   /** A light strip runs through these corners. */
   strip?: readonly Point[] | undefined;
+  /** It has bulbs in these places. */
+  spots?: readonly Point[] | undefined;
   hideOffline: boolean;
 }
 
@@ -225,12 +227,15 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
         placed.add(id);
         const own = find(id, at);
         if (shape.colours_from) find(shape.colours_from, at + '.colours_from');
-        shape.lamps?.forEach((l, n) => { if (l.string && l.strip) problem(`${at}.lamps[${n}]`, 'has a string and a strip. It can only be one of them'); });
+        shape.lamps?.forEach((l, n) => {
+          const shapes = (['string', 'strip', 'spots'] as const).filter((name) => l[name]);
+          if (shapes.length > 1) problem(`${at}.lamps[${n}]`, `has ${shapes.join(' and ')}. It can only be one of them`);
+        });
         return own ? [{
           ...own, outline: shape.outline, label: shape.label, labelPortrait: shape.label_portrait, radiator: shape.radiator,
           windowless: !!shape.windowless, joined: !!shape.joined, coloursFrom: shape.colours_from, weather: shape.weather,
           lamps: (shape.lamps ?? []).map((l): Lamp => ({
-            name: l.name, icon: l.icon, lights: l.lights, x: l.at[0], y: l.at[1], glow: l.glow ?? 0, string: l.string, strip: l.strip,
+            name: l.name, icon: l.icon, lights: l.lights, x: l.at[0], y: l.at[1], glow: l.glow ?? 0, string: l.string, strip: l.strip, spots: l.spots,
             hideOffline: !!l.hide_offline,
           })),
         }] : [];

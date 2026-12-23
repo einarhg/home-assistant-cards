@@ -4,9 +4,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { crossesWall, lightGrid } from '../../src/features/floorplan/light-grid.ts';
+import { lampPath, lampShapes } from '../../src/features/floorplan/lamp-shape.ts';
 import { lampReach, paintLight, sunlight } from '../../src/features/floorplan/lightmap.ts';
+import type { LampShape } from '../../src/features/floorplan/lightmap.ts';
 import { clearSky, skyLight } from '../../src/features/floorplan/sky-light.ts';
 import { geometry } from '../../src/home/plan.ts';
+import type { Point } from '../../src/home/plan.ts';
 import { exampleHome } from '../example.mts';
 
 const floor = exampleHome().floors[0]!;
@@ -23,13 +26,19 @@ function litCells(a: Float32Array, min = 0.02) {
   for (let k = 0; k < a.length; k++) if (a[k]! > min && g.room[k]! >= 0) out[rooms[g.room[k]!]!.id] = (out[rooms[g.room[k]!]!.id] || 0) + 1;
   return out;
 }
-/** Paints one lamp of a room at full strength; returns the RGBA pixels. */
+/** Paints what a lamp shines from at full strength; returns the RGBA pixels. */
+const paint = (key: string, shapes: LampShape[]) =>
+  paintLight(g, shapes.map((shape, n) => ({ cells: lampReach(g, `test:${key}:${n}`, shape), r: shape.r, op: 1, rgb: [255, 200, 100] })), null, new Uint8ClampedArray(g.w * g.h * 4));
 function paintLamp(roomId: string, name: string) {
   const f = room(roomId).lamps.find((x) => x.name === name);
   assert.ok(f);
-  const cells = lampReach(g, `test:${roomId}:${name}`, { x: f.x, y: f.y, r: f.glow });
-  return { f, px: paintLight(g, [{ cells, r: f.glow, op: 1, rgb: [255, 200, 100] }], null, new Uint8ClampedArray(g.w * g.h * 4)) };
+  return { f, px: paint(`${roomId}:${name}`, lampShapes(f)) };
 }
+const litRooms = (px: Uint8ClampedArray) => {
+  const lit = new Set<string>();
+  for (let k = 0; k < g.w * g.h; k++) if (px[k * 4 + 3]! > 0 && g.room[k]! >= 0) lit.add(rooms[g.room[k]!]!.id);
+  return [...lit].sort();
+};
 
 test('the grid is worked out once per floor, and every room has floor', () => {
   assert.equal(lightGrid(floor), g);
@@ -87,29 +96,43 @@ test('a lamp lights its own spot in its own colour', () => {
 
 test('lamp light stops at walls: the bathroom light only spills into the hallway through the door', () => {
   const { px } = paintLamp('bathroom', 'Ceiling');
-  const lit = new Set();
-  for (let k = 0; k < g.w * g.h; k++) if (px[k * 4 + 3]! > 0 && g.room[k]! >= 0) lit.add(rooms[g.room[k]!]!.id);
-  assert.deepEqual([...lit].sort(), ['bathroom', 'hallway']);
+  assert.deepEqual(litRooms(px), ['bathroom', 'hallway']);
 });
 
 test('a strip lights the floor along all of it, and no wall lets it through', () => {
-  const desk = room('office').lamps.find(({ strip }) => strip)!;
-  const paint = (key: string, strip: typeof desk.strip) =>
-    paintLight(g, [{ cells: lampReach(g, key, { x: desk.x, y: desk.y, r: desk.glow, strip }), r: desk.glow, op: 1, rgb: [255, 200, 100] }], null, new Uint8ClampedArray(g.w * g.h * 4));
-  const px = paint('test:strip', desk.strip);
-  const beside = (y: number) => px[cellAt(desk.strip![0]![0] - 40, y) * 4 + 3]!;
-  const [from, to] = [desk.strip![0]![1], desk.strip![1]![1]];
+  const { f: { strip }, px } = paintLamp('office', 'Desk strip');
+  const [[x, from], [, to]] = strip as [Point, Point];
+  const beside = (y: number) => px[cellAt(x - 40, y) * 4 + 3]!;
   const middle = beside((from + to) / 2);
   assert.ok(middle > 80, `alpha ${middle}`);
   for (const y of [from, to]) assert.ok(Math.abs(beside(y) - middle) < 5, `${beside(y)} at ${y}, ${middle} in the middle`);
   assert.ok(beside(to + 80) < middle / 2, 'past its end it fades');
-  const lit = new Set<string>();
-  for (let k = 0; k < g.w * g.h; k++) if (px[k * 4 + 3]! > 0 && g.room[k]! >= 0) lit.add(rooms[g.room[k]!]!.id);
-  assert.ok(lit.has('office') && !lit.has('bedroom'), 'the bedroom is behind the wall it is on');
+  assert.ok(litRooms(px).includes('office') && !litRooms(px).includes('bedroom'), 'the bedroom is behind the wall it is on');
   // Round a corner, and as short as can be.
-  const bent = paint('test:bent', [[640, 700], [640, 760], [880, 760]]);
+  const lamp = { x: 0, y: 0, glow: 120 };
+  const bent = paint('bent', lampShapes({ ...lamp, strip: [[640, 700], [640, 760], [880, 760]] }));
   for (const [x, y] of [[656, 700], [656, 744], [880, 744]] as const) assert.ok(bent[cellAt(x, y) * 4 + 3]! > 150, `dark at ${x}, ${y}`);
-  assert.ok(paint('test:dot', [[760, 600], [760, 600]])[cellAt(760, 600) * 4 + 3]! > 150);
+  assert.deepEqual(paint('dot', lampShapes({ ...lamp, strip: [[760, 600], [760, 600]] })), paint('spot', lampShapes({ ...lamp, spots: [[760, 600]] })));
+});
+
+test('a lamp in several places shines in each of them, and not from its button', () => {
+  const { f, px } = paintLamp('living', 'Globe');
+  const alpha = (x: number, y: number) => px[cellAt(x, y) * 4 + 3]!;
+  assert.equal(f.spots?.length, 3);
+  for (const [x, y] of f.spots!) assert.ok(alpha(x, y) > 150, `dark at ${x}, ${y}`);
+  assert.equal(lampPath(f), f.spots!.map(([x, y]) => `M${x} ${y}h0`).join(''));
+  const apart = lampShapes({ x: 700, y: 440, glow: 80, spots: [[640, 700], [880, 700]] });
+  const two = paint('two', apart);
+  assert.deepEqual([[640, 700], [880, 700], [760, 700], [700, 440]].map(([x, y]) => two[cellAt(x!, y!) * 4 + 3]! > 0), [true, true, false, false]);
+  assert.deepEqual(lampShapes({ x: 0, y: 0, glow: 0, spots: [[640, 700]] }), []);
+});
+
+test('a string shines along its bulbs, over no gap, and from its button when it can’t be drawn', () => {
+  /** Two pieces of 32 along a line, 100 apart. */
+  const drawn = (length: number) => ({ getTotalLength: () => length, getPointAtLength: (at: number) => ({ x: at > 32 ? at + 100 : at, y: 5 }) as DOMPoint });
+  const lamp = { x: 1, y: 2, glow: 60, string: 'M0 5h32m100 0h32' };
+  assert.deepEqual(lampShapes(lamp, drawn(64)), [{ r: 60, line: [[[0, 5], [0, 5]], [[0, 5], [16, 5]], [[16, 5], [32, 5]], [[148, 5], [148, 5]], [[148, 5], [164, 5]]] }]);
+  for (const missing of [drawn(0), null]) assert.deepEqual(lampShapes(lamp, missing), [{ r: 60, line: [[[1, 2], [1, 2]]] }]);
 });
 
 // The sky: what drawSun reads from sun.sun, the weather and HA's location (Reykjavik).

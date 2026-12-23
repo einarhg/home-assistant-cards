@@ -1517,7 +1517,7 @@
                           "string": {
                             "type": "string",
                             "minLength": 1,
-                            "description": "Draws a string of lights along this SVG path"
+                            "description": "Draws a string of lights along this SVG path. `glow` is how far all of it shines"
                           },
                           "strip": {
                             "type": "array",
@@ -1531,6 +1531,19 @@
                             },
                             "minItems": 2,
                             "description": "A light strip, by the corners it runs through. It is drawn as a line, and `glow` is how far all of it shines. `at` is only its button. New in 1.1.0: older cards take it for a mistake"
+                          },
+                          "spots": {
+                            "type": "array",
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "number"
+                              },
+                              "minItems": 2,
+                              "maxItems": 2
+                            },
+                            "minItems": 1,
+                            "description": "Where its bulbs hang, for a lamp in several places. Each is drawn, and `glow` is how far each shines. `at` is only their button. New in 1.1.0: older cards take it for a mistake"
                           },
                           "hide_offline": {
                             "type": "boolean",

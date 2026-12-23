@@ -13,8 +13,8 @@ import { folderOf, loadHome, readSettings, selected } from '../config/load.mts';
 import type { Settings } from '../config/load.mts';
 import { checkPlan } from '../src/features/floorplan/check.ts';
 import type { FloorCheck } from '../src/features/floorplan/check.ts';
-import { lampPath } from '../src/features/floorplan/drawing.ts';
 import { furnitureSvg } from '../src/features/floorplan/furniture.ts';
+import { lampPath } from '../src/features/floorplan/lamp-shape.ts';
 import { esc } from '../src/core/text.ts';
 import type { Home } from '../src/home/home.ts';
 import { points } from '../src/home/plan.ts';
@@ -73,7 +73,7 @@ function drawingOf({ floor, rooms }: FloorCheck, home: Home, picture?: Picture &
     return at && floor.rooms.some(({ id }) => id === d.room?.id) ? [`<rect x="${at[0] - 9}" y="${at[1] - 9}" width="18" height="18" class="d"/>${text(at[0] + 13, at[1] + 5, d.id, 14)}`] : [];
   });
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}" font-family="sans-serif">
-  <style>.g{stroke:#0a62;fill:none}.n{fill:#064}.room{fill:#2a7bff18;stroke:#2a7bff;stroke-width:2}.wall{fill:none;stroke:#111;stroke-width:7}.win{fill:none;stroke:#19b5e8;stroke-width:7}.rail{fill:none;stroke:#888;stroke-width:4}.door{fill:none;stroke:#d2691e;stroke-width:3}.s{fill:none;stroke:#f5a800;stroke-width:5}.l{fill:#f5a80055;stroke:#c77700;stroke-width:2}.d{fill:#c2185b}.f{fill:none;stroke:#777}</style>
+  <style>.g{stroke:#0a62;fill:none}.n{fill:#064}.room{fill:#2a7bff18;stroke:#2a7bff;stroke-width:2}.wall{fill:none;stroke:#111;stroke-width:7}.win{fill:none;stroke:#19b5e8;stroke-width:7}.rail{fill:none;stroke:#888;stroke-width:4}.door{fill:none;stroke:#d2691e;stroke-width:3}.s{fill:none;stroke:#f5a800;stroke-width:5;stroke-linecap:round}.l{fill:#f5a80055;stroke:#c77700;stroke-width:2}.d{fill:#c2185b}.f{fill:none;stroke:#777}</style>
   <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff"/>
   ${picture ? `<image href="${picture.data}" x="0" y="0" transform="scale(${scale}) translate(${-picture.origin[0]} ${-picture.origin[1]})" opacity=".55"/>` : ''}
   ${lines.join('')}

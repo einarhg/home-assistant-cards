@@ -363,7 +363,8 @@
                 "icon": "mdi:globe-light",
                 "lights": ["light.demo_hue_filament_bulb_1", "light.demo_hue_filament_bulb_2", "light.demo_hue_filament_bulb_3"],
                 "at": [388, 530],
-                "glow": 210
+                "spots": [[350, 500], [350, 560], [350, 620]],
+                "glow": 110
               },
               {
                 "name": "Floor lamp",
@@ -523,7 +524,8 @@
                 "icon": "mdi:string-lights",
                 "lights": ["light.demo_outdoor_stringlight"],
                 "at": [358, 832],
-                "string": "M330 815H1210V890H330"
+                "string": "M330 815H1210V890H330",
+                "glow": 60
               },
               {
                 "name": "Christmas",

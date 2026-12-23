@@ -2,7 +2,8 @@
 // is drawn by map-part.ts, badges.ts and robot-part.ts.
 
 import { esc } from '../../core/text.ts';
-import { furniture, lampPath, precipitation, RADIATOR_GLOW, wallsSvg } from '../../features/floorplan/drawing.ts';
+import { furniture, precipitation, RADIATOR_GLOW, wallsSvg } from '../../features/floorplan/drawing.ts';
+import { lampPath } from '../../features/floorplan/lamp-shape.ts';
 import { lightGrid } from '../../features/floorplan/light-grid.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { Floor, Lamp, MapRoom } from '../../home/home.ts';
@@ -42,11 +43,11 @@ function radiatorSvg(room: MapRoom, index: number) {
   ].join('');
 }
 
-/** A string of lights or a light strip, with its halo below it. map-part.ts gives them their light. */
-function lampLineSvg(key: string, lamp: Lamp) {
+/** A string of lights, a light strip or the spots of a lamp, with a halo below. map-part.ts gives them their light. */
+function lampSvg(key: string, lamp: Lamp) {
   const line = lampPath(lamp);
   if (!line) return '';
-  const look = lamp.strip ? ' strip' : '';
+  const look = lamp.strip ? ' strip' : lamp.spots ? ' spots' : '';
   return `<path class="bulbh${look}" id="sh${key}" d="${esc(line)}"/><path class="bulbs${look}" id="st${key}" d="${esc(line)}"/>`;
 }
 
@@ -68,7 +69,7 @@ function drawingSvg(model: PlanModel) {
     each(rooms, ({ outline }, i) => `<polygon class="floor" id="fl-${i}" data-room="${i}" points="${points(outline)}"/>`),
     `<g class="glow" clip-path="url(#cl-floor)">${lightImages(floor)}</g>${layers.tv ?? ''}`,
     `<g pointer-events="none">${furniture(floor)}${layers.tub ?? ''}${layers.shower ?? ''}${RADIATOR_GLOW}${each(rooms, radiatorSvg)}`,
-    each(model.lamps(), ({ key, lamp }) => lampLineSvg(key, lamp)),
+    each(model.lamps(), ({ key, lamp }) => lampSvg(key, lamp)),
     each(model.placed('vacuum'), ({ id }) => `<path class="vtrail" id="vtrail-${id}" d=""/>`), '</g>',
     wallsSvg(floor), `<g pointer-events="none">${each(floor.doors, (door) => doorSvg(door, sensed.has(door.id)))}</g>`,
     each(model.placed('cover').filter(({ line }) => line), ({ id }) => `<path class="curt" id="ct-${id}" data-cover="${id}" d=""/>`),
