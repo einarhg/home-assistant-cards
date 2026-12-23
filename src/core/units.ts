@@ -28,6 +28,5 @@ export function unitsOf({ config, locale }: UnitSource = {}, clock?: string): Un
 }
 
 export const celsius = (t: number, { temperature }: Pick<Units, 'temperature'>) => (temperature === '°F' ? ((t - 32) * 5) / 9 : t);
-export const fromCelsius = (t: number, { temperature }: Pick<Units, 'temperature'>) => (temperature === '°F' ? (t * 9) / 5 + 32 : t);
 export const areaText = (squareMetres: number, { area }: Pick<Units, 'area'>) =>
   (area === 'ft²' ? `${Math.round(squareMetres * 10.7639)} ft²` : `${squareMetres.toFixed(1)} m²`);

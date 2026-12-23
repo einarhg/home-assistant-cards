@@ -93,7 +93,8 @@ Show what you are about to make, and wait for a yes:
 
 1. **The cards.** With the repository: `npm run deploy` ([how](development.md#deployment)). It copies one file and
    registers it. Without: Home Assistant's Marketplace (HACS before 2026.11), where this repository is added as a custom
-   one of the type Dashboard. The person accepts its notice and connects GitHub themselves.
+   one of the type Dashboard. The person accepts its notice and connects GitHub themselves. The Marketplace installs
+   [releases](development.md#releases), and there is none yet: until then, deploy from a clone of the repository.
 2. **Helpers, scripts and automations** for what they chose, from [the blueprints](../home-assistant/README.md).
 3. **The settings.** With the repository: `npm run settings -- push`. Without:
 
@@ -112,12 +113,9 @@ Show what you are about to make, and wait for a yes:
 
    | For | Card |
    |---|---|
-   | Phone, computer, wall tablet | `custom:floorplan-panel-card`, or `custom:overview-panel-card` without a floor plan
-   |
-   | A small touch screen in one room | `custom:living-room-panel-card` with `page: home` and `room: <room>`, and a
-   second view with `page: music` |
-   | Links from the map | `custom:vacuum-panel-card` and `custom:home-health-card`, each in a view. Put their addresses
-   in `home.pages` |
+   | Phone, computer, wall tablet | `custom:floorplan-panel-card`, or `custom:overview-panel-card` without a floor plan |
+   | A small touch screen in one room | `custom:living-room-panel-card` with `page: home` and `room: <room>`, and a second view with `page: music` |
+   | Links from the map | `custom:vacuum-panel-card` and `custom:home-health-card`, each in a view. Put their addresses in `home.pages` |
 
 5. Keep a list of everything you made, with its ID, and give it to the person. That is how it can be undone.
 

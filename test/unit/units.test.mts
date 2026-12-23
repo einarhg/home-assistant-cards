@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { clock, dateText, hourText, timeText } from '../../src/core/time.ts';
-import { areaText, celsius, fromCelsius, unitsOf } from '../../src/core/units.ts';
+import { areaText, celsius, unitsOf } from '../../src/core/units.ts';
 import { readThermostat } from '../../src/devices/climate/thermostat.ts';
 import { dialAngle, dialTicks } from '../../src/features/climate/dial.ts';
 
@@ -25,11 +25,10 @@ test('times are written in the home’s time zone, with 12 or 24 hours', () => {
   assert.ok(clock(day).hour >= 0);
 });
 
-test('areas and temperatures are converted, and back', () => {
+test('areas and temperatures are converted', () => {
   assert.equal(areaText(18.3, { area: 'm²' }), '18.3 m²');
   assert.equal(areaText(18.3, { area: 'ft²' }), '197 ft²');
   assert.equal(celsius(68, { temperature: '°F' }), 20);
-  assert.equal(fromCelsius(20, { temperature: '°F' }), 68);
   assert.equal(celsius(20, { temperature: '°C' }), 20);
 });
 
