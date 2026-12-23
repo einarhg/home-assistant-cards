@@ -1,0 +1,156 @@
+# overview-panel / health
+# Home health on its own page: low batteries, a disabled automation, a device that is gone.
+
+## HTML
+<style>[styles.css.txt 7e044a00]</style>
+<main>
+<article>
+<header>
+<h2>
+<ha-icon icon="mdi:heart-pulse"></ha-icon>Home health</h2><span>Live status · 7-day history</span></header>
+<nav>
+<button data-a="filter" data-filter="all" aria-pressed="true">All <b>10</b></button>
+<button data-a="filter" data-filter="attention" aria-pressed="false">Needs attention <b>2</b></button>
+<button data-a="filter" data-filter="review" aria-pressed="false">Review <b>8</b></button>
+<button data-a="filter" data-filter="off" aria-pressed="false">Power off <b>0</b></button></nav>
+<section class="attention">
+<button class="row" data-a="expand" data-key="dev_bathroom_radiator" aria-expanded="false">
+<ha-icon icon="mdi:battery-alert"></ha-icon><span>Bathroom radiator Battery<small>2 entities</small></span><span class="status">Battery 20%<small>+1 more</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<section class="attention">
+<button class="row" data-a="expand" data-key="dev_outside_sensor" aria-expanded="false">
+<ha-icon icon="mdi:battery-alert"></ha-icon><span>Outside temp hum sensor Battery low</span><span class="status">Battery low<small></small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<section class="review">
+<button class="row" data-a="expand" data-key="automation.demo_old_test" aria-expanded="false">
+<ha-icon icon="mdi:robot-off-outline"></ha-icon><span>automation.demo_old_test</span><span class="status">Disabled<small></small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<section class="review">
+<button class="row" data-a="expand" data-key="button.demo_washing_machine_abort" aria-expanded="false">
+<ha-icon icon="mdi:lan-disconnect"></ha-icon><span>button.demo_washing_machine_abort</span><span class="status">Unavailable<small></small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<section class="review">
+<button class="row" data-a="expand" data-key="button.demo_washing_machine_pause" aria-expanded="false">
+<ha-icon icon="mdi:lan-disconnect"></ha-icon><span>button.demo_washing_machine_pause</span><span class="status">Unavailable<small></small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<section class="review">
+<button class="row" data-a="expand" data-key="button.demo_washing_machine_start" aria-expanded="false">
+<ha-icon icon="mdi:lan-disconnect"></ha-icon><span>button.demo_washing_machine_start</span><span class="status">Unavailable<small></small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<section class="review">
+<button class="row" data-a="expand" data-key="light.demo_gone" aria-expanded="false">
+<ha-icon icon="mdi:lan-disconnect"></ha-icon><span>Desk lamp</span><span class="status">Unavailable<small></small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<section class="review">
+<button class="row" data-a="expand" data-key="light.demo_hue_lightstrip_plus_1" aria-expanded="false">
+<ha-icon icon="mdi:lan-disconnect"></ha-icon><span>light.demo_hue_lightstrip_plus_1</span><span class="status">Unavailable<small></small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<section class="review">
+<button class="row" data-a="expand" data-key="sensor.demo_washing_machine_program_progress" aria-expanded="false">
+<ha-icon icon="mdi:lan-disconnect"></ha-icon><span>sensor.demo_washing_machine_program_progress</span><span class="status">Unavailable<small></small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<section class="review">
+<button class="row" data-a="expand" data-key="sensor.demo_washing_machine_remaining_program_time" aria-expanded="false">
+<ha-icon icon="mdi:lan-disconnect"></ha-icon><span>sensor.demo_washing_machine_remaining_program_time</span><span class="status">Unavailable<small></small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<footer>Grouped by device. Tap a row for checks and entity history. Power-off groups are excluded from alerts. Automation traces unavailable.</footer></article></main>
+<div class="toast"></div>
+
+## Buttons
+[0] data-a=filter data-filter=all "All 10"
+  tap 1: nothing
+  tap 2: nothing
+[1] data-a=filter data-filter=attention "Needs attention 2"
+  tap 1: nothing
+  tap 2: nothing
+[2] data-a=filter data-filter=review "Review 8"
+  tap 1: nothing
+  tap 2: nothing
+[3] data-a=filter data-filter=off "Power off 0"
+  tap 1: nothing
+  tap 2: nothing
+[4] data-a=expand data-key=dev_bathroom_radiator "Bathroom radiator Battery2 entities Battery 20%+1 more"
+  tap 1: nothing
+  tap 2: nothing
+[5] data-a=expand data-key=dev_outside_sensor "Outside temp hum sensor Battery low Battery low"
+  tap 1: nothing
+  tap 2: nothing
+[6] data-a=expand data-key=automation.demo_old_test "automation.demo_old_test Disabled"
+  tap 1: nothing
+  tap 2: nothing
+[7] data-a=expand data-key=button.demo_washing_machine_abort "button.demo_washing_machine_abort Unavailable"
+  tap 1: nothing
+  tap 2: nothing
+[8] data-a=expand data-key=button.demo_washing_machine_pause "button.demo_washing_machine_pause Unavailable"
+  tap 1: nothing
+  tap 2: nothing
+[9] data-a=expand data-key=button.demo_washing_machine_start "button.demo_washing_machine_start Unavailable"
+  tap 1: nothing
+  tap 2: nothing
+[10] data-a=expand data-key=light.demo_gone "Desk lamp Unavailable"
+  tap 1: nothing
+  tap 2: nothing
+[11] data-a=expand data-key=light.demo_hue_lightstrip_plus_1 "light.demo_hue_lightstrip_plus_1 Unavailable"
+  tap 1: nothing
+  tap 2: nothing
+[12] data-a=expand data-key=sensor.demo_washing_machine_program_progress "sensor.demo_washing_machine_program_progress Unavailable"
+  tap 1: nothing
+  tap 2: nothing
+[13] data-a=expand data-key=sensor.demo_washing_machine_remaining_program_time "sensor.demo_washing_machine_remaining_program_time Unavailable"
+  tap 1: nothing
+  tap 2: nothing
+
+## CSS
+:host{display:block;color:#f5f6ff;background:#060b1c;font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif);font-variant-numeric:tabular-nums;container-type:inline-size}
+*{box-sizing:border-box}
+:host([embedded]){background:transparent}
+:host([embedded]) main{display:block;min-height:0;padding:0;background:none}
+:host([embedded]) article{box-shadow:none}
+main{min-height:calc(100dvh - var(--kiosk-header-height,var(--header-height,56px)));padding:clamp(8px,4cqw,60px) clamp(8px,3cqw,34px);background:radial-gradient(ellipse at top,#1e2a48,transparent 80%);display:grid;align-content:safe center}
+article{margin:auto;width:min(100%,920px);background:linear-gradient(130deg,#202942,#11192e);border:1px solid #ffffff1c;border-radius:26px;padding:clamp(14px,3cqw,32px);box-shadow:0 15px 60px #0003}
+header,footer,h2,button{display:flex;align-items:center;gap:10px}
+header,footer{flex-wrap:wrap;justify-content:space-between}
+h2{font-size:clamp(21px,4cqw,29px);font-weight:550;letter-spacing:-.03em;margin:0}
+h2 ha-icon{color:#9ccaff}
+footer,small,header span{font-size:14px;color:#b4c1da}
+button{font:inherit;color:inherit;background:transparent;border:0;justify-content:center;padding:0;cursor:pointer;min-width:0}
+button:focus-visible{outline:2px solid #98d6ff;outline-offset:1px}
+button:disabled{cursor:default;opacity:.46}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;gap:4px;border-radius:17px;background:#080f218f}
+nav button{min-height:48px;border-radius:13px;font-size:16px;font-weight:500}
+button:hover:enabled{background:#ffffff0c}
+nav button[aria-pressed=true],nav button.primary:enabled{background:#47688c;color:white}
+@container(max-width:540px){nav button{font-size:13px;gap:3px}
+nav button ha-icon{display:none}
+footer,small,header span{font-size:12px}
+}
+main{align-content:start}
+nav{grid-template-columns:repeat(4,minmax(0,1fr));margin:20px 0 10px}
+nav button{gap:6px;font-size:14px}
+nav b{font-size:13px;padding:3px 7px;background:#ffffff16;border-radius:12px}
+section{--tone:#a7d5ff;border-bottom:1px solid #ffffff17}
+.attention{--tone:#ffc487}
+.off{--tone:#adb7c9}
+.row{display:grid;grid-template-columns:26px minmax(0,1fr) auto 18px;width:100%;text-align:left;min-height:68px;padding:10px 4px;font-weight:500}
+.row ha-icon,.status{color:var(--tone);--mdc-icon-size:21px}
+.status{font-size:14px;text-align:right}
+small{display:block;margin-top:3px;font-weight:400;font-size:13px}
+.detail{background:#070e213d;padding:12px;border-radius:16px;margin-bottom:10px}
+.detail button,.link{color:#aadaff;min-height:44px;text-align:left;font-size:14px}
+.detail [data-entity]{width:100%;justify-content:space-between;border-top:1px solid #ffffff10}
+.detail span:last-child{font-size:12px;text-align:right;flex:none}
+span{overflow-wrap:anywhere}
+p,footer{color:#bfcae0;line-height:1.5;margin:10px 0;font-size:14px}
+footer{margin:18px 0 0}
+.link{margin-top:8px;width:100%}
+:host([embedded]) article{background:transparent;border:0;border-top:1px solid #ffffff24;border-radius:0;padding:14px}
+:host([embedded]) h2{font-size:17px}
+@container(max-width:610px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+nav button{font-size:13px}
+.row{font-size:14px;gap:6px;grid-template-columns:20px minmax(0,1fr) auto 16px}
+.status,small{font-size:12px}
+.detail [data-entity]{flex-wrap:wrap;justify-content:start;gap:2px;padding:8px 0}
+.detail button{font-size:13px}
+}
+.toast{position:fixed;left:50%;bottom:calc(var(--u)*4);transform:translate(-50%,calc(var(--u)*3));z-index:30;padding:calc(var(--u)*1.4) calc(var(--u)*2.8);border-radius:calc(var(--u)*2.8);background:rgba(10,16,36,.9);border:1px solid rgba(255,255,255,.14);font-size:calc(var(--u)*2.2);white-space:nowrap;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 calc(var(--u)*1) calc(var(--u)*4) rgba(0,0,0,.4)}
+.toast.on{opacity:1;transform:translate(-50%,0)}

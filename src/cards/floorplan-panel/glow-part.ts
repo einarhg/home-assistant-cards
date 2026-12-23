@@ -1,12 +1,13 @@
 // The light on the floor: lamps and sun or moon added up into a small picture (lightmap.ts) that fades in
 // over the last one. Redrawn only when a lamp, its level or colour, or the sun changes.
 
-import { CELL, GRID, lampReach, lightGrid, paintLight, skyLight, sunlight } from '../../features/floorplan/lightmap.ts';
-import type { LightGrid, SkyPixels } from '../../features/floorplan/lightmap.ts';
+import { lightGrid } from '../../features/floorplan/light-grid.ts';
+import type { LightGrid } from '../../features/floorplan/light-grid.ts';
+import { lampReach, paintLight, sunlight } from '../../features/floorplan/lightmap.ts';
+import type { SkyPixels } from '../../features/floorplan/lightmap.ts';
+import { skyLight } from '../../features/floorplan/sky-light.ts';
 import type { HomeMap } from './card.ts';
 import { stateObj } from '../../core/ha.ts';
-
-export { CELL, GRID };
 
 export interface ActiveLamp {
   key: string;
@@ -40,7 +41,8 @@ export class GlowPart {
 
   /** A new plan: work out its grid, and draw everything again. */
   reset() {
-    this.grid = lightGrid(this.card.config.rooms);
+    this.grid = lightGrid(this.card.floor);
+    this.canvas = null;
     this.drawn = null;
     this.sunKey = null;
   }
@@ -51,19 +53,20 @@ export class GlowPart {
     this.queue();
   }
 
-  /** Sunlight (from sun.sun) or moonlight falling through the windows, dimmed by cloud. The profile sets the plan orientation. */
+  /** Sunlight (from sun.sun) or moonlight falling through the windows, dimmed by cloud. */
   drawSun() {
     const h = this.card.hass;
-    const c = this.card.config;
+    const { sun, weather } = this.card.home;
     if (!this.grid) return;
-    const a = stateObj(h, c.sun)?.attributes || {};
+    const a = stateObj(h, sun)?.attributes || {};
     const sky = skyLight({
       azimuth: a.azimuth,
       elevation: a.elevation,
-      weather: stateObj(h, c.weather)?.state,
+      weather: stateObj(h, weather)?.state,
       lat: h?.config?.latitude,
       lon: h?.config?.longitude,
       now: Date.now(),
+      north: this.card.floor.north,
     });
     const key = sky ? sky.key : 'off';
     if (this.sunKey === key) return;
@@ -93,12 +96,12 @@ export class GlowPart {
     this.drawn = key;
     if (!this.canvas) {
       this.canvas = document.createElement('canvas');
-      this.canvas.width = GRID.w;
-      this.canvas.height = GRID.h;
+      this.canvas.width = g.w;
+      this.canvas.height = g.h;
     }
     const ctx = this.canvas.getContext('2d');
     if (!ctx) return;
-    const img = ctx.createImageData(GRID.w, GRID.h);
+    const img = ctx.createImageData(g.w, g.h);
     paintLight(
       g,
       lamps.map((l) => ({

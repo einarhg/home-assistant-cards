@@ -3,15 +3,17 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "description": "Custom Home Assistant dashboard cards. Source in src/, build output in dist/ goes to /config/www/cards.",
+  "description": "Dashboards for any home in Home Assistant. Source in src/, npm run build makes dist/home-cards.js.",
   "scripts": {
-    "build": "node build.mts",
+    "build": "node tools/build.mts",
     "typecheck": "tsc -p tsconfig.browser.json && tsc -p tsconfig.node.json",
     "test": "node test/check.mts",
     "test:behavior": "node test/check.mts --behavior",
     "test:update": "node test/check.mts --update",
-    "doctor": "node doctor.mts",
-    "deploy": "node deploy.mts"
+    "settings": "node tools/settings.mts",
+    "report": "node tools/report.mts",
+    "deploy": "node tools/deploy.mts",
+    "reference": "node tools/reference.mts"
   },
   "devDependencies": {
     "@types/node": "24.19.5",

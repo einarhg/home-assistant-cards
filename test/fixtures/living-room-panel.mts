@@ -3,7 +3,7 @@ import type { StateChanges } from '../states.mts';
 // Fake HA states for living-room-panel-card (dashboard living-room: view home with page: home, view music
 // with page: music; Lights and Movie night open from home). Starts from the demo states in test/states.mts; each scenario changes what it needs.
 
-import { house, s, V, W, withChanges } from '../states.mts';
+import { house, LEVELS, s, V, W, withChanges, withFilms } from '../states.mts';
 
 const base = withChanges(house(), {
   'scene.demo_living_room_chill_2': s('2026-12-16T20:11:04+00:00', { friendly_name: 'Living room Chill' }),
@@ -58,25 +58,17 @@ const lamps = {
 const scenes = Object.fromEntries(['Bright', 'Concentrate', 'Nightlight', 'Orange fields', 'Read', 'Relax', 'soho'].map((name) =>
   [`scene.demo_living_room_${name.toLowerCase().replace(' ', '_')}`, s('unknown', { friendly_name: `Living room ${name}` })]));
 
-/** The Movie night menu, as it is configured on the Home Map. */
-const MOVIE = {
-  script: 'script.demo_movie', snapshot: 'scene.demo_movie_before', settings: 'input_text.demo_movie_levels', mode: 'input_text.demo_movie_mode',
-  lights: { tv: ['light.demo_tv_backlight'], floor: ['light.demo_hue_color_lamp_3'], globe: ['light.demo_extended_color_light_5'], lava: ['light.demo_lava_lamp'], hallway: ['light.demo_hallway'] },
-};
 const movie = {
   ...lamps,
-  'script.demo_movie': s('off'), 'scene.demo_movie_before': s('unknown'), 'input_text.demo_movie_mode': s('Film · Plex'),
-  'input_text.demo_movie_levels': s(JSON.stringify({
-    film: { tv: 40, floor: 0, globe: 0, lava: 100, hallway: 5, kitchen: 0 },
-    intermission: { tv: 60, floor: 30, globe: 20, lava: 100, hallway: 40, kitchen: 0 },
-  })),
+  'script.demo_movie': s('off'), 'scene.demo_movie_before': s('unknown'), 'input_select.demo_movie_mode': s('Film · Plex'),
+  'input_text.demo_movie_levels': s(JSON.stringify(LEVELS)),
 };
 const plex = {
   'media_player.demo_plex': s('playing', {
     media_title: 'Pilot', media_series_title: 'Example Show', media_season: 1, media_episode: 1, supported_features: 20483, // pause, seek, stop, play
     media_duration: 3120, media_position: 840, media_position_updated_at: '2026-12-17T00:44:30+00:00', entity_picture: '/api/media_player_proxy/demo?token=test',
   }),
-  'media_player.demo_tv': s('playing', { source: 'Plex' }),
+  'media_player.demo_main_tv': s('playing', { source: 'Plex' }),
 };
 
 const HOME = { page: 'home' };
@@ -84,7 +76,6 @@ const MUSIC = { page: 'music' };
 
 export default {
   tag: 'living-room-panel-card',
-  files: ['living-room-panel', 'fancy-cards'], // the Movie night menu is in fancy-cards.js
   controls: '[data-act],.hit,[data-pl],input',
   actions: [{ sel: '#lsl', how: 'slide' }], // drag the brightness bar from a third to two thirds
   dom: true,
@@ -103,7 +94,8 @@ export default {
       name: 'home-busy',
       about: 'Golden hour, on the wall panel: washer running (45 min left), vacuum cleaning, music playing, smoke detector offline, goodnight running, lamps each in their own state.',
       viewport: 'panel',
-      config: { ...HOME, movie: MOVIE },
+      config: HOME,
+      home: withFilms,
       states: at({
         ...sky(4),
         ...movie,
@@ -232,7 +224,8 @@ export default {
       name: 'movie',
       about: 'Movie night, opened from home: the shared menu in its wide layout.',
       viewport: 'panel',
-      config: { ...HOME, movie: MOVIE },
+      config: HOME,
+      home: withFilms,
       prep: [{ click: '[data-path=movie]' }],
       actions: [],
       states: at(movie),
@@ -258,8 +251,9 @@ export default {
       name: 'music-plex',
       about: 'Plex plays on the TV: its controls, and two buttons to switch to the music.',
       viewport: 'panel',
-      config: { ...MUSIC, plex: 'media_player.demo_plex', tv: 'media_player.demo_tv' },
-      controls: '[data-act],[data-plex]',
+      config: MUSIC,
+      home: withFilms,
+      controls: '[data-act],[data-film]',
       actions: [],
       states: at({ ...playing('paused'), ...plex }),
     },

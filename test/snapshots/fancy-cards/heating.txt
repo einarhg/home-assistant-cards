@@ -9,7 +9,7 @@
 <h2>
 <ha-icon icon="mdi:thermometer-lines"></ha-icon>Heating by room</h2><span>Last 24 hours</span></header>
 <nav>
-<button data-a="metric" data-metric="temp" aria-pressed="true">Temperature</button>
+<button data-a="metric" data-metric="temperature" aria-pressed="true">Temperature</button>
 <button data-a="metric" data-metric="humidity" aria-pressed="false">Humidity</button></nav>
 <div class="comparison">
 <div>
@@ -178,7 +178,7 @@
 <div class="toast"></div>
 
 ## Buttons
-[0] data-a=metric data-metric=temp "Temperature"
+[0] data-a=metric data-metric=temperature "Temperature"
   tap 1: nothing
   tap 2: nothing
 [1] data-a=metric data-metric=humidity "Humidity"

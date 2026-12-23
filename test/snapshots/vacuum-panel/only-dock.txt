@@ -2,7 +2,7 @@
 # Only the dock.
 
 ## HTML
-<style>[styles.css.txt a14d276b]</style>
+<style>[styles.css.txt 32a5a9ea]</style>
 <div class="card only">
 <div class="ttl"><span>
 <ha-icon icon="mdi:home-roof"></ha-icon>Dock</span></div>

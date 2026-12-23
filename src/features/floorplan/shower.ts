@@ -6,7 +6,10 @@
 // the bathroom is still humid for a while, so being far over doesn't start it again until the room has
 // dried out or a new rise comes.
 
+import { numberOf, stateObj } from '../../core/ha.ts';
+import type { HassStates } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
+import type { Room } from '../../home/home.ts';
 
 export const WINDOW = 6 * 60e3; // ms of readings kept to tell a rise or fall
 export const JUMP = 5; // points of humidity within WINDOW that count as a rapid rise or fall
@@ -95,4 +98,20 @@ export class ShowerSteam {
     if (!this.on) this.deadline = null;
     return this.on ? Math.max(0.1, clamp((over - START_OVER) / (FULL_OVER - START_OVER), 0, 1)) : 0;
   }
+}
+
+/**
+ * A room's humidity beside the rest of the home: `here` its own, `rest` the average of the other indoor rooms (null
+ * when unknown), `at` when its reading was taken (ms).
+ */
+export function humidityCompared(hass: HassStates | undefined, room: Room, rooms: readonly Room[]) {
+  const rest = rooms.filter((r) => r.humidity && r.id !== room.id && !r.outdoor)
+    .map((r) => numberOf(hass, r.humidity)).filter((v) => v != null);
+  const s = stateObj(hass, room.humidity);
+  const at = Date.parse(s?.last_updated || s?.last_changed || '');
+  return {
+    here: numberOf(hass, room.humidity),
+    rest: rest.length ? rest.reduce((a, b) => a + b, 0) / rest.length : null,
+    at: Number.isFinite(at) ? at : Date.now(),
+  };
 }

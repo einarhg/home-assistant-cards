@@ -1,0 +1,159 @@
+// home-settings-card: the page of the home's settings in Home Assistant (/home-cards). It says what is wrong with them,
+// how they fit what Home Assistant has, makes a first version for a new home, and lets an administrator edit them.
+
+import type { HassRegistry, HassStates, HassServices } from '../../core/ha.ts';
+import { esc } from '../../core/text.ts';
+import { draft } from '../../features/setup/draft.ts';
+import { report, reportLines } from '../../features/setup/report.ts';
+import { readHome } from '../../home/home.ts';
+import { print } from '../../home/print.ts';
+import type { Problem } from '../../home/rules.ts';
+import { homeStore, saveSettings } from '../../home/store.ts';
+import type { SettingsHass } from '../../home/store.ts';
+import { BaseCard, defineCard } from '../../ui/base-card.ts';
+import { panelCss, TRAY } from '../../ui/panel.ts';
+import { GUIDE } from '../../ui/trouble.ts';
+
+type Hass = HassStates & HassServices & HassRegistry & SettingsHass & { user?: { is_admin?: boolean } };
+
+const problemsHtml = (problems: Problem[]) => `<ul class="wrong">${problems.map(({ path, message }) => `<li><code>${esc(path || 'settings')}</code> ${esc(message)}</li>`).join('')}</ul>`;
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+class HomeSettings extends BaseCard<object, Hass> {
+  static override worksWithoutHome = true;
+  /** What is in the editor, while it is open. */
+  private text: string | null = null;
+  private questions: string[] = [];
+  private saving = false;
+
+  constructor() {
+    super();
+    this.shadowRoot.addEventListener('input', () => {
+      this.text = this.editor?.value ?? null;
+      this.showProblems();
+    });
+  }
+
+  protected override get defaults() { return {}; }
+  private get editor() { return this.shadowRoot.querySelector('textarea'); }
+  /** Only administrators may change dashboards, and the settings are in one. */
+  private get mayEdit() { return !!this.hass?.user?.is_admin; }
+
+  // Updates of states don't redraw it: somebody may be reading or typing.
+  override signature(hass: Hass | undefined) {
+    return JSON.stringify([homeStore.trouble.kind, !!hass?.states, this.mayEdit]);
+  }
+
+  private read(text: string): { settings?: unknown; problems: Problem[] } {
+    try {
+      const settings: unknown = JSON.parse(text);
+      return { settings, problems: readHome(settings, { areas: this.hass?.areas, timeZone: this.hass?.config?.time_zone }).problems };
+    } catch (error) {
+      return { problems: [{ path: '', message: `isn't JSON: ${error instanceof Error ? error.message : error}` }] };
+    }
+  }
+
+  private showProblems() {
+    const { problems } = this.read(this.text ?? '');
+    const box = this.shadowRoot.querySelector('.check');
+    const save = this.shadowRoot.querySelector<HTMLButtonElement>('[data-a=save]');
+    if (box) box.innerHTML = problems.length ? problemsHtml(problems.slice(0, 12)) : 'No mistakes';
+    if (save) save.disabled = this.saving || !!problems.length;
+  }
+
+  override async onAction({ a }: DOMStringMap) {
+    switch (a) {
+      case 'draft': {
+        const { settings, questions } = draft(this.hass ?? {});
+        this.text = print(settings);
+        this.questions = questions;
+        break;
+      }
+      case 'edit':
+        this.text = print(homeStore.settings);
+        break;
+      case 'cancel':
+        this.text = null;
+        this.questions = [];
+        break;
+      case 'copy':
+        await navigator.clipboard?.writeText(this.text ?? print(homeStore.settings));
+        return this.toast('Copied');
+      case 'save': {
+        const { settings, problems } = this.read(this.text ?? '');
+        const ask = this.hass?.callWS;
+        if (problems.length || !ask || this.saving) return;
+        this.saving = true;
+        this.showProblems();
+        try {
+          await saveSettings((message) => this.hass!.callWS!(message), settings);
+          this.text = null;
+          this.questions = [];
+          await homeStore.load();
+        } catch (error) {
+          this.toast(`Not saved: ${error instanceof Error ? error.message : 'Home Assistant refused'}`);
+          return;
+        } finally {
+          this.saving = false;
+          this.showProblems();
+        }
+        this.redraw();
+        return this.toast('Saved. Every dashboard shows it now');
+      }
+      default:
+    }
+    this.redraw();
+  }
+
+  override afterRender() {
+    if (this.text !== null) this.showProblems();
+  }
+
+  private statusHtml() {
+    const { home, trouble, settings } = homeStore;
+    if (home) {
+      const lines = reportLines(report(this.hass ?? {}, settings, home));
+      return `<p>${plural(home.rooms.length, 'room')}, ${plural(home.devices.length, 'device')}, ${home.floors.length ? plural(home.floors.length, 'floor') : 'no floor plan'}. The settings have no mistakes.</p>
+        ${lines.map(({ title, lines }) => `<details><summary>${esc(title)} <b>${lines.length}</b></summary><ul>${lines.map((line) => `<li>${esc(line)}</li>`).join('')}</ul></details>`).join('')
+          || '<p>Everything in them is in Home Assistant, and every device is on a screen.</p>'}`;
+    }
+    if (trouble.kind === 'wrong') return `<p>The cards wait until this is right:</p>${problemsHtml(trouble.problems)}`;
+    if (trouble.kind === 'missing') return `<p>This home has no settings yet. An LLM can write them with you: <a href="${GUIDE}" target="_blank" rel="noreferrer">how to set up a home</a>. Or start with what Home Assistant knows.</p>`;
+    return trouble.kind === 'loading' ? '<p>Reading the settings…</p>' : '<p>Home Assistant didn’t answer.</p>';
+  }
+
+  private editorHtml() {
+    return `${this.questions.length ? `<p>This is a first version. Look at these before you save, or later:</p><ul>${this.questions.map((q) => `<li>${esc(q)}</li>`).join('')}</ul>` : ''}
+      <textarea spellcheck="false" autocomplete="off" aria-label="Settings as JSON">${esc(this.text)}</textarea>
+      <div class="check" role="status"></div>
+      <nav><button data-a="cancel">Cancel</button><button data-a="copy">Copy</button><button class="primary" data-a="save">Save</button></nav>`;
+  }
+
+  override render() {
+    const { home, trouble } = homeStore;
+    const start = !home && trouble.kind === 'missing';
+    const buttons = this.mayEdit
+      ? `<nav class="two">${start ? '<button class="primary" data-a="draft">Make a first version</button>' : '<button data-a="copy">Copy</button><button class="primary" data-a="edit">Edit</button>'}</nav>`
+      : '<p>An administrator can change them.</p>';
+    return `<main><article><header><h2><ha-icon icon="mdi:home-edit"></ha-icon>Home cards</h2><span>${home ? 'Set up' : trouble.kind === 'wrong' ? plural(trouble.problems.length, 'mistake') : ''}</span></header>
+      ${this.text === null ? this.statusHtml() + buttons : this.editorHtml()}</article></main>`;
+  }
+
+  static override styles = panelCss + `
+    p{font-size:16px;line-height:1.5;margin:16px 0}
+    a{color:#97d7ff}
+    ul{margin:10px 0;padding-left:20px;line-height:1.6;font-size:15px;overflow-wrap:anywhere}
+    code{color:#f8cf9c}
+    .wrong li{margin:6px 0}
+    details{border-top:1px solid #ffffff1c;padding:6px 0}
+    summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:16px}
+    summary b{margin-left:auto;background:${TRAY};border-radius:12px;padding:2px 10px;font-weight:550}
+    textarea{width:100%;height:min(56vh,640px);margin-top:14px;padding:12px;border-radius:14px;border:1px solid #ffffff26;background:${TRAY};color:#e9eef8;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre;resize:vertical}
+    .check{min-height:28px;margin:10px 2px;font-size:14px;color:#9fe6b0}
+    .check:has(ul){color:inherit}
+    nav{margin-top:14px}
+    nav.two{display:flex}
+    nav.two button{flex:1}`;
+}
+
+defineCard('home-settings-card', HomeSettings, { name: 'Home settings', description: 'The settings of the home cards: check, first version, edit' });

@@ -1,7 +1,6 @@
-import { GREEN } from '../../ui/colors.ts';
-import { tempColor } from '../../ui/dial.ts';
 import { clamp, oneDecimal } from '../../core/num.ts';
-import type { MapRoom } from './config.ts';
+import type { MapRoom } from '../../home/home.ts';
+import { GREEN, tempColor } from '../../ui/colors.ts';
 import type { PlanModel } from './model.ts';
 
 export const LAYERS = [
@@ -19,8 +18,8 @@ const unknown = { text: 'Unknown', color: '' };
 
 export function roomLabel(model: PlanModel, room: MapRoom, layer: MapLayer) {
   const label = ownLabel(model, room, layer);
-  if (!room.climateColorFrom || (layer !== 'temperature' && layer !== 'humidity')) return label;
-  const source = model.config.rooms.find(r => r.id === room.climateColorFrom);
+  if (!room.coloursFrom || (layer !== 'temperature' && layer !== 'humidity')) return label;
+  const source = model.floor.rooms.find(r => r.id === room.coloursFrom);
   return source ? { ...label, color: ownLabel(model, source, layer).color } : label;
 }
 
@@ -33,9 +32,9 @@ function ownLabel(model: PlanModel, room: MapRoom, layer: MapLayer) {
       case null: return unmonitored;
     }
   }
-  const { t, hu } = model.roomTemp(room);
+  const { temp: t, humidity: hu } = model.readings(room);
   if (layer === 'temperature') {
-    if (t == null) return room.temp || room.climate ? unknown : unmonitored;
+    if (t == null) return room.temperature || room.climate ? unknown : unmonitored;
     return { text: `${oneDecimal(t)}°C`, color: tempColor(t) };
   }
   if (layer === 'humidity') {
@@ -44,8 +43,10 @@ function ownLabel(model: PlanModel, room: MapRoom, layer: MapLayer) {
     const hue = 155 + 2 * (clamp(hu, 20, 80) - 20);
     return { text: `${Math.round(hu)}%`, color: `hsl(${hue}, 90%, 72%)` };
   }
-  if (room.laundry) return { text: model.washerText(), color: '' };
-  if (!room.temp && !room.climate) return unmonitored;
+  if (!room.temperature && !room.climate) {
+    const [appliance] = model.appliances(room);
+    return appliance ? { text: model.applianceText(appliance), color: '' } : unmonitored;
+  }
   return {
     text: `${oneDecimal(t)}°${hu != null ? ` · ${Math.round(hu)}%` : ''}`,
     color: t != null ? tempColor(t) : '',

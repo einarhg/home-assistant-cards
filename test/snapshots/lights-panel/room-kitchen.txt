@@ -138,9 +138,9 @@
 
 ## Buttons
 [0] data-a=sheet data-e=light.demo_kitchen "Kitchen2 of 2 on · 100%"
-  tap 1: html fd4639f1
+  tap 1: html 63567681
 [1] data-a=sheet data-e=light.demo_kitchen ""
-  tap 1: html fd4639f1
+  tap 1: html 63567681
 [2] data-a=scene data-e=scene.demo_kitchen_energize data-n=Energize "Energize"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_energize"}; toast "Energize ✓"; html 49baade6
 [3] data-a=scene data-e=scene.demo_kitchen_concentrate data-n=Concentrate "Concentrate"
@@ -154,10 +154,10 @@
 [7] data-a=lt data-e=fx:light.demo_kitchen_kitchen_ceiling_1,light.demo_kitchen_kitchen_ceiling_2,light.demo_kitchen_kitchen_ceiling_3,light.demo_kitchen_kitchen_ceiling_4 "Ceiling4 bulbs · 100%"
   tap 1: call light.turn_off {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4"]}; html 314d0f71
 [8] data-a=sheet data-e=fx:light.demo_kitchen_kitchen_ceiling_1,light.demo_kitchen_kitchen_ceiling_2,light.demo_kitchen_kitchen_ceiling_3,light.demo_kitchen_kitchen_ceiling_4 ""
-  tap 1: html 996cc5fb
+  tap 1: html 54514d41
 [9] data-a=lt data-e=fx:light.demo_hue_color_lamp_1,light.demo_hue_color_lamp_2 "Table2 bulbs · 100%"
   tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2"]}; html 314d0f71
 [10] data-a=sheet data-e=fx:light.demo_hue_color_lamp_1,light.demo_hue_color_lamp_2 ""
-  tap 1: html 59dce0a9
+  tap 1: html 3cb171e1
 [11] slide data-e=light.demo_kitchen data-lv=bri "Brightness100%"
   tap 1: slid; call light.turn_on {"entity_id":"light.demo_kitchen","brightness_pct":67}; button text "Brightness67%"; html b915c746

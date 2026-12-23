@@ -11,6 +11,8 @@ const APART = ['devices', 'features', 'cards'];
 /** Words of one brand, integration or model. They belong in that brand's device module. */
 const BRANDS = /[Xx]iaomi|\bmiot\b|[Ss]iemens|[Bb]osch|[Hh]ome ?[Cc]onnect|[Rr]oborock|[Dd]reame|[Ee]covacs|\bHue\b|'hue'|[Pp]lex|[Ss]onos|[Mm]usic[ _][Aa]ssistant|[Vv]ersatile|[Ww]eb[Oo][Ss]|[Aa]qara|[Ss]helly/;
 const LONGEST = 400;
+/** Puts every card in one file, and does nothing else. */
+const ENTRY = 'home-cards.ts';
 
 export interface Source { path: string; text: string }
 
@@ -23,6 +25,7 @@ export function problems(sources: Source[]) {
   for (const source of sources) {
     const { path, text } = source;
     const [layer = '', folder] = path.split('/');
+    if (path === ENTRY) continue;
     if (!LAYERS.includes(layer)) out.push(`${path}: is in no layer`);
     for (const target of importsOf(source)) {
       const [theirs = '', other] = target.split('/');

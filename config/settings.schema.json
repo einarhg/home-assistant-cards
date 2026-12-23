@@ -1,0 +1,1496 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Settings of the Home Assistant cards",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "enum": [
+        2
+      ]
+    },
+    "home": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "time_zone": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Like Europe/Paris. Home Assistant's own unless set"
+        },
+        "weather": {
+          "type": "string",
+          "pattern": "^(?:weather)\\.[a-z0-9_]+$"
+        },
+        "outside": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "description": "The room whose sensors are the outside reading"
+        },
+        "main_room": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "description": "The room that opens first, and the one of a room panel without its own. The first room with a light unless set"
+        },
+        "guest_mode": {
+          "type": "string",
+          "pattern": "^(?:input_boolean)\\.[a-z0-9_]+$"
+        },
+        "climate_modes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Which thermostat modes get a button"
+        },
+        "separate_lights": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Lights named \"Bed 1\", \"Bed 2\" share a tile. Names in this list don't"
+        },
+        "tabs": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "home",
+              "lights",
+              "climate",
+              "media",
+              "chores"
+            ]
+          },
+          "description": "Which tabs the Home Map has, in order. All there is something for unless set"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "actions",
+              "climate",
+              "rooms",
+              "laundry",
+              "security",
+              "history",
+              "vacuum",
+              "music",
+              "weather",
+              "health"
+            ]
+          },
+          "description": "Which sections Overview has. All there is something for unless set"
+        },
+        "pages": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "vacuum": {
+              "type": "string",
+              "pattern": "^/(?!/)[\\w/-]+$"
+            },
+            "health": {
+              "type": "string",
+              "pattern": "^/(?!/)[\\w/-]+$"
+            },
+            "panel_home": {
+              "type": "string",
+              "pattern": "^/(?!/)[\\w/-]+$"
+            },
+            "panel_music": {
+              "type": "string",
+              "pattern": "^/(?!/)[\\w/-]+$"
+            }
+          },
+          "required": [],
+          "description": "Where the cards link to"
+        }
+      },
+      "required": []
+    },
+    "rooms": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "area": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]*$",
+            "description": "The ID of its area in Home Assistant. Name, icon, temperature and humidity come from the area unless they are set here"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the room is called on screen. Needed without an area"
+          },
+          "icon": {
+            "type": "string",
+            "pattern": "^[a-z]+:[a-z0-9-]+$"
+          },
+          "light": {
+            "type": "string",
+            "pattern": "^(?:light|switch)\\.[a-z0-9_]+$",
+            "description": "The light, or the group of lights, that stands for the room"
+          },
+          "more_lights": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(?:light|switch)\\.[a-z0-9_]+$"
+            },
+            "description": "Lights in the room that are not in that group"
+          },
+          "temperature": {
+            "type": "string",
+            "pattern": "^(?:sensor)\\.[a-z0-9_]+$"
+          },
+          "humidity": {
+            "type": "string",
+            "pattern": "^(?:sensor)\\.[a-z0-9_]+$"
+          },
+          "climate": {
+            "type": "string",
+            "pattern": "^(?:climate)\\.[a-z0-9_]+$",
+            "description": "Its thermostat. Also used for the readings when there is no sensor"
+          },
+          "valve": {
+            "type": "string",
+            "pattern": "^(?:sensor)\\.[a-z0-9_]+$",
+            "description": "How far the radiator is open, in percent"
+          },
+          "presence": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(?:binary_sensor)\\.[a-z0-9_]+$"
+            },
+            "description": "Sensors that notice people. The room is occupied when any of them is on"
+          },
+          "scenes": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The start of the IDs of its scenes, without `scene.`. Usually the same as the light, and then not needed"
+          },
+          "favourite_scenes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "entity": {
+                  "type": "string",
+                  "pattern": "^(?:scene)\\.[a-z0-9_]+$"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "What the button says"
+                },
+                "icon": {
+                  "type": "string",
+                  "pattern": "^[a-z]+:[a-z0-9-]+$"
+                }
+              },
+              "required": [
+                "entity",
+                "name"
+              ]
+            },
+            "description": "Scenes to show first"
+          },
+          "outdoor": {
+            "type": "boolean",
+            "description": "A balcony, terrace or garden. Its sensors are the outside reading if `home.outside` names it"
+          },
+          "shower": {
+            "type": "boolean",
+            "description": "Draws steam while somebody showers, from the humidity"
+          }
+        },
+        "required": []
+      },
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_-]*$"
+      },
+      "description": "The rooms, in the order they are shown"
+    },
+    "devices": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What it is called on screen. A short name fits best"
+              },
+              "icon": {
+                "type": "string",
+                "pattern": "^[a-z]+:[a-z0-9-]+$"
+              },
+              "room": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$",
+                "description": "Where it is. Its controls are in that room's sheet"
+              },
+              "at": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Where it is on the plan"
+              },
+              "at_portrait": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Another place when the plan is turned for an upright screen"
+              },
+              "kind": {
+                "enum": [
+                  "vacuum"
+                ]
+              },
+              "entity": {
+                "type": "string",
+                "pattern": "^(?:vacuum)\\.[a-z0-9_]+$"
+              },
+              "module": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$",
+                "description": "The device module that knows this brand or integration. Without it the basics work"
+              },
+              "entities": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "pattern": "^(?:[a-z_]+)\\.[a-z0-9_]+$"
+                },
+                "propertyNames": {
+                  "pattern": "^[a-z][a-z0-9_-]*$"
+                },
+                "description": "The device's other entities, by what they are for. The names are at the end of docs/settings.md"
+              },
+              "rooms": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "propertyNames": {
+                  "pattern": "^[a-z][a-z0-9_-]*$"
+                },
+                "description": "Which room has which number on the robot's own map. Rooms it knows as one have the same number"
+              },
+              "map": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "matrix": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 6,
+                    "maxItems": 6,
+                    "description": "Turns the robot's x, y into plan coordinates: `x' = a·x + b·y + c`, `y' = d·x + e·y + f`"
+                  },
+                  "dock": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "description": "The dock on the plan"
+                  },
+                  "dock_radius": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "How close to the dock counts as being there, in the robot's units. 300 unless set"
+                  }
+                },
+                "required": [
+                  "matrix",
+                  "dock"
+                ],
+                "description": "Where the robot is on the plan"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "entity"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What it is called on screen. A short name fits best"
+              },
+              "icon": {
+                "type": "string",
+                "pattern": "^[a-z]+:[a-z0-9-]+$"
+              },
+              "room": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$",
+                "description": "Where it is. Its controls are in that room's sheet"
+              },
+              "at": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Where it is on the plan"
+              },
+              "at_portrait": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Another place when the plan is turned for an upright screen"
+              },
+              "kind": {
+                "enum": [
+                  "appliance"
+                ]
+              },
+              "type": {
+                "enum": [
+                  "washer",
+                  "dryer",
+                  "dishwasher"
+                ]
+              },
+              "entity": {
+                "type": "string",
+                "pattern": "^(?:sensor|binary_sensor|switch)\\.[a-z0-9_]+$",
+                "description": "What it is doing: its state, or its power in watts"
+              },
+              "module": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$",
+                "description": "The device module that knows this brand or integration. Without it the basics work"
+              },
+              "entities": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "pattern": "^(?:[a-z_]+)\\.[a-z0-9_]+$"
+                },
+                "propertyNames": {
+                  "pattern": "^[a-z][a-z0-9_-]*$"
+                },
+                "description": "The device's other entities, by what they are for. The names are at the end of docs/settings.md"
+              },
+              "problems": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(?:binary_sensor)\\.[a-z0-9_]+$"
+                },
+                "description": "Sensors that are on when something is wrong"
+              },
+              "waiting": {
+                "type": "string",
+                "pattern": "^(?:input_boolean)\\.[a-z0-9_]+$",
+                "description": "A helper that is on while the finished load is still inside"
+              },
+              "running_watts": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "For a power sensor: it runs above this. 5 unless set"
+              },
+              "config_entry": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The integration's config entry, reloaded when its lists of options are out of date"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "type",
+              "entity"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What it is called on screen. A short name fits best"
+              },
+              "icon": {
+                "type": "string",
+                "pattern": "^[a-z]+:[a-z0-9-]+$"
+              },
+              "room": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$",
+                "description": "Where it is. Its controls are in that room's sheet"
+              },
+              "at": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Where it is on the plan"
+              },
+              "at_portrait": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Another place when the plan is turned for an upright screen"
+              },
+              "kind": {
+                "enum": [
+                  "player"
+                ]
+              },
+              "entity": {
+                "type": "string",
+                "pattern": "^(?:media_player)\\.[a-z0-9_]+$"
+              },
+              "module": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$",
+                "description": "The device module that knows this brand or integration. Without it the basics work"
+              },
+              "main": {
+                "type": "boolean",
+                "description": "The player on the map, Overview and the room panel. The first one unless set"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "entity"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What it is called on screen. A short name fits best"
+              },
+              "icon": {
+                "type": "string",
+                "pattern": "^[a-z]+:[a-z0-9-]+$"
+              },
+              "room": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$",
+                "description": "Where it is. Its controls are in that room's sheet"
+              },
+              "at": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Where it is on the plan"
+              },
+              "at_portrait": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Another place when the plan is turned for an upright screen"
+              },
+              "kind": {
+                "enum": [
+                  "tv"
+                ]
+              },
+              "entity": {
+                "type": "string",
+                "pattern": "^(?:media_player)\\.[a-z0-9_]+$"
+              },
+              "also": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(?:media_player)\\.[a-z0-9_]+$"
+                },
+                "description": "Other players that are the same TV. It is on when any of them is"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "entity"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What it is called on screen. A short name fits best"
+              },
+              "icon": {
+                "type": "string",
+                "pattern": "^[a-z]+:[a-z0-9-]+$"
+              },
+              "room": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$",
+                "description": "Where it is. Its controls are in that room's sheet"
+              },
+              "at": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Where it is on the plan"
+              },
+              "at_portrait": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Another place when the plan is turned for an upright screen"
+              },
+              "kind": {
+                "enum": [
+                  "lock"
+                ]
+              },
+              "entity": {
+                "type": "string",
+                "pattern": "^(?:lock)\\.[a-z0-9_]+$"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "entity"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What it is called on screen. A short name fits best"
+              },
+              "icon": {
+                "type": "string",
+                "pattern": "^[a-z]+:[a-z0-9-]+$"
+              },
+              "room": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$",
+                "description": "Where it is. Its controls are in that room's sheet"
+              },
+              "at": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Where it is on the plan"
+              },
+              "at_portrait": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Another place when the plan is turned for an upright screen"
+              },
+              "kind": {
+                "enum": [
+                  "door"
+                ]
+              },
+              "entity": {
+                "type": "string",
+                "pattern": "^(?:binary_sensor)\\.[a-z0-9_]+$",
+                "description": "On while the door is open"
+              },
+              "opening": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$",
+                "description": "Which door on the plan it is, by the opening's ID"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "entity"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What it is called on screen. A short name fits best"
+              },
+              "icon": {
+                "type": "string",
+                "pattern": "^[a-z]+:[a-z0-9-]+$"
+              },
+              "room": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$",
+                "description": "Where it is. Its controls are in that room's sheet"
+              },
+              "at": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Where it is on the plan"
+              },
+              "at_portrait": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Another place when the plan is turned for an upright screen"
+              },
+              "kind": {
+                "enum": [
+                  "smoke"
+                ]
+              },
+              "entity": {
+                "type": "string",
+                "pattern": "^(?:binary_sensor)\\.[a-z0-9_]+$"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "entity"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What it is called on screen. A short name fits best"
+              },
+              "icon": {
+                "type": "string",
+                "pattern": "^[a-z]+:[a-z0-9-]+$"
+              },
+              "room": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$",
+                "description": "Where it is. Its controls are in that room's sheet"
+              },
+              "at": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Where it is on the plan"
+              },
+              "at_portrait": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Another place when the plan is turned for an upright screen"
+              },
+              "kind": {
+                "enum": [
+                  "cover"
+                ]
+              },
+              "entity": {
+                "type": "string",
+                "pattern": "^(?:cover)\\.[a-z0-9_]+$"
+              },
+              "line": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 4,
+                "maxItems": 4,
+                "description": "Where it hangs on the plan: [x, y, dx, dy], from its fixed end to where it ends when closed"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "entity"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What it is called on screen. A short name fits best"
+              },
+              "icon": {
+                "type": "string",
+                "pattern": "^[a-z]+:[a-z0-9-]+$"
+              },
+              "room": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$",
+                "description": "Where it is. Its controls are in that room's sheet"
+              },
+              "at": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Where it is on the plan"
+              },
+              "at_portrait": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Another place when the plan is turned for an upright screen"
+              },
+              "kind": {
+                "enum": [
+                  "heater"
+                ]
+              },
+              "entity": {
+                "type": "string",
+                "pattern": "^(?:switch|climate|water_heater)\\.[a-z0-9_]+$",
+                "description": "A hot tub or another heater"
+              },
+              "power": {
+                "type": "string",
+                "pattern": "^(?:sensor)\\.[a-z0-9_]+$",
+                "description": "Its power in watts"
+              },
+              "heating_watts": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "It is heating above this. 200 unless set"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "entity"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What it is called on screen. A short name fits best"
+              },
+              "icon": {
+                "type": "string",
+                "pattern": "^[a-z]+:[a-z0-9-]+$"
+              },
+              "room": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$",
+                "description": "Where it is. Its controls are in that room's sheet"
+              },
+              "at": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Where it is on the plan"
+              },
+              "at_portrait": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Another place when the plan is turned for an upright screen"
+              },
+              "kind": {
+                "enum": [
+                  "person"
+                ]
+              },
+              "entity": {
+                "type": "string",
+                "pattern": "^(?:person)\\.[a-z0-9_]+$"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "entity"
+            ]
+          }
+        ]
+      },
+      "description": "Everything that isn't a light, a thermostat or a sensor of a room"
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the button says"
+          },
+          "short": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A shorter name for the map"
+          },
+          "icon": {
+            "type": "string",
+            "pattern": "^[a-z]+:[a-z0-9-]+$"
+          },
+          "colour": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "run": {
+            "type": "string",
+            "description": "A script, scene, button or switch. `lights-off` turns off every lamp on the plan, or without a plan the light of every room"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Shown once Home Assistant has accepted it. The name unless set"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Needs a second tap"
+          },
+          "show": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "overview",
+                "map",
+                "room-panel"
+              ]
+            },
+            "description": "On which screens. All unless set"
+          }
+        },
+        "required": [
+          "name",
+          "run"
+        ]
+      },
+      "description": "Buttons, in the order they are shown"
+    },
+    "chart": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "room": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]*$",
+            "description": "A room, by its ID in `rooms`"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "colour": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          }
+        },
+        "required": [
+          "room"
+        ]
+      },
+      "description": "The lines in Overview's temperature chart. Every room with a sensor unless set"
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "north": {
+          "type": "number",
+          "description": "Degrees clockwise from the top of the plan to north"
+        },
+        "units_per_metre": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "How long a metre is on the plan. 85 unless set"
+        },
+        "cell": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Size of a square in the light calculation. 8 unless set. Smaller is finer and slower"
+        },
+        "floors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "view": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 4,
+                "maxItems": 4,
+                "description": "The part of the plan that is drawn: [x, y, width, height]"
+              },
+              "walls": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "outer": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "minItems": 2
+                    },
+                    "description": "Outer walls, each a list of corners"
+                  },
+                  "inner": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "minItems": 2
+                    },
+                    "description": "Walls between rooms"
+                  },
+                  "railing": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "minItems": 2
+                    },
+                    "description": "The open side of a balcony. It blocks no light"
+                  }
+                },
+                "required": [
+                  "outer"
+                ]
+              },
+              "openings": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_-]*$"
+                    },
+                    "type": {
+                      "enum": [
+                        "door",
+                        "window",
+                        "gap"
+                      ]
+                    },
+                    "from": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "to": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "hinge": {
+                      "enum": [
+                        "from",
+                        "to"
+                      ],
+                      "description": "Which end a door turns on. `from` unless set"
+                    },
+                    "swing": {
+                      "enum": [
+                        "left",
+                        "right"
+                      ],
+                      "description": "To which side it opens, seen from `from` to `to`. `left` unless set"
+                    },
+                    "leaf": {
+                      "enum": [
+                        "open",
+                        "closed"
+                      ],
+                      "description": "Whether the door is drawn open or closed. Closed unless set"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "from",
+                    "to"
+                  ]
+                },
+                "description": "Doors, windows and gaps. Each cuts the wall it is on"
+              },
+              "rooms": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "outline": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "minItems": 3,
+                      "description": "Its corners, in order"
+                    },
+                    "label": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "description": "Where its name goes"
+                    },
+                    "label_portrait": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "description": "Another place when the plan is turned for an upright screen"
+                    },
+                    "lamps": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "icon": {
+                            "type": "string",
+                            "pattern": "^[a-z]+:[a-z0-9-]+$"
+                          },
+                          "lights": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "pattern": "^(?:light|switch)\\.[a-z0-9_]+$"
+                            },
+                            "minItems": 1,
+                            "description": "The light, or the bulbs, of this lamp"
+                          },
+                          "at": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 2,
+                            "maxItems": 2
+                          },
+                          "glow": {
+                            "type": "number",
+                            "description": "How far it shines, in plan units. 0 draws no light on the floor"
+                          },
+                          "string": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Draws a string of lights along this SVG path"
+                          },
+                          "hide_offline": {
+                            "type": "boolean",
+                            "description": "Leaves it out while it is unavailable, such as Christmas lights"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "lights",
+                          "at"
+                        ]
+                      }
+                    },
+                    "radiator": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 4,
+                      "maxItems": 4
+                    },
+                    "windowless": {
+                      "type": "boolean",
+                      "description": "No sunlight gets in"
+                    },
+                    "joined": {
+                      "type": "boolean",
+                      "description": "Part of the open plan: the glow of a radiator crosses into the other joined rooms"
+                    },
+                    "colours_from": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_-]*$",
+                      "description": "Takes its temperature and humidity colours from another room"
+                    },
+                    "weather": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 4,
+                      "maxItems": 4,
+                      "description": "Rain and snow fall in this part: [x, y, width, height]"
+                    }
+                  },
+                  "required": [
+                    "outline",
+                    "label"
+                  ]
+                },
+                "propertyNames": {
+                  "pattern": "^[a-z][a-z0-9_-]*$"
+                }
+              },
+              "furniture": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "symbol": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "at": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "description": "Its middle"
+                    },
+                    "size": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "description": "Width and depth"
+                    },
+                    "turn": {
+                      "type": "number",
+                      "description": "Degrees clockwise"
+                    }
+                  },
+                  "required": [
+                    "symbol",
+                    "at"
+                  ]
+                },
+                "description": "Drawn from the project's own symbols"
+              },
+              "artwork": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Your own SVG drawing, in plan coordinates. docs/floor-plan.md says which layers and names it may use"
+              }
+            },
+            "required": [
+              "id",
+              "view",
+              "walls",
+              "rooms"
+            ]
+          },
+          "minItems": 1,
+          "description": "From the lowest to the highest"
+        }
+      },
+      "required": [
+        "floors"
+      ]
+    },
+    "films": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the menu is called. \"Movie night\" unless set"
+        },
+        "room": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "description": "A room, by its ID in `rooms`"
+        },
+        "tv": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "description": "The TV, by its device ID"
+        },
+        "player": {
+          "type": "string",
+          "pattern": "^(?:media_player)\\.[a-z0-9_]+$",
+          "description": "What plays the film: a player with its own progress, or the TV itself"
+        },
+        "module": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "description": "The device module that knows this brand or integration. Without it the basics work"
+        },
+        "lamps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "icon": {
+                "type": "string",
+                "pattern": "^[a-z]+:[a-z0-9-]+$"
+              },
+              "lights": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(?:light)\\.[a-z0-9_]+$"
+                },
+                "minItems": 1
+              },
+              "film": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Brightness during the film, in percent. 0 is off"
+              },
+              "break": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Brightness in the break"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "lights",
+              "film",
+              "break"
+            ]
+          },
+          "minItems": 1,
+          "description": "The groups of lamps, in the order they are shown"
+        },
+        "script": {
+          "type": "string",
+          "pattern": "^(?:script)\\.[a-z0-9_]+$",
+          "description": "Sets the lights. home-assistant/README.md says how it is made"
+        },
+        "saved": {
+          "type": "string",
+          "pattern": "^(?:scene)\\.[a-z0-9_]+$",
+          "description": "The scene in which the script keeps the lights as they were"
+        },
+        "levels": {
+          "type": "string",
+          "pattern": "^(?:input_text)\\.[a-z0-9_]+$",
+          "description": "A text helper that keeps levels changed on screen"
+        },
+        "mode": {
+          "type": "string",
+          "pattern": "^(?:input_select)\\.[a-z0-9_]+$",
+          "description": "A drop-down helper with what is going on"
+        },
+        "artwork": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Your own SVG drawing of the room. Without it the menu shows level bars"
+        }
+      },
+      "required": [
+        "lamps",
+        "script",
+        "saved"
+      ]
+    },
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^/local/"
+      },
+      "description": "Addresses of your own device modules, such as /local/home-cards-modules/my-robot.js"
+    }
+  },
+  "required": [
+    "version",
+    "rooms"
+  ]
+}

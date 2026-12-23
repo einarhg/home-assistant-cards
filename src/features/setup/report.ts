@@ -1,0 +1,77 @@
+// How the settings and Home Assistant fit together: entities that are gone, lights the plan doesn't have, and devices
+// that no card shows or that a module could do more with. The settings card and `npm run report` show the same.
+
+import { stateObj, stateOf } from '../../core/ha.ts';
+import { lightMembers } from '../../devices/light/lights.ts';
+import { lampsOf } from '../../home/home.ts';
+import type { Home } from '../../home/home.ts';
+import { usedEntities } from '../../home/used.ts';
+import { inventory, missingSupport } from './inventory.ts';
+import type { FoundDevice, SetupHass } from './inventory.ts';
+
+export interface SetupReport {
+  /** Named in the settings, not in Home Assistant. */
+  gone: { entity: string; path: string }[];
+  unavailable: { entity: string; path: string }[];
+  /** Lights in a room's group that are no lamp on the plan, and lamps in no room's group. */
+  notOnPlan: string[];
+  notInRooms: string[];
+  /** Devices the settings don't have yet, that a card could show. */
+  addable: FoundDevice[];
+  /** Devices in the settings that a module could do more with than now. */
+  better: FoundDevice[];
+  /** Devices with only the basics: a module for the integration would bring the rest. */
+  basics: FoundDevice[];
+  /** Devices no card has anything for, with what they are. */
+  unsupported: { device: FoundDevice; what: string }[];
+}
+
+export function report(hass: SetupHass, settings: unknown, home: Home): SetupReport {
+  const used = usedEntities(settings);
+  const found = inventory(hass);
+  const named = [...used].map(([entity, path]) => ({ entity, path }));
+
+  const groups = lightMembers(hass, home.rooms.flatMap(({ light, moreLights }) => [...(light ? [light] : []), ...moreLights]));
+  const lamps = lightMembers(hass, lampsOf(home).flatMap(({ lights }) => lights));
+  const exists = (id: string) => !!stateObj(hass, id);
+
+  const inUse = (device: FoundDevice) => device.entities.some(({ id }) => used.has(id));
+  const moduleNow = (device: FoundDevice) => home.devices.find((d) => d.entity === device.entity);
+  const settled = found.filter(inUse);
+  return {
+    gone: named.filter(({ entity }) => !exists(entity)),
+    unavailable: named.filter(({ entity }) => stateOf(hass, entity) === 'unavailable' && exists(entity)),
+    notOnPlan: home.floors.length ? groups.filter((id) => !lamps.includes(id) && exists(id)) : [],
+    notInRooms: lamps.filter((id) => !groups.includes(id) && exists(id)),
+    addable: found.filter((device) => device.kind && !inUse(device)),
+    better: settled.filter((device) => {
+      const now = moduleNow(device);
+      return device.module && now && (now as { module?: string }).module !== device.module;
+    }),
+    basics: settled.filter((device) => device.support === 'basics' && ['vacuum', 'appliance'].includes(device.kind ?? '')),
+    unsupported: found.flatMap((device) => {
+      const what = missingSupport(hass, device);
+      return what ? [{ device, what }] : [];
+    }),
+  };
+}
+
+const label = (d: FoundDevice) => `${d.name}${d.manufacturer ? ` (${[d.manufacturer, d.model].filter(Boolean).join(' ')})` : ''}`;
+/** The settings for a device that was found, as far as Home Assistant tells. */
+export const settingsFor = ({ kind, entity, module, roles, type }: FoundDevice, room?: string) => ({
+  kind, ...(type && { type }), ...(room && { room }), entity, ...(module && { module }), ...(Object.keys(roles).length && { entities: roles }),
+});
+
+/** The report as short paragraphs, each a heading and its lines. Empty ones are left out. */
+export function reportLines(r: SetupReport): { title: string; lines: string[] }[] {
+  return [
+    { title: 'Not in Home Assistant', lines: r.gone.map(({ entity, path }) => `${entity} (${path})`) },
+    { title: 'Unavailable right now', lines: r.unavailable.map(({ entity }) => entity) },
+    { title: 'Lights that are not on the plan', lines: r.notOnPlan },
+    { title: 'Lamps on the plan that are in no room’s light', lines: r.notInRooms },
+    { title: 'Can do more with a module', lines: r.better.map((d) => `${label(d)}: "module": "${d.module}"`) },
+    { title: 'Works with the basics. A module would bring the rest', lines: r.basics.map(label) },
+    { title: 'Could be added', lines: r.addable.map((d) => `${label(d)}: ${JSON.stringify(settingsFor(d, d.area))}`) },
+    { title: 'No card for these yet. Offer to build one', lines: r.unsupported.map(({ device, what }) => `${label(device)}: ${what}`) },
+  ].filter(({ lines }) => lines.length);
+}

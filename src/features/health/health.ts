@@ -1,11 +1,12 @@
 import { areaName, freshNumber, stateOf } from '../../core/ha.ts';
 import type { HassStates, HassRegistry, HassState } from '../../core/ha.ts';
 import type { HistoryResult } from '../../core/history.ts';
-import { ROOMS } from '../../home/house.ts';
-import { readWasher, WASHER } from '../../devices/appliance/washer.ts';
+import { readAppliance } from '../../devices/appliance/index.ts';
+import { comesAndGoes, isMirrored } from '../../devices/mirrors.ts';
+import { devicesOf } from '../../home/home.ts';
+import type { Home } from '../../home/home.ts';
 
-type Home = HassStates & HassRegistry;
-const climateSensors = new Set(ROOMS.flatMap(room => [room.temp, room.humidity]));
+type Hass = HassStates & HassRegistry;
 const day = 86400000;
 export const week = 7 * day;
 export type Category = 'attention' | 'review' | 'off';
@@ -64,41 +65,49 @@ function offlineSince(id: string, s: HassState, history?: HistoryResult) {
   return at;
 }
 
-// Hue/Matter can expose one light twice. Music Assistant can also mirror a TV.
-// Only join unambiguous pairs across integrations with the same name and area.
-function pairedDevices(h: Home) {
+/** Devices that two integrations show: the second one, and which one it is. Only pairs that are beyond doubt. */
+function pairedDevices(h: Hass) {
   const names = new Map<string, string[]>();
-  const platforms = new Map<string,string>();
+  const platforms = new Map<string, string>();
   for (const e of Object.values(h.entities ?? {})) {
-    if (e?.device_id && e.platform) platforms.set(e.device_id,e.platform);
+    if (e?.device_id && e.platform) platforms.set(e.device_id, e.platform);
   }
-  for (const [id,d] of Object.entries(h.devices ?? {})) {
+  for (const [id, d] of Object.entries(h.devices ?? {})) {
     const name = d?.name_by_user || d?.name;
     if (!d?.area_id || !name || !platforms.has(id)) continue;
-    const key = JSON.stringify([d.area_id,name]);
-    names.set(key,[...(names.get(key) ?? []),id]);
+    const key = JSON.stringify([d.area_id, name]);
+    names.set(key, [...(names.get(key) ?? []), id]);
   }
-  const paired = new Map<string,string>();
+  const paired = new Map<string, string>();
   for (const ids of names.values()) {
-    const [a,b] = ids;
+    const [a, b] = ids;
     if (ids.length !== 2 || !a || !b) continue;
-    const pair = new Set([platforms.get(a),platforms.get(b)]);
-    const model = h.devices?.[a]?.model;
-    if (pair.has('hue') && pair.has('matter') && model && model === h.devices?.[b]?.model) paired.set(b,a);
-    if (pair.has('music_assistant') && pair.has('webostv')) paired.set(b,a);
+    const facts = (id: string) => ({ platform: platforms.get(id), model: h.devices?.[id]?.model });
+    if (isMirrored(facts(a), facts(b))) paired.set(b, a);
   }
   return paired;
 }
 
-export function findings(h: Home, history?: HistoryResult, failures?: Map<string, number> | null, now = Date.now()) {
+/** Appliances that are switched off: their controls are unavailable, and that is fine. By device, with what says so. */
+function sleepingAppliances(h: Hass, home: Home, deviceOf: (id?: string) => string | null | undefined) {
+  const out = new Map<string, string>();
+  for (const appliance of devicesOf(home, 'appliance')) {
+    const { power_state: state, power } = appliance.entities ?? {};
+    const says = [state, power].find((id) => stateOf(h, id) === 'off');
+    const s = readAppliance(h, appliance);
+    const device = deviceOf(says);
+    if (says && device && s.off && !s.running && !s.error && !s.paused && ![state, power].some((id) => stateOf(h, id) === 'on')) out.set(device, says);
+  }
+  return out;
+}
+
+export function findings(h: Hass, home: Home, history?: HistoryResult, failures?: Map<string, number> | null, now = Date.now()) {
   const groups = new Map<string, Finding>();
   const reporting = new Map<string, number>();
   const pairs = pairedDevices(h);
-  const deviceOf = (id?: string) => id && h.entities?.[id]?.device_id;
-  const washer = readWasher(h, WASHER);
-  const power = [WASHER.power, WASHER.powerSwitch].find(id => stateOf(h, id) === 'off');
-  const sleeping = washer.off && !washer.run && !washer.error && !washer.pause &&
-    ![WASHER.power, WASHER.powerSwitch].some(id => stateOf(h, id) === 'on') && deviceOf(power);
+  const deviceOf = (id?: string) => (id ? h.entities?.[id]?.device_id : undefined);
+  const sleeping = sleepingAppliances(h, home, deviceOf);
+  const climateSensors = new Set(home.lit.flatMap((room) => [room.temperature, room.humidity]));
 
   for (const [id,s] of Object.entries(h.states ?? {})) {
     if (!s) continue;
@@ -132,13 +141,14 @@ export function findings(h: Home, history?: HistoryResult, failures?: Map<string
         area:areaName(h,id), category:'review', working:0, issues:[]};
       groups.set(key,group);
     }
-    if (!['music_assistant','plex','cast'].includes(h.entities?.[id]?.platform ?? '')) group.integration = false;
+    if (!comesAndGoes(h.entities?.[id]?.platform)) group.integration = false;
     group.issues.push(issue);
   }
   for (const g of groups.values()) {
     g.working = reporting.get(g.key) ?? 0;
     g.issues.sort((a,b) => a.since - b.since || a.name.localeCompare(b.name));
-    if (g.device && g.device === sleeping && g.issues.every(i => i.kind === 'offline')) {
+    const power = g.device && sleeping.get(g.device);
+    if (power && g.issues.every(i => i.kind === 'offline')) {
       g.category = 'off';
       g.power = power;
     } else if (g.issues.some(i => {

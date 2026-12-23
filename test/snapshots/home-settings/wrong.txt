@@ -1,0 +1,26 @@
+# home-settings / wrong
+# Two mistakes: the cards wait, and the page says where they are.
+
+## HTML
+<style>[styles.css.txt 7b725c3f]</style>
+<main>
+<article>
+<header>
+<h2>
+<ha-icon icon="mdi:home-edit"></ha-icon>Home cards</h2><span>2 mistakes</span></header>
+<p>The cards wait until this is right:</p>
+<ul class="wrong">
+<li>
+<code>rooms.kitchen.light</code> expected an entity ID that starts with light. or switch., got "kitchen"</li>
+<li>
+<code>rooms.office.temp</code> is not a setting. Known here: area, name, icon, light, more_lights, temperature, humidity, climate, valve, presence, scenes, favourite_scenes, outdoor, shower</li></ul>
+<nav class="two">
+<button data-a="copy">Copy</button>
+<button class="primary" data-a="edit">Edit</button></nav></article></main>
+<div class="toast"></div>
+
+## Buttons
+[0] data-a=copy "Copy"
+  tap 1: toast "Copied"
+[1] data-a=edit "Edit"
+  tap 1: button text "Copy"; button class "null"

@@ -6,8 +6,8 @@ import { SKY } from '../../ui/styles.ts';
 import { esc } from '../../core/text.ts';
 import { ICONS } from './icons.ts';
 import type { ICON_PATHS } from './icons.ts';
-import { hasLibrary, readPlayer } from './model.ts';
-import type { PlayerHass } from './model.ts';
+import { readPlayer } from '../../devices/player/player.ts';
+import type { PlayerHass } from '../../devices/player/player.ts';
 
 const PROGRESS = '<div class="pl-prog off"><span class="pl-pos"></span><div class="pl-bar" data-pl="seek"><i></i></div><span class="pl-dur"></span></div>';
 const button = (act: string, icon: keyof typeof ICON_PATHS, label: string, cls: string | boolean = '') =>
@@ -29,8 +29,8 @@ export class Deck {
     this.element.querySelector(`.dk-${part}`)!.innerHTML = html;
   }
 
-  /** Shows media player `id`; `more` is HTML below the volume (its speakers). */
-  draw(hass: PlayerHass | undefined, id: string | undefined, more = '') {
+  /** Shows media player `id`; `more` is HTML below the volume (its speakers), `library` whether one is open beside it. */
+  draw(hass: PlayerHass | undefined, id: string | undefined, { more = '', library = false } = {}) {
     const p = readPlayer(hass, id);
     const { element } = this;
     element.dataset.ent = id ?? '';
@@ -40,7 +40,7 @@ export class Deck {
     const url = p.art ? `url("${p.art.replace(/["\\\n]/g, encodeURIComponent)}")` : '';
     if (art.style.getPropertyValue('--art') !== url) art.style.setProperty('--art', url); // '' takes it off
     this.put('title', `<div class="pl-t">${esc(p.title)}</div><div class="pl-s">${esc(p.subtitle) || '&nbsp;'}</div>`);
-    this.put('prog', p.idle && !hasLibrary ? '<button class="pl-pick" data-pl="lib"><ha-icon icon="mdi:music-box-multiple"></ha-icon>Choose music</button>' : PROGRESS);
+    this.put('prog', p.idle && !library ? '<button class="pl-pick" data-pl="lib"><ha-icon icon="mdi:music-box-multiple"></ha-icon>Choose music</button>' : PROGRESS);
     this.put('ctl', [
       button('shuf', 'shuffle', 'Shuffle', p.shuffle),
       button('prev', 'prev', 'Previous'),

@@ -1,17 +1,23 @@
-import { controlPlex } from '../../features/films/plex.ts';
 // The map has a single tap router. A hold/drag consumes its own click first.
-// The closest control wins (e.g. a fixture inside a room row).
-import { bindHold } from '../../ui/hold.ts';
-import { attrOf, openMoreInfo, stateOf } from '../../core/ha.ts';
-import { LAYERS } from './layers.ts';
+// The closest control wins (e.g. a lamp inside a room row).
 
+import { openMoreInfo } from '../../core/ha.ts';
+import { isWaiting } from '../../devices/appliance/index.ts';
+import { coverPosition } from '../../devices/cover.ts';
+import { runAction } from '../../features/actions/actions.ts';
+import { controlFilm } from '../../features/films/player.ts';
+import { devicesOf } from '../../home/home.ts';
+import { bindHold } from '../../ui/hold.ts';
 import type { HomeMap } from './card.ts';
+import { LAYERS } from './layers.ts';
 import type { Tab } from './tabs-part.ts';
 
 type Control = HTMLElement | SVGElement;
 
 export function wireActions(card: HomeMap) {
   const root = card.shadowRoot;
+  const appliance = (id?: string) => devicesOf(card.home, 'appliance').find((a) => a.id === id);
+  const vacuum = (id?: string) => devicesOf(card.home, 'vacuum').find((v) => v.id === id);
   card.music.wire();
   root.addEventListener('keydown', ev => {
     if (ev instanceof KeyboardEvent && ev.key === 'Escape' && card.popup.panel) {
@@ -19,15 +25,15 @@ export function wireActions(card: HomeMap) {
       card.popup.close();
     }
   });
-  bindHold(root, '[data-wash]', () => {
-    const id = card.config.laundry;
-    if (stateOf(card.hass, id) === 'on') {
-      card.report(card.call('input_boolean', 'turn_off', { entity_id: id }), 'Marked as emptied');
-    } else card.toast('No laundry waiting');
+  bindHold(root, '[data-wash]', (el) => {
+    const machine = appliance(el.dataset.wash);
+    if (machine && isWaiting(card.hass, machine)) {
+      void card.report(card.call('input_boolean', 'turn_off', { entity_id: machine.waiting }), 'Marked as emptied');
+    } else card.toast('Nothing waiting inside');
   });
   bindHold(root, '[data-fx]', (el) => {
-    const fixture = card.model.fixtureByKey(el.dataset.fx);
-    const id = fixture && card.model.lightTarget(fixture.f)[0];
+    const item = card.model.lampByKey(el.dataset.fx);
+    const id = item && card.model.lampTarget(item.lamp)[0];
     if (id) openMoreInfo(card, id);
   });
   root.addEventListener('pointerdown', (ev) => {
@@ -54,54 +60,61 @@ export function wireActions(card: HomeMap) {
     act(el) {
       switch (el.dataset.act) {
         case 'spk':
-          return card.call('media_player', 'media_play_pause', { entity_id: card.config.player });
+          return card.call('media_player', 'media_play_pause', { entity_id: el.dataset.e });
         case 'wclose':
           return card.popup.close();
+        case 'close':
+          return card.showRoom(undefined);
         default:
           return card.sheet.action(el);
       }
     },
     alert: () => card.header.openWarnings(),
-    warningroom: (_el, index) => card.showRoom(Number(index)),
-    warningwash: () => card.popup.open('washer'),
-    more(el, id) {
-      if (el.id === 'b-vac' && !card.clean.open) card.tabs.open('chores');
-      else openMoreInfo(card, id);
+    warningroom: (_el, id) => card.showRoom(id),
+    dock(_el, id) {
+      if (!card.clean.open) return card.tabs.open('chores');
+      const robot = vacuum(id);
+      if (robot) openMoreInfo(card, robot.entity);
     },
-    script(_el, id) {
-      const { downstairs, labels } = card.config;
-      card.report(card.call('script', 'turn_on', { entity_id: id }), id === downstairs ? labels.doorMessage : labels.night);
+    more: (_el, id) => openMoreInfo(card, id),
+    floor: (_el, id) => card.showFloor(id),
+    action(_el, run) {
+      const action = card.home.actions.find((a) => a.run === run);
+      if (action) runAction(card, action, card.confirm);
+      card.refresh();
     },
-    vac(_el, value) {
+    vac(el, value) {
+      const robot = vacuum(el.dataset.robot);
       const home = value === 'home';
-      card.report(card.vacuumControl.run(home ? 'home' : 'go'), home ? 'Vacuum going home' : 'Vacuum cleaning everywhere');
+      if (robot) void card.report(card.vacuumControl.run(robot, { do: home ? 'home' : 'start' }), home ? 'Vacuum going home' : 'Vacuum cleaning everywhere');
     },
     fx(_el, key) {
-      const item = card.model.fixtureByKey(key);
-      if (item) card.toggleFixture(item.f);
+      const item = card.model.lampByKey(key);
+      if (item) card.toggleLamp(item.lamp);
     },
-    cover(_el, index) {
-      const id = card.config.curtains[+index];
-      if (!id) return;
-      const pos = attrOf(card.hass, id, 'current_position');
-      const open = pos != null ? Number(pos) > 50 : stateOf(card.hass, id) === 'open';
-      card.report(card.call('cover', open ? 'close_cover' : 'open_cover', { entity_id: id }), open ? 'Closing curtain' : 'Opening curtain');
+    cover(_el, id) {
+      const cover = devicesOf(card.home, 'cover').find((c) => c.id === id);
+      if (!cover) return;
+      const open = coverPosition(card.hass, cover.entity) > 50;
+      void card.report(card.call('cover', open ? 'close_cover' : 'open_cover', { entity_id: cover.entity }), open ? 'Closing curtain' : 'Opening curtain');
     },
     room(_el, index) {
-      const room = card.config.rooms[Number(index)];
+      const room = card.floor.rooms[Number(index)];
       if (!room) return;
-      if (room.laundry) card.popup.open('washer');
-      else if (card.clean.open) card.clean.toggle(+index);
-      else card.showRoom(card.room === +index ? null : +index);
+      if (card.model.isLaundry(room)) card.popup.open(card.model.appliances(room));
+      else if (card.clean.open) card.clean.toggle(Number(index));
+      else card.showRoom(card.room === room ? undefined : room.id);
     },
-    wash: () => card.popup.open('washer'),
-    plex(_el, action) {
-      const id = card.side.plex;
-      if (id) void controlPlex(card, id, action, () => card.side.tick());
+    wash(_el, id) {
+      const machine = appliance(id);
+      if (machine) card.popup.open([machine]);
+    },
+    film(_el, action) {
+      const id = card.side.film;
+      if (id) void controlFilm(card, id, action, () => card.side.tick());
     },
     mu: (el) => card.music.action(el),
-    aoff: () => card.side.allOff(),
-    roff: (_el, ri) => card.side.roomOff(+ri),
+    roff: (_el, ri) => card.side.roomOff(Number(ri)),
   };
   const keys = Object.keys(actions);
   const selector = keys.map((key) => `[data-${key}]`).join(',');
@@ -110,8 +123,8 @@ export function wireActions(card: HomeMap) {
     if (ev.target.id === 'mpop') return card.music.open(false);
     if (ev.target.id === 'wpop') return card.popup.close();
     const el = ev.target.closest(selector);
-    if (!el && card.room != null && ev.target.closest('#stage') && !ev.target.closest('.layer-toggle,.layers')) {
-      card.showRoom(null);
+    if (!el && card.room && ev.target.closest('#stage') && !ev.target.closest('.layer-toggle,.layers')) {
+      card.showRoom(undefined);
       return;
     }
     if (!(el instanceof HTMLElement || el instanceof SVGElement)) return;

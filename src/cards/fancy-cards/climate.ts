@@ -1,8 +1,9 @@
 // fancy-climate-card: a round dial per thermostat. The ring shows the room temperature in its
 // colour, the dot the target. Drag the ring, or use − and +, to change the target.
 
-import { THERMOSTATS } from '../../home/house.ts';
-import { ThermostatTargets, arcPath, dialAngle, dragDial, polar, readThermostat } from '../../ui/dial.ts';
+import { ThermostatTargets, readThermostat } from '../../devices/climate/thermostat.ts';
+import { arcPath, dialAngle, dragDial, polar } from '../../features/climate/dial.ts';
+import type { Room } from '../../home/home.ts';
 import { oneDecimal } from '../../core/num.ts';
 import { esc } from '../../core/text.ts';
 import { FancyCard, fancyCss } from './base.ts';
@@ -12,10 +13,9 @@ const FROM = -120;
 const TO = 120;
 const angleOf = (t: number) => dialAngle(t, TO);
 
-class ClimateCard extends FancyCard<typeof ClimateCard.defaults> {
-  dragging: boolean | undefined;
-  protected override get defaults() { return ClimateCard.defaults; }
-  static defaults = { rooms: THERMOSTATS };
+class ClimateCard extends FancyCard {
+  dragging = false;
+  private rooms: Room[] = [];
 
   getGridOptions() {
     return { columns: 24, rows: 7, min_rows: 5 };
@@ -23,14 +23,13 @@ class ClimateCard extends FancyCard<typeof ClimateCard.defaults> {
 
   targets = new ThermostatTargets(this);
 
-  override setConfig(config?: Partial<typeof ClimateCard.defaults> | null) {
-    this.targets.cancel();
-    this.dragging = false;
-    super.setConfig(config);
+  override reset() {
+    this.rooms = this.home.rooms.filter((room) => room.climate);
   }
 
-  disconnectedCallback() {
-    this.targets.flush();
+  override stop(leaving: boolean) {
+    if (leaving) this.targets.flush();
+    else this.targets.cancel();
     this.dragging = false;
   }
 
@@ -39,10 +38,7 @@ class ClimateCard extends FancyCard<typeof ClimateCard.defaults> {
   }
 
   override signature(hass: typeof this._hass) {
-    return this.sigOf(
-      hass,
-      (this.config.rooms || []).map((r) => r.entity),
-    );
+    return this.sigOf(hass, this.rooms.map((r) => r.climate));
   }
 
   /** − and +: one step down or up. */
@@ -52,7 +48,7 @@ class ClimateCard extends FancyCard<typeof ClimateCard.defaults> {
 
   override render() {
     const hass = this._hass;
-    const cells = (this.config.rooms || []).map((room) => dial(readThermostat(hass, room.entity, room.entity ? this.targets.get(room.entity) : null), room)).join('');
+    const cells = this.rooms.map((room) => dial(readThermostat(hass, room.climate, this.targets.get(room.climate!)), room)).join('');
     this.shadowRoot.innerHTML = `<style>${fancyCss}
         .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
         .cell{position:relative;text-align:center;padding:10px 6px 12px;border-radius:22px;color:var(--primary-text-color,#fff);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 10%,transparent),color-mix(in srgb,var(--primary-text-color,#fff) 4%,transparent));border:1px solid color-mix(in srgb,var(--c) 22%,transparent)}
@@ -77,7 +73,7 @@ class ClimateCard extends FancyCard<typeof ClimateCard.defaults> {
 }
 
 /** One dial: halo while heating, ring, ticks, target dot, temperatures, name, − and +, and the drag ring. */
-function dial(t: ReturnType<typeof readThermostat>, room: typeof THERMOSTATS[number]) {
+function dial(t: ReturnType<typeof readThermostat>, room: Room) {
   const end = t.current != null ? angleOf(t.current) : FROM;
   let ticks = '';
   for (let deg = 10; deg <= 30; deg += 2) {
@@ -102,7 +98,7 @@ function dial(t: ReturnType<typeof readThermostat>, room: typeof THERMOSTATS[num
 
           <path d="${arcPath(100, 100, 74, FROM, TO)}" fill="none" stroke="transparent" stroke-width="34" stroke-linecap="round" pointer-events="stroke" class="hit"></path></svg>
           <div class="nm">${esc(room.name)}</div>
-          <div class="pm"><button class="pb" data-act="temp" data-ent="${esc(room.entity)}" data-delta="-1" aria-label="Lower">−</button><button class="pb" data-act="temp" data-ent="${esc(room.entity)}" data-delta="1" aria-label="Raise">+</button></div>
+          <div class="pm"><button class="pb" data-act="temp" data-ent="${esc(room.climate)}" data-delta="-1" aria-label="Lower">−</button><button class="pb" data-act="temp" data-ent="${esc(room.climate)}" data-delta="1" aria-label="Raise">+</button></div>
         </div>`;
 }
 

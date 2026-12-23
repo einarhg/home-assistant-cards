@@ -1,0 +1,19 @@
+# home-settings / missing
+# A home without settings: an administrator can make a first version.
+
+## HTML
+<style>[styles.css.txt 7b725c3f]</style>
+<main>
+<article>
+<header>
+<h2>
+<ha-icon icon="mdi:home-edit"></ha-icon>Home cards</h2><span></span></header>
+<p>This home has no settings yet. An LLM can write them with you: 
+<a href="https://github.com/einarhg/home-assistant-cards/blob/main/docs/setup.md" target="_blank" rel="noreferrer">how to set up a home</a>. Or start with what Home Assistant knows.</p>
+<nav class="two">
+<button class="primary" data-a="draft">Make a first version</button></nav></article></main>
+<div class="toast"></div>
+
+## Buttons
+[0] data-a=draft "Make a first version"
+  tap 1: button text "Cancel"; button class "null"

@@ -1,0 +1,95 @@
+# home-settings / resident
+# Somebody who is not an administrator reads, and changes nothing.
+
+## HTML
+<style>[styles.css.txt 7b725c3f]</style>
+<main>
+<article>
+<header>
+<h2>
+<ha-icon icon="mdi:home-edit"></ha-icon>Home cards</h2><span>Set up</span></header>
+<p>9 rooms, 13 devices, 1 floor. The settings have no mistakes.</p>
+<details>
+<summary>Not in Home Assistant <b>51</b></summary>
+<ul>
+<li>binary_sensor.demo_living_room_presence_occupancy (rooms.living.presence[0])</li>
+<li>scene.demo_living_room_chill_2 (rooms.living.favourite_scenes[0].entity)</li>
+<li>scene.demo_living_room_energize (rooms.living.favourite_scenes[1].entity)</li>
+<li>light.demo_bedroom_ceiling (rooms.bedroom.more_lights[0])</li>
+<li>binary_sensor.demo_bathroom_presence_sensor_presence (rooms.bathroom.presence[0])</li>
+<li>binary_sensor.demo_bathroom_motion_sensor_occupancy (rooms.bathroom.presence[1])</li>
+<li>binary_sensor.demo_entry_presence_occupancy (rooms.entry.presence[0])</li>
+<li>binary_sensor.demo_ikea_motion_sensor_occupancy (rooms.entry.presence[1])</li>
+<li>sensor.demo_robot_charging_state (devices[0].entities.charging)</li>
+<li>binary_sensor.demo_robot_mop_status (devices[0].entities.mop)</li>
+<li>button.demo_robot_identify (devices[0].entities.locate)</li>
+<li>sensor.demo_robot_vacuum_position (devices[0].entities.position)</li>
+<li>sensor.demo_robot_vacuum_room_name (devices[0].entities.room)</li>
+<li>sensor.demo_robot_charger_position (devices[0].entities.dock_position)</li>
+<li>image.demo_robot_live_map (devices[0].entities.picture)</li>
+<li>input_boolean.demo_vacuum_mop_phase (devices[0].entities.mopping)</li>
+<li>select.demo_robot_mode (devices[0].entities.suction)</li>
+<li>select.demo_robot_sweep_mop_type (devices[0].entities.how)</li>
+<li>select.demo_robot_sweep_route (devices[0].entities.route)</li>
+<li>select.demo_robot_clean_times (devices[0].entities.passes)</li>
+<li>select.demo_robot_mop_water_output_level (devices[0].entities.water)</li>
+<li>switch.demo_robot_carpet_boost (devices[0].entities.carpet)</li>
+<li>switch.demo_robot_no_disturb (devices[0].entities.quiet)</li>
+<li>button.demo_robot_start_only_sweep (devices[0].entities.start_vacuum)</li>
+<li>button.demo_robot_start_mop (devices[0].entities.start_mop)</li>
+<li>button.demo_robot_start_sweep_mop (devices[0].entities.start_both)</li>
+<li>button.demo_robot_start_mop_wash (devices[0].entities.wash)</li>
+<li>button.demo_robot_start_dry (devices[0].entities.dry)</li>
+<li>button.demo_robot_start_dust_arrest (devices[0].entities.empty)</li>
+<li>sensor.demo_robot_filter_life_level (devices[0].entities.filter)</li>
+<li>sensor.demo_robot_filter_left_time (devices[0].entities.filter_time)</li>
+<li>button.demo_robot_reset_filter_life (devices[0].entities.filter_reset)</li>
+<li>sensor.demo_robot_mop_life_level (devices[0].entities.pads)</li>
+<li>button.demo_robot_reset_mop_life (devices[0].entities.pads_reset)</li>
+<li>sensor.demo_robot_dust_bag_life_level (devices[0].entities.bag)</li>
+<li>button.demo_robot_reset_dust_bag_life (devices[0].entities.bag_reset)</li>
+<li>sensor.demo_robot_brush_life_level (devices[0].entities.brush)</li>
+<li>sensor.demo_robot_brush_left_time (devices[0].entities.brush_time)</li>
+<li>button.demo_robot_reset_brush_life (devices[0].entities.brush_reset)</li>
+<li>sensor.demo_robot_brush_life_level_2 (devices[0].entities.side_brush)</li>
+<li>sensor.demo_robot_brush_left_time_2 (devices[0].entities.side_brush_time)</li>
+<li>media_player.demo_speaker_2 (devices[3].entity)</li>
+<li>media_player.demo_second_tv (devices[4].entity)</li>
+<li>media_player.demo_main_tv (devices[5].entity)</li>
+<li>media_player.demo_main_cast (devices[5].also[0])</li>
+<li>switch.demo_hot_tub (devices[11].entity)</li>
+<li>sensor.demo_hot_tub_power (devices[11].power)</li>
+<li>light.demo_hallway (plan.floors[0].rooms.hallway.lamps[0].lights[0])</li>
+<li>light.demo_bathroom_ceiling (plan.floors[0].rooms.bathroom.lamps[0].lights[0])</li>
+<li>light.demo_outdoor_stringlight (plan.floors[0].rooms.balcony.lamps[0].lights[0])</li>
+<li>light.demo_christmas_light (plan.floors[0].rooms.balcony.lamps[1].lights[0])</li></ul></details>
+<details>
+<summary>Unavailable right now <b>6</b></summary>
+<ul>
+<li>sensor.demo_washing_machine_program_progress</li>
+<li>sensor.demo_washing_machine_remaining_program_time</li>
+<li>button.demo_washing_machine_start</li>
+<li>button.demo_washing_machine_pause</li>
+<li>button.demo_washing_machine_abort</li>
+<li>light.demo_hue_lightstrip_plus_1</li></ul></details>
+<details>
+<summary>Lights that are not on the plan <b>5</b></summary>
+<ul>
+<li>light.demo_extended_color_light_4_2</li>
+<li>light.demo_extended_color_light_3_2</li>
+<li>light.demo_extended_color_light_2_2</li>
+<li>light.demo_color_temperature_light_2_2</li>
+<li>light.demo_color_temperature_light_1_2</li></ul></details>
+<details>
+<summary>Could be added <b>1</b></summary>
+<ul>
+<li>Back door lock: {"kind":"lock","room":"kitchen","entity":"lock.demo_back"}</li></ul></details>
+<details>
+<summary>No card for these yet. Offer to build one <b>1</b></summary>
+<ul>
+<li>Mower (Example Grass 5): a lawn mower</li></ul></details>
+<p>An administrator can change them.</p></article></main>
+<div class="toast"></div>
+
+## Buttons
+

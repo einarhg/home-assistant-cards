@@ -13,7 +13,7 @@ export const screensCss = `
   ${deckCss}
   .media{--film:clamp(340px,33cqw,600px);--pad:clamp(14px,calc(var(--film)*.03),32px);--pic:calc((var(--film) - 2*var(--pad) - 2px)*.3866);
     display:grid;grid-template-columns:minmax(0,1fr) var(--film);align-content:safe center;gap:clamp(14px,1.6cqw,28px);overflow:auto;scrollbar-width:none}
-  .media:not(:has(.film)){grid-template-columns:minmax(0,1fr)}
+  .media:not(:has(.film-menu)){grid-template-columns:minmax(0,1fr)}
   .media>*{min-width:0}
   .music{display:grid;grid-template:auto minmax(0,1fr)/minmax(300px,.8fr) minmax(0,1fr);gap:14px 28px;padding:var(--pad);border:1px solid #ffffff1c;border-radius:26px;background:${CARD};color:#f5f6ff}
   .music:not(:has(.lib)){grid-template-columns:minmax(0,1fr)}
@@ -40,7 +40,7 @@ export const screensCss = `
   }
   @container(max-width:780px){
     .media{grid-template-columns:minmax(0,1fr);align-content:start;gap:14px;padding-bottom:12px}
-    .media.film-on .film{order:-1}
+    .media.film-on .film-menu{order:-1}
   }
   @container(max-width:599px){
     .media .music{gap:10px}

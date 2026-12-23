@@ -1,4 +1,3 @@
-import { profile } from '../../home/profile.ts';
 // The map card's CSS, in the order the live card had it. Sizes: u(n) follows the screen (the house style
 // unit); k(n) follows the plan, whose scale --k the card sets so the plan fits, so things drawn on the
 // map keep their size on it.
@@ -6,11 +5,10 @@ import { profile } from '../../home/profile.ts';
 import { drumCss } from '../../features/laundry/styles.ts';
 import { levelBarRowCss } from '../../ui/level-bar.ts';
 import { playerCss } from '../../features/music/music.ts';
-import { SKY, SKY_INK, actionButtonCss, blinkKeyframes, listCss, spinKeyframes, cardCss, chipsCss, headerCss, headerHeight, pillCss, primaryButtonCss, roundButtonCss, screenCss, segmentedCss, sheetCss, smokeCss, toastCss, u } from '../../ui/styles.ts';
+import { SKY, SKY_INK, actionButtonCss, blinkKeyframes, listCss, spinKeyframes, cardCss, chipsCss, headerCss, headerHeight, k, pillCss, primaryButtonCss, roundButtonCss, screenCss, segmentedCss, sheetCss, smokeCss, toastCss, u } from '../../ui/styles.ts';
 
 import { choresCss } from './chores-styles.ts';
 import { screensCss } from './screens-styles.ts';
-import { k } from '../../features/floorplan/geometry.ts';
 
 export const CSS = [
   // Page
@@ -117,10 +115,12 @@ export const CSS = [
   '.swing{fill:none;stroke:rgba(255,255,255,.28);stroke-width:1.5;stroke-dasharray:3 5}',
   '.door-open .leaf{stroke:#ffb347}',
   '.door-open .swing{stroke:rgba(255,179,71,.7)}',
-  `#dr-${profile.plan.frontDoor || 'front'} .leaf{transform-box:fill-box;transform-origin:100% 50%;transition:transform .9s cubic-bezier(.3,.7,.3,1),stroke .4s}`,
-  `#dr-${profile.plan.frontDoor || 'front'}.door-open .leaf{transform:rotate(-90deg)}`,
-  `#dr-${profile.plan.frontDoor || 'front'} .swing{opacity:0;transition:opacity .6s}`,
-  `#dr-${profile.plan.frontDoor || 'front'}.door-open .swing{opacity:1}`,
+  // A door with a sensor turns on its hinge (--hinge) through a quarter (--turn), and shows its arc while open
+  '.sensed .leaf{transform-box:view-box;transform-origin:var(--hinge);transition:transform .9s cubic-bezier(.3,.7,.3,1),stroke .4s}',
+  '.sensed.door-open .leaf{transform:rotate(var(--turn))}',
+  '.sensed .swing{opacity:0;transition:opacity .6s}',
+  '.sensed.door-open .swing{opacity:1}',
+  `.floors{position:absolute;left:${u(7)};bottom:0;flex:none;z-index:3;background:rgba(10,16,36,.72)}.floors button{min-height:44px;padding:0 ${u(1.8)}}`,
   // Light glow and the speaker rings
   '.glow{mix-blend-mode:screen;pointer-events:none;transition:opacity .65s ease-in-out}',
   '.lm{transition:opacity 1.2s}',
@@ -381,7 +381,7 @@ export const CSS = [
   :host(.medium:not(.stacked)) .rchip .v{font-size:clamp(9px,${k(22)},11px)}
   :host(.stacked){--u:clamp(6px,1vw,8px)}
   :host(.stacked) .main{flex-direction:column}
-  :host(.stacked) .stage{flex:none;width:100%;aspect-ratio:${profile.plan.view.w}/${profile.plan.view.h}}
+  :host(.stacked) .stage{flex:none;width:100%;aspect-ratio:var(--plan)}
   :host(.v2.stacked) .side{flex:none;--u:8px;padding-bottom:env(safe-area-inset-bottom)}`,
   // Let the browser pan the entire card, including the gutters and header.
   `#rc-act{padding:0;background:none;border:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:calc(var(--u)*1.2);-webkit-backdrop-filter:none;backdrop-filter:none}

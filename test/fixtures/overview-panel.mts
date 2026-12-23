@@ -121,5 +121,12 @@ export default {
       }),
     },
     { name: 'offline', about: 'No entities at all.', states: {} },
+    {
+      name: 'health',
+      about: 'Home health on its own page: low batteries, a disabled automation, a device that is gone.',
+      tag: 'home-health-card',
+      states: at({ 'light.demo_gone': s('unavailable', { friendly_name: 'Desk lamp' }) }),
+      hass: { entities: registry },
+    },
   ],
 } satisfies Fixture;

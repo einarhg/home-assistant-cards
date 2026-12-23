@@ -1,4 +1,5 @@
-import type { HassState, ServiceData, ServiceTarget } from '../src/core/ha.ts';
+import type { HassState, ServiceData } from '../src/core/ha.ts';
+import { SETTINGS_KEY, SETTINGS_PAGE } from '../src/home/store.ts';
 
 export type States = Record<string, HassState | undefined>;
 export type Config = Record<string, unknown>;
@@ -15,9 +16,13 @@ export interface Extra {
   devices?: Config;
   areas?: Config;
   config?: Config;
+  user?: Config;
+  /** The home's settings. The runner fills them in. */
+  settings?: unknown;
 }
 interface Query {
   type: string;
+  url_path?: string;
   domain?: string;
   service?: string;
   service_data?: ServiceData;
@@ -34,10 +39,12 @@ export interface ClickOptions {
 declare global {
   interface Window {
     mountNo: number;
+    settings: unknown;
     confirmAnswer: boolean;
     calls: string[];
     events: string[];
     makeHass: typeof makeHass;
+    changeHome: typeof changeHome;
     mount: typeof mount;
     labels(selector: string): string[];
     clickTest: typeof clickTest;
@@ -67,10 +74,13 @@ customElements.define('ha-icon', class extends HTMLElement {
 window.calls = [];
 window.events = [];
 window.mountNo = 0;
+window.settings = undefined; // the home of the mounted card
 function makeHass(states: States, extra: Extra = {}) {
   const no = window.mountNo;
   const ws = extra.ws || {};
+  const settings = extra.settings ?? window.settings;
   const answer = (msg: Query) => {
+    if (msg.type === 'lovelace/config' && msg.url_path === SETTINGS_PAGE) return { [SETTINGS_KEY]: settings };
     const sd = msg.service_data || {};
     const keys = msg.type === 'call_service' ? [`${msg.domain}.${msg.service} ${sd.type || sd.media_type || ''}`.trim(), `${msg.domain}.${msg.service}`] : [];
     if (msg.media_content_id) keys.push(`${msg.type} ${msg.media_content_id}`);
@@ -79,8 +89,8 @@ function makeHass(states: States, extra: Extra = {}) {
   };
   return {
     states,
-    callService: (domain: string, service: string, data: ServiceData, target?: ServiceTarget) => {
-      if (no === window.mountNo) window.calls.push(`${domain}.${service} ${JSON.stringify(data)}${target ? ` target ${JSON.stringify(target)}` : ''}`);
+    callService: (domain: string, service: string, data: ServiceData) => {
+      if (no === window.mountNo) window.calls.push(`${domain}.${service} ${JSON.stringify(data)}`);
       return Promise.resolve();
     },
     callWS: (msg: Query) => Promise.resolve(answer(msg)),
@@ -91,6 +101,7 @@ function makeHass(states: States, extra: Extra = {}) {
         if (reply) setTimeout(() => cb(reply), 0);
         return Promise.resolve(() => {});
       },
+      subscribeEvents: () => Promise.resolve(() => {}),
     },
     hassUrl: (path: string) => location.origin + path,
     locale: { language: 'en' },
@@ -100,6 +111,7 @@ function makeHass(states: States, extra: Extra = {}) {
     ...(extra.devices ? { devices: extra.devices } : {}),
     ...(extra.areas ? { areas: extra.areas } : {}),
     ...(extra.config ? { config: extra.config } : {}),
+    ...(extra.user ? { user: extra.user } : {}),
   };
 }
 window.makeHass = makeHass;
@@ -149,9 +161,27 @@ function testElement<T extends Element>(root: ParentNode, selector: string, kind
 }
 window.testElement = testElement;
 
+/** Somebody edits the home's settings while the card is open. `path` leads to what changes, like rooms.hallway.name. */
+async function changeHome(changes: Record<string, unknown>) {
+  const { card } = testCard();
+  const settings = structuredClone(window.settings) as Config;
+  for (const [path, value] of Object.entries(changes)) {
+    const keys = path.split('.');
+    const last = keys.pop()!;
+    const place = keys.reduce((at, key) => at[key] as Config, settings);
+    if (value === null) delete place[last];
+    else place[last] = value;
+  }
+  window.settings = settings;
+  card.hass = window.makeHass(card.hass.states);
+  await tick(30);
+}
+window.changeHome = changeHome;
+
 async function mount(tag: string, config: Config, states: States, extra?: Extra, prep?: Prep[]) {
   document.body.innerHTML = '';
   window.mountNo++;
+  window.settings = extra?.settings;
   window.calls = [];
   window.events = [];
   history.replaceState(null, '', '/harness.html'); // a card before this one may have opened a tab or another page

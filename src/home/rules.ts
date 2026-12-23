@@ -1,0 +1,154 @@
+// Rules for settings. Each rule checks a value and says what is wrong with it in words, and describes itself as a JSON
+// Schema, so the check, the TypeScript type, the schema for editors and the reference in docs/settings.md are one thing.
+
+export interface Problem {
+  /** Where, such as rooms.kitchen.light */
+  path: string;
+  message: string;
+}
+type Schema = Record<string, unknown>;
+
+export interface Rule<T> {
+  /** Only for TypeScript: what a checked value is. */
+  readonly type?: T;
+  readonly schema: Schema;
+  readonly optional?: true;
+  readonly about?: string;
+  check(value: unknown, path: string, problems: Problem[]): void;
+}
+type Optional<T> = Rule<T> & { readonly optional: true };
+export type Of<R> = R extends Rule<infer T> ? T : never;
+type Fields = Record<string, Rule<unknown>>;
+export type Shape<F extends Fields> = {
+  [K in keyof F as F[K] extends Optional<unknown> ? never : K]: Of<F[K]>;
+} & {
+  [K in keyof F as F[K] extends Optional<unknown> ? K : never]?: Of<F[K]> | undefined;
+};
+
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** A value as it is shown in a message, cut short. */
+function shown(value: unknown) {
+  if (value === undefined) return 'nothing';
+  const text = JSON.stringify(value) ?? String(value);
+  return text.length > 60 ? text.slice(0, 57) + '…' : text;
+}
+
+/** A rule for a single value. `expected` finishes the sentence "expected …". */
+function rule<T>(expected: string, schema: Schema, fits: (value: unknown) => boolean): Rule<T> {
+  return {
+    schema,
+    check(value, path, problems) {
+      if (!fits(value)) problems.push({ path, message: `expected ${expected}, got ${shown(value)}` });
+    },
+  };
+}
+
+export const text = rule<string>('some text', { type: 'string', minLength: 1 }, (v) => typeof v === 'string' && v.trim() !== '');
+export const number = rule<number>('a number', { type: 'number' }, (v) => typeof v === 'number' && Number.isFinite(v));
+export const positive = rule<number>('a number above 0', { type: 'number', exclusiveMinimum: 0 }, (v) => typeof v === 'number' && v > 0 && Number.isFinite(v));
+export const percent = rule<number>('a whole number from 0 to 100', { type: 'integer', minimum: 0, maximum: 100 }, (v) => Number.isInteger(v) && Number(v) >= 0 && Number(v) <= 100);
+export const flag = rule<boolean>('true or false', { type: 'boolean' }, (v) => typeof v === 'boolean');
+export const icon = rule<string>('an icon like mdi:sofa', { type: 'string', pattern: '^[a-z]+:[a-z0-9-]+$' }, (v) => typeof v === 'string' && /^[a-z]+:[a-z0-9-]+$/.test(v));
+export const colour = rule<string>('a colour like #fb923c', { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' }, (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v));
+export const id = rule<string>('an ID of small letters, digits and dashes, starting with a letter', { type: 'string', pattern: '^[a-z][a-z0-9_-]*$' }, (v) => typeof v === 'string' && /^[a-z][a-z0-9_-]*$/.test(v));
+/** A page of this Home Assistant, never another site. */
+export const isDashboardPath = (v: unknown): v is string => typeof v === 'string' && /^\/(?!\/)[\w/-]+$/.test(v);
+export const page = rule<string>('a page like /home-map/home', { type: 'string', pattern: '^/(?!/)[\\w/-]+$' }, isDashboardPath);
+
+const numbers = (count: number) => (v: unknown) => Array.isArray(v) && v.length === count && v.every((n) => typeof n === 'number' && Number.isFinite(n));
+const tuple = <T>(expected: string, count: number) =>
+  rule<T>(expected, { type: 'array', items: { type: 'number' }, minItems: count, maxItems: count }, numbers(count));
+export type Point = readonly [number, number];
+export const point = tuple<Point>('a place [x, y]', 2);
+export const line = tuple<readonly [number, number, number, number]>('a line [x1, y1, x2, y2]', 4);
+export const box = tuple<readonly [number, number, number, number]>('a box [x, y, width, height]', 4);
+export const matrix = tuple<readonly [number, number, number, number, number, number]>('six numbers [a, b, c, d, e, f]', 6);
+
+/** An entity ID, of one of the given domains if any are given. */
+export function entity(...domains: string[]): Rule<string> {
+  const example = `${domains[0] ?? 'sensor'}.kitchen`;
+  const pattern = `^(?:${domains.length ? domains.join('|') : '[a-z_]+'})\\.[a-z0-9_]+$`;
+  const expected = domains.length > 1 ? `an entity ID that starts with ${domains.map((d) => d + '.').join(' or ')}` : `an entity ID like ${example}`;
+  return rule(expected, { type: 'string', pattern }, (v) => typeof v === 'string' && new RegExp(pattern).test(v));
+}
+
+export function oneOf<T extends string | number>(...values: T[]): Rule<T> {
+  return rule(values.length > 1 ? `one of ${values.map(shown).join(', ')}` : shown(values[0]), { enum: values }, (v) => values.includes(v as T));
+}
+
+export function list<T>(item: Rule<T>, least = 0): Rule<T[]> {
+  return {
+    schema: { type: 'array', items: item.schema, ...(least && { minItems: least }) },
+    check(value, path, problems) {
+      if (!Array.isArray(value) || value.length < least) problems.push({ path, message: `expected a list${least ? ` of at least ${least}` : ''}, got ${shown(value)}` });
+      else value.forEach((v, i) => item.check(v, `${path}[${i}]`, problems));
+    },
+  };
+}
+
+/** Named entries, such as the rooms by their ID. */
+export function byName<T>(item: Rule<T>, key: Rule<string> = id): Rule<Record<string, T>> {
+  return {
+    schema: { type: 'object', additionalProperties: item.schema, ...(key.schema.pattern ? { propertyNames: { pattern: key.schema.pattern } } : {}) },
+    check(value, path, problems) {
+      if (!isRecord(value)) return void problems.push({ path, message: `expected named entries, got ${shown(value)}` });
+      for (const [name, v] of Object.entries(value)) {
+        key.check(name, `the name of ${path}.${name}`, problems);
+        item.check(v, `${path}.${name}`, problems);
+      }
+    },
+  };
+}
+
+/** Fixed fields. A field that isn't known is a mistake, so a wrong name never goes unnoticed. */
+export function object<F extends Fields>(fields: F): Rule<Shape<F>> {
+  const names = Object.keys(fields);
+  return {
+    get schema() {
+      return {
+        type: 'object', additionalProperties: false,
+        properties: Object.fromEntries(names.map((name) => [name, { ...fields[name]!.schema, ...(fields[name]!.about && { description: fields[name]!.about }) }])),
+        required: names.filter((name) => !fields[name]!.optional),
+      };
+    },
+    check(value, path, problems) {
+      if (!isRecord(value)) return void problems.push({ path, message: `expected ${names.slice(0, 3).join(', ')}…, got ${shown(value)}` });
+      const at = (name: string) => (path ? `${path}.${name}` : name);
+      for (const name of Object.keys(value)) {
+        if (!Object.prototype.hasOwnProperty.call(fields, name)) problems.push({ path: at(name), message: `is not a setting. Known here: ${names.join(', ')}` });
+      }
+      for (const [name, field] of Object.entries(fields)) {
+        if (value[name] !== undefined) field.check(value[name], at(name), problems);
+        else if (!field.optional) problems.push({ path: at(name), message: 'is missing' });
+      }
+    },
+  };
+}
+
+/** One of several shapes, told apart by the value of `key`. */
+export function variants<V extends Record<string, Rule<object>>>(key: string, shapes: V): Rule<Of<V[keyof V]>> {
+  const kinds = Object.keys(shapes);
+  return {
+    get schema() {
+      return { oneOf: kinds.map((kind) => shapes[kind]!.schema) };
+    },
+    check(value, path, problems) {
+      const kind = isRecord(value) ? value[key] : undefined;
+      const shape = typeof kind === 'string' && kinds.includes(kind) ? shapes[kind] : undefined;
+      if (shape) shape.check(value, path, problems);
+      else problems.push({ path: `${path}.${key}`, message: `expected one of ${kinds.join(', ')}, got ${shown(kind)}` });
+    },
+  };
+}
+
+/** A field that may be left out. */
+export const maybe = <T>(field: Rule<T>): Optional<T> => Object.defineProperties({}, {
+  ...Object.getOwnPropertyDescriptors(field), optional: { value: true, enumerable: true },
+}) as Optional<T>;
+
+/** What a field is for, in the settings reference. */
+export const about = <R extends Rule<unknown>>(words: string, field: R): R => Object.defineProperties({}, {
+  ...Object.getOwnPropertyDescriptors(field), about: { value: words, enumerable: true },
+}) as R;

@@ -5,16 +5,13 @@
 //   3. compare with test/snapshots/<card>/<scenario>.txt.
 // The CSS goes to test/snapshots/<card>/styles.css.txt (the HTML snapshots only show its hash).
 //
-//   node test/run.mts                    test every card, side by side (run npm run test:behavior first to build the example)
+//   node test/run.mts                    test every card, side by side (run npm run build first)
 //   node test/run.mts vacuum-panel       only this card
 //   node test/run.mts --update           accept the current output as the new snapshots
-//   node test/run.mts --file vacuum-panel=/path/to/vacuum-panel.js
-//                                        test another copy of a card (e.g. the one in www/cards); its shared
-//                                        chunks come from the chunks/ folder beside it
+//   node test/run.mts --file /path/to/home-cards.js
+//                                        test another build (e.g. the one in www/cards)
 //
 // A fixture (test/fixtures/<card>.mts) exports { tag, scenarios } and may add:
-//   files      the built files to load, in order, when the card needs more than dist/<card>.js
-//              (e.g. ['overview-panel', 'floorplan-panel']); --file works for each of them
 //   controls   which elements to use (default '[data-a]'): buttons are clicked, lists get another
 //              option picked, sliders are moved, thermostat rings (class "hit") are dragged
 //   actions    more uses after those: { sel, how: 'hold' | 'slide' | 'click', wait } (see harness.html)
@@ -24,7 +21,7 @@
 //   time       a fixed clock for every scenario (ISO time); a scenario's own `time` wins
 //   timezone   the browser's time zone, e.g. 'Atlantic/Reykjavik'
 // and each scenario { name, about, states } may add: tag (for files with several cards), config,
-// time, hass (extra parts of the fake hass object: entities, devices, areas, config, ws answers,
+// home (changes the example's settings), time, hass (extra parts of the fake hass object: entities, devices, areas, config, ws answers,
 // subscribe messages), viewport ('wide', 'tablet', 'phone' or 'panel' for the HTML and the uses),
 // controls and actions (instead of the fixture's), and prep (steps after mounting, before the
 // snapshot and before each use: { click: selector }, { hold: selector }, { wait: ms }).
@@ -44,7 +41,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { checkScenarios, minimumScenarios } from './coverage.mts';
-import { behaviors } from './behavior.mts';
+import { behaviors } from './behavior/index.mts';
+import { readSettings } from '../config/load.mts';
+import type { Settings } from '../config/load.mts';
 import { buildHarness } from './harness-bundle.mts';
 import type { Fixture, Scenario } from './fixture-types.mts';
 import type { ClickOptions } from './harness.ts';
@@ -58,15 +57,20 @@ const args = process.argv.slice(2);
 const update = args.includes('--update');
 const behaviorOnly = args.includes('--behavior');
 if (behaviorOnly && update) throw new Error('Choose --behavior or --update');
-const files: Record<string, string> = {};
-args.forEach((a, i) => {
-  if (a === '--file') {
-    const [card, path] = (args[i + 1] ?? '').split('=');
-    if (!card || !path) throw new Error('Expected --file card=path');
-    files[card] = path;
-  }
-});
+const other = args[args.indexOf('--file') + 1];
+const built = args.includes('--file') && other ? other : join(HERE, '..', 'dist', 'home-cards.js');
+if (!existsSync(built)) throw new Error(`${built} not found: run npm run build first`);
+const cardJs = readFileSync(built);
 const named = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--file');
+
+/** The example home, with what is different in the scenario. */
+const example = readSettings('example') as Settings;
+function settingsOf({ home }: Scenario) {
+  if (home === null) return undefined;
+  const settings = structuredClone(example);
+  home?.(settings);
+  return settings;
+}
 
 const VIEWPORTS = { wide: [1400, 900], tablet: [1024, 768], phone: [390, 844], panel: [667, 375] } as const;
 
@@ -129,13 +133,6 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
     mkdirSync(snapDir, { recursive: true });
     checkScenarios(card, fixture.scenarios.map((sc) => sc.name), readdirSync(snapDir));
   }
-  const names = fixture.files || [card];
-  const cardFiles = Object.fromEntries(names.map((n) => [n, files[n] || join(HERE, 'out', 'example', `${n}.js`)]));
-  Object.values(cardFiles).forEach((f) => {
-    if (!existsSync(f)) throw new Error(`${f} not found: run npm run build first`);
-  });
-  // One file is served as /card.js; several are loaded in order by a /card.js that imports each.
-  const cardJs = () => (fixture.files ? names.map((n) => `import '/files/${n}.js';`).join('\n') : readFileSync(cardFiles[card]!));
   const problems: string[] = [];
   const openPage = async () => {
     const page = await browser.newPage({
@@ -149,13 +146,7 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
       const path = new URL(route.request().url()).pathname;
       if (path === '/harness.html') return route.fulfill({ contentType: 'text/html', body: readFileSync(join(HERE, 'harness.html')) });
       if (path === '/harness.js') return route.fulfill({ contentType: 'text/javascript', body: harness });
-      if (path === '/card.js') return route.fulfill({ contentType: 'text/javascript', body: cardJs() });
-      // the shared chunks the card files import (./chunks/<name>.js), from the folder beside the card file
-      const chunk = path.match(/\/chunks\/([\w-]+\.js)$/);
-      if (chunk) return route.fulfill({ contentType: 'text/javascript', body: readFileSync(join(dirname(cardFiles[card] || Object.values(cardFiles)[0]!), 'chunks', chunk[1]!)) });
-      const file = path.match(/^\/files\/(.+)\.js$/);
-      const entry = file?.[1] && cardFiles[file[1]];
-      if (entry) return route.fulfill({ contentType: 'text/javascript', body: readFileSync(entry) });
+      if (path === '/card.js') return route.fulfill({ contentType: 'text/javascript', body: cardJs });
       if (path.startsWith('/api/image_proxy/')) return route.fulfill({ contentType: 'image/svg+xml', body: MAP_SVG });
       if (path.startsWith('/api/media_player_proxy/')) return route.fulfill({ contentType: 'image/svg+xml', body: ART_SVG });
       return route.fulfill({ status: 404, body: '' });
@@ -175,7 +166,7 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
     await page.setViewportSize({ width, height });
     const time = sc.time || fixture.time;
     if (time) await page.clock.setFixedTime(new Date(time));
-    const args: Parameters<Window['mount']> = [tag, config, sc.states, sc.hass || {}, sc.prep || []];
+    const args: Parameters<Window['mount']> = [tag, config, sc.states, { ...sc.hass, settings: settingsOf(sc) }, sc.prep || []];
     return args;
   }
   const mount = async (page: Page, sc: Scenario) => page.evaluate((args) => window.mount(...args), await prepare(page, sc));
@@ -300,7 +291,7 @@ for (const name of Object.keys(behaviors)) {
 const browser = await chromium.launch();
 // The cards run side by side, each in its own page; each card's lines are printed together, in order.
 const runs = cards.map(async (card) => {
-  const lines = [`${card}${files[card] ? ` (${files[card]})` : ''}`];
+  const lines = [card];
   const n = await testCard(browser, card, (line) => lines.push(line));
   lines.push(n ? `  ${n} problem(s)` : update ? '  snapshots written' : '  ok');
   return { n, lines };

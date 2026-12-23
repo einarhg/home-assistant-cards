@@ -2,15 +2,16 @@
 // over hills and the house, a greeting, the outside temperature, and status chips.
 // Tapping a chip locks the door, marks the laundry emptied, or opens details.
 
-import { SUN } from '../../home/entities.ts';
-import { outsideReading } from '../../features/weather/outside.ts';
 import { attrOf, canLock, isMissing, openMoreInfo, stateObj, stateOf } from '../../core/ha.ts';
-import { LOCK, OUTSIDE_TEMP, PERSON, WEATHER } from '../../home/house.ts';
 import { clamp } from '../../core/num.ts';
-import { skyPhase } from '../../ui/sky.ts';
 import { cap, esc } from '../../core/text.ts';
-import { weatherName } from '../../features/weather/weather.ts';
-import { LAUNDRY_WAITING, WASHER, opCode, secondsLeft, timeLeft } from '../../devices/appliance/washer.ts';
+import { greeting, hourNow } from '../../core/time.ts';
+import { isWaiting, noteOf, readAppliance } from '../../devices/appliance/index.ts';
+import { whereabouts } from '../../devices/person.ts';
+import { weatherName } from '../../devices/weather.ts';
+import { devicesOf } from '../../home/home.ts';
+import { outsideReading } from '../../home/rooms.ts';
+import { skyPhase } from '../../ui/sky.ts';
 import { FancyCard, fancyCss } from './base.ts';
 
 /** Sky colours for each phase of the day: gradient a→b, near and far hills m1 m2, cloud colour and opacity. */
@@ -24,9 +25,6 @@ const SKY = {
 /** Number of clouds for each weather. */
 const CLOUDS: Record<string, number | undefined> = { partlycloudy: 2, cloudy: 4, fog: 3, rainy: 5, pouring: 6, snowy: 5, 'snowy-rainy': 5, hail: 5, lightning: 6, 'lightning-rainy': 6, windy: 2, 'windy-variant': 3, exceptional: 3 };
 
-/** Washer states that had a chip of their own in the first version of the banner (see chips()). */
-const OLD_WASHER_STATES = ['run', 'pause', 'finished', 'delayedstart', 'actionrequired', 'error', 'ready'];
-
 /** A fixed "random" number from 0 to 1 for each n, so the stars and clouds stay put between redraws. */
 const rand = (n: number) => {
   let e = (n + 1831565813) | 0;
@@ -35,35 +33,25 @@ const rand = (n: number) => {
   return ((e ^ (e >>> 14)) >>> 0) / 4294967296;
 };
 
-const chip = (icon: string, text: string, cls: string, tap?: string) =>
-  `<div class="chip ${cls || ''}"${tap ? ` data-tap="${tap}"` : ''}><ha-icon icon="${esc(icon)}"></ha-icon><span>${esc(text)}</span></div>`;
+const chip = (icon: string, text: string, cls: string, act?: string, id = '') =>
+  `<div class="chip ${cls || ''}"${act ? ` data-act="${act}" data-id="${esc(id)}"` : ''}><ha-icon icon="${esc(icon)}"></ha-icon><span>${esc(text)}</span></div>`;
 
 const cloud = (x: number, y: number, scale: number, opacity: number, secs: number, delay: number, fill: string) => `<g style="animation:drift ${secs}s linear infinite;animation-delay:-${delay}s;transform-box:view-box"><g transform="translate(${x} ${y}) scale(${scale})" opacity="${opacity}" fill="${fill}">
         <ellipse cx="0" cy="0" rx="46" ry="16"/><ellipse cx="-22" cy="-10" rx="24" ry="17"/><ellipse cx="10" cy="-16" rx="28" ry="20"/><ellipse cx="34" cy="-6" rx="20" ry="13"/></g></g>`;
 
 type Phase = keyof typeof SKY;
-class HeroCard extends FancyCard<typeof HeroCard.defaults & { laundry?: string; washer_remaining?: string }> {
-  freshnessTimer: ReturnType<typeof setInterval> | undefined;
-  _lights: number | undefined;
-  protected override get defaults() { return HeroCard.defaults; }
-  static defaults = {
-    person: PERSON,
-    weather: WEATHER,
-    outside_temp: OUTSIDE_TEMP,
-    sun: SUN,
-    lock: LOCK,
-    washer: WASHER.op,
-    // also optional: laundry (the "laundry waiting" flag) and washer_remaining (the time-left sensor)
-  };
+class HeroCard extends FancyCard {
+  private timer: ReturnType<typeof setInterval> | undefined;
+  private lights = 0;
 
-  connectedCallback() {
-    this.freshnessTimer = setInterval(() => {
-      if (this.hass && this.config) this.update(this.hass);
+  override start() {
+    this.timer = setInterval(() => {
+      if (this.hass) this.update(this.hass);
     }, 60000);
   }
 
-  disconnectedCallback() {
-    clearInterval(this.freshnessTimer);
+  override stop() {
+    clearInterval(this.timer);
   }
 
   getGridOptions() {
@@ -71,46 +59,33 @@ class HeroCard extends FancyCard<typeof HeroCard.defaults & { laundry?: string; 
   }
 
   override signature(hass: typeof this._hass) {
-    const c = this.config;
+    const { home } = this;
     let lights = 0; // single lights on (light groups have a list of members)
     for (const id in hass?.states)
-      if (id.indexOf('light.') === 0) {
+      if (id.startsWith('light.')) {
         const s = hass?.states?.[id];
-        if (s?.state === 'on' && !(s.attributes && s.attributes.entity_id)) lights++;
+        if (s?.state === 'on' && !s.attributes?.entity_id) lights++;
       }
-    this._lights = lights;
-    const elevation = attrOf(hass, c.sun, 'elevation');
-    const left = secondsLeft(hass, c.washer_remaining || WASHER.remaining);
-    return [
-      lights,
-      new Date().getHours(),
-      stateOf(hass, c.person),
-      stateOf(hass, c.weather),
-      JSON.stringify(outsideReading(hass, c)),
-      stateOf(hass, c.lock),
-      stateOf(hass, c.washer),
-      stateOf(hass, c.sun),
-      elevation == null ? '' : Math.round(2 * parseFloat(String(elevation))),
-      stateOf(hass, c.laundry || LAUNDRY_WAITING),
-      left == null ? '' : Math.round(left / 60),
-    ].join('|');
+    this.lights = lights;
+    const elevation = attrOf(hass, home.sun, 'elevation');
+    return JSON.stringify([
+      lights, hourNow(home.timeZone), stateOf(hass, home.weather), outsideReading(hass, home), stateOf(hass, home.sun),
+      elevation == null ? '' : Math.round(2 * parseFloat(String(elevation))), this.chips(),
+    ]);
   }
 
   override render() {
-    const hass = this._hass;
-    const c = this.config;
-    const sun = stateObj(hass, c.sun);
+    const { _hass: hass, home, lights } = this;
+    const sun = stateObj(hass, home.sun);
     const elevation = sun && sun.attributes && sun.attributes.elevation != null ? parseFloat(String(sun.attributes.elevation)) : -30;
     const azimuth = sun && sun.attributes && sun.attributes.azimuth != null ? parseFloat(String(sun.attributes.azimuth)) : 180;
-    const weather = stateOf(hass, c.weather) || '';
-    const { temp: outside, fallback } = outsideReading(hass, c);
+    const weather = stateOf(hass, home.weather) || '';
+    const { temp: outside, fallback } = outsideReading(hass, home);
     const phase = skyPhase(elevation);
     const sky = SKY[phase];
-    const hour = new Date().getHours();
-    const greeting = hour < 5 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
-    const firstName = String(attrOf(hass, c.person, 'friendly_name') || '').split(' ')[0];
-    const lights = this._lights || 0;
-    const date = new Date().toLocaleDateString(hass?.locale?.language || undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+    const people = devicesOf(home, 'person');
+    const firstName = people.length === 1 ? String(attrOf(hass, people[0]!.entity, 'friendly_name') || '').split(' ')[0] : '';
+    const date = new Date().toLocaleDateString(hass?.locale?.language || undefined, { weekday: 'long', day: 'numeric', month: 'long', timeZone: home.timeZone });
 
     this.shadowRoot.innerHTML = `<style>${fancyCss}
         .card{min-height:268px;background:#0b1220;box-shadow:0 8px 28px rgba(0,0,0,.28)}
@@ -148,85 +123,45 @@ class HeroCard extends FancyCard<typeof HeroCard.defaults & { laundry?: string; 
         </svg>
         <div class="ov">
           <div class="top">
-            <div><div class="greet">${greeting},</div><div class="name">${esc(firstName || 'friend')}</div><div class="date">${esc(date)}</div></div>
+            <div><div class="greet">${greeting(hourNow(home.timeZone))}${firstName ? ',' : ''}</div><div class="name">${esc(firstName || 'Welcome home')}</div><div class="date">${esc(date)}</div></div>
             <div class="temp"><div class="big">${outside == null ? '–' : Math.round(outside)}°</div><div class="wx">${esc(weatherName(weather))} ${fallback ? 'forecast' : 'outside'}</div></div>
           </div>
-          <div class="chips">${this.chips(lights)}</div>
+          <div class="chips">${this.chips()}</div>
         </div>
-      </div></ha-card><style>.chip[data-tap]{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .12s,background .2s}.chip[data-tap]:active{transform:scale(.95)}.chip.arm{background:rgba(255,80,80,.38);border-color:rgba(255,140,140,.7)}</style>`;
-
-    this.shadowRoot.querySelectorAll('[data-tap]').forEach((el) =>
-      el.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        this.onTap(el.getAttribute('data-tap'));
-      }),
-    );
+      </div></ha-card><style>.chip[data-act]{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .12s,background .2s}.chip[data-act]:active{transform:scale(.95)}.chip.arm{background:rgba(255,80,80,.38);border-color:rgba(255,140,140,.7)}</style>`;
   }
 
-  /** Lights on; the door (tap to lock, or for the lock's own dialog); the washer or waiting laundry; who is home. */
-  chips(lights: number) {
-    const hass = this._hass;
-    const c = this.config;
+  /** Lights on; locks (tap to lock, or for the lock's own dialog); appliances; who is home. */
+  private chips() {
+    const { _hass: hass, home, lights } = this;
     const out = [chip('mdi:lightbulb-on', lights + (lights === 1 ? ' light on' : ' lights on'), '')];
-
-    const lock = stateOf(hass, c.lock);
-    if (c.lock && isMissing(lock)) out.push(chip('mdi:lock-alert', 'Lock offline', 'warn', 'info-lock'));
-    else if (c.lock)
-      out.push(
-        lock === 'unlocked'
-          ? chip('mdi:lock-open-variant', 'Door unlocked · tap to lock', 'warn', 'lock')
-          : lock === 'locked'
-            ? chip('mdi:lock', 'Door locked', '', 'info-lock')
-            : lock === 'locking'
-              ? chip('mdi:lock-clock', 'Locking…', '', '')
-              : lock === 'unlocking'
-                ? chip('mdi:lock-clock', 'Unlocking…', '', '')
-                : lock === 'jammed'
-                  ? chip('mdi:lock-alert', 'Lock jammed', 'warn', 'info-lock')
-                  : lock === 'open'
-                    ? chip('mdi:door-open', 'Door open', 'warn', 'info-lock')
-                    : chip('mdi:lock', cap(lock), '', 'info-lock'),
-      );
-
-    const op = opCode(hass, c.washer);
-    const waiting = stateOf(hass, c.laundry || LAUNDRY_WAITING) === 'on';
-    const left = timeLeft(secondsLeft(hass, c.washer_remaining || WASHER.remaining));
-    const washer =
-      op === 'run'
-        ? chip('mdi:washing-machine', left ? `Washing · ${left} left` : 'Washing', 'live', 'washer')
-        : op === 'pause'
-          ? chip('mdi:pause-circle', 'Washer paused', '', 'washer')
-          : op === 'error'
-            ? chip('mdi:alert', 'Washer error', 'warn', 'washer')
-            : op === 'actionrequired'
-              ? chip('mdi:hand-back-right', 'Washer needs you', 'warn', 'washer')
-              : waiting
-                ? chip('mdi:basket-unfill', 'Laundry waiting · tap when emptied', 'warn', 'emptied')
-                : op === 'finished'
-                  ? chip('mdi:check-circle', 'Wash done', 'good', 'washer')
-                  : op === 'delayedstart'
-                    ? chip('mdi:timer-sand', 'Wash scheduled', '', 'washer')
-                    : '';
-
-    const person = stateOf(hass, c.person);
-    const personChip = isMissing(person) ? '' : chip('mdi:account', person === 'home' ? 'Home' : person === 'not_home' ? 'Away' : cap(person), '');
-
-    // The washer chip sits before the person chip, except when the washer is idle or off: then
-    // "Laundry waiting" comes last (that is where the banner has always put it).
-    const before = OLD_WASHER_STATES.includes(op);
-    if (!c.washer) return out.join('') + personChip;
-    return out.join('') + (before ? washer : '') + personChip + (before ? '' : washer);
+    const locks = devicesOf(home, 'lock');
+    for (const { entity, name } of locks) {
+      const lock = stateOf(hass, entity);
+      const [door, device] = locks.length > 1 ? [name, name] : ['Door', 'Lock'];
+      out.push(isMissing(lock) ? chip('mdi:lock-alert', `${device} offline`, 'warn', 'info', entity)
+        : lock === 'unlocked' ? chip('mdi:lock-open-variant', `${door} unlocked · tap to lock`, 'warn', 'lock', entity)
+          : lock === 'locked' ? chip('mdi:lock', `${door} locked`, '', 'info', entity)
+            : lock === 'locking' || lock === 'unlocking' ? chip('mdi:lock-clock', `${cap(lock)}…`, '')
+              : lock === 'jammed' ? chip('mdi:lock-alert', `${device} jammed`, 'warn', 'info', entity)
+                : lock === 'open' ? chip('mdi:door-open', `${door} open`, 'warn', 'info', entity) : chip('mdi:lock', cap(lock), '', 'info', entity));
+    }
+    for (const appliance of devicesOf(home, 'appliance')) {
+      const note = noteOf(appliance, readAppliance(hass, appliance), isWaiting(hass, appliance));
+      if (note && !note.quiet) out.push(note.act === 'emptied' ? chip(note.icon, `${note.text} · tap when emptied`, note.tone, 'emptied', appliance.id) : chip(note.icon, note.text, note.tone, 'info', appliance.entity));
+    }
+    const people = devicesOf(home, 'person');
+    for (const { entity, name } of people) {
+      const where = whereabouts(hass, entity);
+      if (where) out.push(chip('mdi:account', people.length > 1 ? `${name} · ${where.toLowerCase()}` : where, ''));
+    }
+    return out.join('');
   }
 
-  onTap(what: string | null) {
-    const c = this.config;
-    const hass = this._hass;
-    if (!hass) return;
-    if (what === 'lock') {
-      if (c.lock && canLock(stateOf(hass, c.lock))) this.call('lock', 'lock', { entity_id: c.lock });
-    } else if (what === 'info-lock' && c.lock) openMoreInfo(this, c.lock);
-    else if (what === 'emptied') this.call('input_boolean', 'turn_off', { entity_id: c.laundry || LAUNDRY_WAITING });
-    else if (what === 'washer' && c.washer) openMoreInfo(this, c.washer);
+  override onAction({ act, id = '' }: DOMStringMap) {
+    if (act === 'lock' && canLock(stateOf(this._hass, id))) void this.call('lock', 'lock', { entity_id: id });
+    else if (act === 'info') openMoreInfo(this, id);
+    else if (act === 'emptied') void this.call('input_boolean', 'turn_off', { entity_id: devicesOf(this.home, 'appliance').find((a) => a.id === id)?.waiting });
   }
 }
 

@@ -1,9 +1,10 @@
 // Selected room controls replace the rail on wide screens and slide up on phones.
 
-import { ThermostatTargets } from '../../ui/dial.ts';
+import { ThermostatTargets } from '../../devices/climate/thermostat.ts';
 import { canLock, openMoreInfo, stateOf } from '../../core/ha.ts';
 import { dragBrightness } from '../../devices/light/brightness.ts';
 import { sheetBodyHtml, sheetHeadHtml } from './sheet.ts';
+import { devicesOf } from '../../home/home.ts';
 import type { HomeMap } from './card.ts';
 
 export class SheetPart {
@@ -13,7 +14,7 @@ export class SheetPart {
   releaseTimer: ReturnType<typeof setTimeout> | undefined;
   /** The HTML last put in the head and the body. */
   private last = new WeakMap<HTMLElement, string>();
-  private previousRoom: number | null = null;
+  private previousRoom: string | undefined;
 
   constructor(card: HomeMap) {
     this.card = card;
@@ -27,27 +28,22 @@ export class SheetPart {
     const sr = card.shadowRoot;
     const sheet = sr.getElementById('sheet');
     if (!sheet) return;
-    const index = card.room;
-    const changed = this.previousRoom !== index;
-    this.previousRoom = index;
-    sheet.classList.toggle('open', index != null);
-    sheet.inert = index == null;
-    if (index == null) {
+    const { room } = card;
+    const changed = this.previousRoom !== room?.id;
+    this.previousRoom = room?.id;
+    sheet.classList.toggle('open', !!room);
+    sheet.inert = !room;
+    if (!room) {
       const old = sr.getElementById('sh-body');
       if (old) { this.last.delete(old); old.replaceChildren(); }
       return;
     }
-    const room = card.config.rooms[index];
-    if (!room) return;
-    const washer = card.model.washerText();
+    const index = card.floor.rooms.indexOf(room);
     const heading = sr.getElementById('sh-head');
-    if (heading) this.put(heading, sheetHeadHtml(room, index, { lights: card.side.roomLights(index), temp: card.model.roomTemp(room), washer, occupied: card.model.occupancy(room) === 'occupied' }));
-    const body = sheetBodyHtml(card.hass, card.config, room, index, {
-      fixtureState: (f) => card.model.fixtureState(f),
-      heating: card.model.heating(room),
+    if (heading) this.put(heading, sheetHeadHtml(card.model, room, index, card.side.roomLights(index)));
+    const body = sheetBodyHtml(card.model, room, index, {
       target: room.climate ? this.targets.get(room.climate) : null,
-      vacuumPoint: card.robot.point,
-      washer,
+      at: (vacuum) => card.roomOf(vacuum)?.id,
     });
     const bodyEl = sr.getElementById('sh-body');
     if (!bodyEl) return;
@@ -71,29 +67,24 @@ export class SheetPart {
   action(el: HTMLElement | SVGElement) {
     const card = this.card;
     const act = el.getAttribute('data-act');
-    const c = card.config;
-    const room = card.room != null ? c.rooms[card.room] : null;
-    if (act === 'cleanroom') {
-      const id = el.getAttribute('data-id');
-      const name = el.getAttribute('data-n');
-      if (id && name) card.report(card.vacuumControl.run('go', { room: id }), `Vacuum heading to ${name.toLowerCase()}`);
+    const { room } = card;
+    const { e: entity = '', id: zone } = el.dataset;
+    const vacuum = devicesOf(card.home, 'vacuum').find(({ id }) => id === el.dataset.robot);
+    if (act === 'cleanroom' && vacuum && zone && room) {
+      void card.report(card.vacuumControl.run(vacuum, { do: 'rooms', zones: [zone] }), `Vacuum heading to ${room.name.toLowerCase()}`);
       return;
     }
-    if (act === 'vacreturn') {
-      card.report(card.vacuumControl.run('home'), 'Vacuum going home');
+    if (act === 'vacreturn' && vacuum) {
+      void card.report(card.vacuumControl.run(vacuum, { do: 'home' }), 'Vacuum going home');
       return;
     }
-    if (act === 'close') {
-      card.showRoom(null);
-      return;
-    }
-    if (act === 'roompower' && card.room != null) {
-      card.side.toggleRoom(card.room);
+    if (act === 'roompower' && room) {
+      card.side.toggleRoom(room);
       return;
     }
     if (act === 'tg') {
-      const x = card.model.fixtureByKey(el.getAttribute('data-k'));
-      if (x) card.toggleFixture(x.f);
+      const x = card.model.lampByKey(el.getAttribute('data-k'));
+      if (x) card.toggleLamp(x.lamp);
       return;
     }
     if (act === 'scene') {
@@ -105,8 +96,8 @@ export class SheetPart {
       return;
     }
     if (act === 'mode' && room && room.climate) card.call('climate', 'set_hvac_mode', { entity_id: room.climate, hvac_mode: el.getAttribute('data-m') });
-    else if (act === 'lock' && c.lock && el.dataset.e === c.lock && canLock(stateOf(card.hass, c.lock))) {
-      card.call('lock', 'lock', { entity_id: c.lock });
+    else if (act === 'lock' && canLock(stateOf(card.hass, entity))) {
+      card.call('lock', 'lock', { entity_id: entity });
     } else if (act === 'svc') {
       const [domain, service] = el.getAttribute('data-s')?.split('.') ?? [];
       if (domain && service) card.call(domain, service, { entity_id: el.getAttribute('data-e') });
@@ -116,11 +107,11 @@ export class SheetPart {
   /** Press or drag along a light's level bar; sets the light when let go (under 2 % = off). */
   dragBar(ev: PointerEvent, bar: HTMLElement) {
     const card = this.card;
-    const x = card.model.fixtureByKey(bar.getAttribute('data-bar'));
+    const x = card.model.lampByKey(bar.getAttribute('data-bar'));
     if (!x) return;
     clearTimeout(this.releaseTimer);
     this.dragging = true;
-    dragBrightness(bar, ev, card, card.model.lightTarget(x.f), {
+    dragBrightness(bar, ev, card, card.model.lampTarget(x.lamp), {
       finish: (pct) => {
         const body = card.shadowRoot.getElementById('sh-body');
         if (body) this.last.delete(body);

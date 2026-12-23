@@ -15,3 +15,8 @@ export function clock(timeZone: string | undefined, hass?: { locale?: { language
     return { time: now.toTimeString().slice(0, 5), date: now.toDateString(), hour: now.getHours() };
   }
 }
+
+/** The hour now (0–23) in the home's time zone. */
+export const hourNow = (timeZone: string | undefined) => clock(timeZone).hour;
+
+export const greeting = (hour: number) => (hour < 5 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening');

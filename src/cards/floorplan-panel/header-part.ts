@@ -3,8 +3,12 @@
 
 import { areaName, stateOf } from '../../core/ha.ts';
 import { esc } from '../../core/text.ts';
-import type { Alert } from './summary.ts';
-import { alerts, houseHour, summaryLine } from './summary.ts';
+import { hourNow } from '../../core/time.ts';
+import '../../features/health/health-card.ts';
+import { summaryLine } from '../../features/warnings/summary.ts';
+import { warnings } from '../../features/warnings/warnings.ts';
+import type { Warning } from '../../features/warnings/warnings.ts';
+import { roomReadings } from '../../home/rooms.ts';
 import type { HomeMap } from './card.ts';
 
 export class HeaderPart {
@@ -25,8 +29,8 @@ export class HeaderPart {
     dialog.className = 'warnings';
     dialog.setAttribute('aria-labelledby', 'warning-title');
     dialog.innerHTML = '<header><span id="warning-title">Warnings</span><button class="x" aria-label="Close warnings"><ha-icon icon="mdi:close"></ha-icon></button></header><div class="warning-list"></div>';
-    const path = this.card.config.health_path;
-    if (path && customElements.get('home-health-card')) {
+    const path = this.card.home.pages.health;
+    if (path) {
       const health = document.createElement('home-health-card');
       health.setAttribute('embedded', '');
       health.setConfig({path});
@@ -39,11 +43,11 @@ export class HeaderPart {
     });
     dialog.addEventListener('close', () => dialog.remove(), { once: true });
     root.append(dialog);
-    if (this.drawWarnings(dialog, alerts(this.card.hass, this.card.config))) dialog.showModal();
+    if (this.drawWarnings(dialog, warnings(this.card.hass, this.card.home))) dialog.showModal();
     else dialog.remove();
   }
 
-  private drawWarnings(dialog: HTMLDialogElement, items: Alert[]) {
+  private drawWarnings(dialog: HTMLDialogElement, items: Warning[]) {
     if (!items.length && !dialog.querySelector('home-health-card')) {
       dialog.close();
       return false;
@@ -52,10 +56,10 @@ export class HeaderPart {
     if (!list) return false;
     const title = dialog.querySelector('#warning-title');
     if (title) title.textContent = items.length ? 'Warnings' : 'System status';
-    const html = items.map(({ sev, t, room, wash, more }) => {
-      const target = room != null ? `data-warningroom="${room}"` : wash ? 'data-warningwash=""' : `data-more="${esc(more)}"`;
-      const icon = sev === 3 ? 'alert-octagon' : wash ? 'basket-unfill' : 'alert-outline';
-      return `<button class="li ${sev === 3 ? 'bad' : 'warn'}" ${target}><ha-icon icon="mdi:${icon}"></ha-icon><span>${esc(t)}</span><ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
+    const html = items.map(({ level, text, room, appliance, entity }) => {
+      const target = room ? `data-warningroom="${esc(room)}"` : appliance ? `data-wash="${esc(appliance)}"` : `data-more="${esc(entity)}"`;
+      const icon = level === 3 ? 'alert-octagon' : appliance ? 'basket-unfill' : 'alert-outline';
+      return `<button class="li ${level === 3 ? 'bad' : 'warn'}" ${target}><ha-icon icon="mdi:${icon}"></ha-icon><span>${esc(text)}</span><ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
     }).join('');
     if (this.warningMarkup.get(list) !== html) {
       list.innerHTML = html;
@@ -68,7 +72,7 @@ export class HeaderPart {
     const sr = this.card.shadowRoot;
     const el = sr.getElementById('time');
     if (!el) return;
-    const tz = this.card.config.time_zone;
+    const tz = this.card.home.timeZone;
     const now = new Date();
     try {
       el.textContent = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: tz });
@@ -82,29 +86,26 @@ export class HeaderPart {
   /** The summary line, the rotating second line and the warnings button. */
   draw() {
     const card = this.card;
-    const h = card.hass;
-    const c = card.config;
+    const { hass: h, home } = card;
     const sr = card.shadowRoot;
-    const al = alerts(h, c);
+    const al = warnings(h, home);
     const dialog = sr.querySelector<HTMLDialogElement>('dialog.warnings[open]');
     if (dialog) this.drawWarnings(dialog, al);
-    const fixtures = card.model.fixtures().filter(x => !x.f.hide_na || !card.model.fixtureState(x.f).na).map(x => card.model.fixtureState(x.f));
-    const lights = fixtures.filter(x => x.on).length;
-    const offline = fixtures.filter(x => x.na).length;
-    const bad = new Set(al.filter((x) => x.room != null).map((x) => x.room));
-    const temps: number[] = [];
-    c.rooms.forEach((r, ri) => {
-      if (r.outdoor || bad.has(ri)) return;
-      const t = card.model.roomTemp(r).t;
-      if (t != null) temps.push(t);
-    });
+    const lamps = home.floors.flatMap((floor) => floor.rooms.flatMap((room) => room.lamps))
+      .map((lamp) => ({ lamp, state: card.model.lampState(lamp) })).filter(({ lamp, state }) => !lamp.hideOffline || !state.na);
+    const lights = lamps.filter(({ state }) => state.on).length;
+    const offline = lamps.filter(({ state }) => state.na).length;
+    const bad = new Set(al.map(({ room }) => room));
+    const temps = home.rooms.filter((room) => !room.outdoor && !bad.has(room.id)).map((room) => roomReadings(h, room).temp).filter((t) => t != null);
     const player = card.music.player();
     let music = '';
     if (player && stateOf(h, player) === 'playing') {
       const area = areaName(h, player);
       music = area ? `Music in the ${area.toLowerCase()}` : 'Music playing';
     }
-    const line = summaryLine(h, c, { hour: houseHour(c.time_zone), alerts: al, lights, forecast: card.forecast(), vacuumPoint: card.robot.point });
+    const line = summaryLine(h, home, {
+      hour: hourNow(home.timeZone), warnings: al, lights, forecast: card.forecast(), roomOf: (vacuum) => card.roomOf(vacuum)?.name ?? card.robotRoom(vacuum),
+    });
     const indoor = temps.length ? `${(temps.reduce((p, q) => p + q, 0) / temps.length).toFixed(1)}°` : '';
     const avg = indoor && indoor + ' inside';
     const facts = [[avg, line.outside ? `${line.outside} outside` : ''].filter(Boolean).join(' · '), lights ? `${lights} light${lights === 1 ? '' : 's'} on` : offline ? offline + ' offline' : 'All lights off', music].filter(Boolean);
@@ -129,13 +130,13 @@ export class HeaderPart {
       }, 8000);
     const chip = sr.getElementById('alc');
     if (chip) {
-      chip.style.display = al.length || c.health_path ? '' : 'none';
-      if (c.health_path) {
+      chip.style.display = al.length || home.pages.health ? '' : 'none';
+      if (home.pages.health) {
         chip.classList.toggle('warn', !!al.length);
         chip.setAttribute('aria-label', 'Warnings and Home health');
         chip.querySelector('ha-icon')?.setAttribute('icon', al.length ? 'mdi:alert-outline' : 'mdi:heart-pulse');
       }
-      chip.classList.toggle('bad', !!al.length && al[0]!.sev >= 3);
+      chip.classList.toggle('bad', !!al.length && al[0]!.level >= 3);
       card.setText('al-n', al.length ? String(al.length) : '');
     }
   }

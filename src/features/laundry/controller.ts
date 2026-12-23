@@ -1,14 +1,14 @@
-import { ConfirmTap } from '../../ui/confirm-tap.ts';
-import { Pending } from '../../core/pending.ts';
-import { stateOf } from '../../core/ha.ts';
+// What an appliance's section does: its buttons, and choices that the machine only offers after a while.
+
 import type { HassStates, ServiceData } from '../../core/ha.ts';
-import { WASHER_ENTRY } from '../../devices/appliance/washer.ts';
-import type { LaundryConfig } from './config.ts';
-import { laundrySection, optionsOf } from './view.ts';
+import { Pending } from '../../core/pending.ts';
+import { moduleOf } from '../../devices/appliance/index.ts';
+import type { Appliance, ApplianceCommand } from '../../devices/appliance/index.ts';
+import { ConfirmTap } from '../../ui/confirm-tap.ts';
+import { laundrySection } from './view.ts';
 
 interface LaundryHost {
   shadowRoot: ShadowRoot;
-  config: LaundryConfig;
   hass?: HassStates | undefined;
   redraw(): void;
   toast(text: string): void;
@@ -16,152 +16,125 @@ interface LaundryHost {
   call(domain: string, service: string, data: ServiceData): PromiseLike<boolean>;
 }
 
-// One instance per host. The host owns placement, service calls and redraws.
+/** One per appliance and host. The host owns placement, service calls and redraws. */
 export class Laundry {
-  host: LaundryHost;
-  confirm: ConfirmTap;
-  options: Pending;
-  waitingPick: { id: string; v: string; until: number } | null | undefined;
-  loading: boolean | undefined;
-  _loadingTimer: ReturnType<typeof setTimeout> | undefined;
+  private host: LaundryHost;
+  private appliance: Appliance;
+  private confirm = new ConfirmTap(() => this.host.redraw());
+  private options = new Pending();
+  /** A value that the machine doesn't offer yet. */
+  private wanted: { id: string; value: string; until: number } | null = null;
+  private loading = false;
+  private timer: ReturnType<typeof setTimeout> | undefined;
 
-  constructor(host: LaundryHost) {
+  constructor(host: LaundryHost, appliance: Appliance) {
     this.host = host;
-    this.confirm = new ConfirmTap(() => this.refresh());
-    this.options = new Pending();
-    host.shadowRoot.addEventListener('change', (ev) => {
-      const el = ev.target;
-      if (!(el instanceof HTMLSelectElement) || !el.dataset.sel) return;
-      if (this.waitingPick && (el.dataset.sel === this.waitingPick.id || el.dataset.sel === host.config.washer.program)) {
-        this.options.drop(this.waitingPick.id);
-        this.waitingPick = null;
-      }
-      if (!this._pickNotOffered(ev, el)) this._onChange(el);
-      this.disarm();
-    });
+    this.appliance = appliance;
+    host.shadowRoot.addEventListener('change', this.onChange);
   }
 
-  reset() {
+  /** The host no longer shows this appliance. */
+  stop() {
+    this.host.shadowRoot.removeEventListener('change', this.onChange);
     this.confirm.clear();
-    this.waitingPick = null;
-    this.loading = false;
-    clearTimeout(this._loadingTimer);
-    this.options = new Pending();
+    clearTimeout(this.timer);
   }
 
-  refresh() {
-    this.host.redraw();
+  private send(command: ApplianceCommand) {
+    const call = moduleOf(this.appliance).call(this.host.hass, this.appliance, command);
+    return call ? this.host.call(...call) : Promise.resolve(false);
+  }
+
+  /** The program's own list comes first. */
+  private get programId() {
+    return moduleOf(this.appliance).choices(this.host.hass, this.appliance)[0]?.id;
   }
 
   render() {
-    const { hass, config: c } = this.host;
-    this._retryPick();
-    this.options.settle(hass);
-    return laundrySection(hass, c.washer, {
-      waiting: stateOf(hass, c.laundry) === 'on',
-      shown: (id) => this.options.value(hass, id),
-      pendingProgram: c.washer.program ? this.options.get(c.washer.program) : undefined,
+    const { host: { hass }, options, programId } = this;
+    this.retry();
+    options.settle(hass);
+    return laundrySection(hass, this.appliance, {
+      shown: (id) => options.value(hass, id),
+      program: programId && options.get(programId),
       loading: this.loading,
-      abortArmed: this.confirm.isArmed('abort'),
+      stopArmed: this.confirm.isArmed('stop'),
     });
   }
 
+  /** A tap on one of this appliance's buttons; anything else only disarms Stop. */
   action(d: DOMStringMap) {
-    const c = this.host.config;
-    if (d.a !== 'wabort') this.disarm();
+    if (d.a !== 'wstop' || d.w !== this.appliance.id) this.disarm();
+    if (d.w !== this.appliance.id) return;
     switch (d.a) {
       case 'emptied':
-        this.host.report(this.host.call('input_boolean', 'turn_off', { entity_id: c.laundry }), 'Marked as emptied');
+        void this.host.report(this.host.call('input_boolean', 'turn_off', { entity_id: this.appliance.waiting }), 'Marked as emptied');
         break;
-      case 'wpower':
-        this.host.call('switch', 'toggle', { entity_id: c.washer.power_switch });
-        break;
-      case 'wbtn':
-        this.host.call('button', 'press', { entity_id: d.e });
-        break;
-      case 'wabort': {
-        const confirmed = this.confirm.tap('abort');
-        this.refresh();
-        if (confirmed) this.host.call('button', 'press', { entity_id: c.washer.abort });
+      case 'wpower': void this.send({ do: 'power' }); break;
+      case 'wstart': void this.send({ do: 'start' }); break;
+      case 'wpause': void this.send({ do: 'pause' }); break;
+      case 'wstop': {
+        const confirmed = this.confirm.tap('stop');
+        this.host.redraw();
+        if (confirmed) void this.send({ do: 'stop' });
         break;
       }
+      default:
     }
   }
 
-  /** Another control was used: a first tap on Abort no longer counts. */
+  /** Another control was used: a first tap on Stop no longer counts. */
   disarm() {
     if (!this.confirm.armed) return;
     this.confirm.clear();
-    this.refresh();
+    this.host.redraw();
   }
 
-  /** A washer setting changed. */
-  _onChange(el: HTMLSelectElement) {
-    const c = this.host.config;
-    if (el.dataset && el.dataset.sel) {
-      try {
-        el.blur();
-      } catch (e) {
-        /* nothing focused */
-      }
-      this.options.set(el.dataset.sel, el.value);
-      this.options.track(this.host, el.dataset.sel, this.host.call('select', 'select_option', { entity_id: el.dataset.sel, option: el.value }));
-    }
-    // A new program: the washer loads its settings a moment later, so show "Updating…" meanwhile.
-    if (el.dataset && c && c.washer && el.dataset.sel === c.washer.program) {
-      clearTimeout(this._loadingTimer);
-      this.loading = true;
-      this._loadingTimer = setTimeout(() => {
-        this.loading = false;
-        this.refresh();
-      }, 3e3);
-      this.refresh();
-    }
-  }
-
-  /**
-   * The washer's temperature and spin lists freeze when its integration loads, so a value the new
-   * program allows may not be offered yet. Then the washer is reloaded first, and the value is set
-   * once it is offered (_retryPick), within 25 seconds.
-   */
-  _pickNotOffered(ev: Event, el: HTMLSelectElement) {
-    const c = this.host.config;
-    if (!(el && el.dataset && c && c.washer)) return;
+  private onChange = (ev: Event) => {
+    const el = ev.target;
+    if (!(el instanceof HTMLSelectElement) || !el.dataset.sel || el.dataset.w !== this.appliance.id) return;
     const id = el.dataset.sel;
-    if (!id || (id !== c.washer.temp && id !== c.washer.spin)) return;
-    if (optionsOf(this.host.hass, id).indexOf(el.value) > -1) return;
-    ev.stopPropagation();
-    try {
-      el.blur();
-    } catch (e) {
-      /* nothing focused */
+    el.blur();
+    if (this.wanted && (id === this.wanted.id || id === this.programId)) {
+      this.options.drop(this.wanted.id);
+      this.wanted = null;
     }
-    this.options.set(id, el.value, 25e3);
-    this.waitingPick = { id, v: el.value, until: Date.now() + 25e3 };
-    this.host.toast('Refreshing washer settings…');
-    const entry_id = c.washer.entry_id || WASHER_ENTRY;
-    if (entry_id) this.host.call('homeassistant', 'reload_config_entry', { entry_id });
-    this.refresh();
-    return true;
+    if (moduleOf(this.appliance).accepts(this.host.hass, this.appliance, id, el.value)) this.choose(id, el.value);
+    else {
+      // The machine's lists are out of date: refresh them, and choose once it offers the value (retry), within 25 s.
+      this.options.set(id, el.value, 25e3);
+      this.wanted = { id, value: el.value, until: Date.now() + 25e3 };
+      this.host.toast('Refreshing the machine’s settings…');
+      void this.send({ do: 'refresh' });
+      this.host.redraw();
+    }
+    this.disarm();
+  };
+
+  private choose(id: string, value: string) {
+    this.options.set(id, value);
+    void this.options.track(this.host, id, this.send({ do: 'choose', id, value }));
+    if (id !== this.programId) return;
+    // The machine loads a new program's settings a moment later, so say so meanwhile.
+    clearTimeout(this.timer);
+    this.loading = true;
+    this.timer = setTimeout(() => {
+      this.loading = false;
+      this.host.redraw();
+    }, 3e3);
+    this.host.redraw();
   }
 
-  /** Sets a value picked in _pickNotOffered once the washer offers it, or gives up after 25 seconds. */
-  _retryPick() {
-    const p = this.waitingPick;
-    const hass = this.host.hass;
-    if (!p || !hass) return;
-    if (Date.now() > p.until) {
-      this.waitingPick = null;
-      this.options.drop(p.id);
-      this.host.toast('The washer did not accept that setting');
-      return;
-    }
-    const s = hass.states?.[p.id];
-    if (s && s.state !== 'unavailable' && optionsOf(hass, p.id).indexOf(p.v) > -1) {
-      this.waitingPick = null;
-      this.options.set(p.id, p.v);
-      this.options.track(this.host, p.id, this.host.call('select', 'select_option', { entity_id: p.id, option: p.v }));
+  private retry() {
+    const { wanted, host: { hass } } = this;
+    if (!wanted || !hass) return;
+    if (Date.now() > wanted.until) {
+      this.wanted = null;
+      this.options.drop(wanted.id);
+      this.host.toast('The machine did not accept that setting');
+    } else if (moduleOf(this.appliance).accepts(hass, this.appliance, wanted.id, wanted.value)) {
+      this.wanted = null;
+      this.choose(wanted.id, wanted.value);
     }
   }
-
 }

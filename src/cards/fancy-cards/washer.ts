@@ -1,87 +1,71 @@
 // fancy-washer-card: an animated washing machine (spinning drum, water, bubbles, a display with
-// the time left), its program, temperature, spin and cycle count, and power/start/pause/abort buttons.
+// the time left), its program, settings and cycle count, and its buttons. For any appliance.
 
-import { isMissing, stateOf } from '../../core/ha.ts';
+import { stateOf } from '../../core/ha.ts';
 import { esc } from '../../core/text.ts';
-import { CLOTHES, LAUNDRY_WAITING, WASHER, displayTime, programName, readWasher, secondsLeft, spinName, tempName, timeLeft, washerColor } from '../../devices/appliance/washer.ts';
+import { applianceColour, displayTime, isWaiting, moduleOf, readAppliance, statusWord, timeLeft, wordsOf } from '../../devices/appliance/index.ts';
+import type { ApplianceCommand, ApplianceState } from '../../devices/appliance/index.ts';
+import { watches } from '../../devices/appliance/index.ts';
+import { CLOTHES } from '../../features/laundry/view.ts';
+import { devicesOf } from '../../home/home.ts';
+import { ConfirmTap } from '../../ui/confirm-tap.ts';
 import { FancyCard, fancyCss } from './base.ts';
 
 const DRUM_X = 120;
 const DRUM_Y = 178;
 const RING = 2 * Math.PI * 84; // length of the progress ring
+type Button = Extract<ApplianceCommand, { do: 'start' | 'pause' | 'stop' | 'power' }>['do'];
 
-class WasherCard extends FancyCard<typeof WasherCard.defaults & { laundry?: string }> {
-  protected override get defaults() { return WasherCard.defaults; }
-  static defaults = {
-    name: WASHER.name || 'Washer',
-    op: WASHER.op,
-    power_sensor: WASHER.power,
-    power_switch: WASHER.powerSwitch,
-    program_active: WASHER.activeProgram,
-    program_selected: WASHER.program,
-    progress: WASHER.progress,
-    remaining: WASHER.remaining,
-    finished: WASHER.finished,
-    temp: WASHER.temp,
-    spin: WASHER.spin,
-    spin_sensor: WASHER.spinNow,
-    start: WASHER.start,
-    pause: WASHER.pause,
-    abort: WASHER.abort,
-    count: WASHER.count,
-    // also optional: laundry (the "laundry waiting" flag)
-  };
+class WasherCard extends FancyCard {
+  private confirm = new ConfirmTap(() => this.redraw());
+  private get appliance() {
+    const all = devicesOf(this.home, 'appliance');
+    return all.find(({ id }) => id === this.config.device) ?? all.find(({ type }) => type === 'washer') ?? all[0];
+  }
 
   getGridOptions() {
     return { columns: 12, rows: 8, min_rows: 6 };
   }
 
   override signature(hass: typeof this._hass) {
-    const c = this.config;
-    const keys = ['op', 'power_sensor', 'power_switch', 'program_active', 'program_selected', 'progress', 'remaining', 'finished', 'temp', 'spin', 'spin_sensor', 'start', 'pause', 'abort', 'count'] as const;
-    const left = secondsLeft(hass, c.remaining);
-    return this.sigOf(hass, keys.map((k) => c[k])) + '#' + stateOf(hass, c.laundry || LAUNDRY_WAITING) + '|' + (left == null ? '' : Math.round(left / 60));
+    const { appliance } = this;
+    if (!appliance) return '';
+    const left = readAppliance(hass, appliance).secondsLeft;
+    return this.sigOf(hass, watches(appliance)) + '#' + (left == null ? '' : Math.round(left / 60)) + '|' + this.confirm.armed;
   }
 
   override onAction(d: DOMStringMap) {
-    const c = this.config;
-    if (d.act === 'power') this.call('switch', 'toggle', { entity_id: c.power_switch });
-    else if (d.act === 'start') this.call('button', 'press', { entity_id: c.start });
-    else if (d.act === 'pause') this.call('button', 'press', { entity_id: c.pause });
-    else if (d.act === 'abort' && window.confirm('Abort the wash?')) this.call('button', 'press', { entity_id: c.abort });
+    const { appliance } = this;
+    if (!appliance || !d.act) return;
+    if (d.act === 'emptied') return void this.call('input_boolean', 'turn_off', { entity_id: appliance.waiting });
+    const command = d.act as Button;
+    if (command !== 'stop') this.confirm.clear();
+    else if (!this.confirm.tap('stop')) return this.redraw();
+    const call = moduleOf(appliance).call(this._hass, appliance, { do: command });
+    if (call) void this.call(...call);
+    this.redraw();
   }
 
   override render(): string | void {
-    if (!this.config.op) return '<div>No washer configured</div>';
-    const hass = this._hass;
-    const c = this.config;
-    const w = readWasher(hass, { op: c.op, power: c.power_sensor, powerSwitch: c.power_switch, finished: c.finished, progress: c.progress });
-    const secs = secondsLeft(hass, c.remaining);
-    const left = timeLeft(secs);
-    const program = isMissing(stateOf(hass, c.program_active)) ? programName(stateOf(hass, c.program_selected)) : programName(stateOf(hass, c.program_active));
-    const color = washerColor(w, '#7b8aa6');
-    const display = w.run
-      ? secs != null
-        ? displayTime(secs)
-        : 'RUN'
-      : w.error
-        ? 'ERR'
-        : w.finished
-          ? 'END'
-          : w.pause
-            ? 'PAUSE'
-            : w.waiting
-              ? 'WAIT'
-              : w.off
-                ? '--:--'
-                : 'READY';
-    const spin = stateOf(hass, c.spin);
-    const count = stateOf(hass, c.count);
-    const waiting = stateOf(hass, c.laundry || LAUNDRY_WAITING) === 'on' && !w.run;
+    const { appliance, _hass: hass } = this;
+    if (!appliance) return '<div>This home has no appliance in its settings</div>';
+    const module = moduleOf(appliance);
+    const w = readAppliance(hass, appliance);
+    const words = wordsOf(appliance);
+    const left = timeLeft(w.secondsLeft);
+    const color = applianceColour(w, '#7b8aa6');
+    const display = w.running ? (w.secondsLeft != null ? displayTime(w.secondsLeft) : 'RUN') : w.error ? 'ERR' : w.finished ? 'END'
+      : w.paused ? 'PAUSE' : w.scheduled || w.attention ? 'WAIT' : w.off ? '--:--' : 'READY';
+    const waiting = isWaiting(hass, appliance) && !w.running;
+    const facts = [...module.facts(hass, appliance), w.cycles && `${w.cycles} cycles`].filter(Boolean);
 
-    /** A round button; greyed out while its entity has no state. */
-    const button = (act: string, icon: string, title: string, entity: string | undefined, cls: string) =>
-      `<button class="rb ${cls || ''} ${entity ? (isMissing(stateOf(hass, entity)) ? 'dis' : '') : ''}" data-act="${act}" title="${title}"><ha-icon icon="${icon}"></ha-icon></button>`;
+    /** A round button; greyed out while its entity has no state, left out when the appliance has none. */
+    const button = (command: Button, icon: string, title: string, cls: string) => {
+      const call = module.call(hass, appliance, { do: command });
+      if (!call) return '';
+      const armed = command === 'stop' && this.confirm.isArmed('stop');
+      return `<button class="rb ${cls} ${['unavailable', 'unknown'].includes(stateOf(hass, String(call[2].entity_id))) ? 'dis' : ''}" data-act="${command}" title="${armed ? 'Tap again to stop' : title}"><ha-icon icon="${armed ? 'mdi:alert' : icon}"></ha-icon></button>`;
+    };
 
     this.shadowRoot.innerHTML = `<style>${fancyCss}
         .card{padding:18px 16px 16px;background:linear-gradient(160deg,color-mix(in srgb,${color} 16%,var(--card-background-color,#1c1f26)) 0%,var(--card-background-color,#1c1f26) 62%);border:1px solid color-mix(in srgb,${color} 30%,transparent);display:flex;flex-direction:column;align-items:center}
@@ -102,32 +86,26 @@ class WasherCard extends FancyCard<typeof WasherCard.defaults & { laundry?: stri
       </style>
       <ha-card><div class="card">
         ${machine(w, color, display)}
-        <div class="title">${esc(c.name)}</div>
-        <div class="status">${esc(w.status)}${w.run && w.progress ? ' · ' + Math.round(w.progress) + '%' : ''}</div>
-        <div class="sub">${esc(program)}${w.run && left ? ' · ' + left + ' left' : ''}</div>
-        <div class="chips"><span class="chip">${esc(tempName(stateOf(hass, c.temp)))}</span><span class="chip">${esc(spinName(isMissing(spin) ? stateOf(hass, c.spin_sensor) : spin))}</span><span class="chip">${esc(count === 'unavailable' ? '–' : count)} cycles</span></div>
-        ${waiting ? '<div class="lw"><ha-icon icon="mdi:basket-unfill"></ha-icon><div class="t"><b>Laundry waiting</b>Clean clothes are still in the drum</div><button type="button">Mark emptied</button></div>' : ''}<div class="ctrl">
-          ${button('power', 'mdi:power', 'Power', c.power_switch, w.off ? '' : 'on')}
-          ${button('start', 'mdi:play', 'Start', c.start, 'go')}
-          ${button('pause', 'mdi:pause', 'Pause', c.pause, '')}
-          ${button('abort', 'mdi:stop', 'Abort', c.abort, 'stopb')}
+        <div class="title">${esc(this.config.name ?? appliance.name)}</div>
+        <div class="status">${esc(statusWord(appliance, w))}${w.running && w.progress ? ' · ' + Math.round(w.progress) + '%' : ''}</div>
+        <div class="sub">${esc(w.program || '–')}${w.running && left ? ' · ' + left + ' left' : ''}</div>
+        <div class="chips">${facts.map((fact) => `<span class="chip">${esc(fact)}</span>`).join('')}</div>
+        ${waiting ? `<div class="lw"><ha-icon icon="mdi:basket-unfill"></ha-icon><div class="t"><b>${words.waiting}</b>${words.inside}</div><button type="button" data-act="emptied">Mark emptied</button></div>` : ''}<div class="ctrl">
+          ${button('power', 'mdi:power', 'Power', w.off ? '' : 'on')}
+          ${button('start', 'mdi:play', 'Start', 'go')}
+          ${button('pause', 'mdi:pause', 'Pause', '')}
+          ${button('stop', 'mdi:stop', 'Stop', 'stopb')}
         </div>
       </div></ha-card>${
         waiting
           ? '<style>.lw{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:10px 12px;border-radius:16px;background:rgba(255,170,60,.16);border:1px solid rgba(255,190,100,.45)}.lw ha-icon{color:#ffb44d;flex:none}.lw .t{flex:1;min-width:0;font-size:13px;line-height:1.3}.lw .t b{display:block;font-size:14px}.lw button{flex:none;border:0;cursor:pointer;padding:8px 14px;border-radius:999px;background:#ffb44d;color:#1b1406;font-weight:700;font-size:13px;font-family:inherit}.lw button:active{transform:scale(.95)}</style>'
           : ''
       }`;
-    const emptied = this.shadowRoot.querySelector('.lw button');
-    if (emptied)
-      emptied.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        this.call('input_boolean', 'turn_off', { entity_id: c.laundry || LAUNDRY_WAITING });
-      });
   }
 }
 
 /** The washing machine drawing: display, dial, progress ring, drum with clothes, water and bubbles. */
-function machine(w: ReturnType<typeof readWasher>, color: string, display: string) {
+function machine(w: ApplianceState, color: string, display: string) {
   const clothes = [...CLOTHES, '#ffffff'].map((fill, i) => {
     const a = (i / 6) * Math.PI * 2;
     const x = DRUM_X + 26 * Math.cos(a);
@@ -139,7 +117,7 @@ function machine(w: ReturnType<typeof readWasher>, color: string, display: strin
     const a = (i / 16) * Math.PI * 2;
     holes += `<circle cx="${(DRUM_X + 50 * Math.cos(a)).toFixed(1)}" cy="${(DRUM_Y + 50 * Math.sin(a)).toFixed(1)}" r="1.8" fill="#0b1426" opacity=".5"/>`;
   }
-  const bubbles = w.run
+  const bubbles = w.running
     ? [0, 1, 2, 3, 4]
         .map(
           (i) =>
@@ -147,7 +125,7 @@ function machine(w: ReturnType<typeof readWasher>, color: string, display: strin
         )
         .join('')
     : '';
-  const water = w.run ? 192 : w.pause ? 196 : 248; // how high the water stands
+  const water = w.running ? 192 : w.paused ? 196 : 248; // how high the water stands
   return `<svg viewBox="0 0 240 306" role="img" aria-label="Washing machine">
           <defs>
             <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfcfe"/><stop offset="1" stop-color="#cfd6e4"/></linearGradient>
@@ -161,17 +139,17 @@ function machine(w: ReturnType<typeof readWasher>, color: string, display: strin
           <rect x="20" y="52" width="200" height="22" fill="#e6ebf4"/>
           <line x1="28" y1="74" x2="212" y2="74" stroke="#aeb8cb" stroke-width="1.5"/>
           <rect x="58" y="24" width="96" height="32" rx="8" fill="#0a1220"/>
-          <text x="106" y="47" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="19" font-weight="700" fill="${color}" ${w.run ? '' : 'opacity=".9"'}>${esc(display)}</text>
+          <text x="106" y="47" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="19" font-weight="700" fill="${color}" ${w.running ? '' : 'opacity=".9"'}>${esc(display)}</text>
           <circle cx="188" cy="40" r="15" fill="#d3dae8" stroke="#aeb8cb" stroke-width="2"/>
-          <line x1="188" y1="40" x2="188" y2="29" stroke="#4b5870" stroke-width="3" stroke-linecap="round" transform="rotate(${w.run ? 60 : w.off ? -50 : 20} 188 40)"/>
-          <circle cx="40" cy="40" r="5" fill="${w.off ? '#9aa5ba' : color}" ${w.run ? 'class="glow"' : ''}/>
+          <line x1="188" y1="40" x2="188" y2="29" stroke="#4b5870" stroke-width="3" stroke-linecap="round" transform="rotate(${w.running ? 60 : w.off ? -50 : 20} 188 40)"/>
+          <circle cx="40" cy="40" r="5" fill="${w.off ? '#9aa5ba' : color}" ${w.running ? 'class="glow"' : ''}/>
           <circle cx="120" cy="178" r="84" fill="none" stroke="#c0c9da" stroke-width="7" opacity=".7"/>
           ${w.progress > 0 ? `<circle cx="120" cy="178" r="84" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${((w.progress / 100) * RING).toFixed(1)} ${RING.toFixed(1)}" transform="rotate(-90 120 178)"/>` : ''}
           <circle cx="120" cy="178" r="76" fill="#cfd6e4" stroke="#a9b3c8" stroke-width="4"/>
           <circle cx="120" cy="178" r="64" fill="url(#glass)"/>
           <g clip-path="url(#drumClip)">
-            <g class="drum ${w.run ? '' : 'stop'}">${holes}${clothes}</g>
-            <g transform="translate(0 ${water})"><g class="wave" style="${w.run ? '' : 'animation:none'}"><path d="M40 0 q10 -8 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 V90 H40 Z" fill="url(#water)"/></g></g>
+            <g class="drum ${w.running ? '' : 'stop'}">${holes}${clothes}</g>
+            <g transform="translate(0 ${water})"><g class="wave" style="${w.running ? '' : 'animation:none'}"><path d="M40 0 q10 -8 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 V90 H40 Z" fill="url(#water)"/></g></g>
             ${bubbles}
           </g>
           <ellipse cx="96" cy="148" rx="26" ry="12" transform="rotate(-35 96 148)" fill="#fff" opacity=".16"/>
@@ -182,4 +160,4 @@ function machine(w: ReturnType<typeof readWasher>, color: string, display: strin
         </svg>`;
 }
 
-export const washer = ['fancy-washer-card', WasherCard, { name: 'Fancy washing machine', description: 'Animated washer with controls' }] as const;
+export const washer = ['fancy-washer-card', WasherCard, { name: 'Fancy washing machine', description: 'An animated washer, dryer or dishwasher with its controls' }] as const;

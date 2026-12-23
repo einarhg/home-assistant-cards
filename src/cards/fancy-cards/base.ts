@@ -3,7 +3,7 @@
 
 import { BaseCard } from '../../ui/base-card.ts';
 import type { HassServices } from '../../core/ha.ts';
-import type { PlayerHass } from '../../features/music/model.ts';
+import type { PlayerHass } from '../../devices/player/player.ts';
 
 /** Basics and animations of the hero, washer, climate and rooms cards. */
 export const fancyCss = `
@@ -25,8 +25,12 @@ interface FancyHass extends PlayerHass, HassServices {
   locale?: { language?: string };
 }
 
-export abstract class FancyCard<C extends object> extends BaseCard<C, FancyHass> {
+/** On a dashboard `device` says which appliance, robot or player, by its ID; the first one unless set. */
+export interface FancyOptions { device?: string; name?: string }
+
+export abstract class FancyCard extends BaseCard<FancyOptions, FancyHass> {
   static override actionKey = 'act';
+  protected override get defaults(): FancyOptions { return {}; }
 
   override getCardSize() {
     return 4;

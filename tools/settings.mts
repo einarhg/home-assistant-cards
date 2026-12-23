@@ -1,0 +1,88 @@
+// Your home's settings, between Home Assistant and the folder config/local/.
+//
+//   npm run settings -- check [folder]   says what is wrong with the settings in a folder (config/local unless named)
+//   npm run settings -- pull             Home Assistant -> config/local
+//   npm run settings -- push             config/local -> Home Assistant, after the check. Keeps what was there before in
+//                                        config/local/backups/
+//
+// Small changes are easier directly in Home Assistant: in the dashboard /home-cards, or through ha-mcp (docs/settings.md).
+
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
+import { folderOf, hasHome, readSettings, sayProblems, selected, writeSettings } from '../config/load.mts';
+import { readHome } from '../src/home/home.ts';
+import type { Surroundings } from '../src/home/home.ts';
+import { isRecord } from '../src/home/rules.ts';
+import type { Connection } from './connection.mts';
+import { readSettings as readLive, saveSettings as saveLive } from '../src/home/store.ts';
+import { open } from './target.mts';
+
+/** Where two documents differ, as paths. */
+export function differences(a: unknown, b: unknown, path = ''): string[] {
+  if (isDeepStrictEqual(a, b)) return [];
+  const parts = (v: unknown) => (Array.isArray(v) ? Object.entries(v) : isRecord(v) ? Object.entries(v) : null);
+  const [left, right] = [parts(a), parts(b)];
+  if (!left || !right || Array.isArray(a) !== Array.isArray(b)) return [path || 'everything'];
+  const [l, r] = [Object.fromEntries(left), Object.fromEntries(right)];
+  return [...new Set([...Object.keys(l), ...Object.keys(r)])].flatMap((key) => differences(l[key], r[key], path ? `${path}.${key}` : key));
+}
+
+/** Areas and time zone, for settings that leave names to Home Assistant. */
+export async function surroundings(ha: Connection): Promise<Surroundings> {
+  const [areas, config] = await Promise.all([ha.send({ type: 'config/area_registry/list' }), ha.send({ type: 'get_config' })]);
+  return {
+    timeZone: isRecord(config) ? String(config.time_zone) : undefined,
+    areas: Object.fromEntries((Array.isArray(areas) ? areas.filter(isRecord) : []).map((a) => [String(a.area_id), a as never])),
+  };
+}
+
+function check(settings: unknown, around?: Surroundings) {
+  const { home, problems } = readHome(settings, around);
+  if (!home) throw new Error(`the settings have ${problems.length} mistake${problems.length === 1 ? '' : 's'}:\n${sayProblems(problems)}`);
+  return home;
+}
+
+async function main() {
+  const [command, folder = selected] = process.argv.slice(2);
+  if (command === 'check') {
+    const home = check(readSettings(folder));
+    console.log(`${folder}: ${home.rooms.length} rooms, ${home.devices.length} devices, ${home.floors.length} floor${home.floors.length === 1 ? '' : 's'}, no mistakes`);
+    return;
+  }
+  if (command !== 'pull' && command !== 'push') throw new Error('expected check, pull or push');
+  const ha = await open();
+  try {
+    const live = await readLive(ha.send);
+    const mine = hasHome('local') ? readSettings('local') : undefined;
+    const changed = differences(live, mine);
+    const say = () => console.log(changed.length > 20 ? `${changed.length} differences` : changed.map((path) => '  ' + path).join('\n'));
+    if (command === 'pull') {
+      if (live === undefined) throw new Error('Home Assistant has no settings yet');
+      if (!changed.length) return console.log('already the same');
+      say();
+      mkdirSync(folderOf('local'), { recursive: true });
+      writeSettings('local', live);
+      return console.log('config/local is what Home Assistant has');
+    }
+    if (mine === undefined) throw new Error('there is no config/local/settings.json');
+    check(mine, await surroundings(ha));
+    if (!changed.length) return console.log('Home Assistant has these settings already');
+    say();
+    if (live !== undefined) {
+      const backups = folderOf('local') + 'backups/';
+      mkdirSync(backups, { recursive: true });
+      writeFileSync(`${backups}settings-${new Date().toISOString().replace(/[:.]/g, '-')}.json`, JSON.stringify(live, null, 1));
+    }
+    await saveLive(ha.send, mine);
+    console.log('saved in Home Assistant: open dashboards draw themselves again');
+  } finally {
+    ha.close();
+  }
+}
+
+if (/settings\.mts$/.test(process.argv[1] || '')) {
+  main().catch((error: unknown) => {
+    console.error(`settings: ${error instanceof Error ? error.message : String(error)}`);
+    process.exit(1);
+  });
+}

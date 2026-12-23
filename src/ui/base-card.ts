@@ -1,15 +1,21 @@
 // Base class for all dashboard cards. It does the plumbing every card needs, so a card
 // file only says what to show and what its buttons do.
 //
+// It hands the card its home (home/store.ts): `this.home`. A card draws only once the home is there, and starts over
+// when the settings change. Until then it says what is missing.
+//
 // Extend SectionCard and implement update() for independent sections (Lights and Overview).
-// Extend BaseCard for a full redraw. Both require typed defaults. A full card provides:
-//   get defaults()         default config; the card's YAML config is merged over it
+// Extend BaseCard for a full redraw. A full card provides:
+//   get defaults()         the card's own few options; what the dashboard sets is merged over them
 //   static styles          the card's CSS (one string)
 //   signature(hass)        a string that changes whenever the card must be redrawn
 //   render()               returns body HTML for the default frame or draws into the shadow root
 //   onAction(data, el)     a click on an element with data-a="..."; `data` is its dataset
 // and may provide:
+//   reset()                forgets everything of the settings before: other options, or another home
+//   start(), stop(leaving) the card is on the page with its settings, or no longer: timers, listeners, subscriptions
 //   actionKey (static)     use a different data attribute for actions
+//   worksWithoutHome       (static) draw also when there are no settings; `this.home` must then not be used
 //   shouldUpdate(hass)     false while a drag or popup must keep its DOM
 //   afterRender()          runs after each redraw
 //   quietUpdate()          runs on HA updates that didn't change the signature
@@ -20,11 +26,15 @@
 
 import { bindPressFeedback } from './press.ts';
 import { callService, stateObj } from '../core/ha.ts';
-import type { HassServices, HassStates, ServiceData, ServiceTarget } from '../core/ha.ts';
+import type { HassServices, HassStates, ServiceData } from '../core/ha.ts';
+import { homeStore } from '../home/store.ts';
+import type { SettingsHass } from '../home/store.ts';
+import type { Home } from '../home/home.ts';
+import { troubleHtml } from './trouble.ts';
 import { esc } from '../core/text.ts';
 import { toastCss } from './styles.ts';
 
-type CardHass = HassStates & HassServices;
+type CardHass = HassStates & HassServices & SettingsHass;
 type ActionElement = HTMLElement | SVGElement;
 
 interface CardInfo {
@@ -42,11 +52,23 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
   protected abstract get defaults(): C;
   static styles = '';
   static actionKey = 'a';
+  /** For a card that has something to say while there are no settings, or wrong ones. */
+  static worksWithoutHome = false;
 
   declare readonly shadowRoot: ShadowRoot;
+  /** The options as the dashboard gave them. */
+  private given: Partial<C> | undefined;
   private resolved: C | undefined;
+  private leave: (() => void) | undefined;
+  private running = false;
   get config(): C {
     return this.resolved ?? this.defaults;
+  }
+  /** The home the settings describe. There always is one when a card draws. */
+  get home(): Home {
+    const { home } = homeStore;
+    if (!home) throw new Error('The home is not ready');
+    return home;
   }
   _hass: H | undefined;
   _sig: string | symbol | null;
@@ -71,13 +93,48 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
   }
 
   setConfig(config?: Partial<C> | null) {
-    this.resolved = { ...this.defaults, ...config };
+    this.given = config ?? {};
+    this.begin();
+  }
+
+  connectedCallback() {
+    this.leave = homeStore.subscribe(() => this.begin());
+    if (homeStore.home && this.resolved) this.setRunning(true);
+    else this.begin();
+  }
+
+  disconnectedCallback() {
+    this.leave?.();
+    this.leave = undefined;
+    this.setRunning(false, true);
+  }
+
+  private setRunning(running: boolean, leaving = false) {
+    if (running === this.running) return;
+    this.running = running;
+    if (running) this.start();
+    else this.stop(leaving);
+  }
+
+  /** Starts the card over with the home and options there are now. */
+  private begin() {
+    if (!this.given) return;
+    this.setRunning(false);
+    this.resolved = undefined;
     this._sig = null;
-    if (this._hass) this.hass = this._hass;
+    if (!homeStore.home && !(this.constructor as typeof SectionCard).worksWithoutHome) {
+      this.shadowRoot.innerHTML = troubleHtml(homeStore.trouble);
+      return;
+    }
+    this.resolved = { ...this.defaults, ...this.given };
+    this.reset();
+    if (this.leave) this.setRunning(true);
+    if (this._hass) this.update(this._hass);
   }
 
   set hass(hass: H | undefined) {
     this._hass = hass;
+    homeStore.connect(hass);
     if (this.resolved) this.update(hass);
   }
 
@@ -86,6 +143,15 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
   get hass() {
     return this._hass;
   }
+
+  /** Forgets everything of the settings before. The new ones are there already. */
+  reset() {}
+
+  /** The card is on the page with its settings. */
+  start() {}
+
+  /** It leaves the page (`leaving`), or its settings change and whatever waited no longer counts. */
+  stop(_leaving: boolean) {}
 
   getCardSize() {
     return 1;
@@ -98,8 +164,8 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
   }
 
   /** Calls an HA service (see callService: HA shows a failure itself). */
-  call(domain: string, service: string, data?: ServiceData, target?: ServiceTarget) {
-    const request = callService(this._hass, domain, service, data, target);
+  call(domain: string, service: string, data?: ServiceData) {
+    const request = callService(this._hass, domain, service, data);
     const pending = setTimeout(() => {
       if (this.isConnected) this.toast('Waiting for Home Assistant…');
     }, 600);
@@ -135,6 +201,7 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
     return true;
   }
 
+  /** The states and attributes of these entities, as part of a signature. */
   sigOf(hass: HassStates | undefined, ids: readonly (string | undefined)[]) {
     return ids.map((id) => {
       const s = stateObj(hass, id);

@@ -14,7 +14,7 @@
 <div class="chips">
 <div class="chip">
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>6°</div>
-<div class="chip warn lwp" data-act="laundry" style="cursor:pointer">
+<div class="chip warn lwp" data-act="emptied" data-id="washer" style="cursor:pointer">
 <ha-icon icon="mdi:washing-machine-alert"></ha-icon>Laundry waiting</div></div></div>
 <div class="card therm">
 <div class="dial">
@@ -68,9 +68,9 @@
 <button class="pill scn" data-act="scene" data-ent="scene.demo_living_room_energize">
 <ha-icon icon="mdi:lightbulb-alert"></ha-icon>Energize</button></div></div>
 <div class="act">
-<button class="abtn " data-act="cleanup">
+<button class="abtn " data-act="cleanup" data-id="robot">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Vacuum this room</span><small>Washing</small></button>
-<button class="abtn " data-act="goodnight">
+<button class="abtn " data-act="action" data-id="script.demo_goodnight">
 <ha-icon icon="mdi:weather-night"></ha-icon><span>Goodnight</span></button></div>
 <div class="card low">
 <div class="pl strip" data-ent="media_player.demo_lounge_audio">
@@ -85,9 +85,9 @@
 <div class="toast"></div>
 
 ## Buttons
-[0] data-act=laundry "Laundry waiting"
-  tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.demo_laundry_waiting"}; html ea0340bb
-[1] data-act=cleanup "Vacuum this roomWashing"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}; button text "Vacuum this roomStarting…"; html 0efaa4aa
+[0] data-act=emptied data-id=washer "Laundry waiting"
+  tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.demo_laundry_waiting"}; html 3265f024
+[1] data-act=cleanup data-id=robot "Vacuum this roomWashing"
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}; button text "Vacuum this roomStarting…"; html 314d4b07
 [2] slide div.lvb.tall "Living roomOff"
-  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Living room67%"; button class "lvb tall on"; html 2e68bcc6
+  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Living room67%"; button class "lvb tall on"; html 12933d63

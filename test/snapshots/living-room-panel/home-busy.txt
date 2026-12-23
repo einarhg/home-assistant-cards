@@ -15,7 +15,7 @@
 <div class="chip">
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>6°</div>
 <div class="chip live" data-act="more" data-ent="sensor.demo_washing_machine_operation_state" style="cursor:pointer">
-<ha-icon icon="mdi:washing-machine"></ha-icon>Washing · 45 min</div>
+<ha-icon icon="mdi:washing-machine"></ha-icon>Washing · 45 min left</div>
 <div class="chip warn">
 <ha-icon icon="mdi:smoke-detector-alert"></ha-icon>Smoke detector offline</div></div></div>
 <div class="card therm">
@@ -75,9 +75,9 @@
 <div class="act">
 <button class="abtn" data-act="nav" data-path="movie">
 <ha-icon icon="mdi:movie-open-outline"></ha-icon><span>Movie night</span></button>
-<button class="abtn on" data-act="cleanup">
+<button class="abtn on" data-act="cleanup" data-id="robot">
 <ha-icon icon="mdi:home-import-outline"></ha-icon><span>Stop &amp; go home</span><small>Vacuuming</small></button>
-<button class="abtn on" data-act="goodnight">
+<button class="abtn on" data-act="action" data-id="script.demo_goodnight">
 <ha-icon icon="mdi:weather-night"></ha-icon><span>Goodnight</span></button></div>
 <div class="card low">
 <div class="pl strip" data-ent="media_player.demo_lounge_audio">
@@ -93,15 +93,15 @@
 <div class="toast"></div>
 
 ## Buttons
-[0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Washing · 45 min"
-  tap 1: more-info sensor.demo_washing_machine_operation_state; html 8582a7e5
+[0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Washing · 45 min left"
+  tap 1: more-info sensor.demo_washing_machine_operation_state; html e8e5667d
 [1] data-act=nav data-path=movie "Movie night"
   tap 1: html a0d3ebf3
-[2] data-act=cleanup "Stop & go homeVacuuming"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; button text "Stop & go homeHeading home…"; html 1d0decd9
+[2] data-act=cleanup data-id=robot "Stop & go homeVacuuming"
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; button text "Stop & go homeHeading home…"; html 8bd096a1
 [3] data-act=nav data-path=music ""
-  tap 1: navigate /harness.html/music; html 8582a7e5
+  tap 1: navigate /harness.html/music; html e8e5667d
 [4] data-act=nav data-path=music "Play That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: navigate /harness.html/music; html 8582a7e5
+  tap 1: navigate /harness.html/music; html e8e5667d
 [5] data-pl=pp ""
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html 8582a7e5
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html e8e5667d

@@ -117,7 +117,7 @@
 
 ## Buttons
 [0] data-a=sheet data-e=light.demo_hallway "Hallway1 of 1 on · 54%"
-  tap 1: html a385496e
+  tap 1: html 4d6d1ae4
 [1] data-a=lt data-e=light.demo_hallway "Hallway54%"
   tap 1: call light.toggle {"entity_id":"light.demo_hallway"}; html 1e60b010
 [2] slide data-e=light.demo_hallway data-lv=bri "Brightness54%"

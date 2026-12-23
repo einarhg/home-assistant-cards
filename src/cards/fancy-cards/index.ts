@@ -1,4 +1,4 @@
-// fancy-cards.js: six small cards and two full-width dashboard views.
+// fancy-cards.js: six small cards, and Heating by room and the films menu on dashboards of their own.
 //
 //   hero.ts      fancy-hero-card      sky, weather, greeting and house chips
 //   washer.ts    fancy-washer-card    animated washing machine with controls
@@ -16,7 +16,7 @@ import { climate } from './climate.ts';
 import { rooms } from './rooms.ts';
 import { vacuum } from './vacuum.ts';
 import { music } from './music.ts';
-import { heating } from '../../features/climate/heating-card.ts';
-import { movie } from '../../features/films/movie-card.ts';
+import '../../features/climate/heating-card.ts';
+import '../../features/films/movie-card.ts';
 
-[hero, washer, climate, rooms, vacuum, music, heating, movie].forEach(([tag, cardClass, info]) => defineCard(tag, cardClass, info));
+[hero, washer, climate, rooms, vacuum, music].forEach(([tag, cardClass, info]) => defineCard(tag, cardClass, info));

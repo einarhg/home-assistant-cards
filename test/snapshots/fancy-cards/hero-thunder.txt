@@ -193,13 +193,13 @@
 <ha-icon icon="mdi:lightbulb-on"></ha-icon><span>22 lights on</span></div>
 <div class="chip ">
 <ha-icon icon="mdi:lock-clock"></ha-icon><span>Unlocking…</span></div>
-<div class="chip warn" data-tap="washer">
-<ha-icon icon="mdi:hand-back-right"></ha-icon><span>Washer needs you</span></div>
+<div class="chip warn" data-act="info" data-id="sensor.demo_washing_machine_operation_state">
+<ha-icon icon="mdi:washing-machine-alert"></ha-icon><span>Washer needs you</span></div>
 <div class="chip ">
 <ha-icon icon="mdi:account"></ha-icon><span>Home</span></div></div></div></div></ha-card>
-<style>.chip[data-tap]{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .12s,background .2s}.chip[data-tap]:active{transform:scale(.95)}.chip.arm{background:rgba(255,80,80,.38);border-color:rgba(255,140,140,.7)}</style>
+<style>.chip[data-act]{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .12s,background .2s}.chip[data-act]:active{transform:scale(.95)}.chip.arm{background:rgba(255,80,80,.38);border-color:rgba(255,140,140,.7)}</style>
 
 ## Buttons
-[0] data-tap=washer "Washer needs you"
+[0] data-act=info data-id=sensor.demo_washing_machine_operation_state "Washer needs you"
   tap 1: more-info sensor.demo_washing_machine_operation_state
   tap 2: more-info sensor.demo_washing_machine_operation_state

@@ -2,7 +2,7 @@
 # The Media tab: the music card with its speakers and the library, and Movie night beside it.
 
 ## HTML
-<style>[styles.css.txt b38d26f5]</style>
+<style>[styles.css.txt f29241ee]</style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
@@ -27,8 +27,8 @@
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
 <div class="chips">
-<button class="chip al warn" id="alc" aria-haspopup="dialog" aria-label="Warnings" data-alert="" style="display:none">
-<ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n"></b></button></div></div>
+<button class="chip al" id="alc" aria-haspopup="dialog" aria-label="Warnings and Home health" data-alert="" style="">
+<ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
 <div class="main">
 <div class="stage" id="stage">
 <div class="plan" id="plan" style="width: 938px; height: 703.5px;">
@@ -103,25 +103,25 @@
 <path class="bulbs on" id="st8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.55);"></path>
 <path class="bulbh" id="sh8-1" d="M330 815H1210V890H330" style="display: none;"></path>
 <path class="bulbs" id="st8-1" d="M330 815H1210V890H330" style="display: none;"></path>
-<path class="vtrail" id="vtrail" d="" style="transition: none; opacity: 0;"></path></g>
+<path class="vtrail" id="vtrail-robot" d="" style="transition: none; opacity: 0;"></path></g>
 <g pointer-events="none">
 <g class="wsh">
-<path d="M40 780V40H370 M450 40H1240V780" stroke-width="21" transform="translate(0 2)" opacity=".5"></path>
-<path d="M40 260H120 M190 260H370 M290 40V260 M550 40V260H645 M720 260H810V40 M810 260H910 M1000 260H1240 M330 355V780 M620 390H742 M812 390H900V780 M620 390V780 M900 260V330 M40 780H125 M235 780H380 M590 780H640 M860 780H940 M1180 780H1240 M300 780V802 M100 780V810" stroke-width="17" transform="translate(0 2)" opacity=".5"></path>
-<path d="M40 780V40H370 M450 40H1240V780" stroke-width="15" transform="translate(0 3)"></path>
-<path d="M40 260H120 M190 260H370 M290 40V260 M550 40V260H645 M720 260H810V40 M810 260H910 M1000 260H1240 M330 355V780 M620 390H742 M812 390H900V780 M620 390V780 M900 260V330 M40 780H125 M235 780H380 M590 780H640 M860 780H940 M1180 780H1240 M300 780V802 M100 780V810" stroke-width="11" transform="translate(0 3)"></path></g>
+<path d="M1240 780V40H450 M370 40H40V780" stroke-width="21" transform="translate(0 2)" opacity=".5"></path>
+<path d="M40 260H120 M190 260H370 M550 40V260H645 M720 260H910 M1000 260H1240 M290 40V260 M810 40V260 M330 355V780 M620 780V390H742 M812 390H900 M900 260V330 M900 390V780 M40 780H125 M235 780H380 M590 780H640 M860 780H940 M1180 780H1240 M300 780V802 M100 780V810" stroke-width="17" transform="translate(0 2)" opacity=".5"></path>
+<path d="M1240 780V40H450 M370 40H40V780" stroke-width="15" transform="translate(0 3)"></path>
+<path d="M40 260H120 M190 260H370 M550 40V260H645 M720 260H910 M1000 260H1240 M290 40V260 M810 40V260 M330 355V780 M620 780V390H742 M812 390H900 M900 260V330 M900 390V780 M40 780H125 M235 780H380 M590 780H640 M860 780H940 M1180 780H1240 M300 780V802 M100 780V810" stroke-width="11" transform="translate(0 3)"></path></g>
 <path class="win1" d="M125 780H235 M380 780H590 M640 780H860 M940 780H1180"></path>
-<path class="wo" d="M40 780V40H370 M450 40H1240V780"></path>
-<path class="wi" d="M40 260H120 M190 260H370 M290 40V260 M550 40V260H645 M720 260H810V40 M810 260H910 M1000 260H1240 M330 355V780 M620 390H742 M812 390H900V780 M620 390V780 M900 260V330 M40 780H125 M235 780H380 M590 780H640 M860 780H940 M1180 780H1240 M300 780V802 M100 780V810"></path>
+<path class="wo" d="M1240 780V40H450 M370 40H40V780"></path>
+<path class="wi" d="M40 260H120 M190 260H370 M550 40V260H645 M720 260H910 M1000 260H1240 M290 40V260 M810 40V260 M330 355V780 M620 780V390H742 M812 390H900 M900 260V330 M900 390V780 M40 780H125 M235 780H380 M590 780H640 M860 780H940 M1180 780H1240 M300 780V802 M100 780V810"></path>
 <path class="win2" d="M125 780H235 M380 780H590 M640 780H860 M940 780H1180"></path>
 <path class="rail" d="M300 920H1240V780"></path></g>
 <g pointer-events="none">
-<g id="dr-front">
+<g id="dr-front" class="sensed" style="--hinge:450px 40px;--turn:-90deg">
 <path class="swing" d="M370 40A80 80 0 0 0 450 120"></path>
-<path class="leaf" d="M370 40H450"></path></g></g>
-<path class="curt" id="ct0" data-cover="0" d="M950 755H962.6"></path>
-<path class="curt" id="ct1" data-cover="1" d="M1170 755H1157.4"></path>
-<g id="wxp" class="wxp" clip-path="url(#cl-balcony)" pointer-events="none">
+<path class="leaf" d="M450 40H370"></path></g></g>
+<path class="curt" id="ct-curtain-1" data-cover="curtain-1" d="M950 755H962.6"></path>
+<path class="curt" id="ct-curtain-2" data-cover="curtain-2" d="M1170 755H1157.4"></path>
+<g class="wxp" clip-path="url(#cl-balcony)" pointer-events="none">
 <circle class="sn" cx="365" cy="907" r="2.8" style="animation-delay:-2.31s;animation-duration:5.84s"></circle>
 <path class="rn" d="M365 907l-2 11" style="animation-delay:-0.77s;animation-duration:0.97s"></path>
 <circle class="sn" cx="823" cy="825" r="2.5" style="animation-delay:-6.02s;animation-duration:8.02s"></circle>
@@ -267,10 +267,10 @@
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Kitchen</div>
 <div class="v" id="rv0" style="color: rgb(255, 174, 89);">23.5° · 33%</div></div>
-<div class="rchip occ" id="rc1" data-room="1" style="left:37.109%;top:77.292%">
+<button class="rchip occ" id="rc1" data-shortcut="movie" title="Movie night" style="left:37.109%;top:77.292%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Living room</div>
-<div class="v" id="rv1" style="color: rgb(255, 200, 99);">22.4° · 39%</div></div>
+<div class="v" id="rv1" style="color: rgb(255, 200, 99);">22.4° · 39%</div></button>
 <div class="rchip sm" id="rc2" data-room="2" style="left:48.047%;top:36.667%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Hallway</div>
@@ -299,6 +299,8 @@
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Balcony</div>
 <div class="v" id="rv8" style="color: rgb(77, 163, 255);">5.8° · 43%</div></div>
+<button class="cinema" data-shortcut="movie" title="Movie night" aria-label="Movie night" style="left:30.312%;top:64.375%">
+<ha-icon icon="mdi:movie-open-outline"></ha-icon></button>
 <div class="fx on" id="fx0-0" data-fx="0-0" style="left: 7.656%; top: 32.5%; --lc: 255,161,40;" title="Ceiling · 65%">
 <ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></div>
 <div class="fx on" id="fx0-1" data-fx="0-1" style="left: 21.25%; top: 32.5%; --lc: 255,161,40;" title="Table · 35%">
@@ -311,7 +313,7 @@
 <ha-icon icon="mdi:globe-light"></ha-icon></div>
 <div class="fx on" id="fx1-3" data-fx="1-3" style="left: 43.906%; top: 55.208%; --lc: 255,138,18;" title="Floor lamp · 27%">
 <ha-icon icon="mdi:floor-lamp"></ha-icon></div>
-<div class="fx on" id="fx1-4" data-fx="1-4" style="left: 30.312%; top: 64.375%; --lc: 255,138,17;" title="TV backlight · 100%">
+<div class="fx on" id="fx1-4" data-fx="1-4" data-backlight="" style="left: 30.312%; top: 64.375%; --lc: 255,138,17;" title="TV backlight · 100%">
 <ha-icon icon="mdi:television-ambient-light"></ha-icon></div>
 <div class="fx on" id="fx1-5" data-fx="1-5" style="left: 43.906%; top: 64.375%; --lc: 255,179,68;" title="Lava lamp · 54%">
 <ha-icon icon="mdi:lava-lamp"></ha-icon></div>
@@ -343,20 +345,20 @@
 <ha-icon icon="mdi:string-lights"></ha-icon></div>
 <div class="fx na" id="fx8-1" data-fx="8-1" style="left: 92.344%; top: 86.667%; display: none; --lc: 255,200,97;" title="Christmas">
 <ha-icon icon="mdi:pine-tree"></ha-icon></div>
-<div class="bd warn" id="b-lock" data-more="lock.demo_front" style="left:35.625%;top:9.271%">
+<div class="bd warn" id="bd-front-lock" data-kind="lock" data-more="lock.demo_front" style="left:35.625%;top:9.271%">
 <ha-icon icon="mdi:lock-open-variant"></ha-icon></div>
-<div class="bd " id="b-wash" data-wash="1" style="left:8.203%;top:15.833%" title="Washer ready">
+<div class="bd " id="bd-washer" data-kind="appliance" data-wash="washer" style="left:8.203%;top:15.833%" title="Washer ready">
 <ha-icon icon="mdi:washing-machine"></ha-icon></div>
-<div class="bd " id="b-vac" data-more="vacuum.demo_robot_robot_cleaner" style="left:27.344%;top:24.896%">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl" id="b-vac-l">Charged · 100%</span></div>
-<div class="vdot" id="vdot" style="left:27.344%;top:24.896%"><i class="nose"></i>
+<div class="bd " id="bd-robot" data-kind="vacuum" data-dock="robot" style="left:27.344%;top:24.896%">
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl">Charged · 100%</span></div>
+<div class="vdot" id="vdot-robot" style="left:27.344%;top:24.896%"><i class="nose"></i>
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></div>
-<div class="bd hot" id="b-tub" data-more="switch.demo_hot_tub" style="left:80.000%;top:90.104%">
+<div class="bd hot" id="bd-hot-tub" data-kind="heater" data-more="switch.demo_hot_tub" style="left:80.000%;top:90.104%">
 <ha-icon icon="mdi:hot-tub"></ha-icon></div>
-<div class="bd good" id="b-smoke" data-more="binary_sensor.demo_smoke_detector_smoke" style="left:56.875%;top:33.229%">
+<div class="bd good" id="bd-smoke" data-kind="smoke" data-more="binary_sensor.demo_smoke_detector_smoke" style="left:56.875%;top:33.229%">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
-<div class="spk on" id="spk" data-act="spk" title="Speaker" style="left:42.813%;top:53.646%">
-<ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" id="spk-t">Play That Funky Music · Wild Cherry</span></div></div></div>
+<div class="spk on" id="spk-lounge-speaker" data-act="spk" data-e="media_player.demo_lounge_audio" title="Lounge" style="left:42.813%;top:53.646%">
+<ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Play That Funky Music · Wild Cherry</span></div></div></div>
 <button class="chip layer-toggle" type="button" popovertarget="layers" aria-label="Map view" title="Map view">
 <ha-icon icon="mdi:layers-outline"></ha-icon></button>
 <div id="layers" class="layers" popover="" role="group" aria-label="Map view">
@@ -441,15 +443,15 @@
 <div class="wx-d"><span>Mon</span>
 <ha-icon icon="mdi:weather-sunny"></ha-icon><span class="wx-lo">0°</span><span class="wx-bar"><i style="left:57%;right:43%"></i></span><span class="wx-hi">0°</span></div></div></div>
 <div id="rc-vac" class="card rc">
-<button class="pb rc-vb" data-vac="all" aria-label="Clean everywhere"><span class="rc-vi">
+<button class="pb rc-vb" data-vac="all" data-robot="robot" aria-label="Clean everywhere"><span class="rc-vi">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">Vacuum everywhere</span><span class="rc-vs">Charged · 100%</span></span>
 <ha-icon class="rc-vc" icon="mdi:play"></ha-icon></button></div>
 <div id="rc-act" class="card rc">
-<button class="abtn" data-script="script.demo_goodnight">
+<button class="abtn" data-action="script.demo_goodnight">
 <ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
-<button class="abtn" data-aoff="">
+<button class="abtn" data-action="lights-off">
 <ha-icon icon="mdi:power"></ha-icon>All off</button>
-<button class="abtn" data-script="script.demo_open_downstairs_door">
+<button class="abtn" data-action="script.demo_open_downstairs_door">
 <ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div></div></div>
 <div class="screen" id="screen">
 <div class="media">
@@ -501,7 +503,7 @@
 <ha-icon icon="mdi:television"></ha-icon>TV</button></div></div></div>
 <div class="lib">
 <lr-music-browser embedded=""></lr-music-browser></div></section>
-<div class="film">
+<div class="film-menu">
 <movie-night-card embedded="" fill=""></movie-night-card></div></div></div></div>
 <nav class="panels low" aria-label="Screens">
 <button data-tab="home">
@@ -528,6 +530,6 @@
 
 ## Buttons
 [0] data-pl=info "Play That Funky MusicWild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html 0e88f028
+  tap 1: more-info media_player.demo_lounge_audio; html a400ba8a
 [1] data-pl=rep ""
-  tap 1: call media_player.repeat_set {"entity_id":"media_player.demo_lounge_audio","repeat":"all"}; html 0e88f028
+  tap 1: call media_player.repeat_set {"entity_id":"media_player.demo_lounge_audio","repeat":"all"}; html 2fd4584e

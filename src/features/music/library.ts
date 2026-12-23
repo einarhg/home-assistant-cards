@@ -1,16 +1,15 @@
 import { defineMusicLibrary } from './browser.ts';
-import type { MusicLibraryHass } from './browser.ts';
+import type { LibraryHass, PlayerModule } from '../../devices/player/types.ts';
 
 /**
- * Opens the music library window (<lr-music-browser>, src/shared/music-library.ts) over the page,
- * for player `playerId`.
+ * Opens the music library window (<lr-music-browser>, browser.ts) over the page, for player `playerId`.
  * It closes on Escape, a tap outside it, its close button, or when something starts playing;
  * then `onClose` runs.
  * Returns { setHass(hass), close() }.
  */
 export function openLibrary(
-  card: { shadowRoot: ShadowRoot }, hass: MusicLibraryHass | undefined,
-  playerId: string, onClose: () => void, { inline = false } = {},
+  card: { shadowRoot: ShadowRoot }, hass: LibraryHass | undefined,
+  playerId: string, library: PlayerModule, onClose: () => void, { inline = false } = {},
 ) {
   defineMusicLibrary();
   const browser = document.createElement('lr-music-browser');
@@ -30,15 +29,16 @@ export function openLibrary(
   browser.addEventListener('lr-played', close);
   document.addEventListener('keydown', onKey);
   browser.entity = playerId;
+  browser.library = library;
   if (!inline) backdrop.addEventListener('click', (ev) => {
     if (ev.target === backdrop) close();
   });
   (inline ? card.shadowRoot : document.body).appendChild(backdrop);
   browser.hass = hass;
-  return { setHass(h: MusicLibraryHass | undefined) { browser.hass = h; }, close };
+  return { setHass(h: LibraryHass | undefined) { browser.hass = h; }, close };
 }
 
-/** The library as part of a page, always open. Give it an `entity` and `hass`; `shelf` lays it in one row to swipe. */
+/** The library as part of a page, always open. Give it an `entity`, a `library` and `hass`; `shelf` lays it in one row to swipe. */
 export function libraryElement() {
   defineMusicLibrary();
   const library = document.createElement('lr-music-browser');

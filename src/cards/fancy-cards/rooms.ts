@@ -2,23 +2,21 @@
 // temperature and humidity, and how many of its bulbs are on. Tap a tile to toggle the light.
 
 import { attrOf } from '../../core/ha.ts';
-import { ROOMS, readRoom } from '../../home/house.ts';
+import type { Room } from '../../home/home.ts';
+import { readRoom } from '../../home/rooms.ts';
 import { oneDecimal } from '../../core/num.ts';
 import { esc } from '../../core/text.ts';
 import { FancyCard, fancyCss } from './base.ts';
 
-class RoomsCard extends FancyCard<typeof RoomsCard.defaults> {
-  protected override get defaults() { return RoomsCard.defaults; }
-  static defaults = { rooms: ROOMS };
-
+class RoomsCard extends FancyCard {
   getGridOptions() {
     return { columns: 24, rows: 5, min_rows: 3 };
   }
 
   override signature(hass: typeof this._hass) {
     const ids: string[] = [];
-    (this.config.rooms || []).forEach((room) => {
-      [room.light, room.temp, room.humidity, room.climate].forEach((id) => {
+    this.home.lit.forEach((room) => {
+      [room.light, room.temperature, room.humidity, room.climate].forEach((id) => {
         if (id) ids.push(id);
       });
       const members = attrOf(hass, room.light, 'entity_id');
@@ -33,7 +31,7 @@ class RoomsCard extends FancyCard<typeof RoomsCard.defaults> {
 
   override render() {
     const hass = this._hass;
-    const tiles = (this.config.rooms || []).map((room) => tile(room, readRoom(hass, room))).join('');
+    const tiles = this.home.lit.map((room) => tile(room, readRoom(hass, room))).join('');
     this.shadowRoot.innerHTML = `<style>${fancyCss}
         .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
         .tile{position:relative;overflow:hidden;cursor:pointer;text-align:center;padding:12px 8px 12px;border-radius:22px;color:var(--primary-text-color,#fff);background:color-mix(in srgb,var(--primary-text-color,#fff) 5%,transparent);border:1px solid color-mix(in srgb,var(--primary-text-color,#fff) 10%,transparent);transition:transform .15s,box-shadow .25s}
@@ -47,7 +45,7 @@ class RoomsCard extends FancyCard<typeof RoomsCard.defaults> {
   }
 }
 
-function tile(room: typeof ROOMS[number], r: ReturnType<typeof readRoom>) {
+function tile(room: Room, r: ReturnType<typeof readRoom>) {
   const bulb = `<svg viewBox="0 0 64 64" class="bulb">
           ${r.on ? `<circle cx="32" cy="27" r="26" fill="${r.glow}" opacity="${(0.25 * r.level + 0.15).toFixed(2)}" style="animation:pulse 3s ease-in-out infinite;transform-origin:32px 27px;transform-box:view-box"/>` : ''}
           <path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="${r.on ? r.glow : 'none'}" ${r.on ? `style="filter:drop-shadow(0 0 7px ${r.glow})"` : ''} stroke="currentColor" stroke-width="2.4" opacity="${r.on ? 1 : 0.45}"/>

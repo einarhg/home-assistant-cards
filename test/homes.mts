@@ -1,0 +1,82 @@
+// Draws every card for a whole home, with only its settings: nothing may break, whatever is missing.
+//
+//   node test/homes.mts studio       a home in config/
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { loadHome, readSettings } from '../config/load.mts';
+import { devicesOf } from '../src/home/home.ts';
+import { buildHarness } from './harness-bundle.mts';
+import type { States } from './harness.ts';
+
+const [name = 'example'] = process.argv.slice(2);
+const home = loadHome(name);
+const settings = readSettings(name);
+const CARDS = ['floorplan-panel', 'overview-panel', 'living-room-panel', 'lights-panel', 'vacuum-panel', 'home-health', 'heating-history', 'movie-night',
+  'fancy-hero', 'fancy-washer', 'fancy-climate', 'fancy-rooms', 'fancy-vacuum', 'fancy-music'];
+
+/** Rooms that work, and devices that say nothing. */
+const states: States = {};
+for (const { light, temperature, climate, name: roomName } of home.rooms) {
+  if (light) states[light] = { state: 'on', attributes: { friendly_name: roomName, brightness: 128, supported_color_modes: ['brightness'] } };
+  if (temperature) states[temperature] = { state: '20', attributes: {} };
+  if (climate) states[climate] = { state: 'heat', attributes: { current_temperature: 20, temperature: 21 } };
+}
+
+const [harness, browser] = await Promise.all([buildHarness(), chromium.launch()]);
+try {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
+  await page.route('**/*', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/card.js') return route.fulfill({ path: 'dist/home-cards.js', contentType: 'text/javascript' });
+    if (path === '/harness.html') return route.fulfill({ path: 'test/harness.html' });
+    if (path === '/harness.js') return route.fulfill({ contentType: 'text/javascript', body: harness });
+    return route.abort();
+  });
+  await page.goto('http://cards.test/harness.html');
+  const draw = (tag: string, states: States) => page.evaluate(async ({ tag, states, settings }) => {
+    await window.mount(tag, {}, states, { settings });
+    const root = document.body.firstElementChild?.shadowRoot;
+    if (!root) throw new Error('Nothing drawn for ' + tag);
+    return {
+      text: root.textContent?.replace(/\s+/g, ' ') ?? '',
+      drawn: root.innerHTML.replace(/<style>[\s\S]*?<\/style>/g, '').trim().length,
+      floors: Array.from(root.querySelectorAll('[data-floor]'), (el) => el.getAttribute('data-floor')!),
+      labels: Array.from(root.querySelectorAll('.rchip .n'), (el) => el.textContent?.trim() ?? ''),
+      calls: window.calls,
+    };
+  }, { tag: tag + '-card', states, settings });
+
+  for (const card of CARDS) {
+    for (const [what, given] of [['', states], [' with nothing in Home Assistant', {}]] as const) {
+      const { text, drawn, calls } = await draw(card, given);
+      assert.ok(drawn, `${card}${what} is empty`);
+      assert.doesNotMatch(text, /Card error|undefined|NaN|\[object/, card + what);
+      assert.deepEqual([calls, errors], [[], []], card + what);
+    }
+  }
+  // Every floor shows its rooms by their names, and every device with a place its badge.
+  if (home.floors.length) {
+    await draw('floorplan-panel', states);
+    for (const floor of home.floors) {
+      if (home.floors.length > 1) await page.locator(`[data-floor="${floor.id}"]`).click();
+      const labels = await page.locator('.rchip .n').allTextContents();
+      for (const room of floor.rooms) assert.ok(labels.some((label) => label.includes(room.name)), `${room.name} is not on ${floor.name}`);
+      const placed = home.devices.filter((d) => 'at' in d && d.at && d.kind !== 'tv' && d.kind !== 'door' && floor.rooms.some(({ id }) => id === d.room?.id));
+      for (const { id } of placed) assert.equal(await page.locator(`#bd-${id},#spk-${id}`).count(), 1, `${id} is not on ${floor.name}`);
+    }
+    // A battery that is low leads to Home health, whatever else the home has.
+    await draw('floorplan-panel', { ...states, 'sensor.test_battery': { state: '12', attributes: { device_class: 'battery', friendly_name: 'Test battery' } } });
+    if (home.pages.health) {
+      await page.locator('#alc').click({ timeout: 3000 });
+      await page.locator('dialog[open] home-health-card .row').filter({ hasText: 'Test battery' }).waitFor({ timeout: 3000 });
+    }
+  }
+  assert.deepEqual(errors, []);
+  console.log(`${name}: ${CARDS.length} cards, ${home.floors.length} floor(s), ${home.devices.length} devices (${devicesOf(home, 'vacuum').length} robots) drawn`);
+} finally {
+  await browser.close();
+}

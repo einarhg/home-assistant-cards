@@ -1,3 +1,4 @@
+import type { Settings } from '../config/load.mts';
 import type { Config, Extra, Prep, States, Use } from './harness.ts';
 
 interface Action {
@@ -19,6 +20,8 @@ export interface Scenario extends Controls {
   tag?: string;
   config?: Config;
   states: States;
+  /** What is different in the example home. null: a home without settings. */
+  home?: ((settings: Settings) => void) | null;
   hass?: Extra;
   prep?: Prep[];
   viewport?: 'wide' | 'tablet' | 'phone' | 'panel';
@@ -27,7 +30,6 @@ export interface Scenario extends Controls {
 export interface Fixture extends Controls {
   tag: string;
   scenarios: Scenario[];
-  files?: string[];
   timezone?: string;
   dom?: boolean;
   twice?: boolean;

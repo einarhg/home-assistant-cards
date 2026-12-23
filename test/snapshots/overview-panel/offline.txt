@@ -2,7 +2,7 @@
 # No entities at all.
 
 ## HTML
-<style>[styles.css.txt 3239e481]</style>
+<style>[styles.css.txt 54f79228]</style>
 <div class="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="wrap">
@@ -25,11 +25,11 @@
 <div class="ttl"><span>
 <ha-icon icon="mdi:gesture-tap-button"></ha-icon>Quick actions</span></div>
 <div class="grid2">
-<button class="abtn " style="--ac:#818cf8" data-a="script" data-e="script.demo_goodnight" data-n="Goodnight">
+<button class="abtn " style="--ac:#818cf8" data-a="action" data-e="script.demo_goodnight">
 <ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
-<button class="abtn " style="--ac:#f87171" data-a="script" data-e="script.demo_lights_out" data-n="All off">
+<button class="abtn " style="--ac:#f87171" data-a="action" data-e="script.demo_lights_out">
 <ha-icon icon="mdi:power"></ha-icon>All off</button>
-<button class="abtn " style="--ac:#fbbf24" data-a="script" data-e="script.demo_open_downstairs_door" data-n="Open downstairs door">
+<button class="abtn " style="--ac:#fbbf24" data-a="action" data-e="script.demo_open_downstairs_door">
 <ha-icon icon="mdi:door-open"></ha-icon>Open downstairs door</button></div></div>
 <div class="cols">
 <div class="col">
@@ -211,28 +211,28 @@
 <div class="big" style="color:#9aa6c0">Offline</div>
 <div class="sub" style="white-space:normal">Pick a program</div></div></div><span class="lbl">Program</span>
 <div class="selw">
-<select data-sel="select.demo_washing_machine_selected_program" disabled="">
+<select data-sel="select.demo_washing_machine_selected_program" data-w="washer" disabled="">
 <option value="" selected="" disabled="">Choose program</option></select>
 <ha-icon icon="mdi:chevron-down"></ha-icon></div>
 <div class="grid2">
 <div><span class="lbl">Temperature</span>
 <div class="selw">
-<select data-sel="select.demo_washing_machine_washing_temperature" disabled="">
+<select data-sel="select.demo_washing_machine_washing_temperature" data-w="washer" disabled="">
 <option value="" selected="" disabled="">Not used</option></select>
 <ha-icon icon="mdi:chevron-down"></ha-icon></div></div>
 <div><span class="lbl">Spin</span>
 <div class="selw">
-<select data-sel="select.demo_washing_machine_spin_speed" disabled="">
+<select data-sel="select.demo_washing_machine_spin_speed" data-w="washer" disabled="">
 <option value="" selected="" disabled="">Not used</option></select>
 <ha-icon icon="mdi:chevron-down"></ha-icon></div></div></div><span class="note">&nbsp;</span>
 <div class="wctl">
-<button class="rb on" data-a="wpower" title="Power">
+<button class="rb on" data-a="wpower" data-w="washer" title="Power">
 <ha-icon icon="mdi:power"></ha-icon></button>
-<button class="rb dis" data-a="wbtn" data-e="button.demo_washing_machine_start" title="Start">
+<button class="rb dis" data-a="wstart" data-w="washer" title="Start">
 <ha-icon icon="mdi:play"></ha-icon></button>
-<button class="rb dis" data-a="wbtn" data-e="button.demo_washing_machine_pause" title="Pause">
+<button class="rb dis" data-a="wpause" data-w="washer" title="Pause">
 <ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="rb dis " data-a="wabort" title="Abort">
+<button class="rb dis" data-a="wstop" data-w="washer" title="Stop">
 <ha-icon icon="mdi:stop"></ha-icon></button></div></div>
 <div class="card" id="s-security">
 <div class="ttl"><span>
@@ -249,7 +249,7 @@
 <div><b>Offline</b>Smoke</div></div></div>
 <div class="cur">
 <ha-icon icon="mdi:curtains"></ha-icon>
-<div class="cn" data-a="info" data-e="cover.demo_curtain">Curtain<small>Unavailable</small></div>
+<div class="cn" data-a="info" data-e="cover.demo_curtain">Left curtain<small>Unavailable</small></div>
 <button class="rb" data-a="cover" data-s="open_cover" data-e="cover.demo_curtain" aria-label="Open">
 <ha-icon icon="mdi:arrow-expand-horizontal"></ha-icon></button>
 <button class="rb" data-a="cover" data-s="stop_cover" data-e="cover.demo_curtain" aria-label="Stop">
@@ -258,7 +258,7 @@
 <ha-icon icon="mdi:arrow-collapse-horizontal"></ha-icon></button></div>
 <div class="cur">
 <ha-icon icon="mdi:curtains"></ha-icon>
-<div class="cn" data-a="info" data-e="cover.demo_curtain_2">Curtain 2<small>Unavailable</small></div>
+<div class="cn" data-a="info" data-e="cover.demo_curtain_2">Right curtain<small>Unavailable</small></div>
 <button class="rb" data-a="cover" data-s="open_cover" data-e="cover.demo_curtain_2" aria-label="Open">
 <ha-icon icon="mdi:arrow-expand-horizontal"></ha-icon></button>
 <button class="rb" data-a="cover" data-s="stop_cover" data-e="cover.demo_curtain_2" aria-label="Stop">
@@ -290,7 +290,7 @@
 <div class="vt" data-a="info" data-e="vacuum.demo_robot_robot_cleaner">
 <div class="big" style="color:#4ade80">Unavailable</div>
 <div class="sub"></div></div>
-<button class="pb go" data-a="vgo">
+<button class="pb go" data-a="vgo" data-v="robot">
 <ha-icon icon="mdi:play"></ha-icon>Start cleanup</button></div></div>
 <div class="mus" id="s-music">
 <div class="pl" data-ent="media_player.demo_lounge_audio">
@@ -337,7 +337,8 @@
 <div><b>–°</b><span>Unavailable outside</span><small></small></div></div></div>
 <div class="card" id="s-health">
 <div class="ttl"><span>
-<ha-icon icon="mdi:heart-pulse"></ha-icon>Home health</span></div>
+<ha-icon icon="mdi:heart-pulse"></ha-icon>Home health</span>
+<button class="pill" style="min-height:44px" data-a="nav" data-p="/overview/health">Details ↗</button></div>
 <div class="li ">
 <ha-icon icon="mdi:lightbulb-group"></ha-icon><span><b>0</b> lights on</span></div>
 <div class="li ">
@@ -347,7 +348,7 @@
 <div class="li ">
 <ha-icon icon="mdi:package-up"></ha-icon><span><b>0</b> updates pending</span></div>
 <div class="li ">
-<ha-icon icon="mdi:lan-disconnect"></ha-icon><span><b>0</b> entities unavailable</span></div>
+<ha-icon icon="mdi:lan-disconnect"></ha-icon><span><b>0</b> groups with unavailable entities</span></div>
 <div class="li ">
 <ha-icon icon="mdi:battery-check"></ha-icon><span>All batteries healthy</span></div>
 <div class="li warn">
@@ -381,7 +382,7 @@
 [7] data-a=info data-e=sensor.demo_washing_machine_operation_state "OfflinePick a program"
   tap 1: more-info sensor.demo_washing_machine_operation_state
   tap 2: more-info sensor.demo_washing_machine_operation_state
-[8] data-sel=select.demo_washing_machine_selected_program "Choose program"
+[8] data-sel=select.demo_washing_machine_selected_program data-w=washer "Choose program"
   tap 1: no option to pick
   tap 2: no option to pick
 [9] data-a=info data-e=lock.demo_front "UnavailableSmart lock"
@@ -393,10 +394,10 @@
 [11] data-a=info data-e=binary_sensor.demo_smoke_detector_smoke "OfflineSmoke"
   tap 1: more-info binary_sensor.demo_smoke_detector_smoke
   tap 2: more-info binary_sensor.demo_smoke_detector_smoke
-[12] data-a=info data-e=cover.demo_curtain "CurtainUnavailable"
+[12] data-a=info data-e=cover.demo_curtain "Left curtainUnavailable"
   tap 1: more-info cover.demo_curtain
   tap 2: more-info cover.demo_curtain
-[13] data-a=info data-e=cover.demo_curtain_2 "Curtain 2Unavailable"
+[13] data-a=info data-e=cover.demo_curtain_2 "Right curtainUnavailable"
   tap 1: more-info cover.demo_curtain_2
   tap 2: more-info cover.demo_curtain_2
 [14] data-a=info data-e=sensor.demo_living_room_air_temperature "Living room –"

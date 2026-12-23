@@ -8,9 +8,6 @@ const htmlEntities: Readonly<Record<string, string | undefined>> = {
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 };
 
-/** A dashboard path on this Home Assistant instance. */
-export const isDashboardPath = (s: unknown): s is string => typeof s === 'string' && /^\/(?!\/)[\w/-]+$/.test(s);
-
 /** First letter upper case. */
 export const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 

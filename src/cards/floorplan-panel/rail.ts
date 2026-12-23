@@ -1,28 +1,27 @@
-import type { HassStates } from '../../core/ha.ts';
-import { stateObj } from '../../core/ha.ts';
-import type { MapConfig } from './config.ts';
-import type { ForecastEntry } from '../../features/weather/weather.ts';
-// The side panel's own cards as HTML: weather, the vacuum button and three more. The music card is the shared
-// player (music.ts).
-// The card puts each into the panel and redraws it only when its HTML changes.
+// The side panel's own cards as HTML: weather, a button per robot vacuum, and the home's buttons. The music card is the
+// shared player (features/music/). The panel redraws each only when its HTML changes.
 
-import { stateOf } from '../../core/ha.ts';
-import { outsideReading } from '../../features/weather/outside.ts';
-import { humanize, esc } from '../../core/text.ts';
-import { weatherIcon, weatherName } from '../../features/weather/weather.ts';
-import { vacuumBusy } from '../../devices/vacuum/vacuum.ts';
-import { vacuumJob } from './vacuum.ts';
+import { stateObj, stateOf } from '../../core/ha.ts';
+import type { HassStates } from '../../core/ha.ts';
+import { esc } from '../../core/text.ts';
+import { readVacuum } from '../../devices/vacuum/index.ts';
+import type { Vacuum } from '../../devices/vacuum/index.ts';
+import { weatherIcon, weatherName } from '../../devices/weather.ts';
+import type { ForecastEntry } from '../../devices/weather.ts';
+import { actionsOn, devicesOf } from '../../home/home.ts';
+import type { Home } from '../../home/home.ts';
+import { outsideReading } from '../../home/rooms.ts';
 
 const WIND_DIRECTIONS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
 /** Weather: now (our own thermometer's temperature), the next 8 hours and the next 5 days. Tap the top row for HA's weather details. */
-export function weatherCardHtml(hass: HassStates | undefined, c: MapConfig, hourly: ForecastEntry[], daily: ForecastEntry[]) {
-  const wxs = stateObj(hass, c.weather);
+export function weatherCardHtml(hass: HassStates | undefined, home: Home, hourly: ForecastEntry[], daily: ForecastEntry[]) {
+  const wxs = stateObj(hass, home.weather);
   const wa = (wxs && wxs.attributes) || {};
   const wc = wxs ? String(wxs.state) : '';
   const tf = (d: string | number, o: Intl.DateTimeFormatOptions) => {
     try {
-      return new Date(d).toLocaleString('en-GB', Object.assign({ timeZone: c.time_zone }, o));
+      return new Date(d).toLocaleString('en-GB', Object.assign({ timeZone: home.timeZone }, o));
     } catch (e) {
       return '';
     }
@@ -54,22 +53,16 @@ export function weatherCardHtml(hass: HassStates | undefined, c: MapConfig, hour
     })
     .join('');
   const wind = Number.isFinite(wa.wind_speed) ? `Wind ${Math.round(Number(wa.wind_speed))} ${wa.wind_speed_unit || 'm/s'}${wbr ? ` ${wbr}` : ''}` : '';
-  return `<div class="wx-now" data-more="${esc(c.weather)}"><ha-icon icon="${weatherIcon(wc)}"></ha-icon><div class="wx-t">${dg(outsideReading(hass, c).temp)}</div><div class="rc-grow"><div class="wx-c">${esc(weatherName(wc))}</div><div class="rc-s">${esc([wind, Number.isFinite(wa.humidity) ? `${Math.round(Number(wa.humidity))}% humidity` : ''].filter(Boolean).join(' · '))}</div></div></div>${hrs ? `<div class="wx-hrs">${hrs}</div>` : ''}${days ? `<div class="wx-days">${days}</div>` : ''}`;
+  return `<div class="wx-now" data-more="${esc(home.weather)}"><ha-icon icon="${weatherIcon(wc)}"></ha-icon><div class="wx-t">${dg(outsideReading(hass, home).temp)}</div><div class="rc-grow"><div class="wx-c">${esc(weatherName(wc))}</div><div class="rc-s">${esc([wind, Number.isFinite(wa.humidity) ? `${Math.round(Number(wa.humidity))}% humidity` : ''].filter(Boolean).join(' · '))}</div></div></div>${hrs ? `<div class="wx-hrs">${hrs}</div>` : ''}${days ? `<div class="wx-days">${days}</div>` : ''}`;
 }
 
-/** Vacuum: one button, "Vacuum everywhere", or "Send vacuum home" while it cleans. */
-export function vacuumCardHtml(hass: HassStates | undefined, c: MapConfig, pending: string) {
-  const vs = stateOf(hass, c.vacuum_status);
-  const battery = parseFloat(stateOf(hass, c.vacuum_battery));
-  const busy = vacuumBusy(stateOf(hass, c.vacuum), vs);
-  return `<button class="pb rc-vb${busy ? ' go' : ''}" data-vac="${busy ? 'home' : 'all'}" aria-label="${busy ? 'Send the vacuum home' : 'Clean everywhere'}"><span class="rc-vi"><ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">${busy ? 'Send vacuum home' : 'Vacuum everywhere'}</span><span class="rc-vs">${esc((pending || vacuumJob(hass, c, vs) || humanize(vs)) + (Number.isFinite(battery) ? ` · ${Math.round(battery)}%` : ''))}</span></span><ha-icon class="rc-vc" icon="${busy ? 'mdi:home-import-outline' : 'mdi:play'}"></ha-icon></button>`;
-}
+/** A button per robot: "Vacuum everywhere", or "Send vacuum home" while it cleans. */
+export const vacuumsHtml = (hass: HassStates | undefined, home: Home, pressed: (vacuum: Vacuum) => string) => devicesOf(home, 'vacuum').map((vacuum, _, all) => {
+  const v = readVacuum(hass, vacuum);
+  const name = all.length > 1 ? vacuum.name : 'Vacuum';
+  return `<button class="pb rc-vb${v.cleaning ? ' go' : ''}" data-vac="${v.cleaning ? 'home' : 'all'}" data-robot="${esc(vacuum.id)}" aria-label="${v.cleaning ? 'Send the vacuum home' : 'Clean everywhere'}"><span class="rc-vi"><ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">${v.cleaning ? `Send ${esc(all.length > 1 ? name : 'vacuum')} home` : `${esc(name)} everywhere`}</span><span class="rc-vs">${esc((pressed(vacuum) || v.text) + (v.battery != null ? ` · ${Math.round(v.battery)}%` : ''))}</span></span><ha-icon class="rc-vc" icon="${v.cleaning ? 'mdi:home-import-outline' : 'mdi:play'}"></ha-icon></button>`;
+}).join('');
 
-/** Goodnight, every light off, and the downstairs door. A script that is running lights its button. */
-export function actionsHtml(hass: HassStates | undefined, c: MapConfig) {
-  const script = (id: string | undefined, name: string, icon: string) => id
-    ? `<button class="abtn${stateOf(hass, id) === 'on' ? ' run' : ''}" data-script="${esc(id)}"><ha-icon icon="mdi:${icon}"></ha-icon>${esc(name)}</button>` : '';
-  return script(c.goodnight, c.labels.night, 'weather-night')
-    + (c.rooms.some((r) => r.fixtures.length) ? '<button class="abtn" data-aoff><ha-icon icon="mdi:power"></ha-icon>All off</button>' : '')
-    + script(c.downstairs, 'Downstairs', 'door-open');
-}
+/** The home's buttons. A script that is running lights its button; `armed` waits for a second tap. */
+export const actionsHtml = (hass: HassStates | undefined, home: Home, armed: string | null) => actionsOn(home, 'map').map(({ run, name, short = name, icon = 'mdi:gesture-tap-button' }) =>
+  `<button class="abtn${stateOf(hass, run) === 'on' ? ' run' : ''}${armed === run ? ' arm' : ''}" data-action="${esc(run)}"><ha-icon icon="${esc(icon)}"></ha-icon>${armed === run ? 'Tap again' : esc(short)}</button>`).join('');

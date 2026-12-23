@@ -1,20 +1,21 @@
 import { attrOf, openMoreInfo, stateOf } from '../../core/ha.ts';
 import type { HassStates, ServiceData } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
-import { canStop, hasLibrary, playPosition, rememberSeek, trackTime } from './model.ts';
+import { canStop, playPosition, rememberSeek, trackTime } from '../../devices/player/player.ts';
 
 type Call = (domain: string, service: string, data: ServiceData) => unknown;
 interface PlayerContext {
   hass?: HassStates | undefined;
   call: Call;
   card: EventTarget;
-  library(id: string): void;
+  /** Opens the library for a player. Returns false when it has none: then its details open. */
+  library(id: string): boolean;
   volumeDrag(active: boolean): void;
 }
 
 /**
- * Makes the players in `root` work. ctx() gives { hass, call(domain, service, data), card, library(id) }:
- * `card` for HA's details dialog, `library(id)` opens the music library for a player.
+ * Makes the players in `root` work. ctx() gives { hass, call(domain, service, data), card, library(id) }: `card` for
+ * HA's details dialog.
  * The volume is sent when the slider is let go. volumeDrag(active) holds redraws until HA catches up.
  */
 export function bindPlayer(root: ShadowRoot | HTMLElement, ctx: () => PlayerContext) {
@@ -56,8 +57,7 @@ export function bindPlayer(root: ShadowRoot | HTMLElement, ctx: () => PlayerCont
     else if (act === 'power') media(stateOf(hass, id) === 'off' ? 'turn_on' : 'turn_off');
     else if (act === 'info') openMoreInfo(card, id);
     else if (act === 'lib') {
-      if (hasLibrary) library(id);
-      else openMoreInfo(card, id);
+      if (!library(id)) openMoreInfo(card, id);
     }
     else if (act === 'seek' && ev instanceof MouseEvent) {
       const duration = parseFloat(String(attrOf(hass, id, 'media_duration')));

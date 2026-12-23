@@ -1,18 +1,16 @@
 // The pages as HTML, from what model.ts read. Taps are data-act attributes (index.ts handles them).
 
-import { dialSvg } from '../../ui/dial.ts';
+import { dialSvg } from '../../features/climate/dial.ts';
 import { WARMTH_SCALE, levelBarHtml } from '../../ui/level-bar.ts';
-import { SCENE_ICONS } from '../../devices/light/scenes.ts';
 import { cap, esc } from '../../core/text.ts';
 import { MODES } from './config.ts';
-import type { LivingConfig } from './config.ts';
 import type { readHome, readLights, readMovie, readMusic } from './model.ts';
 
 type HomeModel = ReturnType<typeof readHome>;
 type HeaderChip = HomeModel['chips'][number];
 
 const tapAttrs = (act: HeaderChip['act']) =>
-  !act ? '' : `data-act="${act.act}"${act.ent ? ` data-ent="${esc(act.ent)}"` : ''}${act.path ? ` data-path="${act.path}"` : ''} style="cursor:pointer"`;
+  !act ? '' : `data-act="${act.act}"${act.ent ? ` data-ent="${esc(act.ent)}"` : ''}${act.path ? ` data-path="${act.path}"` : ''}${act.id ? ` data-id="${esc(act.id)}"` : ''} style="cursor:pointer"`;
 
 const chip = (x: HeaderChip) => `<div class="chip${x.cls ? ` ${x.cls}` : ''}" ${tapAttrs(x.act)}><ha-icon icon="${x.icon}"></ha-icon>${esc(x.text)}</div>`;
 
@@ -52,7 +50,7 @@ function lightTile(h: HomeModel) {
     iconHtml: `<button class="lvb-i bulb" data-act="light" aria-label="Turn ${l.on ? 'off' : 'on'}">${bulbSvg(l)}</button>`,
   });
   const lamps = h.lamps.map((lamp) => `<span class="lamp${lamp.on ? ' on' : ''}${lamp.na ? ' na' : ''}" style="--lc:${lamp.rgb.join(',')}"><ha-icon icon="${esc(lamp.icon)}"></ha-icon></span>`).join('');
-  const scenes = h.scenes.map((s) => `<button class="pill scn" data-act="scene" data-ent="${esc(s.entity)}"><ha-icon icon="${esc(s.icon)}"></ha-icon>${esc(s.name)}</button>`).join('');
+  const scenes = h.scenes.map((s) => `<button class="pill scn" data-act="scene" data-ent="${esc(s.entity)}"><ha-icon icon="${esc(s.icon ?? 'mdi:palette')}"></ha-icon>${esc(s.name)}</button>`).join('');
   return [
     '<div class="card light">', dimmer,
     lamps && `<button class="lamps" data-act="nav" data-path="lights" aria-label="Each lamp">${lamps}<ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>`,
@@ -62,7 +60,7 @@ function lightTile(h: HomeModel) {
 }
 
 /** The home page. `player` is the one-row player, shown instead of the humidity while something is loaded. */
-export function homeHtml(h: HomeModel, c: LivingConfig, player: string) {
+export function homeHtml(h: HomeModel, player: string) {
   const t = h.thermostat;
   const l = h.light;
   const glow = l.on ? `radial-gradient(circle at 72% 62%,${l.color.replace('rgb(', 'rgba(').replace(')', ',.26)')},rgba(0,0,0,0) 62%)` : 'none';
@@ -76,16 +74,15 @@ export function homeHtml(h: HomeModel, c: LivingConfig, player: string) {
     `${skyHtml(h.background)}<div class="glow" style="background:${glow}"></div>`,
     '<div class="root">',
     `<div class="head"><div class="when"><div class="h1 clk">${esc(h.clock.time)}</div><div class="h2 dt">${esc(h.clock.date)}</div></div><div class="chips">${h.chips.map(chip).join('')}</div></div>`,
-    c.climate && `<div class="card therm"><div class="dial">${dialSvg(t, c.climate, true)}</div><div class="ctl"><button class="rb" data-act="minus" aria-label="Lower"><ha-icon icon="mdi:minus"></ha-icon></button><div class="modes">${modes}</div><button class="rb" data-act="plus" aria-label="Raise"><ha-icon icon="mdi:plus"></ha-icon></button></div></div>`,
-    c.light && lightTile(h),
+    h.climate && `<div class="card therm"><div class="dial">${dialSvg(t, h.climate, true)}</div><div class="ctl"><button class="rb" data-act="minus" aria-label="Lower"><ha-icon icon="mdi:minus"></ha-icon></button><div class="modes">${modes}</div><button class="rb" data-act="plus" aria-label="Raise"><ha-icon icon="mdi:plus"></ha-icon></button></div></div>`,
+    h.hasLight && lightTile(h),
     '<div class="act">',
-    c.movie && '<button class="abtn" data-act="nav" data-path="movie"><ha-icon icon="mdi:movie-open-outline"></ha-icon><span>Movie night</span></button>',
-    h.scooter ? `<button class="abtn ${h.scooter.on ? 'on' : ''}" data-act="scooter"><ha-icon icon="mdi:scooter-electric"></ha-icon><span>${esc(h.scooter.name)}</span></button>` : '',
-    c.vacuum && `<button class="abtn ${h.cleaning ? 'on' : ''}" data-act="cleanup"><ha-icon icon="${h.cleaning ? 'mdi:home-import-outline' : 'mdi:robot-vacuum'}"></ha-icon><span>${h.cleaning ? 'Stop & go home' : c.vacuum_room == null ? 'Start cleanup' : 'Vacuum this room'}</span><small>${esc(h.vacuumText)}</small></button>`,
-    c.goodnight && `<button class="abtn ${h.goodnight.on ? 'on' : ''}" data-act="goodnight"><ha-icon icon="mdi:weather-night"></ha-icon><span>${esc(h.goodnight.name)}</span></button>`,
+    h.films && `<button class="abtn" data-act="nav" data-path="movie"><ha-icon icon="mdi:movie-open-outline"></ha-icon><span>${esc(h.films)}</span></button>`,
+    ...h.vacuums.map((v) => `<button class="abtn ${v.cleaning ? 'on' : ''}" data-act="cleanup" data-id="${esc(v.id)}"><ha-icon icon="${v.cleaning ? 'mdi:home-import-outline' : 'mdi:robot-vacuum'}"></ha-icon><span>${v.cleaning ? 'Stop &amp; go home' : v.single ? 'Vacuum this room' : 'Start cleanup'}</span><small>${esc(v.text)}</small></button>`),
+    ...h.actions.map((a) => `<button class="abtn ${a.on ? 'on' : ''}" data-act="action" data-id="${esc(a.run)}"><ha-icon icon="${esc(a.icon)}"></ha-icon><span>${esc(a.name)}</span></button>`),
     '</div>',
     player ? `<div class="card low">${player}</div>`
-      : c.humidity && `<div class="card low hum"><div class="hv"><b>${h.humidity == null ? '–' : Math.round(h.humidity)}%</b><span>Humidity</span></div><div class="spark">${sparkSvg(h.history)}</div></div>`,
+      : h.hasHumidity && `<div class="card low hum"><div class="hv"><b>${h.humidity == null ? '–' : Math.round(h.humidity)}%</b><span>Humidity</span></div><div class="spark">${sparkSvg(h.history)}</div></div>`,
     '</div>',
     smokeHtml(h.smoke),
   ].filter(Boolean).join('');
@@ -101,7 +98,7 @@ export function lightsHtml(m: ReturnType<typeof readLights>) {
   })).join('');
   // Four rows fit. With more scenes than two columns hold, narrower buttons have the icon above the name.
   const columns = Math.max(2, Math.ceil(m.scenes.length / 4));
-  const scenes = m.scenes.map((s) => `<button class="${columns > 2 ? 'abtn' : 'pill'}" data-act="scene" data-ent="${esc(s.id)}"><ha-icon icon="${SCENE_ICONS[s.k] || 'mdi:palette'}"></ha-icon><span>${esc(cap(s.nm))}</span></button>`).join('');
+  const scenes = m.scenes.map((s) => `<button class="${columns > 2 ? 'abtn' : 'pill'}" data-act="scene" data-ent="${esc(s.id)}"><ha-icon icon="${s.icon}"></ha-icon><span>${esc(cap(s.name))}</span></button>`).join('');
   return [
     skyHtml(m.background), backHtml,
     `<div class="lights"><div class="lh"><b>${esc(m.name)} lights</b><span>${on ? `${on} of ${m.lamps.length} on` : 'All off'}</span></div>`,
@@ -115,16 +112,16 @@ export function lightsHtml(m: ReturnType<typeof readLights>) {
 export const movieHtml = (m: ReturnType<typeof readMovie>) => `${skyHtml(m.background)}${backHtml}<div class="movie"></div>${smokeHtml(m.smoke)}`;
 
 /**
- * The music page: the shared player, big, over the cover art (or the sky), with a back button. While Plex plays on
- * the TV it shows Plex, and two buttons switch between them.
+ * The music page: the shared player, big, over the cover art (or the sky), with a back button. While a film plays on
+ * the TV it shows that, and two buttons switch between them. `film`: the film player's name and icon.
  */
-export function musicHtml(m: ReturnType<typeof readMusic>, player: string, showPlex: boolean) {
-  const source = (id: string, label: string, on: boolean) =>
-    `<button class="rb${on ? ' on' : ''}" data-act="source" data-source="${id}" aria-label="${label}" aria-pressed="${on}"><ha-icon icon="mdi:${id}"></ha-icon></button>`;
+export function musicHtml(m: ReturnType<typeof readMusic>, player: string, film: { name: string; icon: string }, showFilm: boolean) {
+  const source = (id: string, icon: string, label: string, on: boolean) =>
+    `<button class="rb${on ? ' on' : ''}" data-act="source" data-source="${id}" aria-label="${esc(label)}" aria-pressed="${on}"><ha-icon icon="${icon}"></ha-icon></button>`;
   return [
-    m.art && !showPlex ? `<div class="artbg" style="background-image:url('${esc(m.art)}')"></div><div class="shade"></div>` : skyHtml(m.background),
+    m.art && !showFilm ? `<div class="artbg" style="background-image:url('${esc(m.art)}')"></div><div class="shade"></div>` : skyHtml(m.background),
     backHtml,
-    m.plex ? `<div class="sources">${source('plex', 'Plex', showPlex)}${source('music', 'Music', !showPlex)}</div>` : '',
+    m.film ? `<div class="sources">${source('film', film.icon, film.name, showFilm)}${source('music', 'mdi:music', 'Music', !showFilm)}</div>` : '',
     `<div class="mroot">${player}</div>`,
     smokeHtml(m.smoke),
   ].join('');

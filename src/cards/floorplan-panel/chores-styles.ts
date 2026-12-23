@@ -1,9 +1,8 @@
 // Chores on the map: the lights fade out, so what glows is the rooms picked for the vacuum. Then the side panel's
 // vacuum and washer.
 
-import { SKY, SKY_INK } from '../../ui/styles.ts';
-import { roamKeyframes, robotMotionCss } from '../../devices/vacuum/vacuum.ts';
-import { k } from '../../features/floorplan/geometry.ts';
+import { k, SKY, SKY_INK } from '../../ui/styles.ts';
+import { roamKeyframes, robotMotionCss } from '../../devices/vacuum/drawing.ts';
 
 const tint = (strength: number) => `color-mix(in srgb,${SKY} ${strength}%,transparent)`;
 
@@ -16,7 +15,7 @@ export const choresCss = `
     .rc:not(.cl){display:none!important}
     .layer-toggle{visibility:hidden}
     .glow{opacity:.1}
-    :is(.fx,.spk,.cinema,#b-tub,#b-smoke,#b-lock){opacity:0;pointer-events:none}
+    :is(.fx,.spk,.cinema,[data-kind=heater],[data-kind=smoke],[data-kind=lock]){opacity:0;pointer-events:none}
     :is(.bulbs,.bulbh,.tvl,.radglow,.steam,.curt){opacity:0;pointer-events:none}
     .floor{fill:rgba(185,215,255,.08);transition:fill .3s}
     .floor.no{fill:rgba(2,6,18,.35);cursor:default}
@@ -55,13 +54,13 @@ export const choresCss = `
   #chore-more .abtn{min-height:62px;font-size:14px}
   #chore-more .abtn ha-icon{--mdc-icon-size:22px}
   #chore-wash>*{--u:clamp(5.6px,.72vmin,6.6px)}
-  #chore-laundry{display:none;flex-direction:row;justify-content:flex-start;gap:14px;min-height:64px;padding:0 16px;text-align:left}
-  #chore-laundry span{flex:1}
-  #chore-laundry :is(b,small){display:block;font-size:16px;font-weight:600}
-  #chore-laundry small{font-size:13.5px;font-weight:400;opacity:.8;margin-top:2px}
-  #chore-laundry ha-icon{--mdc-icon-size:26px;flex:none}
+  .chore-machine{display:none;flex-direction:row;justify-content:flex-start;gap:14px;min-height:64px;padding:0 16px;text-align:left}
+  .chore-machine span{flex:1}
+  .chore-machine :is(b,small){display:block;font-size:16px;font-weight:600}
+  .chore-machine small{font-size:13.5px;font-weight:400;opacity:.8;margin-top:2px}
+  .chore-machine ha-icon{--mdc-icon-size:26px;flex:none}
   @media(max-width:1099px),(max-height:999px){
-    #chore-laundry{display:flex}
+    .chore-machine{display:flex}
     #chore-wash{display:none}
   }
   ${roamKeyframes}${robotMotionCss}

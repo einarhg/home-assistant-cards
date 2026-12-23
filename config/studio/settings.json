@@ -1,0 +1,34 @@
+{
+  "version": 2,
+  "home": { "time_zone": "Europe/Paris" },
+  "rooms": {
+    "loft": {
+      "name": "Loft",
+      "icon": "mdi:sofa",
+      "light": "light.loft",
+      "temperature": "sensor.loft_air",
+      "humidity": "sensor.loft_moisture",
+      "climate": "climate.loft"
+    }
+  },
+  "actions": [{ "name": "Reading", "icon": "mdi:book", "colour": "#fde68a", "run": "script.reading" }],
+  "chart": [{ "room": "loft", "colour": "#38bdf8" }],
+  "plan": {
+    "floors": [
+      {
+        "id": "main",
+        "name": "Home",
+        "view": [0, 0, 680, 440],
+        "walls": { "outer": [[[660, 420], [660, 20], [20, 20], [20, 420], [660, 420]]] },
+        "openings": [{ "type": "window", "from": [164, 420], "to": [510, 420] }],
+        "rooms": {
+          "loft": {
+            "outline": [[20, 20], [660, 20], [660, 420], [20, 420]],
+            "label": [350, 310],
+            "lamps": [{ "name": "Reading", "icon": "mdi:lamp", "lights": ["light.loft"], "at": [410, 125], "glow": 230 }]
+          }
+        }
+      }
+    ]
+  }
+}

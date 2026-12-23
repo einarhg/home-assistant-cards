@@ -13,9 +13,7 @@
 <div class="h2 dt">Thursday, December 17</div></div>
 <div class="chips">
 <div class="chip">
-<ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>6°</div>
-<div class="chip" data-act="more" data-ent="sensor.demo_washing_machine_operation_state" style="cursor:pointer">
-<ha-icon icon="mdi:washing-machine"></ha-icon>Washer on</div></div></div>
+<ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>6°</div></div></div>
 <div class="card therm">
 <div class="dial">
 <svg viewBox="-12 -12 224 204">
@@ -70,9 +68,9 @@
 <button class="pill scn" data-act="scene" data-ent="scene.demo_living_room_energize">
 <ha-icon icon="mdi:lightbulb-alert"></ha-icon>Energize</button></div></div>
 <div class="act">
-<button class="abtn " data-act="cleanup">
+<button class="abtn " data-act="cleanup" data-id="robot">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Vacuum this room</span><small>Charged</small></button>
-<button class="abtn " data-act="goodnight">
+<button class="abtn " data-act="action" data-id="script.demo_goodnight">
 <ha-icon icon="mdi:weather-night"></ha-icon><span>Goodnight</span></button></div>
 <div class="card low">
 <div class="pl strip" data-ent="media_player.demo_lounge_audio">
@@ -87,5 +85,4 @@
 <div class="toast"></div>
 
 ## Buttons
-[0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Washer on"
-  tap 1: more-info sensor.demo_washing_machine_operation_state; html b2386296
+

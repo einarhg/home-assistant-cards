@@ -1,20 +1,24 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { outsideReading } from '../../src/features/weather/outside.ts';
+import { outsideReading } from '../../src/home/rooms.ts';
+import { device, exampleHome } from '../example.mts';
 import { ShowerSteam, FALL_WAIT } from '../../src/features/floorplan/shower.ts';
 import { Pending } from '../../src/core/pending.ts';
-import { VacuumControl } from '../../src/devices/vacuum/vacuum.ts';
-import { ThermostatTargets } from '../../src/ui/dial.ts';
+import { VacuumControl } from '../../src/devices/vacuum/index.ts';
+import { ThermostatTargets } from '../../src/devices/climate/thermostat.ts';
 import type { HassState } from '../../src/core/ha.ts';
 
-const config = { outside_temp: 'temp', outside_hum: 'hum', weather: 'weather' };
+const home = exampleHome((s) => {
+  Object.assign(s.rooms.balcony!, { temperature: 'sensor.temp', humidity: 'sensor.hum' });
+  s.home!.weather = 'weather.w';
+});
 
 test('balcony values expire independently and an unchanged fresh report restores the temperature', (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 11, 18) });
   const temp: HassState = { state: '-2', last_updated: new Date().toISOString() };
   const hum: HassState = { state: '58', last_changed: temp.last_updated! };
   const weather = { state: 'cloudy', attributes: { temperature: 4, humidity: 81 } };
-  const read = () => outsideReading({ states: { temp, hum, weather } }, config);
+  const read = () => outsideReading({ states: { 'sensor.temp': temp, 'sensor.hum': hum, 'weather.w': weather } }, home);
   t.mock.timers.tick(6 * 3600_000);
   assert.equal(read().temp, -2);
   hum.last_updated = new Date().toISOString();
@@ -26,7 +30,7 @@ test('balcony values expire independently and an unchanged fresh report restores
 });
 
 test('no sensor or forecast produces no invented temperature', () => {
-  assert.equal(outsideReading({ states: {} }, config).temp, null);
+  assert.equal(outsideReading({ states: {} }, home).temp, null);
 });
 
 test('redrawing the same sample cannot restart steam after a sustained fall', () => {
@@ -55,13 +59,14 @@ test('a late rejection cannot cancel a newer selection, even if the value is ide
 
 test('rejected vacuum and heating actions clear pending indicators immediately', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
-  const card = { config: { vacuum: 'robot' }, hass: undefined, isConnected: true, call: async () => false, redraw() {} };
+  const robot = device(home, 'vacuum');
+  const card = { hass: undefined, isConnected: true, call: async () => false, redraw() {} };
   const vacuum = new VacuumControl(card);
   const targets = new ThermostatTargets(card);
   targets.set('office', 23);
-  const request = vacuum.run('home');
-  assert.ok(vacuum.busy);
+  const request = vacuum.run(robot, { do: 'home' });
+  assert.ok(vacuum.busy(robot));
   assert.equal(await request, false);
-  assert.equal(vacuum.busy, '');
+  assert.equal(vacuum.busy(robot), '');
   assert.equal(targets.get('office'), null);
 });

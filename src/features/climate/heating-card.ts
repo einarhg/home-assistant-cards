@@ -1,26 +1,25 @@
-import { ThermostatTargets } from '../../ui/dial.ts';
-import { BaseCard } from '../../ui/base-card.ts';
+import { ThermostatTargets } from '../../devices/climate/thermostat.ts';
+import { BaseCard, defineCard } from '../../ui/base-card.ts';
 import { attrOf, numberOf, openMoreInfo } from '../../core/ha.ts';
 import type { HassServices, HassStates } from '../../core/ha.ts';
 import { HistoryRequest } from '../../core/history.ts';
 import type { HassWebSocket, HistoryResult } from '../../core/history.ts';
-import { ROOMS } from '../../home/house.ts';
+import type { Room } from '../../home/home.ts';
 import { oneDecimal } from '../../core/num.ts';
 import { esc } from '../../core/text.ts';
 import { panelCss } from '../../ui/panel.ts';
 import { framedCss, headerHeight } from '../../ui/styles.ts';
 
 const hour = 3600000;
-const metrics = { temp: 'Temperature', valve: 'Valve opening', humidity: 'Humidity' };
+const metrics = { temperature: 'Temperature', valve: 'Valve opening', humidity: 'Humidity' };
 type Metric = keyof typeof metrics;
-type Room = { name: string; climate: string; temp?: string; humidity?: string; valve?: string };
-export type HeatingConfig = { rooms: Room[] };
+type HeatedRoom = Room & { climate: string };
 declare global {
   interface HTMLElementTagNameMap {
     'heating-history-card': Heating;
   }
 }
-type Home = HassStates & HassServices & HassWebSocket;
+type Hass = HassStates & HassServices & HassWebSocket;
 
 // HA records changes, not evenly spaced samples. Weight each reading by time
 // and leave a gap when the recorder has no usable readings for an hour.
@@ -65,11 +64,11 @@ function plot(values: (number | null)[], target: number | null, valve: boolean) 
 /** One rule per line, each only for the card as a page of its own or a tab, not in a popup. */
 const page = (rules: string) => rules.trim().split('\n').map((rule) => `:host(:not([embedded])) ${rule.trim()}`.replace(' {', '{')).join('\n');
 
-class Heating extends BaseCard<HeatingConfig, Home> {
-  protected override get defaults(): HeatingConfig {
-    return { rooms: ROOMS.flatMap(r => r.climate ? [{ ...r, climate: r.climate }] : []) };
-  }
-  metric: Metric = 'temp';
+class Heating extends BaseCard<object, Hass> {
+  protected override get defaults() { return {}; }
+  /** The rooms with a thermostat. */
+  private rooms: HeatedRoom[] = [];
+  metric: Metric = 'temperature';
   selected = 0;
   /** The hour picked on the chart's slider, 0 (24 hours ago) to 22; null at its right end, for now. */
   private picked: number | null = null;
@@ -78,29 +77,29 @@ class Heating extends BaseCard<HeatingConfig, Home> {
   request = new HistoryRequest();
   history?: HistoryResult;
   timer?: ReturnType<typeof setInterval>;
-  override setConfig(config?: Partial<HeatingConfig> | null) {
+  override reset() {
+    this.rooms = this.home.rooms.filter((room): room is HeatedRoom => !!room.climate);
     this.request.cancel();
-    this.targets.cancel();
     this.picked = null;
     this.sliding = false;
     this.selected = 0;
-    this.metric = 'temp';
+    this.metric = 'temperature';
     delete this.history;
-    super.setConfig(config);
   }
-  connectedCallback() {
+  override start() {
     this.timer = setInterval(() => this.load(), 300000);
     this.load();
   }
-  disconnectedCallback() {
-    this.targets.flush();
+  override stop(leaving: boolean) {
+    if (leaving) this.targets.flush();
+    else this.targets.cancel();
     this.sliding = false;
     clearInterval(this.timer);
     this.request.cancel();
   }
   /** Opens the room with this thermostat. */
   showRoom(climate: string) {
-    const index = this.config.rooms.findIndex((room) => room.climate === climate);
+    const index = this.rooms.findIndex((room) => room.climate === climate);
     if (index < 0) return;
     this.selected = index;
     this.picked = null;
@@ -108,13 +107,13 @@ class Heating extends BaseCard<HeatingConfig, Home> {
   }
   load() {
     if (!this.isConnected || !this.hass?.callWS) return;
-    const ids = this.config.rooms.flatMap(r => [r.temp, r.humidity, r.valve].filter((s): s is string => !!s));
+    const ids = this.rooms.flatMap(r => [r.temperature, r.humidity, r.valve].filter((s): s is string => !!s));
     if (ids.length) void this.request.load(this.hass, ids, 24 * hour, result => {
       this.history = result;
       this.redraw();
     }, { include_start_time_state: true });
   }
-  override update(h: Home | undefined) {
+  override update(h: Hass | undefined) {
     const initial = this._sig == null && !this.history;
     super.update(h);
     if (initial) this.load();
@@ -123,11 +122,11 @@ class Heating extends BaseCard<HeatingConfig, Home> {
   override shouldUpdate() {
     return !this.sliding;
   }
-  override signature(h: Home | undefined) {
-    return this.sigOf(h, this.config.rooms.flatMap(r => [r.climate, r.temp, r.humidity, r.valve]));
+  override signature(h: Hass | undefined) {
+    return this.sigOf(h, this.rooms.flatMap(r => [r.climate, r.temperature, r.humidity, r.valve]));
   }
   override onAction(data: DOMStringMap) {
-    const room = this.config.rooms[this.selected];
+    const room = this.rooms[this.selected];
     if (data.a === 'room' && data.entity) {
       if (this.hasAttribute('embedded') || room?.climate === data.entity) openMoreInfo(this, data.entity);
       else {
@@ -146,26 +145,26 @@ class Heating extends BaseCard<HeatingConfig, Home> {
     }
   }
   /** The big number and what it is: the reading now, or the average of the hour picked on the chart. */
-  private reading(r: Room, values: (number | null)[]) {
+  private reading(r: HeatedRoom, values: (number | null)[]) {
     const m = this.metric;
-    const format = (v?: number | null) => v == null ? '—' : m === 'temp' ? oneDecimal(v) + '°' : Math.round(v) + '%';
+    const format = (v?: number | null) => v == null ? '—' : m === 'temperature' ? oneDecimal(v) + '°' : Math.round(v) + '%';
     if (this.picked == null || !this.history || !values.length) return [format(numberOf(this.hass, r[m])), metrics[m] + ' now'] as const;
     const time = new Date(this.history.start + this.picked * hour).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
     return [format(values[this.picked]), time + ' · Hourly average'] as const;
   }
-  private detail(r: Room) {
+  private detail(r: HeatedRoom) {
     const m = this.metric;
     const target = this.targets.get(r.climate) ?? attrOf(this.hass, r.climate, 'temperature');
     const set = typeof target === 'number' ? target : null;
     const history = this.history;
     const values = history && !history.err && r[m] ? hourly(history, r[m]) : [];
     const numbers = values.filter((v): v is number => v != null);
-    const format = (v: number) => m === 'temp' ? oneDecimal(v) + '°' : Math.round(v) + '%';
+    const format = (v: number) => m === 'temperature' ? oneDecimal(v) + '°' : Math.round(v) + '%';
     const [value, label] = this.reading(r, numbers.length ? values : []);
     return `<section class="detail">
       <header><h2>${esc(r.name)}</h2>${set == null ? '' : `<div class="target"><button data-a="target" data-step="-1" aria-label="Lower target">−</button>Target ${set}°<button data-a="target" data-step="1" aria-label="Raise target">+</button></div>`}</header>
       <div class="reading"><strong>${value}</strong><span>${label}</span></div>
-      ${numbers.length ? `<div class="chart">${plot(values, m === 'temp' ? set : null, m === 'valve')}
+      ${numbers.length ? `<div class="chart">${plot(values, m === 'temperature' ? set : null, m === 'valve')}
         <input type="range" min="0" max="23" value="${this.picked ?? 23}" aria-label="Inspect hourly averages"></div>
         <footer><span>24 hours ago</span><span>Low ${format(Math.min(...numbers))} · High ${format(Math.max(...numbers))}</span><span>Now</span></footer>` : `<small>${history ? 'No history available' : 'Loading…'}</small>`}
     </section>`;
@@ -174,7 +173,7 @@ class Heating extends BaseCard<HeatingConfig, Home> {
   override afterRender() {
     const root = this.shadowRoot;
     const slider = root.querySelector<HTMLInputElement>('.chart input');
-    const room = this.config.rooms[this.selected];
+    const room = this.rooms[this.selected];
     const history = this.history;
     const id = room?.[this.metric];
     if (!slider || !history || !id) return;
@@ -200,25 +199,25 @@ class Heating extends BaseCard<HeatingConfig, Home> {
 
   override render() {
     const history = this.history;
-    const tabs = (Object.keys(metrics) as Metric[]).filter(k => this.config.rooms.some(r => r[k]));
+    const tabs = (Object.keys(metrics) as Metric[]).filter(k => this.rooms.some(r => r[k]));
     if (!tabs.includes(this.metric) && tabs.length) this.metric = tabs[0]!;
     const m = this.metric;
     const compact = this.hasAttribute('embedded');
-    const room = this.config.rooms[this.selected];
+    const room = this.rooms[this.selected];
     return `<main><article><header><h2><ha-icon icon="mdi:thermometer-lines"></ha-icon>Heating by room</h2><span>Last 24 hours</span></header>
       <nav>${tabs.map(k => `<button data-a="metric" data-metric="${k}" aria-pressed="${m===k}">${metrics[k]}</button>`).join('')}</nav>
-      <div class="comparison"><div>${this.config.rooms.map((r,i) => {
+      <div class="comparison"><div>${this.rooms.map((r,i) => {
         const value = numberOf(this.hass, r[m]);
         const target = this.targets.get(r.climate) ?? attrOf(this.hass, r.climate, 'temperature');
         const set = typeof target === 'number' ? target : null;
         const trend = !history ? 'Loading…' : history.err || !r[m] ? 'History unavailable' :
-          plot(hourly(history, r[m]), m === 'temp' ? set : null, m === 'valve');
+          plot(hourly(history, r[m]), m === 'temperature' ? set : null, m === 'valve');
         return `<button class="room" data-a="room" data-index="${i}" data-selected="${!compact && i === this.selected}" data-entity="${esc(r.climate)}">
           <span>${esc(r.name)}<small>${set == null ? 'No target' : 'Target ' + set + '°'}</small></span>
-          <span class="plot">${trend}</span><b>${value == null ? '—' : m === 'temp' ? oneDecimal(value)+'°' : Math.round(value)+'%'}</b>
+          <span class="plot">${trend}</span><b>${value == null ? '—' : m === 'temperature' ? oneDecimal(value)+'°' : Math.round(value)+'%'}</b>
           <ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
       }).join('')}</div>${!compact && room ? this.detail(room) : ''}</div>
-      <footer><span>Hourly averages${m === 'temp' ? ' · Dashed line shows target' : m === 'valve' ? ' · Each row scales to its peak' : ''}</span><span>${compact || this.config.rooms.length < 2 ? 'Tap a room for its thermostat' : 'Tap the selected room to open its thermostat'}</span></footer>
+      <footer><span>Hourly averages${m === 'temperature' ? ' · Dashed line shows target' : m === 'valve' ? ' · Each row scales to its peak' : ''}</span><span>${compact || this.rooms.length < 2 ? 'Tap a room for its thermostat' : 'Tap the selected room to open its thermostat'}</span></footer>
     </article></main>`;
   }
   static override styles = panelCss + `
@@ -274,4 +273,4 @@ class Heating extends BaseCard<HeatingConfig, Home> {
   `;
 }
 
-export const heating = ['heating-history-card', Heating, { name: 'Heating by room' }] as const;
+defineCard('heating-history-card', Heating, { name: 'Heating by room', description: 'Each room’s temperature, humidity and valve over a day' });

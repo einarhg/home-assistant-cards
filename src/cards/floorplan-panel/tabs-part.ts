@@ -3,7 +3,8 @@
 // address (#chores), so a link or a reload keeps it and Back returns to Home.
 
 import type { HomeMap } from './card.ts';
-import type { MapConfig } from './config.ts';
+import { devicesOf, mainPlayer } from '../../home/home.ts';
+import type { Home } from '../../home/home.ts';
 
 const TABS = [
   ['home', 'Home', 'floor-plan'],
@@ -14,21 +15,22 @@ const TABS = [
 ] as const;
 export type Tab = typeof TABS[number][0];
 
-/** The tabs this home has something for. */
-function tabsOf(c: MapConfig) {
+/** The tabs this home has something for, or the ones it picked. */
+function tabsOf(home: Home) {
   const has: Record<Tab, boolean> = {
     home: true,
-    lights: c.rooms.some((room) => room.fixtures.length || room.light),
-    climate: !!c.heating || c.rooms.some((room) => room.climate),
-    media: !!c.player,
-    chores: !!c.vacuum,
+    lights: home.lit.length > 0 || home.floors.some((floor) => floor.rooms.some((room) => room.lamps.length)),
+    climate: home.rooms.some((room) => room.climate),
+    media: !!mainPlayer(home),
+    chores: devicesOf(home, 'vacuum').length > 0,
   };
-  const tabs = TABS.filter(([key]) => has[key]);
+  const picked = home.tabs?.flatMap((id) => TABS.filter(([key]) => key === id)) ?? TABS;
+  const tabs = picked.filter(([key]) => has[key]);
   return tabs.length > 1 ? tabs : [];
 }
 
-export function tabsHtml(c: MapConfig, low = false) {
-  const tabs = tabsOf(c);
+export function tabsHtml(home: Home, low = false) {
+  const tabs = tabsOf(home);
   if (!tabs.length) return '';
   return `<nav class="panels${low ? ' low' : ''}" aria-label="Screens">${tabs.map(([key, name, icon]) =>
     `<button data-tab="${key}"><ha-icon icon="mdi:${icon}"></ha-icon><span>${name}</span></button>`).join('')}</nav>`;
@@ -66,12 +68,12 @@ export class TabsPart {
   /** Shows the tab in the address, unless the address is already another dashboard's. */
   private follow = () => {
     if (this.dashboardNow() !== this.dashboard) return;
-    this.show(tabsOf(this.card.config).find(([key]) => '#' + key === location.hash)?.[0] ?? 'home');
+    this.show(tabsOf(this.card.home).find(([key]) => '#' + key === location.hash)?.[0] ?? 'home');
   };
 
   open(tab: Tab) {
     if (tab === this.tab) {
-      if (tab === 'home') this.card.showRoom(null);
+      if (tab === 'home') this.card.showRoom(undefined);
       return;
     }
     const address = location.pathname + location.search + (tab === 'home' ? '' : `#${tab}`);

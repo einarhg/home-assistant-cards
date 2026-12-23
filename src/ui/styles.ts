@@ -8,6 +8,9 @@
  */
 export const u = (n: number) => `calc(var(--u)*${n})`;
 
+/** A size on the floor plan: n plan units at the plan's current scale. */
+export const k = (n: number) => `calc(var(--k)*${n}px)`;
+
 // --- Colours -----------------------------------------------------------------------------------
 
 /** Page background under the sky gradient. */

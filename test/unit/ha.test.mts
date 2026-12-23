@@ -15,10 +15,10 @@ test('sends the call to HA, with empty data when none is given', async () => {
     },
   };
   assert.equal(await callService(hass, 'light', 'toggle', { entity_id: 'light.a' }), true);
-  await callService(hass, 'vacuum', 'start', null, { area_id: 'kitchen' });
+  await callService(hass, 'vacuum', 'start', null);
   assert.deepEqual(calls, [
-    ['light', 'toggle', { entity_id: 'light.a' }, undefined],
-    ['vacuum', 'start', {}, { area_id: 'kitchen' }],
+    ['light', 'toggle', { entity_id: 'light.a' }],
+    ['vacuum', 'start', {}],
   ]);
 });
 

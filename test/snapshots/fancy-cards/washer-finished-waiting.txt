@@ -63,14 +63,14 @@
 <circle cx="120" cy="178" r="64" fill="#22c55e" opacity=".22" class="glow"></circle>
 <path d="M98 178 l16 16 l30 -34" fill="none" stroke="#eafff2" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"></path>
 <rect x="96" y="268" width="48" height="8" rx="4" fill="#b8c1d3"></rect></svg>
-<div class="title">Siemens washer</div>
+<div class="title">Washer</div>
 <div class="status">Finished</div>
 <div class="sub">–</div>
 <div class="chips"><span class="chip">40°C</span><span class="chip">1600 rpm</span><span class="chip">3 cycles</span></div>
 <div class="lw">
 <ha-icon icon="mdi:basket-unfill"></ha-icon>
 <div class="t"><b>Laundry waiting</b>Clean clothes are still in the drum</div>
-<button type="button">Mark emptied</button></div>
+<button type="button" data-act="emptied">Mark emptied</button></div>
 <div class="ctrl">
 <button class="rb on " data-act="power" title="Power">
 <ha-icon icon="mdi:power"></ha-icon></button>
@@ -78,12 +78,12 @@
 <ha-icon icon="mdi:play"></ha-icon></button>
 <button class="rb dis" data-act="pause" title="Pause">
 <ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="rb stopb dis" data-act="abort" title="Abort">
+<button class="rb stopb dis" data-act="stop" title="Stop">
 <ha-icon icon="mdi:stop"></ha-icon></button></div></div></ha-card>
 <style>.lw{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:10px 12px;border-radius:16px;background:rgba(255,170,60,.16);border:1px solid rgba(255,190,100,.45)}.lw ha-icon{color:#ffb44d;flex:none}.lw .t{flex:1;min-width:0;font-size:13px;line-height:1.3}.lw .t b{display:block;font-size:14px}.lw button{flex:none;border:0;cursor:pointer;padding:8px 14px;border-radius:999px;background:#ffb44d;color:#1b1406;font-weight:700;font-size:13px;font-family:inherit}.lw button:active{transform:scale(.95)}</style>
 
 ## Buttons
-[0] button "Mark emptied"
+[0] data-act=emptied "Mark emptied"
   tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.demo_laundry_waiting"}
   tap 2: call input_boolean.turn_off {"entity_id":"input_boolean.demo_laundry_waiting"}
 

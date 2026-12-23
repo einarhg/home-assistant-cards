@@ -1,7 +1,7 @@
 // Lights: what a light can do (its colour modes), how bright it is and its colour, and light groups.
 // Used by the lights panel, the Living Room panel and the Home Map.
 
-import { attrOf, isMissing, stateObj, stateOf } from '../../core/ha.ts';
+import { attrOf, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
 
@@ -107,36 +107,4 @@ export function findLightGroup(hass: StateSource, ids: readonly string[], skip?:
     if (Array.isArray(members) && members.slice().sort().join(',') === key) return id;
   }
   return null;
-}
-
-// --- Fixtures: a lamp on the floor plan, with one light or several. It is on when any of them is. ---
-
-/**
- * A fixture's state: na (all its lights unavailable), on, pct (brightness 1–100 of the brightest light),
- * rgb (colour of the first light that is on), and n of `of` lights on.
- */
-type FixtureState =
-  | { on: true; pct: number; rgb: number[]; n: number; of: number; na?: undefined }
-  | { on: false; pct: 0; rgb: number[]; na?: true };
-
-export function fixtureState(hass: HassStates | undefined, fixture: { ids: readonly string[] }): FixtureState {
-  const known = fixture.ids.filter((id) => stateObj(hass, id) && !isMissing(stateOf(hass, id)));
-  const on = known.filter((id) => stateOf(hass, id) === 'on');
-  if (!known.length) return { na: true, on: false, pct: 0, rgb: WARM_RGB };
-  if (!on.length) return { on: false, pct: 0, rgb: WARM_RGB };
-  return { on: true, pct: Math.max(...on.map((id) => brightnessPct(hass, id))), rgb: lightRgb(hass, on[0]), n: on.length, of: known.length };
-}
-
-/** What a room's switch and dimmer act on: the lamps that are on, else every lamp that answers. */
-export function roomLights(hass: HassStates | undefined, room?: { fixtures: { ids: string[] }[] }) {
-  const lamps = (room?.fixtures || []).filter((f) => !fixtureState(hass, f).na);
-  const on = lamps.filter((f) => fixtureState(hass, f).on);
-  return { anyOn: on.length > 0, ids: (on.length ? on : lamps).flatMap((f) => fixtureTarget(hass, f)) };
-}
-
-/** What to switch for a fixture: its light, or the light group with exactly its lights, else all its lights. */
-export function fixtureTarget(hass: HassStates | undefined, { ids }: { ids: string[] }) {
-  if (ids.length === 1) return ids;
-  const group = findLightGroup(hass, ids);
-  return group ? [group] : ids;
 }

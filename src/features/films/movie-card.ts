@@ -1,25 +1,19 @@
-import { BaseCard } from '../../ui/base-card.ts';
+import { BaseCard, defineCard } from '../../ui/base-card.ts';
 import { attrOf, stateObj, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
-import { activePlex, controlPlex, plexCss, plexHtml, tickPlex } from './plex.ts';
+import { filmModule, filmOn, filmSetup } from '../../devices/player/film.ts';
+import type { Films } from '../../home/home.ts';
+import { controlFilm, filmCss, filmHtml, tickFilm } from './player.ts';
 import { dragLevel, levelBarHtml, levelBarRowCss } from '../../ui/level-bar.ts';
 import { esc } from '../../core/text.ts';
-import { cinema } from './cinema.ts';
 import { panelCss } from '../../ui/panel.ts';
 
-const lamps = { tv: 'Backlight', floor: 'Floor', globe: 'Globes', lava: 'Lava', hallway: 'Hallway', kitchen: 'Kitchen' };
 const presets = { film: ['Film', 'play'], intermission: ['Intermission', 'pause'], restore: ['Restore', 'restore'] };
-type Group = keyof typeof lamps;
-const icons: Record<Group, string> = {
-  tv: 'mdi:television-ambient-light', floor: 'mdi:floor-lamp', globe: 'mdi:globe-light',
-  lava: 'mdi:lava-lamp', hallway: 'mdi:ceiling-light', kitchen: 'mdi:ceiling-light-multiple',
-};
 const percent = (v: number) => v ? v + '%' : 'Off';
-const groups = Object.keys(lamps) as Group[];
 type Preset = 'film' | 'intermission';
-type Settings = Record<Preset, Record<Group, number>>;
-export type MovieConfig = { lights: Partial<Record<Group, string[]>>; script: string; snapshot: string; settings?: string; plex?: string; tv?: string; mode?: string };
+type Group = Films['lamps'][number];
+type Levels = Record<Preset, Record<string, number>>;
 
 declare global {
   interface HTMLElementTagNameMap {
@@ -46,7 +40,7 @@ const wideCss = `@media (orientation:landscape){
     h2{font-size:${px(26)}}
     h2 ha-icon{--mdc-icon-size:${px(25)}}
     header span{font-size:${px(15)}}
-    :is(.scene,.plex){margin:0;grid-area:2/1}
+    :is(.scene,.film,.bars){margin:0;grid-area:2/1}
     .scene svg{border-radius:${px(16)}}
     .levels{grid-area:3/1;margin:0;display:grid;grid-template-columns:repeat(3,1fr);text-align:left;gap:${px(6)} ${px(12)};font-size:${px(15)};align-content:center}
     .levels span{display:flex;justify-content:space-between;padding:0 ${px(6)}}
@@ -68,9 +62,9 @@ const wideCss = `@media (orientation:landscape){
   `)}}
 `;
 
-class Movie extends BaseCard<MovieConfig> {
+class Movie extends BaseCard<object> {
   pending = false;
-  draft: Settings | null = null;
+  draft: Levels | null = null;
   original = '';
   tab: Preset = 'film';
   message = '';
@@ -81,9 +75,9 @@ class Movie extends BaseCard<MovieConfig> {
     const edit = (event: Event) => {
       const bar = event.target instanceof Element && event.target.closest<HTMLElement>('[data-group]');
       if (!bar || !this.draft || this.pending) return;
-      const key = bar.dataset.group as Group;
+      const key = bar.dataset.group!;
       const values = this.draft[this.tab];
-      const start = values[key];
+      const start = values[key] ?? 0;
       const show = (v: number) => {
         bar.classList.toggle('on', v > 0);
         bar.querySelector('.lvb-v')!.textContent = percent(v);
@@ -111,53 +105,55 @@ class Movie extends BaseCard<MovieConfig> {
     this.shadowRoot.addEventListener('pointerdown', edit);
     this.shadowRoot.addEventListener('keydown', edit);
   }
-  protected override get defaults(): MovieConfig {
-    return { lights: { tv: [], floor: [], globe: [], lava: [] }, script: '', snapshot: '' };
-  }
-  get activeGroups() {
-    return groups.filter(k => k !== 'hallway' && k !== 'kitchen' || this.config.lights[k]?.length);
+  protected override get defaults() { return {}; }
+  private get films() { return this.home.films!; }
+  private get setup() { return filmSetup(this.home); }
+  override reset() {
+    this.draft = null;
+    this.pending = false;
   }
   override signature(h: HassStates | undefined) {
-    const c = this.config;
+    const { films, setup } = this;
+    if (!films) return '';
     if (this.draft) return 'editing';
-    return this.sigOf(h, [c.plex, c.tv, c.mode, c.settings, c.script, c.snapshot, ...groups.flatMap(k => c.lights[k])]);
+    return this.sigOf(h, [setup.player, setup.tv, films.mode, films.levels, films.script, films.saved, ...films.lamps.flatMap(({ lights }) => lights)]);
   }
   timer?: ReturnType<typeof setInterval>;
-  get playerId() { return activePlex(this.hass, this.config.plex, this.config.tv); }
-  connectedCallback() { this.afterRender(); }
-  disconnectedCallback() { clearInterval(this.timer); }
+  get playerId() { return filmOn(this.hass, this.setup); }
+  override start() { this.afterRender(); }
+  override stop() { clearInterval(this.timer); }
   override afterRender() {
     clearInterval(this.timer);
     if (!this.isConnected || !this.shadowRoot.querySelector('progress')) return;
     this.tick();
     if (stateOf(this.hass, this.playerId) === 'playing') this.timer = setInterval(() => this.tick(), 1000);
   }
-  tick() { tickPlex(this.shadowRoot, this.hass, this.playerId); }
-  get following() { return this.saved && stateOf(this.hass, this.config.mode).endsWith(' · Plex'); }
+  tick() { tickFilm(this.shadowRoot, this.hass, this.playerId); }
+  /** The helper says "Film" or "Break", and something after a dot while the lights follow the player. */
+  get following() { return this.saved && stateOf(this.hass, this.films.mode).includes(' · '); }
   get ready() {
-    return this.activeGroups.every(k => this.config.lights[k]?.length && this.config.lights[k].every(id =>
-      ['on','off'].includes(stateOf(this.hass, id))));
+    return this.films.lamps.every(({ lights }) => lights.every((id) => ['on','off'].includes(stateOf(this.hass, id))));
   }
-  get saved() { return !!stateObj(this.hass, this.config.snapshot); }
-  get busy() { return this.pending || stateOf(this.hass, this.config.script) !== 'off'; }
+  get saved() { return !!stateObj(this.hass, this.films.saved); }
+  get busy() { return this.pending || stateOf(this.hass, this.films.script) !== 'off'; }
   override async onAction({ a }: DOMStringMap) {
-    const settings = this.config.settings;
+    const settings = this.films.levels;
     if (this.pending) return;
     const id = this.playerId;
     if (id && !this.draft && (a === 'playback' || a === 'back' || a === 'ahead' || a === 'stop')) {
-      await controlPlex(this, id, a, () => this.tick());
+      await controlFilm(this, id, a, () => this.tick());
       return;
     }
     if (a === 'toggle' && this.saved && !this.busy) {
-      await this.call('script', this.config.script.slice(7), {preset:this.following ? 'manual' : 'follow'});
+      await this.call('script', this.films.script.slice(7), {preset:this.following ? 'manual' : 'follow'});
       return;
     }
     if (a === 'edit' && settings) {
       this.original = stateOf(this.hass, settings);
       try {
-        const data: Settings = JSON.parse(this.original);
+        const data: Levels = JSON.parse(this.original);
         for (const preset of [data.film, data.intermission]) {
-          if (!this.activeGroups.every(k => Number.isInteger(preset[k]) && preset[k] >= 0 && preset[k] <= 100)) throw Error();
+          if (!this.films.lamps.every(({ id: k }) => Number.isInteger(preset[k]) && preset[k]! >= 0 && preset[k]! <= 100)) throw Error();
         }
         this.draft = data;
         this.message = '';
@@ -191,58 +187,64 @@ class Movie extends BaseCard<MovieConfig> {
     this.pending = true;
     this.redraw();
     try {
-      await this.call('script', this.config.script.slice('script.'.length), { preset: a });
+      await this.call('script', this.films.script.slice('script.'.length), { preset: a });
     } finally {
       this.pending = false;
       this.redraw();
     }
   }
-  level(k: Group) {
-    const ids = this.config.lights[k] ?? [];
-    if (!ids.length || ids.some(id => !['on','off'].includes(stateOf(this.hass,id)))) return null;
+  level({ lights: ids }: Group) {
+    if (ids.some(id => !['on','off'].includes(stateOf(this.hass,id)))) return null;
     const total = ids.reduce((sum, id) => sum + (stateOf(this.hass,id) === 'on'
       ? Number(attrOf(this.hass, id, 'brightness') ?? 255) : 0), 0);
     return clamp(Math.round(total / ids.length / 2.55), 0, 100);
   }
   override render() {
-    const groups = this.activeGroups;
+    const { films, setup } = this;
+    if (!films) return '<main><article>This home has no settings for films</article></main>';
+    const groups = films.lamps;
     if (this.draft) {
       const values = this.draft[this.tab];
       return `<main><article><header><h2>Preset brightness</h2><span>0% turns a light off</span></header>
         <nav class="pair">${(['film','intermission'] as const).map(k =>
           `<button data-a="${k}" aria-pressed="${this.tab === k}">${presets[k][0]}</button>`).join('')}</nav>
-        <fieldset ${this.pending ? 'inert' : ''}>${groups.map(k => levelBarHtml({
-          name: lamps[k], icon: icons[k], level: values[k], on: values[k] > 0, value: percent(values[k]),
-          attrs: `data-group="${k}" tabindex="0" aria-valuemin="0" aria-valuemax="100"`,
+        <fieldset ${this.pending ? 'inert' : ''}>${groups.map(({ id, name, icon = 'mdi:lightbulb' }) => levelBarHtml({
+          name, icon, level: values[id]!, on: values[id]! > 0, value: percent(values[id]!),
+          attrs: `data-group="${id}" tabindex="0" aria-valuemin="0" aria-valuemax="100"`,
         })).join('')}</fieldset>
         <nav class="pair"><button data-a="cancel">Cancel</button><button class="primary" data-a="save" ${this.pending ? 'disabled' : ''}>${this.pending ? 'Saving…' : 'Save both'}</button></nav>
         <footer role="status">${this.message || 'Saving updates both presets without changing the lights.'}</footer></article></main>`;
     }
-    const levels = groups.map(k => this.level(k));
-    const vars = groups.map((k, i) => {
+    const levels = groups.map((group) => this.level(group));
+    const vars = groups.map(({ id }, i) => {
       const f = (levels[i] ?? 0) / 100;
-      return `--${k}glow:${Math.sqrt(f)};--${k}lit:${Math.min(1, Math.sqrt(f * 2))}`;
+      return `--${id}glow:${Math.sqrt(f)};--${id}lit:${Math.min(1, Math.sqrt(f * 2))}`;
     }).join(';');
-    const script = stateOf(this.hass, this.config.script);
+    const script = stateOf(this.hass, this.films.script);
     const status = !['on','off'].includes(script) ? 'Lighting script unavailable' : this.busy ? 'Changing lights…' :
       !this.ready ? 'A light is unavailable' : this.saved ? 'Original lighting saved' :
-      ['Living room', ...groups.filter(k => k === 'hallway' || k === 'kitchen').map(k => lamps[k])].join(' · ');
-    const playback = plexHtml(this.hass, this.playerId);
-    const mode = this.saved ? stateOf(this.hass,this.config.mode).split(' · ')[0] : 'Inactive';
+      this.home.rooms.find(({ id }) => id === films.room)?.name ?? '';
+    const playback = filmHtml(this.hass, setup, this.playerId);
+    const mode = this.saved ? stateOf(this.hass, films.mode).split(' · ')[0] : 'Inactive';
+    const picture = films.artwork ? `<div class="scene" style="${vars}">${films.artwork}</div>` : `<div class="bars">${groups.map(({ name, icon = 'mdi:lightbulb' }, i) =>
+      `<span><ha-icon icon="${esc(icon)}"></ha-icon>${esc(name)}<i style="--p:${levels[i] ?? 0}%"></i></span>`).join('')}</div>`;
     return `<main><article>
-      <header><h2><ha-icon icon="mdi:movie-open-outline"></ha-icon>Movie night</h2><span role="status">${this.config.mode && this.ready && !this.busy ? esc(mode) : status}</span></header>
-      ${playback || `<div class="scene" style="${vars}">${cinema}</div>`}
-      ${this.config.mode ? `<button class="follow" data-a="toggle" role="switch" aria-checked="${this.following}" ${!this.saved || this.busy ? 'disabled' : ''}>Follow Plex <ha-icon icon="mdi:toggle-switch${this.following ? '' : '-off-outline'}"></ha-icon></button>` : ''}
-      <div class="levels">${groups.map((k,i) => `<span>${lamps[k]} <b>${levels[i] == null ? '—' : levels[i]+'%'}</b></span>`).join('')}</div>
+      <header><h2><ha-icon icon="mdi:movie-open-outline"></ha-icon>${esc(films.name ?? 'Movie night')}</h2><span role="status">${films.mode && this.ready && !this.busy ? esc(mode) : esc(status)}</span></header>
+      ${playback || picture}
+      ${films.mode ? `<button class="follow" data-a="toggle" role="switch" aria-checked="${this.following}" ${!this.saved || this.busy ? 'disabled' : ''}>Follow ${esc(filmModule(setup).name)} <ha-icon icon="mdi:toggle-switch${this.following ? '' : '-off-outline'}"></ha-icon></button>` : ''}
+      <div class="levels">${groups.map(({ name }, i) => `<span>${esc(name)} <b>${levels[i] == null ? '—' : levels[i]+'%'}</b></span>`).join('')}</div>
       <nav>${Object.entries(presets).map(([key,[title,icon]]) =>
         `<button data-a="${key}" class="${key === 'film' ? 'primary' : ''}" ${this.busy || !this.ready || (key === 'restore' && !this.saved) ? 'disabled' : ''}>
         <ha-icon icon="mdi:${icon}"></ha-icon>${title}</button>`).join('')}</nav>
-      ${this.config.settings ? '<button class="edit" data-a="edit"><ha-icon icon="mdi:tune"></ha-icon>Edit presets</button>' : ''}
-      <footer>${this.saved ? 'Restore brings back the original lighting. Restarting Home Assistant or reloading scenes clears this snapshot.' : 'Film enables Follow Plex. Intermission keeps the lights up until you choose Film or Restore.'}</footer>
+      ${films.levels ? '<button class="edit" data-a="edit"><ha-icon icon="mdi:tune"></ha-icon>Edit presets</button>' : ''}
+      <footer>${this.saved ? 'Restore brings back the original lighting. Restarting Home Assistant or reloading scenes clears this snapshot.' : `Film also turns on Follow ${esc(filmModule(setup).name)}. Intermission keeps the lights up until you choose Film or Restore.`}</footer>
     </article></main>`;
   }
   static override styles = panelCss + levelBarRowCss + `
-    ${plexCss}
+    ${filmCss}
+    .bars{display:grid;gap:10px;margin-top:18px}
+    .bars span{display:grid;grid-template-columns:24px minmax(80px,auto) 1fr;align-items:center;gap:12px;font-size:15px}
+    .bars i{height:10px;border-radius:5px;background:linear-gradient(90deg,#ffbb63 var(--p),#ffffff1c var(--p))}
     .follow{width:100%;min-height:44px;justify-content:space-between;font-size:15px;--mdc-icon-size:34px}
     .follow[aria-checked=true] ha-icon{color:#97d7ff}
     .edit{margin:8px auto 0;min-height:44px;color:#acd7ff;font-weight:500;--mdc-icon-size:19px}
@@ -254,7 +256,7 @@ class Movie extends BaseCard<MovieConfig> {
     :host([embedded]) footer{margin-top:12px}
     :host([fill]),:host([fill]) :is(main,article){height:100%}
     :host([fill]) article{display:flex;flex-direction:column;justify-content:space-between}
-    .scene{margin-top:22px;--tvglow:#8491ff}
+    .scene{margin-top:22px}
     svg{width:100%;display:block;border-radius:16px}
     .levels{display:flex;justify-content:space-evenly;flex-wrap:wrap;gap:12px;margin:22px 0;color:#bcc8df;font-size:clamp(13px,2cqw,17px)}
     @container(max-width:840px){.levels:has(span:nth-child(6)){display:grid;grid-template-columns:repeat(3,1fr);text-align:center}}
@@ -265,4 +267,4 @@ class Movie extends BaseCard<MovieConfig> {
   `;
 }
 
-export const movie = ['movie-night-card', Movie, { name: 'Movie night' }] as const;
+defineCard('movie-night-card', Movie, { name: 'Movie night', description: 'Light levels for films, and the player' });

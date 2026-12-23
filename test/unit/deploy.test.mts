@@ -4,41 +4,49 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { connect } from '../../deploy-connection.mts';
-import { publishFiles } from '../../deploy-files.mts';
-import { gitProblems } from '../../deploy.mts';
+import { connect } from '../../tools/connection.mts';
+import { publishFiles } from '../../tools/files.mts';
+import { gitProblems, planResource, withVersions } from '../../tools/deploy.mts';
+import { differences } from '../../tools/settings.mts';
 
-test('deployment repairs partial chunks, verifies before publishing and retries safely', async t => {
+test('deployment repairs partial files, checks what is served and retries safely', async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'card-deploy-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const www = join(dir, 'cards');
-  mkdirSync(join(www, 'chunks'), { recursive: true });
-  const chunk = { file: 'chunks/shared.js', path: join(dir, 'shared.js'), url: '/chunks/shared.js' };
-  const entry = { file: 'panel.js', path: join(dir, 'panel.js'), url: '/panel.js?v=test' };
-  writeFileSync(chunk.path, 'complete');
-  writeFileSync(entry.path, 'new');
-  const liveChunk = join(www, chunk.file);
-  const liveEntry = join(www, entry.file);
-  writeFileSync(liveChunk, 'comp');
-  writeFileSync(liveEntry, 'old');
-  assert.deepEqual(await publishFiles(www, [chunk], [entry]), [chunk.file, entry.file]);
-  assert.equal(readFileSync(liveChunk, 'utf8'), 'comp'); // preview only
-
-  const urls: string[] = [];
-  const run = (bad?: string) => publishFiles(www, [chunk], [entry], async url => {
-    urls.push(url);
-    if (url === bad) return Buffer.from('partial');
-    return readFileSync(url === chunk.url ? liveChunk : liveEntry);
-  });
-  await assert.rejects(run(chunk.url), /shared.js does not serve/);
-  assert.deepEqual(urls, [chunk.url]);
-  assert.equal(readFileSync(liveChunk, 'utf8'), 'complete');
-  assert.equal(readFileSync(liveEntry, 'utf8'), 'old');
-  await assert.rejects(run(entry.url), /panel.js.*does not serve/);
-  assert.equal(readFileSync(liveEntry, 'utf8'), 'new');
+  mkdirSync(www, { recursive: true });
+  const cards = { file: 'home-cards.js', path: join(dir, 'built.js'), url: '/home-cards.js?v=1' };
+  const own = { file: 'modules/own.js', path: join(dir, 'own.js'), url: '/modules/own.js?v=1' };
+  writeFileSync(cards.path, 'complete');
+  writeFileSync(own.path, 'own');
+  const live = join(www, cards.file);
+  writeFileSync(live, 'comp');
+  const run = (bad?: string) => publishFiles(www, [cards, own], async (url) => (url === bad ? Buffer.from('partial') : readFileSync(url === cards.url ? live : join(www, own.file))));
+  assert.deepEqual(await publishFiles(www, [cards, own]), [cards.file, own.file]);
+  assert.equal(readFileSync(live, 'utf8'), 'comp', 'only says what would change');
+  await assert.rejects(run(cards.url), /home-cards.js.*does not serve/);
+  assert.deepEqual(readdirSync(www), ['home-cards.js'], 'the next file waits');
+  assert.deepEqual(await run(), [own.file]);
   assert.deepEqual(await run(), []);
-  assert.deepEqual(urls.slice(-2), [chunk.url, entry.url]);
-  assert.deepEqual(readdirSync(join(www, 'chunks')), ['shared.js']);
+  assert.equal(readFileSync(live, 'utf8'), 'complete');
+});
+
+test('the resource is added once, then updated, and never a second time from another place', () => {
+  const url = '/local/cards/home-cards.js?v=2';
+  const resource = (address: string) => ({ id: 'a', type: 'module', url: address });
+  assert.deepEqual(planResource(url, [resource('/local/other.js')]), { do: 'create' });
+  assert.equal(planResource(url, [resource('/local/cards/home-cards.js?v=1')]).do, 'update');
+  assert.equal(planResource(url, [resource(url)]).do, 'nothing');
+  assert.throws(() => planResource(url, [resource('/hacsfiles/home-assistant-cards/home-cards.js')]), /already loads the cards/);
+});
+
+test('own modules get their new address in the settings, and other addresses stay', () => {
+  const built = [{ file: 'home-cards.js', path: '', url: '/local/cards/home-cards.js?v=9' }, { file: 'modules/a.js', path: '', url: '/local/cards/modules/a.js?v=9' }, { file: 'modules/b.js', path: '', url: '/local/cards/modules/b.js?v=9' }];
+  assert.deepEqual(withVersions(['/local/cards/modules/a.js?v=1', '/local/mine.js'], built), ['/local/cards/modules/a.js?v=9', '/local/mine.js', '/local/cards/modules/b.js?v=9']);
+});
+
+test('settings are compared by place', () => {
+  assert.deepEqual(differences({ rooms: { a: { name: 'A' }, b: {} }, x: [1, 2] }, { rooms: { a: { name: 'B' } }, x: [1, 3] }), ['rooms.a.name', 'rooms.b', 'x.1']);
+  assert.deepEqual(differences(undefined, {}), ['everything']);
 });
 
 test('only the main branch as it is on GitHub may be deployed', t => {

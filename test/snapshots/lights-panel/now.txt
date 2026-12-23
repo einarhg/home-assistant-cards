@@ -256,9 +256,9 @@
 [38] data-a=back ""
   tap 1: html 6daecf9c
 [39] data-a=sheet data-e=light.demo_living_room "Living room7 of 7 on · 51%"
-  tap 1: html 0a02321c
+  tap 1: html 58da23c6
 [40] data-a=sheet data-e=light.demo_living_room ""
-  tap 1: html 0a02321c
+  tap 1: html 58da23c6
 [41] data-a=room ""
   tap 1: call light.turn_off {"entity_id":"light.demo_living_room"}; html 6daecf9c
 [42] data-a=scene data-e=scene.demo_living_room_energize data-n=Energize "Energize"
@@ -276,7 +276,7 @@
 [48] data-a=lt data-e=light.demo_hue_color_lamp_3 "Floor lamp27%"
   tap 1: call light.toggle {"entity_id":"light.demo_hue_color_lamp_3"}; html 6daecf9c
 [49] data-a=sheet data-e=light.demo_hue_color_lamp_3 ""
-  tap 1: html d69e65be
+  tap 1: html b170234e
 [50] data-a=lt data-e=fx:light.demo_hue_filament_bulb_1,light.demo_hue_filament_bulb_2,light.demo_hue_filament_bulb_3 "Globe3 bulbs · 32%"
   tap 1: call light.turn_off {"entity_id":["light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3"]}; html 6daecf9c
 [51] data-a=sheet data-e=fx:light.demo_hue_filament_bulb_1,light.demo_hue_filament_bulb_2,light.demo_hue_filament_bulb_3 ""
@@ -284,23 +284,23 @@
 [52] data-a=lt data-e=light.demo_hallway "Hallway3 bulbs · 54%"
   tap 1: call light.toggle {"entity_id":"light.demo_hallway"}; html 6daecf9c
 [53] data-a=sheet data-e=light.demo_hallway ""
-  tap 1: html 44e3b792
+  tap 1: html b5bb2618
 [54] data-a=lt data-e=light.demo_lava_lamp "Lava lamp54%"
   tap 1: call light.toggle {"entity_id":"light.demo_lava_lamp"}; html 6daecf9c
 [55] data-a=sheet data-e=light.demo_lava_lamp ""
-  tap 1: html 80701bc1
+  tap 1: html e610f953
 [56] data-a=lt data-e=fx:light.demo_extended_color_light_6,light.demo_extended_color_light_8,light.demo_extended_color_light_5,light.demo_extended_color_light_7 "Quad4 bulbs · 54%"
   tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"]}; html 6daecf9c
 [57] data-a=sheet data-e=fx:light.demo_extended_color_light_6,light.demo_extended_color_light_8,light.demo_extended_color_light_5,light.demo_extended_color_light_7 ""
-  tap 1: html 6e23ce2a
+  tap 1: html 13f6e534
 [58] data-a=lt data-e=fx:light.demo_extended_color_light_5_2,light.demo_extended_color_light_1_2,light.demo_extended_color_light_6_2 "Tri3 bulbs · 54%"
   tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"]}; html 6daecf9c
 [59] data-a=sheet data-e=fx:light.demo_extended_color_light_5_2,light.demo_extended_color_light_1_2,light.demo_extended_color_light_6_2 ""
-  tap 1: html e097bd67
+  tap 1: html 9c237afd
 [60] data-a=lt data-e=light.demo_tv_backlight "TV backlight100%"
   tap 1: call light.toggle {"entity_id":"light.demo_tv_backlight"}; html 6daecf9c
 [61] data-a=sheet data-e=light.demo_tv_backlight ""
-  tap 1: html 53d4ce1f
+  tap 1: html f3de5869
 [62] data-a=dim "Dim to 30%"
   tap 1: call light.turn_on {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4","light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2","light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp","light.demo_extended_color_light_4_2","light.demo_extended_color_light_3_2","light.demo_extended_color_light_2_2","light.demo_outdoor_stringlight"],"brightness_pct":30,"transition":2}; toast "Dimmed to 30%"; html 211d314c
 [63] data-a=warm "Warm white"
@@ -308,7 +308,7 @@
 [64] data-a=bright "Bright & cool"
   tap 1: call light.turn_on {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4","light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2","light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp","light.demo_extended_color_light_4_2","light.demo_extended_color_light_3_2","light.demo_extended_color_light_2_2","light.demo_outdoor_stringlight"],"brightness_pct":100,"transition":1}; call light.turn_on {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4","light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2","light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp","light.demo_extended_color_light_4_2","light.demo_extended_color_light_3_2","light.demo_extended_color_light_2_2"],"color_temp_kelvin":4000}; toast "Bright"; html bdc71749
 [65] hold data-a=lt data-e=light.demo_lava_lamp "Lava lamp54%"
-  tap 1: held; html 80701bc1
+  tap 1: held; html e610f953
 [66] slide data-e=light.demo_living_room data-lv=bri "Brightness51%"
   tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Brightness67%"; html 5d27996c
 [67] slide data-a=pick data-i=0 "Kitchen100%"

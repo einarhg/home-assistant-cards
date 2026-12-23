@@ -67,7 +67,7 @@
 <ellipse cx="96" cy="148" rx="26" ry="12" transform="rotate(-35 96 148)" fill="#fff" opacity=".16"></ellipse>
 <circle cx="120" cy="178" r="64" fill="none" stroke="#8d98b0" stroke-width="2" opacity=".6"></circle>
 <rect x="96" y="268" width="48" height="8" rx="4" fill="#b8c1d3"></rect></svg>
-<div class="title">Siemens washer</div>
+<div class="title">Washer</div>
 <div class="status">Washing · 80%</div>
 <div class="sub">Super 15-45 min · 25 min left</div>
 <div class="chips"><span class="chip">Warm</span><span class="chip">Medium</span><span class="chip">3 cycles</span></div>
@@ -78,7 +78,7 @@
 <ha-icon icon="mdi:play"></ha-icon></button>
 <button class="rb dis" data-act="pause" title="Pause">
 <ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="rb stopb dis" data-act="abort" title="Abort">
+<button class="rb stopb dis" data-act="stop" title="Stop">
 <ha-icon icon="mdi:stop"></ha-icon></button></div></div></ha-card>
 
 ## Buttons

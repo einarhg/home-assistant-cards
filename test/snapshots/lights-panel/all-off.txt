@@ -186,7 +186,7 @@
 [3] data-a=pick data-i=7 "BalconyOff"
   tap 1: button class "lvb sel"; html a1f92278
 [4] data-a=sheet data-e=light.demo_living_room "Living room7 lights · off"
-  tap 1: html 1649f591
+  tap 1: html 4896b8c9
 [5] data-a=lt data-e=light.demo_hue_color_lamp_3 "Floor lampOff"
   tap 1: call light.toggle {"entity_id":"light.demo_hue_color_lamp_3"}; html a28892de
 [6] data-a=lt data-e=fx:light.demo_hue_filament_bulb_1,light.demo_hue_filament_bulb_2,light.demo_hue_filament_bulb_3 "Globe3 bulbs · Off"
@@ -202,7 +202,7 @@
 [11] data-a=lt data-e=light.demo_tv_backlight "TV backlightOff"
   tap 1: call light.toggle {"entity_id":"light.demo_tv_backlight"}; html a28892de
 [12] hold data-a=lt data-e=light.demo_lava_lamp "Lava lampOff"
-  tap 1: held; html 43d6b9b0
+  tap 1: held; html 1311d278
 [13] slide data-e=light.demo_living_room data-lv=bri "BrightnessOff"
   tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Brightness67%"; button class "lvb on"; html c4fa55dd
 [14] slide data-a=pick data-i=0 "KitchenOff"

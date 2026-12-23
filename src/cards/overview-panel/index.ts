@@ -1,146 +1,122 @@
-// overview-panel-card: the System Overview page (dashboard system-overview), in the Living Room
-// panel style. Each section (climate, rooms, laundry, …) redraws on its own when its data
-// changes, so a dial being dragged or an open list isn't reset by unrelated updates.
+// overview-panel-card: the home on one page, in the Living Room panel style. Each section (climate, rooms, laundry, …)
+// redraws on its own when its data changes, so a dial being dragged or an open list isn't reset by unrelated updates.
 //
 //   view.ts      HTML of each section
-//   sections.ts  section rendering and interaction locks
-//   model.ts     lights on, home health
+//   sections.ts  which sections there are, and their interaction locks
+//   layout.ts    where they are on the page
+//   model.ts     counts for Home health
 //   styles.ts    the page's CSS
-//   config.ts    default entities
-//   index.ts     this file: the card element, its sections, and what each control does
-//
-// It uses SectionCard for clicks on data-a controls, service calls and the toast, but draws
-// section by section instead of redrawing the whole card.
+//   index.ts     this file: the card element, and what each control does
 
-import { SectionCard, defineCard } from '../../ui/base-card.ts';
-import '../../features/health/health-card.ts';
-import { ThermostatTargets, dragDial } from '../../ui/dial.ts';
 import { attrOf, canLock, stateOf, navigate, openMoreInfo } from '../../core/ha.ts';
 import type { HassServices } from '../../core/ha.ts';
-import { bindPlayer, openLibrary, tickPlayers } from '../../features/music/music.ts';
-import type { PlayerHass } from '../../features/music/model.ts';
-import { skyGradient, skyPhase } from '../../ui/sky.ts';
-import { esc } from '../../core/text.ts';
-import { VacuumControl } from '../../devices/vacuum/vacuum.ts';
-import { DEFAULTS } from './config.ts';
-import type { OverviewConfig } from './config.ts';
-
-import { PAGE } from './layout.ts';
-import { sections } from './sections.ts';
-import { Laundry } from '../../features/laundry/controller.ts';
 import { HistoryRequest } from '../../core/history.ts';
 import type { HassWebSocket, HistoryResult } from '../../core/history.ts';
-import { ForecastFeed } from '../../features/weather/weather.ts';
-import type { ForecastHass } from '../../features/weather/weather.ts';
+import { esc } from '../../core/text.ts';
+import { ThermostatTargets } from '../../devices/climate/thermostat.ts';
+import type { PlayerHass } from '../../devices/player/player.ts';
+import { VacuumControl } from '../../devices/vacuum/index.ts';
+import { dragDial } from '../../features/climate/dial.ts';
+import '../../features/health/health-card.ts';
+import { runAction } from '../../features/actions/actions.ts';
+import { Laundry } from '../../features/laundry/controller.ts';
+import { LibraryHost, bindPlayer, tickPlayers } from '../../features/music/music.ts';
+import { ForecastFeed } from '../../devices/weather.ts';
+import type { ForecastHass } from '../../devices/weather.ts';
+import { devicesOf } from '../../home/home.ts';
+import { SectionCard, defineCard } from '../../ui/base-card.ts';
+import { ConfirmTap } from '../../ui/confirm-tap.ts';
+import { skyGradient, skyPhase } from '../../ui/sky.ts';
+import { PAGE } from './layout.ts';
+import { isShown, sections } from './sections.ts';
 
 interface OverviewHass extends PlayerHass, HassServices, HassWebSocket, ForecastHass {
   locale?: { language?: string };
 }
-type OverviewOverrides = Omit<Partial<OverviewConfig>, 'washer'> & { washer?: OverviewConfig['washer'] | Partial<OverviewConfig['washer']> };
 
-export class OverviewPanel extends SectionCard<OverviewConfig, OverviewHass> {
+export class OverviewPanel extends SectionCard<object, OverviewHass> {
   vacuumControl = new VacuumControl(this);
+  targets = new ThermostatTargets(this);
+  confirm = new ConfirmTap(() => this.refresh());
+  laundries: Laundry[] = [];
+  feed = new ForecastFeed(['daily'], () => this.refresh());
+  private history = new HistoryRequest();
+  private library = new LibraryHost(this);
+  private sigs: Record<string, string | null | undefined> = {}; // each section's signature when last drawn
+  private built = false;
+  private wired = false;
+  private timers: ReturnType<typeof setInterval>[] = [];
+  private historyLoaded = false;
+  tempHistory: HistoryResult | null = null;
+  volumeDragging = false;
+  dragging = false;
+  private phase: ReturnType<typeof skyPhase> | undefined;
 
-  sigs: Record<string, string | null | undefined>;
-  targets: ThermostatTargets;
-  laundry: Laundry;
-  feed: ForecastFeed;
-  history: HistoryRequest;
-  built: boolean;
-  library: ReturnType<typeof openLibrary> | null | undefined;
-  _clockTimer: ReturnType<typeof setInterval> | undefined;
-  _historyTimer: ReturnType<typeof setInterval> | undefined;
-  _musicTimer: ReturnType<typeof setInterval> | undefined;
-  _historyLoaded: boolean | undefined;
-  tempHistory: HistoryResult | null | undefined;
-  volumeDragging: boolean | undefined;
-  dragging: boolean | undefined;
-  phase: ReturnType<typeof skyPhase> | undefined;
+  protected override get defaults() { return {}; }
 
-  constructor() {
-    super();
-    this.sigs = {}; // each section's signature when last drawn
-    this.targets = new ThermostatTargets(this);
-    this.laundry = new Laundry(this);
-    this.feed = new ForecastFeed(['daily'], () => this.refresh());
-    this.history = new HistoryRequest();
-    this.built = false;
-  }
-
-  protected override get defaults() { return OverviewPanel.defaults; }
-  static defaults = DEFAULTS;
-
-  override setConfig(config?: OverviewOverrides | null) {
+  override reset() {
     this.sigs = {};
-    this.library?.close();
-    this.targets.cancel();
-    this._resetData();
-    super.setConfig({ ...config, washer: { ...DEFAULTS.washer, ...config?.washer } });
+    this.built = false;
+    this.phase = undefined;
+    this.laundries.forEach((laundry) => laundry.stop());
+    this.laundries = devicesOf(this.home, 'appliance').map((appliance) => new Laundry(this, appliance));
   }
 
   override getCardSize() {
     return 20;
   }
 
-  override update(hass: OverviewHass | undefined) {
-    this._subscribe();
+  override update() {
+    this.subscribe();
     this.refresh();
-    if (this.library) this.library.setHass(hass);
+    this.library.update();
   }
 
-  connectedCallback() {
-    clearInterval(this._clockTimer);
-    this._clockTimer = setInterval(() => {
-      if (this._hass) this.refresh();
-    }, 2e4);
-    clearInterval(this._historyTimer);
-    this._historyTimer = setInterval(() => this._loadHistory(), 6e5);
-    clearInterval(this._musicTimer);
-    this._musicTimer = setInterval(() => tickPlayers(this.shadowRoot, this._hass), 1e3);
-    if (this._hass) {
-      this._subscribe();
-      this.refresh();
-    }
+  override start() {
+    this.timers = [
+      setInterval(() => { if (this._hass) this.refresh(); }, 2e4),
+      setInterval(() => this.loadHistory(), 6e5),
+      setInterval(() => tickPlayers(this.shadowRoot, this._hass), 1e3),
+    ];
+    if (this._hass) this.update();
   }
 
-  disconnectedCallback() {
-    clearInterval(this._clockTimer);
-    clearInterval(this._musicTimer);
-    clearInterval(this._historyTimer);
-    this.targets.flush();
-    this._resetData();
-    this.library?.close();
-  }
-
-  _resetData() {
+  override stop(leaving: boolean) {
+    this.timers.forEach(clearInterval);
+    if (leaving) this.targets.flush();
+    else this.targets.cancel();
     this.dragging = false;
     this.sigs.climate = null;
     this.feed.close();
     this.history.cancel();
-    this._historyLoaded = false;
+    this.historyLoaded = false;
     this.tempHistory = null;
-    this.laundry.reset();
+    this.confirm.clear();
+    this.library.close();
   }
 
-  _subscribe() {
+  private subscribe() {
     if (!this.isConnected) return;
-    this.feed.connect(this.hass, this.config.weather);
-    if (!this._historyLoaded && this.hass?.callWS) this._loadHistory();
+    this.feed.connect(this.hass, this.home.weather);
+    if (!this.historyLoaded && this.hass?.callWS) this.loadHistory();
   }
 
-  _loadHistory() {
-    if (!this.hass?.callWS || !this.config.history.length || !this.config.features.history) return;
-    this._historyLoaded = true;
-    this.history.load(this.hass, this.config.history.map((h) => h.entity), 864e5, (history) => {
+  private loadHistory() {
+    if (!this.hass?.callWS || !isShown(this.home, 'history')) return;
+    this.historyLoaded = true;
+    void this.history.load(this.hass, this.home.chart.map((h) => h.entity), 864e5, (history) => {
       this.tempHistory = history;
       this.refresh();
     });
   }
 
   /** The page with empty sections, and the listeners for lists, the volume slider and the dials. */
-  _build() {
+  private build() {
     const root = this.shadowRoot;
     root.innerHTML = PAGE;
+    this.built = true;
+    if (this.wired) return;
+    this.wired = true;
     root.addEventListener('pointerdown', (ev) => {
       if (ev instanceof PointerEvent && ev.target instanceof SVGElement && ev.target.classList.contains('hit')) {
         this._dragDial(ev, ev.target);
@@ -154,21 +130,17 @@ export class OverviewPanel extends SectionCard<OverviewConfig, OverviewHass> {
         this.volumeDragging = active;
         if (!active) this.refresh();
       },
-      library: (id) => {
-        if (!this.library) this.library = openLibrary(this, this._hass, id, () => (this.library = null));
-      },
+      library: (id) => this.library.open(id),
     }));
-    this.built = true;
   }
 
   /** Draws the sections whose data changed (all of them the first time). */
   refresh() {
     const hass = this._hass;
-    const c = this.config;
-    if (!hass || !c) return;
-    if (!this.built) this._build();
+    if (!hass) return;
+    if (!this.built) this.build();
     const root = this.shadowRoot;
-    const phase = skyPhase(attrOf(hass, c.sun, 'elevation'));
+    const phase = skyPhase(attrOf(hass, this.home.sun, 'elevation'));
     if (phase !== this.phase) {
       this.phase = phase;
       const background = root.querySelector<HTMLElement>('.bg');
@@ -178,8 +150,7 @@ export class OverviewPanel extends SectionCard<OverviewConfig, OverviewHass> {
       if (section.paused?.(this)) continue;
       const el = root.getElementById('s-' + name);
       if (!el) continue;
-      const enabled = c.features[name] !== false && (name !== 'actions' || c.actions.length);
-      if (!enabled) {
+      if (!isShown(this.home, name)) {
         el.hidden = true;
         el.style.display = 'none';
         el.replaceChildren();
@@ -210,39 +181,42 @@ export class OverviewPanel extends SectionCard<OverviewConfig, OverviewHass> {
   }
 
   override onAction(d: DOMStringMap) {
-    const c = this.config;
-    if (d.a !== 'wabort') this.laundry.disarm();
+    this.laundries.forEach((laundry) => laundry.action(d));
+    if (d.a !== 'action' && this.confirm.armed) this.confirm.clear();
     switch (d.a) {
       case 'info':
         if (d.e) openMoreInfo(this, d.e);
         break;
       case 'light':
-        this.call('light', 'toggle', { entity_id: d.e });
+        void this.call('light', 'toggle', { entity_id: d.e });
         break;
       case 'lock':
-        if (!canLock(stateOf(this.hass, c.lock))) return;
-        this.report(this.call('lock', 'lock', { entity_id: c.lock }), 'Locking…');
+        if (d.e && canLock(stateOf(this.hass, d.e))) void this.report(this.call('lock', 'lock', { entity_id: d.e }), 'Locking…');
         break;
-      case 'script':
-        this.report(this.call('script', 'turn_on', { entity_id: d.e }), (d.n || 'Done') + ' ✓');
+      case 'action': {
+        const action = this.home.actions.find(({ run }) => run === d.e);
+        if (action) runAction(this, action, this.confirm);
+        this.refresh();
         break;
+      }
       case 'tstep':
         if (d.e) this.targets.step(d.e, Number(d.d));
         break;
-      case 'vgo':
-        this.vacuumControl.toggle();
+      case 'vgo': {
+        const vacuum = devicesOf(this.home, 'vacuum').find(({ id }) => id === d.v);
+        if (vacuum) void this.vacuumControl.toggle(vacuum);
         break;
+      }
       case 'nav':
         if (d.p) navigate(d.p);
         break;
       case 'guest':
-        this.report(this.call('input_boolean', 'toggle', { entity_id: c.guest }), 'Guest mode switched');
+        void this.report(this.call('input_boolean', 'toggle', { entity_id: this.home.guestMode }), 'Guest mode switched');
         break;
       case 'cover': // data-s is the cover service
-        if (d.s) this.call('cover', d.s, { entity_id: d.e });
+        if (d.s) void this.call('cover', d.s, { entity_id: d.e });
         break;
       default:
-        this.laundry.action(d);
     }
   }
 
@@ -259,4 +233,4 @@ export class OverviewPanel extends SectionCard<OverviewConfig, OverviewHass> {
   }
 }
 
-defineCard('overview-panel-card', OverviewPanel, { name: 'Overview panel', description: 'System Overview in the Living Room panel style' });
+defineCard('overview-panel-card', OverviewPanel, { name: 'Overview panel', description: 'The home on one page, in sections' });

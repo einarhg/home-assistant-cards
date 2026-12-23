@@ -1,4 +1,5 @@
 import type { Fixture } from '../fixture-types.mts';
+import { films, PLEX, TV, withFilms } from '../states.mts';
 import type { TestState, TestStates } from '../states.mts';
 
 type StateUpdater = (state: TestState) => TestState;
@@ -337,7 +338,7 @@ const alerts = states({
   [`sensor.${W}operation_state`]: s('error', { friendly_name: 'Siemens Washer Operation State' }),
   'input_boolean.demo_laundry_waiting': s('on'),
   'weather.demo_forecast_home': turn('exceptional'),
-  'climate.demo_living_room_thermostat': attrs({ specific_states: { last_temperature_datetime: ago(5), unavailable_underlying_entities: ['number.living_room_radiator_valve_opening_degree'] } }),
+  'climate.demo_living_room_thermostat': attrs({ specific_states: { last_temperature_datetime: ago(5), unavailable_underlying_entities: ['number.demo_living_room_radiator_valve'] } }),
   'climate.demo_bathroom_thermostat': s('unavailable', { friendly_name: 'Bathroom thermostat' }),
   'climate.demo_office_thermostat': attrs({ specific_states: { last_temperature_datetime: ago(8 * 60 + 10), unavailable_underlying_entities: [] } }),
   'climate.demo_bedroom_thermostat': attrs({ safety_manager: { safety_state: 'on' } }),
@@ -349,12 +350,7 @@ const alerts = states({
 const offline = Object.fromEntries(Object.entries(base).map(([id, st]) => [id, s('unavailable', { friendly_name: st.attributes.friendly_name })]));
 
 const SHEET = '#sheet [data-act],#sheet [data-roff]';
-const CHORES = '#chore-vac [data-cl],#chore-more [data-cl],#chore-laundry,.rchip';
-const MOVIE = {
-  script: 'script.demo_movie_night', snapshot: 'scene.demo_before_movie_night', settings: 'input_text.demo_movie_levels',
-  plex: 'media_player.demo_plex', tv: 'media_player.demo_main_tv',
-  lights: { tv: ['light.demo_tv_backlight'], globe: ['light.demo_hue_filament_bulb_1'], lava: ['light.demo_lava_lamp'], floor: ['light.demo_hue_color_lamp_3'] },
-};
+const CHORES = '#chore-vac [data-cl],#chore-more [data-cl],#chore-washer,.rchip';
 // The lounge speaker playing, and a small Music Assistant library.
 const PLAYING = s('playing', { friendly_name: 'Lounge speaker', supported_features: 8320959, media_title: 'Play That Funky Music', media_artist: 'Wild Cherry', media_duration: 300, media_position: 61, media_position_updated_at: ago(0, NOW), volume_level: 0.4, is_volume_muted: false, repeat: 'off' });
 const item = (kind: string, id: number, title: string, open = true) => ({ title, media_class: kind, media_content_type: 'music', media_content_id: `library://${kind}/${id}`, can_play: true, can_expand: open });
@@ -378,17 +374,16 @@ const VACUUM_PARTS = {
 // Long presses on the map: washer (laundry emptied), speaker (music popup), a light (its details);
 // and a tap on a light on the map (turns it on or off).
 const MAP_HOLDS: NonNullable<Fixture['actions']> = [
-  { sel: '#b-wash', how: 'hold' },
-  { sel: '#spk', how: 'hold' },
+  { sel: '#bd-washer', how: 'hold' },
+  { sel: '#spk-lounge-speaker', how: 'hold' },
   { sel: '#fx1-0', how: 'hold' },
   { sel: '#fx1-0', how: 'click' },
 ];
 
 export default {
   tag: 'floorplan-panel-card',
-  files: ['floorplan-panel', 'vacuum-panel', 'lights-panel', 'fancy-cards'], // the tabs' screens and the vacuum's popups
   controls:
-    '[data-act],[data-fx],[data-room],[data-more],[data-wash],[data-cover],[data-mu],[data-vac],[data-aoff],[data-script],[data-alert],[data-roff],[data-pl],[data-cl],.head [data-tab],input',
+    '[data-act],[data-fx],[data-room],[data-more],[data-wash],[data-cover],[data-mu],[data-vac],[data-dock],[data-action],[data-alert],[data-roff],[data-pl],[data-cl],.head [data-tab],input',
   actions: [...MAP_HOLDS, { sel: '[data-view]', how: 'click' }],
   dom: true,
   time: '2026-12-17T04:15:00Z',
@@ -537,7 +532,7 @@ export default {
       time: iso(DAY),
       states: dayBusy,
       hass: hass(DAY, null, { 'history/history_during_period': { [POS]: TRACK } }),
-      prep: [{ hold: '#spk' }],
+      prep: [{ hold: '#spk-lounge-speaker' }],
       controls: '#mpop [data-mu],#mpop [data-pl],#mpop input,#mpop',
       actions: [],
     },
@@ -546,7 +541,7 @@ export default {
       about: 'Music popup opened by holding the speaker on the map, nothing playing.',
       states: base,
       hass: hass(NOW),
-      prep: [{ hold: '#spk' }],
+      prep: [{ hold: '#spk-lounge-speaker' }],
       controls: '#mpop [data-mu],#mpop [data-pl],#mpop',
       actions: [],
     },
@@ -556,7 +551,7 @@ export default {
       time: iso(EVE),
       states: evening,
       hass: hass(EVE),
-      prep: [{ click: '#b-wash' }, { wait: 100 }],
+      prep: [{ click: '#bd-washer' }, { wait: 100 }],
       controls: '#wpop,#wpop [data-act]',
       actions: [],
     },
@@ -633,9 +628,18 @@ export default {
       actions: [],
     },
     {
+      name: 'films',
+      about: 'A home with the menu for films, before one starts: the TV and the room’s name open it.',
+      home: withFilms,
+      states: { ...base, ...films() },
+      hass: hass(NOW),
+      controls: '[data-shortcut]',
+      actions: [],
+    },
+    {
       name: 'media',
       about: 'The Media tab: the music card with its speakers and the library, and Movie night beside it.',
-      config: { movie: MOVIE },
+      home: withFilms,
       states: { ...base, 'media_player.demo_lounge_audio': PLAYING },
       hass: hass(NOW, null, LIBRARY),
       prep: [{ click: '.head [data-tab="media"]' }],
@@ -645,8 +649,8 @@ export default {
     {
       name: 'media-plex',
       about: 'The Media tab while Plex plays on the TV: Movie night has its controls, the music card stays.',
-      config: { movie: MOVIE },
-      states: { ...base, [MOVIE.tv]: s('playing', { source: 'Plex' }), [MOVIE.plex]: s('playing', { media_title: 'Example episode', media_series_title: 'Test show', media_season: 1, media_episode: 2, media_duration: 1200, media_position: 300, media_position_updated_at: iso(NOW), supported_features: 152127 }) },
+      home: withFilms,
+      states: { ...base, [TV]: s('playing', { source: 'Plex' }), [PLEX]: s('playing', { media_title: 'Example episode', media_series_title: 'Test show', media_season: 1, media_episode: 2, media_duration: 1200, media_position: 300, media_position_updated_at: iso(NOW), supported_features: 152127 }) },
       hass: hass(NOW, null, LIBRARY),
       prep: [{ click: '.head [data-tab="media"]' }],
       controls: '#screen [data-pl]',
@@ -706,7 +710,7 @@ export default {
       viewport: 'phone',
       states: base,
       hass: hass(NOW),
-      prep: [{ hold: '#spk' }],
+      prep: [{ hold: '#spk-lounge-speaker' }],
       controls: '#mpop [data-mu="close"],#mpop',
       actions: [],
     },

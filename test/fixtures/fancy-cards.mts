@@ -1,19 +1,21 @@
+import type { Settings } from '../../config/load.mts';
 import type { Fixture } from '../fixture-types.mts';
 import type { StateChanges, TestStates } from '../states.mts';
 // Fake HA states for the six cards in fancy-cards.js. None of them is on a dashboard
 // (Dec 2026), so they run with their default config. Starts from the demo states in
 // test/states.mts; each scenario changes what it needs.
 
-import { house, s, V, W, withChanges } from '../states.mts';
+import { episode, films, house, s, V, W, withChanges, withFilms } from '../states.mts';
 
 const base: TestStates = house();
 const at = (changes: StateChanges) => withChanges(base, changes);
 
 const HEATING_TIME = '2026-12-17T20:30:00Z';
-const HEATING = { rooms: [
-  { name: 'Living room', climate: 'climate.demo_living_room_thermostat', temp: 'sensor.demo_heat_living', humidity: 'sensor.demo_damp_living' },
-  { name: 'Bathroom', climate: 'climate.demo_bathroom_thermostat', temp: 'sensor.demo_heat_bath', humidity: 'sensor.demo_damp_bath' },
-] };
+const HEATED = { living: ['demo_heat_living', 'demo_damp_living'], bathroom: ['demo_heat_bath', 'demo_damp_bath'] };
+const twoHeated = ({ rooms }: Settings) => {
+  for (const room of Object.values(rooms)) delete room.climate;
+  for (const [id, [temperature, humidity]] of Object.entries(HEATED)) Object.assign(rooms[id]!, { climate: `climate.demo_${id === 'living' ? 'living_room' : id}_thermostat`, temperature: 'sensor.' + temperature, humidity: 'sensor.' + humidity });
+};
 const HEATING_NOW = {
   'sensor.demo_heat_living': s('21.9', { unit_of_measurement: '°C' }), 'sensor.demo_damp_living': s('39', { unit_of_measurement: '%' }),
   'sensor.demo_heat_bath': s('23', { unit_of_measurement: '°C' }), 'sensor.demo_damp_bath': s('49', { unit_of_measurement: '%' }),
@@ -156,9 +158,13 @@ export default {
     },
     { name: 'climate-offline', about: 'No thermostats.', tag: 'fancy-climate-card', states: {} },
 
+    // Films.
+    { name: 'films-off', about: 'The menu for films before one starts: level bars, nothing to restore.', tag: 'movie-night-card', home: withFilms, states: at(films()) },
+    { name: 'films-break', about: 'The break: the lights follow the player, which waits.', tag: 'movie-night-card', home: withFilms, states: at({ ...films('Intermission · Plex'), ...episode('paused') }) },
+
     // Heating by room: the Climate tab of the Home Map and a page of its own.
-    { name: 'heating', about: 'Heating by room, the living room open, with a day of history.', tag: 'heating-history-card', config: HEATING, time: HEATING_TIME, states: at(HEATING_NOW), hass: HEATING_HISTORY },
-    { name: 'heating-humidity', about: 'Humidity, the bathroom open.', tag: 'heating-history-card', config: HEATING, time: HEATING_TIME, states: at(HEATING_NOW), hass: HEATING_HISTORY, prep: [{ click: '[data-metric="humidity"]' }, { click: '[data-index="1"]' }] },
+    { name: 'heating', about: 'Heating by room, the living room open, with a day of history.', tag: 'heating-history-card', home: twoHeated, time: HEATING_TIME, states: at(HEATING_NOW), hass: HEATING_HISTORY },
+    { name: 'heating-humidity', about: 'Humidity, the bathroom open.', tag: 'heating-history-card', home: twoHeated, time: HEATING_TIME, states: at(HEATING_NOW), hass: HEATING_HISTORY, prep: [{ click: '[data-metric="humidity"]' }, { click: '[data-index="1"]' }] },
 
     // Room tiles.
     { name: 'rooms-now', about: 'Real states: living room and kitchen on.', tag: 'fancy-rooms-card', states: base },

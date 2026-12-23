@@ -5,15 +5,14 @@
 import { attrOf, stateObj, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { HUE_SCALE, WARMTH_SCALE, levelBarHtml } from '../../ui/level-bar.ts';
-import { WARM_RGB, WARM_WHITE, brightnessPct, fixtureState, hasColor, hasColorTemp, isDimmable, lightColor, lightRgb } from '../../devices/light/lights.ts';
+import { lampState } from '../../devices/light/lamps.ts';
+import { WARM_RGB, WARM_WHITE, brightnessPct, hasColor, hasColorTemp, isDimmable, lightColor, lightRgb } from '../../devices/light/lights.ts';
 import { clamp } from '../../core/num.ts';
 import { esc } from '../../core/text.ts';
-import { SCENE_ICONS } from '../../devices/light/scenes.ts';
 import type { RoomScene } from '../../devices/light/scenes.ts';
-import { SWATCHES, WHITES } from './config.ts';
-import type { LightRoom } from './config.ts';
+import { SWATCHES, WHITES } from './choices.ts';
 import { isOn } from './model.ts';
-import type { LightItem, LightRow } from './model.ts';
+import type { LightItem, LightRoom, LightRow } from './model.ts';
 
 /**
  * The rooms, a level bar each: tap to open the room beside the list, drag sideways to dim it, its icon switches it,
@@ -25,10 +24,10 @@ export function listHtml(hass: HassStates, rows: LightRow[], shown: string) {
   const bars = rows.map((row, i) => {
     let rgb: number[] | undefined;
     const levels: number[] = [];
-    const lamps = row.fixtures.map((f, n) => {
-      const q = fixtureState(hass, f);
+    const lamps = row.lamps.map((f, n) => {
+      const q = lampState(hass, f);
       if (q.na) offline++;
-      if (q.na && f.hide_na) return '';
+      if (q.na && f.hideOffline) return '';
       if (q.on) {
         on++;
         levels.push(q.pct);
@@ -81,11 +80,11 @@ interface RoomView {
 
 export function roomHtml(hass: HassStates, room: LightRoom, x: RoomView) {
   const lit = x.members.filter((id) => isOn(hass, id));
-  const groupOn = isOn(hass, room.group);
+  const groupOn = isOn(hass, room.light);
   const on = lit.length > 0 || groupOn;
-  const color = on ? lightColor(hass, groupOn ? room.group : lit[0]) : WARM_WHITE;
-  const rgb = on ? lightRgb(hass, groupOn ? room.group : lit[0]) : WARM_RGB;
-  const pct = groupOn ? brightnessPct(hass, room.group) : lit.length ? Math.round(lit.reduce((sum, id) => sum + brightnessPct(hass, id), 0) / lit.length) : 0;
+  const color = on ? lightColor(hass, groupOn ? room.light : lit[0]) : WARM_WHITE;
+  const rgb = on ? lightRgb(hass, groupOn ? room.light : lit[0]) : WARM_RGB;
+  const pct = groupOn ? brightnessPct(hass, room.light) : lit.length ? Math.round(lit.reduce((sum, id) => sum + brightnessPct(hass, id), 0) / lit.length) : 0;
   const items = x.items;
   const scenes = x.scenes;
   const sceneList = x.allScenes || scenes.length <= 6 ? scenes : scenes.slice(0, 5);
@@ -96,14 +95,14 @@ export function roomHtml(hass: HassStates, room: LightRoom, x: RoomView) {
   return [
     `<div class="card room ${on ? 'on' : ''}" style="--g:${color}">`,
     `<div class="rh"><div class="ri"><ha-icon icon="${esc(room.icon || 'mdi:home')}"></ha-icon></div>`,
-    `<div class="rt" data-a="sheet" data-e="${esc(room.group)}"><b>${esc(room.name)}</b><span>${lit.length ? `${items.filter((it) => isOn(hass, it.id)).length} of ${items.length} on · ${pct}%` : `${items.length} light${items.length === 1 ? '' : 's'} · off`}</span></div>`,
-    `<button class="rb" data-a="sheet" data-e="${esc(room.group)}" aria-label="Adjust room"><ha-icon icon="mdi:tune-variant"></ha-icon></button>`,
+    `<div class="rt" data-a="sheet" data-e="${esc(room.light)}"><b>${esc(room.name)}</b><span>${lit.length ? `${items.filter((it) => isOn(hass, it.id)).length} of ${items.length} on · ${pct}%` : `${items.length} light${items.length === 1 ? '' : 's'} · off`}</span></div>`,
+    `<button class="rb" data-a="sheet" data-e="${esc(room.light)}" aria-label="Adjust room"><ha-icon icon="mdi:tune-variant"></ha-icon></button>`,
     `<button class="pw ${on ? 'on' : ''}" data-a="room" aria-label="Toggle room"><ha-icon icon="mdi:power"></ha-icon></button></div>`,
-    isDimmable(hass, room.group)
-      ? levelBarHtml({ level: pct, rgb, on, icon: 'mdi:brightness-6', name: 'Brightness', label: `${room.name} brightness`, value: on ? `${pct}%` : 'Off', attrs: `data-lv="bri" data-e="${esc(room.group)}"` })
+    isDimmable(hass, room.light)
+      ? levelBarHtml({ level: pct, rgb, on, icon: 'mdi:brightness-6', name: 'Brightness', label: `${room.name} brightness`, value: on ? `${pct}%` : 'Off', attrs: `data-lv="bri" data-e="${esc(room.light)}"` })
       : '',
     scenes.length
-      ? `<div class="scn">${sceneList.map((s) => `<button class="pill sc" data-a="scene" data-e="${esc(s.id)}" data-n="${esc(s.nm)}" title="${esc(s.nm)}"><ha-icon icon="${SCENE_ICONS[s.k] || 'mdi:palette'}"></ha-icon><span>${esc(s.nm)}</span></button>`).join('')}${more}</div>`
+      ? `<div class="scn">${sceneList.map((s) => `<button class="pill sc" data-a="scene" data-e="${esc(s.id)}" data-n="${esc(s.name)}" title="${esc(s.name)}"><ha-icon icon="${s.icon}"></ha-icon><span>${esc(s.name)}</span></button>`).join('')}${more}</div>`
       : '',
     `<div class="lts">${items.map((it) => tileHtml(hass, it)).join('')}</div></div>`,
   ].join('');
@@ -145,7 +144,7 @@ export function sheetHtml(hass: HassStates, id: string) {
       ? `${levelBarHtml({ level: ((kelvin - lo) / (hi - lo || 1)) * 100, scale: WARMTH_SCALE, icon: 'mdi:thermometer', name: 'Warmth', label: 'Colour temperature', note: `${lo}K – ${hi}K`, value: `${kelvin}K`, attrs: `data-lv="ctk" data-lo="${lo}" data-hi="${hi}" data-step="50" data-e="${esc(id)}"` })}<div class="wb">${whites.map((w) => `<button style="background:${whiteColor(w[0])}" data-a="kel" data-e="${esc(id)}" data-k="${w[0]}">${w[1]}</button>`).join('')}</div>`
       : '',
     hasColor(hass, id)
-      ? `${levelBarHtml({ level: (hue / 360) * 100, scale: HUE_SCALE, icon: 'mdi:palette', name: 'Colour', label: 'Hue', value: '', attrs: `data-lv="hue" data-lo="0" data-hi="360" data-e="${esc(id)}"` })}<div class="sw">${SWATCHES.map((c) => `<button class="swb" style="background:hsl(${c[0]},${c[1]}%,58%)" data-a="hs" data-e="${esc(id)}" data-h="${c[0]}" data-s="${c[1]}" aria-label="Colour"></button>`).join('')}</div>`
+      ? `${levelBarHtml({ level: (hue / 360) * 100, scale: HUE_SCALE, icon: 'mdi:palette', name: 'Colour', label: 'Colour', value: '', attrs: `data-lv="colour" data-lo="0" data-hi="360" data-e="${esc(id)}"` })}<div class="sw">${SWATCHES.map((c) => `<button class="swb" style="background:hsl(${c[0]},${c[1]}%,58%)" data-a="hs" data-e="${esc(id)}" data-h="${c[0]}" data-s="${c[1]}" aria-label="Colour"></button>`).join('')}</div>`
       : '',
     effects.length
       ? `<div class="lbl"><span>Effect</span></div><div class="selw"><select data-fx="${esc(id)}">${effects.map((e) => `<option value="${esc(e)}" ${e === effect ? 'selected' : ''}>${esc(e === 'off' ? 'None' : e.charAt(0).toUpperCase() + e.slice(1).replace(/_/g, ' '))}</option>`).join('')}</select><ha-icon icon="mdi:chevron-down"></ha-icon></div>`

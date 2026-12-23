@@ -1,69 +1,43 @@
-import { HistoryRequest } from '../../core/history.ts';
-// The robot vacuum on the plan: its dot (hidden at the dock), the room it is in, and the track of the
-// current clean from HA's history.
+// One robot vacuum on the plan: its dot (hidden at the dock), where it is, and the track of the current clean from HA's
+// history.
 
-import { stateObj, stateOf } from '../../core/ha.ts';
+import { stateObj } from '../../core/ha.ts';
 import type { HassState, HassStates } from '../../core/ha.ts';
+import { HistoryRequest } from '../../core/history.ts';
 import type { HassWebSocket } from '../../core/history.ts';
-import { inPolygon } from '../../features/floorplan/geometry.ts';
-import { crossesWall } from '../../features/floorplan/lightmap.ts';
-import type { Point } from '../../features/floorplan/geometry.ts';
-import type { MapConfig } from './config.ts';
+import { moduleOf, readVacuum } from '../../devices/vacuum/index.ts';
+import type { Place, Vacuum } from '../../devices/vacuum/index.ts';
+import type { Floor } from '../../home/home.ts';
+import type { Point } from '../../home/plan.ts';
 import type { PlanModel } from './model.ts';
-import { atDock, planDirection, positionDelayed, POSITION_GAP, readPosition, toPlan } from './vacuum.ts';
+import { atDock, isDelayed, planDirection, route, toPlan } from './track.ts';
+import type { TrackPoint } from './track.ts';
 
 interface RobotHost {
-  config: MapConfig;
   hass?: (HassStates & Partial<HassWebSocket>) | undefined;
+  floor: Floor;
   shadowRoot: Pick<ShadowRoot, 'getElementById' | 'querySelector'>;
   model: Pick<PlanModel, 'planPercent'>;
   portrait: boolean | null;
 }
 
-type TrackPoint = [time: number, position: Point | null];
-
-/** Break the line at the dock, gaps in telemetry and walls. Keep short mid-clean dock visits. */
-export function route(track: TrackPoint[]) {
-  let d = '';
-  let docked = 0;
-  let previous: Point | null = null;
-  let lastTime = 0;
-  let direction: Point | null = null;
-  for (const [time, pt] of track) {
-    if (!pt) {
-      if (previous) docked = time;
-      previous = direction = null;
-      continue;
-    }
-    if (docked && time - docked > 15 * 60_000) d = '';
-    docked = 0;
-    const join = previous && time - lastTime < POSITION_GAP && !crossesWall(previous, pt);
-    if (previous && join) {
-      const dx = pt[0] - previous[0], dy = pt[1] - previous[1];
-      if (Math.hypot(dx, dy) > 4) direction = [dx, dy];
-    } else direction = null;
-    d += (join ? 'L' : 'M') + pt[0].toFixed(0) + ' ' + pt[1].toFixed(0);
-    previous = pt;
-    lastTime = time;
-  }
-  return { d, docked, direction };
-}
-
 export class RobotPart {
-  card: RobotHost;
+  readonly vacuum: Vacuum;
+  private card: RobotHost;
   history: HistoryRequest;
   point: Point | null = null;
   track: TrackPoint[] = [];
   trackKey: string | null = null;
   loadedAt: number | null = null;
-  dock: Point | null = null;
+  dock: Place | null = null;
   private direction: Point | null = null;
   private marker: Point | null = null;
   private pathData: ReturnType<typeof route> | undefined;
   rendered = new WeakMap<SVGElement, string>();
 
-  constructor(card: RobotHost) {
+  constructor(card: RobotHost, vacuum: Vacuum) {
     this.card = card;
+    this.vacuum = vacuum;
     this.history = new HistoryRequest();
   }
 
@@ -79,55 +53,50 @@ export class RobotPart {
     this.pathData = undefined;
   }
 
-  /** Moves the dot to the robot's position (hidden at the dock) and marks the room it is in. */
+  /** Moves the dot to the robot's position (hidden at the dock), and works out where it is. */
   move() {
-    const h = this.card.hass;
-    const c = this.card.config;
-    if (!c.vacuum || !c.vac_dock) return;
-    const sr = this.card.shadowRoot;
-    const pos = stateObj(h, c.vacuum_pos);
-    const charger = stateObj(h, c.charger_pos);
-    const base = readPosition(charger?.state, charger?.attributes);
+    const { hass: h, floor, model, shadowRoot: sr } = this.card;
+    const { vacuum } = this;
+    const { map } = vacuum;
+    if (!map) return;
+    const track = moduleOf(vacuum).track(vacuum);
+    const pos = track && stateObj(h, track.entity);
+    const base = track?.read(stateObj(h, track.dock) ?? {}) ?? null;
     // Small calibration changes at each charge shouldn't discard the current clean.
-    if (base && (!this.dock || !atDock(base.x, base.y, ...this.dock))) {
+    if (base && (!this.dock || !atDock(base, this.dock, map.dock_radius))) {
       this.reset();
-      this.dock = [base.x, base.y];
+      this.dock = base;
     }
-    const [cx, cy] = this.dock ?? [NaN, NaN];
-    const sample = readPosition(pos?.state, pos?.attributes);
-    const pt = sample && c.vac_tf && !atDock(sample.x, sample.y, cx, cy) &&
-      (this.dock || stateOf(h, c.vacuum) !== 'docked') ? toPlan(c.vac_tf, sample.x, sample.y) : null;
-    const delayed = !!pt && positionDelayed(h, c);
-    this.direction = sample && c.vac_tf && Number.isFinite(sample.yaw) ? planDirection(c.vac_tf, sample.yaw) : null;
-    const dot = sr.getElementById('vdot');
-    const at = pt || c.vac_dock;
-    const p = this.card.model.planPercent(at[0], at[1]);
+    const sample = pos ? track.read(pos) : null;
+    const pt = sample && !atDock(sample, this.dock, map.dock_radius) &&
+      (this.dock || !readVacuum(h, vacuum).docked) ? toPlan(map.matrix, floor, sample) : null;
+    const delayed = !!pt && isDelayed(h, vacuum);
+    this.direction = sample?.heading != null ? planDirection(map.matrix, sample.heading) : null;
+    const dot = sr.getElementById('vdot-' + vacuum.id);
+    const p = model.planPercent(...(pt ?? map.dock));
     if (dot) {
       dot.classList.toggle('on', !!pt);
       dot.classList.toggle('delayed', delayed);
       dot.style.left = p[0].toFixed(3) + '%';
       dot.style.top = p[1].toFixed(3) + '%';
     }
-    const icon = sr.querySelector('#b-vac ha-icon');
+    const icon = sr.querySelector(`#bd-${vacuum.id} ha-icon`);
     const name = pt ? 'mdi:home-lightning-bolt-outline' : 'mdi:robot-vacuum';
     if (icon && icon.getAttribute('icon') !== name) icon.setAttribute('icon', name);
     this.point = delayed ? null : pt;
-    c.rooms.forEach((r, ri) => {
-      const floor = sr.getElementById('fl-' + ri);
-      if (floor) floor.classList.toggle('vac', !!this.point && inPolygon(this.point, r.poly));
-    });
-    this.loadTrack(sample ? pos : undefined, cx, cy, pt);
+    this.loadTrack(sample ? pos : undefined, pt);
   }
 
   // Seed once from history, append live positions, then reconcile every 10 minutes.
   // Keep live points received while the history request was in flight.
-  loadTrack(pos: HassState | undefined, cx: number, cy: number, pt: Point | null) {
-    const { config: c, hass } = this.card;
-    const tf = c.vac_tf;
-    const id = c.vacuum_pos;
+  loadTrack(pos: HassState | undefined, pt: Point | null) {
+    const { hass, floor } = this.card;
+    const { map } = this.vacuum;
+    const track = moduleOf(this.vacuum).track(this.vacuum);
     const callWS = hass?.callWS;
     this.marker = pt;
-    if (!pos || !tf || !id) return this.drawTrack(null);
+    if (!pos || !map || !track) return this.drawTrack(null);
+    const { entity: id } = track;
     const now = Date.now();
     const duration = 3 * 3600e3;
     const updated = pos.last_updated || pos.last_changed || '';
@@ -150,12 +119,10 @@ export class RobotPart {
         }
         const points = new Map<number, Point | null>();
         for (const row of r[id] || []) {
-          const point = readPosition(row.s ?? row.state);
+          const place = track.read({ state: row.s ?? row.state ?? '' });
           const time = row.lu != null || typeof row.lc === 'number'
             ? Math.round(1000 * Number(row.lu ?? row.lc)) : Date.parse(row.last_updated || row.last_changed || '');
-          if (!point || !Number.isFinite(time)) continue;
-          const { x, y } = point;
-          points.set(time, atDock(x, y, cx, cy) ? null : toPlan(tf, x, y));
+          if (place && Number.isFinite(time)) points.set(time, atDock(place, this.dock, map.dock_radius) ? null : toPlan(map.matrix, floor, place));
         }
         for (const [time, point] of this.track) points.set(time, point);
         this.track = [...points].filter(([time]) => time >= now - duration).sort(([a], [b]) => a - b);
@@ -172,10 +139,10 @@ export class RobotPart {
    */
   drawTrack(pt: Point | null) {
     const sr = this.card.shadowRoot;
-    const path = sr.querySelector<SVGPathElement>('#vtrail');
-    const dot = sr.getElementById('vdot');
-    const { d, docked, direction } = this.pathData ??= route(this.track);
-    const mid = /multitask/i.test(String(stateOf(this.card.hass, this.card.config.vacuum_status)));
+    const path = sr.querySelector<SVGPathElement>('#vtrail-' + this.vacuum.id);
+    const dot = sr.getElementById('vdot-' + this.vacuum.id);
+    const { d, docked, direction } = this.pathData ??= route(this.track, this.card.floor);
+    const mid = readVacuum(this.card.hass, this.vacuum).resting;
     const on = !!pt || (mid && !!d);
     const age = docked ? Date.now() - docked : Infinity;
     const op = on ? 1 : age < 9e4 ? 1 - age / 9e4 : 0;

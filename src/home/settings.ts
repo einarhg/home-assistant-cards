@@ -1,0 +1,225 @@
+// What the settings of a home may contain (version 2). One document describes one home. It lives in Home Assistant
+// (store.ts), and homes for tests are folders in config/. docs/settings.md is made from this file.
+
+import { about, box, byName, colour, entity, flag, icon, id, line, list, matrix, maybe, number, object, oneOf, page, percent, point, positive, text, variants } from './rules.ts';
+import type { Of, Rule } from './rules.ts';
+
+const roomId = about('A room, by its ID in `rooms`', id);
+
+const favourite = object({
+  entity: entity('scene'),
+  name: about('What the button says', text),
+  icon: maybe(icon),
+});
+
+const room = object({
+  area: maybe(about('The ID of its area in Home Assistant. Name, icon, temperature and humidity come from the area unless they are set here', id)),
+  name: maybe(about('What the room is called on screen. Needed without an area', text)),
+  icon: maybe(icon),
+  light: maybe(about('The light, or the group of lights, that stands for the room', entity('light', 'switch'))),
+  more_lights: maybe(about('Lights in the room that are not in that group', list(entity('light', 'switch')))),
+  temperature: maybe(entity('sensor')),
+  humidity: maybe(entity('sensor')),
+  climate: maybe(about('Its thermostat. Also used for the readings when there is no sensor', entity('climate'))),
+  valve: maybe(about('How far the radiator is open, in percent', entity('sensor'))),
+  presence: maybe(about('Sensors that notice people. The room is occupied when any of them is on', list(entity('binary_sensor')))),
+  scenes: maybe(about('The start of the IDs of its scenes, without `scene.`. Usually the same as the light, and then not needed', text)),
+  favourite_scenes: maybe(about('Scenes to show first', list(favourite))),
+  outdoor: maybe(about('A balcony, terrace or garden. Its sensors are the outside reading if `home.outside` names it', flag)),
+  shower: maybe(about('Draws steam while somebody showers, from the humidity', flag)),
+});
+
+const device = {
+  id,
+  name: maybe(about('What it is called on screen. A short name fits best', text)),
+  icon: maybe(icon),
+  room: maybe(about('Where it is. Its controls are in that room\'s sheet', roomId)),
+  at: maybe(about('Where it is on the plan', point)),
+  at_portrait: maybe(about('Another place when the plan is turned for an upright screen', point)),
+};
+const moduleName = maybe(about('The device module that knows this brand or integration. Without it the basics work', id));
+const entities = maybe(about('The device\'s other entities, by what they are for. The names are at the end of docs/settings.md', byName(entity())));
+
+const devices = {
+  vacuum: object({
+    ...device, kind: oneOf('vacuum'), entity: entity('vacuum'), module: moduleName, entities,
+    rooms: maybe(about('Which room has which number on the robot\'s own map. Rooms it knows as one have the same number', byName(number, roomId))),
+    map: maybe(about('Where the robot is on the plan', object({
+      matrix: about('Turns the robot\'s x, y into plan coordinates: `x\' = a·x + b·y + c`, `y\' = d·x + e·y + f`', matrix),
+      dock: about('The dock on the plan', point),
+      dock_radius: maybe(about('How close to the dock counts as being there, in the robot\'s units. 300 unless set', positive)),
+    }))),
+  }),
+  appliance: object({
+    ...device, kind: oneOf('appliance'), type: oneOf('washer', 'dryer', 'dishwasher'),
+    entity: about('What it is doing: its state, or its power in watts', entity('sensor', 'binary_sensor', 'switch')), module: moduleName, entities,
+    problems: maybe(about('Sensors that are on when something is wrong', list(entity('binary_sensor')))),
+    waiting: maybe(about('A helper that is on while the finished load is still inside', entity('input_boolean'))),
+    running_watts: maybe(about('For a power sensor: it runs above this. 5 unless set', positive)),
+    config_entry: maybe(about('The integration\'s config entry, reloaded when its lists of options are out of date', text)),
+  }),
+  player: object({
+    ...device, kind: oneOf('player'), entity: entity('media_player'), module: moduleName,
+    main: maybe(about('The player on the map, Overview and the room panel. The first one unless set', flag)),
+  }),
+  tv: object({
+    ...device, kind: oneOf('tv'), entity: entity('media_player'),
+    also: maybe(about('Other players that are the same TV. It is on when any of them is', list(entity('media_player')))),
+  }),
+  lock: object({ ...device, kind: oneOf('lock'), entity: entity('lock') }),
+  door: object({
+    ...device, kind: oneOf('door'), entity: about('On while the door is open', entity('binary_sensor')),
+    opening: maybe(about('Which door on the plan it is, by the opening\'s ID', id)),
+  }),
+  smoke: object({ ...device, kind: oneOf('smoke'), entity: entity('binary_sensor') }),
+  cover: object({
+    ...device, kind: oneOf('cover'), entity: entity('cover'),
+    line: maybe(about('Where it hangs on the plan: [x, y, dx, dy], from its fixed end to where it ends when closed', line)),
+  }),
+  heater: object({
+    ...device, kind: oneOf('heater'), entity: about('A hot tub or another heater', entity('switch', 'climate', 'water_heater')),
+    power: maybe(about('Its power in watts', entity('sensor'))),
+    heating_watts: maybe(about('It is heating above this. 200 unless set', positive)),
+  }),
+  person: object({ ...device, kind: oneOf('person'), entity: entity('person') }),
+};
+
+const SCREENS = ['overview', 'map', 'room-panel'] as const;
+const target = entity('script', 'scene', 'button', 'input_button', 'switch', 'input_boolean');
+const runnable: Rule<string> = {
+  schema: { type: 'string' },
+  check(value, path, problems) {
+    if (value !== 'lights-off') target.check(value, path, problems);
+  },
+};
+const action = object({
+  name: about('What the button says', text),
+  short: maybe(about('A shorter name for the map', text)),
+  icon: maybe(icon),
+  colour: maybe(colour),
+  run: about('A script, scene, button or switch. `lights-off` turns off every lamp on the plan, or without a plan the light of every room', runnable),
+  message: maybe(about('Shown once Home Assistant has accepted it. The name unless set', text)),
+  confirm: maybe(about('Needs a second tap', flag)),
+  show: maybe(about('On which screens. All unless set', list(oneOf(...SCREENS)))),
+});
+
+const lamp = object({
+  name: text,
+  icon: maybe(icon),
+  lights: about('The light, or the bulbs, of this lamp', list(entity('light', 'switch'), 1)),
+  at: point,
+  glow: maybe(about('How far it shines, in plan units. 0 draws no light on the floor', number)),
+  string: maybe(about('Draws a string of lights along this SVG path', text)),
+  hide_offline: maybe(about('Leaves it out while it is unavailable, such as Christmas lights', flag)),
+});
+
+const lines = (words: string) => maybe(about(words, list(list(point, 2))));
+const floor = object({
+  id,
+  name: maybe(text),
+  view: about('The part of the plan that is drawn: [x, y, width, height]', box),
+  walls: object({
+    outer: about('Outer walls, each a list of corners', list(list(point, 2))),
+    inner: lines('Walls between rooms'),
+    railing: lines('The open side of a balcony. It blocks no light'),
+  }),
+  openings: maybe(about('Doors, windows and gaps. Each cuts the wall it is on', list(object({
+    id: maybe(id),
+    type: oneOf('door', 'window', 'gap'),
+    from: point,
+    to: point,
+    hinge: maybe(about('Which end a door turns on. `from` unless set', oneOf('from', 'to'))),
+    swing: maybe(about('To which side it opens, seen from `from` to `to`. `left` unless set', oneOf('left', 'right'))),
+    leaf: maybe(about('Whether the door is drawn open or closed. Closed unless set', oneOf('open', 'closed'))),
+  })))),
+  rooms: byName(object({
+    outline: about('Its corners, in order', list(point, 3)),
+    label: about('Where its name goes', point),
+    label_portrait: maybe(about('Another place when the plan is turned for an upright screen', point)),
+    lamps: maybe(list(lamp)),
+    radiator: maybe(line),
+    windowless: maybe(about('No sunlight gets in', flag)),
+    joined: maybe(about('Part of the open plan: the glow of a radiator crosses into the other joined rooms', flag)),
+    colours_from: maybe(about('Takes its temperature and humidity colours from another room', roomId)),
+    weather: maybe(about('Rain and snow fall in this part: [x, y, width, height]', box)),
+  }), roomId),
+  furniture: maybe(about('Drawn from the project\'s own symbols', list(object({
+    symbol: text,
+    at: about('Its middle', point),
+    size: maybe(about('Width and depth', point)),
+    turn: maybe(about('Degrees clockwise', number)),
+  })))),
+  artwork: maybe(about('Your own SVG drawing, in plan coordinates. docs/floor-plan.md says which layers and names it may use', text)),
+});
+
+const plan = object({
+  north: maybe(about('Degrees clockwise from the top of the plan to north', number)),
+  units_per_metre: maybe(about('How long a metre is on the plan. 85 unless set', positive)),
+  cell: maybe(about('Size of a square in the light calculation. 8 unless set. Smaller is finer and slower', positive)),
+  floors: about('From the lowest to the highest', list(floor, 1)),
+});
+
+const films = object({
+  name: maybe(about('What the menu is called. "Movie night" unless set', text)),
+  room: maybe(roomId),
+  tv: maybe(about('The TV, by its device ID', id)),
+  player: maybe(about('What plays the film: a player with its own progress, or the TV itself', entity('media_player'))),
+  module: moduleName,
+  lamps: about('The groups of lamps, in the order they are shown', list(object({
+    id,
+    name: text,
+    icon: maybe(icon),
+    lights: list(entity('light'), 1),
+    film: about('Brightness during the film, in percent. 0 is off', percent),
+    break: about('Brightness in the break', percent),
+  }), 1)),
+  script: about('Sets the lights. home-assistant/README.md says how it is made', entity('script')),
+  saved: about('The scene in which the script keeps the lights as they were', entity('scene')),
+  levels: maybe(about('A text helper that keeps levels changed on screen', entity('input_text'))),
+  mode: maybe(about('A drop-down helper with what is going on', entity('input_select'))),
+  artwork: maybe(about('Your own SVG drawing of the room. Without it the menu shows level bars', text)),
+});
+
+export const TABS = ['home', 'lights', 'climate', 'media', 'chores'] as const;
+export const SECTIONS = ['actions', 'climate', 'rooms', 'laundry', 'security', 'history', 'vacuum', 'music', 'weather', 'health'] as const;
+
+const moduleFile: Rule<string> = {
+  schema: { type: 'string', pattern: '^/local/' },
+  check(value, path, problems) {
+    if (typeof value !== 'string' || !/^\/local\/[\w./-]+\.js(?:\?[\w=.-]*)?$/.test(value) || value.includes('..')) problems.push({ path, message: 'expected a file of this Home Assistant like /local/home-cards-modules/my-robot.js' });
+  },
+};
+
+export const settings = object({
+  version: oneOf(2),
+  home: maybe(object({
+    time_zone: maybe(about('Like Europe/Paris. Home Assistant\'s own unless set', text)),
+    weather: maybe(entity('weather')),
+    outside: maybe(about('The room whose sensors are the outside reading', roomId)),
+    main_room: maybe(about('The room that opens first, and the one of a room panel without its own. The first room with a light unless set', roomId)),
+    guest_mode: maybe(entity('input_boolean')),
+    climate_modes: maybe(about('Which thermostat modes get a button', list(text))),
+    separate_lights: maybe(about('Lights named "Bed 1", "Bed 2" share a tile. Names in this list don\'t', list(text))),
+    tabs: maybe(about('Which tabs the Home Map has, in order. All there is something for unless set', list(oneOf(...TABS)))),
+    sections: maybe(about('Which sections Overview has. All there is something for unless set', list(oneOf(...SECTIONS)))),
+    pages: maybe(about('Where the cards link to', object({
+      vacuum: maybe(page), health: maybe(page), panel_home: maybe(page), panel_music: maybe(page),
+    }))),
+  })),
+  rooms: about('The rooms, in the order they are shown', byName(room)),
+  devices: maybe(about('Everything that isn\'t a light, a thermostat or a sensor of a room', list(variants('kind', devices)))),
+  actions: maybe(about('Buttons, in the order they are shown', list(action))),
+  chart: maybe(about('The lines in Overview\'s temperature chart. Every room with a sensor unless set', list(object({
+    room: roomId, name: maybe(text), colour: maybe(colour),
+  })))),
+  plan: maybe(plan),
+  films: maybe(films),
+  modules: maybe(about('Addresses of your own device modules, such as /local/home-cards-modules/my-robot.js', list(moduleFile))),
+});
+
+export type Settings = Of<typeof settings>;
+export type RoomSettings = Of<typeof room>;
+export type FloorSettings = Of<typeof floor>;
+export type DeviceSettings = { [K in keyof typeof devices]: Of<(typeof devices)[K]> };
+export type ActionSettings = Of<typeof action>;
+export type Screen = typeof SCREENS[number];

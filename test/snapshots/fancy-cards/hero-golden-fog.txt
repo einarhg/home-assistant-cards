@@ -69,18 +69,18 @@
 <div class="chips">
 <div class="chip ">
 <ha-icon icon="mdi:lightbulb-on"></ha-icon><span>22 lights on</span></div>
-<div class="chip warn" data-tap="info-lock">
+<div class="chip warn" data-act="info" data-id="lock.demo_front">
 <ha-icon icon="mdi:lock-alert"></ha-icon><span>Lock jammed</span></div>
-<div class="chip warn" data-tap="emptied">
-<ha-icon icon="mdi:basket-unfill"></ha-icon><span>Laundry waiting · tap when emptied</span></div>
+<div class="chip warn" data-act="emptied" data-id="washer">
+<ha-icon icon="mdi:washing-machine-alert"></ha-icon><span>Laundry waiting · tap when emptied</span></div>
 <div class="chip ">
 <ha-icon icon="mdi:account"></ha-icon><span>Home</span></div></div></div></div></ha-card>
-<style>.chip[data-tap]{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .12s,background .2s}.chip[data-tap]:active{transform:scale(.95)}.chip.arm{background:rgba(255,80,80,.38);border-color:rgba(255,140,140,.7)}</style>
+<style>.chip[data-act]{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .12s,background .2s}.chip[data-act]:active{transform:scale(.95)}.chip.arm{background:rgba(255,80,80,.38);border-color:rgba(255,140,140,.7)}</style>
 
 ## Buttons
-[0] data-tap=info-lock "Lock jammed"
+[0] data-act=info data-id=lock.demo_front "Lock jammed"
   tap 1: more-info lock.demo_front
   tap 2: more-info lock.demo_front
-[1] data-tap=emptied "Laundry waiting · tap when emptied"
+[1] data-act=emptied data-id=washer "Laundry waiting · tap when emptied"
   tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.demo_laundry_waiting"}
   tap 2: call input_boolean.turn_off {"entity_id":"input_boolean.demo_laundry_waiting"}

@@ -1,13 +1,15 @@
 import {
   actionButtonCss, animationsCss, barCss, cardCss, chipsCss, headerCss, pageCss, pillCss, primaryButtonCss, segmentedCss, textCss, u,
 } from '../../ui/styles.ts';
-import { roamKeyframes, robotMotionCss } from '../../devices/vacuum/vacuum.ts';
+import { roamKeyframes, robotMotionCss } from '../../devices/vacuum/drawing.ts';
 
 // The shared house style, then the vacuum panel's own parts. Layout: map left, robot + buttons right;
 // below them three cards (settings, dock, maintenance). Narrower screens stack them.
 const own = `
   ${roamKeyframes}
   .main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:${u(2)};align-items:start}
+  .main.nomap{grid-template-columns:minmax(0,1fr)}
+  .pick{flex:0 1 auto}
   .map{position:relative;display:flex;align-items:center;justify-content:center;height:min(56vh,${u(78)});border-radius:${u(2.4)};background:rgba(0,0,0,.22);overflow:hidden;cursor:zoom-in}
   .map img{max-width:100%;max-height:100%;object-fit:contain;display:block}
   .map .none{opacity:.55;font-size:${u(2.4)};display:flex;flex-direction:column;align-items:center;gap:${u(1.2)}}

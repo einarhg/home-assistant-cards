@@ -2,7 +2,7 @@
 # Washer on, cotton picked; its temperature and spin lists are stale (only a few options), so picking another reloads the washer.
 
 ## HTML
-<style>[styles.css.txt 3239e481]</style>
+<style>[styles.css.txt 54f79228]</style>
 <div class="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="wrap">
@@ -19,7 +19,7 @@
 <div class="chips">
 <div class="chip ">
 <ha-icon icon="mdi:lightbulb-on"></ha-icon>8 lights on</div>
-<div class="chip warn" data-a="lock">
+<div class="chip warn" data-a="lock" data-e="lock.demo_front">
 <ha-icon icon="mdi:lock-open-variant"></ha-icon>Door unlocked · tap to lock</div>
 <div class="chip good">
 <ha-icon icon="mdi:account"></ha-icon>Home</div>
@@ -29,11 +29,11 @@
 <div class="ttl"><span>
 <ha-icon icon="mdi:gesture-tap-button"></ha-icon>Quick actions</span></div>
 <div class="grid2">
-<button class="abtn " style="--ac:#818cf8" data-a="script" data-e="script.demo_goodnight" data-n="Goodnight">
+<button class="abtn " style="--ac:#818cf8" data-a="action" data-e="script.demo_goodnight">
 <ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
-<button class="abtn " style="--ac:#f87171" data-a="script" data-e="script.demo_lights_out" data-n="All off">
+<button class="abtn " style="--ac:#f87171" data-a="action" data-e="script.demo_lights_out">
 <ha-icon icon="mdi:power"></ha-icon>All off</button>
-<button class="abtn " style="--ac:#fbbf24" data-a="script" data-e="script.demo_open_downstairs_door" data-n="Open downstairs door">
+<button class="abtn " style="--ac:#fbbf24" data-a="action" data-e="script.demo_open_downstairs_door">
 <ha-icon icon="mdi:door-open"></ha-icon>Open downstairs door</button></div></div>
 <div class="cols">
 <div class="col">
@@ -226,7 +226,7 @@
 <div class="big" style="color:#9aa6c0">Ready</div>
 <div class="sub" style="white-space:normal">Cotton</div></div></div><span class="lbl">Program</span>
 <div class="selw">
-<select data-sel="select.demo_washing_machine_selected_program">
+<select data-sel="select.demo_washing_machine_selected_program" data-w="washer">
 <option value="laundrycare_washer_program_automatic30_auto30_auto30">Auto 30°</option>
 <option value="laundrycare_washer_program_cotton_cotton_cotton" selected="">Cotton</option>
 <option value="laundrycare_washer_program_darkwash_darkwash_darkwash">Dark wash</option>
@@ -249,7 +249,7 @@
 <div class="grid2">
 <div><span class="lbl">Temperature</span>
 <div class="selw">
-<select data-sel="select.demo_washing_machine_washing_temperature">
+<select data-sel="select.demo_washing_machine_washing_temperature" data-w="washer">
 <option value="cold">Cold</option>
 <option value="gc20">20°C</option>
 <option value="gc30" selected="">30°C</option>
@@ -262,7 +262,7 @@
 <ha-icon icon="mdi:chevron-down"></ha-icon></div></div>
 <div><span class="lbl">Spin</span>
 <div class="selw">
-<select data-sel="select.demo_washing_machine_spin_speed">
+<select data-sel="select.demo_washing_machine_spin_speed" data-w="washer">
 <option value="rpm400">400 rpm</option>
 <option value="rpm600">600 rpm</option>
 <option value="rpm700">700 rpm</option>
@@ -275,18 +275,18 @@
 <option value="rpm1600">1600 rpm</option></select>
 <ha-icon icon="mdi:chevron-down"></ha-icon></div></div></div><span class="note">&nbsp;</span>
 <div class="wctl">
-<button class="rb on" data-a="wpower" title="Power">
+<button class="rb on" data-a="wpower" data-w="washer" title="Power">
 <ha-icon icon="mdi:power"></ha-icon></button>
-<button class="rb " data-a="wbtn" data-e="button.demo_washing_machine_start" title="Start">
+<button class="rb " data-a="wstart" data-w="washer" title="Start">
 <ha-icon icon="mdi:play"></ha-icon></button>
-<button class="rb " data-a="wbtn" data-e="button.demo_washing_machine_pause" title="Pause">
+<button class="rb " data-a="wpause" data-w="washer" title="Pause">
 <ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="rb " data-a="wabort" title="Abort">
+<button class="rb " data-a="wstop" data-w="washer" title="Stop">
 <ha-icon icon="mdi:stop"></ha-icon></button></div></div>
 <div class="card" id="s-security">
 <div class="ttl"><span>
 <ha-icon icon="mdi:shield-home"></ha-icon>Home &amp; security</span></div>
-<button class="lockb warn" data-a="lock">
+<button class="lockb warn" data-a="lock" data-e="lock.demo_front">
 <ha-icon icon="mdi:lock-open-variant"></ha-icon>
 <div><b>Unlocked</b><span>Tap to lock</span></div></button>
 <div class="grid2" style="margin-top:calc(var(--u)*1.4)">
@@ -298,7 +298,7 @@
 <div><b>Clear</b>Smoke</div></div></div>
 <div class="cur">
 <ha-icon icon="mdi:curtains"></ha-icon>
-<div class="cn" data-a="info" data-e="cover.demo_curtain">Curtain<small>Open</small></div>
+<div class="cn" data-a="info" data-e="cover.demo_curtain">Left curtain<small>Open</small></div>
 <button class="rb" data-a="cover" data-s="open_cover" data-e="cover.demo_curtain" aria-label="Open">
 <ha-icon icon="mdi:arrow-expand-horizontal"></ha-icon></button>
 <button class="rb" data-a="cover" data-s="stop_cover" data-e="cover.demo_curtain" aria-label="Stop">
@@ -307,7 +307,7 @@
 <ha-icon icon="mdi:arrow-collapse-horizontal"></ha-icon></button></div>
 <div class="cur">
 <ha-icon icon="mdi:curtains"></ha-icon>
-<div class="cn" data-a="info" data-e="cover.demo_curtain_2">Curtain 2<small>Open</small></div>
+<div class="cn" data-a="info" data-e="cover.demo_curtain_2">Right curtain<small>Open</small></div>
 <button class="rb" data-a="cover" data-s="open_cover" data-e="cover.demo_curtain_2" aria-label="Open">
 <ha-icon icon="mdi:arrow-expand-horizontal"></ha-icon></button>
 <button class="rb" data-a="cover" data-s="stop_cover" data-e="cover.demo_curtain_2" aria-label="Stop">
@@ -339,7 +339,7 @@
 <div class="vt" data-a="info" data-e="vacuum.demo_robot_robot_cleaner">
 <div class="big" style="color:#4ade80">Charged</div>
 <div class="sub">100% battery</div></div>
-<button class="pb go" data-a="vgo">
+<button class="pb go" data-a="vgo" data-v="robot">
 <ha-icon icon="mdi:play"></ha-icon>Start cleanup</button></div></div>
 <div class="mus" id="s-music">
 <div class="pl" data-ent="media_player.demo_lounge_audio">
@@ -387,7 +387,8 @@
 <div><b>6.3°</b><span>Partly cloudy outside</span><small>Wind 6 m/s · Humidity 42%</small></div></div></div>
 <div class="card" id="s-health">
 <div class="ttl"><span>
-<ha-icon icon="mdi:heart-pulse"></ha-icon>Home health</span></div>
+<ha-icon icon="mdi:heart-pulse"></ha-icon>Home health</span>
+<button class="pill" style="min-height:44px" data-a="nav" data-p="/overview/health">Details ↗</button></div>
 <div class="li ">
 <ha-icon icon="mdi:lightbulb-group"></ha-icon><span><b>22</b> lights on</span></div>
 <div class="li ">
@@ -397,7 +398,7 @@
 <div class="li warn">
 <ha-icon icon="mdi:package-up"></ha-icon><span><b>1</b> updates pending</span></div>
 <div class="li ">
-<ha-icon icon="mdi:lan-disconnect"></ha-icon><span><b>3</b> entities unavailable</span></div>
+<ha-icon icon="mdi:lan-disconnect"></ha-icon><span><b>3</b> groups with unavailable entities</span></div>
 <div class="li warn">
 <ha-icon icon="mdi:battery-alert"></ha-icon><span><b>Low battery:</b> Bathroom radiator Battery (20%), Bathroom radiator (low), Outside temp hum sensor (low)</span></div>
 <div class="li warn">

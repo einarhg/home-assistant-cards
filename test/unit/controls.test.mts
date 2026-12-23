@@ -2,59 +2,12 @@ import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import type { HassServices, HassState } from '../../src/core/ha.ts';
-import { targetTemperature, ThermostatTargets } from '../../src/ui/dial.ts';
-import { profile } from '../../src/home/profile.ts';
-import { roomReadings } from '../../src/home/house.ts';
+import { targetTemperature, ThermostatTargets } from '../../src/devices/climate/thermostat.ts';
+import { roomReadings } from '../../src/home/rooms.ts';
 import { dragBrightness } from '../../src/devices/light/brightness.ts';
 import { bindHold } from '../../src/ui/hold.ts';
-import { VacuumControl, cleanedWords, isCleaning, readVacuum, statusWords } from '../../src/devices/vacuum/vacuum.ts';
-import { ROBOT, readRobot } from '../../src/devices/vacuum/robot.ts';
-import { readWasher } from '../../src/devices/appliance/washer.ts';
-
-test('the robot says what it is doing in the same words on every screen', () => {
-  const robot = { state: 'cleaning', attributes: { 'vacuum.sweep_mop_type': 3 } };
-  const hass = { states: { robot, status: { state: 'sweeping', attributes: {} } } };
-  assert.equal(statusWords(hass, 'robot', 'BuildingMap'), 'Making a map');
-  assert.equal(statusWords(hass, 'robot', 'GoChargeBuildingMap'), 'Going home');
-  assert.equal(statusWords(hass, 'robot', 'stationworking'), 'Dock busy');
-  assert.equal(statusWords(hass, 'robot', 'charged'), 'Charged');
-  assert.equal(readVacuum(hass, 'robot', 'status').text, 'Vacuuming + mopping');
-  assert.equal(readVacuum({ states: { robot } }, 'robot', 'status').text, 'Cleaning');
-});
-
-test('the robot is on the dock only once it is there, whatever its two sensors say first', () => {
-  const c = { ...ROBOT, vacuum: 'robot', status: 'status', battery: 'battery', charging: 'charging', area: 'none', time: 'none' };
-  const read = (vac: string, status: string) => {
-    const { docked, returning, charging } = readRobot({ states: { robot: { state: vac }, status: { state: status }, battery: { state: '60' }, charging: { state: 'not charging' } } }, c);
-    return [docked, returning, charging];
-  };
-  const [driving, there] = [[false, true, false], [true, false, true]];
-  // Pairs the robot reported on 21 and 22 December 2026.
-  for (const vac of ['cleaning', 'returning', 'docked']) {
-    assert.deepEqual(read(vac, 'go charging'), driving, vac);
-    assert.deepEqual(read(vac, 'multitaskrecharge'), driving, vac);
-  }
-  assert.deepEqual(read('idle', 'gochargebuildingmap'), driving);
-  assert.deepEqual(read('returning', 'charging'), there);
-  assert.deepEqual(read('docked', 'charged'), there);
-  assert.deepEqual(read('docked', 'breakcharging'), there);
-  assert.deepEqual(read('returning', 'unknown'), driving);
-});
-
-test('area and time cleaned read the same on every card', () => {
-  const states = { area: { state: '1830' }, time: { state: '760', attributes: { unit_of_measurement: 'seconds' } }, minutes: { state: '12', attributes: { unit_of_measurement: 'min' } }, none: { state: '0' } };
-  assert.deepEqual(cleanedWords({ states }, 'area', 'time', 0.01), ['18.3 m²', '13 min']);
-  assert.deepEqual(cleanedWords({ states }, 'area', 'minutes', 1), ['1830.0 m²', '12 min']);
-  assert.deepEqual(cleanedWords({ states }, 'none', 'missing'), []);
-});
-
-test('a wash at 1 % is not shown as done, and a sensor of fractions still works', () => {
-  const progress = (state: string, unit?: string) =>
-    readWasher({ states: { op: { state: 'run' }, progress: { state, attributes: unit ? { unit_of_measurement: unit } : {} } } }, { op: 'op', progress: 'progress' }).progress;
-  assert.equal(progress('1', '%'), 1);
-  assert.equal(progress('0.8'), 80);
-  assert.equal(progress('42', '%'), 42);
-});
+import { VacuumControl, readVacuum } from '../../src/devices/vacuum/index.ts';
+import { device, exampleHome } from '../example.mts';
 
 function setup(t: TestContext) {
   t.mock.timers.enable({ apis: ['setTimeout'] });
@@ -64,7 +17,6 @@ function setup(t: TestContext) {
   const states: Record<string, HassState> = { a, b };
   const card = {
     hass: { states },
-    config: { vacuum: 'robot', vacuum_status: 'status' },
     isConnected: true,
     async call(...args: Parameters<HassServices['callService']>) {
       calls.push(args);
@@ -152,15 +104,15 @@ test('dial and buttons respect the thermostat range and step', () => {
 });
 
 test('temperature and humidity fall back independently, preserving real zeroes', () => {
-  const room = profile.rooms.office;
-  assert.ok(room && room.climate && room.temp && room.humidity);
+  const room = exampleHome().rooms.find(({ id }) => id === 'office');
+  assert.ok(room?.climate && room.temperature && room.humidity);
   const states = {
     [room.climate]: { state: 'heat', attributes: { current_temperature: 22, current_humidity: 42 } },
-    [room.temp]: { state: '0' },
+    [room.temperature]: { state: '0' },
     [room.humidity]: { state: 'unknown' },
   };
   assert.deepEqual(roomReadings({ states }, room), { temp: 0, humidity: 42 });
-  states[room.temp]!.state = 'unavailable';
+  states[room.temperature]!.state = 'unavailable';
   states[room.humidity]!.state = '39';
   assert.deepEqual(roomReadings({ states }, room), { temp: 22, humidity: 39 });
   assert.deepEqual(roomReadings({}, room), { temp: null, humidity: null });
@@ -236,17 +188,19 @@ test('a hold or scroll consumes its click, a new tap still works', (t) => {
 test('the robot cleans one room or everywhere, returns home during a job and expire', (t) => {
   const { card, calls, states, tick } = setup(t);
   const control = new VacuumControl(card);
-  states.robot = { state: 'docked' };
-  states.status = { state: 'drying' };
-  control.toggle();
-  assert.deepEqual(calls[0], ['vacuum', 'start', { entity_id: 'robot' }]);
-  control.toggle(8);
-  assert.deepEqual(calls[1], ['xiaomi_miot', 'call_action', { entity_id: 'robot', siid: 2, aiid: 16, params: ['8'] }]);
-  states.status.state = 'multitaskrecharge';
-  assert.equal(isCleaning(card.hass, 'robot', 'status'), true);
-  control.toggle(8);
-  assert.deepEqual(calls[2], ['vacuum', 'return_to_base', { entity_id: 'robot' }]);
-  assert.equal(control.busy, 'Heading home…');
+  const robot = device(exampleHome(), 'vacuum');
+  const status = states[robot.entities!.status!] = { state: 'drying' };
+  states[robot.entity] = { state: 'docked' };
+  void control.toggle(robot);
+  assert.deepEqual(calls[0], ['vacuum', 'start', { entity_id: robot.entity }]);
+  void control.toggle(robot, ['8']);
+  assert.deepEqual(calls[1], ['xiaomi_miot', 'call_action', { entity_id: robot.entity, siid: 2, aiid: 16, params: ['8'] }]);
+  status.state = 'multitaskrecharge';
+  assert.equal(readVacuum(card.hass, robot).cleaning, true);
+  void control.toggle(robot, ['8']);
+  assert.deepEqual(calls[2], ['vacuum', 'return_to_base', { entity_id: robot.entity }]);
+  assert.equal(control.busy(robot), 'Heading home…');
+  assert.equal(control.busy({ ...robot, id: 'another' }), '');
   tick(6000);
-  assert.equal(control.busy, '');
+  assert.equal(control.busy(robot), '');
 });

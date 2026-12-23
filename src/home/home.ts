@@ -1,0 +1,229 @@
+// The home the cards are handed: rooms, devices, buttons, floors and films, worked out from its settings. Cards and
+// features ask here, never for a room or device by name.
+
+import type { HassRegistry } from '../core/ha.ts';
+import { geometry } from './plan.ts';
+import type { Point } from './plan.ts';
+import { settings as rules } from './settings.ts';
+import type { ActionSettings, DeviceSettings, FloorSettings, RoomSettings, Screen, Settings } from './settings.ts';
+import type { Problem } from './rules.ts';
+
+export interface Room {
+  id: string;
+  name: string;
+  icon?: string | undefined;
+  area?: string | undefined;
+  light?: string | undefined;
+  moreLights: string[];
+  temperature?: string | undefined;
+  humidity?: string | undefined;
+  climate?: string | undefined;
+  valve?: string | undefined;
+  presence: string[];
+  /** Its scenes are scene.<prefix>_*; none without one. */
+  scenes?: string | undefined;
+  favourites: { entity: string; name: string; icon?: string | undefined }[];
+  outdoor: boolean;
+  shower: boolean;
+}
+
+export interface Lamp {
+  name: string;
+  icon?: string | undefined;
+  lights: string[];
+  x: number;
+  y: number;
+  glow: number;
+  string?: string | undefined;
+  hideOffline: boolean;
+}
+
+/** A room as it is on a floor. */
+export interface MapRoom extends Room {
+  outline: readonly Point[];
+  label: Point;
+  labelPortrait?: Point | undefined;
+  lamps: Lamp[];
+  radiator?: readonly [number, number, number, number] | undefined;
+  windowless: boolean;
+  joined: boolean;
+  coloursFrom?: string | undefined;
+  weather?: readonly [number, number, number, number] | undefined;
+}
+
+export interface Floor extends ReturnType<typeof geometry> {
+  id: string;
+  name: string;
+  north: number;
+  unitsPerMetre: number;
+  cell: number;
+  rooms: MapRoom[];
+  furniture: NonNullable<FloorSettings['furniture']>;
+  /** The home's own drawing, by layer. */
+  layers: Record<string, string | undefined>;
+}
+
+type Kinds = DeviceSettings;
+export type Kind = keyof Kinds;
+type Placed<T> = Omit<T, 'room' | 'name' | 'at_portrait'> & { name: string; room?: Room | undefined; atPortrait?: Point | undefined };
+export type Device<K extends Kind = Kind> = { [P in K]: Placed<Kinds[P]> }[K];
+
+export type Action = Omit<ActionSettings, 'show' | 'message'> & { message: string; show: readonly Screen[] };
+export type Films = NonNullable<Settings['films']>;
+
+export interface Home {
+  timeZone?: string | undefined;
+  weather?: string | undefined;
+  sun: string;
+  outside?: Room | undefined;
+  guestMode?: string | undefined;
+  rooms: Room[];
+  /** The rooms with a light, for tiles and lists. */
+  lit: (Room & { light: string })[];
+  main?: Room | undefined;
+  devices: Device[];
+  actions: Action[];
+  chart: { entity: string; name: string; colour: string }[];
+  climateModes: string[];
+  separateLights: string[];
+  pages: NonNullable<NonNullable<Settings['home']>['pages']>;
+  tabs?: string[] | undefined;
+  sections?: string[] | undefined;
+  floors: Floor[];
+  films?: Films | undefined;
+}
+
+/** What Home Assistant itself knows, for what the settings leave out. */
+export interface Surroundings {
+  areas?: HassRegistry['areas'] | undefined;
+  timeZone?: string | undefined;
+}
+
+const NAMES: Record<Kind, string> = {
+  vacuum: 'Robot vacuum', appliance: 'Appliance', player: 'Speaker', tv: 'TV', lock: 'Lock', door: 'Door',
+  smoke: 'Smoke detector', cover: 'Curtain', heater: 'Hot tub', person: 'Person',
+};
+const APPLIANCES = { washer: 'Washer', dryer: 'Dryer', dishwasher: 'Dishwasher' };
+const COLOURS = ['#fb923c', '#c084fc', '#4ade80', '#facc15', '#f472b6', '#60a5fa', '#2dd4bf', '#f87171'];
+const SCREENS: readonly Screen[] = ['overview', 'map', 'room-panel'];
+
+/** The groups of the home's own drawing: `<g data-layer="…">`, one per line. A plain drawing is all furniture. */
+export function layersOf(artwork?: string) {
+  const layers: Floor['layers'] = {};
+  if (!artwork) return layers;
+  for (const row of artwork.split(/(?=^<g data-layer=)/m)) {
+    const match = row.match(/^<g data-layer="(\w+)">([\s\S]*)<\/g>\s*(?:<\/svg>)?\s*$/);
+    if (match) layers[match[1]!] = match[2]!;
+  }
+  if (!Object.keys(layers).length) layers.furniture = artwork.match(/<svg\b[^>]*>([\s\S]*)<\/svg>/)?.[1] ?? artwork;
+  return layers;
+}
+
+function room(id: string, set: RoomSettings, areas: Surroundings['areas'], problem: (path: string, message: string) => void): Room {
+  const area = set.area ? areas?.[set.area] : undefined;
+  if (!set.name && !area) problem(`rooms.${id}.name`, set.area && areas ? `is missing, and Home Assistant has no area ${set.area}` : 'is missing');
+  return {
+    id, name: set.name ?? area?.name ?? id, icon: set.icon ?? area?.icon ?? undefined, area: set.area,
+    light: set.light, moreLights: set.more_lights ?? [],
+    temperature: set.temperature ?? area?.temperature_entity_id ?? undefined,
+    humidity: set.humidity ?? area?.humidity_entity_id ?? undefined,
+    climate: set.climate, valve: set.valve, presence: set.presence ?? [],
+    scenes: set.scenes ?? set.light?.replace(/^\w+\./, ''), favourites: set.favourite_scenes ?? [],
+    outdoor: !!set.outdoor, shower: !!set.shower,
+  };
+}
+
+/** The home the settings describe, or what is wrong with them. All mistakes are found at once. */
+export function readHome(value: unknown, { areas, timeZone }: Surroundings = {}): { home?: Home; problems: Problem[] } {
+  const problems: Problem[] = [];
+  rules.check(value, '', problems);
+  if (problems.length) return { problems };
+  const set = value as Settings;
+  const problem = (path: string, message: string) => problems.push({ path, message });
+
+  const rooms = Object.entries(set.rooms).map(([id, r]) => room(id, r, areas, problem));
+  const find = (id: string | undefined, path: string) => {
+    if (id === undefined) return undefined;
+    const found = rooms.find((r) => r.id === id);
+    if (!found) problem(path, `there is no room "${id}" in rooms`);
+    return found;
+  };
+  const zone = set.home?.time_zone ?? timeZone;
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: zone });
+  } catch {
+    problem('home.time_zone', `"${zone}" is not a time zone`);
+  }
+
+  const known = new Set<string>();
+  const devices = (set.devices ?? []).map((d, i): Device => {
+    const path = `devices[${i}]`;
+    if (known.has(d.id)) problem(path + '.id', `"${d.id}" is used twice`);
+    known.add(d.id);
+    if (d.kind === 'vacuum') for (const id of Object.keys(d.rooms ?? {})) find(id, `${path}.rooms.${id}`);
+    const { room: roomId, name, at_portrait: atPortrait, ...rest } = d;
+    return { ...rest, atPortrait, room: find(roomId, path + '.room'), name: name ?? (d.kind === 'appliance' ? APPLIANCES[d.type] : NAMES[d.kind]) } as Device;
+  });
+
+  const openings = new Set((set.plan?.floors ?? []).flatMap((f) => (f.openings ?? []).map((o) => o.id)));
+  devices.forEach((d, i) => {
+    if (d.kind === 'door' && d.opening && !openings.has(d.opening)) problem(`devices[${i}].opening`, `there is no opening "${d.opening}" on the plan`);
+  });
+
+  const placed = new Set<string>();
+  const floors = (set.plan?.floors ?? []).map((f, i): Floor => {
+    const path = `plan.floors[${i}]`;
+    const { north = 0, units_per_metre: unitsPerMetre = 85, cell = 8 } = set.plan!;
+    const [, , width, height] = f.view;
+    if (width <= 0 || height <= 0) problem(path + '.view', 'width and height must be above 0');
+    else if (Math.ceil(width / cell) * Math.ceil(height / cell) > 500000) problem('plan.cell', 'is too small for a plan of this size');
+    return {
+      ...geometry(f), id: f.id, name: f.name ?? f.id, north, unitsPerMetre, cell,
+      furniture: f.furniture ?? [], layers: layersOf(f.artwork),
+      rooms: Object.entries(f.rooms).flatMap(([id, shape]) => {
+        const at = `${path}.rooms.${id}`;
+        if (placed.has(id)) problem(at, 'is on the plan twice');
+        placed.add(id);
+        const own = find(id, at);
+        if (shape.colours_from) find(shape.colours_from, at + '.colours_from');
+        return own ? [{
+          ...own, outline: shape.outline, label: shape.label, labelPortrait: shape.label_portrait, radiator: shape.radiator,
+          windowless: !!shape.windowless, joined: !!shape.joined, coloursFrom: shape.colours_from, weather: shape.weather,
+          lamps: (shape.lamps ?? []).map((l): Lamp => ({
+            name: l.name, icon: l.icon, lights: l.lights, x: l.at[0], y: l.at[1], glow: l.glow ?? 0, string: l.string, hideOffline: !!l.hide_offline,
+          })),
+        }] : [];
+      }),
+    };
+  });
+
+  find(set.films?.room, 'films.room');
+  if (set.films?.tv && !devices.some((d) => d.kind === 'tv' && d.id === set.films?.tv)) problem('films.tv', `there is no TV "${set.films.tv}" in devices`);
+
+  const charted = set.chart ?? rooms.filter((r) => r.temperature).map((r) => ({ room: r.id, name: undefined, colour: undefined }));
+  const chart = charted.flatMap(({ room: id, name, colour }, i) => {
+    const own = find(id, `chart[${i}].room`);
+    if (own && !own.temperature) problem(`chart[${i}].room`, `"${id}" has no temperature sensor`);
+    return own?.temperature ? [{ entity: own.temperature, name: name ?? own.name, colour: colour ?? COLOURS[i % COLOURS.length]! }] : [];
+  });
+  const lit = rooms.filter((r): r is Home['lit'][number] => !!r.light);
+  const home: Home = {
+    timeZone: zone, weather: set.home?.weather, sun: 'sun.sun', guestMode: set.home?.guest_mode,
+    outside: find(set.home?.outside, 'home.outside'), main: find(set.home?.main_room, 'home.main_room') ?? lit[0] ?? rooms[0],
+    rooms, lit, devices, floors, films: set.films, chart,
+    actions: (set.actions ?? []).map(({ show = SCREENS, message, ...a }) => ({ ...a, show, message: message ?? a.name })),
+    climateModes: set.home?.climate_modes ?? ['off', 'auto', 'heat', 'cool'], separateLights: set.home?.separate_lights ?? [],
+    pages: set.home?.pages ?? {}, tabs: set.home?.tabs, sections: set.home?.sections,
+  };
+  return problems.length ? { problems } : { home, problems };
+}
+
+/** The devices of a kind, in the order of the settings. */
+export const devicesOf = <K extends Kind>(home: Home, kind: K) => home.devices.filter((d) => d.kind === kind) as Device<K>[];
+/** The devices of a kind in a room. */
+export const devicesIn = <K extends Kind>(home: Home, roomId: string, kind: K) => devicesOf(home, kind).filter((d) => d.room?.id === roomId);
+/** The player shown where there is place for one. */
+export const mainPlayer = (home: Home) => devicesOf(home, 'player').find((p) => p.main) ?? devicesOf(home, 'player')[0];
+export const actionsOn = (home: Home, screen: Screen) => home.actions.filter((a) => a.show.includes(screen));
+/** Every lamp on the plan. */
+export const lampsOf = (home: Home) => home.floors.flatMap((f) => f.rooms.flatMap((r) => r.lamps));

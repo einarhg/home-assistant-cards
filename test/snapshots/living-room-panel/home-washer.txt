@@ -70,9 +70,9 @@
 <button class="pill scn" data-act="scene" data-ent="scene.demo_living_room_energize">
 <ha-icon icon="mdi:lightbulb-alert"></ha-icon>Energize</button></div></div>
 <div class="act">
-<button class="abtn " data-act="cleanup">
+<button class="abtn " data-act="cleanup" data-id="robot">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Vacuum this room</span><small>Charged</small></button>
-<button class="abtn " data-act="goodnight">
+<button class="abtn " data-act="action" data-id="script.demo_goodnight">
 <ha-icon icon="mdi:weather-night"></ha-icon><span>Goodnight</span></button></div>
 <div class="card low">
 <div class="pl strip" data-ent="media_player.demo_lounge_audio">
@@ -88,6 +88,6 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Wash done"
-  tap 1: more-info sensor.demo_washing_machine_operation_state; html 24db8a2b
+  tap 1: more-info sensor.demo_washing_machine_operation_state; html 00c77954
 [1] slide div.lvb.on.tall "Living room16%"
-  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Living room67%"; html 4a78bc8c
+  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Living room67%"; html fd3605c1

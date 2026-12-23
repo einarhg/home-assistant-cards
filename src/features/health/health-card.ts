@@ -8,7 +8,7 @@ import type { HassWebSocket, HistoryResult } from '../../core/history.ts';
 import { panelCss } from '../../ui/panel.ts';
 import { esc } from '../../core/text.ts';
 
-type Home = HassRegistry & HassServices & HassStates & HassWebSocket & { user?: { is_admin?: boolean } };
+type Hass = HassRegistry & HassServices & HassStates & HassWebSocket & { user?: { is_admin?: boolean } };
 type Config = { path: string };
 const labels = { all:'All', attention:'Needs attention', review:'Review', off:'Power off' };
 const icon = { offline:'lan-disconnect', stale:'clock-alert-outline', battery:'battery-alert', failed:'robot-dead', disabled:'robot-off-outline' };
@@ -35,7 +35,7 @@ function summary(g: Finding, now: number) {
   return [icon[first.kind], label, age(first.since, now)];
 }
 
-export class HealthCard extends BaseCard<Config, Home> {
+export class HealthCard extends BaseCard<Config, Hass> {
   protected override get defaults() { return { path: '' }; }
   private request = new HistoryRequest();
   private history?: HistoryResult;
@@ -47,21 +47,22 @@ export class HealthCard extends BaseCard<Config, Home> {
   private expanded = new Set<string>();
   private rows: Finding[] = [];
 
-  connectedCallback() {
-    this.start();
+  override start() {
+    this.first();
     this.timer = setInterval(() => this.load(), 300000);
   }
-  disconnectedCallback() {
+  override stop() {
     clearInterval(this.timer);
     this.request.cancel();
     this.revision++;
     this.started = false;
   }
-  override update(h: Home | undefined) {
+  override update(h: Hass | undefined) {
     super.update(h);
-    this.start();
+    this.first();
   }
-  private start() {
+  /** Asks for history and traces as soon as there is a connection. */
+  private first() {
     if (this.isConnected && !this.started && this.hass?.callWS) {
       this.started = true;
       void this.load();
@@ -72,7 +73,7 @@ export class HealthCard extends BaseCard<Config, Home> {
     if (!h?.callWS) return;
     const revision = ++this.revision;
     // Never request unfiltered history. Powered-off controls need no outage estimate.
-    const ids = findings(h).filter(g => !g.power).flatMap(g => g.issues.filter(i => i.kind === 'offline').map(i => i.id));
+    const ids = findings(h, this.home).filter(g => !g.power).flatMap(g => g.issues.filter(i => i.kind === 'offline').map(i => i.id));
     this.request.cancel();
     if (ids.length) void this.request.load(h, ids, week, result => {
       this.history = result;
@@ -88,8 +89,8 @@ export class HealthCard extends BaseCard<Config, Home> {
     this.redraw();
   }
 
-  override signature(h: Home | undefined) {
-    this.rows = h ? findings(h, this.history, this.failures) : [];
+  override signature(h: Hass | undefined) {
+    this.rows = h ? findings(h, this.home, this.history, this.failures) : [];
     return JSON.stringify([this.rows, Math.floor(Date.now()/60000), h?.user?.is_admin]);
   }
   override onAction(d: DOMStringMap) {
@@ -139,7 +140,7 @@ export class HealthCard extends BaseCard<Config, Home> {
     const title = compact ? `<header><h2>Home health</h2><small>${count('attention')} need attention</small></header>` :
       `<header><h2><ha-icon icon="mdi:heart-pulse"></ha-icon>Home health</h2><span>Live status · 7-day history</span></header>
        <nav>${Object.entries(labels).map(([key,label]) => `<button data-a="filter" data-filter="${key}" aria-pressed="${this.filter === key}">${label} <b>${count(key)}</b></button>`).join('')}</nav>`;
-    const footer = compact ? `<button class="link" data-a="nav" data-path="${esc(this.config.path)}">View all in System Overview (${this.rows.length}) <ha-icon icon="mdi:arrow-right"></ha-icon></button>` :
+    const footer = compact ? `<button class="link" data-a="nav" data-path="${esc(this.config.path)}">View all (${this.rows.length}) <ha-icon icon="mdi:arrow-right"></ha-icon></button>` :
       `<footer>Grouped by device. Tap a row for checks and entity history. Power-off groups are excluded from alerts.
         ${this.history?.err ? 'History unavailable. Times use current states.' : ''}
         ${this.failures === null ? 'Automation traces unavailable.' : this.failures ? 'Only the latest retained completed run per automation is checked.' : 'Checking automation traces…'}</footer>`;

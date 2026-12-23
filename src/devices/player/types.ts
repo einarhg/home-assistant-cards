@@ -1,0 +1,35 @@
+// What a player module offers beyond Home Assistant's own media player: a library to choose from, and speakers to move
+// the music between.
+
+import type { HassServices } from '../../core/ha.ts';
+import type { HassWebSocket } from '../../core/history.ts';
+import type { Call, Described } from '../facts.ts';
+import type { PlayerHass } from './player.ts';
+
+export type LibraryHass = PlayerHass & Partial<HassServices & HassWebSocket>;
+
+export interface MediaItem {
+  title: string;
+  media_content_id: string;
+  media_content_type: string;
+  media_class?: string | null;
+  thumbnail?: string | null;
+  can_play?: boolean | null;
+  can_expand?: boolean | null;
+}
+/** A list to open: one of the library's folders, or an item such as an album. */
+export interface Folder { id: string; type: string }
+
+export interface PlayerModule extends Described {
+  kind: 'player';
+  /** The library's folders. `radio` is left out while it is empty. */
+  folders: readonly (Folder & { name: string; icon: string })[];
+  open(hass: LibraryHass | undefined, player: string, folder: Folder): Promise<MediaItem[]>;
+  /** What was played or added last. */
+  recent(hass: LibraryHass | undefined, player: string): Promise<MediaItem[]>;
+  search(hass: LibraryHass | undefined, player: string, text: string): Promise<MediaItem[]>;
+  play(player: string, item: MediaItem, queue: boolean): Call;
+  /** The speakers that can take over each other's music. */
+  speakers(hass: PlayerHass | undefined): string[];
+  move(from: string, to: string, playing: boolean): Call;
+}

@@ -2,7 +2,7 @@
 # Golden hour: door locked but open, guest mode, washer running, vacuum cleaning, music playing, goodnight script running.
 
 ## HTML
-<style>[styles.css.txt 3239e481]</style>
+<style>[styles.css.txt 54f79228]</style>
 <div class="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="wrap">
@@ -23,7 +23,7 @@
 <ha-icon icon="mdi:lock"></ha-icon>Door locked</div>
 <div class="chip warn">
 <ha-icon icon="mdi:door-open"></ha-icon>Front door open</div>
-<div class="chip live">
+<div class="chip live" data-a="info" data-e="sensor.demo_washing_machine_operation_state">
 <ha-icon icon="mdi:washing-machine"></ha-icon>Washing · 1h 15m left</div>
 <div class="chip good">
 <ha-icon icon="mdi:account"></ha-icon>Home</div>
@@ -33,11 +33,11 @@
 <div class="ttl"><span>
 <ha-icon icon="mdi:gesture-tap-button"></ha-icon>Quick actions</span></div>
 <div class="grid2">
-<button class="abtn run" style="--ac:#818cf8" data-a="script" data-e="script.demo_goodnight" data-n="Goodnight">
+<button class="abtn run" style="--ac:#818cf8" data-a="action" data-e="script.demo_goodnight">
 <ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
-<button class="abtn " style="--ac:#f87171" data-a="script" data-e="script.demo_lights_out" data-n="All off">
+<button class="abtn " style="--ac:#f87171" data-a="action" data-e="script.demo_lights_out">
 <ha-icon icon="mdi:power"></ha-icon>All off</button>
-<button class="abtn " style="--ac:#fbbf24" data-a="script" data-e="script.demo_open_downstairs_door" data-n="Open downstairs door">
+<button class="abtn " style="--ac:#fbbf24" data-a="action" data-e="script.demo_open_downstairs_door">
 <ha-icon icon="mdi:door-open"></ha-icon>Open downstairs door</button></div></div>
 <div class="cols">
 <div class="col">
@@ -232,7 +232,7 @@
 <div class="sub" style="white-space:normal">Cotton · 1h 15m left · 42%</div>
 <div class="bar wbar"><i style="width:42%;background:#38bdf8"></i></div></div></div><span class="lbl">Program</span>
 <div class="selw">
-<select data-sel="select.demo_washing_machine_selected_program" disabled="">
+<select data-sel="select.demo_washing_machine_selected_program" data-w="washer" disabled="">
 <option value="laundrycare_washer_program_automatic30_auto30_auto30">Auto 30°</option>
 <option value="laundrycare_washer_program_cotton_cotton_cotton" selected="">Cotton</option>
 <option value="laundrycare_washer_program_darkwash_darkwash_darkwash">Dark wash</option>
@@ -255,7 +255,7 @@
 <div class="grid2">
 <div><span class="lbl">Temperature</span>
 <div class="selw">
-<select data-sel="select.demo_washing_machine_washing_temperature" disabled="">
+<select data-sel="select.demo_washing_machine_washing_temperature" data-w="washer" disabled="">
 <option value="cold">Cold</option>
 <option value="gc20">20°C</option>
 <option value="gc30">30°C</option>
@@ -268,7 +268,7 @@
 <ha-icon icon="mdi:chevron-down"></ha-icon></div></div>
 <div><span class="lbl">Spin</span>
 <div class="selw">
-<select data-sel="select.demo_washing_machine_spin_speed" disabled="">
+<select data-sel="select.demo_washing_machine_spin_speed" data-w="washer" disabled="">
 <option value="rpm400">400 rpm</option>
 <option value="rpm600">600 rpm</option>
 <option value="rpm700">700 rpm</option>
@@ -279,15 +279,15 @@
 <option value="rpm1400">1400 rpm</option>
 <option value="rpm1500">1500 rpm</option>
 <option value="rpm1600" selected="">1600 rpm</option></select>
-<ha-icon icon="mdi:chevron-down"></ha-icon></div></div></div><span class="note">Settings are locked while a wash is running</span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></div></div></div><span class="note">Settings are locked while it is running</span>
 <div class="wctl">
-<button class="rb on" data-a="wpower" title="Power">
+<button class="rb on" data-a="wpower" data-w="washer" title="Power">
 <ha-icon icon="mdi:power"></ha-icon></button>
-<button class="rb " data-a="wbtn" data-e="button.demo_washing_machine_start" title="Start">
+<button class="rb " data-a="wstart" data-w="washer" title="Start">
 <ha-icon icon="mdi:play"></ha-icon></button>
-<button class="rb " data-a="wbtn" data-e="button.demo_washing_machine_pause" title="Pause">
+<button class="rb " data-a="wpause" data-w="washer" title="Pause">
 <ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="rb " data-a="wabort" title="Abort">
+<button class="rb " data-a="wstop" data-w="washer" title="Stop">
 <ha-icon icon="mdi:stop"></ha-icon></button></div></div>
 <div class="card" id="s-security">
 <div class="ttl"><span>
@@ -304,7 +304,7 @@
 <div><b>Clear</b>Smoke</div></div></div>
 <div class="cur">
 <ha-icon icon="mdi:curtains-closed"></ha-icon>
-<div class="cn" data-a="info" data-e="cover.demo_curtain">Curtain<small>Closed</small></div>
+<div class="cn" data-a="info" data-e="cover.demo_curtain">Left curtain<small>Closed</small></div>
 <button class="rb" data-a="cover" data-s="open_cover" data-e="cover.demo_curtain" aria-label="Open">
 <ha-icon icon="mdi:arrow-expand-horizontal"></ha-icon></button>
 <button class="rb" data-a="cover" data-s="stop_cover" data-e="cover.demo_curtain" aria-label="Stop">
@@ -313,7 +313,7 @@
 <ha-icon icon="mdi:arrow-collapse-horizontal"></ha-icon></button></div>
 <div class="cur">
 <ha-icon icon="mdi:curtains"></ha-icon>
-<div class="cn" data-a="info" data-e="cover.demo_curtain_2">Curtain 2<small>40% open</small></div>
+<div class="cn" data-a="info" data-e="cover.demo_curtain_2">Right curtain<small>40% open</small></div>
 <button class="rb" data-a="cover" data-s="open_cover" data-e="cover.demo_curtain_2" aria-label="Open">
 <ha-icon icon="mdi:arrow-expand-horizontal"></ha-icon></button>
 <button class="rb" data-a="cover" data-s="stop_cover" data-e="cover.demo_curtain_2" aria-label="Stop">
@@ -345,7 +345,7 @@
 <div class="vt" data-a="info" data-e="vacuum.demo_robot_robot_cleaner">
 <div class="big" style="color:#38bdf8">Vacuuming</div>
 <div class="sub">64% battery · 18.3 m² · 13 min</div></div>
-<button class="pb " data-a="vgo">
+<button class="pb " data-a="vgo" data-v="robot">
 <ha-icon icon="mdi:home-import-outline"></ha-icon>Stop &amp; go home</button></div></div>
 <div class="mus" id="s-music">
 <div class="pl" data-ent="media_player.demo_lounge_audio">
@@ -394,7 +394,8 @@
 <div><b>6.3°</b><span>Partly cloudy outside</span><small>Wind 6 m/s · Humidity 42%</small></div></div></div>
 <div class="card" id="s-health">
 <div class="ttl"><span>
-<ha-icon icon="mdi:heart-pulse"></ha-icon>Home health</span></div>
+<ha-icon icon="mdi:heart-pulse"></ha-icon>Home health</span>
+<button class="pill" style="min-height:44px" data-a="nav" data-p="/overview/health">Details ↗</button></div>
 <div class="li ">
 <ha-icon icon="mdi:lightbulb-group"></ha-icon><span><b>22</b> lights on</span></div>
 <div class="li ">
@@ -404,7 +405,7 @@
 <div class="li warn">
 <ha-icon icon="mdi:package-up"></ha-icon><span><b>1</b> updates pending</span></div>
 <div class="li ">
-<ha-icon icon="mdi:lan-disconnect"></ha-icon><span><b>1</b> entities unavailable</span></div>
+<ha-icon icon="mdi:lan-disconnect"></ha-icon><span><b>1</b> groups with unavailable entities</span></div>
 <div class="li warn">
 <ha-icon icon="mdi:battery-alert"></ha-icon><span><b>Low battery:</b> Bathroom radiator Battery (20%), Outside temp hum sensor (low)</span></div>
 <div class="li ">
@@ -420,39 +421,42 @@
 [1] data-a=info data-e=lock.demo_front "Door locked"
   tap 1: more-info lock.demo_front
   tap 2: more-info lock.demo_front
-[2] data-a=guest "Guest mode on"
-  tap 1: call input_boolean.toggle {"entity_id":"input_boolean.demo_guest_mode"}; toast "Guest mode switched"
-  tap 2: call input_boolean.toggle {"entity_id":"input_boolean.demo_guest_mode"}; toast "Guest mode switched"
-[3] data-a=info data-e=sensor.demo_washing_machine_operation_state "WashingCotton · 1h 15m left · 42%"
+[2] data-a=info data-e=sensor.demo_washing_machine_operation_state "Washing · 1h 15m left"
   tap 1: more-info sensor.demo_washing_machine_operation_state
   tap 2: more-info sensor.demo_washing_machine_operation_state
-[4] data-sel=select.demo_washing_machine_selected_program "Auto 30°CottonDark washDelicates / SilkDelicates / Silk (alt)Drum clean 70°Easy careEco 40-60MixRinseSensitiveShirts / BlousesSpin / DrainSportswearSteamSuper 15-45 minWaterproofWool"
+[3] data-a=guest "Guest mode on"
+  tap 1: call input_boolean.toggle {"entity_id":"input_boolean.demo_guest_mode"}; toast "Guest mode switched"
+  tap 2: call input_boolean.toggle {"entity_id":"input_boolean.demo_guest_mode"}; toast "Guest mode switched"
+[4] data-a=info data-e=sensor.demo_washing_machine_operation_state "WashingCotton · 1h 15m left · 42%"
+  tap 1: more-info sensor.demo_washing_machine_operation_state
+  tap 2: more-info sensor.demo_washing_machine_operation_state
+[5] data-sel=select.demo_washing_machine_selected_program data-w=washer "Auto 30°CottonDark washDelicates / SilkDelicates / Silk (alt)Drum clean 70°Easy careEco 40-60MixRinseSensitiveShirts / BlousesSpin / DrainSportswearSteamSuper 15-45 minWaterproofWool"
   tap 1: picked laundrycare_washer_program_wool_wool_wool; call select.select_option {"entity_id":"select.demo_washing_machine_selected_program","option":"laundrycare_washer_program_wool_wool_wool"}
   tap 2: picked laundrycare_washer_program_waterproofidos_waterproofidos_waterproofidos; call select.select_option {"entity_id":"select.demo_washing_machine_selected_program","option":"laundrycare_washer_program_waterproofidos_waterproofidos_waterproofidos"}
-[5] data-sel=select.demo_washing_machine_washing_temperature "Cold20°C30°C40°C50°C60°C70°C80°C90°C"
+[6] data-sel=select.demo_washing_machine_washing_temperature data-w=washer "Cold20°C30°C40°C50°C60°C70°C80°C90°C"
   tap 1: picked gc90; call select.select_option {"entity_id":"select.demo_washing_machine_washing_temperature","option":"gc90"}
   tap 2: picked gc80; call select.select_option {"entity_id":"select.demo_washing_machine_washing_temperature","option":"gc80"}
-[6] data-sel=select.demo_washing_machine_spin_speed "400 rpm600 rpm700 rpm800 rpm900 rpm1000 rpm1200 rpm1400 rpm1500 rpm1600 rpm"
+[7] data-sel=select.demo_washing_machine_spin_speed data-w=washer "400 rpm600 rpm700 rpm800 rpm900 rpm1000 rpm1200 rpm1400 rpm1500 rpm1600 rpm"
   tap 1: picked rpm1500; call select.select_option {"entity_id":"select.demo_washing_machine_spin_speed","option":"rpm1500"}
   tap 2: picked rpm1600; call select.select_option {"entity_id":"select.demo_washing_machine_spin_speed","option":"rpm1600"}
-[7] data-a=info data-e=lock.demo_front "LockedUnlock…"
+[8] data-a=info data-e=lock.demo_front "LockedUnlock…"
   tap 1: more-info lock.demo_front
   tap 2: more-info lock.demo_front
-[8] data-a=info data-e=binary_sensor.demo_door_sensor_contact "OpenFront door"
+[9] data-a=info data-e=binary_sensor.demo_door_sensor_contact "OpenFront door"
   tap 1: more-info binary_sensor.demo_door_sensor_contact
   tap 2: more-info binary_sensor.demo_door_sensor_contact
-[9] data-a=info data-e=cover.demo_curtain "CurtainClosed"
+[10] data-a=info data-e=cover.demo_curtain "Left curtainClosed"
   tap 1: more-info cover.demo_curtain
   tap 2: more-info cover.demo_curtain
-[10] data-a=info data-e=cover.demo_curtain_2 "Curtain 240% open"
+[11] data-a=info data-e=cover.demo_curtain_2 "Right curtain40% open"
   tap 1: more-info cover.demo_curtain_2
   tap 2: more-info cover.demo_curtain_2
-[11] data-a=info data-e=vacuum.demo_robot_robot_cleaner "Vacuuming64% battery · 18.3 m² · 13 min"
+[12] data-a=info data-e=vacuum.demo_robot_robot_cleaner "Vacuuming64% battery · 18.3 m² · 13 min"
   tap 1: more-info vacuum.demo_robot_robot_cleaner
   tap 2: more-info vacuum.demo_robot_robot_cleaner
-[12] data-a=vgo "Stop & go home"
+[13] data-a=vgo data-v=robot "Stop & go home"
   tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}
   tap 2: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}
-[13] data-pl=info "Now playing · Lounge speakerPlay That Funky MusicWild Cherry · Wild Cherry"
+[14] data-pl=info "Now playing · Lounge speakerPlay That Funky MusicWild Cherry · Wild Cherry"
   tap 1: more-info media_player.demo_lounge_audio
   tap 2: more-info media_player.demo_lounge_audio

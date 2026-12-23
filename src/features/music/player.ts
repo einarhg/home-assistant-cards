@@ -2,8 +2,8 @@ import { INK, PAPER, SKY, SKY_INK, u } from '../../ui/styles.ts';
 import { esc } from '../../core/text.ts';
 import { ICONS } from './icons.ts';
 import type { ICON_PATHS } from './icons.ts';
-import { playPosition, readPlayer, trackTime } from './model.ts';
-import type { PlayerHass } from './model.ts';
+import { playPosition, readPlayer, trackTime } from '../../devices/player/player.ts';
+import type { PlayerHass } from '../../devices/player/player.ts';
 
 /** Bouncing equaliser bars shown while playing. */
 export const eqBars = () => [0, 1, 2, 3, 4].map((i) => `<i style="animation-delay:-${(0.23 * i).toFixed(2)}s"></i>`).join('');

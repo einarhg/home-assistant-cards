@@ -2,6 +2,8 @@
 // (lights-panel-card, heating-history-card), made the first time their tab opens. Media is media-part.ts.
 // The room open on the map, or picked on one of these screens, is the one the next screen opens on.
 
+import '../../features/climate/heating-card.ts';
+import '../../features/lights/panel.ts';
 import type { HomeMap } from './card.ts';
 import type { MapHass } from './model.ts';
 
@@ -48,10 +50,6 @@ export class ScreensPart {
       return media.draw();
     }
     const screen = this.made[tab] ?? this.make(tab);
-    if (!screen) {
-      box.textContent = 'Loading…';
-      return;
-    }
     if (box.firstChild !== screen) {
       box.replaceChildren(screen);
       screen.hass = hass;
@@ -60,23 +58,12 @@ export class ScreensPart {
     this.opening = false;
   }
 
-  private make(tab: keyof typeof CARDS) {
-    const tag = CARDS[tab];
-    if (!customElements.get(tag)) {
-      void customElements.whenDefined(tag).then(() => this.card.refresh());
-      return;
-    }
-    let screen: Screen;
-    if (tab === 'climate') {
-      screen = document.createElement(CARDS.climate);
-      screen.setConfig(this.card.config.heating ?? {});
-    } else {
-      screen = document.createElement(CARDS.lights);
-      screen.setConfig({});
-    }
+  private make(tab: keyof typeof CARDS): Screen {
+    const screen = document.createElement(CARDS[tab]);
+    screen.setConfig({});
     screen.setAttribute('framed', '');
     screen.addEventListener('room-picked', (ev) => {
-      if (ev instanceof CustomEvent) this.card.picked = this.card.config.rooms.findIndex((room) => room.id === ev.detail || (room.climate && room.climate === ev.detail));
+      if (ev instanceof CustomEvent) this.card.picked = this.card.home.rooms.find((room) => room.id === ev.detail || (room.climate && room.climate === ev.detail))?.id;
     });
     this.made[tab] = screen;
     return screen;
@@ -84,7 +71,7 @@ export class ScreensPart {
 
   /** The Climate screen knows its rooms by their thermostat. */
   private showRoom(screen: Screen) {
-    const room = this.card.config.rooms[this.card.picked];
+    const room = this.card.home.rooms.find(({ id }) => id === this.card.picked);
     const id = screen.localName === CARDS.climate ? room?.climate : room?.id;
     if (id) screen.showRoom(id);
   }

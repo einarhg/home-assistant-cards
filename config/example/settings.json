@@ -1,0 +1,542 @@
+{
+  "version": 2,
+  "home": {
+    "time_zone": "UTC",
+    "weather": "weather.demo_forecast_home",
+    "outside": "balcony",
+    "guest_mode": "input_boolean.demo_guest_mode",
+    "climate_modes": ["off", "auto", "heat"],
+    "separate_lights": ["bed"],
+    "pages": { "vacuum": "/cleaning/robot", "health": "/overview/health" }
+  },
+  "rooms": {
+    "living": {
+      "name": "Living room",
+      "icon": "mdi:sofa",
+      "light": "light.demo_living_room",
+      "temperature": "sensor.demo_living_room_air_temperature",
+      "humidity": "sensor.demo_living_room_air_humidity",
+      "climate": "climate.demo_living_room_thermostat",
+      "presence": ["binary_sensor.demo_living_room_presence_occupancy"],
+      "favourite_scenes": [
+        { "entity": "scene.demo_living_room_chill_2", "name": "Chill", "icon": "mdi:ceiling-light-multiple-outline" },
+        { "entity": "scene.demo_living_room_energize", "name": "Energize", "icon": "mdi:lightbulb-alert" }
+      ]
+    },
+    "kitchen": {
+      "name": "Kitchen",
+      "icon": "mdi:silverware-fork-knife",
+      "light": "light.demo_kitchen",
+      "temperature": "sensor.demo_kitchen_air_temperature",
+      "humidity": "sensor.demo_kitchen_air_humidity"
+    },
+    "bedroom": {
+      "name": "Bedroom",
+      "icon": "mdi:bed",
+      "light": "light.demo_bedroom",
+      "more_lights": ["light.demo_bedroom_ceiling"],
+      "temperature": "sensor.demo_bedroom_air_temperature",
+      "humidity": "sensor.demo_bedroom_air_humidity",
+      "climate": "climate.demo_bedroom_thermostat"
+    },
+    "office": {
+      "name": "Office",
+      "icon": "mdi:desk",
+      "light": "light.demo_office",
+      "temperature": "sensor.demo_office_air_temperature",
+      "humidity": "sensor.demo_office_air_humidity",
+      "climate": "climate.demo_office_thermostat"
+    },
+    "bathroom": {
+      "name": "Bathroom",
+      "icon": "mdi:shower",
+      "light": "light.demo_bathroom",
+      "temperature": "sensor.demo_bathroom_air_temperature",
+      "humidity": "sensor.demo_bathroom_air_humidity",
+      "climate": "climate.demo_bathroom_thermostat",
+      "presence": ["binary_sensor.demo_bathroom_presence_sensor_presence", "binary_sensor.demo_bathroom_motion_sensor_occupancy"],
+      "shower": true
+    },
+    "entry": {
+      "name": "Entry",
+      "icon": "mdi:door",
+      "light": "light.demo_entry",
+      "presence": ["binary_sensor.demo_entry_presence_occupancy", "binary_sensor.demo_ikea_motion_sensor_occupancy"]
+    },
+    "hallway": { "name": "Hallway", "icon": "mdi:shoe-print", "scenes": "demo_hallway" },
+    "laundry": { "name": "Laundry", "icon": "mdi:washing-machine" },
+    "balcony": {
+      "name": "Balcony",
+      "icon": "mdi:balcony",
+      "temperature": "sensor.demo_balcony_air_temperature",
+      "humidity": "sensor.demo_balcony_air_humidity",
+      "outdoor": true
+    }
+  },
+  "devices": [
+    {
+      "id": "robot",
+      "kind": "vacuum",
+      "name": "Robot vacuum",
+      "room": "entry",
+      "entity": "vacuum.demo_robot_robot_cleaner",
+      "module": "xiaomi-miot",
+      "entities": {
+        "status": "sensor.demo_robot_status",
+        "battery": "sensor.demo_robot_battery_level",
+        "charging": "sensor.demo_robot_charging_state",
+        "area": "sensor.demo_robot_cleaning_area",
+        "time": "sensor.demo_robot_cleaning_time",
+        "mop": "binary_sensor.demo_robot_mop_status",
+        "locate": "button.demo_robot_identify",
+        "position": "sensor.demo_robot_vacuum_position",
+        "room": "sensor.demo_robot_vacuum_room_name",
+        "dock_position": "sensor.demo_robot_charger_position",
+        "picture": "image.demo_robot_live_map",
+        "mopping": "input_boolean.demo_vacuum_mop_phase",
+        "suction": "select.demo_robot_mode",
+        "how": "select.demo_robot_sweep_mop_type",
+        "route": "select.demo_robot_sweep_route",
+        "passes": "select.demo_robot_clean_times",
+        "water": "select.demo_robot_mop_water_output_level",
+        "carpet": "switch.demo_robot_carpet_boost",
+        "quiet": "switch.demo_robot_no_disturb",
+        "start_vacuum": "button.demo_robot_start_only_sweep",
+        "start_mop": "button.demo_robot_start_mop",
+        "start_both": "button.demo_robot_start_sweep_mop",
+        "wash": "button.demo_robot_start_mop_wash",
+        "dry": "button.demo_robot_start_dry",
+        "empty": "button.demo_robot_start_dust_arrest",
+        "filter": "sensor.demo_robot_filter_life_level",
+        "filter_time": "sensor.demo_robot_filter_left_time",
+        "filter_reset": "button.demo_robot_reset_filter_life",
+        "pads": "sensor.demo_robot_mop_life_level",
+        "pads_reset": "button.demo_robot_reset_mop_life",
+        "bag": "sensor.demo_robot_dust_bag_life_level",
+        "bag_reset": "button.demo_robot_reset_dust_bag_life",
+        "brush": "sensor.demo_robot_brush_life_level",
+        "brush_time": "sensor.demo_robot_brush_left_time",
+        "brush_reset": "button.demo_robot_reset_brush_life",
+        "side_brush": "sensor.demo_robot_brush_life_level_2",
+        "side_brush_time": "sensor.demo_robot_brush_left_time_2"
+      },
+      "rooms": { "kitchen": 11, "living": 12, "hallway": 13, "entry": 14, "bathroom": 15, "office": 16, "bedroom": 17 },
+      "map": { "matrix": [0, -0.1, 350, -0.1, 0, 300], "dock": [350, 239] }
+    },
+    {
+      "id": "washer",
+      "kind": "appliance",
+      "type": "washer",
+      "name": "Washer",
+      "room": "laundry",
+      "at": [105, 152],
+      "entity": "sensor.demo_washing_machine_operation_state",
+      "module": "home-connect",
+      "entities": {
+        "power_state": "sensor.demo_washing_machine_power_state",
+        "power": "switch.demo_washing_machine_power",
+        "active_program": "sensor.demo_washing_machine_active_program",
+        "program": "select.demo_washing_machine_selected_program",
+        "progress": "sensor.demo_washing_machine_program_progress",
+        "time_left": "sensor.demo_washing_machine_remaining_program_time",
+        "finished": "binary_sensor.demo_washing_machine_program_finished",
+        "temperature": "select.demo_washing_machine_washing_temperature",
+        "spin": "select.demo_washing_machine_spin_speed",
+        "spin_now": "sensor.demo_washing_machine_spin_speed",
+        "start": "button.demo_washing_machine_start",
+        "pause": "button.demo_washing_machine_pause",
+        "stop": "button.demo_washing_machine_abort",
+        "cycles": "sensor.demo_washing_machine_completed_count"
+      },
+      "problems": [
+        "binary_sensor.demo_washing_machine_fatal_error",
+        "binary_sensor.demo_washing_machine_pump_error",
+        "binary_sensor.demo_washing_machine_water_level_high",
+        "binary_sensor.demo_washing_machine_door_open_alarm"
+      ],
+      "waiting": "input_boolean.demo_laundry_waiting",
+      "config_entry": "example_washer_entry"
+    },
+    {
+      "id": "lounge-speaker",
+      "kind": "player",
+      "name": "Lounge",
+      "entity": "media_player.demo_lounge_audio",
+      "module": "music-assistant",
+      "room": "living",
+      "at": [548, 515],
+      "main": true
+    },
+    {
+      "id": "study-speaker",
+      "kind": "player",
+      "name": "Study",
+      "entity": "media_player.demo_speaker_2",
+      "module": "music-assistant"
+    },
+    {
+      "id": "tv-speaker",
+      "kind": "player",
+      "name": "TV",
+      "icon": "mdi:television",
+      "entity": "media_player.demo_second_tv",
+      "module": "music-assistant"
+    },
+    {
+      "id": "tv",
+      "kind": "tv",
+      "name": "TV",
+      "room": "living",
+      "at": [388, 618],
+      "entity": "media_player.demo_main_tv",
+      "also": ["media_player.demo_main_cast"]
+    },
+    {
+      "id": "front-lock",
+      "kind": "lock",
+      "name": "Front door",
+      "room": "entry",
+      "at": [456, 89],
+      "entity": "lock.demo_front"
+    },
+    {
+      "id": "front-door",
+      "kind": "door",
+      "name": "Front door",
+      "room": "entry",
+      "entity": "binary_sensor.demo_door_sensor_contact",
+      "opening": "front"
+    },
+    {
+      "id": "smoke",
+      "kind": "smoke",
+      "room": "hallway",
+      "at": [728, 319],
+      "entity": "binary_sensor.demo_smoke_detector_smoke"
+    },
+    {
+      "id": "curtain-1",
+      "kind": "cover",
+      "name": "Left curtain",
+      "room": "bedroom",
+      "entity": "cover.demo_curtain",
+      "line": [950, 755, 105, 0]
+    },
+    {
+      "id": "curtain-2",
+      "kind": "cover",
+      "name": "Right curtain",
+      "room": "bedroom",
+      "entity": "cover.demo_curtain_2",
+      "line": [1170, 755, -105, 0]
+    },
+    {
+      "id": "hot-tub",
+      "kind": "heater",
+      "name": "Hot tub",
+      "icon": "mdi:hot-tub",
+      "room": "balcony",
+      "at": [1024, 865],
+      "entity": "switch.demo_hot_tub",
+      "power": "sensor.demo_hot_tub_power"
+    },
+    { "id": "person", "kind": "person", "entity": "person.demo_resident" }
+  ],
+  "actions": [
+    { "name": "Goodnight", "icon": "mdi:weather-night", "colour": "#818cf8", "run": "script.demo_goodnight" },
+    { "name": "All off", "icon": "mdi:power", "run": "lights-off", "message": "All lights off", "show": ["map"] },
+    {
+      "name": "All off",
+      "icon": "mdi:power",
+      "colour": "#f87171",
+      "run": "script.demo_lights_out",
+      "show": ["overview"]
+    },
+    {
+      "name": "Open downstairs door",
+      "short": "Downstairs",
+      "icon": "mdi:door-open",
+      "colour": "#fbbf24",
+      "run": "script.demo_open_downstairs_door",
+      "message": "Opening the downstairs door",
+      "show": ["overview", "map"]
+    }
+  ],
+  "chart": [
+    { "room": "living", "colour": "#fb923c" },
+    { "room": "bedroom", "colour": "#c084fc" },
+    { "room": "kitchen", "colour": "#4ade80" },
+    { "room": "office", "colour": "#facc15" },
+    { "room": "bathroom", "colour": "#f472b6" },
+    { "room": "balcony", "name": "Outside", "colour": "#60a5fa" }
+  ],
+  "plan": {
+    "floors": [
+      {
+        "id": "main",
+        "name": "Home",
+        "view": [0, 0, 1280, 960],
+        "walls": {
+          "outer": [[[1240, 780], [1240, 40], [40, 40], [40, 780]]],
+          "inner": [
+            [[40, 260], [370, 260]],
+            [[550, 40], [550, 260], [1240, 260]],
+            [[290, 40], [290, 260]],
+            [[810, 40], [810, 260]],
+            [[330, 355], [330, 780]],
+            [[620, 780], [620, 390], [900, 390]],
+            [[900, 260], [900, 780]],
+            [[40, 780], [1240, 780]],
+            [[300, 780], [300, 802]],
+            [[100, 780], [100, 810]]
+          ],
+          "railing": [[[300, 920], [1240, 920], [1240, 780]]]
+        },
+        "openings": [
+          { "id": "front", "type": "door", "from": [450, 40], "to": [370, 40] },
+          { "type": "window", "from": [125, 780], "to": [235, 780] },
+          { "type": "window", "from": [380, 780], "to": [590, 780] },
+          { "type": "window", "from": [640, 780], "to": [860, 780] },
+          { "type": "window", "from": [940, 780], "to": [1180, 780] },
+          { "type": "gap", "from": [120, 260], "to": [190, 260] },
+          { "type": "gap", "from": [645, 260], "to": [720, 260] },
+          { "type": "gap", "from": [910, 260], "to": [1000, 260] },
+          { "type": "gap", "from": [742, 390], "to": [812, 390] },
+          { "type": "gap", "from": [900, 330], "to": [900, 390] }
+        ],
+        "rooms": {
+          "kitchen": {
+            "outline": [[40, 260], [330, 260], [330, 780], [40, 780]],
+            "label": [185, 742],
+            "lamps": [
+              {
+                "name": "Ceiling",
+                "icon": "mdi:ceiling-light-multiple",
+                "lights": [
+                  "light.demo_kitchen_kitchen_ceiling_1",
+                  "light.demo_kitchen_kitchen_ceiling_2",
+                  "light.demo_kitchen_kitchen_ceiling_3",
+                  "light.demo_kitchen_kitchen_ceiling_4"
+                ],
+                "at": [98, 312],
+                "glow": 260
+              },
+              {
+                "name": "Table",
+                "icon": "mdi:ceiling-light",
+                "lights": ["light.demo_hue_color_lamp_1", "light.demo_hue_color_lamp_2"],
+                "at": [272, 312],
+                "glow": 190
+              }
+            ],
+            "joined": true
+          },
+          "living": {
+            "outline": [[330, 390], [620, 390], [620, 780], [330, 780]],
+            "label": [475, 742],
+            "lamps": [
+              {
+                "name": "Ceiling",
+                "icon": "mdi:ceiling-light-multiple",
+                "lights": [
+                  "light.demo_extended_color_light_6",
+                  "light.demo_extended_color_light_8",
+                  "light.demo_extended_color_light_5",
+                  "light.demo_extended_color_light_7"
+                ],
+                "at": [388, 442],
+                "glow": 280
+              },
+              {
+                "name": "Tri",
+                "icon": "mdi:track-light",
+                "lights": [
+                  "light.demo_extended_color_light_5_2",
+                  "light.demo_extended_color_light_1_2",
+                  "light.demo_extended_color_light_6_2"
+                ],
+                "at": [562, 442],
+                "glow": 230
+              },
+              {
+                "name": "Globe",
+                "icon": "mdi:globe-light",
+                "lights": ["light.demo_hue_filament_bulb_1", "light.demo_hue_filament_bulb_2", "light.demo_hue_filament_bulb_3"],
+                "at": [388, 530],
+                "glow": 210
+              },
+              {
+                "name": "Floor lamp",
+                "icon": "mdi:floor-lamp",
+                "lights": ["light.demo_hue_color_lamp_3"],
+                "at": [562, 530],
+                "glow": 160
+              },
+              {
+                "name": "TV backlight",
+                "icon": "mdi:television-ambient-light",
+                "lights": ["light.demo_tv_backlight"],
+                "at": [388, 618],
+                "glow": 170
+              },
+              {
+                "name": "Lava lamp",
+                "icon": "mdi:lava-lamp",
+                "lights": ["light.demo_lava_lamp"],
+                "at": [562, 618],
+                "glow": 110
+              }
+            ],
+            "radiator": [355, 771, 450, 771],
+            "joined": true
+          },
+          "hallway": {
+            "outline": [[330, 260], [900, 260], [900, 390], [330, 390]],
+            "label": [615, 352],
+            "lamps": [
+              {
+                "name": "Hallway",
+                "icon": "mdi:ceiling-light",
+                "lights": ["light.demo_hallway"],
+                "at": [388, 312],
+                "glow": 220
+              }
+            ],
+            "joined": true
+          },
+          "entry": {
+            "outline": [[290, 40], [550, 40], [550, 260], [290, 260]],
+            "label": [420, 222],
+            "lamps": [
+              {
+                "name": "Ceiling",
+                "icon": "mdi:ceiling-light",
+                "lights": [
+                  "light.demo_extended_color_light_2_3",
+                  "light.demo_extended_color_light_1_3",
+                  "light.demo_extended_color_light_3_3"
+                ],
+                "at": [348, 92],
+                "glow": 190
+              }
+            ]
+          },
+          "bathroom": {
+            "outline": [[550, 40], [810, 40], [810, 260], [550, 260]],
+            "label": [680, 222],
+            "lamps": [
+              {
+                "name": "Ceiling",
+                "icon": "mdi:ceiling-light",
+                "lights": ["light.demo_bathroom_ceiling"],
+                "at": [684, 147],
+                "glow": 200
+              },
+              {
+                "name": "Mirror",
+                "icon": "mdi:mirror",
+                "lights": ["light.demo_hue_smart_plug_1"],
+                "at": [752, 92],
+                "glow": 110
+              }
+            ],
+            "radiator": [575, 251, 670, 251]
+          },
+          "office": {
+            "outline": [[620, 390], [900, 390], [900, 780], [620, 780]],
+            "label": [760, 742],
+            "lamps": [
+              {
+                "name": "Ceiling",
+                "icon": "mdi:ceiling-light",
+                "lights": ["light.demo_hue_color_lamp_3_2"],
+                "at": [678, 442],
+                "glow": 220
+              },
+              {
+                "name": "Monitor",
+                "icon": "mdi:monitor-shimmer",
+                "lights": ["light.demo_hue_play_1"],
+                "at": [842, 442],
+                "glow": 120
+              },
+              {
+                "name": "Desk strip",
+                "icon": "mdi:led-strip-variant",
+                "lights": ["light.demo_hue_lightstrip_plus_1"],
+                "at": [678, 530],
+                "glow": 120
+              },
+              {
+                "name": "Lamp",
+                "icon": "mdi:desk-lamp",
+                "lights": ["light.demo_hue_color_lamp_4"],
+                "at": [842, 530],
+                "glow": 120
+              }
+            ],
+            "radiator": [645, 771, 740, 771]
+          },
+          "bedroom": {
+            "outline": [[900, 260], [1240, 260], [1240, 780], [900, 780]],
+            "label": [1070, 742],
+            "lamps": [
+              {
+                "name": "Ceiling",
+                "icon": "mdi:ceiling-light",
+                "lights": ["light.demo_bedroom_ceiling"],
+                "at": [958, 312],
+                "glow": 250
+              },
+              {
+                "name": "Wall",
+                "icon": "mdi:wall-sconce-flat",
+                "lights": ["light.demo_dimmable_light_1"],
+                "at": [1182, 312],
+                "glow": 150
+              },
+              {
+                "name": "Bed 1",
+                "icon": "mdi:lamp",
+                "lights": ["light.demo_hue_color_spot_1"],
+                "at": [958, 400],
+                "glow": 110
+              },
+              {
+                "name": "Bed 2",
+                "icon": "mdi:lamp",
+                "lights": ["light.demo_hue_color_spot_2"],
+                "at": [1182, 400],
+                "glow": 110
+              }
+            ],
+            "radiator": [925, 771, 1020, 771]
+          },
+          "laundry": { "outline": [[40, 40], [290, 40], [290, 260], [40, 260]], "label": [165, 222], "windowless": true },
+          "balcony": {
+            "outline": [[300, 780], [1240, 780], [1240, 920], [300, 920]],
+            "label": [770, 882],
+            "lamps": [
+              {
+                "name": "String lights",
+                "icon": "mdi:string-lights",
+                "lights": ["light.demo_outdoor_stringlight"],
+                "at": [358, 832],
+                "string": "M330 815H1210V890H330"
+              },
+              {
+                "name": "Christmas",
+                "icon": "mdi:pine-tree",
+                "lights": ["light.demo_christmas_light"],
+                "at": [1182, 832],
+                "string": "M330 815H1210V890H330",
+                "hide_offline": true
+              }
+            ],
+            "weather": [365, 780, 860, 138]
+          }
+        }
+      }
+    ]
+  }
+}

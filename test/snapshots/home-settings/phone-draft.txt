@@ -1,0 +1,28 @@
+# home-settings / phone-draft
+# The first version in the editor, on a phone, with what to look at.
+
+## HTML
+<style>[styles.css.txt 7b725c3f]</style>
+<main>
+<article>
+<header>
+<h2>
+<ha-icon icon="mdi:home-edit"></ha-icon>Home cards</h2><span></span></header>
+<p>This is a first version. Look at these before you save, or later:</p>
+<ul>
+<li>Which of these should be buttons: script.demo_goodnight, script.demo_lights_out, script.demo_open_downstairs_door?</li>
+<li>Is one of the rooms a balcony, terrace or garden? It gets "outdoor": true, and home.outside if its sensors are the outside reading.</li>
+<li>Is there a picture of the home for the floor plan, with one length you know?</li></ul>
+<textarea spellcheck="false" autocomplete="off" aria-label="Settings as JSON">{ "version": 2, "home": { "weather": "weather.demo_forecast_home" }, "rooms": { "kitchen": { "area": "kitchen", "light": "light.demo_kitchen" } }, "devices": [ { "id": "back-door-lock", "name": "Back door lock", "kind": "lock", "room": "kitchen", "entity": "lock.demo_back" }, { "id": "alex", "name": "Alex", "kind": "person", "entity": "person.demo_resident" } ], "actions": [{ "name": "All off", "icon": "mdi:power", "run": "lights-off", "message": "All lights off" }] }</textarea>
+<div class="check" role="status">No mistakes</div>
+<nav>
+<button data-a="cancel">Cancel</button>
+<button data-a="copy">Copy</button>
+<button class="primary" data-a="save">Save</button></nav></article></main>
+<div class="toast"></div>
+
+## Buttons
+[0] data-a=cancel "Cancel"
+  tap 1: button text "Make a first version"; button class "primary"
+[1] data-a=save "Save"
+  tap 1: toast "Saved. Every dashboard shows it now"

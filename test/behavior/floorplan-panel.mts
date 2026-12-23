@@ -1,0 +1,696 @@
+import assert from 'node:assert/strict';
+import type { Behavior } from './common.mts';
+
+export const floorplanPanel: Behavior[] = [
+  {
+    name: 'local vacuum positions immediately move the marker, turn the arrow and update the room', scenario: 'day-busy',
+    async check(page) {
+      const result = await page.evaluate(() => {
+        const { root, card } = window.testCard();
+        const h = card.hass;
+        const dot = window.testElement(root, '#vdot-robot', HTMLElement);
+        const plan = window.testElement(root, '#plan', HTMLElement).getBoundingClientRect();
+        const update = (x: number, y: number, yaw: number, seconds: number) => {
+          const pos = { state: JSON.stringify({ position: { x, y, yaw } }), last_updated: new Date(Date.now() - seconds * 1000).toISOString() };
+          card.hass = { ...h, states: { ...h.states, 'sensor.demo_robot_vacuum_position': pos } };
+          const box = dot.getBoundingClientRect();
+          return {
+            x: Math.round((box.x + box.width / 2 - plan.x) * 1280 / plan.width),
+            y: Math.round((box.y + box.height / 2 - plan.y) * 960 / plan.height),
+            heading: dot.style.getPropertyValue('--h'), room: root.querySelector('.floor.vac')?.id,
+            label: root.querySelector('#sum1')?.textContent,
+            on: dot.classList.contains('on'), icon: root.querySelector('#bd-robot ha-icon')?.getAttribute('icon'),
+          };
+        };
+        const first = update(-1000, 1500, 0, 4);
+        const second = update(-1100, 1500, 1571, 2);
+        const trail = root.querySelector('#vtrail-robot')?.getAttribute('d');
+        const docked = update(613, 15, 0, 0);
+        return { first, second, trail, docked, calls: window.calls };
+      });
+      assert.deepEqual([result.first.x, result.first.y, result.first.heading], [200, 400, '0deg']);
+      assert.deepEqual([result.second.x, result.second.y, result.second.heading], [200, 410, '270deg']);
+      assert.equal(result.second.label, 'Vacuum is cleaning the kitchen.');
+      assert.equal(result.second.room, 'fl-0');
+      assert.equal(result.second.icon, 'mdi:home-lightning-bolt-outline');
+      assert.match(result.trail ?? '', /M200 400L200 410$/);
+      assert.equal(result.docked.on, false);
+      assert.equal(result.docked.heading, '');
+      assert.equal(result.docked.icon, 'mdi:robot-vacuum');
+      assert.deepEqual(result.calls, []);
+    },
+  },
+  {
+    name: 'a stalled feed stops claiming a room and a fresh fix restores tracking in portrait', scenario: 'phone',
+    async check(page) {
+      const now = await page.evaluate(() => Date.now());
+      await page.clock.setFixedTime(new Date(now + 35_000));
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        card.hass = card.hass;
+      });
+      assert.equal(await page.locator('#vdot-robot.on.delayed:not(.hd)').count(), 1);
+      assert.equal(await page.locator('.floor.vac').count(), 0);
+      assert.equal(await page.locator('#sum1').textContent(), 'Vacuum is cleaning.');
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        const h = card.hass;
+        const state = JSON.stringify({ position: { x: -2000, y: -1500, yaw: 0 } });
+        card.hass = { ...h, states: { ...h.states, 'sensor.demo_robot_vacuum_position': { state, last_updated: new Date().toISOString() } } };
+      });
+      const marker = page.locator('#vdot-robot.on.hd:not(.delayed)');
+      assert.equal(await marker.evaluate(el => getComputedStyle(el).getPropertyValue('--h')), '-90deg');
+      assert.ok((await marker.boundingBox())!.width >= 22);
+      assert.equal(await page.locator('.floor.vac').count(), 1);
+    },
+  },
+  {
+    name: 'phone presence dots clear the room text', scenario: 'now',
+    async check(page) {
+      for (const width of [360, 390, 480]) {
+        await page.setViewportSize({ width, height: 844 });
+        await page.locator('.compact.isport').first().waitFor({ timeout: 3000 });
+        const spacing = await page.evaluate(() => {
+          const { root } = window.testCard();
+          const box = (sel: string) => window.testElement(root, sel, HTMLElement).getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(root.querySelector('.rchip.occ .n')!.lastChild!);
+          return { gap: range.getBoundingClientRect().left - box('.rchip.occ .dot').right };
+        });
+        assert.ok(spacing.gap >= 3, JSON.stringify(spacing));
+      }
+    },
+  },
+  {
+    name: 'map views update in place, keep room taps and restore lighting without device commands', scenario: 'now',
+    async check(page) {
+      const selected = page.locator('.layers [aria-pressed=true]');
+      const value = page.locator('#rv0');
+      const tint = () => page.locator('#fl-0').evaluate(el => getComputedStyle(el).getPropertyValue('--reading'));
+      assert.equal(await selected.textContent(), 'Lighting');
+      assert.equal(await value.textContent(), '23.5° · 33%');
+      assert.ok(await page.locator('#fx1-0').isVisible());
+      await page.getByRole('button', { name: 'Map view' }).click();
+      await page.getByRole('button', { name: 'Temperature', exact: true }).click();
+      assert.equal(await page.locator('.layers').isVisible(), false);
+      assert.equal(await selected.textContent(), 'Temperature');
+      assert.equal(await value.textContent(), '23.5°C');
+      const warm = await tint();
+      assert.ok(warm);
+      assert.equal(await page.locator('#fx1-0').evaluate(el => getComputedStyle(el).pointerEvents), 'none');
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        const h = card.hass;
+        card.hass = { ...h, states: { ...h.states,
+          'sensor.demo_kitchen_air_temperature': { state: '0' },
+          'sensor.demo_living_room_air_temperature': { state: 'unavailable' },
+        } };
+      });
+      assert.equal(await value.textContent(), '0.0°C');
+      assert.notEqual(await tint(), warm);
+      assert.equal(await page.locator('#rv1').textContent(), '22.4°C'); // thermostat fallback
+      await page.locator('.layer-toggle').press('Enter');
+      await page.locator('[data-view=humidity]').press('Enter');
+      assert.equal(await value.textContent(), '33%');
+      assert.match(await tint(), /^hsl/);
+      await page.locator('#rc0').click();
+      assert.ok(await page.locator('#sheet.open').isVisible());
+      await page.locator('#sheet [data-act=close]').click();
+      await page.locator('.layer-toggle').click();
+      await page.locator('[data-view=lighting]').click();
+      assert.equal(await value.textContent(), '0.0° · 33%');
+      assert.equal(await tint(), '');
+      assert.ok(await page.locator('#fx1-0').isVisible());
+      assert.ok(await page.locator('.glow').isVisible());
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+    },
+  },
+  {
+    name: 'returning to lighting fades in the glow without flashing an opaque floor', scenario: 'now',
+    async check(page) {
+      await page.locator('.layer-toggle').click();
+      await page.locator('[data-view=temperature]').click();
+      const result = await page.evaluate(() => {
+        const { root } = window.testCard();
+        const floor = window.testElement(root, '#fl-0', SVGElement);
+        const glow = window.testElement(root, '.glow', SVGElement);
+        const ctx = document.createElement('canvas').getContext('2d')!;
+        const alpha = () => {
+          ctx.clearRect(0, 0, 1, 1);
+          ctx.fillStyle = getComputedStyle(floor).fill;
+          ctx.fillRect(0, 0, 1, 1);
+          return ctx.getImageData(0, 0, 1, 1).data[3]! / 255 * Number(getComputedStyle(floor).fillOpacity);
+        };
+        const animations = () => [...floor.getAnimations(), ...glow.getAnimations()];
+        animations().forEach(a => a.finish());
+        const start = alpha();
+        window.testElement(root, '.layer-toggle', HTMLButtonElement).click();
+        window.testElement(root, '[data-view=lighting]', HTMLButtonElement).click();
+        const frames = [0, 100, 250, 500, 650].map(ms => {
+          animations().forEach(a => { a.pause(); a.currentTime = ms; });
+          return { alpha: alpha(), glow: Number(getComputedStyle(glow).opacity) };
+        });
+        return { start, frames };
+      });
+      assert.ok(result.start > .3 && result.start < .4);
+      assert.ok(result.frames.every(f => f.alpha <= result.start + .01));
+      assert.equal(result.frames[0]!.glow, 0);
+      assert.ok(result.frames[2]!.glow > 0 && result.frames[2]!.glow < 1);
+      assert.equal(result.frames.at(-1)!.glow, 1);
+    },
+  },
+  {
+    name: 'occupancy distinguishes unmonitored rooms, clear, partial outages and presence', scenario: 'now',
+    async check(page) {
+      await page.locator('.layer-toggle').click();
+      await page.locator('[data-view=occupancy] ha-icon').click();
+      assert.equal(await page.locator('#rv0').textContent(), '');
+      assert.equal(await page.locator('#rv1').textContent(), 'Occupied');
+      assert.equal(await page.locator('#rv3').textContent(), 'Clear');
+      const values = await page.evaluate(() => {
+        const { card, root } = window.testCard();
+        const change = (state: string) => {
+          const h = card.hass;
+          card.hass = { ...h, states: { ...h.states,
+            'binary_sensor.demo_entry_presence_occupancy': { state: 'unavailable' },
+            'binary_sensor.demo_ikea_motion_sensor_occupancy': { state },
+          } };
+          return root.querySelector('#rv3')?.textContent;
+        };
+        const results = ['off', 'unknown', 'on'].map(change);
+        card.setConfig({});
+        return results;
+      });
+      assert.deepEqual(values, ['Unknown', 'Unknown', 'Occupied']);
+      assert.equal(await page.locator('.layers .on').textContent(), 'Lighting');
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+    },
+  },
+  {
+    name: 'the on/off mirror has a toggle instead of a bar', scenario: 'now',
+    async check(page) {
+      await page.locator('#rc4').click({ timeout: 2000 });
+      assert.equal(await page.locator('#sheet [data-bar="4-1"]').count(), 0);
+      await page.locator('#sheet [data-k="4-1"]').click({ timeout: 2000 });
+      assert.deepEqual(await page.evaluate(() => window.calls), ['light.turn_on {"entity_id":["light.demo_hue_smart_plug_1"]}']);
+    },
+  },
+  {
+    name: 'the entry offers to lock an open lock and only details otherwise', scenario: 'room-entry',
+    async check(page) {
+      const result = await page.evaluate(async () => {
+        const { card, root } = window.testCard();
+        const lock = 'lock.demo_front';
+        const buttons = [];
+        for (const state of ['unlocked', 'locked', 'jammed', 'locking', 'unlocking', 'unknown', 'unavailable']) {
+          const h = card.hass;
+          card.hass = { ...h, states: { ...h.states, [lock]: { state } } };
+          buttons.push(Array.from(root.querySelectorAll('#sh-body [data-e="' + lock + '"]'), el => el.textContent));
+        }
+        await Promise.resolve();
+        return { buttons, calls: window.calls };
+      });
+      assert.deepEqual(result, { buttons: [['Lock', 'More'], ...Array(6).fill(['More'])], calls: [] });
+      assert.equal(await page.locator('.head [data-more],.head .lk').count(), 0); // no lock button in the top bar
+    },
+  },
+  {
+    name: 'map layers open above the lower-left button', scenario: 'now',
+    async check(page) {
+      assert.deepEqual(await page.locator('.head [data-tab]').allTextContents(), ['Home', 'Lights', 'Climate', 'Media', 'Chores']);
+      assert.equal(await page.locator('.head [aria-current=page]').textContent(), 'Home');
+      const stage = (await page.locator('#stage').boundingBox())!;
+      const button = (await page.locator('.layer-toggle').boundingBox())!;
+      assert.ok(Math.abs(button.x - stage.x) < 1 && button.y >= stage.y + stage.height);
+      await page.locator('.layer-toggle').click();
+      const menu = (await page.locator('.layers').boundingBox())!;
+      assert.ok(menu.y + menu.height <= button.y);
+      await page.keyboard.press('Escape');
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+    },
+  },
+  {
+    name: 'Lights, Climate and Media replace the plan and open on the room picked last', scenario: 'now',
+    async check(page) {
+      const tab = (name: string) => page.locator(`.head [data-tab=${name}]`).click();
+      await page.locator('#rc4').click(); // the bathroom's sheet
+      await tab('lights');
+      assert.equal(await page.evaluate(() => location.hash), '#lights');
+      assert.ok(!await page.locator('#stage').isVisible());
+      assert.equal(await page.locator('lights-panel-card #s-room .rt b').textContent(), 'Bathroom');
+      assert.equal(await page.locator('.list .ttl small').textContent(), `${await page.locator('#over .fx.on').count()} on`, 'both count the same lamps');
+      await page.locator('lights-panel-card .rows [data-i="5"].lvb').click(); // the office
+      await tab('climate');
+      assert.equal(await page.locator('heating-history-card .detail h2').textContent(), 'Office');
+      await tab('media');
+      assert.ok(await page.locator('#screen .deck').isVisible());
+      await page.goBack(); // one step from any tab to Home
+      await page.waitForFunction(() => !window.testCard().card.classList.contains('away'), undefined, { timeout: 3000 });
+      assert.ok(await page.locator('#stage').isVisible());
+      assert.equal(await page.locator('#screen > *').count(), 0);
+      assert.ok((await page.locator('#plan').boundingBox())!.width > 300);
+      assert.deepEqual(await page.evaluate(() => [window.calls, window.events]), [[], []]);
+    },
+  },
+  {
+    name: 'the Media tab opens on recent music: a cover plays, a name shows the songs, a song can be queued', scenario: 'media',
+    async check(page) {
+      const library = page.locator('lr-music-browser');
+      const calls = () => page.evaluate(() => window.calls.splice(0));
+      const names = () => library.locator('.tname').allTextContents();
+      assert.equal(await library.locator('.bar [aria-pressed=true]').textContent(), 'Recent');
+      assert.deepEqual(await library.locator('.bar nav button').allTextContents(), ['Recent', 'Playlists', 'Albums', 'Artists'], 'no Radio without stations');
+      assert.deepEqual(await names(), ['Evening', 'Example Album', 'Morning']);
+      assert.equal(await library.locator('.tby').textContent(), 'Example Band');
+      await library.locator('.th').first().click({ timeout: 2000 });
+      const play = (id: string, enqueue: string) => `media_player.play_media ${JSON.stringify({ entity_id: 'media_player.demo_lounge_audio', media_content_id: id, media_content_type: 'music', enqueue })}`;
+      assert.deepEqual(await calls(), [play('library://playlist/2', 'replace')]);
+      await library.locator('.tt').first().click({ timeout: 2000 });
+      assert.deepEqual(await library.locator('.row b').allTextContents(), ['First Song', 'Second Song']);
+      await library.locator('[data-a=queue]').click({ timeout: 2000 });
+      await library.locator('.row').nth(1).click({ timeout: 2000 });
+      assert.deepEqual(await calls(), [play('library://track/12', 'add')]);
+      await library.locator('[data-a=back]').click({ timeout: 2000 });
+      await library.locator('.th').first().click({ timeout: 2000 });
+      assert.deepEqual(await calls(), [play('library://playlist/2', 'replace')], 'queueing ends with the list');
+      await library.locator('[data-t=search]').click({ timeout: 2000 });
+      await library.locator('#q').fill('example');
+      await library.locator('.row').waitFor({ timeout: 2000 });
+      assert.deepEqual(await library.locator('.gh').allTextContents(), ['Artists', 'Songs']);
+      await library.locator('[aria-label="Close search"]').click({ timeout: 2000 });
+      assert.deepEqual(await names(), ['Evening', 'Example Album', 'Morning']);
+      assert.ok(await library.isVisible(), 'the library stays when something plays');
+    },
+  },
+  {
+    name: 'the library starts with the playlists when Music Assistant has no recent music', scenario: 'media-plex',
+    async check(page) {
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        const { callWS } = card.hass;
+        card.hass = { ...card.hass, callWS: (msg) => msg.type === 'call_service' ? Promise.reject(new Error('Unknown action')) : callWS(msg) };
+      });
+      await page.locator('.head [data-tab=lights]').click();
+      await page.locator('.head [data-tab=media]').click();
+      const library = page.locator('lr-music-browser');
+      await library.locator('.tile').first().waitFor({ timeout: 2000 });
+      assert.deepEqual(await library.locator('.bar nav button').allTextContents(), ['Playlists', 'Albums', 'Artists']);
+      assert.equal(await library.locator('.bar [aria-pressed=true]').textContent(), 'Playlists');
+      assert.equal(await library.locator('.tile').count(), 3);
+    },
+  },
+  {
+    name: 'a speaker on the Media tab takes over the music, and the record stays in place through updates', scenario: 'media',
+    async check(page) {
+      const picked = () => page.locator('.speakers .on').textContent();
+      assert.deepEqual(await page.locator('.speakers button').allTextContents(), ['Lounge', 'Study', 'TV'], 'the names in the profile');
+      assert.equal(await picked(), 'Lounge');
+      const kept = await page.evaluate(() => {
+        const { card, root } = window.testCard();
+        const id = 'media_player.demo_lounge_audio';
+        const state = card.hass.states[id]!;
+        const record = root.querySelector('.dk-disc');
+        card.hass = { ...card.hass, states: { ...card.hass.states, [id]: { ...state, attributes: { ...state.attributes, volume_level: 0.7, media_title: 'Next Song' } } } };
+        return [record === root.querySelector('.dk-disc'), window.testElement(root, '.deck .pl-n', HTMLElement).textContent, window.testElement(root, '.deck .pl-t', HTMLElement).textContent];
+      });
+      assert.deepEqual(kept, [true, '70%', 'Next Song']);
+      await page.locator('.speakers button', { hasText: 'Study' }).click({ timeout: 2000 });
+      assert.deepEqual(await page.evaluate(() => window.calls), ['music_assistant.transfer_queue {"entity_id":"media_player.demo_speaker_2","source_player":"media_player.demo_lounge_audio","auto_play":true}']);
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        const { states } = card.hass;
+        const from = 'media_player.demo_lounge_audio';
+        const to = 'media_player.demo_speaker_2';
+        card.hass = { ...card.hass, states: { ...states, [from]: { ...states[from]!, state: 'idle' }, [to]: { ...states[to]!, state: 'playing' } } };
+      });
+      assert.equal(await picked(), 'Study');
+    },
+  },
+  {
+    name: 'on a narrow screen the library is one row, and Movie night comes first while a film plays', scenario: 'media-plex',
+    async check(page) {
+      const tops = () => page.evaluate(() => ['.music', '.film-menu'].map((part) => window.testElement(window.testCard().root, part, HTMLElement).getBoundingClientRect().top));
+      const [music, film] = await tops();
+      assert.ok(Math.abs(music! - film!) < 1, 'side by side');
+      await page.setViewportSize({ width: 475, height: 718 });
+      await page.locator('lr-music-browser[shelf]').waitFor({ timeout: 2000 });
+      const [below, first] = await tops();
+      assert.ok(first! < below!);
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        card.hass = { ...card.hass, states: { ...card.hass.states, 'media_player.demo_plex': { state: 'idle', attributes: {} } } };
+      });
+      const [top, after] = await tops();
+      assert.ok(top! < after!);
+    },
+  },
+  {
+    name: 'a link to a tab opens it, and the plan has its size when Home shows', scenario: 'now',
+    async check(page) {
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        history.replaceState(null, '', '#lights');
+        const copy = document.createElement('floorplan-panel-card') as typeof card;
+        copy.setConfig({});
+        copy.hass = card.hass;
+        card.replaceWith(copy);
+      });
+      assert.equal(await page.locator('.head [aria-current=page]').textContent(), 'Lights');
+      assert.ok(await page.locator('lights-panel-card .list').isVisible());
+      assert.match(await page.locator('#sum1').textContent() ?? '', /./);
+      await page.locator('.head [data-tab=home]').click();
+      await page.waitForFunction(() => window.testElement(window.testCard().root, '#plan', HTMLElement).clientWidth > 300, undefined, { timeout: 3000 });
+      assert.equal(await page.locator('.rchip').count(), 9);
+    },
+  },
+  {
+    name: 'an update in the middle of a press does not lose the tap on a room’s power button', scenario: 'room-living',
+    async check(page) {
+      await page.locator('.room-power').hover(); // once the sheet has stopped sliding in
+      await page.mouse.down();
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        const h = card.hass;
+        card.hass = { ...h, states: { ...h.states, 'sun.sun': { state: 'above_horizon', attributes: { elevation: 30, azimuth: 180 } } } };
+      });
+      await page.mouse.up();
+      assert.equal(await page.evaluate(() => window.calls.length), 1);
+    },
+  },
+  {
+    name: 'the room replaces the rail with one-tap cleaning, preferred scenes and more', scenario: 'now',
+    async check(page) {
+      const idle = page.locator('#rc-mu:visible,#rc-wx:visible,#rc-vac:visible');
+      assert.equal(await idle.count(), 3);
+      await page.locator('#rc1').click();
+      assert.equal(await idle.count(), 0);
+      const scenes = page.locator('#sheet [data-act=scene]:visible');
+      assert.deepEqual(await scenes.allTextContents(), ['Chill', 'Energize']);
+      await page.locator('#sheet .clean').click();
+      await scenes.first().click();
+      assert.deepEqual(await page.evaluate(() => window.calls), [
+        'xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}',
+        'scene.turn_on {"entity_id":"scene.demo_living_room_chill_2"}',
+      ]);
+      await page.locator('.scn summary').click();
+      assert.equal(await scenes.count(), 8);
+      await page.locator('.head [data-tab=home]').click();
+      assert.equal(await idle.count(), 3);
+      assert.equal(await page.locator('#sheet.open').count(), 0);
+    },
+  },
+  {
+    name: 'chores picks rooms on the map and cleans them with one command, then follows the robot', scenario: 'now',
+    async check(page) {
+      const robot = (state: string, status: string) => page.evaluate(({ state, status }) => {
+        const { card } = window.testCard();
+        const h = card.hass;
+        card.hass = { ...h, states: { ...h.states, 'vacuum.demo_robot_robot_cleaner': { state, attributes: {} }, 'sensor.demo_robot_status': { state: status } } };
+      }, { state, status });
+      const go = page.locator('[data-cl=go]');
+      await page.locator('#rc4').click(); // the bathroom's sheet: it is the first pick
+      await page.locator('.head [data-tab=chores]').click();
+      assert.equal(await page.evaluate(() => location.hash), '#chores');
+      assert.equal(await page.locator('#sheet.open').count(), 0);
+      assert.equal(await go.textContent(), 'Clean bathroom');
+      await page.locator('#fl-5').dispatchEvent('click');
+      assert.equal(await go.textContent(), 'Clean 2 rooms');
+      assert.equal(await page.locator('.cl-what > span').textContent(), 'Bathroom and office');
+      assert.deepEqual(await page.locator('.rchip.pick .n').allTextContents(), ['Bathroom', 'Office']);
+      await page.locator('#rc8').dispatchEvent('click'); // the balcony
+      assert.match(await page.locator('.toast.on').textContent() ?? '', /doesn’t clean the balcony/);
+      await go.click();
+      const calls = await page.evaluate(() => window.calls);
+      assert.equal(calls.length, 1);
+      assert.match(calls[0]!, /"aiid":16,"params":\["\d+,\d+"\]/);
+      await robot('cleaning', 'sweeping');
+      assert.deepEqual(await page.locator('.cl-go button').allTextContents(), ['Pause', 'Send home']);
+      await page.locator('#rc0').click();
+      assert.equal(await page.locator('.rchip.pick').count(), 2, 'no new picks while it cleans');
+      await robot('docked', 'gochargebuildingmap'); // the vacuum says so before it is there
+      assert.deepEqual(await page.locator('.cl-go button').allTextContents(), ['On its way home']);
+      assert.ok(!(await page.locator('.cl-top').textContent())!.includes('On the dock'));
+      await robot('returning', 'charging'); // and later than the status
+      assert.equal(await go.textContent(), 'Clean everywhere');
+      await page.evaluate(() => { window.calls = []; });
+      await go.click();
+      assert.deepEqual(await page.evaluate(() => window.calls), ['vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}']);
+      await page.goBack();
+      await page.waitForFunction(() => !window.testCard().card.classList.contains('chores'), undefined, { timeout: 3000 });
+      assert.equal(await page.locator('.head [aria-current=page]').textContent(), 'Home');
+      assert.equal(await page.locator('.rchip.pick,.rchip[aria-pressed]').count(), 0);
+      assert.ok(await page.locator('#rc-mu').isVisible());
+    },
+  },
+  {
+    name: 'chores picks two map rooms the robot knows as one together, and waits for the dock', scenario: 'now',
+    async check(page) {
+      await page.evaluate(() => window.changeHome({ 'devices.0.rooms.hallway': 12 })); // the living room's number
+      await page.locator('#bd-robot').click(); // the dock on the map opens Chores
+      await page.locator('#rc2').click(); // the hallway
+      assert.equal(await page.locator('.cl-what > span').textContent(), 'Living room and hallway');
+      assert.equal(await page.locator('[data-cl=go]').textContent(), 'Clean living room and hallway');
+      await page.locator('[data-cl=go]').click();
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        const h = card.hass;
+        card.hass = { ...h, states: { ...h.states, 'sensor.demo_robot_status': { state: 'stationworking' } } };
+      });
+      assert.match(await page.locator('.cl-sub').textContent() ?? '', /Getting ready to clean/);
+      assert.deepEqual(await page.locator('.cl-go button').allTextContents(), ['Send home']);
+      await page.locator('.cl [data-cl=settings]').click();
+      assert.ok(await page.locator('#wpop vacuum-panel-card .only').isVisible());
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('#wpop.open').count(), 0);
+    },
+  },
+  {
+    name: 'compact controls fit through folding and rotation', scenario: 'offline',
+    async check(page) {
+      await page.locator('.layer-toggle').click();
+      await page.locator('[data-view=humidity]').click();
+      for (const [width,height] of [[360,740],[480,620],[680,420],[844,390],[360,740]] as const) {
+        await page.setViewportSize({width,height});
+        await page.waitForFunction(() => {
+          const {card, root} = window.testCard();
+          return card.classList.contains('compact') &&
+            card.classList.contains('isport') === (innerHeight > innerWidth * 1.15) &&
+            card.classList.contains('narrow') === (innerWidth < 600);
+        }, undefined, {timeout:3000});
+        await page.locator('.layer-toggle').click();
+        assert.ok(await page.locator('#time').isVisible());
+        const bar = width < 600 ? '.low' : '.head';
+        for (const selector of [bar + ' [data-tab=home]', bar + ' [data-tab=chores]', '#alc', '.layer-toggle','[data-view=lighting]','[data-view=temperature]','[data-view=humidity]','[data-view=occupancy]']) {
+          const box = (await page.locator(selector).boundingBox())!;
+          assert.ok(box.height >= 44 && box.x >= 0 && box.x+box.width <= width, selector + ' at ' + width);
+        }
+        assert.equal(await page.locator('.layers .on').textContent(), 'Humidity');
+        assert.equal(await page.locator('#rv0').textContent(), 'Unknown');
+        assert.equal(await page.locator('#plan.sensors').count(), 1);
+        assert.ok(await page.locator('.layers button').evaluateAll(buttons => buttons.every(b => b.scrollWidth <= b.clientWidth)));
+        await page.keyboard.press('Escape');
+        assert.equal(await page.locator('.layers').isVisible(), false);
+      }
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+    },
+  },
+  {
+    name: 'unfolding restores fixtures and portrait scrolls the plan and controls together', scenario: 'now',
+    async check(page) {
+      const touch = await page.context().newCDPSession(page);
+      const swipe = async (x: number, y: number, step = -20) => {
+        for (let i = 0; i <= 6; i++) {
+          await touch.send('Input.dispatchTouchEvent', {
+            type: i === 0 ? 'touchStart' : 'touchMove', touchPoints: [{ x, y: y + i * step }],
+          });
+          await page.waitForTimeout(20);
+        }
+        // Release after the finger has stopped so inertia won't affect the next swipe.
+        await page.waitForTimeout(120);
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      };
+      for (const [width, height] of [[360, 740], [884, 752], [752, 884], [690, 830], [660, 600], [830, 690], [360, 740]] as const) {
+        await page.setViewportSize({ width, height });
+        const stacked = width > 360 && (width < 750 || height > width);
+        await page.waitForFunction(({ stacked, width }) => {
+          const { card, root } = window.testCard();
+          // Two consecutive portrait sizes share the class before ResizeObserver fits the plan.
+          if (stacked && Math.abs(root.querySelector('#plan')!.clientWidth - root.querySelector('#stage')!.clientWidth) > 1) return false;
+          return card.classList.contains('stacked') === stacked &&
+            card.classList.contains('compact') === (width === 360) && card.clientWidth === width;
+        }, { stacked, width }, { timeout: 3000 });
+        assert.ok(await page.locator('#time').isVisible());
+        assert.equal(await page.locator('#fx1-0').isVisible(), width !== 360);
+        const player = (await page.locator('#rc-mu .pl').boundingBox())!;
+        const actions = (await page.locator('#rc-act').boundingBox())!;
+        assert.equal(player.width, actions.width);
+        if (width === 360) continue;
+        const plan = (await page.locator('#plan').boundingBox())!;
+        const rail = (await page.locator('#rail').boundingBox())!;
+        if (stacked) {
+          assert.ok(rail.y >= plan.y + plan.height - 1 && plan.width > width * .85);
+          await page.locator('#root').evaluate(el => { el.scrollTop = 0; });
+          await swipe(width / 2, height / 2);
+          await page.waitForFunction(() => window.testCard().root.querySelector('#root')!.scrollTop > 0, undefined, { timeout: 2000 });
+          assert.ok((await page.locator('#time').boundingBox())!.y >= 0);
+          assert.ok(await page.locator('#rail').evaluate(el => getComputedStyle(el).overflowY === 'visible'));
+          if (width === 752) {
+            const scroll = page.locator('#root');
+            await scroll.evaluate(el => { el.scrollTop = 300; });
+            const music = (await page.locator('#rc-mu .pl').boundingBox())!;
+            await swipe(music.x + music.width / 2, music.y + music.height / 2);
+            assert.ok(await scroll.evaluate(el => el.scrollTop > 300), 'swipe on player');
+            const before = await scroll.evaluate(el => el.scrollTop);
+            await swipe(width / 2, 30, 20);
+            assert.ok(await scroll.evaluate((el, start) => el.scrollTop < start, before), 'swipe on header');
+          }
+        } else {
+          assert.ok(rail.x >= plan.x + plan.width - 1 && plan.y >= 0);
+        }
+      }
+      await touch.detach();
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+    },
+  },
+  {
+    name: 'a map reconfigured and reattached still routes a nested alert tap exactly once',
+    scenario: 'alerts',
+    async check(page) {
+      await page.evaluate(() => {
+        const { card, root } = window.testCard();
+        card.remove();
+        card.setConfig({});
+        document.body.appendChild(card);
+        window.events.length = 0;
+        window.testElement(root, '[data-alert] ha-icon', HTMLElement).click();
+      });
+      const rows = page.locator('dialog[open] .warning-list button');
+      assert.equal(await rows.count(), 7);
+      assert.equal(await rows.first().innerText(), 'Smoke detected');
+      assert.equal(await rows.last().innerText(), 'Laundry waiting');
+      assert.deepEqual(await page.evaluate(() => window.events), []);
+      await rows.first().click({ timeout: 3000 });
+      assert.equal(await page.locator('dialog[open]').count(), 0);
+      assert.deepEqual(await page.evaluate(() => window.events), ['more-info binary_sensor.demo_smoke_detector_smoke']);
+    },
+  },
+  {
+    name: 'warnings refresh in place and Escape dismisses the list',
+    scenario: 'alerts',
+    async check(page) {
+      await page.locator('[data-alert]').click({ timeout: 3000 });
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        const h = card.hass;
+        card.hass = { ...h, states: { ...h.states, 'binary_sensor.demo_smoke_detector_smoke': { state: 'off' } } };
+      });
+      const rows = page.locator('dialog[open] .warning-list button');
+      assert.equal(await rows.count(), 6);
+      assert.equal(await rows.getByText('Smoke detected').count(), 0);
+      await page.keyboard.press('Escape');
+      await page.locator('dialog[open]').waitFor({ state: 'detached', timeout: 3000 });
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+    },
+  },
+  {
+    name: 'warnings open the selected room or laundry without toggling devices',
+    scenario: 'alerts',
+    async check(page) {
+      const pill = page.locator('[data-alert]');
+      await pill.click({ timeout: 3000 });
+      await page.locator('[data-warningroom]').first().click({ timeout: 3000 });
+      assert.equal(await page.locator('#sheet.open').count(), 1);
+      await pill.click({ timeout: 3000 });
+      await page.locator('dialog [data-wash]').click({ timeout: 3000 });
+      assert.equal(await page.locator('#wpop.open').count(), 1);
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+    },
+  },
+  {
+    name: 'empty map background closes a sheet while a room tap switches rooms',
+    scenario: 'room-living',
+    async check(page) {
+      await page.locator('#rc2').dispatchEvent('click');
+      assert.equal(await page.locator('#sheet.open').count(), 1);
+      await page.locator('svg.map').dispatchEvent('click');
+      assert.equal(await page.locator('#sheet.open').count(), 0);
+      assert.equal(await page.locator('#sheet button[data-act="tg"]').count(), 0);
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+    },
+  },
+  {
+    name: 'washer animates only the clothes and stops on pause',
+    scenario: 'day-busy',
+    async check(page) {
+      const animations = await page.evaluate(() => {
+        const { card, root } = window.testCard();
+        const badge = window.testElement(root, '#bd-washer', HTMLElement);
+        const moving = badge.getAnimations({ subtree: true }).filter((a) => a instanceof CSSAnimation && a.animationName === 'spin');
+        const targets = moving.map((a) => a.effect instanceof KeyframeEffect && a.effect.target?.matches('.drum'));
+        const id = 'sensor.demo_washing_machine_operation_state';
+        const h = card.hass;
+        card.hass = { ...h, states: { ...h.states, [id]: { state: 'pause' } } };
+        return [targets, !!badge.querySelector('.drum')];
+      });
+      assert.deepEqual(animations, [[true], false]);
+    },
+  },
+  {
+    name: 'map laundry runs independently and sends one washer command',
+    scenario: 'laundry',
+    async check(page) {
+      const panel = page.locator('#wbox dashboard-laundry-panel');
+      assert.equal(await panel.count(), 1);
+      for (const [width, height] of [[1400, 900], [768, 1024], [390, 844]] as const) {
+        await page.setViewportSize({ width, height });
+        const size = await panel.evaluate((el) => ({
+          width: el.clientWidth,
+          overflow: el.scrollWidth - el.clientWidth,
+        }));
+        assert.ok(size.width >= Math.min(480, width * 0.9) && size.width <= Math.min(480, width));
+        assert.equal(size.overflow, 0);
+      }
+      assert.equal(await panel.locator('#s-history, #s-weather').count(), 0);
+      await panel.locator('[data-a="wpower"]').click({ timeout: 3000 });
+      assert.deepEqual(await page.evaluate(() => window.calls), [
+        'switch.toggle {"entity_id":"switch.demo_washing_machine_power"}',
+      ]);
+      await page.locator('#wpop [data-act="wclose"]').click({ timeout: 3000 });
+      assert.equal(await panel.count(), 0);
+    },
+  },
+  {
+    name: 'an open player reacts to one changed attribute at a time',
+    scenario: 'music',
+    async check(page) {
+      const result = await page.evaluate(() => {
+        const { card, root } = window.testCard();
+        const id = 'media_player.demo_lounge_audio';
+        const change = (patch: Record<string, unknown>) => {
+          const h = card.hass;
+          const s = h.states[id];
+          if (!s) throw new Error('Missing fake speaker state');
+          card.hass = { ...h, states: { ...h.states, [id]: { ...s, attributes: { ...s.attributes, ...patch } } } };
+        };
+        const popup = (selector: string) => window.testElement(root, '#mpop ' + selector, HTMLElement);
+        const before = popup('.pl-dur').textContent;
+        change({ media_duration: 600 });
+        const durationChanged = popup('.pl-dur').textContent !== before;
+        change({ volume_level: 0.43 });
+        const volume = window.testElement(root, '#mpop .pl-v', HTMLInputElement).value;
+        change({ media_artist: 'Test Artist' });
+        const artist = popup('.pl-s').textContent ?? '';
+        const shuffle = () => window.testElement(root, '#rc-mu .pl-sh', HTMLButtonElement);
+        shuffle().focus();
+        shuffle().click();
+        change({ shuffle: true });
+        return { durationChanged, volume, artist, active: shuffle().classList.contains('on') };
+      });
+      assert.equal(result.volume, '43');
+      assert.match(result.artist, /Test Artist/);
+      assert.ok(result.durationChanged);
+      assert.ok(result.active);
+      assert.deepEqual(await page.evaluate(() => window.calls), ['media_player.shuffle_set {"entity_id":"media_player.demo_lounge_audio","shuffle":true}']);
+    },
+  },
+];

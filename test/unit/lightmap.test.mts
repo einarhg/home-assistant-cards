@@ -1,16 +1,20 @@
-// Unit tests for the Home Map's light map (src/cards/floorplan-panel/lightmap.ts), on the flat's real plan.
+// Unit tests for the light on the plan (src/features/floorplan/), on the example home's floor.
 // The snapshot tests can't see this: the light is a picture. Run with npm test (node --test test/unit/).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULTS } from '../../src/cards/floorplan-panel/config.ts';
-import { CELL, GRID, clearSky, lampReach, lightGrid, paintLight, segments, skyLight, sunlight } from '../../src/features/floorplan/lightmap.ts';
+import { crossesWall, lightGrid } from '../../src/features/floorplan/light-grid.ts';
+import { lampReach, paintLight, sunlight } from '../../src/features/floorplan/lightmap.ts';
+import { clearSky, skyLight } from '../../src/features/floorplan/sky-light.ts';
+import { geometry } from '../../src/home/plan.ts';
+import { exampleHome } from '../example.mts';
 
-const rooms = DEFAULTS.rooms;
-const g = lightGrid(rooms);
+const floor = exampleHome().floors[0]!;
+const { rooms } = floor;
+const g = lightGrid(floor);
 const idx = (id: string) => rooms.findIndex((r) => r.id === id);
 const room = (id: string) => rooms[idx(id)]!;
-const cellAt = (x: number, y: number) => Math.floor((y - GRID.y) / CELL) * GRID.w + Math.floor((x - GRID.x) / CELL);
+const cellAt = (x: number, y: number) => Math.floor((y - g.y) / g.cell) * g.w + Math.floor((x - g.x) / g.cell);
 /** Sun or moon from compass bearing `az` (0 north, 90 east), `el` degrees up, strength k. */
 const sky = (az: number, el: number, k = 0.5) => ({ sx: Math.sin((az * Math.PI) / 180), sy: -Math.cos((az * Math.PI) / 180), el, k });
 /** How many cells of each room the light reaches: { kitchen: 12, ... }, rooms with none left out. */
@@ -21,23 +25,26 @@ function litCells(a: Float32Array, min = 0.02) {
 }
 /** Paints one lamp of a room at full strength; returns the RGBA pixels. */
 function paintLamp(roomId: string, name: string) {
-  const f = room(roomId).fixtures.find((x) => x.name === name);
-  assert.ok(f && f.r != null);
-  const cells = lampReach(g, `test:${roomId}:${name}`, { ...f, r: f.r });
-  return { f, px: paintLight(g, [{ cells, r: f.r, op: 1, rgb: [255, 200, 100] }], null, new Uint8ClampedArray(GRID.w * GRID.h * 4)) };
+  const f = room(roomId).lamps.find((x) => x.name === name);
+  assert.ok(f);
+  const cells = lampReach(g, `test:${roomId}:${name}`, { x: f.x, y: f.y, r: f.glow });
+  return { f, px: paintLight(g, [{ cells, r: f.glow, op: 1, rgb: [255, 200, 100] }], null, new Uint8ClampedArray(g.w * g.h * 4)) };
 }
 
-test('the grid is worked out once per rooms list, and every room has floor', () => {
-  assert.equal(lightGrid(rooms), g);
+test('the grid is worked out once per floor, and every room has floor', () => {
+  assert.equal(lightGrid(floor), g);
   for (const r of rooms) assert.ok(g.room.some((n) => n === idx(r.id)), `${r.id} has no cells`);
   assert.ok(g.room.some((n) => n === -1), 'cells outside the flat belong to no room');
 });
 
-test('wall paths may separate coordinates with commas, as the profile check allows', () => {
-  const walls = segments('M0 10H50V-20', 5);
-  assert.equal(walls.length, 2);
-  assert.deepEqual(segments('M0,10 H50 V-20', 5), walls);
-  assert.deepEqual(segments('M 0, 10H50V-20', 5), walls);
+test('a slanted wall stops light and the robot’s track like a straight one, and its door lets both through', () => {
+  const square = [[0, 0], [400, 0], [400, 400], [0, 400]] as const;
+  const slanted = { id: 'attic', view: [0, 0, 400, 400] as const, walls: { outer: [[...square, square[0]]], inner: [[[0, 400], [400, 0]] as const].map((l) => [...l]) }, rooms: {} };
+  const of = (openings: { type: 'gap'; from: readonly [number, number]; to: readonly [number, number] }[]) => ({ ...geometry({ ...slanted, openings }), cell: 8, unitsPerMetre: 85, rooms: [] });
+  const [low, high] = [[150, 150], [250, 250]] as const;
+  assert.equal(crossesWall(of([]), low, high), true);
+  assert.equal(crossesWall(of([]), [50, 50], [150, 150]), false);
+  assert.equal(crossesWall(of([{ type: 'gap', from: [160, 240], to: [240, 160] }]), low, high), false);
 });
 
 test('moonlight from the west does not leak through the kitchen window past the wall below it', () => {
@@ -81,7 +88,7 @@ test('a lamp lights its own spot in its own colour', () => {
 test('lamp light stops at walls: the bathroom light only spills into the hallway through the door', () => {
   const { px } = paintLamp('bathroom', 'Ceiling');
   const lit = new Set();
-  for (let k = 0; k < GRID.w * GRID.h; k++) if (px[k * 4 + 3]! > 0 && g.room[k]! >= 0) lit.add(rooms[g.room[k]!]!.id);
+  for (let k = 0; k < g.w * g.h; k++) if (px[k * 4 + 3]! > 0 && g.room[k]! >= 0) lit.add(rooms[g.room[k]!]!.id);
   assert.deepEqual([...lit].sort(), ['bathroom', 'hallway']);
 });
 
@@ -137,11 +144,16 @@ test('the sky key ignores changes too small to see, so the light is not traced a
   assert.notEqual(at(180, 20), at(180, 21));
 });
 
-test('the outdoor and no_daylight flags, not the room ids, decide how the sun comes in', () => {
-  const renamed = rooms.map((r) => ({ ...r, id: `x-${r.id}` }));
-  const g2 = lightGrid(renamed);
-  for (const az of [90, 200, 260]) assert.deepEqual(sunlight(g2, sky(az, 12)), sunlight(g, sky(az, 12)), `az ${az}`);
+test('the settings outdoor and windowless, not the room ids, decide how the sun comes in', () => {
+  const renamed = lightGrid({ ...floor, rooms: rooms.map((r) => ({ ...r, id: `x-${r.id}` })) });
+  for (const az of [90, 200, 260]) assert.deepEqual(sunlight(renamed, sky(az, 12)), sunlight(g, sky(az, 12)), `az ${az}`);
   // without outdoor the balcony is treated as a room behind windows: less of it is lit
-  const indoors = rooms.map(({ outdoor, ...r }) => r);
-  assert.ok((litCells(sunlight(lightGrid(indoors), sky(200, 12))).balcony ?? 0) < (litCells(sunlight(g, sky(200, 12))).balcony ?? 0));
+  const indoors = lightGrid({ ...floor, rooms: rooms.map((r) => ({ ...r, outdoor: false })) });
+  assert.ok((litCells(sunlight(indoors, sky(200, 12))).balcony ?? 0) < (litCells(sunlight(g, sky(200, 12))).balcony ?? 0));
+});
+
+test('the plan’s north turns the light with it', () => {
+  const at = (north: number) => skyLight({ azimuth: 90, elevation: 20, weather: 'sunny', now: 0, north, ...HERE })!.sun;
+  assert.ok(at(0).sx > 0.99, 'the sun in the east shines from the right');
+  assert.ok(at(90).sy > 0.99, 'and from the bottom when north is to the right');
 });

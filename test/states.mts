@@ -1,6 +1,7 @@
 // Example home states for browser tests, with fictional devices and residents.
 // Only the attributes the cards read are kept. Fixtures copy this and change what a scenario needs.
 
+import type { Settings } from '../config/load.mts';
 import type { HassState } from '../src/core/ha.ts';
 
 export type TestState = HassState & { attributes: Record<string, unknown> };
@@ -151,3 +152,32 @@ export const withChanges = (base: TestStates, changes: StateChanges): TestStates
   }
   return out;
 };
+
+export const PLEX = 'media_player.demo_plex';
+export const TV = 'media_player.demo_main_tv';
+/** The menu for films, with a drop-down for what goes on and a text for the levels. */
+export function withFilms(settings: Settings) {
+  const lamp = (id: string, name: string, light: string, film: number, pause: number) => ({ id, name, lights: ['light.demo_' + light], film, break: pause });
+  settings.films = {
+    room: 'living', tv: 'tv', player: PLEX, module: 'plex',
+    script: 'script.demo_movie', saved: 'scene.demo_movie_before', levels: 'input_text.demo_movie_levels', mode: 'input_select.demo_movie_mode',
+    lamps: [lamp('tv', 'Backlight', 'tv_backlight', 40, 60), lamp('floor', 'Floor', 'hue_color_lamp_3', 0, 30), lamp('globe', 'Globes', 'extended_color_light_5', 0, 20), lamp('lava', 'Lava', 'lava_lamp', 100, 100), lamp('hallway', 'Hallway', 'hallway', 5, 40)],
+  };
+}
+export const LEVELS = {
+  film: { tv: 40, floor: 0, globe: 0, lava: 100, hallway: 5 },
+  intermission: { tv: 60, floor: 30, globe: 20, lava: 100, hallway: 40 },
+};
+/** The film lamps and helpers. `mode`: what the drop-down says, with the lights as they were saved. */
+export const films = (mode?: string) => ({
+  ...Object.fromEntries(['tv_backlight', 'hue_color_lamp_3', 'extended_color_light_5', 'lava_lamp', 'hallway'].map((id, i) => [`light.demo_${id}`, s(i % 2 ? 'off' : 'on', { supported_color_modes: ['brightness'], brightness: 128 })])),
+  'script.demo_movie': s('off'),
+  'input_text.demo_movie_levels': s(JSON.stringify(LEVELS)),
+  'input_select.demo_movie_mode': s(mode ?? 'Inactive'),
+  ...(mode && { 'scene.demo_movie_before': s('unknown') }),
+});
+/** Plex on the TV, five seconds into an episode. */
+export const episode = (state = 'playing') => ({
+  [TV]: s('playing', { source: 'Plex' }),
+  [PLEX]: s(state, { media_title: 'Example episode', media_series_title: 'Test show', media_season: 1, media_episode: 2, media_duration: 120, media_position: 5, supported_features: 152127 }),
+});

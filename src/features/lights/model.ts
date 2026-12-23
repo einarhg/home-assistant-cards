@@ -6,10 +6,11 @@
 import { attrOf, stateObj, stateOf } from '../../core/ha.ts';
 import type { HassState, HassStates } from '../../core/ha.ts';
 import { findLightGroup, lightMembers } from '../../devices/light/lights.ts';
-import { PLAN_ROOMS } from '../../home/plan-rooms.ts';
-import type { PlanFixture } from '../../home/plan-rooms.ts';
+import type { Home, Lamp, Room } from '../../home/home.ts';
 import { nameOf, withoutRoom } from '../../devices/light/scenes.ts';
-import type { LightRoom } from './config.ts';
+
+/** A room with its light or group of lights, extra lights outside the group, and the prefix of its scenes. */
+export type LightRoom = Pick<Room, 'name' | 'icon' | 'moreLights' | 'scenes'> & { id?: string; light: string };
 
 export interface LightItem {
   id: string;
@@ -23,18 +24,17 @@ export interface LightRow {
   id: string;
   name: string;
   icon?: string | undefined;
-  fixtures: (Pick<PlanFixture, 'name' | 'ids' | 'hide_na'> & { icon?: string | undefined })[];
+  lamps: Pick<Lamp, 'name' | 'icon' | 'lights' | 'hideOffline'>[];
 }
 
 /** The floor plan's rooms with lamps, then the rooms whose lights aren't on the plan. */
-export function lightRows(rooms: LightRoom[]): LightRow[] {
-  const plan = PLAN_ROOMS.filter((room) => room.fixtures.length);
-  const others = rooms.filter((room) => !plan.some(({ id }) => id === room.id));
+export function lightRows({ floors, lit }: Pick<Home, 'floors' | 'lit'>): LightRow[] {
+  const plan = floors.flatMap((floor) => floor.rooms).filter((room) => room.lamps.length);
+  const others = lit.filter((room) => !plan.some(({ id }) => id === room.id));
   return [
-    ...plan.map(({ id, name, icon, fixtures }) => ({ id, name: name ?? id, icon, fixtures })),
-    ...others.map((room) => ({
-      id: room.id ?? room.group, name: room.name, icon: room.icon,
-      fixtures: [{ name: room.name, icon: room.icon, ids: [room.group, ...(room.extra ?? [])] }],
+    ...plan.map(({ id, name, icon, lamps }) => ({ id, name, icon, lamps })),
+    ...others.map(({ id, name, icon, light, moreLights }) => ({
+      id, name, icon, lamps: [{ name, icon, lights: [light, ...moreLights], hideOffline: false }],
     })),
   ];
 }
@@ -44,20 +44,20 @@ const groupId = (hass: HassStates, ids: string[]) => (ids.length === 1 ? ids[0]!
 
 /** What the open room shows: its light group with its tiles, or for a room without a group its lamps on the plan. */
 export function openRoom(hass: HassStates, row: LightRow, rooms: LightRoom[], split?: string[]) {
-  const room = rooms.find(({ id, group }) => (id ?? group) === row.id);
+  const room = rooms.find(({ id }) => id === row.id);
   if (room) return { room, items: roomItems(hass, room, split), made: [] };
   const item = (name: string, ids: string[]): LightItem => ({ id: groupId(hass, ids), name, n: ids.length, ids });
-  const whole = item(row.name, [...new Set(row.fixtures.flatMap(({ ids }) => ids))]);
+  const whole = item(row.name, [...new Set(row.lamps.flatMap(({ lights }) => lights))]);
   return {
-    room: { name: row.name, icon: row.icon, group: whole.id, scenes: '' } satisfies LightRoom,
-    items: row.fixtures.map((f) => item(f.name, f.ids)),
+    room: { name: row.name, icon: row.icon, light: whole.id, moreLights: [] } satisfies LightRoom,
+    items: row.lamps.map((lamp) => item(lamp.name, lamp.lights)),
     made: [whole],
   };
 }
 
 /** Every light on the page that is on: the rows' lamps and the rooms' groups. */
 export function litLights(hass: HassStates, rows: LightRow[], rooms: LightRoom[]) {
-  const ids = [...rows.flatMap((row) => row.fixtures.flatMap((f) => f.ids)), ...allLights(hass, rooms)];
+  const ids = [...rows.flatMap((row) => row.lamps.flatMap((lamp) => lamp.lights)), ...allLights(hass, rooms)];
   return lightMembers(hass, ids).filter((id) => isOn(hass, id));
 }
 
@@ -66,9 +66,9 @@ export const lightIds = (id: string) => (id.startsWith('fx:') ? id.slice(3).spli
 
 /** A room's lights: its group's members and its extra lights, by name (numbers in order). */
 export function members(hass: HassStates, room: LightRoom) {
-  const inGroup = attrOf(hass, room.group, 'entity_id');
-  const ids = Array.isArray(inGroup) ? inGroup.filter((id: unknown): id is string => typeof id === 'string') : [room.group];
-  (room.extra || []).forEach((id) => {
+  const inGroup = attrOf(hass, room.light, 'entity_id');
+  const ids = Array.isArray(inGroup) ? inGroup.filter((id: unknown): id is string => typeof id === 'string') : [room.light];
+  room.moreLights.forEach((id) => {
     if (ids.indexOf(id) < 0) ids.push(id);
   });
   return ids.filter((id) => stateObj(hass, id)).sort((a, b) => nameOf(hass, a).localeCompare(nameOf(hass, b), undefined, { numeric: true }));
@@ -97,7 +97,7 @@ export function roomItems(hass: HassStates, room: LightRoom, split?: string[]): 
   return order.map((name) => {
     const ids = byName[name]!;
     if (ids.length === 1) return { id: ids[0]!, name, n: 1 };
-    const group = findLightGroup(hass, ids, room.group);
+    const group = findLightGroup(hass, ids, room.light);
     return { id: group || `fx:${ids.join(',')}`, name, n: ids.length, ids };
   });
 }

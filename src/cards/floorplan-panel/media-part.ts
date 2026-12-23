@@ -1,8 +1,10 @@
-// The Media tab: the music card (the player, its speakers, and the library always open) with the Movie night menu
-// (movie-night-card) beside it. Movie night shows Plex and its controls while it plays on the TV.
+// The Media tab: the music card (the player, its speakers, and the library always open) with the films menu
+// (movie-night-card) beside it, which shows the film and its controls while one is on.
 
 import { isMissing } from '../../core/ha.ts';
-import { Deck, hasLibrary, libraryElement, readPlayer } from '../../features/music/music.ts';
+import '../../features/films/movie-card.ts';
+import { Deck, libraryElement, libraryOf, readPlayer } from '../../features/music/music.ts';
+import { mainPlayer } from '../../home/home.ts';
 import type { HomeMap } from './card.ts';
 
 /** Up to this width the music card is one column, with the library in one row (the same width as in screens-styles.ts). */
@@ -41,11 +43,14 @@ export class MediaPart {
 
   /** The tab was opened: the library starts afresh, with what was played last. */
   open() {
-    if (!hasLibrary) return;
     this.library?.parentElement?.remove();
+    this.library = null;
+    const library = libraryOf(mainPlayer(this.card.home));
+    if (!library) return;
     const box = document.createElement('div');
     box.className = 'lib';
     this.library = libraryElement();
+    this.library.library = library;
     this.library.toggleAttribute('shelf', this.narrow);
     box.append(this.library);
     this.music.append(box);
@@ -56,12 +61,12 @@ export class MediaPart {
     const { hass, music, side, tabs } = card;
     if (tabs.tab !== 'media') return;
     this.drawMovie();
-    this.element.classList.toggle('film-on', !!side.plex); // on a phone Movie night then comes first
+    this.element.classList.toggle('film-on', !!side.film); // on a phone Movie night then comes first
     if (music.volumeDrag) return; // the volume slider is held: redraw when it is let go
     const id = music.player();
     const { state, status, idle } = readPlayer(hass, id);
     this.status.textContent = isMissing(state) ? 'Offline' : idle && state !== 'off' ? '' : status;
-    this.deck.draw(hass, id, music.speakersHtml('speakers'));
+    this.deck.draw(hass, id, { more: music.speakersHtml('speakers'), library: !!this.library });
     if (this.library) {
       this.library.entity = id ?? '';
       this.library.hass = hass;
@@ -70,15 +75,14 @@ export class MediaPart {
   }
 
   private drawMovie() {
-    const { config: c, hass } = this.card;
-    if (!this.movie && c.movie && customElements.get('movie-night-card')) {
-      const tv = c.tv?.[0];
+    const { home, hass } = this.card;
+    if (!this.movie && home.films) {
       this.movie = document.createElement('movie-night-card');
       this.movie.setAttribute('embedded', '');
       this.movie.setAttribute('fill', '');
-      this.movie.setConfig(tv ? { tv, ...c.movie } : c.movie);
+      this.movie.setConfig({});
       const box = document.createElement('div');
-      box.className = 'film';
+      box.className = 'film-menu';
       box.append(this.movie);
       this.element.append(box);
     }

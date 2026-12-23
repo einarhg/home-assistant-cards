@@ -1,42 +1,57 @@
-// Snapshot of one HA update. Shared by the map, room sheet, header and side panel.
-import { attrOf, isMissing, stateOf } from '../../core/ha.ts';
+// Snapshot of one HA update on one floor. Shared by the map, room sheet, header and side panel.
+
+import { attrOf, stateOf } from '../../core/ha.ts';
 import type { HassServices } from '../../core/ha.ts';
 import type { HassWebSocket } from '../../core/history.ts';
-import type { PlayerHass } from '../../features/music/model.ts';
-import type { ForecastHass } from '../../features/weather/weather.ts';
-import { roomReadings } from '../../home/house.ts';
-import { playerSignature } from '../../features/music/model.ts';
-import { outsideReading } from '../../features/weather/outside.ts';
-import { MOP_PHASE } from '../../devices/vacuum/vacuum.ts';
-import { WASHER, readWasher, secondsLeft, timeLeft } from '../../devices/appliance/washer.ts';
-import { HOT_TUB_POWER, VACUUM_ROOM } from './config.ts';
-import type { MapConfig, MapFixture, MapRoom } from './config.ts';
-import { fixtureState, fixtureTarget } from '../../devices/light/lights.ts';
-import { VIEW } from '../../features/floorplan/geometry.ts';
-import { positionDelayed } from './vacuum.ts';
+import { isUnderWay, isWaiting, readAppliance, statusWord, timeLeft, watches } from '../../devices/appliance/index.ts';
+import type { Appliance } from '../../devices/appliance/index.ts';
+import { lampState, lampTarget } from '../../devices/light/lamps.ts';
+import { sceneIds } from '../../devices/light/scenes.ts';
+import { filmSetup } from '../../devices/player/film.ts';
+import { playerSignature } from '../../devices/player/player.ts';
+import type { PlayerHass } from '../../devices/player/player.ts';
+import { moduleOf } from '../../devices/vacuum/index.ts';
+import type { ForecastHass } from '../../devices/weather.ts';
+import { devicesIn, devicesOf } from '../../home/home.ts';
+import type { Device, Floor, Home, Lamp, MapRoom } from '../../home/home.ts';
+import { outsideReading, roomReadings } from '../../home/rooms.ts';
+import { isDelayed } from './track.ts';
 
 export interface MapHass extends PlayerHass, HassServices, HassWebSocket, ForecastHass {
   locale?: { language?: string };
-  config?: { latitude?: number; longitude?: number };
+  config?: { latitude?: number; longitude?: number; time_zone?: string };
 }
 
-export interface RoomFixture {
-  r: MapRoom;
-  ri: number;
-  f: MapFixture;
-  fi: number;
-  key: string;
+/** A lamp on the plan: lamp `li` of room `ri`, key "ri-li". */
+export interface PlacedLamp { room: MapRoom; ri: number; lamp: Lamp; li: number; key: string }
+
+/** The entities of a device that a card must watch. */
+function watched(device: Device): (string | undefined)[] {
+  switch (device.kind) {
+    case 'vacuum': return moduleOf(device).watches(device);
+    case 'appliance': return watches(device);
+    case 'heater': return [device.entity, device.power];
+    case 'tv': return [device.entity, ...(device.also ?? [])];
+    default: return [device.entity];
+  }
 }
+
+/** The floor a device is on: its room's, or the first one. */
+export const floorOf = (home: Home, device: Pick<Device, 'room'>) =>
+  home.floors.find((floor) => floor.rooms.some(({ id }) => id === device.room?.id)) ?? home.floors[0];
 
 export class PlanModel {
-  hass: MapHass | undefined;
-  config: MapConfig;
-  portrait: boolean | null;
-  room: number | null;
+  readonly hass: MapHass | undefined;
+  readonly home: Home;
+  readonly floor: Floor;
+  readonly portrait: boolean | null;
+  /** The room whose sheet is open. */
+  readonly room: MapRoom | undefined;
 
-  constructor(hass: MapHass | undefined, config: MapConfig, portrait: boolean | null, room: number | null) {
+  constructor(hass: MapHass | undefined, home: Home, floor: Floor, portrait: boolean | null, room?: MapRoom) {
     this.hass = hass;
-    this.config = config;
+    this.home = home;
+    this.floor = floor;
     this.portrait = portrait;
     this.room = room;
   }
@@ -44,27 +59,17 @@ export class PlanModel {
   // Keep all attributes of the entities in this plan. A changed coordinate or
   // sun azimuth matters even if the state string hasn't changed.
   signature(speakers: string[]) {
-    const { config: c, hass, room } = this;
-    const ids = new Set([MOP_PHASE, VACUUM_ROOM, c.hot_tub_power || HOT_TUB_POWER, ...speakers]);
-    if (c.movie?.plex) {
-      ids.add(c.movie.plex);
-      if (c.movie.tv) ids.add(c.movie.tv);
-      ids.add(c.movie.snapshot);
-    }
-    for (const value of Object.values(c)) {
-      for (const id of Array.isArray(value) ? value : [value]) {
-        if (typeof id === 'string' && /^[a-z_]+\./.test(id)) ids.add(id);
-      }
-    }
-    for (const r of c.rooms) {
-      for (const id of [r.temp, r.humidity, r.climate, ...(r.presence || [])]) if (id) ids.add(id);
-      for (const f of r.fixtures || []) for (const id of f.ids) ids.add(id);
-    }
-    const prefix = room == null ? undefined : c.rooms[room]?.scenes;
-    if (prefix) for (const id of Object.keys(hass?.states ?? {})) if (id.startsWith(`scene.${prefix}_`)) ids.add(id);
+    const { hass, home, room } = this;
+    const { player, tv } = filmSetup(home);
+    const ids = new Set<string | undefined>([home.sun, home.weather, player, tv, home.films?.saved, ...speakers,
+      ...home.devices.flatMap(watched), ...home.actions.map(({ run }) => run), ...sceneIds(hass, room?.scenes)]);
+    for (const r of home.rooms) for (const id of [r.temperature, r.humidity, r.climate, ...r.presence]) ids.add(id);
+    for (const { lamps } of home.floors.flatMap((floor) => floor.rooms)) for (const lamp of lamps) lamp.lights.forEach((id) => ids.add(id));
     return JSON.stringify([
-      room, this.portrait, outsideReading(hass, c), this.washerText(), positionDelayed(hass, c),
-      c.rooms.filter((r) => r.outdoor).map((r) => this.roomTemp(r)),
+      this.floor.id, room?.id, this.portrait, outsideReading(hass, home),
+      devicesOf(home, 'appliance').map((appliance) => this.applianceText(appliance)),
+      devicesOf(home, 'vacuum').map((vacuum) => isDelayed(hass, vacuum)),
+      home.rooms.filter((r) => r.outdoor).map((r) => roomReadings(hass, r).temp),
       speakers.map((id) => playerSignature(hass, id)),
       Array.from(ids, (id) => {
         const s = id ? hass?.states?.[id] : undefined;
@@ -73,29 +78,30 @@ export class PlanModel {
     ]);
   }
 
-  /** Every light fixture: room r (index ri), fixture f (index fi), key "ri-fi". */
-  fixtures() {
-    const all: RoomFixture[] = [];
-    this.config.rooms.forEach((r, ri) => (r.fixtures || []).forEach((f, fi) => all.push({ r, ri, f, fi, key: `${ri}-${fi}` })));
-    return all;
+  /** The devices of a kind on this floor, those with a place on the plan. */
+  placed<K extends Device['kind']>(kind: K) {
+    return devicesOf(this.home, kind).filter((device) => floorOf(this.home, device) === this.floor);
   }
 
-  fixtureByKey(key?: string | null) {
-    return this.fixtures().find((x) => x.key === key);
+  lamps(): PlacedLamp[] {
+    return this.floor.rooms.flatMap((room, ri) => room.lamps.map((lamp, li) => ({ room, ri, lamp, li, key: `${ri}-${li}` })));
   }
 
-  fixtureState(fixture: MapFixture) {
-    return fixtureState(this.hass, fixture);
+  lampByKey(key?: string | null) {
+    return this.lamps().find((x) => x.key === key);
   }
 
-  lightTarget(fixture: Pick<MapFixture, 'ids'>) {
-    return fixtureTarget(this.hass, fixture);
+  lampState(lamp: Lamp) {
+    return lampState(this.hass, lamp);
   }
 
-  /** A room's temperature t and humidity hu: from its sensors, else from its thermostat (null when none). */
-  roomTemp(room: MapRoom) {
-    const { temp, humidity } = roomReadings(this.hass, room);
-    return { t: temp, hu: humidity };
+  lampTarget(lamp: Pick<Lamp, 'lights'>) {
+    return lampTarget(this.hass, lamp);
+  }
+
+  /** A room's temperature and humidity: from its sensors, else from its thermostat (null when none). */
+  readings(room: MapRoom) {
+    return roomReadings(this.hass, room);
   }
 
   heating(room: MapRoom) {
@@ -104,36 +110,41 @@ export class PlanModel {
 
   /** A positive reading is enough for presence. Only unanimous off readings mean clear. */
   occupancy(room: MapRoom) {
-    if (!room.presence?.length) return null;
+    if (!room.presence.length) return null;
     const states = room.presence.map((id) => stateOf(this.hass, id));
     if (states.includes('on')) return 'occupied';
     return states.every((s) => s === 'off') ? 'clear' : 'unknown';
   }
 
-  /** The washer: { w (readWasher), running (a program on: running, paused or waiting) }. */
-  washerState() {
-    const w = readWasher(this.hass, { ...WASHER, op: this.config.washer });
-    return { w, running: w.run || w.pause || w.waiting };
-  }
-
-  /** The washer in a few words, for the laundry room chip and sheet. */
-  washerText() {
-    const h = this.hass;
-    const { w, running } = this.washerState();
-    if (!running && stateOf(h, this.config.laundry) === 'on') return 'Empty washer';
-    if (running) {
-      const left = timeLeft(secondsLeft(h, this.config.washer_left));
+  /** An appliance in a few words, for its room's label and sheet. */
+  applianceText(appliance: Appliance) {
+    const { hass } = this;
+    const { name } = appliance;
+    const state = readAppliance(hass, appliance);
+    const underWay = isUnderWay(state);
+    if (!underWay && isWaiting(hass, appliance)) return `Empty ${name.toLowerCase()}`;
+    if (underWay) {
+      const left = timeLeft(state.secondsLeft);
       return left ? `${left} left` : 'Running';
     }
-    if (isMissing(stateOf(h, this.config.washer))) return 'Washer offline';
-    if (w.finished) return 'Done';
-    return `Washer ${w.status.toLowerCase()}`;
+    if (state.offline) return `${name} offline`;
+    return state.finished ? 'Done' : `${name} ${statusWord(appliance, state).toLowerCase()}`;
+  }
+
+  appliances(room: MapRoom) {
+    return devicesIn(this.home, room.id, 'appliance');
+  }
+
+  /** A room with appliances and nothing else to set: a tap opens them at once. */
+  isLaundry(room: MapRoom) {
+    return !room.lamps.length && !room.climate && this.appliances(room).length > 0;
   }
 
   /** Plan x, y as [left, top] in % of the plan box (turned in portrait). */
   planPercent(x: number, y: number): [number, number] {
-    const fx = (x - VIEW.x) / VIEW.w;
-    const fy = (y - VIEW.y) / VIEW.h;
+    const { view } = this.floor;
+    const fx = (x - view.x) / view.w;
+    const fy = (y - view.y) / view.h;
     return this.portrait ? [100 * fy, 100 * (1 - fx)] : [100 * fx, 100 * fy];
   }
 

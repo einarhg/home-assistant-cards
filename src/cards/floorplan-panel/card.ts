@@ -15,40 +15,48 @@
 //   music-part.ts    the player taps and the music popup
 //   popup-part.ts    washer, Climate, Movie night and vacuum popups
 
+import { attrOf } from '../../core/ha.ts';
+import { powerDomain } from '../../devices/light/lights.ts';
+import { readVacuum, VacuumControl } from '../../devices/vacuum/index.ts';
+import type { Vacuum } from '../../devices/vacuum/index.ts';
+import { ForecastFeed } from '../../devices/weather.ts';
+import { devicesOf } from '../../home/home.ts';
+import type { Floor, Lamp, MapRoom } from '../../home/home.ts';
+import { inside } from '../../home/plan.ts';
+import { warnings } from '../../features/warnings/warnings.ts';
+import { BaseCard } from '../../ui/base-card.ts';
+import { ConfirmTap } from '../../ui/confirm-tap.ts';
+import { skyGradient, skyPhase } from '../../ui/sky.ts';
 import { wireActions } from './actions.ts';
 import { CleanPart } from './clean-part.ts';
-import { PlanModel } from './model.ts';
-import type { MapHass } from './model.ts';
-import { BaseCard } from '../../ui/base-card.ts';
-import { attrOf, stateOf } from '../../core/ha.ts';
-import { powerDomain } from '../../devices/light/lights.ts';
-import { skyGradient, skyPhase } from '../../ui/sky.ts';
-import { VacuumControl } from '../../devices/vacuum/vacuum.ts';
-import { ForecastFeed } from '../../features/weather/weather.ts';
-import { DEFAULTS } from './config.ts';
-import type { MapConfig, MapFixture } from './config.ts';
-import { VIEW } from '../../features/floorplan/geometry.ts';
 import { GlowPart } from './glow-part.ts';
 import { HeaderPart } from './header-part.ts';
-import { PopupPart } from './popup-part.ts';
 import { MapPart } from './map-part.ts';
 import { MediaPart } from './media-part.ts';
+import { PlanModel, floorOf } from './model.ts';
+import type { MapHass } from './model.ts';
 import { MusicPart } from './music-part.ts';
 import { pageHtml } from './page.ts';
+import { PopupPart } from './popup-part.ts';
 import { RobotPart } from './robot-part.ts';
+import { ScreensPart } from './screens-part.ts';
 import { SheetPart } from './sheet-part.ts';
 import { SidePart } from './side-part.ts';
 import { CSS } from './styles.ts';
-import { ScreensPart } from './screens-part.ts';
 import { TabsPart } from './tabs-part.ts';
 import type { Tab } from './tabs-part.ts';
 
-export class HomeMap extends BaseCard<MapConfig, MapHass> {
+/** On a dashboard `floor` says which floor shows first; the first one unless set. */
+export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   vacuumControl = new VacuumControl(this);
+  /** The first tap on a button that needs two. */
+  confirm = new ConfirmTap(() => this.refresh());
 
   _built: boolean;
   _wired: boolean | undefined;
-  room: number | null;
+  floor!: Floor;
+  /** The room whose sheet is open. */
+  room: MapRoom | undefined;
   portrait: boolean | null;
   private currentModel: PlanModel | undefined;
   get model() {
@@ -58,15 +66,16 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
   map: MapPart;
   feed: ForecastFeed;
   glow: GlowPart;
-  robot: RobotPart;
+  /** One per robot on this floor. */
+  robots: RobotPart[] = [];
   header: HeaderPart;
   tabs: TabsPart;
   side: SidePart;
   clean: CleanPart;
   screens: ScreensPart;
   media: MediaPart;
-  /** Index of the room last opened on the map or picked in Lights or Climate, -1 for none. */
-  picked = -1;
+  /** The room last opened on the map or picked in Lights or Climate. */
+  picked: string | undefined;
   sheet: SheetPart;
   music: MusicPart;
   popup: PopupPart;
@@ -76,7 +85,6 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
   constructor() {
     super();
     this._built = false;
-    this.room = null; // index of the room whose sheet is open
     this.portrait = null; // portrait: the plan is turned a quarter
     this.map = new MapPart(this.shadowRoot, () => this.refresh());
     this.feed = new ForecastFeed(['hourly', 'daily'], () => {
@@ -84,7 +92,6 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
       this.side.draw();
     });
     this.glow = new GlowPart(this);
-    this.robot = new RobotPart(this);
     this.header = new HeaderPart(this);
     this.tabs = new TabsPart(this);
     this.side = new SidePart(this);
@@ -96,23 +103,46 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     this.popup = new PopupPart(this);
   }
 
-  protected override get defaults() { return HomeMap.defaults; }
-  static defaults = DEFAULTS;
+  protected override get defaults() { return {}; }
 
-  override setConfig(config?: Partial<MapConfig> | null) {
+  override reset() {
     this._built = false;
-    this.sheet.targets.cancel();
     this.resetData();
     if (this.music.isOpen) this.music.open(false);
     this.music.pending = null;
-    this.room = null;
-    this.picked = -1;
+    this.room = undefined;
+    this.picked = undefined;
     this.screens.reset();
     this.media.reset();
     this.map.layer = 'lighting';
-    // Older YAML used "hum" for the map's humidity sensor.
-    const rooms = config?.rooms?.map((room) => ({ ...room, ...(room.hum && !room.humidity ? { humidity: room.hum } : {}) })) ?? DEFAULTS.rooms;
-    super.setConfig({ ...config, rooms });
+    this.pickFloor(this.config.floor);
+  }
+
+  private pickFloor(id?: string) {
+    const { floors } = this.home;
+    this.floor = floors.find((floor) => floor.id === id) ?? floors[0]!;
+    this.robots = this.floor ? devicesOf(this.home, 'vacuum').filter((v) => floorOf(this.home, v) === this.floor).map((v) => new RobotPart(this, v)) : [];
+  }
+
+  /** Shows another floor. */
+  showFloor(id: string) {
+    if (this.floor.id === id) return;
+    this.robots.forEach((robot) => robot.reset());
+    this.pickFloor(id);
+    this.room = undefined;
+    this._built = false;
+    this.refresh();
+  }
+
+  /** The room a robot is in, from its place on the plan. */
+  roomOf(vacuum: Vacuum) {
+    const at = this.robots.find((robot) => robot.vacuum.id === vacuum.id)?.point;
+    return at ? this.floor.rooms.find((room) => inside(at, room.outline)) : undefined;
+  }
+
+  /** The room a robot says it is in. */
+  robotRoom(vacuum: Vacuum) {
+    return readVacuum(this.hass, vacuum).room;
   }
 
   override getCardSize() {
@@ -125,7 +155,7 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
 
   private onResize = () => this._fitPlan();
 
-  connectedCallback() {
+  override start() {
     window.addEventListener('resize', this.onResize);
     if (!this._resizer) this._resizer = new ResizeObserver(() => this._fitPlan());
     this._resizer.observe(this);
@@ -137,12 +167,14 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     }, 1e4);
   }
 
-  disconnectedCallback() {
+  override stop(leaving: boolean) {
     window.removeEventListener('resize', this.onResize);
     this.tabs.disconnect();
     if (this._resizer) this._resizer.disconnect();
     clearInterval(this._clockTimer);
-    this.sheet.targets.flush();
+    if (leaving) this.sheet.targets.flush();
+    else this.sheet.targets.cancel();
+    this.confirm.clear();
     this.resetData();
     clearInterval(this.header.timer ?? undefined);
     clearInterval(this.side.progressTimer ?? undefined);
@@ -154,20 +186,24 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     this.sheet.dragging = false;
     this.feed.close();
     this.map.reset();
-    this.robot.reset();
-    this.music.closeLibrary();
+    this.robots.forEach((robot) => robot.reset());
+    this.music.library.close();
     if (this.popup.panel) this.popup.close();
   }
 
   override shouldUpdate(hass: MapHass | undefined) {
-    this.currentModel = new PlanModel(hass, this.config, this.portrait, this.room);
+    if (!this.floor) {
+      this.shadowRoot.innerHTML = '<p>This home has no floor plan in its settings</p>';
+      return false;
+    }
+    this.currentModel = new PlanModel(hass, this.home, this.floor, this.portrait, this.room);
     this.popup.setHass(hass);
     this.screens.setHass(hass);
     const health = this.shadowRoot.querySelector('home-health-card');
     if (health) health.hass = hass;
-    this.music.setHass(hass);
+    this.music.library.update();
     if (!this._built || !this.shadowRoot.getElementById('stage')) this._build();
-    if (this.isConnected) this.feed.connect(hass, this.config.weather);
+    if (this.isConnected) this.feed.connect(hass, this.home.weather);
     return true;
   }
 
@@ -176,17 +212,19 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     this.redraw();
   }
 
-  /** Opens room `ri`'s sheet; null closes it. */
-  showRoom(ri: number | null) {
-    this.room = ri;
-    this.picked = ri ?? -1;
+  /** Opens a room's sheet, on its floor; nothing closes it. */
+  showRoom(id: string | undefined) {
+    const floor = this.home.floors.find((f) => f.rooms.some((room) => room.id === id));
+    if (floor) this.showFloor(floor.id);
+    this.room = this.floor.rooms.find((room) => room.id === id);
+    this.picked = id;
     this.refresh();
   }
 
   /** Home and Chores are one map: only the side panel and what a tap on a room does change. The others replace it. */
   showTab(tab: Tab) {
-    if (tab === 'chores') this.clean.start(this.room == null ? undefined : this.config.rooms[this.room]);
-    this.room = null;
+    if (tab === 'chores') this.clean.start(this.room);
+    this.room = undefined;
     this.map.layer = 'lighting';
     this.classList.toggle('chores', tab === 'chores');
     this.classList.toggle('away', !this.tabs.onMap);
@@ -202,7 +240,7 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
 
   _build() {
     this._built = true;
-    this.shadowRoot.innerHTML = `<style>${CSS}</style>${pageHtml(this.config)}`;
+    this.shadowRoot.innerHTML = `<style>${CSS}</style>${pageHtml(this.home, this.floor)}`;
     const menu = this.shadowRoot.getElementById('layers');
     const toggle = this.shadowRoot.querySelector('.layer-toggle');
     if (menu && toggle) menu.addEventListener('beforetoggle', () => {
@@ -244,6 +282,7 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     // Use layout coordinates so scrolling doesn't move the room panel or resize the plan.
     const top = stage.parentElement!.offsetTop;
     this.style.setProperty('--map-top', `${top}px`);
+    this.style.setProperty('--plan', `${this.floor.view.w}/${this.floor.view.h}`);
     this.style.setProperty('--stH', `${Math.max(240, (sr.getElementById('root')?.clientHeight ?? 0) - top - 12)}px`);
     if (this.popup.panel || this.music.isOpen) {
       const popup = sr.querySelector<HTMLElement>('.wpop.open');
@@ -253,8 +292,9 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     const h = stage.clientHeight;
     const away = !this.tabs.onMap && width > 0; // another screen is open: build the plan now, size it when it shows
     if (!away && (!w || !h)) return;
-    const pw = port ? VIEW.h : VIEW.w;
-    const ph = port ? VIEW.w : VIEW.h;
+    const { view } = this.floor;
+    const pw = port ? view.h : view.w;
+    const ph = port ? view.w : view.h;
     const k = Math.min(w / pw, h / ph);
     if (k) {
       plan.style.width = pw * k + 'px';
@@ -264,7 +304,7 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     if (port !== this.portrait || force) {
       this.portrait = port;
       this.glow.reset();
-      this.map.build(new PlanModel(this.hass, this.config, port, this.room));
+      this.map.build(new PlanModel(this.hass, this.home, this.floor, port, this.room));
       this._sig = null;
       if (this._hass) this.hass = this._hass;
       requestAnimationFrame(() => this._fitPlan());
@@ -274,15 +314,14 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
   /** Draws everything from the current HA state, part by part. */
   override render() {
     const sr = this.shadowRoot;
-    const h = this._hass;
-    const c = this.config;
     if (!sr.getElementById('over')) return;
     const background = sr.getElementById('bg');
-    if (background) background.style.background = skyGradient(skyPhase(attrOf(h, c.sun, 'elevation')));
+    if (background) background.style.background = skyGradient(skyPhase(attrOf(this._hass, this.home.sun, 'elevation')));
     this.header.drawClock();
-    sr.host.classList.toggle('alarmon', stateOf(h, c.smoke) === 'on');
+    sr.host.classList.toggle('alarmon', warnings(this._hass, this.home).some(({ level }) => level === 3));
     this.glow.setLamps(this.map.draw(this.model));
-    this.robot.move();
+    this.robots.forEach((robot) => robot.move());
+    this.floor.rooms.forEach((room, ri) => sr.getElementById('fl-' + ri)?.classList.toggle('vac', this.robots.some(({ point }) => point && inside(point, room.outline))));
     this.map.drawTv(this.model);
     this.glow.drawSun();
     this.music.draw();
@@ -291,14 +330,14 @@ export class HomeMap extends BaseCard<MapConfig, MapHass> {
     this.side.draw();
     this.clean.draw();
     this.screens.draw();
-    this.map.drawSpeakerAndWeather(this.model);
+    this.map.drawWeather(this.model);
     this.sheet.draw();
   }
 
-  toggleFixture(fixture: MapFixture) {
-    const q = this.model.fixtureState(fixture);
-    if (q.na) this.toast(`${fixture.name} is offline`);
-    else this.call(powerDomain(fixture.ids), q.on ? 'turn_off' : 'turn_on', { entity_id: this.model.lightTarget(fixture) });
+  toggleLamp(lamp: Lamp) {
+    const q = this.model.lampState(lamp);
+    if (q.na) this.toast(`${lamp.name} is offline`);
+    else void this.call(powerDomain(lamp.lights), q.on ? 'turn_off' : 'turn_on', { entity_id: this.model.lampTarget(lamp) });
   }
 
   forecast() {

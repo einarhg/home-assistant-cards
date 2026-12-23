@@ -1,0 +1,407 @@
+<!-- Made by npm run reference from src/home/settings.ts and the device modules. Change it there. -->
+
+# Settings
+
+Everything the cards know about one home, in one document. How to change it is in [config/README.md](../config/README.md).
+A field with * must be there. [config/example/settings.json](../config/example/settings.json) and
+[config/townhouse/settings.json](../config/townhouse/settings.json) are complete examples.
+
+| Field | Value | |
+|---|---|---|
+| `version` * | `2` |  |
+| `home` | fields below |  |
+| `rooms` * | by name: fields below | The rooms, in the order they are shown |
+| `devices` | list of one of the kinds below | Everything that isn't a light, a thermostat or a sensor of a room |
+| `actions` | list of fields below | Buttons, in the order they are shown |
+| `chart` | list of fields below | The lines in Overview's temperature chart. Every room with a sensor unless set |
+| `plan` | fields below |  |
+| `films` | fields below |  |
+| `modules` | list of file, like `/local/…/robot.js` | Addresses of your own device modules, such as /local/home-cards-modules/my-robot.js |
+
+## `home`
+
+| Field | Value | |
+|---|---|---|
+| `time_zone` | text | Like Europe/Paris. Home Assistant's own unless set |
+| `weather` | `weather.…` |  |
+| `outside` | ID | The room whose sensors are the outside reading |
+| `main_room` | ID | The room that opens first, and the one of a room panel without its own. The first room with a light unless set |
+| `guest_mode` | `input_boolean.…` |  |
+| `climate_modes` | list of text | Which thermostat modes get a button |
+| `separate_lights` | list of text | Lights named "Bed 1", "Bed 2" share a tile. Names in this list don't |
+| `tabs` | list of `home`, `lights`, `climate`, `media`, `chores` | Which tabs the Home Map has, in order. All there is something for unless set |
+| `sections` | list of `actions`, `climate`, `rooms`, `laundry`, `security`, `history`, `vacuum`, `music`, `weather`, `health` | Which sections Overview has. All there is something for unless set |
+| `pages` | fields below | Where the cards link to |
+
+### `home.pages`
+
+| Field | Value | |
+|---|---|---|
+| `vacuum` | page, like `/home-map/home` |  |
+| `health` | page, like `/home-map/home` |  |
+| `panel_home` | page, like `/home-map/home` |  |
+| `panel_music` | page, like `/home-map/home` |  |
+
+## `rooms.<room>`
+
+| Field | Value | |
+|---|---|---|
+| `area` | ID | The ID of its area in Home Assistant. Name, icon, temperature and humidity come from the area unless they are set here |
+| `name` | text | What the room is called on screen. Needed without an area |
+| `icon` | icon, like `mdi:sofa` |  |
+| `light` | `light.…`, `switch.…` | The light, or the group of lights, that stands for the room |
+| `more_lights` | list of `light.…`, `switch.…` | Lights in the room that are not in that group |
+| `temperature` | `sensor.…` |  |
+| `humidity` | `sensor.…` |  |
+| `climate` | `climate.…` | Its thermostat. Also used for the readings when there is no sensor |
+| `valve` | `sensor.…` | How far the radiator is open, in percent |
+| `presence` | list of `binary_sensor.…` | Sensors that notice people. The room is occupied when any of them is on |
+| `scenes` | text | The start of the IDs of its scenes, without `scene.`. Usually the same as the light, and then not needed |
+| `favourite_scenes` | list of fields below | Scenes to show first |
+| `outdoor` | `true` or `false` | A balcony, terrace or garden. Its sensors are the outside reading if `home.outside` names it |
+| `shower` | `true` or `false` | Draws steam while somebody showers, from the humidity |
+
+### `rooms.<room>.favourite_scenes[]`
+
+| Field | Value | |
+|---|---|---|
+| `entity` * | `scene.…` |  |
+| `name` * | text | What the button says |
+| `icon` | icon, like `mdi:sofa` |  |
+
+## `devices[]`
+
+Every device has a `kind`, an `entity`, and these:
+
+| Field | Value | |
+|---|---|---|
+| `id` * | ID |  |
+| `name` | text | What it is called on screen. A short name fits best |
+| `icon` | icon, like `mdi:sofa` |  |
+| `room` | ID | Where it is. Its controls are in that room's sheet |
+| `at` | 2 numbers | Where it is on the plan |
+| `at_portrait` | 2 numbers | Another place when the plan is turned for an upright screen |
+
+### Kind `vacuum`
+
+| Field | Value | |
+|---|---|---|
+| `entity` * | `vacuum.…` |  |
+| `module` | ID | The device module that knows this brand or integration. Without it the basics work |
+| `entities` | by name: any entity | The device's other entities, by what they are for. The names are at the end of docs/settings.md |
+| `rooms` | by name: number | Which room has which number on the robot's own map. Rooms it knows as one have the same number |
+| `map` | fields below | Where the robot is on the plan |
+
+#### `devices[].map`
+
+| Field | Value | |
+|---|---|---|
+| `matrix` * | 6 numbers | Turns the robot's x, y into plan coordinates: `x' = a·x + b·y + c`, `y' = d·x + e·y + f` |
+| `dock` * | 2 numbers | The dock on the plan |
+| `dock_radius` | number above 0 | How close to the dock counts as being there, in the robot's units. 300 unless set |
+
+### Kind `appliance`
+
+| Field | Value | |
+|---|---|---|
+| `type` * | `washer`, `dryer`, `dishwasher` |  |
+| `entity` * | `sensor.…`, `binary_sensor.…`, `switch.…` | What it is doing: its state, or its power in watts |
+| `module` | ID | The device module that knows this brand or integration. Without it the basics work |
+| `entities` | by name: any entity | The device's other entities, by what they are for. The names are at the end of docs/settings.md |
+| `problems` | list of `binary_sensor.…` | Sensors that are on when something is wrong |
+| `waiting` | `input_boolean.…` | A helper that is on while the finished load is still inside |
+| `running_watts` | number above 0 | For a power sensor: it runs above this. 5 unless set |
+| `config_entry` | text | The integration's config entry, reloaded when its lists of options are out of date |
+
+### Kind `player`
+
+| Field | Value | |
+|---|---|---|
+| `entity` * | `media_player.…` |  |
+| `module` | ID | The device module that knows this brand or integration. Without it the basics work |
+| `main` | `true` or `false` | The player on the map, Overview and the room panel. The first one unless set |
+
+### Kind `tv`
+
+| Field | Value | |
+|---|---|---|
+| `entity` * | `media_player.…` |  |
+| `also` | list of `media_player.…` | Other players that are the same TV. It is on when any of them is |
+
+### Kind `lock`
+
+| Field | Value | |
+|---|---|---|
+| `entity` * | `lock.…` |  |
+
+### Kind `door`
+
+| Field | Value | |
+|---|---|---|
+| `entity` * | `binary_sensor.…` | On while the door is open |
+| `opening` | ID | Which door on the plan it is, by the opening's ID |
+
+### Kind `smoke`
+
+| Field | Value | |
+|---|---|---|
+| `entity` * | `binary_sensor.…` |  |
+
+### Kind `cover`
+
+| Field | Value | |
+|---|---|---|
+| `entity` * | `cover.…` |  |
+| `line` | 4 numbers | Where it hangs on the plan: [x, y, dx, dy], from its fixed end to where it ends when closed |
+
+### Kind `heater`
+
+| Field | Value | |
+|---|---|---|
+| `entity` * | `switch.…`, `climate.…`, `water_heater.…` | A hot tub or another heater |
+| `power` | `sensor.…` | Its power in watts |
+| `heating_watts` | number above 0 | It is heating above this. 200 unless set |
+
+### Kind `person`
+
+| Field | Value | |
+|---|---|---|
+| `entity` * | `person.…` |  |
+
+## `actions[]`
+
+| Field | Value | |
+|---|---|---|
+| `name` * | text | What the button says |
+| `short` | text | A shorter name for the map |
+| `icon` | icon, like `mdi:sofa` |  |
+| `colour` | colour, like `#fb923c` |  |
+| `run` * | text | A script, scene, button or switch. `lights-off` turns off every lamp on the plan, or without a plan the light of every room |
+| `message` | text | Shown once Home Assistant has accepted it. The name unless set |
+| `confirm` | `true` or `false` | Needs a second tap |
+| `show` | list of `overview`, `map`, `room-panel` | On which screens. All unless set |
+
+## `chart[]`
+
+| Field | Value | |
+|---|---|---|
+| `room` * | ID | A room, by its ID in `rooms` |
+| `name` | text |  |
+| `colour` | colour, like `#fb923c` |  |
+
+## `plan`
+
+| Field | Value | |
+|---|---|---|
+| `north` | number | Degrees clockwise from the top of the plan to north |
+| `units_per_metre` | number above 0 | How long a metre is on the plan. 85 unless set |
+| `cell` | number above 0 | Size of a square in the light calculation. 8 unless set. Smaller is finer and slower |
+| `floors` * | list of fields below | From the lowest to the highest |
+
+### `plan.floors[]`
+
+| Field | Value | |
+|---|---|---|
+| `id` * | ID |  |
+| `name` | text |  |
+| `view` * | 4 numbers | The part of the plan that is drawn: [x, y, width, height] |
+| `walls` * | fields below |  |
+| `openings` | list of fields below | Doors, windows and gaps. Each cuts the wall it is on |
+| `rooms` * | by name: fields below |  |
+| `furniture` | list of fields below | Drawn from the project's own symbols |
+| `artwork` | text | Your own SVG drawing, in plan coordinates. docs/floor-plan.md says which layers and names it may use |
+
+#### `plan.floors[].walls`
+
+| Field | Value | |
+|---|---|---|
+| `outer` * | list of list of 2 numbers | Outer walls, each a list of corners |
+| `inner` | list of list of 2 numbers | Walls between rooms |
+| `railing` | list of list of 2 numbers | The open side of a balcony. It blocks no light |
+
+#### `plan.floors[].openings[]`
+
+| Field | Value | |
+|---|---|---|
+| `id` | ID |  |
+| `type` * | `door`, `window`, `gap` |  |
+| `from` * | 2 numbers |  |
+| `to` * | 2 numbers |  |
+| `hinge` | `from`, `to` | Which end a door turns on. `from` unless set |
+| `swing` | `left`, `right` | To which side it opens, seen from `from` to `to`. `left` unless set |
+| `leaf` | `open`, `closed` | Whether the door is drawn open or closed. Closed unless set |
+
+#### `plan.floors[].rooms.<room>`
+
+| Field | Value | |
+|---|---|---|
+| `outline` * | list of 2 numbers | Its corners, in order |
+| `label` * | 2 numbers | Where its name goes |
+| `label_portrait` | 2 numbers | Another place when the plan is turned for an upright screen |
+| `lamps` | list of fields below |  |
+| `radiator` | 4 numbers |  |
+| `windowless` | `true` or `false` | No sunlight gets in |
+| `joined` | `true` or `false` | Part of the open plan: the glow of a radiator crosses into the other joined rooms |
+| `colours_from` | ID | Takes its temperature and humidity colours from another room |
+| `weather` | 4 numbers | Rain and snow fall in this part: [x, y, width, height] |
+
+#### `plan.floors[].rooms.<room>.lamps[]`
+
+| Field | Value | |
+|---|---|---|
+| `name` * | text |  |
+| `icon` | icon, like `mdi:sofa` |  |
+| `lights` * | list of `light.…`, `switch.…` | The light, or the bulbs, of this lamp |
+| `at` * | 2 numbers |  |
+| `glow` | number | How far it shines, in plan units. 0 draws no light on the floor |
+| `string` | text | Draws a string of lights along this SVG path |
+| `hide_offline` | `true` or `false` | Leaves it out while it is unavailable, such as Christmas lights |
+
+#### `plan.floors[].furniture[]`
+
+| Field | Value | |
+|---|---|---|
+| `symbol` * | text |  |
+| `at` * | 2 numbers | Its middle |
+| `size` | 2 numbers | Width and depth |
+| `turn` | number | Degrees clockwise |
+
+## `films`
+
+| Field | Value | |
+|---|---|---|
+| `name` | text | What the menu is called. "Movie night" unless set |
+| `room` | ID | A room, by its ID in `rooms` |
+| `tv` | ID | The TV, by its device ID |
+| `player` | `media_player.…` | What plays the film: a player with its own progress, or the TV itself |
+| `module` | ID | The device module that knows this brand or integration. Without it the basics work |
+| `lamps` * | list of fields below | The groups of lamps, in the order they are shown |
+| `script` * | `script.…` | Sets the lights. home-assistant/README.md says how it is made |
+| `saved` * | `scene.…` | The scene in which the script keeps the lights as they were |
+| `levels` | `input_text.…` | A text helper that keeps levels changed on screen |
+| `mode` | `input_select.…` | A drop-down helper with what is going on |
+| `artwork` | text | Your own SVG drawing of the room. Without it the menu shows level bars |
+
+### `films.lamps[]`
+
+| Field | Value | |
+|---|---|---|
+| `id` * | ID |  |
+| `name` * | text |  |
+| `icon` | icon, like `mdi:sofa` |  |
+| `lights` * | list of `light.…` |  |
+| `film` * | whole number, 0–100 | Brightness during the film, in percent. 0 is off |
+| `break` * | whole number, 0–100 | Brightness in the break |
+
+## Entities of a device, by module
+
+The names for `entities`. `npm run report -- --draft` and the settings page find them by the end of the entity ID.
+
+**`xiaomi-miot`: Xiaomi through Xiaomi Miot**
+
+| Name | Domain | What for |
+|---|---|---|
+| `status` | `sensor` | What it is doing, in Xiaomi's words |
+| `battery` | `sensor` | Battery in percent |
+| `charging` | `sensor` | Whether it charges |
+| `area` | `sensor` | Area cleaned |
+| `time` | `sensor` | Time cleaned |
+| `mop` | `binary_sensor` | Whether the mop is attached |
+| `locate` | `button` | Makes it say where it is |
+| `suction` | `select` | Suction |
+| `how` | `select` | Vacuum, mop or both |
+| `route` | `select` | Route |
+| `passes` | `select` | How often it goes over a spot |
+| `water` | `select` | Water on the mop |
+| `carpet` | `switch` | More suction on carpets |
+| `quiet` | `switch` | Do not disturb |
+| `start_vacuum` | `button` | Starts vacuuming only |
+| `start_mop` | `button` | Starts mopping only |
+| `start_both` | `button` | Starts both at once |
+| `wash` | `button` | Washes the mop |
+| `dry` | `button` | Dries the mop |
+| `empty` | `button` | Empties the bin |
+| `filter` | `sensor` | What is left of the filter |
+| `filter_time` | `sensor` | Hours left for the filter |
+| `filter_reset` | `button` | The filter was replaced |
+| `pads` | `sensor` | What is left of the mop pads |
+| `pads_reset` | `button` | The mop pads were replaced |
+| `bag` | `sensor` | What is left of the dust bag |
+| `bag_reset` | `button` | The dust bag was replaced |
+| `brush` | `sensor` | What is left of the main brush |
+| `brush_time` | `sensor` | Hours left for the main brush |
+| `brush_reset` | `button` | The main brush was replaced |
+| `side_brush` | `sensor` | What is left of the side brush |
+| `side_brush_time` | `sensor` | Hours left for the side brush |
+| `position` | `sensor` | Its place on its map |
+| `dock_position` | `sensor` | The dock's place on its map |
+| `room` | `sensor` | The room it is in |
+| `picture` | `image` | A picture of its map |
+| `mopping` | `input_boolean` | A helper that is on during the mopping part of a job that vacuums first |
+
+**`general`: Any robot vacuum**
+
+| Name | Domain | What for |
+|---|---|---|
+| `battery` | `sensor` | Battery in percent |
+
+**`home-connect`: Siemens through Home Connect Direct**
+
+| Name | Domain | What for |
+|---|---|---|
+| `state` | `sensor` | What it is doing |
+| `power_state` | `sensor` | Whether it is on |
+| `power` | `switch` | Turns it on and off |
+| `active_program` | `sensor` | The program that runs |
+| `program` | `select` | The program for the next wash |
+| `temperature` | `select` | Its temperature |
+| `spin` | `select` | Its spin |
+| `spin_now` | `sensor` | The spin that is set, when the choice has none |
+| `progress` | `sensor` | How far it is |
+| `time_left` | `sensor` | Time left |
+| `finished` | `binary_sensor` | On when the program is done |
+| `start` | `button` | Starts it |
+| `pause` | `button` | Pauses it |
+| `stop` | `button` | Stops it |
+| `cycles` | `sensor` | How often it has run |
+
+**`general`: Any appliance with a state or a power sensor**
+
+| Name | Domain | What for |
+|---|---|---|
+| `time_left` | `sensor` | Time left, or when it finishes |
+| `progress` | `sensor` | How far it is, in percent |
+| `program` | `sensor` | The program |
+| `start` | `button` | Starts it |
+| `pause` | `button` | Pauses it |
+| `stop` | `button` | Stops it |
+| `power` | `switch` | Turns it on and off |
+
+## Symbols for furniture
+
+Seen from above, with the back at the top. The size is used when `size` is left out.
+
+| Symbol | Usual size, metres |
+|---|---|
+| `bed` | 1.6 × 2 |
+| `single-bed` | 0.9 × 2 |
+| `sofa` | 2.2 × 0.9 |
+| `armchair` | 0.9 × 0.9 |
+| `table` | 1.6 × 0.9 |
+| `round-table` | 1.1 × 1.1 |
+| `chair` | 0.45 × 0.45 |
+| `desk` | 1.4 × 0.7 |
+| `wardrobe` | 1.8 × 0.6 |
+| `shelf` | 1 × 0.3 |
+| `counter` | 2.4 × 0.6 |
+| `stove` | 0.6 × 0.6 |
+| `sink` | 0.6 × 0.5 |
+| `fridge` | 0.6 × 0.65 |
+| `toilet` | 0.4 × 0.65 |
+| `shower` | 0.9 × 0.9 |
+| `bath` | 1.7 × 0.75 |
+| `washing-machine` | 0.6 × 0.6 |
+| `tv` | 1.3 × 0.1 |
+| `stairs` | 1 × 2.8 |
+| `plant` | 0.5 × 0.5 |
+| `rug` | 2 × 1.4 |

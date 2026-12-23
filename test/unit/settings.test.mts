@@ -1,0 +1,134 @@
+// The settings of a home: what they may contain, what is said about a mistake, and the home the cards get from them.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { loadHome, readSettings } from '../../config/load.mts';
+import type { Settings } from '../../config/load.mts';
+import { actionsOn, devicesIn, devicesOf, mainPlayer, readHome } from '../../src/home/home.ts';
+import { print } from '../../src/home/print.ts';
+import { HomeStore, SETTINGS_KEY, SETTINGS_PAGE } from '../../src/home/store.ts';
+import { reference, schema } from '../../tools/reference.mts';
+import { exampleHome } from '../example.mts';
+
+const problemsOf = (change: (settings: Settings) => void, home = 'example') => {
+  const settings = readSettings(home) as Settings;
+  change(settings);
+  return readHome(settings).problems.map(({ path, message }) => `${path}: ${message}`);
+};
+
+test('the examples have no mistakes, and the smallest home needs only a room with a name', () => {
+  assert.deepEqual(readHome(readSettings('example')).problems, []);
+  assert.deepEqual(readHome(readSettings('studio')).problems, []);
+  const { home, problems } = readHome({ version: 2, rooms: { kitchen: { name: 'Kitchen' } } });
+  assert.deepEqual(problems, []);
+  assert.deepEqual([home?.main?.id, home?.devices, home?.floors, home?.chart, home?.actions], ['kitchen', [], [], [], []]);
+});
+
+test('a studio has none of the devices of a bigger home', () => {
+  const studio = loadHome('studio');
+  assert.deepEqual(studio.rooms.map(({ id }) => id), ['loft']);
+  assert.deepEqual(studio.devices, []);
+  assert.equal(studio.chart[0]?.entity, studio.rooms[0]?.temperature);
+});
+
+test('every mistake is named with its place, all at once', () => {
+  const found = problemsOf((s) => {
+    Object.assign(s, { note: 'private' });
+    s.rooms.kitchen!.light = 'kitchen';
+    s.home!.outside = 'garden';
+    s.home!.time_zone = 'Mars/Olympus';
+    s.devices![1]!.id = 'robot';
+    s.plan!.floors[0]!.rooms.kitchen!.outline = [[0, 1]] as never;
+  });
+  assert.match(found[0]!, /^note: is not a setting\. Known here: version, home, rooms/);
+  assert.ok(found.includes('rooms.kitchen.light: expected an entity ID that starts with light. or switch., got "kitchen"'), found.join('\n'));
+  assert.match(found.join('\n'), /plan\.floors\[0\]\.rooms\.kitchen\.outline: expected a list of at least 3/);
+  // What needs every value to be well-formed is looked at after that.
+  const connected = problemsOf((s) => {
+    s.home!.outside = 'garden';
+    s.home!.time_zone = 'Mars/Olympus';
+    s.devices![1]!.id = 'robot';
+  });
+  assert.deepEqual(connected, ['home.time_zone: "Mars/Olympus" is not a time zone', 'devices[1].id: "robot" is used twice', 'home.outside: there is no room "garden" in rooms']);
+});
+
+test('names that lead nowhere are mistakes: rooms, openings, the TV of the film menu, other sites', () => {
+  const each: [change: (s: Settings) => void, expected: RegExp][] = [
+    [(s) => { s.devices![0]!.room = 'cellar'; }, /devices\[0\]\.room: there is no room "cellar"/],
+    [(s) => { s.plan!.floors[0]!.rooms.cellar = s.plan!.floors[0]!.rooms.kitchen!; }, /rooms\.cellar: there is no room/],
+    [(s) => { s.plan!.floors.push({ ...s.plan!.floors[0]!, id: 'attic' }); }, /is on the plan twice/],
+    [(s) => { Object.assign(s.devices!.find((d) => d.kind === 'door')!, { opening: 'side' }); }, /there is no opening "side"/],
+    [(s) => { s.home!.pages!.health = '//elsewhere/page'; }, /expected a page like/],
+    [(s) => { s.modules = ['https://example.com/robot.js']; }, /expected a file of this Home Assistant/],
+    [(s) => { s.chart = [{ room: 'entry' }]; }, /"entry" has no temperature sensor/],
+    [(s) => { s.plan!.floors[0]!.view = [0, 0, 0, 100]; }, /width and height must be above 0/],
+    [(s) => { s.plan!.cell = 0.1; }, /too small for a plan of this size/],
+  ];
+  for (const [change, expected] of each) assert.match(problemsOf(change).join('\n'), expected);
+});
+
+test('a room can take its name, icon and sensors from its area in Home Assistant', () => {
+  const settings = { version: 2, rooms: { kitchen: { area: 'kitchen', light: 'light.kitchen_all' }, hall: { area: 'gone' } } };
+  const areas = { kitchen: { name: 'Eldhús', icon: 'mdi:stove', temperature_entity_id: 'sensor.kitchen', humidity_entity_id: null } };
+  assert.deepEqual(readHome(settings, { areas }).problems, [{ path: 'rooms.hall.name', message: 'is missing, and Home Assistant has no area gone' }]);
+  const { home } = readHome({ ...settings, rooms: { kitchen: settings.rooms.kitchen } }, { areas, timeZone: 'Europe/Paris' });
+  const [kitchen] = home!.rooms;
+  assert.deepEqual([kitchen?.name, kitchen?.icon, kitchen?.temperature, kitchen?.humidity, kitchen?.scenes], ['Eldhús', 'mdi:stove', 'sensor.kitchen', undefined, 'kitchen_all']);
+  assert.equal(home?.timeZone, 'Europe/Paris');
+});
+
+test('cards ask the home for devices, buttons and the main player', () => {
+  const home = exampleHome();
+  assert.deepEqual(devicesOf(home, 'cover').map(({ id }) => id), ['curtain-1', 'curtain-2']);
+  assert.deepEqual(devicesIn(home, 'entry', 'lock').map(({ entity }) => entity), ['lock.demo_front']);
+  assert.equal(mainPlayer(home)?.entity, 'media_player.demo_lounge_audio');
+  assert.deepEqual(actionsOn(home, 'map').map(({ run }) => run), ['script.demo_goodnight', 'lights-off', 'script.demo_open_downstairs_door']);
+  assert.deepEqual(actionsOn(home, 'room-panel').map(({ message }) => message), ['Goodnight']);
+});
+
+test('settings stay the same when they are written for people and read again', () => {
+  for (const name of ['example', 'studio']) {
+    const settings = readSettings(name);
+    assert.deepEqual(JSON.parse(print(settings)), settings);
+  }
+  assert.ok(print(readSettings('example')).split('\n').every((line) => line.includes('<') || line.length < 160));
+});
+
+test('the store reads the settings once, follows changes, and says what is wrong', async () => {
+  const store = new HomeStore();
+  let settings: unknown = readSettings('studio');
+  let asked = 0;
+  let changed: ((event: unknown) => void) | undefined;
+  const hass = {
+    callWS: async (message: Record<string, unknown>) => {
+      asked++;
+      assert.equal(message.url_path, SETTINGS_PAGE);
+      if (settings === undefined) throw Object.assign(new Error('No config found.'), { code: 'config_not_found' });
+      return { [SETTINGS_KEY]: settings };
+    },
+    connection: { subscribeEvents: async (listener: (event: unknown) => void) => { changed = listener; return () => {}; } },
+  };
+  let told = 0;
+  store.subscribe(() => { told++; });
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
+  store.connect(hass);
+  store.connect({ ...hass });
+  await settle();
+  assert.deepEqual([asked, told, store.home?.rooms[0]?.name], [1, 1, 'Loft']);
+  const save = async (url_path = SETTINGS_PAGE) => { changed?.({ data: { url_path } }); await settle(); };
+  await save('another-dashboard');
+  assert.equal(asked, 1);
+  await save();
+  assert.deepEqual([asked, told], [2, 1], 'the same settings change nothing');
+  settings = { version: 2, rooms: { loft: { name: 5 } } };
+  await save();
+  assert.deepEqual([store.home, store.trouble], [undefined, { kind: 'wrong', problems: [{ path: 'rooms.loft.name', message: 'expected some text, got 5' }] }]);
+  settings = undefined;
+  await save();
+  assert.deepEqual(store.trouble, { kind: 'missing' });
+});
+
+test('the reference and the schema for editors say what the rules say now', () => {
+  assert.equal(readFileSync('docs/settings.md', 'utf8'), reference(), 'run npm run reference');
+  assert.equal(readFileSync('config/settings.schema.json', 'utf8'), schema(), 'run npm run reference');
+});

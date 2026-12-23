@@ -3,15 +3,15 @@
 // per speaker to move the music there.
 
 import { bindHold } from '../../ui/hold.ts';
-import { bindPlayer, musicAssistantPlayers, openLibrary, playerHtml, speakerName, tickPlayers } from '../../features/music/music.ts';
+import { LibraryHost, bindPlayer, libraryOf, playerHtml, speakerName, tickPlayers } from '../../features/music/music.ts';
+import { mainPlayer } from '../../home/home.ts';
 import { POPUP_FRAME, speakersHtml } from './music-popup.ts';
 import { stateObj } from '../../core/ha.ts';
 import type { HomeMap } from './card.ts';
-import type { MapHass } from './model.ts';
 
 export class MusicPart {
   card: HomeMap;
-  library: ReturnType<typeof openLibrary> | null;
+  readonly library: LibraryHost;
   isOpen: boolean;
   volumeDrag: boolean;
   picked: string | null;
@@ -20,41 +20,38 @@ export class MusicPart {
 
   constructor(card: HomeMap) {
     this.card = card;
-    this.library = null; // the music library window, while it is open
+    this.library = new LibraryHost(card);
     this.isOpen = false; // the popup
     this.volumeDrag = false; // the popup's volume slider is held: don't redraw it
     this.picked = null; // the speaker picked in the popup or the Media tab
     this.pending = null; // { id, until }: the speaker the music is moving to
   }
 
-  setHass(hass: MapHass | undefined) {
-    if (this.library) this.library.setHass(hass);
+  /** The library module behind the home's main player. */
+  private get module() {
+    return libraryOf(mainPlayer(this.card.home));
   }
 
-  closeLibrary() {
-    if (this.library) this.library.close();
-  }
-
-  /** The Music Assistant speakers. */
+  /** The speakers that can take over the music. */
   speakers() {
-    return this.card.hass ? musicAssistantPlayers(this.card.hass) : [];
+    return this.module?.speakers(this.card.hass) ?? [];
   }
 
   /** A button per speaker to move the music there, in a row with class `cls`; none for a single speaker. */
   speakersHtml(cls: string) {
     const players = this.speakers();
     const moving = this.pending && Date.now() < this.pending.until ? this.pending.id : null;
-    return players.length > 1 ? `<div class="${cls}" role="group" aria-label="Speaker">${speakersHtml(this.card.hass, players, this.player(), moving)}</div>` : '';
+    return players.length > 1 ? `<div class="${cls}" role="group" aria-label="Speaker">${speakersHtml(this.card.home, this.card.hass, players, this.player(), moving)}</div>` : '';
   }
 
   /** The player the popup and the Media tab control: this speaker if it is playing, else whatever plays, else the one picked. */
   player() {
-    const h = this.card.hass;
-    const c = this.card.config;
+    const { hass: h, home } = this.card;
+    const main = mainPlayer(home)?.entity;
     const players = this.speakers();
     const is = (id: string | undefined, s: string) => stateObj(h, id)?.state === s;
-    if (is(c.player, 'playing')) return c.player;
-    return players.find((id) => is(id, 'playing')) || (is(c.player, 'paused') ? c.player : players.find((id) => is(id, 'paused'))) || this.picked || c.player;
+    if (is(main, 'playing')) return main;
+    return players.find((id) => is(id, 'playing')) || (is(main, 'paused') ? main : players.find((id) => is(id, 'paused'))) || this.picked || main;
   }
 
   wire() {
@@ -70,9 +67,7 @@ export class MusicPart {
         this.draw();
         card.media.draw();
       },
-      library: (id) => {
-        if (!this.library) this.library = openLibrary(card, card.hass, id, () => (this.library = null));
-      },
+      library: (id) => this.library.open(id),
     }));
     bindHold(sr, '[data-act="spk"]', () => this.open(true));
   }
@@ -131,9 +126,9 @@ export class MusicPart {
       const e = m.getAttribute('data-ent');
       if (!e || e === P) return;
       const st = stateObj(h, P)?.state;
-      if (st === 'playing' || st === 'paused') {
-        if (!(await this.card.call('music_assistant', 'transfer_queue', { entity_id: e, source_player: P, auto_play: st === 'playing' }))) return;
-        this.card.toast(`Moving the music to ${speakerName(h, e)}`);
+      if (this.module && P && (st === 'playing' || st === 'paused')) {
+        if (!(await this.card.call(...this.module.move(P, e, st === 'playing')))) return;
+        this.card.toast(`Moving the music to ${speakerName(this.card.home, h, e)}`);
       }
       this.pending = { id: e, until: Date.now() + 15000 };
       this.picked = e;

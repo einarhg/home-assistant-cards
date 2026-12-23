@@ -1,13 +1,14 @@
-// The side panel on Home (below the map in portrait): music, weather, the vacuum button, and Goodnight, All off
-// and Downstairs. Each card redraws only when its HTML changes. Also what switches a room's or every light.
+// The side panel on Home (below the map in portrait): music, weather, the vacuum and the home's buttons. Each card redraws
+// only when its HTML changes. Also what switches a room's lamps.
 
-import { activePlex, plexHtml } from '../../features/films/plex.ts';
-import { stateOf } from '../../core/ha.ts';
-import { powerDomain, roomLights } from '../../devices/light/lights.ts';
-import { readPlayer } from '../../features/music/model.ts';
-import { playerHtml, tickPlayers } from '../../features/music/music.ts';
-import { actionsHtml, vacuumCardHtml, weatherCardHtml } from './rail.ts';
+import { roomLights } from '../../devices/light/lamps.ts';
+import { filmOn, filmSetup } from '../../devices/player/film.ts';
+import { filmHtml } from '../../features/films/player.ts';
+import { playerHtml, readPlayer, tickPlayers } from '../../features/music/music.ts';
+import { mainPlayer } from '../../home/home.ts';
+import type { MapRoom } from '../../home/home.ts';
 import type { HomeMap } from './card.ts';
+import { actionsHtml, vacuumsHtml, weatherCardHtml } from './rail.ts';
 
 export class SidePart {
   card: HomeMap;
@@ -19,9 +20,9 @@ export class SidePart {
     this.progressTimer = null; // moves the music progress every second
   }
 
-  get plex() {
-    const { hass, config: c } = this.card;
-    return activePlex(hass, c.movie?.plex, c.movie?.tv ?? c.tv?.[0]);
+  /** The player of the film that is on, or undefined. */
+  get film() {
+    return filmOn(this.card.hass, filmSetup(this.card.home));
   }
 
   tick() {
@@ -34,8 +35,7 @@ export class SidePart {
     const sr = card.shadowRoot;
     const rail = sr.getElementById('rail');
     if (!rail) return;
-    const h = card.hass;
-    const c = card.config;
+    const { hass: h, home } = card;
     const put = (id: string, html: string) => {
       let el = sr.getElementById(id);
       if (!el) {
@@ -49,13 +49,15 @@ export class SidePart {
         el.innerHTML = html;
       }
     };
-    const plex = this.plex;
-    if (plex) put('rc-mu', plexHtml(h, plex, { idle: readPlayer(h, card.music.player()).idle }));
-    else if (c.player) put('rc-mu', playerHtml(h, card.music.player(), { volume: false }));
+    const { film } = this;
+    const player = card.music.player();
+    if (film) put('rc-mu', filmHtml(h, filmSetup(home), film, { idle: readPlayer(h, player).idle }));
+    else if (mainPlayer(home)) put('rc-mu', playerHtml(h, player, { volume: false }));
     else sr.getElementById('rc-mu')?.remove();
-    if (c.weather) put('rc-wx', weatherCardHtml(h, c, card.forecast(), card.dailyForecast()));
-    if (c.vacuum) put('rc-vac', vacuumCardHtml(h, c, card.vacuumControl.busy));
-    const actions = actionsHtml(h, c);
+    if (home.weather) put('rc-wx', weatherCardHtml(h, home, card.forecast(), card.dailyForecast()));
+    const vacuums = vacuumsHtml(h, home, (vacuum) => card.vacuumControl.busy(vacuum));
+    if (vacuums) put('rc-vac', vacuums);
+    const actions = actionsHtml(h, home, card.confirm.armed);
     if (actions) put('rc-act', actions);
     this.tick();
     if (!this.progressTimer)
@@ -69,43 +71,26 @@ export class SidePart {
       }, 1000);
   }
 
-  /** Every light on the map off. */
-  allOff() {
-    const card = this.card;
-    const ids: string[] = [];
-    card.model.fixtures().forEach((x) =>
-      x.f.ids.forEach((id) => {
-        if (stateOf(card.hass, id) === 'on') ids.push(id);
-      }),
-    );
-    if (ids.length) card.report(card.call(powerDomain(ids), 'turn_off', { entity_id: ids }), 'All lights off');
-    else card.toast('Already dark');
-  }
-
-  /** The switch in a room's sheet: anything on turns the room off, else every fixture on. */
-  toggleRoom(ri: number) {
-    const card = this.card;
-    const r = card.config.rooms[ri];
-    if (!r) return;
-    const { ids, anyOn } = this.roomLights(ri);
-    if (!ids.length) return;
-    card.report(card.call('homeassistant', anyOn ? 'turn_off' : 'turn_on', { entity_id: ids }), `${r.name} lights ${anyOn ? 'off' : 'on'}`);
-  }
-
   roomLights(ri: number) {
-    return roomLights(this.card.hass, this.card.config.rooms[ri]);
+    return roomLights(this.card.hass, this.card.floor.rooms[ri]?.lamps);
   }
 
-  /** "All off" in a room's Lights section: every fixture in the room. */
+  /** The switch in a room's sheet: anything on turns the room off, else every lamp on. */
+  toggleRoom(room: MapRoom) {
+    const { ids, anyOn } = roomLights(this.card.hass, room.lamps);
+    if (ids.length) this.switchRoom(room, ids, !anyOn);
+  }
+
+  /** Every lamp in the room off. */
   roomOff(ri: number) {
-    const card = this.card;
-    const r = card.config.rooms[ri];
-    if (!r) return;
-    const ids: string[] = [];
-    (r.fixtures || []).forEach((f) => {
-      if (!card.model.fixtureState(f).na) card.model.lightTarget(f).forEach((i) => ids.push(i));
-    });
-    if (!ids.length) return;
-    card.report(card.call('homeassistant', 'turn_off', { entity_id: ids }), `${r.name} lights off`);
+    const { card } = this;
+    const room = card.floor.rooms[ri];
+    const ids = (room?.lamps ?? []).filter((lamp) => !card.model.lampState(lamp).na).flatMap((lamp) => card.model.lampTarget(lamp));
+    if (room && ids.length) this.switchRoom(room, ids, false);
+  }
+
+  private switchRoom(room: MapRoom, ids: string[], on: boolean) {
+    const { card } = this;
+    void card.report(card.call('homeassistant', on ? 'turn_on' : 'turn_off', { entity_id: ids }), `${room.name} lights ${on ? 'on' : 'off'}`);
   }
 }

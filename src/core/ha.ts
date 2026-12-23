@@ -26,21 +26,28 @@ export interface HassRegistry {
     area_id?: string | null;
     name?: string | null;
     name_by_user?: string | null;
+    manufacturer?: string | null;
     model?: string | null;
   } | undefined>>;
-  areas?: Readonly<Record<string, { name: string } | undefined>>;
+  areas?: Readonly<Record<string, {
+    name: string;
+    icon?: string | null;
+    temperature_entity_id?: string | null;
+    humidity_entity_id?: string | null;
+  } | undefined>>;
+}
+
+/** What the cards use of Home Assistant's own connection. */
+export interface HassConnection {
+  subscribeMessage?(listener: (message: unknown) => void, query: { type: string } & Record<string, unknown>):
+    PromiseLike<(() => void) | undefined> | (() => void) | undefined;
+  subscribeEvents?(listener: (event: unknown) => void, type: string): PromiseLike<unknown>;
 }
 
 export type ServiceData = Record<string, unknown>;
 
-export interface ServiceTarget {
-  entity_id?: string | string[];
-  device_id?: string | string[];
-  area_id?: string | string[];
-}
-
 export interface HassServices {
-  callService(domain: string, service: string, data: ServiceData, target?: ServiceTarget): unknown;
+  callService(domain: string, service: string, data: ServiceData): unknown;
 }
 
 /** The full state object of an entity, or undefined. */
@@ -85,6 +92,10 @@ export function areaName(hass: HassRegistry | null | undefined, id: string) {
  */
 export const canLock = (state: string) => state === 'unlocked';
 
+/** The fields of an answer from Home Assistant, or none when it is something else. */
+export const fields = (value: unknown): Record<string, unknown> =>
+  (typeof value === 'object' && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : {});
+
 export const isMissing = (v: unknown) => v == null || v === '' || v === 'unavailable' || v === 'unknown';
 
 /** A state as words ("go_charging" becomes "Go charging"), or "–" when there is no reading. */
@@ -105,5 +116,5 @@ export const navigate = (path: string) => {
  * error at the bottom of the screen, so this only stops the failure from also showing up in the
  * console as an uncaught error. Resolves true only when HA accepts the call.
  */
-export const callService = (hass: HassServices | null | undefined, domain: string, service: string, data?: ServiceData | null, target?: ServiceTarget) =>
-  hass ? Promise.resolve().then(() => hass.callService(domain, service, data || {}, target)).then(() => true, () => false) : Promise.resolve(false);
+export const callService = (hass: HassServices | null | undefined, domain: string, service: string, data?: ServiceData | null) =>
+  hass ? Promise.resolve().then(() => hass.callService(domain, service, data || {})).then(() => true, () => false) : Promise.resolve(false);

@@ -4,7 +4,7 @@ import {
 } from '../../ui/styles.ts';
 import { laundryCss, laundryGrid, laundryLayout } from '../../features/laundry/styles.ts';
 import { playerCss } from '../../features/music/music.ts';
-import { roamKeyframes, robotMotionCss } from '../../devices/vacuum/vacuum.ts';
+import { roamKeyframes, robotMotionCss } from '../../devices/vacuum/drawing.ts';
 
 // The shared house style, then the overview's own parts. Layout: header, then two columns (climate,
 // rooms, laundry + security, history | actions, vacuum, music, weather, health). Narrow and portrait
@@ -130,6 +130,8 @@ export const styles =
     #s-actions .abtn ha-icon{color:var(--ac);--mdc-icon-size:24px}
     #s-actions .abtn:hover{filter:brightness(1.24)}
     #s-actions .abtn.run{border-color:var(--ac)}
+    #s-laundry hr{border:0;border-top:1px solid #ffffff1c;margin:18px 0}
+    .vac+.vac,.lockb+.lockb{margin-top:12px}
     .wrap .ttl{font-size:clamp(16px,1.7vw,21px);font-weight:550;letter-spacing:-.02em}
     .wrap .rt{border-radius:16px}
     .wrap .rm,.wrap .dc small{font-size:13px}

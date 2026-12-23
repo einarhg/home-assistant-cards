@@ -8,6 +8,5 @@
     "moduleSuffixes": [".browser", ""],
     "types": []
   },
-  "include": ["src/**/*.ts", "test/harness.ts"],
-  "exclude": ["src/home/profile.ts"]
+  "include": ["src/**/*.ts", "config/*/modules/*.ts", "test/harness.ts"]
 }
