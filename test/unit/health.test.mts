@@ -28,9 +28,9 @@ test('health groups mirrored light controls and separates partial devices from o
 test('history extends current outages but never crosses a recovery', () => {
   const h = { states:{'light.test':{state:'unavailable', last_changed:recent}} };
   const start = now - week;
-  const history = {start,end:now,r:{'light.test':[{s:'unavailable',lu:start/1000}]}};
+  const history = {start,end:now,r:{'light.test':[{state:'unavailable',at:start}]}};
   assert.equal(age(findings(h, home, history)[0]!.issues[0]!.since,now),'7d+');
-  history.r['light.test'].push({s:'off',lu:(now-300000)/1000});
+  history.r['light.test'].push({state:'off',at:now-300000});
   assert.equal(findings(h, home, history)[0]?.category,'review');
 });
 

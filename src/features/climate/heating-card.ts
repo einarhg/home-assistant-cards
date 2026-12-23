@@ -26,13 +26,11 @@ type Hass = HassStates & HassServices & HassWebSocket;
 // and leave a gap when the recorder has no usable readings for an hour.
 export function hourly(history: HistoryResult, id: string) {
   const bins = Array.from({ length: 24 }, () => ({ total: 0, duration: 0 }));
-  const samples = (history.r[id] ?? []).map(p => ({
-    t: p.lu != null ? p.lu * 1000 : Date.parse(p.last_updated ?? p.last_changed ?? ''),
-    v: parseFloat(p.s ?? p.state ?? ''),
-  })).filter(p => Number.isFinite(p.t));
-  samples.forEach(({ t, v }, i) => {
+  const samples = history.r[id] ?? [];
+  samples.forEach(({ at: t, state }, i) => {
+    const v = parseFloat(state);
     if (!Number.isFinite(v)) return;
-    const end = Math.min(history.end, samples[i + 1]?.t ?? history.end);
+    const end = Math.min(history.end, samples[i + 1]?.at ?? history.end);
     for (let j = Math.max(0, Math.floor((t - history.start) / hour)); j < bins.length; j++) {
       const start = history.start + j * hour;
       if (start >= end) break;

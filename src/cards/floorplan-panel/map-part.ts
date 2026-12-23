@@ -103,9 +103,9 @@ export class MapPart {
     this.showerHistory = true;
     this.history.load(hass, [id], WINDOW, ({ r, err }) => {
       if (err) this.showerHistory = false;
-      const rows = r[id] || [];
-      for (const o of rows) this.shower.add(Math.floor(1000 * Number(o.lu ?? o.lc)), parseFloat(o.s ?? ''));
-      if (rows.length) this.refresh();
+      const samples = r[id] ?? [];
+      for (const { at, state } of samples) this.shower.add(at, parseFloat(state));
+      if (samples.length) this.refresh();
     });
   }
 

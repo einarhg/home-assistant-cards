@@ -118,11 +118,9 @@ export class RobotPart {
           return;
         }
         const points = new Map<number, Point | null>();
-        for (const row of r[id] || []) {
-          const place = track.read({ state: row.s ?? row.state ?? '' });
-          const time = row.lu != null || typeof row.lc === 'number'
-            ? Math.round(1000 * Number(row.lu ?? row.lc)) : Date.parse(row.last_updated || row.last_changed || '');
-          if (place && Number.isFinite(time)) points.set(time, atDock(place, this.dock, map.dock_radius) ? null : toPlan(map.matrix, floor, place));
+        for (const { at, state } of r[id] ?? []) {
+          const place = track.read({ state });
+          if (place) points.set(at, atDock(place, this.dock, map.dock_radius) ? null : toPlan(map.matrix, floor, place));
         }
         for (const [time, point] of this.track) points.set(time, point);
         this.track = [...points].filter(([time]) => time >= now - duration).sort(([a], [b]) => a - b);

@@ -57,10 +57,8 @@ function offlineSince(id: string, s: HassState, history?: HistoryResult) {
   const rows = history?.r[id];
   if (!rows || !history || at > history.end) return at;
   for (let i = rows.length - 1; i >= 0; i--) {
-    const row = rows[i]!;
-    if ((row.s ?? row.state) !== 'unavailable') break;
-    const t = row.lu != null ? row.lu * 1000 : Date.parse(row.last_updated ?? row.last_changed ?? '');
-    if (Number.isFinite(t)) at = Math.min(at, t);
+    if (rows[i]!.state !== 'unavailable') break;
+    at = Math.min(at, rows[i]!.at);
   }
   return at;
 }

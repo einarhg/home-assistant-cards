@@ -107,14 +107,23 @@ test('only the latest history request can publish, including after disposal', as
   const load = (p: Promise<unknown>) => request.load({ callWS: () => p }, ['sensor.test'], 60000, ({ r }) => results.push(r));
   const old = Promise.withResolvers();
   const pending = load(old.promise);
-  const current = { 'sensor.test': [{ s: '21', lu: 2 }] };
-  await load(Promise.resolve(current));
+  await load(Promise.resolve({ 'sensor.test': [{ s: '21', lu: 2 }] }));
   old.resolve({ 'sensor.test': [{ s: '20', lu: 1 }] });
   await pending;
   const late = load(Promise.reject(new Error('offline')));
   request.cancel();
   await late;
-  assert.deepEqual(results, [current]);
+  assert.deepEqual(results, [{ 'sensor.test': [{ at: 2000, state: '21' }] }]);
+});
+
+test('a reading has one time, however Home Assistant writes it, and what is none is left out', async () => {
+  const live = '2026-12-17T04:15:00.123789+00:00';
+  const seconds = Date.parse('2026-12-17T04:15:00Z') / 1000;
+  let read: HistoryResult['r'] = {};
+  const answer = { a: [{ s: '1', lu: seconds + 0.123789 }, { s: '2', lc: seconds + 1.007 }, { state: '3', last_updated: live }, { s: '4' }, { lu: seconds }, null], b: 'nothing' };
+  await new HistoryRequest().load({ callWS: async () => answer }, ['a', 'b'], 1000, ({ r }) => { read = r; });
+  const at = Date.parse(live);
+  assert.deepEqual(read, { a: [{ at, state: '1' }, { at: at - 123 + 1007, state: '2' }, { at, state: '3' }] });
 });
 
 test('a replaced forecast subscription ignores late events and releases late handles', async () => {

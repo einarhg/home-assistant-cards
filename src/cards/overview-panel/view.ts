@@ -222,11 +222,10 @@ export function historySection(hass: States, { chart, ...when }: Pick<Home, 'cha
   // Points [time, °C] per sensor; the line goes on to now at the last reading.
   const series = chart.map((h) => {
     const pts: [number, number][] = [];
-    ((hist.r && hist.r[h.entity]) || []).forEach((s) => {
-      const v = parseFloat(String(s.s ?? s.state));
-      const t = s.lu != null ? 1e3 * s.lu : Date.parse(s.last_updated || s.last_changed || '');
-      if (Number.isFinite(v) && Number.isFinite(t)) pts.push([Math.max(t, hist.start), v]);
-    });
+    for (const { at, state } of hist.r[h.entity] ?? []) {
+      const v = parseFloat(state);
+      if (Number.isFinite(v)) pts.push([Math.max(at, hist.start), v]);
+    }
     if (freshNumber(hass, h.entity) != null && pts.length) pts.push([hist.end, pts[pts.length - 1]![1]]);
     return { h, pts };
   });

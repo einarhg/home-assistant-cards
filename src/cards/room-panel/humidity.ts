@@ -5,13 +5,7 @@ import { clamp } from '../../core/num.ts';
 
 /** A half hour with no reading keeps the last value. */
 export function dayOfHumidity({ r, start, end }: HistoryResult, id: string) {
-  const points: [number, number][] = [];
-  (r[id] ?? []).forEach((o) => {
-    const v = parseFloat(String(o.s ?? o.state));
-    let t = o.lu != null ? 1e3 * o.lu : Date.parse(String(o.last_updated || o.last_changed || o.lc || ''));
-    if (o.lc != null && typeof o.lc === 'number') t = 1e3 * o.lc;
-    if (Number.isFinite(v) && Number.isFinite(t)) points.push([t, v]);
-  });
+  const points = (r[id] ?? []).map(({ at, state }) => [at, parseFloat(state)] as const).filter(([, v]) => Number.isFinite(v));
   const sums = new Array<number>(48).fill(0);
   const counts = new Array<number>(48).fill(0);
   points.forEach(([t, v]) => {
