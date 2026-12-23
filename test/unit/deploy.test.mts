@@ -57,7 +57,9 @@ test('only the main branch as it is on GitHub may be deployed', t => {
     rmSync(dir, { recursive: true, force: true });
   });
   const git = (...args: string[]) => execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', ...args], { stdio: 'pipe' });
-  const commit = () => git('commit', '--quiet', '--allow-empty', '-m', 'change');
+  let changes = 0;
+  // Each says something else: the same change made twice in one second would be one and the same commit.
+  const commit = () => git('commit', '--quiet', '--allow-empty', '-m', `change ${++changes}`);
   process.chdir(dir);
   git('init', '--quiet', '--bare', '-b', 'main', 'github');
   git('clone', '--quiet', 'github', 'work');
