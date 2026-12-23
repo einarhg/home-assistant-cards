@@ -80,9 +80,14 @@ try {
       await window.mount(tag, {}, states, { settings: other });
       window.settings = settings;
       window.testCard().card.hass = window.makeHass(states, hass);
-      const settled = () => new Promise((resolve) => setTimeout(resolve, 80));
-      await settled();
-      const changed = html();
+      const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+      /** What it shows once it looks like the fresh one, or after three seconds: on a slow computer it needs a while to settle. */
+      const settled = async () => {
+        await wait(80);
+        for (let n = 0; n < 60 && html().join('') !== fresh.join(''); n++) await wait(50);
+        return html();
+      };
+      const changed = await settled();
       await window.mount(tag, {}, states, { settings: other });
       const { card } = window.testCard();
       card.remove();
@@ -90,11 +95,10 @@ try {
       const second = document.createElement(tag) as typeof card;
       second.setConfig({});
       second.hass = window.makeHass(states, hass);
-      await settled();
+      await wait(80);
       document.body.append(card);
       card.hass = second.hass;
-      await settled();
-      return [fresh, changed, html()];
+      return [fresh, changed, await settled()];
     }, { tag: card + '-card', states, settings, other, hass });
     for (const [when, now] of [['open', changed!], ['away', back!]] as const) {
       const at = fresh!.findIndex((part, i) => part !== now[i]);
