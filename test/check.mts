@@ -21,10 +21,19 @@ function run(...args: string[]) {
     child.on('close', (code) => {
       const name = args.join(' ').replace(/^.*[\\/]tsc /, 'tsc ');
       console.log(`\n--- ${name}, ${((Date.now() - started) / 1000).toFixed(1)} s\n${output.trimEnd()}`);
+      if (code && process.env.GITHUB_ACTIONS) console.log(annotations(name, output));
       if (code) reject(new Error(`${name} failed`));
       else resolve();
     });
   });
+}
+
+/** On GitHub, what failed shows beside the commit, also to those who aren't signed in and can't read the log. */
+function annotations(name: string, output: string) {
+  const lines = output.split('\n');
+  const failed = lines.flatMap((line, i) => (/^\s*FAIL |^✖ (?!failing)|error TS\d|^\w*Error/.test(line) ? [lines.slice(i, i + 5).join('\n')] : []));
+  return (failed.length ? failed : [output.slice(-600)]).slice(0, 8)
+    .map((text) => `::error title=${name}::${text.trim().slice(0, 900).replace(/%/g, '%25').replace(/\r?\n/g, '%0A')}`).join('\n');
 }
 
 const flags = process.argv.slice(2);
