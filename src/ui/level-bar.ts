@@ -166,6 +166,8 @@ export function dragLevel(bar: LevelBar, ev: LevelPointer, { lo = 0, hi = 100, s
   };
   const end = (e: Event) => {
     if (!isLevelPointer(e) || e.pointerId !== id) return;
+    // A finger belongs to the part of the bar that it touched, until the bar takes it over. That is no end.
+    if (e.type === 'lostpointercapture' && e.target !== e.currentTarget) return;
     bar.removeEventListener('pointermove', move);
     bar.removeEventListener('pointerup', end);
     bar.removeEventListener('pointercancel', end);

@@ -46,6 +46,27 @@ export function fitsPanel(scenario: string): Behavior {
   };
 }
 
+type Place = readonly [x: number, y: number];
+/**
+ * Drags a finger over an element, from one place in it to another (parts of its size). These are the touches of a phone: a mouse,
+ * or an event made in the page, doesn't show that a finger belongs to what it touched first.
+ */
+export async function swipe(page: Page, selector: string, from: Place, to: Place) {
+  const box = (await page.locator(selector).first().boundingBox())!;
+  const at = ([x, y]: Place) => ({ x: box.x + box.width * x, y: box.y + box.height * y });
+  const [start, end] = [at(from), at(to)];
+  const client = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', part?: number) => client.send('Input.dispatchTouchEvent', {
+    type, touchPoints: part == null ? [] : [{ x: start.x + (end.x - start.x) * part, y: start.y + (end.y - start.y) * part }],
+  });
+  await client.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  await touch('touchStart', 0);
+  for (let i = 1; i <= 10; i++) await touch('touchMove', i / 10);
+  await touch('touchEnd');
+  await client.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+  await client.detach();
+}
+
 export const SMOKE = 'binary_sensor.demo_smoke_detector_smoke';
 
 /** Changes one entity's state. */

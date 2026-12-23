@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { swipe } from './common.mts';
 import type { Behavior } from './common.mts';
 
 export const lightsPanel: Behavior[] = [
@@ -51,6 +52,16 @@ export const lightsPanel: Behavior[] = [
       await bar.locator('[data-a=switch]').click();
       const [off] = await calls();
       assert.match(off!, /turn_off.*smart_plug_1/);
+    },
+  },
+  {
+    name: 'a finger dims a room in the list like a mouse does, and opens nothing', scenario: 'now',
+    async check(page) {
+      await swipe(page, '.rows [data-i="0"].lvb', [.45, .3], [.7, .3]);
+      const [dim, ...rest] = await page.evaluate(() => window.calls);
+      assert.match(dim ?? 'nothing sent', /light\.turn_on .*"brightness_pct":(?:69|70|71)/);
+      assert.deepEqual(rest, []);
+      assert.equal(await page.locator('#s-room .rt b').textContent(), 'Living room', 'a drag opens no room');
     },
   },
   {
