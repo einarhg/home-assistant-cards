@@ -92,6 +92,26 @@ test('lamp light stops at walls: the bathroom light only spills into the hallway
   assert.deepEqual([...lit].sort(), ['bathroom', 'hallway']);
 });
 
+test('a strip lights the floor along all of it, and no wall lets it through', () => {
+  const desk = room('office').lamps.find(({ strip }) => strip)!;
+  const paint = (key: string, strip: typeof desk.strip) =>
+    paintLight(g, [{ cells: lampReach(g, key, { x: desk.x, y: desk.y, r: desk.glow, strip }), r: desk.glow, op: 1, rgb: [255, 200, 100] }], null, new Uint8ClampedArray(g.w * g.h * 4));
+  const px = paint('test:strip', desk.strip);
+  const beside = (y: number) => px[cellAt(desk.strip![0]![0] - 40, y) * 4 + 3]!;
+  const [from, to] = [desk.strip![0]![1], desk.strip![1]![1]];
+  const middle = beside((from + to) / 2);
+  assert.ok(middle > 80, `alpha ${middle}`);
+  for (const y of [from, to]) assert.ok(Math.abs(beside(y) - middle) < 5, `${beside(y)} at ${y}, ${middle} in the middle`);
+  assert.ok(beside(to + 80) < middle / 2, 'past its end it fades');
+  const lit = new Set<string>();
+  for (let k = 0; k < g.w * g.h; k++) if (px[k * 4 + 3]! > 0 && g.room[k]! >= 0) lit.add(rooms[g.room[k]!]!.id);
+  assert.ok(lit.has('office') && !lit.has('bedroom'), 'the bedroom is behind the wall it is on');
+  // Round a corner, and as short as can be.
+  const bent = paint('test:bent', [[640, 700], [640, 760], [880, 760]]);
+  for (const [x, y] of [[656, 700], [656, 744], [880, 744]] as const) assert.ok(bent[cellAt(x, y) * 4 + 3]! > 150, `dark at ${x}, ${y}`);
+  assert.ok(paint('test:dot', [[760, 600], [760, 600]])[cellAt(760, 600) * 4 + 3]! > 150);
+});
+
 // The sky: what drawSun reads from sun.sun, the weather and HA's location (Reykjavik).
 const HERE = { lat: 64.1, lon: -21.9 };
 const FULL_MOON_UP = Date.UTC(2026, 11, 24, 2); // the moon 53° up in the south, full

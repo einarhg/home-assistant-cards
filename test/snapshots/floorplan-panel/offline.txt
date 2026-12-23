@@ -139,6 +139,8 @@
 <g id="rd6">
 <ellipse clip-path="url(#cl-bedroom)" class="radglow" cx="972.5" cy="771" rx="75.5" ry="28" fill="url(#rgl)"></ellipse>
 <path class="rad" d="M925 771L1020 771"></path></g>
+<path class="bulbh strip" id="sh5-2" d="M888 562V678"></path>
+<path class="bulbs strip" id="st5-2" d="M888 562V678"></path>
 <path class="bulbh" id="sh8-0" d="M330 815H1210V890H330"></path>
 <path class="bulbs" id="st8-0" d="M330 815H1210V890H330"></path>
 <path class="bulbh" id="sh8-1" d="M330 815H1210V890H330" style="display: none;"></path>
@@ -367,7 +369,7 @@
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
 <div class="fx na" id="fx5-1" data-fx="5-1" style="left: 65.781%; top: 46.042%; --lc: 255,200,97;" title="Monitor">
 <ha-icon icon="mdi:monitor-shimmer"></ha-icon></div>
-<div class="fx na" id="fx5-2" data-fx="5-2" style="left: 52.969%; top: 55.208%; --lc: 255,200,97;" title="Desk strip">
+<div class="fx na" id="fx5-2" data-fx="5-2" style="left: 65.781%; top: 64.375%; --lc: 255,200,97;" title="Desk strip">
 <ha-icon icon="mdi:led-strip-variant"></ha-icon></div>
 <div class="fx na" id="fx5-3" data-fx="5-3" style="left: 65.781%; top: 55.208%; --lc: 255,200,97;" title="Lamp">
 <ha-icon icon="mdi:desk-lamp"></ha-icon></div>
@@ -454,22 +456,22 @@
 
 ## Buttons
 [0] data-alert= "7"
-  tap 1: html a3e96968
+  tap 1: html 573d2236
 [1] data-room=0 "Kitchen–°"
-  tap 1: button class "rchip sel"; html f29aaa3a
+  tap 1: button class "rchip sel"; html e35eeca8
 [2] data-room=1 "Living room–°"
-  tap 1: button class "rchip sel"; html 04cccee6
+  tap 1: button class "rchip sel"; html 9bf59540
 [3] data-room=4 "Bathroom–°"
-  tap 1: button class "rchip sel"; html 7957e4ff
+  tap 1: button class "rchip sel"; html bbe53339
 [4] data-room=5 "Office–°"
-  tap 1: button class "rchip sel"; html 00a7a9d1
+  tap 1: button class "rchip sel"; html a0ec47d7
 [5] data-room=6 "Bedroom–°"
-  tap 1: button class "rchip sel"; html 5b8d4d9b
+  tap 1: button class "rchip sel"; html 63070c45
 [6] data-room=7 "LaundryWasher offline"
-  tap 1: html cea3dda2
+  tap 1: html 5c3b78ac
 [7] data-room=8 "Balcony–°"
-  tap 1: button class "rchip sel"; html f564ef6c
+  tap 1: button class "rchip sel"; html 0c7d72ce
 [8] data-more=weather.demo_forecast_home "–Unavailable"
-  tap 1: more-info weather.demo_forecast_home; html 9819d0f9
+  tap 1: more-info weather.demo_forecast_home; html ea94fac7
 [9] data-robot=robot data-vac=all "Vacuum everywhereUnavailable"
-  tap 1: button text "Tap againUnavailable"; button class "pb rc-vb warn"; html 09d09319
+  tap 1: button text "Tap againUnavailable"; button class "pb rc-vb warn"; html e46357af

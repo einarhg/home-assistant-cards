@@ -139,6 +139,8 @@
 <g id="rd6">
 <ellipse clip-path="url(#cl-bedroom)" class="radglow" cx="972.5" cy="771" rx="75.5" ry="28" fill="url(#rgl)"></ellipse>
 <path class="rad" d="M925 771L1020 771"></path></g>
+<path class="bulbh strip" id="sh5-2" d="M888 562V678"></path>
+<path class="bulbs strip" id="st5-2" d="M888 562V678"></path>
 <path class="bulbh" id="sh8-0" d="M330 815H1210V890H330"></path>
 <path class="bulbs" id="st8-0" d="M330 815H1210V890H330"></path>
 <path class="bulbh" id="sh8-1" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.25);"></path>
@@ -367,7 +369,7 @@
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
 <div class="fx" id="fx5-1" data-fx="5-1" style="left: 65.781%; top: 46.042%; --lc: 255,200,97;" title="Monitor">
 <ha-icon icon="mdi:monitor-shimmer"></ha-icon></div>
-<div class="fx na" id="fx5-2" data-fx="5-2" style="left: 52.969%; top: 55.208%; --lc: 255,200,97;" title="Desk strip">
+<div class="fx na" id="fx5-2" data-fx="5-2" style="left: 65.781%; top: 64.375%; --lc: 255,200,97;" title="Desk strip">
 <ha-icon icon="mdi:led-strip-variant"></ha-icon></div>
 <div class="fx" id="fx5-3" data-fx="5-3" style="left: 65.781%; top: 55.208%; --lc: 255,200,97;" title="Lamp">
 <ha-icon icon="mdi:desk-lamp"></ha-icon></div>
@@ -507,16 +509,16 @@
 
 ## Buttons
 [0] data-alert= "2"
-  tap 1: html 84cd00be
+  tap 1: html 2b65431a
 [1] data-room=7 "LaundryEmpty washer"
-  tap 1: html 8706a592
+  tap 1: html ac939736
 [2] data-room=8 "Balcony-2.3° · 43%"
-  tap 1: button class "rchip sel"; html dd3443a1
+  tap 1: button class "rchip sel"; html fb0ac685
 [3] data-dock=robot data-kind=vacuum "Going home"
-  tap 1: html 8706a592
+  tap 1: html ac939736
 [4] data-pl=info "Paused · LoungePlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html f21f3189
+  tap 1: more-info media_player.demo_lounge_audio; html 1ee76295
 [5] data-more=weather.demo_forecast_home "-2°Clear nightWind 1 m/s N · 77% humidity"
-  tap 1: more-info weather.demo_forecast_home; html f21f3189
+  tap 1: more-info weather.demo_forecast_home; html 1ee76295
 [6] data-robot=robot data-vac=all "Vacuum everywhereGoing home · 31%"
-  tap 1: button text "Tap againGoing home · 31%"; button class "pb rc-vb warn"; html fac2072b
+  tap 1: button text "Tap againGoing home · 31%"; button class "pb rc-vb warn"; html 1a070d87

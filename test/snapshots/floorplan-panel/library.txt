@@ -139,6 +139,8 @@
 <g id="rd6">
 <ellipse clip-path="url(#cl-bedroom)" class="radglow" cx="972.5" cy="771" rx="75.5" ry="28" fill="url(#rgl)"></ellipse>
 <path class="rad" d="M925 771L1020 771"></path></g>
+<path class="bulbh strip" id="sh5-2" d="M888 562V678"></path>
+<path class="bulbs strip" id="st5-2" d="M888 562V678"></path>
 <path class="bulbh" id="sh8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.1);"></path>
 <path class="bulbs on" id="st8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.55);"></path>
 <path class="bulbh" id="sh8-1" d="M330 815H1210V890H330" style="display: none;"></path>
@@ -369,7 +371,7 @@
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
 <div class="fx" id="fx5-1" data-fx="5-1" style="left: 65.781%; top: 46.042%; --lc: 255,200,97;" title="Monitor">
 <ha-icon icon="mdi:monitor-shimmer"></ha-icon></div>
-<div class="fx na" id="fx5-2" data-fx="5-2" style="left: 52.969%; top: 55.208%; --lc: 255,200,97;" title="Desk strip">
+<div class="fx na" id="fx5-2" data-fx="5-2" style="left: 65.781%; top: 64.375%; --lc: 255,200,97;" title="Desk strip">
 <ha-icon icon="mdi:led-strip-variant"></ha-icon></div>
 <div class="fx" id="fx5-3" data-fx="5-3" style="left: 65.781%; top: 55.208%; --lc: 255,200,97;" title="Lamp">
 <ha-icon icon="mdi:desk-lamp"></ha-icon></div>
@@ -562,12 +564,12 @@
 
 ## Buttons
 [0] data-pl=info "Play That Funky MusicWild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html f6d4879f
+  tap 1: more-info media_player.demo_lounge_audio; html e493f589
 [1] data-pl=rep ""
-  tap 1: call media_player.repeat_set {"entity_id":"media_player.demo_lounge_audio","repeat":"all"}; html f6d4879f
+  tap 1: call media_player.repeat_set {"entity_id":"media_player.demo_lounge_audio","repeat":"all"}; html e493f589
 [2] data-ent=media_player.demo_lounge_audio data-mu=spk "Lounge"
-  tap 1: html f6d4879f
+  tap 1: html e493f589
 [3] data-ent=media_player.demo_speaker_2 data-mu=spk "Study"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_speaker_2","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to Study"; button class "pend"; html 4ac2cb5f
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_speaker_2","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to Study"; button class "pend"; html 6d84cd15
 [4] data-ent=media_player.demo_second_tv data-mu=spk "TV"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_second_tv","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to TV"; button class "pend"; html 4824b1a8
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_second_tv","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to TV"; button class "pend"; html fbf29cea

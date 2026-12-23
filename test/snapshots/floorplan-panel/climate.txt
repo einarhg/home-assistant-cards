@@ -139,6 +139,8 @@
 <g id="rd6" class="heat">
 <ellipse clip-path="url(#cl-bedroom)" class="radglow" cx="972.5" cy="771" rx="75.5" ry="28" fill="url(#rgl)"></ellipse>
 <path class="rad" d="M925 771L1020 771"></path></g>
+<path class="bulbh strip" id="sh5-2" d="M888 562V678"></path>
+<path class="bulbs strip" id="st5-2" d="M888 562V678"></path>
 <path class="bulbh" id="sh8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.1);"></path>
 <path class="bulbs on" id="st8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.55);"></path>
 <path class="bulbh" id="sh8-1" d="M330 815H1210V890H330" style="display: none;"></path>
@@ -367,7 +369,7 @@
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
 <div class="fx on" id="fx5-1" data-fx="5-1" style="left: 65.781%; top: 46.042%; --lc: 80,120,255;" title="Monitor · 100%">
 <ha-icon icon="mdi:monitor-shimmer"></ha-icon></div>
-<div class="fx na" id="fx5-2" data-fx="5-2" style="left: 52.969%; top: 55.208%; --lc: 255,200,97;" title="Desk strip">
+<div class="fx na" id="fx5-2" data-fx="5-2" style="left: 65.781%; top: 64.375%; --lc: 255,200,97;" title="Desk strip">
 <ha-icon icon="mdi:led-strip-variant"></ha-icon></div>
 <div class="fx" id="fx5-3" data-fx="5-3" style="left: 65.781%; top: 55.208%; --lc: 255,200,97;" title="Lamp">
 <ha-icon icon="mdi:desk-lamp"></ha-icon></div>
@@ -552,16 +554,16 @@
 
 ## Buttons
 [0] data-v=temperature data-climate=metric "Temperature"
-  tap 1: html 5aaf49bc
+  tap 1: html 2e323e50
 [1] data-v=humidity data-climate=metric "Humidity"
-  tap 1: button class "on"; html 446cf890
+  tap 1: button class "on"; html 6d2c5746
 [2] data-climate=details "Bedroom"
-  tap 1: more-info climate.demo_bedroom_thermostat; html 5aaf49bc
+  tap 1: more-info climate.demo_bedroom_thermostat; html 2e323e50
 [3] data-climate=lower ""
-  tap 1: html 447d146c
+  tap 1: html 0c65b590
 [4] data-climate=raise ""
-  tap 1: html 9ba537e2
+  tap 1: html e0806746
 [5] data-v=heat data-climate=mode "Heat"
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_bedroom_thermostat","hvac_mode":"heat"}; html 5aaf49bc
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_bedroom_thermostat","hvac_mode":"heat"}; html 2e323e50
 [6] data-v=off data-climate=mode "Off"
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_bedroom_thermostat","hvac_mode":"off"}; html 5aaf49bc
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_bedroom_thermostat","hvac_mode":"off"}; html 2e323e50

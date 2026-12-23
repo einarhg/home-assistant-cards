@@ -602,8 +602,8 @@ export default {
     },
     {
       name: 'lights',
-      about: 'The Lights tab: only light on the plan, with how bright each room is, and the living room beside it.',
-      states: base,
+      about: 'The Lights tab: only light on the plan, with how bright each room is, and the living room beside it. The light strip on the desk is on.',
+      states: states({ 'light.demo_hue_lightstrip_plus_1': light('Desk lightstrip', 'on', 180, [80, 120, 255]) }),
       hass: hass(NOW),
       prep: [{ click: '.head [data-tab="lights"]' }],
       controls: '[data-fx],.rchip,#lights-all button,#lights-room button',

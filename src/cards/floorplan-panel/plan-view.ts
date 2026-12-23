@@ -2,10 +2,10 @@
 // is drawn by map-part.ts, badges.ts and robot-part.ts.
 
 import { esc } from '../../core/text.ts';
-import { furniture, precipitation, RADIATOR_GLOW, wallsSvg } from '../../features/floorplan/drawing.ts';
+import { furniture, lampPath, precipitation, RADIATOR_GLOW, wallsSvg } from '../../features/floorplan/drawing.ts';
 import { lightGrid } from '../../features/floorplan/light-grid.ts';
 import { devicesOf } from '../../home/home.ts';
-import type { Floor, MapRoom } from '../../home/home.ts';
+import type { Floor, Lamp, MapRoom } from '../../home/home.ts';
 import { points } from '../../home/plan.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { badgesHtml } from './badges.ts';
@@ -42,6 +42,14 @@ function radiatorSvg(room: MapRoom, index: number) {
   ].join('');
 }
 
+/** A string of lights or a light strip, with its halo below it. map-part.ts gives them their light. */
+function lampLineSvg(key: string, lamp: Lamp) {
+  const line = lampPath(lamp);
+  if (!line) return '';
+  const look = lamp.strip ? ' strip' : '';
+  return `<path class="bulbh${look}" id="sh${key}" d="${esc(line)}"/><path class="bulbs${look}" id="st${key}" d="${esc(line)}"/>`;
+}
+
 /** `sensed`: a sensor says whether it is open, so it turns on its hinge. */
 const doorSvg = ({ id, hinge, turn, arc, leaf }: Door, sensed: boolean) => [
   `<g id="dr-${id}"${sensed ? ` class="sensed" style="--hinge:${hinge[0]}px ${hinge[1]}px;--turn:${turn}deg"` : ''}>`,
@@ -53,7 +61,6 @@ function drawingSvg(model: PlanModel) {
   const { view, rooms, layers } = floor;
   const each = <T>(list: readonly T[], draw: (item: T, index: number) => string) => list.map(draw).join('');
   const sensed = new Set(devicesOf(home, 'door').map(({ opening }) => opening));
-  const strings = model.lamps().filter(({ lamp }) => lamp.string);
   const [size, turn] = portrait ? [`${view.h} ${view.w}`, `translate(0 ${view.w}) rotate(-90) `] : [`${view.w} ${view.h}`, ''];
   return [
     `<svg class="map" viewBox="0 0 ${size}" preserveAspectRatio="xMidYMid meet"><defs>${layers.defs ?? ''}${clipPaths(rooms)}</defs>`,
@@ -61,8 +68,7 @@ function drawingSvg(model: PlanModel) {
     each(rooms, ({ outline }, i) => `<polygon class="floor" id="fl-${i}" data-room="${i}" points="${points(outline)}"/>`),
     `<g class="glow" clip-path="url(#cl-floor)">${lightImages(floor)}</g>${layers.tv ?? ''}`,
     `<g pointer-events="none">${furniture(floor)}${layers.tub ?? ''}${layers.shower ?? ''}${RADIATOR_GLOW}${each(rooms, radiatorSvg)}`,
-    each(strings, ({ key, lamp }) =>
-      `<path class="bulbh" id="sh${key}" d="${esc(lamp.string)}"/><path class="bulbs" id="st${key}" d="${esc(lamp.string)}"/>`),
+    each(model.lamps(), ({ key, lamp }) => lampLineSvg(key, lamp)),
     each(model.placed('vacuum'), ({ id }) => `<path class="vtrail" id="vtrail-${id}" d=""/>`), '</g>',
     wallsSvg(floor), `<g pointer-events="none">${each(floor.doors, (door) => doorSvg(door, sensed.has(door.id)))}</g>`,
     each(model.placed('cover').filter(({ line }) => line), ({ id }) => `<path class="curt" id="ct-${id}" data-cover="${id}" d=""/>`),

@@ -139,6 +139,8 @@
 <g id="rd6">
 <ellipse clip-path="url(#cl-bedroom)" class="radglow" cx="972.5" cy="771" rx="75.5" ry="28" fill="url(#rgl)"></ellipse>
 <path class="rad" d="M925 771L1020 771"></path></g>
+<path class="bulbh strip" id="sh5-2" d="M888 562V678"></path>
+<path class="bulbs strip" id="st5-2" d="M888 562V678"></path>
 <path class="bulbh" id="sh8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.1);"></path>
 <path class="bulbs on" id="st8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.55);"></path>
 <path class="bulbh" id="sh8-1" d="M330 815H1210V890H330" style="display: none;"></path>
@@ -369,7 +371,7 @@
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
 <div class="fx" id="fx5-1" data-fx="5-1" style="left: 65.781%; top: 46.042%; --lc: 255,200,97;" title="Monitor">
 <ha-icon icon="mdi:monitor-shimmer"></ha-icon></div>
-<div class="fx na" id="fx5-2" data-fx="5-2" style="left: 52.969%; top: 55.208%; --lc: 255,200,97;" title="Desk strip">
+<div class="fx na" id="fx5-2" data-fx="5-2" style="left: 65.781%; top: 64.375%; --lc: 255,200,97;" title="Desk strip">
 <ha-icon icon="mdi:led-strip-variant"></ha-icon></div>
 <div class="fx" id="fx5-3" data-fx="5-3" style="left: 65.781%; top: 55.208%; --lc: 255,200,97;" title="Lamp">
 <ha-icon icon="mdi:desk-lamp"></ha-icon></div>
@@ -495,8 +497,8 @@
 
 ## Buttons
 [0] data-recent=0 ""
-  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://playlist/2","media_content_type":"music","enqueue":"replace"}; toast "Playing Evening"; html 100cfd4f
+  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://playlist/2","media_content_type":"music","enqueue":"replace"}; toast "Playing Evening"; html 1ab01a7f
 [1] data-recent=1 ""
-  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://album/7","media_content_type":"music","enqueue":"replace"}; toast "Playing Example Band - Example Album"; html 7e3d2beb
+  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://album/7","media_content_type":"music","enqueue":"replace"}; toast "Playing Example Band - Example Album"; html 8f940cbb
 [2] data-recent=2 ""
-  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://playlist/1","media_content_type":"music","enqueue":"replace"}; toast "Playing Morning"; html 3d5c9074
+  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://playlist/1","media_content_type":"music","enqueue":"replace"}; toast "Playing Morning"; html 63e90964

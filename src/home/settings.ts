@@ -128,6 +128,8 @@ const lamp = object({
   at: point,
   glow: maybe(about('How far it shines, in plan units. 0 draws no light on the floor', number)),
   string: maybe(about('Draws a string of lights along this SVG path', text)),
+  strip: maybe(about('A light strip, by the corners it runs through. It is drawn as a line, and `glow` is how far all of it shines.'
+    + ' `at` is only its button. New in 1.1.0: older cards take it for a mistake', list(point, 2))),
   hide_offline: maybe(about('Leaves it out while it is unavailable, such as Christmas lights', flag)),
 });
 

@@ -1,5 +1,5 @@
 # floorplan-panel / lights
-# The Lights tab: only light on the plan, with how bright each room is, and the living room beside it.
+# The Lights tab: only light on the plan, with how bright each room is, and the living room beside it. The light strip on the desk is on.
 
 ## HTML
 <style></style>
@@ -15,7 +15,7 @@
 <div class="h2" id="date">Thursday 17 December</div></div>
 <div class="hsep"></div>
 <div class="sum">
-<div class="s1" id="sum1">Late. 10 lights still on.</div>
+<div class="s1" id="sum1">Late. 11 lights still on.</div>
 <div class="s2" id="sum2" style="animation: 0.7s ease 0s 1 normal none running sfade;">22.1° inside · 6° outside</div></div>
 <nav class="panels" aria-label="Screens">
 <button data-tab="home">
@@ -66,13 +66,13 @@
 <polygon class="floor" id="fl-2" data-room="2" points="330,260 900,260 900,390 330,390"></polygon>
 <polygon class="floor dark" id="fl-3" data-room="3" points="290,40 550,40 550,260 290,260"></polygon>
 <polygon class="floor dark" id="fl-4" data-room="4" points="550,40 810,40 810,260 550,260"></polygon>
-<polygon class="floor dark" id="fl-5" data-room="5" points="620,390 900,390 900,780 620,780"></polygon>
+<polygon class="floor" id="fl-5" data-room="5" points="620,390 900,390 900,780 620,780"></polygon>
 <polygon class="floor dark" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
 <polygon class="floor" id="fl-7" data-room="7" points="40,40 290,40 290,260 40,260"></polygon>
 <polygon class="floor" id="fl-8" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
 <g class="glow" clip-path="url(#cl-floor)">
 <image class="lm" id="lm0" x="0.5" y="0.5" width="1280" height="960" preserveAspectRatio="none" opacity="0"></image>
-<image class="lm" id="lm1" x="0.5" y="0.5" width="1280" height="960" preserveAspectRatio="none" opacity="1" href="data:image/png 188b42ae"></image></g>
+<image class="lm" id="lm1" x="0.5" y="0.5" width="1280" height="960" preserveAspectRatio="none" opacity="1" href="data:image/png 69c8cdea"></image></g>
 <g pointer-events="none">
 <g transform="translate(68 420) rotate(270) scale(2.100 0.520)">
 <rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="2"></rect></g>
@@ -139,6 +139,8 @@
 <g id="rd6">
 <ellipse clip-path="url(#cl-bedroom)" class="radglow" cx="972.5" cy="771" rx="75.5" ry="28" fill="url(#rgl)"></ellipse>
 <path class="rad" d="M925 771L1020 771"></path></g>
+<path class="bulbh strip" id="sh5-2" d="M888 562V678" style="stroke: rgba(80, 120, 255, 0.21);"></path>
+<path class="bulbs strip on" id="st5-2" d="M888 562V678" style="stroke: rgba(80, 120, 255, 0.87);"></path>
 <path class="bulbh" id="sh8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.1);"></path>
 <path class="bulbs on" id="st8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.55);"></path>
 <path class="bulbh" id="sh8-1" d="M330 815H1210V890H330" style="display: none;"></path>
@@ -326,7 +328,7 @@
 <div class="rchip" id="rc5" data-room="5" style="left:59.375%;top:77.292%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Office</div>
-<div class="v" id="rv5" style="color: rgb(147, 164, 196);">Off</div></div>
+<div class="v" id="rv5" style="color: rgb(255, 217, 160);">71%</div></div>
 <div class="rchip" id="rc6" data-room="6" style="left:83.594%;top:77.292%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Bedroom</div>
@@ -367,7 +369,7 @@
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
 <div class="fx" id="fx5-1" data-fx="5-1" style="left: 65.781%; top: 46.042%; --lc: 255,200,97;" title="Monitor">
 <ha-icon icon="mdi:monitor-shimmer"></ha-icon></div>
-<div class="fx na" id="fx5-2" data-fx="5-2" style="left: 52.969%; top: 55.208%; --lc: 255,200,97;" title="Desk strip">
+<div class="fx on" id="fx5-2" data-fx="5-2" style="left: 65.781%; top: 64.375%; --lc: 80,120,255;" title="Desk strip · 71%">
 <ha-icon icon="mdi:led-strip-variant"></ha-icon></div>
 <div class="fx" id="fx5-3" data-fx="5-3" style="left: 65.781%; top: 55.208%; --lc: 255,200,97;" title="Lamp">
 <ha-icon icon="mdi:desk-lamp"></ha-icon></div>
@@ -462,7 +464,7 @@
 <button class="abtn" data-action="script.demo_open_downstairs_door">
 <ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div>
 <div class="lt" id="lights-all">
-<button class="over-btn" data-overlay="lights" aria-expanded="false"><span class="mix" aria-hidden="true"><i style="--h:50%;--c:255,161,40"></i><i style="--h:54%;--c:255,189,86"></i><i style="--h:47%;--c:255,179,68"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:1%;--c:255,200,97"></i></span><span><b>All rooms</b><small>4 of 8 lit</small></span>
+<button class="over-btn" data-overlay="lights" aria-expanded="false"><span class="mix" aria-hidden="true"><i style="--h:50%;--c:255,161,40"></i><i style="--h:54%;--c:255,189,86"></i><i style="--h:47%;--c:255,179,68"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:71%;--c:80,120,255"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:1%;--c:255,200,97"></i></span><span><b>All rooms</b><small>5 of 8 lit</small></span>
 <ha-icon icon="mdi:view-grid-outline"></ha-icon></button>
 <button class="over-btn" data-rooms="alloff">
 <ha-icon icon="mdi:power"></ha-icon><b>All off</b></button></div>
@@ -528,70 +530,70 @@
 
 ## Buttons
 [0] data-room=0 "Kitchen50%"
-  tap 1: button class "rchip sel"; html 23ef9ed1
+  tap 1: button class "rchip sel"; html ab3e55f9
 [1] data-room=1 "Living room54%"
-  tap 1: html dad27297
+  tap 1: html 175a0843
 [2] data-room=2 "Hallway47%"
-  tap 1: button class "rchip sel"; html c4e3f7eb
+  tap 1: button class "rchip sel"; html c10dea53
 [3] data-room=3 "EntryOff"
-  tap 1: button class "rchip sel"; html 8b1937f1
+  tap 1: button class "rchip sel"; html 13b52531
 [4] data-room=4 "BathroomOff"
-  tap 1: button class "rchip sel"; html 401687ab
-[5] data-room=5 "OfficeOff"
-  tap 1: button class "rchip sel"; html c69b8775
+  tap 1: button class "rchip sel"; html f354c273
+[5] data-room=5 "Office71%"
+  tap 1: button class "rchip sel"; html 904b957c
 [6] data-room=6 "BedroomOff"
-  tap 1: button class "rchip sel"; html 8795a91f
+  tap 1: button class "rchip sel"; html 69ee6a4b
 [7] data-room=7 "Laundry"
-  tap 1: toast "No lamps in there"; html c0563ad1
+  tap 1: toast "No lamps in there"; html 719ea73d
 [8] data-room=8 "Balcony1%"
-  tap 1: button class "rchip sel"; html 34485f9d
+  tap 1: button class "rchip sel"; html a1efa215
 [9] data-fx=0-0 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4"]}; html dad27297
+  tap 1: call light.turn_off {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4"]}; html 175a0843
 [10] data-fx=0-1 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2"]}; html dad27297
+  tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2"]}; html 175a0843
 [11] data-fx=1-0 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"]}; html dad27297
+  tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"]}; html 175a0843
 [12] data-fx=1-1 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"]}; html dad27297
+  tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"]}; html 175a0843
 [13] data-fx=1-2 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3"]}; html dad27297
+  tap 1: call light.turn_off {"entity_id":["light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3"]}; html 175a0843
 [14] data-fx=1-3 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_lamp_3"]}; html dad27297
+  tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_lamp_3"]}; html 175a0843
 [15] data-fx=1-4 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_tv_backlight"]}; html dad27297
+  tap 1: call light.turn_off {"entity_id":["light.demo_tv_backlight"]}; html 175a0843
 [16] data-fx=1-5 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_lava_lamp"]}; html dad27297
+  tap 1: call light.turn_off {"entity_id":["light.demo_lava_lamp"]}; html 175a0843
 [17] data-fx=2-0 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_hallway"]}; html dad27297
+  tap 1: call light.turn_off {"entity_id":["light.demo_hallway"]}; html 175a0843
 [18] data-fx=3-0 ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_entry"]}; html dad27297
+  tap 1: call light.turn_on {"entity_id":["light.demo_entry"]}; html 175a0843
 [19] data-fx=4-0 ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_bathroom_ceiling"]}; html dad27297
+  tap 1: call light.turn_on {"entity_id":["light.demo_bathroom_ceiling"]}; html 175a0843
 [20] data-fx=4-1 ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_smart_plug_1"]}; html dad27297
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_smart_plug_1"]}; html 175a0843
 [21] data-fx=5-0 ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3_2"]}; html dad27297
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3_2"]}; html 175a0843
 [22] data-fx=5-1 ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_play_1"]}; html dad27297
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_play_1"]}; html 175a0843
 [23] data-fx=5-2 ""
-  tap 1: toast "Desk strip is offline"; html 6e89456a
+  tap 1: call light.turn_off {"entity_id":["light.demo_hue_lightstrip_plus_1"]}; html 175a0843
 [24] data-fx=5-3 ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_4"]}; html dad27297
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_4"]}; html 175a0843
 [25] data-fx=6-0 ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_bedroom_ceiling"]}; html dad27297
+  tap 1: call light.turn_on {"entity_id":["light.demo_bedroom_ceiling"]}; html 175a0843
 [26] data-fx=6-1 ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_dimmable_light_1"]}; html dad27297
+  tap 1: call light.turn_on {"entity_id":["light.demo_dimmable_light_1"]}; html 175a0843
 [27] data-fx=6-2 ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_spot_1"]}; html dad27297
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_spot_1"]}; html 175a0843
 [28] data-fx=6-3 ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_spot_2"]}; html dad27297
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_spot_2"]}; html 175a0843
 [29] data-fx=8-0 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_outdoor_stringlight"]}; html dad27297
+  tap 1: call light.turn_off {"entity_id":["light.demo_outdoor_stringlight"]}; html 175a0843
 [30] data-fx=8-1 ""
-  tap 1: toast "Christmas is offline"; html 9845a8df
-[31] data-overlay=lights "All rooms4 of 8 lit"
-  tap 1: button text "Back to the map4 of 8 lit"; html 1c1f75df
+  tap 1: toast "Christmas is offline"; html 839a8773
+[31] data-overlay=lights "All rooms5 of 8 lit"
+  tap 1: button text "Back to the map5 of 8 lit"; html 71f35398
 [32] data-rooms=alloff "All off"
-  tap 1: call light.turn_off {"entity_id":["light.demo_living_room","light.demo_kitchen","light.demo_bedroom","light.demo_bedroom_ceiling","light.demo_office","light.demo_bathroom","light.demo_entry","light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp","light.demo_extended_color_light_4_2","light.demo_extended_color_light_3_2","light.demo_extended_color_light_2_2","light.demo_outdoor_stringlight"]}; toast "All lights off"; html bd2cb62d
+  tap 1: call light.turn_off {"entity_id":["light.demo_living_room","light.demo_kitchen","light.demo_bedroom","light.demo_bedroom_ceiling","light.demo_office","light.demo_bathroom","light.demo_entry","light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp","light.demo_extended_color_light_4_2","light.demo_extended_color_light_3_2","light.demo_extended_color_light_2_2","light.demo_outdoor_stringlight"]}; toast "All lights off"; html 4cef1421
 [33] hold data-fx=1-0 ""
-  tap 1: held; html 41f97b40
+  tap 1: held; html f898a37c

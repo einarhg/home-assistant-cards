@@ -285,6 +285,7 @@ Every device has a `kind`, an `entity`, and these:
 | `at` * | 2 numbers |  |
 | `glow` | number | How far it shines, in plan units. 0 draws no light on the floor |
 | `string` | text | Draws a string of lights along this SVG path |
+| `strip` | list of 2 numbers | A light strip, by the corners it runs through. It is drawn as a line, and `glow` is how far all of it shines. `at` is only its button. New in 1.1.0: older cards take it for a mistake |
 | `hide_offline` | `true` or `false` | Leaves it out while it is unavailable, such as Christmas lights |
 
 #### `plan.floors[].furniture[]`

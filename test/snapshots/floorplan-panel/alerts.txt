@@ -139,6 +139,8 @@
 <g id="rd6">
 <ellipse clip-path="url(#cl-bedroom)" class="radglow" cx="972.5" cy="771" rx="75.5" ry="28" fill="url(#rgl)"></ellipse>
 <path class="rad" d="M925 771L1020 771"></path></g>
+<path class="bulbh strip" id="sh5-2" d="M888 562V678"></path>
+<path class="bulbs strip" id="st5-2" d="M888 562V678"></path>
 <path class="bulbh" id="sh8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.1);"></path>
 <path class="bulbs on" id="st8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.55);"></path>
 <path class="bulbh" id="sh8-1" d="M330 815H1210V890H330" style="display: none;"></path>
@@ -367,7 +369,7 @@
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
 <div class="fx" id="fx5-1" data-fx="5-1" style="left: 65.781%; top: 46.042%; --lc: 255,200,97;" title="Monitor">
 <ha-icon icon="mdi:monitor-shimmer"></ha-icon></div>
-<div class="fx na" id="fx5-2" data-fx="5-2" style="left: 52.969%; top: 55.208%; --lc: 255,200,97;" title="Desk strip">
+<div class="fx na" id="fx5-2" data-fx="5-2" style="left: 65.781%; top: 64.375%; --lc: 255,200,97;" title="Desk strip">
 <ha-icon icon="mdi:led-strip-variant"></ha-icon></div>
 <div class="fx" id="fx5-3" data-fx="5-3" style="left: 65.781%; top: 55.208%; --lc: 255,200,97;" title="Lamp">
 <ha-icon icon="mdi:desk-lamp"></ha-icon></div>
@@ -482,12 +484,12 @@
 
 ## Buttons
 [0] data-alert= "8"
-  tap 1: html 53a024f1
+  tap 1: html a62d7469
 [1] data-dock=robot data-kind=vacuum "Needs help"
-  tap 1: html e67fc6e3
+  tap 1: html 2fdd8f1b
 [2] data-pl=lib "Music · LoungeNothing playingPick a playlist, station or album"
-  tap 1: html 58d8b32c
+  tap 1: html d7e3f350
 [3] data-more=weather.demo_forecast_home "6°Unusual weatherWind 6 m/s N · 83% humidity"
-  tap 1: more-info weather.demo_forecast_home; html 9fa17f9f
+  tap 1: more-info weather.demo_forecast_home; html 4e49b317
 [4] data-robot=robot data-vac=all "Vacuum everywhereError · 100%"
-  tap 1: button text "Tap againError · 100%"; button class "pb rc-vb warn"; html 8b06bf05
+  tap 1: button text "Tap againError · 100%"; button class "pb rc-vb warn"; html 1977324d

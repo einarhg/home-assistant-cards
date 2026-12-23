@@ -12,6 +12,8 @@
 
 import { centre, cross, hitBefore, hitBesides, neighbours, through } from './light-grid.ts';
 import type { LampCell, LightGrid } from './light-grid.ts';
+import { distance, pieces } from '../../home/plan.ts';
+import type { Line, Point } from '../../home/plan.ts';
 
 const BEND = 0.35; // share of lamp light that bends around corners
 interface Sun { sx: number; sy: number; el: number; k: number }
@@ -50,75 +52,99 @@ function pop(h: HeapEntry[]) {
   return top;
 }
 
+/** The glow's fall-off from the middle (0) to the edge (1), as the old radial gradient had it. */
+const fall = (x: number) => (x >= 1 ? 0 : x < 0.38 ? 0.85 - 1.2368 * x : (0.38 * (1 - x)) / 0.62);
+
+/** What a lamp shines from, and how far (`r`): a spot, or a strip through some corners. */
+export interface LampShape { x: number; y: number; r: number; strip?: readonly Point[] | undefined }
+
+/** Places all along a strip, at most so far apart, its corners among them. */
+const along = (line: readonly Line[], apart: number) => line.flatMap(([[x1, y1], [x2, y2]]) => {
+  const steps = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / apart));
+  return Array.from({ length: steps + 1 }, (_, n): Point => [x1 + ((x2 - x1) * n) / steps, y1 + ((y2 - y1) * n) / steps]);
+});
+/** Places on a spot, around its middle. */
+const around = ([x, y]: Point): Point[] => [[x, y], [x + 12, y], [x - 12, y], [x, y + 12], [x, y - 12]];
+
 /**
  * A lamp's reach, worked out the first time it is on: for each cell within its radius, the straight
- * distance and how much of the lamp it sees (five points on the lamp, so shadow edges are soft), and
- * the shortest way around walls with what gets through on it.
+ * distance and how much of the lamp it sees (five points on a spot, or all along a strip, so shadow edges
+ * are soft), and the shortest way around walls with what gets through on it.
  */
-export function lampReach(g: LightGrid, key: string, f: { r: number; x: number; y: number }) {
+export function lampReach(g: LightGrid, key: string, f: LampShape) {
   const cached = g.lamps.get(key);
   if (cached) return cached;
   const R = f.r;
-  const i0 = Math.max(0, Math.floor((f.x - R - g.x) / g.cell));
-  const j0 = Math.max(0, Math.floor((f.y - R - g.y) / g.cell));
-  const i1 = Math.min(g.w - 1, Math.ceil((f.x + R - g.x) / g.cell));
-  const j1 = Math.min(g.h - 1, Math.ceil((f.y + R - g.y) / g.cell));
+  const spot: Point = [f.x, f.y];
+  const line: readonly Line[] = f.strip ? pieces([f.strip]) : [[spot, spot]];
+  const starts = f.strip ? along(line, g.cell) : [spot];
+  // Forty places show the shadows of any strip. More of them only take longer, on a slow tablet long enough to notice.
+  const length = line.reduce((sum, [p, q]) => sum + Math.hypot(q[0] - p[0], q[1] - p[1]), 0);
+  const samples = f.strip ? along(line, Math.max(12, length / 40)) : around(spot);
+  const away = (p: Point) => Math.min(...line.map((piece) => distance(p, piece)));
+  const [xs, ys] = [line.flat().map(([x]) => x), line.flat().map(([, y]) => y)];
+  const i0 = Math.max(0, Math.floor((Math.min(...xs) - R - g.x) / g.cell));
+  const j0 = Math.max(0, Math.floor((Math.min(...ys) - R - g.y) / g.cell));
+  const i1 = Math.min(g.w - 1, Math.ceil((Math.max(...xs) + R - g.x) / g.cell));
+  const j1 = Math.min(g.h - 1, Math.ceil((Math.max(...ys) + R - g.y) / g.cell));
   const cells: LampCell[] = [];
-  const SAMPLES: [number, number][] = [
-    [0, 0],
-    [12, 0],
-    [-12, 0],
-    [0, 12],
-    [0, -12],
-  ];
   const way = new Map<number, [length: number, transmission: number]>();
-  // shortest ways from the lamp's cell (Dijkstra on the grid)
-  const si = Math.floor((f.x - g.x) / g.cell);
-  const sj = Math.floor((f.y - g.y) / g.cell);
-  const start = sj * g.w + si;
-  if (si >= 0 && sj >= 0 && si < g.w && sj < g.h) {
-    const [cx, cy] = centre(g, si, sj);
-    const length = Math.hypot(cx - f.x, cy - f.y);
-    way.set(start, [length, 1]);
-    const heap: HeapEntry[] = [[length, start]];
-    const done = new Set<number>();
-    while (heap.length) {
-      const [, k] = pop(heap);
-      if (done.has(k)) continue;
-      done.add(k);
-      const path = way.get(k);
-      if (!path) continue;
-      const [len, light] = path;
-      neighbours(g, k, (k2, pass, diagonal) => {
-        if (!pass || g.room[k2]! < 0 || done.has(k2)) return;
-        const l2 = len + (diagonal ? g.cell * Math.SQRT2 : g.cell);
-        if (l2 >= R) return;
-        const old = way.get(k2);
-        if (!old || l2 < old[0]) {
-          way.set(k2, [l2, light * pass]);
-          push(heap, [l2, k2]);
-        }
-      });
-    }
+  // shortest ways from the cells the lamp is in (Dijkstra on the grid)
+  const heap: HeapEntry[] = [];
+  for (const [x, y] of starts) {
+    const si = Math.floor((x - g.x) / g.cell);
+    const sj = Math.floor((y - g.y) / g.cell);
+    const start = sj * g.w + si;
+    if (si < 0 || sj < 0 || si >= g.w || sj >= g.h || way.has(start)) continue;
+    const near = away(centre(g, si, sj));
+    way.set(start, [near, 1]);
+    push(heap, [near, start]);
   }
+  const done = new Set<number>();
+  while (heap.length) {
+    const [, k] = pop(heap);
+    if (done.has(k)) continue;
+    done.add(k);
+    const path = way.get(k);
+    if (!path) continue;
+    const [len, light] = path;
+    neighbours(g, k, (k2, pass, diagonal) => {
+      if (!pass || g.room[k2]! < 0 || done.has(k2)) return;
+      const l2 = len + (diagonal ? g.cell * Math.SQRT2 : g.cell);
+      if (l2 >= R) return;
+      const old = way.get(k2);
+      if (!old || l2 < old[0]) {
+        way.set(k2, [l2, light * pass]);
+        push(heap, [l2, k2]);
+      }
+    });
+  }
+  /** How much of the lamp a place sees. Of a strip, what is near counts most: its far end adds little light. */
+  const visible = (cx: number, cy: number) => {
+    let all = 0;
+    let seen = 0;
+    for (const [x, y] of samples) {
+      const weight = f.strip ? fall(Math.hypot(cx - x, cy - y) / R) : 1;
+      if (!weight) continue;
+      all += weight;
+      seen += weight * through(g, x, y, cx, cy);
+    }
+    return all && seen / all;
+  };
   for (let j = j0; j <= j1; j++)
     for (let i = i0; i <= i1; i++) {
       const k = j * g.w + i;
       if (g.room[k]! < 0) continue;
-      const [cx, cy] = centre(g, i, j);
-      const d = Math.hypot(cx - f.x, cy - f.y);
+      const at = centre(g, i, j);
+      const d = away(at);
       const w = way.get(k);
       if (d >= R && !w) continue;
-      let seen = 0;
-      if (d < R) SAMPLES.forEach(([dx, dy]) => (seen += through(g, f.x + dx, f.y + dy, cx, cy) / SAMPLES.length));
+      const seen = d < R ? visible(...at) : 0;
       if (seen || w) cells.push([k, d, seen, w ? w[0] : R, w ? w[1] : 0]);
     }
   g.lamps.set(key, cells);
   return cells;
 }
-
-/** The glow's fall-off from the middle (0) to the edge (1), as the old radial gradient had it. */
-const fall = (x: number) => (x >= 1 ? 0 : x < 0.38 ? 0.85 - 1.2368 * x : (0.38 * (1 - x)) / 0.62);
 
 /**
  * Which cells light spreads between (right and down neighbours on floor, no wall between), and how many

@@ -4,14 +4,14 @@
 import { lightGrid } from '../../features/floorplan/light-grid.ts';
 import type { LightGrid } from '../../features/floorplan/light-grid.ts';
 import { lampReach, paintLight, sunlight } from '../../features/floorplan/lightmap.ts';
-import type { SkyPixels } from '../../features/floorplan/lightmap.ts';
+import type { LampShape, SkyPixels } from '../../features/floorplan/lightmap.ts';
 import { skyLight } from '../../features/floorplan/sky-light.ts';
 import type { HomeMap } from './card.ts';
 import { stateObj } from '../../core/ha.ts';
 
 export interface ActiveLamp {
   key: string;
-  f: { x: number; y: number; r: number };
+  f: LampShape;
   pct: number;
   rgb: number[];
 }

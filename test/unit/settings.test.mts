@@ -72,6 +72,8 @@ test('names that lead nowhere are mistakes: rooms, openings, the TV of the film 
     [(s) => { s.chart = [{ room: 'entry' }]; }, /"entry" has no temperature sensor/],
     [(s) => { s.plan!.floors[0]!.view = [0, 0, 0, 100]; }, /width and height must be above 0/],
     [(s) => { s.plan!.cell = 0.1; }, /too small for a plan of this size/],
+    [(s) => { s.plan!.floors[0]!.rooms.kitchen!.lamps![0]!.strip = [[60, 300]]; }, /kitchen\.lamps\[0\]\.strip: expected a list of at least 2/],
+    [(s) => { Object.assign(s.plan!.floors[0]!.rooms.kitchen!.lamps![0]!, { strip: [[60, 300], [60, 400]], string: 'M60 300V400' }); }, /kitchen\.lamps\[0\]: has a string and a strip/],
   ];
   for (const [change, expected] of each) assert.match(problemsOf(change).join('\n'), expected);
 });

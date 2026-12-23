@@ -1,4 +1,4 @@
-// The floor plan as it changes with Home Assistant's states: light buttons and strings, rooms, radiators, the TV and the
+// The floor plan as it changes with Home Assistant's states: light buttons, strings and strips, rooms, radiators, the TV and the
 // weather on a balcony. plan-view.ts builds it, badges.ts draws its badges.
 
 import { stateObj, stateOf } from '../../core/ha.ts';
@@ -56,7 +56,7 @@ export class MapPart {
     const sr = this.root;
     const { floor } = model;
 
-    // Lights: buttons, glow on the floor, light strings
+    // Lights: buttons, glow on the floor, strings and strips
     const lamps: ActiveLamp[] = [];
     model.lamps().forEach(({ key, lamp }) => {
       const q = model.lampState(lamp);
@@ -70,7 +70,7 @@ export class MapPart {
         btn.style.setProperty('--lc', rgb);
         btn.title = `${lamp.name}${q.on ? ` · ${q.pct}%` : ''}`;
       }
-      if (q.on && lamp.glow) lamps.push({ key, f: { x: lamp.x, y: lamp.y, r: lamp.glow }, pct: q.pct, rgb: q.rgb });
+      if (q.on && lamp.glow) lamps.push({ key, f: { x: lamp.x, y: lamp.y, r: lamp.glow, strip: lamp.strip }, pct: q.pct, rgb: q.rgb });
       const bulbs = sr.getElementById(`st${key}`);
       if (bulbs) {
         bulbs.style.display = hidden;

@@ -38,6 +38,8 @@ export interface Lamp {
   y: number;
   glow: number;
   string?: string | undefined;
+  /** A light strip runs through these corners. */
+  strip?: readonly Point[] | undefined;
   hideOffline: boolean;
 }
 
@@ -223,11 +225,13 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
         placed.add(id);
         const own = find(id, at);
         if (shape.colours_from) find(shape.colours_from, at + '.colours_from');
+        shape.lamps?.forEach((l, n) => { if (l.string && l.strip) problem(`${at}.lamps[${n}]`, 'has a string and a strip. It can only be one of them'); });
         return own ? [{
           ...own, outline: shape.outline, label: shape.label, labelPortrait: shape.label_portrait, radiator: shape.radiator,
           windowless: !!shape.windowless, joined: !!shape.joined, coloursFrom: shape.colours_from, weather: shape.weather,
           lamps: (shape.lamps ?? []).map((l): Lamp => ({
-            name: l.name, icon: l.icon, lights: l.lights, x: l.at[0], y: l.at[1], glow: l.glow ?? 0, string: l.string, hideOffline: !!l.hide_offline,
+            name: l.name, icon: l.icon, lights: l.lights, x: l.at[0], y: l.at[1], glow: l.glow ?? 0, string: l.string, strip: l.strip,
+            hideOffline: !!l.hide_offline,
           })),
         }] : [];
       }),

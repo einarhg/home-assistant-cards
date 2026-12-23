@@ -139,6 +139,8 @@
 <g id="rd6">
 <ellipse clip-path="url(#cl-bedroom)" class="radglow" cx="972.5" cy="771" rx="75.5" ry="28" fill="url(#rgl)"></ellipse>
 <path class="rad" d="M925 771L1020 771"></path></g>
+<path class="bulbh strip" id="sh5-2" d="M888 562V678"></path>
+<path class="bulbs strip" id="st5-2" d="M888 562V678"></path>
 <path class="bulbh" id="sh8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.1);"></path>
 <path class="bulbs on" id="st8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.55);"></path>
 <path class="bulbh" id="sh8-1" d="M330 815H1210V890H330" style="display: none;"></path>
@@ -369,7 +371,7 @@
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
 <div class="fx" id="fx5-1" data-fx="5-1" style="left: 65.781%; top: 46.042%; --lc: 255,200,97;" title="Monitor">
 <ha-icon icon="mdi:monitor-shimmer"></ha-icon></div>
-<div class="fx na" id="fx5-2" data-fx="5-2" style="left: 52.969%; top: 55.208%; --lc: 255,200,97;" title="Desk strip">
+<div class="fx na" id="fx5-2" data-fx="5-2" style="left: 65.781%; top: 64.375%; --lc: 255,200,97;" title="Desk strip">
 <ha-icon icon="mdi:led-strip-variant"></ha-icon></div>
 <div class="fx" id="fx5-3" data-fx="5-3" style="left: 65.781%; top: 55.208%; --lc: 255,200,97;" title="Lamp">
 <ha-icon icon="mdi:desk-lamp"></ha-icon></div>
@@ -501,16 +503,16 @@
 
 ## Buttons
 [0] data-film=back ""
-  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":290}; html 4b515c0e
+  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":290}; html 76f7347e
 [1] data-film=playback ""
-  tap 1: call media_player.media_pause {"entity_id":"media_player.demo_plex"}; html 4b515c0e
+  tap 1: call media_player.media_pause {"entity_id":"media_player.demo_plex"}; html 76f7347e
 [2] data-film=ahead ""
-  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":320}; html a578b3e9
+  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":320}; html 15de0119
 [3] data-film=stop ""
-  tap 1: call media_player.media_stop {"entity_id":"media_player.demo_plex"}; html a578b3e9
+  tap 1: call media_player.media_stop {"entity_id":"media_player.demo_plex"}; html 15de0119
 [4] data-preset=film "Film"
-  tap 1: call script.demo_movie {"preset":"film"}; html a578b3e9
+  tap 1: call script.demo_movie {"preset":"film"}; html 15de0119
 [5] data-preset=intermission "Intermission"
-  tap 1: call script.demo_movie {"preset":"intermission"}; html a578b3e9
+  tap 1: call script.demo_movie {"preset":"intermission"}; html 15de0119
 [6] data-preset=restore "Restore"
-  tap 1: call script.demo_movie {"preset":"restore"}; html af8fab96
+  tap 1: call script.demo_movie {"preset":"restore"}; html 2c8595a6

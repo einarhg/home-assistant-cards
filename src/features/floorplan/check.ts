@@ -70,7 +70,14 @@ function floorProblems(floor: Floor, set: FloorSettings) {
     const own = (what: string, p: Point) => { if (!inside(p, room.outline)) out.push(`${what} is outside ${room.id}, at ${place(p)}`); };
     own('the label', room.label);
     if (room.labelPortrait) own('the label for an upright screen', room.labelPortrait);
-    for (const lamp of room.lamps) own(`the lamp ${lamp.name}`, [lamp.x, lamp.y]);
+    for (const lamp of room.lamps) {
+      own(`the lamp ${lamp.name}`, [lamp.x, lamp.y]);
+      lamp.strip?.forEach((p) => {
+        // Under a wall nobody sees it, and right in the middle of one it would light both sides.
+        if (walls.some((wall) => distance(p, wall) < 5)) out.push(`the strip ${lamp.name} is under a wall, at ${place(p)}`);
+        else own(`the strip ${lamp.name}`, p);
+      });
+    }
     if (room.radiator) {
       const [x1, y1, x2, y2] = room.radiator;
       own('the radiator', [(x1 + x2) / 2, (y1 + y2) / 2]);

@@ -464,7 +464,8 @@
                 "name": "Desk strip",
                 "icon": "mdi:led-strip-variant",
                 "lights": ["light.demo_hue_lightstrip_plus_1"],
-                "at": [678, 530],
+                "at": [842, 618],
+                "strip": [[888, 562], [888, 678]],
                 "glow": 120
               },
               {
