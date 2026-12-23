@@ -1,6 +1,6 @@
 // Publishes a version of the cards on GitHub, from where Home Assistant's Marketplace installs it:
 //   1. checks that what goes out is main as it is on GitHub (git.mts), and runs every test,
-//   2. pushes a tag with the new version and what is new in it,
+//   2. pushes a tag with the new version and what is new in it: the notes you wrote, or else the first line of each commit,
 //   3. waits while GitHub tests it again and makes the release (.github/workflows/release.yml).
 //
 //   npm run release                    say what is new, and what the next version would be called. Publishes nothing
@@ -8,10 +8,12 @@
 //   npm run release -- minor           something is new:                       1.2.3 -> 1.3.0
 //   npm run release -- major           homes have to change something:         1.2.3 -> 2.0.0
 //   npm run release -- test            to try something out, from any branch:  1.2.3 -> 1.3.0-test.1
+//   npm run release -- minor notes.md  the same, with the notes in that file
 //
 // Everybody can see a release, and it can't be taken back from those who installed it: only when the owner says so.
 
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { isRecord } from '../src/home/rules.ts';
 import { git, gitProblems, uncommitted } from './git.mts';
 
@@ -49,6 +51,11 @@ export function nextVersion(tags: readonly string[], step: Step) {
 /** What is new since a version, a line for each commit. Home Assistant shows it beside the update. */
 export const notesSince = (last: string | undefined) => (last ? git('log', '--no-merges', '--format=- %s', `${last}..HEAD`) : 'The first release.');
 
+/** Makes the tag, with the notes as they are: Git would leave out their headings, which look like its own comments. */
+export function makeTag(tag: string, notes: string) {
+  execFileSync('git', ['tag', '--annotate', tag, '--cleanup=whitespace', '--file=-'], { input: `${tag}\n\n${notes}\n` });
+}
+
 /** Owner and name of the repository on GitHub that `origin` is. */
 export function repositoryOf(address: string) {
   const found = /github\.com[:/]([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/.exec(address)?.[1];
@@ -81,8 +88,12 @@ export async function released(repository: string, tag: string, ask = askGitHub,
 }
 
 async function main() {
-  const [step, ...more] = process.argv.slice(2);
-  if (more.length || step !== undefined && !isStep(step)) throw new Error(`expected one of ${STEPS.join(', ')}, or nothing to see what is new`);
+  const [step, file, ...more] = process.argv.slice(2);
+  if (more.length || step !== undefined && !isStep(step)) {
+    throw new Error(`expected one of ${STEPS.join(', ')}, and a file with notes if you wrote some, or nothing to see what is new`);
+  }
+  const written = file === undefined ? undefined : readFileSync(file, 'utf8').trim();
+  if (written === '') throw new Error(`${file} is empty`);
   git('fetch', '--quiet', '--tags', 'origin');
   const tags = git('tag', '--list', 'v*').split('\n');
   const last = newest(tags);
@@ -103,7 +114,7 @@ async function main() {
   delete env.HA_TOKEN;
   execFileSync(process.execPath, ['test/check.mts'], { stdio: 'inherit', env });
 
-  execFileSync('git', ['tag', '--annotate', tag, '--file=-'], { input: `${tag}\n\n${notes}\n` });
+  makeTag(tag, written ?? notes);
   try {
     git('push', '--quiet', 'origin', `refs/tags/${tag}`);
   } catch (error) {

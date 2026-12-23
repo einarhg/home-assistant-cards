@@ -75,9 +75,14 @@ part of a release. They are in each Home Assistant.
 | `npm run release -- major` | Homes have to change something, such as their settings | 2.0.0 |
 | `npm run release -- test` | Trying something out, from any branch | 1.3.0-test.1 |
 
-It refuses anything but GitHub's `main`, except for a test. It runs all tests and pushes a tag that says what is new: the
-first line of every commit, so write those for the people who read them. GitHub tests it once more, makes the release with
-`home-cards.js`, and the command says when it is there.
+It refuses anything but GitHub's `main`, except for a test. It runs all tests and pushes a tag that says what is new. GitHub
+tests it once more, makes the release with `home-cards.js`, and the command says when it is there.
+
+**What is new** is read by people who live with the cards, in Home Assistant beside the update. For a version with something
+new, write it for them: what they see, the settings for it, what changes by itself, and what to do before or after installing.
+Leave out what only matters in this repository. Put it into a file in `test/out/`, which Git ignores, and name the file:
+`npm run release -- minor test/out/notes.md`. Without a file it is the first line of every commit, so write those for the same
+people.
 
 **To install it:** Home Assistant offers it under **Settings → Updates**, within two days. At once, through ha-mcp:
 

@@ -6,7 +6,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gitProblems } from '../../tools/git.mts';
-import { newest, nextVersion, notesSince, released, repositoryOf } from '../../tools/release.mts';
+import { makeTag, newest, nextVersion, notesSince, released, repositoryOf } from '../../tools/release.mts';
 
 test('versions count up from the newest one, by number and not by spelling', () => {
   const names = (tags: string[]) => (['patch', 'minor', 'major', 'test'] as const).map((step) => nextVersion(tags, step));
@@ -82,6 +82,12 @@ test('it says what is new since the last version, and keeps it in the tag', (t) 
   git('commit', '--quiet', '--allow-empty', '-m', 'Show the moon\n\nIt was missing.');
   git('commit', '--quiet', '--allow-empty', '-m', '#1 of the lamps works');
   assert.equal(notesSince('v1.0.0'), '- #1 of the lamps works\n- Show the moon');
+  // Notes that somebody wrote have headings, and Git takes a line with # for a comment. The workflow reads them like this.
+  const notes = '## New\n\n- The moon, “full”\n\n## Mended\n\n- A lamp';
+  git('config', 'user.name', 'Test');
+  git('config', 'user.email', 'test@example.invalid');
+  makeTag('v1.1.0', notes);
+  assert.equal(git('tag', '--list', 'v1.1.0', '--format=%(contents:body)').trim(), notes);
 });
 
 test('it waits for GitHub, and says when there is no release', async () => {

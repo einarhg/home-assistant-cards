@@ -114,7 +114,8 @@ The repository is public.
 - A home gets the cards as [releases](docs/development.md#releases), from Home Assistant's Marketplace. Nothing goes out on a
   push. Never copy a file into Home Assistant's folders, or edit one there.
 - `npm run release -- …` publishes a version for every home. Only when the owner asks for it. Alone, `npm run release`
-  only says what is new. The first line of each commit is what homes read about an update.
+  only says what is new. Homes read [the notes you write](docs/development.md#releases) about an update, or else the first line
+  of each commit.
 - After installing a version, check the dashboard in a browser: the script with the new version in its address loads, the
   card draws, and the console has no new errors.
 - Change dashboards, settings and resources through Home Assistant's API, never by editing `.storage`. Keep a copy of a
