@@ -95,7 +95,6 @@
 <ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>0 lights on</span></div>
 <div class="chip warn" data-act="info" data-id="lock.demo_front">
 <ha-icon icon="mdi:lock-alert"></ha-icon><span>Lock offline</span></div></div></div></div></ha-card>
-<style>.chip[data-act]{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .12s,background .2s}.chip[data-act]:active{transform:scale(.95)}.chip.arm{background:rgba(255,80,80,.38);border-color:rgba(255,140,140,.7)}</style>
 
 ## Buttons
 

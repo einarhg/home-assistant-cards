@@ -99,7 +99,6 @@
 <div class="pm">
 <button class="pb" data-act="temp" data-ent="climate.demo_bathroom_thermostat" data-delta="-1" aria-label="Lower" disabled="">−</button>
 <button class="pb" data-act="temp" data-ent="climate.demo_bathroom_thermostat" data-delta="1" aria-label="Raise" disabled="">+</button></div></div></div></ha-card>
-<style data-v2="">.hit{cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}.cell.drag .hit{cursor:grabbing}.cell.drag{border-color:color-mix(in srgb,var(--c) 70%,transparent)}.cell.drag .tg{opacity:1;font-weight:700}</style>
 
 ## Buttons
 
@@ -145,3 +144,7 @@ svg{width:100%;max-width:190px;height:auto;margin-bottom:-16px}
 .pb:hover{background:color-mix(in srgb,var(--c) 40%,transparent);transform:scale(1.1)}
 .pb:active{transform:scale(.92)}
 .pb:disabled{opacity:.35;pointer-events:none}
+.hit{cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
+.cell.drag .hit{cursor:grabbing}
+.cell.drag{border-color:color-mix(in srgb,var(--c) 70%,transparent)}
+.cell.drag .tg{opacity:1;font-weight:700}

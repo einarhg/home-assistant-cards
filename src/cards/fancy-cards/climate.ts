@@ -61,7 +61,11 @@ class ClimateCard extends FancyCard {
         .pb:hover{background:color-mix(in srgb,var(--c) 40%,transparent);transform:scale(1.1)}
         .pb:active{transform:scale(.92)}
         .pb:disabled{opacity:.35;pointer-events:none}
-      </style><ha-card style="background:none;box-shadow:none;border:none"><div class="grid">${cells}</div></ha-card><style data-v2="">.hit{cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}.cell.drag .hit{cursor:grabbing}.cell.drag{border-color:color-mix(in srgb,var(--c) 70%,transparent)}.cell.drag .tg{opacity:1;font-weight:700}</style>`;
+        .hit{cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
+        .cell.drag .hit{cursor:grabbing}
+        .cell.drag{border-color:color-mix(in srgb,var(--c) 70%,transparent)}
+        .cell.drag .tg{opacity:1;font-weight:700}
+      </style><ha-card style="background:none;box-shadow:none;border:none"><div class="grid">${cells}</div></ha-card>`;
     for (const ring of this.shadowRoot.querySelectorAll<SVGElement>('.hit')) {
       ring.addEventListener('pointerdown', (ev) => dragDial(ev, ring, this.targets, ring.dataset.e!, (active) => { this.dragging = active; }));
     }

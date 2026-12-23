@@ -96,6 +96,9 @@ class HeroCard extends FancyCard {
         .chip.warn{background:rgba(255,170,60,.3);border-color:rgba(255,190,100,.6)}
         .chip.good{background:rgba(70,220,140,.28);border-color:rgba(120,240,170,.55)}
         .chip.live{background:rgba(60,190,255,.3);border-color:rgba(120,215,255,.6);animation:flicker 2.2s ease-in-out infinite}
+        .chip[data-act]{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;
+          transition:transform .12s,background .2s}
+        .chip[data-act]:active{transform:scale(.95)}
         @media(max-width:520px){.big{font-size:48px}.name{font-size:28px}}
       </style>
       <ha-card><div class="card">
@@ -121,7 +124,7 @@ class HeroCard extends FancyCard {
           </div>
           <div class="chips">${this.chips()}</div>
         </div>
-      </div></ha-card><style>.chip[data-act]{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .12s,background .2s}.chip[data-act]:active{transform:scale(.95)}.chip.arm{background:rgba(255,80,80,.38);border-color:rgba(255,140,140,.7)}</style>`;
+      </div></ha-card>`;
   }
 
   private chips() {

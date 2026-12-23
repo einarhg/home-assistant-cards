@@ -118,7 +118,6 @@
 <ha-icon icon="mdi:washing-machine"></ha-icon><span>Washing · 1h 15m left</span></div>
 <div class="chip ">
 <ha-icon icon="mdi:account"></ha-icon><span>Away</span></div></div></div></div></ha-card>
-<style>.chip[data-act]{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .12s,background .2s}.chip[data-act]:active{transform:scale(.95)}.chip.arm{background:rgba(255,80,80,.38);border-color:rgba(255,140,140,.7)}</style>
 
 ## Buttons
 [0] data-act=info data-id=lock.demo_front "Door locked"

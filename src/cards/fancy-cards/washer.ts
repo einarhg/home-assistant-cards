@@ -90,6 +90,14 @@ class WasherCard extends FancyCard {
           transition:transform .15s,background .2s}
         .rb:hover{transform:scale(1.08)}.rb:active{transform:scale(.94)}
         .rb.on{background:#22c55e;color:#fff}.rb.go{background:#16a34a;color:#fff}.rb.stopb{background:#dc2626;color:#fff}.rb.dis{opacity:.35}
+        .lw{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:10px 12px;border-radius:16px;
+          background:rgba(255,170,60,.16);border:1px solid rgba(255,190,100,.45)}
+        .lw ha-icon{color:#ffb44d;flex:none}
+        .lw .t{flex:1;min-width:0;font-size:13px;line-height:1.3}
+        .lw .t b{display:block;font-size:14px}
+        .lw button{flex:none;border:0;cursor:pointer;padding:8px 14px;border-radius:999px;background:#ffb44d;color:#1b1406;
+          font-weight:700;font-size:13px;font-family:inherit}
+        .lw button:active{transform:scale(.95)}
       </style>
       <ha-card><div class="card">
         ${machine(w, color, display)}
@@ -103,11 +111,7 @@ class WasherCard extends FancyCard {
           ${button('pause', 'mdi:pause', 'Pause', '')}
           ${button('stop', 'mdi:stop', 'Stop', 'stopb')}
         </div>
-      </div></ha-card>${
-        waiting
-          ? '<style>.lw{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:10px 12px;border-radius:16px;background:rgba(255,170,60,.16);border:1px solid rgba(255,190,100,.45)}.lw ha-icon{color:#ffb44d;flex:none}.lw .t{flex:1;min-width:0;font-size:13px;line-height:1.3}.lw .t b{display:block;font-size:14px}.lw button{flex:none;border:0;cursor:pointer;padding:8px 14px;border-radius:999px;background:#ffb44d;color:#1b1406;font-weight:700;font-size:13px;font-family:inherit}.lw button:active{transform:scale(.95)}</style>'
-          : ''
-      }`;
+      </div></ha-card>`;
   }
 }
 
