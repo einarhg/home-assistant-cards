@@ -12,7 +12,7 @@ export const MODES: Record<string, { icon: string; color: string } | undefined> 
   off: { icon: 'mdi:power', color: '#8a94ad' },
   auto: { icon: 'mdi:calendar-sync', color: '#4da3ff' },
   heat: { icon: 'mdi:fire', color: '#ff7a3d' },
-  cool: { icon: 'mdi:snowflake', color: '#8a94ad' },
+  cool: { icon: 'mdi:snowflake', color: '#4da3ff' },
   heat_cool: { icon: 'mdi:sun-snowflake-variant', color: '#8a94ad' },
   dry: { icon: 'mdi:water-percent', color: '#8a94ad' },
   fan_only: { icon: 'mdi:fan', color: '#8a94ad' },

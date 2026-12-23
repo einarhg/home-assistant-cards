@@ -10,7 +10,7 @@ type Hass = HassStates & HassRegistry;
 const hour = 3600000;
 const day = 24 * hour;
 export const week = 7 * day;
-export type Category = 'attention' | 'review' | 'off';
+export type Category = 'attention' | 'review' | 'off' | 'ignored';
 type Kind = 'battery' | 'offline' | 'stale' | 'disabled' | 'failed';
 interface Issue { id: string; name: string; kind: Kind; since: number; value: string }
 export interface Finding {
@@ -158,11 +158,24 @@ function needsAttention({ issues, working, integration }: Finding, now: number) 
   });
 }
 
+/** What to ignore so that this finding doesn't come up again: each problem, and one entity for all that are offline. */
+export function toIgnore({ issues }: Finding) {
+  const offline = issues.find(({ kind }) => kind === 'offline');
+  return issues.filter((issue) => issue.kind !== 'offline' || issue === offline).map(({ id }) => id);
+}
+
+/** A finding's problems that aren't known yet. */
+function unknownIssues({ issues }: Finding, ignored: ReadonlySet<string>) {
+  const offline = issues.some(({ id, kind }) => kind === 'offline' && ignored.has(id));
+  return issues.filter(({ id, kind }) => !ignored.has(id) && !(offline && kind === 'offline'));
+}
+
 export function findings(h: Hass, home: Home, history?: HistoryResult, failures?: Map<string, number> | null, now = Date.now()) {
   const groups = new Map<string, Finding>();
   const pairs = pairsOf(h);
   const deviceOf = (id?: string) => (id && h.entities?.[id]?.device_id) || undefined;
   const sleeping = sleepingAppliances(h, home, deviceOf);
+  const ignored = new Set(home.ignoredFindings);
   const seen = { history, failures, now, climate: new Set(home.lit.flatMap((room) => [room.temperature, room.humidity])) };
 
   const states = Object.entries(h.states ?? {});
@@ -183,11 +196,17 @@ export function findings(h: Hass, home: Home, history?: HistoryResult, failures?
   }
   for (const group of groups.values()) {
     group.issues.sort((a, b) => a.since - b.since || a.name.localeCompare(b.name));
+    const left = unknownIssues(group, ignored);
+    if (!left.length) {
+      group.category = 'ignored';
+      continue;
+    }
+    group.issues = left;
     const power = group.device && sleeping.get(group.device);
     if (power && group.issues.every(({ kind }) => kind === 'offline')) Object.assign(group, { category: 'off', power });
     else if (needsAttention(group, now)) group.category = 'attention';
   }
-  const rank = { attention: 0, review: 1, off: 2 };
+  const rank = { attention: 0, review: 1, off: 2, ignored: 3 };
   return [...groups.values()].sort((a, b) =>
     rank[a.category] - rank[b.category] || a.issues[0]!.since - b.issues[0]!.since || a.name.localeCompare(b.name));
 }

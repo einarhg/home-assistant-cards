@@ -27,7 +27,7 @@
 <button data-tab="chores" aria-current="page">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
 <div class="chips">
-<button class="chip al" id="alc" aria-haspopup="dialog" aria-label="Warnings and Home health" data-alert="" style="">
+<button class="chip al" id="alc" aria-haspopup="dialog" aria-label="Home health" data-alert="" style="">
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
 <div class="main">
 <div class="stage" id="stage">
@@ -397,7 +397,7 @@
 <ellipse cx="39.5" cy="64.4" rx="8" ry="5" transform="rotate(256 39.5 64.4)" fill="#8be0a4" opacity=".9"></ellipse>
 <ellipse cx="54.0" cy="59.6" rx="8" ry="5" transform="rotate(328 54.0 59.6)" fill="#c28bf2" opacity=".9"></ellipse></g></svg></div>
 <div class="bd " id="bd-robot" data-kind="vacuum" data-dock="robot" style="left:27.344%;top:24.896%">
-<ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span class="lbl">Paused · 64%</span></div>
+<ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span class="lbl"></span></div>
 <div class="vdot on" id="vdot-robot" style="left: 48.102%; top: 60.083%;"><i class="nose"></i>
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></div>
 <div class="bd hot" id="bd-hot-tub" data-kind="heater" data-more="switch.demo_hot_tub" style="left:80.000%;top:90.104%">
@@ -550,4 +550,4 @@
 
 ## Buttons
 [0] data-cl=resume "Resume"
-  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; html 9885ef6c
+  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; html 792334da

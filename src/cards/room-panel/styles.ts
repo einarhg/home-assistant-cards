@@ -59,11 +59,12 @@ export const CSS = [
   '.dial svg{position:absolute;top:0;left:0;width:100%;height:100%}',
   `.ctl{display:flex;align-items:center;gap:${u(1)}}`,
   `.ctl>.rb{width:${TAP};height:${TAP}}`,
-  `.modes{display:flex;align-items:center;justify-content:space-evenly;gap:${u(1)};flex:1;min-width:0}`,
+  `.modes{display:flex;align-items:center;justify-content:flex-end;gap:${u(1)};flex:1;min-width:0}`,
   `.mode{flex:0 1 ${TAP};min-width:0;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.08);
     color:rgba(255,255,255,.65);display:flex;align-items:center;justify-content:center;
     transition:background .4s,color .4s,box-shadow .4s,scale .12s}`,
-  `.mode.on{background:var(--mc,#ff8a4c);color:#1a1208;box-shadow:0 0 ${u(2.4)} var(--mc,#ff8a4c)}`,
+  '.mode.on{background:rgba(255,255,255,.26);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}',
+  `.mode.on.live{background:var(--mc);color:#1a1208;box-shadow:0 0 ${u(2.4)} var(--mc)}`,
   '.mode:active{scale:.9}',
   `.ctl ha-icon{--mdc-icon-size:${u(6.4)}}`,
   // its glow animations

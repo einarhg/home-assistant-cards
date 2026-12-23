@@ -388,7 +388,7 @@
 <div class="bd wait" id="bd-washer" data-kind="appliance" data-wash="washer" style="left:8.203%;top:15.833%" title="Empty washer">
 <ha-icon icon="mdi:washing-machine"></ha-icon></div>
 <div class="bd bad" id="bd-robot" data-kind="vacuum" data-dock="robot" style="left:27.344%;top:24.896%">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl">Error</span></div>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl">Needs help</span></div>
 <div class="vdot" id="vdot-robot" style="left:27.344%;top:24.896%"><i class="nose"></i>
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></div>
 <div class="bd hot" id="bd-hot-tub" data-kind="heater" data-more="switch.demo_hot_tub" style="left:80.000%;top:90.104%">
@@ -501,14 +501,14 @@
 
 ## Buttons
 [0] data-alert= "7"
-  tap 1: html 8a098199
-[1] data-dock=robot data-kind=vacuum "Error"
-  tap 1: html 6f8fdbd9
+  tap 1: html 20480fc9
+[1] data-dock=robot data-kind=vacuum "Needs help"
+  tap 1: html eb40854d
 [2] data-pl=info "Music · LoungeNothing playingPick a playlist, station or album"
-  tap 1: more-info media_player.demo_lounge_audio; html 384da635
+  tap 1: more-info media_player.demo_lounge_audio; html 175f3cc5
 [3] data-pl=lib "Choose music"
-  tap 1: music library open (1) for media_player.demo_lounge_audio; html 384da635
+  tap 1: html 73b0f74d
 [4] data-more=weather.demo_forecast_home "6°Unusual weatherWind 6 m/s N · 83% humidity"
-  tap 1: more-info weather.demo_forecast_home; html 384da635
+  tap 1: more-info weather.demo_forecast_home; html 175f3cc5
 [5] data-robot=robot data-vac=all "Vacuum everywhereError · 100%"
-  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum cleaning everywhere"; button text "Vacuum everywhereStarting… · 100%"; html daf1965a
+  tap 1: button text "Tap againError · 100%"; button class "pb rc-vb warn"; html 55a96d15

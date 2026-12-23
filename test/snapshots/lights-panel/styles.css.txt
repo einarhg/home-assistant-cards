@@ -12,7 +12,7 @@ button,select{font-family:inherit;color:inherit;-webkit-appearance:none;appearan
 :host([framed]) :is(.bg,.shade){display:none}
 .glass,.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .card{position:relative;border-radius:calc(var(--u)*3.4);padding:calc(var(--u)*2.2) calc(var(--u)*2.6);min-width:0}
-.ttl{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*1);min-height:calc(var(--u)*4.4);font-size:calc(var(--u)*2.5);font-weight:600;margin-bottom:calc(var(--u)*1.6)}
+.ttl{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*1);min-height:calc(var(--u)*4.4);font-size:calc(var(--u)*2.5);font-weight:600;margin-bottom:calc(var(--u)*1.6);padding-right:var(--close,0)}
 .ttl>span:first-child{display:flex;align-items:center;gap:calc(var(--u)*1.2);min-width:0}
 .ttl>span:first-child ha-icon{--mdc-icon-size:calc(var(--u)*3.2);opacity:.7}
 .ttl>span+span,.ttl .hint{font-size:calc(var(--u)*1.9);font-weight:400;opacity:.6}

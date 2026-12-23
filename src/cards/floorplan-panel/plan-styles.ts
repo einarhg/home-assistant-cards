@@ -89,9 +89,9 @@ export const fixturesCss = [
   '.bd.hot{background:rgba(255,140,90,.45);border-color:rgba(255,190,140,.8)}',
   '.bd.wait{color:#ffb347;border-color:rgba(255,179,71,.75);background:rgba(255,150,60,.22);animation:waitp 4s ease-in-out infinite}',
   '@keyframes waitp{0%,100%{box-shadow:0 0 0 rgba(255,170,60,0)}50%{box-shadow:0 0 calc(var(--k)*18px) rgba(255,170,60,.7)}}',
-  `.bd .lbl{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:${k(3)};font-size:${k(10.5)};
-    white-space:nowrap;opacity:.8;font-variant-numeric:tabular-nums;background:rgba(10,16,36,.55);
-    padding:${k(1)} ${k(6)};border-radius:${k(8)};height:${k(15)};line-height:${k(13)}}`,
+  `.bd .lbl{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:${k(4)};font-size:max(12px,${k(11)});
+    white-space:nowrap;background:rgba(10,16,36,.8);padding:2px 7px;border-radius:9px;line-height:1.25}
+  .bd .lbl:empty{display:none}`,
   spinKeyframes,
   drumCss,
   `.bd .washer{width:${k(23)};height:${k(28)}}`,
@@ -125,9 +125,8 @@ export const liveCss = [
   '.spk.on{background:rgba(125,211,252,.85);color:#06202e;box-shadow:0 0 calc(var(--k)*16px) rgba(125,211,252,.7)}',
   '.spk.paused{color:#7dd3fc}',
   `.spk .st{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:calc(var(--k)*3px);
-    max-width:calc(var(--k)*170px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-    font-size:calc(var(--k)*10.5px);background:rgba(10,16,36,.6);padding:calc(var(--k)*1px) calc(var(--k)*7px);
-    border-radius:calc(var(--k)*8px);color:#fff}`,
+    max-width:max(140px,calc(var(--k)*170px));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:max(12px,${k(11)});background:rgba(10,16,36,.8);padding:2px 7px;border-radius:9px;line-height:1.25;color:#fff}`,
   '.wxp .sn,.wxp .rn{display:none}',
   '.wxp.snow .sn{display:block;fill:rgba(255,255,255,.75);animation:fallL linear infinite}',
   '.wxp.rain .rn{display:block;stroke:rgba(170,215,255,.36);stroke-width:1.3;stroke-linecap:round;animation:fallL linear infinite}',

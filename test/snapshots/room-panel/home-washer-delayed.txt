@@ -41,13 +41,13 @@
 <div class="ctl">
 <button class="rb" data-act="minus" aria-label="Lower">
 <ha-icon icon="mdi:minus"></ha-icon></button>
-<div class="modes">
-<button class="mode on" style="--mc:#ff7a3d" data-act="mode" data-mode="heat" aria-label="heat">
-<ha-icon icon="mdi:fire"></ha-icon></button>
-<button class="mode " style="--mc:#8a94ad" data-act="mode" data-mode="off" aria-label="off">
-<ha-icon icon="mdi:power"></ha-icon></button></div>
 <button class="rb" data-act="plus" aria-label="Raise">
-<ha-icon icon="mdi:plus"></ha-icon></button></div></div>
+<ha-icon icon="mdi:plus"></ha-icon></button>
+<div class="modes">
+<button class="mode on live" style="--mc:#ff7a3d" data-act="mode" data-mode="heat" aria-label="heat" aria-pressed="true">
+<ha-icon icon="mdi:fire"></ha-icon></button>
+<button class="mode" style="--mc:#8a94ad" data-act="mode" data-mode="off" aria-label="off" aria-pressed="false">
+<ha-icon icon="mdi:power"></ha-icon></button></div></div></div>
 <div class="card light">
 <div class="lvb on tall" style="--lc:255,182,74;--lp:50%" role="slider" aria-label="Living room brightness" aria-valuenow="50" id="lsl"><b></b>
 <button class="lvb-i" data-act="light" aria-label="Turn off">
@@ -88,4 +88,4 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Wash scheduled"
-  tap 1: more-info sensor.demo_washing_machine_operation_state; html 23c8a9cb
+  tap 1: more-info sensor.demo_washing_machine_operation_state; html c3016ce2

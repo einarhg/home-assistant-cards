@@ -61,15 +61,19 @@ export function weatherCardHtml(hass: HassStates | undefined, home: Home, hourly
   ].join('');
 }
 
-/** A button per robot: "Vacuum everywhere", or "Send vacuum home" while it cleans. */
-export function vacuumsHtml(hass: HassStates | undefined, home: Home, pressed: (vacuum: Vacuum) => string) {
+/** What waits for a second tap when a robot is to clean everywhere: this and its ID. */
+export const EVERYWHERE = 'everywhere ';
+
+/** A button per robot: "Vacuum everywhere", or "Send vacuum home" while it cleans. `armed` waits for a second tap. */
+export function vacuumsHtml(hass: HassStates | undefined, home: Home, pressed: (vacuum: Vacuum) => string, armed: string | null) {
   const vacuums = devicesOf(home, 'vacuum');
   const several = vacuums.length > 1;
   return vacuums.map((vacuum) => {
     const { cleaning, battery, text } = readVacuum(hass, vacuum);
     const [look, to, hint, title, icon] = cleaning
       ? [' go', 'home', 'Send the vacuum home', `Send ${several ? vacuum.name : 'vacuum'} home`, 'mdi:home-import-outline']
-      : ['', 'all', 'Clean everywhere', `${several ? vacuum.name : 'Vacuum'} everywhere`, 'mdi:play'];
+      : armed === EVERYWHERE + vacuum.id ? [' warn', 'all', 'Clean everywhere', 'Tap again', 'mdi:play']
+        : ['', 'all', 'Clean everywhere', `${several ? vacuum.name : 'Vacuum'} everywhere`, 'mdi:play'];
     const status = (pressed(vacuum) || text) + (battery == null ? '' : ` · ${Math.round(battery)}%`);
     return [
       `<button class="pb rc-vb${look}" data-vac="${to}" data-robot="${esc(vacuum.id)}" aria-label="${hint}">`,

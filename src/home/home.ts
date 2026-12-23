@@ -90,6 +90,7 @@ export interface Home {
   chart: { entity: string; name: string; colour: string }[];
   climateModes: string[];
   separateLights: string[];
+  ignoredFindings: string[];
   pages: NonNullable<NonNullable<Settings['home']>['pages']>;
   tabs?: Tab[] | undefined;
   sections?: Section[] | undefined;
@@ -247,6 +248,7 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
     rooms, lit, devices, floors, films: set.films, chart,
     actions: (set.actions ?? []).map(({ show = SCREENS, message, ...a }) => ({ ...a, show, message: message ?? a.name })),
     climateModes: set.home?.climate_modes ?? ['off', 'auto', 'heat', 'cool'], separateLights: set.home?.separate_lights ?? [],
+    ignoredFindings: set.home?.ignored_findings ?? [],
     pages: set.home?.pages ?? {}, tabs: set.home?.tabs, sections: set.home?.sections,
   };
   return problems.length ? { problems, missing } : { home, problems, missing };

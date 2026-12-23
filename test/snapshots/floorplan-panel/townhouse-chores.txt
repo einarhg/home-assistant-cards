@@ -334,7 +334,7 @@
 <div class="bd " id="bd-dryer" data-kind="appliance" data-wash="dryer" style="left:89.362%;top:43.000%" title="Dryer off">
 <ha-icon icon="mdi:tumble-dryer"></ha-icon></div>
 <div class="bd " id="bd-robot-down" data-kind="vacuum" data-dock="robot-down" style="left:63.830%;top:33.000%">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl">Docked</span></div>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl"></span></div>
 <div class="bd good" id="bd-smoke-down" data-kind="smoke" data-more="binary_sensor.smoke_downstairs" style="left:13.298%;top:21.500%">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
 <div class="spk on" id="spk-kitchen-speaker" data-act="spk" data-e="media_player.kitchen" title="Kitchen" style="left:62.766%;top:8.000%">
@@ -461,8 +461,8 @@
 
 ## Buttons
 [0] data-e=robot-down data-cl=robot "Dusty"
-  tap 1: html ae12a5c4
+  tap 1: html 50a77526
 [1] data-e=robot-up data-cl=robot "Sweeps"
-  tap 1: button class "on"; html 35216c97
+  tap 1: button class "on"; html d9526dd1
 [2] data-cl=go "Clean kitchen"
-  tap 1: call vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}; html 684e0d0d
+  tap 1: call vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}; html 24c3fe87

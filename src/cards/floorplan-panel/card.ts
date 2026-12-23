@@ -113,8 +113,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   override reset() {
     this.built = false;
     this.resetData();
-    if (this.music.isOpen) this.music.open(false);
-    this.music.pending = null;
+    this.music.reset();
     this.room = undefined;
     this.picked = undefined;
     this.screens.reset();
@@ -190,9 +189,9 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.sheet.lights.reset();
     this.feed.close();
     this.climate.close();
+    this.header.health.close();
     this.map.reset();
     this.robots.forEach((robot) => robot.reset());
-    this.music.library.close();
     if (this.popup.panel) this.popup.close();
   }
 
@@ -206,7 +205,6 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.screens.setHass(hass);
     const health = this.shadowRoot.querySelector('home-health-card');
     if (health) health.hass = hass;
-    this.music.library.update();
     if (!this.built || !this.shadowRoot.getElementById('stage')) this.build();
     if (this.isConnected) this.feed.connect(hass, this.home.weather);
     return true;
@@ -265,10 +263,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.style.setProperty('--map-top', `${top}px`);
     this.style.setProperty('--plan', `${this.floor.view.w}/${this.floor.view.h}`);
     this.style.setProperty('--stH', `${Math.max(240, (sr.getElementById('root')?.clientHeight ?? 0) - top - 12)}px`);
-    if (this.popup.panel || this.music.isOpen) {
-      const popup = sr.querySelector<HTMLElement>('.wpop.open');
-      if (popup) this.placePopup(popup);
-    }
+    if (this.popup.panel) this.placePopup(sr.getElementById('wpop')!);
     const w = stage.clientWidth;
     const h = stage.clientHeight;
     const away = !this.tabs.onMap && width > 0; // another screen is open: build the plan now, size it when it shows
@@ -307,7 +302,6 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     });
     this.map.drawTv(this.model);
     this.glow.drawSun();
-    this.music.draw();
     this.header.draw();
     this.tabs.draw();
     this.side.draw();

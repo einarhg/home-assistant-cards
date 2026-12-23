@@ -388,7 +388,7 @@
 <div class="bd wait" id="bd-washer" data-kind="appliance" data-wash="washer" style="left:8.203%;top:15.833%" title="Empty washer">
 <ha-icon icon="mdi:washing-machine"></ha-icon></div>
 <div class="bd bad" id="bd-robot" data-kind="vacuum" data-dock="robot" style="left:27.344%;top:24.896%">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl">Error</span></div>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl">Needs help</span></div>
 <div class="vdot" id="vdot-robot" style="left:27.344%;top:24.896%"><i class="nose"></i>
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></div>
 <div class="bd hot" id="bd-hot-tub" data-kind="heater" data-more="switch.demo_hot_tub" style="left:80.000%;top:90.104%">
@@ -513,9 +513,9 @@
 <input class="pl-v" type="range" min="0" max="100" step="1" value="0" style="--p:0%" disabled="" aria-label="Volume"><b class="pl-n"></b></div>
 <div class="dk-more">
 <div class="speakers" role="group" aria-label="Speaker">
-<button data-mu="spk" data-ent="media_player.demo_speaker_2" class="pill sm">
+<button data-mu="spk" data-ent="media_player.demo_speaker_2" class="">
 <ha-icon icon="mdi:speaker"></ha-icon>Study</button>
-<button data-mu="spk" data-ent="media_player.demo_second_tv" class="pill sm">
+<button data-mu="spk" data-ent="media_player.demo_second_tv" class="">
 <ha-icon icon="mdi:television"></ha-icon>TV</button></div></div></div>
 <div class="lib">
 <home-music-library embedded=""></home-music-library></div></section></div></div></div>

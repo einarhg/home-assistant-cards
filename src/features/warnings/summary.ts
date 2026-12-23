@@ -4,7 +4,6 @@ import { stateObj } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { greeting, timeText } from '../../core/time.ts';
 import { readAppliance, timeLeft } from '../../devices/appliance/index.ts';
-import { readHeater } from '../../devices/heater.ts';
 import { readVacuum } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { devicesOf } from '../../home/home.ts';
@@ -64,8 +63,7 @@ function appliances(hass: Hass, home: Home) {
       return `${appliance.name} done${Number.isFinite(since) ? ` ${duration(Date.now() - since)} ago` : ''}.`;
     }
   }
-  const heating = devicesOf(home, 'heater').find((heater) => readHeater(hass, heater).heating);
-  return heating && `${heating.name} is heating.`;
+  return undefined;
 }
 
 const isWet = (condition?: string | null) => /rain|pour|snow|hail/.test(condition || '');
@@ -113,7 +111,8 @@ function timeOfDay(hass: Hass, home: Home, { hour, lights }: Now, outside: strin
   return `Good morning. ${outside ? `${outside} and ` : ''}${weatherName(String(weather.state)).toLowerCase()}.`;
 }
 
-/** The one most useful thing right now: the first of these there is. `outside` is its temperature, like "-2°". */
+/** The one most useful thing right now: the first of these there is. What goes on for days, like a hot tub that heats, is
+ *  no news and belongs elsewhere. `outside` is its temperature, like "-2°". */
 export function summaryLine(hass: Hass, home: Home, now: Now) {
   const { temp, fallback } = outsideReading(hass, home);
   const outside = temp == null ? '' : `${Math.round(temp)}°${fallback ? ' forecast' : ''}`;

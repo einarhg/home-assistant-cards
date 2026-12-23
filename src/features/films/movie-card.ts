@@ -21,7 +21,7 @@ type Levels = Record<Preset, Record<string, number>>;
  * The `fill` attribute (with `embedded`): as high as its parent, the parts spread out.
  *
  * The `wide` attribute (with `embedded`): on a small landscape touch panel the menu fills the screen without
- * scrolling, the picture and levels on the left, the buttons on the right. The parent gives it its height and its
+ * scrolling, the picture on the left, the buttons on the right. The parent gives it its height and its
  * unit --u, and leaves the top left corner free for a back button. --px is one pixel on a panel 375 high.
  */
 const px = (n: number) => `calc(var(--px)*${n})`;
@@ -38,9 +38,6 @@ const wideCss = `@media (orientation:landscape){
     header span{font-size:${px(15)}}
     :is(.scene,.film,.bars){margin:0;grid-area:2/1}
     .scene svg{border-radius:${px(16)}}
-    .levels{grid-area:3/1;margin:0;display:grid;grid-template-columns:repeat(3,1fr);text-align:left;
-      gap:${px(6)} ${px(12)};font-size:${px(15)};align-content:center}
-    .levels span{display:flex;justify-content:space-between;padding:0 ${px(6)}}
     nav{padding:${px(4)};gap:${px(4)}}
     nav button{min-height:${px(48)}}
     article>nav{grid-area:2/2/4;grid-template-columns:1fr;border-radius:${px(20)}}
@@ -48,10 +45,8 @@ const wideCss = `@media (orientation:landscape){
     article>nav button ha-icon{display:block;--mdc-icon-size:${px(24)}}
     .follow{grid-area:4/1;padding:0 ${px(6)};font-size:${px(16)};min-height:${px(48)};--mdc-icon-size:${px(34)}}
     .edit{grid-area:4/2;margin:0;width:100%;min-height:${px(48)};font-size:${px(16)};background:#ffffff12;border-radius:${px(16)};--mdc-icon-size:${px(20)}}
-    footer{grid-area:4/1;margin:0;font-size:${px(13)}}
-    article:has(.follow)>footer{display:none}
     article:has(fieldset){grid-template-columns:1fr 1fr}
-    article:has(fieldset)>footer{grid-area:4/1/5/3;font-size:${px(15)}}
+    footer{grid-area:4/1/5/3;margin:0;font-size:${px(15)}}
     fieldset{grid-area:3/1/4/3;grid-template-columns:1fr 1fr;margin:0;align-content:start;--lvb-h:${px(52)};--u:${px(8)};gap:${px(6)}}
     article>.pair{grid-area:2/1;grid-template-columns:1fr 1fr;margin:0}
     article>fieldset~.pair{grid-column:2}
@@ -227,11 +222,10 @@ export class Movie extends BaseCard<object> {
 
   /** What stands in the way, or what is going on. */
   private status(films: Films) {
-    if (films.mode && this.ready && !this.busy) return this.saved ? stateOf(this.hass, films.mode).split(' · ')[0]! : 'Inactive';
     if (!['on', 'off'].includes(stateOf(this.hass, films.script))) return 'Lighting script unavailable';
     if (this.busy) return 'Changing lights…';
     if (!this.ready) return 'A light is unavailable';
-    return this.saved ? 'Original lighting saved' : this.home.rooms.find(({ id }) => id === films.room)?.name ?? '';
+    return this.saved ? 'Restore brings the lights back' : this.home.rooms.find(({ id }) => id === films.room)?.name ?? '';
   }
 
   /** The home's drawing of the room, its lamps glowing as they do, or a bar for each group. */
@@ -248,30 +242,32 @@ export class Movie extends BaseCard<object> {
     return `<div class="scene" style="${vars.join(';')}">${artwork}</div>`;
   }
 
-  /** The film or the room, the lamps' levels, and what to do with them. */
+  /** The preset the lights are at now, if one is. */
+  private get preset() {
+    return this.saved ? stateOf(this.hass, this.films.mode).split(' · ')[0]!.toLowerCase() : '';
+  }
+
+  /** The film or the room, and what to do with the lights. They can follow the player once a preset is on. */
   private menu(films: Films) {
-    const { setup, saved, busy } = this;
+    const { setup, saved, busy, preset } = this;
     const levels = films.lamps.map((group) => this.level(group));
-    const source = esc(filmModule(setup).name);
-    const follow = [
-      `<button class="follow" data-a="toggle" role="switch" aria-checked="${this.following}" ${!saved || busy ? 'disabled' : ''}>`,
-      `Follow ${source} ${haIcon(`mdi:toggle-switch${this.following ? '' : '-off-outline'}`)}</button>`,
-    ].join('');
-    const buttons = Object.entries(presets).map(([key, [title, icon]]) => [
-      `<button data-a="${key}" class="${key === 'film' ? 'primary' : ''}" ${busy || !this.ready || (key === 'restore' && !saved) ? 'disabled' : ''}>`,
-      `${haIcon(`mdi:${icon}`)}${title}</button>`,
-    ].join(''));
-    const note = saved ? 'Restore brings back the original lighting. Restarting Home Assistant or reloading scenes clears this snapshot.'
-      : `Film also turns on Follow ${source}. Intermission keeps the lights up until you choose Film or Restore.`;
+    const follow = saved && films.mode ? [
+      `<button class="follow" data-a="toggle" role="switch" aria-checked="${this.following}" ${busy ? 'disabled' : ''}>`,
+      `Follow ${esc(filmModule(setup).name)} ${haIcon(`mdi:toggle-switch${this.following ? '' : '-off-outline'}`)}</button>`,
+    ].join('') : '';
+    const buttons = Object.entries(presets).map(([key, [title, icon]]) => {
+      const restores = key === 'restore';
+      const dead = busy || !this.ready || (restores && !saved);
+      const look = (restores ? '' : ` aria-pressed="${key === preset}"`) + (dead ? ' disabled' : '');
+      return `<button data-a="${key}"${look}>${haIcon(`mdi:${icon}`)}${title}</button>`;
+    });
     return `<header>
         <h2>${haIcon('mdi:movie-open-outline')}${esc(films.name ?? 'Movie night')}</h2><span role="status">${esc(this.status(films))}</span>
       </header>
       ${filmHtml(this.hass, setup, this.playerId) || this.picture(films, levels)}
-      ${films.mode ? follow : ''}
-      <div class="levels">${films.lamps.map(({ name }, i) => `<span>${esc(name)} <b>${levels[i] == null ? '—' : `${levels[i]}%`}</b></span>`).join('')}</div>
       <nav>${buttons.join('')}</nav>
-      ${films.levels ? `<button class="edit" data-a="edit">${haIcon('mdi:tune')}Edit presets</button>` : ''}
-      <footer>${note}</footer>`;
+      ${follow}
+      ${films.levels ? `<button class="edit" data-a="edit">${haIcon('mdi:tune')}Edit presets</button>` : ''}`;
   }
 
   static override styles = panelCss + levelBarRowCss + `
@@ -286,17 +282,14 @@ export class Movie extends BaseCard<object> {
     fieldset{--u:clamp(7px,1.8cqw,8px);--lvb-h:46px;display:grid;gap:6px;border:0;padding:0;margin:12px 0 0;min-width:0}
     .lvb:focus-visible{outline:2px solid #98d6ff;outline-offset:1px}
     :host([embedded]) .scene{margin-top:14px}
-    :host([embedded]) .levels{margin:15px 0}
+    article>nav{margin-top:18px}
+    :host([embedded]) article>header{padding-right:var(--close,0)}
     :host([embedded]) footer{margin-top:12px}
     :host([fill]),:host([fill]) :is(main,article){height:100%}
     :host([fill]) article{display:flex;flex-direction:column;justify-content:space-between}
     .scene{margin-top:22px}
     svg{width:100%;display:block;border-radius:16px}
-    .levels{display:flex;justify-content:space-evenly;flex-wrap:wrap;gap:12px;margin:22px 0;color:#bcc8df;font-size:clamp(13px,2cqw,17px)}
-    @container(max-width:840px){.levels:has(span:nth-child(6)){display:grid;grid-template-columns:repeat(3,1fr);text-align:center}}
-    b{color:white;font-weight:550;margin-left:4px}
     footer{justify-content:center;text-align:center;margin-top:18px;line-height:1.45}
-    @container(max-width:540px){.levels,.levels:has(span:nth-child(6)){display:grid;grid-template-columns:1fr 1fr;text-align:center}}
     ${wideCss}
   `;
 }

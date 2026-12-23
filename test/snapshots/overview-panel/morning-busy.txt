@@ -442,24 +442,36 @@
 [8] data-sel=select.demo_washing_machine_spin_speed data-w=washer "400 rpm600 rpm700 rpm800 rpm900 rpm1000 rpm1200 rpm1400 rpm1500 rpm1600 rpm"
   tap 1: picked rpm1500; call select.select_option {"entity_id":"select.demo_washing_machine_spin_speed","option":"rpm1500"}
   tap 2: picked rpm1600; call select.select_option {"entity_id":"select.demo_washing_machine_spin_speed","option":"rpm1600"}
-[9] data-a=info data-e=lock.demo_front "LockedUnlock…"
+[9] data-a=wpower data-w=washer ""
+  tap 1: call switch.toggle {"entity_id":"switch.demo_washing_machine_power"}
+  tap 2: call switch.toggle {"entity_id":"switch.demo_washing_machine_power"}
+[10] data-a=wstart data-w=washer ""
+  tap 1: call button.press {"entity_id":"button.demo_washing_machine_start"}
+  tap 2: call button.press {"entity_id":"button.demo_washing_machine_start"}
+[11] data-a=wpause data-w=washer ""
+  tap 1: call button.press {"entity_id":"button.demo_washing_machine_pause"}
+  tap 2: call button.press {"entity_id":"button.demo_washing_machine_pause"}
+[12] data-a=wstop data-w=washer ""
+  tap 1: button class "rb  arm"
+  tap 2: call button.press {"entity_id":"button.demo_washing_machine_abort"}; button class "rb "
+[13] data-a=info data-e=lock.demo_front "LockedUnlock…"
   tap 1: more-info lock.demo_front
   tap 2: more-info lock.demo_front
-[10] data-a=info data-e=binary_sensor.demo_door_sensor_contact "OpenFront door"
+[14] data-a=info data-e=binary_sensor.demo_door_sensor_contact "OpenFront door"
   tap 1: more-info binary_sensor.demo_door_sensor_contact
   tap 2: more-info binary_sensor.demo_door_sensor_contact
-[11] data-a=info data-e=cover.demo_curtain "Left curtainClosed"
+[15] data-a=info data-e=cover.demo_curtain "Left curtainClosed"
   tap 1: more-info cover.demo_curtain
   tap 2: more-info cover.demo_curtain
-[12] data-a=info data-e=cover.demo_curtain_2 "Right curtain40% open"
+[16] data-a=info data-e=cover.demo_curtain_2 "Right curtain40% open"
   tap 1: more-info cover.demo_curtain_2
   tap 2: more-info cover.demo_curtain_2
-[13] data-a=info data-e=vacuum.demo_robot_robot_cleaner "Vacuuming64% battery · 18.3 m² · 13 min"
+[17] data-a=info data-e=vacuum.demo_robot_robot_cleaner "Vacuuming64% battery · 18.3 m² · 13 min"
   tap 1: more-info vacuum.demo_robot_robot_cleaner
   tap 2: more-info vacuum.demo_robot_robot_cleaner
-[14] data-a=vgo data-v=robot "Stop & go home"
+[18] data-a=vgo data-v=robot "Stop & go home"
   tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}
   tap 2: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}
-[15] data-pl=info "Now playing · LoungePlay That Funky MusicWild Cherry · Wild Cherry"
+[19] data-pl=info "Now playing · LoungePlay That Funky MusicWild Cherry · Wild Cherry"
   tap 1: more-info media_player.demo_lounge_audio
   tap 2: more-info media_player.demo_lounge_audio

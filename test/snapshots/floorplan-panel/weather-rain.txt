@@ -388,7 +388,7 @@
 <div class="bd " id="bd-washer" data-kind="appliance" data-wash="washer" style="left:8.203%;top:15.833%" title="Washer ready">
 <ha-icon icon="mdi:washing-machine"></ha-icon></div>
 <div class="bd " id="bd-robot" data-kind="vacuum" data-dock="robot" style="left:27.344%;top:24.896%">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl">Charged · 100%</span></div>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl"></span></div>
 <div class="vdot" id="vdot-robot" style="left:27.344%;top:24.896%"><i class="nose"></i>
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></div>
 <div class="bd hot" id="bd-hot-tub" data-kind="heater" data-more="switch.demo_hot_tub" style="left:80.000%;top:90.104%">
@@ -494,4 +494,4 @@
 
 ## Buttons
 [0] data-more=weather.demo_forecast_home "6°RainyWind 6 m/s N · 83% humidity"
-  tap 1: more-info weather.demo_forecast_home; html b7e63e4a
+  tap 1: more-info weather.demo_forecast_home; html e446d511

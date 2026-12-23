@@ -40,9 +40,9 @@
 <div class="ctl">
 <button class="rb dis" data-act="minus" aria-label="Lower">
 <ha-icon icon="mdi:minus"></ha-icon></button>
-<div class="modes"></div>
 <button class="rb dis" data-act="plus" aria-label="Raise">
-<ha-icon icon="mdi:plus"></ha-icon></button></div></div>
+<ha-icon icon="mdi:plus"></ha-icon></button>
+<div class="modes"></div></div></div>
 <div class="card light">
 <div class="lvb tall" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Living room brightness" aria-valuenow="0" id="lsl"><b></b>
 <button class="lvb-i" data-act="light" aria-label="Turn on">
@@ -76,6 +76,6 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Washer offline"
-  tap 1: more-info sensor.demo_washing_machine_operation_state; html f22c7ed6
+  tap 1: more-info sensor.demo_washing_machine_operation_state; html 073bf6f6
 [1] data-act=cleanup data-id=robot "Vacuum this roomDocked"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}; button text "Vacuum this roomStarting…"; html 32d3a79a
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}; button text "Vacuum this roomStarting…"; html e4dbf7ba

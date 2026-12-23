@@ -27,7 +27,7 @@
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
 <div class="chips">
-<button class="chip al" id="alc" aria-haspopup="dialog" aria-label="Warnings and Home health" data-alert="" style="">
+<button class="chip al" id="alc" aria-haspopup="dialog" aria-label="Home health" data-alert="" style="">
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
 <div class="main">
 <div class="stage" id="stage">
@@ -390,7 +390,7 @@
 <div class="bd " id="bd-washer" data-kind="appliance" data-wash="washer" style="left:8.203%;top:15.833%" title="Washer ready">
 <ha-icon icon="mdi:washing-machine"></ha-icon></div>
 <div class="bd " id="bd-robot" data-kind="vacuum" data-dock="robot" style="left:27.344%;top:24.896%">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl">Charged · 100%</span></div>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl"></span></div>
 <div class="vdot" id="vdot-robot" style="left:27.344%;top:24.896%"><i class="nose"></i>
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></div>
 <div class="bd hot" id="bd-hot-tub" data-kind="heater" data-more="switch.demo_hot_tub" style="left:80.000%;top:90.104%">
@@ -506,11 +506,11 @@
 <input class="pl-v" type="range" min="0" max="100" step="1" value="100" style="--p:100%" aria-label="Volume"><b class="pl-n">100%</b></div>
 <div class="dk-more">
 <div class="speakers" role="group" aria-label="Speaker">
-<button data-mu="spk" data-ent="media_player.demo_lounge_audio" class="pill sm on">
+<button data-mu="spk" data-ent="media_player.demo_lounge_audio" class="on">
 <ha-icon icon="mdi:speaker"></ha-icon>Lounge</button>
-<button data-mu="spk" data-ent="media_player.demo_speaker_2" class="pill sm">
+<button data-mu="spk" data-ent="media_player.demo_speaker_2" class="">
 <ha-icon icon="mdi:speaker"></ha-icon>Study</button>
-<button data-mu="spk" data-ent="media_player.demo_second_tv" class="pill sm">
+<button data-mu="spk" data-ent="media_player.demo_second_tv" class="">
 <ha-icon icon="mdi:television"></ha-icon>TV</button></div></div></div>
 <div class="lib">
 <home-music-library embedded=""></home-music-library></div></section>
@@ -541,4 +541,4 @@
 
 ## Buttons
 [0] data-pl=info "Play That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html fa916d25
+  tap 1: more-info media_player.demo_lounge_audio; html f98d3757

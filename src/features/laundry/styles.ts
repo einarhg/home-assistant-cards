@@ -15,7 +15,7 @@ export const laundryCss = `
   .note{display:block;font-size:${u(1.8)};opacity:.6;margin-top:${u(1.2)};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .wctl{display:flex;justify-content:space-between;gap:${u(1)};margin-top:${u(1.2)}}
   .wctl .rb{width:${u(9)};height:${u(9)}}
-
+  .won.won{width:100%;height:auto;min-height:48px;margin-top:${u(1.6)};font-size:max(15px,${u(2.1)})}
 `;
 
 export const laundryGrid = `

@@ -11,6 +11,7 @@ import { devicesOf } from '../../home/home.ts';
 import type { Tab } from '../../home/settings.ts';
 import { bindHold } from '../../ui/hold.ts';
 import type { HomeMap } from './card.ts';
+import { EVERYWHERE } from './rail.ts';
 
 type Control = HTMLElement | SVGElement;
 
@@ -74,7 +75,11 @@ export function wireActions(card: HomeMap) {
     vac(el, value) {
       const robot = vacuum(el.dataset.robot);
       const home = value === 'home';
-      if (robot) void card.report(card.vacuumControl.run(robot, { do: home ? 'home' : 'start' }), home ? 'Vacuum going home' : 'Vacuum cleaning everywhere');
+      // Cleaning the whole home is more than a tap by mistake should start.
+      const sure = home || (robot && card.confirm.tap(EVERYWHERE + robot.id));
+      card.redraw();
+      if (!robot || !sure) return;
+      void card.report(card.vacuumControl.run(robot, { do: home ? 'home' : 'start' }), home ? 'Vacuum going home' : 'Vacuum cleaning everywhere');
     },
     fx(_el, key) {
       const item = card.model.lampByKey(key);
@@ -102,13 +107,12 @@ export function wireActions(card: HomeMap) {
       const id = card.side.film;
       if (id) void controlFilm(card, id, action, () => card.side.tick());
     },
-    mu: (el) => card.music.action(el),
+    mu: (el) => card.music.moveTo(el.dataset.ent),
   };
   const keys = Object.keys(actions);
   const selector = keys.map((key) => `[data-${key}]`).join(',');
   root.addEventListener('click', (ev) => {
     if (!(ev.target instanceof Element)) return;
-    if (ev.target.id === 'mpop') return card.music.open(false);
     if (ev.target.id === 'wpop') return card.popup.close();
     const el = ev.target.closest(selector);
     if (!el && card.room && ev.target.closest('#stage')) {

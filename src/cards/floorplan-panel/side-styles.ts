@@ -4,15 +4,10 @@ import { playerCss } from '../../features/music/music.ts';
 import { u } from '../../ui/styles.ts';
 
 export const sideCss = [
-  // Music: the shared player (side panel and popup); the popup's box and its row of speakers
+  // Music: the shared player
   playerCss,
   '#rc-mu{padding:0;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}',
-  '.mu-row{display:flex;gap:calc(var(--u)*1);overflow-x:auto;scrollbar-width:none;min-height:calc(var(--u)*4.6)}',
-  '.mu-row::-webkit-scrollbar{display:none}',
-  '.mu-row ha-icon{--mdc-icon-size:calc(var(--u)*2.4)}',
-  '.mu-row .playing ha-icon{color:#7dd3fc}',
   '.fx:active,.bd:active,.spk:active,.rchip:active,.chip[data-more]:active{scale:.92}',
-  '.mu-row button.pend{animation:blink 1s infinite}',
   // Summary header and side panel
   '.side{display:none}',
   '.main{flex:1 1 auto;display:flex;gap:calc(var(--u)*1.8);min-height:0}',

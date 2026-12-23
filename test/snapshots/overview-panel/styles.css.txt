@@ -26,7 +26,7 @@ button,select{font-family:inherit;color:inherit;-webkit-appearance:none;appearan
 }
 .glass,.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .card{position:relative;border-radius:calc(var(--u)*3.4);padding:calc(var(--u)*2.2) calc(var(--u)*2.6);min-width:0}
-.ttl{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*1);min-height:calc(var(--u)*4.4);font-size:calc(var(--u)*2.5);font-weight:600;margin-bottom:calc(var(--u)*1.6)}
+.ttl{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*1);min-height:calc(var(--u)*4.4);font-size:calc(var(--u)*2.5);font-weight:600;margin-bottom:calc(var(--u)*1.6);padding-right:var(--close,0)}
 .ttl>span:first-child{display:flex;align-items:center;gap:calc(var(--u)*1.2);min-width:0}
 .ttl>span:first-child ha-icon{--mdc-icon-size:calc(var(--u)*3.2);opacity:.7}
 .ttl>span+span,.ttl .hint{font-size:calc(var(--u)*1.9);font-weight:400;opacity:.6}
@@ -208,6 +208,7 @@ button,select{font-family:inherit;color:inherit;-webkit-appearance:none;appearan
 .note{display:block;font-size:calc(var(--u)*1.8);opacity:.6;margin-top:calc(var(--u)*1.2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wctl{display:flex;justify-content:space-between;gap:calc(var(--u)*1);margin-top:calc(var(--u)*1.2)}
 .wctl .rb{width:calc(var(--u)*9);height:calc(var(--u)*9)}
+.won.won{width:100%;height:auto;min-height:48px;margin-top:calc(var(--u)*1.6);font-size:max(15px,calc(var(--u)*2.1))}
 .lockb{display:flex;align-items:center;gap:calc(var(--u)*1.8);width:100%;padding:calc(var(--u)*1.8) calc(var(--u)*2);border-radius:calc(var(--u)*2.6);border:1px solid;text-align:left;transition:scale .12s}
 .lockb.sky,.lockb.live,.lockb.run,.lockb.on{background:rgba(125,211,252,.24);border-color:rgba(125,211,252,.7);color:#e0f5ff}
 .lockb.warn{background:rgba(245,182,110,.16);border-color:rgba(245,182,110,.55);color:#f8cf9c}

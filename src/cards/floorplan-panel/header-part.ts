@@ -2,12 +2,14 @@
 // and the warnings button. The tabs are tabs-part.ts.
 
 import { areaName, stateOf } from '../../core/ha.ts';
+import { readHeater } from '../../devices/heater.ts';
+import { HealthWatch } from '../../features/health/watch.ts';
 import { esc } from '../../core/text.ts';
 import { clock, hourNow } from '../../core/time.ts';
 import { summaryLine } from '../../features/warnings/summary.ts';
 import { warnings } from '../../features/warnings/warnings.ts';
 import type { Warning } from '../../features/warnings/warnings.ts';
-import { lampsOf } from '../../home/home.ts';
+import { devicesOf, lampsOf } from '../../home/home.ts';
 import { roomReadings } from '../../home/rooms.ts';
 import { closeButton } from '../../ui/close.ts';
 import { haIcon } from '../../ui/icon.ts';
@@ -23,6 +25,8 @@ export class HeaderPart {
   }
 
   private warningMarkup = new WeakMap<Element, string>();
+  /** Counts what needs attention in Home health, for the number on the heart. */
+  health = new HealthWatch(() => this.draw());
 
   openWarnings() {
     const root = this.card.shadowRoot;
@@ -83,7 +87,7 @@ export class HeaderPart {
     if (day) day.textContent = date;
   }
 
-  /** What the second line says in turn: how warm it is inside and outside, the lamps, the music. */
+  /** What the second line says in turn: how warm it is inside and outside, the lamps, the music, and what heats for hours. */
   private facts(outside: string, lights: number, offline: number, alerts: Warning[]) {
     const { hass, home, music } = this.card;
     // A room with a warning may have a sensor that is stuck.
@@ -96,6 +100,7 @@ export class HeaderPart {
       [inside, outside && `${outside} outside`].filter(Boolean).join(' · '),
       lights ? `${lights} light${lights === 1 ? '' : 's'} on` : offline ? `${offline} offline` : 'All lights off',
       player && stateOf(hass, player) === 'playing' ? (area ? `Music in the ${area.toLowerCase()}` : 'Music playing') : '',
+      ...devicesOf(home, 'heater').filter((heater) => readHeater(hass, heater).heating).map(({ name }) => `${name} is heating`),
     ].filter(Boolean);
   }
 
@@ -132,16 +137,25 @@ export class HeaderPart {
         }
         this.draw();
       }, 8000);
-    const chip = sr.getElementById('alc');
-    if (chip) {
-      chip.style.display = al.length || home.pages.health ? '' : 'none';
-      if (home.pages.health) {
-        chip.classList.toggle('warn', !!al.length);
-        chip.setAttribute('aria-label', 'Warnings and Home health');
-        chip.querySelector('ha-icon')?.setAttribute('icon', al.length ? 'mdi:alert-outline' : 'mdi:heart-pulse');
-      }
-      chip.classList.toggle('bad', !!al.length && al[0]!.level >= 3);
-      card.setText('al-n', al.length ? String(al.length) : '');
+    this.drawChip(al);
+  }
+
+  /** The button for warnings. A home with a page for Home health has it always: a heart, with what needs attention there. */
+  private drawChip(al: Warning[]) {
+    const { card, health } = this;
+    const { hass, home } = card;
+    const chip = card.shadowRoot.getElementById('alc');
+    if (!chip) return;
+    const { health: page } = home.pages;
+    if (page && card.isConnected) health.connect(hass, home);
+    const count = al.length || (page ? health.count(home) : 0);
+    chip.style.display = al.length || page ? '' : 'none';
+    if (page) {
+      chip.classList.toggle('warn', !!al.length);
+      chip.setAttribute('aria-label', al.length ? 'Warnings and Home health' : count ? `Home health: ${count} need attention` : 'Home health');
+      chip.querySelector('ha-icon')?.setAttribute('icon', al.length ? 'mdi:alert-outline' : 'mdi:heart-pulse');
     }
+    chip.classList.toggle('bad', !!al.length && al[0]!.level >= 3);
+    card.setText('al-n', count ? String(count) : '');
   }
 }

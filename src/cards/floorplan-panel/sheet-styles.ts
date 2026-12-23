@@ -59,8 +59,10 @@ export const roomSheetCss = [
   ':host(.alarmon) .banner{display:flex}',
   `.wpop{position:absolute;z-index:8;display:none}`,
   '.wpop.open{display:flex}',
-  `.wcol{display:flex;flex-direction:column;align-items:flex-end;gap:${u(1.2)};width:min(100%,${u(100)});max-height:100%}`,
-  `.wbox{width:100%;overflow-y:auto;scrollbar-width:none;border-radius:${u(3.4)}}`,
+  // The button to close is in the corner of what the popup shows, which leaves --close for it beside its title.
+  `.wcol{position:relative;display:flex;width:min(100%,${u(100)});max-height:100%}`,
+  '.wcol>.x{position:absolute;z-index:1;top:12px;right:12px;background:#2a3557}',
+  `.wbox{--close:52px;width:100%;overflow-y:auto;scrollbar-width:none;border-radius:${u(3.4)}}`,
   '#wpop .wcol{max-width:480px}',
   '.wbox::-webkit-scrollbar{display:none}',
 ].join('');

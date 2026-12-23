@@ -1,17 +1,18 @@
 import { BaseCard } from '../../ui/base-card.ts';
 import { navigate, openMoreInfo } from '../../core/ha.ts';
 import type { HassRegistry, HassServices, HassStates } from '../../core/ha.ts';
-import { age, failedRuns, findings, week } from './health.ts';
+import { homeStore } from '../../home/store.ts';
+import { age, toIgnore } from './health.ts';
 import type { Category, Finding } from './health.ts';
-import { HistoryRequest } from '../../core/history.ts';
-import type { HassWebSocket, HistoryResult } from '../../core/history.ts';
+import type { HassWebSocket } from '../../core/history.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { panelCss } from '../../ui/panel.ts';
 import { esc } from '../../core/text.ts';
+import { HealthWatch } from './watch.ts';
 
 type Hass = HassRegistry & HassServices & HassStates & HassWebSocket & { user?: { is_admin?: boolean } };
 type Config = { path: string };
-const labels = { all:'All', attention:'Needs attention', review:'Review', off:'Power off' };
+const labels = { attention:'Needs attention', review:'Review', off:'Power off', ignored:'Ignored' };
 const icon = { offline:'lan-disconnect', stale:'clock-alert-outline', battery:'battery-alert', failed:'robot-dead', disabled:'robot-off-outline' };
 
 const EXPLAINED: Partial<Record<Finding['issues'][number]['kind'], string>> = {
@@ -45,63 +46,45 @@ function summary(g: Finding, now: number) {
 
 export class HealthCard extends BaseCard<Config, Hass> {
   protected override get defaults() { return { path: '' }; }
-  private request = new HistoryRequest();
-  private history?: HistoryResult;
-  private failures?: Map<string, number> | null;
-  private revision = 0;
-  private timer?: ReturnType<typeof setInterval>;
-  private started = false;
-  private filter: Category | 'all' = 'all';
+  private watch = new HealthWatch(() => this.redraw(), { history: true });
+  private filter: Category = 'attention';
   private expanded = new Set<string>();
   private rows: Finding[] = [];
 
   override start() {
-    this.first();
-    this.timer = setInterval(() => this.load(), 300000);
+    this.watch.connect(this.hass, this.home);
   }
   override stop() {
-    clearInterval(this.timer);
-    this.request.cancel();
-    this.revision++;
-    this.started = false;
+    this.watch.close();
   }
   override update(h: Hass | undefined) {
     super.update(h);
-    this.first();
-  }
-  /** Asks for history and traces as soon as there is a connection. */
-  private first() {
-    if (this.isConnected && !this.started && this.hass?.callWS) {
-      this.started = true;
-      void this.load();
-    }
-  }
-  private async load() {
-    const h = this.hass;
-    if (!h?.callWS) return;
-    const revision = ++this.revision;
-    // Never request unfiltered history. Powered-off controls need no outage estimate.
-    const ids = findings(h, this.home).filter(g => !g.power).flatMap(g => g.issues.filter(i => i.kind === 'offline').map(i => i.id));
-    this.request.cancel();
-    if (ids.length) void this.request.load(h, ids, week, result => {
-      this.history = result;
-      this.redraw();
-    }, { include_start_time_state:true, significant_changes_only:true });
-    let traces: unknown;
-    if (h.user?.is_admin !== false) {
-      try { traces = await h.callWS({ type:'trace/list', domain:'automation' }); }
-      catch { /* Non-admin accounts and older servers can lack trace access. */ }
-    }
-    if (revision !== this.revision) return;
-    this.failures = failedRuns(traces);
-    this.redraw();
+    if (this.isConnected) this.start();
   }
 
   override signature(h: Hass | undefined) {
-    this.rows = h ? findings(h, this.home, this.history, this.failures) : [];
+    this.rows = h ? this.watch.find(h, this.home) : [];
     return JSON.stringify([this.rows, Math.floor(Date.now()/60000), h?.user?.is_admin]);
   }
+  /** Adds a finding to the ones the home leaves out, or takes it off that list. */
+  private async ignore(key: string | undefined, ignored: boolean) {
+    const found = this.rows.find((g) => g.key === key);
+    if (!found) return;
+    try {
+      await homeStore.change((settings) => {
+        const known = new Set(settings.home?.ignored_findings);
+        if (ignored) toIgnore(found).forEach((id) => known.add(id));
+        else found.issues.forEach(({ id }) => known.delete(id));
+        settings.home = { ...settings.home, ignored_findings: [...known] };
+      });
+      this.toast(ignored ? `${found.name} is ignored` : `${found.name} counts again`);
+    } catch (error) {
+      this.toast(`Not saved: ${error instanceof Error ? error.message : 'Home Assistant refused'}`);
+    }
+  }
+
   override onAction(d: DOMStringMap) {
+    if (d.a === 'ignore' || d.a === 'heed') return void this.ignore(d.key, d.a === 'ignore');
     if (d.a === 'expand' && d.key) {
       if (!this.expanded.delete(d.key)) this.expanded.add(d.key);
     } else if (d.a === 'filter') this.filter = d.filter as typeof this.filter;
@@ -122,10 +105,15 @@ export class HealthCard extends BaseCard<Config, Hass> {
     const trace = automation && this.hass?.states?.[automation.id]?.attributes?.id;
     const path = g.device ? '/config/devices/device/' + encodeURIComponent(g.device)
       : trace ? '/config/automation/trace/' + encodeURIComponent(String(trace)) : '';
-    return `<div class="detail"><p>${explain(g)}</p>
-      ${g.power ? `<button data-a="info" data-entity="${esc(g.power)}">Check appliance power ↗</button>` : ''}
-      ${admin && path ? `<button data-a="nav" data-path="${esc(path)}">${g.device ? 'Open device' : 'View traces'} ↗</button>` : ''}
-      ${g.issues.map(item => `<button data-a="info" data-entity="${esc(item.id)}"><span>${esc(item.name)}<small>${esc(item.id)}</small></span>
+    const [act, word] = g.category === 'ignored' ? ['heed', 'Stop ignoring'] : ['ignore', 'Ignore'];
+    const buttons = [
+      g.power && `<button data-a="info" data-entity="${esc(g.power)}">Check appliance power ↗</button>`,
+      admin && path && `<button data-a="nav" data-path="${esc(path)}">${g.device ? 'Open device' : 'View traces'} ↗</button>`,
+      admin && !this.config.path && `<button data-a="${act}" data-key="${esc(g.key)}">${word}</button>`,
+    ].filter(Boolean).join('');
+    return `<div class="detail"><p>${explain(g)}</p>${buttons && `<div class="do">${buttons}</div>`}
+      ${g.issues.map(item => `<button class="item" data-a="info" data-entity="${esc(item.id)}">
+        <span>${esc(item.name)}<small>${esc(item.id)}</small></span>
         <span>${esc(item.value)}${g.power || item.kind === 'battery' ? '' : ' · ' + age(item.since,now)} ↗</span></button>`).join('')}</div>`;
   }
 
@@ -142,22 +130,24 @@ export class HealthCard extends BaseCard<Config, Hass> {
   override render() {
     const { rows, filter, config: { path } } = this;
     const now = Date.now();
-    const count = (category: string) => rows.filter((g) => category === 'all' || g.category === category).length;
+    const count = (category: string) => rows.filter((g) => g.category === category).length;
     if (path) { // the short one, for a dashboard
       return `<main><article><header><h2>Home health</h2><small>${count('attention')} need attention</small></header>
-        ${this.list(rows.filter((g) => !g.power).slice(0, 4), now)}
-        <button class="link" data-a="nav" data-path="${esc(path)}">View all (${rows.length}) ${haIcon('mdi:arrow-right')}</button></article></main>`;
+        ${this.list(rows.filter((g) => !g.power && g.category !== 'ignored').slice(0, 4), now)}
+        <button class="link" data-a="nav" data-path="${esc(path)}">View all (${rows.length - count('ignored')}) ${haIcon('mdi:arrow-right')}</button>
+        </article></main>`;
     }
-    const tabs = Object.entries(labels).map(([key, label]) =>
+    const tabs = Object.entries(labels).filter(([key]) => key !== 'ignored' || count(key)).map(([key, label]) =>
       `<button data-a="filter" data-filter="${key}" aria-pressed="${filter === key}">${label} <b>${count(key)}</b></button>`);
-    const runs = this.failures === null ? 'Automation traces unavailable.'
-      : this.failures ? 'Only the latest retained completed run per automation is checked.' : 'Checking automation traces…';
+    const { history, failures } = this.watch;
+    const runs = failures === null ? 'Automation traces unavailable.'
+      : failures ? 'Only the latest retained completed run per automation is checked.' : 'Checking automation traces…';
     return `<main><article>
       <header><h2>${haIcon('mdi:heart-pulse')}Home health</h2><span>Live status · 7-day history</span></header>
       <nav>${tabs.join('')}</nav>
-      ${this.list(rows.filter((g) => filter === 'all' || filter === g.category), now)}
+      ${this.list(rows.filter((g) => filter === g.category), now)}
       <footer>Grouped by device. Tap a row for checks and entity history. Power-off groups are excluded from alerts.
-        ${this.history?.err ? 'History unavailable. Times use current states.' : ''}
+        ${history?.err ? 'History unavailable. Times use current states.' : ''}
         ${runs}</footer></article></main>`;
   }
 
@@ -167,7 +157,7 @@ export class HealthCard extends BaseCard<Config, Hass> {
 
   static override styles = panelCss + `
     main{align-content:start}
-    nav{grid-template-columns:repeat(4,minmax(0,1fr));margin:20px 0 10px}
+    nav{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin:20px 0 10px}
     nav button{gap:6px;font-size:14px}
     nav b{font-size:13px;padding:3px 7px;background:#ffffff16;border-radius:12px}
     section{--tone:#a7d5ff;border-bottom:1px solid #ffffff17}
@@ -179,8 +169,10 @@ export class HealthCard extends BaseCard<Config, Hass> {
     small{display:block;margin-top:3px;font-weight:400;font-size:13px}
     .detail{background:#070e213d;padding:12px;border-radius:16px;margin-bottom:10px}
     .detail button,.link{color:#aadaff;min-height:44px;text-align:left;font-size:14px}
-    .detail [data-entity]{width:100%;justify-content:space-between;border-top:1px solid #ffffff10}
-    .detail span:last-child{font-size:12px;text-align:right;flex:none}
+    .do{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+    .do button{padding:0 16px;border-radius:22px;background:#ffffff14}
+    .item{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;padding:6px 0;border-top:1px solid #ffffff10}
+    .item span:last-child{font-size:12px;text-align:right}
     span{overflow-wrap:anywhere}
     p,footer{color:#bfcae0;line-height:1.5;margin:10px 0;font-size:14px}
     footer{margin:18px 0 0}
@@ -192,7 +184,6 @@ export class HealthCard extends BaseCard<Config, Hass> {
       nav button{font-size:13px}
       .row{font-size:14px;gap:6px;grid-template-columns:20px minmax(0,1fr) auto 16px}
       .status,small{font-size:12px}
-      .detail [data-entity]{flex-wrap:wrap;justify-content:start;gap:2px;padding:8px 0}
       .detail button{font-size:13px}
     }
   `;

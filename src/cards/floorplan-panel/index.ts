@@ -1,6 +1,6 @@
 // floorplan-panel-card: the Home Map. The floor plan with lights, radiators, doors, curtains, robots, sunlight and motion,
-// the room sheet; above it the top bar with the tabs, beside it the side panel (music, weather, vacuums, buttons), and
-// the music popup. In Climate the same plan shows how warm the rooms are, in Chores it picks rooms for the vacuum.
+// the room sheet; above it the top bar with the tabs, beside it the side panel (music, weather, vacuums, buttons). In
+// Climate the same plan shows how warm the rooms are, in Chores it picks rooms for the vacuum.
 //
 //   card.ts              the card: floor, hass, when to redraw, fitting the plan, what the parts share
 //                        (extends the shared BaseCard); each part keeps its own state, taps and drawing:
@@ -15,14 +15,13 @@
 //   screens-part.ts        Lights in place of the plan
 //   media-part.ts          the Media tab: the player with the music library, and films
 //   sheet-part.ts          the room sheet and its buttons
-//   music-part.ts          the player taps and the music popup
+//   music-part.ts          which speaker it controls, and the player's taps
 //   popup-part.ts          appliances, Climate, films and vacuum popups
 //   plan-view.ts         the plan as HTML: the drawing, names, light buttons
 //   labels.ts            what a room's name says, and its colour
 //   badges.ts            the devices on the plan
 //   rail.ts              the side panel's own cards as HTML (weather, vacuum buttons, the home's buttons)
 //   sheet.ts             the room sheet as HTML
-//   music-popup.ts       the music popup's markup
 //   page.ts              the page around the map (header, floors, sheet, popups)
 //   track.ts             a robot's place and track on the plan
 //   actions.ts           routing map taps and holds

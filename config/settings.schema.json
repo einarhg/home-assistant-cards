@@ -90,6 +90,14 @@
           },
           "description": "Which sections Overview has. All there is something for unless set"
         },
+        "ignored_findings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[a-z_]+)\\.[a-z0-9_]+$"
+          },
+          "description": "What Home health leaves out: entities with a problem that is known. One that is offline stands for its whole device. Its Ignore button adds them"
+        },
         "pages": {
           "type": "object",
           "additionalProperties": false,

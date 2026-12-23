@@ -65,7 +65,7 @@ export class MediaPart {
     const id = music.player();
     const { state, status, idle } = readPlayer(hass, id);
     this.status.textContent = isMissing(state) ? 'Offline' : idle && state !== 'off' ? '' : status;
-    this.deck.draw(hass, id, { more: music.speakersHtml('speakers'), library: !!this.library });
+    this.deck.draw(hass, id, { more: music.speakersHtml(), library: !!this.library });
     if (this.library) {
       this.library.entity = id ?? '';
       this.library.hass = hass;

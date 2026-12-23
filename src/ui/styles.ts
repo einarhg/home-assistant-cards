@@ -22,7 +22,7 @@ export const NAVY = '#060b1c';
 /** The accent: playing, running, picked, the main button. Text on it is SKY_INK. */
 export const SKY = '#7dd3fc';
 export const SKY_INK = '#062033';
-/** A light (not accented) solid button; text on it is INK. */
+/** A light solid button that isn't the main one, never what is picked; text on it is INK. */
 export const PAPER = '#e9eef8';
 export const INK = '#10162a';
 /** Background of popups and sheets over the page. */
@@ -142,7 +142,8 @@ export const glassCss = `
 `;
 
 /**
- * Glass card (.card) and its title row (.ttl: icon + name left, a hint or small buttons right).
+ * Glass card (.card) and its title row (.ttl: icon + name left, a hint or small buttons right). A popup leaves --close there for
+ * its own button.
  * `titles: false` leaves the title row out.
  */
 export const cardCss = ({ titles = true } = {}) => `
@@ -151,7 +152,7 @@ export const cardCss = ({ titles = true } = {}) => `
 ${
   titles
     ? `  .ttl{display:flex;align-items:center;justify-content:space-between;gap:${u(1)};min-height:${u(4.4)};
-      font-size:${u(2.5)};font-weight:600;margin-bottom:${u(1.6)}}
+      font-size:${u(2.5)};font-weight:600;margin-bottom:${u(1.6)};padding-right:var(--close,0)}
   .ttl>span:first-child{display:flex;align-items:center;gap:${u(1.2)};min-width:0}
   .ttl>span:first-child ha-icon{--mdc-icon-size:${u(3.2)};opacity:.7}
   .ttl>span+span,.ttl .hint{font-size:${u(1.9)};font-weight:400;opacity:.6}
@@ -278,7 +279,7 @@ export const segmentedCss = `
   .seg button{flex:1;min-width:0;height:${u(5)};padding:0 ${u(0.6)};border-radius:${u(2.5)};font-size:${u(2)};
     font-weight:600;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
     transition:background .3s,color .3s}
-  .seg button.on{background:${PAPER};color:${INK};opacity:1}
+  .seg button.on{background:${SKY};color:${SKY_INK};opacity:1}
   .seg.dis{opacity:.4;pointer-events:none}
 `;
 

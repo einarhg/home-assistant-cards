@@ -1,9 +1,8 @@
-import { NAVY, headerHeight } from './styles.ts';
+import { NAVY, SKY, SKY_INK, headerHeight } from './styles.ts';
 
-/** A card on these pages; a dark tray of choices in it; the choice picked, or the main one. */
+/** A card on these pages; a dark tray of choices in it. */
 export const CARD = 'linear-gradient(130deg,#202942,#11192e)';
 export const TRAY = '#080f218f';
-export const PICKED = '#47688c';
 
 // Shared shell for the full-width Lovelace views. Container queries also support smaller cards.
 export const panelCss = `
@@ -28,7 +27,7 @@ export const panelCss = `
   button:disabled{cursor:default;opacity:.46}
   nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;gap:4px;border-radius:17px;background:${TRAY}}
   nav button{min-height:48px;border-radius:13px;font-size:16px;font-weight:500}
-  button:hover:enabled{background:#ffffff0c}
-  nav button[aria-pressed=true],nav button.primary:enabled{background:${PICKED};color:white}
+  button:hover:enabled:not([aria-pressed=true],.primary){background:#ffffff0c}
+  nav button[aria-pressed=true],nav button.primary:enabled{background:${SKY};color:${SKY_INK}}
   @container(max-width:540px){nav button{font-size:13px;gap:3px}nav button ha-icon{display:none}footer,small,header span{font-size:12px}}
 `;

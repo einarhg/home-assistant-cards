@@ -9,13 +9,15 @@ export const films: Behavior[] = [
   {
     name: 'the menu starts a film, and restores the lights only when there is something saved', scenario: 'films-off',
     async check(page) {
+      const on = () => page.locator('nav [aria-pressed=true]').allTextContents();
       assert.ok(await page.locator('[data-a=restore]').isDisabled());
-      assert.equal(await page.locator('.levels span').count(), 5);
+      assert.deepEqual([await on(), await page.locator('.follow').count()], [[], 0], 'nothing is on, so nothing follows');
       await page.locator('[data-a=film]').click();
       await page.evaluate(() => {
         const { card } = window.testCard();
-        card.hass = window.makeHass({ ...card.hass.states, 'scene.demo_movie_before': { state: 'unknown' } });
+        card.hass = window.makeHass({ ...card.hass.states, 'scene.demo_movie_before': { state: 'unknown' }, 'input_select.demo_movie_mode': { state: 'Film' } });
       });
+      assert.deepEqual([await on(), await page.locator('.follow').count()], [['Film'], 1]);
       await page.locator('[data-a=intermission]').click();
       await page.locator('[data-a=restore]').click();
       assert.deepEqual(await page.evaluate(() => window.calls), ['film', 'intermission', 'restore'].map(script));
@@ -25,6 +27,7 @@ export const films: Behavior[] = [
     name: 'the player’s buttons work on the film, and following it is switched in the script', scenario: 'films-break',
     async check(page) {
       assert.equal(await page.locator('.follow').getAttribute('aria-checked'), 'true');
+      assert.equal(await page.locator('nav [aria-pressed=true]').textContent(), 'Intermission');
       assert.equal(await page.locator('.times').textContent(), '0:05  /  −1:55');
       for (const action of ['playback', 'back', 'ahead', 'toggle']) await page.locator(`[data-a=${action}]`).click({ timeout: 3000 });
       assert.deepEqual(await page.evaluate(() => window.calls), [

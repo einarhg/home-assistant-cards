@@ -27,7 +27,7 @@
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
 <div class="chips">
-<button class="chip al" id="alc" aria-haspopup="dialog" aria-label="Warnings and Home health" data-alert="" style="">
+<button class="chip al" id="alc" aria-haspopup="dialog" aria-label="Home health" data-alert="" style="">
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
 <div class="main">
 <div class="stage" id="stage">
@@ -397,7 +397,7 @@
 <ellipse cx="39.5" cy="64.4" rx="8" ry="5" transform="rotate(256 39.5 64.4)" fill="#8be0a4" opacity=".9"></ellipse>
 <ellipse cx="54.0" cy="59.6" rx="8" ry="5" transform="rotate(328 54.0 59.6)" fill="#c28bf2" opacity=".9"></ellipse></g></svg></div>
 <div class="bd act" id="bd-robot" data-kind="vacuum" data-dock="robot" style="left:27.344%;top:24.896%">
-<ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span class="lbl">Vacuuming + mopping</span></div>
+<ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span class="lbl">Cleaning</span></div>
 <div class="vdot on" id="vdot-robot" style="left: 48.102%; top: 60.083%;"><i class="nose"></i>
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></div>
 <div class="bd hot" id="bd-hot-tub" data-kind="heater" data-more="switch.demo_hot_tub" style="left:80.000%;top:90.104%">
@@ -542,16 +542,16 @@
 
 ## Buttons
 [0] data-v=temperature data-climate=metric "Temperature"
-  tap 1: html 80a67ae0
+  tap 1: html d5b37c01
 [1] data-v=humidity data-climate=metric "Humidity"
-  tap 1: button class "on"; html b18ffa0f
+  tap 1: button class "on"; html bfd79a24
 [2] data-climate=details "Bedroom"
-  tap 1: more-info climate.demo_bedroom_thermostat; html 80a67ae0
+  tap 1: more-info climate.demo_bedroom_thermostat; html d5b37c01
 [3] data-climate=lower ""
-  tap 1: html 410bafd2
+  tap 1: html 804a7751
 [4] data-climate=raise ""
-  tap 1: html 36a450e6
+  tap 1: html 1a5eda7f
 [5] data-v=heat data-climate=mode "Heat"
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_bedroom_thermostat","hvac_mode":"heat"}; html 80a67ae0
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_bedroom_thermostat","hvac_mode":"heat"}; html d5b37c01
 [6] data-v=off data-climate=mode "Off"
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_bedroom_thermostat","hvac_mode":"off"}; html 80a67ae0
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_bedroom_thermostat","hvac_mode":"off"}; html d5b37c01

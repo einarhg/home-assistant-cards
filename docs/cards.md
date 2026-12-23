@@ -37,7 +37,11 @@ sensor notices somebody. A home with several floors has a button for each below 
 switch to the right floor by themselves.
 
 With no room selected, the side panel shows media, weather, the robots and the home's buttons (`actions`). A button with
-`confirm` waits for a second tap.
+`confirm` waits for a second tap, and so does **Vacuum everywhere**. The cover of the music opens the Media tab.
+
+The headline says the one thing that matters most right now. Below it a line takes turns with the rest: how warm it is,
+the lamps, the music, and what heats for hours. The button at the top right shows the number of warnings, or a heart with
+how many things need attention in [Home health](#home-health).
 
 Tap a room for its controls. First come [its lights](#a-rooms-lights), with three scenes and the rest behind their count.
 The climate card opens the Climate tab, and its temperature and mode buttons still work. Below are the room's own
@@ -48,7 +52,7 @@ Lock a door from its room. To unlock it, tap the lock on the plan or **More** in
 dialog.
 
 While a film plays or is paused on the TV, its controls and progress replace the music on the map, and the TV glows.
-Hold the speaker to reach the music. When the film stops, the music comes back. The TV on the plan opens the menu for
+Hold the speaker to open the Media tab, where the music is too. When the film stops, the music comes back. The TV on the plan opens the menu for
 films, and so does the films room's sheet.
 
 ### A room's lights
@@ -91,7 +95,7 @@ on Home opens Chores.
 A robot that says where it is has a marker that follows it. Its arrow shows the reported heading, or the direction of
 travel when there is none. The dotted trail breaks at walls, stops at the dock, and gaps of 30 seconds or more. During a
 job, **Last seen** marks a position that hasn't changed for at least 30 seconds, and the room's highlight clears until a
-new reading arrives. Any other robot shows its state at its dock.
+new reading arrives. Any other robot says at its dock that it cleans, goes home or needs help.
 
 ### Phones, folding screens and tablets
 
@@ -160,14 +164,14 @@ nearest to your finger.
 
 `custom:movie-night-card`
 
-The brightness of the home's film lamps now, buttons for the film and the break, and the player while something is on.
-Opening it never changes the lights. It needs [a script and two helpers](../home-assistant/README.md#films) in Home
+How bright the home's film lamps are now, buttons for the film and the break, and the player while something is on. The
+button of what the lights are set for is lit. Opening it never changes the lights. It needs [a script and two helpers](../home-assistant/README.md#films) in Home
 Assistant, and [`films`](settings.md#films) in the settings.
 
 - **Film** and **Intermission** set the lights. The first of them saves the lights as they were, and **Restore** brings
   them back. Restarting Home Assistant or reloading scenes clears what was saved.
-- **Follow** switches whether the lights follow the player. Film turns it on. Choosing Intermission by hand turns it
-  off. Turning the TV off restores the lights either way.
+- **Follow** switches whether the lights follow the player. It shows once the lights are set. Film turns it on. Choosing
+  Intermission by hand turns it off. Turning the TV off restores the lights either way.
 - **Edit presets** changes the levels, if there is a helper that keeps them.
 
 Without `films.artwork` the levels are drawn as bars. An SVG drawing there can use `var(--<lamp>lit)` and
@@ -178,8 +182,9 @@ Without `films.artwork` the levels are drawn as bars. An SVG drawing there can u
 `custom:home-health-card`
 
 Lists what is offline, low on battery or silent, by device. Put the card in a panel view, and the view's address in
-`home.pages.health`, for example `/house/health`. The map's warning button shows the first four findings below any
-immediate alerts, and Overview links to the whole list. Expand a row for help and the entity's history.
+`home.pages.health`, for example `/house/health`. The Home Map's heart has the number of findings that need attention, and
+shows the first four below any immediate alerts. Overview links to the whole list. Expand a row for help and the entity's
+history.
 
 - **Needs attention:** complete outages of 15 minutes or more, low batteries (20% or a low flag), room temperature or
   humidity without a visible update for six hours, and automations whose latest completed run had an error. The history
@@ -187,6 +192,8 @@ immediate alerts, and Overview links to the whole list. Expand a row for help an
   Home Assistant keeps.
 - **Review:** partial outages, media integrations and automations that are turned off.
 - **Power off:** the controls of an appliance, only while its power is reported as off.
+- **Ignored:** what an administrator chose to ignore in an expanded row, such as Christmas lights in a box. It isn't
+  counted. The settings keep it, in `home.ignored_findings`. Another problem of the same device still comes up.
 
 No check changes a device or turns on an automation.
 

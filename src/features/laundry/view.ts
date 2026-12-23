@@ -3,6 +3,7 @@
 import type { HassStates } from '../../core/ha.ts';
 import { attrOf, stateOf } from '../../core/ha.ts';
 import { esc } from '../../core/text.ts';
+import { haIcon } from '../../ui/icon.ts';
 import { applianceColour, displayTime, isWaiting, moduleOf, readAppliance, statusWord, timeLeft, wordsOf } from '../../devices/appliance/index.ts';
 import type { Appliance, ApplianceState, ProgramChoice } from '../../devices/appliance/index.ts';
 
@@ -24,15 +25,15 @@ export function laundrySection(hass: HassStates | undefined, appliance: Applianc
   const picked = program?.options.find(({ value }) => value === (x.program ?? x.shown(program.id)));
   const name = busy || !program ? st.program : picked?.label ?? '';
   return [
-    head(appliance, st, name, !!program),
+    head(appliance, st, name, !!program, busy || st.finished || isWaiting(hass, appliance)),
     banners(hass, appliance, st),
-    program && programs(appliance, st, x, program, others, !!picked),
+    program && !st.off && programs(appliance, st, x, program, others, !!picked),
     buttons(hass, appliance, st, x.stopArmed),
   ].filter(Boolean).join('');
 }
 
-/** The machine with its state, and its program with what is left. */
-function head(appliance: Appliance, st: ApplianceState, program: string, choosable: boolean) {
+/** The machine with its state, and its program with what is left. `full`: there is a load in it. */
+function head(appliance: Appliance, st: ApplianceState, program: string, choosable: boolean, full: boolean) {
   const words = wordsOf(appliance);
   const color = applianceColour(st, '#9aa6c0');
   const status = statusWord(appliance, st);
@@ -42,7 +43,7 @@ function head(appliance: Appliance, st: ApplianceState, program: string, choosab
   return [
     `<div class="ttl"><span><ha-icon icon="${words.icon}"></ha-icon>${esc(words.section)}</span>`,
     `<span>${st.cycles ? `${esc(st.cycles)} cycles` : ''}</span></div>`,
-    `<div class="wtop">${machine(st, color, status)}<div class="vt" data-a="info" data-e="${esc(appliance.entity)}">`,
+    `<div class="wtop">${machine(st, color, status, full)}<div class="vt" data-a="info" data-e="${esc(appliance.entity)}">`,
     `<div class="big" style="color:${color}">${esc(status)}</div>`,
     `<div class="sub" style="white-space:normal">${esc(line || (st.off || !choosable ? '' : 'Pick a program'))}</div>`,
     st.running || st.paused ? bar : '', '</div></div>',
@@ -69,10 +70,10 @@ function banners(hass: HassStates | undefined, appliance: Appliance, st: Applian
 /** The program, what it allows, and why something can't be chosen now. */
 function programs({ id }: Appliance, st: ApplianceState, x: LaundryView, program: ProgramChoice, others: ProgramChoice[], picked: boolean) {
   const busy = st.running || st.paused || st.scheduled;
-  const locked = st.off || busy;
+  const locked = busy;
   const updating = !!x.program || x.loading;
   const prompt = locked ? '–' : updating ? 'Updating…' : !picked ? 'Pick a program first' : 'Choose';
-  const note = st.off ? '' : busy ? 'Settings are locked while it is running' : updating ? 'Waiting for the machine to load the program…' : '';
+  const note = busy ? 'Settings are locked while it is running' : updating ? 'Waiting for the machine to load the program…' : '';
   const list = (choice: ProgramChoice, placeholder: string, disabled: boolean) =>
     `<span class="lbl">${choice.name}</span>${select(id, choice, x.shown(choice.id), placeholder, disabled)}`;
   const rest = others.map((choice) => `<div>${list(choice, prompt, locked || updating)}</div>`).join('');
@@ -94,8 +95,12 @@ function buttons(hass: HassStates | undefined, appliance: Appliance, st: Applian
       `<ha-icon icon="mdi:${icon}"></ha-icon></button>`,
     ].join('');
   };
+  if (st.off) {
+    const can = moduleOf(appliance).call(hass, appliance, { do: 'power' });
+    return can ? `<button class="pill won" data-a="wpower" data-w="${esc(appliance.id)}">${haIcon('mdi:power')}Turn on</button>` : '';
+  }
   const all = [
-    button('power', 'power', 'Power', st.off ? '' : 'on'), button('start', 'play', 'Start'), button('pause', 'pause', 'Pause'),
+    button('power', 'power', 'Power', 'on'), button('start', 'play', 'Start'), button('pause', 'pause', 'Pause'),
     stopArmed ? button('stop', 'alert', 'Tap again to stop', 'arm') : button('stop', 'stop', 'Stop'),
   ].join('');
   return all && `<div class="wctl">${all}</div>`;
@@ -126,7 +131,7 @@ export const drumContents = CLOTHES.map((fill, i) => {
 }).join('');
 
 /** The small machine: power light, display (time left or state), progress ring, drum. */
-function machine(st: ApplianceState, color: string, status: string) {
+function machine(st: ApplianceState, color: string, status: string, full: boolean) {
   const display = st.running && st.secondsLeft != null ? displayTime(st.secondsLeft) : st.offline ? '–' : status.slice(0, 6).toUpperCase();
   const done = `${((st.progress / 100) * RING).toFixed(1)} ${RING.toFixed(1)}`;
   const ring = [
@@ -143,7 +148,7 @@ function machine(st: ApplianceState, color: string, status: string) {
     <circle cx="50" cy="72" r="32" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="4"/>
     ${st.progress > 0 && (st.running || st.paused) ? ring : ''}
     <circle cx="50" cy="72" r="26" fill="rgba(8,16,40,.65)"/>
-    <g class="drum ${st.running ? 'on' : ''}">${drumContents}</g>
+    ${full ? `<g class="drum ${st.running ? 'on' : ''}">${drumContents}</g>` : ''}
     ${st.finished ? tick : ''}
     <ellipse cx="40" cy="58" rx="10" ry="5" transform="rotate(-35 40 58)" fill="#fff" opacity=".14"/></svg>`;
 }

@@ -514,4 +514,4 @@
 [5] data-more=weather.demo_forecast_home "-2°Clear nightWind 1 m/s N · 77% humidity"
   tap 1: more-info weather.demo_forecast_home; html 6901b6c8
 [6] data-robot=robot data-vac=all "Vacuum everywhereGoing home · 31%"
-  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum cleaning everywhere"; button text "Vacuum everywhereStarting… · 31%"; html f6f5fe5a
+  tap 1: button text "Tap againGoing home · 31%"; button class "pb rc-vb warn"; html ea5f8e02

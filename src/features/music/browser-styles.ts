@@ -1,6 +1,6 @@
 // The CSS of the music library window.
 
-import { PICKED, TRAY } from '../../ui/panel.ts';
+import { TRAY } from '../../ui/panel.ts';
 import { SKY, SKY_INK, boxSizingCss, controlResetCss, u } from '../../ui/styles.ts';
 
 export const CSS = [
@@ -18,12 +18,12 @@ export const CSS = [
   `.ttl{flex:1;min-width:0;margin:0 ${u(2.4)};font-size:${u(5)};font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`,
   `.seg{display:flex;flex:none;background:rgba(255,255,255,.1);border-radius:${u(6)};padding:${u(0.6)}}`,
   `.seg button{padding:${u(1.8)} ${u(3)};border-radius:${u(5)};font-size:${u(3.2)};font-weight:600;opacity:.75}`,
-  '.seg button.on{background:#fff;color:#111;opacity:1}',
+  `.seg button.on{background:${SKY};color:${SKY_INK};opacity:1}`,
   `.tabs{display:flex;flex:none;overflow-x:auto;margin-top:${u(2)};padding-bottom:${u(0.6)};-webkit-overflow-scrolling:touch}`,
   `.tab{display:flex;align-items:center;flex:none;padding:${u(2)} ${u(3.2)};margin-right:${u(1.4)};
     border-radius:${u(6)};background:rgba(255,255,255,.1);font-size:${u(3.4)};font-weight:600;white-space:nowrap}`,
   `.tab ha-icon{margin-right:${u(1.2)};--mdc-icon-size:${u(4.8)}}`,
-  '.tab.on{background:#fff;color:#111}',
+  `.tab.on{background:${SKY};color:${SKY_INK}}`,
   `.sbar{display:flex;align-items:center;flex:none;margin-top:${u(2)};padding:0 ${u(3)};height:${u(11)};
     border-radius:${u(6)};background:rgba(255,255,255,.12)}`,
   `.sbar input{flex:1;min-width:0;background:none;border:0;outline:none;color:#fff;font-size:${u(4)};margin:0 ${u(2)};
@@ -83,13 +83,13 @@ export const EMBEDDED_CSS = `
   .bar{display:flex;align-items:center;gap:8px;flex:none}
   .bar .ttl{margin:0 4px;font-size:16px}
   .bar button{flex:none;width:52px;height:52px;border-radius:17px;background:${TRAY};color:#acd7ff;display:grid;place-items:center;--mdc-icon-size:24px}
-  .bar button[aria-pressed=true]{background:${PICKED};color:#fff}
+  .bar button[aria-pressed=true]{background:${SKY};color:${SKY_INK}}
   .bar .go{background:${SKY};color:${SKY_INK}}
   .bar .mi{width:24px;height:24px}
   .bar nav{flex:1;min-width:0;display:flex;padding:4px;gap:4px;border-radius:17px;background:${TRAY}}
   .bar nav button{flex:1 1 auto;width:auto;min-width:0;height:44px;padding:0 4px;border-radius:13px;background:none;
     color:inherit;font-size:14px;font-weight:500}
-  .bar nav button[aria-pressed=true]{background:${PICKED}}
+  .bar nav button[aria-pressed=true]{background:${SKY}}
   .bar .sbar{flex:1;min-width:0;height:52px;margin:0;padding:0 14px;border-radius:17px;background:${TRAY}}
   .bar .sbar input{font-size:16px}
   .bar .sbar button{width:32px;height:44px;background:none;color:inherit}

@@ -7,44 +7,37 @@
 <article>
 <header>
 <h2>
-<ha-icon icon="mdi:movie-open-outline"></ha-icon>Movie night</h2><span role="status">Inactive</span></header>
+<ha-icon icon="mdi:movie-open-outline"></ha-icon>Movie night</h2><span role="status">Living room</span></header>
 <div class="bars"><span>
 <ha-icon icon="mdi:lightbulb"></ha-icon>Backlight<i style="--p:50%"></i></span><span>
 <ha-icon icon="mdi:lightbulb"></ha-icon>Floor<i style="--p:0%"></i></span><span>
 <ha-icon icon="mdi:lightbulb"></ha-icon>Globes<i style="--p:50%"></i></span><span>
 <ha-icon icon="mdi:lightbulb"></ha-icon>Lava<i style="--p:0%"></i></span><span>
 <ha-icon icon="mdi:lightbulb"></ha-icon>Hallway<i style="--p:50%"></i></span></div>
-<button class="follow" data-a="toggle" role="switch" aria-checked="false" disabled="">Follow Plex 
-<ha-icon icon="mdi:toggle-switch-off-outline"></ha-icon></button>
-<div class="levels"><span>Backlight <b>50%</b></span><span>Floor <b>0%</b></span><span>Globes <b>50%</b></span><span>Lava <b>0%</b></span><span>Hallway <b>50%</b></span></div>
 <nav>
-<button data-a="film" class="primary">
+<button data-a="film" aria-pressed="false">
 <ha-icon icon="mdi:play"></ha-icon>Film</button>
-<button data-a="intermission" class="">
+<button data-a="intermission" aria-pressed="false">
 <ha-icon icon="mdi:pause"></ha-icon>Intermission</button>
-<button data-a="restore" class="" disabled="">
+<button data-a="restore" disabled="">
 <ha-icon icon="mdi:restore"></ha-icon>Restore</button></nav>
 <button class="edit" data-a="edit">
-<ha-icon icon="mdi:tune"></ha-icon>Edit presets</button>
-<footer>Film also turns on Follow Plex. Intermission keeps the lights up until you choose Film or Restore.</footer></article></main>
+<ha-icon icon="mdi:tune"></ha-icon>Edit presets</button></article></main>
 <div class="toast"></div>
 
 ## Buttons
-[0] data-a=toggle "Follow Plex"
-  tap 1: nothing
-  tap 2: nothing
-[1] data-a=film "Film"
+[0] data-a=film "Film"
   tap 1: call script.demo_movie {"preset":"film"}
   tap 2: call script.demo_movie {"preset":"film"}
-[2] data-a=intermission "Intermission"
+[1] data-a=intermission "Intermission"
   tap 1: call script.demo_movie {"preset":"intermission"}
   tap 2: call script.demo_movie {"preset":"intermission"}
-[3] data-a=restore "Restore"
+[2] data-a=restore "Restore"
   tap 1: nothing
   tap 2: nothing
-[4] data-a=edit "Edit presets"
-  tap 1: only the screen changed
-  tap 2: button gone
+[3] data-a=edit "Edit presets"
+  tap 1: button text "Save both"; button class "primary"
+  tap 2: call input_text.set_value {"entity_id":"input_text.demo_movie_levels","value":"{\"film\":{\"tv\":40,\"floor\":0,\"globe\":0,\"lava\":100,\"hallway\":5},\"intermission\":{\"tv\":60,\"floor\":30,\"globe\":20,\"lava\":100,\"hallway\":40}}"}; toast "Presets saved"; button text "Edit presets"; button class "edit"
 
 ## CSS
 :host{display:block;color:#f5f6ff;background:#060b1c;font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif);font-variant-numeric:tabular-nums;container-type:inline-size}
@@ -64,8 +57,8 @@ button:focus-visible{outline:2px solid #98d6ff;outline-offset:1px}
 button:disabled{cursor:default;opacity:.46}
 nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;gap:4px;border-radius:17px;background:#080f218f}
 nav button{min-height:48px;border-radius:13px;font-size:16px;font-weight:500}
-button:hover:enabled{background:#ffffff0c}
-nav button[aria-pressed=true],nav button.primary:enabled{background:#47688c;color:white}
+button:hover:enabled:not([aria-pressed=true],.primary){background:#ffffff0c}
+nav button[aria-pressed=true],nav button.primary:enabled{background:#7dd3fc;color:#062033}
 @container(max-width:540px){nav button{font-size:13px;gap:3px}
 nav button ha-icon{display:none}
 footer,small,header span{font-size:12px}
@@ -107,19 +100,14 @@ footer,small,header span{font-size:12px}
 fieldset{--u:clamp(7px,1.8cqw,8px);--lvb-h:46px;display:grid;gap:6px;border:0;padding:0;margin:12px 0 0;min-width:0}
 .lvb:focus-visible{outline:2px solid #98d6ff;outline-offset:1px}
 :host([embedded]) .scene{margin-top:14px}
-:host([embedded]) .levels{margin:15px 0}
+article>nav{margin-top:18px}
+:host([embedded]) article>header{padding-right:var(--close,0)}
 :host([embedded]) footer{margin-top:12px}
 :host([fill]),:host([fill]) :is(main,article){height:100%}
 :host([fill]) article{display:flex;flex-direction:column;justify-content:space-between}
 .scene{margin-top:22px}
 svg{width:100%;display:block;border-radius:16px}
-.levels{display:flex;justify-content:space-evenly;flex-wrap:wrap;gap:12px;margin:22px 0;color:#bcc8df;font-size:clamp(13px,2cqw,17px)}
-@container(max-width:840px){.levels:has(span:nth-child(6)){display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
-}
-b{color:white;font-weight:550;margin-left:4px}
 footer{justify-content:center;text-align:center;margin-top:18px;line-height:1.45}
-@container(max-width:540px){.levels,.levels:has(span:nth-child(6)){display:grid;grid-template-columns:1fr 1fr;text-align:center}
-}
 @media (orientation:landscape){:host([wide]){--px:calc(var(--u,1vmin)*.26667)}
 :host([wide]),:host([wide]) main,:host([wide]) article{height:100%}
 :host([wide]) article{width:100%;border:0;border-radius:0;background:none;padding:0;display:grid;grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:calc(var(--px)*8) calc(var(--px)*16)}
@@ -129,8 +117,6 @@ footer{justify-content:center;text-align:center;margin-top:18px;line-height:1.45
 :host([wide]) header span{font-size:calc(var(--px)*15)}
 :host([wide]) :is(.scene,.film,.bars){margin:0;grid-area:2/1}
 :host([wide]) .scene svg{border-radius:calc(var(--px)*16)}
-:host([wide]) .levels{grid-area:3/1;margin:0;display:grid;grid-template-columns:repeat(3,1fr);text-align:left;gap:calc(var(--px)*6) calc(var(--px)*12);font-size:calc(var(--px)*15);align-content:center}
-:host([wide]) .levels span{display:flex;justify-content:space-between;padding:0 calc(var(--px)*6)}
 :host([wide]) nav{padding:calc(var(--px)*4);gap:calc(var(--px)*4)}
 :host([wide]) nav button{min-height:calc(var(--px)*48)}
 :host([wide]) article>nav{grid-area:2/2/4;grid-template-columns:1fr;border-radius:calc(var(--px)*20)}
@@ -138,10 +124,8 @@ footer{justify-content:center;text-align:center;margin-top:18px;line-height:1.45
 :host([wide]) article>nav button ha-icon{display:block;--mdc-icon-size:calc(var(--px)*24)}
 :host([wide]) .follow{grid-area:4/1;padding:0 calc(var(--px)*6);font-size:calc(var(--px)*16);min-height:calc(var(--px)*48);--mdc-icon-size:calc(var(--px)*34)}
 :host([wide]) .edit{grid-area:4/2;margin:0;width:100%;min-height:calc(var(--px)*48);font-size:calc(var(--px)*16);background:#ffffff12;border-radius:calc(var(--px)*16);--mdc-icon-size:calc(var(--px)*20)}
-:host([wide]) footer{grid-area:4/1;margin:0;font-size:calc(var(--px)*13)}
-:host([wide]) article:has(.follow)>footer{display:none}
 :host([wide]) article:has(fieldset){grid-template-columns:1fr 1fr}
-:host([wide]) article:has(fieldset)>footer{grid-area:4/1/5/3;font-size:calc(var(--px)*15)}
+:host([wide]) footer{grid-area:4/1/5/3;margin:0;font-size:calc(var(--px)*15)}
 :host([wide]) fieldset{grid-area:3/1/4/3;grid-template-columns:1fr 1fr;margin:0;align-content:start;--lvb-h:calc(var(--px)*52);--u:calc(var(--px)*8);gap:calc(var(--px)*6)}
 :host([wide]) article>.pair{grid-area:2/1;grid-template-columns:1fr 1fr;margin:0}
 :host([wide]) article>fieldset~.pair{grid-column:2}

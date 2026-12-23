@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { findings, failedRuns, age, week } from '../../src/features/health/health.ts';
+import { findings, failedRuns, age, toIgnore, week } from '../../src/features/health/health.ts';
+import type { HassState } from '../../src/core/ha.ts';
 import { device, exampleHome } from '../example.mts';
 
 const home = exampleHome();
@@ -41,6 +42,23 @@ test('washer options need explicit power evidence before leaving the review list
   assert.equal(findings(h, home)[0]?.category,'off');
   h.states[power]!.state='on';
   assert.equal(findings(h, home)[0]?.category,'review');
+});
+
+test('an ignored outage stays ignored when more of the device goes, a new kind of problem does not', () => {
+  const ignoring = (...ids: string[]) => exampleHome((s) => { s.home!.ignored_findings = ids; });
+  const cell = { state: '9', attributes: { device_class: 'battery' }, last_changed: old };
+  const h = { devices: { lamp: { name: 'Tree' } }, entities: Object.fromEntries(['light.tree', 'select.tree', 'sensor.tree'].map((id) => [id, { device_id: 'lamp' }])),
+    states: { 'light.tree': missing } as Record<string, HassState> };
+  const [found] = findings(h, home);
+  assert.deepEqual(toIgnore(found!), ['light.tree']);
+  const known = ignoring('light.tree');
+  h.states['select.tree'] = missing;
+  assert.deepEqual(findings(h, known).map(({ category }) => category), ['ignored']);
+  h.states['sensor.tree'] = cell;
+  const [low] = findings(h, known);
+  assert.equal(low?.category, 'attention');
+  assert.deepEqual(low?.issues.map(({ id }) => id), ['sensor.tree']);
+  assert.deepEqual(findings(h, ignoring('light.tree', 'sensor.tree')).map(({ category }) => category), ['ignored']);
 });
 
 test('stale room readings, low battery and the latest failed run need attention, disabled automations do not', () => {

@@ -3,7 +3,8 @@
 // else above it; on a phone, or a tall screen, Movie night goes below, or above while a film plays.
 
 import { deckCss } from '../../features/music/music.ts';
-import { CARD, PICKED, TRAY } from '../../ui/panel.ts';
+import { CARD, TRAY } from '../../ui/panel.ts';
+import { SKY, SKY_INK } from '../../ui/styles.ts';
 
 export const screensCss = `
   .screen{display:none;position:relative;flex:1 1 0;min-height:0;container-type:size}
@@ -12,7 +13,7 @@ export const screensCss = `
   .screen>*{position:absolute;inset:0}
   ${deckCss}
   .media{--film:clamp(340px,33cqw,600px);--pad:clamp(14px,calc(var(--film)*.03),32px);--pic:calc((var(--film) - 2*var(--pad) - 2px)*.3866);
-    display:grid;grid-template-columns:minmax(0,1fr) var(--film);align-content:safe center;gap:clamp(14px,1.6cqw,28px);overflow:auto;scrollbar-width:none}
+    display:grid;grid-template-columns:minmax(0,1fr) var(--film);align-content:start;gap:clamp(14px,1.6cqw,28px);overflow:auto;scrollbar-width:none}
   .media:not(:has(.film-menu)){grid-template-columns:minmax(0,1fr)}
   .media>*{min-width:0}
   .music{display:grid;grid-template:auto minmax(0,1fr)/minmax(300px,.8fr) minmax(0,1fr);gap:14px 28px;
@@ -26,7 +27,7 @@ export const screensCss = `
   .deck .speakers button{display:block;flex:1 1 auto;min-width:0;height:44px;padding:0 8px;border:0;border-radius:13px;
     background:none;color:inherit;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;
     text-overflow:ellipsis}
-  .deck .speakers button.on{background:${PICKED};color:#fff}
+  .deck .speakers button.on{background:${SKY};color:${SKY_INK}}
   .speakers button.pend{animation:blink 1s infinite}
   .speakers ha-icon{display:none}
   .lib{position:relative;min-width:0;min-height:0}

@@ -90,10 +90,10 @@ const DRAW: { [K in Device['kind']]?: (root: ShadowRoot, hass: MapHass | undefin
     el.title = model.applianceText(appliance);
   },
   vacuum(root, hass, vacuum) {
-    const { cleaning, returning, error, offline, battery, text } = readVacuum(hass, vacuum);
+    // At rest it is only a badge. What exactly it does, and its battery, are in the side panel and in Chores.
+    const { cleaning, returning, error } = readVacuum(hass, vacuum);
     const label = toned(root, vacuum, cleaning || returning ? 'act' : error ? 'bad' : '')?.querySelector('.lbl');
-    const level = !cleaning && !returning && battery != null ? ` · ${Math.round(battery)}%` : '';
-    if (label) write(label, error ? 'Error' : offline ? '–' : text + level);
+    if (label) write(label, error ? 'Needs help' : cleaning ? 'Cleaning' : returning ? 'Going home' : '');
   },
   // Speakers ring while they play, with what plays beside them.
   player(root, hass, { id, entity }) {

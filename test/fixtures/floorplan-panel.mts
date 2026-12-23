@@ -11,8 +11,7 @@ function specificStates(state: TestState) {
   const value = state.attributes.specific_states;
   return typeof value === 'object' && value !== null ? value : {};
 }
-// Fake HA states for the Home Map (floorplan-panel-card): the map with the top bar, side panel and
-// music popup.
+// Fake HA states for the Home Map (floorplan-panel-card): the map with the top bar and the side panel.
 // `base` is the example home's starting states (17 Dec 2026, 04:15); each scenario changes what it needs.
 
 const s = (state: string, attributes: Record<string, unknown> = {}, extra: Partial<Omit<TestState, "state" | "attributes">> = {}) => ({ state, attributes, ...extra });
@@ -376,7 +375,7 @@ const VACUUM_PARTS = {
   [`sensor.${V}cleaning_time`]: s('760', { unit_of_measurement: 'seconds' }),
   [`sensor.${V}filter_life_level`]: s('72', { unit_of_measurement: '%' }),
 };
-// Long presses on the map: washer (laundry emptied), speaker (music popup), a light (its colour and brightness);
+// Long presses on the map: washer (laundry emptied), speaker (the Media tab), a light (its colour and brightness);
 // and a tap on a light on the map (turns it on or off).
 const MAP_HOLDS: NonNullable<Fixture['actions']> = [
   { sel: '#bd-washer', how: 'hold' },
@@ -529,25 +528,6 @@ export default {
       hass: { ...REGISTRY },
       prep: [{ click: '[data-room="5"]' }],
       controls: SHEET,
-      actions: [],
-    },
-    {
-      name: 'music',
-      about: 'Music popup (hold the speaker) while music plays: speakers, controls, the library button.',
-      time: iso(DAY),
-      states: dayBusy,
-      hass: hass(DAY, null, { 'history/history_during_period': { [POS]: TRACK } }),
-      prep: [{ hold: '#spk-lounge-speaker' }],
-      controls: '#mpop [data-mu],#mpop [data-pl],#mpop input,#mpop',
-      actions: [],
-    },
-    {
-      name: 'music-held',
-      about: 'Music popup opened by holding the speaker on the map, nothing playing.',
-      states: base,
-      hass: hass(NOW),
-      prep: [{ hold: '#spk-lounge-speaker' }],
-      controls: '#mpop [data-mu],#mpop [data-pl],#mpop',
       actions: [],
     },
     {
@@ -717,16 +697,6 @@ export default {
       hass: hass(DAY, null, { 'history/history_during_period': { [POS]: TRACK } }),
       prep: [{ click: '#rc6' }],
       controls: SHEET,
-      actions: [],
-    },
-    {
-      name: 'phone-music',
-      about: 'Phone with the music popup open.',
-      viewport: 'phone',
-      states: base,
-      hass: hass(NOW),
-      prep: [{ hold: '#spk-lounge-speaker' }],
-      controls: '#mpop [data-mu="close"],#mpop',
       actions: [],
     },
     {

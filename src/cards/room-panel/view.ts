@@ -73,8 +73,9 @@ export function homeHtml(h: HomeModel, player: string) {
   const glow = l.on ? `radial-gradient(circle at 72% 62%,${l.color.replace('rgb(', 'rgba(').replace(')', ',.26)')},rgba(0,0,0,0) 62%)` : 'none';
   const modes = t.modes.map((m) => {
     const { icon, color } = MODES[m] || { icon: 'mdi:thermostat', color: '#8a94ad' };
-    const look = `class="mode ${m === t.mode ? 'on' : ''}" style="--mc:${color}"`;
-    return `<button ${look} data-act="mode" data-mode="${esc(m)}" aria-label="${esc(m)}">${haIcon(icon)}</button>`;
+    // It glows only while the thermostat is at work.
+    const look = `class="mode${m !== t.mode ? '' : t.heating || t.cooling ? ' on live' : ' on'}" style="--mc:${color}"`;
+    return `<button ${look} data-act="mode" data-mode="${esc(m)}" aria-label="${esc(m)}" aria-pressed="${m === t.mode}">${haIcon(icon)}</button>`;
   }).join('');
   const step = (act: 'minus' | 'plus', label: string) =>
     `<button class="rb${t.target == null ? ' dis' : ''}" data-act="${act}" aria-label="${label}">${haIcon(`mdi:${act}`)}</button>`;
@@ -88,7 +89,7 @@ export function homeHtml(h: HomeModel, player: string) {
     `<div class="chips">${h.chips.map(chip).join('')}</div></div>`,
     h.climate && [
       `<div class="card therm"><div class="dial">${dialSvg(t, h.climate, { large: true })}</div>`,
-      `<div class="ctl">${step('minus', 'Lower')}<div class="modes">${modes}</div>${step('plus', 'Raise')}</div></div>`,
+      `<div class="ctl">${step('minus', 'Lower')}${step('plus', 'Raise')}<div class="modes">${modes}</div></div></div>`,
     ].join(''),
     h.hasLight && lightTile(h),
     '<div class="act">',

@@ -98,8 +98,8 @@ button:focus-visible{outline:2px solid #98d6ff;outline-offset:1px}
 button:disabled{cursor:default;opacity:.46}
 nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;gap:4px;border-radius:17px;background:#080f218f}
 nav button{min-height:48px;border-radius:13px;font-size:16px;font-weight:500}
-button:hover:enabled{background:#ffffff0c}
-nav button[aria-pressed=true],nav button.primary:enabled{background:#47688c;color:white}
+button:hover:enabled:not([aria-pressed=true],.primary){background:#ffffff0c}
+nav button[aria-pressed=true],nav button.primary:enabled{background:#7dd3fc;color:#062033}
 @container(max-width:540px){nav button{font-size:13px;gap:3px}
 nav button ha-icon{display:none}
 footer,small,header span{font-size:12px}

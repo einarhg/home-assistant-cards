@@ -1,7 +1,7 @@
 // Snapshot of one HA update on one floor. Shared by the map, room sheet, header and side panel.
 
 import { stateOf } from '../../core/ha.ts';
-import type { HassServices } from '../../core/ha.ts';
+import type { HassRegistry, HassServices } from '../../core/ha.ts';
 import type { HassWebSocket } from '../../core/history.ts';
 import { isUnderWay, isWaiting, readAppliance, statusWord, timeLeft, watches } from '../../devices/appliance/index.ts';
 import type { Appliance } from '../../devices/appliance/index.ts';
@@ -20,7 +20,7 @@ import type { Device, Floor, Home, Lamp, MapRoom } from '../../home/home.ts';
 import { outsideReading, roomReadings } from '../../home/rooms.ts';
 import { isDelayed } from './track.ts';
 
-export interface MapHass extends PlayerHass, HassServices, HassWebSocket, ForecastHass {
+export interface MapHass extends PlayerHass, HassServices, HassWebSocket, ForecastHass, HassRegistry {
   locale?: { language?: string };
   config?: { latitude?: number; longitude?: number; time_zone?: string };
 }

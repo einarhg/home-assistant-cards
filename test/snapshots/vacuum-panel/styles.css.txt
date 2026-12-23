@@ -23,7 +23,7 @@ button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none
 }
 .glass,.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .card{position:relative;border-radius:calc(var(--u)*3.4);padding:calc(var(--u)*2.2) calc(var(--u)*2.6);min-width:0}
-.ttl{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*1);min-height:calc(var(--u)*4.4);font-size:calc(var(--u)*2.5);font-weight:600;margin-bottom:calc(var(--u)*1.6)}
+.ttl{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*1);min-height:calc(var(--u)*4.4);font-size:calc(var(--u)*2.5);font-weight:600;margin-bottom:calc(var(--u)*1.6);padding-right:var(--close,0)}
 .ttl>span:first-child{display:flex;align-items:center;gap:calc(var(--u)*1.2);min-width:0}
 .ttl>span:first-child ha-icon{--mdc-icon-size:calc(var(--u)*3.2);opacity:.7}
 .ttl>span+span,.ttl .hint{font-size:calc(var(--u)*1.9);font-weight:400;opacity:.6}
@@ -80,7 +80,7 @@ button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none
 .pb.bad{background:linear-gradient(180deg,rgba(255,93,93,.5),rgba(255,93,93,.28));border-color:rgba(255,93,93,.7)}
 .seg{flex:1;display:flex;background:rgba(255,255,255,.08);border-radius:calc(var(--u)*3);padding:calc(var(--u)*0.5);min-width:0}
 .seg button{flex:1;min-width:0;height:calc(var(--u)*5);padding:0 calc(var(--u)*0.6);border-radius:calc(var(--u)*2.5);font-size:calc(var(--u)*2);font-weight:600;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .3s,color .3s}
-.seg button.on{background:#e9eef8;color:#10162a;opacity:1}
+.seg button.on{background:#7dd3fc;color:#062033;opacity:1}
 .seg.dis{opacity:.4;pointer-events:none}
 .bar{height:calc(var(--u)*0.8);border-radius:calc(var(--u)*0.4);background:rgba(255,255,255,.12);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:inherit;background:#7dd3fc}

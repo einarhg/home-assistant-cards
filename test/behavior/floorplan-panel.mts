@@ -691,8 +691,8 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
-    name: 'an open player reacts to one changed attribute at a time',
-    scenario: 'music',
+    name: 'the player follows each changed attribute, and its cover or a held speaker opens the Media tab',
+    scenario: 'day-busy',
     async check(page) {
       const result = await page.evaluate(() => {
         const { card, root } = window.testCard();
@@ -703,25 +703,92 @@ export const floorplanPanel: Behavior[] = [
           if (!s) throw new Error('Missing fake speaker state');
           card.hass = { ...h, states: { ...h.states, [id]: { ...s, attributes: { ...s.attributes, ...patch } } } };
         };
-        const popup = (selector: string) => window.testElement(root, '#mpop ' + selector, HTMLElement);
-        const before = popup('.pl-dur').textContent;
+        const text = (selector: string) => window.testElement(root, '#rc-mu ' + selector, HTMLElement).textContent ?? '';
+        const before = text('.pl-dur');
         change({ media_duration: 600 });
-        const durationChanged = popup('.pl-dur').textContent !== before;
-        change({ volume_level: 0.43 });
-        const volume = window.testElement(root, '#mpop .pl-v', HTMLInputElement).value;
+        const durationChanged = text('.pl-dur') !== before;
         change({ media_artist: 'Test Artist' });
-        const artist = popup('.pl-s').textContent ?? '';
+        const artist = text('.pl-s');
         const shuffle = () => window.testElement(root, '#rc-mu .pl-sh', HTMLButtonElement);
-        shuffle().focus();
         shuffle().click();
         change({ shuffle: true });
-        return { durationChanged, volume, artist, active: shuffle().classList.contains('on') };
+        return { durationChanged, artist, active: shuffle().classList.contains('on') };
       });
-      assert.equal(result.volume, '43');
       assert.match(result.artist, /Test Artist/);
       assert.ok(result.durationChanged);
       assert.ok(result.active);
       assert.deepEqual(await page.evaluate(() => window.calls), ['media_player.shuffle_set {"entity_id":"media_player.demo_lounge_audio","shuffle":true}']);
+      const media = page.locator('#screen .deck');
+      await page.locator('#rc-mu .pl-art').click();
+      assert.ok(await media.isVisible());
+      await page.goBack();
+      await media.waitFor({ state: 'hidden', timeout: 3000 });
+      const speaker = (await page.locator('#spk-lounge-speaker').boundingBox())!;
+      await page.mouse.move(speaker.x + speaker.width / 2, speaker.y + speaker.height / 2);
+      await page.mouse.down();
+      await media.waitFor({ timeout: 3000 });
+      await page.mouse.up();
+      await page.evaluate(() => window.changeHome({ 'home.tabs': ['home', 'lights'] }));
+      await page.locator('.head [data-tab=home]').click();
+      await page.locator('#rc-mu .pl-art').click();
+      assert.deepEqual(await page.evaluate(() => window.events.filter((e) => e.startsWith('more'))), ['more-info media_player.demo_lounge_audio'], 'a home without the tab');
+    },
+  },
+  {
+    name: 'a whole clean from Home needs a second tap, sending the robot home does not', scenario: 'now',
+    async check(page) {
+      const button = page.locator('#rc-vac [data-vac]');
+      await button.click();
+      assert.match(await button.textContent() ?? '', /^Tap again/);
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+      await button.click();
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        const h = card.hass, id = 'vacuum.demo_robot_robot_cleaner';
+        card.hass = { ...h, states: { ...h.states, [id]: { ...h.states[id]!, state: 'cleaning' } } };
+      });
+      assert.equal(await page.locator('#bd-robot .lbl').textContent(), 'Cleaning');
+      await button.click();
+      assert.deepEqual(await page.evaluate(() => window.calls), [
+        'vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}', 'vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}',
+      ]);
+    },
+  },
+  {
+    name: 'the headline is for news: a hot tub that heats goes to the second line', scenario: 'day-busy',
+    async check(page) {
+      const now = await page.evaluate(() => Date.now());
+      const lines: string[] = [];
+      for (let turn = 0; turn < 8; turn++) {
+        await page.clock.setFixedTime(new Date(now + turn * 8000)); // the second line changes every 8 seconds
+        lines.push(...await page.evaluate((turn) => {
+          const { card, root } = window.testCard();
+          const h = card.hass;
+          const quiet = Object.fromEntries(Object.entries(h.states).filter(([id]) => !/washing_machine|robot/.test(id)));
+          card.hass = { ...h, states: { ...quiet, 'sun.sun': { state: 'above_horizon', attributes: { elevation: 3, azimuth: 180 + turn } } } };
+          return ['#sum1', '#sum2'].map((line) => window.testElement(root, line, HTMLElement).textContent ?? '');
+        }, turn));
+      }
+      assert.ok(!lines.some((line) => /heating\.$/.test(line)), lines.join());
+      assert.ok(lines.includes('Hot tub is heating'), lines.join());
+    },
+  },
+  {
+    name: 'the heart says how many things need attention, without the ones the home ignores', scenario: 'now',
+    async check(page) {
+      const chip = page.locator('#alc');
+      const batteries = (ids: string[]) => page.evaluate((ids) => {
+        const { card } = window.testCard();
+        const more = Object.fromEntries(ids.map((id) => [id, { state: '5', attributes: { device_class: 'battery', friendly_name: id } }]));
+        card.hass = { ...card.hass, states: { 'sun.sun': card.hass.states['sun.sun']!, ...more } };
+      }, ids);
+      await batteries(['sensor.one', 'sensor.two']);
+      await page.evaluate(() => window.changeHome({ devices: [], 'home.outside': null })); // no other warnings
+      await batteries(['sensor.one', 'sensor.two']);
+      assert.equal(await chip.textContent(), '2');
+      assert.equal(await chip.getAttribute('aria-label'), 'Home health: 2 need attention');
+      await page.evaluate(() => window.changeHome({ 'home.ignored_findings': ['sensor.one'] }));
+      assert.equal(await chip.textContent(), '1');
     },
   },
   {

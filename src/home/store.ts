@@ -9,6 +9,7 @@ import { readHome } from './home.ts';
 import type { Home, Surroundings } from './home.ts';
 import { isRecord } from './rules.ts';
 import type { Problem } from './rules.ts';
+import type { Settings } from './settings.ts';
 
 export const SETTINGS_PAGE = 'home-cards';
 export const SETTINGS_KEY = 'home_cards';
@@ -117,6 +118,16 @@ export class HomeStore {
     this.wait = FIRST_WAIT;
     if (settings === undefined) return this.tell(undefined, { kind: 'missing' });
     await this.show(settings);
+  }
+
+  /** Changes the settings in Home Assistant (an administrator only). Throws when it refuses, or somebody else was first. */
+  async change(edit: (settings: Settings) => void) {
+    const { hass, settings } = this;
+    if (!hass?.callWS || !this.home) throw new Error('there is no connection');
+    const next = structuredClone(settings) as Settings;
+    edit(next);
+    await saveSettings((message) => hass.callWS!(message), next, { settings });
+    await this.load();
   }
 
   /** Shows a home. The same settings again change nothing, so no card is drawn anew. */

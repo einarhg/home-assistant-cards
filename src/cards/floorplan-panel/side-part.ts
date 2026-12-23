@@ -53,7 +53,7 @@ export class SidePart {
     else if (mainPlayer(home)) put('rc-mu', playerHtml(h, home, player, { volume: false }));
     else sr.getElementById('rc-mu')?.remove();
     if (home.weather) put('rc-wx', weatherCardHtml(h, home, card.forecast(), card.dailyForecast()));
-    const vacuums = vacuumsHtml(h, home, (vacuum) => card.vacuumControl.busy(vacuum));
+    const vacuums = vacuumsHtml(h, home, (vacuum) => card.vacuumControl.busy(vacuum), card.confirm.armed);
     if (vacuums) put('rc-vac', vacuums);
     const actions = actionsHtml(h, home, card.confirm.armed);
     if (actions) put('rc-act', actions);

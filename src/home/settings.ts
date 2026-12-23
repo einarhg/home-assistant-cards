@@ -212,6 +212,8 @@ export const settings = object({
       + ' Names in this list, like "Bed", stay apart', list(text))),
     tabs: maybe(about('Which tabs the Home Map has, in order. All there is something for unless set', list(oneOf(...TABS)))),
     sections: maybe(about('Which sections Overview has. All there is something for unless set', list(oneOf(...SECTIONS)))),
+    ignored_findings: maybe(about('What Home health leaves out: entities with a problem that is known. One that is offline stands for its whole device.'
+      + ' Its Ignore button adds them', list(entity()))),
     pages: maybe(about('Where the cards link to', object({
       vacuum: maybe(page), health: maybe(page), panel_home: maybe(page), panel_music: maybe(page),
     }))),

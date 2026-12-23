@@ -45,17 +45,17 @@
 <div class="ctl">
 <button class="rb" data-act="minus" aria-label="Lower">
 <ha-icon icon="mdi:minus"></ha-icon></button>
-<div class="modes">
-<button class="mode " style="--mc:#8a94ad" data-act="mode" data-mode="off" aria-label="off">
-<ha-icon icon="mdi:power"></ha-icon></button>
-<button class="mode " style="--mc:#8a94ad" data-act="mode" data-mode="heat_cool" aria-label="heat_cool">
-<ha-icon icon="mdi:sun-snowflake-variant"></ha-icon></button>
-<button class="mode on" style="--mc:#ff7a3d" data-act="mode" data-mode="heat" aria-label="heat">
-<ha-icon icon="mdi:fire"></ha-icon></button>
-<button class="mode " style="--mc:#8a94ad" data-act="mode" data-mode="cool" aria-label="cool">
-<ha-icon icon="mdi:snowflake"></ha-icon></button></div>
 <button class="rb" data-act="plus" aria-label="Raise">
-<ha-icon icon="mdi:plus"></ha-icon></button></div></div>
+<ha-icon icon="mdi:plus"></ha-icon></button>
+<div class="modes">
+<button class="mode" style="--mc:#8a94ad" data-act="mode" data-mode="off" aria-label="off" aria-pressed="false">
+<ha-icon icon="mdi:power"></ha-icon></button>
+<button class="mode" style="--mc:#8a94ad" data-act="mode" data-mode="heat_cool" aria-label="heat_cool" aria-pressed="false">
+<ha-icon icon="mdi:sun-snowflake-variant"></ha-icon></button>
+<button class="mode on live" style="--mc:#ff7a3d" data-act="mode" data-mode="heat" aria-label="heat" aria-pressed="true">
+<ha-icon icon="mdi:fire"></ha-icon></button>
+<button class="mode" style="--mc:#4da3ff" data-act="mode" data-mode="cool" aria-label="cool" aria-pressed="false">
+<ha-icon icon="mdi:snowflake"></ha-icon></button></div></div></div>
 <div class="card light">
 <div class="lvb tall" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Bedroom brightness" aria-valuenow="0" id="lsl"><b></b>
 <button class="lvb-i" data-act="light" aria-label="Turn on">
@@ -91,20 +91,20 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.dishwasher_status "Washing up · 48 min left"
-  tap 1: more-info sensor.dishwasher_status; html 5179ae21
+  tap 1: more-info sensor.dishwasher_status; html d62cefcd
 [1] drag data-e=climate.upstairs ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.upstairs","temperature":77}; html e02a1939
+  tap 1: call climate.set_temperature {"entity_id":"climate.upstairs","temperature":77}; html cf538fc5
 [2] data-act=mode data-mode=heat_cool ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"heat_cool"}; html 5179ae21
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"heat_cool"}; html d62cefcd
 [3] data-act=mode data-mode=cool ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"cool"}; html 5179ae21
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"cool"}; html d62cefcd
 [4] data-act=cleanup data-id=robot-up "Stop & go homeCleaning"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.upstairs"}; button text "Stop & go homeHeading home…"; html 9abd7b77
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.upstairs"}; button text "Stop & go homeHeading home…"; html 7efa0ca3
 [5] data-act=action data-id=script.garage_door "Garage door"
-  tap 1: button text "Tap again"; html 82f497e7
+  tap 1: button text "Tap again"; html 048c4bbb
 [6] data-act=action data-id=scene.away "Everybody out"
-  tap 1: call scene.turn_on {"entity_id":"scene.away"}; toast "Everybody out"; html 78cc0f81
+  tap 1: call scene.turn_on {"entity_id":"scene.away"}; toast "Everybody out"; html 24aa2ded
 [7] data-act=action data-id=lights-off "All off"
-  tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf","light.living_room_ceiling","light.kids_room"]}; toast "All lights off"; html df1f8277
+  tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf","light.living_room_ceiling","light.kids_room"]}; toast "All lights off"; html b6cea14b
 [8] data-act=nav data-path=music "Morning SongThe Examples"
-  tap 1: navigate /harness.html/music; html 5179ae21
+  tap 1: navigate /harness.html/music; html d62cefcd

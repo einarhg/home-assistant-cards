@@ -32,6 +32,7 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 | `separate_lights` | list of text | Lights that are no lamp on the plan count as one when they are named like "Bed 1" and "Bed 2". Names in this list, like "Bed", stay apart |
 | `tabs` | list of `home`, `lights`, `climate`, `media`, `chores` | Which tabs the Home Map has, in order. All there is something for unless set |
 | `sections` | list of `actions`, `climate`, `rooms`, `laundry`, `security`, `history`, `vacuum`, `music`, `weather`, `health` | Which sections Overview has. All there is something for unless set |
+| `ignored_findings` | list of any entity | What Home health leaves out: entities with a problem that is known. One that is offline stands for its whole device. Its Ignore button adds them |
 | `pages` | fields below | Where the cards link to |
 
 ### `home.pages`
