@@ -46,6 +46,21 @@ import { SidePart } from './side-part.ts';
 import { CSS } from './styles.ts';
 import { TabsPart } from './tabs-part.ts';
 
+/** The layouts for a card this wide in this window (layout-styles.ts). Going by the space there is, folding a phone works too. */
+function layoutFor(width: number) {
+  const { innerHeight: height, innerWidth } = window;
+  const medium = width >= 600 && width < 940 && height >= 560 && height <= 1.5 * width;
+  return {
+    medium,
+    compact: !medium && (width < 940 || height < 620),
+    /** The plan above the side panel, so that lamps close to each other stay apart. */
+    stacked: medium && (width < 750 || height >= innerWidth),
+    isport: !medium && height > 1.15 * width,
+    /** The tabs go to the bottom edge. */
+    narrow: width < 600,
+  };
+}
+
 /** On a dashboard `floor` says which floor shows first; the first one unless set. */
 export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   vacuumControl = new VacuumControl(this);
@@ -267,18 +282,10 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     const stage = sr.getElementById('stage');
     const plan = sr.getElementById('plan');
     if (!stage || !plan) return;
-    const box = this.getBoundingClientRect();
-    const { width } = box;
-    const height = window.innerHeight;
-    // Use available space so resizing and folding work without device detection.
-    const medium = width >= 600 && width < 940 && height >= 560 && height <= 1.5 * width;
-    const port = !medium && height > 1.15 * width;
-    this.classList.toggle('compact', !medium && (width < 940 || height < 620));
-    this.classList.toggle('medium', medium);
-    // Keep the horizontal plan large enough to separate nearby fixtures.
-    this.classList.toggle('stacked', medium && (width < 750 || height >= window.innerWidth));
-    this.classList.toggle('isport', port);
-    this.classList.toggle('narrow', width < 600); // the tabs go to the bottom edge
+    const { width } = this.getBoundingClientRect();
+    const layout = layoutFor(width);
+    for (const [name, on] of Object.entries(layout)) this.classList.toggle(name, on);
+    const port = layout.isport;
     // Use layout coordinates so scrolling doesn't move the room panel or resize the plan.
     const top = stage.parentElement!.offsetTop;
     this.style.setProperty('--map-top', `${top}px`);

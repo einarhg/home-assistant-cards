@@ -220,12 +220,37 @@ export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
     this.refresh();
   }
 
+  private get lightsOn() { return this._hass ? litLights(this._hass, this._rows, this.home.lit) : []; }
+
+  private allOff() {
+    // the rooms' groups, so they go dark together, and what is on beside them
+    const groups = this.home.lit.flatMap((r) => [r.light, ...r.moreLights]);
+    const covered = new Set(lightMembers(this._hass, groups));
+    const alone = this.lightsOn.filter((id) => !covered.has(id));
+    void this.report(this.call(...switchLights('turn_off', [...groups, ...alone])), 'All lights off');
+    this._sigs = {};
+    this.refresh();
+  }
+
+  /** Every light that is on: dimmed, warm white, or bright and cool. */
+  private async setAll(how: 'dim' | 'warm' | 'bright') {
+    const set = (ids: string[], data: ServiceData) => this.call('light', 'turn_on', { entity_id: ids, ...data });
+    const lit = this.lightsOn;
+    const dimmable = brightnessTargets(this._hass, lit);
+    const white = lit.filter((id) => hasColorTemp(this._hass, id));
+    if (how === 'warm') {
+      if (white.length) await this.report(set(white, { color_temp_kelvin: 2700, transition: 2 }), 'Warm white');
+    } else if (dimmable.length && how === 'dim') await this.report(set(dimmable, { brightness_pct: 30, transition: 2 }), 'Dimmed to 30%');
+    else if (dimmable.length && await set(dimmable, { brightness_pct: 100, transition: 1 })) {
+      const cool = dimmable.filter((id) => white.includes(id));
+      if (!cool.length || await set(cool, { color_temp_kelvin: 4e3 })) this.toast('Bright');
+    }
+  }
+
   override async onAction(d: DOMStringMap) {
     const hass = this._hass;
     if (!hass) return;
-    const { lit } = this.home;
     const on = (id: string) => stateOf(hass, id) === 'on';
-    const lightsOn = () => litLights(hass, this._rows, lit);
     const power = (...what: Parameters<typeof switchLights>) => this.call(...switchLights(...what));
     switch (d.a) {
       case 'pick':
@@ -287,33 +312,14 @@ export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
       case 'kel':
         if (d.e && d.k != null) this.call('light', 'turn_on', { entity_id: d.e, color_temp_kelvin: Number(d.k) });
         break;
-      case 'alloff': {
-        // the rooms' groups, so they go dark together, and what is on beside them
-        const groups = lit.flatMap((r) => [r.light, ...r.moreLights]);
-        const covered = new Set(lightMembers(hass, groups));
-        this.report(power('turn_off', [...groups, ...lightsOn().filter((id) => !covered.has(id))]), 'All lights off');
-        this._sigs = {};
-        this.refresh();
+      case 'alloff':
+        this.allOff();
         break;
-      }
-      case 'dim': {
-        const ids = brightnessTargets(hass, lightsOn());
-        if (ids.length) this.report(this.call('light', 'turn_on', { entity_id: ids, brightness_pct: 30, transition: 2 }), 'Dimmed to 30%');
+      case 'dim':
+      case 'warm':
+      case 'bright':
+        await this.setAll(d.a);
         break;
-      }
-      case 'warm': {
-        const ids = lightsOn().filter(id => hasColorTemp(hass, id));
-        if (ids.length) this.report(this.call('light', 'turn_on', { entity_id: ids, color_temp_kelvin: 2700, transition: 2 }), 'Warm white');
-        break;
-      }
-      case 'bright': {
-        const ids = brightnessTargets(hass, lightsOn());
-        if (!ids.length || !(await this.call('light', 'turn_on', { entity_id: ids, brightness_pct: 100, transition: 1 }))) return;
-        const whites = ids.filter((id) => hasColorTemp(hass, id));
-        if (whites.length && !(await this.call('light', 'turn_on', { entity_id: whites, color_temp_kelvin: 4e3 }))) return;
-        this.toast('Bright');
-        break;
-      }
       default:
     }
   }

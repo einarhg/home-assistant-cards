@@ -7,7 +7,8 @@ import { devicesOf } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
 
 type Hass = HassStates & HassRegistry;
-const day = 86400000;
+const hour = 3600000;
+const day = 24 * hour;
 export const week = 7 * day;
 export type Category = 'attention' | 'review' | 'off';
 type Kind = 'battery' | 'offline' | 'stale' | 'disabled' | 'failed';
@@ -46,7 +47,7 @@ export function age(since: number, now: number) {
   if (!Number.isFinite(ms) || ms < 0) return '';
   if (ms >= week - 1000) return '7d+';
   if (ms >= day) return Math.floor(ms / day) + 'd';
-  if (ms >= 3600000) return Math.floor(ms / 3600000) + 'h';
+  if (ms >= hour) return Math.floor(ms / hour) + 'h';
   return ms < 60000 ? '<1m' : Math.floor(ms / 60000) + 'm';
 }
 
@@ -99,63 +100,83 @@ function sleepingAppliances(h: Hass, home: Home, deviceOf: (id?: string) => stri
   return out;
 }
 
+interface Seen {
+  history?: HistoryResult | undefined;
+  /** When the latest run of an automation failed, by its ID. */
+  failures?: Map<string, number> | null | undefined;
+  /** The sensors that say how warm and humid the rooms are. */
+  climate: ReadonlySet<string | undefined>;
+  now: number;
+}
+
+/** What is wrong with an entity, if anything. */
+function issueOf(h: Hass, id: string, s: HassState, { history, failures, climate, now }: Seen): Issue | undefined {
+  const name = String(s.attributes?.friendly_name || id);
+  const since = Date.parse(s.last_changed ?? '');
+  if (s.state === 'unavailable') return { id, name, kind: 'offline', since: offlineSince(id, s, history), value: 'Unavailable' };
+  const battery = lowBattery(id, s);
+  if (battery) return { id, name, kind: 'battery', since, value: battery };
+  if (id.startsWith('automation.')) {
+    if (s.state === 'off') return { id, name, kind: 'disabled', since, value: 'Disabled' };
+    const failure = failures?.get(String(s.attributes?.id ?? ''));
+    if (failure) return { id, name, kind: 'failed', since: failure, value: 'Run failed' };
+  }
+  if (climate.has(id) && freshNumber(h, id) == null) {
+    const last = Date.parse(s.last_reported || s.last_updated || s.last_changed || '');
+    if (now - last >= 6 * hour) return { id, name, kind: 'stale', since: last, value: s.last_reported ? 'No report' : 'Unchanged' };
+  }
+  return undefined;
+}
+
+/** The entity says that its device is there. A button or an update says nothing about that. */
+const isReporting = (id: string, { state }: HassState) => !['unavailable', 'unknown'].includes(state) && !/^(?:button|update|event)\./.test(id);
+
+/** A group for an issue: its device, or the entity alone. */
+function groupFor(h: Hass, key: string, device: string | undefined, { id, name }: Issue): Finding {
+  const about = device ? h.devices?.[device] : undefined;
+  const title = about?.name_by_user || about?.name || name;
+  return {
+    key, device, name: /^[a-f0-9-]{32,}$/i.test(title) ? 'Media player' : title, area: areaName(h, id),
+    integration: true, category: 'review', working: 0, issues: [],
+  };
+}
+
+/** What a group's issues need: a look, soon or some time. */
+function needsAttention({ issues, working, integration }: Finding, now: number) {
+  return issues.some(({ kind, since }) => {
+    if (kind === 'disabled') return false;
+    return kind !== 'offline' || (!working && !integration && now - since >= hour / 4);
+  });
+}
+
 export function findings(h: Hass, home: Home, history?: HistoryResult, failures?: Map<string, number> | null, now = Date.now()) {
   const groups = new Map<string, Finding>();
   const reporting = new Map<string, number>();
   const pairs = pairedDevices(h);
-  const deviceOf = (id?: string) => (id ? h.entities?.[id]?.device_id : undefined);
+  const deviceOf = (id?: string) => (id && h.entities?.[id]?.device_id) || undefined;
   const sleeping = sleepingAppliances(h, home, deviceOf);
-  const climateSensors = new Set(home.lit.flatMap((room) => [room.temperature, room.humidity]));
+  const seen = { history, failures, now, climate: new Set(home.lit.flatMap((room) => [room.temperature, room.humidity])) };
 
-  for (const [id,s] of Object.entries(h.states ?? {})) {
+  for (const [id, s] of Object.entries(h.states ?? {})) {
     if (!s) continue;
-    const device = deviceOf(id) || undefined;
+    const device = deviceOf(id);
     const key = device ? pairs.get(device) ?? device : id;
-    const domain = id.split('.')[0];
-    const name = String(s.attributes?.friendly_name || id);
-    const since = Date.parse(s.last_changed ?? '');
-    const battery = lowBattery(id, s);
-    const failure = failures?.get(String(s.attributes?.id ?? ''));
-    let issue: Issue | undefined;
-    if (s.state === 'unavailable') {
-      issue = { id, name, kind:'offline', since:offlineSince(id,s,history), value:'Unavailable' };
-    } else {
-      if (device && s.state !== 'unknown' && !['button','update','event'].includes(domain!))
-        reporting.set(key, (reporting.get(key) ?? 0) + 1);
-      if (battery) issue = {id,name,kind:'battery',since,value:battery};
-      else if (domain === 'automation' && s.state === 'off') issue = {id,name,kind:'disabled',since,value:'Disabled'};
-      else if (domain === 'automation' && failure) issue = {id,name,kind:'failed',since:failure,value:'Run failed'};
-      else if (climateSensors.has(id) && freshNumber(h,id) == null) {
-        const last = Date.parse(s.last_reported || s.last_updated || s.last_changed || '');
-        if (now - last >= 6 * 3600000) issue = {id,name,kind:'stale',since:last,value:s.last_reported ? 'No report' : 'Unchanged'};
-      }
-    }
+    if (device && isReporting(id, s)) reporting.set(key, (reporting.get(key) ?? 0) + 1);
+    const issue = issueOf(h, id, s, seen);
     if (!issue) continue;
-    let group = groups.get(key);
-    if (!group) {
-      const reg = device ? h.devices?.[device] : undefined;
-      const title = reg?.name_by_user || reg?.name || name;
-      group = {key, device, integration:true, name:/^[a-f0-9-]{32,}$/i.test(title) ? 'Media player' : title,
-        area:areaName(h,id), category:'review', working:0, issues:[]};
-      groups.set(key,group);
-    }
+    const group = groups.get(key) ?? groupFor(h, key, device, issue);
+    groups.set(key, group);
     if (!comesAndGoes(h.entities?.[id]?.platform)) group.integration = false;
     group.issues.push(issue);
   }
-  for (const g of groups.values()) {
-    g.working = reporting.get(g.key) ?? 0;
-    g.issues.sort((a,b) => a.since - b.since || a.name.localeCompare(b.name));
-    const power = g.device && sleeping.get(g.device);
-    if (power && g.issues.every(i => i.kind === 'offline')) {
-      g.category = 'off';
-      g.power = power;
-    } else if (g.issues.some(i => {
-      if (i.kind === 'disabled') return false;
-      if (i.kind === 'offline') return !g.working && !g.integration && now-i.since >= 15*60000;
-      return true;
-    })) g.category = 'attention';
+  for (const group of groups.values()) {
+    group.working = reporting.get(group.key) ?? 0;
+    group.issues.sort((a, b) => a.since - b.since || a.name.localeCompare(b.name));
+    const power = group.device && sleeping.get(group.device);
+    if (power && group.issues.every(({ kind }) => kind === 'offline')) Object.assign(group, { category: 'off', power });
+    else if (needsAttention(group, now)) group.category = 'attention';
   }
-  const rank = {attention:0,review:1,off:2};
-  return [...groups.values()].sort((a,b) => rank[a.category]-rank[b.category] ||
-    a.issues[0]!.since-b.issues[0]!.since || a.name.localeCompare(b.name));
+  const rank = { attention: 0, review: 1, off: 2 };
+  return [...groups.values()].sort((a, b) =>
+    rank[a.category] - rank[b.category] || a.issues[0]!.since - b.issues[0]!.since || a.name.localeCompare(b.name));
 }
