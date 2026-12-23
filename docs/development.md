@@ -35,8 +35,8 @@ other home. The [runner](../test/run.mts) records HTML, service calls, notificat
 **every** changed snapshot before you accept it: `npm run test:update`, then `git diff`. When you retire a scenario,
 remove its snapshot and adjust the [smallest number of scenarios](../test/coverage.mts).
 
-Tests send nothing to Home Assistant. GitHub runs them on pull requests and on pushes to `main`, and keeps the output of
-failed comparisons for seven days.
+Tests send nothing to Home Assistant. GitHub runs them on pull requests and on pushes to `main`, says on the run's
+page which test failed, and keeps the output of failed comparisons for seven days.
 
 ## Access to Home Assistant
 
@@ -102,5 +102,6 @@ ha_manage_hacs(action="download", repository_id="einarhg/home-assistant-cards", 
 - **To go back,** install an older version the same way.
 - **A test version** is offered to nobody who hasn't asked for test versions. Install it by its name, and the newest normal
   one when you are done.
-- **When GitHub's tests fail,** there is no release, and the tag alone does nothing. Mend it and publish the next version.
+- **When GitHub's tests fail,** there is no release, and the tag alone does nothing. The run's page says which test failed.
+  Mend it and publish the next version. If only GitHub's machine was slow, **Re-run jobs** there makes the same version.
 - Pages that are open load the new cards by themselves, as after a deployment.

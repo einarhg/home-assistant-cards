@@ -73,7 +73,7 @@ export async function released(repository: string, tag: string, ask = askGitHub,
     const run: unknown = isRecord(answer) && Array.isArray(answer.workflow_runs) ? answer.workflow_runs[0] : undefined;
     if (isRecord(run) && run.status === 'completed') {
       if (run.conclusion === 'success') return `https://github.com/${repository}/releases/tag/${tag}`;
-      throw new Error(`GitHub made no release of ${tag}: ${run.html_url}\nMend it, and publish the next version. The tag alone does nothing: nobody is offered it`);
+      throw new Error(`GitHub made no release of ${tag}: ${run.html_url}\nThat page says why. Mend it and publish the next version, or if only GitHub's machine was slow, run it again there.\nThe tag alone does nothing: nobody is offered it`);
     }
     await pause();
   }
