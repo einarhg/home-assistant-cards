@@ -1,7 +1,7 @@
 # Home Assistant dashboards for any home
 
 Your floor plan as a live dashboard, and cards for everything around it: lights, heating, robot vacuums, appliances,
-music, films, locks and warnings.
+music, films, locks and warnings. Any other device, such as a mower or a camera, has its place on the plan too.
 
 The cards are the same for every home. Yours is described in [one document](config/README.md) inside your Home
 Assistant: rooms, devices, buttons and the floor plan. It is made to be written by an LLM that can see your home through

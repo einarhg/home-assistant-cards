@@ -80,19 +80,20 @@ Ask everything together, each with a suggestion, so the person can answer "fine"
 | 6 | Which of those need a second tap? | Everything that opens something | `confirm` |
 | | **Rooms** | | |
 | 7 | Which light or group is "the light" of each room? | The area's group | `light` |
-| 8 | Which sensor counts where a room has several? | The area's own | `temperature`, `humidity` |
-| 9 | Is there a balcony, terrace or garden, with a sensor? | – | `outdoor`, `home.outside` |
-| 10 | Which scenes do you use most? | – | `favourite_scenes` |
+| 8 | Which lamps are a light strip or a string of lights, or hang in several places with one switch? Where do they run or hang? | – | `strip`, `string`, `spots` of the [lamp](floor-plan.md#the-steps) |
+| 9 | Which sensor counts where a room has several? | The area's own | `temperature`, `humidity` |
+| 10 | Is there a balcony, terrace or garden, with a sensor? | – | `outdoor`, `home.outside` |
+| 11 | Which scenes do you use most? | – | `favourite_scenes` |
 | | **Devices** | | |
-| 11 | Which rooms may the robot clean? | All on its floor | `rooms` of the robot |
-| 12 | Should the screens remember that a finished wash is still inside? What shows it was emptied: a door sensor, or a tap? | Yes, a tap | `waiting`, [a blueprint](../home-assistant/README.md) |
-| 13 | Which speaker belongs to which room, and which is the main one? | The area's player | `main` |
-| 14 | Which doors are inside the home, such as a closet's? | The front door outside, the rest inside | `inside` |
-| 15 | Should lights change for films? Which ones, how bright, and in the break? | No | `films`, [two blueprints](../home-assistant/README.md) |
-| 16 | Which other devices do you want to see, such as a mower, a charger, a car or cameras? Where are they? | The ones in a room | [the kind `other`](devices.md#any-other-device) |
+| 12 | Which rooms may the robot clean? | All on its floor | `rooms` of the robot |
+| 13 | Should the screens remember that a finished wash is still inside? What shows it was emptied: a door sensor, or a tap? | Yes, a tap | `waiting`, [a blueprint](../home-assistant/README.md) |
+| 14 | Which speaker belongs to which room, and which is the main one? | The area's player | `main` |
+| 15 | Which doors are inside the home, such as a closet's? | The front door outside, the rest inside | `inside` |
+| 16 | Should lights change for films? Which ones, how bright, and in the break? | No | `films`, [two blueprints](../home-assistant/README.md) |
+| 17 | Which other devices do you want to see, such as a mower, a charger, a car or cameras? Where are they? | The ones in a room | [the kind `other`](devices.md#any-other-device) |
 | | **Permission** | | |
-| 17 | May I make helpers, scripts, automations and dashboards? | After you have seen the list | – |
-| 18 | These devices have no module: write one now, later, or keep the basics? [Private, or a pull request](devices.md#private-or-a-pull-request) so other homes get it? | Basics now | `modules` |
+| 18 | May I make helpers, scripts, automations and dashboards? | After you have seen the list | – |
+| 19 | These devices have no module: write one now, later, or keep the basics? [Private, or a pull request](devices.md#private-or-a-pull-request) so other homes get it? | Basics now | `modules` |
 
 Unlocking a door isn't a question: no card does it with a tap. The cards open Home Assistant's own dialog.
 
@@ -104,8 +105,8 @@ make the dashboards of Overview, Lights and the room panel first.
 ## 5 Check
 
 `npm run settings -- check` names every mistake with its place, all at once. `npm run plan` finds rooms that overlap,
-doors beside their wall and lamps in the wrong room, and draws the plan over the picture. Show that drawing to the
-person.
+doors beside their wall, lamps in the wrong room and strips under a wall, and draws the plan over the picture. Show that
+drawing to the person.
 
 ## 6 Install
 

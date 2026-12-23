@@ -42,9 +42,10 @@ closes it again, and so do its ✕, Escape and another tab.
 
 ### Home
 
-The plan shows the light of the lamps and the sun, and each room's temperature and humidity. A green dot means that a
-sensor notices somebody. A home with several floors has a button for each below the plan. Robots, warnings and rooms
-switch to the right floor by themselves.
+The plan shows the light of the lamps and the sun, and each room's temperature and humidity. A lamp with bulbs in several
+places, a light strip or a string of lights is [drawn as it hangs](floor-plan.md#the-steps), and lights the floor
+from there. A green dot means that a sensor notices somebody. A home with several floors has a button for each below the plan.
+Robots, warnings and rooms switch to the right floor by themselves.
 
 With no room selected, the side panel shows [music and films](#music-and-films), weather, the robots and the home's buttons
 (`actions`). A button with `confirm` waits for a second tap, and so does **Vacuum everywhere**.
@@ -91,9 +92,8 @@ room like the others: a tap on its tile turns off whatever is on.
 
 ### Lights
 
-The plan shows only light, with a button for each lamp: tap one to switch it, hold it for its colour. A lamp with bulbs in
-several places, a light strip or a string of lights is drawn as it hangs, lights the floor from there, and has one button.
-The rooms' names say how bright they are, and rooms without light are darker. Tap a room to open [its
+The plan shows only light, with one button for each lamp, however many bulbs it has: tap it to switch the lamp, hold it for its
+colour. The rooms' names say how bright they are, and rooms without light are darker. Tap a room to open [its
 lights](#a-rooms-lights) beside the plan. Drag sideways across a room to dim it: the light on the plan follows. A folded
 phone has no room for the lamps' buttons.
 
@@ -237,8 +237,8 @@ No check changes a device or turns on an automation.
 
 `custom:home-settings-card`, on the page `/home-cards`
 
-The home's settings: mistakes with their place, what is no longer in Home Assistant, lights that are missing on the
-plan or in no room, and devices that could be added, that only have the basics, or that no card shows. Whatever is on no
+The home's settings: mistakes with their place, what is no longer in Home Assistant, a robot's map that no longer fits, lights
+that are missing on the plan or in no room, and devices that could be added, that only have the basics, or that no card shows. Whatever is on no
 screen is named here, apart from:
 
 - plain sensors, and whatever is hidden in Home Assistant
