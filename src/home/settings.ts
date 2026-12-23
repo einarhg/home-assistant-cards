@@ -2,7 +2,7 @@
 // (store.ts), and homes for tests are folders in config/. docs/settings.md is made from this file.
 
 import {
-  about, areaId, box, byName, colour, entity, flag, formerly, icon, id, line, list, matrix, maybe, number, object, oneOf, page, percent,
+  about, areaId, box, byName, colour, drawing, entity, flag, formerly, icon, id, line, list, matrix, maybe, number, object, oneOf, page, percent,
   point, positive, text, variants,
 } from './rules.ts';
 import type { Of, Rule } from './rules.ts';
@@ -158,7 +158,7 @@ const floor = object({
     size: maybe(about('Width and depth', point)),
     turn: maybe(about('Degrees clockwise', number)),
   })))),
-  artwork: maybe(about('Your own SVG drawing, in plan coordinates. docs/floor-plan.md says which layers and names it may use', text)),
+  artwork: maybe(about('Your own SVG drawing, in plan coordinates. docs/floor-plan.md says which layers and names it may use', drawing)),
 });
 
 const plan = object({
@@ -186,7 +186,7 @@ const films = object({
   saved: about('The scene in which the script keeps the lights as they were', entity('scene')),
   levels: maybe(about('A text helper that keeps levels changed on screen', entity('input_text'))),
   mode: maybe(about('A drop-down helper with what is going on', entity('input_select'))),
-  artwork: maybe(about('Your own SVG drawing of the room. Without it the menu shows level bars', text)),
+  artwork: maybe(about('Your own SVG drawing of the room. Without it the menu shows level bars', drawing)),
 });
 
 /** The Home Map's tabs, in the order they have unless the home sets another. */
@@ -213,7 +213,7 @@ export const settings = object({
     outside: maybe(about('The room whose sensors are the outside reading', roomId)),
     main_room: maybe(about('The room that opens first, and the one of a room panel without its own. The first room with a light unless set', roomId)),
     guest_mode: maybe(entity('input_boolean')),
-    climate_modes: maybe(about('Which thermostat modes get a button', list(text))),
+    climate_modes: maybe(about('Which thermostat modes get a button. All of Home Assistant\'s own that the thermostat has unless set', list(text))),
     separate_lights: maybe(about('Lights that are no lamp on the plan count as one when they are named like "Bed 1" and "Bed 2".'
       + ' Names in this list, like "Bed", stay apart', list(text))),
     // Media was a tab until its music and films moved to Home.

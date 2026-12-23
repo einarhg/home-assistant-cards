@@ -31,15 +31,19 @@ const PROGRAM_NAMES: Record<string, string | undefined> = {
 };
 
 /** A program code without its "laundrycare_washer_program_" start: "cotton_cotton_cotton". */
-const programCode = (p: unknown) => String(p || '').replace(/^laundry_?care_washer_program_/i, '');
+const programCode = (p: unknown) => String(p || '').replace(/^.*?_program_/i, '');
 
-/** A program as words: "laundrycare_washer_program_cotton_cotton_cotton" is "Cotton"; "–" when there is none. */
+/**
+ * A program as words: "laundrycare_washer_program_cotton_cotton_cotton" is "Cotton"; "–" when there is none. Home Connect Direct
+ * names a group twice before the program. In any other code everything counts: of "eco_50" the number alone would say nothing.
+ */
 export function programName(p: unknown) {
   if (isMissing(p)) return '–';
   const code = programCode(p);
   if (PROGRAM_NAMES[code]) return PROGRAM_NAMES[code];
-  const parts = code.split('_');
-  return cap(parts[parts.length - 1]!.replace(/(\d+)/g, ' $1').trim());
+  const parts = code.split('_').filter((part, i, all) => part !== all[i - 1]);
+  const words = /^laundrycare_/i.test(String(p)) ? parts.slice(-1) : parts;
+  return cap(words.join(' ').replace(/([a-z])(\d)/gi, '$1 $2').replace('4060', '40-60').replace(/^intensiv\b/i, 'intensive').trim());
 }
 
 const TEMP_NAMES: Record<string, string | undefined> = {
@@ -127,7 +131,7 @@ export const homeConnect: ApplianceModule = {
     stop: role('button', /_abort$/, 'Stops it'),
     cycles: role('sensor', /_completed_count$/, 'How often it has run'),
   },
-  fits: (device) => (usesPlatform(device, 'home_connect', 'home_connect_alt', 'homeconnect_ws', 'homeconnect_direct') ? 2 : 0),
+  fits: (device) => (usesPlatform(device, 'home_connect_alt', 'homeconnect_ws', 'homeconnect_direct') ? 2 : 0),
 
   read(hass, { entity, entities = {} }) {
     const raw = stateOf(hass, entity);

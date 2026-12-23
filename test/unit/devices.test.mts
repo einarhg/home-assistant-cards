@@ -7,6 +7,7 @@ import { folderOf } from '../../config/load.mts';
 import type { HassState } from '../../src/core/ha.ts';
 import { applianceModules, noteOf, readAppliance, statusWord, timeLeft } from '../../src/devices/appliance/index.ts';
 import { general as anyAppliance } from '../../src/devices/appliance/general.ts';
+import { programName } from '../../src/devices/appliance/home-connect.ts';
 import type { Appliance } from '../../src/devices/appliance/index.ts';
 import { climateProblem } from '../../src/devices/climate/problems.ts';
 import { bestFit, findRoles } from '../../src/devices/facts.ts';
@@ -149,6 +150,26 @@ test('any appliance is understood from its words, from being on, or from its pow
   assert.equal(timeLeft(25 * 60), '25 min');
 });
 
+test('Home Connect through Home Assistant’s own integration: its programs have names, and its buttons work', () => {
+  const programs = ['eco_50', 'auto_2', 'quick_45', 'intensiv_70'].map((name) => `dishcare_dishwasher_program_${name}`);
+  const machine: Appliance = {
+    id: 'd', kind: 'appliance', type: 'dishwasher', name: 'Dishwasher', entity: 'sensor.d_state', module: 'home-connect-cloud',
+    entities: { active_program: 'select.active', program: 'select.selected', progress: 'sensor.progress', time_left: 'sensor.finish', pause: 'button.pause', resume: 'button.resume', stop: 'button.stop' },
+  };
+  const module = applianceModules.find(({ id }) => id === 'home-connect-cloud')!;
+  const at = (state: string) => ({ states: {
+    'sensor.d_state': { state }, 'select.active': { state: programs[0]! }, 'select.selected': { state: programs[1]!, attributes: { options: programs } },
+    'sensor.progress': { state: '40', attributes: { unit_of_measurement: '%' } }, 'sensor.finish': { state: new Date(Date.now() + 30 * 60e3).toISOString() },
+  } });
+  const running = readAppliance(at('run'), machine);
+  assert.deepEqual([running.running, running.program, running.progress, timeLeft(running.secondsLeft)], [true, 'Eco 50', 40, '30 min']);
+  assert.deepEqual(module.choices(at('ready'), machine).map(({ name, options }) => [name, ...options.map(({ label }) => label)]), [['Program', 'Auto 2', 'Eco 50', 'Intensive 70', 'Quick 45']]);
+  const press = (state: string, command: 'start' | 'pause' | 'stop') => module.call(at(state), machine, { do: command })?.[2].entity_id;
+  assert.deepEqual([press('run', 'pause'), press('run', 'stop'), press('pause', 'start'), press('ready', 'start')], ['button.pause', 'button.stop', 'button.resume', undefined]);
+  // Codes of Home Connect Direct name a group first.
+  assert.deepEqual(['laundrycare_washer_program_new_new_towels60', 'laundry_care_washer_program_mix_night_wash', 'laundry_care_washer_program_cotton_eco_4060'].map(programName), ['Towels 60', 'Mix night wash', 'Cotton eco 40-60']);
+});
+
 test('a device finds its module, and the module its entities', () => {
   const facts = (platform: string, ...ids: string[]): DeviceFacts => ({ name: 'Device', entities: ids.map((id) => ({ id, platform })) });
   const xiaomi = facts('xiaomi_miot', 'vacuum.r', 'sensor.r_status', 'sensor.r_battery_level', 'sensor.r_brush_life_level', 'sensor.r_brush_life_level_2', 'button.r_start_mop', 'button.r_start_mop_wash');
@@ -158,7 +179,8 @@ test('a device finds its module, and the module its entities', () => {
   });
   assert.equal(bestFit(vacuumModules, facts('examplebot', 'vacuum.s8', 'sensor.s8_battery'))?.id, 'general');
   assert.equal(bestFit(vacuumModules, facts('hue', 'light.a')), undefined);
-  assert.equal(bestFit(applianceModules, facts('home_connect', 'sensor.w_operation_state'))?.id, 'home-connect');
+  assert.equal(bestFit(applianceModules, facts('homeconnect_direct', 'sensor.w_operation_state'))?.id, 'home-connect');
+  assert.equal(bestFit(applianceModules, facts('home_connect', 'sensor.w_operation_state'))?.id, 'home-connect-cloud');
 });
 
 test('a home’s own module is used by its ID and wins over the project’s, and a broken file changes nothing', async (t) => {

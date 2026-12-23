@@ -78,7 +78,8 @@ shows whether one of them is wrong.
 | `tub` | `id="tub"` and `id="steam"`, shown while a heater on this floor is on |
 | `shower` | `id="shsteam"`, shown while somebody showers in the room with `shower: true` |
 
-A drawing without layers is all furniture. Nothing in it may run code or load anything.
+A drawing without layers is all furniture. Nothing in it may run code or load anything: the check refuses scripts, links,
+event handlers, and addresses outside the drawing.
 
 These classes give your lines the look of the symbols, and change with the plan's views:
 

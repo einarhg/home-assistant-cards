@@ -31,8 +31,9 @@ import { callService, stateObj } from '../core/ha.ts';
 import type { HassServices, HassStates, ServiceData } from '../core/ha.ts';
 import { homeStore } from '../home/store.ts';
 import type { SettingsHass } from '../home/store.ts';
+import { unknownOption } from '../home/home.ts';
 import type { Home } from '../home/home.ts';
-import { troubleHtml, troubleNotice } from './trouble.ts';
+import { optionHtml, troubleHtml, troubleNotice } from './trouble.ts';
 import { esc } from '../core/text.ts';
 import { toastCss } from './styles.ts';
 
@@ -139,6 +140,11 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
     this.drawnAs = null;
     if (!homeStore.home && !(this.constructor as typeof SectionCard).worksWithoutHome) {
       this.shadowRoot.innerHTML = troubleHtml(homeStore.trouble);
+      return;
+    }
+    const wrong = homeStore.home && unknownOption(homeStore.home, this.given);
+    if (wrong) {
+      this.shadowRoot.innerHTML = optionHtml(wrong);
       return;
     }
     this.resolved = { ...this.defaults, ...this.given };

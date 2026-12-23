@@ -38,7 +38,7 @@ const flat = () => withHidden('light.stue', homeWith({ stue: 'Stüe', bath: 'Bat
   'A radiator': ['stue', 'zha', ['climate.stue', 'heat'], ['sensor.a_radiator_temperature', '25', { device_class: 'temperature' }]],
   Robbie: ['stue', 'examplebot', ['vacuum.robbie', 'docked'], ['sensor.robbie_battery', '80']],
   'Dish machine': ['stue', 'smartthings', ['sensor.dish_machine_state', 'stop'], ['sensor.dish_completion_time', '2026-12-20T10:00:00Z']],
-  Washer: ['bath', 'home_connect', ['sensor.w_operation_state', 'ready'], ['select.w_selected_program', 'unknown'], ['sensor.w_dry_level', '0'], ['button.w_start', 'unknown']],
+  Washer: ['bath', 'homeconnect_direct', ['sensor.w_operation_state', 'ready'], ['select.w_selected_program', 'unknown'], ['sensor.w_dry_level', '0'], ['button.w_start', 'unknown']],
   Smoke: ['bath', 'zha', ['binary_sensor.smoke', 'off', { device_class: 'smoke' }]],
   Mower: [null, 'husqvarna', ['lawn_mower.garden', 'docked']],
   Speaker: ['stue', 'sonos', ['media_player.speaker', 'idle', { device_class: 'speaker' }]],

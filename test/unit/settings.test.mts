@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { loadHome, readSettings } from '../../config/load.mts';
 import type { Settings } from '../../config/load.mts';
-import { actionsOn, devicesIn, devicesOf, mainPlayer, readHome } from '../../src/home/home.ts';
+import { actionsOn, devicesIn, devicesOf, mainPlayer, readHome, unknownOption } from '../../src/home/home.ts';
+import { readThermostat } from '../../src/devices/climate/thermostat.ts';
 import { print } from '../../src/home/print.ts';
 import { HomeStore, SETTINGS_KEY, SETTINGS_PAGE, saveSettings } from '../../src/home/store.ts';
 import { reference, schema } from '../../tools/reference.mts';
@@ -91,6 +92,35 @@ test('cards ask the home for devices, buttons and the main player', () => {
   assert.equal(mainPlayer(home)?.entity, 'media_player.demo_lounge_audio');
   assert.deepEqual(actionsOn(home, 'map').map(({ run }) => run), ['script.demo_goodnight', 'lights-off', 'script.demo_open_downstairs_door']);
   assert.deepEqual(actionsOn(home, 'room-panel').map(({ message }) => message), ['Goodnight']);
+});
+
+test('a thermostat’s modes all have a button, apart from ones that only its brand has', () => {
+  const { home } = readHome({ version: 2, rooms: { hall: { name: 'Hall', climate: 'climate.hall' } } });
+  const modes = ['heat_cool', 'heat', 'cool', 'dry', 'fan_only', 'sleep', 'off'];
+  const read = (climateModes: string[]) => readThermostat({ states: { 'climate.hall': { state: 'heat_cool', attributes: { hvac_modes: modes } } } }, 'climate.hall', { units: home!.units, climateModes });
+  assert.deepEqual(read(home!.climateModes).modes, ['heat_cool', 'heat', 'cool', 'dry', 'fan_only', 'off']);
+  assert.deepEqual(read(['heat', 'sleep']).modes, ['heat', 'sleep']);
+});
+
+test('a drawing runs no code and loads nothing', () => {
+  const wrong = (artwork: string) => problemsOf((s) => { s.plan!.floors[0]!.artwork = artwork; }).map((text) => text.replace(/^.*anything: /, ''));
+  assert.deepEqual(wrong('<svg><defs><linearGradient id="a"><stop offset="0"/></linearGradient></defs><g data-layer="tv" class="on"><path d="M0 0" fill="url(#a)"/><use href="#b"/></g></svg>'), []);
+  const bad: [svg: string, found: RegExp][] = [
+    ['<svg><script>go()</script></svg>', /<script>/], ['<svg><image href="data:image/png;base64,x" onerror="go()"/></svg>', /onerror=/], ['<svg/onload=go()>', /onload=/],
+    ['<svg><path title=">" onclick = "go()"/></svg>', /onclick =/], ['<svg><image xlink:href="https://example.com/a.png"/></svg>', /href=/], ['<svg><a href="#x"><path/></a></svg>', /<a>/],
+    ['<svg><rect fill="url(https://example.com/a)"/></svg>', /url\(/], ['<svg><style>@import "x"</style></svg>', /@import/], ['<svg><foreignObject><img src="x"/></foreignObject></svg>', /<foreignObject>/],
+    ['<svg><use href="#a"><set attributeName="href" to="https://example.com"/></use></svg>', /attributeName/],
+  ];
+  for (const [svg, found] of bad) assert.match(wrong(svg).join(), found, svg);
+});
+
+test('an option of a card that leads nowhere is named, with what there is', () => {
+  const home = exampleHome();
+  assert.equal(unknownOption(home, { room: 'living', page: 'home' }), undefined);
+  assert.equal(unknownOption(home, {}), undefined);
+  assert.deepEqual(unknownOption(loadHome('studio'), { room: 'livng' }), { option: 'room', id: 'livng', known: ['loft'] });
+  assert.equal(unknownOption(home, { vacuum: 'washer' })?.option, 'vacuum');
+  assert.equal(unknownOption(home, { device: 'washer' }), undefined);
 });
 
 test('a home that still has Media among its tabs works, without it', () => {

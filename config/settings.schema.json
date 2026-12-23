@@ -49,7 +49,7 @@
             "type": "string",
             "minLength": 1
           },
-          "description": "Which thermostat modes get a button"
+          "description": "Which thermostat modes get a button. All of Home Assistant's own that the thermostat has unless set"
         },
         "separate_lights": {
           "type": "array",

@@ -35,9 +35,18 @@ function words(trouble: Trouble): [title: string, text: string] {
   }
 }
 
+/** A room or device that a dashboard names wrongly: another one in its place would be taken for the right one. */
+export const optionHtml = ({ option, id, known }: { option: string; id: string; known: readonly string[] }) => boxHtml(
+  `This home has no ${esc(option)} “${esc(id)}”`,
+  `This card’s options on the dashboard name it. ${known.length ? `The home has: ${known.map((one) => `<code>${esc(one)}</code>`).join(', ')}.` : ''}`,
+);
+
 export function troubleHtml(trouble: Trouble) {
   const [title, text] = words(trouble);
-  if (!title) return '';
+  return title && boxHtml(title, text);
+}
+/** Both are HTML. */
+function boxHtml(title: string, text: string) {
   return `<style>${CSS}</style><div class="trouble" role="alert"><b>${title}</b><div>${text}</div></div>`;
 }
 

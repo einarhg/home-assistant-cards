@@ -98,6 +98,7 @@ export function checkPlan(home: Home, floors: readonly FloorSettings[]): FloorCh
       const room = floor.rooms.find(({ id }) => id === device.room?.id);
       const at = 'at' in device ? device.at : undefined;
       if (room && at && !inside(at, room.outline)) problems.push(`${device.id} is outside ${room.id}, at ${place(at)}`);
+      if (at && i === 0 && device.kind === 'person') problems.push(`${device.id} has a place, but people aren't drawn on the plan`);
       if (at && !device.room && i === 0) problems.push(`${device.id} has a place but no room, so it is drawn on the first floor`);
     }
     return { floor, problems, rooms: floor.rooms.map(({ id, name, outline }) => ({ id, name, squareMetres: areaOf(outline) / floor.unitsPerMetre ** 2 })) };

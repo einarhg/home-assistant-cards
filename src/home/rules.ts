@@ -57,6 +57,24 @@ const written = (says: string, form: RegExp) =>
 export const icon = written('an icon like mdi:sofa', /^[a-z]+:[a-z0-9-]+$/);
 export const colour = written('a colour like #fb923c', /^#[0-9a-fA-F]{6}$/);
 export const id = written('an ID of small letters, digits and dashes, starting with a letter', /^[a-z][a-z0-9_-]*$/);
+const SHAPES = new Set(('svg g path rect circle ellipse line polyline polygon text tspan textpath defs lineargradient radialgradient stop pattern clippath mask'
+  + ' marker symbol use image title desc filter animate animatetransform animatemotion mpath set style').split(' '));
+/** What a drawing has that could run code or load something, or undefined. Everybody at home sees it with their own rights. */
+function unsafe(svg: string) {
+  const other = [...svg.matchAll(/<\s*([a-z][\w:-]*)/gi)].map((m) => m[1]!).find((name) => !SHAPES.has(name.toLowerCase()) && !/^fe[a-z]+$/i.test(name));
+  if (other) return `<${other}>`;
+  return svg.match(/[\s"'/]on[a-z]+\s*=/i)?.[0].slice(1) ?? svg.match(/href\s*=\s*(?!["']?\s*(?:#|data:image\/(?:png|jpeg|gif|webp)[;,]))\S{0,24}/i)?.[0]
+    ?? svg.match(/attributeName\s*=\s*["']?\s*(?:xlink:)?href/i)?.[0] ?? svg.match(/url\(\s*(?!(?:["']|&quot;)?#)[^)]{0,24}|@import/i)?.[0];
+}
+/** An SVG drawing as text. */
+export const drawing: Rule<string> = {
+  schema: { type: 'string', minLength: 1 },
+  check(value, path, problems) {
+    text.check(value, path, problems);
+    const found = typeof value === 'string' && unsafe(value);
+    if (found) problems.push({ path, message: `a drawing may not run code or load anything: ${found}` });
+  },
+};
 /** Home Assistant makes these. They may start with a digit: "2nd_floor", or random letters and digits in an old home. */
 export const areaId = written('the ID of an area in Home Assistant', /^[a-z0-9][a-z0-9_-]*$/);
 /** A page of this Home Assistant, never another site. */

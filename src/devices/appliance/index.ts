@@ -4,6 +4,7 @@ import { stateOf } from '../../core/ha.ts';
 import type { Call } from '../facts.ts';
 import { moduleFinder } from '../registry.ts';
 import { general, stateEntity, typeOf } from './general.ts';
+import { homeConnectCloud } from './home-connect-cloud.ts';
 import { homeConnect } from './home-connect.ts';
 import type { Appliance, ApplianceModule, ApplianceState, Hass } from './types.ts';
 
@@ -12,7 +13,7 @@ export type { Appliance, ApplianceCommand, ApplianceState, ProgramChoice } from 
 export { applianceColour, displayTime, noteOf, statusWord, timeLeft, wordsOf } from './words.ts';
 
 /** The project's modules. A new brand is a file and a line here. */
-export const applianceModules: readonly ApplianceModule[] = [homeConnect, general];
+export const applianceModules: readonly ApplianceModule[] = [homeConnect, homeConnectCloud, general];
 const find = moduleFinder('appliance', applianceModules, general);
 export const moduleOf = (appliance: Appliance) => find(appliance.module);
 export const readAppliance = (hass: Hass, appliance: Appliance): ApplianceState => moduleOf(appliance).read(hass, appliance);
