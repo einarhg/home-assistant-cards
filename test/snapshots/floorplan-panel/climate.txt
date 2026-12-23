@@ -8,6 +8,8 @@
 <div class="alarm"></div>
 <div class="root" id="root">
 <div class="head">
+<button class="menu" data-menu="" aria-label="Home Assistant’s menu">
+<ha-icon icon="mdi:menu"></ha-icon></button>
 <div class="clock">
 <div class="h1" id="time">13:20</div>
 <div class="h2" id="date">Thursday 17 December</div></div>
@@ -550,16 +552,16 @@
 
 ## Buttons
 [0] data-v=temperature data-climate=metric "Temperature"
-  tap 1: html 5dcfc62b
+  tap 1: html 5aaf49bc
 [1] data-v=humidity data-climate=metric "Humidity"
-  tap 1: button class "on"; html 4e97342b
+  tap 1: button class "on"; html 446cf890
 [2] data-climate=details "Bedroom"
-  tap 1: more-info climate.demo_bedroom_thermostat; html 5dcfc62b
+  tap 1: more-info climate.demo_bedroom_thermostat; html 5aaf49bc
 [3] data-climate=lower ""
-  tap 1: html 0db1bfb9
+  tap 1: html 447d146c
 [4] data-climate=raise ""
-  tap 1: html 2f8cc2e1
+  tap 1: html 9ba537e2
 [5] data-v=heat data-climate=mode "Heat"
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_bedroom_thermostat","hvac_mode":"heat"}; html 5dcfc62b
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_bedroom_thermostat","hvac_mode":"heat"}; html 5aaf49bc
 [6] data-v=off data-climate=mode "Off"
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_bedroom_thermostat","hvac_mode":"off"}; html 5dcfc62b
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_bedroom_thermostat","hvac_mode":"off"}; html 5aaf49bc

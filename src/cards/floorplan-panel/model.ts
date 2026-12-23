@@ -23,6 +23,8 @@ import { isDelayed } from './track.ts';
 export interface MapHass extends PlayerHass, HassServices, HassWebSocket, ForecastHass, HassRegistry {
   locale?: { language?: string };
   config?: { latitude?: number; longitude?: number; time_zone?: string };
+  /** Home Assistant's own kiosk mode, which hides its menu on purpose. */
+  kioskMode?: boolean;
 }
 
 /** A lamp on the plan: lamp `li` of room `ri`, key "ri-li". */

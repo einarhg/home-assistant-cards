@@ -3,6 +3,7 @@
 
 import { closeButton } from '../../ui/close.ts';
 import { haIcon } from '../../ui/icon.ts';
+import { menuButton } from '../../ui/menu.ts';
 import { tabsHtml } from './tabs-part.ts';
 import { esc } from '../../core/text.ts';
 import type { Floor, Home } from '../../home/home.ts';
@@ -16,7 +17,7 @@ export const pageHtml = (home: Home, floor: Floor) =>
   [
     '<div class="bg" id="bg"></div><div class="shade"></div><div class="alarm"></div>',
     '<div class="root" id="root">',
-    '<div class="head"><div class="clock"><div class="h1" id="time">--:--</div><div class="h2" id="date"></div></div><div class="hsep"></div>',
+    `<div class="head">${menuButton}<div class="clock"><div class="h1" id="time">--:--</div><div class="h2" id="date"></div></div><div class="hsep"></div>`,
     '<div class="sum"><div class="s1" id="sum1"></div><div class="s2" id="sum2"></div></div>',
     tabsHtml(home),
     '<div class="chips">',

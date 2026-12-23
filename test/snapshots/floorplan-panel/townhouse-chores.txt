@@ -8,6 +8,8 @@
 <div class="alarm"></div>
 <div class="root" id="root">
 <div class="head">
+<button class="menu" data-menu="" aria-label="Home Assistant’s menu">
+<ha-icon icon="mdi:menu"></ha-icon></button>
 <div class="clock">
 <div class="h1" id="time">10:20 AM</div>
 <div class="h2" id="date">Sunday, December 20</div></div>
@@ -460,8 +462,8 @@
 
 ## Buttons
 [0] data-e=robot-down data-cl=robot "Dusty"
-  tap 1: html fa190e40
+  tap 1: html 5848bdc3
 [1] data-e=robot-up data-cl=robot "Sweeps"
-  tap 1: button class "on"; html a6a16935
+  tap 1: button class "on"; html e18cd954
 [2] data-cl=go "Clean kitchen"
-  tap 1: call vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}; html 76bb7321
+  tap 1: call vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}; html 04f65524

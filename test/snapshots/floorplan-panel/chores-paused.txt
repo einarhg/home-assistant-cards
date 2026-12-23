@@ -8,6 +8,8 @@
 <div class="alarm"></div>
 <div class="root" id="root">
 <div class="head">
+<button class="menu" data-menu="" aria-label="Home Assistant’s menu">
+<ha-icon icon="mdi:menu"></ha-icon></button>
 <div class="clock">
 <div class="h1" id="time">13:20</div>
 <div class="h2" id="date">Thursday 17 December</div></div>
@@ -550,4 +552,4 @@
 
 ## Buttons
 [0] data-cl=resume "Resume"
-  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; html 41ed8a04
+  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; html cccd4831

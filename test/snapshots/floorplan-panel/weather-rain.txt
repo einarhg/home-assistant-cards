@@ -8,6 +8,8 @@
 <div class="alarm"></div>
 <div class="root" id="root">
 <div class="head">
+<button class="menu" data-menu="" aria-label="Home Assistant’s menu">
+<ha-icon icon="mdi:menu"></ha-icon></button>
 <div class="clock">
 <div class="h1" id="time">13:20</div>
 <div class="h2" id="date">Thursday 17 December</div></div>
@@ -475,4 +477,4 @@
 
 ## Buttons
 [0] data-more=weather.demo_forecast_home "6°RainyWind 6 m/s N · 83% humidity"
-  tap 1: more-info weather.demo_forecast_home; html ae75b02e
+  tap 1: more-info weather.demo_forecast_home; html e828ad61

@@ -8,6 +8,8 @@
 <div class="alarm"></div>
 <div class="root" id="root">
 <div class="head">
+<button class="menu" data-menu="" aria-label="Home Assistant’s menu">
+<ha-icon icon="mdi:menu"></ha-icon></button>
 <div class="clock">
 <div class="h1" id="time">13:20</div>
 <div class="h2" id="date">Thursday 17 December</div></div>
@@ -588,20 +590,20 @@
 
 ## Buttons
 [0] data-v=valve data-climate=metric "Valve opening"
-  tap 1: button class "on"; html 976a0b8b
+  tap 1: button class "on"; html 251814ec
 [1] data-v=bathroom data-climate=room "BathroomTarget 22.0°23.9°No history available"
-  tap 1: button class "rd sel"; html b0ac7739
+  tap 1: button class "rd sel"; html 5c4d199a
 [2] data-v=bedroom data-climate=room "BedroomTarget 21.0°19.5°18°19°20°21°14:0020:0002:0008:00now"
-  tap 1: html 5057d6f9
+  tap 1: html ed323e02
 [3] data-v=kitchen data-climate=room "Kitchen23.5°No history available"
-  tap 1: button class "rd sel"; html 727c7d62
+  tap 1: button class "rd sel"; html e9981597
 [4] data-v=office data-climate=room "OfficeTarget 19.0°21.4°No history available"
-  tap 1: button class "rd sel"; html 2c54b28b
+  tap 1: button class "rd sel"; html 4859c9d0
 [5] data-v=living data-climate=room "Living roomTarget 22.0°22.4°21°22°23°14:0020:0002:0008:00now"
-  tap 1: button class "rd sel"; html 73c53d0d
+  tap 1: button class "rd sel"; html e963cee6
 [6] data-v=balcony data-climate=room "Balcony5.8°No history available"
-  tap 1: button class "rd sel"; html 4075b67e
+  tap 1: button class "rd sel"; html cbaf15f5
 [7] data-overlay=climate "Back to the mapLast 24 hours"
-  tap 1: button text "All roomsLast 24 hours"; html 5ab344f2
+  tap 1: button text "All roomsLast 24 hours"; html cc0a3311
 [8] data-climate=page "More"
-  tap 1: navigate /dashboard-climate/graphs; html 5057d6f9
+  tap 1: navigate /dashboard-climate/graphs; html ed323e02

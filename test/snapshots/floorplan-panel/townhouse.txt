@@ -8,6 +8,8 @@
 <div class="alarm"></div>
 <div class="root" id="root">
 <div class="head">
+<button class="menu" data-menu="" aria-label="Home Assistant’s menu">
+<ha-icon icon="mdi:menu"></ha-icon></button>
 <div class="clock">
 <div class="h1" id="time">10:20 AM</div>
 <div class="h2" id="date">Sunday, December 20</div></div>
@@ -431,32 +433,32 @@
 
 ## Buttons
 [0] data-kind=lock data-more=lock.front ""
-  tap 1: more-info lock.front; html ac90b381
+  tap 1: more-info lock.front; html 49b9ff6c
 [1] data-kind=lock data-more=lock.garage_side ""
-  tap 1: more-info lock.garage_side; html ac90b381
+  tap 1: more-info lock.garage_side; html 49b9ff6c
 [2] data-kind=appliance data-wash=dishwasher ""
-  tap 1: html fa190e40
+  tap 1: html 5848bdc3
 [3] data-kind=appliance data-wash=dryer ""
-  tap 1: html fa190e40
+  tap 1: html 5848bdc3
 [4] data-dock=robot-down data-kind=vacuum ""
-  tap 1: html fa190e40
+  tap 1: html 5848bdc3
 [5] data-kind=smoke data-more=binary_sensor.smoke_downstairs ""
-  tap 1: more-info binary_sensor.smoke_downstairs; html ac90b381
+  tap 1: more-info binary_sensor.smoke_downstairs; html 49b9ff6c
 [6] data-kind=carbon-monoxide data-more=binary_sensor.garage_co ""
-  tap 1: more-info binary_sensor.garage_co; html ac90b381
+  tap 1: more-info binary_sensor.garage_co; html 49b9ff6c
 [7] data-e=media_player.kitchen data-act=spk "Morning Song · The Examples"
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.kitchen"}; html ac90b381
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.kitchen"}; html 49b9ff6c
 [8] data-floor=ground "Downstairs"
-  tap 1: html ac90b381
+  tap 1: html 49b9ff6c
 [9] data-floor=upper "Upstairs"
-  tap 1: status ""; button text "Garage"; button class "abtn"; html acf51268
+  tap 1: status ""; button text "Garage"; button class "abtn"; html 20e374ef
 [10] data-more=weather.home "39°Partly cloudyWind 9 mph · 60% humidity"
-  tap 1: more-info weather.home; html ac90b381
+  tap 1: more-info weather.home; html 49b9ff6c
 [11] data-robot=robot-down data-vac=all "Dusty everywhereDocked"
-  tap 1: button text "Tap againDocked"; button class "pb rc-vb warn"; html d714dab5
+  tap 1: button text "Tap againDocked"; button class "pb rc-vb warn"; html a74dcbf4
 [12] data-robot=robot-up data-vac=home "Send Sweeps homeCleaning · 64%"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.upstairs"}; toast "Vacuum going home"; button text "Send Sweeps homeHeading home… · 64%"; html b8503c8a
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.upstairs"}; toast "Vacuum going home"; button text "Send Sweeps homeHeading home… · 64%"; html 4f888f09
 [13] data-action=script.garage_door "Garage"
-  tap 1: button text "Tap again"; button class "abtn arm"; html 6591c157
+  tap 1: button text "Tap again"; button class "abtn arm"; html ee169f80
 [14] data-action=scene.away "Out"
-  tap 1: call scene.turn_on {"entity_id":"scene.away"}; toast "Everybody out"; html d91489c1
+  tap 1: call scene.turn_on {"entity_id":"scene.away"}; toast "Everybody out"; html 19041c54

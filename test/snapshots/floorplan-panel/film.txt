@@ -8,6 +8,8 @@
 <div class="alarm"></div>
 <div class="root" id="root">
 <div class="head">
+<button class="menu" data-menu="" aria-label="Home Assistant’s menu">
+<ha-icon icon="mdi:menu"></ha-icon></button>
 <div class="clock">
 <div class="h1" id="time">04:15</div>
 <div class="h2" id="date">Thursday 17 December</div></div>
@@ -499,16 +501,16 @@
 
 ## Buttons
 [0] data-film=back ""
-  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":290}; html 29d33583
+  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":290}; html 4b515c0e
 [1] data-film=playback ""
-  tap 1: call media_player.media_pause {"entity_id":"media_player.demo_plex"}; html 29d33583
+  tap 1: call media_player.media_pause {"entity_id":"media_player.demo_plex"}; html 4b515c0e
 [2] data-film=ahead ""
-  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":320}; html 812910d0
+  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":320}; html a578b3e9
 [3] data-film=stop ""
-  tap 1: call media_player.media_stop {"entity_id":"media_player.demo_plex"}; html 812910d0
+  tap 1: call media_player.media_stop {"entity_id":"media_player.demo_plex"}; html a578b3e9
 [4] data-preset=film "Film"
-  tap 1: call script.demo_movie {"preset":"film"}; html 812910d0
+  tap 1: call script.demo_movie {"preset":"film"}; html a578b3e9
 [5] data-preset=intermission "Intermission"
-  tap 1: call script.demo_movie {"preset":"intermission"}; html 812910d0
+  tap 1: call script.demo_movie {"preset":"intermission"}; html a578b3e9
 [6] data-preset=restore "Restore"
-  tap 1: call script.demo_movie {"preset":"restore"}; html dece477d
+  tap 1: call script.demo_movie {"preset":"restore"}; html af8fab96

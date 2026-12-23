@@ -8,6 +8,8 @@
 <div class="alarm"></div>
 <div class="root" id="root">
 <div class="head">
+<button class="menu" data-menu="" aria-label="Home Assistant’s menu">
+<ha-icon icon="mdi:menu"></ha-icon></button>
 <div class="clock">
 <div class="h1" id="time">04:15</div>
 <div class="h2" id="date">Thursday 17 December</div></div>
@@ -500,4 +502,4 @@
 
 ## Buttons
 [0] data-e=switch.demo_hot_tub data-act=more "On"
-  tap 1: more-info switch.demo_hot_tub; html 345cb6fa
+  tap 1: more-info switch.demo_hot_tub; html cd26aa65

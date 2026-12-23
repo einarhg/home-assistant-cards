@@ -117,6 +117,7 @@ function makeHass(states: States, extra: Extra = {}) {
 }
 window.makeHass = makeHass;
 window.addEventListener('hass-more-info', (e) => window.events.push(`more-info ${e.detail.entityId}`));
+window.addEventListener('hass-toggle-menu', () => window.events.push('menu'));
 window.addEventListener('location-changed', () => window.events.push(`navigate ${location.pathname}`));
 // confirm() dialogs are recorded; the first is cancelled and the second accepted (see clickTest).
 window.confirm = (text) => {

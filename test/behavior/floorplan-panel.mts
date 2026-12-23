@@ -533,6 +533,44 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
+    name: 'where kiosk mode hides the only button of Home Assistant’s menu, the map has one, and only there', scenario: 'phone',
+    async check(page) {
+      const menu = page.locator('.menu');
+      const set = (values: Record<string, string>) => page.evaluate((values) => {
+        for (const [name, value] of Object.entries(values)) document.documentElement.style.setProperty(name, value);
+      }, values);
+      const shows = (is: boolean) => menu.waitFor({ state: is ? 'visible' : 'hidden', timeout: 3000 });
+      const size = page.viewportSize()!;
+      try {
+        await set({ '--header-height': '56px' });
+        await page.waitForTimeout(100);
+        assert.ok(await menu.isHidden(), 'the top bar has it');
+        await set({ '--kiosk-header-height': '0px' }); // kiosk mode may come after the card
+        await shows(true);
+        const box = (await menu.boundingBox())!;
+        assert.ok(box.width >= 44 && box.height >= 44 && box.x >= 0 && box.y >= 0, JSON.stringify(box));
+        for (const other of ['.clock', '.sum', '.chips']) {
+          const next = (await page.locator(`.head ${other}`).boundingBox())!;
+          assert.ok(next.x >= box.x + box.width - 8 && next.x + next.width <= size.width, `${other} has its place: ${JSON.stringify(next)}`);
+        }
+        await menu.click();
+        assert.deepEqual(await page.evaluate(() => [window.events, window.calls]), [['menu'], []]);
+        await page.setViewportSize({ width: 750, height: 800 });
+        await shows(true);
+        await page.setViewportSize({ width: 1024, height: 768 }); // Home Assistant shows its menu beside the page
+        await shows(false);
+        await page.setViewportSize(size);
+        await shows(true);
+        await set({ '--kiosk-sidebar-width': '0px' });
+        await page.setViewportSize({ width: size.width, height: size.height - 1 });
+        await shows(false); // the menu is hidden on purpose
+      } finally {
+        await set({ '--header-height': '', '--kiosk-header-height': '', '--kiosk-sidebar-width': '' });
+        await page.setViewportSize(size);
+      }
+    },
+  },
+  {
     name: 'on a phone the plan makes room for the sheet, so the room picked stays in view', scenario: 'now',
     async check(page) {
       await page.setViewportSize({ width: 390, height: 844 });

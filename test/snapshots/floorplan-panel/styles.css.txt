@@ -107,7 +107,9 @@ button,select{font-family:inherit;color:inherit;-webkit-appearance:none;appearan
 .panels button[aria-current]{background:var(--map-accent);color:#062033}
 .panels button:hover:not([aria-current]){background:#ffffff18}
 .panels button:focus-visible{outline:2px solid var(--map-accent);outline-offset:2px}
-.low{display:none}
+.low,.menu{display:none}
+:host(.stuck) .menu{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:0 -6px 0 -5px;border-radius:14px;--mdc-icon-size:24px}
+.menu:active{background:#ffffff18}
 @container (max-width:1240px){.head .chips{flex:none}
 }
 @container (max-width:1060px){.panels button{flex-direction:column;gap:2px;padding:0 10px;min-width:62px;font-size:12px}

@@ -31,6 +31,9 @@ has something for it. Tap **Home** to clear the selection. The open tab is in th
 Home. The plan keeps its place and size on every tab: what it shows changes, and what a tap on a room does. Lights and
 Climate open on the room picked last.
 
+Home Assistant's own menu stays within reach. On a phone, folded or not, only its top bar has the ☰ button. Where kiosk
+mode hides that bar, the map has the button beside its clock. A home that hides the menu too (`hide_sidebar`) gets none.
+
 One thing at a time can lie over the plan: every room's lights or climate, or the music library. The same button
 closes it again, and so do its ✕, Escape and another tab.
 

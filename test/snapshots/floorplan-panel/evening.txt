@@ -8,6 +8,8 @@
 <div class="alarm"></div>
 <div class="root" id="root">
 <div class="head">
+<button class="menu" data-menu="" aria-label="Home Assistant’s menu">
+<ha-icon icon="mdi:menu"></ha-icon></button>
 <div class="clock">
 <div class="h1" id="time">20:30</div>
 <div class="h2" id="date">Thursday 17 December</div></div>
@@ -505,16 +507,16 @@
 
 ## Buttons
 [0] data-alert= "2"
-  tap 1: html 71af13dd
+  tap 1: html 84cd00be
 [1] data-room=7 "LaundryEmpty washer"
-  tap 1: html 28de354d
+  tap 1: html 8706a592
 [2] data-room=8 "Balcony-2.3° · 43%"
-  tap 1: button class "rchip sel"; html e14d0d7e
+  tap 1: button class "rchip sel"; html dd3443a1
 [3] data-dock=robot data-kind=vacuum "Going home"
-  tap 1: html 28de354d
+  tap 1: html 8706a592
 [4] data-pl=info "Paused · LoungePlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html 77e46f88
+  tap 1: more-info media_player.demo_lounge_audio; html f21f3189
 [5] data-more=weather.demo_forecast_home "-2°Clear nightWind 1 m/s N · 77% humidity"
-  tap 1: more-info weather.demo_forecast_home; html 77e46f88
+  tap 1: more-info weather.demo_forecast_home; html f21f3189
 [6] data-robot=robot data-vac=all "Vacuum everywhereGoing home · 31%"
-  tap 1: button text "Tap againGoing home · 31%"; button class "pb rc-vb warn"; html 71b67e28
+  tap 1: button text "Tap againGoing home · 31%"; button class "pb rc-vb warn"; html fac2072b

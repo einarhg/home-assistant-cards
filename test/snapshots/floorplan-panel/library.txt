@@ -8,6 +8,8 @@
 <div class="alarm"></div>
 <div class="root" id="root">
 <div class="head">
+<button class="menu" data-menu="" aria-label="Home Assistant’s menu">
+<ha-icon icon="mdi:menu"></ha-icon></button>
 <div class="clock">
 <div class="h1" id="time">04:15</div>
 <div class="h2" id="date">Thursday 17 December</div></div>
@@ -560,12 +562,12 @@
 
 ## Buttons
 [0] data-pl=info "Play That Funky MusicWild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html 50022726
+  tap 1: more-info media_player.demo_lounge_audio; html f6d4879f
 [1] data-pl=rep ""
-  tap 1: call media_player.repeat_set {"entity_id":"media_player.demo_lounge_audio","repeat":"all"}; html 50022726
+  tap 1: call media_player.repeat_set {"entity_id":"media_player.demo_lounge_audio","repeat":"all"}; html f6d4879f
 [2] data-ent=media_player.demo_lounge_audio data-mu=spk "Lounge"
-  tap 1: html 50022726
+  tap 1: html f6d4879f
 [3] data-ent=media_player.demo_speaker_2 data-mu=spk "Study"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_speaker_2","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to Study"; button class "pend"; html 9e2bf1b6
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_speaker_2","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to Study"; button class "pend"; html 4ac2cb5f
 [4] data-ent=media_player.demo_second_tv data-mu=spk "TV"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_second_tv","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to TV"; button class "pend"; html b9dca797
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_second_tv","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to TV"; button class "pend"; html 4824b1a8

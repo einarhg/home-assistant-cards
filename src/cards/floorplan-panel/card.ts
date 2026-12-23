@@ -13,6 +13,7 @@ import { warnings } from '../../features/warnings/warnings.ts';
 import { BaseCard } from '../../ui/base-card.ts';
 import { ThermostatTargets } from '../../devices/climate/thermostat.ts';
 import { ConfirmTap } from '../../ui/confirm-tap.ts';
+import { barHeight, menuIsStuck } from '../../ui/menu.ts';
 import { skyGradient, skyPhase } from '../../ui/sky.ts';
 import { wireActions } from './actions.ts';
 import { CleanPart } from './clean-part.ts';
@@ -268,7 +269,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     const plan = sr.getElementById('plan');
     if (!stage || !plan) return;
     const { width } = this.getBoundingClientRect();
-    const layout = layoutFor(width);
+    const layout = { ...layoutFor(width), stuck: menuIsStuck(this, this.hass) };
     for (const [name, on] of Object.entries(layout)) this.classList.toggle(name, on);
     const port = layout.isport;
     // Use layout coordinates so scrolling doesn't move the room panel or resize the plan.
@@ -374,9 +375,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   /** Phone layout: the card is taller than the screen, so popups go where the user is looking. */
   visibleBox() {
     const r = this.getBoundingClientRect();
-    const style = getComputedStyle(this);
-    const hh = parseFloat(style.getPropertyValue('--kiosk-header-height') || style.getPropertyValue('--header-height')) || 0;
-    const t = Math.max(r.top, hh);
+    const t = Math.max(r.top, barHeight(this) || 0);
     const b = Math.min(r.bottom, window.innerHeight);
     return { top: Math.max(0, Math.round(t - r.top)), h: Math.max(220, Math.round(b - t)) };
   }

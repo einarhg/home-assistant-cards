@@ -8,6 +8,8 @@
 <div class="alarm"></div>
 <div class="root" id="root">
 <div class="head">
+<button class="menu" data-menu="" aria-label="Home Assistant’s menu">
+<ha-icon icon="mdi:menu"></ha-icon></button>
 <div class="clock">
 <div class="h1" id="time">04:15</div>
 <div class="h2" id="date">Thursday 17 December</div></div>
@@ -452,20 +454,20 @@
 
 ## Buttons
 [0] data-room=0 "Kitchen–°"
-  tap 1: button class "rchip sel"; html fbf5142f
+  tap 1: button class "rchip sel"; html f29aaa3a
 [1] data-room=1 "Living room–°"
-  tap 1: button class "rchip sel"; html 59f45ea3
+  tap 1: button class "rchip sel"; html 04cccee6
 [2] data-room=4 "Bathroom–°"
-  tap 1: button class "rchip sel"; html 575e3a74
+  tap 1: button class "rchip sel"; html 7957e4ff
 [3] data-room=5 "Office–°"
-  tap 1: button class "rchip sel"; html 1114ae4c
+  tap 1: button class "rchip sel"; html 00a7a9d1
 [4] data-room=6 "Bedroom–°"
-  tap 1: button class "rchip sel"; html ce5ba5c0
+  tap 1: button class "rchip sel"; html 5b8d4d9b
 [5] data-room=7 "LaundryWasher offline"
-  tap 1: html 17a7dce7
+  tap 1: html cea3dda2
 [6] data-room=8 "Balcony–°"
-  tap 1: button class "rchip sel"; html 5db25bf3
+  tap 1: button class "rchip sel"; html f564ef6c
 [7] data-more=weather.demo_forecast_home "–Unavailable"
-  tap 1: more-info weather.demo_forecast_home; html 973dace2
+  tap 1: more-info weather.demo_forecast_home; html 9819d0f9
 [8] data-robot=robot data-vac=all "Vacuum everywhereUnavailable"
-  tap 1: button text "Tap againUnavailable"; button class "pb rc-vb warn"; html 7344a998
+  tap 1: button text "Tap againUnavailable"; button class "pb rc-vb warn"; html 09d09319

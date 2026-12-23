@@ -8,6 +8,8 @@
 <div class="alarm"></div>
 <div class="root" id="root">
 <div class="head">
+<button class="menu" data-menu="" aria-label="Home Assistant’s menu">
+<ha-icon icon="mdi:menu"></ha-icon></button>
 <div class="clock">
 <div class="h1" id="time">04:15</div>
 <div class="h2" id="date">Thursday 17 December</div></div>
@@ -493,8 +495,8 @@
 
 ## Buttons
 [0] data-recent=0 ""
-  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://playlist/2","media_content_type":"music","enqueue":"replace"}; toast "Playing Evening"; html 52f364bc
+  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://playlist/2","media_content_type":"music","enqueue":"replace"}; toast "Playing Evening"; html 100cfd4f
 [1] data-recent=1 ""
-  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://album/7","media_content_type":"music","enqueue":"replace"}; toast "Playing Example Band - Example Album"; html cb102c8e
+  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://album/7","media_content_type":"music","enqueue":"replace"}; toast "Playing Example Band - Example Album"; html 7e3d2beb
 [2] data-recent=2 ""
-  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://playlist/1","media_content_type":"music","enqueue":"replace"}; toast "Playing Morning"; html fe1999e7
+  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://playlist/1","media_content_type":"music","enqueue":"replace"}; toast "Playing Morning"; html 3d5c9074

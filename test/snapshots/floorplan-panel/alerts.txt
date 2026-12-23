@@ -8,6 +8,8 @@
 <div class="alarm"></div>
 <div class="root" id="root">
 <div class="head">
+<button class="menu" data-menu="" aria-label="Home Assistant’s menu">
+<ha-icon icon="mdi:menu"></ha-icon></button>
 <div class="clock">
 <div class="h1" id="time">04:15</div>
 <div class="h2" id="date">Thursday 17 December</div></div>
@@ -480,12 +482,12 @@
 
 ## Buttons
 [0] data-alert= "7"
-  tap 1: html 3ec82141
+  tap 1: html 77842606
 [1] data-dock=robot data-kind=vacuum "Needs help"
-  tap 1: html a4292086
+  tap 1: html 5b888ad7
 [2] data-pl=lib "Music · LoungeNothing playingPick a playlist, station or album"
-  tap 1: html 9fca4489
+  tap 1: html 9c03b7b0
 [3] data-more=weather.demo_forecast_home "6°Unusual weatherWind 6 m/s N · 83% humidity"
-  tap 1: more-info weather.demo_forecast_home; html 6c5a6d8c
+  tap 1: more-info weather.demo_forecast_home; html a4b75393
 [4] data-robot=robot data-vac=all "Vacuum everywhereError · 100%"
-  tap 1: button text "Tap againError · 100%"; button class "pb rc-vb warn"; html 0affb8f4
+  tap 1: button text "Tap againError · 100%"; button class "pb rc-vb warn"; html ccbee549

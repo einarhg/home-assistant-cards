@@ -10,6 +10,7 @@ import { toggleLamp } from '../../features/lights/controls.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { Tab } from '../../home/settings.ts';
 import { bindHold } from '../../ui/hold.ts';
+import { openMenu } from '../../ui/menu.ts';
 import type { HomeMap } from './card.ts';
 import { EVERYWHERE } from './rail.ts';
 
@@ -79,6 +80,7 @@ export function wireActions(card: HomeMap) {
       }
     },
     alert: () => card.header.openWarnings(),
+    menu: () => openMenu(card),
     warningroom: (_el, id) => card.showRoom(id),
     dock(_el, id) {
       if (!card.clean.open && card.tabs.has('chores')) return card.tabs.open('chores');
