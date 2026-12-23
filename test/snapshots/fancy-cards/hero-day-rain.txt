@@ -2,7 +2,7 @@
 # Morning, rain, door locked, washer running (1 h 15 left), away, one light on.
 
 ## HTML
-<style>[styles.css.txt 837248e9]</style>
+<style></style>
 <ha-card>
 <div class="card">
 <svg class="bg" viewBox="0 0 800 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">

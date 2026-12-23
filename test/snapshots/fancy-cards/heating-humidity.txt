@@ -2,7 +2,7 @@
 # Humidity, the bathroom open.
 
 ## HTML
-<style>[styles.css.txt 6f875ba3]</style>
+<style></style>
 <main>
 <article>
 <header>
@@ -176,7 +176,7 @@
 
 ## Buttons
 [0] data-a=room data-entity=climate.demo_living_room_thermostat data-index=0 data-selected=false "Living roomTarget 22° 39%"
-  tap 1: nothing
+  tap 1: only the screen changed
   tap 2: more-info climate.demo_living_room_thermostat
 [1] data-a=room data-entity=climate.demo_bathroom_thermostat data-index=1 data-selected=true "BathroomTarget 22° 49%"
   tap 1: more-info climate.demo_bathroom_thermostat

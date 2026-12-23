@@ -2,7 +2,7 @@
 # The adjust sheet for the bathroom (colour temperature only), opened from its name.
 
 ## HTML
-<style>[styles.css.txt c82f9eee]</style>
+<style></style>
 <div class="bg" style="background: linear-gradient(rgb(20, 27, 61), rgb(106, 58, 98));"></div>
 <div class="shade"></div>
 <div class="page">

@@ -2,7 +2,7 @@
 # The break: the lights follow the player, which waits.
 
 ## HTML
-<style>[styles.css.txt 38afaa33]</style>
+<style></style>
 <main>
 <article>
 <header>

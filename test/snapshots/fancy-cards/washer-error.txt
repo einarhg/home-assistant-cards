@@ -2,7 +2,7 @@
 # Washer error.
 
 ## HTML
-<style>[styles.css.txt e5b0891f]</style>
+<style></style>
 <ha-card>
 <div class="card">
 <svg viewBox="0 0 240 306" role="img" aria-label="Washing machine">

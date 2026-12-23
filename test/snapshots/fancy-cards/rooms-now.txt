@@ -2,7 +2,7 @@
 # Real states: living room and kitchen on.
 
 ## HTML
-<style>[styles.css.txt 8013c2a5]</style>
+<style></style>
 <ha-card style="background:none;box-shadow:none;border:none">
 <div class="grid">
 <div class="tile on" style="--g:rgb(255,182,74)" data-act="toggle" data-ent="light.demo_living_room" role="button" tabindex="0">

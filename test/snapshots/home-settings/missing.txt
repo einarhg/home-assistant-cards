@@ -2,7 +2,7 @@
 # A home without settings: an administrator can make a first version.
 
 ## HTML
-<style>[styles.css.txt 7b725c3f]</style>
+<style></style>
 <main>
 <article>
 <header>

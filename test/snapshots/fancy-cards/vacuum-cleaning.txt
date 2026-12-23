@@ -2,7 +2,7 @@
 # Cleaning, 18.3 m² in 13 min, 64% battery.
 
 ## HTML
-<style>[styles.css.txt a583ddbc]</style>
+<style></style>
 <ha-card style="background:none;border:none;box-shadow:none">
 <div class="card">
 <svg class="bot on" viewBox="0 0 64 64" data-act="info" aria-label="Robot vacuum">

@@ -2,7 +2,7 @@
 # Real states: living room heating, others idle.
 
 ## HTML
-<style>[styles.css.txt 5588e784]</style>
+<style></style>
 <ha-card style="background:none;box-shadow:none;border:none">
 <div class="grid">
 <div class="cell hot " style="--c:rgb(255,200,99)">

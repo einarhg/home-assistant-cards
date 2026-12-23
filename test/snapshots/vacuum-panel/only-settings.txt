@@ -2,7 +2,7 @@
 # Only the settings, as in the popup from Chores (which has the mode beside the map).
 
 ## HTML
-<style>[styles.css.txt 32a5a9ea]</style>
+<style></style>
 <div class="card only">
 <div class="ttl"><span>
 <ha-icon icon="mdi:tune-variant"></ha-icon>Settings</span></div>

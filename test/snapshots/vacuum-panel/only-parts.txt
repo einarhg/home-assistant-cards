@@ -2,7 +2,7 @@
 # Only the parts to replace.
 
 ## HTML
-<style>[styles.css.txt 32a5a9ea]</style>
+<style></style>
 <div class="card only">
 <div class="ttl"><span>
 <ha-icon icon="mdi:wrench"></ha-icon>Upkeep</span><span>Reset after replacing</span></div>

@@ -2,7 +2,7 @@
 # Home health on its own page: low batteries, a disabled automation, a device that is gone.
 
 ## HTML
-<style>[styles.css.txt 7e044a00]</style>
+<style></style>
 <main>
 <article>
 <header>
@@ -61,44 +61,44 @@
   tap 1: nothing
   tap 2: nothing
 [1] data-a=filter data-filter=attention "Needs attention 2"
-  tap 1: nothing
+  tap 1: only the screen changed
   tap 2: nothing
 [2] data-a=filter data-filter=review "Review 8"
-  tap 1: nothing
+  tap 1: only the screen changed
   tap 2: nothing
 [3] data-a=filter data-filter=off "Power off 0"
-  tap 1: nothing
+  tap 1: only the screen changed
   tap 2: nothing
 [4] data-a=expand data-key=dev_bathroom_radiator "Bathroom radiator Battery2 entities Battery 20%+1 more"
-  tap 1: nothing
-  tap 2: nothing
+  tap 1: only the screen changed
+  tap 2: only the screen changed
 [5] data-a=expand data-key=dev_outside_sensor "Outside temp hum sensor Battery low Battery low"
-  tap 1: nothing
-  tap 2: nothing
+  tap 1: only the screen changed
+  tap 2: only the screen changed
 [6] data-a=expand data-key=automation.demo_old_test "automation.demo_old_test Disabled"
-  tap 1: nothing
-  tap 2: nothing
+  tap 1: only the screen changed
+  tap 2: only the screen changed
 [7] data-a=expand data-key=button.demo_washing_machine_abort "button.demo_washing_machine_abort Unavailable"
-  tap 1: nothing
-  tap 2: nothing
+  tap 1: only the screen changed
+  tap 2: only the screen changed
 [8] data-a=expand data-key=button.demo_washing_machine_pause "button.demo_washing_machine_pause Unavailable"
-  tap 1: nothing
-  tap 2: nothing
+  tap 1: only the screen changed
+  tap 2: only the screen changed
 [9] data-a=expand data-key=button.demo_washing_machine_start "button.demo_washing_machine_start Unavailable"
-  tap 1: nothing
-  tap 2: nothing
+  tap 1: only the screen changed
+  tap 2: only the screen changed
 [10] data-a=expand data-key=light.demo_gone "Desk lamp Unavailable"
-  tap 1: nothing
-  tap 2: nothing
+  tap 1: only the screen changed
+  tap 2: only the screen changed
 [11] data-a=expand data-key=light.demo_hue_lightstrip_plus_1 "light.demo_hue_lightstrip_plus_1 Unavailable"
-  tap 1: nothing
-  tap 2: nothing
+  tap 1: only the screen changed
+  tap 2: only the screen changed
 [12] data-a=expand data-key=sensor.demo_washing_machine_program_progress "sensor.demo_washing_machine_program_progress Unavailable"
-  tap 1: nothing
-  tap 2: nothing
+  tap 1: only the screen changed
+  tap 2: only the screen changed
 [13] data-a=expand data-key=sensor.demo_washing_machine_remaining_program_time "sensor.demo_washing_machine_remaining_program_time Unavailable"
-  tap 1: nothing
-  tap 2: nothing
+  tap 1: only the screen changed
+  tap 2: only the screen changed
 
 ## CSS
 :host{display:block;color:#f5f6ff;background:#060b1c;font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif);font-variant-numeric:tabular-nums;container-type:inline-size}

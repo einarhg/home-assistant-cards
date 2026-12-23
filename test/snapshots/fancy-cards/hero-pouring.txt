@@ -2,7 +2,7 @@
 # Day, pouring rain, door open, washer error.
 
 ## HTML
-<style>[styles.css.txt 837248e9]</style>
+<style></style>
 <ha-card>
 <div class="card">
 <svg class="bg" viewBox="0 0 800 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">

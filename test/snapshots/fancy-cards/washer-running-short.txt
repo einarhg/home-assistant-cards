@@ -2,7 +2,7 @@
 # Washing, progress as a fraction (0.8), 25 min left, no active program reported, spin select unknown.
 
 ## HTML
-<style>[styles.css.txt 63827d97]</style>
+<style></style>
 <ha-card>
 <div class="card">
 <svg viewBox="0 0 240 306" role="img" aria-label="Washing machine">

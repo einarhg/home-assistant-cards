@@ -2,7 +2,7 @@
 # Music page: playing, with cover art and a position.
 
 ## HTML
-<style>[styles.css.txt 4a044821]</style>
+<style></style>
 <div class="artbg" style="background-image:url('http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test')"></div>
 <div class="shade"></div>
 <button class="rb back" data-act="nav" data-path="home" aria-label="Back">

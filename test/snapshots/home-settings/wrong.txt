@@ -2,7 +2,7 @@
 # Two mistakes: the cards wait, and the page says where they are.
 
 ## HTML
-<style>[styles.css.txt 7b725c3f]</style>
+<style></style>
 <main>
 <article>
 <header>

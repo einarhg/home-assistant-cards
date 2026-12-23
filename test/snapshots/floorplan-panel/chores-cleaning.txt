@@ -2,7 +2,7 @@
 # Chores while the vacuum cleans the living room and the washer runs.
 
 ## HTML
-<style>[styles.css.txt 83688d75]</style>
+<style></style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(42, 47, 102), rgb(184, 106, 82));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>

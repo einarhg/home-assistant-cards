@@ -2,7 +2,7 @@
 # Finished; laundry waiting banner with "Mark emptied".
 
 ## HTML
-<style>[styles.css.txt 056fa7aa]</style>
+<style></style>
 <ha-card>
 <div class="card">
 <svg viewBox="0 0 240 306" role="img" aria-label="Washing machine">

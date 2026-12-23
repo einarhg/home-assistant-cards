@@ -2,7 +2,7 @@
 # Thermostat, light, speaker, weather and sensors unavailable; no history.
 
 ## HTML
-<style>[styles.css.txt 4a044821]</style>
+<style></style>
 <div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
 <div class="shade"></div>
 <div class="glow" style="background:none"></div>

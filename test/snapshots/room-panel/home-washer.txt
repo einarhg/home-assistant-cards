@@ -2,7 +2,7 @@
 # Washer finished, music paused, light dimmed and coloured, dusk.
 
 ## HTML
-<style>[styles.css.txt 4a044821]</style>
+<style></style>
 <div class="bg" style="background:linear-gradient(180deg,#141b3d,#6a3a62)"></div>
 <div class="shade"></div>
 <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(120,80,255,.26),rgba(0,0,0,0) 62%)"></div>

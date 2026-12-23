@@ -2,7 +2,7 @@
 # The Media tab: the music card with its speakers and the library, and Movie night beside it.
 
 ## HTML
-<style>[styles.css.txt 83688d75]</style>
+<style></style>
 <div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>

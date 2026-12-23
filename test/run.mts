@@ -3,7 +3,8 @@
 //   2. tap each control once per card (twice with `twice`, for two-tap confirms) and record what happened:
 //      service calls, more-info dialogs, toasts, changed texts,
 //   3. compare with test/snapshots/<card>/<scenario>.txt.
-// The CSS goes to test/snapshots/<card>/styles.css.txt (the HTML snapshots only show its hash).
+// The CSS goes to test/snapshots/<card>/styles.css.txt, and the HTML snapshots leave it out: a changed colour is one
+// changed line, not one in every scenario.
 //
 //   node test/run.mts                    test every card, side by side (run npm run build first)
 //   node test/run.mts vacuum-panel       only this card
@@ -104,13 +105,13 @@ const squash = (s: string) => s.replace(/\s+/g, ' ').trim();
 /** The card's CSS, one rule per line. */
 const formatCss = (css: string) => squash(css).replace(/\s*([{};])\s*/g, '$1').replace(/}/g, '}\n').trim() + '\n';
 
-/** The card's HTML with the CSS replaced by its hash, and pictures (data: addresses) by theirs, one element per line. */
+/** The card's HTML without the CSS, and with pictures (data: addresses) replaced by their hash, one element per line. */
 function formatHtml(html: string) {
   let css = '';
   const body = html
-    .replace(/<style>([\s\S]*?)<\/style>/, (m, c) => {
+    .replace(/<style>([\s\S]*?)<\/style>/, (_, c) => {
       css = c;
-      return `<style>[styles.css.txt ${sha8(formatCss(c))}]</style>`;
+      return '<style></style>';
     })
     .replace(/"data:([\w/+.-]+);base64,[^"]*"/g, (m, type) => `"data:${type} ${sha8(m)}"`);
   const text = squash(body)

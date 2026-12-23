@@ -325,6 +325,7 @@ async function clickTest(
     const el = root.querySelectorAll(selector)[index];
     if (!el) { taps.push('button gone'); break; }
     const before = { text: (el.textContent ?? '').replace(/\s+/g, ' ').trim(), cls: el.getAttribute('class'), status: root.querySelector('.st')?.textContent };
+    const shown = fingerprint(root);
     window.calls = [];
     window.events = [];
     window.confirmAnswer = n === 1;
@@ -347,7 +348,9 @@ async function clickTest(
     if (root.querySelector('.zoom')) out.push('map enlarged');
     const lib = document.querySelectorAll('lr-music-browser');
     if (lib[0]) out.push(`music library open (${lib.length}) for ${'entity' in lib[0] ? lib[0].entity : undefined}`);
-    if (opt.dom) out.push(`html ${fingerprint(root)}`);
+    const shows = fingerprint(root);
+    if (opt.dom) out.push(`html ${shows}`);
+    else if (!out.length && shows !== shown) out.push('only the screen changed');
     taps.push(out.join('; ') || 'nothing');
   }
   return { label, taps };

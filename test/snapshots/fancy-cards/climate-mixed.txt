@@ -2,7 +2,7 @@
 # Living room hot and heating, bedroom cold, office off, bathroom missing.
 
 ## HTML
-<style>[styles.css.txt 5588e784]</style>
+<style></style>
 <ha-card style="background:none;box-shadow:none;border:none">
 <div class="grid">
 <div class="cell hot " style="--c:rgb(255,101,77)">

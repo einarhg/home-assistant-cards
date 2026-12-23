@@ -2,7 +2,7 @@
 # The first version in the editor, on a phone, with what to look at.
 
 ## HTML
-<style>[styles.css.txt 7b725c3f]</style>
+<style></style>
 <main>
 <article>
 <header>

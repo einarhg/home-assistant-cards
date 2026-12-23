@@ -2,7 +2,7 @@
 # Washer error with alarms, smoke detected, lock jammed, curtains closed and part open.
 
 ## HTML
-<style>[styles.css.txt 54f79228]</style>
+<style></style>
 <div class="bg" style="background: linear-gradient(rgb(20, 27, 61), rgb(106, 58, 98));"></div>
 <div class="shade"></div>
 <div class="wrap">

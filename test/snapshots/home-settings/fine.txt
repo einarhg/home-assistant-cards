@@ -2,7 +2,7 @@
 # No mistakes, and what could be added or built.
 
 ## HTML
-<style>[styles.css.txt 7b725c3f]</style>
+<style></style>
 <main>
 <article>
 <header>

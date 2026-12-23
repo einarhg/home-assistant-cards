@@ -2,7 +2,7 @@
 # The menu for films before one starts: level bars, nothing to restore.
 
 ## HTML
-<style>[styles.css.txt 38afaa33]</style>
+<style></style>
 <main>
 <article>
 <header>
@@ -43,7 +43,7 @@
   tap 1: nothing
   tap 2: nothing
 [4] data-a=edit "Edit presets"
-  tap 1: nothing
+  tap 1: only the screen changed
   tap 2: button gone
 
 ## CSS

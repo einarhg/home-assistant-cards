@@ -2,7 +2,7 @@
 # Powered on, cotton picked, not started.
 
 ## HTML
-<style>[styles.css.txt 6fa08c99]</style>
+<style></style>
 <ha-card>
 <div class="card">
 <svg viewBox="0 0 240 306" role="img" aria-label="Washing machine">

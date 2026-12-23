@@ -2,7 +2,7 @@
 # Playing, volume 35%.
 
 ## HTML
-<style>[styles.css.txt 453be15d]</style>
+<style></style>
 <ha-card style="background:none;border:none;box-shadow:none;height:100%">
 <div class="pl" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">

@@ -2,7 +2,7 @@
 # Real states: on the dock, full.
 
 ## HTML
-<style>[styles.css.txt 210755f0]</style>
+<style></style>
 <ha-card style="background:none;border:none;box-shadow:none">
 <div class="card">
 <svg class="bot " viewBox="0 0 64 64" data-act="info" aria-label="Robot vacuum">

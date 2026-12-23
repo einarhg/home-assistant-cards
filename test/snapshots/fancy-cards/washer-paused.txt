@@ -2,7 +2,7 @@
 # Paused mid-wash.
 
 ## HTML
-<style>[styles.css.txt 30b76d56]</style>
+<style></style>
 <ha-card>
 <div class="card">
 <svg viewBox="0 0 240 306" role="img" aria-label="Washing machine">

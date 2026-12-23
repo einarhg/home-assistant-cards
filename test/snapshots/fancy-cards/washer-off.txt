@@ -2,7 +2,7 @@
 # Real states: washer switched off.
 
 ## HTML
-<style>[styles.css.txt 6fa08c99]</style>
+<style></style>
 <ha-card>
 <div class="card">
 <svg viewBox="0 0 240 306" role="img" aria-label="Washing machine">
@@ -86,7 +86,7 @@
   tap 1: call button.press {"entity_id":"button.demo_washing_machine_pause"}
   tap 2: call button.press {"entity_id":"button.demo_washing_machine_pause"}
 [3] data-act=stop ""
-  tap 1: nothing
+  tap 1: only the screen changed
   tap 2: call button.press {"entity_id":"button.demo_washing_machine_abort"}
 
 ## CSS
