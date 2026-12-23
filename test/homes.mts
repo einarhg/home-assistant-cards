@@ -3,7 +3,6 @@
 //   node test/homes.mts studio       a home in config/
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { loadHome, readSettings } from '../config/load.mts';
 import { devicesOf } from '../src/home/home.ts';
 import { buildHarness } from './harness-bundle.mts';

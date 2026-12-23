@@ -472,7 +472,7 @@ export const floorplanPanel: Behavior[] = [
       for (const [width,height] of [[360,740],[480,620],[680,420],[844,390],[360,740]] as const) {
         await page.setViewportSize({width,height});
         await page.waitForFunction(() => {
-          const {card, root} = window.testCard();
+          const { card } = window.testCard();
           return card.classList.contains('compact') &&
             card.classList.contains('isport') === (innerHeight > innerWidth * 1.15) &&
             card.classList.contains('narrow') === (innerWidth < 600);
