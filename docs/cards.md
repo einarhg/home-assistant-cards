@@ -73,13 +73,15 @@ it too, and so does the films room's sheet.
 
 ### A room's lights
 
-They are the same in the room's sheet on Home and in Lights. **All lights** dims what is on in the room, or everything when nothing is. Each
-lamp has its own bar, and its icon switches it. The button at the end sets warmth, colour and effects, and so does
-holding the lamp on the plan of Lights. The scenes start with the room's `favourite_scenes`, then come the ones used last. They keep
-their places until the room is opened again.
+They are the same in the room's sheet on Home and in Lights. **All lights** dims what is on in the room, or everything
+when nothing is. Each lamp has its own bar, and its icon switches it. The button at the end sets warmth, colour and
+effects, and so does holding the lamp on the plan of Lights. The scenes start with the room's `favourite_scenes`,
+whatever their IDs, then come the ones named like the room's light, used last first. They keep their places until the
+room is opened again.
 
-Lights of the room's `light` group that are no lamp on the plan are at the end. Numbered ones, like "Spot 1" and
-"Spot 2", are one lamp there, unless `home.separate_lights` has their name.
+Lights of the room's `light` group that are no lamp on the plan are at the end. Numbered ones, like "Spot 1" and "Spot
+2", are one lamp there, unless `home.separate_lights` has their name. Lights in no group (`more_lights`) count for the
+room like the others: a tap on its tile turns off whatever is on.
 
 ### Lights
 
@@ -153,7 +155,7 @@ the robot's page.
 
 | Option | What it does |
 |---|---|
-| `room` | The room it is in, by its ID. The home's main room unless set |
+| `room` | The room it is in, by its ID. The home's main room unless set. A card with a name that the home doesn't have says so |
 | `page` | `home` or `music`. Each goes in a view of its own |
 
 It is laid out for 667 × 375 and scales with the space it gets. Nothing scrolls. Hide Home Assistant's own header on the
@@ -161,8 +163,9 @@ panel, or everything shrinks to make room for it. The two views link to each oth
 the same dashboard, or by `home.pages.panel_home` and `panel_music`.
 
 Drag anywhere on the light tile to dim the room, or press the bulb to switch it. The row of lamps opens the Lights page,
-with a bar for each lamp, the warmth of the lit ones, and every scene. The lamps are the plan's lamps in the room, plus
-any elsewhere whose lights are all in the room's light group. The low tile shows humidity, or a one-row player while the
+with a bar for each lamp, the warmth of the lit ones, and every scene. The lamps are the same as [on the Home
+Map](#a-rooms-lights), plus any elsewhere whose lights are all in the room's light group. A thermostat with more than three
+modes has one button for them, which opens its details. The low tile shows humidity, or a one-row player while the
 speaker has something loaded. An appliance appears in the header only while it runs or needs attention. The robot's
 button cleans this room, or everywhere when the robot can't clean a single room.
 

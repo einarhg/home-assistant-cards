@@ -9,7 +9,7 @@
 <div class="root">
 <div class="head">
 <div class="when">
-<div class="h1 clk">10:20 AM</div>
+<div class="h1 clk">10:20<small> AM</small></div>
 <div class="h2 dt">Sunday, December 20</div></div>
 <div class="chips">
 <div class="chip">
@@ -48,14 +48,8 @@
 <button class="rb" data-act="plus" aria-label="Raise">
 <ha-icon icon="mdi:plus"></ha-icon></button>
 <div class="modes">
-<button class="mode" style="--mc:#8a94ad" data-act="mode" data-mode="off" aria-label="off" aria-pressed="false">
-<ha-icon icon="mdi:power"></ha-icon></button>
-<button class="mode" style="--mc:#8a94ad" data-act="mode" data-mode="heat_cool" aria-label="heat_cool" aria-pressed="false">
-<ha-icon icon="mdi:sun-snowflake-variant"></ha-icon></button>
-<button class="mode on live" style="--mc:#ff7a3d" data-act="mode" data-mode="heat" aria-label="heat" aria-pressed="true">
-<ha-icon icon="mdi:fire"></ha-icon></button>
-<button class="mode" style="--mc:#4da3ff" data-act="mode" data-mode="cool" aria-label="cool" aria-pressed="false">
-<ha-icon icon="mdi:snowflake"></ha-icon></button></div></div></div>
+<button class="mode on live" style="--mc:#ff7a3d" data-act="more" data-ent="climate.upstairs" aria-label="Modes: now heat">
+<ha-icon icon="mdi:fire"></ha-icon></button></div></div></div>
 <div class="card light">
 <div class="lvb tall" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Bedroom brightness" aria-valuenow="0" id="lsl"><b></b>
 <button class="lvb-i" data-act="light" aria-label="Turn on">
@@ -91,20 +85,18 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.dishwasher_status "Washing up · 48 min left"
-  tap 1: more-info sensor.dishwasher_status; html 2cf656be
+  tap 1: more-info sensor.dishwasher_status; html 40d13894
 [1] drag data-e=climate.upstairs ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.upstairs","temperature":77}; html 43019fec
-[2] data-act=mode data-mode=heat_cool ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"heat_cool"}; html 2cf656be
-[3] data-act=mode data-mode=cool ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"cool"}; html 2cf656be
-[4] data-act=cleanup data-id=robot-up "Stop & go homeCleaning"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.upstairs"}; button text "Stop & go homeHeading home…"; html f721f17a
-[5] data-act=action data-id=script.garage_door "Garage door"
-  tap 1: button text "Tap again"; html b20cc9a8
-[6] data-act=action data-id=scene.away "Everybody out"
-  tap 1: call scene.turn_on {"entity_id":"scene.away"}; toast "Everybody out"; html 419a12da
-[7] data-act=action data-id=lights-off "All off"
-  tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf","light.living_room_ceiling","light.kids_room"]}; toast "All lights off"; html 8d3c0be6
-[8] data-act=nav data-path=music "Morning SongThe Examples"
-  tap 1: navigate /harness.html/music; html 2cf656be
+  tap 1: call climate.set_temperature {"entity_id":"climate.upstairs","temperature":77}; html ea22a00c
+[2] data-act=more data-ent=climate.upstairs ""
+  tap 1: more-info climate.upstairs; html 40d13894
+[3] data-act=cleanup data-id=robot-up "Stop & go homeCleaning"
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.upstairs"}; button text "Stop & go homeHeading home…"; html 0ad1fdfc
+[4] data-act=action data-id=script.garage_door "Garage door"
+  tap 1: button text "Tap again"; html b6df4586
+[5] data-act=action data-id=scene.away "Everybody out"
+  tap 1: call scene.turn_on {"entity_id":"scene.away"}; toast "Everybody out"; html 39609294
+[6] data-act=action data-id=lights-off "All off"
+  tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf","light.living_room_ceiling","light.kids_room"]}; toast "All lights off"; html b65ed2b4
+[7] data-act=nav data-path=music "Morning SongThe Examples"
+  tap 1: navigate /harness.html/music; html 40d13894

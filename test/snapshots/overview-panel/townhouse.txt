@@ -114,11 +114,12 @@
 <rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".5"></rect></svg>
 <div class="rn">Living room</div>
 <div class="rm"><span>70.5°</span><span>41%</span><span>1/2 on</span></div></div>
-<div class="rt" style="--g:#ffc861" data-a="light" data-e="light.kitchen_all" role="button" tabindex="0">
+<div class="rt on" style="--g:#ffc861" data-a="light" data-e="light.kitchen_all" role="button" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:stove"></ha-icon></div>
 <svg viewBox="0 0 64 64" class="bulb">
-<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="none" stroke="#fff" stroke-width="2.4" opacity="0.45"></path>
+<circle class="shine" cx="32" cy="27" r="27" fill="#ffc861" opacity="0.36"></circle>
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="#ffc861" style="filter:drop-shadow(0 0 6px #ffc861)" stroke="#fff" stroke-width="2.4" opacity="1"></path>
 <rect x="23" y="52" width="18" height="4" rx="2" fill="#fff" opacity=".5"></rect>
 <rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".5"></rect></svg>
 <div class="rn">Kitchen</div>
@@ -450,32 +451,32 @@
   tap 1: call climate.set_temperature {"entity_id":"climate.upstairs","temperature":70}
   tap 2: call climate.set_temperature {"entity_id":"climate.upstairs","temperature":71}
 [15] data-a=light data-e=light.living_room_all "Living room70.5°41%1/2 on"
-  tap 1: call light.toggle {"entity_id":"light.living_room_all"}
-  tap 2: call light.toggle {"entity_id":"light.living_room_all"}
+  tap 1: call light.turn_off {"entity_id":["light.living_room_all"]}; toast "Living room lights off"
+  tap 2: call light.turn_off {"entity_id":["light.living_room_all"]}; toast "Living room lights off"
 [16] data-a=light data-e=light.kitchen_all "Kitchen72.1°1/3 on"
-  tap 1: call light.toggle {"entity_id":"light.kitchen_all"}
-  tap 2: call light.toggle {"entity_id":"light.kitchen_all"}
+  tap 1: call homeassistant.turn_off {"entity_id":["light.kitchen_all","switch.kitchen_shelf"]}; toast "Kitchen lights off"
+  tap 2: call homeassistant.turn_off {"entity_id":["light.kitchen_all","switch.kitchen_shelf"]}; toast "Kitchen lights off"
 [17] data-a=light data-e=light.hall "Hall"
-  tap 1: call light.toggle {"entity_id":"light.hall"}
-  tap 2: call light.toggle {"entity_id":"light.hall"}
+  tap 1: call light.turn_on {"entity_id":["light.hall"]}; toast "Hall lights on"
+  tap 2: call light.turn_on {"entity_id":["light.hall"]}; toast "Hall lights on"
 [18] data-a=light data-e=switch.garage_light "Garage"
-  tap 1: call homeassistant.toggle {"entity_id":"switch.garage_light"}
-  tap 2: call homeassistant.toggle {"entity_id":"switch.garage_light"}
+  tap 1: call homeassistant.turn_on {"entity_id":["switch.garage_light"]}; toast "Garage lights on"
+  tap 2: call homeassistant.turn_on {"entity_id":["switch.garage_light"]}; toast "Garage lights on"
 [19] data-a=light data-e=light.bedroom_all "Bedroom66.4°0/2 on"
-  tap 1: call light.toggle {"entity_id":"light.bedroom_all"}
-  tap 2: call light.toggle {"entity_id":"light.bedroom_all"}
+  tap 1: call light.turn_on {"entity_id":["light.bedroom_all"]}; toast "Bedroom lights on"
+  tap 2: call light.turn_on {"entity_id":["light.bedroom_all"]}; toast "Bedroom lights on"
 [20] data-a=light data-e=light.kids_room "Kids’ room"
-  tap 1: call light.toggle {"entity_id":"light.kids_room"}
-  tap 2: call light.toggle {"entity_id":"light.kids_room"}
+  tap 1: call light.turn_off {"entity_id":["light.kids_room"]}; toast "Kids’ room lights off"
+  tap 2: call light.turn_off {"entity_id":["light.kids_room"]}; toast "Kids’ room lights off"
 [21] data-a=light data-e=light.study "Study73.4°"
-  tap 1: call light.toggle {"entity_id":"light.study"}
-  tap 2: call light.toggle {"entity_id":"light.study"}
+  tap 1: call light.turn_on {"entity_id":["light.study"]}; toast "Study lights on"
+  tap 2: call light.turn_on {"entity_id":["light.study"]}; toast "Study lights on"
 [22] data-a=light data-e=light.bathroom_mirror "Bathroom74.3°52%"
-  tap 1: call light.toggle {"entity_id":"light.bathroom_mirror"}
-  tap 2: call light.toggle {"entity_id":"light.bathroom_mirror"}
+  tap 1: call light.turn_on {"entity_id":["light.bathroom_mirror"]}; toast "Bathroom lights on"
+  tap 2: call light.turn_on {"entity_id":["light.bathroom_mirror"]}; toast "Bathroom lights on"
 [23] data-a=light data-e=light.landing "Landing"
-  tap 1: call light.toggle {"entity_id":"light.landing"}
-  tap 2: call light.toggle {"entity_id":"light.landing"}
+  tap 1: call light.turn_on {"entity_id":["light.landing"]}; toast "Landing lights on"
+  tap 2: call light.turn_on {"entity_id":["light.landing"]}; toast "Landing lights on"
 [24] data-a=info data-e=sensor.dishwasher_status "Washing up48 min left"
   tap 1: more-info sensor.dishwasher_status
   tap 2: more-info sensor.dishwasher_status

@@ -3,7 +3,7 @@
 import { freshNumber } from '../../core/ha.ts';
 import { clock } from '../../core/time.ts';
 import { isDetector } from '../../devices/detector.ts';
-import { playerSignature } from '../../features/music/music.ts';
+import { playerNow, playerSignature } from '../../features/music/music.ts';
 import { actionsOn, devicesOf, mainPlayer } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
 import type { Section as Picked } from '../../home/settings.ts';
@@ -41,7 +41,7 @@ const sections: Record<Name, Section> = {
   music: {
     has: (home) => !!mainPlayer(home),
     paused: (card) => card.volumeDragging,
-    key: ({ hass, home }) => playerSignature(hass, mainPlayer(home)?.entity),
+    key: ({ hass, home }) => JSON.stringify([playerNow(hass, home), playerSignature(hass, playerNow(hass, home))]),
     draw: ({ hass, home }) => view.musicSection(hass, home),
   },
   laundry: {

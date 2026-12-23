@@ -444,23 +444,23 @@
   tap 1: call climate.set_temperature {"entity_id":"climate.demo_bathroom_thermostat","temperature":22.5}
   tap 2: call climate.set_temperature {"entity_id":"climate.demo_bathroom_thermostat","temperature":23}
 [22] data-a=light data-e=light.demo_living_room "Living room22.4°39%16/16 on"
-  tap 1: call light.toggle {"entity_id":"light.demo_living_room"}
-  tap 2: call light.toggle {"entity_id":"light.demo_living_room"}
+  tap 1: call light.turn_off {"entity_id":["light.demo_living_room"]}; toast "Living room lights off"
+  tap 2: call light.turn_off {"entity_id":["light.demo_living_room"]}; toast "Living room lights off"
 [23] data-a=light data-e=light.demo_kitchen "Kitchen23.4°33%6/6 on"
-  tap 1: call light.toggle {"entity_id":"light.demo_kitchen"}
-  tap 2: call light.toggle {"entity_id":"light.demo_kitchen"}
+  tap 1: call light.turn_off {"entity_id":["light.demo_kitchen"]}; toast "Kitchen lights off"
+  tap 2: call light.turn_off {"entity_id":["light.demo_kitchen"]}; toast "Kitchen lights off"
 [24] data-a=light data-e=light.demo_bedroom "Bedroom19.7°42%0/4 on"
-  tap 1: call light.toggle {"entity_id":"light.demo_bedroom"}
-  tap 2: call light.toggle {"entity_id":"light.demo_bedroom"}
+  tap 1: call light.turn_on {"entity_id":["light.demo_bedroom","light.demo_bedroom_ceiling"]}; toast "Bedroom lights on"
+  tap 2: call light.turn_on {"entity_id":["light.demo_bedroom","light.demo_bedroom_ceiling"]}; toast "Bedroom lights on"
 [25] data-a=light data-e=light.demo_office "Office21.8°34%0/4 on"
-  tap 1: call light.toggle {"entity_id":"light.demo_office"}
-  tap 2: call light.toggle {"entity_id":"light.demo_office"}
+  tap 1: call light.turn_on {"entity_id":["light.demo_office"]}; toast "Office lights on"
+  tap 2: call light.turn_on {"entity_id":["light.demo_office"]}; toast "Office lights on"
 [26] data-a=light data-e=light.demo_bathroom "Bathroom23.8°57%0/3 on"
-  tap 1: call light.toggle {"entity_id":"light.demo_bathroom"}
-  tap 2: call light.toggle {"entity_id":"light.demo_bathroom"}
+  tap 1: call light.turn_on {"entity_id":["light.demo_bathroom"]}; toast "Bathroom lights on"
+  tap 2: call light.turn_on {"entity_id":["light.demo_bathroom"]}; toast "Bathroom lights on"
 [27] data-a=light data-e=light.demo_entry "Entry0/3 on"
-  tap 1: call light.toggle {"entity_id":"light.demo_entry"}
-  tap 2: call light.toggle {"entity_id":"light.demo_entry"}
+  tap 1: call light.turn_on {"entity_id":["light.demo_entry"]}; toast "Entry lights on"
+  tap 2: call light.turn_on {"entity_id":["light.demo_entry"]}; toast "Entry lights on"
 [28] data-a=info data-e=sensor.demo_washing_machine_operation_state "Off"
   tap 1: more-info sensor.demo_washing_machine_operation_state
   tap 2: more-info sensor.demo_washing_machine_operation_state

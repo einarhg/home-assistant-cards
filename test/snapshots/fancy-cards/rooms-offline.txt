@@ -62,23 +62,23 @@
 
 ## Buttons
 [0] data-act=toggle data-ent=light.demo_living_room "Living room"
-  tap 1: call light.toggle {"entity_id":"light.demo_living_room"}
-  tap 2: call light.toggle {"entity_id":"light.demo_living_room"}
+  tap 1: nothing
+  tap 2: nothing
 [1] data-act=toggle data-ent=light.demo_kitchen "Kitchen"
-  tap 1: call light.toggle {"entity_id":"light.demo_kitchen"}
-  tap 2: call light.toggle {"entity_id":"light.demo_kitchen"}
+  tap 1: nothing
+  tap 2: nothing
 [2] data-act=toggle data-ent=light.demo_bedroom "Bedroom0/2 on"
-  tap 1: call light.toggle {"entity_id":"light.demo_bedroom"}
-  tap 2: call light.toggle {"entity_id":"light.demo_bedroom"}
+  tap 1: nothing
+  tap 2: nothing
 [3] data-act=toggle data-ent=light.demo_office "Office"
-  tap 1: call light.toggle {"entity_id":"light.demo_office"}
-  tap 2: call light.toggle {"entity_id":"light.demo_office"}
+  tap 1: nothing
+  tap 2: nothing
 [4] data-act=toggle data-ent=light.demo_bathroom "Bathroom"
-  tap 1: call light.toggle {"entity_id":"light.demo_bathroom"}
-  tap 2: call light.toggle {"entity_id":"light.demo_bathroom"}
+  tap 1: nothing
+  tap 2: nothing
 [5] data-act=toggle data-ent=light.demo_entry "Entry"
-  tap 1: call light.toggle {"entity_id":"light.demo_entry"}
-  tap 2: call light.toggle {"entity_id":"light.demo_entry"}
+  tap 1: nothing
+  tap 2: nothing
 
 ## CSS
 :host{display:block}

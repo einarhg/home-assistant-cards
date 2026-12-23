@@ -28,6 +28,7 @@ import type { PlayerHass } from '../../devices/player/player.ts';
 import { VacuumControl } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { runAction } from '../../features/actions/actions.ts';
+import { toggleTile } from '../../features/lights/tile.ts';
 import { controlFilm, filmHtml } from '../../features/films/player.ts';
 import { LibraryHost, bindPlayer, playerHtml, playerSignature, tickPlayers } from '../../features/music/music.ts';
 import { devicesOf, mainPlayer } from '../../home/home.ts';
@@ -39,7 +40,7 @@ import { dayOfHumidity } from './humidity.ts';
 import { homePage, readLights, readMovie, readMusic, zoneOf } from './model.ts';
 import { Sliders } from './sliders.ts';
 import { CSS } from './styles.ts';
-import { homeHtml, lightsHtml, movieHtml, musicHtml } from './view.ts';
+import { clockHtml, homeHtml, lightsHtml, movieHtml, musicHtml } from './view.ts';
 
 interface PanelHass extends PlayerHass, HassServices, HassWebSocket {
   locale?: { language?: string };
@@ -203,7 +204,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
         void this.call('climate', 'set_hvac_mode', { entity_id: room.climate, hvac_mode: d.mode });
         break;
       case 'light':
-        if (room.light) void this.call(...switchLights('toggle', room.light));
+        toggleTile(this, room.light);
         break;
       case 'lamp': {
         const lamp = this.lamp(d.k);
@@ -260,7 +261,8 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
     const sr = this.shadowRoot;
     const now = clock(this.home);
     sr.querySelectorAll('.clk').forEach((el) => {
-      if (el.textContent !== now.time) el.textContent = now.time;
+      const html = clockHtml(now.time);
+      if (el.innerHTML !== html) el.innerHTML = html;
     });
     sr.querySelectorAll('.dt').forEach((el) => {
       if (el.textContent !== now.date) el.textContent = now.date;

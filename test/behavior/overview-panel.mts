@@ -274,6 +274,28 @@ export const overviewPanel: Behavior[] = [
     },
   },
   {
+    name: 'a room with lights in no group is on when any of them is, and a tap turns all of them off', scenario: 'townhouse',
+    async check(page) {
+      await setState(page, 'light.kitchen_ceiling_1', 'off');
+      const tile = page.locator('.rt').filter({ hasText: 'Kitchen' }); // its group is off, and the shelf beside the group is on
+      assert.match(await tile.getAttribute('class') ?? '', /\bon\b/);
+      await tile.click();
+      assert.deepEqual(await page.evaluate(() => window.calls), ['homeassistant.turn_off {"entity_id":["light.kitchen_all","switch.kitchen_shelf"]}']);
+    },
+  },
+  {
+    name: 'the speaker that plays shows, also when it isn’t the main one', scenario: 'townhouse',
+    async check(page) {
+      const name = page.locator('#s-music .pl-k');
+      assert.match(await name.textContent() ?? '', /Kitchen/);
+      await setState(page, 'media_player.kitchen', 'idle');
+      await setState(page, 'media_player.bedroom', 'playing');
+      assert.match(await name.textContent() ?? '', /Now playing · Bedroom/);
+      await page.locator('#s-music [data-pl=pp]').click();
+      assert.deepEqual(await page.evaluate(() => window.calls), ['media_player.media_play_pause {"entity_id":"media_player.bedroom"}']);
+    },
+  },
+  {
     name: 'the short report leads to the page with everything', scenario: 'now',
     async check(page) {
       await page.locator('#s-health [data-a=nav]').first().click({ timeout: 3000 });

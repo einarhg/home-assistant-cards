@@ -176,7 +176,7 @@ export function findings(h: Hass, home: Home, history?: HistoryResult, failures?
   const deviceOf = (id?: string) => (id && h.entities?.[id]?.device_id) || undefined;
   const sleeping = sleepingAppliances(h, home, deviceOf);
   const ignored = new Set(home.ignoredFindings);
-  const seen = { history, failures, now, climate: new Set(home.lit.flatMap((room) => [room.temperature, room.humidity])) };
+  const seen = { history, failures, now, climate: new Set(home.rooms.flatMap((room) => [room.temperature, room.humidity])) };
 
   const states = Object.entries(h.states ?? {});
   for (const [id, s] of states) {

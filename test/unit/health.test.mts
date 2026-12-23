@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { findings, failedRuns, age, toIgnore, week } from '../../src/features/health/health.ts';
 import type { HassState } from '../../src/core/ha.ts';
+import { readHome } from '../../src/home/home.ts';
 import { device, exampleHome } from '../example.mts';
 
 const home = exampleHome();
@@ -59,6 +60,12 @@ test('an ignored outage stays ignored when more of the device goes, a new kind o
   assert.equal(low?.category, 'attention');
   assert.deepEqual(low?.issues.map(({ id }) => id), ['sensor.tree']);
   assert.deepEqual(findings(h, ignoring('light.tree', 'sensor.tree')).map(({ category }) => category), ['ignored']);
+});
+
+test('a sensor that went silent is found in a room without a light too', () => {
+  const { home: cellar } = readHome({ version: 2, rooms: { cellar: { name: 'Cellar', temperature: 'sensor.cellar' } } });
+  const [found] = findings({ states: { 'sensor.cellar': { state: '9', last_updated: old, last_changed: old } } }, cellar!);
+  assert.equal(found?.issues[0]?.kind, 'stale');
 });
 
 test('stale room readings, low battery and the latest failed run need attention, disabled automations do not', () => {

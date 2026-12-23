@@ -39,6 +39,11 @@ export function fitsPanel(scenario: string): Behavior {
           if (Math.min(box.width, box.height) < 43.9) found.push(`small (${Math.round(box.width)} × ${Math.round(box.height)}): ${name}`);
         });
         look(window.testCard().root);
+        const words = document.createRange();
+        const clock = window.testCard().root.querySelector('.clk');
+        if (clock) words.selectNodeContents(clock);
+        const chips = Array.from(window.testCard().root.querySelectorAll('.chips .chip'), (chip) => chip.getBoundingClientRect().left);
+        if (clock && words.getBoundingClientRect().right > Math.min(...chips)) found.push(`the clock runs into the chips: ${clock.textContent}`);
         return found;
       });
       assert.deepEqual(problems, []);

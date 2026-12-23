@@ -197,6 +197,7 @@ export const playerPageCss = `
 export const playerStripCss = `
   .pl.strip{--u:var(--strip-u,8px);container-type:normal;max-width:none;display:flex;align-items:center;gap:${u(1.4)}}
   .pl.strip .pl-art{width:${u(14.4)};height:${u(14.4)};border-radius:${u(2.6)}}
+  .pl.strip .pl-tt{align-self:stretch;display:grid;align-content:center}
   .pl.strip .pl-t{margin-top:0;font-size:${u(3.9)};line-height:1.15;${twoLines}}
   .pl.strip .pl-s{font-size:${u(3.5)}}
   .pl.strip .pl-pp{flex:none;width:${u(12.8)};height:${u(12.8)};border-radius:50%;display:flex;align-items:center;

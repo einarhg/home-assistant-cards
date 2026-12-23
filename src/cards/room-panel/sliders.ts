@@ -41,10 +41,11 @@ export class Sliders {
   /** Wires the page just drawn. */
   bind() {
     const { card } = this;
-    const { pageModel: model, shadowRoot: root, room } = card;
+    const { pageModel: model, shadowRoot: root } = card;
     if (model?.page === 'home') {
       const bar = root.querySelector<HTMLElement>('#lsl');
-      if (bar && model.light.dimmable) this.slider(bar, (ev, done) => dragBrightness(bar, ev, card, room.light, { finish: (pct) => done(pct != null) }));
+      const { dimmable, target } = model.light;
+      if (bar && dimmable) this.slider(bar, (ev, done) => dragBrightness(bar, ev, card, target, { finish: (pct) => done(pct != null) }));
       this.bindDial();
     } else if (model?.page === 'lights') {
       root.querySelectorAll<HTMLElement>('[data-lamp]').forEach((bar) => {

@@ -64,7 +64,8 @@
 <ha-icon icon="mdi:globe-light"></ha-icon></span><span class="lamp on" style="--lc:120,80,255">
 <ha-icon icon="mdi:floor-lamp"></ha-icon></span><span class="lamp" style="--lc:255,200,97">
 <ha-icon icon="mdi:television-ambient-light"></ha-icon></span><span class="lamp on" style="--lc:255,200,97">
-<ha-icon icon="mdi:lava-lamp"></ha-icon></span><span class="lamp on" style="--lc:255,167,87">
+<ha-icon icon="mdi:lava-lamp"></ha-icon></span><span class="lamp on" style="--lc:255,200,97">
+<ha-icon icon="mdi:lightbulb"></ha-icon></span><span class="lamp on" style="--lc:255,167,87">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></span>
 <ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>
 <div class="scenes">
@@ -94,14 +95,14 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Washing · 45 min left"
-  tap 1: more-info sensor.demo_washing_machine_operation_state; html 7ac6d733
+  tap 1: more-info sensor.demo_washing_machine_operation_state; html 7794bf3f
 [1] data-act=nav data-path=movie "Movie night"
   tap 1: html a0d3ebf3
 [2] data-act=cleanup data-id=robot "Stop & go homeVacuuming"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; button text "Stop & go homeHeading home…"; html fba52cf7
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; button text "Stop & go homeHeading home…"; html cef14703
 [3] data-act=nav data-path=music ""
-  tap 1: navigate /harness.html/music; html 7ac6d733
+  tap 1: navigate /harness.html/music; html 7794bf3f
 [4] data-act=nav data-path=music "Play That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: navigate /harness.html/music; html 7ac6d733
+  tap 1: navigate /harness.html/music; html 7794bf3f
 [5] data-pl=pp ""
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html 7ac6d733
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html 7794bf3f

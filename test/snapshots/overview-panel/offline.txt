@@ -361,23 +361,23 @@
   tap 1: more-info lock.demo_front
   tap 2: more-info lock.demo_front
 [2] data-a=light data-e=light.demo_living_room "Living room"
-  tap 1: call light.toggle {"entity_id":"light.demo_living_room"}
-  tap 2: call light.toggle {"entity_id":"light.demo_living_room"}
+  tap 1: toast "Living room lights are offline"
+  tap 2: toast "Living room lights are offline"
 [3] data-a=light data-e=light.demo_kitchen "Kitchen"
-  tap 1: call light.toggle {"entity_id":"light.demo_kitchen"}
-  tap 2: call light.toggle {"entity_id":"light.demo_kitchen"}
+  tap 1: toast "Kitchen lights are offline"
+  tap 2: toast "Kitchen lights are offline"
 [4] data-a=light data-e=light.demo_bedroom "Bedroom0/2 on"
-  tap 1: call light.toggle {"entity_id":"light.demo_bedroom"}
-  tap 2: call light.toggle {"entity_id":"light.demo_bedroom"}
+  tap 1: toast "Bedroom lights are offline"
+  tap 2: toast "Bedroom lights are offline"
 [5] data-a=light data-e=light.demo_office "Office"
-  tap 1: call light.toggle {"entity_id":"light.demo_office"}
-  tap 2: call light.toggle {"entity_id":"light.demo_office"}
+  tap 1: toast "Office lights are offline"
+  tap 2: toast "Office lights are offline"
 [6] data-a=light data-e=light.demo_bathroom "Bathroom"
-  tap 1: call light.toggle {"entity_id":"light.demo_bathroom"}
-  tap 2: call light.toggle {"entity_id":"light.demo_bathroom"}
+  tap 1: toast "Bathroom lights are offline"
+  tap 2: toast "Bathroom lights are offline"
 [7] data-a=light data-e=light.demo_entry "Entry"
-  tap 1: call light.toggle {"entity_id":"light.demo_entry"}
-  tap 2: call light.toggle {"entity_id":"light.demo_entry"}
+  tap 1: toast "Entry lights are offline"
+  tap 2: toast "Entry lights are offline"
 [8] data-a=info data-e=sensor.demo_washing_machine_operation_state "OfflinePick a program"
   tap 1: more-info sensor.demo_washing_machine_operation_state
   tap 2: more-info sensor.demo_washing_machine_operation_state

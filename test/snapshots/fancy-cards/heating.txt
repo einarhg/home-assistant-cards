@@ -136,7 +136,7 @@ svg rect{fill:#ffbb7c}
 .cr-day{margin:18px 0;height:200px}
 .cr-none{display:block;margin:0 0 16px;font-size:14px;color:#b4c1da}
 .cr-day .day{height:100%}
-.cr-modes{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
+.cr-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:10px}
 .cr-modes .cr-mode{min-height:48px;border-radius:16px;font-size:15px;font-weight:600;background:#ffffff1a;border:1px solid transparent}
 .cr-mode.on{background:#7dd3fc3d;border-color:#7dd3fcb3}
 .cr-mode.on.heat{background:rgba(245,182,110,.2);border-color:rgba(245,182,110,.6);color:#ffd9b0}

@@ -4,9 +4,12 @@ import type { HassStates } from '../../core/ha.ts';
 import { oneDecimal } from '../../core/num.ts';
 import { esc } from '../../core/text.ts';
 import { lightMembers } from '../../devices/light/lights.ts';
+import { roomLamp } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
 import { readRoom } from '../../home/rooms.ts';
 import { bulbSvg } from '../../ui/bulb.ts';
+import { toggleRoom } from './controls.ts';
+import type { LightHost } from './controls.ts';
 
 type LitRoom = Home['lit'][number];
 
@@ -22,6 +25,12 @@ export function roomTile(hass: HassStates | undefined, room: LitRoom, tap: strin
     bulbSvg(r.on ? r.glow : null, { shine: 0.15 + 0.25 * r.level, ...(ink && { ink }) }),
     `<div class="rn">${esc(room.name)}</div><div class="rm">${facts.map((fact) => `<span>${fact}</span>`).join('')}</div></div>`,
   ].join('');
+}
+
+/** A tap on the tile of a room, by its light: anything on goes off, also what is in no group. */
+export function toggleTile(card: LightHost, light?: string) {
+  const room = card.home.lit.find((r) => r.light === light);
+  if (room) toggleRoom(card, { name: room.name, lamps: [roomLamp(room)] });
 }
 
 /** Every entity that a tile shows, for the card to watch. */

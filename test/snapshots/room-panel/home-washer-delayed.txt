@@ -62,7 +62,8 @@
 <ha-icon icon="mdi:globe-light"></ha-icon></span><span class="lamp on" style="--lc:255,200,97">
 <ha-icon icon="mdi:floor-lamp"></ha-icon></span><span class="lamp on" style="--lc:255,200,97">
 <ha-icon icon="mdi:television-ambient-light"></ha-icon></span><span class="lamp on" style="--lc:255,200,97">
-<ha-icon icon="mdi:lava-lamp"></ha-icon></span>
+<ha-icon icon="mdi:lava-lamp"></ha-icon></span><span class="lamp on" style="--lc:255,200,97">
+<ha-icon icon="mdi:lightbulb"></ha-icon></span>
 <ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>
 <div class="scenes">
 <button class="pill scn" data-act="scene" data-ent="scene.demo_living_room_chill_2">
@@ -88,4 +89,4 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Wash scheduled"
-  tap 1: more-info sensor.demo_washing_machine_operation_state; html c3016ce2
+  tap 1: more-info sensor.demo_washing_machine_operation_state; html 43a0e8f4

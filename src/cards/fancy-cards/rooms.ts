@@ -2,8 +2,7 @@
 // temperature and humidity, and how many of its bulbs are on. Tap a tile to toggle the light.
 
 import { esc } from '../../core/text.ts';
-import { switchLights } from '../../devices/light/lights.ts';
-import { roomTile, tileEntities } from '../../features/lights/tile.ts';
+import { roomTile, tileEntities, toggleTile } from '../../features/lights/tile.ts';
 import { FancyCard, fancyCss } from './base.ts';
 
 class RoomsCard extends FancyCard {
@@ -16,7 +15,7 @@ class RoomsCard extends FancyCard {
   }
 
   override onAction(d: DOMStringMap) {
-    if (d.ent) void this.call(...switchLights('toggle', d.ent));
+    if (d.act === 'toggle') toggleTile(this, d.ent);
   }
 
   override render() {

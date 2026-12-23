@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { fitsPanel, SMOKE } from './common.mts';
+import { fitsPanel, setState, SMOKE } from './common.mts';
 import type { Behavior } from './common.mts';
 
-export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'movie', 'music-playing', 'music-stop', 'music-plex'].map(fitsPanel), {
+export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'movie', 'music-playing', 'music-stop', 'music-plex', 'townhouse-bedroom'].map(fitsPanel), {
   name: 'media switches between Plex and music without interrupting either', scenario: 'music-playing',
   async check(page) {
     await page.evaluate(async () => {
@@ -59,15 +59,15 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     // the lava lamp can't dim, so the command goes to the bulbs that can
     const calls = await page.evaluate(() => window.calls);
     assert.equal(calls.length, 2);
-    assert.equal(calls[0], 'light.toggle {"entity_id":"light.demo_living_room"}');
+    assert.equal(calls[0], 'light.turn_off {"entity_id":["light.demo_living_room"]}');
     assert.match(calls[1]!, /^light\.turn_on .*"brightness_pct":75/);
     assert.ok(!calls[1]!.includes('lava'));
   },
 }, {
   name: 'each lamp has its own bar and switch, and the way back needs no other dashboard view', scenario: 'lights',
   async check(page) {
-    assert.deepEqual(await page.locator('.lgrid .lvb-n').allTextContents(), ['Ceiling', 'Tri', 'Globe', 'Floor lamp', 'TV backlight', 'Lava lamp', 'Hallway']);
-    await page.locator('[data-act=lamp][data-k="6"]').click({ timeout: 2000 });
+    assert.deepEqual(await page.locator('.lgrid .lvb-n').allTextContents(), ['Ceiling', 'Tri', 'Globe', 'Floor lamp', 'TV backlight', 'Lava lamp', 'Spot', 'Hallway']);
+    await page.locator('[data-act=lamp][data-k="7"]').click({ timeout: 2000 });
     await page.locator('[data-act=lamp][data-k="2"]').click({ timeout: 2000 }); // offline
     assert.equal(await page.locator('.toast.on').textContent(), 'Globe is offline');
     await page.locator('.back').click({ timeout: 2000 });
@@ -136,5 +136,40 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     assert.equal(await notice.count(), 1);
     await page.evaluate(() => window.changeHome({ 'rooms.office.favorite_scenes': null, 'rooms.office.colour': null }));
     assert.equal(await notice.count(), 0);
+  },
+}, {
+  name: 'the clock stays clear of the chips, however many there are', scenario: 'townhouse-bedroom',
+  async check(page) {
+    await setState(page, 'sensor.dryer_plug_power', '900');
+    await setState(page, 'binary_sensor.bathroom_leak', 'on');
+    await fitsPanel('').check(page);
+    assert.ok((await page.locator('.chips .chip').count()) >= 5);
+  },
+}, {
+  name: 'lights that are in no group are one light, and each has its bar, also without a floor plan', scenario: 'home-now',
+  async check(page) {
+    await page.evaluate(async () => {
+      const { card } = window.testCard();
+      const lamp = (state: string, name: string) => ({ state, attributes: { friendly_name: name, supported_color_modes: ['brightness'], brightness: 100 } });
+      card.hass = { ...card.hass, states: { ...card.hass.states, 'light.one': lamp('off', 'Living room island'), 'light.two': lamp('on', 'Living room shelf') } };
+      const front = (window.settings as { devices: { opening?: string }[] }).devices.findIndex(({ opening }) => opening);
+      await window.changeHome({ plan: null, [`devices.${front}.opening`]: null, 'rooms.living.light': 'light.one', 'rooms.living.more_lights': ['light.two'] });
+    });
+    assert.equal((await page.locator('#lsl .lvb-v').textContent()), '39%');
+    await page.locator('#lsl .lvb-i').click();
+    await page.locator('[data-path=lights]').click();
+    assert.deepEqual(await page.locator('.lgrid .lvb-n').allTextContents(), ['Island', 'Shelf']);
+    assert.deepEqual(await page.evaluate(() => window.calls), ['light.turn_off {"entity_id":["light.one","light.two"]}']);
+  },
+}, {
+  name: 'a room that the home doesn’t have is named, and no other room shows in its place', scenario: 'home-now',
+  async check(page) {
+    const text = await page.evaluate(() => {
+      const { card, root } = window.testCard();
+      card.setConfig({ page: 'home', room: 'livng' });
+      return root.textContent;
+    });
+    assert.match(text ?? '', /This home has no room “livng”.*The home has: living, /);
+    assert.equal(await page.locator('.card').count(), 0);
   },
 }];

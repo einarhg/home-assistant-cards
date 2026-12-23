@@ -28,6 +28,9 @@
 <div class="lvb tall" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Lava lamp" aria-valuenow="0" data-lamp="5"><b></b>
 <button class="lvb-i" data-act="lamp" data-k="5" aria-label="Turn Lava lamp on">
 <ha-icon icon="mdi:lava-lamp"></ha-icon></button><span class="lvb-n">Lava lamp</span><span class="lvb-v">Off</span></div>
+<div class="lvb tall" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Spot" aria-valuenow="0" data-lamp="6"><b></b>
+<button class="lvb-i" data-act="lamp" data-k="6" aria-label="Turn Spot on">
+<ha-icon icon="mdi:lightbulb"></ha-icon></button><span class="lvb-n">Spot</span><span class="lvb-v">Off</span></div>
 <button class="pill" data-act="light">
 <ha-icon icon="mdi:power"></ha-icon>All on</button></div>
 <div class="lside">
@@ -42,4 +45,4 @@
 
 ## Buttons
 [0] data-act=light "All on"
-  tap 1: call light.toggle {"entity_id":"light.demo_living_room"}; html 8c161d17
+  tap 1: call light.turn_on {"entity_id":["light.demo_living_room"]}; toast "Living room lights on"; html d86ac27b

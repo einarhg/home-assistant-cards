@@ -62,7 +62,8 @@
 <ha-icon icon="mdi:globe-light"></ha-icon></span><span class="lamp on" style="--lc:255,200,97">
 <ha-icon icon="mdi:floor-lamp"></ha-icon></span><span class="lamp on" style="--lc:255,200,97">
 <ha-icon icon="mdi:television-ambient-light"></ha-icon></span><span class="lamp on" style="--lc:255,200,97">
-<ha-icon icon="mdi:lava-lamp"></ha-icon></span>
+<ha-icon icon="mdi:lava-lamp"></ha-icon></span><span class="lamp on" style="--lc:255,200,97">
+<ha-icon icon="mdi:lightbulb"></ha-icon></span>
 <ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>
 <div class="scenes">
 <button class="pill scn" data-act="scene" data-ent="scene.demo_living_room_chill_2">
@@ -88,28 +89,28 @@
 
 ## Buttons
 [0] data-act=nav data-path=music "Music"
-  tap 1: navigate /harness.html/music; html def9e506
+  tap 1: navigate /harness.html/music; html 848881b8
 [1] drag data-e=climate.demo_living_room_thermostat ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":25}; html 356419cc
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":25}; html 84ac60b2
 [2] data-act=minus ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":21.5}; html 4d405517
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":21.5}; html 55a7c3b7
 [3] data-act=plus ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":22.5}; html dc670451
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":22.5}; html 11c0a7cd
 [4] data-act=mode data-mode=heat ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"heat"}; html def9e506
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"heat"}; html 848881b8
 [5] data-act=mode data-mode=off ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"off"}; html def9e506
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"off"}; html 848881b8
 [6] data-act=light ""
-  tap 1: call light.toggle {"entity_id":"light.demo_living_room"}; html def9e506
+  tap 1: call light.turn_off {"entity_id":["light.demo_living_room"]}; toast "Living room lights off"; html ccea28ed
 [7] data-act=nav data-path=lights ""
-  tap 1: button text "All off"; button class "pill"; html 5e5abb73
+  tap 1: button class "lvb-i"; html 4a04d50a
 [8] data-act=scene data-ent=scene.demo_living_room_chill_2 "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_chill_2"}; html def9e506
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_chill_2"}; html 848881b8
 [9] data-act=scene data-ent=scene.demo_living_room_energize "Energize"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_energize"}; html def9e506
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_energize"}; html 848881b8
 [10] data-act=cleanup data-id=robot "Vacuum this roomCharged"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}; button text "Vacuum this roomStarting…"; html 2bad0fb0
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}; button text "Vacuum this roomStarting…"; html 8c3e5c82
 [11] data-act=action data-id=script.demo_goodnight "Goodnight"
-  tap 1: call script.turn_on {"entity_id":"script.demo_goodnight"}; toast "Goodnight"; html 8a3a01e0
+  tap 1: call script.turn_on {"entity_id":"script.demo_goodnight"}; toast "Goodnight"; html 3cc862a6
 [12] slide div.lvb.on.tall "Living room50%"
-  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Living room67%"; html 04eaa1f7
+  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Living room67%"; html ba206297

@@ -9,6 +9,8 @@ import { house, LEVELS, s, V, W, withChanges, withFilms } from '../states.mts';
 const base = withChanges(house(), {
   'scene.demo_living_room_chill_2': s('2026-12-16T20:11:04+00:00', { friendly_name: 'Living room Chill' }),
   'scene.demo_living_room_energize': s('2026-12-15T07:30:12+00:00', { friendly_name: 'Living room Energize' }),
+  // In the room's group, and no lamp on the plan: numbered ones are one lamp.
+  ...Object.fromEntries([2, 3, 4].map((n) => [`light.demo_extended_color_light_${n}_2`, s('on', { supported_color_modes: ['brightness'], friendly_name: `Living room spot ${n - 1}` })])),
 });
 const at = (changes: StateChanges) => withChanges(base, changes);
 

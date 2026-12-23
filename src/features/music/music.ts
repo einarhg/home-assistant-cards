@@ -1,7 +1,7 @@
 // Public interface shared by all player hosts.
 export { ICON_PATHS, ICONS } from './icons.ts';
 export { readPlayer, playPosition, trackTime, playerSignature } from '../../devices/player/player.ts';
-export { libraryOf, speakerName } from '../../devices/player/index.ts';
+export { libraryOf, playerNow, speakerName } from '../../devices/player/index.ts';
 export { eqBars, musicCss, playerCss, playerHtml, playerPageCss, playerStripCss } from './player.ts';
 export { Deck, deckCss } from './deck.ts';
 export { RecentMusic, restCss, restHtml, restTile } from './rest.ts';

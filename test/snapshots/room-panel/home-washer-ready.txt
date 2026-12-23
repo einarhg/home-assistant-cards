@@ -60,7 +60,8 @@
 <ha-icon icon="mdi:globe-light"></ha-icon></span><span class="lamp on" style="--lc:255,200,97">
 <ha-icon icon="mdi:floor-lamp"></ha-icon></span><span class="lamp on" style="--lc:255,200,97">
 <ha-icon icon="mdi:television-ambient-light"></ha-icon></span><span class="lamp on" style="--lc:255,200,97">
-<ha-icon icon="mdi:lava-lamp"></ha-icon></span>
+<ha-icon icon="mdi:lava-lamp"></ha-icon></span><span class="lamp on" style="--lc:255,200,97">
+<ha-icon icon="mdi:lightbulb"></ha-icon></span>
 <ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>
 <div class="scenes">
 <button class="pill scn" data-act="scene" data-ent="scene.demo_living_room_chill_2">

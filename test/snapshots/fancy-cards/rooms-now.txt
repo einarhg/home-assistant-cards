@@ -64,23 +64,23 @@
 
 ## Buttons
 [0] data-act=toggle data-ent=light.demo_living_room "Living room22.4°39%16/16 on"
-  tap 1: call light.toggle {"entity_id":"light.demo_living_room"}
-  tap 2: call light.toggle {"entity_id":"light.demo_living_room"}
+  tap 1: call light.turn_off {"entity_id":["light.demo_living_room"]}
+  tap 2: call light.turn_off {"entity_id":["light.demo_living_room"]}
 [1] data-act=toggle data-ent=light.demo_kitchen "Kitchen23.4°33%6/6 on"
-  tap 1: call light.toggle {"entity_id":"light.demo_kitchen"}
-  tap 2: call light.toggle {"entity_id":"light.demo_kitchen"}
+  tap 1: call light.turn_off {"entity_id":["light.demo_kitchen"]}
+  tap 2: call light.turn_off {"entity_id":["light.demo_kitchen"]}
 [2] data-act=toggle data-ent=light.demo_bedroom "Bedroom19.7°42%0/4 on"
-  tap 1: call light.toggle {"entity_id":"light.demo_bedroom"}
-  tap 2: call light.toggle {"entity_id":"light.demo_bedroom"}
+  tap 1: call light.turn_on {"entity_id":["light.demo_bedroom","light.demo_bedroom_ceiling"]}
+  tap 2: call light.turn_on {"entity_id":["light.demo_bedroom","light.demo_bedroom_ceiling"]}
 [3] data-act=toggle data-ent=light.demo_office "Office21.8°34%0/4 on"
-  tap 1: call light.toggle {"entity_id":"light.demo_office"}
-  tap 2: call light.toggle {"entity_id":"light.demo_office"}
+  tap 1: call light.turn_on {"entity_id":["light.demo_office"]}
+  tap 2: call light.turn_on {"entity_id":["light.demo_office"]}
 [4] data-act=toggle data-ent=light.demo_bathroom "Bathroom23.8°57%0/3 on"
-  tap 1: call light.toggle {"entity_id":"light.demo_bathroom"}
-  tap 2: call light.toggle {"entity_id":"light.demo_bathroom"}
+  tap 1: call light.turn_on {"entity_id":["light.demo_bathroom"]}
+  tap 2: call light.turn_on {"entity_id":["light.demo_bathroom"]}
 [5] data-act=toggle data-ent=light.demo_entry "Entry0/3 on"
-  tap 1: call light.toggle {"entity_id":"light.demo_entry"}
-  tap 2: call light.toggle {"entity_id":"light.demo_entry"}
+  tap 1: call light.turn_on {"entity_id":["light.demo_entry"]}
+  tap 2: call light.turn_on {"entity_id":["light.demo_entry"]}
 
 ## CSS
 :host{display:block}

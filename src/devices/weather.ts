@@ -48,6 +48,14 @@ export const WEATHER_NAMES: Readonly<Record<string, string | undefined>> = {
 export const weatherName = (condition?: string | null) =>
   (condition && (WEATHER_NAMES[condition] || cap(condition.replace(/-/g, ' ')))) || '';
 
+/** The least that counts as rain: a tenth of a millimetre. */
+const LEAST = { mm: 0.1, in: 0.01 };
+/** Rain in little space, in the unit that the weather entity has: "1.2", or "0.08" in inches. '' when there is none. */
+export function rainText(amount: number | null | undefined, unit: unknown) {
+  const inches = unit === 'in';
+  return (amount ?? 0) < LEAST[inches ? 'in' : 'mm'] ? '' : String(Number(amount!.toFixed(inches ? 2 : 1)));
+}
+
 export type ForecastType = 'hourly' | 'daily';
 export interface ForecastEntry {
   datetime: string;

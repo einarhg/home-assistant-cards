@@ -23,13 +23,14 @@ export function roomReadings(hass: HassStates | null | undefined, room: Readings
  * and for a room with several lights how many of them are on.
  */
 export function readRoom(hass: HassStates | null | undefined, room: Room) {
-  const light = stateObj(hass, room.light);
-  const a = light?.attributes ?? {};
+  const lights = [room.light, ...room.moreLights].map((id) => stateObj(hass, id));
+  const lit = lights.find((light) => light?.state === 'on');
+  const a = (lit ?? lights[0])?.attributes ?? {};
   const members = attrOf(hass, room.light, 'entity_id');
   const group = Array.isArray(members) ? members.map(String) : room.light ? [room.light] : [];
   const bulbs = Array.isArray(members) || room.moreLights.length ? [...group, ...room.moreLights] : null;
   return {
-    on: light?.state === 'on',
+    on: !!lit,
     glow: Array.isArray(a.rgb_color) ? `rgb(${a.rgb_color.join(',')})` : '#ffc861',
     level: a.brightness != null ? clamp(Number(a.brightness) / 255, 0.25, 1) : 0.85,
     ...roomReadings(hass, room),

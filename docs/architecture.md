@@ -75,6 +75,7 @@ What goes wrong most often:
 
 | You need to | Use |
 |---|---|
+| Find the speaker to show | `playerNow` in `devices/player/` |
 | Find rooms and devices | `this.home`, `devicesOf`, `devicesIn`, `mainPlayer`, `actionsOn`, `lampsOf`, `floorOf` in `home/home.ts` |
 | Read a state, number or attribute | `stateOf`, `numberOf`, `attrOf`, `isMissing` in `core/ha.ts` |
 | Read a room's temperature and humidity, or the outside | `roomReadings`, `outsideReading` in `home/rooms.ts` |
@@ -90,7 +91,7 @@ What goes wrong most often:
 | React to a long press | `bindHold` |
 | Set brightness, warmth or colour | `ui/level-bar.ts`, `devices/light/brightness.ts` |
 | Read, show and set a thermostat | `readThermostat`, `features/climate/dial.ts`, `ThermostatTargets` |
-| Count or switch a room's lamps | `lampState`, `roomLights` in `devices/light/lamps.ts` |
+| Count or switch a room's lamps | `lampState`, `roomLights` in `devices/light/lamps.ts`, and `toggleRoom`, `toggleTile` in `features/lights/` |
 | Show a room's lights and scenes, and make them work | `features/lights/room.ts`, `LightControls`, `SceneList` |
 | Show every room's light as a bar, and make it work | `features/lights/rooms.ts`, `RoomControls` |
 | Know what needs attention in the home | `HealthWatch` in `features/health/watch.ts` |

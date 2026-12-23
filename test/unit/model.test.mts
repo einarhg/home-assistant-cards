@@ -128,6 +128,13 @@ test('light and scene names treat punctuation in room names literally', () => {
   assert.equal(roomScenes(hass, room)[0]?.name, 'Warm');
 });
 
+test('a favourite scene shows whatever it is called, and one that is gone does not', () => {
+  const favourites = [{ entity: 'scene.movie_time', name: 'Movie' }, { entity: 'scene.gone', name: 'Gone' }];
+  const hass = { states: { 'scene.movie_time': state({}), 'scene.living_relax': state({ friendly_name: 'Living Relax' }), 'scene.kitchen_bright': state({}) } };
+  assert.deepEqual(roomScenes(hass, { name: 'Living', scenes: 'living', favourites }).map(({ name }) => name), ['Movie', 'Relax']);
+  assert.deepEqual(roomScenes(hass, { name: 'Living', favourites }).map(({ id }) => id), ['scene.movie_time']);
+});
+
 test('mixed fixtures keep switches for power but only dim capable lights', () => {
   const ids = ['light.bulb', 'light.plug', 'switch.fixture'];
   const hass = { states: {

@@ -20,12 +20,12 @@ import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { dialSvg } from '../../features/climate/dial.ts';
 import { findings } from '../../features/health/health.ts';
 import { roomTile } from '../../features/lights/tile.ts';
-import { playerHtml } from '../../features/music/music.ts';
+import { playerHtml, playerNow } from '../../features/music/music.ts';
 import { greetedName, homeFacts } from '../../features/warnings/facts.ts';
 import type { Fact } from '../../features/warnings/facts.ts';
 import { weatherIcon, weatherName } from '../../devices/weather.ts';
 import type { ForecastEntry } from '../../devices/weather.ts';
-import { actionsOn, devicesOf, mainPlayer } from '../../home/home.ts';
+import { actionsOn, devicesOf } from '../../home/home.ts';
 import type { Device, Home, Room } from '../../home/home.ts';
 import { outsideReading } from '../../home/rooms.ts';
 import { haIcon } from '../../ui/icon.ts';
@@ -132,8 +132,8 @@ export function vacuumSection(hass: States, home: Home, busy: (vacuum: Vacuum) =
   return title('robot-vacuum', vacuums.length > 1 ? 'Robot vacuums' : 'Robot vacuum', open) + rows.join('');
 }
 
-/** The home's main speaker: the shared player (a card of its own). */
-export const musicSection = (hass: PlayerHass | undefined, home: Home) => playerHtml(hass, home, mainPlayer(home)?.entity);
+/** The speaker that plays, or the home's main one: the shared player (a card of its own). */
+export const musicSection = (hass: PlayerHass | undefined, home: Home) => playerHtml(hass, home, playerNow(hass, home));
 
 /** A lock as a button. It locks an unlocked door, else it opens the lock's details. */
 function lockButton(hass: States, lock: Device<'lock'>, named: boolean) {

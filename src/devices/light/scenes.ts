@@ -23,11 +23,11 @@ export function withoutRoom(full: string, room: string, space: boolean) {
   return space && !/^\s/.test(rest) ? full : rest.trimStart();
 }
 
-/** The scenes named scene.<prefix>_*, without its "_off" scene. */
-export function sceneIds(hass: HassStates | undefined, prefix?: string) {
-  if (!prefix) return [];
-  const start = `scene.${prefix}_`;
-  return Object.keys(hass?.states ?? {}).filter((id) => id.startsWith(start) && !id.endsWith('_off'));
+/** The home's favourites of a room, whatever they are called, and the scenes named scene.<scenes>_*, without its "_off" scene. */
+export function sceneIds(hass: HassStates | undefined, { scenes, favourites = [] }: Partial<Pick<SceneRoom, 'scenes' | 'favourites'>> = {}) {
+  const all = Object.keys(hass?.states ?? {});
+  const chosen = favourites.map(({ entity }) => entity).filter((id) => all.includes(id));
+  return [...new Set([...chosen, ...(scenes ? all.filter((id) => id.startsWith(`scene.${scenes}_`) && !id.endsWith('_off')) : [])])];
 }
 
 /** What the scenes of a room are called, and which of them the home put first. */
@@ -47,7 +47,7 @@ export function roomScenes(hass: HassStates | undefined, { name: roomName, scene
   };
   const used = (id: string) => Date.parse(stateOf(hass, id)) || 0;
   const place = (id: string) => (favourites.findIndex(({ entity }) => entity === id) + 1) || favourites.length + 1;
-  return sceneIds(hass, scenes).map((id) => {
+  return sceneIds(hass, { scenes, favourites }).map((id) => {
     const favourite = favourites.find(({ entity }) => entity === id);
     const name = favourite?.name ?? (withoutRoom(nameOf(hass, id), roomName, false).trim() || id);
     return { id, name: cap(name), icon: favourite?.icon ?? HUE_SCENES[name.toLowerCase()] ?? 'mdi:palette' };

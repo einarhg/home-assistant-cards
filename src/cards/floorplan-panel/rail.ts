@@ -7,7 +7,7 @@ import { esc } from '../../core/text.ts';
 import { dateText, hourText } from '../../core/time.ts';
 import { readVacuum } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
-import { weatherIcon, weatherName } from '../../devices/weather.ts';
+import { rainText, weatherIcon, weatherName } from '../../devices/weather.ts';
 import type { ForecastEntry } from '../../devices/weather.ts';
 import { actionsOn, devicesOf } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
@@ -18,10 +18,10 @@ const WIND_DIRECTIONS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
 const degrees = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? `${Math.round(value) || 0}°` : '–');
 
-/** One of the next hours, with its rain in millimetres when there is some. */
-const hourHtml = (home: Home, { datetime, condition, temperature, precipitation }: ForecastEntry) => [
+/** One of the next hours, with its rain when there is some. `unit`: of the rain. */
+const hourHtml = (home: Home, unit: unknown, { datetime, condition, temperature, precipitation }: ForecastEntry) => [
   `<div class="wx-h"><span>${esc(hourText(datetime, home))}</span>${haIcon(weatherIcon(condition ?? ''))}<b>${degrees(temperature)}</b>`,
-  `<i>${(precipitation || 0) >= 0.1 ? Math.round(Number(precipitation) * 10) / 10 : ''}</i></div>`,
+  `<i>${rainText(precipitation, unit)}</i></div>`,
 ].join('');
 
 /** The next days, each with a bar from its lowest to its highest temperature, on a scale they share. */
@@ -50,7 +50,8 @@ export function weatherCardHtml(hass: HassStates | undefined, home: Home, hourly
     Number.isFinite(a.wind_speed) && `Wind ${Math.round(Number(a.wind_speed))} ${String(a.wind_speed_unit || 'm/s')}${from}`,
     Number.isFinite(a.humidity) && `${Math.round(Number(a.humidity))}% humidity`,
   ].filter(Boolean).join(' · ');
-  const hours = hourly.filter(({ datetime }) => Date.parse(datetime) > Date.now() - 1800e3).slice(0, 8).map((hour) => hourHtml(home, hour)).join('');
+  const next = hourly.filter(({ datetime }) => Date.parse(datetime) > Date.now() - 1800e3).slice(0, 8);
+  const hours = next.map((hour) => hourHtml(home, a.precipitation_unit, hour)).join('');
   const days = daysHtml(home, daily.slice(0, 5));
   return [
     `<div class="wx-now" data-more="${esc(home.weather)}">${haIcon(weatherIcon(state))}`,

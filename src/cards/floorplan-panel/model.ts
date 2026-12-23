@@ -62,7 +62,7 @@ export class PlanModel {
     const { player, tv } = filmSetup(home);
     const { saved, mode, script, lamps = [] } = home.films ?? {};
     const ids = new Set<string | undefined>([home.sun, home.weather, player, tv, saved, mode, script, ...lamps.flatMap(({ lights }) => lights), ...speakers,
-      ...home.devices.flatMap(watched), ...home.actions.map(({ run }) => run), ...sceneIds(hass, room?.scenes)]);
+      ...home.devices.flatMap(watched), ...home.actions.map(({ run }) => run), ...sceneIds(hass, room)]);
     for (const r of home.rooms) for (const id of [r.temperature, r.humidity, r.climate, ...r.presence]) ids.add(id);
     // The sheet also shows lights that are no lamp on the plan.
     if (room?.light) for (const id of lightMembers(hass, [room.light, ...room.moreLights])) ids.add(id);

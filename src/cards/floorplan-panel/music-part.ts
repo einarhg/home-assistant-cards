@@ -4,7 +4,7 @@
 import type { HassStates } from '../../core/ha.ts';
 import { openMoreInfo, stateObj } from '../../core/ha.ts';
 import { esc } from '../../core/text.ts';
-import { bindPlayer, libraryOf, speakerName } from '../../features/music/music.ts';
+import { bindPlayer, libraryOf, playerNow, speakerName } from '../../features/music/music.ts';
 import { devicesOf, mainPlayer } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
 import { bindHold } from '../../ui/hold.ts';
@@ -57,12 +57,8 @@ export class MusicPart {
 
   /** The player the card controls: the main speaker if it is playing, else whatever plays, else the one picked. */
   player() {
-    const { hass: h, home } = this.card;
-    const main = mainPlayer(home)?.entity;
-    const players = this.speakers();
-    const is = (id: string | undefined, s: string) => stateObj(h, id)?.state === s;
-    if (is(main, 'playing')) return main;
-    return players.find((id) => is(id, 'playing')) || (is(main, 'paused') ? main : players.find((id) => is(id, 'paused'))) || this.picked || main;
+    const { hass, home } = this.card;
+    return playerNow(hass, home, this.module ? this.speakers() : undefined, this.picked);
   }
 
   wire() {

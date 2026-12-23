@@ -5,7 +5,7 @@ import type { HassStates } from '../../core/ha.ts';
 import { clock } from '../../core/time.ts';
 import { readThermostat } from '../../devices/climate/thermostat.ts';
 import type { Target } from '../../devices/climate/thermostat.ts';
-import { lampState } from '../../devices/light/lamps.ts';
+import { lampState, roomLights } from '../../devices/light/lamps.ts';
 import { brightnessPct, brightnessTargets, hasColorTemp, lightColor, lightMembers, lightRgb } from '../../devices/light/lights.ts';
 import { roomScenes } from '../../devices/light/scenes.ts';
 import { filmOn, filmSetup } from '../../devices/player/film.ts';
@@ -13,6 +13,7 @@ import { dangerOf, detectorsOf, wordsOf } from '../../devices/detector.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 import { readVacuum, roomZones } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
+import { lampsIn, lightRows } from '../../features/lights/model.ts';
 import { readPlayer } from '../../features/music/music.ts';
 import { applianceFacts } from '../../features/warnings/facts.ts';
 import { weatherIcon } from '../../devices/weather.ts';
@@ -59,8 +60,18 @@ function chips(hass: States | undefined, home: Home) {
   return out;
 }
 
-/** The room light: on, brightness 0–100, its colour (warm white when it has none; also as [r, g, b]), name. */
+/**
+ * The room light: on, brightness 0–100, its colour (warm white when it has none; also as [r, g, b]), name, and what a drag sets.
+ * Without a group for all of them the room's lights are one here, as everywhere else.
+ */
 function light(hass: HassStates | undefined, room: Room) {
+  if (room.light && room.moreLights.length) {
+    const lights = [room.light, ...room.moreLights];
+    const { on, na, pct, rgb } = lampState(hass, { lights });
+    const dimmable = brightnessTargets(hass, lights).length > 0;
+    const { ids: target } = roomLights(hass, lights.map((id) => ({ lights: [id] })));
+    return { on, offline: !!na, dimmable, pct, color: `rgb(${rgb.join(',')})`, rgb, name: room.name, target };
+  }
   const state = stateOf(hass, room.light);
   const offline = state !== 'on' && state !== 'off';
   return {
@@ -71,17 +82,16 @@ function light(hass: HassStates | undefined, room: Room) {
     color: lightColor(hass, room.light),
     rgb: lightRgb(hass, room.light),
     name: attrOf(hass, room.light, 'friendly_name') || room.name,
+    target: room.light,
   };
 }
 
-/**
- * The lamps a room's light group covers, as the floor plan knows them, each with what the Home Map shows for it:
- * the room's own lamps, then lamps elsewhere whose bulbs are all in the group (a hallway lamp, say).
- */
+/** The room's lamps, the same as on the Home Map, then lamps elsewhere whose bulbs are all in its group (a hallway lamp, say). */
 function roomLamps(hass: HassStates | undefined, home: Home, room: Room) {
   const inGroup = new Set(lightMembers(hass, room.light ? [room.light] : []));
   const rooms = home.floors.flatMap((floor) => floor.rooms);
-  const own = rooms.filter(({ id }) => id === room.id).flatMap(({ lamps }) => lamps);
+  const row = lightRows(home).find(({ id }) => id === room.id);
+  const own = row ? lampsIn(hass ?? {}, row, home) : [];
   const elsewhere = rooms.filter(({ id }) => id !== room.id).flatMap(({ lamps }) => lamps)
     .filter((lamp) => lightMembers(hass, lamp.lights).every((id) => inGroup.has(id)));
   return [...own, ...elsewhere].map(({ name, icon = 'mdi:lightbulb', lights }) =>
