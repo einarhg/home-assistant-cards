@@ -2,9 +2,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { gitProblems } from '../../tools/git.mts';
 import { newest, nextVersion, notesSince, released, repositoryOf } from '../../tools/release.mts';
 
 test('versions count up from the newest one, by number and not by spelling', () => {
@@ -21,6 +22,47 @@ test('the repository is the one that origin is', () => {
     assert.equal(repositoryOf(address), 'some-one/their.cards');
   }
   assert.throws(() => repositoryOf('https://example.com/some-one/cards.git'), /isn't a repository on GitHub/);
+});
+
+test('only the main branch as it is on GitHub may be deployed', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'card-git-'));
+  const home = process.cwd();
+  t.after(() => {
+    process.chdir(home);
+    rmSync(dir, { recursive: true, force: true });
+  });
+  const git = (...args: string[]) => execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', ...args], { stdio: 'pipe' });
+  let changes = 0;
+  // Each says something else: the same change made twice in one second would be one and the same commit.
+  const commit = () => git('commit', '--quiet', '--allow-empty', '-m', `change ${++changes}`);
+  process.chdir(dir);
+  git('init', '--quiet', '--bare', '-b', 'main', 'github');
+  git('clone', '--quiet', 'github', 'work');
+  process.chdir('work');
+  git('checkout', '--quiet', '-B', 'main');
+  assert.match(gitProblems().join(), /no origin\/main/);
+  commit();
+  git('push', '--quiet', '-u', 'origin', 'main');
+  assert.deepEqual(gitProblems(), []);
+
+  // A pushed branch in step with its own copy on GitHub, while main moved on.
+  git('checkout', '--quiet', '-b', 'old');
+  git('push', '--quiet', '-u', 'origin', 'old');
+  assert.deepEqual(gitProblems(), [], 'the same commit as main');
+  git('checkout', '--quiet', 'main');
+  commit();
+  assert.match(gitProblems().join(), /1 commit\(s\) not on origin\/main/);
+  git('push', '--quiet');
+  git('checkout', '--quiet', 'old');
+  assert.match(gitProblems().join(), /1 commit\(s\) behind origin\/main/);
+  commit();
+  git('push', '--quiet');
+  assert.equal(gitProblems().length, 2);
+
+  git('checkout', '--quiet', 'main');
+  mkdirSync('src');
+  writeFileSync('src/new.ts', '');
+  assert.match(gitProblems().join(), /uncommitted changes: src/);
 });
 
 test('it says what is new since the last version, and keeps it in the tag', (t) => {

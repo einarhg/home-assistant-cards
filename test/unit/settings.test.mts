@@ -9,6 +9,7 @@ import { readThermostat } from '../../src/devices/climate/thermostat.ts';
 import { print } from '../../src/home/print.ts';
 import { HomeStore, SETTINGS_KEY, SETTINGS_PAGE, saveSettings } from '../../src/home/store.ts';
 import { reference, schema } from '../../tools/reference.mts';
+import { differences } from '../../tools/settings.mts';
 import { exampleHome } from '../example.mts';
 
 const problemsOf = (change: (settings: Settings) => void, home = 'example') => {
@@ -140,6 +141,11 @@ test('settings stay the same when they are written for people and read again', (
     assert.deepEqual(JSON.parse(print(settings)), settings);
   }
   assert.ok(print(readSettings('example')).split('\n').every((line) => line.includes('<') || line.length < 160));
+});
+
+test('settings are compared by place', () => {
+  assert.deepEqual(differences({ rooms: { a: { name: 'A' }, b: {} }, x: [1, 2] }, { rooms: { a: { name: 'B' } }, x: [1, 3] }), ['rooms.a.name', 'rooms.b', 'x.1']);
+  assert.deepEqual(differences(undefined, {}), ['everything']);
 });
 
 test('the store reads the settings once, follows changes, and says what is wrong', async () => {
