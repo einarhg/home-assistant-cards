@@ -1,5 +1,4 @@
 // Lights: what a light can do (its colour modes), how bright it is and its colour, and light groups.
-// Used by the lights panel, the Living Room panel and the Home Map.
 
 import { attrOf, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';

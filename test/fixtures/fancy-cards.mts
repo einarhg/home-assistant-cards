@@ -1,8 +1,7 @@
 import type { Settings } from '../../config/load.mts';
 import type { Fixture } from '../fixture-types.mts';
 import type { StateChanges, TestStates } from '../states.mts';
-// Fake HA states for the six cards in fancy-cards.js. None of them is on a dashboard
-// (Dec 2026), so they run with their default config. Starts from the demo states in
+// Fake HA states for the small cards, Heating by room and the menu for films. Starts from the demo states in
 // test/states.mts; each scenario changes what it needs.
 
 import { episode, films, house, s, V, W, withChanges, withFilms } from '../states.mts';

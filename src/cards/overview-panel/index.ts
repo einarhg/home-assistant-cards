@@ -1,4 +1,4 @@
-// overview-panel-card: the home on one page, in the Living Room panel style. Each section (climate, rooms, laundry, …)
+// overview-panel-card: the home on one page. Each section (climate, rooms, laundry, …)
 // redraws on its own when its data changes, so a dial being dragged or an open list isn't reset by unrelated updates.
 //
 //   view.ts      HTML of each section
@@ -74,11 +74,11 @@ export class OverviewPanel extends SectionCard<object, OverviewHass> {
 
   override start() {
     this.timers = [
-      setInterval(() => { if (this._hass) this.refresh(); }, 2e4),
+      setInterval(() => { if (this.hass) this.refresh(); }, 2e4),
       setInterval(() => this.loadHistory(), 6e5),
-      setInterval(() => tickPlayers(this.shadowRoot, this._hass), 1e3),
+      setInterval(() => tickPlayers(this.shadowRoot, this.hass), 1e3),
     ];
-    if (this._hass) this.update();
+    if (this.hass) this.update();
   }
 
   override stop(leaving: boolean) {
@@ -119,11 +119,11 @@ export class OverviewPanel extends SectionCard<object, OverviewHass> {
     this.wired = true;
     root.addEventListener('pointerdown', (ev) => {
       if (ev instanceof PointerEvent && ev.target instanceof SVGElement && ev.target.classList.contains('hit')) {
-        this._dragDial(ev, ev.target);
+        this.dragDial(ev, ev.target);
       }
     });
     bindPlayer(root, () => ({
-      hass: this._hass,
+      hass: this.hass,
       call: (domain, service, data) => this.call(domain, service, data),
       card: this,
       volumeDrag: (active) => {
@@ -136,7 +136,7 @@ export class OverviewPanel extends SectionCard<object, OverviewHass> {
 
   /** Draws the sections whose data changed (all of them the first time). */
   refresh() {
-    const hass = this._hass;
+    const hass = this.hass;
     if (!hass) return;
     if (!this.built) this.build();
     const root = this.shadowRoot;
@@ -221,7 +221,7 @@ export class OverviewPanel extends SectionCard<object, OverviewHass> {
   }
 
   /** Dragging a dial's ring moves its target dot; letting go sets the target. */
-  _dragDial(ev: PointerEvent, ring: SVGElement) {
+  dragDial(ev: PointerEvent, ring: SVGElement) {
     if (!ring.dataset.e) return;
     dragDial(ev, ring, this.targets, ring.dataset.e, (active) => {
       this.dragging = active;

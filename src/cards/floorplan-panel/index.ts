@@ -4,7 +4,7 @@
 //
 //   card.ts              the card: floor, hass, when to redraw, fitting the plan, what the parts share
 //                        (extends the shared BaseCard); each part keeps its own state, taps and drawing:
-//   map-part.ts            the floor plan: building it, lights, rooms, TV
+//   map-part.ts            the floor plan: lights, rooms, TV
 //   glow-part.ts           light on the floor from lamps, sun and moon
 //   robot-part.ts          a robot vacuum's dot and track
 //   header-part.ts         the top bar: clock, summary, warnings
@@ -16,6 +16,7 @@
 //   sheet-part.ts          the room sheet and its buttons
 //   music-part.ts          the player taps and the music popup
 //   popup-part.ts          appliances, Climate, films and vacuum popups
+//   plan-view.ts         the plan as HTML: the drawing, names, light buttons
 //   badges.ts            the devices on the plan
 //   rail.ts              the side panel's own cards as HTML (weather, vacuum buttons, the home's buttons)
 //   sheet.ts             the room sheet as HTML
@@ -24,7 +25,7 @@
 //   track.ts             a robot's place and track on the plan
 //   actions.ts           routing map taps and holds
 //   model.ts             plan state, light targets and coordinates
-//   styles.ts            the CSS
+//   styles.ts            the CSS, put together from the *-styles.ts
 
 import { defineCard } from '../../ui/base-card.ts';
 import { HomeMap } from './card.ts';

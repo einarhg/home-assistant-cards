@@ -529,7 +529,7 @@
 <button data-mu="spk" data-ent="media_player.demo_second_tv" class="pill sm">
 <ha-icon icon="mdi:television"></ha-icon>TV</button></div></div></div>
 <div class="lib">
-<lr-music-browser embedded=""></lr-music-browser></div></section></div></div></div>
+<home-music-library embedded=""></home-music-library></div></section></div></div></div>
 <nav class="panels low" aria-label="Screens">
 <button data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>

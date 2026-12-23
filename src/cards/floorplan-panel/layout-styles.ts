@@ -3,7 +3,7 @@
 import { headerHeight, k } from '../../ui/styles.ts';
 
 export const layoutCss = [
-  // Side panel: scrolling, and Goodnight, All off, Downstairs
+  // Side panel: scrolling, and the home's buttons
   `:host(.v2:not(.isport)) .side{overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
   :host(.v2:not(.isport)) .side::-webkit-scrollbar{display:none}
   :host(.v2) .side>.rc{flex-shrink:0}`,

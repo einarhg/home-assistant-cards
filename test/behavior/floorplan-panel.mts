@@ -255,7 +255,7 @@ export const floorplanPanel: Behavior[] = [
   {
     name: 'the Media tab opens on recent music: a cover plays, a name shows the songs, a song can be queued', scenario: 'media',
     async check(page) {
-      const library = page.locator('lr-music-browser');
+      const library = page.locator('home-music-library');
       const calls = () => page.evaluate(() => window.calls.splice(0));
       const names = () => library.locator('.tname').allTextContents();
       assert.equal(await library.locator('.bar [aria-pressed=true]').textContent(), 'Recent');
@@ -292,7 +292,7 @@ export const floorplanPanel: Behavior[] = [
       });
       await page.locator('.head [data-tab=lights]').click();
       await page.locator('.head [data-tab=media]').click();
-      const library = page.locator('lr-music-browser');
+      const library = page.locator('home-music-library');
       await library.locator('.tile').first().waitFor({ timeout: 2000 });
       assert.deepEqual(await library.locator('.bar nav button').allTextContents(), ['Playlists', 'Albums', 'Artists']);
       assert.equal(await library.locator('.bar [aria-pressed=true]').textContent(), 'Playlists');
@@ -333,7 +333,7 @@ export const floorplanPanel: Behavior[] = [
       const [music, film] = await tops();
       assert.ok(Math.abs(music! - film!) < 1, 'side by side');
       await page.setViewportSize({ width: 475, height: 718 });
-      await page.locator('lr-music-browser[shelf]').waitFor({ timeout: 2000 });
+      await page.locator('home-music-library[shelf]').waitFor({ timeout: 2000 });
       const [below, first] = await tops();
       assert.ok(first! < below!);
       await page.evaluate(() => {

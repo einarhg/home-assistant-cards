@@ -2,7 +2,7 @@ import { defineMusicLibrary } from './browser.ts';
 import type { LibraryHass, PlayerModule } from '../../devices/player/types.ts';
 
 /**
- * Opens the music library window (<lr-music-browser>, browser.ts) over the page, for player `playerId`.
+ * Opens the music library window (<home-music-library>, browser.ts) over the page, for player `playerId`.
  * It closes on Escape, a tap outside it, its close button, or when something starts playing;
  * then `onClose` runs.
  * Returns { setHass(hass), close() }.
@@ -12,7 +12,7 @@ export function openLibrary(
   playerId: string, library: PlayerModule, onClose: () => void, { inline = false } = {},
 ) {
   defineMusicLibrary();
-  const browser = document.createElement('lr-music-browser');
+  const browser = document.createElement('home-music-library');
   const backdrop = inline ? browser : wrap(browser);
   let closed = false;
   const onKey = (ev: KeyboardEvent) => {
@@ -25,8 +25,8 @@ export function openLibrary(
     document.removeEventListener('keydown', onKey);
     onClose();
   }
-  browser.addEventListener('lr-close', close);
-  browser.addEventListener('lr-played', close);
+  browser.addEventListener('library-close', close);
+  browser.addEventListener('library-played', close);
   document.addEventListener('keydown', onKey);
   browser.entity = playerId;
   browser.library = library;
@@ -41,7 +41,7 @@ export function openLibrary(
 /** The library as part of a page, always open. Give it an `entity`, a `library` and `hass`; `shelf` lays it in one row to swipe. */
 export function libraryElement() {
   defineMusicLibrary();
-  const library = document.createElement('lr-music-browser');
+  const library = document.createElement('home-music-library');
   library.setAttribute('embedded', '');
   return library;
 }

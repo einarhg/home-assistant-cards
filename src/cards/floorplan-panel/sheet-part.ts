@@ -117,7 +117,7 @@ export class SheetPart {
         if (body) this.last.delete(body);
         this.releaseTimer = setTimeout(() => {
           this.dragging = false;
-          card.refresh();
+          card.redraw();
         }, pct == null ? 0 : 700);
       },
     });

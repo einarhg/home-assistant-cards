@@ -32,41 +32,37 @@ type LightsHass = HassStates & HassServices;
 
 /** On a dashboard `room` says which room opens first; else the home's main room. */
 export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
-  _sigs: Record<string, string | null | undefined>;
-  _built: boolean;
-  _sheet: string | null;
-  _phase: ReturnType<typeof skyPhase> | null = null;
-  _drag: boolean;
+  /** What each part showed when it was last drawn. */
+  private drawnParts: Record<string, string | null | undefined> = {};
+  private built = false;
+  private wired = false;
+  private rows: LightRow[] = [];
+  /** The room beside the list, and its lights. */
+  private row: LightRow | undefined;
+  private open: ReturnType<typeof openRoom> | undefined;
+  /** On a narrow screen the open room covers the list. */
+  private covering = false;
+  /** The light whose adjust sheet is open. */
+  private sheet: string | null = null;
   /** The rooms showing all their scenes. */
-  _allScenes = new Set<string>();
-  _rows: LightRow[] = [];
-  /** The room beside the list. */
-  _row: LightRow | undefined;
-  _over = false;
-  _room: ReturnType<typeof openRoom> | undefined;
-  _wired: boolean | undefined;
-  _dt: ReturnType<typeof setTimeout> | undefined;
-
-  constructor() {
-    super();
-    this._sigs = {}; // each part's signature when last drawn
-    this._built = false;
-    this._sheet = null; // the light whose adjust sheet is open
-    this._drag = false; // a slider is being dragged
-  }
+  private allScenes = new Set<string>();
+  private phase: ReturnType<typeof skyPhase> | null = null;
+  /** A slider is being dragged. */
+  private dragging = false;
+  private dragTimer: ReturnType<typeof setTimeout> | undefined;
 
   protected override get defaults() { return {}; }
 
   override reset() {
-    this._sigs = {};
-    this._built = false;
-    this._phase = null;
-    this._sheet = null;
-    this._allScenes.clear();
-    this._row = undefined;
-    this._drag = false;
-    clearTimeout(this._dt);
-    this._rows = lightRows(this.home);
+    this.drawnParts = {};
+    this.built = false;
+    this.phase = null;
+    this.sheet = null;
+    this.allScenes.clear();
+    this.row = undefined;
+    this.dragging = false;
+    clearTimeout(this.dragTimer);
+    this.rows = lightRows(this.home);
   }
 
   override getCardSize() {
@@ -74,19 +70,19 @@ export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
   }
 
   override stop() {
-    clearTimeout(this._dt);
-    this._drag = false;
-    this._sigs = {};
+    clearTimeout(this.dragTimer);
+    this.dragging = false;
+    this.drawnParts = {};
   }
 
   override update(hass: LightsHass | undefined) {
     if (!hass) return;
-    this._row ??= this._rows.find(({ id }) => id === (this.config.room ?? this.home.main?.id)) ?? this._rows[0];
-    if (!this._row) return;
-    const open = this._room = openRoom(hass, this._row, this.home.lit, this.home.separateLights);
+    this.row ??= this.rows.find(({ id }) => id === (this.config.room ?? this.home.main?.id)) ?? this.rows[0];
+    if (!this.row) return;
+    const open = this.open = openRoom(hass, this.row, this.home.lit, this.home.separateLights);
     // Close a stale adjustment sheet before it can target a different group.
-    if (this._sheet && this._sheet !== open.room.light && !open.items.some(({ id }) => id === this._sheet)) this._sheet = null;
-    this._hass = withGroups(hass, [open.items, open.made]);
+    if (this.sheet && this.sheet !== open.room.light && !open.items.some(({ id }) => id === this.sheet)) this.sheet = null;
+    this.latest = withGroups(hass, [open.items, open.made]);
     this.refresh();
   }
 
@@ -102,44 +98,44 @@ export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
 
   /** Opens a room beside the list; `over` also slides it over the list on a narrow screen. */
   showRoom(id: string, over = false) {
-    const row = this._rows.find((r) => r.id === id);
+    const row = this.rows.find((r) => r.id === id);
     if (!row) return;
-    this._row = row;
-    this._sheet = null;
-    this._cover(over);
-    if (this._hass) this.update(this._hass);
+    this.row = row;
+    this.sheet = null;
+    this.cover(over);
+    if (this.latest) this.update(this.latest);
   }
 
-  _cover(open: boolean) {
-    this._over = open;
+  private cover(open: boolean) {
+    this.covering = open;
     this.shadowRoot.querySelector('.split')?.classList.toggle('open', open);
   }
 
   /** The page with empty parts, and the listeners for sliders, the effect list and holding a tile. */
-  _build() {
+  private build() {
     const root = this.shadowRoot;
     root.innerHTML = [
       `<style>${CSS}</style><div class="bg"></div><div class="shade"></div>`,
-      `<div class="page"><div class="split${this._over ? ' open' : ''}"><div class="card list" id="s-list"></div><div class="detail">`,
+      `<div class="page"><div class="split${this.covering ? ' open' : ''}"><div class="card list" id="s-list"></div><div class="detail">`,
       `<button class="rb back" data-a="back" aria-label="All rooms">${haIcon('mdi:arrow-left')}</button>`,
       `<div id="s-room"></div><div class="card">${everyHtml}</div></div></div></div>`,
       '<div id="s-sheet"></div><div class="toast"></div>',
     ].join('');
-    this._built = true;
-    if (this._wired) return;
-    this._wired = true;
+    this.built = true;
+    if (this.wired) return;
+    this.wired = true;
     // Dragging a room's bar sideways dims it; scrolling up and down stays with the list.
-    bindHold(root, '.rows .lvb', (bar) => this._pick(bar.dataset.i), {
+    bindHold(root, '.rows .lvb', (bar) => this.pick(bar.dataset.i), {
       ignore: 'button',
       drag: (bar, ev) => {
-        const ids = roomLights(this._hass, this._rows[Number(bar.dataset.i)]?.lamps).ids;
-        if (!brightnessTargets(this._hass, ids).length) return;
-        clearTimeout(this._dt);
-        this._drag = true;
+        const ids = roomLights(this.latest, this.rows[Number(bar.dataset.i)]?.lamps).ids;
+        if (!brightnessTargets(this.latest, ids).length) return;
+        clearTimeout(this.dragTimer);
+        this.dragging = true;
         dragBrightness(bar, ev, this, ids, { finish: (v) => this.finishDrag(v) });
       },
     });
-    bindHold(root, '.lt', (tile: HTMLElement) => this._open(tile.dataset.e), { ignore: '.tb,[data-lv]' });
+    bindHold(root, '.lt', (tile: HTMLElement) => this.openSheet(tile.dataset.e), { ignore: '.tb,[data-lv]' });
     root.addEventListener('change', (ev) => {
       const el = ev.target;
       if (el instanceof HTMLSelectElement && el.dataset.fx) this.call('light', 'turn_on', { entity_id: el.dataset.fx, effect: el.value });
@@ -148,33 +144,33 @@ export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
       const el = ev.target;
       const bar = el instanceof Element ? el.closest('[data-lv]') : null;
       if (bar instanceof HTMLElement && ev instanceof PointerEvent && ev.isPrimary && ev.button === 0) {
-        clearTimeout(this._dt);
-        this._drag = true;
-        this._dragBar(bar, ev);
+        clearTimeout(this.dragTimer);
+        this.dragging = true;
+        this.dragBar(bar, ev);
         return;
       }
     });
   }
 
   /** A room picked here is also the one the Home Map's other tabs open on. */
-  _pick(index?: string) {
-    const row = this._rows[Number(index)];
+  private pick(index?: string) {
+    const row = this.rows[Number(index)];
     if (!row) return;
     this.showRoom(row.id, true);
     this.dispatchEvent(new CustomEvent('room-picked', { detail: row.id }));
   }
 
   private finishDrag(value: number | null) {
-    this._sigs = {}; // a cancelled gesture also changed the live DOM
-    clearTimeout(this._dt);
+    this.drawnParts = {}; // a cancelled gesture also changed the live DOM
+    clearTimeout(this.dragTimer);
     const release = () => {
-      this._drag = false;
+      this.dragging = false;
       this.refresh();
     };
     if (value == null) release();
     else {
       // Keep the preview until HA has had a chance to report the new value.
-      this._dt = setTimeout(release, 800);
+      this.dragTimer = setTimeout(release, 800);
     }
   }
 
@@ -182,7 +178,7 @@ export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
    * Brightness, warmth or colour: press or drag along its level bar (data-lv bri, ctk or colour); sets the light
    * when let go. Brightness under 2 % is off.
    */
-  _dragBar(bar: HTMLElement, ev: PointerEvent) {
+  private dragBar(bar: HTMLElement, ev: PointerEvent) {
     ev.preventDefault();
     const kind = bar.dataset.lv;
     const id = bar.dataset.e;
@@ -213,22 +209,22 @@ export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
     });
   }
 
-  _open(id?: string) {
+  private openSheet(id?: string) {
     if (!id) return;
-    this._sheet = id;
-    this._sigs['s-sheet'] = null;
+    this.sheet = id;
+    this.drawnParts['s-sheet'] = null;
     this.refresh();
   }
 
-  private get lightsOn() { return this._hass ? litLights(this._hass, this._rows, this.home.lit) : []; }
+  private get lightsOn() { return this.latest ? litLights(this.latest, this.rows, this.home.lit) : []; }
 
   private allOff() {
     // the rooms' groups, so they go dark together, and what is on beside them
     const groups = this.home.lit.flatMap((r) => [r.light, ...r.moreLights]);
-    const covered = new Set(lightMembers(this._hass, groups));
+    const covered = new Set(lightMembers(this.latest, groups));
     const alone = this.lightsOn.filter((id) => !covered.has(id));
     void this.report(this.call(...switchLights('turn_off', [...groups, ...alone])), 'All lights off');
-    this._sigs = {};
+    this.drawnParts = {};
     this.refresh();
   }
 
@@ -236,8 +232,8 @@ export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
   private async setAll(how: 'dim' | 'warm' | 'bright') {
     const set = (ids: string[], data: ServiceData) => this.call('light', 'turn_on', { entity_id: ids, ...data });
     const lit = this.lightsOn;
-    const dimmable = brightnessTargets(this._hass, lit);
-    const white = lit.filter((id) => hasColorTemp(this._hass, id));
+    const dimmable = brightnessTargets(this.latest, lit);
+    const white = lit.filter((id) => hasColorTemp(this.latest, id));
     if (how === 'warm') {
       if (white.length) await this.report(set(white, { color_temp_kelvin: 2700, transition: 2 }), 'Warm white');
     } else if (dimmable.length && how === 'dim') await this.report(set(dimmable, { brightness_pct: 30, transition: 2 }), 'Dimmed to 30%');
@@ -248,25 +244,25 @@ export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
   }
 
   override async onAction(d: DOMStringMap) {
-    const hass = this._hass;
+    const hass = this.latest;
     if (!hass) return;
     const on = (id: string) => stateOf(hass, id) === 'on';
     const power = (...what: Parameters<typeof switchLights>) => this.call(...switchLights(...what));
     switch (d.a) {
       case 'pick':
-        this._pick(d.i);
+        this.pick(d.i);
         break;
       case 'back':
-        this._cover(false);
+        this.cover(false);
         break;
       case 'switch': {
-        const { anyOn, ids } = roomLights(hass, this._rows[Number(d.i)]?.lamps);
+        const { anyOn, ids } = roomLights(hass, this.rows[Number(d.i)]?.lamps);
         if (ids.length) power(anyOn ? 'turn_off' : 'turn_on', ids);
         else this.toast('Offline');
         break;
       }
       case 'lamp': {
-        const lamp = this._rows[Number(d.i)]?.lamps[Number(d.n)];
+        const lamp = this.rows[Number(d.i)]?.lamps[Number(d.n)];
         if (!lamp) break;
         const state = lampState(hass, lamp);
         if (state.na) this.toast(`${lamp.name} is offline`);
@@ -280,7 +276,7 @@ export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
         break;
       case 'room': {
         // anything on: the whole room off; else its group on
-        const room = this._room?.room;
+        const room = this.open?.room;
         if (!room) break;
         const own = [room.light, ...room.moreLights];
         const anyOn = own.concat(members(hass, room)).some(on);
@@ -291,16 +287,16 @@ export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
         this.report(this.call('scene', 'turn_on', { entity_id: d.e }), `${d.n || 'Scene'} ✓`);
         break;
       case 'smore':
-        if (!this._row) break;
-        if (!this._allScenes.delete(this._row.id)) this._allScenes.add(this._row.id);
+        if (!this.row) break;
+        if (!this.allScenes.delete(this.row.id)) this.allScenes.add(this.row.id);
         this.refresh();
         break;
       case 'sheet':
-        this._open(d.e);
+        this.openSheet(d.e);
         break;
       case 'close':
-        this._sheet = null;
-        this._sigs['s-sheet'] = null;
+        this.sheet = null;
+        this.drawnParts['s-sheet'] = null;
         this.refresh();
         break;
       case 'info':
@@ -326,30 +322,30 @@ export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
 
   /** Redraws the parts whose data changed: the background, the list, the open room, the sheet. */
   refresh() {
-    const hass = this._hass;
+    const hass = this.latest;
     if (!hass) return;
-    if (!this._built) this._build();
+    if (!this.built) this.build();
     const root = this.shadowRoot;
     const phase = skyPhase(attrOf(hass, this.home.sun, 'elevation'));
-    if (phase !== this._phase) {
-      this._phase = phase;
+    if (phase !== this.phase) {
+      this.phase = phase;
       const background = root.querySelector<HTMLElement>('.bg');
       if (background) background.style.background = skyGradient(phase);
     }
-    if (this._drag) return;
-    const open = this._room;
-    const row = this._row;
+    if (this.dragging) return;
+    const open = this.open;
+    const row = this.row;
     if (!open || !row) return;
     const put = (id: string, html: string) => {
       const el = root.getElementById(id);
-      if (!el || this._sigs[id] === html) return;
-      this._sigs[id] = html;
+      if (!el || this.drawnParts[id] === html) return;
+      this.drawnParts[id] = html;
       el.innerHTML = html;
     };
-    put('s-list', listHtml(hass, this._rows, row.id));
+    put('s-list', listHtml(hass, this.rows, row.id));
     const { room, items } = open;
     const scenes = roomScenes(hass, room);
-    put('s-room', roomHtml(hass, room, { members: members(hass, room), items, scenes, allScenes: this._allScenes.has(row.id) }));
-    put('s-sheet', this._sheet ? sheetHtml(hass, this._sheet) : '');
+    put('s-room', roomHtml(hass, room, { members: members(hass, room), items, scenes, allScenes: this.allScenes.has(row.id) }));
+    put('s-sheet', this.sheet ? sheetHtml(hass, this.sheet) : '');
   }
 }

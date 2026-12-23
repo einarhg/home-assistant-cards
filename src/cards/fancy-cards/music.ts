@@ -17,7 +17,7 @@ class MusicCard extends FancyCard {
   constructor() {
     super();
     bindPlayer(this.shadowRoot, () => ({
-      hass: this._hass,
+      hass: this.hass,
       call: (domain, service, data) => this.call(domain, service, data),
       card: this,
       volumeDrag: (active) => {
@@ -42,7 +42,7 @@ class MusicCard extends FancyCard {
   }
 
   override start() {
-    this.timer = setInterval(() => tickPlayers(this.shadowRoot, this._hass), 1e3);
+    this.timer = setInterval(() => tickPlayers(this.shadowRoot, this.hass), 1e3);
   }
 
   override stop() {
@@ -50,14 +50,14 @@ class MusicCard extends FancyCard {
     this.library.close();
   }
 
-  override signature(hass: typeof this._hass) {
+  override signature(hass: typeof this.hass) {
     return playerSignature(hass, this.player);
   }
 
   override render(): string | void {
     const { player, config: { name } } = this;
     if (!player) return '<div>This home has no player in its settings</div>';
-    const html = playerHtml(this._hass, this.home, player, name ? { name } : {});
+    const html = playerHtml(this.hass, this.home, player, name ? { name } : {});
     this.shadowRoot.innerHTML = `<style>
           :host{display:block;--pl-bg:rgba(16,22,46,.72);
             font-family:var(--paper-font-body1_-_font-family,Roboto,-apple-system,sans-serif)}

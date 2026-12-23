@@ -524,7 +524,7 @@
 <button data-mu="spk" data-ent="media_player.demo_second_tv" class="pill sm">
 <ha-icon icon="mdi:television"></ha-icon>TV</button></div></div></div>
 <div class="lib">
-<lr-music-browser embedded=""></lr-music-browser></div></section>
+<home-music-library embedded=""></home-music-library></div></section>
 <div class="film-menu">
 <movie-night-card embedded="" fill=""></movie-night-card></div></div></div></div>
 <nav class="panels low" aria-label="Screens">
@@ -552,4 +552,4 @@
 
 ## Buttons
 [0] data-pl=info "Play That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html 199b2a04
+  tap 1: more-info media_player.demo_lounge_audio; html d5cd3ff0

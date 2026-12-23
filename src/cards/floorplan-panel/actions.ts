@@ -55,7 +55,7 @@ export function wireActions(card: HomeMap) {
       const layer = LAYERS.find((item) => item.id === id);
       if (!layer || layer.id === card.map.layer) return;
       card.map.layer = layer.id;
-      card.refresh();
+      card.redraw();
     },
     act(el) {
       switch (el.dataset.act) {
@@ -81,7 +81,7 @@ export function wireActions(card: HomeMap) {
     action(_el, run) {
       const action = card.home.actions.find((a) => a.run === run);
       if (action) runAction(card, action, card.confirm);
-      card.refresh();
+      card.redraw();
     },
     vac(el, value) {
       const robot = vacuum(el.dataset.robot);

@@ -1,5 +1,5 @@
 // The level bar: the one control for setting a light's brightness, warmth or colour, in every card (the
-// Home Map's Lights rows and room sheets, the Living Room light, the Lights panel). A glass row filled from
+// Home Map's Lights rows and room sheets, the room panel's light, the Lights panel). A glass row filled from
 // the left up to the level, in the light's colour, with a bright edge at the level; press or drag along it
 // to set the level. Warmth and colour bars (.grad) show their whole scale in the row, with a white mark
 // at the level.

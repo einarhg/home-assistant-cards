@@ -519,7 +519,7 @@
 [2] data-tab=climate "Climate"
   tap 1: html ea85e03e
 [3] data-tab=media "Media"
-  tap 1: html 79f561cb
+  tap 1: html dbf113b3
 [4] data-tab=chores "Chores"
   tap 1: html bda95109
 [5] data-alert= ""

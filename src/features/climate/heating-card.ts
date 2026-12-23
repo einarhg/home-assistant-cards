@@ -113,7 +113,7 @@ export class Heating extends BaseCard<object, Hass> {
     }, { include_start_time_state: true });
   }
   override update(h: Hass | undefined) {
-    const initial = this._sig == null && !this.history;
+    const initial = this.drawnAs == null && !this.history;
     super.update(h);
     if (initial) this.load();
   }
@@ -208,7 +208,7 @@ export class Heating extends BaseCard<object, Hass> {
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) slider.addEventListener(type, () => {
       this.sliding = false;
       // Catch up with updates that came meanwhile, once the browser is done with the slider.
-      setTimeout(() => { if (this._sig === null && this.isConnected) this.redraw(); });
+      setTimeout(() => { if (this.drawnAs === null && this.isConnected) this.redraw(); });
     });
   }
 

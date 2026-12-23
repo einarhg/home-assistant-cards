@@ -1,19 +1,5 @@
-// floorplan-panel-card: the Home Map. This file holds the card itself: its life (config, hass, timers),
-// when to redraw, fitting the plan to the screen, and placing popups.
-// actions.ts routes taps. The parts share one PlanModel per update.
-//
-//   map-part.ts      the floor plan: building it, lights, rooms, badges, TV, speaker
-//   glow-part.ts     light on the floor from lamps, sun and moon
-//   robot-part.ts    the robot vacuum's dot and track
-//   header-part.ts   the top bar: clock, summary, warnings
-//   tabs-part.ts     the top bar's tabs
-//   side-part.ts     the side panel on Home (music, weather, vacuum, three buttons)
-//   clean-part.ts    Chores: picking rooms for the vacuum, and its side panel
-//   screens-part.ts  the other tabs' screens: Lights and Climate
-//   media-part.ts    the Media tab: the player with the music library, and Movie night
-//   sheet-part.ts    the room sheet and its buttons
-//   music-part.ts    the player taps and the music popup
-//   popup-part.ts    washer, Climate, Movie night and vacuum popups
+// The Home Map itself: its life (options, hass, timers), when to redraw, fitting the plan to the screen, and placing
+// popups. Its parts share one PlanModel per update. index.ts lists them.
 
 import { attrOf } from '../../core/ha.ts';
 import { switchLights } from '../../devices/light/lights.ts';
@@ -65,14 +51,15 @@ function layoutFor(width: number) {
 export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   vacuumControl = new VacuumControl(this);
   /** The first tap on a button that needs two. */
-  confirm = new ConfirmTap(() => this.refresh());
+  confirm = new ConfirmTap(() => this.redraw());
 
-  _built: boolean;
-  _wired: boolean | undefined;
+  private built = false;
+  private wired = false;
   floor!: Floor;
   /** The room whose sheet is open. */
   room: MapRoom | undefined;
-  portrait: boolean | null;
+  /** The plan is turned a quarter. */
+  portrait: boolean | null = null;
   private currentModel: PlanModel | undefined;
   get model() {
     if (!this.currentModel) throw new Error('Map model is not ready');
@@ -94,14 +81,12 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   sheet: SheetPart;
   music: MusicPart;
   popup: PopupPart;
-  _resizer: ResizeObserver | undefined;
-  _clockTimer: ReturnType<typeof setInterval> | undefined;
+  private resizer: ResizeObserver | undefined;
+  private clockTimer: ReturnType<typeof setInterval> | undefined;
 
   constructor() {
     super();
-    this._built = false;
-    this.portrait = null; // portrait: the plan is turned a quarter
-    this.map = new MapPart(this.shadowRoot, () => this.refresh());
+    this.map = new MapPart(this.shadowRoot, () => this.redraw());
     this.feed = new ForecastFeed(['hourly', 'daily'], () => {
       this.header.draw();
       this.side.draw();
@@ -121,7 +106,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   protected override get defaults() { return {}; }
 
   override reset() {
-    this._built = false;
+    this.built = false;
     this.resetData();
     if (this.music.isOpen) this.music.open(false);
     this.music.pending = null;
@@ -145,8 +130,8 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.robots.forEach((robot) => robot.reset());
     this.pickFloor(id);
     this.room = undefined;
-    this._built = false;
-    this.refresh();
+    this.built = false;
+    this.redraw();
   }
 
   /** The room a robot is in, from its place on the plan. */
@@ -168,15 +153,15 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     return { columns: 'full', rows: 12 };
   }
 
-  private onResize = () => this._fitPlan();
+  private onResize = () => this.fitPlan();
 
   override start() {
     window.addEventListener('resize', this.onResize);
-    if (!this._resizer) this._resizer = new ResizeObserver(() => this._fitPlan());
-    this._resizer.observe(this);
+    if (!this.resizer) this.resizer = new ResizeObserver(() => this.fitPlan());
+    this.resizer.observe(this);
     this.tabs.connect();
-    if (this.hass) this.refresh();
-    this._clockTimer = setInterval(() => {
+    if (this.hass) this.redraw();
+    this.clockTimer = setInterval(() => {
       this.header.drawClock();
       if (this.hass) this.update(this.hass);
     }, 1e4);
@@ -185,8 +170,8 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   override stop(leaving: boolean) {
     window.removeEventListener('resize', this.onResize);
     this.tabs.disconnect();
-    if (this._resizer) this._resizer.disconnect();
-    clearInterval(this._clockTimer);
+    if (this.resizer) this.resizer.disconnect();
+    clearInterval(this.clockTimer);
     if (leaving) this.sheet.targets.flush();
     else this.sheet.targets.cancel();
     this.confirm.clear();
@@ -217,14 +202,9 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     const health = this.shadowRoot.querySelector('home-health-card');
     if (health) health.hass = hass;
     this.music.library.update();
-    if (!this._built || !this.shadowRoot.getElementById('stage')) this._build();
+    if (!this.built || !this.shadowRoot.getElementById('stage')) this.build();
     if (this.isConnected) this.feed.connect(hass, this.home.weather);
     return true;
-  }
-
-  /** Draws everything again now (after a tap that changes what shows before HA reports back). */
-  refresh() {
-    this.redraw();
   }
 
   /** Opens a room's sheet, on its floor; nothing closes it. */
@@ -233,7 +213,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     if (floor) this.showFloor(floor.id);
     this.room = this.floor.rooms.find((room) => room.id === id);
     this.picked = id;
-    this.refresh();
+    this.redraw();
   }
 
   /** Home and Chores are one map: only the side panel and what a tap on a room does change. The others replace it. */
@@ -245,16 +225,16 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.classList.toggle('away', !this.tabs.onMap);
     this.screens.open();
     if (!this.hass) return;
-    this.refresh();
-    this._fitPlan();
+    this.redraw();
+    this.fitPlan();
   }
 
   override signature() {
     return this.model.signature(this.music.speakers()) + this.clean.signature();
   }
 
-  _build() {
-    this._built = true;
+  private build() {
+    this.built = true;
     this.shadowRoot.innerHTML = `<style>${CSS}</style>${pageHtml(this.home, this.floor)}`;
     const menu = this.shadowRoot.getElementById('layers');
     const toggle = this.shadowRoot.querySelector('.layer-toggle');
@@ -268,16 +248,16 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
       menu.style.maxHeight = `${Math.max(box.top, innerHeight - box.bottom) - 14}px`;
     });
     // These delegated listeners belong to the shadow root, which survives reconfiguration.
-    if (!this._wired) {
-      this._wired = true;
+    if (!this.wired) {
+      this.wired = true;
       wireActions(this);
     }
     this.classList.add('v2'); // the CSS lays the page out under .v2
-    this._fitPlan(true);
+    this.fitPlan(true);
   }
 
   /** Sizes the plan to the stage; rebuilds it when the screen turns between landscape and portrait. */
-  _fitPlan(force?: boolean) {
+  private fitPlan(force = false) {
     const sr = this.shadowRoot;
     const stage = sr.getElementById('stage');
     const plan = sr.getElementById('plan');
@@ -312,9 +292,8 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
       this.portrait = port;
       this.glow.reset();
       this.map.build(new PlanModel(this.hass, this.home, this.floor, port, this.room));
-      this._sig = null;
-      if (this._hass) this.hass = this._hass;
-      requestAnimationFrame(() => this._fitPlan());
+      if (this.hass) this.redraw();
+      requestAnimationFrame(() => this.fitPlan());
     }
   }
 
@@ -323,9 +302,9 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     const sr = this.shadowRoot;
     if (!sr.getElementById('over')) return;
     const background = sr.getElementById('bg');
-    if (background) background.style.background = skyGradient(skyPhase(attrOf(this._hass, this.home.sun, 'elevation')));
+    if (background) background.style.background = skyGradient(skyPhase(attrOf(this.hass, this.home.sun, 'elevation')));
     this.header.drawClock();
-    sr.host.classList.toggle('alarmon', warnings(this._hass, this.home).some(({ level }) => level === 3));
+    sr.host.classList.toggle('alarmon', warnings(this.hass, this.home).some(({ level }) => level === 3));
     this.glow.setLamps(this.map.draw(this.model));
     this.robots.forEach((robot) => robot.move());
     this.floor.rooms.forEach(({ outline }, ri) => {

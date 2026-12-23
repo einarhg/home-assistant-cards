@@ -348,7 +348,7 @@ async function clickTest(
       if (after.getAttribute('class') !== before.cls) out.push(`button class "${after.getAttribute('class')}"`);
     }
     if (root.querySelector('.zoom')) out.push('map enlarged');
-    const lib = document.querySelectorAll('lr-music-browser');
+    const lib = document.querySelectorAll('home-music-library');
     if (lib[0]) out.push(`music library open (${lib.length}) for ${'entity' in lib[0] ? lib[0].entity : undefined}`);
     const shows = fingerprint(root);
     if (opt.dom) out.push(`html ${shows}`);

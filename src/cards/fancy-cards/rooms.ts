@@ -11,7 +11,7 @@ class RoomsCard extends FancyCard {
     return { columns: 24, rows: 5, min_rows: 3 };
   }
 
-  override signature(hass: typeof this._hass) {
+  override signature(hass: typeof this.hass) {
     return this.sigOf(hass, this.home.lit.flatMap((room) => tileEntities(hass, room)));
   }
 
@@ -20,7 +20,7 @@ class RoomsCard extends FancyCard {
   }
 
   override render() {
-    const tiles = this.home.lit.map((room) => roomTile(this._hass, room, `data-act="toggle" data-ent="${esc(room.light)}"`, 'currentColor')).join('');
+    const tiles = this.home.lit.map((room) => roomTile(this.hass, room, `data-act="toggle" data-ent="${esc(room.light)}"`, 'currentColor')).join('');
     this.shadowRoot.innerHTML = `<style>${fancyCss}
         .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
         .rt{position:relative;overflow:hidden;cursor:pointer;text-align:center;padding:12px 8px 12px;border-radius:22px;

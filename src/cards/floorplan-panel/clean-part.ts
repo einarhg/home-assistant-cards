@@ -90,7 +90,7 @@ export class CleanPart {
     if (id == null) return card.toast(`The vacuum doesn’t clean the ${nameOf(room).toLowerCase()}`);
     if (this.busy || this.preparing) return card.toast('Already cleaning. Send it home to pick again');
     if (!this.picked.delete(id)) this.picked.add(id);
-    card.refresh();
+    card.redraw();
   }
 
   action(el: HTMLElement | SVGElement, value: string) {
@@ -101,15 +101,15 @@ export class CleanPart {
       case 'robot':
         this.chosen = id;
         this.picked.clear();
-        return card.refresh();
+        return card.redraw();
       case 'clear':
         this.picked.clear();
-        return card.refresh();
+        return card.redraw();
       case 'mode':
         if (!id || option == null) return;
         this.pending.set(id, option);
         void this.pending.track(card, id, card.vacuumControl.run(vacuum, { do: 'choose', id, value: option }));
-        return card.refresh();
+        return card.redraw();
       case 'settings':
       case 'dock':
       case 'parts':

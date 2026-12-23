@@ -31,7 +31,7 @@ class ClimateCard extends FancyCard {
     return !this.dragging;
   }
 
-  override signature(hass: typeof this._hass) {
+  override signature(hass: typeof this.hass) {
     return this.sigOf(hass, this.rooms.map((r) => r.climate));
   }
 
@@ -41,7 +41,7 @@ class ClimateCard extends FancyCard {
   }
 
   override render() {
-    const cells = this.rooms.map((room) => dial(readThermostat(this._hass, room.climate, this.home, this.targets.get(room.climate!)), room)).join('');
+    const cells = this.rooms.map((room) => dial(readThermostat(this.hass, room.climate, this.home, this.targets.get(room.climate!)), room)).join('');
     this.shadowRoot.innerHTML = `<style>${fancyCss}
         .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
         .cell{position:relative;text-align:center;padding:10px 6px 12px;border-radius:22px;

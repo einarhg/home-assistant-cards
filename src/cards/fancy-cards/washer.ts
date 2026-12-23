@@ -29,7 +29,7 @@ class WasherCard extends FancyCard {
     return { columns: 12, rows: 8, min_rows: 6 };
   }
 
-  override signature(hass: typeof this._hass) {
+  override signature(hass: typeof this.hass) {
     const { appliance } = this;
     if (!appliance) return '';
     const left = readAppliance(hass, appliance).secondsLeft;
@@ -43,13 +43,13 @@ class WasherCard extends FancyCard {
     const command = d.act as Button;
     if (command !== 'stop') this.confirm.clear();
     else if (!this.confirm.tap('stop')) return this.redraw();
-    const call = moduleOf(appliance).call(this._hass, appliance, { do: command });
+    const call = moduleOf(appliance).call(this.hass, appliance, { do: command });
     if (call) void this.call(...call);
     this.redraw();
   }
 
   override render(): string | void {
-    const { appliance, _hass: hass } = this;
+    const { appliance, hass } = this;
     if (!appliance) return '<div>This home has no appliance in its settings</div>';
     const module = moduleOf(appliance);
     const w = readAppliance(hass, appliance);

@@ -50,7 +50,7 @@ export const overviewPanel: Behavior[] = [
     name: 'Escape closes the music library, also from its search box', scenario: 'now',
     async check(page) {
       await page.locator('[data-pl=lib]').first().click({ timeout: 2000 });
-      const library = page.locator('lr-music-browser');
+      const library = page.locator('home-music-library');
       await library.locator('[data-t=search]').click({ timeout: 2000 });
       await library.locator('#q').fill('jazz');
       await page.keyboard.press('Escape');

@@ -24,7 +24,7 @@ class VacuumCard extends FancyCard {
     return 3;
   }
 
-  override signature(hass: typeof this._hass) {
+  override signature(hass: typeof this.hass) {
     const { vacuum } = this;
     return vacuum ? this.sigOf(hass, moduleOf(vacuum).watches(vacuum)) + '|' + this.control.busy(vacuum) : '';
   }
@@ -38,7 +38,7 @@ class VacuumCard extends FancyCard {
   }
 
   override render(): string | void {
-    const { vacuum, _hass: hass } = this;
+    const { vacuum, hass } = this;
     if (!vacuum) return '<div>This home has no robot vacuum in its settings</div>';
     const v = readVacuum(hass, vacuum);
     const name = this.config.name ?? vacuum.name;

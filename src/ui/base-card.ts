@@ -70,15 +70,16 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
     if (!home) throw new Error('The home is not ready');
     return home;
   }
-  _hass: H | undefined;
-  _sig: string | symbol | null;
-  _toastTimer: ReturnType<typeof setTimeout> | undefined;
+  /** The newest states. Lights adds its own groups to them. */
+  protected latest: H | undefined;
+  /** The signature when the card was last drawn. */
+  protected drawnAs: string | symbol | null = null;
+  private toastTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     super();
     this.attachShadow({ mode: 'open' });
     bindPressFeedback(this.shadowRoot);
-    this._sig = null;
     const selector = '[data-' + (this.constructor as typeof SectionCard).actionKey + ']';
     this.shadowRoot.addEventListener('click', (ev) => {
       const el = ev.target instanceof Element ? ev.target.closest(selector) : null;
@@ -121,7 +122,7 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
     if (!this.given) return;
     this.setRunning(false);
     this.resolved = undefined;
-    this._sig = null;
+    this.drawnAs = null;
     if (!homeStore.home && !(this.constructor as typeof SectionCard).worksWithoutHome) {
       this.shadowRoot.innerHTML = troubleHtml(homeStore.trouble);
       return;
@@ -129,11 +130,11 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
     this.resolved = { ...this.defaults, ...this.given };
     this.reset();
     if (this.leave) this.setRunning(true);
-    if (this._hass) this.update(this._hass);
+    if (this.latest) this.update(this.latest);
   }
 
   set hass(hass: H | undefined) {
-    this._hass = hass;
+    this.latest = hass;
     homeStore.connect(hass);
     if (this.resolved) this.update(hass);
   }
@@ -141,7 +142,7 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
   abstract update(hass: H | undefined): void;
 
   get hass() {
-    return this._hass;
+    return this.latest;
   }
 
   /** Forgets everything of the settings before. The new ones are there already. */
@@ -159,13 +160,13 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
 
   /** Draws the card again now, even if nothing in HA changed (after a click changed the card's own state). */
   redraw() {
-    this._sig = null;
-    this.hass = this._hass;
+    this.drawnAs = null;
+    this.hass = this.latest;
   }
 
   /** Calls an HA service (see callService: HA shows a failure itself). */
   call(domain: string, service: string, data?: ServiceData) {
-    const request = callService(this._hass, domain, service, data);
+    const request = callService(this.latest, domain, service, data);
     const pending = setTimeout(() => {
       if (this.isConnected) this.toast('Waiting for Home Assistant…');
     }, 600);
@@ -187,8 +188,8 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
     if (!el) return;
     el.textContent = text;
     el.classList.add('on');
-    clearTimeout(this._toastTimer);
-    this._toastTimer = setTimeout(() => el.classList.remove('on'), 2200);
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => el.classList.remove('on'), 2200);
   }
 
   afterRender() {}
@@ -217,7 +218,7 @@ export abstract class BaseCard<C extends object, H extends CardHass = CardHass> 
 
   update(hass: H | undefined) {
     if (!this.shouldUpdate(hass)) {
-      this._sig = null;
+      this.drawnAs = null;
       return;
     }
     let sig;
@@ -226,19 +227,19 @@ export abstract class BaseCard<C extends object, H extends CardHass = CardHass> 
     } catch {
       sig = Symbol(); // incomplete entity data, try a full render
     }
-    if (sig !== this._sig) {
-      this._sig = sig;
+    if (sig !== this.drawnAs) {
+      this.drawnAs = sig;
       try {
-        this._draw();
+        this.drawAll();
       } catch (e) {
-        this._sig = null;
+        this.drawnAs = null;
         this.shadowRoot.innerHTML = `<div style="padding:16px;color:#f66">Card error: ${esc(e instanceof Error ? e.message : undefined)}</div>`;
         console.error(e);
       }
     } else this.quietUpdate();
   }
 
-  _draw() {
+  private drawAll() {
     const toast = this.shadowRoot.querySelector('.toast.on');
     // Full pages can return a body, self-contained views render into the root directly.
     const body = this.render();

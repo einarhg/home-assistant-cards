@@ -74,10 +74,10 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
     this.shadowRoot.addEventListener('click', event => {
       const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-film]') : null;
       const id = this.home.films?.player;
-      if (button?.dataset.film && id) void controlFilm(this, id, button.dataset.film, () => tickPlayers(this.shadowRoot, this._hass));
+      if (button?.dataset.film && id) void controlFilm(this, id, button.dataset.film, () => tickPlayers(this.shadowRoot, this.hass));
     });
     bindPlayer(this.shadowRoot, () => ({
-      hass: this._hass,
+      hass: this.hass,
       call: (domain: string, service: string, data: ServiceData) => this.call(domain, service, data),
       card: this,
       volumeDrag: (active: boolean) => {
@@ -251,11 +251,11 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
   /** Every second: the clock, the music position; the humidity history every 15 min. */
   private tick() {
     const minute = Math.floor(Date.now() / 60000);
-    if (this._hass && this.page !== 'music' && this.minute !== minute) {
+    if (this.hass && this.page !== 'music' && this.minute !== minute) {
       this.minute = minute;
-      this.update(this._hass);
+      this.update(this.hass);
     }
-    if (!this._hass) return;
+    if (!this.hass) return;
     const sr = this.shadowRoot;
     const now = clock(this.home);
     sr.querySelectorAll('.clk').forEach((el) => {
@@ -264,13 +264,13 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
     sr.querySelectorAll('.dt').forEach((el) => {
       if (el.textContent !== now.date) el.textContent = now.date;
     });
-    if (this.page === 'music') tickPlayers(sr, this._hass);
+    if (this.page === 'music') tickPlayers(sr, this.hass);
     else if (this.page === 'home' && Date.now() - this.humidityAt > 9e5) this.loadHumidity();
   }
 
   private loadHumidity() {
     this.humidityAt = Date.now();
-    const { _hass: hass, room: { humidity: id } } = this;
+    const { hass, room: { humidity: id } } = this;
     if (!hass?.callWS || !id) return;
     void this.history.load(hass, [id], 864e5, (history) => {
       if (history.err) return;
@@ -290,10 +290,10 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
         const setup = filmSetup(home);
         const showFilm = !!model.film && this.source !== 'music';
         return musicHtml(model, showFilm && model.film
-          ? filmHtml(this._hass, setup, model.film, { page: true })
-          : playerHtml(this._hass, home, mainPlayer(home)?.entity, { page: true, power: true }), filmModule(setup), showFilm);
+          ? filmHtml(this.hass, setup, model.film, { page: true })
+          : playerHtml(this.hass, home, mainPlayer(home)?.entity, { page: true, power: true }), filmModule(setup), showFilm);
       }
-      default: return homeHtml(model, model.player ? playerHtml(this._hass, this.home, model.player, { strip: 'data-act="nav" data-path="music"' }) : '');
+      default: return homeHtml(model, model.player ? playerHtml(this.hass, this.home, model.player, { strip: 'data-act="nav" data-path="music"' }) : '');
     }
   }
 
@@ -304,7 +304,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
   }
 
   override quietUpdate() {
-    if (this.movieCard) this.movieCard.hass = this._hass;
+    if (this.movieCard) this.movieCard.hass = this.hass;
   }
 
   /** Puts the shared films menu on its page. */
@@ -315,7 +315,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
       this.movieCard.setAttribute('wide', '');
       this.movieCard.setConfig({});
     }
-    this.movieCard.hass = this._hass;
+    this.movieCard.hass = this.hass;
     this.shadowRoot.querySelector('.movie')?.append(this.movieCard);
   }
 }

@@ -1,4 +1,4 @@
-// The Living Room panel's CSS: the shared house style, then each page. Made for a small landscape wall panel (about
+// The room panel's CSS: the shared house style, then each page. Made for a small landscape wall panel (about
 // 667 × 375): nothing scrolls, what you tap is 12.8 units (48 px there), text is 3.2 units (12 px) or more. Sizes are
 // in units of --u, which follows the card's own size, so it all scales with the screen. Portrait (a phone) stacks the
 // same parts.

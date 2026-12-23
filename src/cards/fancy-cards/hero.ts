@@ -34,7 +34,7 @@ class HeroCard extends FancyCard {
     return { columns: 'full', rows: 5, min_rows: 4 };
   }
 
-  override signature(hass: typeof this._hass) {
+  override signature(hass: typeof this.hass) {
     const { home } = this;
     const elevation = attrOf(hass, home.sun, 'elevation');
     return JSON.stringify([
@@ -44,7 +44,7 @@ class HeroCard extends FancyCard {
   }
 
   override render() {
-    const { _hass: hass, home } = this;
+    const { hass, home } = this;
     const { elevation, azimuth } = stateObj(hass, home.sun)?.attributes ?? {};
     const sun = { elevation: parseFloat(String(elevation ?? -30)), azimuth: parseFloat(String(azimuth ?? 180)) };
     const weather = stateOf(hass, home.weather) || '';
@@ -95,7 +95,7 @@ class HeroCard extends FancyCard {
   }
 
   private chips() {
-    return homeFacts(this._hass, this.home).map(({ icon, text, tone, hint, tap }) => {
+    return homeFacts(this.hass, this.home).map(({ icon, text, tone, hint, tap }) => {
       const act = tap && ` data-act="${tap.do}" data-id="${esc(tap.do === 'emptied' ? tap.appliance.id : tap.entity)}"`;
       return `<div class="chip ${tone}"${act ?? ''}>${haIcon(icon)}<span>${esc(text)}${hint ? ' · ' + hint : ''}</span></div>`;
     }).join('');

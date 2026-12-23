@@ -22,7 +22,7 @@ export const NAVY = '#060b1c';
 /** The accent: playing, running, picked, the main button. Text on it is SKY_INK. */
 export const SKY = '#7dd3fc';
 export const SKY_INK = '#062033';
-/** A light (not accented) solid button, e.g. Goodnight; text on it is INK. */
+/** A light (not accented) solid button; text on it is INK. */
 export const PAPER = '#e9eef8';
 export const INK = '#10162a';
 /** Background of popups and sheets over the page. */
@@ -86,7 +86,7 @@ export const backgroundCss = `
 export const noBlurCss = '@supports (-moz-appearance:none){*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}';
 
 /**
- * Full-screen card that fills the view and does not scroll (Home Map, Living Room panel): host box with --u:1vmin, resets,
+ * Full-screen card that fills the view and does not scroll (Home Map, room panel): host box with --u:1vmin, resets,
  * background layers.
  */
 export const screenCss = (controls = 'button') => `
