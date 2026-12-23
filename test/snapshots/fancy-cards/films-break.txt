@@ -114,8 +114,9 @@ fieldset{--u:clamp(7px,1.8cqw,8px);--lvb-h:46px;display:grid;gap:6px;border:0;pa
 article>nav{margin-top:18px}
 :host([embedded]) article>header{padding-right:var(--close,0)}
 :host([embedded]) footer{margin-top:12px}
-:host([fill]),:host([fill]) :is(main,article){height:100%}
-:host([fill]) article{display:flex;flex-direction:column;justify-content:space-between}
+:host([buttons-first]) article{display:flex;flex-direction:column}
+:host([buttons-first]) :is(.scene,.bars,.film){order:1}
+:host([buttons-first]) .edit{order:2}
 .scene{margin-top:22px}
 svg{width:100%;display:block;border-radius:16px}
 footer{justify-content:center;text-align:center;margin-top:18px;line-height:1.45}

@@ -1,0 +1,39 @@
+// The lights for a film: the preset for the film itself, the one for a break, and the way back to how they were. A script of
+// the home sets them. Whether something is saved to go back to, and which preset is on, are states in Home Assistant.
+
+import { stateObj, stateOf } from '../../core/ha.ts';
+import type { HassStates } from '../../core/ha.ts';
+import type { Call } from '../../devices/facts.ts';
+import type { Films } from '../../home/home.ts';
+import { haIcon } from '../../ui/icon.ts';
+
+export const PRESETS = { film: ['Film', 'play'], intermission: ['Intermission', 'pause'], restore: ['Restore', 'restore'] } as const;
+export type Preset = keyof typeof PRESETS;
+export const isPreset = (name: string | undefined): name is Preset => !!name && Object.keys(PRESETS).includes(name);
+
+/** How the lights are, for the menu and for the film's own controls. */
+export function filmLights(hass: HassStates | undefined, films: Films) {
+  const saved = !!stateObj(hass, films.saved);
+  // The helper says "Film" or "Intermission", and something after a dot while the lights follow the player.
+  const [on = '', follows] = saved ? stateOf(hass, films.mode).split(' · ') : [];
+  return {
+    saved, on: on.toLowerCase(), following: !!follows,
+    /** The script is setting them. */
+    busy: stateOf(hass, films.script) !== 'off',
+    ready: films.lamps.every(({ lights }) => lights.every((id) => ['on', 'off'].includes(stateOf(hass, id)))),
+  };
+}
+
+/** Whether a preset can be used now. */
+export const canSet = ({ saved, busy, ready }: ReturnType<typeof filmLights>, preset: Preset) => !busy && ready && (preset !== 'restore' || saved);
+
+export const presetCall = ({ script }: Films, preset: Preset | 'follow' | 'manual'): Call => ['script', script.slice('script.'.length), { preset }];
+
+/** The buttons. `attrs`: how the card knows a tap on one. `waiting`: one was just used. */
+export function presetsHtml(lights: ReturnType<typeof filmLights>, attrs: (preset: Preset) => string, waiting = false) {
+  return (Object.keys(PRESETS) as Preset[]).map((preset) => {
+    const [name, icon] = PRESETS[preset];
+    const look = (preset === 'restore' ? '' : ` aria-pressed="${preset === lights.on}"`) + (waiting || !canSet(lights, preset) ? ' disabled' : '');
+    return `<button ${attrs(preset)}${look}>${haIcon(`mdi:${icon}`)}${name}</button>`;
+  }).join('');
+}

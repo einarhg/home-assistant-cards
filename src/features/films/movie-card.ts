@@ -1,9 +1,10 @@
 import { BaseCard } from '../../ui/base-card.ts';
-import { attrOf, fields, isMissing, stateObj, stateOf } from '../../core/ha.ts';
+import { attrOf, fields, isMissing, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
 import { filmModule, filmOn, filmSetup } from '../../devices/player/film.ts';
 import type { Films } from '../../home/home.ts';
+import { canSet, filmLights, isPreset, presetCall, PRESETS, presetsHtml } from './lights.ts';
 import { controlFilm, filmCss, filmHtml, tickFilm } from './player.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { dragLevel, levelBarHtml, levelBarRowCss } from '../../ui/level-bar.ts';
@@ -11,14 +12,14 @@ import { esc } from '../../core/text.ts';
 import { panelCss } from '../../ui/panel.ts';
 import { onlyFor } from '../../ui/styles.ts';
 
-const presets = { film: ['Film', 'play'], intermission: ['Intermission', 'pause'], restore: ['Restore', 'restore'] };
 const percent = (v: number) => v ? v + '%' : 'Off';
+/** The presets with levels of their own. */
 type Preset = 'film' | 'intermission';
 type Group = Films['lamps'][number];
 type Levels = Record<Preset, Record<string, number>>;
 
 /**
- * The `fill` attribute (with `embedded`): as high as its parent, the parts spread out.
+ * The `buttons-first` attribute (with `embedded`): the presets come before the picture, where little of it shows at first.
  *
  * The `wide` attribute (with `embedded`): on a small landscape touch panel the menu fills the screen without
  * scrolling, the picture on the left, the buttons on the right. The parent gives it its height and its
@@ -121,13 +122,10 @@ export class Movie extends BaseCard<object> {
     if (stateOf(this.hass, this.playerId) === 'playing') this.timer = setInterval(() => this.tick(), 1000);
   }
   tick() { tickFilm(this.shadowRoot, this.hass, this.playerId); }
-  /** The helper says "Film" or "Break", and something after a dot while the lights follow the player. */
-  get following() { return this.saved && stateOf(this.hass, this.films.mode).includes(' · '); }
-  get ready() {
-    return this.films.lamps.every(({ lights }) => lights.every((id) => ['on','off'].includes(stateOf(this.hass, id))));
+  private get lights() {
+    const lights = filmLights(this.hass, this.films);
+    return { ...lights, busy: this.pending || lights.busy };
   }
-  get saved() { return !!stateObj(this.hass, this.films.saved); }
-  get busy() { return this.pending || stateOf(this.hass, this.films.script) !== 'off'; }
   override async onAction({ a }: DOMStringMap) {
     const settings = this.films.levels;
     if (this.pending) return;
@@ -136,8 +134,9 @@ export class Movie extends BaseCard<object> {
       await controlFilm(this, id, a, () => this.tick());
       return;
     }
-    if (a === 'toggle' && this.saved && !this.busy) {
-      await this.call('script', this.films.script.slice(7), {preset:this.following ? 'manual' : 'follow'});
+    const { lights } = this;
+    if (a === 'toggle' && lights.saved && !lights.busy) {
+      await this.call(...presetCall(this.films, lights.following ? 'manual' : 'follow'));
       return;
     }
     if (a === 'edit' && settings) {
@@ -170,11 +169,11 @@ export class Movie extends BaseCard<object> {
       this.redraw();
       return;
     }
-    if (this.busy || !this.ready || !a || !Object.keys(presets).includes(a) || (a === 'restore' && !this.saved)) return;
+    if (!isPreset(a) || !canSet(lights, a)) return;
     this.pending = true;
     this.redraw();
     try {
-      await this.call('script', this.films.script.slice('script.'.length), { preset: a });
+      await this.call(...presetCall(this.films, a));
     } finally {
       this.pending = false;
       this.redraw();
@@ -207,7 +206,7 @@ export class Movie extends BaseCard<object> {
 
   /** The two presets, a bar for each group of lamps. */
   private editor(groups: readonly Group[], values: Record<string, number>) {
-    const tabs = (['film', 'intermission'] as const).map((key) => `<button data-a="${key}" aria-pressed="${this.tab === key}">${presets[key][0]}</button>`);
+    const tabs = (['film', 'intermission'] as const).map((key) => `<button data-a="${key}" aria-pressed="${this.tab === key}">${PRESETS[key][0]}</button>`);
     const bars = groups.map(({ id, name, icon = 'mdi:lightbulb' }) => levelBarHtml({
       name, icon, level: values[id]!, on: values[id]! > 0, value: percent(values[id]!),
       attrs: `data-group="${id}" tabindex="0" aria-valuemin="0" aria-valuemax="100"`,
@@ -223,9 +222,10 @@ export class Movie extends BaseCard<object> {
   /** What stands in the way, or what is going on. */
   private status(films: Films) {
     if (!['on', 'off'].includes(stateOf(this.hass, films.script))) return 'Lighting script unavailable';
-    if (this.busy) return 'Changing lights…';
-    if (!this.ready) return 'A light is unavailable';
-    return this.saved ? 'Restore brings the lights back' : this.home.rooms.find(({ id }) => id === films.room)?.name ?? '';
+    const { busy, ready, saved } = this.lights;
+    if (busy) return 'Changing lights…';
+    if (!ready) return 'A light is unavailable';
+    return saved ? 'Restore brings the lights back' : this.home.rooms.find(({ id }) => id === films.room)?.name ?? '';
   }
 
   /** The home's drawing of the room, its lamps glowing as they do, or a bar for each group. */
@@ -242,30 +242,19 @@ export class Movie extends BaseCard<object> {
     return `<div class="scene" style="${vars.join(';')}">${artwork}</div>`;
   }
 
-  /** The preset the lights are at now, if one is. */
-  private get preset() {
-    return this.saved ? stateOf(this.hass, this.films.mode).split(' · ')[0]!.toLowerCase() : '';
-  }
-
   /** The film or the room, and what to do with the lights. They can follow the player once a preset is on. */
   private menu(films: Films) {
-    const { setup, saved, busy, preset } = this;
+    const { setup, lights } = this;
     const levels = films.lamps.map((group) => this.level(group));
-    const follow = saved && films.mode ? [
-      `<button class="follow" data-a="toggle" role="switch" aria-checked="${this.following}" ${busy ? 'disabled' : ''}>`,
-      `Follow ${esc(filmModule(setup).name)} ${haIcon(`mdi:toggle-switch${this.following ? '' : '-off-outline'}`)}</button>`,
+    const follow = lights.saved && films.mode ? [
+      `<button class="follow" data-a="toggle" role="switch" aria-checked="${lights.following}" ${lights.busy ? 'disabled' : ''}>`,
+      `Follow ${esc(filmModule(setup).name)} ${haIcon(`mdi:toggle-switch${lights.following ? '' : '-off-outline'}`)}</button>`,
     ].join('') : '';
-    const buttons = Object.entries(presets).map(([key, [title, icon]]) => {
-      const restores = key === 'restore';
-      const dead = busy || !this.ready || (restores && !saved);
-      const look = (restores ? '' : ` aria-pressed="${key === preset}"`) + (dead ? ' disabled' : '');
-      return `<button data-a="${key}"${look}>${haIcon(`mdi:${icon}`)}${title}</button>`;
-    });
     return `<header>
         <h2>${haIcon('mdi:movie-open-outline')}${esc(films.name ?? 'Movie night')}</h2><span role="status">${esc(this.status(films))}</span>
       </header>
       ${filmHtml(this.hass, setup, this.playerId) || this.picture(films, levels)}
-      <nav>${buttons.join('')}</nav>
+      <nav>${presetsHtml(lights, (preset) => `data-a="${preset}"`)}</nav>
       ${follow}
       ${films.levels ? `<button class="edit" data-a="edit">${haIcon('mdi:tune')}Edit presets</button>` : ''}`;
   }
@@ -285,8 +274,9 @@ export class Movie extends BaseCard<object> {
     article>nav{margin-top:18px}
     :host([embedded]) article>header{padding-right:var(--close,0)}
     :host([embedded]) footer{margin-top:12px}
-    :host([fill]),:host([fill]) :is(main,article){height:100%}
-    :host([fill]) article{display:flex;flex-direction:column;justify-content:space-between}
+    :host([buttons-first]) article{display:flex;flex-direction:column}
+    :host([buttons-first]) :is(.scene,.bars,.film){order:1}
+    :host([buttons-first]) .edit{order:2}
     .scene{margin-top:22px}
     svg{width:100%;display:block;border-radius:16px}
     footer{justify-content:center;text-align:center;margin-top:18px;line-height:1.45}

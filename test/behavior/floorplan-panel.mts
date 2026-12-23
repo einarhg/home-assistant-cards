@@ -228,13 +228,10 @@ export const floorplanPanel: Behavior[] = [
       assert.equal(await page.locator('#sheet.open').count(), 0);
       await tab('climate');
       assert.equal(await page.locator('#climate-room .cr-name').textContent(), 'Office');
-      await tab('media');
-      assert.ok(await page.locator('#screen .deck').isVisible());
+      await tab('chores');
       await page.goBack(); // one step from any tab to Home
-      await page.waitForFunction(() => !window.testCard().card.classList.contains('away'), undefined, { timeout: 3000 });
-      assert.ok(await page.locator('#stage').isVisible());
-      assert.equal(await page.locator('#screen > *').count(), 0);
-      assert.ok((await page.locator('#plan').boundingBox())!.width > 300);
+      await page.waitForFunction(() => !window.testCard().card.classList.contains('chores'), undefined, { timeout: 3000 });
+      assert.ok(await page.locator('#rc-wx').isVisible());
       assert.deepEqual(await page.evaluate(() => [window.calls, window.events]), [[], []]);
     },
   },
@@ -346,45 +343,79 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
-    name: 'the Media tab opens on recent music: a cover plays, a name shows the songs, a song can be queued', scenario: 'media',
+    name: 'at rest Home offers what was played lately, and the picked cover plays', scenario: 'music-rest',
+    async check(page) {
+      const covers = page.locator('#rc-mu .rest-cover');
+      assert.deepEqual(await covers.evaluateAll((all) => all.map((el) => el.getAttribute('title'))), ['Evening', 'Example Band - Example Album', 'Morning']);
+      assert.deepEqual(await page.locator('#rc-mu .rest-tile').allTextContents(), ['All music', 'Movie night']);
+      await covers.nth(1).click();
+      assert.deepEqual(await page.evaluate(() => window.calls), [
+        'media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://album/7","media_content_type":"music","enqueue":"replace"}',
+      ]);
+      assert.equal(await page.locator('.toast.on').textContent(), 'Playing Example Band - Example Album');
+      const asked = await page.evaluate(async () => {
+        const { card } = window.testCard();
+        const { callWS } = card.hass;
+        let asked = 0;
+        card.hass = { ...card.hass, callWS: (msg) => { if (msg.service === 'get_library') asked++; return callWS(msg); } };
+        const id = 'media_player.demo_lounge_audio';
+        const say = async (state: string) => {
+          card.hass = { ...card.hass, states: { ...card.hass.states, [id]: { ...card.hass.states[id]!, state } } };
+          await new Promise((resolve) => setTimeout(resolve, 20));
+          return asked;
+        };
+        return [await say('playing'), await say('idle'), await say('idle')];
+      });
+      assert.deepEqual(asked, [0, 2, 2], 'the covers are asked for again once something has played, playlists and albums');
+    },
+  },
+  {
+    name: 'the library lies over the plan: a cover plays and the plan comes back, a name shows the songs, a song can be queued', scenario: 'library',
     async check(page) {
       const library = page.locator('home-music-library');
       const calls = () => page.evaluate(() => window.calls.splice(0));
       const names = () => library.locator('.tname').allTextContents();
+      const play = (id: string, enqueue: string) => `media_player.play_media ${JSON.stringify({ entity_id: 'media_player.demo_lounge_audio', media_content_id: id, media_content_type: 'music', enqueue })}`;
       assert.equal(await library.locator('.bar [aria-pressed=true]').textContent(), 'Recent');
       assert.deepEqual(await library.locator('.bar nav button').allTextContents(), ['Recent', 'Playlists', 'Albums', 'Artists'], 'no Radio without stations');
       assert.deepEqual(await names(), ['Evening', 'Example Album', 'Morning']);
       assert.equal(await library.locator('.tby').textContent(), 'Example Band');
-      await library.locator('.th').first().click({ timeout: 2000 });
-      const play = (id: string, enqueue: string) => `media_player.play_media ${JSON.stringify({ entity_id: 'media_player.demo_lounge_audio', media_content_id: id, media_content_type: 'music', enqueue })}`;
-      assert.deepEqual(await calls(), [play('library://playlist/2', 'replace')]);
+      const [box, stage] = await Promise.all(['home-music-library', '#stage'].map((part) => page.locator(part).boundingBox()));
+      assert.ok(box!.width > stage!.width - 2 && box!.height > stage!.height - 2, 'it has the place of the plan');
       await library.locator('.tt').first().click({ timeout: 2000 });
       assert.deepEqual(await library.locator('.row b').allTextContents(), ['First Song', 'Second Song']);
       await library.locator('[data-a=queue]').click({ timeout: 2000 });
       await library.locator('.row').nth(1).click({ timeout: 2000 });
       assert.deepEqual(await calls(), [play('library://track/12', 'add')]);
+      assert.ok(await library.isVisible(), 'it stays for the next song to queue');
       await library.locator('[data-a=back]').click({ timeout: 2000 });
-      await library.locator('.th').first().click({ timeout: 2000 });
-      assert.deepEqual(await calls(), [play('library://playlist/2', 'replace')], 'queueing ends with the list');
       await library.locator('[data-t=search]').click({ timeout: 2000 });
       await library.locator('#q').fill('example');
       await library.locator('.row').waitFor({ timeout: 2000 });
       assert.deepEqual(await library.locator('.gh').allTextContents(), ['Artists', 'Songs']);
       await library.locator('[aria-label="Close search"]').click({ timeout: 2000 });
       assert.deepEqual(await names(), ['Evening', 'Example Album', 'Morning']);
-      assert.ok(await library.isVisible(), 'the library stays when something plays');
+      await library.locator('.th').first().click({ timeout: 2000 });
+      assert.deepEqual(await calls(), [play('library://playlist/2', 'replace')]);
+      await library.waitFor({ state: 'detached', timeout: 3000 });
+      assert.equal(await page.locator('.toast.on').textContent(), 'Playing Evening');
+      assert.ok(await page.locator('#rc-mu').isVisible(), 'Home has its panel again');
+      await page.locator('.record').waitFor({ state: 'detached', timeout: 3000 }); // it has flown to the speaker
     },
   },
   {
-    name: 'the library starts with the playlists when Music Assistant has no recent music', scenario: 'media-plex',
+    name: 'the library starts with the playlists when Music Assistant has no recent music', scenario: 'music-rest',
     async check(page) {
       await page.evaluate(() => {
         const { card } = window.testCard();
         const { callWS } = card.hass;
-        card.hass = { ...card.hass, callWS: (msg) => msg.type === 'call_service' ? Promise.reject(new Error('Unknown action')) : callWS(msg) };
+        const copy = document.createElement('floorplan-panel-card') as typeof card;
+        copy.setConfig({});
+        copy.hass = { ...card.hass, callWS: (msg) => msg.type === 'call_service' ? Promise.reject(new Error('Unknown action')) : callWS(msg) };
+        card.replaceWith(copy);
       });
-      await page.locator('.head [data-tab=lights]').click();
-      await page.locator('.head [data-tab=media]').click();
+      assert.equal(await page.locator('#rc-mu .rest-cover').count(), 0);
+      await page.locator('#rc-mu .rest-tile', { hasText: 'All music' }).click();
       const library = page.locator('home-music-library');
       await library.locator('.tile').first().waitFor({ timeout: 2000 });
       assert.deepEqual(await library.locator('.bar nav button').allTextContents(), ['Playlists', 'Albums', 'Artists']);
@@ -393,7 +424,7 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
-    name: 'a speaker on the Media tab takes over the music, and the record stays in place through updates', scenario: 'media',
+    name: 'beside the library a speaker takes over the music, and the record stays in place through updates', scenario: 'library',
     async check(page) {
       const picked = () => page.locator('.speakers .on').textContent();
       assert.deepEqual(await page.locator('.speakers button').allTextContents(), ['Lounge', 'Study', 'TV'], 'the names in the profile');
@@ -417,24 +448,6 @@ export const floorplanPanel: Behavior[] = [
         card.hass = { ...card.hass, states: { ...states, [from]: { ...states[from]!, state: 'idle' }, [to]: { ...states[to]!, state: 'playing' } } };
       });
       assert.equal(await picked(), 'Study');
-    },
-  },
-  {
-    name: 'on a narrow screen the library is one row, and Movie night comes first while a film plays', scenario: 'media-plex',
-    async check(page) {
-      const tops = () => page.evaluate(() => ['.music', '.film-menu'].map((part) => window.testElement(window.testCard().root, part, HTMLElement).getBoundingClientRect().top));
-      const [music, film] = await tops();
-      assert.ok(Math.abs(music! - film!) < 1, 'side by side');
-      await page.setViewportSize({ width: 475, height: 718 });
-      await page.locator('home-music-library[shelf]').waitFor({ timeout: 2000 });
-      const [below, first] = await tops();
-      assert.ok(first! < below!);
-      await page.evaluate(() => {
-        const { card } = window.testCard();
-        card.hass = { ...card.hass, states: { ...card.hass.states, 'media_player.demo_plex': { state: 'idle', attributes: {} } } };
-      });
-      const [top, after] = await tops();
-      assert.ok(top! < after!);
     },
   },
   {
@@ -634,59 +647,37 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
-    name: 'unfolding puts the controls beside the plan or below it, and they scroll together', scenario: 'now',
+    name: 'the panel is beside the plan, or slides over it while the plan keeps its place on every tab', scenario: 'now',
     async check(page) {
-      const touch = await page.context().newCDPSession(page);
-      const swipe = async (x: number, y: number, step = -20) => {
-        for (let i = 0; i <= 6; i++) {
-          await touch.send('Input.dispatchTouchEvent', {
-            type: i === 0 ? 'touchStart' : 'touchMove', touchPoints: [{ x, y: y + i * step }],
-          });
-          await page.waitForTimeout(20);
-        }
-        // Release after the finger has stopped so inertia won't affect the next swipe.
-        await page.waitForTimeout(120);
-        await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-      };
-      for (const [width, height] of [[360, 740], [884, 752], [752, 884], [690, 830], [660, 600], [830, 690], [360, 740]] as const) {
+      const box = async (part: string) => (await page.locator(part).boundingBox())!;
+      const place = async (part: string) => { const { x, y, width, height } = await box(part); return [x, y, width, height].map(Math.round); };
+      for (const [width, height] of [[360, 740], [884, 752], [752, 884], [690, 830], [660, 600], [830, 690], [390, 844]] as const) {
         await page.setViewportSize({ width, height });
-        const stacked = width > 360 && (width < 750 || height > width);
-        await page.waitForFunction(({ stacked, width }) => {
+        const phone = width < 600;
+        const below = phone || width < 750 || height > width;
+        await page.waitForFunction(({ below, phone, width }) => {
           const { card, root } = window.testCard();
-          // Two consecutive portrait sizes share the class before ResizeObserver fits the plan.
-          if (stacked && Math.abs(root.querySelector('#plan')!.clientWidth - root.querySelector('#stage')!.clientWidth) > 1) return false;
-          return card.classList.contains('stacked') === stacked &&
-            card.classList.contains('compact') === (width === 360) && card.clientWidth === width;
-        }, { stacked, width }, { timeout: 3000 });
-        assert.ok(await page.locator('#time').isVisible());
-        const player = (await page.locator('#rc-mu .pl').boundingBox())!;
-        const actions = (await page.locator('#rc-act').boundingBox())!;
-        assert.equal(player.width, actions.width);
-        if (width === 360) continue;
-        const plan = (await page.locator('#plan').boundingBox())!;
-        const rail = (await page.locator('#rail').boundingBox())!;
-        if (stacked) {
-          assert.ok(rail.y >= plan.y + plan.height - 1 && plan.width > width * .85);
-          await page.locator('#root').evaluate(el => { el.scrollTop = 0; });
-          await swipe(width / 2, height / 2);
-          await page.waitForFunction(() => window.testCard().root.querySelector('#root')!.scrollTop > 0, undefined, { timeout: 2000 });
-          assert.ok((await page.locator('#time').boundingBox())!.y >= 0);
-          assert.ok(await page.locator('#rail').evaluate(el => getComputedStyle(el).overflowY === 'visible'));
-          if (width === 752) {
-            const scroll = page.locator('#root');
-            await scroll.evaluate(el => { el.scrollTop = 300; });
-            const music = (await page.locator('#rc-mu .pl').boundingBox())!;
-            await swipe(music.x + music.width / 2, music.y + music.height / 2);
-            assert.ok(await scroll.evaluate(el => el.scrollTop > 300), 'swipe on player');
-            const before = await scroll.evaluate(el => el.scrollTop);
-            await swipe(width / 2, 30, 20);
-            assert.ok(await scroll.evaluate((el, start) => el.scrollTop < start, before), 'swipe on header');
-          }
-        } else {
-          assert.ok(rail.x >= plan.x + plan.width - 1 && plan.y >= 0);
+          const [stage, plan] = ['#stage', '#plan'].map((part) => root.querySelector(part)!);
+          return card.clientWidth === width && card.classList.contains(phone ? 'isport' : 'medium') && card.classList.contains('stacked') === (below && !phone)
+            // The plan has been fitted to the new size: it touches two sides of its place.
+            && Math.abs(Math.min(stage!.clientWidth - plan!.clientWidth, stage!.clientHeight - plan!.clientHeight)) <= 1;
+        }, { below, phone, width }, { timeout: 3000 });
+        await page.locator('#root').evaluate((el) => { el.scrollTop = 0; });
+        const [plan, rail] = [await box('#plan'), await box('#rail')];
+        assert.ok(below ? rail.y >= plan.y + plan.height - 1 : rail.x >= plan.x + plan.width - 1 && plan.y >= 0, `${width} × ${height}`);
+        assert.equal((await box('#rc-mu .pl')).width, (await box('#rc-act')).width);
+        const home = await place('#plan');
+        for (const tab of ['lights', 'climate', 'chores', 'home']) {
+          await page.locator(`[data-tab=${tab}]:visible`).click({ timeout: 3000 });
+          assert.deepEqual(await place('#plan'), home, `${tab} at ${width} × ${height}`);
         }
+        if (!below) continue;
+        await swipe(page, '#rail', [.5, 20 / rail.height], [.5, -80 / rail.height]); // up, from the panel's edge over the plan
+        await page.waitForFunction(() => window.testCard().root.querySelector('#root')!.scrollTop > 20, undefined, { timeout: 3000 });
+        assert.deepEqual(await place('#plan'), home, 'pinned');
+        assert.ok((await box('#rail')).y < rail.y - 20, 'the panel has slid over it');
+        assert.ok((await box('#time')).y >= 0);
       }
-      await touch.detach();
       assert.deepEqual(await page.evaluate(() => window.calls), []);
     },
   },
@@ -798,7 +789,7 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
-    name: 'the player follows each changed attribute, and its cover or a held speaker opens the Media tab',
+    name: 'the player follows each changed attribute, and its cover or a held speaker opens the library',
     scenario: 'day-busy',
     async check(page) {
       const result = await page.evaluate(() => {
@@ -825,20 +816,23 @@ export const floorplanPanel: Behavior[] = [
       assert.ok(result.durationChanged);
       assert.ok(result.active);
       assert.deepEqual(await page.evaluate(() => window.calls), ['media_player.shuffle_set {"entity_id":"media_player.demo_lounge_audio","shuffle":true}']);
-      const media = page.locator('#screen .deck');
+      const library = page.locator('home-music-library');
       await page.locator('#rc-mu .pl-art').click();
-      assert.ok(await media.isVisible());
-      await page.goBack();
-      await media.waitFor({ state: 'hidden', timeout: 3000 });
+      assert.ok(await library.isVisible());
+      assert.ok(await page.locator('#media-deck').isVisible());
+      assert.equal(await page.locator('#rc-mu:visible,#rc-wx:visible').count(), 0, 'the player has the panel');
+      await page.keyboard.press('Escape');
+      await library.waitFor({ state: 'detached', timeout: 3000 });
       const speaker = (await page.locator('#spk-lounge-speaker').boundingBox())!;
       await page.mouse.move(speaker.x + speaker.width / 2, speaker.y + speaker.height / 2);
       await page.mouse.down();
-      await media.waitFor({ timeout: 3000 });
+      await library.waitFor({ timeout: 3000 });
       await page.mouse.up();
-      await page.evaluate(() => window.changeHome({ 'home.tabs': ['home', 'lights'] }));
       await page.locator('.head [data-tab=home]').click();
+      await library.waitFor({ state: 'detached', timeout: 3000 });
+      await page.evaluate(() => window.changeHome({ [`devices.${(window.settings as { devices: { id: string }[] }).devices.findIndex(({ id }) => id === 'lounge-speaker')}.module`]: null }));
       await page.locator('#rc-mu .pl-art').click();
-      assert.deepEqual(await page.evaluate(() => window.events.filter((e) => e.startsWith('more'))), ['more-info media_player.demo_lounge_audio'], 'a home without the tab');
+      assert.deepEqual(await page.evaluate(() => window.events.filter((e) => e.startsWith('more'))), ['more-info media_player.demo_lounge_audio'], 'a player without a library');
     },
   },
   {

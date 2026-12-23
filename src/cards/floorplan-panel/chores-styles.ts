@@ -64,16 +64,13 @@ export const choresCss = `
   @media(prefers-reduced-motion:reduce){.bot.on :is(.b,.br){animation:none}}
   :host(.medium:not(.stacked)) #chore-vac{padding:14px 12px}
   :host(.medium:not(.stacked)) .cl-mode button{font-size:12.5px;padding:0 1px}
-  ${onlyFor(':host(.v2.isport.chores)', `
-    .side{display:contents}
-    .stage{height:calc(var(--stH,60vh) - var(--tools) - 200px)}
-    .main{gap:12px;padding-bottom:12px}
-    #chore-vac{position:sticky;bottom:0;z-index:4;background:#111c36;gap:8px;padding:12px}
+  ${onlyFor(':host(.v2:is(.isport,.stacked).chores)', `
+    #chore-vac{order:-1;gap:7px;padding:10px 12px}
     .cl-what:not(.busy){display:none}
     .cl-what{padding-top:4px;min-height:0;font-size:15px}
     .cl-picks{display:block}
     .cl-picks~*{display:none}
     .cl-top :is(.bot,.bat){width:42px;height:42px}
-    .cl-go .pb{min-height:48px}
-    .rchip.no{display:none}`)}
+    .cl-go .pb{min-height:48px}`)}
+  :host(.isport.chores) .rchip.no{display:none}
 `;

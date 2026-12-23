@@ -93,6 +93,14 @@ test('cards ask the home for devices, buttons and the main player', () => {
   assert.deepEqual(actionsOn(home, 'room-panel').map(({ message }) => message), ['Goodnight']);
 });
 
+test('a home that still has Media among its tabs works, without it', () => {
+  const settings = readSettings('studio') as Settings;
+  settings.home = { ...settings.home, tabs: ['home', 'media', 'lights'] as never };
+  assert.deepEqual(readHome(settings).home?.tabs, ['home', 'lights']);
+  settings.home.tabs = ['cinema'] as never;
+  assert.match(readHome(settings).problems[0]?.message ?? '', /expected one of "home", "lights", "climate", "chores"/);
+});
+
 test('settings stay the same when they are written for people and read again', () => {
   for (const name of ['example', 'studio']) {
     const settings = readSettings(name);

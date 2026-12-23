@@ -1,6 +1,5 @@
-// Music: which speaker the Home Map controls, the player's taps (the shared player in the side panel and the Media tab), and
-// a button per speaker to move the music there. The whole player with the library is the Media tab: the cover opens it, and
-// so does holding the speaker on the map.
+// Music: which speaker the Home Map controls, the player's taps, and a button per speaker to move the music there. The cover
+// opens the library (media-part.ts), and so does holding the speaker on the plan.
 
 import type { HassStates } from '../../core/ha.ts';
 import { openMoreInfo, stateObj } from '../../core/ha.ts';
@@ -11,7 +10,6 @@ import type { Home } from '../../home/home.ts';
 import { bindHold } from '../../ui/hold.ts';
 import { haIcon } from '../../ui/icon.ts';
 import type { HomeMap } from './card.ts';
-import { tabsOf } from './tabs-part.ts';
 
 /** The one the card controls is "on", one just picked "pend". */
 function speakerButton(home: Home, hass: HassStates | undefined, id: string, current: string | undefined, moving: string | null) {
@@ -75,21 +73,13 @@ export class MusicPart {
       card,
       volumeDrag: (active) => {
         this.volumeDrag = active;
-        if (!active) card.media.draw();
+        if (!active) card.redraw();
       },
-      library: () => this.open(),
+      library: () => card.media.openLibrary(),
     }));
     bindHold(card.shadowRoot, '[data-act="spk"]', (el) => {
-      if (!this.open() && el.dataset.e) openMoreInfo(card, el.dataset.e);
+      if (!card.media.openLibrary() && el.dataset.e) openMoreInfo(card, el.dataset.e);
     });
-  }
-
-  /** Opens the Media tab. False when the home left it out. */
-  private open() {
-    const { home, tabs } = this.card;
-    if (!tabsOf(home).includes('media')) return false;
-    tabs.open('media');
-    return true;
   }
 
   /** Moves the music to a speaker. */
@@ -104,6 +94,6 @@ export class MusicPart {
     }
     this.pending = { id: e, until: Date.now() + 15000 };
     this.picked = e;
-    card.media.draw();
+    card.redraw();
   }
 }

@@ -84,33 +84,41 @@ export const films: Behavior[] = [
 
 export const filmsOnMap: Behavior[] = [
   {
-    name: 'the TV on the plan opens the menu for films on every screen, and Escape closes it', scenario: 'films',
+    name: 'the TV on the plan opens Movie night in the side panel on every screen, and Escape, ✕ or another tab closes it', scenario: 'films',
     async check(page) {
-      const popup = page.locator('#wpop.open movie-night-card');
+      const menu = page.locator('#media-film movie-night-card');
       for (const [width, height] of [[1200, 800], [320, 740]] as const) {
         await page.setViewportSize({ width, height });
-        await page.locator('.cinema').click({ timeout: 3000 });
-        assert.ok(await popup.locator('[data-a=film]').isEnabled());
-        assert.ok(await popup.evaluate((el) => el.clientHeight < innerHeight && el.clientWidth <= 480));
-        await page.keyboard.press('Escape');
-        assert.equal(await popup.count(), 0);
+        await page.waitForFunction((narrow) => window.testCard().card.classList.contains('narrow') === narrow, width < 600, { timeout: 3000 });
+        for (const leave of [() => page.keyboard.press('Escape'), () => page.locator('#media-film .x').click(), () => page.locator('[data-tab=climate]:visible').click({ timeout: 3000 })]) {
+          await page.locator('[data-tab=home]:visible').click({ timeout: 3000 });
+          await page.locator('.cinema').click({ timeout: 3000 });
+          assert.ok(await menu.locator('[data-a=film]').isEnabled());
+          assert.equal(await page.locator('#rc-mu:visible,#rc-wx:visible').count(), 0);
+          assert.equal(await page.locator('#rc-act:visible').count(), 1, 'Goodnight stays');
+          const [film, plan] = await Promise.all(['#media-film', '#plan'].map((part) => page.locator(part).boundingBox()));
+          assert.ok(width > 600 ? film!.x >= plan!.x + plan!.width - 1 : film!.y >= plan!.y + plan!.height - 1, 'beside the plan or below it');
+          await leave();
+          assert.equal(await menu.count(), 0);
+        }
       }
+      await page.setViewportSize({ width: 1200, height: 800 });
+      await page.locator('.head [data-tab=home]').click({ timeout: 3000 });
       await page.locator('#rc1').click({ timeout: 3000 }); // the films room's name opens the room, like any other
-      assert.equal(await popup.count(), 0);
+      assert.equal(await menu.count(), 0);
       await page.locator('.movie-link').click({ timeout: 3000 });
-      assert.ok(await popup.isVisible());
-      await page.locator('#wpop').click({ position: { x: 3, y: 3 }, timeout: 3000 });
+      assert.ok(await menu.isVisible());
+      assert.equal(await page.locator('#sheet.open').count(), 0);
+      await page.locator('#rc1').click();
       await page.locator('.clim .big').click({ timeout: 3000 });
       assert.equal(await page.locator('#climate-room .cr-name').textContent(), 'Living room');
       assert.deepEqual(await page.evaluate(() => [window.events, window.calls]), [[], []]);
     },
   },
   {
-    name: 'a film takes the place of the music only while the TV shows it, in the same space', scenario: 'films',
+    name: 'a film takes the place of the music only while the TV shows it, with its lights below', scenario: 'films',
     async check(page) {
       const media = page.locator('#rc-mu');
-      const size = () => media.evaluate((el) => [el.clientWidth, el.clientHeight]);
-      const music = await size();
       for (const [tv, source, state, active] of [
         ['playing', 'Plex', 'playing', true], ['paused', 'Plex', 'paused', true],
         ['playing', 'Plex', 'idle', false], ['off', 'Plex', 'playing', false], ['playing', 'HDMI', 'playing', false],
@@ -121,13 +129,15 @@ export const filmsOnMap: Behavior[] = [
             [PLEX]: { state, attributes: { media_title: 'Example', media_duration: 120, media_position: 45, supported_features: 16386 } } });
         }, { tv, source, state, TV, PLEX });
         await media.locator(active ? '.transport' : '[data-pl=pp]').waitFor({ state: 'attached', timeout: 3000 });
-        assert.equal(await media.locator('.transport').count(), active ? 1 : 0);
+        assert.equal(await media.locator('.transport,.film-lights').count(), active ? 2 : 0);
         if (!active) continue;
-        assert.deepEqual(await size(), music);
         for (const [button, call] of [['stop', 'media_stop'], ['playback', state === 'playing' ? 'media_pause' : 'media_play']] as const) {
           await media.locator(`[data-film=${button}]`).click({ timeout: 3000 });
           assert.equal(await page.evaluate(() => window.calls.pop()), `media_player.${call} {"entity_id":"${PLEX}"}`);
         }
+        assert.ok(await media.locator('[data-preset=restore]').isDisabled(), 'nothing to go back to');
+        await media.locator('[data-preset=intermission]').click({ timeout: 3000 });
+        assert.equal(await page.evaluate(() => window.calls.pop()), script('intermission'));
       }
     },
   },

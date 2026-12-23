@@ -63,6 +63,7 @@ export async function swipe(page: Page, selector: string, from: Place, to: Place
   // Sent together: on a busy computer a pause between them would be a hold.
   await Promise.all([touch('touchStart', 0), ...Array.from({ length: 10 }, (_, i) => touch('touchMove', (i + 1) / 10))]);
   await held?.();
+  await page.waitForTimeout(120); // a finger that stops first starts no scrolling on its own
   await touch('touchEnd');
   await client.send('Emulation.setTouchEmulationEnabled', { enabled: false });
   await client.detach();

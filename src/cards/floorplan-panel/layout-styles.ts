@@ -50,7 +50,7 @@ export const layoutCss = [
   :host(.stacked){--u:clamp(6px,1vw,8px)}
   :host(.stacked) .main{flex-direction:column}
   :host(.stacked) .stage{flex:none;width:100%;aspect-ratio:var(--plan)}
-  :host(.v2.stacked) .side{flex:none;--u:8px;padding-bottom:env(safe-area-inset-bottom)}`,
+  :host(.v2.stacked) .side{--u:8px}`,
   // Let the browser pan the entire card, including the gutters and header.
   `#rc-act{padding:0;background:none;border:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));
     gap:calc(var(--u)*1.2);-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -64,11 +64,19 @@ export const layoutCss = [
   :host(:is(.medium,.compact,.isport)) .main{flex:1 0 auto;overflow:visible}
   :host(.v2:is(.medium,.compact,.isport)) .side{overflow:visible}
   :host(.medium:not(.stacked)) .stage{position:sticky;top:var(--map-top);height:calc(var(--stH) - var(--tools))}`,
-  // Where the side panel is below the plan, the home's buttons come first. On an upright phone the plan is as high as it
-  // needs, and leaves --below for what should be there without scrolling: those buttons, or the target in Climate.
+  // Where the side panel is below the plan, the home's buttons come first, low enough to leave room for the music.
   `:host(:is(.compact,.isport,.stacked)) #rc-act{order:-1}
   :host(:is(.compact,.isport,.stacked)) #climate-view{order:1}
-  :host(.v2.isport) .stage{flex:none;aspect-ratio:calc(1/(var(--plan)));max-height:calc(var(--stH) - var(--tools) - var(--below))}
-  .main{--below:0px}.main:has(#rc-act){--below:92px}
-  :host(.climate) .main{--below:190px}`,
+  :host(.v2:is(.isport,.stacked)) #rc-act .abtn{flex-direction:row;gap:10px;min-height:56px;padding:0 10px;border-radius:18px;font-size:15px}
+  :host(.v2:is(.isport,.stacked)) #rc-act .abtn ha-icon{--mdc-icon-size:28px}`,
+  // There the plan is pinned at the same place and size on every tab, and the panel slides over it like a sheet. On an
+  // upright phone the plan is as high as it needs, and leaves room for the panel's first buttons.
+  `:host(.v2.isport) .stage{flex:none;aspect-ratio:calc(1/(var(--plan)));max-height:calc(var(--stH) - var(--tools) - 175px)}
+  :host(.v2:is(.isport,.stacked)) .stage{position:sticky;top:var(--map-top)}
+  :host(.v2:is(.isport,.stacked)) .main{gap:0}
+  :host(.v2:is(.isport,.stacked)) .side{position:relative;z-index:3;flex:auto;gap:10px;margin:8px calc(-1*var(--edge)) 0;
+    padding:18px var(--edge) calc(14px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;background:linear-gradient(#151e3df7,#0e1530fa);
+    border-top:1px solid #ffffff2e;box-shadow:0 -10px 30px #0007}
+  :host(.v2:is(.isport,.stacked)) .side::before{content:"";position:absolute;top:7px;left:50%;width:44px;height:5px;margin-left:-22px;
+    border-radius:3px;background:#ffffff4d}`,
 ].join('');

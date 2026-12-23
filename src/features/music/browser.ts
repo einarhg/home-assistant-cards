@@ -2,8 +2,8 @@
 // for one player (its `entity`, with its `library` module). Tap to play now or add to the queue; playlists and albums open
 // their tracks. It sends "library-close" when closed and "library-played" a moment after something starts playing.
 // The room panel shows it inside its music page. Other cards open it over the page with openLibrary() in library.ts.
-// With the `embedded` attribute (libraryElement() in music.ts) it is part of a page: always open, starting with what was
-// played or added last. `shelf` then lays everything in one row to swipe.
+// With the `embedded` attribute (libraryElement() in music.ts) it lies over a page, which closes it: it starts with what was
+// played or added last. It sends "library-shown" when it has drawn a list, and "library-play" at once when something is to play.
 
 import { bindPressFeedback } from '../../ui/press.ts';
 import { barHtml, itemsHtml, openedHtml, searchHtml, topHtml } from './browser-view.ts';
@@ -18,6 +18,9 @@ const RECENT = { id: 'recent', type: '', name: 'Recent', icon: 'mdi:history' };
 
 const PAGE = 60; // items shown before "Show more"
 const key = ({ id, type }: Folder) => `${type}|${id}`;
+
+/** What "library-play" says: its name, its picture on the screen, and whether Home Assistant accepts it. */
+export interface Played { title: string; cover: HTMLElement | null; accepted: Promise<boolean> }
 
 interface Node extends Folder {
   title: string;
@@ -35,6 +38,8 @@ class MusicLibrary extends HTMLElement {
   declare readonly shadowRoot: ShadowRoot;
   entity = '';
   library: PlayerModule | undefined;
+  /** What was played last, when the page knows it already. */
+  recent: MediaItem[] | undefined;
   private latest: LibraryHass | undefined;
   private built = false;
   private tab = '';
@@ -90,6 +95,7 @@ class MusicLibrary extends HTMLElement {
       this.tab = this.library.folders[0]!.id;
       if (this.embedded) {
         this.tab = 'recent';
+        if (this.recent?.length) this.cache[key(RECENT)] = this.recent;
         const radio = this.library.folders.find(({ id }) => id === 'radio');
         if (radio) this.browse(radio).then((stations) => {
           if (!stations.length || this.opened.length || this.tab === 'search') return;
@@ -200,20 +206,25 @@ class MusicLibrary extends HTMLElement {
       });
   }
 
-  /** Plays (or queues) an item; `shuffle` true/false sets shuffle first. */
-  private play(item?: MediaItem | null, shuffle?: boolean) {
+  /** Plays (or queues) an item; `shuffle` true/false sets shuffle first. `cover`: its picture. */
+  private play(item?: MediaItem | null, shuffle?: boolean, cover: HTMLElement | null = null) {
     const { latest: hass, library } = this;
     if (!hass?.callService || !library || !item) return;
     const mode = this.mode;
     const order = shuffle == null ? undefined : hass.callService('media_player', 'shuffle_set', { entity_id: this.entity, shuffle });
-    Promise.resolve(order).catch(() => {})
+    const accepted = Promise.resolve(order).catch(() => {})
       .then(() => hass.callService?.(...library.play(this.entity, item, mode === 'add')))
       .then(() => {
         this.toast((mode === 'add' ? 'Added to queue: ' : 'Playing ') + item.title);
         delete this.cache[key(RECENT)]; // its order just changed
         if (mode !== 'add') setTimeout(() => this.dispatchEvent(new CustomEvent('library-played')), 700);
+        return true;
       })
-      .catch((e: unknown) => this.toast(`Could not play: ${errorMessage(e, 'error')}`, true));
+      .catch((e: unknown) => {
+        this.toast(`Could not play: ${errorMessage(e, 'error')}`, true);
+        return false;
+      });
+    if (mode !== 'add') this.dispatchEvent(new CustomEvent<Played>('library-play', { detail: { title: item.title, cover, accepted } }));
   }
 
   private act(d: DOMStringMap) {
@@ -247,7 +258,7 @@ class MusicLibrary extends HTMLElement {
         this.shadowRoot.querySelector('[data-a=queue]')?.setAttribute('aria-pressed', String(this.mode === 'add'));
         break;
       case 'play':
-        this.play(item);
+        this.play(item, undefined, this.shadowRoot.querySelector<HTMLElement>(`[data-i="${d.i}"] .th`));
         break;
       case 'open':
         if (!item) break;
@@ -361,6 +372,7 @@ class MusicLibrary extends HTMLElement {
         if (img.parentNode) img.parentNode.removeChild(img);
       }),
     );
+    if (!this.loading && this.shown.length) this.dispatchEvent(new CustomEvent('library-shown'));
   }
 }
 

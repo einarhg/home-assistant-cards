@@ -1,5 +1,5 @@
-# floorplan-panel / media-plex
-# The Media tab while Plex plays on the TV: Movie night has its controls, the music card stays.
+# floorplan-panel / library
+# The music library over the plan while music plays, and the record player with its speakers beside it.
 
 ## HTML
 <style></style>
@@ -14,23 +14,21 @@
 <div class="hsep"></div>
 <div class="sum">
 <div class="s1" id="sum1">Late. 10 lights still on.</div>
-<div class="s2" id="sum2" style="animation: 0.7s ease 0s 1 normal none running sfade;">22.1° inside · 6° outside</div></div>
+<div class="s2" id="sum2" style="animation: 0.7s ease 0s 1 normal none running sfade;">10 lights on</div></div>
 <nav class="panels" aria-label="Screens">
-<button data-tab="home">
+<button data-tab="home" aria-current="page">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
 <button data-tab="lights">
 <ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights</span></button>
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
-<button data-tab="media" aria-current="page">
-<ha-icon icon="mdi:play-circle-outline"></ha-icon><span>Media</span></button>
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
 <div class="chips">
 <button class="chip al" id="alc" aria-haspopup="dialog" aria-label="Home health" data-alert="" style="">
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
 <div class="main">
-<div class="stage" id="stage">
+<div class="stage covered" id="stage">
 <div class="plan" id="plan" style="width: 938px; height: 703.5px;">
 <svg class="map" viewBox="0 0 1280 960" preserveAspectRatio="xMidYMid meet">
 <defs>
@@ -339,7 +337,7 @@
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Balcony</div>
 <div class="v" id="rv8" style="color: rgb(77, 163, 255);">5.8° · 43%</div></div>
-<button class="cinema" data-shortcut="movie" title="Movie night" aria-label="Movie night" style="left:30.312%;top:64.375%">
+<button class="cinema" data-media="film" title="Movie night" aria-label="Movie night" style="left:30.312%;top:64.375%">
 <ha-icon icon="mdi:movie-open-outline"></ha-icon></button>
 <div class="fx on" id="fx0-0" data-fx="0-0" style="left: 7.656%; top: 32.5%; --lc: 255,161,40;" title="Ceiling · 65%">
 <ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></div>
@@ -397,32 +395,55 @@
 <ha-icon icon="mdi:hot-tub"></ha-icon></div>
 <div class="bd good" id="bd-smoke" data-kind="smoke" data-more="binary_sensor.demo_smoke_detector_smoke" style="left:56.875%;top:33.229%">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
-<div class="spk" id="spk-lounge-speaker" data-act="spk" data-e="media_player.demo_lounge_audio" title="Lounge" style="left:42.813%;top:53.646%">
-<ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" style="display: none;"></span></div></div></div>
-<div class="overlay" id="overlay"></div></div>
-<div class="side" id="rail">
+<div class="spk on" id="spk-lounge-speaker" data-act="spk" data-e="media_player.demo_lounge_audio" title="Lounge" style="left:42.813%;top:53.646%">
+<ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Play That Funky Music · Wild Cherry</span></div></div></div>
+<div class="overlay open over-music" id="overlay">
+<home-music-library embedded=""></home-music-library>
+<button class="x" data-overlay="close" aria-label="Back to the map">
+<ha-icon icon="mdi:close"></ha-icon></button></div></div>
+<div class="side" id="rail" data-opened="music">
 <div id="rc-mu" class="card rc">
-<div class="pl" data-ent="media_player.demo_plex">
+<div class="pl" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
 <div class="pl-top">
-<div class="pl-art">
-<ha-icon icon="mdi:plex"></ha-icon></div>
-<div class="pl-tt" style="cursor:default">
-<div class="pl-k">Plex · Playing</div>
-<div class="pl-t">Test show · S1 · E2</div>
-<div class="pl-s">Example episode</div></div></div>
+<button class="pl-art" data-pl="lib" aria-label="Music library">
+<ha-icon icon="mdi:music"></ha-icon></button>
+<div class="pl-tt" data-pl="info">
+<div class="pl-k"><span class="eq"><i style="animation-delay:-0.00s"></i><i style="animation-delay:-0.23s"></i><i style="animation-delay:-0.46s"></i><i style="animation-delay:-0.69s"></i><i style="animation-delay:-0.92s"></i></span><span>Now playing · Lounge</span></div>
+<div class="pl-t">Play That Funky Music</div>
+<div class="pl-s">Wild Cherry</div></div></div>
 <div class="pl-prog">
-<div class="pl-bar" style="cursor:default"><i style="width: 25%;"></i></div>
-<div class="pl-times"><span class="pl-pos">5:00</span><span class="pl-dur">-15:00</span></div></div>
-<div class="pl-ctl transport" style="--mdc-icon-size:calc(var(--u)*3.3)">
-<button data-film="back" aria-label="Rewind 10 seconds">
-<ha-icon icon="mdi:rewind-10"></ha-icon></button>
-<button class="pl-pp" data-film="playback" aria-label="Pause">
-<ha-icon icon="mdi:pause"></ha-icon></button>
-<button data-film="ahead" aria-label="Skip forward 30 seconds">
-<ha-icon icon="mdi:fast-forward-30"></ha-icon></button>
-<button data-film="stop" aria-label="Stop playback">
-<ha-icon icon="mdi:stop"></ha-icon></button></div></div></div></div>
+<div class="pl-bar" data-pl="seek"><i style="width:20.33%"></i></div>
+<div class="pl-times"><span class="pl-pos">1:01</span><span class="pl-dur">-3:59</span></div></div>
+<div class="pl-ctl">
+<button class="pl-sh" data-pl="shuf" aria-label="Shuffle">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg></button>
+<button class="" data-pl="prev" aria-label="Previous">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<path class="f" d="M18 19 9 12l9-7v14Z"></path>
+<path d="M6 5v14"></path></svg></button>
+<button class="pl-pp" data-pl="pp" aria-label="Play or pause">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<rect class="f" x="6.5" y="5" width="3.6" height="14" rx="1.2"></rect>
+<rect class="f" x="13.9" y="5" width="3.6" height="14" rx="1.2"></rect></svg></button>
+<button class="" data-pl="next" aria-label="Next">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<path class="f" d="m6 5 9 7-9 7V5Z"></path>
+<path d="M18 5v14"></path></svg></button>
+<button class="" data-pl="stop" aria-label="Stop playback">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<rect class="f" x="5" y="5" width="14" height="14" rx="2"></rect></svg></button>
+<button class="" data-pl="lib" aria-label="Music library">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<path d="M3 6h13M3 12h9M3 18h9M21 15V6"></path>
+<circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div>
+<div class="pl-vol">
+<button class="" data-pl="mute" aria-label="Mute">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
+<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
+<input class="pl-v" type="range" min="0" max="100" step="1" value="40" style="--p:40%" aria-label="Volume"></div></div></div></div>
 <div id="rc-wx" class="card rc">
 <div class="wx-now" data-more="weather.demo_forecast_home">
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>
@@ -468,24 +489,22 @@
 <button class="abtn" data-action="lights-off">
 <ha-icon icon="mdi:power"></ha-icon>All off</button>
 <button class="abtn" data-action="script.demo_open_downstairs_door">
-<ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div></div></div>
-<div class="screen" id="screen">
-<div class="media film-on">
-<section class="music">
+<ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div>
+<div class="card" id="media-deck">
 <header>
 <h2>
-<ha-icon icon="mdi:music"></ha-icon>Music</h2><span role="status">Last played</span></header>
-<div class="pl deck pic" data-ent="media_player.demo_lounge_audio">
-<div class="dk-art" style="--art: url(&quot;http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test&quot;);"><i class="dk-back"></i><i class="dk-disc"><i></i></i><i class="dk-sleeve">
+<ha-icon icon="mdi:music"></ha-icon>Music</h2><span role="status" id="deck-is">Now playing</span></header>
+<div class="pl deck playing" data-ent="media_player.demo_lounge_audio">
+<div class="dk-art"><i class="dk-back"></i><i class="dk-disc"><i></i></i><i class="dk-sleeve">
 <ha-icon icon="mdi:music"></ha-icon></i></div>
 <div class="dk-title" data-pl="info">
 <div class="pl-t">Play That Funky Music</div>
-<div class="pl-s">Wild Cherry · Wild Cherry</div></div>
+<div class="pl-s">Wild Cherry</div></div>
 <div class="dk-prog">
-<div class="pl-prog"><span class="pl-pos">3:23</span>
-<div class="pl-bar" data-pl="seek"><i style="width: 67.67%;"></i></div><span class="pl-dur">-1:37</span></div></div>
+<div class="pl-prog"><span class="pl-pos">1:01</span>
+<div class="pl-bar" data-pl="seek"><i style="width: 20.33%;"></i></div><span class="pl-dur">-3:59</span></div></div>
 <div class="dk-ctl">
-<button class="on" data-pl="shuf" aria-label="Shuffle">
+<button data-pl="shuf" aria-label="Shuffle">
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg></button>
 <button data-pl="prev" aria-label="Previous">
@@ -494,17 +513,21 @@
 <path d="M6 5v14"></path></svg></button>
 <button class="pl-pp" data-pl="pp" aria-label="Play or pause">
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
-<path class="f" d="M8.5 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L10 4.64a1 1 0 0 0-1.5.86Z"></path></svg></button>
+<rect class="f" x="6.5" y="5" width="3.6" height="14" rx="1.2"></rect>
+<rect class="f" x="13.9" y="5" width="3.6" height="14" rx="1.2"></rect></svg></button>
 <button data-pl="next" aria-label="Next">
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path class="f" d="m6 5 9 7-9 7V5Z"></path>
-<path d="M18 5v14"></path></svg></button></div>
+<path d="M18 5v14"></path></svg></button>
+<button data-pl="rep" aria-label="Repeat">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<path d="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"></path></svg></button></div>
 <div class="dk-vol">
 <button data-pl="mute" aria-label="Mute">
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
 <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
-<input class="pl-v" type="range" min="0" max="100" step="1" value="100" style="--p:100%" aria-label="Volume"><b class="pl-n">100%</b></div>
+<input class="pl-v" type="range" min="0" max="100" step="1" value="40" style="--p:40%" aria-label="Volume"><b class="pl-n">40%</b></div>
 <div class="dk-more">
 <div class="speakers" role="group" aria-label="Speaker">
 <button data-mu="spk" data-ent="media_player.demo_lounge_audio" class="on">
@@ -512,20 +535,14 @@
 <button data-mu="spk" data-ent="media_player.demo_speaker_2" class="">
 <ha-icon icon="mdi:speaker"></ha-icon>Study</button>
 <button data-mu="spk" data-ent="media_player.demo_second_tv" class="">
-<ha-icon icon="mdi:television"></ha-icon>TV</button></div></div></div>
-<div class="lib">
-<home-music-library embedded=""></home-music-library></div></section>
-<div class="film-menu">
-<movie-night-card embedded="" fill=""></movie-night-card></div></div></div></div>
+<ha-icon icon="mdi:television"></ha-icon>TV</button></div></div></div></div></div></div></div>
 <nav class="panels low" aria-label="Screens">
-<button data-tab="home">
+<button data-tab="home" aria-current="page">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
 <button data-tab="lights">
 <ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights</span></button>
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
-<button data-tab="media" aria-current="page">
-<ha-icon icon="mdi:play-circle-outline"></ha-icon><span>Media</span></button>
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
 <div class="smoke banner">
@@ -542,5 +559,13 @@
 <div class="toast" id="toast"></div>
 
 ## Buttons
-[0] data-pl=info "Play That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html 39c42dc8
+[0] data-pl=info "Play That Funky MusicWild Cherry"
+  tap 1: more-info media_player.demo_lounge_audio; html 167c62e5
+[1] data-pl=rep ""
+  tap 1: call media_player.repeat_set {"entity_id":"media_player.demo_lounge_audio","repeat":"all"}; html 167c62e5
+[2] data-ent=media_player.demo_lounge_audio data-mu=spk "Lounge"
+  tap 1: html 167c62e5
+[3] data-ent=media_player.demo_speaker_2 data-mu=spk "Study"
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_speaker_2","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to Study"; button class "pend"; html cbda1bc1
+[4] data-ent=media_player.demo_second_tv data-mu=spk "TV"
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_second_tv","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to TV"; button class "pend"; html 30d0df56

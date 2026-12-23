@@ -1,9 +1,9 @@
-// The tabs in the top bar; on a narrow phone they are a bar along the bottom edge. All but Media are the map:
-// its colours, the side panel and what a tap on a room does change. Media is screens-part.ts. The open tab is in the
-// address (#chores), so a link or a reload keeps it and Back returns to Home.
+// The tabs in the top bar; on a narrow phone they are a bar along the bottom edge. All of them are the plan: what it shows, the
+// side panel and what a tap on a room does change. The open tab is in the address (#chores), so a link or a reload keeps it and
+// Back returns to Home.
 
 import type { HomeMap } from './card.ts';
-import { devicesOf, mainPlayer } from '../../home/home.ts';
+import { devicesOf } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
 import { TABS } from '../../home/settings.ts';
 import type { Tab } from '../../home/settings.ts';
@@ -12,7 +12,6 @@ const LOOK: Record<Tab, { name: string; icon: string }> = {
   home: { name: 'Home', icon: 'floor-plan' },
   lights: { name: 'Lights', icon: 'lightbulb-outline' },
   climate: { name: 'Climate', icon: 'thermometer' },
-  media: { name: 'Media', icon: 'play-circle-outline' },
   chores: { name: 'Chores', icon: 'robot-vacuum' },
 };
 
@@ -22,7 +21,6 @@ export function tabsOf(home: Home) {
     home: true,
     lights: home.lit.length > 0 || home.floors.some((floor) => floor.rooms.some((room) => room.lamps.length)),
     climate: home.rooms.some((room) => room.climate || room.temperature || room.humidity),
-    media: !!mainPlayer(home),
     chores: devicesOf(home, 'vacuum').length > 0,
   };
   const tabs = (home.tabs ?? TABS).filter((tab) => has[tab]);
@@ -61,10 +59,6 @@ export class TabsPart {
     return location.pathname.split('/')[1] ?? '';
   }
 
-  get onMap() {
-    return this.tab !== 'media';
-  }
-
   /** Shows the tab in the address, unless the address is already another dashboard's. */
   private follow = () => {
     if (this.dashboardNow() !== this.dashboard) return;
@@ -73,7 +67,7 @@ export class TabsPart {
 
   open(tab: Tab) {
     if (tab === this.tab) {
-      if (tab === 'home') this.card.showRoom(undefined);
+      if (tab === 'home') this.card.clear();
       return;
     }
     const address = location.pathname + location.search + (tab === 'home' ? '' : `#${tab}`);

@@ -22,7 +22,7 @@ module](docs/devices.md). [docs/setup.md](docs/setup.md) also works without an L
 
 | Card | Lovelace type |
 |---|---|
-| Home Map: the floor plan with tabs for Lights, Climate, Media and Chores | `custom:floorplan-panel-card` |
+| Home Map: the floor plan with tabs for Lights, Climate and Chores, and music and films beside it | `custom:floorplan-panel-card` |
 | Overview: the home on one page | `custom:overview-panel-card` |
 | Room panel: a small touch screen in one room | `custom:living-room-panel-card` |
 | Lights, robot vacuum | `custom:lights-panel-card`, `custom:vacuum-panel-card` |

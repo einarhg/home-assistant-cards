@@ -1,6 +1,5 @@
 // The CSS of the music library window.
 
-import { TRAY } from '../../ui/panel.ts';
 import { SKY, SKY_INK, boxSizingCss, controlResetCss, u } from '../../ui/styles.ts';
 
 export const CSS = [
@@ -76,28 +75,29 @@ export const CSS = [
   '.toast.err{background:#e5484d;color:#fff}',
 ].join('');
 
-/** As part of a page: the page's own card is round it. */
+/** Over a page: no frame, large covers, and buttons that stand out from what is behind them. */
 export const EMBEDDED_CSS = `
-  :host{--u:4.2px;z-index:0}
+  :host{position:relative;inset:auto;--u:4.2px;z-index:0}
   .wrap{padding:0;background:none}
-  .bar{display:flex;align-items:center;gap:8px;flex:none}
+  .bar{display:flex;align-items:center;gap:8px;flex:none;padding-right:var(--close,0)}
   .bar .ttl{margin:0 4px;font-size:16px}
-  .bar button{flex:none;width:52px;height:52px;border-radius:17px;background:${TRAY};color:#acd7ff;display:grid;place-items:center;--mdc-icon-size:24px}
+  .bar :is(button,nav,.sbar){background:#141d38f2}
+  .bar button{flex:none;width:52px;height:52px;border-radius:17px;color:#acd7ff;display:grid;place-items:center;--mdc-icon-size:24px}
   .bar button[aria-pressed=true]{background:${SKY};color:${SKY_INK}}
   .bar .go{background:${SKY};color:${SKY_INK}}
   .bar .mi{width:24px;height:24px}
-  .bar nav{flex:1;min-width:0;display:flex;padding:4px;gap:4px;border-radius:17px;background:${TRAY}}
+  .bar nav{flex:0 1 520px;min-width:0;display:flex;padding:4px;gap:4px;border-radius:17px}
   .bar nav button{flex:1 1 auto;width:auto;min-width:0;height:44px;padding:0 4px;border-radius:13px;background:none;
     color:inherit;font-size:14px;font-weight:500}
   .bar nav button[aria-pressed=true]{background:${SKY}}
-  .bar .sbar{flex:1;min-width:0;height:52px;margin:0;padding:0 14px;border-radius:17px;background:${TRAY}}
+  .bar .sbar{flex:1;min-width:0;height:52px;margin:0;padding:0 14px;border-radius:17px}
   .bar .sbar input{font-size:16px}
   .bar .sbar button{width:32px;height:44px;background:none;color:inherit}
-  .list{margin-top:14px;padding:2px 2px 28px;scrollbar-width:none;
+  .list{margin-top:14px;padding:2px 2px 28px;scrollbar-width:none;overscroll-behavior:contain;
     -webkit-mask:linear-gradient(#000 calc(100% - 36px),#0000);mask:linear-gradient(#000 calc(100% - 36px),#0000)}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:16px 14px}
-  .th{border-radius:12px}
-  .tt{padding-top:7px;min-height:44px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(var(--cover,138px),1fr));gap:18px 16px}
+  .th{border-radius:14px;box-shadow:0 6px 20px #0007}
+  .tt{padding-top:7px;min-height:44px;text-shadow:0 1px 4px #060b1c,0 0 12px #060b1c}
   .tname{position:relative;margin:0;font-weight:500;line-height:1.3;white-space:nowrap;text-overflow:ellipsis}
   .tt[data-a] .tname{width:fit-content;max-width:100%;padding-right:16px}
   .tname ha-icon{position:absolute;top:0;right:-2px;--mdc-icon-size:17px;color:#8ea0c4}
@@ -105,24 +105,5 @@ export const EMBEDDED_CSS = `
   .round{text-align:center}
   .msg{padding:24px 0;font-size:15px}
   .toast{bottom:14px}
-  :host([shelf]){position:static}
-  :host([shelf]) .wrap{position:relative}
-  :host([shelf]) .list{flex:none;display:flex;gap:12px;min-height:151px;margin:12px -15px 0;padding:3px 15px 0;overflow:auto hidden;-webkit-mask:none;mask:none}
-  :host([shelf]) .grid{display:contents}
-  :host([shelf]) :is(.tile,.row){flex:0 0 104px;width:104px}
-  :host([shelf]) .row{display:block;padding:0;border:0}
-  :host([shelf]) .row .th{width:100%;height:auto;padding-top:100%;border-radius:12px}
-  :host([shelf]) .rt{margin:7px 0 0}
-  :host([shelf]) .rt b{font-size:13px;font-weight:500;line-height:1.3}
-  :host([shelf]) .rt span{font-size:13px;line-height:1.3;color:#a9b7d2;opacity:1}
-  :host([shelf]) :is(.gh,.row>ha-icon){display:none}
-  :host([shelf]) :is(.msg,.spin){margin:auto}
-  :host([shelf]) .moreb{flex:none;align-self:center;margin:0}
-  @media(max-width:599px){
-    .bar nav button{font-size:13px;padding:0 2px}
-    :host([shelf]) .list{min-height:129px;margin-top:10px}
-    :host([shelf]) .tt{min-height:32px}
-    :host([shelf]) :is(.tile,.row){flex-basis:94px;width:94px}
-    :host([shelf]) :is(.tby,.rt span){display:none}
-  }
+  @media(max-width:599px){.bar nav button{font-size:13px;padding:0 2px}}
 `;

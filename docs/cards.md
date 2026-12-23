@@ -26,10 +26,13 @@ On every card, right-click a control that has a long press to run the same actio
 |---|---|
 | `floor` | The floor that shows first, by its ID. The first one unless set |
 
-The tabs are in the top bar, or along the bottom edge on phones: Home, Lights, Climate, Media and Chores. A tab shows
-when the home has something for it. Tap **Home** to clear the selection. The open tab is in the address (`#lights`),
-so Back returns to Home. All but Media are the plan, at the same place and size: what it shows changes, and what a tap on a
-room does. Lights and Climate open on the room picked last.
+The tabs are in the top bar, or along the bottom edge on phones: Home, Lights, Climate and Chores. A tab shows when the home
+has something for it. Tap **Home** to clear the selection. The open tab is in the address (`#lights`), so Back returns to
+Home. The plan keeps its place and size on every tab: what it shows changes, and what a tap on a room does. Lights and
+Climate open on the room picked last.
+
+One thing at a time can lie over the plan: the list of all rooms in Lights, or the music library on Home. The same button
+closes it again, and so do its ✕, Escape and another tab.
 
 ### Home
 
@@ -37,8 +40,8 @@ The plan shows the light of the lamps and the sun, and each room's temperature a
 sensor notices somebody. A home with several floors has a button for each below the plan. Robots, warnings and rooms
 switch to the right floor by themselves.
 
-With no room selected, the side panel shows media, weather, the robots and the home's buttons (`actions`). A button with
-`confirm` waits for a second tap, and so does **Vacuum everywhere**. The cover of the music opens the Media tab.
+With no room selected, the side panel shows [music and films](#music-and-films), weather, the robots and the home's buttons
+(`actions`). A button with `confirm` waits for a second tap, and so does **Vacuum everywhere**.
 
 The headline says the one thing that matters most right now. Below it a line takes turns with the rest: how warm it is,
 the lamps, the music, and what heats for hours. The button at the top right shows the number of warnings, or a heart with
@@ -52,9 +55,21 @@ has a row for each. Last comes **Vacuum this room**, for rooms the robot can cle
 Lock a door from its room. To unlock it, tap the lock on the plan or **More** in the room, and use Home Assistant's own
 dialog.
 
-While a film plays or is paused on the TV, its controls and progress replace the music on the map, and the TV glows.
-Hold the speaker to open the Media tab, where the music is too. When the film stops, the music comes back. The TV on the plan opens the menu for
-films, and so does the films room's sheet.
+### Music and films
+
+One card in the side panel on Home. While nothing plays, it has the last song with a button to go on, and what was played or
+added last, one tap each. While music plays, it is the player with its volume. While a film plays or is paused on the TV, its
+controls and progress take the place of the music, with the lights for it below, and the TV on the plan glows. When the film
+stops, the music comes back.
+
+**All music**, the cover, or holding the speaker on the plan opens the music library over the plan. The record player has the
+side panel meanwhile, with a button for each speaker to move the music there. **Recent** lists playlists and albums: played
+last, then added last. Tap a cover to play it: the plan comes back, and the cover flies to the speaker. Tap its name to see
+the songs, and there **Add to queue** to pick several. Radio shows once the library has stations. For a player without a
+library, the cover opens Home Assistant's details.
+
+**Movie night** opens the [menu for films](#films) in the side panel, and its lights show on the plan. The TV on the plan opens
+it too, and so does the films room's sheet.
 
 ### A room's lights
 
@@ -83,14 +98,6 @@ The rooms take the colour of their temperature, or of their humidity. A room wit
 **Unknown** means that a reading is missing. Tap a room to open it beside the plan: what it is now, its target with
 − and +, its last 24 hours, and the modes of its thermostat. Its name opens the thermostat's details.
 
-### Media
-
-It has the music card and the menu for films, which shows the film and its controls while one is on. The music
-  card is the player, and with a music library a button for each speaker to move the music there, and the library.
-  **Recent** lists playlists and albums: played last, then added last. Tap a cover to play it, its name to see the
-  songs. Radio shows once the library has stations. On narrow screens the library is one row to swipe, and on a phone
-  the film comes first while one plays.
-
 ### Chores
 
 The same plan picks rooms for the robot. Tap rooms, choose how to clean, and start: one command takes them all. With
@@ -108,11 +115,10 @@ new reading arrives. Any other robot says at its dock that it cleans, goes home 
 
 ### Phones, folding screens and tablets
 
-- On compact phones, tap a room to set its lights. The plan moves so that the room stays in view above its controls. The
-  home's buttons are right under the plan.
+- Where the side panel is below the plan, the plan is pinned and the panel slides over it, with the home's buttons first.
+- On compact phones, tap a room to set its lights. The plan moves so that the room stays in view above its controls.
 - Unfolded screens (600–939 CSS pixels wide, at least 560 high, at most 1.5 times as tall as wide) have the lamps' buttons
-  in Lights. Landscape puts the controls beside it from 750 pixels. Portrait keeps the header visible while the plan
-  and the controls scroll together.
+  in Lights. Landscape puts the controls beside the plan from 750 pixels.
 - Tall screens turn the plan. Short and nearly square screens keep it lying down.
 
 ### Which lamps count

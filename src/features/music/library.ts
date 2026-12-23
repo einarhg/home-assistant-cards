@@ -38,7 +38,7 @@ export function openLibrary(
   return { setHass(h: LibraryHass | undefined) { browser.hass = h; }, close };
 }
 
-/** The library as part of a page, always open. Give it an `entity`, a `library` and `hass`; `shelf` lays it in one row to swipe. */
+/** The library over a page, without a frame. Give it an `entity`, a `library` and `hass`, and `recent` when you have it. */
 export function libraryElement() {
   defineMusicLibrary();
   const library = document.createElement('home-music-library');

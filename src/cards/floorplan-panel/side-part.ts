@@ -1,10 +1,8 @@
-// The side panel on Home (below the map in portrait): music, weather, the vacuum and the home's buttons. Each card redraws
-// only when its HTML changes.
+// The side panel on Home (below the map in portrait): music or a film (media-part.ts), weather, the vacuum and the home's
+// buttons. Each card redraws only when its HTML changes.
 
 import { filmOn, filmSetup } from '../../devices/player/film.ts';
-import { filmHtml } from '../../features/films/player.ts';
-import { playerHtml, readPlayer, tickPlayers } from '../../features/music/music.ts';
-import { mainPlayer } from '../../home/home.ts';
+import { tickPlayers } from '../../features/music/music.ts';
 import type { HomeMap } from './card.ts';
 import { actionsHtml, vacuumsHtml, weatherCardHtml } from './rail.ts';
 
@@ -47,11 +45,11 @@ export class SidePart {
         el.innerHTML = html;
       }
     };
-    const { film } = this;
-    const player = card.music.player();
-    if (film) put('rc-mu', filmHtml(h, filmSetup(home), film, { idle: readPlayer(h, player).idle }));
-    else if (mainPlayer(home)) put('rc-mu', playerHtml(h, home, player, { volume: false }));
-    else sr.getElementById('rc-mu')?.remove();
+    if (!card.music.volumeDrag) { // while its volume is held, the player stays as it is
+      const media = card.media.html();
+      if (media) put('rc-mu', media);
+      else sr.getElementById('rc-mu')?.remove();
+    }
     if (home.weather) put('rc-wx', weatherCardHtml(h, home, card.forecast(), card.dailyForecast()));
     const vacuums = vacuumsHtml(h, home, (vacuum) => card.vacuumControl.busy(vacuum), card.confirm.armed);
     if (vacuums) put('rc-vac', vacuums);

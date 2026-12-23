@@ -60,7 +60,7 @@ export function sheetBodyHtml(model: PlanModel, room: MapRoom, x: {
   at(vacuum: Vacuum): string | undefined;
 }) {
   const { films } = model.home;
-  const menu = `<button class="sec movie-link" data-shortcut="movie">${haIcon('mdi:movie-open-outline')}${esc(films?.name ?? 'Movie night')}</button>`;
+  const menu = `<button class="sec movie-link" data-media="film">${haIcon('mdi:movie-open-outline')}${esc(films?.name ?? 'Movie night')}</button>`;
   return [
     films && room.id === films.room ? menu : '', climateSection(model, room, x.target), deviceSections(model, room), cleanSection(model, room, x.at),
   ].join('');

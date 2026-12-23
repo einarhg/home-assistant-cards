@@ -4,6 +4,8 @@ export { readPlayer, playPosition, trackTime, playerSignature } from '../../devi
 export { libraryOf, speakerName } from '../../devices/player/index.ts';
 export { eqBars, musicCss, playerCss, playerHtml, playerPageCss, playerStripCss } from './player.ts';
 export { Deck, deckCss } from './deck.ts';
+export { RecentMusic, restCss, restHtml, restTile } from './rest.ts';
 export { bindPlayer, tickPlayers, toggleMute, setVolume } from './controls.ts';
 export { libraryElement } from './library.ts';
+export type { Played } from './browser.ts';
 export { LibraryHost } from './host.ts';

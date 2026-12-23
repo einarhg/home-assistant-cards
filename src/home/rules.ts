@@ -82,6 +82,14 @@ export function oneOf<T extends string | number>(...values: T[]): Rule<T> {
   return rule(values.length > 1 ? `one of ${values.map(shown).join(', ')}` : shown(values[0]), { enum: values }, (v) => values.includes(v as T));
 }
 
+/** Also accepts values that older settings may have. They do nothing any more, so the reference and the schema leave them out. */
+export const formerly = <T>(field: Rule<T>, ...values: readonly string[]): Rule<T> => ({
+  schema: field.schema,
+  check(value, path, problems) {
+    if (!values.some((old) => old === value)) field.check(value, path, problems);
+  },
+});
+
 export function list<T>(item: Rule<T>, least = 0): Rule<T[]> {
   return {
     schema: { type: 'array', items: item.schema, ...(least && { minItems: least }) },

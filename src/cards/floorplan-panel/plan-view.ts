@@ -86,7 +86,7 @@ function overlayHtml(model: PlanModel) {
   });
   const screen = films && model.placed('tv').find((tv) => tv.at && (!films.tv || tv.id === films.tv))?.at;
   const cinema = screen && [
-    `<button class="cinema" data-shortcut="movie" title="${menu}" aria-label="${menu}" ${place(...screen)}>`, haIcon('mdi:movie-open-outline'), '</button>',
+    `<button class="cinema" data-media="film" title="${menu}" aria-label="${menu}" ${place(...screen)}>`, haIcon('mdi:movie-open-outline'), '</button>',
   ].join('');
   const buttons = model.lamps().map(({ key, lamp }) =>
     `<div class="fx" id="fx${key}" data-fx="${key}" ${place(lamp.x, lamp.y)} title="${esc(lamp.name)}">${haIcon(lamp.icon || 'mdi:lightbulb')}</div>`);

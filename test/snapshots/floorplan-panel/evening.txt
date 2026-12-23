@@ -22,8 +22,6 @@
 <ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights</span></button>
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
-<button data-tab="media">
-<ha-icon icon="mdi:play-circle-outline"></ha-icon><span>Media</span></button>
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
 <div class="chips">
@@ -430,7 +428,13 @@
 <button class="" data-pl="lib" aria-label="Music library">
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
 <path d="M3 6h13M3 12h9M3 18h9M21 15V6"></path>
-<circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div></div></div></div>
+<circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div>
+<div class="pl-vol">
+<button class="" data-pl="mute" aria-label="Mute">
+<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
+<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
+<input class="pl-v" type="range" min="0" max="100" step="1" value="100" style="--p:100%" aria-label="Volume"></div></div></div></div>
 <div id="rc-wx" class="card rc">
 <div class="wx-now" data-more="weather.demo_forecast_home">
 <ha-icon icon="mdi:weather-night"></ha-icon>
@@ -476,8 +480,7 @@
 <button class="abtn" data-action="lights-off">
 <ha-icon icon="mdi:power"></ha-icon>All off</button>
 <button class="abtn" data-action="script.demo_open_downstairs_door">
-<ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div></div></div>
-<div class="screen" id="screen"></div></div>
+<ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div></div></div></div>
 <nav class="panels low" aria-label="Screens">
 <button data-tab="home" aria-current="page">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
@@ -485,8 +488,6 @@
 <ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights</span></button>
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
-<button data-tab="media">
-<ha-icon icon="mdi:play-circle-outline"></ha-icon><span>Media</span></button>
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
 <div class="smoke banner">
@@ -504,16 +505,16 @@
 
 ## Buttons
 [0] data-alert= "2"
-  tap 1: html a2969d13
+  tap 1: html 8f619df4
 [1] data-room=7 "LaundryEmpty washer"
-  tap 1: html 8be3f0cb
+  tap 1: html 27aafbb2
 [2] data-room=8 "Balcony-2.3° · 43%"
-  tap 1: button class "rchip sel"; html 694f6d34
+  tap 1: button class "rchip sel"; html 8d234e4f
 [3] data-dock=robot data-kind=vacuum "Going home"
-  tap 1: html 1ffb7645
+  tap 1: html 94e7b08a
 [4] data-pl=info "Paused · LoungePlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html 7be61a62
+  tap 1: more-info media_player.demo_lounge_audio; html d4565b8b
 [5] data-more=weather.demo_forecast_home "-2°Clear nightWind 1 m/s N · 77% humidity"
-  tap 1: more-info weather.demo_forecast_home; html 7be61a62
+  tap 1: more-info weather.demo_forecast_home; html d4565b8b
 [6] data-robot=robot data-vac=all "Vacuum everywhereGoing home · 31%"
-  tap 1: button text "Tap againGoing home · 31%"; button class "pb rc-vb warn"; html 6e7538bc
+  tap 1: button text "Tap againGoing home · 31%"; button class "pb rc-vb warn"; html 152c41eb

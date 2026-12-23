@@ -13,12 +13,11 @@
 //   lights-part.ts         Lights: how bright the rooms are, the room picked, and all of them over the plan
 //   climate-part.ts        Climate: how warm the rooms are, and the room picked
 //   clean-part.ts          Chores: picking rooms, the vacuum and the appliances
-//   screens-part.ts        Media in place of the plan
-//   media-part.ts          the Media tab: the player with the music library, and films
+//   media-part.ts          music and films in the side panel, and the library over the plan
 //   overlay-part.ts        what can lie over the plan, one thing at a time
 //   sheet-part.ts          the room sheet and its buttons
 //   music-part.ts          which speaker it controls, and the player's taps
-//   popup-part.ts          appliances, Climate, films and vacuum popups
+//   popup-part.ts          appliances and vacuum popups
 //   plan-view.ts         the plan as HTML: the drawing, names, light buttons
 //   labels.ts            what a room's name says, and its colour
 //   room-tiles.ts        a tile for each room over the plan, and how what is on the plan flies there and back

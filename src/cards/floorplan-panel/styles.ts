@@ -8,12 +8,12 @@ import { climateCss } from './climate-styles.ts';
 import { layoutCss } from './layout-styles.ts';
 import { lightsCss } from './lights-styles.ts';
 import { overlayCss } from './overlay-styles.ts';
+import { mediaCss } from './media-styles.ts';
 import { pageCss } from './page-styles.ts';
 import { fixturesCss, liveCss, planCss } from './plan-styles.ts';
-import { screensCss } from './screens-styles.ts';
 import { roomSheetCss } from './sheet-styles.ts';
 import { sideCss } from './side-styles.ts';
 
 export const CSS = [
-  pageCss, planCss, sideCss, fixturesCss, roomSheetCss, liveCss, overlayCss, lightsCss, layoutCss, climateCss, choresCss, screensCss,
+  pageCss, planCss, sideCss, fixturesCss, roomSheetCss, liveCss, overlayCss, lightsCss, mediaCss, layoutCss, climateCss, choresCss,
 ].join('');

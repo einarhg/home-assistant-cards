@@ -60,10 +60,10 @@ export function wireActions(card: HomeMap) {
     overlay: (_el, name) => overlays[name]?.(),
     tab: (_el, tab) => card.tabs.open(tab as Tab),
     cl: (el, value) => card.clean.action(el, value),
-    shortcut(_el, key) {
-      if (key === 'movie') card.popup.open(key);
-      if (key === 'climate') card.tabs.open(key);
-    },
+    media: (_el, what) => (what === 'film' ? card.media.toggleFilm() : card.media.close()),
+    recent: (el, index) => { if (el instanceof HTMLElement) card.media.play(Number(index), el); },
+    preset: (_el, preset) => card.media.preset(preset),
+    shortcut: (_el, tab) => card.tabs.open(tab as Tab),
     climate: (el, what) => card.climate.action(what, el.dataset.v),
     act(el) {
       switch (el.dataset.act) {

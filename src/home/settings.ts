@@ -2,8 +2,8 @@
 // (store.ts), and homes for tests are folders in config/. docs/settings.md is made from this file.
 
 import {
-  about, box, byName, colour, entity, flag, icon, id, line, list, matrix, maybe, number, object, oneOf, page, percent, point,
-  positive, text, variants,
+  about, box, byName, colour, entity, flag, formerly, icon, id, line, list, matrix, maybe, number, object, oneOf, page, percent,
+  point, positive, text, variants,
 } from './rules.ts';
 import type { Of, Rule } from './rules.ts';
 
@@ -184,7 +184,7 @@ const films = object({
 });
 
 /** The Home Map's tabs, in the order they have unless the home sets another. */
-export const TABS = ['home', 'lights', 'climate', 'media', 'chores'] as const;
+export const TABS = ['home', 'lights', 'climate', 'chores'] as const;
 export type Tab = typeof TABS[number];
 /** Overview's sections, apart from the alert and the header, which always show. */
 export const SECTIONS = ['actions', 'climate', 'rooms', 'laundry', 'security', 'history', 'vacuum', 'music', 'weather', 'health'] as const;
@@ -210,7 +210,8 @@ export const settings = object({
     climate_modes: maybe(about('Which thermostat modes get a button', list(text))),
     separate_lights: maybe(about('Lights that are no lamp on the plan count as one when they are named like "Bed 1" and "Bed 2".'
       + ' Names in this list, like "Bed", stay apart', list(text))),
-    tabs: maybe(about('Which tabs the Home Map has, in order. All there is something for unless set', list(oneOf(...TABS)))),
+    // Media was a tab until its music and films moved to Home.
+    tabs: maybe(about('Which tabs the Home Map has, in order. All there is something for unless set', list(formerly(oneOf(...TABS), 'media')))),
     sections: maybe(about('Which sections Overview has. All there is something for unless set', list(oneOf(...SECTIONS)))),
     ignored_findings: maybe(about('What Home health leaves out: entities with a problem that is known. One that is offline stands for its whole device.'
       + ' Its Ignore button adds them', list(entity()))),

@@ -29,7 +29,6 @@ import { OverlayPart } from './overlay-part.ts';
 import { pageHtml } from './page.ts';
 import { PopupPart } from './popup-part.ts';
 import { RobotPart } from './robot-part.ts';
-import { ScreensPart } from './screens-part.ts';
 import { SheetPart } from './sheet-part.ts';
 import { SidePart } from './side-part.ts';
 import { CSS } from './styles.ts';
@@ -82,7 +81,6 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   climate: ClimatePart;
   lights: LightsPart;
   overlay: OverlayPart;
-  screens: ScreensPart;
   media: MediaPart;
   /** The room last opened on the map or picked in Lights or Climate. */
   picked: string | undefined;
@@ -108,7 +106,6 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.climate = new ClimatePart(this);
     this.lights = new LightsPart(this);
     this.overlay = new OverlayPart(this);
-    this.screens = new ScreensPart(this);
     this.media = new MediaPart(this);
     this.sheet = new SheetPart(this);
     this.music = new MusicPart(this);
@@ -228,14 +225,21 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.redraw();
   }
 
-  /** The tabs are one map: its colours, the side panel and what a tap on a room does change. Media replaces it. */
+  /** Home as it is with nothing opened. */
+  clear() {
+    this.overlay.close();
+    this.media.close();
+    this.showRoom(undefined);
+  }
+
+  /** The tabs are one map: what it shows, the side panel and what a tap on a room does change. */
   showTab(tab: Tab) {
     this.overlay.close();
+    this.media.close();
+    this.shadowRoot.getElementById('root')?.scrollTo({ top: 0 }); // on a phone the panel may cover the plan
     if (tab === 'chores') this.clean.start(this.room);
     this.room = undefined;
     for (const name of ['lights', 'climate', 'chores']) this.classList.toggle(name, tab === name);
-    this.classList.toggle('away', !this.tabs.onMap);
-    this.screens.open();
     if (!this.hass) return;
     this.redraw();
     this.fitPlan();
@@ -275,8 +279,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     if (this.popup.panel) this.placePopup(sr.getElementById('wpop')!);
     const w = stage.clientWidth;
     const h = stage.clientHeight;
-    const away = !this.tabs.onMap && width > 0; // another screen is open: build the plan now, size it when it shows
-    if (!away && (!w || !h)) return;
+    if (!w || !h) return;
     const { view } = this.floor;
     const pw = port ? view.h : view.w;
     const ph = port ? view.w : view.h;
@@ -317,7 +320,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.climate.draw();
     this.lights.draw();
     this.clean.draw();
-    this.screens.draw();
+    this.media.draw();
     this.map.drawWeather(this.model);
     this.sheet.draw();
     this.overlay.draw();

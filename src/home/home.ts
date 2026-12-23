@@ -7,7 +7,7 @@ import { unitsOf } from '../core/units.ts';
 import type { UnitSource, Units } from '../core/units.ts';
 import { geometry } from './plan.ts';
 import type { Point } from './plan.ts';
-import { settings as rules } from './settings.ts';
+import { settings as rules, TABS } from './settings.ts';
 import type { ActionSettings, DeviceSettings, FloorSettings, RoomSettings, Screen, Section, Settings, Tab } from './settings.ts';
 import type { Problem } from './rules.ts';
 
@@ -249,7 +249,7 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
     actions: (set.actions ?? []).map(({ show = SCREENS, message, ...a }) => ({ ...a, show, message: message ?? a.name })),
     climateModes: set.home?.climate_modes ?? ['off', 'auto', 'heat', 'cool'], separateLights: set.home?.separate_lights ?? [],
     ignoredFindings: set.home?.ignored_findings ?? [],
-    pages: set.home?.pages ?? {}, tabs: set.home?.tabs, sections: set.home?.sections,
+    pages: set.home?.pages ?? {}, tabs: set.home?.tabs?.filter((tab) => TABS.includes(tab)), sections: set.home?.sections,
   };
   return problems.length ? { problems, missing } : { home, problems, missing };
 }

@@ -12,11 +12,11 @@ import { haIcon } from '../../ui/icon.ts';
 
 /**
  * What player `id` is playing. By default the block in the films menu (.film, filmCss). `player` draws it
- * as the shared music player instead (playerCss): `page` the whole-page layout (playerPageCss), `idle` as low as a player with
- * nothing loaded, so the Home Map's card keeps its height. Its buttons then carry data-film, not data-a.
+ * as the shared music player instead (playerCss): `page` the whole-page layout (playerPageCss), `extra` HTML at its end. Its
+ * buttons then carry data-film, not data-a.
  */
 export function filmHtml(
-  hass: (HassStates & HassPictures) | undefined, setup: FilmSetup, id?: string, player?: { idle?: boolean; page?: boolean },
+  hass: (HassStates & HassPictures) | undefined, setup: FilmSetup, id?: string, player?: { page?: boolean; extra?: string },
 ) {
   const st = stateObj(hass, id);
   if (!id || !st) return '';
@@ -48,11 +48,12 @@ export function filmHtml(
       <div class="pl-top">${art}<div class="pl-tt" style="cursor:default">
         <div class="pl-k">${status}</div><div class="pl-t">${esc(first)}</div><div class="pl-s">${esc(second) || '&nbsp;'}</div>
       </div></div>
-      <div class="pl-prog"${player.idle ? ' style="height:calc(var(--u)*5.4);justify-content:center"' : ''}>
+      <div class="pl-prog">
         <div class="pl-bar" style="cursor:default"><i></i></div>
         <div class="pl-times"><span class="pl-pos"></span><span class="pl-dur"></span></div>
       </div>
       <div class="pl-ctl transport" style="--mdc-icon-size:calc(var(--u)*${player.page ? 6 : 3.3})">${controls}</div>
+      ${player.extra ?? ''}
     </div></div>`;
   }
   return `<section class="film">
