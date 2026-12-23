@@ -32,7 +32,7 @@ import type { HassServices, HassStates, ServiceData } from '../core/ha.ts';
 import { homeStore } from '../home/store.ts';
 import type { SettingsHass } from '../home/store.ts';
 import type { Home } from '../home/home.ts';
-import { troubleHtml } from './trouble.ts';
+import { troubleHtml, troubleNotice } from './trouble.ts';
 import { esc } from '../core/text.ts';
 import { toastCss } from './styles.ts';
 
@@ -104,7 +104,12 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
 
   connectedCallback() {
     selfUpdate.add(this);
-    this.leave = homeStore.subscribe(() => this.begin());
+    const { worksWithoutHome } = this.constructor as typeof SectionCard;
+    if (!worksWithoutHome) troubleNotice.add(this);
+    // A mistake in the settings leaves the home as it was: the page says so, and the cards go on.
+    this.leave = homeStore.subscribe(() => {
+      if (worksWithoutHome || !this.resolved || homeStore.home !== this.begunFor) this.begin();
+    });
     // While it was away, a dashboard's other view say, the settings may have changed.
     if (this.resolved && homeStore.home === this.begunFor) this.setRunning(true);
     else this.begin();
@@ -112,6 +117,7 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
 
   disconnectedCallback() {
     selfUpdate.remove(this);
+    troubleNotice.remove(this);
     this.leave?.();
     this.leave = undefined;
     this.setRunning(false, true);

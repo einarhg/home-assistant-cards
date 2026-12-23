@@ -121,7 +121,7 @@ class HomeSettings extends BaseCard<object, Hass> {
 
   private statusHtml() {
     const { home, trouble, settings } = homeStore;
-    if (home) {
+    if (home && trouble.kind !== 'wrong') {
       const { rooms, devices, floors } = home;
       const has = [plural(rooms.length, 'room'), plural(devices.length, 'device'), floors.length ? plural(floors.length, 'floor') : 'no floor plan'];
       const parts = reportLines(report(this.hass ?? {}, settings, home)).map(({ title, lines }) =>
@@ -129,7 +129,10 @@ class HomeSettings extends BaseCard<object, Hass> {
       return `<p>${has.join(', ')}. The settings have no mistakes.</p>
         ${parts.join('') || '<p>Everything in them is in Home Assistant. Nothing was found that is on no screen, apart from plain sensors.</p>'}`;
     }
-    if (trouble.kind === 'wrong') return `<p>The cards wait until this is right:</p>${problemsHtml(trouble.problems)}`;
+    if (trouble.kind === 'wrong') {
+      const meanwhile = home ? 'Until this is right, open pages show the home as it was before:' : 'The cards wait until this is right:';
+      return `<p>${meanwhile}</p>${problemsHtml(trouble.problems)}`;
+    }
     if (trouble.kind === 'missing') {
       const guide = `<a href="${GUIDE}" target="_blank" rel="noreferrer">how to set up a home</a>`;
       return `<p>This home has no settings yet. An LLM can write them with you: ${guide}. Or start with what Home Assistant knows.</p>`;
@@ -150,7 +153,7 @@ class HomeSettings extends BaseCard<object, Hass> {
     const actions = !home && trouble.kind === 'missing' ? '<button class="primary" data-a="draft">Make a first version</button>'
       : '<button data-a="copy">Copy</button><button class="primary" data-a="edit">Edit</button>';
     const buttons = this.mayEdit ? `<nav class="two">${actions}</nav>` : '<p>An administrator can change them.</p>';
-    const state = home ? 'Set up' : trouble.kind === 'wrong' ? plural(trouble.problems.length, 'mistake') : '';
+    const state = trouble.kind === 'wrong' ? plural(trouble.problems.length, 'mistake') : home ? 'Set up' : '';
     return `<main><article><header><h2>${haIcon('mdi:home-edit')}Home cards</h2><span>${state}</span></header>
       ${this.text === null ? this.statusHtml() + buttons : this.editorHtml()}</article></main>`;
   }

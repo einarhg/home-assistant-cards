@@ -121,4 +121,20 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     await page.mouse.up();
     assert.equal(await page.locator('.danger').count(),1);
   },
+}, {
+  name: 'a mistake in the settings leaves the panel as it is, and the page says so until it is mended', scenario: 'home-now',
+  async check(page) {
+    const notice = page.locator('.home-cards-notice');
+    await page.evaluate(() => window.changeHome({ 'rooms.office.favorite_scenes': [] }));
+    assert.match(await notice.locator('span').textContent() ?? '', /rooms\.office\.favorite_scenes/);
+    assert.ok(await page.locator('.card.light').isVisible());
+    await page.locator('.lvb-i').first().click();
+    assert.equal((await page.evaluate(() => window.calls)).length, 1);
+    await notice.locator('button').click();
+    assert.equal(await notice.count(), 0);
+    await page.evaluate(() => window.changeHome({ 'rooms.office.colour': 'blue' })); // another one
+    assert.equal(await notice.count(), 1);
+    await page.evaluate(() => window.changeHome({ 'rooms.office.favorite_scenes': null, 'rooms.office.colour': null }));
+    assert.equal(await notice.count(), 0);
+  },
 }];

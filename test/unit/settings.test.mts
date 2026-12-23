@@ -137,10 +137,47 @@ test('the store reads the settings once, follows changes, and says what is wrong
   assert.deepEqual([asked, told], [2, 1], 'the same settings change nothing');
   settings = { version: 2, rooms: { loft: { name: 5 } } };
   await save();
-  assert.deepEqual([store.home, store.trouble], [undefined, { kind: 'wrong', problems: [{ path: 'rooms.loft.name', message: 'expected some text, got 5' }] }]);
+  assert.deepEqual(store.trouble, { kind: 'wrong', problems: [{ path: 'rooms.loft.name', message: 'expected some text, got 5' }] });
+  assert.equal(store.home?.rooms[0]?.name, 'Loft', 'somebody’s slip leaves the home as it was');
+  await assert.rejects(store.change(() => {}), /the settings have a mistake/);
+  settings = readSettings('studio');
+  await save();
+  assert.deepEqual([store.home?.rooms[0]?.name, store.trouble], ['Loft', { kind: 'none' }]);
   settings = undefined;
   await save();
-  assert.deepEqual(store.trouble, { kind: 'missing' });
+  assert.deepEqual([store.home, store.trouble], [undefined, { kind: 'missing' }]);
+  settings = readSettings('studio');
+  await save();
+  assert.equal(store.home?.rooms[0]?.name, 'Loft', 'the same settings come back');
+});
+
+test('an open page follows an area that gets another name or sensor', async () => {
+  const store = new HomeStore();
+  const area = (name: string, temperature: string | null) => ({ office: { name, icon: null, temperature_entity_id: temperature, humidity_entity_id: null } });
+  const connection = {};
+  const hass = (areas: ReturnType<typeof area>) => ({ connection, areas, callWS: async () => ({ [SETTINGS_KEY]: { version: 2, rooms: { office: { area: 'office' } } } }) });
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
+  const first = area('Office', null);
+  store.connect(hass(first));
+  await settle();
+  let told = 0;
+  store.subscribe(() => { told++; });
+  store.connect(hass(first));
+  store.connect(hass({ ...first }));
+  await settle();
+  assert.equal(told, 0, 'nothing that the home uses is different');
+  store.connect(hass(area('Study', 'sensor.study')));
+  await settle();
+  assert.deepEqual([told, store.home?.rooms[0]?.name, store.home?.rooms[0]?.temperature], [1, 'Study', 'sensor.study']);
+});
+
+test('of two saves shortly after each other the newer one shows, also when the older one loads a module', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const store = new HomeStore();
+  const named = (name: string, more = {}) => ({ version: 2, rooms: { loft: { name } }, ...more });
+  await Promise.all([store.show(named('Older', { modules: ['/local/not-there.js'] })), store.show(named('Newer'))]);
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  assert.equal(store.home?.rooms[0]?.name, 'Newer');
 });
 
 test('nobody’s changes are lost: settings that others changed meanwhile are not replaced, and the rest of the page stays', async () => {

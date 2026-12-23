@@ -135,5 +135,5 @@ ha_config_set_dashboard(url_path="home-cards", config_hash="…",
 ```
 
 `ha_config_get_dashboard(url_path="home-cards")` gives the settings and the hash. Open dashboards show the change at
-once. If it was a mistake they say so, with the place. People can edit on the page `/home-cards`, which doesn't save a
+once. If it was a mistake they say so, with the place, and go on as before. People can edit on the page `/home-cards`, which doesn't save a
 mistake. With a copy of this repository, `npm run settings -- pull` brings the changes into it.

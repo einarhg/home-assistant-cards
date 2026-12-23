@@ -60,8 +60,8 @@ export interface SettingsHass {
   locale?: UnitSource['locale'];
 }
 
-/** Why there is no home to show. */
-export type Trouble = { kind: 'loading' | 'missing' | 'unreachable' } | { kind: 'wrong'; problems: Problem[] };
+/** Why there is no home to show. `wrong`: there may be one, from the settings before the mistake. */
+export type Trouble = { kind: 'none' | 'loading' | 'missing' | 'unreachable' } | { kind: 'wrong'; problems: Problem[] };
 
 const FIRST_WAIT = 2000;
 
@@ -73,7 +73,10 @@ export class HomeStore {
   private listeners = new Set<() => void>();
   private connection: unknown;
   private shown = '';
+  /** Counts what there was to show. Only the newest may show, also when an older one still loads its modules. */
+  private turn = 0;
   private hass: SettingsHass | undefined;
+  private areas: Surroundings['areas'];
   private retry: ReturnType<typeof setTimeout> | undefined;
   /** How long until the next try when Home Assistant doesn't answer, in ms. Twice as long each time, up to a minute. */
   private wait = FIRST_WAIT;
@@ -84,12 +87,16 @@ export class HomeStore {
     return () => { this.listeners.delete(listener); };
   }
 
-  /** Called on every update by every card: reads the settings once per connection, and follows changes. */
+  /** Called on every update by every card: reads the settings once per connection, and follows changes of them and of the areas. */
   connect(hass: SettingsHass | undefined) {
     if (!hass?.callWS) return;
     this.hass = hass;
     const connection = hass.connection ?? hass.callWS;
-    if (connection === this.connection) return;
+    if (connection === this.connection) {
+      // Home Assistant hands over the same areas until somebody changes one.
+      if (hass.areas && hass.areas !== this.areas && this.settings !== undefined) void this.show(this.settings);
+      return;
+    }
     this.connection = connection;
     if (!this.home) this.restore();
     void this.load();
@@ -116,7 +123,11 @@ export class HomeStore {
     }
     if (connection !== this.connection) return;
     this.wait = FIRST_WAIT;
-    if (settings === undefined) return this.tell(undefined, { kind: 'missing' });
+    if (settings === undefined) {
+      this.turn++;
+      this.settings = undefined;
+      return this.tell(undefined, { kind: 'missing' });
+    }
     await this.show(settings);
   }
 
@@ -124,15 +135,21 @@ export class HomeStore {
   async change(edit: (settings: Settings) => void) {
     const { hass, settings } = this;
     if (!hass?.callWS || !this.home) throw new Error('there is no connection');
+    if (this.trouble.kind === 'wrong') throw new Error('the settings have a mistake');
     const next = structuredClone(settings) as Settings;
     edit(next);
     await saveSettings((message) => hass.callWS!(message), next, { settings });
     await this.load();
   }
 
-  /** Shows a home. The same settings again change nothing, so no card is drawn anew. */
+  /**
+   * Shows a home. The same settings again change nothing, so no card is drawn anew. With a mistake in them, the home before stays:
+   * somebody's slip must not take the light switches off every wall.
+   */
   async show(settings: unknown) {
+    const turn = ++this.turn;
     const { areas, config, locale } = this.hass ?? {};
+    this.areas = areas;
     // Only the areas the settings use, so a change elsewhere in Home Assistant isn't a change here.
     const used = new Set(isRecord(settings) && isRecord(settings.rooms) ? Object.values(settings.rooms).map((r) => isRecord(r) ? r.area : undefined) : []);
     const surroundings: Surroundings = {
@@ -144,12 +161,18 @@ export class HomeStore {
     };
     this.settings = settings;
     const kept = JSON.stringify([settings, surroundings]);
-    if (kept === this.shown) return;
+    if (this.home && kept === this.shown) {
+      if (this.trouble.kind === 'wrong') this.tell(this.home, { kind: 'none' });
+      else this.trouble = { kind: 'none' };
+      return;
+    }
     const { home, problems } = readHome(settings, surroundings);
-    if (home) await loadModules(isRecord(settings) && Array.isArray(settings.modules) ? settings.modules : []);
+    if (!home) return this.tell(this.home, { kind: 'wrong', problems });
+    await loadModules(isRecord(settings) && Array.isArray(settings.modules) ? settings.modules : []);
+    if (turn !== this.turn) return;
     this.shown = kept;
-    this.tell(home, home ? this.trouble : { kind: 'wrong', problems });
-    if (home) this.keep(kept);
+    this.tell(home, { kind: 'none' });
+    this.keep(kept);
   }
 
   private tell(home: Home | undefined, trouble: Trouble) {

@@ -223,8 +223,8 @@ No check changes a device or turns on an automation.
 
 The home's settings: mistakes with their place, what is no longer in Home Assistant, lights that are missing on the
 plan or in no room, and devices that could be added, that only have the basics, or that no card shows. Whatever is on no
-screen is named here, apart from plain sensors. The cards wait while there is a
-mistake. When somebody deletes an area or an entity in Home Assistant they work on without it, and this page says what
+screen is named here, apart from plain sensors. While there is a mistake, open
+pages go on with the settings from before. When somebody deletes an area or an entity in Home Assistant they work on without it, and this page says what
 to add. For a home without settings it makes a first version from areas and devices. Administrators can edit the
 settings here. It checks while you type, and doesn't replace what somebody else saved meanwhile.
 

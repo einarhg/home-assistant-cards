@@ -21,7 +21,7 @@ export interface Page {
   untouched(): number;
   /** Somebody is changing a dashboard. */
   editing(): boolean;
-  /** The home can't be shown with these cards. */
+  /** These cards don't understand the settings. */
   broken(): boolean;
   /** Home Assistant answers, and has the file. */
   has(address: string): Promise<boolean>;
@@ -112,7 +112,7 @@ const browser: Page = {
   },
   untouched: () => Date.now() - touched,
   editing: () => new URLSearchParams(location.search).get('edit') === '1',
-  broken: () => !homeStore.home && homeStore.trouble.kind === 'wrong',
+  broken: () => homeStore.trouble.kind === 'wrong',
   has: (address) => fetch(address).then(({ ok }) => ok, () => false),
   remember(address) {
     try {
