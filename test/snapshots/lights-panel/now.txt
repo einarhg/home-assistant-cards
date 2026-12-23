@@ -210,13 +210,13 @@
 [15] data-a=lamp data-n=0 data-i=2 ""
   tap 1: call light.turn_off {"entity_id":"light.demo_hallway"}; html 6daecf9c
 [16] data-a=pick data-i=3 "EntryOff"
-  tap 1: button class "lvb sel"; html 15295fd8
+  tap 1: button class "lvb sel"; html 5147b98e
 [17] data-a=switch data-i=3 ""
   tap 1: call light.turn_on {"entity_id":"light.demo_entry"}; html 6daecf9c
 [18] data-a=lamp data-n=0 data-i=3 ""
   tap 1: call light.turn_on {"entity_id":"light.demo_entry"}; html 6daecf9c
 [19] data-a=pick data-i=4 "BathroomOff"
-  tap 1: button class "lvb sel"; html d6e14d0d
+  tap 1: button class "lvb sel"; html 0401600f
 [20] data-a=switch data-i=4 ""
   tap 1: call light.turn_on {"entity_id":["light.demo_bathroom_ceiling","light.demo_hue_smart_plug_1"]}; html 6daecf9c
 [21] data-a=lamp data-n=0 data-i=4 ""
@@ -224,7 +224,7 @@
 [22] data-a=lamp data-n=1 data-i=4 ""
   tap 1: call light.turn_on {"entity_id":"light.demo_hue_smart_plug_1"}; html 6daecf9c
 [23] data-a=pick data-i=5 "OfficeOff"
-  tap 1: button class "lvb sel"; html 2509633b
+  tap 1: button class "lvb sel"; html 6bc87bf3
 [24] data-a=switch data-i=5 ""
   tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3_2","light.demo_hue_play_1","light.demo_hue_color_lamp_4"]}; html 6daecf9c
 [25] data-a=lamp data-n=0 data-i=5 ""
@@ -236,7 +236,7 @@
 [28] data-a=lamp data-n=3 data-i=5 ""
   tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_lamp_4"}; html 6daecf9c
 [29] data-a=pick data-i=6 "BedroomOff"
-  tap 1: button class "lvb sel"; html 0db53142
+  tap 1: button class "lvb sel"; html 1ddfa7ec
 [30] data-a=switch data-i=6 ""
   tap 1: call light.turn_on {"entity_id":["light.demo_bedroom_ceiling","light.demo_dimmable_light_1","light.demo_hue_color_spot_1","light.demo_hue_color_spot_2"]}; html 6daecf9c
 [31] data-a=lamp data-n=0 data-i=6 ""
@@ -248,7 +248,7 @@
 [34] data-a=lamp data-n=3 data-i=6 ""
   tap 1: call light.turn_on {"entity_id":"light.demo_hue_color_spot_2"}; html 6daecf9c
 [35] data-a=pick data-i=7 "Balcony1%"
-  tap 1: button class "lvb on sel"; html 2d6a4206
+  tap 1: button class "lvb on sel"; html 810e7382
 [36] data-a=switch data-i=7 ""
   tap 1: call light.turn_off {"entity_id":"light.demo_outdoor_stringlight"}; html 6daecf9c
 [37] data-a=lamp data-n=0 data-i=7 ""

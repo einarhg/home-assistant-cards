@@ -216,9 +216,10 @@ async function mount(tag: string, config: Config, states: States, extra?: Extra,
 }
 window.mount = mount;
 
-// A short fingerprint of the card's HTML without its CSS, so any change a tap makes shows up.
+// A short fingerprint of the card's HTML, so any change a tap makes shows up. Like the recorded HTML (run.mts) it leaves out
+// the CSS and the spaces between elements.
 const fingerprint = (root: ShadowRoot) => {
-  const s = root.innerHTML.replace(/<style>[\s\S]*?<\/style>/, '');
+  const s = root.innerHTML.replace(/<style>[\s\S]*?<\/style>/, '').replace(/\s+/g, ' ').replace(/> </g, '><');
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0;
   return h.toString(16).padStart(8, '0');

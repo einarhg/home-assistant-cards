@@ -514,7 +514,7 @@
 [0] data-alert= "7"
   tap 1: html dfcb231e
 [1] data-dock=robot data-kind=vacuum "Error"
-  tap 1: html 009e4d13
+  tap 1: html 3d4b2aa7
 [2] data-pl=info "Music · LoungeNothing playingPick a playlist, station or album"
   tap 1: more-info media_player.demo_lounge_audio; html bc8d1287
 [3] data-pl=lib "Choose music"

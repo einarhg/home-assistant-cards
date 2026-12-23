@@ -575,16 +575,16 @@
 
 ## Buttons
 [0] div.ov.wpop.open "Now playing · LoungePlay That Funky MusicWild Cherry · Wild Cherry2:10-2:50LoungeStudyTV"
-  tap 1: button class "ov wpop"; html fe67d754
+  tap 1: button class "ov wpop"; html 53b6e156
 [1] data-mu=close ""
-  tap 1: html fe67d754
+  tap 1: html 53b6e156
 [2] data-pl=mute ""
-  tap 1: call media_player.volume_mute {"entity_id":"media_player.demo_lounge_audio","is_volume_muted":true}; html 9ba0c582
+  tap 1: call media_player.volume_mute {"entity_id":"media_player.demo_lounge_audio","is_volume_muted":true}; html ec66b548
 [3] input.pl-v ""
-  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.demo_lounge_audio","volume_level":0.37}; html 9a89d7ba
+  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.demo_lounge_audio","volume_level":0.37}; html 64633410
 [4] data-ent=media_player.demo_lounge_audio data-mu=spk "Lounge"
-  tap 1: html 9ba0c582
+  tap 1: html ec66b548
 [5] data-ent=media_player.demo_speaker_2 data-mu=spk "Study"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_speaker_2","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to Study"; button class "pill sm pend"; html 4115fd4c
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_speaker_2","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to Study"; button class "pill sm pend"; html 357ace32
 [6] data-ent=media_player.demo_second_tv data-mu=spk "TV"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_second_tv","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to TV"; button class "pill sm pend"; html 440b0cd3
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_second_tv","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to TV"; button class "pill sm pend"; html 475bf3d5

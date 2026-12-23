@@ -521,7 +521,7 @@
 [3] data-tab=media "Media"
   tap 1: html 79f561cb
 [4] data-tab=chores "Chores"
-  tap 1: html ba2394d3
+  tap 1: html bda95109
 [5] data-alert= ""
   tap 1: html f7f6fd7a
 [6] data-room=0 ""
@@ -613,7 +613,7 @@
 [49] data-kind=appliance data-wash=washer ""
   tap 1: html 82d5a8f8
 [50] data-dock=robot data-kind=vacuum "Charged · 100%"
-  tap 1: html ba2394d3
+  tap 1: html bda95109
 [51] data-kind=heater data-more=switch.demo_hot_tub ""
   tap 1: more-info switch.demo_hot_tub; html 061bf815
 [52] data-kind=smoke data-more=binary_sensor.demo_smoke_detector_smoke ""

@@ -178,32 +178,32 @@
 
 ## Buttons
 [0] data-a=pick data-i=0 "KitchenOff"
-  tap 1: button class "lvb sel"; html 0da207e0
+  tap 1: button class "lvb sel"; html 8c87b2fe
 [1] data-a=pick data-i=1 "Living roomOff"
-  tap 1: html 08326738
+  tap 1: html 9b7f3dbe
 [2] data-a=pick data-i=2 "HallwayOff"
-  tap 1: button class "lvb sel"; html cc3263d4
+  tap 1: button class "lvb sel"; html 7ee9a1a6
 [3] data-a=pick data-i=7 "BalconyOff"
-  tap 1: button class "lvb sel"; html a1f92278
+  tap 1: button class "lvb sel"; html 908a920a
 [4] data-a=sheet data-e=light.demo_living_room "Living room7 lights · off"
-  tap 1: html 4896b8c9
+  tap 1: html 39bc8ffb
 [5] data-a=lt data-e=light.demo_hue_color_lamp_3 "Floor lampOff"
-  tap 1: call light.toggle {"entity_id":"light.demo_hue_color_lamp_3"}; html a28892de
+  tap 1: call light.toggle {"entity_id":"light.demo_hue_color_lamp_3"}; html df43c658
 [6] data-a=lt data-e=fx:light.demo_hue_filament_bulb_1,light.demo_hue_filament_bulb_2,light.demo_hue_filament_bulb_3 "Globe3 bulbs · Off"
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3"]}; html a28892de
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3"]}; html df43c658
 [7] data-a=lt data-e=light.demo_hallway "Hallway3 bulbs · Off"
-  tap 1: call light.toggle {"entity_id":"light.demo_hallway"}; html a28892de
+  tap 1: call light.toggle {"entity_id":"light.demo_hallway"}; html df43c658
 [8] data-a=lt data-e=light.demo_lava_lamp "Lava lampOff"
-  tap 1: call light.toggle {"entity_id":"light.demo_lava_lamp"}; html a28892de
+  tap 1: call light.toggle {"entity_id":"light.demo_lava_lamp"}; html df43c658
 [9] data-a=lt data-e=fx:light.demo_extended_color_light_6,light.demo_extended_color_light_8,light.demo_extended_color_light_5,light.demo_extended_color_light_7 "Quad4 bulbs · Off"
-  tap 1: call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"]}; html a28892de
+  tap 1: call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"]}; html df43c658
 [10] data-a=lt data-e=fx:light.demo_extended_color_light_5_2,light.demo_extended_color_light_1_2,light.demo_extended_color_light_6_2 "Tri3 bulbs · Off"
-  tap 1: call light.turn_on {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"]}; html a28892de
+  tap 1: call light.turn_on {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"]}; html df43c658
 [11] data-a=lt data-e=light.demo_tv_backlight "TV backlightOff"
-  tap 1: call light.toggle {"entity_id":"light.demo_tv_backlight"}; html a28892de
+  tap 1: call light.toggle {"entity_id":"light.demo_tv_backlight"}; html df43c658
 [12] hold data-a=lt data-e=light.demo_lava_lamp "Lava lampOff"
-  tap 1: held; html 1311d278
+  tap 1: held; html ee79efe6
 [13] slide data-e=light.demo_living_room data-lv=bri "BrightnessOff"
-  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Brightness67%"; button class "lvb on"; html c4fa55dd
+  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Brightness67%"; button class "lvb on"; html de550dc1
 [14] slide data-a=pick data-i=0 "KitchenOff"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4","light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2"],"brightness_pct":67}; button text "Kitchen67%"; button class "lvb on"; html c2fc30b9
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4","light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2"],"brightness_pct":67}; button text "Kitchen67%"; button class "lvb on"; html 89ee1225

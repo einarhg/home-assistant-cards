@@ -523,16 +523,16 @@
 
 ## Buttons
 [0] data-room=7 "Laundry45 min left"
-  tap 1: html b5bda95f
+  tap 1: html 3d92c645
 [1] data-dock=robot data-kind=vacuum "Vacuuming + mopping"
-  tap 1: html be172853
+  tap 1: html 6e47d0ab
 [2] data-e=media_player.demo_lounge_audio data-act=spk "Play That Funky Music · Wild Cherry"
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html 87d537f6
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html 36db96a0
 [3] data-pl=info "Now playing · LoungePlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html 87d537f6
+  tap 1: more-info media_player.demo_lounge_audio; html 36db96a0
 [4] data-more=weather.demo_forecast_home "6°SunnyWind 3 m/s N · 71% humidity"
-  tap 1: more-info weather.demo_forecast_home; html 87d537f6
+  tap 1: more-info weather.demo_forecast_home; html 36db96a0
 [5] data-robot=robot data-vac=home "Send vacuum homeVacuuming + mopping · 64%"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum going home"; button text "Send vacuum homeHeading home… · 64%"; html 8930de88
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum going home"; button text "Send vacuum homeHeading home… · 64%"; html d8603b2e
 [6] hold data-e=media_player.demo_lounge_audio data-act=spk "Play That Funky Music · Wild Cherry"
-  tap 1: held; html 9ba0c582
+  tap 1: held; html ec66b548

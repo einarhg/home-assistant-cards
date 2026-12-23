@@ -555,6 +555,6 @@
 
 ## Buttons
 [0] data-cl=go "Clean everywhere"
-  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; button text "Laundry waitingEmpty washer"; button class "abtn cl chore-machine warn"; html 0755191f
+  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; button text "Laundry waitingEmpty washer"; button class "abtn cl chore-machine warn"; html 2546cfcf
 [1] data-wash=washer "Laundry waitingEmpty washer"
-  tap 1: html 2d9c32e5
+  tap 1: html 9807de07

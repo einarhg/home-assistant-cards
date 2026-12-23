@@ -152,20 +152,20 @@
 
 ## Buttons
 [0] data-a=close "Bathroom3 lights · OffBrightnessOffWarmth2202K – 4000K3101KCandleWarmNeutral"
-  tap 1: html d6e14d0d
+  tap 1: html 0401600f
 [1] data-a=noop "Bathroom3 lights · OffBrightnessOffWarmth2202K – 4000K3101KCandleWarmNeutral"
-  tap 1: html 3934ad7c
+  tap 1: html a3e0a29e
 [2] data-a=lt data-e=light.demo_bathroom ""
-  tap 1: call light.toggle {"entity_id":"light.demo_bathroom"}; html 3934ad7c
+  tap 1: call light.toggle {"entity_id":"light.demo_bathroom"}; html a3e0a29e
 [3] data-a=info data-e=light.demo_bathroom "Bathroom3 lights · Off"
-  tap 1: more-info light.demo_bathroom; html 3934ad7c
+  tap 1: more-info light.demo_bathroom; html a3e0a29e
 [4] data-a=kel data-e=light.demo_bathroom data-k=2200 "Candle"
-  tap 1: call light.turn_on {"entity_id":"light.demo_bathroom","color_temp_kelvin":2200}; html 3934ad7c
+  tap 1: call light.turn_on {"entity_id":"light.demo_bathroom","color_temp_kelvin":2200}; html a3e0a29e
 [5] data-a=kel data-e=light.demo_bathroom data-k=2700 "Warm"
-  tap 1: call light.turn_on {"entity_id":"light.demo_bathroom","color_temp_kelvin":2700}; html 3934ad7c
+  tap 1: call light.turn_on {"entity_id":"light.demo_bathroom","color_temp_kelvin":2700}; html a3e0a29e
 [6] data-a=kel data-e=light.demo_bathroom data-k=4000 "Neutral"
-  tap 1: call light.turn_on {"entity_id":"light.demo_bathroom","color_temp_kelvin":4000}; html 3934ad7c
+  tap 1: call light.turn_on {"entity_id":"light.demo_bathroom","color_temp_kelvin":4000}; html a3e0a29e
 [7] slide data-e=light.demo_bathroom data-lv=bri "BrightnessOff"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_color_temperature_light_2_2","light.demo_color_temperature_light_1_2"],"brightness_pct":67}; button text "Brightness67%"; button class "lvb on"; html 5819e741
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_color_temperature_light_2_2","light.demo_color_temperature_light_1_2"],"brightness_pct":67}; button text "Brightness67%"; button class "lvb on"; html 40f65f37
 [8] slide data-e=light.demo_bathroom data-hi=4000 data-lo=2202 data-lv=ctk data-step=50 "Warmth2202K – 4000K3101K"
-  tap 1: slid; call light.turn_on {"entity_id":"light.demo_bathroom","color_temp_kelvin":3402}; button text "Warmth2202K – 4000K3402K"; html bb46ca55
+  tap 1: slid; call light.turn_on {"entity_id":"light.demo_bathroom","color_temp_kelvin":3402}; button text "Warmth2202K – 4000K3402K"; html a2631e0f

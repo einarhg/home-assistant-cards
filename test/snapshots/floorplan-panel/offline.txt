@@ -498,7 +498,7 @@
 [6] data-room=8 "Balcony–°"
   tap 1: button class "rchip sel"; html ff696305
 [7] data-dock=robot data-kind=vacuum "–"
-  tap 1: html 95fc0bc8
+  tap 1: html 1c9fdd22
 [8] data-more=weather.demo_forecast_home "–Unavailable"
   tap 1: more-info weather.demo_forecast_home; html 570f22ac
 [9] data-robot=robot data-vac=all "Vacuum everywhereUnavailable"

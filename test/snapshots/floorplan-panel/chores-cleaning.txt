@@ -561,8 +561,8 @@
 
 ## Buttons
 [0] data-cl=pause "Pause"
-  tap 1: call vacuum.pause {"entity_id":"vacuum.demo_robot_robot_cleaner"}; html 65f41c51
+  tap 1: call vacuum.pause {"entity_id":"vacuum.demo_robot_robot_cleaner"}; html 6adc058b
 [1] data-cl=home "Send home"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; html 87f2fd99
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; html b22a400f
 [2] data-wash=washer "Washer45 min left"
-  tap 1: html 88cf99da
+  tap 1: html d488b5e2
