@@ -723,6 +723,9 @@ svg rect{fill:#ffbb7c}
 .speakers button.pend{animation:blink 1s infinite}
 .speakers ha-icon{display:none}
 .lib{position:relative;min-width:0;min-height:0}
+@container(min-width:1101px){.media{grid-template-rows:minmax(min-content,min(100%,640px))}
+.music .dk-art{flex:1 1 var(--pic)}
+}
 @container(max-width:1100px){.media .music{grid-template:auto/minmax(0,1fr);gap:12px}
 .music .deck{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px}
 .music .dk-art{grid-area:1/1/4;width:152px;height:152px}

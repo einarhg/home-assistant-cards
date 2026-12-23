@@ -12,6 +12,7 @@ import type { OpenRoom } from '../../features/lights/room.ts';
 import { sheetBodyHtml, sheetHeadHtml } from './sheet.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { MapRoom } from '../../home/home.ts';
+import type { Point } from '../../home/plan.ts';
 import type { HomeMap } from './card.ts';
 
 /** So many scenes show at once. The rest are behind their count. */
@@ -89,11 +90,14 @@ export class SheetPart {
     if (below) {
       // The stage is the first thing in .main, which is what moves: its own offset doesn't count that.
       const top = stage.parentElement!.offsetTop + (stage.clientHeight - plan.offsetHeight) / 2 - root.scrollTop;
-      const edges = room.outline.map(([x, y]) => top + (model.planPercent(x, y)[1] / 100) * plan.offsetHeight);
+      const down = (at: Point) => top + (model.planPercent(...at)[1] / 100) * plan.offsetHeight;
+      const edges = room.outline.map(down);
       // How far the plan must go up for the room's lower edge, and how far it can for its upper one.
       const must = Math.max(...edges) + 12 - sheet.offsetTop;
       const can = Math.min(...edges) - 8 - head.offsetHeight;
-      lift = must > can ? (must + can) / 2 : clamp(0, must, can);
+      // Of a room that is higher than the space, the part around its name shows.
+      const name = down((model.portrait && room.labelPortrait) || room.label) - (head.offsetHeight + sheet.offsetTop) / 2;
+      lift = must > can ? clamp(name, can, must) : clamp(0, must, can);
     }
     card.style.setProperty('--lift', `${Math.round(-lift)}px`);
   }
