@@ -58,6 +58,8 @@ test('names that lead nowhere are mistakes: rooms, openings, the TV of the film 
     [(s) => { s.plan!.floors[0]!.rooms.cellar = s.plan!.floors[0]!.rooms.kitchen!; }, /rooms\.cellar: there is no room/],
     [(s) => { s.plan!.floors.push({ ...s.plan!.floors[0]!, id: 'attic' }); }, /is on the plan twice/],
     [(s) => { Object.assign(s.devices!.find((d) => d.kind === 'door')!, { opening: 'side' }); }, /there is no opening "side"/],
+    [(s) => { s.plan!.floors.push({ id: s.plan!.floors[0]!.id, view: [0, 0, 100, 100], walls: { outer: [] }, rooms: {} }); }, /plan\.floors\[1\]\.id: "\w+" is used twice/],
+    [(s) => { const all = s.plan!.floors[0]!.openings!; all.push(all.find(({ id }) => id)!); }, /openings\[\d+\]\.id: ".+" is used twice/],
     [(s) => { s.home!.pages!.health = '//elsewhere/page'; }, /expected a page like/],
     [(s) => { s.modules = ['https://example.com/robot.js']; }, /expected a file of this Home Assistant/],
     [(s) => { s.chart = [{ room: 'entry' }]; }, /"entry" has no temperature sensor/],

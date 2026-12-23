@@ -301,7 +301,7 @@
                 "propertyNames": {
                   "pattern": "^[a-z][a-z0-9_-]*$"
                 },
-                "description": "Which room has which number on the robot's own map. Rooms it knows as one have the same number"
+                "description": "Which room has which number on the robot's own map. Rooms it knows as one have the same number. A robot that cleans areas of Home Assistant takes only these rooms, whatever their number"
               },
               "map": {
                 "type": "object",

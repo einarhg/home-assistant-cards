@@ -90,7 +90,7 @@ Every device has a `kind`, an `entity`, and these:
 | `entity` * | `vacuum.…` |  |
 | `module` | ID | The device module that knows this brand or integration. Without it the basics work |
 | `entities` | by name: any entity | The device's other entities, by what they are for. The names are at the end of docs/settings.md |
-| `rooms` | by name: number | Which room has which number on the robot's own map. Rooms it knows as one have the same number |
+| `rooms` | by name: number | Which room has which number on the robot's own map. Rooms it knows as one have the same number. A robot that cleans areas of Home Assistant takes only these rooms, whatever their number |
 | `map` | fields below | For a robot that says where it is: how its own map lies on the plan. `npm run plan -- robot` works it out |
 
 #### `devices[].map`

@@ -49,8 +49,12 @@ export const general: VacuumModule = {
     }
   },
 
-  zones: (hass, vacuum, rooms) => can(hass, vacuum, 'areas')
-    ? Object.fromEntries(rooms.filter((room) => room.area && !room.outdoor).map((room) => [room.id, room.area!])) : {},
+  // Its zones are Home Assistant's areas. `rooms` in the settings leaves out the ones its map doesn't have.
+  zones(hass, vacuum, rooms) {
+    if (!can(hass, vacuum, 'areas')) return {};
+    const known = rooms.filter(({ id, area, outdoor }) => area && !outdoor && (!vacuum.rooms || id in vacuum.rooms));
+    return Object.fromEntries(known.map(({ id, area }) => [id, area!]));
+  },
   choices: (hass, vacuum) => speeds(hass, vacuum).length > 1 ? [{
     id: 'fan_speed', name: 'Suction', icon: 'mdi:fan', value: String(attrOf(hass, vacuum.entity, 'fan_speed') ?? ''),
     options: speeds(hass, vacuum).map((value) => ({ value, label: humanize(value) })),

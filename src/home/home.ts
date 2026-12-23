@@ -174,7 +174,16 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
     return { ...rest, atPortrait, room: find(roomId, path + '.room'), name: name ?? (d.kind === 'appliance' ? APPLIANCES[d.type] : NAMES[d.kind]) } as Device;
   });
 
-  const openings = new Set((set.plan?.floors ?? []).flatMap((f) => (f.openings ?? []).map((o) => o.id)));
+  const openings = new Set<string>();
+  const levels = new Set<string>();
+  set.plan?.floors.forEach((f, i) => {
+    if (levels.has(f.id)) problem(`plan.floors[${i}].id`, `"${f.id}" is used twice`);
+    levels.add(f.id);
+    f.openings?.forEach(({ id }, n) => {
+      if (id && openings.has(id)) problem(`plan.floors[${i}].openings[${n}].id`, `"${id}" is used twice`);
+      if (id) openings.add(id);
+    });
+  });
   devices.forEach((d, i) => {
     if (d.kind === 'door' && d.opening && !openings.has(d.opening)) problem(`devices[${i}].opening`, `there is no opening "${d.opening}" on the plan`);
   });

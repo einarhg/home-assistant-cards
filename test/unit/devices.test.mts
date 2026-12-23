@@ -77,6 +77,8 @@ test('any robot works through Home Assistant’s own actions, and gets no button
   const everything = plainStates(4 + 16 + 32 + 512 + 8192 + 16384, { fan_speed_list: ['quiet', 'max'], fan_speed: 'max' });
   assert.equal(moduleOf(plain), anyVacuum);
   assert.deepEqual(anyVacuum.zones(everything, plain, rooms), { kitchen: 'kitchen' });
+  assert.deepEqual(anyVacuum.zones(everything, { ...plain, rooms: { bathroom: 1 } }, rooms), {}, 'a room its map doesn’t have');
+  assert.deepEqual(anyVacuum.zones(everything, { ...plain, rooms: { kitchen: 1 } }, rooms), { kitchen: 'kitchen' });
   assert.deepEqual(anyVacuum.call(everything, plain, { do: 'rooms', zones: ['kitchen'] }), ['vacuum', 'clean_area', { entity_id: 'vacuum.any', cleaning_area_id: ['kitchen'] }]);
   assert.deepEqual(anyVacuum.choices(everything, plain).map(({ value, options }) => [value, options.map(({ label }) => label)]), [['max', ['Quiet', 'Max']]]);
   const simple = plainStates(8192);
