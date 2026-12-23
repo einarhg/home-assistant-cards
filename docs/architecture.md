@@ -90,12 +90,15 @@ What goes wrong most often:
 | Set brightness, warmth or colour | `ui/level-bar.ts`, `devices/light/brightness.ts` |
 | Read, show and set a thermostat | `readThermostat`, `features/climate/dial.ts`, `ThermostatTargets` |
 | Count or switch a room's lamps | `lampState`, `roomLights` in `devices/light/lamps.ts` |
+| Show a room's lights and scenes, and make them work | `features/lights/room.ts`, `LightControls`, `SceneList` |
+| Know what needs attention in the home | `HealthWatch` in `features/health/watch.ts` |
 | Load history or a forecast | `HistoryRequest`, `ForecastFeed`, and `SensorDay` for a day of the rooms' sensors |
 | Draw a sensor's day, or a room's climate | `features/climate/chart.ts`, `features/climate/room.ts` |
 | Show a time, date or area | `timeText`, `dateText`, `areaText` |
 | Turn a code into words, or make text or an address in a style safe | `humanize`, `esc`, `cssUrl` in `core/text.ts` |
 | Show a picture from Home Assistant | `pictureUrl` in `core/ha.ts` |
 | Let code outside a card use the card | `Pick<CardHost, …>` in `ui/host.ts` |
+| Close a panel over a page | `ui/close.ts` |
 | Style a page, card, toast or button | `ui/styles.ts`, `ui/panel.ts`, `ui/colors.ts` |
 
 ## How to add something
