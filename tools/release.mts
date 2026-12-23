@@ -114,7 +114,7 @@ async function main() {
   const address = await released(repository, tag);
   console.log(`released  ${address}
 
-Home Assistant offers it within two days, under Settings > Updates. At once, through ha-mcp:
+${step === 'test' ? 'No home is offered it' : 'Homes are offered it within two days, under Settings > Updates'}. To install it at once, through ha-mcp:
   ha_manage_hacs(action="update_information", repository_id="${repository}")
   ha_manage_hacs(action="download", repository_id="${repository}", version="${tag}")`);
 }

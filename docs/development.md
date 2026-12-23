@@ -101,7 +101,7 @@ ha_manage_hacs(action="download", repository_id="einarhg/home-assistant-cards", 
 
 - **To go back,** install an older version the same way.
 - **A test version** is offered to nobody who hasn't asked for test versions. Install it by its name, and the newest normal
-  one when you are done.
+  one when you are done. The Marketplace doesn't recognise a repository that has nothing but test versions.
 - **When GitHub's tests fail,** there is no release, and the tag alone does nothing. The run's page says which test failed.
   Mend it and publish the next version. If only GitHub's machine was slow, **Re-run jobs** there makes the same version.
 - Pages that are open load the new cards by themselves, as after a deployment.
