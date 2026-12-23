@@ -39,9 +39,10 @@ page which test failed, and keeps the output of failed comparisons for seven day
 
 ## Access to Home Assistant
 
-The tools need its address and a long-lived access token (in Home Assistant: your profile, Security). The token goes
-into the environment variable `HA_TOKEN`, never into a file. The address goes into
-`config/local/home-assistant.json`, which git ignores, or into `HA_URL`:
+`npm run report`, and `pull` and `push` of `npm run settings`, need its address and a long-lived access token (in Home
+Assistant: your profile, Security). Everything else works without. The token goes into the environment variable
+`HA_TOKEN`, never into a file or a chat. The address goes into `config/local/home-assistant.json`, which git ignores, or
+into `HA_URL`:
 
 ```json
 { "url": "http://homeassistant.local:8123" }

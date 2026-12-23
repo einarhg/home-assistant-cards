@@ -5,7 +5,8 @@ follow it too.
 
 **You need** a connection to their Home Assistant through [ha-mcp](https://github.com/homeassistant-ai/ha-mcp), a
 picture of the home with one length you know, and answers to [the questions](#the-questions). A copy of this repository
-and Node.js 24 make it easier: they check the settings and draw the plan before anything goes to Home Assistant.
+and Node.js 24 make it easier: they check the settings and draw the plan before anything goes to Home Assistant. The
+first two commands [here](../README.md#try-it) prepare the copy. The second gets the browser that draws the plan.
 
 **What you make** is one document, the home's *settings*: [every field](settings.md),
 [a small example](../config/studio/settings.json), [a big one](../config/example/settings.json),
@@ -13,8 +14,9 @@ and Node.js 24 make it easier: they check the settings and draw the plan before 
 the project doesn't know, say so and offer to [write a
 module](devices.md#when-a-home-has-a-device-the-project-doesnt-know).
 
-**Ask before you change anything in Home Assistant.** Steps 1 to 5 only read. Show the list of what step 6 will make,
-and wait for a yes. Never send a command to a device just to see what happens.
+**Ask before you change anything in Home Assistant.** Steps 1 to 5 only read, except for a shortcut in step 1 that needs
+a yes of its own. Show the list of what step 6 will make, and wait for a yes. Never send a command to a device just to
+see what happens.
 
 | Step | With this repository | With ha-mcp only |
 |---|---|---|
@@ -26,13 +28,23 @@ and wait for a yes. Never send a command to a device just to see what happens.
 | 6 [Install](#6-install) | Marketplace, `npm run settings -- push` | Marketplace, `ha_config_set_dashboard` |
 | 7 [Look at it](#7-look-at-it) | A browser | A browser, or the person's eyes |
 
+**The columns mix.** `report` and `push` log in to Home Assistant themselves, with [a token of their
+own](development.md#access-to-home-assistant): they can't use the connection of ha-mcp. `plan` and `check` need none.
+Without a token, take steps 1 and 6 from the right column and keep the settings in `config/local/settings.json`, so that
+steps 4 and 5 work as on the left.
+
 ## 1 Look
 
-With the repository, give the tools [access](development.md#access-to-home-assistant) and run `npm run report --
---draft`. It writes `config/local/settings.json` with the rooms from Home Assistant's areas, the devices with the module
-that suits each, and their entities. It also prints what it had to guess.
+With the repository and a token, run `npm run report -- --draft`. It writes `config/local/settings.json` with the rooms
+from Home Assistant's areas, the devices with the module that suits each, and their entities. It also prints what it had
+to guess.
 
-Without it, collect the same: areas, and per area the light group, thermostat, temperature, humidity and presence
+Without a token, the page `/home-cards` makes the same draft. Ask for a yes first, because this installs something: [the
+cards](#6-install), and the page as it is there, but without `home_cards`. An administrator loads Home Assistant anew,
+opens the page, presses **Make a first version** and saves. `ha_config_get_dashboard(url_path="home-cards")` then gives
+you the draft. What the page had to guess is only on their screen, so ask them to copy it to you before they save.
+
+Or collect the same yourself: areas, and per area the light group, thermostat, temperature, humidity and presence
 sensors. Then the devices of [the kinds the cards know](devices.md#what-works-today), scenes, scripts and people. Match
 their entities to [the names each module uses](settings.md#entities-of-a-device-by-module).
 
@@ -93,7 +105,11 @@ person.
 Show what you are about to make, and wait for a yes:
 
 1. **The cards,** from Home Assistant's Marketplace (HACS before 2026.11), which installs [releases](development.md#releases)
-   and registers them. The person accepts its notice and connects GitHub themselves, under **Settings → Marketplace**. Then:
+   and registers them. The person reads its notice, accepts it and connects GitHub themselves, under **Settings →
+   Marketplace**. Home Assistant keeps the acceptance for each user, so theirs may not count for ha-mcp.
+   `ha_get_hacs_info(action="search")` says under `store` how it is for you: `warning_accepted` and `github_connected`. If
+   the notice is still open there, ask whether they have read it and accept it. Only after their yes:
+   `ha_manage_hacs(action="accept_warning", confirm=True)`. Then:
 
    ```
    ha_manage_hacs(action="add_repository", repository="einarhg/home-assistant-cards", category="plugin")
@@ -111,6 +127,8 @@ Show what you are about to make, and wait for a yes:
                         "cards": [{"type": "custom:home-settings-card"}]}],
              "home_cards": { …the settings… }})
    ```
+
+   If the page is there already, from step 1, replace `/home_cards` in it [as for a change](#changing-it-later).
 
 4. **The dashboards.** One card fills a view of the type `panel`:
 
