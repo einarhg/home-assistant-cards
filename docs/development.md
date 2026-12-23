@@ -64,7 +64,10 @@ Settings aren't part of it, apart from the addresses of your own modules. They g
 - If Home Assistant had no `www` folder, make it, restart Home Assistant once, and deploy again.
 - Keep `www/cards` for this project alone, and never edit files there.
 - Afterwards open the dashboards in a browser: the new `?v=` address loads, the cards draw, the console has no new
-  errors. An open page keeps the old cards until it is loaded again.
+  errors.
+- Pages that are open load the new cards by themselves, once nobody has touched them for a minute. They wait while a
+  dashboard or the settings are being edited. Where the card files are listed in YAML, load the page by hand.
+- With a new setting, deploy first and push the settings after: open pages with older cards then load the new ones at once.
 - If a deployment stops midway, run it again: it repairs what is incomplete. To go back, revert the commit, push and
   deploy.
 

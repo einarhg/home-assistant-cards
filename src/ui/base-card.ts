@@ -17,6 +17,7 @@
 //   actionKey (static)     use a different data attribute for actions
 //   worksWithoutHome       (static) draw also when there are no settings; `this.home` must then not be used
 //   shouldUpdate(hass)     false while a drag or popup must keep its DOM
+//   unsaved                true while loading the page again would lose what somebody made (ui/self-update.ts)
 //   afterRender()          runs after each redraw
 //   quietUpdate()          runs on HA updates that didn't change the signature
 //   getCardSize()
@@ -25,6 +26,7 @@
 // cards redraw only when their signature changes, not on every HA update.
 
 import { bindPressFeedback } from './press.ts';
+import { selfUpdate } from './self-update.ts';
 import { callService, stateObj } from '../core/ha.ts';
 import type { HassServices, HassStates, ServiceData } from '../core/ha.ts';
 import { homeStore } from '../home/store.ts';
@@ -101,6 +103,7 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
   }
 
   connectedCallback() {
+    selfUpdate.add(this);
     this.leave = homeStore.subscribe(() => this.begin());
     // While it was away, a dashboard's other view say, the settings may have changed.
     if (this.resolved && homeStore.home === this.begunFor) this.setRunning(true);
@@ -108,6 +111,7 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
   }
 
   disconnectedCallback() {
+    selfUpdate.remove(this);
     this.leave?.();
     this.leave = undefined;
     this.setRunning(false, true);
@@ -140,6 +144,7 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
   set hass(hass: H | undefined) {
     this.latest = hass;
     homeStore.connect(hass);
+    selfUpdate.connect(hass?.connection);
     if (this.resolved) this.update(hass);
   }
 
@@ -147,6 +152,10 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
 
   get hass() {
     return this.latest;
+  }
+
+  get unsaved() {
+    return false;
   }
 
   /** Forgets everything of the settings before. The new ones are there already. */

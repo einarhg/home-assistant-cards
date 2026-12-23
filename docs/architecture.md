@@ -98,6 +98,7 @@ What goes wrong most often:
 | Show a time, date or area | `timeText`, `dateText`, `areaText` |
 | Turn a code into words, or make text or an address in a style safe | `humanize`, `esc`, `cssUrl` in `core/text.ts` |
 | Show a picture from Home Assistant | `pictureUrl` in `core/ha.ts` |
+| Keep an open page from loading newer cards while something is unsaved | `unsaved` of the card. `ui/self-update.ts` does the rest |
 | Let code outside a card use the card | `Pick<CardHost, …>` in `ui/host.ts` |
 | Close a panel over a page | `ui/close.ts` |
 | Move something from one place on the screen to another | `ui/fly.ts` |

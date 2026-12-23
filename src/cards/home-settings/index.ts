@@ -41,6 +41,7 @@ class HomeSettings extends BaseCard<object, Hass> {
   }
 
   protected override get defaults() { return {}; }
+  override get unsaved() { return this.text !== null; }
   private get editor() { return this.shadowRoot.querySelector('textarea'); }
   /** Only administrators may change dashboards, and the settings are in one. */
   private get mayEdit() { return !!this.hass?.user?.is_admin; }

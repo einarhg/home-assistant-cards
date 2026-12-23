@@ -71,4 +71,30 @@ export const homeSettings: Behavior[] = [
       assert.ok(await page.locator('[data-a=draft]').isVisible());
     },
   },
+  {
+    name: 'an open page loads newer cards by itself, but not while the settings are in the editor', scenario: 'fine',
+    async check(page) {
+      let loaded = 0;
+      page.on('load', () => { loaded++; });
+      await page.evaluate(() => sessionStorage.clear());
+      await page.locator('[data-a=edit]').click(); // the page is in use, too
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        const theirs = { home_cards: { ...(window.settings as object), made_later: true } }; // these cards don't know it
+        const file = { change_type: 'updated', item: { url: '/card.js?v=newer', type: 'module' } };
+        card.hass = {
+          ...card.hass,
+          callWS: () => Promise.resolve(theirs),
+          connection: { ...card.hass.connection, subscribeMessage: (tell) => { setTimeout(() => tell([file]), 0); return Promise.resolve(() => {}); } },
+        };
+      });
+      await page.waitForTimeout(300);
+      assert.equal(loaded, 0);
+      const again = page.waitForEvent('load');
+      await page.locator('[data-a=cancel]').click();
+      await again;
+      assert.equal(await page.evaluate(() => sessionStorage.getItem('home-cards-loaded-for')), 'http://cards.test/card.js?v=newer');
+      await page.evaluate(() => sessionStorage.clear());
+    },
+  },
 ];
