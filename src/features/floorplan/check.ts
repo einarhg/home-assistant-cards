@@ -1,7 +1,7 @@
 // What looks wrong on a floor plan, for whoever draws one. Nothing here stops the cards: a plan can be odd on purpose.
 
 import type { Floor, Home } from '../../home/home.ts';
-import { inside } from '../../home/plan.ts';
+import { distance, inside } from '../../home/plan.ts';
 import type { Line, Point } from '../../home/plan.ts';
 import type { FloorSettings } from '../../home/settings.ts';
 import { SYMBOLS } from './furniture.ts';
@@ -14,12 +14,6 @@ export const areaOf = (outline: readonly Point[]) =>
     return sum + x * ny - nx * y;
   }, 0)) / 2;
 
-/** How far a point is from a line. */
-function distance([x, y]: Point, [[x1, y1], [x2, y2]]: Line) {
-  const dx = x2 - x1, dy = y2 - y1;
-  const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy || 1)));
-  return Math.hypot(x - x1 - t * dx, y - y1 - t * dy);
-}
 const place = ([x, y]: Point) => `[${Math.round(x)}, ${Math.round(y)}]`;
 
 /** Overlaps, and floor inside the outer walls that no room covers, in square metres with a place to look at. */

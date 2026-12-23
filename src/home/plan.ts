@@ -24,6 +24,13 @@ export const path = (corners: readonly (readonly Point[])[]) => corners.filter((
 export const pieces = (corners: readonly (readonly Point[])[]): Line[] =>
   corners.flatMap((line) => line.slice(1).map((p, i) => [line[i]!, p] as const));
 
+/** How far a point is from a line. */
+export function distance([x, y]: Point, [[x1, y1], [x2, y2]]: Line) {
+  const dx = x2 - x1, dy = y2 - y1;
+  const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(x - x1 - t * dx, y - y1 - t * dy);
+}
+
 /** Where along a→b the point p is (0 at a, 1 at b), or null when it is off the line. */
 function along(a: Point, b: Point, p: Point) {
   const dx = b[0] - a[0], dy = b[1] - a[1];
