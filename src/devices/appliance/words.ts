@@ -22,7 +22,7 @@ export const wordsOf = (appliance: Appliance) => TYPES[appliance.type];
 /** Its state in one or two words. */
 export const statusWord = (appliance: Appliance, s: ApplianceState) =>
   s.error ? 'Error' : s.finished ? 'Finished' : s.running ? wordsOf(appliance).running : s.paused ? 'Paused'
-    : s.scheduled ? 'Delayed start' : s.attention ? 'Needs attention' : s.offline ? 'Offline' : s.off ? 'Off' : 'Ready';
+    : s.scheduled ? 'Delayed start' : s.attention ? 'Needs attention' : s.offline ? 'Offline' : s.off ? 'Off' : s.says || 'Ready';
 
 /** Colour for the state; `idle` when it is doing nothing. */
 export const applianceColour = (s: ApplianceState, idle: string) =>

@@ -3,7 +3,7 @@
 
 import { stateObj } from '../../core/ha.ts';
 import type { HassRegistry, HassStates } from '../../core/ha.ts';
-import { applianceModules } from '../../devices/appliance/index.ts';
+import { applianceModules, saysState, typeOf } from '../../devices/appliance/index.ts';
 import { bestFit, findRoles, hasDomain } from '../../devices/facts.ts';
 import type { Described, DeviceFacts } from '../../devices/facts.ts';
 import { playerModules } from '../../devices/player/index.ts';
@@ -25,8 +25,10 @@ export interface FoundDevice extends DeviceFacts {
   moduleName?: string | undefined;
   /** Entities by what the module uses them for. */
   roles: Record<string, string>;
-  /** An appliance's type, guessed from its name. */
+  /** An appliance's type, from its name. */
   type?: 'washer' | 'dryer' | 'dishwasher' | undefined;
+  /** It says what it is doing, like an appliance, and nothing says what it is. */
+  unclear?: boolean;
 }
 
 const classOf = (hass: SetupHass, id: string) => String(stateObj(hass, id)?.attributes?.device_class ?? '');
@@ -40,11 +42,11 @@ const SIMPLE: readonly { kind: Kind; domain: string; classes?: readonly string[]
   { kind: 'tv', domain: 'media_player', classes: ['tv'] },
   { kind: 'door', domain: 'binary_sensor', classes: ['door'] },
 ];
-/** Kinds with modules. */
-const MODULES: readonly { kind: Kind; modules: readonly Described[]; main: RegExp }[] = [
-  { kind: 'vacuum', modules: vacuumModules, main: /^vacuum\./ },
-  { kind: 'appliance', modules: applianceModules, main: /^sensor\..*(?:operation_state|machine_state|job_state|run_state|_status)$/ },
-  { kind: 'player', modules: playerModules, main: /^media_player\./ },
+/** Kinds with modules, and which entity stands for the device. */
+const MODULES: readonly { kind: Kind; modules: readonly Described[]; isMain(id: string): boolean }[] = [
+  { kind: 'vacuum', modules: vacuumModules, isMain: (id) => id.startsWith('vacuum.') },
+  { kind: 'appliance', modules: applianceModules, isMain: saysState },
+  { kind: 'player', modules: playerModules, isMain: (id) => id.startsWith('media_player.') },
 ];
 /** Domains no card has anything for. A device with one of these deserves an offer. */
 export const NOT_YET: Readonly<Record<string, string>> = {
@@ -52,20 +54,19 @@ export const NOT_YET: Readonly<Record<string, string>> = {
   valve: 'a valve', siren: 'a siren', garage: 'a garage door or gate',
 };
 
-const applianceType = (name: string): FoundDevice['type'] =>
-  (/dish/i.test(name) ? 'dishwasher' : /dry/i.test(name) ? 'dryer' : /wash/i.test(name) ? 'washer' : undefined);
-
 function match(hass: SetupHass, device: DeviceFacts): Partial<FoundDevice> {
   const ids = device.entities.map((e) => e.id);
-  for (const { kind, modules, main } of MODULES) {
+  for (const { kind, modules, isMain } of MODULES) {
     const module = bestFit(modules, device);
-    const entity = module && ids.find((id) => main.test(id));
+    const entity = module && ids.find(isMain);
     if (!module || !entity) continue;
+    const type = kind === 'appliance' ? typeOf(device) : undefined;
+    if (kind === 'appliance' && !type) return { unclear: true };
     const roles = findRoles(module.roles, { ...device, entities: device.entities.filter(({ id }) => id !== entity) });
     const general = module.id === 'general';
     return {
       kind, entity, roles, support: general ? 'basics' : 'full', module: general ? undefined : module.id, moduleName: module.name,
-      ...(kind === 'appliance' && { type: applianceType(device.name) ?? applianceType(ids.join()) ?? 'washer' }),
+      ...(type && { type }),
     };
   }
   for (const { kind, domain, classes } of SIMPLE) {

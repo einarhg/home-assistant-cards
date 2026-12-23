@@ -22,6 +22,8 @@ export interface ApplianceState {
   /** 0–100, 0 when unknown. */
   progress: number;
   secondsLeft: number | null;
+  /** Its own word for what it is doing, when that is none of these. */
+  says?: string | undefined;
   /** The program in words, or '' when there is none. */
   program: string;
   /** How often it has run, or ''. */

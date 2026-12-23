@@ -67,6 +67,20 @@ test('first settings come from the areas and devices, have no mistakes, and say 
   assert.match(questions.join('\n'), /Robbie: which rooms may it clean\?/);
 });
 
+test('only a device that says what it is becomes an appliance, and one that might be is asked about', () => {
+  const hass = homeWith({ cellar: 'Cellar' }, {
+    Printer: ['cellar', 'ipp', ['sensor.printer_status', 'idle']],
+    'Laundry machine': ['cellar', 'lg_thinq', ['sensor.lm_current_status', 'running']],
+    'Tumble dryer': ['cellar', 'smartthings', ['sensor.td_machine_state', 'stop']],
+    'Coffee corner': ['cellar', 'home_connect', ['sensor.cc_operation_state', 'ready']],
+  });
+  const types = Object.fromEntries(inventory(hass).map((d) => [d.name, d.type]));
+  assert.deepEqual(types, { Printer: undefined, 'Laundry machine': 'washer', 'Tumble dryer': 'dryer', 'Coffee corner': undefined });
+  const { settings, questions } = draft(hass);
+  assert.deepEqual(settings.devices?.map((d) => d.id), ['laundry-machine', 'tumble-dryer']);
+  assert.match(questions.join('\n'), /Is one of these a washer, dryer or dishwasher: Coffee corner\?/);
+});
+
 test('IDs are made of plain letters, whatever the name, and never twice', () => {
   assert.equal(idFrom('Þvottahús & bað'), 'thvottahus-bad');
   assert.equal(idFrom('1. Etage'), 'etage');

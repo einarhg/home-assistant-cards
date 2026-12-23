@@ -84,7 +84,10 @@ function devicesFrom(hass: SetupHass, { of }: Lookup, roomOf: ReadonlyMap<string
     taken.add(id);
     devices.push({ id, name, ...device } as unknown as AnyDevice);
   };
-  const found = inventory(hass).filter(({ kind }) => kind);
+  const all = inventory(hass);
+  const found = all.filter(({ kind }) => kind);
+  const unclear = all.filter((device) => device.unclear).map(({ name }) => name);
+  if (unclear.length) ask(`Is one of these a washer, dryer or dishwasher: ${unclear.join(', ')}? They say what they are doing, but not what they are.`);
   const library = found.some(({ kind, module }) => kind === 'player' && module);
   for (const device of found) {
     // With a music library, its players are the speakers: the others would show the same ones twice.

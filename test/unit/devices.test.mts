@@ -126,8 +126,14 @@ test('any appliance is understood from its words, from being on, or from its pow
     return statusWord(appliance, readAppliance({ states: { [entity]: { state, attributes } } }, appliance));
   };
   const status = 'sensor.dishwasher_status';
-  assert.deepEqual(['in_use', 'Pause', 'delayed_start', 'finished', 'program_ended', 'standby', 'ready', 'Error 12', 'unavailable'].map((s) => word(status, s)),
-    ['Washing up', 'Paused', 'Delayed start', 'Finished', 'Ready', 'Off', 'Ready', 'Error', 'Offline']);
+  const said = (words: Record<string, string>) => assert.deepEqual(Object.fromEntries(Object.keys(words).map((s) => [s, word(status, s)])), words);
+  said({
+    in_use: 'Washing up', Pause: 'Paused', program_interrupted: 'Paused', finished: 'Finished', program_ended: 'Finished', End: 'Finished', standby: 'Off',
+    delayed_start: 'Delayed start', waiting_to_start: 'Delayed start', reserved: 'Delayed start', ready: 'Ready', ready_to_start: 'Ready', 'Error 12': 'Error',
+    unavailable: 'Offline', not_connected: 'Offline',
+  });
+  // A word nobody foresaw shows as it is: "Ready" could be wrong.
+  said({ wrinkle_prevent: 'Wrinkle prevent', Vorbereiten: 'Vorbereiten' });
   assert.deepEqual([word('binary_sensor.running', 'on'), word('switch.running', 'off')], ['Washing up', 'Off']);
   const watts = { unit_of_measurement: 'W' };
   assert.deepEqual([word('sensor.power', '1.2', watts), word('sensor.power', '900', watts), word('sensor.power', '900', watts, { running_watts: 1000 })], ['Off', 'Washing up', 'Off']);

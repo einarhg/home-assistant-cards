@@ -4,7 +4,8 @@
 import { attrOf, isMissing, numberOf, stateObj, stateOf } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
 import { humanize } from '../../core/text.ts';
-import type { ApplianceModule, Hass } from './types.ts';
+import type { DeviceFacts } from '../facts.ts';
+import type { Appliance, ApplianceModule, Hass } from './types.ts';
 
 /** Seconds left from a duration, an "h:mm" text or the time it finishes, or null. */
 export function secondsLeft(hass: Hass, id?: string) {
@@ -31,17 +32,34 @@ export function progressOf(hass: Hass, id?: string, running = true) {
   return clamp(fraction ? 100 * p : p, 0, 100);
 }
 
-/** The words appliances use, whatever their brand. The first that fits counts. */
+/** The words appliances use, whatever their brand, with spaces for underscores. The first that fits counts. */
 const WORDS = [
+  ['offline', /not connected|disconnected|offline/],
   ['error', /error|fault|fail|alarm/],
   ['paused', /pause|interrupt/],
-  ['scheduled', /delay|schedul|waiting to start|program_?waiting/],
+  ['scheduled', /delay|schedul|reserv|waiting to start|program ?waiting/],
   ['attention', /action|attention|required/],
-  ['finished', /finish|complete|done|^end/],
-  ['off', /^off|idle|stop|inactive|standby|not_?running|power_?off/],
-  ['ready', /ready|^on$/],
-  ['running', /run|wash|dry|rins|spin|clean|soak|heat|cool|in_?use|active|progress/],
+  ['finished', /finish|complete|done|\bend(?:ed)?\b/],
+  ['off', /^off|idle|stop|inactive|stand ?by|not ?running|power ?off/],
+  ['ready', /ready|initial|^on$/],
+  ['running', /run|wash|dry|rins|spin|clean|soak|heat|cool|in ?use|active|progress/],
 ] as const;
+
+/** A sensor for what an appliance is doing, and one that many other devices have as well. */
+const STATE = /^sensor\..*(?:operation_state|machine_state|job_state|run_state)$/;
+const STATUS = /^sensor\..*_status$/;
+export const saysState = (id: string) => STATE.test(id) || STATUS.test(id);
+
+/** What a device is, from its name or its entities'. */
+export function typeOf({ name, entities }: Pick<DeviceFacts, 'name' | 'entities'>): Appliance['type'] | undefined {
+  for (const text of [name, entities.map(({ id }) => id).join(' ')]) {
+    const words = text.replace(/[^\p{L}]+/gu, ' ');
+    if (/dish/i.test(words)) return 'dishwasher';
+    if (/\bdryer|tumble/i.test(words)) return 'dryer';
+    if (/wash|laundry/i.test(words)) return 'washer';
+  }
+  return undefined;
+}
 
 export const general: ApplianceModule = {
   kind: 'appliance',
@@ -56,24 +74,24 @@ export const general: ApplianceModule = {
     stop: { domain: 'button', ends: /(?:stop|abort|cancel)$/, about: 'Stops it' },
     power: { domain: 'switch', ends: /power$/, about: 'Turns it on and off' },
   },
-  // It can't tell a washer from a lamp: the setup asks which device is an appliance.
-  fits: ({ entities }) => (entities.some((e) => /operation_state|machine_state|job_state|run_state|_status$/.test(e.id) && e.id.startsWith('sensor.')) ? 1 : 0),
+  // A printer and a router have a status too: that alone counts only for a device that says what it is.
+  fits: (device) => (device.entities.some(({ id }) => STATE.test(id) || (typeOf(device) && STATUS.test(id))) ? 1 : 0),
 
   read(hass, appliance) {
     const { entity, entities = {}, running_watts: watts = 5 } = appliance;
     const raw = stateOf(hass, entity);
     const unit = attrOf(hass, entity, 'unit_of_measurement');
-    const offline = isMissing(raw);
-    let word: string | undefined;
-    if (!offline) {
+    let word: typeof WORDS[number][0] | undefined;
+    if (isMissing(raw)) word = 'offline';
+    else {
       if (unit === 'W' || unit === 'kW') word = Number(raw) * (unit === 'kW' ? 1000 : 1) > watts ? 'running' : 'off';
       else if (/^(?:binary_sensor|switch)\./.test(entity)) word = raw === 'on' ? 'running' : 'off';
-      else word = WORDS.find(([, words]) => words.test(raw.toLowerCase()))?.[0];
+      else word = WORDS.find(([, words]) => words.test(raw.toLowerCase().replace(/_/g, ' ')))?.[0];
     }
     const running = word === 'running';
     const program = stateOf(hass, entities.program);
     return {
-      running, offline,
+      running, offline: word === 'offline', says: word ? undefined : humanize(raw),
       paused: word === 'paused', finished: word === 'finished', scheduled: word === 'scheduled', attention: word === 'attention', error: word === 'error',
       off: word === 'off' || stateOf(hass, entities.power) === 'off',
       progress: progressOf(hass, entities.progress, running), secondsLeft: secondsLeft(hass, entities.time_left),

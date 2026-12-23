@@ -17,7 +17,7 @@ and special actions. Support comes in three levels:
 | Device | Any brand | More with a module |
 |---|---|---|
 | Robot vacuum | Start, pause, return, find, suction, battery. Rooms, when its rooms are matched to areas in Home Assistant | `xiaomi-miot`, Xiaomi through Xiaomi Miot: status in words, clean modes, dock jobs, part wear and reset, place on the map |
-| Washer, dryer, dishwasher | Running, paused, done, time left, "still inside", from a state in words, a switch, or only the power it uses. Start, pause and stop, if there are buttons | `home-connect`, Siemens through Home Connect Direct: programs, temperature and spin with what each program allows. Other Home Connect brands haven't been tried |
+| Washer, dryer, dishwasher | Running, paused, done, time left, "still inside", from a state in words, a switch, or only the power it uses. A word the cards don't know shows as it is. Start, pause and stop, if there are buttons | `home-connect`, Siemens through Home Connect Direct: programs, temperature and spin with what each program allows. Other Home Connect brands haven't been tried |
 | Speakers | Play, pause, skip, volume, seek | `music-assistant`: the library, and moving the music to another speaker |
 | Films | Any player, or the TV itself | `plex`: a TV that reports "Plex" as its source. A Plex player alone can say that it plays long after it stopped |
 | Lights | On, off, brightness, warmth and colour, each only if the light can. Groups count and switch their members | Philips Hue scenes come in a sensible order, with icons |
