@@ -12,6 +12,10 @@ file.
 | [appliance-waiting.yaml](appliance-waiting.yaml) | An automation | "Laundry waiting" for an appliance that says what it does: `waiting` |
 | [appliance-waiting-power.yaml](appliance-waiting-power.yaml) | An automation | The same for an appliance on a plug that measures power |
 
+All four were played through on Home Assistant 2026.12, with made-up helpers in place of lamps, player, TV and appliance: every step
+of a film and of a wash, a short pause, levels changed on screen, a lamp and an appliance that go offline. Do that again after
+changing one, because no test in this project runs them.
+
 ## Films
 
 1. Two helpers: a text (`input_text`, 255 characters at most, no first value) for `films.levels`, and a drop-down
@@ -20,6 +24,9 @@ file.
 2. The script from `film-lights.yaml`. Its `lamps` are the list `films.lamps` from the settings, unchanged. **When the
    lamps change, change both:** the script has to know them while no card is open.
 3. The automation from `film-follow.yaml`, if the lights should follow the player.
+
+The lights are only changed or restored while every lamp of the list is there. One that is offline stops it, and the lights stay
+as they are. Once it is back, **Restore** in the menu brings them back.
 
 `films.saved` is the scene in which the script keeps the lights as they were: `scene.before_film` unless you change it.
 It exists only while a film is on. Restarting Home Assistant or reloading scenes clears it.
