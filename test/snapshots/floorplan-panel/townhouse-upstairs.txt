@@ -58,8 +58,8 @@
 <polygon class="floor sel" id="fl-3" data-room="3" points="40,430 350,430 350,805 40,805"></polygon>
 <polygon class="floor" id="fl-4" data-room="4" points="350,430 635,430 635,700 530,805 350,805"></polygon>
 <g class="glow" clip-path="url(#cl-floor)">
-<image class="lm" id="lm0" x="0.5" y="0.5" width="680" height="856" preserveAspectRatio="none" opacity="1" href="data:image/png 898a0a7f"></image>
-<image class="lm" id="lm1" x="0.5" y="0.5" width="680" height="856" preserveAspectRatio="none" opacity="0"></image></g>
+<image class="lm" id="lm0" x="0.5" y="0.5" width="680" height="856" preserveAspectRatio="none" opacity="0"></image>
+<image class="lm" id="lm1" x="0.5" y="0.5" width="680" height="856" preserveAspectRatio="none" opacity="1" href="data:image/png 898a0a7f"></image></g>
 <g pointer-events="none">
 <g transform="translate(80 130) rotate(270) scale(1.445 0.637)">
 <rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="6"></rect>
@@ -308,14 +308,14 @@
 [0] data-act=roompower ""
   tap 1: call homeassistant.turn_on {"entity_id":["light.bedroom_ceiling_lamp","light.bedroom_bedside"]}; toast "Bedroom lights on"; html bb0e20fe
 [1] data-act=tg data-k=3-1 ""
-  tap 1: call light.turn_on {"entity_id":["light.bedroom_bedside"]}; html 9fe9f4f9
+  tap 1: call light.turn_on {"entity_id":["light.bedroom_bedside"]}; html 543c75bf
 [2] data-act=mode data-m=heat_cool "Heat/cool"
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"heat_cool"}; html 9fe9f4f9
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"heat_cool"}; html 543c75bf
 [3] data-act=mode data-m=cool "Cool"
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"cool"}; html 9fe9f4f9
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"cool"}; html 543c75bf
 [4] data-e=cover.bedroom_blind data-act=svc data-s=cover.open_cover ""
-  tap 1: call cover.open_cover {"entity_id":"cover.bedroom_blind"}; html 9fe9f4f9
+  tap 1: call cover.open_cover {"entity_id":"cover.bedroom_blind"}; html 543c75bf
 [5] data-e=cover.bedroom_blind data-act=svc data-s=cover.stop_cover ""
-  tap 1: call cover.stop_cover {"entity_id":"cover.bedroom_blind"}; html 9fe9f4f9
+  tap 1: call cover.stop_cover {"entity_id":"cover.bedroom_blind"}; html 543c75bf
 [6] data-e=cover.bedroom_blind data-act=svc data-s=cover.close_cover ""
   tap 1: call cover.close_cover {"entity_id":"cover.bedroom_blind"}; html 543c75bf

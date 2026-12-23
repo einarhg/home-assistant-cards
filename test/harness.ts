@@ -183,6 +183,7 @@ async function mount(tag: string, config: Config, states: States, extra?: Extra,
   document.body.innerHTML = '';
   window.mountNo++;
   window.settings = extra?.settings;
+  localStorage.clear(); // the settings the browser kept: a scenario must not depend on the one before it
   window.calls = [];
   window.events = [];
   history.replaceState(null, '', '/harness.html'); // a card before this one may have opened a tab or another page

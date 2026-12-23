@@ -472,7 +472,7 @@
 
 ## Buttons
 [0] data-e=robot-down data-cl=robot "Dusty"
-  tap 1: html a7a91f42
+  tap 1: html 23a245c2
 [1] data-e=robot-up data-cl=robot "Sweeps"
   tap 1: button class "on"; html 174d6b4b
 [2] data-cl=go "Clean kitchen"

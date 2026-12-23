@@ -515,6 +515,6 @@
 
 ## Buttons
 [0] data-shortcut=movie "Living room22.4° · 39%"
-  tap 1: html 55dfaf3c
+  tap 1: html ffb004b8
 [1] data-shortcut=movie ""
   tap 1: html ffb004b8

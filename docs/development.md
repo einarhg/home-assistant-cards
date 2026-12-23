@@ -25,8 +25,8 @@ Run `npm test` before pushing. What doesn't depend on each other runs side by si
 - every scenario's HTML and what each tap does, compared with the snapshots (`node test/run.mts overview-panel` for one
   card),
 - the behaviour checks (`npm run test:behavior`),
-- every card with each home in `config/`, your own included, and with nothing in Home Assistant
-  (`node test/homes.mts studio`).
+- every card with each home in `config/`, your own included: with its states, with nothing in Home Assistant, and after
+  the settings changed from another home (`node test/homes.mts studio`).
 
 [Fixtures](../test/fixtures/) define scenarios: a home, its states, and what to tap first. Most start from
 `config/example` and [its states](../test/states.mts). `home` changes its settings, and `base: 'townhouse'` takes the

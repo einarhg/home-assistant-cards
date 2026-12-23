@@ -39,6 +39,7 @@ try {
     if (path === '/harness.js') return route.fulfill({ contentType: 'text/javascript', body: harness });
     return route.abort();
   });
+  await page.clock.setFixedTime(new Date('2026-12-20T15:20:00Z'));
   await page.goto('http://cards.test/harness.html');
   const draw = (tag: string, states: States) => page.evaluate(async ({ tag, states, settings, hass }) => {
     await window.mount(tag, {}, states, { ...hass, settings });
@@ -61,6 +62,23 @@ try {
       assert.deepEqual([calls, errors], [[], []], card + what);
     }
   }
+  // Somebody saves other settings while a card is open: nothing of the home before may stay on the screen.
+  const other = readSettings(name === 'example' ? 'studio' : 'example');
+  for (const card of CARDS) {
+    const [fresh, changed] = await page.evaluate(async ({ tag, states, settings, other, hass }) => {
+      const html = () => document.body.firstElementChild!.shadowRoot!.innerHTML.replace(/<style>[\s\S]*?<\/style>/g, '').split(/(?=<)/);
+      await window.mount(tag, {}, states, { ...hass, settings });
+      const fresh = html();
+      await window.mount(tag, {}, states, { settings: other });
+      window.settings = settings;
+      window.testCard().card.hass = window.makeHass(states, hass);
+      await new Promise((resolve) => setTimeout(resolve, 80));
+      return [fresh, html()];
+    }, { tag: card + '-card', states, settings, other, hass });
+    const at = fresh.findIndex((part, i) => part !== changed[i]);
+    assert.ok(at < 0 && changed.length === fresh.length, `${card} keeps something of another home:\n  fresh:   ${fresh[at]?.slice(0, 160)}\n  changed: ${changed[at]?.slice(0, 160)}`);
+  }
+  assert.deepEqual(errors, []);
   // Every floor shows its rooms by their names, and every device with a place its badge.
   if (home.floors.length) {
     await draw('floorplan-panel', states);

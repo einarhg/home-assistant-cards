@@ -437,7 +437,7 @@
 
 ## Buttons
 [0] data-kind=lock data-more=lock.front ""
-  tap 1: more-info lock.front; html 59135bc9
+  tap 1: more-info lock.front; html 3ff698c9
 [1] data-kind=lock data-more=lock.garage_side ""
   tap 1: more-info lock.garage_side; html 3ff698c9
 [2] data-kind=appliance data-wash=dishwasher ""
@@ -449,11 +449,11 @@
 [5] data-kind=smoke data-more=binary_sensor.smoke_downstairs ""
   tap 1: more-info binary_sensor.smoke_downstairs; html 3ff698c9
 [6] data-e=media_player.kitchen data-act=spk "Morning Song · The Examples"
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.kitchen"}; html 59135bc9
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.kitchen"}; html 3ff698c9
 [7] data-floor=ground "Downstairs"
   tap 1: html 3ff698c9
 [8] data-floor=upper "Upstairs"
-  tap 1: status ""; button text "Garage"; button class "abtn"; html ae1d2cc5
+  tap 1: status ""; button text "Garage"; button class "abtn"; html 416dcca7
 [9] data-more=weather.home "39°Partly cloudyWind 9 mph · 60% humidity"
   tap 1: more-info weather.home; html 3ff698c9
 [10] data-robot=robot-down data-vac=all "Dusty everywhereDocked"
@@ -461,6 +461,6 @@
 [11] data-robot=robot-up data-vac=home "Send Sweeps homeCleaning · 64%"
   tap 1: call vacuum.return_to_base {"entity_id":"vacuum.upstairs"}; toast "Vacuum going home"; button text "Send Sweeps homeHeading home… · 64%"; html 26a67fac
 [12] data-action=script.garage_door "Garage"
-  tap 1: button text "Tap again"; button class "abtn arm"; html 267ff1ed
+  tap 1: button text "Tap again"; button class "abtn arm"; html 7238c0ed
 [13] data-action=scene.away "Out"
   tap 1: call scene.turn_on {"entity_id":"scene.away"}; toast "Everybody out"; html 377757c9

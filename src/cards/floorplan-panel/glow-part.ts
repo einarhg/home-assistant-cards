@@ -44,6 +44,7 @@ export class GlowPart {
     this.grid = lightGrid(this.card.floor);
     this.canvas = null;
     this.drawn = null;
+    this.front = 0;
     this.sunKey = null;
   }
 

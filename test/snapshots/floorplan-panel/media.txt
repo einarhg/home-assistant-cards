@@ -570,6 +570,6 @@
 
 ## Buttons
 [0] data-pl=info "Play That Funky MusicWild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html d7a00523
+  tap 1: more-info media_player.demo_lounge_audio; html 354279bf
 [1] data-pl=rep ""
   tap 1: call media_player.repeat_set {"entity_id":"media_player.demo_lounge_audio","repeat":"all"}; html 354279bf
