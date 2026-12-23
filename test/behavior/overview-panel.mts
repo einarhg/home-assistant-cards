@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import type { States } from '../harness.ts';
-import { singleTap } from './common.mts';
+import { setState, singleTap } from './common.mts';
 import type { Behavior } from './common.mts';
 
 export const overviewPanel: Behavior[] = [
@@ -203,6 +203,20 @@ export const overviewPanel: Behavior[] = [
       await automation.click();
       await page.locator('[data-entity="automation.demo_old_test"]').click();
       assert.deepEqual(await page.evaluate(() => [window.events, window.calls]), [['more-info automation.demo_old_test'], []]);
+    },
+  },
+  {
+    name: 'without a floor plan the light of each room counts', scenario: 'townhouse',
+    async check(page) {
+      const lights = page.locator('#s-head .chip').first();
+      const front = await page.evaluate(() => {
+        const { devices } = window.settings as { devices: { opening?: string }[] };
+        return devices.findIndex(({ opening }) => opening);
+      });
+      await page.evaluate((change) => window.changeHome(change), { plan: null, [`devices.${front}.opening`]: null });
+      assert.equal(await lights.textContent(), '3 lights on');
+      await setState(page, 'light.kids_room', 'off');
+      assert.equal(await lights.textContent(), '2 lights on');
     },
   },
   {

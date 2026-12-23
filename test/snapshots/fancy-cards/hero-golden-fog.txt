@@ -68,7 +68,7 @@
 <div class="wx">Foggy outside</div></div></div>
 <div class="chips">
 <div class="chip ">
-<ha-icon icon="mdi:lightbulb-on"></ha-icon><span>22 lights on</span></div>
+<ha-icon icon="mdi:lightbulb-on"></ha-icon><span>8 lights on</span></div>
 <div class="chip warn" data-act="info" data-id="lock.demo_front">
 <ha-icon icon="mdi:lock-alert"></ha-icon><span>Lock jammed</span></div>
 <div class="chip warn" data-act="emptied" data-id="washer">

@@ -12,7 +12,7 @@ import type { ForecastEntry, ForecastHass } from '../../src/devices/weather.ts';
 import type { HistoryResult } from '../../src/core/history.ts';
 import type { Point } from '../../src/home/plan.ts';
 import type { HassState } from '../../src/core/ha.ts';
-import { brightnessTargets, powerDomain } from '../../src/devices/light/lights.ts';
+import { brightnessTargets, switchLights } from '../../src/devices/light/lights.ts';
 import { device, exampleHome } from '../example.mts';
 
 const home = exampleHome();
@@ -80,7 +80,9 @@ test('mixed fixtures keep switches for power but only dim capable lights', () =>
     'switch.fixture': state(),
     'light.group': state({ entity_id: ids, supported_color_modes: ['color_temp'] }),
   } };
-  assert.equal(powerDomain(ids), 'homeassistant');
+  assert.deepEqual(switchLights('turn_off', ids), ['homeassistant', 'turn_off', { entity_id: ids }]);
+  assert.deepEqual(switchLights('toggle', 'switch.fixture'), ['homeassistant', 'toggle', { entity_id: 'switch.fixture' }]);
+  assert.deepEqual(switchLights('toggle', 'light.plug'), ['light', 'toggle', { entity_id: 'light.plug' }]);
   assert.deepEqual(brightnessTargets(hass, ids), ['light.bulb']);
   assert.deepEqual(brightnessTargets(hass, ['light.group']), ['light.bulb']);
   assert.deepEqual(brightnessTargets(hass, ['light.plug', 'switch.fixture']), []);

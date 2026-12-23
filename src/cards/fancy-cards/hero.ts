@@ -7,9 +7,10 @@ import { clamp } from '../../core/num.ts';
 import { cap, esc } from '../../core/text.ts';
 import { dateText, greeting, hourNow } from '../../core/time.ts';
 import { isWaiting, noteOf, readAppliance } from '../../devices/appliance/index.ts';
+import { lampsOn } from '../../devices/light/lamps.ts';
 import { personName, whereabouts } from '../../devices/person.ts';
 import { weatherName } from '../../devices/weather.ts';
-import { devicesOf } from '../../home/home.ts';
+import { devicesOf, lampsOf } from '../../home/home.ts';
 import { outsideReading } from '../../home/rooms.ts';
 import { skyPhase } from '../../ui/sky.ts';
 import { FancyCard, fancyCss } from './base.ts';
@@ -60,16 +61,10 @@ class HeroCard extends FancyCard {
 
   override signature(hass: typeof this._hass) {
     const { home } = this;
-    let lights = 0; // single lights on (light groups have a list of members)
-    for (const id in hass?.states)
-      if (id.startsWith('light.')) {
-        const s = hass?.states?.[id];
-        if (s?.state === 'on' && !s.attributes?.entity_id) lights++;
-      }
-    this.lights = lights;
+    this.lights = lampsOn(hass, lampsOf(home));
     const elevation = attrOf(hass, home.sun, 'elevation');
     return JSON.stringify([
-      lights, hourNow(home), stateOf(hass, home.weather), outsideReading(hass, home), stateOf(hass, home.sun),
+      hourNow(home), stateOf(hass, home.weather), outsideReading(hass, home), stateOf(hass, home.sun),
       elevation == null ? '' : Math.round(2 * parseFloat(String(elevation))), this.chips(),
     ]);
   }

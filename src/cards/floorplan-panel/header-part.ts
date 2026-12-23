@@ -8,6 +8,7 @@ import '../../features/health/health-card.ts';
 import { summaryLine } from '../../features/warnings/summary.ts';
 import { warnings } from '../../features/warnings/warnings.ts';
 import type { Warning } from '../../features/warnings/warnings.ts';
+import { lampsOf } from '../../home/home.ts';
 import { roomReadings } from '../../home/rooms.ts';
 import type { HomeMap } from './card.ts';
 
@@ -86,8 +87,7 @@ export class HeaderPart {
     const al = warnings(h, home);
     const dialog = sr.querySelector<HTMLDialogElement>('dialog.warnings[open]');
     if (dialog) this.drawWarnings(dialog, al);
-    const lamps = home.floors.flatMap((floor) => floor.rooms.flatMap((room) => room.lamps))
-      .map((lamp) => ({ lamp, state: card.model.lampState(lamp) })).filter(({ lamp, state }) => !lamp.hideOffline || !state.na);
+    const lamps = lampsOf(home).map((lamp) => ({ lamp, state: card.model.lampState(lamp) })).filter(({ lamp, state }) => !lamp.hideOffline || !state.na);
     const lights = lamps.filter(({ state }) => state.on).length;
     const offline = lamps.filter(({ state }) => state.na).length;
     const bad = new Set(al.map(({ room }) => room));

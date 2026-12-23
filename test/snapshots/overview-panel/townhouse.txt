@@ -438,8 +438,8 @@
   tap 1: call light.toggle {"entity_id":"light.hall"}
   tap 2: call light.toggle {"entity_id":"light.hall"}
 [18] data-a=light data-e=switch.garage_light "Garage"
-  tap 1: call light.toggle {"entity_id":"switch.garage_light"}
-  tap 2: call light.toggle {"entity_id":"switch.garage_light"}
+  tap 1: call homeassistant.toggle {"entity_id":"switch.garage_light"}
+  tap 2: call homeassistant.toggle {"entity_id":"switch.garage_light"}
 [19] data-a=light data-e=light.bedroom_all "Bedroom 66.4°0/2 on"
   tap 1: call light.toggle {"entity_id":"light.bedroom_all"}
   tap 2: call light.toggle {"entity_id":"light.bedroom_all"}

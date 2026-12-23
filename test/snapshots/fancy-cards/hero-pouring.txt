@@ -143,7 +143,7 @@
 <div class="wx">Pouring rain outside</div></div></div>
 <div class="chips">
 <div class="chip ">
-<ha-icon icon="mdi:lightbulb-on"></ha-icon><span>22 lights on</span></div>
+<ha-icon icon="mdi:lightbulb-on"></ha-icon><span>8 lights on</span></div>
 <div class="chip warn" data-act="info" data-id="lock.demo_front">
 <ha-icon icon="mdi:door-open"></ha-icon><span>Door open</span></div>
 <div class="chip warn" data-act="info" data-id="sensor.demo_washing_machine_operation_state">

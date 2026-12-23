@@ -585,7 +585,7 @@
 
 ## Buttons
 [0] data-roff=6 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.demo_bedroom_ceiling","light.demo_dimmable_light_1","light.demo_hue_color_spot_1","light.demo_hue_color_spot_2"]}; toast "Bedroom lights off"; html 8def9039
+  tap 1: call light.turn_off {"entity_id":["light.demo_bedroom_ceiling","light.demo_dimmable_light_1","light.demo_hue_color_spot_1","light.demo_hue_color_spot_2"]}; toast "Bedroom lights off"; html 8def9039
 [1] data-act=cleanroom data-id=17 data-robot=robot "Vacuum this room"
   tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["17"]}; toast "Vacuum heading to bedroom"; html 9228514b
 [2] data-e=scene.demo_bedroom_chill data-act=scene "Chill"

@@ -14,6 +14,7 @@ import { HistoryRequest } from '../../core/history.ts';
 import type { HassWebSocket, HistoryResult } from '../../core/history.ts';
 import { esc } from '../../core/text.ts';
 import { ThermostatTargets } from '../../devices/climate/thermostat.ts';
+import { switchLights } from '../../devices/light/lights.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 import { VacuumControl } from '../../devices/vacuum/index.ts';
 import { dragDial } from '../../features/climate/dial.ts';
@@ -188,7 +189,7 @@ export class OverviewPanel extends SectionCard<object, OverviewHass> {
         if (d.e) openMoreInfo(this, d.e);
         break;
       case 'light':
-        void this.call('light', 'toggle', { entity_id: d.e });
+        if (d.e) void this.call(...switchLights('toggle', d.e));
         break;
       case 'lock':
         if (d.e && canLock(stateOf(this.hass, d.e))) void this.report(this.call('lock', 'lock', { entity_id: d.e }), 'Locking…');

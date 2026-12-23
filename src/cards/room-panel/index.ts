@@ -20,7 +20,7 @@ import { HistoryRequest } from '../../core/history.ts';
 import type { HassWebSocket } from '../../core/history.ts';
 import { clock } from '../../core/time.ts';
 import { ThermostatTargets } from '../../devices/climate/thermostat.ts';
-import { powerDomain } from '../../devices/light/lights.ts';
+import { switchLights } from '../../devices/light/lights.ts';
 import { filmModule, filmSetup } from '../../devices/player/film.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 import { VacuumControl } from '../../devices/vacuum/index.ts';
@@ -199,12 +199,12 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
         void this.call('climate', 'set_hvac_mode', { entity_id: room.climate, hvac_mode: d.mode });
         break;
       case 'light':
-        if (room.light) void this.call(powerDomain([room.light]), 'toggle', { entity_id: room.light });
+        if (room.light) void this.call(...switchLights('toggle', room.light));
         break;
       case 'lamp': {
         const lamp = this.lamp(d.k);
         if (lamp?.na) this.toast(`${lamp.name} is offline`);
-        else if (lamp) void this.call(powerDomain(lamp.ids), lamp.on ? 'turn_off' : 'turn_on', { entity_id: lamp.ids });
+        else if (lamp) void this.call(...switchLights(lamp.on ? 'turn_off' : 'turn_on', lamp.ids));
         break;
       }
       case 'scene':

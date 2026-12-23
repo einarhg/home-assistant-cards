@@ -235,5 +235,13 @@ export const devicesIn = <K extends Kind>(home: Home, roomId: string, kind: K) =
 /** The player shown where there is place for one. */
 export const mainPlayer = (home: Home) => devicesOf(home, 'player').find((p) => p.main) ?? devicesOf(home, 'player')[0];
 export const actionsOn = (home: Home, screen: Screen) => home.actions.filter((a) => a.show.includes(screen));
-/** Every lamp on the plan. */
-export const lampsOf = (home: Home) => home.floors.flatMap((f) => f.rooms.flatMap((r) => r.lamps));
+/** What there is to say and switch of a lamp, wherever it is. */
+export type HomeLamp = Pick<Lamp, 'name' | 'icon' | 'lights' | 'hideOffline'>;
+/** A room whose lamps aren't on the plan: all its lights are one lamp. */
+export const roomLamp = ({ name, icon, light, moreLights }: Home['lit'][number]): HomeLamp => ({ name, icon, lights: [light, ...moreLights], hideOffline: false });
+export const lampsOnPlan = ({ floors }: Pick<Home, 'floors'>) => floors.flatMap((floor) => floor.rooms.flatMap((room) => room.lamps));
+/** Every lamp of the home: the ones on the plan, or the light of each room when there are none on it. */
+export function lampsOf(home: Pick<Home, 'floors' | 'lit'>): HomeLamp[] {
+  const drawn = lampsOnPlan(home);
+  return drawn.length ? drawn : home.lit.map(roomLamp);
+}

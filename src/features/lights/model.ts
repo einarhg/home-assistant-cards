@@ -6,7 +6,8 @@
 import { attrOf, stateObj, stateOf } from '../../core/ha.ts';
 import type { HassState, HassStates } from '../../core/ha.ts';
 import { findLightGroup, lightMembers } from '../../devices/light/lights.ts';
-import type { Home, Lamp, Room } from '../../home/home.ts';
+import { roomLamp } from '../../home/home.ts';
+import type { Home, HomeLamp, Room } from '../../home/home.ts';
 import { nameOf, withoutRoom } from '../../devices/light/scenes.ts';
 
 /** A room with its light or group of lights, extra lights outside the group, and the prefix of its scenes. */
@@ -24,7 +25,7 @@ export interface LightRow {
   id: string;
   name: string;
   icon?: string | undefined;
-  lamps: Pick<Lamp, 'name' | 'icon' | 'lights' | 'hideOffline'>[];
+  lamps: HomeLamp[];
 }
 
 /** The floor plan's rooms with lamps, then the rooms whose lights aren't on the plan. */
@@ -33,9 +34,7 @@ export function lightRows({ floors, lit }: Pick<Home, 'floors' | 'lit'>): LightR
   const others = lit.filter((room) => !plan.some(({ id }) => id === room.id));
   return [
     ...plan.map(({ id, name, icon, lamps }) => ({ id, name, icon, lamps })),
-    ...others.map(({ id, name, icon, light, moreLights }) => ({
-      id, name, icon, lamps: [{ name, icon, lights: [light, ...moreLights], hideOffline: false }],
-    })),
+    ...others.map((room) => ({ id: room.id, name: room.name, icon: room.icon, lamps: [roomLamp(room)] })),
   ];
 }
 

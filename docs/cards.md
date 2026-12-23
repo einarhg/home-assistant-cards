@@ -96,9 +96,9 @@ new reading arrives. Any other robot shows its state at its dock.
 For consistent light controls, have the same lamps on the plan and in the rooms' lights. The page `/home-cards` lists
 the ones that are only in one of them.
 
-- **Home Map** and the button `lights-off` turn off the plan's lamps that are on.
+- **Home Map** and the button `lights-off` turn off the plan's lamps that are on. **Overview** and the banner count them.
 - **Lights** turns off the rooms' lights.
-- **Overview** counts the plan's lamps.
+- When no lamp is on a plan, the light of each room counts as one lamp.
 
 ## Overview
 

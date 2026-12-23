@@ -530,7 +530,7 @@
 
 ## Buttons
 [0] data-roff=8 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.demo_outdoor_stringlight"]}; toast "Balcony lights off"; html 1c492348
+  tap 1: call light.turn_off {"entity_id":["light.demo_outdoor_stringlight"]}; toast "Balcony lights off"; html 1c492348
 [1] data-act=tg data-k=8-0 ""
   tap 1: call light.turn_off {"entity_id":["light.demo_outdoor_stringlight"]}; html 7133edeb
 [2] data-e=switch.demo_hot_tub data-act=more "On"

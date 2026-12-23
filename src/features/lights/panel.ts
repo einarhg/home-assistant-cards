@@ -19,7 +19,7 @@ import type { HassServices, HassStates, ServiceData } from '../../core/ha.ts';
 import { dragLevel } from '../../ui/level-bar.ts';
 import { dragBrightness, sameLightTargets } from '../../devices/light/brightness.ts';
 import { lampState, lampTarget, roomLights } from '../../devices/light/lamps.ts';
-import { brightnessTargets, hasColorTemp, lightMembers, powerDomain } from '../../devices/light/lights.ts';
+import { brightnessTargets, hasColorTemp, lightMembers, switchLights } from '../../devices/light/lights.ts';
 import { skyGradient, skyPhase } from '../../ui/sky.ts';
 import { lightIds, lightRows, litLights, members, openRoom, withGroups } from './model.ts';
 import { roomScenes } from '../../devices/light/scenes.ts';
@@ -219,8 +219,7 @@ class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
     const { lit } = this.home;
     const on = (id: string) => stateOf(hass, id) === 'on';
     const lightsOn = () => litLights(hass, this._rows, lit);
-    const power = (service: 'turn_on' | 'turn_off' | 'toggle', ids: string[]) =>
-      this.call(powerDomain(ids), service, { entity_id: ids });
+    const power = (...what: Parameters<typeof switchLights>) => this.call(...switchLights(...what));
     switch (d.a) {
       case 'pick':
         this._pick(d.i);

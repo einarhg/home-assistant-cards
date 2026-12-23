@@ -3,7 +3,7 @@
 
 import { stateObj, stateOf } from '../../core/ha.ts';
 import { lightMembers } from '../../devices/light/lights.ts';
-import { lampsOf } from '../../home/home.ts';
+import { lampsOnPlan } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
 import { usedEntities } from '../../home/used.ts';
 import { inventory, missingSupport } from './inventory.ts';
@@ -32,7 +32,7 @@ export function report(hass: SetupHass, settings: unknown, home: Home): SetupRep
   const named = [...used].map(([entity, path]) => ({ entity, path }));
 
   const groups = lightMembers(hass, home.rooms.flatMap(({ light, moreLights }) => [...(light ? [light] : []), ...moreLights]));
-  const lamps = lightMembers(hass, lampsOf(home).flatMap(({ lights }) => lights));
+  const lamps = lightMembers(hass, lampsOnPlan(home).flatMap(({ lights }) => lights));
   const exists = (id: string) => !!stateObj(hass, id);
 
   const inUse = (device: FoundDevice) => device.entities.some(({ id }) => used.has(id));

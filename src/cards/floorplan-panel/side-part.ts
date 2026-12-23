@@ -2,6 +2,7 @@
 // only when its HTML changes. Also what switches a room's lamps.
 
 import { roomLights } from '../../devices/light/lamps.ts';
+import { switchLights } from '../../devices/light/lights.ts';
 import { filmOn, filmSetup } from '../../devices/player/film.ts';
 import { filmHtml } from '../../features/films/player.ts';
 import { playerHtml, readPlayer, tickPlayers } from '../../features/music/music.ts';
@@ -91,6 +92,6 @@ export class SidePart {
 
   private switchRoom(room: MapRoom, ids: string[], on: boolean) {
     const { card } = this;
-    void card.report(card.call('homeassistant', on ? 'turn_on' : 'turn_off', { entity_id: ids }), `${room.name} lights ${on ? 'on' : 'off'}`);
+    void card.report(card.call(...switchLights(on ? 'turn_on' : 'turn_off', ids)), `${room.name} lights ${on ? 'on' : 'off'}`);
   }
 }

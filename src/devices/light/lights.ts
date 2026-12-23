@@ -4,6 +4,7 @@
 import { attrOf, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
+import type { Call } from '../facts.ts';
 
 /** The colour of a light that reports none (plain warm white), as CSS and as [r, g, b]. */
 export const WARM_WHITE = '#ffc861';
@@ -75,8 +76,9 @@ export function brightnessTargets(hass: StateSource, ids: readonly string[]) {
   return [...new Set(targets)];
 }
 
-export const powerDomain = (ids: readonly string[]) =>
-  ids.every(id => id.startsWith('light.')) ? 'light' : 'homeassistant';
+/** Turns lights on or off, or the other way round. A plug or wall switch can be a light too: it needs the general action. */
+export const switchLights = (service: 'turn_on' | 'turn_off' | 'toggle', ids: string | readonly string[]): Call =>
+  [(typeof ids === 'string' ? [ids] : ids).every((id) => id.startsWith('light.')) ? 'light' : 'homeassistant', service, { entity_id: ids }];
 
 /** Has a white from warm to cool. */
 export const hasColorTemp = (hass: StateSource, id?: string) => colorModes(hass, id).indexOf('color_temp') > -1;

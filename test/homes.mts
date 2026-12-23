@@ -4,6 +4,7 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { loadHome, readSettings } from '../config/load.mts';
+import type { Settings } from '../config/load.mts';
 import { devicesOf } from '../src/home/home.ts';
 import { buildHarness } from './harness-bundle.mts';
 import type { Extra, States } from './harness.ts';
@@ -40,7 +41,7 @@ try {
   });
   await page.clock.setFixedTime(new Date('2026-12-20T15:20:00Z'));
   await page.goto('http://cards.test/harness.html');
-  const draw = (tag: string, states: States) => page.evaluate(async ({ tag, states, settings, hass }) => {
+  const draw = (tag: string, states: States, set: unknown = settings) => page.evaluate(async ({ tag, states, settings, hass }) => {
     await window.mount(tag, {}, states, { ...hass, settings });
     const root = document.body.firstElementChild?.shadowRoot;
     if (!root) throw new Error('Nothing drawn for ' + tag);
@@ -51,11 +52,14 @@ try {
       labels: Array.from(root.querySelectorAll('.rchip .n'), (el) => el.textContent?.trim() ?? ''),
       calls: window.calls,
     };
-  }, { tag: tag + '-card', states, settings, hass });
+  }, { tag: tag + '-card', states, settings: set, hass });
 
+  const withoutPlan = structuredClone(settings) as Settings;
+  delete withoutPlan.plan;
+  for (const device of withoutPlan.devices ?? []) if (device.kind === 'door') delete device.opening;
   for (const card of CARDS) {
-    for (const [what, given] of [['', states], [' with nothing in Home Assistant', {}]] as const) {
-      const { text, drawn, calls } = await draw(card, given);
+    for (const [what, given, set] of [['', states, settings], [' with nothing in Home Assistant', {}, settings], [' without a floor plan', states, withoutPlan]] as const) {
+      const { text, drawn, calls } = await draw(card, given, set);
       assert.ok(drawn, `${card}${what} is empty`);
       assert.doesNotMatch(text, /Card error|undefined|NaN|\[object/, card + what);
       assert.deepEqual([calls, errors], [[], []], card + what);

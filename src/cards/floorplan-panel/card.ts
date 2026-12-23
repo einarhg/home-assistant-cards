@@ -16,7 +16,7 @@
 //   popup-part.ts    washer, Climate, Movie night and vacuum popups
 
 import { attrOf } from '../../core/ha.ts';
-import { powerDomain } from '../../devices/light/lights.ts';
+import { switchLights } from '../../devices/light/lights.ts';
 import { readVacuum, VacuumControl } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { ForecastFeed } from '../../devices/weather.ts';
@@ -337,7 +337,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   toggleLamp(lamp: Lamp) {
     const q = this.model.lampState(lamp);
     if (q.na) this.toast(`${lamp.name} is offline`);
-    else void this.call(powerDomain(lamp.lights), q.on ? 'turn_off' : 'turn_on', { entity_id: this.model.lampTarget(lamp) });
+    else void this.call(...switchLights(q.on ? 'turn_off' : 'turn_on', this.model.lampTarget(lamp)));
   }
 
   forecast() {

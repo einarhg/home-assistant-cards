@@ -539,7 +539,7 @@
 
 ## Buttons
 [0] data-roff=3 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.demo_entry"]}; toast "Entry lights off"; html 5465f1e9
+  tap 1: call light.turn_off {"entity_id":["light.demo_entry"]}; toast "Entry lights off"; html 5465f1e9
 [1] data-act=cleanroom data-id=14 data-robot=robot "Vacuum this room"
   tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["14"]}; toast "Vacuum heading to entry"; html 9a08d88e
 [2] data-e=scene.demo_entry_natural_light data-act=scene "Natural light"

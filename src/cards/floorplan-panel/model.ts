@@ -87,7 +87,7 @@ export class PlanModel {
     return this.lamps().find((x) => x.key === key);
   }
 
-  lampState(lamp: Lamp) {
+  lampState(lamp: Pick<Lamp, 'lights'>) {
     return lampState(this.hass, lamp);
   }
 
