@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import type { Settings } from '../../config/load.mts';
 import { fitsPanel, fitsPhone, setState, SMOKE } from './common.mts';
 import type { Behavior } from './common.mts';
 
@@ -171,5 +172,31 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     });
     assert.match(text ?? '', /This home has no room “livng”.*The home has: living, /);
     assert.equal(await page.locator('.card').count(), 0);
+  },
+}, {
+  name: 'a page opened while Home Assistant is silent, or its settings have a mistake, has the home from before, private modules too', scenario: 'home-now',
+  async check(page) {
+    const states = await page.evaluate(async () => {
+      await window.changeHome({ modules: { own: 'export default () => ({});' } });
+      return window.testCard().card.hass.states;
+    });
+    const settings = await page.evaluate(() => window.settings) as Settings;
+    const buttons = await page.locator('button').count();
+    assert.ok(buttons > 5);
+    const slip = structuredClone(settings);
+    slip.rooms.living!.light = 'kitchen';
+    for (const answer of [null, slip]) {
+      await page.goto(page.url());
+      await page.evaluate(({ states, answer }) => {
+        window.settings = answer;
+        const hass = window.makeHass(states);
+        const card = document.createElement('living-room-panel-card') as ReturnType<typeof window.testCard>['card'];
+        card.hass = answer ? hass : { ...hass, callWS: () => Promise.reject(new Error('timeout')) };
+        card.setConfig({ page: 'home' });
+        document.body.append(card);
+      }, { states, answer });
+      await page.waitForFunction((count) => document.body.firstElementChild?.shadowRoot?.querySelectorAll('button').length === count, buttons, { timeout: 5000 });
+      assert.equal(await page.locator('.home-cards-notice').count(), answer ? 1 : 0, 'a mistake is named, over the home from before');
+    }
   },
 }];

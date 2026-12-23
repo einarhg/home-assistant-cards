@@ -6,7 +6,7 @@ The code as it is today, and how to add to it. The rules are in [AGENTS.md](../A
 
 1. A home is described by [its settings](../config/README.md), one document in its own Home Assistant.
 2. `home/store.ts` reads them once per page, follows changes, and keeps a copy in the browser so the next page draws at
-   once.
+   once. A home with private modules draws from that copy only when Home Assistant doesn't answer or its settings have a mistake.
 3. `home/settings.ts` says what they may contain. `home/home.ts` checks them and works out the *home*: one object with
    the rooms, devices, buttons and floors.
 4. `ui/base-card.ts` hands the home to each card as `this.home`, and starts the card over when it changes. Without a

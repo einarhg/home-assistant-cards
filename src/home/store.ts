@@ -98,7 +98,7 @@ export class HomeStore {
       return;
     }
     this.connection = connection;
-    if (!this.home) this.restore();
+    void this.restore();
     void this.load();
     void Promise.resolve(hass.connection?.subscribeEvents?.((event) => {
       const changed = isRecord(event) && isRecord(event.data) ? event.data.url_path : undefined;
@@ -115,6 +115,7 @@ export class HomeStore {
     try {
       settings = await readSettings((message) => hass.callWS!(message));
     } catch {
+      await this.restore(true);
       if (connection !== this.connection) return;
       if (!this.home) this.tell(undefined, { kind: 'unreachable' });
       this.retry = setTimeout(() => void this.load(), this.wait);
@@ -167,7 +168,10 @@ export class HomeStore {
       return;
     }
     const { home, problems } = readHome(settings, surroundings);
-    if (!home) return this.tell(this.home, { kind: 'wrong', problems });
+    if (!home) {
+      if (!this.home) await this.restore(true);
+      return turn === this.turn ? this.tell(this.home, { kind: 'wrong', problems }) : undefined;
+    }
     const modules = await loadModules(isRecord(settings) ? settings.modules : undefined);
     if (turn !== this.turn) return;
     useModules(modules);
@@ -192,16 +196,27 @@ export class HomeStore {
     try { localStorage.setItem(KEPT, text); } catch { /* full or forbidden */ }
   }
 
-  private restore() {
+  /**
+   * Shows the home that this browser kept, at once. One with private modules only as the `last` resort, when Home Assistant doesn't
+   * answer or its settings have a mistake: a module that hangs would else come back from here on every page, also after it was mended.
+   */
+  private async restore(last = false) {
+    if (this.home) return;
+    const { turn } = this;
     try {
       const text = localStorage.getItem(KEPT);
       const [settings, surroundings] = text ? JSON.parse(text) as [Record<string, unknown>, Surroundings] : [undefined, {}];
-      // Own modules have to load first: then wait for Home Assistant like any other time.
-      if (!settings || isRecord(settings.modules) && Object.keys(settings.modules).length) return;
+      const own = isRecord(settings?.modules) && Object.keys(settings.modules).length > 0;
+      if (!settings || own && !last) return;
       const { home } = readHome(settings, surroundings);
       if (!home) return;
+      if (own) {
+        const modules = await loadModules(settings.modules);
+        if (this.home || turn !== this.turn) return;
+        useModules(modules);
+      }
       this.shown = text!;
-      this.settings = settings;
+      this.settings ??= settings; // what is in Home Assistant, also with its mistake, is what gets edited
       this.tell(home, this.trouble);
     } catch { /* nothing usable was kept */ }
   }

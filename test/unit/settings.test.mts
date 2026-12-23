@@ -1,5 +1,6 @@
 // The settings of a home: what they may contain, what is said about a mistake, and the home the cards get from them.
 import { test } from 'node:test';
+import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { loadHome, readSettings } from '../../config/load.mts';
@@ -7,6 +8,7 @@ import type { Settings } from '../../config/load.mts';
 import { actionsOn, devicesIn, devicesOf, mainPlayer, readHome, unknownOption } from '../../src/home/home.ts';
 import { readThermostat } from '../../src/devices/climate/thermostat.ts';
 import { print } from '../../src/home/print.ts';
+import { privateModule, useModules } from '../../src/home/modules.ts';
 import { HomeStore, SETTINGS_KEY, SETTINGS_PAGE, saveSettings } from '../../src/home/store.ts';
 import { reference, schema } from '../../tools/reference.mts';
 import { differences } from '../../tools/settings.mts';
@@ -266,10 +268,15 @@ test('the reference and the schema for editors say what the rules say now', () =
   assert.equal(readFileSync('config/settings.schema.json', 'utf8'), schema(), 'run npm run reference');
 });
 
-test('the page draws from the copy the browser kept, with its settings, and the same ones from Home Assistant change nothing', async (t) => {
+/** A browser that keeps what a page stores. */
+function browserStorage(t: TestContext) {
   const kept = new Map<string, string>();
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => kept.set(key, value) } });
   t.after(() => { Reflect.deleteProperty(globalThis, 'localStorage'); });
+}
+
+test('the page draws from the copy the browser kept, with its settings, and the same ones from Home Assistant change nothing', async (t) => {
+  browserStorage(t);
   const settings = readSettings('studio');
   const hass = { callWS: async () => ({ [SETTINGS_KEY]: settings }) };
   const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
@@ -282,4 +289,38 @@ test('the page draws from the copy the browser kept, with its settings, and the 
   assert.deepEqual([next.home?.rooms[0]?.name, next.settings], ['Loft', settings], 'before Home Assistant answered');
   await settle();
   assert.deepEqual([told, next.settings], [1, settings]);
+});
+
+test('a home with private modules has the copy to fall back to, but Home Assistant is asked first', async (t) => {
+  browserStorage(t);
+  t.after(() => useModules(new Map()));
+  t.mock.timers.enable({ apis: ['setTimeout'] }); // a page that got no answer asks again, not here
+  const settle = async () => { for (const from = Date.now(); Date.now() - from < 30;) await new Promise((resolve) => setImmediate(resolve)); };
+  const home = (name: string) => ({ version: 2, rooms: { loft: { name } }, modules: { own: 'export default () => ({});' } });
+  /** A page opened new, and what Home Assistant says: settings, or nothing at all. */
+  const open = async (settings: unknown) => {
+    useModules(new Map());
+    const store = new HomeStore();
+    const seen: (string | undefined)[] = [];
+    store.subscribe(() => seen.push(store.home?.rooms[0]?.name));
+    store.connect({ callWS: async () => {
+      if (!settings) throw new Error('timeout');
+      return { [SETTINGS_KEY]: settings };
+    } });
+    await settle();
+    return { store, seen };
+  };
+  await open(home('Before'));
+
+  const silent = await open(undefined);
+  assert.equal(silent.store.home?.rooms[0]?.name, 'Before', 'Home Assistant doesn’t answer');
+  assert.ok(privateModule('own')?.make, 'with its module');
+
+  const slip = { ...home('Slip'), rooms: { loft: { name: 'Slip', light: 'kitchen' } } };
+  const wrong = await open(slip);
+  assert.deepEqual([wrong.store.home?.rooms[0]?.name, wrong.store.trouble.kind], ['Before', 'wrong'], 'the settings have a mistake');
+  assert.equal(wrong.store.settings, slip, 'the editor has what is in Home Assistant');
+
+  // A module that hangs would otherwise stay in every browser, also after somebody mended it.
+  assert.deepEqual((await open(home('Mended'))).seen, ['Mended'], 'the copy isn’t used while Home Assistant answers');
 });

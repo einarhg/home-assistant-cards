@@ -20,7 +20,8 @@ In the configuration of the dashboard `/home-cards`, which isn't in the sidebar,
 - Everybody who can log in can read it: the cards need it. Only administrators can change it. Nobody can open it
   without logging in. Don't put passwords or tokens in it.
 - Open dashboards follow a change at once, also of an area's name or sensors. With a mistake in the settings they go on with
-  the ones before, and say where the mistake is. A browser that has none from before shows only the mistake.
+  the ones before, and say where the mistake is. So does a page that is opened then, or while Home Assistant doesn't answer,
+  from the copy that its browser kept. A browser that has none from before shows only the mistake.
 - Home Assistant's own dashboard editor works too: **Edit → Raw configuration editor**.
 - It is part of Home Assistant's backups.
 
