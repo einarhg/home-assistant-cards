@@ -1,0 +1,63 @@
+// How the page fits phones, unfolded phones and tall screens.
+
+import { headerHeight, k } from '../../ui/styles.ts';
+
+export const layoutCss = [
+  // Side panel: scrolling, and Goodnight, All off, Downstairs
+  ':host(.v2:not(.isport)) .side{overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}:host(.v2:not(.isport)) .side::-webkit-scrollbar{display:none}:host(.v2) .side>.rc{flex-shrink:0}',
+  `:host(.compact) .head{gap:10px;--u:4px}
+  :host(.compact) .head :is(.hsep,.clock .h2){display:none}
+  :host(.compact) .head .h1{font-size:28px}
+  :host(.compact) .head .sum .s2{font-size:12.5px}
+  :host(.compact) .head .chip{min-height:44px;min-width:44px}
+  :host(.compact) .fx{display:none!important}
+  :host(.compact) .rchip{padding:4px;border-radius:10px}
+  :host(.narrow){--low:calc(60px + env(safe-area-inset-bottom,0px))}
+  :host(.narrow) .root{bottom:var(--low)}
+  :host(.narrow) .head .panels{display:none}
+  :host(.narrow) .low{display:flex;position:absolute;z-index:3;inset:auto 0 0;height:var(--low);align-items:start;border:solid #d8edff1c;border-width:1px 0 0;border-radius:0;background:#0a1226;padding:4px 6px}
+  :host(.narrow) .low button{flex:1;flex-direction:column;gap:2px;min-width:0;min-height:50px;padding:0;font-size:12px}
+  :host(.narrow) .sheet{bottom:calc(var(--low) + var(--edge))}
+  :host(.narrow) .toast{bottom:calc(var(--low) + 16px)}
+  :host(.compact:not(.isport)) .main{flex-direction:column}
+  :host(.compact:not(.isport)) .stage{flex:none;height:max(400px,calc(var(--stH) - var(--tools)));container-type:inline-size}
+  :host(.compact:not(.isport)) .side{flex:auto;--u:7px}
+  :host(.compact) .wpop{position:fixed;inset:0!important;height:auto!important}
+  :host(.compact:not(.isport)) .sheet{max-width:95%}
+  @container (max-width:660px){
+    :host(.medium) .clock .h2{display:none}
+  }
+  @container (min-width:520px){
+    :host(.compact:not(.isport)) .layer-toggle{top:calc(var(--stH) - 44px);bottom:auto}
+  }
+  :host(.compact) .bd,:host(.compact) .spk{min-width:26px;min-height:26px}`,
+  // Unfolded phones keep the horizontal plan and fixture controls in both orientations.
+  `:host(.medium){--u:clamp(6px,.8vw,7px)}
+  :host(.medium) .head{--u:4.5px;gap:8px}
+  :host(.medium) .head .h1{font-size:32px}
+  :host(.medium:not(.stacked)){--rail-width:clamp(252px,31vw,292px)}
+  :host(.v2.medium:not(.stacked)) .side{container-type:inline-size}
+  :host(.medium:not(.stacked)) .side>.rc{--u:clamp(5px,2.5cqw,7px)}
+  :host(.medium) .rchip{padding:3px 5px;border-radius:10px}
+  :host(.medium) .rchip .n{font-size:11px}
+  :host(.medium) .rchip .v{font-size:11px;height:auto}
+  :host(.medium) :is(.fx,.bd,.spk){min-width:22px;min-height:22px}
+  :host(.medium) :is(.fx,.bd,.spk) ha-icon{--mdc-icon-size:14px}
+  :host(.medium:not(.stacked)) .rchip{padding:2px 4px;gap:0}
+  :host(.medium:not(.stacked)) .rchip .n{font-size:clamp(9px,${k(24)},11px)}
+  :host(.medium:not(.stacked)) .rchip .v{font-size:clamp(9px,${k(22)},11px)}
+  :host(.stacked){--u:clamp(6px,1vw,8px)}
+  :host(.stacked) .main{flex-direction:column}
+  :host(.stacked) .stage{flex:none;width:100%;aspect-ratio:var(--plan)}
+  :host(.v2.stacked) .side{flex:none;--u:8px;padding-bottom:env(safe-area-inset-bottom)}`,
+  // Let the browser pan the entire card, including the gutters and header.
+  `#rc-act{padding:0;background:none;border:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:calc(var(--u)*1.2);-webkit-backdrop-filter:none;backdrop-filter:none}
+  #rc-act .abtn{min-height:max(56px,calc(var(--u)*10));font-size:max(12.5px,calc(var(--u)*1.75))}
+  #rc-mu .pl{max-width:none}
+  :host(.v2:is(.medium,.compact,.isport)){height:calc(100dvh - ${headerHeight()})}
+  :host(.v2:is(.medium,.compact,.isport)) .root{padding-top:0;overflow:auto;overscroll-behavior-y:contain;touch-action:pan-y pinch-zoom;scrollbar-width:none;--edge:calc(var(--u)*2.2)}
+  :host(:is(.medium,.compact,.isport)) .head{position:sticky;top:0;z-index:4;padding-block:var(--edge);background:#060b1c}
+  :host(:is(.medium,.compact,.isport)) .main{flex:1 0 auto;overflow:visible}
+  :host(.v2:is(.medium,.compact,.isport)) .side{overflow:visible}
+  :host(.medium:not(.stacked)) .stage{position:sticky;top:var(--map-top);height:calc(var(--stH) - var(--tools))}`,
+].join('');
