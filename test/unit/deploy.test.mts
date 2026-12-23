@@ -6,7 +6,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { connect } from '../../tools/connection.mts';
 import { publishFiles } from '../../tools/files.mts';
-import { gitProblems, planResource } from '../../tools/deploy.mts';
+import { planResource } from '../../tools/deploy.mts';
+import { gitProblems } from '../../tools/git.mts';
 import { differences } from '../../tools/settings.mts';
 
 test('deployment repairs partial files, checks what is served and retries safely', async (t) => {
