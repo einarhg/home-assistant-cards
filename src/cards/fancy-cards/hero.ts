@@ -1,10 +1,10 @@
 // fancy-hero-card: a banner with an animated sky (sun or moon, stars, clouds, rain, snow, fog)
 // over hills and the house, a greeting, the outside temperature, and status chips.
-// Tapping a chip locks or unlocks the door, marks the laundry emptied, or opens details.
+// Tapping a chip locks the door, marks the laundry emptied, or opens details.
 
 import { SUN } from '../../shared/entities.ts';
 import { outsideReading } from '../../shared/outside.ts';
-import { attrOf, isMissing, lockAction, openMoreInfo, stateObj, stateOf } from '../../shared/ha.ts';
+import { attrOf, canLock, isMissing, openMoreInfo, stateObj, stateOf } from '../../shared/ha.ts';
 import { LOCK, OUTSIDE_TEMP, PERSON, WEATHER } from '../../shared/house.ts';
 import { clamp } from '../../shared/num.ts';
 import { skyPhase } from '../../shared/sky.ts';
@@ -163,7 +163,7 @@ class HeroCard extends FancyCard<typeof HeroCard.defaults & { laundry?: string; 
     );
   }
 
-  /** Lights on; the door (tap to lock or unlock); the washer or waiting laundry; who is home. */
+  /** Lights on; the door (tap to lock, or for the lock's own dialog); the washer or waiting laundry; who is home. */
   chips(lights: number) {
     const hass = this._hass;
     const c = this.config;
@@ -176,7 +176,7 @@ class HeroCard extends FancyCard<typeof HeroCard.defaults & { laundry?: string; 
         lock === 'unlocked'
           ? chip('mdi:lock-open-variant', 'Door unlocked · tap to lock', 'warn', 'lock')
           : lock === 'locked'
-            ? chip('mdi:lock', 'Door locked · tap to unlock', '', 'unlock')
+            ? chip('mdi:lock', 'Door locked', '', 'info-lock')
             : lock === 'locking'
               ? chip('mdi:lock-clock', 'Locking…', '', '')
               : lock === 'unlocking'
@@ -222,8 +222,8 @@ class HeroCard extends FancyCard<typeof HeroCard.defaults & { laundry?: string; 
     const c = this.config;
     const hass = this._hass;
     if (!hass) return;
-    if (what === 'lock' || what === 'unlock') {
-      if (c.lock && lockAction(stateOf(hass, c.lock)) === what) this.call('lock', what, { entity_id: c.lock });
+    if (what === 'lock') {
+      if (c.lock && canLock(stateOf(hass, c.lock))) this.call('lock', 'lock', { entity_id: c.lock });
     } else if (what === 'info-lock' && c.lock) openMoreInfo(this, c.lock);
     else if (what === 'emptied') this.call('input_boolean', 'turn_off', { entity_id: c.laundry || LAUNDRY_WAITING });
     else if (what === 'washer' && c.washer) openMoreInfo(this, c.washer);

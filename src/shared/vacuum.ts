@@ -2,7 +2,7 @@
 // cleaning, and the little robot drawing used by the cards.
 
 import { attrOf, isMissing, numberOf, stateOf } from './ha.ts';
-import type { HassStates, ServiceData, ServiceTarget } from './ha.ts';
+import type { HassStates, ServiceData } from './ha.ts';
 import { humanize } from './text.ts';
 import { ALERT_RED, BLUE, GREEN, VIOLET } from './colors.ts';
 
@@ -66,16 +66,15 @@ interface VacuumHost {
   hass: HassStates | undefined;
   isConnected: boolean;
   redraw(): void;
-  call(domain: string, service: string, data: ServiceData, target?: ServiceTarget): PromiseLike<boolean>;
+  call(domain: string, service: string, data: ServiceData): PromiseLike<boolean>;
 }
 
 interface VacuumOptions {
-  area?: string | undefined;
-  room?: string | number;
+  room?: string | number | undefined;
   button?: string | undefined;
 }
 
-/** A short pending status while the robot responds. Room and area starts keep their HA targets. */
+/** A short pending status while the robot responds. */
 export class VacuumControl {
   card: VacuumHost;
   busy: string;
@@ -86,13 +85,14 @@ export class VacuumControl {
     this.busy = '';
   }
 
-  toggle(area?: string | undefined) {
+  /** Sends the robot home while it cleans; else starts it, in one of its rooms when given. */
+  toggle(room?: string | number) {
     const { config: c, hass } = this.card;
     const home = isCleaning(hass, c.vacuum, c.vacuum_status ?? c.status);
-    return this.run(home ? 'home' : 'go', { area });
+    return this.run(home ? 'home' : 'go', home ? {} : { room });
   }
 
-  async run(action: VacuumAction, { area, room, button }: VacuumOptions = {}) {
+  async run(action: VacuumAction, { room, button }: VacuumOptions = {}) {
     const card = this.card;
     const entity_id = card.config.vacuum;
     const [service, label] = commands[action];
@@ -107,7 +107,6 @@ export class VacuumControl {
       if (typeof data !== 'object' || data === null || Array.isArray(data)) return false;
       request = card.call(domain, service, { entity_id, ...data });
     }
-    else if (area && service === 'start') request = card.call('vacuum', service, {}, { area_id: area });
     else request = card.call('vacuum', service, { entity_id });
     this.busy = label;
     clearTimeout(this.timer);

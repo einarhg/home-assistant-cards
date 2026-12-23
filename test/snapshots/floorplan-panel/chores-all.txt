@@ -380,8 +380,8 @@
 <div class="pl-t">Play That Funky Music</div>
 <div class="pl-s">Wild Cherry · Wild Cherry</div></div></div>
 <div class="pl-prog">
-<div class="pl-bar" data-pl="seek"><i style="width:0.00%"></i></div>
-<div class="pl-times"><span class="pl-pos">0:00</span><span class="pl-dur">-5:00</span></div></div>
+<div class="pl-bar" data-pl="seek"><i style="width:67.67%"></i></div>
+<div class="pl-times"><span class="pl-pos">3:23</span><span class="pl-dur">-1:37</span></div></div>
 <div class="pl-ctl">
 <button class="pl-sh on" data-pl="shuf" aria-label="Shuffle">
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
@@ -515,6 +515,6 @@
 
 ## Buttons
 [0] data-cl=go "Clean everywhere"
-  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; button text "Laundry waitingEmpty washer"; button class "abtn cl warn"; html 8973e26d
+  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; button text "Laundry waitingEmpty washer"; button class "abtn cl warn"; html 7ff32445
 [1] data-wash=1 "Laundry waitingEmpty washer"
-  tap 1: html 35712e4d
+  tap 1: html 716a538f

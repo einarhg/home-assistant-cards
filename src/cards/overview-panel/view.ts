@@ -35,13 +35,13 @@ export function headSection(hass: States, c: OverviewConfig, x: { clock: ReturnT
   const firstName = String(attrOf(hass, c.person, 'friendly_name') || '').split(' ')[0];
   const weather = stateOf(hass, c.weather);
   const { temp, humidity, fallback, humidityFallback } = outsideReading(hass, c);
-  const chip = (icon: string, text: string, cls: string, action?: string) => `<div class="chip ${cls || ''}" ${action ? `data-a="${action}"` : ''}><ha-icon icon="${icon}"></ha-icon>${esc(text)}</div>`;
+  const chip = (icon: string, text: string, cls: string, action?: string, entity?: string) => `<div class="chip ${cls || ''}" ${action ? `data-a="${action}"` : ''}${entity ? ` data-e="${esc(entity)}"` : ''}><ha-icon icon="${icon}"></ha-icon>${esc(text)}</div>`;
 
   const chips = [chip(lights ? 'mdi:lightbulb-on' : 'mdi:lightbulb-outline', lights + (lights === 1 ? ' light on' : ' lights on'), '')];
   const lock = stateOf(hass, c.lock);
   if (lock === 'unlocked') chips.push(chip('mdi:lock-open-variant', 'Door unlocked · tap to lock', 'warn', 'lock'));
-  else if (lock === 'locked') chips.push(chip('mdi:lock', 'Door locked · tap to unlock', '', 'unlock'));
-  else if (lock === 'jammed') chips.push(`<div class="chip warn" data-a="info" data-e="${esc(c.lock)}"><ha-icon icon="mdi:lock-alert"></ha-icon>Lock jammed</div>`);
+  else if (lock === 'locked') chips.push(chip('mdi:lock', 'Door locked', '', 'info', c.lock));
+  else if (lock === 'jammed') chips.push(chip('mdi:lock-alert', 'Lock jammed', 'warn', 'info', c.lock));
   else if (!isMissing(lock)) chips.push(chip('mdi:lock-clock', cap(lock) + '…', ''));
   if (stateOf(hass, c.door) === 'on') chips.push(chip('mdi:door-open', c.labels.entry + ' open', 'warn'));
 
@@ -116,7 +116,7 @@ export function securitySection(hass: States, c: OverviewConfig) {
     lock === 'unlocked'
       ? '<button class="lockb warn" data-a="lock"><ha-icon icon="mdi:lock-open-variant"></ha-icon><div><b>Unlocked</b><span>Tap to lock</span></div></button>'
       : lock === 'locked'
-        ? '<button class="lockb good" data-a="unlock"><ha-icon icon="mdi:lock"></ha-icon><div><b>Locked</b><span>Tap to unlock</span></div></button>'
+        ? `<button class="lockb good" data-a="info" data-e="${esc(c.lock)}"><ha-icon icon="mdi:lock"></ha-icon><div><b>Locked</b><span>Unlock…</span></div></button>`
         : `<button class="lockb warn" data-a="info" data-e="${esc(c.lock)}"><ha-icon icon="mdi:lock-clock"></ha-icon><div><b>${esc(cap(lock))}</b><span>Smart lock</span></div></button>`;
   const door = stateOf(hass, c.door);
   const smoke = stateOf(hass, c.smoke);

@@ -7,7 +7,7 @@ type Features = Record<'music' | 'laundry' | 'vacuum' | 'security' | 'weather' |
 
 export interface CompiledHome {
   home: RequiredDefaults<Omit<RawHome, 'labels' | 'features' | 'history'>, 'actions' | 'roomOrder'> & {
-    labels: Record<'outside' | 'entry' | 'night' | 'downstairs' | 'doorAction' | 'doorMessage', string> & Record<string, string | undefined>;
+    labels: Record<'outside' | 'entry' | 'night' | 'downstairs' | 'doorMessage', string> & Record<string, string | undefined>;
     features: Features;
     history: { entity: string; name: string; color?: string }[];
   };

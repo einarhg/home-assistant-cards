@@ -66,8 +66,8 @@
 [5] data-pl=next ""
   tap 1: call media_player.media_next_track {"entity_id":"media_player.demo_lounge_audio"}; html 7bb34e49
 [6] data-pl=mute ""
-  tap 1: call media_player.volume_mute {"entity_id":"media_player.demo_lounge_audio","is_volume_muted":true}; html 7bb34e49
+  tap 1: call media_player.volume_mute {"entity_id":"media_player.demo_lounge_audio","is_volume_muted":true}; html 601f3c36
 [7] input.pl-v ""
-  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.demo_lounge_audio","volume_level":0.37}; html 95e69b31
+  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.demo_lounge_audio","volume_level":0.37}; html 001948d8
 [8] data-pl=power ""
-  tap 1: call media_player.turn_off {"entity_id":"media_player.demo_lounge_audio"}; html 7bb34e49
+  tap 1: call media_player.turn_off {"entity_id":"media_player.demo_lounge_audio"}; html 601f3c36

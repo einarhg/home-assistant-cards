@@ -233,18 +233,18 @@ test('a hold or scroll consumes its click, a new tap still works', (t) => {
   assert.deepEqual(actions, ['hold', 'tap']);
 });
 
-test('vacuum commands retain area and Xiaomi room targeting, return home during a job and expire', (t) => {
+test('the robot cleans one room or everywhere, returns home during a job and expire', (t) => {
   const { card, calls, states, tick } = setup(t);
   const control = new VacuumControl(card);
   states.robot = { state: 'docked' };
   states.status = { state: 'drying' };
-  control.toggle('living_room');
-  assert.deepEqual(calls[0], ['vacuum', 'start', {}, { area_id: 'living_room' }]);
-  control.run('go', { room: 8 });
+  control.toggle();
+  assert.deepEqual(calls[0], ['vacuum', 'start', { entity_id: 'robot' }]);
+  control.toggle(8);
   assert.deepEqual(calls[1], ['xiaomi_miot', 'call_action', { entity_id: 'robot', siid: 2, aiid: 16, params: ['8'] }]);
   states.status.state = 'multitaskrecharge';
   assert.equal(isCleaning(card.hass, 'robot', 'status'), true);
-  control.toggle('living_room');
+  control.toggle(8);
   assert.deepEqual(calls[2], ['vacuum', 'return_to_base', { entity_id: 'robot' }]);
   assert.equal(control.busy, 'Heading home…');
   tick(6000);

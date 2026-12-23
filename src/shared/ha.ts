@@ -72,10 +72,11 @@ export function areaName(hass: HassRegistry | null | undefined, id: string) {
   return (area && hass?.areas?.[area]?.name) || '';
 }
 
-/** Only stable lock states have a direct command. */
-export function lockAction(state: string) {
-  return state === 'locked' ? 'unlock' : state === 'unlocked' ? 'lock' : null;
-}
+/**
+ * Locking takes one tap. Unlocking opens Home Assistant's own dialog, on every card: a tap by mistake must never
+ * open the door.
+ */
+export const canLock = (state: string) => state === 'unlocked';
 
 export const isMissing = (v: unknown) => v == null || v === '' || v === 'unavailable' || v === 'unknown';
 

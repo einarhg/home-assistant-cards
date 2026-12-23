@@ -380,8 +380,8 @@
 <div class="pl-t">Play That Funky Music</div>
 <div class="pl-s">Wild Cherry · Wild Cherry</div></div></div>
 <div class="pl-prog">
-<div class="pl-bar" data-pl="seek"><i style="width:0.00%"></i></div>
-<div class="pl-times"><span class="pl-pos">0:00</span><span class="pl-dur">-5:00</span></div></div>
+<div class="pl-bar" data-pl="seek"><i style="width:67.67%"></i></div>
+<div class="pl-times"><span class="pl-pos">3:23</span><span class="pl-dur">-1:37</span></div></div>
 <div class="pl-ctl">
 <button class="pl-sh on" data-pl="shuf" aria-label="Shuffle">
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
@@ -516,22 +516,22 @@
 
 ## Buttons
 [0] data-cl=clear "Clear"
-  tap 1: button text "Vacuum"; button class ""; html d8c6d9fe
+  tap 1: button text "Vacuum"; button class ""; html 365b3ee6
 [1] data-e=select.demo_robot_sweep_mop_type data-v=Sweep data-cl=mode "Vacuum"
-  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep"}; button class "on"; html 4f75ae6c
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep"}; button class "on"; html 1a85a194
 [2] data-e=select.demo_robot_sweep_mop_type data-v=Mop data-cl=mode "Mop"
-  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Mop"}; button class "on"; html 89c16436
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Mop"}; button class "on"; html c31d5f3e
 [3] data-e=select.demo_robot_sweep_mop_type data-v=Sweep Mop data-cl=mode "Both"
-  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep Mop"}; button class "on"; html 55af90ce
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep Mop"}; button class "on"; html c4a7aef6
 [4] data-e=select.demo_robot_sweep_mop_type data-v=Sweep Before Mopping data-cl=mode "Vac → mop"
-  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep Before Mopping"}; html c1ef267c
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep Before Mopping"}; html 77b9a964
 [5] data-cl=go "Clean 2 rooms"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["11,15"]}; html 1cd6d1a8
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["11,15"]}; html 89b32cb0
 [6] data-cl=settings "Settings"
-  tap 1: html 8c94dd6a
+  tap 1: html fb79a382
 [7] data-cl=dock "Dock"
-  tap 1: html 8c94dd6a
+  tap 1: html fb79a382
 [8] data-cl=parts "Upkeep"
-  tap 1: html 8c94dd6a
+  tap 1: html fb79a382
 [9] data-wash=1 "WasherWasher ready"
-  tap 1: html acdc95f1
+  tap 1: html 9bbc7f09

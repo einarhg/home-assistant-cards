@@ -12,7 +12,7 @@ separately.
 ## Tests
 
 Run `npm test` before pushing. It checks types, runs the unit, behaviour and snapshot tests, and mounts the cards with
-both the studio and the selected profile.
+both the studio and the selected profile. What doesn't depend on each other runs side by side, in half a minute.
 
 - `node --test 'test/unit/*.test.mts'` runs the unit tests.
 - `npm run test:behavior` builds the fixtures and checks interactions in Chromium.

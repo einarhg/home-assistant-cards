@@ -69,7 +69,7 @@
 <ha-icon icon="mdi:lightbulb-alert"></ha-icon>Energize</button></div></div>
 <div class="act">
 <button class="abtn " data-act="cleanup">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Start cleanup</span><small>Washing</small></button>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Vacuum this room</span><small>Washing</small></button>
 <button class="abtn " data-act="goodnight">
 <ha-icon icon="mdi:weather-night"></ha-icon><span>Goodnight</span></button></div>
 <div class="card low">
@@ -86,8 +86,8 @@
 
 ## Buttons
 [0] data-act=laundry "Laundry waiting"
-  tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.demo_laundry_waiting"}; html e5b40385
-[1] data-act=cleanup "Start cleanupWashing"
-  tap 1: call vacuum.start {} target {"area_id":"living_room"}; button text "Start cleanupStarting…"; html 966ce108
+  tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.demo_laundry_waiting"}; html ea0340bb
+[1] data-act=cleanup "Vacuum this roomWashing"
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}; button text "Vacuum this roomStarting…"; html 0efaa4aa
 [2] slide div.lvb.tall "Living roomOff"
-  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Living room67%"; button class "lvb tall on"; html a3dbd736
+  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Living room67%"; button class "lvb tall on"; html 2e68bcc6

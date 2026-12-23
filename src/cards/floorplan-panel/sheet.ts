@@ -5,7 +5,7 @@ import type { fixtureState } from '../../shared/lights.ts';
 // The room sheet as HTML: its head (name, temperature, someone here), and its sections (thermostat,
 // lights, cleaning, scenes, and the door, curtains, hot tub or washer for the rooms that have them).
 
-import { attrOf, lockAction, stateObj, stateOf, stateText } from '../../shared/ha.ts';
+import { attrOf, canLock, stateObj, stateOf, stateText } from '../../shared/ha.ts';
 import { levelBarHtml } from '../../shared/level-bar.ts';
 import { brightnessTargets } from '../../shared/lights.ts';
 import { oneDecimal } from '../../shared/num.ts';
@@ -112,7 +112,7 @@ export function sheetBodyHtml(hass: HassStates | undefined, c: MapConfig, room: 
   if (room.entrance) {
     const lock = stateOf(hass, c.lock);
     const door = stateOf(hass, c.door);
-    const lockButton = lockAction(lock) === 'lock'
+    const lockButton = canLock(lock)
       ? `<button class="pill" data-act="lock" data-e="${esc(c.lock)}">Lock</button>` : '';
     body += `<div class="sec"><div class="h">Door</div>${kv(
       lock === 'locked' ? 'mdi:lock' : 'mdi:lock-open-variant',

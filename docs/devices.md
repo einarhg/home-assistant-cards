@@ -21,7 +21,7 @@ and special actions. Support comes in three levels:
 | Music | Play, pause, skip, volume, seek | Music Assistant: the library, and moving the music to another speaker |
 | TV and films | – | Plex, on a TV that reports "Plex" as its source |
 | Curtains | Open and close | – |
-| Lock, door, smoke sensor | State, lock and unlock. The map unlocks through Home Assistant's own dialog, Overview and the greeting card with one tap. One of each | – |
+| Lock, door, smoke sensor | State, and locking with one tap. Unlocking opens Home Assistant's own dialog. One of each | – |
 | Weather | Any weather entity with a forecast | – |
 | Hot tub | A switch and a power sensor. One | – |
 

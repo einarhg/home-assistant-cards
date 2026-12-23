@@ -69,7 +69,7 @@
 <ha-icon icon="mdi:lightbulb-alert"></ha-icon>Energize</button></div></div>
 <div class="act">
 <button class="abtn " data-act="cleanup">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Start cleanup</span><small>Charged</small></button>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Vacuum this room</span><small>Charged</small></button>
 <button class="abtn " data-act="goodnight">
 <ha-icon icon="mdi:weather-night"></ha-icon><span>Goodnight</span></button></div>
 <div class="card low">

@@ -71,7 +71,7 @@
 <ha-icon icon="mdi:lightbulb-alert"></ha-icon>Energize</button></div></div>
 <div class="act">
 <button class="abtn " data-act="cleanup">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Start cleanup</span><small>Charged</small></button>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Vacuum this room</span><small>Charged</small></button>
 <button class="abtn " data-act="goodnight">
 <ha-icon icon="mdi:weather-night"></ha-icon><span>Goodnight</span></button></div>
 <div class="card low">
@@ -88,4 +88,4 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Washer needs you"
-  tap 1: more-info sensor.demo_washing_machine_operation_state; html 75bcb968
+  tap 1: more-info sensor.demo_washing_machine_operation_state; html 8b0ad726

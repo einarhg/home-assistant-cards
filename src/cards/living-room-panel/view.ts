@@ -81,7 +81,7 @@ export function homeHtml(h: HomeModel, c: LivingConfig, player: string) {
     '<div class="act">',
     c.movie && '<button class="abtn" data-act="nav" data-path="movie"><ha-icon icon="mdi:movie-open-outline"></ha-icon><span>Movie night</span></button>',
     h.scooter ? `<button class="abtn ${h.scooter.on ? 'on' : ''}" data-act="scooter"><ha-icon icon="mdi:scooter-electric"></ha-icon><span>${esc(h.scooter.name)}</span></button>` : '',
-    c.vacuum && `<button class="abtn ${h.cleaning ? 'on' : ''}" data-act="cleanup"><ha-icon icon="${h.cleaning ? 'mdi:home-import-outline' : 'mdi:robot-vacuum'}"></ha-icon><span>${h.cleaning ? 'Stop & go home' : 'Start cleanup'}</span><small>${esc(h.vacuumText)}</small></button>`,
+    c.vacuum && `<button class="abtn ${h.cleaning ? 'on' : ''}" data-act="cleanup"><ha-icon icon="${h.cleaning ? 'mdi:home-import-outline' : 'mdi:robot-vacuum'}"></ha-icon><span>${h.cleaning ? 'Stop & go home' : c.vacuum_room == null ? 'Start cleanup' : 'Vacuum this room'}</span><small>${esc(h.vacuumText)}</small></button>`,
     c.goodnight && `<button class="abtn ${h.goodnight.on ? 'on' : ''}" data-act="goodnight"><ha-icon icon="mdi:weather-night"></ha-icon><span>${esc(h.goodnight.name)}</span></button>`,
     '</div>',
     player ? `<div class="card low">${player}</div>`

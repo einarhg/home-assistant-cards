@@ -380,8 +380,8 @@
 <div class="pl-t">Play That Funky Music</div>
 <div class="pl-s">Wild Cherry · Wild Cherry</div></div></div>
 <div class="pl-prog">
-<div class="pl-bar" data-pl="seek"><i style="width:0.00%"></i></div>
-<div class="pl-times"><span class="pl-pos">0:00</span><span class="pl-dur">-5:00</span></div></div>
+<div class="pl-bar" data-pl="seek"><i style="width:67.67%"></i></div>
+<div class="pl-times"><span class="pl-pos">3:23</span><span class="pl-dur">-1:37</span></div></div>
 <div class="pl-ctl">
 <button class="pl-sh on" data-pl="shuf" aria-label="Shuffle">
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
@@ -485,8 +485,8 @@
 <div class="pl-t">Play That Funky Music</div>
 <div class="pl-s">Wild Cherry · Wild Cherry</div></div></div>
 <div class="pl-prog">
-<div class="pl-bar" data-pl="seek"><i style="width:0.00%"></i></div>
-<div class="pl-times"><span class="pl-pos">0:00</span><span class="pl-dur">-5:00</span></div></div>
+<div class="pl-bar" data-pl="seek"><i style="width:67.67%"></i></div>
+<div class="pl-times"><span class="pl-pos">3:23</span><span class="pl-dur">-1:37</span></div></div>
 <div class="pl-ctl">
 <button class="pl-sh on" data-pl="shuf" aria-label="Shuffle">
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
@@ -523,5 +523,5 @@
 <div class="toast" id="toast"></div>
 
 ## Buttons
-[0] div.ov.wpop.open "Last played · Living RoomPlay That Funky MusicWild Cherry · Wild Cherry0:00-5:00LoungeStudyTV"
-  tap 1: button class "ov wpop"; html e8937161
+[0] div.ov.wpop.open "Last played · Living RoomPlay That Funky MusicWild Cherry · Wild Cherry3:23-1:37LoungeStudyTV"
+  tap 1: button class "ov wpop"; html 4c4f693b

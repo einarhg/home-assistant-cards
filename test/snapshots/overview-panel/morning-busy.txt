@@ -19,8 +19,8 @@
 <div class="chips">
 <div class="chip ">
 <ha-icon icon="mdi:lightbulb-on"></ha-icon>8 lights on</div>
-<div class="chip " data-a="unlock">
-<ha-icon icon="mdi:lock"></ha-icon>Door locked · tap to unlock</div>
+<div class="chip " data-a="info" data-e="lock.demo_front">
+<ha-icon icon="mdi:lock"></ha-icon>Door locked</div>
 <div class="chip warn">
 <ha-icon icon="mdi:door-open"></ha-icon>Front door open</div>
 <div class="chip live">
@@ -292,9 +292,9 @@
 <div class="card" id="s-security">
 <div class="ttl"><span>
 <ha-icon icon="mdi:shield-home"></ha-icon>Home &amp; security</span></div>
-<button class="lockb good" data-a="unlock">
+<button class="lockb good" data-a="info" data-e="lock.demo_front">
 <ha-icon icon="mdi:lock"></ha-icon>
-<div><b>Locked</b><span>Tap to unlock</span></div></button>
+<div><b>Locked</b><span>Unlock…</span></div></button>
 <div class="grid2" style="margin-top:calc(var(--u)*1.4)">
 <div class="st bad" data-a="info" data-e="binary_sensor.demo_door_sensor_contact">
 <ha-icon icon="mdi:door-open"></ha-icon>
@@ -417,9 +417,9 @@
 [0] data-a=info data-e=weather.demo_forecast_home "Good morning, Alex6° · Partly cloudy · 42% humidity"
   tap 1: more-info weather.demo_forecast_home
   tap 2: more-info weather.demo_forecast_home
-[1] data-a=unlock "Door locked · tap to unlock"
-  tap 1: call lock.unlock {"entity_id":"lock.demo_front"}; toast "Unlocking…"
-  tap 2: call lock.unlock {"entity_id":"lock.demo_front"}; toast "Unlocking…"
+[1] data-a=info data-e=lock.demo_front "Door locked"
+  tap 1: more-info lock.demo_front
+  tap 2: more-info lock.demo_front
 [2] data-a=guest "Guest mode on"
   tap 1: call input_boolean.toggle {"entity_id":"input_boolean.demo_guest_mode"}; toast "Guest mode switched"
   tap 2: call input_boolean.toggle {"entity_id":"input_boolean.demo_guest_mode"}; toast "Guest mode switched"
@@ -435,9 +435,9 @@
 [6] data-sel=select.demo_washing_machine_spin_speed "400 rpm600 rpm700 rpm800 rpm900 rpm1000 rpm1200 rpm1400 rpm1500 rpm1600 rpm"
   tap 1: picked rpm1500; call select.select_option {"entity_id":"select.demo_washing_machine_spin_speed","option":"rpm1500"}
   tap 2: picked rpm1600; call select.select_option {"entity_id":"select.demo_washing_machine_spin_speed","option":"rpm1600"}
-[7] data-a=unlock "LockedTap to unlock"
-  tap 1: call lock.unlock {"entity_id":"lock.demo_front"}; toast "Unlocking…"
-  tap 2: call lock.unlock {"entity_id":"lock.demo_front"}; toast "Unlocking…"
+[7] data-a=info data-e=lock.demo_front "LockedUnlock…"
+  tap 1: more-info lock.demo_front
+  tap 2: more-info lock.demo_front
 [8] data-a=info data-e=binary_sensor.demo_door_sensor_contact "OpenFront door"
   tap 1: more-info binary_sensor.demo_door_sensor_contact
   tap 2: more-info binary_sensor.demo_door_sensor_contact

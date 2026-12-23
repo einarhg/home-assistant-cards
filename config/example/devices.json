@@ -23,7 +23,6 @@
   ],
   "hot_tub": "switch.demo_hot_tub",
   "hot_tub_power": "sensor.demo_hot_tub_power",
-  "scooter": "switch.demo_scooter_charger",
   "wall_switch": null,
   "laundry": "input_boolean.demo_laundry_waiting",
   "washer": {

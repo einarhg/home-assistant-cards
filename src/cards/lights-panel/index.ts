@@ -1,12 +1,12 @@
 // lights-panel-card: every room's lights, as the Lights tab of the Home Map (attribute `framed`) and on a page of
-// its own (dashboard dashboard-test). A list of the rooms, with the lamps the Home Map counts, and beside it the open
+// its own. A list of the rooms, with the lamps the Home Map counts, and beside it the open
 // room: power, brightness, its Hue scenes and a tile per light; the tune button (or holding a tile) opens a sheet
 // with brightness, warmth, colour and effect. On a narrow screen the open room covers the list.
 //
 //   model.ts     the rooms' lights and scenes; numbered lights of one kind become one tile
 //   view.ts      the list, the room card and the adjust sheet as HTML
 //   styles.ts    the CSS
-//   config.ts    rooms (from house.js), scene order and icons, colour and white buttons
+//   config.ts    the rooms, and the colour and white buttons
 //   index.ts     this file: the element, what each control does, redrawing
 //
 // Built on SectionCard (clicks on data-a, service calls, toast). Each part (the list, the room, the sheet)

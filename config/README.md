@@ -46,10 +46,8 @@ Dictionaries such as room IDs and labels accept custom keys.
   `actions` contains the single-tap script buttons for Overview. The Home Map shows the ones with the IDs
   `goodnight` and `downstairs`.
   Optional `plex` sets the player on the room panel's music page when the first configured TV is playing Plex.
-  `scenes`, `hvac_modes` and `cleanup_area` customize the room panel. Home Map also lists
+  `scenes` and `hvac_modes` customize the room panel. Home Map also lists
   matching `scenes` first for each room, followed by the remaining scenes in entity ID order.
-  Leave `cleanup_area` out, and the room panel starts the robot directly. It is not the room to clean: the panel starts
-  the vacuums that belong to that area in Home Assistant.
   `vacuum_path` is the link to the robot page.
   `labels` supplies button and sensor labels. `hotTubWatts` is the heating threshold.
 - [rooms.json](example/rooms.json) maps stable IDs to a name, icon and HA entities. Use `light` for the light

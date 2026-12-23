@@ -10,7 +10,7 @@ import { LAUNDRY_WAITING, WASHER } from '../../shared/washer.ts';
 import { profile } from '../../shared/profile.ts';
 import type { MovieConfig } from '../fancy-cards/movie.ts';
 
-const { home, devices, rooms } = profile;
+const { home, devices, plan, rooms } = profile;
 const LIVING_ROOM = rooms[home.mainRoom]!;
 
 export type Page = 'home' | 'lights' | 'movie' | 'music';
@@ -28,7 +28,8 @@ export const DEFAULTS = {
   movie: undefined as MovieConfig | undefined, // the Movie night menu's config, as for movie-night-card
   scooter: devices.wall_switch,
   goodnight: GOODNIGHT,
-  cleanup_area: home.cleanup_area,
+  /** This room's number on the robot's own map, when it can clean a single room. */
+  vacuum_room: VACUUM.roomCommand && plan.vacuum.rooms?.[home.mainRoom],
   vacuum: VACUUM.vacuum,
   vacuum_status: VACUUM.status,
   humidity: LIVING_ROOM.humidity,

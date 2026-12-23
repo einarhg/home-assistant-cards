@@ -380,8 +380,8 @@
 <div class="pl-t">Play That Funky Music</div>
 <div class="pl-s">Wild Cherry · Wild Cherry</div></div></div>
 <div class="pl-prog">
-<div class="pl-bar" data-pl="seek"><i style="width:0.00%"></i></div>
-<div class="pl-times"><span class="pl-pos">0:00</span><span class="pl-dur">-5:00</span></div></div>
+<div class="pl-bar" data-pl="seek"><i style="width:67.67%"></i></div>
+<div class="pl-times"><span class="pl-pos">3:23</span><span class="pl-dur">-1:37</span></div></div>
 <div class="pl-ctl">
 <button class="pl-sh on" data-pl="shuf" aria-label="Shuffle">
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
@@ -490,8 +490,8 @@
 
 ## Buttons
 [0] data-roff=8 ""
-  tap 1: call homeassistant.turn_off {"entity_id":["light.demo_outdoor_stringlight"]}; toast "Balcony lights off"; html 07e8dac1
+  tap 1: call homeassistant.turn_off {"entity_id":["light.demo_outdoor_stringlight"]}; toast "Balcony lights off"; html 0c3d8ed1
 [1] data-act=tg data-k=8-0 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_outdoor_stringlight"]}; html 6a7ea230
+  tap 1: call light.turn_off {"entity_id":["light.demo_outdoor_stringlight"]}; html 72371d40
 [2] data-e=switch.demo_hot_tub data-act=more "On"
-  tap 1: more-info switch.demo_hot_tub; html 6a7ea230
+  tap 1: more-info switch.demo_hot_tub; html 72371d40

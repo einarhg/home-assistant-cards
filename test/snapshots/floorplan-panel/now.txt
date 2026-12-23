@@ -593,32 +593,32 @@
 [59] data-pl=pp ""
   tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html 4d30d6fd
 [60] data-pl=next ""
-  tap 1: call media_player.media_next_track {"entity_id":"media_player.demo_lounge_audio"}; html 4d30d6fd
+  tap 1: call media_player.media_next_track {"entity_id":"media_player.demo_lounge_audio"}; html 7680acd5
 [61] data-more=weather.demo_forecast_home "6°Partly cloudyWind 6 m/s N · 83% humidity"
-  tap 1: more-info weather.demo_forecast_home; html 4d30d6fd
+  tap 1: more-info weather.demo_forecast_home; html 7680acd5
 [62] data-vac=all "Vacuum everywhereCharged · 100%"
-  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum cleaning everywhere"; button text "Vacuum everywhereStarting… · 100%"; html a6f68004
+  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum cleaning everywhere"; button text "Vacuum everywhereStarting… · 100%"; html 7e452a4c
 [63] data-script=script.demo_goodnight "Goodnight"
-  tap 1: call script.turn_on {"entity_id":"script.demo_goodnight"}; toast "Goodnight"; html 61394dbf
+  tap 1: call script.turn_on {"entity_id":"script.demo_goodnight"}; toast "Goodnight"; html fe4d47e7
 [64] data-aoff= "All off"
-  tap 1: call light.turn_off {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4","light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2","light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp","light.demo_hallway","light.demo_outdoor_stringlight"]}; toast "All lights off"; html 2a149f2b
+  tap 1: call light.turn_off {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4","light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2","light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp","light.demo_hallway","light.demo_outdoor_stringlight"]}; toast "All lights off"; html 29d37f13
 [65] data-script=script.demo_open_downstairs_door "Downstairs"
-  tap 1: call script.turn_on {"entity_id":"script.demo_open_downstairs_door"}; toast "Opening the downstairs door"; html 0d7ade2b
+  tap 1: call script.turn_on {"entity_id":"script.demo_open_downstairs_door"}; toast "Opening the downstairs door"; html 24565de3
 [66] data-act=wclose ""
-  tap 1: html 4d30d6fd
+  tap 1: html 7680acd5
 [67] hold data-wash=1 ""
-  tap 1: held; toast "No laundry waiting"; html 37aef547
+  tap 1: held; toast "No laundry waiting"; html 096eb6cf
 [68] hold data-act=spk ""
-  tap 1: held; html 1425e9b9
+  tap 1: held; html a7074ed3
 [69] hold data-fx=1-0 ""
-  tap 1: held; more-info light.demo_extended_color_light_6; html 4d30d6fd
+  tap 1: held; more-info light.demo_extended_color_light_6; html 7680acd5
 [70] data-fx=1-0 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"]}; html 4d30d6fd
+  tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"]}; html 7680acd5
 [71] data-view=lighting "Lighting"
-  tap 1: html 4d30d6fd
+  tap 1: html 7680acd5
 [72] data-view=temperature "Temperature"
-  tap 1: button class "on"; html a0404c6f
+  tap 1: button class "on"; html a35186df
 [73] data-view=humidity "Humidity"
-  tap 1: button class "on"; html 93434717
+  tap 1: button class "on"; html e450e197
 [74] data-view=occupancy "Occupancy"
-  tap 1: button class "on"; html c4cde9f5
+  tap 1: button class "on"; html 95e5349d

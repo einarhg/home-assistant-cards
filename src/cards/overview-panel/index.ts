@@ -15,7 +15,7 @@
 import { SectionCard, defineCard } from '../../shared/base-card.ts';
 import './health-card.ts';
 import { ThermostatTargets, dragDial } from '../../shared/dial.ts';
-import { attrOf, lockAction, stateOf, navigate, openMoreInfo } from '../../shared/ha.ts';
+import { attrOf, canLock, stateOf, navigate, openMoreInfo } from '../../shared/ha.ts';
 import type { HassServices } from '../../shared/ha.ts';
 import { bindPlayer, openLibrary, tickPlayers } from '../../shared/music.ts';
 import type { PlayerHass } from '../../shared/music/model.ts';
@@ -220,12 +220,8 @@ export class OverviewPanel extends SectionCard<OverviewConfig, OverviewHass> {
         this.call('light', 'toggle', { entity_id: d.e });
         break;
       case 'lock':
-        if (lockAction(stateOf(this.hass, c.lock)) !== 'lock') return;
+        if (!canLock(stateOf(this.hass, c.lock))) return;
         this.report(this.call('lock', 'lock', { entity_id: c.lock }), 'Locking…');
-        break;
-      case 'unlock':
-        if (lockAction(stateOf(this.hass, c.lock)) !== 'unlock') return;
-        this.report(this.call('lock', 'unlock', { entity_id: c.lock }), 'Unlocking…');
         break;
       case 'script':
         this.report(this.call('script', 'turn_on', { entity_id: d.e }), (d.n || 'Done') + ' ✓');

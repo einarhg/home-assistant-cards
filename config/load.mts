@@ -120,7 +120,7 @@ export function compileHome({ home, devices, rooms, plan, layers }: ProfileInput
   if (devices.washer && features.laundry) {
     for (const key of ['powerSwitch', 'program', 'start', 'pause', 'abort'] as const) check(devices.washer[key], 'washer.' + key);
   }
-  const labels = { outside: 'Outside', entry: 'Front door', night: 'Goodnight', downstairs: 'Open door', doorAction: 'Open door', doorMessage: 'Opening door', ...home.labels };
+  const labels = { outside: 'Outside', entry: 'Front door', night: 'Goodnight', downstairs: 'Open door', doorMessage: 'Opening door', ...home.labels };
   const d: CompiledHome['devices'] = {
     sun: 'sun.sun', curtains: [], tv: [], ...devices,
     washer: devices.washer && { errors: [], ...devices.washer },

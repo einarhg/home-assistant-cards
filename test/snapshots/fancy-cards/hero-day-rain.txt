@@ -112,8 +112,8 @@
 <div class="chips">
 <div class="chip ">
 <ha-icon icon="mdi:lightbulb-on"></ha-icon><span>1 light on</span></div>
-<div class="chip " data-tap="unlock">
-<ha-icon icon="mdi:lock"></ha-icon><span>Door locked · tap to unlock</span></div>
+<div class="chip " data-tap="info-lock">
+<ha-icon icon="mdi:lock"></ha-icon><span>Door locked</span></div>
 <div class="chip live" data-tap="washer">
 <ha-icon icon="mdi:washing-machine"></ha-icon><span>Washing · 1h 15m left</span></div>
 <div class="chip ">
@@ -121,9 +121,9 @@
 <style>.chip[data-tap]{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .12s,background .2s}.chip[data-tap]:active{transform:scale(.95)}.chip.arm{background:rgba(255,80,80,.38);border-color:rgba(255,140,140,.7)}</style>
 
 ## Buttons
-[0] data-tap=unlock "Door locked · tap to unlock"
-  tap 1: call lock.unlock {"entity_id":"lock.demo_front"}
-  tap 2: call lock.unlock {"entity_id":"lock.demo_front"}
+[0] data-tap=info-lock "Door locked"
+  tap 1: more-info lock.demo_front
+  tap 2: more-info lock.demo_front
 [1] data-tap=washer "Washing · 1h 15m left"
   tap 1: more-info sensor.demo_washing_machine_operation_state
   tap 2: more-info sensor.demo_washing_machine_operation_state

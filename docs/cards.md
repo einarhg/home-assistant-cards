@@ -104,7 +104,7 @@ For consistent light controls, include the same lamps in the plan and in the roo
 
 The home on one page, in sections: your scripts as buttons, thermostat dials, rooms, laundry, lock and doors, a chart of
 temperatures, the vacuum, music, weather, and counts from Home health. A section shows when the profile has something for
-it. The lock button locks and unlocks the door with one tap.
+it. The lock button locks the door with one tap. To unlock it, it opens Home Assistant's own dialog.
 
 Set `health_path` to the page with [Home health](#home-health) to link to it.
 
@@ -119,7 +119,8 @@ change where they are, see [navigation](../config/README.md#navigation).
 Drag anywhere on the light tile to dim the room, or press the bulb to switch it. The row of lamps opens the Lights page,
 with a bar for each lamp, the warmth of the lit ones, and every scene. The lamps are the plan's lamps in the room, plus
 any elsewhere whose lights are all in the room's light group. The low tile shows humidity, or a one-row player while the
-speaker has something loaded. The washer appears in the header only while it runs or needs attention.
+speaker has something loaded. The washer appears in the header only while it runs or needs attention. The robot's button
+cleans this room, or everywhere when the robot can't clean a single room.
 
 Put the [Movie night](#movie-night) settings under `movie` on the `page: home` card for its button, and keep
 `fancy-cards.js` registered.
@@ -189,7 +190,7 @@ All in `fancy-cards.js`, for use on any dashboard. They take their devices from 
 
 | Card | Shows |
 |---|---|
-| `custom:fancy-hero-card` | The sky, weather and a greeting, with lights, lock, washer and who is home. Tap the lock to lock or unlock the door |
+| `custom:fancy-hero-card` | The sky, weather and a greeting, with lights, lock, washer and who is home. Tap the lock to lock the door |
 | `custom:fancy-washer-card` | The washer, with its controls |
 | `custom:fancy-climate-card` | Thermostat dials |
 | `custom:fancy-rooms-card` | Room tiles with their lights |

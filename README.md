@@ -59,3 +59,7 @@ For updates, use [`npm run deploy`](docs/development.md#deployment).
 | How the code is organised, and what is out of place | [docs/architecture.md](docs/architecture.md) |
 | The rules for changes, for people and LLMs | [AGENTS.md](AGENTS.md) |
 | The plan for "any home, set up by an LLM" | [docs/any-home-plan.md](docs/any-home-plan.md) |
+
+## Licence
+
+[MIT](LICENSE)

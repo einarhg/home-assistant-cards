@@ -56,6 +56,7 @@ What goes wrong most often:
   reach the new view.
 - **Overview sections** redraw when their HTML changes. If a section uses its own key, cover everything it shows with a
   behaviour test.
+- **Unlocking** opens Home Assistant's own dialog (`canLock` in `ha.ts`). No card unlocks a door with a tap.
 - **Music:** hosts import `shared/music.ts`. Files inside `shared/music/` import each other directly, to avoid circles.
 - **The map and Overview share the laundry** controller and view in `shared/laundry/`. The map's laundry pop-up needs no
   other card's file.
@@ -141,9 +142,7 @@ care of it.
 | `fancy-cards/movie.ts`, `fancy-cards/cinema.ts` | Six fixed lamp groups, "Living room", mode names that end in " · Plex", and a drawing of one room |
 | `shared/entities.ts`, `floorplan-panel/rail.ts`, `floorplan-panel/actions.ts`, `config/load.mts` | Fixed places and labels for "Goodnight" and "Downstairs" |
 | `living-room-panel/` | Named after a room and always shows `mainRoom`. A switch that is called and drawn as a scooter |
-| `living-room-panel/index.ts`: the robot button with `cleanup_area` | Runs `vacuum.start` on an area. Home Assistant takes that as "the vacuums that belong to this area", not as the area to clean |
 | `shared/profile-schema.ts`: `devicesConfig`, and `roles` in `planConfig` | One lock, door, smoke sensor, person, washer, robot and hot tub, and one room for each role |
-| `overview-panel/index.ts`, `fancy-cards/hero.ts` | Unlock the door with one tap. The map asks first, through Home Assistant's own dialog |
 | `floorplan-panel/sheet.ts` | The hot tub under the heading "Outside" |
 | `vacuum-panel/view.ts`, `floorplan-panel/index.ts` | "Apartment" in a title and a description |
 
@@ -165,5 +164,3 @@ care of it.
 |---|---|
 | `shared/dial.ts`, `shared/time.ts`, `shared/washer.ts`, `floorplan-panel/`: `header-part`, `layers`, `rail`, `summary`. `overview-panel/view.ts` | °C and a 24-hour clock |
 | `config/load.mts`, `planConfig` | Walls are only horizontal or vertical, doors are hand-written paths, and there is one floor |
-
-**Settings that nothing reads** (phase 0): `rippleOpen`, `devices.scooter`, `labels.doorAction`.

@@ -79,14 +79,14 @@ const vacuum = shape({
 export const homeConfig = shape({
   version, mainRoom: string, time_zone: text, outside: text, roomOrder: names, split: names,
   plex: text, wallPaths: optional(dictionary(string)), vacuum_path: text, actions: optional(array(action)),
-  scenes: optional(array(entityLabel)), hvac_modes: names, cleanup_area: text,
+  scenes: optional(array(entityLabel)), hvac_modes: names,
   history: optional(array(history)), labels: optional(dictionary(string)),
   features: optional(dictionary(boolean)), hotTubWatts: numeric,
 });
 export const devicesConfig = shape({
   sun: text, weather: text, person: text, guest: text, smoke: text, lock: text, door: text,
   player: text, tv: names, curtains: optional(array(entityLabel)), hot_tub: text, hot_tub_power: text,
-  scooter: text, wall_switch: optional((value): value is string | null => value === null || string(value)), laundry: text, washer: optional(washer),
+  wall_switch: optional((value): value is string | null => value === null || string(value)), laundry: text, washer: optional(washer),
   vacuum: optional(vacuum), music_library: text, speakers: optional(dictionary(string)),
 });
 export const roomsConfig = dictionary(room);
@@ -96,7 +96,7 @@ export const planConfig = shape({
   unitsPerMetre: numeric, cell: numeric, open: names, roles: optional(dictionary(string)), north: numeric,
   doors: optional(array(shape({ id: string, leaf: string, arc: string }))), badges: optional(dictionary(point)),
   curtains: optional(array(curtain)), precipitation: optional(rect), vacuum: optional(vacuumPlan),
-  frontDoor: text, rippleOpen: names,
+  frontDoor: text,
 });
 
 export type Room = Value<typeof room>;

@@ -54,7 +54,6 @@
     "auto",
     "heat"
   ],
-  "cleanup_area": "living_room",
   "history": [
     {
       "room": "living",
@@ -87,7 +86,6 @@
     "entry": "Front door",
     "night": "Goodnight",
     "downstairs": "Open downstairs",
-    "doorAction": "Open the downstairs door",
     "doorMessage": "Opening the downstairs door"
   },
   "features": {

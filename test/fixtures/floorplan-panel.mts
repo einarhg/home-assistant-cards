@@ -86,7 +86,7 @@ const base = {
   'cover.demo_curtain': s('open', { current_position: 100, device_class: 'curtain' }),
   'cover.demo_curtain_2': s('open', { current_position: 100, device_class: 'curtain' }),
   'media_player.demo_main_tv': s('on', { source: 'HDMI 4', friendly_name: 'Demo television' }),
-  'media_player.demo_main_cast': s('off', { friendly_name: '[LG] webOS TV OLED77B46LA' }),
+  'media_player.demo_main_cast': s('off', { friendly_name: 'Demo television' }),
 
   // Music Assistant players (and two other players that are not Music Assistant's)
   'media_player.demo_lounge_audio': s('idle', {
@@ -112,9 +112,9 @@ const base = {
     media_title: 'The High Road',
     media_artist: 'Broken Bells/Danger Mouse/James Mercer',
     shuffle: false,
-    friendly_name: '[LG] webOS TV OLED77B46LA',
+    friendly_name: 'Demo television',
   }),
-  'media_player.demo_small_tv': s('unavailable', { friendly_name: '[LG] webOS TV OLED48CX6LB' }),
+  'media_player.demo_small_tv': s('unavailable', { friendly_name: 'Demo small television' }),
   'media_player.demo_speaker': s('idle', { friendly_name: 'Demo speaker' }),
 
   // Rooms

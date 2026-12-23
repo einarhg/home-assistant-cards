@@ -474,13 +474,13 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
           const id = 'lock.replacement';
           const h = card.hass;
           if (typeof config.lock !== 'string') throw new Error('Missing lock config');
-          card.hass = { ...h, states: { ...h.states, [id]: h.states[config.lock] } };
+          card.hass = { ...h, states: { ...h.states, [id]: { ...h.states[config.lock]!, state: 'unlocked' } } };
           card.setConfig({ lock: id });
           card.remove();
           document.body.appendChild(card);
         });
-        await page.locator('.lockb[data-a="unlock"]').click({ timeout: 3000 });
-        assert.deepEqual(await page.evaluate(() => window.calls), ['lock.unlock {"entity_id":"lock.replacement"}']);
+        await page.locator('.lockb[data-a="lock"]').click({ timeout: 3000 });
+        assert.deepEqual(await page.evaluate(() => window.calls), ['lock.lock {"entity_id":"lock.replacement"}']);
       },
     },
     {
@@ -528,7 +528,14 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
         assert.equal(await title({ outside_temp: '' }), 'Weather');
       },
     },
-    singleTap('.lockb[data-a="unlock"]', 'Tap to unlock', 'lock.unlock {"entity_id":"lock.demo_front"}'),
+    {
+      name: 'no tap unlocks the door: the lock opens Home Assistant’s own dialog', scenario: 'morning-busy',
+      async check(page) {
+        await page.locator('.lockb', { hasText: 'Locked' }).click({ timeout: 3000 });
+        await page.locator('.chip', { hasText: 'Door locked' }).click({ timeout: 3000 });
+        assert.deepEqual(await page.evaluate(() => [window.calls, window.events]), [[], ['more-info lock.demo_front', 'more-info lock.demo_front']]);
+      },
+    },
     singleTap('[data-e="script.demo_open_downstairs_door"]', 'Open downstairs door', 'script.turn_on {"entity_id":"script.demo_open_downstairs_door"}'),
     singleTap('[data-e="script.demo_lights_out"]', 'All off', 'script.turn_on {"entity_id":"script.demo_lights_out"}'),
     {
@@ -569,7 +576,7 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
             return ['#s-security', '#s-health'].map((s) => window.testElement(root, s, HTMLElement).innerText);
           }, state);
           assert.ok(security != null && health != null);
-          assert.doesNotMatch(security, /Closed|Clear|Tap to unlock/i);
+          assert.doesNotMatch(security, /Closed|Clear|Unlock…/i);
           assert.match(security, /Offline\s*Front door/i);
           assert.match(security, /Offline\s*Smoke/i);
           assert.doesNotMatch(health, /secured|No smoke detected/i);

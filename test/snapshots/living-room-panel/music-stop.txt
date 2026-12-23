@@ -18,8 +18,8 @@
 <div class="pl-t">Play That Funky Music</div>
 <div class="pl-s">Wild Cherry · Wild Cherry</div></div></div>
 <div class="pl-prog">
-<div class="pl-bar" data-pl="seek"><i style="width:0.00%"></i></div>
-<div class="pl-times"><span class="pl-pos">0:00</span><span class="pl-dur">-3:32</span></div></div>
+<div class="pl-bar" data-pl="seek"><i style="width:42.92%"></i></div>
+<div class="pl-times"><span class="pl-pos">1:31</span><span class="pl-dur">-2:01</span></div></div>
 <div class="pl-ctl">
 <button class="pl-sh on" data-pl="shuf" aria-label="Shuffle">
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
@@ -57,4 +57,4 @@
 
 ## Buttons
 [0] data-pl=stop ""
-  tap 1: call media_player.media_stop {"entity_id":"media_player.demo_lounge_audio"}; html 6861f32a
+  tap 1: call media_player.media_stop {"entity_id":"media_player.demo_lounge_audio"}; html 92ddb379

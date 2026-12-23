@@ -1,6 +1,7 @@
 {
   "name": "home-assistant-cards",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Custom Home Assistant dashboard cards. Source in src/, build output in dist/ goes to /config/www/cards.",
   "scripts": {

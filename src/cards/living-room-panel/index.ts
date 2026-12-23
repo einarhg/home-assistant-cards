@@ -221,7 +221,7 @@ class LivingRoomPanelCard extends BaseCard<LivingConfig, LivingHass> {
         this._toggle(c.goodnight);
         break;
       case 'cleanup':
-        this.vacuumControl.toggle(c.cleanup_area);
+        this.vacuumControl.toggle(c.vacuum_room);
         break;
       case 'nav':
         this._nav(d.path);

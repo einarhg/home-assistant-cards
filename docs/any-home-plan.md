@@ -1,7 +1,7 @@
 # Plan: any home, set up by an LLM
 
-**Status: proposed. Nothing here is built.** Written on 22 December 2026 for commit `7032c2c` and Home Assistant
-2026.12. A phase starts when the owner asks for it. Mark a step as done here, in the commit that finishes it.
+**Status: under way since 23 December 2026.** Written for commit `7032c2c` and Home Assistant 2026.12. Mark a step as
+done here, in the commit that finishes it.
 
 **The goal.** Someone gives an LLM a map of their home, a connection to their Home Assistant (HA) through
 [ha-mcp](https://github.com/homeassistant-ai/ha-mcp), and answers to a standard list of questions. They end up with
@@ -75,34 +75,28 @@ tests protect every step.
 
 ## Decisions for the owner
 
+All three were made on 23 December 2026.
+
 ### 1. Where a home's settings live
 
-Today they are built into the card files. The alternative is to keep them in HA, for example in a hidden dashboard's
-configuration, and give every home the same card files.
+**In Home Assistant, in the configuration of a hidden dashboard.** People can edit them there, but an LLM does most of
+the editing, through ha-mcp. Every home uses the same card files.
 
-| | A. Built into the files, copied to the share | B. Kept in Home Assistant |
-|---|---|---|
-| A setup needs | A computer with Node.js, this repository and the share | ha-mcp, and installing the card files once |
-| Changing a setting | Edit, build, test, copy | Edit through ha-mcp, reload the page |
-| Who can see the floor plan and entity IDs | Anyone who can reach HA's address, without logging in | Only people who can log in |
-| Updating the cards | Every home builds for itself | Every home gets the same release |
-| Work | None, it exists | Phase 9 |
+What that gives, compared with building the settings into the files: a change needs no build and no copying, every home
+gets the same release, and only people who can log in can see the floor plan and entity IDs. Files in `www` can be opened
+by anyone who can reach Home Assistant's address.
 
-**Recommended: A for the first other homes, B before strangers use the project.** Opening the share is acceptable when a
-deployment needs it (decided on 22 December 2026), so A blocks nothing and phases 0 to 8 don't depend on B. Phase 2 hands
-the home to the cards in one place, which makes the later switch small. The reason to switch at all is the third row: the
-project is public and the file names are the same in every home, so the address of someone's floor plan can be guessed.
+The card files themselves still have to get into `www`: through the network share, or later through Home Assistant's
+Marketplace.
 
 ### 2. Who it is for
 
-The repository is public but has no licence, so others may read it but not use it. **Recommended:** choose a licence
-when you want others to use it (MIT is the usual choice), and until then aim at your own homes. The phases are the same
-either way.
+**Anyone.** The project has an [MIT licence](../LICENSE).
 
 ### 3. Where new device modules go
 
-**Recommended:** into this repository, with made-up device names, after the owner says yes. A module kept in one home
-has to be maintained there, and helps nobody else.
+**Into this repository,** with made-up device names. Someone who doesn't want to share a module has a place for it that
+git ignores, and loads it from their own Home Assistant.
 
 ## Target structure
 

@@ -380,8 +380,8 @@
 <div class="pl-t">Play That Funky Music</div>
 <div class="pl-s">Wild Cherry</div></div></div>
 <div class="pl-prog">
-<div class="pl-bar" data-pl="seek"><i style="width:0.00%"></i></div>
-<div class="pl-times"><span class="pl-pos">0:00</span><span class="pl-dur">-5:00</span></div></div>
+<div class="pl-bar" data-pl="seek"><i style="width:20.33%"></i></div>
+<div class="pl-times"><span class="pl-pos">1:01</span><span class="pl-dur">-3:59</span></div></div>
 <div class="pl-ctl">
 <button class="pl-sh" data-pl="shuf" aria-label="Shuffle">
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
@@ -464,8 +464,8 @@
 <div class="pl-t">Play That Funky Music</div>
 <div class="pl-s">Wild Cherry</div></div>
 <div class="dk-prog">
-<div class="pl-prog"><span class="pl-pos">0:00</span>
-<div class="pl-bar" data-pl="seek"><i style="width: 0%;"></i></div><span class="pl-dur">-5:00</span></div></div>
+<div class="pl-prog"><span class="pl-pos">1:01</span>
+<div class="pl-bar" data-pl="seek"><i style="width: 20.33%;"></i></div><span class="pl-dur">-3:59</span></div></div>
 <div class="dk-ctl">
 <button data-pl="shuf" aria-label="Shuffle">
 <svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
@@ -528,6 +528,6 @@
 
 ## Buttons
 [0] data-pl=info "Play That Funky MusicWild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html 1a9c82ca
+  tap 1: more-info media_player.demo_lounge_audio; html 0e88f028
 [1] data-pl=rep ""
-  tap 1: call media_player.repeat_set {"entity_id":"media_player.demo_lounge_audio","repeat":"all"}; html 1a9c82ca
+  tap 1: call media_player.repeat_set {"entity_id":"media_player.demo_lounge_audio","repeat":"all"}; html 0e88f028

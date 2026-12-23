@@ -30,12 +30,16 @@
 // snapshot and before each use: { click: selector }, { hold: selector }, { wait: ms }).
 // When a scenario's CSS differs from styles.css.txt, its snapshot shows its own CSS.
 //
+// Each use of a control starts from a fresh card, so the uses are spread over several pages, all cards together at
+// most PAGES at a time. Each group of uses starts on a page just loaded, so nothing is left from the ones before. Which controls are used is settled first, in the order of the scenarios.
+//
 // Needs Chromium for Playwright: npx playwright install chromium
 
 import { chromium } from 'playwright';
 import type { Browser, Page } from 'playwright';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -65,6 +69,28 @@ args.forEach((a, i) => {
 const named = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--file');
 
 const VIEWPORTS = { wide: [1400, 900], tablet: [1024, 768], phone: [390, 844], panel: [667, 375] } as const;
+
+/** Pages working at the same time: enough to keep the processor busy, not so many that timers run late. */
+const PAGES = Math.max(2, Math.min(16, Math.floor(availableParallelism() / 2)));
+let free = PAGES;
+const queue: (() => void)[] = [];
+/** Runs `work` once one of the PAGES places is free. */
+async function inTurn<T>(work: () => Promise<T>) {
+  if (free) free--;
+  else await new Promise<void>((resolve) => queue.push(resolve));
+  try {
+    return await work();
+  } finally {
+    const next = queue.shift();
+    if (next) next();
+    else free++;
+  }
+}
+/** Shares `items` out over at most `pages` workers, each taking the next one when it is done. */
+async function share<T>(items: T[], pages: number, worker: (next: () => T | undefined) => Promise<void>) {
+  const left = [...items];
+  await Promise.all(Array.from({ length: Math.min(pages, items.length) }, () => inTurn(() => worker(() => left.shift()))));
+}
 
 // --- making the output readable and stable ---------------------------------------------
 
@@ -139,9 +165,10 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
   };
 
   let failed = 0;
-  let cssSeen: string | null = null;
+  let cssSeen: string | undefined;
 
-  async function mount(page: Page, sc: Scenario) {
+  /** Sets the page's size and clock, and says what to mount. */
+  async function prepare(page: Page, sc: Scenario) {
     const tag = sc.tag || fixture.tag;
     const config = { type: `custom:${tag}`, ...(sc.config || {}) };
     const [width, height] = VIEWPORTS[sc.viewport || 'wide'];
@@ -149,27 +176,30 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
     const time = sc.time || fixture.time;
     if (time) await page.clock.setFixedTime(new Date(time));
     const args: Parameters<Window['mount']> = [tag, config, sc.states, sc.hass || {}, sc.prep || []];
-    const html = await page.evaluate((args) => window.mount(...args), args);
-    return { args, html };
+    return args;
   }
+  const mount = async (page: Page, sc: Scenario) => page.evaluate((args) => window.mount(...args), await prepare(page, sc));
 
   // Each check gets a fresh card. Updating snapshots never changes these assertions.
   async function runChecks() {
-    const checks = behaviors[card] || [];
-    if (!checks.length) return;
-    const page = await openPage();
-    for (const { scenario, name, check } of checks) {
-      const sc = fixture.scenarios.find((s) => s.name === scenario);
-      try {
-        if (!sc) throw new Error('missing fixture');
-        await mount(page, sc);
-        await check(page);
-        log(`  pass ${name}`);
-      } catch (error) {
-        problems.push(`${scenario} / ${name}: ${error instanceof Error ? error.message : String(error)}`);
+    const results = new Map<string, string>();
+    await share(behaviors[card] || [], 3, async (next) => {
+      const page = await openPage();
+      for (let item = next(); item; item = next()) {
+        const { scenario, name, check } = item;
+        const sc = fixture.scenarios.find((s) => s.name === scenario);
+        try {
+          if (!sc) throw new Error('missing fixture');
+          await mount(page, sc);
+          await check(page);
+          results.set(name, `  pass ${name}`);
+        } catch (error) {
+          problems.push(`${scenario} / ${name}: ${error instanceof Error ? error.message : String(error)}`);
+        }
       }
-    }
-    await page.close();
+      await page.close();
+    });
+    for (const { name } of behaviors[card] || []) if (results.has(name)) log(results.get(name)!);
   }
   // The checks run beside the snapshots, on a page of their own.
   const checking = runChecks();
@@ -189,41 +219,65 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
     failed++;
   }
 
-  const page = await openPage();
+  // First every scenario's HTML, and which of its controls to use.
+  type Use = [selector: string, index: number, options: ClickOptions];
+  interface Drawn { sc: Scenario; css: string; text: string; uses: Use[]; taps: string[] }
+  const drawn: Drawn[] = [];
   const tapped = new Set<string>(); // control labels already tapped in this card
-  for (const sc of fixture.scenarios) {
-    const { args: [tag, config, , extra, prep], html } = await mount(page, sc);
-    const controls = sc.controls || fixture.controls || '[data-a]';
-    const actions = sc.actions || fixture.actions || [];
-    const { css, text } = formatHtml(html);
-    if (cssSeen == null) cssSeen = css;
+  await inTurn(async () => {
+    const page = await openPage();
+    for (const sc of fixture.scenarios) {
+      const html = await mount(page, sc);
+      const controls = sc.controls || fixture.controls || '[data-a]';
+      const actions = sc.actions || fixture.actions || [];
+      const { css, text } = formatHtml(html);
+      cssSeen ??= css;
 
-    // Each control is tapped once per card: the first time it shows with a given label (its data
-    // attributes and text, so the same control in another state is tapped again).
-    const fresh = (label: string) => !tapped.has(label) && tapped.add(label);
-    const uses: [selector: string, index: number, options: ClickOptions][] = [];
-    const wait = sc.wait != null ? sc.wait : fixture.wait;
-    const labels = await page.evaluate((sel) => window.labels(sel), controls);
-    labels.forEach((label, i) => fresh(label) && uses.push([controls, i, { wait }]));
-    for (const a of actions) {
-      const found = await page.evaluate((sel) => window.labels(sel), a.sel);
-      if (!found.length) throw new Error(`${card} / ${sc.name}: nothing matches action ${a.sel}`);
-      found.forEach((label, i) => fresh(`${a.how} ${label}`) && uses.push([a.sel, i, { how: a.how === 'click' ? undefined : a.how, wait: a.wait }]));
+      // Each control is tapped once per card: the first time it shows with a given label (its data
+      // attributes and text, so the same control in another state is tapped again).
+      const fresh = (label: string) => !tapped.has(label) && tapped.add(label);
+      const uses: Use[] = [];
+      const wait = sc.wait != null ? sc.wait : fixture.wait;
+      const labels = await page.evaluate((sel) => window.labels(sel), controls);
+      labels.forEach((label, i) => fresh(label) && uses.push([controls, i, { wait }]));
+      for (const a of actions) {
+        const found = await page.evaluate((sel) => window.labels(sel), a.sel);
+        if (!found.length) throw new Error(`${card} / ${sc.name}: nothing matches action ${a.sel}`);
+        found.forEach((label, i) => fresh(`${a.how} ${label}`) && uses.push([a.sel, i, { how: a.how === 'click' ? undefined : a.how, wait: a.wait }]));
+      }
+      drawn.push({ sc, css, text, uses, taps: [] });
     }
-    const clicks = [];
-    for (const [i, [sel, n, opt]] of uses.entries()) {
-      const args: Parameters<Window['clickTest']> = [tag, config, sc.states, n, sel, extra, prep, { ...opt, dom: !!fixture.dom, once: !fixture.twice }];
-      const r = await page.evaluate((args) => window.clickTest(...args), args);
-      clicks.push(`[${i}] ${r.label}\n  tap 1: ${r.taps[0]}${fixture.twice ? `\n  tap 2: ${r.taps[1] || '-'}` : ''}`);
-    }
+    await page.close();
+  });
 
-    const ownCss = formatCss(css) !== formatCss(cssSeen) ? `\n## CSS\n${formatCss(css)}` : '';
+  // Then the uses, a scenario at a time per page: all its uses share its clock and size.
+  const parts = drawn.flatMap((item) => {
+    const groups: { item: Drawn; from: number; uses: Use[] }[] = [];
+    for (let from = 0; from < item.uses.length; from += 6) groups.push({ item, from, uses: item.uses.slice(from, from + 6) });
+    return groups;
+  });
+  await share(parts, PAGES, async (next) => {
+    const page = await openPage();
+    for (let part = next(), first = true; part; part = next(), first = false) {
+      if (!first) await page.goto(`${ORIGIN}/harness.html`);
+      const { sc, taps } = part.item;
+      const [tag, config, , extra, prep] = await prepare(page, sc);
+      for (const [i, [sel, n, opt]] of part.uses.entries()) {
+        const args: Parameters<Window['clickTest']> = [tag, config, sc.states, n, sel, extra, prep, { ...opt, dom: !!fixture.dom, once: !fixture.twice }];
+        const r = await page.evaluate((args) => window.clickTest(...args), args);
+        taps[part.from + i] = `[${part.from + i}] ${r.label}\n  tap 1: ${r.taps[0]}${fixture.twice ? `\n  tap 2: ${r.taps[1] || '-'}` : ''}`;
+      }
+    }
+    await page.close();
+  });
+
+  for (const { sc, css, text, taps: clicks } of drawn) {
+    const ownCss = formatCss(css) !== formatCss(cssSeen ?? '') ? `\n## CSS\n${formatCss(css)}` : '';
     const out = `# ${card} / ${sc.name}\n# ${sc.about || ''}\n\n## HTML\n${text}\n## Buttons\n${clicks.join('\n')}\n${ownCss}`;
     compare(`${sc.name}.txt`, out);
   }
   compare('styles.css.txt', formatCss(cssSeen || ''));
 
-  await page.close();
   await checking;
   problems.forEach((p) => log(`  FAIL ${p}`));
   return failed + problems.length;
