@@ -18,7 +18,8 @@ const SCALE = [
   [25, '#ff8a4c'],
   [29, '#ff4d4d'],
 ] as const;
-const rgb = (hex: string): [number, number, number] => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+/** `#fb923c` as [r, g, b]. */
+export const rgbOf = (hex: string): [number, number, number] => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
 
 /** Colour for a room temperature (°C), blended between the steps of the scale; grey when there is none. */
 export function tempColor(t?: number | null) {
@@ -29,8 +30,8 @@ export function tempColor(t?: number | null) {
       const [t0, c0] = SCALE[i - 1]!;
       const [t1, c1] = SCALE[i]!;
       const f = (t - t0) / (t1 - t0);
-      const a = rgb(c0);
-      const b = rgb(c1);
+      const a = rgbOf(c0);
+      const b = rgbOf(c1);
       const mix = (k: 0 | 1 | 2) => Math.round(a[k] + (b[k] - a[k]) * f);
       return `rgb(${mix(0)},${mix(1)},${mix(2)})`;
     }

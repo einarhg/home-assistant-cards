@@ -139,8 +139,14 @@
 <g id="rd6">
 <ellipse clip-path="url(#cl-bedroom)" class="radglow" cx="972.5" cy="771" rx="75.5" ry="28" fill="url(#rgl)"></ellipse>
 <path class="rad" d="M925 771L1020 771"></path></g>
-<path class="bulbh spots" id="sh1-2" d="M350 500h0M350 560h0M350 620h0" style="stroke: rgba(255, 147, 40, 0.15);"></path>
-<path class="bulbs spots on" id="st1-2" d="M350 500h0M350 560h0M350 620h0" style="stroke: rgba(255, 147, 40, 0.7);"></path>
+<g class="bulbh spots" id="sh1-2" style="stroke: rgba(255, 147, 40, 0.15);">
+<path d="M350 500h0"></path>
+<path d="M350 560h0"></path>
+<path d="M350 620h0"></path></g>
+<g class="bulbs spots on" id="st1-2" style="stroke: rgba(255, 147, 40, 0.7);">
+<path d="M350 500h0"></path>
+<path d="M350 560h0"></path>
+<path d="M350 620h0"></path></g>
 <path class="bulbh strip" id="sh5-2" d="M888 562V678"></path>
 <path class="bulbs strip" id="st5-2" d="M888 562V678"></path>
 <path class="bulbh" id="sh8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.1);"></path>
@@ -529,20 +535,20 @@
 
 ## Buttons
 [0] data-cl=clear "Clear"
-  tap 1: button text "Vacuum"; button class ""; html cb5be78d
+  tap 1: button text "Vacuum"; button class ""; html 0581fb61
 [1] data-e=select.demo_robot_sweep_mop_type data-v=Sweep data-cl=mode "Vacuum"
-  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep"}; button class "on"; html eacfd627
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep"}; button class "on"; html 49dd79f3
 [2] data-e=select.demo_robot_sweep_mop_type data-v=Mop data-cl=mode "Mop"
-  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Mop"}; button class "on"; html 69a7a849
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Mop"}; button class "on"; html eb3675a5
 [3] data-e=select.demo_robot_sweep_mop_type data-v=Sweep Mop data-cl=mode "Both"
-  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep Mop"}; button class "on"; html 7be48ac1
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep Mop"}; button class "on"; html 91b4e9fd
 [4] data-e=select.demo_robot_sweep_mop_type data-v=Sweep Before Mopping data-cl=mode "Vac → mop"
-  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep Before Mopping"}; html cb3939d7
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep Before Mopping"}; html efb501c3
 [5] data-cl=go "Clean 2 rooms"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["11,15"]}; html b11e5eb7
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["11,15"]}; html f4cb3383
 [6] data-cl=settings "Settings"
-  tap 1: html b84d7b21
+  tap 1: html 2c5f24ed
 [7] data-cl=dock "Dock"
-  tap 1: html b84d7b21
+  tap 1: html 2c5f24ed
 [8] data-cl=parts "Upkeep"
-  tap 1: html b84d7b21
+  tap 1: html 2c5f24ed

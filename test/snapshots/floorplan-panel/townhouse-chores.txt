@@ -57,7 +57,7 @@
 <polygon class="floor no" id="fl-4" data-room="4" points="40,805 635,805 635,975 40,975"></polygon>
 <g class="glow" clip-path="url(#cl-floor)">
 <image class="lm" id="lm0" x="0.5" y="0.5" width="944" height="1000" preserveAspectRatio="none" opacity="0"></image>
-<image class="lm" id="lm1" x="0.5" y="0.5" width="944" height="1000" preserveAspectRatio="none" opacity="1" href="data:image/png 78e5f643"></image></g>
+<image class="lm" id="lm1" x="0.5" y="0.5" width="944" height="1000" preserveAspectRatio="none" opacity="1" href="data:image/png 1c863516"></image></g>
 <g pointer-events="none">
 <g transform="translate(170 240) rotate(0) scale(0.850 2.380)">
 <rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100"></rect>
@@ -102,6 +102,20 @@
 <g transform="translate(600 770) rotate(0) scale(0.425 0.425)">
 <circle class="f" vector-effect="non-scaling-stroke" cx="0" cy="0" r="46"></circle>
 <path class="f" vector-effect="non-scaling-stroke" d="M0 0L30 -30M0 0L-32 -26M0 0L6 40"></path></g>
+<g transform="translate(575 560) rotate(0) scale(0.935 0.935)">
+<g transform="translate(-37 36) rotate(20)">
+<path fill="#c2413b99" stroke="#c2413b" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M-11 -9h22v18h-22Z"></path>
+<path fill="none" stroke="#fff4d6" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M0 -9v18M-11 0h22"></path></g>
+<g transform="translate(38 35) rotate(-28)">
+<path fill="#4f7fc499" stroke="#4f7fc4" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M-9 -11h18v22h-18Z"></path>
+<path fill="none" stroke="#fff4d6" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M0 -11v22M-9 0h18"></path></g>
+<g transform="translate(41 -33) rotate(12)">
+<path fill="#c99a3a99" stroke="#c99a3a" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M-8.5 -8.5h17v17h-17Z"></path>
+<path fill="none" stroke="#fff4d6" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M0 -8.5v17M-8.5 0h17"></path></g>
+<path fill="#1f5a3ce6" stroke="#5fae7d" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M0.0 -47.0L7.8 -34.1L20.4 -42.3L21.8 -27.4L36.7 -29.3L31.5 -15.2L45.8 -10.5L35.0 -0.0L45.8 10.5L31.5 15.2L36.7 29.3L21.8 27.4L20.4 42.3L7.8 34.1L0.0 47.0L-7.8 34.1L-20.4 42.3L-21.8 27.4L-36.7 29.3L-31.5 15.2L-45.8 10.5L-35.0 0.0L-45.8 -10.5L-31.5 -15.2L-36.7 -29.3L-21.8 -27.4L-20.4 -42.3L-7.8 -34.1Z"></path>
+<path fill="#2a7048e6" stroke="#74c290" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M5.2 -32.6L9.4 -21.0L20.8 -25.6L18.6 -13.5L30.8 -11.8L22.9 -2.4L32.6 5.2L21.0 9.4L25.6 20.8L13.5 18.6L11.8 30.8L2.4 22.9L-5.2 32.6L-9.4 21.0L-20.8 25.6L-18.6 13.5L-30.8 11.8L-22.9 2.4L-32.6 -5.2L-21.0 -9.4L-25.6 -20.8L-13.5 -18.6L-11.8 -30.8L-2.4 -22.9Z"></path>
+<path fill="#378857e6" stroke="#8fd6a6" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M0.0 -20.0L4.0 -12.4L11.8 -16.2L10.5 -7.6L19.0 -6.2L13.0 -0.0L19.0 6.2L10.5 7.6L11.8 16.2L4.0 12.4L0.0 20.0L-4.0 12.4L-11.8 16.2L-10.5 7.6L-19.0 6.2L-13.0 0.0L-19.0 -6.2L-10.5 -7.6L-11.8 -16.2L-4.0 -12.4Z"></path>
+<path fill="#ffd76a" stroke="#fff1bf" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M0.0 -11.0L2.7 -3.7L10.5 -3.4L4.4 1.4L6.5 8.9L0.0 4.6L-6.5 8.9L-4.4 1.4L-10.5 -3.4L-2.7 -3.7Z"></path></g>
 <g transform="translate(840 430) rotate(0) scale(0.510 0.510)">
 <rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="6"></rect>
 <circle class="f" vector-effect="non-scaling-stroke" cx="0" cy="6" r="30"></circle></g>
@@ -113,6 +127,20 @@
 <g id="rd2">
 <ellipse clip-path="url(#cl-open)" class="radglow" cx="220" cy="797" rx="118" ry="28" fill="url(#rgl)"></ellipse>
 <path class="rad" d="M130 797L310 797"></path></g>
+<g class="bulbh spots twinkle" id="sh2-2">
+<path d="M583 526h0" style="stroke: rgba(255, 59, 48, 0.25);"></path>
+<path d="M609 550h0" style="stroke: rgba(52, 199, 89, 0.25);"></path>
+<path d="M600 584h0" style="stroke: rgba(255, 204, 0, 0.25);"></path>
+<path d="M567 594h0" style="stroke: rgba(255, 59, 48, 0.25);"></path>
+<path d="M541 570h0" style="stroke: rgba(52, 199, 89, 0.25);"></path>
+<path d="M550 536h0" style="stroke: rgba(255, 204, 0, 0.25);"></path></g>
+<g class="bulbs spots twinkle on" id="st2-2">
+<path d="M583 526h0" style="stroke: rgb(255, 59, 48);"></path>
+<path d="M609 550h0" style="stroke: rgb(52, 199, 89);"></path>
+<path d="M600 584h0" style="stroke: rgb(255, 204, 0);"></path>
+<path d="M567 594h0" style="stroke: rgb(255, 59, 48);"></path>
+<path d="M541 570h0" style="stroke: rgb(52, 199, 89);"></path>
+<path d="M550 536h0" style="stroke: rgb(255, 204, 0);"></path></g>
 <path class="bulbh" id="sh4-0" d="M60 830L340 870L615 830" style="display: none;"></path>
 <path class="bulbs" id="st4-0" d="M60 830L340 870L615 830" style="display: none;"></path>
 <path class="vtrail" id="vtrail-robot-down" d=""></path></g>
@@ -312,6 +340,8 @@
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
 <div class="fx" id="fx2-1" data-fx="2-1" style="left: 62.766%; top: 44%; --lc: 255,200,97;" title="Reading">
 <ha-icon icon="mdi:floor-lamp"></ha-icon></div>
+<div class="fx on" id="fx2-2" data-fx="2-2" style="left: 61.17%; top: 56%; --lc: 255,59,48;" title="Christmas tree · 100%">
+<ha-icon icon="mdi:pine-tree"></ha-icon></div>
 <div class="fx" id="fx3-0" data-fx="3-0" style="left: 81.064%; top: 56%; --lc: 255,200,97;" title="Garage">
 <ha-icon icon="mdi:track-light"></ha-icon></div>
 <div class="fx na" id="fx4-0" data-fx="4-0" style="left: 9.574%; top: 86%; display: none; --lc: 255,200,97;" title="Garden string">
@@ -466,8 +496,8 @@
 
 ## Buttons
 [0] data-e=robot-down data-cl=robot "Dusty"
-  tap 1: html bfda1a60
+  tap 1: html dff34da6
 [1] data-e=robot-up data-cl=robot "Sweeps"
-  tap 1: button class "on"; html b4a3c749
+  tap 1: button class "on"; html 2113843d
 [2] data-cl=go "Clean kitchen"
-  tap 1: call vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}; html 30d2410d
+  tap 1: call vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}; html eb48e131

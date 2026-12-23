@@ -139,8 +139,14 @@
 <g id="rd6">
 <ellipse clip-path="url(#cl-bedroom)" class="radglow" cx="972.5" cy="771" rx="75.5" ry="28" fill="url(#rgl)"></ellipse>
 <path class="rad" d="M925 771L1020 771"></path></g>
-<path class="bulbh spots" id="sh1-2" d="M350 500h0M350 560h0M350 620h0" style="stroke: rgba(255, 147, 40, 0.15);"></path>
-<path class="bulbs spots on" id="st1-2" d="M350 500h0M350 560h0M350 620h0" style="stroke: rgba(255, 147, 40, 0.7);"></path>
+<g class="bulbh spots" id="sh1-2" style="stroke: rgba(255, 147, 40, 0.15);">
+<path d="M350 500h0"></path>
+<path d="M350 560h0"></path>
+<path d="M350 620h0"></path></g>
+<g class="bulbs spots on" id="st1-2" style="stroke: rgba(255, 147, 40, 0.7);">
+<path d="M350 500h0"></path>
+<path d="M350 560h0"></path>
+<path d="M350 620h0"></path></g>
 <path class="bulbh strip" id="sh5-2" d="M888 562V678"></path>
 <path class="bulbs strip" id="st5-2" d="M888 562V678"></path>
 <path class="bulbh" id="sh8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.1);"></path>
@@ -505,16 +511,16 @@
 
 ## Buttons
 [0] data-film=back ""
-  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":290}; html 440d8d5c
+  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":290}; html a5079970
 [1] data-film=playback ""
-  tap 1: call media_player.media_pause {"entity_id":"media_player.demo_plex"}; html 440d8d5c
+  tap 1: call media_player.media_pause {"entity_id":"media_player.demo_plex"}; html a5079970
 [2] data-film=ahead ""
-  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":320}; html 065208c3
+  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":320}; html 8bf1905f
 [3] data-film=stop ""
-  tap 1: call media_player.media_stop {"entity_id":"media_player.demo_plex"}; html 065208c3
+  tap 1: call media_player.media_stop {"entity_id":"media_player.demo_plex"}; html 8bf1905f
 [4] data-preset=film "Film"
-  tap 1: call script.demo_movie {"preset":"film"}; html 065208c3
+  tap 1: call script.demo_movie {"preset":"film"}; html 8bf1905f
 [5] data-preset=intermission "Intermission"
-  tap 1: call script.demo_movie {"preset":"intermission"}; html 065208c3
+  tap 1: call script.demo_movie {"preset":"intermission"}; html 8bf1905f
 [6] data-preset=restore "Restore"
-  tap 1: call script.demo_movie {"preset":"restore"}; html 6cd702d8
+  tap 1: call script.demo_movie {"preset":"restore"}; html 9612898c

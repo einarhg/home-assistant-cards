@@ -287,6 +287,8 @@ Every device has a `kind`, an `entity`, and these:
 | `string` | text | Draws a string of lights along this SVG path. `glow` is how far all of it shines |
 | `strip` | list of 2 numbers | A light strip, by the corners it runs through. It is drawn as a line, and `glow` is how far all of it shines. `at` is only its button. New in 1.1.0: older cards take it for a mistake |
 | `spots` | list of 2 numbers | Where its bulbs hang, for a lamp in several places. Each is drawn, and `glow` is how far each shines. `at` is only their button. New in 1.1.0: older cards take it for a mistake |
+| `colours` | list of colour, like `#fb923c` | The colours of its bulbs, for a lamp that can't say them itself, such as one on a plug. `spots` take turns in them, and anything else has the first. New in 1.2.0: older cards take it for a mistake |
+| `twinkle` | `true` or `false` | Its `spots` are small bulbs that twinkle, as on a Christmas tree. New in 1.2.0: older cards take it for a mistake |
 | `hide_offline` | `true` or `false` | Leaves it out while it is unavailable, such as Christmas lights |
 
 #### `plan.floors[].furniture[]`
@@ -449,4 +451,5 @@ Seen from above, with the back at the top. The size is used when `size` is left 
 | `tv` | 1.3 × 0.1 |
 | `stairs` | 1 × 2.8 |
 | `plant` | 0.5 × 0.5 |
+| `christmas-tree` | 1.1 × 1.1 |
 | `rug` | 2 × 1.4 |

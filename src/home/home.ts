@@ -42,6 +42,9 @@ export interface Lamp {
   strip?: readonly Point[] | undefined;
   /** It has bulbs in these places. */
   spots?: readonly Point[] | undefined;
+  /** What its bulbs take turns in, when Home Assistant doesn't know. */
+  colours?: readonly string[] | undefined;
+  twinkle: boolean;
   hideOffline: boolean;
 }
 
@@ -230,13 +233,14 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
         shape.lamps?.forEach((l, n) => {
           const shapes = (['string', 'strip', 'spots'] as const).filter((name) => l[name]);
           if (shapes.length > 1) problem(`${at}.lamps[${n}]`, `has ${shapes.join(' and ')}. It can only be one of them`);
+          if (l.twinkle && !l.spots) problem(`${at}.lamps[${n}].twinkle`, 'needs spots: the places of the bulbs that twinkle');
         });
         return own ? [{
           ...own, outline: shape.outline, label: shape.label, labelPortrait: shape.label_portrait, radiator: shape.radiator,
           windowless: !!shape.windowless, joined: !!shape.joined, coloursFrom: shape.colours_from, weather: shape.weather,
           lamps: (shape.lamps ?? []).map((l): Lamp => ({
             name: l.name, icon: l.icon, lights: l.lights, x: l.at[0], y: l.at[1], glow: l.glow ?? 0, string: l.string, strip: l.strip, spots: l.spots,
-            hideOffline: !!l.hide_offline,
+            colours: l.colours, twinkle: !!l.twinkle, hideOffline: !!l.hide_offline,
           })),
         }] : [];
       }),
@@ -285,7 +289,7 @@ export function unknownOption(home: Home, options: Readonly<Record<string, unkno
 }
 export const actionsOn = (home: Home, screen: Screen) => home.actions.filter((a) => a.show.includes(screen));
 /** What there is to say and switch of a lamp, wherever it is. */
-export type HomeLamp = Pick<Lamp, 'name' | 'icon' | 'lights' | 'hideOffline'>;
+export type HomeLamp = Pick<Lamp, 'name' | 'icon' | 'lights' | 'colours' | 'hideOffline'>;
 /** A room whose lamps aren't on the plan: all its lights are one lamp. */
 export const roomLamp = ({ name, icon, light, moreLights }: Home['lit'][number]): HomeLamp =>
   ({ name, icon, lights: [light, ...moreLights], hideOffline: false });

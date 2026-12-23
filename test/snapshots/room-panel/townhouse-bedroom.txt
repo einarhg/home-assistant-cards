@@ -101,6 +101,6 @@
 [6] data-act=action data-id=scene.away "Everybody out"
   tap 1: call scene.turn_on {"entity_id":"scene.away"}; toast "Everybody out"; html 03ddd57e
 [7] data-act=action data-id=lights-off "All off"
-  tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf","light.living_room_ceiling","light.kids_room"]}; toast "All lights off"; html 74331882
+  tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf","light.living_room_ceiling","switch.tree_plug","light.kids_room"]}; toast "All lights off"; html 74331882
 [8] data-act=nav data-path=music "Morning SongThe Examples"
   tap 1: navigate /harness.html/music; html 98d77e02

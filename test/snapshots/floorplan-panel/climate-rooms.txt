@@ -139,8 +139,14 @@
 <g id="rd6" class="heat">
 <ellipse clip-path="url(#cl-bedroom)" class="radglow" cx="972.5" cy="771" rx="75.5" ry="28" fill="url(#rgl)"></ellipse>
 <path class="rad" d="M925 771L1020 771"></path></g>
-<path class="bulbh spots" id="sh1-2" d="M350 500h0M350 560h0M350 620h0" style="stroke: rgba(255, 147, 40, 0.15);"></path>
-<path class="bulbs spots on" id="st1-2" d="M350 500h0M350 560h0M350 620h0" style="stroke: rgba(255, 147, 40, 0.7);"></path>
+<g class="bulbh spots" id="sh1-2" style="stroke: rgba(255, 147, 40, 0.15);">
+<path d="M350 500h0"></path>
+<path d="M350 560h0"></path>
+<path d="M350 620h0"></path></g>
+<g class="bulbs spots on" id="st1-2" style="stroke: rgba(255, 147, 40, 0.7);">
+<path d="M350 500h0"></path>
+<path d="M350 560h0"></path>
+<path d="M350 620h0"></path></g>
 <path class="bulbh strip" id="sh5-2" d="M888 562V678"></path>
 <path class="bulbs strip" id="st5-2" d="M888 562V678"></path>
 <path class="bulbh" id="sh8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.1);"></path>
@@ -594,20 +600,20 @@
 
 ## Buttons
 [0] data-v=valve data-climate=metric "Valve opening"
-  tap 1: button class "on"; html 809eaf5d
+  tap 1: button class "on"; html 76eac659
 [1] data-v=bathroom data-climate=room "BathroomTarget 22.0°23.9°No history available"
-  tap 1: button class "rd sel"; html 394bab47
+  tap 1: button class "rd sel"; html c60600bb
 [2] data-v=bedroom data-climate=room "BedroomTarget 21.0°19.5°18°19°20°21°14:0020:0002:0008:00now"
-  tap 1: html 11bd63af
+  tap 1: html 6cc304ab
 [3] data-v=kitchen data-climate=room "Kitchen23.5°No history available"
-  tap 1: button class "rd sel"; html e9a79754
+  tap 1: button class "rd sel"; html e37055a0
 [4] data-v=office data-climate=room "OfficeTarget 19.0°21.4°No history available"
-  tap 1: button class "rd sel"; html fe5299b5
+  tap 1: button class "rd sel"; html c2d1ba99
 [5] data-v=living data-climate=room "Living roomTarget 22.0°22.4°21°22°23°14:0020:0002:0008:00now"
-  tap 1: button class "rd sel"; html 37ced473
+  tap 1: button class "rd sel"; html 72df8e4f
 [6] data-v=balcony data-climate=room "Balcony5.8°No history available"
-  tap 1: button class "rd sel"; html 72619348
+  tap 1: button class "rd sel"; html 5fd187c4
 [7] data-overlay=climate "Back to the mapLast 24 hours"
-  tap 1: button text "All roomsLast 24 hours"; html 243f4c6c
+  tap 1: button text "All roomsLast 24 hours"; html 6a39376c
 [8] data-climate=page "More"
-  tap 1: navigate /dashboard-climate/graphs; html 11bd63af
+  tap 1: navigate /dashboard-climate/graphs; html 6cc304ab

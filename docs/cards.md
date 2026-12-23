@@ -44,7 +44,8 @@ closes it again, and so do its ✕, Escape and another tab.
 
 The plan shows the light of the lamps and the sun, and each room's temperature and humidity. A lamp with bulbs in several
 places, a light strip or a string of lights is [drawn as it hangs](floor-plan.md#the-steps), and lights the floor
-from there. A green dot means that a sensor notices somebody. A home with several floors has a button for each below the plan.
+from there. The bulbs of a Christmas tree have their own colours and twinkle, unless the device asks for less motion. A green
+dot means that a sensor notices somebody. A home with several floors has a button for each below the plan.
 Robots, warnings and rooms switch to the right floor by themselves.
 
 With no room selected, the side panel shows [music and films](#music-and-films), weather, the robots and the home's buttons

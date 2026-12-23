@@ -139,8 +139,14 @@
 <g id="rd6">
 <ellipse clip-path="url(#cl-bedroom)" class="radglow" cx="972.5" cy="771" rx="75.5" ry="28" fill="url(#rgl)"></ellipse>
 <path class="rad" d="M925 771L1020 771"></path></g>
-<path class="bulbh spots" id="sh1-2" d="M350 500h0M350 560h0M350 620h0" style="stroke: rgba(255, 147, 40, 0.15);"></path>
-<path class="bulbs spots on" id="st1-2" d="M350 500h0M350 560h0M350 620h0" style="stroke: rgba(255, 147, 40, 0.7);"></path>
+<g class="bulbh spots" id="sh1-2" style="stroke: rgba(255, 147, 40, 0.15);">
+<path d="M350 500h0"></path>
+<path d="M350 560h0"></path>
+<path d="M350 620h0"></path></g>
+<g class="bulbs spots on" id="st1-2" style="stroke: rgba(255, 147, 40, 0.7);">
+<path d="M350 500h0"></path>
+<path d="M350 560h0"></path>
+<path d="M350 620h0"></path></g>
 <path class="bulbh strip" id="sh5-2" d="M888 562V678"></path>
 <path class="bulbs strip" id="st5-2" d="M888 562V678"></path>
 <path class="bulbh" id="sh8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.1);"></path>
@@ -486,12 +492,12 @@
 
 ## Buttons
 [0] data-alert= "8"
-  tap 1: html eaccd441
+  tap 1: html c11d448d
 [1] data-dock=robot data-kind=vacuum "Needs help"
-  tap 1: html 167e6337
+  tap 1: html 6eeb6927
 [2] data-pl=lib "Music · LoungeNothing playingPick a playlist, station or album"
-  tap 1: html 0d7667c0
+  tap 1: html 53be0684
 [3] data-more=weather.demo_forecast_home "6°Unusual weatherWind 6 m/s N · 83% humidity"
-  tap 1: more-info weather.demo_forecast_home; html 783a622f
+  tap 1: more-info weather.demo_forecast_home; html 684c6823
 [4] data-robot=robot data-vac=all "Vacuum everywhereError · 100%"
-  tap 1: button text "Tap againError · 100%"; button class "pb rc-vb warn"; html a05d5775
+  tap 1: button text "Tap againError · 100%"; button class "pb rc-vb warn"; html 56cf5879

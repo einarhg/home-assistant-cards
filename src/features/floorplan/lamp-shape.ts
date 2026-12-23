@@ -6,14 +6,17 @@ import { path, pieces } from '../../home/plan.ts';
 import type { Line, Point } from '../../home/plan.ts';
 import type { LampShape } from './lightmap.ts';
 
-type Shaped = Pick<Lamp, 'x' | 'y' | 'glow' | 'string' | 'strip' | 'spots'>;
+type Shaped = Pick<Lamp, 'x' | 'y' | 'glow' | 'string' | 'strip' | 'spots'> & Partial<Pick<Lamp, 'twinkle'>>;
 
 /** From one bulb of a string to the next, in plan units. */
 export const BULBS_APART = 16;
+/** How strong the light of a small bulb is. There are many on a tree, and all of theirs together must not bleach the floor. */
+const SMALL_BULB = 0.22;
 
-/** What a lamp draws on the plan besides its button, if anything. A spot is a line without length: its round ends are a dot. */
-export const lampPath = ({ string, strip, spots }: Shaped) =>
-  string ?? (strip ? path([strip]) : spots?.map(([x, y]) => `M${x} ${y}h0`).join(''));
+/** A spot is a line without length: its round ends are a dot. */
+export const spotPath = ([x, y]: Point) => `M${x} ${y}h0`;
+/** What a lamp draws on the plan besides its button, if anything. */
+export const lampPath = ({ string, strip, spots }: Shaped) => string ?? (strip ? path([strip]) : spots?.map(spotPath).join(''));
 
 type Drawn = Pick<SVGPathElement, 'getTotalLength' | 'getPointAtLength'>;
 
@@ -30,13 +33,13 @@ function bulbToBulb(drawn: Drawn): Line[] {
 }
 
 /**
- * Where a lamp's light on the floor comes from. Only the browser knows where a string runs, so it needs it as `drawn`. One that
- * can't be drawn shines from its button.
+ * Where a lamp's light on the floor comes from: one shape, or one for each of its spots, in their order. Only the browser knows
+ * where a string runs, so it needs it as `drawn`. One that can't be drawn shines from its button.
  */
 export function lampShapes(lamp: Shaped, drawn?: Drawn | null): LampShape[] {
-  const { x, y, glow: r, string, strip, spots } = lamp;
+  const { x, y, glow: r, string, strip, spots, twinkle } = lamp;
   if (!r) return [];
   if (strip) return [{ r, line: pieces([strip]) }];
   if (string && drawn?.getTotalLength()) return [{ r, line: bulbToBulb(drawn) }];
-  return (spots ?? [[x, y] as const]).map((p) => ({ r, line: [[p, p]] }));
+  return (spots ?? [[x, y] as const]).map((p) => ({ r, line: [[p, p]], ...(twinkle && { strength: SMALL_BULB }) }));
 }

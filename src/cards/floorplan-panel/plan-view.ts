@@ -3,7 +3,7 @@
 
 import { esc } from '../../core/text.ts';
 import { furniture, precipitation, RADIATOR_GLOW, wallsSvg } from '../../features/floorplan/drawing.ts';
-import { lampPath } from '../../features/floorplan/lamp-shape.ts';
+import { lampPath, spotPath } from '../../features/floorplan/lamp-shape.ts';
 import { lightGrid } from '../../features/floorplan/light-grid.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { Floor, Lamp, MapRoom } from '../../home/home.ts';
@@ -47,7 +47,13 @@ function radiatorSvg(room: MapRoom, index: number) {
 function lampSvg(key: string, lamp: Lamp) {
   const line = lampPath(lamp);
   if (!line) return '';
-  const look = lamp.strip ? ' strip' : lamp.spots ? ' spots' : '';
+  // Bulbs in several places can each have a colour, and twinkle on their own.
+  if (lamp.spots) {
+    const bulbs = lamp.spots.map((p) => `<path d="${spotPath(p)}"/>`).join('');
+    const look = lamp.twinkle ? ' spots twinkle' : ' spots';
+    return `<g class="bulbh${look}" id="sh${key}">${bulbs}</g><g class="bulbs${look}" id="st${key}">${bulbs}</g>`;
+  }
+  const look = lamp.strip ? ' strip' : '';
   return `<path class="bulbh${look}" id="sh${key}" d="${esc(line)}"/><path class="bulbs${look}" id="st${key}" d="${esc(line)}"/>`;
 }
 

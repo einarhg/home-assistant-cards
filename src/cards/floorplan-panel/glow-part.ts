@@ -110,7 +110,7 @@ export class GlowPart {
       lamps.map((l) => ({
         cells: lampReach(g, l.key, l.f),
         r: l.f.r * (0.7 + (l.pct / 100) * 0.3),
-        op: 0.35 + (l.pct / 100) * 0.65,
+        op: (0.35 + (l.pct / 100) * 0.65) * (l.f.strength ?? 1),
         rgb: l.rgb,
       })),
       this.sun,

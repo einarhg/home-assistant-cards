@@ -3,6 +3,7 @@
 
 import { stateObj, stateOf } from '../../core/ha.ts';
 import { HistoryRequest } from '../../core/history.ts';
+import { bulbRgb } from '../../devices/light/lamps.ts';
 import { filmOn, filmSetup } from '../../devices/player/film.ts';
 import { lampShapes } from '../../features/floorplan/lamp-shape.ts';
 import type { LampShape } from '../../features/floorplan/lightmap.ts';
@@ -75,17 +76,22 @@ export class MapPart {
         btn.style.setProperty('--lc', rgb);
         btn.title = `${lamp.name}${q.on ? ` · ${q.pct}%` : ''}`;
       }
-      if (q.on) this.shapes.get(key)?.forEach((f, n) => lamps.push({ key: `${key}-${n}`, f, pct: q.pct, rgb: q.rgb }));
+      if (q.on) this.shapes.get(key)?.forEach((f, n) => lamps.push({ key: `${key}-${n}`, f, pct: q.pct, rgb: bulbRgb(lamp, n, q.rgb) }));
+      // One stroke for the whole lamp, or one for each bulb when they differ.
+      const light = (el: HTMLElement, strength: number) => {
+        const parts = lamp.colours && lamp.spots ? [...el.children] as SVGElement[] : [el];
+        parts.forEach((part, n) => { part.style.stroke = q.on ? `rgba(${bulbRgb(lamp, n, q.rgb).join(',')},${strength.toFixed(2)})` : ''; });
+      };
       const bulbs = sr.getElementById(`st${key}`);
       if (bulbs) {
         bulbs.style.display = hidden;
         bulbs.classList.toggle('on', q.on);
-        bulbs.style.stroke = q.on ? `rgba(${rgb},${(0.55 + (0.45 * q.pct) / 100).toFixed(2)})` : '';
+        light(bulbs, 0.55 + (0.45 * q.pct) / 100);
       }
       const halo = sr.getElementById(`sh${key}`);
       if (halo) {
         halo.style.display = hidden;
-        halo.style.stroke = q.on ? `rgba(${rgb},${(0.1 + (0.15 * q.pct) / 100).toFixed(2)})` : '';
+        light(halo, 0.1 + (0.15 * q.pct) / 100);
       }
     });
 

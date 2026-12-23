@@ -55,8 +55,11 @@ function pop(h: HeapEntry[]) {
 /** The glow's fall-off from the middle (0) to the edge (1), as the old radial gradient had it. */
 const fall = (x: number) => (x >= 1 ? 0 : x < 0.38 ? 0.85 - 1.2368 * x : (0.38 * (1 - x)) / 0.62);
 
-/** What a lamp shines from, and how far (`r`): a line in straight pieces, or a spot, which is a piece without length. */
-export interface LampShape { r: number; line: readonly Line[] }
+/**
+ * What a lamp shines from, and how far (`r`): a line in straight pieces, or a spot, which is a piece without length. `strength`
+ * is its share of a whole lamp's light. All of it unless set.
+ */
+export interface LampShape { r: number; line: readonly Line[]; strength?: number }
 
 const lengthOf = ([[x1, y1], [x2, y2]]: Line) => Math.hypot(x2 - x1, y2 - y1);
 /** Places on a line, so far apart, its two ends among them. */

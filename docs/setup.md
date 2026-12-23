@@ -80,7 +80,7 @@ Ask everything together, each with a suggestion, so the person can answer "fine"
 | 6 | Which of those need a second tap? | Everything that opens something | `confirm` |
 | | **Rooms** | | |
 | 7 | Which light or group is "the light" of each room? | The area's group | `light` |
-| 8 | Which lamps are a light strip or a string of lights, or hang in several places with one switch? Where do they run or hang? | – | `strip`, `string`, `spots` of the [lamp](floor-plan.md#the-steps) |
+| 8 | Which lamps are a light strip or a string of lights, or hang in several places with one switch? Where do they run or hang? Which colour has a lamp on a plug? | – | `strip`, `string`, `spots`, `colours` of the [lamp](floor-plan.md#the-steps) |
 | 9 | Which sensor counts where a room has several? | The area's own | `temperature`, `humidity` |
 | 10 | Is there a balcony, terrace or garden, with a sensor? | – | `outdoor`, `home.outside` |
 | 11 | Which scenes do you use most? | – | `favourite_scenes` |

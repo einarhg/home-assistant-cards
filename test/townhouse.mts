@@ -29,7 +29,7 @@ export const townhouseStates = (): TestStates => ({
   'sensor.kitchen_temperature': s('72.1', fahrenheit), 'sensor.bedroom_temperature': s('66.4', fahrenheit), 'sensor.study_desk_temperature': s('73.4', fahrenheit),
   'sensor.bathroom_temperature': s('74.3', fahrenheit), 'sensor.bathroom_humidity': s('52'),
   'climate.downstairs': thermostat(70.5, 70, 'idle'), 'climate.upstairs': thermostat(66, 69, 'heating'),
-  'light.living_room_all': group(true, 'light.living_room_ceiling', 'light.living_room_reading'), 'light.living_room_ceiling': bulb(true), 'light.living_room_reading': bulb(false),
+  'light.living_room_all': group(true, 'light.living_room_ceiling', 'light.living_room_reading'), 'light.living_room_ceiling': bulb(true), 'light.living_room_reading': bulb(false), 'switch.tree_plug': s('on', { friendly_name: 'Tree plug' }),
   'light.kitchen_all': group(false, 'light.kitchen_ceiling_1', 'light.kitchen_ceiling_2'), 'light.kitchen_ceiling_1': bulb(false), 'light.kitchen_ceiling_2': bulb(false), 'switch.kitchen_shelf': s('on', { friendly_name: 'Kitchen shelf' }),
   'light.hall': bulb(false), 'switch.garage_light': s('off', { friendly_name: 'Garage light' }), 'light.garden_string': s('unavailable'),
   'light.bedroom_all': group(false, 'light.bedroom_ceiling_lamp', 'light.bedroom_bedside'), 'light.bedroom_ceiling_lamp': bulb(false), 'light.bedroom_bedside': bulb(false),

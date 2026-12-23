@@ -18,7 +18,7 @@
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>39° · Partly cloudy · 60% humidity</div></div>
 <div class="chips">
 <div class="chip ">
-<ha-icon icon="mdi:lightbulb-on"></ha-icon>3 lights on</div>
+<ha-icon icon="mdi:lightbulb-on"></ha-icon>4 lights on</div>
 <div class="chip " data-a="info" data-e="lock.front">
 <ha-icon icon="mdi:lock"></ha-icon>Front door locked</div>
 <div class="chip warn" data-a="lock" data-e="lock.garage_side">
@@ -381,7 +381,7 @@
 <div class="li ">
 <ha-icon icon="mdi:lightbulb-group"></ha-icon><span><b>2</b> lights on</span></div>
 <div class="li ">
-<ha-icon icon="mdi:toggle-switch"></ha-icon><span><b>1</b> switch on</span></div>
+<ha-icon icon="mdi:toggle-switch"></ha-icon><span><b>2</b> switches on</span></div>
 <div class="li ">
 <ha-icon icon="mdi:robot"></ha-icon><span><b>0</b> of 0 automations active</span></div>
 <div class="li ">
@@ -429,8 +429,8 @@
   tap 1: call scene.turn_on {"entity_id":"scene.away"}; toast "Everybody out"
   tap 2: call scene.turn_on {"entity_id":"scene.away"}; toast "Everybody out"
 [7] data-a=action data-e=lights-off "All off"
-  tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf","light.living_room_ceiling","light.kids_room"]}; toast "All lights off"
-  tap 2: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf","light.living_room_ceiling","light.kids_room"]}; toast "All lights off"
+  tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf","light.living_room_ceiling","switch.tree_plug","light.kids_room"]}; toast "All lights off"
+  tap 2: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf","light.living_room_ceiling","switch.tree_plug","light.kids_room"]}; toast "All lights off"
 [8] data-a=info data-e=climate.downstairs "Living room"
   tap 1: more-info climate.downstairs
   tap 2: more-info climate.downstairs

@@ -44,6 +44,11 @@ Run `npm run plan` after each one, and look at `config/local/preview/<floor>.png
    - `spots`: where each bulb hangs, for a few that are switched as one. `glow` is how far each of them shines.
    - `strip`: the corners that a light strip runs through, about 10 units off the wall it is on.
    - `string`: the SVG path of a string of lights. Without `glow` only its bulbs are drawn.
+
+   Home Assistant doesn't know the colour of a lamp on a plug. `colours` says it, and the bulbs of `spots` take turns in them.
+   A Christmas tree is the [symbol](settings.md#symbols-for-furniture) `christmas-tree` in `furniture`, and a lamp with `spots` on
+   its branches, `colours` and `twinkle: true`. The [townhouse](../config/townhouse/settings.json) has one. `hide_offline` hides
+   the lamp once its plug is put away, but not the symbol: take that out by hand. All of this is new in 1.2.0.
 7. **Labels** near the bottom of each room, away from lamps. On a phone the plan is turned: `label_portrait` moves a
    label that would then lie on another one.
 8. **Devices.** `at` in each device, inside its room. For a robot it is the dock.

@@ -3,6 +3,8 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { bulbRgb, lampState } from '../../src/devices/light/lamps.ts';
+import { WARM_RGB } from '../../src/devices/light/lights.ts';
 import { crossesWall, lightGrid } from '../../src/features/floorplan/light-grid.ts';
 import { lampPath, lampShapes } from '../../src/features/floorplan/lamp-shape.ts';
 import { lampReach, paintLight, sunlight } from '../../src/features/floorplan/lightmap.ts';
@@ -125,6 +127,27 @@ test('a lamp in several places shines in each of them, and not from its button',
   const two = paint('two', apart);
   assert.deepEqual([[640, 700], [880, 700], [760, 700], [700, 440]].map(([x, y]) => two[cellAt(x!, y!) * 4 + 3]! > 0), [true, true, false, false]);
   assert.deepEqual(lampShapes({ x: 0, y: 0, glow: 0, spots: [[640, 700]] }), []);
+});
+
+test('small bulbs that twinkle light the floor together, without bleaching it', () => {
+  const spots = Array.from({ length: 12 }, (_, n): Point => [760 + 30 * Math.sin((n * Math.PI) / 6), 600 + 30 * Math.cos((n * Math.PI) / 6)]);
+  const brightest = (twinkle: boolean) => {
+    const shapes = lampShapes({ x: 760, y: 600, glow: 120, spots, twinkle });
+    const lamps = shapes.map((shape, n) => ({ cells: lampReach(g, `test:tree:${n}`, shape), r: shape.r, op: shape.strength ?? 1, rgb: [255, 255, 255] }));
+    return paintLight(g, lamps, null, new Uint8ClampedArray(g.w * g.h * 4))[cellAt(760, 600) * 4 + 3]!;
+  };
+  assert.ok(brightest(false) > 250, `${brightest(false)} from big ones`);
+  assert.ok(brightest(true) > 120 && brightest(true) < 235, `${brightest(true)} from small ones`);
+});
+
+test('bulbs take turns in the colours of their lamp, and without them have the one that it says', () => {
+  const colours = ['#ffffff', '#ff2a2a'];
+  assert.deepEqual([0, 1, 2].map((n) => bulbRgb({ colours }, n, [1, 2, 3])), [[255, 255, 255], [255, 42, 42], [255, 255, 255]]);
+  assert.deepEqual(bulbRgb({}, 1, [1, 2, 3]), [1, 2, 3]);
+  const plug = { states: { 'switch.tree': { state: 'on', attributes: {} } } };
+  const lamp = { lights: ['switch.tree'], colours: ['#ff2a2a'] };
+  assert.deepEqual(lampState(plug, lamp).rgb, [255, 42, 42]);
+  assert.deepEqual(lampState(plug, { lights: lamp.lights }).rgb, WARM_RGB);
 });
 
 test('a string shines along its bulbs, over no gap, and from its button when it can’t be drawn', () => {

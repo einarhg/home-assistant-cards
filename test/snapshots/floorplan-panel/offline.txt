@@ -139,8 +139,14 @@
 <g id="rd6">
 <ellipse clip-path="url(#cl-bedroom)" class="radglow" cx="972.5" cy="771" rx="75.5" ry="28" fill="url(#rgl)"></ellipse>
 <path class="rad" d="M925 771L1020 771"></path></g>
-<path class="bulbh spots" id="sh1-2" d="M350 500h0M350 560h0M350 620h0"></path>
-<path class="bulbs spots" id="st1-2" d="M350 500h0M350 560h0M350 620h0"></path>
+<g class="bulbh spots" id="sh1-2">
+<path d="M350 500h0"></path>
+<path d="M350 560h0"></path>
+<path d="M350 620h0"></path></g>
+<g class="bulbs spots" id="st1-2">
+<path d="M350 500h0"></path>
+<path d="M350 560h0"></path>
+<path d="M350 620h0"></path></g>
 <path class="bulbh strip" id="sh5-2" d="M888 562V678"></path>
 <path class="bulbs strip" id="st5-2" d="M888 562V678"></path>
 <path class="bulbh" id="sh8-0" d="M330 815H1210V890H330"></path>
@@ -458,22 +464,22 @@
 
 ## Buttons
 [0] data-alert= "7"
-  tap 1: html 390490fd
+  tap 1: html f9133353
 [1] data-room=0 "Kitchen–°"
-  tap 1: button class "rchip sel"; html 1f16edef
+  tap 1: button class "rchip sel"; html a0d438b5
 [2] data-room=1 "Living room–°"
-  tap 1: button class "rchip sel"; html 8d2606b7
+  tap 1: button class "rchip sel"; html c35b76a5
 [3] data-room=4 "Bathroom–°"
-  tap 1: button class "rchip sel"; html 8bc2b0ec
+  tap 1: button class "rchip sel"; html 143cc52e
 [4] data-room=5 "Office–°"
-  tap 1: button class "rchip sel"; html 0064236c
+  tap 1: button class "rchip sel"; html 198a33fa
 [5] data-room=6 "Bedroom–°"
-  tap 1: button class "rchip sel"; html c9d78240
+  tap 1: button class "rchip sel"; html 1efab2ca
 [6] data-room=7 "LaundryWasher offline"
-  tap 1: html b85dd099
+  tap 1: html 0307a10f
 [7] data-room=8 "Balcony–°"
-  tap 1: button class "rchip sel"; html 1bcc5cf3
+  tap 1: button class "rchip sel"; html 3e97a3b5
 [8] data-more=weather.demo_forecast_home "–Unavailable"
-  tap 1: more-info weather.demo_forecast_home; html 4e592cfe
+  tap 1: more-info weather.demo_forecast_home; html 30f5f3fc
 [9] data-robot=robot data-vac=all "Vacuum everywhereUnavailable"
-  tap 1: button text "Tap againUnavailable"; button class "pb rc-vb warn"; html fccc9314
+  tap 1: button text "Tap againUnavailable"; button class "pb rc-vb warn"; html a2f1f39a

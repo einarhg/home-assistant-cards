@@ -132,6 +132,9 @@ const lamp = object({
     + ' `at` is only its button. New in 1.1.0: older cards take it for a mistake', list(point, 2))),
   spots: maybe(about('Where its bulbs hang, for a lamp in several places. Each is drawn, and `glow` is how far each shines.'
     + ' `at` is only their button. New in 1.1.0: older cards take it for a mistake', list(point, 1))),
+  colours: maybe(about('The colours of its bulbs, for a lamp that can\'t say them itself, such as one on a plug. `spots` take turns in them, and'
+    + ' anything else has the first. New in 1.2.0: older cards take it for a mistake', list(colour, 1))),
+  twinkle: maybe(about('Its `spots` are small bulbs that twinkle, as on a Christmas tree. New in 1.2.0: older cards take it for a mistake', flag)),
   hide_offline: maybe(about('Leaves it out while it is unavailable, such as Christmas lights', flag)),
 });
 

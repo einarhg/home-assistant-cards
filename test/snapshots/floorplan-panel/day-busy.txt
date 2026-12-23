@@ -139,8 +139,14 @@
 <g id="rd6" class="heat">
 <ellipse clip-path="url(#cl-bedroom)" class="radglow" cx="972.5" cy="771" rx="75.5" ry="28" fill="url(#rgl)"></ellipse>
 <path class="rad" d="M925 771L1020 771"></path></g>
-<path class="bulbh spots" id="sh1-2" d="M350 500h0M350 560h0M350 620h0" style="stroke: rgba(255, 147, 40, 0.15);"></path>
-<path class="bulbs spots on" id="st1-2" d="M350 500h0M350 560h0M350 620h0" style="stroke: rgba(255, 147, 40, 0.7);"></path>
+<g class="bulbh spots" id="sh1-2" style="stroke: rgba(255, 147, 40, 0.15);">
+<path d="M350 500h0"></path>
+<path d="M350 560h0"></path>
+<path d="M350 620h0"></path></g>
+<g class="bulbs spots on" id="st1-2" style="stroke: rgba(255, 147, 40, 0.7);">
+<path d="M350 500h0"></path>
+<path d="M350 560h0"></path>
+<path d="M350 620h0"></path></g>
 <path class="bulbh strip" id="sh5-2" d="M888 562V678"></path>
 <path class="bulbs strip" id="st5-2" d="M888 562V678"></path>
 <path class="bulbh" id="sh8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.1);"></path>
@@ -521,28 +527,28 @@
 
 ## Buttons
 [0] data-room=7 "Laundry45 min left"
-  tap 1: html b9aede96
+  tap 1: html 1bb75a72
 [1] data-dock=robot data-kind=vacuum "Cleaning"
-  tap 1: html b9aede96
+  tap 1: html 1bb75a72
 [2] data-e=media_player.demo_lounge_audio data-act=spk "Play That Funky Music · Wild Cherry"
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html 557d220b
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html 84464c9f
 [3] data-pl=info "Now playing · LoungePlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html 557d220b
+  tap 1: more-info media_player.demo_lounge_audio; html 84464c9f
 [4] data-pl=seek ""
-  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_lounge_audio","seek_position":0}; html 3310d0fe
+  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_lounge_audio","seek_position":0}; html 9628e7d2
 [5] data-pl=shuf ""
-  tap 1: call media_player.shuffle_set {"entity_id":"media_player.demo_lounge_audio","shuffle":true}; html 6ddd29a5
+  tap 1: call media_player.shuffle_set {"entity_id":"media_player.demo_lounge_audio","shuffle":true}; html b1abb459
 [6] data-pl=prev ""
-  tap 1: call media_player.media_previous_track {"entity_id":"media_player.demo_lounge_audio"}; html 557d220b
+  tap 1: call media_player.media_previous_track {"entity_id":"media_player.demo_lounge_audio"}; html 84464c9f
 [7] data-pl=next ""
-  tap 1: call media_player.media_next_track {"entity_id":"media_player.demo_lounge_audio"}; html 557d220b
+  tap 1: call media_player.media_next_track {"entity_id":"media_player.demo_lounge_audio"}; html 84464c9f
 [8] data-pl=mute ""
-  tap 1: call media_player.volume_mute {"entity_id":"media_player.demo_lounge_audio","is_volume_muted":true}; html 557d220b
+  tap 1: call media_player.volume_mute {"entity_id":"media_player.demo_lounge_audio","is_volume_muted":true}; html 84464c9f
 [9] input.pl-v ""
-  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.demo_lounge_audio","volume_level":0.37}; html da7a1903
+  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.demo_lounge_audio","volume_level":0.37}; html 40865397
 [10] data-more=weather.demo_forecast_home "6°SunnyWind 3 m/s N · 71% humidity"
-  tap 1: more-info weather.demo_forecast_home; html 557d220b
+  tap 1: more-info weather.demo_forecast_home; html 84464c9f
 [11] data-robot=robot data-vac=home "Send vacuum homeVacuuming + mopping · 64%"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum going home"; button text "Send vacuum homeHeading home… · 64%"; html 6c9a73f5
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum going home"; button text "Send vacuum homeHeading home… · 64%"; html 25faa701
 [12] hold data-e=media_player.demo_lounge_audio data-act=spk "Play That Funky Music · Wild Cherry"
-  tap 1: held; html 8c24eb5c
+  tap 1: held; html e51b2fc0

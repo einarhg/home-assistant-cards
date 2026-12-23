@@ -94,8 +94,8 @@ function roomLamps(hass: HassStates | undefined, home: Home, room: Room) {
   const own = row ? lampsIn(hass ?? {}, row, home) : [];
   const elsewhere = rooms.filter(({ id }) => id !== room.id).flatMap(({ lamps }) => lamps)
     .filter((lamp) => lightMembers(hass, lamp.lights).every((id) => inGroup.has(id)));
-  return [...own, ...elsewhere].map(({ name, icon = 'mdi:lightbulb', lights }) =>
-    ({ name, icon, ids: lights, dimmable: brightnessTargets(hass, lights).length > 0, ...lampState(hass, { lights }) }));
+  return [...own, ...elsewhere].map(({ name, icon = 'mdi:lightbulb', lights, colours }) =>
+    ({ name, icon, ids: lights, dimmable: brightnessTargets(hass, lights).length > 0, ...lampState(hass, { lights, colours }) }));
 }
 
 /** Behind and over every page: the sky, and what is deadly. */

@@ -8,7 +8,7 @@
 <div class="page">
 <div class="split">
 <div class="card list" id="s-list">
-<div class="ttl"><span>Lights<small>3 on</small></span>
+<div class="ttl"><span>Lights<small>4 on</small></span>
 <button class="pill" data-rooms="alloff">All off</button></div>
 <div class="rooms">
 <div class="lvb" style="--lc:255,200,140;--lp:0%" role="slider" aria-label="Hall brightness" aria-valuenow="0" data-rooms="bar" data-i="0"><b></b>
@@ -23,13 +23,15 @@
 <ha-icon icon="mdi:ceiling-light"></ha-icon></button>
 <button class="lamp on" style="--lc:255,200,97" data-rooms="lamp" data-i="1" data-n="1" title="Shelf" aria-label="Shelf off">
 <ha-icon icon="mdi:led-strip-variant"></ha-icon></button></span></div>
-<div class="lvb on sel" style="--lc:255,190,110;--lp:78%" role="slider" aria-label="Living room brightness" aria-valuenow="78" data-rooms="bar" data-i="2"><b></b>
+<div class="lvb on sel" style="--lc:255,190,110;--lp:89%" role="slider" aria-label="Living room brightness" aria-valuenow="89" data-rooms="bar" data-i="2"><b></b>
 <button class="lvb-i" data-rooms="switch" data-i="2" aria-label="Living room lights off">
-<ha-icon icon="mdi:sofa"></ha-icon></button><span class="lvb-n">Living room</span><span class="lvb-v">78%</span><span class="lvb-b">
+<ha-icon icon="mdi:sofa"></ha-icon></button><span class="lvb-n">Living room</span><span class="lvb-v">89%</span><span class="lvb-b">
 <button class="lamp on" style="--lc:255,190,110" data-rooms="lamp" data-i="2" data-n="0" title="Ceiling" aria-label="Ceiling off">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></button>
 <button class="lamp" style="--lc:255,200,97" data-rooms="lamp" data-i="2" data-n="1" title="Reading" aria-label="Reading on">
-<ha-icon icon="mdi:floor-lamp"></ha-icon></button></span></div>
+<ha-icon icon="mdi:floor-lamp"></ha-icon></button>
+<button class="lamp on" style="--lc:255,59,48" data-rooms="lamp" data-i="2" data-n="2" title="Christmas tree" aria-label="Christmas tree off">
+<ha-icon icon="mdi:pine-tree"></ha-icon></button></span></div>
 <div class="lvb" style="--lc:255,200,140;--lp:0%" role="slider" aria-label="Garage brightness" aria-valuenow="0" data-rooms="bar" data-i="3"><b></b>
 <button class="lvb-i" data-rooms="switch" data-i="3" aria-label="Garage lights on">
 <ha-icon icon="mdi:garage"></ha-icon></button><span class="lvb-n">Garage</span><span class="lvb-v">Off</span><span class="lvb-b">
@@ -72,13 +74,13 @@
 <div class="rh" style="--g:rgb(255,190,110)">
 <div class="ri on">
 <ha-icon icon="mdi:sofa"></ha-icon></div>
-<div class="rt"><b>Living room</b><span>1 of 2 on · 78%</span></div>
+<div class="rt"><b>Living room</b><span>2 of 3 on · 89%</span></div>
 <button class="pw on" data-light="switch" data-n="all" aria-label="Toggle Living room lights">
 <ha-icon icon="mdi:power"></ha-icon></button></div>
 <div class="lamps">
-<div class="lvb on all" style="--lc:255,190,110;--lp:78%" role="slider" aria-label="Living room brightness" aria-valuenow="78" data-light="bar" data-n="all"><b></b>
+<div class="lvb on all" style="--lc:255,190,110;--lp:89%" role="slider" aria-label="Living room brightness" aria-valuenow="89" data-light="bar" data-n="all"><b></b>
 <button class="lvb-i" data-light="switch" data-n="all" aria-label="Toggle Living room lights">
-<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n">All lights</span><span class="lvb-v">78%</span>
+<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n">All lights</span><span class="lvb-v">89%</span>
 <button class="lvb-t" data-light="adjust" data-n="all" aria-label="Colour of Living room lights">
 <ha-icon icon="mdi:tune-variant"></ha-icon></button></div>
 <div class="lvb on" style="--lc:255,190,110;--lp:78%" role="slider" aria-label="Ceiling brightness" aria-valuenow="78" data-light="bar" data-n="0"><b></b>
@@ -90,7 +92,11 @@
 <button class="lvb-i" data-light="switch" data-n="1" aria-label="Toggle Reading">
 <ha-icon icon="mdi:floor-lamp"></ha-icon></button><span class="lvb-n">Reading</span><span class="lvb-v">Off</span>
 <button class="lvb-t" data-light="adjust" data-n="1" aria-label="Colour of Reading">
-<ha-icon icon="mdi:tune-variant"></ha-icon></button></div></div></div>
+<ha-icon icon="mdi:tune-variant"></ha-icon></button></div>
+<div class="lvb plain on" style="--lc:255,59,48;--lp:100%"><b></b>
+<button class="lvb-i" data-light="switch" data-n="2" aria-label="Toggle Christmas tree">
+<ha-icon icon="mdi:pine-tree"></ha-icon></button><span class="lvb-n">Christmas tree</span>
+<button class="pill on" data-light="switch" data-n="2" aria-label="Toggle Christmas tree">On</button></div></div></div>
 <div class="card">
 <div class="ttl"><span>Every light that is on</span></div>
 <div class="every">

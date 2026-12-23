@@ -82,7 +82,11 @@
             "outline": [[40, 380], [635, 380], [635, 805], [40, 805]], "label": [340, 770], "label_portrait": [500, 640], "joined": true, "radiator": [130, 797, 310, 797],
             "lamps": [
               { "name": "Ceiling", "icon": "mdi:ceiling-light", "lights": ["light.living_room_ceiling"], "at": [340, 590], "glow": 280 },
-              { "name": "Reading", "icon": "mdi:floor-lamp", "lights": ["light.living_room_reading"], "at": [590, 440], "glow": 150 }
+              { "name": "Reading", "icon": "mdi:floor-lamp", "lights": ["light.living_room_reading"], "at": [590, 440], "glow": 150 },
+              {
+                "name": "Christmas tree", "icon": "mdi:pine-tree", "lights": ["switch.tree_plug"], "at": [575, 560], "glow": 120, "hide_offline": true,
+                "spots": [[583, 526], [609, 550], [600, 584], [567, 594], [541, 570], [550, 536]], "colours": ["#ff3b30", "#34c759", "#ffcc00"], "twinkle": true
+              }
             ]
           },
           "garage": { "outline": [[635, 380], [890, 380], [890, 805], [635, 805]], "label": [762, 700], "windowless": true, "lamps": [{ "name": "Garage", "icon": "mdi:track-light", "lights": ["switch.garage_light"], "at": [762, 560], "glow": 240 }] },
@@ -96,7 +100,7 @@
           { "symbol": "fridge", "at": [605, 170], "turn": 90 }, { "symbol": "table", "at": [420, 260] },
           { "symbol": "chair", "at": [385, 208] }, { "symbol": "chair", "at": [455, 208] }, { "symbol": "chair", "at": [385, 312], "turn": 180 },
           { "symbol": "sofa", "at": [330, 600], "turn": 90 }, { "symbol": "armchair", "at": [220, 740], "turn": 180 }, { "symbol": "rug", "at": [205, 600], "turn": 90 }, { "symbol": "tv", "at": [58, 590], "turn": 270 },
-          { "symbol": "plant", "at": [600, 770] }, { "symbol": "washing-machine", "at": [840, 430] }
+          { "symbol": "plant", "at": [600, 770] }, { "symbol": "christmas-tree", "at": [575, 560] }, { "symbol": "washing-machine", "at": [840, 430] }
         ]
       },
       {
