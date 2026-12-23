@@ -54,7 +54,7 @@ export const sayProblems = (problems: Problem[]) => problems.map(({ path, messag
 
 /** The home of a folder. Throws with everything that is wrong. */
 export function loadHome(name: string, surroundings?: Surroundings) {
-  const { home, problems } = readHome(readSettings(name), surroundings);
-  if (!home) throw new Error(`The settings of ${name} have mistakes:\n${sayProblems(problems)}`);
+  const { home, problems, missing } = readHome(readSettings(name), surroundings);
+  if (!home || missing.length) throw new Error(`The settings of ${name} have mistakes:\n${sayProblems([...problems, ...missing])}`);
   return home;
 }

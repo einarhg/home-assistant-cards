@@ -37,8 +37,9 @@ export async function surroundings(ha: Connection): Promise<Surroundings> {
 }
 
 function check(settings: unknown, around?: Surroundings) {
-  const { home, problems } = readHome(settings, around);
-  if (!home) throw new Error(`the settings have ${problems.length} mistake${problems.length === 1 ? '' : 's'}:\n${sayProblems(problems)}`);
+  const { home, problems, missing } = readHome(settings, around);
+  const wrong = [...problems, ...missing];
+  if (!home || wrong.length) throw new Error(`the settings have ${wrong.length} mistake${wrong.length === 1 ? '' : 's'}:\n${sayProblems(wrong)}`);
   return home;
 }
 

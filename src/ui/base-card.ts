@@ -59,6 +59,8 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
   /** The options as the dashboard gave them. */
   private given: Partial<C> | undefined;
   private resolved: C | undefined;
+  /** The home there was when the card last started over. */
+  private begunFor: Home | undefined;
   private leave: (() => void) | undefined;
   private running = false;
   get config(): C {
@@ -100,7 +102,8 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
 
   connectedCallback() {
     this.leave = homeStore.subscribe(() => this.begin());
-    if (homeStore.home && this.resolved) this.setRunning(true);
+    // While it was away, a dashboard's other view say, the settings may have changed.
+    if (this.resolved && homeStore.home === this.begunFor) this.setRunning(true);
     else this.begin();
   }
 
@@ -122,6 +125,7 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
     if (!this.given) return;
     this.setRunning(false);
     this.resolved = undefined;
+    this.begunFor = homeStore.home;
     this.drawnAs = null;
     if (!homeStore.home && !(this.constructor as typeof SectionCard).worksWithoutHome) {
       this.shadowRoot.innerHTML = troubleHtml(homeStore.trouble);

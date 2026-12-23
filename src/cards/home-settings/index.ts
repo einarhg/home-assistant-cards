@@ -51,7 +51,8 @@ class HomeSettings extends BaseCard<object, Hass> {
   private read(text: string): { settings?: unknown; problems: Problem[] } {
     try {
       const settings: unknown = JSON.parse(text);
-      return { settings, problems: readHome(settings, { areas: this.hass?.areas, timeZone: this.hass?.config?.time_zone }).problems };
+      const { problems, missing } = readHome(settings, { areas: this.hass?.areas, timeZone: this.hass?.config?.time_zone });
+      return { settings, problems: [...problems, ...missing] };
     } catch (error) {
       return { problems: [{ path: '', message: `isn't JSON: ${error instanceof Error ? error.message : error}` }] };
     }

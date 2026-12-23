@@ -2,6 +2,7 @@
 // features ask here, never for a room or device by name.
 
 import type { HassRegistry } from '../core/ha.ts';
+import { cap } from '../core/text.ts';
 import { unitsOf } from '../core/units.ts';
 import type { UnitSource, Units } from '../core/units.ts';
 import { geometry } from './plan.ts';
@@ -125,14 +126,11 @@ export function layersOf(artwork?: string) {
   return layers;
 }
 
-function room(id: string, set: RoomSettings, areas: Surroundings['areas'], problem: (path: string, message: string) => void): Room {
+function room(id: string, set: RoomSettings, areas: Surroundings['areas']): Room {
   const area = set.area ? areas?.[set.area] : undefined;
-  // Without a connection the areas aren't known, and the ID has to do.
-  if (!set.name && !area && (!set.area || areas)) {
-    problem(`rooms.${id}.name`, set.area ? `is missing, and Home Assistant has no area ${set.area}` : 'is missing');
-  }
   return {
-    id, name: set.name ?? area?.name ?? id, icon: set.icon ?? area?.icon ?? undefined, area: set.area,
+    // The ID has to do while the areas aren't known, and when the room's own is gone.
+    id, name: set.name ?? area?.name ?? cap(id.replace(/[-_]/g, ' ')), icon: set.icon ?? area?.icon ?? undefined, area: set.area,
     light: set.light, moreLights: set.more_lights ?? [],
     temperature: set.temperature ?? area?.temperature_entity_id ?? undefined,
     humidity: set.humidity ?? area?.humidity_entity_id ?? undefined,
@@ -142,15 +140,32 @@ function room(id: string, set: RoomSettings, areas: Surroundings['areas'], probl
   };
 }
 
+interface Reading {
+  /** None when there are mistakes. */
+  home?: Home;
+  problems: Problem[];
+  /**
+   * What the settings leave to an area, and Home Assistant doesn't have any more. Somebody tidied up there: that must not
+   * take every dashboard away, so the home works without it. It has to be mended before the settings are saved again.
+   */
+  missing: Problem[];
+}
+
 /** The home the settings describe, or what is wrong with them. All mistakes are found at once. */
-export function readHome(value: unknown, { areas, timeZone, shows }: Surroundings = {}): { home?: Home; problems: Problem[] } {
+export function readHome(value: unknown, { areas, timeZone, shows }: Surroundings = {}): Reading {
   const problems: Problem[] = [];
+  const missing: Problem[] = [];
   rules.check(value, '', problems);
-  if (problems.length) return { problems };
+  if (problems.length) return { problems, missing };
   const set = value as Settings;
   const problem = (path: string, message: string) => problems.push({ path, message });
 
-  const rooms = Object.entries(set.rooms).map(([id, r]) => room(id, r, areas, problem));
+  const rooms = Object.entries(set.rooms).map(([id, r]) => {
+    const path = `rooms.${id}.name`;
+    if (!r.name && !r.area) problem(path, 'is missing');
+    else if (!r.name && areas && !areas[r.area!]) missing.push({ path, message: `is missing, and Home Assistant has no area ${r.area}` });
+    return room(id, r, areas);
+  });
   const find = (id: string | undefined, path: string) => {
     if (id === undefined) return undefined;
     const found = rooms.find((r) => r.id === id);
@@ -221,7 +236,8 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
   const charted = set.chart ?? rooms.filter((r) => r.temperature).map((r) => ({ room: r.id, name: undefined, colour: undefined }));
   const chart = charted.flatMap(({ room: id, name, colour }, i) => {
     const own = find(id, `chart[${i}].room`);
-    if (own && !own.temperature) problem(`chart[${i}].room`, `"${id}" has no temperature sensor`);
+    // A room with an area may have its sensor from there.
+    if (own && !own.temperature) (own.area ? missing : problems).push({ path: `chart[${i}].room`, message: `"${id}" has no temperature sensor` });
     return own?.temperature ? [{ entity: own.temperature, name: name ?? own.name, colour: colour ?? COLOURS[i % COLOURS.length]! }] : [];
   });
   const lit = rooms.filter((r): r is Home['lit'][number] => !!r.light);
@@ -233,7 +249,7 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
     climateModes: set.home?.climate_modes ?? ['off', 'auto', 'heat', 'cool'], separateLights: set.home?.separate_lights ?? [],
     pages: set.home?.pages ?? {}, tabs: set.home?.tabs, sections: set.home?.sections,
   };
-  return problems.length ? { problems } : { home, problems };
+  return problems.length ? { problems, missing } : { home, problems, missing };
 }
 
 /** The devices of a kind, in the order of the settings. */

@@ -72,11 +72,16 @@ test('names that lead nowhere are mistakes: rooms, openings, the TV of the film 
 test('a room can take its name, icon and sensors from its area in Home Assistant', () => {
   const settings = { version: 2, rooms: { kitchen: { area: 'kitchen', light: 'light.kitchen_all' }, hall: { area: 'gone' } } };
   const areas = { kitchen: { name: 'Eldhús', icon: 'mdi:stove', temperature_entity_id: 'sensor.kitchen', humidity_entity_id: null } };
-  assert.deepEqual(readHome(settings, { areas }).problems, [{ path: 'rooms.hall.name', message: 'is missing, and Home Assistant has no area gone' }]);
-  const { home } = readHome({ ...settings, rooms: { kitchen: settings.rooms.kitchen } }, { areas, timeZone: 'Europe/Paris' });
-  const [kitchen] = home!.rooms;
+  const { home, problems, missing } = readHome(settings, { areas, timeZone: 'Europe/Paris' });
+  const [kitchen, hall] = home!.rooms;
   assert.deepEqual([kitchen?.name, kitchen?.icon, kitchen?.temperature, kitchen?.humidity, kitchen?.scenes], ['Eldhús', 'mdi:stove', 'sensor.kitchen', undefined, 'kitchen_all']);
   assert.equal(home?.timeZone, 'Europe/Paris');
+  // Somebody deleted an area: the home works on, and it is named for whoever saves the settings next.
+  assert.equal(hall?.name, 'Hall');
+  assert.deepEqual([problems, missing], [[], [{ path: 'rooms.hall.name', message: 'is missing, and Home Assistant has no area gone' }]]);
+  assert.deepEqual(readHome(settings).missing, [], 'without a connection nobody knows');
+  const charted = readHome({ ...settings, chart: [{ room: 'kitchen' }, { room: 'hall' }] }, { areas });
+  assert.deepEqual([charted.home?.chart.map(({ entity }) => entity), charted.missing.map(({ path }) => path)], [['sensor.kitchen'], ['rooms.hall.name', 'chart[1].room']]);
 });
 
 test('cards ask the home for devices, buttons and the main player', () => {

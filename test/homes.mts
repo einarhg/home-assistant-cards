@@ -41,7 +41,7 @@ try {
   });
   await page.clock.setFixedTime(new Date('2026-12-20T15:20:00Z'));
   await page.goto('http://cards.test/harness.html');
-  const draw = (tag: string, states: States, set: unknown = settings) => page.evaluate(async ({ tag, states, settings, hass }) => {
+  const draw = (tag: string, states: States, set: unknown = settings, around: Extra = hass) => page.evaluate(async ({ tag, states, settings, hass }) => {
     await window.mount(tag, {}, states, { ...hass, settings });
     const root = document.body.firstElementChild?.shadowRoot;
     if (!root) throw new Error('Nothing drawn for ' + tag);
@@ -52,34 +52,54 @@ try {
       labels: Array.from(root.querySelectorAll('.rchip .n'), (el) => el.textContent?.trim() ?? ''),
       calls: window.calls,
     };
-  }, { tag: tag + '-card', states, settings: set, hass });
+  }, { tag: tag + '-card', states, settings: set, hass: around });
 
   const withoutPlan = structuredClone(settings) as Settings;
   delete withoutPlan.plan;
   for (const device of withoutPlan.devices ?? []) if (device.kind === 'door') delete device.opening;
   for (const card of CARDS) {
-    for (const [what, given, set] of [['', states, settings], [' with nothing in Home Assistant', {}, settings], [' without a floor plan', states, withoutPlan]] as const) {
-      const { text, drawn, calls } = await draw(card, given, set);
+    const cases = [
+      ['', states, settings, hass], [' with nothing in Home Assistant', {}, settings, hass], [' without a floor plan', states, withoutPlan, hass],
+      [' with its areas deleted', states, settings, { ...hass, areas: {} }],
+    ] as const;
+    for (const [what, given, set, around] of cases) {
+      const { text, drawn, calls } = await draw(card, given, set, around);
       assert.ok(drawn, `${card}${what} is empty`);
       assert.doesNotMatch(text, /Card error|undefined|NaN|\[object/, card + what);
       assert.deepEqual([calls, errors], [[], []], card + what);
     }
   }
-  // Somebody saves other settings while a card is open: nothing of the home before may stay on the screen.
+  // Somebody saves other settings while a card is open, or away in another view: nothing of the home before may stay on the
+  // screen.
   const other = readSettings(name === 'example' ? 'studio' : 'example');
   for (const card of CARDS) {
-    const [fresh, changed] = await page.evaluate(async ({ tag, states, settings, other, hass }) => {
+    const [fresh, changed, back] = await page.evaluate(async ({ tag, states, settings, other, hass }) => {
       const html = () => document.body.firstElementChild!.shadowRoot!.innerHTML.replace(/<style>[\s\S]*?<\/style>/g, '').split(/(?=<)/);
       await window.mount(tag, {}, states, { ...hass, settings });
       const fresh = html();
       await window.mount(tag, {}, states, { settings: other });
       window.settings = settings;
       window.testCard().card.hass = window.makeHass(states, hass);
-      await new Promise((resolve) => setTimeout(resolve, 80));
-      return [fresh, html()];
+      const settled = () => new Promise((resolve) => setTimeout(resolve, 80));
+      await settled();
+      const changed = html();
+      await window.mount(tag, {}, states, { settings: other });
+      const { card } = window.testCard();
+      card.remove();
+      window.settings = settings;
+      const second = document.createElement(tag) as typeof card;
+      second.setConfig({});
+      second.hass = window.makeHass(states, hass);
+      await settled();
+      document.body.append(card);
+      card.hass = second.hass;
+      await settled();
+      return [fresh, changed, html()];
     }, { tag: card + '-card', states, settings, other, hass });
-    const at = fresh.findIndex((part, i) => part !== changed[i]);
-    assert.ok(at < 0 && changed.length === fresh.length, `${card} keeps something of another home:\n  fresh:   ${fresh[at]?.slice(0, 160)}\n  changed: ${changed[at]?.slice(0, 160)}`);
+    for (const [when, now] of [['open', changed!], ['away', back!]] as const) {
+      const at = fresh!.findIndex((part, i) => part !== now[i]);
+      assert.ok(at < 0 && now.length === fresh!.length, `${card}, ${when} meanwhile, keeps something of another home:\n  fresh: ${fresh![at]?.slice(0, 160)}\n  now:   ${now[at]?.slice(0, 160)}`);
+    }
   }
   assert.deepEqual(errors, []);
   // Every floor shows its rooms by their names, and every device with a place its badge.

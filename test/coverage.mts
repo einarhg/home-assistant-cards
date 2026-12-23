@@ -2,7 +2,7 @@
 export const minimumScenarios: Readonly<Record<string, number>> = {
   'fancy-cards': 35,
   'floorplan-panel': 39,
-  'home-settings': 5,
+  'home-settings': 6,
   'lights-panel': 11,
   'overview-panel': 9,
   'room-panel': 22,

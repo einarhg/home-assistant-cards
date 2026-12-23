@@ -184,7 +184,9 @@ No check changes a device or turns on an automation.
 `custom:home-settings-card`, on the page `/home-cards`
 
 The home's settings: mistakes with their place, what is no longer in Home Assistant, lights that are missing on the
-plan, and devices that could be added, that only have the basics, or that no card shows. For a home without settings it
+plan, and devices that could be added, that only have the basics, or that no card shows. The cards wait while there is a
+mistake. When somebody deletes an area or an entity in Home Assistant they work on without it, and this page says what to
+add. For a home without settings it
 makes a first version from areas and devices. Administrators can edit the settings here. It checks while you type.
 
 ## Pages and small cards

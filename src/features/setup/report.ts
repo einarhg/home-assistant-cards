@@ -3,13 +3,16 @@
 
 import { stateObj, stateOf } from '../../core/ha.ts';
 import { lightMembers } from '../../devices/light/lights.ts';
-import { lampsOnPlan } from '../../home/home.ts';
+import { lampsOnPlan, readHome } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
+import type { Problem } from '../../home/rules.ts';
 import { usedEntities } from '../../home/used.ts';
 import { inventory, missingSupport } from './inventory.ts';
 import type { FoundDevice, SetupHass } from './inventory.ts';
 
 export interface SetupReport {
+  /** Left to an area in the settings, and the area doesn't have it any more. */
+  missing: Problem[];
   /** Named in the settings, not in Home Assistant. */
   gone: { entity: string; path: string }[];
   unavailable: { entity: string; path: string }[];
@@ -40,6 +43,7 @@ export function report(hass: SetupHass, settings: unknown, home: Home): SetupRep
   const roomOf = (device: FoundDevice) => home.rooms.find(({ area }) => area && area === device.area)?.id;
   const settled = found.filter(inUse);
   return {
+    missing: readHome(settings, { areas: hass.areas }).missing,
     gone: named.filter(({ entity }) => !exists(entity)),
     unavailable: named.filter(({ entity }) => stateOf(hass, entity) === 'unavailable' && exists(entity)),
     notOnPlan: home.floors.length ? groups.filter((id) => !lamps.includes(id) && exists(id)) : [],
@@ -66,6 +70,7 @@ export const settingsFor = ({ kind, entity, module, roles, type }: FoundDevice, 
 /** The report as short paragraphs, each a heading and its lines. Empty ones are left out. */
 export function reportLines(r: SetupReport): { title: string; lines: string[] }[] {
   return [
+    { title: 'Add to the settings', lines: r.missing.map(({ path, message }) => `${path} ${message}`) },
     { title: 'Not in Home Assistant', lines: r.gone.map(({ entity, path }) => `${entity} (${path})`) },
     { title: 'Unavailable right now', lines: r.unavailable.map(({ entity }) => entity) },
     { title: 'Lights that are not on the plan', lines: r.notOnPlan },
