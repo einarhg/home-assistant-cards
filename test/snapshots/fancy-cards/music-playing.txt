@@ -91,4 +91,3 @@
 .pl-v::-webkit-slider-thumb{-webkit-appearance:none;width:calc(var(--u)*3.4);height:calc(var(--u)*3.4);border-radius:50%;background:#fff;box-shadow:0 0 calc(var(--u)*1) rgba(0,0,0,.4);border:0}
 .pl-v::-moz-range-thumb{width:calc(var(--u)*3.4);height:calc(var(--u)*3.4);border-radius:50%;background:#fff;border:0}
 .pl-v:disabled{opacity:.35}
-.pl-x{min-width:0}

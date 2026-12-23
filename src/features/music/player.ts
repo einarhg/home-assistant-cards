@@ -28,9 +28,7 @@ export const musicCss = {
  * opts: name    the name after the status (default: the speaker's room, else its HA name)
  *       page    the whole-page layout (add playerPageCss), as on the room panel: big art beside the rest, no card frame,
  *               sized by the page's --page-u for a small wall panel (375 px high), so buttons and text are big
- *       volume  false: no mute button and volume slider
  *       power   a power button after the volume
- *       extra   HTML added at the end (e.g. a row of speakers)
  *       strip   one row instead: art, title and play/pause (add playerStripCss). Its value is the attributes
  *               that make the art and title open the whole player
  * Buttons carry data-pl="<action>" (see bindPlayer).
@@ -38,14 +36,12 @@ export const musicCss = {
 interface PlayerOptions {
   name?: string;
   page?: boolean;
-  volume?: boolean;
   power?: boolean;
-  extra?: string;
   strip?: string;
 }
 
 /** The button for a player with nothing on: it opens the library. */
-export const CHOOSE_MUSIC = `<button class="pl-pick" data-pl="lib">${haIcon('mdi:music-box-multiple')}Choose music</button>`;
+const CHOOSE_MUSIC = `<button class="pl-pick" data-pl="lib">${haIcon('mdi:music-box-multiple')}Choose music</button>`;
 
 /** `volume` in percent, null while the player says none. */
 export const volumeSlider = (volume: number | null) => [
@@ -94,11 +90,8 @@ export function playerHtml(hass: PlayerHass | undefined, home: Home, id?: string
     p.stoppable ? button('stop', 'stop', 'Stop playback') : '',
     button('lib', 'library', 'Music library'),
     '</div>',
-    opts.volume === false ? '' : [
-      `<div class="pl-vol">${button('mute', p.muted ? 'muted' : 'sound', 'Mute')}${volumeSlider(p.volume)}`,
-      `${opts.power ? button('power', 'power', 'Power') : ''}</div>`,
-    ].join(''),
-    opts.extra ? `<div class="pl-x">${opts.extra}</div>` : '',
+    `<div class="pl-vol">${button('mute', p.muted ? 'muted' : 'sound', 'Mute')}${volumeSlider(p.volume)}`,
+    `${opts.power ? button('power', 'power', 'Power') : ''}</div>`,
     '</div></div>',
   ].join('');
 }
@@ -159,14 +152,13 @@ export const playerCss = `
     background:#fff;box-shadow:0 0 ${u(1)} rgba(0,0,0,.4);border:0}
   .pl-v::-moz-range-thumb{width:${u(3.4)};height:${u(3.4)};border-radius:50%;background:#fff;border:0}
   .pl-v:disabled{opacity:.35}
-  .pl-x{min-width:0}
 `;
 
 /** The whole-page layout (playerHtml's `page`, plexHtml's `page`). Goes after playerCss. */
 export const playerPageCss = `
   .pl.page{max-width:none;container-type:normal}
   .pl.page .pl-in{--u:var(--page-u,1vmin);display:grid;grid-template-columns:auto minmax(0,1fr);
-    grid-template-areas:"art tt" "art prog" "art ctl" "art vol" "art x";
+    grid-template-areas:"art tt" "art prog" "art ctl" "art vol";
     align-items:center;align-content:center;column-gap:${u(6)};row-gap:0;padding:0;border:0;border-radius:0;
     background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
   .pl.page .pl-top{display:contents}
@@ -192,9 +184,8 @@ export const playerPageCss = `
   .pl.page .pl-v{height:${u(1.8)}}
   .pl.page .pl-v::-webkit-slider-thumb{width:${u(6.6)};height:${u(6.6)}}
   .pl.page .pl-v::-moz-range-thumb{width:${u(6.6)};height:${u(6.6)}}
-  .pl.page .pl-x{grid-area:x}
   @media (orientation:portrait){
-    .pl.page .pl-in{grid-template-columns:minmax(0,1fr);grid-template-areas:"art" "tt" "prog" "ctl" "vol" "x";justify-items:stretch}
+    .pl.page .pl-in{grid-template-columns:minmax(0,1fr);grid-template-areas:"art" "tt" "prog" "ctl" "vol";justify-items:stretch}
     .pl.page .pl-art{justify-self:center;width:min(${u(80)},calc(100cqh - ${u(100)}));margin-bottom:${u(3)}}
   }
 `;

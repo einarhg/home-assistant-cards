@@ -7,7 +7,7 @@ import { SKY } from '../../ui/styles.ts';
 import { cssUrl, esc } from '../../core/text.ts';
 import { ICONS } from './icons.ts';
 import type { ICON_PATHS } from './icons.ts';
-import { CHOOSE_MUSIC, volumeSlider } from './player.ts';
+import { volumeSlider } from './player.ts';
 import { readPlayer } from '../../devices/player/player.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 
@@ -34,8 +34,8 @@ export class Deck {
     this.element.querySelector(`.dk-${part}`)!.innerHTML = html;
   }
 
-  /** Shows media player `id`; `more` is HTML below the volume (its speakers), `library` whether one is open beside it. */
-  draw(hass: PlayerHass | undefined, id: string | undefined, { more = '', library = false } = {}) {
+  /** Shows media player `id`; `more` is HTML below the volume (its speakers). */
+  draw(hass: PlayerHass | undefined, id: string | undefined, more: string) {
     const p = readPlayer(hass, id);
     const { element } = this;
     element.dataset.ent = id ?? '';
@@ -45,7 +45,7 @@ export class Deck {
     const url = p.art && cssUrl(p.art);
     if (art.style.getPropertyValue('--art') !== url) art.style.setProperty('--art', url); // '' takes it off
     this.put('title', `<div class="pl-t">${esc(p.title)}</div><div class="pl-s">${esc(p.subtitle) || '&nbsp;'}</div>`);
-    this.put('prog', p.idle && !library ? CHOOSE_MUSIC : PROGRESS);
+    this.put('prog', PROGRESS);
     this.put('ctl', [
       button('shuf', 'shuffle', 'Shuffle', p.shuffle),
       button('prev', 'prev', 'Previous'),

@@ -230,7 +230,6 @@ svg.map{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .pl-v::-webkit-slider-thumb{-webkit-appearance:none;width:calc(var(--u)*3.4);height:calc(var(--u)*3.4);border-radius:50%;background:#fff;box-shadow:0 0 calc(var(--u)*1) rgba(0,0,0,.4);border:0}
 .pl-v::-moz-range-thumb{width:calc(var(--u)*3.4);height:calc(var(--u)*3.4);border-radius:50%;background:#fff;border:0}
 .pl-v:disabled{opacity:.35}
-.pl-x{min-width:0}
 #rc-mu{padding:0;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
 .fx:active,.bd:active,.spk:active,.rchip:active,.chip[data-more]:active{scale:.92}
 .side{display:none}

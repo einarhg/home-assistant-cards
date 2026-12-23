@@ -144,7 +144,8 @@ export class MediaPart {
     const id = music.player();
     const { state, status, idle } = readPlayer(hass, id);
     card.setText('deck-is', isMissing(state) ? 'Offline' : idle && state !== 'off' ? '' : status);
-    this.deck.draw(hass, id, { more: music.speakersHtml(), library: true });
+    this.deck.draw(hass, id, music.speakersHtml());
+    card.side.tick();
   }
 
   // --- The library over the plan -------------------------------------------------------------------------------------

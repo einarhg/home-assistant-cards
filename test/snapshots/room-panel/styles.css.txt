@@ -134,9 +134,8 @@ button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none
 .pl-v::-webkit-slider-thumb{-webkit-appearance:none;width:calc(var(--u)*3.4);height:calc(var(--u)*3.4);border-radius:50%;background:#fff;box-shadow:0 0 calc(var(--u)*1) rgba(0,0,0,.4);border:0}
 .pl-v::-moz-range-thumb{width:calc(var(--u)*3.4);height:calc(var(--u)*3.4);border-radius:50%;background:#fff;border:0}
 .pl-v:disabled{opacity:.35}
-.pl-x{min-width:0}
 .pl.page{max-width:none;container-type:normal}
-.pl.page .pl-in{--u:var(--page-u,1vmin);display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"art tt" "art prog" "art ctl" "art vol" "art x";align-items:center;align-content:center;column-gap:calc(var(--u)*6);row-gap:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.pl.page .pl-in{--u:var(--page-u,1vmin);display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"art tt" "art prog" "art ctl" "art vol";align-items:center;align-content:center;column-gap:calc(var(--u)*6);row-gap:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .pl.page .pl-top{display:contents}
 .pl.page .pl-art{grid-area:art;width:min(calc(var(--u)*72),42vw);height:auto;aspect-ratio:1;border-radius:calc(var(--u)*3.4);box-shadow:0 calc(var(--u)*3) calc(var(--u)*8) rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08)}
 .pl.page .pl-art ha-icon{--mdc-icon-size:calc(var(--u)*18)}
@@ -159,8 +158,7 @@ button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none
 .pl.page .pl-v{height:calc(var(--u)*1.8)}
 .pl.page .pl-v::-webkit-slider-thumb{width:calc(var(--u)*6.6);height:calc(var(--u)*6.6)}
 .pl.page .pl-v::-moz-range-thumb{width:calc(var(--u)*6.6);height:calc(var(--u)*6.6)}
-.pl.page .pl-x{grid-area:x}
-@media (orientation:portrait){.pl.page .pl-in{grid-template-columns:minmax(0,1fr);grid-template-areas:"art" "tt" "prog" "ctl" "vol" "x";justify-items:stretch}
+@media (orientation:portrait){.pl.page .pl-in{grid-template-columns:minmax(0,1fr);grid-template-areas:"art" "tt" "prog" "ctl" "vol";justify-items:stretch}
 .pl.page .pl-art{justify-self:center;width:min(calc(var(--u)*80),calc(100cqh - calc(var(--u)*100)));margin-bottom:calc(var(--u)*3)}
 }
 .pl.strip{--u:var(--strip-u,8px);container-type:normal;max-width:none;display:flex;align-items:center;gap:calc(var(--u)*1.4)}

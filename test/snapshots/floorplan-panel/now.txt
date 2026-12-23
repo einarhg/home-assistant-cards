@@ -545,13 +545,13 @@
 [30] data-e=media_player.demo_lounge_audio data-act=spk ""
   tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html 2c5a0198
 [31] data-pl=lib ""
-  tap 1: html 5e1d111f
+  tap 1: html 2df08fda
 [32] data-pl=lib "Last played · LoungePlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: html 5e1d111f
+  tap 1: html 2df08fda
 [33] data-pl=pp ""
   tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html 2c5a0198
 [34] data-pl=lib "All music"
-  tap 1: html 5e1d111f
+  tap 1: html 2df08fda
 [35] data-more=weather.demo_forecast_home "6°Partly cloudyWind 6 m/s N · 83% humidity"
   tap 1: more-info weather.demo_forecast_home; html 2c5a0198
 [36] data-robot=robot data-vac=all "Vacuum everywhereCharged · 100%"
@@ -567,4 +567,4 @@
 [41] hold data-kind=appliance data-wash=washer ""
   tap 1: held; toast "Nothing waiting inside"; html 60bbc08b
 [42] hold data-e=media_player.demo_lounge_audio data-act=spk ""
-  tap 1: held; html 5e1d111f
+  tap 1: held; html 2df08fda

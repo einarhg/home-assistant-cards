@@ -229,7 +229,7 @@ settings here. It checks while you type, and doesn't replace what somebody else 
 
 ## Pages and small cards
 
-The Home Map uses the first two as tabs and pop-ups. All of them also work on any dashboard.
+These work on any dashboard.
 
 | Card | Shows | Options |
 |---|---|---|
