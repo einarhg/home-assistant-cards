@@ -46,7 +46,7 @@ export const house = () => ({
   'weather.demo_forecast_home': s('partlycloudy', { temperature: -1.6, humidity: 81, wind_speed: 6.19, wind_speed_unit: 'm/s', friendly_name: 'Home' }),
   'sensor.demo_balcony_air_temperature': s('6.33', { unit_of_measurement: '°C', device_class: 'temperature' }),
   'sensor.demo_balcony_air_humidity': s('42.42', { unit_of_measurement: '%', device_class: 'humidity' }),
-  'lock.demo_front': s('unlocked', { friendly_name: 'Aqara Smart Lock U200' }),
+  'lock.demo_front': s('unlocked', { friendly_name: 'Front door lock' }),
   'binary_sensor.demo_door_sensor_contact': s('off', { device_class: 'door' }),
   'binary_sensor.demo_smoke_detector_smoke': s('off', { device_class: 'smoke' }),
   'cover.demo_curtain': s('open', { current_position: 100, device_class: 'curtain' }),

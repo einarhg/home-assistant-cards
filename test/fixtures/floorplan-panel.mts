@@ -67,7 +67,7 @@ const base = {
   }),
   'sensor.demo_balcony_air_temperature': s('5.84', { unit_of_measurement: '°C', device_class: 'temperature' }),
   'sensor.demo_balcony_air_humidity': s('43.07', { unit_of_measurement: '%', device_class: 'humidity' }),
-  'lock.demo_front': s('unlocked', { friendly_name: 'Aqara Smart Lock U200' }),
+  'lock.demo_front': s('unlocked', { friendly_name: 'Front door lock' }),
   'binary_sensor.demo_door_sensor_contact': s('off', { device_class: 'door' }, { last_changed: '2026-12-16T21:30:19+00:00' }),
   'binary_sensor.demo_smoke_detector_smoke': s('off', { device_class: 'smoke' }),
   [`vacuum.${V}robot_cleaner`]: s('docked', { 'vacuum.sweep_mop_type': 4, battery_level: 100, friendly_name: 'Xiaomi Robot Vacuum 5 Pro Robot Cleaner' }),
