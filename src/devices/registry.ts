@@ -25,7 +25,10 @@ function wrongWith(name: string, answer: unknown, like: unknown) {
   if (formOf(answer) !== formOf(like)) return `${name}() gives ${formOf(answer)}, expected ${formOf(like)}`;
   if (name !== 'read' || !isRecord(answer) || !isRecord(like)) return undefined;
   const field = Object.keys(like).find((key) => like[key] !== undefined && answer[key] === undefined);
-  return field && `read() leaves out "${field}"`;
+  if (field) return `read() leaves out "${field}"`;
+  // The cards go through a list, so nothing else can stand in for one.
+  const list = Object.keys(like).find((key) => Array.isArray(like[key]) && !Array.isArray(answer[key]));
+  return list && `read() gives ${formOf(answer[list])} as "${list}", expected a list`;
 }
 
 /** The home's private module, on top of its base. When it fails, the base answers, and from then on it is no longer used. */

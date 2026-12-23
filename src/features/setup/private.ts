@@ -1,6 +1,7 @@
 // The home's private device modules: which devices use them, and whether they work with what Home Assistant says now.
 
 import { applianceModules, moduleOf as applianceModule } from '../../devices/appliance/index.ts';
+import { buttonsOf, otherModules, readOther } from '../../devices/other/index.ts';
 import { libraryOf, playerModules } from '../../devices/player/index.ts';
 import { moduleOf as vacuumModule, vacuumModules } from '../../devices/vacuum/index.ts';
 import type { Device, Home } from '../../home/home.ts';
@@ -20,7 +21,7 @@ export interface PrivateReport {
   replaces: boolean;
 }
 
-const PROJECT = new Set([...vacuumModules, ...applianceModules, ...playerModules].map(({ id }) => id));
+const PROJECT = new Set([...vacuumModules, ...applianceModules, ...playerModules, ...otherModules].map(({ id }) => id));
 const moduleIn = (device: Device) => ('module' in device ? device.module : undefined);
 
 /** Asks a device's module everything there is to read. One that fails is put aside. */
@@ -40,6 +41,9 @@ function ask(hass: SetupHass, home: Home, device: Device) {
     module.choices(hass, device);
     module.facts(hass, device);
     module.call(hass, device, { do: 'start' });
+  } else if (device.kind === 'other') {
+    readOther(hass, device);
+    buttonsOf(hass, device);
   } else if (device.kind === 'player') libraryOf(device);
 }
 

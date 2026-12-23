@@ -5,6 +5,7 @@ import type { HassStates } from '../../core/ha.ts';
 import { isWaiting, wordsOf } from '../../devices/appliance/index.ts';
 import { climateProblem } from '../../devices/climate/problems.ts';
 import { detectorsOf } from '../../devices/detector.ts';
+import { troubleOf } from '../../devices/other/index.ts';
 import { mapChange, readVacuum } from '../../devices/vacuum/index.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { Home, Room } from '../../home/home.ts';
@@ -53,6 +54,10 @@ export function warnings(hass: HassStates | undefined, home: Home, now = Date.no
     ...home.rooms.map((room) => climateWarning(hass, room, now)),
     ...vacuums.filter((vacuum) => readVacuum(hass, vacuum).error)
       .map((vacuum): Warning => ({ level: 2, text: `${robotName(vacuum)} needs help`, entity: vacuum.entity })),
+    ...devicesOf(home, 'other').map((device): Warning | undefined => {
+      const trouble = troubleOf(hass, device);
+      return trouble && { level: trouble.level, text: trouble.text, entity: device.entity };
+    }),
     // It cleans, but maybe another room than the one that was tapped.
     ...vacuums.filter((vacuum) => mapChange(hass, vacuum))
       .map((vacuum): Warning => ({ level: 1, text: `${robotName(vacuum)}’s map has changed`, settings: true })),

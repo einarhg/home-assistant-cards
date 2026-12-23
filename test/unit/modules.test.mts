@@ -7,6 +7,8 @@ import { folderOf, hasHome, readSettings, writeSettings } from '../../config/loa
 import type { Settings } from '../../config/load.mts';
 import { moduleOf as applianceModule } from '../../src/devices/appliance/index.ts';
 import type { Appliance } from '../../src/devices/appliance/index.ts';
+import { buttonsOf, callOf, moduleOf as otherModule, readOther } from '../../src/devices/other/index.ts';
+import type { Other } from '../../src/devices/other/index.ts';
 import { libraryOf } from '../../src/devices/player/index.ts';
 import { HELPERS } from '../../src/devices/registry.ts';
 import { moduleOf, readVacuum, vacuumModules } from '../../src/devices/vacuum/index.ts';
@@ -83,6 +85,26 @@ test('a player has no basics to fall back to: without its module there is no lib
   assert.deepEqual(hass.asked, [1]);
 });
 
+test('a device of no kind says and offers what its module makes of it, and no button ever unlocks', async (t) => {
+  const said = await use(t, {
+    gate: `export default ({ base }) => ({
+      read: (hass, gate) => ({ ...base.read(hass, gate), says: 'Someone waits', tone: 'attention', icon: 'mdi:gate' }),
+      buttons: () => [{ id: 'let-in', name: 'Let in' }, { id: 'lock', name: 'Lock' }, { id: 'nothing', name: 'Nothing' }],
+      call: (hass, gate, id) => ({ 'let-in': ['lock', 'unlock', {}], lock: ['lock', 'lock', {}] })[id],
+    });`,
+    words: 'export default ({ base }) => ({ read: (hass, one) => ({ ...base.read(hass, one), facts: "warm" }) });',
+  });
+  const gate: Other = { id: 'gate', kind: 'other', name: 'Gate', entity: 'sensor.gate', module: 'gate' };
+  const hass = { states: { 'sensor.gate': { state: 'idle' } } };
+  assert.deepEqual(readOther(hass, gate), { offline: false, says: 'Someone waits', tone: 'attention', icon: 'mdi:gate', facts: [] });
+  assert.equal(readOther(hass, { ...gate, icon: 'mdi:cat' }).icon, 'mdi:cat', 'the settings win');
+  assert.deepEqual(buttonsOf(hass, gate).map(({ id }) => id), ['lock']);
+  assert.equal(callOf(hass, gate, 'let-in'), undefined);
+  assert.deepEqual(said(), []);
+  assert.deepEqual(readOther(hass, { ...gate, module: 'words' }).facts, []);
+  assert.match(said().join(), /"words" isn't used: read\(\) gives string as "facts", expected a list/);
+});
+
 test('homes rely on the helpers a module is given: add to this list, never take from it', () => {
   assert.deepEqual(Object.keys(HELPERS).sort(), ['attrOf', 'cap', 'clamp', 'humanize', 'isMissing', 'numberOf', 'stateObj', 'stateOf']);
 });
@@ -92,7 +114,7 @@ for (const name of ['townhouse', 'local'].filter(hasHome)) {
     const settings = readSettings(name) as Settings;
     const { home } = readHome(settings, name === 'townhouse' ? { areas: townhouse.areas as never } : undefined);
     const said = await use(t, settings.modules ?? {});
-    for (const { kind, module, entity, ...more } of home?.devices as (Vacuum | Appliance)[]) {
+    for (const { kind, module, entity, ...more } of home?.devices as (Vacuum | Appliance | Other)[]) {
       if (!module || !settings.modules?.[module]) continue;
       const alone = { id: 'any', kind, name: 'Any', entity, module, ...('type' in more && { type: more.type }) };
       if (kind === 'vacuum') {
@@ -106,6 +128,13 @@ for (const name of ['townhouse', 'local'].filter(hasHome)) {
         assert.equal(own.read(undefined, alone as Appliance).offline, true, module);
         assert.equal(own.call(undefined, alone as Appliance, { do: 'start' }), undefined, module);
         assert.ok(Array.isArray(own.choices(undefined, alone as Appliance)), module);
+      } else if (kind === 'other') {
+        const own = otherModule(alone as Other);
+        assert.equal(own.read(undefined, alone as Other).offline, true, module);
+        for (const { id, name: says } of own.buttons(undefined, alone as Other)) {
+          assert.ok(id && says, module);
+          assert.equal(own.call(undefined, alone as Other, id), undefined, module);
+        }
       }
     }
     assert.deepEqual(said(), []);
@@ -120,7 +149,7 @@ const said = (settings: Settings) => {
 test('the report says who uses a module, why one isn’t used, and which is nowhere', async (t) => {
   const settings = readSettings('townhouse') as Settings;
   await use(t, settings.modules!);
-  assert.deepEqual(said(settings), ['Private modules: old-dryer: used by Dryer']);
+  assert.deepEqual(said(settings), ['Private modules: cat-feeder: used by Cat feeder | old-dryer: used by Dryer']);
   const [down, up] = settings.devices!.filter((d) => d.kind === 'vacuum');
   down!.module = 'gone';
   up!.module = 'xiaomi-miot';
@@ -129,7 +158,7 @@ test('the report says who uses a module, why one isn’t used, and which is nowh
   assert.deepEqual(said(settings), [
     'Private modules that don’t work. Their devices work as without them: old-dryer: facts() gives string, expected a list',
     'Private modules: xiaomi-miot: used by Sweeps. The cards have this module too. Delete yours when theirs does all you need | spare: no device asks for it',
-    'Ask for a module that is nowhere: Dusty: "gone"',
+    'Ask for a module that is nowhere: Dusty: "gone" | Cat feeder: "cat-feeder"',
   ]);
 });
 

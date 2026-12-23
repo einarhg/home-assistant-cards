@@ -190,6 +190,14 @@ Every device has a `kind`, an `entity`, and these:
 |---|---|---|
 | `entity` * | `person.…` |  |
 
+### Kind `other`
+
+| Field | Value | |
+|---|---|---|
+| `module` | ID | The device module that knows this brand or integration. Without it the basics work |
+| `entity` * | any entity | Any device that is none of these kinds, such as a mower, a charger or a camera: the entity that says what it is doing. A tap opens its details. New in 1.1.0: older cards take this kind for a mistake |
+| `entities` | by name: any entity | More of the device, by names you choose. `"battery"` shows as "Battery 62%", and a button, script or scene becomes a button with that name |
+
 ## `actions[]`
 
 | Field | Value | |

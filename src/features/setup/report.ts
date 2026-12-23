@@ -3,7 +3,7 @@
 
 import { areaOf, attrOf, stateObj, stateOf } from '../../core/ha.ts';
 import { lightMembers } from '../../devices/light/lights.ts';
-import { lampsOnPlan, readHome } from '../../home/home.ts';
+import { devicesOf, lampsOnPlan, readHome } from '../../home/home.ts';
 import type { Device, Home } from '../../home/home.ts';
 import type { Problem } from '../../home/rules.ts';
 import { usedEntities } from '../../home/used.ts';
@@ -63,9 +63,14 @@ export function report(hass: SetupHass, settings: unknown, home: Home): SetupRep
   const lamps = lightMembers(hass, lampsOnPlan(home).flatMap(({ lights }) => lights));
   const exists = (id: string) => !!stateObj(hass, id);
 
+  // Any of its entities may stand for a device of no kind. A lamp with a fan in it is in use only as a lamp.
+  const shown = ({ entities }: FoundDevice) => devicesOf(home, 'other').some(({ entity }) => entities.some(({ id }) => id === entity));
   // Of a device that is several things, each counts for itself.
   const several = new Set(found.filter(({ id }, i) => found.findIndex((other) => other.id === id) !== i).map(({ id }) => id));
-  const inUse = (device: FoundDevice) => (several.has(device.id) && device.entity ? used.has(device.entity) : device.entities.some(({ id }) => used.has(id)));
+  const inUse = (device: FoundDevice) => {
+    if (device.kind === 'other') return used.has(device.entity!) || shown(device);
+    return several.has(device.id) && device.entity ? used.has(device.entity) : device.entities.some(({ id }) => used.has(id));
+  };
   const moduleNow = (device: FoundDevice) => home.devices.find((d) => d.entity === device.entity);
   const { own, nowhere } = privateModules(hass, settings, home);
   // What the home made for a device knows better than any of the project's.

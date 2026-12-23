@@ -1,0 +1,42 @@
+// What every module offers for a device that is of no kind of its own: a mower, a charger, a camera, a cat feeder. It stays
+// this small on purpose. A device that needs a screen or a drawing of its own is a new kind (docs/devices.md).
+
+import type { HassStates } from '../../core/ha.ts';
+import type { Device } from '../../home/home.ts';
+import type { Call, Described } from '../facts.ts';
+import type { MakeModule } from '../registry.ts';
+
+export type Other = Device<'other'>;
+export type Hass = HassStates | undefined;
+
+/** `active`: it is at work. `attention`: it waits for somebody. `problem`: something is wrong. The last two are warnings too. */
+export type Tone = '' | 'active' | 'good' | 'attention' | 'problem';
+
+export interface OtherState {
+  offline: boolean;
+  /** What it is doing, in a word or two. */
+  says: string;
+  tone: Tone;
+  /** Used unless the settings name one. */
+  icon: string;
+  /** Short facts beside that, such as "Battery 62%". */
+  facts: string[];
+}
+
+export interface OtherButton {
+  id: string;
+  name: string;
+  /** Needs a second tap. */
+  confirm?: boolean | undefined;
+}
+
+export interface OtherModule extends Described {
+  kind: 'other';
+  read(hass: Hass, device: Other): OtherState;
+  /** What can be pressed now, the most useful first. */
+  buttons(hass: Hass, device: Other): OtherButton[];
+  /** The call for one of its buttons, or nothing when this device can't. Then the button doesn't show. */
+  call(hass: Hass, device: Other, button: string): Call | undefined;
+}
+/** The code of a private module (docs/devices.md) exports this. */
+export type PrivateOtherModule = MakeModule<OtherModule>;

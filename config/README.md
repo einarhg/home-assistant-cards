@@ -40,7 +40,7 @@ Both say what differs, and keep the settings they replace in `config/local/backu
 | Folder | Home |
 |---|---|
 | [example](example/) | A flat with a device of every kind, each with its module. Most tests use it |
-| [townhouse](townhouse/) | Two floors, areas from Home Assistant, two of most things, one [private module](../docs/devices.md#writing-a-private-module). In the tests it has °F and a 12-hour clock |
+| [townhouse](townhouse/) | Two floors, areas from Home Assistant, two of most things, [devices without a kind](../docs/devices.md#any-other-device), [private modules](../docs/devices.md#writing-a-private-module). In the tests it has °F and a 12-hour clock |
 | [studio](studio/) | One room and no devices: proof that everything else is optional |
 | `local` | Your own home. Git ignores it |
 

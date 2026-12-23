@@ -4,12 +4,13 @@ import { openMoreInfo } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
 import { roomLights } from '../../devices/light/lamps.ts';
 import { SceneList } from '../../devices/light/scenes.ts';
+import { buttonsOf, callOf } from '../../devices/other/index.ts';
 import { lockDoor } from '../../features/actions/actions.ts';
 import { LightControls } from '../../features/lights/controls.ts';
 import { lampsIn } from '../../features/lights/model.ts';
 import { roomLightsHtml } from '../../features/lights/room.ts';
 import type { OpenRoom } from '../../features/lights/room.ts';
-import { sheetBodyHtml, sheetHeadHtml } from './sheet.ts';
+import { pressKey, sheetBodyHtml, sheetHeadHtml } from './sheet.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { MapRoom } from '../../home/home.ts';
 import type { Point } from '../../home/plan.ts';
@@ -63,6 +64,7 @@ export class SheetPart {
     const html = roomLightsHtml(hass, this.open, this.scenes.of(hass, room), FIRST_SCENES) + sheetBodyHtml(card.model, room, {
       target: room.climate ? card.targets.get(room.climate) : null,
       at: (vacuum) => card.roomOf(vacuum)?.id,
+      armed: card.confirm.armed,
     });
     const scroll = changed ? 0 : body.scrollTop;
     const expanded = changed ? [] : [...body.querySelectorAll('details')].map(({ open }) => open);
@@ -110,6 +112,18 @@ export class SheetPart {
     return true;
   }
 
+  /** A button of a device that is of no kind. */
+  private press(id: string | undefined, pressed: string | undefined) {
+    const { card } = this;
+    const device = devicesOf(card.home, 'other').find((other) => other.id === id);
+    const button = device && buttonsOf(card.hass, device).find((one) => one.id === pressed);
+    const call = button && callOf(card.hass, device, button.id);
+    if (!call) return;
+    const sure = !button.confirm || card.confirm.tap(pressKey(device.id, button.id));
+    card.redraw();
+    if (sure) void card.report(card.call(...call), `${device.name} · ${button.name}`);
+  }
+
   /** A data-act button in the sheet. */
   action(el: HTMLElement | SVGElement) {
     const { card } = this;
@@ -131,6 +145,7 @@ export class SheetPart {
         if (room?.climate) void card.call('climate', 'set_hvac_mode', { entity_id: room.climate, hvac_mode: el.dataset.m });
         return;
       case 'lock': return lockDoor(card, entity);
+      case 'press': return this.press(zone, el.dataset.button);
       case 'svc': {
         const [domain, service] = command.split('.');
         const entities = entity.split(',');

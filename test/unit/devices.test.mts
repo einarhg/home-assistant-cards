@@ -6,6 +6,8 @@ import { applianceModules, noteOf, readAppliance, statusWord, timeLeft } from '.
 import { general as anyAppliance } from '../../src/devices/appliance/general.ts';
 import { programName } from '../../src/devices/appliance/home-connect.ts';
 import type { Appliance } from '../../src/devices/appliance/index.ts';
+import { buttonsOf, callOf, otherModules, readOther } from '../../src/devices/other/index.ts';
+import type { Other } from '../../src/devices/other/index.ts';
 import { climateProblem } from '../../src/devices/climate/problems.ts';
 import { bestFit, findRoles } from '../../src/devices/facts.ts';
 import type { DeviceFacts } from '../../src/devices/facts.ts';
@@ -14,6 +16,7 @@ import type { Vacuum, VacuumCommand } from '../../src/devices/vacuum/index.ts';
 import { general as anyVacuum } from '../../src/devices/vacuum/general.ts';
 import { readPlace, xiaomiMiot } from '../../src/devices/vacuum/xiaomi-miot.ts';
 import { robotMaps } from '../../src/features/setup/robot-maps.ts';
+import { homeFacts } from '../../src/features/warnings/facts.ts';
 import { warnings } from '../../src/features/warnings/warnings.ts';
 import { device, exampleHome } from '../example.mts';
 
@@ -116,6 +119,27 @@ test('a robot’s map that no longer fits the settings is noticed, and rooms it 
   assert.deepEqual(says(now(all, made), unmarked), { changed: [], spare: [], unmarked: [`Robot vacuum: "map_id": "${made}"`] });
 });
 
+test('any device at all says what it is doing, with its other entities as facts and buttons', () => {
+  const mower: Other = { id: 'mower', kind: 'other', name: 'Mower', entity: 'lawn_mower.any', entities: {
+    battery: 'sensor.battery', drawn_power: 'sensor.power', mode: 'select.mode', ready_at: 'sensor.ready', gone: 'sensor.gone', edges: 'button.edges', home: 'script.home',
+  } };
+  const hass = (state: string) => ({ states: {
+    'lawn_mower.any': { state }, 'sensor.battery': { state: '81.44', attributes: { unit_of_measurement: '%' } }, 'sensor.power': { state: '7.36', attributes: { unit_of_measurement: 'kW' } },
+    'select.mode': { state: 'very_short' }, 'sensor.ready': { state: '2026-12-20T10:00:00Z', attributes: { device_class: 'timestamp' } }, 'button.edges': { state: 'unknown' }, 'script.home': { state: 'unavailable' },
+  } });
+  assert.deepEqual(readOther(hass('mowing'), mower), { offline: false, says: 'Mowing', tone: 'active', icon: 'mdi:robot-mower', facts: ['Battery 81.4%', 'Drawn power 7.4 kW', 'Mode very short'] });
+  assert.deepEqual(['docked', 'error', 'unavailable'].map((state) => readOther(hass(state), mower)).map(({ says, tone, offline }) => [says, tone, offline]),
+    [['Docked', '', false], ['Error', 'problem', false], ['Offline', '', true]]);
+  assert.deepEqual(buttonsOf(hass('docked'), mower), [{ id: 'edges', name: 'Edges', confirm: true }], 'the script is away');
+  assert.deepEqual(callOf(hass('docked'), mower, 'edges'), ['button', 'press', { entity_id: 'button.edges' }]);
+
+  // Only trouble is news for the whole home.
+  const yard = { ...home, devices: [mower], rooms: [], outside: undefined };
+  const news = (state: string) => [warnings(hass(state), yard).map(({ level, text }) => [level, text]), homeFacts(hass(state), yard).slice(1).map(({ text }) => text)];
+  assert.deepEqual(news('error'), [[[2, 'Mower · Error']], ['Mower · Error']]);
+  for (const state of ['mowing', 'unavailable']) assert.deepEqual(news(state), [[], []], state);
+});
+
 test('every module answers for a device that has nothing but its main entity', () => {
   for (const module of vacuumModules) {
     const alone = { ...plain, module: module.id };
@@ -131,6 +155,11 @@ test('every module answers for a device that has nothing but its main entity', (
     assert.equal(module.read(undefined, alone).offline, true, module.id);
     assert.equal(module.call(undefined, alone, { do: 'start' }), undefined);
     assert.ok(Array.isArray(module.choices(undefined, alone)));
+  }
+  for (const module of otherModules) {
+    const alone: Other = { id: 'any', kind: 'other', name: 'Any', entity: 'sensor.any', module: module.id };
+    assert.equal(module.read(undefined, alone).offline, true, module.id);
+    assert.deepEqual(module.buttons(undefined, alone), []);
   }
 });
 

@@ -8,6 +8,7 @@ import type { Appliance } from '../../devices/appliance/index.ts';
 import { lampsOn } from '../../devices/light/lamps.ts';
 import { detectorsOf } from '../../devices/detector.ts';
 import { readLock } from '../../devices/lock.ts';
+import { troubleOf } from '../../devices/other/index.ts';
 import { personName, whereabouts } from '../../devices/person.ts';
 import { devicesOf, lampsOf } from '../../home/home.ts';
 import type { Device, Home } from '../../home/home.ts';
@@ -56,6 +57,11 @@ export function homeFacts(hass: Hass, home: Home): Fact[] {
     ...devicesOf(home, 'door').filter(({ entity, inside }) => !inside && stateOf(hass, entity) === 'on')
       .map(({ entity, name }): Fact => ({ icon: 'mdi:door-open', text: `${name} open`, tone: 'warn', tap: { do: 'info', entity } })),
     ...applianceFacts(hass, home),
+    // Of the rest only what needs somebody.
+    ...devicesOf(home, 'other').flatMap((device): Fact[] => {
+      const trouble = troubleOf(hass, device);
+      return trouble ? [{ icon: trouble.icon, text: trouble.text, tone: 'warn', tap: { do: 'info', entity: device.entity } }] : [];
+    }),
     ...people.flatMap((person): Fact[] => {
       const where = whereabouts(hass, person.entity);
       const text = people.length > 1 ? `${personName(hass, person)} · ${where.toLowerCase()}` : where;

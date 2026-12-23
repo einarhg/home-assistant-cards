@@ -82,6 +82,7 @@ What goes wrong most often:
 | Read a state, number or attribute | `stateOf`, `numberOf`, `attrOf`, `isMissing` in `core/ha.ts` |
 | Read a room's temperature and humidity, or the outside | `roomReadings`, `outsideReading` in `home/rooms.ts` |
 | Know what a robot or appliance does, in words | `readVacuum`, `readAppliance`, `noteOf`, `timeLeft` in `devices/` |
+| Show, read or command a device without a kind of its own | `readOther`, `buttonsOf`, `callOf`, `troubleOf` in `devices/other/` |
 | Say how a lock, a detector or a cover is, with its icon | `readLock`, `detectorsOf`, `dangerOf`, `coverLook` in `devices/` |
 | Command a robot | `VacuumControl` |
 | Call an action and say how it went | `card.call`, `card.report`, `card.toast` in `ui/base-card.ts` |

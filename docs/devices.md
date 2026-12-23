@@ -8,7 +8,8 @@ and special actions. Support comes in three levels:
 - **Basics.** Home Assistant's own actions and states for that kind of device, such as `vacuum.start`. Works for any
   brand, without a `module` in the settings.
 - **Full.** A module knows the rest of what the integration offers.
-- **None.** No card has anything for it. It can still show up in Home health when it is offline or low on battery.
+- **None.** Nothing says what it is, or no card has anything for it. It can still show up in Home health when it is offline
+  or low on battery. Most of these can be shown as [any other device](#any-other-device).
 
 `npm run report` and the page `/home-cards` say which device of a home is which.
 
@@ -28,10 +29,32 @@ and special actions. Support comes in three levels:
 | Curtain, blind, shade, shutter, awning | Open, stop, close, and how far | – |
 | Hot tub, water heater | On, off, and heating by its power | – |
 | Weather, people, TV | State. The forecast of any weather entity | – |
+| [Any other device](#any-other-device): mower, charger, car, camera, garage door, fan, humidifier, alarm system, cat feeder | What it is doing, on the plan and in its room, with facts and buttons of its own. Home Assistant's own details are a tap away | Its own words, warnings and buttons. The project has no such module yet |
 
-Any number of each, also on one device: an alarm for smoke and carbon monoxide is two. Everything else has no support yet:
-lawn mowers, chargers, garage doors, windows, fans, cameras, alarm systems. A script can stand in for a single action, as a
-button.
+Any number of each, also on one device: an alarm for smoke and carbon monoxide is two. Window sensors have no support yet. A
+script can stand in for a single action, as a button.
+
+### Any other device
+
+A device that is none of the kinds above has the kind `other`, new in 1.1.0. It needs nothing but the entity that says what it is
+doing:
+
+```json
+{ "id": "mower", "kind": "other", "name": "Mower", "room": "garden", "at": [180, 900], "entity": "lawn_mower.garden",
+  "entities": { "battery": "sensor.mower_battery", "cut_edges": "button.mower_cut_edges" } }
+```
+
+- **On the plan** it is a badge at `at`. It lights up while the device is at work. A tap opens Home Assistant's own details, with
+  all that they offer: the picture of a camera, the target of a humidifier, the buttons of a mower.
+- **In its room** on the Home Map it says what it is doing. What `entities` names are its facts, such as "Battery 62%", except
+  a button, a script or a scene: that becomes a button, "Cut edges", which waits for a second tap.
+- **When it reports an error,** that is a warning on the Home Map, and on Overview and the Fancy hero.
+
+Its own words, a warning when it waits for somebody, or other buttons take [a module](#writing-a-private-module). What it can't
+have is a look of its own: no picture on the card, no drawing on the plan, no page. That is [a new kind](#a-new-kind-of-device).
+
+A robot vacuum, an appliance or anything else with a kind of its own never gets this one: it would lose what the cards know
+about it.
 
 ## When a home has a device the project doesn't know
 
@@ -41,7 +64,9 @@ can't do here yet.
 1. **Look at the device first.** Find its make, model and integration, its entities with their states and attributes,
    and what its actions accept. With ha-mcp: `ha_get_device`, `ha_get_entity`, `ha_get_state`, `ha_list_services`. Only
    read. Don't press or start anything to see what happens.
-2. **Compare it with the table above.** What works now, and what would the owner miss?
+2. **Compare it with the table above.** What works now, and what would the owner miss? A device without a kind can be shown
+   as [any other device](#any-other-device). The report finds the ones Home Assistant has a type for, such as mowers and
+   cameras. A charger, a car or a feeder is only sensors to it: look for those yourself.
 3. **Tell the owner, and offer to write a module.** Say what works, what is missing, what you would build, and whether it
    should be [private or a pull request](#private-or-a-pull-request). Do it without being asked. An example:
 
@@ -131,7 +156,9 @@ Ask in this order. The first yes decides:
 | "The old dryer is only done when the drum is cool" | Private: [the thermometer](../config/townhouse/modules/old-dryer.js) is this home's idea |
 | "My washer has a program the cards don't know" | Pull request, and until then a private module with the ID of the project's |
 | "Call the robot Dusty" | A setting |
-| "Show my lawn mower" | Pull request: a new kind of device |
+| "Show my lawn mower" | A setting: [any other device](#any-other-device) |
+| "Say when the cat's bowl is empty", for a feeder somebody built | Private: [its scale](../config/townhouse/modules/cat-feeder.js) says so only here |
+| "Draw where the mower has been" | Pull request: a new kind of device |
 
 **Both, when the home shouldn't wait:** start private, use it for a few days, then make the pull request. A module that
 has met the real device is a better one.
@@ -143,8 +170,8 @@ to a pull request.
 
 ## Writing a private module
 
-For a robot vacuum, an appliance or a player: the kinds that have modules. Its code is in the home's settings under
-`modules`, by its ID. Only administrators can change it, it is part of Home Assistant's backups, and nothing has to be
+For a robot vacuum, an appliance, a player or [any other device](#any-other-device): the kinds that have modules. Its code is in
+the home's settings under `modules`, by its ID. Only administrators can change it, it is part of Home Assistant's backups, and nothing has to be
 built, copied or installed.
 
 The module says only what it does differently. This is
@@ -164,6 +191,10 @@ export default ({ base, numberOf }) => ({
 - **`base`** is the project's module with the same ID, or the basics when there is none. Whatever the module leaves out
   comes from there. So a private `home-connect` with one function changes one thing about the project's. A player has no
   basics: a new one has to offer everything in [its contract](../src/devices/player/types.ts).
+- **A device of the kind `other`** answers three questions: `read` says what it is doing, how that looks and its facts,
+  `buttons` what can be pressed, and `call` what a button does. Buttons that are entities need no `call`: `base` presses the
+  one that `entities` has under the ID of the button. [The cat feeder](../config/townhouse/modules/cat-feeder.js) is an example. A
+  button that opens or starts something gets `confirm: true`. One that unlocks never shows.
 - **The helpers** are `HELPERS` in [registry.ts](../src/devices/registry.ts), such as `stateOf`, `numberOf` and
   `isMissing`. The module can't import anything.
 - **What it may do** is in the contract of its kind, `types.ts`, and in what [a module must](#writing-a-module).
@@ -230,8 +261,10 @@ From a private module it is a short way:
 
 ## A new kind of device
 
-For something like a lawn mower or a car charger, ask first what the owner wants to see and do with it, and on which
-screen. Start from Home Assistant's own entity type for it, if there is one. Then build in this order: what every device
+First try whether [any other device](#any-other-device) is enough, with a private module if need be. A new kind is for what that
+can't do: a screen or a drawing of its own, or a device that several homes have written the same module for.
+
+Ask first what the owner wants to see and do with it, and on which screen. Start from Home Assistant's own entity type for it, if there is one. Then build in this order: what every device
 of that kind offers, the basics for any brand, the module for this brand, the part of the screen, its place on the
 cards. The owner agrees to the first and last before you write the rest.
 

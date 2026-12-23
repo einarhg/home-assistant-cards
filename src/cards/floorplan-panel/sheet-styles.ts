@@ -48,6 +48,7 @@ export const roomSheetCss = [
   `.kv .k ha-icon{flex:none;--mdc-icon-size:${u(3.2)}}`,
   `.btns{display:flex;flex-wrap:wrap;gap:${u(.8)}}`,
   '.kv:has([data-act=svc]){flex-wrap:nowrap}.kv [data-act=svc]{min-width:44px;padding:0}',
+  `.facts{margin:4px 0 8px;font-size:14px;line-height:1.4;opacity:.8;overflow-wrap:anywhere}`,
   '.each summary{min-height:36px;display:flex;align-items:center;cursor:pointer;color:#a7daff;font-size:14px}',
   `.btns .pill{min-width:44px}`,
   `.mini{flex:0 1 ${u(12)};min-width:20px;height:${u(1.2)};border-radius:${u(.6)};background:rgba(255,255,255,.14);overflow:hidden}`,

@@ -16,18 +16,20 @@ module for it.
 | Anybody may use it: MIT licence | |
 | New device modules belong in this repository, with made-up names, unless they are [private](devices.md#private-or-a-pull-request) | Every home with that device gets it |
 | The code of a private module is in the settings, not in a file | It needs no connection to Home Assistant's folders and no build. An LLM with ha-mcp alone can write it, backups have it, and only people who can log in can read it |
+| One kind for any device without its own, with a small fixed set of answers and no HTML from a module | A home doesn't wait for a pull request and a release to see its mower. What homes draw themselves would have to be kept working for ever |
 | One file for all cards | One thing to install, one resource, one version. Home Assistant loads every card on every dashboard anyway |
 | Devices are a list, each with a kind, a room and an ID | A home can have none, one or several of anything |
 | Dashboards have almost no options of their own | The same fact in two places goes wrong. What differs between two screens is still an option |
 | Walls, doors, windows and furniture are data | An LLM places a door between two points far more reliably than it draws one |
-| Three example homes in the tests: a flat with everything, a townhouse with only a private module, a room without devices | What only works in one home shows at once |
+| Three example homes in the tests: a flat with everything, a townhouse with only private modules, a room without devices | What only works in one home shows at once |
 
 ## What is left
 
 - **Prove it with somebody new.** An LLM that has never seen the project, a home it doesn't know, and a person who only
   answers questions. Everything where it gets stuck is a fault in [setup.md](setup.md), the checks or the code. The
   parts are tested, the whole path by a stranger isn't.
-- **Kinds of devices** nobody has asked for yet: lawn mowers, chargers, garage doors, fans, cameras, alarms.
+- **Kinds of devices** nobody has asked for yet, such as window sensors. If several homes write the same module for
+  [any other device](devices.md#any-other-device), it should become a kind.
 
 ## Left out on purpose
 

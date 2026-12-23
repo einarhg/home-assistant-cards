@@ -10,6 +10,7 @@ import type { Target } from '../../devices/climate/thermostat.ts';
 import { lampState, lampTarget } from '../../devices/light/lamps.ts';
 import { lightMembers } from '../../devices/light/lights.ts';
 import { sceneIds } from '../../devices/light/scenes.ts';
+import { watches as watchesOther } from '../../devices/other/index.ts';
 import { filmSetup } from '../../devices/player/film.ts';
 import { playerSignature } from '../../devices/player/player.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
@@ -37,6 +38,7 @@ function watched(device: Device): (string | undefined)[] {
     case 'appliance': return watches(device);
     case 'heater': return [device.entity, device.power];
     case 'tv': return [device.entity, ...(device.also ?? [])];
+    case 'other': return watchesOther(device);
     default: return [device.entity];
   }
 }
@@ -143,9 +145,9 @@ export class PlanModel {
     return devicesIn(this.home, room.id, 'appliance');
   }
 
-  /** A room with appliances and nothing else to set: a tap opens them at once. */
+  /** A room with appliances and nothing else to see: a tap opens them at once. */
   isLaundry(room: MapRoom) {
-    return !room.lamps.length && !room.climate && this.appliances(room).length > 0;
+    return !room.lamps.length && !room.climate && this.appliances(room).length > 0 && !devicesIn(this.home, room.id, 'other').length;
   }
 
   /** Plan x, y as [left, top] in % of the plan box (turned in portrait). */

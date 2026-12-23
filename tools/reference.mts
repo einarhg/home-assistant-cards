@@ -8,6 +8,7 @@ import { settings } from '../src/home/settings.ts';
 import { isRecord } from '../src/home/rules.ts';
 import { applianceModules } from '../src/devices/appliance/index.ts';
 import type { Described } from '../src/devices/facts.ts';
+import { otherModules } from '../src/devices/other/index.ts';
 import { playerModules } from '../src/devices/player/index.ts';
 import { vacuumModules } from '../src/devices/vacuum/index.ts';
 import { SYMBOLS } from '../src/features/floorplan/furniture.ts';
@@ -84,7 +85,7 @@ export const reference = () => [
   ...table(settings.schema, '', 1),
   '## Entities of a device, by module', '',
   'The names for `entities`. `npm run report -- --draft` and the settings page find them by the end of the entity ID.', '',
-  ...roles([...vacuumModules, ...applianceModules, ...playerModules]),
+  ...roles([...vacuumModules, ...applianceModules, ...playerModules, ...otherModules]),
   '## Symbols for furniture', '',
   'Seen from above, with the back at the top. The size is used when `size` is left out.', '',
   '| Symbol | Usual size, metres |', '|---|---|',

@@ -1121,6 +1121,79 @@
               "kind",
               "entity"
             ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What it is called on screen. A short name fits best"
+              },
+              "icon": {
+                "type": "string",
+                "pattern": "^[a-z]+:[a-z0-9-]+$"
+              },
+              "room": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$",
+                "description": "Where it is. Its controls are in that room's sheet"
+              },
+              "at": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Where it is on the plan. For a robot: its dock"
+              },
+              "at_portrait": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Another place when the plan is turned for an upright screen"
+              },
+              "kind": {
+                "enum": [
+                  "other"
+                ]
+              },
+              "module": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$",
+                "description": "The device module that knows this brand or integration. Without it the basics work"
+              },
+              "entity": {
+                "type": "string",
+                "pattern": "^(?:[a-z_]+)\\.[a-z0-9_]+$",
+                "description": "Any device that is none of these kinds, such as a mower, a charger or a camera: the entity that says what it is doing. A tap opens its details. New in 1.1.0: older cards take this kind for a mistake"
+              },
+              "entities": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "pattern": "^(?:[a-z_]+)\\.[a-z0-9_]+$"
+                },
+                "propertyNames": {
+                  "pattern": "^[a-z][a-z0-9_-]*$"
+                },
+                "description": "More of the device, by names you choose. `\"battery\"` shows as \"Battery 62%\", and a button, script or scene becomes a button with that name"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "entity"
+            ]
           }
         ]
       },

@@ -106,10 +106,14 @@ function devicesFrom(hass: SetupHass, { of }: Lookup, roomOf: ReadonlyMap<string
         + ' or areas matched in its settings in Home Assistant.');
     }
   }
-  const [doors, speakers, leaks] = [names('door'), names('player'), names('leak')];
+  const [doors, speakers, leaks, others] = [names('door'), names('player'), names('leak'), names('other')];
   if (doors.length) ask(`Which of these doors are inside the home: ${doors.join(', ')}? They get "inside": true, so that an open one is no warning.`);
   if (speakers.length > 1) ask(`Which is the main speaker: ${speakers.join(', ')}? It gets "main": true. Now it is the first.`);
   if (leaks.length) ask(`Do these all notice a leak: ${leaks.join(', ')}? One that notices rain doesn't belong in the devices.`);
+  if (others.length) {
+    ask(`Which of these should be on the screens: ${others.join(', ')}? They show what they are doing, and a tap opens Home Assistant’s own details.`
+      + ' Their "entities" can add facts and buttons.');
+  }
   const people = of('person');
   for (const entity of people) {
     const name = String(stateObj(hass, entity)?.attributes?.friendly_name ?? entity.slice('person.'.length));

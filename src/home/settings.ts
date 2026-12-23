@@ -93,6 +93,13 @@ const devices = {
     heating_watts: maybe(about('It is heating above this. 200 unless set', positive)),
   }),
   person: object({ ...device, kind: oneOf('person'), entity: entity('person') }),
+  other: object({
+    ...device, kind: oneOf('other'), module: moduleName,
+    entity: about('Any device that is none of these kinds, such as a mower, a charger or a camera: the entity that says what it is doing.'
+      + ' A tap opens its details. New in 1.1.0: older cards take this kind for a mistake', entity()),
+    entities: maybe(about('More of the device, by names you choose. `"battery"` shows as "Battery 62%", and a button, script or scene becomes'
+      + ' a button with that name', byName(entity()))),
+  }),
 };
 
 const SCREENS = ['overview', 'map', 'room-panel'] as const;

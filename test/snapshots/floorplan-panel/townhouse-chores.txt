@@ -15,7 +15,7 @@
 <div class="h2" id="date">Sunday, December 20</div></div>
 <div class="hsep"></div>
 <div class="sum">
-<div class="s1" id="sum1">Smoke detector offline · Landing.</div>
+<div class="s1" id="sum1">Smoke detector offline · Landing (+1 more).</div>
 <div class="s2" id="sum2" style="animation: 0.7s ease 0s 1 normal none running sfade;">71.3° inside · 39° outside</div></div>
 <nav class="panels" aria-label="Screens">
 <button data-tab="home">
@@ -28,7 +28,7 @@
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
 <div class="chips">
 <button class="chip al warn" id="alc" aria-haspopup="dialog" aria-label="Warnings and Home health" data-alert="" style="">
-<ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n">1</b></button></div></div>
+<ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n">2</b></button></div></div>
 <div class="main">
 <div class="stage" id="stage">
 <div class="plan" id="plan" style="width: 677.74px; height: 721px;">
@@ -339,6 +339,10 @@
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
 <div class="bd good" id="bd-co" data-kind="carbon-monoxide" data-more="binary_sensor.garage_co" style="left:74.468%;top:42.000%">
 <ha-icon icon="mdi:molecule-co"></ha-icon></div>
+<div class="bd act" id="bd-mower" data-kind="other" data-more="lawn_mower.garden" style="left:19.149%;top:90.000%" title="Mower · Mowing">
+<ha-icon icon="mdi:robot-mower"></ha-icon></div>
+<div class="bd warn" id="bd-feeder" data-kind="other" data-more="sensor.feeder_scale" style="left:26.596%;top:31.000%" title="Cat feeder · Bowl is empty">
+<ha-icon icon="mdi:cat"></ha-icon></div>
 <div class="spk on" id="spk-kitchen-speaker" data-act="spk" data-e="media_player.kitchen" title="Kitchen" style="left:62.766%;top:8.000%">
 <ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Morning Song · The Examples</span></div></div></div>
 <div class="seg floors" role="group" aria-label="Floor">
@@ -462,8 +466,8 @@
 
 ## Buttons
 [0] data-e=robot-down data-cl=robot "Dusty"
-  tap 1: html 5848bdc3
+  tap 1: html bfda1a60
 [1] data-e=robot-up data-cl=robot "Sweeps"
-  tap 1: button class "on"; html e18cd954
+  tap 1: button class "on"; html b4a3c749
 [2] data-cl=go "Clean kitchen"
-  tap 1: call vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}; html 04f65524
+  tap 1: call vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}; html 30d2410d

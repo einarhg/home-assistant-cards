@@ -760,6 +760,13 @@ export default {
       actions: [],
     },
     {
+      name: 'townhouse-kitchen',
+      about: 'The kitchen’s sheet, with a device that is of no kind: a cat feeder with a module of the home.',
+      base: 'townhouse', states: townhouseStates(), hass: townhouse, time: '2026-12-20T15:20:00Z',
+      prep: [{ click: '#fl-1' }],
+      controls: SHEET, actions: [],
+    },
+    {
       name: 'townhouse-upstairs',
       about: 'Its other floor, with a slanted wall, and the bedroom’s sheet.',
       base: 'townhouse', states: townhouseStates(), hass: townhouse, time: '2026-12-20T15:20:00Z',

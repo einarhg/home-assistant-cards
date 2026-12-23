@@ -11,6 +11,8 @@ import type { Target } from '../../devices/climate/thermostat.ts';
 import { coverLook, coverPosition, coversName } from '../../devices/cover.ts';
 import { heaterIcon, readHeater } from '../../devices/heater.ts';
 import { readLock } from '../../devices/lock.ts';
+import { buttonsOf, readOther } from '../../devices/other/index.ts';
+import type { Other } from '../../devices/other/index.ts';
 import { readVacuum, roomZones } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { devicesIn, devicesOf } from '../../home/home.ts';
@@ -55,15 +57,17 @@ function cleanSection({ hass, home }: PlanModel, room: MapRoom, at: (vacuum: Vac
   }).join('');
 }
 
-/** What is below the lights. `target`: a target temperature just set, or null. `at`: the room each robot is in. */
+/** What is below the lights. `target`: a target temperature just set, or null. `at`: the room each robot is in.
+ *  `armed`: a button that waits for a second tap. */
 export function sheetBodyHtml(model: PlanModel, room: MapRoom, x: {
   target: Target | null;
   at(vacuum: Vacuum): string | undefined;
+  armed: string | null;
 }) {
   const { films } = model.home;
   const menu = `<button class="sec movie-link" data-media="film">${haIcon('mdi:movie-open-outline')}${esc(films?.name ?? 'Movie night')}</button>`;
   return [
-    films && room.id === films.room ? menu : '', climateSection(model, room, x.target), deviceSections(model, room), cleanSection(model, room, x.at),
+    films && room.id === films.room ? menu : '', climateSection(model, room, x.target), deviceSections(model, room, x.armed), cleanSection(model, room, x.at),
   ].join('');
 }
 
@@ -130,8 +134,23 @@ function heaterRow(hass: HassStates | undefined, heater: Device<'heater'>) {
   return kv(heaterIcon(heater), esc(heater.name), buttons(more(heater.entity, heating ? 'Heating' : on ? 'On' : 'Off', on ? ' warn' : ' ')));
 }
 
-/** The room's own devices: locks and doors, curtains, heaters and appliances. */
-function deviceSections(model: PlanModel, room: MapRoom) {
+/** What a button of a device is called while it waits for its second tap. */
+export const pressKey = (device: string, button: string) => `press ${device} ${button}`;
+
+function otherSection(hass: HassStates | undefined, device: Other, armed: string | null) {
+  const { says, icon, facts } = readOther(hass, device);
+  const pressed = buttonsOf(hass, device).map(({ id, name }) => {
+    const waits = armed === pressKey(device.id, id);
+    return [waits ? ' warn' : '', `data-act="press" data-id="${esc(device.id)}" data-button="${esc(id)}"`, waits ? 'Tap again' : esc(name)] as const;
+  });
+  return section(esc(device.name), [
+    kv(icon, esc(says), buttons(more(device.entity, 'More'))),
+    facts.length ? `<div class="facts">${facts.map(esc).join(' · ')}</div>` : '', pressed.length ? buttons(...pressed) : '',
+  ].join(''));
+}
+
+/** The room's own devices: locks and doors, curtains, heaters, appliances and whatever else there is. */
+function deviceSections(model: PlanModel, room: MapRoom, armed: string | null) {
   const { hass, home } = model;
   const own = <K extends Parameters<typeof devicesIn>[2]>(kind: K) => devicesIn(home, room.id, kind);
   const doors = [
@@ -142,5 +161,6 @@ function deviceSections(model: PlanModel, room: MapRoom) {
   const machines = own('appliance').map((machine) => section(esc(machine.name),
     kv(wordsOf(machine).icon, esc(model.applianceText(machine)), buttons(['', `data-wash="${esc(machine.id)}"`, 'Details']))));
   const coverTitle = coversName(hass, own('cover').map(({ entity }) => entity));
-  return [doors && section('Door', doors), covers && section(coverTitle, covers), heaters && section('Heating', heaters), ...machines].join('');
+  return [doors && section('Door', doors), covers && section(coverTitle, covers), heaters && section('Heating', heaters), ...machines,
+    ...own('other').map((device) => otherSection(hass, device, armed))].join('');
 }

@@ -89,9 +89,10 @@ Ask everything together, each with a suggestion, so the person can answer "fine"
 | 13 | Which speaker belongs to which room, and which is the main one? | The area's player | `main` |
 | 14 | Which doors are inside the home, such as a closet's? | The front door outside, the rest inside | `inside` |
 | 15 | Should lights change for films? Which ones, how bright, and in the break? | No | `films`, [two blueprints](../home-assistant/README.md) |
+| 16 | Which other devices do you want to see, such as a mower, a charger, a car or cameras? Where are they? | The ones in a room | [the kind `other`](devices.md#any-other-device) |
 | | **Permission** | | |
-| 16 | May I make helpers, scripts, automations and dashboards? | After you have seen the list | – |
-| 17 | These devices have no module: write one now, later, or keep the basics? [Private, or a pull request](devices.md#private-or-a-pull-request) so other homes get it? | Basics now | `modules` |
+| 17 | May I make helpers, scripts, automations and dashboards? | After you have seen the list | – |
+| 18 | These devices have no module: write one now, later, or keep the basics? [Private, or a pull request](devices.md#private-or-a-pull-request) so other homes get it? | Basics now | `modules` |
 
 Unlocking a door isn't a question: no card does it with a tap. The cards open Home Assistant's own dialog.
 

@@ -9,6 +9,8 @@ import { DETECTORS, isDetector, readDetector, wordsOf as detectorWords } from '.
 import type { Detector } from '../../devices/detector.ts';
 import { heaterIcon, readHeater } from '../../devices/heater.ts';
 import { readLock } from '../../devices/lock.ts';
+import { readOther } from '../../devices/other/index.ts';
+import type { Tone } from '../../devices/other/index.ts';
 import { readVacuum } from '../../devices/vacuum/index.ts';
 import { drumContents } from '../../features/laundry/view.ts';
 import type { Device } from '../../home/home.ts';
@@ -57,6 +59,7 @@ export function badgesHtml(model: PlanModel) {
     ...model.here().filter(isDetector).map((device) => badge(device, device.icon ?? detectorWords(device).icon)),
     // One with a line is drawn as it hangs.
     ...model.placed('cover').filter(({ line }) => !line).map((device) => badge(device, 'mdi:curtains', `data-cover="${device.id}"`)),
+    ...model.placed('other').map((device) => badge(device, readOther(model.hass, device).icon)),
     ...model.placed('player').map(speaker),
   ].join('');
 }
@@ -64,6 +67,9 @@ export function badgesHtml(model: PlanModel) {
 function drawDetector(root: ShadowRoot, hass: MapHass | undefined, device: Detector) {
   toned(root, device, { danger: 'bad', clear: 'good', offline: 'warn' }[readDetector(hass, device)]);
 }
+
+/** How the plan shows what a device of no kind says about itself. */
+const TONES: Readonly<Record<Tone, string>> = { '': '', active: 'act', good: 'good', attention: 'warn', problem: 'bad' };
 
 /** What each kind of device changes on the plan. */
 const DRAW: { [K in Device['kind']]?: (root: ShadowRoot, hass: MapHass | undefined, device: Device<K>, model: PlanModel) => void } = {
@@ -99,6 +105,13 @@ const DRAW: { [K in Device['kind']]?: (root: ShadowRoot, hass: MapHass | undefin
     const { cleaning, returning, error } = readVacuum(hass, vacuum);
     const label = toned(root, vacuum, cleaning || returning ? 'act' : error ? 'bad' : '')?.querySelector('.lbl');
     if (label) write(label, error ? 'Needs help' : cleaning ? 'Cleaning' : returning ? 'Going home' : '');
+  },
+  other(root, hass, device) {
+    const { offline, tone, icon, says } = readOther(hass, device);
+    const el = toned(root, device, offline ? 'warn' : TONES[tone] ?? '');
+    if (!el) return;
+    el.querySelector('ha-icon')?.setAttribute('icon', icon);
+    el.title = `${device.name} · ${says}`;
   },
   // Speakers ring while they play, with what plays beside them.
   player(root, hass, { id, entity }) {

@@ -90,13 +90,10 @@
 <li>Siemens Washer Operation State</li>
 <li>Xiaomi Robot Vacuum 5 Pro Robot Cleaner</li></ul></details>
 <details>
-<summary>Could be added <b>1</b></summary>
+<summary>Could be added <b>2</b></summary>
 <ul>
-<li>Back door lock: {"kind":"lock","entity":"lock.demo_back"}</li></ul></details>
-<details>
-<summary>No card for these yet. Offer to build one <b>1</b></summary>
-<ul>
-<li>Mower (Example Grass 5): a lawn mower</li></ul></details>
+<li>Back door lock: {"kind":"lock","entity":"lock.demo_back"}</li>
+<li>Mower (Example Grass 5): {"kind":"other","entity":"lawn_mower.demo_mower"}</li></ul></details>
 <details>
 <summary>Switches on no screen. One can be a button in actions, or a light of a room <b>2</b></summary>
 <ul>

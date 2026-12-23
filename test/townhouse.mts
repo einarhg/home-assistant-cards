@@ -1,5 +1,5 @@
 // The townhouse of config/townhouse in Home Assistant: °F and 12 hours, areas with names, robots without a module,
-// a dryer with a private one, two of most things. All made up.
+// a dryer and a cat feeder with private ones, two of most things. All made up.
 import type { Extra } from './harness.ts';
 import { s } from './states.mts';
 import type { TestStates } from './states.mts';
@@ -44,5 +44,7 @@ export const townhouseStates = (): TestStates => ({
   'binary_sensor.smoke_downstairs': s('off'), 'binary_sensor.smoke_upstairs': s('unavailable'),
   'binary_sensor.garage_co': s('off'), 'binary_sensor.kitchen_gas': s('off'), 'binary_sensor.bathroom_leak': s('off'), 'binary_sensor.closet_door': s('on'),
   'cover.bedroom_blind': s('open', { current_position: 70, device_class: 'blind' }), 'cover.study_blind': s('closed', { device_class: 'blind' }), 'person.robin': s('home', { friendly_name: 'Robin' }), 'person.sam': s('not_home', { friendly_name: 'Sam' }),
+  'lawn_mower.garden': s('mowing', { friendly_name: 'Mower' }), 'sensor.mower_battery': s('81.4', { unit_of_measurement: '%' }),
+  'sensor.feeder_scale': s('12', { unit_of_measurement: 'g' }), 'sensor.feeder_last_meal': s('07:30'), 'script.feed_the_cat': s('off'), 'button.feeder_clean': s('unknown'),
   'script.garage_door': s('off'), 'scene.away': s('unknown'),
 });

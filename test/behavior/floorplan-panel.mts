@@ -1019,7 +1019,7 @@ export const floorplanPanel: Behavior[] = [
       assert.match(await page.locator('#rv3').textContent() ?? '', /66\.4°/);
       await page.locator('[data-floor=ground]').click();
       await page.locator('#alc').click({ timeout: 3000 });
-      assert.deepEqual(await page.locator('.warning-list button').allTextContents(), ['Smoke detector offline · Landing']);
+      assert.deepEqual(await page.locator('.warning-list button').allTextContents(), ['Smoke detector offline · Landing', 'Cat feeder · Bowl is empty']);
       await page.keyboard.press('Escape');
       await page.evaluate(() => {
         const { card } = window.testCard();
@@ -1029,6 +1029,20 @@ export const floorplanPanel: Behavior[] = [
       await page.locator('.warning-list button', { hasText: 'Bedroom thermostat offline' }).click({ timeout: 3000 });
       assert.equal(await page.locator('#sheet.open .ttl').textContent().then((t) => t?.startsWith('Bedroom')), true);
       assert.equal(await page.locator('.floors .on').textContent(), 'Upstairs');
+    },
+  },
+  {
+    name: 'a device of no kind is commanded from its room, on the second tap', scenario: 'townhouse-kitchen',
+    async check(page) {
+      const feed = page.locator('#sh-body [data-act=press]');
+      assert.deepEqual(await feed.allTextContents(), ['Feed now']);
+      await feed.click();
+      assert.equal(await feed.textContent(), 'Tap again');
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+      await feed.click();
+      assert.deepEqual(await page.evaluate(() => window.calls), ['script.turn_on {"entity_id":"script.feed_the_cat"}']);
+      assert.equal(await page.locator('.toast.on').textContent(), 'Cat feeder · Feed now');
+      assert.equal(await feed.textContent(), 'Feed now');
     },
   },
   {

@@ -55,8 +55,8 @@ how many things need attention in [Home health](#home-health).
 
 Tap a room for its controls. First come [its lights](#a-rooms-lights), with three scenes and the rest behind their count.
 The climate card opens the Climate tab, and its temperature and mode buttons still work. Below are the room's own
-devices: locks, doors, curtains, heaters and appliances. One row moves all the curtains of a room, and **One at a time**
-has a row for each. Last comes **Vacuum this room**, for rooms the robot can clean on their own.
+devices: locks, doors, curtains, heaters, appliances and [whatever else there is](devices.md#any-other-device), such as a mower.
+One row moves all the curtains of a room, and **One at a time** has a row for each. Last comes **Vacuum this room**, for rooms the robot can clean on their own.
 
 Lock a door from its room. To unlock it, tap the lock on the plan or **More** in the room, and use Home Assistant's own
 dialog.

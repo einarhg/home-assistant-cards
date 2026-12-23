@@ -48,7 +48,7 @@ const flat = () => withHidden('light.stue', homeWith({ stue: 'Stüe', bath: 'Bat
 test('each device gets the kind and module that suit it, and how far the support goes', () => {
   const found = Object.fromEntries(inventory(flat()).map((d) => [d.name, [d.kind, d.support, d.module, d.type].filter(Boolean).join(' ')]));
   assert.deepEqual(found, {
-    'A radiator': 'none', 'Air sensor': 'none', 'Bath lamp': 'none', 'Ceiling group': 'none', 'Dish machine': 'appliance basics dishwasher', 'Lamp A': 'none', 'Lamp C': 'none', Mower: 'none', Plug: 'none',
+    'A radiator': 'none', 'Air sensor': 'none', 'Bath lamp': 'none', 'Ceiling group': 'none', 'Dish machine': 'appliance basics dishwasher', 'Lamp A': 'none', 'Lamp C': 'none', Mower: 'other basics', Plug: 'none',
     Robbie: 'vacuum basics', Smoke: 'smoke full', Speaker: 'player basics', Washer: 'appliance full home-connect washer',
   });
 });
@@ -104,7 +104,6 @@ test('the report names what is gone, what could be added, and what no card has a
     'Can do more with a module: Washer (Example One): "module": "home-connect"',
     'Works with the basics. A module would bring the rest: Dish machine (Example One) | Robbie (Example One)',
     'Could be added: Smoke (Example One): {"kind":"smoke","room":"bathroom","entity":"binary_sensor.smoke"}',
-    'No card for these yet. Offer to build one: Mower (Example One): a lawn mower',
   ]);
 });
 
@@ -129,12 +128,27 @@ test('a device can be several things, and one without a device counts too', () =
   });
   hass.states = { ...hass.states, 'cover.template': { state: 'open', attributes: being('blind', 'Made of a template') }, 'cover.all': { state: 'open', attributes: { entity_id: ['cover.left', 'cover.right'] } } };
   assert.deepEqual(seen(hass), [
-    'Alarm: smoke: binary_sensor.a_smoke', 'Alarm: carbon-monoxide: binary_sensor.a_co', 'Bell: a camera: ', 'Left shutter: cover: cover.left',
+    'Alarm: smoke: binary_sensor.a_smoke', 'Alarm: carbon-monoxide: binary_sensor.a_co', 'Bell: other: camera.bell', 'Left shutter: cover: cover.left',
     'Made of a template: cover: cover.template', 'Right shutter: cover: cover.right', 'Washer: appliance: sensor.washer_machine_state',
   ]);
   const { settings } = draft(hass);
   settings.devices = settings.devices!.filter(({ entity }) => !['cover.right', 'binary_sensor.a_co'].includes(entity));
   assert.match(say(hass, settings).join('\n'), /Could be added: Alarm.*binary_sensor\.a_co.* \| Right shutter.*cover\.right/);
+});
+
+test('a device of no kind of its own is offered once, whatever else it brings, and counts as used by any of its entities', () => {
+  const hass = homeWith({ hall: 'Hall' }, {
+    Purifier: ['hall', 'examplefan', ['fan.purifier', 'on'], ['humidifier.purifier', 'on'], ['sensor.purifier_dust', '4']],
+    'Fan with a lamp': ['hall', 'examplefan', ['fan.ceiling', 'off'], ['light.ceiling', 'on']],
+    Garage: ['hall', 'examplegate', ['cover.garage', 'closed', being('garage')]],
+  });
+  assert.deepEqual(seen(hass), ['Fan with a lamp: other: fan.ceiling', 'Garage: other: cover.garage', 'Purifier: other: humidifier.purifier']);
+  const { settings, questions } = draft(hass);
+  assert.match(questions.join('\n'), /Which of these should be on the screens: Fan with a lamp, Garage, Purifier\?/);
+  settings.devices = [{ id: 'purifier', kind: 'other', entity: 'sensor.purifier_dust' }];
+  assert.deepEqual(say(hass, settings), [
+    'Could be added: Fan with a lamp (Example One): {"kind":"other","room":"hall","entity":"fan.ceiling"} | Garage (Example One): {"kind":"other","room":"hall","entity":"cover.garage"}',
+  ], 'the lamp is in use, its fan isn’t');
 });
 
 test('whatever is on no screen is named: detectors, windows, plugs, lights and thermostats without an area', () => {
