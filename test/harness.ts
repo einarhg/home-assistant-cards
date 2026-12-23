@@ -181,6 +181,7 @@ window.changeHome = changeHome;
 
 async function mount(tag: string, config: Config, states: States, extra?: Extra, prep?: Prep[]) {
   document.body.innerHTML = '';
+  window.scrollTo(0, 0); // where the test before it had scrolled to
   window.mountNo++;
   window.settings = extra?.settings;
   localStorage.clear(); // the settings the browser kept: a scenario must not depend on the one before it
