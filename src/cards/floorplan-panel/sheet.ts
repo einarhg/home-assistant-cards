@@ -33,7 +33,8 @@ export function sheetHeadHtml(model: PlanModel, room: MapRoom, ri: number, light
   const sub = temp != null ? `${oneDecimal(temp)}°${humidity != null ? ` · ${Math.round(humidity)}%` : ''}`
     : appliance && !count ? esc(model.applianceText(appliance)) : `${count} light${count === 1 ? '' : 's'}`;
   const tap = lights.anyOn ? `data-roff="${ri}"` : 'data-act="roompower"';
-  const power = `<button class="rb room-power" aria-label="Toggle ${esc(room.name)} lights" aria-pressed="${lights.anyOn}" ${tap}>${haIcon('mdi:power')}</button>`;
+  const label = `aria-label="Toggle ${esc(room.name)} lights" aria-pressed="${lights.anyOn}"`;
+  const power = `<button class="rb room-power" ${label} ${tap}>${haIcon('mdi:power')}</button>`;
   return [
     `<div class="ttl">${esc(room.name)}<div class="sub">${sub}${model.occupancy(room) === 'occupied' ? ' · Occupied' : ''}</div></div>`,
     lights.ids.length ? power : '',

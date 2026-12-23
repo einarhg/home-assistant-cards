@@ -10,7 +10,8 @@ const LAYERS = ['core', 'home', 'ui', 'devices', 'features', 'cards'];
 const APART = ['devices', 'features', 'cards'];
 /** Words of one brand, integration or model. They belong in that brand's device module. */
 const BRANDS = /[Xx]iaomi|\bmiot\b|[Ss]iemens|[Bb]osch|[Hh]ome ?[Cc]onnect|[Rr]oborock|[Dd]reame|[Ee]covacs|\bHue\b|'hue'|[Pp]lex|[Ss]onos|[Mm]usic[ _][Aa]ssistant|[Vv]ersatile|[Ww]eb[Oo][Ss]|[Aa]qara|[Ss]helly/;
-const LONGEST = 400;
+/** Lines in a file, and characters in a line. */
+const LONGEST = 400, WIDEST = 160;
 /** The only place that registers a card, so a card has one folder to look in, and importing a feature adds no card. */
 const CARD = /^cards\/[^/]+\/index\.ts$/;
 /** Puts every card in one file, and does nothing else. */
@@ -39,7 +40,9 @@ export function problems(sources: Source[]) {
       if (brand) out.push(`${path}: names a brand`);
     }
     if (/^import [^;]*\bdefineCard\b/m.test(text) && !CARD.test(path)) out.push(`${path}: registers a card outside src/cards/<name>/index.ts`);
-    if (text.split('\n').length > LONGEST + 1) out.push(`${path}: is longer than ${LONGEST} lines`);
+    const lines = text.split('\n');
+    if (lines.length > LONGEST + 1) out.push(`${path}: is longer than ${LONGEST} lines`);
+    lines.forEach((line, i) => { if (line.length > WIDEST) out.push(`${path}: line ${i + 1} is longer than ${WIDEST} characters`); });
   }
   return [...new Set(out)];
 }

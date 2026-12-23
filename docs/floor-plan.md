@@ -79,3 +79,13 @@ shows whether one of them is wrong.
 | `shower` | `id="shsteam"`, shown while somebody showers in the room with `shower: true` |
 
 A drawing without layers is all furniture. Nothing in it may run code or load anything.
+
+These classes give your lines the look of the symbols, and change with the plan's views:
+
+| Class | For |
+|---|---|
+| `f` | The lines of furniture. A second class changes them: `solid` fills the shape a little, `thin` draws finer lines, `seat` is a seat that covers what is behind it, `rug`, `plant`, `pot`, `knob`, `bbq` a grill, `bars` its warm bars, `ghost` something that isn't always there |
+| `soil`, `lf`, `vn` | The earth in a pot, a leaf and its veins |
+| `tub` | The water in the layer `tub`. It is filled with a gradient `id="water"` from `defs` |
+| `steam` | A group of up to three rising lines, over the tub or the shower |
+| `shower`, `mist` | The group in the layer `shower`, and the shape in it that mists over |

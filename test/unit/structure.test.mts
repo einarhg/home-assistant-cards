@@ -24,4 +24,5 @@ test('each rule is noticed when it is broken', () => {
   assert.deepEqual(found('devices/vacuum/xiaomi.ts', "const id = 'xiaomi_miot.call';"), []);
   assert.deepEqual(found('ui/dial.ts', '// drawn like a Hue lamp\nconst hue = 3;'), []);
   assert.match(found('core/ha.ts', '\n'.repeat(401))[0]!, /longer than 400/);
+  assert.match(found('core/ha.ts', `\n${'x'.repeat(161)}`)[0]!, /line 2 is longer than 160/);
 });

@@ -4,6 +4,7 @@
 // same parts.
 
 import { levelBarRowCss, levelBarTallCss } from '../../ui/level-bar.ts';
+import { dialGlowCss } from '../../features/climate/dial.ts';
 import { playerCss, playerPageCss, playerStripCss } from '../../features/music/music.ts';
 import {
   actionButtonCss, animationsCss, cardCss, chipsCss, headerCss, pillCss, roundButtonCss, screenCss, smokeCss, u,
@@ -67,10 +68,8 @@ export const CSS = [
   `.ctl ha-icon{--mdc-icon-size:${u(6.4)}}`,
   // its glow animations
   '@keyframes flick{0%,100%{opacity:1}50%{opacity:.82}}',
-  '.fglow{opacity:.3}',
   '.shine{animation:pulse 2.6s ease-in-out infinite}',
-  '.halo{animation:thpulse 8s linear infinite}',
-  '@keyframes thpulse{0%{opacity:.120}10%{opacity:.133}20%{opacity:.168}30%{opacity:.212}40%{opacity:.247}50%{opacity:.260}60%{opacity:.247}70%{opacity:.212}80%{opacity:.168}90%{opacity:.133}100%{opacity:.120}}',
+  dialGlowCss,
 
   // --- home: the light: a dimmer over the tile's whole top, its lamps, two scenes ---
   `.light{grid-area:light;display:flex;flex-direction:column;gap:${u(1.8)};padding:0 0 ${u(2)};overflow:hidden}`,

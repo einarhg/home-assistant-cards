@@ -91,6 +91,11 @@ export function dragDial(ev: PointerEvent, ring: SVGElement, targets: Thermostat
   show(ev);
 }
 
+/** The glow of a dial whose room is being heated or cooled comes and goes slowly. Goes with dialSvg. */
+export const dialGlowCss = `.halo{animation:thpulse 8s linear infinite}
+  @keyframes thpulse{0%{opacity:.12}10%{opacity:.133}20%{opacity:.168}30%{opacity:.212}40%{opacity:.247}50%{opacity:.26}
+    60%{opacity:.247}70%{opacity:.212}80%{opacity:.168}90%{opacity:.133}100%{opacity:.12}}`;
+
 /**
  * The dial of a room: its temperature on the ring and in the middle, a dot at the target (at both ends of a range), and a
  * glow while it heats or cools. `large` leaves out the space below the ring, for the wall panel. `ink` is the colour of the

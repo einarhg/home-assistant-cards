@@ -32,7 +32,8 @@ All of it is one file, `dist/home-cards.js`, the same for every home. No home is
 
 In `src/`, a folder may import the ones above it in this table, never the ones below. Two kinds of device don't import
 each other, two features don't, and two cards don't: a card puts them together. `test/structure.mts` checks this on
-every test run, along with brand names outside `devices/`, cards registered elsewhere and files over 400 lines.
+every test run, along with brand names outside `devices/`, cards registered elsewhere, files over 400 lines and
+lines over 160 characters.
 
 A device kind with little to know is one file, such as `devices/cover.ts`.
 

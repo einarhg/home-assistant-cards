@@ -2,6 +2,7 @@ import {
   actionButtonCss, animationsCss, barCss, cardCss, chipsCss, headerCss, labelCss, listCss, pageCss, pillCss, portraitUnitCss, primaryButtonCss,
   roundButtonCss, selectCss, SKY, smokeCss, textCss, toastCss, toneCss, u,
 } from '../../ui/styles.ts';
+import { dialGlowCss } from '../../features/climate/dial.ts';
 import { laundryCss, laundryGrid, laundryLayout } from '../../features/laundry/styles.ts';
 import { playerCss } from '../../features/music/music.ts';
 import { roamKeyframes, robotMotionCss } from '../../devices/vacuum/drawing.ts';
@@ -12,7 +13,6 @@ import { roamKeyframes, robotMotionCss } from '../../devices/vacuum/drawing.ts';
 
 const keyframes = `
   ${roamKeyframes}
-  @keyframes thpulse{0%{opacity:.12}10%{opacity:.133}20%{opacity:.168}30%{opacity:.212}40%{opacity:.247}50%{opacity:.26}60%{opacity:.247}70%{opacity:.212}80%{opacity:.168}90%{opacity:.133}100%{opacity:.12}}
 `;
 
 const layout = `
@@ -34,7 +34,7 @@ const climateRooms = `
   .hit{cursor:grab;touch-action:none}
   .dc.drag .hit{cursor:grabbing}
   .dctl{display:flex;gap:${u(2.4)};margin-top:${u(0.4)}}
-  .halo{animation:thpulse 8s linear infinite}
+  ${dialGlowCss}
 
   .rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(${u(24)},1fr));gap:${u(1.2)}}
   .rt{position:relative;cursor:pointer;text-align:center;padding:${u(1.6)} ${u(1)};border-radius:${u(2.6)};

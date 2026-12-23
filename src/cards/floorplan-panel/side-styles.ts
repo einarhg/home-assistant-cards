@@ -18,10 +18,7 @@ export const sideCss = [
   '.main{flex:1 1 auto;display:flex;gap:calc(var(--u)*1.8);min-height:0}',
   ':host(.v2:not(.isport)) .side{display:flex;flex:0 0 var(--rail-width);flex-direction:column;gap:calc(var(--u)*1.2);min-height:0}',
   `.rc{flex:0 0 auto;padding:${u(1.6)} ${u(2)};display:flex;flex-direction:column;gap:${u(1.3)};min-height:0}`,
-  '.rc.grow{flex:1 1 auto}',
   '.rc button:active{scale:.94}',
-  '.rc-row{display:flex;align-items:center;gap:calc(var(--u)*1.4)}',
-  '.rc-hd{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*1)}',
   '.rc-grow{flex:1 1 auto;min-width:0}',
   // Weather card and phone layout
   '#rc-wx{overflow:hidden}',
@@ -60,8 +57,5 @@ export const sideCss = [
   '.rc-vt{font-size:calc(var(--u)*1.85);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
   '.rc-vs{font-size:calc(var(--u)*1.4);opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
   '.rc-vb .rc-vc{flex:0 0 auto;--mdc-icon-size:calc(var(--u)*2.6);opacity:.8}',
-  '.rc-h{font-size:calc(var(--u)*1.95);font-weight:600}',
-  '.rc-k{font-size:calc(var(--u)*1.3);letter-spacing:.08em;text-transform:uppercase;opacity:.62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
   '.rc-s{font-size:calc(var(--u)*1.55);opacity:.7;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-  '.rc-h.sm{font-size:calc(var(--u)*1.7)}',
 ].join('');

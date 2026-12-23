@@ -1,5 +1,6 @@
 // The plan and what is drawn on it. The Home Map’s order of rules (styles.ts) puts other parts in between.
 
+import { artworkCss } from '../../features/floorplan/artwork-styles.ts';
 import { drumCss } from '../../features/laundry/styles.ts';
 import { SKY_INK, spinKeyframes, k, u } from '../../ui/styles.ts';
 
@@ -29,23 +30,8 @@ export const planCss = [
   .sensors .rchip.sm{opacity:.72}
   .sensors .rchip .v{font-size:max(13px,${k(18)});font-weight:600;opacity:1;height:auto}
   @media(prefers-reduced-motion:reduce){.plan :is(.floor,.glow,.fx){transition:none}}`,
-  // Furniture, walls, windows and doors
-  '.f{fill:none;stroke:rgba(225,235,255,.32);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}',
-  '.f.solid{fill:rgba(255,255,255,.045)}',
-  '.f.thin{stroke:rgba(225,235,255,.2);stroke-width:1.5}',
-  '.f.rug{fill:rgba(255,255,255,.025);stroke:rgba(225,235,255,.16);stroke-dasharray:2 6}',
-  '.f.plant{stroke:rgba(120,220,150,.55)}',
-  '.f.bbq{fill:rgba(20,20,28,.35);stroke:rgba(225,235,255,.28)}',
-  '.f.bars{stroke:rgba(255,175,120,.4);stroke-width:2}',
-  '.f.seat{fill:rgba(24,30,54,.92);stroke:rgba(225,235,255,.4)}',
-  '.bd.wait{color:#ffb347;border-color:rgba(255,179,71,.75);background:rgba(255,150,60,.22);animation:waitp 4s ease-in-out infinite}',
-  '@keyframes waitp{0%,100%{box-shadow:0 0 0 rgba(255,170,60,0)}50%{box-shadow:0 0 calc(var(--k)*18px) rgba(255,170,60,.7)}}',
-  '.f.knob{stroke:rgba(225,235,255,.5);stroke-width:1.6;fill:rgba(255,255,255,.07)}',
-  '.f.pot{fill:rgba(170,130,100,.16);stroke:rgba(225,200,175,.3)}',
-  '.soil{fill:rgba(40,30,25,.25)}',
-  '.lf{fill:rgba(130,185,145,.22);stroke:rgba(190,230,200,.38);stroke-width:1.2;stroke-linejoin:round}',
-  '.vn{fill:none;stroke:rgba(225,240,230,.22);stroke-width:1}',
-  '.f.ghost{fill:rgba(255,255,255,.03);stroke:rgba(225,235,255,.42);stroke-dasharray:7 7}',
+  artworkCss,
+  // Walls, windows and doors
   '.tv{stroke:rgba(20,24,40,.9);stroke-width:7;stroke-linecap:round}',
   '.wo{fill:none;stroke:#e9f0ff;stroke-width:11;stroke-linecap:square;stroke-linejoin:miter;opacity:.92}',
   '.wi{fill:none;stroke:#e9f0ff;stroke-width:7;stroke-linecap:square;opacity:.8}',
@@ -76,27 +62,15 @@ export const planCss = [
   '@keyframes ring{0%{transform:scale(1);opacity:.7}100%{transform:scale(3.4);opacity:0}}',
 ].join('');
 
-/** Radiators, curtains, the tub, and the chips, buttons and badges on the plan. */
+/** Radiators, curtains, and the chips, buttons and badges on the plan. */
 export const fixturesCss = [
-  // Radiators, curtains, hot tub
+  // Radiators and curtains
   '.rad{stroke:rgba(200,215,240,.75);stroke-width:7;stroke-dasharray:3 2;transition:stroke 2s}',
   '.radglow{opacity:0;transition:opacity 2s;pointer-events:none}',
   '.heat .rad{stroke:#e8a773}',
   '.heat .radglow{animation:warm 12s ease-in-out infinite}',
   '@keyframes warm{0%,100%{opacity:.42}50%{opacity:.62}}',
   '.curt{stroke:#d9c7ff;stroke-width:7;stroke-linecap:round;stroke-dasharray:3 3;transition:d .8s;opacity:.85}',
-  '.tub{fill:url(#water);opacity:.25;transition:opacity 1s}',
-  '.tub.on{opacity:.9;animation:ripple 5s ease-in-out infinite}',
-  '@keyframes ripple{0%,100%{opacity:.78}50%{opacity:1}}',
-  '.steam{opacity:0;transition:opacity 1s}',
-  '.shower{opacity:0;transition:opacity 3s;pointer-events:none}',
-  '.shower .mist{fill:rgba(225,240,255,.16);stroke:none;animation:mist 9s ease-in-out infinite}',
-  '@keyframes mist{0%,100%{opacity:.7}50%{opacity:1}}',
-  '.steam.on{opacity:1}',
-  '.steam path{fill:none;stroke:rgba(255,255,255,.35);stroke-width:3;stroke-linecap:round;animation:steam 6s ease-in-out infinite}',
-  '.steam path:nth-child(2){animation-delay:-2s}',
-  '.steam path:nth-child(3){animation-delay:-4s}',
-  '@keyframes steam{0%{opacity:0;transform:translateY(8px)}40%{opacity:.8}100%{opacity:0;transform:translateY(-22px)}}',
   // Room chips, light buttons and badges on the map
   `.rchip{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;gap:2px;padding:4px 7px;border-radius:12px;cursor:pointer;
     background:rgba(13,25,48,.86);border:1px solid #d4ebff48;box-shadow:0 2px 6px #06142633;line-height:1.1;transition:border-color .3s,background .3s}
@@ -123,6 +97,8 @@ export const fixturesCss = [
   '.bd.bad{color:#ff5d5d;border-color:#ff5d5d;animation:blink 1s infinite}',
   '.bd.act{background:rgba(90,170,255,.45);border-color:rgba(160,210,255,.8)}',
   '.bd.hot{background:rgba(255,140,90,.45);border-color:rgba(255,190,140,.8)}',
+  '.bd.wait{color:#ffb347;border-color:rgba(255,179,71,.75);background:rgba(255,150,60,.22);animation:waitp 4s ease-in-out infinite}',
+  '@keyframes waitp{0%,100%{box-shadow:0 0 0 rgba(255,170,60,0)}50%{box-shadow:0 0 calc(var(--k)*18px) rgba(255,170,60,.7)}}',
   `.bd .lbl{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:${k(3)};font-size:${k(10.5)};
     white-space:nowrap;opacity:.8;font-variant-numeric:tabular-nums;background:rgba(10,16,36,.55);
     padding:${k(1)} ${k(6)};border-radius:${k(8)};height:${k(15)};line-height:${k(13)}}`,
@@ -130,10 +106,6 @@ export const fixturesCss = [
   drumCss,
   `.bd .washer{width:${k(23)};height:${k(28)}}`,
   '@media(prefers-reduced-motion:reduce){.washer .drum.on{animation:none}}',
-  '.roam{animation:roam 46s ease-in-out infinite}',
-  '@keyframes roam{0%,100%{transform:translate(-50%,-50%)}20%{transform:translate(calc(-50% + var(--k)*120px),calc(-50% + var(--k)*230px))}40%{transform:translate(calc(-50% + var(--k)*260px),calc(-50% + var(--k)*420px))}60%{transform:translate(calc(-50% + var(--k)*60px),calc(-50% + var(--k)*540px))}80%{transform:translate(calc(-50% - var(--k)*150px),calc(-50% + var(--k)*260px))}}',
-  '@keyframes roamp{0%,100%{transform:translate(-50%,-50%)}20%{transform:translate(calc(-50% + var(--k)*230px),calc(-50% - var(--k)*120px))}40%{transform:translate(calc(-50% + var(--k)*420px),calc(-50% - var(--k)*260px))}60%{transform:translate(calc(-50% + var(--k)*540px),calc(-50% - var(--k)*60px))}80%{transform:translate(calc(-50% + var(--k)*260px),calc(-50% + var(--k)*150px))}}',
-  ':host(.isport) .roam{animation-name:roamp}',
 ].join('');
 
 /** What moves: the robot and its track, the TV, the speaker, snow and rain. */
