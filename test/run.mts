@@ -207,6 +207,7 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
     if (exists && readFileSync(file, 'utf8') === output) return;
     writeFileSync(file + '.new', output);
     log(`  FAIL ${name}: ${exists ? 'changed' : 'missing baseline'} (see ${name}.new)`);
+    if (exists && process.env.GITHUB_ACTIONS) log(annotation(`${card}/${name}`, readFileSync(file, 'utf8'), output));
     failed++;
   }
 
@@ -272,6 +273,15 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
   await checking;
   problems.forEach((p) => log(`  FAIL ${p}`));
   return failed + problems.length;
+}
+
+/** On GitHub, the first difference of a snapshot shows beside the commit. */
+function annotation(name: string, before: string, after: string) {
+  const [old, now] = [before.split('\n'), after.split('\n')];
+  const line = old.findIndex((text, i) => text !== now[i]);
+  const from = [...(old[line] ?? '')].findIndex((c, i) => c !== now[line]?.[i]);
+  const part = (text = '') => text.slice(Math.max(0, from - 60), from + 120).replace(/%/g, '%25');
+  return `::error title=${name} line ${line + 1}::was: ${part(old[line])}%0Ais: ${part(now[line])}`;
 }
 
 const available = readdirSync(join(HERE, 'fixtures')).filter((f) => f.endsWith('.mts')).map((f) => f.slice(0, -4));
