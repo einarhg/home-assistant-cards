@@ -510,10 +510,10 @@
 <div class="st">
 <ha-icon icon="mdi:radiator"></ha-icon>Offline</div></div>
 <div class="tgt">
-<button class="rb" data-act="temp" data-d="-1" aria-label="Lower">
+<button class="rb dis" data-act="temp" data-d="-1" aria-label="Lower">
 <ha-icon icon="mdi:minus"></ha-icon></button>
 <div class="val" id="tgt-v">–</div>
-<button class="rb" data-act="temp" data-d="1" aria-label="Higher">
+<button class="rb dis" data-act="temp" data-d="1" aria-label="Higher">
 <ha-icon icon="mdi:plus"></ha-icon></button></div></div></div></div></div>
 <div class="ov wpop" id="wpop">
 <div class="wcol">
@@ -524,18 +524,18 @@
 
 ## Buttons
 [0] data-act=cleanroom data-id=16 data-robot=robot "Vacuum this room"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["16"]}; toast "Vacuum heading to office"; html 5bf56602
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["16"]}; toast "Vacuum heading to office"; html 44e1074a
 [1] data-e=scene.demo_office_bright data-act=scene "Bright"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_bright"}; toast "Bright"; html b4ba67ac
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_bright"}; toast "Bright"; html 0d3deb64
 [2] data-e=scene.demo_office_chill_2 data-act=scene "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_chill_2"}; toast "Chill"; html 928167b6
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_chill_2"}; toast "Chill"; html d079af9e
 [3] data-e=scene.demo_office_orange_fields data-act=scene "Orange fields"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_orange_fields"}; toast "Orange fields"; html ca8ed6d7
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_orange_fields"}; toast "Orange fields"; html c8a33e1f
 [4] data-act=tg data-k=5-0 ""
-  tap 1: toast "Ceiling is offline"; html 4c6c5a7e
+  tap 1: toast "Ceiling is offline"; html ad377986
 [5] data-act=tg data-k=5-1 ""
-  tap 1: toast "Monitor is offline"; html 9b386ee5
+  tap 1: toast "Monitor is offline"; html 06fd1cfd
 [6] data-act=tg data-k=5-2 ""
-  tap 1: toast "Desk strip is offline"; html 1a55c97a
+  tap 1: toast "Desk strip is offline"; html 4f498f52
 [7] data-act=tg data-k=5-3 ""
-  tap 1: toast "Lamp is offline"; html 1cf777cd
+  tap 1: toast "Lamp is offline"; html 8e815a45

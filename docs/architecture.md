@@ -84,7 +84,7 @@ What goes wrong most often:
 | Ask for a second tap | `ConfirmTap` |
 | React to a long press | `bindHold` |
 | Set brightness, warmth or colour | `ui/level-bar.ts`, `devices/light/brightness.ts` |
-| Show and set a thermostat | `features/climate/dial.ts`, `ThermostatTargets` |
+| Read, show and set a thermostat | `readThermostat`, `features/climate/dial.ts`, `ThermostatTargets` |
 | Count or switch a room's lamps | `lampState`, `roomLights` in `devices/light/lamps.ts` |
 | Load history or a forecast | `HistoryRequest`, `ForecastFeed` |
 | Show a time, date or area | `timeText`, `dateText`, `areaText` |

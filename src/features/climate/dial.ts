@@ -2,77 +2,82 @@
 
 import { clamp, oneDecimal } from '../../core/num.ts';
 import { esc } from '../../core/text.ts';
-import { targetTemperature } from '../../devices/climate/thermostat.ts';
-import type { DialScale, ThermostatTargets, readThermostat } from '../../devices/climate/thermostat.ts';
+import { sameTarget, targetEnds, targetOf, targetTemperature, targetText } from '../../devices/climate/thermostat.ts';
+import type { DialScale, Target, ThermostatTargets, readThermostat } from '../../devices/climate/thermostat.ts';
+import { BLUE } from '../../ui/colors.ts';
 
-/** A point on a circle (centre cx, cy and radius r) at angle `deg`, as [x, y]. */
-export const polar = (cx: number, cy: number, r: number, deg: number): [number, number] => {
+type Reading = ReturnType<typeof readThermostat>;
+type Angle = number;
+
+/** The ring is a circle round this point of the drawing, open at the bottom: it spans ARC degrees to both sides of the top. */
+const MIDDLE = 100;
+const RADIUS = 96;
+const ARC = 130;
+
+/** A point at angle `deg`, `r` from the middle. */
+const polar = (r: number, deg: Angle, digits = 1): [x: string, y: string] => {
   const a = ((deg - 90) * Math.PI) / 180;
-  return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  return [(MIDDLE + r * Math.cos(a)).toFixed(digits), (MIDDLE + r * Math.sin(a)).toFixed(digits)];
 };
 
-/** SVG path data for an arc from angle `from` to angle `to`. */
-export const arcPath = (cx: number, cy: number, r: number, from: number, to: number) => {
-  const [x0, y0] = polar(cx, cy, r, from);
-  const [x1, y1] = polar(cx, cy, r, to);
-  return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
-};
+/** SVG path data for a piece of the ring. */
+const arcPath = (from: Angle, to: Angle) =>
+  `M${polar(RADIUS, from, 2).join(' ')} A${RADIUS} ${RADIUS} 0 ${to - from > 180 ? 1 : 0} 1 ${polar(RADIUS, to, 2).join(' ')}`;
 
-/** Where a temperature is on a ring that spans `arc` degrees to both sides of the top. */
-export const dialAngle = (t: number, { low, high }: DialScale, arc = 130) => arc * clamp((2 * t - low - high) / (high - low), -1, 1);
+/** Where a temperature is on the ring. */
+export const dialAngle = (t: number, { low, high }: DialScale): Angle => ARC * clamp((2 * t - low - high) / (high - low), -1, 1);
 /** Lines at every few degrees: their angle, and whether it is a longer one. */
-export const dialTicks = (scale: DialScale, arc = 130) => {
-  const ticks: { angle: number; major: boolean }[] = [];
-  for (let t = scale.low; t <= scale.high; t += scale.tick) ticks.push({ angle: dialAngle(t, scale, arc), major: (t - scale.low) % scale.major === 0 });
+export const dialTicks = (scale: DialScale) => {
+  const ticks: { angle: Angle; major: boolean }[] = [];
+  for (let t = scale.low; t <= scale.high; t += scale.tick) ticks.push({ angle: dialAngle(t, scale), major: (t - scale.low) % scale.major === 0 });
   return ticks;
 };
 
-/** All dials use a centre of (100,100) in SVG coordinates, including the cropped Fancy dial. */
-interface DialDrag {
-  dot: Element | null;
-  lock(active: boolean): void;
-  arc?: number;
-  radius?: number;
-}
+/** The line under the temperature. */
+const caption = (target: Target | null) => (target == null ? '' : (typeof target === 'number' ? 'target ' : '') + targetText(target));
 
-export function dragDial(
-  ev: PointerEvent, ring: SVGElement, targets: ThermostatTargets, id: string,
-  { dot, lock, arc = 130, radius = 96 }: DialDrag,
-) {
+/** Drags the target along the ring until it is let go. Of a range, the end nearest to the finger moves. `lock` holds redraws back. */
+export function dragDial(ev: PointerEvent, ring: SVGElement, targets: ThermostatTargets, id: string, lock: (active: boolean) => void) {
   const svg = ring.ownerSVGElement;
   const attrs = targets.attrs(id);
   const { scale } = targets;
   const matrix = svg?.getScreenCTM();
-  if (!svg || !attrs || !dot || !matrix || ev.isPrimary === false || ev.button !== 0) return;
+  const from = targets.get(id) ?? targetOf(attrs);
+  if (!svg || !attrs || !matrix || from == null || ev.isPrimary === false || ev.button !== 0) return;
   const inverse = matrix.inverse();
-  const point = (e: PointerEvent) => new DOMPoint(e.clientX, e.clientY).matrixTransform(inverse);
-  const label = svg.querySelector('.tg') || svg.querySelectorAll('text')[1];
   const cell = svg.closest('.dc,.cell');
-  let target: number | null | undefined;
+  let target = from;
+  let end: 0 | 1 | undefined;
   const show = (e: PointerEvent) => {
     if (e.pointerId !== ev.pointerId) return;
-    const { x, y } = point(e);
-    const angle = Math.atan2(x - 100, 100 - y) * 180 / Math.PI;
-    target = targetTemperature(attrs, (scale.low + scale.high) / 2 + angle * (scale.high - scale.low) / 2 / arc, scale, true);
-    if (target == null) return;
-    const [cx, cy] = polar(100, 100, radius, dialAngle(target, scale, arc));
-    dot.setAttribute('cx', cx.toFixed(1));
-    dot.setAttribute('cy', cy.toFixed(1));
-    dot.setAttribute('r', radius === 96 ? '10' : '9');
-    if (label) label.textContent = 'target ' + oneDecimal(target) + '°';
+    const { x, y } = new DOMPoint(e.clientX, e.clientY).matrixTransform(inverse);
+    const angle = Math.atan2(x - MIDDLE, MIDDLE - y) * 180 / Math.PI;
+    const t = targetTemperature(attrs, (scale.low + scale.high + angle * (scale.high - scale.low) / ARC) / 2, scale, true);
+    if (t == null) return;
+    if (typeof from === 'number') target = t;
+    else {
+      const [low, high] = from;
+      end ??= Math.abs(t - low) <= Math.abs(t - high) ? 0 : 1;
+      target = end ? [low, Math.max(low, t)] : [Math.min(high, t), high];
+    }
+    const [cx, cy] = polar(RADIUS, dialAngle(targetEnds(target)[end ?? 0]!, scale));
+    const dot = svg.querySelectorAll('.mk')[end ?? 0];
+    dot?.setAttribute('cx', cx);
+    dot?.setAttribute('cy', cy);
+    dot?.setAttribute('r', '10');
+    const label = svg.querySelector('.tg');
+    if (label) label.textContent = caption(target);
   };
-  const end = (e: PointerEvent) => {
+  const ends = ['pointerup', 'pointercancel', 'lostpointercapture'] as const;
+  const release = (e: PointerEvent) => {
     if (e.pointerId !== ev.pointerId) return;
     ring.removeEventListener('pointermove', show);
-    ring.removeEventListener('pointerup', end);
-    ring.removeEventListener('pointercancel', end);
-    ring.removeEventListener('lostpointercapture', end);
+    for (const type of ends) ring.removeEventListener(type, release);
     cell?.classList.remove('drag');
     lock(false);
     if (!ring.isConnected) return;
     if (e.type === 'pointerup') show(e);
-    const from = targets.get(id) ?? parseFloat(String(attrs.temperature));
-    if (e.type === 'pointerup' && target != null && target !== from) targets.set(id, target);
+    if (e.type === 'pointerup' && !sameTarget(target, from)) targets.set(id, target);
     else targets.card.redraw();
   };
   ev.preventDefault();
@@ -82,33 +87,41 @@ export function dragDial(
   lock(true);
   cell?.classList.add('drag');
   ring.addEventListener('pointermove', show);
-  ring.addEventListener('pointerup', end);
-  ring.addEventListener('pointercancel', end);
-  ring.addEventListener('lostpointercapture', end);
+  for (const type of ends) ring.addEventListener(type, release);
   show(ev);
 }
 
-/** Shared room dial. The wall panel crops the space below the ring. */
-export function dialSvg(t: ReturnType<typeof readThermostat>, entity?: string, large = false) {
-  const DIAL_FROM = -130;
-  const DIAL_TO = 130;
-  let ticks = '';
-  const { scale } = t;
-  for (const { angle, major } of dialTicks(scale)) {
-    const p1 = polar(100, 100, 86, angle);
-    const p2 = polar(100, 100, major ? 74 : 79, angle);
-    ticks += `<line x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}" stroke="#fff" stroke-width="${major ? 2.2 : 1.3}" opacity=".35"/>`;
-  }
-  const dot = polar(100, 100, 96, dialAngle(t.target ?? scale.low, scale));
-  const end = t.current != null ? Math.max(dialAngle(t.current, scale), -129) : -129;
-  const ring = arcPath(100, 100, 96, DIAL_FROM, DIAL_TO);
-  return `<svg viewBox="${large ? '-12 -12 224 204' : '0 0 200 200'}">
-    ${t.heating ? `<circle class="halo${large ? ' th' : ''}" cx="100" cy="100" r="92" fill="${t.color}" opacity=".2"/>` : ''}
-    <path d="${ring}" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" opacity=".14"/>
-    ${t.current != null ? `<path d="${arcPath(100, 100, 96, DIAL_FROM, end)}" fill="none" stroke="${t.color}" stroke-width="13" stroke-linecap="round" style="filter:drop-shadow(0 0 6px ${t.color})"/>` : ''}
-    ${ticks}${t.target != null ? `<circle class="mk" cx="${dot[0].toFixed(1)}" cy="${dot[1].toFixed(1)}" r="8" fill="#fff" stroke="${t.color}" stroke-width="4"/>` : ''}
-    <text x="100" y="112" text-anchor="middle" font-size="${large ? 50 : 46}" font-weight="200" fill="#fff">${t.current == null ? '–' : oneDecimal(t.current)}<tspan font-size="20" dy="-17">°</tspan></text>
-    <text class="tg" x="100" y="136" text-anchor="middle" font-size="15" fill="#fff" opacity=".75">${t.off ? 'OFF' : t.target != null ? 'target ' + oneDecimal(t.target) + '°' : ''}</text>
-    <path class="hit" data-e="${esc(entity)}" d="${ring}" fill="none" stroke="transparent" stroke-width="36" stroke-linecap="round" pointer-events="stroke"/>
-    </svg>`;
+/**
+ * The dial of a room: its temperature on the ring and in the middle, a dot at the target (at both ends of a range), and a
+ * glow while it heats or cools. `large` leaves out the space below the ring, for the wall panel. `ink` is the colour of the
+ * text and lines: a card on a dashboard of any theme takes the theme's.
+ */
+export function dialSvg(t: Reading, entity?: string, { large = false, ink = '#fff' } = {}) {
+  const line = (d: string, colour: string, width: number, more = '') =>
+    `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${width}" stroke-linecap="round"${more}/>`;
+  const text = (y: number, size: number, more: string, words: string) =>
+    `<text${more} x="${MIDDLE}" y="${y}" text-anchor="middle" font-size="${size}"${size > 20 ? ' font-weight="200"' : ''}`
+      + ` fill="${ink}"${size > 20 ? '' : ' opacity=".75"'}>${words}</text>`;
+  const ring = arcPath(-ARC, ARC);
+  const glow = t.heating ? t.color : t.cooling ? BLUE : '';
+  const ticks = dialTicks(t.scale).map(({ angle, major }) => {
+    const [[x1, y1], [x2, y2]] = [polar(86, angle), polar(major ? 74 : 79, angle)];
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ink}" stroke-width="${major ? 2.2 : 1.3}" opacity=".35"/>`;
+  });
+  const dots = targetEnds(t.target).map((target) => {
+    const [cx, cy] = polar(RADIUS, dialAngle(target, t.scale));
+    return `<circle class="mk" cx="${cx}" cy="${cy}" r="8" fill="#fff" stroke="${t.color}" stroke-width="4"/>`;
+  });
+  return [
+    `<svg viewBox="${large ? '-12 -12 224 204' : '0 0 200 200'}">`,
+    glow && `<circle class="halo" cx="${MIDDLE}" cy="${MIDDLE}" r="92" fill="${glow}" opacity=".2"/>`,
+    line(ring, ink, 13, ' opacity=".14"'),
+    // At least a dot of the ring shows, also on the coldest day.
+    t.current != null && line(arcPath(-ARC, Math.max(dialAngle(t.current, t.scale), 1 - ARC)), t.color, 13, ` style="filter:drop-shadow(0 0 6px ${t.color})"`),
+    ...ticks, ...dots,
+    text(112, large ? 50 : 46, '', `${t.current == null ? '–' : oneDecimal(t.current)}<tspan font-size="20" dy="-17">°</tspan>`),
+    text(136, 15, ' class="tg"', t.off ? t.word.toUpperCase() : caption(t.target)),
+    `<path class="hit" data-e="${esc(entity)}" d="${ring}" fill="none" stroke="transparent" stroke-width="36" stroke-linecap="round" pointer-events="stroke"/>`,
+    '</svg>',
+  ].filter(Boolean).join('');
 }

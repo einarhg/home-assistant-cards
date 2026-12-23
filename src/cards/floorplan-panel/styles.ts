@@ -278,11 +278,11 @@ export const CSS = [
   `.clim .big small{font-size:${u(2.4)};opacity:.6}`,
   `.clim .st{font-size:${u(1.9)};opacity:.75;display:flex;align-items:center;gap:${u(.8)};height:${u(2.6)}}`,
   `.clim .st ha-icon{--mdc-icon-size:${u(2.6)}}`,
-  '.clim.heat .st{color:#ffb27a}',
+  '.clim.heat .st{color:#ffb27a}.clim.cool .st{color:#7dd3fc}',
   '.clim.heat .st ha-icon{animation:warmi 7s ease-in-out infinite}',
   '@keyframes warmi{0%,100%{opacity:.45}50%{opacity:1}}',
   `.tgt{display:flex;align-items:center;gap:2px}`,
-  `.tgt .val{width:54px;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}`,
+  `.tgt .val{min-width:54px;text-align:center;white-space:nowrap;font-size:18px;font-variant-numeric:tabular-nums}`,
   `.rb{width:${u(6.4)};height:${u(6.4)}}`,
   `.rb ha-icon{--mdc-icon-size:${u(3.2)}}`,
   // light rows: the shared level bar, a little taller, its icon well the on/off button

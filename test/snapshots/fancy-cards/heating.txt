@@ -13,7 +13,7 @@
 <button data-a="metric" data-metric="humidity" aria-pressed="false">Humidity</button></nav>
 <div class="comparison">
 <div>
-<button class="room" data-a="room" data-index="0" data-selected="true" data-entity="climate.demo_living_room_thermostat"><span>Living room<small>Target 22°</small></span><span class="plot">
+<button class="room" data-a="room" data-index="0" data-selected="true" data-entity="climate.demo_living_room_thermostat"><span>Living room<small>Target 22.0°</small></span><span class="plot">
 <svg viewBox="0 0 288 60" preserveAspectRatio="none" aria-hidden="true">
 <path d="M0 18.13043478260868h288" stroke="#c4d0e6" stroke-dasharray="4 4"></path>
 <circle cx="6" cy="31.173913043478294" r="1.7" fill="currentColor"></circle>
@@ -64,7 +64,7 @@
 <path d="M270 20.304347826086975L282 20.304347826086975" stroke="currentColor" stroke-width="2.6"></path>
 <circle cx="282" cy="20.304347826086975" r="1.7" fill="currentColor"></circle></svg></span><b>21.9°</b>
 <ha-icon icon="mdi:chevron-right"></ha-icon></button>
-<button class="room" data-a="room" data-index="1" data-selected="false" data-entity="climate.demo_bathroom_thermostat"><span>Bathroom<small>Target 22°</small></span><span class="plot">
+<button class="room" data-a="room" data-index="1" data-selected="false" data-entity="climate.demo_bathroom_thermostat"><span>Bathroom<small>Target 22.0°</small></span><span class="plot">
 <svg viewBox="0 0 288 60" preserveAspectRatio="none" aria-hidden="true">
 <path d="M0 49h288" stroke="#c4d0e6" stroke-dasharray="4 4"></path>
 <circle cx="6" cy="32.999999999999986" r="1.7" fill="currentColor"></circle>
@@ -119,7 +119,7 @@
 <header>
 <h2>Living room</h2>
 <div class="target">
-<button data-a="target" data-step="-1" aria-label="Lower target">−</button>Target 22°
+<button data-a="target" data-step="-1" aria-label="Lower target">−</button>Target 22.0°
 <button data-a="target" data-step="1" aria-label="Raise target">+</button></div></header>
 <div class="reading"><strong>21.9°</strong><span>Temperature now</span></div>
 <div class="chart">
@@ -184,10 +184,10 @@
 [1] data-a=metric data-metric=humidity "Humidity"
   tap 1: only the screen changed
   tap 2: nothing
-[2] data-a=room data-entity=climate.demo_living_room_thermostat data-index=0 data-selected=true "Living roomTarget 22° 21.9°"
+[2] data-a=room data-entity=climate.demo_living_room_thermostat data-index=0 data-selected=true "Living roomTarget 22.0° 21.9°"
   tap 1: more-info climate.demo_living_room_thermostat
   tap 2: more-info climate.demo_living_room_thermostat
-[3] data-a=room data-entity=climate.demo_bathroom_thermostat data-index=1 data-selected=false "BathroomTarget 22° 23.0°"
+[3] data-a=room data-entity=climate.demo_bathroom_thermostat data-index=1 data-selected=false "BathroomTarget 22.0° 23.0°"
   tap 1: only the screen changed
   tap 2: more-info climate.demo_bathroom_thermostat
 [4] data-a=target data-step=-1 "−"

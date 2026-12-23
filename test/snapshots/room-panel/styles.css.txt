@@ -200,7 +200,7 @@ button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none
 }
 .fglow{opacity:.3}
 .halo{animation:pulse 2.6s ease-in-out infinite}
-.halo.th{animation:thpulse 8s linear infinite}
+.therm .halo{animation:thpulse 8s linear infinite}
 @keyframes thpulse{0%{opacity:.120}
 10%{opacity:.133}
 20%{opacity:.168}

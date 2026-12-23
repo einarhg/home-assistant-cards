@@ -136,8 +136,12 @@ The home's buttons with `room-panel` in `show` are here, and the menu for films 
 `custom:heating-history-card`
 
 24 hours of time-weighted hourly readings of every room with a thermostat, and its current target, which is drawn for
-comparison. Rooms with a `valve` also show how far the radiator was open. Tap a room to open its thermostat. The history
-refreshes every five minutes.
+comparison. Rooms with a `valve` also show how far the radiator was open. A room without a sensor of its own shows what its
+thermostat reads now: Home Assistant keeps no history of that. Tap a room to open its thermostat. The history refreshes
+every five minutes.
+
+On every card, a thermostat that keeps a range shows both ends. − and + move them together, and the ring moves the end
+nearest to your finger.
 
 ## Films
 

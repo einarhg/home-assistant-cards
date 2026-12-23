@@ -19,7 +19,7 @@
 <div class="card therm">
 <div class="dial">
 <svg viewBox="-12 -12 224 204">
-<circle class="halo th" cx="100" cy="100" r="92" fill="rgb(255,200,99)" opacity=".2"></circle>
+<circle class="halo" cx="100" cy="100" r="92" fill="rgb(255,200,99)" opacity=".2"></circle>
 <path d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" opacity=".14"></path>
 <path d="M26.46 161.71 A96 96 0 0 1 149.73 17.89" fill="none" stroke="rgb(255,200,99)" stroke-width="13" stroke-linecap="round" style="filter:drop-shadow(0 0 6px rgb(255,200,99))"></path>
 <line x1="34.1" y1="155.3" x2="43.3" y2="147.6" stroke="#fff" stroke-width="2.2" opacity=".35"></line>
@@ -88,4 +88,4 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Washer needs you"
-  tap 1: more-info sensor.demo_washing_machine_operation_state; html 71c7fec7
+  tap 1: more-info sensor.demo_washing_machine_operation_state; html b2e3a513

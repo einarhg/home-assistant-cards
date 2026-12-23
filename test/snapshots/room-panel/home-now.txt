@@ -19,7 +19,7 @@
 <div class="card therm">
 <div class="dial">
 <svg viewBox="-12 -12 224 204">
-<circle class="halo th" cx="100" cy="100" r="92" fill="rgb(255,200,99)" opacity=".2"></circle>
+<circle class="halo" cx="100" cy="100" r="92" fill="rgb(255,200,99)" opacity=".2"></circle>
 <path d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" opacity=".14"></path>
 <path d="M26.46 161.71 A96 96 0 0 1 149.73 17.89" fill="none" stroke="rgb(255,200,99)" stroke-width="13" stroke-linecap="round" style="filter:drop-shadow(0 0 6px rgb(255,200,99))"></path>
 <line x1="34.1" y1="155.3" x2="43.3" y2="147.6" stroke="#fff" stroke-width="2.2" opacity=".35"></line>
@@ -88,28 +88,28 @@
 
 ## Buttons
 [0] data-act=nav data-path=music "Music"
-  tap 1: navigate /harness.html/music; html df446b89
+  tap 1: navigate /harness.html/music; html 269bf6d9
 [1] drag data-e=climate.demo_living_room_thermostat ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":25}; html 183bff2b
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":25}; html e07f57b7
 [2] data-act=minus ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":21.5}; html 8e4a8fb2
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":21.5}; html 9efb5e5e
 [3] data-act=mode data-mode=heat ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"heat"}; html df446b89
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"heat"}; html 269bf6d9
 [4] data-act=mode data-mode=off ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"off"}; html df446b89
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"off"}; html 269bf6d9
 [5] data-act=plus ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":22.5}; html cc2374a0
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":22.5}; html f6dd78b0
 [6] data-act=light ""
-  tap 1: call light.toggle {"entity_id":"light.demo_living_room"}; html df446b89
+  tap 1: call light.toggle {"entity_id":"light.demo_living_room"}; html 269bf6d9
 [7] data-act=nav data-path=lights ""
   tap 1: button text "All off"; button class "pill"; html 096891e1
 [8] data-act=scene data-ent=scene.demo_living_room_chill_2 "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_chill_2"}; html df446b89
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_chill_2"}; html 269bf6d9
 [9] data-act=scene data-ent=scene.demo_living_room_energize "Energize"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_energize"}; html df446b89
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_energize"}; html 269bf6d9
 [10] data-act=cleanup data-id=robot "Vacuum this roomCharged"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}; button text "Vacuum this roomStarting…"; html 6e798e4b
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}; button text "Vacuum this roomStarting…"; html 8b67c63b
 [11] data-act=action data-id=script.demo_goodnight "Goodnight"
-  tap 1: call script.turn_on {"entity_id":"script.demo_goodnight"}; toast "Goodnight"; html 8f501a63
+  tap 1: call script.turn_on {"entity_id":"script.demo_goodnight"}; toast "Goodnight"; html 8373aad3
 [12] slide div.lvb.on.tall "Living room50%"
-  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Living room67%"; html c84dc054
+  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Living room67%"; html b09eab44

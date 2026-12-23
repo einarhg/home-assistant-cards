@@ -1,10 +1,12 @@
-import { ThermostatTargets } from '../../devices/climate/thermostat.ts';
+import { ThermostatTargets, readThermostat, targetEnds, targetText } from '../../devices/climate/thermostat.ts';
+import type { Target } from '../../devices/climate/thermostat.ts';
 import { BaseCard, defineCard } from '../../ui/base-card.ts';
-import { attrOf, numberOf, openMoreInfo } from '../../core/ha.ts';
+import { numberOf, openMoreInfo } from '../../core/ha.ts';
 import type { HassServices, HassStates } from '../../core/ha.ts';
 import { HistoryRequest } from '../../core/history.ts';
 import type { HassWebSocket, HistoryResult } from '../../core/history.ts';
 import type { Room } from '../../home/home.ts';
+import { roomReadings } from '../../home/rooms.ts';
 import { oneDecimal } from '../../core/num.ts';
 import { timeText } from '../../core/time.ts';
 import { esc } from '../../core/text.ts';
@@ -43,8 +45,9 @@ export function hourly(history: HistoryResult, id: string) {
   return bins.map(b => b.duration ? b.total / b.duration : null);
 }
 
-function plot(values: (number | null)[], target: number | null, valve: boolean) {
-  const nums = [...values, target].filter((v): v is number => v != null);
+/** A day as a line, or as columns for a valve, with a dashed line at the target or at both ends of its range. */
+function plot(values: (number | null)[], targets: readonly number[], valve: boolean) {
+  const nums = [...values, ...targets].filter((v): v is number => v != null);
   if (!values.some(v => v != null)) return '<small>No history</small>';
   const lo = valve ? 0 : Math.min(...nums) - .25;
   const hi = valve ? Math.max(10, Math.ceil(Math.max(...nums) / 10) * 10) : Math.max(...nums) + .25;
@@ -56,9 +59,10 @@ function plot(values: (number | null)[], target: number | null, valve: boolean) 
     const prev = values[i-1];
     return `${prev == null ? '' : `<path d="M${x-12} ${y(prev)}L${x} ${y(v)}" stroke="currentColor" stroke-width="2.6"/>`}<circle cx="${x}" cy="${y(v)}" r="1.7" fill="currentColor"/>`;
   }).join('');
-  return `<svg viewBox="0 0 288 60" preserveAspectRatio="none" aria-hidden="true">
-    ${target == null ? '' : `<path d="M0 ${y(target)}h288" stroke="#c4d0e6" stroke-dasharray="4 4"/>`}${marks}</svg>`;
+  const lines = targets.map((target) => `<path d="M0 ${y(target)}h288" stroke="#c4d0e6" stroke-dasharray="4 4"/>`).join('');
+  return `<svg viewBox="0 0 288 60" preserveAspectRatio="none" aria-hidden="true">${lines}${marks}</svg>`;
 }
+const format = (m: Metric, v: number | null | undefined) => (v == null ? '—' : m === 'temperature' ? oneDecimal(v) + '°' : Math.round(v) + '%');
 
 /** One rule per line, each only for the card as a page of its own or a tab, not in a popup. */
 const page = (rules: string) => rules.trim().split('\n').map((rule) => `:host(:not([embedded])) ${rule.trim()}`.replace(' {', '{')).join('\n');
@@ -143,29 +147,45 @@ class Heating extends BaseCard<object, Hass> {
       this.redraw();
     }
   }
+  /** The reading now: from the room's sensor, else from its thermostat. */
+  private now(r: HeatedRoom, m = this.metric) {
+    return m === 'valve' ? numberOf(this.hass, r.valve) : roomReadings(this.hass, r)[m === 'temperature' ? 'temp' : m];
+  }
+  private target(r: HeatedRoom) {
+    return readThermostat(this.hass, r.climate, this.home, this.targets.get(r.climate)).target;
+  }
+  /** The day of a room, or why there is none. Home Assistant keeps the readings of sensors, not of a thermostat. */
+  private trend(r: HeatedRoom, target: Target | null) {
+    const { history, metric: m } = this;
+    const id = r[m];
+    if (!id) return 'No sensor';
+    if (!history) return 'Loading…';
+    return history.err ? 'History unavailable' : plot(hourly(history, id), m === 'temperature' ? targetEnds(target) : [], m === 'valve');
+  }
   /** The big number and what it is: the reading now, or the average of the hour picked on the chart. */
   private reading(r: HeatedRoom, values: (number | null)[]) {
     const m = this.metric;
-    const format = (v?: number | null) => v == null ? '—' : m === 'temperature' ? oneDecimal(v) + '°' : Math.round(v) + '%';
-    if (this.picked == null || !this.history || !values.length) return [format(numberOf(this.hass, r[m])), metrics[m] + ' now'] as const;
+    if (this.picked == null || !this.history || !values.length) return [format(m, this.now(r)), metrics[m] + ' now'] as const;
     const time = timeText(this.history.start + this.picked * hour, this.home);
-    return [format(values[this.picked]), time + ' · Hourly average'] as const;
+    return [format(m, values[this.picked]), time + ' · Hourly average'] as const;
   }
   private detail(r: HeatedRoom) {
-    const m = this.metric;
-    const target = this.targets.get(r.climate) ?? attrOf(this.hass, r.climate, 'temperature');
-    const set = typeof target === 'number' ? target : null;
-    const history = this.history;
-    const values = history && !history.err && r[m] ? hourly(history, r[m]) : [];
+    const { metric: m, history } = this;
+    const id = r[m];
+    const target = this.target(r);
+    const values = history && !history.err && id ? hourly(history, id) : [];
     const numbers = values.filter((v): v is number => v != null);
-    const format = (v: number) => m === 'temperature' ? oneDecimal(v) + '°' : Math.round(v) + '%';
     const [value, label] = this.reading(r, numbers.length ? values : []);
+    const step = (by: number, sign: string, label: string) => `<button data-a="target" data-step="${by}" aria-label="${label}">${sign}</button>`;
+    const range = `Low ${format(m, Math.min(...numbers))} · High ${format(m, Math.max(...numbers))}`;
+    const none = !id ? 'No history: this room has no sensor for it' : history ? 'No history available' : 'Loading…';
     return `<section class="detail">
-      <header><h2>${esc(r.name)}</h2>${set == null ? '' : `<div class="target"><button data-a="target" data-step="-1" aria-label="Lower target">−</button>Target ${set}°<button data-a="target" data-step="1" aria-label="Raise target">+</button></div>`}</header>
+      <header><h2>${esc(r.name)}</h2>${target == null ? ''
+        : `<div class="target">${step(-1, '−', 'Lower target')}Target ${targetText(target)}${step(1, '+', 'Raise target')}</div>`}</header>
       <div class="reading"><strong>${value}</strong><span>${label}</span></div>
-      ${numbers.length ? `<div class="chart">${plot(values, m === 'temperature' ? set : null, m === 'valve')}
+      ${numbers.length ? `<div class="chart">${this.trend(r, target)}
         <input type="range" min="0" max="23" value="${this.picked ?? 23}" aria-label="Inspect hourly averages"></div>
-        <footer><span>24 hours ago</span><span>Low ${format(Math.min(...numbers))} · High ${format(Math.max(...numbers))}</span><span>Now</span></footer>` : `<small>${history ? 'No history available' : 'Loading…'}</small>`}
+        <footer><span>24 hours ago</span><span>${range}</span><span>Now</span></footer>` : `<small>${none}</small>`}
     </section>`;
   }
 
@@ -196,27 +216,27 @@ class Heating extends BaseCard<object, Hass> {
     });
   }
 
+  /** A room of the list. In a popup there is no room beside it to pick. */
+  private row(r: HeatedRoom, i: number, compact: boolean) {
+    const target = this.target(r);
+    return `<button class="room" data-a="room" data-index="${i}" data-selected="${!compact && i === this.selected}" data-entity="${esc(r.climate)}">
+      <span>${esc(r.name)}<small>${target == null ? 'No target' : 'Target ' + targetText(target)}</small></span>
+      <span class="plot">${this.trend(r, target)}</span><b>${format(this.metric, this.now(r))}</b>
+      <ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
+  }
+
   override render() {
-    const history = this.history;
-    const tabs = (Object.keys(metrics) as Metric[]).filter(k => this.rooms.some(r => r[k]));
-    if (!tabs.includes(this.metric) && tabs.length) this.metric = tabs[0]!;
+    const tabs = (Object.keys(metrics) as Metric[]).filter((k) => k === 'temperature' || this.rooms.some((r) => r[k] || this.now(r, k) != null));
+    if (!tabs.includes(this.metric)) this.metric = 'temperature';
     const m = this.metric;
     const compact = this.hasAttribute('embedded');
     const room = this.rooms[this.selected];
+    const about = m === 'temperature' ? ' · Dashed line shows target' : m === 'valve' ? ' · Each row scales to its peak' : '';
+    const hint = compact || this.rooms.length < 2 ? 'Tap a room for its thermostat' : 'Tap the selected room to open its thermostat';
     return `<main><article><header><h2><ha-icon icon="mdi:thermometer-lines"></ha-icon>Heating by room</h2><span>Last 24 hours</span></header>
-      <nav>${tabs.map(k => `<button data-a="metric" data-metric="${k}" aria-pressed="${m===k}">${metrics[k]}</button>`).join('')}</nav>
-      <div class="comparison"><div>${this.rooms.map((r,i) => {
-        const value = numberOf(this.hass, r[m]);
-        const target = this.targets.get(r.climate) ?? attrOf(this.hass, r.climate, 'temperature');
-        const set = typeof target === 'number' ? target : null;
-        const trend = !history ? 'Loading…' : history.err || !r[m] ? 'History unavailable' :
-          plot(hourly(history, r[m]), m === 'temperature' ? set : null, m === 'valve');
-        return `<button class="room" data-a="room" data-index="${i}" data-selected="${!compact && i === this.selected}" data-entity="${esc(r.climate)}">
-          <span>${esc(r.name)}<small>${set == null ? 'No target' : 'Target ' + set + '°'}</small></span>
-          <span class="plot">${trend}</span><b>${value == null ? '—' : m === 'temperature' ? oneDecimal(value)+'°' : Math.round(value)+'%'}</b>
-          <ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
-      }).join('')}</div>${!compact && room ? this.detail(room) : ''}</div>
-      <footer><span>Hourly averages${m === 'temperature' ? ' · Dashed line shows target' : m === 'valve' ? ' · Each row scales to its peak' : ''}</span><span>${compact || this.rooms.length < 2 ? 'Tap a room for its thermostat' : 'Tap the selected room to open its thermostat'}</span></footer>
+      <nav>${tabs.map((k) => `<button data-a="metric" data-metric="${k}" aria-pressed="${m === k}">${metrics[k]}</button>`).join('')}</nav>
+      <div class="comparison"><div>${this.rooms.map((r, i) => this.row(r, i, compact)).join('')}</div>${!compact && room ? this.detail(room) : ''}</div>
+      <footer><span>Hourly averages${about}</span><span>${hint}</span></footer>
     </article></main>`;
   }
   static override styles = panelCss + `

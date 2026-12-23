@@ -34,7 +34,7 @@ test('areas and temperatures are converted, and back', () => {
 });
 
 test('the same warmth has the same colour and place on the dial in both units', () => {
-  const read = (t: number, temperature: '°C' | '°F') => readThermostat({ states: { c: { state: 'heat', attributes: { current_temperature: t } } } }, 'c', { temperature });
+  const read = (t: number, temperature: '°C' | '°F') => readThermostat({ states: { c: { state: 'heat', attributes: { current_temperature: t } } } }, 'c', { units: { ...unitsOf(), temperature }, climateModes: [] });
   const [c, f] = [read(22, '°C'), read(71.6, '°F')];
   assert.equal(c.color, f.color);
   assert.ok(Math.abs(dialAngle(22, c.scale) - dialAngle(71.6, f.scale)) < 0.001);

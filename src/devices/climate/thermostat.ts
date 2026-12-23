@@ -1,11 +1,12 @@
 // Thermostats: what they report, and setting their target. Any climate entity works.
 
-import { stateObj } from '../../core/ha.ts';
+import { isMissing, stateObj } from '../../core/ha.ts';
 import type { HassStates, ServiceData } from '../../core/ha.ts';
-import { clamp } from '../../core/num.ts';
+import { clamp, oneDecimal } from '../../core/num.ts';
 import { humanize } from '../../core/text.ts';
 import { celsius } from '../../core/units.ts';
 import type { Units } from '../../core/units.ts';
+import type { Home } from '../../home/home.ts';
 import { tempColor } from '../../ui/colors.ts';
 
 /** The temperatures on a dial, and what a thermostat that doesn't say gets. */
@@ -16,25 +17,60 @@ const SCALES: Record<Units['temperature'], DialScale> = {
 };
 export const dialScale = ({ temperature }: Pick<Units, 'temperature'>) => SCALES[temperature];
 
-/** What a dial shows for a climate entity: temperatures in the home's unit or null, heating, and off (or missing). */
-export function readThermostat(hass: HassStates | undefined, id: string | undefined, units: Pick<Units, 'temperature'>, pending?: number | null) {
+type ThermostatAttributes = Readonly<Record<string, unknown>>;
+const degrees = (value: unknown) => {
+  const t = parseFloat(String(value));
+  return Number.isFinite(t) ? t : null;
+};
+
+/** What a thermostat aims for: one temperature, or both ends of a range. */
+export type Target = number | readonly [low: number, high: number];
+export const targetEnds = (target: Target | null): readonly number[] => (target == null ? [] : typeof target === 'number' ? [target] : target);
+/** "21.5°", "20.0–23.0°" for a range, or "–" when it aims for nothing. */
+export const targetText = (target: Target | null) => (target == null ? '–' : `${targetEnds(target).map(oneDecimal).join('–')}°`);
+export const sameTarget = (a: Target | null, b: Target | null) => {
+  const [these, those] = [targetEnds(a), targetEnds(b)];
+  return these.length === those.length && these.every((t, i) => Math.abs(t - those[i]!) < 0.001);
+};
+/** The target a thermostat reports. One that is off often has none. */
+export function targetOf(attrs: ThermostatAttributes = {}): Target | null {
+  const [low, high] = [degrees(attrs.target_temp_low), degrees(attrs.target_temp_high)];
+  return degrees(attrs.temperature) ?? (low != null && high != null ? [low, high] : null);
+}
+
+/** A mode in words: "heat_cool" is "Heat/cool". */
+export const modeName = (mode: string) => ({ heat_cool: 'Heat/cool', fan_only: 'Fan' })[mode] ?? humanize(mode);
+/** What it says it is doing (`hvac_action`), in a word. "off" in another mode than off means that it rests. */
+const DOING: Readonly<Record<string, string | undefined>> = {
+  heating: 'Heating', preheating: 'Heating', cooling: 'Cooling', drying: 'Drying', fan: 'Fan', defrosting: 'Defrosting', idle: 'Idle', off: 'Idle',
+};
+
+/** Everything a card shows of a thermostat, in the home's unit. `pending`: a target just set here. */
+export function readThermostat(
+  hass: HassStates | undefined, id: string | undefined, { units, climateModes }: Pick<Home, 'units' | 'climateModes'>, pending?: Target | null,
+) {
   const st = stateObj(hass, id);
-  const a = st?.attributes || {};
-  const current = a.current_temperature != null ? parseFloat(String(a.current_temperature)) : null;
+  const a = st?.attributes ?? {};
+  const mode = st?.state ?? 'unavailable';
+  const doing = DOING[String(a.hvac_action)];
+  const current = degrees(a.current_temperature);
   return {
     current,
-    target: pending ?? (a.temperature != null ? parseFloat(String(a.temperature)) : null),
-    heating: a.hvac_action === 'heating',
-    off: !st || st.state === 'off' || st.state === 'unavailable',
+    target: pending ?? targetOf(a),
+    mode,
+    /** The modes it has that get a button in this home. */
+    modes: (Array.isArray(a.hvac_modes) ? a.hvac_modes : []).filter((m: unknown): m is string => typeof m === 'string' && climateModes.includes(m)),
+    /** One that doesn't say what it is doing gets its mode: "Idle" would be a guess. */
+    word: isMissing(mode) ? 'Offline' : mode === 'off' ? 'Off' : doing ?? modeName(mode),
+    heating: doing === 'Heating',
+    cooling: doing === 'Cooling',
+    /** Off, or not there. */
+    off: isMissing(mode) || mode === 'off',
     color: tempColor(current == null ? null : celsius(current, units)),
     scale: dialScale(units),
   };
 }
 
-/** A mode in words: "heat_cool" is "Heat/cool". */
-export const modeName = (mode: string) => ({ heat_cool: 'Heat/cool', fan_only: 'Fan' })[mode] ?? humanize(mode);
-
-type ThermostatAttributes = Readonly<Record<string, unknown>>;
 const stepOf = (attrs: ThermostatAttributes, scale: DialScale) => Number(attrs.target_temp_step) > 0 ? Number(attrs.target_temp_step) : scale.step;
 
 /** Apply the device's step and limits. Only the ring is restricted to what it shows. */
@@ -47,6 +83,16 @@ export function targetTemperature(attrs: ThermostatAttributes, value: number, sc
   return Number.isFinite(t) ? Number(t.toFixed(4)) : null;
 }
 
+/** A target some degrees warmer or cooler. A range keeps its width, and stops when one end is at the limit. */
+function moved(attrs: ThermostatAttributes, from: Target, by: number, scale: DialScale): Target | null {
+  if (typeof from === 'number') return targetTemperature(attrs, from + by, scale);
+  const [low, high] = from;
+  const first = by > 0 ? high : low;
+  const end = targetTemperature(attrs, first + by, scale);
+  if (end == null) return null;
+  return [Number((low + end - first).toFixed(4)), Number((high + end - first).toFixed(4))];
+}
+
 /** Coalesce rapid taps per entity. A drag supersedes taps on the same thermostat only. */
 interface ThermostatHost {
   readonly home: { units: Pick<Units, 'temperature'> };
@@ -56,7 +102,7 @@ interface ThermostatHost {
   call(domain: string, service: string, data: ServiceData): PromiseLike<boolean>;
 }
 interface PendingTarget {
-  value: number;
+  value: Target;
   sent: boolean;
   send(): void;
   timer?: ReturnType<typeof setTimeout>;
@@ -88,10 +134,11 @@ export class ThermostatTargets {
     return stateObj(this.card.hass, id)?.attributes;
   }
 
+  /** The target just set here, until the thermostat reports it. */
   get(id: string) {
     const item = this.pending.get(id);
     if (!item) return null;
-    if (item.sent && Math.abs(parseFloat(String(this.attrs(id)?.temperature)) - item.value) < 0.001) {
+    if (item.sent && sameTarget(targetOf(this.attrs(id)), item.value)) {
       clearTimeout(item.timer);
       this.pending.delete(id);
       return null;
@@ -101,15 +148,16 @@ export class ThermostatTargets {
 
   step(id: string, direction: number) {
     const attrs = this.attrs(id);
-    if (!attrs) return;
-    const from = this.get(id) ?? parseFloat(String(attrs.temperature));
+    const from = this.get(id) ?? targetOf(attrs);
+    if (!attrs || from == null) return;
     const { scale } = this;
-    const value = targetTemperature(attrs, from + direction * stepOf(attrs, scale), scale);
-    if (value != null && value !== from) this.set(id, value, 400);
+    const value = moved(attrs, from, direction * stepOf(attrs, scale), scale);
+    if (value != null && !sameTarget(value, from)) this.set(id, value, 400);
   }
 
-  set(id: string, value: number, delay = 0) {
+  set(id: string, value: Target, delay = 0) {
     clearTimeout(this.pending.get(id)?.timer);
+    const target = typeof value === 'number' ? { temperature: value } : { target_temp_low: value[0], target_temp_high: value[1] };
     const send = async () => {
       clearTimeout(item.timer);
       item.sent = true;
@@ -117,7 +165,7 @@ export class ThermostatTargets {
         this.pending.delete(id);
         if (this.card.isConnected) this.card.redraw();
       }, 5000);
-      const accepted = await this.card.call('climate', 'set_temperature', { entity_id: id, temperature: value });
+      const accepted = await this.card.call('climate', 'set_temperature', { entity_id: id, ...target });
       if (!accepted && this.pending.get(id) === item) {
         clearTimeout(item.timer);
         this.pending.delete(id);

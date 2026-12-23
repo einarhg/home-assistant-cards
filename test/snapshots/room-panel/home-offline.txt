@@ -35,19 +35,13 @@
 <line x1="165.9" y1="155.3" x2="156.7" y2="147.6" stroke="#fff" stroke-width="2.2" opacity=".35"></line>
 <text x="100" y="112" text-anchor="middle" font-size="50" font-weight="200" fill="#fff">–
 <tspan font-size="20" dy="-17">°</tspan></text>
-<text class="tg" x="100" y="136" text-anchor="middle" font-size="15" fill="#fff" opacity=".75">OFF</text>
+<text class="tg" x="100" y="136" text-anchor="middle" font-size="15" fill="#fff" opacity=".75">OFFLINE</text>
 <path class="hit" data-e="climate.demo_living_room_thermostat" d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" fill="none" stroke="transparent" stroke-width="36" stroke-linecap="round" pointer-events="stroke"></path></svg></div>
 <div class="ctl">
-<button class="rb" data-act="minus" aria-label="Lower">
+<button class="rb dis" data-act="minus" aria-label="Lower">
 <ha-icon icon="mdi:minus"></ha-icon></button>
-<div class="modes">
-<button class="mode " style="--mc:#8a94ad" data-act="mode" data-mode="off" aria-label="off">
-<ha-icon icon="mdi:power"></ha-icon></button>
-<button class="mode " style="--mc:#4da3ff" data-act="mode" data-mode="auto" aria-label="auto">
-<ha-icon icon="mdi:calendar-sync"></ha-icon></button>
-<button class="mode " style="--mc:#ff7a3d" data-act="mode" data-mode="heat" aria-label="heat">
-<ha-icon icon="mdi:fire"></ha-icon></button></div>
-<button class="rb" data-act="plus" aria-label="Raise">
+<div class="modes"></div>
+<button class="rb dis" data-act="plus" aria-label="Raise">
 <ha-icon icon="mdi:plus"></ha-icon></button></div></div>
 <div class="card light">
 <div class="lvb tall" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Living room brightness" aria-valuenow="0" id="lsl"><b></b>
@@ -82,8 +76,6 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Washer offline"
-  tap 1: more-info sensor.demo_washing_machine_operation_state; html 993f4328
-[1] data-act=mode data-mode=auto ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"auto"}; html 993f4328
-[2] data-act=cleanup data-id=robot "Vacuum this roomDocked"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}; button text "Vacuum this roomStarting…"; html b8f3f1d8
+  tap 1: more-info sensor.demo_washing_machine_operation_state; html 5e022971
+[1] data-act=cleanup data-id=robot "Vacuum this roomDocked"
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}; button text "Vacuum this roomStarting…"; html ec3f849f

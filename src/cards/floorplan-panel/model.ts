@@ -1,10 +1,12 @@
 // Snapshot of one HA update on one floor. Shared by the map, room sheet, header and side panel.
 
-import { attrOf, stateOf } from '../../core/ha.ts';
+import { stateOf } from '../../core/ha.ts';
 import type { HassServices } from '../../core/ha.ts';
 import type { HassWebSocket } from '../../core/history.ts';
 import { isUnderWay, isWaiting, readAppliance, statusWord, timeLeft, watches } from '../../devices/appliance/index.ts';
 import type { Appliance } from '../../devices/appliance/index.ts';
+import { readThermostat } from '../../devices/climate/thermostat.ts';
+import type { Target } from '../../devices/climate/thermostat.ts';
 import { lampState, lampTarget } from '../../devices/light/lamps.ts';
 import { sceneIds } from '../../devices/light/scenes.ts';
 import { filmSetup } from '../../devices/player/film.ts';
@@ -100,8 +102,9 @@ export class PlanModel {
     return roomReadings(this.hass, room);
   }
 
-  heating(room: MapRoom) {
-    return !!room.climate && attrOf(this.hass, room.climate, 'hvac_action') === 'heating';
+  /** `pending`: a target just set here. */
+  thermostat(room: MapRoom, pending?: Target | null) {
+    return readThermostat(this.hass, room.climate, this.home, pending);
   }
 
   /** A positive reading is enough for presence. Only unanimous off readings mean clear. */

@@ -403,12 +403,13 @@ to{opacity:1}
 .clim .st{font-size:calc(var(--u)*1.9);opacity:.75;display:flex;align-items:center;gap:calc(var(--u)*0.8);height:calc(var(--u)*2.6)}
 .clim .st ha-icon{--mdc-icon-size:calc(var(--u)*2.6)}
 .clim.heat .st{color:#ffb27a}
+.clim.cool .st{color:#7dd3fc}
 .clim.heat .st ha-icon{animation:warmi 7s ease-in-out infinite}
 @keyframes warmi{0%,100%{opacity:.45}
 50%{opacity:1}
 }
 .tgt{display:flex;align-items:center;gap:2px}
-.tgt .val{width:54px;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}
+.tgt .val{min-width:54px;text-align:center;white-space:nowrap;font-size:18px;font-variant-numeric:tabular-nums}
 .rb{width:calc(var(--u)*6.4);height:calc(var(--u)*6.4)}
 .rb ha-icon{--mdc-icon-size:calc(var(--u)*3.2)}
 .lvb{position:relative;box-sizing:border-box;border-radius:calc(var(--u)*2);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);overflow:hidden;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:border-color .4s}

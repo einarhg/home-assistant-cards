@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import type { HassServices, HassState } from '../../src/core/ha.ts';
-import { dialScale, targetTemperature, ThermostatTargets } from '../../src/devices/climate/thermostat.ts';
+import { dialScale, readThermostat, targetTemperature, targetText, ThermostatTargets } from '../../src/devices/climate/thermostat.ts';
 import { roomReadings } from '../../src/home/rooms.ts';
 import { dragBrightness } from '../../src/devices/light/brightness.ts';
 import { bindHold } from '../../src/ui/hold.ts';
@@ -93,6 +93,37 @@ test('a card leaving the page sends the taps still waiting, once', (t) => {
     { entity_id: 'a', temperature: 21 },
   ]);
   assert.equal(targets.get('a'), 21);
+});
+
+test('a thermostat that keeps a range moves both ends, and stops where one can go no further', (t) => {
+  const { card, calls, states, tick } = setup(t);
+  const attributes: Record<string, unknown> = { temperature: null, target_temp_low: 20, target_temp_high: 23, max_temp: 24, target_temp_step: 0.5 };
+  states.range = { state: 'heat_cool', attributes };
+  const targets = new ThermostatTargets(card);
+  for (let i = 0; i < 5; i++) targets.step('range', 1);
+  assert.deepEqual(targets.get('range'), [21, 24]);
+  tick(400);
+  assert.deepEqual(calls, [['climate', 'set_temperature', { entity_id: 'range', target_temp_low: 21, target_temp_high: 24 }]]);
+  Object.assign(attributes, { target_temp_low: 21, target_temp_high: 24 });
+  assert.equal(targets.get('range'), null, 'the thermostat has it now');
+  Object.assign(attributes, { target_temp_low: null, target_temp_high: null });
+  targets.step('range', 1);
+  assert.equal(targets.get('range'), null, 'one that aims for nothing has nothing to step');
+});
+
+test('a thermostat says what it does and what it aims for, and nothing it did not say', () => {
+  const read = (state: string, attributes: Record<string, unknown> = {}, pending?: number) =>
+    readThermostat({ states: { c: { state, attributes } } }, 'c', { units: exampleHome().units, climateModes: ['off', 'heat'] }, pending);
+  assert.deepEqual([
+    read('heat', { hvac_action: 'heating' }), read('cool', { hvac_action: 'cooling' }), read('heat', { hvac_action: 'off' }),
+    read('off', { hvac_action: 'off' }), read('heat_cool'), read('unavailable'),
+  ].map(({ word }) => word), ['Heating', 'Cooling', 'Idle', 'Off', 'Heat/cool', 'Offline']);
+  assert.deepEqual([
+    read('heat', { temperature: 21.5 }), read('heat_cool', { temperature: null, target_temp_low: 20, target_temp_high: 23.5 }),
+    read('off', { temperature: null }), read('heat', { temperature: 21.5 }, 22),
+  ].map(({ target }) => targetText(target)), ['21.5°', '20.0–23.5°', '–', '22.0°']);
+  assert.deepEqual(read('heat', { hvac_modes: ['heat', 'sleep', 'off'] }).modes, ['heat', 'off'], 'only the modes this home has a button for');
+  assert.deepEqual([read('unknown').off, read('unknown').modes], [true, []]);
 });
 
 test('dial and buttons respect the thermostat range and step', () => {

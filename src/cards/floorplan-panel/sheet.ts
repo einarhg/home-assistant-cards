@@ -1,12 +1,13 @@
 // The room sheet as HTML: its head (name, temperature, someone here), and its sections (cleaning, scenes, lights,
 // thermostat, and whatever devices the room has).
 
-import { attrOf, canLock, stateObj, stateOf, stateText } from '../../core/ha.ts';
+import { canLock, stateObj, stateOf, stateText } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { oneDecimal } from '../../core/num.ts';
 import { cap, esc } from '../../core/text.ts';
 import { wordsOf } from '../../devices/appliance/index.ts';
-import { modeName } from '../../devices/climate/thermostat.ts';
+import { modeName, targetText } from '../../devices/climate/thermostat.ts';
+import type { Target } from '../../devices/climate/thermostat.ts';
 import { coverPosition } from '../../devices/cover.ts';
 import { readHeater } from '../../devices/heater.ts';
 import { brightnessTargets } from '../../devices/light/lights.ts';
@@ -64,7 +65,7 @@ function sceneButtons(hass: HassStates | undefined, room: MapRoom) {
 
 /** The sections. `target`: a target temperature just set, or null. `at`: the room each robot is in. */
 export function sheetBodyHtml(model: PlanModel, room: MapRoom, ri: number, x: {
-  target: number | null;
+  target: Target | null;
   at(vacuum: Vacuum): string | undefined;
 }) {
   const { hass, home } = model;
@@ -73,18 +74,24 @@ export function sheetBodyHtml(model: PlanModel, room: MapRoom, ri: number, x: {
     + lampRows(model, room, ri) + climateSection(model, room, x.target) + deviceSections(model, room);
 }
 
-function climateSection({ hass, home }: PlanModel, room: MapRoom, pending: number | null) {
-  if (!room.climate || !stateObj(hass, room.climate)) return '';
-    const heating = attrOf(hass, room.climate, 'hvac_action') === 'heating';
-    const current = parseFloat(String(attrOf(hass, room.climate, 'current_temperature')));
-    const target = pending ?? parseFloat(String(attrOf(hass, room.climate, 'temperature')));
-    const mode = stateOf(hass, room.climate);
-    const rawModes = attrOf(hass, room.climate, 'hvac_modes');
-    const modes = Array.isArray(rawModes) ? rawModes.filter((mode: unknown): mode is string => typeof mode === 'string' && home.climateModes.includes(mode)) : [];
-    const modeButtons = modes.map((m) => `<button class="pill ${m === mode ? (m === 'heat' ? 'warn' : 'on') : ''}" data-act="mode" data-m="${esc(m)}">${esc(modeName(m))}</button>`).join('');
-    const climate = '<div class="sec" data-shortcut="climate"><button class="h" aria-label="Open heating by room">Climate <ha-icon icon="mdi:arrow-top-right"></ha-icon></button>';
-    return `${climate}<div class="clim ${heating ? 'heat' : ''}"><div><div class="big">${Number.isFinite(current) ? oneDecimal(current) : '–'}<small>${home.units.temperature}</small></div><div class="st"><ha-icon icon="mdi:radiator"></ha-icon>${heating ? 'Heating' : mode === 'off' ? 'Off' : ['unknown', 'unavailable'].includes(mode) ? 'Offline' : 'Idle'}</div></div><div class="tgt"><button class="rb" data-act="temp" data-d="-1" aria-label="Lower"><ha-icon icon="mdi:minus"></ha-icon></button><div class="val" id="tgt-v">${Number.isFinite(target) ? `${oneDecimal(target)}°` : '–'}</div><button class="rb" data-act="temp" data-d="1" aria-label="Higher"><ha-icon icon="mdi:plus"></ha-icon></button></div></div>${modes.length > 1 ? `<div class="btns" style="margin-top:${u(1.2)}">${modeButtons}</div>` : ''}</div>`;
-  }
+function climateSection(model: PlanModel, room: MapRoom, pending: Target | null) {
+  if (!room.climate || !stateObj(model.hass, room.climate)) return '';
+  const t = model.thermostat(room, pending);
+  const step = (by: number, label: string, icon: string) =>
+    `<button class="rb${t.target == null ? ' dis' : ''}" data-act="temp" data-d="${by}" aria-label="${label}"><ha-icon icon="mdi:${icon}"></ha-icon></button>`;
+  const mode = (m: string) =>
+    `<button class="pill ${m === t.mode ? (m === 'heat' ? 'warn' : 'on') : ''}" data-act="mode" data-m="${esc(m)}">${esc(modeName(m))}</button>`;
+  return [
+    '<div class="sec" data-shortcut="climate">',
+    '<button class="h" aria-label="Open heating by room">Climate <ha-icon icon="mdi:arrow-top-right"></ha-icon></button>',
+    `<div class="clim ${t.heating ? 'heat' : t.cooling ? 'cool' : ''}">`,
+    `<div><div class="big">${oneDecimal(t.current)}<small>${model.home.units.temperature}</small></div>`,
+    `<div class="st"><ha-icon icon="mdi:${t.cooling ? 'snowflake' : 'radiator'}"></ha-icon>${esc(t.word)}</div></div>`,
+    `<div class="tgt">${step(-1, 'Lower', 'minus')}<div class="val" id="tgt-v">${targetText(t.target)}</div>${step(1, 'Higher', 'plus')}</div></div>`,
+    t.modes.length > 1 ? `<div class="btns" style="margin-top:${u(1.2)}">${t.modes.map(mode).join('')}</div>` : '',
+    '</div>',
+  ].join('');
+}
 
 /** A level bar per lamp; one that can't be dimmed gets a switch. */
 function lampRows(model: PlanModel, room: MapRoom, ri: number) {

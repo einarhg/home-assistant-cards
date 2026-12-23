@@ -152,7 +152,7 @@ export class MapPart {
     floor.rooms.forEach((r, ri) => {
       const { text, color } = roomLabel(model, r, this.layer);
       const occ = !sensors && model.occupancy(r) === 'occupied';
-      const heat = model.heating(r);
+      const { heating } = model.thermostat(r);
       const floor = sr.getElementById(`fl-${ri}`);
       if (floor) {
         floor.style.setProperty('--reading', sensors ? color : '');
@@ -166,7 +166,7 @@ export class MapPart {
         chip.classList.toggle('sel', model.room === r);
       }
       const rad = sr.getElementById(`rd${ri}`);
-      if (rad) rad.classList.toggle('heat', heat);
+      if (rad) rad.classList.toggle('heat', heating);
       const val = sr.getElementById(`rv${ri}`);
       if (val) {
         if (val.textContent !== text) val.textContent = text;

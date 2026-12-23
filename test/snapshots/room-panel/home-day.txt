@@ -86,8 +86,8 @@
 
 ## Buttons
 [0] data-act=emptied data-id=washer "Laundry waiting"
-  tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.demo_laundry_waiting"}; html 337e3a2c
+  tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.demo_laundry_waiting"}; html 76234a04
 [1] data-act=cleanup data-id=robot "Vacuum this roomWashing"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}; button text "Vacuum this roomStarting…"; html f80bd63f
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}; button text "Vacuum this roomStarting…"; html 7df3e2e7
 [2] slide div.lvb.tall "Living roomOff"
-  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Living room67%"; button class "lvb tall on"; html 246f253b
+  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Living room67%"; button class "lvb tall on"; html 5b7a2103

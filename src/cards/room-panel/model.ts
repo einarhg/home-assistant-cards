@@ -1,10 +1,11 @@
 // Reads HA states into what each page shows. No HTML here.
 
-import { attrOf, isMissing, stateObj, stateOf } from '../../core/ha.ts';
+import { attrOf, isMissing, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { clock } from '../../core/time.ts';
 import { isWaiting, noteOf, readAppliance } from '../../devices/appliance/index.ts';
 import { readThermostat } from '../../devices/climate/thermostat.ts';
+import type { Target } from '../../devices/climate/thermostat.ts';
 import { lampState } from '../../devices/light/lamps.ts';
 import { brightnessPct, brightnessTargets, hasColorTemp, lightColor, lightMembers, lightRgb } from '../../devices/light/lights.ts';
 import { roomScenes } from '../../devices/light/scenes.ts';
@@ -49,18 +50,6 @@ function chips(hass: States | undefined, home: Home) {
   return out;
 }
 
-/** The thermostat: current and target temperature (`pending` while a new target is on its way), mode. */
-function thermostat(hass: HassStates | undefined, { climateModes, units }: Home, id: string | undefined, pending: number | null) {
-  const st = stateObj(hass, id);
-  const reported = st?.attributes?.hvac_modes;
-  const modes = Array.isArray(reported) ? reported : climateModes;
-  return {
-    ...readThermostat(hass, id, units, pending),
-    mode: st ? st.state : 'unavailable',
-    modes: modes.filter((mode: unknown): mode is string => typeof mode === 'string' && climateModes.includes(mode)),
-  };
-}
-
 /** The room light: on, brightness 0–100, its colour (warm white when it has none; also as [r, g, b]), name. */
 function light(hass: HassStates | undefined, room: Room) {
   const state = stateOf(hass, room.light);
@@ -103,7 +92,7 @@ export const zoneOf = (hass: HassStates | undefined, home: Home, room: Room, vac
 
 /** Everything the home page shows. `pending` is a target temperature just set here; `history` the humidity line. */
 export function homePage(
-  hass: States | undefined, home: Home, room: Room, pending: number | null,
+  hass: States | undefined, home: Home, room: Room, pending: Target | null,
   history: number[] | null | undefined, pressed: (vacuum: Vacuum) => string, armed: string | null,
 ) {
   const player = mainPlayer(home)?.entity;
@@ -119,7 +108,7 @@ export function homePage(
     clock: clock(home),
     chips: chips(hass, home),
     climate: room.climate,
-    thermostat: thermostat(hass, home, room.climate, pending),
+    thermostat: readThermostat(hass, room.climate, home, pending),
     hasLight: !!room.light,
     light: light(hass, room),
     lamps: roomLamps(hass, home, room),

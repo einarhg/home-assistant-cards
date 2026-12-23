@@ -224,12 +224,9 @@ export class OverviewPanel extends SectionCard<object, OverviewHass> {
   /** Dragging a dial's ring moves its target dot; letting go sets the target. */
   _dragDial(ev: PointerEvent, ring: SVGElement) {
     if (!ring.dataset.e) return;
-    dragDial(ev, ring, this.targets, ring.dataset.e, {
-      dot: ring.ownerSVGElement?.querySelector('.mk') ?? null,
-      lock: (active) => {
-        this.dragging = active;
-        if (!active) this.sigs.climate = null;
-      },
+    dragDial(ev, ring, this.targets, ring.dataset.e, (active) => {
+      this.dragging = active;
+      if (!active) this.sigs.climate = null;
     });
   }
 }

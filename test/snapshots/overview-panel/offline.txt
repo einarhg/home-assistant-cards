@@ -55,11 +55,11 @@
 <line x1="165.9" y1="155.3" x2="156.7" y2="147.6" stroke="#fff" stroke-width="2.2" opacity=".35"></line>
 <text x="100" y="112" text-anchor="middle" font-size="46" font-weight="200" fill="#fff">–
 <tspan font-size="20" dy="-17">°</tspan></text>
-<text class="tg" x="100" y="136" text-anchor="middle" font-size="15" fill="#fff" opacity=".75">OFF</text>
+<text class="tg" x="100" y="136" text-anchor="middle" font-size="15" fill="#fff" opacity=".75">OFFLINE</text>
 <path class="hit" data-e="climate.demo_living_room_thermostat" d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" fill="none" stroke="transparent" stroke-width="36" stroke-linecap="round" pointer-events="stroke"></path></svg></div>
 <div class="dctl">
-<button class="rb" data-a="tstep" data-e="climate.demo_living_room_thermostat" data-d="-1" aria-label="Lower">−</button>
-<button class="rb" data-a="tstep" data-e="climate.demo_living_room_thermostat" data-d="1" aria-label="Raise">+</button></div></div>
+<button class="rb dis" data-a="tstep" data-e="climate.demo_living_room_thermostat" data-d="-1" aria-label="Lower">−</button>
+<button class="rb dis" data-a="tstep" data-e="climate.demo_living_room_thermostat" data-d="1" aria-label="Raise">+</button></div></div>
 <div class="dc off">
 <div class="dn" data-a="info" data-e="climate.demo_bedroom_thermostat">Bedroom</div>
 <div class="dial">
@@ -78,11 +78,11 @@
 <line x1="165.9" y1="155.3" x2="156.7" y2="147.6" stroke="#fff" stroke-width="2.2" opacity=".35"></line>
 <text x="100" y="112" text-anchor="middle" font-size="46" font-weight="200" fill="#fff">–
 <tspan font-size="20" dy="-17">°</tspan></text>
-<text class="tg" x="100" y="136" text-anchor="middle" font-size="15" fill="#fff" opacity=".75">OFF</text>
+<text class="tg" x="100" y="136" text-anchor="middle" font-size="15" fill="#fff" opacity=".75">OFFLINE</text>
 <path class="hit" data-e="climate.demo_bedroom_thermostat" d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" fill="none" stroke="transparent" stroke-width="36" stroke-linecap="round" pointer-events="stroke"></path></svg></div>
 <div class="dctl">
-<button class="rb" data-a="tstep" data-e="climate.demo_bedroom_thermostat" data-d="-1" aria-label="Lower">−</button>
-<button class="rb" data-a="tstep" data-e="climate.demo_bedroom_thermostat" data-d="1" aria-label="Raise">+</button></div></div>
+<button class="rb dis" data-a="tstep" data-e="climate.demo_bedroom_thermostat" data-d="-1" aria-label="Lower">−</button>
+<button class="rb dis" data-a="tstep" data-e="climate.demo_bedroom_thermostat" data-d="1" aria-label="Raise">+</button></div></div>
 <div class="dc off">
 <div class="dn" data-a="info" data-e="climate.demo_office_thermostat">Office</div>
 <div class="dial">
@@ -101,11 +101,11 @@
 <line x1="165.9" y1="155.3" x2="156.7" y2="147.6" stroke="#fff" stroke-width="2.2" opacity=".35"></line>
 <text x="100" y="112" text-anchor="middle" font-size="46" font-weight="200" fill="#fff">–
 <tspan font-size="20" dy="-17">°</tspan></text>
-<text class="tg" x="100" y="136" text-anchor="middle" font-size="15" fill="#fff" opacity=".75">OFF</text>
+<text class="tg" x="100" y="136" text-anchor="middle" font-size="15" fill="#fff" opacity=".75">OFFLINE</text>
 <path class="hit" data-e="climate.demo_office_thermostat" d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" fill="none" stroke="transparent" stroke-width="36" stroke-linecap="round" pointer-events="stroke"></path></svg></div>
 <div class="dctl">
-<button class="rb" data-a="tstep" data-e="climate.demo_office_thermostat" data-d="-1" aria-label="Lower">−</button>
-<button class="rb" data-a="tstep" data-e="climate.demo_office_thermostat" data-d="1" aria-label="Raise">+</button></div></div>
+<button class="rb dis" data-a="tstep" data-e="climate.demo_office_thermostat" data-d="-1" aria-label="Lower">−</button>
+<button class="rb dis" data-a="tstep" data-e="climate.demo_office_thermostat" data-d="1" aria-label="Raise">+</button></div></div>
 <div class="dc off">
 <div class="dn" data-a="info" data-e="climate.demo_bathroom_thermostat">Bathroom</div>
 <div class="dial">
@@ -124,11 +124,11 @@
 <line x1="165.9" y1="155.3" x2="156.7" y2="147.6" stroke="#fff" stroke-width="2.2" opacity=".35"></line>
 <text x="100" y="112" text-anchor="middle" font-size="46" font-weight="200" fill="#fff">–
 <tspan font-size="20" dy="-17">°</tspan></text>
-<text class="tg" x="100" y="136" text-anchor="middle" font-size="15" fill="#fff" opacity=".75">OFF</text>
+<text class="tg" x="100" y="136" text-anchor="middle" font-size="15" fill="#fff" opacity=".75">OFFLINE</text>
 <path class="hit" data-e="climate.demo_bathroom_thermostat" d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" fill="none" stroke="transparent" stroke-width="36" stroke-linecap="round" pointer-events="stroke"></path></svg></div>
 <div class="dctl">
-<button class="rb" data-a="tstep" data-e="climate.demo_bathroom_thermostat" data-d="-1" aria-label="Lower">−</button>
-<button class="rb" data-a="tstep" data-e="climate.demo_bathroom_thermostat" data-d="1" aria-label="Raise">+</button></div></div></div></div>
+<button class="rb dis" data-a="tstep" data-e="climate.demo_bathroom_thermostat" data-d="-1" aria-label="Lower">−</button>
+<button class="rb dis" data-a="tstep" data-e="climate.demo_bathroom_thermostat" data-d="1" aria-label="Raise">+</button></div></div></div></div>
 <div class="card" id="s-rooms">
 <div class="ttl"><span>
 <ha-icon icon="mdi:floor-plan"></ha-icon>Rooms</span><span>tap to toggle lights</span></div>

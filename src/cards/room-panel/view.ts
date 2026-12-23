@@ -70,11 +70,16 @@ export function homeHtml(h: HomeModel, player: string) {
       return `<button class="mode ${m === t.mode ? 'on' : ''}" style="--mc:${look.color}" data-act="mode" data-mode="${esc(m)}" aria-label="${esc(m)}"><ha-icon icon="${look.icon}"></ha-icon></button>`;
     })
     .join('');
+  const step = (act: 'minus' | 'plus', label: string) =>
+    `<button class="rb${t.target == null ? ' dis' : ''}" data-act="${act}" aria-label="${label}"><ha-icon icon="mdi:${act}"></ha-icon></button>`;
   return [
     `${skyHtml(h.background)}<div class="glow" style="background:${glow}"></div>`,
     '<div class="root">',
     `<div class="head"><div class="when"><div class="h1 clk">${esc(h.clock.time)}</div><div class="h2 dt">${esc(h.clock.date)}</div></div><div class="chips">${h.chips.map(chip).join('')}</div></div>`,
-    h.climate && `<div class="card therm"><div class="dial">${dialSvg(t, h.climate, true)}</div><div class="ctl"><button class="rb" data-act="minus" aria-label="Lower"><ha-icon icon="mdi:minus"></ha-icon></button><div class="modes">${modes}</div><button class="rb" data-act="plus" aria-label="Raise"><ha-icon icon="mdi:plus"></ha-icon></button></div></div>`,
+    h.climate && [
+      `<div class="card therm"><div class="dial">${dialSvg(t, h.climate, { large: true })}</div>`,
+      `<div class="ctl">${step('minus', 'Lower')}<div class="modes">${modes}</div>${step('plus', 'Raise')}</div></div>`,
+    ].join(''),
     h.hasLight && lightTile(h),
     '<div class="act">',
     h.films && `<button class="abtn" data-act="nav" data-path="movie"><ha-icon icon="mdi:movie-open-outline"></ha-icon><span>${esc(h.films)}</span></button>`,

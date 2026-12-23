@@ -2,6 +2,18 @@ import assert from 'node:assert/strict';
 import type { Behavior } from './common.mts';
 
 export const fancyCards: Behavior[] = [{
+  name: 'a room without a sensor shows what its thermostat reads, and says why it has no history', scenario: 'heating',
+  async check(page) {
+    await page.evaluate(() => window.changeHome({ chart: null, 'rooms.living.temperature': null, 'rooms.living.humidity': null }));
+    const row = page.locator('.room', { hasText: 'Living room' });
+    assert.equal(await row.locator('b').textContent(), '22.4°');
+    assert.equal(await row.locator('.plot').textContent(), 'No sensor');
+    assert.equal(await page.locator('.reading strong').textContent(), '22.4°');
+    assert.match(await page.locator('.detail').textContent() ?? '', /this room has no sensor for it/);
+    await page.locator('.target button').last().click();
+    assert.match(await row.textContent() ?? '', /Target 22\.5°/);
+  },
+}, {
   name: 'a target just tapped is still sent when the card leaves the page', scenario: 'heating',
   async check(page) {
     await page.locator('[data-a=target][data-step="1"]').click({ timeout: 2000 });
@@ -32,9 +44,9 @@ export const fancyCards: Behavior[] = [{
     const [hour, text] = [await slider.inputValue(), await label.textContent()];
     assert.match(text ?? '', /Hourly average/);
     await page.mouse.up();
-    await page.locator('.target', { hasText: '19°' }).waitFor({ timeout: 1000 }); // the update that waited
+    await page.locator('.target', { hasText: '19.0°' }).waitFor({ timeout: 1000 }); // the update that waited
     await update(18);
-    await page.locator('.target', { hasText: '18°' }).waitFor({ timeout: 1000 });
+    await page.locator('.target', { hasText: '18.0°' }).waitFor({ timeout: 1000 });
     assert.deepEqual([await slider.inputValue(), await label.textContent()], [hour, text]);
     await slider.press('End');
     assert.equal(await label.textContent(), 'Temperature now');

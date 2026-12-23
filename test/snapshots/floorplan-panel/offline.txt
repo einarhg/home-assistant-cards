@@ -486,13 +486,13 @@
 [0] data-room=0 "Kitchen–°"
   tap 1: button class "rchip sel"; html 3c952e3e
 [1] data-room=1 "Living room–°"
-  tap 1: button class "rchip sel"; html f76c0dc3
+  tap 1: button class "rchip sel"; html f253f08b
 [2] data-room=4 "Bathroom–°"
-  tap 1: button class "rchip sel"; html 235e29f3
+  tap 1: button class "rchip sel"; html 1e5575bb
 [3] data-room=5 "Office–°"
-  tap 1: button class "rchip sel"; html b0d1db27
+  tap 1: button class "rchip sel"; html 34142e4f
 [4] data-room=6 "Bedroom–°"
-  tap 1: button class "rchip sel"; html f497d0b3
+  tap 1: button class "rchip sel"; html 49865adb
 [5] data-room=7 "LaundryWasher offline"
   tap 1: html 136dc781
 [6] data-room=8 "Balcony–°"

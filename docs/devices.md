@@ -21,7 +21,7 @@ and special actions. Support comes in three levels:
 | Speakers | Play, pause, skip, volume, seek | `music-assistant`: the library, and moving the music to another speaker |
 | Films | Any player, or the TV itself | `plex`: a TV that reports "Plex" as its source. A Plex player alone can say that it plays long after it stopped |
 | Lights | On, off, brightness, warmth and colour, each only if the light can. Groups count and switch their members | Philips Hue scenes come in a sensible order, with icons |
-| Thermostat | Target, mode, readings, heating or not, in °C or °F | Versatile Thermostat: warnings about safety mode, and radiators and sensors that went silent |
+| Thermostat | Target or range, mode, readings, and what it is doing, in °C or °F | Versatile Thermostat: warnings about safety mode, and radiators and sensors that went silent |
 | Lock | State, and locking with one tap. Unlocking opens Home Assistant's own dialog | – |
 | Door, smoke detector | State, on the plan and as a warning | – |
 | Curtain, blind | Open, stop, close, and how far | – |

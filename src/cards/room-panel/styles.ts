@@ -67,7 +67,7 @@ export const CSS = [
   '@keyframes flick{0%,100%{opacity:1}50%{opacity:.82}}',
   '.fglow{opacity:.3}',
   '.halo{animation:pulse 2.6s ease-in-out infinite}',
-  '.halo.th{animation:thpulse 8s linear infinite}',
+  '.therm .halo{animation:thpulse 8s linear infinite}',
   '@keyframes thpulse{0%{opacity:.120}10%{opacity:.133}20%{opacity:.168}30%{opacity:.212}40%{opacity:.247}50%{opacity:.260}60%{opacity:.247}70%{opacity:.212}80%{opacity:.168}90%{opacity:.133}100%{opacity:.120}}',
 
   // --- home: the light: a dimmer over the tile's whole top, its lamps, two scenes ---

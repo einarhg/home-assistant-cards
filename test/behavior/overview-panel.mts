@@ -206,6 +206,28 @@ export const overviewPanel: Behavior[] = [
     },
   },
   {
+    name: 'of a range, the end nearest to the finger moves', scenario: 'townhouse',
+    async check(page) {
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        const h = card.hass, id = 'climate.downstairs';
+        const attributes = { ...h.states[id]!.attributes, temperature: null, target_temp_low: 66, target_temp_high: 74, hvac_action: 'cooling' };
+        card.hass = { ...h, states: { ...h.states, [id]: { state: 'heat_cool', attributes } } };
+      });
+      const dial = page.locator('.dc', { hasText: 'Living room' });
+      assert.equal(await dial.locator('.tg').textContent(), '66.0–74.0°');
+      assert.equal(await dial.locator('.mk').count(), 2);
+      const high = (await dial.locator('.mk').nth(1).boundingBox())!;
+      await page.mouse.move(high.x + high.width / 2, high.y + high.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(high.x + high.width / 2 + 12, high.y + high.height / 2 + 12, { steps: 3 });
+      await page.mouse.up();
+      const [call, ...more] = await page.evaluate(() => window.calls);
+      assert.match(call!, /^climate\.set_temperature .*"target_temp_low":66,"target_temp_high":7[5-9]/);
+      assert.deepEqual(more, []);
+    },
+  },
+  {
     name: 'without a floor plan the light of each room counts', scenario: 'townhouse',
     async check(page) {
       const lights = page.locator('#s-head .chip').first();

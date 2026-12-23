@@ -10,7 +10,7 @@ import { dateText, greeting, timeText } from '../../core/time.ts';
 import type { clock as readClock } from '../../core/time.ts';
 import { isWaiting, noteOf, readAppliance } from '../../devices/appliance/index.ts';
 import { readThermostat } from '../../devices/climate/thermostat.ts';
-import type { ThermostatTargets } from '../../devices/climate/thermostat.ts';
+import type { Target, ThermostatTargets } from '../../devices/climate/thermostat.ts';
 import { personName, whereabouts } from '../../devices/person.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 import { robotBody } from '../../devices/vacuum/drawing.ts';
@@ -80,14 +80,20 @@ export function headSection(hass: States, home: Home, x: { clock: ReturnType<typ
 }
 
 /** One thermostat dial. `target` overrides the thermostat's target (one just set, not yet confirmed). */
-function dial(hass: States, { name, climate }: Room, units: Home['units'], target: number | null) {
-  const t = readThermostat(hass, climate, units, target);
-  return `<div class="dc ${t.off ? 'off' : ''}"><div class="dn" data-a="info" data-e="${esc(climate)}">${esc(name)}</div><div class="dial">${dialSvg(t, climate)}</div><div class="dctl"><button class="rb" data-a="tstep" data-e="${esc(climate)}" data-d="-1" aria-label="Lower">−</button><button class="rb" data-a="tstep" data-e="${esc(climate)}" data-d="1" aria-label="Raise">+</button></div></div>`;
+function dial(hass: States, home: Home, { name, climate }: Room, target: Target | null) {
+  const t = readThermostat(hass, climate, home, target);
+  const step = (by: number, sign: string, label: string) =>
+    `<button class="rb${t.target == null ? ' dis' : ''}" data-a="tstep" data-e="${esc(climate)}" data-d="${by}" aria-label="${label}">${sign}</button>`;
+  return [
+    `<div class="dc ${t.off ? 'off' : ''}"><div class="dn" data-a="info" data-e="${esc(climate)}">${esc(name)}</div>`,
+    `<div class="dial">${dialSvg(t, climate)}</div>`,
+    `<div class="dctl">${step(-1, '−', 'Lower')}${step(1, '+', 'Raise')}</div></div>`,
+  ].join('');
 }
 
 /** Thermostat dials. `targets`: entity → target just set. */
 export const climateSection = (hass: States, home: Home, targets: ThermostatTargets) =>
-  `<div class="ttl"><span><ha-icon icon="mdi:thermostat"></ha-icon>Climate</span><span>drag a ring to set</span></div><div class="dials">${home.rooms.filter((room) => room.climate).map((room) => dial(hass, room, home.units, targets.get(room.climate!))).join('')}</div>`;
+  `<div class="ttl"><span><ha-icon icon="mdi:thermostat"></ha-icon>Climate</span><span>drag a ring to set</span></div><div class="dials">${home.rooms.filter((room) => room.climate).map((room) => dial(hass, home, room, targets.get(room.climate!))).join('')}</div>`;
 
 /** Room tiles: tap to toggle the light. */
 export function roomsSection(hass: States, home: Home) {

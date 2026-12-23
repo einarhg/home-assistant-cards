@@ -73,10 +73,7 @@ export class Sliders {
     const { climate } = card.room;
     if (!ring || !climate) return;
     ring.addEventListener('pointerdown', (ev) => {
-      dragDial(ev, ring, card.targets, climate, {
-        dot: ring.ownerSVGElement?.querySelector('.mk') ?? null,
-        lock: (active) => { this.dial = active; },
-      });
+      dragDial(ev, ring, card.targets, climate, (active) => { this.dial = active; });
     });
   }
 }
