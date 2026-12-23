@@ -31,7 +31,7 @@ In the configuration of the dashboard `/home-cards`, which isn't in the sidebar,
 | A person | The page `/home-cards`. It checks while you type and doesn't save a mistake |
 | Somebody with this repository | `npm run settings -- pull`, edit `config/local/`, `npm run settings -- check`, `npm run settings -- push` |
 
-`push` says what differs, and keeps the settings that were there in `config/local/backups/`.
+Both say what differs, and keep the settings they replace in `config/local/backups/`.
 
 ## Folders
 

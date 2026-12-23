@@ -36,6 +36,28 @@ export const homeSettings: Behavior[] = [
     },
   },
   {
+    name: 'settings that somebody else changed meanwhile are not replaced, and the editor keeps what was typed', scenario: 'fine',
+    async check(page) {
+      await page.locator('[data-a=edit]').click();
+      const editor = page.locator('textarea');
+      const mine = (await editor.inputValue()).replace('"Kitchen"', '"Galley"');
+      await editor.fill(mine);
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        const theirs = { home_cards: { ...(window.settings as object), chart: [] } };
+        card.hass.callWS = (message) => {
+          if (message.type === 'lovelace/config/save') window.calls.push('saved');
+          return Promise.resolve(message.type === 'lovelace/dashboards/list' ? [{ url_path: 'home-cards' }] : theirs);
+        };
+      });
+      await page.locator('[data-a=save]').click();
+      const toast = page.locator('.toast.on');
+      await toast.waitFor({ timeout: 2000 });
+      assert.equal(await toast.textContent(), 'Not saved: somebody changed the settings meanwhile');
+      assert.deepEqual([await editor.inputValue(), await page.evaluate(() => window.calls)], [mine, []]);
+    },
+  },
+  {
     name: 'what somebody types survives updates from Home Assistant', scenario: 'phone-draft',
     async check(page) {
       await page.locator('textarea').fill('{"version": 2');

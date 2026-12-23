@@ -27,6 +27,8 @@ class HomeSettings extends BaseCard<object, Hass> {
   static override worksWithoutHome = true;
   /** What is in the editor, while it is open. */
   private text: string | null = null;
+  /** The settings there were when it was opened. */
+  private from: unknown;
   private questions: string[] = [];
   private saving = false;
 
@@ -71,11 +73,13 @@ class HomeSettings extends BaseCard<object, Hass> {
       case 'draft': {
         const { settings, questions } = draft(this.hass ?? {});
         this.text = print(settings);
+        this.from = homeStore.settings;
         this.questions = questions;
         break;
       }
       case 'edit':
         this.text = print(homeStore.settings);
+        this.from = homeStore.settings;
         break;
       case 'cancel':
         this.text = null;
@@ -91,7 +95,7 @@ class HomeSettings extends BaseCard<object, Hass> {
         this.saving = true;
         this.showProblems();
         try {
-          await saveSettings((message) => this.hass!.callWS!(message), settings);
+          await saveSettings((message) => this.hass!.callWS!(message), settings, { settings: this.from });
           this.text = null;
           this.questions = [];
           await homeStore.load();

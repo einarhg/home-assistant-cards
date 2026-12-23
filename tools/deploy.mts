@@ -96,7 +96,7 @@ async function register(ha: Connection, files: File[], dryRun: boolean) {
   const after = withVersions(before, files);
   if (after.join() === before.join()) return;
   console.log(`settings  modules: ${after.join(', ')}`);
-  if (!dryRun) await saveSettings(ha.send, { ...settings, modules: after });
+  if (!dryRun) await saveSettings(ha.send, { ...settings, modules: after }, { settings });
 }
 
 async function main() {

@@ -6,7 +6,7 @@ import { loadHome, readSettings } from '../../config/load.mts';
 import type { Settings } from '../../config/load.mts';
 import { actionsOn, devicesIn, devicesOf, mainPlayer, readHome } from '../../src/home/home.ts';
 import { print } from '../../src/home/print.ts';
-import { HomeStore, SETTINGS_KEY, SETTINGS_PAGE } from '../../src/home/store.ts';
+import { HomeStore, SETTINGS_KEY, SETTINGS_PAGE, saveSettings } from '../../src/home/store.ts';
 import { reference, schema } from '../../tools/reference.mts';
 import { exampleHome } from '../example.mts';
 
@@ -133,6 +133,48 @@ test('the store reads the settings once, follows changes, and says what is wrong
   settings = undefined;
   await save();
   assert.deepEqual(store.trouble, { kind: 'missing' });
+});
+
+test('nobody’s changes are lost: settings that others changed meanwhile are not replaced, and the rest of the page stays', async () => {
+  const views = [{ title: 'Mine' }];
+  let page: Record<string, unknown> | undefined;
+  const ask = async (message: { type: string } & Record<string, unknown>) => {
+    if (message.type === 'lovelace/dashboards/list') return page ? [{ url_path: SETTINGS_PAGE }] : [];
+    if (message.type === 'lovelace/config/save') page = message.config as Record<string, unknown>;
+    return message.type === 'lovelace/config' ? page : null;
+  };
+  await saveSettings(ask, { version: 2 }, { settings: undefined });
+  assert.deepEqual(page?.[SETTINGS_KEY], { version: 2 });
+  page = { views, [SETTINGS_KEY]: { version: 2, rooms: {} } };
+  await assert.rejects(saveSettings(ask, { version: 2, rooms: { a: {} } }, { settings: { version: 2 } }), /somebody changed the settings meanwhile/);
+  assert.deepEqual(page, { views, [SETTINGS_KEY]: { version: 2, rooms: {} } });
+  await saveSettings(ask, { version: 2, rooms: { a: {} } }, { settings: { version: 2, rooms: {} } });
+  assert.deepEqual(page, { views, [SETTINGS_KEY]: { version: 2, rooms: { a: {} } } });
+  // A page that can't be read isn't empty.
+  const silent = async (message: { type: string }) => { if (message.type === 'lovelace/config') throw new Error('timeout'); return [{ url_path: SETTINGS_PAGE }]; };
+  await assert.rejects(saveSettings(silent, {}, { settings: undefined }), /timeout/);
+});
+
+test('the store tries again when Home Assistant doesn’t answer, a little later each time', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const store = new HomeStore();
+  let asked = 0;
+  store.connect({ callWS: async () => {
+    asked++;
+    if (asked < 3) throw new Error('timeout');
+    return { [SETTINGS_KEY]: readSettings('studio') };
+  } });
+  const settle = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
+  await settle();
+  assert.deepEqual([asked, store.trouble], [1, { kind: 'unreachable' }]);
+  t.mock.timers.tick(2000);
+  await settle();
+  t.mock.timers.tick(2000);
+  await settle();
+  assert.equal(asked, 2, 'twice as long the second time');
+  t.mock.timers.tick(2000);
+  await settle();
+  assert.deepEqual([asked, store.home?.rooms[0]?.name], [3, 'Loft']);
 });
 
 test('the reference and the schema for editors say what the rules say now', () => {

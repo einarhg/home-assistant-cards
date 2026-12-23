@@ -19,28 +19,34 @@ const VIEW = { title: 'Home cards', path: 'settings', type: 'panel', cards: [{ t
 /** Sends a message to Home Assistant and gives its answer. */
 export type Ask = (message: { type: string } & Record<string, unknown>) => PromiseLike<unknown>;
 
-/** The settings, or undefined when this home has none. */
-export async function readSettings(ask: Ask): Promise<unknown> {
+/** What is on the settings' page: nothing while there is no page, or nothing on it yet. */
+async function readPage(ask: Ask): Promise<Record<string, unknown>> {
   try {
     const page = await ask({ type: 'lovelace/config', url_path: SETTINGS_PAGE, force: true });
-    return isRecord(page) ? page[SETTINGS_KEY] : undefined;
+    return isRecord(page) ? page : {};
   } catch (error) {
-    if (isRecord(error) && error.code === 'config_not_found') return undefined;
+    if (isRecord(error) && error.code === 'config_not_found') return {};
     throw error;
   }
 }
+
+/** The settings, or undefined when this home has none. */
+export const readSettings = async (ask: Ask): Promise<unknown> => (await readPage(ask))[SETTINGS_KEY];
 
 const NEW_PAGE = {
   url_path: SETTINGS_PAGE, title: 'Home cards', icon: 'mdi:home-edit', show_in_sidebar: false, require_admin: false, mode: 'storage',
 };
 
-/** Saves the settings (an administrator only), and makes their page the first time. What else is on the page stays. */
-export async function saveSettings(ask: Ask, settings: unknown) {
+/**
+ * Saves the settings (an administrator only), and makes their page the first time. What else is on the page stays. `from`:
+ * the settings these were made from. When others are there by now, it throws, so nobody's changes are lost.
+ */
+export async function saveSettings(ask: Ask, settings: unknown, from: { settings: unknown }) {
   const pages = await ask({ type: 'lovelace/dashboards/list' });
   const exists = !Array.isArray(pages) || pages.some((page) => isRecord(page) && page.url_path === SETTINGS_PAGE);
   if (!exists) await ask({ type: 'lovelace/dashboards/create', ...NEW_PAGE });
-  const now = exists ? await Promise.resolve(ask({ type: 'lovelace/config', url_path: SETTINGS_PAGE, force: true })).catch(() => ({})) : {};
-  const page = isRecord(now) ? now : {};
+  const page = exists ? await readPage(ask) : {};
+  if (JSON.stringify(page[SETTINGS_KEY]) !== JSON.stringify(from.settings)) throw new Error('somebody changed the settings meanwhile');
   const views = Array.isArray(page.views) && page.views.length ? page.views : [VIEW];
   await ask({ type: 'lovelace/config/save', url_path: SETTINGS_PAGE, config: { ...page, views, [SETTINGS_KEY]: settings } });
 }
@@ -56,6 +62,8 @@ export interface SettingsHass {
 /** Why there is no home to show. */
 export type Trouble = { kind: 'loading' | 'missing' | 'unreachable' } | { kind: 'wrong'; problems: Problem[] };
 
+const FIRST_WAIT = 2000;
+
 export class HomeStore {
   home: Home | undefined;
   trouble: Trouble = { kind: 'loading' };
@@ -65,6 +73,9 @@ export class HomeStore {
   private connection: unknown;
   private shown = '';
   private hass: SettingsHass | undefined;
+  private retry: ReturnType<typeof setTimeout> | undefined;
+  /** How long until the next try when Home Assistant doesn't answer, in ms. Twice as long each time, up to a minute. */
+  private wait = FIRST_WAIT;
 
   /** Tells `listener` when there is another home, or something wrong with it. Returns how to stop. */
   subscribe(listener: () => void) {
@@ -91,14 +102,19 @@ export class HomeStore {
   async load() {
     const { connection, hass } = this;
     if (!hass?.callWS) return;
+    clearTimeout(this.retry);
     let settings: unknown;
     try {
       settings = await readSettings((message) => hass.callWS!(message));
     } catch {
-      if (connection === this.connection && !this.home) this.tell(undefined, { kind: 'unreachable' });
+      if (connection !== this.connection) return;
+      if (!this.home) this.tell(undefined, { kind: 'unreachable' });
+      this.retry = setTimeout(() => void this.load(), this.wait);
+      this.wait = Math.min(2 * this.wait, 60e3);
       return;
     }
     if (connection !== this.connection) return;
+    this.wait = FIRST_WAIT;
     if (settings === undefined) return this.tell(undefined, { kind: 'missing' });
     await this.show(settings);
   }

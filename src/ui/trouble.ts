@@ -28,7 +28,7 @@ function words(trouble: Trouble): [title: string, text: string] {
   switch (trouble.kind) {
     case 'loading': return ['', ''];
     case 'missing': return ['This home has no settings yet', `They go in the dashboard /${SETTINGS_PAGE}. ${guide}`];
-    case 'unreachable': return ['The home’s settings can’t be read', 'Home Assistant didn’t answer. The card tries again when the page is loaded again.'];
+    case 'unreachable': return ['The home’s settings can’t be read', 'Home Assistant didn’t answer. The card keeps trying.'];
     case 'wrong': return ['The home’s settings have a mistake', mistakes(trouble.problems)];
   }
 }

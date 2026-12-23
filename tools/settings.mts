@@ -2,8 +2,9 @@
 //
 //   npm run settings -- check [folder]   says what is wrong with the settings in a folder (config/local unless named)
 //   npm run settings -- pull             Home Assistant -> config/local
-//   npm run settings -- push             config/local -> Home Assistant, after the check. Keeps what was there before in
-//                                        config/local/backups/
+//   npm run settings -- push             config/local -> Home Assistant, after the check
+//
+// Both keep what they replace in config/local/backups/.
 //
 // Small changes are easier directly in Home Assistant: in the dashboard /home-cards, or through ha-mcp (docs/settings.md).
 
@@ -36,6 +37,15 @@ export async function surroundings(ha: Connection): Promise<Surroundings> {
   };
 }
 
+/** Keeps a copy of settings that are about to be replaced. */
+function keep(settings: unknown, where: 'home-assistant' | 'local') {
+  const backups = folderOf('local') + 'backups/';
+  mkdirSync(backups, { recursive: true });
+  const file = `settings-${where}-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+  writeFileSync(backups + file, JSON.stringify(settings, null, 1));
+  console.log(`the ones before are in config/local/backups/${file}`);
+}
+
 function check(settings: unknown, around?: Surroundings) {
   const { home, problems, missing } = readHome(settings, around);
   const wrong = [...problems, ...missing];
@@ -61,6 +71,7 @@ async function main() {
       if (live === undefined) throw new Error('Home Assistant has no settings yet');
       if (!changed.length) return console.log('already the same');
       say();
+      if (mine !== undefined) keep(mine, 'local');
       mkdirSync(folderOf('local'), { recursive: true });
       writeSettings('local', live);
       return console.log('config/local is what Home Assistant has');
@@ -69,12 +80,8 @@ async function main() {
     check(mine, await surroundings(ha));
     if (!changed.length) return console.log('Home Assistant has these settings already');
     say();
-    if (live !== undefined) {
-      const backups = folderOf('local') + 'backups/';
-      mkdirSync(backups, { recursive: true });
-      writeFileSync(`${backups}settings-${new Date().toISOString().replace(/[:.]/g, '-')}.json`, JSON.stringify(live, null, 1));
-    }
-    await saveLive(ha.send, mine);
+    if (live !== undefined) keep(live, 'home-assistant');
+    await saveLive(ha.send, mine, { settings: live });
     console.log('saved in Home Assistant: open dashboards draw themselves again');
   } finally {
     ha.close();
