@@ -77,13 +77,15 @@ export const largerTextOnMap: Behavior[] = [{
     // A tap on the panel's edge slides it up, and another one back.
     const tapEdge = async () => {
       const { x, y, width } = await box('#rail');
+      // The page says itself when it has scrolled there. On a busy computer it also stands still on the way.
+      const arrived = page.evaluate(() => new Promise<void>((done, fail) => {
+        window.testCard().root.getElementById('root')!.addEventListener('scrollend', () => done(), { once: true });
+        setTimeout(() => fail(new Error('the panel did not move')), 5000);
+      }));
+      await page.evaluate(() => undefined); // now it listens
       await page.mouse.click(x + width - 40, y + 20);
-      let [before, now] = [y, y];
-      for (let i = 0; i < 40 && (now === y || before !== now); i++) { // until it has moved and stands still: a busy computer starts late
-        await page.waitForTimeout(120);
-        [before, now] = [now, (await box('#rail')).y];
-      }
-      return now;
+      await arrived;
+      return (await box('#rail')).y;
     };
     const up = await tapEdge();
     assert.ok(up < panel.y - 100 && up >= (await box('.head')).y + (await box('.head')).height - 1, `from ${panel.y} to ${up}, below the top bar`);
