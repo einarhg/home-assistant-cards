@@ -20,6 +20,7 @@ import { CleanPart } from './clean-part.ts';
 import { ClimatePart } from './climate-part.ts';
 import { GlowPart } from './glow-part.ts';
 import { HeaderPart } from './header-part.ts';
+import { layoutFor } from './layout.ts';
 import { atLevel, LightsPart } from './lights-part.ts';
 import { MapPart } from './map-part.ts';
 import { MediaPart } from './media-part.ts';
@@ -34,21 +35,6 @@ import { SheetPart } from './sheet-part.ts';
 import { SidePart } from './side-part.ts';
 import { CSS } from './styles.ts';
 import { TabsPart } from './tabs-part.ts';
-
-/** The layouts for a card this wide in this window (layout-styles.ts). Going by the space there is, folding a phone works too. */
-function layoutFor(width: number) {
-  const { innerHeight: height, innerWidth } = window;
-  const medium = width >= 600 && width < 940 && height >= 560 && height <= 1.5 * width;
-  return {
-    medium,
-    compact: !medium && (width < 940 || height < 620),
-    /** The plan above the side panel, so that lamps close to each other stay apart. */
-    stacked: medium && (width < 750 || height >= innerWidth),
-    isport: !medium && height > 1.15 * width,
-    /** The tabs go to the bottom edge. */
-    narrow: width < 600,
-  };
-}
 
 /** On a dashboard `floor` says which floor shows first; the first one unless set. */
 export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
