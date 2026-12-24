@@ -96,8 +96,11 @@ export const filmsOnMap: Behavior[] = [
           assert.ok(await menu.locator('[data-a=film]').isEnabled());
           assert.equal(await page.locator('#rc-mu:visible,#rc-wx:visible').count(), 0);
           assert.equal(await page.locator('#rc-act:visible').count(), 1, 'Goodnight stays');
-          const [film, plan] = await Promise.all(['#media-film', '#plan'].map((part) => page.locator(part).boundingBox()));
-          assert.ok(width > 600 ? film!.x >= plan!.x + plan!.width - 1 : film!.y >= plan!.y + plan!.height - 1, 'beside the plan or below it');
+          // Beside the plan or below it, once the page has scrolled there.
+          await page.waitForFunction(() => {
+            const [film, plan] = ['media-film', 'plan'].map((id) => window.testCard().root.getElementById(id)!.getBoundingClientRect());
+            return innerWidth > 600 ? film!.left >= plan!.right - 1 : film!.top >= plan!.bottom - 1;
+          }, undefined, { timeout: 3000 });
           await leave();
           assert.equal(await menu.count(), 0);
         }
