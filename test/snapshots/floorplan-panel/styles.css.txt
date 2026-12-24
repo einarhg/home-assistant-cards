@@ -96,14 +96,14 @@ button,select{font-family:inherit;color:inherit;-webkit-appearance:none;appearan
 .abtn.good{background:rgba(125,255,176,.12);border-color:rgba(125,255,176,.45);color:#c4ffdc}
 .abtn.on,.abtn.run{box-shadow:0 0 calc(var(--u)*2.4) rgba(125,211,252,.3)}
 :host{--rail-width:calc(clamp(308px,29vw,410px)*var(--text,1));--edge:calc(var(--u)*2.2);--low:0px;--map-accent:#7dd3fc}
-.head{container-type:inline-size;flex:none;flex-wrap:nowrap;--u:clamp(4.5px,.7vmin,7px);gap:clamp(8px,1vw,16px)}
-.head .h1{font-size:clamp(38px,6vmin,60px)}
-.head .h2{font-size:clamp(12px,1.55vmin,16px)}
-.head .sum{flex:1 1 0;gap:3px}
-.head .sum .s1{font-size:clamp(14px,1.9vmin,20px)}
-.head .sum .s2{font-size:clamp(13px,1.6vmin,17px)}
+.head{container-type:inline-size;flex:none;flex-wrap:nowrap;--u:clamp(4.5px,.7vmin,7px);gap:clamp(8px,1vw,16px);--steady:calc(1/var(--text,1));--calm:calc(min(var(--text,1),1.2)/var(--text,1))}
+.head .h1{font-size:calc(clamp(38px,6vmin,60px)*var(--steady))}
+.head .h2{font-size:calc(clamp(12px,1.55vmin,16px)*var(--calm));line-height:1.2}
+.head .sum{flex:1 1 0;gap:3px;line-height:1.2}
+.head .sum .s1{font-size:calc(clamp(14px,1.9vmin,20px)*var(--calm))}
+.head .sum .s2{font-size:calc(clamp(13px,1.6vmin,17px)*var(--calm))}
 .head .chips{flex:1 1 0;flex-wrap:nowrap}
-.head .chip{min-height:46px;min-width:46px;padding:0 13px;gap:8px;justify-content:center;font-size:15px}
+.head .chip{min-height:46px;min-width:46px;padding:0 13px;gap:8px;justify-content:center;font-size:calc(15px*var(--calm))}
 .head .chip ha-icon,.panels ha-icon{--mdc-icon-size:21px}
 .panels{display:flex;flex:none;align-items:center;gap:2px;padding:4px;border-radius:18px;background:rgba(6,15,41,.55);border:1px solid #d8edff1c}
 .panels button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:46px;padding:0 clamp(12px,1.2vw,20px);border-radius:14px;font-size:15px;font-weight:550;color:#d3e4ff}
@@ -718,8 +718,8 @@ to{transform:translateY(var(--way)) rotate(var(--lean,0deg))}
 :host(.v2) .side>.rc{flex-shrink:0}
 :host(.compact) .head{gap:10px;--u:4px}
 :host(.compact) .head :is(.hsep,.clock .h2){display:none}
-:host(.compact) .head .h1{font-size:28px}
-:host(.compact) .head .sum .s2{font-size:12.5px}
+:host(.compact) .head .h1{font-size:calc(28px*var(--steady))}
+:host(.compact) .head .sum .s2{font-size:calc(12.5px*var(--calm))}
 :host(.compact) .head .chip{min-height:44px;min-width:44px}
 :host(.compact) .fx,:host(:is(.compact,.narrow)) .spk .st{display:none!important}
 :host(.compact) .bd .lbl{top:50%;left:100%;transform:translateY(-50%);margin:0 0 0 4px}
@@ -742,7 +742,7 @@ to{transform:translateY(var(--way)) rotate(var(--lean,0deg))}
 :host(.compact) :is(.bd,.spk) ha-icon{--mdc-icon-size:max(15px,calc(var(--k)*21px))}
 :host(.medium){--u:clamp(6px,.8vw,7px)}
 :host(.medium) .head{--u:4.5px;gap:8px}
-:host(.medium) .head .h1{font-size:32px}
+:host(.medium) .head .h1{font-size:calc(32px*var(--steady))}
 :host(.medium:not(.stacked)){--rail-width:calc(clamp(252px,31vw,292px)*var(--text,1))}
 :host(.v2.medium:not(.stacked)) .side{container-type:inline-size}
 :host(.medium:not(.stacked)) .side>.rc{--u:clamp(5px,2.5cqw,7px)}
@@ -765,6 +765,7 @@ to{transform:translateY(var(--way)) rotate(var(--lean,0deg))}
 :host(.v2:is(.medium,.compact,.isport)){height:calc(100dvh - var(--kiosk-header-height,var(--header-height,0px)) - var(--safe-area-inset-top,0px) - var(--safe-area-inset-bottom,0px))}
 :host(.v2:is(.medium,.compact,.isport)) .root{padding-top:0;overflow:auto;overscroll-behavior-y:contain;touch-action:pan-y pinch-zoom;scrollbar-width:none;--edge:calc(var(--u)*2.2)}
 :host(:is(.medium,.compact,.isport)) .head{position:sticky;top:0;z-index:4;margin-inline:calc(-1*var(--edge));padding:var(--edge);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+:host(.stacked.narrow) .head{padding-block:8px}
 @supports (-moz-appearance:none){:host(:is(.medium,.compact,.isport)) .head{background:radial-gradient(120% 90% at 50% 40%,rgba(0,0,0,0),rgba(0,0,0,.45)),var(--sky);background-size:100% calc(100dvh - var(--kiosk-header-height,var(--header-height,0px)) - var(--safe-area-inset-top,0px) - var(--safe-area-inset-bottom,0px))}
 }
 :host(:is(.medium,.compact,.isport)) .main{flex:1 0 auto;overflow:visible}

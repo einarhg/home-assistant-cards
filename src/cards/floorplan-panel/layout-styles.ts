@@ -10,8 +10,8 @@ export const layoutCss = [
   :host(.v2) .side>.rc{flex-shrink:0}`,
   `:host(.compact) .head{gap:10px;--u:4px}
   :host(.compact) .head :is(.hsep,.clock .h2){display:none}
-  :host(.compact) .head .h1{font-size:28px}
-  :host(.compact) .head .sum .s2{font-size:12.5px}
+  :host(.compact) .head .h1{font-size:calc(28px*var(--steady))}
+  :host(.compact) .head .sum .s2{font-size:calc(12.5px*var(--calm))}
   :host(.compact) .head .chip{min-height:44px;min-width:44px}
   :host(.compact) .fx,:host(:is(.compact,.narrow)) .spk .st{display:none!important}
   :host(.compact) .bd .lbl{top:50%;left:100%;transform:translateY(-50%);margin:0 0 0 4px}
@@ -38,7 +38,7 @@ export const layoutCss = [
   // Unfolded phones keep the horizontal plan and fixture controls in both orientations.
   `:host(.medium){--u:clamp(6px,.8vw,7px)}
   :host(.medium) .head{--u:4.5px;gap:8px}
-  :host(.medium) .head .h1{font-size:32px}
+  :host(.medium) .head .h1{font-size:calc(32px*var(--steady))}
   :host(.medium:not(.stacked)){--rail-width:calc(clamp(252px,31vw,292px)*var(--text,1))}
   :host(.v2.medium:not(.stacked)) .side{container-type:inline-size}
   :host(.medium:not(.stacked)) .side>.rc{--u:clamp(5px,2.5cqw,7px)}
@@ -65,6 +65,7 @@ export const layoutCss = [
     touch-action:pan-y pinch-zoom;scrollbar-width:none;--edge:calc(var(--u)*2.2)}
   :host(:is(.medium,.compact,.isport)) .head{position:sticky;top:0;z-index:4;margin-inline:calc(-1*var(--edge));padding:var(--edge);
     -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  :host(.stacked.narrow) .head{padding-block:8px}
   ${withoutBlur(`:host(:is(.medium,.compact,.isport)) .head{background:${SHADE},var(--sky);background-size:100% ${pageHeight('100dvh')}}`)}
   :host(:is(.medium,.compact,.isport)) .main{flex:1 0 auto;overflow:visible}
   :host(.v2:is(.medium,.compact,.isport)) .side{overflow:visible}

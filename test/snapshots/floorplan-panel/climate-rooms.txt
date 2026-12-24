@@ -482,6 +482,6 @@
 [6] data-v=balcony data-climate=room "Balcony5.8°No history available"
   tap 1: button class "rd sel"; html 8efb058d
 [7] data-overlay=climate "Back to the mapLast 24 hours"
-  tap 1: button text "All roomsLast 24 hours"; html 787da413
+  tap 1: button text "All roomsLast 24 hours"; html 34549d91
 [8] data-climate=page "More"
   tap 1: navigate /dashboard-climate/graphs; html d85e788e

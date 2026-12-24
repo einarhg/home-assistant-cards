@@ -151,7 +151,7 @@ page `/home-cards`, which says what to match again. A room that its map doesn't 
 - The buttons of the floors are below the plan. On such a cramped screen they go to the top of the panel, but only where the plan
   would lose more than a tenth of its size to them.
 - Larger text, which Android's apps draw without making anything else larger, gets the layout of a screen that is as much
-  narrower.
+  narrower. The top bar leaves the room to the plan: its clock doesn't grow, its other text by a fifth at most.
 - Labels on the plan that would lie on each other keep one line: the name, or the reading in Lights and Climate. When that goes for
   at least three, and a third of those with two lines, all of them get one. If one line isn't enough they step apart, and then get
   smaller. A badge under a label or on another badge steps aside, and where it can't, the label keeps one line for it.

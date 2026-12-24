@@ -470,7 +470,7 @@
 [2] data-rooms=bright "Bright"
   tap 1: call light.turn_on {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4","light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2","light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp","light.demo_extended_color_light_4_2","light.demo_extended_color_light_3_2","light.demo_extended_color_light_2_2","light.demo_outdoor_stringlight"],"brightness_pct":100,"transition":1}; toast "Bright"; html d011d9e9
 [3] data-overlay=close ""
-  tap 1: html 3c5bf2fb
+  tap 1: html 8d139a53
 [4] data-i=3 data-rooms=switch ""
   tap 1: call light.turn_on {"entity_id":["light.demo_entry"]}; toast "Entry lights on"; html 51b7a9d5
 [5] data-n=0 data-i=3 data-rooms=lamp ""
@@ -530,6 +530,6 @@
 [32] data-n=0 data-i=7 data-rooms=lamp ""
   tap 1: call light.turn_off {"entity_id":["light.demo_outdoor_stringlight"]}; html 640034f4
 [33] data-overlay=lights "Back to the map4 of 8 lit"
-  tap 1: button text "All rooms4 of 8 lit"; html 3c5bf2fb
+  tap 1: button text "All rooms4 of 8 lit"; html 8d139a53
 [34] slide data-i=0 data-rooms=bar "Kitchen50%"
   tap 1: slid; call light.turn_on {"entity_id":["light.demo_kitchen"],"brightness_pct":67}; button text "Kitchen67%"; button class "lvb on sel held"; html c2deba3e

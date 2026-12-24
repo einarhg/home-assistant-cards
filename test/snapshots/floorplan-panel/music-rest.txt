@@ -373,8 +373,8 @@
 
 ## Buttons
 [0] data-recent=0 ""
-  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://playlist/2","media_content_type":"music","enqueue":"replace"}; toast "Playing Evening"; html 2023552e
+  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://playlist/2","media_content_type":"music","enqueue":"replace"}; toast "Playing Evening"; html d0482a23
 [1] data-recent=1 ""
-  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://album/7","media_content_type":"music","enqueue":"replace"}; toast "Playing Example Band - Example Album"; html 3fe3ba0c
+  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://album/7","media_content_type":"music","enqueue":"replace"}; toast "Playing Example Band - Example Album"; html b742e4db
 [2] data-recent=2 ""
-  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://playlist/1","media_content_type":"music","enqueue":"replace"}; toast "Playing Morning"; html 1de4adf9
+  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://playlist/1","media_content_type":"music","enqueue":"replace"}; toast "Playing Morning"; html 0b237f48

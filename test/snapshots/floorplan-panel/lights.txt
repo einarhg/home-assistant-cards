@@ -468,7 +468,7 @@
 [30] data-fx=8-1 ""
   tap 1: toast "Christmas is offline"; html 58144193
 [31] data-overlay=lights "All rooms5 of 8 lit"
-  tap 1: button text "Back to the map5 of 8 lit"; html 1775f134
+  tap 1: button text "Back to the map5 of 8 lit"; html efb0c52c
 [32] data-rooms=alloff "All off"
   tap 1: call light.turn_off {"entity_id":["light.demo_living_room","light.demo_kitchen","light.demo_bedroom","light.demo_bedroom_ceiling","light.demo_office","light.demo_bathroom","light.demo_entry","light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp","light.demo_extended_color_light_4_2","light.demo_extended_color_light_3_2","light.demo_extended_color_light_2_2","light.demo_outdoor_stringlight"]}; toast "All lights off"; html 721501c1
 [33] hold data-fx=1-0 ""

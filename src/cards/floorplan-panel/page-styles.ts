@@ -31,16 +31,18 @@ export const pageCss = [
   chipsCss,
   segmentedCss,
   actionButtonCss,
-  // The top bar. The tabs stay in the middle while there is room; the summary gives way first.
+  // The top bar. The tabs stay in the middle while there is room; the summary gives way first. Where a phone makes text larger, the bar
+  // leaves the room to the plan: its clock keeps its size, and its other text grows by a fifth at most (--calm).
   `:host{--rail-width:calc(clamp(308px,29vw,410px)*var(--text,1));--edge:${u(2.2)};--low:0px;--map-accent:${SKY}}
-  .head{container-type:inline-size;flex:none;flex-wrap:nowrap;--u:clamp(4.5px,.7vmin,7px);gap:clamp(8px,1vw,16px)}
-  .head .h1{font-size:clamp(38px,6vmin,60px)}
-  .head .h2{font-size:clamp(12px,1.55vmin,16px)}
-  .head .sum{flex:1 1 0;gap:3px}
-  .head .sum .s1{font-size:clamp(14px,1.9vmin,20px)}
-  .head .sum .s2{font-size:clamp(13px,1.6vmin,17px)}
+  .head{container-type:inline-size;flex:none;flex-wrap:nowrap;--u:clamp(4.5px,.7vmin,7px);gap:clamp(8px,1vw,16px);
+    --steady:calc(1/var(--text,1));--calm:calc(min(var(--text,1),1.2)/var(--text,1))}
+  .head .h1{font-size:calc(clamp(38px,6vmin,60px)*var(--steady))}
+  .head .h2{font-size:calc(clamp(12px,1.55vmin,16px)*var(--calm));line-height:1.2}
+  .head .sum{flex:1 1 0;gap:3px;line-height:1.2}
+  .head .sum .s1{font-size:calc(clamp(14px,1.9vmin,20px)*var(--calm))}
+  .head .sum .s2{font-size:calc(clamp(13px,1.6vmin,17px)*var(--calm))}
   .head .chips{flex:1 1 0;flex-wrap:nowrap}
-  .head .chip{min-height:46px;min-width:46px;padding:0 13px;gap:8px;justify-content:center;font-size:15px}
+  .head .chip{min-height:46px;min-width:46px;padding:0 13px;gap:8px;justify-content:center;font-size:calc(15px*var(--calm))}
   .head .chip ha-icon,.panels ha-icon{--mdc-icon-size:21px}
   .panels{display:flex;flex:none;align-items:center;gap:2px;padding:4px;border-radius:18px;background:rgba(6,15,41,.55);border:1px solid #d8edff1c}
   .panels button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:46px;

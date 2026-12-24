@@ -121,6 +121,24 @@ export const largerTextOnMap: Behavior[] = [{
     assert.deepEqual(await lines(), before);
   },
 }, {
+  name: 'larger text makes the top bar no higher, though its words are a little larger', scenario: 'now',
+  async check(page) {
+    const bar = () => page.evaluate(() => {
+      const { root } = window.testCard();
+      const letters = (id: string) => parseFloat(getComputedStyle(root.getElementById(id)!).fontSize);
+      return { height: root.querySelector<HTMLElement>('.head')!.offsetHeight, time: letters('time'), headline: letters('sum1') };
+    });
+    await page.setViewportSize(UNFOLDED);
+    await has(page, 'stacked');
+    const usual = await bar();
+    await largerText(page, 1.5);
+    await page.waitForFunction(() => window.testCard().card.style.getPropertyValue('--text') === '1.5', undefined, { timeout: 3000 });
+    const larger = await bar();
+    assert.ok(larger.height <= usual.height, `${larger.height} instead of ${usual.height}`);
+    assert.ok(Math.abs(larger.time - usual.time) < 0.5);
+    assert.ok(Math.abs(larger.headline / usual.headline - 1.2) < 0.02);
+  },
+}, {
   name: 'larger text puts the panel below the plan, where it has room', scenario: 'now',
   async check(page) {
     await page.setViewportSize({ width: 884, height: 752 });
