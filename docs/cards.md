@@ -243,7 +243,8 @@ history.
 - **Review:** partial outages, media integrations and automations that are turned off.
 - **Power off:** the controls of an appliance, only while its power is reported as off.
 - **Ignored:** what an administrator chose to ignore in an expanded row, such as Christmas lights in a box. It isn't
-  counted. The settings keep it, in `home.ignored_findings`. Another problem of the same device still comes up.
+  counted there, on the Home Map or on Overview. The settings keep it, in `home.ignored_findings`. Another problem of the
+  same device still comes up.
 
 No check changes a device or turns on an automation.
 

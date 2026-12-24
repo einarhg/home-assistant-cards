@@ -20,7 +20,7 @@ export interface Finding {
   integration: boolean;
 }
 
-export function lowBattery(id: string, s: HassState) {
+function lowBattery(id: string, s: HassState) {
   if (s.attributes?.device_class !== 'battery') return;
   if (id.startsWith('binary_sensor.') && s.state === 'on') return 'low';
   const pct = parseFloat(s.state);

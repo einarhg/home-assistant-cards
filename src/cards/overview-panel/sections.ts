@@ -54,7 +54,7 @@ const sections: Record<Name, Section> = {
     draw: ({ hass, home }) => view.securitySection(hass, home),
   },
   weather: { has: (home) => !!home.weather, draw: ({ hass, home, feed }) => view.weatherSection(hass, home, feed.data.daily) },
-  health: { draw: ({ hass, home }) => view.healthSection(hass, home, readHealth(hass)) },
+  health: { draw: ({ hass, home }) => view.healthSection(hass, home, readHealth(hass, home)) },
   history: {
     has: (home) => home.chart.length > 0,
     key: ({ hass, home, tempHistory }) => JSON.stringify([

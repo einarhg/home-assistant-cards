@@ -19,7 +19,6 @@ import { robotBody } from '../../devices/vacuum/drawing.ts';
 import { cleanedWords, readVacuum, vacuumColour } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { dialSvg } from '../../features/climate/dial.ts';
-import { findings } from '../../features/health/health.ts';
 import { roomTile } from '../../features/lights/tile.ts';
 import { playerHtml, playerNow } from '../../features/music/music.ts';
 import { greetedName, homeFacts } from '../../features/warnings/facts.ts';
@@ -223,9 +222,7 @@ export function healthSection(hass: States, home: Home, h: ReturnType<typeof rea
   const line = (icon: string, html: string, look = '') => row(`mdi:${icon}`, html, look);
   const bold = (n: number) => ({ n: `<b>${n}</b>` });
   const path = home.pages.health;
-  const groups = path && hass ? findings(hass, home) : [];
-  const off = groups.filter((g) => g.power).length;
-  const unavailable = groups.filter((g) => !g.power && g.issues.some((i) => i.kind === 'offline')).length;
+  const { off, unavailable } = h;
   const locks = devicesOf(home, 'lock').map((lock, _, all) => {
     const { state, icon, word } = readLock(hass, lock);
     const name = all.length > 1 ? esc(lock.name) : say('Smart lock');
