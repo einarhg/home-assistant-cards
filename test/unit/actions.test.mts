@@ -21,14 +21,14 @@ async function tap(run: string, state: string, { confirm = false, times = 1 } = 
 }
 
 test('a button runs its script, and stops it while it runs', async () => {
-  assert.deepEqual(await tap('script.goodnight', 'off'), [['script.turn_on'], ['Sleep well']]);
-  assert.deepEqual(await tap('script.goodnight', 'on'), [['script.turn_off'], ['Stopped']]);
+  assert.deepEqual(await tap('script.demo_goodnight', 'off'), [['script.turn_on'], ['Sleep well']]);
+  assert.deepEqual(await tap('script.demo_goodnight', 'on'), [['script.turn_off'], ['Stopped']]);
 });
 
 test('a button that needs a second tap waits for it, except to stop its script', async () => {
-  assert.deepEqual(await tap('script.goodnight', 'off', { confirm: true }), [[], []]);
-  assert.deepEqual(await tap('script.goodnight', 'off', { confirm: true, times: 2 }), [['script.turn_on'], ['Sleep well']]);
-  assert.deepEqual(await tap('script.goodnight', 'on', { confirm: true }), [['script.turn_off'], ['Stopped']]);
+  assert.deepEqual(await tap('script.demo_goodnight', 'off', { confirm: true }), [[], []]);
+  assert.deepEqual(await tap('script.demo_goodnight', 'off', { confirm: true, times: 2 }), [['script.turn_on'], ['Sleep well']]);
+  assert.deepEqual(await tap('script.demo_goodnight', 'on', { confirm: true }), [['script.turn_off'], ['Stopped']]);
 });
 
 test('a switch goes on and off, and what is only there to be pressed is pressed', async () => {
