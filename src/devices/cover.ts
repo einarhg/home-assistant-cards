@@ -15,11 +15,13 @@ export function coverPosition(hass: Hass, id: string) {
 const SIDEWAYS = { open: 'mdi:arrow-expand-horizontal', close: 'mdi:arrow-collapse-horizontal' }, UPRIGHT = { open: 'mdi:arrow-up', close: 'mdi:arrow-down' };
 /** By the device class in Home Assistant. */
 const LOOKS = {
-  curtain: { several: 'Curtains', icon: 'mdi:curtains', closed: 'mdi:curtains-closed', arrows: SIDEWAYS },
-  blind: { several: 'Blinds', icon: 'mdi:blinds-open', closed: 'mdi:blinds', arrows: UPRIGHT },
-  shade: { several: 'Shades', icon: 'mdi:roller-shade', closed: 'mdi:roller-shade-closed', arrows: UPRIGHT },
-  shutter: { several: 'Shutters', icon: 'mdi:window-shutter-open', closed: 'mdi:window-shutter', arrows: UPRIGHT },
-  awning: { several: 'Awnings', icon: 'mdi:awning-outline', closed: 'mdi:awning-outline', arrows: { open: 'mdi:arrow-down', close: 'mdi:arrow-up' } },
+  curtain: { one: 'Curtain', several: 'Curtains', icon: 'mdi:curtains', closed: 'mdi:curtains-closed', arrows: SIDEWAYS },
+  blind: { one: 'Blind', several: 'Blinds', icon: 'mdi:blinds-open', closed: 'mdi:blinds', arrows: UPRIGHT },
+  shade: { one: 'Shade', several: 'Shades', icon: 'mdi:roller-shade', closed: 'mdi:roller-shade-closed', arrows: UPRIGHT },
+  shutter: { one: 'Shutter', several: 'Shutters', icon: 'mdi:window-shutter-open', closed: 'mdi:window-shutter', arrows: UPRIGHT },
+  awning: {
+    one: 'Awning', several: 'Awnings', icon: 'mdi:awning-outline', closed: 'mdi:awning-outline', arrows: { open: 'mdi:arrow-down', close: 'mdi:arrow-up' },
+  },
 } as const;
 const lookOf = (hass: Hass, id: string) => LOOKS[String(attrOf(hass, id, 'device_class')) as keyof typeof LOOKS] ?? LOOKS.curtain;
 
@@ -27,6 +29,8 @@ export function coverLook(hass: Hass, id: string) {
   const { icon, closed, arrows } = lookOf(hass, id);
   return { icon: stateOf(hass, id) === 'closed' ? closed : icon, arrows };
 }
+/** What a cover is called: as in the settings, else what it is. */
+export const coverName = (hass: Hass, { name, entity }: { name: string; entity: string }) => name || say(lookOf(hass, entity).one);
 /** What some covers are together: "Blinds", or "Covers" when they are of several kinds. */
 export function coversName(hass: Hass, ids: readonly string[]) {
   const names = new Set(ids.map((id) => lookOf(hass, id).several));

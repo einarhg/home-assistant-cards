@@ -68,11 +68,16 @@
       "Smart lock": "Snjalllás",
       "Door": "Hurð",
       "Curtain": "Gluggatjald",
+      "Blind": "Rimlagardína",
+      "Shade": "Rúllugardína",
+      "Shutter": "Gluggahleri",
+      "Awning": "Markísa",
       "Smoke detector": "Reykskynjari",
       "Carbon monoxide detector": "Kolsýringsskynjari",
       "Gas detector": "Gasskynjari",
       "Leak detector": "Lekaskynjari",
       "Hot tub": "Heitur pottur",
+      "Water heater": "Vatnshitari",
       "Device": "Tæki"
     },
     "Time": {

@@ -1,14 +1,14 @@
 // What protects a home reads the same on every screen, and nothing that is silent looks safe or open.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { coversName } from '../../src/devices/cover.ts';
+import { coverName, coversName } from '../../src/devices/cover.ts';
 import { dangerOf, detectorsOf } from '../../src/devices/detector.ts';
 import { heaterIcon } from '../../src/devices/heater.ts';
 import { readLock } from '../../src/devices/lock.ts';
 import { homeFacts } from '../../src/features/warnings/facts.ts';
 import { warnings } from '../../src/features/warnings/warnings.ts';
 import type { Settings } from '../../config/load.mts';
-import { readHome } from '../../src/home/home.ts';
+import { devicesOf, readHome } from '../../src/home/home.ts';
 
 const home = (devices: unknown[]) => readHome({ version: 2, rooms: { cellar: { name: 'Cellar' }, hall: { name: 'Hall' } }, devices } as unknown as Settings).home!;
 const states = (all: Record<string, string>, attributes = {}) => ({ states: Object.fromEntries(Object.entries(all).map(([id, state]) => [id, { state, attributes }])) });
@@ -49,4 +49,12 @@ test('covers and heaters are called what they are', () => {
   const hass = { states: { a: { state: 'open', attributes: { device_class: 'blind' } }, b: { state: 'open', attributes: { device_class: 'shutter' } }, c: { state: 'open' } } };
   assert.deepEqual([coversName(hass, ['a']), coversName(hass, ['a', 'b']), coversName(hass, ['c'])], ['Blinds', 'Covers', 'Curtains']);
   assert.deepEqual([heaterIcon({ entity: 'water_heater.a' }), heaterIcon({ entity: 'switch.tub' }), heaterIcon({ entity: 'switch.tub', icon: 'mdi:sauna' })], ['mdi:water-boiler', 'mdi:hot-tub', 'mdi:sauna']);
+});
+
+test('one without a name in the settings is called what it is too', () => {
+  const hass = { states: { 'cover.a': { state: 'open', attributes: { device_class: 'blind' } }, 'cover.b': { state: 'open' } } };
+  const covers = home([{ id: 'a', kind: 'cover', entity: 'cover.a' }, { id: 'b', kind: 'cover', entity: 'cover.b' }, { id: 'c', kind: 'cover', name: 'Skylight', entity: 'cover.a' }]);
+  assert.deepEqual(devicesOf(covers, 'cover').map((cover) => coverName(hass, cover)), ['Blind', 'Curtain', 'Skylight']);
+  const heaters = home([{ id: 'a', kind: 'heater', entity: 'water_heater.a' }, { id: 'b', kind: 'heater', entity: 'switch.b' }, { id: 'c', kind: 'heater', name: 'Sauna', entity: 'switch.c' }]);
+  assert.deepEqual(devicesOf(heaters, 'heater').map(({ name }) => name), ['Water heater', 'Hot tub', 'Sauna']);
 });

@@ -4,7 +4,7 @@
 import { navigate, openMoreInfo } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
 import { isWaiting, markEmptied } from '../../devices/appliance/index.ts';
-import { coverPosition } from '../../devices/cover.ts';
+import { coverName, coverPosition } from '../../devices/cover.ts';
 import { runAction } from '../../features/actions/actions.ts';
 import { controlFilm } from '../../features/films/player.ts';
 import { toggleLamp } from '../../features/lights/controls.ts';
@@ -115,7 +115,7 @@ export function wireActions(card: HomeMap) {
       const cover = devicesOf(card.home, 'cover').find((c) => c.id === id);
       if (!cover) return;
       const open = coverPosition(card.hass, cover.entity) > 50;
-      const says = say(open ? '{name} closes' : '{name} opens', { name: cover.name });
+      const says = say(open ? '{name} closes' : '{name} opens', { name: coverName(card.hass, cover) });
       void card.report(card.call('cover', open ? 'close_cover' : 'open_cover', { entity_id: cover.entity }), says);
     },
     room: (_el, index) => tapRoom(Number(index)),

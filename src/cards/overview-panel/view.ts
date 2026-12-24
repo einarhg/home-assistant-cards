@@ -11,7 +11,7 @@ import { dateText, greeting, timeText } from '../../core/time.ts';
 import type { clock as readClock } from '../../core/time.ts';
 import { readThermostat } from '../../devices/climate/thermostat.ts';
 import type { Target, ThermostatTargets } from '../../devices/climate/thermostat.ts';
-import { coverLook } from '../../devices/cover.ts';
+import { coverLook, coverName } from '../../devices/cover.ts';
 import { dangerOf, detectorsOf } from '../../devices/detector.ts';
 import { readLock } from '../../devices/lock.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
@@ -157,7 +157,8 @@ function doorTile(hass: States, { entity, name, inside }: Device<'door'>) {
 }
 
 /** A curtain or blind: how far it is open, and its three buttons. */
-function coverRow(hass: States, { entity, name }: Device<'cover'>) {
+function coverRow(hass: States, cover: Device<'cover'>) {
+  const { entity } = cover;
   const position = attrOf(hass, entity, 'current_position');
   const state = stateOf(hass, entity);
   const open = position == null ? humanize(state) : Number(position) >= 99 ? say('Open') : Number(position) <= 1 ? say('Closed')
@@ -167,7 +168,7 @@ function coverRow(hass: States, { entity, name }: Device<'cover'>) {
     `<button class="rb" data-a="cover" data-s="${service}" data-e="${esc(entity)}" aria-label="${label}">${haIcon(icon)}</button>`;
   return [
     `<div class="cur">${haIcon(icon)}`,
-    `<div class="cn" ${info(entity)}>${esc(name)}<small>${esc(open)}</small></div>`,
+    `<div class="cn" ${info(entity)}>${esc(coverName(hass, cover))}<small>${esc(open)}</small></div>`,
     button('open_cover', say('Open [button]'), arrows.open), button('stop_cover', say('Stop'), 'mdi:pause'),
     button('close_cover', say('Close'), arrows.close),
     '</div>',

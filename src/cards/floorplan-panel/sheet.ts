@@ -9,7 +9,7 @@ import { cap, esc } from '../../core/text.ts';
 import { wordsOf } from '../../devices/appliance/index.ts';
 import { modeName, targetText } from '../../devices/climate/thermostat.ts';
 import type { Target } from '../../devices/climate/thermostat.ts';
-import { coverLook, coverPosition, coversName } from '../../devices/cover.ts';
+import { coverLook, coverName, coverPosition, coversName } from '../../devices/cover.ts';
 import { heaterIcon, readHeater } from '../../devices/heater.ts';
 import { readLock } from '../../devices/lock.ts';
 import { buttonsOf, readOther } from '../../devices/other/index.ts';
@@ -127,8 +127,8 @@ function coverRows(hass: HassStates | undefined, covers: Device<'cover'>[]) {
   };
   const [first, ...others] = covers;
   if (!first) return '';
-  if (!others.length) return row(first.name, covers);
-  const each = covers.map((cover) => row(cover.name, [cover])).join('');
+  if (!others.length) return row(coverName(hass, first), covers);
+  const each = covers.map((cover) => row(coverName(hass, cover), [cover])).join('');
   const all = row(say(others.length > 1 ? 'All [covers]' : 'Both [covers]'), covers);
   return `${all}<details class="each"><summary>${say('One at a time')}</summary>${each}</details>`;
 }

@@ -115,14 +115,18 @@ export interface Surroundings {
   shows?: UnitSource | undefined;
 }
 
-/** What a device without a name is called. People have their own (devices/person.ts). */
-const NAMES: Record<Exclude<Kind, 'person' | 'appliance'>, Word> = {
+/** What a device without a name is called. People have their own (devices/person.ts), and Home Assistant knows what a cover is (devices/cover.ts). */
+const NAMES: Record<Exclude<Kind, 'person' | 'cover' | 'appliance'>, Word> = {
   vacuum: 'Robot vacuum', player: 'Speaker', tv: 'TV', lock: 'Lock', door: 'Door',
-  smoke: 'Smoke detector', 'carbon-monoxide': 'Carbon monoxide detector', gas: 'Gas detector', leak: 'Leak detector', cover: 'Curtain', heater: 'Hot tub',
+  smoke: 'Smoke detector', 'carbon-monoxide': 'Carbon monoxide detector', gas: 'Gas detector', leak: 'Leak detector', heater: 'Hot tub',
   other: 'Device',
 };
 const APPLIANCES = { washer: 'Washer', dryer: 'Dryer', dishwasher: 'Dishwasher' } as const satisfies Record<string, Word>;
-const usualName = (d: DeviceSettings[Kind]) => (d.kind === 'person' ? '' : say(d.kind === 'appliance' ? APPLIANCES[d.type] : NAMES[d.kind]));
+function usualName(d: DeviceSettings[Kind]) {
+  if (d.kind === 'person' || d.kind === 'cover') return '';
+  if (d.kind === 'appliance') return say(APPLIANCES[d.type]);
+  return say(d.kind === 'heater' && d.entity.startsWith('water_heater.') ? 'Water heater' : NAMES[d.kind]);
+}
 /** Every mode that Home Assistant itself has. A thermostat may add its own, such as "sleep". */
 const MODES = ['off', 'heat', 'cool', 'heat_cool', 'auto', 'dry', 'fan_only'];
 const COLOURS = ['#fb923c', '#c084fc', '#4ade80', '#facc15', '#f472b6', '#60a5fa', '#2dd4bf', '#f87171'];
