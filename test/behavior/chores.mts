@@ -1,0 +1,60 @@
+// Chores on the Home Map: the rooms on the plan, the words on the button and what the robot gets are always the same.
+import assert from 'node:assert/strict';
+import type { Page } from 'playwright';
+import type { Behavior } from './common.mts';
+
+/** The rooms that show as picked, what the button says, and what a tap on it sends. */
+async function cleaning(page: Page) {
+  const go = page.locator('[data-cl=go]');
+  const [picked, says] = [await page.locator('.rchip.pick .n').allTextContents(), await go.textContent()];
+  await page.evaluate(() => { window.calls = []; });
+  await go.click();
+  return { picked, says, sent: await page.evaluate(() => window.calls) };
+}
+const everywhere = (robot: string) => ({ picked: [], says: 'Clean everywhere', sent: [`vacuum.start {"entity_id":"${robot}"}`] });
+
+async function pickKitchen(page: Page) {
+  await page.locator('.head [data-tab=chores]').click();
+  await page.locator('.rchip', { hasText: 'Kitchen' }).click();
+  assert.equal(await page.locator('[data-cl=go]').textContent(), 'Clean kitchen');
+}
+
+export const chores: Behavior[] = [
+  {
+    name: 'a room picked for the robot is forgotten when the settings match its map anew', scenario: 'now',
+    async check(page) {
+      await pickKitchen(page);
+      await page.evaluate(() => window.changeHome({ 'devices.0.rooms.kitchen': 99 }));
+      assert.deepEqual(await cleaning(page), everywhere('vacuum.demo_robot_robot_cleaner'));
+    },
+  },
+  {
+    name: 'a picked room that the robot’s map no longer has is not cleaned in secret', scenario: 'now',
+    async check(page) {
+      await pickKitchen(page);
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        const h = card.hass;
+        const id = 'vacuum.demo_robot_robot_cleaner';
+        const { rooms } = (window.settings as { devices: { rooms: Record<string, number> }[] }).devices[0]!;
+        const left = Object.entries(rooms).filter(([room]) => room !== 'kitchen').map(([, number]) => ({ id: number }));
+        card.hass = { ...h, states: { ...h.states, [id]: { ...h.states[id], state: 'docked', attributes: { 'vacuum.room_information': JSON.stringify({ rooms: left, map_uid: 2 }) } } } };
+      });
+      assert.deepEqual(await cleaning(page), everywhere('vacuum.demo_robot_robot_cleaner'));
+    },
+  },
+  {
+    name: 'a room picked on one floor is not sent to the robot of another', scenario: 'townhouse-chores',
+    async check(page) {
+      assert.equal(await page.locator('[data-cl=go]').textContent(), 'Clean kitchen');
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        const h = card.hass;
+        const { attributes = {} } = h.states['vacuum.downstairs']!; // one that cleans rooms
+        card.hass = { ...h, states: { ...h.states, 'vacuum.upstairs': { state: 'docked', attributes } } };
+      });
+      await page.locator('[data-floor]:not(.on)').click();
+      assert.deepEqual(await cleaning(page), everywhere('vacuum.upstairs'));
+    },
+  },
+];

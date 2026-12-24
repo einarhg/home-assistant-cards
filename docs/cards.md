@@ -118,10 +118,11 @@ its own. With `home.pages.climate`, **More** opens the home's page about the cli
 
 The same plan picks rooms for the robot. Tap rooms, choose how to clean, and start: one command takes them all. With
 nothing picked it cleans everywhere. Rooms that the robot knows as one are picked together. The picks stay on the screen
-where they were made and clear when the clean ends. With several robots, the one on this floor shows, and the others are
-a tap away. Settings, Dock and Upkeep open that part of the robot's page. The appliances are below, with their programs and
-controls. The robot's and the appliances' markers on Home open Chores, and so does a room that has only appliances. In a home
-that leaves Chores out they open the device's details. Hold an appliance's marker to mark it as emptied.
+where they were made. They clear when the clean ends, when another robot shows, and when its map or the home's settings
+change. With several robots, the one on this floor shows, and the others are a tap away. Settings, Dock and Upkeep open
+that part of the robot's page. The appliances are below, with their programs and controls. The robot's and the appliances'
+markers on Home open Chores, and so does a room that has only appliances. In a home that leaves Chores out they open the
+device's details. Hold an appliance's marker to mark it as emptied.
 
 ### The robot on the plan
 

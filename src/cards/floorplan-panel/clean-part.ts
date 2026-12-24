@@ -35,6 +35,8 @@ export class CleanPart {
   card: HomeMap;
   /** The robot's own ids of the picked rooms. */
   picked = new Set<string>();
+  /** Whose ids they are. Another robot, or the same one after its settings changed, has them for other rooms. */
+  private pickedFor: Vacuum | undefined;
   private pending = new Pending();
   private washers: ReturnType<typeof createLaundryPanel> | null = null;
   /** The robot shown, when it was picked by hand. */
@@ -151,9 +153,21 @@ export class CleanPart {
     ]);
   }
 
+  /** Forgets the picks that are no rooms of this robot: nothing on the screen would say that it cleans them. */
+  private checkPicks() {
+    const { picked, vacuum } = this;
+    if (this.pickedFor !== vacuum) picked.clear();
+    this.pickedFor = vacuum;
+    if (!picked.size) return;
+    const { zones } = this;
+    // None at all: the robot is away for a moment.
+    if (zones.length) for (const id of picked) if (!zones.includes(id)) picked.delete(id);
+  }
+
   draw() {
     const { card, vacuum, state, busy } = this;
     if (this.wasBusy && !busy) this.picked.clear();
+    this.checkPicks();
     if (busy) this.sentAt = 0;
     this.wasBusy = busy;
     const here = vacuum && state?.cleaning ? card.roomOf(vacuum) : undefined;

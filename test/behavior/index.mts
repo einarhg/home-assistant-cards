@@ -1,5 +1,6 @@
 // What happens when a card is used, by the fixture whose scenarios the checks start from.
 import type { Behavior } from './common.mts';
+import { chores } from './chores.mts';
 import { vacuumPanel } from './vacuum-panel.mts';
 import { fancyCards } from './fancy-cards.mts';
 import { films, filmsOnMap } from './films.mts';
@@ -17,5 +18,5 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   'home-settings': homeSettings,
   'lights-panel': lightsPanel,
   'overview-panel': [...overviewPanel, ...largerTextOnHealth],
-  'floorplan-panel': [...floorplanPanel, ...filmsOnMap, ...largerTextOnMap],
+  'floorplan-panel': [...floorplanPanel, ...chores, ...filmsOnMap, ...largerTextOnMap],
 };
