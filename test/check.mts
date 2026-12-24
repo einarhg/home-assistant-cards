@@ -3,6 +3,7 @@
 //   node test/check.mts                 everything
 //   node test/check.mts --behavior      types, then the behaviour checks in Chromium
 //   node test/check.mts --webkit        types, then the behaviour checks in Safari's engine
+//   node test/check.mts --firefox       types, then the behaviour checks in the Firefox on this computer
 //   node test/check.mts --update        types, then accept the current output as the new snapshots
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';

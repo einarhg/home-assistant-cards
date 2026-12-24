@@ -408,7 +408,7 @@
 <div class="spk" id="spk-lounge-speaker" data-act="spk" data-e="media_player.demo_lounge_audio" title="Lounge" style="left:42.813%;top:53.646%">
 <ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" style="display: none;"></span></div></div></div>
 <div class="overlay" id="overlay"></div></div>
-<div class="side" id="rail">
+<div class="side behind" id="rail">
 <div id="rc-mu" class="card rc">
 <div class="pl rest" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
@@ -504,10 +504,10 @@
 
 ## Buttons
 [0] data-e=scene.demo_office_bright data-light=scene "Bright"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_bright"}; toast "Bright"; html e77ba57f
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_bright"}; toast "Bright"; html 159559f1
 [1] data-e=scene.demo_office_chill_2 data-light=scene "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_chill_2"}; toast "Chill"; html 856912e7
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_chill_2"}; toast "Chill"; html d9f4ccb5
 [2] data-e=scene.demo_office_orange_fields data-light=scene "Orange fields"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_orange_fields"}; toast "Orange fields"; html e43d8db2
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_orange_fields"}; toast "Orange fields"; html fbd3d4f4
 [3] data-act=cleanroom data-id=16 data-robot=robot "Vacuum this room"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["16"]}; toast "Vacuum heading to office"; html 0f902fe9
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["16"]}; toast "Vacuum heading to office"; html cbf81853

@@ -417,7 +417,7 @@
 <div class="spk on" id="spk-lounge-speaker" data-act="spk" data-e="media_player.demo_lounge_audio" title="Lounge" style="left:53.646%;top:57.188%">
 <ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Play That Funky Music · Wild Cherry</span></div></div></div>
 <div class="overlay" id="overlay"></div></div>
-<div class="side" id="rail">
+<div class="side behind" id="rail">
 <div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">

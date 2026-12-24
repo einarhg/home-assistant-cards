@@ -172,7 +172,7 @@
 <button class="" data-floor="ground" aria-pressed="false">Downstairs</button>
 <button class="on" data-floor="upper" aria-pressed="true">Upstairs</button></div>
 <div class="overlay" id="overlay"></div></div>
-<div class="side" id="rail">
+<div class="side behind" id="rail">
 <div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.kitchen">
 <div class="pl-in">
@@ -318,14 +318,14 @@
 
 ## Buttons
 [0] data-n=1 data-light=adjust ""
-  tap 1: html 0eb773a4
+  tap 1: html 97d64aa6
 [1] data-act=mode data-m=heat_cool "Heat/cool"
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"heat_cool"}; html 2fec8e58
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"heat_cool"}; html 398d3b5a
 [2] data-act=mode data-m=cool "Cool"
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"cool"}; html 2fec8e58
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"cool"}; html 398d3b5a
 [3] data-e=cover.bedroom_blind data-act=svc data-s=cover.open_cover ""
-  tap 1: call cover.open_cover {"entity_id":"cover.bedroom_blind"}; html 2fec8e58
+  tap 1: call cover.open_cover {"entity_id":"cover.bedroom_blind"}; html 398d3b5a
 [4] data-e=cover.bedroom_blind data-act=svc data-s=cover.stop_cover ""
-  tap 1: call cover.stop_cover {"entity_id":"cover.bedroom_blind"}; html 2fec8e58
+  tap 1: call cover.stop_cover {"entity_id":"cover.bedroom_blind"}; html 398d3b5a
 [5] data-e=cover.bedroom_blind data-act=svc data-s=cover.close_cover ""
-  tap 1: call cover.close_cover {"entity_id":"cover.bedroom_blind"}; html 2fec8e58
+  tap 1: call cover.close_cover {"entity_id":"cover.bedroom_blind"}; html 398d3b5a

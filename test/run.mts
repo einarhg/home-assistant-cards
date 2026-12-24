@@ -10,6 +10,7 @@
 //   node test/run.mts vacuum-panel       only this card
 //   node test/run.mts --update           accept the current output as the new snapshots
 //   node test/run.mts --webkit           only the behaviour checks, in Safari's engine: npx playwright install webkit
+//   node test/run.mts --firefox          only the behaviour checks, in the Firefox installed on this computer
 //   node test/run.mts --file /path/to/home-cards.js
 //                                        test another build (e.g. the one of a release)
 //
@@ -34,7 +35,7 @@
 //
 // Needs Chromium for Playwright: npx playwright install chromium
 
-import { chromium, webkit } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 import type { Browser, Page } from 'playwright';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -57,11 +58,12 @@ const harness = await buildHarness();
 
 const args = process.argv.slice(2);
 const update = args.includes('--update');
-const safari = args.includes('--webkit');
-const behaviorOnly = args.includes('--behavior') || safari; // the snapshots are Chromium's
+/** Another engine than Chromium, whose the snapshots are. */
+const other = (['webkit', 'firefox'] as const).find((name) => args.includes(`--${name}`));
+const behaviorOnly = args.includes('--behavior') || !!other;
 if (behaviorOnly && update) throw new Error('Choose --behavior or --update');
-const other = args[args.indexOf('--file') + 1];
-const built = args.includes('--file') && other ? other : join(HERE, '..', 'dist', 'home-cards.js');
+const file = args[args.indexOf('--file') + 1];
+const built = args.includes('--file') && file ? file : join(HERE, '..', 'dist', 'home-cards.js');
 if (!existsSync(built)) throw new Error(`${built} not found: run npm run build first`);
 const cardJs = readFileSync(built);
 const named = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--file');
@@ -78,7 +80,7 @@ function settingsOf({ home, base = 'example' }: Scenario) {
 const VIEWPORTS = { wide: [1400, 900], tablet: [1024, 768], phone: [390, 844], panel: [667, 375] } as const;
 
 /** Pages working at the same time: enough to keep the processor busy, not so many that timers run late. */
-const PAGES = Math.max(2, Math.min(16, Math.floor(availableParallelism() / 2)));
+const PAGES = Math.max(2, Math.min(other === 'firefox' ? 4 : 16, Math.floor(availableParallelism() / 2)));
 let free = PAGES;
 const queue: (() => void)[] = [];
 /** Runs `work` once one of the PAGES places is free. */
@@ -177,7 +179,7 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
   // Each check gets a fresh card. Updating snapshots never changes these assertions.
   async function runChecks() {
     const results = new Map<string, string>();
-    const skipped = (behaviors[card] || []).filter(({ finger }) => finger && safari);
+    const skipped = (behaviors[card] || []).filter(({ finger, still }) => (finger && other) || (still && other === 'firefox'));
     await share((behaviors[card] || []).filter((item) => !skipped.includes(item)), 3, async (next) => {
       const page = await openPage();
       page.setDefaultTimeout(10_000); // something that never comes fails soon
@@ -305,7 +307,11 @@ const cards = named.length ? named : behaviorOnly ? Object.keys(behaviors) : ava
 for (const name of Object.keys(behaviors)) {
   if (!available.includes(name)) throw new Error(`No fixture for ${name}`);
 }
-const browser = await (safari ? webkit : chromium).launch();
+// An installed Firefox, in an empty profile. On Windows firefox.exe only starts the browser, and has to be told to stay until it ends.
+const launchFirefox = () => firefox.launch({
+  channel: 'moz-firefox', args: process.platform === 'win32' ? ['--wait-for-browser'] : [], firefoxUserPrefs: { 'ui.prefersReducedMotion': 0 },
+});
+const browser = await (other === 'firefox' ? launchFirefox() : (other === 'webkit' ? webkit : chromium).launch());
 // The cards run side by side, each in its own page; each card's lines are printed together, in order.
 const runs = cards.map(async (card) => {
   const lines = [card];

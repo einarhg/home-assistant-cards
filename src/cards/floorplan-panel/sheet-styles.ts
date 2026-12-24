@@ -11,7 +11,7 @@ export const roomSheetCss = [
     width:var(--rail-width);display:flex;flex-direction:column;padding:0;overflow:hidden;
     transform:translateX(110%);transition:transform .26s ease,opacity .22s;opacity:0;pointer-events:none}
   :host(:not(.compact,.isport,.stacked)) .sheet{background:linear-gradient(140deg,#eef6ff0d,#06133112),#c9e0ff12;box-shadow:none}
-  :host(:not(.compact,.isport,.stacked)) .root:has(~.sheet.open) #rail{visibility:hidden}
+  :host(:not(.compact,.isport,.stacked)) #rail.behind{visibility:hidden}
   :host(:is(.isport,.stacked)) .sheet{top:auto;left:var(--edge);width:auto;max-height:66%;transform:translateY(110%)}
   :host(:is(.isport,.stacked)) .main{translate:0 var(--lift,0);transition:translate .26s ease}
   .sheet.open,:host(:is(.isport,.stacked)) .sheet.open{transform:none;opacity:1;pointer-events:auto}

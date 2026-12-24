@@ -265,7 +265,7 @@ export const floorplanPanel: Behavior[] = [
       await tab('climate');
       assert.equal(await page.locator('#climate-room .cr-name').textContent(), 'Office');
       await tab('chores');
-      await page.goBack(); // one step from any tab to Home
+      await page.evaluate(() => history.back()); // one step from any tab to Home
       await page.waitForFunction(() => !window.testCard().card.classList.contains('chores'), undefined, { timeout: 3000 });
       assert.ok(await page.locator('#rc-wx').isVisible());
       assert.deepEqual(await page.evaluate(() => [window.calls, window.events]), [[], []]);
@@ -368,7 +368,7 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
-    name: 'who asks for less movement gets the list at once', scenario: 'now',
+    name: 'who asks for less movement gets the list at once', scenario: 'now', still: true,
     async check(page) {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.locator('.head [data-tab=lights]').click();
@@ -584,6 +584,16 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
+    name: 'on a phone what is behind the sheet is blurred, or not seen at all', scenario: 'phone-room',
+    async check(page) {
+      const { blur, color } = await page.locator('#sheet.open').evaluate((sheet) => {
+        const { backdropFilter, backgroundColor } = getComputedStyle(sheet);
+        return { blur: backdropFilter, color: backgroundColor };
+      });
+      assert.ok(blur.startsWith('blur') || color.startsWith('rgb('), `${blur}, ${color}`);
+    },
+  },
+  {
     name: 'on a phone the plan makes room for the sheet, so the room picked stays in view', scenario: 'now',
     async check(page) {
       await page.setViewportSize({ width: 390, height: 844 });
@@ -668,7 +678,7 @@ export const floorplanPanel: Behavior[] = [
       await page.evaluate(() => { window.calls = []; });
       await go.click();
       assert.deepEqual(await page.evaluate(() => window.calls), ['vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}']);
-      await page.goBack();
+      await page.evaluate(() => history.back());
       await page.waitForFunction(() => !window.testCard().card.classList.contains('chores'), undefined, { timeout: 3000 });
       assert.equal(await page.locator('.head [aria-current=page]').textContent(), 'Home');
       assert.equal(await page.locator('.rchip.pick,.rchip[aria-pressed]').count(), 0);
@@ -706,7 +716,8 @@ export const floorplanPanel: Behavior[] = [
         await page.setViewportSize({width,height});
         await page.waitForFunction(() => {
           const { card } = window.testCard();
-          return card.classList.contains('compact') &&
+          // To tap something in Firefox, Playwright scrolls the card sideways, to where its closed sheet waits.
+          return !card.scrollLeft && card.classList.contains('compact') &&
             card.classList.contains('isport') === (innerHeight > innerWidth * 1.15) &&
             card.classList.contains('narrow') === (innerWidth < 600);
         }, undefined, {timeout:3000});

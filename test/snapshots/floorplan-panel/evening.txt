@@ -517,11 +517,11 @@
 
 ## Buttons
 [0] data-alert= "2"
-  tap 1: html af481c3b
+  tap 1: html 39dafa29
 [1] data-room=7 "LaundryEmpty washer"
   tap 1: html 3b994e05
 [2] data-room=8 "Balcony-2.3° · 43%"
-  tap 1: button class "rchip sel"; html ddd791ac
+  tap 1: button class "rchip sel"; html e7998f16
 [3] data-dock=robot data-kind=vacuum "Going home"
   tap 1: html 3b994e05
 [4] data-pl=info "Paused · LoungePlay That Funky MusicWild Cherry · Wild Cherry"

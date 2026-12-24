@@ -408,7 +408,7 @@
 <div class="spk" id="spk-lounge-speaker" data-act="spk" data-e="media_player.demo_lounge_audio" title="Lounge" style="left:42.813%;top:53.646%">
 <ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" style="display: none;"></span></div></div></div>
 <div class="overlay" id="overlay"></div></div>
-<div class="side" id="rail">
+<div class="side behind" id="rail">
 <div id="rc-mu" class="card rc">
 <div class="pl rest" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
@@ -512,4 +512,4 @@
 
 ## Buttons
 [0] data-e=switch.demo_hot_tub data-act=more "On"
-  tap 1: more-info switch.demo_hot_tub; html 43870cbd
+  tap 1: more-info switch.demo_hot_tub; html 4155f975

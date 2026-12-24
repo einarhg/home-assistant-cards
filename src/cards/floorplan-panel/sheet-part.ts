@@ -52,6 +52,8 @@ export class SheetPart {
     this.previousRoom = room?.id;
     sheet.classList.toggle('open', !!room);
     sheet.inert = !room;
+    // Not with :has(~.sheet.open) in the styles: Firefox doesn't notice there that the sheet opens, and shows one through the other.
+    sr.getElementById('rail')?.classList.toggle('behind', !!room);
     if (changed) this.scenes.forget();
     this.open = room && { row: room, lamps: lampsIn(hass ?? {}, room, home) };
     if (!room || !this.open) {

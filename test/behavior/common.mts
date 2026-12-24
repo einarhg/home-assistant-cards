@@ -7,6 +7,8 @@ export interface Behavior {
   name: string;
   /** It drags with a finger (swipe). Only in Chromium a test can. */
   finger?: true;
+  /** It asks for less movement. In Firefox a test can't. */
+  still?: true;
   check(page: Page): Promise<void>;
 }
 

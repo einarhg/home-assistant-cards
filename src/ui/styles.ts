@@ -97,8 +97,10 @@ export const backgroundCss = `
   .shade{background:radial-gradient(120% 90% at 50% 40%,rgba(0,0,0,0),rgba(0,0,0,.45))}
 `;
 
-/** Browsers without good backdrop blur (Firefox) get plain glass. */
-export const noBlurCss = '@supports (-moz-appearance:none){*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}';
+/** Rules for browsers without good backdrop blur (Firefox). */
+const withoutBlur = (rules: string) => `@supports (-moz-appearance:none){${rules}}`;
+/** They get plain glass. */
+export const noBlurCss = withoutBlur('*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}');
 
 /**
  * Full-screen card that fills the view and does not scroll (Home Map, room panel): host box with --u:1vmin, resets,
@@ -321,13 +323,14 @@ export const listCss = `
   .li.bad>ha-icon{color:#ff8a8a;opacity:1}
 `;
 
-/** Popup sheet (.sheet) over a dimmed page (.ov). */
+/** Popup sheet (.sheet) over a dimmed page (.ov). Without blur the sheet is solid: what is behind it would be readable. */
 export const sheetCss = `
   .ov{position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;justify-content:center;
     padding:${u(3)};background:rgba(4,8,20,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
   .sheet{position:relative;width:min(94vw,${u(100)});max-height:92vh;overflow-y:auto;scrollbar-width:none;border-radius:${u(3.4)};padding:${u(2.6)};
     background:${PANEL};border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(18px);
     backdrop-filter:blur(18px);box-shadow:0 ${u(2)} ${u(6)} rgba(0,0,0,.45)}
+  ${withoutBlur('.sheet{background:rgb(14,20,44)}')}
   .sheet::-webkit-scrollbar{display:none}
 `;
 

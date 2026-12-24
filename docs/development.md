@@ -39,6 +39,11 @@ you change how a card is laid out or takes a touch. It needs `npx playwright ins
 finger there, so those that do are skipped. Don't go by Playwright's `tap()` in it: unlike an iPhone, it sends no click to a
 card that listens on its shadow root.
 
+`npm run test:behavior -- --firefox` does them in the Firefox installed on your computer, in an empty profile. Do it when you change
+a style that depends on something else on the page (`:has`), or glass: Firefox gets no blur, so what lies over text has to be solid
+there. `npm test` and GitHub run neither Firefox nor Safari's engine. Checks that drag with a finger or ask for less movement are
+skipped.
+
 All of this runs in the newest browsers. Before you use CSS that is newer than what [the guide promises](setup.md), change the promise
 or find another way: no test notices.
 

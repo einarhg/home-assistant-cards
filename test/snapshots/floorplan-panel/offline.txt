@@ -464,21 +464,21 @@
 
 ## Buttons
 [0] data-alert= "7"
-  tap 1: html f9133353
+  tap 1: html aca1282d
 [1] data-room=0 "Kitchen–°"
-  tap 1: button class "rchip sel"; html a0d438b5
+  tap 1: button class "rchip sel"; html f5058367
 [2] data-room=1 "Living room–°"
-  tap 1: button class "rchip sel"; html c35b76a5
+  tap 1: button class "rchip sel"; html 5db7f817
 [3] data-room=4 "Bathroom–°"
-  tap 1: button class "rchip sel"; html 143cc52e
+  tap 1: button class "rchip sel"; html b92a980c
 [4] data-room=5 "Office–°"
-  tap 1: button class "rchip sel"; html 198a33fa
+  tap 1: button class "rchip sel"; html 12c0680c
 [5] data-room=6 "Bedroom–°"
-  tap 1: button class "rchip sel"; html 1efab2ca
+  tap 1: button class "rchip sel"; html 26857188
 [6] data-room=7 "LaundryWasher offline"
   tap 1: html 0307a10f
 [7] data-room=8 "Balcony–°"
-  tap 1: button class "rchip sel"; html 3e97a3b5
+  tap 1: button class "rchip sel"; html 2f93322b
 [8] data-more=weather.demo_forecast_home "–Unavailable"
   tap 1: more-info weather.demo_forecast_home; html 30f5f3fc
 [9] data-robot=robot data-vac=all "Vacuum everywhereUnavailable"

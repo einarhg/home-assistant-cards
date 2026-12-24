@@ -379,7 +379,7 @@
 <button class="on" data-floor="ground" aria-pressed="true">Downstairs</button>
 <button class="" data-floor="upper" aria-pressed="false">Upstairs</button></div>
 <div class="overlay" id="overlay"></div></div>
-<div class="side" id="rail">
+<div class="side behind" id="rail">
 <div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.kitchen">
 <div class="pl-in">
@@ -507,14 +507,14 @@
 
 ## Buttons
 [0] data-n=all data-light=adjust ""
-  tap 1: html 7f9139a2
+  tap 1: html 69a21516
 [1] data-n=0 data-light=adjust ""
-  tap 1: html 3fa6758b
+  tap 1: html 5849a227
 [2] data-n=1 data-light=switch "On"
-  tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf"]}; html 85e5614b
+  tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf"]}; html 102395af
 [3] data-e=sensor.feeder_scale data-act=more "More"
-  tap 1: more-info sensor.feeder_scale; html 85e5614b
+  tap 1: more-info sensor.feeder_scale; html 102395af
 [4] data-act=press data-button=feed data-id=feeder "Feed now"
-  tap 1: button text "Tap again"; button class "pill warn"; html 9e2496a8
+  tap 1: button text "Tap again"; button class "pill warn"; html bcd0131c
 [5] data-act=cleanroom data-id=kitchen data-robot=robot-down "Vacuum this room · Dusty"
-  tap 1: call vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}; toast "Vacuum heading to kitchen"; html f957b23c
+  tap 1: call vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}; toast "Vacuum heading to kitchen"; html 2eccf528
