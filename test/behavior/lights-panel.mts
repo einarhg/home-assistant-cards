@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { fitsPhone, swipe } from './common.mts';
+import { fitsPhone, inNoTime, swipe } from './common.mts';
 import type { Behavior } from './common.mts';
 
 export const lightsPanel: Behavior[] = [
@@ -41,9 +41,11 @@ export const lightsPanel: Behavior[] = [
       const bar = page.locator('.rooms [data-i="4"].lvb');
       const box = (await bar.boundingBox())!;
       await page.mouse.move(box.x + box.width * .6, box.y + 8);
-      // Sent together: on a busy computer a pause between them would be a hold, which opens the room.
-      await Promise.all([page.mouse.down(), page.mouse.move(box.x + box.width * .8, box.y + 8, { steps: 4 })]);
-      await page.mouse.up();
+      await inNoTime(page, async () => {
+        await page.mouse.down();
+        await page.mouse.move(box.x + box.width * .8, box.y + 8, { steps: 4 });
+        await page.mouse.up();
+      });
       assert.equal(await page.locator('#s-room .rt b').textContent(), 'Living room', 'a drag opens no room');
       const [dim, ...rest] = await calls();
       assert.match(dim!, /bathroom_ceiling.*"brightness_pct":80/);

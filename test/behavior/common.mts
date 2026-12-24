@@ -110,6 +110,16 @@ async function clearOfEdges(page: Page, selector: string) {
   }
 }
 
+/**
+ * Does something while the page's clock stands still. The page may take in a movement long after the press it belongs to, on a busy
+ * computer longer than a hold takes, and then a drag would be a hold.
+ */
+export async function inNoTime(page: Page, act: () => Promise<unknown>) {
+  await page.clock.pauseAt(await page.evaluate(() => Date.now()));
+  await act();
+  await page.clock.resume();
+}
+
 type Place = readonly [x: number, y: number];
 /**
  * Drags a finger over an element, from one place in it to another (parts of its size). These are the touches of a phone: a mouse,
