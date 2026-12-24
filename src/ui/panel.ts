@@ -26,6 +26,7 @@ export const panelCss = `
   button{font:inherit;color:inherit;background:transparent;border:0;justify-content:center;padding:0;cursor:pointer;min-width:0}
   button:focus-visible{outline:2px solid #98d6ff;outline-offset:1px}
   button:disabled{cursor:default;opacity:.46}
+  .toast{--u:7px}
   nav{display:flex;flex-wrap:wrap;padding:4px;gap:4px;border-radius:17px;background:${TRAY}}
   nav button{flex:1 0 0;min-width:min-content;padding:0 6px;white-space:nowrap;min-height:48px;border-radius:13px;font-size:16px;font-weight:500}
   button:hover:enabled:not([aria-pressed=true],.primary){background:#ffffff0c}

@@ -97,15 +97,16 @@ export function fitsPhone(scenario: string, lowest?: string): Behavior {
   };
 }
 
-/** What lies over the whole screen leaves a phone's edges free. */
+/** What lies over the screen leaves a phone's edges free. */
 export const overPhone = (page: Page, selector: string) => onPhone(page, 56, () => clearOfEdges(page, selector));
 
 async function clearOfEdges(page: Page, selector: string) {
   const parts = page.locator(selector);
   await parts.first().waitFor({ timeout: 3000 });
   for (const part of await parts.all()) {
-    const { y, height } = (await part.boundingBox())!;
+    const { x, y, width, height } = (await part.boundingBox())!;
     assert.ok(height > 0 && y >= PHONE.top && y + height <= PHONE.height - PHONE.bottom, `${selector} is from ${y} to ${y + height}`);
+    assert.ok(x >= 0 && x + width <= PHONE.width, `${selector} is from ${x} to ${x + width} across`);
   }
 }
 

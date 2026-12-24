@@ -339,9 +339,9 @@ export const sheetCss = `
 /** Short message at the bottom of the screen (see BaseCard.toast). */
 export const toastCss = `
   .toast{position:fixed;left:50%;bottom:calc(${u(4)} + ${BOTTOM_EDGE});transform:translate(-50%,${u(3)});z-index:30;
-    padding:${u(1.4)} ${u(2.8)};border-radius:${u(2.8)};background:rgba(10,16,36,.9);
+    width:max-content;max-width:calc(100vw - 16px);padding:${u(1.4)} ${u(2.8)};border-radius:${u(2.8)};background:rgba(10,16,36,.9);
     border:1px solid rgba(255,255,255,.14);
-    font-size:${u(2.2)};white-space:nowrap;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 ${u(1)} ${u(4)} rgba(0,0,0,.4)}
+    font-size:${u(2.2)};text-align:center;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 ${u(1)} ${u(4)} rgba(0,0,0,.4)}
   .toast.on{opacity:1;transform:translate(-50%,0)}
 `;
 

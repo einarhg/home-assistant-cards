@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { overPhone } from './common.mts';
 import type { Behavior } from './common.mts';
 
 export const homeSettings: Behavior[] = [
@@ -79,6 +80,14 @@ export const homeSettings: Behavior[] = [
       await code.fill('');
       await save(/Saved/);
       assert.equal(await modules(), undefined);
+    },
+  },
+  {
+    name: 'what the page says at the bottom of the screen can be read there, on a phone too', scenario: 'fine',
+    async check(page) {
+      await page.locator('[data-a=edit]').click();
+      await page.locator('[data-a=module]').click(); // without a name, which has a long answer
+      await overPhone(page, '.toast.on');
     },
   },
   {
