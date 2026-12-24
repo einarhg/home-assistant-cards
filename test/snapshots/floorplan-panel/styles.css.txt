@@ -568,7 +568,7 @@ to{transform:translateY(var(--way)) rotate(var(--lean,0deg))}
 :host(:not(.lights)) :is(.fx,.lt){display:none!important}
 :host(.lights) .rc{display:none!important}
 :host(.lights) .over>:is(.bd,.spk,.cinema,.vdot){display:none!important}
-:host(.lights) :is(.curt,.wxp,.steam,.vtrail,.radglow,.tvl){opacity:0!important}
+:host(.lights) :is(.curt,.wxp,.steam,.vtrail,.radglow,.tvl){opacity:0!important;pointer-events:none}
 :host(.lights) .stage{touch-action:pan-y}
 .floor.dark{fill:rgba(3,7,20,.42)}
 .floor.dark.sel{fill:rgba(100,150,220,.13)}

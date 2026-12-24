@@ -901,6 +901,15 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
+    name: 'a curtain that Lights hides takes no tap there', scenario: 'lights',
+    async check(page) {
+      const curtains = () => page.locator('.curt').evaluateAll((all) => all.map((el) => getComputedStyle(el).pointerEvents));
+      assert.deepEqual(await curtains(), ['none', 'none']);
+      await page.locator('[data-tab=home]').first().click();
+      assert.deepEqual(await curtains(), ['auto', 'auto'], 'on Home a tap moves it');
+    },
+  },
+  {
     name: 'washer animates only the clothes and stops on pause',
     scenario: 'day-busy',
     async check(page) {

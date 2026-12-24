@@ -22,7 +22,7 @@ export const lightsCss = `
   ${onlyFor(':host(.lights)', `
     .rc{display:none!important}
     .over>:is(.bd,.spk,.cinema,.vdot){display:none!important}
-    :is(.curt,.wxp,.steam,.vtrail,.radglow,.tvl){opacity:0!important}
+    :is(.curt,.wxp,.steam,.vtrail,.radglow,.tvl){opacity:0!important;pointer-events:none}
     .stage{touch-action:pan-y}`)}
   .floor.dark{fill:rgba(3,7,20,.42)}
   .floor.dark.sel{fill:rgba(100,150,220,.13)}
