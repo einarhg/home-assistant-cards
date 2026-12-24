@@ -78,8 +78,8 @@ export const largerTextOnMap: Behavior[] = [{
     const tapEdge = async () => {
       const { x, y, width } = await box('#rail');
       await page.mouse.click(x + width - 40, y + 20);
-      let [before, now] = [y, NaN];
-      while (before !== now) { // until it stands still
+      let [before, now] = [y, y];
+      for (let i = 0; i < 40 && (now === y || before !== now); i++) { // until it has moved and stands still: a busy computer starts late
         await page.waitForTimeout(120);
         [before, now] = [now, (await box('#rail')).y];
       }
