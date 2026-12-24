@@ -97,11 +97,11 @@ footer,small,header span{font-size:14px;color:#b4c1da}
 button{font:inherit;color:inherit;background:transparent;border:0;justify-content:center;padding:0;cursor:pointer;min-width:0}
 button:focus-visible{outline:2px solid #98d6ff;outline-offset:1px}
 button:disabled{cursor:default;opacity:.46}
-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;gap:4px;border-radius:17px;background:#080f218f}
-nav button{min-height:48px;border-radius:13px;font-size:16px;font-weight:500}
+nav{display:flex;flex-wrap:wrap;padding:4px;gap:4px;border-radius:17px;background:#080f218f}
+nav button{flex:1 0 0;min-width:min-content;padding:0 6px;white-space:nowrap;min-height:48px;border-radius:13px;font-size:16px;font-weight:500}
 button:hover:enabled:not([aria-pressed=true],.primary){background:#ffffff0c}
 nav button[aria-pressed=true],nav button.primary:enabled{background:#7dd3fc;color:#062033}
-@container(max-width:540px){nav button{font-size:13px;gap:3px}
+@container(max-width:540px){nav button{font-size:13px;gap:3px;padding:0 4px}
 nav button ha-icon{display:none}
 footer,small,header span{font-size:12px}
 }
@@ -111,16 +111,16 @@ svg .aim{stroke:#f2b98a;stroke-width:2;stroke-dasharray:5 5}
 svg .grid{stroke:#b1d7ff1f}
 svg rect{fill:#ffbb7c}
 .day{display:grid;grid-template:minmax(120px,1fr) 24px/auto minmax(0,1fr);column-gap:10px;font-size:13px;color:#b4c1da;font-variant-numeric:tabular-nums}
-.day-y{position:relative;min-width:30px;margin:8px 0}
+.day-y{position:relative;min-width:max(30px,4ch);margin:8px 0}
 .day-y span{position:absolute;right:0;line-height:1;transform:translateY(50%)}
 .day-in{position:relative;margin:8px 0;color:var(--line,#7dd3fc)}
 .day-in svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .day-x{position:relative;grid-column:2;container-type:inline-size}
 .day-x>*{position:absolute;bottom:0;font-weight:400}
 .day-x b{right:0}
-@container(max-width:250px){.day-x span:nth-child(4){display:none}
+@container(max-width:36ch){.day-x span:nth-child(4){display:none}
 }
-.cr-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px}
+.cr-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:32px}
 .cr-name{display:flex;align-items:center;gap:2px;min-width:0;font-size:21px;font-weight:600;line-height:1.2;text-align:left;--mdc-icon-size:22px}
 .cr-name ha-icon{opacity:.6}
 .cr-do{display:flex;align-items:center;gap:6px;flex:none;font-size:14px;color:#b4c1da;--mdc-icon-size:18px}
@@ -145,7 +145,7 @@ svg rect{fill:#ffbb7c}
 main{height:100%;min-height:0;display:flex;padding:clamp(12px,2.2vmin,20px)}
 article{margin:0;width:100%;flex:1;display:flex;flex-direction:column;padding:0;background:none;border:0;box-shadow:none}
 article>header{position:absolute;opacity:0;pointer-events:none}
-nav{margin:0 0 14px;max-width:560px;width:100%;grid-template-columns:repeat(auto-fit,minmax(26%,1fr))}
+nav{margin:0 0 14px;max-width:560px;width:100%}
 footer{margin-top:10px}
 .comparison{flex:1;min-height:0;display:grid;gap:18px;grid-template-rows:minmax(0,1fr)}
 .comparison>div{display:grid;gap:10px;align-content:stretch;grid-auto-rows:minmax(74px,150px)}
@@ -161,14 +161,12 @@ footer{margin-top:10px}
 }
 @container(max-width:819px){main{height:auto}
 .comparison{grid-template-rows:auto auto}
-.comparison>div{grid-auto-rows:72px;gap:8px}
+.comparison>div{grid-auto-rows:minmax(72px,auto);gap:8px}
 .detail{grid-row:1}
 .cr-day{flex:none}
 }
-@container(max-width:480px){.room{grid-template-columns:30% 1fr 21%;gap:6px}
+@container(max-width:480px){.room{grid-template-columns:30% 1fr auto;gap:6px;padding:6px 14px}
 .plot svg{height:44px}
-}
-@container(max-width:365px){nav button{font-size:12px}
 }
 .toast{position:fixed;left:50%;bottom:calc(calc(var(--u)*4) + var(--safe-area-inset-bottom,0px));transform:translate(-50%,calc(var(--u)*3));z-index:30;padding:calc(var(--u)*1.4) calc(var(--u)*2.8);border-radius:calc(var(--u)*2.8);background:rgba(10,16,36,.9);border:1px solid rgba(255,255,255,.14);font-size:calc(var(--u)*2.2);white-space:nowrap;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 calc(var(--u)*1) calc(var(--u)*4) rgba(0,0,0,.4)}
 .toast.on{opacity:1;transform:translate(-50%,0)}

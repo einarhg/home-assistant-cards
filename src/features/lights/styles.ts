@@ -26,15 +26,15 @@ export const CSS = [
   .detail>*{flex:none}
   .room .lamps+.scn{margin-top:12px}
   .back{display:none}
-  .page .ttl{font-size:17px;margin-bottom:12px}
+  .page .ttl{flex:none;font-size:17px;margin-bottom:12px}
   .ttl small{font-size:14px;font-weight:400;opacity:.7}
   .page .ttl .pill,.every .pill{height:44px;font-size:14px;border-radius:16px}
-  .every{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-  .every .pill{padding:0 8px}
+  .every{display:flex;flex-wrap:wrap;gap:8px}
+  .every .pill{flex:1 0 0;min-width:min-content;padding:0 8px}
   .list{display:flex;flex-direction:column}
   .rooms{flex:1;gap:8px;grid-auto-rows:minmax(74px,104px)}`,
   // An unfolded phone: everything a little tighter, so the open room fits
-  `@container(max-width:1100px){.every{grid-template-columns:1fr 1fr}}
+  `@container(max-width:1100px){.every .pill{flex-basis:40%}}
   @container(min-width:600px) and (max-height:650px){
     .list{padding:12px}.rooms{gap:6px;grid-auto-rows:minmax(56px,1fr);--room-icon:40px;--room-lamp:27px}
     .page .ttl{margin-bottom:8px}
@@ -42,8 +42,7 @@ export const CSS = [
     .detail{gap:10px}.detail .card{padding:12px 14px}
     .rh{margin-bottom:9px}.room .lamps .lvb{--lvb-h:46px}
     .detail>.card{padding:8px}.detail>.card .ttl{display:none}
-    .every{grid-template-columns:repeat(4,1fr)}
-    .every .pill{flex-direction:column;gap:3px;height:54px;font-size:11.5px;padding:0 2px}
+    .every .pill{flex-basis:0;flex-direction:column;gap:3px;height:54px;font-size:11.5px;padding:0 2px}
     .every .pill ha-icon{--mdc-icon-size:20px}
   }
   @container(max-width:599px){

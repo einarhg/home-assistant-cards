@@ -157,7 +157,7 @@ export class HealthCard extends BaseCard<Config, Hass> {
 
   static override styles = panelCss + `
     main{align-content:start}
-    nav{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin:20px 0 10px}
+    nav{margin:20px 0 10px}
     nav button{gap:6px;font-size:14px}
     nav b{font-size:13px;padding:3px 7px;background:#ffffff16;border-radius:12px}
     section{--tone:#a7d5ff;border-bottom:1px solid #ffffff17}
@@ -180,7 +180,6 @@ export class HealthCard extends BaseCard<Config, Hass> {
     :host([embedded]) article{background:transparent;border:0;border-top:1px solid #ffffff24;border-radius:0;padding:14px}
     :host([embedded]) h2{font-size:17px}
     @container(max-width:610px){
-      nav{grid-template-columns:repeat(2,minmax(0,1fr))}
       nav button{font-size:13px}
       .row{font-size:14px;gap:6px;grid-template-columns:20px minmax(0,1fr) auto 16px}
       .status,small{font-size:12px}

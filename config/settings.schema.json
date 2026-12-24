@@ -279,7 +279,7 @@
                 },
                 "minItems": 2,
                 "maxItems": 2,
-                "description": "Another place when the plan is turned for an upright screen"
+                "description": "Another place when the plan is turned a quarter"
               },
               "kind": {
                 "enum": [
@@ -390,7 +390,7 @@
                 },
                 "minItems": 2,
                 "maxItems": 2,
-                "description": "Another place when the plan is turned for an upright screen"
+                "description": "Another place when the plan is turned a quarter"
               },
               "kind": {
                 "enum": [
@@ -494,7 +494,7 @@
                 },
                 "minItems": 2,
                 "maxItems": 2,
-                "description": "Another place when the plan is turned for an upright screen"
+                "description": "Another place when the plan is turned a quarter"
               },
               "kind": {
                 "enum": [
@@ -559,7 +559,7 @@
                 },
                 "minItems": 2,
                 "maxItems": 2,
-                "description": "Another place when the plan is turned for an upright screen"
+                "description": "Another place when the plan is turned a quarter"
               },
               "kind": {
                 "enum": [
@@ -623,7 +623,7 @@
                 },
                 "minItems": 2,
                 "maxItems": 2,
-                "description": "Another place when the plan is turned for an upright screen"
+                "description": "Another place when the plan is turned a quarter"
               },
               "kind": {
                 "enum": [
@@ -679,7 +679,7 @@
                 },
                 "minItems": 2,
                 "maxItems": 2,
-                "description": "Another place when the plan is turned for an upright screen"
+                "description": "Another place when the plan is turned a quarter"
               },
               "kind": {
                 "enum": [
@@ -745,7 +745,7 @@
                 },
                 "minItems": 2,
                 "maxItems": 2,
-                "description": "Another place when the plan is turned for an upright screen"
+                "description": "Another place when the plan is turned a quarter"
               },
               "kind": {
                 "enum": [
@@ -802,7 +802,7 @@
                 },
                 "minItems": 2,
                 "maxItems": 2,
-                "description": "Another place when the plan is turned for an upright screen"
+                "description": "Another place when the plan is turned a quarter"
               },
               "kind": {
                 "enum": [
@@ -859,7 +859,7 @@
                 },
                 "minItems": 2,
                 "maxItems": 2,
-                "description": "Another place when the plan is turned for an upright screen"
+                "description": "Another place when the plan is turned a quarter"
               },
               "kind": {
                 "enum": [
@@ -916,7 +916,7 @@
                 },
                 "minItems": 2,
                 "maxItems": 2,
-                "description": "Another place when the plan is turned for an upright screen"
+                "description": "Another place when the plan is turned a quarter"
               },
               "kind": {
                 "enum": [
@@ -973,7 +973,7 @@
                 },
                 "minItems": 2,
                 "maxItems": 2,
-                "description": "Another place when the plan is turned for an upright screen"
+                "description": "Another place when the plan is turned a quarter"
               },
               "kind": {
                 "enum": [
@@ -1038,7 +1038,7 @@
                 },
                 "minItems": 2,
                 "maxItems": 2,
-                "description": "Another place when the plan is turned for an upright screen"
+                "description": "Another place when the plan is turned a quarter"
               },
               "kind": {
                 "enum": [
@@ -1105,7 +1105,7 @@
                 },
                 "minItems": 2,
                 "maxItems": 2,
-                "description": "Another place when the plan is turned for an upright screen"
+                "description": "Another place when the plan is turned a quarter"
               },
               "kind": {
                 "enum": [
@@ -1161,7 +1161,7 @@
                 },
                 "minItems": 2,
                 "maxItems": 2,
-                "description": "Another place when the plan is turned for an upright screen"
+                "description": "Another place when the plan is turned a quarter"
               },
               "kind": {
                 "enum": [
@@ -1478,7 +1478,7 @@
                       },
                       "minItems": 2,
                       "maxItems": 2,
-                      "description": "Another place when the plan is turned for an upright screen"
+                      "description": "Another place when the plan is turned a quarter"
                     },
                     "lamps": {
                       "type": "array",

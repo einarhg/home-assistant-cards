@@ -14,13 +14,15 @@ import { BaseCard } from '../../ui/base-card.ts';
 import { ThermostatTargets } from '../../devices/climate/thermostat.ts';
 import { ConfirmTap } from '../../ui/confirm-tap.ts';
 import { barHeight, menuIsStuck } from '../../ui/menu.ts';
+import { textScale } from '../../ui/text-size.ts';
 import { skyGradient, skyPhase } from '../../ui/sky.ts';
 import { wireActions } from './actions.ts';
 import { CleanPart } from './clean-part.ts';
 import { ClimatePart } from './climate-part.ts';
 import { GlowPart } from './glow-part.ts';
 import { HeaderPart } from './header-part.ts';
-import { layoutFor } from './layout.ts';
+import { LabelFit } from './label-fit.ts';
+import { isTurned, layoutFor } from './layout.ts';
 import { atLevel, LightsPart } from './lights-part.ts';
 import { MapPart } from './map-part.ts';
 import { MediaPart } from './media-part.ts';
@@ -74,6 +76,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   sheet: SheetPart;
   music: MusicPart;
   popup: PopupPart;
+  private fit = new LabelFit(this.shadowRoot);
   private resizer: ResizeObserver | undefined;
   private clockTimer: ReturnType<typeof setInterval> | undefined;
   private previewing: ReturnType<typeof setTimeout> | undefined;
@@ -254,39 +257,42 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.classList.toggle('stuck', menuIsStuck(this, this.hass));
   }
 
-  /** Sizes the plan to the stage; rebuilds it when the screen turns between landscape and portrait. */
+  /** Sizes the plan to the stage; rebuilds it when it has to lie the other way round. */
   private fitPlan(force = false) {
     const sr = this.shadowRoot;
     const stage = sr.getElementById('stage');
     const plan = sr.getElementById('plan');
     if (!stage || !plan) return;
     const { width } = this.getBoundingClientRect();
-    const layout = layoutFor(width);
+    const text = textScale(sr);
+    const layout = layoutFor(width, text);
+    this.style.setProperty('--text', String(text));
     this.findMenu();
     for (const [name, on] of Object.entries(layout)) this.classList.toggle(name, on);
-    const port = layout.isport;
     // Use layout coordinates so scrolling doesn't move the room panel or resize the plan.
     const top = stage.parentElement!.offsetTop;
     this.style.setProperty('--map-top', `${top}px`);
-    this.style.setProperty('--plan', `${this.floor.view.w}/${this.floor.view.h}`);
     this.style.setProperty('--stH', `${Math.max(240, (sr.getElementById('root')?.clientHeight ?? 0) - top - 12)}px`);
+    const { view } = this.floor;
+    const turned = isTurned(layout, view);
+    const [pw, ph] = turned ? [view.h, view.w] : [view.w, view.h];
+    this.classList.toggle('turned', turned);
+    this.style.setProperty('--plan', `${pw}/${ph}`);
     if (this.popup.panel) this.placePopup(sr.getElementById('wpop')!);
     const w = stage.clientWidth;
     const h = stage.clientHeight;
     if (!w || !h) return;
-    const { view } = this.floor;
-    const pw = port ? view.h : view.w;
-    const ph = port ? view.w : view.h;
     const k = Math.min(w / pw, h / ph);
     if (k) {
       plan.style.width = pw * k + 'px';
       plan.style.height = ph * k + 'px';
       this.style.setProperty('--k', k.toFixed(4));
+      this.makeRoom();
     }
-    if (port !== this.portrait || force) {
-      this.portrait = port;
+    if (turned !== this.portrait || force) {
+      this.portrait = turned;
       this.glow.reset();
-      this.map.build(new PlanModel(this.hass, this.home, this.floor, port, this.room));
+      this.map.build(new PlanModel(this.hass, this.home, this.floor, turned, this.room));
       if (this.hass) this.redraw();
       requestAnimationFrame(() => this.fitPlan());
     }
@@ -320,6 +326,12 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.map.drawWeather(this.model);
     this.sheet.draw();
     this.overlay.draw();
+    this.makeRoom();
+  }
+
+  /** Where labels on the plan are in each other's way. */
+  private makeRoom() {
+    this.fit.fit(this.style.getPropertyValue('--k'), this.lights.open || this.climate.view !== 'light');
   }
 
   /** The banner over everything: smoke, gas or a leak. */
@@ -376,7 +388,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   }
 
   placePopup(pop: HTMLElement) {
-    if (this.portrait) {
+    if (this.matches('.isport')) {
       const v = this.visibleBox();
       Object.assign(pop.style, { top: `${v.top}px`, bottom: 'auto', height: `${v.h}px` });
     } else Object.assign(pop.style, { top: '', bottom: '', height: '' });

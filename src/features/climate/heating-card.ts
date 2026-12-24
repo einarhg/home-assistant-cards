@@ -99,7 +99,7 @@ export class Heating extends BaseCard<object, Hass> {
     main{height:100%;min-height:0;display:flex;padding:clamp(12px,2.2vmin,20px)}
     article{margin:0;width:100%;flex:1;display:flex;flex-direction:column;padding:0;background:none;border:0;box-shadow:none}
     article>header{position:absolute;opacity:0;pointer-events:none}
-    nav{margin:0 0 14px;max-width:560px;width:100%;grid-template-columns:repeat(auto-fit,minmax(26%,1fr))}
+    nav{margin:0 0 14px;max-width:560px;width:100%}
     footer{margin-top:10px}
     .comparison{flex:1;min-height:0;display:grid;gap:18px;grid-template-rows:minmax(0,1fr)}
     .comparison>div{display:grid;gap:10px;align-content:stretch;grid-auto-rows:minmax(74px,150px)}
@@ -117,11 +117,10 @@ export class Heating extends BaseCard<object, Hass> {
     @container(max-width:819px){
       main{height:auto}
       .comparison{grid-template-rows:auto auto}
-      .comparison>div{grid-auto-rows:72px;gap:8px}
+      .comparison>div{grid-auto-rows:minmax(72px,auto);gap:8px}
       .detail{grid-row:1}
       .cr-day{flex:none}
     }
-    @container(max-width:480px){.room{grid-template-columns:30% 1fr 21%;gap:6px}.plot svg{height:44px}}
-    @container(max-width:365px){nav button{font-size:12px}}
+    @container(max-width:480px){.room{grid-template-columns:30% 1fr auto;gap:6px;padding:6px 14px}.plot svg{height:44px}}
   `;
 }

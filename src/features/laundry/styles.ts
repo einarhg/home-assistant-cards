@@ -13,7 +13,7 @@ export const laundryCss = `
   ${toneCss('.ban')}
   .ban ha-icon{flex:none}
   .ban div{flex:1;min-width:0}.ban b{display:block;font-size:${u(2.2)}}
-  .note{display:block;font-size:${u(1.8)};opacity:.6;margin-top:${u(1.2)};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .note{display:block;font-size:${u(1.8)};opacity:.6;margin-top:${u(1.2)}}
   .wctl{display:flex;justify-content:space-between;gap:${u(1)};margin-top:${u(1.2)}}
   .wctl .rb{width:${u(9)};height:${u(9)}}
   .won.won{width:100%;height:auto;min-height:48px;margin-top:${u(1.6)};font-size:max(15px,${u(2.1)})}
@@ -24,7 +24,7 @@ export const laundryGrid = `
 `;
 
 export const laundryLayout = `
-  .big{font-size:${u(3.4)};font-weight:600;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .big{font-size:${u(3.4)};font-weight:600;line-height:1.15;overflow-wrap:anywhere}
   .vt{flex:1;min-width:0;cursor:pointer}
-  .vt .sub{margin-top:${u(0.5)}}
+  .vt .sub{margin-top:${u(0.5)};white-space:normal}
 `;

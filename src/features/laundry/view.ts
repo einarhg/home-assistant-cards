@@ -45,7 +45,7 @@ function head(appliance: Appliance, st: ApplianceState, program: string, choosab
     `<span>${st.cycles ? `${esc(st.cycles)} cycles` : ''}</span></div>`,
     `<div class="wtop">${machine(st, color, status, full)}<div class="vt" data-a="info" data-e="${esc(appliance.entity)}">`,
     `<div class="big" style="color:${color}">${esc(status)}</div>`,
-    `<div class="sub" style="white-space:normal">${esc(line || (st.off || !choosable ? '' : 'Pick a program'))}</div>`,
+    `<div class="sub">${esc(line || (st.off || !choosable ? '' : 'Pick a program'))}</div>`,
     st.running || st.paused ? bar : '', '</div></div>',
   ].join('');
 }

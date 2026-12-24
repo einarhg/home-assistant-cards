@@ -218,7 +218,7 @@
 <ellipse cx="40" cy="58" rx="10" ry="5" transform="rotate(-35 40 58)" fill="#fff" opacity=".14"></ellipse></svg>
 <div class="vt" data-a="info" data-e="sensor.demo_washing_machine_operation_state">
 <div class="big" style="color:#9aa6c0">Ready</div>
-<div class="sub" style="white-space:normal">Cotton</div></div></div><span class="lbl">Program</span>
+<div class="sub">Cotton</div></div></div><span class="lbl">Program</span>
 <div class="selw">
 <select data-sel="select.demo_washing_machine_selected_program" data-w="washer">
 <option value="laundrycare_washer_program_automatic30_auto30_auto30">Auto 30°</option>

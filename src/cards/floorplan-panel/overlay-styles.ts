@@ -34,14 +34,15 @@ export const overlayCss = `
   .over-btn[aria-expanded=true]{background:${SKY};color:${SKY_INK};border-color:transparent}
   .over-btn>span:not([aria-hidden]){flex:1;min-width:0}
   .over-btn b{font-size:15px;font-weight:600;white-space:nowrap}
-  .over-btn span b{display:block;font-size:16px;line-height:1.25}
+  .over-btn span b{display:block;font-size:16px;line-height:1.25;white-space:normal}
   .over-btn small{display:block;font-size:13px;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .over-btn>ha-icon{flex:none;--mdc-icon-size:22px;opacity:.8}
   .over-btn:not([aria-expanded]){gap:8px;padding:0 18px}
   ${onlyFor(':host(:is(.isport,.stacked))', '.over-btn{min-height:52px;padding:0 14px}')}
   ${onlyFor(':host(.isport)', `
     .overlay{gap:8px}
-    .over-head{min-height:44px;gap:6px}
+    .over-head{min-height:44px;flex-wrap:wrap;gap:6px}
+    .tiles{font-size:16px;grid-template-columns:repeat(auto-fit,minmax(max(40%,min(100%,17ch)),1fr))}
     .over-head>b{font-size:17px;flex:1}
     .over-head>span{display:none}
     .over-head .pill{padding:0 12px;font-size:13px}

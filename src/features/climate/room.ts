@@ -85,7 +85,7 @@ export function climateRoomHtml(hass: HassStates | undefined, home: Home, room: 
 
 /** Goes with chartCss. The card gives the box its frame. */
 export const climateRoomCss = `
-  .cr-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px}
+  .cr-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:32px}
   .cr-name{display:flex;align-items:center;gap:2px;min-width:0;font-size:21px;font-weight:600;line-height:1.2;text-align:left;
     --mdc-icon-size:22px}
   .cr-name ha-icon{opacity:.6}

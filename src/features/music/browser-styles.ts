@@ -86,8 +86,8 @@ export const EMBEDDED_CSS = `
   .bar button[aria-pressed=true]{background:${SKY};color:${SKY_INK}}
   .bar .go{background:${SKY};color:${SKY_INK}}
   .bar .mi{width:24px;height:24px}
-  .bar nav{flex:0 1 520px;min-width:0;display:flex;padding:4px;gap:4px;border-radius:17px}
-  .bar nav button{flex:1 1 auto;width:auto;min-width:0;height:44px;padding:0 4px;border-radius:13px;background:none;
+  .bar nav{flex:0 1 520px;min-width:0;display:flex;flex-wrap:wrap;padding:4px;gap:4px;border-radius:17px}
+  .bar nav button{flex:1 1 auto;width:auto;min-width:min-content;height:44px;padding:0 4px;border-radius:13px;background:none;
     color:inherit;font-size:14px;font-weight:500}
   .bar nav button[aria-pressed=true]{background:${SKY}}
   .bar .sbar{flex:1;min-width:0;height:52px;margin:0;padding:0 14px;border-radius:17px}

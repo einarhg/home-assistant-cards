@@ -56,11 +56,11 @@ footer,small,header span{font-size:14px;color:#b4c1da}
 button{font:inherit;color:inherit;background:transparent;border:0;justify-content:center;padding:0;cursor:pointer;min-width:0}
 button:focus-visible{outline:2px solid #98d6ff;outline-offset:1px}
 button:disabled{cursor:default;opacity:.46}
-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;gap:4px;border-radius:17px;background:#080f218f}
-nav button{min-height:48px;border-radius:13px;font-size:16px;font-weight:500}
+nav{display:flex;flex-wrap:wrap;padding:4px;gap:4px;border-radius:17px;background:#080f218f}
+nav button{flex:1 0 0;min-width:min-content;padding:0 6px;white-space:nowrap;min-height:48px;border-radius:13px;font-size:16px;font-weight:500}
 button:hover:enabled:not([aria-pressed=true],.primary){background:#ffffff0c}
 nav button[aria-pressed=true],nav button.primary:enabled{background:#7dd3fc;color:#062033}
-@container(max-width:540px){nav button{font-size:13px;gap:3px}
+@container(max-width:540px){nav button{font-size:13px;gap:3px;padding:0 4px}
 nav button ha-icon{display:none}
 footer,small,header span{font-size:12px}
 }
@@ -97,7 +97,7 @@ footer,small,header span{font-size:12px}
 .follow{width:100%;min-height:44px;justify-content:space-between;font-size:15px;--mdc-icon-size:34px}
 .follow[aria-checked=true] ha-icon{color:#97d7ff}
 .edit{margin:8px auto 0;min-height:44px;color:#acd7ff;font-weight:500;--mdc-icon-size:19px}
-.pair{grid-template-columns:1fr 1fr;margin-top:14px}
+.pair{margin-top:14px}
 fieldset{--u:clamp(7px,1.8cqw,8px);--lvb-h:46px;display:grid;gap:6px;border:0;padding:0;margin:12px 0 0;min-width:0}
 .lvb:focus-visible{outline:2px solid #98d6ff;outline-offset:1px}
 :host([embedded]) .scene{margin-top:14px}
@@ -121,7 +121,7 @@ footer{justify-content:center;text-align:center;margin-top:18px;line-height:1.45
 :host([wide]) .scene svg{border-radius:calc(var(--px)*16)}
 :host([wide]) nav{padding:calc(var(--px)*4);gap:calc(var(--px)*4)}
 :host([wide]) nav button{min-height:calc(var(--px)*48)}
-:host([wide]) article>nav{grid-area:2/2/4;grid-template-columns:1fr;border-radius:calc(var(--px)*20)}
+:host([wide]) article>nav{grid-area:2/2/4;flex-flow:column nowrap;border-radius:calc(var(--px)*20)}
 :host([wide]) article>nav button{font-size:calc(var(--px)*18);border-radius:calc(var(--px)*16);justify-content:flex-start;padding-left:calc(var(--px)*22);gap:calc(var(--px)*14)}
 :host([wide]) article>nav button ha-icon{display:block;--mdc-icon-size:calc(var(--px)*24)}
 :host([wide]) .follow{grid-area:4/1;padding:0 calc(var(--px)*6);font-size:calc(var(--px)*16);min-height:calc(var(--px)*48);--mdc-icon-size:calc(var(--px)*34)}
@@ -129,7 +129,7 @@ footer{justify-content:center;text-align:center;margin-top:18px;line-height:1.45
 :host([wide]) article:has(fieldset){grid-template-columns:1fr 1fr}
 :host([wide]) footer{grid-area:4/1/5/3;margin:0;font-size:calc(var(--px)*15)}
 :host([wide]) fieldset{grid-area:3/1/4/3;grid-template-columns:1fr 1fr;margin:0;align-content:start;--lvb-h:calc(var(--px)*52);--u:calc(var(--px)*8);gap:calc(var(--px)*6)}
-:host([wide]) article>.pair{grid-area:2/1;grid-template-columns:1fr 1fr;margin:0}
+:host([wide]) article>.pair{grid-area:2/1;flex-direction:row;margin:0}
 :host([wide]) article>fieldset~.pair{grid-column:2}
 :host([wide]) article>.pair button{justify-content:center;padding:0;font-size:calc(var(--px)*16)}
 }

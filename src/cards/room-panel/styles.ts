@@ -157,7 +157,7 @@ export const CSS = [
   // a phone: one column, the chips under the clock
   `@media (orientation:portrait){
     ${unit(100, 190)}
-    .root{grid-template:"head" auto "therm" minmax(0,1.3fr) "light" minmax(${u(50)},1fr) "act" ${u(23)} "low" auto/minmax(0,1fr)}
+    .root{grid-template:"head" auto "therm" minmax(0,1.3fr) "light" minmax(${u(50)},1fr) "act" minmax(${u(23)},auto) "low" auto/minmax(0,1fr)}
     .head{flex-wrap:wrap}.when{flex:1 1 100%}.head .chips{flex:0 1 auto;flex-wrap:wrap;justify-content:flex-start;margin-left:0}
     .act{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
     .lights{grid-template:${TAP} minmax(0,1fr) minmax(0,1fr)/minmax(0,1fr)}
@@ -168,6 +168,6 @@ export const CSS = [
   // a tablet held upright has room for two columns, not for the stack
   `@media (orientation:portrait) and (min-aspect-ratio:3/5){
     ${unit(100, 150)}
-    .root{grid-template:"head head" auto "therm light" minmax(0,1fr) "act act" ${u(20)} "low low" auto/minmax(0,1fr) minmax(0,1fr)}
+    .root{grid-template:"head head" auto "therm light" minmax(0,1fr) "act act" minmax(${u(20)},auto) "low low" auto/minmax(0,1fr) minmax(0,1fr)}
   }`,
 ].join('');

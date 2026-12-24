@@ -14,7 +14,7 @@
 <code>rooms.kitchen.light</code> expected an entity ID that starts with light. or switch., got "kitchen"</li>
 <li>
 <code>rooms.office.temp</code> is not a setting. Known here: area, name, icon, light, more_lights, temperature, humidity, climate, valve, presence, scenes, favourite_scenes, outdoor, shower</li></ul>
-<nav class="two">
+<nav>
 <button data-a="copy">Copy</button>
 <button class="primary" data-a="edit">Edit</button></nav></article></main>
 <div class="toast"></div>

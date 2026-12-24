@@ -137,9 +137,15 @@ page `/home-cards`, which says what to match again. A room that its map doesn't 
 
 - Where the side panel is below the plan, the plan is pinned and the panel slides over it, with the home's buttons first.
 - On compact phones, tap a room to set its lights. The plan moves so that the room stays in view above its controls.
-- Unfolded screens (600–939 CSS pixels wide, at least 560 high, at most 1.5 times as tall as wide) have the lamps' buttons
-  in Lights. Landscape puts the controls beside the plan from 750 pixels.
-- Tall screens turn the plan. Short and nearly square screens keep it lying down.
+- Unfolded screens (up to 939 CSS pixels wide, at least 560 high, at most 1.5 times as tall as wide, or 1.25 times below 600
+  pixels) have the lamps' buttons in Lights. Landscape puts the controls beside the plan from 750 pixels. Below 600 the tabs are
+  along the bottom edge.
+- On an upright screen the plan stands, and on a nearly square one with the panel below it, it lies: it is turned when it is drawn
+  the other way. The panel's first buttons always show below it.
+- Larger text, which Android's apps draw without making anything else larger, gets the layout of a screen that is as much
+  narrower.
+- Labels on the plan that would lie on each other keep one line: the name, or the reading in Lights and Climate. If that isn't
+  enough they step apart, and then get smaller. A badge under a label steps aside.
 - Every page keeps clear of a phone's camera and home bar. Home Assistant's app says how much room they take.
 
 ### Which lamps count

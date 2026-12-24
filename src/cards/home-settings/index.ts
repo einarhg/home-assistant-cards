@@ -199,7 +199,7 @@ class HomeSettings extends BaseCard<object, Hass> {
     const { home, trouble } = homeStore;
     const actions = !home && trouble.kind === 'missing' ? '<button class="primary" data-a="draft">Make a first version</button>'
       : '<button data-a="copy">Copy</button><button class="primary" data-a="edit">Edit</button>';
-    const buttons = this.mayEdit ? `<nav class="two">${actions}</nav>` : '<p>An administrator can change them.</p>';
+    const buttons = this.mayEdit ? `<nav>${actions}</nav>` : '<p>An administrator can change them.</p>';
     const state = trouble.kind === 'wrong' ? plural(trouble.problems.length, 'mistake') : home ? 'Set up' : '';
     return `<main><article><header><h2>${haIcon('mdi:home-edit')}Home cards</h2><span>${state}</span></header>
       ${this.text === null ? this.statusHtml() + buttons : this.editorHtml()}</article></main>`;
@@ -223,9 +223,7 @@ class HomeSettings extends BaseCard<object, Hass> {
       border:1px solid #ffffff26;background:${TRAY};color:#e9eef8;font:15px ui-monospace,Consolas,monospace}
     .check{min-height:28px;margin:10px 2px;font-size:14px;color:#9fe6b0}
     .check:has(ul){color:inherit}
-    nav{margin-top:14px}
-    nav.two{display:flex}
-    nav.two button{flex:1}`;
+    nav{margin-top:14px}`;
 }
 
 defineCard('home-settings-card', HomeSettings, { name: 'Home settings', description: 'The settings of the home cards: check, first version, edit' });

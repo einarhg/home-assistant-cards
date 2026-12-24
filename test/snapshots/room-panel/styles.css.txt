@@ -1,7 +1,7 @@
 :host{display:block;position:relative;--u:1vmin;height:calc(100vh - var(--kiosk-header-height,var(--header-height,0px)) - var(--safe-area-inset-top,0px) - var(--safe-area-inset-bottom,0px));min-height:300px;color:#fff;background:#060b1c;overflow:hidden;font-family:var(--paper-font-body1_-_font-family,Roboto,-apple-system,sans-serif);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 :host(:not([embedded])){box-shadow:0 var(--safe-area-inset-bottom,0px) var(--under,#060b1c)}
 *{box-sizing:border-box}
-ha-icon{display:inline-flex}
+ha-icon{display:inline-flex;flex:none}
 button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none;border:0;margin:0;padding:0;cursor:pointer;background:none}
 .bg,.shade{position:absolute;top:0;left:0;right:0;bottom:0}
 .bg{transition:background 2s}
@@ -67,9 +67,9 @@ button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none
 .abtn.bad,.abtn.arm{background:rgba(255,93,93,.22);border-color:rgba(255,93,93,.65);color:#ffc2c2}
 .abtn.good{background:rgba(125,255,176,.12);border-color:rgba(125,255,176,.45);color:#c4ffdc}
 .abtn.on,.abtn.run{box-shadow:0 0 calc(var(--u)*2.4) rgba(125,211,252,.3)}
-.danger{position:absolute;top:0;left:0;right:0;bottom:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2);background:rgba(200,20,20,.9);font-weight:700;animation:blink 1s ease-in-out infinite}
+.danger{position:absolute;top:0;left:0;right:0;bottom:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2);padding:calc(var(--u)*2);background:rgba(200,20,20,.9);font-weight:700;animation:blink 1s ease-in-out infinite}
 .danger ha-icon{--mdc-icon-size:calc(var(--u)*18)}
-.danger b{font-size:calc(var(--u)*7)}
+.danger b{font-size:calc(var(--u)*7);text-align:center;overflow-wrap:anywhere}
 .lvb{position:relative;box-sizing:border-box;border-radius:calc(var(--u)*2);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);overflow:hidden;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:border-color .4s}
 .lvb.on{border-color:rgba(var(--lc),.38)}
 .lvb>b{position:absolute;left:0;top:0;bottom:0;width:var(--lp,0%);background:linear-gradient(90deg,rgba(var(--lc),.12),rgba(var(--lc),.34));box-shadow:inset -2px 0 0 rgba(var(--lc),.8);transition:width .35s;pointer-events:none}
@@ -280,7 +280,7 @@ button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none
 .sources{flex-direction:column;left:calc(var(--u)*2.4);top:calc(var(--u)*17)}
 }
 @media (orientation:portrait){:is(.root,.lights,.movie,.mroot,.artbg,.back,.sources,.danger,.toast){--u:min(1.000cqw,0.526cqh)}
-.root{grid-template:"head" auto "therm" minmax(0,1.3fr) "light" minmax(calc(var(--u)*50),1fr) "act" calc(var(--u)*23) "low" auto/minmax(0,1fr)}
+.root{grid-template:"head" auto "therm" minmax(0,1.3fr) "light" minmax(calc(var(--u)*50),1fr) "act" minmax(calc(var(--u)*23),auto) "low" auto/minmax(0,1fr)}
 .head{flex-wrap:wrap}
 .when{flex:1 1 100%}
 .head .chips{flex:0 1 auto;flex-wrap:wrap;justify-content:flex-start;margin-left:0}
@@ -291,7 +291,7 @@ button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none
 .movie{padding-top:calc(var(--u)*17);overflow-y:auto}
 }
 @media (orientation:portrait) and (min-aspect-ratio:3/5){:is(.root,.lights,.movie,.mroot,.artbg,.back,.sources,.danger,.toast){--u:min(1.000cqw,0.667cqh)}
-.root{grid-template:"head head" auto "therm light" minmax(0,1fr) "act act" calc(var(--u)*20) "low low" auto/minmax(0,1fr) minmax(0,1fr)}
+.root{grid-template:"head head" auto "therm light" minmax(0,1fr) "act act" minmax(calc(var(--u)*20),auto) "low low" auto/minmax(0,1fr) minmax(0,1fr)}
 }
 .toast{position:fixed;left:50%;bottom:calc(calc(var(--u)*4) + var(--safe-area-inset-bottom,0px));transform:translate(-50%,calc(var(--u)*3));z-index:30;padding:calc(var(--u)*1.4) calc(var(--u)*2.8);border-radius:calc(var(--u)*2.8);background:rgba(10,16,36,.9);border:1px solid rgba(255,255,255,.14);font-size:calc(var(--u)*2.2);white-space:nowrap;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 calc(var(--u)*1) calc(var(--u)*4) rgba(0,0,0,.4)}
 .toast.on{opacity:1;transform:translate(-50%,0)}

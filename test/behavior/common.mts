@@ -132,6 +132,28 @@ export async function swipe(page: Page, selector: string, from: Place, to: Place
   await client.detach();
 }
 
+/**
+ * Draws all text of the mounted card larger, as Android does for who asks for larger text: every letter, and no box or icon. A browser
+ * on a computer can't do that by itself.
+ */
+export const largerText = (page: Page, scale: number) => page.evaluate((scale) => {
+  const { root } = window.testCard();
+  const grow = (rules: CSSRuleList) => {
+    for (const rule of rules) {
+      if (rule instanceof CSSStyleRule) {
+        const size = rule.style.fontSize;
+        if (size && !/^[\d.]*em$|^[\d.]+%$|inherit/.test(size)) rule.style.setProperty('font-size', `calc((${size})*${scale})`, rule.style.getPropertyPriority('font-size'));
+      }
+      if ('cssRules' in rule) grow(rule.cssRules as CSSRuleList);
+    }
+  };
+  const sheet = root.querySelector('style')!.sheet!;
+  grow(sheet.cssRules);
+  sheet.insertRule(`.ruler{font-size:${100 * scale}px!important}`); // what the cards measure it with
+  window.testCard().card.style.fontSize = `${16 * scale}px`;
+  window.dispatchEvent(new Event('resize'));
+}, scale);
+
 export const SMOKE = 'binary_sensor.demo_smoke_detector_smoke';
 
 /** Changes one entity's state. */

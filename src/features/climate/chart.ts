@@ -81,12 +81,12 @@ export const chartCss = `
   svg .grid{stroke:#b1d7ff1f}
   svg rect{fill:#ffbb7c}
   .day{display:grid;grid-template:minmax(120px,1fr) 24px/auto minmax(0,1fr);column-gap:10px;font-size:13px;color:#b4c1da;font-variant-numeric:tabular-nums}
-  .day-y{position:relative;min-width:30px;margin:8px 0}
+  .day-y{position:relative;min-width:max(30px,4ch);margin:8px 0}
   .day-y span{position:absolute;right:0;line-height:1;transform:translateY(50%)}
   .day-in{position:relative;margin:8px 0;color:var(--line,#7dd3fc)}
   .day-in svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
   .day-x{position:relative;grid-column:2;container-type:inline-size}
   .day-x>*{position:absolute;bottom:0;font-weight:400}
   .day-x b{right:0}
-  @container(max-width:250px){.day-x span:nth-child(4){display:none}}
+  @container(max-width:36ch){.day-x span:nth-child(4){display:none}}
 `;

@@ -227,7 +227,7 @@
 <ellipse cx="40" cy="58" rx="10" ry="5" transform="rotate(-35 40 58)" fill="#fff" opacity=".14"></ellipse></svg>
 <div class="vt" data-a="info" data-e="sensor.demo_washing_machine_operation_state">
 <div class="big" style="color:#4ade80">Finished</div>
-<div class="sub" style="white-space:normal">Wool</div></div></div>
+<div class="sub">Wool</div></div></div>
 <div class="ban warn">
 <ha-icon icon="mdi:basket-unfill"></ha-icon>
 <div><b>Laundry waiting</b>Clean clothes are still in the drum</div>

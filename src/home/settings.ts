@@ -38,7 +38,7 @@ const device = {
   icon: maybe(icon),
   room: maybe(about('Where it is. Its controls are in that room\'s sheet', roomId)),
   at: maybe(about('Where it is on the plan. For a robot: its dock', point)),
-  at_portrait: maybe(about('Another place when the plan is turned for an upright screen', point)),
+  at_portrait: maybe(about('Another place when the plan is turned a quarter', point)),
 };
 const moduleName = maybe(about('The device module that knows this brand or integration. Without it the basics work', id));
 const entities = maybe(about('The device\'s other entities, by what they are for. The names are at the end of docs/settings.md', byName(entity())));
@@ -160,7 +160,7 @@ const floor = object({
   rooms: byName(object({
     outline: about('Its corners, in order', list(point, 3)),
     label: about('Where its name goes', point),
-    label_portrait: maybe(about('Another place when the plan is turned for an upright screen', point)),
+    label_portrait: maybe(about('Another place when the plan is turned a quarter', point)),
     lamps: maybe(list(lamp)),
     radiator: maybe(line),
     windowless: maybe(about('No sunlight gets in', flag)),

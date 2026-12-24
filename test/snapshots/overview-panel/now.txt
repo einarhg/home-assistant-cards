@@ -218,7 +218,7 @@
 <ellipse cx="40" cy="58" rx="10" ry="5" transform="rotate(-35 40 58)" fill="#fff" opacity=".14"></ellipse></svg>
 <div class="vt" data-a="info" data-e="sensor.demo_washing_machine_operation_state">
 <div class="big" style="color:#9aa6c0">Off</div>
-<div class="sub" style="white-space:normal"></div></div></div>
+<div class="sub"></div></div></div>
 <button class="pill won" data-a="wpower" data-w="washer">
 <ha-icon icon="mdi:power"></ha-icon>Turn on</button></div>
 <div class="card" id="s-security">

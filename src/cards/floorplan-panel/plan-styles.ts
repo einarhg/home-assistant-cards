@@ -10,12 +10,14 @@ export const planCss = [
   '.stage{flex:1 1 auto;position:relative;min-height:0;min-width:0;margin-bottom:var(--tools)}',
   '.plan{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}',
   'svg.map{position:absolute;inset:0;width:100%;height:100%;overflow:visible}',
-  '.over{position:absolute;inset:0;pointer-events:none}',
+  '.over{position:absolute;inset:0;pointer-events:none;isolation:isolate}',
+  // Below the rooms' names, unless it needs somebody
+  '.over>:is(.bd:not(.bad,.warn),.spk){z-index:-1}',
   '.over>*{pointer-events:auto;position:absolute;transform:translate(-50%,-50%)}',
   `.cinema{display:grid;place-items:center;width:38px;height:max(44px,${k(180)});color:#c6e2ff}
   .cinema ha-icon{display:grid;place-items:center;background:#101930ec;border:1px solid #addaff88;border-radius:50%;width:24px;height:24px;--mdc-icon-size:15px}
   .cinema:hover ha-icon{background:#34516e}
-  :host(.isport) .cinema{height:38px;width:max(44px,${k(180)})}`,
+  :host(.turned) .cinema{height:38px;width:max(44px,${k(180)})}`,
   '.floor{fill:rgba(255,255,255,.045);stroke:none;cursor:pointer;transition:fill .5s}',
   '.floor.sel{fill:rgba(140,190,255,.14)}',
   '.rchip.sm .v{display:none}',
@@ -38,7 +40,7 @@ export const planCss = [
   '.sensed.door-open .swing{opacity:1}',
   `.floors{position:absolute;left:0;bottom:calc(-1 * var(--tools));width:max-content;margin:0;z-index:3;
     background:rgba(10,16,36,.72)}
-  .floors button{min-height:38px;padding:0 ${u(1.8)};overflow:visible}`,
+  .floors button{flex:none;min-height:38px;padding:0 ${u(1.8)}}`,
   // Light glow and the speaker rings
   '.glow{mix-blend-mode:screen;pointer-events:none;transition:opacity .65s ease-in-out}',
   '.lm{transition:opacity 1.2s}',
@@ -136,7 +138,7 @@ export const liveCss = [
   '.wxp.snow .sn{display:block;fill:rgba(255,255,255,.75);animation:fallL linear infinite}',
   '.wxp.rain .rn{display:block;stroke:rgba(170,215,255,.36);stroke-width:1.3;stroke-linecap:round;animation:fallL linear infinite}',
   '.wxp.rain .rn:nth-of-type(3n){display:none}',
-  ':host(.isport) .wxp .sn,:host(.isport) .wxp .rn{animation-name:fallP}',
+  ':host(.turned) .wxp .sn,:host(.turned) .wxp .rn{animation-name:fallP}',
   '@keyframes fallL{from{transform:translate(0,-210px)}to{transform:translate(0,40px)}}',
   '@keyframes fallP{from{transform:translate(210px,0)}to{transform:translate(-40px,0)}}',
   '.vdot .nose{position:absolute;inset:-32%;transform:rotate(var(--h,0deg));opacity:0}',

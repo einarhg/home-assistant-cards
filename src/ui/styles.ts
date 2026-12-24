@@ -112,7 +112,7 @@ export const noBlurCss = withoutBlur('*{-webkit-backdrop-filter:none!important;b
 export const screenCss = (controls = 'button') => `
   ${hostCss(`--u:1vmin;height:${pageHeight('100vh')};min-height:300px`)}
   ${boxSizingCss}
-  ha-icon{display:inline-flex}
+  ha-icon{display:inline-flex;flex:none}
   ${controlResetCss(controls)}
   ${backgroundCss}
   ${noBlurCss}
@@ -133,7 +133,7 @@ export const pageCss = (
 ) => `
   ${hostCss(`--u:clamp(3.4px,1vmin,7.2px);min-height:${pageHeight('100vh', '56px')}`)}
   ${boxSizingCss}
-  ha-icon{--mdc-icon-size:${u(4)};display:inline-flex}
+  ha-icon{--mdc-icon-size:${u(4)};display:inline-flex;flex:none}
   ${controlResetCss(controls)}
   ${backgroundCss}
   ${noBlurCss}
@@ -168,7 +168,7 @@ export const cardCss = ({ titles = true } = {}) => `
   .card{position:relative;border-radius:${u(3.4)};padding:${u(2.2)} ${u(2.6)};min-width:0}
 ${
   titles
-    ? `  .ttl{display:flex;align-items:center;justify-content:space-between;gap:${u(1)};min-height:${u(4.4)};
+    ? `  .ttl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:${u(1)};min-height:${u(4.4)};
       font-size:${u(2.5)};font-weight:600;margin-bottom:${u(1.6)};padding-right:var(--close,0)}
   .ttl>span:first-child{display:flex;align-items:center;gap:${u(1.2)};min-width:0}
   .ttl>span:first-child ha-icon{--mdc-icon-size:${u(3.2)};opacity:.7}
@@ -290,12 +290,11 @@ export const primaryButtonCss = `
   .pb.bad{background:linear-gradient(180deg,rgba(255,93,93,.5),rgba(255,93,93,.28));border-color:rgba(255,93,93,.7)}
 `;
 
-/** Segmented choice (.seg with buttons; the picked one has .on; .dis greys it out). */
+/** Segmented choice (.seg with buttons; the picked one has .on; .dis greys it out). Words that don't fit in one row take another. */
 export const segmentedCss = `
-  .seg{flex:1;display:flex;background:rgba(255,255,255,.08);border-radius:${u(3)};padding:${u(0.5)};min-width:0}
-  .seg button{flex:1;min-width:0;height:${u(5)};padding:0 ${u(0.6)};border-radius:${u(2.5)};font-size:${u(2)};
-    font-weight:600;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-    transition:background .3s,color .3s}
+  .seg{flex:1;display:flex;flex-wrap:wrap;background:rgba(255,255,255,.08);border-radius:${u(3)};padding:${u(0.5)};min-width:0}
+  .seg button{flex:1 0 0;min-width:min-content;height:${u(5)};padding:0 ${u(0.6)};border-radius:${u(2.5)};font-size:${u(2)};
+    font-weight:600;opacity:.7;white-space:nowrap;transition:background .3s,color .3s}
   .seg button.on{background:${SKY};color:${SKY_INK};opacity:1}
   .seg.dis{opacity:.4;pointer-events:none}
 `;
@@ -349,8 +348,8 @@ export const toastCss = `
 /** Full-screen warning of danger, such as smoke (.danger: big icon and a <b> line), blinking red over everything. */
 export const dangerCss = `
   .danger{position:absolute;top:0;left:0;right:0;bottom:0;z-index:9;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;gap:${u(2)};background:rgba(200,20,20,.9);font-weight:700;
+    align-items:center;justify-content:center;gap:${u(2)};padding:${u(2)};background:rgba(200,20,20,.9);font-weight:700;
     animation:blink 1s ease-in-out infinite}
   .danger ha-icon{--mdc-icon-size:${u(18)}}
-  .danger b{font-size:${u(7)}}
+  .danger b{font-size:${u(7)};text-align:center;overflow-wrap:anywhere}
 `;

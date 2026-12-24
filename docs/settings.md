@@ -83,7 +83,7 @@ Every device has a `kind`, an `entity`, and these:
 | `icon` | icon, like `mdi:sofa` |  |
 | `room` | ID | Where it is. Its controls are in that room's sheet |
 | `at` | 2 numbers | Where it is on the plan. For a robot: its dock |
-| `at_portrait` | 2 numbers | Another place when the plan is turned for an upright screen |
+| `at_portrait` | 2 numbers | Another place when the plan is turned a quarter |
 
 ### Kind `vacuum`
 
@@ -267,7 +267,7 @@ Every device has a `kind`, an `entity`, and these:
 |---|---|---|
 | `outline` * | list of 2 numbers | Its corners, in order |
 | `label` * | 2 numbers | Where its name goes |
-| `label_portrait` | 2 numbers | Another place when the plan is turned for an upright screen |
+| `label_portrait` | 2 numbers | Another place when the plan is turned a quarter |
 | `lamps` | list of fields below |  |
 | `radiator` | 4 numbers |  |
 | `windowless` | `true` or `false` | No sunlight gets in |

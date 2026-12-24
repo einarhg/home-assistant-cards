@@ -49,8 +49,8 @@ Run `npm run plan` after each one, and look at `config/local/preview/<floor>.png
    A Christmas tree is the [symbol](settings.md#symbols-for-furniture) `christmas-tree` in `furniture`, and a lamp with `spots` on
    its branches, `colours` and `twinkle: true`. The [townhouse](../config/townhouse/settings.json) has one. `hide_offline` hides
    the lamp once its plug is put away, but not the symbol: take that out by hand. All of this is new in 1.2.0.
-7. **Labels** near the bottom of each room, away from lamps. On a phone the plan is turned: `label_portrait` moves a
-   label that would then lie on another one.
+7. **Labels** near the bottom of each room, away from lamps. A plan that is wider than tall is turned on a phone, and one that
+   is taller than wide on an unfolded phone: `label_portrait` moves a label that would then lie on another one.
 8. **Devices.** `at` in each device, inside its room. For a robot it is the dock.
 9. **Furniture,** only what helps to recognise the room: bed, sofa, table, kitchen counter, bath.
    [The symbols](settings.md#symbols-for-furniture) are drawn round their middle, with their back at the top. `turn` is

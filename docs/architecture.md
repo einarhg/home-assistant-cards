@@ -59,6 +59,8 @@ What goes wrong most often:
   entity that isn't in the signature freezes on the screen.
 - **Missing isn't zero.** Use `isMissing` and `numberOf`, and show "–" or nothing.
 - **There may be none, one or several** of each device. Loop over `devicesOf(home, kind)`. Name them once there are two.
+- **Larger text.** Android makes the text larger, and no box. Let words wrap (`flex-wrap`, `min-width:min-content`), and give what holds
+  text a smallest height, not a fixed one. `largerText` in `test/behavior/common.mts` shows a card that way.
 - **Units.** Sensors are already in Home Assistant's unit. Compare and colour in °C with `celsius`, and write areas and
   times with `areaText` and `timeText`.
 - **Names from Home Assistant and the settings go through `esc`** before they go into HTML.
@@ -108,6 +110,8 @@ What goes wrong most often:
 | Tell Home Assistant's log that something can't be drawn | `tellFailure` in `ui/failure.ts`. The base card does it for a whole card |
 | Let code outside a card use the card | `Pick<CardHost, …>` in `ui/host.ts` |
 | Close a panel over a page | `ui/close.ts` |
+| Know how much larger than usual a phone draws text | `textScale` in `ui/text-size.ts` |
+| Keep labels and buttons on the plan off each other | `makeRoom` in `features/floorplan/label-room.ts`, which `label-fit.ts` of the Home Map measures for |
 | Fill the screen, or fix something to it, clear of Home Assistant's top bar and a phone's camera and home bar | `pageHeight`, `TOP_EDGE` and `BOTTOM_EDGE` in `ui/styles.ts` |
 | Open Home Assistant's menu where its top bar is hidden, or know how high that bar is | `ui/menu.ts` |
 | Move something from one place on the screen to another | `ui/fly.ts` |

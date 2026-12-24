@@ -1,6 +1,7 @@
 // How the page fits phones, unfolded phones and tall screens.
 
 import { BOTTOM_EDGE, SHADE, TOP_EDGE, k, pageHeight, u, withoutBlur } from '../../ui/styles.ts';
+import { PANEL_PEEK } from './layout.ts';
 
 export const layoutCss = [
   // Side panel: scrolling, and the home's buttons
@@ -37,7 +38,7 @@ export const layoutCss = [
   `:host(.medium){--u:clamp(6px,.8vw,7px)}
   :host(.medium) .head{--u:4.5px;gap:8px}
   :host(.medium) .head .h1{font-size:32px}
-  :host(.medium:not(.stacked)){--rail-width:clamp(252px,31vw,292px)}
+  :host(.medium:not(.stacked)){--rail-width:calc(clamp(252px,31vw,292px)*var(--text,1))}
   :host(.v2.medium:not(.stacked)) .side{container-type:inline-size}
   :host(.medium:not(.stacked)) .side>.rc{--u:clamp(5px,2.5cqw,7px)}
   :host(.medium) .rchip{padding:3px 5px;border-radius:10px}
@@ -50,12 +51,12 @@ export const layoutCss = [
   :host(.medium:not(.stacked)) .rchip .v{font-size:clamp(9px,${k(22)},11px)}
   :host(.stacked){--u:clamp(6px,1vw,8px)}
   :host(.stacked) .main{flex-direction:column}
-  :host(.stacked) .stage{flex:none;width:100%;aspect-ratio:var(--plan)}
+  :host(.stacked) .stage{flex:none;width:100%;aspect-ratio:var(--plan);max-height:calc(var(--stH) - var(--tools) - ${PANEL_PEEK.stacked}px)}
   :host(.v2.stacked) .side{--u:8px}`,
   // Let the browser pan the entire card, including the gutters and header.
-  `#rc-act{padding:0;background:none;border:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));
+  `#rc-act{padding:0;background:none;border:0;display:flex;flex-flow:row wrap;
     gap:calc(var(--u)*1.2);-webkit-backdrop-filter:none;backdrop-filter:none}
-  #rc-act .abtn{min-height:max(56px,calc(var(--u)*10));font-size:max(12.5px,calc(var(--u)*1.75))}
+  #rc-act .abtn{flex:1 1 80px;min-width:min-content;min-height:max(56px,calc(var(--u)*10));font-size:max(12.5px,calc(var(--u)*1.75))}
   #rc-mu .pl{max-width:none}
   :host(.v2:is(.medium,.compact,.isport)){height:${pageHeight('100dvh')}}
   :host(.v2:is(.medium,.compact,.isport)) .root{padding-top:0;overflow:auto;overscroll-behavior-y:contain;
@@ -68,11 +69,11 @@ export const layoutCss = [
   :host(.medium:not(.stacked)) .stage{position:sticky;top:var(--map-top);height:calc(var(--stH) - var(--tools))}`,
   // Where the side panel is below the plan, the home's buttons come first, low enough to leave room for the music.
   `:host(:is(.compact,.isport,.stacked)) #rc-act{order:-1}
-  :host(.v2:is(.isport,.stacked)) #rc-act .abtn{flex-direction:row;gap:10px;min-height:56px;padding:0 10px;border-radius:18px;font-size:15px}
-  :host(.v2:is(.isport,.stacked)) #rc-act .abtn ha-icon{--mdc-icon-size:28px}`,
+  :host(.v2:is(.isport,.stacked)) #rc-act .abtn{flex-direction:row;gap:8px;min-height:56px;padding:0 8px;border-radius:18px;font-size:15px}
+  :host(.v2:is(.isport,.stacked)) #rc-act .abtn ha-icon{--mdc-icon-size:26px}`,
   // There the plan is pinned at the same place and size on every tab, and the panel slides over it like a sheet. On an
   // upright phone the plan is as high as it needs, and leaves room for the panel's first buttons.
-  `:host(.v2.isport) .stage{flex:none;aspect-ratio:calc(1/(var(--plan)));max-height:calc(var(--stH) - var(--tools) - 175px)}
+  `:host(.v2.isport) .stage{flex:none;aspect-ratio:var(--plan);max-height:calc(var(--stH) - var(--tools) - ${PANEL_PEEK.isport}px)}
   :host(.v2:is(.isport,.stacked)) .stage{position:sticky;top:var(--map-top)}
   :host(.v2:is(.isport,.stacked)) .main{gap:0}
   :host(.v2:is(.isport,.stacked)) .side{position:relative;z-index:3;flex:auto;gap:10px;margin:8px calc(-1*var(--edge)) 0;

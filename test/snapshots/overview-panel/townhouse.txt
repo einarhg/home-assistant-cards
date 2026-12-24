@@ -212,7 +212,7 @@
 <ellipse cx="40" cy="58" rx="10" ry="5" transform="rotate(-35 40 58)" fill="#fff" opacity=".14"></ellipse></svg>
 <div class="vt" data-a="info" data-e="sensor.dishwasher_status">
 <div class="big" style="color:#38bdf8">Washing up</div>
-<div class="sub" style="white-space:normal">48 min left</div>
+<div class="sub">48 min left</div>
 <div class="bar wbar"><i style="width:0%;background:#38bdf8"></i></div></div></div>
 <div class="wctl">
 <button class="rb " data-a="wstop" data-w="dishwasher" title="Stop">
@@ -232,7 +232,7 @@
 <ellipse cx="40" cy="58" rx="10" ry="5" transform="rotate(-35 40 58)" fill="#fff" opacity=".14"></ellipse></svg>
 <div class="vt" data-a="info" data-e="sensor.dryer_plug_power">
 <div class="big" style="color:#9aa6c0">Cooling down</div>
-<div class="sub" style="white-space:normal"></div></div></div></div>
+<div class="sub"></div></div></div></div>
 <div class="card" id="s-security">
 <div class="ttl"><span>
 <ha-icon icon="mdi:shield-home"></ha-icon>Home &amp; security</span></div>

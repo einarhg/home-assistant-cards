@@ -53,11 +53,11 @@ const climateRooms = `
 
 // Vacuum.
 const vacuumMusic = `
-  .vac{display:flex;align-items:center;gap:${u(1.8)}}
+  .vac{display:flex;flex-wrap:wrap;align-items:center;gap:${u(1.8)}}
   .bot{width:${u(12)};height:${u(12)};flex:none;cursor:pointer}
   ${robotMotionCss}
+  .vac .vt{flex-basis:${u(16)}}
   .vac .pb{flex:none}
-
 `;
 
 // Laundry, security, weather, health, chart.
@@ -109,7 +109,7 @@ ${laundryCss}  .lockb{display:flex;align-items:center;gap:${u(1.8)};width:100%;p
     #s-weather{order:8}
     #s-health{order:9}
     #s-history{order:10}
-    .hsep,.sum{display:none}.head .chips{justify-content:flex-start;margin-left:0}
+    .hsep,.sum{display:none}.head .chips{justify-content:flex-start;margin-left:0}.head .chip{max-width:100%;white-space:normal}
   }
   @media (max-width:640px){.dials{grid-template-columns:repeat(2,minmax(0,1fr))}}
 `;

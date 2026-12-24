@@ -26,9 +26,9 @@ export const panelCss = `
   button{font:inherit;color:inherit;background:transparent;border:0;justify-content:center;padding:0;cursor:pointer;min-width:0}
   button:focus-visible{outline:2px solid #98d6ff;outline-offset:1px}
   button:disabled{cursor:default;opacity:.46}
-  nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;gap:4px;border-radius:17px;background:${TRAY}}
-  nav button{min-height:48px;border-radius:13px;font-size:16px;font-weight:500}
+  nav{display:flex;flex-wrap:wrap;padding:4px;gap:4px;border-radius:17px;background:${TRAY}}
+  nav button{flex:1 0 0;min-width:min-content;padding:0 6px;white-space:nowrap;min-height:48px;border-radius:13px;font-size:16px;font-weight:500}
   button:hover:enabled:not([aria-pressed=true],.primary){background:#ffffff0c}
   nav button[aria-pressed=true],nav button.primary:enabled{background:${SKY};color:${SKY_INK}}
-  @container(max-width:540px){nav button{font-size:13px;gap:3px}nav button ha-icon{display:none}footer,small,header span{font-size:12px}}
+  @container(max-width:540px){nav button{font-size:13px;gap:3px;padding:0 4px}nav button ha-icon{display:none}footer,small,header span{font-size:12px}}
 `;

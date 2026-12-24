@@ -89,8 +89,8 @@ export const adjustCss = `
   .pw:active{scale:.9}
   .adjust .lvb{--lvb-h:54px;border-radius:16px}
   .adjust :is(.lvb-n,.lvb-v){font-size:15px}
-  .wb{display:flex;gap:7px}
-  .wb button{flex:1;height:44px;border-radius:22px;font-size:14px;font-weight:600;color:#111}
+  .wb{display:flex;flex-wrap:wrap;gap:7px}
+  .wb button{flex:1 0 0;min-width:min-content;padding:0 6px;height:44px;border-radius:22px;font-size:14px;font-weight:600;color:#111}
   .sw{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;justify-items:center}
   .swb{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.25);transition:scale .12s}
   .swb:active{scale:.88}

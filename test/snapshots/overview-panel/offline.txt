@@ -205,7 +205,7 @@
 <ellipse cx="40" cy="58" rx="10" ry="5" transform="rotate(-35 40 58)" fill="#fff" opacity=".14"></ellipse></svg>
 <div class="vt" data-a="info" data-e="sensor.demo_washing_machine_operation_state">
 <div class="big" style="color:#9aa6c0">Offline</div>
-<div class="sub" style="white-space:normal">Pick a program</div></div></div><span class="lbl">Program</span>
+<div class="sub">Pick a program</div></div></div><span class="lbl">Program</span>
 <div class="selw">
 <select data-sel="select.demo_washing_machine_selected_program" data-w="washer" disabled="">
 <option value="" selected="" disabled="">Choose program</option></select>
