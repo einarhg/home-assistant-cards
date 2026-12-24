@@ -19,6 +19,8 @@ home. Numbers and times look the way Home Assistant shows them: °C or °F, 24 o
 
 On every card, right-click a control that has a long press to run the same action at once.
 
+The home's buttons (`actions`) do the same on every card. While a script runs its button is lit, and a tap stops it.
+
 A card that can't be drawn says so in its place, tries again on every update, and tells Home Assistant once: **Settings → System → Logs**
 has a line that starts with "Home cards", with the browser it happened in.
 

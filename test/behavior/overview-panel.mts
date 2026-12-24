@@ -155,6 +155,7 @@ export const overviewPanel: Behavior[] = [
   },
   singleTap('[data-e="script.demo_open_downstairs_door"]', 'Open downstairs door', 'script.turn_on {"entity_id":"script.demo_open_downstairs_door"}'),
   singleTap('[data-e="script.demo_lights_out"]', 'All off', 'script.turn_on {"entity_id":"script.demo_lights_out"}'),
+  singleTap('[data-e="script.demo_goodnight"]', 'Goodnight', 'script.turn_off {"entity_id":"script.demo_goodnight"}'), // it runs, so that stops it
   {
     name: 'a pending or rejected script produces no success toast',
     scenario: 'morning-busy',

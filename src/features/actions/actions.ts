@@ -23,14 +23,16 @@ function allLampsOff(card: Host, message: string) {
   else card.toast(say('Already dark'));
 }
 
-/** Runs a button. One that needs two taps only arms on the first. */
+/** Runs a button. One that needs two taps only arms on the first. The button of a script that runs is lit, and stops it with one tap. */
 export function runAction(card: Host, action: Action, confirm: ConfirmTap) {
   const { run, message } = action;
+  const domain = run.split('.')[0]!;
+  const on = stateOf(card.hass, run) === 'on';
+  if (domain === 'script' && on) return void card.report(card.call('script', 'turn_off', { entity_id: run }), say('Stopped'));
   if (action.confirm && !confirm.tap(run)) return;
   if (run === 'lights-off') return allLampsOff(card, message);
-  const domain = run.split('.')[0]!;
   const button = domain === 'button' || domain === 'input_button';
   const toggles = domain === 'switch' || domain === 'input_boolean';
-  const service = button ? 'press' : toggles && stateOf(card.hass, run) === 'on' ? 'turn_off' : 'turn_on';
+  const service = button ? 'press' : toggles && on ? 'turn_off' : 'turn_on';
   void card.report(card.call(domain, service, { entity_id: run }), service === 'turn_off' ? say('Turned off') : message);
 }

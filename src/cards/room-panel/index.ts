@@ -14,7 +14,7 @@
 //   config.ts    the panel's options, thermostat modes
 //   index.ts     this file: the element, taps, timers
 
-import { navigate, openMoreInfo, stateOf } from '../../core/ha.ts';
+import { navigate, openMoreInfo } from '../../core/ha.ts';
 import type { HassServices, ServiceData } from '../../core/ha.ts';
 import { HistoryRequest } from '../../core/history.ts';
 import type { HassWebSocket } from '../../core/history.ts';
@@ -218,10 +218,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
         break;
       case 'action': {
         const action = home.actions.find(({ run }) => run === d.id);
-        // a script that runs is stopped by its button
-        const running = !!action?.run.startsWith('script.') && stateOf(this.hass, action.run) === 'on';
-        if (action && running) void this.call('script', 'turn_off', { entity_id: action.run });
-        else if (action) runAction(this, action, this.confirm);
+        if (action) runAction(this, action, this.confirm);
         this.redraw();
         break;
       }
