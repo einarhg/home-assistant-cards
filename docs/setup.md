@@ -75,7 +75,7 @@ Ask everything together, each with a suggestion, so the person can answer "fine"
 | 1 | What are the rooms called? Is one missing, or not worth showing? In which order? | The areas | `rooms` |
 | 2 | Which length on the picture do you know in metres, and which way is north? | The scale on the map | `plan` |
 | 3 | Where will you use it: phone, computer, a tablet on a wall? In which room? | Phone and computer | The dashboards |
-| 4 | Which language should the screens have? From version 1.3.0 the cards have [these](../languages/README.md) | Each person's own, from their Home Assistant profile. The names of rooms, devices and buttons in the one they speak at home | `home.language` |
+| 4 | Which language should the screens have? From version 1.4.0 the cards have [these](../languages/README.md) | Each person's own, from their Home Assistant profile. The names of rooms, devices and buttons in the one they speak at home | `home.language` |
 | 5 | Do you want every tab and section there are devices for? | Yes | `home.tabs`, `home.sections` |
 | 6 | Which buttons should be one tap away, such as Goodnight or a garage door? | Their scripts | `actions` |
 | 7 | Which of those need a second tap? | Everything that opens something | `confirm` |

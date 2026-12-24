@@ -16,14 +16,14 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 | `chart` | list of fields below | The lines in Overview's temperature chart. Every room with a sensor unless set |
 | `plan` | fields below |  |
 | `films` | fields below |  |
-| `texts` | fields below | Your own words in place of the cards' own, by language and then by the English text. The page /home-cards has a list of all of them to change. New in 1.3.0: older cards take it for a mistake |
+| `texts` | fields below | Your own words in place of the cards' own, by language and then by the English text. The page /home-cards has a list of all of them to change. New in 1.4.0: older cards take it for a mistake |
 | `modules` | by name: text | Private device modules: their code, by the ID that a device has as its `module`. docs/devices.md says when and how |
 
 ## `home`
 
 | Field | Value | |
 |---|---|---|
-| `language` | `en`, `is` | The language of the cards, on every screen. What somebody has chosen in their Home Assistant profile unless set, and English when the cards don't speak that. New in 1.3.0: older cards take it for a mistake |
+| `language` | `en`, `is` | The language of the cards, on every screen. What somebody has chosen in their Home Assistant profile unless set, and English when the cards don't speak that. New in 1.4.0: older cards take it for a mistake |
 | `time_zone` | text | Like Europe/Paris. Home Assistant's own unless set |
 | `clock` | `12`, `24` | 12 or 24 hours. As in the Home Assistant profile unless set |
 | `weather` | `weather.…` |  |

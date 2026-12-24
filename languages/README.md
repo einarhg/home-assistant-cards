@@ -2,7 +2,7 @@
 
 The cards speak English and [Icelandic](is.json). A screen has the language that whoever is signed in has chosen in their Home
 Assistant profile, or the one in [`home.language`](../docs/settings.md#home) for the whole home. When the cards don't have it, it is
-English. All of this is new in 1.3.0. Older cards are in English, and take the settings for it for a mistake.
+English. All of this is new in 1.4.0. Older cards are in English, and take the settings for it for a mistake.
 
 ## Correct a text
 
