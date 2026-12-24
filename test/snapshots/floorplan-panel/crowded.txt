@@ -33,6 +33,7 @@
 <div class="stage" id="stage">
 <div class="plan" id="plan" style="width: 545.9px; height: 721px;">
 <svg class="map" viewBox="0 0 1060 1400" preserveAspectRatio="xMidYMid meet">
+<g transform="translate(0 0)">
 <defs>
 <clipPath id="cl-open"></clipPath>
 <clipPath id="cl-garden">
@@ -84,7 +85,11 @@
 <polygon points="340,980 480,980 480,1270 340,1270"></polygon>
 <polygon points="480,980 700,980 700,1270 480,1270"></polygon>
 <polygon points="700,980 940,980 940,1270 700,1270"></polygon></clipPath></defs>
-<g transform="translate(0 0)">
+<defs>
+<radialGradient id="rgl">
+<stop offset="0" stop-color="#e48f57" stop-opacity=".6"></stop>
+<stop offset=".6" stop-color="#e48f57" stop-opacity=".4"></stop>
+<stop offset="1" stop-color="#e48f57" stop-opacity="0"></stop></radialGradient></defs>
 <polygon class="floor" id="fl-0" data-room="0" points="120,20 940,20 940,120 120,120"></polygon>
 <polygon class="floor" id="fl-1" data-room="1" points="10,700 110,700 110,1270 10,1270"></polygon>
 <polygon class="floor" id="fl-2" data-room="2" points="950,130 1050,130 1050,630 950,630"></polygon>
@@ -104,14 +109,10 @@
 <g class="glow" clip-path="url(#cl-floor)">
 <image class="lm" id="lm0" x="0.5" y="0.5" width="1064" height="1400" preserveAspectRatio="none" opacity="0"></image>
 <image class="lm" id="lm1" x="0.5" y="0.5" width="1064" height="1400" preserveAspectRatio="none" opacity="1" href="data:image/png cf068987"></image></g>
-<g pointer-events="none">
-<defs>
-<radialGradient id="rgl">
-<stop offset="0" stop-color="#e48f57" stop-opacity=".6"></stop>
-<stop offset=".6" stop-color="#e48f57" stop-opacity=".4"></stop>
-<stop offset="1" stop-color="#e48f57" stop-opacity="0"></stop></radialGradient></defs>
-<path class="vtrail" id="vtrail-robot" d="" style="transition: none; opacity: 0;"></path></g>
-<g pointer-events="none">
+<g pointer-events="none"></g></g></svg>
+<svg class="walls" viewBox="0 0 1060 1400" preserveAspectRatio="xMidYMid meet">
+<g transform="translate(0 0)">
+<path class="vtrail" id="vtrail-robot" d="" style="transition: none; opacity: 0;"></path>
 <g class="wsh">
 <path d="M120 130H940V1270H120" stroke-width="21" transform="translate(0 2)" opacity=".5"></path>
 <path d="M120 130H420V400H120V130 M420 130H620V400H420V130 M620 130H940V400H620V130 M120 400H420V600H120V400 M420 400H620V640H420V400 M620 400H940V640H620V400 M120 600H420V980H120V600 M420 640H940V980H420V640 M120 980H340V1270H120V980 M340 980H480V1270H340V980 M480 980H700V1270H480V980 M700 980H940V1270H700V980" stroke-width="17" transform="translate(0 2)" opacity=".5"></path>
@@ -121,8 +122,7 @@
 <path class="wo" d="M120 130H940V1270H120"></path>
 <path class="wi" d="M120 130H420V400H120V130 M420 130H620V400H420V130 M620 130H940V400H620V130 M120 400H420V600H120V400 M420 400H620V640H420V400 M620 400H940V640H620V400 M120 600H420V980H120V600 M420 640H940V980H420V640 M120 980H340V1270H120V980 M340 980H480V1270H340V980 M480 980H700V1270H480V980 M700 980H940V1270H700V980"></path>
 <path class="win2" d=""></path>
-<path class="rail" d=""></path></g>
-<g pointer-events="none"></g></g></svg>
+<path class="rail" d=""></path></g></svg>
 <div class="over" id="over">
 <div class="rchip sm" id="rc0" data-room="0" style="left:50.000%;top:5.000%">
 <div class="n">
@@ -351,6 +351,6 @@
 
 ## Buttons
 [0] data-floor=main "Main"
-  tap 1: html ca97ce2a
+  tap 1: html 5801c407
 [1] data-floor=loft "Loft"
-  tap 1: status "undefined"; button class "on"; html b20dd0f6
+  tap 1: status "undefined"; button class "on"; html 07626523

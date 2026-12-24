@@ -152,12 +152,18 @@ export class PlanModel {
     return !room.lamps.length && !room.climate && this.appliances(room).length > 0 && !devicesIn(this.home, room.id, 'other').length;
   }
 
-  /** Plan x, y as [left, top] in % of the plan box (turned in portrait). */
+  /** Plan x, y as it lies on the screen (turned in portrait), from the corner of the plan box. */
+  placeOnScreen(x: number, y: number): [number, number] {
+    const { view } = this.floor;
+    return this.portrait ? [y - view.y, view.x + view.w - x] : [x - view.x, y - view.y];
+  }
+
+  /** The same as [left, top] in % of the plan box. */
   planPercent(x: number, y: number): [number, number] {
     const { view } = this.floor;
-    const fx = (x - view.x) / view.w;
-    const fy = (y - view.y) / view.h;
-    return this.portrait ? [100 * fy, 100 * (1 - fx)] : [100 * fx, 100 * fy];
+    const [left, top] = this.placeOnScreen(x, y);
+    const [width, height] = this.portrait ? [view.h, view.w] : [view.w, view.h];
+    return [100 * (left / width), 100 * (top / height)];
   }
 
   planStyle(x: number, y: number) {

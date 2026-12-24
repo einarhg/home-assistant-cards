@@ -73,6 +73,9 @@ What goes wrong most often:
   close subscriptions in `stop()`. An answer for the old settings must never reach the new view.
 - **Overview sections** redraw when their HTML changes. If a section uses its own key, cover everything it shows with a
   behaviour test.
+- **What moves on its own on the plan** gets a drawing for itself, or is a small box over the plan (`plan-view.ts`). Firefox paints a
+  whole SVG again, on the processor, for every frame in which something in it moves: in the plan's own drawing, one glowing
+  radiator kept a processor core busy. Animate `transform` and `opacity`, which the graphics card does.
 - **Private modules** rely on `HELPERS` in `devices/registry.ts` and on each kind's `types.ts`. Add to them. A change that
   breaks what homes have written needs a way over, like a setting.
 - **Unlocking** opens Home Assistant's own dialog (`canLock` in `ha.ts`). No card unlocks a door with a tap.

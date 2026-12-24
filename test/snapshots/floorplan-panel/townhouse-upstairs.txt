@@ -33,6 +33,7 @@
 <div class="stage" id="stage">
 <div class="plan" id="plan" style="width: 576.8px; height: 721px;">
 <svg class="map" viewBox="0 0 680 850" preserveAspectRatio="xMidYMid meet">
+<g transform="translate(0 0)">
 <defs>
 <clipPath id="cl-open"></clipPath>
 <clipPath id="cl-bath">
@@ -51,7 +52,11 @@
 <polygon points="40,330 635,330 635,430 40,430"></polygon>
 <polygon points="40,430 350,430 350,805 40,805"></polygon>
 <polygon points="350,430 635,430 635,700 530,805 350,805"></polygon></clipPath></defs>
-<g transform="translate(0 0)">
+<defs>
+<radialGradient id="rgl">
+<stop offset="0" stop-color="#e48f57" stop-opacity=".6"></stop>
+<stop offset=".6" stop-color="#e48f57" stop-opacity=".4"></stop>
+<stop offset="1" stop-color="#e48f57" stop-opacity="0"></stop></radialGradient></defs>
 <polygon class="floor" id="fl-0" data-room="0" points="40,40 250,40 250,330 40,330"></polygon>
 <polygon class="floor" id="fl-1" data-room="1" points="250,40 635,40 635,330 250,330"></polygon>
 <polygon class="floor" id="fl-2" data-room="2" points="40,330 635,330 635,430 40,430"></polygon>
@@ -93,14 +98,10 @@
 <rect class="f" vector-effect="non-scaling-stroke" x="-44" y="-42" width="88" height="84" rx="2"></rect></g>
 <g transform="translate(520 380) rotate(90) scale(0.850 1.900)">
 <rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100"></rect>
-<path class="f" vector-effect="non-scaling-stroke" d="M-50 -30H50M-50 -10H50M-50 10H50M-50 30H50M0 44V-44M-12 -30L0 -44L12 -30"></path></g>
-<defs>
-<radialGradient id="rgl">
-<stop offset="0" stop-color="#e48f57" stop-opacity=".6"></stop>
-<stop offset=".6" stop-color="#e48f57" stop-opacity=".4"></stop>
-<stop offset="1" stop-color="#e48f57" stop-opacity="0"></stop></radialGradient></defs>
-<path class="vtrail" id="vtrail-robot-up" d=""></path></g>
-<g pointer-events="none">
+<path class="f" vector-effect="non-scaling-stroke" d="M-50 -30H50M-50 -10H50M-50 10H50M-50 30H50M0 44V-44M-12 -30L0 -44L12 -30"></path></g></g></g></svg>
+<svg class="walls" viewBox="0 0 680 850" preserveAspectRatio="xMidYMid meet">
+<g transform="translate(0 0)">
+<path class="vtrail" id="vtrail-robot-up" d=""></path>
 <g class="wsh">
 <path d="M40 40H100 M190 40H340 M540 40H635V700L614 721 M551 784L530 805H290 M100 805H40V40" stroke-width="21" transform="translate(0 2)" opacity=".5"></path>
 <path d="M40 330H150 M220 330H300 M375 330H635 M40 430H230 M305 430H390 M465 430H635 M250 40V330 M350 430V805" stroke-width="17" transform="translate(0 2)" opacity=".5"></path>
@@ -110,8 +111,7 @@
 <path class="wo" d="M40 40H100 M190 40H340 M540 40H635V700L614 721 M551 784L530 805H290 M100 805H40V40"></path>
 <path class="wi" d="M40 330H150 M220 330H300 M375 330H635 M40 430H230 M305 430H390 M465 430H635 M250 40V330 M350 430V805"></path>
 <path class="win2" d="M100 40H190 M340 40H540 M100 805H290 M614 721L551 784"></path>
-<path class="rail" d=""></path></g>
-<g pointer-events="none">
+<path class="rail" d=""></path>
 <g id="dr-bath">
 <path class="swing" d="M220 330A70 70 0 0 0 150 260"></path>
 <path class="leaf" d="M150 330V260"></path></g>
@@ -123,7 +123,7 @@
 <path class="leaf" d="M230 430V505"></path></g>
 <g id="dr-kids">
 <path class="swing" d="M465 430A75 75 0 0 1 390 505"></path>
-<path class="leaf" d="M390 430H465"></path></g></g>
+<path class="leaf" d="M390 430H465"></path></g>
 <path class="curt" id="ct-blind" data-cover="blind" d="M100 792H173.0"></path></g></svg>
 <div class="over" id="over">
 <div class="rchip" id="rc0" data-room="0" style="left:21.324%;top:23.529%">
@@ -318,14 +318,14 @@
 
 ## Buttons
 [0] data-n=1 data-light=adjust ""
-  tap 1: html de64301a
+  tap 1: html c1960bfc
 [1] data-act=mode data-m=heat_cool "Heat/cool"
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"heat_cool"}; html 605f1ece
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"heat_cool"}; html 2165e7c0
 [2] data-act=mode data-m=cool "Cool"
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"cool"}; html 605f1ece
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"cool"}; html 2165e7c0
 [3] data-e=cover.bedroom_blind data-act=svc data-s=cover.open_cover ""
-  tap 1: call cover.open_cover {"entity_id":"cover.bedroom_blind"}; html 605f1ece
+  tap 1: call cover.open_cover {"entity_id":"cover.bedroom_blind"}; html 2165e7c0
 [4] data-e=cover.bedroom_blind data-act=svc data-s=cover.stop_cover ""
-  tap 1: call cover.stop_cover {"entity_id":"cover.bedroom_blind"}; html 605f1ece
+  tap 1: call cover.stop_cover {"entity_id":"cover.bedroom_blind"}; html 2165e7c0
 [5] data-e=cover.bedroom_blind data-act=svc data-s=cover.close_cover ""
-  tap 1: call cover.close_cover {"entity_id":"cover.bedroom_blind"}; html 605f1ece
+  tap 1: call cover.close_cover {"entity_id":"cover.bedroom_blind"}; html 2165e7c0

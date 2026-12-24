@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import type { Page } from 'playwright';
 import { fitsPhone, overPhone, swipe } from './common.mts';
 import type { Behavior } from './common.mts';
 
@@ -840,6 +841,41 @@ export const floorplanPanel: Behavior[] = [
       assert.equal(await page.locator('#sheet.open').count(), 0);
       assert.equal(await page.locator('#sheet [data-light=bar]').count(), 0);
       assert.deepEqual(await page.evaluate(() => window.calls), []);
+    },
+  },
+  // Firefox paints a whole SVG again, on the processor, for each frame in which something in it moves.
+  ...Object.entries({ 'weather-snowing-wind': ['fall', 'ripple', 'warm'], 'weather-rain': ['fall'], townhouse: ['twinkle'] }).map(([scenario, expected]) => ({
+    name: `${scenario}: what moves on its own on the plan is in no drawing that also holds what is still`, scenario,
+    async check(page: Page) {
+      const moving = await page.evaluate(() => {
+        const { root } = window.testCard();
+        return root.querySelector('#plan')!.getAnimations({ subtree: true }).flatMap((animation) => {
+          const { effect } = animation;
+          if (!(animation instanceof CSSAnimation) || !(effect instanceof KeyframeEffect) || effect.getTiming().iterations !== Infinity) return [];
+          return [{ name: animation.animationName, still: !!effect.target?.closest('.plan>:is(.map,.walls)') }];
+        });
+      });
+      assert.deepEqual(moving.filter(({ still }) => still), []);
+      for (const name of expected) assert.ok(moving.some((one) => one.name === name), `${name} is missing: ${[...new Set(moving.map((one) => one.name))].join(', ')}`);
+    },
+  })),
+  {
+    name: 'a tap reaches the floor through the tub, the snow and the walls’ drawing, and a curtain takes its own', scenario: 'weather-snowing-wind',
+    async check(page) {
+      const hit = await page.evaluate(() => {
+        const { root } = window.testCard();
+        const at = (el: SVGGraphicsElement, x: number, y: number) => {
+          const place = new DOMPoint(x, y).matrixTransform(el.getScreenCTM()!);
+          const found = root.elementFromPoint(place.x, place.y);
+          return found?.getAttribute('data-cover') ?? found?.getAttribute('class');
+        };
+        const curtain = window.testElement(root, '.curt', SVGPathElement);
+        const middle = curtain.getPointAtLength(curtain.getTotalLength() / 2);
+        const tub = window.testElement(root, '#tub', SVGCircleElement);
+        const [x, y, r] = ['cx', 'cy', 'r'].map((name) => Number(tub.getAttribute(name))) as [number, number, number];
+        return [at(tub, x, y + 0.9 * r), at(curtain, middle.x, middle.y) === curtain.dataset.cover];
+      });
+      assert.deepEqual(hit, ['floor', true]);
     },
   },
   {

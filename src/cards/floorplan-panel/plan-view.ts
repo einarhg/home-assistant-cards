@@ -1,11 +1,12 @@
-// The plan as HTML for the current orientation: the drawing, and on top of it chips, buttons and badges. What on it changes
+// The plan as HTML for the current orientation: the drawings, and on top of them chips, buttons and badges. What on it changes
 // is drawn by map-part.ts, badges.ts and robot-part.ts.
 
 import { say } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
-import { furniture, precipitation, RADIATOR_GLOW, wallsSvg } from '../../features/floorplan/drawing.ts';
+import { furniture, RADIATOR_GLOW, wallsSvg } from '../../features/floorplan/drawing.ts';
 import { lampPath, spotPath } from '../../features/floorplan/lamp-shape.ts';
 import { lightGrid } from '../../features/floorplan/light-grid.ts';
+import { precipitation } from '../../features/floorplan/precipitation.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { Floor, Lamp, MapRoom } from '../../home/home.ts';
 import { points } from '../../home/plan.ts';
@@ -15,7 +16,7 @@ import type { PlanModel } from './model.ts';
 
 type Door = Floor['doors'][number];
 
-/** The shape that a room's light and weather stay inside: its own, or that of all the rooms open to each other. */
+/** The shape that a radiator's glow stays inside: its own, or that of all the rooms open to each other. */
 const clipOf = (room: MapRoom) => (room.joined ? 'cl-open' : `cl-${room.id}`);
 
 function clipPaths(rooms: readonly MapRoom[]) {
@@ -34,18 +35,18 @@ function lightImages(floor: Floor) {
   return [0, 1].map((n) => `<image class="lm" id="lm${n}" ${box} preserveAspectRatio="none" opacity="0"/>`).join('');
 }
 
-function radiatorSvg(room: MapRoom, index: number) {
+function radiatorSvg(room: MapRoom) {
   if (!room.radiator) return '';
   const [x1, y1, x2, y2] = room.radiator;
   const glow = `cx="${(x1 + x2) / 2}" cy="${(y1 + y2) / 2}" rx="${Math.abs(x2 - x1) / 2 + 28}" ry="${Math.abs(y2 - y1) / 2 + 28}"`;
   return [
-    `<g id="rd${index}"><ellipse clip-path="url(#${clipOf(room)})" class="radglow" ${glow} fill="url(#rgl)"/>`,
-    `<path class="rad" d="M${x1} ${y1}L${x2} ${y2}"/></g>`,
+    `<ellipse clip-path="url(#${clipOf(room)})" class="radglow" ${glow} fill="url(#rgl)"/>`,
+    `<path class="rad" d="M${x1} ${y1}L${x2} ${y2}"/>`,
   ].join('');
 }
 
 /** A string of lights, a light strip or the spots of a lamp, with a halo below. map-part.ts gives them their light. */
-function lampSvg(key: string, lamp: Lamp) {
+function lampSvg({ key, lamp }: { key: string; lamp: Lamp }) {
   const line = lampPath(lamp);
   if (!line) return '';
   // Bulbs in several places can each have a colour, and twinkle on their own.
@@ -64,29 +65,53 @@ const doorSvg = ({ id, hinge, turn, arc, leaf }: Door, sensed: boolean) => [
   `<path class="swing" d="${arc}"/><path class="leaf" d="${leaf}"/></g>`,
 ].join('');
 
-function drawingSvg(model: PlanModel) {
-  const { home, floor, portrait } = model;
-  const { view, rooms, layers } = floor;
-  const each = <T>(list: readonly T[], draw: (item: T, index: number) => string) => list.map(draw).join('');
-  const sensed = new Set(devicesOf(home, 'door').map(({ opening }) => opening));
+/**
+ * A drawing as large as the plan. Firefox paints a whole SVG again, on the processor, for every frame in which anything in it moves.
+ * So what moves on its own has a drawing for itself, and nothing in the large ones moves.
+ */
+function drawing({ floor: { view }, portrait }: PlanModel, name: string, parts: string) {
   const [size, turn] = portrait ? [`${view.h} ${view.w}`, `translate(0 ${view.w}) rotate(-90) `] : [`${view.w} ${view.h}`, ''];
-  return [
-    `<svg class="map" viewBox="0 0 ${size}" preserveAspectRatio="xMidYMid meet"><defs>${layers.defs ?? ''}${clipPaths(rooms)}</defs>`,
-    `<g transform="${turn}translate(${-view.x} ${-view.y})">`,
-    each(rooms, ({ outline }, i) => `<polygon class="floor" id="fl-${i}" data-room="${i}" points="${points(outline)}"/>`),
-    `<g class="glow" clip-path="url(#cl-floor)">${lightImages(floor)}</g>${layers.tv ?? ''}`,
-    `<g pointer-events="none">${furniture(floor)}${layers.tub ?? ''}${layers.shower ?? ''}${RADIATOR_GLOW}${each(rooms, radiatorSvg)}`,
-    each(model.lamps(), ({ key, lamp }) => lampSvg(key, lamp)),
-    each(model.placed('vacuum'), ({ id }) => `<path class="vtrail" id="vtrail-${id}" d=""/>`), '</g>',
-    wallsSvg(floor), `<g pointer-events="none">${each(floor.doors, (door) => doorSvg(door, sensed.has(door.id)))}</g>`,
-    each(model.placed('cover').filter(({ line }) => line), ({ id }) => `<path class="curt" id="ct-${id}" data-cover="${id}" d=""/>`),
-    each(rooms.filter(({ weather }) => weather), (room) =>
-      `<g class="wxp" clip-path="url(#${clipOf(room)})" pointer-events="none">${precipitation(room.weather!)}</g>`),
-    '</g></svg>',
+  return parts && [
+    `<svg ${name} viewBox="0 0 ${size}" preserveAspectRatio="xMidYMid meet">`,
+    `<g transform="${turn}translate(${-view.x} ${-view.y})">${parts}</g></svg>`,
   ].join('');
 }
 
-/** On top of the drawing: the rooms' names, a button for each lamp, the menu for films on its TV, and badges. */
+/** Snow and rain over the part of a room that is under the sky. */
+function weatherHtml(model: PlanModel, { weather, outline }: MapRoom) {
+  if (!weather) return '';
+  const [x, y, w, h] = weather;
+  const corners = [model.placeOnScreen(x, y), model.placeOnScreen(x + w, y + h)] as const;
+  return `<div class="wxp">${precipitation(corners, outline.map((corner) => model.placeOnScreen(...corner)))}</div>`;
+}
+
+/** From the floor up: what holds still, what moves on its own, and the walls with all that lies over it. */
+function drawingsHtml(model: PlanModel) {
+  const { home, floor } = model;
+  const { rooms, layers } = floor;
+  const each = <T>(list: readonly T[], draw: (item: T, index: number) => string) => list.map(draw).join('');
+  const sensed = new Set(devicesOf(home, 'door').map(({ opening }) => opening));
+  const lamps = model.lamps();
+  return [
+    drawing(model, 'class="map"', [
+      `<defs>${layers.defs ?? ''}${clipPaths(rooms)}</defs>${RADIATOR_GLOW}`,
+      each(rooms, ({ outline }, i) => `<polygon class="floor" id="fl-${i}" data-room="${i}" points="${points(outline)}"/>`),
+      `<g class="glow" clip-path="url(#cl-floor)">${lightImages(floor)}</g>${layers.tv ?? ''}<g pointer-events="none">${furniture(floor)}</g>`,
+    ].join('')),
+    each([layers.tub, layers.shower], (layer) => drawing(model, 'class="moves"', layer ?? '')),
+    each(rooms, (room, i) => drawing(model, `class="moves" id="rd${i}"`, radiatorSvg(room))),
+    each(lamps.filter(({ lamp }) => lamp.twinkle), (lamp) => drawing(model, 'class="moves"', lampSvg(lamp))),
+    drawing(model, 'class="walls"', [
+      each(lamps.filter(({ lamp }) => !lamp.twinkle), lampSvg),
+      each(model.placed('vacuum'), ({ id }) => `<path class="vtrail" id="vtrail-${id}" d=""/>`),
+      wallsSvg(floor), each(floor.doors, (door) => doorSvg(door, sensed.has(door.id))),
+      each(model.placed('cover').filter(({ line }) => line), ({ id }) => `<path class="curt" id="ct-${id}" data-cover="${id}" d=""/>`),
+    ].join('')),
+    each(rooms, (room) => weatherHtml(model, room)),
+  ].join('');
+}
+
+/** On top of the drawings: the rooms' names, a button for each lamp, the menu for films on its TV, and badges. */
 function overlayHtml(model: PlanModel) {
   const { home: { films }, floor, portrait } = model;
   const place = (x: number, y: number) => `style="${model.planStyle(x, y)}"`;
@@ -107,4 +132,4 @@ function overlayHtml(model: PlanModel) {
   return labels.join('') + (cinema ?? '') + buttons.join('') + badgesHtml(model);
 }
 
-export const planHtml = (model: PlanModel) => `${drawingSvg(model)}<div class="over" id="over">${overlayHtml(model)}</div>`;
+export const planHtml = (model: PlanModel) => `${drawingsHtml(model)}<div class="over" id="over">${overlayHtml(model)}</div>`;

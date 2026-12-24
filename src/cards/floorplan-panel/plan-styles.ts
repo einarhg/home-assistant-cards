@@ -2,6 +2,7 @@
 
 import { artworkCss } from '../../features/floorplan/artwork-styles.ts';
 import { BULBS_APART } from '../../features/floorplan/lamp-shape.ts';
+import { precipitationCss } from '../../features/floorplan/precipitation.ts';
 import { drumCss } from '../../features/laundry/styles.ts';
 import { SKY_INK, spinKeyframes, k, u } from '../../ui/styles.ts';
 
@@ -9,7 +10,8 @@ import { SKY_INK, spinKeyframes, k, u } from '../../ui/styles.ts';
 export const planCss = [
   '.stage{flex:1 1 auto;position:relative;min-height:0;min-width:0;margin-bottom:var(--tools)}',
   '.plan{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}',
-  'svg.map{position:absolute;inset:0;width:100%;height:100%;overflow:visible}',
+  '.plan>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}',
+  '.plan>svg:not(.map){pointer-events:none}',
   '.over{position:absolute;inset:0;pointer-events:none;isolation:isolate}',
   // Below the rooms' names, unless it needs somebody
   '.over>:is(.bd:not(.bad,.warn),.spk){z-index:-1}',
@@ -73,7 +75,7 @@ export const fixturesCss = [
   '.heat .rad{stroke:#e8a773}',
   '.heat .radglow{animation:warm 12s ease-in-out infinite}',
   '@keyframes warm{0%,100%{opacity:.42}50%{opacity:.62}}',
-  '.curt{stroke:#d9c7ff;stroke-width:7;stroke-linecap:round;stroke-dasharray:3 3;transition:d .8s;opacity:.85}',
+  '.curt{stroke:#d9c7ff;stroke-width:7;stroke-linecap:round;stroke-dasharray:3 3;transition:d .8s;opacity:.85;pointer-events:auto}',
   // Room chips and badges on the map
   `.rchip{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;gap:2px;padding:4px 7px;border-radius:12px;cursor:pointer;
     background:rgba(13,25,48,.86);border:1px solid #d4ebff48;box-shadow:0 2px 6px #06142633;line-height:1.1;transition:border-color .3s,background .3s}
@@ -123,8 +125,6 @@ export const liveCss = [
   '.tv.on{stroke:#3d6390}',
   '.tvl{opacity:0;transition:opacity 1.5s}',
   '.tvl.on{opacity:1}',
-  '.tvl.on path{animation:tvfl 11s ease-in-out infinite}',
-  '@keyframes tvfl{0%,100%{opacity:1}23%{opacity:.8}41%{opacity:.95}58%{opacity:.74}77%{opacity:.9}}',
   `.spk{width:calc(var(--k)*34px);height:calc(var(--k)*34px);border-radius:50%;display:flex;align-items:center;
     justify-content:center;cursor:pointer;background:rgba(10,16,36,.55);border:1px solid rgba(255,255,255,.18);
     color:rgba(255,255,255,.6);transition:background .5s,color .5s,box-shadow .5s}`,
@@ -134,13 +134,7 @@ export const liveCss = [
   `.spk .st{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:calc(var(--k)*3px);
     max-width:max(140px,calc(var(--k)*170px));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
     font-size:max(12px,${k(11)});background:rgba(10,16,36,.8);padding:2px 7px;border-radius:9px;line-height:1.25;color:#fff}`,
-  '.wxp .sn,.wxp .rn{display:none}',
-  '.wxp.snow .sn{display:block;fill:rgba(255,255,255,.75);animation:fallL linear infinite}',
-  '.wxp.rain .rn{display:block;stroke:rgba(170,215,255,.36);stroke-width:1.3;stroke-linecap:round;animation:fallL linear infinite}',
-  '.wxp.rain .rn:nth-of-type(3n){display:none}',
-  ':host(.turned) .wxp .sn,:host(.turned) .wxp .rn{animation-name:fallP}',
-  '@keyframes fallL{from{transform:translate(0,-210px)}to{transform:translate(0,40px)}}',
-  '@keyframes fallP{from{transform:translate(210px,0)}to{transform:translate(-40px,0)}}',
+  precipitationCss,
   '.vdot .nose{position:absolute;inset:-32%;transform:rotate(var(--h,0deg));opacity:0}',
   '.vdot.hd .nose{opacity:1}',
   '.vdot .nose::before{content:"";position:absolute;left:37%;top:0;width:26%;height:16%;background:#b5e6ff;clip-path:polygon(50% 0,100% 100%,50% 80%,0 100%)}',
