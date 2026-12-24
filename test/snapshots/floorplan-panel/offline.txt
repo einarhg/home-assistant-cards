@@ -332,22 +332,58 @@
 
 ## Buttons
 [0] data-alert= "7"
-  tap 1: html 503980e9
+  tap 1: html -0 +35 6b138c35
+    + <dialog class="warnings" aria-labelledby="warning-title" open="" style="width: min(94vw, 490px);">
+    + <header>
+    + <span id="warning-title">Warnings</span>
+    + <button class="x" aria-label="Close">
 [1] data-room=0 "Kitchen–°"
-  tap 1: button class "rchip sel"; html 16a7d883
+  tap 1: button class "rchip sel"; html -6 +34 0e31c330
+    - <polygon class="floor" id="fl-0" data-room="0" points="40,260 330,260 330,780 40,780"></polygon>
+    + <polygon class="floor sel" id="fl-0" data-room="0" points="40,260 330,260 330,780 40,780"></polygon>
+    - <div class="rchip" id="rc0" data-room="0" style="left:14.453%;top:77.292%">
+    + <div class="rchip sel" id="rc0" data-room="0" style="left:14.453%;top:77.292%">
 [2] data-room=1 "Living room–°"
-  tap 1: button class "rchip sel"; html a21ce8c7
+  tap 1: button class "rchip sel"; html -6 +83 dcf3eb5d
+    - <polygon class="floor" id="fl-1" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
+    + <polygon class="floor sel" id="fl-1" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
+    - <div class="rchip" id="rc1" data-room="1" style="left:37.109%;top:77.292%">
+    + <div class="rchip sel" id="rc1" data-room="1" style="left:37.109%;top:77.292%">
 [3] data-room=4 "Bathroom–°"
-  tap 1: button class "rchip sel"; html 5fd2ff18
+  tap 1: button class "rchip sel"; html -6 +43 b9d0248a
+    - <polygon class="floor" id="fl-4" data-room="4" points="550,40 810,40 810,260 550,260"></polygon>
+    + <polygon class="floor sel" id="fl-4" data-room="4" points="550,40 810,40 810,260 550,260"></polygon>
+    - <div class="rchip" id="rc4" data-room="4" style="left:53.125%;top:23.125%">
+    + <div class="rchip sel" id="rc4" data-room="4" style="left:53.125%;top:23.125%">
 [4] data-room=5 "Office–°"
-  tap 1: button class "rchip sel"; html 6d397300
+  tap 1: button class "rchip sel"; html -6 +62 d3d271af
+    - <polygon class="floor" id="fl-5" data-room="5" points="620,390 900,390 900,780 620,780"></polygon>
+    + <polygon class="floor sel" id="fl-5" data-room="5" points="620,390 900,390 900,780 620,780"></polygon>
+    - <div class="rchip" id="rc5" data-room="5" style="left:59.375%;top:77.292%">
+    + <div class="rchip sel" id="rc5" data-room="5" style="left:59.375%;top:77.292%">
 [5] data-room=6 "Bedroom–°"
-  tap 1: button class "rchip sel"; html bd4b3e14
+  tap 1: button class "rchip sel"; html -6 +102 63603f45
+    - <polygon class="floor" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
+    + <polygon class="floor sel" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
+    - <div class="rchip" id="rc6" data-room="6" style="left:83.594%;top:77.292%">
+    + <div class="rchip sel" id="rc6" data-room="6" style="left:83.594%;top:77.292%">
 [6] data-room=7 "LaundryWasher offline"
-  tap 1: html 473841a3
+  tap 1: html -14 +48 2c619924
+    - <button data-tab="home" aria-current="page">
+    + <button data-tab="home">
+    - <button data-tab="chores">
+    + <button data-tab="chores" aria-current="page">
 [7] data-room=8 "Balcony–°"
-  tap 1: button class "rchip sel"; html d8a9fdcf
+  tap 1: button class "rchip sel"; html -6 +24 ed7fa2f8
+    - <polygon class="floor" id="fl-8" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
+    + <polygon class="floor sel" id="fl-8" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
+    - <div class="rchip" id="rc8" data-room="8" style="left:60.156%;top:91.875%">
+    + <div class="rchip sel" id="rc8" data-room="8" style="left:60.156%;top:91.875%">
 [8] data-more=weather.demo_forecast_home "–Unavailable"
-  tap 1: more-info weather.demo_forecast_home; html c2d34060
+  tap 1: more-info weather.demo_forecast_home
 [9] data-robot=robot data-vac=all "Vacuum everywhereUnavailable"
-  tap 1: button text "Tap againUnavailable"; button class "pb rc-vb warn"; html f870c6de
+  tap 1: button text "Tap againUnavailable"; button class "pb rc-vb warn"; html -2 +2
+    - <button class="pb rc-vb" data-vac="all" data-robot="robot" aria-label="Clean everywhere">
+    + <button class="pb rc-vb warn" data-vac="all" data-robot="robot" aria-label="Clean everywhere">
+    - <span class="rc-vt">Vacuum everywhere</span>
+    + <span class="rc-vt">Tap again</span>

@@ -385,16 +385,36 @@
 
 ## Buttons
 [0] data-alert= "2"
-  tap 1: html 50035a6c
+  tap 1: html -0 +15 e9e172c5
+    + <dialog class="warnings" aria-labelledby="warning-title" open="" style="width: min(94vw, 490px);">
+    + <header>
+    + <span id="warning-title">Warnings</span>
+    + <button class="x" aria-label="Close">
 [1] data-room=7 "LaundryEmpty washer"
-  tap 1: html 6c56bb0c
+  tap 1: html -15 +49 46ce6b24
+    - <button data-tab="home" aria-current="page">
+    + <button data-tab="home">
+    - <button data-tab="chores">
+    + <button data-tab="chores" aria-current="page">
 [2] data-room=8 "Balcony-2.3° · 43%"
-  tap 1: button class "rchip sel"; html fbce26fd
+  tap 1: button class "rchip sel"; html -6 +38 13025b59
+    - <polygon class="floor" id="fl-8" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
+    + <polygon class="floor sel" id="fl-8" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
+    - <div class="rchip" id="rc8" data-room="8" style="left:60.156%;top:91.875%">
+    + <div class="rchip sel" id="rc8" data-room="8" style="left:60.156%;top:91.875%">
 [3] data-dock=robot data-kind=vacuum "Going home"
-  tap 1: html 6c56bb0c
+  tap 1: html -15 +49 46ce6b24
+    - <button data-tab="home" aria-current="page">
+    + <button data-tab="home">
+    - <button data-tab="chores">
+    + <button data-tab="chores" aria-current="page">
 [4] data-pl=info "Paused · LoungePlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html f7e0705d
+  tap 1: more-info media_player.demo_lounge_audio
 [5] data-more=weather.demo_forecast_home "-2°Clear nightWind 1 m/s N · 77% humidity"
-  tap 1: more-info weather.demo_forecast_home; html f7e0705d
+  tap 1: more-info weather.demo_forecast_home
 [6] data-robot=robot data-vac=all "Vacuum everywhereGoing home · 31%"
-  tap 1: button text "Tap againGoing home · 31%"; button class "pb rc-vb warn"; html 65b995df
+  tap 1: button text "Tap againGoing home · 31%"; button class "pb rc-vb warn"; html -2 +2
+    - <button class="pb rc-vb" data-vac="all" data-robot="robot" aria-label="Clean everywhere">
+    + <button class="pb rc-vb warn" data-vac="all" data-robot="robot" aria-label="Clean everywhere">
+    - <span class="rc-vt">Vacuum everywhere</span>
+    + <span class="rc-vt">Tap again</span>

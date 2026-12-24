@@ -468,20 +468,48 @@
 
 ## Buttons
 [0] data-v=valve data-climate=metric "Valve opening"
-  tap 1: button class "on"; html 5f6ff738
+  tap 1: button class "on"; html -59 +65 5d6ec579
+    - <button class="on" aria-pressed="true" data-climate="metric" data-v="temperature">Temperature</button>
+    + <button class="" aria-pressed="false" data-climate="metric" data-v="temperature">Temperature</button>
+    - <button class="" aria-pressed="false" data-climate="metric" data-v="valve">Valve opening</button></div>
+    + <button class="on" aria-pressed="true" data-climate="metric" data-v="valve">Valve opening</button></div>
 [1] data-v=bathroom data-climate=room "BathroomTarget 22.0°23.9°No history available"
-  tap 1: button class "rd sel"; html 9102c1f6
+  tap 1: button class "rd sel"; html -32 +12 19739f03
+    - <polygon class="floor" id="fl-4" data-room="4" points="550,40 810,40 810,260 550,260" style="--reading: rgb(255,164,85);"></polygon>
+    + <polygon class="floor sel" id="fl-4" data-room="4" points="550,40 810,40 810,260 550,260" style="--reading: rgb(255,164,85);"></polygon>
+    - <polygon class="floor sel" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780" style="--reading: rgb(105,222,178);"></polygon>
+    + <polygon class="floor" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780" style="--reading: rgb(105,222,178);"></polygon>
 [2] data-v=bedroom data-climate=room "BedroomTarget 21.0°19.5°18°19°20°21°14:0020:0002:0008:00now"
-  tap 1: html d85e788e
+  tap 1: nothing
 [3] data-v=kitchen data-climate=room "Kitchen23.5°No history available"
-  tap 1: button class "rd sel"; html 9d21ccfb
+  tap 1: button class "rd sel"; html -43 +9 eb77542a
+    - <polygon class="floor" id="fl-0" data-room="0" points="40,260 330,260 330,780 40,780" style="--reading: rgb(255,174,89);"></polygon>
+    + <polygon class="floor sel" id="fl-0" data-room="0" points="40,260 330,260 330,780 40,780" style="--reading: rgb(255,174,89);"></polygon>
+    - <polygon class="floor sel" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780" style="--reading: rgb(105,222,178);"></polygon>
+    + <polygon class="floor" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780" style="--reading: rgb(105,222,178);"></polygon>
 [4] data-v=office data-climate=room "OfficeTarget 19.0°21.4°No history available"
-  tap 1: button class "rd sel"; html d3d441c4
+  tap 1: button class "rd sel"; html -32 +12 7a819fb9
+    - <polygon class="floor" id="fl-5" data-room="5" points="620,390 900,390 900,780 620,780" style="--reading: rgb(221,212,119);"></polygon>
+    - <polygon class="floor sel" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780" style="--reading: rgb(105,222,178);"></polygon>
+    + <polygon class="floor sel" id="fl-5" data-room="5" points="620,390 900,390 900,780 620,780" style="--reading: rgb(221,212,119);"></polygon>
+    + <polygon class="floor" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780" style="--reading: rgb(105,222,178);"></polygon>
 [5] data-v=living data-climate=room "Living roomTarget 22.0°22.4°21°22°23°14:0020:0002:0008:00now"
-  tap 1: button class "rd sel"; html fee52d06
+  tap 1: button class "rd sel"; html -20 +18 0546898d
+    - <polygon class="floor vac" id="fl-1" data-room="1" points="330,390 620,390 620,780 330,780" style="--reading: rgb(255,200,99);"></polygon>
+    + <polygon class="floor vac sel" id="fl-1" data-room="1" points="330,390 620,390 620,780 330,780" style="--reading: rgb(255,200,99);"></polygon>
+    - <polygon class="floor sel" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780" style="--reading: rgb(105,222,178);"></polygon>
+    + <polygon class="floor" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780" style="--reading: rgb(105,222,178);"></polygon>
 [6] data-v=balcony data-climate=room "Balcony5.8°No history available"
-  tap 1: button class "rd sel"; html 8efb058d
+  tap 1: button class "rd sel"; html -43 +9 39f7593a
+    - <polygon class="floor sel" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780" style="--reading: rgb(105,222,178);"></polygon>
+    + <polygon class="floor" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780" style="--reading: rgb(105,222,178);"></polygon>
+    - <polygon class="floor" id="fl-8" data-room="8" points="300,780 1240,780 1240,920 300,920" style="--reading: #4da3ff;"></polygon>
+    + <polygon class="floor sel" id="fl-8" data-room="8" points="300,780 1240,780 1240,920 300,920" style="--reading: #4da3ff;"></polygon>
 [7] data-overlay=climate "Back to the mapLast 24 hours"
-  tap 1: button text "All roomsLast 24 hours"; html 34549d91
+  tap 1: button text "All roomsLast 24 hours"; html -7 +21 c328795a
+    - <div class="stage covered" id="stage">
+    + <div class="stage landing" id="stage">
+    - <div class="overlay open over-climate" id="overlay">
+    + <div class="overlay open over-climate leaving flying" id="overlay">
 [8] data-climate=page "More"
-  tap 1: navigate /dashboard-climate/graphs; html d85e788e
+  tap 1: navigate /dashboard-climate/graphs

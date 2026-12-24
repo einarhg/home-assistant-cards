@@ -355,4 +355,4 @@
 
 ## Buttons
 [0] data-more=weather.demo_forecast_home "6°RainyWind 6 m/s N · 83% humidity"
-  tap 1: more-info weather.demo_forecast_home; html 2e0dda62
+  tap 1: more-info weather.demo_forecast_home

@@ -37,14 +37,26 @@
 
 ## Buttons
 [0] data-act=source data-source=film ""
-  tap 1: html 34fe7d7a
+  tap 1: nothing
 [1] data-act=source data-source=music ""
-  tap 1: button class "rb on"; html 19d7bc37
+  tap 1: button class "rb on"; html -22 +44 ce1df3dc
+    - <div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
+    + <div class="artbg" style="background-image:url(&quot;http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test&quot;)"></div>
+    - <button class="rb on" data-act="source" data-source="film" aria-label="Plex" aria-pressed="true">
+    + <button class="rb" data-act="source" data-source="film" aria-label="Plex" aria-pressed="false">
 [2] data-film=back ""
-  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":860}; html c96f0301
+  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":860}; html -3 +3 90620c28
+    - <i style="width: 27.88%;"></i></div>
+    + <i style="width: 27.56%;"></i></div>
+    - <span class="pl-pos">14:30</span>
+    - <span class="pl-dur">-37:30</span></div></div>
 [3] data-film=playback ""
-  tap 1: call media_player.media_pause {"entity_id":"media_player.demo_plex"}; html c96f0301
+  tap 1: call media_player.media_pause {"entity_id":"media_player.demo_plex"}
 [4] data-film=ahead ""
-  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":890}; html 50da72ff
+  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":890}; html -3 +3 2b8b2e41
+    - <i style="width: 27.56%;"></i></div>
+    + <i style="width: 28.53%;"></i></div>
+    - <span class="pl-pos">14:20</span>
+    - <span class="pl-dur">-37:40</span></div></div>
 [5] data-film=stop ""
-  tap 1: call media_player.media_stop {"entity_id":"media_player.demo_plex"}; html 50da72ff
+  tap 1: call media_player.media_stop {"entity_id":"media_player.demo_plex"}

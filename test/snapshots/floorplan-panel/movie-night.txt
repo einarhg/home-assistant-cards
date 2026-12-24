@@ -371,4 +371,8 @@
 
 ## Buttons
 [0] data-media=close ""
-  tap 1: html cd54905a
+  tap 1: html -6 +2 91c0d224
+    - <div class="side" id="rail" data-opened="film">
+    + <div class="side" id="rail" data-opened="">
+    - <ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div>
+    - <div id="media-film">

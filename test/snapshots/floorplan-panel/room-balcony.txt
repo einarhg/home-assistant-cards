@@ -380,4 +380,4 @@
 
 ## Buttons
 [0] data-e=switch.demo_hot_tub data-act=more "On"
-  tap 1: more-info switch.demo_hot_tub; html 745109a4
+  tap 1: more-info switch.demo_hot_tub

@@ -87,20 +87,32 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.dishwasher_status "Washing up · 48 min left"
-  tap 1: more-info sensor.dishwasher_status; html 3eea2de2
+  tap 1: more-info sensor.dishwasher_status
 [1] data-act=more data-ent=sensor.dryer_plug_power "Dryer on"
-  tap 1: more-info sensor.dryer_plug_power; html 3eea2de2
+  tap 1: more-info sensor.dryer_plug_power
 [2] drag data-e=climate.upstairs ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.upstairs","temperature":77}; html 89d72612
+  tap 1: call climate.set_temperature {"entity_id":"climate.upstairs","temperature":77}; html -2 +2
+    - <circle class="mk" cx="112.1" cy="4.8" r="8" fill="#fff" stroke="rgb(77,223,193)" stroke-width="4"></circle>
+    + <circle class="mk" cx="187.0" cy="59.4" r="8" fill="#fff" stroke="rgb(77,223,193)" stroke-width="4"></circle>
+    - <text class="tg" x="100" y="136" text-anchor="middle" font-size="15" fill="#fff" opacity=".75">target 69.0°</text>
+    + <text class="tg" x="100" y="136" text-anchor="middle" font-size="15" fill="#fff" opacity=".75">target 77.0°</text>
 [3] data-act=more data-ent=climate.upstairs ""
-  tap 1: more-info climate.upstairs; html 3eea2de2
+  tap 1: more-info climate.upstairs
 [4] data-act=cleanup data-id=robot-up "Stop & go homeCleaning"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.upstairs"}; button text "Stop & go homeHeading home…"; html 38739bee
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.upstairs"}; button text "Stop & go homeHeading home…"; html -1 +1
+    - <small>Cleaning</small></button>
+    + <small>Heading home…</small></button>
 [5] data-act=action data-id=script.garage_door "Garage door"
-  tap 1: button text "Tap again"; html 7bac08d4
+  tap 1: button text "Tap again"; html -1 +1
+    - <span>Garage door</span></button>
+    + <span>Tap again</span></button>
 [6] data-act=action data-id=scene.away "Everybody out"
-  tap 1: call scene.turn_on {"entity_id":"scene.away"}; toast "Everybody out"; html 91ae6b1e
+  tap 1: call scene.turn_on {"entity_id":"scene.away"}; toast "Everybody out"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Everybody out</div>
 [7] data-act=action data-id=lights-off "All off"
-  tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf","light.living_room_ceiling","switch.tree_plug","light.kids_room"]}; toast "All lights off"; html 18952822
+  tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf","light.living_room_ceiling","switch.tree_plug","light.kids_room"]}; toast "All lights off"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">All lights off</div>
 [8] data-act=nav data-path=music "Morning SongThe Examples"
-  tap 1: navigate /harness.html/music; html 3eea2de2
+  tap 1: navigate /harness.html/music

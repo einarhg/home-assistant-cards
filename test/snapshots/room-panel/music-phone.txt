@@ -53,4 +53,4 @@
 
 ## Buttons
 [0] data-pl=info "Paused · LoungePlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html aae6b3a0
+  tap 1: more-info media_player.demo_lounge_audio

@@ -367,6 +367,14 @@
 
 ## Buttons
 [0] data-media=film ""
-  tap 1: html 54673089
+  tap 1: html -2 +6 b9eca385
+    - <div class="side" id="rail">
+    + <div class="side" id="rail" data-opened="film">
+    - <ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div></div></div></div>
+    + <ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div>
 [1] data-media=film "Movie night"
-  tap 1: html 54673089
+  tap 1: html -2 +6 b9eca385
+    - <div class="side" id="rail">
+    + <div class="side" id="rail" data-opened="film">
+    - <ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div></div></div></div>
+    + <ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div>

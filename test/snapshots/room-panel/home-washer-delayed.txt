@@ -89,4 +89,4 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Wash scheduled"
-  tap 1: more-info sensor.demo_washing_machine_operation_state; html b8edcd74
+  tap 1: more-info sensor.demo_washing_machine_operation_state

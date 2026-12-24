@@ -351,6 +351,10 @@
 
 ## Buttons
 [0] data-floor=main "Main"
-  tap 1: html 5801c407
+  tap 1: nothing
 [1] data-floor=loft "Loft"
-  tap 1: status "undefined"; button class "on"; html 07626523
+  tap 1: status "undefined"; button class "on"; html -207 +28 2163de69
+    - <div class="plan" id="plan" style="width: 545.9px; height: 721px;">
+    - <svg class="map" viewBox="0 0 1060 1400" preserveAspectRatio="xMidYMid meet">
+    + <div class="plan" id="plan" style="width: 938px; height: 703.5px;">
+    + <svg class="map" viewBox="0 0 1280 960" preserveAspectRatio="xMidYMid meet">

@@ -430,4 +430,8 @@
 
 ## Buttons
 [0] data-cl=resume "Resume"
-  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; html 17622917
+  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; html -2 +2
+    - <span class="rc-vs">Paused · 64%</span></span>
+    + <span class="rc-vs">Resuming… · 64%</span></span>
+    - <div class="cl-st" style="color:#fbbf24">Paused</div>
+    + <div class="cl-st" style="color:#fbbf24">Resuming…</div>

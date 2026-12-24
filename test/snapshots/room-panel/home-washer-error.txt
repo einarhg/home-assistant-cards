@@ -89,4 +89,4 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Washer error"
-  tap 1: more-info sensor.demo_washing_machine_operation_state; html 6fbcfc12
+  tap 1: more-info sensor.demo_washing_machine_operation_state

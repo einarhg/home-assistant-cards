@@ -147,130 +147,234 @@
 
 ## Buttons
 [0] data-rooms=alloff "All off"
-  tap 1: call light.turn_off {"entity_id":["light.demo_living_room","light.demo_kitchen","light.demo_bedroom","light.demo_bedroom_ceiling","light.demo_office","light.demo_bathroom","light.demo_entry","light.demo_outdoor_stringlight"]}; toast "All lights off"; html bc47ac2d
+  tap 1: call light.turn_off {"entity_id":["light.demo_living_room","light.demo_kitchen","light.demo_bedroom","light.demo_bedroom_ceiling","light.demo_office","light.demo_bathroom","light.demo_entry","light.demo_outdoor_stringlight"]}; toast "All lights off"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">All lights off</div>
 [1] data-i=0 data-rooms=switch ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_kitchen"]}; toast "Kitchen lights off"; html 29bb7c90
+  tap 1: call light.turn_off {"entity_id":["light.demo_kitchen"]}; toast "Kitchen lights off"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Kitchen lights off</div>
 [2] data-n=0 data-i=0 data-rooms=lamp ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4"]}; html d3d8de77
+  tap 1: call light.turn_off {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4"]}
 [3] data-n=1 data-i=0 data-rooms=lamp ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2"]}; html d3d8de77
+  tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2"]}
 [4] data-i=1 data-rooms=switch ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp"]}; toast "Living room lights off"; html 610b58ac
+  tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp"]}; toast "Living room lights off"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Living room lights off</div>
 [5] data-n=0 data-i=1 data-rooms=lamp ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"]}; html d3d8de77
+  tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"]}
 [6] data-n=1 data-i=1 data-rooms=lamp ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"]}; html d3d8de77
+  tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"]}
 [7] data-n=2 data-i=1 data-rooms=lamp ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3"]}; html d3d8de77
+  tap 1: call light.turn_off {"entity_id":["light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3"]}
 [8] data-n=3 data-i=1 data-rooms=lamp ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_lamp_3"]}; html d3d8de77
+  tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_lamp_3"]}
 [9] data-n=4 data-i=1 data-rooms=lamp ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_tv_backlight"]}; html d3d8de77
+  tap 1: call light.turn_off {"entity_id":["light.demo_tv_backlight"]}
 [10] data-n=5 data-i=1 data-rooms=lamp ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_lava_lamp"]}; html d3d8de77
+  tap 1: call light.turn_off {"entity_id":["light.demo_lava_lamp"]}
 [11] data-i=2 data-rooms=switch ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_hallway"]}; toast "Hallway lights off"; html ff302266
+  tap 1: call light.turn_off {"entity_id":["light.demo_hallway"]}; toast "Hallway lights off"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Hallway lights off</div>
 [12] data-n=0 data-i=2 data-rooms=lamp ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_hallway"]}; html d3d8de77
+  tap 1: call light.turn_off {"entity_id":["light.demo_hallway"]}
 [13] data-i=3 data-rooms=switch ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_entry"]}; toast "Entry lights on"; html 91d4c872
+  tap 1: call light.turn_on {"entity_id":["light.demo_entry"]}; toast "Entry lights on"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Entry lights on</div>
 [14] data-n=0 data-i=3 data-rooms=lamp ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_entry"]}; html d3d8de77
+  tap 1: call light.turn_on {"entity_id":["light.demo_entry"]}
 [15] data-i=4 data-rooms=switch ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_bathroom_ceiling","light.demo_hue_smart_plug_1"]}; toast "Bathroom lights on"; html b9a238b4
+  tap 1: call light.turn_on {"entity_id":["light.demo_bathroom_ceiling","light.demo_hue_smart_plug_1"]}; toast "Bathroom lights on"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Bathroom lights on</div>
 [16] data-n=0 data-i=4 data-rooms=lamp ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_bathroom_ceiling"]}; html d3d8de77
+  tap 1: call light.turn_on {"entity_id":["light.demo_bathroom_ceiling"]}
 [17] data-n=1 data-i=4 data-rooms=lamp ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_smart_plug_1"]}; html d3d8de77
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_smart_plug_1"]}
 [18] data-i=5 data-rooms=switch ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3_2","light.demo_hue_play_1","light.demo_hue_color_lamp_4"]}; toast "Office lights on"; html 5bbbf1fa
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3_2","light.demo_hue_play_1","light.demo_hue_color_lamp_4"]}; toast "Office lights on"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Office lights on</div>
 [19] data-n=0 data-i=5 data-rooms=lamp ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3_2"]}; html d3d8de77
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3_2"]}
 [20] data-n=1 data-i=5 data-rooms=lamp ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_play_1"]}; html d3d8de77
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_play_1"]}
 [21] data-n=2 data-i=5 data-rooms=lamp ""
-  tap 1: toast "Desk strip is offline"; html ec60776a
+  tap 1: toast "Desk strip is offline"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Desk strip is offline</div>
 [22] data-n=3 data-i=5 data-rooms=lamp ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_4"]}; html d3d8de77
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_4"]}
 [23] data-i=6 data-rooms=switch ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_bedroom_ceiling","light.demo_dimmable_light_1","light.demo_hue_color_spot_1","light.demo_hue_color_spot_2"]}; toast "Bedroom lights on"; html 845b9556
+  tap 1: call light.turn_on {"entity_id":["light.demo_bedroom_ceiling","light.demo_dimmable_light_1","light.demo_hue_color_spot_1","light.demo_hue_color_spot_2"]}; toast "Bedroom lights on"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Bedroom lights on</div>
 [24] data-n=0 data-i=6 data-rooms=lamp ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_bedroom_ceiling"]}; html d3d8de77
+  tap 1: call light.turn_on {"entity_id":["light.demo_bedroom_ceiling"]}
 [25] data-n=1 data-i=6 data-rooms=lamp ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_dimmable_light_1"]}; html d3d8de77
+  tap 1: call light.turn_on {"entity_id":["light.demo_dimmable_light_1"]}
 [26] data-n=2 data-i=6 data-rooms=lamp ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_spot_1"]}; html d3d8de77
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_spot_1"]}
 [27] data-n=3 data-i=6 data-rooms=lamp ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_spot_2"]}; html d3d8de77
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_spot_2"]}
 [28] data-i=7 data-rooms=switch ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_outdoor_stringlight"]}; toast "Balcony lights off"; html ad81bd24
+  tap 1: call light.turn_off {"entity_id":["light.demo_outdoor_stringlight"]}; toast "Balcony lights off"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Balcony lights off</div>
 [29] data-n=0 data-i=7 data-rooms=lamp ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_outdoor_stringlight"]}; html d3d8de77
+  tap 1: call light.turn_off {"entity_id":["light.demo_outdoor_stringlight"]}
 [30] data-a=back ""
-  tap 1: html d3d8de77
+  tap 1: nothing
 [31] data-n=all data-light=switch ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp"]}; toast "Living room lights off"; html 610b58ac
+  tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp"]}; toast "Living room lights off"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Living room lights off</div>
 [32] data-n=all data-light=adjust ""
-  tap 1: html 2ebd1459
+  tap 1: html -0 +43 3a303c1a
+    + <dialog class="adjust" open="">
+    + <div class="ad-top" style="--g:rgb(255,189,86)">
+    + <button class="pw on" data-light="power" aria-label="Toggle Living room">
+    + <ha-icon icon="mdi:power"></ha-icon></button>
 [33] data-n=0 data-light=switch ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"]}; html d3d8de77
+  tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"]}
 [34] data-n=0 data-light=adjust ""
-  tap 1: html 5f76cdad
+  tap 1: html -0 +43 25467162
+    + <dialog class="adjust" open="">
+    + <div class="ad-top" style="--g:rgb(255,189,86)">
+    + <button class="pw on" data-light="power" aria-label="Toggle Ceiling">
+    + <ha-icon icon="mdi:power"></ha-icon></button>
 [35] data-n=1 data-light=switch ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"]}; html d3d8de77
+  tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"]}
 [36] data-n=1 data-light=adjust ""
-  tap 1: html 0f6c7890
+  tap 1: html -0 +43 d2c165d3
+    + <dialog class="adjust" open="">
+    + <div class="ad-top" style="--g:rgb(255,179,68)">
+    + <button class="pw on" data-light="power" aria-label="Toggle Tri">
+    + <ha-icon icon="mdi:power"></ha-icon></button>
 [37] data-n=2 data-light=switch ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3"]}; html d3d8de77
+  tap 1: call light.turn_off {"entity_id":["light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3"]}
 [38] data-n=2 data-light=adjust ""
-  tap 1: html 33d6a687
+  tap 1: html -0 +36 66ad608d
+    + <dialog class="adjust" open="">
+    + <div class="ad-top" style="--g:rgb(255,147,40)">
+    + <button class="pw on" data-light="power" aria-label="Toggle Globe">
+    + <ha-icon icon="mdi:power"></ha-icon></button>
 [39] data-n=3 data-light=switch ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_lamp_3"]}; html d3d8de77
+  tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_lamp_3"]}
 [40] data-n=3 data-light=adjust ""
-  tap 1: html 48dd2b95
+  tap 1: html -0 +55 2031ab34
+    + <dialog class="adjust" open="">
+    + <div class="ad-top" style="--g:rgb(255,138,18)">
+    + <button class="pw on" data-light="power" aria-label="Toggle Floor lamp">
+    + <ha-icon icon="mdi:power"></ha-icon></button>
 [41] data-n=4 data-light=switch ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_tv_backlight"]}; html d3d8de77
+  tap 1: call light.turn_off {"entity_id":["light.demo_tv_backlight"]}
 [42] data-n=4 data-light=adjust ""
-  tap 1: html 3d0ab2c3
+  tap 1: html -0 +61 50e82b68
+    + <dialog class="adjust" open="">
+    + <div class="ad-top" style="--g:rgb(255,138,17)">
+    + <button class="pw on" data-light="power" aria-label="Toggle TV backlight">
+    + <ha-icon icon="mdi:power"></ha-icon></button>
 [43] data-n=5 data-light=switch ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_lava_lamp"]}; html d3d8de77
+  tap 1: call light.turn_off {"entity_id":["light.demo_lava_lamp"]}
 [44] data-n=5 data-light=adjust ""
-  tap 1: html 4a951743
+  tap 1: html -0 +43 6a371df0
+    + <dialog class="adjust" open="">
+    + <div class="ad-top" style="--g:rgb(255,179,68)">
+    + <button class="pw on" data-light="power" aria-label="Toggle Lava lamp">
+    + <ha-icon icon="mdi:power"></ha-icon></button>
 [45] data-e=scene.demo_living_room_chill_2 data-light=scene "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_chill_2"}; toast "Chill"; html dbf7dde6
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_chill_2"}; toast "Chill"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Chill</div>
 [46] data-e=scene.demo_living_room_energize data-light=scene "Energize"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_energize"}; toast "Energize"; html 0ace31c1
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_energize"}; toast "Energize"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Energize</div>
 [47] data-e=scene.demo_living_room_concentrate data-light=scene "Concentrate"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_concentrate"}; toast "Concentrate"; html a9202d18
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_concentrate"}; toast "Concentrate"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Concentrate</div>
 [48] data-e=scene.demo_living_room_read data-light=scene "Read"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_read"}; toast "Read"; html b4eb90e4
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_read"}; toast "Read"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Read</div>
 [49] data-e=scene.demo_living_room_natural_light data-light=scene "Natural light"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_natural_light"}; toast "Natural light"; html 86447d61
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_natural_light"}; toast "Natural light"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Natural light</div>
 [50] data-e=scene.demo_living_room_relax data-light=scene "Relax"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_relax"}; toast "Relax"; html 144ec306
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_relax"}; toast "Relax"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Relax</div>
 [51] data-e=scene.demo_living_room_rest data-light=scene "Rest"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_rest"}; toast "Rest"; html fa939bb6
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_rest"}; toast "Rest"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Rest</div>
 [52] data-e=scene.demo_living_room_nightlight data-light=scene "Nightlight"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_nightlight"}; toast "Nightlight"; html 112c1aae
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_nightlight"}; toast "Nightlight"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Nightlight</div>
 [53] data-rooms=dim "Dim to 30%"
-  tap 1: call light.turn_on {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4","light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2","light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp","light.demo_extended_color_light_4_2","light.demo_extended_color_light_3_2","light.demo_extended_color_light_2_2","light.demo_outdoor_stringlight"],"brightness_pct":30,"transition":2}; toast "Dimmed to 30%"; html 87901e3b
+  tap 1: call light.turn_on {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4","light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2","light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp","light.demo_extended_color_light_4_2","light.demo_extended_color_light_3_2","light.demo_extended_color_light_2_2","light.demo_outdoor_stringlight"],"brightness_pct":30,"transition":2}; toast "Dimmed to 30%"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Dimmed to 30%</div>
 [54] data-rooms=warm "Warm white"
-  tap 1: call light.turn_on {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4","light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2","light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp","light.demo_extended_color_light_4_2","light.demo_extended_color_light_3_2","light.demo_extended_color_light_2_2"],"color_temp_kelvin":2700,"transition":2}; toast "Warm white"; html 7d6afbf0
+  tap 1: call light.turn_on {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4","light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2","light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp","light.demo_extended_color_light_4_2","light.demo_extended_color_light_3_2","light.demo_extended_color_light_2_2"],"color_temp_kelvin":2700,"transition":2}; toast "Warm white"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Warm white</div>
 [55] data-rooms=bright "Bright & cool"
-  tap 1: call light.turn_on {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4","light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2","light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp","light.demo_extended_color_light_4_2","light.demo_extended_color_light_3_2","light.demo_extended_color_light_2_2","light.demo_outdoor_stringlight"],"brightness_pct":100,"transition":1}; call light.turn_on {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4","light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2","light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp","light.demo_extended_color_light_4_2","light.demo_extended_color_light_3_2","light.demo_extended_color_light_2_2"],"color_temp_kelvin":4000}; toast "Bright"; html 8f2352bc
+  tap 1: call light.turn_on {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4","light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2","light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp","light.demo_extended_color_light_4_2","light.demo_extended_color_light_3_2","light.demo_extended_color_light_2_2","light.demo_outdoor_stringlight"],"brightness_pct":100,"transition":1}; call light.turn_on {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4","light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2","light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp","light.demo_extended_color_light_4_2","light.demo_extended_color_light_3_2","light.demo_extended_color_light_2_2"],"color_temp_kelvin":4000}; toast "Bright"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Bright</div>
 [56] slide data-n=all data-light=bar "All lights54%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp"],"brightness_pct":67}; button text "All lights67%"; html 38a64fbc
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp"],"brightness_pct":67}; button text "All lights67%"; html -2 +2 998b3d02
+    - <div class="lvb on all" style="--lc:255,189,86;--lp:54%" role="slider" aria-label="Living room brightness" aria-valuenow="54" data-light="bar" data-n="all">
+    + <div class="lvb on all" style="--lc: 255,189,86; --lp: 67%;" role="slider" aria-label="Living room brightness" aria-valuenow="67" data-light="bar" data-n="all…
+    - <span class="lvb-v">54%</span>
+    + <span class="lvb-v">67%</span>
 [57] slide data-n=0 data-light=bar "Ceiling54%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"],"brightness_pct":67}; button text "Ceiling67%"; html cfd719b4
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"],"brightness_pct":67}; button text "Ceiling67%"; html -2 +2
+    - <div class="lvb on" style="--lc:255,189,86;--lp:54%" role="slider" aria-label="Ceiling brightness" aria-valuenow="54" data-light="bar" data-n="0">
+    + <div class="lvb on" style="--lc: 255,189,86; --lp: 67%;" role="slider" aria-label="Ceiling brightness" aria-valuenow="67" data-light="bar" data-n="0">
+    - <span class="lvb-v">54%</span>
+    + <span class="lvb-v">67%</span>
 [58] slide data-n=1 data-light=bar "Tri54%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"],"brightness_pct":67}; button text "Tri67%"; html 6245acfa
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"],"brightness_pct":67}; button text "Tri67%"; html -2 +2
+    - <div class="lvb on" style="--lc:255,179,68;--lp:54%" role="slider" aria-label="Tri brightness" aria-valuenow="54" data-light="bar" data-n="1">
+    + <div class="lvb on" style="--lc: 255,179,68; --lp: 67%;" role="slider" aria-label="Tri brightness" aria-valuenow="67" data-light="bar" data-n="1">
+    - <span class="lvb-v">54%</span>
+    + <span class="lvb-v">67%</span>
 [59] slide data-n=2 data-light=bar "Globe33%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3"],"brightness_pct":67}; button text "Globe67%"; html 1b0d7da5
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3"],"brightness_pct":67}; button text "Globe67%"; html -2 +2
+    - <div class="lvb on" style="--lc:255,147,40;--lp:33%" role="slider" aria-label="Globe brightness" aria-valuenow="33" data-light="bar" data-n="2">
+    + <div class="lvb on" style="--lc: 255,147,40; --lp: 67%;" role="slider" aria-label="Globe brightness" aria-valuenow="67" data-light="bar" data-n="2">
+    - <span class="lvb-v">33%</span>
+    + <span class="lvb-v">67%</span>
 [60] slide data-n=3 data-light=bar "Floor lamp27%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"brightness_pct":67}; button text "Floor lamp67%"; html 7c19132c
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"brightness_pct":67}; button text "Floor lamp67%"; html -2 +2
+    - <div class="lvb on" style="--lc:255,138,18;--lp:27%" role="slider" aria-label="Floor lamp brightness" aria-valuenow="27" data-light="bar" data-n="3">
+    + <div class="lvb on" style="--lc: 255,138,18; --lp: 67%;" role="slider" aria-label="Floor lamp brightness" aria-valuenow="67" data-light="bar" data-n="3">
+    - <span class="lvb-v">27%</span>
+    + <span class="lvb-v">67%</span>
 [61] slide data-n=4 data-light=bar "TV backlight100%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_tv_backlight"],"brightness_pct":67}; button text "TV backlight67%"; html b28034fe
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_tv_backlight"],"brightness_pct":67}; button text "TV backlight67%"; html -2 +2
+    - <div class="lvb on" style="--lc:255,138,17;--lp:100%" role="slider" aria-label="TV backlight brightness" aria-valuenow="100" data-light="bar" data-n="4">
+    + <div class="lvb on" style="--lc: 255,138,17; --lp: 67%;" role="slider" aria-label="TV backlight brightness" aria-valuenow="67" data-light="bar" data-n="4">
+    - <span class="lvb-v">100%</span>
+    + <span class="lvb-v">67%</span>
 [62] slide data-n=5 data-light=bar "Lava lamp54%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_lava_lamp"],"brightness_pct":67}; button text "Lava lamp67%"; html fe20da94
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_lava_lamp"],"brightness_pct":67}; button text "Lava lamp67%"; html -2 +2
+    - <div class="lvb on" style="--lc:255,179,68;--lp:54%" role="slider" aria-label="Lava lamp brightness" aria-valuenow="54" data-light="bar" data-n="5">
+    + <div class="lvb on" style="--lc: 255,179,68; --lp: 67%;" role="slider" aria-label="Lava lamp brightness" aria-valuenow="67" data-light="bar" data-n="5">
+    - <span class="lvb-v">54%</span>
+    + <span class="lvb-v">67%</span>
 [63] slide data-i=0 data-rooms=bar "Kitchen100%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_kitchen"],"brightness_pct":67}; button text "Kitchen67%"; html a74572fe
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_kitchen"],"brightness_pct":67}; button text "Kitchen67%"; html -2 +2
+    - <div class="lvb on" style="--lc:255,236,186;--lp:100%" role="slider" aria-label="Kitchen brightness" aria-valuenow="100" data-rooms="bar" data-i="0">
+    + <div class="lvb on" style="--lc: 255,236,186; --lp: 67%;" role="slider" aria-label="Kitchen brightness" aria-valuenow="67" data-rooms="bar" data-i="0">
+    - <span class="lvb-v">100%</span>
+    + <span class="lvb-v">67%</span>

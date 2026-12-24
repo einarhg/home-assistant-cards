@@ -187,44 +187,62 @@
 
 ## Buttons
 [0] data-light=power ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_lamp_3"]}; html 48dd2b95
+  tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_lamp_3"]}
 [1] data-light=details "Floor lamp27%"
-  tap 1: more-info light.demo_hue_color_lamp_3; html d3d8de77
+  tap 1: more-info light.demo_hue_color_lamp_3; html -55 +0 0a932532
+    - <dialog class="adjust" open="">
+    - <div class="ad-top" style="--g:rgb(255,138,18)">
+    - <button class="pw on" data-light="power" aria-label="Toggle Floor lamp">
+    - <ha-icon icon="mdi:power"></ha-icon></button>
 [2] data-light=close ""
-  tap 1: html d3d8de77
+  tap 1: html -55 +0 0a932532
+    - <dialog class="adjust" open="">
+    - <div class="ad-top" style="--g:rgb(255,138,18)">
+    - <button class="pw on" data-light="power" aria-label="Toggle Floor lamp">
+    - <ha-icon icon="mdi:power"></ha-icon></button>
 [3] data-k=2200 data-light=white "Candle"
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"color_temp_kelvin":2200}; html 48dd2b95
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"color_temp_kelvin":2200}
 [4] data-k=2700 data-light=white "Warm"
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"color_temp_kelvin":2700}; html 48dd2b95
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"color_temp_kelvin":2700}
 [5] data-k=4000 data-light=white "Neutral"
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"color_temp_kelvin":4000}; html 48dd2b95
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"color_temp_kelvin":4000}
 [6] data-k=6500 data-light=white "Daylight"
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"color_temp_kelvin":6500}; html 48dd2b95
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"color_temp_kelvin":6500}
 [7] data-h=30 data-light=colour data-s=92 ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"hs_color":[30,92]}; html 48dd2b95
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"hs_color":[30,92]}
 [8] data-h=8 data-light=colour data-s=90 ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"hs_color":[8,90]}; html 48dd2b95
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"hs_color":[8,90]}
 [9] data-h=340 data-light=colour data-s=80 ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"hs_color":[340,80]}; html 48dd2b95
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"hs_color":[340,80]}
 [10] data-h=300 data-light=colour data-s=65 ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"hs_color":[300,65]}; html 48dd2b95
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"hs_color":[300,65]}
 [11] data-h=265 data-light=colour data-s=75 ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"hs_color":[265,75]}; html 48dd2b95
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"hs_color":[265,75]}
 [12] data-h=230 data-light=colour data-s=85 ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"hs_color":[230,85]}; html 48dd2b95
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"hs_color":[230,85]}
 [13] data-h=195 data-light=colour data-s=85 ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"hs_color":[195,85]}; html 48dd2b95
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"hs_color":[195,85]}
 [14] data-h=160 data-light=colour data-s=70 ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"hs_color":[160,70]}; html 48dd2b95
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"hs_color":[160,70]}
 [15] data-h=120 data-light=colour data-s=70 ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"hs_color":[120,70]}; html 48dd2b95
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"hs_color":[120,70]}
 [16] data-h=55 data-light=colour data-s=90 ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"hs_color":[55,90]}; html 48dd2b95
+  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"hs_color":[55,90]}
 [17] data-effect= "NoneCandleFirePrismSparkleOpalGlisten"
-  tap 1: picked glisten; call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"effect":"glisten"}; html 48dd2b95
+  tap 1: picked glisten; call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"effect":"glisten"}
 [18] slide data-lv=brightness "Brightness27%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"brightness_pct":67}; button text "Brightness67%"; html e94f728e
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"brightness_pct":67}; button text "Brightness67%"; html -2 +2
+    - <div class="lvb on" style="--lc:255,138,18;--lp:27%" role="slider" aria-label="Brightness" aria-valuenow="27" data-lv="brightness">
+    + <div class="lvb on" style="--lc: 255,138,18; --lp: 67%;" role="slider" aria-label="Brightness" aria-valuenow="67" data-lv="brightness">
+    - <span class="lvb-v">27%</span></div>
+    + <span class="lvb-v">67%</span></div>
 [19] slide data-hi=6535 data-lo=2000 data-lv=ctk data-step=50 "Warmth2000K – 6535K2028K"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"color_temp_kelvin":5050}; button text "Warmth2000K – 6535K5050K"; html 0f4003c6
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"color_temp_kelvin":5050}; button text "Warmth2000K – 6535K5050K"; html -2 +2 a127d4d8
+    - <div class="lvb grad" style="--lc:255,200,140;--lp:1%;--scale:linear-gradient(90deg,#ffa657,#ffe3c2 45%,#d6e6ff)" role="slider" aria-label="Colour temperature…
+    + <div class="lvb grad" style="--lc: 255,200,140; --lp: 67%; --scale: linear-gradient(90deg,#ffa657,#ffe3c2 45%,#d6e6ff);" role="slider" aria-label="Colour temp…
+    - <span class="lvb-v">2028K</span></div>
+    + <span class="lvb-v">5050K</span></div>
 [20] slide data-hi=360 data-lo=0 data-lv=colour "Colour"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"hs_color":[241,100]}; html 82b8208e
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"hs_color":[241,100]}; html -1 +1 1e6101b4
+    - <div class="lvb grad" style="--lc:255,200,140;--lp:8%;--scale:linear-gradient(90deg,hsl(0,90%,55%),hsl(60,90%,55%),hsl(120,90%,55%),hsl(180,90%,55%),hsl(240,9…
+    + <div class="lvb grad" style="--lc: 255,200,140; --lp: 67%; --scale: linear-gradient(90deg,hsl(0,90%,55%),hsl(60,90%,55%),hsl(120,90%,55%),hsl(180,90%,55%),hsl…

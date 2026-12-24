@@ -430,16 +430,28 @@
 
 ## Buttons
 [0] data-v=temperature data-climate=metric "Temperature"
-  tap 1: html 01b94b0c
+  tap 1: nothing
 [1] data-v=humidity data-climate=metric "Humidity"
-  tap 1: button class "on"; html cabc76da
+  tap 1: button class "on"; html -35 +15 3b2a7905
+    - <polygon class="floor" id="fl-0" data-room="0" points="40,260 330,260 330,780 40,780" style="--reading: rgb(255,174,89);"></polygon>
+    - <polygon class="floor vac" id="fl-1" data-room="1" points="330,390 620,390 620,780 330,780" style="--reading: rgb(255,200,99);"></polygon>
+    + <polygon class="floor" id="fl-0" data-room="0" points="40,260 330,260 330,780 40,780" style="--reading: hsl(180.72, 90%, 72%);"></polygon>
+    + <polygon class="floor vac" id="fl-1" data-room="1" points="330,390 620,390 620,780 330,780" style="--reading: hsl(192.5, 90%, 72%);"></polygon>
 [2] data-climate=details "Bedroom"
-  tap 1: more-info climate.demo_bedroom_thermostat; html 01b94b0c
+  tap 1: more-info climate.demo_bedroom_thermostat
 [3] data-climate=lower ""
-  tap 1: html ac7ae97c
+  tap 1: html -2 +2
+    - <b>21.0°</b>
+    + <b>20.5°</b>
+    - <path class="aim" d="M0 0.0h100"></path>
+    + <path class="aim" d="M0 16.7h100"></path>
 [4] data-climate=raise ""
-  tap 1: html 6db9ebf2
+  tap 1: html -8 +10 12b550bb
+    - <b>21.0°</b>
+    + <b>21.5°</b>
+    - <span style="bottom:33.3%">19°</span>
+    - <span style="bottom:66.7%">20°</span>
 [5] data-v=heat data-climate=mode "Heat"
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_bedroom_thermostat","hvac_mode":"heat"}; html 01b94b0c
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_bedroom_thermostat","hvac_mode":"heat"}
 [6] data-v=off data-climate=mode "Off"
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_bedroom_thermostat","hvac_mode":"off"}; html 01b94b0c
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_bedroom_thermostat","hvac_mode":"off"}

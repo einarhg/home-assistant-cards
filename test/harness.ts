@@ -1,5 +1,6 @@
 import type { HassState, ServiceData } from '../src/core/ha.ts';
 import { SETTINGS_KEY, SETTINGS_PAGE } from '../src/home/store.ts';
+import { changes, elementsOf } from './changes.ts';
 
 export type States = Record<string, HassState | undefined>;
 export type Config = Record<string, unknown>;
@@ -217,15 +218,6 @@ async function mount(tag: string, config: Config, states: States, extra?: Extra,
 }
 window.mount = mount;
 
-// A short fingerprint of the card's HTML, so any change a tap makes shows up. Like the recorded HTML (run.mts) it leaves out
-// the CSS and the spaces between elements.
-const fingerprint = (root: ShadowRoot) => {
-  const s = root.innerHTML.replace(/<style>[\s\S]*?<\/style>/, '').replace(/\s+/g, ' ').replace(/> </g, '><');
-  let h = 0x811c9dc5;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0;
-  return h.toString(16).padStart(8, '0');
-};
-
 // A control's label: its data attributes (a, e, v, n first), or its tag and class when it has none.
 const describe = (el: Element) => {
   const dataset = el instanceof HTMLElement || el instanceof SVGElement ? el.dataset : {};
@@ -305,7 +297,7 @@ const use = async (el: Element, how: Use = 'click') => {
 
 // Mounts the card, uses the index-th control (`selector`, by default anything with data-a) twice,
 // and says what happened each time. `opt` may add: how ('hold' or 'slide', see use), wait (ms to
-// wait after each use, for delayed calls), dom (add the HTML fingerprint after each use).
+// wait after each use, for delayed calls), dom (add which elements each use changed).
 // The labels of the mounted card's controls (to tap each distinct control once).
 function mountedRoot(): ShadowRoot {
   const root = document.body.firstElementChild?.shadowRoot;
@@ -328,7 +320,7 @@ async function clickTest(
     const el = root.querySelectorAll(selector)[index];
     if (!el) { taps.push('button gone'); break; }
     const before = { text: (el.textContent ?? '').replace(/\s+/g, ' ').trim(), cls: el.getAttribute('class'), status: root.querySelector('.st')?.textContent };
-    const shown = fingerprint(root);
+    const shown = elementsOf(root.innerHTML);
     window.calls = [];
     window.events = [];
     window.confirmAnswer = n === 1;
@@ -351,9 +343,9 @@ async function clickTest(
     if (root.querySelector('.zoom')) out.push('map enlarged');
     const lib = document.querySelectorAll('home-music-library');
     if (lib[0]) out.push(`music library open (${lib.length}) for ${'entity' in lib[0] ? lib[0].entity : undefined}`);
-    const shows = fingerprint(root);
-    if (opt.dom) out.push(`html ${shows}`);
-    else if (!out.length && shows !== shown) out.push('only the screen changed');
+    const changed = changes(shown, elementsOf(root.innerHTML));
+    if (changed && opt.dom) out.push(changed);
+    else if (changed && !out.length) out.push('only the screen changed');
     taps.push(out.join('; ') || 'nothing');
   }
   return { label, taps };

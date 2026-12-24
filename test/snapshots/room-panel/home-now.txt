@@ -89,28 +89,54 @@
 
 ## Buttons
 [0] data-act=nav data-path=music "Music"
-  tap 1: navigate /harness.html/music; html 83b2c92c
+  tap 1: navigate /harness.html/music
 [1] drag data-e=climate.demo_living_room_thermostat ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":25}; html 6c53f196
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":25}; html -2 +2
+    - <circle class="mk" cx="142.1" cy="13.7" r="8" fill="#fff" stroke="rgb(255,200,99)" stroke-width="4"></circle>
+    + <circle class="mk" cx="187.0" cy="59.4" r="8" fill="#fff" stroke="rgb(255,200,99)" stroke-width="4"></circle>
+    - <text class="tg" x="100" y="136" text-anchor="middle" font-size="15" fill="#fff" opacity=".75">target 22.0°</text>
+    + <text class="tg" x="100" y="136" text-anchor="middle" font-size="15" fill="#fff" opacity=".75">target 25.0°</text>
 [2] data-act=minus ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":21.5}; html 521b4adb
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":21.5}; html -2 +2
+    - <circle class="mk" cx="142.1" cy="13.7" r="8" fill="#fff" stroke="rgb(255,200,99)" stroke-width="4"></circle>
+    + <circle class="mk" cx="132.0" cy="9.5" r="8" fill="#fff" stroke="rgb(255,200,99)" stroke-width="4"></circle>
+    - <text class="tg" x="100" y="136" text-anchor="middle" font-size="15" fill="#fff" opacity=".75">target 22.0°</text>
+    + <text class="tg" x="100" y="136" text-anchor="middle" font-size="15" fill="#fff" opacity=".75">target 21.5°</text>
 [3] data-act=plus ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":22.5}; html d8aa8f81
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":22.5}; html -2 +2
+    - <circle class="mk" cx="142.1" cy="13.7" r="8" fill="#fff" stroke="rgb(255,200,99)" stroke-width="4"></circle>
+    + <circle class="mk" cx="151.6" cy="19.0" r="8" fill="#fff" stroke="rgb(255,200,99)" stroke-width="4"></circle>
+    - <text class="tg" x="100" y="136" text-anchor="middle" font-size="15" fill="#fff" opacity=".75">target 22.0°</text>
+    + <text class="tg" x="100" y="136" text-anchor="middle" font-size="15" fill="#fff" opacity=".75">target 22.5°</text>
 [4] data-act=mode data-mode=heat ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"heat"}; html 83b2c92c
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"heat"}
 [5] data-act=mode data-mode=off ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"off"}; html 83b2c92c
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"off"}
 [6] data-act=light ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_living_room"]}; toast "Living room lights off"; html d8de29a1
+  tap 1: call light.turn_off {"entity_id":["light.demo_living_room"]}; toast "Living room lights off"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Living room lights off</div>
 [7] data-act=nav data-path=lights ""
-  tap 1: button class "lvb-i"; html 4a04d50a
+  tap 1: button class "lvb-i"; html -94 +64 20cd1d39
+    - <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,182,74,.26),rgba(0,0,0,0) 62%)"></div>
+    - <div class="root">
+    - <div class="head">
+    - <div class="when">
 [8] data-act=scene data-ent=scene.demo_living_room_chill_2 "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_chill_2"}; html 83b2c92c
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_chill_2"}
 [9] data-act=scene data-ent=scene.demo_living_room_energize "Energize"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_energize"}; html 83b2c92c
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_energize"}
 [10] data-act=cleanup data-id=robot "Vacuum this roomCharged"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}; button text "Vacuum this roomStarting…"; html 2b797da6
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}; button text "Vacuum this roomStarting…"; html -1 +1
+    - <small>Charged</small></button>
+    + <small>Starting…</small></button>
 [11] data-act=action data-id=script.demo_goodnight "Goodnight"
-  tap 1: call script.turn_on {"entity_id":"script.demo_goodnight"}; toast "Goodnight"; html d4625d72
+  tap 1: call script.turn_on {"entity_id":"script.demo_goodnight"}; toast "Goodnight"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Goodnight</div>
 [12] slide div.lvb.on.tall "Living room50%"
-  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Living room67%"; html 9a80e87b
+  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Living room67%"; html -2 +2
+    - <div class="lvb on tall" style="--lc:255,182,74;--lp:50%" role="slider" aria-label="Living room brightness" aria-valuenow="50" id="lsl">
+    + <div class="lvb on tall" style="--lc: 255,182,74; --lp: 67%;" role="slider" aria-label="Living room brightness" aria-valuenow="67" id="lsl">
+    - <span class="lvb-v">50%</span></div>
+    + <span class="lvb-v">67%</span></div>

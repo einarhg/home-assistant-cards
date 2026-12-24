@@ -472,34 +472,60 @@
 
 ## Buttons
 [0] data-e=scene.demo_bedroom_chill data-light=scene "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_bedroom_chill"}; toast "Chill"; html e8079ca0
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_bedroom_chill"}; toast "Chill"; html -1 +1
+    - <div class="toast" id="toast"></div>
+    + <div class="toast on" id="toast">Chill</div>
 [1] data-e=cover.demo_curtain,cover.demo_curtain_2 data-act=svc data-s=cover.open_cover ""
-  tap 1: call cover.open_cover {"entity_id":["cover.demo_curtain","cover.demo_curtain_2"]}; html c1366465
+  tap 1: call cover.open_cover {"entity_id":["cover.demo_curtain","cover.demo_curtain_2"]}
 [2] data-e=cover.demo_curtain,cover.demo_curtain_2 data-act=svc data-s=cover.stop_cover ""
-  tap 1: call cover.stop_cover {"entity_id":["cover.demo_curtain","cover.demo_curtain_2"]}; html c1366465
+  tap 1: call cover.stop_cover {"entity_id":["cover.demo_curtain","cover.demo_curtain_2"]}
 [3] data-e=cover.demo_curtain,cover.demo_curtain_2 data-act=svc data-s=cover.close_cover ""
-  tap 1: call cover.close_cover {"entity_id":["cover.demo_curtain","cover.demo_curtain_2"]}; html c1366465
+  tap 1: call cover.close_cover {"entity_id":["cover.demo_curtain","cover.demo_curtain_2"]}
 [4] data-e=cover.demo_curtain data-act=svc data-s=cover.open_cover ""
-  tap 1: call cover.open_cover {"entity_id":"cover.demo_curtain"}; html c1366465
+  tap 1: call cover.open_cover {"entity_id":"cover.demo_curtain"}
 [5] data-e=cover.demo_curtain data-act=svc data-s=cover.stop_cover ""
-  tap 1: call cover.stop_cover {"entity_id":"cover.demo_curtain"}; html c1366465
+  tap 1: call cover.stop_cover {"entity_id":"cover.demo_curtain"}
 [6] data-e=cover.demo_curtain data-act=svc data-s=cover.close_cover ""
-  tap 1: call cover.close_cover {"entity_id":"cover.demo_curtain"}; html c1366465
+  tap 1: call cover.close_cover {"entity_id":"cover.demo_curtain"}
 [7] data-e=cover.demo_curtain_2 data-act=svc data-s=cover.open_cover ""
-  tap 1: call cover.open_cover {"entity_id":"cover.demo_curtain_2"}; html c1366465
+  tap 1: call cover.open_cover {"entity_id":"cover.demo_curtain_2"}
 [8] data-e=cover.demo_curtain_2 data-act=svc data-s=cover.stop_cover ""
-  tap 1: call cover.stop_cover {"entity_id":"cover.demo_curtain_2"}; html c1366465
+  tap 1: call cover.stop_cover {"entity_id":"cover.demo_curtain_2"}
 [9] data-e=cover.demo_curtain_2 data-act=svc data-s=cover.close_cover ""
-  tap 1: call cover.close_cover {"entity_id":"cover.demo_curtain_2"}; html c1366465
+  tap 1: call cover.close_cover {"entity_id":"cover.demo_curtain_2"}
 [10] data-act=cleanroom data-id=17 data-robot=robot "Vacuum this room"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["17"]}; toast "Vacuum heading to bedroom"; html f2202cbe
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["17"]}; toast "Vacuum heading to bedroom"; html -2 +2
+    - <span class="rc-vs">Vacuuming + mopping · 64%</span></span>
+    + <span class="rc-vs">Starting… · 64%</span></span>
+    - <div class="toast" id="toast"></div>
+    + <div class="toast on" id="toast">Vacuum heading to bedroom</div>
 [11] slide data-n=all data-light=bar "All lights47%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_spot_1","light.demo_hue_color_spot_2"],"brightness_pct":67}; button text "All lights67%"; html bbbe0ba1
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_spot_1","light.demo_hue_color_spot_2"],"brightness_pct":67}; button text "All lights67%"; html -7 +7 077c783d
+    - <div class="plan" id="plan" style="width: 938px; height: 703.5px;">
+    + <div class="plan live" id="plan" style="width: 938px; height: 703.5px;">
+    - <image class="lm" id="lm0" x="0.5" y="0.5" width="1280" height="960" preserveAspectRatio="none" opacity="0"></image>
+    - <image class="lm" id="lm1" x="0.5" y="0.5" width="1280" height="960" preserveAspectRatio="none" opacity="1" href="data:image/png 77884f38"></image></g>
 [12] slide data-n=0 data-light=bar "CeilingOff"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_bedroom_ceiling"],"brightness_pct":67}; button text "Ceiling67%"; button class "lvb on"; html ce74e53f
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_bedroom_ceiling"],"brightness_pct":67}; button text "Ceiling67%"; button class "lvb on"; html -6 +6 82a00809
+    - <div class="plan" id="plan" style="width: 938px; height: 703.5px;">
+    + <div class="plan live" id="plan" style="width: 938px; height: 703.5px;">
+    - <image class="lm" id="lm0" x="0.5" y="0.5" width="1280" height="960" preserveAspectRatio="none" opacity="0"></image>
+    - <image class="lm" id="lm1" x="0.5" y="0.5" width="1280" height="960" preserveAspectRatio="none" opacity="1" href="data:image/png 77884f38"></image></g>
 [13] slide data-n=1 data-light=bar "WallOff"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_dimmable_light_1"],"brightness_pct":67}; button text "Wall67%"; button class "lvb on"; html 3dd05eea
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_dimmable_light_1"],"brightness_pct":67}; button text "Wall67%"; button class "lvb on"; html -6 +6 517d73f6
+    - <div class="plan" id="plan" style="width: 938px; height: 703.5px;">
+    + <div class="plan live" id="plan" style="width: 938px; height: 703.5px;">
+    - <image class="lm" id="lm0" x="0.5" y="0.5" width="1280" height="960" preserveAspectRatio="none" opacity="0"></image>
+    - <image class="lm" id="lm1" x="0.5" y="0.5" width="1280" height="960" preserveAspectRatio="none" opacity="1" href="data:image/png 77884f38"></image></g>
 [14] slide data-n=2 data-light=bar "Bed 178%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_spot_1"],"brightness_pct":67}; button text "Bed 167%"; html b112259f
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_spot_1"],"brightness_pct":67}; button text "Bed 167%"; html -6 +6 fcdeb815
+    - <div class="plan" id="plan" style="width: 938px; height: 703.5px;">
+    + <div class="plan live" id="plan" style="width: 938px; height: 703.5px;">
+    - <image class="lm" id="lm0" x="0.5" y="0.5" width="1280" height="960" preserveAspectRatio="none" opacity="0"></image>
+    - <image class="lm" id="lm1" x="0.5" y="0.5" width="1280" height="960" preserveAspectRatio="none" opacity="1" href="data:image/png 77884f38"></image></g>
 [15] slide data-n=3 data-light=bar "Bed 216%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_spot_2"],"brightness_pct":67}; button text "Bed 267%"; html d5843a39
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_spot_2"],"brightness_pct":67}; button text "Bed 267%"; html -6 +6 dabc6f40
+    - <div class="plan" id="plan" style="width: 938px; height: 703.5px;">
+    + <div class="plan live" id="plan" style="width: 938px; height: 703.5px;">
+    - <image class="lm" id="lm0" x="0.5" y="0.5" width="1280" height="960" preserveAspectRatio="none" opacity="0"></image>
+    - <image class="lm" id="lm1" x="0.5" y="0.5" width="1280" height="960" preserveAspectRatio="none" opacity="1" href="data:image/png 77884f38"></image></g>

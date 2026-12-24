@@ -77,6 +77,8 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Washer offline"
-  tap 1: more-info sensor.demo_washing_machine_operation_state; html 6fadcfce
+  tap 1: more-info sensor.demo_washing_machine_operation_state
 [1] data-act=cleanup data-id=robot "Vacuum this roomDocked"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}; button text "Vacuum this roomStarting…"; html b250c0c2
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}; button text "Vacuum this roomStarting…"; html -1 +1
+    - <small>Docked</small></button>
+    + <small>Starting…</small></button>

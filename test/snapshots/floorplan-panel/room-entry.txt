@@ -411,12 +411,22 @@
 
 ## Buttons
 [0] data-e=scene.demo_entry_natural_light data-light=scene "Natural light"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_natural_light"}; toast "Natural light"; html d9064245
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_natural_light"}; toast "Natural light"; html -1 +1
+    - <div class="toast" id="toast"></div>
+    + <div class="toast on" id="toast">Natural light</div>
 [1] data-e=scene.demo_entry_relax data-light=scene "Relax"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_relax"}; toast "Relax"; html f5530a32
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_relax"}; toast "Relax"; html -1 +1
+    - <div class="toast" id="toast"></div>
+    + <div class="toast on" id="toast">Relax</div>
 [2] data-e=lock.demo_front data-act=lock "Lock"
-  tap 1: call lock.lock {"entity_id":"lock.demo_front"}; toast "Locking…"; html f3d2bead
+  tap 1: call lock.lock {"entity_id":"lock.demo_front"}; toast "Locking…"; html -1 +1
+    - <div class="toast" id="toast"></div>
+    + <div class="toast on" id="toast">Locking…</div>
 [3] data-e=lock.demo_front data-act=more "More"
-  tap 1: more-info lock.demo_front; html 3b3c8a23
+  tap 1: more-info lock.demo_front
 [4] data-act=cleanroom data-id=14 data-robot=robot "Vacuum this room"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["14"]}; toast "Vacuum heading to entry"; html 29ce765b
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["14"]}; toast "Vacuum heading to entry"; html -2 +2
+    - <span class="rc-vs">Going home · 31%</span></span>
+    + <span class="rc-vs">Starting… · 31%</span></span>
+    - <div class="toast" id="toast"></div>
+    + <div class="toast on" id="toast">Vacuum heading to entry</div>

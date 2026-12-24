@@ -440,12 +440,20 @@
 
 ## Buttons
 [0] data-pl=info "Play That Funky MusicWild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html 4dd25772
+  tap 1: more-info media_player.demo_lounge_audio
 [1] data-pl=rep ""
-  tap 1: call media_player.repeat_set {"entity_id":"media_player.demo_lounge_audio","repeat":"all"}; html 4dd25772
+  tap 1: call media_player.repeat_set {"entity_id":"media_player.demo_lounge_audio","repeat":"all"}
 [2] data-ent=media_player.demo_lounge_audio data-mu=spk "Lounge"
-  tap 1: html 4dd25772
+  tap 1: nothing
 [3] data-ent=media_player.demo_speaker_2 data-mu=spk "Study"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_speaker_2","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to Study"; button class "pend"; html 322b9a4a
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_speaker_2","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to Study"; button class "pend"; html -2 +2
+    - <button data-mu="spk" data-ent="media_player.demo_speaker_2" class="">
+    + <button data-mu="spk" data-ent="media_player.demo_speaker_2" class="pend">
+    - <div class="toast" id="toast"></div>
+    + <div class="toast on" id="toast">Moving the music to Study</div>
 [4] data-ent=media_player.demo_second_tv data-mu=spk "TV"
-  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_second_tv","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to TV"; button class "pend"; html 045100fb
+  tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_second_tv","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to TV"; button class "pend"; html -2 +2
+    - <button data-mu="spk" data-ent="media_player.demo_second_tv" class="">
+    + <button data-mu="spk" data-ent="media_player.demo_second_tv" class="pend">
+    - <div class="toast" id="toast"></div>
+    + <div class="toast on" id="toast">Moving the music to TV</div>

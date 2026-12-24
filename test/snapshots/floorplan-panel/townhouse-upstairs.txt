@@ -327,18 +327,22 @@
 
 ## Buttons
 [0] data-n=1 data-light=adjust ""
-  tap 1: html 07b5f9f8
+  tap 1: html -0 +27 bd859108
+    + <dialog class="adjust" open="">
+    + <div class="ad-top" style="--g:#ffc861">
+    + <button class="pw" data-light="power" aria-label="Toggle Bedside">
+    + <ha-icon icon="mdi:power"></ha-icon></button>
 [1] data-act=mode data-m=heat_cool "Heat/cool"
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"heat_cool"}; html 5d55bf2c
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"heat_cool"}
 [2] data-act=mode data-m=cool "Cool"
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"cool"}; html 5d55bf2c
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"cool"}
 [3] data-e=cover.bedroom_blind data-act=svc data-s=cover.open_cover ""
-  tap 1: call cover.open_cover {"entity_id":"cover.bedroom_blind"}; html 5d55bf2c
+  tap 1: call cover.open_cover {"entity_id":"cover.bedroom_blind"}
 [4] data-e=cover.bedroom_blind data-act=svc data-s=cover.stop_cover ""
-  tap 1: call cover.stop_cover {"entity_id":"cover.bedroom_blind"}; html 5d55bf2c
+  tap 1: call cover.stop_cover {"entity_id":"cover.bedroom_blind"}
 [5] data-e=cover.bedroom_blind data-act=svc data-s=cover.close_cover ""
-  tap 1: call cover.close_cover {"entity_id":"cover.bedroom_blind"}; html 5d55bf2c
+  tap 1: call cover.close_cover {"entity_id":"cover.bedroom_blind"}
 [6] data-e=media_player.bedroom data-act=spk ""
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.bedroom"}; html 5d55bf2c
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.bedroom"}
 [7] data-e=media_player.bedroom data-act=more "More"
-  tap 1: more-info media_player.bedroom; html 5d55bf2c
+  tap 1: more-info media_player.bedroom

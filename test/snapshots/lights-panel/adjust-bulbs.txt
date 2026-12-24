@@ -175,8 +175,20 @@
 
 ## Buttons
 [0] data-light=details "Ceiling4 lights · 54%"
-  tap 1: more-info light.demo_extended_color_light_6; html d3d8de77
+  tap 1: more-info light.demo_extended_color_light_6; html -43 +0 2a804044
+    - <dialog class="adjust" open="">
+    - <div class="ad-top" style="--g:rgb(255,189,86)">
+    - <button class="pw on" data-light="power" aria-label="Toggle Ceiling">
+    - <ha-icon icon="mdi:power"></ha-icon></button>
 [1] slide data-lv=brightness "Brightness54%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"],"brightness_pct":67}; button text "Brightness67%"; html 24182b74
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"],"brightness_pct":67}; button text "Brightness67%"; html -2 +2
+    - <div class="lvb on" style="--lc:255,189,86;--lp:54%" role="slider" aria-label="Brightness" aria-valuenow="54" data-lv="brightness">
+    + <div class="lvb on" style="--lc: 255,189,86; --lp: 67%;" role="slider" aria-label="Brightness" aria-valuenow="67" data-lv="brightness">
+    - <span class="lvb-v">54%</span></div>
+    + <span class="lvb-v">67%</span></div>
 [2] slide data-hi=4000 data-lo=2202 data-lv=ctk data-step=50 "Warmth2202K – 4000K3101K"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"],"color_temp_kelvin":3402}; button text "Warmth2202K – 4000K3402K"; html e080fd92
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"],"color_temp_kelvin":3402}; button text "Warmth2202K – 4000K3402K"; html -2 +2 a5bdf53c
+    - <div class="lvb grad" style="--lc:255,200,140;--lp:50%;--scale:linear-gradient(90deg,#ffa657,#ffe3c2 45%,#d6e6ff)" role="slider" aria-label="Colour temperatur…
+    + <div class="lvb grad" style="--lc: 255,200,140; --lp: 67%; --scale: linear-gradient(90deg,#ffa657,#ffe3c2 45%,#d6e6ff);" role="slider" aria-label="Colour temp…
+    - <span class="lvb-v">3101K</span></div>
+    + <span class="lvb-v">3402K</span></div>

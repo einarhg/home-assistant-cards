@@ -18,7 +18,7 @@
 //   controls   which elements to use (default '[data-a]'): buttons are clicked, lists get another
 //              option picked, sliders are moved, thermostat rings (class "hit") are dragged
 //   actions    more uses after those: { sel, how: 'hold' | 'slide' | 'click', wait } (see harness.html)
-//   dom        true: after each use, also record a fingerprint of the card's HTML
+//   dom        true: after each use, also record which elements of the card changed (changes.ts)
 //   wait       ms to wait after each use of a control before recording (for cards that redraw a moment later)
 //   twice      true: tap each control twice (the second tap shows two-tap confirms, and OKs confirm() dialogs)
 //   time       a fixed clock for every scenario (ISO time); a scenario's own `time` wins

@@ -379,16 +379,24 @@
 
 ## Buttons
 [0] data-film=back ""
-  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":290}; html aaeb2b35
+  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":290}; html -3 +3 7fb5d1dd
+    - <i style="width: 25%;"></i></div>
+    + <i style="width: 24.17%;"></i></div>
+    - <span class="pl-pos">5:00</span>
+    - <span class="pl-dur">-15:00</span></div></div>
 [1] data-film=playback ""
-  tap 1: call media_player.media_pause {"entity_id":"media_player.demo_plex"}; html aaeb2b35
+  tap 1: call media_player.media_pause {"entity_id":"media_player.demo_plex"}
 [2] data-film=ahead ""
-  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":320}; html 57279c4e
+  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_plex","seek_position":320}; html -3 +3 fed955a8
+    - <i style="width: 24.17%;"></i></div>
+    + <i style="width: 26.67%;"></i></div>
+    - <span class="pl-pos">4:50</span>
+    - <span class="pl-dur">-15:10</span></div></div>
 [3] data-film=stop ""
-  tap 1: call media_player.media_stop {"entity_id":"media_player.demo_plex"}; html 57279c4e
+  tap 1: call media_player.media_stop {"entity_id":"media_player.demo_plex"}
 [4] data-preset=film "Film"
-  tap 1: call script.demo_movie {"preset":"film"}; html 57279c4e
+  tap 1: call script.demo_movie {"preset":"film"}
 [5] data-preset=intermission "Intermission"
-  tap 1: call script.demo_movie {"preset":"intermission"}; html 57279c4e
+  tap 1: call script.demo_movie {"preset":"intermission"}
 [6] data-preset=restore "Restore"
-  tap 1: call script.demo_movie {"preset":"restore"}; html c2b02a53
+  tap 1: call script.demo_movie {"preset":"restore"}

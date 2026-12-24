@@ -402,4 +402,8 @@
 
 ## Buttons
 [0] data-cl=go "Clean everywhere"
-  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; html 36874295
+  tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}; html -27 +21 675b9c9c
+    - <polygon class="floor" id="fl-0" data-room="0" points="40,260 330,260 330,780 40,780"></polygon>
+    - <polygon class="floor occ" id="fl-1" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
+    - <polygon class="floor" id="fl-2" data-room="2" points="330,260 900,260 900,390 330,390"></polygon>
+    - <polygon class="floor" id="fl-3" data-room="3" points="290,40 550,40 550,260 290,260"></polygon>

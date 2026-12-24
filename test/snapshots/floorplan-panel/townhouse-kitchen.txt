@@ -386,20 +386,34 @@
 
 ## Buttons
 [0] data-n=all data-light=adjust ""
-  tap 1: html ad9ec1b9
+  tap 1: html -0 +9 795a166f
+    + <dialog class="adjust" open="">
+    + <div class="ad-top" style="--g:#ffc861">
+    + <button class="pw on" data-light="power" aria-label="Toggle Kitchen">
+    + <ha-icon icon="mdi:power"></ha-icon></button>
 [1] data-n=0 data-light=adjust ""
-  tap 1: html ceae0e8a
+  tap 1: html -0 +27 baf41c50
+    + <dialog class="adjust" open="">
+    + <div class="ad-top" style="--g:#ffc861">
+    + <button class="pw" data-light="power" aria-label="Toggle Ceiling">
+    + <ha-icon icon="mdi:power"></ha-icon></button>
 [2] data-n=1 data-light=switch "On"
-  tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf"]}; html 304804c0
+  tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf"]}
 [3] data-e=sensor.feeder_scale data-act=more "More"
-  tap 1: more-info sensor.feeder_scale; html 304804c0
+  tap 1: more-info sensor.feeder_scale
 [4] data-act=press data-button=feed data-id=feeder "Feed now"
-  tap 1: button text "Tap again"; button class "pill warn"; html 35dad5f3
+  tap 1: button text "Tap again"; button class "pill warn"; html -1 +1
+    - <button class="pill" data-act="press" data-id="feeder" data-button="feed">Feed now</button></div></div>
+    + <button class="pill warn" data-act="press" data-id="feeder" data-button="feed">Tap again</button></div></div>
 [5] data-e=media_player.kitchen data-act=spk ""
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.kitchen"}; html 304804c0
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.kitchen"}
 [6] data-e=media_player.kitchen data-act=more "More"
-  tap 1: more-info media_player.kitchen; html 304804c0
+  tap 1: more-info media_player.kitchen
 [7] data-e=binary_sensor.kitchen_gas data-act=more "More"
-  tap 1: more-info binary_sensor.kitchen_gas; html 304804c0
+  tap 1: more-info binary_sensor.kitchen_gas
 [8] data-act=cleanroom data-id=kitchen data-robot=robot-down "Vacuum this room · Dusty"
-  tap 1: call vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}; toast "Vacuum heading to kitchen"; html ae276fa3
+  tap 1: call vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}; toast "Vacuum heading to kitchen"; html -2 +2
+    - <span class="rc-vs">Docked</span></span>
+    + <span class="rc-vs">Starting…</span></span>
+    - <div class="toast" id="toast"></div>
+    + <div class="toast on" id="toast">Vacuum heading to kitchen</div>

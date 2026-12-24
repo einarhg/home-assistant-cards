@@ -53,4 +53,4 @@
 
 ## Buttons
 [0] data-pl=info "Last played · LoungePlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html 8681b017
+  tap 1: more-info media_player.demo_lounge_audio

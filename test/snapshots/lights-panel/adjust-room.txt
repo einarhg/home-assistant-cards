@@ -155,8 +155,20 @@
 
 ## Buttons
 [0] data-light=details "Kitchen6 lights · 100%"
-  tap 1: more-info light.demo_kitchen; html 61eeb799
+  tap 1: more-info light.demo_kitchen; html -43 +0 389b4099
+    - <dialog class="adjust" open="">
+    - <div class="ad-top" style="--g:rgb(255,209,171)">
+    - <button class="pw on" data-light="power" aria-label="Toggle Kitchen">
+    - <ha-icon icon="mdi:power"></ha-icon></button>
 [1] slide data-lv=brightness "Brightness100%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_kitchen"],"brightness_pct":67}; button text "Brightness67%"; html dfcdf989
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_kitchen"],"brightness_pct":67}; button text "Brightness67%"; html -2 +2
+    - <div class="lvb on" style="--lc:255,209,171;--lp:100%" role="slider" aria-label="Brightness" aria-valuenow="100" data-lv="brightness">
+    + <div class="lvb on" style="--lc: 255,209,171; --lp: 67%;" role="slider" aria-label="Brightness" aria-valuenow="67" data-lv="brightness">
+    - <span class="lvb-v">100%</span></div>
+    + <span class="lvb-v">67%</span></div>
 [2] slide data-hi=4000 data-lo=2202 data-lv=ctk data-step=50 "Warmth2202K – 4000K4000K"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_kitchen"],"color_temp_kelvin":3402}; button text "Warmth2202K – 4000K3402K"; html 78f43cca
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_kitchen"],"color_temp_kelvin":3402}; button text "Warmth2202K – 4000K3402K"; html -2 +2 49c3a401
+    - <div class="lvb grad" style="--lc:255,200,140;--lp:100%;--scale:linear-gradient(90deg,#ffa657,#ffe3c2 45%,#d6e6ff)" role="slider" aria-label="Colour temperatu…
+    + <div class="lvb grad" style="--lc: 255,200,140; --lp: 67%; --scale: linear-gradient(90deg,#ffa657,#ffe3c2 45%,#d6e6ff);" role="slider" aria-label="Colour temp…
+    - <span class="lvb-v">4000K</span></div>
+    + <span class="lvb-v">3402K</span></div>

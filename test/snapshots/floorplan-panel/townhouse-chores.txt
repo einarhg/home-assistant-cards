@@ -359,8 +359,20 @@
 
 ## Buttons
 [0] data-e=robot-down data-cl=robot "Dusty"
-  tap 1: html de781565
+  tap 1: html -6 +5 d3330935
+    - <polygon class="floor pick" id="fl-1" data-room="1" points="210,40 635,40 635,380 210,380"></polygon>
+    + <polygon class="floor" id="fl-1" data-room="1" points="210,40 635,40 635,380 210,380"></polygon>
+    - <div class="rchip pick" id="rc1" data-room="1" style="left:45.745%;top:34.000%" aria-pressed="true">
+    + <div class="rchip" id="rc1" data-room="1" style="left:45.745%;top:34.000%" aria-pressed="false">
 [1] data-e=robot-up data-cl=robot "Sweeps"
-  tap 1: button class "on"; html c350b6cc
+  tap 1: button class "on"; html -22 +25 16b92462
+    - <div class="plan" id="plan" style="width: 677.74px; height: 721px;">
+    + <div class="plan run" id="plan" style="width: 677.74px; height: 721px;">
+    - <polygon class="floor" id="fl-0" data-room="0" points="40,40 210,40 210,380 40,380"></polygon>
+    - <polygon class="floor pick" id="fl-1" data-room="1" points="210,40 635,40 635,380 210,380"></polygon>
 [2] data-cl=go "Clean kitchen"
-  tap 1: call vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}; html fc64f4f0
+  tap 1: call vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}; html -2 +2
+    - <span class="rc-vs">Docked</span></span>
+    + <span class="rc-vs">Starting…</span></span>
+    - <div class="cl-st" style="color:#4ade80">Docked</div>
+    + <div class="cl-st" style="color:#4ade80">Starting…</div>

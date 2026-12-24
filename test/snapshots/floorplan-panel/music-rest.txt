@@ -373,8 +373,20 @@
 
 ## Buttons
 [0] data-recent=0 ""
-  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://playlist/2","media_content_type":"music","enqueue":"replace"}; toast "Playing Evening"; html d0482a23
+  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://playlist/2","media_content_type":"music","enqueue":"replace"}; toast "Playing Evening"; html -2 +3 a7964a34
+    - <div class="sky" id="sky"></div>
+    - <div class="toast" id="toast"></div>
+    + <div class="sky" id="sky">
+    + <i class="record" style="left: 992.797px; top: 218.016px; width: 67.3594px; height: 67.3594px;"></i></div>
 [1] data-recent=1 ""
-  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://album/7","media_content_type":"music","enqueue":"replace"}; toast "Playing Example Band - Example Album"; html b742e4db
+  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://album/7","media_content_type":"music","enqueue":"replace"}; toast "Playing Example Band - Example Album"; html -2 +3 87425164
+    - <div class="sky" id="sky"></div>
+    - <div class="toast" id="toast"></div>
+    + <div class="sky" id="sky">
+    + <i class="record" style="left: 1068.16px; top: 218.016px; width: 67.3594px; height: 67.3594px;"></i></div>
 [2] data-recent=2 ""
-  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://playlist/1","media_content_type":"music","enqueue":"replace"}; toast "Playing Morning"; html 0b237f48
+  tap 1: call media_player.play_media {"entity_id":"media_player.demo_lounge_audio","media_content_id":"library://playlist/1","media_content_type":"music","enqueue":"replace"}; toast "Playing Morning"; html -2 +3 686dd1d1
+    - <div class="sky" id="sky"></div>
+    - <div class="toast" id="toast"></div>
+    + <div class="sky" id="sky">
+    + <i class="record" style="left: 1143.52px; top: 218.016px; width: 67.3594px; height: 67.3594px;"></i></div>

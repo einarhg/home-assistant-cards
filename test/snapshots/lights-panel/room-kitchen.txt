@@ -127,24 +127,52 @@
 
 ## Buttons
 [0] data-e=scene.demo_kitchen_energize data-light=scene "Energize"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_energize"}; toast "Energize"; html b16bb1af
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_energize"}; toast "Energize"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Energize</div>
 [1] data-e=scene.demo_kitchen_concentrate data-light=scene "Concentrate"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_concentrate"}; toast "Concentrate"; html 23502c8a
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_concentrate"}; toast "Concentrate"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Concentrate</div>
 [2] data-e=scene.demo_kitchen_read data-light=scene "Read"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_read"}; toast "Read"; html e22b78ee
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_read"}; toast "Read"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Read</div>
 [3] data-e=scene.demo_kitchen_natural_light data-light=scene "Natural light"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_natural_light"}; toast "Natural light"; html 6dce462f
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_natural_light"}; toast "Natural light"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Natural light</div>
 [4] data-e=scene.demo_kitchen_chill_2 data-light=scene "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_chill_2"}; toast "Chill"; html 018cc8a4
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_chill_2"}; toast "Chill"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Chill</div>
 [5] data-e=scene.demo_kitchen_relax data-light=scene "Relax"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_relax"}; toast "Relax"; html dc842dac
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_relax"}; toast "Relax"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Relax</div>
 [6] data-e=scene.demo_kitchen_rest data-light=scene "Rest"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_rest"}; toast "Rest"; html ad7b313c
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_rest"}; toast "Rest"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Rest</div>
 [7] data-e=scene.demo_kitchen_nightlight data-light=scene "Nightlight"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_nightlight"}; toast "Nightlight"; html b90af420
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_nightlight"}; toast "Nightlight"; html -1 +1
+    - <div class="toast"></div>
+    + <div class="toast on">Nightlight</div>
 [8] slide data-n=all data-light=bar "All lights100%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_kitchen"],"brightness_pct":67}; button text "All lights67%"; html e166aa28
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_kitchen"],"brightness_pct":67}; button text "All lights67%"; html -2 +2
+    - <div class="lvb on all" style="--lc:255,236,186;--lp:100%" role="slider" aria-label="Kitchen brightness" aria-valuenow="100" data-light="bar" data-n="all">
+    + <div class="lvb on all" style="--lc: 255,236,186; --lp: 67%;" role="slider" aria-label="Kitchen brightness" aria-valuenow="67" data-light="bar" data-n="all">
+    - <span class="lvb-v">100%</span>
+    + <span class="lvb-v">67%</span>
 [9] slide data-n=0 data-light=bar "Ceiling100%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4"],"brightness_pct":67}; button text "Ceiling67%"; html 846402e4
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4"],"brightness_pct":67}; button text "Ceiling67%"; html -2 +2
+    - <div class="lvb on" style="--lc:255,236,186;--lp:100%" role="slider" aria-label="Ceiling brightness" aria-valuenow="100" data-light="bar" data-n="0">
+    + <div class="lvb on" style="--lc: 255,236,186; --lp: 67%;" role="slider" aria-label="Ceiling brightness" aria-valuenow="67" data-light="bar" data-n="0">
+    - <span class="lvb-v">100%</span>
+    + <span class="lvb-v">67%</span>
 [10] slide data-n=1 data-light=bar "Table100%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2"],"brightness_pct":67}; button text "Table67%"; html 234158ee
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2"],"brightness_pct":67}; button text "Table67%"; html -2 +2
+    - <div class="lvb on" style="--lc:255,214,180;--lp:100%" role="slider" aria-label="Table brightness" aria-valuenow="100" data-light="bar" data-n="1">
+    + <div class="lvb on" style="--lc: 255,214,180; --lp: 67%;" role="slider" aria-label="Table brightness" aria-valuenow="67" data-light="bar" data-n="1">
+    - <span class="lvb-v">100%</span>
+    + <span class="lvb-v">67%</span>

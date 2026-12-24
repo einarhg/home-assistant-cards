@@ -54,20 +54,27 @@
 
 ## Buttons
 [0] data-pl=lib ""
-  tap 1: html 7011e968
+  tap 1: html -0 +1
+    + <home-music-library></home-music-library>
 [1] data-pl=info "Now playing · LoungePlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html 00665c3f
+  tap 1: more-info media_player.demo_lounge_audio
 [2] data-pl=seek ""
-  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_lounge_audio","seek_position":0}; html 249520dd
+  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_lounge_audio","seek_position":0}; html -3 +3 bf6f3f5f
+    - <i style="width:42.92%"></i></div>
+    + <i style="width: 0%;"></i></div>
+    - <span class="pl-pos">1:31</span>
+    - <span class="pl-dur">-2:01</span></div></div>
 [3] data-pl=shuf ""
-  tap 1: call media_player.shuffle_set {"entity_id":"media_player.demo_lounge_audio","shuffle":false}; html 74024b4a
+  tap 1: call media_player.shuffle_set {"entity_id":"media_player.demo_lounge_audio","shuffle":false}
 [4] data-pl=prev ""
-  tap 1: call media_player.media_previous_track {"entity_id":"media_player.demo_lounge_audio"}; html 74024b4a
+  tap 1: call media_player.media_previous_track {"entity_id":"media_player.demo_lounge_audio"}
 [5] data-pl=next ""
-  tap 1: call media_player.media_next_track {"entity_id":"media_player.demo_lounge_audio"}; html 74024b4a
+  tap 1: call media_player.media_next_track {"entity_id":"media_player.demo_lounge_audio"}
 [6] data-pl=mute ""
-  tap 1: call media_player.volume_mute {"entity_id":"media_player.demo_lounge_audio","is_volume_muted":true}; html 00665c3f
+  tap 1: call media_player.volume_mute {"entity_id":"media_player.demo_lounge_audio","is_volume_muted":true}
 [7] input.pl-v ""
-  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.demo_lounge_audio","volume_level":0.37}; html e0cb5b07
+  tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.demo_lounge_audio","volume_level":0.37}; html -1 +1
+    - <input class="pl-v" type="range" min="0" max="100" step="1" value="100" style="--p:100%" aria-label="Volume">
+    + <input class="pl-v" type="range" min="0" max="100" step="1" value="100" style="--p: 37%;" aria-label="Volume">
 [8] data-pl=power ""
-  tap 1: call media_player.turn_off {"entity_id":"media_player.demo_lounge_audio"}; html 00665c3f
+  tap 1: call media_player.turn_off {"entity_id":"media_player.demo_lounge_audio"}

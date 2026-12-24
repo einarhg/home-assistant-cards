@@ -360,12 +360,28 @@
 
 ## Buttons
 [0] data-alert= "8"
-  tap 1: html 0f389d6a
+  tap 1: html -0 +39 ddcd79fe
+    + <dialog class="warnings" aria-labelledby="warning-title" open="" style="width: min(94vw, 490px);">
+    + <header>
+    + <span id="warning-title">Warnings</span>
+    + <button class="x" aria-label="Close">
 [1] data-dock=robot data-kind=vacuum "Needs help"
-  tap 1: html feeab40c
+  tap 1: html -14 +53 872c00c0
+    - <button data-tab="home" aria-current="page">
+    + <button data-tab="home">
+    - <button data-tab="chores">
+    + <button data-tab="chores" aria-current="page">
 [2] data-pl=lib "Music · LoungeNothing playingPick a playlist, station or album"
-  tap 1: html 285873a9
+  tap 1: html -4 +56 935543ba
+    - <div class="stage" id="stage">
+    + <div class="stage covered" id="stage">
+    - <div class="overlay" id="overlay"></div></div>
+    - <div class="side" id="rail">
 [3] data-more=weather.demo_forecast_home "6°Unusual weatherWind 6 m/s N · 83% humidity"
-  tap 1: more-info weather.demo_forecast_home; html 5cbea448
+  tap 1: more-info weather.demo_forecast_home
 [4] data-robot=robot data-vac=all "Vacuum everywhereError · 100%"
-  tap 1: button text "Tap againError · 100%"; button class "pb rc-vb warn"; html 0ff1d200
+  tap 1: button text "Tap againError · 100%"; button class "pb rc-vb warn"; html -2 +2
+    - <button class="pb rc-vb" data-vac="all" data-robot="robot" aria-label="Clean everywhere">
+    + <button class="pb rc-vb warn" data-vac="all" data-robot="robot" aria-label="Clean everywhere">
+    - <span class="rc-vt">Vacuum everywhere</span>
+    + <span class="rc-vt">Tap again</span>

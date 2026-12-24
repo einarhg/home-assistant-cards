@@ -108,4 +108,8 @@
 
 ## Buttons
 [0] slide data-n=0 data-light=bar "Hallway54%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hallway"],"brightness_pct":67}; button text "Hallway67%"; html 0a24032b
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hallway"],"brightness_pct":67}; button text "Hallway67%"; html -2 +2
+    - <div class="lvb on" style="--lc:255,179,68;--lp:54%" role="slider" aria-label="Hallway brightness" aria-valuenow="54" data-light="bar" data-n="0">
+    + <div class="lvb on" style="--lc: 255,179,68; --lp: 67%;" role="slider" aria-label="Hallway brightness" aria-valuenow="67" data-light="bar" data-n="0">
+    - <span class="lvb-v">54%</span>
+    + <span class="lvb-v">67%</span>
