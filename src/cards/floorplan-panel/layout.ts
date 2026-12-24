@@ -4,10 +4,11 @@
 import type { Floor } from '../../home/home.ts';
 
 /**
- * What the plan leaves free below it where the panel is there, in pixels: enough for the panel's first buttons. Where a nearly square screen
- * is cramped too, the plan needs that room more, and only the panel's edge shows, with nothing on it to tap by mistake.
+ * What the plan leaves free below it where the panel is there, in pixels: enough for the panel's first row of buttons, and to see that more
+ * follows. Where a nearly square screen is cramped too, the plan needs that room more, and only the panel's edge shows, with nothing on it to
+ * tap by mistake.
  */
-export const PANEL_PEEK = { isport: 175, stacked: 100, cramped: 34 };
+export const PANEL_PEEK = { isport: 92, stacked: 100, cramped: 34 };
 /** The strip for the buttons of the floors, in pixels: under the plan, or the top of the panel. */
 export const FLOORS_STRIP = 50;
 /** The floors' buttons stay under the plan while that leaves it at least this part of the size it could have. */

@@ -1,7 +1,11 @@
-// Measures the labels and buttons on the plan, and makes room where they collide (features/floorplan/label-room.ts). What it changes are
-// rules by ID at the end of the card's style, so the parts that draw them don't have to know.
+// Measures the labels and buttons on the plan, and makes room where they collide or there are too many (features/floorplan/label-room.ts).
+// What it changes are rules by ID at the end of the card's style, so the parts that draw them don't have to know.
 
 import { makeRoom } from '../../features/floorplan/label-room.ts';
+import type { Space } from '../../features/floorplan/label-room.ts';
+
+/** A badge that says nothing but what its device is, and that all is well. Its room has it too, unless it is marked as alone. */
+const QUIET = ':is(.bd:not(.warn,.bad,.act,.hot,.wait),.spk:not(.on,.paused)):not([data-alone])';
 
 export class LabelFit {
   private readonly root: ShadowRoot;
@@ -24,7 +28,7 @@ export class LabelFit {
     const buttons = [...root.querySelectorAll<HTMLElement>('.over>:is(.bd,.spk,.fx)')];
     // Digits are all as wide, so a reading that changes keeps its size.
     const letters = labels[0] && getComputedStyle(labels[0].querySelector('.n')!).fontSize;
-    const sizes = [scale, root.host.className, reading, letters,
+    const sizes = [scale, root.host.clientWidth, root.host.className, reading, letters,
       ...[...labels, ...buttons].map((el) => `${el.id} ${el.className} ${el.style.left} ${el.style.top} ${el.textContent?.length}`)].join();
     const { last } = this;
     if (sizes === last.sizes && sheet === last.sheet) return;
@@ -38,13 +42,30 @@ export class LabelFit {
       const two = value.offsetWidth > 0;
       const [kept, other] = reading && two ? [value, name] : [name, value];
       const short = two ? { w: box.w - Math.max(0, other.offsetWidth - kept.offsetWidth), h: box.h - other.offsetHeight } : undefined;
-      return { ...box, short, letters: parseFloat(getComputedStyle(kept).fontSize) };
-    }), buttons.filter((el) => el.offsetWidth).map(spot));
+      const dot = el.querySelector<HTMLElement>('.dot');
+      const mark = dot?.offsetWidth ? dot.offsetWidth + parseFloat(getComputedStyle(dot).marginRight) : 0;
+      return { ...box, short, mark, letters: parseFloat(getComputedStyle(kept).fontSize) };
+    }), buttons.filter((el) => el.offsetWidth).map((el) => ({ ...spot(el), quiet: el.matches(QUIET) })), this.space());
 
     const rule = (id: string, inside: string, css: string) => sheet.insertRule(`#${CSS.escape(id)}${inside}{${css}}`, sheet.cssRules.length);
     for (const id of room.short) rule(id, reading ? ' .n' : ' .v', 'display:none');
     room.smaller.forEach((part, id) => rule(id, '', `transform:translate(-50%,-50%) scale(${part.toFixed(3)})`));
     room.aside.forEach(([x, y], id) => rule(id, '', `translate:${x.toFixed(1)}px ${y.toFixed(1)}px`));
+    for (const id of room.hidden) rule(id, '', 'display:none!important');
     this.last = { sizes, sheet, rules: sheet.cssRules.length - before };
+  }
+
+  /**
+   * The edges of the screen, where the plan reaches from one to the other. And on Home, how large the plan is: the other tabs only draw what
+   * they are about.
+   */
+  private space(): Space {
+    const { host } = this.root;
+    const plan = this.root.getElementById('plan')!;
+    const [screen, own] = [host.getBoundingClientRect(), plan.getBoundingClientRect()];
+    return {
+      ...(host.matches('.isport,.stacked') && { left: screen.left - own.left, right: screen.right - own.left }),
+      ...(!host.matches('.lights,.climate,.chores') && { area: plan.offsetWidth * plan.offsetHeight }),
+    };
   }
 }

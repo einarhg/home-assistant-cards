@@ -1,7 +1,7 @@
 // What people see who made the text on their phone larger, or everything on it: words stay whole and apart.
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
-import { largerText } from './common.mts';
+import { largerText, setState, SMOKE } from './common.mts';
 import type { Behavior } from './common.mts';
 
 /** An unfolded phone in portrait whose owner made everything larger: nearly square, and narrower than 600 pixels. */
@@ -100,6 +100,51 @@ export const largerTextOnMap: Behavior[] = [{
     await page.locator('.floors [data-floor=loft]').click({ timeout: 3000 });
     await page.locator('.rchip', { hasText: 'Attic' }).waitFor({ timeout: 3000 });
     await onPanel();
+  },
+}, {
+  name: 'folded, its plan goes from edge to edge, with its names whole and only the badges that say something', scenario: 'crowded',
+  async check(page) {
+    const size = { width: 326, height: 836 };
+    await page.evaluate(() => document.documentElement.style.setProperty('--header-height', '88px'));
+    await page.setViewportSize(size);
+    await largerText(page, 1.5);
+    await has(page, 'isport', 'narrow');
+    await page.waitForFunction((width) => Math.abs(window.testCard().root.getElementById('plan')!.offsetWidth - width) < 1, size.width, { timeout: 3000 });
+    const box = async (selector: string) => (await page.locator(selector).first().boundingBox())!;
+    const [plan, floors, button, bar] = [await box('#plan'), await box('.floors'), await box('#rc-act button'), await box('.low')];
+    assert.ok(floors.y >= plan.y + plan.height && floors.y + floors.height <= button.y, 'the floors’ buttons are under the plan');
+    assert.ok(button.y + button.height <= bar.y, 'the first buttons of the home show');
+    assert.deepEqual(await collisions(page), []);
+    const outside = await page.locator('.rchip').evaluateAll((all) => all.filter((el) => {
+      const { left, right } = el.getBoundingClientRect();
+      return left < 0 || right > innerWidth;
+    }).map((el) => el.textContent));
+    assert.deepEqual(outside, []);
+
+    const badges = () => page.locator('.over>:is(.bd,.spk)').evaluateAll((all) => all.filter((el) => (el as HTMLElement).offsetWidth).map(({ id }) => id).sort());
+    assert.deepEqual(await badges(), ['bd-front-lock', 'bd-hot-tub', 'spk-lounge-speaker']);
+    await setState(page, SMOKE, 'on');
+    await setState(page, 'lock.demo_front', 'locked');
+    assert.deepEqual(await badges(), ['bd-hot-tub', 'bd-smoke', 'spk-lounge-speaker'], 'as soon as there is something to say');
+    await setState(page, SMOKE, 'off');
+    // The others are in their rooms.
+    await page.locator('.rchip', { hasText: 'Living room' }).click({ timeout: 3000 });
+    assert.match((await page.locator('#sheet .sec', { hasText: 'Detectors' }).textContent())!, /No smoke detected/);
+    await page.locator('.low [data-tab=chores]').click({ timeout: 3000 });
+    assert.ok((await badges()).includes('bd-washer'), 'Chores shows what it is about');
+  },
+}, {
+  name: 'a room has its speakers, which go on or pause there', scenario: 'crowded',
+  async check(page) {
+    await page.locator('.rchip', { hasText: 'Dining room' }).click({ timeout: 3000 });
+    const music = page.locator('#sheet .sec', { hasText: 'Music' });
+    assert.match((await music.textContent())!, /Lounge · Play That Funky Music/);
+    await page.evaluate(() => window.calls.splice(0));
+    await music.locator('[data-act=spk]').click({ timeout: 3000 });
+    assert.deepEqual(await page.evaluate(() => window.calls.splice(0)), ['media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}']);
+    await setState(page, 'media_player.demo_lounge_audio', 'unavailable');
+    assert.match((await music.textContent())!, /Lounge · Offline/);
+    assert.equal(await music.locator('[data-act=spk]').count(), 0);
   },
 }, {
   name: 'where two lines don’t fit, a label keeps the name, or in Climate the reading, and has both again with room', scenario: 'now',

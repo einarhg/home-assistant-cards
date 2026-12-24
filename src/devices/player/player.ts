@@ -30,6 +30,7 @@ export function readPlayer(hass: PlayerHass | undefined, id?: string) {
   return {
     state,
     playing,
+    paused,
     idle: !loaded,
     stoppable: (playing || paused) && canStop(hass, id),
     muted: !!a.is_volume_muted,

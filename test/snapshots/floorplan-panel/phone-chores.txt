@@ -31,7 +31,7 @@
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
 <div class="main">
 <div class="stage" id="stage">
-<div class="plan" id="plan" style="width: 372.75px; height: 497px;">
+<div class="plan" id="plan" style="width: 390px; height: 520px;">
 <svg class="map" viewBox="0 0 960 1280" preserveAspectRatio="xMidYMid meet">
 <g transform="translate(0 1280) rotate(-90) translate(0 0)">
 <defs>

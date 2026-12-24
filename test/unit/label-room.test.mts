@@ -36,6 +36,29 @@ test('once three labels have room for one line only, and a third of them all, ev
   assert.equal(makeRoom([label('a', 100, 100, { short: undefined }), label('b', 110, 100, { short: undefined })], []).short.size, 0);
 });
 
+test('labels and buttons stay whole at the edges of the screen, and a shorter label nearer to its place', () => {
+  const space = { left: 0, right: 300 };
+  const { aside } = makeRoom([label('a', 30, 100), label('b', 290, 200), label('c', 150, 200)], [button('lock', 295, 300), button('free', 150, 300)], space);
+  assert.deepEqual([aside.get('a'), aside.get('b'), aside.get('c')], [[12, 0], [-32, 0], undefined]);
+  assert.deepEqual([aside.get('lock'), aside.get('free')], [[-12, 0], undefined]);
+  // Two that collide there: with one line each they need less room, and neither leaves the screen.
+  const both = makeRoom([label('a', 30, 100), label('b', 95, 100)], [], space);
+  assert.deepEqual([[...both.short], both.aside.get('a'), both.aside.get('b')], [['a', 'b'], [2, 0], undefined]);
+});
+
+test('a crowded plan does without its quiet buttons, whoever is where and whatever the labels say', () => {
+  const labels = [label('a', 100, 100), label('b', 300, 100, { mark: 10, short: { w: 70, h: 20 } })];
+  const buttons = [{ ...button('lock', 200, 200), quiet: true }, button('open', 300, 200)];
+  const covered = 2 * 60 * 20 + 2 * 30 * 30;
+  assert.deepEqual([...makeRoom(labels, buttons, { area: covered * 4.9 }).hidden], ['lock']);
+  assert.equal(makeRoom(labels, buttons, { area: covered * 5.1 }).hidden.size, 0);
+  assert.equal(makeRoom(labels, buttons).hidden.size, 0, 'where buttons may not hide');
+  // What is hidden is in nobody's way.
+  const near = [button('open', 100, 130), { ...button('lock', 100, 128), quiet: true }];
+  assert.equal(makeRoom(labels, near, { area: 1000 }).aside.has('open'), true);
+  assert.deepEqual(makeRoom([], near, { area: 1000 }).aside.size, 0);
+});
+
 test('a button steps the shortest way off a label, or stays where that would be far or on another', () => {
   const { aside } = makeRoom([label('a', 100, 100)], [button('lock', 105, 70), button('dock', 100, 100)]);
   assert.deepEqual(aside.get('lock'), [0, -7]);

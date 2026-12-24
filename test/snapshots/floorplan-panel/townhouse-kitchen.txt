@@ -358,6 +358,22 @@
 <div class="facts">Last meal 07:30</div>
 <div class="btns">
 <button class="pill" data-act="press" data-id="feeder" data-button="feed">Feed now</button></div></div>
+<div class="sec">
+<div class="h">Music</div>
+<div class="kv">
+<div class="k">
+<ha-icon icon="mdi:speaker-play"></ha-icon>Kitchen · Morning Song</div>
+<div class="btns">
+<button class="pill on" data-act="spk" data-e="media_player.kitchen" aria-label="Play or pause">
+<ha-icon icon="mdi:pause"></ha-icon></button>
+<button class="pill" data-act="more" data-e="media_player.kitchen">More</button></div></div></div>
+<div class="sec">
+<div class="h">Detectors</div>
+<div class="kv">
+<div class="k">
+<ha-icon icon="mdi:meter-gas-outline"></ha-icon>No gas detected</div>
+<div class="btns">
+<button class="pill" data-act="more" data-e="binary_sensor.kitchen_gas">More</button></div></div></div>
 <button class="pill clean" data-act="cleanroom" data-id="kitchen" data-robot="robot-down">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon>Vacuum this room · Dusty</button></div></div>
 <div class="ov wpop" id="wpop">
@@ -370,14 +386,20 @@
 
 ## Buttons
 [0] data-n=all data-light=adjust ""
-  tap 1: html 6457da97
+  tap 1: html ad9ec1b9
 [1] data-n=0 data-light=adjust ""
-  tap 1: html d9431d00
+  tap 1: html ceae0e8a
 [2] data-n=1 data-light=switch "On"
-  tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf"]}; html 0c130b52
+  tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf"]}; html 304804c0
 [3] data-e=sensor.feeder_scale data-act=more "More"
-  tap 1: more-info sensor.feeder_scale; html 0c130b52
+  tap 1: more-info sensor.feeder_scale; html 304804c0
 [4] data-act=press data-button=feed data-id=feeder "Feed now"
-  tap 1: button text "Tap again"; button class "pill warn"; html 314ede59
-[5] data-act=cleanroom data-id=kitchen data-robot=robot-down "Vacuum this room · Dusty"
-  tap 1: call vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}; toast "Vacuum heading to kitchen"; html 9d18da5d
+  tap 1: button text "Tap again"; button class "pill warn"; html 35dad5f3
+[5] data-e=media_player.kitchen data-act=spk ""
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.kitchen"}; html 304804c0
+[6] data-e=media_player.kitchen data-act=more "More"
+  tap 1: more-info media_player.kitchen; html 304804c0
+[7] data-e=binary_sensor.kitchen_gas data-act=more "More"
+  tap 1: more-info binary_sensor.kitchen_gas; html 304804c0
+[8] data-act=cleanroom data-id=kitchen data-robot=robot-down "Vacuum this room · Dusty"
+  tap 1: call vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}; toast "Vacuum heading to kitchen"; html ae276fa3

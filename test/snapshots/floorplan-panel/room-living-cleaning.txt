@@ -442,6 +442,15 @@
 <div class="btns" style="margin-top:calc(var(--u)*1.2)">
 <button class="pill warn" data-act="mode" data-m="heat">Heat</button>
 <button class="pill " data-act="mode" data-m="off">Off</button></div></div>
+<div class="sec">
+<div class="h">Music</div>
+<div class="kv">
+<div class="k">
+<ha-icon icon="mdi:speaker-play"></ha-icon>Lounge · Play That Funky Music</div>
+<div class="btns">
+<button class="pill on" data-act="spk" data-e="media_player.demo_lounge_audio" aria-label="Play or pause">
+<ha-icon icon="mdi:pause"></ha-icon></button>
+<button class="pill" data-act="more" data-e="media_player.demo_lounge_audio">More</button></div></div></div>
 <button class="pill clean on" data-act="vacreturn" data-id="12" data-robot="robot">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon>Send vacuum home</button></div></div>
 <div class="ov wpop" id="wpop">
@@ -454,4 +463,4 @@
 
 ## Buttons
 [0] data-act=vacreturn data-id=12 data-robot=robot "Send vacuum home"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum going home"; html 73bd8b29
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; toast "Vacuum going home"; html 678a1aff

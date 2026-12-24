@@ -95,8 +95,8 @@ button,select{font-family:inherit;color:inherit;-webkit-appearance:none;appearan
 .abtn.bad,.abtn.arm{background:rgba(255,93,93,.22);border-color:rgba(255,93,93,.65);color:#ffc2c2}
 .abtn.good{background:rgba(125,255,176,.12);border-color:rgba(125,255,176,.45);color:#c4ffdc}
 .abtn.on,.abtn.run{box-shadow:0 0 calc(var(--u)*2.4) rgba(125,211,252,.3)}
-:host{--rail-width:calc(clamp(308px,29vw,410px)*var(--text,1));--edge:calc(var(--u)*2.2);--low:0px;--map-accent:#7dd3fc}
-.head{container-type:inline-size;flex:none;flex-wrap:nowrap;--u:clamp(4.5px,.7vmin,7px);gap:clamp(8px,1vw,16px);--steady:calc(1/var(--text,1));--calm:calc(min(var(--text,1),1.2)/var(--text,1))}
+:host{--rail-width:calc(clamp(308px,29vw,410px)*var(--text,1));--edge:calc(var(--u)*2.2);--low:0px;--map-accent:#7dd3fc;--steady:calc(1/var(--text,1));--calm:calc(min(var(--text,1),1.2)/var(--text,1))}
+.head{container-type:inline-size;flex:none;flex-wrap:nowrap;--u:clamp(4.5px,.7vmin,7px);gap:clamp(8px,1vw,16px)}
 .head .h1{font-size:calc(clamp(38px,6vmin,60px)*var(--steady))}
 .head .h2{font-size:calc(clamp(12px,1.55vmin,16px)*var(--calm));line-height:1.2}
 .head .sum{flex:1 1 0;gap:3px;line-height:1.2}
@@ -439,7 +439,7 @@ to{opacity:1}
 .x:active{scale:.9}
 .kv+.kv{margin-top:6px}
 .kv{display:flex;align-items:center;justify-content:space-between;min-height:44px;flex-wrap:wrap;gap:calc(var(--u)*1.4);font-size:calc(var(--u)*2.1)}
-.kv .k{display:flex;align-items:center;gap:calc(var(--u)*1.2);opacity:.85;min-width:0;white-space:nowrap}
+.kv .k{display:flex;align-items:center;gap:calc(var(--u)*1.2);opacity:.85;min-width:0;overflow-wrap:anywhere}
 .kv .k ha-icon{flex:none;--mdc-icon-size:calc(var(--u)*3.2)}
 .btns{display:flex;flex-wrap:wrap;gap:calc(var(--u)*0.8)}
 .kv:has([data-act=svc]){flex-wrap:nowrap}
@@ -756,7 +756,7 @@ to{transform:translateY(var(--way)) rotate(var(--lean,0deg))}
 :host(.medium:not(.stacked)) .rchip .v{font-size:clamp(9px,calc(var(--k)*22px),11px)}
 :host(.stacked){--u:clamp(6px,1vw,8px)}
 :host(.stacked) .main{flex-direction:column}
-:host(.stacked) .stage{flex:none;width:100%;aspect-ratio:var(--plan);max-height:calc(var(--stH) - var(--tools) - 100px)}
+:host(.stacked) .stage{flex:none;aspect-ratio:var(--plan);max-height:calc(var(--stH) - var(--tools) - 100px)}
 :host(.stacked.narrow) .stage{max-height:calc(var(--stH) - var(--tools) - 34px)}
 :host(.v2.stacked) .side{--u:8px}
 #rc-act{padding:0;background:none;border:0;display:flex;flex-flow:row wrap;gap:calc(var(--u)*1.2);-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -774,15 +774,17 @@ to{transform:translateY(var(--way)) rotate(var(--lean,0deg))}
 :host(:is(.compact,.isport,.stacked)) #rc-act{order:-1}
 :host(.v2:is(.isport,.stacked)) #rc-act .abtn{flex-direction:row;gap:8px;min-height:56px;padding:0 8px;border-radius:18px;font-size:15px}
 :host(.v2:is(.isport,.stacked)) #rc-act .abtn ha-icon{--mdc-icon-size:26px}
-:host(.v2.isport) .stage{flex:none;aspect-ratio:var(--plan);max-height:calc(var(--stH) - var(--tools) - 175px)}
-:host(.v2:is(.isport,.stacked)) .stage{position:sticky;top:var(--map-top)}
+:host(.v2.isport) .stage{flex:none;aspect-ratio:var(--plan);max-height:calc(var(--stH) - var(--tools) - 92px)}
+:host(.v2:is(.isport,.stacked)) .stage{position:sticky;top:var(--map-top);width:calc(100% + 2*var(--edge));margin-inline:calc(-1*var(--edge))}
+:host(.v2:is(.isport,.stacked)) .stage>.floors{left:var(--edge)}
+:host(.v2:is(.isport,.stacked)) .overlay{inset-inline:var(--edge)}
 :host(.v2:is(.isport,.stacked)) .main{gap:0}
 :host(.v2:is(.isport,.stacked)) .side{position:relative;z-index:3;flex:auto;gap:10px;margin:8px calc(-1*var(--edge)) 0;padding:18px var(--edge) 14px;border-radius:26px 26px 0 0;background:linear-gradient(#151e3df7,#0e1530fa);border-top:1px solid #ffffff2e;box-shadow:0 -10px 30px #0007}
 :host(.v2:is(.isport,.stacked)) .side::before{content:"";position:absolute;top:7px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#ffffff4d}
 :host(.stacked.narrow) .main:has(>.floors) .stage{max-height:calc(var(--stH) - max(var(--tools),34px));margin-bottom:0}
 :host(.v2.stacked.narrow) .side{padding-top:34px}
 .main>.floors{position:relative;z-index:4;bottom:auto;align-self:flex-start;margin:14px 0 calc(-6px - var(--tools));background:#ffffff14}
-.main>.floors button{padding:0 14px;font-size:15px}
+:host(:is(.compact,.medium)) .floors button{padding:0 14px;font-size:calc(15px*var(--calm))}
 .main>.floors+.side{padding-top:calc(var(--tools) + 14px)!important}
 .main>.floors+.side::before{left:80%}
 :host(:not(.climate)) .cm{display:none!important}

@@ -29,9 +29,12 @@ const runningMachine = `<svg class="washer" viewBox="0 0 100 120" aria-hidden="t
 
 export function badgesHtml(model: PlanModel) {
   const place = ({ at, atPortrait }: Device): Point | undefined => (model.portrait && atPortrait) || at;
+  /** A mark for a device that shows nowhere else: a crowded plan never hides its badge. */
+  const alone = (device: Device) => (model.isElsewhere(device) ? '' : ' data-alone');
   const badge = (device: Device, symbol: string, tap = `data-more="${esc(device.entity)}"`) => {
     const at = place(device);
-    return at ? `<div class="bd" id="bd-${device.id}" data-kind="${device.kind}" ${tap} style="${model.planStyle(...at)}">${haIcon(symbol)}</div>` : '';
+    if (!at) return '';
+    return `<div class="bd" id="bd-${device.id}" data-kind="${device.kind}"${alone(device)} ${tap} style="${model.planStyle(...at)}">${haIcon(symbol)}</div>`;
   };
   const robot = (vacuum: Device<'vacuum'>) => {
     const at = place(vacuum);
@@ -39,7 +42,7 @@ export function badgesHtml(model: PlanModel) {
     const { id } = vacuum;
     const dock = `style="${model.planStyle(...at)}"`;
     return [
-      `<div class="bd" id="bd-${id}" data-kind="vacuum" data-dock="${id}" ${dock}>${haIcon('mdi:robot-vacuum')}<span class="lbl"></span></div>`,
+      `<div class="bd" id="bd-${id}" data-kind="vacuum"${alone(vacuum)} data-dock="${id}" ${dock}>${haIcon('mdi:robot-vacuum')}<span class="lbl"></span></div>`,
       vacuum.map ? `<div class="vdot" id="vdot-${id}" ${dock}><i class="nose"></i>${haIcon('mdi:robot-vacuum')}</div>` : '',
     ].join('');
   };
@@ -48,7 +51,7 @@ export function badgesHtml(model: PlanModel) {
     if (!at) return '';
     const what = `data-act="spk" data-e="${esc(player.entity)}" title="${esc(player.name)}" style="${model.planStyle(...at)}"`;
     return [
-      `<div class="spk" id="spk-${player.id}" ${what}>${haIcon('mdi:speaker')}`,
+      `<div class="spk" id="spk-${player.id}"${alone(player)} ${what}>${haIcon('mdi:speaker')}`,
       '<i class="ring"></i><i class="ring r2"></i><span class="st"></span></div>',
     ].join('');
   };

@@ -336,7 +336,7 @@
 [1] data-room=0 "Kitchen–°"
   tap 1: button class "rchip sel"; html 16a7d883
 [2] data-room=1 "Living room–°"
-  tap 1: button class "rchip sel"; html 66174cbb
+  tap 1: button class "rchip sel"; html a21ce8c7
 [3] data-room=4 "Bathroom–°"
   tap 1: button class "rchip sel"; html 5fd2ff18
 [4] data-room=5 "Office–°"

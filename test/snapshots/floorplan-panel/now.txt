@@ -375,9 +375,9 @@
 [5] data-room=0 ""
   tap 1: button class "floor sel"; html 28da4b2e
 [6] data-room=1 ""
-  tap 1: button class "floor occ sel"; html 517346b7
+  tap 1: button class "floor occ sel"; html 4366eb5b
 [7] data-room=2 ""
-  tap 1: button class "floor sel"; html 89e59bac
+  tap 1: button class "floor sel"; html 3c57f8de
 [8] data-room=3 ""
   tap 1: button class "floor sel"; html d62959a5
 [9] data-room=4 ""
@@ -397,9 +397,9 @@
 [16] data-room=0 "Kitchen23.5° · 33%"
   tap 1: button class "rchip sel"; html 28da4b2e
 [17] data-room=1 "Living room22.4° · 39%"
-  tap 1: button class "rchip occ sel"; html 517346b7
+  tap 1: button class "rchip occ sel"; html 4366eb5b
 [18] data-room=2 "Hallway"
-  tap 1: button class "rchip sm sel"; html 89e59bac
+  tap 1: button class "rchip sm sel"; html 3c57f8de
 [19] data-room=3 "Entry"
   tap 1: button class "rchip sm sel"; html d62959a5
 [20] data-room=4 "Bathroom23.9° · 56%"

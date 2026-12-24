@@ -152,6 +152,13 @@ export class PlanModel {
     return !room.lamps.length && !room.climate && this.appliances(room).length > 0 && !devicesIn(this.home, room.id, 'other').length;
   }
 
+  /** Whether a device on the plan also shows elsewhere on Home: a robot in the side panel, any other where a tap on its room leads. */
+  isElsewhere(device: Device) {
+    const { kind } = device;
+    const room = this.floor.rooms.find(({ id }) => id === device.room?.id);
+    return kind === 'vacuum' || !!room && (kind === 'appliance' || !this.isLaundry(room));
+  }
+
   /** Plan x, y as it lies on the screen (turned in portrait), from the corner of the plan box. */
   placeOnScreen(x: number, y: number): [number, number] {
     const { view } = this.floor;

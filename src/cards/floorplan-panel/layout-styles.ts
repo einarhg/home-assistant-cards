@@ -52,7 +52,7 @@ export const layoutCss = [
   :host(.medium:not(.stacked)) .rchip .v{font-size:clamp(9px,${k(22)},11px)}
   :host(.stacked){--u:clamp(6px,1vw,8px)}
   :host(.stacked) .main{flex-direction:column}
-  :host(.stacked) .stage{flex:none;width:100%;aspect-ratio:var(--plan);max-height:calc(var(--stH) - var(--tools) - ${PANEL_PEEK.stacked}px)}
+  :host(.stacked) .stage{flex:none;aspect-ratio:var(--plan);max-height:calc(var(--stH) - var(--tools) - ${PANEL_PEEK.stacked}px)}
   :host(.stacked.narrow) .stage{max-height:calc(var(--stH) - var(--tools) - ${PANEL_PEEK.cramped}px)}
   :host(.v2.stacked) .side{--u:8px}`,
   // Let the browser pan the entire card, including the gutters and header.
@@ -75,9 +75,12 @@ export const layoutCss = [
   :host(.v2:is(.isport,.stacked)) #rc-act .abtn{flex-direction:row;gap:8px;min-height:56px;padding:0 8px;border-radius:18px;font-size:15px}
   :host(.v2:is(.isport,.stacked)) #rc-act .abtn ha-icon{--mdc-icon-size:26px}`,
   // There the plan is pinned at the same place and size on every tab, and the panel slides over it like a sheet. On an
-  // upright phone the plan is as high as it needs, and leaves room for the panel's first buttons.
+  // upright phone the plan is as high as it needs, and leaves room for the panel's first buttons. It goes from edge to edge of the
+  // screen: what stands on it keeps clear of those (label-fit.ts).
   `:host(.v2.isport) .stage{flex:none;aspect-ratio:var(--plan);max-height:calc(var(--stH) - var(--tools) - ${PANEL_PEEK.isport}px)}
-  :host(.v2:is(.isport,.stacked)) .stage{position:sticky;top:var(--map-top)}
+  :host(.v2:is(.isport,.stacked)) .stage{position:sticky;top:var(--map-top);width:calc(100% + 2*var(--edge));margin-inline:calc(-1*var(--edge))}
+  :host(.v2:is(.isport,.stacked)) .stage>.floors{left:var(--edge)}
+  :host(.v2:is(.isport,.stacked)) .overlay{inset-inline:var(--edge)}
   :host(.v2:is(.isport,.stacked)) .main{gap:0}
   :host(.v2:is(.isport,.stacked)) .side{position:relative;z-index:3;flex:auto;gap:10px;margin:8px calc(-1*var(--edge)) 0;
     padding:18px var(--edge) 14px;border-radius:26px 26px 0 0;background:linear-gradient(#151e3df7,#0e1530fa);
@@ -87,7 +90,7 @@ export const layoutCss = [
   :host(.stacked.narrow) .main:has(>.floors) .stage{max-height:calc(var(--stH) - max(var(--tools),${PANEL_PEEK.cramped}px));margin-bottom:0}
   :host(.v2.stacked.narrow) .side{padding-top:${PANEL_PEEK.cramped}px}
   .main>.floors{position:relative;z-index:4;bottom:auto;align-self:flex-start;margin:14px 0 calc(-6px - var(--tools));background:#ffffff14}
-  .main>.floors button{padding:0 14px;font-size:15px}
+  :host(:is(.compact,.medium)) .floors button{padding:0 14px;font-size:calc(15px*var(--calm))}
   .main>.floors+.side{padding-top:calc(var(--tools) + 14px)!important}
   .main>.floors+.side::before{left:80%}`,
 ].join('');

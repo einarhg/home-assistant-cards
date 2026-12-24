@@ -44,7 +44,7 @@ export const roomSheetCss = [
   `.rb ha-icon{--mdc-icon-size:${u(3.2)}}`,
   roomLightsCss, adjustCss, closeCss,
   `.kv+.kv{margin-top:6px}.kv{display:flex;align-items:center;justify-content:space-between;min-height:44px;flex-wrap:wrap;gap:${u(1.4)};font-size:${u(2.1)}}`,
-  `.kv .k{display:flex;align-items:center;gap:${u(1.2)};opacity:.85;min-width:0;white-space:nowrap}`,
+  `.kv .k{display:flex;align-items:center;gap:${u(1.2)};opacity:.85;min-width:0;overflow-wrap:anywhere}`,
   `.kv .k ha-icon{flex:none;--mdc-icon-size:${u(3.2)}}`,
   `.btns{display:flex;flex-wrap:wrap;gap:${u(.8)}}`,
   '.kv:has([data-act=svc]){flex-wrap:nowrap}.kv [data-act=svc]{min-width:44px;padding:0}',

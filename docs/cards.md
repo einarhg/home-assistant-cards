@@ -60,7 +60,8 @@ how many things need attention in [Home health](#home-health).
 
 Tap a room for its controls. First come [its lights](#a-rooms-lights), with three scenes and the rest behind their count.
 The climate card opens the Climate tab, and its temperature and mode buttons still work. Below are the room's own
-devices: locks, doors, curtains, heaters, appliances and [whatever else there is](devices.md#any-other-device), such as a mower.
+devices: locks, doors, curtains, heaters, appliances, [whatever else there is](devices.md#any-other-device), such as a mower, speakers and
+detectors.
 One row moves all the curtains of a room, and **One at a time** has a row for each. Last comes **Vacuum this room**, for rooms the robot can clean on their own.
 
 Lock a door from its room. To unlock it, tap the lock on the plan or **More** in the room, and use Home Assistant's own
@@ -139,8 +140,9 @@ page `/home-cards`, which says what to match again. A room that its map doesn't 
 
 ### Phones, folding screens and tablets
 
-- Where the side panel is below the plan, the plan is pinned and the panel slides over it, with the home's buttons first. A tap on
-  the panel's top edge slides it up, and another one back.
+- Where the side panel is below the plan, the plan goes from edge to edge of the screen, as long as the panel's first row of buttons
+  still shows. It is pinned, and the panel slides over it, with the home's buttons first. A tap on the
+  panel's top edge slides it up, and another one back.
 - On compact phones, tap a room to set its lights. The plan moves so that the room stays in view above its controls.
 - Unfolded screens (up to 939 CSS pixels wide, at least 560 high, at most 1.5 times as tall as wide, or 1.25 times below 600
   pixels) have the lamps' buttons in Lights. Landscape puts the controls beside the plan from 750 pixels. Below 600 the tabs are
@@ -155,6 +157,10 @@ page `/home-cards`, which says what to match again. A room that its map doesn't 
 - Labels on the plan that would lie on each other keep one line: the name, or the reading in Lights and Climate. When that goes for
   at least three, and a third of those with two lines, all of them get one. If one line isn't enough they step apart, and then get
   smaller. A badge under a label or on another badge steps aside, and where it can't, the label keeps one line for it.
+- Labels and badges stay whole at the edges of the screen.
+- A crowded plan, where names and badges would cover more than a fifth of it, has only the badges on Home that say something: what is on,
+  plays, is unlocked, waits or needs help. The others are where a tap on their room leads, and a robot is in the side panel. A device that
+  belongs to no room of the plan keeps its badge.
 - Every page keeps clear of a phone's camera and home bar. Home Assistant's app says how much room they take.
 
 ### Which lamps count

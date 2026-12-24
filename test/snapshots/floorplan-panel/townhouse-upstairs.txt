@@ -307,7 +307,16 @@
 <button class="pill" data-act="svc" data-s="cover.stop_cover" data-e="cover.bedroom_blind" aria-label="Stop">
 <ha-icon icon="mdi:pause"></ha-icon></button>
 <button class="pill" data-act="svc" data-s="cover.close_cover" data-e="cover.bedroom_blind" aria-label="Close">
-<ha-icon icon="mdi:arrow-down"></ha-icon></button></div></div></div></div></div>
+<ha-icon icon="mdi:arrow-down"></ha-icon></button></div></div></div>
+<div class="sec">
+<div class="h">Music</div>
+<div class="kv">
+<div class="k">
+<ha-icon icon="mdi:speaker"></ha-icon>Bedroom · Nothing playing</div>
+<div class="btns">
+<button class="pill" data-act="spk" data-e="media_player.bedroom" aria-label="Play or pause">
+<ha-icon icon="mdi:play"></ha-icon></button>
+<button class="pill" data-act="more" data-e="media_player.bedroom">More</button></div></div></div></div></div>
 <div class="ov wpop" id="wpop">
 <div class="wcol">
 <button class="x" data-act="wclose" aria-label="Close">
@@ -318,14 +327,18 @@
 
 ## Buttons
 [0] data-n=1 data-light=adjust ""
-  tap 1: html c1960bfc
+  tap 1: html 07b5f9f8
 [1] data-act=mode data-m=heat_cool "Heat/cool"
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"heat_cool"}; html 2165e7c0
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"heat_cool"}; html 5d55bf2c
 [2] data-act=mode data-m=cool "Cool"
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"cool"}; html 2165e7c0
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.upstairs","hvac_mode":"cool"}; html 5d55bf2c
 [3] data-e=cover.bedroom_blind data-act=svc data-s=cover.open_cover ""
-  tap 1: call cover.open_cover {"entity_id":"cover.bedroom_blind"}; html 2165e7c0
+  tap 1: call cover.open_cover {"entity_id":"cover.bedroom_blind"}; html 5d55bf2c
 [4] data-e=cover.bedroom_blind data-act=svc data-s=cover.stop_cover ""
-  tap 1: call cover.stop_cover {"entity_id":"cover.bedroom_blind"}; html 2165e7c0
+  tap 1: call cover.stop_cover {"entity_id":"cover.bedroom_blind"}; html 5d55bf2c
 [5] data-e=cover.bedroom_blind data-act=svc data-s=cover.close_cover ""
-  tap 1: call cover.close_cover {"entity_id":"cover.bedroom_blind"}; html 2165e7c0
+  tap 1: call cover.close_cover {"entity_id":"cover.bedroom_blind"}; html 5d55bf2c
+[6] data-e=media_player.bedroom data-act=spk ""
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.bedroom"}; html 5d55bf2c
+[7] data-e=media_player.bedroom data-act=more "More"
+  tap 1: more-info media_player.bedroom; html 5d55bf2c

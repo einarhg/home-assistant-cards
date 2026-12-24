@@ -1,7 +1,7 @@
 // The room sheet as HTML: its head (name, temperature, someone here), and below the room's lights its other sections: films,
 // the thermostat, whatever devices the room has, and last the robot.
 
-import { canLock, stateObj, stateOf } from '../../core/ha.ts';
+import { canLock, isMissing, stateObj, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { oneDecimal } from '../../core/num.ts';
 import { say, sayCount } from '../../core/say.ts';
@@ -10,10 +10,14 @@ import { wordsOf } from '../../devices/appliance/index.ts';
 import { modeName, targetText } from '../../devices/climate/thermostat.ts';
 import type { Target } from '../../devices/climate/thermostat.ts';
 import { coverLook, coverName, coverPosition, coversName } from '../../devices/cover.ts';
+import { isDetector, readDetector, wordsOf as detectorWords } from '../../devices/detector.ts';
+import type { Detector } from '../../devices/detector.ts';
 import { heaterIcon, readHeater } from '../../devices/heater.ts';
 import { readLock } from '../../devices/lock.ts';
 import { buttonsOf, readOther } from '../../devices/other/index.ts';
 import type { Other } from '../../devices/other/index.ts';
+import { readPlayer } from '../../devices/player/player.ts';
+import type { PlayerHass } from '../../devices/player/player.ts';
 import { readVacuum, roomZones } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { devicesIn, devicesOf } from '../../home/home.ts';
@@ -153,7 +157,22 @@ function otherSection(hass: HassStates | undefined, device: Other, armed: string
   ].join(''));
 }
 
-/** The room's own devices: locks and doors, curtains, heaters, appliances and whatever else there is. */
+/** A speaker goes on with what it played last, as on the plan. */
+function speakerRow(hass: PlayerHass | undefined, { entity, name }: Device<'player'>) {
+  const { state, playing, paused, title } = readPlayer(hass, entity);
+  const says = playing || paused ? title : isMissing(state) ? cap(say('offline')) : say('Nothing playing');
+  const play = [
+    playing ? ' on' : '', `data-act="spk" data-e="${esc(entity)}" aria-label="${say('Play or pause')}"`, haIcon(playing ? 'mdi:pause' : 'mdi:play'),
+  ] as const;
+  return kv(playing ? 'mdi:speaker-play' : 'mdi:speaker', `${esc(name)} · ${esc(says)}`, buttons(!isMissing(state) && play, more(entity, say('More'))));
+}
+
+function detectorRow(hass: HassStates | undefined, detector: Detector) {
+  const words = detectorWords(detector), says = readDetector(hass, detector);
+  return kv(says === 'danger' ? words.alert : detector.icon ?? words.icon, words[says], buttons(more(detector.entity, say('More'))));
+}
+
+/** The room's own devices: locks and doors, curtains, heaters, appliances, whatever else there is, speakers and detectors. */
 function deviceSections(model: PlanModel, room: MapRoom, armed: string | null) {
   const { hass, home } = model;
   const own = <K extends Parameters<typeof devicesIn>[2]>(kind: K) => devicesIn(home, room.id, kind);
@@ -164,7 +183,10 @@ function deviceSections(model: PlanModel, room: MapRoom, armed: string | null) {
   const heaters = own('heater').map((heater) => heaterRow(hass, heater)).join('');
   const machines = own('appliance').map((machine) => section(esc(machine.name),
     kv(wordsOf(machine).icon, esc(model.applianceText(machine)), buttons(['', `data-wash="${esc(machine.id)}"`, say('Details')]))));
+  const speakers = own('player').map((player) => speakerRow(hass, player)).join('');
+  const detectors = home.devices.filter(isDetector).filter((one) => one.room?.id === room.id).map((one) => detectorRow(hass, one)).join('');
   const coverTitle = coversName(hass, own('cover').map(({ entity }) => entity));
   return [doors && section(say('Door'), doors), covers && section(coverTitle, covers), heaters && section(say('Heating [title]'), heaters), ...machines,
-    ...own('other').map((device) => otherSection(hass, device, armed))].join('');
+    ...own('other').map((device) => otherSection(hass, device, armed)),
+    speakers && section(say('Music'), speakers), detectors && section(say('Detectors'), detectors)].join('');
 }

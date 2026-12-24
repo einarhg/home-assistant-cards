@@ -617,7 +617,8 @@
       "Water leak detected": "Vatnsleki greindist",
       "No water leak": "Enginn vatnsleki",
       "Leak detector offline": "Lekaskynjari án sambands",
-      "DANGER": "HÆTTA",
+      "Detectors": "Skynjarar",
+    "DANGER": "HÆTTA",
       "Clear": "Í lagi"
     },
     "Overview": {
