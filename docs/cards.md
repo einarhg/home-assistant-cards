@@ -101,7 +101,7 @@ The plan shows only light, with one button for each lamp, however many bulbs it 
 colour. A light strip can be tapped and held where it hangs, too. The rooms' names say how bright they are, and rooms without
 light are darker. Tap a room to open [its
 lights](#a-rooms-lights) beside the plan. Drag sideways across a room to dim it: the light on the plan follows. A folded
-phone has no room for the lamps' buttons.
+phone has no room for the lamps' buttons, and there a tap on a strip is one on its room.
 
 **All rooms** turns the plan into a list. The names, levels and lamps fly from their rooms into a bar for each, left and right
 as on the plan. Drag a bar to dim its room, and everything else steps aside so you see the light change. Its icon switches the
