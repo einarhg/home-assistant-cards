@@ -1,8 +1,7 @@
-// What a room's sensors, thermostat and light say.
+// What a room's sensors and thermostat say, and how it is outside.
 
-import { attrOf, freshNumber, numberOf, stateObj, stateOf } from '../core/ha.ts';
+import { attrOf, freshNumber, numberOf } from '../core/ha.ts';
 import type { HassStates } from '../core/ha.ts';
-import { clamp } from '../core/num.ts';
 import type { Home, Room } from './home.ts';
 
 type Readings = Pick<Room, 'temperature' | 'humidity' | 'climate'> & { outdoor?: boolean };
@@ -16,27 +15,6 @@ export function roomReadings(hass: HassStates | null | undefined, room: Readings
     return Number.isFinite(fallback) ? fallback : null;
   };
   return { temp: read(room.temperature, 'current_temperature'), humidity: read(room.humidity, 'current_humidity') };
-}
-
-/**
- * What a room tile shows: light on, glow colour and brightness (0.25–1), temperature, humidity,
- * and for a room with several lights how many of them are on.
- */
-export function readRoom(hass: HassStates | null | undefined, room: Room) {
-  const lights = [room.light, ...room.moreLights].map((id) => stateObj(hass, id));
-  const lit = lights.find((light) => light?.state === 'on');
-  const a = (lit ?? lights[0])?.attributes ?? {};
-  const members = attrOf(hass, room.light, 'entity_id');
-  const group = Array.isArray(members) ? members.map(String) : room.light ? [room.light] : [];
-  const bulbs = Array.isArray(members) || room.moreLights.length ? [...group, ...room.moreLights] : null;
-  return {
-    on: !!lit,
-    glow: Array.isArray(a.rgb_color) ? `rgb(${a.rgb_color.join(',')})` : '#ffc861',
-    level: a.brightness != null ? clamp(Number(a.brightness) / 255, 0.25, 1) : 0.85,
-    ...roomReadings(hass, room),
-    bulbs: bulbs?.length ?? null,
-    bulbsOn: bulbs?.filter((id) => stateOf(hass, id) === 'on').length ?? null,
-  };
 }
 
 /** Outside: the home's own sensors while they report, else the weather service's values. */
