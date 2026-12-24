@@ -45,16 +45,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { checkScenarios, minimumScenarios } from './coverage.mts';
 import { behaviors } from './behavior/index.mts';
-import { readSettings } from '../config/load.mts';
-import type { Settings } from '../config/load.mts';
-import { buildHarness } from './harness-bundle.mts';
 import type { Fixture, Scenario } from './fixture-types.mts';
 import type { ClickOptions } from './harness.ts';
-
+import { load, openPage, prepare, readCards } from './page.mts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const ORIGIN = 'http://cards.test';
-const harness = await buildHarness();
 
 const args = process.argv.slice(2);
 const update = args.includes('--update');
@@ -63,21 +58,8 @@ const other = (['webkit', 'firefox'] as const).find((name) => args.includes(`--$
 const behaviorOnly = args.includes('--behavior') || !!other;
 if (behaviorOnly && update) throw new Error('Choose --behavior or --update');
 const file = args[args.indexOf('--file') + 1];
-const built = args.includes('--file') && file ? file : join(HERE, '..', 'dist', 'home-cards.js');
-if (!existsSync(built)) throw new Error(`${built} not found: run npm run build first`);
-const cardJs = readFileSync(built);
+const cards = readCards(args.includes('--file') ? file : undefined);
 const named = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--file');
-
-/** The scenario's home, with what is different in it. */
-const homes = { example: readSettings('example') as Settings, townhouse: readSettings('townhouse') as Settings };
-function settingsOf({ home, base = 'example' }: Scenario) {
-  if (home === null) return undefined;
-  const settings = structuredClone(homes[base]);
-  home?.(settings);
-  return settings;
-}
-
-const VIEWPORTS = { wide: [1400, 900], tablet: [1024, 768], phone: [390, 844], panel: [667, 375] } as const;
 
 /** Pages working at the same time: enough to keep the processor busy, not so many that timers run late. */
 const PAGES = Math.max(2, Math.min(other === 'firefox' ? 4 : 16, Math.floor(availableParallelism() / 2)));
@@ -127,10 +109,6 @@ function formatHtml(html: string) {
 
 // --- running ----------------------------------------------------------------------------
 
-const MAP_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="400" height="300" fill="#24324a"/><path d="M40 40h200v120h120v100H40z" fill="#4b6a8f" stroke="#9fb7d6" stroke-width="4"/><circle cx="150" cy="120" r="12" fill="#fff"/></svg>`;
-
-const ART_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300"><rect width="300" height="300" fill="#7c2d12"/><circle cx="150" cy="150" r="90" fill="#f59e0b"/><circle cx="150" cy="150" r="20" fill="#111"/></svg>`;
-
 async function testCard(browser: Browser, card: string, log: (line: string) => void) {
   const fixture: Fixture = (await import(pathToFileURL(join(HERE, 'fixtures', `${card}.mts`)).href)).default;
   const snapDir = join(HERE, 'snapshots', card);
@@ -139,49 +117,19 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
     checkScenarios(card, fixture.scenarios.map((sc) => sc.name), readdirSync(snapDir));
   }
   const problems: string[] = [];
-  const openPage = async () => {
-    const page = await browser.newPage({
-      viewport: { width: VIEWPORTS.wide[0], height: VIEWPORTS.wide[1] },
-      ...(fixture.timezone ? { timezoneId: fixture.timezone } : {}),
-    });
-    page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
-    page.on('console', (m) => m.type() === 'error' && problems.push(`console error: ${m.text()}`));
-    await page.route('**/*', (route) => {
-      if (new URL(route.request().url()).origin !== ORIGIN) return route.abort();
-      const path = new URL(route.request().url()).pathname;
-      if (path === '/harness.html') return route.fulfill({ contentType: 'text/html', body: readFileSync(join(HERE, 'harness.html')) });
-      if (path === '/harness.js') return route.fulfill({ contentType: 'text/javascript', body: harness });
-      if (path === '/card.js') return route.fulfill({ contentType: 'text/javascript', body: cardJs });
-      if (path.startsWith('/api/image_proxy/')) return route.fulfill({ contentType: 'image/svg+xml', body: MAP_SVG });
-      if (path.startsWith('/api/media_player_proxy/')) return route.fulfill({ contentType: 'image/svg+xml', body: ART_SVG });
-      return route.fulfill({ status: 404, body: '' });
-    });
-    await page.goto(`${ORIGIN}/harness.html`);
-    return page;
-  };
+  const newPage = () => openPage(browser, cards, fixture, (text) => problems.push(text));
 
   let failed = 0;
   let cssSeen: string | undefined;
 
-  /** Sets the page's size and clock, and says what to mount. */
-  async function prepare(page: Page, sc: Scenario) {
-    const tag = sc.tag || fixture.tag;
-    const config = { type: `custom:${tag}`, ...(sc.config || {}) };
-    const [width, height] = VIEWPORTS[sc.viewport || 'wide'];
-    await page.setViewportSize({ width, height });
-    const time = sc.time || fixture.time;
-    if (time) await page.clock.setFixedTime(new Date(time));
-    const args: Parameters<Window['mount']> = [tag, config, sc.states, { ...sc.hass, settings: settingsOf(sc) }, sc.prep || []];
-    return args;
-  }
-  const mount = async (page: Page, sc: Scenario) => page.evaluate((args) => window.mount(...args), await prepare(page, sc));
+  const mount = async (page: Page, sc: Scenario) => page.evaluate((args) => window.mount(...args), await prepare(page, fixture, sc));
 
   // Each check gets a fresh card. Updating snapshots never changes these assertions.
   async function runChecks() {
     const results = new Map<string, string>();
     const skipped = (behaviors[card] || []).filter(({ finger, still }) => (finger && other) || (still && other === 'firefox'));
     await share((behaviors[card] || []).filter((item) => !skipped.includes(item)), 3, async (next) => {
-      const page = await openPage();
+      const page = await newPage();
       page.setDefaultTimeout(10_000); // something that never comes fails soon
       for (let item = next(); item; item = next()) {
         const { scenario, name, check } = item;
@@ -226,7 +174,7 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
   const drawn: Drawn[] = [];
   const tapped = new Set<string>(); // control labels already tapped in this card
   await inTurn(async () => {
-    const page = await openPage();
+    const page = await newPage();
     for (const sc of fixture.scenarios) {
       const html = await mount(page, sc);
       const controls = sc.controls || fixture.controls || '[data-a]';
@@ -258,11 +206,11 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
     return groups;
   });
   await share(parts, PAGES, async (next) => {
-    const page = await openPage();
+    const page = await newPage();
     for (let part = next(), first = true; part; part = next(), first = false) {
-      if (!first) await page.goto(`${ORIGIN}/harness.html`);
+      if (!first) await load(page);
       const { sc, taps } = part.item;
-      const [tag, config, , extra, prep] = await prepare(page, sc);
+      const [tag, config, , extra, prep] = await prepare(page, fixture, sc);
       for (const [i, [sel, n, opt]] of part.uses.entries()) {
         const args: Parameters<Window['clickTest']> = [tag, config, sc.states, n, sel, extra, prep, { ...opt, dom: !!fixture.dom, once: !fixture.twice }];
         const r = await page.evaluate((args) => window.clickTest(...args), args);
@@ -303,7 +251,7 @@ if (!named.length && !behaviorOnly) {
     if (dir.isDirectory() && !available.includes(dir.name) && readdirSync(join(HERE, 'snapshots', dir.name)).some((file) => file.endsWith('.txt'))) throw new Error('Orphan snapshot directory: ' + dir.name);
   }
 }
-const cards = named.length ? named : behaviorOnly ? Object.keys(behaviors) : available;
+const tested = named.length ? named : behaviorOnly ? Object.keys(behaviors) : available;
 for (const name of Object.keys(behaviors)) {
   if (!available.includes(name)) throw new Error(`No fixture for ${name}`);
 }
@@ -313,7 +261,7 @@ const launchFirefox = () => firefox.launch({
 });
 const browser = await (other === 'firefox' ? launchFirefox() : (other === 'webkit' ? webkit : chromium).launch());
 // The cards run side by side, each in its own page; each card's lines are printed together, in order.
-const runs = cards.map(async (card) => {
+const runs = tested.map(async (card) => {
   const lines = [card];
   const n = await testCard(browser, card, (line) => lines.push(line));
   lines.push(n ? `  ${n} problem(s)` : update ? '  snapshots written' : '  ok');

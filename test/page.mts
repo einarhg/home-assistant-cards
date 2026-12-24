@@ -1,0 +1,74 @@
+// The page on which the browser tests draw cards: the harness, the built cards, pictures that stand in for Home Assistant's, and
+// nothing from anywhere else.
+
+import type { Browser, Page } from 'playwright';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { readSettings } from '../config/load.mts';
+import type { Settings } from '../config/load.mts';
+import { buildHarness } from './harness-bundle.mts';
+import type { Fixture, Scenario } from './fixture-types.mts';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const HARNESS = 'http://cards.test/harness.html';
+const html = readFileSync(join(HERE, 'harness.html'));
+const script = await buildHarness();
+
+/** The cards as they were built, or another build of them. */
+export function readCards(file = join(HERE, '..', 'dist', 'home-cards.js')) {
+  if (!existsSync(file)) throw new Error(`${file} not found: run npm run build first`);
+  return readFileSync(file);
+}
+
+export const VIEWPORTS = { wide: [1400, 900], tablet: [1024, 768], phone: [390, 844], panel: [667, 375] } as const;
+
+const homes = { example: readSettings('example') as Settings, townhouse: readSettings('townhouse') as Settings };
+/** The scenario's home, with what is different in it. */
+export function settingsOf({ home, base = 'example' }: Scenario) {
+  if (home === null) return undefined;
+  const settings = structuredClone(homes[base]);
+  home?.(settings);
+  return settings;
+}
+
+const MAP_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="400" height="300" fill="#24324a"/><path d="M40 40h200v120h120v100H40z" fill="#4b6a8f" stroke="#9fb7d6" stroke-width="4"/><circle cx="150" cy="120" r="12" fill="#fff"/></svg>`;
+
+const ART_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300"><rect width="300" height="300" fill="#7c2d12"/><circle cx="150" cy="150" r="90" fill="#f59e0b"/><circle cx="150" cy="150" r="20" fill="#111"/></svg>`;
+
+/** Loads the page anew, so that nothing is left on it. */
+export const load = (page: Page) => page.goto(HARNESS);
+
+/** A page to draw on. `problem` hears of every error on it. */
+export async function openPage(browser: Browser, cards: Buffer, { timezone }: Pick<Fixture, 'timezone'>, problem: (text: string) => void) {
+  const page = await browser.newPage({
+    viewport: { width: VIEWPORTS.wide[0], height: VIEWPORTS.wide[1] },
+    ...(timezone ? { timezoneId: timezone } : {}),
+  });
+  page.on('pageerror', (e) => problem(`page error: ${e.message}`));
+  page.on('console', (m) => { if (m.type() === 'error') problem(`console error: ${m.text()}`); });
+  await page.route('**/*', (route) => {
+    const { origin, pathname: path } = new URL(route.request().url());
+    if (origin !== new URL(HARNESS).origin) return route.abort();
+    if (path === '/harness.html') return route.fulfill({ contentType: 'text/html', body: html });
+    if (path === '/harness.js') return route.fulfill({ contentType: 'text/javascript', body: script });
+    if (path === '/card.js') return route.fulfill({ contentType: 'text/javascript', body: cards });
+    if (path.startsWith('/api/image_proxy/')) return route.fulfill({ contentType: 'image/svg+xml', body: MAP_SVG });
+    if (path.startsWith('/api/media_player_proxy/')) return route.fulfill({ contentType: 'image/svg+xml', body: ART_SVG });
+    return route.fulfill({ status: 404, body: '' });
+  });
+  await load(page);
+  return page;
+}
+
+/** Sets the page's size and clock for a scenario, and says what to mount. */
+export async function prepare(page: Page, fixture: Fixture, sc: Scenario) {
+  const tag = sc.tag || fixture.tag;
+  const config = { type: `custom:${tag}`, ...(sc.config || {}) };
+  const [width, height] = VIEWPORTS[sc.viewport || 'wide'];
+  await page.setViewportSize({ width, height });
+  const time = sc.time || fixture.time;
+  if (time) await page.clock.setFixedTime(new Date(time));
+  const args: Parameters<Window['mount']> = [tag, config, sc.states, { ...sc.hass, settings: settingsOf(sc) }, sc.prep || []];
+  return args;
+}

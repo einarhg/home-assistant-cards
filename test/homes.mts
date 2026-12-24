@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 import { loadHome, readSettings } from '../config/load.mts';
 import type { Settings } from '../config/load.mts';
 import { devicesOf } from '../src/home/home.ts';
-import { buildHarness } from './harness-bundle.mts';
 import type { Extra, States } from './harness.ts';
+import { openPage, readCards } from './page.mts';
 import { townhouse, townhouseStates } from './townhouse.mts';
 
 const [name = 'example'] = process.argv.slice(2);
@@ -26,21 +26,12 @@ for (const { light, temperature, climate, name: roomName } of home.rooms) {
   if (climate) states[climate] ??= { state: 'heat', attributes: { current_temperature: 20, temperature: 21 } };
 }
 
-const [harness, browser] = await Promise.all([buildHarness(), chromium.launch()]);
+const browser = await chromium.launch();
 try {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
-  await page.route('**/*', (route) => {
-    const path = new URL(route.request().url()).pathname;
-    if (path === '/card.js') return route.fulfill({ path: 'dist/home-cards.js', contentType: 'text/javascript' });
-    if (path === '/harness.html') return route.fulfill({ path: 'test/harness.html' });
-    if (path === '/harness.js') return route.fulfill({ contentType: 'text/javascript', body: harness });
-    return route.abort();
-  });
+  const page = await openPage(browser, readCards(), {}, (text) => errors.push(text));
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.clock.setFixedTime(new Date('2026-12-20T15:20:00Z'));
-  await page.goto('http://cards.test/harness.html');
   const draw = (tag: string, states: States, set: unknown = settings, around: Extra = hass) => page.evaluate(async ({ tag, states, settings, hass }) => {
     await window.mount(tag, {}, states, { ...hass, settings });
     const root = document.body.firstElementChild?.shadowRoot;
