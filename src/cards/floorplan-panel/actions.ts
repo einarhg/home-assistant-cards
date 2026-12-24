@@ -14,6 +14,7 @@ import { SETTINGS_PAGE } from '../../home/store.ts';
 import { bindHold } from '../../ui/hold.ts';
 import { openMenu } from '../../ui/menu.ts';
 import type { HomeMap } from './card.ts';
+import { slidePanel } from './page.ts';
 import { EVERYWHERE } from './rail.ts';
 
 type Control = HTMLElement | SVGElement;
@@ -134,6 +135,8 @@ export function wireActions(card: HomeMap) {
     if (!(ev.target instanceof Element)) return;
     if (ev.target.id === 'wpop') return card.popup.close();
     if (ev.target.matches('.overlay,.tiles')) return card.overlay.close();
+    // Its edge, where the panel slides over the plan
+    if (ev.target.id === 'rail' && card.matches('.isport,.stacked')) return slidePanel(root);
     const el = ev.target.closest(selector);
     if (!el && card.room && ev.target.closest('#stage')) {
       card.showRoom(undefined);

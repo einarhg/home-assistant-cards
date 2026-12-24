@@ -14,6 +14,21 @@ const floorsHtml = ({ floors }: Home, floor: Floor) => floors.length < 2 ? ''
   : `<div class="seg floors" role="group" aria-label="${say('Floor')}">${floors.map(({ id, name }) =>
     `<button class="${id === floor.id ? 'on' : ''}" data-floor="${esc(id)}" aria-pressed="${id === floor.id}">${esc(name)}</button>`).join('')}</div>`;
 
+/** Puts the floors' buttons under the plan, or at the top of the panel that slides over it. */
+export function placeFloors(root: ShadowRoot, onPanel: boolean) {
+  const floors = root.querySelector('.floors');
+  if (!floors || onPanel === !floors.closest('.stage')) return;
+  if (onPanel) root.getElementById('rail')!.before(floors);
+  else root.getElementById('plan')!.after(floors);
+}
+
+/** Slides the side panel up over the plan, as far as its edge can still be tapped below the top bar, or back. */
+export function slidePanel(root: ShadowRoot) {
+  const page = root.getElementById('root')!;
+  const room = root.getElementById('rail')!.getBoundingClientRect().top - root.querySelector('.head')!.getBoundingClientRect().bottom;
+  page.scrollTo({ top: page.scrollTop > 20 ? 0 : Math.min(room, 0.6 * page.clientHeight), behavior: 'smooth' });
+}
+
 export const pageHtml = (home: Home, floor: Floor) =>
   [
     '<div class="bg" id="bg"></div><div class="shade"></div><div class="alarm"></div>',

@@ -13,7 +13,7 @@ export const layoutCss = [
   :host(.compact) .head .h1{font-size:28px}
   :host(.compact) .head .sum .s2{font-size:12.5px}
   :host(.compact) .head .chip{min-height:44px;min-width:44px}
-  :host(.compact) :is(.fx,.spk .st){display:none!important}
+  :host(.compact) .fx,:host(:is(.compact,.narrow)) .spk .st{display:none!important}
   :host(.compact) .bd .lbl{top:50%;left:100%;transform:translateY(-50%);margin:0 0 0 4px}
   :host(.compact) .rchip{padding:4px;border-radius:10px}
   :host(.narrow){--low:60px;--under:#0a1226}
@@ -33,7 +33,8 @@ export const layoutCss = [
   @container (max-width:660px){
     :host(.medium) .clock .h2{display:none}
   }
-  :host(.compact) .bd,:host(.compact) .spk{min-width:26px;min-height:26px}`,
+  :host(.compact) :is(.bd,.spk){min-width:26px;min-height:26px}
+  :host(.compact) :is(.bd,.spk) ha-icon{--mdc-icon-size:max(15px,${k(21)})}`,
   // Unfolded phones keep the horizontal plan and fixture controls in both orientations.
   `:host(.medium){--u:clamp(6px,.8vw,7px)}
   :host(.medium) .head{--u:4.5px;gap:8px}
@@ -44,14 +45,15 @@ export const layoutCss = [
   :host(.medium) .rchip{padding:3px 5px;border-radius:10px}
   :host(.medium) .rchip .n{font-size:11px}
   :host(.medium) .rchip .v{font-size:11px;height:auto}
-  :host(.medium) :is(.fx,.bd,.spk){min-width:22px;min-height:22px}
-  :host(.medium) :is(.fx,.bd,.spk) ha-icon{--mdc-icon-size:14px}
+  :host(.medium) :is(.fx,.bd,.spk){--grown:calc(8px*(var(--text,1) - 1));min-width:calc(22px + var(--grown));min-height:calc(22px + var(--grown))}
+  :host(.medium) :is(.fx,.bd,.spk) ha-icon{--mdc-icon-size:calc(14px + var(--grown))}
   :host(.medium:not(.stacked)) .rchip{padding:2px 4px;gap:0}
   :host(.medium:not(.stacked)) .rchip .n{font-size:clamp(9px,${k(24)},11px)}
   :host(.medium:not(.stacked)) .rchip .v{font-size:clamp(9px,${k(22)},11px)}
   :host(.stacked){--u:clamp(6px,1vw,8px)}
   :host(.stacked) .main{flex-direction:column}
   :host(.stacked) .stage{flex:none;width:100%;aspect-ratio:var(--plan);max-height:calc(var(--stH) - var(--tools) - ${PANEL_PEEK.stacked}px)}
+  :host(.stacked.narrow) .stage{max-height:calc(var(--stH) - var(--tools) - ${PANEL_PEEK.cramped}px)}
   :host(.v2.stacked) .side{--u:8px}`,
   // Let the browser pan the entire card, including the gutters and header.
   `#rc-act{padding:0;background:none;border:0;display:flex;flex-flow:row wrap;
@@ -80,5 +82,11 @@ export const layoutCss = [
     padding:18px var(--edge) 14px;border-radius:26px 26px 0 0;background:linear-gradient(#151e3df7,#0e1530fa);
     border-top:1px solid #ffffff2e;box-shadow:0 -10px 30px #0007}
   :host(.v2:is(.isport,.stacked)) .side::before{content:"";position:absolute;top:7px;left:50%;width:44px;height:5px;margin-left:-22px;
-    border-radius:3px;background:#ffffff4d}`,
+    border-radius:3px;background:#ffffff4d}
+  :host(.stacked.narrow) .main:has(>.floors) .stage{max-height:calc(var(--stH) - max(var(--tools),${PANEL_PEEK.cramped}px));margin-bottom:0}
+  :host(.v2.stacked.narrow) .side{padding-top:${PANEL_PEEK.cramped}px}
+  .main>.floors{position:relative;z-index:4;bottom:auto;align-self:flex-start;margin:14px 0 calc(-6px - var(--tools));background:#ffffff14}
+  .main>.floors button{padding:0 14px;font-size:15px}
+  .main>.floors+.side{padding-top:calc(var(--tools) + 14px)!important}
+  .main>.floors+.side::before{left:80%}`,
 ].join('');

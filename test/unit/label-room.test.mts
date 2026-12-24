@@ -28,9 +28,21 @@ test('names that still collide step apart, and only then get smaller', () => {
   for (const part of between.smaller.values()) assert.ok(part >= 11 / 16 && part < 1, 'still large enough to read');
 });
 
+test('once three labels have room for one line only, and a third of them all, every label has one', () => {
+  const four = [label('a', 100, 100), label('b', 162, 100), label('c', 100, 200), label('d', 172, 200)];
+  assert.deepEqual([...makeRoom([...four, label('e', 100, 300)], []).short].sort(), ['a', 'b', 'c', 'd', 'e']);
+  const far = Array.from({ length: 6 }, (_, i) => label(`far${i}`, 100, 300 + 100 * i));
+  assert.deepEqual([...makeRoom([...four, ...far], []).short].sort(), ['a', 'b', 'c']);
+  assert.equal(makeRoom([label('a', 100, 100, { short: undefined }), label('b', 110, 100, { short: undefined })], []).short.size, 0);
+});
+
 test('a button steps the shortest way off a label, or stays where that would be far or on another', () => {
   const { aside } = makeRoom([label('a', 100, 100)], [button('lock', 105, 70), button('dock', 100, 100)]);
   assert.deepEqual(aside.get('lock'), [0, -7]);
   assert.deepEqual(aside.get('dock'), [0, 37]);
-  assert.equal(makeRoom([label('a', 100, 100, { w: 200, h: 120 })], [button('deep', 100, 100)]).aside.size, 0);
+  const wide = { w: 200, h: 120 };
+  assert.equal(makeRoom([label('a', 100, 100, { ...wide, short: undefined })], [button('deep', 100, 100)]).aside.size, 0);
+  // Unless the label can say less.
+  const less = makeRoom([label('a', 100, 100, wide)], [button('deep', 100, 100)]);
+  assert.deepEqual([[...less.short], less.aside.get('deep')], [['a'], [0, -27]]);
 });

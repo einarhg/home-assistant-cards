@@ -1,4 +1,5 @@
 import { humanize } from '../../src/core/text.ts';
+import { crowded, crowdedStates } from '../crowded.mts';
 import { townhouse, townhouseStates } from '../townhouse.mts';
 import type { Fixture } from '../fixture-types.mts';
 import { films, PLEX, TV, withFilms } from '../states.mts';
@@ -751,6 +752,15 @@ export default {
       hass: hass(DAY, null, { 'history/history_during_period': { [POS]: TRACK } }),
       prep: [{ click: '#rc6' }],
       controls: SHEET,
+      actions: [],
+    },
+    {
+      name: 'crowded',
+      about: 'A house with sixteen rooms, long names, two floors and many devices.',
+      states: { ...base, ...crowdedStates, 'media_player.demo_lounge_audio': PLAYING },
+      home: crowded,
+      hass: hass(NOW),
+      controls: '[data-floor]',
       actions: [],
     },
     {

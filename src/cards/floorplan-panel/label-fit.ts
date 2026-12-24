@@ -13,7 +13,7 @@ export class LabelFit {
   }
 
   /**
-   * Measures only when something has another size than the last time.
+   * Measures only when something has another size or place than the last time. A plan that turns moves everything at the same scale.
    * `scale`: of the plan. `reading`: the view is about the rooms' readings, so a label with room for one line keeps that and not the name.
    */
   fit(scale: string, reading: boolean) {
@@ -25,26 +25,24 @@ export class LabelFit {
     // Digits are all as wide, so a reading that changes keeps its size.
     const letters = labels[0] && getComputedStyle(labels[0].querySelector('.n')!).fontSize;
     const sizes = [scale, root.host.className, reading, letters,
-      ...[...labels, ...buttons].map((el) => `${el.id} ${el.className} ${el.textContent?.length}`)].join();
+      ...[...labels, ...buttons].map((el) => `${el.id} ${el.className} ${el.style.left} ${el.style.top} ${el.textContent?.length}`)].join();
     const { last } = this;
     if (sizes === last.sizes && sheet === last.sheet) return;
     if (sheet === last.sheet) while (last.rules--) sheet.deleteRule(sheet.cssRules.length - 1);
     const before = sheet.cssRules.length;
 
     const spot = (el: HTMLElement) => ({ id: el.id, x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight });
-    const second = new Set<string>(); // the labels with two lines
     const room = makeRoom(labels.filter((el) => el.offsetWidth).map((el) => {
       const [name, value] = [el.querySelector<HTMLElement>('.n')!, el.querySelector<HTMLElement>('.v')!];
       const box = spot(el);
       const two = value.offsetWidth > 0;
-      if (two) second.add(el.id);
       const [kept, other] = reading && two ? [value, name] : [name, value];
-      const short = two ? { w: box.w - Math.max(0, other.offsetWidth - kept.offsetWidth), h: box.h - other.offsetHeight } : box;
-      return { ...box, short: { w: short.w, h: short.h }, letters: parseFloat(getComputedStyle(kept).fontSize) };
+      const short = two ? { w: box.w - Math.max(0, other.offsetWidth - kept.offsetWidth), h: box.h - other.offsetHeight } : undefined;
+      return { ...box, short, letters: parseFloat(getComputedStyle(kept).fontSize) };
     }), buttons.filter((el) => el.offsetWidth).map(spot));
 
     const rule = (id: string, inside: string, css: string) => sheet.insertRule(`#${CSS.escape(id)}${inside}{${css}}`, sheet.cssRules.length);
-    for (const id of room.short) if (second.has(id)) rule(id, reading ? ' .n' : ' .v', 'display:none');
+    for (const id of room.short) rule(id, reading ? ' .n' : ' .v', 'display:none');
     room.smaller.forEach((part, id) => rule(id, '', `transform:translate(-50%,-50%) scale(${part.toFixed(3)})`));
     room.aside.forEach(([x, y], id) => rule(id, '', `translate:${x.toFixed(1)}px ${y.toFixed(1)}px`));
     this.last = { sizes, sheet, rules: sheet.cssRules.length - before };

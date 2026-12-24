@@ -8,13 +8,23 @@ import type { Behavior } from './common.mts';
 const UNFOLDED = { width: 598, height: 719 };
 
 /** Which of these things that show lie on each other, by ID. */
-const collisions = (page: Page) => page.evaluate(() => {
+const collisionsNow = (page: Page) => page.evaluate(() => {
   const { root } = window.testCard();
   const shown = Array.from(root.querySelectorAll('.rchip,.over>.bd:not(.bad,.warn)'), (el) => ({ el, box: el.getBoundingClientRect() })).filter(({ box }) => box.width);
   return shown.flatMap(({ el, box }, i) => shown.slice(i + 1).filter(({ box: other }) =>
     Math.min(box.right, other.right) - Math.max(box.left, other.left) > 1.5 && Math.min(box.bottom, other.bottom) - Math.max(box.top, other.top) > 1.5)
     .map(({ el: other }) => `${el.id} ${other.id}`));
 });
+
+/** The same once the plan has its final size. */
+async function collisions(page: Page) {
+  let found = await collisionsNow(page);
+  for (let i = 0; found.length && i < 20; i++) {
+    await page.waitForTimeout(50);
+    found = await collisionsNow(page);
+  }
+  return found;
+}
 
 const has = (page: Page, ...layouts: string[]) => page.waitForFunction((names) => {
   const { card } = window.testCard();
@@ -44,9 +54,52 @@ export const largerTextOnMap: Behavior[] = [{
       await page.locator(`.low [data-tab=${tab}]`).click({ timeout: 3000 });
       assert.deepEqual(await collisions(page), [], tab);
     }
+  },
+}, {
+  name: 'a crowded home on that phone has a plan as large as the screen allows, with whole names and nothing under them', scenario: 'crowded',
+  async check(page) {
+    await page.setViewportSize(UNFOLDED);
+    await largerText(page, 1.5);
+    await has(page, 'stacked', 'narrow');
+    const box = async (selector: string) => (await page.locator(selector).first().boundingBox())!;
+    const [plan, panel, bar] = [await box('#plan'), await box('#rail'), await box('.low')];
+    assert.ok(plan.width > 0.8 * UNFOLDED.width, `${plan.width} wide`);
+    assert.ok(plan.y + plan.height <= panel.y && panel.y + 30 <= bar.y, 'the panel starts below the plan, and its edge shows');
+    for (const tab of ['home', 'lights', 'climate']) {
+      await page.locator(`.low [data-tab=${tab}]`).click({ timeout: 3000 });
+      assert.deepEqual(await collisions(page), [], tab);
+    }
     await page.locator('.low [data-tab=home]').click({ timeout: 3000 });
-    const [button, bar] = [(await page.locator('#rc-act button').first().boundingBox())!, (await page.locator('.low').boundingBox())!];
-    assert.ok(button.y + button.height <= bar.y, 'the first buttons show');
+    const readings = await page.locator('.rchip .v').evaluateAll((all) => all.filter((el) => (el as HTMLElement).offsetWidth).length);
+    assert.equal(readings, 0, 'no label has a reading when most have no room for one');
+    const floors = await box('.floors');
+    assert.ok(floors.y >= plan.y + plan.height && floors.y + floors.height <= panel.y, 'the floors’ buttons are between the two');
+    // A tap on the panel's edge slides it up, and another one back.
+    const tapEdge = async () => {
+      const { x, y, width } = await box('#rail');
+      await page.mouse.click(x + width - 40, y + 20);
+      let [before, now] = [y, NaN];
+      while (before !== now) { // until it stands still
+        await page.waitForTimeout(120);
+        [before, now] = [now, (await box('#rail')).y];
+      }
+      return now;
+    };
+    const up = await tapEdge();
+    assert.ok(up < panel.y - 100 && up >= (await box('.head')).y + (await box('.head')).height - 1, `from ${panel.y} to ${up}, below the top bar`);
+    assert.ok(Math.abs(await tapEdge() - panel.y) < 1, 'and back');
+    // On a shorter screen they would cost the plan too much, and are on the panel. They stay there with another floor.
+    await page.evaluate(() => document.documentElement.style.setProperty('--header-height', '56px'));
+    await page.setViewportSize({ width: UNFOLDED.width, height: 565 });
+    const onPanel = () => page.waitForFunction(() => {
+      const { root } = window.testCard();
+      const top = (one: string) => root.querySelector(one)!.getBoundingClientRect().top;
+      return top('.floors') >= top('#rail') && top('.floors') < top('.low');
+    }, undefined, { timeout: 3000 });
+    await onPanel();
+    await page.locator('.floors [data-floor=loft]').click({ timeout: 3000 });
+    await page.locator('.rchip', { hasText: 'Attic' }).waitFor({ timeout: 3000 });
+    await onPanel();
   },
 }, {
   name: 'where two lines don’t fit, a label keeps the name, or in Climate the reading, and has both again with room', scenario: 'now',
