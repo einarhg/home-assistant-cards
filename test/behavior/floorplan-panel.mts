@@ -109,7 +109,7 @@ export const floorplanPanel: Behavior[] = [
         for (let tap = 0; tap < 2; tap++) window.testElement(window.testCard().root, '[data-climate=raise]', HTMLButtonElement).click();
       });
       assert.equal(await room.locator('.cr-target b').textContent(), '23.0°');
-      await page.waitForTimeout(450); // both taps go as one
+      await page.waitForFunction(() => window.calls.length, undefined, { timeout: 3000 }); // both taps go as one
       assert.deepEqual(await calls(), ['climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":23}']);
       await room.locator('.cr-mode', { hasText: 'Off' }).click();
       assert.deepEqual(await calls(), ['climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"off"}']);
