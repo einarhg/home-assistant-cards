@@ -8,12 +8,13 @@ export const floorplanPanel: Behavior[] = [
   {
     name: 'a light strip is switched where it hangs, only in Lights', scenario: 'lights',
     async check(page) {
-      const tapStrip = async () => {
-        const at = await page.locator('.bulbh.strip').evaluate((strip: SVGPathElement) => {
+      // A finger lands beside the thin line, which is upright here.
+      const tapStrip = async (delay = 0) => {
+        const at = await page.locator('.bulbs.strip').evaluate((strip: SVGPathElement) => {
           const { x, y } = strip.getPointAtLength(strip.getTotalLength() * 0.95).matrixTransform(strip.getScreenCTM()!);
           return { x, y };
         });
-        await page.mouse.click(at.x, at.y);
+        await page.mouse.click(at.x + 10, at.y, { delay });
       };
       const switched = () => page.evaluate(() => JSON.stringify(window.calls).includes('light.demo_hue_lightstrip_plus_1'));
       await page.locator('[data-tab=home]').first().click();
@@ -22,6 +23,8 @@ export const floorplanPanel: Behavior[] = [
       await page.locator('[data-tab=lights]').first().click();
       await tapStrip();
       assert.equal(await switched(), true);
+      await tapStrip(700);
+      assert.ok(await page.locator('.adjust').isVisible(), 'holding it opens its warmth and colour');
     },
   },
   {

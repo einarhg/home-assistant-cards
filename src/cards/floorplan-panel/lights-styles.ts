@@ -7,13 +7,16 @@ import { k, onlyFor, SKY_INK } from '../../ui/styles.ts';
 
 /** The colour of what is lit, where it isn't a lamp's own. */
 const LIT = '#ffcf87';
+/** How wide a light strip takes a tap, on a plan of any size: enough for a finger, and no more, because the rest is the room's. */
+const STRIP_TAP = '24px';
 
 export const lightsCss = `
   ${roomHeadCss}${roomBarsCss}
   ${lampLookCss('.fx')}
   .fx{width:max(30px,${k(44)});height:max(30px,${k(44)});--mdc-icon-size:max(17px,${k(23)})}
   .fx ha-icon{--mdc-icon-size:inherit}
-  :host(.lights:not(.compact)) .bulbh.strip{pointer-events:stroke;cursor:pointer}
+  .strip-tap{fill:none;stroke:transparent;stroke-width:${STRIP_TAP};stroke-linejoin:round;vector-effect:non-scaling-stroke}
+  :host(.lights:not(.compact)) .strip-tap{pointer-events:stroke;cursor:pointer}
   .fx.on{box-shadow:0 0 ${k(18)} rgba(var(--lc),.75)}
   :host(:not(.lights)) :is(.fx,.lt){display:none!important}
   ${onlyFor(':host(.lights)', `
