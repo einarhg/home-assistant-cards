@@ -9,8 +9,9 @@ import type { Device } from '../home/home.ts';
 export const personName = (hass: HassStates | undefined, { name, entity }: Pick<Device<'person'>, 'name' | 'entity'>) =>
   name || String(attrOf(hass, entity, 'friendly_name') || '').split(' ')[0]!;
 
+export const isHome = (hass: HassStates | undefined, id: string) => stateOf(hass, id) === 'home';
 /** Where a person is, in one word; '' when unknown. */
 export function whereabouts(hass: HassStates | undefined, id: string) {
   const state = stateOf(hass, id);
-  return isMissing(state) ? '' : state === 'home' ? 'Home' : state === 'not_home' ? 'Away' : cap(state);
+  return isMissing(state) ? '' : isHome(hass, id) ? 'Home' : state === 'not_home' ? 'Away' : cap(state);
 }

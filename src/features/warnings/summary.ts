@@ -35,7 +35,7 @@ type Hass = HassStates | undefined;
 
 function problem([worst, ...others]: Warning[], outside: string) {
   if (!worst) return undefined;
-  const cold = / open$/.test(worst.text) && outside ? `, ${outside} outside` : '';
+  const cold = worst.open && outside ? `, ${outside} outside` : '';
   return `${worst.text}${cold}${others.length ? ` (+${others.length} more)` : ''}.`;
 }
 

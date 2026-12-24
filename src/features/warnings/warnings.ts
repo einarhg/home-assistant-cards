@@ -22,6 +22,8 @@ export interface Warning {
   room?: string;
   appliance?: string;
   settings?: true;
+  /** A door is open, so what it is like outside matters. */
+  open?: true;
 }
 
 function climateWarning(hass: HassStates | undefined, room: Room, now: number): Warning | undefined {
@@ -45,7 +47,7 @@ export function warnings(hass: HassStates | undefined, home: Home, now = Date.no
   const found: (Warning | false | '' | undefined)[] = [
     ...detectors.filter(({ says }) => says === 'danger').map(({ detector: { entity }, text, icon }): Warning => ({ level: 3, text, entity, icon })),
     // A door between rooms may stay open.
-    ...doors.filter((door) => on(door) && !door.inside).map(({ entity, name }): Warning => ({ level: 2, text: `${name} open`, entity })),
+    ...doors.filter((door) => on(door) && !door.inside).map(({ entity, name }): Warning => ({ level: 2, text: `${name} open`, entity, open: true })),
     ...detectors.filter(({ says }) => says === 'offline').map(({ detector: { entity }, text }): Warning => ({ level: 2, text, entity })),
     ...doors.filter(offline)
       .map(({ entity, name }): Warning => ({ level: 2, text: `${doors.length > 1 ? name : 'Door'} sensor offline`, entity })),

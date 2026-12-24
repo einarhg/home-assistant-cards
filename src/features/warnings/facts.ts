@@ -9,7 +9,7 @@ import { lampsOn } from '../../devices/light/lamps.ts';
 import { detectorsOf } from '../../devices/detector.ts';
 import { readLock } from '../../devices/lock.ts';
 import { troubleOf } from '../../devices/other/index.ts';
-import { personName, whereabouts } from '../../devices/person.ts';
+import { isHome, personName, whereabouts } from '../../devices/person.ts';
 import { devicesOf, lampsOf } from '../../home/home.ts';
 import type { Device, Home } from '../../home/home.ts';
 
@@ -28,9 +28,9 @@ export interface Fact {
 /** `named`: the home has several locks. */
 function lockFact(hass: Hass, lock: Device<'lock'>, named: boolean): Fact {
   const { entity } = lock;
-  const { state, icon, tone, word } = readLock(hass, lock);
-  const who = named ? lock.name : ['jammed', 'offline'].includes(word) ? 'Lock' : 'Door';
-  const text = word.endsWith('…') && !named ? cap(word) : `${who} ${word}`;
+  const { state, icon, tone, word, about } = readLock(hass, lock);
+  const who = named ? lock.name : about === 'lock' ? 'Lock' : 'Door';
+  const text = about === 'moving' && !named ? cap(word) : `${who} ${word}`;
   return {
     icon, text, tone: tone === 'warn' || tone === 'bad' ? 'warn' : '',
     ...(canLock(state) ? { hint: 'tap to lock', tap: { do: 'lock', entity } } : { tap: { do: 'info', entity } }),
@@ -65,7 +65,7 @@ export function homeFacts(hass: Hass, home: Home): Fact[] {
     ...people.flatMap((person): Fact[] => {
       const where = whereabouts(hass, person.entity);
       const text = people.length > 1 ? `${personName(hass, person)} · ${where.toLowerCase()}` : where;
-      return where ? [{ icon: 'mdi:account', text, tone: where === 'Home' ? 'good' : '' }] : [];
+      return where ? [{ icon: 'mdi:account', text, tone: isHome(hass, person.entity) ? 'good' : '' }] : [];
     }),
   ];
 }
