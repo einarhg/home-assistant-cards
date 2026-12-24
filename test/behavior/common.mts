@@ -124,8 +124,20 @@ export async function swipe(page: Page, selector: string, from: Place, to: Place
     type, touchPoints: part == null ? [] : [{ x: start.x + (end.x - start.x) * part, y: start.y + (end.y - start.y) * part }],
   });
   await client.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  // The page takes the movement in later than it is sent, on a busy computer much later. Or it scrolls, and gets no more of it.
+  const arrived = page.evaluate(({ x, y }) => new Promise<void>((done) => {
+    const stop = new AbortController();
+    const see = (e: PointerEvent) => {
+      if (e.type === 'pointermove' && Math.hypot(e.clientX - x, e.clientY - y) > 2) return;
+      stop.abort();
+      requestAnimationFrame(() => done());
+    };
+    for (const type of ['pointermove', 'pointercancel'] as const) window.addEventListener(type, see, { capture: true, signal: stop.signal });
+  }), end);
+  await page.evaluate(() => undefined); // now it listens
   // Sent together: on a busy computer a pause between them would be a hold.
   await Promise.all([touch('touchStart', 0), ...Array.from({ length: 10 }, (_, i) => touch('touchMove', (i + 1) / 10))]);
+  await arrived;
   await held?.();
   await page.waitForTimeout(120); // a finger that stops first starts no scrolling on its own
   await touch('touchEnd');
