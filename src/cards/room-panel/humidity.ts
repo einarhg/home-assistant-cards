@@ -1,22 +1,15 @@
 // The humidity line: the last 24 hours as 48 half-hour averages.
 
 import type { HistoryResult } from '../../core/history.ts';
-import { clamp } from '../../core/num.ts';
+import { averages } from '../../features/climate/day.ts';
 
 /** A half hour with no reading keeps the last value. */
-export function dayOfHumidity({ r, start, end }: HistoryResult, id: string) {
-  const points = (r[id] ?? []).map(({ at, state }) => [at, parseFloat(state)] as const).filter(([, v]) => Number.isFinite(v));
-  const sums = new Array<number>(48).fill(0);
-  const counts = new Array<number>(48).fill(0);
-  points.forEach(([t, v]) => {
-    const i = clamp(Math.floor(((t - start) / (end - start)) * 48), 0, 47);
-    sums[i]! += v;
-    counts[i]!++;
-  });
+export function dayOfHumidity(history: HistoryResult, id: string) {
+  const halfHours = averages(history, id, 48);
   const values: number[] = [];
-  let last = points.length ? points[0]![1] : null;
-  for (let i = 0; i < 48; i++) {
-    if (counts[i]!) last = sums[i]! / counts[i]!;
+  let last = halfHours.find((v) => v != null);
+  for (const v of halfHours) {
+    last = v ?? last;
     if (last != null) values.push(last);
   }
   return values;

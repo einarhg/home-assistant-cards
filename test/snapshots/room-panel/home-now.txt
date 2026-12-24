@@ -83,34 +83,34 @@
 <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
 <stop offset="0" stop-color="#6ad0ff" stop-opacity=".55"></stop>
 <stop offset="1" stop-color="#6ad0ff" stop-opacity="0"></stop></linearGradient></defs>
-<polygon points="0,60 0.0,17.2 4.3,17.2 8.5,17.2 12.8,17.2 17.0,24.1 21.3,24.1 25.5,24.1 29.8,24.1 34.0,32.2 38.3,32.2 42.6,32.2 46.8,32.2 51.1,41.3 55.3,41.3 59.6,41.3 63.8,41.3 68.1,49.4 72.3,49.4 76.6,49.4 80.9,49.4 85.1,54.0 89.4,54.0 93.6,54.0 97.9,54.0 102.1,47.1 106.4,47.1 110.6,47.1 114.9,47.1 119.1,37.9 123.4,37.9 127.7,37.9 131.9,37.9 136.2,28.7 140.4,28.7 144.7,28.7 148.9,28.7 153.2,20.7 157.4,20.7 161.7,20.7 166.0,20.7 170.2,34.4 174.5,34.4 178.7,34.4 183.0,34.4 187.2,43.7 191.5,43.7 195.7,43.7 200.0,43.7 200,60" fill="url(#sg)"></polygon>
-<polyline points="0.0,17.2 4.3,17.2 8.5,17.2 12.8,17.2 17.0,24.1 21.3,24.1 25.5,24.1 29.8,24.1 34.0,32.2 38.3,32.2 42.6,32.2 46.8,32.2 51.1,41.3 55.3,41.3 59.6,41.3 63.8,41.3 68.1,49.4 72.3,49.4 76.6,49.4 80.9,49.4 85.1,54.0 89.4,54.0 93.6,54.0 97.9,54.0 102.1,47.1 106.4,47.1 110.6,47.1 114.9,47.1 119.1,37.9 123.4,37.9 127.7,37.9 131.9,37.9 136.2,28.7 140.4,28.7 144.7,28.7 148.9,28.7 153.2,20.7 157.4,20.7 161.7,20.7 166.0,20.7 170.2,34.4 174.5,34.4 178.7,34.4 183.0,34.4 187.2,43.7 191.5,43.7 195.7,43.7 200.0,43.7" fill="none" stroke="#8fe0ff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></polyline></svg></div></div></div>
+<polygon points="0,60 0.0,17.2 4.3,17.2 8.5,17.2 12.8,17.2 17.0,23.9 21.3,24.1 25.5,24.1 29.8,24.1 34.0,31.9 38.3,32.2 42.6,32.2 46.8,32.2 51.1,41.0 55.3,41.3 59.6,41.3 63.8,41.3 68.1,49.1 72.3,49.4 76.6,49.4 80.9,49.4 85.1,53.8 89.4,54.0 93.6,54.0 97.9,54.0 102.1,47.3 106.4,47.1 110.6,47.1 114.9,47.1 119.1,38.2 123.4,37.9 127.7,37.9 131.9,37.9 136.2,29.0 140.4,28.7 144.7,28.7 148.9,28.7 153.2,20.9 157.4,20.7 161.7,20.7 166.0,20.7 170.2,34.0 174.5,34.4 178.7,34.4 183.0,34.4 187.2,43.3 191.5,43.7 195.7,43.7 200.0,43.7 200,60" fill="url(#sg)"></polygon>
+<polyline points="0.0,17.2 4.3,17.2 8.5,17.2 12.8,17.2 17.0,23.9 21.3,24.1 25.5,24.1 29.8,24.1 34.0,31.9 38.3,32.2 42.6,32.2 46.8,32.2 51.1,41.0 55.3,41.3 59.6,41.3 63.8,41.3 68.1,49.1 72.3,49.4 76.6,49.4 80.9,49.4 85.1,53.8 89.4,54.0 93.6,54.0 97.9,54.0 102.1,47.3 106.4,47.1 110.6,47.1 114.9,47.1 119.1,38.2 123.4,37.9 127.7,37.9 131.9,37.9 136.2,29.0 140.4,28.7 144.7,28.7 148.9,28.7 153.2,20.9 157.4,20.7 161.7,20.7 166.0,20.7 170.2,34.0 174.5,34.4 178.7,34.4 183.0,34.4 187.2,43.3 191.5,43.7 195.7,43.7 200.0,43.7" fill="none" stroke="#8fe0ff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></polyline></svg></div></div></div>
 <div class="toast"></div>
 
 ## Buttons
 [0] data-act=nav data-path=music "Music"
-  tap 1: navigate /harness.html/music; html 00a84538
+  tap 1: navigate /harness.html/music; html 83b2c92c
 [1] drag data-e=climate.demo_living_room_thermostat ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":25}; html 95766bf2
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":25}; html 6c53f196
 [2] data-act=minus ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":21.5}; html fd7daff7
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":21.5}; html 521b4adb
 [3] data-act=plus ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":22.5}; html 1f77938d
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":22.5}; html d8aa8f81
 [4] data-act=mode data-mode=heat ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"heat"}; html 00a84538
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"heat"}; html 83b2c92c
 [5] data-act=mode data-mode=off ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"off"}; html 00a84538
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"off"}; html 83b2c92c
 [6] data-act=light ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_living_room"]}; toast "Living room lights off"; html 093a5b6d
+  tap 1: call light.turn_off {"entity_id":["light.demo_living_room"]}; toast "Living room lights off"; html d8de29a1
 [7] data-act=nav data-path=lights ""
   tap 1: button class "lvb-i"; html 4a04d50a
 [8] data-act=scene data-ent=scene.demo_living_room_chill_2 "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_chill_2"}; html 00a84538
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_chill_2"}; html 83b2c92c
 [9] data-act=scene data-ent=scene.demo_living_room_energize "Energize"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_energize"}; html 00a84538
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_energize"}; html 83b2c92c
 [10] data-act=cleanup data-id=robot "Vacuum this roomCharged"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}; button text "Vacuum this roomStarting…"; html 4e614c02
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}; button text "Vacuum this roomStarting…"; html 2b797da6
 [11] data-act=action data-id=script.demo_goodnight "Goodnight"
-  tap 1: call script.turn_on {"entity_id":"script.demo_goodnight"}; toast "Goodnight"; html 4e64ce26
+  tap 1: call script.turn_on {"entity_id":"script.demo_goodnight"}; toast "Goodnight"; html d4625d72
 [12] slide div.lvb.on.tall "Living room50%"
-  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Living room67%"; html 6358de17
+  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Living room67%"; html 9a80e87b

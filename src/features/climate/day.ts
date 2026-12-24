@@ -1,4 +1,4 @@
-// What the sensors of the rooms said in the last 24 hours, hour by hour.
+// What the sensors of the rooms said in the last 24 hours, and its averages.
 
 import type { HassStates } from '../../core/ha.ts';
 import { HistoryRequest } from '../../core/history.ts';
@@ -8,20 +8,21 @@ export const HOUR = 3600000;
 const HOURS = 24;
 
 /**
- * The average of each hour. Home Assistant records changes, not evenly spaced samples: each reading counts for as long as it
- * lasted, and an hour without a usable one is a gap.
+ * The averages of so many equal parts of the time. Home Assistant records changes, not evenly spaced samples: each reading counts
+ * for as long as it lasted, and a part without a usable one is a gap.
  */
-export function hourly(history: HistoryResult, id: string) {
-  const bins = Array.from({ length: HOURS }, () => ({ total: 0, duration: 0 }));
+export function averages(history: HistoryResult, id: string, parts: number) {
+  const part = (history.end - history.start) / parts;
+  const bins = Array.from({ length: parts }, () => ({ total: 0, duration: 0 }));
   const samples = history.r[id] ?? [];
   samples.forEach(({ at: t, state }, i) => {
     const v = parseFloat(state);
     if (!Number.isFinite(v)) return;
     const end = Math.min(history.end, samples[i + 1]?.at ?? history.end);
-    for (let j = Math.max(0, Math.floor((t - history.start) / HOUR)); j < bins.length; j++) {
-      const start = history.start + j * HOUR;
+    for (let j = Math.max(0, Math.floor((t - history.start) / part)); j < bins.length; j++) {
+      const start = history.start + j * part;
       if (start >= end) break;
-      const duration = Math.min(end, start + HOUR) - Math.max(t, start);
+      const duration = Math.min(end, start + part) - Math.max(t, start);
       if (duration <= 0) continue;
       bins[j]!.total += duration * v;
       bins[j]!.duration += duration;
@@ -29,6 +30,9 @@ export function hourly(history: HistoryResult, id: string) {
   });
   return bins.map((b) => (b.duration ? b.total / b.duration : null));
 }
+
+/** The average of each hour of a day. */
+export const hourly = (history: HistoryResult, id: string) => averages(history, id, HOURS);
 
 /** The day of some sensors, for as long as a screen shows it. */
 export class SensorDay {

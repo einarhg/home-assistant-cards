@@ -107,6 +107,7 @@ What goes wrong most often:
 | Show every room's light as a bar, and make it work | `features/lights/rooms.ts`, `RoomControls` |
 | Know what needs attention in the home | `HealthWatch` in `features/health/watch.ts` |
 | Load history or a forecast | `HistoryRequest`, `ForecastFeed`, and `SensorDay` for a day of the rooms' sensors |
+| Average what a sensor said over a day | `averages`, `hourly` in `features/climate/day.ts` |
 | Draw a sensor's day, a room's climate, or every room's day | `chart.ts`, `room.ts` and `rooms.ts` in `features/climate/` |
 | Show a time, date or area | `timeText`, `dateText`, `areaText` |
 | Put a text on the screen, with a name or a number in it | `say`, `sayCount` in `core/say.ts` |
