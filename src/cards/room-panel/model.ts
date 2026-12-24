@@ -2,6 +2,7 @@
 
 import { attrOf, isMissing, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
+import { say } from '../../core/say.ts';
 import { clock } from '../../core/time.ts';
 import { readThermostat } from '../../devices/climate/thermostat.ts';
 import type { Target } from '../../devices/climate/thermostat.ts';
@@ -40,7 +41,8 @@ function chips(hass: States | undefined, home: Home) {
   const out: HeaderChip[] = [];
   const { temp: outside, fallback } = outsideReading(hass, home);
   if (home.weather || home.outside?.temperature) {
-    const text = outside == null ? '–°' : `${Math.round(outside)}°${fallback ? ' forecast' : ''}`;
+    const temp = outside == null ? '–°' : `${Math.round(outside)}°`;
+    const text = outside != null && fallback ? say('{temp} forecast', { temp }) : temp;
     out.push({ icon: weatherIcon(stateOf(hass, home.weather)), text, cls: fallback ? 'warn' : '', act: null });
   }
   // What is deadly covers the whole panel instead (backdrop).
@@ -56,7 +58,7 @@ function chips(hass: States | undefined, home: Home) {
   const offline = new Map(detectors.filter(({ says }) => says === 'offline').map(({ detector, icon }) => [wordsOf(detector).offline, icon]));
   for (const [text, icon] of offline) out.push({ icon, text, cls: 'warn', act: null });
   const player = mainPlayer(home);
-  if (player && readPlayer(hass, player.entity).idle) out.push({ icon: 'mdi:music', text: 'Music', cls: '', act: { act: 'nav', path: 'music' } });
+  if (player && readPlayer(hass, player.entity).idle) out.push({ icon: 'mdi:music', text: say('Music'), cls: '', act: { act: 'nav', path: 'music' } });
   return out;
 }
 
@@ -131,7 +133,7 @@ export function homePage(
     light: light(hass, room),
     lamps: roomLamps(hass, home, room),
     scenes: room.favourites,
-    films: home.films && (home.films.name ?? 'Movie night'),
+    films: home.films && (home.films.name ?? say('Movie night')),
     vacuums: vacuums.map((vacuum) => {
       const state = readVacuum(hass, vacuum);
       return {
@@ -140,7 +142,7 @@ export function homePage(
       };
     }),
     actions: actionsOn(home, 'room-panel').map(({ run, name, icon = 'mdi:gesture-tap-button' }) =>
-      ({ run, icon, on: stateOf(hass, run) === 'on', name: armed === run ? 'Tap again' : name })),
+      ({ run, icon, on: stateOf(hass, run) === 'on', name: armed === run ? say('Tap again') : name })),
     // the player while something is loaded, in the humidity's place
     player: player && !readPlayer(hass, player).idle ? player : null,
     humidity: roomReadings(hass, room).humidity,

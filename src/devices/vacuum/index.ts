@@ -2,6 +2,8 @@
 
 import { ALERT_RED, AMBER, BLUE, GREEN, VIOLET } from '../../ui/colors.ts';
 import type { CardHost } from '../../ui/host.ts';
+import type { Word } from '../../core/languages.ts';
+import { say } from '../../core/say.ts';
 import { areaText } from '../../core/units.ts';
 import type { Units } from '../../core/units.ts';
 import { floorOf } from '../../home/home.ts';
@@ -46,19 +48,20 @@ export const vacuumColour = (v: VacuumState) =>
 export function cleanedWords({ squareMetres, minutes }: Pick<VacuumState, 'squareMetres' | 'minutes'>, units: Pick<Units, 'area'>) {
   const out: string[] = [];
   if (squareMetres != null && squareMetres > 0) out.push(areaText(squareMetres, units));
-  if (minutes != null && minutes > 0) out.push(Math.max(1, Math.round(minutes)) + ' min');
+  if (minutes != null && minutes > 0) out.push(say('{n} min', { n: Math.max(1, Math.round(minutes)) }));
   return out;
 }
 
 /** The line under the status: this clean or the last one, or where the robot is. */
 export function vacuumSummary(v: VacuumState, units: Pick<Units, 'area'>) {
   const bits = cleanedWords(v, units);
-  if (v.cleaning && v.progress != null && v.progress > 0) bits.push(Math.round(v.progress) + '% done');
-  if (bits.length) return (v.cleaning || v.paused ? '' : 'Last clean · ') + bits.join(' · ');
-  return v.docked && !v.cleaning ? 'On the dock' : v.cleaning ? 'Cleaning' : v.returning ? 'On its way to the dock' : v.text;
+  if (v.cleaning && v.progress != null && v.progress > 0) bits.push(say('{n}% done', { n: Math.round(v.progress) }));
+  const facts = bits.join(' · ');
+  if (facts) return v.cleaning || v.paused ? facts : say('Last clean · {facts}', { facts });
+  return v.docked && !v.cleaning ? say('On the dock') : v.cleaning ? say('Cleaning') : v.returning ? say('On its way to the dock') : v.text;
 }
 
-const PRESSED: Partial<Record<VacuumCommand['do'], string>> = {
+const PRESSED: Partial<Record<VacuumCommand['do'], Word>> = {
   start: 'Starting…', rooms: 'Starting…', job: 'Starting…', resume: 'Resuming…', pause: 'Pausing…', home: 'Heading home…',
 };
 
@@ -89,8 +92,9 @@ export class VacuumControl {
     const call = moduleOf(vacuum).call(card.hass, vacuum, command);
     if (!call) return false;
     const request = card.call(...call);
-    const text = PRESSED[command.do];
-    if (!text) return request;
+    const word = PRESSED[command.do];
+    if (!word) return request;
+    const text = say(word);
     clearTimeout(pending.get(vacuum.id)?.timer);
     const forget = () => {
       if (pending.get(vacuum.id) !== item) return;

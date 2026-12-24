@@ -116,7 +116,7 @@ export const liveCss = [
   '.vdot.on{opacity:1}',
   `.vdot ha-icon{--mdc-icon-size:max(14px,${k(17)})}`,
   '.vdot.delayed{background:#cbd5e1;box-shadow:0 0 0 1px #062033}',
-  `.vdot.delayed::after{content:"Last seen";position:absolute;top:calc(100% + 3px);background:#10182e;color:white;
+  `.vdot.delayed::after{content:var(--last-seen);position:absolute;top:calc(100% + 3px);background:#10182e;color:white;
     font-size:11px;white-space:nowrap;border-radius:6px;padding:2px 5px}`,
   '.over>.vdot{pointer-events:none}',
   '.tv{transition:stroke .8s,filter .8s}',

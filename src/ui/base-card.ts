@@ -35,6 +35,8 @@ import type { SettingsHass } from '../home/store.ts';
 import { unknownOption } from '../home/home.ts';
 import type { Home } from '../home/home.ts';
 import { optionHtml, troubleHtml, troubleNotice } from './trouble.ts';
+import type { Word } from '../core/languages.ts';
+import { say } from '../core/say.ts';
 import { esc } from '../core/text.ts';
 import { toastCss } from './styles.ts';
 
@@ -42,13 +44,12 @@ type CardHass = HassStates & HassServices & SettingsHass;
 type ActionElement = HTMLElement | SVGElement;
 
 interface CardInfo {
-  name: string;
-  description?: string;
-  preview?: boolean;
+  name: Word;
+  description: Word;
 }
 declare global {
   interface Window {
-    customCards?: Array<CardInfo & { type: string }>;
+    customCards?: { type: string; name: string; description?: string; preview?: boolean }[];
   }
 }
 
@@ -194,11 +195,11 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
   call(domain: string, service: string, data?: ServiceData) {
     const request = callService(this.latest, domain, service, data);
     const pending = setTimeout(() => {
-      if (this.isConnected) this.toast('Waiting for Home Assistant…');
+      if (this.isConnected) this.toast(say('Waiting for Home Assistant…'));
     }, 600);
     request.then(accepted => {
       clearTimeout(pending);
-      if (!accepted && this.isConnected) this.toast('Command failed');
+      if (!accepted && this.isConnected) this.toast(say('Command failed'));
     });
     return request;
   }
@@ -259,7 +260,8 @@ export abstract class BaseCard<C extends object, H extends CardHass = CardHass> 
         this.drawAll();
       } catch (e) {
         this.drawnAs = null;
-        this.shadowRoot.innerHTML = `<div style="padding:16px;color:#f66">Card error: ${esc(e instanceof Error ? e.message : undefined)}</div>`;
+        const text = say('Card error: {message}', { message: e instanceof Error ? e.message : '' });
+        this.shadowRoot.innerHTML = `<div style="padding:16px;color:#f66">${esc(text)}</div>`;
         tellFailure(this.localName, e);
       }
     } else this.quietUpdate();
@@ -284,9 +286,10 @@ export abstract class BaseCard<C extends object, H extends CardHass = CardHass> 
  * Registers a card element and lists it in HA's card picker. Does nothing if the element
  * already exists, so loading the file twice is harmless.
  */
-export function defineCard(tag: string, cardClass: CustomElementConstructor, info: CardInfo) {
+export function defineCard(tag: string, cardClass: CustomElementConstructor, { name, description }: CardInfo) {
   if (customElements.get(tag)) return;
   customElements.define(tag, cardClass);
   window.customCards = window.customCards || [];
-  window.customCards.push({ type: tag, ...info });
+  // Read when somebody picks a card. By then the page has its language.
+  window.customCards.push({ type: tag, get name() { return say(name); }, get description() { return say(description); } });
 }

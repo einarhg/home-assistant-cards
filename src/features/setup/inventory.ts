@@ -3,6 +3,8 @@
 
 import { stateObj } from '../../core/ha.ts';
 import type { HassRegistry, HassStates } from '../../core/ha.ts';
+import type { Word } from '../../core/languages.ts';
+import { say } from '../../core/say.ts';
 import { applianceModules, stateEntity, typeOf } from '../../devices/appliance/index.ts';
 import { DETECTORS } from '../../devices/detector.ts';
 import { bestFit, findRoles } from '../../devices/facts.ts';
@@ -59,7 +61,7 @@ const OTHERS: readonly { domain: string; classes?: readonly string[] }[] = [
   { domain: 'cover', classes: ['garage', 'gate', 'door', 'damper', 'window'] }, { domain: 'siren' },
 ];
 /** What no card has anything for. A device with one of these deserves an offer. */
-const NOT_YET: readonly { domain: string; classes?: readonly string[]; what: string }[] = [
+const NOT_YET: readonly { domain: string; classes?: readonly string[]; what: Word }[] = [
   { domain: 'binary_sensor', classes: ['window'], what: 'a window sensor' },
   { domain: 'binary_sensor', classes: ['garage_door', 'opening'], what: 'a sensor for a garage door or another opening' },
 ];
@@ -118,7 +120,7 @@ function thingsOf(hass: SetupHass, device: DeviceFacts, { light, thermostat, mor
   const named = things.map((thing) => (things.filter(({ kind }) => kind === thing.kind).length > 1 ? { ...thing, name: nameOf(thing.entity!) } : thing));
   // A thermostat's own "window" is its guess that one is open.
   const telling = device.entities.filter((entity) => !thermostat || !suits(entity, { domain: 'binary_sensor', classes: ['window'] }));
-  const lacks = [...new Set(NOT_YET.filter((not) => telling.some((entity) => suits(entity, not))).map(({ what }) => what))].join(' and ');
+  const lacks = [...new Set(NOT_YET.filter((not) => telling.some((entity) => suits(entity, not))).map(({ what }) => say(what)))].join(` ${say('and')} `);
   // A wall switch that notices people too has a switch called like the device itself.
   const switches = things.length || lacks || light || thermostat ? []
     : device.entities.filter((entity) => suits(entity, { domain: 'switch' }) && (!more || nameOf(entity.id) === device.name)).map(({ id }) => id);

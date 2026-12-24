@@ -2,6 +2,7 @@
 
 import type { HassStates } from '../../core/ha.ts';
 import { oneDecimal } from '../../core/num.ts';
+import { say } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
 import { lightMembers } from '../../devices/light/lights.ts';
 import { roomLamp } from '../../home/home.ts';
@@ -17,7 +18,8 @@ type LitRoom = Home['lit'][number];
 export function roomTile(hass: HassStates | undefined, room: LitRoom, tap: string, ink?: string) {
   const r = readRoom(hass, room);
   const facts = [
-    r.temp != null && `${oneDecimal(r.temp)}°`, r.humidity != null && `${Math.round(r.humidity)}%`, r.bulbsOn != null && `${r.bulbsOn}/${r.bulbs} on`,
+    r.temp != null && `${oneDecimal(r.temp)}°`, r.humidity != null && `${Math.round(r.humidity)}%`,
+    r.bulbsOn != null && say('{n}/{all} on', { n: r.bulbsOn, all: r.bulbs! }),
   ].filter(Boolean);
   return [
     `<div class="rt${r.on ? ' on' : ''}" style="--g:${r.glow}" ${tap} role="button" tabindex="0">`,

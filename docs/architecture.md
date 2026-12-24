@@ -7,6 +7,7 @@ The code as it is today, and how to add to it. The rules are in [AGENTS.md](../A
 1. A home is described by [its settings](../config/README.md), one document in its own Home Assistant.
 2. `home/store.ts` reads them once per page, follows changes, and keeps a copy in the browser so the next page draws at
    once. A home with private modules draws from that copy only when Home Assistant doesn't answer or its settings have a mistake.
+   It also says which language the page speaks: the home's, or that of whoever is signed in.
 3. `home/settings.ts` says what they may contain. `home/home.ts` checks them and works out the *home*: one object with
    the rooms, devices, buttons and floors.
 4. `ui/base-card.ts` hands the home to each card as `this.home`, and starts the card over when it changes. Without a
@@ -19,12 +20,13 @@ All of it is one file, `dist/home-cards.js`, the same for every home. No home is
 
 | Folder | Holds |
 |---|---|
-| `src/core/` | Reading Home Assistant's states and calling its actions, numbers, units, text, time. Knows no home and no brand |
+| `src/core/` | Reading Home Assistant's states and calling its actions, numbers, units, text, time, and the texts in the language of the page. Knows no home and no brand |
 | `src/home/` | The settings: what they may contain, where they live, and the home worked out from them |
 | `src/ui/` | The base card and what is drawn everywhere: level bar, buttons, colours, styles. Knows no device |
 | `src/devices/<kind>/` | How a kind of device behaves, with [a module for each integration](devices.md#writing-a-module) |
 | `src/features/<feature>/` | What people use in any home: lights, climate, cleaning, laundry, music, films, warnings, health, the floor plan, setting up |
 | `src/cards/<card>/` | The Lovelace cards: layout, taps, and which features are on the screen |
+| `languages/` | Every text in every language but English, [a file each](../languages/README.md) |
 | `config/` | Example homes, your own one, and the code that reads them |
 | `home-assistant/` | [Blueprints](../home-assistant/README.md) for what has to happen when no card is open |
 | `tools/` | Building, releasing, the report, the plan preview, the settings in and out of Home Assistant |
@@ -59,8 +61,10 @@ What goes wrong most often:
   entity that isn't in the signature freezes on the screen.
 - **Missing isn't zero.** Use `isMissing` and `numberOf`, and show "–" or nothing.
 - **There may be none, one or several** of each device. Loop over `devicesOf(home, kind)`. Name them once there are two.
-- **Larger text.** Android makes the text larger, and no box. Let words wrap (`flex-wrap`, `min-width:min-content`), and give what holds
-  text a smallest height, not a fixed one. `largerText` in `test/behavior/common.mts` shows a card that way.
+- **Texts** go through `say`, when they are drawn and not before. [How](../languages/README.md#for-whoever-changes-the-code).
+- **Longer text.** Another language needs more room than English, and Android makes the text larger, and no box. Let words wrap
+  (`flex-wrap`, `min-width:min-content`), and give what holds text a smallest height, not a fixed one. `largerText` in
+  `test/behavior/common.mts` shows a card that way.
 - **Units.** Sensors are already in Home Assistant's unit. Compare and colour in °C with `celsius`, and write areas and
   times with `areaText` and `timeText`.
 - **Names from Home Assistant and the settings go through `esc`** before they go into HTML.
@@ -88,6 +92,7 @@ What goes wrong most often:
 | Say how a lock, a detector or a cover is, with its icon | `readLock`, `detectorsOf`, `dangerOf`, `coverLook` in `devices/` |
 | Command a robot | `VacuumControl` |
 | Call an action and say how it went | `card.call`, `card.report`, `card.toast` in `ui/base-card.ts` |
+| Change the home's settings from a card | `homeStore.change` in `home/store.ts` |
 | Run one of the home's buttons, or lock a door | `runAction`, `lockDoor` in `features/actions/` |
 | Say in a header what goes on in the home | `homeFacts` in `features/warnings/facts.ts` |
 | Draw a light bulb, or a room as a tile | `ui/bulb.ts`, `features/lights/tile.ts` |
@@ -104,6 +109,7 @@ What goes wrong most often:
 | Load history or a forecast | `HistoryRequest`, `ForecastFeed`, and `SensorDay` for a day of the rooms' sensors |
 | Draw a sensor's day, a room's climate, or every room's day | `chart.ts`, `room.ts` and `rooms.ts` in `features/climate/` |
 | Show a time, date or area | `timeText`, `dateText`, `areaText` |
+| Put a text on the screen, with a name or a number in it | `say`, `sayCount` in `core/say.ts` |
 | Turn a code into words, or make text or an address in a style safe | `humanize`, `esc`, `cssUrl` in `core/text.ts` |
 | Show a picture from Home Assistant | `pictureUrl` in `core/ha.ts` |
 | Keep an open page from loading newer cards while something is unsaved | `unsaved` of the card. `ui/self-update.ts` does the rest |
@@ -131,6 +137,10 @@ What goes wrong most often:
 5. Set it in one of the example homes, not in `config/studio/`, which proves that it is optional.
 6. Test a right and a wrong value in `test/unit/settings.test.mts`, if it has a rule of its own.
 
+### A text or a language
+
+[languages/README.md](../languages/README.md) says how. A new text is written in every language at once.
+
 ### A button, section or tab
 
 - **A script, scene, switch or button on the screen:** `actions` in the settings. No code needed.
@@ -146,7 +156,8 @@ Hide it when the home has nothing for it. Add a scenario with it.
 1. `src/cards/<name>/index.ts`, with `defineCard`, and its import in `src/home-cards.ts`.
 2. `test/fixtures/<name>.mts`, the smallest number of scenarios in `test/coverage.mts`, and its element in
    `test/homes.mts`.
-3. A section in [cards.md](cards.md), and the table in [README.md](../README.md#cards).
+3. A section in [cards.md](cards.md), and the table in [README.md](../README.md#cards). Its name and description in `defineCard` are
+   texts too.
 
 ### Something two cards need
 

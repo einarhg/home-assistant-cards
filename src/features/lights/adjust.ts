@@ -4,6 +4,7 @@
 import { stateOf } from '../../core/ha.ts';
 import type { HassState } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
+import { say, sayCount, sayWord } from '../../core/say.ts';
 import { cap, esc } from '../../core/text.ts';
 import { brightnessPct, effectsOf, hasColor, hasColorTemp, isDimmable, lightColor, lightRgb } from '../../devices/light/lights.ts';
 import { closeButton } from '../../ui/close.ts';
@@ -25,11 +26,11 @@ function warmthHtml({ attributes: a = {} }: HassState) {
   const hi = Number(a.max_color_temp_kelvin || 6500);
   const kelvin = clamp(Number(a.color_temp_kelvin || Math.round((lo + hi) / 2)), lo, hi);
   const bar = levelBarHtml({
-    level: ((kelvin - lo) / (hi - lo || 1)) * 100, scale: WARMTH_SCALE, icon: 'mdi:thermometer', name: 'Warmth', label: 'Colour temperature',
+    level: ((kelvin - lo) / (hi - lo || 1)) * 100, scale: WARMTH_SCALE, icon: 'mdi:thermometer', name: say('Warmth'), label: say('Colour temperature'),
     note: `${lo}K – ${hi}K`, value: `${kelvin}K`, attrs: `data-lv="ctk" data-lo="${lo}" data-hi="${hi}" data-step="50"`,
   });
   const whites = WHITES.filter(([white]) => white >= lo - 50 && white <= hi + 50)
-    .map(([white, name]) => `<button style="background:${whiteColor(white)}" data-light="white" data-k="${white}">${name}</button>`);
+    .map(([white, name]) => `<button style="background:${whiteColor(white)}" data-light="white" data-k="${white}">${say(name)}</button>`);
   return `${bar}<div class="wb">${whites.join('')}</div>`;
 }
 
@@ -37,19 +38,19 @@ function warmthHtml({ attributes: a = {} }: HassState) {
 function colourHtml({ attributes: { hs_color: hs } = {} }: HassState) {
   const hue = Array.isArray(hs) ? Math.round(hs[0]) : 30;
   const bar = levelBarHtml({
-    level: (hue / 360) * 100, scale: HUE_SCALE, icon: 'mdi:palette', name: 'Colour', label: 'Colour', value: '',
+    level: (hue / 360) * 100, scale: HUE_SCALE, icon: 'mdi:palette', name: say('Colour'), label: say('Colour'), value: '',
     attrs: 'data-lv="colour" data-lo="0" data-hi="360"',
   });
   const swatches = SWATCHES.map(([h, s]) =>
-    `<button class="swb" style="background:hsl(${h},${s}%,58%)" data-light="colour" data-h="${h}" data-s="${s}" aria-label="Colour"></button>`);
+    `<button class="swb" style="background:hsl(${h},${s}%,58%)" data-light="colour" data-h="${h}" data-s="${s}" aria-label="${say('Colour')}"></button>`);
   return `${bar}<div class="sw">${swatches.join('')}</div>`;
 }
 
 function effectsHtml(effects: string[], now: string) {
   if (!effects.length) return '';
-  const options = effects.map((effect) =>
-    `<option value="${esc(effect)}" ${effect === now ? 'selected' : ''}>${esc(effect === 'off' ? 'None' : cap(effect).replace(/_/g, ' '))}</option>`);
-  return `<div class="lbl">Effect</div><div class="selw"><select data-effect>${options.join('')}</select>${haIcon('mdi:chevron-down')}</div>`;
+  const nameOf = (effect: string) => (effect === 'off' ? say('None') : sayWord(cap(effect).replace(/_/g, ' ')));
+  const options = effects.map((effect) => `<option value="${esc(effect)}" ${effect === now ? 'selected' : ''}>${esc(nameOf(effect))}</option>`);
+  return `<div class="lbl">${say('Effect')}</div><div class="selw"><select data-effect>${options.join('')}</select>${haIcon('mdi:chevron-down')}</div>`;
 }
 
 /** `light`: what the lights are at together (asOneLight). `count`: how many there are. */
@@ -61,11 +62,13 @@ export function adjustHtml(name: string, light: HassState, count: number) {
   const dimmable = isDimmable(hass, id);
   return [
     `<div class="ad-top" style="--g:${lightColor(hass, id)}">`,
-    `<button class="pw${on ? ' on' : ''}" data-light="power" aria-label="Toggle ${esc(name)}">${haIcon('mdi:power')}</button>`,
+    `<button class="pw${on ? ' on' : ''}" data-light="power" aria-label="${esc(say('Toggle {name}', { name }))}">${haIcon('mdi:power')}</button>`,
     `<button class="ad-name" data-light="details"><b>${esc(name)}</b>`,
-    `<span>${count > 1 ? `${count} lights · ` : ''}${!on ? 'Off' : dimmable ? `${pct}%` : 'On'}</span></button>${closeButton('data-light="close"')}</div>`,
+    `<span>${count > 1 ? `${sayCount(count, '{n} light|{n} lights')} · ` : ''}${!on ? say('Off') : dimmable ? `${pct}%` : say('On')}</span></button>`,
+    `${closeButton('data-light="close"')}</div>`,
     dimmable ? levelBarHtml({
-      level: pct, rgb: lightRgb(hass, id), on, icon: 'mdi:brightness-6', name: 'Brightness', value: on ? `${pct}%` : 'Off', attrs: 'data-lv="brightness"',
+      level: pct, rgb: lightRgb(hass, id), on, icon: 'mdi:brightness-6', name: say('Brightness'), value: on ? `${pct}%` : say('Off'),
+      attrs: 'data-lv="brightness"',
     }) : '',
     hasColorTemp(hass, id) ? warmthHtml(light) : '',
     hasColor(hass, id) ? colourHtml(light) : '',

@@ -13,7 +13,7 @@ const at = Date.parse('2026-12-20T20:05:00Z');
 test('units and clock come from Home Assistant, and the home may ask for another clock', () => {
   assert.deepEqual(unitsOf(american), { temperature: '°F', area: 'ft²', language: 'en-US', hour12: true });
   assert.deepEqual(unitsOf({ locale: { language: 'de', time_format: 'language' } }), { temperature: '°C', area: 'm²', language: 'de', hour12: false });
-  assert.deepEqual(unitsOf({ locale: { language: 'en', time_format: 'language' } }, '24'), { temperature: '°C', area: 'm²', language: 'en-GB', hour12: false });
+  assert.deepEqual(unitsOf({ locale: { language: 'en', time_format: 'language' } }, { clock: '24' }), { temperature: '°C', area: 'm²', language: 'en-GB', hour12: false });
   assert.equal(unitsOf({ locale: { language: 'de', time_format: '12' } }).hour12, true);
   assert.equal(unitsOf().hour12, false);
 });

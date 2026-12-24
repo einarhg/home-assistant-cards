@@ -68,7 +68,7 @@ test('names that lead nowhere are mistakes: rooms, openings, the TV of the film 
     [(s) => { Object.assign(s, { modules: ['/local/robot.js'] }); }, /modules: expected named entries/],
     [(s) => { s.modules = { robot: 'https://example.com/robot.js' }; }, /modules\.robot: expected the code of a device module/],
     [(s) => { s.modules = { robot: '// export default\nexport const a = 1;' }; }, /modules\.robot: expected the code of a device module/],
-    [(s) => { s.modules = { robot: "import { a } from './a.js';\nexport default () => a;" }; }, /modules\.robot: a device module can't import anything/],
+    [(s) => { s.modules = { robot: "import { a } from './a.js';\nexport default () => a;" }; }, /modules\.robot: a device module can’t import anything/],
     [(s) => { s.chart = [{ room: 'entry' }]; }, /"entry" has no temperature sensor/],
     [(s) => { s.plan!.floors[0]!.view = [0, 0, 0, 100]; }, /width and height must be above 0/],
     [(s) => { s.plan!.cell = 0.1; }, /too small for a plan of this size/],

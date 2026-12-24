@@ -18,6 +18,7 @@ import { navigate, openMoreInfo, stateOf } from '../../core/ha.ts';
 import type { HassServices, ServiceData } from '../../core/ha.ts';
 import { HistoryRequest } from '../../core/history.ts';
 import type { HassWebSocket } from '../../core/history.ts';
+import { say } from '../../core/say.ts';
 import { clock } from '../../core/time.ts';
 import { markEmptied } from '../../devices/appliance/index.ts';
 import { ThermostatTargets } from '../../devices/climate/thermostat.ts';
@@ -208,7 +209,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
         break;
       case 'lamp': {
         const lamp = this.lamp(d.k);
-        if (lamp?.na) this.toast(`${lamp.name} is offline`);
+        if (lamp?.na) this.toast(say('{name} is offline', { name: lamp.name }));
         else if (lamp) void this.call(...switchLights(lamp.on ? 'turn_off' : 'turn_on', lamp.ids));
         break;
       }
@@ -235,7 +236,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
         break;
       case 'emptied': {
         const appliance = devicesOf(home, 'appliance').find(({ id }) => id === d.id);
-        if (appliance) void this.report(this.call(...markEmptied(appliance)), 'Marked as emptied');
+        if (appliance) void this.report(this.call(...markEmptied(appliance)), say('Marked as emptied'));
         break;
       }
       case 'more':

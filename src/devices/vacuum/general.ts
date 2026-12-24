@@ -2,6 +2,7 @@
 // when the robot can clean Home Assistant's areas (they are matched in the robot's entity settings there).
 
 import { attrOf, isMissing, numberOf, stateOf } from '../../core/ha.ts';
+import { say } from '../../core/say.ts';
 import { humanize } from '../../core/text.ts';
 import { hasDomain } from '../facts.ts';
 import type { Hass, Vacuum, VacuumModule } from './types.ts';
@@ -57,7 +58,7 @@ export const general: VacuumModule = {
   },
   layout: () => undefined,
   choices: (hass, vacuum) => speeds(hass, vacuum).length > 1 ? [{
-    id: 'fan_speed', name: 'Suction', icon: 'mdi:fan', value: String(attrOf(hass, vacuum.entity, 'fan_speed') ?? ''),
+    id: 'fan_speed', name: say('Suction'), icon: 'mdi:fan', value: String(attrOf(hass, vacuum.entity, 'fan_speed') ?? ''),
     options: speeds(hass, vacuum).map((value) => ({ value, label: humanize(value) })),
   }] : [],
   switches: () => [],

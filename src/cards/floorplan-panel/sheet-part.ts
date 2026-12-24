@@ -2,6 +2,7 @@
 
 import { openMoreInfo } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
+import { say } from '../../core/say.ts';
 import { roomLights } from '../../devices/light/lamps.ts';
 import { SceneList } from '../../devices/light/scenes.ts';
 import { buttonsOf, callOf } from '../../devices/other/index.ts';
@@ -135,10 +136,10 @@ export class SheetPart {
     switch (act) {
       case 'cleanroom':
         if (!vacuum || !zone || !room) return;
-        void card.report(card.vacuumControl.run(vacuum, { do: 'rooms', zones: [zone] }), `Vacuum heading to ${room.name.toLowerCase()}`);
+        void card.report(card.vacuumControl.run(vacuum, { do: 'rooms', zones: [zone] }), say('Vacuum heading to {room:lower}', { room: room.name }));
         return;
       case 'vacreturn':
-        if (vacuum) void card.report(card.vacuumControl.run(vacuum, { do: 'home' }), 'Vacuum going home');
+        if (vacuum) void card.report(card.vacuumControl.run(vacuum, { do: 'home' }), say('Vacuum going home'));
         return;
       case 'temp':
         if (room?.climate) card.targets.step(room.climate, Number(el.dataset.d));

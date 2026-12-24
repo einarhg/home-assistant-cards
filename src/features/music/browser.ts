@@ -9,12 +9,14 @@ import { bindPressFeedback } from '../../ui/press.ts';
 import { barHtml, itemsHtml, openedHtml, searchHtml, topHtml } from './browser-view.ts';
 import { esc } from '../../core/text.ts';
 import { fields, pictureUrl } from '../../core/ha.ts';
+import type { Word } from '../../core/languages.ts';
+import { say } from '../../core/say.ts';
 import type { Folder, LibraryHass, MediaItem, PlayerModule } from '../../devices/player/types.ts';
 import { CSS, EMBEDDED_CSS } from './browser-styles.ts';
 
 /** The tabs beside the library's folders. Recent comes first when embedded. */
-const SEARCH = { id: 'search', type: '', name: 'Search', icon: 'mdi:magnify' };
-const RECENT = { id: 'recent', type: '', name: 'Recent', icon: 'mdi:history' };
+const SEARCH = { id: 'search', type: '', name: 'Search' satisfies Word, icon: 'mdi:magnify' };
+const RECENT = { id: 'recent', type: '', name: 'Recent' satisfies Word, icon: 'mdi:history' };
 
 const PAGE = 60; // items shown before "Show more"
 const key = ({ id, type }: Folder) => `${type}|${id}`;
@@ -33,6 +35,9 @@ const errorMessage = (error: unknown, fallback: string) => {
   const message = fields(error).message;
   return typeof message === 'string' && message ? message : fallback;
 };
+
+/** What the list says when it has no items. */
+const message = (text: string) => `<div class="msg">${esc(text)}</div>`;
 
 class MusicLibrary extends HTMLElement {
   declare readonly shadowRoot: ShadowRoot;
@@ -165,7 +170,7 @@ class MusicLibrary extends HTMLElement {
         if (seq !== this.newest) return;
         if (node.id === 'recent') return this.skipRecent();
         this.loading = false;
-        this.failure = errorMessage(e, 'Could not load the library');
+        this.failure = errorMessage(e, say('Could not load the library'));
         this.drawList();
       });
   }
@@ -201,7 +206,7 @@ class MusicLibrary extends HTMLElement {
       .catch((e: unknown) => {
         if (seq !== this.newest) return;
         this.loading = false;
-        this.failure = errorMessage(e, 'Search failed');
+        this.failure = errorMessage(e, say('Search failed'));
         this.drawList();
       });
   }
@@ -215,13 +220,13 @@ class MusicLibrary extends HTMLElement {
     const accepted = Promise.resolve(order).catch(() => {})
       .then(() => hass.callService?.(...library.play(this.entity, item, mode === 'add')))
       .then(() => {
-        this.toast((mode === 'add' ? 'Added to queue: ' : 'Playing ') + item.title);
+        this.toast(say(mode === 'add' ? 'Added to queue: {title}' : 'Playing {title}', { title: item.title }));
         delete this.cache[key(RECENT)]; // its order just changed
         if (mode !== 'add') setTimeout(() => this.dispatchEvent(new CustomEvent('library-played')), 700);
         return true;
       })
       .catch((e: unknown) => {
-        this.toast(`Could not play: ${errorMessage(e, 'error')}`, true);
+        this.toast(say('Could not play: {why}', { why: errorMessage(e, say('error')) }), true);
         return false;
       });
     if (mode !== 'add') this.dispatchEvent(new CustomEvent<Played>('library-play', { detail: { title: item.title, cover, accepted } }));
@@ -360,11 +365,11 @@ class MusicLibrary extends HTMLElement {
     }
     let html;
     if (this.loading) html = '<div class="spin"></div>';
-    else if (this.failure) html = `<div class="msg">${esc(this.failure)}</div>`;
+    else if (this.failure) html = message(this.failure);
     else if (searching) {
-      if (this.query.trim().length < 2 || this.found == null) html = '<div class="msg">Type to search your music, radio and playlists</div>';
-      else html = this.found.length ? this.listHtml(this.found) : '<div class="msg">Nothing found</div>';
-    } else html = this.items && this.items.length ? this.listHtml(this.items) : '<div class="msg">Nothing here yet</div>';
+      if (this.query.trim().length < 2 || this.found == null) html = message(say('Type to search your music, radio and playlists'));
+      else html = this.found.length ? this.listHtml(this.found) : message(say('Nothing found'));
+    } else html = this.items && this.items.length ? this.listHtml(this.items) : message(say('Nothing here yet'));
     list.innerHTML = html;
     // a picture that fails to load leaves the icon behind it
     sr.querySelectorAll('img').forEach((img) =>

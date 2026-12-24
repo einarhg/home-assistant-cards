@@ -25,7 +25,7 @@
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores" aria-current="page">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Housework</span></button></nav>
 <div class="chips">
 <button class="chip al warn" id="alc" aria-haspopup="dialog" aria-label="Warnings and Home health" data-alert="" style="">
 <ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n">2</b></button></div></div>
@@ -480,7 +480,7 @@
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores" aria-current="page">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Housework</span></button></nav>
 <div class="danger banner" role="alert">
 <ha-icon icon="mdi:alert"></ha-icon><span id="danger"></span></div>
 <div class="sheet" id="sheet" inert="">
@@ -496,8 +496,8 @@
 
 ## Buttons
 [0] data-e=robot-down data-cl=robot "Dusty"
-  tap 1: html dff34da6
+  tap 1: html 48d25fba
 [1] data-e=robot-up data-cl=robot "Sweeps"
-  tap 1: button class "on"; html 2113843d
+  tap 1: button class "on"; html e48789f9
 [2] data-cl=go "Clean kitchen"
-  tap 1: call vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}; html eb48e131
+  tap 1: call vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}; html 529668dd

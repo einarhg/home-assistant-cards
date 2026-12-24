@@ -3,6 +3,7 @@
 import { stateOf } from '../../core/ha.ts';
 import type { HassRegistry, HassServices } from '../../core/ha.ts';
 import type { HassWebSocket } from '../../core/history.ts';
+import { say } from '../../core/say.ts';
 import { isUnderWay, isWaiting, readAppliance, statusWord, timeLeft, watches } from '../../devices/appliance/index.ts';
 import type { Appliance } from '../../devices/appliance/index.ts';
 import { readThermostat } from '../../devices/climate/thermostat.ts';
@@ -132,14 +133,14 @@ export class PlanModel {
     const { name } = appliance;
     const state = readAppliance(hass, appliance);
     const underWay = isUnderWay(state);
-    if (!underWay && isWaiting(hass, appliance)) return `Empty ${name.toLowerCase()}`;
+    if (!underWay && isWaiting(hass, appliance)) return say('Empty {name:lower}', { name });
     if (underWay) {
       const left = timeLeft(state.secondsLeft);
-      return left ? `${left} left` : 'Running';
+      return left ? say('{time} left', { time: left }) : say('Running');
     }
-    if (state.finished) return 'Done';
+    if (state.finished) return say('Done');
     const word = statusWord(appliance, state);
-    return named ? `${name} ${word.toLowerCase()}` : word;
+    return named ? say('{name} {word:lower}', { name, word }) : word;
   }
 
   appliances(room: MapRoom) {

@@ -3,6 +3,8 @@
 // plan, or Movie night, whose lights show on the plan.
 
 import { isMissing } from '../../core/ha.ts';
+import { say } from '../../core/say.ts';
+import { esc } from '../../core/text.ts';
 import { filmSetup } from '../../devices/player/film.ts';
 import { filmLights, presetCall, presetsHtml } from '../../features/films/lights.ts';
 import type { Preset } from '../../features/films/lights.ts';
@@ -60,8 +62,8 @@ export class MediaPart {
     if (playing || state === 'paused') return playerHtml(hass, home, id);
     return restHtml(hass, id, {
       name: speakerName(home, hass, id), recent: this.recent.items,
-      tiles: (this.module ? restTile('data-pl="lib"', 'mdi:music-box-multiple', 'All music') : '')
-        + (home.films ? restTile('data-media="film"', 'mdi:movie-open-outline', home.films.name ?? 'Movie night') : ''),
+      tiles: (this.module ? restTile('data-pl="lib"', 'mdi:music-box-multiple', say('All music')) : '')
+        + (home.films ? restTile('data-media="film"', 'mdi:movie-open-outline', esc(home.films.name ?? say('Movie night'))) : ''),
     });
   }
 
@@ -70,7 +72,7 @@ export class MediaPart {
     const { hass, home: { films } } = this.card;
     if (!films) return '';
     const buttons = presetsHtml(filmLights(hass, films), (preset) => `data-preset="${preset}"`);
-    return `<div class="film-lights" role="group" aria-label="Lights">${haIcon('mdi:lightbulb-group-outline')}${buttons}</div>`;
+    return `<div class="film-lights" role="group" aria-label="${say('Lights')}">${haIcon('mdi:lightbulb-group-outline')}${buttons}</div>`;
   }
 
   preset(preset: string) {
@@ -84,7 +86,7 @@ export class MediaPart {
     const [item, id] = [this.recent.items[index], card.music.player()];
     if (!item || !module || !id) return;
     this.toSpeaker(cover);
-    void card.report(card.call(...module.play(id, item, false)), `Playing ${item.title}`);
+    void card.report(card.call(...module.play(id, item, false)), say('Playing {title}', { title: item.title }));
   }
 
   // --- Opened --------------------------------------------------------------------------------------------------------
@@ -125,7 +127,7 @@ export class MediaPart {
     if (!rail || !opened) return;
     if (opened === 'film') {
       if (!root.getElementById('media-film')) {
-        rail.insertAdjacentHTML('beforeend', `<div id="media-film">${closeButton('data-media="close"', 'Back')}</div>`);
+        rail.insertAdjacentHTML('beforeend', `<div id="media-film">${closeButton('data-media="close"', say('Back'))}</div>`);
         this.movie = document.createElement('movie-night-card');
         this.movie.setAttribute('embedded', '');
         this.movie.setConfig({});
@@ -136,14 +138,14 @@ export class MediaPart {
       return;
     }
     if (!root.getElementById('media-deck')) {
-      const head = `<header><h2>${haIcon('mdi:music')}Music</h2><span role="status" id="deck-is"></span></header>`;
+      const head = `<header><h2>${haIcon('mdi:music')}${say('Music')}</h2><span role="status" id="deck-is"></span></header>`;
       rail.insertAdjacentHTML('beforeend', `<div class="card" id="media-deck">${head}</div>`);
       root.getElementById('media-deck')!.append(this.deck.element);
     }
     if (music.volumeDrag) return; // the volume slider is held: redraw when it is let go
     const id = music.player();
     const { state, status, idle } = readPlayer(hass, id);
-    card.setText('deck-is', isMissing(state) ? 'Offline' : idle && state !== 'off' ? '' : status);
+    card.setText('deck-is', isMissing(state) ? say('Offline') : idle && state !== 'off' ? '' : status);
     this.deck.draw(hass, id, music.speakersHtml());
     card.side.tick();
   }
@@ -162,7 +164,7 @@ export class MediaPart {
 
   readonly overlay: Overlay = {
     name: 'over-music',
-    html: () => backToMap,
+    html: backToMap,
     draw: (box) => {
       const { card: { hass, music }, module } = this;
       if (!this.library) {
@@ -189,7 +191,7 @@ export class MediaPart {
     const { card } = this;
     if (cover) this.toSpeaker(cover);
     card.overlay.close();
-    void card.report(accepted, `Playing ${title}`);
+    void card.report(accepted, say('Playing {title}', { title }));
   }
 
   /** Where the covers come from: the ones on Home, in the order that the library has them, else the player's. */

@@ -1,6 +1,8 @@
 // Siemens washers through Home Connect Direct. Other Home Connect brands use the same codes, but haven't been tried.
 
 import { attrOf, isMissing, stateOf } from '../../core/ha.ts';
+import type { Word } from '../../core/languages.ts';
+import { say, sayWord } from '../../core/say.ts';
 import { cap } from '../../core/text.ts';
 import { usesPlatform } from '../facts.ts';
 import type { Role } from '../facts.ts';
@@ -9,7 +11,7 @@ import type { ApplianceModule, Hass } from './types.ts';
 
 const role = (domain: string, ends: RegExp, about: string): Role => ({ domain, ends, about });
 
-const PROGRAM_NAMES: Record<string, string | undefined> = {
+const PROGRAM_NAMES: Record<string, Word | undefined> = {
   automatic30_auto30_auto30: 'Auto 30°',
   cotton_cotton_cotton: 'Cotton',
   darkwash_darkwash_darkwash: 'Dark wash',
@@ -40,31 +42,34 @@ const programCode = (p: unknown) => String(p || '').replace(/^.*?_program_/i, ''
 export function programName(p: unknown) {
   if (isMissing(p)) return '–';
   const code = programCode(p);
-  if (PROGRAM_NAMES[code]) return PROGRAM_NAMES[code];
+  const name = PROGRAM_NAMES[code];
+  if (name) return say(name);
   const parts = code.split('_').filter((part, i, all) => part !== all[i - 1]);
   const words = /^laundrycare_/i.test(String(p)) ? parts.slice(-1) : parts;
-  return cap(words.join(' ').replace(/([a-z])(\d)/gi, '$1 $2').replace('4060', '40-60').replace(/^intensiv\b/i, 'intensive').trim());
+  return sayWord(cap(words.join(' ').replace(/([a-z])(\d)/gi, '$1 $2').replace('4060', '40-60').replace(/^intensiv\b/i, 'intensive').trim()));
 }
 
-const TEMP_NAMES: Record<string, string | undefined> = {
-  cold: 'Cold', ulcold: 'Cold', ulwarm: 'Warm', ulhot: 'Hot', ulextrahot: 'Extra hot', auto: 'Auto', max: 'Max',
+const TEMP_NAMES: Record<string, Word | undefined> = {
+  cold: 'Cold', ulcold: 'Cold', ulwarm: 'Warm [wash]', ulhot: 'Hot', ulextrahot: 'Extra hot', auto: 'Auto', max: 'Max',
 };
-const SPIN_NAMES: Record<string, string | undefined> = {
-  off: 'No spin', uloff: 'No spin', ullow: 'Low', ulmedium: 'Medium', ulhigh: 'High', rinsehold: 'Rinse hold', auto: 'Auto', max: 'Max',
+const SPIN_NAMES: Record<string, Word | undefined> = {
+  off: 'No spin', uloff: 'No spin', ullow: 'Low [spin]', ulmedium: 'Medium [spin]', ulhigh: 'High [spin]', rinsehold: 'Rinse hold', auto: 'Auto', max: 'Max',
 };
 
 /** A temperature option as words: "gc40" is "40°C". */
 export function tempName(v: unknown) {
   if (isMissing(v)) return '–';
   const m = /^gc(\d{2})$/i.exec(String(v));
-  return m ? m[1] + '°C' : TEMP_NAMES[String(v)] || programName(v);
+  const name = TEMP_NAMES[String(v)];
+  return m ? m[1] + '°C' : name ? say(name) : programName(v);
 }
 
 /** A spin option as words: "rpm1200" is "1200 rpm". */
 export function spinName(v: unknown) {
   if (isMissing(v)) return '–';
   const m = /^rpm(\d{3,4})$/i.exec(String(v));
-  return m ? m[1] + ' rpm' : SPIN_NAMES[String(v)] || programName(v);
+  const name = SPIN_NAMES[String(v)];
+  return m ? say('{n} rpm', { n: m[1]! }) : name ? say(name) : programName(v);
 }
 
 // What each program allows. t: temperature, s: spin, each one of:
@@ -98,8 +103,8 @@ const SPIN_SCALE = { rpm400: 40, rpm600: 60, rpm700: 70, rpm800: 80, rpm900: 90,
 function allowed(rule: Rule | undefined, scale: Record<string, number>) {
   const all = Object.keys(scale).sort((a, b) => scale[a]! - scale[b]!);
   if (rule === undefined) return { list: all, fixed: null };
-  if (rule === 0) return { list: [], fixed: 'Not used' };
-  if (rule === 'A') return { list: [], fixed: 'Automatic' };
+  if (rule === 0) return { list: [], fixed: say('Not used') };
+  if (rule === 'A') return { list: [], fixed: say('Automatic') };
   if (typeof rule === 'string') return { list: [], fixed: rule.slice(2) };
   return { list: all.filter((k) => scale[k]! >= rule[0] && scale[k]! <= rule[1]), fixed: null };
 }
@@ -166,13 +171,13 @@ export const homeConnect: ApplianceModule = {
     const rule = PROGRAM_RULES[programCode(program)] || (isMissing(program) ? { t: 0, s: 0 } as const : undefined);
     const choice = (id: string | undefined, name: string, { list, fixed }: ReturnType<typeof allowed>, label: (value: string) => string) => id ? [{
       id, name, options: list.map((value) => ({ value, label: label(value) })),
-      fixed: fixed && (/^gc\d+$/i.test(fixed) ? `${label(fixed)} (fixed)` : fixed) || undefined,
+      fixed: fixed && (/^gc\d+$/i.test(fixed) ? say('{value} (fixed)', { value: label(fixed) }) : fixed) || undefined,
     }] : [];
     const programs = offered(hass, entities.program).sort((a, b) => programName(a).localeCompare(programName(b)));
     return [
-      ...choice(entities.program, 'Program', { list: programs, fixed: null }, programName),
-      ...choice(entities.temperature, 'Temperature', allowed(rule?.t, TEMP_SCALE), tempName),
-      ...choice(entities.spin, 'Spin', allowed(rule?.s, SPIN_SCALE), spinName),
+      ...choice(entities.program, say('Program'), { list: programs, fixed: null }, programName),
+      ...choice(entities.temperature, say('Temperature'), allowed(rule?.t, TEMP_SCALE), tempName),
+      ...choice(entities.spin, say('Spin'), allowed(rule?.s, SPIN_SCALE), spinName),
     ];
   },
   accepts: (hass, { entities = {} }, id, value) => id === entities.program || offered(hass, id).includes(value),

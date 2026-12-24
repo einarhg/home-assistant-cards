@@ -1,0 +1,55 @@
+// Every text on the screen goes through `say`, in the language of the page.
+//
+// Unlike the home, the language isn't handed in. It is one for the whole page, there is one before there is a home, and every text
+// needs it. home/store.ts sets it: what whoever is signed in has chosen in Home Assistant, unless the home wants another one.
+//
+// The texts themselves are safe in HTML: a test and the rules of the settings see to that. What fills them in isn't, so a text
+// with somebody's name in it goes through `esc` as a whole.
+
+import { HOLE, NOTE, languageFor } from './languages.ts';
+import type { Counted, Holes, Text, Wording } from './languages.ts';
+
+type Value = string | number;
+type Values = Readonly<Record<string, Value | undefined>>;
+type Texts = Readonly<Record<string, Wording | undefined>>;
+interface Page { id: string; decimal: string; texts: Texts; own: Texts; rules: Intl.PluralRules }
+let page: Page = { id: 'en', decimal: '.', texts: {}, own: {}, rules: new Intl.PluralRules('en') };
+
+/** From now on the page speaks this language, or English when the cards don't. `own`: the home's own words in place of the cards'. */
+export function speak(language: string | undefined, own: (id: string) => Texts = () => ({})) {
+  const { id, file } = languageFor(language || 'en') ?? { id: 'en', file: undefined };
+  page = {
+    id, decimal: file?.decimal ?? '.', texts: Object.assign({}, ...Object.values(file?.texts ?? {})) as Texts, own: own(id), rules: new Intl.PluralRules(id),
+  };
+}
+/** The language of the page. */
+export const spoken = () => page.id;
+
+const fill = (words: string, values: Values = {}) => words.replace(NOTE, '').replace(HOLE, (hole, name: string, how?: string) => {
+  const value = values[name];
+  return value === undefined ? hole : how === 'lower' ? String(value).toLowerCase() : String(value);
+});
+
+type Filled<T extends string> = [Holes<T>] extends [never] ? [] : [values: Readonly<Record<Holes<T>, Value>>];
+/** say('Close'), or say('{name} is offline', { name }). */
+export function say<T extends Exclude<Text, Counted>>(text: T, ...[values]: Filled<T>) {
+  const wording = page.own[text] ?? page.texts[text];
+  return fill(typeof wording === 'string' ? wording : text, values);
+}
+
+/** sayCount(3, '{n} light on|{n} lights on'). `values`: what else fills it in, or how the number looks. */
+export function sayCount<T extends Counted>(n: number, text: T, values?: Readonly<Record<Exclude<Holes<T>, 'n'>, Value> & { n?: Value }>) {
+  const form = page.rules.select(n);
+  const words = (wording: Wording | undefined) => (typeof wording === 'string' ? wording : wording?.[form]);
+  const [one = '', many = ''] = text.split('|');
+  return fill(words(page.own[text]) ?? words(page.texts[text]) ?? (n === 1 ? one : many), { n, ...values });
+}
+
+/** What Home Assistant or a device says, such as "Docked": in the page's language when the cards or the home know the word, else as it is. */
+export function sayWord(word: string) {
+  const wording = page.own[word] ?? page.texts[word];
+  return typeof wording === 'string' ? wording : word;
+}
+
+/** A number as the page's language writes it: "21.5", or "21,5". */
+export const numberText = (number: number | string) => String(number).replace('.', page.decimal);

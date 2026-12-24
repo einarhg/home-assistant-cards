@@ -2,6 +2,7 @@
 // locking a door.
 
 import { canLock, stateOf } from '../../core/ha.ts';
+import { say } from '../../core/say.ts';
 import { switchLights } from '../../devices/light/lights.ts';
 import { lampsOf } from '../../home/home.ts';
 import type { Action } from '../../home/home.ts';
@@ -12,14 +13,14 @@ type Host = Pick<CardHost, 'home' | 'hass' | 'toast' | 'report' | 'call'>;
 
 /** Locks a door that is unlocked. No card unlocks one. */
 export function lockDoor(card: Host, entity: string) {
-  if (canLock(stateOf(card.hass, entity))) void card.report(card.call('lock', 'lock', { entity_id: entity }), 'Locking…');
+  if (canLock(stateOf(card.hass, entity))) void card.report(card.call('lock', 'lock', { entity_id: entity }), say('Locking…'));
 }
 
 /** Turns off every lamp that is on. */
 function allLampsOff(card: Host, message: string) {
   const ids = lampsOf(card.home).flatMap(({ lights }) => lights).filter((id) => stateOf(card.hass, id) === 'on');
   if (ids.length) void card.report(card.call(...switchLights('turn_off', ids)), message);
-  else card.toast('Already dark');
+  else card.toast(say('Already dark'));
 }
 
 /** Runs a button. One that needs two taps only arms on the first. */
@@ -31,5 +32,5 @@ export function runAction(card: Host, action: Action, confirm: ConfirmTap) {
   const button = domain === 'button' || domain === 'input_button';
   const toggles = domain === 'switch' || domain === 'input_boolean';
   const service = button ? 'press' : toggles && stateOf(card.hass, run) === 'on' ? 'turn_off' : 'turn_on';
-  void card.report(card.call(domain, service, { entity_id: run }), service === 'turn_off' ? 'Turned off' : message);
+  void card.report(card.call(domain, service, { entity_id: run }), service === 'turn_off' ? say('Turned off') : message);
 }

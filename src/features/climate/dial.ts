@@ -1,6 +1,7 @@
 // Thermostat dials: drawing the ring, and dragging its target. Angles are in degrees, clockwise from 12 o'clock.
 
 import { clamp, oneDecimal } from '../../core/num.ts';
+import { say } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
 import { sameTarget, targetEnds, targetOf, targetTemperature, targetText } from '../../devices/climate/thermostat.ts';
 import type { DialScale, Target, ThermostatTargets, readThermostat } from '../../devices/climate/thermostat.ts';
@@ -34,7 +35,8 @@ export const dialTicks = (scale: DialScale) => {
 };
 
 /** The line under the temperature. */
-const caption = (target: Target | null) => (target == null ? '' : (typeof target === 'number' ? 'target ' : '') + targetText(target));
+const caption = (target: Target | null) =>
+  (target == null ? '' : typeof target === 'number' ? say('target {target}', { target: targetText(target) }) : targetText(target));
 
 /** Drags the target along the ring until it is let go. Of a range, the end nearest to the finger moves. `lock` holds redraws back. */
 export function dragDial(ev: PointerEvent, ring: SVGElement, targets: ThermostatTargets, id: string, lock: (active: boolean) => void) {

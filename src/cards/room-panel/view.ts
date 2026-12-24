@@ -4,7 +4,9 @@ import { dialSvg } from '../../features/climate/dial.ts';
 import { bulbSvg } from '../../ui/bulb.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { WARMTH_SCALE, levelBarHtml } from '../../ui/level-bar.ts';
+import { say } from '../../core/say.ts';
 import { cap, cssUrl, esc } from '../../core/text.ts';
+import { modeName } from '../../devices/climate/thermostat.ts';
 import { MODES } from './config.ts';
 import type { homePage, readLights, readMovie, readMusic } from './model.ts';
 
@@ -40,19 +42,19 @@ function sparkSvg(values: number[]) {
 const dangerHtml = (danger: HomeModel['danger']) => (danger ? `<div class="danger" role="alert">${haIcon(danger.icon)}<b>${esc(danger.text)}</b></div>` : '');
 
 const skyHtml = (background: string) => `<div class="bg" style="background:${background}"></div><div class="shade"></div>`;
-const backHtml = `<button class="rb back" data-act="nav" data-path="home" aria-label="Back">${haIcon('mdi:arrow-left')}</button>`;
+const backHtml = () => `<button class="rb back" data-act="nav" data-path="home" aria-label="${say('Back')}">${haIcon('mdi:arrow-left')}</button>`;
 
 /**
  * The room's light: one big dimmer to drag anywhere on, its bulb switching it; then its lamps, one icon each in
  * its own colour (opens the Lights page); then the two scenes.
  */
 function lightTile(h: HomeModel) {
-  const l = h.light;
-  const value = l.offline ? 'Offline' : !l.on ? 'Off' : l.dimmable ? `${l.pct}%` : 'On';
+  const l = h.light, name = String(l.name);
+  const value = l.offline ? say('Offline') : !l.on ? say('Off') : l.dimmable ? `${l.pct}%` : say('On');
   const bulb = bulbSvg(l.on ? l.color : null, { box: '-6 -9 76 76' });
   const dimmer = levelBarHtml({
-    level: l.on ? l.pct : 0, rgb: l.rgb, on: l.on, name: String(l.name), label: `${l.name} brightness`, value, cls: 'tall', attrs: 'id="lsl"',
-    iconHtml: `<button class="lvb-i" data-act="light" aria-label="Turn ${l.on ? 'off' : 'on'}">${bulb}</button>`,
+    level: l.on ? l.pct : 0, rgb: l.rgb, on: l.on, name, label: say('{name} brightness', { name }), value, cls: 'tall', attrs: 'id="lsl"',
+    iconHtml: `<button class="lvb-i" data-act="light" aria-label="${say(l.on ? 'Turn off' : 'Turn on')}">${bulb}</button>`,
   });
   const lamps = h.lamps.map(({ on, na, rgb, icon }) =>
     `<span class="lamp${on ? ' on' : ''}${na ? ' na' : ''}" style="--lc:${rgb.join(',')}">${haIcon(icon)}</span>`).join('');
@@ -61,7 +63,7 @@ function lightTile(h: HomeModel) {
   return [
     '<div class="card light">', dimmer,
     lamps && [
-      `<button class="lamps" data-act="nav" data-path="lights" aria-label="Each lamp">${lamps}`,
+      `<button class="lamps" data-act="nav" data-path="lights" aria-label="${say('Each lamp')}">${lamps}`,
       '<ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>',
     ].join(''),
     scenes && `<div class="scenes">${scenes}</div>`,
@@ -84,8 +86,9 @@ export function homeHtml(h: HomeModel, player: string) {
     return `<button ${look} ${attrs}>${haIcon(icon)}</button>`;
   };
   // More of them would be too small for a finger: then the one it is in opens the thermostat's details, which have them all.
-  const modes = t.modes.length > MOST_MODES ? mode(t.mode, `data-act="more" data-ent="${esc(h.climate)}" aria-label="Modes: now ${esc(t.mode)}"`)
-    : t.modes.map((m) => mode(m, `data-act="mode" data-mode="${esc(m)}" aria-label="${esc(m)}" aria-pressed="${m === t.mode}"`)).join('');
+  const now = esc(say('Modes: now {mode}', { mode: modeName(t.mode) }));
+  const modes = t.modes.length > MOST_MODES ? mode(t.mode, `data-act="more" data-ent="${esc(h.climate)}" aria-label="${now}"`)
+    : t.modes.map((m) => mode(m, `data-act="mode" data-mode="${esc(m)}" aria-label="${esc(modeName(m))}" aria-pressed="${m === t.mode}"`)).join('');
   const step = (act: 'minus' | 'plus', label: string) =>
     `<button class="rb${t.target == null ? ' dis' : ''}" data-act="${act}" aria-label="${label}">${haIcon(`mdi:${act}`)}</button>`;
   const button = (look: string, tap: string, icon: string, name: string, note = '') =>
@@ -98,18 +101,18 @@ export function homeHtml(h: HomeModel, player: string) {
     `<div class="chips">${h.chips.map(chip).join('')}</div></div>`,
     h.climate && [
       `<div class="card therm"><div class="dial">${dialSvg(t, h.climate, { large: true })}</div>`,
-      `<div class="ctl">${step('minus', 'Lower')}${step('plus', 'Raise')}<div class="modes">${modes}</div></div></div>`,
+      `<div class="ctl">${step('minus', say('Lower'))}${step('plus', say('Raise'))}<div class="modes">${modes}</div></div></div>`,
     ].join(''),
     h.hasLight && lightTile(h),
     '<div class="act">',
     h.films && button('', 'data-act="nav" data-path="movie"', 'mdi:movie-open-outline', esc(h.films)),
     ...h.vacuums.map(({ id, cleaning, single, text }) => button(cleaning ? ' on' : ' ', `data-act="cleanup" data-id="${esc(id)}"`,
-      cleaning ? 'mdi:home-import-outline' : 'mdi:robot-vacuum', cleaning ? 'Stop &amp; go home' : single ? 'Vacuum this room' : 'Start cleanup', text)),
+      cleaning ? 'mdi:home-import-outline' : 'mdi:robot-vacuum', say(cleaning ? 'Stop & go home' : single ? 'Vacuum this room' : 'Start cleanup'), text)),
     ...h.actions.map(({ on, run, icon, name }) => button(on ? ' on' : ' ', `data-act="action" data-id="${esc(run)}"`, icon, esc(name))),
     '</div>',
     player ? `<div class="card low">${player}</div>`
       : h.hasHumidity && [
-        `<div class="card low hum"><div class="hv"><b>${humidity}%</b><span>Humidity</span></div>`,
+        `<div class="card low hum"><div class="hv"><b>${humidity}%</b><span>${say('Humidity')}</span></div>`,
         `<div class="spark">${sparkSvg(h.history)}</div></div>`,
       ].join(''),
     '</div>',
@@ -121,10 +124,12 @@ export function homeHtml(h: HomeModel, player: string) {
 export function lightsHtml(m: ReturnType<typeof readLights>) {
   const on = m.lamps.filter((lamp) => lamp.on).length;
   const lamps = m.lamps.map((lamp, k) => levelBarHtml({
-    level: lamp.pct, rgb: lamp.rgb, on: lamp.on, name: lamp.name, value: lamp.na ? 'Offline' : !lamp.on ? 'Off' : lamp.dimmable ? `${lamp.pct}%` : 'On',
+    level: lamp.pct, rgb: lamp.rgb, on: lamp.on, name: lamp.name, 
+    value: lamp.na ? say('Offline') : !lamp.on ? say('Off') : lamp.dimmable ? `${lamp.pct}%` : say('On'),
     cls: 'tall', attrs: `data-lamp="${k}"`,
     iconHtml: [
-      `<button class="lvb-i" data-act="lamp" data-k="${k}" aria-label="Turn ${esc(lamp.name)} ${lamp.on ? 'off' : 'on'}">`, haIcon(lamp.icon), '</button>',
+      `<button class="lvb-i" data-act="lamp" data-k="${k}" aria-label="${esc(say(lamp.on ? 'Turn {name} off' : 'Turn {name} on', { name: lamp.name }))}">`,
+      haIcon(lamp.icon), '</button>',
     ].join(''),
   })).join('');
   // Four rows fit. With more scenes than two columns hold, narrower buttons have the icon above the name.
@@ -132,13 +137,14 @@ export function lightsHtml(m: ReturnType<typeof readLights>) {
   const scenes = m.scenes.map(({ id, icon, name }) =>
     `<button class="${columns > 2 ? 'abtn' : 'pill'}" data-act="scene" data-ent="${esc(id)}">${haIcon(icon)}<span>${esc(cap(name))}</span></button>`).join('');
   const warmth = levelBarHtml({
-    level: m.warmth?.level ?? 0, scale: WARMTH_SCALE, icon: 'mdi:thermometer', name: 'Warmth', value: '',
+    level: m.warmth?.level ?? 0, scale: WARMTH_SCALE, icon: 'mdi:thermometer', name: say('Warmth'), value: '',
     cls: m.warmth ? 'warm' : 'warm dis', attrs: 'id="warm"',
   });
   return [
-    skyHtml(m.background), backHtml,
-    `<div class="lights"><div class="lh"><b>${esc(m.name)} lights</b><span>${on ? `${on} of ${m.lamps.length} on` : 'All off'}</span></div>`,
-    `<div class="lgrid">${lamps}<button class="pill" data-act="light">${haIcon('mdi:power')}${on ? 'All off' : 'All on'}</button></div>`,
+    skyHtml(m.background), backHtml(),
+    `<div class="lights"><div class="lh"><b>${esc(say('{name} lights', { name: m.name }))}</b>`,
+    `<span>${on ? say('{n} of {all} on', { n: on, all: m.lamps.length }) : say('All off')}</span></div>`,
+    `<div class="lgrid">${lamps}<button class="pill" data-act="light">${haIcon('mdi:power')}${say(on ? 'All off [button]' : 'All on [button]')}</button></div>`,
     `<div class="lside">${warmth}`,
     `<div class="lsc"${columns > 2 ? ` style="grid-template:none/repeat(${columns},minmax(0,1fr))"` : ''}>${scenes}</div></div></div>`,
     dangerHtml(m.danger),
@@ -146,7 +152,7 @@ export function lightsHtml(m: ReturnType<typeof readLights>) {
 }
 
 /** The Movie night page: a place for the shared menu (index.ts puts it in). */
-export const movieHtml = (m: ReturnType<typeof readMovie>) => `${skyHtml(m.background)}${backHtml}<div class="movie"></div>${dangerHtml(m.danger)}`;
+export const movieHtml = (m: ReturnType<typeof readMovie>) => `${skyHtml(m.background)}${backHtml()}<div class="movie"></div>${dangerHtml(m.danger)}`;
 
 /**
  * The music page: the shared player, big, over the cover art (or the sky), with a back button. While a film plays on
@@ -155,10 +161,10 @@ export const movieHtml = (m: ReturnType<typeof readMovie>) => `${skyHtml(m.backg
 export function musicHtml(m: ReturnType<typeof readMusic>, player: string, film: { name: string; icon: string }, showFilm: boolean) {
   const source = (id: string, icon: string, label: string, on: boolean) =>
     `<button class="rb${on ? ' on' : ''}" data-act="source" data-source="${id}" aria-label="${esc(label)}" aria-pressed="${on}">${haIcon(icon)}</button>`;
-  const sources = () => source('film', film.icon, film.name, showFilm) + source('music', 'mdi:music', 'Music', !showFilm);
+  const sources = () => source('film', film.icon, film.name, showFilm) + source('music', 'mdi:music', say('Music'), !showFilm);
   return [
     m.art && !showFilm ? `<div class="artbg" style="background-image:${esc(cssUrl(m.art))}"></div><div class="shade"></div>` : skyHtml(m.background),
-    backHtml,
+    backHtml(),
     m.film ? `<div class="sources">${sources()}</div>` : '',
     `<div class="mroot">${player}</div>`,
     dangerHtml(m.danger),

@@ -12,6 +12,7 @@ import { attrOf, navigate, openMoreInfo } from '../../core/ha.ts';
 import type { HassServices } from '../../core/ha.ts';
 import { HistoryRequest } from '../../core/history.ts';
 import type { HassWebSocket, HistoryResult } from '../../core/history.ts';
+import { say } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
 import { ThermostatTargets } from '../../devices/climate/thermostat.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
@@ -170,7 +171,7 @@ export class OverviewPanel extends SectionCard<object, OverviewHass> {
         this.sigs[name] = section.key ? key : html;
       } catch (e) {
         delete this.sigs[name];
-        el.innerHTML = `<div class="msg">Error: ${esc(e instanceof Error ? e.message : undefined)}</div>`;
+        el.innerHTML = `<div class="msg">${esc(say('Error: {message}', { message: e instanceof Error ? e.message : '' }))}</div>`;
         tellFailure(`${name} on ${this.localName}`, e);
       }
       el.querySelectorAll('img').forEach((img) =>
@@ -212,7 +213,7 @@ export class OverviewPanel extends SectionCard<object, OverviewHass> {
         if (d.p) navigate(d.p);
         break;
       case 'guest':
-        void this.report(this.call('input_boolean', 'toggle', { entity_id: this.home.guestMode }), 'Guest mode switched');
+        void this.report(this.call('input_boolean', 'toggle', { entity_id: this.home.guestMode }), say('Guest mode switched'));
         break;
       case 'cover': // data-s is the cover service
         if (d.s) void this.call('cover', d.s, { entity_id: d.e });

@@ -46,9 +46,9 @@
 <button class="rb" data-act="plus" aria-label="Raise">
 <ha-icon icon="mdi:plus"></ha-icon></button>
 <div class="modes">
-<button class="mode on live" style="--mc:#ff7a3d" data-act="mode" data-mode="heat" aria-label="heat" aria-pressed="true">
+<button class="mode on live" style="--mc:#ff7a3d" data-act="mode" data-mode="heat" aria-label="Heat" aria-pressed="true">
 <ha-icon icon="mdi:fire"></ha-icon></button>
-<button class="mode" style="--mc:#8a94ad" data-act="mode" data-mode="off" aria-label="off" aria-pressed="false">
+<button class="mode" style="--mc:#8a94ad" data-act="mode" data-mode="off" aria-label="Off" aria-pressed="false">
 <ha-icon icon="mdi:power"></ha-icon></button></div></div></div>
 <div class="card light">
 <div class="lvb on tall" style="--lc:255,182,74;--lp:50%" role="slider" aria-label="Living room brightness" aria-valuenow="50" id="lsl"><b></b>
@@ -95,14 +95,14 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Washing · 45 min left"
-  tap 1: more-info sensor.demo_washing_machine_operation_state; html 7794bf3f
+  tap 1: more-info sensor.demo_washing_machine_operation_state; html fbb1ebbf
 [1] data-act=nav data-path=movie "Movie night"
   tap 1: html a0d3ebf3
 [2] data-act=cleanup data-id=robot "Stop & go homeVacuuming"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; button text "Stop & go homeHeading home…"; html cef14703
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; button text "Stop & go homeHeading home…"; html 4b748583
 [3] data-act=nav data-path=music ""
-  tap 1: navigate /harness.html/music; html 7794bf3f
+  tap 1: navigate /harness.html/music; html fbb1ebbf
 [4] data-act=nav data-path=music "Play That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: navigate /harness.html/music; html 7794bf3f
+  tap 1: navigate /harness.html/music; html fbb1ebbf
 [5] data-pl=pp ""
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html 7794bf3f
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}; html fbb1ebbf

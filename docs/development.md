@@ -30,7 +30,7 @@ Run `npm test` before pushing. What doesn't depend on each other runs side by si
 
 [Fixtures](../test/fixtures/) define scenarios: a home, its states, and what to tap first. Most start from
 `config/example` and [its states](../test/states.mts). `home` changes its settings, and `base: 'townhouse'` takes the
-other home. The [runner](../test/run.mts) records HTML, service calls, notifications and what changes after taps. Read
+other home. They are in English. The [runner](../test/run.mts) records HTML, service calls, notifications and what changes after taps. Read
 **every** changed snapshot before you accept it: `npm run test:update`, then `git diff`. When you retire a scenario,
 remove its snapshot and adjust the [smallest number of scenarios](../test/coverage.mts).
 

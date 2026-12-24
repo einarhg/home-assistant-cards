@@ -4,6 +4,7 @@
 import { canLock, stateObj, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { oneDecimal } from '../../core/num.ts';
+import { say, sayCount } from '../../core/say.ts';
 import { cap, esc } from '../../core/text.ts';
 import { wordsOf } from '../../devices/appliance/index.ts';
 import { modeName, targetText } from '../../devices/climate/thermostat.ts';
@@ -33,10 +34,10 @@ export function sheetHeadHtml(model: PlanModel, room: MapRoom, lights: { anyOn: 
   const [appliance] = model.appliances(room);
   const count = room.lamps.length;
   const sub = temp != null ? `${oneDecimal(temp)}°${humidity != null ? ` · ${Math.round(humidity)}%` : ''}`
-    : appliance && !count ? esc(model.applianceText(appliance)) : `${count} light${count === 1 ? '' : 's'}`;
-  const tap = `data-light="switch" data-n="all" aria-label="Toggle ${esc(room.name)} lights" aria-pressed="${lights.anyOn}"`;
+    : appliance && !count ? esc(model.applianceText(appliance)) : sayCount(count, '{n} light|{n} lights');
+  const tap = `data-light="switch" data-n="all" aria-label="${esc(say('Toggle {name} lights', { name: room.name }))}" aria-pressed="${lights.anyOn}"`;
   return [
-    `<div class="ttl">${esc(room.name)}<div class="sub">${sub}${model.isOccupied(room) ? ' · Occupied' : ''}</div></div>`,
+    `<div class="ttl">${esc(room.name)}<div class="sub">${sub}${model.isOccupied(room) ? ` · ${say('Occupied')}` : ''}</div></div>`,
     lights.ids.length ? `<button class="rb room-power" ${tap}>${haIcon('mdi:power')}</button>` : '', closeButton('data-act="close"'),
   ].join('');
 }
@@ -49,7 +50,7 @@ function cleanSection({ hass, home }: PlanModel, room: MapRoom, at: (vacuum: Vac
     if (zone == null) return '';
     const here = readVacuum(hass, vacuum).cleaning && at(vacuum) === room.id;
     const which = vacuums.length > 1 ? ` · ${esc(vacuum.name)}` : '';
-    const [look, act, text] = here ? [' on', 'vacreturn', 'Send vacuum home'] : ['', 'cleanroom', 'Vacuum this room'];
+    const [look, act, text] = here ? [' on', 'vacreturn', say('Send vacuum home')] : ['', 'cleanroom', say('Vacuum this room')];
     return [
       `<button class="pill clean${look}" data-act="${act}" data-id="${esc(zone)}" data-robot="${esc(vacuum.id)}">`,
       `${haIcon('mdi:robot-vacuum')}${text}${which}</button>`,
@@ -65,7 +66,7 @@ export function sheetBodyHtml(model: PlanModel, room: MapRoom, x: {
   armed: string | null;
 }) {
   const { films } = model.home;
-  const menu = `<button class="sec movie-link" data-media="film">${haIcon('mdi:movie-open-outline')}${esc(films?.name ?? 'Movie night')}</button>`;
+  const menu = `<button class="sec movie-link" data-media="film">${haIcon('mdi:movie-open-outline')}${esc(films?.name ?? say('Movie night'))}</button>`;
   return [
     films && room.id === films.room ? menu : '', climateSection(model, room, x.target), deviceSections(model, room, x.armed), cleanSection(model, room, x.at),
   ].join('');
@@ -79,14 +80,15 @@ function climateSection(model: PlanModel, room: MapRoom, pending: Target | null)
   const mode = (m: string) =>
     `<button class="pill ${m === t.mode ? (m === 'heat' ? 'warn' : 'on') : ''}" data-act="mode" data-m="${esc(m)}">${esc(modeName(m))}</button>`;
   const heading = tabsOf(model.home).includes('climate')
-    ? ['<div class="sec" data-shortcut="climate">', `<button class="h" aria-label="Open Climate">Climate ${haIcon('mdi:arrow-top-right')}</button>`]
-    : ['<div class="sec"><div class="h">Climate</div>'];
+    ? ['<div class="sec" data-shortcut="climate">',
+      `<button class="h" aria-label="${say('Open Climate')}">${say('Climate')} ${haIcon('mdi:arrow-top-right')}</button>`]
+    : [`<div class="sec"><div class="h">${say('Climate')}</div>`];
   return [
     ...heading,
     `<div class="clim ${t.heating ? 'heat' : t.cooling ? 'cool' : ''}">`,
     `<div><div class="big">${oneDecimal(t.current)}<small>${model.home.units.temperature}</small></div>`,
     `<div class="st"><ha-icon icon="mdi:${t.cooling ? 'snowflake' : 'radiator'}"></ha-icon>${esc(t.word)}</div></div>`,
-    `<div class="tgt">${step(-1, 'Lower', 'minus')}<div class="val" id="tgt-v">${targetText(t.target)}</div>${step(1, 'Higher', 'plus')}</div></div>`,
+    `<div class="tgt">${step(-1, say('Lower'), 'minus')}<div class="val" id="tgt-v">${targetText(t.target)}</div>${step(1, say('Higher'), 'plus')}</div></div>`,
     t.modes.length > 1 ? `<div class="btns" style="margin-top:${u(1.2)}">${t.modes.map(mode).join('')}</div>` : '',
     '</div>',
   ].join('');
@@ -101,17 +103,18 @@ function lockRow(hass: HassStates | undefined, lock: Device<'lock'>) {
   const { entity } = lock;
   const { state, icon, word } = readLock(hass, lock);
   return kv(icon, `${esc(lock.name)} · ${esc(cap(word))}`,
-    buttons(canLock(state) && ['', `data-act="lock" data-e="${esc(entity)}"`, 'Lock'], more(entity, 'More')));
+    buttons(canLock(state) && ['', `data-act="lock" data-e="${esc(entity)}"`, say('Lock [button]')], more(entity, say('More'))));
 }
 
 function doorRow(hass: HassStates | undefined, { entity, name }: Device<'door'>, named: boolean) {
   const door = stateOf(hass, entity);
-  const [icon, text] = door === 'on' ? ['mdi:door-open', 'is open'] : door === 'off' ? ['mdi:door-closed', 'is closed'] : ['mdi:help-circle', 'sensor offline'];
-  return kv(icon, `${named ? esc(name) : 'Door'} ${text}`);
+  const icon = door === 'on' ? 'mdi:door-open' : door === 'off' ? 'mdi:door-closed' : 'mdi:help-circle';
+  const text = door === 'on' ? '{name} is open' : door === 'off' ? '{name} is closed' : '{name} sensor offline';
+  return kv(icon, esc(say(text, { name: named ? name : say('Door') })));
 }
 
 const coverButtons = (entities: string, { open, close }: ReturnType<typeof coverLook>['arrows']) => buttons(...([
-  ['open_cover', open, 'Open'], ['stop_cover', 'mdi:pause', 'Stop'], ['close_cover', close, 'Close'],
+  ['open_cover', open, say('Open [button]')], ['stop_cover', 'mdi:pause', say('Stop')], ['close_cover', close, say('Close')],
 ] as const).map(([service, icon, label]) =>
   ['', `data-act="svc" data-s="cover.${service}" data-e="${esc(entities)}" aria-label="${label}"`, haIcon(icon)] as const));
 
@@ -126,12 +129,13 @@ function coverRows(hass: HassStates | undefined, covers: Device<'cover'>[]) {
   if (!first) return '';
   if (!others.length) return row(first.name, covers);
   const each = covers.map((cover) => row(cover.name, [cover])).join('');
-  return `${row(others.length > 1 ? 'All' : 'Both', covers)}<details class="each"><summary>One at a time</summary>${each}</details>`;
+  const all = row(say(others.length > 1 ? 'All [covers]' : 'Both [covers]'), covers);
+  return `${all}<details class="each"><summary>${say('One at a time')}</summary>${each}</details>`;
 }
 
 function heaterRow(hass: HassStates | undefined, heater: Device<'heater'>) {
   const { on, heating } = readHeater(hass, heater);
-  return kv(heaterIcon(heater), esc(heater.name), buttons(more(heater.entity, heating ? 'Heating' : on ? 'On' : 'Off', on ? ' warn' : ' ')));
+  return kv(heaterIcon(heater), esc(heater.name), buttons(more(heater.entity, say(heating ? 'Heating' : on ? 'On' : 'Off'), on ? ' warn' : ' ')));
 }
 
 /** What a button of a device is called while it waits for its second tap. */
@@ -141,10 +145,10 @@ function otherSection(hass: HassStates | undefined, device: Other, armed: string
   const { says, icon, facts } = readOther(hass, device);
   const pressed = buttonsOf(hass, device).map(({ id, name }) => {
     const waits = armed === pressKey(device.id, id);
-    return [waits ? ' warn' : '', `data-act="press" data-id="${esc(device.id)}" data-button="${esc(id)}"`, waits ? 'Tap again' : esc(name)] as const;
+    return [waits ? ' warn' : '', `data-act="press" data-id="${esc(device.id)}" data-button="${esc(id)}"`, waits ? say('Tap again') : esc(name)] as const;
   });
   return section(esc(device.name), [
-    kv(icon, esc(says), buttons(more(device.entity, 'More'))),
+    kv(icon, esc(says), buttons(more(device.entity, say('More')))),
     facts.length ? `<div class="facts">${facts.map(esc).join(' · ')}</div>` : '', pressed.length ? buttons(...pressed) : '',
   ].join(''));
 }
@@ -159,8 +163,8 @@ function deviceSections(model: PlanModel, room: MapRoom, armed: string | null) {
   const covers = coverRows(hass, own('cover'));
   const heaters = own('heater').map((heater) => heaterRow(hass, heater)).join('');
   const machines = own('appliance').map((machine) => section(esc(machine.name),
-    kv(wordsOf(machine).icon, esc(model.applianceText(machine)), buttons(['', `data-wash="${esc(machine.id)}"`, 'Details']))));
+    kv(wordsOf(machine).icon, esc(model.applianceText(machine)), buttons(['', `data-wash="${esc(machine.id)}"`, say('Details')]))));
   const coverTitle = coversName(hass, own('cover').map(({ entity }) => entity));
-  return [doors && section('Door', doors), covers && section(coverTitle, covers), heaters && section('Heating', heaters), ...machines,
+  return [doors && section(say('Door'), doors), covers && section(coverTitle, covers), heaters && section(say('Heating [title]'), heaters), ...machines,
     ...own('other').map((device) => otherSection(hass, device, armed))].join('');
 }

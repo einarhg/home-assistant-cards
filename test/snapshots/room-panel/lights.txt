@@ -62,7 +62,7 @@
 
 ## Buttons
 [0] data-act=nav data-path=home ""
-  tap 1: button class "hit"; html eece61d0
+  tap 1: button class "hit"; html f39a50d0
 [1] data-act=lamp data-k=0 ""
   tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"]}; html 1d6f89d1
 [2] data-act=lamp data-k=1 ""

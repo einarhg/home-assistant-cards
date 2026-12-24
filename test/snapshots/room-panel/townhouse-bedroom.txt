@@ -50,7 +50,7 @@
 <button class="rb" data-act="plus" aria-label="Raise">
 <ha-icon icon="mdi:plus"></ha-icon></button>
 <div class="modes">
-<button class="mode on live" style="--mc:#ff7a3d" data-act="more" data-ent="climate.upstairs" aria-label="Modes: now heat">
+<button class="mode on live" style="--mc:#ff7a3d" data-act="more" data-ent="climate.upstairs" aria-label="Modes: now Heat">
 <ha-icon icon="mdi:fire"></ha-icon></button></div></div></div>
 <div class="card light">
 <div class="lvb tall" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Bedroom brightness" aria-valuenow="0" id="lsl"><b></b>
@@ -87,20 +87,20 @@
 
 ## Buttons
 [0] data-act=more data-ent=sensor.dishwasher_status "Washing up · 48 min left"
-  tap 1: more-info sensor.dishwasher_status; html 98d77e02
+  tap 1: more-info sensor.dishwasher_status; html 3eea2de2
 [1] data-act=more data-ent=sensor.dryer_plug_power "Dryer on"
-  tap 1: more-info sensor.dryer_plug_power; html 98d77e02
+  tap 1: more-info sensor.dryer_plug_power; html 3eea2de2
 [2] drag data-e=climate.upstairs ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.upstairs","temperature":77}; html 74957b72
+  tap 1: call climate.set_temperature {"entity_id":"climate.upstairs","temperature":77}; html 89d72612
 [3] data-act=more data-ent=climate.upstairs ""
-  tap 1: more-info climate.upstairs; html 98d77e02
+  tap 1: more-info climate.upstairs; html 3eea2de2
 [4] data-act=cleanup data-id=robot-up "Stop & go homeCleaning"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.upstairs"}; button text "Stop & go homeHeading home…"; html b29acd8e
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.upstairs"}; button text "Stop & go homeHeading home…"; html 38739bee
 [5] data-act=action data-id=script.garage_door "Garage door"
-  tap 1: button text "Tap again"; html 05eccc74
+  tap 1: button text "Tap again"; html 7bac08d4
 [6] data-act=action data-id=scene.away "Everybody out"
-  tap 1: call scene.turn_on {"entity_id":"scene.away"}; toast "Everybody out"; html 03ddd57e
+  tap 1: call scene.turn_on {"entity_id":"scene.away"}; toast "Everybody out"; html 91ae6b1e
 [7] data-act=action data-id=lights-off "All off"
-  tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf","light.living_room_ceiling","switch.tree_plug","light.kids_room"]}; toast "All lights off"; html 74331882
+  tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf","light.living_room_ceiling","switch.tree_plug","light.kids_room"]}; toast "All lights off"; html 18952822
 [8] data-act=nav data-path=music "Morning SongThe Examples"
-  tap 1: navigate /harness.html/music; html 98d77e02
+  tap 1: navigate /harness.html/music; html 3eea2de2

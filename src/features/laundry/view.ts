@@ -2,6 +2,7 @@
 
 import type { HassStates } from '../../core/ha.ts';
 import { attrOf, stateOf } from '../../core/ha.ts';
+import { say, sayCount } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { applianceColour, displayTime, isWaiting, moduleOf, readAppliance, statusWord, timeLeft, wordsOf } from '../../devices/appliance/index.ts';
@@ -38,14 +39,16 @@ function head(appliance: Appliance, st: ApplianceState, program: string, choosab
   const color = applianceColour(st, '#9aa6c0');
   const status = statusWord(appliance, st);
   const left = timeLeft(st.secondsLeft);
-  const line = [program, st.running && left && `${left} left`, st.running && st.progress && `${Math.round(st.progress)}%`].filter(Boolean).join(' · ');
+  const line = [
+    program, st.running && left && say('{time} left', { time: left }), st.running && st.progress && `${Math.round(st.progress)}%`,
+  ].filter(Boolean).join(' · ');
   const bar = `<div class="bar wbar"><i style="width:${st.progress}%;background:${color}"></i></div>`;
   return [
     `<div class="ttl"><span><ha-icon icon="${words.icon}"></ha-icon>${esc(words.section)}</span>`,
-    `<span>${st.cycles ? `${esc(st.cycles)} cycles` : ''}</span></div>`,
+    `<span>${st.cycles ? sayCount(Number(st.cycles), '{n} cycle|{n} cycles', { n: esc(st.cycles) }) : ''}</span></div>`,
     `<div class="wtop">${machine(st, color, status, full)}<div class="vt" data-a="info" data-e="${esc(appliance.entity)}">`,
     `<div class="big" style="color:${color}">${esc(status)}</div>`,
-    `<div class="sub">${esc(line || (st.off || !choosable ? '' : 'Pick a program'))}</div>`,
+    `<div class="sub">${esc(line || (st.off || !choosable ? '' : say('Pick a program')))}</div>`,
     st.running || st.paused ? bar : '', '</div></div>',
   ].join('');
 }
@@ -58,11 +61,11 @@ function banners(hass: HassStates | undefined, appliance: Appliance, st: Applian
   return [
     isWaiting(hass, appliance) && !st.running && [
       `<div class="ban warn"><ha-icon icon="mdi:basket-unfill"></ha-icon><div><b>${words.waiting}</b>${words.inside}</div>`,
-      `<button class="pill paper sm" data-a="emptied" data-w="${esc(appliance.id)}">Mark emptied</button></div>`,
+      `<button class="pill paper sm" data-a="emptied" data-w="${esc(appliance.id)}">${say('Mark emptied')}</button></div>`,
     ].join(''),
     troubles.length && [
       '<div class="ban bad"><ha-icon icon="mdi:alert-circle"></ha-icon>',
-      `<div><b>${esc(appliance.name)} needs attention</b>${esc(troubles.join(', '))}</div></div>`,
+      `<div><b>${esc(say('{name} needs attention', { name: appliance.name }))}</b>${esc(troubles.join(', '))}</div></div>`,
     ].join(''),
   ].filter(Boolean).join('');
 }
@@ -72,13 +75,13 @@ function programs({ id }: Appliance, st: ApplianceState, x: LaundryView, program
   const busy = st.running || st.paused || st.scheduled;
   const locked = busy;
   const updating = !!x.program || x.loading;
-  const prompt = locked ? '–' : updating ? 'Updating…' : !picked ? 'Pick a program first' : 'Choose';
-  const note = busy ? 'Settings are locked while it is running' : updating ? 'Waiting for the machine to load the program…' : '';
+  const prompt = locked ? '–' : say(updating ? 'Updating…' : !picked ? 'Pick a program first' : 'Choose');
+  const note = busy ? say('Settings are locked while it is running') : updating ? say('Waiting for the machine to load the program…') : '';
   const list = (choice: ProgramChoice, placeholder: string, disabled: boolean) =>
     `<span class="lbl">${choice.name}</span>${select(id, choice, x.shown(choice.id), placeholder, disabled)}`;
   const rest = others.map((choice) => `<div>${list(choice, prompt, locked || updating)}</div>`).join('');
   return [
-    list(program, 'Choose program', locked),
+    list(program, say('Choose program'), locked),
     rest && `<div class="grid2">${rest}</div>`,
     `<span class="note">${note ? esc(note) : '&nbsp;'}</span>`,
   ].join('');
@@ -97,11 +100,11 @@ function buttons(hass: HassStates | undefined, appliance: Appliance, st: Applian
   };
   if (st.off) {
     const can = moduleOf(appliance).call(hass, appliance, { do: 'power' });
-    return can ? `<button class="pill won" data-a="wpower" data-w="${esc(appliance.id)}">${haIcon('mdi:power')}Turn on</button>` : '';
+    return can ? `<button class="pill won" data-a="wpower" data-w="${esc(appliance.id)}">${haIcon('mdi:power')}${say('Turn on')}</button>` : '';
   }
   const all = [
-    button('power', 'power', 'Power', 'on'), button('start', 'play', 'Start'), button('pause', 'pause', 'Pause'),
-    stopArmed ? button('stop', 'alert', 'Tap again to stop', 'arm') : button('stop', 'stop', 'Stop'),
+    button('power', 'power', say('Power [button]'), 'on'), button('start', 'play', say('Start')), button('pause', 'pause', say('Pause')),
+    stopArmed ? button('stop', 'alert', say('Tap again to stop'), 'arm') : button('stop', 'stop', say('Stop')),
   ].join('');
   return all && `<div class="wctl">${all}</div>`;
 }

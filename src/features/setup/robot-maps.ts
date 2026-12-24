@@ -4,6 +4,7 @@
 import { mapChange, mapNow } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import type { HassStates } from '../../core/ha.ts';
+import { say } from '../../core/say.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
 
@@ -21,12 +22,13 @@ const setting = (id: string) => `"map_id": "${id}"`;
 function changeLines(hass: HassStates, home: Home, vacuum: Vacuum) {
   const change = mapChange(hass, vacuum);
   if (!change) return [];
-  const { now, gone, another } = change;
+  const { now, gone, another } = change, { name } = vacuum;
   const rooms = gone.map((id) => `${home.rooms.find((room) => room.id === id)?.name ?? id} (${vacuum.rooms?.[id]})`);
-  const what = `its rooms${vacuum.map ? ' and its place on the plan' : ''}`;
+  const again = vacuum.map ? '{name}: it has made another map. Match its rooms and its place on the plan again, then set {setting}'
+    : '{name}: it has made another map. Match its rooms again, then set {setting}';
   return [
-    ...(rooms.length ? [`${vacuum.name}: its map has no ${rooms.join(', ')}. It has ${now.zones.join(', ')}`] : []),
-    ...(another ? [`${vacuum.name}: it has made another map. Match ${what} again, then set ${setting(now.id!)}`] : []),
+    ...(rooms.length ? [say('{name}: its map has no {rooms}. It has {others}', { name, rooms: rooms.join(', '), others: now.zones.join(', ') })] : []),
+    ...(another ? [say(again, { name, setting: setting(now.id!) })] : []),
   ];
 }
 

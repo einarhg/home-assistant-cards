@@ -3,6 +3,7 @@
 
 import type { HassStates } from '../../core/ha.ts';
 import { openMoreInfo, stateObj } from '../../core/ha.ts';
+import { say } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
 import { bindPlayer, libraryOf, playerNow, speakerName } from '../../features/music/music.ts';
 import { devicesOf, mainPlayer } from '../../home/home.ts';
@@ -52,7 +53,7 @@ export class MusicPart {
     const players = this.speakers();
     const moving = pending && Date.now() < pending.until ? pending.id : null;
     const buttons = players.map((id) => speakerButton(home, hass, id, this.player(), moving));
-    return players.length > 1 ? `<div class="speakers" role="group" aria-label="Speaker">${buttons.join('')}</div>` : '';
+    return players.length > 1 ? `<div class="speakers" role="group" aria-label="${say('Speaker')}">${buttons.join('')}</div>` : '';
   }
 
   /** The player the card controls: the main speaker if it is playing, else whatever plays, else the one picked. */
@@ -86,7 +87,7 @@ export class MusicPart {
     const state = stateObj(card.hass, from)?.state;
     if (this.module && from && (state === 'playing' || state === 'paused')) {
       if (!(await card.call(...this.module.move(from, e, state === 'playing')))) return;
-      card.toast(`Moving the music to ${speakerName(card.home, card.hass, e)}`);
+      card.toast(say('Moving the music to {name}', { name: speakerName(card.home, card.hass, e) }));
     }
     this.pending = { id: e, until: Date.now() + 15000 };
     this.picked = e;

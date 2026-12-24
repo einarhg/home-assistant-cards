@@ -14,7 +14,8 @@ What each card shows, how to use it, and its options on a dashboard. What the ho
 
 A card shows what the home has. Without a robot there is no robot on it, and with two there are two. The few options a
 card takes on a dashboard are for what differs between two screens in the same home. Everything else is a setting of the
-home. Numbers and times look the way Home Assistant shows them: °C or °F, 24 or 12 hours.
+home. Numbers and times look the way Home Assistant shows them: °C or °F, 24 or 12 hours. The texts are in the
+[language](../languages/README.md) of whoever is signed in, or in the one that the home sets.
 
 On every card, right-click a control that has a long press to run the same action at once.
 
@@ -259,6 +260,12 @@ what somebody else saved meanwhile.
 
 It also says which devices use a [private module](devices.md#writing-a-private-module), why one isn't used, and when the
 project has one with the same ID. In the editor each has a box of its own.
+
+**Texts**, new in 1.3.0, has every text of the cards, for administrators to correct in any of their languages. Search for what the screen says,
+also with the name or the number in it, or open a part of the cards. Change what is in the box and save: open pages show it at once.
+An empty box brings back what the cards say. A word that a device says and the cards don't know can get other words there too. All of it
+is kept in [`texts`](settings.md#texts) of this home. [languages/README.md](../languages/README.md) says how to correct a text for every
+home.
 
 ## Pages and small cards
 

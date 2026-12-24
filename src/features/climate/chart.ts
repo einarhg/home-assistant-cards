@@ -1,13 +1,15 @@
 // A sensor's day as a line, or as columns for a radiator's valve: small beside a room's name, or large with its numbers.
 
 import type { HistoryResult } from '../../core/history.ts';
+import type { Word } from '../../core/languages.ts';
 import { oneDecimal } from '../../core/num.ts';
+import { say } from '../../core/say.ts';
 import { timeText } from '../../core/time.ts';
 import { esc } from '../../core/text.ts';
 import type { Home } from '../../home/home.ts';
 import { HOUR } from './day.ts';
 
-export const METRICS = { temperature: 'Temperature', valve: 'Valve opening', humidity: 'Humidity' };
+export const METRICS = { temperature: 'Temperature', valve: 'Valve opening', humidity: 'Humidity' } as const satisfies Record<string, Word>;
 export type Metric = keyof typeof METRICS;
 export const metricText = (metric: Metric, v: number | null | undefined) =>
   (v == null ? '—' : metric === 'temperature' ? oneDecimal(v) + '°' : Math.round(v) + '%');
@@ -37,7 +39,7 @@ function drawing(values: Values, targets: readonly number[], [low, high]: Range,
 /** The day in little space. Every line fills its own height, columns start at nothing. */
 export function smallChart(values: Values, targets: readonly number[], metric: Metric) {
   const numbers = [...known(values), ...targets];
-  if (!known(values).length) return '<small>No history</small>';
+  if (!known(values).length) return `<small>${say('No history')}</small>`;
   const columns = metric === 'valve';
   const range: Range = columns ? [0, Math.max(10, Math.ceil(Math.max(...numbers) / 10) * 10)] : [Math.min(...numbers) - 0.25, Math.max(...numbers) + 0.25];
   return drawing(values, targets, range, columns);
@@ -69,7 +71,7 @@ export function dayChart({ start, end }: HistoryResult, values: Values, targets:
   return [
     `<div class="day"><div class="day-y">${scale.map((v) => `<span style="bottom:${share((v - low) / (high - low))}">${v}${unit}</span>`).join('')}</div>`,
     `<div class="day-in">${drawing(values, targets, [low, high], metric === 'valve', scale)}</div><div class="day-x">`,
-    ...times.map((at) => `<span style="left:${share((at - start) / (end - start))}">${esc(timeText(at, home))}</span>`), '<b>now</b></div></div>',
+    ...times.map((at) => `<span style="left:${share((at - start) / (end - start))}">${esc(timeText(at, home))}</span>`), `<b>${say('now')}</b></div></div>`,
   ].join('');
 }
 

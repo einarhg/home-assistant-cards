@@ -2,6 +2,7 @@
 // the time left), its program, settings and cycle count, and its buttons. For any appliance.
 
 import { stateOf } from '../../core/ha.ts';
+import { say, sayCount } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
 import {
   applianceColour, displayTime, isWaiting, markEmptied, moduleOf, readAppliance, statusWord, timeLeft, watches, wordsOf,
@@ -50,16 +51,14 @@ class WasherCard extends FancyCard {
 
   override render(): string | void {
     const { appliance, hass } = this;
-    if (!appliance) return '<div>This home has no appliance in its settings</div>';
+    if (!appliance) return `<div>${say('This home has no appliance in its settings')}</div>`;
     const module = moduleOf(appliance);
     const w = readAppliance(hass, appliance);
     const words = wordsOf(appliance);
     const left = timeLeft(w.secondsLeft);
     const color = applianceColour(w, '#7b8aa6');
-    const display = w.running ? (w.secondsLeft != null ? displayTime(w.secondsLeft) : 'RUN') : w.error ? 'ERR' : w.finished ? 'END'
-      : w.paused ? 'PAUSE' : w.scheduled || w.attention ? 'WAIT' : w.off ? '--:--' : 'READY';
     const waiting = isWaiting(hass, appliance) && !w.running;
-    const facts = [...module.facts(hass, appliance), w.cycles && `${w.cycles} cycles`].filter(Boolean);
+    const facts = [...module.facts(hass, appliance), w.cycles && sayCount(Number(w.cycles), '{n} cycle|{n} cycles', { n: w.cycles })].filter(Boolean);
 
     /** A round button; greyed out while its entity has no state, left out when the appliance has none. */
     const button = (command: Button, icon: string, title: string, cls: string) => {
@@ -68,14 +67,14 @@ class WasherCard extends FancyCard {
       const armed = command === 'stop' && this.confirm.isArmed('stop');
       const dead = ['unavailable', 'unknown'].includes(stateOf(hass, String(call[2].entity_id)));
       return [
-        `<button class="rb ${cls} ${dead ? 'dis' : ''}" data-act="${command}" title="${armed ? 'Tap again to stop' : title}">`,
+        `<button class="rb ${cls} ${dead ? 'dis' : ''}" data-act="${command}" title="${armed ? say('Tap again to stop') : title}">`,
         haIcon(armed ? 'mdi:alert' : icon), '</button>',
       ].join('');
     };
 
     const inside = [
       `<div class="lw">${haIcon('mdi:basket-unfill')}<div class="t"><b>${words.waiting}</b>${words.inside}</div>`,
-      '<button type="button" data-act="emptied">Mark emptied</button></div>',
+      `<button type="button" data-act="emptied">${say('Mark emptied')}</button></div>`,
     ].join('');
     this.shadowRoot.innerHTML = `<style>${fancyCss}
         .card{padding:18px 16px 16px;
@@ -109,19 +108,29 @@ class WasherCard extends FancyCard {
         .lw button:active{transform:scale(.95)}
       </style>
       <ha-card><div class="card">
-        ${machine(w, color, display)}
+        ${machine(w, color, displayOf(w))}
         <div class="title">${esc(this.config.name ?? appliance.name)}</div>
         <div class="status">${esc(statusWord(appliance, w))}${w.running && w.progress ? ' · ' + Math.round(w.progress) + '%' : ''}</div>
-        <div class="sub">${esc(w.program || '–')}${w.running && left ? ' · ' + left + ' left' : ''}</div>
+        <div class="sub">${esc(w.program || '–')}${w.running && left ? ` · ${say('{time} left', { time: left })}` : ''}</div>
         <div class="chips">${facts.map((fact) => `<span class="chip">${esc(fact)}</span>`).join('')}</div>
         ${waiting ? inside : ''}<div class="ctrl">
-          ${button('power', 'mdi:power', 'Power', w.off ? '' : 'on')}
-          ${button('start', 'mdi:play', 'Start', 'go')}
-          ${button('pause', 'mdi:pause', 'Pause', '')}
-          ${button('stop', 'mdi:stop', 'Stop', 'stopb')}
+          ${button('power', 'mdi:power', say('Power [button]'), w.off ? '' : 'on')}
+          ${button('start', 'mdi:play', say('Start'), 'go')}
+          ${button('pause', 'mdi:pause', say('Pause'), '')}
+          ${button('stop', 'mdi:stop', say('Stop'), 'stopb')}
         </div>
       </div></ha-card>`;
   }
+}
+
+/** What its display says: the time left, or a short word. */
+function displayOf(w: ApplianceState) {
+  if (w.running) return w.secondsLeft != null ? displayTime(w.secondsLeft) : say('RUN');
+  if (w.error) return say('ERR');
+  if (w.finished) return say('END');
+  if (w.paused) return say('PAUSE');
+  if (w.scheduled || w.attention) return say('WAIT');
+  return w.off ? '--:--' : say('READY');
 }
 
 /** A spot in the drum: `share` of the way round, `radius` from the middle. */
@@ -157,7 +166,7 @@ function machine(w: ApplianceState, color: string, display: string) {
   const done = `${((w.progress / 100) * RING).toFixed(1)} ${RING.toFixed(1)}`;
   const progress = `<circle cx="120" cy="178" r="84" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round"
     stroke-dasharray="${done}" transform="rotate(-90 120 178)"/>`;
-  return `<svg viewBox="0 0 240 306" role="img" aria-label="Washing machine">
+  return `<svg viewBox="0 0 240 306" role="img" aria-label="${say('Washing machine')}">
     <defs>
       <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfcfe"/><stop offset="1" stop-color="#cfd6e4"/></linearGradient>
       <radialGradient id="glass" cx=".35" cy=".3"><stop offset="0" stop-color="#2b4170"/><stop offset="1" stop-color="#0d1630"/></radialGradient>

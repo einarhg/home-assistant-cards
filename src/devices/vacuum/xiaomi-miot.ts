@@ -3,6 +3,8 @@
 
 import { attrOf, fields, isMissing, numberOf, stateOf } from '../../core/ha.ts';
 import type { HassState } from '../../core/ha.ts';
+import type { Word } from '../../core/languages.ts';
+import { say, sayWord } from '../../core/say.ts';
 import { humanize } from '../../core/text.ts';
 import { usesPlatform } from '../facts.ts';
 import type { Role } from '../facts.ts';
@@ -50,14 +52,24 @@ const roles = {
   mopping: role('input_boolean', /mop_phase$/, 'A helper that is on during the mopping part of a job that vacuums first'),
 };
 
-const CHOICES: { role: keyof typeof roles; name: string; icon: string; labels?: Record<string, string>; how?: boolean }[] = [
+type Named = { role: keyof typeof roles; name: Word; icon: string };
+const CHOICES: (Named & { labels?: Record<string, Word>; how?: boolean })[] = [
   { role: 'suction', name: 'Suction', icon: 'mdi:fan', labels: { 'Full Speed': 'Max' } },
-  { role: 'how', name: 'Mode', icon: 'mdi:broom', how: true, labels: { Sweep: 'Vacuum', 'Sweep Mop': 'Both', 'Sweep Before Mopping': 'Vac → mop' } },
+  {
+    role: 'how', name: 'Mode', icon: 'mdi:broom', how: true,
+    labels: { Sweep: 'Vacuum [mode]', 'Sweep Mop': 'Both [mode]', 'Sweep Before Mopping': 'Vac → mop' },
+  },
   { role: 'route', name: 'Route', icon: 'mdi:map-marker-path' },
-  { role: 'passes', name: 'Passes', icon: 'mdi:repeat', labels: { 'One Time': '1×', 'Two Time': '2×', 'Three Time': '3×' } },
-  { role: 'water', name: 'Mop water', icon: 'mdi:water', labels: { Level1: 'Low', Level2: 'Mid', Level3: 'High' } },
+  { role: 'passes', name: 'Passes', icon: 'mdi:repeat' },
+  { role: 'water', name: 'Mop water', icon: 'mdi:water', labels: { Level1: 'Low [water]', Level2: 'Mid [water]', Level3: 'High [water]' } },
 ];
-type Named = { role: keyof typeof roles; name: string; icon: string };
+const TIMES: Record<string, string | undefined> = { 'One Time': '1×', 'Two Time': '2×', 'Three Time': '3×' };
+/** Options and statuses that the robot names itself. Here, so that the cards have them in every language. */
+export const OWN_WORDS = [
+  'Mop', 'Silent', 'Basic', 'Strong', 'Quick', 'Daily', 'Careful', 'Charged', 'Charging', 'Paused', 'Error', 'Idle', 'Sleeping', 'Washing', 'Drying',
+] as const satisfies readonly Word[];
+/** An option as people read it. */
+const labelOf = (value: string, label: Word | undefined) => TIMES[value] ?? (label ? say(label) : sayWord(value));
 const SWITCHES: Named[] = [
   { role: 'carpet', name: 'Carpet boost', icon: 'mdi:rug' },
   { role: 'quiet', name: 'Do not disturb', icon: 'mdi:sleep' },
@@ -87,7 +99,7 @@ const AREA = 0.01;
 
 const entityOf = (vacuum: Vacuum, name: keyof typeof roles) => vacuum.entities?.[name];
 const has = (vacuum: Vacuum) => (item: Named) => !!entityOf(vacuum, item.role);
-const button = (vacuum: Vacuum) => ({ role, name, icon }: Named) => ({ id: entityOf(vacuum, role)!, name, icon });
+const button = (vacuum: Vacuum) => ({ role, name, icon }: Named) => ({ id: entityOf(vacuum, role)!, name: say(name), icon });
 const action = (vacuum: Vacuum, [siid, aiid]: [number, number], params: unknown[]) =>
   ['xiaomi_miot', 'call_action', { entity_id: vacuum.entity, siid, aiid, params }] as const;
 
@@ -96,19 +108,19 @@ function words(hass: Hass, vacuum: Vacuum, status: string) {
   const s = status.toLowerCase();
   if (/stationworking/.test(s)) {
     const progress = dockProgress(attrOf(hass, vacuum.entity, 'base_station_working_status-2-18'));
-    return WORDS.dockBusy + (progress == null ? '' : ` · ${progress}%`);
+    return say(WORDS.dockBusy) + (progress == null ? '' : ` · ${progress}%`);
   }
-  if (/multitaskrecharge|breakcharging/.test(s)) return WORDS.recharging;
-  if (s === 'gochargebreak') return WORDS.toRecharge;
-  if (s === 'go charging' || s === 'gochargebuildingmap') return WORDS.home;
-  if (s === 'washbreak') return WORDS.washPaused;
-  if (s === 'buildingmap') return WORDS.mapping;
+  if (/multitaskrecharge|breakcharging/.test(s)) return say(WORDS.recharging);
+  if (s === 'gochargebreak') return say(WORDS.toRecharge);
+  if (s === 'go charging' || s === 'gochargebuildingmap') return say(WORDS.home);
+  if (s === 'washbreak') return say(WORDS.washPaused);
+  if (s === 'buildingmap') return say(WORDS.mapping);
   if (s !== 'sweeping') return humanize(status);
   switch (Number(attrOf(hass, vacuum.entity, 'vacuum.sweep_mop_type'))) {
-    case 2: return WORDS.mopping;
-    case 3: return WORDS.both;
-    case 4: return stateOf(hass, entityOf(vacuum, 'mopping')) === 'on' ? WORDS.mopping : WORDS.thenMopping;
-    default: return WORDS.vacuuming;
+    case 2: return say(WORDS.mopping);
+    case 3: return say(WORDS.both);
+    case 4: return say(stateOf(hass, entityOf(vacuum, 'mopping')) === 'on' ? WORDS.mopping : WORDS.thenMopping);
+    default: return say(WORDS.vacuuming);
   }
 }
 
@@ -224,8 +236,8 @@ export const xiaomiMiot: VacuumModule = {
     const id = entityOf(vacuum, role)!;
     const options = attrOf(hass, id, 'options');
     return {
-      id, name, icon, how, value: stateOf(hass, id),
-      options: (Array.isArray(options) ? options : []).map(String).map((value) => ({ value, label: labels[value] ?? value })),
+      id, name: say(name), icon, how, value: stateOf(hass, id),
+      options: (Array.isArray(options) ? options : []).map(String).map((value) => ({ value, label: labelOf(value, labels[value]) })),
     };
   }),
   switches: (hass, vacuum) => SWITCHES.filter(has(vacuum)).map((item) => ({
@@ -238,8 +250,8 @@ export const xiaomiMiot: VacuumModule = {
     const left = numberOf(hass, time && entityOf(vacuum, time));
     const unit = String(attrOf(hass, time && entityOf(vacuum, time), 'unit_of_measurement') || 'h');
     return {
-      id: role, name, icon, percent: percent == null ? null : Math.max(0, Math.min(100, percent)),
-      left: left == null ? '' : `${Math.round(left)} ${/^h/i.test(unit) ? 'h' : unit} left`,
+      id: role, name: say(name), icon, percent: percent == null ? null : Math.max(0, Math.min(100, percent)),
+      left: left == null ? '' : /^h/i.test(unit) ? say('{n} h left', { n: Math.round(left) }) : say('{n} {unit} left', { n: Math.round(left), unit }),
       reset: !!(action || reset && entityOf(vacuum, reset)),
     };
   }),

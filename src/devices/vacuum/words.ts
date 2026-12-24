@@ -1,5 +1,7 @@
 // The words for what a robot vacuum does. Every module picks from these, so all robots read the same on every screen.
 
+import type { Word } from '../../core/languages.ts';
+
 export const WORDS = {
   cleaning: 'Cleaning',
   vacuuming: 'Vacuuming',
@@ -12,4 +14,4 @@ export const WORDS = {
   home: 'Going home',
   dockBusy: 'Dock busy',
   washPaused: 'Mop wash paused',
-} as const;
+} as const satisfies Record<string, Word>;

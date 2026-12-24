@@ -25,7 +25,7 @@
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Housework</span></button></nav>
 <div class="chips">
 <button class="chip al warn" id="alc" aria-haspopup="dialog" aria-label="Warnings and Home health" data-alert="" style="">
 <ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n">2</b></button></div></div>
@@ -451,7 +451,7 @@
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Housework</span></button></nav>
 <div class="danger banner" role="alert">
 <ha-icon icon="mdi:alert"></ha-icon><span id="danger"></span></div>
 <div class="sheet open" id="sheet">
@@ -507,14 +507,14 @@
 
 ## Buttons
 [0] data-n=all data-light=adjust ""
-  tap 1: html 69a21516
+  tap 1: html 29eaa4ac
 [1] data-n=0 data-light=adjust ""
-  tap 1: html 5849a227
+  tap 1: html 88bc97fd
 [2] data-n=1 data-light=switch "On"
-  tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf"]}; html 102395af
+  tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf"]}; html 7752ef99
 [3] data-e=sensor.feeder_scale data-act=more "More"
-  tap 1: more-info sensor.feeder_scale; html 102395af
+  tap 1: more-info sensor.feeder_scale; html 7752ef99
 [4] data-act=press data-button=feed data-id=feeder "Feed now"
-  tap 1: button text "Tap again"; button class "pill warn"; html bcd0131c
+  tap 1: button text "Tap again"; button class "pill warn"; html 2cf028e2
 [5] data-act=cleanroom data-id=kitchen data-robot=robot-down "Vacuum this room · Dusty"
-  tap 1: call vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}; toast "Vacuum heading to kitchen"; html 2eccf528
+  tap 1: call vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}; toast "Vacuum heading to kitchen"; html e1ffc54c

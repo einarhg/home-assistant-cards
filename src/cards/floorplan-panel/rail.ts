@@ -3,6 +3,8 @@
 
 import { stateObj, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
+import type { Word } from '../../core/languages.ts';
+import { say } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
 import { dateText, hourText } from '../../core/time.ts';
 import { readVacuum } from '../../devices/vacuum/index.ts';
@@ -14,7 +16,7 @@ import type { Home } from '../../home/home.ts';
 import { outsideReading } from '../../home/rooms.ts';
 import { haIcon } from '../../ui/icon.ts';
 
-const WIND_DIRECTIONS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+const WIND_DIRECTIONS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const satisfies readonly Word[];
 
 const degrees = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? `${Math.round(value) || 0}°` : '–');
 
@@ -33,7 +35,7 @@ function daysHtml(home: Home, daily: ForecastEntry[]) {
   const share = (span: number) => ((span / (highest - lowest || 1)) * 100).toFixed(0);
   const name = (when: string | number) => dateText(when, home, { weekday: 'short', day: 'numeric' });
   return days.map(({ datetime, condition, low, high }) => {
-    const day = name(datetime) === name(Date.now()) ? 'Today' : dateText(datetime, home, { weekday: 'short' });
+    const day = name(datetime) === name(Date.now()) ? say('Today') : dateText(datetime, home, { weekday: 'short' });
     return [
       `<div class="wx-d"><span>${esc(day)}</span>${haIcon(weatherIcon(condition ?? ''))}<span class="wx-lo">${degrees(low)}</span>`,
       `<span class="wx-bar"><i style="left:${share(Number(low) - lowest)}%;right:${share(highest - Number(high))}%"></i></span>`,
@@ -45,10 +47,10 @@ function daysHtml(home: Home, daily: ForecastEntry[]) {
 /** Weather: now (the home's own thermometer), the next 8 hours and the next 5 days. A tap on the top row opens its details. */
 export function weatherCardHtml(hass: HassStates | undefined, home: Home, hourly: ForecastEntry[], daily: ForecastEntry[]) {
   const { state = '', attributes: a = {} } = stateObj(hass, home.weather) ?? {};
-  const from = Number.isFinite(a.wind_bearing) ? ` ${WIND_DIRECTIONS[Math.round(Number(a.wind_bearing) / 45) % 8]}` : '';
+  const from = Number.isFinite(a.wind_bearing) ? ` ${say(WIND_DIRECTIONS[Math.round(Number(a.wind_bearing) / 45) % 8]!)}` : '';
   const facts = [
-    Number.isFinite(a.wind_speed) && `Wind ${Math.round(Number(a.wind_speed))} ${String(a.wind_speed_unit || 'm/s')}${from}`,
-    Number.isFinite(a.humidity) && `${Math.round(Number(a.humidity))}% humidity`,
+    Number.isFinite(a.wind_speed) && say('Wind {speed}', { speed: `${Math.round(Number(a.wind_speed))} ${String(a.wind_speed_unit || 'm/s')}${from}` }),
+    Number.isFinite(a.humidity) && say('{n}% humidity', { n: Math.round(Number(a.humidity)) }),
   ].filter(Boolean).join(' · ');
   const next = hourly.filter(({ datetime }) => Date.parse(datetime) > Date.now() - 1800e3).slice(0, 8);
   const hours = next.map((hour) => hourHtml(home, a.precipitation_unit, hour)).join('');
@@ -71,10 +73,11 @@ export function vacuumsHtml(hass: HassStates | undefined, home: Home, pressed: (
   const several = vacuums.length > 1;
   return vacuums.map((vacuum) => {
     const { cleaning, battery, text } = readVacuum(hass, vacuum);
+    const { name } = vacuum;
     const [look, to, hint, title, icon] = cleaning
-      ? [' go', 'home', 'Send the vacuum home', `Send ${several ? vacuum.name : 'vacuum'} home`, 'mdi:home-import-outline']
-      : armed === EVERYWHERE + vacuum.id ? [' warn', 'all', 'Clean everywhere', 'Tap again', 'mdi:play']
-        : ['', 'all', 'Clean everywhere', `${several ? vacuum.name : 'Vacuum'} everywhere`, 'mdi:play'];
+      ? [' go', 'home', say('Send the vacuum home'), several ? say('Send {name} home', { name }) : say('Send vacuum home'), 'mdi:home-import-outline']
+      : armed === EVERYWHERE + vacuum.id ? [' warn', 'all', say('Clean everywhere'), say('Tap again'), 'mdi:play']
+        : ['', 'all', say('Clean everywhere'), several ? say('{name} everywhere', { name }) : say('Vacuum everywhere'), 'mdi:play'];
     const status = (pressed(vacuum) || text) + (battery == null ? '' : ` · ${Math.round(battery)}%`);
     return [
       `<button class="pb rc-vb${look}" data-vac="${to}" data-robot="${esc(vacuum.id)}" aria-label="${hint}">`,
@@ -89,5 +92,5 @@ export function vacuumsHtml(hass: HassStates | undefined, home: Home, pressed: (
 export const actionsHtml = (hass: HassStates | undefined, home: Home, armed: string | null) =>
   actionsOn(home, 'map').map(({ run, name, short = name, icon = 'mdi:gesture-tap-button' }) => {
     const look = `${stateOf(hass, run) === 'on' ? ' run' : ''}${armed === run ? ' arm' : ''}`;
-    return `<button class="abtn${look}" data-action="${esc(run)}">${haIcon(icon)}${armed === run ? 'Tap again' : esc(short)}</button>`;
+    return `<button class="abtn${look}" data-action="${esc(run)}">${haIcon(icon)}${armed === run ? say('Tap again') : esc(short)}</button>`;
   }).join('');

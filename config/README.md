@@ -15,7 +15,8 @@ is the same in every home with that device. See [the rule](../AGENTS.md#1-decide
 ## Where it lives
 
 In the configuration of the dashboard `/home-cards`, which isn't in the sidebar, under the key `home_cards`. Beside it,
-`views` holds the page that people see there: what is wrong, how the settings fit Home Assistant, and an editor.
+`views` holds the page that people see there: what is wrong, how the settings fit Home Assistant, an editor, and the cards'
+texts to correct.
 
 - Everybody who can log in can read it: the cards need it. Only administrators can change it. Nobody can open it
   without logging in. Don't put passwords or tokens in it.
@@ -30,7 +31,7 @@ In the configuration of the dashboard `/home-cards`, which isn't in the sidebar,
 | Who | How |
 |---|---|
 | An LLM | One value at a time through ha-mcp: [an example](../docs/setup.md#changing-it-later) |
-| A person | The page `/home-cards`. It checks while you type and doesn't save a mistake |
+| A person | The page `/home-cards`. It checks while you type and doesn't save a mistake. [Its page of texts](../languages/README.md) changes `texts` |
 | Somebody with this repository | `npm run settings -- pull`, edit `config/local/`, `npm run settings -- check`, `npm run settings -- push` |
 
 Both say what differs, and keep the settings they replace in `config/local/backups/`.
@@ -40,7 +41,7 @@ Both say what differs, and keep the settings they replace in `config/local/backu
 | Folder | Home |
 |---|---|
 | [example](example/) | A flat with a device of every kind, each with its module. Most tests use it |
-| [townhouse](townhouse/) | Two floors, areas from Home Assistant, two of most things, [devices without a kind](../docs/devices.md#any-other-device), [private modules](../docs/devices.md#writing-a-private-module). In the tests it has °F and a 12-hour clock |
+| [townhouse](townhouse/) | Two floors, areas from Home Assistant, two of most things, [devices without a kind](../docs/devices.md#any-other-device), [private modules](../docs/devices.md#writing-a-private-module). It says "Housework" for Chores. In the tests it has °F and a 12-hour clock |
 | [studio](studio/) | One room and no devices: proof that everything else is optional |
 | `local` | Your own home. Git ignores it |
 

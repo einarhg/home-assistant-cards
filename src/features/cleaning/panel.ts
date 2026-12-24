@@ -10,6 +10,7 @@
 import { attrOf, openMoreInfo, pictureUrl } from '../../core/ha.ts';
 import type { HassPictures, HassServices, HassStates } from '../../core/ha.ts';
 import { Pending } from '../../core/pending.ts';
+import { say } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
 import { VacuumControl, canDo, moduleOf, readVacuum } from '../../devices/vacuum/index.ts';
 import type { Vacuum, VacuumCommand } from '../../devices/vacuum/index.ts';
@@ -73,7 +74,7 @@ export class VacuumPanel extends BaseCard<Options, VacuumHass> {
   override render() {
     this.pendingMap = undefined;
     const { vacuum, hass } = this;
-    if (!vacuum) return '<div class="card">This home has no robot vacuum in its settings</div>';
+    if (!vacuum) return `<div class="card">${say('This home has no robot vacuum in its settings')}</div>`;
     const { robot, can, choices, switches, parts, phase, busy, name } = this.model ?? this.readModel(hass, vacuum);
     const { only } = this.config;
     const module = moduleOf(vacuum);
@@ -96,7 +97,7 @@ export class VacuumPanel extends BaseCard<Options, VacuumHass> {
     const img = this.shadowRoot.querySelector<HTMLImageElement>('.map img');
     if (img)
       img.addEventListener('error', () => {
-        if (img.parentElement) img.parentElement.innerHTML = view.NO_MAP;
+        if (img.parentElement) img.parentElement.innerHTML = view.noMap();
       });
     if (this.zoomed) this.zoom(); // the redraw took the open map away
   }
@@ -112,7 +113,7 @@ export class VacuumPanel extends BaseCard<Options, VacuumHass> {
       this.pendingMap = undefined;
       this.mapSrc = '';
       const map = this.shadowRoot.querySelector('.map');
-      if (map) map.innerHTML = view.NO_MAP;
+      if (map) map.innerHTML = view.noMap();
       this.closeZoom();
       return;
     }
@@ -158,9 +159,9 @@ export class VacuumPanel extends BaseCard<Options, VacuumHass> {
       case 'kind':
         if (d.e) void run({ do: 'job', id: d.e });
         break;
-      case 'locate': void this.report(run({ do: 'locate' }), 'Robot is saying hello'); break;
+      case 'locate': void this.report(run({ do: 'locate' }), say('Robot is saying hello')); break;
       case 'press': // dock jobs
-        if (d.e) void this.report(run({ do: 'dock', id: d.e }), (d.n || 'Done') + ' ✓');
+        if (d.e) void this.report(run({ do: 'dock', id: d.e }), (d.n || say('Done')) + ' ✓');
         break;
       case 'opt':
         if (!d.e || d.v == null) break;
@@ -178,7 +179,7 @@ export class VacuumPanel extends BaseCard<Options, VacuumHass> {
       }
       case 'reset':
         if (!d.e) break;
-        if (this.confirm.tap(d.e)) void this.report(run({ do: 'reset', id: d.e }), (d.n || 'Part') + ' reset requested');
+        if (this.confirm.tap(d.e)) void this.report(run({ do: 'reset', id: d.e }), say('{name} reset requested', { name: d.n || say('Part') }));
         this.redraw();
         break;
       case 'zoom':
@@ -200,7 +201,7 @@ export class VacuumPanel extends BaseCard<Options, VacuumHass> {
     if (!this.zoomed) {
       this.zoomed = document.createElement('div');
       this.zoomed.className = 'zoom';
-      this.zoomed.innerHTML = `<img src="${esc(url)}" alt="Map">`;
+      this.zoomed.innerHTML = `<img src="${esc(url)}" alt="${say('Map')}">`;
       this.zoomed.addEventListener('click', () => this.closeZoom());
     }
     const img = this.zoomed.querySelector('img')!;

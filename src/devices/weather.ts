@@ -1,5 +1,7 @@
 // Weather: the conditions HA's weather entities report (icon and name), and their forecast.
 
+import type { Word } from '../core/languages.ts';
+import { numberText, say, sayWord } from '../core/say.ts';
 import { cap } from '../core/text.ts';
 import type { HassConnection, HassStates } from '../core/ha.ts';
 
@@ -26,7 +28,7 @@ export const WEATHER_ICONS: Readonly<Record<string, string | undefined>> = {
 export const weatherIcon = (condition: string) => WEATHER_ICONS[condition] || 'mdi:weather-cloudy';
 
 /** The name of each condition. */
-export const WEATHER_NAMES: Readonly<Record<string, string | undefined>> = {
+const WEATHER_NAMES: Readonly<Record<string, Word | undefined>> = {
   'clear-night': 'Clear night',
   cloudy: 'Cloudy',
   exceptional: 'Unusual weather',
@@ -45,15 +47,17 @@ export const WEATHER_NAMES: Readonly<Record<string, string | undefined>> = {
 };
 
 /** A condition in words ("Partly cloudy"); one it doesn't know with its dashes as spaces; '' for none. */
-export const weatherName = (condition?: string | null) =>
-  (condition && (WEATHER_NAMES[condition] || cap(condition.replace(/-/g, ' ')))) || '';
+export function weatherName(condition?: string | null) {
+  const name = condition && WEATHER_NAMES[condition];
+  return name ? say(name) : sayWord(cap((condition ?? '').replace(/-/g, ' ')));
+}
 
 /** The least that counts as rain: a tenth of a millimetre. */
 const LEAST = { mm: 0.1, in: 0.01 };
 /** Rain in little space, in the unit that the weather entity has: "1.2", or "0.08" in inches. '' when there is none. */
 export function rainText(amount: number | null | undefined, unit: unknown) {
   const inches = unit === 'in';
-  return (amount ?? 0) < LEAST[inches ? 'in' : 'mm'] ? '' : String(Number(amount!.toFixed(inches ? 2 : 1)));
+  return (amount ?? 0) < LEAST[inches ? 'in' : 'mm'] ? '' : numberText(Number(amount!.toFixed(inches ? 2 : 1)));
 }
 
 export type ForecastType = 'hourly' | 'daily';

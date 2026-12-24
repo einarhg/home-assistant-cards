@@ -1,6 +1,9 @@
 // Rules for settings. Each rule checks a value and says what is wrong with it in words, and describes itself as a JSON
 // Schema, so the check, the TypeScript type, the schema for editors and the reference in docs/settings.md are one thing.
 
+import type { Word } from '../core/languages.ts';
+import { say } from '../core/say.ts';
+
 export interface Problem {
   /** Where, such as rooms.kitchen.light */
   path: string;
@@ -30,17 +33,21 @@ export const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 /** A value as it is shown in a message, cut short. */
 function shown(value: unknown) {
-  if (value === undefined) return 'nothing';
+  if (value === undefined) return say('nothing');
   const text = JSON.stringify(value) ?? String(value);
   return text.length > 60 ? text.slice(0, 57) + '…' : text;
 }
 
-/** A rule for a single value. `expected` finishes the sentence "expected …". */
-function rule<T>(expected: string, schema: Schema, fits: (value: unknown) => boolean): Rule<T> {
+/** `expected` finishes the sentence "expected …". */
+export const mistake = (path: string, expected: string, value: unknown): Problem =>
+  ({ path, message: say('expected {what}, got {value}', { what: expected, value: shown(value) }) });
+
+/** A rule for a single value. `expected` is a text, or makes one: only when a rule is broken is the language known. */
+function rule<T>(expected: Word | (() => string), schema: Schema, fits: (value: unknown) => boolean): Rule<T> {
   return {
     schema,
     check(value, path, problems) {
-      if (!fits(value)) problems.push({ path, message: `expected ${expected}, got ${shown(value)}` });
+      if (!fits(value)) problems.push(mistake(path, typeof expected === 'string' ? say(expected) : expected(), value));
     },
   };
 }
@@ -52,7 +59,7 @@ export const percent = rule<number>('a whole number from 0 to 100', { type: 'int
   (v) => Number.isInteger(v) && Number(v) >= 0 && Number(v) <= 100);
 export const flag = rule<boolean>('true or false', { type: 'boolean' }, (v) => typeof v === 'boolean');
 /** Text of one form. */
-const written = (says: string, form: RegExp) =>
+const written = (says: Word, form: RegExp) =>
   rule<string>(says, { type: 'string', pattern: form.source }, (v) => typeof v === 'string' && form.test(v));
 export const icon = written('an icon like mdi:sofa', /^[a-z]+:[a-z0-9-]+$/);
 export const colour = written('a colour like #fb923c', /^#[0-9a-fA-F]{6}$/);
@@ -72,17 +79,18 @@ export const drawing: Rule<string> = {
   check(value, path, problems) {
     text.check(value, path, problems);
     const found = typeof value === 'string' && unsafe(value);
-    if (found) problems.push({ path, message: `a drawing may not run code or load anything: ${found}` });
+    if (found) problems.push({ path, message: say('a drawing may not run code or load anything: {found}', { found }) });
   },
 };
 /** The code of a device module. It gets all it needs from the cards, so it loads nothing. Whether it works shows when it runs. */
 export const code: Rule<string> = {
   schema: { type: 'string', minLength: 1, contentMediaType: 'text/javascript' },
   check(value, path, problems) {
-    const say = (message: string) => problems.push({ path, message });
     const bare = typeof value === 'string' ? value.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '') : '';
-    if (!/\bexport\s+default\b/.test(bare)) say(`expected the code of a device module, with \`export default\`, got ${shown(value)}`);
-    else if (/^\s*import\b|\bimport\s*\(/m.test(bare)) say('a device module can\'t import anything: it is given `base` and helpers');
+    if (!/\bexport\s+default\b/.test(bare)) problems.push(mistake(path, say('the code of a device module, with `export default`'), value));
+    else if (/^\s*import\b|\bimport\s*\(/m.test(bare)) {
+      problems.push({ path, message: say('a device module can’t import anything: it is given `base` and helpers') });
+    }
   },
 };
 /** Home Assistant makes these. They may start with a digit: "2nd_floor", or random letters and digits in an old home. */
@@ -92,7 +100,7 @@ export const isDashboardPath = (v: unknown): v is string => typeof v === 'string
 export const page = rule<string>('a page like /home-map/home', { type: 'string', pattern: '^/(?!/)[\\w/-]+$' }, isDashboardPath);
 
 const numbers = (count: number) => (v: unknown) => Array.isArray(v) && v.length === count && v.every((n) => typeof n === 'number' && Number.isFinite(n));
-const tuple = <T>(expected: string, count: number) =>
+const tuple = <T>(expected: Word, count: number) =>
   rule<T>(expected, { type: 'array', items: { type: 'number' }, minItems: count, maxItems: count }, numbers(count));
 export type Point = readonly [number, number];
 export const point = tuple<Point>('a place [x, y]', 2);
@@ -102,14 +110,16 @@ export const matrix = tuple<readonly [number, number, number, number, number, nu
 
 /** An entity ID, of one of the given domains if any are given. */
 export function entity(...domains: string[]): Rule<string> {
-  const example = `${domains[0] ?? 'sensor'}.kitchen`;
+  const example = `${domains[0] ?? 'sensor'}.kitchen`, starts = domains.map((domain) => domain + '.');
   const pattern = `^(?:${domains.length ? domains.join('|') : '[a-z_]+'})\\.[a-z0-9_]+$`;
-  const expected = domains.length > 1 ? `an entity ID that starts with ${domains.map((d) => d + '.').join(' or ')}` : `an entity ID like ${example}`;
+  const expected = () => (domains.length > 1 ? say('an entity ID that starts with {domains}', { domains: starts.join(` ${say('or')} `) })
+    : say('an entity ID like {example}', { example }));
   return rule(expected, { type: 'string', pattern }, (v) => typeof v === 'string' && new RegExp(pattern).test(v));
 }
 
 export function oneOf<T extends string | number>(...values: T[]): Rule<T> {
-  return rule(values.length > 1 ? `one of ${values.map(shown).join(', ')}` : shown(values[0]), { enum: values }, (v) => values.includes(v as T));
+  const expected = () => (values.length > 1 ? say('one of {values}', { values: values.map(shown).join(', ') }) : shown(values[0]));
+  return rule(expected, { enum: values }, (v) => values.includes(v as T));
 }
 
 /** Also accepts values that older settings may have. They do nothing any more, so the reference and the schema leave them out. */
@@ -125,7 +135,7 @@ export function list<T>(item: Rule<T>, least = 0): Rule<T[]> {
     schema: { type: 'array', items: item.schema, ...(least && { minItems: least }) },
     check(value, path, problems) {
       if (Array.isArray(value) && value.length >= least) value.forEach((v, i) => item.check(v, `${path}[${i}]`, problems));
-      else problems.push({ path, message: `expected a list${least ? ` of at least ${least}` : ''}, got ${shown(value)}` });
+      else problems.push(mistake(path, least ? say('a list of at least {n}', { n: least }) : say('a list'), value));
     },
   };
 }
@@ -135,9 +145,9 @@ export function byName<T>(item: Rule<T>, key: Rule<string> = id): Rule<Record<st
   return {
     schema: { type: 'object', additionalProperties: item.schema, ...(key.schema.pattern ? { propertyNames: { pattern: key.schema.pattern } } : {}) },
     check(value, path, problems) {
-      if (!isRecord(value)) return void problems.push({ path, message: `expected named entries, got ${shown(value)}` });
+      if (!isRecord(value)) return void problems.push(mistake(path, say('named entries'), value));
       for (const [name, v] of Object.entries(value)) {
-        key.check(name, `the name of ${path}.${name}`, problems);
+        key.check(name, say('the name of {place}', { place: `${path}.${name}` }), problems);
         item.check(v, `${path}.${name}`, problems);
       }
     },
@@ -157,14 +167,14 @@ export function object<F extends Fields>(fields: F): Rule<Shape<F>> {
       };
     },
     check(value, path, problems) {
-      if (!isRecord(value)) return void problems.push({ path, message: `expected ${names.slice(0, 3).join(', ')}…, got ${shown(value)}` });
+      if (!isRecord(value)) return void problems.push(mistake(path, `${names.slice(0, 3).join(', ')}…`, value));
       const at = (name: string) => (path ? `${path}.${name}` : name);
       for (const name of Object.keys(value)) {
-        if (!known(name)) problems.push({ path: at(name), message: `is not a setting. Known here: ${names.join(', ')}` });
+        if (!known(name)) problems.push({ path: at(name), message: say('is not a setting. Known here: {names}', { names: names.join(', ') }) });
       }
       for (const [name, field] of Object.entries(fields)) {
         if (value[name] !== undefined) field.check(value[name], at(name), problems);
-        else if (!field.optional) problems.push({ path: at(name), message: 'is missing' });
+        else if (!field.optional) problems.push({ path: at(name), message: say('is missing') });
       }
     },
   };
@@ -181,7 +191,7 @@ export function variants<V extends Record<string, Rule<object>>>(key: string, sh
       const kind = isRecord(value) ? value[key] : undefined;
       const shape = typeof kind === 'string' && kinds.includes(kind) ? shapes[kind] : undefined;
       if (shape) shape.check(value, path, problems);
-      else problems.push({ path: `${path}.${key}`, message: `expected one of ${kinds.join(', ')}, got ${shown(kind)}` });
+      else problems.push(mistake(`${path}.${key}`, say('one of {values}', { values: kinds.join(', ') }), kind));
     },
   };
 }

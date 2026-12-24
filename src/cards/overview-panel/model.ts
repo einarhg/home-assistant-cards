@@ -1,4 +1,5 @@
 import type { HassRegistry, HassStates } from '../../core/ha.ts';
+import { say } from '../../core/say.ts';
 import { lowBattery } from '../../features/health/health.ts';
 
 // Reads what the overview shows from HA. Plain data in, plain data out: no HTML here.
@@ -42,7 +43,7 @@ export function readHealth(hass: (HassStates & HassRegistry) | undefined) {
   lowFlags.forEach((id) => {
     const device = deviceOf(id);
     if (device && listed.has(device)) return;
-    low.push(String(hass?.states?.[id]?.attributes?.friendly_name || id).replace(/ battery( low)?$/i, '') + ' (low)');
+    low.push(String(hass?.states?.[id]?.attributes?.friendly_name || id).replace(/ battery( low)?$/i, '') + ` (${say('low')})`);
     listed.add(device);
   });
   return { li, sw: switches, au: automationsOn, aut: automations, up: updates, un: unavailable, low };

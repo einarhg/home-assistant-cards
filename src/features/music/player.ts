@@ -2,6 +2,7 @@ import { devicesOf } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { INK, PAPER, SKY, SKY_INK, u } from '../../ui/styles.ts';
+import { say } from '../../core/say.ts';
 import { cssUrl, esc } from '../../core/text.ts';
 import { ICONS } from './icons.ts';
 import type { ICON_PATHS } from './icons.ts';
@@ -41,12 +42,12 @@ interface PlayerOptions {
 }
 
 /** The button for a player with nothing on: it opens the library. */
-const CHOOSE_MUSIC = `<button class="pl-pick" data-pl="lib">${haIcon('mdi:music-box-multiple')}Choose music</button>`;
+const chooseMusic = () => `<button class="pl-pick" data-pl="lib">${haIcon('mdi:music-box-multiple')}${say('Choose music')}</button>`;
 
 /** `volume` in percent, null while the player says none. */
 export const volumeSlider = (volume: number | null) => [
   `<input class="pl-v" type="range" min="0" max="100" step="1" value="${volume ?? 0}" style="--p:${volume ?? 0}%"`,
-  ` ${volume == null ? 'disabled' : ''} aria-label="Volume">`,
+  ` ${volume == null ? 'disabled' : ''} aria-label="${say('Volume')}">`,
 ].join('');
 
 /** How far a track is, and what is left of it. */
@@ -70,28 +71,28 @@ export function playerHtml(hass: PlayerHass | undefined, home: Home, id?: string
   };
   if (opts.strip) {
     return [
-      `<div class="pl strip" data-ent="${esc(id)}">${cover(`${opts.strip} aria-label="Open the player"`)}`,
+      `<div class="pl strip" data-ent="${esc(id)}">${cover(`${opts.strip} aria-label="${say('Open the player')}"`)}`,
       `<div class="pl-tt" ${opts.strip}><div class="pl-t">${esc(p.title)}</div><div class="pl-s">${esc(p.subtitle) || '&nbsp;'}</div></div>`,
-      button('pp', p.playing ? 'pause' : 'play', 'Play or pause', 'pl-pp'),
+      button('pp', p.playing ? 'pause' : 'play', say('Play or pause'), 'pl-pp'),
       '</div>',
     ].join('');
   }
   return [
     `<div class="pl${opts.page ? ' page' : ''}" data-ent="${esc(id)}"><div class="pl-in">`,
-    `<div class="pl-top">${cover('data-pl="lib" aria-label="Music library"')}<div class="pl-tt" data-pl="info">`,
+    `<div class="pl-top">${cover(`data-pl="lib" aria-label="${say('Music library')}"`)}<div class="pl-tt" data-pl="info">`,
     `<div class="pl-k">${p.playing ? `<span class="eq">${eqBars()}</span>` : ''}<span>${esc(p.status)}${name ? ` · ${esc(name)}` : ''}</span></div>`,
     `<div class="pl-t">${esc(p.title)}</div><div class="pl-s">${esc(p.subtitle) || '&nbsp;'}</div></div></div>`,
-    p.idle ? CHOOSE_MUSIC : progressHtml(playPosition(hass, id)),
+    p.idle ? chooseMusic() : progressHtml(playPosition(hass, id)),
     '<div class="pl-ctl">',
-    button('shuf', 'shuffle', 'Shuffle', p.shuffle ? 'pl-sh on' : 'pl-sh'),
-    button('prev', 'prev', 'Previous'),
-    button('pp', p.playing ? 'pause' : 'play', 'Play or pause', 'pl-pp'),
-    button('next', 'next', 'Next'),
-    p.stoppable ? button('stop', 'stop', 'Stop playback') : '',
-    button('lib', 'library', 'Music library'),
+    button('shuf', 'shuffle', say('Shuffle'), p.shuffle ? 'pl-sh on' : 'pl-sh'),
+    button('prev', 'prev', say('Previous')),
+    button('pp', p.playing ? 'pause' : 'play', say('Play or pause'), 'pl-pp'),
+    button('next', 'next', say('Next')),
+    p.stoppable ? button('stop', 'stop', say('Stop playback')) : '',
+    button('lib', 'library', say('Music library')),
     '</div>',
-    `<div class="pl-vol">${button('mute', p.muted ? 'muted' : 'sound', 'Mute')}${volumeSlider(p.volume)}`,
-    `${opts.power ? button('power', 'power', 'Power') : ''}</div>`,
+    `<div class="pl-vol">${button('mute', p.muted ? 'muted' : 'sound', say('Mute'))}${volumeSlider(p.volume)}`,
+    `${opts.power ? button('power', 'power', say('Power [button]')) : ''}</div>`,
     '</div></div>',
   ].join('');
 }

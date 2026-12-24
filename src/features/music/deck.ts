@@ -4,6 +4,7 @@
 
 import { haIcon } from '../../ui/icon.ts';
 import { SKY } from '../../ui/styles.ts';
+import { say } from '../../core/say.ts';
 import { cssUrl, esc } from '../../core/text.ts';
 import { ICONS } from './icons.ts';
 import type { ICON_PATHS } from './icons.ts';
@@ -47,14 +48,14 @@ export class Deck {
     this.put('title', `<div class="pl-t">${esc(p.title)}</div><div class="pl-s">${esc(p.subtitle) || '&nbsp;'}</div>`);
     this.put('prog', PROGRESS);
     this.put('ctl', [
-      button('shuf', 'shuffle', 'Shuffle', p.shuffle),
-      button('prev', 'prev', 'Previous'),
-      button('pp', p.playing ? 'pause' : 'play', 'Play or pause', 'pl-pp'),
-      button('next', 'next', 'Next'),
-      p.repeat ? button('rep', p.repeat === 'one' ? 'repeatOne' : 'repeat', p.repeat === 'one' ? 'Repeat this song' : 'Repeat', p.repeat !== 'off') : '',
+      button('shuf', 'shuffle', say('Shuffle'), p.shuffle),
+      button('prev', 'prev', say('Previous')),
+      button('pp', p.playing ? 'pause' : 'play', say('Play or pause'), 'pl-pp'),
+      button('next', 'next', say('Next')),
+      p.repeat ? button('rep', p.repeat === 'one' ? 'repeatOne' : 'repeat', say(p.repeat === 'one' ? 'Repeat this song' : 'Repeat'), p.repeat !== 'off') : '',
     ].join(''));
     this.put('vol', [
-      button('mute', p.muted ? 'muted' : 'sound', 'Mute', p.muted), volumeSlider(p.volume),
+      button('mute', p.muted ? 'muted' : 'sound', say('Mute'), p.muted), volumeSlider(p.volume),
       `<b class="pl-n">${p.volume == null ? '' : `${p.volume}%`}</b>`,
     ].join(''));
     this.put('more', more);

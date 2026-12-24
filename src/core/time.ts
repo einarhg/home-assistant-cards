@@ -1,14 +1,30 @@
 // Times and dates, in the home's time zone and the way Home Assistant shows them.
 
+import type { Word } from './languages.ts';
+import { say, spoken } from './say.ts';
 import type { Units } from './units.ts';
 
 export interface When { timeZone?: string | undefined; units: Pick<Units, 'language' | 'hour12'> }
 type Moment = Date | number | string;
 
+const NAMES = [
+  'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun',
+  'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December',
+] as const satisfies readonly Word[];
+
 /** A date in the user's language, or '' when it is none. */
 export function dateText(at: Moment, { timeZone, units }: When, options: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long' }) {
   const date = new Date(at);
-  return Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat(units.language, { ...options, timeZone }).format(date);
+  if (Number.isNaN(date.getTime())) return '';
+  if (spoken() === 'en') return new Intl.DateTimeFormat(units.language, { ...options, timeZone }).format(date);
+  // The browser may not know the language. The cards have its days and months.
+  const parts = new Intl.DateTimeFormat('en-US', { ...options, timeZone }).formatToParts(date);
+  const [weekday, day, month] = ['weekday', 'day', 'month'].map((type) => {
+    const value = parts.find((part) => part.type === type)?.value ?? '';
+    const name = NAMES.find((one) => one === value);
+    return name ? say(name) : value;
+  }) as [string, string, string];
+  return month ? say('{weekday} {day} {month}', { weekday, day, month }) : [weekday, day].filter(Boolean).join(' ');
 }
 
 /** "08:20", or "8:20 AM". */
@@ -34,4 +50,4 @@ export const hourNow = ({ timeZone }: Pick<When, 'timeZone'>) =>
 /** The time and date now, for a clock on the screen. */
 export const clock = (when: When) => ({ time: timeText(Date.now(), when), date: dateText(Date.now(), when), hour: hourNow(when) });
 
-export const greeting = (hour: number) => (hour < 5 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening');
+export const greeting = (hour: number) => say(hour < 5 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening');

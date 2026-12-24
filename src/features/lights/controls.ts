@@ -3,6 +3,7 @@
 
 import { openMoreInfo } from '../../core/ha.ts';
 import type { ServiceData } from '../../core/ha.ts';
+import { say } from '../../core/say.ts';
 import { dragBrightness, sameLightTargets } from '../../devices/light/brightness.ts';
 import { lampState, lampTarget, roomLights } from '../../devices/light/lamps.ts';
 import { lightMembers, switchLights } from '../../devices/light/lights.ts';
@@ -23,13 +24,14 @@ type Lights = Pick<HomeLamp, 'name' | 'lights'>;
 /** Anything on turns the room off, else every lamp that answers goes on. */
 export function toggleRoom(card: LightHost, { name, lamps }: Pick<LightRow, 'name' | 'lamps'>) {
   const { anyOn, ids } = roomLights(card.hass, lamps);
-  if (ids.length) void card.report(card.call(...switchLights(anyOn ? 'turn_off' : 'turn_on', ids)), `${name} lights ${anyOn ? 'off' : 'on'}`);
-  else card.toast(`${name} lights are offline`);
+  if (ids.length) {
+    void card.report(card.call(...switchLights(anyOn ? 'turn_off' : 'turn_on', ids)), say(anyOn ? '{name} lights off' : '{name} lights on', { name }));
+  } else card.toast(say('{name} lights are offline', { name }));
 }
 
 export function toggleLamp(card: LightHost, lamp: Lights) {
   const { on, na } = lampState(card.hass, lamp);
-  if (na) card.toast(`${lamp.name} is offline`);
+  if (na) card.toast(say('{name} is offline', { name: lamp.name }));
   else void card.call(...switchLights(on ? 'turn_off' : 'turn_on', lampTarget(card.hass, lamp)));
 }
 

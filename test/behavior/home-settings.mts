@@ -1,23 +1,29 @@
 import assert from 'node:assert/strict';
+import type { Page } from 'playwright';
 import { overPhone } from './common.mts';
 import type { Behavior } from './common.mts';
+
+/** Home Assistant keeps what is saved. `calls` has every page that was. */
+const keepSaved = (page: Page) => page.evaluate(() => {
+  const { card } = window.testCard();
+  const { callWS } = card.hass;
+  window.calls = [];
+  card.hass.callWS = (message) => {
+    if (message.type === 'lovelace/config/save') {
+      window.calls.push(JSON.stringify(message));
+      window.settings = (message as unknown as { config: { home_cards: unknown } }).config.home_cards;
+    }
+    if (message.type === 'lovelace/config') return Promise.resolve({ home_cards: window.settings });
+    return message.type === 'lovelace/dashboards/list' ? Promise.resolve([{ url_path: 'home-cards' }]) : callWS(message);
+  };
+});
+const ownTexts = (page: Page) => page.evaluate(() => (window.settings as { texts?: Record<string, Record<string, unknown>> }).texts);
 
 export const homeSettings: Behavior[] = [
   {
     name: 'a mistake is named while typing and can’t be saved, and what is saved keeps the rest of the page', scenario: 'fine',
     async check(page) {
-      await page.evaluate(() => {
-        const { card } = window.testCard();
-        const { callWS } = card.hass;
-        window.calls = [];
-        card.hass.callWS = (message) => {
-          if (message.type === 'lovelace/config/save') {
-            window.calls.push(JSON.stringify(message));
-            window.settings = (message as unknown as { config: { home_cards: unknown } }).config.home_cards;
-          }
-          return message.type === 'lovelace/dashboards/list' ? Promise.resolve([{ url_path: 'home-cards' }]) : callWS(message);
-        };
-      });
+      await keepSaved(page);
       await page.locator('[data-a=edit]').click();
       const editor = page.locator('textarea');
       const text = await editor.inputValue();
@@ -39,15 +45,7 @@ export const homeSettings: Behavior[] = [
   {
     name: 'a device module is added in a box of its own, one that doesn’t run can’t be saved, and an empty box deletes it', scenario: 'fine',
     async check(page) {
-      await page.evaluate(() => {
-        const { card } = window.testCard();
-        const { callWS } = card.hass;
-        card.hass.callWS = (message) => {
-          if (message.type === 'lovelace/config/save') window.settings = (message as unknown as { config: { home_cards: unknown } }).config.home_cards;
-          if (message.type === 'lovelace/config') return Promise.resolve({ home_cards: window.settings });
-          return message.type === 'lovelace/dashboards/list' ? Promise.resolve([{ url_path: 'home-cards' }]) : callWS(message);
-        };
-      });
+      await keepSaved(page);
       const modules = () => page.evaluate(() => (window.settings as { modules?: Record<string, string> }).modules);
       const code = page.locator('textarea[data-module]');
       const toast = page.locator('.toast.on');
@@ -80,6 +78,61 @@ export const homeSettings: Behavior[] = [
       await code.fill('');
       await save(/Saved/);
       assert.equal(await modules(), undefined);
+    },
+  },
+  {
+    name: 'a text is found by what the screen says, and its correction shows as soon as it is saved', scenario: 'fine',
+    async check(page) {
+      await keepSaved(page);
+      await page.locator('[data-a=texts]').click();
+      const [search, save, first] = [page.locator('[type=search]'), page.locator('[data-a=save]'), page.locator('.text').first()];
+      assert.ok(await save.isDisabled(), 'nothing is changed yet');
+      await search.fill('set up');
+      assert.equal(await first.locator('span').textContent(), 'Set up');
+      await first.locator('textarea').fill('All <b>set</b>');
+      assert.match(await page.locator('.check').textContent() ?? '', /Set up can’t have < > " & in it/);
+      assert.ok(await save.isDisabled());
+      await first.locator('textarea').fill('All set');
+      assert.equal(await page.locator('.check').textContent(), '');
+      await save.click();
+      await page.locator('.toast.on').waitFor({ timeout: 2000 });
+      assert.deepEqual(await ownTexts(page), { en: { 'Set up': 'All set' } });
+      assert.equal(await page.locator('header span').textContent(), 'All set');
+      // An empty box brings back what the cards say.
+      await page.locator('[data-a=texts]').click();
+      await page.locator('summary', { hasText: 'Your own words' }).click();
+      await first.locator('textarea').fill('');
+      await save.click();
+      await page.locator('header span', { hasText: 'Set up' }).waitFor({ timeout: 2000 });
+      assert.equal(await ownTexts(page), undefined);
+    },
+  },
+  {
+    name: 'what is typed for a text stays while another is looked for, and a word that only a device says can be added', scenario: 'fine',
+    async check(page) {
+      await keepSaved(page);
+      await page.locator('[data-a=texts]').click();
+      await page.locator('summary', { hasText: 'Lights' }).click();
+      const dim = page.locator('.text', { has: page.getByText('Dim', { exact: true }) }).locator('textarea');
+      await dim.fill('Dimmer');
+      await page.locator('[type=search]').fill('Stationworking');
+      await page.locator('[data-a=add]').click();
+      await page.locator('.text textarea').fill('Emptying');
+      await page.locator('[type=search]').fill('');
+      await page.locator('summary', { hasText: 'Lights' }).click();
+      assert.equal(await dim.inputValue(), 'Dimmer');
+      await page.locator('[data-a=save]').click();
+      await page.locator('.toast.on').waitFor({ timeout: 2000 });
+      assert.deepEqual(await ownTexts(page), { en: { Dim: 'Dimmer', Stationworking: 'Emptying' } });
+      // Another language has words of its own, and Cancel forgets what was typed.
+      await page.locator('[data-a=texts]').click();
+      await page.locator('.find select').selectOption('is');
+      assert.equal(await page.locator('summary', { hasText: 'Your own words' }).count(), 0);
+      await page.locator('[type=search]').fill('Dim');
+      await page.locator('.text textarea').first().fill('Rökkur');
+      await page.locator('[data-a=cancel]').click();
+      await page.locator('[data-a=texts]').click();
+      assert.equal(await page.locator('[data-a=save]').isDisabled(), true);
     },
   },
   {
@@ -121,7 +174,7 @@ export const homeSettings: Behavior[] = [
         card.hass = { ...card.hass, states: {} };
       });
       assert.equal(await page.locator('textarea').inputValue(), '{"version": 2');
-      assert.match(await page.locator('.check').textContent() ?? '', /isn't JSON/);
+      assert.match(await page.locator('.check').textContent() ?? '', /isn’t JSON/);
       await page.locator('[data-a=cancel]').click();
       assert.ok(await page.locator('[data-a=draft]').isVisible());
     },
@@ -132,7 +185,10 @@ export const homeSettings: Behavior[] = [
       let loaded = 0;
       page.on('load', () => { loaded++; });
       await page.evaluate(() => sessionStorage.clear());
-      await page.locator('[data-a=edit]').click(); // the page is in use, too
+      await page.locator('[data-a=texts]').click(); // the page is in use, too
+      assert.ok(await page.evaluate(() => (window.testCard().card as unknown as { unsaved: boolean }).unsaved), 'nor while its texts are corrected');
+      await page.locator('[data-a=cancel]').click();
+      await page.locator('[data-a=edit]').click();
       await page.evaluate(() => {
         const { card } = window.testCard();
         const theirs = { home_cards: { ...(window.settings as object), made_later: true } }; // these cards don't know it

@@ -1,5 +1,6 @@
 // The robot as the cards draw it: seen from above, roaming with its brush turning while it cleans, and its battery ring.
 
+import { say } from '../../core/say.ts';
 import { levelColor } from '../../ui/colors.ts';
 
 // The brush: three spokes.
@@ -31,7 +32,7 @@ export const robotMotionCss = `
 
 /** The whole robot, with a glow in its colour. */
 export function robotSvg(cleaning: boolean, color: string) {
-  return `<svg class="bot ${cleaning ? 'on' : ''}" viewBox="0 0 64 64" data-a="info" aria-label="Robot">
+  return `<svg class="bot ${cleaning ? 'on' : ''}" viewBox="0 0 64 64" data-a="info" aria-label="${say('Robot')}">
       <circle class="gl" cx="32" cy="34" r="30" fill="${color}" opacity="${cleaning ? '.3' : '.14'}"/>
       ${robotBody(color)}
     </svg>`;
@@ -46,7 +47,7 @@ export function batteryRing(pct: number | null, charging: boolean) {
   const filled = `${((p / 100) * circ).toFixed(1)} ${circ.toFixed(1)}`;
   const below = charging ? '<path d="M33 38 l-4 7 h4 l-2 6 l6 -9 h-4 l2 -4z" fill="#fde047"/>'
     : '<text x="32" y="47" text-anchor="middle" font-size="7" fill="#fff" opacity=".7">%</text>';
-  return `<svg class="bat" viewBox="0 0 64 64" aria-label="Battery">
+  return `<svg class="bat" viewBox="0 0 64 64" aria-label="${say('Battery')}">
       <circle cx="32" cy="32" r="${r}" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="6"/>
       <circle cx="32" cy="32" r="${r}" fill="none" stroke="${levelColor(p)}" stroke-width="6" stroke-linecap="round"
         stroke-dasharray="${filled}" transform="rotate(-90 32 32)"/>

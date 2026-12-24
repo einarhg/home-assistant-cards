@@ -5,6 +5,7 @@
 
 import { openMoreInfo } from '../../core/ha.ts';
 import { Pending } from '../../core/pending.ts';
+import { say, sayCount } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
 import type { Appliance } from '../../devices/appliance/index.ts';
 import { batteryRing, robotSvg } from '../../devices/vacuum/drawing.ts';
@@ -27,7 +28,7 @@ const nameOf = (room: MapRoom | undefined) => room?.name ?? '';
 function sentence(names: string[]) {
   const words = names.map((name, i) => (i ? name.toLowerCase() : name));
   const last = words.pop() ?? '';
-  return words.length ? `${words.join(', ')} and ${last}` : last;
+  return words.length ? say('{list} and {last}', { list: words.join(', '), last }) : last;
 }
 
 export class CleanPart {
@@ -89,8 +90,8 @@ export class CleanPart {
     const room = card.floor.rooms[index];
     const id = room && this.zoneOf[room.id];
     if (!this.vacuum) return;
-    if (id == null) return card.toast(`The vacuum doesn’t clean the ${nameOf(room).toLowerCase()}`);
-    if (this.busy || this.preparing) return card.toast('Already cleaning. Send it home to pick again');
+    if (id == null) return card.toast(say('The vacuum doesn’t clean the {room:lower}', { room: nameOf(room) }));
+    if (this.busy || this.preparing) return card.toast(say('Already cleaning. Send it home to pick again'));
     if (!this.picked.delete(id)) this.picked.add(id);
     card.redraw();
   }
@@ -213,18 +214,19 @@ export class CleanPart {
     const { card, names, preparing, vacuums } = this;
     const waiting = !busy && !preparing;
     const everywhere = this.picked.size === this.zones.length;
-    const rooms = everywhere && names.length ? 'Everywhere' : sentence(names);
-    const what = esc(rooms || (busy ? '' : this.zones.length ? 'Tap rooms on the map' : 'Everywhere'));
+    const rooms = everywhere && names.length ? say('Everywhere') : sentence(names);
+    const what = esc(rooms || (busy ? '' : say(this.zones.length ? 'Tap rooms on the map' : 'Everywhere')));
     const pressed = robot.text === this.sentText ? card.vacuumControl.busy(vacuum) : '';
     const colour = vacuumColour(robot);
-    const where = preparing ? 'Getting ready to clean'
-      : here ? `In the ${nameOf(here).toLowerCase()}`
-        : robot.docked && !robot.cleaning ? 'On the dock' : vacuumSummary(robot, card.home.units);
+    const where = preparing ? say('Getting ready to clean')
+      : here ? say('In the {room:lower}', { room: nameOf(here) })
+        : robot.docked && !robot.cleaning ? say('On the dock') : vacuumSummary(robot, card.home.units);
     const robots = vacuums.map((v) => `<button class="${v === vacuum ? 'on' : ''}" data-cl="robot" data-e="${esc(v.id)}">${esc(v.name)}</button>`);
-    const clear = waiting && names.length ? '<button class="pill" data-cl="clear">Clear</button>' : '';
-    const start = !names.length || everywhere ? 'Clean everywhere' : this.picked.size === 1 ? `Clean ${rooms.toLowerCase()}` : `Clean ${names.length} rooms`;
+    const clear = waiting && names.length ? `<button class="pill" data-cl="clear">${say('Clear [button]')}</button>` : '';
+    const start = !names.length || everywhere ? say('Clean everywhere') : this.picked.size === 1 ? say('Clean {rooms:lower}', { rooms })
+      : sayCount(names.length, 'Clean {n} room|Clean {n} rooms');
     return [
-      robots.length > 1 ? `<div class="seg" role="group" aria-label="Robot">${robots.join('')}</div>` : '',
+      robots.length > 1 ? `<div class="seg" role="group" aria-label="${say('Robot')}">${robots.join('')}</div>` : '',
       `<div class="cl-top">${robotSvg(robot.cleaning, colour)}<div class="rc-grow">`,
       `<div class="cl-st" style="color:${colour}">${esc(pressed || robot.text)}</div>`,
       `<div class="cl-sub">${waiting ? `<span class="cl-picks">${what}</span>` : ''}<span>${esc(where)}</span></div></div>`,
@@ -238,10 +240,10 @@ export class CleanPart {
   private buttonsHtml(vacuum: Vacuum, robot: VacuumState, start: string) {
     const button = (action: string, name: string, symbol: string, go = false) =>
       `<button class="pb${go ? ' go' : ''}" data-cl="${action}">${icon(symbol)}${esc(name)}</button>`;
-    const home = button('home', 'Send home', 'home-import-outline');
-    if (robot.cleaning) return (canDo(this.card.hass, vacuum, { do: 'pause' }) ? button('pause', 'Pause', 'pause') : '') + home;
-    if (robot.paused) return button('resume', 'Resume', 'play', true) + home;
-    if (robot.returning) return `<button class="pb" disabled>${icon('home-import-outline')}On its way home</button>`;
+    const home = button('home', say('Send home'), 'home-import-outline');
+    if (robot.cleaning) return (canDo(this.card.hass, vacuum, { do: 'pause' }) ? button('pause', say('Pause'), 'pause') : '') + home;
+    if (robot.paused) return button('resume', say('Resume'), 'play', true) + home;
+    if (robot.returning) return `<button class="pb" disabled>${icon('home-import-outline')}${say('On its way home')}</button>`;
     if (this.preparing) return home;
     return button('go', start, 'play', true) + (robot.docked ? '' : home);
   }
@@ -255,7 +257,7 @@ export class CleanPart {
       `<button class="${value === current ? 'on' : ''}" aria-pressed="${value === current}" data-cl="mode"`,
       ` data-e="${esc(mode.id)}" data-v="${esc(value)}">${esc(label)}</button>`,
     ].join(''));
-    return `<div class="seg cl-mode" role="group" aria-label="How to clean">${options.join('')}</div>`;
+    return `<div class="seg cl-mode" role="group" aria-label="${say('How to clean')}">${options.join('')}</div>`;
   }
 
   private moreHtml(vacuum: Vacuum) {
@@ -266,8 +268,8 @@ export class CleanPart {
     const settings = module.switches(hass, vacuum).length || module.choices(hass, vacuum).some(({ how }) => !how);
     const button = (kind: string, name: string, symbol: string, tone = '') =>
       `<button class="abtn${tone}" data-cl="${kind}">${icon(symbol)}${name}</button>`;
-    return (settings ? button('settings', 'Settings', 'tune-variant') : '')
-      + (module.dockJobs(hass, vacuum).length ? button('dock', 'Dock', 'home-roof') : '')
-      + (parts.length ? button('parts', 'Upkeep', 'wrench', worn ? ' warn' : '') : '');
+    return (settings ? button('settings', say('Settings'), 'tune-variant') : '')
+      + (module.dockJobs(hass, vacuum).length ? button('dock', say('Dock'), 'home-roof') : '')
+      + (parts.length ? button('parts', say('Upkeep'), 'wrench', worn ? ' warn' : '') : '');
   }
 }

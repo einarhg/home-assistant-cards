@@ -110,14 +110,16 @@ Each kind of device has a folder in `src/devices/` with the same files:
    button. Prefer Home Assistant's own over the integration's, such as
    [`vacuum.clean_area`](https://www.home-assistant.io/actions/vacuum.clean_area/) over a brand's room command. Try each
    one once on the real device, with the owner's yes.
-5. **`roles`** name the entities it uses and how their IDs end. Home Assistant makes IDs in the language of its server, so
+5. **Its words** go through `say`, so they are in [every language](../languages/README.md#for-whoever-changes-the-code). `humanize`
+   does it for a state or an option that is a usual word.
+6. **`roles`** name the entities it uses and how their IDs end. Home Assistant makes IDs in the language of its server, so
    what the integration calls an entity (`translation_key`) counts too, as if it were the end of an English ID, and a role
    may name a `deviceClass`. The report and the first draft of the settings find the entities by it. `npm run reference` puts them into [settings.md](settings.md#entities-of-a-device-by-module).
-6. **Add it to the list** in `index.ts`. `fits` says which integration it is for.
-7. **Test it** in `test/unit/devices.test.mts`: the recorded states, and the words. The test there that asks every
+7. **Add it to the list** in `index.ts`. `fits` says which integration it is for.
+8. **Test it** in `test/unit/devices.test.mts`: the recorded states, and the words. The test there that asks every
    module the same questions about a device with only its main entity covers it by itself. Give the example home such a
    device if its screens look new.
-8. **Document it:** the table above.
+9. **Document it:** the table above.
 
 A module must:
 
@@ -197,6 +199,8 @@ export default ({ base, numberOf }) => ({
   button that opens or starts something gets `confirm: true`. One that unlocks never shows.
 - **The helpers** are `HELPERS` in [registry.ts](../src/devices/registry.ts), such as `stateOf`, `numberOf` and
   `isMissing`. The module can't import anything.
+- **Its words** show as it gives them, so write them in the language of the home. `humanize` knows the usual ones in the language of
+  the page.
 - **What it may do** is in the contract of its kind, `types.ts`, and in what [a module must](#writing-a-module).
 
 ### Step by step

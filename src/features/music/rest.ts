@@ -1,6 +1,7 @@
 // A player at rest: what it played last, with a button to go on, and what was played lately, one tap each.
 
 import { pictureUrl } from '../../core/ha.ts';
+import { say } from '../../core/say.ts';
 import { cssUrl, esc } from '../../core/text.ts';
 import { readPlayer } from '../../devices/player/player.ts';
 import type { LibraryHass, MediaItem, PlayerModule } from '../../devices/player/types.ts';
@@ -55,15 +56,15 @@ export function restHtml(hass: LibraryHass | undefined, id: string, { name, rece
   const covers = recent.slice(0, COVERS).map((item, i) => {
     const url = pictureUrl(hass, item.thumbnail);
     const look = url ? ` style="background-image:${esc(cssUrl(url))}"></button>` : `>${haIcon('mdi:music')}</button>`;
-    return `<button class="rest-cover" data-recent="${i}" title="${esc(item.title)}" aria-label="Play ${esc(item.title)}"${look}`;
+    return `<button class="rest-cover" data-recent="${i}" title="${esc(item.title)}" aria-label="${esc(say('Play {title}', { title: item.title }))}"${look}`;
   }).join('');
   return [
     `<div class="pl rest" data-ent="${esc(id)}"><div class="pl-in"><div class="pl-top">`,
-    `<button class="pl-art${p.art ? ' pic' : ''}" data-pl="lib" aria-label="Music library"`,
+    `<button class="pl-art${p.art ? ' pic' : ''}" data-pl="lib" aria-label="${say('Music library')}"`,
     `${p.art ? ` style="background-image:${esc(cssUrl(p.art))}"` : ''}>${haIcon('mdi:music')}</button>`,
     `<div class="pl-tt" data-pl="lib"><div class="pl-k"><span>${esc(p.status)}${name ? ` · ${esc(name)}` : ''}</span></div>`,
     `<div class="pl-t">${esc(p.title)}</div><div class="pl-s">${esc(p.subtitle) || '&nbsp;'}</div></div>`,
-    p.idle ? '' : `<button class="rest-go" data-pl="pp" aria-label="Play">${ICONS.play}</button>`, '</div>',
+    p.idle ? '' : `<button class="rest-go" data-pl="pp" aria-label="${say('Play')}">${ICONS.play}</button>`, '</div>',
     covers || tiles ? `<div class="rest-row">${covers}${tiles}</div>` : '', '</div></div>',
   ].join('');
 }

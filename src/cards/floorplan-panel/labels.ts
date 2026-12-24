@@ -2,6 +2,7 @@
 // bright it is in Lights.
 
 import { clamp, oneDecimal } from '../../core/num.ts';
+import { say } from '../../core/say.ts';
 import { celsius } from '../../core/units.ts';
 import type { MapRoom } from '../../home/home.ts';
 import { lampsShown, together } from '../../features/lights/model.ts';
@@ -15,7 +16,7 @@ const colourOf = ({ home }: PlanModel, t: number) => tempColor(celsius(t, home.u
 
 // A name alone means no sensor. Keep a missing reading distinct from zero.
 const unmonitored = { text: '', color: '' };
-const unknown = { text: 'Unknown', color: '' };
+const unknown = () => ({ text: say('Unknown'), color: '' });
 
 /** How bright a room's lit lamps are together. Nothing for a room without lamps. */
 export function brightness(model: PlanModel, { lamps }: MapRoom) {
@@ -26,7 +27,7 @@ export function brightness(model: PlanModel, { lamps }: MapRoom) {
 export function roomLabel(model: PlanModel, room: MapRoom, view: PlanView) {
   if (view === 'brightness') {
     const level = brightness(model, room);
-    return level == null ? unmonitored : level ? { text: `${level}%`, color: '#ffd9a0' } : { text: 'Off', color: '#93a4c4' };
+    return level == null ? unmonitored : level ? { text: `${level}%`, color: '#ffd9a0' } : { text: say('Off'), color: '#93a4c4' };
   }
   const label = ownLabel(model, room, view);
   const source = view === 'light' ? undefined : colourSource(model, room);
@@ -39,11 +40,11 @@ export const colourSource = ({ floor }: PlanModel, { coloursFrom }: MapRoom) => 
 function ownLabel(model: PlanModel, room: MapRoom, view: PlanView) {
   const { temp: t, humidity: hu } = model.readings(room);
   if (view === 'temperature') {
-    if (t == null) return room.temperature || room.climate ? unknown : unmonitored;
+    if (t == null) return room.temperature || room.climate ? unknown() : unmonitored;
     return { text: `${oneDecimal(t)}${model.home.units.temperature}`, color: colourOf(model, t) };
   }
   if (view === 'humidity') {
-    if (hu == null) return room.humidity ? unknown : unmonitored;
+    if (hu == null) return room.humidity ? unknown() : unmonitored;
     // A fixed mint-to-violet scale keeps indoor colours stable as outdoor humidity changes.
     const hue = 155 + 2 * (clamp(hu, 20, 80) - 20);
     return { text: `${Math.round(hu)}%`, color: `hsl(${hue}, 90%, 72%)` };

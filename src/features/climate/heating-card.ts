@@ -6,8 +6,10 @@ import { BaseCard } from '../../ui/base-card.ts';
 import { openMoreInfo } from '../../core/ha.ts';
 import type { HassServices, HassStates } from '../../core/ha.ts';
 import type { HassWebSocket } from '../../core/history.ts';
+import { say } from '../../core/say.ts';
 import type { Room } from '../../home/home.ts';
 import { esc } from '../../core/text.ts';
+import { haIcon } from '../../ui/icon.ts';
 import { panelCss } from '../../ui/panel.ts';
 import { pageHeight } from '../../ui/styles.ts';
 import { METRICS, chartCss, metricText, smallChart } from './chart.ts';
@@ -65,15 +67,15 @@ export class Heating extends BaseCard<object, Hass> {
   private trend(r: HeatedRoom, target: Target | null) {
     const { day: { history }, metric } = this;
     const id = r[metric];
-    if (!id) return 'No sensor';
-    if (!history) return 'Loading…';
-    return history.err ? 'History unavailable' : smallChart(hourly(history, id), metric === 'temperature' ? targetEnds(target) : [], metric);
+    if (!id) return say('No sensor');
+    if (!history) return say('Loading…');
+    return history.err ? say('History unavailable') : smallChart(hourly(history, id), metric === 'temperature' ? targetEnds(target) : [], metric);
   }
 
   private row(r: HeatedRoom, i: number) {
     const { target } = readThermostat(this.hass, r.climate, this.home, this.targets.get(r.climate));
     return `<button class="room" data-a="room" data-v="${i}" aria-pressed="${i === this.selected}">
-      <span>${esc(r.name)}<small>${target == null ? 'No target' : 'Target ' + targetText(target)}</small></span>
+      <span>${esc(r.name)}<small>${target == null ? say('No target') : say('Target {target}', { target: targetText(target) })}</small></span>
       <span class="plot">${this.trend(r, target)}</span><b>${metricText(this.metric, readingOf(this.hass, r, this.metric))}</b></button>`;
   }
 
@@ -82,16 +84,19 @@ export class Heating extends BaseCard<object, Hass> {
     if (!tabs.includes(this.metric)) this.metric = 'temperature';
     const { metric } = this;
     const room = this.rooms[this.selected];
-    const about = metric === 'temperature' ? ' · Dashed line shows target' : metric === 'valve' ? ' · Each row scales to its peak' : '';
+    const about = [
+      say('Hourly averages'), metric === 'temperature' ? say('Dashed line shows target') : metric === 'valve' ? say('Each row scales to its peak') : '',
+    ].filter(Boolean).join(' · ');
     const detail = room && climateRoomHtml(this.hass, this.home, room, {
       metric, history: this.day.history, pending: this.targets.get(room.climate),
       tap: (what, value) => `data-a="${what}"${value ? ` data-v="${esc(value)}"` : ''}`,
     });
-    return `<main><article><header><h2><ha-icon icon="mdi:thermometer-lines"></ha-icon>Heating by room</h2><span>Last 24 hours</span></header>
-      <nav>${tabs.map((k) => `<button data-a="metric" data-v="${k}" aria-pressed="${metric === k}">${METRICS[k]}</button>`).join('')}</nav>
+    return `<main><article>
+      <header><h2>${haIcon('mdi:thermometer-lines')}${say('Heating by room')}</h2><span>${say('Last 24 hours')}</span></header>
+      <nav>${tabs.map((k) => `<button data-a="metric" data-v="${k}" aria-pressed="${metric === k}">${say(METRICS[k])}</button>`).join('')}</nav>
       <div class="comparison"><div>${this.rooms.map((r, i) => this.row(r, i)).join('')}</div>
         ${detail ? `<section class="detail">${detail}</section>` : ''}</div>
-      <footer><span>Hourly averages${about}</span></footer>
+      <footer><span>${about}</span></footer>
     </article></main>`;
   }
   static override styles = `${panelCss}${chartCss}${climateRoomCss}

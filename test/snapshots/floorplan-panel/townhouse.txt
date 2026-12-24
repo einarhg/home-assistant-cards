@@ -25,7 +25,7 @@
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Housework</span></button></nav>
 <div class="chips">
 <button class="chip al warn" id="alc" aria-haspopup="dialog" aria-label="Warnings and Home health" data-alert="" style="">
 <ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n">2</b></button></div></div>
@@ -451,7 +451,7 @@
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Housework</span></button></nav>
 <div class="danger banner" role="alert">
 <ha-icon icon="mdi:alert"></ha-icon><span id="danger"></span></div>
 <div class="sheet" id="sheet" inert="">
@@ -467,36 +467,36 @@
 
 ## Buttons
 [0] data-kind=lock data-more=lock.front ""
-  tap 1: more-info lock.front; html 0f82c5b1
+  tap 1: more-info lock.front; html 38045101
 [1] data-kind=lock data-more=lock.garage_side ""
-  tap 1: more-info lock.garage_side; html 0f82c5b1
+  tap 1: more-info lock.garage_side; html 38045101
 [2] data-kind=appliance data-wash=dishwasher ""
-  tap 1: html dff34da6
+  tap 1: html 48d25fba
 [3] data-kind=appliance data-wash=dryer ""
-  tap 1: html dff34da6
+  tap 1: html 48d25fba
 [4] data-dock=robot-down data-kind=vacuum ""
-  tap 1: html dff34da6
+  tap 1: html 48d25fba
 [5] data-kind=smoke data-more=binary_sensor.smoke_downstairs ""
-  tap 1: more-info binary_sensor.smoke_downstairs; html 0f82c5b1
+  tap 1: more-info binary_sensor.smoke_downstairs; html 38045101
 [6] data-kind=carbon-monoxide data-more=binary_sensor.garage_co ""
-  tap 1: more-info binary_sensor.garage_co; html 0f82c5b1
+  tap 1: more-info binary_sensor.garage_co; html 38045101
 [7] data-kind=other data-more=lawn_mower.garden ""
-  tap 1: more-info lawn_mower.garden; html 0f82c5b1
+  tap 1: more-info lawn_mower.garden; html 38045101
 [8] data-kind=other data-more=sensor.feeder_scale ""
-  tap 1: more-info sensor.feeder_scale; html 0f82c5b1
+  tap 1: more-info sensor.feeder_scale; html 38045101
 [9] data-e=media_player.kitchen data-act=spk "Morning Song · The Examples"
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.kitchen"}; html 0f82c5b1
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.kitchen"}; html 38045101
 [10] data-floor=ground "Downstairs"
-  tap 1: html 0f82c5b1
+  tap 1: html 38045101
 [11] data-floor=upper "Upstairs"
-  tap 1: status ""; button text "All off"; button class "abtn"; html 558893be
+  tap 1: status ""; button text "All off"; button class "abtn"; html b30dda68
 [12] data-more=weather.home "39°Partly cloudyWind 9 mph · 60% humidity"
-  tap 1: more-info weather.home; html 0f82c5b1
+  tap 1: more-info weather.home; html 38045101
 [13] data-robot=robot-down data-vac=all "Dusty everywhereDocked"
-  tap 1: button text "Tap againDocked"; button class "pb rc-vb warn"; html 8c928885
+  tap 1: button text "Tap againDocked"; button class "pb rc-vb warn"; html edf0dd19
 [14] data-robot=robot-up data-vac=home "Send Sweeps homeCleaning · 64%"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.upstairs"}; toast "Vacuum going home"; button text "Send Sweeps homeHeading home… · 64%"; html e3b22aba
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.upstairs"}; toast "Vacuum going home"; button text "Send Sweeps homeHeading home… · 64%"; html 98a9fa3c
 [15] data-action=script.garage_door "Garage"
-  tap 1: button text "Tap again"; button class "abtn arm"; html aa366d67
+  tap 1: button text "Tap again"; button class "abtn arm"; html 0f153311
 [16] data-action=scene.away "Out"
-  tap 1: call scene.turn_on {"entity_id":"scene.away"}; toast "Everybody out"; html d0e1f371
+  tap 1: call scene.turn_on {"entity_id":"scene.away"}; toast "Everybody out"; html f3ea8741

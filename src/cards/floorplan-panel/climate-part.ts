@@ -3,6 +3,7 @@
 // that one. The panel's button for all rooms lays every room's day over the plan, and there how far their radiators are open.
 
 import { navigate, openMoreInfo } from '../../core/ha.ts';
+import { say } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
 import { METRICS } from '../../features/climate/chart.ts';
 import type { Metric } from '../../features/climate/chart.ts';
@@ -68,7 +69,7 @@ export class ClimatePart {
     const room = card.floor.rooms[index];
     if (!room) return;
     const source = isMeasured(room) ? room : colourSource(card.model, room);
-    if (!source || !isMeasured(source)) return card.toast(`No sensor in the ${room.name.toLowerCase()}`);
+    if (!source || !isMeasured(source)) return card.toast(say('No sensor in the {room:lower}', { room: room.name }));
     card.picked = source.id;
     card.redraw();
   }
@@ -111,7 +112,7 @@ export class ClimatePart {
     this.day.connect(hass, climateSensors(home.rooms));
     if (!root.getElementById('climate-room')) {
       root.getElementById('rail')?.insertAdjacentHTML('beforeend', [
-        '<div class="cm" id="climate-all"></div><div class="seg cm" id="climate-view" role="group" aria-label="Colours on the map"></div>',
+        `<div class="cm" id="climate-all"></div><div class="seg cm" id="climate-view" role="group" aria-label="${say('Colours on the map')}"></div>`,
         '<div class="card cm" id="climate-room"></div>',
       ].join(''));
     }
@@ -122,7 +123,7 @@ export class ClimatePart {
     this.put('climate-room', room ? climateRoomHtml(hass, home, room, {
       metric, history: this.day.history, pending: this.pending(room),
       tap: (what, value) => `data-climate="${what}"${value ? ` data-v="${esc(value)}"` : ''}`,
-    }) : 'No room on this floor has a sensor');
+    }) : say('No room on this floor has a sensor'));
   }
 
   private pending(room: { climate?: string | undefined }) {
@@ -134,7 +135,7 @@ export class ClimatePart {
     const some = metrics.filter((metric) => roomsWith(this.card.home.rooms, metric).length);
     return some.length < 2 ? '' : some.map((metric) => {
       const on = metric === this.metric;
-      return `<button class="${on ? 'on' : ''}" aria-pressed="${on}" data-climate="metric" data-v="${metric}">${METRICS[metric]}</button>`;
+      return `<button class="${on ? 'on' : ''}" aria-pressed="${on}" data-climate="metric" data-v="${metric}">${say(METRICS[metric])}</button>`;
     }).join('');
   }
 
@@ -142,12 +143,12 @@ export class ClimatePart {
   private buttonsHtml(over: boolean) {
     const { home } = this.card;
     const page = !home.pages.climate ? ''
-      : `<button class="over-btn" data-climate="page" aria-label="More about the climate">${haIcon('mdi:chart-line')}<b>More</b></button>`;
+      : `<button class="over-btn" data-climate="page" aria-label="${say('More about the climate')}">${haIcon('mdi:chart-line')}<b>${say('More')}</b></button>`;
     if (!climateSensors(home.rooms).length) return page;
-    const [name, icon] = over ? ['Back to the map', 'floor-plan'] : ['All rooms', 'chart-box-outline'];
+    const [name, icon] = over ? [say('Back to the map'), 'floor-plan'] : [say('All rooms'), 'chart-box-outline'];
     return [
       `<button class="over-btn" data-overlay="climate" aria-expanded="${over}">${daysPicture(home, this.day.history) || haIcon('mdi:chart-line')}`,
-      `<span><b>${name}</b><small>Last 24 hours</small></span>${haIcon(`mdi:${icon}`)}</button>`, page,
+      `<span><b>${name}</b><small>${say('Last 24 hours')}</small></span>${haIcon(`mdi:${icon}`)}</button>`, page,
     ].join('');
   }
 
@@ -162,7 +163,7 @@ export class ClimatePart {
   readonly overlay: Overlay = {
     name: 'over-climate',
     html: () => [
-      `<div class="over-head"><div class="seg" id="climate-metric" role="group" aria-label="Graphs"></div>${backToMap}</div>`,
+      `<div class="over-head"><div class="seg" id="climate-metric" role="group" aria-label="${say('Graphs')}"></div>${backToMap()}</div>`,
       '<div class="tiles" id="climate-days"></div>',
     ].join(''),
     draw: () => {

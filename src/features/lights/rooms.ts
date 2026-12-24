@@ -2,6 +2,7 @@
 // lists them, and the Home Map lays them over its plan. What they do is rooms-controls.ts.
 
 import type { HassStates } from '../../core/ha.ts';
+import { say } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
 import { lampState } from '../../devices/light/lamps.ts';
 import { haIcon } from '../../ui/icon.ts';
@@ -12,10 +13,10 @@ import type { LightRow } from './model.ts';
 
 /** A button that switches one lamp of a room, in the lamp's colour. */
 function lampButton(lamp: LightRow['lamps'][number], { on, na, rgb }: ReturnType<typeof lampState>, row: number, n: number) {
-  const name = esc(lamp.name);
+  const { name } = lamp;
   return [
     `<button class="lamp${on ? ' on' : ''}${na ? ' na' : ''}" style="--lc:${rgb.join(',')}" data-rooms="lamp" data-i="${row}" data-n="${n}"`,
-    ` title="${name}" aria-label="${name} ${on ? 'off' : 'on'}">${haIcon(lamp.icon || 'mdi:lightbulb')}</button>`,
+    ` title="${esc(name)}" aria-label="${esc(say(on ? '{name} off [tap]' : '{name} on [tap]', { name }))}">${haIcon(lamp.icon || 'mdi:lightbulb')}</button>`,
   ].join('');
 }
 
@@ -23,14 +24,13 @@ function lampButton(lamp: LightRow['lamps'][number], { on, na, rgb }: ReturnType
 export function roomBarHtml(hass: HassStates | undefined, row: LightRow, i: number, shown: boolean) {
   const states = row.lamps.map((lamp) => lampState(hass, lamp));
   const { level, rgb } = together(states);
+  const { name } = row;
+  const tap = say(level ? '{name} lights off [tap]' : '{name} lights on [tap]', { name });
   const lamps = row.lamps.map((lamp, n) => (states[n]!.na && lamp.hideOffline ? '' : lampButton(lamp, states[n]!, i, n))).join('');
   return levelBarHtml({
-    level, on: level > 0, name: row.name, label: `${row.name} brightness`, value: level ? `${level}%` : 'Off', belowHtml: lamps,
+    level, on: level > 0, name, label: say('{name} brightness', { name }), value: level ? `${level}%` : say('Off'), belowHtml: lamps,
     ...(rgb && { rgb }), cls: shown ? 'sel' : '', attrs: `data-rooms="bar" data-i="${i}"`,
-    iconHtml: [
-      `<button class="lvb-i" data-rooms="switch" data-i="${i}" aria-label="${esc(row.name)} lights ${level ? 'off' : 'on'}">`,
-      haIcon(row.icon || 'mdi:lightbulb'), '</button>',
-    ].join(''),
+    iconHtml: `<button class="lvb-i" data-rooms="switch" data-i="${i}" aria-label="${esc(tap)}">${haIcon(row.icon || 'mdi:lightbulb')}</button>`,
   });
 }
 

@@ -13,6 +13,13 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "language": {
+          "enum": [
+            "en",
+            "is"
+          ],
+          "description": "The language of the cards, on every screen. What somebody has chosen in their Home Assistant profile unless set, and English when the cards don't speak that. New in 1.3.0: older cards take it for a mistake"
+        },
         "time_zone": {
           "type": "string",
           "minLength": 1,
@@ -1782,6 +1789,50 @@
         "script",
         "saved"
       ]
+    },
+    "texts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "en": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            ]
+          }
+        },
+        "is": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            ]
+          }
+        }
+      },
+      "required": [],
+      "description": "Your own words in place of the cards' own, by language and then by the English text. The page /home-cards has a list of all of them to change. New in 1.3.0: older cards take it for a mistake"
     },
     "modules": {
       "type": "object",

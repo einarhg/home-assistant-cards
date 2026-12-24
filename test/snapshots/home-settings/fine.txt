@@ -97,8 +97,10 @@
 <li>switch.demo_office_fan</li></ul></details>
 <nav>
 <button data-a="copy">Copy</button>
+<button data-a="texts">Texts</button>
 <button class="primary" data-a="edit">Edit</button></nav></article></main>
 <div class="toast"></div>
 
 ## Buttons
-
+[0] data-a=texts "Texts"
+  tap 1: button text "Save"; button class "primary"

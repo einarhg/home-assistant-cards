@@ -2,6 +2,7 @@
 
 import { stateOf } from '../core/ha.ts';
 import type { HassStates } from '../core/ha.ts';
+import { say } from '../core/say.ts';
 import type { Device, Home, Kind } from '../home/home.ts';
 
 export const DETECTORS = {
@@ -26,7 +27,10 @@ export type DetectorKind = keyof typeof DETECTORS;
 export type Detector = Device<DetectorKind>;
 
 export const isDetector = (device: Device): device is Detector => device.kind in DETECTORS;
-export const wordsOf = ({ kind }: Detector) => DETECTORS[kind];
+export function wordsOf({ kind }: Detector) {
+  const { name, danger, clear, offline, icon, alert, deadly } = DETECTORS[kind];
+  return { icon, alert, deadly, name: say(name), danger: say(danger), clear: say(clear), offline: say(offline) };
+}
 export const readDetector = (hass: HassStates | undefined, { entity }: Detector) => {
   const state = stateOf(hass, entity);
   return state === 'on' ? 'danger' : state === 'off' ? 'clear' : 'offline';

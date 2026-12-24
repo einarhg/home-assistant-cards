@@ -1,6 +1,7 @@
 // HTML for each part of the page. Pure functions: data in, HTML string out.
 // Buttons carry data-a="<action>" (handled in panel.ts) and data-e="<id>" where needed.
 
+import { say } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
 import { batteryRing, robotSvg } from '../../devices/vacuum/drawing.ts';
 import { vacuumColour, vacuumSummary } from '../../devices/vacuum/index.ts';
@@ -13,18 +14,18 @@ import { skyGradient } from '../../ui/sky.ts';
 import type { skyPhase } from '../../ui/sky.ts';
 
 /** Shown when there is no map picture or it fails to load. */
-export const NO_MAP = `<div class="none">${haIcon('mdi:map-search-outline')}Map not available</div>`;
+export const noMap = () => `<div class="none">${haIcon('mdi:map-search-outline')}${say('Map not available')}</div>`;
 
 /** Status chips in the header. `quiet`: do not disturb is on. */
 export function chips(robot: VacuumState, quiet: boolean) {
   const chip = (symbol: string, text: string, tone?: string) => `<div class="chip${tone == null ? '' : ' ' + tone}">${haIcon(`mdi:${symbol}`)}${text}</div>`;
-  const [place, tone] = robot.error ? ['Error', 'bad'] : robot.offline ? ['Offline', ''] : robot.cleaning ? ['Cleaning', 'live']
-    : robot.paused ? ['Paused', ''] : robot.returning ? ['Returning', ''] : robot.docked ? ['Docked', 'good'] : ['Idle', ''];
+  const [place, tone] = robot.error ? [say('Error'), 'bad'] : robot.offline ? [say('Offline'), ''] : robot.cleaning ? [say('Cleaning'), 'live']
+    : robot.paused ? [say('Paused'), ''] : robot.returning ? [say('Returning'), ''] : robot.docked ? [say('Docked'), 'good'] : [say('Idle'), ''];
   return [
     chip('robot-vacuum', place, tone),
     robot.battery == null ? '' : chip(robot.charging ? 'battery-charging' : 'battery', `${Math.round(robot.battery)}%`, robot.battery <= 20 ? 'warn' : ''),
-    robot.mop == null ? '' : chip('spray-bottle', robot.mop ? 'Mop attached' : 'No mop'),
-    quiet ? chip('sleep', 'Do not disturb') : '',
+    robot.mop == null ? '' : chip('spray-bottle', say(robot.mop ? 'Mop attached' : 'No mop')),
+    quiet ? chip('sleep', say('Do not disturb')) : '',
   ].join('');
 }
 
@@ -41,9 +42,9 @@ function mainButtons(robot: VacuumState, can: Abilities) {
   const button = (action: string, symbol: string, text: string, look = '') =>
     `<button class="pb${look && ' ' + look}" data-a="${action}">${haIcon(`mdi:${symbol}`)}${text}</button>`;
   const home = (text: string) => button('home', 'home-import-outline', text);
-  if (robot.cleaning) return (can.pause ? button('pause', 'pause', 'Pause', 'warn') : '') + home('Stop &amp; go home');
-  if (robot.paused) return button('resume', 'play', 'Resume', 'go') + home('Go home');
-  return button('go', 'play', 'Clean everything', 'go');
+  if (robot.cleaning) return (can.pause ? button('pause', 'pause', say('Pause'), 'warn') : '') + home(say('Stop & go home'));
+  if (robot.paused) return button('resume', 'play', say('Resume'), 'go') + home(say('Go home'));
+  return button('go', 'play', say('Clean everything'), 'go');
 }
 
 /** Start buttons for one kind of clean. Hidden while a clean is running or paused. */
@@ -53,13 +54,14 @@ function kindButtons(jobs: Button[], robot: VacuumState) {
   return `<div class="grid3">${buttons.join('')}</div>`;
 }
 
-const moreButton = `<button class="abtn row" data-a="info">${haIcon('mdi:dots-horizontal')}More</button>`;
-const findButton = (can: Abilities) => can.locate ? `<button class="abtn row" data-a="locate">${haIcon('mdi:map-marker-question')}Find robot</button>` : '';
+const moreButton = () => `<button class="abtn row" data-a="info">${haIcon('mdi:dots-horizontal')}${say('More')}</button>`;
+const findButton = (can: Abilities) =>
+  can.locate ? `<button class="abtn row" data-a="locate">${haIcon('mdi:map-marker-question')}${say('Find robot')}</button>` : '';
 
 /** "Find robot", plus "More" (on the dock or heading there) or "Send home" (anywhere else). */
 function moreButtons(robot: VacuumState, can: Abilities) {
-  const second = robot.docked || robot.returning || !can.home ? moreButton
-    : `<button class="abtn row" data-a="home">${haIcon('mdi:home-import-outline')}Send home</button>`;
+  const second = robot.docked || robot.returning || !can.home ? moreButton()
+    : `<button class="abtn row" data-a="home">${haIcon('mdi:home-import-outline')}${say('Send home')}</button>`;
   return `<div class="grid2">${findButton(can)}${second}</div>`;
 }
 
@@ -83,9 +85,9 @@ export function toggleButtons(switches: Switch[]) {
 function dockSection(dock: Button[], robot: VacuumState) {
   const buttons = dock.map(({ id, name, icon }) =>
     `<button class="abtn" data-a="press" data-e="${esc(id)}" data-n="${esc(name)}">${haIcon(icon)}${esc(name)}</button>`).join('');
-  const where = robot.charging ? 'Charging' : robot.docked ? 'Docked' : 'Away from dock';
+  const where = say(robot.charging ? 'Charging' : robot.docked ? 'Docked' : 'Away from dock');
   return `<div class="grid3">${buttons}</div>
-    <div class="note">${robot.mop == null ? '' : `${robot.mop ? 'Mop pads attached' : 'Mop pads not attached'} · `}${esc(where)}</div>`;
+    <div class="note">${robot.mop == null ? '' : `${say(robot.mop ? 'Mop pads attached' : 'Mop pads not attached')} · `}${esc(where)}</div>`;
 }
 
 /** One maintenance part. `armed`: the first tap on Reset happened, show "Tap again". */
@@ -97,7 +99,7 @@ export function partRow(part: Part, armed: boolean) {
     `<div class="part">${haIcon(part.icon)}<div class="pi">`,
     `<div class="pn"><span>${esc(part.name)}${left}</span><span>${value}</span></div>`,
     `<div class="bar"><i style="width:${part.percent ?? 0}%;background:${colour}"></i></div></div>`,
-    `<button class="pill sm rs ${part.reset ? '' : 'no'} ${armed ? 'arm' : ''}" ${reset}>${armed ? 'Tap again' : 'Reset'}</button></div>`,
+    `<button class="pill sm rs ${part.reset ? '' : 'no'} ${armed ? 'arm' : ''}" ${reset}>${say(armed ? 'Tap again' : 'Reset')}</button></div>`,
   ].join('');
 }
 
@@ -132,14 +134,14 @@ export function page(p: {
   ].join('');
   const jobs = dockSection(p.dockJobs, robot);
   switch (p.only) {
-    case 'settings': return card('tune-variant', 'Settings', how, '', 'only');
-    case 'dock': return card('home-roof', 'Dock', `${jobs}<div class="grid2 tg">${findButton(can)}${moreButton}</div>`, '', 'only');
-    case 'parts': return card('wrench', 'Upkeep', p.parts, 'Reset after replacing', 'only');
+    case 'settings': return card('tune-variant', say('Settings'), how, '', 'only');
+    case 'dock': return card('home-roof', say('Dock'), `${jobs}<div class="grid2 tg">${findButton(can)}${moreButton()}</div>`, '', 'only');
+    case 'parts': return card('wrench', say('Upkeep'), p.parts, say('Reset after replacing'), 'only');
     default:
   }
   const robots = p.vacuums.map((v) => `<button class="${v === vacuum ? 'on' : ''}" data-a="robot" data-e="${esc(v.id)}">${esc(v.name)}</button>`);
-  const pick = robots.length > 1 ? `<div class="seg pick" role="group" aria-label="Robot">${robots.join('')}</div>` : '';
-  const map = p.mapUrl ? `<img src="${esc(p.mapUrl)}" alt="Vacuum map">` : NO_MAP;
+  const pick = robots.length > 1 ? `<div class="seg pick" role="group" aria-label="${say('Robot')}">${robots.join('')}</div>` : '';
+  const map = p.mapUrl ? `<img src="${esc(p.mapUrl)}" alt="${say('Vacuum map')}">` : noMap();
   return `<div class="bg" style="background:${skyGradient(p.phase)}"></div><div class="shade"></div>
     <div class="wrap">
       <div class="head">
@@ -147,7 +149,7 @@ export function page(p: {
         <div class="chips">${p.chips}</div>
       </div>
       <div class="main${p.mapUrl == null ? ' nomap' : ''}">
-        ${p.mapUrl == null ? '' : card('floor-plan', 'Map', `<div class="map" data-a="zoom">${map}</div>`, 'tap to enlarge')}
+        ${p.mapUrl == null ? '' : card('floor-plan', say('Map'), `<div class="map" data-a="zoom">${map}</div>`, say('tap to enlarge'))}
         <div class="side">
           ${hero(robot, p.status, p.units)}
           <div class="prim">${mainButtons(robot, can)}</div>
@@ -156,9 +158,9 @@ export function page(p: {
         </div>
       </div>
       <div class="lower">
-        ${how && card('tune-variant', 'How to clean', how)}
-        ${p.dockJobs.length ? card('home-roof', 'Dock', jobs) : ''}
-        ${p.parts && card('wrench', 'Maintenance', p.parts, 'Reset after replacing')}
+        ${how && card('tune-variant', say('How to clean'), how)}
+        ${p.dockJobs.length ? card('home-roof', say('Dock'), jobs) : ''}
+        ${p.parts && card('wrench', say('Maintenance'), p.parts, say('Reset after replacing'))}
       </div>
     </div>`;
 }

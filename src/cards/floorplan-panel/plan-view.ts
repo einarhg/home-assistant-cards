@@ -1,6 +1,7 @@
 // The plan as HTML for the current orientation: the drawing, and on top of it chips, buttons and badges. What on it changes
 // is drawn by map-part.ts, badges.ts and robot-part.ts.
 
+import { say } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
 import { furniture, precipitation, RADIATOR_GLOW, wallsSvg } from '../../features/floorplan/drawing.ts';
 import { lampPath, spotPath } from '../../features/floorplan/lamp-shape.ts';
@@ -89,7 +90,7 @@ function drawingSvg(model: PlanModel) {
 function overlayHtml(model: PlanModel) {
   const { home: { films }, floor, portrait } = model;
   const place = (x: number, y: number) => `style="${model.planStyle(x, y)}"`;
-  const menu = esc(films?.name ?? 'Movie night');
+  const menu = esc(films?.name ?? say('Movie night'));
   const labels = floor.rooms.map((room, i) => {
     const [x, y] = (portrait && room.labelPortrait) || room.label;
     return [

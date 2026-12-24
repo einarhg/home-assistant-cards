@@ -4,6 +4,7 @@
 import { areaName, stateOf } from '../../core/ha.ts';
 import { readHeater } from '../../devices/heater.ts';
 import { HealthWatch } from '../../features/health/watch.ts';
+import { numberText, say, sayCount } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
 import { clock, hourNow } from '../../core/time.ts';
 import { summaryLine } from '../../features/warnings/summary.ts';
@@ -35,7 +36,7 @@ export class HeaderPart {
     dialog.className = 'warnings';
     dialog.setAttribute('aria-labelledby', 'warning-title');
     dialog.innerHTML = [
-      `<header><span id="warning-title">Warnings</span>${closeButton()}</header>`,
+      `<header><span id="warning-title">${say('Warnings')}</span>${closeButton()}</header>`,
       '<div class="warning-list"></div>',
     ].join('');
     const path = this.card.home.pages.health;
@@ -64,7 +65,7 @@ export class HeaderPart {
     const list = dialog.querySelector('.warning-list');
     if (!list) return false;
     const title = dialog.querySelector('#warning-title');
-    if (title) title.textContent = items.length ? 'Warnings' : 'System status';
+    if (title) title.textContent = say(items.length ? 'Warnings' : 'System status');
     const html = items.map(({ level, text, icon: own, room, appliance, entity, settings }) => {
       const target = settings ? 'data-settings'
         : room ? `data-warningroom="${esc(room)}"` : appliance ? `data-wash="${esc(appliance)}"` : `data-more="${esc(entity)}"`;
@@ -94,15 +95,15 @@ export class HeaderPart {
     // A room with a warning may have a sensor that is stuck.
     const bad = new Set(alerts.map(({ room }) => room));
     const temps = home.rooms.filter((room) => !room.outdoor && !bad.has(room.id)).map((room) => roomReadings(hass, room).temp).filter((t) => t != null);
-    const inside = temps.length ? `${(temps.reduce((a, b) => a + b, 0) / temps.length).toFixed(1)}° inside` : '';
+    const average = temps.length ? numberText((temps.reduce((a, b) => a + b, 0) / temps.length).toFixed(1)) : '';
     const player = music.player();
     const area = player && areaName(hass, player);
     return [
-      stateOf(hass, home.guestMode) === 'on' ? 'Guest mode on' : '',
-      [inside, outside && `${outside} outside`].filter(Boolean).join(' · '),
-      lights ? `${lights} light${lights === 1 ? '' : 's'} on` : offline ? `${offline} offline` : 'All lights off',
-      player && stateOf(hass, player) === 'playing' ? (area ? `Music in the ${area.toLowerCase()}` : 'Music playing') : '',
-      ...devicesOf(home, 'heater').filter((heater) => readHeater(hass, heater).heating).map(({ name }) => `${name} is heating`),
+      stateOf(hass, home.guestMode) === 'on' ? say('Guest mode on') : '',
+      [average && say('{temp}° inside', { temp: average }), outside && say('{temp} outside', { temp: outside })].filter(Boolean).join(' · '),
+      lights ? sayCount(lights, '{n} light on|{n} lights on') : offline ? say('{n} offline', { n: offline }) : say('All lights off'),
+      player && stateOf(hass, player) === 'playing' ? (area ? say('Music in the {room:lower}', { room: area }) : say('Music playing')) : '',
+      ...devicesOf(home, 'heater').filter((heater) => readHeater(hass, heater).heating).map(({ name }) => say('{name} is heating', { name })),
     ].filter(Boolean);
   }
 
@@ -154,7 +155,8 @@ export class HeaderPart {
     chip.style.display = al.length || page ? '' : 'none';
     if (page) {
       chip.classList.toggle('warn', !!al.length);
-      chip.setAttribute('aria-label', al.length ? 'Warnings and Home health' : count ? `Home health: ${count} need attention` : 'Home health');
+      chip.setAttribute('aria-label', al.length ? say('Warnings and Home health')
+        : count ? say('Home health: {n} need attention', { n: count }) : say('Home health'));
       chip.querySelector('ha-icon')?.setAttribute('icon', al.length ? 'mdi:alert-outline' : 'mdi:heart-pulse');
     }
     chip.classList.toggle('bad', !!al.length && al[0]!.level >= 3);

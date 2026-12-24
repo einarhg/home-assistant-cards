@@ -2,6 +2,7 @@
 // and its scenes. Taps are data-light attributes with the number of the lamp, or "all" (controls.ts).
 
 import type { HassStates } from '../../core/ha.ts';
+import { say, sayCount } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
 import { lampState } from '../../devices/light/lamps.ts';
 import { brightnessTargets, effectsOf, hasColor, hasColorTemp } from '../../devices/light/lights.ts';
@@ -22,30 +23,30 @@ export interface OpenRoom {
 const canAdjust = (hass: HassStates | undefined, { lights }: HomeLamp) =>
   lights.some((id) => hasColorTemp(hass, id) || hasColor(hass, id) || effectsOf(hass, id).length > 0);
 
-const attrs = (what: string, n: number | 'all', label: string) => `data-light="${what}" data-n="${n}" aria-label="${label}"`;
+const attrs = (what: string, n: number | 'all', label: string) => `data-light="${what}" data-n="${n}" aria-label="${esc(label)}"`;
 const adjust = (n: number | 'all', name: string) =>
-  `<button class="lvb-t" ${attrs('adjust', n, `Colour of ${esc(name)}`)}>${haIcon('mdi:tune-variant')}</button>`;
+  `<button class="lvb-t" ${attrs('adjust', n, say('Colour of {name}', { name }))}>${haIcon('mdi:tune-variant')}</button>`;
 const well = (n: number | 'all', name: string, icon = 'mdi:lightbulb') =>
-  `<button class="lvb-i" ${attrs('switch', n, `Toggle ${esc(name)}`)}>${haIcon(icon)}</button>`;
+  `<button class="lvb-i" ${attrs('switch', n, say('Toggle {name}', { name }))}>${haIcon(icon)}</button>`;
 
 function lampRow(hass: HassStates | undefined, lamp: HomeLamp, n: number) {
   const { on, na, pct, rgb, ...bulbs } = lampState(hass, lamp);
   if (na && lamp.hideOffline) return '';
   const { name } = lamp;
   const iconHtml = well(n, name, lamp.icon);
-  const some = 'n' in bulbs && lamp.lights.length > 1 && bulbs.n < bulbs.of ? `${bulbs.n} of ${bulbs.of} on` : '';
-  const bar = { rgb, on, name, iconHtml, label: `${name} brightness` };
-  if (na) return levelBarHtml({ ...bar, level: 0, value: 'Offline', attrs: 'inert' });
+  const some = 'n' in bulbs && lamp.lights.length > 1 && bulbs.n < bulbs.of ? say('{n} of {all} on', { n: bulbs.n, all: bulbs.of }) : '';
+  const bar = { rgb, on, name, iconHtml, label: say('{name} brightness', { name }) };
+  if (na) return levelBarHtml({ ...bar, level: 0, value: say('Offline'), attrs: 'inert' });
   // One that can't be dimmed is a switch that looks like the others.
   if (!brightnessTargets(hass, lamp.lights).length) {
     const look = on ? ' on' : '';
     return [
       `<div class="lvb plain${look}" style="--lc:${rgb.join(',')};--lp:${on ? 100 : 0}%"><b></b>${iconHtml}<span class="lvb-n">${esc(name)}</span>`,
-      `<button class="pill${look}" ${attrs('switch', n, `Toggle ${esc(name)}`)}>${on ? 'On' : 'Off'}</button></div>`,
+      `<button class="pill${look}" ${attrs('switch', n, say('Toggle {name}', { name }))}>${say(on ? 'On' : 'Off')}</button></div>`,
     ].join('');
   }
   return levelBarHtml({
-    ...bar, level: pct, note: some, value: on ? `${pct}%` : 'Off', attrs: `data-light="bar" data-n="${n}"`,
+    ...bar, level: pct, note: some, value: on ? `${pct}%` : say('Off'), attrs: `data-light="bar" data-n="${n}"`,
     ...(canAdjust(hass, lamp) && { endHtml: adjust(n, name) }),
   });
 }
@@ -56,9 +57,9 @@ function wholeRow(hass: HassStates | undefined, { name, lamps: all }: LightRow) 
   if (lamps.length < 2 || !brightnessTargets(hass, lamps.flatMap(({ lights }) => lights)).length) return '';
   const { lit, level, rgb } = together(lamps.map((lamp) => lampState(hass, lamp)));
   return levelBarHtml({
-    level, on: lit > 0, name: 'All lights', label: `${name} brightness`, value: lit ? `${level}%` : 'Off', cls: 'all', attrs: 'data-light="bar" data-n="all"',
-    ...(rgb && { rgb }), iconHtml: well('all', `${name} lights`, 'mdi:lightbulb-group'),
-    endHtml: lamps.some((lamp) => canAdjust(hass, lamp)) ? adjust('all', `${name} lights`) : '',
+    level, on: lit > 0, name: say('All lights'), label: say('{name} brightness', { name }), value: lit ? `${level}%` : say('Off'), cls: 'all',
+    attrs: 'data-light="bar" data-n="all"', ...(rgb && { rgb }), iconHtml: well('all', say('{name} lights', { name }), 'mdi:lightbulb-group'),
+    endHtml: lamps.some((lamp) => canAdjust(hass, lamp)) ? adjust('all', say('{name} lights', { name })) : '',
   });
 }
 
@@ -69,19 +70,19 @@ function scenesHtml(scenes: readonly RoomScene[], first = scenes.length) {
   const buttons = (list: readonly RoomScene[]) =>
     list.map(({ id, name }) => `<button class="pill" data-light="scene" data-e="${esc(id)}">${esc(name)}</button>`).join('');
   const rest = more.length
-    ? `<details><summary class="pill" aria-label="More scenes">+${more.length}</summary><div class="scn">${buttons(more)}</div></details>` : '';
-  return `<div class="scn" role="group" aria-label="Scenes">${buttons(shown)}${rest}</div>`;
+    ? `<details><summary class="pill" aria-label="${say('More scenes')}">+${more.length}</summary><div class="scn">${buttons(more)}</div></details>` : '';
+  return `<div class="scn" role="group" aria-label="${say('Scenes')}">${buttons(shown)}${rest}</div>`;
 }
 
 /** The open room's name, what its lamps are at, and its switch. */
 export function roomHeadHtml(hass: HassStates | undefined, { name, icon, lamps: all }: LightRow) {
   const lamps = lampsShown(hass, all);
   const { lit, level, rgb } = together(lamps.map((lamp) => lampState(hass, lamp)));
-  const count = lit ? `${lit} of ${lamps.length} on · ${level}%` : `${lamps.length} light${lamps.length === 1 ? '' : 's'} · off`;
+  const count = lit ? `${say('{n} of {all} on', { n: lit, all: lamps.length })} · ${level}%` : sayCount(lamps.length, '{n} light · off|{n} lights · off');
   return [
     `<div class="rh"${rgb ? ` style="--g:rgb(${rgb.join(',')})"` : ''}><div class="ri${lit ? ' on' : ''}">${haIcon(icon || 'mdi:home')}</div>`,
     `<div class="rt"><b>${esc(name)}</b><span>${count}</span></div>`,
-    `<button class="pw${lit ? ' on' : ''}" ${attrs('switch', 'all', `Toggle ${esc(name)} lights`)}>${haIcon('mdi:power')}</button></div>`,
+    `<button class="pw${lit ? ' on' : ''}" ${attrs('switch', 'all', say('Toggle {name} lights', { name }))}>${haIcon('mdi:power')}</button></div>`,
   ].join('');
 }
 

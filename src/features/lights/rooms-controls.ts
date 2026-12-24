@@ -5,6 +5,7 @@ import { dragBrightness } from '../../devices/light/brightness.ts';
 import { roomLights } from '../../devices/light/lamps.ts';
 import { brightnessTargets, hasColorTemp, lightMembers, switchLights } from '../../devices/light/lights.ts';
 import type { ServiceData } from '../../core/ha.ts';
+import { say } from '../../core/say.ts';
 import type { HomeLamp } from '../../home/home.ts';
 import { bindHold } from '../../ui/hold.ts';
 import { toggleLamp, toggleRoom } from './controls.ts';
@@ -103,7 +104,7 @@ export class RoomControls {
     const groups = home.lit.flatMap((room) => [room.light, ...room.moreLights]);
     const covered = new Set(lightMembers(hass, groups));
     const alone = this.lit.filter((id) => !covered.has(id));
-    void card.report(card.call(...switchLights('turn_off', [...groups, ...alone])), 'All lights off');
+    void card.report(card.call(...switchLights('turn_off', [...groups, ...alone])), say('All lights off'));
     this.uses.released();
   }
 
@@ -114,11 +115,11 @@ export class RoomControls {
     const dimmable = brightnessTargets(hass, lit);
     const white = lit.filter((id) => hasColorTemp(hass, id));
     if (how === 'warm') {
-      if (white.length) await card.report(set(white, { color_temp_kelvin: 2700, transition: 2 }), 'Warm white');
-    } else if (dimmable.length && how === 'dim') await card.report(set(dimmable, { brightness_pct: 30, transition: 2 }), 'Dimmed to 30%');
+      if (white.length) await card.report(set(white, { color_temp_kelvin: 2700, transition: 2 }), say('Warm white'));
+    } else if (dimmable.length && how === 'dim') await card.report(set(dimmable, { brightness_pct: 30, transition: 2 }), say('Dimmed to 30%'));
     else if (dimmable.length && await set(dimmable, { brightness_pct: 100, transition: 1 })) {
       const cool = dimmable.filter((id) => white.includes(id));
-      if (!cool.length || await set(cool, { color_temp_kelvin: 4e3 })) card.toast('Bright');
+      if (!cool.length || await set(cool, { color_temp_kelvin: 4e3 })) card.toast(say('Bright'));
     }
   }
 }

@@ -4,6 +4,7 @@
 import { ThermostatTargets, readThermostat } from '../../devices/climate/thermostat.ts';
 import { dialSvg, dragDial } from '../../features/climate/dial.ts';
 import type { Room } from '../../home/home.ts';
+import { say } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
 import { FancyCard, fancyCss } from './base.ts';
 
@@ -82,7 +83,7 @@ function dial(t: ReturnType<typeof readThermostat>, room: Room) {
     `<div class="cell${t.heating || t.cooling ? ' busy' : ''}${t.off ? ' off' : ''}" style="--c:${t.color}">`,
     dialSvg(t, room.climate, { ink: 'currentColor' }),
     `<div class="nm">${esc(room.name)}</div>`,
-    `<div class="pm">${step(-1, '−', 'Lower')}${step(1, '+', 'Raise')}</div></div>`,
+    `<div class="pm">${step(-1, '−', say('Lower'))}${step(1, '+', say('Raise'))}</div></div>`,
   ].join('');
 }
 

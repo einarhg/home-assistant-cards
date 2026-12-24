@@ -1,6 +1,7 @@
 import { areaName, freshNumber, stateOf } from '../../core/ha.ts';
 import type { HassStates, HassRegistry, HassState } from '../../core/ha.ts';
 import type { HistoryResult } from '../../core/history.ts';
+import { say } from '../../core/say.ts';
 import { readAppliance } from '../../devices/appliance/index.ts';
 import { comesAndGoes, isMirrored } from '../../devices/mirrors.ts';
 import { devicesOf } from '../../home/home.ts';
@@ -45,10 +46,10 @@ export function failedRuns(raw: unknown, now = Date.now()) {
 export function age(since: number, now: number) {
   const ms = now - since;
   if (!Number.isFinite(ms) || ms < 0) return '';
-  if (ms >= week - 1000) return '7d+';
-  if (ms >= day) return Math.floor(ms / day) + 'd';
-  if (ms >= hour) return Math.floor(ms / hour) + 'h';
-  return ms < 60000 ? '<1m' : Math.floor(ms / 60000) + 'm';
+  if (ms >= week - 1000) return say('{n}d', { n: 7 }) + '+';
+  if (ms >= day) return say('{n}d', { n: Math.floor(ms / day) });
+  if (ms >= hour) return say('{n}h', { n: Math.floor(ms / hour) });
+  return say('{n}m', { n: ms < 60000 ? '<1' : Math.floor(ms / 60000) });
 }
 
 // Walk back only through uninterrupted unavailable samples. In particular, a
@@ -122,17 +123,17 @@ interface Seen {
 function issueOf(h: Hass, id: string, s: HassState, { history, failures, climate, now }: Seen): Issue | undefined {
   const issue = (kind: Kind, value: string, since = Date.parse(s.last_changed ?? '')) =>
     ({ id, name: String(s.attributes?.friendly_name || id), kind, since, value });
-  if (s.state === 'unavailable') return issue('offline', 'Unavailable', offlineSince(id, s, history));
+  if (s.state === 'unavailable') return issue('offline', say('Unavailable'), offlineSince(id, s, history));
   const battery = lowBattery(id, s);
-  if (battery) return issue('battery', battery);
+  if (battery) return issue('battery', battery === 'low' ? say('low') : battery);
   if (id.startsWith('automation.')) {
-    if (s.state === 'off') return issue('disabled', 'Disabled');
+    if (s.state === 'off') return issue('disabled', say('Disabled'));
     const failure = failures?.get(String(s.attributes?.id ?? ''));
-    if (failure) return issue('failed', 'Run failed', failure);
+    if (failure) return issue('failed', say('Run failed'), failure);
   }
   if (climate.has(id) && freshNumber(h, id) == null) {
     const last = Date.parse(s.last_reported || s.last_updated || s.last_changed || '');
-    if (now - last >= 6 * hour) return issue('stale', s.last_reported ? 'No report' : 'Unchanged', last);
+    if (now - last >= 6 * hour) return issue('stale', say(s.last_reported ? 'No report' : 'Unchanged'), last);
   }
   return undefined;
 }
@@ -145,7 +146,7 @@ function groupFor(h: Hass, key: string, device: string | undefined, { id, name }
   const about = device ? h.devices?.[device] : undefined;
   const title = about?.name_by_user || about?.name || name;
   return {
-    key, device, name: /^[a-f0-9-]{32,}$/i.test(title) ? 'Media player' : title, area: areaName(h, id),
+    key, device, name: /^[a-f0-9-]{32,}$/i.test(title) ? say('Media player') : title, area: areaName(h, id),
     integration: true, category: 'review', working: 0, issues: [],
   };
 }

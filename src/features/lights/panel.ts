@@ -15,6 +15,7 @@
 import { SectionCard } from '../../ui/base-card.ts';
 import { attrOf } from '../../core/ha.ts';
 import type { HassServices, HassStates } from '../../core/ha.ts';
+import { say } from '../../core/say.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { lampState } from '../../devices/light/lamps.ts';
 import { SceneList } from '../../devices/light/scenes.ts';
@@ -30,16 +31,17 @@ import { CSS } from './styles.ts';
 
 type LightsHass = HassStates & HassServices;
 
-const EVERY = everyLightHtml({ dim: 'Dim to 30%', warm: 'Warm white', bright: 'Bright &amp; cool', alloff: 'All off' });
+const every = () => everyLightHtml({ dim: say('Dim to 30%'), warm: say('Warm white'), bright: say('Bright & cool'), alloff: say('All off [button]') });
 
 /** The rooms, a bar each, under how many lamps are on. */
 function listHtml(hass: HassStates, rows: LightRow[], shown: string) {
   const states = rows.flatMap((row) => row.lamps.map((lamp) => lampState(hass, lamp)));
   const on = states.filter((lamp) => lamp.on).length;
   const offline = states.filter((lamp) => lamp.na).length;
+  const sum = on ? say('{n} on', { n: on }) : offline ? say('{n} offline', { n: offline }) : say('All off');
   return [
-    `<div class="ttl"><span>Lights<small>${on ? `${on} on` : offline ? `${offline} offline` : 'All off'}</small></span>`,
-    '<button class="pill" data-rooms="alloff">All off</button></div>',
+    `<div class="ttl"><span>${say('Lights')}<small>${sum}</small></span>`,
+    `<button class="pill" data-rooms="alloff">${say('All off [button]')}</button></div>`,
     `<div class="rooms">${rows.map((row, i) => roomBarHtml(hass, row, i, row.id === shown)).join('')}</div>`,
   ].join('');
 }
@@ -113,8 +115,8 @@ export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
     root.innerHTML = [
       `<style>${CSS}</style><div class="bg"></div><div class="shade"></div>`,
       `<div class="page"><div class="split${this.covering ? ' open' : ''}"><div class="card list" id="s-list"></div><div class="detail">`,
-      `<button class="rb back" data-a="back" aria-label="All rooms">${haIcon('mdi:arrow-left')}</button><div class="card room" id="s-room"></div>`,
-      `<div class="card"><div class="ttl"><span>Every light that is on</span></div><div class="every">${EVERY}</div></div></div></div></div>`,
+      `<button class="rb back" data-a="back" aria-label="${say('All rooms')}">${haIcon('mdi:arrow-left')}</button><div class="card room" id="s-room"></div>`,
+      `<div class="card"><div class="ttl"><span>${say('Every light that is on')}</span></div><div class="every">${every()}</div></div></div></div></div>`,
       '<div class="toast"></div>',
     ].join('');
     this.built = true;

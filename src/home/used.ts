@@ -4,7 +4,7 @@ import { isRecord } from './rules.ts';
 
 const ENTITY = /^[a-z_]+\.[a-z0-9_]+$/;
 /** Texts that may look like an entity ID. `saved` is a scene that exists only while a film is on. */
-const NOT = new Set(['name', 'short', 'message', 'artwork', 'string', 'config_entry', 'saved', 'modules', 'scenes']);
+const NOT = new Set(['name', 'short', 'message', 'artwork', 'string', 'config_entry', 'saved', 'modules', 'scenes', 'texts']);
 
 export function usedEntities(settings: unknown): Map<string, string> {
   const found = new Map<string, string>();

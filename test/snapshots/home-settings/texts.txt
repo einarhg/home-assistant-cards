@@ -1,0 +1,115 @@
+# home-settings / texts
+# Every text of the cards by where it shows, to correct them. This home has its own words for two.
+
+## HTML
+<style></style>
+<main>
+<article>
+<header>
+<h2>
+<ha-icon icon="mdi:home-edit"></ha-icon>Home cards</h2><span>Texts</span></header>
+<p>Change any text of the cards here. Every screen shows it once you save. An empty box brings back the cards’ own text.</p>
+<p>Leave what is in braces, like {name}: the cards fill it in. The names of rooms, devices and buttons are in the settings.</p>
+<div class="find">
+<select aria-label="Language">
+<option value="en" selected="">English</option>
+<option value="is">Íslenska</option></select>
+<input type="search" value="" placeholder="Search for what you see on the screen" aria-label="Search for what you see on the screen" autocomplete="off" spellcheck="false"></div>
+<div class="texts">
+<details data-group="">
+<summary>Your own words
+<ha-icon icon="mdi:chevron-down"></ha-icon></summary>
+<div></div></details>
+<details data-group="Everywhere">
+<summary>Everywhere
+<ha-icon icon="mdi:chevron-down"></ha-icon></summary>
+<div></div></details>
+<details data-group="Names of devices">
+<summary>Names of devices
+<ha-icon icon="mdi:chevron-down"></ha-icon></summary>
+<div></div></details>
+<details data-group="Time">
+<summary>Time
+<ha-icon icon="mdi:chevron-down"></ha-icon></summary>
+<div></div></details>
+<details data-group="Weather">
+<summary>Weather
+<ha-icon icon="mdi:chevron-down"></ha-icon></summary>
+<div></div></details>
+<details data-group="Headline and warnings">
+<summary>Headline and warnings
+<ha-icon icon="mdi:chevron-down"></ha-icon></summary>
+<div></div></details>
+<details data-group="Home Map">
+<summary>Home Map
+<ha-icon icon="mdi:chevron-down"></ha-icon></summary>
+<div></div></details>
+<details data-group="Lights">
+<summary>Lights
+<ha-icon icon="mdi:chevron-down"></ha-icon></summary>
+<div></div></details>
+<details data-group="Climate">
+<summary>Climate
+<ha-icon icon="mdi:chevron-down"></ha-icon></summary>
+<div></div></details>
+<details data-group="Robot vacuum">
+<summary>Robot vacuum
+<ha-icon icon="mdi:chevron-down"></ha-icon></summary>
+<div></div></details>
+<details data-group="Washer, dryer and dishwasher">
+<summary>Washer, dryer and dishwasher
+<ha-icon icon="mdi:chevron-down"></ha-icon></summary>
+<div></div></details>
+<details data-group="Music">
+<summary>Music
+<ha-icon icon="mdi:chevron-down"></ha-icon></summary>
+<div></div></details>
+<details data-group="Films">
+<summary>Films
+<ha-icon icon="mdi:chevron-down"></ha-icon></summary>
+<div></div></details>
+<details data-group="Locks, doors, curtains and detectors">
+<summary>Locks, doors, curtains and detectors
+<ha-icon icon="mdi:chevron-down"></ha-icon></summary>
+<div></div></details>
+<details data-group="Overview">
+<summary>Overview
+<ha-icon icon="mdi:chevron-down"></ha-icon></summary>
+<div></div></details>
+<details data-group="Home health">
+<summary>Home health
+<ha-icon icon="mdi:chevron-down"></ha-icon></summary>
+<div></div></details>
+<details data-group="What Home Assistant and devices say">
+<summary>What Home Assistant and devices say
+<ha-icon icon="mdi:chevron-down"></ha-icon></summary>
+<div></div></details>
+<details data-group="Page of the settings">
+<summary>Page of the settings
+<ha-icon icon="mdi:chevron-down"></ha-icon></summary>
+<div></div></details>
+<details data-group="What the page of the settings finds">
+<summary>What the page of the settings finds
+<ha-icon icon="mdi:chevron-down"></ha-icon></summary>
+<div></div></details>
+<details data-group="Questions about a first version">
+<summary>Questions about a first version
+<ha-icon icon="mdi:chevron-down"></ha-icon></summary>
+<div></div></details>
+<details data-group="Mistakes in the settings">
+<summary>Mistakes in the settings
+<ha-icon icon="mdi:chevron-down"></ha-icon></summary>
+<div></div></details>
+<details data-group="Card picker">
+<summary>Card picker
+<ha-icon icon="mdi:chevron-down"></ha-icon></summary>
+<div></div></details></div>
+<div class="save">
+<div class="check" role="status"></div>
+<nav>
+<button data-a="cancel">Cancel</button>
+<button class="primary" data-a="save" disabled="">Save</button></nav></div></article></main>
+<div class="toast"></div>
+
+## Buttons
+

@@ -3,11 +3,15 @@
 
 import { stateObj, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
+import type { Word } from '../../core/languages.ts';
+import { say } from '../../core/say.ts';
 import type { Call } from '../../devices/facts.ts';
 import type { Films } from '../../home/home.ts';
 import { haIcon } from '../../ui/icon.ts';
 
-export const PRESETS = { film: ['Film', 'play'], intermission: ['Intermission', 'pause'], restore: ['Restore', 'restore'] } as const;
+export const PRESETS = {
+  film: ['Film', 'play'], intermission: ['Intermission', 'pause'], restore: ['Restore', 'restore'],
+} as const satisfies Record<string, readonly [Word, string]>;
 export type Preset = keyof typeof PRESETS;
 export const isPreset = (name: string | undefined): name is Preset => !!name && Object.keys(PRESETS).includes(name);
 
@@ -34,6 +38,6 @@ export function presetsHtml(lights: ReturnType<typeof filmLights>, attrs: (prese
   return (Object.keys(PRESETS) as Preset[]).map((preset) => {
     const [name, icon] = PRESETS[preset];
     const look = (preset === 'restore' ? '' : ` aria-pressed="${preset === lights.on}"`) + (waiting || !canSet(lights, preset) ? ' disabled' : '');
-    return `<button ${attrs(preset)}${look}>${haIcon(`mdi:${icon}`)}${name}</button>`;
+    return `<button ${attrs(preset)}${look}>${haIcon(`mdi:${icon}`)}${say(name)}</button>`;
   }).join('');
 }

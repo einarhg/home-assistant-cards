@@ -2,14 +2,16 @@
 // side panel and what a tap on a room does change. The open tab is in the address (#chores), so a link or a reload keeps it and
 // Back returns to Home.
 
+import type { Word } from '../../core/languages.ts';
+import { say } from '../../core/say.ts';
 import type { HomeMap } from './card.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
 import { TABS } from '../../home/settings.ts';
 import type { Tab } from '../../home/settings.ts';
 
-const LOOK: Record<Tab, { name: string; icon: string }> = {
-  home: { name: 'Home', icon: 'floor-plan' },
+const LOOK: Record<Tab, { name: Word; icon: string }> = {
+  home: { name: 'Home [tab]', icon: 'floor-plan' },
   lights: { name: 'Lights', icon: 'lightbulb-outline' },
   climate: { name: 'Climate', icon: 'thermometer' },
   chores: { name: 'Chores', icon: 'robot-vacuum' },
@@ -31,8 +33,8 @@ export function tabsHtml(home: Home, low = false) {
   const tabs = tabsOf(home);
   if (!tabs.length) return '';
   const icon = (tab: Tab) => (tab === 'chores' && !devicesOf(home, 'vacuum').length ? 'washing-machine' : LOOK[tab].icon);
-  return `<nav class="panels${low ? ' low' : ''}" aria-label="Screens">${tabs.map((tab) =>
-    `<button data-tab="${tab}"><ha-icon icon="mdi:${icon(tab)}"></ha-icon><span>${LOOK[tab].name}</span></button>`).join('')}</nav>`;
+  return `<nav class="panels${low ? ' low' : ''}" aria-label="${say('Screens')}">${tabs.map((tab) =>
+    `<button data-tab="${tab}"><ha-icon icon="mdi:${icon(tab)}"></ha-icon><span>${say(LOOK[tab].name)}</span></button>`).join('')}</nav>`;
 }
 
 export class TabsPart {

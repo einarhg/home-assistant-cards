@@ -3,6 +3,7 @@
 
 import type { HassStates } from '../../core/ha.ts';
 import type { HistoryResult } from '../../core/history.ts';
+import { say } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
 import { celsius } from '../../core/units.ts';
 import { readThermostat, targetText } from '../../devices/climate/thermostat.ts';
@@ -29,7 +30,7 @@ export function roomDayHtml(hass: HassStates | undefined, home: Home, room: Room
   attrs: string;
 }) {
   const { target } = readThermostat(hass, room.climate, home, x.pending);
-  const note = x.metric === 'temperature' && target != null ? `<small>Target ${targetText(target)}</small>` : '';
+  const note = x.metric === 'temperature' && target != null ? `<small>${say('Target {target}', { target: targetText(target) })}</small>` : '';
   return [
     `<button class="rd${x.shown ? ' sel' : ''}" aria-pressed="${x.shown}" ${x.attrs}><span class="rd-n">${esc(room.name)}</span>${note}`,
     `<b class="rd-v">${metricText(x.metric, readingOf(hass, room, x.metric))}</b>${dayHtml(hass, home, room, x)}</button>`,

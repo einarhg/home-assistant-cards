@@ -1,8 +1,9 @@
 // Music Assistant: its library, search, and moving the music to another speaker.
 
 import { fields, stateOf } from '../../core/ha.ts';
+import type { Word } from '../../core/languages.ts';
 import { usesPlatform } from '../facts.ts';
-import type { LibraryHass, MediaItem, PlayerModule } from './types.ts';
+import type { Folder, LibraryHass, MediaItem, PlayerModule } from './types.ts';
 
 const TYPE = 'music_assistant';
 
@@ -29,7 +30,7 @@ export const musicAssistant: PlayerModule = {
     { id: 'radio', type: TYPE, name: 'Radio', icon: 'mdi:radio' },
     { id: 'albums', type: TYPE, name: 'Albums', icon: 'mdi:album' },
     { id: 'artists', type: TYPE, name: 'Artists', icon: 'mdi:account-music' },
-  ],
+  ] satisfies (Folder & { name: Word; icon: string })[],
 
   async open(hass, player, { id, type }) {
     const answer = await ask(hass, { type: 'media_player/browse_media', entity_id: player, media_content_id: id, media_content_type: type });

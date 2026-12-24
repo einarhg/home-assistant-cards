@@ -1,6 +1,7 @@
 // What can lie over the plan, one thing at a time: every room's lights, every room's day, or the music library. The plan stays
 // where it is behind it. What opened it closes it too, and so do its ✕, Escape, a tap beside it and another tab.
 
+import { say } from '../../core/say.ts';
 import { closeButton } from '../../ui/close.ts';
 import type { HomeMap } from './card.ts';
 
@@ -16,7 +17,7 @@ export interface Overlay {
 }
 
 /** The ✕ in the head of what lies over the plan. */
-export const backToMap = closeButton('data-overlay="close"', 'Back to the map');
+export const backToMap = () => closeButton('data-overlay="close"', say('Back to the map'));
 
 export class OverlayPart {
   card: HomeMap;

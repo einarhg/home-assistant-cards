@@ -3,10 +3,13 @@
 // LLM through ha-mcp. Cards draw at once from the copy this browser kept, and again when the settings change.
 
 import type { HassConnection } from '../core/ha.ts';
+import { LANGUAGES } from '../core/languages.ts';
+import { say, speak } from '../core/say.ts';
 import type { UnitSource } from '../core/units.ts';
 import { loadModules, onFailure, useModules } from './modules.ts';
 import { readHome } from './home.ts';
 import type { Home, Surroundings } from './home.ts';
+import { ownWordsIn } from './own-words.ts';
 import { isRecord } from './rules.ts';
 import type { Problem } from './rules.ts';
 import type { Settings } from './settings.ts';
@@ -47,7 +50,7 @@ export async function saveSettings(ask: Ask, settings: unknown, from: { settings
   const exists = !Array.isArray(pages) || pages.some((page) => isRecord(page) && page.url_path === SETTINGS_PAGE);
   if (!exists) await ask({ type: 'lovelace/dashboards/create', ...NEW_PAGE });
   const page = exists ? await readPage(ask) : {};
-  if (JSON.stringify(page[SETTINGS_KEY]) !== JSON.stringify(from.settings)) throw new Error('somebody changed the settings meanwhile');
+  if (JSON.stringify(page[SETTINGS_KEY]) !== JSON.stringify(from.settings)) throw new Error(say('somebody changed the settings meanwhile'));
   const views = Array.isArray(page.views) && page.views.length ? page.views : [VIEW];
   await ask({ type: 'lovelace/config/save', url_path: SETTINGS_PAGE, config: { ...page, views, [SETTINGS_KEY]: settings } });
 }
@@ -65,6 +68,15 @@ export type Trouble = { kind: 'none' | 'loading' | 'missing' | 'unreachable' } |
 
 const FIRST_WAIT = 2000;
 
+/** From now on the page speaks the language that the home wants, else that of whoever is signed in, with the home's own words. */
+function speakFor(settings: unknown, profile: UnitSource | undefined) {
+  const { home, texts } = isRecord(settings) ? settings : {};
+  const wish = isRecord(home) ? LANGUAGES.find(({ id }) => id === home.language)?.id : undefined;
+  speak(wish ?? profile?.locale?.language, (language) => ownWordsIn(texts, language));
+}
+/** What the cards take from the profile of whoever is signed in. */
+const profileOf = ({ locale }: Pick<SettingsHass, 'locale'>) => `${locale?.language} ${locale?.time_format}`;
+
 export class HomeStore {
   home: Home | undefined;
   trouble: Trouble = { kind: 'loading' };
@@ -77,6 +89,7 @@ export class HomeStore {
   private turn = 0;
   private hass: SettingsHass | undefined;
   private areas: Surroundings['areas'];
+  private profile = '';
   private retry: ReturnType<typeof setTimeout> | undefined;
   /** How long until the next try when Home Assistant doesn't answer, in ms. Twice as long each time, up to a minute. */
   private wait = FIRST_WAIT;
@@ -87,17 +100,20 @@ export class HomeStore {
     return () => { this.listeners.delete(listener); };
   }
 
-  /** Called on every update by every card: reads the settings once per connection, and follows changes of them and of the areas. */
+  /** Called on every update by every card: reads the settings once per connection, and follows changes of them, the areas and the profile. */
   connect(hass: SettingsHass | undefined) {
     if (!hass?.callWS) return;
     this.hass = hass;
     const connection = hass.connection ?? hass.callWS;
     if (connection === this.connection) {
       // Home Assistant hands over the same areas until somebody changes one.
-      if (hass.areas && hass.areas !== this.areas && this.settings !== undefined) void this.show(this.settings);
+      const changed = hass.areas && hass.areas !== this.areas || profileOf(hass) !== this.profile;
+      if (changed && this.settings !== undefined) void this.show(this.settings);
       return;
     }
     this.connection = connection;
+    this.profile = profileOf(hass);
+    if (!this.home) speakFor(undefined, hass);
     void this.restore();
     void this.load();
     void Promise.resolve(hass.connection?.subscribeEvents?.((event) => {
@@ -135,8 +151,8 @@ export class HomeStore {
   /** Changes the settings in Home Assistant (an administrator only). Throws when it refuses, or somebody else was first. */
   async change(edit: (settings: Settings) => void) {
     const { hass, settings } = this;
-    if (!hass?.callWS || !this.home) throw new Error('there is no connection');
-    if (this.trouble.kind === 'wrong') throw new Error('the settings have a mistake');
+    if (!hass?.callWS || !this.home) throw new Error(say('there is no connection'));
+    if (this.trouble.kind === 'wrong') throw new Error(say('the settings have a mistake'));
     const next = structuredClone(settings) as Settings;
     edit(next);
     await saveSettings((message) => hass.callWS!(message), next, { settings });
@@ -151,6 +167,7 @@ export class HomeStore {
     const turn = ++this.turn;
     const { areas, config, locale } = this.hass ?? {};
     this.areas = areas;
+    this.profile = profileOf({ locale });
     // Only the areas the settings use, so a change elsewhere in Home Assistant isn't a change here.
     const used = new Set(isRecord(settings) && isRecord(settings.rooms) ? Object.values(settings.rooms).map((r) => isRecord(r) ? r.area : undefined) : []);
     const surroundings: Surroundings = {
@@ -167,9 +184,13 @@ export class HomeStore {
       else this.trouble = { kind: 'none' };
       return;
     }
+    speakFor(settings, surroundings.shows);
     const { home, problems } = readHome(settings, surroundings);
     if (!home) {
-      if (!this.home) await this.restore(true);
+      if (this.home) {
+        const [before, around] = JSON.parse(this.shown) as [unknown, Surroundings];
+        speakFor(before, around.shows);
+      } else await this.restore(true);
       return turn === this.turn ? this.tell(this.home, { kind: 'wrong', problems }) : undefined;
     }
     const modules = await loadModules(isRecord(settings) ? settings.modules : undefined);
@@ -208,6 +229,7 @@ export class HomeStore {
       const [settings, surroundings] = text ? JSON.parse(text) as [Record<string, unknown>, Surroundings] : [undefined, {}];
       const own = isRecord(settings?.modules) && Object.keys(settings.modules).length > 0;
       if (!settings || own && !last) return;
+      speakFor(settings, surroundings.shows);
       const { home } = readHome(settings, surroundings);
       if (!home) return;
       if (own) {

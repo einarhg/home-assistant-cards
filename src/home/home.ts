@@ -2,6 +2,8 @@
 // features ask here, never for a room or device by name.
 
 import type { HassRegistry } from '../core/ha.ts';
+import type { Word } from '../core/languages.ts';
+import { say } from '../core/say.ts';
 import { cap } from '../core/text.ts';
 import { unitsOf } from '../core/units.ts';
 import type { UnitSource, Units } from '../core/units.ts';
@@ -113,13 +115,14 @@ export interface Surroundings {
   shows?: UnitSource | undefined;
 }
 
-const NAMES: Record<Kind, string> = {
-  vacuum: 'Robot vacuum', appliance: 'Appliance', player: 'Speaker', tv: 'TV', lock: 'Lock', door: 'Door',
+/** What a device without a name is called. People have their own (devices/person.ts). */
+const NAMES: Record<Exclude<Kind, 'person' | 'appliance'>, Word> = {
+  vacuum: 'Robot vacuum', player: 'Speaker', tv: 'TV', lock: 'Lock', door: 'Door',
   smoke: 'Smoke detector', 'carbon-monoxide': 'Carbon monoxide detector', gas: 'Gas detector', leak: 'Leak detector', cover: 'Curtain', heater: 'Hot tub',
-  person: '', // their own (devices/person.ts)
   other: 'Device',
 };
-const APPLIANCES = { washer: 'Washer', dryer: 'Dryer', dishwasher: 'Dishwasher' };
+const APPLIANCES = { washer: 'Washer', dryer: 'Dryer', dishwasher: 'Dishwasher' } as const satisfies Record<string, Word>;
+const usualName = (d: DeviceSettings[Kind]) => (d.kind === 'person' ? '' : say(d.kind === 'appliance' ? APPLIANCES[d.type] : NAMES[d.kind]));
 /** Every mode that Home Assistant itself has. A thermostat may add its own, such as "sleep". */
 const MODES = ['off', 'heat', 'cool', 'heat_cool', 'auto', 'dry', 'fan_only'];
 const COLOURS = ['#fb923c', '#c084fc', '#4ade80', '#facc15', '#f472b6', '#60a5fa', '#2dd4bf', '#f87171'];
@@ -170,48 +173,50 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
   if (problems.length) return { problems, missing };
   const set = value as Settings;
   const problem = (path: string, message: string) => problems.push({ path, message });
+  const quoted = (id: string | undefined) => ({ id: `"${id}"` });
 
   const rooms = Object.entries(set.rooms).map(([id, r]) => {
     const path = `rooms.${id}.name`;
-    if (!r.name && !r.area) problem(path, 'is missing');
-    else if (!r.name && areas && !areas[r.area!]) missing.push({ path, message: `is missing, and Home Assistant has no area ${r.area}` });
+    if (!r.name && !r.area) problem(path, say('is missing'));
+    else if (!r.name && areas && !areas[r.area!]) missing.push({ path, message: say('is missing, and Home Assistant has no area {area}', { area: r.area! }) });
     return room(id, r, areas);
   });
   const find = (id: string | undefined, path: string) => {
     if (id === undefined) return undefined;
     const found = rooms.find((r) => r.id === id);
-    if (!found) problem(path, `there is no room "${id}" in rooms`);
+    if (!found) problem(path, say('there is no room {id} in rooms', quoted(id)));
     return found;
   };
   const zone = set.home?.time_zone ?? timeZone;
   try {
     new Intl.DateTimeFormat('en', { timeZone: zone });
   } catch {
-    problem('home.time_zone', `"${zone}" is not a time zone`);
+    problem('home.time_zone', say('{id} is not a time zone', quoted(zone)));
   }
 
   const known = new Set<string>();
   const devices = (set.devices ?? []).map((d, i): Device => {
     const path = `devices[${i}]`;
-    if (known.has(d.id)) problem(path + '.id', `"${d.id}" is used twice`);
+    if (known.has(d.id)) problem(path + '.id', say('{id} is used twice', quoted(d.id)));
     known.add(d.id);
     if (d.kind === 'vacuum') for (const id of Object.keys(d.rooms ?? {})) find(id, `${path}.rooms.${id}`);
     const { room: roomId, name, at_portrait: atPortrait, ...rest } = d;
-    return { ...rest, atPortrait, room: find(roomId, path + '.room'), name: name ?? (d.kind === 'appliance' ? APPLIANCES[d.type] : NAMES[d.kind]) } as Device;
+    return { ...rest, atPortrait, room: find(roomId, path + '.room'), name: name ?? usualName(d) } as Device;
   });
 
   const openings = new Set<string>();
   const levels = new Set<string>();
   set.plan?.floors.forEach((f, i) => {
-    if (levels.has(f.id)) problem(`plan.floors[${i}].id`, `"${f.id}" is used twice`);
+    if (levels.has(f.id)) problem(`plan.floors[${i}].id`, say('{id} is used twice', quoted(f.id)));
     levels.add(f.id);
     f.openings?.forEach(({ id }, n) => {
-      if (id && openings.has(id)) problem(`plan.floors[${i}].openings[${n}].id`, `"${id}" is used twice`);
+      if (id && openings.has(id)) problem(`plan.floors[${i}].openings[${n}].id`, say('{id} is used twice', quoted(id)));
       if (id) openings.add(id);
     });
   });
   devices.forEach((d, i) => {
-    if (d.kind === 'door' && d.opening && !openings.has(d.opening)) problem(`devices[${i}].opening`, `there is no opening "${d.opening}" on the plan`);
+    if (d.kind !== 'door' || !d.opening || openings.has(d.opening)) return;
+    problem(`devices[${i}].opening`, say('there is no opening {id} on the plan', quoted(d.opening)));
   });
 
   const placed = new Set<string>();
@@ -219,21 +224,21 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
     const path = `plan.floors[${i}]`;
     const { north = 0, units_per_metre: unitsPerMetre = 85, cell = 8 } = set.plan!;
     const [, , width, height] = f.view;
-    if (width <= 0 || height <= 0) problem(path + '.view', 'width and height must be above 0');
-    else if (Math.ceil(width / cell) * Math.ceil(height / cell) > 500000) problem('plan.cell', 'is too small for a plan of this size');
+    if (width <= 0 || height <= 0) problem(path + '.view', say('width and height must be above 0'));
+    else if (Math.ceil(width / cell) * Math.ceil(height / cell) > 500000) problem('plan.cell', say('is too small for a plan of this size'));
     return {
       ...geometry(f), id: f.id, name: f.name ?? f.id, north, unitsPerMetre, cell,
       furniture: f.furniture ?? [], layers: layersOf(f.artwork),
       rooms: Object.entries(f.rooms).flatMap(([id, shape]) => {
         const at = `${path}.rooms.${id}`;
-        if (placed.has(id)) problem(at, 'is on the plan twice');
+        if (placed.has(id)) problem(at, say('is on the plan twice'));
         placed.add(id);
         const own = find(id, at);
         if (shape.colours_from) find(shape.colours_from, at + '.colours_from');
         shape.lamps?.forEach((l, n) => {
           const shapes = (['string', 'strip', 'spots'] as const).filter((name) => l[name]);
-          if (shapes.length > 1) problem(`${at}.lamps[${n}]`, `has ${shapes.join(' and ')}. It can only be one of them`);
-          if (l.twinkle && !l.spots) problem(`${at}.lamps[${n}].twinkle`, 'needs spots: the places of the bulbs that twinkle');
+          if (shapes.length > 1) problem(`${at}.lamps[${n}]`, say('has {shapes}. It can only be one of them', { shapes: shapes.join(` ${say('and')} `) }));
+          if (l.twinkle && !l.spots) problem(`${at}.lamps[${n}].twinkle`, say('needs spots: the places of the bulbs that twinkle'));
         });
         return own ? [{
           ...own, outline: shape.outline, label: shape.label, labelPortrait: shape.label_portrait, radiator: shape.radiator,
@@ -248,18 +253,19 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
   });
 
   find(set.films?.room, 'films.room');
-  if (set.films?.tv && !devices.some((d) => d.kind === 'tv' && d.id === set.films?.tv)) problem('films.tv', `there is no TV "${set.films.tv}" in devices`);
+  const tv = set.films?.tv;
+  if (tv && !devices.some((d) => d.kind === 'tv' && d.id === tv)) problem('films.tv', say('there is no TV {id} in devices', quoted(tv)));
 
   const charted = set.chart ?? rooms.filter((r) => r.temperature).map((r) => ({ room: r.id, name: undefined, colour: undefined }));
   const chart = charted.flatMap(({ room: id, name, colour }, i) => {
     const own = find(id, `chart[${i}].room`);
     // A room with an area may have its sensor from there.
-    if (own && !own.temperature) (own.area ? missing : problems).push({ path: `chart[${i}].room`, message: `"${id}" has no temperature sensor` });
+    if (own && !own.temperature) (own.area ? missing : problems).push({ path: `chart[${i}].room`, message: say('{id} has no temperature sensor', quoted(id)) });
     return own?.temperature ? [{ entity: own.temperature, name: name ?? own.name, colour: colour ?? COLOURS[i % COLOURS.length]! }] : [];
   });
   const lit = rooms.filter((r): r is Home['lit'][number] => !!r.light);
   const home: Home = {
-    timeZone: zone, units: unitsOf(shows, set.home?.clock), weather: set.home?.weather, sun: 'sun.sun', guestMode: set.home?.guest_mode,
+    timeZone: zone, units: unitsOf(shows, set.home), weather: set.home?.weather, sun: 'sun.sun', guestMode: set.home?.guest_mode,
     outside: find(set.home?.outside, 'home.outside'), main: find(set.home?.main_room, 'home.main_room') ?? lit[0] ?? rooms[0],
     rooms, lit, devices, floors, films: set.films, chart,
     actions: (set.actions ?? []).map(({ show = SCREENS, message, ...a }) => ({ ...a, show, message: message ?? a.name })),

@@ -5,6 +5,7 @@ import type { HassPictures, HassStates } from '../../core/ha.ts';
 import { filmModule } from '../../devices/player/film.ts';
 import type { FilmSetup } from '../../devices/player/film.ts';
 import { clamp } from '../../core/num.ts';
+import { say } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
 import { canStop, coverOf, playPosition, trackTime, rememberSeek } from '../../devices/player/player.ts';
 import type { CardHost } from '../../ui/host.ts';
@@ -21,7 +22,7 @@ export function filmHtml(
   const st = stateObj(hass, id);
   if (!id || !st) return '';
   const { id: module, name, icon } = filmModule(setup);
-  const from = module === 'general' ? 'TV' : name;
+  const from = module === 'general' ? say('TV') : name;
   const a = st.attributes ?? {};
   const playing = st.state === 'playing';
   const title = a.media_title || from;
@@ -30,15 +31,15 @@ export function filmHtml(
   const [first, second] = series ? [parts.filter(Boolean).join(' · '), title] : [title, ''];
   const picture = coverOf(hass, id);
   const progress = playPosition(hass, id);
-  const status = `${esc(from)} · ${playing ? 'Playing' : 'Paused'}`;
+  const status = `${esc(from)} · ${say(playing ? 'Playing' : 'Paused')}`;
   const button = (action: string, label: string, symbol: string, attrs = '') =>
     `<button${attrs} ${player ? 'data-film' : 'data-a'}="${action}" aria-label="${label}">${haIcon(`mdi:${symbol}`)}</button>`;
   const seek = progress && (Number(a.supported_features) & 2) ? '' : ' disabled';
   const controls = [
-    button('back', 'Rewind 10 seconds', 'rewind-10', seek),
-    button('playback', playing ? 'Pause' : 'Play', playing ? 'pause' : 'play', ' class="pl-pp"'),
-    button('ahead', 'Skip forward 30 seconds', 'fast-forward-30', seek),
-    canStop(hass, id) ? button('stop', 'Stop playback', 'stop') : '',
+    button('back', say('Rewind 10 seconds'), 'rewind-10', seek),
+    button('playback', say(playing ? 'Pause' : 'Play'), playing ? 'pause' : 'play', ' class="pl-pp"'),
+    button('ahead', say('Skip forward 30 seconds'), 'fast-forward-30', seek),
+    canStop(hass, id) ? button('stop', say('Stop playback'), 'stop') : '',
   ].join('');
   if (player) {
     const art = picture
@@ -59,7 +60,7 @@ export function filmHtml(
   return `<section class="film">
     ${picture ? `<img alt="" src="${esc(picture)}">` : ''}
     <div><small>${status}</small><strong>${esc(first)}</strong>${esc(second)}
-    ${progress ? '<progress aria-label="Playback progress"></progress><small class="times"></small>' : ''}</div>
+    ${progress ? `<progress aria-label="${say('Playback progress')}"></progress><small class="times"></small>` : ''}</div>
     <div class="transport">${controls}</div></section>`;
 }
 

@@ -405,7 +405,7 @@
 <div class="li warn">
 <ha-icon icon="mdi:package-up"></ha-icon><span><b>1</b> update pending</span></div>
 <div class="li ">
-<ha-icon icon="mdi:lan-disconnect"></ha-icon><span><b>1</b> groups with unavailable entities</span></div>
+<ha-icon icon="mdi:lan-disconnect"></ha-icon><span><b>1</b> group with unavailable entities</span></div>
 <div class="li warn">
 <ha-icon icon="mdi:battery-alert"></ha-icon><span><b>Low battery:</b> Bathroom radiator Battery (20%), Outside temp hum sensor (low)</span></div>
 <div class="li ">

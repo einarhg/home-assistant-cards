@@ -5,6 +5,7 @@ import { numberOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import type { HistoryResult } from '../../core/history.ts';
 import { oneDecimal } from '../../core/num.ts';
+import { say } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
 import { celsius } from '../../core/units.ts';
 import { modeName, readThermostat, targetEnds, targetText } from '../../devices/climate/thermostat.ts';
@@ -42,11 +43,11 @@ export const readingOf = (hass: HassStates | undefined, room: Room, metric: Metr
 export function dayHtml(hass: HassStates | undefined, home: Home, room: Room, { metric, history, pending }: Pick<View, 'metric' | 'history' | 'pending'>) {
   const why = (words: string) => `<small class="cr-none">${words}</small>`;
   const id = room[metric];
-  if (!id) return why('No history: this room has no sensor for it');
-  if (!history) return why('Loading…');
-  if (history.err) return why('History unavailable');
+  if (!id) return why(say('No history: this room has no sensor for it'));
+  if (!history) return why(say('Loading…'));
+  if (history.err) return why(say('History unavailable'));
   const values = hourly(history, id);
-  if (!values.some((v) => v != null)) return why('No history available');
+  if (!values.some((v) => v != null)) return why(say('No history available'));
   const { temp } = roomReadings(hass, room);
   const line = metric === 'temperature' && temp != null ? tempColor(celsius(temp, home.units)) : SKY;
   const targets = metric === 'temperature' ? targetEnds(readThermostat(hass, room.climate, home, pending).target) : [];
@@ -62,9 +63,11 @@ export function climateRoomHtml(hass: HassStates | undefined, home: Home, room: 
     `<button class="cr-step" ${tap(what)} aria-label="${label}"${t.target == null ? ' disabled' : ''}>${haIcon(`mdi:${icon}`)}</button>`;
   const doing = room.climate && [
     `<span class="cr-do${t.heating ? ' heat' : t.cooling ? ' cool' : ''}">${haIcon(t.cooling ? 'mdi:snowflake' : t.heating ? 'mdi:fire' : 'mdi:radiator')}`,
-    `${esc(t.word)}${valve ? ` · ${Math.round(valve)}% open` : ''}</span>`,
+    `${esc(t.word)}${valve ? ` · ${say('{n}% open', { n: Math.round(valve) })}` : ''}</span>`,
   ].join('');
-  const facts = [temp != null && `${oneDecimal(temp)}° now`, humidity != null && `${Math.round(humidity)}% humidity`].filter(Boolean).join(' · ');
+  const facts = [
+    temp != null && say('{temp}° now', { temp: oneDecimal(temp) }), humidity != null && say('{n}% humidity', { n: Math.round(humidity) }),
+  ].filter(Boolean).join(' · ');
   const name = room.climate ? `<button class="cr-name" ${tap('details')}>${esc(room.name)}${haIcon('mdi:chevron-right')}</button>`
     : `<div class="cr-name">${esc(room.name)}</div>`;
   const modes = t.modes.map((mode) => {
@@ -72,14 +75,14 @@ export function climateRoomHtml(hass: HassStates | undefined, home: Home, room: 
     return `<button class="cr-mode${look}" ${tap('mode', mode)} aria-pressed="${!!look}">${esc(modeName(mode))}</button>`;
   });
   const target = [
-    '<div class="cr-target">', step('lower', 'Lower target', 'minus'), `<div><b>${targetText(t.target)}</b><span>Target</span></div>`,
-    step('raise', 'Raise target', 'plus'), '</div>',
+    '<div class="cr-target">', step('lower', say('Lower target'), 'minus'), `<div><b>${targetText(t.target)}</b><span>${say('Target')}</span></div>`,
+    step('raise', say('Raise target'), 'plus'), '</div>',
   ].join('');
   return [
-    `<div class="cr-top">${name}${doing || ''}</div><div class="cr-now">${facts || 'No reading'}</div>`,
+    `<div class="cr-top">${name}${doing || ''}</div><div class="cr-now">${facts || say('No reading')}</div>`,
     room.climate ? target : '',
     dayHtml(hass, home, room, view),
-    modes.length > 1 ? `<div class="cr-modes" role="group" aria-label="Thermostat mode">${modes.join('')}</div>` : '',
+    modes.length > 1 ? `<div class="cr-modes" role="group" aria-label="${say('Thermostat mode')}">${modes.join('')}</div>` : '',
   ].join('');
 }
 

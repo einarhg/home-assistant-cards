@@ -12,6 +12,7 @@ and keeping the code in good order through every change, matters more than being
 | Do anything about a device, or meet one the cards don't know | [docs/devices.md](docs/devices.md) |
 | Change settings, rooms or the floor plan | [config/README.md](config/README.md), [docs/settings.md](docs/settings.md) |
 | Change what a card does | [docs/cards.md](docs/cards.md) |
+| Put a text on the screen, or change one | [languages/README.md](languages/README.md) |
 | Test or release | [docs/development.md](docs/development.md) |
 | Question why something is built this way | [docs/any-home-plan.md](docs/any-home-plan.md) |
 
@@ -58,7 +59,8 @@ lives in the home's settings, never in this repository. Nothing about a home bec
 
 - **Imports go one way,** down the [layers](docs/architecture.md#folders-and-imports): core, home, ui, devices,
   features, cards. Two features, two kinds of device or two cards never import each other. The tests check it.
-- **Settings are handed in.** A card has its home as `this.home`. Everything else gets what it needs from its caller.
+- **Settings are handed in.** A card has its home as `this.home`. Everything else gets what it needs from its caller. Only the
+  language isn't: it is one for the whole page, and `say` knows it.
 - **There may be none, one or several of everything:** rooms, floors, each kind of device. Loop, and try the townhouse.
 - **Every fact and every piece of logic exists once.** Look for it before writing a helper. Shared code wins
   over a card's own near-copy, even when the card did something slightly differently. Tell the owner what changed, from
@@ -89,6 +91,7 @@ A change is done when all of this is true:
 |---|---|
 | A setting | `src/home/settings.ts`, `npm run reference`, an example home in `config/`, `test/unit/settings.test.mts` |
 | What a card shows or does | A scenario in `test/fixtures/`, [docs/cards.md](docs/cards.md) |
+| A text | [Every file in languages/](languages/README.md#for-whoever-changes-the-code) |
 | Support for a device or brand | Its recorded states in a test, the table in [docs/devices.md](docs/devices.md) |
 | Where code lives, or a known exception | [docs/architecture.md](docs/architecture.md) |
 | What the cards need in Home Assistant: a helper, script or automation | [home-assistant/](home-assistant/README.md) |

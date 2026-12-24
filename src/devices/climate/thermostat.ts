@@ -2,7 +2,9 @@
 
 import { isMissing, stateObj } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
+import type { Word } from '../../core/languages.ts';
 import { clamp, oneDecimal } from '../../core/num.ts';
+import { say } from '../../core/say.ts';
 import { humanize } from '../../core/text.ts';
 import { celsius } from '../../core/units.ts';
 import type { Units } from '../../core/units.ts';
@@ -39,10 +41,14 @@ export function targetOf(attrs: ThermostatAttributes = {}): Target | null {
   return degrees(attrs.temperature) ?? (low != null && high != null ? [low, high] : null);
 }
 
+/** Home Assistant's own modes. A brand may add others. */
+const MODES: Readonly<Record<string, Word | undefined>> = {
+  off: 'Off', heat: 'Heat', cool: 'Cool', heat_cool: 'Heat/cool', auto: 'Auto', dry: 'Dry [mode]', fan_only: 'Fan',
+};
 /** A mode in words: "heat_cool" is "Heat/cool". */
-export const modeName = (mode: string) => ({ heat_cool: 'Heat/cool', fan_only: 'Fan' })[mode] ?? humanize(mode);
+export const modeName = (mode: string) => (MODES[mode] ? say(MODES[mode]) : humanize(mode));
 /** What it says it is doing (`hvac_action`), in a word. "off" in another mode than off means that it rests. */
-const DOING: Readonly<Record<string, string | undefined>> = {
+const DOING: Readonly<Record<string, Word | undefined>> = {
   heating: 'Heating', preheating: 'Heating', cooling: 'Cooling', drying: 'Drying', fan: 'Fan', defrosting: 'Defrosting', idle: 'Idle', off: 'Idle',
 };
 const HEATS = ['heating', 'preheating'];
@@ -54,7 +60,7 @@ export function readThermostat(
   const st = stateObj(hass, id);
   const a = st?.attributes ?? {};
   const mode = st?.state ?? 'unavailable';
-  const action = String(a.hvac_action);
+  const action = String(a.hvac_action), doing = DOING[action];
   const current = degrees(a.current_temperature);
   return {
     current,
@@ -63,7 +69,7 @@ export function readThermostat(
     /** The modes it has that get a button in this home. */
     modes: (Array.isArray(a.hvac_modes) ? a.hvac_modes : []).filter((m: unknown): m is string => typeof m === 'string' && climateModes.includes(m)),
     /** One that doesn't say what it is doing gets its mode: "Idle" would be a guess. */
-    word: isMissing(mode) ? 'Offline' : mode === 'off' ? 'Off' : DOING[action] ?? modeName(mode),
+    word: isMissing(mode) ? say('Offline') : mode === 'off' ? say('Off') : doing ? say(doing) : modeName(mode),
     heating: HEATS.includes(action),
     cooling: action === 'cooling',
     /** Off, or not there. */

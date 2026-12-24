@@ -1,7 +1,7 @@
 {
   "version": 2,
   "home": {
-    "weather": "weather.home", "outside": "garden", "main_room": "living", "climate_modes": ["off", "heat_cool", "heat", "cool"],
+    "language": "en", "weather": "weather.home", "outside": "garden", "main_room": "living", "climate_modes": ["off", "heat_cool", "heat", "cool"],
     "ignored_findings": ["light.garden_party"],
     "pages": { "vacuum": "/house/robots", "health": "/house/health", "climate": "/house/climate" }
   },
@@ -139,5 +139,6 @@
         ]
       }
     ]
-  }
+  },
+  "texts": { "en": { "Chores": "Housework" } }
 }

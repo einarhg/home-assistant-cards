@@ -2,6 +2,8 @@
 // that no card shows or that a module could do more with. Whatever is on no screen has to be named here. The settings card and `npm run report` show the same.
 
 import { areaOf, attrOf, stateObj, stateOf } from '../../core/ha.ts';
+import type { Word } from '../../core/languages.ts';
+import { say } from '../../core/say.ts';
 import { lightMembers } from '../../devices/light/lights.ts';
 import { devicesOf, lampsOnPlan, readHome } from '../../home/home.ts';
 import type { Device, Home } from '../../home/home.ts';
@@ -105,14 +107,14 @@ export const settingsFor = ({ kind, entity, module, roles, type }: FoundDevice, 
 });
 
 function privateLine({ id, devices, films, replaces }: PrivateReport) {
-  const users = [...devices.map(({ name }) => name), ...(films ? ['the film menu'] : [])];
-  return `${id}: ${users.length ? `used by ${users.join(', ')}` : 'no device asks for it'}`
-    + (replaces ? '. The cards have this module too. Delete yours when theirs does all you need' : '');
+  const users = [...devices.map(({ name }) => name), ...(films ? [say('the film menu')] : [])];
+  const use = users.length ? say('{id}: used by {users}', { id, users: users.join(', ') }) : say('{id}: no device asks for it', { id });
+  return replaces ? `${use}. ${say('The cards have this module too. Delete yours when theirs does all you need')}` : use;
 }
 
 /** The report as short paragraphs, each a heading and its lines. Empty ones are left out. */
 export function reportLines(r: SetupReport): { title: string; lines: string[] }[] {
-  return [
+  const parts: { title: Word; lines: string[] }[] = [
     { title: 'Add to the settings', lines: r.missing.map(({ path, message }) => `${path} ${message}`) },
     { title: 'A robot’s map has changed, so it may clean the wrong room', lines: r.maps.changed },
     { title: 'Not in Home Assistant', lines: r.gone.map(({ entity, path }) => `${entity} (${path})`) },
@@ -134,5 +136,6 @@ export function reportLines(r: SetupReport): { title: string; lines: string[] }[
     { title: 'A washer, dryer or dishwasher?', lines: r.unclear.map(label) },
     { title: 'No card for these yet. Offer to build one', lines: r.unsupported.map(({ device, what }) => `${label(device)}: ${what}`) },
     { title: 'Switches on no screen. One can be a button in actions, or a light of a room', lines: r.switches },
-  ].filter(({ lines }) => lines.length);
+  ];
+  return parts.filter(({ lines }) => lines.length).map(({ title, lines }) => ({ title: say(title), lines }));
 }

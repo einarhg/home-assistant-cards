@@ -1,6 +1,7 @@
 // Any device at all, from its main entity's state. The other entities that the settings name are its facts and its buttons.
 
 import { attrOf, isMissing, stateOf } from '../../core/ha.ts';
+import { numberText, say } from '../../core/say.ts';
 import { humanize } from '../../core/text.ts';
 import type { Hass, Other, OtherModule, Tone } from './types.ts';
 
@@ -21,7 +22,7 @@ function valueOf(hass: Hass, id: string) {
   const state = stateOf(hass, id);
   if (!/^-?\d+(?:\.\d+)?$/.test(state)) return humanize(state);
   const unit = String(attrOf(hass, id, 'unit_of_measurement') ?? '');
-  return `${Math.round(Number(state) * 10) / 10}${/^[%°]/.test(unit) ? '' : ' '}${unit}`.trim();
+  return `${numberText(Math.round(Number(state) * 10) / 10)}${/^[%°]/.test(unit) ? '' : ' '}${unit}`.trim();
 }
 
 /** The other entities that have something to say. A time is left out: which words it needs, only a module knows. */
@@ -45,7 +46,7 @@ export const general: OtherModule = {
     const offline = isMissing(state);
     const tone: Tone = PROBLEM.test(state) ? 'problem' : ACTIVE.test(state) ? 'active' : '';
     return {
-      offline, says: offline ? 'Offline' : valueOf(hass, entity), tone, facts: factsOf(hass, device),
+      offline, says: offline ? say('Offline') : valueOf(hass, entity), tone, facts: factsOf(hass, device),
       icon: String(attrOf(hass, entity, 'icon') ?? ICONS[domainOf(entity)] ?? 'mdi:shape-outline'),
     };
   },

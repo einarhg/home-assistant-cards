@@ -23,7 +23,7 @@ export interface Folder { id: string; type: string }
 
 export interface PlayerModule extends Described {
   kind: 'player';
-  /** The library's folders. `radio` is left out while it is empty. */
+  /** The library's folders, with their names in English. `radio` is left out while it is empty. */
   folders: readonly (Folder & { name: string; icon: string })[];
   open(hass: LibraryHass | undefined, player: string, folder: Folder): Promise<MediaItem[]>;
   /** What was played or added last. */

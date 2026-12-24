@@ -2,6 +2,7 @@
 // The closest control wins (e.g. a lamp inside a room row).
 
 import { navigate, openMoreInfo } from '../../core/ha.ts';
+import { say } from '../../core/say.ts';
 import { isWaiting, markEmptied } from '../../devices/appliance/index.ts';
 import { coverPosition } from '../../devices/cover.ts';
 import { runAction } from '../../features/actions/actions.ts';
@@ -33,8 +34,8 @@ export function wireActions(card: HomeMap) {
   bindHold(root, '[data-wash]', (el) => {
     const machine = appliance(el.dataset.wash);
     if (machine && isWaiting(card.hass, machine)) {
-      void card.report(card.call(...markEmptied(machine)), 'Marked as emptied');
-    } else card.toast('Nothing waiting inside');
+      void card.report(card.call(...markEmptied(machine)), say('Marked as emptied'));
+    } else card.toast(say('Nothing waiting inside'));
   });
   bindHold(root, '[data-fx]', (el) => {
     const item = card.model.lampByKey(el.dataset.fx);
@@ -103,7 +104,7 @@ export function wireActions(card: HomeMap) {
       const sure = home || (robot && card.confirm.tap(EVERYWHERE + robot.id));
       card.redraw();
       if (!robot || !sure) return;
-      void card.report(card.vacuumControl.run(robot, { do: home ? 'home' : 'start' }), home ? 'Vacuum going home' : 'Vacuum cleaning everywhere');
+      void card.report(card.vacuumControl.run(robot, { do: home ? 'home' : 'start' }), say(home ? 'Vacuum going home' : 'Vacuum cleaning everywhere'));
     },
     fx(_el, key) {
       const item = card.model.lampByKey(key);
@@ -113,7 +114,8 @@ export function wireActions(card: HomeMap) {
       const cover = devicesOf(card.home, 'cover').find((c) => c.id === id);
       if (!cover) return;
       const open = coverPosition(card.hass, cover.entity) > 50;
-      void card.report(card.call('cover', open ? 'close_cover' : 'open_cover', { entity_id: cover.entity }), `${cover.name} ${open ? 'closes' : 'opens'}`);
+      const says = say(open ? '{name} closes' : '{name} opens', { name: cover.name });
+      void card.report(card.call('cover', open ? 'close_cover' : 'open_cover', { entity_id: cover.entity }), says);
     },
     room: (_el, index) => tapRoom(Number(index)),
     wash(_el, id) {

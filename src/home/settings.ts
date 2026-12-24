@@ -6,6 +6,8 @@ import {
   point, positive, text, variants,
 } from './rules.ts';
 import type { Of, Rule } from './rules.ts';
+import { LANGUAGES } from '../core/languages.ts';
+import { ownWords } from './own-words.ts';
 
 const roomId = about('A room, by its ID in `rooms`', id);
 
@@ -215,6 +217,8 @@ export type Section = typeof SECTIONS[number];
 export const settings = object({
   version: oneOf(2),
   home: maybe(object({
+    language: maybe(about('The language of the cards, on every screen. What somebody has chosen in their Home Assistant profile unless set, and English'
+      + ' when the cards don\'t speak that. New in 1.3.0: older cards take it for a mistake', oneOf(...LANGUAGES.map(({ id }) => id)))),
     time_zone: maybe(about('Like Europe/Paris. Home Assistant\'s own unless set', text)),
     clock: maybe(about('12 or 24 hours. As in the Home Assistant profile unless set', oneOf('12', '24'))),
     weather: maybe(entity('weather')),
@@ -242,6 +246,8 @@ export const settings = object({
   })))),
   plan: maybe(plan),
   films: maybe(films),
+  texts: maybe(about('Your own words in place of the cards\' own, by language and then by the English text. The page /home-cards has a list of all of them'
+    + ' to change. New in 1.3.0: older cards take it for a mistake', object(Object.fromEntries(LANGUAGES.map(({ id }) => [id, maybe(ownWords(id))]))))),
   modules: maybe(about('Private device modules: their code, by the ID that a device has as its `module`. docs/devices.md says when and how',
     byName(code))),
 });

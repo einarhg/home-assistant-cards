@@ -1,6 +1,7 @@
 // Home Assistant's own side menu. On a narrow screen it is folded away, and only the top bar has a button for it. When
 // kiosk mode hides that bar, nothing leads to the rest of Home Assistant any more: then the card has the button.
 
+import { say } from '../core/say.ts';
 import { haIcon } from './icon.ts';
 
 /** Up to this width Home Assistant folds its menu away. */
@@ -20,7 +21,7 @@ export const menuIsStuck = (card: Element, hass: { kioskMode?: boolean } | undef
   barHeight(card) === 0 && matchMedia(FOLDED).matches && !hass?.kioskMode
   && lengthOf(getComputedStyle(card), '--kiosk-sidebar-width') !== 0;
 
-export const menuButton = `<button class="menu" data-menu aria-label="Home Assistant’s menu">${haIcon('mdi:menu')}</button>`;
+export const menuButton = () => `<button class="menu" data-menu aria-label="${say('Home Assistant’s menu')}">${haIcon('mdi:menu')}</button>`;
 
 /** Opens the menu. The event must leave the card's shadow root. */
 export const openMenu = (card: EventTarget) => card.dispatchEvent(new CustomEvent('hass-toggle-menu', { bubbles: true, composed: true }));

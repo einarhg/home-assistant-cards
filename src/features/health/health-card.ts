@@ -5,6 +5,8 @@ import { homeStore } from '../../home/store.ts';
 import { age, toIgnore } from './health.ts';
 import type { Category, Finding } from './health.ts';
 import type { HassWebSocket } from '../../core/history.ts';
+import type { Word } from '../../core/languages.ts';
+import { say, sayCount } from '../../core/say.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { panelCss } from '../../ui/panel.ts';
 import { esc } from '../../core/text.ts';
@@ -12,10 +14,10 @@ import { HealthWatch } from './watch.ts';
 
 type Hass = HassRegistry & HassServices & HassStates & HassWebSocket & { user?: { is_admin?: boolean } };
 type Config = { path: string };
-const labels = { attention:'Needs attention', review:'Review', off:'Power off', ignored:'Ignored' };
+const labels = { attention: 'Needs attention', review: 'Review', off: 'Power off', ignored: 'Ignored' } as const satisfies Record<Category, Word>;
 const icon = { offline:'lan-disconnect', stale:'clock-alert-outline', battery:'battery-alert', failed:'robot-dead', disabled:'robot-off-outline' };
 
-const EXPLAINED: Partial<Record<Finding['issues'][number]['kind'], string>> = {
+const EXPLAINED: Partial<Record<Finding['issues'][number]['kind'], Word>> = {
   battery: 'A battery is at 20% or less or reports low. Check the battery and confirm the reading after charging or replacement.',
   stale: 'A room reading has no visible update for six hours. A steady reading can look stale. Check the sensor history and connectivity.',
   failed: 'The latest completed run on record failed. Open the trace and inspect the last action.',
@@ -23,24 +25,28 @@ const EXPLAINED: Partial<Record<Finding['issues'][number]['kind'], string>> = {
 };
 
 function explain(g: Finding) {
-  if (g.power) return 'The appliance reports power off. Some controls are unavailable until it turns on. Check again after powering up.';
-  for (const [kind, text] of Object.entries(EXPLAINED)) if (g.issues.some((issue) => issue.kind === kind)) return text;
-  if (g.issues[0]?.id.startsWith('automation.')) return 'Home Assistant cannot load this automation. Check its configuration and linked devices.';
+  if (g.power) return say('The appliance reports power off. Some controls are unavailable until it turns on. Check again after powering up.');
+  for (const [kind, text] of Object.entries(EXPLAINED)) if (g.issues.some((issue) => issue.kind === kind)) return say(text);
+  if (g.issues[0]?.id.startsWith('automation.')) return say('Home Assistant cannot load this automation. Check its configuration and linked devices.');
   if (g.integration) {
-    return 'The media integration is unavailable. Players can disconnect when idle.'
-      + ' Check the source app and player connection before troubleshooting power.';
+    return [
+      say('The media integration is unavailable. Players can disconnect when idle.'),
+      say('Check the source app and player connection before troubleshooting power.'),
+    ].join(' ');
   }
-  if (g.working) return 'Other entities on this device still report a state. Check the affected controls before restarting the device.';
-  return 'Check power and connectivity, then open the entity history to see when reporting stopped.';
+  if (g.working) return say('Other entities on this device still report a state. Check the affected controls before restarting the device.');
+  return say('Check power and connectivity, then open the entity history to see when reporting stopped.');
 }
 
 function summary(g: Finding, now: number) {
   const offline = g.issues.filter(i => i.kind === 'offline');
   const first = g.issues.find(i => i.kind === 'battery' && i.value.endsWith('%')) ??
     g.issues.find(i => i.kind === 'battery') ?? g.issues[0]!;
-  if (g.power) return ['power-plug-off', 'Power off', offline.length + ' unavailable'];
-  if (first.kind === 'battery') return [icon.battery, 'Battery ' + first.value, g.issues.length > 1 ? '+' + (g.issues.length - 1) + ' more' : ''];
-  const label = first.kind === 'offline' ? (g.working ? 'Partial' : g.integration ? 'Media link' : g.device ? 'Offline' : 'Unavailable') : first.value;
+  if (g.power) return ['power-plug-off', say('Power off'), say('{n} unavailable', { n: offline.length })];
+  if (first.kind === 'battery') {
+    return [icon.battery, say('Battery {level}', { level: first.value }), g.issues.length > 1 ? say('+{n} more', { n: g.issues.length - 1 }) : ''];
+  }
+  const label = first.kind === 'offline' ? say(g.working ? 'Partial' : g.integration ? 'Media link' : g.device ? 'Offline' : 'Unavailable') : first.value;
   return [icon[first.kind], label, age(first.since, now)];
 }
 
@@ -77,9 +83,9 @@ export class HealthCard extends BaseCard<Config, Hass> {
         else found.issues.forEach(({ id }) => known.delete(id));
         settings.home = { ...settings.home, ignored_findings: [...known] };
       });
-      this.toast(ignored ? `${found.name} is ignored` : `${found.name} counts again`);
+      this.toast(say(ignored ? '{name} is ignored' : '{name} counts again', { name: found.name }));
     } catch (error) {
-      this.toast(`Not saved: ${error instanceof Error ? error.message : 'Home Assistant refused'}`);
+      this.toast(say('Not saved: {why}', { why: error instanceof Error ? error.message : say('Home Assistant refused') }));
     }
   }
 
@@ -105,22 +111,22 @@ export class HealthCard extends BaseCard<Config, Hass> {
     const trace = automation && this.hass?.states?.[automation.id]?.attributes?.id;
     const path = g.device ? '/config/devices/device/' + encodeURIComponent(g.device)
       : trace ? '/config/automation/trace/' + encodeURIComponent(String(trace)) : '';
-    const [act, word] = g.category === 'ignored' ? ['heed', 'Stop ignoring'] : ['ignore', 'Ignore'];
+    const [act, word] = g.category === 'ignored' ? ['heed', say('Stop ignoring')] : ['ignore', say('Ignore')];
     const buttons = [
-      g.power && `<button data-a="info" data-entity="${esc(g.power)}">Check appliance power ↗</button>`,
-      admin && path && `<button data-a="nav" data-path="${esc(path)}">${g.device ? 'Open device' : 'View traces'} ↗</button>`,
+      g.power && `<button data-a="info" data-entity="${esc(g.power)}">${say('Check appliance power')} ↗</button>`,
+      admin && path && `<button data-a="nav" data-path="${esc(path)}">${say(g.device ? 'Open device' : 'View traces')} ↗</button>`,
       admin && !this.config.path && `<button data-a="${act}" data-key="${esc(g.key)}">${word}</button>`,
     ].filter(Boolean).join('');
     return `<div class="detail"><p>${explain(g)}</p>${buttons && `<div class="do">${buttons}</div>`}
       ${g.issues.map(item => `<button class="item" data-a="info" data-entity="${esc(item.id)}">
         <span>${esc(item.name)}<small>${esc(item.id)}</small></span>
-        <span>${esc(item.value)}${g.power || item.kind === 'battery' ? '' : ' · ' + age(item.since,now)} ↗</span></button>`).join('')}</div>`;
+        <span>${esc(item.value)}${g.power || item.kind === 'battery' ? '' : ' · ' + esc(age(item.since, now))} ↗</span></button>`).join('')}</div>`;
   }
 
   private row(g: Finding, now: number) {
     const [symbol,label,duration] = summary(g,now);
     const open = this.expanded.has(g.key);
-    const area = [g.area, g.issues.length > 1 && !g.power ? g.issues.length + ' entities' : ''].filter(Boolean).join(' · ');
+    const area = [g.area, g.issues.length > 1 && !g.power ? sayCount(g.issues.length, '{n} entity|{n} entities') : ''].filter(Boolean).join(' · ');
     return `<section class="${g.category}"><button class="row" data-a="expand" data-key="${esc(g.key)}" aria-expanded="${open}">
       <ha-icon icon="mdi:${symbol}"></ha-icon><span>${esc(g.name)}${area ? `<small>${esc(area)}</small>` : ''}</span>
       <span class="status">${esc(label)}<small>${esc(duration)}</small></span><ha-icon icon="mdi:chevron-${open ? 'up' : 'down'}"></ha-icon>
@@ -132,27 +138,28 @@ export class HealthCard extends BaseCard<Config, Hass> {
     const now = Date.now();
     const count = (category: string) => rows.filter((g) => g.category === category).length;
     if (path) { // the short one, for a dashboard
-      return `<main><article><header><h2>Home health</h2><small>${count('attention')} need attention</small></header>
+      const all = say('View all ({n})', { n: rows.length - count('ignored') });
+      return `<main><article><header><h2>${say('Home health')}</h2><small>${say('{n} need attention', { n: count('attention') })}</small></header>
         ${this.list(rows.filter((g) => !g.power && g.category !== 'ignored').slice(0, 4), now)}
-        <button class="link" data-a="nav" data-path="${esc(path)}">View all (${rows.length - count('ignored')}) ${haIcon('mdi:arrow-right')}</button>
+        <button class="link" data-a="nav" data-path="${esc(path)}">${all} ${haIcon('mdi:arrow-right')}</button>
         </article></main>`;
     }
     const tabs = Object.entries(labels).filter(([key]) => key !== 'ignored' || count(key)).map(([key, label]) =>
-      `<button data-a="filter" data-filter="${key}" aria-pressed="${filter === key}">${label} <b>${count(key)}</b></button>`);
+      `<button data-a="filter" data-filter="${key}" aria-pressed="${filter === key}">${say(label)} <b>${count(key)}</b></button>`);
     const { history, failures } = this.watch;
-    const runs = failures === null ? 'Automation traces unavailable.'
-      : failures ? 'Only the latest retained completed run per automation is checked.' : 'Checking automation traces…';
+    const runs = say(failures === null ? 'Automation traces unavailable.'
+      : failures ? 'Only the latest retained completed run per automation is checked.' : 'Checking automation traces…');
     return `<main><article>
-      <header><h2>${haIcon('mdi:heart-pulse')}Home health</h2><span>Live status · 7-day history</span></header>
+      <header><h2>${haIcon('mdi:heart-pulse')}${say('Home health')}</h2><span>${say('Live status · 7-day history')}</span></header>
       <nav>${tabs.join('')}</nav>
       ${this.list(rows.filter((g) => filter === g.category), now)}
-      <footer>Grouped by device. Tap a row for checks and entity history. Power-off groups are excluded from alerts.
-        ${history?.err ? 'History unavailable. Times use current states.' : ''}
+      <footer>${say('Grouped by device. Tap a row for checks and entity history. Power-off groups are excluded from alerts.')}
+        ${history?.err ? say('History unavailable. Times use current states.') : ''}
         ${runs}</footer></article></main>`;
   }
 
   private list(rows: Finding[], now: number) {
-    return rows.map((g) => this.row(g, now)).join('') || '<p>No issues in this group.</p>';
+    return rows.map((g) => this.row(g, now)).join('') || `<p>${say('No issues in this group.')}</p>`;
   }
 
   static override styles = panelCss + `

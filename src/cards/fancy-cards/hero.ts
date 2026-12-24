@@ -3,6 +3,7 @@
 // Tapping a chip locks the door, marks the laundry emptied, or opens details.
 
 import { attrOf, openMoreInfo, stateObj, stateOf } from '../../core/ha.ts';
+import { say } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
 import { dateText, greeting, hourNow } from '../../core/time.ts';
 import { markEmptied } from '../../devices/appliance/index.ts';
@@ -81,12 +82,12 @@ class HeroCard extends FancyCard {
         <div class="ov">
           <div class="top">
             <div>
-              <div class="greet">${greeting(hourNow(home))}${name ? ',' : ''}</div><div class="name">${esc(name || 'Welcome home')}</div>
+              <div class="greet">${greeting(hourNow(home))}${name ? ',' : ''}</div><div class="name">${esc(name || say('Welcome home'))}</div>
               <div class="date">${esc(dateText(Date.now(), home))}</div>
             </div>
             <div class="temp">
               <div class="big">${outside == null ? '–' : Math.round(outside)}°</div>
-              <div class="wx">${esc(weatherName(weather))} ${fallback ? 'forecast' : 'outside'}</div>
+              <div class="wx">${esc(say(fallback ? '{weather} forecast' : '{weather} outside', { weather: weatherName(weather) }))}</div>
             </div>
           </div>
           <div class="chips">${this.chips()}</div>

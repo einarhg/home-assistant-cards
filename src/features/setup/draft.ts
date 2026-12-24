@@ -2,6 +2,7 @@
 // It guesses where it has to, and says what somebody should look at. A floor plan needs a picture (docs/floor-plan.md).
 
 import { areaOf, stateObj } from '../../core/ha.ts';
+import { say } from '../../core/say.ts';
 import type { DeviceSettings, RoomSettings, Settings } from '../../home/settings.ts';
 import { inventory, roomEntities } from './inventory.ts';
 import type { SetupHass } from './inventory.ts';
@@ -55,24 +56,26 @@ function roomLights({ of, areaOf, members }: Lookup, area: string, lights: strin
 }
 
 function roomFrom(known: Lookup, area: string, about: Area, ask: Ask): RoomSettings {
-  const { ids, areaOf, deviceOf, classOf, isHidden } = known;
+  const { ids, areaOf, deviceOf, classOf, isHidden } = known, { name } = about;
   const own = ids.filter((id) => areaOf(id) === area && !isHidden(id));
   const pick = (domain: string, ...classes: string[]) =>
     own.filter((id) => id.startsWith(domain + '.') && (!classes.length || classes.includes(classOf(id))));
   const lights = pick('light');
   const { group, light, more } = roomLights(known, area, lights);
-  if (!lights.length) ask(`${about.name} has no light. Is that right, and should it be shown at all?`);
+  if (!lights.length) ask(say('{name} has no light. Is that right, and should it be shown at all?', { name }));
   if (lights.length > 1 && !group) {
-    ask(`${about.name}: which light stands for the room? It has ${lights.length} and no group. A light group in Home Assistant works best.`);
+    ask(say('{name}: which light stands for the room? It has {n} and no group. A light group in Home Assistant works best.', { name, n: lights.length }));
   }
   // A sensor for the room measures both. A thermostat's or a plug's own temperature comes last.
   const measures = (id: string, what: string) => pick('sensor', what).some((other) => other !== id && deviceOf(other) === deviceOf(id));
   const best = (what: string, other: string) => pick('sensor', what).sort((a, b) => Number(measures(b, other)) - Number(measures(a, other)))[0];
   const temperature = about.temperature_entity_id ? undefined : best('temperature', 'humidity');
   const humidity = about.humidity_entity_id ? undefined : best('humidity', 'temperature');
-  if (temperature && pick('sensor', 'temperature').length > 1) ask(`${about.name}: which temperature sensor counts? Taken: ${temperature}`);
+  if (temperature && pick('sensor', 'temperature').length > 1) {
+    ask(say('{name}: which temperature sensor counts? Taken: {taken}', { name, taken: temperature }));
+  }
   const [climate, ...others] = pick('climate');
-  if (others.length) ask(`${about.name}: which thermostat counts? Taken: ${climate}, not ${others.join(', ')}`);
+  if (others.length) ask(say('{name}: which thermostat counts? Taken: {taken}, not {others}', { name, taken: climate!, others: others.join(', ') }));
   const presence = pick('binary_sensor', 'occupancy', 'presence', 'motion');
   return {
     area, ...(light && { light }), ...(more.length && { more_lights: more }), ...(temperature && { temperature }), ...(humidity && { humidity }),
@@ -92,34 +95,50 @@ function devicesFrom(hass: SetupHass, { of }: Lookup, roomOf: ReadonlyMap<string
   const all = inventory(hass);
   const found = all.filter(({ kind }) => kind);
   const unclear = all.filter((device) => device.unclear).map(({ name }) => name);
-  const names = (kind: AnyDevice['kind']) => devices.filter((device) => device.kind === kind).map(({ name, id }) => name ?? id);
-  if (unclear.length) ask(`Is one of these a washer, dryer or dishwasher: ${unclear.join(', ')}? They say what they are doing, but not what they are.`);
+  const namesOf = (kind: AnyDevice['kind']) => devices.filter((device) => device.kind === kind).map(({ name, id }) => name ?? id);
+  if (unclear.length) {
+    const names = unclear.join(', ');
+    ask(say('Is one of these a washer, dryer or dishwasher: {names}? They say what they are doing, but not what they are.', { names }));
+  }
   const library = found.some(({ kind, module }) => kind === 'player' && module);
   for (const device of found) {
     // With a music library, its players are the speakers: the others would show the same ones twice.
     if (device.kind === 'player' && library && !device.module) continue;
     add(device.name, settingsFor(device, device.area && roomOf.get(device.area)));
     if (device.kind === 'appliance') {
-      ask(`${device.name}: is it a ${device.type}? Should the cards remember that the finished load is still inside?`);
+      const { name } = device;
+      ask({
+        washer: say('{name}: is it a washer? Should the cards remember that the finished load is still inside?', { name }),
+        dryer: say('{name}: is it a dryer? Should the cards remember that the finished load is still inside?', { name }),
+        dishwasher: say('{name}: is it a dishwasher? Should the cards remember that the finished load is still inside?', { name }),
+      }[device.type!]);
     } else if (device.kind === 'vacuum') {
-      ask(`${device.name}: which rooms may it clean? Its page needs their numbers from the robot’s app,`
-        + ' or areas matched in its settings in Home Assistant.');
+      const from = say('Its page needs their numbers from the robot’s app, or areas matched in its settings in Home Assistant.');
+      ask(`${say('{name}: which rooms may it clean?', { name: device.name })} ${from}`);
     }
   }
-  const [doors, speakers, leaks, others] = [names('door'), names('player'), names('leak'), names('other')];
-  if (doors.length) ask(`Which of these doors are inside the home: ${doors.join(', ')}? They get "inside": true, so that an open one is no warning.`);
-  if (speakers.length > 1) ask(`Which is the main speaker: ${speakers.join(', ')}? It gets "main": true. Now it is the first.`);
-  if (leaks.length) ask(`Do these all notice a leak: ${leaks.join(', ')}? One that notices rain doesn't belong in the devices.`);
+  const [doors, speakers, leaks, others] = [namesOf('door'), namesOf('player'), namesOf('leak'), namesOf('other')];
+  if (doors.length) {
+    const fill = { names: doors.join(', '), setting: '"inside": true' };
+    ask(say('Which of these doors are inside the home: {names}? They get {setting}, so that an open one is no warning.', fill));
+  }
+  if (speakers.length > 1) {
+    ask(say('Which is the main speaker: {names}? It gets {setting}. Now it is the first.', { names: speakers.join(', '), setting: '"main": true' }));
+  }
+  if (leaks.length) ask(say('Do these all notice a leak: {names}? One that notices rain doesn’t belong in the devices.', { names: leaks.join(', ') }));
   if (others.length) {
-    ask(`Which of these should be on the screens: ${others.join(', ')}? They show what they are doing, and a tap opens Home Assistant’s own details.`
-      + ' Their "entities" can add facts and buttons.');
+    const setting = '"entities"';
+    ask([
+      say('Which of these should be on the screens: {names}?', { names: others.join(', ') }),
+      say('They show what they are doing, and a tap opens Home Assistant’s own details. Their {setting} can add facts and buttons.', { setting }),
+    ].join(' '));
   }
   const people = of('person');
   for (const entity of people) {
     const name = String(stateObj(hass, entity)?.attributes?.friendly_name ?? entity.slice('person.'.length));
     add(name.split(' ')[0]!, { kind: 'person', entity });
   }
-  if (people.length > 1) ask(`Whose presence should show? Taken: everybody in Home Assistant, ${people.length} people.`);
+  if (people.length > 1) ask(say('Whose presence should show? Taken: everybody in Home Assistant, {n} people.', { n: people.length }));
   return devices;
 }
 
@@ -137,21 +156,23 @@ export function draft(hass: SetupHass): { settings: Settings; questions: string[
   }
   const homeless = roomEntities(hass).filter((id) => !known.areaOf(id));
   if (!roomOf.size) {
-    ask('Home Assistant has no areas, so there are no rooms yet. Make them there first, and put the devices in them. Or name the rooms here.');
+    ask(say('Home Assistant has no areas, so there are no rooms yet. Make them there first, and put the devices in them. Or name the rooms here.'));
   }
   if (homeless.length) {
-    const more = homeless.length > 20 ? ` and ${homeless.length - 20} more` : '';
-    ask(`Which rooms are these in: ${homeless.slice(0, 20).join(', ')}${more}? They have no area, so no room has them.`);
+    const [some, more] = [homeless.slice(0, 20).join(', '), homeless.length - 20];
+    const names = more > 0 ? say('{names} and {n} more', { names: some, n: more }) : some;
+    ask(say('Which rooms are these in: {names}? They have no area, so no room has them.', { names }));
   }
   const devices = devicesFrom(hass, known, roomOf, ask);
   const [weather] = known.of('weather');
   const scripts = known.of('script');
-  if (scripts.length) ask(`Which of these should be buttons: ${scripts.slice(0, 12).join(', ')}?`);
-  ask('Is one of the rooms a balcony, terrace or garden? It gets "outdoor": true, and home.outside if its sensors are the outside reading.');
-  ask('Is there a picture of the home for the floor plan, with one length you know?');
+  if (scripts.length) ask(say('Which of these should be buttons: {names}?', { names: scripts.slice(0, 12).join(', ') }));
+  const setting = '"outdoor": true';
+  ask(say('Is one of the rooms a balcony, terrace or garden? It gets {setting}, and home.outside if its sensors are the outside reading.', { setting }));
+  ask(say('Is there a picture of the home for the floor plan, with one length you know?'));
   const settings = {
     version: 2, ...(weather && { home: { weather } }), rooms, ...(devices.length && { devices }),
-    actions: [{ name: 'All off', icon: 'mdi:power', run: 'lights-off', message: 'All lights off' }],
+    actions: [{ name: say('All off [button]'), icon: 'mdi:power', run: 'lights-off', message: say('All lights off') }],
   } as Settings;
   return { settings, questions };
 }

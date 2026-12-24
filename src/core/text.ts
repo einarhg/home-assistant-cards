@@ -1,5 +1,7 @@
 // Small text helpers for building HTML strings.
 
+import { sayWord } from './say.ts';
+
 /** Escapes text for use inside HTML or an attribute value. Use it on everything that comes from HA. */
 export const esc = (s: unknown) =>
   String(s == null ? '' : s).replace(/[&<>"']/g, (c) => htmlEntities[c] ?? c);
@@ -14,5 +16,5 @@ export const cssUrl = (address: string) => `url("${address.replace(/["\\\n]/g, e
 /** First letter upper case. */
 export const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
-/** An HA state value as words: "go_charging" becomes "Go charging". */
-export const humanize = (s: unknown) => cap(String(s).replace(/_/g, ' '));
+/** An HA state value as words: "go_charging" becomes "Go charging", or what that is in the page's language. */
+export const humanize = (s: unknown) => sayWord(cap(String(s).replace(/_/g, ' ')));

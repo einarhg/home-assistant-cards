@@ -44,9 +44,9 @@
 <button class="rb" data-act="plus" aria-label="Raise">
 <ha-icon icon="mdi:plus"></ha-icon></button>
 <div class="modes">
-<button class="mode on live" style="--mc:#ff7a3d" data-act="mode" data-mode="heat" aria-label="heat" aria-pressed="true">
+<button class="mode on live" style="--mc:#ff7a3d" data-act="mode" data-mode="heat" aria-label="Heat" aria-pressed="true">
 <ha-icon icon="mdi:fire"></ha-icon></button>
-<button class="mode" style="--mc:#8a94ad" data-act="mode" data-mode="off" aria-label="off" aria-pressed="false">
+<button class="mode" style="--mc:#8a94ad" data-act="mode" data-mode="off" aria-label="Off" aria-pressed="false">
 <ha-icon icon="mdi:power"></ha-icon></button></div></div></div>
 <div class="card light">
 <div class="lvb on tall" style="--lc:255,182,74;--lp:50%" role="slider" aria-label="Living room brightness" aria-valuenow="50" id="lsl"><b></b>
@@ -89,28 +89,28 @@
 
 ## Buttons
 [0] data-act=nav data-path=music "Music"
-  tap 1: navigate /harness.html/music; html 848881b8
+  tap 1: navigate /harness.html/music; html 00a84538
 [1] drag data-e=climate.demo_living_room_thermostat ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":25}; html 84ac60b2
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":25}; html 95766bf2
 [2] data-act=minus ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":21.5}; html 55a7c3b7
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":21.5}; html fd7daff7
 [3] data-act=plus ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":22.5}; html 11c0a7cd
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":22.5}; html 1f77938d
 [4] data-act=mode data-mode=heat ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"heat"}; html 848881b8
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"heat"}; html 00a84538
 [5] data-act=mode data-mode=off ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"off"}; html 848881b8
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"off"}; html 00a84538
 [6] data-act=light ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_living_room"]}; toast "Living room lights off"; html ccea28ed
+  tap 1: call light.turn_off {"entity_id":["light.demo_living_room"]}; toast "Living room lights off"; html 093a5b6d
 [7] data-act=nav data-path=lights ""
   tap 1: button class "lvb-i"; html 4a04d50a
 [8] data-act=scene data-ent=scene.demo_living_room_chill_2 "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_chill_2"}; html 848881b8
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_chill_2"}; html 00a84538
 [9] data-act=scene data-ent=scene.demo_living_room_energize "Energize"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_energize"}; html 848881b8
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_energize"}; html 00a84538
 [10] data-act=cleanup data-id=robot "Vacuum this roomCharged"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}; button text "Vacuum this roomStarting…"; html 8c3e5c82
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}; button text "Vacuum this roomStarting…"; html 4e614c02
 [11] data-act=action data-id=script.demo_goodnight "Goodnight"
-  tap 1: call script.turn_on {"entity_id":"script.demo_goodnight"}; toast "Goodnight"; html 3cc862a6
+  tap 1: call script.turn_on {"entity_id":"script.demo_goodnight"}; toast "Goodnight"; html 4e64ce26
 [12] slide div.lvb.on.tall "Living room50%"
-  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Living room67%"; html ba206297
+  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Living room67%"; html 6358de17

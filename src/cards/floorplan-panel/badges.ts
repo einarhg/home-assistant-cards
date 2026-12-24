@@ -2,6 +2,7 @@
 // home's settings place them; and the doors and curtains that move.
 
 import { stateObj, stateOf } from '../../core/ha.ts';
+import { say } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
 import { isUnderWay, isWaiting, readAppliance, wordsOf } from '../../devices/appliance/index.ts';
 import { coverLook, coverPosition } from '../../devices/cover.ts';
@@ -104,7 +105,7 @@ const DRAW: { [K in Device['kind']]?: (root: ShadowRoot, hass: MapHass | undefin
     // At rest it is only a badge. What exactly it does, and its battery, are in the side panel and in Chores.
     const { cleaning, returning, error } = readVacuum(hass, vacuum);
     const label = toned(root, vacuum, cleaning || returning ? 'act' : error ? 'bad' : '')?.querySelector('.lbl');
-    if (label) write(label, error ? 'Needs help' : cleaning ? 'Cleaning' : returning ? 'Going home' : '');
+    if (label) write(label, error ? say('Needs help') : cleaning ? say('Cleaning') : returning ? say('Going home') : '');
   },
   other(root, hass, device) {
     const { offline, tone, icon, says } = readOther(hass, device);

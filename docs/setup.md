@@ -75,25 +75,26 @@ Ask everything together, each with a suggestion, so the person can answer "fine"
 | 1 | What are the rooms called? Is one missing, or not worth showing? In which order? | The areas | `rooms` |
 | 2 | Which length on the picture do you know in metres, and which way is north? | The scale on the map | `plan` |
 | 3 | Where will you use it: phone, computer, a tablet on a wall? In which room? | Phone and computer | The dashboards |
-| 4 | Do you want every tab and section there are devices for? | Yes | `home.tabs`, `home.sections` |
-| 5 | Which buttons should be one tap away, such as Goodnight or a garage door? | Their scripts | `actions` |
-| 6 | Which of those need a second tap? | Everything that opens something | `confirm` |
+| 4 | Which language should the screens have? From version 1.3.0 the cards have [these](../languages/README.md) | Each person's own, from their Home Assistant profile. The names of rooms, devices and buttons in the one they speak at home | `home.language` |
+| 5 | Do you want every tab and section there are devices for? | Yes | `home.tabs`, `home.sections` |
+| 6 | Which buttons should be one tap away, such as Goodnight or a garage door? | Their scripts | `actions` |
+| 7 | Which of those need a second tap? | Everything that opens something | `confirm` |
 | | **Rooms** | | |
-| 7 | Which light or group is "the light" of each room? | The area's group | `light` |
-| 8 | Which lamps are a light strip or a string of lights, or hang in several places with one switch? Where do they run or hang? Which colour has a lamp on a plug? | – | `strip`, `string`, `spots`, `colours` of the [lamp](floor-plan.md#the-steps) |
-| 9 | Which sensor counts where a room has several? | The area's own | `temperature`, `humidity` |
-| 10 | Is there a balcony, terrace or garden, with a sensor? | – | `outdoor`, `home.outside` |
-| 11 | Which scenes do you use most? | – | `favourite_scenes` |
+| 8 | Which light or group is "the light" of each room? | The area's group | `light` |
+| 9 | Which lamps are a light strip or a string of lights, or hang in several places with one switch? Where do they run or hang? Which colour has a lamp on a plug? | – | `strip`, `string`, `spots`, `colours` of the [lamp](floor-plan.md#the-steps) |
+| 10 | Which sensor counts where a room has several? | The area's own | `temperature`, `humidity` |
+| 11 | Is there a balcony, terrace or garden, with a sensor? | – | `outdoor`, `home.outside` |
+| 12 | Which scenes do you use most? | – | `favourite_scenes` |
 | | **Devices** | | |
-| 12 | Which rooms may the robot clean? | All on its floor | `rooms` of the robot |
-| 13 | Should the screens remember that a finished wash is still inside? What shows it was emptied: a door sensor, or a tap? | Yes, a tap | `waiting`, [a blueprint](../home-assistant/README.md) |
-| 14 | Which speaker belongs to which room, and which is the main one? | The area's player | `main` |
-| 15 | Which doors are inside the home, such as a closet's? | The front door outside, the rest inside | `inside` |
-| 16 | Should lights change for films? Which ones, how bright, and in the break? | No | `films`, [two blueprints](../home-assistant/README.md) |
-| 17 | Which other devices do you want to see, such as a mower, a charger, a car or cameras? Where are they? | The ones in a room | [the kind `other`](devices.md#any-other-device) |
+| 13 | Which rooms may the robot clean? | All on its floor | `rooms` of the robot |
+| 14 | Should the screens remember that a finished wash is still inside? What shows it was emptied: a door sensor, or a tap? | Yes, a tap | `waiting`, [a blueprint](../home-assistant/README.md) |
+| 15 | Which speaker belongs to which room, and which is the main one? | The area's player | `main` |
+| 16 | Which doors are inside the home, such as a closet's? | The front door outside, the rest inside | `inside` |
+| 17 | Should lights change for films? Which ones, how bright, and in the break? | No | `films`, [two blueprints](../home-assistant/README.md) |
+| 18 | Which other devices do you want to see, such as a mower, a charger, a car or cameras? Where are they? | The ones in a room | [the kind `other`](devices.md#any-other-device) |
 | | **Permission** | | |
-| 18 | May I make helpers, scripts, automations and dashboards? | After you have seen the list | – |
-| 19 | These devices have no module: write one now, later, or keep the basics? [Private, or a pull request](devices.md#private-or-a-pull-request) so other homes get it? | Basics now | `modules` |
+| 19 | May I make helpers, scripts, automations and dashboards? | After you have seen the list | – |
+| 20 | These devices have no module: write one now, later, or keep the basics? [Private, or a pull request](devices.md#private-or-a-pull-request) so other homes get it? | Basics now | `modules` |
 
 Unlocking a door isn't a question: no card does it with a tap. The cards open Home Assistant's own dialog.
 

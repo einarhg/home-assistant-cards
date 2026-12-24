@@ -1,5 +1,6 @@
 // Setting lights with a level bar.
 
+import { say } from '../../core/say.ts';
 import type { CardHost } from '../../ui/host.ts';
 import { dragLevel } from '../../ui/level-bar.ts';
 import type { LevelBar, LevelPointer } from '../../ui/level-bar.ts';
@@ -39,7 +40,7 @@ export function dragBrightness(
     onMove: (v) => {
       const pct = v < 2 ? 0 : v;
       bar.classList.toggle('on', pct > 0);
-      if (value) value.textContent = pct ? pct + '%' : 'Off';
+      if (value) value.textContent = pct ? pct + '%' : say('Off');
       if (preview) preview(pct);
     },
     onEnd: (v) => {

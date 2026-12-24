@@ -21,6 +21,8 @@ module for it.
 | Devices are a list, each with a kind, a room and an ID | A home can have none, one or several of anything |
 | Dashboards have almost no options of their own | The same fact in two places goes wrong. What differs between two screens is still an option |
 | Walls, doors, windows and furniture are data | An LLM places a door between two points far more reliably than it draws one |
+| The texts are in English in the code, where they belong, and every other language is one file with the English beside each translation | Whoever speaks the language can correct a line without knowing the code. TypeScript refuses a text that isn't in the file. What a library for translations adds isn't needed for less than a thousand texts |
+| A screen has the language of whoever is signed in, and a home's own words win over the cards' | One home can have people with different languages. A wrong translation is corrected where it is seen, without a release |
 | Three example homes in the tests: a flat with everything, a townhouse with only private modules, a room without devices | What only works in one home shows at once |
 
 ## What is left
@@ -33,7 +35,7 @@ module for it.
 
 ## Left out on purpose
 
-- Translations. The texts are in English, in the feature or module they belong to.
+- Languages that are written from right to left. The layout would need work, and nobody has asked for one.
 - Several homes in one dashboard, and a visual editor for the floor plan.
 - An integration in Python that does the work of the helpers and blueprints. It would be a second language and a second
   thing to install. Think again if the Home Assistant side outgrows blueprints.

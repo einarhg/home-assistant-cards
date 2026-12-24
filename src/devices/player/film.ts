@@ -2,6 +2,8 @@
 
 import { attrOf, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
+import type { Word } from '../../core/languages.ts';
+import { sayWord } from '../../core/say.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
 import { moduleFinder } from '../registry.ts';
@@ -9,20 +11,23 @@ import { moduleFinder } from '../registry.ts';
 export interface FilmModule {
   kind: 'film';
   id: string;
-  /** As the cards call it, such as in "Follow Plex". */
+  /** As the cards call it in English, such as in "Follow Plex". */
   name: string;
   icon: string;
   /** Whether what the player reports is what the TV shows. `source` is the TV's input or app. */
   shows(source: unknown): boolean;
 }
 
-const general: FilmModule = { kind: 'film', id: 'general', name: 'the film', icon: 'mdi:movie-open-outline', shows: () => true };
+const general: FilmModule = { kind: 'film', id: 'general', name: 'the film' satisfies Word, icon: 'mdi:movie-open-outline', shows: () => true };
 /** A disconnected Plex client can keep its last playing state indefinitely, so the TV has to show Plex too. */
 const plex: FilmModule = { kind: 'film', id: 'plex', name: 'Plex', icon: 'mdi:plex', shows: (source) => source === 'Plex' };
 
 const find = moduleFinder('film', [plex], general);
 export interface FilmSetup { player?: string | undefined; module?: string | undefined; tv?: string | undefined }
-export const filmModule = (setup: FilmSetup) => find(setup.module);
+export function filmModule(setup: FilmSetup): FilmModule {
+  const module = find(setup.module);
+  return { ...module, name: sayWord(module.name) };
+}
 /** The home's player for films and the TV it is on. */
 export function filmSetup(home: Home): FilmSetup {
   const { films } = home;

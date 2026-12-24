@@ -1,6 +1,7 @@
 // What an appliance's section does: its buttons, and choices that the machine only offers after a while.
 
 import { Pending } from '../../core/pending.ts';
+import { say } from '../../core/say.ts';
 import { markEmptied, moduleOf } from '../../devices/appliance/index.ts';
 import type { Appliance, ApplianceCommand } from '../../devices/appliance/index.ts';
 import { ConfirmTap } from '../../ui/confirm-tap.ts';
@@ -61,7 +62,7 @@ export class Laundry {
     if (d.w !== this.appliance.id) return;
     switch (d.a) {
       case 'emptied':
-        void this.host.report(this.host.call(...markEmptied(this.appliance)), 'Marked as emptied');
+        void this.host.report(this.host.call(...markEmptied(this.appliance)), say('Marked as emptied'));
         break;
       case 'wpower': void this.send({ do: 'power' }); break;
       case 'wstart': void this.send({ do: 'start' }); break;
@@ -97,7 +98,7 @@ export class Laundry {
       // The machine's lists are out of date: refresh them, and choose once it offers the value (retry), within 25 s.
       this.options.set(id, el.value, 25e3);
       this.wanted = { id, value: el.value, until: Date.now() + 25e3 };
-      this.host.toast('Refreshing the machine’s settings…');
+      this.host.toast(say('Refreshing the machine’s settings…'));
       void this.send({ do: 'refresh' });
       this.host.redraw();
     }
@@ -124,7 +125,7 @@ export class Laundry {
     if (Date.now() > wanted.until) {
       this.wanted = null;
       this.options.drop(wanted.id);
-      this.host.toast('The machine did not accept that setting');
+      this.host.toast(say('The machine did not accept that setting'));
     } else if (moduleOf(this.appliance).accepts(hass, this.appliance, wanted.id, wanted.value)) {
       this.wanted = null;
       this.choose(wanted.id, wanted.value);

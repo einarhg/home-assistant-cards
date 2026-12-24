@@ -2,6 +2,7 @@
 // area and time; a button to start, or to stop and go home, and one to open the map page.
 
 import { navigate, openMoreInfo } from '../../core/ha.ts';
+import { say } from '../../core/say.ts';
 import { devicesOf } from '../../home/home.ts';
 import { esc } from '../../core/text.ts';
 import { robotBody } from '../../devices/vacuum/drawing.ts';
@@ -39,7 +40,7 @@ class VacuumCard extends FancyCard {
 
   override render(): string | void {
     const { vacuum, hass } = this;
-    if (!vacuum) return '<div>This home has no robot vacuum in its settings</div>';
+    if (!vacuum) return `<div>${say('This home has no robot vacuum in its settings')}</div>`;
     const v = readVacuum(hass, vacuum);
     const name = this.config.name ?? vacuum.name;
     const battery = v.battery == null ? null : Math.round(v.battery);
@@ -47,7 +48,7 @@ class VacuumCard extends FancyCard {
     const color = vacuumColour(v);
     const tens = battery == null || battery >= 95 ? '' : `-${Math.max(10, 10 * Math.round(battery / 10))}`;
     const level = battery == null ? '' : `<span>${haIcon(`mdi:battery${tens}`)}${battery}%</span>`;
-    const [icon, text] = v.cleaning ? ['mdi:home-import-outline', 'Stop &amp; go home'] : ['mdi:play', 'Start cleanup'];
+    const [icon, text] = v.cleaning ? ['mdi:home-import-outline', say('Stop & go home')] : ['mdi:play', say('Start cleanup')];
     this.shadowRoot.innerHTML = `<style>
           :host{display:block}*{box-sizing:border-box}ha-icon{--mdc-icon-size:20px}
           @keyframes spin{to{transform:rotate(360deg)}}
@@ -85,7 +86,7 @@ class VacuumCard extends FancyCard {
           <div class="txt" data-act="info"><div class="nm">${esc(name)}</div><div class="stt">${esc(this.control.busy(vacuum) || v.text)}</div>
             <div class="mt">${level}${progress ? `<span>${esc(progress)}</span>` : ''}</div></div>
           <div class="btns"><button class="go" data-act="go">${haIcon(icon)}<span>${text}</span></button>
-            ${this.home.pages.vacuum ? '<button class="mp" data-act="map" aria-label="Map"><ha-icon icon="mdi:map-outline"></ha-icon></button>' : ''}</div>
+            ${this.home.pages.vacuum ? `<button class="mp" data-act="map" aria-label="${say('Map')}">${haIcon('mdi:map-outline')}</button>` : ''}</div>
         </div></ha-card>`;
   }
 }

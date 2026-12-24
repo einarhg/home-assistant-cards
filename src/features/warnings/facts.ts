@@ -1,5 +1,6 @@
 // Short facts about the home for the header of a card: its lights, dangers, locks, open doors, appliances and who is there.
 
+import { say, sayCount } from '../../core/say.ts';
 import { cap } from '../../core/text.ts';
 import { canLock, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
@@ -29,11 +30,11 @@ export interface Fact {
 function lockFact(hass: Hass, lock: Device<'lock'>, named: boolean): Fact {
   const { entity } = lock;
   const { state, icon, tone, word, about } = readLock(hass, lock);
-  const who = named ? lock.name : about === 'lock' ? 'Lock' : 'Door';
-  const text = about === 'moving' && !named ? cap(word) : `${who} ${word}`;
+  const who = named ? lock.name : say(about === 'lock' ? 'Lock' : 'Door');
+  const text = about === 'moving' && !named ? cap(word) : say('{who} {word}', { who, word });
   return {
     icon, text, tone: tone === 'warn' || tone === 'bad' ? 'warn' : '',
-    ...(canLock(state) ? { hint: 'tap to lock', tap: { do: 'lock', entity } } : { tap: { do: 'info', entity } }),
+    ...(canLock(state) ? { hint: say('tap to lock'), tap: { do: 'lock', entity } } : { tap: { do: 'info', entity } }),
   };
 }
 
@@ -42,7 +43,7 @@ export const applianceFacts = (hass: Hass, home: Home, quiet = false) => devices
   const note = noteOf(appliance, readAppliance(hass, appliance), isWaiting(hass, appliance));
   if (!note || (note.quiet && !quiet)) return [];
   const { icon, text, tone } = note;
-  return [note.act === 'emptied' ? { icon, text, tone, hint: 'tap when emptied', tap: { do: 'emptied', appliance } }
+  return [note.act === 'emptied' ? { icon, text, tone, hint: say('tap when emptied'), tap: { do: 'emptied', appliance } }
     : { icon, text, tone, tap: { do: 'info', entity: appliance.entity } }];
 });
 
@@ -50,12 +51,12 @@ export function homeFacts(hass: Hass, home: Home): Fact[] {
   const people = devicesOf(home, 'person');
   const lights = lampsOn(hass, lampsOf(home));
   return [
-    { icon: lights ? 'mdi:lightbulb-on' : 'mdi:lightbulb-outline', text: `${lights} ${lights === 1 ? 'light' : 'lights'} on`, tone: '' },
+    { icon: lights ? 'mdi:lightbulb-on' : 'mdi:lightbulb-outline', text: sayCount(lights, '{n} light on|{n} lights on'), tone: '' },
     ...detectorsOf(hass, home).filter(({ says }) => says === 'danger')
       .map(({ icon, text, detector: { entity } }): Fact => ({ icon, text, tone: 'warn', tap: { do: 'info', entity } })),
     ...devicesOf(home, 'lock').map((lock, _, all) => lockFact(hass, lock, all.length > 1)),
     ...devicesOf(home, 'door').filter(({ entity, inside }) => !inside && stateOf(hass, entity) === 'on')
-      .map(({ entity, name }): Fact => ({ icon: 'mdi:door-open', text: `${name} open`, tone: 'warn', tap: { do: 'info', entity } })),
+      .map(({ entity, name }): Fact => ({ icon: 'mdi:door-open', text: say('{name} open', { name }), tone: 'warn', tap: { do: 'info', entity } })),
     ...applianceFacts(hass, home),
     // Of the rest only what needs somebody.
     ...devicesOf(home, 'other').flatMap((device): Fact[] => {

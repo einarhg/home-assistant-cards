@@ -1,6 +1,6 @@
 // Reading Home Assistant state. None of these throw: a missing entity reads as 'unavailable'.
 
-import { humanize } from './text.ts';
+import type { Word } from './languages.ts';
 
 export interface HassState {
   entity_id?: string;
@@ -109,8 +109,15 @@ export const fields = (value: unknown): Record<string, unknown> =>
 
 export const isMissing = (v: unknown) => v == null || v === '' || v === 'unavailable' || v === 'unknown';
 
-/** A state as words ("go_charging" becomes "Go charging"), or "–" when there is no reading. */
-export const stateText = (v: unknown) => (isMissing(v) ? '–' : humanize(v));
+/** What entities of Home Assistant's own kinds say, and names that people give a device's other entities. `humanize` shows them:
+ *  here, so that the cards have them in every language. */
+export const STATE_WORDS = [
+  'On', 'Off', 'Open', 'Closed', 'Opening', 'Closing', 'Locking', 'Unlocking', 'Cleaning', 'Docked', 'Idle', 'Paused', 'Returning', 'Error', 'Unavailable',
+  'Unknown', 'Mowing', 'Recording', 'Streaming', 'Charging', 'Running', 'Active', 'Problem', 'Heat', 'Cool', 'Auto', 'Fan', 'Quiet', 'Standard', 'Turbo', 'Max',
+  'Sleep', 'Eco', 'Normal',
+  'Disarmed', 'Armed home', 'Armed away', 'Armed night', 'Armed vacation', 'Arming', 'Disarming', 'Pending', 'Triggered',
+  'Battery', 'Power', 'Energy', 'Temperature', 'Humidity', 'Status', 'Mode', 'Progress',
+] as const satisfies readonly Word[];
 
 /** Home Assistant's app can run at another address than its server, and then says where its pictures are. */
 export interface HassPictures { hassUrl?(path: string): string }

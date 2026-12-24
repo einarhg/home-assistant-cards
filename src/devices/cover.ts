@@ -2,6 +2,7 @@
 
 import { attrOf, stateOf } from '../core/ha.ts';
 import type { HassStates } from '../core/ha.ts';
+import { say } from '../core/say.ts';
 
 type Hass = HassStates | undefined;
 
@@ -19,7 +20,7 @@ const LOOKS = {
   shade: { several: 'Shades', icon: 'mdi:roller-shade', closed: 'mdi:roller-shade-closed', arrows: UPRIGHT },
   shutter: { several: 'Shutters', icon: 'mdi:window-shutter-open', closed: 'mdi:window-shutter', arrows: UPRIGHT },
   awning: { several: 'Awnings', icon: 'mdi:awning-outline', closed: 'mdi:awning-outline', arrows: { open: 'mdi:arrow-down', close: 'mdi:arrow-up' } },
-};
+} as const;
 const lookOf = (hass: Hass, id: string) => LOOKS[String(attrOf(hass, id, 'device_class')) as keyof typeof LOOKS] ?? LOOKS.curtain;
 
 export function coverLook(hass: Hass, id: string) {
@@ -29,5 +30,5 @@ export function coverLook(hass: Hass, id: string) {
 /** What some covers are together: "Blinds", or "Covers" when they are of several kinds. */
 export function coversName(hass: Hass, ids: readonly string[]) {
   const names = new Set(ids.map((id) => lookOf(hass, id).several));
-  return names.size === 1 ? [...names][0]! : 'Covers';
+  return say(names.size === 1 ? [...names][0]! : 'Covers');
 }

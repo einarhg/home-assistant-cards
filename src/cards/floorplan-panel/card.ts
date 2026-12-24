@@ -2,6 +2,7 @@
 // popups. Its parts share one PlanModel per update. index.ts lists them.
 
 import { attrOf } from '../../core/ha.ts';
+import { say } from '../../core/say.ts';
 import { readVacuum, VacuumControl } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { ForecastFeed } from '../../devices/weather.ts';
@@ -195,7 +196,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
 
   override shouldUpdate(hass: MapHass | undefined) {
     if (!this.floor) {
-      this.shadowRoot.innerHTML = '<p>This home has no floor plan in its settings</p>';
+      this.shadowRoot.innerHTML = `<p>${say('This home has no floor plan in its settings')}</p>`;
       return false;
     }
     this.currentModel = new PlanModel(hass, this.home, this.floor, this.portrait, this.room);
@@ -249,6 +250,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
       wireActions(this);
     }
     this.classList.add('v2'); // the CSS lays the page out under .v2
+    this.style.setProperty('--last-seen', `"${say('Last seen')}"`); // beside a robot whose place is old
     this.fitPlan(true);
   }
 

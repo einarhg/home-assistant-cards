@@ -3,6 +3,7 @@
 import { areaName, isMissing, pictureUrl, stateObj, stateOf } from '../../core/ha.ts';
 import type { HassPictures, HassRegistry, HassStates } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
+import { say } from '../../core/say.ts';
 
 export interface PlayerHass extends HassStates, HassRegistry, HassPictures {}
 
@@ -35,11 +36,11 @@ export function readPlayer(hass: PlayerHass | undefined, id?: string) {
     shuffle: !!a.shuffle,
     repeat: Number(a.supported_features) & 262144 ? String(a.repeat || 'off') : '', // MediaPlayerEntityFeature.REPEAT_SET: off, all, one
     art: loaded ? coverOf(hass, id) : '',
-    status: playing ? 'Now playing' : paused ? 'Paused' : loaded ? 'Last played' : state === 'off' ? 'Off' : 'Music',
-    title: loaded ? String(a.media_title || 'Playing') : 'Nothing playing',
-    subtitle: loaded ? [a.media_artist, a.media_album_name].filter(Boolean).join(' · ') : 'Pick a playlist, station or album',
+    status: say(playing ? 'Now playing' : paused ? 'Paused' : loaded ? 'Last played' : state === 'off' ? 'Off' : 'Music'),
+    title: loaded ? String(a.media_title || say('Playing')) : say('Nothing playing'),
+    subtitle: loaded ? [a.media_artist, a.media_album_name].filter(Boolean).join(' · ') : say('Pick a playlist, station or album'),
     volume: Number.isFinite(vol) ? Math.round(100 * vol) : null, // 0–100
-    name: (id && areaName(hass, id)) || String(a.friendly_name || 'Speaker'), // its room, else its own name
+    name: (id && areaName(hass, id)) || String(a.friendly_name || say('Speaker')), // its room, else its own name
   };
 }
 

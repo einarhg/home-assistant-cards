@@ -5,7 +5,8 @@ import { attrOf, canLock, freshNumber, stateObj, stateOf } from '../../core/ha.t
 import type { HassStates } from '../../core/ha.ts';
 import type { HistoryResult } from '../../core/history.ts';
 import { oneDecimal } from '../../core/num.ts';
-import { cap, esc } from '../../core/text.ts';
+import { say, sayCount } from '../../core/say.ts';
+import { cap, esc, humanize } from '../../core/text.ts';
 import { dateText, greeting, timeText } from '../../core/time.ts';
 import type { clock as readClock } from '../../core/time.ts';
 import { readThermostat } from '../../devices/climate/thermostat.ts';
@@ -53,8 +54,9 @@ function chip({ icon, text, tone, hint, tap }: Fact) {
 
 /** Greeting, clock and date; weather now; chips for what goes on in the home, and guest mode. */
 export function headSection(hass: States, home: Home, clock: ReturnType<typeof readClock>) {
-  const [look, icon, state] = stateOf(hass, home.guestMode) === 'on' ? ['live', 'mdi:account-group', 'on'] : ['', 'mdi:account-group-outline', 'off'];
-  const guestMode = home.guestMode ? `<div class="chip ${look}" data-a="guest">${haIcon(icon)}Guest mode ${state}</div>` : '';
+  const [look, icon, mode] = stateOf(hass, home.guestMode) === 'on' ? ['live', 'mdi:account-group', say('Guest mode on')]
+    : ['', 'mdi:account-group-outline', say('Guest mode off')];
+  const guestMode = home.guestMode ? `<div class="chip ${look}" data-a="guest">${haIcon(icon)}${mode}</div>` : '';
   const time = `<div><div class="h1">${esc(clock.time)}</div><div class="h2">${esc(clock.date)}</div></div>`;
   const chips = `<div class="chips">${homeFacts(hass, home).map(chip).join('')}${guestMode}</div>`;
   if (!home.weather && !home.outside?.temperature) return time + chips;
@@ -62,14 +64,14 @@ export function headSection(hass: States, home: Home, clock: ReturnType<typeof r
   const name = greetedName(hass, home);
   const weather = stateOf(hass, home.weather);
   const { temp, humidity, fallback, humidityFallback } = outsideReading(hass, home);
-  const degrees = temp != null && Number.isFinite(temp) ? Math.round(temp) : '–';
-  const damp = humidity == null ? '' : ` · ${Math.round(Number(humidity))}% humidity${humidityFallback ? ' (forecast)' : ''}`;
+  const degrees = `${temp != null && Number.isFinite(temp) ? Math.round(temp) : '–'}°`;
+  const damp = humidity == null ? '' : ` · ${say('{n}% humidity', { n: Math.round(Number(humidity)) })}${humidityFallback ? ` (${say('forecast')})` : ''}`;
   return [
     time, '<div class="hsep"></div>',
     `<div class="sum"${home.weather ? ` ${info(home.weather)}` : ''}>`,
     `<div class="s1">${greeting(clock.hour)}${name ? ', ' + esc(name) : ''}</div>`,
     `<div class="s2">${haIcon(weatherIcon(weather))}`,
-    `${degrees}°${fallback && temp != null ? ' forecast' : ''} · ${esc(weatherName(weather))}${damp}</div></div>`,
+    `${fallback && temp != null ? say('{temp} forecast', { temp: degrees }) : degrees} · ${esc(weatherName(weather))}${damp}</div></div>`,
     chips,
   ].join('');
 }
@@ -82,20 +84,20 @@ function dial(hass: States, home: Home, { name, climate }: Room, target: Target 
   return [
     `<div class="dc ${t.off ? 'off' : ''}"><div class="dn" ${info(climate)}>${esc(name)}</div>`,
     `<div class="dial">${dialSvg(t, climate)}</div>`,
-    `<div class="dctl">${step(-1, '−', 'Lower')}${step(1, '+', 'Raise')}</div></div>`,
+    `<div class="dctl">${step(-1, '−', say('Lower'))}${step(1, '+', say('Raise'))}</div></div>`,
   ].join('');
 }
 
 /** Thermostat dials. `targets`: entity → target just set. */
 export function climateSection(hass: States, home: Home, targets: ThermostatTargets) {
   const dials = home.rooms.filter((room) => room.climate).map((room) => dial(hass, home, room, targets.get(room.climate!)));
-  return `${title('thermostat', 'Climate', '<span>drag a ring to set</span>')}<div class="dials">${dials.join('')}</div>`;
+  return `${title('thermostat', say('Climate'), `<span>${say('drag a ring to set')}</span>`)}<div class="dials">${dials.join('')}</div>`;
 }
 
 /** Room tiles: tap to toggle the light. */
 export function roomsSection(hass: States, home: Home) {
   const tiles = home.lit.map((room) => roomTile(hass, room, `data-a="light" data-e="${esc(room.light)}"`));
-  return `${title('floor-plan', 'Rooms', '<span>tap to toggle lights</span>')}<div class="rooms">${tiles.join('')}</div>`;
+  return `${title('floor-plan', say('Rooms'), `<span>${say('tap to toggle lights')}</span>`)}<div class="rooms">${tiles.join('')}</div>`;
 }
 
 /** Quick action buttons; a running script lights up. `armed`: the first tap on a button that needs two. */
@@ -104,10 +106,10 @@ export function actionsSection(hass: States, home: Home, armed: string | null) {
     const look = `${stateOf(hass, run) === 'on' ? 'run' : ''}${armed === run ? ' arm' : ''}`;
     return [
       `<button class="abtn ${look}" style="--ac:${esc(colour)}" data-a="action" data-e="${esc(run)}">`,
-      `${haIcon(icon)}${armed === run ? 'Tap again' : esc(name)}</button>`,
+      `${haIcon(icon)}${armed === run ? say('Tap again') : esc(name)}</button>`,
     ].join('');
   });
-  return `${title('gesture-tap-button', 'Quick actions')}<div class="grid2">${buttons.join('')}</div>`;
+  return `${title('gesture-tap-button', say('Quick actions'))}<div class="grid2">${buttons.join('')}</div>`;
 }
 
 /** Robot vacuums: state, battery, this clean's area and time; start, or stop and go home. `busy`: short text after a press. */
@@ -117,9 +119,10 @@ export function vacuumSection(hass: States, home: Home, busy: (vacuum: Vacuum) =
     const v = readVacuum(hass, vacuum);
     const colour = vacuumColour(v);
     const line = [
-      vacuums.length > 1 && vacuum.name, v.battery != null && `${Math.round(v.battery)}% battery`, ...(v.cleaning ? cleanedWords(v, home.units) : []),
+      vacuums.length > 1 && vacuum.name, v.battery != null && say('{n}% battery', { n: Math.round(v.battery) }),
+      ...(v.cleaning ? cleanedWords(v, home.units) : []),
     ].filter(Boolean).join(' · ');
-    const [look, icon, text] = v.cleaning ? ['', 'mdi:home-import-outline', 'Stop &amp; go home'] : ['go', 'mdi:play', 'Start cleanup'];
+    const [look, icon, text] = v.cleaning ? ['', 'mdi:home-import-outline', say('Stop & go home')] : ['go', 'mdi:play', say('Start cleanup')];
     return [
       `<div class="vac"><svg class="bot ${v.cleaning ? 'on' : ''}" viewBox="0 0 64 64" ${info(vacuum.entity)}>`,
       `<circle cx="32" cy="34" r="30" fill="${colour}" opacity="${v.cleaning ? '.3' : '.14'}"/>${robotBody(colour)}</svg>`,
@@ -128,8 +131,8 @@ export function vacuumSection(hass: States, home: Home, busy: (vacuum: Vacuum) =
       `<button class="pb ${look}" data-a="vgo" data-v="${esc(vacuum.id)}">${haIcon(icon)}${text}</button></div>`,
     ].join('');
   });
-  const open = home.pages.vacuum ? `<button class="pill sm" data-a="nav" data-p="${esc(home.pages.vacuum)}">Open</button>` : '';
-  return title('robot-vacuum', vacuums.length > 1 ? 'Robot vacuums' : 'Robot vacuum', open) + rows.join('');
+  const open = home.pages.vacuum ? `<button class="pill sm" data-a="nav" data-p="${esc(home.pages.vacuum)}">${say('Open [button]')}</button>` : '';
+  return title('robot-vacuum', say(vacuums.length > 1 ? 'Robot vacuums' : 'Robot vacuum'), open) + rows.join('');
 }
 
 /** The speaker that plays, or the home's main one: the shared player (a card of its own). */
@@ -138,7 +141,7 @@ export const musicSection = (hass: PlayerHass | undefined, home: Home) => player
 /** A lock as a button. It locks an unlocked door, else it opens the lock's details. */
 function lockButton(hass: States, lock: Device<'lock'>, named: boolean) {
   const { state, icon, tone, word } = readLock(hass, lock);
-  const [act, hint] = canLock(state) ? ['lock', 'Tap to lock'] : ['info', state === 'locked' ? 'Unlock…' : 'Smart lock'];
+  const [act, hint] = canLock(state) ? ['lock', say('Tap to lock')] : ['info', say(state === 'locked' ? 'Unlock…' : 'Smart lock')];
   return [
     `<button class="lockb ${tone}" data-a="${act}" data-e="${esc(lock.entity)}">${haIcon(icon)}`,
     `<div><b>${esc(cap(word))}</b><span>${named ? `${esc(lock.name)} · ` : ''}${hint}</span></div></button>`,
@@ -150,23 +153,24 @@ const sensorTile = (entity: string, name: string, [look, icon, word]: readonly [
 
 function doorTile(hass: States, { entity, name, inside }: Device<'door'>) {
   const state = stateOf(hass, entity);
-  return sensorTile(entity, name, state === 'on' ? [inside ? '' : 'bad', 'mdi:door-open', 'Open'] : state === 'off' ? ['', 'mdi:door-closed', 'Closed']
-    : ['warn', 'mdi:help-circle', 'Offline']);
+  return sensorTile(entity, name, state === 'on' ? [inside ? '' : 'bad', 'mdi:door-open', say('Open')]
+    : state === 'off' ? ['', 'mdi:door-closed', say('Closed')] : ['warn', 'mdi:help-circle', say('Offline')]);
 }
 
 /** A curtain or blind: how far it is open, and its three buttons. */
 function coverRow(hass: States, { entity, name }: Device<'cover'>) {
   const position = attrOf(hass, entity, 'current_position');
   const state = stateOf(hass, entity);
-  const open = position == null ? cap(state) : Number(position) >= 99 ? 'Open' : Number(position) <= 1 ? 'Closed' : `${String(position)}% open`;
+  const open = position == null ? humanize(state) : Number(position) >= 99 ? say('Open') : Number(position) <= 1 ? say('Closed')
+    : say('{n}% open', { n: String(position) });
   const { icon, arrows } = coverLook(hass, entity);
   const button = (service: string, label: string, icon: string) =>
     `<button class="rb" data-a="cover" data-s="${service}" data-e="${esc(entity)}" aria-label="${label}">${haIcon(icon)}</button>`;
   return [
     `<div class="cur">${haIcon(icon)}`,
     `<div class="cn" ${info(entity)}>${esc(name)}<small>${esc(open)}</small></div>`,
-    button('open_cover', 'Open', arrows.open), button('stop_cover', 'Stop', 'mdi:pause'),
-    button('close_cover', 'Close', arrows.close),
+    button('open_cover', say('Open [button]'), arrows.open), button('stop_cover', say('Stop'), 'mdi:pause'),
+    button('close_cover', say('Close'), arrows.close),
     '</div>',
   ].join('');
 }
@@ -176,12 +180,12 @@ export function securitySection(hass: States, home: Home) {
   const locks = devicesOf(home, 'lock').map((lock, _, all) => lockButton(hass, lock, all.length > 1));
   const doors = devicesOf(home, 'door').map((door) => doorTile(hass, door));
   const detectors = detectorsOf(hass, home).map(({ detector: { entity }, says, name, icon }) => {
-    const [look, word] = says === 'danger' ? ['bad', 'DANGER'] : says === 'clear' ? ['', 'Clear'] : ['warn', 'Offline'];
+    const [look, word] = says === 'danger' ? ['bad', say('DANGER')] : says === 'clear' ? ['', say('Clear')] : ['warn', say('Offline')];
     return sensorTile(entity, name, [look!, icon, word!]);
   });
   const covers = devicesOf(home, 'cover').map((cover) => coverRow(hass, cover));
   return [
-    title('shield-home', 'Home &amp; security'), ...locks,
+    title('shield-home', say('Home & security')), ...locks,
     `<div class="grid2" style="margin-top:${u(1.4)}">${doors.join('')}${detectors.join('')}</div>`, ...covers,
   ].join('');
 }
@@ -199,15 +203,16 @@ export function weatherSection(hass: States, home: Home, forecast: ForecastEntry
   ].join(''));
   const damp = humidity ?? a.humidity;
   const details = [
-    a.wind_speed != null && `Wind ${Math.round(Number(a.wind_speed))} ${String(a.wind_speed_unit || 'm/s')}`,
-    damp != null && `Humidity ${Math.round(Number(damp))}%${humidity != null && humidityFallback ? ' (forecast)' : ''}`,
+    a.wind_speed != null && say('Wind {speed}', { speed: `${Math.round(Number(a.wind_speed))} ${String(a.wind_speed_unit || 'm/s')}` }),
+    damp != null && say('Humidity {n}%', { n: Math.round(Number(damp)) }) + (humidity != null && humidityFallback ? ` (${say('forecast')})` : ''),
   ].filter(Boolean).join(' · ');
   const now = temp ?? (a.temperature == null ? null : parseFloat(String(a.temperature)));
-  const silent = fallback && outside?.temperature ? ` · ${esc(outside.name)} not reporting` : '';
+  const silent = fallback && outside?.temperature ? ` · ${esc(say('{name} not reporting', { name: outside.name }))}` : '';
   return [
-    title('weather-partly-cloudy', `Weather${silent}`),
+    title('weather-partly-cloudy', say('Weather') + silent),
     `<div class="wnow" ${info(weather)}>${haIcon(weatherIcon(state))}<div><b>${now == null ? '–' : oneDecimal(now)}°</b>`,
-    `<span>${esc(weatherName(state))} ${fallback && temp != null ? 'forecast' : 'outside'}</span><small>${esc(details)}</small></div></div>`,
+    `<span>${esc(say(fallback && temp != null ? '{weather} forecast' : '{weather} outside', { weather: weatherName(state) }))}</span>`,
+    `<small>${esc(details)}</small></div></div>`,
     days.length ? `<div class="fc">${days.join('')}</div>` : '',
   ].join('');
 }
@@ -216,25 +221,31 @@ export function weatherSection(hass: States, home: Home, forecast: ForecastEntry
 export function healthSection(hass: States, home: Home, h: ReturnType<typeof readHealth>) {
   const row = (icon: string, html: string, look = '') => `<div class="li ${look}">${haIcon(icon)}<span>${html}</span></div>`;
   const line = (icon: string, html: string, look = '') => row(`mdi:${icon}`, html, look);
-  const count = (icon: string, n: number, one: string, many: string, look = '') => line(icon, `<b>${n}</b> ${n === 1 ? one : many}`, look);
+  const bold = (n: number) => ({ n: `<b>${n}</b>` });
   const path = home.pages.health;
   const groups = path && hass ? findings(hass, home) : [];
   const off = groups.filter((g) => g.power).length;
   const unavailable = groups.filter((g) => !g.power && g.issues.some((i) => i.kind === 'offline')).length;
   const locks = devicesOf(home, 'lock').map((lock, _, all) => {
     const { state, icon, word } = readLock(hass, lock);
-    const who = all.length > 1 ? esc(lock.name) : 'Smart lock';
-    return state === 'locked' ? row(icon, `${who} is secured`) : row(icon, `${who} is <b>${esc(word)}</b>`, 'warn');
+    const name = all.length > 1 ? esc(lock.name) : say('Smart lock');
+    return state === 'locked' ? row(icon, say('{name} is secured', { name }))
+      : row(icon, say('{name} is {word}', { name, word: `<b>${esc(word)}</b>` }), 'warn');
   });
   const detectors = detectorsOf(hass, home).map(({ says, text, icon }) =>
     row(icon, says === 'danger' ? `<b>${esc(text)}</b>` : esc(text), { danger: 'bad', clear: '', offline: 'warn' }[says]));
+  const more = path && `<button class="pill" style="min-height:44px" data-a="nav" data-p="${esc(path)}">${say('Details')} ↗</button>`;
   return [
-    title('heart-pulse', 'Home health', path && `<button class="pill" style="min-height:44px" data-a="nav" data-p="${esc(path)}">Details ↗</button>`),
-    count('lightbulb-group', h.li, 'light on', 'lights on'), count('toggle-switch', h.sw, 'switch on', 'switches on'),
-    line('robot', `<b>${h.au}</b> of ${h.aut} automations active`), count('package-up', h.up, 'update pending', 'updates pending', h.up ? 'warn' : ''),
-    path ? line('lan-disconnect', `<b>${unavailable}</b> groups with unavailable entities${off ? ` · ${off} powered off` : ''}`)
-      : line('lan-disconnect', `<b>${h.un}</b> entities unavailable`, h.un > 50 ? 'warn' : ''),
-    h.low.length ? line('battery-alert', `<b>Low battery:</b> ${esc(h.low.join(', '))}`, 'warn') : line('battery-check', 'All batteries healthy'),
+    title('heart-pulse', say('Home health'), more),
+    line('lightbulb-group', sayCount(h.li, '{n} light on|{n} lights on', bold(h.li))),
+    line('toggle-switch', sayCount(h.sw, '{n} switch on|{n} switches on', bold(h.sw))),
+    line('robot', say('{n} of {all} automations active', { ...bold(h.au), all: h.aut })),
+    line('package-up', sayCount(h.up, '{n} update pending|{n} updates pending', bold(h.up)), h.up ? 'warn' : ''),
+    path ? line('lan-disconnect', sayCount(unavailable, '{n} group with unavailable entities|{n} groups with unavailable entities', bold(unavailable))
+        + (off ? ` · ${say('{n} powered off', { n: off })}` : ''))
+      : line('lan-disconnect', sayCount(h.un, '{n} entity unavailable|{n} entities unavailable', bold(h.un)), h.un > 50 ? 'warn' : ''),
+    h.low.length ? line('battery-alert', `<b>${say('Low battery:')}</b> ${esc(h.low.join(', '))}`, 'warn')
+      : line('battery-check', say('All batteries healthy')),
     ...locks, ...detectors,
   ].join('');
 }
@@ -253,7 +264,7 @@ const chartLines = (hass: States, chart: Home['chart'], hist: HistoryResult) => 
  * `hist`: { r: HA's history answer, start, end (ms), err } or null while loading.
  */
 export function historySection(hass: States, { chart, ...when }: Pick<Home, 'chart' | 'timeZone' | 'units'>, hist?: HistoryResult | null) {
-  const head = title('chart-line', 'Temperatures · last 24 h');
+  const head = title('chart-line', say('Temperatures · last 24 h'));
   const names = chart.map(({ entity, name, colour }) => {
     const now = freshNumber(hass, entity);
     const reading = now == null ? '–' : `${oneDecimal(now)}°`;
@@ -261,10 +272,10 @@ export function historySection(hass: States, { chart, ...when }: Pick<Home, 'cha
   });
   const legend = `<div class="leg">${names.join('')}</div>`;
   const message = (text: string) => `${head}<div class="msg">${text}</div>${legend}`;
-  if (!hist) return message('Loading history…');
+  if (!hist) return message(say('Loading history…'));
   const series = chartLines(hass, chart, hist);
   const values = series.flatMap(({ points }) => points.map(([, value]) => value));
-  if (!values.length) return message(hist.err ? 'History unavailable' : 'No history yet');
+  if (!values.length) return message(say(hist.err ? 'History unavailable' : 'No history yet'));
 
   // Whole degrees with a margin, at least 4 degrees tall, and a line every 1, 2, 5 or 10 degrees.
   const [least, most] = [Math.floor(Math.min(...values) - 1), Math.ceil(Math.max(...values) + 1)];
@@ -283,7 +294,7 @@ export function historySection(hass: States, { chart, ...when }: Pick<Home, 'cha
     `<polyline points="${points.map(([time, value]) => `${x(time)},${y(value)}`).join(' ')}" fill="none" stroke="${colour}" stroke-width="2.4"`,
     ' stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>',
   ].join(''));
-  const hours = [0, 6, 12, 18, 24].map((h) => `<span>${h === 24 ? 'now' : timeText(hist.start + 36e5 * h, when)}</span>`);
+  const hours = [0, 6, 12, 18, 24].map((h) => `<span>${h === 24 ? say('now') : timeText(hist.start + 36e5 * h, when)}</span>`);
   return [
     `${head}<div class="chart">${labels}<svg viewBox="0 0 1000 300" preserveAspectRatio="none">${grid}${lines.join('')}</svg></div>`,
     `<div class="xl">${hours.join('')}</div>${legend}`,

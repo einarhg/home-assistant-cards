@@ -2,6 +2,7 @@
 // dashboards whose theme and background are unknown, so its player is dark navy instead of glass
 // (the white text stays readable on a light theme).
 
+import { say } from '../../core/say.ts';
 import { devicesOf, mainPlayer } from '../../home/home.ts';
 import { LibraryHost, bindPlayer, playerCss, playerHtml, playerSignature, tickPlayers } from '../../features/music/music.ts';
 import { FancyCard } from './base.ts';
@@ -56,7 +57,7 @@ class MusicCard extends FancyCard {
 
   override render(): string | void {
     const { player, config: { name } } = this;
-    if (!player) return '<div>This home has no player in its settings</div>';
+    if (!player) return `<div>${say('This home has no player in its settings')}</div>`;
     const html = playerHtml(this.hass, this.home, player, name ? { name } : {});
     this.shadowRoot.innerHTML = `<style>
           :host{display:block;--pl-bg:rgba(16,22,46,.72);
