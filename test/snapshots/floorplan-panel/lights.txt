@@ -157,7 +157,7 @@
 <path d="M350 500h0"></path>
 <path d="M350 560h0"></path>
 <path d="M350 620h0"></path></g>
-<path class="bulbh strip" id="sh5-2" d="M888 562V678" style="stroke: rgba(80, 120, 255, 0.21);"></path>
+<path class="bulbh strip" id="sh5-2" data-fx="5-2" d="M888 562V678" style="stroke: rgba(80, 120, 255, 0.21);"></path>
 <path class="bulbs strip on" id="st5-2" d="M888 562V678" style="stroke: rgba(80, 120, 255, 0.87);"></path>
 <path class="bulbh" id="sh8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.1);"></path>
 <path class="bulbs on" id="st8-0" d="M330 815H1210V890H330" style="stroke: rgba(255, 200, 97, 0.55);"></path>
@@ -405,84 +405,84 @@
 <div class="toast" id="toast"></div>
 
 ## Buttons
-[0] data-room=0 "Kitchen50%"
+[0] data-fx=5-2 ""
+  tap 1: call light.turn_off {"entity_id":["light.demo_hue_lightstrip_plus_1"]}
+[1] data-room=0 "Kitchen50%"
   tap 1: button class "rchip sel"; html -51 +21 9072ea31
     - <polygon class="floor" id="fl-0" data-room="0" points="40,260 330,260 330,780 40,780"></polygon>
     - <polygon class="floor sel" id="fl-1" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon class="floor sel" id="fl-0" data-room="0" points="40,260 330,260 330,780 40,780"></polygon>
     + <polygon class="floor" id="fl-1" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
-[1] data-room=1 "Living room54%"
+[2] data-room=1 "Living room54%"
   tap 1: nothing
-[2] data-room=2 "Hallway47%"
+[3] data-room=2 "Hallway47%"
   tap 1: button class "rchip sel"; html -59 +14 5a06e21a
     - <polygon class="floor sel" id="fl-1" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     - <polygon class="floor" id="fl-2" data-room="2" points="330,260 900,260 900,390 330,390"></polygon>
     + <polygon class="floor" id="fl-1" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon class="floor sel" id="fl-2" data-room="2" points="330,260 900,260 900,390 330,390"></polygon>
-[3] data-room=3 "EntryOff"
+[4] data-room=3 "EntryOff"
   tap 1: button class "rchip sel"; html -57 +15 6a02424f
     - <polygon class="floor sel" id="fl-1" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon class="floor" id="fl-1" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     - <polygon class="floor dark" id="fl-3" data-room="3" points="290,40 550,40 550,260 290,260"></polygon>
     + <polygon class="floor dark sel" id="fl-3" data-room="3" points="290,40 550,40 550,260 290,260"></polygon>
-[4] data-room=4 "BathroomOff"
+[5] data-room=4 "BathroomOff"
   tap 1: button class "rchip sel"; html -53 +23 0e45d91d
     - <polygon class="floor sel" id="fl-1" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon class="floor" id="fl-1" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     - <polygon class="floor dark" id="fl-4" data-room="4" points="550,40 810,40 810,260 550,260"></polygon>
     + <polygon class="floor dark sel" id="fl-4" data-room="4" points="550,40 810,40 810,260 550,260"></polygon>
-[5] data-room=5 "Office71%"
+[6] data-room=5 "Office71%"
   tap 1: button class "rchip sel"; html -50 +33 643b66af
     - <polygon class="floor sel" id="fl-1" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon class="floor" id="fl-1" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     - <polygon class="floor" id="fl-5" data-room="5" points="620,390 900,390 900,780 620,780"></polygon>
     + <polygon class="floor sel" id="fl-5" data-room="5" points="620,390 900,390 900,780 620,780"></polygon>
-[6] data-room=6 "BedroomOff"
+[7] data-room=6 "BedroomOff"
   tap 1: button class "rchip sel"; html -51 +32 d0d11676
     - <polygon class="floor sel" id="fl-1" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon class="floor" id="fl-1" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     - <polygon class="floor dark" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
     + <polygon class="floor dark sel" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
-[7] data-room=7 "Laundry"
+[8] data-room=7 "Laundry"
   tap 1: toast "No lamps in there"; html -1 +1
     - <div class="toast" id="toast"></div>
     + <div class="toast on" id="toast">No lamps in there</div>
-[8] data-room=8 "Balcony1%"
+[9] data-room=8 "Balcony1%"
   tap 1: button class "rchip sel"; html -59 +14 4c3ad58c
     - <polygon class="floor sel" id="fl-1" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon class="floor" id="fl-1" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     - <polygon class="floor" id="fl-8" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
     + <polygon class="floor sel" id="fl-8" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
-[9] data-fx=0-0 ""
+[10] data-fx=0-0 ""
   tap 1: call light.turn_off {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4"]}
-[10] data-fx=0-1 ""
+[11] data-fx=0-1 ""
   tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2"]}
-[11] data-fx=1-0 ""
+[12] data-fx=1-0 ""
   tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"]}
-[12] data-fx=1-1 ""
+[13] data-fx=1-1 ""
   tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"]}
-[13] data-fx=1-2 ""
+[14] data-fx=1-2 ""
   tap 1: call light.turn_off {"entity_id":["light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3"]}
-[14] data-fx=1-3 ""
+[15] data-fx=1-3 ""
   tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_lamp_3"]}
-[15] data-fx=1-4 ""
+[16] data-fx=1-4 ""
   tap 1: call light.turn_off {"entity_id":["light.demo_tv_backlight"]}
-[16] data-fx=1-5 ""
+[17] data-fx=1-5 ""
   tap 1: call light.turn_off {"entity_id":["light.demo_lava_lamp"]}
-[17] data-fx=2-0 ""
+[18] data-fx=2-0 ""
   tap 1: call light.turn_off {"entity_id":["light.demo_hallway"]}
-[18] data-fx=3-0 ""
+[19] data-fx=3-0 ""
   tap 1: call light.turn_on {"entity_id":["light.demo_entry"]}
-[19] data-fx=4-0 ""
+[20] data-fx=4-0 ""
   tap 1: call light.turn_on {"entity_id":["light.demo_bathroom_ceiling"]}
-[20] data-fx=4-1 ""
+[21] data-fx=4-1 ""
   tap 1: call light.turn_on {"entity_id":["light.demo_hue_smart_plug_1"]}
-[21] data-fx=5-0 ""
+[22] data-fx=5-0 ""
   tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3_2"]}
-[22] data-fx=5-1 ""
+[23] data-fx=5-1 ""
   tap 1: call light.turn_on {"entity_id":["light.demo_hue_play_1"]}
-[23] data-fx=5-2 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_hue_lightstrip_plus_1"]}
 [24] data-fx=5-3 ""
   tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_4"]}
 [25] data-fx=6-0 ""
