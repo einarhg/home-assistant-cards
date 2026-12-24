@@ -51,8 +51,8 @@ Robots, warnings and rooms switch to the right floor by themselves.
 With no room selected, the side panel shows [music and films](#music-and-films), weather, the robots and the home's buttons
 (`actions`). A button with `confirm` waits for a second tap, and so does **Vacuum everywhere**.
 
-The headline says the one thing that matters most right now. Below it a line takes turns with the rest: how warm it is,
-the lamps, the music, and what heats for hours. The button at the top right shows the number of warnings, or a heart with
+The headline says the one thing that matters most right now. Below it a line takes turns with the rest: guest mode while
+it is on, how warm it is, the lamps, the music, and what heats for hours. The button at the top right shows the number of warnings, or a heart with
 how many things need attention in [Home health](#home-health).
 
 Tap a room for its controls. First come [its lights](#a-rooms-lights), with three scenes and the rest behind their count.

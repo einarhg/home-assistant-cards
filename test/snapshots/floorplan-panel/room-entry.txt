@@ -16,7 +16,7 @@
 <div class="hsep"></div>
 <div class="sum">
 <div class="s1" id="sum1">Front door open, -2° outside (+1 more).</div>
-<div class="s2" id="sum2" style="animation: 0.7s ease 0s 1 normal none running sfade;">11 lights on</div></div>
+<div class="s2" id="sum2" style="animation: 0.7s ease 0s 1 normal none running sfade;">Guest mode on</div></div>
 <nav class="panels" aria-label="Screens">
 <button data-tab="home" aria-current="page">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
@@ -543,12 +543,12 @@
 
 ## Buttons
 [0] data-e=scene.demo_entry_natural_light data-light=scene "Natural light"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_natural_light"}; toast "Natural light"; html 04991496
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_natural_light"}; toast "Natural light"; html 4d1b2b22
 [1] data-e=scene.demo_entry_relax data-light=scene "Relax"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_relax"}; toast "Relax"; html cc0380a1
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_relax"}; toast "Relax"; html c6c2a625
 [2] data-e=lock.demo_front data-act=lock "Lock"
-  tap 1: call lock.lock {"entity_id":"lock.demo_front"}; toast "Locking…"; html 1abeb83c
+  tap 1: call lock.lock {"entity_id":"lock.demo_front"}; toast "Locking…"; html d1aed930
 [3] data-e=lock.demo_front data-act=more "More"
-  tap 1: more-info lock.demo_front; html 0b0fd050
+  tap 1: more-info lock.demo_front; html e67ce1c4
 [4] data-act=cleanroom data-id=14 data-robot=robot "Vacuum this room"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["14"]}; toast "Vacuum heading to entry"; html eee29756
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["14"]}; toast "Vacuum heading to entry"; html 0f77861a

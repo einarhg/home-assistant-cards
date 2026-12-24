@@ -27,7 +27,7 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 | `weather` | `weather.…` |  |
 | `outside` | ID | The room whose sensors are the outside reading |
 | `main_room` | ID | The room that opens first, and the one of a room panel without its own. The first room with a light unless set |
-| `guest_mode` | `input_boolean.…` |  |
+| `guest_mode` | `input_boolean.…` | The switch for having guests. Overview has a button for it, and the Home Map says when it is on |
 | `climate_modes` | list of text | Which thermostat modes get a button. All of Home Assistant's own that the thermostat has unless set |
 | `separate_lights` | list of text | Lights that are no lamp on the plan count as one when they are named like "Bed 1" and "Bed 2". Names in this list, like "Bed", stay apart |
 | `tabs` | list of `home`, `lights`, `climate`, `chores` | Which tabs the Home Map has, in order. All there is something for unless set |

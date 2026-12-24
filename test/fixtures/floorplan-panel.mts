@@ -317,6 +317,7 @@ const evening = states({
   [`sensor.${V}battery_level`]: s('31.0', { unit_of_measurement: '%' }),
   [`sensor.${W}operation_state`]: s('finished', { friendly_name: 'Siemens Washer Operation State' }, { last_changed: ago(25, EVE) }),
   'input_boolean.demo_laundry_waiting': s('on', { friendly_name: 'Laundry waiting' }),
+  'input_boolean.demo_guest_mode': s('on', { friendly_name: 'Guest mode' }),
   'switch.demo_hot_tub': s('off', { friendly_name: 'Hot tub' }),
   'switch.demo_scooter_charger': s('off', { friendly_name: 'Scooter charger' }),
   'media_player.demo_lounge_audio': turn('paused', { media_position: 61, media_position_updated_at: ago(4, EVE) }),
@@ -405,7 +406,7 @@ export default {
     },
     {
       name: 'evening',
-      about: 'Clear night with the moon up: front door open, washer done and laundry waiting, vacuum heading home, music paused, Christmas light on.',
+      about: 'Clear night with the moon up: front door open, washer done and laundry waiting, vacuum heading home, music paused, Christmas light and guest mode on.',
       time: iso(EVE),
       states: evening,
       hass: hass(EVE),

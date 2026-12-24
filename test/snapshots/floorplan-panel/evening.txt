@@ -1,5 +1,5 @@
 # floorplan-panel / evening
-# Clear night with the moon up: front door open, washer done and laundry waiting, vacuum heading home, music paused, Christmas light on.
+# Clear night with the moon up: front door open, washer done and laundry waiting, vacuum heading home, music paused, Christmas light and guest mode on.
 
 ## HTML
 <style></style>
@@ -16,7 +16,7 @@
 <div class="hsep"></div>
 <div class="sum">
 <div class="s1" id="sum1">Front door open, -2° outside (+1 more).</div>
-<div class="s2" id="sum2" style="animation: 0.7s ease 0s 1 normal none running sfade;">11 lights on</div></div>
+<div class="s2" id="sum2" style="animation: 0.7s ease 0s 1 normal none running sfade;">Guest mode on</div></div>
 <nav class="panels" aria-label="Screens">
 <button data-tab="home" aria-current="page">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
@@ -517,16 +517,16 @@
 
 ## Buttons
 [0] data-alert= "2"
-  tap 1: html 2ab8ed6f
+  tap 1: html af481c3b
 [1] data-room=7 "LaundryEmpty washer"
-  tap 1: html 57480911
+  tap 1: html 3b994e05
 [2] data-room=8 "Balcony-2.3° · 43%"
-  tap 1: button class "rchip sel"; html 1e6d4c50
+  tap 1: button class "rchip sel"; html ddd791ac
 [3] data-dock=robot data-kind=vacuum "Going home"
-  tap 1: html 57480911
+  tap 1: html 3b994e05
 [4] data-pl=info "Paused · LoungePlay That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: more-info media_player.demo_lounge_audio; html 1f46753e
+  tap 1: more-info media_player.demo_lounge_audio; html 7392523a
 [5] data-more=weather.demo_forecast_home "-2°Clear nightWind 1 m/s N · 77% humidity"
-  tap 1: more-info weather.demo_forecast_home; html 1f46753e
+  tap 1: more-info weather.demo_forecast_home; html 7392523a
 [6] data-robot=robot data-vac=all "Vacuum everywhereGoing home · 31%"
-  tap 1: button text "Tap againGoing home · 31%"; button class "pb rc-vb warn"; html 05f0b706
+  tap 1: button text "Tap againGoing home · 31%"; button class "pb rc-vb warn"; html 0ed0a592

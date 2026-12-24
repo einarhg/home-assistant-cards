@@ -41,7 +41,8 @@
         },
         "guest_mode": {
           "type": "string",
-          "pattern": "^(?:input_boolean)\\.[a-z0-9_]+$"
+          "pattern": "^(?:input_boolean)\\.[a-z0-9_]+$",
+          "description": "The switch for having guests. Overview has a button for it, and the Home Map says when it is on"
         },
         "climate_modes": {
           "type": "array",

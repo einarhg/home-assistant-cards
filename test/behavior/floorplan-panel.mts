@@ -988,6 +988,31 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
+    name: 'the second line says that guest mode is on, and nothing about it when it is off', scenario: 'now',
+    async check(page) {
+      const now = await page.evaluate(() => Date.now());
+      const linesWith = async (state: string) => {
+        const lines: string[] = [];
+        for (let turn = 0; turn < 6; turn++) {
+          await page.clock.setFixedTime(new Date(now + turn * 8000)); // the second line changes every 8 seconds
+          lines.push(await page.evaluate(({ state, turn }) => {
+            const { card, root } = window.testCard();
+            const h = card.hass, id = 'input_boolean.demo_guest_mode';
+            card.hass = { ...h, states: { ...h.states, [id]: { state, attributes: { turn } } } };
+            return window.testElement(root, '#sum2', HTMLElement).textContent ?? '';
+          }, { state, turn }));
+        }
+        return lines;
+      };
+      const on = await linesWith('on');
+      assert.ok(on.includes('Guest mode on') && on.some((line) => line !== 'Guest mode on'), on.join());
+      for (const state of ['off', 'unavailable']) {
+        const lines = await linesWith(state);
+        assert.ok(!lines.some((line) => /guest/i.test(line)), lines.join());
+      }
+    },
+  },
+  {
     name: 'the heart says how many things need attention, without the ones the home ignores', scenario: 'now',
     async check(page) {
       const chip = page.locator('#alc');

@@ -220,7 +220,7 @@ export const settings = object({
     weather: maybe(entity('weather')),
     outside: maybe(about('The room whose sensors are the outside reading', roomId)),
     main_room: maybe(about('The room that opens first, and the one of a room panel without its own. The first room with a light unless set', roomId)),
-    guest_mode: maybe(entity('input_boolean')),
+    guest_mode: maybe(about('The switch for having guests. Overview has a button for it, and the Home Map says when it is on', entity('input_boolean'))),
     climate_modes: maybe(about('Which thermostat modes get a button. All of Home Assistant\'s own that the thermostat has unless set', list(text))),
     separate_lights: maybe(about('Lights that are no lamp on the plan count as one when they are named like "Bed 1" and "Bed 2".'
       + ' Names in this list, like "Bed", stay apart', list(text))),

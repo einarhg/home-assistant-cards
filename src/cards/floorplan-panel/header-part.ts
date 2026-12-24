@@ -88,7 +88,7 @@ export class HeaderPart {
     if (day) day.textContent = date;
   }
 
-  /** What the second line says in turn: how warm it is inside and outside, the lamps, the music, and what heats for hours. */
+  /** What the second line says in turn: guest mode while it is on, how warm it is inside and outside, the lamps, the music, and what heats for hours. */
   private facts(outside: string, lights: number, offline: number, alerts: Warning[]) {
     const { hass, home, music } = this.card;
     // A room with a warning may have a sensor that is stuck.
@@ -98,6 +98,7 @@ export class HeaderPart {
     const player = music.player();
     const area = player && areaName(hass, player);
     return [
+      stateOf(hass, home.guestMode) === 'on' ? 'Guest mode on' : '',
       [inside, outside && `${outside} outside`].filter(Boolean).join(' · '),
       lights ? `${lights} light${lights === 1 ? '' : 's'} on` : offline ? `${offline} offline` : 'All lights off',
       player && stateOf(hass, player) === 'playing' ? (area ? `Music in the ${area.toLowerCase()}` : 'Music playing') : '',
