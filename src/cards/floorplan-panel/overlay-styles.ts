@@ -40,6 +40,8 @@ export const overlayCss = `
   .over-btn:not([aria-expanded]){gap:8px;padding:0 18px}
   ${onlyFor(':host(:is(.isport,.stacked))', '.over-btn{min-height:52px;padding:0 14px}')}
   ${onlyFor(':host(.isport)', `
+    .over-btn[aria-expanded]{gap:10px}
+    .over-btn[aria-expanded]>ha-icon{display:none}
     .overlay{gap:8px}
     .over-head{min-height:44px;flex-wrap:wrap;gap:6px}
     .tiles{font-size:16px;grid-template-columns:repeat(auto-fit,minmax(max(40%,min(100%,17ch)),1fr))}

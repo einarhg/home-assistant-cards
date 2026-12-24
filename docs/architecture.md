@@ -64,7 +64,7 @@ What goes wrong most often:
 - **Texts** go through `say`, when they are drawn and not before. [How](../languages/README.md#for-whoever-changes-the-code).
 - **Longer text.** Another language needs more room than English, and Android makes the text larger, and no box. Let words wrap
   (`flex-wrap`, `min-width:min-content`), and give what holds text a smallest height, not a fixed one. `largerText` in
-  `test/behavior/common.mts` shows a card that way.
+  `test/behavior/common.mts` shows a card that way, and `test/languages.mts` finds what doesn't fit in another language.
 - **Units.** Sensors are already in Home Assistant's unit. Compare and colour in °C with `celsius`, and write areas and
   times with `areaText` and `timeText`.
 - **Names from Home Assistant and the settings go through `esc`** before they go into HTML.

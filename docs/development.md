@@ -17,7 +17,7 @@ The tools work on the home in `config/local/`. `CARDS_HOME=townhouse` picks anot
 
 ## Tests
 
-Run `npm test` before pushing. What doesn't depend on each other runs side by side, in about 40 seconds:
+Run `npm test` before pushing. What doesn't depend on each other runs side by side, in about a minute:
 
 - the types, of the browser's code and the tools,
 - the unit tests, with the structure of the code and the reference of the settings (`node --test
@@ -25,6 +25,8 @@ Run `npm test` before pushing. What doesn't depend on each other runs side by si
 - every scenario's HTML and what each tap does, compared with the snapshots (`node test/run.mts overview-panel` for one
   card),
 - the behaviour checks (`npm run test:behavior`),
+- every scenario in each language of the cards, and in a made-up one: every text is translated, and fits where the English does (`node
+  test/languages.mts overview-panel`). How a text is worded never matters to a test,
 - every card with each home in `config/`, your own and its private modules included: with its states, with nothing in Home Assistant, and after
   the settings changed from another home (`node test/homes.mts studio`).
 

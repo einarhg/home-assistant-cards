@@ -49,9 +49,9 @@
 <div class="setn">
 <ha-icon icon="mdi:fan"></ha-icon>Suction</div>
 <div class="seg ">
-<button class="" data-a="opt" data-e="fan_speed" data-v="quiet" title="quiet">Quiet</button>
-<button class="on" data-a="opt" data-e="fan_speed" data-v="standard" title="standard">Standard</button>
-<button class="" data-a="opt" data-e="fan_speed" data-v="turbo" title="turbo">Turbo</button></div></div></div></div></div>
+<button class="" data-a="opt" data-e="fan_speed" data-v="quiet">Quiet</button>
+<button class="on" data-a="opt" data-e="fan_speed" data-v="standard">Standard</button>
+<button class="" data-a="opt" data-e="fan_speed" data-v="turbo">Turbo</button></div></div></div></div></div>
 <div class="toast"></div>
 
 ## Buttons

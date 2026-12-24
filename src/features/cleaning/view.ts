@@ -67,10 +67,8 @@ function moreButtons(robot: VacuumState, can: Abilities) {
 
 /** One setting as a segmented choice. `current` is the value to show. */
 export function settingRow({ id, name, icon: symbol, options }: Choice, current: string) {
-  const buttons = options.map(({ value, label }) => [
-    `<button class="${value === current ? 'on' : ''}" data-a="opt" data-e="${esc(id)}" data-v="${esc(value)}" title="${esc(value)}">`,
-    `${esc(label)}</button>`,
-  ].join('')).join('');
+  const buttons = options.map(({ value, label }) =>
+    `<button class="${value === current ? 'on' : ''}" data-a="opt" data-e="${esc(id)}" data-v="${esc(value)}">${esc(label)}</button>`).join('');
   return `<div class="set"><div class="setn">${haIcon(symbol)}${esc(name)}</div><div class="seg ${options.length ? '' : 'dis'}">${buttons}</div></div>`;
 }
 

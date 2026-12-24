@@ -53,7 +53,8 @@ function lightTile(h: HomeModel) {
   const value = l.offline ? say('Offline') : !l.on ? say('Off') : l.dimmable ? `${l.pct}%` : say('On');
   const bulb = bulbSvg(l.on ? l.color : null, { box: '-6 -9 76 76' });
   const dimmer = levelBarHtml({
-    level: l.on ? l.pct : 0, rgb: l.rgb, on: l.on, name, label: say('{name} brightness', { name }), value, cls: 'tall', attrs: 'id="lsl"',
+    level: l.on ? l.pct : 0, rgb: l.rgb, on: l.on, name, label: say('{name} brightness', { name }), value, attrs: 'id="lsl"',
+    cls: `tall${value.length > 8 ? ' long' : ''}`,
     iconHtml: `<button class="lvb-i" data-act="light" aria-label="${say(l.on ? 'Turn off' : 'Turn on')}">${bulb}</button>`,
   });
   const lamps = h.lamps.map(({ on, na, rgb, icon }) =>

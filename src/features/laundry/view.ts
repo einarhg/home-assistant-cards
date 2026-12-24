@@ -135,7 +135,8 @@ export const drumContents = CLOTHES.map((fill, i) => {
 
 /** The small machine: power light, display (time left or state), progress ring, drum. */
 function machine(st: ApplianceState, color: string, status: string, full: boolean) {
-  const display = st.running && st.secondsLeft != null ? displayTime(st.secondsLeft) : st.offline ? '–' : status.slice(0, 6).toUpperCase();
+  const word = status.length > 8 ? `${status.slice(0, 7)}…` : status;
+  const display = st.running && st.secondsLeft != null ? displayTime(st.secondsLeft) : st.offline ? '–' : word.toUpperCase();
   const done = `${((st.progress / 100) * RING).toFixed(1)} ${RING.toFixed(1)}`;
   const ring = [
     `<circle cx="50" cy="72" r="32" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round"`,

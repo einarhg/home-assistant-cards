@@ -525,6 +525,8 @@ to{transform:translate(-40px,0)}
 .over-btn>ha-icon{flex:none;--mdc-icon-size:22px;opacity:.8}
 .over-btn:not([aria-expanded]){gap:8px;padding:0 18px}
 :host(:is(.isport,.stacked)) .over-btn{min-height:52px;padding:0 14px}
+:host(.isport) .over-btn[aria-expanded]{gap:10px}
+:host(.isport) .over-btn[aria-expanded]>ha-icon{display:none}
 :host(.isport) .overlay{gap:8px}
 :host(.isport) .over-head{min-height:44px;flex-wrap:wrap;gap:6px}
 :host(.isport) .tiles{font-size:16px;grid-template-columns:repeat(auto-fit,minmax(max(40%,min(100%,17ch)),1fr))}

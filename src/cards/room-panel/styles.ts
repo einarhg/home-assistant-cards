@@ -82,7 +82,7 @@ export const CSS = [
   '.light .lvb button.lvb-i{background:none;box-shadow:none}',
   '.bulb{width:100%;height:100%;display:block}',
   `.light .lvb-n{font-size:${u(4.2)}}`,
-  `.light .lvb-v{font-size:${u(10.4)};font-weight:300;line-height:1.05}`,
+  `.light .lvb-v{font-size:${u(10.4)};font-weight:300;line-height:1.05}.light .long .lvb-v{font-size:${u(6)};line-height:1.3}`,
   `.lamps{display:flex;align-items:center;justify-content:space-between;height:${TAP};padding:0 ${u(1.4)} 0 ${u(1.8)};
     border-radius:${u(4)};background:rgba(255,255,255,.07);transition:background .3s}`,
   '.lamps:active{background:rgba(255,255,255,.16)}',
