@@ -6,6 +6,7 @@ import { RobotPart } from '../../src/cards/floorplan-panel/robot-part.ts';
 import { route } from '../../src/cards/floorplan-panel/track.ts';
 import { scaleOf } from '../../src/features/climate/chart.ts';
 import { asOneLight, lampsIn, namedLamps } from '../../src/features/lights/model.ts';
+import { roomTile } from '../../src/features/lights/tile.ts';
 import { SceneList, roomScenes } from '../../src/devices/light/scenes.ts';
 import { HistoryRequest } from '../../src/core/history.ts';
 import { ForecastFeed } from '../../src/devices/weather.ts';
@@ -78,6 +79,17 @@ test('a room is switched as its group while all of it is meant, and lamp by lamp
   assert.deepEqual(roomLights(hass, lamps), { anyOn: true, ids: ['light.b', 'light.c'] });
   hass.states['light.b'] = { state: 'off' };
   assert.deepEqual(roomLights(hass, lamps), { anyOn: false, ids: ['light.room'] });
+});
+
+test('a room’s tile counts each of its lights once, also the ones of a group in its group', () => {
+  const group = (...ids: string[]) => state({ entity_id: ids });
+  const hass = { states: {
+    'light.cellar': group('light.pair', 'light.door'), 'light.pair': group('light.left', 'light.right'),
+    'light.left': state(), 'light.right': state(), 'light.door': { state: 'off' },
+  } };
+  const counted = (light: string, ...moreLights: string[]) => /\d+\/\d+ on/.exec(roomTile(hass, { ...home.lit[0]!, light, moreLights }, ''))?.[0];
+  assert.equal(counted('light.cellar', 'light.door'), '2/3 on');
+  assert.equal(counted('light.left'), undefined, 'one light needs no count');
 });
 
 test('the open room has its lamps on the plan, then what its group has beside them, by name', () => {

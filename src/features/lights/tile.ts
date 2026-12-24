@@ -20,12 +20,12 @@ type LitRoom = Home['lit'][number];
  * and for a room with several lights how many of them are on.
  */
 function readRoom(hass: HassStates | undefined, room: LitRoom) {
-  const lights = [room.light, ...room.moreLights].map((id) => stateObj(hass, id));
+  const ids = [room.light, ...room.moreLights];
+  const lights = ids.map((id) => stateObj(hass, id));
   const lit = lights.find((light) => light?.state === 'on');
   const a = (lit ?? lights[0])?.attributes ?? {};
-  const members = attrOf(hass, room.light, 'entity_id');
-  const group = Array.isArray(members) ? members.map(String) : room.light ? [room.light] : [];
-  const bulbs = Array.isArray(members) || room.moreLights.length ? [...group, ...room.moreLights] : null;
+  // Of a group in the room's group its lights count, as on every other screen.
+  const bulbs = ids.length > 1 || Array.isArray(attrOf(hass, room.light, 'entity_id')) ? lightMembers(hass, ids) : null;
   return {
     on: !!lit,
     glow: Array.isArray(a.rgb_color) ? `rgb(${a.rgb_color.join(',')})` : '#ffc861',
