@@ -769,6 +769,8 @@ to{transform:translate(-40px,0)}
 :host(.v2:is(.medium,.compact,.isport)){height:calc(100dvh - var(--kiosk-header-height,var(--header-height,0px)) - var(--safe-area-inset-top,0px) - var(--safe-area-inset-bottom,0px))}
 :host(.v2:is(.medium,.compact,.isport)) .root{padding-top:0;overflow:auto;overscroll-behavior-y:contain;touch-action:pan-y pinch-zoom;scrollbar-width:none;--edge:calc(var(--u)*2.2)}
 :host(:is(.medium,.compact,.isport)) .head{position:sticky;top:0;z-index:4;margin-inline:calc(-1*var(--edge));padding:var(--edge);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+@supports (-moz-appearance:none){:host(:is(.medium,.compact,.isport)) .head{background:radial-gradient(120% 90% at 50% 40%,rgba(0,0,0,0),rgba(0,0,0,.45)),var(--sky);background-size:100% calc(100dvh - var(--kiosk-header-height,var(--header-height,0px)) - var(--safe-area-inset-top,0px) - var(--safe-area-inset-bottom,0px))}
+}
 :host(:is(.medium,.compact,.isport)) .main{flex:1 0 auto;overflow:visible}
 :host(.v2:is(.medium,.compact,.isport)) .side{overflow:visible}
 :host(.medium:not(.stacked)) .stage{position:sticky;top:var(--map-top);height:calc(var(--stH) - var(--tools))}

@@ -584,13 +584,16 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
-    name: 'on a phone what is behind the sheet is blurred, or not seen at all', scenario: 'phone-room',
+    name: 'on a phone what is behind the sheet and the top bar is blurred, or not seen at all', scenario: 'phone-room',
     async check(page) {
-      const { blur, color } = await page.locator('#sheet.open').evaluate((sheet) => {
-        const { backdropFilter, backgroundColor } = getComputedStyle(sheet);
-        return { blur: backdropFilter, color: backgroundColor };
-      });
-      assert.ok(blur.startsWith('blur') || color.startsWith('rgb('), `${blur}, ${color}`);
+      for (const part of ['#sheet.open', '.head']) {
+        const { blur, color, image } = await page.locator(part).evaluate((el) => {
+          const { backdropFilter, backgroundColor, backgroundImage } = getComputedStyle(el);
+          return { blur: backdropFilter, color: backgroundColor, image: backgroundImage };
+        });
+        // The top bar has the sky of the page instead of a colour.
+        assert.ok(blur.startsWith('blur') || color.startsWith('rgb(') || image.includes('linear-gradient'), `${part}: ${blur}, ${color}, ${image}`);
+      }
     },
   },
   {

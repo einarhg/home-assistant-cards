@@ -1,6 +1,6 @@
 // How the page fits phones, unfolded phones and tall screens.
 
-import { BOTTOM_EDGE, TOP_EDGE, k, pageHeight, u } from '../../ui/styles.ts';
+import { BOTTOM_EDGE, SHADE, TOP_EDGE, k, pageHeight, u, withoutBlur } from '../../ui/styles.ts';
 
 export const layoutCss = [
   // Side panel: scrolling, and the home's buttons
@@ -62,6 +62,7 @@ export const layoutCss = [
     touch-action:pan-y pinch-zoom;scrollbar-width:none;--edge:calc(var(--u)*2.2)}
   :host(:is(.medium,.compact,.isport)) .head{position:sticky;top:0;z-index:4;margin-inline:calc(-1*var(--edge));padding:var(--edge);
     -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  ${withoutBlur(`:host(:is(.medium,.compact,.isport)) .head{background:${SHADE},var(--sky);background-size:100% ${pageHeight('100dvh')}}`)}
   :host(:is(.medium,.compact,.isport)) .main{flex:1 0 auto;overflow:visible}
   :host(.v2:is(.medium,.compact,.isport)) .side{overflow:visible}
   :host(.medium:not(.stacked)) .stage{position:sticky;top:var(--map-top);height:calc(var(--stH) - var(--tools))}`,

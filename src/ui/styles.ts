@@ -90,15 +90,18 @@ const hostCss = (extra: string) =>
   ${bottomEdgeCss}
     `;
 
+/** Darkens the sky towards its edges. */
+export const SHADE = 'radial-gradient(120% 90% at 50% 40%,rgba(0,0,0,0),rgba(0,0,0,.45))';
+
 /** Sky background layers (.bg, set by the card, and .shade over it). */
 export const backgroundCss = `
   .bg,.shade{position:absolute;top:0;left:0;right:0;bottom:0}
   .bg{transition:background 2s}
-  .shade{background:radial-gradient(120% 90% at 50% 40%,rgba(0,0,0,0),rgba(0,0,0,.45))}
+  .shade{background:${SHADE}}
 `;
 
 /** Rules for browsers without good backdrop blur (Firefox). */
-const withoutBlur = (rules: string) => `@supports (-moz-appearance:none){${rules}}`;
+export const withoutBlur = (rules: string) => `@supports (-moz-appearance:none){${rules}}`;
 /** They get plain glass. */
 export const noBlurCss = withoutBlur('*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}');
 

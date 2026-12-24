@@ -311,7 +311,9 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     const sr = this.shadowRoot;
     if (!sr.getElementById('over')) return;
     const background = sr.getElementById('bg');
-    if (background) background.style.background = skyGradient(skyPhase(attrOf(this.hass, this.home.sun, 'elevation')));
+    const sky = skyGradient(skyPhase(attrOf(this.hass, this.home.sun, 'elevation')));
+    if (background) background.style.background = sky;
+    this.style.setProperty('--sky', sky);
     this.header.drawClock();
     this.drawDanger();
     this.drawPlan();
