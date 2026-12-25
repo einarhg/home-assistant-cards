@@ -234,7 +234,7 @@ panel, or everything shrinks to make room for it. The two views link to each oth
 the same dashboard, or by `home.pages.panel_home` and `panel_music`.
 
 Drag anywhere on the light tile to dim the room, or press the bulb to switch it. The row of lamps opens the Lights page,
-with a bar for each lamp, the warmth of the lit ones, and every scene. The lamps are the same as [on the Home
+with a bar for each lamp, a button that turns all of these off or on, the warmth of the lit ones, and every scene. The lamps are the same as [on the Home
 Map](#a-rooms-lights), plus any elsewhere whose lights are all in the room's light group. A thermostat with more than three
 modes has one button for them, which opens its details. The low tile shows humidity, or a one-row player while the
 speaker has something loaded. An appliance appears in the header only while it runs or needs attention. The robot's

@@ -122,7 +122,8 @@ ha_manage_hacs(action="download", repository_id="einarhg/home-assistant-cards", 
 - **Afterwards** open the dashboards in a browser: the address with the new version loads, the cards draw, the console has no
   new errors.
 - **Pages that are open** load the new cards by themselves, once nobody has touched them for a minute. They wait while a
-  dashboard or the settings are being edited. Where the card files are listed in YAML, load the page by hand.
+  dashboard, the settings or the levels of Movie night are being edited. Where the card files are listed in YAML, load the page by
+  hand.
 - **With a new setting,** install the version first and push the settings after: open pages with older cards then load the
   new ones at once.
 - **To go back,** first take out of the settings what the older version doesn't know, such as a setting that is new in the version
