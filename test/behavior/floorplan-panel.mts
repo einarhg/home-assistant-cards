@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
 import { SYMBOLS } from '../../src/features/floorplan/furniture/index.ts';
-import { fitsPhone, overPhone, setState, swipe } from './common.mts';
+import { fitsPhone, largerText, overPhone, setState, swipe } from './common.mts';
 import type { Behavior } from './common.mts';
 
 export const floorplanPanel: Behavior[] = [
@@ -836,6 +836,35 @@ export const floorplanPanel: Behavior[] = [
       const [event] = await page.evaluate(() => window.events);
       assert.match(event ?? '', /^more-info light\./);
       assert.deepEqual(await page.evaluate(() => window.calls), []);
+    },
+  },
+  {
+    name: 'a curtain’s name never breaks inside a word, however narrow the panel, and the bars beside it stay together', scenario: 'room-bedroom',
+    async check(page) {
+      await page.locator('.each summary').click();
+      const wrong = () => {
+        const rows = Array.from(window.testCard().root.querySelectorAll('.how-open'));
+        const lines = (boxes: Iterable<DOMRect>) => new Set(Array.from(boxes, ({ top }) => Math.round(top))).size;
+        const problems = rows.flatMap((row) => {
+          const [name, bars] = Array.from(row.children) as [Element, Element];
+          const text = document.createRange();
+          text.selectNodeContents(name);
+          const words = name.textContent!.trim().split(/\s+/).length;
+          const buttons = row.closest('.kv')!.querySelector('.btns')!.getBoundingClientRect();
+          return [
+            ...(lines(text.getClientRects()) > words ? [`"${name.textContent}" has ${lines(text.getClientRects())} lines`] : []),
+            ...(lines(Array.from(bars.children, (bar) => bar.getBoundingClientRect())) > 1 ? ['its bars are apart'] : []),
+            ...(bars.lastElementChild!.getBoundingClientRect().right > buttons.left ? ['its bars are under the buttons'] : []),
+          ];
+        });
+        return rows.length === 3 ? problems : [`${rows.length} rows`];
+      };
+      for (const [width, height, text] of [[1400, 900, 1], [1024, 768, 1], [390, 844, 1], [360, 740, 1.5]] as const) {
+        await page.setViewportSize({ width, height });
+        if (text > 1) await largerText(page, text);
+        await page.waitForFunction(`!(${wrong})().length`, undefined, { timeout: 3000 }).catch(() => {}); // the panel has settled
+        assert.deepEqual(await page.evaluate(wrong), [], `${width} × ${height}, text × ${text}`);
+      }
     },
   },
   {

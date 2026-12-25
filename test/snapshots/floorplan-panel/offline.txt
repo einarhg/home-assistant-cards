@@ -445,7 +445,7 @@
     - <div class="rchip" id="rc5" data-room="5" style="left:59.375%;top:77.292%">
     + <div class="rchip sel" id="rc5" data-room="5" style="left:59.375%;top:77.292%">
 [5] data-room=6 "Bedroom–°"
-  tap 1: button class "rchip sel"; html -6 +102 33fbf485
+  tap 1: button class "rchip sel"; html -6 +111 902be1e8
     - <polygon class="floor" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
     + <polygon class="floor sel" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
     - <div class="rchip" id="rc6" data-room="6" style="left:83.594%;top:77.292%">

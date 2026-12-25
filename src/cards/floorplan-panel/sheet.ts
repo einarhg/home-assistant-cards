@@ -127,7 +127,8 @@ function coverRows(hass: HassStates | undefined, covers: Device<'cover'>[]) {
   const mini = ({ entity }: Device<'cover'>) => `<span class="mini" style="--p:${coverPosition(hass, entity)}%"><i></i></span>`;
   const row = (name: string, some: Device<'cover'>[]) => {
     const { icon, arrows } = coverLook(hass, some[0]!.entity);
-    return kv(icon, `${esc(name)} ${some.map(mini).join('')}`, coverButtons(some.map(({ entity }) => entity).join(','), arrows));
+    const label = `<span class="how-open"><span>${esc(name)}</span><span class="minis">${some.map(mini).join('')}</span></span>`;
+    return kv(icon, label, coverButtons(some.map(({ entity }) => entity).join(','), arrows));
   };
   const [first, ...others] = covers;
   if (!first) return '';

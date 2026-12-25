@@ -506,7 +506,7 @@
 <div class="h">Curtains</div>
 <div class="kv">
 <div class="k">
-<ha-icon icon="mdi:curtains"></ha-icon>Both <span class="mini" style="--p:40%"><i></i></span><span class="mini" style="--p:0%"><i></i></span></div>
+<ha-icon icon="mdi:curtains"></ha-icon><span class="how-open"><span>Both</span><span class="minis"><span class="mini" style="--p:40%"><i></i></span><span class="mini" style="--p:0%"><i></i></span></span></span></div>
 <div class="btns">
 <button class="pill" data-act="svc" data-s="cover.open_cover" data-e="cover.demo_curtain,cover.demo_curtain_2" aria-label="Open">
 <ha-icon icon="mdi:arrow-expand-horizontal"></ha-icon></button>
@@ -518,7 +518,7 @@
 <summary>One at a time</summary>
 <div class="kv">
 <div class="k">
-<ha-icon icon="mdi:curtains"></ha-icon>Left curtain <span class="mini" style="--p:40%"><i></i></span></div>
+<ha-icon icon="mdi:curtains"></ha-icon><span class="how-open"><span>Left curtain</span><span class="minis"><span class="mini" style="--p:40%"><i></i></span></span></span></div>
 <div class="btns">
 <button class="pill" data-act="svc" data-s="cover.open_cover" data-e="cover.demo_curtain" aria-label="Open">
 <ha-icon icon="mdi:arrow-expand-horizontal"></ha-icon></button>
@@ -528,7 +528,7 @@
 <ha-icon icon="mdi:arrow-collapse-horizontal"></ha-icon></button></div></div>
 <div class="kv">
 <div class="k">
-<ha-icon icon="mdi:curtains-closed"></ha-icon>Right curtain <span class="mini" style="--p:0%"><i></i></span></div>
+<ha-icon icon="mdi:curtains-closed"></ha-icon><span class="how-open"><span>Right curtain</span><span class="minis"><span class="mini" style="--p:0%"><i></i></span></span></span></div>
 <div class="btns">
 <button class="pill" data-act="svc" data-s="cover.open_cover" data-e="cover.demo_curtain_2" aria-label="Open">
 <ha-icon icon="mdi:arrow-expand-horizontal"></ha-icon></button>

@@ -474,7 +474,10 @@ to{opacity:1}
 .facts{margin:4px 0 8px;font-size:14px;line-height:1.4;opacity:.8;overflow-wrap:anywhere}
 .each summary{min-height:36px;display:flex;align-items:center;cursor:pointer;color:#a7daff;font-size:14px}
 .btns .pill{min-width:44px}
-.mini{flex:0 1 calc(var(--u)*12);min-width:20px;height:calc(var(--u)*1.2);border-radius:calc(var(--u)*0.6);background:rgba(255,255,255,.14);overflow:hidden}
+.kv .k:has(.how-open),.how-open,.minis{flex:1}
+.how-open{min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:calc(var(--u)*0.8) calc(var(--u)*1.2)}
+.minis{display:flex;gap:calc(var(--u)*1.2)}
+.mini{flex:1 1 20px;min-width:20px;max-width:calc(var(--u)*12);height:calc(var(--u)*1.2);border-radius:calc(var(--u)*0.6);background:rgba(255,255,255,.14);overflow:hidden}
 .mini i{display:block;height:100%;width:var(--p);background:#d9c7ff}
 .danger.banner{inset:calc(var(--u)*15) auto auto 50%;transform:translateX(-50%);padding:calc(var(--u)*1.6) calc(var(--u)*3);border-radius:calc(var(--u)*3);font-size:calc(var(--u)*2.6);display:none;flex-direction:row;gap:calc(var(--u)*1.2);animation:none}
 .banner ha-icon{--mdc-icon-size:calc(var(--u)*3.6)}

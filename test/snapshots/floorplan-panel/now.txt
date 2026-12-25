@@ -519,7 +519,7 @@
     - <div class="rchip" id="rc5" data-room="5" style="left:59.375%;top:77.292%">
     + <div class="rchip sel" id="rc5" data-room="5" style="left:59.375%;top:77.292%">
 [11] data-room=6 ""
-  tap 1: button class "floor sel"; html -6 +107 77e07e90
+  tap 1: button class "floor sel"; html -6 +116 73b2a8cd
     - <polygon class="floor" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
     + <polygon class="floor sel" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
     - <div class="rchip" id="rc6" data-room="6" style="left:83.594%;top:77.292%">
@@ -581,7 +581,7 @@
     - <div class="rchip" id="rc5" data-room="5" style="left:59.375%;top:77.292%">
     + <div class="rchip sel" id="rc5" data-room="5" style="left:59.375%;top:77.292%">
 [22] data-room=6 "Bedroom19.5° · 42%"
-  tap 1: button class "rchip sel"; html -6 +107 77e07e90
+  tap 1: button class "rchip sel"; html -6 +116 73b2a8cd
     - <polygon class="floor" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
     + <polygon class="floor sel" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
     - <div class="rchip" id="rc6" data-room="6" style="left:83.594%;top:77.292%">

@@ -52,7 +52,10 @@ export const roomSheetCss = [
   `.facts{margin:4px 0 8px;font-size:14px;line-height:1.4;opacity:.8;overflow-wrap:anywhere}`,
   '.each summary{min-height:36px;display:flex;align-items:center;cursor:pointer;color:#a7daff;font-size:14px}',
   `.btns .pill{min-width:44px}`,
-  `.mini{flex:0 1 ${u(12)};min-width:20px;height:${u(1.2)};border-radius:${u(.6)};background:rgba(255,255,255,.14);overflow:hidden}`,
+  // A name, and a bar for how far each is open. The bars get what the name leaves, or go below it, so it never breaks inside a word for them.
+  '.kv .k:has(.how-open),.how-open,.minis{flex:1}',
+  `.how-open{min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:${u(.8)} ${u(1.2)}}.minis{display:flex;gap:${u(1.2)}}`,
+  `.mini{flex:1 1 20px;min-width:20px;max-width:${u(12)};height:${u(1.2)};border-radius:${u(.6)};background:rgba(255,255,255,.14);overflow:hidden}`,
   '.mini i{display:block;height:100%;width:var(--p);background:#d9c7ff}',
   `.danger.banner{inset:${u(15)} auto auto 50%;transform:translateX(-50%);padding:${u(1.6)} ${u(3)};
     border-radius:${u(3)};font-size:${u(2.6)};display:none;flex-direction:row;gap:${u(1.2)};animation:none}`,

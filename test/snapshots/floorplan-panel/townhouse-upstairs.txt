@@ -385,7 +385,7 @@
 <div class="h">Blinds</div>
 <div class="kv">
 <div class="k">
-<ha-icon icon="mdi:blinds-open"></ha-icon>Blind <span class="mini" style="--p:70%"><i></i></span></div>
+<ha-icon icon="mdi:blinds-open"></ha-icon><span class="how-open"><span>Blind</span><span class="minis"><span class="mini" style="--p:70%"><i></i></span></span></span></div>
 <div class="btns">
 <button class="pill" data-act="svc" data-s="cover.open_cover" data-e="cover.bedroom_blind" aria-label="Open">
 <ha-icon icon="mdi:arrow-up"></ha-icon></button>
