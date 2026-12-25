@@ -3,6 +3,8 @@
 
 import { say } from '../../core/say.ts';
 import { closeButton } from '../../ui/close.ts';
+import { still } from '../../ui/fly.ts';
+import { Motion } from '../../ui/motion.ts';
 import type { HomeMap } from './card.ts';
 
 export interface Overlay {
@@ -11,18 +13,25 @@ export interface Overlay {
   /** What the box has. The part draws it. */
   html(): string;
   draw(box: HTMLElement): void;
-  /** Starts its way in or `out`, and says how many milliseconds that takes. */
-  move?(box: HTMLElement, out: boolean): number;
+  /** Starts its way in or `out`. Without one it shows at once, and fades out. */
+  move?(box: HTMLElement, out: boolean): Motion;
   closed?(): void;
 }
 
 /** The ✕ in the head of what lies over the plan. */
 export const backToMap = () => closeButton('data-overlay="close"', say('Back to the map'));
 
+function fadeOut(box: HTMLElement) {
+  const motion = new Motion(300);
+  motion.add(box, [{ opacity: 1 }, { opacity: 0 }]);
+  return motion;
+}
+
 export class OverlayPart {
   card: HomeMap;
   shown: Overlay | null = null;
-  private leaving: ReturnType<typeof setTimeout> | undefined;
+  /** Its way in or out, while it lasts. */
+  private motion: Motion | undefined;
 
   constructor(card: HomeMap) {
     this.card = card;
@@ -30,7 +39,7 @@ export class OverlayPart {
 
   private get box() { return this.card.shadowRoot.getElementById('overlay'); }
   private get stage() { return this.card.shadowRoot.getElementById('stage'); }
-  /** Where copies fly, over everything. */
+  /** Where something can fly over everything. */
   get sky() { return this.card.shadowRoot.getElementById('sky')!; }
 
   toggle(overlay: Overlay) {
@@ -49,12 +58,17 @@ export class OverlayPart {
     stage.classList.add('covered');
     document.addEventListener('keydown', this.onKey);
     this.card.redraw();
-    overlay.move?.(box, false);
+    if (overlay.move && !still()) {
+      this.play(overlay.move(box, false), () => {
+        this.settle();
+        this.draw();
+      });
+    }
   }
 
   /** `at once` without its way out: the card starts over. */
   close({ atOnce = false } = {}) {
-    const { box, stage, shown } = this;
+    const { box, stage, shown, motion } = this;
     document.removeEventListener('keydown', this.onKey);
     this.shown = null;
     if (!shown || !box || !stage) return;
@@ -62,17 +76,33 @@ export class OverlayPart {
     if (atOnce) return this.clear();
     box.classList.add('leaving');
     stage.classList.replace('covered', 'landing');
-    this.leaving = setTimeout(() => this.clear(), shown.move?.(box, true) ?? 300);
+    if (still()) this.clear();
+    else {
+      motion?.turnBack(); // it was still on its way in
+      this.play(motion ?? shown.move?.(box, true) ?? fadeOut(box), () => this.clear());
+    }
     this.card.redraw();
+  }
+
+  private play(motion: Motion, then: () => void) {
+    this.motion = motion;
+    this.box!.classList.add('moving');
+    void motion.ended().then((over) => { if (over) then(); });
+  }
+
+  /** Nothing moves any more. */
+  private settle() {
+    this.motion?.cancel();
+    this.motion = undefined;
+    this.box?.classList.remove('moving');
   }
 
   /** Everything of the last one is gone. */
   private clear() {
-    clearTimeout(this.leaving);
+    this.settle();
     this.stage?.classList.remove('covered', 'landing', 'peek');
     this.box?.replaceChildren();
     this.box?.classList.remove('open', 'leaving');
-    this.sky?.replaceChildren();
   }
 
   /** Lets the plan show while something on top of it is used. */
@@ -80,8 +110,9 @@ export class OverlayPart {
     this.stage?.classList.toggle('peek', on);
   }
 
+  /** What is new while it moves waits: drawn anew, it would be there at once. */
   draw() {
-    if (this.shown && this.box) this.shown.draw(this.box);
+    if (this.shown && this.box && !this.motion) this.shown.draw(this.box);
   }
 
   /** Escape closes what is on top first: a panel or a pop-up. */

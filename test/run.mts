@@ -136,7 +136,7 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
         const sc = fixture.scenarios.find((s) => s.name === scenario);
         try {
           if (!sc) throw new Error('missing fixture');
-          await page.emulateMedia({ reducedMotion: 'no-preference' }); // a check before it may have asked for less, and so may this computer
+          await page.emulateMedia({ reducedMotion: 'no-preference' }); // what moves is checked here, and nowhere else
           await mount(page, sc);
           await check(page);
           results.set(name, `  pass ${name}`);

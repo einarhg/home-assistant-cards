@@ -324,12 +324,12 @@ export const floorplanPanel: Behavior[] = [
       const calls = () => page.evaluate(() => window.calls.splice(0));
       const bars = page.locator('#overlay .lvb');
       const button = page.locator('[data-overlay=lights]');
-      const landed = () => page.waitForFunction(() => !window.testCard().root.querySelector('.flying,.leaving'), undefined, { timeout: 3000 });
+      const landed = () => page.waitForFunction(() => !window.testCard().root.querySelector('.moving'), undefined, { timeout: 3000 });
       await page.locator('.head [data-tab=lights]').click();
       await button.click();
       await landed();
       assert.equal(await button.getAttribute('aria-expanded'), 'true');
-      assert.equal(await page.locator('#sky > *').count(), 0, 'nothing that flew stays');
+      assert.equal(await page.locator('#overlay > [aria-hidden]').count(), 0, 'nothing that flew stays');
       const places = await page.evaluate(() => Array.from(window.testCard().root.querySelectorAll('#overlay .lvb'), (bar) => {
         const { x, y } = bar.getBoundingClientRect();
         return [bar.querySelector('.lvb-n')!.textContent, x, y] as const;
@@ -352,7 +352,7 @@ export const floorplanPanel: Behavior[] = [
         await landed();
         await leave();
         await bars.first().waitFor({ state: 'detached', timeout: 3000 });
-        assert.equal(await page.locator('.covered,.landing,#sky > *').count(), 0, way);
+        assert.equal(await page.locator('.covered,.landing,.moving,#overlay > *').count(), 0, way);
       }
       assert.deepEqual(await calls(), []);
     },
@@ -376,7 +376,7 @@ export const floorplanPanel: Behavior[] = [
       assert.equal(await page.locator('#lights-room .rt b').textContent(), 'Kitchen');
       await page.waitForFunction(() => window.testCard().root.querySelector('#rv0')!.textContent === '50%', undefined, { timeout: 3000 }); // these lamps never answer
       await page.locator('[data-overlay=lights]').click();
-      await page.waitForFunction(() => !window.testCard().root.querySelector('.flying'), undefined, { timeout: 3000 });
+      await page.waitForFunction(() => !window.testCard().root.querySelector('.moving'), undefined, { timeout: 3000 });
       let shown: string | null = '';
       await swipe(page, '#overlay [data-i="0"] .lvb-i', [.5, .5], [2.5, .5], async () => { // from its switch on
         assert.equal(await page.locator('.peek').count(), 1, 'the plan shows through');
@@ -396,8 +396,104 @@ export const floorplanPanel: Behavior[] = [
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.locator('.head [data-tab=lights]').click();
       await page.locator('[data-overlay=lights]').click();
-      assert.equal(await page.locator('.flying,#sky > *').count(), 0);
+      assert.equal(await page.locator('.moving').count(), 0);
       assert.equal(await page.locator('#overlay .lvb').count(), 8);
+      await page.locator('[data-overlay=lights]').click();
+      assert.equal(await page.locator('.covered,.landing,#overlay > *').count(), 0, 'and the plan too');
+    },
+  },
+  {
+    name: 'a room’s label opens into its tile: its name and number go along inside it, and keep their shape', scenario: 'now',
+    async check(page) {
+      for (const [tab, copies] of [['lights', 16], ['climate', 12]] as const) {
+        await page.locator(`.head [data-tab=${tab}]`).click();
+        for (const out of [false, true]) {
+          const seen = await page.evaluate(({ tab, out }) => {
+            const { root } = window.testCard();
+            window.testElement(root, `[data-overlay=${tab}]`, HTMLButtonElement).click();
+            const moves = root.getAnimations().filter(({ effect }) => effect!.getComputedTiming().iterations === 1);
+            const at = (part: number) => moves.forEach((move) => { move.pause(); move.currentTime = part * Number(move.effect!.getComputedTiming().endTime); });
+            const words = (el: Element) => {
+              const range = document.createRange();
+              range.selectNodeContents(el.lastChild!);
+              return range.getBoundingClientRect();
+            };
+            const labels = [...root.querySelectorAll('.rchip')];
+            const tiles = [...root.querySelectorAll('#overlay .tiles > *')];
+            const copies = Array.from(root.querySelectorAll<HTMLElement>('#overlay > [aria-hidden]'), (copy) => {
+              const [tile, kind] = [tiles[Number(copy.style.zIndex)]!, copy.className.slice(-1)];
+              const real = tile.querySelector(`[class$="-${kind}"]:not(button)`)!;
+              const name = tile.querySelector('[class$="-n"]')!.textContent!;
+              return { copy, tile, real, label: labels.find((label) => label.textContent!.includes(name))!.querySelector(`.${kind}`)!, about: `${name} ${kind}` };
+            });
+            const wrong = new Set<string>();
+            for (let part = 0; part <= 1; part += 0.05) {
+              at(part);
+              for (const { copy, tile, about } of copies) {
+                const [text, frame, { a, d }] = [words(copy), tile.getBoundingClientRect(), new DOMMatrix(getComputedStyle(copy).transform)];
+                if (Math.abs(a - d) > 0.001) wrong.add(`${about} is stretched`);
+                if (text.left < frame.left - 1 || text.top < frame.top - 1 || text.right > frame.right + 1 || text.bottom > frame.bottom + 1) wrong.add(`${about} is outside its tile`);
+              }
+            }
+            const same = (a: DOMRect, b: DOMRect) => Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1 && Math.abs(a.height - b.height) < 1;
+            at(out ? 1 : 0);
+            for (const { copy, label, about } of copies) if (!same(words(copy), words(label))) wrong.add(`${about} isn’t where the label has it`);
+            at(out ? 0 : 1);
+            for (const { copy, real, about } of copies) if (!same(words(copy), words(real))) wrong.add(`${about} isn’t where the tile has it`);
+            for (const { copy, real, about } of copies) if (getComputedStyle(copy).color !== getComputedStyle(real).color) wrong.add(`${about} has another colour`);
+            moves.forEach((move) => move.finish());
+            return { copies: copies.length, wrong: [...wrong] };
+          }, { tab, out });
+          assert.deepEqual(seen, { copies, wrong: [] }, `${tab}, ${out ? 'on the way back' : 'on the way in'}`);
+          await page.waitForFunction(() => !window.testCard().root.querySelector('.moving,#overlay > [aria-hidden]'), undefined, { timeout: 3000 });
+        }
+      }
+    },
+  },
+  {
+    name: 'a list that is closed while it opens goes back the way it came', scenario: 'now',
+    async check(page) {
+      await page.locator('.head [data-tab=lights]').click();
+      for (const reached of [0, 220]) {
+        const [before, after] = await page.evaluate((reached) => {
+          const { root } = window.testCard();
+          const button = () => window.testElement(root, '[data-overlay=lights]', HTMLButtonElement).click();
+          button();
+          const moves = root.getAnimations().filter(({ effect }) => effect!.getComputedTiming().iterations === 1);
+          if (reached) moves.forEach((move) => { move.pause(); move.currentTime = reached; });
+          const place = () => Array.from(root.querySelectorAll('#overlay .lvb'), (bar) => Math.round(bar.getBoundingClientRect().y));
+          const before = place();
+          button();
+          const after = place();
+          if (reached) moves.forEach((move) => move.play());
+          return [before, after] as const;
+        }, reached);
+        assert.equal(before.length, 8);
+        assert.deepEqual(after, before, `after ${reached} ms`);
+        await page.waitForFunction(() => !window.testCard().root.querySelector('.covered,.landing,.moving,#overlay > *'), undefined, { timeout: 3000 });
+        assert.equal(await page.locator('#over').evaluate((labels) => getComputedStyle(labels).opacity), '1');
+      }
+    },
+  },
+  {
+    name: 'what is new while the list opens shows once it is there, and disturbs nothing on the way', scenario: 'now',
+    async check(page) {
+      await page.locator('.head [data-tab=lights]').click();
+      const same = await page.evaluate(() => {
+        const { card, root } = window.testCard();
+        window.testElement(root, '[data-overlay=lights]', HTMLButtonElement).click();
+        const moves = root.getAnimations().filter(({ effect }) => effect!.getComputedTiming().iterations === 1);
+        const bar = root.querySelector('#overlay .lvb');
+        const states = Object.fromEntries(Object.entries(card.hass.states).map(([id, state]) => [id, id.startsWith('light.') ? { ...state!, state: 'off' } : state]));
+        card.hass = { ...card.hass, states };
+        const same = bar === root.querySelector('#overlay .lvb');
+        moves.forEach((move) => move.finish());
+        return same;
+      });
+      assert.ok(same);
+      await page.waitForFunction(() => !window.testCard().root.querySelector('.moving'), undefined, { timeout: 3000 });
+      assert.equal(await page.locator('#lights-on').textContent(), 'All dark');
+      assert.equal(await page.locator('#overlay .lvb.on').count(), 0);
     },
   },
   {
@@ -468,9 +564,14 @@ export const floorplanPanel: Behavior[] = [
       assert.deepEqual(await library.locator('.gh').allTextContents(), ['Artists', 'Songs']);
       await library.locator('[aria-label="Close search"]').click({ timeout: 2000 });
       assert.deepEqual(await names(), ['Evening', 'Example Album', 'Morning']);
-      await library.locator('.th').first().click({ timeout: 2000 });
+      // Its cover flies on when the library is gone.
+      await library.locator('.th').first().evaluate((cover: HTMLElement) => {
+        cover.click();
+        window.testElement(window.testCard().root, '.record', HTMLElement).getAnimations().forEach((flight) => flight.pause());
+      });
       assert.deepEqual(await calls(), [play('library://playlist/2', 'replace')]);
       await library.waitFor({ state: 'detached', timeout: 3000 });
+      await page.locator('.record').evaluate((record) => record.getAnimations().forEach((flight) => flight.play()), undefined, { timeout: 2000 });
       assert.equal(await page.locator('.toast.on').textContent(), 'Playing Evening');
       assert.ok(await page.locator('#rc-mu').isVisible(), 'Home has its panel again');
       await page.locator('.record').waitFor({ state: 'detached', timeout: 3000 }); // it has flown to the speaker

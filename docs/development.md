@@ -33,9 +33,10 @@ Run `npm test` before pushing. What doesn't depend on each other runs side by si
 [Fixtures](../test/fixtures/) define scenarios: a home, its states, and what to tap first. Most start from
 `config/example` and [its states](../test/states.mts). `home` changes its settings, and `base: 'townhouse'` takes the
 other home. They are in English. The [runner](../test/run.mts) records HTML, and for every tap its service calls, notifications and
-[the elements that it changed](../test/changes.ts): how many went and came, and the first of them. Read
-**every** changed snapshot before you accept it: `npm run test:update`, then `git diff`. When you retire a scenario,
-remove its snapshot and adjust the [smallest number of scenarios](../test/coverage.mts).
+[the elements that it changed](../test/changes.ts): how many went and came, and the first of them. Its pages ask for less
+movement, so that nothing is recorded halfway: what moves has behaviour checks. Read **every** changed snapshot before you
+accept it: `npm run test:update`, then `git diff`. When you retire a scenario, remove its snapshot and adjust the [smallest
+number of scenarios](../test/coverage.mts).
 
 `npm run test:behavior -- --webkit` does the behaviour checks in Safari's engine, the one on iPhones and iPads. Do it when
 you change how a card is laid out or takes a touch. It needs `npx playwright install webkit` once. A test can't drag with a

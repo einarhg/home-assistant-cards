@@ -31,7 +31,7 @@ export class ClimatePart {
 
   constructor(card: HomeMap) {
     this.card = card;
-    this.tiles = new RoomTiles(card, { name: '.rd-n', value: '.rd-v', rest: '.rd>:last-child' });
+    this.tiles = new RoomTiles(card, { name: '.rd-n', value: '.rd-v', rest: 'small,.cr-day' });
   }
 
   get open() {
@@ -173,7 +173,7 @@ export class ClimatePart {
         metric, history: this.day.history, pending: this.pending(one), shown: one.id === room?.id, attrs: `data-climate="room" data-v="${esc(one.id)}"`,
       })).join(''));
     },
-    move: (box, out) => this.tiles.fly(box, new Map(Array.from(box.querySelectorAll<HTMLElement>('.rd'), (tile) => [tile.dataset.v!, tile])), out),
+    move: (box, out) => this.tiles.move(box, new Map(Array.from(box.querySelectorAll<HTMLElement>('.rd'), (tile) => [tile.dataset.v!, tile])), out),
     closed: () => { if (this.metric === 'valve') this.metric = 'temperature'; },
   };
 }

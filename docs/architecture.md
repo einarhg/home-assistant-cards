@@ -125,6 +125,7 @@ What goes wrong most often:
 | Fill the screen, or fix something to it, clear of Home Assistant's top bar and a phone's camera and home bar | `pageHeight`, `TOP_EDGE` and `BOTTOM_EDGE` in `ui/styles.ts` |
 | Open Home Assistant's menu where its top bar is hidden, or know how high that bar is | `ui/menu.ts` |
 | Move something from one place on the screen to another | `ui/fly.ts` |
+| Let several things move on one clock, and turn back halfway | `Motion` in `ui/motion.ts` |
 | Lay something over the Home Map's plan | an `Overlay` for `overlay-part.ts`, and `RoomTiles` when it has a tile for each room |
 | Style a page, card, toast or button | `ui/styles.ts`, `ui/panel.ts`, `ui/colors.ts` |
 

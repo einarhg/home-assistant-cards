@@ -103,10 +103,11 @@ light are darker. Tap a room to open [its
 lights](#a-rooms-lights) beside the plan. Drag sideways across a room to dim it: the light on the plan follows. A folded
 phone has no room for the lamps' buttons, and there a tap on a strip is one on its room.
 
-**All rooms** turns the plan into a list. The names, levels and lamps fly from their rooms into a bar for each, left and right
-as on the plan. Drag a bar to dim its room, and everything else steps aside so you see the light change. Its icon switches the
-room, the small buttons switch one lamp, and holding one sets its colour. **Dim**, **Warm** and **Bright** are for every light
-that is on. The same button, ✕, Escape or a tap beside the list goes back to the plan. **All off** is always in the panel.
+**All rooms** turns the plan into a list. Each room's label, with its name and level, opens into a bar, left and right as on the
+plan, and closes into the label again on the way back. A device that asks for less motion shows the list at once. Drag a bar to
+dim its room, and everything else steps aside so you see the light change. Its icon switches the room, the small buttons switch
+one lamp, and holding one sets its colour. **Dim**, **Warm** and **Bright** are for every light that is on. The same button, ✕,
+Escape or a tap beside the list goes back to the plan. **All off** is always in the panel.
 
 ### Climate
 

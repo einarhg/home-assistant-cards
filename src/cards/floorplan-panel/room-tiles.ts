@@ -1,39 +1,37 @@
-// A tile for each room over the plan, in two columns that follow the plan. What the plan says about a room flies from there
-// into its tile and back: its name, its reading, and in Lights its lamps.
+// A tile for each room over the plan, in two columns that follow the plan. A room's label on the plan opens into its tile: the tile
+// grows out of it, and its name and reading go along. On the way back the tile closes into the label.
 
-import type { Point } from '../../home/plan.ts';
-import { EASE, between, fly, still } from '../../ui/fly.ts';
-import type { Box } from '../../ui/fly.ts';
+import { between, copyWords, EASE } from '../../ui/fly.ts';
+import { Motion } from '../../ui/motion.ts';
+import type { Span } from '../../ui/motion.ts';
 import type { HomeMap } from './card.ts';
 
-const FLIGHT = 440;
-/** Between one tile's start and the next one's. */
-const STEP = 16;
+/** How long a tile is on its way, and how much later than the first one the last one leaves, in milliseconds. */
+const OPENING = { way: 400, spread: 60 }, CLOSING = { way: 300, spread: 40 };
+/** The label turns into the tile in this time, and back: half of it before the tile leaves, or once it is there again. */
+const SWAP = 80;
 
-/** Where in a tile the parts are that fly, as selectors. */
-export interface TileParts { name: string; value: string; lamps?: string; /** Appears at the end. */ rest: string }
+/** Where in a tile the parts are, as selectors. */
+export interface TileParts { name: string; value: string; /** What the label doesn't have. */ rest: string }
 
 export class RoomTiles {
   private card: HomeMap;
   private parts: TileParts;
-  private landed: ReturnType<typeof setTimeout> | undefined;
 
   constructor(card: HomeMap, parts: TileParts) {
     this.card = card;
     this.parts = parts;
   }
 
-  private roomOnPlan(id: string | undefined) {
-    const { rooms } = this.card.floor;
-    const index = rooms.findIndex((room) => room.id === id);
-    return index < 0 ? undefined : { room: rooms[index]!, index };
+  private indexOnPlan(id: string) {
+    return this.card.floor.rooms.findIndex((room) => room.id === id);
   }
 
   /** The rooms by twos: what is on the left of the plan on the left, each side from top to bottom. Rooms on no plan come last. */
   arranged<T extends { id: string }>(rooms: readonly T[]): T[] {
-    const { model } = this.card;
+    const { floor, model } = this.card;
     const placed = rooms.flatMap((row) => {
-      const corners = this.roomOnPlan(row.id)?.room.outline.map((corner) => model.planPercent(...corner));
+      const corners = floor.rooms[this.indexOnPlan(row.id)]?.outline.map((corner) => model.planPercent(...corner));
       if (!corners) return [];
       const middle = (axis: 0 | 1) => (Math.min(...corners.map((p) => p[axis])) + Math.max(...corners.map((p) => p[axis]))) / 2;
       return [{ row, x: middle(0), y: middle(1) }];
@@ -44,56 +42,62 @@ export class RoomTiles {
     return [...pairs, ...rooms.filter((row) => !pairs.includes(row))];
   }
 
-  /** `tiles`: each room's element. How long it takes, in milliseconds. */
-  fly(box: HTMLElement, tiles: Map<string, HTMLElement>, out: boolean) {
-    const { card, card: { overlay: { sky }, shadowRoot: root }, parts } = this;
-    const plan = root.getElementById('plan')?.getBoundingClientRect();
-    clearTimeout(this.landed);
-    sky.replaceChildren();
-    // Closed while it still opened: from where everything was going.
-    for (const el of box.querySelectorAll('*')) el.getAnimations().forEach((animation) => animation.cancel());
-    if (!plan || still()) return 0;
-    const at = (point: Point) => {
-      const [left, top] = card.model.planPercent(...point);
-      return [plan.x + (plan.width * left) / 100, plan.y + (plan.height * top) / 100] as const;
-    };
-    box.classList.add('flying');
-    [...tiles].forEach(([id, tile], place) => {
-      const delay = STEP * (out ? tiles.size - 1 - place : place);
-      const timing = { out, delay, duration: FLIGHT };
-      const onPlan = this.roomOnPlan(id);
-      const ways = (far: Keyframe, near: Keyframe) => (out ? [near, far] : [far, near]);
-      const rest = tile.querySelector<HTMLElement>(parts.rest);
-      rest?.animate(ways({ opacity: 0 }, { opacity: 1 }), { duration: 200, delay: out ? 0 : delay + 240, fill: 'both' });
-      if (!onPlan) return void tile.animate(ways({ opacity: 0 }, { opacity: 1 }), { duration: FLIGHT / 2, delay, fill: 'both' });
-      const chip = root.getElementById(`rc${onPlan.index}`);
-      for (const [from, to] of [['.n', parts.name], ['.v', parts.value]] as const) {
-        const [there, here] = [chip?.querySelector(from)?.getBoundingClientRect(), tile.querySelector<HTMLElement>(to)];
-        if (there && here) fly(sky, here, there, timing);
+  /** The way in, or `out`. `tiles`: each room's element. */
+  move(box: HTMLElement, tiles: Map<string, HTMLElement>, out: boolean) {
+    const list = box.querySelector<HTMLElement>('.tiles')!;
+    if (list.scrollTop) list.style.overflow = 'auto'; // else it would jump to its top (.moving)
+    const view = list.getBoundingClientRect();
+    const flights = [...tiles].map(([id, tile]) => this.flight(box, view, id, tile)); // before anything has moved
+
+    const { way, spread } = out ? CLOSING : OPENING;
+    const length = SWAP / 2 + spread + way;
+    const motion = new Motion(length);
+    const swap: Span = out ? [length - SWAP, length] : [0, SWAP];
+    const late: Span = out ? [0, SWAP] : [length - way / 2, length];
+    const looks = (far: Keyframe, near: Keyframe) => (out ? [near, far] as const : [far, near] as const);
+    const show = (el: Element, when: Span) => motion.add(el, looks({ opacity: 0 }, { opacity: 1 }), when);
+
+    flights.forEach(({ tile, far, words, rest }, n) => {
+      const nth = (out ? flights.length - 1 - n : n) / Math.max(1, flights.length - 1);
+      const start = spread * nth + (out ? 0 : SWAP / 2);
+      const go = (el: Element, from: string) => motion.add(el, looks({ transform: from }, { transform: 'none' }), [start, start + way], EASE);
+      if (!far) return show(tile, late);
+      show(tile, swap);
+      go(tile, far);
+      for (const el of rest) show(el, late);
+      const keep = (el: Element, look: Keyframe) => motion.add(el, [look, look]);
+      keep(tile, { zIndex: n }); // a tile and its words lie on the ones before
+      for (const { el, copy, from } of words) {
+        copy.style.zIndex = `${n}`;
+        motion.bring(copy, box);
+        keep(el, { visibility: 'hidden' });
+        show(copy, swap);
+        go(copy, from);
       }
-      for (const lamp of parts.lamps ? tile.querySelectorAll<HTMLElement>(parts.lamps) : []) {
-        const n = Number(lamp.dataset.n);
-        const button = root.getElementById(`fx${onPlan.index}-${n}`)?.getBoundingClientRect();
-        const { x, y } = onPlan.room.lamps[n]!;
-        const [left, top] = at([x, y]);
-        // A phone's plan has the light of a lamp, and no button.
-        fly(sky, lamp, button?.width ? button : { x: left - 5, y: top - 5, width: 10, height: 10 }, { ...timing, fade: !button?.width });
-      }
-      const corners = onPlan.room.outline.map(at);
-      const [xs, ys] = [corners.map(([x]) => x), corners.map(([, y]) => y)];
-      const shape: Box = { x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) };
-      const far = { transform: between(shape, tile.getBoundingClientRect()), transformOrigin: '0 0', opacity: 0 };
-      tile.animate(ways(far, { transform: 'none', transformOrigin: '0 0', opacity: 1 }), { duration: FLIGHT, delay, easing: EASE, fill: 'both' });
     });
-    const whole = FLIGHT + STEP * tiles.size + 40;
-    if (!out) this.landed = setTimeout(() => this.land(box), whole);
-    return whole;
+    show(box.querySelector('.over-head')!, late);
+    motion.add(this.card.shadowRoot.getElementById('over')!, looks({ opacity: 1 }, { opacity: 0 }), swap);
+    return motion;
   }
 
-  /** The copies make way for the real ones. */
-  private land(box: HTMLElement) {
-    box.classList.remove('flying');
-    this.card.overlay.sky.replaceChildren();
-    for (const el of box.querySelectorAll('*')) el.getAnimations().forEach((animation) => animation.cancel());
+  /** What of a tile comes from its room's label, and from where: nothing without a label, or when the tile is scrolled out of `view`. */
+  private flight(box: HTMLElement, view: DOMRect, id: string, tile: HTMLElement) {
+    const { card, parts } = this;
+    const label = card.shadowRoot.getElementById(`rc${this.indexOnPlan(id)}`);
+    const near = tile.getBoundingClientRect();
+    const rest = [...tile.querySelectorAll<HTMLElement>(parts.rest)];
+    const words: { el: HTMLElement; copy: HTMLElement; from: string }[] = [];
+    if (!label?.offsetWidth || near.top > view.bottom || near.bottom < view.top) return { tile, words, rest };
+    const isSeen = (el: HTMLElement) => {
+      const { top, bottom } = el.getBoundingClientRect();
+      return top >= view.top && bottom <= view.bottom;
+    };
+    for (const [there, here] of [['.n', parts.name], ['.v', parts.value]] as const) {
+      const [other, el] = [label.querySelector(there)!, tile.querySelector<HTMLElement>(here)!];
+      const flying = isSeen(el) && copyWords(box, el, other);
+      if (flying) words.push({ el, copy: flying.copy, from: flying.far });
+      else rest.push(el);
+    }
+    return { tile, words, rest, far: between(label.getBoundingClientRect(), near) };
   }
 }

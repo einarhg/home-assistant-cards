@@ -507,10 +507,10 @@
     - <polygon class="floor" id="fl-8" data-room="8" points="300,780 1240,780 1240,920 300,920" style="--reading: #4da3ff;"></polygon>
     + <polygon class="floor sel" id="fl-8" data-room="8" points="300,780 1240,780 1240,920 300,920" style="--reading: #4da3ff;"></polygon>
 [7] data-overlay=climate "Back to the mapLast 24 hours"
-  tap 1: button text "All roomsLast 24 hours"; html -7 +21 c328795a
+  tap 1: html -80 +8 ed7b3598
     - <div class="stage covered" id="stage">
-    + <div class="stage landing" id="stage">
+    + <div class="stage" id="stage">
     - <div class="overlay open over-climate" id="overlay">
-    + <div class="overlay open over-climate leaving flying" id="overlay">
+    - <div class="over-head">
 [8] data-climate=page "More"
   tap 1: navigate /dashboard-climate/graphs

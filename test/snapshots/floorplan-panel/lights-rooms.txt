@@ -475,11 +475,11 @@
     - <div class="toast" id="toast"></div>
     + <div class="toast on" id="toast">Bright</div>
 [3] data-overlay=close ""
-  tap 1: html -6 +64 43049970
+  tap 1: html -118 +5 a0abfac2
     - <div class="stage covered" id="stage">
-    + <div class="stage landing" id="stage">
+    + <div class="stage" id="stage">
     - <div class="overlay open over-lights" id="overlay">
-    + <div class="overlay open over-lights leaving flying" id="overlay">
+    - <div class="over-head">
 [4] data-i=3 data-rooms=switch ""
   tap 1: call light.turn_on {"entity_id":["light.demo_entry"]}; toast "Entry lights on"; html -1 +1
     - <div class="toast" id="toast"></div>
@@ -557,11 +557,11 @@
 [32] data-n=0 data-i=7 data-rooms=lamp ""
   tap 1: call light.turn_off {"entity_id":["light.demo_outdoor_stringlight"]}
 [33] data-overlay=lights "Back to the map4 of 8 lit"
-  tap 1: button text "All rooms4 of 8 lit"; html -6 +64 43049970
+  tap 1: html -118 +5 a0abfac2
     - <div class="stage covered" id="stage">
-    + <div class="stage landing" id="stage">
+    + <div class="stage" id="stage">
     - <div class="overlay open over-lights" id="overlay">
-    + <div class="overlay open over-lights leaving flying" id="overlay">
+    - <div class="over-head">
 [34] slide data-i=0 data-rooms=bar "Kitchen50%"
   tap 1: slid; call light.turn_on {"entity_id":["light.demo_kitchen"],"brightness_pct":67}; button text "Kitchen67%"; button class "lvb on sel held"; html -10 +10 235a7289
     - <div class="stage covered" id="stage">

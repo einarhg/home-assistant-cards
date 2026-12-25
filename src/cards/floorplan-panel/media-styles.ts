@@ -54,7 +54,6 @@ export const mediaCss = `
   .over-music{--close:52px}
   .over-music home-music-library{flex:1;min-height:0}
   .over-music>.x{position:absolute;top:4px;right:0}
-  .over-music.leaving{opacity:0;transition:opacity .3s}
   .record{position:absolute;background:#1c2744 center/cover;box-shadow:0 8px 30px #000a;transform-origin:0 0}
   .record::after{content:"";position:absolute;inset:44%;border-radius:50%;background:#0b1226}
   ${onlyFor(':host(.isport)', `

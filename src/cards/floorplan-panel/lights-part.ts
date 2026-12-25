@@ -48,7 +48,7 @@ export class LightsPart {
 
   constructor(card: HomeMap) {
     this.card = card;
-    this.tiles = new RoomTiles(card, { name: '.lvb-n', value: '.lvb-v', lamps: '.lamp', rest: '.lvb-i' });
+    this.tiles = new RoomTiles(card, { name: '.lvb-n', value: '.lvb-v', rest: '.lvb-i,.lvb-b' });
     this.controls = new RoomControls(card, {
       rows: () => this.rows, pick: (row) => this.pick(row.id), adjust: (lamp) => card.sheet.lights.adjust(() => lamp), released: () => this.forget(),
       held: (bar) => {
@@ -196,7 +196,7 @@ export class LightsPart {
     },
     move: (box, out) => {
       const bars = [...box.querySelectorAll<HTMLElement>('.rooms>.lvb')];
-      return this.tiles.fly(box, new Map(bars.map((bar) => [this.rows[Number(bar.dataset.i)]!.id, bar])), out);
+      return this.tiles.move(box, new Map(bars.map((bar) => [this.rows[Number(bar.dataset.i)]!.id, bar])), out);
     },
     closed: () => this.controls.reset(),
   };

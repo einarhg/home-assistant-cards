@@ -11,10 +11,12 @@ export const overlayCss = `
   .overlay{position:absolute;inset:0;z-index:2;display:none;flex-direction:column;gap:12px}
   .overlay.open{display:flex}
   .overlay.leaving{pointer-events:none}
-  .plan{transition:opacity .45s}
-  .over{transition:opacity .25s}
+  .overlay.moving{overflow:visible clip}
+  .moving .tiles{overflow:visible}
+  .plan{transition:opacity .4s}
   .covered .plan{opacity:.5}
-  :is(.covered,.landing) .over{opacity:0;pointer-events:none;transition:none}
+  :is(.covered,.landing) .over{pointer-events:none}
+  .covered .over{opacity:0}
   .over-head{flex:none;display:flex;align-items:center;gap:8px;min-height:46px;transition:opacity .2s}
   .over-head>b{font-size:20px;font-weight:600;white-space:nowrap}
   .over-head>span{flex:1;min-width:0;margin-left:4px;font-size:14px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -25,7 +27,6 @@ export const overlayCss = `
     margin:-2px;padding:2px;overflow:auto;scrollbar-width:none}
   .tiles>*{background:${GLASS};border:1px solid rgba(255,255,255,.16);border-radius:22px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
     transition:background .2s,opacity .2s,border-color .3s}
-  .flying .over-head,.leaving .over-head{opacity:0}
   .sky{position:absolute;inset:0;z-index:30;overflow:hidden;pointer-events:none}
   .over-btn{display:flex;align-items:center;gap:14px;min-height:60px;padding:0 16px;border-radius:20px;text-align:left;background:rgba(255,255,255,.1);
     border:1px solid rgba(255,255,255,.15);transition:background .3s,border-color .3s,scale .12s}
@@ -58,5 +59,5 @@ export const overlayCss = `
     .over-btn small{font-size:12px}
     .over-btn:not([aria-expanded]){flex-direction:column;justify-content:center;gap:1px;padding:0 9px}
     .over-btn:not([aria-expanded]) b{font-size:12px}`)}
-  @media(prefers-reduced-motion:reduce){.plan,.over,.overlay,.tiles>*{transition:none}}
+  @media(prefers-reduced-motion:reduce){.plan,.tiles>*{transition:none}}
 `;
