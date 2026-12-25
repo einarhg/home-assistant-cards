@@ -132,8 +132,8 @@ ha_manage_hacs(action="download", repository_id="einarhg/home-assistant-cards", 
 
 ## The page in the Marketplace
 
-Home Assistant's Marketplace shows [README.md](../README.md), as it was in the version it offers: a change shows there with the next
-release. Its first lines and pictures are for people who decide whether to install the cards, so keep them short and without anything that
+Home Assistant's Marketplace shows [README.md](../README.md) as it was in the newest release, or in the version that the home has
+installed. A change shows there with the next release, and in a home with the cards once it has that one. Its first lines and pictures are for people who decide whether to install the cards, so keep them short and without anything that
 only matters in this repository. The Marketplace's own texts are elsewhere: the name is in `hacs.json`, and the line below it is the
 description of the repository on GitHub.
 
