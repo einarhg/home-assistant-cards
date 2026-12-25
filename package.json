@@ -14,9 +14,12 @@
     "plan": "node tools/plan.mts",
     "report": "node tools/report.mts",
     "reference": "node tools/reference.mts",
+    "pictures": "node tools/pictures.mts",
     "release": "node tools/release.mts"
   },
   "devDependencies": {
+    "@fontsource-variable/roboto": "5.3.1",
+    "@mdi/js": "7.4.47",
     "@types/node": "24.19.5",
     "esbuild": "0.28.2",
     "playwright": "1.63.0",

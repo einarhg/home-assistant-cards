@@ -90,7 +90,7 @@ A change is done when all of this is true:
 | You changed | Update |
 |---|---|
 | A setting | `src/home/settings.ts`, `npm run reference`, an example home in `config/`, `test/unit/settings.test.mts` |
-| What a card shows or does | A scenario in `test/fixtures/`, [docs/cards.md](docs/cards.md) |
+| What a card shows or does | A scenario in `test/fixtures/`, [docs/cards.md](docs/cards.md), and [the pictures](docs/development.md#the-page-in-the-marketplace) if it is on one |
 | A text | [Every file in languages/](languages/README.md#for-whoever-changes-the-code) |
 | Support for a device or brand | Its recorded states in a test, the table in [docs/devices.md](docs/devices.md) |
 | Where code lives, or a known exception | [docs/architecture.md](docs/architecture.md) |

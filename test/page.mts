@@ -39,10 +39,13 @@ const ART_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300
 /** Loads the page anew, so that nothing is left on it. */
 export const load = (page: Page) => page.goto(HARNESS);
 
-/** A page to draw on, which asks for less movement: nothing is caught halfway. `problem` hears of every error on it. */
-export async function openPage(browser: Browser, cards: Buffer, { timezone }: Pick<Fixture, 'timezone'>, problem: (text: string) => void) {
+/**
+ * A page to draw on, which asks for less movement: nothing is caught halfway. `problem` hears of every error on it. `sharp`: how many
+ * dots a picture of it has for each pixel.
+ */
+export async function openPage(browser: Browser, cards: Buffer, { timezone, sharp = 1 }: Pick<Fixture, 'timezone'> & { sharp?: number }, problem: (text: string) => void) {
   const page = await browser.newPage({
-    viewport: { width: VIEWPORTS.wide[0], height: VIEWPORTS.wide[1] }, reducedMotion: 'reduce',
+    viewport: { width: VIEWPORTS.wide[0], height: VIEWPORTS.wide[1] }, reducedMotion: 'reduce', deviceScaleFactor: sharp,
     ...(timezone ? { timezoneId: timezone } : {}),
   });
   page.on('pageerror', (e) => problem(`page error: ${e.message}`));

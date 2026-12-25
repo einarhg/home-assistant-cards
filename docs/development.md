@@ -3,6 +3,21 @@
 The rules for changes are in [AGENTS.md](../AGENTS.md). How the code is organised is in
 [architecture.md](architecture.md).
 
+## Try it
+
+With Node.js 24:
+
+```sh
+npm ci
+npx playwright install chromium
+npm test
+npm run plan -- townhouse
+```
+
+The last one draws an example home into `config/townhouse/preview/`.
+
+## Commands
+
 | Command | What it does |
 |---|---|
 | `npm test` | Everything below under [Tests](#tests) |
@@ -11,6 +26,7 @@ The rules for changes are in [AGENTS.md](../AGENTS.md). How the code is organise
 | `npm run report` | How the settings fit Home Assistant, and which devices could do more. `-- --draft` makes first settings |
 | `npm run plan` | Checks the floor plan, says how big each room is, and draws it. [More](floor-plan.md) |
 | `npm run reference` | Makes [settings.md](settings.md) and the JSON Schema from the rules |
+| `npm run pictures` | Draws the [pictures in README.md](#the-page-in-the-marketplace), after `npm run build` |
 | `npm run release` | Says what is new since the last [release](#releases). With `-- patch`, `minor`, `major` or `test` it publishes one |
 
 The tools work on the home in `config/local/`. `CARDS_HOME=townhouse` picks another folder.
@@ -113,3 +129,14 @@ ha_manage_hacs(action="download", repository_id="einarhg/home-assistant-cards", 
   one when you are done. The Marketplace doesn't recognise a repository that has nothing but test versions.
 - **When GitHub's tests fail,** there is no release, and the tag alone does nothing. The run's page says which test failed.
   Mend it and publish the next version. If only GitHub's machine was slow, **Re-run jobs** there makes the same version.
+
+## The page in the Marketplace
+
+Home Assistant's Marketplace shows [README.md](../README.md), as it was in the version it offers: a change shows there with the next
+release. Its first lines and pictures are for people who decide whether to install the cards, so keep them short and without anything that
+only matters in this repository. The Marketplace's own texts are elsewhere: the name is in `hacs.json`, and the line below it is the
+description of the repository on GitHub.
+
+The pictures are in `docs/pictures/`. `npm run pictures` draws them from the cards as they are, `-- lights` only one. When a card looks
+different, draw them again in the same commit. [tools/picture-scenes.mts](../tools/picture-scenes.mts) says what is on them: the townhouse,
+with made-up states, songs and covers. **Never take one of a real home.**

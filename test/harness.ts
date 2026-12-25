@@ -58,8 +58,8 @@ declare global {
   }
 }
 
-// Stand-in for HA's <ha-icon>: a faint square of the icon's size, so layouts match HA's.
-customElements.define('ha-icon', class extends HTMLElement {
+// Stand-in for HA's <ha-icon>: a faint square of the icon's size, so layouts match HA's. tools/pictures.mts brings real ones.
+if (!customElements.get('ha-icon')) customElements.define('ha-icon', class extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: 'open' }).innerHTML =

@@ -6,7 +6,7 @@ follow it too.
 **You need** a connection to their Home Assistant through [ha-mcp](https://github.com/homeassistant-ai/ha-mcp), a
 picture of the home with one length you know, and answers to [the questions](#the-questions). A copy of this repository
 and Node.js 24 make it easier: they check the settings and draw the plan before anything goes to Home Assistant. The
-first two commands [here](../README.md#try-it) prepare the copy. The second gets the browser that draws the plan.
+first two commands [here](development.md#try-it) prepare the copy. The second gets the browser that draws the plan.
 
 **Versions.** The cards run every day on Home Assistant 2026.12. The Marketplace offers them from 2026.3 on, but nobody has tried
 them on anything that old: with an older one than 2026.12, say so to the person first. Every screen needs a browser from 2023 or later:
