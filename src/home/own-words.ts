@@ -13,10 +13,9 @@ export type OwnWords = Record<string, Wording>;
 export const formsOf = (language: string) => new Intl.PluralRules(language).resolvedOptions().pluralCategories as readonly string[];
 const holesIn = (words: string) => [...new Set([...words.matchAll(HOLE)].map(([, name]) => name!))];
 
-/** What is wrong with some words for a text: they go into HTML as they are, and can only have braces that the text has too. */
+/** What is wrong with some words for a text: they can only have braces that the text has too. */
 export function flawIn(words: string, text: string): string | undefined {
   if (!words.trim()) return say('is empty');
-  if (/[<>"]|&(?! )/.test(words)) return say('can’t have {signs} in it', { signs: '< > " &' });
   const known = holesIn(text);
   // What is left of the braces once the right ones are out.
   const rest = words.replace(HOLE, (hole, name: string, how = 'lower') => (known.includes(name) && how === 'lower' ? '' : hole));

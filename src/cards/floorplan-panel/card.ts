@@ -247,7 +247,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
       wireActions(this);
     }
     this.classList.add('v2'); // the CSS lays the page out under .v2
-    this.style.setProperty('--last-seen', `"${say('Last seen')}"`); // beside a robot whose place is old
+    this.style.setProperty('--last-seen', JSON.stringify(say('Last seen'))); // beside a robot whose place is old
     this.header.draw(); // the plan gets the room that this leaves
     this.tabs.draw();
     this.screen.fitPlan(true);

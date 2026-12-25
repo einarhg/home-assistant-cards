@@ -805,7 +805,6 @@
       "is missing": "vantar",
       "is missing, and Home Assistant has no area {area}": "vantar, og svæðið {area} er ekki til í Home Assistant",
       "is empty": "er autt",
-      "can’t have {signs} in it": "má ekki innihalda {signs}",
       "has {braces}, which nothing fills in": "hefur {braces}, sem ekkert kemur í staðinn fyrir",
       "has {braces}, which nothing fills in. Known here: {names}": "hefur {braces}, sem ekkert kemur í staðinn fyrir. Hér má nota: {names}",
       "nothing": "ekkert",

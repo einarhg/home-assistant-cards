@@ -37,7 +37,7 @@ test('every file in languages/ is a language, and a home can choose it', () => {
   }
 });
 
-test('the English texts are each written once, and are safe in HTML', () => {
+test('the English texts are each written once, and have no loose braces', () => {
   const twice = english.filter((text, i) => english.indexOf(text) !== i);
   assert.deepEqual(twice, []);
   for (const text of english) for (const part of text.split('|')) assert.equal(flawIn(part, text), undefined, text);
@@ -141,9 +141,9 @@ test('a home can choose its language and have its own words, and what is wrong w
   const problems = (more: object) => readHome({ ...readSettings('studio') as object, ...more }).problems.map(({ path, message }) => `${path}: ${message}`);
   const lights = '{n} light on|{n} lights on';
   assert.deepEqual(problems({ home: { language: 'is' }, texts: { is: { Close: 'Loka', [lights]: { one: 'Eitt ljós', other: '{n} ljós' }, 'Nobody says this': 'any more' } } }), []);
-  assert.deepEqual(problems({ home: { language: 'xx' }, texts: { is: { Close: 5, Back: ' ', Save: '<b>', Copy: 'Afrita {this}', [lights]: { few: '{n}' } }, xx: {} } }), [
+  assert.deepEqual(problems({ home: { language: 'xx' }, texts: { is: { Close: 5, Back: ' ', Save: 'R&B "<3"', Copy: 'Afrita {this}', [lights]: { few: '{n}' } }, xx: {} } }), [
     'home.language: expected one of "en", "is", got "xx"', 'texts.xx: is not a setting. Known here: en, is',
-    'texts.is.Close: expected some text, got 5', 'texts.is.Back: is empty', 'texts.is.Save: can’t have < > " & in it',
+    'texts.is.Close: expected some text, got 5', 'texts.is.Back: is empty',
     'texts.is.Copy: has {this}, which nothing fills in', `texts.is.${lights}.few: is not a setting. Known here: one, other`,
   ]);
 });

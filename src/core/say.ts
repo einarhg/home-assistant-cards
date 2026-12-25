@@ -2,9 +2,6 @@
 //
 // Unlike the home, the language isn't handed in. It is one for the whole page, there is one before there is a home, and every text
 // needs it. home/store.ts sets it: what whoever is signed in has chosen in Home Assistant, unless the home wants another one.
-//
-// The texts themselves are safe in HTML: a test and the rules of the settings see to that. What fills them in isn't, so a text
-// with somebody's name in it goes through `esc` as a whole.
 
 import { HOLE, NOTE, languageFor } from './languages.ts';
 import type { Counted, Holes, Text, Wording } from './languages.ts';

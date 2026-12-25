@@ -35,7 +35,7 @@ better for everybody, put it in the file too.
 | `Open [button]` | The note in brackets tells apart what is one word only in English. Nobody sees it, so leave it out |
 | `{n} light on\|{n} lights on` | Goes with a number. On the right is one text for every number, or one for each form that the language has: `{ "one": "…", "other": "…" }` |
 
-- `<`, `>`, `"` and `&` can't be in a text. Use “ ” for quotes, or what the language has.
+- For quotes, use “ ” or what the language has.
 - Keep it as short as the English. A button on a phone has little room.
 - `name` is what its speakers call the language. `clock` is how it writes the time, 12 or 24 hours, unless the Home Assistant profile says
   otherwise. `decimal` is what stands between 21 and 5.

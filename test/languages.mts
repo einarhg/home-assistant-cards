@@ -8,13 +8,13 @@
 //   node test/languages.mts floorplan-panel    only this one
 
 import { availableParallelism } from 'node:os';
-import { FILES, LANGUAGES, NOTE } from '../src/core/languages.ts';
-import type { Wording } from '../src/core/languages.ts';
+import { FILES, LANGUAGES } from '../src/core/languages.ts';
 import { cap } from '../src/core/text.ts';
 import { isRecord } from '../src/home/rules.ts';
 import { settings as rules } from '../src/home/settings.ts';
 import type { Settings } from '../src/home/settings.ts';
 import { everyScenario } from './every-scenario.mts';
+import { everyText, TEXTS } from './every-text.mts';
 import type { Extra } from './harness.ts';
 import { prepare } from './page.mts';
 
@@ -22,19 +22,16 @@ import { prepare } from './page.mts';
 const PAGES = Math.max(2, Math.min(8, Math.floor(availableParallelism() / 4)));
 
 /** The made-up language: the English texts in the wide letters of Japanese type, which nothing else on the screen has. */
-const wide = (text: string) => text.replace(NOTE, '').replace(/\{[^}]*\}|[A-Za-z]/g, (part) => (part.length > 1 ? part : String.fromCharCode(part.charCodeAt(0) + 0xfee0)));
-const [id, { texts }] = [...FILES][0]!;
-const madeUp = new Map(Object.values(texts).flatMap((group) => Object.keys(group)).map((text): [string, Wording] => {
-  const [one = '', other] = text.split('|').map(wide);
-  return [text, other === undefined ? one : { one, other }];
-}));
+const wide = (text: string) => text.replace(/\{[^}]*\}|[A-Za-z]/g, (part) => (part.length > 1 ? part : String.fromCharCode(part.charCodeAt(0) + 0xfee0)));
+const madeUp = everyText(wide);
+const [id] = FILES.keys() as Iterable<string>;
 
 const wordsIn = (text: string) => text.toLowerCase().match(/[a-z]{2,}/g) ?? [];
 /** Every text in there that isn't the ID of an entity. */
 const textsIn = (value: unknown): string[] => (value && typeof value === 'object' ? Object.values(value).flatMap(textsIn)
   : typeof value === 'string' && !/^\w+\.\w+$/.test(value) ? [value] : []);
 /** What a device says that the cards have a word for. */
-const isTranslated = (value: string) => madeUp.has(cap(value.replace(/_/g, ' ')));
+const isTranslated = (value: string) => TEXTS.includes(cap(value.replace(/_/g, ' ')));
 const settingsIn = (schema: unknown): string[] => (!schema || typeof schema !== 'object' ? []
   : [...(isRecord(schema) && isRecord(schema.properties) ? Object.keys(schema.properties) : []), ...Object.values(schema).flatMap(settingsIn)]);
 /** The page of the settings names those, and what an entity's ID can start with. */
@@ -100,7 +97,7 @@ const { scenarios, problems } = await everyScenario(process.argv.slice(2), PAGES
   if (settings) {
     const names = [...textsIn([settings, config]), ...textsIn([around, states]).filter((text) => !isTranslated(text))].flatMap(wordsIn);
     const known = new Set([...names, ...ENGLISH, ...(card === 'home-settings' ? SETTINGS : [])]);
-    for (const { text, place } of await draw(id, { [id]: Object.fromEntries(madeUp) })) {
+    for (const { text, place } of await draw(id!, { [id!]: madeUp })) {
       // An ID or a place in the settings, such as rooms.kitchen.light, says what it is.
       const words = wordsIn(text.replace(/\S*[._[]\w\S*/g, ' ')).filter((word) => !known.has(word));
       if (words.length) problem(`“${text.slice(0, 120)}” (${place}) doesn't go through say(): ${words.join(' ')}`);

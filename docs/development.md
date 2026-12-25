@@ -43,7 +43,8 @@ Run `npm test` before pushing. What doesn't depend on each other runs side by si
 - the behaviour checks (`npm run test:behavior`),
 - every scenario in each language of the cards, and in a made-up one: every text is translated, and fits where the English does (`node
   test/languages.mts lights-panel`). How a text is worded never matters to a test,
-- every scenario with awkward names, such as `Kid's "den" & <attic>`: each shows as it is and becomes no HTML (`node test/names.mts lights-panel`),
+- every scenario with awkward names and texts, such as `Kid's "den" & <attic>`: each shows as it is and becomes no HTML (`node test/names.mts
+  lights-panel`),
 - every card with each home in `config/`, your own and its private modules included: with its states, with nothing in Home Assistant, and after
   the settings changed from another home (`node test/homes.mts studio`).
 

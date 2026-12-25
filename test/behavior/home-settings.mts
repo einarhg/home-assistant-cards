@@ -89,15 +89,15 @@ export const homeSettings: Behavior[] = [
       assert.ok(await save.isDisabled(), 'nothing is changed yet');
       await search.fill('set up');
       assert.equal(await first.locator('span').textContent(), 'Set up');
-      await first.locator('textarea').fill('All <b>set</b>');
-      assert.match(await page.locator('.check').textContent() ?? '', /Set up can’t have < > " & in it/);
+      await first.locator('textarea').fill('All {set}');
+      assert.match(await page.locator('.check').textContent() ?? '', /Set up has \{set\}, which nothing fills in/);
       assert.ok(await save.isDisabled());
-      await first.locator('textarea').fill('All set');
+      await first.locator('textarea').fill('All <b>set</b> & "done"');
       assert.equal(await page.locator('.check').textContent(), '');
       await save.click();
       await page.locator('.toast.on').waitFor({ timeout: 2000 });
-      assert.deepEqual(await ownTexts(page), { en: { 'Set up': 'All set' } });
-      assert.equal(await page.locator('header span').textContent(), 'All set');
+      assert.deepEqual(await ownTexts(page), { en: { 'Set up': 'All <b>set</b> & "done"' } });
+      assert.equal(await page.locator('header span').textContent(), 'All <b>set</b> & "done"');
       // An empty box brings back what the cards say.
       await page.locator('[data-a=texts]').click();
       await page.locator('summary', { hasText: 'Your own words' }).click();

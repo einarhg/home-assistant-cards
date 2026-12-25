@@ -71,11 +71,11 @@ test('a word that only a device says can be added, and is gone again when its bo
 
 test('what would break a card is named, with the text it is in', () => {
   const { page } = correcting();
-  page.type('Close', '', '<b>Loka</b>');
+  page.type('Close', '', 'Loka {n}');
   page.type(LIGHTS, 'one', '{m} ljós');
   page.type('Back', '', '');
   assert.deepEqual(page.problems, [
-    { path: 'Close', message: 'can’t have < > " & in it' },
+    { path: 'Close', message: 'has {n}, which nothing fills in' },
     { path: '{n} light on / {n} lights on', message: 'has {m}, which nothing fills in. Known here: {n}' },
   ]);
 });
