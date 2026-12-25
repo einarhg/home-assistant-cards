@@ -25,6 +25,8 @@ something needs a real string, TypeScript says so.
 | A part of an `<svg>` | `` svg`<circle …>` ``. With `html` it is there and doesn't show |
 | A drawing without a name in it: furniture, the sky, the icons of the player | Stays a string: `raw(drawing)`, or `rawSvg(part)` for a part of an `<svg>` |
 | `${esc(text) \|\| '&nbsp;'}` | `${text \|\| '\u00a0'}` |
+| A text with a link in it | `sayParts('Read {guide}.', { guide: link })` |
+| A choice of a `<select>` | `optionHtml` in `ui/option.ts` |
 | What somebody types, picks or drags | `.value=${live(text)}`, `style=${live(look)}`, and for a text `<b .textContent=${live(text)}></b>` |
 | `<style>` in `render()` | `static styles`. A colour that changes is a property: `style="--c:${colour}"` |
 
@@ -60,7 +62,6 @@ Two ways out:
 | The reading of a chart | `climate/chart-reader.ts` |
 | A card put into another | Movie night in `room-panel/index.ts` and `floorplan-panel/media-part.ts`, the laundry in `floorplan-panel/clean-part.ts`. A template takes the element itself: `${this.movieCard}` |
 | A signature that is HTML | `laundry/panel.ts`, `cleaning/panel.ts` |
-| A link filled into a text | `home-settings/index.ts`, `ui/trouble.ts`. `say` needs a way to do that with a template |
 
 ## The order
 
@@ -70,7 +71,7 @@ From small to large, so that each step brings something that the next one needs.
 |---|---|---|---|
 | 1 | `ui/html.ts`, the base card, Fancy rooms | The icon, the bulb, a room's tile | Done |
 | 2 | The other Fancy cards | The dial, the appliance, the robot, the player | Done |
-| 3 | Settings with the page of texts, `ui/trouble.ts` | Form fields, links in texts | |
+| 3 | Settings with the page of texts, `ui/trouble.ts` | Form fields, links in texts | Done |
 | 4 | Home health, Heating by room, Movie night, the laundry, the robot's pop-ups | The charts, a film's controls, the level bar | |
 | 5 | The Lights panel, the room panel | A room's lights and the panel for one lamp | |
 | 6 | The music library, the record player | | |

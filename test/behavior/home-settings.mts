@@ -108,6 +108,34 @@ export const homeSettings: Behavior[] = [
     },
   },
   {
+    name: 'somebody can type on in the middle of the settings, while the page says what is wrong with them', scenario: 'fine',
+    async check(page) {
+      await page.locator('[data-a=edit]').click();
+      const editor = page.locator('textarea');
+      const before = await editor.inputValue();
+      await editor.evaluate((el: HTMLTextAreaElement) => {
+        el.focus();
+        el.setSelectionRange(20, 20);
+      });
+      await page.keyboard.type('abc');
+      assert.equal(await editor.inputValue(), `${before.slice(0, 20)}abc${before.slice(20)}`);
+      assert.match(await page.locator('.check').textContent() ?? '', /isn’t JSON/);
+    },
+  },
+  {
+    name: 'a text stays under the cursor while somebody corrects it, also when the search would now find it first', scenario: 'fine',
+    async check(page) {
+      await page.locator('[data-a=texts]').click();
+      await page.locator('[type=search]').fill('light');
+      const row = page.locator('.text').nth(5);
+      const [box, name] = [row.locator('textarea').first(), await row.locator('span').textContent()];
+      await box.fill('');
+      await page.keyboard.type('Lampe'); // as long as what is searched for
+      assert.deepEqual([await box.inputValue(), await row.locator('span').textContent()], ['Lampe', name]);
+      assert.ok(await box.evaluate((el) => (el.getRootNode() as ShadowRoot).activeElement === el), 'it is still the one that somebody types in');
+    },
+  },
+  {
     name: 'what is typed for a text stays while another is looked for, and a word that only a device says can be added', scenario: 'fine',
     async check(page) {
       await keepSaved(page);

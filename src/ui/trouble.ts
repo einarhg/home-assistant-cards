@@ -1,12 +1,12 @@
 // What a card says while there is no home to show, and what the page says when the settings have a mistake but the cards still show
 // the home from before.
 
-import { say } from '../core/say.ts';
-import { esc } from '../core/text.ts';
+import { say, sayParts } from '../core/say.ts';
 import type { Problem } from '../home/rules.ts';
 import { homeStore, SETTINGS_PAGE } from '../home/store.ts';
 import type { Trouble } from '../home/store.ts';
-import { draw } from './html.ts';
+import { draw, html, nothing } from './html.ts';
+import type { Html } from './html.ts';
 import { BOTTOM_EDGE } from './styles.ts';
 
 export const GUIDE = 'https://github.com/einarhg/home-assistant-cards/blob/main/docs/setup.md';
@@ -22,39 +22,31 @@ const CSS = `:host{display:block}
 
 /** The first mistakes, and where to mend them. */
 function mistakes(problems: readonly Problem[]) {
-  const shown = problems.slice(0, 5).map(({ path, message }) => `<li><code>${esc(path)}</code> ${esc(message)}</li>`).join('');
   const more = problems.length > 5 ? `${say('And {n} more.', { n: problems.length - 5 })} ` : '';
-  return `<ul>${shown}</ul><p>${more}<a href="/${SETTINGS_PAGE}">${say('Open the settings')}</a></p>`;
+  return html`<ul>${problems.slice(0, 5).map(({ path, message }) => html`<li><code>${path}</code> ${message}</li>`)}</ul>
+    <p>${more}<a href="/${SETTINGS_PAGE}">${say('Open the settings')}</a></p>`;
 }
 
-function words(trouble: Trouble): [title: string, text: string] {
-  const guide = `<a href="${GUIDE}" target="_blank" rel="noreferrer">${say('How to set up a home')}</a>`;
+export function troubleHtml(trouble: Trouble) {
   switch (trouble.kind) {
     case 'none':
-    case 'loading': return ['', ''];
-    case 'missing': return [say('This home has no settings yet'), `${say('They go in the dashboard {page}.', { page: `/${SETTINGS_PAGE}` })} ${guide}`];
-    case 'unreachable': return [say('The home’s settings can’t be read'), say('Home Assistant didn’t answer. The card keeps trying.')];
-    case 'wrong': return [say('The home’s settings have a mistake'), mistakes(trouble.problems)];
+    case 'loading': return nothing;
+    case 'missing': return boxHtml(say('This home has no settings yet'), html`${say('They go in the dashboard {page}.', { page: `/${SETTINGS_PAGE}` })}
+      <a href=${GUIDE} target="_blank" rel="noreferrer">${say('How to set up a home')}</a>`);
+    case 'unreachable': return boxHtml(say('The home’s settings can’t be read'), say('Home Assistant didn’t answer. The card keeps trying.'));
+    case 'wrong': return boxHtml(say('The home’s settings have a mistake'), mistakes(trouble.problems));
   }
 }
 
 /** A room or device that a dashboard names wrongly: another one in its place would be taken for the right one. */
 export function optionHtml({ option, id, known }: { option: string; id: string; known: readonly string[] }) {
-  const list = known.map((one) => `<code>${esc(one)}</code>`).join(', ');
-  return boxHtml(
-    esc(say('This home has no {option} “{id}”', { option, id })),
-    `${say('This card’s options on the dashboard name it.')} ${list && say('The home has: {list}.', { list })}`,
-  );
+  const list = known.map((one, i) => html`${i ? ', ' : ''}<code>${one}</code>`);
+  return boxHtml(say('This home has no {option} “{id}”', { option, id }),
+    html`${say('This card’s options on the dashboard name it.')} ${known.length ? sayParts('The home has: {list}.', { list }) : ''}`);
 }
 
-export function troubleHtml(trouble: Trouble) {
-  const [title, text] = words(trouble);
-  return title && boxHtml(title, text);
-}
-/** Both are HTML. */
-function boxHtml(title: string, text: string) {
-  return `<style>${CSS}</style><div class="trouble" role="alert"><b>${title}</b><div>${text}</div></div>`;
-}
+const boxHtml = (title: string, text: Html | string) =>
+  html`<style>${CSS}</style><div class="trouble" role="alert"><b>${title}</b><div>${text}</div></div>`;
 
 const NOTICE = `:host{position:fixed;left:50%;bottom:max(10px,${BOTTOM_EDGE});transform:translateX(-50%);z-index:40;max-width:min(94vw,640px)}
   div{display:flex;align-items:center;gap:12px;padding:6px 6px 6px 16px;border-radius:26px;background:#3a2410;border:1px solid #f5b66e8c;color:#ffe3c2;
@@ -93,9 +85,9 @@ export class TroubleNotice {
     this.element = document.createElement('div');
     this.element.className = 'home-cards-notice';
     const root = this.element.attachShadow({ mode: 'open' });
-    draw(`<style>${NOTICE}</style><div role="status">
-      <span>${esc(say('The home’s settings have a mistake ({place}). This is the home as it was before.', { place: first.path }))}</span>
-      <a href="/${SETTINGS_PAGE}">${say('Open the settings')}</a><button aria-label="${say('Close')}">✕</button></div>`, root);
+    draw(html`<style>${NOTICE}</style><div role="status">
+      <span>${say('The home’s settings have a mistake ({place}). This is the home as it was before.', { place: first.path })}</span>
+      <a href="/${SETTINGS_PAGE}">${say('Open the settings')}</a><button aria-label=${say('Close')}>✕</button></div>`, root);
     root.querySelector('button')!.addEventListener('click', () => {
       this.closed = about;
       this.draw();

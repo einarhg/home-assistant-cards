@@ -34,6 +34,8 @@ const plain = (words: string) => words.normalize('NFD').replace(/\p{M}/gu, '').t
 export class HomeTexts {
   language = spoken();
   query = '';
+  /** The groups that are open on the page. */
+  readonly opened = new Set<string>();
   private readonly settings: () => unknown;
   /** By box: what somebody typed. */
   private readonly typed = new Map<string, { language: string; text: string; words: string }>();

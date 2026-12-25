@@ -7,7 +7,7 @@ import { readSettings } from '../../config/load.mts';
 import { FILES, HOLE, LANGUAGES, languageFor } from '../../src/core/languages.ts';
 import type { Text } from '../../src/core/languages.ts';
 import { oneDecimal } from '../../src/core/num.ts';
-import { say, sayCount, sayWord, speak, spoken } from '../../src/core/say.ts';
+import { say, sayCount, sayParts, sayWord, speak, spoken } from '../../src/core/say.ts';
 import { humanize } from '../../src/core/text.ts';
 import { clock, dateText, timeText } from '../../src/core/time.ts';
 import { unitsOf } from '../../src/core/units.ts';
@@ -82,6 +82,13 @@ test('a text comes out in the language of the page, filled in, without the note 
   speak('is');
   assert.deepEqual(some().slice(0, 4), ['is', icelandic('Close'), icelandic('Open [button]'), icelandic('{name} is offline').replace('{name}', 'TV')]);
   assert.ok(say('{name} is offline', { name: '$& {n}' }).includes('$& {n}'), 'a name stays as it is');
+});
+
+test('a text that is filled in with more than words comes in parts, in the order of the language', () => {
+  const link = { any: 'thing' };
+  assert.deepEqual(sayParts('The home has: {list}.', { list: link }), ['The home has: ', link, '.']);
+  speak('en', () => ({ 'The home has: {list}.': '{list} is there' }));
+  assert.deepEqual(sayParts('The home has: {list}.', { list: link }).filter(Boolean), [link, ' is there']);
 });
 
 test('a language of a country is that language, and one that the cards don’t speak is English', () => {

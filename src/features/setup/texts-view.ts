@@ -4,9 +4,10 @@
 import { LANGUAGES } from '../../core/languages.ts';
 import type { Group } from '../../core/languages.ts';
 import { say } from '../../core/say.ts';
-import { esc } from '../../core/text.ts';
 import { cardWords } from '../../home/own-words.ts';
+import { guard, html, live } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
+import { optionHtml } from '../../ui/option.ts';
 import { TRAY } from '../../ui/panel.ts';
 import { BOTTOM_EDGE, INK, NAVY, SKY } from '../../ui/styles.ts';
 import { english } from './texts.ts';
@@ -24,50 +25,52 @@ function numbersOf(language: string, form: string) {
 
 function rowHtml(language: string, { text, own, boxes }: TextRow) {
   const name = english(text);
-  return `<div class="text${own ? ' own' : ''}"><span>${esc(name)}</span>${boxes.map(({ form, cards, words }) => {
+  return html`<div class="text${own ? ' own' : ''}"><span>${name}</span>${boxes.map(({ form, cards, words }) => {
     const numbers = form && numbersOf(language, form);
-    return `<label>${numbers && `<small>${numbers}</small>`}<textarea rows="${Math.ceil((words || cards).length / 44)}" lang="${language}"
-      data-text="${esc(text)}" data-form="${form}" placeholder="${esc(cards)}"
-      aria-label="${esc(numbers ? `${name} (${numbers})` : name)}">${esc(words)}</textarea></label>`;
-  }).join('')}</div>`;
+    return html`<label>${numbers ? html`<small>${numbers}</small>` : ''}<textarea rows=${Math.ceil((words || cards).length / 44)} lang=${language}
+      data-text=${text} data-form=${form} placeholder=${cards}
+      aria-label=${numbers ? `${name} (${numbers})` : name} .value=${live(words)}>${words}</textarea></label>`;
+  })}</div>`;
 }
 
 /** The texts of a group. Those with words of the home's own are in a group of theirs, which has no name. */
-export const groupHtml = (texts: HomeTexts, name: string) =>
-  texts.rows().filter(({ own, group }) => (own ? !name : group === name)).map((row) => rowHtml(texts.language, row)).join('');
+const groupHtml = (texts: HomeTexts, name: string) =>
+  texts.rows().filter(({ own, group }) => (own ? !name : group === name)).map((row) => rowHtml(texts.language, row));
 
 function foundHtml(texts: HomeTexts) {
   const rows = texts.found();
   const more = rows.length - MOST;
   const words = texts.query.trim();
   const offer = say('Is “{words}” something a device says? Then you can give it your own words.', { words });
-  return [
-    ...rows.slice(0, MOST).map((row) => rowHtml(texts.language, row)),
-    rows.length ? '' : `<p>${say('Nothing found')}</p>`, more > 0 ? `<p>${say('And {n} more.', { n: more })}</p>` : '',
-    texts.known ? '' : `<p class="new"><span>${esc(offer)}</span><button data-a="add">${say('Add it')}</button></p>`,
-  ].join('');
+  return html`${rows.slice(0, MOST).map((row) => rowHtml(texts.language, row))}
+    ${rows.length ? '' : html`<p>${say('Nothing found')}</p>`}${more > 0 ? html`<p>${say('And {n} more.', { n: more })}</p>` : ''}
+    ${texts.known ? '' : html`<p class="new"><span>${offer}</span><button data-a="add">${say('Add it')}</button></p>`}`;
 }
 
-const detailsHtml = (group: string, title: Group | 'Your own words') =>
-  `<details data-group="${esc(group)}"><summary>${say(title)}${haIcon('mdi:chevron-down')}</summary><div></div></details>`;
+function detailsHtml(texts: HomeTexts, group: string, title: Group | 'Your own words') {
+  const open = texts.opened.has(group);
+  return html`<details data-group=${group} ?open=${live(open)}><summary>${say(title)}${haIcon('mdi:chevron-down')}</summary><div>${
+    open ? groupHtml(texts, group) : ''}</div></details>`;
+}
 
 /** What the search finds, or every group while there is none. */
-export const listHtml = (texts: HomeTexts) => (texts.query.trim() ? foundHtml(texts) : [
-  ...(texts.rows().some(({ own }) => own) ? [detailsHtml('', 'Your own words')] : []),
-  ...cardWords(texts.language).map(({ group }) => detailsHtml(group, group)),
-].join(''));
+const listHtml = (texts: HomeTexts) => (texts.query.trim() ? foundHtml(texts) : [
+  ...(texts.rows().some(({ own }) => own) ? [detailsHtml(texts, '', 'Your own words')] : []),
+  ...cardWords(texts.language).map(({ group }) => detailsHtml(texts, group, group)),
+]);
 
-export function textsHtml(texts: HomeTexts) {
-  const languages = LANGUAGES.map(({ id, name }) => `<option value="${id}"${id === texts.language ? ' selected' : ''}>${name}</option>`);
+/** `listed` is another number when the list has to be drawn again. Not while somebody types: the text would move away from under the cursor. */
+export function textsHtml(texts: HomeTexts, listed: number) {
   const search = say('Search for what you see on the screen');
   const about = [
     say('Change any text of the cards here. Every screen shows it once you save. An empty box brings back the cards’ own text.'),
     say('Leave what is in braces, like {example}: the cards fill it in. The names of rooms, devices and buttons are in the settings.', { example: '{name}' }),
   ];
-  return `${about.map((text) => `<p>${text}</p>`).join('')}
-    <div class="find"><select aria-label="${say('Language')}">${languages.join('')}</select>
-      <input type="search" value="${esc(texts.query)}" placeholder="${search}" aria-label="${search}" autocomplete="off" spellcheck="false"></div>
-    <div class="texts">${listHtml(texts)}</div>`;
+  return html`${about.map((text) => html`<p>${text}</p>`)}
+    <div class="find"><select aria-label=${say('Language')}>${LANGUAGES.map(({ id, name }) => optionHtml(id, name, id === texts.language))}</select>
+      <input type="search" value=${texts.query} .value=${live(texts.query)} placeholder=${search} aria-label=${search}
+        autocomplete="off" spellcheck="false"></div>
+    <div class="texts">${guard([texts, listed], () => listHtml(texts))}</div>`;
 }
 
 /** Goes after the card's own look of a <details> and a box for code. */

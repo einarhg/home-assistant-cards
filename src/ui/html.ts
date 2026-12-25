@@ -14,6 +14,8 @@ import { esc } from '../core/text.ts';
 
 /** Instead of a value: the attribute isn't there. title=${text || nothing} */
 export { nothing };
+/** guard([a, b], () => html`…`) is drawn again only when one of these is another one. */
+export { guard } from 'lit-html/directives/guard.js';
 
 const isHtml = Symbol('HTML'), given = Symbol('given');
 /** A piece of a page. */
@@ -103,7 +105,7 @@ const drawnInto = new WeakSet<Node>();
  * Draws into a card or an element, in place of what is there. Nothing else may write there: after that lit-html would draw where nobody
  * sees it. A string starts over each time. With `anew` a template does too: it is for something else now, or something else changed it.
  */
-export function draw(content: Html | string, into: HTMLElement | ShadowRoot, { anew = false } = {}) {
+export function draw(content: Html | string | typeof nothing, into: HTMLElement | ShadowRoot, { anew = false } = {}) {
   if (!drawnInto.has(into)) into.replaceChildren();
   drawnInto.add(into);
   if (anew || typeof content === 'string') render(nothing, into);

@@ -3,11 +3,10 @@
 // the cards' texts.
 
 import type { HassRegistry, HassStates, HassServices } from '../../core/ha.ts';
-import { say, sayCount } from '../../core/say.ts';
-import { esc } from '../../core/text.ts';
+import { say, sayCount, sayParts } from '../../core/say.ts';
 import { draft } from '../../features/setup/draft.ts';
 import { report, reportLines } from '../../features/setup/report.ts';
-import { groupHtml, listHtml, textsCss, textsHtml } from '../../features/setup/texts-view.ts';
+import { textsCss, textsHtml } from '../../features/setup/texts-view.ts';
 import { HomeTexts } from '../../features/setup/texts.ts';
 import { readHome } from '../../home/home.ts';
 import { print } from '../../home/print.ts';
@@ -17,16 +16,17 @@ import type { Problem } from '../../home/rules.ts';
 import { homeStore, saveSettings } from '../../home/store.ts';
 import type { SettingsHass } from '../../home/store.ts';
 import { BaseCard, defineCard } from '../../ui/base-card.ts';
+import { html, live, nothing } from '../../ui/html.ts';
+import type { Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { panelCss, TRAY } from '../../ui/panel.ts';
 import { GUIDE } from '../../ui/trouble.ts';
 
 type Hass = HassStates & HassServices & HassRegistry & SettingsHass & { user?: { is_admin?: boolean } };
 
-/** `items` are HTML. */
-const linesHtml = (items: string[], look = '') => `<ul${look && ` class="${look}"`}>${items.map((item) => `<li>${item}</li>`).join('')}</ul>`;
-const problemsHtml = (problems: Problem[]) =>
-  linesHtml(problems.map(({ path, message }) => `<code>${esc(path || say('settings'))}</code> ${esc(message)}`), 'wrong');
+const linesHtml = (items: readonly (Html | string)[], look = '') => html`<ul class=${look || nothing}>${items.map((item) => html`<li>${item}</li>`)}</ul>`;
+const problemsHtml = (problems: readonly Problem[]) =>
+  linesHtml(problems.map(({ path, message }) => html`<code>${path || say('settings')}</code> ${message}`), 'wrong');
 /** What a new module starts as. */
 const NEW_MODULE = `export default ({ base, stateOf }) => ({
   // Only what it does differently from the basics
@@ -41,8 +41,12 @@ class HomeSettings extends BaseCard<object, Hass> {
   /** The settings there were when it was opened. */
   private from: unknown;
   private questions: string[] = [];
+  /** The name typed for a new module. */
+  private newModule = '';
   /** The cards' texts, while somebody corrects them. */
   private texts: HomeTexts | null = null;
+  /** Counts how often their list was to be drawn again. */
+  private listed = 0;
   private saving = false;
 
   constructor() {
@@ -54,16 +58,24 @@ class HomeSettings extends BaseCard<object, Hass> {
         if (texts) texts.type(text!, form!, target.value);
         else if (module) this.codes[module] = target.value;
         else this.text = target.value;
-      } else if (texts && target instanceof HTMLSelectElement) texts.language = target.value;
-      else if (texts && target instanceof HTMLInputElement) texts.query = target.value;
-      else return;
-      if (!(target instanceof HTMLTextAreaElement)) this.showTexts();
-      this.showProblems();
+      } else if (target instanceof HTMLInputElement && !texts) this.newModule = target.value;
+      else if (texts && (target instanceof HTMLSelectElement || target instanceof HTMLInputElement)) {
+        texts[target instanceof HTMLSelectElement ? 'language' : 'query'] = target.value;
+        texts.opened.clear();
+        this.listed++;
+      }
+      this.redraw();
     });
     // A group of texts is filled when it opens. That event doesn't bubble.
     this.shadowRoot.addEventListener('toggle', ({ target }) => {
-      if (!this.texts || !(target instanceof HTMLDetailsElement)) return;
-      target.lastElementChild!.innerHTML = target.open ? groupHtml(this.texts, target.dataset.group!) : '';
+      const { texts } = this;
+      if (!texts || !(target instanceof HTMLDetailsElement)) return;
+      const group = target.dataset.group!;
+      if (target.open === texts.opened.has(group)) return;
+      if (target.open) texts.opened.add(group);
+      else texts.opened.delete(group);
+      this.listed++;
+      this.redraw();
     }, true);
   }
 
@@ -89,6 +101,7 @@ class HomeSettings extends BaseCard<object, Hass> {
     this.texts = null;
     this.text = null;
     this.codes = {};
+    this.newModule = '';
     this.questions = [];
   }
 
@@ -108,26 +121,21 @@ class HomeSettings extends BaseCard<object, Hass> {
     }
   }
 
-  private showProblems() {
+  /** What is wrong with what is open, and whether it can be saved. */
+  private checked() {
     const { texts } = this;
     const { problems } = texts ?? this.read(this.text ?? '');
-    const box = this.shadowRoot.querySelector('.check');
-    const save = this.shadowRoot.querySelector<HTMLButtonElement>('[data-a=save]');
-    if (box) box.innerHTML = problems.length ? problemsHtml(problems.slice(0, 12)) : texts ? '' : say('No mistakes');
-    if (save) save.disabled = this.saving || !!problems.length || texts?.changed === false;
-  }
-
-  /** Draws the list of texts again, and not the search above it, where somebody is typing. */
-  private showTexts() {
-    const list = this.shadowRoot.querySelector('.texts');
-    if (this.texts && list) list.innerHTML = listHtml(this.texts);
+    return {
+      canSave: !this.saving && !problems.length && texts?.changed !== false,
+      box: html`<div class="check" role="status">${problems.length ? problemsHtml(problems.slice(0, 12)) : texts ? '' : say('No mistakes')}</div>`,
+    };
   }
 
   /** Saves what is open, and closes it. */
   private async save() {
     const { texts } = this;
     this.saving = true;
-    this.showProblems();
+    this.redraw();
     try {
       if (texts) await homeStore.change((settings) => texts.putIn(settings));
       else await this.saveEditor();
@@ -135,7 +143,7 @@ class HomeSettings extends BaseCard<object, Hass> {
       return this.toast(say('Not saved: {why}', { why: error instanceof Error ? error.message : say('Home Assistant refused') }));
     } finally {
       this.saving = false;
-      this.showProblems();
+      this.redraw();
     }
     this.close();
     this.redraw();
@@ -166,13 +174,15 @@ class HomeSettings extends BaseCard<object, Hass> {
         break;
       case 'add':
         this.texts?.add();
-        return this.showTexts();
+        this.listed++;
+        break;
       case 'module': {
-        const name = this.shadowRoot.querySelector('input')?.value.trim() ?? '';
+        const name = this.newModule.trim();
         const wrong: Problem[] = [];
         moduleId.check(name, '', wrong);
         if (wrong.length) return this.toast(say('A name has small letters, digits and dashes, and starts with a letter'));
         this.codes[name] ||= NEW_MODULE;
+        this.newModule = '';
         break;
       }
       case 'cancel':
@@ -192,10 +202,6 @@ class HomeSettings extends BaseCard<object, Hass> {
     this.redraw();
   }
 
-  override afterRender() {
-    if (this.text !== null || this.texts) this.showProblems();
-  }
-
   private statusHtml() {
     const { home, trouble, settings } = homeStore;
     if (home && trouble.kind !== 'wrong') {
@@ -205,59 +211,64 @@ class HomeSettings extends BaseCard<object, Hass> {
         floors.length ? sayCount(floors.length, '{n} floor|{n} floors') : say('no floor plan'),
       ];
       const parts = reportLines(report(this.hass ?? {}, settings, home)).map(({ title, lines }) =>
-        `<details><summary>${esc(title)} <b>${lines.length}</b></summary>${linesHtml(lines.map(esc))}</details>`);
-      return `<p>${has.join(', ')}. ${say('The settings have no mistakes.')}</p>
-        ${parts.join('') || `<p>${say('Everything in them is in Home Assistant. Nothing was found that is on no screen, apart from plain sensors.')}</p>`}`;
+        html`<details><summary>${title} <b>${lines.length}</b></summary>${linesHtml(lines)}</details>`);
+      const nothingFound = say('Everything in them is in Home Assistant. Nothing was found that is on no screen, apart from plain sensors.');
+      return html`<p>${has.join(', ')}. ${say('The settings have no mistakes.')}</p>${parts.length ? parts : html`<p>${nothingFound}</p>`}`;
     }
     if (trouble.kind === 'wrong') {
       const meanwhile = say(home ? 'Until this is right, open pages show the home as it was before:' : 'The cards wait until this is right:');
-      return `<p>${meanwhile}</p>${problemsHtml(trouble.problems)}`;
+      return html`<p>${meanwhile}</p>${problemsHtml(trouble.problems)}`;
     }
     if (trouble.kind === 'missing') {
-      const guide = `<a href="${GUIDE}" target="_blank" rel="noreferrer">${say('how to set up a home')}</a>`;
-      return `<p>${say('This home has no settings yet. An LLM can write them with you: {guide}. Or start with what Home Assistant knows.', { guide })}</p>`;
+      const guide = html`<a href=${GUIDE} target="_blank" rel="noreferrer">${say('how to set up a home')}</a>`;
+      const words = sayParts('This home has no settings yet. An LLM can write them with you: {guide}. Or start with what Home Assistant knows.', { guide });
+      return html`<p>${words}</p>`;
     }
-    return `<p>${say(trouble.kind === 'loading' ? 'Reading the settings…' : 'Home Assistant didn’t answer.')}</p>`;
+    return html`<p>${say(trouble.kind === 'loading' ? 'Reading the settings…' : 'Home Assistant didn’t answer.')}</p>`;
   }
 
   /** The home's private device modules, and a way to add one. */
   private modulesHtml() {
-    const boxes = Object.entries(this.codes).map(([id, code]) => `<details><summary>${esc(say('Module {id}', { id }))}</summary>
-      <textarea data-module="${esc(id)}" spellcheck="false" autocomplete="off"
-        aria-label="${esc(say('Code of the module {id}', { id }))}">${esc(code)}</textarea></details>`);
-    return `${boxes.join('')}${boxes.length ? `<p>${say('A module with an empty box is deleted when you save.')}</p>` : ''}
+    const boxes = Object.entries(this.codes).map(([id, code]) => html`<details><summary>${say('Module {id}', { id })}</summary>
+      <textarea data-module=${id} spellcheck="false" autocomplete="off" aria-label=${say('Code of the module {id}', { id })}>${code}</textarea></details>`);
+    return html`${boxes}${boxes.length ? html`<p>${say('A module with an empty box is deleted when you save.')}</p>` : ''}
       <p class="new">
-      <input aria-label="${say('Name of a new device module')}" placeholder="my-robot" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <input aria-label=${say('Name of a new device module')} placeholder="my-robot" autocomplete="off" autocapitalize="none" spellcheck="false"
+        .value=${live(this.newModule)}>
       <button data-a="module">${say('Add a module')}</button></p>`;
   }
 
   private editorHtml() {
-    const ask = `<p>${say('This is a first version. Look at these before you save, or later:')}</p>`;
-    return `${this.questions.length ? ask + linesHtml(this.questions.map(esc)) : ''}
-      <textarea spellcheck="false" autocomplete="off" aria-label="${say('Settings as JSON')}">${esc(this.text)}</textarea>
+    const { box, canSave } = this.checked();
+    const ask = () => html`<p>${say('This is a first version. Look at these before you save, or later:')}</p>${linesHtml(this.questions)}`;
+    return html`${this.questions.length ? ask() : ''}
+      <textarea spellcheck="false" autocomplete="off" aria-label=${say('Settings as JSON')}>${this.text}</textarea>
       ${this.modulesHtml()}
-      <div class="check" role="status"></div>
+      ${box}
       <nav><button data-a="cancel">${say('Cancel')}</button><button data-a="copy">${say('Copy')}</button>
-        <button class="primary" data-a="save">${say('Save')}</button></nav>`;
+        <button class="primary" data-a="save" ?disabled=${!canSave}>${say('Save')}</button></nav>`;
+  }
+
+  private textsPage(texts: HomeTexts) {
+    const { box, canSave } = this.checked();
+    return html`${textsHtml(texts, this.listed)}<div class="save">${box}<nav>
+      <button data-a="cancel">${say('Cancel')}</button><button class="primary" data-a="save" ?disabled=${!canSave}>${say('Save')}</button></nav></div>`;
   }
 
   private buttonsHtml() {
     const { home, trouble } = homeStore;
-    if (!this.mayEdit) return `<p>${say('An administrator can change them.')}</p>`;
-    if (!home && trouble.kind === 'missing') return `<nav><button class="primary" data-a="draft">${say('Make a first version')}</button></nav>`;
+    if (!this.mayEdit) return html`<p>${say('An administrator can change them.')}</p>`;
+    if (!home && trouble.kind === 'missing') return html`<nav><button class="primary" data-a="draft">${say('Make a first version')}</button></nav>`;
     // With a mistake in the settings nothing else in them can be saved.
-    const texts = home && trouble.kind !== 'wrong' ? `<button data-a="texts">${say('Texts')}</button>` : '';
-    return `<nav><button data-a="copy">${say('Copy')}</button>${texts}<button class="primary" data-a="edit">${say('Edit')}</button></nav>`;
+    const texts = home && trouble.kind !== 'wrong' ? html`<button data-a="texts">${say('Texts')}</button>` : '';
+    return html`<nav><button data-a="copy">${say('Copy')}</button>${texts}<button class="primary" data-a="edit">${say('Edit')}</button></nav>`;
   }
 
   override render() {
     const { home, trouble } = homeStore;
     const state = trouble.kind === 'wrong' ? sayCount(trouble.problems.length, '{n} mistake|{n} mistakes') : home ? say('Set up') : '';
-    const body = this.texts ? `${textsHtml(this.texts)}<div class="save"><div class="check" role="status"></div><nav>
-      <button data-a="cancel">${say('Cancel')}</button><button class="primary" data-a="save">${say('Save')}</button></nav></div>`
-      : this.text === null ? this.statusHtml() + this.buttonsHtml() : this.editorHtml();
-    return `<main><article><header><h2>${haIcon('mdi:home-edit')}Home cards</h2><span>${this.texts ? say('Texts') : state}</span></header>
-      ${body}</article></main>`;
+    return html`<main><article><header><h2>${haIcon('mdi:home-edit')}Home cards</h2><span>${this.texts ? say('Texts') : state}</span></header>
+      ${this.texts ? this.textsPage(this.texts) : this.text === null ? [this.statusHtml(), this.buttonsHtml()] : this.editorHtml()}</article></main>`;
   }
 
   static override styles = panelCss + `

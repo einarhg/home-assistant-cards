@@ -31,10 +31,19 @@ const fill = (words: string, values: Values = {}) => words.replace(NOTE, '').rep
 });
 
 type Filled<T extends string> = [Holes<T>] extends [never] ? [] : [values: Readonly<Record<Holes<T>, Value>>];
+const wordsFor = (text: string) => {
+  const wording = page.own[text] ?? page.texts[text];
+  return typeof wording === 'string' ? wording : text;
+};
 /** say('Close'), or say('{name} is offline', { name }). */
 export function say<T extends Exclude<Text, Counted>>(text: T, ...[values]: Filled<T>) {
-  const wording = page.own[text] ?? page.texts[text];
-  return fill(typeof wording === 'string' ? wording : text, values);
+  return fill(wordsFor(text), values);
+}
+
+/** The parts of a text that is filled in with more than words, such as a link. For a template: ${sayParts('Read {guide}.', { guide: link })}. */
+export function sayParts<T extends Exclude<Text, Counted>>(text: T, values: Readonly<Record<Holes<T>, unknown>>): unknown[] {
+  const given: Readonly<Record<string, unknown>> = values;
+  return wordsFor(text).replace(NOTE, '').split(/(\{\w+\})/).map((part) => (part.startsWith('{') ? given[part.slice(1, -1)] ?? part : part));
 }
 
 /** sayCount(3, '{n} light on|{n} lights on'). `values`: what else fills it in, or how the number looks. */
@@ -46,10 +55,7 @@ export function sayCount<T extends Counted>(n: number, text: T, values?: Readonl
 }
 
 /** What Home Assistant or a device says, such as "Docked": in the page's language when the cards or the home know the word, else as it is. */
-export function sayWord(word: string) {
-  const wording = page.own[word] ?? page.texts[word];
-  return typeof wording === 'string' ? wording : word;
-}
+export const sayWord = wordsFor;
 
 /** A number as the page's language writes it: "21.5", or "21,5". */
 export const numberText = (number: number | string) => String(number).replace('.', page.decimal);
