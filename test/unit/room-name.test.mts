@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { nameHtml, splitAt } from '../../src/ui/room-name.ts';
+import { textOf } from './text-of.mts';
 
 const split = (name: string, names: readonly string[]) => {
   const at = splitAt(name, names);
@@ -19,10 +20,9 @@ test('two names alone say nothing about their words, and what is the same twice 
   assert.equal(splitAt('Kinderzimmer', ['Kinderzimmer', 'Kinderzimmer', 'Schlafzimmer']), 0);
 });
 
-test('a name with a soft hyphen of its own is left as it is, and no name gets into the HTML raw', () => {
+test('a name is split for the page, and one with a soft hyphen of its own is left as it is', () => {
   const rooms = ['Kinder\u00adzimmer', 'Schlafzimmer', 'Badezimmer', 'Gastzimmer'].map((name) => ({ name }));
   assert.equal(nameHtml('Kinder\u00adzimmer', rooms), 'Kinder\u00adzimmer');
-  assert.equal(String(nameHtml('Schlafzimmer', rooms)), '<span>Schlaf<i class="split"></i>zimmer</span>');
-  assert.equal(String(nameHtml('<b>&zimmer', rooms)), '<span>&lt;b&gt;&amp;<i class="split"></i>zimmer</span>');
+  assert.equal(textOf(nameHtml('Schlafzimmer', rooms)), '<span>Schlaf<i class="split"></i>zimmer</span>');
   assert.equal(nameHtml('Küche', rooms), 'Küche');
 });

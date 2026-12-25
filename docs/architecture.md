@@ -34,8 +34,8 @@ All of it is one file, `dist/home-cards.js`, the same for every home. No home is
 
 In `src/`, a folder may import the ones above it in this table, never the ones below. Two kinds of device don't import
 each other, two features don't, and two cards don't: a card puts them together. `test/structure.mts` checks this on
-every test run, along with brand names outside `devices/`, cards registered elsewhere, whatever writes into a card besides `ui/html.ts`,
-files over 400 lines and lines over 160 characters.
+every test run, along with brand names outside `devices/`, cards registered elsewhere, HTML that isn't [in a template](#drawing), files over
+400 lines and lines over 160 characters.
 
 A device kind with little to know is one file, such as `devices/cover.ts`.
 
@@ -44,13 +44,11 @@ A device kind with little to know is one file, such as `devices/cover.ts`.
 | File | Does | Doesn't |
 |---|---|---|
 | `index.ts` | Registers the element with `defineCard`, ties the rest together | Leave that to a feature |
-| `model.ts` | Turns states into what the card shows | Make HTML |
-| `view.ts` | Turns the model into HTML | Call Home Assistant |
+| `model.ts` | Turns states into what the card shows | Draw |
+| `view.ts` | Turns the model into [templates](#drawing) | Call Home Assistant |
 | `styles.ts` | CSS | |
 | `actions.ts` (Home Map) | Decides what a tap does | Draw |
 | `*-part.ts` (Home Map) | One part of the screen, with its own state, taps and drawing | Change another part's state. It asks that part, through `card` |
-
-A new view is a template (`html` in `ui/html.ts`). The ones that are still strings [move one by one](lit-html.md).
 
 Cards extend `BaseCard` in `src/ui/base-card.ts`. A card that other cards show too, such as Movie night on the Home Map, lives in its
 feature, and its folder in `cards/` only registers it. The Fancy cards are small: one file each. In the Home Map, start
@@ -69,7 +67,6 @@ What goes wrong most often:
   `test/languages.mts` finds what doesn't fit in another language.
 - **Units.** Sensors are already in Home Assistant's unit. Compare and colour in °C with `celsius`, and write areas and
   times with `areaText` and `timeText`.
-- **Names from Home Assistant and the settings** are safe in a template. In a view that is still a string they go through `esc`.
 - **Say that something worked only when Home Assistant accepted it:** `card.report(card.call(…), 'Done')`.
 - **Late answers.** Use one `HistoryRequest` per history stream and a `ForecastFeed` for weather. Cancel requests and
   close subscriptions in `stop()`. An answer for the old settings must never reach the new view.
@@ -82,6 +79,40 @@ What goes wrong most often:
 - **Unlocking** opens Home Assistant's own dialog (`canLock` in `ha.ts`). No card unlocks a door with a tap.
 - **Music:** hosts import `features/music/music.ts`. Files inside `features/music/` import each other directly, to avoid
   circles.
+
+## Drawing
+
+A view gives a template, by [lit-html](https://lit.dev/docs/libraries/standalone-templates/). A card returns its template from `render`, and
+the base card draws it. A part of the Home Map draws in its own places on the page, with `card.fill`. What fills in a template is text, so a
+name can't become HTML. Drawn again, only what is different from the last drawing changes on the page.
+
+| For | Write |
+|---|---|
+| A text, an attribute | `<b title=${name}>${name}</b>` |
+| A list, something that isn't always there | ``${rooms.map((room) => html`…`)}``, ``${on ? html`…` : ''}`` |
+| An attribute that isn't always there | `?disabled=${off}`, `title=${text \|\| nothing}` |
+| Attributes that a view is given | `<button ${attributes(tap)}>`. A string is left out there, and nobody is told: the button does nothing |
+| What is inside an `<svg>` | `` svg`<circle …></circle>` ``. With `html` it is there and doesn't show |
+| A drawing without a name in it: furniture, the sky, the player's icons | A string, in `raw(drawing)`, or `rawSvg(part)` inside an `<svg>` |
+| A text with a link or a button in it | `sayParts('Read {guide}.', { guide: link })` |
+| A choice of a `<select>` | `optionHtml` in `ui/option.ts` |
+| What somebody types, picks or drags | `.value=${live(text)}`, `style=${live(look)}`, and for a text `<b .textContent=${live(text)}></b>` |
+| A card inside another one | The element itself: `${this.movie}` |
+| A colour that changes | A property that the styles use: `style="--c:${colour}"` |
+
+The page stays between two drawings, and that has consequences:
+
+- **Listeners** go on the card's root, once. One that is added after each drawing is there twice after the second.
+- **A finger or a key** changes the page without a drawing. `live` compares a value with the page, and not with the last drawing: a bar whose
+  drag is cancelled goes back.
+- **Never write by hand where a template fills something in.** The next drawing fails. What changes every second, such as the time of a song,
+  is empty in the template, and is filled in after each drawing.
+- **Another room in the same place:** its bar would slide there from the level of the room before. `keyed(room.id, …)` starts over.
+- **Spaces.** A line break between two parts of a template is a space where they stand in a line, and `:empty` isn't true with one inside. In
+  flex and grid boxes and between blocks it is nothing. The snapshots leave spaces between elements out, so they don't notice.
+- **Comments** on the page are lit-html's marks. `lastChild` may be one.
+
+The plan of the Home Map is drawn once. `map-part.ts`, `badges.ts` and `robot-part.ts` then change only what is different on it.
 
 ## It probably exists already
 
@@ -124,9 +155,9 @@ What goes wrong most often:
 | Show a time, a duration, a date or an area | `timeText`, `durationText`, `dateText`, `areaText` |
 | Know when days begin where the home is | `midnights` in `core/time.ts` |
 | Colour a temperature or a humidity | `tempColor`, `humidityColor` in `ui/colors.ts` |
-| Draw a card, or a part of it | `html`, `svg`, `attributes`, `raw` and `draw` in `ui/html.ts`. [How to write one](lit-html.md#from-a-string-to-a-template) |
+| Draw a card, or a part of it | `html` and what goes with it in `ui/html.ts`. [How to write a template](#drawing) |
 | Put a text on the screen, with a name or a number in it | `say`, `sayCount` in `core/say.ts` |
-| Turn a code into words, or make text or an address in a style safe | `humanize`, `esc`, `cssUrl` in `core/text.ts` |
+| Turn a code into words, or make an address safe in a style | `humanize`, `cssUrl` in `core/text.ts` |
 | Show a picture from Home Assistant | `pictureUrl` in `core/ha.ts` |
 | Keep an open page from loading newer cards while something is unsaved | `unsaved` of the card. `ui/self-update.ts` does the rest |
 | Tell Home Assistant's log that something can't be drawn | `tellFailure` in `ui/failure.ts`. The base card does it for a whole card |

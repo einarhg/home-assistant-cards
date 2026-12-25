@@ -12,9 +12,11 @@ const APART = ['devices', 'features', 'cards'];
 const BRANDS = /[Xx]iaomi|\bmiot\b|[Ss]iemens|[Bb]osch|[Hh]ome ?[Cc]onnect|[Rr]oborock|[Dd]reame|[Ee]covacs|\bHue\b|'hue'|[Pp]lex|[Ss]onos|[Mm]usic[ _][Aa]ssistant|[Vv]ersatile|[Ww]eb[Oo][Ss]|[Aa]qara|[Ss]helly/;
 /** Lines in a file, and characters in a line. */
 const LONGEST = 400, WIDEST = 160;
-/** The only file that knows lit-html, and the only one that writes into a card itself: what others write there, lit-html doesn't find. */
+/** The only file that knows lit-html. */
 const DRAWS = 'ui/html.ts';
-const TEMPLATES = /^import \{[^}]*\b(?:html|svg)\b[^}]*\} from '[^']*\/html\.ts'/m;
+/** HTML in a string: nothing in it is made safe, and it is drawn anew each time. A drawing without a name in it may be one. */
+const STRING = /(?<!\b(?:html|svg))[`'"]\s*<\/?[a-z][\w-]*[\s/>]/;
+const DRAWINGS = /^(?:features\/floorplan\/|cards\/fancy-cards\/hero-sky\.ts$|features\/music\/icons\.ts$)/;
 /** The only place that registers a card, so a card has one folder to look in, and importing a feature adds no card. */
 const CARD = /^cards\/[^/]+\/index\.ts$/;
 /** Puts every card in one file, and does nothing else. */
@@ -38,16 +40,16 @@ export function problems(sources: Source[]) {
       if (LAYERS.indexOf(theirs) > LAYERS.indexOf(layer)) out.push(`${path}: ${layer} must not import ${target}`);
       else if (theirs === layer && APART.includes(layer) && other !== folder && target.split('/').length > 2) out.push(`${path}: must not import its neighbour ${target}`);
     }
+    /** Without the comments. */
+    const code = text.replace(/^\s*(?:\/\/|\*|\/\*).*$/gm, '');
     if (layer !== 'devices') {
-      const brand = text.replace(/^\s*(?:\/\/|\*|\/\*).*$/gm, '').match(BRANDS)?.[0];
+      const brand = code.match(BRANDS)?.[0];
       if (brand) out.push(`${path}: names a brand`);
     }
     if (/^import [^;]*\bdefineCard\b/m.test(text) && !CARD.test(path)) out.push(`${path}: registers a card outside src/cards/<name>/index.ts`);
-    if (path !== DRAWS) {
-      if (/from ['"]lit-html/.test(text)) out.push(`${path}: imports lit-html, not ${DRAWS}`);
-      if (/\b(?:shadowRoot|root|sr)\.innerHTML\s*=[^=]/.test(text)) out.push(`${path}: writes into a card, not with draw()`);
-      if (TEMPLATES.test(text) && /\besc\(/.test(text)) out.push(`${path}: makes a name safe that a template makes safe already`);
-    }
+    if (path !== DRAWS && /from ['"]lit-html/.test(code)) out.push(`${path}: imports lit-html, not ${DRAWS}`);
+    if (/\b(?:inner|outer)HTML\b|\binsertAdjacentHTML\b/.test(code)) out.push(`${path}: writes HTML into the page, not with draw()`);
+    if (STRING.test(code) && !DRAWINGS.test(path)) out.push(`${path}: has HTML in a string, not in a template`);
     const lines = text.split('\n');
     if (lines.length > LONGEST + 1) out.push(`${path}: is longer than ${LONGEST} lines`);
     lines.forEach((line, i) => { if (line.length > WIDEST) out.push(`${path}: line ${i + 1} is longer than ${WIDEST} characters`); });

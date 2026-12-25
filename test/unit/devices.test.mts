@@ -19,6 +19,7 @@ import { robotMaps } from '../../src/features/setup/robot-maps.ts';
 import { homeFacts } from '../../src/features/warnings/facts.ts';
 import { warnings } from '../../src/features/warnings/warnings.ts';
 import { device, exampleHome } from '../example.mts';
+import { textOf } from './text-of.mts';
 
 const home = exampleHome();
 const robot = device(home, 'vacuum');
@@ -242,10 +243,10 @@ test('a thermostat says when its radiator or its sensor is gone, and any thermos
 });
 
 test('a dishwasher is drawn with dishes behind a square door, a washer and a dryer with clothes, and an empty one with nothing', () => {
-  const appliance = (type: Appliance['type']): Appliance => ({ id: 'any', kind: 'appliance', type, name: 'Any <one>', entity: 'sensor.any' });
+  const appliance = (type: Appliance['type']): Appliance => ({ id: 'any', kind: 'appliance', type, name: 'Any', entity: 'sensor.any' });
   const draw = (type: Appliance['type'], state: string, look: 'glass' | 'white' = 'glass') => {
     const one = appliance(type);
-    return String(applianceSvg(one, readAppliance({ states: { 'sensor.any': { state } } }, one), { colour: '#fff', waiting: false, look }));
+    return textOf(applianceSvg(one, readAppliance({ states: { 'sensor.any': { state } } }, one), { colour: '#fff', waiting: false, look }));
   };
   for (const look of ['glass', 'white'] as const) {
     for (const type of ['washer', 'dryer'] as const) assert.match(draw(type, 'running', look), /class="drum on"/, type);
@@ -255,6 +256,5 @@ test('a dishwasher is drawn with dishes behind a square door, a washer and a dry
   }
   assert.match(draw('washer', 'running', 'white'), /class="wave on"/, 'only a washer has water');
   assert.doesNotMatch(draw('dryer', 'running', 'white'), /class="wave/);
-  assert.match(draw('washer', 'running'), /aria-label="Any &lt;one&gt;"/);
-  assert.deepEqual([/arm on/.test(String(runningBadge('dishwasher'))), /drum on/.test(String(runningBadge('dryer')))], [true, true]);
+  assert.deepEqual([/arm on/.test(textOf(runningBadge('dishwasher'))), /drum on/.test(textOf(runningBadge('dryer')))], [true, true]);
 });

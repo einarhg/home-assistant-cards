@@ -20,6 +20,7 @@ import type { HassState } from '../../src/core/ha.ts';
 import { roomLights } from '../../src/devices/light/lamps.ts';
 import { brightnessPct, brightnessTargets, switchLights } from '../../src/devices/light/lights.ts';
 import { device, exampleHome } from '../example.mts';
+import { textOf } from './text-of.mts';
 
 const home = exampleHome();
 const floor = home.floors[0]!;
@@ -101,7 +102,7 @@ test('a room’s tile counts each of its lights once, also the ones of a group i
     'light.cellar': group('light.pair', 'light.door'), 'light.pair': group('light.left', 'light.right'),
     'light.left': state(), 'light.right': state(), 'light.door': { state: 'off' },
   } };
-  const counted = (light: string, ...moreLights: string[]) => /\d+\/\d+ on/.exec(String(roomTile(hass, { ...home.lit[0]!, light, moreLights }, {})))?.[0];
+  const counted = (light: string, ...moreLights: string[]) => /\d+\/\d+ on/.exec(textOf(roomTile(hass, { ...home.lit[0]!, light, moreLights }, {})))?.[0];
   assert.equal(counted('light.cellar', 'light.door'), '2/3 on');
   assert.equal(counted('light.left'), undefined, 'one light needs no count');
 });

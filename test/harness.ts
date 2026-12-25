@@ -185,10 +185,7 @@ window.changeHome = changeHome;
 /** A page that nobody sees: what is copied there doesn't come to life. */
 const elsewhere = document.implementation.createHTMLDocument('');
 const placeOf = (name: string) => (name === 'id' ? 0 : name === 'class' ? 1 : 2);
-/**
- * A card's HTML, the same whether a string or a template drew it: without the comments by which lit-html finds its way, and with the
- * attributes of each element in one order.
- */
+/** A card's HTML, however its template is written: without the comments by which lit-html finds its way, and with each element's attributes in one order. */
 function htmlOf(root: ShadowRoot) {
   const copy = elsewhere.createElement('div');
   copy.append(...Array.from(root.childNodes, (node) => elsewhere.importNode(node, true)));

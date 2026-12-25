@@ -63,7 +63,6 @@ until it is, and a test finds the ones that nothing uses any more.
 - **Decide by what a device reports,** never by the word that is shown for it.
 - **Whole sentences.** Pieces that are put together in English come in another order elsewhere. A text for each case is better than one with
   a hole for a word.
-- **`esc` as always** around a text that names or states fill in. One without holes is safe as it is.
 - **What a device says** goes through `humanize` or `sayWord`. They know the usual words, and leave the others as they are.
 - **Numbers and dates:** `oneDecimal`, `numberText`, `timeText`, `dateText`. A browser may not know the language: Chrome knows no Icelandic.
 - **For people who work on it,** the browser's console, Home Assistant's log and the tools stay English.

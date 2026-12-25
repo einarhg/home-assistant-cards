@@ -16,7 +16,6 @@ import type { FloorCheck } from '../src/features/floorplan/check.ts';
 import { furnitureSvg } from '../src/features/floorplan/furniture/index.ts';
 import { lampPath } from '../src/features/floorplan/lamp-shape.ts';
 import { isDrawn, tvScreen } from '../src/features/floorplan/tv.ts';
-import { esc } from '../src/core/text.ts';
 import { devicesOf } from '../src/home/home.ts';
 import type { Home } from '../src/home/home.ts';
 import { points } from '../src/home/plan.ts';
@@ -61,6 +60,9 @@ export function fitMatrix(pairs: readonly Pair[]) {
 }
 
 interface Picture { file: string; pixels_per_metre: number; origin: Point }
+
+/** Text in the drawing. */
+const esc = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 
 /** A drawing for checking, not for looking at: walls, outlines, names, sizes, lamps and devices on a metre grid. */
 function drawingOf({ floor, rooms }: FloorCheck, home: Home, picture?: Picture & { data: string }) {

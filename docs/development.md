@@ -49,7 +49,7 @@ Run `npm test` before pushing. What doesn't depend on each other runs side by si
 
 [Fixtures](../test/fixtures/) define scenarios: a home, its states, and what to tap first. Most start from
 `config/example` and [its states](../test/states.mts). `home` changes its settings, and `base: 'townhouse'` takes the
-other home. They are in English. The [runner](../test/run.mts) records HTML, the same however it was drawn: without
+other home. They are in English. The [runner](../test/run.mts) records HTML, however its template is written: without
 comments, and with the attributes of each element in one order. And for every tap its service calls, notifications and
 [the elements that it changed](../test/changes.ts): how many went and came, and the first of them. Its pages ask for less
 movement, so that nothing is recorded halfway: what moves has behaviour checks. Read **every** changed snapshot before you

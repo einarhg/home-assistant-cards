@@ -38,7 +38,7 @@ export abstract class FancyCard extends BaseCard<FancyOptions, FancyHass> {
   }
 
   /** Without a place for a toast: it is a small card among others. */
-  protected override frame(body: Html | string) {
-    return typeof body === 'string' ? super.frame(body) : html`<style>${(this.constructor as typeof FancyCard).styles}</style>${body}`;
+  protected override frame(body: Html) {
+    return html`<style>${(this.constructor as typeof FancyCard).styles}</style>${body}`;
   }
 }

@@ -1,16 +1,8 @@
-// Small text helpers for building HTML strings.
+// Small helpers for texts.
 
 import { sayWord } from './say.ts';
 
-/** Escapes text for use inside HTML or an attribute value. Use it on everything that comes from HA. */
-export const esc = (s: unknown) =>
-  String(s == null ? '' : s).replace(/[&<>"']/g, (c) => htmlEntities[c] ?? c);
-
-const htmlEntities: Readonly<Record<string, string | undefined>> = {
-  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-};
-
-/** An address for a style: a quote or a line break in it would end it too early. In HTML it still needs `esc`. */
+/** An address for a style: a quote or a line break in it would end it too early. */
 export const cssUrl = (address: string) => `url("${address.replace(/["\\\n]/g, encodeURIComponent)}")`;
 
 /** First letter upper case. */

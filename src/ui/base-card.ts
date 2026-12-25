@@ -7,7 +7,7 @@
 // A card provides:
 //   get defaults()         the card's own few options; what the dashboard sets is merged over them
 //   static styles          the card's CSS (one string)
-//   render()               returns the body for the default frame, a template (ui/html.ts) or still a string, or draws into the shadow root
+//   render()               returns the body, a template (ui/html.ts). Or nothing, when the card draws into its shadow root itself
 //   onAction(data, el)     a click on an element with data-a="..."; `data` is its dataset
 // and may provide:
 //   signature(hass)        a string that changes whenever the card must be drawn again. Without one it is on every update of any entity
@@ -21,8 +21,7 @@
 //   quietUpdate()          runs on HA updates that didn't change the signature
 //   getCardSize()
 //
-// Cards redraw only when their signature changes, not on every HA update. A template keeps the page as it is but for what changed. A
-// string resets it: scroll inside elements, open overlays, but not a toast.
+// Cards redraw only when their signature changes, not on every HA update. A drawing keeps the page as it is but for what changed.
 
 import { tellFailure } from './failure.ts';
 import { draw, html } from './html.ts';
@@ -239,7 +238,7 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
   }
 
   signature(_hass: H | undefined): string | undefined { return undefined; }
-  abstract render(): Html | string | void;
+  abstract render(): Html | void;
 
   update(hass: H | undefined) {
     try {
@@ -271,10 +270,9 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
   }
 
   /** The body with the card's CSS, and the place for a toast. */
-  protected frame(body: Html | string): Html | string {
+  protected frame(body: Html) {
     const { styles } = this.constructor as typeof BaseCard;
-    return typeof body === 'string' ? `<style>${styles}${toastCss}</style>${body}<div class="toast"></div>`
-      : html`<style>${styles}${toastCss}</style>${body}<div class="toast"></div>`;
+    return html`<style>${styles}${toastCss}</style>${body}<div class="toast"></div>`;
   }
 
   private drawAll() {
