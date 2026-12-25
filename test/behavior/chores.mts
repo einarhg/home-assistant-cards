@@ -21,6 +21,24 @@ async function pickKitchen(page: Page) {
 
 export const chores: Behavior[] = [
   {
+    name: 'the robot drives on from where it was when its card is drawn again', scenario: 'chores-cleaning',
+    async check(page) {
+      const { before, after, same } = await page.evaluate(async () => {
+        const { card, root } = window.testCard();
+        const steer = () => window.testElement(root, '.bot .b', SVGElement).getAnimations()[0]!;
+        const old = root.querySelector('.bot');
+        steer().currentTime = 5000;
+        await steer().ready;
+        const before = Number(steer().currentTime);
+        const h = card.hass;
+        card.hass = { ...h, states: Object.fromEntries(Object.entries(h.states).map(([id, one]) => [id, /battery_level$/.test(id) ? { ...one, state: '63' } : one])) };
+        return { before, after: Number(steer().currentTime), same: old === root.querySelector('.bot') };
+      });
+      assert.equal(same, false, 'the card was not drawn again');
+      assert.ok(before >= 5000 && after >= before && after < before + 2000, `from ${before} to ${after}`);
+    },
+  },
+  {
     name: 'a room picked for the robot is forgotten when the settings match its map anew', scenario: 'now',
     async check(page) {
       await pickKitchen(page);

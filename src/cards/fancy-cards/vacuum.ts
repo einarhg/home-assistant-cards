@@ -1,13 +1,15 @@
-// fancy-vacuum-card: the robot (roaming while it cleans), its status, battery, and this clean's
+// fancy-vacuum-card: the robot (driving its rows while it cleans), its status, battery, and this clean's
 // area and time; a button to start, or to stop and go home.
 
 import { openMoreInfo } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
 import { devicesOf } from '../../home/home.ts';
 import { esc } from '../../core/text.ts';
-import { robotBody } from '../../devices/vacuum/drawing.ts';
+import { robotMotionCss, robotSvg } from '../../devices/vacuum/drawing.ts';
 import { VacuumControl, cleanedWords, moduleOf, readVacuum, vacuumColour } from '../../devices/vacuum/index.ts';
+import { keepMoving } from '../../ui/drawn.ts';
 import { haIcon } from '../../ui/icon.ts';
+import { spinKeyframes } from '../../ui/styles.ts';
 import { FancyCard } from './base.ts';
 
 class VacuumCard extends FancyCard {
@@ -48,23 +50,17 @@ class VacuumCard extends FancyCard {
     const tens = battery == null || battery >= 95 ? '' : `-${Math.max(10, 10 * Math.round(battery / 10))}`;
     const level = battery == null ? '' : `<span>${haIcon(`mdi:battery${tens}`)}${battery}%</span>`;
     const [icon, text] = v.cleaning ? ['mdi:home-import-outline', say('Stop & go home')] : ['mdi:play', say('Start cleanup')];
-    this.shadowRoot.innerHTML = `<style>
+    const html = `<style>
           :host{display:block}*{box-sizing:border-box}ha-icon{--mdc-icon-size:20px}
-          @keyframes spin{to{transform:rotate(360deg)}}
-          @keyframes roam{0%,100%{transform:translate(0,0)}25%{transform:translate(6px,-3px)}
-            50%{transform:translate(0,-6px)}75%{transform:translate(-6px,-3px)}}
-          @keyframes pulse{0%,100%{opacity:.3}50%{opacity:.8}}
+          ${spinKeyframes}${robotMotionCss}
           .card{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:14px 16px;
             border-radius:var(--ha-card-border-radius,16px);color:var(--primary-text-color,#fff);
             background:linear-gradient(135deg,color-mix(in srgb,${color} 18%,var(--card-background-color,#1c1f26)),var(--card-background-color,#1c1f26) 70%);
             border:1px solid color-mix(in srgb,${color} 30%,transparent);
             font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif)}
-          .bot{width:64px;height:64px;flex:none;cursor:pointer}
-          .bot .b{transform-box:view-box;transform-origin:32px 32px}
-          .bot.on .b{animation:roam 4s ease-in-out infinite}
-          .bot.on .br{animation:spin .6s linear infinite;transform-box:view-box;transform-origin:32px 32px}
-          .bot.on .glow{animation:pulse 1.6s ease-in-out infinite}
-          .txt{flex:1;min-width:0;cursor:pointer}
+          .info{display:flex;align-items:center;gap:14px;flex:1;min-width:0;cursor:pointer}
+          .bot{width:64px;height:64px;flex:none}
+          .txt{flex:1;min-width:0}
           .nm{font-size:15px;font-weight:600}
           .stt{font-size:13px;font-weight:600;color:${color};margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
           .mt{font-size:12px;opacity:.7;margin-top:2px;display:flex;gap:10px;align-items:center}
@@ -75,14 +71,12 @@ class VacuumCard extends FancyCard {
             font-size:13px;background:${v.cleaning ? '#7c3aed' : '#16a34a'};color:#fff}
           @media(max-width:420px){.go span{display:none}.go{padding:0 12px}}
         </style><ha-card style="background:none;border:none;box-shadow:none"><div class="card">
-          <svg class="bot ${v.cleaning ? 'on' : ''}" viewBox="0 0 64 64" data-act="info" aria-label="${esc(name)}">
-            <circle class="glow" cx="32" cy="34" r="30" fill="${color}" opacity="${v.cleaning ? '.3' : '.12'}"/>
-            ${robotBody(color)}
-          </svg>
-          <div class="txt" data-act="info"><div class="nm">${esc(name)}</div><div class="stt">${esc(this.control.busy(vacuum) || v.text)}</div>
-            <div class="mt">${level}${progress ? `<span>${esc(progress)}</span>` : ''}</div></div>
+          <div class="info" data-act="info">${robotSvg(name, v.cleaning, color)}<div class="txt">
+            <div class="nm">${esc(name)}</div><div class="stt">${esc(this.control.busy(vacuum) || v.text)}</div>
+            <div class="mt">${level}${progress ? `<span>${esc(progress)}</span>` : ''}</div></div></div>
           <button class="go" data-act="go">${haIcon(icon)}<span>${text}</span></button>
         </div></ha-card>`;
+    keepMoving(this.shadowRoot, () => { this.shadowRoot.innerHTML = html; });
   }
 }
 

@@ -989,15 +989,23 @@ svg .grid{fill:none;stroke:#b1d7ff1a}
 .cl-more .abtn ha-icon{--mdc-icon-size:22px}
 #chore-wash>*{--u:clamp(5.6px,.72vmin,6.6px)}
 #chore-wash:empty{display:none}
-@keyframes roam{0%,100%{transform:translate(0,0)}
-25%{transform:translate(4px,-2px)}
-50%{transform:translate(0,-4px)}
-75%{transform:translate(-4px,-2px)}
-}
 .bot .b{transform-box:view-box;transform-origin:32px 32px}
-.bot.on .b{animation:roam 4s ease-in-out infinite}
-.bot.on .br{animation:spin .6s linear infinite;transform-box:view-box;transform-origin:32px 32px}
-@media(prefers-reduced-motion:reduce){.bot.on :is(.b,.br){animation:none}
+.bot.on .b{animation:steer 11s ease-in-out infinite}
+.bot.on .ground{animation:pass 11s cubic-bezier(.3,.1,.7,.9) infinite}
+.bot.on .br{animation:spin .6s linear infinite reverse}
+@keyframes steer{0%,22%{transform:rotate(0deg)}
+28%,44%{transform:rotate(90deg)}
+50%,72%{transform:rotate(180deg)}
+78%,94%{transform:rotate(90deg)}
+100%{transform:rotate(0deg)}
+}
+@keyframes pass{0%{transform:translate(0,0)}
+22%,28%{transform:translate(0,48px)}
+44%,50%{transform:translate(-32px,48px)}
+72%,78%{transform:translate(-32px,0)}
+94%,100%{transform:translate(-64px,0)}
+}
+@media(prefers-reduced-motion:reduce){.bot.on :is(.b,.ground,.br){animation:none}
 }
 :host(.medium:not(.stacked)) #chore-vac{padding:14px 12px}
 :host(.medium:not(.stacked)) .cl-mode button{font-size:12.5px;padding:0 1px}

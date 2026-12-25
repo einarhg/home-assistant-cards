@@ -460,7 +460,7 @@
     + <span id="warning-title">Warnings</span>
     + <button class="x" aria-label="Close">
 [1] data-dock=robot data-kind=vacuum "Needs help"
-  tap 1: html -14 +53 4e2c94cd
+  tap 1: html -14 +65 862d046b
     - <button data-tab="home" aria-current="page">
     + <button data-tab="home">
     - <button data-tab="chores">

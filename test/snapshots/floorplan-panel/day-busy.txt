@@ -489,13 +489,13 @@
 
 ## Buttons
 [0] data-room=7 "Laundry45 min left"
-  tap 1: html -16 +52 c69ac879
+  tap 1: html -16 +64 bf90c57e
     - <button data-tab="home" aria-current="page">
     + <button data-tab="home">
     - <button data-tab="chores">
     + <button data-tab="chores" aria-current="page">
 [1] data-dock=robot data-kind=vacuum "Cleaning"
-  tap 1: html -16 +52 c69ac879
+  tap 1: html -16 +64 bf90c57e
     - <button data-tab="home" aria-current="page">
     + <button data-tab="home">
     - <button data-tab="chores">

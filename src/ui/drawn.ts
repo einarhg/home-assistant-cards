@@ -17,3 +17,15 @@ export class Drawn {
     else this.last = new WeakMap();
   }
 }
+
+/** Draws `el` again with `draw`, and what moves in it without end goes on from where it was. */
+export function keepMoving(el: Element | ShadowRoot, draw: () => void) {
+  const moving = () => (el instanceof ShadowRoot ? el.getAnimations() : el.getAnimations({ subtree: true }))
+    .filter((one): one is CSSAnimation => one instanceof CSSAnimation && one.effect?.getTiming().iterations === Infinity);
+  const since = new Map(moving().map((one) => [one.animationName, one.startTime]));
+  draw();
+  for (const one of moving()) {
+    const start = since.get(one.animationName);
+    if (start != null) one.startTime = start;
+  }
+}

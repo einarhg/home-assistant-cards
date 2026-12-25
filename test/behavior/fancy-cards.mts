@@ -2,6 +2,37 @@ import assert from 'node:assert/strict';
 import type { Behavior } from './common.mts';
 
 export const fancyCards: Behavior[] = [{
+  name: 'a robot that cleans faces where it drives, and its rows start over without a jump', scenario: 'vacuum-cleaning',
+  async check(page) {
+    const { wrong, ways, jump } = await page.evaluate(() => {
+      const { root } = window.testCard();
+      const [robot, ground] = ['.bot .b', '.bot .ground'].map((part) => window.testElement(root, part, SVGElement)) as [SVGElement, SVGElement];
+      const animations = [robot, ground].flatMap((el) => el.getAnimations());
+      const length = Number(animations[0]!.effect!.getComputedTiming().duration);
+      const at = (time: number) => {
+        for (const animation of animations) { animation.pause(); animation.currentTime = time; }
+        const [{ a, b }, { e: x, f: y }] = [robot, ground].map((el) => new DOMMatrix(getComputedStyle(el).transform)) as [DOMMatrix, DOMMatrix];
+        return { front: [b, -a], x, y };
+      };
+      const [wrong, ways] = [[] as number[], new Set<string>()];
+      for (let time = 0; time < length - 50; time += 50) {
+        const [now, next] = [at(time), at(time + 50)];
+        const drives = [now.x - next.x, now.y - next.y]; // the floor goes the other way
+        const far = Math.hypot(...drives);
+        if (far < 0.2) continue;
+        const [ahead, up] = drives.map((way) => way / far) as [number, number];
+        ways.add([ahead, up].map(Math.round).join());
+        if (ahead * now.front[0]! + up * now.front[1]! < 0.99) wrong.push(time);
+      }
+      const [first, last] = [at(0), at(length - 0.01)];
+      // The floor's tiles are 16 wide.
+      return { wrong, ways: [...ways].sort(), jump: Math.abs((first.x - last.x) % 16) + Math.abs((first.y - last.y) % 16) + Math.abs(first.front[0]! - last.front[0]!) };
+    });
+    assert.deepEqual(wrong, [], 'it slides sideways then');
+    assert.deepEqual(ways, ['0,-1', '0,1', '1,0'], 'up, down, and over to the next row');
+    assert.ok(jump < 0.1 || Math.abs(jump - 16) < 0.1, `it jumps by ${jump}`);
+  },
+}, {
   name: 'the ring of a thermostat dial is whole, inside its tile, and the glow behind the numbers stays faint', scenario: 'climate-mixed',
   async check(page) {
     const { clipped, outside, glow } = await page.evaluate(() => {

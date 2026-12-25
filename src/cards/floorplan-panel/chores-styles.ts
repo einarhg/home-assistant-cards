@@ -2,7 +2,7 @@
 // vacuum and washer.
 
 import { k, onlyFor, SKY, SKY_INK } from '../../ui/styles.ts';
-import { roamKeyframes, robotMotionCss } from '../../devices/vacuum/drawing.ts';
+import { robotMotionCss } from '../../devices/vacuum/drawing.ts';
 
 const tint = (strength: number) => `color-mix(in srgb,${SKY} ${strength}%,transparent)`;
 
@@ -52,8 +52,7 @@ export const choresCss = `
   .cl-more .abtn ha-icon{--mdc-icon-size:22px}
   #chore-wash>*{--u:clamp(5.6px,.72vmin,6.6px)}
   #chore-wash:empty{display:none}
-  ${roamKeyframes}${robotMotionCss}
-  @media(prefers-reduced-motion:reduce){.bot.on :is(.b,.br){animation:none}}
+  ${robotMotionCss}
   :host(.medium:not(.stacked)) #chore-vac{padding:14px 12px}
   :host(.medium:not(.stacked)) .cl-mode button{font-size:12.5px;padding:0 1px}
   ${onlyFor(':host(.v2:is(.isport,.stacked).chores)', `

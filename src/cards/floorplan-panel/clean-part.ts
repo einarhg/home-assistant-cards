@@ -14,7 +14,7 @@ import type { Vacuum, VacuumCommand, VacuumState } from '../../devices/vacuum/in
 import { createLaundryPanel } from '../../features/laundry/panel.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { MapRoom } from '../../home/home.ts';
-import { Drawn } from '../../ui/drawn.ts';
+import { Drawn, keepMoving } from '../../ui/drawn.ts';
 import { haIcon } from '../../ui/icon.ts';
 import type { HomeMap } from './card.ts';
 
@@ -185,7 +185,8 @@ export class CleanPart {
     }
     if (this.washers) this.washers.hass = card.hass;
     if (!vacuum || !state) return;
-    this.put('chore-vac', this.vacuumHtml(vacuum, state, busy, here));
+    const el = card.shadowRoot.getElementById('chore-vac');
+    if (el) keepMoving(el, () => this.drawn.put(el, this.vacuumHtml(vacuum, state, busy, here)));
   }
 
   /** An appliance was tapped anywhere: Chores opens with it in view, or in a home without Chores its details. */
@@ -195,10 +196,6 @@ export class CleanPart {
     if (card.room) card.showRoom(undefined);
     if (!this.open) card.tabs.open('chores');
     requestAnimationFrame(() => this.washers?.find(id)); // once it has its place
-  }
-
-  private put(id: string, html: string) {
-    this.drawn.put(this.card.shadowRoot.getElementById(id), html);
   }
 
   /** On the plan: the picked rooms, the one being cleaned and the ones the robot can't clean. */
@@ -238,7 +235,7 @@ export class CleanPart {
       : sayCount(names.length, 'Clean {n} room|Clean {n} rooms');
     return [
       robots.length > 1 ? `<div class="seg" role="group" aria-label="${say('Robot')}">${robots.join('')}</div>` : '',
-      `<div class="cl-top">${robotSvg(robot.cleaning, colour)}<div class="rc-grow">`,
+      `<div class="cl-top">${robotSvg(vacuum.name, robot.cleaning, colour)}<div class="rc-grow">`,
       `<div class="cl-st" style="color:${colour}">${esc(pressed || robot.text)}</div>`,
       `<div class="cl-sub">${waiting ? `<span class="cl-picks">${what}</span>` : ''}<span>${esc(where)}</span></div></div>`,
       `${batteryRing(robot.battery, robot.charging)}</div>`,
