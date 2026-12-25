@@ -1183,13 +1183,13 @@ export const floorplanPanel: Behavior[] = [
         const at = (el: SVGGraphicsElement, x: number, y: number) => {
           const place = new DOMPoint(x, y).matrixTransform(el.getScreenCTM()!);
           const found = root.elementFromPoint(place.x, place.y);
-          return found?.getAttribute('data-cover') ?? found?.getAttribute('class');
+          return found?.closest('[data-cover]')?.getAttribute('data-cover') ?? found?.getAttribute('class');
         };
-        const curtain = window.testElement(root, '.curt', SVGPathElement);
+        const curtain = window.testElement(root, '.curt .fold', SVGPathElement);
         const middle = curtain.getPointAtLength(curtain.getTotalLength() / 2);
         const tub = window.testElement(root, '#tub', SVGCircleElement);
         const [x, y, r] = ['cx', 'cy', 'r'].map((name) => Number(tub.getAttribute(name))) as [number, number, number];
-        return [at(tub, x, y + 0.9 * r), at(curtain, middle.x, middle.y) === curtain.dataset.cover];
+        return [at(tub, x, y + 0.9 * r), at(curtain, middle.x, middle.y) === curtain.closest('.curt')?.getAttribute('data-cover')];
       });
       assert.deepEqual(hit, ['floor', true]);
     },

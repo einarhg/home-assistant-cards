@@ -143,6 +143,7 @@ The plan of the Home Map is drawn once. `map-part.ts`, `badges.ts` and `robot-pa
 | Read, show and set a thermostat | `readThermostat`, `features/climate/dial.ts`, `ThermostatTargets` |
 | Draw a lamp on the plan, and know where its light comes from | `lampPath` and `lampShapes` in `features/floorplan/lamp-shape.ts`, `bulbRgb` in `devices/light/lamps.ts` |
 | Draw a TV on the plan, with its light | `features/floorplan/tv.ts` |
+| Draw a curtain or a blind on the plan, as far as it is open | `features/floorplan/curtain.ts` |
 | Draw furniture, or a new piece of it | `furnitureSvg` in `features/floorplan/furniture/`, with `pen.ts` there: `rect`, `rounded`, `row`, `grain` |
 | Say how bright some lights are together | `brightnessPct` in `devices/light/lights.ts` |
 | Count or switch a room's lamps | `lampState`, `roomLights` in `devices/light/lamps.ts`, and `toggleRoom`, `toggleTile` in `features/lights/` |

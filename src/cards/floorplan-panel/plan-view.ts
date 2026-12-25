@@ -3,13 +3,14 @@
 
 import { say } from '../../core/say.ts';
 import { filmTv } from '../../devices/player/film.ts';
+import { railPath } from '../../features/floorplan/curtain.ts';
 import { furniture, RADIATOR_GLOW, wallsSvg } from '../../features/floorplan/drawing.ts';
 import { lampPath, spotPath } from '../../features/floorplan/lamp-shape.ts';
 import { lightGrid } from '../../features/floorplan/light-grid.ts';
 import { precipitation } from '../../features/floorplan/precipitation.ts';
 import { isDrawn, TV_LIGHT, tvLight, tvScreen } from '../../features/floorplan/tv.ts';
 import { devicesOf } from '../../home/home.ts';
-import type { Floor, Lamp, MapRoom } from '../../home/home.ts';
+import type { Device, Floor, Lamp, MapRoom } from '../../home/home.ts';
 import { points } from '../../home/plan.ts';
 import { html, nothing, raw, rawSvg, svg } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
@@ -76,6 +77,10 @@ const doorSvg = ({ id, hinge, turn, arc, leaf }: Door, sensed: boolean) =>
   svg`<g id="dr-${id}" class=${sensed ? 'sensed' : nothing} style=${sensed ? `--hinge:${hinge[0]}px ${hinge[1]}px;--turn:${turn}deg` : nothing}>
     <path class="swing" d=${arc}></path><path class="leaf" d=${leaf}></path></g>`;
 
+/** badges.ts draws the cloth, as far as it is open. */
+const curtainSvg = ({ id, line }: Device<'cover'>) => line && svg`<g class="curt" id="ct-${id}" data-cover=${id}>
+  <path class="curt-rail" d=${railPath(line)}></path><path class="cloth" d=""></path><path class="fold" d=""></path></g>`;
+
 /**
  * A drawing as large as the plan. Firefox paints a whole SVG again, on the processor, for every frame in which anything in it moves.
  * So what moves on its own has a drawing for itself, and nothing in the large ones moves. The furniture has one too: it is the most to paint,
@@ -115,7 +120,7 @@ function drawingsHtml(model: PlanModel) {
     drawing(model, 'walls', svg`${lamps.filter(({ lamp }) => !lamp.twinkle).map(lampSvg)}
       ${model.placed('vacuum').map(({ id }) => svg`<path class="vtrail" id="vtrail-${id}" d=""></path>`)}
       ${rawSvg(wallsSvg(floor))}${floor.doors.map((door) => doorSvg(door, sensed.has(door.id)))}
-      ${model.placed('cover').filter(({ line }) => line).map(({ id }) => svg`<path class="curt" id="ct-${id}" data-cover=${id} d=""></path>`)}`),
+      ${model.placed('cover').map(curtainSvg)}`),
     rooms.map((room) => weatherHtml(model, room)),
   ];
 }

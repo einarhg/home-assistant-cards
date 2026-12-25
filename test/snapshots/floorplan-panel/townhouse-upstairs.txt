@@ -225,7 +225,10 @@
 <g id="dr-kids">
 <path class="swing" d="M465 430A75 75 0 0 1 390 505"></path>
 <path class="leaf" d="M390 430H465"></path></g>
-<path id="ct-blind" class="curt" d="M100 792H173.0" data-cover="blind"></path></g></svg>
+<g id="ct-blind" class="curt" data-cover="blind">
+<path class="curt-rail" d="M100 792l190 0"></path>
+<path class="cloth" d="M100 792L173 792"></path>
+<path class="fold" d="M100 792L173 792"></path></g></g></svg>
 <div id="over" class="over">
 <div id="rc0" class="rchip" data-room="0" style="left:21.324%;top:23.529%">
 <div class="n">

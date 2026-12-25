@@ -25,6 +25,9 @@ const LOOKS = {
 } as const;
 const lookOf = (hass: Hass, id: string) => LOOKS[String(attrOf(hass, id, 'device_class')) as keyof typeof LOOKS] ?? LOOKS.curtain;
 
+/** Whether it hangs in folds and opens sideways, as a curtain does. */
+export const hasFolds = (hass: Hass, id: string) => lookOf(hass, id) === LOOKS.curtain;
+
 export function coverLook(hass: Hass, id: string) {
   const { icon, closed } = lookOf(hass, id);
   return { icon: stateOf(hass, id) === 'closed' ? closed : icon };

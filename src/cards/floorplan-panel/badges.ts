@@ -4,7 +4,7 @@
 import { stateObj, stateOf } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
 import { isUnderWay, isWaiting, readAppliance, runningBadge, wordsOf } from '../../devices/appliance/index.ts';
-import { coverLook, coverPosition } from '../../devices/cover.ts';
+import { coverLook, coverPosition, hasFolds } from '../../devices/cover.ts';
 import { DETECTORS, isDetector, readDetector, wordsOf as detectorWords } from '../../devices/detector.ts';
 import type { Detector } from '../../devices/detector.ts';
 import { heaterIcon, readHeater } from '../../devices/heater.ts';
@@ -12,6 +12,7 @@ import { readLock } from '../../devices/lock.ts';
 import { readOther } from '../../devices/other/index.ts';
 import type { Tone } from '../../devices/other/index.ts';
 import { readVacuum } from '../../devices/vacuum/index.ts';
+import { clothPath } from '../../features/floorplan/curtain.ts';
 import type { Device } from '../../home/home.ts';
 import type { Point } from '../../home/plan.ts';
 import { attributes, draw, html } from '../../ui/html.ts';
@@ -71,14 +72,12 @@ const DRAW: { [K in Device['kind']]?: (root: ShadowRoot, hass: MapHass | undefin
     const { tone, icon } = readLock(hass, device);
     toned(root, device, tone)?.querySelector('ha-icon')?.setAttribute('icon', icon);
   },
-  cover(root, hass, { id, entity, line, icon }) {
+  cover(root, hass, { id, entity, line, icon }, model) {
     root.querySelector(`#bd-${id} ha-icon`)?.setAttribute('icon', icon ?? coverLook(hass, entity).icon);
     const el = root.getElementById('ct-' + id);
     if (!el || !line) return;
-    const shut = 0.12 + 0.88 * (1 - coverPosition(hass, entity) / 100);
-    const [x, y, dx, dy] = line;
-    const end = (x + dx * shut).toFixed(1);
-    el.setAttribute('d', `M${x} ${y}` + (dy ? `L${end} ${(y + dy * shut).toFixed(1)}` : `H${end}`));
+    const cloth = clothPath(line, coverPosition(hass, entity), hasFolds(hass, entity), model.floor.unitsPerMetre);
+    for (const path of el.querySelectorAll('.cloth,.fold')) path.setAttribute('d', cloth);
   },
   heater(root, hass, heater) {
     toned(root, heater, readHeater(hass, heater).on ? 'hot' : '');

@@ -500,7 +500,7 @@
 [10] data-floor=ground "Downstairs"
   tap 1: nothing
 [11] data-floor=upper "Upstairs"
-  tap 1: status ""; button text "All off"; button class "abtn"; html -354 +192 177979b8
+  tap 1: status ""; button text "All off"; button class "abtn"; html -354 +195 0f0ae662
     - <div id="plan" class="plan" style="width: 677.74px; height: 721px;">
     - <svg class="map" preserveAspectRatio="xMidYMid meet" viewBox="0 0 940 1000">
     + <div id="plan" class="plan" style="width: 576.8px; height: 721px;">
