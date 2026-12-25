@@ -10,13 +10,13 @@
 <div class="head">
 <button class="menu" aria-label="Home Assistant’s menu" data-menu="">
 <ha-icon icon="mdi:menu"></ha-icon></button>
-<div class="clock">
+<div id="clock" class="clock">
 <div id="time" class="h1">04:15</div>
 <div id="date" class="h2">Thursday 17 December</div></div>
 <div class="hsep"></div>
-<div class="sum">
+<div id="sum" class="sum">
 <div id="sum1" class="s1">Smoke detector offline (+6 more).</div>
-<div id="sum2" class="s2" style="animation: 0.7s ease 0s 1 normal none running sfade;">21 offline</div></div>
+<div id="sum2" class="s2">21 offline</div></div>
 <nav class="panels" aria-label="Screens">
 <button aria-current="page" data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
@@ -26,8 +26,8 @@
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
-<div class="chips">
-<button id="alc" class="chip al warn" aria-haspopup="dialog" aria-label="Warnings and Home health" data-alert="" style="">
+<div id="chips" class="chips">
+<button id="alc" class="chip al warn" aria-haspopup="dialog" aria-label="Warnings and Home health" data-alert="">
 <ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n">7</b></button></div></div>
 <div class="main">
 <div id="stage" class="stage">
@@ -390,7 +390,17 @@
 <button class="abtn" data-action="lights-off">
 <ha-icon icon="mdi:power"></ha-icon>All off</button>
 <button class="abtn" data-action="script.demo_open_downstairs_door">
-<ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div></div></div></div>
+<ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div>
+<div id="climate-all" class="cm"></div>
+<div id="climate-view" class="seg cm" aria-label="Colours on the map" role="group"></div>
+<div id="climate-room" class="card cm"></div>
+<div id="lights-all" class="lt"></div>
+<div id="lights-room" class="card lt"></div>
+<div id="chore-vac" class="card rc cl"></div>
+<div id="chore-wash" class="cl"></div>
+<div id="security" class="card rc guard"></div>
+<div id="media-deck" class="card"></div>
+<div id="media-film"></div></div></div></div>
 <nav class="panels low" aria-label="Screens">
 <button aria-current="page" data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
@@ -400,8 +410,7 @@
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
-<div class="danger banner" role="alert">
-<ha-icon icon="mdi:alert"></ha-icon><span id="danger"></span></div>
+<div id="danger" class="danger banner" role="alert"></div>
 <div id="sheet" class="sheet" inert="">
 <div id="sh-head" class="sh-head"></div>
 <div id="sh-body" class="sh-body"></div></div>
@@ -420,49 +429,49 @@
     + <header>
     + <span id="warning-title">Warnings</span>
     + <button class="x" aria-label="Close">
-[1] data-room=0 "Kitchen–°"
+[1] data-room=0 "Kitchen –°"
   tap 1: button class "rchip sel"; html -6 +34 796628c8
     - <polygon id="fl-0" class="floor" data-room="0" points="40,260 330,260 330,780 40,780"></polygon>
     + <polygon id="fl-0" class="floor sel" data-room="0" points="40,260 330,260 330,780 40,780"></polygon>
     - <div id="rc0" class="rchip" data-room="0" style="left:14.453%;top:77.292%">
     + <div id="rc0" class="rchip sel" data-room="0" style="left:14.453%;top:77.292%">
-[2] data-room=1 "Living room–°"
+[2] data-room=1 "Living room –°"
   tap 1: button class "rchip sel"; html -6 +83 faeae3af
     - <polygon id="fl-1" class="floor" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon id="fl-1" class="floor sel" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     - <div id="rc1" class="rchip" data-room="1" style="left:37.109%;top:77.292%">
     + <div id="rc1" class="rchip sel" data-room="1" style="left:37.109%;top:77.292%">
-[3] data-room=4 "Bathroom–°"
+[3] data-room=4 "Bathroom –°"
   tap 1: button class "rchip sel"; html -6 +43 3eb056cc
     - <polygon id="fl-4" class="floor" data-room="4" points="550,40 810,40 810,260 550,260"></polygon>
     + <polygon id="fl-4" class="floor sel" data-room="4" points="550,40 810,40 810,260 550,260"></polygon>
     - <div id="rc4" class="rchip" data-room="4" style="left:53.125%;top:23.125%">
     + <div id="rc4" class="rchip sel" data-room="4" style="left:53.125%;top:23.125%">
-[4] data-room=5 "Office–°"
+[4] data-room=5 "Office –°"
   tap 1: button class "rchip sel"; html -6 +62 f73a207d
     - <polygon id="fl-5" class="floor" data-room="5" points="620,390 900,390 900,780 620,780"></polygon>
     + <polygon id="fl-5" class="floor sel" data-room="5" points="620,390 900,390 900,780 620,780"></polygon>
     - <div id="rc5" class="rchip" data-room="5" style="left:59.375%;top:77.292%">
     + <div id="rc5" class="rchip sel" data-room="5" style="left:59.375%;top:77.292%">
-[5] data-room=6 "Bedroom–°"
+[5] data-room=6 "Bedroom –°"
   tap 1: button class "rchip sel"; html -6 +111 ba7806da
     - <polygon id="fl-6" class="floor" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
     + <polygon id="fl-6" class="floor sel" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
     - <div id="rc6" class="rchip" data-room="6" style="left:83.594%;top:77.292%">
     + <div id="rc6" class="rchip sel" data-room="6" style="left:83.594%;top:77.292%">
-[6] data-room=7 "LaundryWasher offline"
-  tap 1: html -14 +60 1d986541
+[6] data-room=7 "Laundry Washer offline"
+  tap 1: html -15 +59 fd1fc15b
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
     + <button aria-current="page" data-tab="chores">
-[7] data-room=8 "Balcony–°"
+[7] data-room=8 "Balcony –°"
   tap 1: button class "rchip sel"; html -6 +24 23f8c69e
     - <polygon id="fl-8" class="floor" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
     + <polygon id="fl-8" class="floor sel" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
     - <div id="rc8" class="rchip" data-room="8" style="left:60.156%;top:91.875%">
     + <div id="rc8" class="rchip sel" data-room="8" style="left:60.156%;top:91.875%">
-[8] data-more=weather.demo_forecast_home "–Unavailable"
+[8] data-more=weather.demo_forecast_home "– Unavailable"
   tap 1: more-info weather.demo_forecast_home
 [9] data-robot=robot data-vac=all "Vacuum everywhereUnavailable"
   tap 1: button text "Tap againUnavailable"; button class "pb rc-vb warn"; html -2 +2

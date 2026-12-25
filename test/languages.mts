@@ -53,9 +53,9 @@ const shown = () => {
     for (const animation of root.getAnimations()) try { animation.finish(); } catch { /* it goes on for ever */ }
     // The name of a room that can go on in a second line is still one word.
     for (const split of root.querySelectorAll('.split')) {
-      const name = split.parentElement;
+      const name = split.parentElement!;
       split.remove();
-      name?.normalize();
+      name.replaceChildren(name.textContent!);
     }
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {

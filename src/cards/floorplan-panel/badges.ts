@@ -3,7 +3,6 @@
 
 import { stateObj, stateOf } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
-import { esc } from '../../core/text.ts';
 import { isUnderWay, isWaiting, readAppliance, runningBadge, wordsOf } from '../../devices/appliance/index.ts';
 import { coverLook, coverPosition } from '../../devices/cover.ts';
 import { DETECTORS, isDetector, readDetector, wordsOf as detectorWords } from '../../devices/detector.ts';
@@ -15,48 +14,45 @@ import type { Tone } from '../../devices/other/index.ts';
 import { readVacuum } from '../../devices/vacuum/index.ts';
 import type { Device } from '../../home/home.ts';
 import type { Point } from '../../home/plan.ts';
+import { attributes, draw, html } from '../../ui/html.ts';
+import type { Attributes } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import type { MapHass, PlanModel } from './model.ts';
 
 export function badgesHtml(model: PlanModel) {
   const place = ({ at, atPortrait }: Device): Point | undefined => (model.portrait && atPortrait) || at;
   /** A mark for a device that shows nowhere else: a crowded plan never hides its badge. */
-  const alone = (device: Device) => (model.isElsewhere(device) ? '' : ' data-alone');
-  const badge = (device: Device, symbol: string, tap = `data-more="${esc(device.entity)}"`) => {
+  const alone = (device: Device) => !model.isElsewhere(device);
+  const badge = (device: Device, symbol: string, tap: Attributes = { 'data-more': device.entity }) => {
     const at = place(device);
-    if (!at) return '';
-    return `<div class="bd" id="bd-${device.id}" data-kind="${device.kind}"${alone(device)} ${tap} style="${model.planStyle(...at)}">${haIcon(symbol)}</div>`;
+    return at && html`<div class="bd" id="bd-${device.id}" data-kind=${device.kind} ?data-alone=${alone(device)} ${attributes(tap)}
+      style=${model.planStyle(...at)}>${haIcon(symbol)}</div>`;
   };
   const robot = (vacuum: Device<'vacuum'>) => {
     const at = place(vacuum);
     if (!at) return '';
     const { id } = vacuum;
-    const dock = `style="${model.planStyle(...at)}"`;
-    return [
-      `<div class="bd" id="bd-${id}" data-kind="vacuum"${alone(vacuum)} data-dock="${id}" ${dock}>${haIcon('mdi:robot-vacuum')}<span class="lbl"></span></div>`,
-      vacuum.map ? `<div class="vdot" id="vdot-${id}" ${dock}><i class="nose"></i>${haIcon('mdi:robot-vacuum')}</div>` : '',
-    ].join('');
+    const dock = model.planStyle(...at);
+    return html`<div class="bd" id="bd-${id}" data-kind="vacuum" ?data-alone=${alone(vacuum)} data-dock=${id} style=${dock}>${
+      haIcon('mdi:robot-vacuum')}<span class="lbl"></span></div>
+      ${vacuum.map ? html`<div class="vdot" id="vdot-${id}" style=${dock}><i class="nose"></i>${haIcon('mdi:robot-vacuum')}</div>` : ''}`;
   };
   const speaker = (player: Device<'player'>) => {
     const at = place(player);
-    if (!at) return '';
-    const what = `data-act="spk" data-e="${esc(player.entity)}" title="${esc(player.name)}" style="${model.planStyle(...at)}"`;
-    return [
-      `<div class="spk" id="spk-${player.id}"${alone(player)} ${what}>${haIcon('mdi:speaker')}`,
-      '<i class="ring"></i><i class="ring r2"></i><span class="st"></span></div>',
-    ].join('');
+    return at && html`<div class="spk" id="spk-${player.id}" ?data-alone=${alone(player)} data-act="spk" data-e=${player.entity} title=${player.name}
+      style=${model.planStyle(...at)}>${haIcon('mdi:speaker')}<i class="ring"></i><i class="ring r2"></i><span class="st"></span></div>`;
   };
   return [
-    ...model.placed('lock').map((device) => badge(device, 'mdi:lock')),
-    ...model.placed('appliance').map((machine) => badge(machine, machine.icon ?? wordsOf(machine).icon, `data-wash="${machine.id}"`)),
-    ...model.placed('vacuum').map(robot),
-    ...model.placed('heater').map((device) => badge(device, heaterIcon(device))),
-    ...model.here().filter(isDetector).map((device) => badge(device, device.icon ?? detectorWords(device).icon)),
+    model.placed('lock').map((device) => badge(device, 'mdi:lock')),
+    model.placed('appliance').map((machine) => badge(machine, machine.icon ?? wordsOf(machine).icon, { 'data-wash': machine.id })),
+    model.placed('vacuum').map(robot),
+    model.placed('heater').map((device) => badge(device, heaterIcon(device))),
+    model.here().filter(isDetector).map((device) => badge(device, device.icon ?? detectorWords(device).icon)),
     // One with a line is drawn as it hangs.
-    ...model.placed('cover').filter(({ line }) => !line).map((device) => badge(device, 'mdi:curtains', `data-cover="${device.id}"`)),
-    ...model.placed('other').map((device) => badge(device, readOther(model.hass, device).icon)),
-    ...model.placed('player').map(speaker),
-  ].join('');
+    model.placed('cover').filter(({ line }) => !line).map((device) => badge(device, 'mdi:curtains', { 'data-cover': device.id })),
+    model.placed('other').map((device) => badge(device, readOther(model.hass, device).icon)),
+    model.placed('player').map(speaker),
+  ];
 }
 
 function drawDetector(root: ShadowRoot, hass: MapHass | undefined, device: Detector) {
@@ -92,9 +88,7 @@ const DRAW: { [K in Device['kind']]?: (root: ShadowRoot, hass: MapHass | undefin
     const state = readAppliance(hass, appliance);
     const el = toned(root, appliance, isUnderWay(state) ? 'act' : isWaiting(hass, appliance) ? 'wait' : state.finished ? 'warn' : '');
     if (!el) return;
-    if (state.running !== !!el.querySelector('.machine')) {
-      el.innerHTML = String(state.running ? runningBadge(appliance.type) : haIcon(appliance.icon ?? wordsOf(appliance).icon));
-    }
+    draw(state.running ? runningBadge(appliance.type) : haIcon(appliance.icon ?? wordsOf(appliance).icon), el);
     el.title = model.applianceText(appliance);
   },
   vacuum(root, hass, vacuum) {

@@ -10,13 +10,13 @@
 <div class="head">
 <button class="menu" aria-label="Home Assistant’s menu" data-menu="">
 <ha-icon icon="mdi:menu"></ha-icon></button>
-<div class="clock">
+<div id="clock" class="clock">
 <div id="time" class="h1">04:15</div>
 <div id="date" class="h2">Thursday 17 December</div></div>
 <div class="hsep"></div>
-<div class="sum">
+<div id="sum" class="sum">
 <div id="sum1" class="s1">Late. 10 lights still on.</div>
-<div id="sum2" class="s2" style="animation: 0.7s ease 0s 1 normal none running sfade;">22.1° inside · 6° outside</div></div>
+<div id="sum2" class="s2">22.1° inside · 6° outside</div></div>
 <nav class="panels" aria-label="Screens">
 <button aria-current="page" data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
@@ -26,8 +26,8 @@
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
-<div class="chips">
-<button id="alc" class="chip al" aria-haspopup="dialog" aria-label="Home health" data-alert="" style="">
+<div id="chips" class="chips">
+<button id="alc" class="chip al" aria-haspopup="dialog" aria-label="Home health" data-alert="">
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
 <div class="main">
 <div id="stage" class="stage">
@@ -432,7 +432,17 @@
 <button class="abtn" data-action="lights-off">
 <ha-icon icon="mdi:power"></ha-icon>All off</button>
 <button class="abtn" data-action="script.demo_open_downstairs_door">
-<ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div></div></div></div>
+<ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div>
+<div id="climate-all" class="cm"></div>
+<div id="climate-view" class="seg cm" aria-label="Colours on the map" role="group"></div>
+<div id="climate-room" class="card cm"></div>
+<div id="lights-all" class="lt"></div>
+<div id="lights-room" class="card lt"></div>
+<div id="chore-vac" class="card rc cl"></div>
+<div id="chore-wash" class="cl"></div>
+<div id="security" class="card rc guard"></div>
+<div id="media-deck" class="card"></div>
+<div id="media-film"></div></div></div></div>
 <nav class="panels low" aria-label="Screens">
 <button aria-current="page" data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
@@ -442,8 +452,7 @@
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
-<div class="danger banner" role="alert">
-<ha-icon icon="mdi:alert"></ha-icon><span id="danger"></span></div>
+<div id="danger" class="danger banner" role="alert"></div>
 <div id="sheet" class="sheet" inert="">
 <div id="sh-head" class="sh-head"></div>
 <div id="sh-body" class="sh-body"></div></div>
@@ -459,19 +468,19 @@
 [0] data-tab=home "Home"
   tap 1: nothing
 [1] data-tab=lights "Lights"
-  tap 1: html -23 +102 c39456a0
+  tap 1: html -24 +101 c380c864
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="lights">
     + <button aria-current="page" data-tab="lights">
 [2] data-tab=climate "Climate"
-  tap 1: html -21 +54 35449227
+  tap 1: html -23 +53 1b1c0d30
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="climate">
     + <button aria-current="page" data-tab="climate">
 [3] data-tab=chores "Chores"
-  tap 1: html -14 +63 2c2a99ec
+  tap 1: html -15 +62 dbbd4366
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
@@ -525,7 +534,7 @@
     - <div id="rc6" class="rchip" data-room="6" style="left:83.594%;top:77.292%">
     + <div id="rc6" class="rchip sel" data-room="6" style="left:83.594%;top:77.292%">
 [12] data-room=7 ""
-  tap 1: html -14 +63 2c2a99ec
+  tap 1: html -15 +62 dbbd4366
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
@@ -544,13 +553,13 @@
   tap 1: call cover.close_cover {"entity_id":"cover.demo_curtain_2"}; toast "Right curtain closes"; html -1 +1
     - <div id="toast" class="toast"></div>
     + <div id="toast" class="toast on">Right curtain closes</div>
-[16] data-room=0 "Kitchen23.5° · 33%"
+[16] data-room=0 "Kitchen 23.5° · 33%"
   tap 1: button class "rchip sel"; html -6 +36 0ce00d5f
     - <polygon id="fl-0" class="floor" data-room="0" points="40,260 330,260 330,780 40,780"></polygon>
     + <polygon id="fl-0" class="floor sel" data-room="0" points="40,260 330,260 330,780 40,780"></polygon>
     - <div id="rc0" class="rchip" data-room="0" style="left:14.453%;top:77.292%">
     + <div id="rc0" class="rchip sel" data-room="0" style="left:14.453%;top:77.292%">
-[17] data-room=1 "Living room22.4° · 39%"
+[17] data-room=1 "Living room 22.4° · 39%"
   tap 1: button class "rchip occ sel"; html -6 +96 d03278a7
     - <polygon id="fl-1" class="floor occ" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon id="fl-1" class="floor occ sel" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
@@ -568,31 +577,31 @@
     + <polygon id="fl-3" class="floor sel" data-room="3" points="290,40 550,40 550,260 290,260"></polygon>
     - <div id="rc3" class="rchip sm" data-room="3" style="left:32.813%;top:23.125%">
     + <div id="rc3" class="rchip sm sel" data-room="3" style="left:32.813%;top:23.125%">
-[20] data-room=4 "Bathroom23.9° · 56%"
+[20] data-room=4 "Bathroom 23.9° · 56%"
   tap 1: button class "rchip sel"; html -6 +54 9d22efa9
     - <polygon id="fl-4" class="floor" data-room="4" points="550,40 810,40 810,260 550,260"></polygon>
     + <polygon id="fl-4" class="floor sel" data-room="4" points="550,40 810,40 810,260 550,260"></polygon>
     - <div id="rc4" class="rchip" data-room="4" style="left:53.125%;top:23.125%">
     + <div id="rc4" class="rchip sel" data-room="4" style="left:53.125%;top:23.125%">
-[21] data-room=5 "Office21.4° · 35%"
+[21] data-room=5 "Office 21.4° · 35%"
   tap 1: button class "rchip sel"; html -6 +67 560af2ff
     - <polygon id="fl-5" class="floor" data-room="5" points="620,390 900,390 900,780 620,780"></polygon>
     + <polygon id="fl-5" class="floor sel" data-room="5" points="620,390 900,390 900,780 620,780"></polygon>
     - <div id="rc5" class="rchip" data-room="5" style="left:59.375%;top:77.292%">
     + <div id="rc5" class="rchip sel" data-room="5" style="left:59.375%;top:77.292%">
-[22] data-room=6 "Bedroom19.5° · 42%"
+[22] data-room=6 "Bedroom 19.5° · 42%"
   tap 1: button class "rchip sel"; html -6 +116 8e86a6d9
     - <polygon id="fl-6" class="floor" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
     + <polygon id="fl-6" class="floor sel" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
     - <div id="rc6" class="rchip" data-room="6" style="left:83.594%;top:77.292%">
     + <div id="rc6" class="rchip sel" data-room="6" style="left:83.594%;top:77.292%">
-[23] data-room=7 "LaundryWasher ready"
-  tap 1: html -14 +63 2c2a99ec
+[23] data-room=7 "Laundry Washer ready"
+  tap 1: html -15 +62 dbbd4366
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
     + <button aria-current="page" data-tab="chores">
-[24] data-room=8 "Balcony5.8° · 43%"
+[24] data-room=8 "Balcony 5.8° · 43%"
   tap 1: button class "rchip sel"; html -6 +26 f2e0ab98
     - <polygon id="fl-8" class="floor" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
     + <polygon id="fl-8" class="floor sel" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
@@ -601,13 +610,13 @@
 [25] data-kind=lock data-more=lock.demo_front ""
   tap 1: more-info lock.demo_front
 [26] data-kind=appliance data-wash=washer ""
-  tap 1: html -14 +63 2c2a99ec
+  tap 1: html -15 +62 dbbd4366
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
     + <button aria-current="page" data-tab="chores">
 [27] data-dock=robot data-kind=vacuum ""
-  tap 1: html -14 +63 2c2a99ec
+  tap 1: html -15 +62 dbbd4366
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
@@ -619,13 +628,13 @@
 [30] data-e=media_player.demo_lounge_audio data-act=spk ""
   tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}
 [31] data-pl=lib ""
-  tap 1: html -4 +58 822a58f8
+  tap 1: html -4 +57 b89e7e17
     - <div id="stage" class="stage">
     + <div id="stage" class="stage covered">
     - <div id="overlay" class="overlay"></div></div>
     - <div id="rail" class="side">
 [32] data-pl=lib "Last played · Lounge Play That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: html -4 +58 822a58f8
+  tap 1: html -4 +57 b89e7e17
     - <div id="stage" class="stage">
     + <div id="stage" class="stage covered">
     - <div id="overlay" class="overlay"></div></div>
@@ -633,12 +642,12 @@
 [33] data-pl=pp ""
   tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}
 [34] data-pl=lib "All music"
-  tap 1: html -4 +58 822a58f8
+  tap 1: html -4 +57 b89e7e17
     - <div id="stage" class="stage">
     + <div id="stage" class="stage covered">
     - <div id="overlay" class="overlay"></div></div>
     - <div id="rail" class="side">
-[35] data-more=weather.demo_forecast_home "6°Partly cloudyWind 6 m/s N · 83% humidity"
+[35] data-more=weather.demo_forecast_home "6° Partly cloudyWind 6 m/s N · 83% humidity"
   tap 1: more-info weather.demo_forecast_home
 [36] data-robot=robot data-vac=all "Vacuum everywhereCharged · 100%"
   tap 1: button text "Tap againCharged · 100%"; button class "pb rc-vb warn"; html -2 +2
@@ -665,7 +674,7 @@
     - <div id="toast" class="toast"></div>
     + <div id="toast" class="toast on">Nothing waiting inside</div>
 [42] hold data-e=media_player.demo_lounge_audio data-act=spk ""
-  tap 1: held; html -4 +58 822a58f8
+  tap 1: held; html -4 +57 b89e7e17
     - <div id="stage" class="stage">
     + <div id="stage" class="stage covered">
     - <div id="overlay" class="overlay"></div></div>

@@ -13,8 +13,7 @@ import { climateRoomHtml, chartOf, periodButtons } from '../../features/climate/
 import type { ClimateTap } from '../../features/climate/room.ts';
 import { daysPicture, roomTileHtml, roomsWith } from '../../features/climate/rooms.ts';
 import type { MapRoom, Room } from '../../home/home.ts';
-import { Drawn } from '../../ui/drawn.ts';
-import { nothing } from '../../ui/html.ts';
+import { html, nothing } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import type { HomeMap } from './card.ts';
 import { colourSource } from './labels.ts';
@@ -30,7 +29,6 @@ export class ClimatePart {
   private metric: Metric = 'temperature';
   private past = new ClimateHistory(() => this.card.redraw());
   private reader: ChartReader;
-  private drawn = new Drawn();
   private tiles: RoomTiles;
 
   constructor(card: HomeMap) {
@@ -115,23 +113,21 @@ export class ClimatePart {
   }
 
   draw() {
-    const { card, room } = this;
+    const { card, card: { hass, home }, room } = this;
     if (!this.open) return this.close();
-    const { hass, home, shadowRoot: root } = card;
     this.past.connect(hass, home.rooms);
-    if (!root.getElementById('climate-room')) {
-      root.getElementById('rail')?.insertAdjacentHTML('beforeend', [
-        `<div class="cm" id="climate-all"></div><div class="seg cm" id="climate-view" role="group" aria-label="${say('Colours on the map')}"></div>`,
-        '<div class="card cm" id="climate-room"></div>',
-      ].join(''));
-    }
     const over = card.overlay.shown === this.overlay;
-    this.put('climate-all', this.buttonsHtml(over));
+    card.fill('climate-all', this.buttonsHtml(over));
     // Over the plan the graphs have the same choice, and more of it.
-    this.put('climate-view', over ? '' : this.choicesHtml(['temperature', 'humidity']));
-    this.put('climate-room', String(room ? climateRoomHtml(hass, home, room, {
+    card.fill('climate-view', over ? nothing : this.choicesHtml(['temperature', 'humidity']));
+    card.fill('climate-room', room ? climateRoomHtml(hass, home, room, {
       ...this.chartView(room), choose: !over, tap: (what, value) => ({ 'data-climate': what, 'data-v': value }),
-    }) : say('No room on this floor has a sensor')));
+    }) : html`${say('No room on this floor has a sensor')}`);
+  }
+
+  /** The charts have been drawn, here and over the plan. */
+  drawn() {
+    if (this.open) this.reader.drawn();
   }
 
   private chartView({ climate }: Room) {
@@ -141,44 +137,37 @@ export class ClimatePart {
   /** What the rooms can show of these, if that is more than one thing. */
   private choicesHtml(metrics: Metric[]) {
     const some = metrics.filter((metric) => roomsWith(this.card.home.rooms, metric).length);
-    return some.length < 2 ? '' : some.map((metric) => {
+    return some.length < 2 ? '' : html`${some.map((metric) => {
       const on = metric === this.metric;
-      return `<button class="${on ? 'on' : ''}" aria-pressed="${on}" data-climate="metric" data-v="${metric}">${say(METRICS[metric])}</button>`;
-    }).join('');
+      return html`<button class=${on ? 'on' : ''} aria-pressed=${on} data-climate="metric" data-v=${metric}>${say(METRICS[metric])}</button>`;
+    })}`;
   }
 
   /** All rooms, and the home's own page about the climate. */
   private buttonsHtml(over: boolean) {
     const { home } = this.card;
     const page = !home.pages.climate ? ''
-      : `<button class="over-btn" data-climate="page" aria-label="${say('More about the climate')}">${haIcon('mdi:chart-line')}<b>${say('More')}</b></button>`;
+      : html`<button class="over-btn" data-climate="page" aria-label=${say('More about the climate')}>
+        ${haIcon('mdi:chart-line')}<b>${say('More')}</b></button>`;
     if (!climateSensors(home.rooms).length) return page;
     const [name, icon] = over ? [say('Back to the map'), 'floor-plan'] : [say('All rooms'), 'chart-box-outline'];
-    return [
-      `<button class="over-btn" data-overlay="climate" aria-expanded="${over}">${daysPicture(home, this.past.history) || haIcon('mdi:chart-line')}`,
-      `<span><b>${name}</b><small>${say(PERIODS[this.past.period].last)}</small></span>${haIcon(`mdi:${icon}`)}</button>`, page,
-    ].join('');
-  }
-
-  private put(id: string, html: string) {
-    if (this.drawn.put(this.card.shadowRoot.getElementById(id), html)) this.reader.drawn();
+    return html`<button class="over-btn" data-overlay="climate" aria-expanded=${over}>${daysPicture(home, this.past.history) || haIcon('mdi:chart-line')}
+      <span><b>${name}</b><small>${say(PERIODS[this.past.period].last)}</small></span>${haIcon(`mdi:${icon}`)}</button>${page}`;
   }
 
   /** Every room's day over the plan. */
   readonly overlay: Overlay = {
     name: 'over-climate',
-    html: () => [
-      `<div class="over-head"><div class="seg" id="climate-metric" role="group" aria-label="${say('Graphs')}"></div>`,
-      `<div class="seg" id="climate-period" role="group" aria-label="${say('Period')}"></div>${backToMap()}</div>`,
-      '<div class="tiles" id="climate-days"></div>',
-    ].join(''),
-    draw: () => {
+    html: () => {
       const { card: { hass, home }, metric, room } = this;
-      this.put('climate-metric', this.choicesHtml(['temperature', 'humidity', 'valve']));
-      this.put('climate-period', String(periodButtons(this.past.period, (period) => ({ 'data-climate': 'period', 'data-v': period }))));
-      this.put('climate-days', this.tiles.arranged(roomsWith(home.rooms, metric)).map((one) => roomTileHtml(hass, home, one, {
+      const tiles = this.tiles.arranged(roomsWith(home.rooms, metric)).map((one) => roomTileHtml(hass, home, one, {
         ...this.chartView(one), shown: one.id === room?.id, attrs: { 'data-climate': 'room', 'data-v': one.id },
-      })).join(''));
+      }));
+      return html`<div class="over-head">
+          <div class="seg" id="climate-metric" role="group" aria-label=${say('Graphs')}>${this.choicesHtml(['temperature', 'humidity', 'valve'])}</div>
+          <div class="seg" id="climate-period" role="group" aria-label=${say('Period')}>${
+            periodButtons(this.past.period, (period) => ({ 'data-climate': 'period', 'data-v': period }))}</div>${backToMap()}</div>
+        <div class="tiles" id="climate-days">${tiles}</div>`;
     },
     move: (box, out) => this.tiles.move(box, new Map(Array.from(box.querySelectorAll<HTMLElement>('.rd'), (tile) => [tile.dataset.v!, tile])), out),
     closed: () => { if (this.metric === 'valve') this.metric = 'temperature'; },

@@ -20,13 +20,13 @@
 //   music-part.ts          which speaker it controls, and the player's taps
 //   popup-part.ts          a robot's settings, dock and upkeep
 //   screen-part.ts         the size of the plan and its layout for this screen, and where popups go
-//   plan-view.ts         the plan as HTML: the drawing, names, light buttons
+//   plan-view.ts         the plan: the drawing, names, light buttons
 //   labels.ts            what a room's name says, and its colour
 //   room-tiles.ts        a tile for each room over the plan, and how what is on the plan flies there and back
 //   badges.ts            the devices on the plan
-//   rail.ts              the side panel's own cards as HTML (weather, vacuum buttons, the home's buttons)
-//   sheet.ts             the room sheet as HTML
-//   page.ts              the page around the map (header, floors, sheet, popups)
+//   rail.ts              the side panel's own cards (weather, vacuum buttons, the home's buttons)
+//   sheet.ts             what is in the room sheet
+//   page.ts              the page, with a place for each part to draw in
 //   track.ts             a robot's place and track on the plan
 //   actions.ts           routing map taps and holds
 //   model.ts             plan state, light targets and coordinates

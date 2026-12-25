@@ -40,7 +40,7 @@ export const pageCss = [
   .head .h2{font-size:calc(clamp(12px,1.55vmin,16px)*var(--calm));line-height:1.2}
   .head .sum{flex:1 1 0;gap:3px;line-height:1.2}
   .head .sum .s1{font-size:calc(clamp(14px,1.9vmin,20px)*var(--calm))}
-  .head .sum .s2{font-size:calc(clamp(13px,1.6vmin,17px)*var(--calm))}
+  .head .sum .s2{font-size:calc(clamp(13px,1.6vmin,17px)*var(--calm));animation:sfade .7s ease}
   .head .chips{flex:1 1 0;flex-wrap:nowrap}
   .head .chip{min-height:46px;min-width:46px;padding:0 13px;gap:8px;justify-content:center;font-size:calc(15px*var(--calm))}
   .head .chip ha-icon,.panels ha-icon{--mdc-icon-size:21px}

@@ -25,11 +25,9 @@ export const climateCss = `
   @media(prefers-reduced-motion:reduce){.plan :is(.floor,.glow,.fx){transition:none}}
   ${chartCss}${climateRoomCss}${roomDaysCss}
   #climate-all{display:flex;gap:10px;flex:none}
-  #climate-all:empty{display:none}
   [aria-expanded=true] .days polyline{stroke:${SKY_INK}}
   #climate-view{flex:none}
   #climate-view button{height:46px;font-size:15px}
-  #climate-view:empty{display:none}
   #climate-room{flex:none;padding:18px}
   .over-climate .over-head{justify-content:space-between}
   .over-climate .seg{flex:0 1 520px;background:#141d38f2}

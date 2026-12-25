@@ -15,7 +15,7 @@ import { pressKey, sheetBodyHtml, sheetHeadHtml } from './sheet.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { MapRoom } from '../../home/home.ts';
 import type { Point } from '../../home/plan.ts';
-import { Drawn } from '../../ui/drawn.ts';
+import { html, keyed, nothing } from '../../ui/html.ts';
 import type { HomeMap } from './card.ts';
 
 /** So many scenes show at once. The rest are behind their count. */
@@ -27,17 +27,13 @@ export class SheetPart {
   lights: LightControls;
   private open: OpenRoom | undefined;
   private scenes = new SceneList();
-  private drawn = new Drawn();
   private previousRoom: string | undefined;
   /** What the plan was last moved for. */
   private placed = '';
 
   constructor(card: HomeMap) {
     this.card = card;
-    this.lights = new LightControls(card, () => card.lights.opened ?? this.open, () => {
-      this.drawn.forget();
-      card.lights.forget();
-    });
+    this.lights = new LightControls(card, () => card.lights.opened ?? this.open, () => card.redraw());
   }
 
   draw() {
@@ -47,8 +43,7 @@ export class SheetPart {
     const { hass, home, room, shadowRoot: sr } = card;
     const sheet = sr.getElementById('sheet');
     const body = sr.getElementById('sh-body');
-    const head = sr.getElementById('sh-head');
-    if (!sheet || !body || !head) return;
+    if (!sheet || !body) return;
     const changed = this.previousRoom !== room?.id;
     this.previousRoom = room?.id;
     sheet.classList.toggle('open', !!room);
@@ -57,24 +52,16 @@ export class SheetPart {
     sr.getElementById('rail')?.classList.toggle('behind', !!room);
     if (changed) this.scenes.forget();
     this.open = room && { row: room, lamps: lampsIn(hass ?? {}, room, home) };
-    if (!room || !this.open) {
-      this.drawn.forget(body);
-      body.replaceChildren();
-      this.showRoom(undefined, sheet);
-      return;
-    }
-    this.drawn.put(head, sheetHeadHtml(card.model, room, roomLights(hass, room.lamps)));
-    const html = sheetBodyHtml(card.model, room, {
-      target: room.climate ? card.targets.get(room.climate) : null,
-      at: (vacuum) => card.roomOf(vacuum)?.id,
-      armed: card.confirm.armed,
-    }) + roomLightsHtml(hass, this.open, this.scenes.of(hass, room), FIRST_SCENES);
-    const scroll = changed ? 0 : body.scrollTop;
-    const expanded = changed ? [] : [...body.querySelectorAll('details')].map(({ open }) => open);
-    if (this.drawn.put(body, html)) {
-      body.querySelectorAll('details').forEach((details, i) => { details.open = !!expanded[i]; });
-      body.scrollTop = scroll;
-    }
+    if (room && this.open) {
+      card.fill('sh-head', sheetHeadHtml(card.model, room, roomLights(hass, room.lamps)));
+      card.fill('sh-body', html`${keyed(room.id, [
+        sheetBodyHtml(card.model, room, {
+          target: room.climate ? card.targets.get(room.climate) : null, at: (vacuum) => card.roomOf(vacuum)?.id, armed: card.confirm.armed,
+        }),
+        roomLightsHtml(hass, this.open, this.scenes.of(hass, room), FIRST_SCENES),
+      ])}`);
+      if (changed) body.scrollTop = 0;
+    } else card.fill('sh-body', nothing);
     this.showRoom(room, sheet);
   }
 

@@ -14,7 +14,9 @@ import { warnings } from '../../features/warnings/warnings.ts';
 import { BaseCard } from '../../ui/base-card.ts';
 import { ThermostatTargets } from '../../devices/climate/thermostat.ts';
 import { ConfirmTap } from '../../ui/confirm-tap.ts';
-import { draw } from '../../ui/html.ts';
+import { draw, html, nothing } from '../../ui/html.ts';
+import type { Html } from '../../ui/html.ts';
+import { haIcon } from '../../ui/icon.ts';
 import { skyGradient, skyPhase } from '../../ui/sky.ts';
 import { wireActions } from './actions.ts';
 import { CleanPart } from './clean-part.ts';
@@ -113,6 +115,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.room = undefined;
     this.picked = undefined;
     this.media.reset();
+    this.clean.reset();
     this.climate.reset();
     this.lights.reset();
     this.pickFloor(this.config.floor);
@@ -157,7 +160,6 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.tabs.connect();
     if (this.hass) this.redraw();
     this.clockTimer = setInterval(() => {
-      this.header.drawClock();
       this.screen.findMenu(); // kiosk mode can hide it later than the bar, and then nothing changes size
       if (this.hass) this.update(this.hass);
     }, 1e4);
@@ -191,13 +193,12 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
 
   override shouldUpdate(hass: MapHass | undefined) {
     if (!this.floor) {
-      draw(`<p>${say('This home has no floor plan in its settings')}</p>`, this.shadowRoot);
+      draw(html`<p>${say('This home has no floor plan in its settings')}</p>`, this.shadowRoot);
       return false;
     }
     this.currentModel = new PlanModel(hass, this.home, this.floor, this.portrait, this.room);
     this.popup.setHass(hass);
-    const health = this.shadowRoot.querySelector('home-health-card');
-    if (health) health.hass = hass;
+    this.header.setHass(hass);
     if (!this.built || !this.shadowRoot.getElementById('stage')) this.build();
     if (this.isConnected) this.feed.connect(hass, this.home.weather);
     return true;
@@ -236,9 +237,10 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     return this.model.signature(this.music.speakers()) + this.climate.signature() + this.lights.signature() + this.clean.signature();
   }
 
+  /** The page for this floor. It is drawn once, and then its parts draw what is in it. */
   private build() {
     this.built = true;
-    draw(`<style>${CSS}</style>${pageHtml(this.home, this.floor)}`, this.shadowRoot);
+    draw(html`<style>${CSS}</style>${pageHtml(this.home, this.floor)}`, this.shadowRoot, { anew: true });
     // These delegated listeners belong to the shadow root, which survives reconfiguration.
     if (!this.wired) {
       this.wired = true;
@@ -246,7 +248,15 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     }
     this.classList.add('v2'); // the CSS lays the page out under .v2
     this.style.setProperty('--last-seen', `"${say('Last seen')}"`); // beside a robot whose place is old
+    this.header.draw(); // the plan gets the room that this leaves
+    this.tabs.draw();
     this.screen.fitPlan(true);
+  }
+
+  /** Draws what is in one of the page's places (page.ts). */
+  fill(id: string, content: Html | '' | typeof nothing) {
+    const place = this.shadowRoot.getElementById(id);
+    if (place) draw(content, place);
   }
 
   /** Lays the plan the other way round, or the same way anew. */
@@ -265,7 +275,6 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     const sky = skyGradient(skyPhase(attrOf(this.hass, this.home.sun, 'elevation')));
     if (background) background.style.background = sky;
     this.style.setProperty('--sky', sky);
-    this.header.drawClock();
     this.drawDanger();
     this.drawPlan();
     this.robots.forEach((robot) => robot.move());
@@ -286,16 +295,15 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.map.drawWeather(this.model);
     this.sheet.draw();
     this.overlay.draw();
+    this.climate.drawn();
     this.screen.makeRoom();
   }
 
   /** The banner over everything: smoke, gas or a leak. */
   private drawDanger() {
-    const root = this.shadowRoot;
     const dangers = warnings(this.hass, this.home).filter(({ level }) => level === 3);
     this.classList.toggle('alarmon', dangers.length > 0);
-    this.setText('danger', dangers.map(({ text }) => text).join(', '));
-    if (dangers[0]?.icon) root.querySelector('.banner ha-icon')?.setAttribute('icon', dangers[0].icon);
+    this.fill('danger', dangers.length ? html`${haIcon(dangers[0]!.icon ?? 'mdi:alert')}<span>${dangers.map(({ text }) => text).join(', ')}</span>` : nothing);
   }
 
   /** The rooms, their names, the lamps and the light on the floor. */
@@ -327,10 +335,5 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
 
   dailyForecast() {
     return this.feed.data.daily || [];
-  }
-
-  setText(id: string, text: string) {
-    const el = this.shadowRoot.getElementById(id);
-    if (el && el.textContent !== text) el.textContent = text;
   }
 }

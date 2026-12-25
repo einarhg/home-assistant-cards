@@ -242,25 +242,32 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
   abstract render(): Html | string | void;
 
   update(hass: H | undefined) {
-    if (!this.shouldUpdate(hass)) {
-      this.drawnAs = null;
-      return;
-    }
-    let sig: string | undefined;
     try {
-      sig = this.signature(hass);
-    } catch { /* incomplete entity data: draw it all the same */ }
-    if (sig === undefined || sig !== this.drawnAs) {
-      this.drawnAs = sig ?? null;
-      try {
-        this.drawAll();
-      } catch (e) {
+      if (!this.shouldUpdate(hass)) {
         this.drawnAs = null;
-        const text = say('Card error: {message}', { message: e instanceof Error ? e.message : '' });
-        draw(html`<div style="padding:16px;color:#f66">${text}</div>`, this.shadowRoot, { anew: true });
-        tellFailure(this.localName, e);
+        return;
       }
-    } else this.quietUpdate();
+      const sig = this.sign(hass);
+      if (sig === undefined || sig !== this.drawnAs) {
+        this.drawnAs = sig ?? null;
+        return this.drawAll();
+      }
+    } catch (e) {
+      this.drawnAs = null;
+      const text = say('Card error: {message}', { message: e instanceof Error ? e.message : '' });
+      draw(html`<div style="padding:16px;color:#f66">${text}</div>`, this.shadowRoot, { anew: true });
+      return tellFailure(this.localName, e);
+    }
+    this.quietUpdate();
+  }
+
+  /** The signature. Entity data that is incomplete may have none: then the card is drawn all the same. */
+  private sign(hass: H | undefined) {
+    try {
+      return this.signature(hass);
+    } catch {
+      return undefined;
+    }
   }
 
   /** The body with the card's CSS, and the place for a toast. */

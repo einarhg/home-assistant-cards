@@ -46,7 +46,9 @@ export const sideCss = [
   '.wx-bar i{position:absolute;top:0;bottom:0;border-radius:calc(var(--u)*.3);background:linear-gradient(90deg,#7dd3fc,#fcd38d);min-width:calc(var(--u)*.6)}',
   ':host(.v2.isport) .main{flex-direction:column}',
   ':host(.v2.isport) .side{display:flex;flex-direction:column;gap:calc(var(--u)*1.2);--u:min(9px,calc(100vw / 44));padding-bottom:calc(var(--u)*1)}',
-  '@keyframes sfade{from{opacity:0}to{opacity:1}}',
+  '@keyframes sfade{from{opacity:0}}',
+  // A card with nothing in it isn't there
+  '.side>:empty{display:none!important}',
   // Side panel: vacuum button, music card, buttons
   '#rc-vac{padding:0;background:none;border:0;overflow:visible}',
   `.rc .rc-vb{width:100%;min-height:${u(7.6)};padding:${u(1.2)} ${u(2)} ${u(1.2)} ${u(1.3)};text-align:left;font-weight:400}`,

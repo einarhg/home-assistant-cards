@@ -5,7 +5,6 @@ import { areaName, stateOf } from '../../core/ha.ts';
 import { readHeater } from '../../devices/heater.ts';
 import { HealthWatch } from '../../features/health/watch.ts';
 import { numberText, say, sayCount } from '../../core/say.ts';
-import { esc } from '../../core/text.ts';
 import { clock, hourNow } from '../../core/time.ts';
 import { summaryLine } from '../../features/warnings/summary.ts';
 import { warnings } from '../../features/warnings/warnings.ts';
@@ -13,9 +12,17 @@ import type { Warning } from '../../features/warnings/warnings.ts';
 import { devicesOf, lampsOf } from '../../home/home.ts';
 import { roomReadings } from '../../home/rooms.ts';
 import { closeButton } from '../../ui/close.ts';
-import { Drawn } from '../../ui/drawn.ts';
+import { attributes, draw, html, keyed, nothing } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import type { HomeMap } from './card.ts';
+import type { MapHass } from './model.ts';
+
+/** A warning, and where a tap on it leads. */
+function warningHtml({ level, text, icon, room, appliance, entity, settings }: Warning) {
+  const tap = settings ? { 'data-settings': '' } : room ? { 'data-warningroom': room } : appliance ? { 'data-wash': appliance } : { 'data-more': entity ?? '' };
+  return html`<button class="li ${level === 3 ? 'bad' : 'warn'}" ${attributes(tap)}>${
+    haIcon(icon ?? (appliance ? 'mdi:basket-unfill' : 'mdi:alert-outline'))}<span>${text}</span>${haIcon('mdi:chevron-right')}</button>`;
+}
 
 export class HeaderPart {
   card: HomeMap;
@@ -26,65 +33,50 @@ export class HeaderPart {
     this.timer = null; // turns the second line every 8 s
   }
 
-  private drawn = new Drawn();
   /** Counts what needs attention in Home health, for the number on the heart. */
   health = new HealthWatch(() => this.draw());
+  /** Home health in the list of warnings. */
+  private status: HTMLElementTagNameMap['home-health-card'] | undefined;
 
   openWarnings() {
-    const root = this.card.shadowRoot;
+    const { hass, home, shadowRoot: root } = this.card;
     if (root.querySelector('dialog.warnings')) return;
     const dialog = document.createElement('dialog');
     dialog.className = 'warnings';
     dialog.setAttribute('aria-labelledby', 'warning-title');
-    dialog.innerHTML = [
-      `<header><span id="warning-title">${say('Warnings')}</span>${closeButton()}</header>`,
-      '<div class="warning-list"></div>',
-    ].join('');
-    const path = this.card.home.pages.health;
-    if (path) {
-      const health = document.createElement('home-health-card');
-      health.setAttribute('embedded', '');
-      health.setConfig({path});
-      health.hass = this.card.hass;
-      dialog.style.width = 'min(94vw, 490px)';
-      dialog.append(health);
-    }
     dialog.addEventListener('click', (ev) => {
       if (ev.target === dialog || (ev.target instanceof Element && ev.target.closest('button'))) dialog.close();
     });
     dialog.addEventListener('close', () => dialog.remove(), { once: true });
+    const path = home.pages.health;
+    this.status = undefined;
+    if (path) {
+      this.status = document.createElement('home-health-card');
+      this.status.setAttribute('embedded', '');
+      this.status.setConfig({ path });
+      this.status.hass = hass;
+      dialog.style.width = 'min(94vw, 490px)';
+    }
     root.append(dialog);
-    if (this.drawWarnings(dialog, warnings(this.card.hass, this.card.home))) dialog.showModal();
+    if (this.drawWarnings(dialog, warnings(hass, home))) dialog.showModal();
     else dialog.remove();
   }
 
+  /** Says whether there is anything to show. */
   private drawWarnings(dialog: HTMLDialogElement, items: Warning[]) {
-    if (!items.length && !dialog.querySelector('home-health-card')) {
+    const { status } = this;
+    if (!items.length && !status) {
       dialog.close();
       return false;
     }
-    const list = dialog.querySelector('.warning-list');
-    if (!list) return false;
-    const title = dialog.querySelector('#warning-title');
-    if (title) title.textContent = say(items.length ? 'Warnings' : 'System status');
-    const html = items.map(({ level, text, icon: own, room, appliance, entity, settings }) => {
-      const target = settings ? 'data-settings'
-        : room ? `data-warningroom="${esc(room)}"` : appliance ? `data-wash="${esc(appliance)}"` : `data-more="${esc(entity)}"`;
-      const icon = haIcon(own ?? (appliance ? 'mdi:basket-unfill' : 'mdi:alert-outline'));
-      return `<button class="li ${level === 3 ? 'bad' : 'warn'}" ${target}>${icon}<span>${esc(text)}</span>${haIcon('mdi:chevron-right')}</button>`;
-    }).join('');
-    this.drawn.put(list, html);
+    draw(html`<header><span id="warning-title">${say(items.length ? 'Warnings' : 'System status')}</span>${closeButton()}</header>
+      <div class="warning-list">${items.map(warningHtml)}</div>${status}`, dialog);
     return true;
   }
 
-  drawClock() {
-    const sr = this.card.shadowRoot;
-    const el = sr.getElementById('time');
-    if (!el) return;
-    const { time, date } = clock(this.card.home);
-    el.textContent = time;
-    const day = sr.getElementById('date');
-    if (day) day.textContent = date;
+  /** Goes with every update: Home health looks at more than the map does. */
+  setHass(hass: MapHass | undefined) {
+    if (this.status?.isConnected) this.status.hass = hass;
   }
 
   /** What the second line says in turn: guest mode while it is on, how warm it is inside and outside, the lamps, the music, and what heats for hours. */
@@ -105,30 +97,23 @@ export class HeaderPart {
     ].filter(Boolean);
   }
 
-  /** The summary line, the rotating second line and the warnings button. */
+  /** The clock, the summary line, the rotating second line and the warnings button. */
   draw() {
-    const card = this.card;
-    const { hass: h, home } = card;
-    const sr = card.shadowRoot;
-    const al = warnings(h, home);
-    const dialog = sr.querySelector<HTMLDialogElement>('dialog.warnings[open]');
+    const { card, card: { hass, home } } = this;
+    const { time, date } = clock(home);
+    card.fill('clock', html`<div class="h1" id="time">${time}</div><div class="h2" id="date">${date}</div>`);
+    const al = warnings(hass, home);
+    const dialog = card.shadowRoot.querySelector<HTMLDialogElement>('dialog.warnings[open]');
     if (dialog) this.drawWarnings(dialog, al);
     const lamps = lampsOf(home).map((lamp) => ({ lamp, state: card.model.lampState(lamp) })).filter(({ lamp, state }) => !lamp.hideOffline || !state.na);
     const lights = lamps.filter(({ state }) => state.on).length;
-    const line = summaryLine(h, home, {
+    const line = summaryLine(hass, home, {
       hour: hourNow(home), warnings: al, lights, forecast: card.forecast(), roomOf: (vacuum) => card.roomOf(vacuum)?.name ?? card.robotRoom(vacuum),
     });
     const facts = this.facts(line.outside, lights, lamps.filter(({ state }) => state.na).length, al);
-    card.setText('sum1', line.text);
-    // the second line rotates through the facts every 8 s
-    const s2 = sr.getElementById('sum2');
-    const fact = facts.length ? facts[Math.floor(Date.now() / 8000) % facts.length] ?? '' : '';
-    if (s2 && s2.textContent !== fact) {
-      s2.textContent = fact;
-      s2.style.animation = 'none';
-      void s2.offsetWidth;
-      s2.style.animation = 'sfade .7s ease';
-    }
+    // The second line goes through the facts, one every 8 s. Each fades in, so it is an element of its own.
+    const fact = facts[Math.floor(Date.now() / 8000) % facts.length] ?? '';
+    card.fill('sum', html`<div class="s1" id="sum1">${line.text}</div>${keyed(fact, html`<div class="s2" id="sum2">${fact}</div>`)}`);
     if (!this.timer)
       this.timer = setInterval(() => {
         if (!card.isConnected) {
@@ -138,26 +123,20 @@ export class HeaderPart {
         }
         this.draw();
       }, 8000);
-    this.drawChip(al);
+    card.fill('chips', this.chipHtml(al));
   }
 
   /** The button for warnings. A home with a page for Home health has it always: a heart, with what needs attention there. */
-  private drawChip(al: Warning[]) {
-    const { card, health } = this;
-    const { hass, home } = card;
-    const chip = card.shadowRoot.getElementById('alc');
-    if (!chip) return;
+  private chipHtml(al: Warning[]) {
+    const { card: { hass, home, isConnected }, health } = this;
     const { health: page } = home.pages;
-    if (page && card.isConnected) health.connect(hass, home);
-    const count = al.length || (page ? health.count(home) : 0);
-    chip.style.display = al.length || page ? '' : 'none';
-    if (page) {
-      chip.classList.toggle('warn', !!al.length);
-      chip.setAttribute('aria-label', al.length ? say('Warnings and Home health')
-        : count ? say('Home health: {n} need attention', { n: count }) : say('Home health'));
-      chip.querySelector('ha-icon')?.setAttribute('icon', al.length ? 'mdi:alert-outline' : 'mdi:heart-pulse');
-    }
-    chip.classList.toggle('bad', !!al.length && al[0]!.level >= 3);
-    card.setText('al-n', count ? String(count) : '');
+    if (page && isConnected) health.connect(hass, home);
+    if (!page && !al.length) return nothing;
+    const count = al.length || health.count(home);
+    const label = !page ? say('Warnings') : al.length ? say('Warnings and Home health')
+      : count ? say('Home health: {n} need attention', { n: count }) : say('Home health');
+    const look = `${al.length ? ' warn' : ''}${al.some(({ level }) => level >= 3) ? ' bad' : ''}`;
+    return html`<button class="chip al${look}" id="alc" aria-haspopup="dialog" aria-label=${label} data-alert>${
+      haIcon(al.length ? 'mdi:alert-outline' : 'mdi:heart-pulse')}<b id="al-n">${count || ''}</b></button>`;
   }
 }

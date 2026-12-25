@@ -1,6 +1,7 @@
 // A room's name that can go on in a second line where it is narrow: on the plan, or as a title on a phone with larger text.
 
-import { esc } from '../core/text.ts';
+import { html } from './html.ts';
+import type { Html } from './html.ts';
 
 /** Shorter words have room, or nearly. */
 const LONG = 9;
@@ -26,10 +27,10 @@ export function splitAt(name: string, names: readonly string[]) {
   return best;
 }
 
-/** The name of one of these rooms as HTML, with splitCss. One with a soft hyphen of its own is split there and nowhere else. */
-export function nameHtml(name: string, rooms: readonly { name: string }[]) {
+/** The name of one of these rooms for the page, with splitCss. One with a soft hyphen of its own is split there and nowhere else. */
+export function nameHtml(name: string, rooms: readonly { name: string }[]): Html | string {
   const at = name.includes('\u00ad') ? 0 : splitAt(name, rooms.map((room) => room.name));
-  return at ? `<span>${esc(name.slice(0, at))}<i class="split"></i>${esc(name.slice(at))}</span>` : esc(name);
+  return at ? html`<span>${name.slice(0, at)}<i class="split"></i>${name.slice(at)}</span>` : name;
 }
 
 /** A hyphen that only shows where the line ends there. It isn't in the text, which stays the name. */

@@ -9,6 +9,8 @@ import { devicesOf } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
 import { TABS } from '../../home/settings.ts';
 import type { Tab } from '../../home/settings.ts';
+import { draw, html, nothing } from '../../ui/html.ts';
+import { haIcon } from '../../ui/icon.ts';
 
 const LOOK: Record<Tab, { name: Word; icon: string }> = {
   home: { name: 'Home [tab]', icon: 'floor-plan' },
@@ -32,12 +34,10 @@ export function tabsOf(home: Home) {
   return tabs.length > 1 ? tabs : [];
 }
 
-export function tabsHtml(home: Home, low = false) {
-  const tabs = tabsOf(home);
-  if (!tabs.length) return '';
+function tabsHtml(home: Home, open: Tab) {
   const icon = (tab: Tab) => (tab === 'chores' && !devicesOf(home, 'vacuum').length ? 'washing-machine' : LOOK[tab].icon);
-  return `<nav class="panels${low ? ' low' : ''}" aria-label="${say('Screens')}">${tabs.map((tab) =>
-    `<button data-tab="${tab}"><ha-icon icon="mdi:${icon(tab)}"></ha-icon><span>${say(LOOK[tab].name)}</span></button>`).join('')}</nav>`;
+  return html`${tabsOf(home).map((tab) => html`<button data-tab=${tab} aria-current=${tab === open ? 'page' : nothing}>${
+    haIcon(`mdi:${icon(tab)}`)}<span>${say(LOOK[tab].name)}</span></button>`)}`;
 }
 
 export class TabsPart {
@@ -94,9 +94,7 @@ export class TabsPart {
   }
 
   draw() {
-    for (const button of this.card.shadowRoot.querySelectorAll<HTMLElement>('[data-tab]')) {
-      if (button.dataset.tab === this.tab) button.setAttribute('aria-current', 'page');
-      else button.removeAttribute('aria-current');
-    }
+    const { card: { home, shadowRoot }, tab } = this;
+    for (const nav of shadowRoot.querySelectorAll<HTMLElement>('.panels')) draw(tabsHtml(home, tab), nav);
   }
 }

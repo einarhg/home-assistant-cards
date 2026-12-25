@@ -52,10 +52,7 @@ Two ways out:
   has to know that somebody dragged something.
 - What changes every second, such as the time of a song, is left empty in the template and filled in by hand, also right after a drawing.
 
-| By hand today | Where |
-|---|---|
-| The clock | `floorplan-panel/header-part.ts` |
-| A card put into another | Movie night in `floorplan-panel/media-part.ts`, the laundry in `floorplan-panel/clean-part.ts`. A template takes the element itself: `${this.movieCard}` |
+A card that is put into another, such as Movie night on the Home Map, goes into the template as the element it is: `${this.movie}`.
 
 ## The order
 
@@ -69,8 +66,8 @@ From small to large, so that each step brings something that the next one needs.
 | 4 | The room panel, the Lights panel, Movie night | The level bar, a room's lights, the panel for one lamp, a film's controls | Done |
 | 5 | Home health, Heating by room, the laundry, the robot's pop-ups | The charts | Done |
 | 6 | The music library, the record player | | Done |
-| 7 | The Home Map: the cards of the side panel, the room sheet, what lies over the plan, the page | | |
-| 8 | What is left: strings in `draw`, the base card and `Drawn`, `keepMoving`, this page | | |
+| 7 | The Home Map: the cards of the side panel, the room sheet, what lies over the plan, the page | | Done |
+| 8 | What is left: strings in `draw` and the base card, this page | | |
 
 **The plan of the Home Map stays as it is.** It is built once, and `map-part.ts`, `badges.ts` and `robot-part.ts` then change only what is
 different. That is what lit-html would do too, and it was measured in Firefox. Only its building, `plan-view.ts`, becomes a template, drawn `anew`.

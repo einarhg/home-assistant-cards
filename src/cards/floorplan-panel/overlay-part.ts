@@ -4,15 +4,18 @@
 import { say } from '../../core/say.ts';
 import { closeButton } from '../../ui/close.ts';
 import { still } from '../../ui/fly.ts';
+import { nothing } from '../../ui/html.ts';
+import type { Html } from '../../ui/html.ts';
 import { Motion } from '../../ui/motion.ts';
 import type { HomeMap } from './card.ts';
 
 export interface Overlay {
   /** Its class on the box over the plan. */
   readonly name: string;
-  /** What the box has. The part draws it. */
-  html(): string;
-  draw(box: HTMLElement): void;
+  /** What the box has. */
+  html(): Html;
+  /** It stays as it is for now, such as while a bar is held. */
+  held?(): boolean;
   /** Starts its way in or `out`. Without one it shows at once, and fades out. */
   move?(box: HTMLElement, out: boolean): Motion;
   closed?(): void;
@@ -54,7 +57,6 @@ export class OverlayPart {
     this.clear();
     this.shown = overlay;
     box.className = `overlay open ${overlay.name}`;
-    box.innerHTML = overlay.html();
     stage.classList.add('covered');
     document.addEventListener('keydown', this.onKey);
     this.card.redraw();
@@ -101,7 +103,7 @@ export class OverlayPart {
   private clear() {
     this.settle();
     this.stage?.classList.remove('covered', 'landing', 'peek');
-    this.box?.replaceChildren();
+    this.card.fill('overlay', nothing);
     this.box?.classList.remove('open', 'leaving');
   }
 
@@ -110,9 +112,10 @@ export class OverlayPart {
     this.stage?.classList.toggle('peek', on);
   }
 
-  /** What is new while it moves waits: drawn anew, it would be there at once. */
+  /** What is new waits while it moves: it would be there at once, in the middle of the way. */
   draw() {
-    if (this.shown && this.box && !this.motion) this.shown.draw(this.box);
+    const { shown, motion } = this;
+    if (shown && !motion && !shown.held?.()) this.card.fill('overlay', shown.html());
   }
 
   /** Escape closes what is on top first: a panel or a pop-up. */

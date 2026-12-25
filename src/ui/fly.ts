@@ -15,10 +15,11 @@ export function between(far: Box, near: Box) {
   return `translate(${x - atX}px,${y - atY}px) scale(${far.width / near.width},${far.height / near.height})`;
 }
 
-/** Where the words in something are. Its own box can be much wider. */
+/** Where the words in something are, which come last in it. Its own box can be much wider. */
 function wordsIn(el: Element): Box {
   const words = document.createRange();
-  words.selectNodeContents(el.lastChild ?? el);
+  // lit-html leaves marks of its own beside them, which are comments.
+  words.selectNodeContents([...el.childNodes].reverse().find((node) => !(node instanceof Comment)) ?? el);
   return words.getBoundingClientRect();
 }
 

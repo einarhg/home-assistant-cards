@@ -10,13 +10,13 @@
 <div class="head">
 <button class="menu" aria-label="Home Assistant’s menu" data-menu="">
 <ha-icon icon="mdi:menu"></ha-icon></button>
-<div class="clock">
+<div id="clock" class="clock">
 <div id="time" class="h1">20:30</div>
 <div id="date" class="h2">Thursday 17 December</div></div>
 <div class="hsep"></div>
-<div class="sum">
+<div id="sum" class="sum">
 <div id="sum1" class="s1">Front door open, -2° outside (+1 more).</div>
-<div id="sum2" class="s2" style="animation: 0.7s ease 0s 1 normal none running sfade;">Guest mode on</div></div>
+<div id="sum2" class="s2">Guest mode on</div></div>
 <nav class="panels" aria-label="Screens">
 <button data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
@@ -26,8 +26,8 @@
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button aria-current="page" data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
-<div class="chips">
-<button id="alc" class="chip al warn" aria-haspopup="dialog" aria-label="Warnings and Home health" data-alert="" style="">
+<div id="chips" class="chips">
+<button id="alc" class="chip al warn" aria-haspopup="dialog" aria-label="Warnings and Home health" data-alert="">
 <ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n">2</b></button></div></div>
 <div class="main">
 <div id="stage" class="stage">
@@ -455,6 +455,11 @@
 <ha-icon icon="mdi:power"></ha-icon>All off</button>
 <button class="abtn" data-action="script.demo_open_downstairs_door">
 <ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div>
+<div id="climate-all" class="cm"></div>
+<div id="climate-view" class="seg cm" aria-label="Colours on the map" role="group"></div>
+<div id="climate-room" class="card cm"></div>
+<div id="lights-all" class="lt"></div>
+<div id="lights-room" class="card lt"></div>
 <div id="chore-vac" class="card rc cl">
 <div class="cl-top">
 <svg class="bot" aria-label="Robot vacuum" role="img" viewBox="0 0 64 64">
@@ -499,7 +504,10 @@
 <button class="abtn" data-cl="parts">
 <ha-icon icon="mdi:wrench"></ha-icon>Upkeep</button></div></div>
 <div id="chore-wash" class="cl">
-<dashboard-laundry-panel></dashboard-laundry-panel></div></div></div></div>
+<dashboard-laundry-panel></dashboard-laundry-panel></div>
+<div id="security" class="card rc guard"></div>
+<div id="media-deck" class="card"></div>
+<div id="media-film"></div></div></div></div>
 <nav class="panels low" aria-label="Screens">
 <button data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
@@ -509,8 +517,7 @@
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button aria-current="page" data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
-<div class="danger banner" role="alert">
-<ha-icon icon="mdi:alert"></ha-icon><span id="danger"></span></div>
+<div id="danger" class="danger banner" role="alert"></div>
 <div id="sheet" class="sheet" inert="">
 <div id="sh-head" class="sh-head"></div>
 <div id="sh-body" class="sh-body"></div></div>

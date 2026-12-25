@@ -460,7 +460,7 @@ export const floorplanPanel: Behavior[] = [
             const at = (part: number) => moves.forEach((move) => { move.pause(); move.currentTime = part * Number(move.effect!.getComputedTiming().endTime); });
             const words = (el: Element) => {
               const range = document.createRange();
-              range.selectNodeContents(el.lastChild!);
+              range.selectNodeContents([...el.childNodes].filter((node) => !(node instanceof Comment)).at(-1)!);
               return range.getBoundingClientRect();
             };
             const labels = [...root.querySelectorAll('.rchip')];
@@ -825,9 +825,10 @@ export const floorplanPanel: Behavior[] = [
         return scene.height > 0 && scene.bottom <= box.bottom + 1;
       }, undefined, { timeout: 3000 });
       await body.evaluate((el) => { el.scrollTop = 0; });
-      const before = await body.locator('.lamps').elementHandle();
+      const lamps = await body.locator('.lamps').elementHandle();
       await setState(page, 'climate.demo_living_room_thermostat', 'off'); // draws the open sheet again
-      await page.waitForFunction((lamps) => !lamps!.isConnected, before, { timeout: 3000 });
+      await body.locator('.pill.on[data-m=off]').waitFor({ timeout: 3000 });
+      assert.ok(await lamps!.evaluate((el) => el.isConnected), 'what is the same stays as it is');
       await page.waitForTimeout(300); // a scroll would have begun
       assert.equal(await body.evaluate((el) => el.scrollTop), 0);
       assert.ok(await last.isVisible(), 'they stay open');
@@ -1230,7 +1231,7 @@ export const floorplanPanel: Behavior[] = [
       assert.equal(await tab.locator('ha-icon').getAttribute('icon'), 'mdi:washing-machine');
       await tab.click();
       assert.ok(await page.locator('#chore-wash [data-machine=washer]').isVisible());
-      assert.equal(await page.locator('#chore-vac').count(), 0);
+      assert.equal(await page.locator('#chore-vac').isVisible(), false);
       await page.locator('#rc0').click(); // no robot to pick it for
       assert.equal(await page.locator('.toast.on').count(), 0);
       await page.evaluate(() => window.changeHome({ devices: null }));
@@ -1315,7 +1316,7 @@ export const floorplanPanel: Behavior[] = [
     async check(page) {
       const button = page.locator('#rc-vac [data-vac]');
       await button.click();
-      assert.match(await button.textContent() ?? '', /^Tap again/);
+      assert.equal(await button.locator('.rc-vt').textContent(), 'Tap again');
       assert.deepEqual(await page.evaluate(() => window.calls), []);
       await button.click();
       await page.evaluate(() => {

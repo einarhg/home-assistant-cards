@@ -1,8 +1,7 @@
 // The player for a page that stays open: the cover is a record's sleeve, and the record slides out and turns while
-// music plays. It keeps its place through updates.
-// Its buttons are the shared player's (bindPlayer, tickPlayers). CSS: deckCss, after playerCss.
+// music plays. Its buttons are the shared player's (bindPlayer, tickPlayers). CSS: deckCss, after playerCss.
 
-import { draw, html, live, nothing } from '../../ui/html.ts';
+import { html, live, nothing } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { SKY } from '../../ui/styles.ts';
@@ -17,33 +16,27 @@ import type { PlayerHass } from '../../devices/player/player.ts';
 const button = (act: string, icon: keyof typeof ICON_PATHS, label: string, cls: string | boolean = '') =>
   html`<button class=${(cls === true ? 'on' : cls) || nothing} data-pl=${act} aria-label=${label}>${ICONS[icon]}</button>`;
 
-export class Deck {
-  readonly element = document.createElement('div');
-
-  /** Shows media player `id`; `more` goes below the volume (its speakers). How far the song is, tickPlayers fills in. */
-  draw(hass: PlayerHass | undefined, id: string | undefined, more: Html | '') {
-    const p = readPlayer(hass, id);
-    const { element } = this;
-    element.dataset.ent = id ?? '';
-    element.className = `pl deck${p.playing ? ' playing' : ''}${p.art ? ' pic' : ''}`;
-    const volume = p.volume == null ? '' : `${p.volume}%`;
-    const one = p.repeat === 'one';
-    const repeat = () => button('rep', one ? 'repeatOne' : 'repeat', say(one ? 'Repeat this song' : 'Repeat'), p.repeat !== 'off');
-    draw(html`<div class="dk-art" style=${p.art ? `--art:${cssUrl(p.art)}` : nothing}>
-        <i class="dk-back"></i><i class="dk-disc"><i></i></i><i class="dk-sleeve">${haIcon('mdi:music')}</i></div>
-      <div class="dk-title" data-pl="info"><div class="pl-t">${p.title}</div><div class="pl-s">${p.subtitle || '\u00a0'}</div></div>
-      <div class="dk-prog"><div class="pl-prog off">
-        <span class="pl-pos"></span><div class="pl-bar" data-pl="seek"><i></i></div><span class="pl-dur"></span></div></div>
-      <div class="dk-ctl">
-        ${button('shuf', 'shuffle', say('Shuffle'), p.shuffle)}
-        ${button('prev', 'prev', say('Previous'))}
-        ${button('pp', p.playing ? 'pause' : 'play', say('Play or pause'), 'pl-pp')}
-        ${button('next', 'next', say('Next'))}
-        ${p.repeat ? repeat() : ''}</div>
-      <div class="dk-vol">${button('mute', p.muted ? 'muted' : 'sound', say('Mute'), p.muted)}${volumeSlider(p.volume)}
-        <b class="pl-n" .textContent=${live(volume)}></b></div>
-      <div class="dk-more">${more}</div>`, element);
-  }
+/** Shows media player `id`; `more` goes below the volume (its speakers). How far the song is, tickPlayers fills in. */
+export function deckHtml(hass: PlayerHass | undefined, id: string | undefined, more: Html | '') {
+  const p = readPlayer(hass, id);
+  const volume = p.volume == null ? '' : `${p.volume}%`;
+  const one = p.repeat === 'one';
+  const repeat = () => button('rep', one ? 'repeatOne' : 'repeat', say(one ? 'Repeat this song' : 'Repeat'), p.repeat !== 'off');
+  return html`<div class="pl deck${p.playing ? ' playing' : ''}${p.art ? ' pic' : ''}" data-ent=${id ?? ''}>
+    <div class="dk-art" style=${p.art ? `--art:${cssUrl(p.art)}` : nothing}>
+      <i class="dk-back"></i><i class="dk-disc"><i></i></i><i class="dk-sleeve">${haIcon('mdi:music')}</i></div>
+    <div class="dk-title" data-pl="info"><div class="pl-t">${p.title}</div><div class="pl-s">${p.subtitle || '\u00a0'}</div></div>
+    <div class="dk-prog"><div class="pl-prog off">
+      <span class="pl-pos"></span><div class="pl-bar" data-pl="seek"><i></i></div><span class="pl-dur"></span></div></div>
+    <div class="dk-ctl">
+      ${button('shuf', 'shuffle', say('Shuffle'), p.shuffle)}
+      ${button('prev', 'prev', say('Previous'))}
+      ${button('pp', p.playing ? 'pause' : 'play', say('Play or pause'), 'pl-pp')}
+      ${button('next', 'next', say('Next'))}
+      ${p.repeat ? repeat() : ''}</div>
+    <div class="dk-vol">${button('mute', p.muted ? 'muted' : 'sound', say('Mute'), p.muted)}${volumeSlider(p.volume)}
+      <b class="pl-n" .textContent=${live(volume)}></b></div>
+    <div class="dk-more">${more}</div></div>`;
 }
 
 /** Goes after playerCss. --pic is the height of the picture. */

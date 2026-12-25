@@ -22,7 +22,7 @@ test('two names alone say nothing about their words, and what is the same twice 
 test('a name with a soft hyphen of its own is left as it is, and no name gets into the HTML raw', () => {
   const rooms = ['Kinder\u00adzimmer', 'Schlafzimmer', 'Badezimmer', 'Gastzimmer'].map((name) => ({ name }));
   assert.equal(nameHtml('Kinder\u00adzimmer', rooms), 'Kinder\u00adzimmer');
-  assert.equal(nameHtml('Schlafzimmer', rooms), '<span>Schlaf<i class="split"></i>zimmer</span>');
-  assert.equal(nameHtml('<b>&zimmer', rooms), '<span>&lt;b&gt;&amp;<i class="split"></i>zimmer</span>');
+  assert.equal(String(nameHtml('Schlafzimmer', rooms)), '<span>Schlaf<i class="split"></i>zimmer</span>');
+  assert.equal(String(nameHtml('<b>&zimmer', rooms)), '<span>&lt;b&gt;&amp;<i class="split"></i>zimmer</span>');
   assert.equal(nameHtml('Küche', rooms), 'Küche');
 });

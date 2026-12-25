@@ -15,7 +15,7 @@ import type { OpenRoom } from '../../features/lights/room.ts';
 import { everyLightHtml, roomBarHtml } from '../../features/lights/rooms.ts';
 import { RoomControls } from '../../features/lights/rooms-controls.ts';
 import type { MapRoom } from '../../home/home.ts';
-import { Drawn } from '../../ui/drawn.ts';
+import { html, keyed } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import type { HomeMap } from './card.ts';
 import type { MapHass } from './model.ts';
@@ -43,7 +43,6 @@ export class LightsPart {
   card: HomeMap;
   rows: LightRow[] = [];
   private scenes = new SceneList();
-  private drawn = new Drawn();
   private tiles: RoomTiles;
   controls: RoomControls;
 
@@ -51,7 +50,7 @@ export class LightsPart {
     this.card = card;
     this.tiles = new RoomTiles(card, { name: '.lvb-n', value: '.lvb-v', rest: '.lvb-i,.lvb-b' });
     this.controls = new RoomControls(card, {
-      rows: () => this.rows, pick: (row) => this.pick(row.id), adjust: (lamp) => card.sheet.lights.adjust(() => lamp), released: () => this.forget(),
+      rows: () => this.rows, pick: (row) => this.pick(row.id), adjust: (lamp) => card.sheet.lights.adjust(() => lamp), released: () => card.redraw(),
       held: (bar) => {
         card.overlay.peek(!!bar);
         card.shadowRoot.querySelectorAll('.rooms .lvb').forEach((el) => el.classList.toggle('held', el === bar));
@@ -83,12 +82,6 @@ export class LightsPart {
     this.rows = lightRows(this.card.home);
     this.scenes.forget();
     this.controls.reset();
-  }
-
-  /** A drag changed the page itself: everything is drawn again. */
-  forget() {
-    this.drawn.forget();
-    this.card.redraw();
   }
 
   pick(id: string) {
@@ -147,15 +140,12 @@ export class LightsPart {
   }
 
   draw() {
-    const { card, opened } = this;
-    const { hass, shadowRoot: root } = card;
+    const { card, card: { hass }, opened } = this;
     if (!opened) return;
-    if (!root.getElementById('lights-room')) {
-      root.getElementById('rail')?.insertAdjacentHTML('beforeend', '<div class="lt" id="lights-all"></div><div class="card lt" id="lights-room"></div>');
-    }
     this.drawButtons();
     if (card.sheet.lights.dragging) return;
-    this.put('lights-room', `${roomHeadHtml(hass, opened.row)}${roomLightsHtml(hass, opened, this.scenes.of(hass ?? {}, opened.row))}`);
+    const { row } = opened;
+    card.fill('lights-room', html`${keyed(row.id, [roomHeadHtml(hass, row), roomLightsHtml(hass, opened, this.scenes.of(hass ?? {}, row))])}`);
   }
 
   /** The button for all rooms is a small picture of them: a bar each, as high as its light. */
@@ -163,34 +153,25 @@ export class LightsPart {
     const levels = this.rows.map((row) => this.level(row));
     const lit = levels.filter(({ level }) => level).length;
     const on = this.card.overlay.shown === this.overlay;
-    const bars = levels.map(({ level, rgb = [255, 200, 140] }) => `<i style="--h:${level}%;--c:${rgb.join(',')}"></i>`).join('');
-    this.put('lights-all', [
-      `<button class="over-btn" data-overlay="lights" aria-expanded="${on}"><span class="mix" aria-hidden="true">${bars}</span>`,
-      `<span><b>${say(on ? 'Back to the map' : 'All rooms')}</b>`,
-      `<small>${lit ? say('{n} of {all} lit', { n: lit, all: this.rows.length }) : say('All dark')}</small></span>`,
-      `${haIcon(`mdi:${on ? 'floor-plan' : 'view-grid-outline'}`)}</button>`,
-      `<button class="over-btn" data-rooms="alloff">${haIcon('mdi:power')}<b>${say('All off [button]')}</b></button>`,
-    ].join(''));
-  }
-
-  private put(id: string, html: string) {
-    this.drawn.put(this.card.shadowRoot.getElementById(id), html);
+    const bars = levels.map(({ level, rgb = [255, 200, 140] }) => html`<i style="--h:${level}%;--c:${rgb.join(',')}"></i>`);
+    this.card.fill('lights-all', html`<button class="over-btn" data-overlay="lights" aria-expanded=${on}><span class="mix" aria-hidden="true">${bars}</span>
+        <span><b>${say(on ? 'Back to the map' : 'All rooms')}</b>
+          <small>${lit ? say('{n} of {all} lit', { n: lit, all: this.rows.length }) : say('All dark')}</small></span>
+        ${haIcon(`mdi:${on ? 'floor-plan' : 'view-grid-outline'}`)}</button>
+      <button class="over-btn" data-rooms="alloff">${haIcon('mdi:power')}<b>${say('All off [button]')}</b></button>`);
   }
 
   /** Every room as a bar, over the plan. */
   readonly overlay: Overlay = {
     name: 'over-lights',
-    html: () => [
-      `<div class="over-head"><b>${say('All rooms')}</b><span id="lights-on"></span>${every()}${backToMap()}</div>`,
-      '<div class="rooms tiles" id="lights-rooms"></div>',
-    ].join(''),
-    draw: () => {
-      const { card, card: { hass } } = this;
-      if (this.controls.dragging) return;
-      const rows = this.tiles.arranged(this.rows);
-      this.put('lights-rooms', rows.map((row) => roomBarHtml(hass, row, this.rows.indexOf(row), row === this.row)).join(''));
-      const lamps = this.rows.flatMap((row) => row.lamps).filter((lamp) => lampState(hass, lamp).on).length;
-      card.setText('lights-on', lamps ? sayCount(lamps, '{n} lamp on|{n} lamps on') : say('All dark'));
+    held: () => this.controls.dragging,
+    html: () => {
+      const { hass } = this.card;
+      const on = this.rows.flatMap((row) => row.lamps).filter((lamp) => lampState(hass, lamp).on).length;
+      const bars = this.tiles.arranged(this.rows).map((row) => roomBarHtml(hass, row, this.rows.indexOf(row), row === this.row));
+      return html`<div class="over-head"><b>${say('All rooms')}</b>
+          <span id="lights-on">${on ? sayCount(on, '{n} lamp on|{n} lamps on') : say('All dark')}</span>${every()}${backToMap()}</div>
+        <div class="rooms tiles" id="lights-rooms">${bars}</div>`;
     },
     move: (box, out) => {
       const bars = [...box.querySelectorAll<HTMLElement>('.rooms>.lvb')];

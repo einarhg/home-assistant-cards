@@ -3,12 +3,11 @@
 // docs/architecture.md has the steps.
 
 import { say } from '../../core/say.ts';
-import { Drawn } from '../../ui/drawn.ts';
+import { html } from '../../ui/html.ts';
 import type { HomeMap } from './card.ts';
 
 export class SecurityPart {
   card: HomeMap;
-  private drawn = new Drawn();
 
   constructor(card: HomeMap) {
     this.card = card;
@@ -19,10 +18,6 @@ export class SecurityPart {
   }
 
   draw() {
-    const root = this.card.shadowRoot;
-    const rail = root.getElementById('rail');
-    if (!this.open || !rail) return;
-    if (!root.getElementById('security')) rail.insertAdjacentHTML('beforeend', '<div class="card rc guard" id="security"></div>');
-    this.drawn.put(root.getElementById('security'), say('Nothing here yet'));
+    if (this.open) this.card.fill('security', html`${say('Nothing here yet')}`);
   }
 }

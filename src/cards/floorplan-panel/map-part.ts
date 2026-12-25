@@ -16,6 +16,7 @@ import { brightness, roomLabel } from './labels.ts';
 import type { PlanView } from './labels.ts';
 import type { MapHass, PlanModel } from './model.ts';
 import { planHtml } from './plan-view.ts';
+import { draw } from '../../ui/html.ts';
 
 export class MapPart {
   root: ShadowRoot;
@@ -36,7 +37,7 @@ export class MapPart {
   /** Builds the plan for the current orientation. */
   build(model: PlanModel) {
     const plan = this.root.getElementById('plan');
-    if (plan) plan.innerHTML = planHtml(model);
+    if (plan) draw(planHtml(model), plan, { anew: true });
     this.shapes = new Map(model.lamps().map(({ key, lamp }) => [key, lampShapes(lamp, this.root.querySelector<SVGPathElement>(`#st${key}`))]));
   }
 

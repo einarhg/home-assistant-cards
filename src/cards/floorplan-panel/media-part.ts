@@ -8,13 +8,13 @@ import { filmSetup } from '../../devices/player/film.ts';
 import { filmLights, presetCall, presetsHtml } from '../../features/films/lights.ts';
 import type { Preset } from '../../features/films/lights.ts';
 import { filmHtml } from '../../features/films/player.ts';
-import { Deck, libraryElement, libraryOf, playerHtml, readPlayer, RecentMusic, restHtml, restTile, speakerName } from '../../features/music/music.ts';
+import { deckHtml, libraryElement, libraryOf, playerHtml, readPlayer, RecentMusic, restHtml, restTile, speakerName } from '../../features/music/music.ts';
 import type { Played } from '../../features/music/music.ts';
 import { mainPlayer } from '../../home/home.ts';
 import { closeButton } from '../../ui/close.ts';
 import { EASE, still } from '../../ui/fly.ts';
 import type { Box } from '../../ui/fly.ts';
-import { html } from '../../ui/html.ts';
+import { html, nothing } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import type { HomeMap } from './card.ts';
 import { backToMap } from './overlay-part.ts';
@@ -27,7 +27,6 @@ export class MediaPart {
   card: HomeMap;
   /** What has the whole side panel. */
   opened: 'music' | 'film' | null = null;
-  private deck = new Deck();
   private recent = new RecentMusic(() => this.card.redraw());
   private library: ReturnType<typeof libraryElement> | null = null;
   private movie: HTMLElementTagNameMap['movie-night-card'] | null = null;
@@ -49,12 +48,12 @@ export class MediaPart {
 
   // --- The card on Home ----------------------------------------------------------------------------------------------
 
-  /** Empty for a home without a player and a film on. */
+  /** Nothing for a home without a player and a film on. */
   html() {
     const { card, card: { hass, home, side: { film } } } = this;
     if (film) return filmHtml(hass, filmSetup(home), film, { extra: this.presets() });
     const id = card.music.player();
-    if (!id) return '';
+    if (!id) return nothing;
     const { playing, state } = readPlayer(hass, id);
     if (this.playing && !playing) this.recent.forget(); // the order of what was played last has changed
     this.playing = playing;
@@ -113,9 +112,7 @@ export class MediaPart {
     document.removeEventListener('keydown', this.onKey);
     if (opened === 'film') document.addEventListener('keydown', this.onKey);
     else this.movie = null;
-    root.getElementById('rail')?.setAttribute('data-opened', opened ?? '');
     root.getElementById('root')?.scrollTo({ top: 0, behavior: 'smooth' }); // on a phone the panel may cover the plan
-    if (!opened) for (const id of ['media-deck', 'media-film']) root.getElementById(id)?.remove();
     card.redraw();
   }
 
@@ -124,32 +121,36 @@ export class MediaPart {
   };
 
   draw() {
-    const { card, opened, card: { hass, music, shadowRoot: root } } = this;
-    const rail = root.getElementById('rail');
-    if (!rail || !opened) return;
-    if (opened === 'film') {
-      if (!root.getElementById('media-film')) {
-        rail.insertAdjacentHTML('beforeend', `<div id="media-film">${closeButton({ 'data-media': 'close' }, say('Back'))}</div>`);
-        this.movie = document.createElement('movie-night-card');
-        this.movie.setAttribute('embedded', '');
-        this.movie.setConfig({});
-        root.getElementById('media-film')!.prepend(this.movie);
-      }
-      this.movie?.toggleAttribute('buttons-first', card.matches('.isport,.stacked'));
-      if (this.movie) this.movie.hass = hass;
-      return;
+    const { card, library, opened, card: { hass, music, shadowRoot: root } } = this;
+    const rail = root.getElementById('rail')!;
+    if (opened) rail.dataset.opened = opened;
+    else delete rail.dataset.opened;
+    if (library) {
+      library.entity = music.player() ?? '';
+      library.hass = hass;
     }
-    if (!root.getElementById('media-deck')) {
-      const head = `<header><h2>${haIcon('mdi:music')}${say('Music')}</h2><span role="status" id="deck-is"></span></header>`;
-      rail.insertAdjacentHTML('beforeend', `<div class="card" id="media-deck">${head}</div>`);
-      root.getElementById('media-deck')!.append(this.deck.element);
-    }
+    card.fill('media-film', opened === 'film' ? this.filmMenu() : nothing);
+    if (opened !== 'music') return card.fill('media-deck', nothing);
     if (music.volumeDrag) return; // the volume slider is held: redraw when it is let go
     const id = music.player();
     const { state, status, idle } = readPlayer(hass, id);
-    card.setText('deck-is', isMissing(state) ? say('Offline') : idle && state !== 'off' ? '' : status);
-    this.deck.draw(hass, id, music.speakersHtml());
+    const says = isMissing(state) ? say('Offline') : idle && state !== 'off' ? '' : status;
+    card.fill('media-deck', html`<header><h2>${haIcon('mdi:music')}${say('Music')}</h2><span role="status">${says}</span></header>
+      ${deckHtml(hass, id, music.speakersHtml())}`);
     card.side.tick();
+  }
+
+  /** Movie night, a card of its own. */
+  private filmMenu() {
+    const { card } = this;
+    if (!this.movie) {
+      this.movie = document.createElement('movie-night-card');
+      this.movie.setAttribute('embedded', '');
+      this.movie.setConfig({});
+    }
+    this.movie.toggleAttribute('buttons-first', card.matches('.isport,.stacked'));
+    this.movie.hass = card.hass;
+    return html`${this.movie}${closeButton({ 'data-media': 'close' }, say('Back'))}`;
   }
 
   // --- The library over the plan -------------------------------------------------------------------------------------
@@ -160,28 +161,21 @@ export class MediaPart {
     if (!module) return false;
     if (card.tabs.tab !== 'home') card.tabs.open('home');
     if (card.room) card.showRoom(undefined);
-    if (card.overlay.shown !== this.overlay) card.overlay.open(this.overlay);
+    if (card.overlay.shown === this.overlay) return true;
+    const from = this.covers();
+    const library = this.library = libraryElement();
+    library.library = module;
+    library.recent = this.recent.items;
+    library.addEventListener('library-shown', () => this.deal(from), { once: true });
+    library.addEventListener('library-play', (ev) => { if (ev instanceof CustomEvent) this.played(ev.detail as Played); });
+    card.overlay.open(this.overlay);
+    this.show('music');
     return true;
   }
 
   readonly overlay: Overlay = {
     name: 'over-music',
-    html: () => String(backToMap()),
-    draw: (box) => {
-      const { card: { hass, music }, module } = this;
-      if (!this.library) {
-        const from = this.covers();
-        this.library = libraryElement();
-        this.library.library = module;
-        this.library.recent = this.recent.items;
-        this.library.addEventListener('library-shown', () => this.deal(from), { once: true });
-        this.library.addEventListener('library-play', (ev) => { if (ev instanceof CustomEvent) this.played(ev.detail as Played); });
-        box.prepend(this.library);
-        this.show('music');
-      }
-      this.library.entity = music.player() ?? '';
-      this.library.hass = hass;
-    },
+    html: () => html`${this.library}${backToMap()}`,
     closed: () => {
       this.library = null;
       this.show(null);

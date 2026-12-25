@@ -51,7 +51,6 @@ export const choresCss = `
   .cl-more .abtn{flex:1 1 0;min-width:min-content;min-height:58px;font-size:14px}
   .cl-more .abtn ha-icon{--mdc-icon-size:22px}
   #chore-wash>*{--u:clamp(5.6px,.72vmin,6.6px)}
-  #chore-wash:empty{display:none}
   ${robotMotionCss}
   :host(.medium:not(.stacked)) #chore-vac{padding:14px 12px}
   :host(.medium:not(.stacked)) .cl-mode button{font-size:12.5px;padding:0 1px}

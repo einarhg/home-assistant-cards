@@ -119,6 +119,25 @@ export const filmsOnMap: Behavior[] = [
     },
   },
   {
+    name: 'Movie night keeps the side panel to itself when another floor shows', scenario: 'townhouse',
+    async check(page) {
+      const cards = () => page.locator('#rail>:visible').evaluateAll((all) => all.map(({ id }) => id));
+      await page.evaluate(() => window.changeHome({ films: {
+        room: 'living', script: 'script.films', saved: 'scene.films', mode: 'input_select.films',
+        lamps: [{ id: 'sofa', name: 'Sofa', lights: ['light.sofa'], film: 10, intermission: 40 }],
+      } }));
+      await page.locator('#rc2').click({ timeout: 3000 });
+      await page.locator('.movie-link').click({ timeout: 3000 });
+      const open = await cards();
+      assert.ok(open.includes('media-film') && !open.includes('rc-wx'), open.join());
+      await page.locator('[data-floor=upper]').click({ timeout: 3000 });
+      assert.equal(await page.locator('.floors .on').textContent(), 'Upstairs');
+      assert.deepEqual(await cards(), open);
+      await page.locator('#media-film .x').click({ timeout: 3000 });
+      assert.ok((await cards()).includes('rc-wx'));
+    },
+  },
+  {
     name: 'each TV on the plan shines on its own, and only the one with the film shows that it plays or waits', scenario: 'two-tvs',
     async check(page) {
       const BED = 'media_player.demo_bed_tv';

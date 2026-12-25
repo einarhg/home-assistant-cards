@@ -131,8 +131,6 @@ What goes wrong most often:
 | Keep an open page from loading newer cards while something is unsaved | `unsaved` of the card. `ui/self-update.ts` does the rest |
 | Tell Home Assistant's log that something can't be drawn | `tellFailure` in `ui/failure.ts`. The base card does it for a whole card |
 | Let code outside a card use the card | `Pick<CardHost, …>` in `ui/host.ts` |
-| Draw a part of a page only when its HTML changed | `Drawn` in `ui/drawn.ts` |
-| Draw something again without what moves in it starting over | `keepMoving` in `ui/drawn.ts` |
 | Close a panel over a page | `ui/close.ts` |
 | Know how much larger than usual a phone draws text | `textScale` in `ui/text-size.ts` |
 | Keep labels and buttons on the plan off each other | `makeRoom` in `features/floorplan/label-room.ts`, which `label-fit.ts` of the Home Map measures for |
@@ -165,8 +163,8 @@ What goes wrong most often:
 ### A button or tab
 
 - **A script, scene, switch or button on the screen:** `actions` in the settings. No code needed.
-- **A tab on the Home Map:** its name in `TABS` in `src/home/settings.ts`, its look and when it shows in `tabs-part.ts`, a part for its
-  screen.
+- **A tab on the Home Map:** its name in `TABS` in `src/home/settings.ts`, its look and when it shows in `tabs-part.ts`, a place in the side
+  panel for each of its cards in `page.ts`, and a part that draws them.
 
 Hide it when the home has nothing for it. Add a scenario with it.
 
@@ -185,7 +183,7 @@ It is scaffolding: the tab, its part and its styles are there, and nothing is in
 
 1. **Devices.** Locks, doors and detectors have kinds already. A camera or an alarm system is [any other
    device](devices.md#any-other-device) until it gets [a kind of its own](devices.md#a-new-kind-of-device), which a picture on the screen needs.
-2. **The side panel:** `security-part.ts` draws its cards, each with the class `guard`.
+2. **The side panel:** each of its cards has a place in `page.ts`, with the class `guard`. `security-part.ts` draws what is in them.
 3. **The plan:** `security-styles.ts` says what fades and what stays, as `chores-styles.ts` does. What a tap on a room does is `tapRoom` in
    `actions.ts`, now the same as on Home.
 4. **When it shows:** `tabs-part.ts` asks only whether the home lists its tabs. Let it ask for the new devices, and never for locks, doors and

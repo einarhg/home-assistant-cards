@@ -10,13 +10,13 @@
 <div class="head">
 <button class="menu" aria-label="Home Assistant’s menu" data-menu="">
 <ha-icon icon="mdi:menu"></ha-icon></button>
-<div class="clock">
+<div id="clock" class="clock">
 <div id="time" class="h1">04:15</div>
 <div id="date" class="h2">Thursday 17 December</div></div>
 <div class="hsep"></div>
-<div class="sum">
+<div id="sum" class="sum">
 <div id="sum1" class="s1">Late. 11 lights still on.</div>
-<div id="sum2" class="s2" style="animation: 0.7s ease 0s 1 normal none running sfade;">22.1° inside · 6° outside</div></div>
+<div id="sum2" class="s2">22.1° inside · 6° outside</div></div>
 <nav class="panels" aria-label="Screens">
 <button data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
@@ -26,8 +26,8 @@
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
-<div class="chips">
-<button id="alc" class="chip al" aria-haspopup="dialog" aria-label="Home health" data-alert="" style="">
+<div id="chips" class="chips">
+<button id="alc" class="chip al" aria-haspopup="dialog" aria-label="Home health" data-alert="">
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
 <div class="main">
 <div id="stage" class="stage">
@@ -433,6 +433,9 @@
 <ha-icon icon="mdi:power"></ha-icon>All off</button>
 <button class="abtn" data-action="script.demo_open_downstairs_door">
 <ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div>
+<div id="climate-all" class="cm"></div>
+<div id="climate-view" class="seg cm" aria-label="Colours on the map" role="group"></div>
+<div id="climate-room" class="card cm"></div>
 <div id="lights-all" class="lt">
 <button class="over-btn" aria-expanded="false" data-overlay="lights"><span class="mix" aria-hidden="true"><i style="--h:50%;--c:255,161,40"></i><i style="--h:51%;--c:255,189,86"></i><i style="--h:47%;--c:255,179,68"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:71%;--c:80,120,255"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:1%;--c:255,200,97"></i></span><span><b>All rooms</b><small>5 of 8 lit</small></span>
 <ha-icon icon="mdi:view-grid-outline"></ha-icon></button>
@@ -475,7 +478,12 @@
 <button class="pill" data-e="scene.demo_living_room_natural_light" data-light="scene">Natural light</button>
 <button class="pill" data-e="scene.demo_living_room_relax" data-light="scene">Relax</button>
 <button class="pill" data-e="scene.demo_living_room_rest" data-light="scene">Rest</button>
-<button class="pill" data-e="scene.demo_living_room_nightlight" data-light="scene">Nightlight</button></div></div></div></div></div>
+<button class="pill" data-e="scene.demo_living_room_nightlight" data-light="scene">Nightlight</button></div></div>
+<div id="chore-vac" class="card rc cl"></div>
+<div id="chore-wash" class="cl"></div>
+<div id="security" class="card rc guard"></div>
+<div id="media-deck" class="card"></div>
+<div id="media-film"></div></div></div></div>
 <nav class="panels low" aria-label="Screens">
 <button data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
@@ -485,8 +493,7 @@
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
-<div class="danger banner" role="alert">
-<ha-icon icon="mdi:alert"></ha-icon><span id="danger"></span></div>
+<div id="danger" class="danger banner" role="alert"></div>
 <div id="sheet" class="sheet" inert="">
 <div id="sh-head" class="sh-head"></div>
 <div id="sh-body" class="sh-body"></div></div>
@@ -501,40 +508,40 @@
 ## Buttons
 [0] data-fx=5-2 ""
   tap 1: call light.turn_off {"entity_id":["light.demo_hue_lightstrip_plus_1"]}
-[1] data-room=0 "Kitchen50%"
-  tap 1: button class "rchip sel"; html -51 +21 d2d00d21
+[1] data-room=0 "Kitchen 50%"
+  tap 1: button class "rchip sel"; html -51 +21 beef0fe5
     - <polygon id="fl-0" class="floor" data-room="0" points="40,260 330,260 330,780 40,780"></polygon>
     - <polygon id="fl-1" class="floor sel" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon id="fl-0" class="floor sel" data-room="0" points="40,260 330,260 330,780 40,780"></polygon>
     + <polygon id="fl-1" class="floor" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
-[2] data-room=1 "Living room51%"
+[2] data-room=1 "Living room 51%"
   tap 1: nothing
-[3] data-room=2 "Hallway47%"
-  tap 1: button class "rchip sel"; html -59 +14 607e2eb1
+[3] data-room=2 "Hallway 47%"
+  tap 1: button class "rchip sel"; html -59 +14 3a50182d
     - <polygon id="fl-1" class="floor sel" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     - <polygon id="fl-2" class="floor" data-room="2" points="330,260 900,260 900,390 330,390"></polygon>
     + <polygon id="fl-1" class="floor" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon id="fl-2" class="floor sel" data-room="2" points="330,260 900,260 900,390 330,390"></polygon>
-[4] data-room=3 "EntryOff"
-  tap 1: button class "rchip sel"; html -57 +15 5860edd4
+[4] data-room=3 "Entry Off"
+  tap 1: button class "rchip sel"; html -57 +15 8b7a2794
     - <polygon id="fl-1" class="floor sel" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon id="fl-1" class="floor" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     - <polygon id="fl-3" class="floor dark" data-room="3" points="290,40 550,40 550,260 290,260"></polygon>
     + <polygon id="fl-3" class="floor dark sel" data-room="3" points="290,40 550,40 550,260 290,260"></polygon>
-[5] data-room=4 "BathroomOff"
-  tap 1: button class "rchip sel"; html -53 +23 9391bcfa
+[5] data-room=4 "Bathroom Off"
+  tap 1: button class "rchip sel"; html -53 +23 0f867dae
     - <polygon id="fl-1" class="floor sel" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon id="fl-1" class="floor" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     - <polygon id="fl-4" class="floor dark" data-room="4" points="550,40 810,40 810,260 550,260"></polygon>
     + <polygon id="fl-4" class="floor dark sel" data-room="4" points="550,40 810,40 810,260 550,260"></polygon>
-[6] data-room=5 "Office71%"
-  tap 1: button class "rchip sel"; html -50 +33 cacff3d4
+[6] data-room=5 "Office 71%"
+  tap 1: button class "rchip sel"; html -50 +33 137c6a20
     - <polygon id="fl-1" class="floor sel" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon id="fl-1" class="floor" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     - <polygon id="fl-5" class="floor" data-room="5" points="620,390 900,390 900,780 620,780"></polygon>
     + <polygon id="fl-5" class="floor sel" data-room="5" points="620,390 900,390 900,780 620,780"></polygon>
-[7] data-room=6 "BedroomOff"
-  tap 1: button class "rchip sel"; html -51 +32 4aa45dbb
+[7] data-room=6 "Bedroom Off"
+  tap 1: button class "rchip sel"; html -51 +32 62551593
     - <polygon id="fl-1" class="floor sel" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon id="fl-1" class="floor" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     - <polygon id="fl-6" class="floor dark" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
@@ -543,8 +550,8 @@
   tap 1: toast "No lamps in there"; html -1 +1
     - <div id="toast" class="toast"></div>
     + <div id="toast" class="toast on">No lamps in there</div>
-[9] data-room=8 "Balcony1%"
-  tap 1: button class "rchip sel"; html -59 +14 11bf5095
+[9] data-room=8 "Balcony 1%"
+  tap 1: button class "rchip sel"; html -59 +14 86b1000d
     - <polygon id="fl-1" class="floor sel" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon id="fl-1" class="floor" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     - <polygon id="fl-8" class="floor" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
@@ -593,8 +600,8 @@
   tap 1: toast "Christmas is offline"; html -1 +1
     - <div id="toast" class="toast"></div>
     + <div id="toast" class="toast on">Christmas is offline</div>
-[31] data-overlay=lights "All rooms5 of 8 lit"
-  tap 1: button text "Back to the map5 of 8 lit"; html -5 +118 9d170fbc
+[31] data-overlay=lights "All rooms 5 of 8 lit"
+  tap 1: button text "Back to the map 5 of 8 lit"; html -5 +118 9d170fbc
     - <div id="stage" class="stage">
     + <div id="stage" class="stage covered">
     - <div id="overlay" class="overlay"></div></div>

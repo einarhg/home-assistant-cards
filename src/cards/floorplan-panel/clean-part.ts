@@ -6,7 +6,6 @@
 import { openMoreInfo } from '../../core/ha.ts';
 import { Pending } from '../../core/pending.ts';
 import { say, sayCount } from '../../core/say.ts';
-import { esc } from '../../core/text.ts';
 import type { Appliance } from '../../devices/appliance/index.ts';
 import { batteryRing, robotSvg } from '../../devices/vacuum/drawing.ts';
 import { canDo, isBusy, moduleOf, readVacuum, roomZones, vacuumColour, vacuumSummary } from '../../devices/vacuum/index.ts';
@@ -14,7 +13,7 @@ import type { Vacuum, VacuumCommand, VacuumState } from '../../devices/vacuum/in
 import { createLaundryPanel } from '../../features/laundry/panel.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { MapRoom } from '../../home/home.ts';
-import { Drawn, keepMoving } from '../../ui/drawn.ts';
+import { html, nothing } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import type { HomeMap } from './card.ts';
 
@@ -45,7 +44,6 @@ export class CleanPart {
   private wasBusy = false;
   private sentAt = 0; // when a clean was started here
   private sentText = ''; // what the robot said then: "Starting…" shows only until it reacts
-  private drawn = new Drawn();
 
   constructor(card: HomeMap) {
     this.card = card;
@@ -80,6 +78,11 @@ export class CleanPart {
   private get names() {
     const { zoneOf } = this;
     return this.card.home.floors.flatMap((floor) => floor.rooms).filter((room) => this.picked.has(zoneOf[room.id] ?? '')).map(nameOf);
+  }
+
+  /** The home's settings may have other appliances now. */
+  reset() {
+    this.washers = null;
   }
 
   /** Chores opened from the map: the room that was open there is the first pick. */
@@ -173,20 +176,12 @@ export class CleanPart {
     this.wasBusy = busy;
     const here = vacuum && state?.cleaning ? card.roomOf(vacuum) : undefined;
     this.markRooms(this.open && here ? this.zoneOf[here.id] : undefined);
-    const rail = card.shadowRoot.getElementById('rail');
-    if (!this.open || !rail) return;
-    if (!card.shadowRoot.getElementById('chore-wash')) {
-      rail.insertAdjacentHTML('beforeend', [
-        vacuum ? '<div class="card rc cl" id="chore-vac"></div>' : '', '<div class="cl" id="chore-wash"></div>',
-      ].join(''));
-      const appliances = devicesOf(card.home, 'appliance');
-      this.washers = appliances.length ? createLaundryPanel(appliances) : null;
-      if (this.washers) card.shadowRoot.getElementById('chore-wash')?.append(this.washers);
-    }
+    if (!this.open) return;
+    const appliances = devicesOf(card.home, 'appliance');
+    if (appliances.length) this.washers ??= createLaundryPanel(appliances);
     if (this.washers) this.washers.hass = card.hass;
-    if (!vacuum || !state) return;
-    const el = card.shadowRoot.getElementById('chore-vac');
-    if (el) keepMoving(el, () => this.drawn.put(el, this.vacuumHtml(vacuum, state, busy, here)));
+    card.fill('chore-wash', html`${this.washers}`);
+    card.fill('chore-vac', vacuum && state ? this.vacuumHtml(vacuum, state, busy, here) : nothing);
   }
 
   /** An appliance was tapped anywhere: Chores opens with it in view, or in a home without Chores its details. */
@@ -223,38 +218,36 @@ export class CleanPart {
     const waiting = !busy && !preparing;
     const everywhere = this.picked.size === this.zones.length;
     const rooms = everywhere && names.length ? say('Everywhere') : sentence(names);
-    const what = esc(rooms || (busy ? '' : say(this.zones.length ? 'Tap rooms on the map' : 'Everywhere')));
+    const what = rooms || (busy ? '' : say(this.zones.length ? 'Tap rooms on the map' : 'Everywhere'));
     const pressed = robot.text === this.sentText ? card.vacuumControl.busy(vacuum) : '';
     const colour = vacuumColour(robot);
     const where = preparing ? say('Getting ready to clean')
       : here ? say('In the {room:lower}', { room: nameOf(here) })
         : robot.docked && !robot.cleaning ? say('On the dock') : vacuumSummary(robot, card.home.units);
-    const robots = vacuums.map((v) => `<button class="${v === vacuum ? 'on' : ''}" data-cl="robot" data-e="${esc(v.id)}">${esc(v.name)}</button>`);
-    const clear = waiting && names.length ? `<button class="pill" data-cl="clear">${say('Clear [button]')}</button>` : '';
+    const robots = vacuums.map((v) => html`<button class=${v === vacuum ? 'on' : ''} data-cl="robot" data-e=${v.id}>${v.name}</button>`);
+    const clear = waiting && names.length ? html`<button class="pill" data-cl="clear">${say('Clear [button]')}</button>` : '';
     const start = !names.length || everywhere ? say('Clean everywhere') : this.picked.size === 1 ? say('Clean {rooms:lower}', { rooms })
       : sayCount(names.length, 'Clean {n} room|Clean {n} rooms');
-    return [
-      robots.length > 1 ? `<div class="seg" role="group" aria-label="${say('Robot')}">${robots.join('')}</div>` : '',
-      `<div class="cl-top">${robotSvg(vacuum.name, robot.cleaning, colour)}<div class="rc-grow">`,
-      `<div class="cl-st" style="color:${colour}">${esc(pressed || robot.text)}</div>`,
-      `<div class="cl-sub">${waiting ? `<span class="cl-picks">${what}</span>` : ''}<span>${esc(where)}</span></div></div>`,
-      `${batteryRing(robot.battery, robot.charging)}</div>`,
-      what && `<div class="cl-what${waiting ? '' : ' busy'}"><span>${what}</span>${clear}</div>`,
-      waiting ? this.modeHtml(vacuum) : '',
-      `<div class="cl-go">${this.buttonsHtml(vacuum, robot, start)}</div>`,
-      this.moreHtml(vacuum),
-    ].join('');
+    return html`${robots.length > 1 ? html`<div class="seg" role="group" aria-label=${say('Robot')}>${robots}</div>` : ''}
+      <div class="cl-top">${robotSvg(vacuum.name, robot.cleaning, colour)}<div class="rc-grow">
+        <div class="cl-st" style="color:${colour}">${pressed || robot.text}</div>
+        <div class="cl-sub">${waiting ? html`<span class="cl-picks">${what}</span>` : ''}<span>${where}</span></div></div>
+        ${batteryRing(robot.battery, robot.charging)}</div>
+      ${what ? html`<div class="cl-what${waiting ? '' : ' busy'}"><span>${what}</span>${clear}</div>` : ''}
+      ${waiting ? this.modeHtml(vacuum) : ''}
+      <div class="cl-go">${this.buttonsHtml(vacuum, robot, start)}</div>
+      ${this.moreHtml(vacuum)}`;
   }
 
   private buttonsHtml(vacuum: Vacuum, robot: VacuumState, start: string) {
     const button = (action: string, name: string, symbol: string, go = false) =>
-      `<button class="pb${go ? ' go' : ''}" data-cl="${action}">${icon(symbol)}${esc(name)}</button>`;
+      html`<button class="pb${go ? ' go' : ''}" data-cl=${action}>${icon(symbol)}${name}</button>`;
     const home = button('home', say('Send home'), 'home-import-outline');
-    if (robot.cleaning) return (canDo(this.card.hass, vacuum, { do: 'pause' }) ? button('pause', say('Pause'), 'pause') : '') + home;
-    if (robot.paused) return button('resume', say('Resume'), 'play', true) + home;
-    if (robot.returning) return `<button class="pb" disabled>${icon('home-import-outline')}${say('On its way home')}</button>`;
+    if (robot.cleaning) return [canDo(this.card.hass, vacuum, { do: 'pause' }) ? button('pause', say('Pause'), 'pause') : '', home];
+    if (robot.paused) return [button('resume', say('Resume'), 'play', true), home];
+    if (robot.returning) return html`<button class="pb" disabled>${icon('home-import-outline')}${say('On its way home')}</button>`;
     if (this.preparing) return home;
-    return button('go', start, 'play', true) + (robot.docked ? '' : home);
+    return [button('go', start, 'play', true), robot.docked ? '' : home];
   }
 
   /** How to clean: vacuum, mop or both. */
@@ -262,11 +255,11 @@ export class CleanPart {
     const mode = moduleOf(vacuum).choices(this.card.hass, vacuum).find(({ how }) => how);
     if (!mode?.options.length) return '';
     const current = this.pending.get(mode.id) ?? mode.value;
-    const options = mode.options.map(({ value, label }) => [
-      `<button class="${value === current ? 'on' : ''}" aria-pressed="${value === current}" data-cl="mode"`,
-      ` data-e="${esc(mode.id)}" data-v="${esc(value)}">${esc(label)}</button>`,
-    ].join(''));
-    return `<div class="seg cl-mode" role="group" aria-label="${say('How to clean')}">${options.join('')}</div>`;
+    const options = mode.options.map(({ value, label }) => {
+      const on = value === current;
+      return html`<button class=${on ? 'on' : ''} aria-pressed=${on} data-cl="mode" data-e=${mode.id} data-v=${value}>${label}</button>`;
+    });
+    return html`<div class="seg cl-mode" role="group" aria-label=${say('How to clean')}>${options}</div>`;
   }
 
   /** Its settings, dock and upkeep, as far as it has them. */
@@ -277,11 +270,13 @@ export class CleanPart {
     const worn = parts.some(({ percent }) => (percent ?? 100) <= 20);
     const settings = module.switches(hass, vacuum).length || module.choices(hass, vacuum).some(({ how }) => !how);
     const button = (kind: string, name: string, symbol: string, tone = '') =>
-      `<button class="abtn${tone}" data-cl="${kind}">${icon(symbol)}${name}</button>`;
-    const more = (settings ? button('settings', say('Settings'), 'tune-variant') : '')
+      html`<button class="abtn${tone}" data-cl=${kind}>${icon(symbol)}${name}</button>`;
+    const more = [
+      settings && button('settings', say('Settings'), 'tune-variant'),
       // It has the button to find a robot too, which any brand may have.
-      + (module.dockJobs(hass, vacuum).length || canDo(hass, vacuum, { do: 'locate' }) ? button('dock', say('Dock'), 'home-roof') : '')
-      + (parts.length ? button('parts', say('Upkeep'), 'wrench', worn ? ' warn' : '') : '');
-    return more && `<div class="cl-more">${more}</div>`;
+      (module.dockJobs(hass, vacuum).length || canDo(hass, vacuum, { do: 'locate' })) && button('dock', say('Dock'), 'home-roof'),
+      parts.length && button('parts', say('Upkeep'), 'wrench', worn ? ' warn' : ''),
+    ].filter(Boolean);
+    return more.length ? html`<div class="cl-more">${more}</div>` : '';
   }
 }
