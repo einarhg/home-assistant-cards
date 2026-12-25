@@ -12,7 +12,7 @@ import { lockDoor } from '../../features/actions/actions.ts';
 import { greetedName, homeFacts } from '../../features/warnings/facts.ts';
 import { devicesOf, lampsOf } from '../../home/home.ts';
 import { outsideReading } from '../../home/rooms.ts';
-import { attributes, html, raw } from '../../ui/html.ts';
+import { attributes, html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { skyPhase } from '../../ui/sky.ts';
 import { FancyCard, fancyCss } from './base.ts';
@@ -51,9 +51,8 @@ class HeroCard extends FancyCard {
     const weather = stateOf(hass, home.weather) || '';
     const { temp: outside, fallback } = outsideReading(hass, home);
     const name = greetedName(hass, home);
-    const picture = raw(skyPicture(sun, skyPhase(sun.elevation), weather, lampsOn(hass, lampsOf(home)) > 0));
     return html`<ha-card><div class="card">
-        ${picture}
+        ${skyPicture(sun, skyPhase(sun.elevation), weather, lampsOn(hass, lampsOf(home)) > 0)}
         <div class="ov">
           <div class="top">
             <div>

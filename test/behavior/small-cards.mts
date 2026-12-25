@@ -139,6 +139,27 @@ export const smallCards: Behavior[] = [
     },
   },
   {
+    name: 'the clouds drift on when the sun moves and when a lamp goes on', scenario: 'hero-cloudy',
+    async check(page) {
+      const { before, after, moved, lit } = await page.evaluate(async () => {
+        const { card, root } = window.testCard();
+        const drift = () => window.testElement(root, '.bg g[style*=drift]', SVGElement).getAnimations()[0]!;
+        const sun = () => window.testElement(root, '.bg circle[fill="url(#sunGlow)"]', SVGElement).getAttribute('cx');
+        const windows = () => window.testElement(root, '.bg rect[x="70"]', SVGElement).getAttribute('fill');
+        const [was, dark] = [sun(), windows()];
+        drift().currentTime = 500_000;
+        await drift().ready;
+        const before = Number(drift().currentTime);
+        const { states } = card.hass;
+        const off = Object.fromEntries(Object.entries(states).map(([id, one]) => [id, id.startsWith('light.') ? { ...one!, state: 'off' } : one]));
+        card.hass = { ...card.hass, states: { ...off, 'sun.sun': { state: 'above_horizon', attributes: { elevation: 12, azimuth: 230 } } } };
+        return { before, after: Number(drift().currentTime), moved: sun() !== was, lit: windows() !== dark };
+      });
+      assert.deepEqual([moved, lit], [true, true], 'the picture is another one');
+      assert.ok(after >= before && after < before + 2000, `from ${before} to ${after}`);
+    },
+  },
+  {
     name: 'the temperature outside is the forecast’s while the home’s own sensor is silent, and says so', scenario: 'hero-night',
     async check(page) {
       const report = (age: number) => page.evaluate((age) => {

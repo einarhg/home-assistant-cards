@@ -16,7 +16,7 @@ const LONGEST = 400, WIDEST = 160;
 const DRAWS = 'ui/html.ts';
 /** HTML in a string: nothing in it is made safe, and it is drawn anew each time. A drawing without a name in it may be one. */
 const STRING = /(?<!\b(?:html|svg))[`'"]\s*<\/?[a-z][\w-]*[\s/>]/;
-const DRAWINGS = /^(?:features\/floorplan\/|cards\/fancy-cards\/hero-sky\.ts$|features\/music\/icons\.ts$)/;
+const DRAWINGS = /^features\/(?:floorplan\/|music\/icons\.ts$)/;
 /** The only place that registers a card, so a card has one folder to look in, and importing a feature adds no card. */
 const CARD = /^cards\/[^/]+\/index\.ts$/;
 /** Puts every card in one file, and does nothing else. */

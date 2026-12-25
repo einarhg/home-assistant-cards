@@ -93,7 +93,7 @@ name can't become HTML. Drawn again, only what is different from the last drawin
 | An attribute that isn't always there | `?disabled=${off}`, `title=${text \|\| nothing}` |
 | Attributes that a view is given | `<button ${attributes(tap)}>`. A string is left out there, and nobody is told: the button does nothing |
 | What is inside an `<svg>` | `` svg`<circle …></circle>` ``. With `html` it is there and doesn't show |
-| A drawing without a name in it: furniture, the sky, the player's icons | A string, in `raw(drawing)`, or `rawSvg(part)` inside an `<svg>` |
+| A drawing without a name in it that never changes: furniture, the player's icons | A string, in `raw(drawing)`, or `rawSvg(part)` inside an `<svg>` |
 | A text with a link or a button in it | `sayParts('Read {guide}.', { guide: link })` |
 | A choice of a `<select>` | `optionHtml` in `ui/option.ts` |
 | What somebody types, picks or drags | `.value=${live(text)}`, `style=${live(look)}`, and for a text `<b .textContent=${live(text)}></b>` |
