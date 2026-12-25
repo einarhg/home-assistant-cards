@@ -1,0 +1,204 @@
+// The small cards. Much of what they do is shared with other cards, and is checked here because a small card has little else.
+import assert from 'node:assert/strict';
+import type { States } from '../harness.ts';
+import { overPhone, setState } from './common.mts';
+import type { Behavior } from './common.mts';
+
+export const smallCards: Behavior[] = [
+  {
+    name: 'the music library fills a phone between its camera and its home bar', scenario: 'music-playing',
+    async check(page) {
+      await page.locator('[data-pl=lib]').first().click({ timeout: 2000 });
+      await overPhone(page, 'home-music-library');
+    },
+  },
+  {
+    name: 'Escape closes the music library, also from its search box', scenario: 'music-playing',
+    async check(page) {
+      await page.locator('[data-pl=lib]').first().click({ timeout: 2000 });
+      const library = page.locator('home-music-library');
+      await library.locator('[data-t=search]').click({ timeout: 2000 });
+      await library.locator('#q').fill('jazz');
+      await page.keyboard.press('Escape');
+      await library.waitFor({ state: 'detached', timeout: 1000 });
+    },
+  },
+  {
+    name: 'press feedback is immediate, does not stack, and never sends a command on pointerdown',
+    scenario: 'vacuum-docked',
+    async check(page) {
+      const result = await page.evaluate(() => {
+        const { root } = window.testCard();
+        const button = window.testElement(root, '.go', HTMLButtonElement);
+        const press = (el: Element) => el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, isPrimary: true }));
+        const effects = (el: Element) => el.getAnimations().filter((a) =>
+          a.effect instanceof KeyframeEffect && a.effect.getKeyframes().some((k) => k.boxShadow));
+        const before = getComputedStyle(button).boxShadow;
+        press(button);
+        press(button);
+        const after = getComputedStyle(button).boxShadow;
+        const animations = effects(button);
+        animations.forEach((a) => a.finish());
+        return [before !== after, animations.length, before === getComputedStyle(button).boxShadow, window.calls];
+      });
+      assert.deepEqual(result, [true, 1, true, []]);
+    },
+  },
+  {
+    name: 'a card whose home changes updates the lock target without duplicating listeners',
+    scenario: 'hero-night',
+    async check(page) {
+      await page.evaluate(async () => {
+        const { card } = window.testCard();
+        const id = 'lock.replacement';
+        const h = card.hass;
+        card.hass = { ...h, states: { ...h.states, [id]: { ...h.states['lock.demo_front']!, state: 'unlocked' } } };
+        await window.changeHome({ 'devices.6.entity': id });
+        card.remove();
+        document.body.appendChild(card);
+      });
+      await page.locator('.chip[data-act="lock"]').click({ timeout: 3000 });
+      assert.deepEqual(await page.evaluate(() => window.calls), ['lock.lock {"entity_id":"lock.replacement"}']);
+    },
+  },
+  {
+    name: 'the temperature outside is the forecast’s while the home’s own sensor is silent, and says so', scenario: 'hero-night',
+    async check(page) {
+      const report = (age: number) => page.evaluate((age) => {
+        const { card, root } = window.testCard();
+        const h = card.hass, id = 'sensor.demo_balcony_air_temperature', weather = 'weather.demo_forecast_home';
+        card.hass = { ...h, states: {
+          ...h.states, [id]: { ...h.states[id]!, state: '-2', last_reported: new Date(Date.now() - age).toISOString() },
+          [weather]: { ...h.states[weather]!, attributes: { ...h.states[weather]!.attributes, temperature: 4 } },
+        } };
+        return window.testElement(root, '.temp', HTMLElement).innerText;
+      }, age);
+      const [old, fresh] = [await report(7 * 3600000), await report(0)];
+      assert.match(old, /4°[\s\S]*forecast/i);
+      assert.match(fresh, /-2°/);
+      assert.doesNotMatch(fresh, /forecast/i);
+    },
+  },
+  {
+    name: 'no tap unlocks the door: the lock opens Home Assistant’s own dialog', scenario: 'hero-day-rain',
+    async check(page) {
+      await page.locator('.chip', { hasText: 'Door locked' }).click({ timeout: 3000 });
+      assert.deepEqual(await page.evaluate(() => [window.calls, window.events]), [[], ['more-info lock.demo_front']]);
+    },
+  },
+  {
+    name: 'a lock that is missing, unknown or jammed never shows as locked', scenario: 'hero-offline',
+    async check(page) {
+      for (const state of [null, 'unknown', 'unavailable', 'jammed']) {
+        const chips = await page.evaluate((state) => {
+          const states: States = state ? { 'lock.demo_front': { state, attributes: {} } } : {};
+          const { card, root } = window.testCard();
+          card.hass = window.makeHass(states);
+          return Array.from(root.querySelectorAll('.chip'), (chip) => chip.textContent ?? '');
+        }, state);
+        assert.ok(chips.some((text) => /^Door|^Lock/.test(text)), `${state}: ${chips.join()}`);
+        assert.doesNotMatch(chips.join(), /Door locked/, String(state));
+      }
+    },
+  },
+  {
+    name: 'of a range, the end nearest to the finger moves', scenario: 'climate-townhouse',
+    async check(page) {
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        const h = card.hass, id = 'climate.downstairs';
+        const attributes = { ...h.states[id]!.attributes, temperature: null, target_temp_low: 66, target_temp_high: 74, hvac_action: 'cooling' };
+        card.hass = { ...h, states: { ...h.states, [id]: { state: 'heat_cool', attributes } } };
+      });
+      const dial = page.locator('.cell', { hasText: 'Living room' });
+      assert.equal(await dial.locator('.tg').textContent(), '66.0–74.0°');
+      assert.equal(await dial.locator('.mk').count(), 2);
+      const high = (await dial.locator('.mk').nth(1).boundingBox())!;
+      await page.mouse.move(high.x + high.width / 2, high.y + high.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(high.x + high.width / 2 + 12, high.y + high.height / 2 + 12, { steps: 3 });
+      await page.mouse.up();
+      const [call, ...more] = await page.evaluate(() => window.calls);
+      assert.match(call!, /^climate\.set_temperature .*"target_temp_low":66,"target_temp_high":7[5-9]/);
+      assert.deepEqual(more, []);
+    },
+  },
+  {
+    name: 'without a floor plan the light of each room counts', scenario: 'hero-townhouse',
+    async check(page) {
+      const lights = page.locator('.chip').first();
+      const front = await page.evaluate(() => {
+        const { devices } = window.settings as { devices: { opening?: string }[] };
+        return devices.findIndex(({ opening }) => opening);
+      });
+      await page.evaluate((change) => window.changeHome(change), { plan: null, [`devices.${front}.opening`]: null });
+      assert.equal(await lights.textContent(), '3 lights on');
+      await setState(page, 'light.kids_room', 'off');
+      assert.equal(await lights.textContent(), '2 lights on');
+    },
+  },
+  {
+    name: 'a room with lights in no group is on when any of them is, and a tap turns all of them off', scenario: 'rooms-townhouse',
+    async check(page) {
+      await setState(page, 'light.kitchen_ceiling_1', 'off');
+      const tile = page.locator('.rt').filter({ hasText: 'Kitchen' }); // its group is off, and the shelf beside the group is on
+      assert.match(await tile.getAttribute('class') ?? '', /\bon\b/);
+      await tile.click();
+      assert.deepEqual(await page.evaluate(() => window.calls), ['homeassistant.turn_off {"entity_id":["light.kitchen_all","switch.kitchen_shelf"]}']);
+    },
+  },
+  {
+    name: 'a private module works at once, and one that fails while a card draws leaves the card as it was without it', scenario: 'washer-ready',
+    async check(page) {
+      const laundry = () => page.locator('.status').textContent();
+      const usual = await laundry();
+      const use = (code: string) => page.evaluate((code) => window.changeHome({ modules: { 'home-connect': code } }), code);
+      await use('export default ({ base }) => ({ read: (hass, it) => ({ ...base.read(hass, it), error: true }) });');
+      assert.match(await laundry() ?? '', /Error/);
+      // What it says in the console is expected here.
+      await page.evaluate(() => { console.error = (text: unknown) => window.events.push(String(text)); });
+      await use('export default ({ base }) => ({ read: (hass, it) => ({ ...base.read(hass, it), error: it.nothing.there }) });');
+      assert.equal(await laundry(), usual);
+      const said = await page.evaluate(() => window.events);
+      assert.equal(said.length, 1);
+      assert.match(said[0]!, /"home-connect" isn't used: .*there/); // each browser in its own words
+      assert.doesNotMatch(await page.evaluate(() => window.testCard().root.textContent ?? ''), /Card error/);
+    },
+  },
+  {
+    name: 'what can’t be drawn is told to Home Assistant once for each card, and it comes back by itself', scenario: 'vacuum-docked',
+    async check(page) {
+      const said = await page.evaluate(async () => {
+        const told: string[] = [];
+        // Home Assistant's page listens like this.
+        window.addEventListener('error', (event) => { told.push(event.message); event.preventDefault(); });
+        const { card, root } = window.testCard();
+        const { hass } = card;
+        const broken = () => ({ ...hass, states: { ...hass.states, get 'vacuum.demo_robot_robot_cleaner'(): never { throw new Error('odd robot'); } } });
+        const map = document.createElement('floorplan-panel-card') as typeof card;
+        map.setConfig({});
+        document.body.append(map);
+        const failed = () => [root, map.shadowRoot!].map(({ textContent }) => /Card error/.test(textContent ?? ''));
+        for (let i = 0; i < 3; i++) card.hass = map.hass = broken();
+        const during = failed();
+        card.hass = map.hass = { ...hass };
+        return { told, during, after: failed() };
+      });
+      assert.deepEqual([said.during, said.after], [[true, true], [false, false]]);
+      const where = said.told.map((text) => /Home cards: (.*) can’t be drawn: odd robot/.exec(text)?.[1]);
+      assert.deepEqual(where.sort(), ['fancy-vacuum-card', 'floorplan-panel-card'], 'each once');
+    },
+  },
+  {
+    name: 'what the robot’s dock does shows as it goes on, also when only an attribute says so', scenario: 'vacuum-cleaning',
+    async check(page) {
+      await setState(page, 'sensor.demo_robot_status', 'multitaskstationworking');
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        const h = card.hass, id = 'vacuum.demo_robot_robot_cleaner', robot = h.states[id]!;
+        card.hass = { ...h, states: { ...h.states, [id]: { ...robot, attributes: { ...robot.attributes, 'base_station_working_status-2-18': JSON.stringify({ progress: 87 }) } } } };
+      });
+      assert.match(await page.locator('.stt').textContent({ timeout: 1500 }) ?? '', /87%/);
+    },
+  },
+];

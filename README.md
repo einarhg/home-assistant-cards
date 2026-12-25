@@ -28,14 +28,13 @@ control it there. The cards work in any home: yours is described in settings, no
 
 ## On every screen
 
-The same map on phones, folding phones, tablets and computers. A small touch screen on a wall gets a card of its own.
+The same map on phones, folding phones, tablets and computers:
 
 ![The Home Map on three phones, with Home, Lights and Climate](docs/pictures/phones.webp)
 
-| Room panel | Overview |
-|---|---|
-| ![The room panel: a thermostat, the room's light, music and four buttons](docs/pictures/panel.webp) | ![The Overview: locks, appliances and people, thermostats, robots, music and rooms on one page](docs/pictures/overview.webp) |
-| For a small touch screen in one room. | The home on one page, without a floor plan. |
+A small touch screen on the wall of a room gets a card of its own:
+
+![The room panel: a thermostat, the room's light, music and four buttons](docs/pictures/panel.webp)
 
 ## Set up your home
 
@@ -59,7 +58,6 @@ All are in one file. [docs/cards.md](docs/cards.md) says what each does.
 | Card | What it is | Lovelace type |
 |---|---|---|
 | Home Map | The floor plan, with tabs for Lights, Climate and Chores, and music and films beside it | `custom:floorplan-panel-card` |
-| Overview | The home on one page | `custom:overview-panel-card` |
 | Room panel | A small touch screen in one room | `custom:living-room-panel-card` |
 | Lights | Every light, by room | `custom:lights-panel-card` |
 | Heating by room | The last 24 hours of each room | `custom:heating-history-card` |

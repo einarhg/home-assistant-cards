@@ -76,7 +76,7 @@ Ask everything together, each with a suggestion, so the person can answer "fine"
 | 2 | Which length on the picture do you know in metres, and which way is north? | The scale on the map | `plan` |
 | 3 | Where will you use it: phone, computer, a tablet on a wall? In which room? | Phone and computer | The dashboards |
 | 4 | Which language should the screens have? From version 1.4.0 the cards have [these](../languages/README.md) | Each person's own, from their Home Assistant profile. The names of rooms, devices and buttons in the one they speak at home | `home.language` |
-| 5 | Do you want every tab and section there are devices for? | Yes | `home.tabs`, `home.sections` |
+| 5 | Do you want every tab there are devices for? | Yes | `home.tabs` |
 | 6 | Which buttons should be one tap away, such as Goodnight or a garage door? | Their scripts | `actions` |
 | 7 | Which of those need a second tap? | Everything that opens something | `confirm` |
 | | **Rooms** | | |
@@ -100,8 +100,8 @@ Unlocking a door isn't a question: no card does it with a tap. The cards open Ho
 
 ## 4 Draw the floor plan
 
-[floor-plan.md](floor-plan.md) has the steps from a picture to a plan. A home works without one: leave out `plan`, and
-make the dashboards of Overview, Lights and the room panel first.
+[floor-plan.md](floor-plan.md) has the steps from a picture to a plan. The Home Map needs one. A home
+works without it: leave out `plan`, and make a dashboard of the [small cards](cards.md#pages-and-small-cards), Lights and Heating by room first.
 
 ## 5 Check
 
@@ -147,7 +147,8 @@ Show what you are about to make, and wait for a yes:
 
    | For | Card |
    |---|---|
-   | Phone, computer, wall tablet | `custom:floorplan-panel-card`, or `custom:overview-panel-card` without a floor plan |
+   | Phone, computer, wall tablet | `custom:floorplan-panel-card` |
+   | The same without a floor plan | The [small cards](cards.md#pages-and-small-cards) in a view of the type `sections`, and `custom:lights-panel-card` and `custom:heating-history-card` each in a view of the type `panel` |
    | A small touch screen in one room | `custom:living-room-panel-card` with `page: home` and `room: <room>`, and a second view with `page: music` |
    | A link from the map | `custom:home-health-card`, in a view. Put its address in `home.pages` |
 

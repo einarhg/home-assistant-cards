@@ -25,7 +25,7 @@ and special actions. Support comes in three levels:
 | Thermostat | Target or range, mode, readings, and what it is doing, in °C or °F | Versatile Thermostat: warnings about safety mode, and radiators and sensors that went silent |
 | Lock | State, and locking with one tap. Unlocking opens Home Assistant's own dialog | – |
 | Door | State, on the plan and as a warning. One with `inside` is no warning | – |
-| Smoke, carbon monoxide, gas and leak detector | State, on the plan, and an alarm. Smoke, carbon monoxide and gas cover Overview and the room panel in red | – |
+| Smoke, carbon monoxide, gas and leak detector | State, on the plan, and an alarm. Smoke, carbon monoxide and gas cover the room panel in red | – |
 | Curtain, blind, shade, shutter, awning | Open, stop, close, and how far | – |
 | Hot tub, water heater | On, off, and heating by its power | – |
 | Weather, people, TV | State. The forecast of any weather entity | – |
@@ -48,7 +48,7 @@ doing:
   all that they offer: the picture of a camera, the target of a humidifier, the buttons of a mower.
 - **In its room** on the Home Map it says what it is doing. What `entities` names are its facts, such as "Battery 62%", except
   a button, a script or a scene: that becomes a button, "Cut edges", which waits for a second tap.
-- **When it reports an error,** that is a warning on the Home Map, and on Overview and the Fancy hero.
+- **When it reports an error,** that is a warning on the Home Map and on the small greeting card.
 
 Its own words, a warning when it waits for somebody, or other buttons take [a module](#writing-a-private-module). What it can't
 have is a look of its own: no picture on the card, no drawing on the plan, no page. That is [a new kind](#a-new-kind-of-device).

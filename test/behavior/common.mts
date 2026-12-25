@@ -12,10 +12,10 @@ export interface Behavior {
   check(page: Page): Promise<void>;
 }
 
-export function singleTap(selector: string, label: string, expected: string): Behavior {
+export function singleTap(selector: string, label: string, expected: string, scenario: string): Behavior {
   return {
     name: `one tap on ${label} sends exactly one command`,
-    scenario: 'morning-busy',
+    scenario,
     async check(page) {
       const button = page.locator(selector);
       assert.equal(await button.count(), 1);

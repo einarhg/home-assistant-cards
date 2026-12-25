@@ -49,7 +49,7 @@
         "guest_mode": {
           "type": "string",
           "pattern": "^(?:input_boolean)\\.[a-z0-9_]+$",
-          "description": "The switch for having guests. Overview has a button for it, and the Home Map says when it is on"
+          "description": "The switch for having guests. The Home Map says when it is on. For a button, put it in `actions`"
         },
         "climate_modes": {
           "type": "array",
@@ -78,24 +78,6 @@
             ]
           },
           "description": "Which tabs the Home Map has, in order. All there is something for unless set"
-        },
-        "sections": {
-          "type": "array",
-          "items": {
-            "enum": [
-              "actions",
-              "climate",
-              "rooms",
-              "laundry",
-              "security",
-              "history",
-              "vacuum",
-              "music",
-              "weather",
-              "health"
-            ]
-          },
-          "description": "Which sections Overview has. All there is something for unless set"
         },
         "ignored_findings": {
           "type": "array",
@@ -515,7 +497,7 @@
               },
               "main": {
                 "type": "boolean",
-                "description": "The player on the map, Overview and the room panel. The first one unless set"
+                "description": "The player on the map and the room panel. The first one unless set"
               }
             },
             "required": [
@@ -1253,7 +1235,6 @@
             "type": "array",
             "items": {
               "enum": [
-                "overview",
                 "map",
                 "room-panel"
               ]
@@ -1267,32 +1248,6 @@
         ]
       },
       "description": "Buttons, in the order they are shown"
-    },
-    "chart": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "room": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9_-]*$",
-            "description": "A room, by its ID in `rooms`"
-          },
-          "name": {
-            "type": "string",
-            "minLength": 1
-          },
-          "colour": {
-            "type": "string",
-            "pattern": "^#[0-9a-fA-F]{6}$"
-          }
-        },
-        "required": [
-          "room"
-        ]
-      },
-      "description": "The lines in Overview's temperature chart. Every room with a sensor unless set"
     },
     "plan": {
       "type": "object",

@@ -23,10 +23,10 @@ test('balcony values expire independently and an unchanged fresh report restores
   assert.equal(read().temp, -2);
   hum.last_updated = new Date().toISOString();
   t.mock.timers.tick(1);
-  assert.deepEqual(read(), { temp: 4, fallback: true, humidity: 58, humidityFallback: false });
+  assert.deepEqual(read(), { temp: 4, fallback: true, humidity: 58 });
   temp.last_reported = new Date().toISOString();
   hum.state = 'unavailable';
-  assert.deepEqual(read(), { temp: -2, fallback: false, humidity: 81, humidityFallback: true });
+  assert.deepEqual(read(), { temp: -2, fallback: false, humidity: 81 });
 });
 
 test('no sensor or forecast produces no invented temperature', () => {

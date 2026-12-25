@@ -13,7 +13,6 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 | `rooms` * | by name: fields below | The rooms, in the order they are shown |
 | `devices` | list of one of the kinds below | Everything that isn't a light, a thermostat or a sensor of a room |
 | `actions` | list of fields below | Buttons, in the order they are shown |
-| `chart` | list of fields below | The lines in Overview's temperature chart. Every room with a sensor unless set |
 | `plan` | fields below |  |
 | `films` | fields below |  |
 | `texts` | fields below | Your own words in place of the cards' own, by language and then by the English text. The page /home-cards has a list of all of them to change. New in 1.4.0: older cards take it for a mistake |
@@ -29,11 +28,10 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 | `weather` | `weather.…` |  |
 | `outside` | ID | The room whose sensors are the outside reading |
 | `main_room` | ID | The room that opens first, and the one of a room panel without its own. The first room with a light unless set |
-| `guest_mode` | `input_boolean.…` | The switch for having guests. Overview has a button for it, and the Home Map says when it is on |
+| `guest_mode` | `input_boolean.…` | The switch for having guests. The Home Map says when it is on. For a button, put it in `actions` |
 | `climate_modes` | list of text | Which thermostat modes get a button. All of Home Assistant's own that the thermostat has unless set |
 | `separate_lights` | list of text | Lights that are no lamp on the plan count as one when they are named like "Bed 1" and "Bed 2". Names in this list, like "Bed", stay apart |
 | `tabs` | list of `home`, `lights`, `climate`, `chores` | Which tabs the Home Map has, in order. All there is something for unless set |
-| `sections` | list of `actions`, `climate`, `rooms`, `laundry`, `security`, `history`, `vacuum`, `music`, `weather`, `health` | Which sections Overview has. All there is something for unless set |
 | `ignored_findings` | list of any entity | What Home health leaves out: entities with a problem that is known. One that is offline stands for its whole device. Its Ignore button adds them |
 | `pages` | fields below | Where the cards link to |
 
@@ -123,7 +121,7 @@ Every device has a `kind`, an `entity`, and these:
 |---|---|---|
 | `entity` * | `media_player.…` |  |
 | `module` | ID | The device module that knows this brand or integration. Without it the basics work |
-| `main` | `true` or `false` | The player on the map, Overview and the room panel. The first one unless set |
+| `main` | `true` or `false` | The player on the map and the room panel. The first one unless set |
 
 ### Kind `tv`
 
@@ -212,15 +210,7 @@ Every device has a `kind`, an `entity`, and these:
 | `run` * | text | A script, scene, button or switch. `lights-off` turns off every lamp on the plan, or without a plan the light of every room |
 | `message` | text | Shown once Home Assistant has accepted it. The name unless set |
 | `confirm` | `true` or `false` | Needs a second tap |
-| `show` | list of `overview`, `map`, `room-panel` | On which screens. All unless set |
-
-## `chart[]`
-
-| Field | Value | |
-|---|---|---|
-| `room` * | ID | A room, by its ID in `rooms` |
-| `name` | text |  |
-| `colour` | colour, like `#fb923c` |  |
+| `show` | list of `map`, `room-panel` | On which screens. All unless set |
 
 ## `plan`
 

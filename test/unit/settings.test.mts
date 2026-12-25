@@ -25,14 +25,13 @@ test('the examples have no mistakes, and the smallest home needs only a room wit
   assert.deepEqual(readHome(readSettings('studio')).problems, []);
   const { home, problems } = readHome({ version: 2, rooms: { kitchen: { name: 'Kitchen' } } });
   assert.deepEqual(problems, []);
-  assert.deepEqual([home?.main?.id, home?.devices, home?.floors, home?.chart, home?.actions], ['kitchen', [], [], [], []]);
+  assert.deepEqual([home?.main?.id, home?.devices, home?.floors, home?.actions], ['kitchen', [], [], []]);
 });
 
 test('a studio has none of the devices of a bigger home', () => {
   const studio = loadHome('studio');
   assert.deepEqual(studio.rooms.map(({ id }) => id), ['loft']);
   assert.deepEqual(studio.devices, []);
-  assert.equal(studio.chart[0]?.entity, studio.rooms[0]?.temperature);
 });
 
 test('every mistake is named with its place, all at once', () => {
@@ -69,7 +68,6 @@ test('names that lead nowhere are mistakes: rooms, openings, the TV of the film 
     [(s) => { s.modules = { robot: 'https://example.com/robot.js' }; }, /modules\.robot: expected the code of a device module/],
     [(s) => { s.modules = { robot: '// export default\nexport const a = 1;' }; }, /modules\.robot: expected the code of a device module/],
     [(s) => { s.modules = { robot: "import { a } from './a.js';\nexport default () => a;" }; }, /modules\.robot: a device module can’t import anything/],
-    [(s) => { s.chart = [{ room: 'entry' }]; }, /"entry" has no temperature sensor/],
     [(s) => { s.plan!.floors[0]!.view = [0, 0, 0, 100]; }, /width and height must be above 0/],
     [(s) => { Object.assign(s.devices!.find((d) => d.kind === 'tv')!, { turn: 90, width: 0 }); }, /devices\[\d+\]\.width: expected a number above 0/],
     [(s) => { s.plan!.cell = 0.1; }, /too small for a plan of this size/],
@@ -93,8 +91,6 @@ test('a room can take its name, icon and sensors from its area in Home Assistant
   assert.equal(hall?.name, 'Hall');
   assert.deepEqual([problems, missing], [[], [{ path: 'rooms.hall.name', message: 'is missing, and Home Assistant has no area gone' }]]);
   assert.deepEqual(readHome(settings).missing, [], 'without a connection nobody knows');
-  const charted = readHome({ ...settings, chart: [{ room: 'kitchen' }, { room: 'hall' }] }, { areas });
-  assert.deepEqual([charted.home?.chart.map(({ entity }) => entity), charted.missing.map(({ path }) => path)], [['sensor.kitchen'], ['rooms.hall.name', 'chart[1].room']]);
 });
 
 test('cards ask the home for devices, buttons and the main player', () => {
@@ -141,6 +137,20 @@ test('a home that still has Media among its tabs works, without it', () => {
   assert.deepEqual(readHome(settings).home?.tabs, ['home', 'lights']);
   settings.home.tabs = ['cinema'] as never;
   assert.match(readHome(settings).problems[0]?.message ?? '', /expected one of "home", "lights", "climate", "chores"/);
+});
+
+test('a home that still has the settings of Overview and of the robot’s page works, without them', () => {
+  const settings = readSettings('studio') as Settings;
+  const old = {
+    ...settings, home: { ...settings.home, sections: ['climate', 'rooms'], pages: { vacuum: '/house/robot', health: '/house/health' } },
+    chart: [{ room: 'loft', colour: '#38bdf8' }, { room: 'gone' }],
+    actions: [{ name: 'Reading', run: 'script.reading', show: ['overview', 'map'] }, { name: 'Out', run: 'script.out', show: ['overview'] }],
+  };
+  const { home, problems } = readHome(old);
+  assert.deepEqual(problems, []);
+  assert.deepEqual([actionsOn(home!, 'map'), actionsOn(home!, 'room-panel')].map((all) => all.map(({ name }) => name)), [['Reading'], []]);
+  assert.doesNotMatch(schema(), /"(?:sections|chart|overview)"/, 'an editor offers none of them');
+  assert.match(readHome({ ...old, charts: [] }).problems[0]?.message ?? '', /^is not a setting/);
 });
 
 test('settings stay the same when they are written for people and read again', () => {

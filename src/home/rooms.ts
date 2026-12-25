@@ -20,12 +20,10 @@ export function roomReadings(hass: HassStates | null | undefined, room: Readings
 /** Outside: the home's own sensors while they report, else the weather service's values. */
 export function outsideReading(hass: HassStates | null | undefined, { outside, weather }: Pick<Home, 'outside' | 'weather'>) {
   const temp = freshNumber(hass, outside?.temperature);
-  const humidity = freshNumber(hass, outside?.humidity);
   const forecast = parseFloat(String(attrOf(hass, weather, 'temperature')));
   return {
     temp: temp ?? (Number.isFinite(forecast) ? forecast : null),
-    humidity: humidity ?? attrOf(hass, weather, 'humidity'),
+    humidity: freshNumber(hass, outside?.humidity) ?? attrOf(hass, weather, 'humidity'),
     fallback: temp == null,
-    humidityFallback: !!outside?.humidity && humidity == null,
   };
 }

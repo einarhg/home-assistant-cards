@@ -4,7 +4,7 @@
 // It hands the card its home (home/store.ts): `this.home`. A card draws only once the home is there, and starts over
 // when the settings change. Until then it says what is missing.
 //
-// Extend SectionCard and implement update() for independent sections (Lights and Overview).
+// Extend SectionCard and implement update() for parts that redraw on their own (Lights).
 // Extend BaseCard for a full redraw. A full card provides:
 //   get defaults()         the card's own few options; what the dashboard sets is merged over them
 //   static styles          the card's CSS (one string)

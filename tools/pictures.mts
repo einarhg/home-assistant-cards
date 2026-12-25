@@ -21,7 +21,7 @@ const one = (screen: Screen): Device[] => [{ screen, width: 1200, size: WIDE }];
 /** The devices on every picture, from back to front. */
 const PICTURES: Record<string, Device[]> = {
   'home-map': [{ screen: 'home', width: 1400, size: WIDE }, { screen: 'phone', width: 300, left: 1280, top: 250 }],
-  lights: one('lights'), climate: one('climate'), chores: one('chores'), music: one('music'), overview: one('overview'),
+  lights: one('lights'), climate: one('climate'), chores: one('chores'), music: one('music'),
   phones: (['phone', 'phone-lights', 'phone-climate'] as const).map((screen, i) => ({ screen, width: 370, left: i * 415 })),
   panel: [{ screen: 'panel', width: 1200 }],
 };

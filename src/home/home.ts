@@ -10,7 +10,7 @@ import type { UnitSource, Units } from '../core/units.ts';
 import { geometry } from './plan.ts';
 import type { Point } from './plan.ts';
 import { settings as rules, TABS } from './settings.ts';
-import type { ActionSettings, DeviceSettings, FloorSettings, RoomSettings, Screen, Section, Settings, Tab } from './settings.ts';
+import type { ActionSettings, DeviceSettings, FloorSettings, RoomSettings, Screen, Settings, Tab } from './settings.ts';
 import type { Problem } from './rules.ts';
 
 export interface Room {
@@ -96,13 +96,11 @@ export interface Home {
   main?: Room | undefined;
   devices: Device[];
   actions: Action[];
-  chart: { entity: string; name: string; colour: string }[];
   climateModes: string[];
   separateLights: string[];
   ignoredFindings: string[];
   pages: NonNullable<NonNullable<Settings['home']>['pages']>;
   tabs?: Tab[] | undefined;
-  sections?: Section[] | undefined;
   floors: Floor[];
   films?: Films | undefined;
 }
@@ -129,8 +127,7 @@ function usualName(d: DeviceSettings[Kind]) {
 }
 /** Every mode that Home Assistant itself has. A thermostat may add its own, such as "sleep". */
 const MODES = ['off', 'heat', 'cool', 'heat_cool', 'auto', 'dry', 'fan_only'];
-const COLOURS = ['#fb923c', '#c084fc', '#4ade80', '#facc15', '#f472b6', '#60a5fa', '#2dd4bf', '#f87171'];
-const SCREENS: readonly Screen[] = ['overview', 'map', 'room-panel'];
+const SCREENS: readonly Screen[] = ['map', 'room-panel'];
 
 /** The groups of the home's own drawing: `<g data-layer="…">`, one per line. A plain drawing is all furniture. */
 export function layersOf(artwork?: string) {
@@ -260,22 +257,15 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
   const tv = set.films?.tv;
   if (tv && !devices.some((d) => d.kind === 'tv' && d.id === tv)) problem('films.tv', say('there is no TV {id} in devices', quoted(tv)));
 
-  const charted = set.chart ?? rooms.filter((r) => r.temperature).map((r) => ({ room: r.id, name: undefined, colour: undefined }));
-  const chart = charted.flatMap(({ room: id, name, colour }, i) => {
-    const own = find(id, `chart[${i}].room`);
-    // A room with an area may have its sensor from there.
-    if (own && !own.temperature) (own.area ? missing : problems).push({ path: `chart[${i}].room`, message: say('{id} has no temperature sensor', quoted(id)) });
-    return own?.temperature ? [{ entity: own.temperature, name: name ?? own.name, colour: colour ?? COLOURS[i % COLOURS.length]! }] : [];
-  });
   const lit = rooms.filter((r): r is Home['lit'][number] => !!r.light);
   const home: Home = {
     timeZone: zone, units: unitsOf(shows, set.home), weather: set.home?.weather, sun: 'sun.sun', guestMode: set.home?.guest_mode,
     outside: find(set.home?.outside, 'home.outside'), main: find(set.home?.main_room, 'home.main_room') ?? lit[0] ?? rooms[0],
-    rooms, lit, devices, floors, films: set.films, chart,
+    rooms, lit, devices, floors, films: set.films,
     actions: (set.actions ?? []).map(({ show = SCREENS, message, ...a }) => ({ ...a, show, message: message ?? a.name })),
     climateModes: set.home?.climate_modes ?? MODES, separateLights: set.home?.separate_lights ?? [],
     ignoredFindings: set.home?.ignored_findings ?? [],
-    pages: set.home?.pages ?? {}, tabs: set.home?.tabs?.filter((tab) => TABS.includes(tab)), sections: set.home?.sections,
+    pages: set.home?.pages ?? {}, tabs: set.home?.tabs?.filter((tab) => TABS.includes(tab)),
   };
   return problems.length ? { problems, missing } : { home, problems, missing };
 }

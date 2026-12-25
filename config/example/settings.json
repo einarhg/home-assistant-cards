@@ -244,29 +244,14 @@
     { "name": "Goodnight", "icon": "mdi:weather-night", "colour": "#818cf8", "run": "script.demo_goodnight" },
     { "name": "All off", "icon": "mdi:power", "run": "lights-off", "message": "All lights off", "show": ["map"] },
     {
-      "name": "All off",
-      "icon": "mdi:power",
-      "colour": "#f87171",
-      "run": "script.demo_lights_out",
-      "show": ["overview"]
-    },
-    {
       "name": "Open downstairs door",
       "short": "Downstairs",
       "icon": "mdi:door-open",
       "colour": "#fbbf24",
       "run": "script.demo_open_downstairs_door",
       "message": "Opening the downstairs door",
-      "show": ["overview", "map"]
+      "show": ["map"]
     }
-  ],
-  "chart": [
-    { "room": "living", "colour": "#fb923c" },
-    { "room": "bedroom", "colour": "#c084fc" },
-    { "room": "kitchen", "colour": "#4ade80" },
-    { "room": "office", "colour": "#facc15" },
-    { "room": "bathroom", "colour": "#f472b6" },
-    { "room": "balcony", "name": "Outside", "colour": "#60a5fa" }
   ],
   "plan": {
     "floors": [

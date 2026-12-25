@@ -5,7 +5,7 @@
 //   - every text fits: what is whole in English is whole in each language of the cards.
 //
 //   node test/languages.mts                    every card (run npm run build first)
-//   node test/languages.mts overview-panel     only this one
+//   node test/languages.mts floorplan-panel    only this one
 
 import { chromium } from 'playwright';
 import { readdirSync } from 'node:fs';

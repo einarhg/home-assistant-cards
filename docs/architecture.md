@@ -50,7 +50,7 @@ A device kind with little to know is one file, such as `devices/cover.ts`.
 | `actions.ts` (Home Map) | Decides what a tap does | Draw |
 | `*-part.ts` (Home Map) | One part of the screen, with its own state, taps and drawing | Change another part's state. It asks that part, through `card` |
 
-Cards extend `SectionCard` (parts that redraw on their own: Overview, Lights) or `BaseCard` (one signature, one
+Cards extend `SectionCard` (parts that redraw on their own: Lights) or `BaseCard` (one signature, one
 drawing), both in `src/ui/base-card.ts`. A card that other cards show too, such as Movie night on the Home Map, lives in its
 feature, and its folder in `cards/` only registers it. The Fancy cards are small: one file each. In the Home Map, start
 at `model.ts` for what the map shows and when it redraws, and at `actions.ts` for where a tap goes.
@@ -71,8 +71,6 @@ What goes wrong most often:
 - **Say that something worked only when Home Assistant accepted it:** `card.report(card.call(…), 'Done')`.
 - **Late answers.** Use one `HistoryRequest` per history stream and a `ForecastFeed` for weather. Cancel requests and
   close subscriptions in `stop()`. An answer for the old settings must never reach the new view.
-- **Overview sections** redraw when their HTML changes. If a section uses its own key, cover everything it shows with a
-  behaviour test.
 - **What moves on its own on the plan** gets a drawing for itself, or is a small box over the plan (`plan-view.ts`). Firefox paints a
   whole SVG again, on the processor, for every frame in which something in it moves: in the plan's own drawing, one glowing
   radiator kept a processor core busy. Animate `transform` and `opacity`, which the graphics card does.
@@ -147,12 +145,10 @@ What goes wrong most often:
 
 [languages/README.md](../languages/README.md) says how. A new text is written in every language at once.
 
-### A button, section or tab
+### A button or tab
 
 - **A script, scene, switch or button on the screen:** `actions` in the settings. No code needed.
-- **A section on Overview:** its place in `layout.ts`, when it shows in `sections.ts`, its HTML in `view.ts`, its name
-  in `SECTIONS` in `src/home/settings.ts`.
-- **A tab on the Home Map:** its name in `TABS` there, its look and when it shows in `tabs-part.ts`, a part for its
+- **A tab on the Home Map:** its name in `TABS` in `src/home/settings.ts`, its look and when it shows in `tabs-part.ts`, a part for its
   screen.
 
 Hide it when the home has nothing for it. Add a scenario with it.

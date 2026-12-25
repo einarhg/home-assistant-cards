@@ -106,7 +106,6 @@ export const screens = {
   climate: { ...map, prep: [{ click: '.head [data-tab="climate"]' }] },
   chores: { ...map, prep: [{ click: '.head [data-tab="chores"]' }, { click: '#rc0' }, { click: '#rc1' }] },
   music: { ...map, prep: [{ click: '#rc-mu .pl-art' }, { wait: 800 }] },
-  overview: { ...map, tag: 'overview-panel-card' },
   phone: { ...map, viewport: 'phone' },
   'phone-lights': { ...map, viewport: 'phone', prep: [{ click: '.low [data-tab="lights"]' }] },
   'phone-climate': { ...map, viewport: 'phone', prep: [{ click: '.low [data-tab="climate"]' }] },

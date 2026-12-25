@@ -1,0 +1,160 @@
+# fancy-cards / rooms-townhouse
+# Another home: °F, and lights that are in no group.
+
+## HTML
+<style></style>
+<ha-card style="background:none;box-shadow:none;border:none">
+<div class="grid">
+<div class="rt on" style="--g:#ffc861" data-act="toggle" data-ent="light.living_room_all" role="button" tabindex="0">
+<div class="ic">
+<ha-icon icon="mdi:sofa"></ha-icon></div>
+<svg viewBox="0 0 64 64" class="bulb">
+<circle class="shine" cx="32" cy="27" r="27" fill="#ffc861" opacity="0.35"></circle>
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="#ffc861" style="filter:drop-shadow(0 0 6px #ffc861)" stroke="currentColor" stroke-width="2.4" opacity="1"></path>
+<rect x="23" y="52" width="18" height="4" rx="2" fill="currentColor" opacity=".5"></rect>
+<rect x="26" y="58" width="12" height="3" rx="1.5" fill="currentColor" opacity=".5"></rect></svg>
+<div class="rn">Living room</div>
+<div class="rm"><span>70.5°</span><span>41%</span><span>1/2 on</span></div></div>
+<div class="rt on" style="--g:#ffc861" data-act="toggle" data-ent="light.kitchen_all" role="button" tabindex="0">
+<div class="ic">
+<ha-icon icon="mdi:stove"></ha-icon></div>
+<svg viewBox="0 0 64 64" class="bulb">
+<circle class="shine" cx="32" cy="27" r="27" fill="#ffc861" opacity="0.36"></circle>
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="#ffc861" style="filter:drop-shadow(0 0 6px #ffc861)" stroke="currentColor" stroke-width="2.4" opacity="1"></path>
+<rect x="23" y="52" width="18" height="4" rx="2" fill="currentColor" opacity=".5"></rect>
+<rect x="26" y="58" width="12" height="3" rx="1.5" fill="currentColor" opacity=".5"></rect></svg>
+<div class="rn">Kitchen</div>
+<div class="rm"><span>72.1°</span><span>1/3 on</span></div></div>
+<div class="rt" style="--g:#ffc861" data-act="toggle" data-ent="light.hall" role="button" tabindex="0">
+<div class="ic">
+<ha-icon icon="mdi:coat-rack"></ha-icon></div>
+<svg viewBox="0 0 64 64" class="bulb">
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="none" stroke="currentColor" stroke-width="2.4" opacity="0.45"></path>
+<rect x="23" y="52" width="18" height="4" rx="2" fill="currentColor" opacity=".5"></rect>
+<rect x="26" y="58" width="12" height="3" rx="1.5" fill="currentColor" opacity=".5"></rect></svg>
+<div class="rn">Hall</div>
+<div class="rm"></div></div>
+<div class="rt" style="--g:#ffc861" data-act="toggle" data-ent="switch.garage_light" role="button" tabindex="0">
+<div class="ic">
+<ha-icon icon="mdi:garage"></ha-icon></div>
+<svg viewBox="0 0 64 64" class="bulb">
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="none" stroke="currentColor" stroke-width="2.4" opacity="0.45"></path>
+<rect x="23" y="52" width="18" height="4" rx="2" fill="currentColor" opacity=".5"></rect>
+<rect x="26" y="58" width="12" height="3" rx="1.5" fill="currentColor" opacity=".5"></rect></svg>
+<div class="rn">Garage</div>
+<div class="rm"></div></div>
+<div class="rt" style="--g:#ffc861" data-act="toggle" data-ent="light.bedroom_all" role="button" tabindex="0">
+<div class="ic">
+<ha-icon icon="mdi:bed"></ha-icon></div>
+<svg viewBox="0 0 64 64" class="bulb">
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="none" stroke="currentColor" stroke-width="2.4" opacity="0.45"></path>
+<rect x="23" y="52" width="18" height="4" rx="2" fill="currentColor" opacity=".5"></rect>
+<rect x="26" y="58" width="12" height="3" rx="1.5" fill="currentColor" opacity=".5"></rect></svg>
+<div class="rn">Bedroom</div>
+<div class="rm"><span>66.4°</span><span>0/2 on</span></div></div>
+<div class="rt on" style="--g:rgb(140,110,255)" data-act="toggle" data-ent="light.kids_room" role="button" tabindex="0">
+<div class="ic">
+<ha-icon icon="mdi:teddy-bear"></ha-icon></div>
+<svg viewBox="0 0 64 64" class="bulb">
+<circle class="shine" cx="32" cy="27" r="27" fill="rgb(140,110,255)" opacity="0.24"></circle>
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="rgb(140,110,255)" style="filter:drop-shadow(0 0 6px rgb(140,110,255))" stroke="currentColor" stroke-width="2.4" opacity="1"></path>
+<rect x="23" y="52" width="18" height="4" rx="2" fill="currentColor" opacity=".5"></rect>
+<rect x="26" y="58" width="12" height="3" rx="1.5" fill="currentColor" opacity=".5"></rect></svg>
+<div class="rn">Kids’ room</div>
+<div class="rm"></div></div>
+<div class="rt" style="--g:#ffc861" data-act="toggle" data-ent="light.study" role="button" tabindex="0">
+<div class="ic">
+<ha-icon icon="mdi:desk"></ha-icon></div>
+<svg viewBox="0 0 64 64" class="bulb">
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="none" stroke="currentColor" stroke-width="2.4" opacity="0.45"></path>
+<rect x="23" y="52" width="18" height="4" rx="2" fill="currentColor" opacity=".5"></rect>
+<rect x="26" y="58" width="12" height="3" rx="1.5" fill="currentColor" opacity=".5"></rect></svg>
+<div class="rn">Study</div>
+<div class="rm"><span>73.4°</span></div></div>
+<div class="rt" style="--g:#ffc861" data-act="toggle" data-ent="light.bathroom_mirror" role="button" tabindex="0">
+<div class="ic">
+<ha-icon icon="mdi:shower"></ha-icon></div>
+<svg viewBox="0 0 64 64" class="bulb">
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="none" stroke="currentColor" stroke-width="2.4" opacity="0.45"></path>
+<rect x="23" y="52" width="18" height="4" rx="2" fill="currentColor" opacity=".5"></rect>
+<rect x="26" y="58" width="12" height="3" rx="1.5" fill="currentColor" opacity=".5"></rect></svg>
+<div class="rn">Bathroom</div>
+<div class="rm"><span>74.3°</span><span>52%</span></div></div>
+<div class="rt" style="--g:#ffc861" data-act="toggle" data-ent="light.landing" role="button" tabindex="0">
+<div class="ic">
+<ha-icon icon="mdi:home"></ha-icon></div>
+<svg viewBox="0 0 64 64" class="bulb">
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="none" stroke="currentColor" stroke-width="2.4" opacity="0.45"></path>
+<rect x="23" y="52" width="18" height="4" rx="2" fill="currentColor" opacity=".5"></rect>
+<rect x="26" y="58" width="12" height="3" rx="1.5" fill="currentColor" opacity=".5"></rect></svg>
+<div class="rn">Landing</div>
+<div class="rm"></div></div></div></ha-card>
+
+## Buttons
+[0] data-act=toggle data-ent=light.living_room_all "Living room70.5°41%1/2 on"
+  tap 1: call light.turn_off {"entity_id":["light.living_room_all"]}
+  tap 2: call light.turn_off {"entity_id":["light.living_room_all"]}
+[1] data-act=toggle data-ent=light.kitchen_all "Kitchen72.1°1/3 on"
+  tap 1: call homeassistant.turn_off {"entity_id":["light.kitchen_all","switch.kitchen_shelf"]}
+  tap 2: call homeassistant.turn_off {"entity_id":["light.kitchen_all","switch.kitchen_shelf"]}
+[2] data-act=toggle data-ent=light.hall "Hall"
+  tap 1: call light.turn_on {"entity_id":["light.hall"]}
+  tap 2: call light.turn_on {"entity_id":["light.hall"]}
+[3] data-act=toggle data-ent=switch.garage_light "Garage"
+  tap 1: call homeassistant.turn_on {"entity_id":["switch.garage_light"]}
+  tap 2: call homeassistant.turn_on {"entity_id":["switch.garage_light"]}
+[4] data-act=toggle data-ent=light.bedroom_all "Bedroom66.4°0/2 on"
+  tap 1: call light.turn_on {"entity_id":["light.bedroom_all"]}
+  tap 2: call light.turn_on {"entity_id":["light.bedroom_all"]}
+[5] data-act=toggle data-ent=light.kids_room "Kids’ room"
+  tap 1: call light.turn_off {"entity_id":["light.kids_room"]}
+  tap 2: call light.turn_off {"entity_id":["light.kids_room"]}
+[6] data-act=toggle data-ent=light.study "Study73.4°"
+  tap 1: call light.turn_on {"entity_id":["light.study"]}
+  tap 2: call light.turn_on {"entity_id":["light.study"]}
+[7] data-act=toggle data-ent=light.bathroom_mirror "Bathroom74.3°52%"
+  tap 1: call light.turn_on {"entity_id":["light.bathroom_mirror"]}
+  tap 2: call light.turn_on {"entity_id":["light.bathroom_mirror"]}
+[8] data-act=toggle data-ent=light.landing "Landing"
+  tap 1: call light.turn_on {"entity_id":["light.landing"]}
+  tap 2: call light.turn_on {"entity_id":["light.landing"]}
+
+## CSS
+:host{display:block}
+*{box-sizing:border-box}
+.card{position:relative;overflow:hidden;border-radius:24px;color:var(--primary-text-color,#fff);font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif)}
+ha-icon{--mdc-icon-size:20px}
+@keyframes spin{to{transform:rotate(360deg)}
+}
+@keyframes drift{from{transform:translateX(-120px)}
+to{transform:translateX(920px)}
+}
+@keyframes fall{from{transform:translateY(-30px)}
+to{transform:translateY(290px)}
+}
+@keyframes twinkle{0%,100%{opacity:.25}
+50%{opacity:1}
+}
+@keyframes pulse{0%,100%{opacity:.25;transform:scale(1)}
+50%{opacity:.7;transform:scale(1.04)}
+}
+@keyframes wave{from{transform:translateX(0)}
+to{transform:translateX(-80px)}
+}
+@keyframes rise{0%{transform:translateY(0);opacity:0}
+20%{opacity:.8}
+100%{transform:translateY(-46px);opacity:0}
+}
+@keyframes flicker{0%,100%{opacity:1}
+50%{opacity:.75}
+}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.rt{position:relative;overflow:hidden;cursor:pointer;text-align:center;padding:12px 8px 12px;border-radius:22px;color:var(--primary-text-color,#fff);background:color-mix(in srgb,var(--primary-text-color,#fff) 5%,transparent);border:1px solid color-mix(in srgb,var(--primary-text-color,#fff) 10%,transparent);transition:transform .15s,box-shadow .25s}
+.rt.on{background:linear-gradient(180deg,color-mix(in srgb,var(--g) 24%,transparent),color-mix(in srgb,var(--g) 5%,transparent));border-color:color-mix(in srgb,var(--g) 45%,transparent);box-shadow:0 0 20px color-mix(in srgb,var(--g) 20%,transparent)}
+.rt:hover{transform:translateY(-2px)}
+.rt:active{transform:scale(.97)}
+.ic{position:absolute;top:10px;left:12px;opacity:.55}
+.bulb{width:58px;height:58px;margin:6px auto 0;display:block}
+.shine{animation:pulse 3s ease-in-out infinite;transform-origin:32px 27px;transform-box:view-box}
+.rn{font-size:14px;font-weight:600;margin-top:4px}
+.rm{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:12px;opacity:.78}

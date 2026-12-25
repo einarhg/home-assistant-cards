@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readHealth } from '../../src/cards/overview-panel/model.ts';
 import { findings, failedRuns, age, toIgnore, week } from '../../src/features/health/health.ts';
 import type { HassState } from '../../src/core/ha.ts';
 import { readHome } from '../../src/home/home.ts';
@@ -61,18 +60,6 @@ test('an ignored outage stays ignored when more of the device goes, a new kind o
   assert.equal(low?.category, 'attention');
   assert.deepEqual(low?.issues.map(({ id }) => id), ['sensor.tree']);
   assert.deepEqual(findings(h, ignoring('light.tree', 'sensor.tree')).map(({ category }) => category), ['ignored']);
-});
-
-test('what the home ignores isn’t on Overview either, and a battery that says its level is named once', () => {
-  const cell = (state: string, name: string) => ({ state, attributes: { device_class: 'battery', friendly_name: name }, last_changed: old });
-  const h = {
-    entities: { 'sensor.clock': { device_id: 'clock' }, 'binary_sensor.clock': { device_id: 'clock' }, 'light.tree': { device_id: 'tree' }, 'select.tree': { device_id: 'tree' } },
-    states: { 'sensor.clock': cell('5', 'Clock battery'), 'binary_sensor.clock': cell('on', 'Clock battery low'), 'binary_sensor.gate': cell('on', 'Gate battery low'),
-      'light.tree': missing, 'select.tree': missing, 'light.cellar': missing },
-  };
-  const read = (...ids: string[]) => { const { low, un, unavailable } = readHealth(h, ignoring(...ids)); return [low.sort(), un, unavailable]; };
-  assert.deepEqual(read(), [['Clock battery (5%)', 'Gate (low)'], 3, 2]);
-  assert.deepEqual(read('light.tree', 'binary_sensor.gate'), [['Clock battery (5%)'], 1, 1], 'one that is offline stands for its whole device');
 });
 
 test('a sensor that went silent is found in a room without a light too', () => {

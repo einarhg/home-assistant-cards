@@ -67,8 +67,9 @@ declare global {
   }
 }
 
+if (!customElements.get(TAG)) customElements.define(TAG, LaundryPanel);
+
 export function createLaundryPanel(appliances: Appliance[]) {
-  if (!customElements.get(TAG)) customElements.define(TAG, LaundryPanel);
   const panel = document.createElement(TAG);
   panel.setConfig({ appliances });
   return panel;

@@ -119,7 +119,7 @@ export const house = () => ({
   [`binary_sensor.${W}water_level_high`]: s('off', { device_class: 'problem', friendly_name: 'Siemens Washer Water Level High' }),
   [`binary_sensor.${W}door_open_alarm`]: s('off', { device_class: 'problem', friendly_name: 'Siemens Washer Door Open Alarm' }),
 
-  // For the overview's "Home health" (switches, automations, updates, batteries); names as in HA.
+  // For Home health (switches, automations, updates, batteries); names as in HA.
   'switch.demo_coffee_machine': s('on'),
   'switch.demo_office_fan': s('off'),
   'automation.demo_battery_low': s('on'),

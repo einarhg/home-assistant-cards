@@ -12,7 +12,6 @@
     }
   },
   "actions": [{ "name": "Reading", "icon": "mdi:book", "colour": "#fde68a", "run": "script.reading" }],
-  "chart": [{ "room": "loft", "colour": "#38bdf8" }],
   "plan": {
     "floors": [
       {

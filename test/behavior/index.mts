@@ -8,15 +8,19 @@ import { largerTextOnHealth, largerTextOnMap, largerTextOnRobot } from './larger
 import { roomPanel } from './room-panel.mts';
 import { homeSettings } from './home-settings.mts';
 import { lightsPanel } from './lights-panel.mts';
-import { overviewPanel } from './overview-panel.mts';
+import { homeHealth } from './home-health.mts';
+import { laundryPanel } from './laundry-panel.mts';
+import { smallCards } from './small-cards.mts';
 import { floorplanPanel } from './floorplan-panel.mts';
+import { mapActions } from './map-actions.mts';
 
 export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   'robot-panel': [...robotPanel, ...largerTextOnRobot],
-  'fancy-cards': [...fancyCards, ...films],
+  'fancy-cards': [...fancyCards, ...smallCards, ...films],
   'room-panel': roomPanel,
   'home-settings': homeSettings,
   'lights-panel': lightsPanel,
-  'overview-panel': [...overviewPanel, ...largerTextOnHealth],
-  'floorplan-panel': [...floorplanPanel, ...chores, ...filmsOnMap, ...largerTextOnMap],
+  'home-health': [...homeHealth, ...largerTextOnHealth],
+  'laundry-panel': laundryPanel,
+  'floorplan-panel': [...floorplanPanel, ...mapActions, ...chores, ...filmsOnMap, ...largerTextOnMap],
 };

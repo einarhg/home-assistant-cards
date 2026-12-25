@@ -16,7 +16,7 @@ import type { Device, Home } from '../../home/home.ts';
 
 type Hass = HassStates | undefined;
 
-export interface Fact {
+interface Fact {
   icon: string;
   text: string;
   tone: '' | 'live' | 'warn' | 'good';

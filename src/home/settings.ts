@@ -69,7 +69,7 @@ const devices = {
   }),
   player: object({
     ...device, kind: oneOf('player'), entity: entity('media_player'), module: moduleName,
-    main: maybe(about('The player on the map, Overview and the room panel. The first one unless set', flag)),
+    main: maybe(about('The player on the map and the room panel. The first one unless set', flag)),
   }),
   tv: object({
     ...device, kind: oneOf('tv'), entity: entity('media_player'),
@@ -107,7 +107,7 @@ const devices = {
   }),
 };
 
-const SCREENS = ['overview', 'map', 'room-panel'] as const;
+const SCREENS = ['map', 'room-panel'] as const;
 const target = entity('script', 'scene', 'button', 'input_button', 'switch', 'input_boolean');
 const runnable: Rule<string> = {
   schema: { type: 'string' },
@@ -123,7 +123,8 @@ const action = object({
   run: about('A script, scene, button or switch. `lights-off` turns off every lamp on the plan, or without a plan the light of every room', runnable),
   message: maybe(about('Shown once Home Assistant has accepted it. The name unless set', text)),
   confirm: maybe(about('Needs a second tap', flag)),
-  show: maybe(about('On which screens. All unless set', list(oneOf(...SCREENS)))),
+  // Overview was a page with the whole home on it.
+  show: maybe(about('On which screens. All unless set', list(formerly(oneOf(...SCREENS), 'overview')))),
 });
 
 const lamp = object({
@@ -213,9 +214,6 @@ const films = object({
 /** The Home Map's tabs, in the order they have unless the home sets another. */
 export const TABS = ['home', 'lights', 'climate', 'chores'] as const;
 export type Tab = typeof TABS[number];
-/** Overview's sections, apart from the alert and the header, which always show. */
-export const SECTIONS = ['actions', 'climate', 'rooms', 'laundry', 'security', 'history', 'vacuum', 'music', 'weather', 'health'] as const;
-export type Section = typeof SECTIONS[number];
 
 export const settings = object({
   version: oneOf(2),
@@ -227,33 +225,29 @@ export const settings = object({
     weather: maybe(entity('weather')),
     outside: maybe(about('The room whose sensors are the outside reading', roomId)),
     main_room: maybe(about('The room that opens first, and the one of a room panel without its own. The first room with a light unless set', roomId)),
-    guest_mode: maybe(about('The switch for having guests. Overview has a button for it, and the Home Map says when it is on', entity('input_boolean'))),
+    guest_mode: maybe(about('The switch for having guests. The Home Map says when it is on. For a button, put it in `actions`', entity('input_boolean'))),
     climate_modes: maybe(about('Which thermostat modes get a button. All of Home Assistant\'s own that the thermostat has unless set', list(text))),
     separate_lights: maybe(about('Lights that are no lamp on the plan count as one when they are named like "Bed 1" and "Bed 2".'
       + ' Names in this list, like "Bed", stay apart', list(text))),
     // Media was a tab until its music and films moved to Home.
     tabs: maybe(about('Which tabs the Home Map has, in order. All there is something for unless set', list(formerly(oneOf(...TABS), 'media')))),
-    sections: maybe(about('Which sections Overview has. All there is something for unless set', list(oneOf(...SECTIONS)))),
     ignored_findings: maybe(about('What Home health leaves out: entities with a problem that is known. One that is offline stands for its whole device.'
       + ' Its Ignore button adds them', list(entity()))),
     pages: maybe(about('Where the cards link to', object({
       health: maybe(page), panel_home: maybe(page), panel_music: maybe(page),
       climate: maybe(about('More about the climate, such as the thermostats\' own graphs. The Home Map\'s Climate has a button for it', page)),
     }, 'vacuum'))), // the robot had a page of its own
-  })),
+  }, 'sections')),
   rooms: about('The rooms, in the order they are shown', byName(room)),
   devices: maybe(about('Everything that isn\'t a light, a thermostat or a sensor of a room', list(variants('kind', devices)))),
   actions: maybe(about('Buttons, in the order they are shown', list(action))),
-  chart: maybe(about('The lines in Overview\'s temperature chart. Every room with a sensor unless set', list(object({
-    room: roomId, name: maybe(text), colour: maybe(colour),
-  })))),
   plan: maybe(plan),
   films: maybe(films),
   texts: maybe(about('Your own words in place of the cards\' own, by language and then by the English text. The page /home-cards has a list of all of them'
     + ' to change. New in 1.4.0: older cards take it for a mistake', object(Object.fromEntries(LANGUAGES.map(({ id }) => [id, maybe(ownWords(id))]))))),
   modules: maybe(about('Private device modules: their code, by the ID that a device has as its `module`. docs/devices.md says when and how',
     byName(code))),
-});
+}, 'chart'); // it was on Overview, like `home.sections`
 
 export type Settings = Of<typeof settings>;
 export type RoomSettings = Of<typeof room>;

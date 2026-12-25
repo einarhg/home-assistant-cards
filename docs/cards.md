@@ -4,7 +4,6 @@ What each card shows, how to use it, and its options on a dashboard. What the ho
 [settings](../config/README.md), and what works with which device in [devices.md](devices.md).
 
 - [Home Map](#home-map)
-- [Overview](#overview)
 - [Room panel](#room-panel)
 - [Heating by room](#heating-by-room)
 - [Films](#films)
@@ -172,20 +171,9 @@ page `/home-cards`, which says what to match again. A room that its map doesn't 
 For consistent light controls, have the same lamps on the plan and in the rooms' lights. The page `/home-cards` lists
 the ones that are only in one of them.
 
-- **Home Map** and the button `lights-off` turn off the plan's lamps that are on. **Overview** and the banner count them.
+- **Home Map** and the button `lights-off` turn off the plan's lamps that are on. The small greeting card counts them.
 - **Lights** turns off the rooms' lights.
 - When no lamp is on a plan, the light of each room counts as one lamp.
-
-## Overview
-
-`custom:overview-panel-card`
-
-The home on one page, in sections: the home's buttons, thermostat dials, rooms, appliances, locks and doors, a chart of
-temperatures, robots, music, weather, and counts from Home health. A section shows when the home has something for it,
-or only the ones in `home.sections`. The lock button locks a door with one tap. To unlock it, it opens Home Assistant's
-own dialog. The chips at the top say how many lights are on, how the locks are, which doors are open, which appliances
-run or need you, and who is home. Tap one for its details. Tapping an unlocked lock locks it, and tapping a finished
-load marks it as emptied. With `home.pages.health` it links to [Home health](#home-health).
 
 ## Room panel
 
@@ -244,8 +232,7 @@ Without `films.artwork` the levels are drawn as bars. An SVG drawing there can u
 
 Lists what is offline, low on battery or silent, by device. Put the card in a panel view, and the view's address in
 `home.pages.health`, for example `/house/health`. The Home Map's heart has the number of findings that need attention, and
-shows the first four below any immediate alerts. Overview links to the whole list. Expand a row for help and the entity's
-history.
+shows the first four below any immediate alerts. Expand a row for help and the entity's history.
 
 - **Needs attention:** complete outages of 15 minutes or more, low batteries (20% or a low flag), room temperature or
   humidity without a visible update for six hours, and automations whose latest completed run had an error. The history
@@ -254,8 +241,8 @@ history.
 - **Review:** partial outages, media integrations and automations that are turned off.
 - **Power off:** the controls of an appliance, only while its power is reported as off.
 - **Ignored:** what an administrator chose to ignore in an expanded row, such as Christmas lights in a box. It isn't
-  counted there, on the Home Map or on Overview. The settings keep it, in `home.ignored_findings`. Another problem of the
-  same device still comes up.
+  counted there or on the Home Map. The settings keep it, in `home.ignored_findings`. Another problem of the same device
+  still comes up.
 
 No check changes a device or turns on an automation.
 
@@ -292,9 +279,13 @@ These work on any dashboard.
 | Card | Shows | Options |
 |---|---|---|
 | `custom:lights-panel-card` | Every light, by room | `room`: opens there |
-| `custom:fancy-hero-card` | The sky, weather and a greeting, with the same chips as Overview | |
+| `custom:fancy-hero-card` | The sky, weather and a greeting, with chips for what goes on | |
 | `custom:fancy-washer-card` | An appliance, with its controls | `device`: which one, by its ID |
 | `custom:fancy-climate-card` | Thermostat dials | |
 | `custom:fancy-rooms-card` | Room tiles with their lights | |
 | `custom:fancy-vacuum-card` | A robot: start, or stop and go home | `device` |
 | `custom:fancy-music-card` | A player, with the music library | `device`, `name` |
+
+The greeting's chips say how many lights are on, how the locks are, which doors are open, which appliances run or need you, and who
+is home. Tap one for its details. Tapping an unlocked lock locks it, and to unlock one it opens Home Assistant's own dialog. Tapping a
+finished load marks it as emptied.

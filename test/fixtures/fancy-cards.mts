@@ -1,6 +1,7 @@
 import type { Settings } from '../../config/load.mts';
 import type { Fixture } from '../fixture-types.mts';
 import type { StateChanges, TestStates } from '../states.mts';
+import { townhouse, townhouseStates } from '../townhouse.mts';
 // Fake HA states for the small cards, Heating by room and the menu for films. Starts from the demo states in
 // test/states.mts; each scenario changes what it needs.
 
@@ -41,6 +42,8 @@ const allLightsOff = Object.fromEntries(Object.keys(base).filter((k) => k.starts
 const VAC = `vacuum.${V}robot_cleaner`;
 const PLAYER = 'media_player.demo_lounge_audio';
 const player = (state: string, attrs: Record<string, unknown>) => ({ [PLAYER]: s(state, { ...base[PLAYER]!.attributes, ...attrs }) });
+/** Another home: °F, two locks, two appliances, two people. */
+const elsewhere = { base: 'townhouse', states: townhouseStates(), hass: townhouse, time: '2026-12-20T15:20:00Z' } as const;
 
 export default {
   twice: true, // two-tap confirms
@@ -99,6 +102,7 @@ export default {
       states: at({ ...sky(8, 200), ...weather('cloudy'), ...lock('unknown'), [OP]: s('delayedstart') }),
     },
     { name: 'hero-offline', about: 'No entities at all.', tag: 'fancy-hero-card', states: {} },
+    { name: 'hero-townhouse', about: 'Another home: °F, two locks, two appliances, two people.', tag: 'fancy-hero-card', ...elsewhere },
 
     // Washer.
     { name: 'washer-off', about: 'Real states: washer switched off.', tag: 'fancy-washer-card', states: base },
@@ -156,6 +160,7 @@ export default {
       }),
     },
     { name: 'climate-offline', about: 'No thermostats.', tag: 'fancy-climate-card', states: {} },
+    { name: 'climate-townhouse', about: 'Another home: °F.', tag: 'fancy-climate-card', ...elsewhere },
 
     // Films.
     { name: 'films-off', about: 'The menu for films before one starts: level bars, nothing to restore.', tag: 'movie-night-card', home: withFilms, states: at(films()) },
@@ -168,6 +173,7 @@ export default {
     // Room tiles.
     { name: 'rooms-now', about: 'Real states: living room and kitchen on.', tag: 'fancy-rooms-card', states: base },
     { name: 'rooms-offline', about: 'No lights or sensors.', tag: 'fancy-rooms-card', states: {} },
+    { name: 'rooms-townhouse', about: 'Another home: °F, and lights that are in no group.', tag: 'fancy-rooms-card', ...elsewhere },
 
     // Robot vacuum.
     { name: 'vacuum-docked', about: 'Real states: on the dock, full.', tag: 'fancy-vacuum-card', states: base },
