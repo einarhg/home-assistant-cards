@@ -26,8 +26,17 @@ const LOOKS = {
 const lookOf = (hass: Hass, id: string) => LOOKS[String(attrOf(hass, id, 'device_class')) as keyof typeof LOOKS] ?? LOOKS.curtain;
 
 export function coverLook(hass: Hass, id: string) {
-  const { icon, closed, arrows } = lookOf(hass, id);
-  return { icon: stateOf(hass, id) === 'closed' ? closed : icon, arrows };
+  const { icon, closed } = lookOf(hass, id);
+  return { icon: stateOf(hass, id) === 'closed' ? closed : icon };
+}
+/** Its buttons, in their order: what each calls, with its arrow. */
+export function coverCommands(hass: Hass, id: string) {
+  const { open, close } = lookOf(hass, id).arrows;
+  return [
+    { service: 'open_cover', icon: open, label: say('Open [button]') },
+    { service: 'stop_cover', icon: 'mdi:pause', label: say('Stop') },
+    { service: 'close_cover', icon: close, label: say('Close') },
+  ];
 }
 /** What a cover is called: as in the settings, else what it is. */
 export const coverName = (hass: Hass, { name, entity }: { name: string; entity: string }) => name || say(lookOf(hass, entity).one);

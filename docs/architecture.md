@@ -24,7 +24,7 @@ All of it is one file, `dist/home-cards.js`, the same for every home. No home is
 | `src/home/` | The settings: what they may contain, where they live, and the home worked out from them |
 | `src/ui/` | The base card and what is drawn everywhere: level bar, buttons, colours, styles. Knows no device |
 | `src/devices/<kind>/` | How a kind of device behaves, with [a module for each integration](devices.md#writing-a-module) |
-| `src/features/<feature>/` | What people use in any home: lights, climate, cleaning, laundry, music, films, warnings, health, the floor plan, setting up |
+| `src/features/<feature>/` | What people use in any home: lights, climate, covers, cleaning, laundry, music, films, warnings, health, the floor plan, setting up |
 | `src/cards/<card>/` | The Lovelace cards: layout, taps, and which features are on the screen |
 | `languages/` | Every text in every language but English, [a file each](../languages/README.md) |
 | `config/` | Example homes, your own one, and the code that reads them |
@@ -126,6 +126,7 @@ The plan of the Home Map is drawn once. `map-part.ts`, `badges.ts` and `robot-pa
 | Know whether an appliance's button works now | `isAway` in `devices/appliance/` |
 | Show, read or command a device without a kind of its own | `readOther`, `buttonsOf`, `callOf`, `troubleOf` in `devices/other/` |
 | Say how a lock, a detector or a cover is, with its icon, and what a cover is called | `readLock`, `detectorsOf`, `dangerOf`, `coverLook`, `coverName` in `devices/` |
+| Open, stop and close a cover, and show how far it is open | `coverCommands` in `devices/cover.ts`, `openBarHtml` in `features/covers/open-bar.ts` |
 | Draw an appliance or a robot | `applianceSvg`, `runningBadge` in `devices/appliance/`, `drawing.ts` in `devices/vacuum/` |
 | Command a robot | `VacuumControl` |
 | Call an action and say how it went | `card.call`, `card.report`, `card.toast` in `ui/base-card.ts` |

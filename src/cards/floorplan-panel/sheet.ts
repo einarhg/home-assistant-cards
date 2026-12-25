@@ -9,7 +9,7 @@ import { cap } from '../../core/text.ts';
 import { wordsOf } from '../../devices/appliance/index.ts';
 import { modeName, targetText } from '../../devices/climate/thermostat.ts';
 import type { Target } from '../../devices/climate/thermostat.ts';
-import { coverLook, coverName, coverPosition, coversName } from '../../devices/cover.ts';
+import { coverCommands, coverLook, coverName, coverPosition, coversName } from '../../devices/cover.ts';
 import { isDetector, readDetector, wordsOf as detectorWords } from '../../devices/detector.ts';
 import type { Detector } from '../../devices/detector.ts';
 import { heaterIcon, readHeater } from '../../devices/heater.ts';
@@ -20,6 +20,7 @@ import { readPlayer } from '../../devices/player/player.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 import { readVacuum, roomZones } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
+import { openBarHtml } from '../../features/covers/open-bar.ts';
 import { devicesIn, devicesOf } from '../../home/home.ts';
 import type { Device, MapRoom } from '../../home/home.ts';
 import { closeButton } from '../../ui/close.ts';
@@ -116,18 +117,16 @@ function doorRow(hass: HassStates | undefined, { entity, name }: Device<'door'>,
   return kv(icon, say(text, { name: named ? name : say('Door') }));
 }
 
-const coverButtons = (entities: string, { open, close }: ReturnType<typeof coverLook>['arrows']) => buttons(...([
-  ['open_cover', open, say('Open [button]')], ['stop_cover', 'mdi:pause', say('Stop')], ['close_cover', close, say('Close')],
-] as const).map(([service, icon, label]) =>
+const coverButtons = (entities: string, commands: ReturnType<typeof coverCommands>) => buttons(...commands.map(({ service, icon, label }) =>
   ['', { 'data-act': 'svc', 'data-s': `cover.${service}`, 'data-e': entities, 'aria-label': label }, haIcon(icon)] as const));
 
 /** One row moves every curtain or blind of the room. With several, each on its own is a tap away. */
 function coverRows(hass: HassStates | undefined, covers: Device<'cover'>[]) {
-  const mini = ({ entity }: Device<'cover'>) => html`<span class="mini" style="--p:${coverPosition(hass, entity)}%"><i></i></span>`;
   const row = (name: string, some: Device<'cover'>[]) => {
-    const { icon, arrows } = coverLook(hass, some[0]!.entity);
-    const label = html`<span class="how-open"><span>${name}</span><span class="minis">${some.map(mini)}</span></span>`;
-    return kv(icon, label, coverButtons(some.map(({ entity }) => entity).join(','), arrows));
+    const { entity: first } = some[0]!;
+    const bars = some.map(({ entity }) => openBarHtml(coverPosition(hass, entity)));
+    const label = html`<span class="how-open"><span>${name}</span><span class="minis">${bars}</span></span>`;
+    return kv(coverLook(hass, first).icon, label, coverButtons(some.map(({ entity }) => entity).join(','), coverCommands(hass, first)));
   };
   const each = covers.map((cover) => row(coverName(hass, cover), [cover]));
   if (each.length < 2) return each;
