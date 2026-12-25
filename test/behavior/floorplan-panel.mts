@@ -623,6 +623,36 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
+    name: 'a cover in the library that doesn’t load leaves its icon, now and later, and a folder that opens starts at its top', scenario: 'library',
+    async check(page) {
+      await page.evaluate(() => {
+        const { hass } = window.testCard().card;
+        const { callWS } = hass;
+        const covers = Array.from({ length: 30 }, (_, i) => ({
+          title: `List ${i}`, media_class: 'playlist', media_content_id: 'library://playlist/2', media_content_type: 'music', can_play: true, can_expand: true,
+          thumbnail: `/api/media_player_proxy/${i}`,
+        }));
+        hass.callWS = (msg) => (msg.media_content_id === 'playlists' ? Promise.resolve({ children: covers }) : callWS(msg));
+      });
+      const library = page.locator('home-music-library');
+      const tab = (name: string) => library.locator('.bar nav button', { hasText: name }).click({ timeout: 2000 });
+      const covers = () => library.locator('.tile').evaluateAll((tiles) => tiles.slice(0, 3).map((tile) => !!tile.querySelector('img')));
+      await tab('Playlists');
+      await library.locator('.tile img').nth(1).evaluate((cover) => cover.dispatchEvent(new Event('error')));
+      assert.deepEqual(await covers(), [true, false, true]);
+      await tab('Albums');
+      await tab('Playlists');
+      assert.deepEqual(await covers(), [true, false, true]);
+      const list = library.locator('.list');
+      const down = () => list.evaluate((el) => el.scrollTop);
+      await list.evaluate((el) => { el.scrollTop = 60; });
+      assert.equal(await down(), 60);
+      await library.locator('.tt').nth(4).evaluate((name: HTMLElement) => name.click());
+      await library.locator('.row').first().waitFor({ timeout: 2000 });
+      assert.equal(await down(), 0);
+    },
+  },
+  {
     name: 'the library starts with the playlists when Music Assistant has no recent music', scenario: 'music-rest',
     async check(page) {
       await page.evaluate(() => {

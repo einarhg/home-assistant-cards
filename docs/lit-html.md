@@ -54,7 +54,6 @@ Two ways out:
 
 | By hand today | Where |
 |---|---|
-| Listeners after each drawing | The search box and the pictures in `music/browser.ts` |
 | The clock | `floorplan-panel/header-part.ts` |
 | A card put into another | Movie night in `floorplan-panel/media-part.ts`, the laundry in `floorplan-panel/clean-part.ts`. A template takes the element itself: `${this.movieCard}` |
 
@@ -69,7 +68,7 @@ From small to large, so that each step brings something that the next one needs.
 | 3 | Settings with the page of texts, `ui/trouble.ts` | Form fields, links in texts | Done |
 | 4 | The room panel, the Lights panel, Movie night | The level bar, a room's lights, the panel for one lamp, a film's controls | Done |
 | 5 | Home health, Heating by room, the laundry, the robot's pop-ups | The charts | Done |
-| 6 | The music library, the record player | | |
+| 6 | The music library, the record player | | Done |
 | 7 | The Home Map: the cards of the side panel, the room sheet, what lies over the plan, the page | | |
 | 8 | What is left: strings in `draw`, the base card and `Drawn`, `keepMoving`, this page | | |
 

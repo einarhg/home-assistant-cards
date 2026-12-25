@@ -5,10 +5,9 @@
 // With the `embedded` attribute (libraryElement() in music.ts) it lies over a page, which closes it: it starts with what was
 // played or added last. It sends "library-shown" when it has drawn a list, and "library-play" at once when something is to play.
 
-import { draw } from '../../ui/html.ts';
+import { draw, html } from '../../ui/html.ts';
 import { bindPressFeedback } from '../../ui/press.ts';
 import { barHtml, itemsHtml, openedHtml, searchHtml, topHtml } from './browser-view.ts';
-import { esc } from '../../core/text.ts';
 import { fields, pictureUrl } from '../../core/ha.ts';
 import type { Word } from '../../core/languages.ts';
 import { say } from '../../core/say.ts';
@@ -38,7 +37,7 @@ const errorMessage = (error: unknown, fallback: string) => {
 };
 
 /** What the list says when it has no items. */
-const message = (text: string) => `<div class="msg">${esc(text)}</div>`;
+const message = (text: string) => html`<div class="msg">${text}</div>`;
 
 class MusicLibrary extends HTMLElement {
   declare readonly shadowRoot: ShadowRoot;
@@ -66,6 +65,8 @@ class MusicLibrary extends HTMLElement {
   /** The items on screen, by data-i. */
   private shown: MediaItem[] = [];
   private noRecent = false;
+  /** The pictures that didn't load: the icon behind them stays. */
+  private broken = new Set<string>();
   private toastTimer: ReturnType<typeof setTimeout> | undefined;
   private typingTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -80,6 +81,30 @@ class MusicLibrary extends HTMLElement {
         this.act(el.dataset);
       }
     });
+    this.shadowRoot.addEventListener('error', ({ target }) => {
+      const address = target instanceof HTMLImageElement && target.getAttribute('src');
+      if (!address || this.broken.has(address)) return;
+      this.broken.add(address);
+      this.draw();
+    }, true);
+    // What is typed must not reach Home Assistant's own shortcuts.
+    for (const type of ['keyup', 'keypress', 'keydown'] as const) this.shadowRoot.addEventListener(type, (ev) => this.type(ev as KeyboardEvent));
+    this.shadowRoot.addEventListener('input', ({ target }) => {
+      if (!(target instanceof HTMLInputElement)) return;
+      this.query = target.value;
+      clearTimeout(this.typingTimer);
+      this.typingTimer = setTimeout(() => this.search(), 500);
+    });
+  }
+
+  /** A key in the search box. Escape closes the library. */
+  private type(ev: KeyboardEvent) {
+    if (!(ev.target instanceof HTMLInputElement) || (ev.type === 'keydown' && ev.key === 'Escape')) return;
+    ev.stopPropagation();
+    if (ev.type !== 'keydown' || ev.key !== 'Enter') return;
+    clearTimeout(this.typingTimer);
+    this.search();
+    ev.target.blur();
   }
 
   set hass(hass: LibraryHass | undefined) {
@@ -104,12 +129,9 @@ class MusicLibrary extends HTMLElement {
         if (this.recent?.length) this.cache[key(RECENT)] = this.recent;
         const radio = this.library.folders.find(({ id }) => id === 'radio');
         if (radio) this.browse(radio).then((stations) => {
-          if (!stations.length || this.opened.length || this.tab === 'search') return;
-          this.draw(); // with its tab
-          this.drawList();
+          if (stations.length) this.draw(); // with its tab
         }, () => {});
       }
-      this.draw();
       this.load();
     }
   }
@@ -151,28 +173,28 @@ class MusicLibrary extends HTMLElement {
     if (this.tab === 'search' && !this.opened.length) {
       this.loading = false;
       this.items = null;
-      this.drawList();
+      this.draw();
       if (this.query.trim().length >= 2) this.search();
       return;
     }
     const node = this.folder();
     this.loading = true;
     this.items = null;
-    this.drawList();
+    this.draw();
     this.browse(node)
       .then((items) => {
         if (seq !== this.newest) return;
         if (node.id === 'recent' && !items.length) return this.skipRecent();
         this.loading = false;
         this.items = items;
-        this.drawList();
+        this.draw();
       })
       .catch((e: unknown) => {
         if (seq !== this.newest) return;
         if (node.id === 'recent') return this.skipRecent();
         this.loading = false;
         this.failure = errorMessage(e, say('Could not load the library'));
-        this.drawList();
+        this.draw();
       });
   }
 
@@ -180,7 +202,6 @@ class MusicLibrary extends HTMLElement {
   private skipRecent() {
     this.noRecent = true;
     this.tab = this.tabs[0]!.id;
-    this.draw();
     this.load();
   }
 
@@ -191,24 +212,24 @@ class MusicLibrary extends HTMLElement {
     if (q.length < 2) {
       this.found = null;
       this.loading = false;
-      this.drawList();
+      this.draw();
       return;
     }
     this.loading = true;
     this.failure = '';
-    this.drawList();
+    this.draw();
     (this.library?.search(this.latest, this.entity, q) ?? Promise.resolve([]))
       .then((found) => {
         if (seq !== this.newest) return;
         this.found = found;
         this.loading = false;
-        this.drawList();
+        this.draw();
       })
       .catch((e: unknown) => {
         if (seq !== this.newest) return;
         this.loading = false;
         this.failure = errorMessage(e, say('Search failed'));
-        this.drawList();
+        this.draw();
       });
   }
 
@@ -242,7 +263,6 @@ class MusicLibrary extends HTMLElement {
       case 'back':
         this.opened.pop();
         if (this.embedded && !this.opened.length && this.tab !== 'search') this.mode = 'replace';
-        this.draw();
         this.load();
         break;
       case 'tab': {
@@ -251,17 +271,17 @@ class MusicLibrary extends HTMLElement {
         this.tab = tab.id;
         this.opened = [];
         if (this.embedded) this.mode = 'replace'; // its button is not on the tabs
-        this.draw();
         this.load();
+        if (tab === SEARCH && !this.query) setTimeout(() => this.box?.focus(), 60);
         break;
       }
       case 'mode':
         this.mode = d.m === 'add' ? 'add' : 'replace';
-        this.shadowRoot.querySelectorAll<HTMLButtonElement>('.seg button').forEach((b) => b.classList.toggle('on', b.dataset.m === this.mode));
+        this.draw();
         break;
       case 'queue':
         this.mode = this.mode === 'add' ? 'replace' : 'add';
-        this.shadowRoot.querySelector('[data-a=queue]')?.setAttribute('aria-pressed', String(this.mode === 'add'));
+        this.draw();
         break;
       case 'play':
         this.play(item, undefined, this.shadowRoot.querySelector<HTMLElement>(`[data-i="${d.i}"] .th`));
@@ -269,7 +289,6 @@ class MusicLibrary extends HTMLElement {
       case 'open':
         if (!item) break;
         this.opened.push({ id: item.media_content_id, type: item.media_content_type, title: item.title, item });
-        this.draw();
         this.load();
         break;
       case 'playall':
@@ -280,20 +299,15 @@ class MusicLibrary extends HTMLElement {
         break;
       case 'moreb':
         this.limit += PAGE;
-        this.drawList();
+        this.draw();
         break;
-      case 'clear': {
+      case 'clear':
         this.query = '';
         this.found = null;
-        const input = this.shadowRoot.querySelector<HTMLInputElement>('#q');
-        if (input) {
-          input.value = '';
-          input.focus();
-        }
         ++this.newest;
-        this.drawList();
+        this.draw();
+        this.box?.focus();
         break;
-      }
       default:
     }
   }
@@ -308,76 +322,42 @@ class MusicLibrary extends HTMLElement {
     this.toastTimer = setTimeout(() => el.classList.remove('on'), 2600);
   }
 
-  /** The frame: top bar, tabs, search box; the list is filled by drawList. */
+  /** The search box, while searching. */
+  private get box() {
+    return this.shadowRoot.querySelector<HTMLInputElement>('#q');
+  }
+
+  private get view() {
+    return { embedded: this.embedded, url: (path?: string | null) => {
+      const address = pictureUrl(this.latest, path);
+      return this.broken.has(address) ? '' : address;
+    } };
+  }
+
+  private listHtml(items: MediaItem[]) {
+    const { list, shown } = itemsHtml(items, { ...this.view, limit: this.limit, grid: this.folder().id === 'recent' });
+    this.shown = shown;
+    return list;
+  }
+
+  /** What is in the folder on screen, or what the search found. */
+  private list() {
+    this.shown = [];
+    if (this.loading) return html`<div class="spin"></div>`;
+    if (this.failure) return message(this.failure);
+    if (this.tab !== 'search' || this.opened.length) return this.items?.length ? this.listHtml(this.items) : message(say('Nothing here yet'));
+    if (this.query.trim().length < 2 || !this.found) return message(say('Type to search your music, radio and playlists'));
+    return this.found.length ? this.listHtml(this.found) : message(say('Nothing found'));
+  }
+
   private draw() {
     const open = this.opened[this.opened.length - 1];
     const search = this.tab === 'search' && !open ? searchHtml(this.query) : '';
     const adding = this.mode === 'add';
-    const frame = this.embedded
-      ? `<div class="bar">${barHtml({ tabs: this.pageTabs(), tab: this.tab, open, search, adding })}</div>`
-      : topHtml({ tabs: this.tabs, tab: this.tab, open, search, adding });
-    const css = this.embedded ? CSS + EMBEDDED_CSS : CSS;
-    draw(`<style>${css}</style><div class="wrap">${frame}<div class="list"></div><div class="toast"></div></div>`, this.shadowRoot);
-    const input = this.shadowRoot.querySelector<HTMLInputElement>('#q');
-    if (input) {
-      // keys typed here must not reach HA's own shortcuts
-      const keep = (ev: Event) => ev.stopPropagation();
-      ['keyup', 'keypress'].forEach((type) => input.addEventListener(type, keep));
-      input.addEventListener('keydown', (ev) => {
-        if (ev.key === 'Escape') return; // closes the library
-        ev.stopPropagation();
-        if (ev.key === 'Enter') {
-          clearTimeout(this.typingTimer);
-          this.search();
-          input.blur();
-        }
-      });
-      input.addEventListener('input', () => {
-        this.query = input.value;
-        clearTimeout(this.typingTimer);
-        this.typingTimer = setTimeout(() => this.search(), 500);
-      });
-      if (!this.query)
-        setTimeout(() => input.focus(), 60);
-    }
-  }
-
-  private get view() {
-    return { embedded: this.embedded, url: (path?: string | null) => pictureUrl(this.latest, path) };
-  }
-
-  private listHtml(items: MediaItem[]) {
-    const { html, shown } = itemsHtml(items, { ...this.view, limit: this.limit, grid: this.folder().id === 'recent' });
-    this.shown = shown;
-    return html;
-  }
-
-  private drawList() {
-    const sr = this.shadowRoot;
-    const list = sr.querySelector('.list');
-    const head = sr.querySelector('.dh');
-    if (!list) return;
-    const stack = this.opened;
-    const searching = this.tab === 'search' && !stack.length;
-    if (head) {
-      const node = stack.length ? stack[stack.length - 1] : null;
-      const item = node && node.item;
-      head.innerHTML = item && item.can_play ? openedHtml(item, this.view) : '';
-    }
-    let html;
-    if (this.loading) html = '<div class="spin"></div>';
-    else if (this.failure) html = message(this.failure);
-    else if (searching) {
-      if (this.query.trim().length < 2 || this.found == null) html = message(say('Type to search your music, radio and playlists'));
-      else html = this.found.length ? this.listHtml(this.found) : message(say('Nothing found'));
-    } else html = this.items && this.items.length ? this.listHtml(this.items) : message(say('Nothing here yet'));
-    list.innerHTML = html;
-    // a picture that fails to load leaves the icon behind it
-    sr.querySelectorAll('img').forEach((img) =>
-      img.addEventListener('error', () => {
-        if (img.parentNode) img.parentNode.removeChild(img);
-      }),
-    );
+    const frame = this.embedded ? html`<div class="bar">${barHtml({ tabs: this.pageTabs(), tab: this.tab, open, search, adding })}</div>`
+      : topHtml({ tabs: this.tabs, tab: this.tab, open, search, adding, head: open?.item?.can_play ? openedHtml(open.item, this.view) : '' });
+    draw(html`<style>${this.embedded ? CSS + EMBEDDED_CSS : CSS}</style><div class="wrap">${frame}
+      <div class="list">${this.list()}</div><div class="toast"></div></div>`, this.shadowRoot);
     if (!this.loading && this.shown.length) this.dispatchEvent(new CustomEvent('library-shown'));
   }
 }

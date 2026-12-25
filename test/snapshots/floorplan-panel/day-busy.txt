@@ -531,7 +531,7 @@
     - <div id="toast" class="toast"></div>
     + <div id="toast" class="toast on">Vacuum going home</div>
 [12] hold data-e=media_player.demo_lounge_audio data-act=spk "Play That Funky Music · Wild Cherry"
-  tap 1: held; html -4 +59 c6cd3943
+  tap 1: held; html -4 +59 81e070d4
     - <div id="stage" class="stage">
     + <div id="stage" class="stage covered">
     - <div id="overlay" class="overlay"></div></div>

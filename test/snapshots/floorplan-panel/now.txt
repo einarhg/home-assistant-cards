@@ -619,13 +619,13 @@
 [30] data-e=media_player.demo_lounge_audio data-act=spk ""
   tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}
 [31] data-pl=lib ""
-  tap 1: html -4 +58 52ea6659
+  tap 1: html -4 +58 822a58f8
     - <div id="stage" class="stage">
     + <div id="stage" class="stage covered">
     - <div id="overlay" class="overlay"></div></div>
     - <div id="rail" class="side">
 [32] data-pl=lib "Last played · Lounge Play That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: html -4 +58 52ea6659
+  tap 1: html -4 +58 822a58f8
     - <div id="stage" class="stage">
     + <div id="stage" class="stage covered">
     - <div id="overlay" class="overlay"></div></div>
@@ -633,7 +633,7 @@
 [33] data-pl=pp ""
   tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}
 [34] data-pl=lib "All music"
-  tap 1: html -4 +58 52ea6659
+  tap 1: html -4 +58 822a58f8
     - <div id="stage" class="stage">
     + <div id="stage" class="stage covered">
     - <div id="overlay" class="overlay"></div></div>
@@ -665,7 +665,7 @@
     - <div id="toast" class="toast"></div>
     + <div id="toast" class="toast on">Nothing waiting inside</div>
 [42] hold data-e=media_player.demo_lounge_audio data-act=spk ""
-  tap 1: held; html -4 +58 52ea6659
+  tap 1: held; html -4 +58 822a58f8
     - <div id="stage" class="stage">
     + <div id="stage" class="stage covered">
     - <div id="overlay" class="overlay"></div></div>

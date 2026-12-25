@@ -4,11 +4,12 @@
 import type { HassStates } from '../../core/ha.ts';
 import { openMoreInfo, stateObj } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
-import { esc } from '../../core/text.ts';
 import { bindPlayer, libraryOf, playerNow, speakerName } from '../../features/music/music.ts';
 import { devicesOf, mainPlayer } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
 import { bindHold } from '../../ui/hold.ts';
+import { html } from '../../ui/html.ts';
+import type { Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import type { HomeMap } from './card.ts';
 
@@ -17,7 +18,7 @@ function speakerButton(home: Home, hass: HassStates | undefined, id: string, cur
   const look = [id === current && 'on', id === moving && id !== current && 'pend'].filter(Boolean).join(' ');
   const { icon = stateObj(hass, id)?.attributes?.device_class === 'tv' ? 'mdi:television' : 'mdi:speaker' }
     = devicesOf(home, 'player').find(({ entity }) => entity === id) ?? {};
-  return `<button data-mu="spk" data-ent="${esc(id)}" class="${look}">${haIcon(icon)}${esc(speakerName(home, hass, id))}</button>`;
+  return html`<button data-mu="spk" data-ent=${id} class=${look}>${haIcon(icon)}${speakerName(home, hass, id)}</button>`;
 }
 
 export class MusicPart {
@@ -48,12 +49,12 @@ export class MusicPart {
   }
 
   /** A button per speaker to move the music there; none for a single speaker. */
-  speakersHtml() {
+  speakersHtml(): Html | '' {
     const { card: { hass, home }, pending } = this;
     const players = this.speakers();
     const moving = pending && Date.now() < pending.until ? pending.id : null;
     const buttons = players.map((id) => speakerButton(home, hass, id, this.player(), moving));
-    return players.length > 1 ? `<div class="speakers" role="group" aria-label="${say('Speaker')}">${buttons.join('')}</div>` : '';
+    return players.length > 1 ? html`<div class="speakers" role="group" aria-label=${say('Speaker')}>${buttons}</div>` : '';
   }
 
   /** The player the card controls: the main speaker if it is playing, else whatever plays, else the one picked. */

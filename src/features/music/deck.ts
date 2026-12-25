@@ -1,63 +1,48 @@
 // The player for a page that stays open: the cover is a record's sleeve, and the record slides out and turns while
-// music plays. Only the parts that changed are drawn again, so the record keeps its place through updates.
+// music plays. It keeps its place through updates.
 // Its buttons are the shared player's (bindPlayer, tickPlayers). CSS: deckCss, after playerCss.
 
-import { Drawn } from '../../ui/drawn.ts';
+import { draw, html, live, nothing } from '../../ui/html.ts';
+import type { Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { SKY } from '../../ui/styles.ts';
 import { say } from '../../core/say.ts';
-import { cssUrl, esc } from '../../core/text.ts';
+import { cssUrl } from '../../core/text.ts';
 import { ICONS } from './icons.ts';
 import type { ICON_PATHS } from './icons.ts';
 import { volumeSlider } from './player.ts';
 import { readPlayer } from '../../devices/player/player.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 
-const PROGRESS = '<div class="pl-prog off"><span class="pl-pos"></span><div class="pl-bar" data-pl="seek"><i></i></div><span class="pl-dur"></span></div>';
 const button = (act: string, icon: keyof typeof ICON_PATHS, label: string, cls: string | boolean = '') =>
-  `<button${cls ? ` class="${cls === true ? 'on' : cls}"` : ''} data-pl="${act}" aria-label="${label}">${ICONS[icon]}</button>`;
+  html`<button class=${(cls === true ? 'on' : cls) || nothing} data-pl=${act} aria-label=${label}>${ICONS[icon]}</button>`;
 
 export class Deck {
-  element = document.createElement('div');
-  private drawn = new Drawn();
+  readonly element = document.createElement('div');
 
-  constructor() {
-    this.element.className = 'pl deck';
-    this.element.innerHTML = [
-      `<div class="dk-art"><i class="dk-back"></i><i class="dk-disc"><i></i></i><i class="dk-sleeve">${haIcon('mdi:music')}</i></div>`,
-      '<div class="dk-title" data-pl="info"></div><div class="dk-prog"></div><div class="dk-ctl"></div>',
-      '<div class="dk-vol"></div><div class="dk-more"></div>',
-    ].join('');
-  }
-
-  private put(part: string, html: string) {
-    this.drawn.put(this.element.querySelector(`.dk-${part}`), html);
-  }
-
-  /** Shows media player `id`; `more` is HTML below the volume (its speakers). */
-  draw(hass: PlayerHass | undefined, id: string | undefined, more: string) {
+  /** Shows media player `id`; `more` goes below the volume (its speakers). How far the song is, tickPlayers fills in. */
+  draw(hass: PlayerHass | undefined, id: string | undefined, more: Html | '') {
     const p = readPlayer(hass, id);
     const { element } = this;
     element.dataset.ent = id ?? '';
-    element.classList.toggle('playing', p.playing);
-    element.classList.toggle('pic', !!p.art);
-    const art = element.querySelector<HTMLElement>('.dk-art')!;
-    const url = p.art && cssUrl(p.art);
-    if (art.style.getPropertyValue('--art') !== url) art.style.setProperty('--art', url); // '' takes it off
-    this.put('title', `<div class="pl-t">${esc(p.title)}</div><div class="pl-s">${esc(p.subtitle) || '&nbsp;'}</div>`);
-    this.put('prog', PROGRESS);
-    this.put('ctl', [
-      button('shuf', 'shuffle', say('Shuffle'), p.shuffle),
-      button('prev', 'prev', say('Previous')),
-      button('pp', p.playing ? 'pause' : 'play', say('Play or pause'), 'pl-pp'),
-      button('next', 'next', say('Next')),
-      p.repeat ? button('rep', p.repeat === 'one' ? 'repeatOne' : 'repeat', say(p.repeat === 'one' ? 'Repeat this song' : 'Repeat'), p.repeat !== 'off') : '',
-    ].join(''));
-    this.put('vol', [
-      button('mute', p.muted ? 'muted' : 'sound', say('Mute'), p.muted), volumeSlider(p.volume),
-      `<b class="pl-n">${p.volume == null ? '' : `${p.volume}%`}</b>`,
-    ].join(''));
-    this.put('more', more);
+    element.className = `pl deck${p.playing ? ' playing' : ''}${p.art ? ' pic' : ''}`;
+    const volume = p.volume == null ? '' : `${p.volume}%`;
+    const one = p.repeat === 'one';
+    const repeat = () => button('rep', one ? 'repeatOne' : 'repeat', say(one ? 'Repeat this song' : 'Repeat'), p.repeat !== 'off');
+    draw(html`<div class="dk-art" style=${p.art ? `--art:${cssUrl(p.art)}` : nothing}>
+        <i class="dk-back"></i><i class="dk-disc"><i></i></i><i class="dk-sleeve">${haIcon('mdi:music')}</i></div>
+      <div class="dk-title" data-pl="info"><div class="pl-t">${p.title}</div><div class="pl-s">${p.subtitle || '\u00a0'}</div></div>
+      <div class="dk-prog"><div class="pl-prog off">
+        <span class="pl-pos"></span><div class="pl-bar" data-pl="seek"><i></i></div><span class="pl-dur"></span></div></div>
+      <div class="dk-ctl">
+        ${button('shuf', 'shuffle', say('Shuffle'), p.shuffle)}
+        ${button('prev', 'prev', say('Previous'))}
+        ${button('pp', p.playing ? 'pause' : 'play', say('Play or pause'), 'pl-pp')}
+        ${button('next', 'next', say('Next'))}
+        ${p.repeat ? repeat() : ''}</div>
+      <div class="dk-vol">${button('mute', p.muted ? 'muted' : 'sound', say('Mute'), p.muted)}${volumeSlider(p.volume)}
+        <b class="pl-n" .textContent=${live(volume)}></b></div>
+      <div class="dk-more">${more}</div>`, element);
   }
 }
 
