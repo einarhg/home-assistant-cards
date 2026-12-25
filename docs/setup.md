@@ -88,7 +88,7 @@ Ask everything together, each with a suggestion, so the person can answer "fine"
 | 10 | Which sensor counts where a room has several? | The area's own | `temperature`, `humidity` |
 | 11 | Is there a balcony, terrace or garden, with a sensor? | – | `outdoor`, `home.outside` |
 | 12 | Which scenes do you use most? | – | `favourite_scenes` |
-| 13 | Which model are your sofa, bed and table, and in which colour? | The usual size of each | `furniture` of the [plan](floor-plan.md#the-steps) |
+| 13 | Which model are your sofa, bed and table? | The usual size of each | `furniture` of the [plan](floor-plan.md#the-steps) |
 | | **Devices** | | |
 | 14 | Which rooms may the robot clean? | All on its floor | `rooms` of the robot |
 | 15 | Should the screens remember that a finished wash is still inside? What shows it was emptied: a door sensor, or a tap? | Yes, a tap | `waiting`, [a blueprint](../home-assistant/README.md) |

@@ -40,9 +40,9 @@ test('a wider sofa has more cushions, and a wider bed another pillow', () => {
   assert.deepEqual([0.9, 1.6].map((wide) => soft('bed', wide, 2)), [2, 3], 'the duvet and the pillows');
 });
 
-test('a piece is turned, mirrored and coloured, and one that nobody knows is left out', () => {
-  const svg = furnitureSvg([{ symbol: 'chaise-sofa', at: [300, 200], turn: 270, mirror: true, colour: '#2f6470' }, { symbol: 'piano', at: [1, 1] }]);
-  assert.match(svg, /<g transform="translate\(300 200\) rotate\(270\) scale\(-1 1\)"><path d="[^"]+" class="f base" style="fill:#2f64708c"\/>/);
+test('a piece is turned and mirrored, and one that nobody knows is left out', () => {
+  const svg = furnitureSvg([{ symbol: 'chaise-sofa', at: [300, 200], turn: 270, mirror: true }, { symbol: 'piano', at: [1, 1] }]);
+  assert.match(svg, /<g transform="translate\(300 200\) rotate\(270\) scale\(-1 1\)"><path d="[^"]+" class="f base"\/>/);
   assert.doesNotMatch(svg, /translate\(1 1\)|NaN|undefined|Infinity/);
   assert.equal(furnitureSvg([{ symbol: 'piano', at: [1, 1] }]), '');
 });

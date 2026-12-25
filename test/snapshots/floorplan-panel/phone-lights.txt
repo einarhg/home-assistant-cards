@@ -200,11 +200,10 @@
 <circle cx="0" cy="-19.9" r="2" class="f thin"></circle></g>
 <g transform="translate(770 210)">
 <rect x="-38.3" y="-38.3" width="76.5" height="76.5" rx="1.7" class="f base"></rect>
-<path d="M-25.5 -38.3V38.3M-12.8 -38.3V38.3M0 -38.3V38.3M12.8 -38.3V38.3M25.5 -38.3V38.3M-38.3 -25.5H38.3M-38.3 -12.8H38.3M-38.3 0H38.3M-38.3 12.8H38.3M-38.3 25.5H38.3" class="f fine"></path>
-<path d="M0 -38.3V-21.3" class="f rod"></path>
-<circle cx="0" cy="-21.3" r="9.3" class="f pad"></circle>
-<circle cx="0" cy="-21.3" r="5.1" class="f thin"></circle>
-<rect x="-4.3" y="0" width="8.5" height="8.5" rx="0.8" class="f hollow"></rect>
+<rect x="-34" y="-34" width="68" height="68" rx="3.4" class="f thin"></rect>
+<path d="M0 -38.3V0" class="f rod"></path>
+<circle cx="0" cy="0" r="9.3" class="f pad"></circle>
+<circle cx="0" cy="0" r="5.1" class="f thin"></circle>
 <path d="M-38.3 38.3H38.3" class="f glass"></path></g></g></svg>
 <svg class="moves" viewBox="0 0 960 1280" preserveAspectRatio="xMidYMid meet">
 <g transform="translate(0 1280) rotate(-90) translate(0 0)">

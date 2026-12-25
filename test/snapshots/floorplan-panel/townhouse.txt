@@ -134,7 +134,7 @@
 <path d="M-13 -5.4Q-12.5 -10.7 -7.2 -10.7L7.2 -10.7Q12.5 -10.7 13 -5.4L14.4 9.6Q14.9 14.9 9.5 14.9L-9.5 14.9Q-14.9 14.9 -14.4 9.6Z" class="f soft"></path>
 <path d="M-16.1 -13.8Q0 -22.2 16.1 -13.8" class="f rod"></path></g>
 <g transform="translate(62 590) rotate(270)">
-<rect x="-75" y="-16" width="150" height="32" rx="1.7" class="f base" style="fill:#9a71488c"></rect>
+<rect x="-75" y="-16" width="150" height="32" rx="1.7" class="f base"></rect>
 <rect x="-75" y="-16" width="150" height="32" rx="1.7" class="f wood"></rect>
 <path d="M-71.6 -8.8H28.6M-35.8 5.5H71.6" class="f fine"></path>
 <path d="M-75 12.6H75M-25 12.6V16M25 12.6V16" class="f thin"></path></g></g>
@@ -172,7 +172,7 @@
 <rect x="-68" y="-38.3" width="136" height="76.5" rx="4.3" class="f wood"></rect>
 <path d="M-64.6 -31.9H25.8M-32.3 -19.1H64.6M-58.1 -6.4H48.4M-19.4 6.4H64.6M-64.6 19.1H38.8M-45.2 31.9H61.4" class="f fine"></path></g>
 <g transform="translate(310 580) rotate(90) scale(-1 1)">
-<path d="M-119 -61.2Q-119 -68 -112.2 -68L112.2 -68Q119 -68 119 -61.2L119 61.2Q119 68 112.2 68L34 68Q27.2 68 27.2 61.2L27.2 17.2Q27.2 16.3 26.3 16.3L-112.2 16.3Q-119 16.3 -119 9.5Z" class="f base" style="fill:#2f64708c"></path>
+<path d="M-119 -61.2Q-119 -68 -112.2 -68L112.2 -68Q119 -68 119 -61.2L119 61.2Q119 68 112.2 68L34 68Q27.2 68 27.2 61.2L27.2 17.2Q27.2 16.3 26.3 16.3L-112.2 16.3Q-119 16.3 -119 9.5Z" class="f base"></path>
 <rect x="-119" y="-68" width="21.3" height="84.3" rx="6.8" class="f pad"></rect>
 <rect x="97.7" y="-68" width="21.3" height="84.3" rx="6.8" class="f pad"></rect>
 <rect x="-97.7" y="-41.7" width="62" height="57.1" rx="6" class="f soft"></rect>
@@ -186,7 +186,7 @@
 <rect x="-23.8" y="-19.9" width="47.6" height="57.3" rx="6.8" class="f soft"></rect>
 <path d="M-31.4 34.9Q-38.3 34.9 -38.3 28.1L-38.3 -22.9Q-38.3 -38.3 -22.9 -38.3L22.9 -38.3Q38.3 -38.3 38.3 -22.9L38.3 28.1Q38.3 34.9 31.4 34.9L31.4 34.9Q24.6 34.9 24.6 28.1L24.6 -14.8Q24.6 -19.9 19.5 -19.9L-19.5 -19.9Q-24.6 -19.9 -24.6 -14.8L-24.6 28.1Q-24.6 34.9 -31.4 34.9Z" class="f pad"></path></g>
 <g transform="translate(188 620) rotate(90)">
-<rect x="-46.8" y="-25.5" width="93.5" height="51" rx="8.5" class="f base" style="fill:#9a71488c"></rect>
+<rect x="-46.8" y="-25.5" width="93.5" height="51" rx="8.5" class="f base"></rect>
 <rect x="-46.8" y="-25.5" width="93.5" height="51" rx="8.5" class="f wood"></rect>
 <path d="M-43.4 -19.1H17.3M-21.7 -6.4H43.4M-39 6.4H32.5M-13 19.1H43.4" class="f fine"></path>
 <g transform="translate(-18.7 2) rotate(14)">
@@ -491,7 +491,7 @@
 [10] data-floor=ground "Downstairs"
   tap 1: nothing
 [11] data-floor=upper "Upstairs"
-  tap 1: status ""; button text "All off"; button class "abtn"; html -354 +192 ca039938
+  tap 1: status ""; button text "All off"; button class "abtn"; html -354 +192 3a897604
     - <div class="plan" id="plan" style="width: 677.74px; height: 721px;">
     - <svg class="map" viewBox="0 0 940 1000" preserveAspectRatio="xMidYMid meet">
     + <div class="plan" id="plan" style="width: 576.8px; height: 721px;">

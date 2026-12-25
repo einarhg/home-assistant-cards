@@ -6,6 +6,7 @@ import { bed, nightstand, wardrobe } from './bedroom.ts';
 import { christmasTree } from './christmas-tree.ts';
 import { basin, counter, fridge, sink, stove, washingMachine } from './kitchen.ts';
 import { grill, plant, roundRug, rug, speaker, stairs, tv } from './other.ts';
+import { draw } from './pen.ts';
 import type { Draw } from './pen.ts';
 import { armchair, chair, chaiseSofa, officeChair, sofa, stool } from './seats.ts';
 import { cabinet, shelf } from './storage.ts';
@@ -50,7 +51,7 @@ export const SYMBOLS: Readonly<Record<string, Furniture>> = {
   toilet: { size: [0.4, 0.65], draw: toilet },
   basin: { size: [0.8, 0.48], draw: basin, about: 'A washbasin' },
   shower: { size: [0.9, 0.9], draw: shower, about: 'Its glass is in front' },
-  'corner-shower': { size: [0.9, 0.9], draw: cornerShower, about: 'With a round front. Its walls are at its back and left' },
+  'corner-shower': { size: [0.9, 0.9], draw: cornerShower, about: 'With a round front. Its walls are at its back and left, and the water comes from the back' },
   bath: { size: [1.7, 0.75], draw: bath, about: 'Its taps are on the left' },
   tv: { size: [1.3, 0.1], draw: tv, about: 'Only for one that isn\'t in `devices`' },
   speaker: { size: [0.3, 0.35], draw: speaker },
@@ -62,22 +63,19 @@ export const SYMBOLS: Readonly<Record<string, Furniture>> = {
   grill: { size: [1.4, 0.65], draw: grill },
 };
 
-/** How much a piece's own colour covers, in the last two digits of a colour: about half, so that a lamp still lights it. */
-const THROUGH = '8c';
-
 /**
  * The light and the colour of the room show through furniture. So what is below a piece is left out where the piece stands: rugs and shadows
  * below all of it, chairs and worktops below the rest.
  */
 export function furnitureSvg(items: Floor['furniture'], unitsPerMetre = 85) {
-  const pieces = items.flatMap(({ symbol, at, size, turn = 0, mirror, colour }) => {
+  const pieces = items.flatMap(({ symbol, at, size, turn = 0, mirror }) => {
     const known = SYMBOLS[symbol];
     if (!known) return [];
     const [w, h] = size ?? [known.size[0] * unitsPerMetre, known.size[1] * unitsPerMetre];
     const { body, parts } = known.draw(w, h, unitsPerMetre / 100);
     const place = `translate(${at[0]} ${at[1]})${turn ? ` rotate(${turn})` : ''}${mirror ? ' scale(-1 1)' : ''}`;
-    const { level = OVER } = known, look = `class="f ${level === RUG ? 'rug' : 'base'}"${colour ? ` style="fill:${colour}${THROUGH}"` : ''}`;
-    return [{ level, body: `<${body} transform="${place}"/>`, whole: `<g transform="${place}"><${body} ${look}/>${parts}</g>` }];
+    const { level = OVER } = known, look = level === RUG ? 'rug' : 'base';
+    return [{ level, body: `<${body} transform="${place}"/>`, whole: `<g transform="${place}">${draw(look, body)}${parts}</g>` }];
   });
   if (!pieces.length) return '';
   const all = (level: number, what: 'body' | 'whole') => pieces.filter((piece) => piece.level === level).map((piece) => piece[what]).join('');

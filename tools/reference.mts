@@ -88,7 +88,7 @@ export const reference = () => [
   ...roles([...vacuumModules, ...applianceModules, ...playerModules, ...otherModules]),
   '## Symbols for furniture', '',
   'Seen from above, with the back at the top, and left and right as seen from the front. The size is used when `size` is left out.',
-  'Before 2.2.0 there were fewer of them. What the cards don\'t know isn\'t drawn.', '',
+  'Before 2.3.0 there were fewer of them. What the cards don\'t know isn\'t drawn.', '',
   '| Symbol | Usual size, metres | |', '|---|---|---|',
   ...Object.entries(SYMBOLS).map(([name, { size, about }]) => `| \`${name}\` | ${size.join(' × ')} | ${about ?? ''} |`), '',
 ].join('\n');

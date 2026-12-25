@@ -293,8 +293,7 @@ Every device has a `kind`, an `entity`, and these:
 | `at` * | 2 numbers | Its middle |
 | `size` | 2 numbers | Its own width and depth, in plan units. It is drawn for that size |
 | `turn` | number | Degrees clockwise |
-| `mirror` | `true` or `false` | Swaps its left and its right, for a sofa whose chaise longue is on the left, seen from the front. New in 2.2.0 |
-| `colour` | colour, like `#fb923c` | Of its wood or its fabric, like #9a7148 for oak. The light of the room shows through it. New in 2.2.0 |
+| `mirror` | `true` or `false` | Swaps its left and its right, for a sofa whose chaise longue is on the left, seen from the front. New in 2.3.0 |
 
 ## `films`
 
@@ -426,7 +425,7 @@ The names for `entities`. `npm run report -- --draft` and the settings page find
 ## Symbols for furniture
 
 Seen from above, with the back at the top, and left and right as seen from the front. The size is used when `size` is left out.
-Before 2.2.0 there were fewer of them. What the cards don't know isn't drawn.
+Before 2.3.0 there were fewer of them. What the cards don't know isn't drawn.
 
 | Symbol | Usual size, metres | |
 |---|---|---|
@@ -455,7 +454,7 @@ Before 2.2.0 there were fewer of them. What the cards don't know isn't drawn.
 | `toilet` | 0.4 × 0.65 |  |
 | `basin` | 0.8 × 0.48 | A washbasin |
 | `shower` | 0.9 × 0.9 | Its glass is in front |
-| `corner-shower` | 0.9 × 0.9 | With a round front. Its walls are at its back and left |
+| `corner-shower` | 0.9 × 0.9 | With a round front. Its walls are at its back and left, and the water comes from the back |
 | `bath` | 1.7 × 0.75 | Its taps are on the left |
 | `tv` | 1.3 × 0.1 | Only for one that isn't in `devices` |
 | `speaker` | 0.3 × 0.35 |  |

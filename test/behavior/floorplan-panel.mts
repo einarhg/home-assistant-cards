@@ -1068,9 +1068,8 @@ export const floorplanPanel: Behavior[] = [
   {
     name: 'the light and the colour of the room show through every piece of furniture, and a tap reaches the floor below', scenario: 'now',
     async check(page) {
-      // All of them on one spot, every other one in a colour of its own. Only a Christmas tree hides the floor.
-      const furniture = Object.keys(SYMBOLS).filter((symbol) => symbol !== 'christmas-tree')
-        .map((symbol, i) => ({ symbol, at: [470, 690], ...(i % 2 && { colour: '#9a7148' }) }));
+      // All of them on one spot. Only a Christmas tree hides the floor.
+      const furniture = Object.keys(SYMBOLS).filter((symbol) => symbol !== 'christmas-tree').map((symbol) => ({ symbol, at: [470, 690] }));
       await page.evaluate((furniture) => window.changeHome({ 'plan.floors.0.furniture': furniture }), furniture);
       const { covered, soft, hit } = await page.evaluate(() => {
         const { root } = window.testCard();
@@ -1084,7 +1083,7 @@ export const floorplanPanel: Behavior[] = [
           hit: root.elementFromPoint(at.x, at.y)?.classList.contains('floor'),
         };
       });
-      assert.ok(covered.length > 100 && Math.max(...covered) < 0.6, `one covers ${Math.max(...covered)}`);
+      assert.ok(covered.length > 100 && Math.max(...covered) < 0.4, `one covers ${Math.max(...covered)}`);
       assert.ok(soft && soft.length === 2 && Math.max(...soft) < 0.3);
       assert.equal(hit, true);
     },

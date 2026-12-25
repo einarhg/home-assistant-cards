@@ -14,32 +14,21 @@ export const toilet: Draw = (w, h, cm) => {
   };
 };
 
-/** How far a line of tiles runs that starts `from` along one side, `size` long, towards the glass on the `other` side. */
-type Reach = (from: number, size: number, other: number) => number;
-/** Tiles, a drain and a shower head on the wall at the back, behind glass. */
-function showerParts(w: number, h: number, cm: number, head: number, glass: Shape, reach: Reach = (_from, _size, other) => other) {
-  const [left, top] = [-w / 2, -h / 2], [x, y] = [head, top + 20 * cm];
-  const each = (size: number, line: (at: number) => Shape) => Array.from({ length: Math.ceil(size / (15 * cm)) - 1 }, (_, i) => line((i + 1) * 15 * cm));
-  return [
-    draw('fine', paths([
-      ...each(w, (at) => path`M${left + at} ${top}V${top + reach(at, w, h)}`), ...each(h, (at) => path`M${left} ${top + at}H${left + reach(at, h, w)}`),
-    ])),
-    draw('rod', path`M${x} ${top}V${y}`), draw('pad', disc(x, y, 11 * cm)), draw('thin', disc(x, y, 6 * cm)),
-    draw('hollow', rect(-5 * cm, 0, 10 * cm, 10 * cm, cm)), draw('glass', glass),
-  ].join('');
-}
+/** A tray with an edge, behind glass. The shower head is over its middle, on a pipe from the wall at its back. */
+const showerParts = (h: number, cm: number, tray: Shape, glass: Shape) => [
+  draw('thin', tray), draw('rod', path`M0 ${-h / 2}V0`), draw('pad', disc(0, 0, 11 * cm)), draw('thin', disc(0, 0, 6 * cm)), draw('glass', glass),
+].join('');
 export const shower: Draw = (w, h, cm) => ({
   body: rect(-w / 2, -h / 2, w, h, 2 * cm),
-  parts: showerParts(w, h, cm, 0, path`M${-w / 2} ${h / 2}H${w / 2}`),
+  parts: showerParts(h, cm, rect(5 * cm - w / 2, 5 * cm - h / 2, w - 10 * cm, h - 10 * cm, 4 * cm), path`M${-w / 2} ${h / 2}H${w / 2}`),
 });
 /** With a round front. */
 export const cornerShower: Draw = (w, h, cm) => {
-  const [right, bottom] = [w / 2, h / 2], r = Math.min(right, bottom);
-  return {
-    body: path`M${-right} ${-bottom}H${right}V${bottom - r}A${r} ${r} 0 0 1 ${right - r} ${bottom}H${-right}Z`,
-    parts: showerParts(w, h, cm, 20 * cm - right, path`M${-right} ${bottom}H${right - r}A${r} ${r} 0 0 0 ${right} ${bottom - r}V${-bottom}`,
-      (from, size, other) => other - r + Math.sqrt(r * r - Math.max(0, from - size + r) ** 2)),
-  };
+  const [right, front] = [w / 2, h / 2], r = Math.min(right, front);
+  /** Its outline, or a line that is `by` inside it. */
+  const tray = (by: number) =>
+    path`M${by - right} ${by - front}H${right - by}V${front - r}A${r - by} ${r - by} 0 0 1 ${right - r} ${front - by}H${by - right}Z`;
+  return { body: tray(0), parts: showerParts(h, cm, tray(5 * cm), path`M${-right} ${front}H${right - r}A${r} ${r} 0 0 0 ${right} ${front - r}V${-front}`) };
 };
 
 /** Round at the end where the head goes. */

@@ -57,9 +57,9 @@ Run `npm run plan` after each one, and look at `config/local/preview/<floor>.png
    [The symbols](settings.md#symbols-for-furniture) are drawn round their middle, with their back at the top. `turn` is
    clockwise: 90 puts the back to the right, 180 to the bottom, 270 to the left. `mirror` swaps left and right before that.
 
-   Each is drawn for its `size`: a wide sofa has more cushions, and no corner is squeezed. When somebody knows the model, look it up. One
-   centimetre on the maker's page is 0.85 units, and `colour` is for its wood or its fabric. A model never gets a symbol of its own. When
-   something is missing, add a symbol that other homes can use too, or put it into the home's [own drawing](#your-own-drawing).
+   Each is drawn for its `size`: a wide sofa has more cushions, and no corner is squeezed. When somebody knows the model, look it up: one
+   centimetre on the maker's page is 0.85 units. A model never gets a symbol of its own. When something is missing, add a symbol that other
+   homes can use too, or put it into the home's [own drawing](#your-own-drawing).
 10. **`north`:** degrees clockwise from the top of the plan to north. The sun comes in through the right windows only
     if this is right.
 

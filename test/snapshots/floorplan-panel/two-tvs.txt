@@ -213,11 +213,10 @@
 <circle cx="0" cy="-19.9" r="2" class="f thin"></circle></g>
 <g transform="translate(770 210)">
 <rect x="-38.3" y="-38.3" width="76.5" height="76.5" rx="1.7" class="f base"></rect>
-<path d="M-25.5 -38.3V38.3M-12.8 -38.3V38.3M0 -38.3V38.3M12.8 -38.3V38.3M25.5 -38.3V38.3M-38.3 -25.5H38.3M-38.3 -12.8H38.3M-38.3 0H38.3M-38.3 12.8H38.3M-38.3 25.5H38.3" class="f fine"></path>
-<path d="M0 -38.3V-21.3" class="f rod"></path>
-<circle cx="0" cy="-21.3" r="9.3" class="f pad"></circle>
-<circle cx="0" cy="-21.3" r="5.1" class="f thin"></circle>
-<rect x="-4.3" y="0" width="8.5" height="8.5" rx="0.8" class="f hollow"></rect>
+<rect x="-34" y="-34" width="68" height="68" rx="3.4" class="f thin"></rect>
+<path d="M0 -38.3V0" class="f rod"></path>
+<circle cx="0" cy="0" r="9.3" class="f pad"></circle>
+<circle cx="0" cy="0" r="5.1" class="f thin"></circle>
 <path d="M-38.3 38.3H38.3" class="f glass"></path></g>
 <path id="tv-tv" class="tv on" transform="translate(388 618) rotate(90)" d="M-75 0H75" style="stroke: rgb(255, 192, 100); filter: drop-shadow(rgb(255, 192, 100) 0px 0px 12px);"></path>
 <path id="tv-bed-tv" class="tv" transform="translate(940 300) rotate(315)" d="M-55.3 0H55.3"></path></g></svg>

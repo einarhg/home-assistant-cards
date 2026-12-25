@@ -99,9 +99,9 @@
           { "symbol": "stairs", "at": [170, 240] }, { "symbol": "counter", "at": [380, 68], "size": [330, 52] }, { "symbol": "stove", "at": [440, 68] }, { "symbol": "sink", "at": [260, 68] },
           { "symbol": "fridge", "at": [605, 170], "turn": 90 }, { "symbol": "table", "at": [420, 260] },
           { "symbol": "chair", "at": [385, 208] }, { "symbol": "chair", "at": [455, 208] }, { "symbol": "chair", "at": [385, 312], "turn": 180 },
-          { "symbol": "chaise-sofa", "at": [310, 580], "turn": 90, "mirror": true, "colour": "#2f6470" }, { "symbol": "armchair", "at": [215, 738], "turn": 180 },
-          { "symbol": "rug", "at": [200, 600], "size": [190, 130], "turn": 90 }, { "symbol": "coffee-table", "at": [188, 620], "turn": 90, "colour": "#9a7148" },
-          { "symbol": "cabinet", "at": [62, 590], "size": [150, 32], "turn": 270, "colour": "#9a7148" }, { "symbol": "plant", "at": [600, 770] },
+          { "symbol": "chaise-sofa", "at": [310, 580], "turn": 90, "mirror": true }, { "symbol": "armchair", "at": [215, 738], "turn": 180 },
+          { "symbol": "rug", "at": [200, 600], "size": [190, 130], "turn": 90 }, { "symbol": "coffee-table", "at": [188, 620], "turn": 90 },
+          { "symbol": "cabinet", "at": [62, 590], "size": [150, 32], "turn": 270 }, { "symbol": "plant", "at": [600, 770] },
           { "symbol": "christmas-tree", "at": [575, 560] }, { "symbol": "washing-machine", "at": [840, 430] }, { "symbol": "grill", "at": [560, 930], "turn": 180 }
         ]
       },
