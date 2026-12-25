@@ -15,9 +15,7 @@ control it there. The cards work in any home: yours is described in settings, no
 |---|---|
 | ![The Lights tab: each lamp glows on the plan, and the living room's lamps have a bar each](docs/pictures/lights.webp) | ![The Climate tab: rooms in the colour of their temperature, and the living room's last 24 hours](docs/pictures/climate.webp) |
 | Tap a lamp to switch it, or drag across a room to dim it. The light on the plan follows. | Rooms have the colour of their temperature or humidity. Tap one for its thermostat and its last 24 hours. |
-
-| Chores | Music and films |
-|---|---|
+| **Chores** | **Music and films** |
 | ![The Chores tab: the hall and the kitchen are picked for the robot, and the dishwasher has 48 minutes left](docs/pictures/chores.webp) | ![The music library over the plan, with the record player beside it](docs/pictures/music.webp) |
 | Tap rooms to send a robot vacuum there. Washer, dryer and dishwasher say how long they have left. | Play from your library, move the music to another speaker, and dim the lights for a film. |
 
