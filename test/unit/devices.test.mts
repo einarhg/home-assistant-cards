@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { HassState } from '../../src/core/ha.ts';
-import { applianceModules, noteOf, readAppliance, statusWord, timeLeft } from '../../src/devices/appliance/index.ts';
+import { applianceSvg, runningBadge, applianceModules, noteOf, readAppliance, statusWord, timeLeft } from '../../src/devices/appliance/index.ts';
 import { general as anyAppliance } from '../../src/devices/appliance/general.ts';
 import { programName } from '../../src/devices/appliance/home-connect.ts';
 import type { Appliance } from '../../src/devices/appliance/index.ts';
@@ -239,4 +239,22 @@ test('a thermostat says when its radiator or its sensor is gone, and any thermos
   assert.deepEqual(of('heat', { specific_states: { last_temperature_datetime: '2026-12-20T03:00:00Z' } }), { kind: 'silent', hours: 9 });
   assert.deepEqual(of('heat', { safety_manager: { safety_state: 'on' } }), { kind: 'safety' });
   assert.deepEqual(of('unavailable', { specific_states: { unavailable_underlying_entities: ['climate.trv'] } }), { kind: 'radiator-offline' });
+});
+
+test('a dishwasher is drawn with dishes behind a square door, a washer and a dryer with clothes, and an empty one with nothing', () => {
+  const appliance = (type: Appliance['type']): Appliance => ({ id: 'any', kind: 'appliance', type, name: 'Any <one>', entity: 'sensor.any' });
+  const draw = (type: Appliance['type'], state: string, look: 'glass' | 'white' = 'glass') => {
+    const one = appliance(type);
+    return applianceSvg(one, readAppliance({ states: { 'sensor.any': { state } } }, one), { colour: '#fff', waiting: false, look });
+  };
+  for (const look of ['glass', 'white'] as const) {
+    for (const type of ['washer', 'dryer'] as const) assert.match(draw(type, 'running', look), /class="drum on"/, type);
+    assert.match(draw('dishwasher', 'running', look), /class="arm on"/);
+    assert.doesNotMatch(draw('dishwasher', 'running', look), /class="(?:drum|wave)/);
+    for (const type of ['washer', 'dryer', 'dishwasher'] as const) assert.doesNotMatch(draw(type, 'off', look), /class="(?:drum|arm|wave|bub)/, type);
+  }
+  assert.match(draw('washer', 'running', 'white'), /class="wave on"/, 'only a washer has water');
+  assert.doesNotMatch(draw('dryer', 'running', 'white'), /class="wave/);
+  assert.match(draw('washer', 'running'), /aria-label="Any &lt;one&gt;"/);
+  assert.deepEqual([/arm on/.test(runningBadge('dishwasher')), /drum on/.test(runningBadge('dryer'))], [true, true]);
 });

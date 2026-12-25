@@ -4,7 +4,7 @@
 import { stateObj, stateOf } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
-import { isUnderWay, isWaiting, readAppliance, wordsOf } from '../../devices/appliance/index.ts';
+import { isUnderWay, isWaiting, readAppliance, runningBadge, wordsOf } from '../../devices/appliance/index.ts';
 import { coverLook, coverPosition } from '../../devices/cover.ts';
 import { DETECTORS, isDetector, readDetector, wordsOf as detectorWords } from '../../devices/detector.ts';
 import type { Detector } from '../../devices/detector.ts';
@@ -13,19 +13,10 @@ import { readLock } from '../../devices/lock.ts';
 import { readOther } from '../../devices/other/index.ts';
 import type { Tone } from '../../devices/other/index.ts';
 import { readVacuum } from '../../devices/vacuum/index.ts';
-import { drumContents } from '../../features/laundry/view.ts';
 import type { Device } from '../../home/home.ts';
 import type { Point } from '../../home/plan.ts';
 import { haIcon } from '../../ui/icon.ts';
 import type { MapHass, PlanModel } from './model.ts';
-
-/** A simplified machine for the small badge. Only the clothes move. */
-const runningMachine = `<svg class="washer" viewBox="0 0 100 120" aria-hidden="true">
-  <rect x="7" y="5" width="86" height="110" rx="14" fill="none" stroke="currentColor" stroke-width="7"/>
-  <path d="M23 22h12m23 0h17" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
-  <circle cx="50" cy="72" r="32" fill="#0c2037" stroke="currentColor" stroke-width="6"/>
-  <g class="drum on">${drumContents}</g>
-</svg>`;
 
 export function badgesHtml(model: PlanModel) {
   const place = ({ at, atPortrait }: Device): Point | undefined => (model.portrait && atPortrait) || at;
@@ -101,7 +92,9 @@ const DRAW: { [K in Device['kind']]?: (root: ShadowRoot, hass: MapHass | undefin
     const state = readAppliance(hass, appliance);
     const el = toned(root, appliance, isUnderWay(state) ? 'act' : isWaiting(hass, appliance) ? 'wait' : state.finished ? 'warn' : '');
     if (!el) return;
-    if (state.running !== !!el.querySelector('.washer')) el.innerHTML = state.running ? runningMachine : haIcon(appliance.icon ?? wordsOf(appliance).icon);
+    if (state.running !== !!el.querySelector('.machine')) {
+      el.innerHTML = state.running ? runningBadge(appliance.type) : haIcon(appliance.icon ?? wordsOf(appliance).icon);
+    }
     el.title = model.applianceText(appliance);
   },
   vacuum(root, hass, vacuum) {

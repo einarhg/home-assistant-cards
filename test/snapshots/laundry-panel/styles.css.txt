@@ -61,8 +61,21 @@ button,select{font-family:inherit;color:inherit;-webkit-appearance:none;appearan
 .vt{flex:1;min-width:0;cursor:pointer}
 .vt .sub{margin-top:calc(var(--u)*0.5);white-space:normal}
 .wtop{display:flex;align-items:center;gap:calc(var(--u)*2)}
-.wm{width:calc(var(--u)*18);height:auto;flex:none}
+.machine{width:calc(var(--u)*15);height:auto;flex:none}
 .drum.on{animation:spin 2.4s linear infinite;transform-origin:50px 72px;transform-box:view-box}
+.arm.on{animation:arm 1.8s ease-in-out infinite;transform-origin:50px 99px;transform-box:view-box}
+.wave.on{animation:wave 1.6s linear infinite}
+.bub{animation:rise 2s ease-in infinite}
+@keyframes arm{50%{transform:scaleX(.2)}
+}
+@keyframes wave{to{transform:translateX(-32px)}
+}
+@keyframes rise{0%{transform:translateY(0);opacity:0}
+20%{opacity:.8}
+100%{transform:translateY(-19px);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){.drum.on,.arm.on,.wave.on,.bub{animation:none}
+}
 .wbar{margin-top:calc(var(--u)*1.2)}
 .selw+.grid2{margin-top:calc(var(--u)*1.4)}
 .ban{display:flex;align-items:center;gap:calc(var(--u)*1.4);margin-top:calc(var(--u)*1.6);padding:calc(var(--u)*1.4) calc(var(--u)*1.8);border-radius:calc(var(--u)*2.6);border:1px solid;font-size:calc(var(--u)*2)}
@@ -82,6 +95,5 @@ button,select{font-family:inherit;color:inherit;-webkit-appearance:none;appearan
 :host{min-height:0;height:auto;background:transparent;overflow:visible}
 .card{margin:0;scroll-margin:calc(var(--u)*2) 0}
 .card+.card{margin-top:10px}
-.wm{width:calc(var(--u)*15)}
 .toast{position:fixed;left:50%;bottom:calc(calc(var(--u)*4) + var(--safe-area-inset-bottom,0px));transform:translate(-50%,calc(var(--u)*3));z-index:30;width:max-content;max-width:calc(100vw - 16px);padding:calc(var(--u)*1.4) calc(var(--u)*2.8);border-radius:calc(var(--u)*2.8);background:rgba(10,16,36,.9);border:1px solid rgba(255,255,255,.14);font-size:calc(var(--u)*2.2);text-align:center;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 calc(var(--u)*1) calc(var(--u)*4) rgba(0,0,0,.4)}
 .toast.on{opacity:1;transform:translate(-50%,0)}

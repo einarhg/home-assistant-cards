@@ -265,7 +265,7 @@
 <div class="bd good" id="bd-front-lock" data-kind="lock" data-more="lock.demo_front" style="left:9.271%;top:64.375%">
 <ha-icon icon="mdi:lock"></ha-icon></div>
 <div class="bd act" id="bd-washer" data-kind="appliance" data-wash="washer" style="left:15.833%;top:91.797%" title="45 min left">
-<svg class="washer" viewBox="0 0 100 120" aria-hidden="true">
+<svg class="machine" viewBox="0 0 100 120" aria-hidden="true">
 <rect x="7" y="5" width="86" height="110" rx="14" fill="none" stroke="currentColor" stroke-width="7"></rect>
 <path d="M23 22h12m23 0h17" stroke="currentColor" stroke-width="7" stroke-linecap="round"></path>
 <circle cx="50" cy="72" r="32" fill="#0c2037" stroke="currentColor" stroke-width="6"></circle>

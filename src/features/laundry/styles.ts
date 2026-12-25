@@ -1,11 +1,10 @@
+import { applianceMotionCss } from '../../devices/appliance/index.ts';
 import { u, toneCss } from '../../ui/styles.ts';
-
-export const drumCss = '.drum.on{animation:spin 2.4s linear infinite;transform-origin:50px 72px;transform-box:view-box}';
 
 export const laundryCss = `
   .wtop{display:flex;align-items:center;gap:${u(2)}}
-  .wm{width:${u(18)};height:auto;flex:none}
-  ${drumCss}
+  .machine{width:${u(15)};height:auto;flex:none}
+  ${applianceMotionCss}
   .wbar{margin-top:${u(1.2)}}
   .selw+.grid2{margin-top:${u(1.4)}}
   .ban{display:flex;align-items:center;gap:${u(1.4)};margin-top:${u(1.6)};padding:${u(1.4)} ${u(1.8)};

@@ -10,7 +10,8 @@ import type { Appliance, ApplianceModule, ApplianceState, Hass } from './types.t
 
 export { stateEntity, typeOf };
 export type { Appliance, ApplianceCommand, ApplianceState, ProgramChoice } from './types.ts';
-export { applianceColour, displayTime, noteOf, statusWord, timeLeft, wordsOf } from './words.ts';
+export { applianceColour, noteOf, statusWord, timeLeft, wordsOf } from './words.ts';
+export { applianceMotionCss, applianceSvg, runningBadge } from './drawing.ts';
 
 /** The project's modules. A new brand is a file and a line here. */
 export const applianceModules: readonly ApplianceModule[] = [homeConnect, homeConnectCloud, general];

@@ -20,7 +20,7 @@ class LaundryPanel extends BaseCard<{ appliances: Appliance[] }> {
     labelCss + textCss + pillCss + roundButtonCss + barCss + selectCss + laundryGrid + laundryLayout + laundryCss + `
     @media (max-width:980px),(orientation:portrait){${portraitUnitCss}}
     :host{min-height:0;height:auto;background:transparent;overflow:visible}
-    .card{margin:0;scroll-margin:${u(2)} 0}.card+.card{margin-top:10px}.wm{width:${u(15)}}`;
+    .card{margin:0;scroll-margin:${u(2)} 0}.card+.card{margin-top:10px}`;
 
   override reset() {
     this.laundries.forEach((laundry) => laundry.stop());

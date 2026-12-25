@@ -327,9 +327,20 @@ to{opacity:1}
 @keyframes spin{to{transform:rotate(360deg)}
 }
 .drum.on{animation:spin 2.4s linear infinite;transform-origin:50px 72px;transform-box:view-box}
-.bd .washer{width:calc(var(--k)*23px);height:calc(var(--k)*28px)}
-@media(prefers-reduced-motion:reduce){.washer .drum.on{animation:none}
+.arm.on{animation:arm 1.8s ease-in-out infinite;transform-origin:50px 99px;transform-box:view-box}
+.wave.on{animation:wave 1.6s linear infinite}
+.bub{animation:rise 2s ease-in infinite}
+@keyframes arm{50%{transform:scaleX(.2)}
 }
+@keyframes wave{to{transform:translateX(-32px)}
+}
+@keyframes rise{0%{transform:translateY(0);opacity:0}
+20%{opacity:.8}
+100%{transform:translateY(-19px);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){.drum.on,.arm.on,.wave.on,.bub{animation:none}
+}
+.bd .machine{width:calc(var(--k)*23px);height:calc(var(--k)*28px)}
 .sheet{--u:7px;position:absolute;z-index:5;top:var(--map-top);right:var(--edge);bottom:var(--edge);width:var(--rail-width);display:flex;flex-direction:column;padding:0;overflow:hidden;transform:translateX(110%);transition:transform .26s ease,opacity .22s;opacity:0;pointer-events:none}
 :host(:not(.compact,.isport,.stacked)) .sheet{background:linear-gradient(140deg,#eef6ff0d,#06133112),#c9e0ff12;box-shadow:none}
 :host(:not(.compact,.isport,.stacked)) #rail.behind{visibility:hidden}

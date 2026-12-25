@@ -3,7 +3,7 @@
 import { artworkCss, FURNITURE_LINE } from '../../features/floorplan/artwork-styles.ts';
 import { BULBS_APART } from '../../features/floorplan/lamp-shape.ts';
 import { precipitationCss } from '../../features/floorplan/precipitation.ts';
-import { drumCss } from '../../features/laundry/styles.ts';
+import { applianceMotionCss } from '../../devices/appliance/index.ts';
 import { SKY_INK, spinKeyframes, k, u } from '../../ui/styles.ts';
 
 /** Rooms, furniture, walls, doors, the glow of the lamps. */
@@ -102,9 +102,8 @@ export const fixturesCss = [
     white-space:nowrap;background:rgba(10,16,36,.8);padding:2px 7px;border-radius:9px;line-height:1.25}
   .bd .lbl:empty{display:none}`,
   spinKeyframes,
-  drumCss,
-  `.bd .washer{width:${k(23)};height:${k(28)}}`,
-  '@media(prefers-reduced-motion:reduce){.washer .drum.on{animation:none}}',
+  applianceMotionCss,
+  `.bd .machine{width:${k(23)};height:${k(28)}}`,
 ].join('');
 
 /** What moves: the robot and its track, the TV, the speaker, snow and rain. */

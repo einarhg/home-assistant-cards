@@ -5,7 +5,7 @@ import { attrOf, stateOf } from '../../core/ha.ts';
 import { say, sayCount } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
 import { haIcon } from '../../ui/icon.ts';
-import { applianceColour, displayTime, isWaiting, moduleOf, readAppliance, statusWord, timeLeft, wordsOf } from '../../devices/appliance/index.ts';
+import { applianceColour, applianceSvg, isWaiting, moduleOf, readAppliance, statusWord, timeLeft, wordsOf } from '../../devices/appliance/index.ts';
 import type { Appliance, ApplianceState, ProgramChoice } from '../../devices/appliance/index.ts';
 
 export interface LaundryView {
@@ -26,15 +26,15 @@ export function laundrySection(hass: HassStates | undefined, appliance: Applianc
   const picked = program?.options.find(({ value }) => value === (x.program ?? x.shown(program.id)));
   const name = busy || !program ? st.program : picked?.label ?? '';
   return [
-    head(appliance, st, name, !!program, busy || st.finished || isWaiting(hass, appliance)),
+    head(appliance, st, name, !!program, isWaiting(hass, appliance)),
     banners(hass, appliance, st),
     program && !st.off && programs(appliance, st, x, program, others, !!picked),
     buttons(hass, appliance, st, x.stopArmed),
   ].filter(Boolean).join('');
 }
 
-/** The machine with its state, and its program with what is left. `full`: there is a load in it. */
-function head(appliance: Appliance, st: ApplianceState, program: string, choosable: boolean, full: boolean) {
+/** The machine with its state, and its program with what is left. */
+function head(appliance: Appliance, st: ApplianceState, program: string, choosable: boolean, waiting: boolean) {
   const words = wordsOf(appliance);
   const color = applianceColour(st, '#9aa6c0');
   const status = statusWord(appliance, st);
@@ -46,7 +46,7 @@ function head(appliance: Appliance, st: ApplianceState, program: string, choosab
   return [
     `<div class="ttl"><span><ha-icon icon="${words.icon}"></ha-icon>${esc(words.section)}</span>`,
     `<span>${st.cycles ? sayCount(Number(st.cycles), '{n} cycle|{n} cycles', { n: esc(st.cycles) }) : ''}</span></div>`,
-    `<div class="wtop">${machine(st, color, status, full)}<div class="vt" data-a="info" data-e="${esc(appliance.entity)}">`,
+    `<div class="wtop">${applianceSvg(appliance, st, { colour: color, waiting })}<div class="vt" data-a="info" data-e="${esc(appliance.entity)}">`,
     `<div class="big" style="color:${color}">${esc(status)}</div>`,
     `<div class="sub">${esc(line || (st.off || !choosable ? '' : say('Pick a program')))}</div>`,
     st.running || st.paused ? bar : '', '</div></div>',
@@ -119,40 +119,4 @@ function select(id: string, { id: entity, options, fixed }: ProgramChoice, value
     `<div class="selw"><select data-sel="${esc(entity)}" data-w="${esc(id)}" ${disabled || !options.length || fixed ? 'disabled' : ''}>`,
     `${first}${rest}</select><ha-icon icon="mdi:chevron-down"></ha-icon></div>`,
   ].join('');
-}
-
-const RING = 2 * Math.PI * 32; // length of the progress ring
-
-/** Colours of the clothes drawn in the drum. */
-export const CLOTHES = ['#ef6f8e', '#6fa8ef', '#f2c14e', '#8be0a4', '#c28bf2'];
-export const drumContents = CLOTHES.map((fill, i) => {
-  const a = (i / 5) * Math.PI * 2;
-  const x = 50 + 13 * Math.cos(a);
-  const y = 72 + 13 * Math.sin(a);
-  const [cx, cy, turn] = [x.toFixed(1), y.toFixed(1), ((180 * a) / Math.PI + 40).toFixed(0)];
-  return `<ellipse cx="${cx}" cy="${cy}" rx="8" ry="5" transform="rotate(${turn} ${cx} ${cy})" fill="${fill}" opacity=".9"/>`;
-}).join('');
-
-/** The small machine: power light, display (time left or state), progress ring, drum. */
-function machine(st: ApplianceState, color: string, status: string, full: boolean) {
-  const word = status.length > 8 ? `${status.slice(0, 7)}…` : status;
-  const display = st.running && st.secondsLeft != null ? displayTime(st.secondsLeft) : st.offline ? '–' : word.toUpperCase();
-  const done = `${((st.progress / 100) * RING).toFixed(1)} ${RING.toFixed(1)}`;
-  const ring = [
-    `<circle cx="50" cy="72" r="32" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round"`,
-    ` stroke-dasharray="${done}" transform="rotate(-90 50 72)"/>`,
-  ].join('');
-  const tick = '<path d="M39 72 l8 8 l15 -16" fill="none" stroke="#86efac" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>';
-  return `<svg class="wm" viewBox="0 0 100 120">
-    <rect x="6" y="4" width="88" height="112" rx="13" fill="rgba(255,255,255,.1)" stroke="rgba(255,255,255,.4)" stroke-width="2"/>
-    <line x1="6" y1="28" x2="94" y2="28" stroke="rgba(255,255,255,.3)" stroke-width="1.5"/>
-    <circle cx="20" cy="16" r="4" fill="${st.off ? 'rgba(255,255,255,.3)' : color}"/>
-    <rect x="36" y="10" width="44" height="12" rx="3" fill="rgba(0,0,0,.4)"/>
-    <text x="58" y="19.5" text-anchor="middle" font-size="8" font-family="ui-monospace,Menlo,monospace" font-weight="700" fill="${color}">${esc(display)}</text>
-    <circle cx="50" cy="72" r="32" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="4"/>
-    ${st.progress > 0 && (st.running || st.paused) ? ring : ''}
-    <circle cx="50" cy="72" r="26" fill="rgba(8,16,40,.65)"/>
-    ${full ? `<g class="drum ${st.running ? 'on' : ''}">${drumContents}</g>` : ''}
-    ${st.finished ? tick : ''}
-    <ellipse cx="40" cy="58" rx="10" ry="5" transform="rotate(-35 40 58)" fill="#fff" opacity=".14"/></svg>`;
 }
