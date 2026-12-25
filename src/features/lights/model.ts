@@ -6,7 +6,7 @@ import { attrOf, stateObj, stateOf } from '../../core/ha.ts';
 import type { HassState, HassStates } from '../../core/ha.ts';
 import { cap } from '../../core/text.ts';
 import { lampState } from '../../devices/light/lamps.ts';
-import { lightMembers } from '../../devices/light/lights.ts';
+import { brightnessOf, brightnessPct, lightMembers } from '../../devices/light/lights.ts';
 import { nameOf, withoutRoom } from '../../devices/light/scenes.ts';
 import { lampsOnPlan, roomLamp } from '../../home/home.ts';
 import type { Home, HomeLamp, Room } from '../../home/home.ts';
@@ -58,10 +58,10 @@ export function lampsIn(hass: HassStates, { id, name, lamps }: LightRow, home: P
 /** Without the ones that hide while they are offline, such as Christmas lights. */
 export const lampsShown = (hass: HassStates | undefined, lamps: readonly HomeLamp[]) => lamps.filter((lamp) => !lamp.hideOffline || !lampState(hass, lamp).na);
 
-/** What some lamps are at together: how many are on, their average brightness, and the colour of the first. */
-export function together(states: readonly ReturnType<typeof lampState>[]) {
-  const lit = states.filter(({ on }) => on);
-  return { lit: lit.length, level: lit.length ? Math.round(lit.reduce((sum, { pct }) => sum + pct, 0) / lit.length) : 0, rgb: lit[0]?.rgb };
+/** What some lamps are at together: how many are on, how bright their bulbs are, and the colour of the first. */
+export function together(hass: HassStates | undefined, lamps: readonly Pick<HomeLamp, 'lights' | 'colours'>[]) {
+  const lit = lamps.map((lamp) => lampState(hass, lamp)).filter(({ on }) => on);
+  return { lit: lit.length, level: brightnessPct(hass, lamps.flatMap(({ lights }) => lights)), rgb: lit[0]?.rgb };
 }
 
 /** Every light on the page that is on: the rows' lamps and the rooms' groups. */
@@ -76,17 +76,17 @@ export function litLights(hass: HassStates, rows: LightRow[], rooms: LitRoom[]) 
  */
 export function asOneLight(hass: HassStates | undefined, ids: readonly string[]): HassState | undefined {
   const list = ids.flatMap((id) => stateObj(hass, id) ?? []);
-  if (list.length < 2) return list[0];
+  const brightness = brightnessOf(hass, ids);
+  if (list.length < 2) return list[0] && { ...list[0], attributes: { ...list[0].attributes, brightness } };
   const on = list.filter((s) => s.state === 'on');
   const { attributes: look = {} } = on[0] ?? list[0]!;
-  const dimmed = on.filter((s) => s.attributes?.brightness != null);
   const numbers = (name: string, fallback: number) => list.map((s) => Number(s.attributes?.[name] || fallback));
   const sameEffects = list.every((s) => JSON.stringify(s.attributes?.effect_list || []) === JSON.stringify(look.effect_list || []));
   return {
     state: on.length ? 'on' : list.every((s) => s.state === 'unavailable') ? 'unavailable' : 'off',
     attributes: {
       ...look, entity_id: ids, effect_list: sameEffects ? look.effect_list : undefined,
-      brightness: dimmed.length ? Math.round(dimmed.reduce((sum, s) => sum + Number(s.attributes?.brightness), 0) / dimmed.length) : undefined,
+      brightness,
       min_color_temp_kelvin: Math.max(...numbers('min_color_temp_kelvin', 2000)),
       max_color_temp_kelvin: Math.min(...numbers('max_color_temp_kelvin', 6500)),
     },

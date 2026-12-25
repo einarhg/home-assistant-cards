@@ -51,13 +51,13 @@
 <button class="mode" style="--mc:#8a94ad" data-act="mode" data-mode="off" aria-label="Off" aria-pressed="false">
 <ha-icon icon="mdi:power"></ha-icon></button></div></div></div>
 <div class="card light">
-<div class="lvb on tall" style="--lc:255,182,74;--lp:50%" role="slider" aria-label="Living room brightness" aria-valuenow="50" id="lsl"><b></b>
+<div class="lvb on tall" style="--lc:255,182,74;--lp:65%" role="slider" aria-label="Living room brightness" aria-valuenow="65" id="lsl"><b></b>
 <button class="lvb-i" data-act="light" aria-label="Turn off">
 <svg viewBox="-6 -9 76 76" class="bulb">
 <circle class="shine" cx="32" cy="27" r="27" fill="rgb(255,182,74)" opacity="0.35"></circle>
 <path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="rgb(255,182,74)" style="filter:drop-shadow(0 0 6px rgb(255,182,74))" stroke="#fff" stroke-width="2.4" opacity="1"></path>
 <rect x="23" y="52" width="18" height="4" rx="2" fill="#fff" opacity=".5"></rect>
-<rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".5"></rect></svg></button><span class="lvb-n">Living room</span><span class="lvb-v">50%</span></div>
+<rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".5"></rect></svg></button><span class="lvb-n">Living room</span><span class="lvb-v">65%</span></div>
 <button class="lamps" data-act="nav" data-path="lights" aria-label="Each lamp"><span class="lamp on" style="--lc:255,177,110">
 <ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></span><span class="lamp on" style="--lc:255,200,97">
 <ha-icon icon="mdi:track-light"></ha-icon></span><span class="lamp na" style="--lc:255,200,97">
@@ -97,7 +97,7 @@
 [0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Washing · 45 min left"
   tap 1: more-info sensor.demo_washing_machine_operation_state
 [1] data-act=nav data-path=movie "Movie night"
-  tap 1: html -101 +4 073e2f40
+  tap 1: html -101 +4 467a6158
     - <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,182,74,.26),rgba(0,0,0,0) 62%)"></div>
     - <div class="root">
     - <div class="head">
@@ -112,3 +112,9 @@
   tap 1: navigate /harness.html/music
 [5] data-pl=pp ""
   tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}
+[6] slide div.lvb.on.tall "Living room65%"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_5","light.demo_extended_color_light_4_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_extended_color_light_3_2","light.demo_extended_color_light_2_2","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_hall_bulb_1","light.demo_hall_bulb_2"],"brightness_pct":67}; button text "Living room67%"; html -2 +2
+    - <div class="lvb on tall" style="--lc:255,182,74;--lp:65%" role="slider" aria-label="Living room brightness" aria-valuenow="65" id="lsl">
+    + <div class="lvb on tall" style="--lc: 255,182,74; --lp: 67%;" role="slider" aria-label="Living room brightness" aria-valuenow="67" id="lsl">
+    - <span class="lvb-v">65%</span></div>
+    + <span class="lvb-v">67%</span></div>

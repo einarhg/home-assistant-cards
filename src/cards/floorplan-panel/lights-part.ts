@@ -143,7 +143,7 @@ export class LightsPart {
 
   private level({ lamps }: LightRow) {
     const { hass } = this.card.model;
-    return together(lampsShown(hass, lamps).map((lamp) => lampState(hass, lamp)));
+    return together(hass, lampsShown(hass, lamps));
   }
 
   draw() {

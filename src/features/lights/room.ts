@@ -55,7 +55,7 @@ function lampRow(hass: HassStates | undefined, lamp: HomeLamp, n: number) {
 function wholeRow(hass: HassStates | undefined, { name, lamps: all }: LightRow) {
   const lamps = lampsShown(hass, all);
   if (lamps.length < 2 || !brightnessTargets(hass, lamps.flatMap(({ lights }) => lights)).length) return '';
-  const { lit, level, rgb } = together(lamps.map((lamp) => lampState(hass, lamp)));
+  const { lit, level, rgb } = together(hass, lamps);
   return levelBarHtml({
     level, on: lit > 0, name: say('All lights'), label: say('{name} brightness', { name }), value: lit ? `${level}%` : say('Off'), cls: 'all',
     attrs: 'data-light="bar" data-n="all"', ...(rgb && { rgb }), iconHtml: well('all', say('{name} lights', { name }), 'mdi:lightbulb-group'),
@@ -77,7 +77,7 @@ function scenesHtml(scenes: readonly RoomScene[], first = scenes.length) {
 /** The open room's name, what its lamps are at, and its switch. */
 export function roomHeadHtml(hass: HassStates | undefined, { name, icon, lamps: all }: LightRow) {
   const lamps = lampsShown(hass, all);
-  const { lit, level, rgb } = together(lamps.map((lamp) => lampState(hass, lamp)));
+  const { lit, level, rgb } = together(hass, lamps);
   const count = lit ? `${say('{n} of {all} on', { n: lit, all: lamps.length })} · ${level}%` : sayCount(lamps.length, '{n} light · off|{n} lights · off');
   return [
     `<div class="rh"${rgb ? ` style="--g:rgb(${rgb.join(',')})"` : ''}><div class="ri${lit ? ' on' : ''}">${haIcon(icon || 'mdi:home')}</div>`,

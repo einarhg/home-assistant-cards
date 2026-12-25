@@ -21,7 +21,7 @@ const unknown = () => ({ text: say('Unknown'), color: '' });
 /** How bright a room's lit lamps are together. Nothing for a room without lamps. */
 export function brightness(model: PlanModel, { lamps }: MapRoom) {
   if (!lamps.length) return undefined;
-  return together(lampsShown(model.hass, lamps).map((lamp) => model.lampState(lamp))).level;
+  return together(model.hass, lampsShown(model.hass, lamps)).level;
 }
 
 export function roomLabel(model: PlanModel, room: MapRoom, view: PlanView) {

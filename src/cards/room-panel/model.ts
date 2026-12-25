@@ -80,7 +80,7 @@ function light(hass: HassStates | undefined, room: Room) {
     on: state === 'on',
     offline,
     dimmable: !offline && !!room.light && brightnessTargets(hass, [room.light]).length > 0,
-    pct: brightnessPct(hass, room.light),
+    pct: brightnessPct(hass, room.light ? [room.light] : []),
     color: lightColor(hass, room.light),
     rgb: lightRgb(hass, room.light),
     name: attrOf(hass, room.light, 'friendly_name') || room.name,

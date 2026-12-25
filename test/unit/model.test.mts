@@ -7,7 +7,7 @@ import { route } from '../../src/cards/floorplan-panel/track.ts';
 import { rangeOf, scaleOf } from '../../src/features/climate/chart.ts';
 import type { Metric } from '../../src/features/climate/chart.ts';
 import type { Target } from '../../src/devices/climate/thermostat.ts';
-import { asOneLight, lampsIn, namedLamps } from '../../src/features/lights/model.ts';
+import { asOneLight, lampsIn, namedLamps, together } from '../../src/features/lights/model.ts';
 import { roomTile } from '../../src/features/lights/tile.ts';
 import { SceneList, roomScenes } from '../../src/devices/light/scenes.ts';
 import { unitsOf } from '../../src/core/units.ts';
@@ -18,7 +18,7 @@ import type { HistoryResult } from '../../src/core/history.ts';
 import type { Point } from '../../src/home/plan.ts';
 import type { HassState } from '../../src/core/ha.ts';
 import { roomLights } from '../../src/devices/light/lamps.ts';
-import { brightnessTargets, switchLights } from '../../src/devices/light/lights.ts';
+import { brightnessPct, brightnessTargets, switchLights } from '../../src/devices/light/lights.ts';
 import { device, exampleHome } from '../example.mts';
 
 const home = exampleHome();
@@ -126,6 +126,38 @@ test('lights that are set together show their average, and only the warmth that 
   } }, ['light.a', 'light.b', 'light.c'])!;
   assert.equal(both.state, 'on');
   assert.deepEqual(['brightness', 'min_color_temp_kelvin', 'max_color_temp_kelvin', 'effect_list'].map((name) => both.attributes?.[name]), [150, 2200, 4000, undefined]);
+});
+
+test('a room is as bright on the Home Map as its light group, which its panel shows: by its bulbs, without what can’t be dimmed', () => {
+  const shared = exampleHome((s) => { s.rooms.living!.light = 'light.group'; });
+  const plan = shared.floors[0]!;
+  const living = plan.rooms.find(({ id }) => id === 'living')!;
+  living.lamps = [{ ...living.lamps[0]!, lights: ['light.a', 'light.b', 'light.c'] }, { ...living.lamps[0]!, lights: ['light.d'] }, { ...living.lamps[0]!, lights: ['switch.tree'] }];
+  const hass = { ...noServices, states: {
+    'light.group': state({ brightness: 114, entity_id: ['light.a', 'light.b', 'light.c', 'light.d'], supported_color_modes: ['brightness'] }),
+    'light.a': state({ brightness: 51 }), 'light.b': state({ brightness: 51 }), 'light.c': state({ brightness: 102 }), 'light.d': state({ brightness: 255 }),
+    'switch.tree': state(),
+  } as Record<string, HassState> };
+  const map = () => roomLabel(new PlanModel(hass, shared, plan, false), living, 'brightness').text;
+  const group = () => `${brightnessPct(hass, [living.light!])}%`;
+  assert.deepEqual([map(), group()], ['45%', '45%']);
+  assert.equal(together(hass, living.lamps).lit, 3, 'the plug still counts as a lamp that is on');
+  hass.states['light.d'] = { state: 'off' };
+  assert.deepEqual([map(), group()], ['27%', '27%'], 'a bulb that is off doesn’t make the others darker');
+  for (const id of ['light.group', 'light.a', 'light.b', 'light.c']) hass.states[id] = { state: 'off' };
+  assert.equal(map(), '100%', 'only the plug is on');
+  hass.states['switch.tree'] = { state: 'off' };
+  assert.deepEqual([map(), group()], ['Off', '0%']);
+});
+
+test('a group speaks for bulbs that don’t say how bright they are', () => {
+  const states = {
+    'light.group': state({ brightness: 128, entity_id: ['light.gone', 'light.silent'] }), 'light.silent': state(), 'light.dim': state({ brightness: 1 }),
+    'light.twice': state({ brightness: 60, entity_id: ['light.dim', 'light.off'] }), 'light.off': { state: 'off' },
+  };
+  const pct = (...ids: string[]) => brightnessPct({ states }, ids);
+  assert.deepEqual([pct('light.group'), pct('light.dim'), pct('light.silent'), pct('light.off'), pct()], [50, 1, 100, 0, 0]);
+  assert.equal(pct('light.twice', 'light.dim'), 1, 'each bulb counts once, however often it is named');
 });
 
 test('scenes are the favourites, then the ones used last, and stay in place while the room is open', () => {

@@ -104,6 +104,9 @@ effects, and so does holding the lamp on the plan of Lights. The scenes start wi
 whatever their IDs, then come the ones named like the room's light, used last first. They keep their places until the
 room is opened again.
 
+The level of a room or a lamp is the average of its bulbs that are on, the same on every card and in Home Assistant's
+light groups. What can only be on or off, such as a plug, doesn't count. Where nothing else is on, the level is 100%.
+
 Lights of the room's `light` group that are no lamp on the plan are at the end. Numbered ones, like "Spot 1" and "Spot
 2", are one lamp there, unless `home.separate_lights` has their name. Lights in no group (`more_lights`) count for the
 room like the others: a tap on its tile turns off whatever is on.

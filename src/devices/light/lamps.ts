@@ -12,7 +12,7 @@ type Bulbs = Pick<Lamp, 'lights' | 'colours'>;
 export const bulbRgb = ({ colours }: Pick<Lamp, 'colours'>, n: number, said: number[]) => (colours ? rgbOf(colours[n % colours.length]!) : said);
 
 /**
- * A lamp's state: na (all its lights unavailable), on, pct (brightness 1–100 of the brightest light),
+ * A lamp's state: na (all its lights unavailable), on, pct (how bright its lights are together, 1–100),
  * rgb (its first colour in the settings, else that of the first light that is on), and n of `of` lights on.
  */
 type LampState =
@@ -25,7 +25,7 @@ export function lampState(hass: HassStates | undefined, { lights, colours }: Bul
   if (!known.length) return { na: true, on: false, pct: 0, rgb: WARM_RGB };
   if (!on.length) return { on: false, pct: 0, rgb: WARM_RGB };
   const rgb = bulbRgb({ colours }, 0, lightRgb(hass, on[0]));
-  return { on: true, pct: Math.max(...on.map((id) => brightnessPct(hass, id))), rgb, n: on.length, of: known.length };
+  return { on: true, pct: brightnessPct(hass, on), rgb, n: on.length, of: known.length };
 }
 
 /** What to switch for a lamp: its light, or the light group with exactly its lights, else all its lights. */

@@ -92,12 +92,28 @@ export function effectsOf(hass: StateSource, id?: string) {
   return effects.includes('off') ? effects : [];
 }
 
-/** Brightness 1–100 while on (100 when it doesn't report one), 0 when off. */
-export const brightnessPct = (hass: StateSource, id?: string) => {
-  const b = attrOf(hass, id, 'brightness');
-  if (stateOf(hass, id) !== 'on') return 0;
-  return b != null ? Math.max(1, Math.round((Number(b) / 255) * 100)) : 100;
-};
+/**
+ * The brightness (1–255) of some lights together: the average of every bulb that is on, as Home Assistant has it for a group. What
+ * can only be on or off, such as a plug, has none and doesn't count. A group whose bulbs say none stands for them. Nothing when
+ * none of the lights says one.
+ */
+export function brightnessOf(hass: StateSource, ids: readonly string[]) {
+  const read = (lights: readonly string[]) => lights.flatMap((id) => {
+    const b = stateOf(hass, id) === 'on' ? attrOf(hass, id, 'brightness') : null;
+    return b == null ? [] : [[id, Number(b)] as const];
+  });
+  const bulbs = new Map(ids.filter((id) => stateOf(hass, id) === 'on').flatMap((id) => {
+    const said = read(lightMembers(hass, [id]));
+    return said.length ? said : read([id]);
+  }));
+  return bulbs.size ? [...bulbs.values()].reduce((sum, b) => sum + b, 0) / bulbs.size : undefined;
+}
+
+/** How bright some lights are together: 1–100 while any is on (100 when none says how bright), 0 when all are off. */
+export function brightnessPct(hass: StateSource, ids: readonly string[]) {
+  if (!ids.some((id) => stateOf(hass, id) === 'on')) return 0;
+  return Math.max(1, Math.round(((brightnessOf(hass, ids) ?? 255) / 255) * 100));
+}
 
 /** The light's colour as CSS, or warm white. */
 export const lightColor = (hass: StateSource, id?: string) => {

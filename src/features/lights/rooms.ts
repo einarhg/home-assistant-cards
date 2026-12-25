@@ -23,7 +23,7 @@ function lampButton(lamp: LightRow['lamps'][number], { on, na, rgb }: ReturnType
 /** A room's bar. `i` is its place in the list of rooms, `shown` whether it is the open one. */
 export function roomBarHtml(hass: HassStates | undefined, row: LightRow, i: number, shown: boolean) {
   const states = row.lamps.map((lamp) => lampState(hass, lamp));
-  const { level, rgb } = together(states);
+  const { level, rgb } = together(hass, row.lamps);
   const { name } = row;
   const tap = say(level ? '{name} lights off [tap]' : '{name} lights on [tap]', { name });
   const lamps = row.lamps.map((lamp, n) => (states[n]!.na && lamp.hideOffline ? '' : lampButton(lamp, states[n]!, i, n))).join('');

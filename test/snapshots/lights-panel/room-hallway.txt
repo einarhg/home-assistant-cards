@@ -18,9 +18,9 @@
 <ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></button>
 <button class="lamp on" style="--lc:255,214,180" data-rooms="lamp" data-i="0" data-n="1" title="Table" aria-label="Table off">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></button></span></div>
-<div class="lvb on" style="--lc:255,189,86;--lp:54%" role="slider" aria-label="Living room brightness" aria-valuenow="54" data-rooms="bar" data-i="1"><b></b>
+<div class="lvb on" style="--lc:255,189,86;--lp:51%" role="slider" aria-label="Living room brightness" aria-valuenow="51" data-rooms="bar" data-i="1"><b></b>
 <button class="lvb-i" data-rooms="switch" data-i="1" aria-label="Living room lights off">
-<ha-icon icon="mdi:sofa"></ha-icon></button><span class="lvb-n">Living room</span><span class="lvb-v">54%</span><span class="lvb-b">
+<ha-icon icon="mdi:sofa"></ha-icon></button><span class="lvb-n">Living room</span><span class="lvb-v">51%</span><span class="lvb-b">
 <button class="lamp on" style="--lc:255,189,86" data-rooms="lamp" data-i="1" data-n="0" title="Ceiling" aria-label="Ceiling off">
 <ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></button>
 <button class="lamp on" style="--lc:255,179,68" data-rooms="lamp" data-i="1" data-n="1" title="Tri" aria-label="Tri off">

@@ -58,7 +58,7 @@ export function adjustHtml(name: string, light: HassState, count: number) {
   const id = 'light.shown';
   const hass = { states: { [id]: light } };
   const on = stateOf(hass, id) === 'on';
-  const pct = brightnessPct(hass, id);
+  const pct = brightnessPct(hass, [id]);
   const dimmable = isDimmable(hass, id);
   return [
     `<div class="ad-top" style="--g:${lightColor(hass, id)}">`,
