@@ -1,5 +1,5 @@
-// The Home Map itself: its life (options, hass, timers), when to redraw, fitting the plan to the screen, and placing
-// popups. Its parts share one PlanModel per update. index.ts lists them.
+// The Home Map itself: its life (options, hass, timers), which floor and room show, and when to redraw. Its parts share one PlanModel
+// per update. index.ts lists them.
 
 import { attrOf } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
@@ -14,16 +14,12 @@ import { warnings } from '../../features/warnings/warnings.ts';
 import { BaseCard } from '../../ui/base-card.ts';
 import { ThermostatTargets } from '../../devices/climate/thermostat.ts';
 import { ConfirmTap } from '../../ui/confirm-tap.ts';
-import { barHeight, menuIsStuck } from '../../ui/menu.ts';
-import { textScale } from '../../ui/text-size.ts';
 import { skyGradient, skyPhase } from '../../ui/sky.ts';
 import { wireActions } from './actions.ts';
 import { CleanPart } from './clean-part.ts';
 import { ClimatePart } from './climate-part.ts';
 import { GlowPart } from './glow-part.ts';
 import { HeaderPart } from './header-part.ts';
-import { LabelFit } from './label-fit.ts';
-import { floorsOnPanel, isTurned, layoutFor } from './layout.ts';
 import { atLevel, LightsPart } from './lights-part.ts';
 import { MapPart } from './map-part.ts';
 import { MediaPart } from './media-part.ts';
@@ -31,9 +27,10 @@ import { PlanModel } from './model.ts';
 import type { MapHass } from './model.ts';
 import { MusicPart } from './music-part.ts';
 import { OverlayPart } from './overlay-part.ts';
-import { pageHtml, placeFloors } from './page.ts';
+import { pageHtml } from './page.ts';
 import { PopupPart } from './popup-part.ts';
 import { RobotPart } from './robot-part.ts';
+import { ScreenPart } from './screen-part.ts';
 import { SheetPart } from './sheet-part.ts';
 import { SidePart } from './side-part.ts';
 import { CSS } from './styles.ts';
@@ -77,8 +74,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   sheet: SheetPart;
   music: MusicPart;
   popup: PopupPart;
-  private fit = new LabelFit(this.shadowRoot);
-  private resizer: ResizeObserver | undefined;
+  screen: ScreenPart;
   private clockTimer: ReturnType<typeof setInterval> | undefined;
   private previewing: ReturnType<typeof setTimeout> | undefined;
 
@@ -101,6 +97,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.sheet = new SheetPart(this);
     this.music = new MusicPart(this);
     this.popup = new PopupPart(this);
+    this.screen = new ScreenPart(this);
   }
 
   protected override get defaults() { return {}; }
@@ -151,25 +148,20 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     return { columns: 'full', rows: 12 };
   }
 
-  private onResize = () => this.fitPlan();
-
   override start() {
-    window.addEventListener('resize', this.onResize);
-    if (!this.resizer) this.resizer = new ResizeObserver(() => this.fitPlan());
-    this.resizer.observe(this);
+    this.screen.connect();
     this.tabs.connect();
     if (this.hass) this.redraw();
     this.clockTimer = setInterval(() => {
       this.header.drawClock();
-      this.findMenu(); // kiosk mode can hide it later than the bar, and then nothing changes size
+      this.screen.findMenu(); // kiosk mode can hide it later than the bar, and then nothing changes size
       if (this.hass) this.update(this.hass);
     }, 1e4);
   }
 
   override stop(leaving: boolean) {
-    window.removeEventListener('resize', this.onResize);
+    this.screen.disconnect();
     this.tabs.disconnect();
-    if (this.resizer) this.resizer.disconnect();
     clearInterval(this.clockTimer);
     if (leaving) this.targets.flush();
     else this.targets.cancel();
@@ -233,7 +225,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     for (const name of ['lights', 'climate', 'chores']) this.classList.toggle(name, tab === name);
     if (!this.hass) return;
     this.redraw();
-    this.fitPlan();
+    this.screen.fitPlan();
   }
 
   override signature() {
@@ -250,55 +242,15 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     }
     this.classList.add('v2'); // the CSS lays the page out under .v2
     this.style.setProperty('--last-seen', `"${say('Last seen')}"`); // beside a robot whose place is old
-    this.fitPlan(true);
+    this.screen.fitPlan(true);
   }
 
-  /** Shows the button for Home Assistant's menu where nothing else opens it. */
-  private findMenu() {
-    this.classList.toggle('stuck', menuIsStuck(this, this.hass));
-  }
-
-  /** Sizes the plan to the stage; rebuilds it when it has to lie the other way round. */
-  private fitPlan(force = false) {
-    const sr = this.shadowRoot;
-    const stage = sr.getElementById('stage');
-    const plan = sr.getElementById('plan');
-    if (!stage || !plan) return;
-    const { width } = this.getBoundingClientRect();
-    const text = textScale(sr);
-    const layout = layoutFor(width, text);
-    this.style.setProperty('--text', String(text));
-    this.findMenu();
-    for (const [name, on] of Object.entries(layout)) this.classList.toggle(name, on);
-    // Use layout coordinates so scrolling doesn't move the room panel or resize the plan.
-    const top = stage.parentElement!.offsetTop;
-    this.style.setProperty('--map-top', `${top}px`);
-    const room = Math.max(240, (sr.getElementById('root')?.clientHeight ?? 0) - top - 12);
-    this.style.setProperty('--stH', `${room}px`);
-    const { view } = this.floor;
-    const turned = isTurned(layout, view);
-    const [pw, ph] = turned ? [view.h, view.w] : [view.w, view.h];
-    this.classList.toggle('turned', turned);
-    this.style.setProperty('--plan', `${pw}/${ph}`);
-    placeFloors(sr, floorsOnPanel(layout, stage.clientWidth, room, [pw, ph]));
-    if (this.popup.panel) this.placePopup(sr.getElementById('wpop')!);
-    const w = stage.clientWidth;
-    const h = stage.clientHeight;
-    if (!w || !h) return;
-    const k = Math.min(w / pw, h / ph);
-    if (k) {
-      plan.style.width = pw * k + 'px';
-      plan.style.height = ph * k + 'px';
-      this.style.setProperty('--k', k.toFixed(4));
-      this.makeRoom();
-    }
-    if (turned !== this.portrait || force) {
-      this.portrait = turned;
-      this.glow.reset();
-      this.map.build(new PlanModel(this.hass, this.home, this.floor, turned, this.room));
-      if (this.hass) this.redraw();
-      requestAnimationFrame(() => this.fitPlan());
-    }
+  /** Lays the plan the other way round, or the same way anew. */
+  turn(portrait: boolean) {
+    this.portrait = portrait;
+    this.glow.reset();
+    this.map.build(new PlanModel(this.hass, this.home, this.floor, portrait, this.room));
+    if (this.hass) this.redraw();
   }
 
   /** Draws everything from the current HA state, part by part. */
@@ -329,12 +281,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.map.drawWeather(this.model);
     this.sheet.draw();
     this.overlay.draw();
-    this.makeRoom();
-  }
-
-  /** Where labels on the plan are in each other's way. */
-  private makeRoom() {
-    this.fit.fit(this.style.getPropertyValue('--k'), this.lights.open || this.climate.view !== 'light');
+    this.screen.makeRoom();
   }
 
   /** The banner over everything: smoke, gas or a leak. */
@@ -380,20 +327,5 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   setText(id: string, text: string) {
     const el = this.shadowRoot.getElementById(id);
     if (el && el.textContent !== text) el.textContent = text;
-  }
-
-  /** Phone layout: the card is taller than the screen, so popups go where the user is looking. */
-  visibleBox() {
-    const r = this.getBoundingClientRect();
-    const t = Math.max(r.top, barHeight(this) || 0);
-    const b = Math.min(r.bottom, window.innerHeight);
-    return { top: Math.max(0, Math.round(t - r.top)), h: Math.max(220, Math.round(b - t)) };
-  }
-
-  placePopup(pop: HTMLElement) {
-    if (this.matches('.isport')) {
-      const v = this.visibleBox();
-      Object.assign(pop.style, { top: `${v.top}px`, bottom: 'auto', height: `${v.h}px` });
-    } else Object.assign(pop.style, { top: '', bottom: '', height: '' });
   }
 }

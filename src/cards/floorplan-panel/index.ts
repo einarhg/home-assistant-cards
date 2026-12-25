@@ -2,7 +2,7 @@
 // the room sheet; above it the top bar with the tabs, beside it the side panel (music, weather, vacuums, buttons). In Lights
 // the same plan shows only light, in Climate how warm the rooms are, and in Chores it picks rooms for the vacuum.
 //
-//   card.ts              the card: floor, hass, when to redraw, fitting the plan, what the parts share
+//   card.ts              the card: floor, hass, when to redraw, what the parts share
 //                        (extends the shared BaseCard); each part keeps its own state, taps and drawing:
 //   map-part.ts            the floor plan: lights, rooms, TV
 //   glow-part.ts           light on the floor from lamps, sun and moon
@@ -18,6 +18,7 @@
 //   sheet-part.ts          the room sheet and its buttons
 //   music-part.ts          which speaker it controls, and the player's taps
 //   popup-part.ts          a robot's settings, dock and upkeep
+//   screen-part.ts         the size of the plan and its layout for this screen, and where popups go
 //   plan-view.ts         the plan as HTML: the drawing, names, light buttons
 //   labels.ts            what a room's name says, and its colour
 //   room-tiles.ts        a tile for each room over the plan, and how what is on the plan flies there and back

@@ -41,7 +41,7 @@ export class PopupPart {
       box.appendChild(this.panel);
       box.scrollTop = 0;
     }
-    this.card.placePopup(pop);
+    this.card.screen.placePopup(pop);
     pop.querySelector('button')?.focus({ preventScroll: true });
   }
 }
