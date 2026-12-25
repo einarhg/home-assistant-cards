@@ -15,8 +15,13 @@ export const fancyCards: Behavior[] = [{
         clipped: cells.filter((cell) => getComputedStyle(cell.querySelector('svg')!).overflow !== 'visible').length,
         outside: cells.filter((cell) => {
           const tile = cell.getBoundingClientRect();
-          return Array.from(cell.querySelectorAll('svg path:not(.hit), svg .mk'), (part) => part.getBoundingClientRect())
-            .some((part) => part.left < tile.left || part.right > tile.right || part.top < tile.top);
+          // Not by getBoundingClientRect: Chromium leaves the line's width out there, and Firefox adds four times as much.
+          return Array.from(cell.querySelectorAll<SVGGraphicsElement>('svg path:not(.hit), svg .mk')).some((part) => {
+            const { x, y, width } = part.getBBox();
+            const { a: scale, e: left, f: top } = part.getScreenCTM()!;
+            const line = parseFloat(getComputedStyle(part).strokeWidth) / 2;
+            return left + scale * (x - line) < tile.left || left + scale * (x + width + line) > tile.right || top + scale * (y - line) < tile.top;
+          });
         }).length,
         glow: Array.from({ length: 11 }, (_, i) => {
           if (pulse) pulse.currentTime = length * i / 11;
