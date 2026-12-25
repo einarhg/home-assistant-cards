@@ -179,7 +179,7 @@ export const floorplanPanel: Behavior[] = [
       assert.deepEqual((await names()).sort(), ['Balcony', 'Bathroom', 'Bedroom', 'Kitchen', 'Living room', 'Office']);
       assert.equal(await tiles.locator('.cr-day').count(), 2, 'the others have no history here');
       assert.equal(await page.locator('#climate-view button').count(), 0, 'one choice of what to see, not two');
-      assert.match(await tiles.filter({ hasText: 'Bedroom' }).textContent() ?? '', /^BedroomTarget 21\.0°Heated for 14 h19\.5°/);
+      assert.match(await tiles.filter({ hasText: 'Bedroom' }).textContent() ?? '', /^Bedroom\s*Target 21\.0°\s*Heated for 14 h\s*19\.5°/);
       await tiles.filter({ hasText: 'Kitchen' }).click();
       assert.equal(await page.locator('#climate-room .cr-name').textContent(), 'Kitchen');
       assert.equal(await page.locator('#overlay .sel .rd-n').textContent(), 'Kitchen');
@@ -210,7 +210,7 @@ export const floorplanPanel: Behavior[] = [
       await button.click();
       const tile = page.locator('#overlay .rd', { hasText: 'Bedroom' });
       await tile.waitFor();
-      assert.match(await tile.textContent() ?? '', /^BedroomTarget 21\.0°Heated for 37 h/);
+      assert.match(await tile.textContent() ?? '', /^Bedroom\s*Target 21\.0°\s*Heated for 37 h/);
       assert.deepEqual([await picked('#overlay'), await room.locator('[data-climate=period]').count()], [['Week'], 0], 'one choice of how far, not two');
       await page.locator('#climate-period', { hasText: 'Month' }).locator('[data-v=month]').click();
       assert.match(await button.textContent() ?? '', /Last 30 days/);

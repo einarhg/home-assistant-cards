@@ -5,12 +5,13 @@ import type { Word } from '../../core/languages.ts';
 import { clamp, oneDecimal } from '../../core/num.ts';
 import { say } from '../../core/say.ts';
 import { dateText, midnights, timeText } from '../../core/time.ts';
-import { esc } from '../../core/text.ts';
 import { celsius } from '../../core/units.ts';
 import { targetEnds, targetText } from '../../devices/climate/thermostat.ts';
 import type { Spell } from '../../devices/climate/spells.ts';
 import type { Home } from '../../home/home.ts';
 import { humidityColor, tempColor } from '../../ui/colors.ts';
+import { html, svg } from '../../ui/html.ts';
+import type { Html } from '../../ui/html.ts';
 import { HOUR } from './history.ts';
 import type { Period } from './history.ts';
 
@@ -98,28 +99,28 @@ function targetPath(chart: Chart, { at, up }: ReturnType<typeof placesIn>) {
       }
       [shown, until] = [v, to];
     }
-    return path && `<path class="aim" d="${path}"/>`;
-  }).join('');
+    return path ? svg`<path class="aim" d=${path}></path>` : '';
+  });
 }
 
 /** The day between two values. `name` is the chart's own on its page: its colours go by it. */
-function drawing(chart: Chart, range: Range, name: string, { units }: Look, lines = '') {
+function drawing(chart: Chart, range: Range, name: string, { units }: Look, lines: Html | '' = '') {
   const { values, now, metric, spells } = chart;
   const where = placesIn(chart, range), { at, part, up } = where;
   // The colours of the values from the bottom to the top, and the same again for what is below the line, fading downwards.
   const paint = (id: string, opacity: (share: number) => number) => {
     const stops = [0, 0.25, 0.5, 0.75, 1].map((share) => {
       const colour = COLOURS[metric](range[0] + share * (range[1] - range[0]), units);
-      return `<stop offset="${share}" stop-color="${colour}" stop-opacity="${opacity(share).toFixed(2)}"/>`;
+      return svg`<stop offset=${share} stop-color=${colour} stop-opacity=${opacity(share).toFixed(2)}></stop>`;
     });
-    return `<linearGradient id="${name}-${id}" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="0">${stops.join('')}</linearGradient>`;
+    return svg`<linearGradient id="${name}-${id}" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="0">${stops}</linearGradient>`;
   };
   const columns = metric === 'valve';
   const width = 100 / values.length;
   const column = (v: number | null, i: number) => {
     if (v == null) return '';
     const height = Math.max(1, up(v));
-    return `<rect x="${(part(i) - 0.36 * width).toFixed(2)}" y="${down(height)}" width="${(0.72 * width).toFixed(2)}" height="${places(height)}"/>`;
+    return svg`<rect x=${(part(i) - 0.36 * width).toFixed(2)} y=${down(height)} width=${(0.72 * width).toFixed(2)} height=${places(height)}></rect>`;
   };
   // A gap starts a new line. The last one goes on to what it is now.
   const runs: string[][] = [[]];
@@ -129,24 +130,19 @@ function drawing(chart: Chart, range: Range, name: string, { units }: Look, line
   const drawn = runs.filter(({ length }) => length);
   const edge = (point: string) => point.split(' ')[0]!;
   const spell = ({ from, to, doing }: Spell) =>
-    (doing ? `<i class="spell ${doing}" style="left:${places(at(from))}%;width:${places(at(to) - at(from))}%"></i>` : '');
-  return [
-    ...spells.map(spell),
-    '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs>',
-    paint('line', () => 1), paint('area', (share) => (columns ? 0.45 + 0.55 * share : 0.04 + 0.36 * share)), '</defs>', lines,
-    columns ? `<g fill="url(#${name}-area)">${values.map(column).join('')}</g>` : [
-      `<path fill="url(#${name}-area)" d="${drawn.map((run) => `M${edge(run[0]!)} 100L${run.join('L')}V100Z`).join('')}"/>`,
-      targetPath(chart, where),
-      `<path class="line" stroke="url(#${name}-line)" d="${drawn.map((run) => `M${run.join('L')}`).join('')}"/>`,
-    ].join(''),
-    '</svg>',
-  ].join('');
+    (doing ? html`<i class="spell ${doing}" style="left:${places(at(from))}%;width:${places(at(to) - at(from))}%"></i>` : '');
+  return html`${spells.map(spell)}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs>
+    ${paint('line', () => 1)}${paint('area', (share) => (columns ? 0.45 + 0.55 * share : 0.04 + 0.36 * share))}</defs>${lines}
+    ${columns ? svg`<g fill="url(#${name}-area)">${values.map(column)}</g>` : svg`
+      <path fill="url(#${name}-area)" d=${drawn.map((run) => `M${edge(run[0]!)} 100L${run.join('L')}V100Z`).join('')}></path>
+      ${targetPath(chart, where)}
+      <path class="line" stroke="url(#${name}-line)" d=${drawn.map((run) => `M${run.join('L')}`).join('')}></path>`}</svg>`;
 }
 
 /** The day in little space, without numbers. */
 export const smallChart = (chart: Chart, name: string, look: Look) => drawing(chart, rangeOf(chart, look.units), name, look);
 
-const dot = (left: number, up: number, colour: string) => `<i class="pt" style="left:${places(left)}%;bottom:${places(up)}%;background:${colour}"></i>`;
+const dot = (left: number, up: number, colour: string) => html`<i class="pt" style="left:${places(left)}%;bottom:${places(up)}%;background:${colour}"></i>`;
 
 /** What the highest and the lowest of the day were, where they were. Nothing when both are the same. */
 function peaks({ values, metric }: Chart, { part, up }: ReturnType<typeof placesIn>) {
@@ -154,8 +150,8 @@ function peaks({ values, metric }: Chart, { part, up }: ReturnType<typeof places
   const most = known.reduce((a, b) => (b.v > a.v ? b : a)), least = known.reduce((a, b) => (b.v < a.v ? b : a));
   if (metricText(metric, most.v) === metricText(metric, least.v)) return '';
   const words = ({ v, i }: typeof most, look: string) =>
-    `<span class="peak ${look}" style="left:clamp(2ch,${places(part(i))}%,100% - 2ch);bottom:${places(up(v))}%">${metricText(metric, v)}</span>`;
-  return words(most, 'most') + (metric === 'valve' ? '' : words(least, 'least'));
+    html`<span class="peak ${look}" style="left:clamp(2ch,${places(part(i))}%,100% - 2ch);bottom:${places(up(v))}%">${metricText(metric, v)}</span>`;
+  return [words(most, 'most'), metric === 'valve' ? '' : words(least, 'least')];
 }
 
 /** The times that are named below a chart: four of a day, the days of a week, and the Mondays of a month. */
@@ -181,14 +177,12 @@ export function largeChart(chart: Chart, name: string, look: Look) {
   // A day has its room in the styles. Of a longer period each has what there is up to the next one.
   const room = period === 'day' || !times[1] ? '' : `;max-width:calc(${places(at(times[1].at) - at(times[0]!.at))}cqw - .5ch)`;
   const across = scale.map((v) => `M0 ${down(up(v))}H100`), upright = times.map((time) => `M${places(at(time.at))} 0V100`);
-  const lines = `<path class="grid" d="${[...across, ...upright].join('')}"/>`;
-  return [
-    `<div class="day"><div class="day-y">${scale.map((v) => `<span style="bottom:${places(up(v))}%">${number(v)}</span>`).join('')}</div>`,
-    `<div class="day-in">${drawing(chart, range, name, look, lines)}${peaks(chart, where)}`,
-    `${now == null || metric === 'valve' ? '' : dot(100, up(now), COLOURS[metric](now, look.units))}</div><div class="day-x">`,
-    ...times.map((time) => `<span class="day-t" style="margin-left:${places(at(time.at))}cqw${room}">${esc(time.text)}</span>`),
-    `<b>${say('now')}</b></div></div>`,
-  ].join('');
+  const lines = svg`<path class="grid" d=${[...across, ...upright].join('')}></path>`;
+  return html`<div class="day"><div class="day-y">${scale.map((v) => html`<span style="bottom:${places(up(v))}%">${number(v)}</span>`)}</div>
+    <div class="day-in">${drawing(chart, range, name, look, lines)}${peaks(chart, where)}
+      ${now == null || metric === 'valve' ? '' : dot(100, up(now), COLOURS[metric](now, look.units))}</div>
+    <div class="day-x">${times.map((time) => html`<span class="day-t" style="margin-left:${places(at(time.at))}cqw${room}">${time.text}</span>`)}
+      <b>${say('now')}</b></div></div>`;
 }
 
 /** When a part was: of longer periods the day and the hour, as each part is an average of some. */
@@ -198,7 +192,7 @@ function whenText(time: number, period: Period, look: Look) {
   return `${dateText(hour, look, { weekday: 'short', ...(period === 'month' ? { day: 'numeric' } : {}) })} ${timeText(hour, look)}`;
 }
 
-/** What the chart says at a share of its width, 0 to 1: HTML to lay over it. */
+/** What the chart says at a share of its width, 0 to 1, to lay over it. */
 export function readingAt(chart: Chart, share: number, look: Look) {
   const { period, start, end, values, metric, spells, open } = chart;
   const { part, up } = placesIn(chart, rangeOf(chart, look.units));
@@ -212,11 +206,9 @@ export function readingAt(chart: Chart, share: number, look: Look) {
     valve != null && valve >= 0.5 && say('{n}% open', { n: Math.round(valve) }),
   ].filter(Boolean).join(' · ');
   const left = places(part(i));
-  return [
-    `<i class="read-at" style="left:${left}%"></i>${v == null ? '' : dot(part(i), up(v), COLOURS[metric](v, look.units))}`,
-    `<div class="read" style="left:${left}%;transform:translateX(-${left}%)"><b>${metricText(metric, v)}</b> ${esc(whenText(time, period, look))}`,
-    about && `<span>${esc(about)}</span>`, '</div>',
-  ].join('');
+  return html`<i class="read-at" style="left:${left}%"></i>${v == null ? '' : dot(part(i), up(v), COLOURS[metric](v, look.units))}
+    <div class="read" style="left:${left}%;transform:translateX(-${left}%)"><b>${metricText(metric, v)}</b> ${whenText(time, period, look)}${
+      about ? html`<span>${about}</span>` : ''}</div>`;
 }
 
 /** The lines and columns of both charts, and the room for the numbers of the large one. */

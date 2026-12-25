@@ -1,6 +1,6 @@
 // The settings, dock and upkeep of a robot vacuum, a card each, for the popups in Chores on the Home Map.
 //
-//   view.ts     each card as HTML
+//   view.ts     each card
 //   styles.ts   their CSS
 //   panel.ts    this file: the element, and what each button does
 //
@@ -15,6 +15,7 @@ import type { Vacuum, VacuumCommand } from '../../devices/vacuum/index.ts';
 import { devicesOf } from '../../home/home.ts';
 import { BaseCard } from '../../ui/base-card.ts';
 import { ConfirmTap } from '../../ui/confirm-tap.ts';
+import { html } from '../../ui/html.ts';
 import { styles } from './styles.ts';
 import * as view from './view.ts';
 
@@ -28,7 +29,6 @@ class RobotPanel extends BaseCard<Options, HassStates & HassServices> {
   private confirm = new ConfirmTap(() => this.redraw()); // Reset on a part needs two taps
   private control = new VacuumControl(this);
   private vacuum: Vacuum | undefined;
-  private body = '';
 
   protected override get defaults(): Options { return { vacuum: '', part: 'settings' }; }
   static override styles = styles;
@@ -39,14 +39,9 @@ class RobotPanel extends BaseCard<Options, HassStates & HassServices> {
     this.confirm.clear();
   }
 
-  override signature(hass: HassStates | undefined) {
-    this.pending.settle(hass);
-    this.body = this.vacuum ? this.partHtml(hass, this.vacuum) : '';
-    return this.body;
-  }
-
   override render() {
-    return this.body;
+    this.pending.settle(this.hass);
+    return this.vacuum ? this.partHtml(this.hass, this.vacuum) : html``;
   }
 
   private partHtml(hass: HassStates | undefined, vacuum: Vacuum) {

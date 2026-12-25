@@ -8,7 +8,7 @@ import type { HassWebSocket } from '../../core/history.ts';
 import { say } from '../../core/say.ts';
 import { durationText } from '../../core/time.ts';
 import type { Room } from '../../home/home.ts';
-import { esc } from '../../core/text.ts';
+import { html, nothing } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { panelCss } from '../../ui/panel.ts';
 import { pageHeight } from '../../ui/styles.ts';
@@ -33,7 +33,7 @@ export class Heating extends BaseCard<object, Hass> {
   private reader = new ChartReader(this.shadowRoot, (id, share) => {
     const room = this.rooms.find((one) => one.id === id);
     const chart = room && this.chartOf(room);
-    return !chart || typeof chart === 'string' ? '' : readingAt(chart, share, this.home);
+    return !chart || typeof chart === 'string' ? nothing : readingAt(chart, share, this.home);
   });
 
   override reset() {
@@ -80,13 +80,13 @@ export class Heating extends BaseCard<object, Hass> {
   private trend(room: HeatedRoom) {
     if (!room[this.metric]) return say('No sensor');
     const chart = this.chartOf(room);
-    return typeof chart === 'string' ? chart : smallChart(chart, `day-${esc(room.id)}`, this.home);
+    return typeof chart === 'string' ? chart : smallChart(chart, `day-${room.id}`, this.home);
   }
 
   private row(r: HeatedRoom, i: number) {
     const { target } = readThermostat(this.hass, r.climate, this.home, this.targets.get(r.climate));
-    return `<button class="room" data-a="room" data-v="${i}" aria-pressed="${i === this.selected}">
-      <span>${esc(r.name)}<small>${target == null ? say('No target') : say('Target {target}', { target: targetText(target) })}</small></span>
+    return html`<button class="room" data-a="room" data-v=${i} aria-pressed=${i === this.selected}>
+      <span>${r.name}<small>${target == null ? say('No target') : say('Target {target}', { target: targetText(target) })}</small></span>
       <span class="plot">${this.trend(r)}</span><b>${metricText(this.metric, readingOf(this.hass, r, this.metric))}</b></button>`;
   }
 
@@ -105,18 +105,19 @@ export class Heating extends BaseCard<object, Hass> {
     ].filter(Boolean).join(' · ');
     const detail = room && climateRoomHtml(this.hass, this.home, room, {
       ...this.view(room), choose: false,
-      tap: (what, value) => `data-a="${what}"${value ? ` data-v="${esc(value)}"` : ''}`,
+      tap: (what, value) => ({ 'data-a': what, 'data-v': value }),
     });
-    return `<main><article>
+    return html`<main><article>
       <header><h2>${haIcon('mdi:thermometer-lines')}${say('Heating by room')}</h2><span>${say(PERIODS[period].last)}</span></header>
       <div class="choices">
-      <nav>${tabs.map((k) => `<button data-a="metric" data-v="${k}" aria-pressed="${metric === k}">${say(METRICS[k])}</button>`).join('')}</nav>
-      <nav aria-label="${say('Period')}">${periodButtons(period, (one) => `data-a="period" data-v="${one}"`)}</nav></div>
-      <div class="comparison"><div>${this.rooms.map((r, i) => this.row(r, i)).join('')}</div>
-        ${detail ? `<section class="detail">${detail}</section>` : ''}</div>
+      <nav>${tabs.map((k) => html`<button data-a="metric" data-v=${k} aria-pressed=${metric === k}>${say(METRICS[k])}</button>`)}</nav>
+      <nav aria-label=${say('Period')}>${periodButtons(period, (one) => ({ 'data-a': 'period', 'data-v': one }))}</nav></div>
+      <div class="comparison"><div>${this.rooms.map((r, i) => this.row(r, i))}</div>
+        ${detail ? html`<section class="detail">${detail}</section>` : ''}</div>
       <footer><span>${about}</span></footer>
     </article></main>`;
   }
+
   static override styles = `${panelCss}${chartCss}${climateRoomCss}
     :host{height:${pageHeight('100dvh', '56px')};overflow:auto;scrollbar-width:none}
     main{height:100%;min-height:0;display:flex;padding:clamp(12px,2.2vmin,20px)}

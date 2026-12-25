@@ -57,7 +57,7 @@
 <div class="toast"></div>
 
 ## Buttons
-[0] data-a=info data-e=sensor.dishwasher_status "Washing up48 min left"
+[0] data-a=info data-e=sensor.dishwasher_status "Washing up 48 min left"
   tap 1: more-info sensor.dishwasher_status
   tap 2: more-info sensor.dishwasher_status
 [1] data-a=wstop data-w=dishwasher ""

@@ -19,6 +19,19 @@ export const laundryPanel: Behavior[] = [
     },
   },
   {
+    name: 'a choice that the machine refuses goes back to what it was, and its list keeps the focus', scenario: 'ready',
+    async check(page) {
+      const speed = page.locator('select[data-sel$=spin_speed]');
+      const before = await speed.inputValue();
+      await page.evaluate(() => { window.testCard().card.hass.callService = () => Promise.reject(new Error('busy')); });
+      await speed.focus();
+      await speed.selectOption('rpm400');
+      await page.waitForFunction((before) =>
+        window.testElement(window.testCard().root, 'select[data-sel$=spin_speed]', HTMLSelectElement).value === before, before, { timeout: 3000 });
+      assert.ok(await speed.evaluate((el) => (el.getRootNode() as ShadowRoot).activeElement === el));
+    },
+  },
+  {
     name: 'any other button disarms the washer’s Stop', scenario: 'ready',
     async check(page) {
       const stop = page.locator('[data-a=wstop]');

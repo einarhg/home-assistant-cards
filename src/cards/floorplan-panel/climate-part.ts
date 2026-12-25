@@ -4,7 +4,6 @@
 
 import { navigate, openMoreInfo } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
-import { esc } from '../../core/text.ts';
 import { METRICS, readingAt } from '../../features/climate/chart.ts';
 import type { Metric } from '../../features/climate/chart.ts';
 import { ChartReader } from '../../features/climate/chart-reader.ts';
@@ -15,6 +14,7 @@ import type { ClimateTap } from '../../features/climate/room.ts';
 import { daysPicture, roomTileHtml, roomsWith } from '../../features/climate/rooms.ts';
 import type { MapRoom, Room } from '../../home/home.ts';
 import { Drawn } from '../../ui/drawn.ts';
+import { nothing } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import type { HomeMap } from './card.ts';
 import { colourSource } from './labels.ts';
@@ -39,7 +39,7 @@ export class ClimatePart {
     this.reader = new ChartReader(card.shadowRoot, (id, share) => {
       const room = card.home.rooms.find((one) => one.id === id);
       const chart = room && chartOf(card.hass, card.home, room, this.chartView(room));
-      return !chart || typeof chart === 'string' ? '' : readingAt(chart, share, card.home);
+      return !chart || typeof chart === 'string' ? nothing : readingAt(chart, share, card.home);
     });
   }
 
@@ -129,10 +129,9 @@ export class ClimatePart {
     this.put('climate-all', this.buttonsHtml(over));
     // Over the plan the graphs have the same choice, and more of it.
     this.put('climate-view', over ? '' : this.choicesHtml(['temperature', 'humidity']));
-    this.put('climate-room', room ? climateRoomHtml(hass, home, room, {
-      ...this.chartView(room), choose: !over,
-      tap: (what, value) => `data-climate="${what}"${value ? ` data-v="${esc(value)}"` : ''}`,
-    }) : say('No room on this floor has a sensor'));
+    this.put('climate-room', String(room ? climateRoomHtml(hass, home, room, {
+      ...this.chartView(room), choose: !over, tap: (what, value) => ({ 'data-climate': what, 'data-v': value }),
+    }) : say('No room on this floor has a sensor')));
   }
 
   private chartView({ climate }: Room) {
@@ -176,9 +175,9 @@ export class ClimatePart {
     draw: () => {
       const { card: { hass, home }, metric, room } = this;
       this.put('climate-metric', this.choicesHtml(['temperature', 'humidity', 'valve']));
-      this.put('climate-period', periodButtons(this.past.period, (period) => `data-climate="period" data-v="${period}"`));
+      this.put('climate-period', String(periodButtons(this.past.period, (period) => ({ 'data-climate': 'period', 'data-v': period }))));
       this.put('climate-days', this.tiles.arranged(roomsWith(home.rooms, metric)).map((one) => roomTileHtml(hass, home, one, {
-        ...this.chartView(one), shown: one.id === room?.id, attrs: `data-climate="room" data-v="${esc(one.id)}"`,
+        ...this.chartView(one), shown: one.id === room?.id, attrs: { 'data-climate': 'room', 'data-v': one.id },
       })).join(''));
     },
     move: (box, out) => this.tiles.move(box, new Map(Array.from(box.querySelectorAll<HTMLElement>('.rd'), (tile) => [tile.dataset.v!, tile])), out),

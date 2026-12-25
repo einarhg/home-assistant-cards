@@ -1,9 +1,9 @@
 // The home's appliances on their own, a card each, for the side panel of the Home Map.
 
 import { openMoreInfo } from '../../core/ha.ts';
-import { esc } from '../../core/text.ts';
 import type { Appliance } from '../../devices/appliance/index.ts';
 import { BaseCard } from '../../ui/base-card.ts';
+import { html } from '../../ui/html.ts';
 import { animationsCss, barCss, cardCss, labelCss, pageCss, pillCss, portraitUnitCss, roundButtonCss, selectCss, SKY, textCss, u } from '../../ui/styles.ts';
 import { Laundry } from './controller.ts';
 import { laundryCss, laundryGrid, laundryLayout } from './styles.ts';
@@ -13,7 +13,6 @@ const TAG = 'dashboard-laundry-panel';
 class LaundryPanel extends BaseCard<{ appliances: Appliance[] }> {
   protected override get defaults() { return { appliances: [] }; }
   private timer: ReturnType<typeof setInterval> | undefined;
-  private body = '';
   private laundries: Laundry[] = [];
 
   static override styles = pageCss({ controls: 'button,select', portraitAt: null }) + animationsCss + cardCss() +
@@ -35,17 +34,8 @@ class LaundryPanel extends BaseCard<{ appliances: Appliance[] }> {
     clearInterval(this.timer);
   }
 
-  override shouldUpdate() {
-    return this.shadowRoot.activeElement?.tagName !== 'SELECT';
-  }
-
-  override signature() {
-    this.body = this.config.appliances.map(({ id }, i) => `<section class="card" data-machine="${esc(id)}">${this.laundries[i]!.render()}</section>`).join('');
-    return this.body;
-  }
-
   override render() {
-    return this.body;
+    return html`${this.config.appliances.map(({ id }, i) => html`<section class="card" data-machine=${id}>${this.laundries[i]!.render()}</section>`)}`;
   }
 
   /** Scrolls to an appliance, and shows for a moment which one it is. */

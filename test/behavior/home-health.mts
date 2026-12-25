@@ -39,7 +39,10 @@ export const homeHealth: Behavior[] = [
     async check(page) {
       await page.locator('[data-filter=review]').click({ timeout: 3000 });
       const automation = page.locator('.row').filter({ hasText: 'automation.demo_old_test' });
-      await automation.click();
+      await automation.focus();
+      await page.keyboard.press('Enter');
+      assert.equal(await automation.getAttribute('aria-expanded'), 'true');
+      assert.ok(await automation.evaluate((el) => (el.getRootNode() as ShadowRoot).activeElement === el), 'the row keeps the focus');
       await page.locator('[data-entity="automation.demo_old_test"]').click();
       assert.deepEqual(await page.evaluate(() => [window.events, window.calls]), [['more-info automation.demo_old_test'], []]);
     },

@@ -88,7 +88,6 @@ export class Laundry {
     const el = ev.target;
     if (!(el instanceof HTMLSelectElement) || !el.dataset.sel || el.dataset.w !== this.appliance.id) return;
     const id = el.dataset.sel;
-    el.blur();
     if (this.wanted && (id === this.wanted.id || id === this.programId)) {
       this.options.drop(this.wanted.id);
       this.wanted = null;

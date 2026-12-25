@@ -7,9 +7,9 @@ import type { Category, Finding } from './health.ts';
 import type { HassWebSocket } from '../../core/history.ts';
 import type { Word } from '../../core/languages.ts';
 import { say, sayCount } from '../../core/say.ts';
+import { html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { panelCss } from '../../ui/panel.ts';
-import { esc } from '../../core/text.ts';
 import { HealthWatch } from './watch.ts';
 
 type Hass = HassRegistry & HassServices & HassStates & HassWebSocket & { user?: { is_admin?: boolean } };
@@ -101,8 +101,6 @@ export class HealthCard extends BaseCard<Config, Hass> {
       return;
     }
     this.redraw();
-    const buttons = this.shadowRoot.querySelectorAll<HTMLButtonElement>('button');
-    [...buttons].find(b => b.dataset.a === d.a && b.dataset.key === d.key && b.dataset.filter === d.filter)?.focus({preventScroll:true});
   }
 
   private detail(g: Finding, now: number) {
@@ -113,24 +111,24 @@ export class HealthCard extends BaseCard<Config, Hass> {
       : trace ? '/config/automation/trace/' + encodeURIComponent(String(trace)) : '';
     const [act, word] = g.category === 'ignored' ? ['heed', say('Stop ignoring')] : ['ignore', say('Ignore')];
     const buttons = [
-      g.power && `<button data-a="info" data-entity="${esc(g.power)}">${say('Check appliance power')} ↗</button>`,
-      admin && path && `<button data-a="nav" data-path="${esc(path)}">${say(g.device ? 'Open device' : 'View traces')} ↗</button>`,
-      admin && !this.config.path && `<button data-a="${act}" data-key="${esc(g.key)}">${word}</button>`,
-    ].filter(Boolean).join('');
-    return `<div class="detail"><p>${explain(g)}</p>${buttons && `<div class="do">${buttons}</div>`}
-      ${g.issues.map(item => `<button class="item" data-a="info" data-entity="${esc(item.id)}">
-        <span>${esc(item.name)}<small>${esc(item.id)}</small></span>
-        <span>${esc(item.value)}${g.power || item.kind === 'battery' ? '' : ' · ' + esc(age(item.since, now))} ↗</span></button>`).join('')}</div>`;
+      g.power && html`<button data-a="info" data-entity=${g.power}>${say('Check appliance power')} ↗</button>`,
+      admin && path && html`<button data-a="nav" data-path=${path}>${say(g.device ? 'Open device' : 'View traces')} ↗</button>`,
+      admin && !this.config.path && html`<button data-a=${act} data-key=${g.key}>${word}</button>`,
+    ].filter(Boolean);
+    return html`<div class="detail"><p>${explain(g)}</p>${buttons.length ? html`<div class="do">${buttons}</div>` : ''}
+      ${g.issues.map((item) => html`<button class="item" data-a="info" data-entity=${item.id}>
+        <span>${item.name}<small>${item.id}</small></span>
+        <span>${item.value}${g.power || item.kind === 'battery' ? '' : ` · ${age(item.since, now)}`} ↗</span></button>`)}</div>`;
   }
 
   private row(g: Finding, now: number) {
-    const [symbol,label,duration] = summary(g,now);
+    const [symbol, label, duration] = summary(g, now);
     const open = this.expanded.has(g.key);
     const area = [g.area, g.issues.length > 1 && !g.power ? sayCount(g.issues.length, '{n} entity|{n} entities') : ''].filter(Boolean).join(' · ');
-    return `<section class="${g.category}"><button class="row" data-a="expand" data-key="${esc(g.key)}" aria-expanded="${open}">
-      <ha-icon icon="mdi:${symbol}"></ha-icon><span>${esc(g.name)}${area ? `<small>${esc(area)}</small>` : ''}</span>
-      <span class="status">${esc(label)}<small>${esc(duration)}</small></span><ha-icon icon="mdi:chevron-${open ? 'up' : 'down'}"></ha-icon>
-      </button>${open ? this.detail(g,now) : ''}</section>`;
+    return html`<section class=${g.category}><button class="row" data-a="expand" data-key=${g.key} aria-expanded=${open}>
+      ${haIcon(`mdi:${symbol}`)}<span>${g.name}${area ? html`<small>${area}</small>` : ''}</span>
+      <span class="status">${label}<small>${duration}</small></span>${haIcon(`mdi:chevron-${open ? 'up' : 'down'}`)}
+      </button>${open ? this.detail(g, now) : ''}</section>`;
   }
 
   override render() {
@@ -139,19 +137,19 @@ export class HealthCard extends BaseCard<Config, Hass> {
     const count = (category: string) => rows.filter((g) => g.category === category).length;
     if (path) { // the short one, for a dashboard
       const all = say('View all ({n})', { n: rows.length - count('ignored') });
-      return `<main><article><header><h2>${say('Home health')}</h2><small>${say('{n} need attention', { n: count('attention') })}</small></header>
+      return html`<main><article><header><h2>${say('Home health')}</h2><small>${say('{n} need attention', { n: count('attention') })}</small></header>
         ${this.list(rows.filter((g) => !g.power && g.category !== 'ignored').slice(0, 4), now)}
-        <button class="link" data-a="nav" data-path="${esc(path)}">${all} ${haIcon('mdi:arrow-right')}</button>
+        <button class="link" data-a="nav" data-path=${path}>${all} ${haIcon('mdi:arrow-right')}</button>
         </article></main>`;
     }
     const tabs = Object.entries(labels).filter(([key]) => key !== 'ignored' || count(key)).map(([key, label]) =>
-      `<button data-a="filter" data-filter="${key}" aria-pressed="${filter === key}">${say(label)} <b>${count(key)}</b></button>`);
+      html`<button data-a="filter" data-filter=${key} aria-pressed=${filter === key}>${say(label)} <b>${count(key)}</b></button>`);
     const { history, failures } = this.watch;
     const runs = say(failures === null ? 'Automation traces unavailable.'
       : failures ? 'Only the latest retained completed run per automation is checked.' : 'Checking automation traces…');
-    return `<main><article>
+    return html`<main><article>
       <header><h2>${haIcon('mdi:heart-pulse')}${say('Home health')}</h2><span>${say('Live status · 7-day history')}</span></header>
-      <nav>${tabs.join('')}</nav>
+      <nav>${tabs}</nav>
       ${this.list(rows.filter((g) => filter === g.category), now)}
       <footer>${say('Grouped by device. Tap a row for checks and entity history. Power-off groups are excluded from alerts.')}
         ${history?.err ? say('History unavailable. Times use current states.') : ''}
@@ -159,7 +157,7 @@ export class HealthCard extends BaseCard<Config, Hass> {
   }
 
   private list(rows: Finding[], now: number) {
-    return rows.map((g) => this.row(g, now)).join('') || `<p>${say('No issues in this group.')}</p>`;
+    return rows.length ? rows.map((g) => this.row(g, now)) : html`<p>${say('No issues in this group.')}</p>`;
   }
 
   static override styles = panelCss + `

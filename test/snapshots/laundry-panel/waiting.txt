@@ -84,7 +84,7 @@
 <div class="toast"></div>
 
 ## Buttons
-[0] data-a=info data-e=sensor.demo_washing_machine_operation_state "FinishedWool"
+[0] data-a=info data-e=sensor.demo_washing_machine_operation_state "Finished Wool"
   tap 1: more-info sensor.demo_washing_machine_operation_state
   tap 2: more-info sensor.demo_washing_machine_operation_state
 [1] data-a=emptied data-w=washer "Mark emptied"

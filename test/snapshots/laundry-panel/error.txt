@@ -70,7 +70,7 @@
 <div class="toast"></div>
 
 ## Buttons
-[0] data-a=info data-e=sensor.demo_washing_machine_operation_state "ErrorPick a program"
+[0] data-a=info data-e=sensor.demo_washing_machine_operation_state "Error Pick a program"
   tap 1: more-info sensor.demo_washing_machine_operation_state
   tap 2: more-info sensor.demo_washing_machine_operation_state
 [1] data-sel=select.demo_washing_machine_selected_program data-w=washer "Choose programAuto 30°CottonDark washDelicates / SilkDelicates / Silk (alt)Drum clean 70°Easy careEco 40-60MixRinseSensitiveShirts / BlousesSpin / DrainSportswearSteamSuper 15-45 minWaterproofWool"

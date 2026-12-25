@@ -48,7 +48,7 @@
 <div class="toast"></div>
 
 ## Buttons
-[0] data-a=info data-e=sensor.demo_washing_machine_operation_state "OfflinePick a program"
+[0] data-a=info data-e=sensor.demo_washing_machine_operation_state "Offline Pick a program"
   tap 1: more-info sensor.demo_washing_machine_operation_state
   tap 2: more-info sensor.demo_washing_machine_operation_state
 [1] data-sel=select.demo_washing_machine_selected_program data-w=washer "Choose program"

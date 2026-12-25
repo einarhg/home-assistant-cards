@@ -5,13 +5,14 @@ import { numberOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { oneDecimal } from '../../core/num.ts';
 import { say } from '../../core/say.ts';
-import { esc } from '../../core/text.ts';
 import { durationText } from '../../core/time.ts';
 import { timeOf, withTarget } from '../../devices/climate/spells.ts';
 import { modeName, readThermostat, targetText } from '../../devices/climate/thermostat.ts';
 import type { Doing, Target } from '../../devices/climate/thermostat.ts';
 import type { Home, Room } from '../../home/home.ts';
 import { roomReadings } from '../../home/rooms.ts';
+import { attributes, html } from '../../ui/html.ts';
+import type { Attributes } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { SKY } from '../../ui/styles.ts';
 import { largeChart, partsOf } from './chart.ts';
@@ -31,7 +32,7 @@ export interface ChartView {
 }
 interface View extends ChartView {
   /** The attributes by which the card knows a tap. */
-  tap(what: ClimateTap, value?: string): string;
+  tap(what: ClimateTap, value?: string): Attributes;
   /** Whether how far back it goes is chosen here, and not beside it for all rooms. */
   choose: boolean;
 }
@@ -62,8 +63,8 @@ export function chartOf(hass: HassStates | undefined, home: Home, room: Room, { 
 
 /** A day with its numbers. `name` is the chart's own on its page. */
 export const chartHtml = (chart: Chart | string, room: Room, name: string, home: Home) =>
-  (typeof chart === 'string' ? `<small class="cr-none">${chart}</small>`
-    : `<div class="cr-day" data-day="${esc(room.id)}">${largeChart(chart, name, home)}</div>`);
+  (typeof chart === 'string' ? html`<small class="cr-none">${chart}</small>`
+    : html`<div class="cr-day" data-day=${room.id}>${largeChart(chart, name, home)}</div>`);
 
 /** "Heated for 5 h 20 min", and the same for cooling. Nothing when Home Assistant has forgotten what the thermostat did at first. */
 export function workedFor({ period, spells, start, end }: Pick<Chart, 'period' | 'spells' | 'start' | 'end'>) {
@@ -86,13 +87,13 @@ function keyHtml(chart: Chart | string) {
     aim: chart.spells.some(({ target }) => target != null) ? say('Target') : '',
     heating: heating || (did('heating') ? say('Heating') : ''), cooling: cooling || (did('cooling') ? say('Cooling') : ''),
   };
-  const items = Object.entries(words).map(([look, text]) => text && `<span class="${look}">${esc(text)}</span>`).join('');
-  return items && `<div class="cr-key">${items}</div>`;
+  const items = Object.entries(words).flatMap(([look, text]) => (text ? [html`<span class=${look}>${text}</span>`] : []));
+  return items.length ? html`<div class="cr-key">${items}</div>` : '';
 }
 
 /** How far back the charts go, to choose from. `attrs`: how the card knows a tap. */
-export const periodButtons = (shown: Period, attrs: (period: Period) => string) => (Object.keys(PERIODS) as Period[]).map((period) =>
-  `<button class="${period === shown ? 'on' : ''}" ${attrs(period)} aria-pressed="${period === shown}">${say(PERIODS[period].name)}</button>`).join('');
+export const periodButtons = (shown: Period, attrs: (period: Period) => Attributes) => html`${(Object.keys(PERIODS) as Period[]).map((period) =>
+  html`<button class=${period === shown ? 'on' : ''} ${attributes(attrs(period))} aria-pressed=${period === shown}>${say(PERIODS[period].name)}</button>`)}`;
 
 export function climateRoomHtml(hass: HassStates | undefined, home: Home, room: Room, view: View) {
   const { tap } = view;
@@ -101,32 +102,28 @@ export function climateRoomHtml(hass: HassStates | undefined, home: Home, room: 
   const valve = numberOf(hass, room.valve);
   const t = readThermostat(hass, room.climate, home, view.pending);
   const step = (what: 'lower' | 'raise', label: string, icon: string) =>
-    `<button class="cr-step" ${tap(what)} aria-label="${label}"${t.target == null ? ' disabled' : ''}>${haIcon(`mdi:${icon}`)}</button>`;
-  const doing = room.climate && [
-    `<span class="cr-do${t.heating ? ' heat' : t.cooling ? ' cool' : ''}">${haIcon(t.cooling ? 'mdi:snowflake' : t.heating ? 'mdi:fire' : 'mdi:radiator')}`,
-    `${esc(t.word)}${valve ? ` · ${say('{n}% open', { n: Math.round(valve) })}` : ''}</span>`,
-  ].join('');
+    html`<button class="cr-step" ${attributes(tap(what))} aria-label=${label} ?disabled=${t.target == null}>${haIcon(`mdi:${icon}`)}</button>`;
+  const doing = () => html`<span class="cr-do${t.heating ? ' heat' : t.cooling ? ' cool' : ''}">${
+    haIcon(t.cooling ? 'mdi:snowflake' : t.heating ? 'mdi:fire' : 'mdi:radiator')}${t.word}${
+    valve ? ` · ${say('{n}% open', { n: Math.round(valve) })}` : ''}</span>`;
   const facts = [
     temp != null && say('{temp}° now', { temp: oneDecimal(temp) }), humidity != null && say('{n}% humidity', { n: Math.round(humidity) }),
   ].filter(Boolean).join(' · ');
-  const name = room.climate ? `<button class="cr-name" ${tap('details')}>${esc(room.name)}${haIcon('mdi:chevron-right')}</button>`
-    : `<div class="cr-name">${esc(room.name)}</div>`;
+  const name = room.climate ? html`<button class="cr-name" ${attributes(tap('details'))}>${room.name}${haIcon('mdi:chevron-right')}</button>`
+    : html`<div class="cr-name">${room.name}</div>`;
   const modes = t.modes.map((mode) => {
     const look = mode !== t.mode ? '' : mode === 'heat' ? ' on heat' : ' on';
-    return `<button class="cr-mode${look}" ${tap('mode', mode)} aria-pressed="${!!look}">${esc(modeName(mode))}</button>`;
+    return html`<button class="cr-mode${look}" ${attributes(tap('mode', mode))} aria-pressed=${!!look}>${modeName(mode)}</button>`;
   });
-  const target = [
-    '<div class="cr-target">', step('lower', say('Lower target'), 'minus'), `<div><b>${targetText(t.target)}</b><span>${say('Target')}</span></div>`,
-    step('raise', say('Raise target'), 'plus'), '</div>',
-  ].join('');
-  return [
-    `<div class="cr-top">${name}${doing || ''}</div><div class="cr-now">${facts || say('No reading')}</div>`,
-    room.climate ? target : '',
-    view.choose && room[view.metric]
-      ? `<div class="cr-periods" role="group" aria-label="${say('Period')}">${periodButtons(view.past.period, (period) => tap('period', period))}</div>` : '',
-    chartHtml(chart, room, 'day-open', home), keyHtml(chart),
-    modes.length > 1 ? `<div class="cr-modes" role="group" aria-label="${say('Thermostat mode')}">${modes.join('')}</div>` : '',
-  ].join('');
+  const target = () => html`<div class="cr-target">${step('lower', say('Lower target'), 'minus')}
+    <div><b>${targetText(t.target)}</b><span>${say('Target')}</span></div>${step('raise', say('Raise target'), 'plus')}</div>`;
+  const periods = () => html`<div class="cr-periods" role="group" aria-label=${say('Period')}>${
+    periodButtons(view.past.period, (period) => tap('period', period))}</div>`;
+  return html`<div class="cr-top">${name}${room.climate ? doing() : ''}</div><div class="cr-now">${facts || say('No reading')}</div>
+    ${room.climate ? target() : ''}
+    ${view.choose && room[view.metric] ? periods() : ''}
+    ${chartHtml(chart, room, 'day-open', home)}${keyHtml(chart)}
+    ${modes.length > 1 ? html`<div class="cr-modes" role="group" aria-label=${say('Thermostat mode')}>${modes}</div>` : ''}`;
 }
 
 /** Goes with chartCss. The card gives the box its frame. */

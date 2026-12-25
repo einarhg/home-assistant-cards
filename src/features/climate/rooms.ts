@@ -4,11 +4,12 @@
 import type { HassStates } from '../../core/ha.ts';
 import type { HistoryResult } from '../../core/history.ts';
 import { say } from '../../core/say.ts';
-import { esc } from '../../core/text.ts';
 import { celsius } from '../../core/units.ts';
 import { readThermostat, targetText } from '../../devices/climate/thermostat.ts';
 import type { Home, Room } from '../../home/home.ts';
 import { tempColor } from '../../ui/colors.ts';
+import { attributes, html, svg } from '../../ui/html.ts';
+import type { Attributes } from '../../ui/html.ts';
 import { SKY } from '../../ui/styles.ts';
 import { metricText } from './chart.ts';
 import type { Metric } from './chart.ts';
@@ -23,18 +24,16 @@ export function roomTileHtml(hass: HassStates | undefined, home: Home, room: Roo
   /** It is the open room. */
   shown: boolean;
   /** How the card knows a tap on it. */
-  attrs: string;
+  attrs: Attributes;
 }) {
   const { target } = readThermostat(hass, room.climate, home, x.pending);
   const chart = chartOf(hass, home, room, x);
-  const note = x.metric !== 'temperature' ? '' : [
+  const note = x.metric !== 'temperature' ? [] : [
     target != null && say('Target {target}', { target: targetText(target) }), ...(typeof chart === 'string' ? [] : Object.values(workedFor(chart))),
-  ].map((text) => text && `<span>${esc(text)}</span>`).filter(Boolean).join('');
-  return [
-    `<button class="rd${x.shown ? ' sel' : ''}" aria-pressed="${x.shown}" ${x.attrs}><span class="rd-n">${esc(room.name)}</span>`,
-    note && `<small>${note}</small>`,
-    `<b class="rd-v">${metricText(x.metric, readingOf(hass, room, x.metric))}</b>${chartHtml(chart, room, `day-${esc(room.id)}`, home)}</button>`,
-  ].join('');
+  ].filter(Boolean).map((text) => html`<span>${text}</span>`);
+  return html`<button class="rd${x.shown ? ' sel' : ''}" aria-pressed=${x.shown} ${attributes(x.attrs)}><span class="rd-n">${room.name}</span>
+    ${note.length ? html`<small>${note}</small>` : ''}
+    <b class="rd-v">${metricText(x.metric, readingOf(hass, room, x.metric))}</b>${chartHtml(chart, room, `day-${room.id}`, home)}</button>`;
 }
 
 /** The temperatures of the rooms indoors as thin lines, or nothing before there is a history. */
@@ -47,9 +46,9 @@ export function daysPicture(home: Home, history: HistoryResult | undefined) {
   const lines = days.map((day) => {
     const last = day.filter((v) => v != null).pop()!;
     const points = day.map((v, i) => (v == null ? '' : `${((100 * i) / (day.length - 1)).toFixed(0)},${(100 - (100 * (v - low)) / (high - low)).toFixed(0)}`));
-    return `<polyline points="${points.filter(Boolean).join(' ')}" stroke="${tempColor(celsius(last, home.units))}"/>`;
+    return svg`<polyline points=${points.filter(Boolean).join(' ')} stroke=${tempColor(celsius(last, home.units))}></polyline>`;
   });
-  return `<svg class="days" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines.join('')}</svg>`;
+  return html`<svg class="days" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>`;
 }
 
 /** Goes with chartCss and climateRoomCss. The card gives the tiles their frame and place. */

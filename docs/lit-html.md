@@ -41,7 +41,6 @@ A string makes new elements each time. A template keeps them, and compares with 
   update after that.
 - **Attributes, classes and styles set by hand** stay when the next drawing is the same as the last one. A bar whose drag is cancelled would stay
   where the finger left it. The same goes for what somebody typed or picked in a form field.
-- **A signature that is the HTML itself** says nothing any more. Such a card draws on every update, and lit-html finds what is different.
 - **Spaces.** A line break between two parts of a template is a space on the page where they stand in a line, such as an icon before a word. In
   flex and grid boxes and between blocks it is nothing. The snapshots leave spaces between elements out, so they don't notice.
 - **Transitions** run from what was there to what comes. When another room shows in the same place, its bar slides there from the level of the
@@ -57,9 +56,7 @@ Two ways out:
 |---|---|
 | Listeners after each drawing | The search box and the pictures in `music/browser.ts` |
 | The clock | `floorplan-panel/header-part.ts` |
-| The reading of a chart | `climate/chart-reader.ts` |
 | A card put into another | Movie night in `floorplan-panel/media-part.ts`, the laundry in `floorplan-panel/clean-part.ts`. A template takes the element itself: `${this.movieCard}` |
-| A signature that is HTML | `laundry/panel.ts`, `cleaning/panel.ts` |
 
 ## The order
 
@@ -71,7 +68,7 @@ From small to large, so that each step brings something that the next one needs.
 | 2 | The other Fancy cards | The dial, the appliance, the robot, the player | Done |
 | 3 | Settings with the page of texts, `ui/trouble.ts` | Form fields, links in texts | Done |
 | 4 | The room panel, the Lights panel, Movie night | The level bar, a room's lights, the panel for one lamp, a film's controls | Done |
-| 5 | Home health, Heating by room, the laundry, the robot's pop-ups | The charts | |
+| 5 | Home health, Heating by room, the laundry, the robot's pop-ups | The charts | Done |
 | 6 | The music library, the record player | | |
 | 7 | The Home Map: the cards of the side panel, the room sheet, what lies over the plan, the page | | |
 | 8 | What is left: strings in `draw`, the base card and `Drawn`, `keepMoving`, this page | | |
