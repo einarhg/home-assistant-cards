@@ -7,6 +7,33 @@ import type { Behavior } from './common.mts';
 export const floorplanPanel: Behavior[] = [
   fitsPhone('phone', '.low button'),
   {
+    name: 'on a large screen the side panel has room for its text, and the names of the rooms grow with the plan', scenario: 'now',
+    async check(page) {
+      const look = async (width: number, height: number) => {
+        await page.setViewportSize({ width, height });
+        await page.waitForFunction((width) => {
+          const { root } = window.testCard();
+          const [plan, stage] = [root.getElementById('plan')!, root.getElementById('stage')!];
+          return root.getElementById('root')!.clientWidth === width && (Math.abs(plan.offsetWidth - stage.clientWidth) < 2 || Math.abs(plan.offsetHeight - stage.clientHeight) < 2);
+        }, width, { timeout: 3000 });
+        return page.evaluate(() => {
+          const { root } = window.testCard();
+          const side = root.querySelector<HTMLElement>('.side')!;
+          const end = side.getBoundingClientRect().right + 1;
+          const cut = Array.from(side.querySelectorAll<HTMLElement>('#rc-wx *,#rc-vac *')).filter((el) => el.getBoundingClientRect().right > end || (el.clientWidth && el.scrollWidth > el.clientWidth + 1));
+          return { panel: side.offsetWidth, name: parseFloat(getComputedStyle(root.querySelector('.rchip .n')!).fontSize), cut: cut.map((el) => el.textContent) };
+        });
+      };
+      const usual = await look(1920, 1080);
+      assert.deepEqual(usual, { panel: 410, name: 16, cut: [] });
+      for (const [width, height] of [[2560, 1300], [3840, 2020]] as const) {
+        const large = await look(width, height);
+        assert.deepEqual(large.cut, [], `${width} × ${height}`);
+        assert.ok(large.panel > usual.panel && large.name > usual.name, `${width} × ${height}: ${JSON.stringify(large)}`);
+      }
+    },
+  },
+  {
     name: 'a light strip is switched where it hangs, only in Lights', scenario: 'lights',
     async check(page) {
       // A finger lands beside the thin line, which is upright here.

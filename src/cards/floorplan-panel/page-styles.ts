@@ -33,7 +33,8 @@ export const pageCss = [
   actionButtonCss,
   // The top bar. The tabs stay in the middle while there is room; the summary gives way first. Where a phone makes text larger, the bar
   // leaves the room to the plan: its clock keeps its size, and its other text grows by a fifth at most (--calm).
-  `:host{--rail-width:calc(clamp(308px,29vw,410px)*var(--text,1));--edge:${u(2.2)};--low:0px;--map-accent:${SKY};
+  // On a screen higher than 1080 pixels the side panel gets wider with what is in it.
+  `:host{--rail-width:calc(clamp(308px,29vw,max(410px,${u(37.9)}))*var(--text,1));--edge:${u(2.2)};--low:0px;--map-accent:${SKY};
     --steady:calc(1/var(--text,1));--calm:calc(min(var(--text,1),1.2)/var(--text,1))}
   .head{container-type:inline-size;flex:none;flex-wrap:nowrap;--u:clamp(4.5px,.7vmin,7px);gap:clamp(8px,1vw,16px)}
   .head .h1{font-size:calc(clamp(38px,6vmin,60px)*var(--steady))}

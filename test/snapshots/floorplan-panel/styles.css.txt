@@ -95,7 +95,7 @@ button,select{font-family:inherit;color:inherit;-webkit-appearance:none;appearan
 .abtn.bad,.abtn.arm{background:rgba(255,93,93,.22);border-color:rgba(255,93,93,.65);color:#ffc2c2}
 .abtn.good{background:rgba(125,255,176,.12);border-color:rgba(125,255,176,.45);color:#c4ffdc}
 .abtn.on,.abtn.run{box-shadow:0 0 calc(var(--u)*2.4) rgba(125,211,252,.3)}
-:host{--rail-width:calc(clamp(308px,29vw,410px)*var(--text,1));--edge:calc(var(--u)*2.2);--low:0px;--map-accent:#7dd3fc;--steady:calc(1/var(--text,1));--calm:calc(min(var(--text,1),1.2)/var(--text,1))}
+:host{--rail-width:calc(clamp(308px,29vw,max(410px,calc(var(--u)*37.9)))*var(--text,1));--edge:calc(var(--u)*2.2);--low:0px;--map-accent:#7dd3fc;--steady:calc(1/var(--text,1));--calm:calc(min(var(--text,1),1.2)/var(--text,1))}
 .head{container-type:inline-size;flex:none;flex-wrap:nowrap;--u:clamp(4.5px,.7vmin,7px);gap:clamp(8px,1vw,16px)}
 .head .h1{font-size:calc(clamp(38px,6vmin,60px)*var(--steady))}
 .head .h2{font-size:calc(clamp(12px,1.55vmin,16px)*var(--calm));line-height:1.2}
@@ -317,8 +317,8 @@ button,select{font-family:inherit;color:inherit;-webkit-appearance:none;appearan
 }
 .curt{stroke:#d9c7ff;stroke-width:7;stroke-linecap:round;stroke-dasharray:3 3;transition:d .8s;opacity:.85;pointer-events:auto}
 .rchip{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;gap:2px;padding:4px 7px;border-radius:12px;cursor:pointer;background:rgba(13,25,48,.86);border:1px solid #d4ebff48;box-shadow:0 2px 6px #06142633;line-height:1.1;transition:border-color .3s,background .3s}
-.rchip .n{font-size:clamp(12px,calc(var(--k)*18px),16px);font-weight:600;white-space:nowrap;display:flex;align-items:center}
-.rchip .v{font-size:clamp(11px,calc(var(--k)*16px),14px);opacity:.85;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rchip .n{font-size:clamp(12px,calc(var(--k)*18px),max(16px,calc(var(--u)*1.45)));font-weight:600;white-space:nowrap;display:flex;align-items:center}
+.rchip .v{font-size:clamp(11px,calc(var(--k)*16px),max(14px,calc(var(--u)*1.27)));opacity:.85;white-space:nowrap;font-variant-numeric:tabular-nums}
 .rchip .dot{display:none;width:5px;height:5px;margin-right:5px;border-radius:50%;background:#7dffb0;box-shadow:0 0 5px #7dffb0}
 .rchip.occ .dot{display:block;animation:breathe 4s ease-in-out infinite}
 .rchip:hover{border-color:white}

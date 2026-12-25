@@ -178,7 +178,7 @@ A robot that says which rooms its map has is compared with the settings. When th
 page `/home-cards`, which says what to match again. A room that its map doesn't have can't be picked. With
 [`map_id`](floor-plan.md#a-robot-that-says-where-it-is) in the settings, another map is noticed too.
 
-### Phones, folding screens and tablets
+### Phones, folding screens, tablets and large screens
 
 - Where the side panel is below the plan, the plan goes from edge to edge of the screen, as long as the panel's first row of buttons
   still shows. It is pinned, and the panel slides over it, with the home's buttons first. A tap on the
@@ -205,6 +205,7 @@ page `/home-cards`, which says what to match again. A room that its map doesn't 
   room for that either, all labels are only letters. A badge under a label or on another badge steps aside, and where it can't, the label
   keeps one line for it or goes elsewhere in its room.
 - Labels and badges stay whole at the edges of the screen.
+- In a window higher than 1080 pixels the side panel gets wider with what is in it, and the labels' letters grow further with the plan.
 - A crowded plan, where names and badges would cover more than a fifth of it or names are too wide for their rooms, has only the badges on
   Home that say something: what is on, plays, is unlocked, waits or needs help. The others are where a tap on their room leads, and a robot
   is in the side panel. A device that belongs to no room of the plan keeps its badge.

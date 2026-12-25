@@ -80,11 +80,11 @@ export const fixturesCss = [
   '.heat .radglow{animation:warm 12s ease-in-out infinite}',
   '@keyframes warm{0%,100%{opacity:.42}50%{opacity:.62}}',
   '.curt{stroke:#d9c7ff;stroke-width:7;stroke-linecap:round;stroke-dasharray:3 3;transition:d .8s;opacity:.85;pointer-events:auto}',
-  // Room chips and badges on the map
+  // Room chips and badges on the map. The letters grow with the plan, on a screen higher than 1080 pixels further than on others.
   `.rchip{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;gap:2px;padding:4px 7px;border-radius:12px;cursor:pointer;
     background:rgba(13,25,48,.86);border:1px solid #d4ebff48;box-shadow:0 2px 6px #06142633;line-height:1.1;transition:border-color .3s,background .3s}
-  .rchip .n{font-size:clamp(12px,${k(18)},16px);font-weight:600;white-space:nowrap;display:flex;align-items:center}
-  .rchip .v{font-size:clamp(11px,${k(16)},14px);opacity:.85;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .rchip .n{font-size:clamp(12px,${k(18)},max(16px,${u(1.45)}));font-weight:600;white-space:nowrap;display:flex;align-items:center}
+  .rchip .v{font-size:clamp(11px,${k(16)},max(14px,${u(1.27)}));opacity:.85;white-space:nowrap;font-variant-numeric:tabular-nums}
   .rchip .dot{display:none;width:5px;height:5px;margin-right:5px;border-radius:50%;background:#7dffb0;box-shadow:0 0 5px #7dffb0}
   .rchip.occ .dot{display:block;animation:breathe 4s ease-in-out infinite}
   .rchip:hover{border-color:white}

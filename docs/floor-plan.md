@@ -50,7 +50,7 @@ Run `npm run plan` after each one, and look at `config/local/preview/<floor>.png
    the lamp once its plug is put away, but not the symbol: take that out by hand.
 7. **Labels** near the bottom of each room, away from lamps. A plan that is wider than tall is turned on a phone, and one that
    is taller than wide on an unfolded phone: `label_portrait` moves a label that would then lie on another one. The cards keep a label
-   inside its room where it fits, and [split long names](cards.md#phones-folding-screens-and-tablets) where rooms are small.
+   inside its room where it fits, and [split long names](cards.md#phones-folding-screens-tablets-and-large-screens) where rooms are small.
 8. **Devices.** `at` in each device, inside its room. For a robot it is the dock. A TV with `turn` is drawn there, `width` wide, and
    lights the floor in front of it while it is on. 0 faces down the plan, 90 to the left, 180 up and 270 to the right, and one
    across a corner is between two of them.
