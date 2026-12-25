@@ -72,6 +72,10 @@
 <summary>Locks, doors, curtains and detectors
 <ha-icon icon="mdi:chevron-down"></ha-icon></summary>
 <div></div></details>
+<details data-group="Wake-up alarm">
+<summary>Wake-up alarm
+<ha-icon icon="mdi:chevron-down"></ha-icon></summary>
+<div></div></details>
 <details data-group="Home health">
 <summary>Home health
 <ha-icon icon="mdi:chevron-down"></ha-icon></summary>

@@ -1,0 +1,34 @@
+# room-panel / alarm-off
+# The alarm turned off, on a 12-hour clock, upright.
+
+## HTML
+<style></style>
+<div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
+<div class="shade"></div>
+<button class="rb back" aria-label="Back" data-act="nav" data-path="home">
+<ha-icon icon="mdi:arrow-left"></ha-icon></button>
+<div class="alarm">
+<div class="lh"><b>Alarm</b><span>Bedroom</span></div>
+<div class="al-t">10:35<small> PM</small></div>
+<div class="al-steps">
+<div class="al-step">
+<button class="rb" aria-label="1 h earlier" data-act="alarm-move" data-by="-60">
+<ha-icon icon="mdi:minus"></ha-icon></button><span>1 h</span>
+<button class="rb" aria-label="1 h later" data-act="alarm-move" data-by="60">
+<ha-icon icon="mdi:plus"></ha-icon></button></div>
+<div class="al-step">
+<button class="rb" aria-label="5 min earlier" data-act="alarm-move" data-by="-5">
+<ha-icon icon="mdi:minus"></ha-icon></button><span>5 min</span>
+<button class="rb" aria-label="5 min later" data-act="alarm-move" data-by="5">
+<ha-icon icon="mdi:plus"></ha-icon></button></div></div>
+<button class="pill al-on" aria-pressed="false" data-act="alarm">
+<ha-icon icon="mdi:alarm-off"></ha-icon>Alarm off</button></div>
+<div class="toast"></div>
+
+## Buttons
+[0] data-act=alarm "Alarm off"
+  tap 1: call input_boolean.turn_on {"entity_id":"input_boolean.demo_wake_up"}; button text "Alarm on"; button class "pill al-on on"; html -3 +3 6680a8e6
+    - <div class="alarm">
+    + <div class="alarm on">
+    - <button class="pill al-on" aria-pressed="false" data-act="alarm">
+    - <ha-icon icon="mdi:alarm-off"></ha-icon>Alarm off</button></div>

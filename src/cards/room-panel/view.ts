@@ -9,8 +9,10 @@ import { WARMTH_SCALE, levelBarHtml } from '../../ui/level-bar.ts';
 import { say } from '../../core/say.ts';
 import { cap, cssUrl } from '../../core/text.ts';
 import { modeName } from '../../devices/climate/thermostat.ts';
+import { durationText } from '../../core/time.ts';
 import { MODES } from './config.ts';
-import type { homePage, readLights, readMovie, readMusic } from './model.ts';
+import { coverRows, coverTile } from './covers.ts';
+import type { homePage, readAlarmPage, readCoverPage, readLights, readMovie, readMusic } from './model.ts';
 
 type HomeModel = ReturnType<typeof homePage>;
 type HeaderChip = HomeModel['chips'][number];
@@ -44,6 +46,8 @@ const dangerHtml = (danger: HomeModel['danger']) => (danger ? html`<div class="d
 
 const skyHtml = (background: string) => html`<div class="bg" style="background:${background}"></div><div class="shade"></div>`;
 const backHtml = () => html`<button class="rb back" data-act="nav" data-path="home" aria-label=${say('Back')}>${haIcon('mdi:arrow-left')}</button>`;
+/** A page that is opened from another one, with the way back. */
+const pageHtml = (m: Pick<HomeModel, 'background' | 'danger'>, body: Html) => html`${skyHtml(m.background)}${backHtml()}${body}${dangerHtml(m.danger)}`;
 
 /**
  * The room's light: one big dimmer to drag anywhere on, its bulb switching it; then its lamps, one icon each in
@@ -94,7 +98,7 @@ function buttonsOf(h: HomeModel) {
   const button = (look: string, tap: Attributes, icon: string, name: string, note = '') =>
     html`<button class="abtn${look}" ${attributes(tap)}>${haIcon(icon)}<span>${name}</span>${note ? html`<small>${note}</small>` : ''}</button>`;
   return [
-    h.films ? button('', { 'data-act': 'nav', 'data-path': 'movie' }, 'mdi:movie-open-outline', h.films) : '',
+    ...(h.films ? [button('', { 'data-act': 'nav', 'data-path': 'movie' }, 'mdi:movie-open-outline', h.films)] : []),
     ...h.vacuums.map(({ id, cleaning, single, text }) => button(cleaning ? ' on' : ' ', { 'data-act': 'cleanup', 'data-id': id },
       cleaning ? 'mdi:home-import-outline' : 'mdi:robot-vacuum', say(cleaning ? 'Stop & go home' : single ? 'Vacuum this room' : 'Start cleanup'), text)),
     ...h.actions.map(({ on, run, icon, name }) => button(on ? ' on' : ' ', { 'data-act': 'action', 'data-id': run }, icon, name)),
@@ -107,15 +111,18 @@ const humidityTile = (h: HomeModel) => html`<div class="card low hum">
 
 /** The home page. `player` is the one-row player, shown instead of the humidity while something is loaded. The clock ticks on its own. */
 export function homeHtml(h: HomeModel, player: Html | '') {
-  const { light: l } = h;
+  const { light: l } = h, buttons = buttonsOf(h);
+  // Below the curtains there is less room for them.
+  const layout = !h.covers || buttons.length < 3 ? '' : buttons.length === 3 ? ' rows' : ' two';
   const glow = l.on ? `radial-gradient(circle at 72% 62%,${l.color.replace('rgb(', 'rgba(').replace(')', ',.26)')},rgba(0,0,0,0) 62%)` : 'none';
   return html`${skyHtml(h.background)}<div class="glow" style="background:${glow}"></div>
-    <div class="root">
+    <div class="root${h.covers ? ' with-cov' : ''}">
       <div class="head"><div class="when"><div class="h1 clk"></div><div class="h2 dt"></div></div>
         <div class="chips">${h.chips.map(chip)}</div></div>
       ${h.climate ? thermostatTile(h) : ''}
       ${h.hasLight ? lightTile(h) : ''}
-      <div class="act">${buttonsOf(h)}</div>
+      ${h.covers ? coverTile(h.covers) : ''}
+      <div class="act${layout}">${buttons}</div>
       ${player ? html`<div class="card low">${player}</div>` : h.hasHumidity ? humidityTile(h) : ''}
     </div>
     ${dangerHtml(h.danger)}`;
@@ -139,18 +146,39 @@ export function lightsHtml(m: ReturnType<typeof readLights>) {
     level: m.warmth?.level ?? 0, scale: WARMTH_SCALE, icon: 'mdi:thermometer', name: say('Warmth'), value: '',
     cls: m.warmth ? 'warm' : 'warm dis', attrs: { id: 'warm' },
   });
-  return html`${skyHtml(m.background)}${backHtml()}
-    <div class="lights"><div class="lh"><b>${say('{name} lights', { name: m.name })}</b>
+  return pageHtml(m, html`<div class="lights"><div class="lh"><b>${say('{name} lights', { name: m.name })}</b>
         <span>${on ? say('{n} of {all} on', { n: on, all: m.lamps.length }) : say('All off')}</span></div>
       <div class="lgrid">${lamps}<button class="pill" data-act="lamps">${haIcon('mdi:power')}${say(on ? 'All off [button]' : 'All on [button]')}</button></div>
       <div class="lside">${warmth}
-        <div class="lsc" style=${columns > 2 ? `grid-template:none/repeat(${columns},minmax(0,1fr))` : nothing}>${scenes}</div></div></div>
-    ${dangerHtml(m.danger)}`;
+        <div class="lsc" style=${columns > 2 ? `grid-template:none/repeat(${columns},minmax(0,1fr))` : nothing}>${scenes}</div></div></div>`);
+}
+
+/** The page of the curtains: a row for each. */
+export const coversHtml = ({ covers, ...m }: ReturnType<typeof readCoverPage>) =>
+  pageHtml(m, html`<div class="covers"><div class="lh"><b>${covers?.name}</b></div>${covers ? coverRows(covers) : ''}</div>`);
+
+/** So many minutes a tap moves the alarm. */
+const STEPS = [60, 5];
+
+/** The page of the alarm: its time, an hour and five minutes either way, and its switch. */
+export function alarmHtml({ alarm: { time, on, offline }, ...m }: ReturnType<typeof readAlarmPage>) {
+  const step = (by: number) => {
+    const much = durationText(by * 60000);
+    const button = (way: 1 | -1, icon: string, label: string) =>
+      html`<button class="rb${offline ? ' dis' : ''}" data-act="alarm-move" data-by=${way * by} aria-label=${label}>${haIcon(icon)}</button>`;
+    return html`<div class="al-step">${button(-1, 'mdi:minus', say('{time} earlier', { time: much }))}<span>${much}</span>${
+      button(1, 'mdi:plus', say('{time} later', { time: much }))}</div>`;
+  };
+  return pageHtml(m, html`<div class="alarm${on ? ' on' : ''}"><div class="lh"><b>${say('Alarm')}</b><span>${m.name}</span></div>
+    <div class="al-t">${clockHtml(time)}</div>
+    <div class="al-steps">${STEPS.map(step)}</div>
+    <button class="pill al-on${on ? ' on' : ''}${offline ? ' dis' : ''}" data-act="alarm" aria-pressed=${on}>${haIcon(on ? 'mdi:alarm' : 'mdi:alarm-off')}${
+      offline ? say('Offline') : say(on ? 'Alarm on' : 'Alarm off')}</button></div>`);
 }
 
 /** The Movie night page, with the menu that other cards have too. */
 export const movieHtml = (m: ReturnType<typeof readMovie>, menu: HTMLElement) =>
-  html`${skyHtml(m.background)}${backHtml()}<div class="movie">${menu}</div>${dangerHtml(m.danger)}`;
+  pageHtml(m, html`<div class="movie">${menu}</div>`);
 
 /**
  * The music page: the shared player, big, over the cover art (or the sky), with a back button. While a film plays on

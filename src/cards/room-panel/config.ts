@@ -1,11 +1,22 @@
 // What a dashboard may set on the room panel, and how the thermostat's modes look.
 
-export type Page = 'home' | 'lights' | 'movie' | 'music';
+import type { Home } from '../../home/home.ts';
+
+export type Page = 'home' | 'lights' | 'covers' | 'alarm' | 'movie' | 'music';
 export interface PanelOptions {
   page: Page;
   /** The room it hangs in, by its ID in the settings. The home's main room unless set. */
   room?: string;
+  /** What isn't on this panel, although the home has it. */
+  hide?: readonly ('films' | 'music')[];
 }
+
+/** The home as a panel shows it: without what it hides. */
+export const homeWithout = (home: Home, hide: NonNullable<PanelOptions['hide']>): Home => ({
+  ...home,
+  films: hide.includes('films') ? undefined : home.films,
+  devices: hide.includes('music') ? home.devices.filter(({ kind }) => kind !== 'player') : home.devices,
+});
 
 /** Icon and button colour for each thermostat mode. */
 export const MODES: Record<string, { icon: string; color: string } | undefined> = {

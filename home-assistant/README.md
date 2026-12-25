@@ -11,9 +11,11 @@ file.
 | [film-follow.yaml](film-follow.yaml) | An automation | Lights that follow the film: up in a pause, down when it goes on, restored when the TV goes off |
 | [appliance-waiting.yaml](appliance-waiting.yaml) | An automation | "Laundry waiting" for an appliance that says what it does: `waiting` |
 | [appliance-waiting-power.yaml](appliance-waiting-power.yaml) | An automation | The same for an appliance on a plug that measures power |
+| [wake-up.yaml](wake-up.yaml) | An automation | The wake-up alarm of a room: `alarm` |
 
-All four were played through on Home Assistant 2026.12, with made-up helpers in place of lamps, player, TV and appliance: every step
-of a film and of a wash, a short pause, levels changed on screen, a lamp and an appliance that go offline. Do that again after
+All of them were played through on Home Assistant 2026.12, with made-up helpers in place of lamps, player, TV and appliance: every step
+of a film and of a wash, a short pause, levels changed on screen, a lamp and an appliance that go offline, a morning with somebody who turns a lamp
+off or up while it gets lighter. Do that again after
 changing one, because no test in this project runs them.
 
 ## Films
@@ -38,6 +40,16 @@ the first time, `restore` puts them back and deletes the scene, `follow` and `ma
 
 A toggle (`input_boolean`) for `waiting` of the appliance, and one of the two automations. The cards say so until it is
 opened, started again, or marked as emptied on a card.
+
+## A wake-up alarm
+
+1. Two helpers: a time without a date (`input_datetime`) for `alarm.time`, and a toggle (`input_boolean`) for `alarm.active` of [the
+   room](../docs/settings.md#roomsroom).
+2. The automation from `wake-up.yaml`: which curtains it opens, which lights it raises, for how long and how bright, and anything else, such as
+   music.
+
+The room's panel shows and sets both helpers. The alarm rings every day while the toggle is on. Turning it off, or the lights, stops them from getting
+brighter. A light that is on already stays as it is.
 
 ## Other things a home may need
 

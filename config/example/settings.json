@@ -37,7 +37,8 @@
       "more_lights": ["light.demo_bedroom_ceiling"],
       "temperature": "sensor.demo_bedroom_air_temperature",
       "humidity": "sensor.demo_bedroom_air_humidity",
-      "climate": "climate.demo_bedroom_thermostat"
+      "climate": "climate.demo_bedroom_thermostat",
+      "alarm": { "time": "input_datetime.demo_wake_up", "active": "input_boolean.demo_wake_up" }
     },
     "office": {
       "name": "Office",

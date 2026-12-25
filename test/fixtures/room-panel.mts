@@ -75,6 +75,14 @@ const plex = {
 };
 
 const HOME = { page: 'home' };
+/** A room with curtains and an alarm, and neither speaker nor TV. */
+const BEDROOM = { page: 'home', room: 'bedroom', hide: ['films', 'music'] };
+const evening = {
+  ...movie, ...playing('playing'),
+  'light.demo_bedroom': s('on', { ...base['light.demo_bedroom']!.attributes, brightness: 90, rgb_color: [255, 160, 80] }),
+  'cover.demo_curtain': s('open', { current_position: 35, device_class: 'curtain' }), 'cover.demo_curtain_2': s('closed', { current_position: 0, device_class: 'curtain' }),
+  'input_boolean.demo_wake_up': s('on', { friendly_name: 'Wake-up alarm' }),
+};
 const MUSIC = { page: 'music' };
 
 export default {
@@ -283,8 +291,50 @@ export default {
       states: at(playing('paused')),
     },
     {
+      name: 'bedroom',
+      about: 'A bedroom: two curtains, partly open and closed, and the alarm set. Films and music are hidden, although a song plays and there is Movie night.',
+      viewport: 'panel', config: BEDROOM, home: withFilms, states: at(evening), hass: HASS,
+    },
+    {
+      name: 'bedroom-busy',
+      about: 'A bedroom that hides nothing, with four buttons below the curtains and a song in the place of the humidity.',
+      viewport: 'panel', config: { page: 'home', room: 'bedroom' }, states: at(evening), hass: HASS, actions: [],
+      home: (settings) => {
+        withFilms(settings);
+        settings.actions!.push({ name: 'Open the front gate', icon: 'mdi:gate', run: 'script.demo_gate', rooms: ['bedroom'] });
+      },
+    },
+    {
+      name: 'bedroom-phone',
+      about: 'The same upright: the curtains have a row of their own.',
+      viewport: 'phone', config: BEDROOM, home: withFilms, states: at(evening), hass: HASS, actions: [],
+    },
+    {
+      name: 'covers',
+      about: 'Each curtain, opened from Home: one partly open, one offline.',
+      viewport: 'panel', config: BEDROOM, prep: [{ click: '[data-path=covers]' }], actions: [],
+      states: at({ ...evening, 'cover.demo_curtain_2': s('unavailable', { device_class: 'curtain' }) }),
+    },
+    {
+      name: 'alarm',
+      about: 'The alarm, opened from its chip on Home, and set.',
+      viewport: 'panel', config: BEDROOM, prep: [{ click: '[data-path=alarm]' }], actions: [], states: at(evening),
+    },
+    {
+      name: 'alarm-off',
+      about: 'The alarm turned off, on a 12-hour clock, upright.',
+      viewport: 'phone', config: { ...BEDROOM, page: 'alarm' }, actions: [], home: (settings) => { settings.home!.clock = '12'; },
+      states: at({ 'input_datetime.demo_wake_up': s('22:35:00', { has_date: false, has_time: true }) }),
+    },
+    {
+      name: 'alarm-offline',
+      about: 'The helpers of the alarm are gone: its chip says so, and nothing on its page can be tapped but the way back.',
+      viewport: 'panel', config: BEDROOM, prep: [{ click: '[data-path=alarm]' }], actions: [],
+      states: at({ 'input_datetime.demo_wake_up': s('unavailable'), 'input_boolean.demo_wake_up': s('unavailable') }),
+    },
+    {
       name: 'townhouse-bedroom',
-      about: 'The panel in the bedroom of another home, in °F. The garage door has its button only downstairs.',
+      about: 'The panel in the bedroom of another home, in °F, with one blind. The garage door has its button only downstairs.',
       base: 'townhouse', viewport: 'panel', config: { page: 'home', room: 'bedroom' }, states: townhouseStates(), hass: townhouse, time: '2026-12-20T15:20:00Z', actions: [],
     },
   ],

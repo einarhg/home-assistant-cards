@@ -40,6 +40,7 @@ export function fitsPanel(scenario: string): Behavior {
           if (['auto', 'scroll'].includes(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 1) found.push('scrolls: ' + name);
           if (!box.width || !el.matches('button,[data-act],[data-lamp],#lsl,#warm')) return;
           if (box.left < 0 || box.top < 0 || box.right > innerWidth || box.bottom > innerHeight) found.push('off screen: ' + name);
+          if (el.scrollHeight > el.clientHeight + 1) found.push(`spills over its edge: ${name}`);
           if (Math.min(box.width, box.height) < 43.9) found.push(`small (${Math.round(box.width)} × ${Math.round(box.height)}): ${name}`);
         });
         look(window.testCard().root);

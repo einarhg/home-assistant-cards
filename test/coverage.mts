@@ -7,7 +7,7 @@ export const minimumScenarios: Readonly<Record<string, number>> = {
   'laundry-panel': 7,
   'lights-panel': 10,
   'robot-panel': 7,
-  'room-panel': 22,
+  'room-panel': 29,
 };
 
 export function checkScenarios(card: string, names: string[], files: string[]) {

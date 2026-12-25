@@ -60,6 +60,7 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 | `presence` | list of `binary_sensor.…` | Sensors that notice people. The room is occupied when any of them is on |
 | `scenes` | text | The start of the IDs of its scenes, without `scene.`. Usually the same as the light, and then not needed |
 | `favourite_scenes` | list of fields below | Scenes to show first |
+| `alarm` | fields below | A wake-up alarm, shown and set on the room's own panel. home-assistant/README.md says how it is made. New in 2.6.0 |
 | `outdoor` | `true` or `false` | A balcony, terrace or garden. Its sensors are the outside reading if `home.outside` names it |
 | `shower` | `true` or `false` | Draws steam while somebody showers, from the humidity |
 
@@ -70,6 +71,13 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 | `entity` * | `scene.…` |  |
 | `name` * | text | What the button says |
 | `icon` | icon, like `mdi:sofa` |  |
+
+### `rooms.<room>.alarm`
+
+| Field | Value | |
+|---|---|---|
+| `time` * | `input_datetime.…` | A helper that keeps the time, without a date |
+| `active` * | `input_boolean.…` | A helper that is on while the alarm is set |
 
 ## `devices[]`
 

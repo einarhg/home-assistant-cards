@@ -207,6 +207,27 @@
             },
             "description": "Scenes to show first"
           },
+          "alarm": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "time": {
+                "type": "string",
+                "pattern": "^(?:input_datetime)\\.[a-z0-9_]+$",
+                "description": "A helper that keeps the time, without a date"
+              },
+              "active": {
+                "type": "string",
+                "pattern": "^(?:input_boolean)\\.[a-z0-9_]+$",
+                "description": "A helper that is on while the alarm is set"
+              }
+            },
+            "required": [
+              "time",
+              "active"
+            ],
+            "description": "A wake-up alarm, shown and set on the room's own panel. home-assistant/README.md says how it is made. New in 2.6.0"
+          },
           "outdoor": {
             "type": "boolean",
             "description": "A balcony, terrace or garden. Its sensors are the outside reading if `home.outside` names it"

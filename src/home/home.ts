@@ -28,6 +28,8 @@ export interface Room {
   /** Its scenes are scene.<prefix>_*; none without one. */
   scenes?: string | undefined;
   favourites: { entity: string; name: string; icon?: string | undefined }[];
+  /** Its wake-up alarm: the helpers with the time, and with whether it is set. */
+  alarm?: { time: string; active: string } | undefined;
   outdoor: boolean;
   shower: boolean;
 }
@@ -150,7 +152,7 @@ function room(id: string, set: RoomSettings, areas: Surroundings['areas']): Room
     temperature: set.temperature ?? area?.temperature_entity_id ?? undefined,
     humidity: set.humidity ?? area?.humidity_entity_id ?? undefined,
     climate: set.climate, valve: set.valve, presence: set.presence ?? [],
-    scenes: set.scenes ?? set.light?.replace(/^\w+\./, ''), favourites: set.favourite_scenes ?? [],
+    scenes: set.scenes ?? set.light?.replace(/^\w+\./, ''), favourites: set.favourite_scenes ?? [], alarm: set.alarm,
     outdoor: !!set.outdoor, shower: !!set.shower,
   };
 }

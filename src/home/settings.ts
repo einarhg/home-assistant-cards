@@ -32,6 +32,10 @@ const room = object({
   presence: maybe(about('Sensors that notice people. The room is occupied when any of them is on', list(entity('binary_sensor')))),
   scenes: maybe(about('The start of the IDs of its scenes, without `scene.`. Usually the same as the light, and then not needed', text)),
   favourite_scenes: maybe(about('Scenes to show first', list(favourite))),
+  alarm: maybe(about('A wake-up alarm, shown and set on the room\'s own panel. home-assistant/README.md says how it is made. New in 2.6.0', object({
+    time: about('A helper that keeps the time, without a date', entity('input_datetime')),
+    active: about('A helper that is on while the alarm is set', entity('input_boolean')),
+  }))),
   outdoor: maybe(about('A balcony, terrace or garden. Its sensors are the outside reading if `home.outside` names it', flag)),
   shower: maybe(about('Draws steam while somebody showers, from the humidity', flag)),
 });

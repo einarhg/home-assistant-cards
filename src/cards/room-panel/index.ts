@@ -1,14 +1,17 @@
 // room-panel-card: a wall panel for one room, a small landscape touch screen. On a dashboard `room` says which.
 // home    clock and chips, thermostat dial, light with its lamps and favourite scenes, buttons, humidity or the player
 // lights  each lamp, warmth, every scene
+// covers  each curtain or blind, when the room has several
+// alarm   the wake-up alarm, when the room has one
 // movie   the films menu, when the home has settings for films
 // music   the speaker: cover art, controls, volume, the music library window; or the film while one is on
-// Home, Lights and films are pages of one card. Music is a dashboard view of its own (page: music). Nothing scrolls.
+// All of them but Music are pages of one card. Music is a dashboard view of its own (page: music). Nothing scrolls.
 // Smoke and gas cover everything in red.
 //
 //   model.ts     reads HA into what each page shows
 //   view.ts      the pages
 //   styles.ts    the CSS
+//   covers.ts    the curtains: their tile, and a row for each
 //   sliders.ts   dragging the light, lamps, warmth and the dial
 //   humidity.ts  the humidity line over a day
 //   config.ts    the panel's options, thermostat modes
@@ -26,36 +29,44 @@ import { dangerOf } from '../../devices/detector.ts';
 import { switchLights } from '../../devices/light/lights.ts';
 import { filmModule, filmSetup } from '../../devices/player/film.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
+import { coverCommands } from '../../devices/cover.ts';
 import { VacuumControl } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { runAction } from '../../features/actions/actions.ts';
+import { AlarmControl } from '../../features/alarm/alarm.ts';
 import { toggleRoom } from '../../features/lights/controls.ts';
 import { toggleTile } from '../../features/lights/tile.ts';
 import { controlFilm, filmHtml } from '../../features/films/player.ts';
 import { LibraryHost, bindPlayer, playerHtml, playerSignature, tickPlayers } from '../../features/music/music.ts';
-import { actionsOn, devicesOf, mainPlayer } from '../../home/home.ts';
-import type { Room } from '../../home/home.ts';
+import { actionsOn, devicesIn, devicesOf, mainPlayer } from '../../home/home.ts';
+import type { Home, Room } from '../../home/home.ts';
 import { BaseCard, defineCard } from '../../ui/base-card.ts';
 import { ConfirmTap } from '../../ui/confirm-tap.ts';
 import { draw, html } from '../../ui/html.ts';
+import { homeWithout } from './config.ts';
 import type { Page, PanelOptions } from './config.ts';
 import { dayOfHumidity } from './humidity.ts';
-import { allLamps, homePage, readLights, readMovie, readMusic, zoneOf } from './model.ts';
+import { allLamps, homePage, readAlarmPage, readCoverPage, readLights, readMovie, readMusic, zoneOf } from './model.ts';
 import { Sliders } from './sliders.ts';
 import { CSS } from './styles.ts';
-import { clockHtml, homeHtml, lightsHtml, movieHtml, musicHtml } from './view.ts';
+import { alarmHtml, clockHtml, coversHtml, homeHtml, lightsHtml, movieHtml, musicHtml } from './view.ts';
 
 interface PanelHass extends PlayerHass, HassServices, HassWebSocket {
   locale?: { language?: string };
 }
-export type PageModel = ReturnType<typeof homePage | typeof readLights | typeof readMovie | typeof readMusic>;
+export type PageModel = ReturnType<typeof homePage | typeof readLights | typeof readCoverPage | typeof readAlarmPage | typeof readMovie | typeof readMusic>;
+/** The pages that open in place. Music is another view of the dashboard. */
+const HERE: readonly Page[] = ['home', 'lights', 'covers', 'alarm', 'movie'];
 
 export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
   static override actionKey = 'act';
   static override styles = CSS;
   protected override get defaults(): PanelOptions { return { page: 'home' }; }
 
+  /** The home without what this panel hides. */
+  private shown: Home | undefined;
   private vacuumControl = new VacuumControl(this);
+  private alarm = new AlarmControl(this);
   private history = new HistoryRequest();
   private humidity: number[] | null = null;
   private humidityAt = 0;
@@ -106,14 +117,24 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
     return { columns: 'full', rows: 10 };
   }
 
-  /** The page on screen. Music and films need something to show. */
+  override get home() {
+    return this.shown ?? super.home;
+  }
+
+  /** The page on screen. All but Home need something to show. */
   get page(): Page {
     const page = this.opened ?? this.config.page;
-    return page === 'music' && !mainPlayer(this.home) || page === 'movie' && !this.home.films ? 'home' : page;
+    const { home, room } = this;
+    const empty = {
+      home: false, lights: false, covers: !room || !devicesIn(home, room.id, 'cover').length, alarm: !room?.alarm, movie: !home.films, music: !mainPlayer(home),
+    };
+    return empty[page] ? 'home' : page;
   }
 
   override reset() {
-    const { home, config } = this;
+    const { config } = this;
+    this.shown = homeWithout(super.home, config.hide ?? []);
+    const { home } = this;
     this.room = home.rooms.find(({ id }) => id === config.room) ?? home.main;
     this.history.cancel();
     this.humidity = null;
@@ -166,6 +187,8 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
     const player = mainPlayer(home)?.entity;
     switch (this.page) {
       case 'lights': return room && JSON.stringify(this.pageModel = readLights(hass, home, room));
+      case 'covers': return room && JSON.stringify(this.pageModel = readCoverPage(hass, home, room));
+      case 'alarm': return room?.alarm && JSON.stringify(this.pageModel = readAlarmPage(hass, home, room, this.alarm.read(room.alarm)));
       case 'movie': return JSON.stringify(this.pageModel = readMovie(hass, home));
       case 'music': {
         const setup = filmSetup(home);
@@ -176,7 +199,8 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
         if (!room) return undefined;
         const target = room.climate ? this.targets.get(room.climate) : null;
         const pressed = (vacuum: Vacuum) => this.vacuumControl.busy(vacuum);
-        this.pageModel = homePage(hass, home, room, target, this.humidity, pressed, this.confirm.armed);
+        const alarm = room.alarm ? this.alarm.read(room.alarm) : null;
+        this.pageModel = homePage(hass, home, room, target, this.humidity, pressed, this.confirm.armed, alarm);
         const { clock, ...shown } = this.pageModel;
         return JSON.stringify([clock.hour, shown, shown.player && playerSignature(hass, shown.player)]);
       }
@@ -186,8 +210,9 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
   /** Opens another page: here, except to and from Music, which is another view of this dashboard. */
   private nav(view?: string) {
     if (!view) return;
-    if (this.config.page !== 'music' && (view === 'home' || view === 'lights' || view === 'movie')) {
-      this.opened = view;
+    const here = HERE.find((page) => page === view);
+    if (this.config.page !== 'music' && here) {
+      this.opened = here;
       this.resetGestures(); // a light just dragged would hold this redraw back
       this.redraw();
       return;
@@ -224,6 +249,18 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
         else if (lamp) void this.call(...switchLights(lamp.on ? 'turn_off' : 'turn_on', lamp.ids));
         break;
       }
+      case 'cover': {
+        const covers = room ? devicesIn(home, room.id, 'cover').filter((_, k) => d.k == null || k === Number(d.k)).map(({ entity }) => entity) : [];
+        const command = covers[0] && coverCommands(this.hass, covers[0]).find(({ service }) => service === d.do);
+        if (command) void this.call('cover', command.service, { entity_id: covers });
+        break;
+      }
+      case 'alarm':
+        if (room?.alarm) this.alarm.toggle(room.alarm);
+        break;
+      case 'alarm-move':
+        if (room?.alarm) this.alarm.move(room.alarm, Number(d.by));
+        break;
       case 'scene':
         void this.call('scene', 'turn_on', { entity_id: d.ent });
         break;
@@ -294,6 +331,8 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
     if (model.page !== 'movie') this.movieCard = null;
     switch (model.page) {
       case 'lights': return lightsHtml(model);
+      case 'covers': return coversHtml(model);
+      case 'alarm': return alarmHtml(model);
       case 'movie': return movieHtml(model, this.menu());
       case 'music': {
         const setup = filmSetup(home);

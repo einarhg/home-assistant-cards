@@ -95,10 +95,11 @@ Ask everything together, each with a suggestion, so the person can answer "fine"
 | 16 | Which speaker belongs to which room, and which is the main one? | The area's player | `main` |
 | 17 | Which doors are inside the home, such as a closet's? | The front door outside, the rest inside | `inside` |
 | 18 | Should lights change for films? Which ones, how bright, and in the break? | No | `films`, [two blueprints](../home-assistant/README.md) |
-| 19 | Which other devices do you want to see, such as a mower, a charger, a car or cameras? Where are they? | The ones in a room | [the kind `other`](devices.md#any-other-device) |
+| 19 | Should a bedroom's panel have a wake-up alarm? Which curtains does it open, and which lights does it raise? | No | `alarm` of the room, [a blueprint](../home-assistant/README.md#a-wake-up-alarm) |
+| 20 | Which other devices do you want to see, such as a mower, a charger, a car or cameras? Where are they? | The ones in a room | [the kind `other`](devices.md#any-other-device) |
 | | **Permission** | | |
-| 20 | May I make helpers, scripts, automations and dashboards? | After you have seen the list | – |
-| 21 | These devices have no module: write one now, later, or keep the basics? [Private, or a pull request](devices.md#private-or-a-pull-request) so other homes get it? | Basics now | `modules` |
+| 21 | May I make helpers, scripts, automations and dashboards? | After you have seen the list | – |
+| 22 | These devices have no module: write one now, later, or keep the basics? [Private, or a pull request](devices.md#private-or-a-pull-request) so other homes get it? | Basics now | `modules` |
 
 Unlocking a door isn't a question: no card does it with a tap. The cards open Home Assistant's own dialog.
 
@@ -153,7 +154,7 @@ Show what you are about to make, and wait for a yes:
    |---|---|
    | Phone, computer, wall tablet | `custom:floorplan-panel-card` |
    | The same without a floor plan | The [small cards](cards.md#pages-and-small-cards) in a view of the type `sections`, and `custom:lights-panel-card` and `custom:heating-history-card` each in a view of the type `panel` |
-   | A small touch screen in one room | `custom:room-panel-card` with `page: home` and `room: <room>`, and a second view with `page: music` |
+   | A small touch screen in one room | `custom:room-panel-card` with `page: home` and `room: <room>`, and a second view with `page: music`. In a room without speaker and TV `hide: [films, music]` instead |
    | A link from the map | `custom:home-health-card`, in a view on another dashboard. Put its address in `home.pages` |
 
    Keep the map's dashboard to this one view, and never add the map to a dashboard that has views already: make a new one.

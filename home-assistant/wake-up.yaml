@@ -1,0 +1,122 @@
+blueprint:
+  name: Wake-up alarm
+  description: >-
+    Every day at the time that a helper keeps, while another one is on: opens curtains, raises lights slowly, and does whatever else you
+    like. The Home Assistant cards show and set both helpers (`alarm` of a room in their settings).
+  domain: automation
+  author: einarhg
+  source_url: https://github.com/einarhg/home-assistant-cards/blob/main/home-assistant/wake-up.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    time:
+      name: Time
+      description: The helper that keeps the time, without a date (`alarm.time`).
+      selector:
+        entity:
+          domain: input_datetime
+    helper:
+      name: Alarm is set
+      description: The toggle that is on while the alarm is set (`alarm.active`).
+      selector:
+        entity:
+          domain: input_boolean
+    covers:
+      name: Curtains and blinds to open
+      default: []
+      selector:
+        entity:
+          domain: cover
+          multiple: true
+    lights:
+      name: Lights to raise
+      description: >-
+        Only those that are off by then. One that somebody turns off meanwhile stays off, and one that somebody makes brighter stays so.
+      default: []
+      selector:
+        entity:
+          domain: light
+          multiple: true
+    minutes:
+      name: How long the lights take
+      default: 10
+      selector:
+        number:
+          min: 1
+          max: 60
+          unit_of_measurement: minutes
+    brightness:
+      name: How bright they get
+      default: 80
+      selector:
+        number:
+          min: 1
+          max: 100
+          unit_of_measurement: "%"
+    also:
+      name: Anything else
+      description: Such as music. It starts with the rest.
+      default: []
+      selector:
+        action:
+
+mode: restart
+variables:
+  helper: !input helper
+  covers: !input covers
+  lights: !input lights
+  minutes: !input minutes
+  brightness: !input brightness
+triggers:
+  - trigger: time
+    at: !input time
+conditions:
+  - condition: state
+    entity_id: !input helper
+    state: "on"
+actions:
+  - parallel:
+      - if: "{{ covers | count > 0 }}"
+        then:
+          - action: cover.open_cover
+            continue_on_error: true
+            target:
+              entity_id: "{{ covers }}"
+      - sequence: !input also
+      - sequence:
+          - variables:
+              dark: "{{ lights | select('is_state', 'off') | list }}"
+          - condition: template
+            value_template: "{{ dark | count > 0 }}"
+          - action: light.turn_on
+            continue_on_error: true
+            target:
+              entity_id: "{{ dark }}"
+            data:
+              brightness_pct: 1
+          - alias: Until the first one says that it is on
+            wait_template: "{{ dark | select('is_state', 'on') | list | count > 0 }}"
+            timeout: "00:00:15"
+          - alias: One percent at a time, while the alarm is set and one of them is on
+            repeat:
+              while: >-
+                {{ repeat.index < brightness and is_state(helper, 'on') and dark | select('is_state', 'on') | list | count > 0 }}
+              sequence:
+                - delay:
+                    seconds: "{{ minutes * 60 / brightness }}"
+                - variables:
+                    level: "{{ repeat.index + 1 }}"
+                    dimmer: >-
+                      {% set found = namespace(ids=[]) %}
+                      {% for id in dark if is_state(id, 'on') and (state_attr(id, 'brightness') or 0) / 2.55 < level %}
+                        {% set found.ids = found.ids + [id] %}
+                      {% endfor %}
+                      {{ found.ids }}
+                - if: "{{ dimmer | count > 0 }}"
+                  then:
+                    - action: light.turn_on
+                      continue_on_error: true
+                      target:
+                        entity_id: "{{ dimmer }}"
+                      data:
+                        brightness_pct: "{{ level }}"

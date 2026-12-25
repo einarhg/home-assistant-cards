@@ -3,7 +3,8 @@ import type { Settings } from '../../config/load.mts';
 import { fitsPanel, fitsPhone, setState, SMOKE } from './common.mts';
 import type { Behavior } from './common.mts';
 
-export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'movie', 'music-playing', 'music-stop', 'music-plex', 'townhouse-bedroom'].map(fitsPanel), fitsPhone('home-now'), {
+export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'movie', 'music-playing', 'music-stop', 'music-plex', 'townhouse-bedroom', 'bedroom', 'bedroom-busy', 'covers', 'alarm'].map(fitsPanel),
+  fitsPhone('home-now'), fitsPhone('bedroom-phone'), {
   name: 'media switches between Plex and music without interrupting either', scenario: 'music-playing',
   async check(page) {
     await page.evaluate(async () => {
@@ -137,6 +138,50 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     await page.locator('.trouble').click({ timeout: 2000 }); // whatever goes wrong on the page is a mistake too
     await show(settings, { page: 'home' });
     await page.locator('.therm').waitFor({ timeout: 2000 });
+  },
+}, {
+  name: 'one tap moves every curtain of the room, and its page moves one', scenario: 'bedroom',
+  async check(page) {
+    await page.locator('.cov [data-do=close_cover]').click({ timeout: 2000 });
+    await page.locator('.cv-h').click({ timeout: 2000 });
+    assert.deepEqual(await page.locator('.cv-n b').allTextContents(), ['Left curtain', 'Right curtain']);
+    await page.locator('[data-do=open_cover][data-k="1"]').click({ timeout: 2000 });
+    await page.locator('[data-do=stop_cover][data-k="1"]').click({ timeout: 2000 });
+    assert.deepEqual(await page.evaluate(() => window.calls), [
+      'cover.close_cover {"entity_id":["cover.demo_curtain","cover.demo_curtain_2"]}',
+      'cover.open_cover {"entity_id":["cover.demo_curtain_2"]}', 'cover.stop_cover {"entity_id":["cover.demo_curtain_2"]}',
+    ]);
+  },
+}, {
+  name: 'taps on the alarm add up before Home Assistant answers, go past midnight, and turn it on', scenario: 'alarm-off',
+  async check(page) {
+    await page.locator('[data-by="60"]').click({ timeout: 2000 });
+    await page.locator('[data-by="60"]').click({ timeout: 2000 });
+    await page.locator('[data-by="-5"]').click({ timeout: 2000 });
+    assert.equal(await page.locator('.al-t').textContent(), '12:30 AM');
+    assert.equal(await page.locator('.al-on').textContent(), 'Alarm on');
+    const time = (time: string) => `input_datetime.set_datetime {"entity_id":"input_datetime.demo_wake_up","time":"${time}"}`;
+    const on = 'input_boolean.turn_on {"entity_id":"input_boolean.demo_wake_up"}';
+    assert.deepEqual(await page.evaluate(() => window.calls), [time('23:35:00'), on, time('00:35:00'), time('00:30:00')]);
+    // Somebody sets it elsewhere, once Home Assistant has said what was set here.
+    await setState(page, 'input_datetime.demo_wake_up', '00:30:00');
+    await setState(page, 'input_boolean.demo_wake_up', 'on');
+    await setState(page, 'input_datetime.demo_wake_up', '06:45:00');
+    assert.equal(await page.locator('.al-t').textContent(), '6:45 AM');
+    await page.locator('.al-on').click({ timeout: 2000 });
+    assert.equal((await page.evaluate(() => window.calls)).at(-1), 'input_boolean.turn_off {"entity_id":"input_boolean.demo_wake_up"}');
+  },
+}, {
+  name: 'what a panel hides is nowhere on it, also on a view of its own', scenario: 'bedroom',
+  async check(page) {
+    const shows = () => page.locator('[data-path=movie],[data-path=music],[data-pl],.mroot').count();
+    assert.equal(await shows(), 0);
+    await page.evaluate(() => window.testCard().card.setConfig({ page: 'music', room: 'bedroom', hide: ['films', 'music'] }));
+    await page.locator('.therm').waitFor({ timeout: 2000 });
+    assert.equal(await shows(), 0);
+    await page.evaluate(() => window.testCard().card.setConfig({ page: 'home', room: 'bedroom', hide: ['films'] }));
+    await page.locator('.pl.strip').waitFor({ timeout: 2000 });
+    assert.equal(await page.locator('[data-path=movie]').count(), 0);
   },
 }, {
   name: 'the Lights page has every scene, also when a room has more than usual', scenario: 'lights',

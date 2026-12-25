@@ -1,12 +1,12 @@
 # room-panel / townhouse-bedroom
-# The panel in the bedroom of another home, in °F. The garage door has its button only downstairs.
+# The panel in the bedroom of another home, in °F, with one blind. The garage door has its button only downstairs.
 
 ## HTML
 <style></style>
 <div class="bg" style="background:linear-gradient(180deg,#1d3f72,#4a86c4)"></div>
 <div class="shade"></div>
 <div class="glow" style="background:none"></div>
-<div class="root">
+<div class="root with-cov">
 <div class="head">
 <div class="when">
 <div class="h1 clk">10:20<small> AM</small></div>
@@ -63,7 +63,17 @@
 <ha-icon icon="mdi:ceiling-light"></ha-icon></span><span class="lamp" style="--lc:255,200,97">
 <ha-icon icon="mdi:lamp"></ha-icon></span>
 <ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button></div>
-<div class="act">
+<div class="card cov">
+<div class="cv-h">
+<ha-icon icon="mdi:blinds-open"></ha-icon><span class="cv-n"><b>Blind</b><span class="minis"><span class="mini" style="--p:70%"><i></i></span></span></span></div>
+<div class="cv-do">
+<button class="rb" aria-label="Open" data-act="cover" data-do="open_cover">
+<ha-icon icon="mdi:arrow-up"></ha-icon></button>
+<button class="rb" aria-label="Stop" data-act="cover" data-do="stop_cover">
+<ha-icon icon="mdi:pause"></ha-icon></button>
+<button class="rb" aria-label="Close" data-act="cover" data-do="close_cover">
+<ha-icon icon="mdi:arrow-down"></ha-icon></button></div></div>
+<div class="act rows">
 <button class="abtn on" data-act="cleanup" data-id="robot-up">
 <ha-icon icon="mdi:home-import-outline"></ha-icon><span>Stop &amp; go home</span><small>Cleaning</small></button>
 <button class="abtn " data-act="action" data-id="scene.away">

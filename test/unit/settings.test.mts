@@ -55,6 +55,12 @@ test('every mistake is named with its place, all at once', () => {
   assert.deepEqual(connected, ['home.time_zone: "Mars/Olympus" is not a time zone', 'devices[1].id: "robot" is used twice', 'home.outside: there is no room "garden" in rooms']);
 });
 
+test('the alarm of a room needs a time and a switch, both helpers', () => {
+  assert.deepEqual(exampleHome().rooms.find(({ id }) => id === 'bedroom')!.alarm, { time: 'input_datetime.demo_wake_up', active: 'input_boolean.demo_wake_up' });
+  const found = problemsOf((s) => { Object.assign(s.rooms.bedroom!, { alarm: { time: 'sensor.wake_up' } }); });
+  assert.deepEqual(found.map((problem) => problem.split(':')[0]), ['rooms.bedroom.alarm.time', 'rooms.bedroom.alarm.active']);
+});
+
 test('names that lead nowhere are mistakes: rooms, openings, the TV of the film menu, other sites', () => {
   const each: [change: (s: Settings) => void, expected: RegExp][] = [
     [(s) => { s.devices![0]!.room = 'cellar'; }, /devices\[0\]\.room: there is no room "cellar"/],

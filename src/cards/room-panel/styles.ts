@@ -3,6 +3,7 @@
 // in units of --u, which follows the card's own size, so it all scales with the screen. Portrait (a phone) stacks the
 // same parts.
 
+import { openBarCss } from '../../features/covers/open-bar.ts';
 import { levelBarRowCss, levelBarTallCss } from '../../ui/level-bar.ts';
 import { dialGlowCss } from '../../features/climate/dial.ts';
 import { playerCss, playerPageCss, playerStripCss } from '../../features/music/music.ts';
@@ -16,7 +17,8 @@ const TOP = u(2.2);
 const SIDE = u(2.4);
 /** Each page's unit: the largest that still gives it the `across` by `down` units it is drawn for. */
 const unit = (across: number, down: number) =>
-  `:is(.root,.lights,.movie,.mroot,.artbg,.back,.sources,.danger,.toast){--u:min(${(100 / across).toFixed(3)}cqw,${(100 / down).toFixed(3)}cqh)}`;
+  `:is(.root,.lights,.covers,.alarm,.movie,.mroot,.artbg,.back,.sources,.danger,.toast){
+    --u:min(${(100 / across).toFixed(3)}cqw,${(100 / down).toFixed(3)}cqh)}`;
 
 export const CSS = [
   screenCss(),
@@ -34,6 +36,7 @@ export const CSS = [
   playerCss,
   playerPageCss,
   playerStripCss,
+  openBarCss,
   `.toast.toast{font-size:${u(3.9)}}`,
 
   // --- home: the header ---
@@ -107,6 +110,15 @@ export const CSS = [
   `.spark{flex:1;height:${u(13)};min-width:0}`,
   '.spark svg{width:100%;height:100%;display:block}',
 
+  // --- home: the curtains: their name (opens the page with each), how far each is open, and open, stop and close ---
+  `.cov{grid-area:cov;display:flex;flex-direction:column;gap:${u(1.4)};padding:${u(1.4)} ${u(1.8)} ${u(1.8)}}`,
+  `.cv-h{display:flex;align-items:center;gap:${u(1.8)};min-height:${u(11.8)};width:100%;min-width:0;text-align:left}`,
+  `.cv-h ha-icon{flex:none;--mdc-icon-size:${u(6.6)}}.cv-h .go{--mdc-icon-size:${u(5.4)};opacity:.6;margin-left:${u(-0.6)}}`,
+  `.cv-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:${u(1)}}`,
+  `.cv-n b{font-size:${u(4)};font-weight:600;line-height:1.15;overflow:hidden;text-overflow:ellipsis}.minis{display:flex;gap:${u(1.2)}}`,
+  `.cov .mini,.cv .mini{flex:1 1 0;min-width:0;max-width:none}.cv .mini{flex:none;width:100%}`,
+  `.cv-do{display:flex;gap:${u(1.2)}}.cv-do .rb{flex:1;width:auto;height:${TAP};border-radius:${u(4)}}.cv-do ha-icon{--mdc-icon-size:${u(6)}}`,
+
   // --- the other pages: a back button at the top left ---
   `.back{position:absolute;z-index:3;top:${TOP};left:${SIDE};width:${TAP};height:${TAP};background:rgba(10,16,36,.45)}`,
   `.back ha-icon{--mdc-icon-size:${u(6.4)}}`,
@@ -135,6 +147,24 @@ export const CSS = [
   '.warm :is(.lvb-i,.lvb-v){display:none}.warm .lvb-n{text-align:right}',
   '.warm.dis{opacity:.35;pointer-events:none}',
 
+  // the curtains: a row for each
+  `.covers,.alarm{position:absolute;top:0;left:0;right:0;bottom:0;padding:${TOP} ${SIDE} ${SIDE};display:grid;gap:${u(2.2)};
+    grid-template:${TAP} minmax(0,1fr)/minmax(0,1fr)}`,
+  `.cv-each{display:grid;gap:${u(1.9)};grid-auto-rows:minmax(0,${u(24)});align-content:center}.cv-each.two{grid-template-columns:repeat(2,minmax(0,1fr))}`,
+  `.cv{display:flex;align-items:center;gap:${u(2.6)};padding:0 ${u(2.6)}}.cv>ha-icon{flex:none;--mdc-icon-size:${u(7.4)}}`,
+  `.cv-n small{font-size:${u(3.6)};opacity:.75}.cv .cv-do{flex:0 1 ${u(56)}}.two .cv .cv-do{flex-basis:${u(40)}}.cv.na>:not(.cv-do){opacity:.45}`,
+
+  // the alarm: its time, large, then the steps and the switch
+  `.alarm{grid-template-rows:${TAP} minmax(0,1fr) auto auto;justify-items:center;gap:${u(3)}}.alarm .lh{width:100%}`,
+  `.al-t{align-self:center;font-size:${u(34)};font-weight:300;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;
+    opacity:.45;transition:opacity .3s}`,
+  '.alarm.on .al-t{opacity:1}.al-t small{font-size:.4em;font-weight:400}',
+  `.al-steps{display:flex;flex-wrap:wrap;justify-content:center;gap:${u(3)} ${u(8)}}`,
+  `.al-step{display:flex;align-items:center;gap:${u(2)};font-size:${u(4.4)}}.al-step span{min-width:${u(13)};text-align:center;white-space:nowrap}`,
+  `.al-step .rb{width:${u(15)};height:${u(15)}}.al-step ha-icon{--mdc-icon-size:${u(7)}}`,
+  `.al-on{min-width:${u(62)};height:${u(14)};border-radius:${u(7)};font-size:${u(4.6)};gap:${u(2)}}.al-on ha-icon{--mdc-icon-size:${u(6.4)}}`,
+  '.al-on.dis{opacity:.35;pointer-events:none}',
+
   // Movie night: the shared menu, which fills this
   `.movie{position:absolute;top:0;left:0;right:0;bottom:0;padding:${TOP} ${u(3)} ${u(3)}}`,
 
@@ -149,7 +179,12 @@ export const CSS = [
   `@media (orientation:landscape){
     ${unit(168, 100)}
     .root{grid-template:"head head head" auto "therm light act" minmax(0,1fr) "therm low act" auto/minmax(0,1.1fr) minmax(0,1.08fr) minmax(0,.78fr)}
+    .root.with-cov{grid-template-areas:"head head head" "therm light cov" "therm light act" "therm low act";grid-template-rows:auto auto minmax(0,1fr) auto}
     .act{grid-auto-rows:minmax(0,1fr)}
+    .rows .abtn{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:center;gap:0 ${u(2)};
+      padding:${u(1)} ${u(2)};text-align:left}
+    .rows .abtn ha-icon,.rows .abtn span:last-child{grid-row:1/3}
+    .act.two{grid-template-columns:repeat(2,minmax(0,1fr))}.two .abtn{font-size:${u(3.4)};line-height:1.15}.two .abtn ha-icon{--mdc-icon-size:${u(6.4)}}
     .lights{grid-template:${TAP} minmax(0,1fr)/minmax(0,1.35fr) minmax(0,1fr)}
     .mroot{padding:${u(4)} ${u(5)} ${u(4)} ${u(20)}}
     .sources{flex-direction:column;left:${SIDE};top:${u(17)}}
@@ -158,6 +193,10 @@ export const CSS = [
   `@media (orientation:portrait){
     ${unit(100, 190)}
     .root{grid-template:"head" auto "therm" minmax(0,1.3fr) "light" minmax(${u(50)},1fr) "act" minmax(${u(23)},auto) "low" auto/minmax(0,1fr)}
+    .root.with-cov{grid-template-areas:"head" "therm" "light" "cov" "act" "low";
+      grid-template-rows:auto minmax(0,1.3fr) minmax(${u(50)},1fr) auto minmax(${u(23)},auto) auto}
+    .cov{flex-direction:row;align-items:center}.cv-h{flex:1}.cov .cv-do{flex:1}
+    .al-t{font-size:${u(26)}}
     .head{flex-wrap:wrap}.when{flex:1 1 100%}.head .chips{flex:0 1 auto;flex-wrap:wrap;justify-content:flex-start;margin-left:0}
     .act{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
     .lights{grid-template:${TAP} minmax(0,1fr) minmax(0,1fr)/minmax(0,1fr)}
@@ -169,5 +208,7 @@ export const CSS = [
   `@media (orientation:portrait) and (min-aspect-ratio:3/5){
     ${unit(100, 150)}
     .root{grid-template:"head head" auto "therm light" minmax(0,1fr) "act act" minmax(${u(20)},auto) "low low" auto/minmax(0,1fr) minmax(0,1fr)}
+    .root.with-cov{grid-template-areas:"head head" "therm light" "cov cov" "act act" "low low";
+      grid-template-rows:auto minmax(0,1fr) auto minmax(${u(20)},auto) auto}
   }`,
 ].join('');

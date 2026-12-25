@@ -602,6 +602,13 @@
       "Leak detector offline": "Lekaskynjari án sambands",
       "Detectors": "Skynjarar"
     },
+    "Wake-up alarm": {
+      "Alarm": "Vekjari",
+      "Alarm on": "Vekjari á",
+      "Alarm off": "Vekjari af",
+      "{time} earlier": "{time} fyrr",
+      "{time} later": "{time} síðar"
+    },
     "Home health": {
       "Home health": "Ástand heimilisins",
       "Review": "Skoða",
@@ -719,6 +726,7 @@
       "Washer, dryer and dishwasher": "Þvottavél, þurrkari og uppþvottavél",
       "Films": "Bíómyndir",
       "Locks, doors, curtains and detectors": "Lásar, hurðir, gluggatjöld og skynjarar",
+      "Wake-up alarm": "Vekjaraklukka",
       "What Home Assistant and devices say": "Það sem Home Assistant og tækin segja",
       "Page of the settings": "Stillingasíðan",
       "What the page of the settings finds": "Það sem stillingasíðan finnur",

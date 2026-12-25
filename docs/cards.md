@@ -228,6 +228,7 @@ dashboard that says so still works.
 |---|---|
 | `room` | The room it is in, by its ID. The home's main room unless set. A card with a name that the home doesn't have says so |
 | `page` | `home` or `music`. Each goes in a view of its own |
+| `hide` | What isn't on this panel although the home has it: `films`, `music` or both, as a list. For a bedroom without a TV and a speaker, say. New in 2.6.0 |
 
 It is laid out for 667 × 375 and scales with the space it gets. Nothing scrolls. Hide Home Assistant's own header on the
 panel, or everything shrinks to make room for it. The two views link to each other by their paths `home` and `music` on
@@ -240,8 +241,15 @@ modes has one button for them, which opens its details. The low tile shows humid
 speaker has something loaded. An appliance appears in the header only while it runs or needs attention. The robot's
 button cleans this room, or everywhere when the robot can't clean a single room.
 
+A room with curtains, blinds or other covers has a tile that opens, stops and closes all of them, with a bar for how far each is open. With
+several, their name opens a page with a row for each.
+
+A room with an [`alarm`](settings.md#roomsroom) has it beside the weather: the time it rings, or that it is off. Tap it to move the time by an
+hour or five minutes, and to turn it on or off. Moving the time turns it on. It rings every day while it is on, also when no screen is.
+What happens then is up to [its automation](../home-assistant/README.md#a-wake-up-alarm).
+
 The home's buttons with `room-panel` in `show` are here, and the menu for films if the home has one. A button with `rooms` is only on
-the panels of those rooms. The rest is the same on every panel: the films, the player, the weather and the warnings.
+the panels of those rooms. The rest is the same on every panel that doesn't `hide` it: the films, the player, the weather and the warnings.
 
 ## Heating by room
 

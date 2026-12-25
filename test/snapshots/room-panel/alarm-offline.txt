@@ -1,0 +1,30 @@
+# room-panel / alarm-offline
+# The helpers of the alarm are gone: its chip says so, and nothing on its page can be tapped but the way back.
+
+## HTML
+<style></style>
+<div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
+<div class="shade"></div>
+<button class="rb back" aria-label="Back" data-act="nav" data-path="home">
+<ha-icon icon="mdi:arrow-left"></ha-icon></button>
+<div class="alarm">
+<div class="lh"><b>Alarm</b><span>Bedroom</span></div>
+<div class="al-t">–</div>
+<div class="al-steps">
+<div class="al-step">
+<button class="rb dis" aria-label="1 h earlier" data-act="alarm-move" data-by="-60">
+<ha-icon icon="mdi:minus"></ha-icon></button><span>1 h</span>
+<button class="rb dis" aria-label="1 h later" data-act="alarm-move" data-by="60">
+<ha-icon icon="mdi:plus"></ha-icon></button></div>
+<div class="al-step">
+<button class="rb dis" aria-label="5 min earlier" data-act="alarm-move" data-by="-5">
+<ha-icon icon="mdi:minus"></ha-icon></button><span>5 min</span>
+<button class="rb dis" aria-label="5 min later" data-act="alarm-move" data-by="5">
+<ha-icon icon="mdi:plus"></ha-icon></button></div></div>
+<button class="pill al-on dis" aria-pressed="false" data-act="alarm">
+<ha-icon icon="mdi:alarm-off"></ha-icon>Offline</button></div>
+<div class="toast"></div>
+
+## Buttons
+[0] data-act=alarm "Offline"
+  tap 1: nothing

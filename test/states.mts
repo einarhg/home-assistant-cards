@@ -61,6 +61,8 @@ export const house = () => ({
   'binary_sensor.demo_smoke_detector_smoke': s('off', { device_class: 'smoke' }),
   'cover.demo_curtain': s('open', { current_position: 100, device_class: 'curtain' }),
   'cover.demo_curtain_2': s('open', { current_position: 100, device_class: 'curtain' }),
+  'input_datetime.demo_wake_up': s('07:00:00', { has_date: false, has_time: true, hour: 7, minute: 0, second: 0, friendly_name: 'Wake-up time' }),
+  'input_boolean.demo_wake_up': s('off', { friendly_name: 'Wake-up alarm' }),
 
   'climate.demo_living_room_thermostat': thermostat('Living room thermostat', 22.4, 22, 'heating'),
   'climate.demo_bedroom_thermostat': thermostat('Bedroom thermostat', 19.7, 19, 'off'),

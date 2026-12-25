@@ -16,12 +16,14 @@ import { readVacuum, roomZones } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { lampsIn, lightRows } from '../../features/lights/model.ts';
 import { readPlayer } from '../../features/music/music.ts';
+import type { AlarmControl } from '../../features/alarm/alarm.ts';
 import { applianceFacts } from '../../features/warnings/facts.ts';
 import { weatherIcon } from '../../devices/weather.ts';
 import { actionsOn, devicesOf, floorOf, mainPlayer } from '../../home/home.ts';
 import type { Home, Room } from '../../home/home.ts';
 import { outsideReading, roomReadings } from '../../home/rooms.ts';
 import { skyGradient, skyPhase } from '../../ui/sky.ts';
+import { readCovers } from './covers.ts';
 
 type States = PlayerHass & { locale?: { language?: string } };
 interface ChipAction { act: string; ent?: string | undefined; path?: string; id?: string }
@@ -32,18 +34,24 @@ interface HeaderChip {
   /** What a tap does. */
   act: ChipAction | null;
 }
+type AlarmNow = ReturnType<AlarmControl['read']>;
 
 /**
- * The header chips, left to right: weather, a leak, appliances while they have something to say, a detector that is
+ * The header chips, left to right: weather, the room's alarm, a leak, appliances while they have something to say, a detector that is
  * offline, and music while nothing is loaded (else the player is on the page).
  */
-function chips(hass: States | undefined, home: Home) {
+function chips(hass: States | undefined, home: Home, alarm: AlarmNow | null) {
   const out: HeaderChip[] = [];
   const { temp: outside, fallback } = outsideReading(hass, home);
   if (home.weather || home.outside?.temperature) {
     const temp = outside == null ? '–°' : `${Math.round(outside)}°`;
     const text = outside != null && fallback ? say('{temp} forecast', { temp }) : temp;
     out.push({ icon: weatherIcon(stateOf(hass, home.weather)), text, cls: fallback ? 'warn' : '', act: null });
+  }
+  if (alarm) {
+    const { on, offline, time } = alarm;
+    const text = offline ? say('{name} is offline', { name: say('Alarm') }) : on ? time : say('Alarm off');
+    out.push({ icon: on ? 'mdi:alarm' : 'mdi:alarm-off', text, cls: offline ? 'warn' : '', act: { act: 'nav', path: 'alarm' } });
   }
   // What is deadly covers the whole panel instead (backdrop).
   const detectors = detectorsOf(hass, home);
@@ -118,10 +126,10 @@ const backdrop = (hass: HassStates | undefined, home: Home) => ({
 export const zoneOf = (hass: HassStates | undefined, home: Home, room: Room, vacuum: Vacuum) =>
   roomZones(hass, home, vacuum)[room.id];
 
-/** Everything the home page shows. `pending` is a target temperature just set here; `history` the humidity line. */
+/** Everything the home page shows. `pending` is a target temperature just set here; `history` the humidity line; `alarm` the room's, if it has one. */
 export function homePage(
   hass: States | undefined, home: Home, room: Room, pending: Target | null,
-  history: number[] | null | undefined, pressed: (vacuum: Vacuum) => string, armed: string | null,
+  history: number[] | null | undefined, pressed: (vacuum: Vacuum) => string, armed: string | null, alarm: AlarmNow | null,
 ) {
   const player = mainPlayer(home)?.entity;
   // Of several robots, the ones that can clean this room, else the ones on this floor.
@@ -134,13 +142,14 @@ export function homePage(
     page: 'home' as const,
     ...backdrop(hass, home),
     clock: clock(home),
-    chips: chips(hass, home),
+    chips: chips(hass, home, alarm),
     climate: room.climate,
     thermostat: readThermostat(hass, room.climate, home, pending),
     hasLight: !!room.light,
     light: light(hass, room),
     lamps: roomLamps(hass, home, room),
     scenes: room.favourites,
+    covers: readCovers(hass, home, room),
     films: home.films && (home.films.name ?? say('Movie night')),
     vacuums: vacuums.map((vacuum) => {
       const state = readVacuum(hass, vacuum);
@@ -177,6 +186,14 @@ export function readLights(hass: States | undefined, home: Home, room: Room) {
     scenes: hass ? roomScenes(hass, room) : [],
   };
 }
+
+/** The page with each curtain or blind of the room. */
+export const readCoverPage = (hass: States | undefined, home: Home, room: Room) =>
+  ({ page: 'covers' as const, ...backdrop(hass, home), covers: readCovers(hass, home, room) });
+
+/** The page that sets the room's alarm. */
+export const readAlarmPage = (hass: States | undefined, home: Home, room: Room, alarm: AlarmNow) =>
+  ({ page: 'alarm' as const, ...backdrop(hass, home), name: room.name, alarm });
 
 /** The films page: the shared menu draws itself. */
 export const readMovie = (hass: States | undefined, home: Home) => ({ page: 'movie' as const, ...backdrop(hass, home) });
