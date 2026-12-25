@@ -24,6 +24,8 @@ export const isWaiting = (hass: Hass, appliance: Appliance) => stateOf(hass, app
 export const markEmptied = ({ waiting }: Appliance): Call => ['input_boolean', 'turn_off', { entity_id: waiting }];
 /** A program is on: running, paused or about to. */
 export const isUnderWay = (s: ApplianceState) => s.running || s.paused || s.scheduled || s.attention;
+/** What a command goes to is away, so it does nothing now. A button that was never pressed is "unknown", and works. */
+export const isAway = (hass: Hass, [, , { entity_id: id }]: Call) => stateOf(hass, String(id)) === 'unavailable';
 /** Every entity the cards must watch. */
 export const watches = (appliance: Appliance) =>
   [appliance.entity, appliance.waiting, ...Object.values(appliance.entities ?? {}), ...(appliance.problems ?? [])].filter((id) => id != null);

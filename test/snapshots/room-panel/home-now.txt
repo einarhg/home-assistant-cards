@@ -117,7 +117,7 @@
     - <div class="toast"></div>
     + <div class="toast on">Living room lights off</div>
 [7] data-act=nav data-path=lights ""
-  tap 1: button class "lvb-i"; html -94 +64 38a2748f
+  tap 1: button class "lvb-i"; html -94 +64 c9747a46
     - <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,182,74,.26),rgba(0,0,0,0) 62%)"></div>
     - <div class="root">
     - <div class="head">

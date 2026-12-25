@@ -61,9 +61,12 @@ function build<M extends object>(own: PrivateModule, base: M | undefined): M {
 
 export function moduleFinder<M extends { id: string }, G extends M | undefined>(kind: string, modules: readonly M[], general: G) {
   const built = new WeakMap<PrivateModule, M>();
+  /** What was asked for and is nowhere. Each is named once for a page: cards ask on every update. */
+  const nowhere = new Set<string>();
   return (id: string | undefined): M | G => {
     if (!id) return general;
-    const base = modules.find((module) => module.id === id) ?? general;
+    const known = modules.find((module) => module.id === id) ?? (general?.id === id ? general : undefined);
+    const base = known ?? general;
     const own = privateModule(id);
     if (own && !own.trouble) {
       try {
@@ -74,7 +77,10 @@ export function moduleFinder<M extends { id: string }, G extends M | undefined>(
         giveUp(own, error);
       }
     }
-    if (!own && base === general) console.warn(`There is no ${kind} module "${id}": using the basics`);
+    if (!own && !known && !nowhere.has(id)) {
+      nowhere.add(id);
+      console.warn(`There is no ${kind} module "${id}": using the basics`);
+    }
     return base;
   };
 }

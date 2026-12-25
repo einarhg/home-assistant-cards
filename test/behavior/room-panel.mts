@@ -92,6 +92,53 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     assert.deepEqual(await page.evaluate(() => [window.calls, window.events]), [['light.turn_off {"entity_id":["light.demo_hallway"]}'], []]);
   },
 }, {
+  name: 'a message stays when the home changes under it, and other pages still open', scenario: 'lights',
+  async check(page) {
+    const toast = page.locator('.toast.on');
+    await page.locator('[data-act=lamp][data-k="2"]').click({ timeout: 2000 });
+    await page.evaluate(() => window.changeHome({ 'rooms.hallway.name': 'Corridor' }));
+    assert.equal(await toast.textContent(), 'Globe is offline');
+    await page.locator('.lamps').click({ timeout: 2000 }); // it started over on Home
+    assert.ok(await page.locator('.lights').isVisible());
+    await toast.waitFor({ state: 'detached', timeout: 4000 });
+  },
+}, {
+  name: 'All off is for every lamp on the Lights page, also one that is in no group of the room', scenario: 'lights-off',
+  async check(page) {
+    await page.evaluate(async () => {
+      const { plan } = window.settings as Settings;
+      const floor = plan!.floors.findIndex(({ rooms }) => rooms.living);
+      const { label, lamps = [] } = plan!.floors[floor]!.rooms.living!;
+      await window.changeHome({ [`plan.floors.${floor}.rooms.living.lamps`]: [...lamps, { name: 'Extra', lights: ['light.extra'], at: label }] });
+      const { card } = window.testCard();
+      card.hass = { ...card.hass, states: { ...card.hass.states, 'light.extra': { state: 'on', attributes: {} } } };
+    });
+    const button = page.locator('.lgrid>.pill');
+    assert.equal(await button.textContent(), 'All off');
+    await button.click({ timeout: 2000 });
+    assert.deepEqual(await page.evaluate(() => window.calls), ['light.turn_off {"entity_id":["light.extra"]}']);
+  },
+}, {
+  name: 'a home without rooms, or without settings, says so, and music needs no room', scenario: 'home-now',
+  async check(page) {
+    const show = (settings: unknown, options?: Record<string, unknown>) => page.evaluate(({ settings, options }) => {
+      const { card } = window.testCard();
+      window.settings = settings;
+      card.hass = window.makeHass(card.hass.states);
+      if (options) card.setConfig(options);
+    }, { settings, options });
+    const settings = await page.evaluate(() => window.settings);
+    const player = { kind: 'player', id: 'speaker', name: 'Speaker', entity: 'media_player.demo_lounge_audio' };
+    await show({ version: 2, rooms: {}, devices: [player] });
+    await page.getByText('This home has no rooms in its settings').click({ timeout: 2000 });
+    await show(await page.evaluate(() => window.settings), { page: 'music' });
+    await page.locator('.pl.page .pl-t').click({ timeout: 2000 });
+    await show(undefined);
+    await page.locator('.trouble').click({ timeout: 2000 }); // whatever goes wrong on the page is a mistake too
+    await show(settings, { page: 'home' });
+    await page.locator('.therm').waitFor({ timeout: 2000 });
+  },
+}, {
   name: 'the Lights page has every scene, also when a room has more than usual', scenario: 'lights',
   async check(page) {
     const scenes = page.locator('.lsc button');

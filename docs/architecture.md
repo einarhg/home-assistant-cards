@@ -123,6 +123,7 @@ The plan of the Home Map is drawn once. `map-part.ts`, `badges.ts` and `robot-pa
 | Read a state, number or attribute | `stateOf`, `numberOf`, `attrOf`, `isMissing` in `core/ha.ts` |
 | Read a room's temperature and humidity, or the outside | `roomReadings`, `outsideReading` in `home/rooms.ts` |
 | Know what a robot or appliance does, in words | `readVacuum`, `readAppliance`, `noteOf`, `timeLeft` in `devices/` |
+| Know whether an appliance's button works now | `isAway` in `devices/appliance/` |
 | Show, read or command a device without a kind of its own | `readOther`, `buttonsOf`, `callOf`, `troubleOf` in `devices/other/` |
 | Say how a lock, a detector or a cover is, with its icon, and what a cover is called | `readLock`, `detectorsOf`, `dangerOf`, `coverLook`, `coverName` in `devices/` |
 | Draw an appliance or a robot | `applianceSvg`, `runningBadge` in `devices/appliance/`, `drawing.ts` in `devices/vacuum/` |
@@ -159,6 +160,7 @@ The plan of the Home Map is drawn once. `map-part.ts`, `badges.ts` and `robot-pa
 | Put a text on the screen, with a name or a number in it | `say`, `sayCount` in `core/say.ts` |
 | Turn a code into words, or make an address safe in a style | `humanize`, `cssUrl` in `core/text.ts` |
 | Show a picture from Home Assistant | `pictureUrl` in `core/ha.ts` |
+| Copy a text for somebody, also over http | `copyText` in `ui/clipboard.ts` |
 | Keep an open page from loading newer cards while something is unsaved | `unsaved` of the card. `ui/self-update.ts` does the rest |
 | Tell Home Assistant's log that something can't be drawn | `tellFailure` in `ui/failure.ts`. The base card does it for a whole card |
 | Let code outside a card use the card | `Pick<CardHost, …>` in `ui/host.ts` |

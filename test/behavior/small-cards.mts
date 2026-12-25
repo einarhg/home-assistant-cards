@@ -25,6 +25,45 @@ export const smallCards: Behavior[] = [
     },
   },
   {
+    name: 'a tab of the library opens, also right after somebody typed in its search box', scenario: 'music-playing',
+    async check(page) {
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        const found = (title: string) => ({ title, media_class: 'album', media_content_id: title, media_content_type: 'music', can_play: true, can_expand: true });
+        const answers = (id: string | undefined) => (id ? { children: [found(`One of the ${id}`)] } : { response: { result: [found('What was typed')] } });
+        // Later than the search would have begun.
+        card.hass = { ...card.hass, callWS: ({ media_content_id: id }) => new Promise((answer) => { setTimeout(() => answer(answers(id)), 700); }) };
+      });
+      await page.locator('[data-pl=lib]').first().click({ timeout: 2000 });
+      const library = page.locator('home-music-library');
+      await library.locator('[data-t=search]').click({ timeout: 2000 });
+      await library.locator('#q').fill('jazz');
+      await library.locator('[data-t=albums]').click({ timeout: 2000 });
+      await page.waitForTimeout(1800);
+      assert.deepEqual(await library.locator('.tname').allTextContents(), ['One of the albums']);
+    },
+  },
+  {
+    name: 'a room’s tile is a button for the keyboard too', scenario: 'rooms-now',
+    async check(page) {
+      await page.locator('[data-ent="light.demo_kitchen"]').focus();
+      for (const key of ['Enter', 'Space', 'ArrowDown']) await page.keyboard.press(key);
+      const calls = await page.evaluate(() => window.calls);
+      assert.equal(calls.length, 2, calls.join());
+      for (const call of calls) assert.match(call, /^light\.turn_o(?:n|ff) .*demo_kitchen/);
+    },
+  },
+  {
+    name: 'a washer’s button that was never pressed looks like one that works, and one that is away doesn’t', scenario: 'washer-ready',
+    async check(page) {
+      const button = page.locator('[data-act=start]');
+      for (const [state, looks] of [['unknown', '1'], ['unavailable', '0.35']] as const) {
+        await setState(page, `button.${W}start`, state);
+        assert.equal(await button.evaluate((el) => getComputedStyle(el).opacity), looks, state);
+      }
+    },
+  },
+  {
     name: 'a room’s tile stays the same one while its light changes, so its focus and its glow go on. Another home gets new ones', scenario: 'rooms-now',
     async check(page) {
       const result = await page.evaluate(async () => {

@@ -29,6 +29,7 @@ import type { PlayerHass } from '../../devices/player/player.ts';
 import { VacuumControl } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { runAction } from '../../features/actions/actions.ts';
+import { toggleRoom } from '../../features/lights/controls.ts';
 import { toggleTile } from '../../features/lights/tile.ts';
 import { controlFilm, filmHtml } from '../../features/films/player.ts';
 import { LibraryHost, bindPlayer, playerHtml, playerSignature, tickPlayers } from '../../features/music/music.ts';
@@ -39,7 +40,7 @@ import { ConfirmTap } from '../../ui/confirm-tap.ts';
 import { draw, html } from '../../ui/html.ts';
 import type { Page, PanelOptions } from './config.ts';
 import { dayOfHumidity } from './humidity.ts';
-import { homePage, readLights, readMovie, readMusic, zoneOf } from './model.ts';
+import { allLamps, homePage, readLights, readMovie, readMusic, zoneOf } from './model.ts';
 import { Sliders } from './sliders.ts';
 import { CSS } from './styles.ts';
 import { clockHtml, homeHtml, lightsHtml, movieHtml, musicHtml } from './view.ts';
@@ -66,7 +67,8 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
   private source: 'music' | 'film' | null = null;
   targets = new ThermostatTargets(this);
   private sliders = new Sliders(this);
-  room!: Room;
+  /** None in a home without rooms. Films and music need none. */
+  room: Room | undefined;
   pageModel?: PageModel;
   /** The page opened from another one here; else the configured one. */
   private opened: Page | null = null;
@@ -77,7 +79,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
     super();
     this.shadowRoot.addEventListener('click', event => {
       const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-film]') : null;
-      const id = this.home.films?.player;
+      const id = button && this.home.films?.player; // without a button there may be no home yet
       if (button?.dataset.film && id) void controlFilm(this, id, button.dataset.film, () => tickPlayers(this.shadowRoot, this.hass));
     });
     bindPlayer(this.shadowRoot, () => ({
@@ -112,7 +114,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
 
   override reset() {
     const { home, config } = this;
-    this.room = home.rooms.find(({ id }) => id === config.room) ?? home.main!;
+    this.room = home.rooms.find(({ id }) => id === config.room) ?? home.main;
     this.history.cancel();
     this.humidity = null;
     this.humidityAt = 0;
@@ -142,6 +144,10 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
   }
 
   override shouldUpdate(hass: PanelHass | undefined) {
+    if (!this.room && (this.page === 'home' || this.page === 'lights')) {
+      draw(html`<p>${say('This home has no rooms in its settings')}</p>`, this.shadowRoot);
+      return false;
+    }
     const danger = dangerOf(hass, this.home);
     if (this.library.isOpen) {
       if (this.page === 'music' && !danger) {
@@ -159,7 +165,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
     const { home, room } = this;
     const player = mainPlayer(home)?.entity;
     switch (this.page) {
-      case 'lights': return JSON.stringify(this.pageModel = readLights(hass, home, room));
+      case 'lights': return room && JSON.stringify(this.pageModel = readLights(hass, home, room));
       case 'movie': return JSON.stringify(this.pageModel = readMovie(hass, home));
       case 'music': {
         const setup = filmSetup(home);
@@ -167,6 +173,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
         return JSON.stringify([this.pageModel, playerSignature(hass, player), this.sigOf(hass, [setup.player, setup.tv]), this.source]);
       }
       default: {
+        if (!room) return undefined;
         const target = room.climate ? this.targets.get(room.climate) : null;
         const pressed = (vacuum: Vacuum) => this.vacuumControl.busy(vacuum);
         this.pageModel = homePage(hass, home, room, target, this.humidity, pressed, this.confirm.armed);
@@ -200,13 +207,16 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
         break;
       case 'plus':
       case 'minus':
-        if (room.climate) this.targets.step(room.climate, d.act === 'plus' ? 1 : -1);
+        if (room?.climate) this.targets.step(room.climate, d.act === 'plus' ? 1 : -1);
         break;
       case 'mode':
-        void this.call('climate', 'set_hvac_mode', { entity_id: room.climate, hvac_mode: d.mode });
+        void this.call('climate', 'set_hvac_mode', { entity_id: room?.climate, hvac_mode: d.mode });
         break;
       case 'light':
-        toggleTile(this, room.light);
+        toggleTile(this, room?.light);
+        break;
+      case 'lamps':
+        if (room && this.pageModel?.page === 'lights') toggleRoom(this, { name: room.name, lamps: allLamps(this.hass, room, this.pageModel.lamps) });
         break;
       case 'lamp': {
         const lamp = this.lamp(d.k);
@@ -225,7 +235,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
       }
       case 'cleanup': {
         const vacuum = devicesOf(home, 'vacuum').find(({ id }) => id === d.id);
-        const zone = vacuum && zoneOf(this.hass, home, room, vacuum);
+        const zone = vacuum && room && zoneOf(this.hass, home, room, vacuum);
         if (vacuum) void this.vacuumControl.toggle(vacuum, zone == null ? [] : [zone]);
         break;
       }
@@ -269,7 +279,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
 
   private loadHumidity() {
     this.humidityAt = Date.now();
-    const { hass, room: { humidity: id } } = this;
+    const { hass, room } = this, id = room?.humidity;
     if (!hass?.callWS || !id) return;
     void this.history.load(hass, [id], 864e5, (history) => {
       if (history.err) return;

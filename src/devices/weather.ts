@@ -61,7 +61,7 @@ export function rainText(amount: number | null | undefined, unit: unknown) {
 }
 
 /** Metres per second in each unit of wind. */
-const WIND: Readonly<Record<string, number>> = { 'km/h': 1 / 3.6, mph: 0.447, kn: 0.514 };
+const WIND: Readonly<Record<string, number>> = { 'km/h': 1 / 3.6, mph: 0.447, kn: 0.514, 'ft/s': 0.3048 };
 /** Whether wind is worth pointing out: from 15 m/s. `unit`: the one that the weather entity has. */
 export const isStrongWind = (speed: number, unit: unknown) => speed * (WIND[String(unit)] ?? 1) >= 15;
 

@@ -102,6 +102,7 @@ export class Movie extends BaseCard<object> {
   protected override get defaults() { return {}; }
   private get films() { return this.home.films!; }
   private get setup() { return filmSetup(this.home); }
+  override get unsaved() { return !!this.draft; }
   override reset() {
     this.draft = null;
     this.pending = false;

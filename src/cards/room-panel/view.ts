@@ -142,7 +142,7 @@ export function lightsHtml(m: ReturnType<typeof readLights>) {
   return html`${skyHtml(m.background)}${backHtml()}
     <div class="lights"><div class="lh"><b>${say('{name} lights', { name: m.name })}</b>
         <span>${on ? say('{n} of {all} on', { n: on, all: m.lamps.length }) : say('All off')}</span></div>
-      <div class="lgrid">${lamps}<button class="pill" data-act="light">${haIcon('mdi:power')}${say(on ? 'All off [button]' : 'All on [button]')}</button></div>
+      <div class="lgrid">${lamps}<button class="pill" data-act="lamps">${haIcon('mdi:power')}${say(on ? 'All off [button]' : 'All on [button]')}</button></div>
       <div class="lside">${warmth}
         <div class="lsc" style=${columns > 2 ? `grid-template:none/repeat(${columns},minmax(0,1fr))` : nothing}>${scenes}</div></div></div>
     ${dangerHtml(m.danger)}`;

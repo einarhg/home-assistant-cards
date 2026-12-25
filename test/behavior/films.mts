@@ -1,6 +1,7 @@
 // The menu for films, on its own and on the map.
 import assert from 'node:assert/strict';
 import { LEVELS, PLEX, TV } from '../states.mts';
+import { offerNewerCards } from './common.mts';
 import type { Behavior } from './common.mts';
 
 const script = (preset: string) => `script.demo_movie {"preset":"${preset}"}`;
@@ -80,9 +81,41 @@ export const films: Behavior[] = [
       assert.deepEqual(await calls(), ['input_text.set_value ' + JSON.stringify({ entity_id: 'input_text.demo_movie_levels', value })]);
     },
   },
+  {
+    name: 'an open page waits with newer cards while levels are edited', scenario: 'films-off',
+    async check(page) {
+      let loaded = 0;
+      page.on('load', () => { loaded++; });
+      await page.locator('[data-a=edit]').click();
+      await offerNewerCards(page);
+      await page.waitForTimeout(300);
+      assert.equal(loaded, 0);
+      const again = page.waitForEvent('load');
+      await page.locator('[data-a=cancel]').click();
+      await again;
+      await page.evaluate(() => sessionStorage.clear());
+    },
+  },
 ];
 
 export const filmsOnMap: Behavior[] = [
+  {
+    name: 'Movie night is still open when the map comes back, whatever was pressed on another page', scenario: 'films',
+    async check(page) {
+      const menu = page.locator('#media-film movie-night-card');
+      await page.locator('.cinema').click({ timeout: 3000 });
+      const map = await page.evaluateHandle(() => {
+        const { card } = window.testCard();
+        card.remove();
+        return card;
+      });
+      await page.keyboard.press('Escape');
+      await map.evaluate((card) => document.body.prepend(card));
+      assert.equal(await menu.count(), 1);
+      await page.keyboard.press('Escape');
+      assert.equal(await menu.count(), 0);
+    },
+  },
   {
     name: 'the TV on the plan opens Movie night in the side panel on every screen, and Escape, ✕ or another tab closes it', scenario: 'films',
     async check(page) {

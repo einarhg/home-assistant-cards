@@ -6,7 +6,7 @@ import { say, sayCount } from '../../core/say.ts';
 import { html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { optionHtml } from '../../ui/option.ts';
-import { applianceColour, applianceSvg, isWaiting, moduleOf, readAppliance, statusWord, timeLeft, wordsOf } from '../../devices/appliance/index.ts';
+import { applianceColour, applianceSvg, isAway, isWaiting, moduleOf, readAppliance, statusWord, timeLeft, wordsOf } from '../../devices/appliance/index.ts';
 import type { Appliance, ApplianceState, ProgramChoice } from '../../devices/appliance/index.ts';
 
 export interface LaundryView {
@@ -81,7 +81,7 @@ function buttons(hass: HassStates | undefined, appliance: Appliance, st: Applian
   const button = (command: 'start' | 'pause' | 'stop' | 'power', icon: string, title: string, cls = '') => {
     const call = moduleOf(appliance).call(hass, appliance, { do: command });
     if (!call) return '';
-    const dead = command !== 'power' && stateOf(hass, String(call[2].entity_id)) === 'unavailable';
+    const dead = command !== 'power' && isAway(hass, call);
     return html`<button class="rb ${dead ? 'dis' : ''}${cls ? ' ' + cls : ''}" data-a="w${command}" data-w=${appliance.id} title=${title}>${
       haIcon(`mdi:${icon}`)}</button>`;
   };

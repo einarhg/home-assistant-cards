@@ -43,6 +43,12 @@ test('a module only says what it does differently: the rest is the basics, or th
   assert.deepEqual(said(), []);
 });
 
+test('a module that is nowhere is named once, however often a card asks, and the basics are a module too', (t) => {
+  const { mock } = t.mock.method(console, 'warn', () => {});
+  for (let i = 0; i < 3; i++) for (const module of ['nowhere', 'general']) assert.equal(moduleOf({ ...robot, module }), anyVacuum);
+  assert.deepEqual(mock.calls.map(({ arguments: [text] }) => text), ['There is no vacuum module "nowhere": using the basics']);
+});
+
 test('code that doesn’t run, or gives no module, leaves the device with the basics', async (t) => {
   const said = await use(t, {
     slip: 'export default ({ base }) => ({', list: 'export default [];', nothing: 'export default () => {};', throws: 'export default ({ base }) => base.gone.id;',

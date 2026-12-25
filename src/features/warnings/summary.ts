@@ -104,7 +104,7 @@ function timeOfDay(hass: Hass, home: Home, { hour, lights }: Now, outside: strin
   if (hour < 5 || hour >= 12 || !weather) return undefined;
   const morning = greeting(hour), sky = weatherName(String(weather.state));
   return outside ? say('{greeting}. {outside} and {weather:lower}.', { greeting: morning, outside, weather: sky })
-    : say('{greeting}. {weather:lower}.', { greeting: morning, weather: sky });
+    : say('{greeting}. {weather}.', { greeting: morning, weather: sky });
 }
 
 /** The one most useful thing right now: the first of these there is. What goes on for days, like a hot tub that heats, is

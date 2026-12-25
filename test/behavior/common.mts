@@ -180,6 +180,19 @@ export const largerText = (page: Page, scale: number) => page.evaluate((scale) =
 export const SMOKE = 'binary_sensor.demo_smoke_detector_smoke';
 
 /** Changes one entity's state. */
+/** Home Assistant has newer cards, and settings that only those understand: an open page loads them at once, unless something is unsaved. */
+export const offerNewerCards = (page: Page) => page.evaluate(() => {
+  sessionStorage.clear();
+  const { card } = window.testCard();
+  const theirs = { home_cards: { ...(window.settings as object), made_later: true } }; // these cards don't know it
+  const file = { change_type: 'updated', item: { url: '/card.js?v=newer', type: 'module' } };
+  card.hass = {
+    ...card.hass,
+    callWS: () => Promise.resolve(theirs),
+    connection: { ...card.hass.connection, subscribeMessage: (tell) => { setTimeout(() => tell([file]), 0); return Promise.resolve(() => {}); } },
+  };
+});
+
 export const setState = (page: Page, id: string, state: string) => page.evaluate(({ id, state }) => {
   const { card } = window.testCard();
   const h = card.hass;

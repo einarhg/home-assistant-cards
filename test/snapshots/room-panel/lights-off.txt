@@ -31,7 +31,7 @@
 <div class="lvb tall" aria-label="Spot" aria-valuenow="0" data-lamp="6" role="slider" style="--lc:255,200,97;--lp:0%"><b></b>
 <button class="lvb-i" aria-label="Turn Spot on" data-act="lamp" data-k="6">
 <ha-icon icon="mdi:lightbulb"></ha-icon></button><span class="lvb-n">Spot</span><span class="lvb-v">Off</span></div>
-<button class="pill" data-act="light">
+<button class="pill" data-act="lamps">
 <ha-icon icon="mdi:power"></ha-icon>All on</button></div>
 <div class="lside">
 <div id="warm" class="lvb grad warm dis" aria-label="Warmth" aria-valuenow="0" role="slider" style="--lc:255,200,140;--lp:0%;--scale:linear-gradient(90deg,#ffa657,#ffe3c2 45%,#d6e6ff)"><b></b><span class="lvb-i">
@@ -44,7 +44,7 @@
 <div class="toast"></div>
 
 ## Buttons
-[0] data-act=light "All on"
+[0] data-act=lamps "All on"
   tap 1: call light.turn_on {"entity_id":["light.demo_living_room"]}; toast "Living room lights on"; html -1 +1
     - <div class="toast"></div>
     + <div class="toast on">Living room lights on</div>

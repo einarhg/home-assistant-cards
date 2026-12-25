@@ -26,7 +26,7 @@
 import { tellFailure } from './failure.ts';
 import { draw, html } from './html.ts';
 import type { Html } from './html.ts';
-import { bindPressFeedback } from './press.ts';
+import { bindPressFeedback, bindPressKeys } from './press.ts';
 import { selfUpdate } from './self-update.ts';
 import { callService, stateObj } from '../core/ha.ts';
 import type { HassServices, HassStates, ServiceData } from '../core/ha.ts';
@@ -88,6 +88,7 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
     super();
     this.attachShadow({ mode: 'open' });
     bindPressFeedback(this.shadowRoot);
+    bindPressKeys(this.shadowRoot);
     const selector = '[data-' + (this.constructor as typeof BaseCard).actionKey + ']';
     this.shadowRoot.addEventListener('click', (ev) => {
       const el = ev.target instanceof Element ? ev.target.closest(selector) : null;
@@ -211,12 +212,13 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
 
   /** Shows a short message at the bottom of the screen for about two seconds. */
   toast(text: string) {
-    const el = this.shadowRoot.querySelector('.toast');
+    const place = () => this.shadowRoot.querySelector('.toast');
+    const el = place();
     if (!el) return;
     el.textContent = text;
     el.classList.add('on');
     clearTimeout(this.toastTimer);
-    this.toastTimer = setTimeout(() => el.classList.remove('on'), 2200);
+    this.toastTimer = setTimeout(() => place()?.classList.remove('on'), 2200); // a card that started over has another one
   }
 
   afterRender() {}
@@ -281,9 +283,13 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
     const body = this.render();
     if (body !== undefined) draw(this.frame(body), this.shadowRoot, { anew: this.anew });
     this.anew = false;
-    // A message that shows stays its two seconds: what it reports often causes the redraw.
+    // A message that shows stays its two seconds: what it reports often causes the redraw. Its words move, and not its element: that is
+    // where the body ends for lit-html.
     const fresh = this.shadowRoot.querySelector('.toast');
-    if (toast && fresh !== toast) fresh?.replaceWith(toast);
+    if (toast && fresh && fresh !== toast) {
+      fresh.textContent = toast.textContent;
+      fresh.classList.add('on');
+    }
     this.afterRender();
   }
 }

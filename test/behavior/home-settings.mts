@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
-import { overPhone } from './common.mts';
+import { offerNewerCards, overPhone } from './common.mts';
 import type { Behavior } from './common.mts';
 
 /** Home Assistant keeps what is saved. `calls` has every page that was. */
@@ -78,6 +78,42 @@ export const homeSettings: Behavior[] = [
       await code.fill('');
       await save(/Saved/);
       assert.equal(await modules(), undefined);
+    },
+  },
+  {
+    name: 'a module whose box was emptied and that is added again starts anew, in its box too', scenario: 'fine',
+    async check(page) {
+      const code = page.locator('textarea[data-module="my-robot"]');
+      const add = async () => {
+        await page.locator('.new input').fill('my-robot');
+        await page.locator('[data-a=module]').click();
+      };
+      await page.locator('[data-a=edit]').click();
+      await add();
+      const start = await code.inputValue();
+      assert.match(start, /export default/);
+      await code.evaluate((box: HTMLTextAreaElement) => { box.closest('details')!.open = true; });
+      await code.fill('');
+      await add();
+      assert.equal(await code.inputValue(), start);
+    },
+  },
+  {
+    name: 'the settings are copied where the browser has no clipboard for pages, and a copy that fails is no success', scenario: 'fine',
+    async check(page) {
+      assert.equal(await page.evaluate(() => 'clipboard' in navigator), false, 'as over http');
+      await page.evaluate(() => {
+        window.calls = [];
+        document.addEventListener('copy', () => window.calls.push((document.activeElement as HTMLTextAreaElement).value));
+      });
+      const copy = page.locator('[data-a=copy]'), toast = page.locator('.toast.on');
+      await copy.click();
+      await toast.filter({ hasText: 'Copied' }).waitFor({ timeout: 2000 });
+      const [copied, settings, focused] = await page.evaluate(() => [window.calls.map((text) => JSON.parse(text)), window.settings, window.testCard().root.activeElement?.textContent]);
+      assert.deepEqual([copied, focused], [[settings], 'Copy']);
+      await page.evaluate(() => { document.execCommand = () => false; });
+      await copy.click();
+      await toast.filter({ hasText: 'Could not copy' }).waitFor({ timeout: 2000 });
     },
   },
   {
@@ -212,21 +248,11 @@ export const homeSettings: Behavior[] = [
     async check(page) {
       let loaded = 0;
       page.on('load', () => { loaded++; });
-      await page.evaluate(() => sessionStorage.clear());
       await page.locator('[data-a=texts]').click(); // the page is in use, too
       assert.ok(await page.evaluate(() => (window.testCard().card as unknown as { unsaved: boolean }).unsaved), 'nor while its texts are corrected');
       await page.locator('[data-a=cancel]').click();
       await page.locator('[data-a=edit]').click();
-      await page.evaluate(() => {
-        const { card } = window.testCard();
-        const theirs = { home_cards: { ...(window.settings as object), made_later: true } }; // these cards don't know it
-        const file = { change_type: 'updated', item: { url: '/card.js?v=newer', type: 'module' } };
-        card.hass = {
-          ...card.hass,
-          callWS: () => Promise.resolve(theirs),
-          connection: { ...card.hass.connection, subscribeMessage: (tell) => { setTimeout(() => tell([file]), 0); return Promise.resolve(() => {}); } },
-        };
-      });
+      await offerNewerCards(page);
       await page.waitForTimeout(300);
       assert.equal(loaded, 0);
       const again = page.waitForEvent('load');

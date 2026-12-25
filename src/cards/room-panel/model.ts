@@ -100,6 +100,14 @@ function roomLamps(hass: HassStates | undefined, home: Home, room: Room) {
     ({ name, icon, ids: lights, dimmable: brightnessTargets(hass, lights).length > 0, ...lampState(hass, { lights, colours }) }));
 }
 
+/** What the button for all lamps switches: the room's light as one, so that its bulbs change together, and each lamp that isn't in it. */
+export function allLamps(hass: HassStates | undefined, room: Room, lamps: readonly { ids: string[] }[]) {
+  const own = room.light ? [room.light, ...room.moreLights] : [];
+  const covered = new Set(lightMembers(hass, own));
+  const beside = lamps.filter(({ ids }) => !lightMembers(hass, ids).every((id) => covered.has(id)));
+  return [...(own.length ? [{ lights: own }] : []), ...beside.map(({ ids }) => ({ lights: ids }))];
+}
+
 /** Behind and over every page: the sky, and what is deadly. */
 const backdrop = (hass: HassStates | undefined, home: Home) => ({
   background: skyGradient(skyPhase(attrOf(hass, home.sun, 'elevation'))),

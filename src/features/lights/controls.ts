@@ -13,7 +13,6 @@ import { draw } from '../../ui/html.ts';
 import { dragLevel } from '../../ui/level-bar.ts';
 import { adjustHtml } from './adjust.ts';
 import { asOneLight } from './model.ts';
-import type { LightRow } from './model.ts';
 import type { OpenRoom } from './room.ts';
 
 export type LightHost = Pick<CardHost, 'home' | 'hass' | 'call' | 'report' | 'toast' | 'shadowRoot'> & EventTarget & {
@@ -23,7 +22,7 @@ export type LightHost = Pick<CardHost, 'home' | 'hass' | 'call' | 'report' | 'to
 type Lights = Pick<HomeLamp, 'name' | 'lights'>;
 
 /** Anything on turns the room off, else every lamp that answers goes on. */
-export function toggleRoom(card: LightHost, { name, lamps }: Pick<LightRow, 'name' | 'lamps'>) {
+export function toggleRoom(card: LightHost, { name, lamps }: { name: string; lamps: readonly Pick<HomeLamp, 'lights'>[] }) {
   const { anyOn, ids } = roomLights(card.hass, lamps);
   if (ids.length) {
     void card.report(card.call(...switchLights(anyOn ? 'turn_off' : 'turn_on', ids)), say(anyOn ? '{name} lights off' : '{name} lights on', { name }));

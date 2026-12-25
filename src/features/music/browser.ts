@@ -167,6 +167,7 @@ class MusicLibrary extends HTMLElement {
   }
 
   private load() {
+    clearTimeout(this.typingTimer); // its search would take the place of what opens now
     const seq = ++this.newest;
     this.failure = '';
     this.limit = PAGE;

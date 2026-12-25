@@ -4,6 +4,7 @@ import { pictureUrl } from '../../src/core/ha.ts';
 import type { HassState } from '../../src/core/ha.ts';
 import { cssUrl } from '../../src/core/text.ts';
 import { greetedName, homeFacts } from '../../src/features/warnings/facts.ts';
+import { summaryLine } from '../../src/features/warnings/summary.ts';
 import type { Home } from '../../src/home/home.ts';
 import { device, exampleHome } from '../example.mts';
 
@@ -35,6 +36,14 @@ test('several locks and people go by their names, and only somebody alone is gre
   const hass = { states: { [person.entity]: states[person.entity]! } } as { states: Record<string, HassState> };
   assert.equal(greetedName(hass, alone), 'Alex');
   assert.equal(greetedName(hass, more), '');
+});
+
+test('the weather of the morning is a sentence, with a temperature or without', () => {
+  const home = exampleHome((settings) => { settings.home = { weather: 'weather.x' }; delete settings.devices; });
+  const line = (attributes: object) => summaryLine({ states: { 'weather.x': { state: 'partlycloudy', attributes: { ...attributes } } } }, home,
+    { hour: 9, warnings: [], lights: 0, forecast: [], roomOf: () => '' }).text;
+  assert.equal(line({}), 'Good morning. Partly cloudy.');
+  assert.equal(line({ temperature: 4 }), 'Good morning. 4° forecast and partly cloudy.');
 });
 
 test('a picture comes from Home Assistant’s own address, and its name can hold any character', () => {

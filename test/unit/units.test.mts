@@ -39,8 +39,8 @@ test('rain shows in its own unit, also when it is little in inches', () => {
 
 test('wind is strong from the same speed in every unit', () => {
   const strong = ([speed, unit]: readonly [number, string | undefined]) => isStrongWind(speed, unit);
-  assert.deepEqual(([[15, 'm/s'], [15, undefined], [55, 'km/h'], [34, 'mph'], [30, 'kn']] as const).map(strong), [true, true, true, true, true]);
-  assert.deepEqual(([[14.9, 'm/s'], [53, 'km/h'], [33, 'mph'], [29, 'kn']] as const).map(strong), [false, false, false, false]);
+  assert.deepEqual(([[15, 'm/s'], [15, undefined], [55, 'km/h'], [34, 'mph'], [30, 'kn'], [50, 'ft/s']] as const).map(strong), [true, true, true, true, true, true]);
+  assert.deepEqual(([[14.9, 'm/s'], [53, 'km/h'], [33, 'mph'], [29, 'kn'], [49, 'ft/s']] as const).map(strong), [false, false, false, false, false]);
 });
 
 test('the same warmth has the same colour and place on the dial in both units', () => {

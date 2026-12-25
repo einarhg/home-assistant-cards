@@ -7,6 +7,16 @@ const controls = [
 const highlight = (fill: number, edge: number) =>
   `inset 0 0 0 1px rgba(255,255,255,${edge}), inset 0 0 0 100vmax rgba(255,255,255,${fill})`;
 
+/** What says that it is a button and isn't a <button>: Enter and Space press it too, as the browser does for a real one. */
+export function bindPressKeys(root: ShadowRoot) {
+  root.addEventListener('keydown', (ev) => {
+    if (!(ev instanceof KeyboardEvent) || ev.repeat || !['Enter', ' '].includes(ev.key)) return;
+    if (!(ev.target instanceof HTMLElement) || !ev.target.matches('[role=button]:not(button)')) return;
+    ev.preventDefault(); // Space would scroll the page
+    ev.target.click();
+  });
+}
+
 export function bindPressFeedback(root: ShadowRoot) {
   const active = new WeakMap<Element, Animation>();
   function press(ev: Event) {

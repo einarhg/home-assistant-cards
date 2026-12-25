@@ -109,11 +109,19 @@ export class MediaPart {
     if (this.opened === opened) return;
     this.opened = opened;
     const { card, card: { shadowRoot: root } } = this;
-    document.removeEventListener('keydown', this.onKey);
-    if (opened === 'film') document.addEventListener('keydown', this.onKey);
-    else this.movie = null;
+    this.disconnect();
+    this.connect();
+    if (opened !== 'film') this.movie = null;
     root.getElementById('root')?.scrollTo({ top: 0, behavior: 'smooth' }); // on a phone the panel may cover the plan
     card.redraw();
+  }
+
+  /** The card is on the page. Elsewhere Escape is not for Movie night, which stays open for when the card comes back. */
+  connect() {
+    if (this.opened === 'film') document.addEventListener('keydown', this.onKey);
+  }
+  disconnect() {
+    document.removeEventListener('keydown', this.onKey);
   }
 
   private onKey = (ev: KeyboardEvent) => {

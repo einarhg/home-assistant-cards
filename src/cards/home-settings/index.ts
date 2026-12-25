@@ -16,6 +16,7 @@ import type { Problem } from '../../home/rules.ts';
 import { homeStore, saveSettings } from '../../home/store.ts';
 import type { SettingsHass } from '../../home/store.ts';
 import { BaseCard, defineCard } from '../../ui/base-card.ts';
+import { copyText } from '../../ui/clipboard.ts';
 import { html, live, nothing } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
@@ -190,8 +191,8 @@ class HomeSettings extends BaseCard<object, Hass> {
         break;
       case 'copy': {
         const { settings = this.text } = this.text === null ? homeStore : this.read(this.text);
-        await navigator.clipboard?.writeText(typeof settings === 'string' ? settings : print(settings));
-        return this.toast(say('Copied'));
+        const copied = await copyText(typeof settings === 'string' ? settings : print(settings));
+        return this.toast(say(copied ? 'Copied' : 'Could not copy'));
       }
       case 'save': {
         const { problems } = this.texts ?? this.read(this.text ?? '');
@@ -230,7 +231,8 @@ class HomeSettings extends BaseCard<object, Hass> {
   /** The home's private device modules, and a way to add one. */
   private modulesHtml() {
     const boxes = Object.entries(this.codes).map(([id, code]) => html`<details><summary>${say('Module {id}', { id })}</summary>
-      <textarea data-module=${id} spellcheck="false" autocomplete="off" aria-label=${say('Code of the module {id}', { id })}>${code}</textarea></details>`);
+      <textarea data-module=${id} spellcheck="false" autocomplete="off" aria-label=${say('Code of the module {id}', { id })}
+        .value=${live(code)}>${code}</textarea></details>`);
     return html`${boxes}${boxes.length ? html`<p>${say('A module with an empty box is deleted when you save.')}</p>` : ''}
       <p class="new">
       <input aria-label=${say('Name of a new device module')} placeholder="my-robot" autocomplete="off" autocapitalize="none" spellcheck="false"

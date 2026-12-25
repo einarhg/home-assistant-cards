@@ -35,11 +35,11 @@
 <div class="ctrl">
 <button class="rb on " data-act="power" title="Power">
 <ha-icon icon="mdi:power"></ha-icon></button>
-<button class="rb go dis" data-act="start" title="Start">
+<button class="rb go " data-act="start" title="Start">
 <ha-icon icon="mdi:play"></ha-icon></button>
-<button class="rb dis" data-act="pause" title="Pause">
+<button class="rb " data-act="pause" title="Pause">
 <ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="rb stopb dis" data-act="stop" title="Stop">
+<button class="rb stopb " data-act="stop" title="Stop">
 <ha-icon icon="mdi:stop"></ha-icon></button></div></div></ha-card>
 
 ## Buttons

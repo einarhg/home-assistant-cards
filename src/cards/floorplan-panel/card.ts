@@ -158,6 +158,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   override start() {
     this.screen.connect();
     this.tabs.connect();
+    this.media.connect();
     if (this.hass) this.redraw();
     this.clockTimer = setInterval(() => {
       this.screen.findMenu(); // kiosk mode can hide it later than the bar, and then nothing changes size
@@ -168,6 +169,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   override stop(leaving: boolean) {
     this.screen.disconnect();
     this.tabs.disconnect();
+    this.media.disconnect();
     clearInterval(this.clockTimer);
     if (leaving) this.targets.flush();
     else this.targets.cancel();

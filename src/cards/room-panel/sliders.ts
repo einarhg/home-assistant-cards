@@ -28,7 +28,7 @@ export class Sliders {
 
   /** The target marker is dragged around the dial (the ring, not the middle), a bar anywhere but on its own button. */
   private press(ev: PointerEvent, target: Element) {
-    const { card, card: { pageModel: model, room: { climate } } } = this;
+    const { card, card: { pageModel: model, room } } = this, climate = room?.climate;
     const ring = target.closest<SVGElement>('.dial .hit');
     if (ring && climate) return dragDial(ev, ring, card.targets, climate, (active) => { this.dial = active; });
     const bar = target.closest<HTMLElement>('.lvb');

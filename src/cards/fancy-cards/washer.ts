@@ -1,10 +1,9 @@
 // fancy-washer-card: an appliance as a large white machine (what is in it, a display with the time left), its program, settings and
 // cycle count, and its buttons.
 
-import { stateOf } from '../../core/ha.ts';
 import { say, sayCount } from '../../core/say.ts';
 import {
-  applianceColour, applianceMotionCss, applianceSvg, isWaiting, markEmptied, moduleOf, readAppliance, statusWord, timeLeft, watches, wordsOf,
+  applianceColour, applianceMotionCss, applianceSvg, isAway, isWaiting, markEmptied, moduleOf, readAppliance, statusWord, timeLeft, watches, wordsOf,
 } from '../../devices/appliance/index.ts';
 import type { ApplianceCommand } from '../../devices/appliance/index.ts';
 import { devicesOf } from '../../home/home.ts';
@@ -56,13 +55,12 @@ class WasherCard extends FancyCard {
     const waiting = isWaiting(hass, appliance) && !w.running;
     const facts = [...module.facts(hass, appliance), w.cycles && sayCount(Number(w.cycles), '{n} cycle|{n} cycles', { n: w.cycles })].filter(Boolean);
 
-    /** A round button; greyed out while its entity has no state, left out when the appliance has none. */
+    /** A round button; greyed out while its entity is away, left out when the appliance has none. */
     const button = (command: Button, icon: string, title: string, cls: string) => {
       const call = module.call(hass, appliance, { do: command });
       if (!call) return '';
       const armed = command === 'stop' && this.confirm.isArmed('stop');
-      const dead = ['unavailable', 'unknown'].includes(stateOf(hass, String(call[2].entity_id)));
-      return html`<button class="rb ${cls} ${dead ? 'dis' : ''}" data-act=${command} title=${armed ? say('Tap again to stop') : title}>${
+      return html`<button class="rb ${cls} ${isAway(hass, call) ? 'dis' : ''}" data-act=${command} title=${armed ? say('Tap again to stop') : title}>${
         haIcon(armed ? 'mdi:alert' : icon)}</button>`;
     };
 
