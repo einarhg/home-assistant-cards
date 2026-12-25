@@ -4,11 +4,9 @@
 import { openMoreInfo } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
 import { devicesOf } from '../../home/home.ts';
-import { esc } from '../../core/text.ts';
 import { robotMotionCss, robotSvg } from '../../devices/vacuum/drawing.ts';
 import { VacuumControl, cleanedWords, moduleOf, readVacuum, vacuumColour } from '../../devices/vacuum/index.ts';
-import { keepMoving } from '../../ui/drawn.ts';
-import { draw } from '../../ui/html.ts';
+import { html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { spinKeyframes } from '../../ui/styles.ts';
 import { FancyCard } from './base.ts';
@@ -40,45 +38,47 @@ class VacuumCard extends FancyCard {
     else if (d.act === 'info') openMoreInfo(this, vacuum.entity);
   }
 
-  override render(): string | void {
+  override render() {
     const { vacuum, hass } = this;
-    if (!vacuum) return `<div>${say('This home has no robot vacuum in its settings')}</div>`;
+    if (!vacuum) return html`<div>${say('This home has no robot vacuum in its settings')}</div>`;
     const v = readVacuum(hass, vacuum);
     const name = this.config.name ?? vacuum.name;
     const battery = v.battery == null ? null : Math.round(v.battery);
     const progress = v.cleaning ? cleanedWords(v, this.home.units).join(' · ') : '';
     const color = vacuumColour(v);
     const tens = battery == null || battery >= 95 ? '' : `-${Math.max(10, 10 * Math.round(battery / 10))}`;
-    const level = battery == null ? '' : `<span>${haIcon(`mdi:battery${tens}`)}${battery}%</span>`;
+    const level = battery == null ? '' : html`<span>${haIcon(`mdi:battery${tens}`)}${battery}%</span>`;
     const [icon, text] = v.cleaning ? ['mdi:home-import-outline', say('Stop & go home')] : ['mdi:play', say('Start cleanup')];
-    const html = `<style>
+    return html`<ha-card style="background:none;border:none;box-shadow:none"><div class="card" style="--c:${color}">
+      <div class="info" data-act="info">${robotSvg(name, v.cleaning, color)}<div class="txt">
+        <div class="nm">${name}</div><div class="stt">${this.control.busy(vacuum) || v.text}</div>
+        <div class="mt">${level}${progress ? html`<span>${progress}</span>` : ''}</div></div></div>
+      <button class="go${v.cleaning ? ' home' : ''}" data-act="go">${haIcon(icon)}<span>${text}</span></button>
+    </div></ha-card>`;
+  }
+
+  /** --c: the colour of what it does. */
+  static override styles = `
           :host{display:block}*{box-sizing:border-box}ha-icon{--mdc-icon-size:20px}
           ${spinKeyframes}${robotMotionCss}
           .card{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:14px 16px;
             border-radius:var(--ha-card-border-radius,16px);color:var(--primary-text-color,#fff);
-            background:linear-gradient(135deg,color-mix(in srgb,${color} 18%,var(--card-background-color,#1c1f26)),var(--card-background-color,#1c1f26) 70%);
-            border:1px solid color-mix(in srgb,${color} 30%,transparent);
+            background:linear-gradient(135deg,color-mix(in srgb,var(--c) 18%,var(--card-background-color,#1c1f26)),var(--card-background-color,#1c1f26) 70%);
+            border:1px solid color-mix(in srgb,var(--c) 30%,transparent);
             font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif)}
           .info{display:flex;align-items:center;gap:14px;flex:1;min-width:0;cursor:pointer}
           .bot{width:64px;height:64px;flex:none}
           .txt{flex:1;min-width:0}
           .nm{font-size:15px;font-weight:600}
-          .stt{font-size:13px;font-weight:600;color:${color};margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+          .stt{font-size:13px;font-weight:600;color:var(--c);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
           .mt{font-size:12px;opacity:.7;margin-top:2px;display:flex;gap:10px;align-items:center}
           .mt ha-icon{--mdc-icon-size:15px;margin-right:2px;vertical-align:-3px}
           button{font-family:inherit;border:0;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent;transition:transform .12s}
           button:active{transform:scale(.94)}
           .go{display:flex;align-items:center;gap:6px;flex:none;height:42px;padding:0 16px;border-radius:999px;font-weight:700;
-            font-size:13px;background:${v.cleaning ? '#7c3aed' : '#16a34a'};color:#fff}
-          @media(max-width:420px){.go span{display:none}.go{padding:0 12px}}
-        </style><ha-card style="background:none;border:none;box-shadow:none"><div class="card">
-          <div class="info" data-act="info">${robotSvg(name, v.cleaning, color)}<div class="txt">
-            <div class="nm">${esc(name)}</div><div class="stt">${esc(this.control.busy(vacuum) || v.text)}</div>
-            <div class="mt">${level}${progress ? `<span>${esc(progress)}</span>` : ''}</div></div></div>
-          <button class="go" data-act="go">${haIcon(icon)}<span>${text}</span></button>
-        </div></ha-card>`;
-    keepMoving(this.shadowRoot, () => { draw(html, this.shadowRoot); });
-  }
+            font-size:13px;background:#16a34a;color:#fff}
+          .go.home{background:#7c3aed}
+          @media(max-width:420px){.go span{display:none}.go{padding:0 12px}}`;
 }
 
 export const vacuum = ['fancy-vacuum-card', VacuumCard, {

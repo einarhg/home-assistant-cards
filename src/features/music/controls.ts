@@ -88,7 +88,7 @@ export function bindPlayer(root: ShadowRoot | HTMLElement, ctx: () => PlayerCont
   });
 }
 
-/** Moves the progress bars and times of the players in `root` to where the tracks are now. Call every second. */
+/** Moves the progress bars and times of the players in `root` to where the tracks are now. Call every second, and after each drawing. */
 export function tickPlayers(root: ShadowRoot | HTMLElement | undefined, hass: HassStates | undefined) {
   if (!root || !hass) return;
   root.querySelectorAll('.pl[data-ent]').forEach((pl) => {
@@ -96,13 +96,12 @@ export function tickPlayers(root: ShadowRoot | HTMLElement | undefined, hass: Ha
     if (!prog) return;
     const pos = playPosition(hass, pl.getAttribute('data-ent') ?? undefined);
     prog.classList.toggle('off', !pos);
-    if (!pos) return;
     const bar = prog.querySelector('i');
     const elapsed = prog.querySelector('.pl-pos');
     const left = prog.querySelector('.pl-dur');
-    if (bar) bar.style.width = `${((pos.position / pos.duration) * 100).toFixed(2)}%`;
-    if (elapsed) elapsed.textContent = trackTime(pos.position);
-    if (left) left.textContent = `-${trackTime(pos.duration - pos.position)}`;
+    if (bar) bar.style.width = `${pos ? ((pos.position / pos.duration) * 100).toFixed(2) : 0}%`;
+    if (elapsed) elapsed.textContent = trackTime(pos?.position ?? 0);
+    if (left) left.textContent = pos ? `-${trackTime(pos.duration - pos.position)}` : '';
   });
 }
 

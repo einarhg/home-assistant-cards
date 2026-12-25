@@ -444,7 +444,7 @@
 <div class="pl-t">Play That Funky Music</div>
 <div class="pl-s">Wild Cherry · Wild Cherry</div></div></div>
 <div class="pl-prog">
-<div class="pl-bar" data-pl="seek"><i style="width:43.33%"></i></div>
+<div class="pl-bar" data-pl="seek"><i style="width: 43.33%;"></i></div>
 <div class="pl-times"><span class="pl-pos">2:10</span><span class="pl-dur">-2:50</span></div></div>
 <div class="pl-ctl">
 <button class="pl-sh" aria-label="Shuffle" data-pl="shuf">

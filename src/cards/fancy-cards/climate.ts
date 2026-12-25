@@ -5,8 +5,7 @@ import { ThermostatTargets, readThermostat } from '../../devices/climate/thermos
 import { dialGlowCss, dialSvg, dragDial } from '../../features/climate/dial.ts';
 import type { Room } from '../../home/home.ts';
 import { say } from '../../core/say.ts';
-import { esc } from '../../core/text.ts';
-import { draw } from '../../ui/html.ts';
+import { html } from '../../ui/html.ts';
 import { FancyCard, fancyCss } from './base.ts';
 
 class ClimateCard extends FancyCard {
@@ -18,6 +17,14 @@ class ClimateCard extends FancyCard {
   }
 
   targets = new ThermostatTargets(this);
+
+  constructor() {
+    super();
+    this.shadowRoot.addEventListener('pointerdown', (ev) => {
+      const ring = ev.target instanceof Element ? ev.target.closest<SVGElement>('.hit') : null;
+      if (ring && ev instanceof PointerEvent) dragDial(ev, ring, this.targets, ring.dataset.e!, (active) => { this.dragging = active; });
+    });
+  }
 
   override reset() {
     this.rooms = this.home.rooms.filter((room) => room.climate);
@@ -43,8 +50,11 @@ class ClimateCard extends FancyCard {
   }
 
   override render() {
-    const cells = this.rooms.map((room) => dial(readThermostat(this.hass, room.climate, this.home, this.targets.get(room.climate!)), room)).join('');
-    draw(`<style>${fancyCss}
+    const cells = this.rooms.map((room) => dial(readThermostat(this.hass, room.climate, this.home, this.targets.get(room.climate!)), room));
+    return html`<ha-card style="background:none;box-shadow:none;border:none"><div class="grid">${cells}</div></ha-card>`;
+  }
+
+  static override styles = `${fancyCss}
         .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
         .cell{position:relative;text-align:center;padding:10px 6px 12px;border-radius:22px;
           color:var(--primary-text-color,#fff);
@@ -66,26 +76,16 @@ class ClimateCard extends FancyCard {
         .hit{cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
         .cell.drag .hit{cursor:grabbing}
         .cell.drag{border-color:color-mix(in srgb,var(--c) 70%,transparent)}
-        .cell.drag .tg{opacity:1;font-weight:700}
-      </style><ha-card style="background:none;box-shadow:none;border:none"><div class="grid">${cells}</div></ha-card>`, this.shadowRoot);
-    for (const ring of this.shadowRoot.querySelectorAll<SVGElement>('.hit')) {
-      ring.addEventListener('pointerdown', (ev) => dragDial(ev, ring, this.targets, ring.dataset.e!, (active) => { this.dragging = active; }));
-    }
-  }
+        .cell.drag .tg{opacity:1;font-weight:700}`;
 }
 
 function dial(t: ReturnType<typeof readThermostat>, room: Room) {
   const step = (by: number, sign: string, label: string) =>
-    [
-      `<button class="pb" data-act="temp" data-ent="${esc(room.climate)}" data-delta="${by}" aria-label="${label}"`,
-      `${t.target == null ? ' disabled' : ''}>${sign}</button>`,
-    ].join('');
-  return [
-    `<div class="cell${t.heating || t.cooling ? ' busy' : ''}${t.off ? ' off' : ''}" style="--c:${t.color}">`,
-    dialSvg(t, room.climate, { ink: 'currentColor' }),
-    `<div class="nm">${esc(room.name)}</div>`,
-    `<div class="pm">${step(-1, '−', say('Lower'))}${step(1, '+', say('Raise'))}</div></div>`,
-  ].join('');
+    html`<button class="pb" data-act="temp" data-ent=${room.climate} data-delta=${by} aria-label=${label} ?disabled=${t.target == null}>${sign}</button>`;
+  return html`<div class="cell${t.heating || t.cooling ? ' busy' : ''}${t.off ? ' off' : ''}" style="--c:${t.color}">
+    ${dialSvg(t, room.climate, { ink: 'currentColor' })}
+    <div class="nm">${room.name}</div>
+    <div class="pm">${step(-1, '−', say('Lower'))}${step(1, '+', say('Raise'))}</div></div>`;
 }
 
 export const climate = ['fancy-climate-card', ClimateCard, { name: 'Fancy climate dials', description: 'Round thermostat dials' }] as const;

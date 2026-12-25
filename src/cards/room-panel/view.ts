@@ -2,6 +2,7 @@
 
 import { dialSvg } from '../../features/climate/dial.ts';
 import { bulbSvg } from '../../ui/bulb.ts';
+import type { Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { WARMTH_SCALE, levelBarHtml } from '../../ui/level-bar.ts';
 import { say } from '../../core/say.ts';
@@ -76,7 +77,7 @@ function lightTile(h: HomeModel) {
 const MOST_MODES = 3;
 
 /** The home page. `player` is the one-row player, shown instead of the humidity while something is loaded. */
-export function homeHtml(h: HomeModel, player: string) {
+export function homeHtml(h: HomeModel, player: Html | string) {
   const t = h.thermostat;
   const l = h.light;
   const glow = l.on ? `radial-gradient(circle at 72% 62%,${l.color.replace('rgb(', 'rgba(').replace(')', ',.26)')},rgba(0,0,0,0) 62%)` : 'none';
@@ -159,7 +160,7 @@ export const movieHtml = (m: ReturnType<typeof readMovie>) => `${skyHtml(m.backg
  * The music page: the shared player, big, over the cover art (or the sky), with a back button. While a film plays on
  * the TV it shows that, and two buttons switch between them. `film`: the film player's name and icon.
  */
-export function musicHtml(m: ReturnType<typeof readMusic>, player: string, film: { name: string; icon: string }, showFilm: boolean) {
+export function musicHtml(m: ReturnType<typeof readMusic>, player: Html | string, film: { name: string; icon: string }, showFilm: boolean) {
   const source = (id: string, icon: string, label: string, on: boolean) =>
     `<button class="rb${on ? ' on' : ''}" data-act="source" data-source="${id}" aria-label="${esc(label)}" aria-pressed="${on}">${haIcon(icon)}</button>`;
   const sources = () => source('film', film.icon, film.name, showFilm) + source('music', 'mdi:music', say('Music'), !showFilm);

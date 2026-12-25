@@ -381,7 +381,7 @@
 <div class="pl-t">Morning Song</div>
 <div class="pl-s">The Examples</div></div></div>
 <div class="pl-prog off">
-<div class="pl-bar" data-pl="seek"><i style="width:0%"></i></div>
+<div class="pl-bar" data-pl="seek"><i style="width: 0%;"></i></div>
 <div class="pl-times"><span class="pl-pos">0:00</span><span class="pl-dur"></span></div></div>
 <div class="pl-ctl">
 <button class="pl-sh" aria-label="Shuffle" data-pl="shuf">

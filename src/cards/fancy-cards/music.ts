@@ -5,7 +5,7 @@
 import { say } from '../../core/say.ts';
 import { devicesOf, mainPlayer } from '../../home/home.ts';
 import { LibraryHost, bindPlayer, playerCss, playerHtml, playerSignature, tickPlayers } from '../../features/music/music.ts';
-import { draw } from '../../ui/html.ts';
+import { html } from '../../ui/html.ts';
 import { FancyCard } from './base.ts';
 
 class MusicCard extends FancyCard {
@@ -56,17 +56,22 @@ class MusicCard extends FancyCard {
     return playerSignature(hass, this.player);
   }
 
-  override render(): string | void {
+  override render() {
     const { player, config: { name } } = this;
-    if (!player) return `<div>${say('This home has no player in its settings')}</div>`;
-    const html = playerHtml(this.hass, this.home, player, name ? { name } : {});
-    draw(`<style>
+    if (!player) return html`<div>${say('This home has no player in its settings')}</div>`;
+    return html`<ha-card style="background:none;border:none;box-shadow:none;height:100%">${
+      playerHtml(this.hass, this.home, player, name ? { name } : {})}</ha-card>`;
+  }
+
+  override afterRender() {
+    tickPlayers(this.shadowRoot, this.hass);
+  }
+
+  static override styles = `
           :host{display:block;--pl-bg:rgba(16,22,46,.72);
             font-family:var(--paper-font-body1_-_font-family,Roboto,-apple-system,sans-serif)}
           *{box-sizing:border-box}
-          ${playerCss}
-        </style><ha-card style="background:none;border:none;box-shadow:none;height:100%">${html}</ha-card>`, this.shadowRoot);
-  }
+          ${playerCss}`;
 }
 
 export const music = ['fancy-music-card', MusicCard, { name: 'Fancy music', description: 'Now playing with music library browser' }] as const;

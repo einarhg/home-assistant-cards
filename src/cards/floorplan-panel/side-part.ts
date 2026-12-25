@@ -45,7 +45,7 @@ export class SidePart {
     };
     if (!card.music.volumeDrag) { // while its volume is held, the player stays as it is
       const media = card.media.html();
-      if (media) put('rc-mu', media);
+      if (media) put('rc-mu', String(media));
       else sr.getElementById('rc-mu')?.remove();
     }
     if (home.weather) put('rc-wx', weatherCardHtml(h, home, card.forecast(), card.dailyForecast()));

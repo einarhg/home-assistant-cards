@@ -294,7 +294,8 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
           ? filmHtml(this.hass, setup, model.film, { page: true })
           : playerHtml(this.hass, home, mainPlayer(home)?.entity, { page: true, power: true }), filmModule(setup), showFilm);
       }
-      default: return homeHtml(model, model.player ? playerHtml(this.hass, this.home, model.player, { strip: 'data-act="nav" data-path="music"' }) : '');
+      default: return homeHtml(model, model.player
+        ? playerHtml(this.hass, home, model.player, { strip: { 'data-act': 'nav', 'data-path': 'music' } }) : '');
     }
   }
 

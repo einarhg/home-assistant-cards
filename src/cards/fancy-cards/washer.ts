@@ -3,14 +3,13 @@
 
 import { stateOf } from '../../core/ha.ts';
 import { say, sayCount } from '../../core/say.ts';
-import { esc } from '../../core/text.ts';
 import {
   applianceColour, applianceMotionCss, applianceSvg, isWaiting, markEmptied, moduleOf, readAppliance, statusWord, timeLeft, watches, wordsOf,
 } from '../../devices/appliance/index.ts';
 import type { ApplianceCommand } from '../../devices/appliance/index.ts';
 import { devicesOf } from '../../home/home.ts';
 import { ConfirmTap } from '../../ui/confirm-tap.ts';
-import { draw } from '../../ui/html.ts';
+import { html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { FancyCard, fancyCss } from './base.ts';
 
@@ -46,9 +45,9 @@ class WasherCard extends FancyCard {
     this.redraw();
   }
 
-  override render(): string | void {
+  override render() {
     const { appliance, hass } = this;
-    if (!appliance) return `<div>${say('This home has no appliance in its settings')}</div>`;
+    if (!appliance) return html`<div>${say('This home has no appliance in its settings')}</div>`;
     const module = moduleOf(appliance);
     const w = readAppliance(hass, appliance);
     const words = wordsOf(appliance);
@@ -63,25 +62,37 @@ class WasherCard extends FancyCard {
       if (!call) return '';
       const armed = command === 'stop' && this.confirm.isArmed('stop');
       const dead = ['unavailable', 'unknown'].includes(stateOf(hass, String(call[2].entity_id)));
-      return [
-        `<button class="rb ${cls} ${dead ? 'dis' : ''}" data-act="${command}" title="${armed ? say('Tap again to stop') : title}">`,
-        haIcon(armed ? 'mdi:alert' : icon), '</button>',
-      ].join('');
+      return html`<button class="rb ${cls} ${dead ? 'dis' : ''}" data-act=${command} title=${armed ? say('Tap again to stop') : title}>${
+        haIcon(armed ? 'mdi:alert' : icon)}</button>`;
     };
 
-    const inside = [
-      `<div class="lw">${haIcon('mdi:basket-unfill')}<div class="t"><b>${words.waiting}</b>${words.inside}</div>`,
-      `<button type="button" data-act="emptied">${say('Mark emptied')}</button></div>`,
-    ].join('');
-    draw(`<style>${fancyCss}
+    const inside = html`<div class="lw">${haIcon('mdi:basket-unfill')}<div class="t"><b>${words.waiting}</b>${words.inside}</div>
+      <button type="button" data-act="emptied">${say('Mark emptied')}</button></div>`;
+    return html`<ha-card><div class="card" style="--c:${color}">
+        ${applianceSvg(appliance, w, { colour: color, waiting, look: 'white' })}
+        <div class="title">${this.config.name ?? appliance.name}</div>
+        <div class="status">${statusWord(appliance, w)}${w.running && w.progress ? ' · ' + Math.round(w.progress) + '%' : ''}</div>
+        <div class="sub">${w.program || '–'}${w.running && left ? ` · ${say('{time} left', { time: left })}` : ''}</div>
+        <div class="chips">${facts.map((fact) => html`<span class="chip">${fact}</span>`)}</div>
+        ${waiting ? inside : ''}<div class="ctrl">
+          ${button('power', 'mdi:power', say('Power [button]'), w.off ? '' : 'on')}
+          ${button('start', 'mdi:play', say('Start'), 'go')}
+          ${button('pause', 'mdi:pause', say('Pause'), '')}
+          ${button('stop', 'mdi:stop', say('Stop'), 'stopb')}
+        </div>
+      </div></ha-card>`;
+  }
+
+  /** --c: the colour of what it does. */
+  static override styles = `${fancyCss}
         .card{padding:18px 16px 16px;
-          background:linear-gradient(160deg,color-mix(in srgb,${color} 16%,var(--card-background-color,#1c1f26)) 0%,var(--card-background-color,#1c1f26) 62%);
-          border:1px solid color-mix(in srgb,${color} 30%,transparent);display:flex;flex-direction:column;
+          background:linear-gradient(160deg,color-mix(in srgb,var(--c) 16%,var(--card-background-color,#1c1f26)) 0%,var(--card-background-color,#1c1f26) 62%);
+          border:1px solid color-mix(in srgb,var(--c) 30%,transparent);display:flex;flex-direction:column;
           align-items:center}
         svg{width:100%;max-width:236px;height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
         ${applianceMotionCss}
         .title{font-size:17px;font-weight:600;margin-top:8px}
-        .status{font-size:13px;margin-top:2px;color:${color};font-weight:600;letter-spacing:.4px;text-transform:uppercase}
+        .status{font-size:13px;margin-top:2px;color:var(--c);font-weight:600;letter-spacing:.4px;text-transform:uppercase}
         .sub{font-size:13px;opacity:.75;margin-top:3px;text-align:center}
         .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}
         .chip{padding:5px 11px;border-radius:999px;font-size:12px;background:color-mix(in srgb,var(--primary-text-color,#fff) 9%,transparent)}
@@ -99,22 +110,7 @@ class WasherCard extends FancyCard {
         .lw .t b{display:block;font-size:14px}
         .lw button{flex:none;border:0;cursor:pointer;padding:8px 14px;border-radius:999px;background:#ffb44d;color:#1b1406;
           font-weight:700;font-size:13px;font-family:inherit}
-        .lw button:active{transform:scale(.95)}
-      </style>
-      <ha-card><div class="card">
-        ${applianceSvg(appliance, w, { colour: color, waiting, look: 'white' })}
-        <div class="title">${esc(this.config.name ?? appliance.name)}</div>
-        <div class="status">${esc(statusWord(appliance, w))}${w.running && w.progress ? ' · ' + Math.round(w.progress) + '%' : ''}</div>
-        <div class="sub">${esc(w.program || '–')}${w.running && left ? ` · ${say('{time} left', { time: left })}` : ''}</div>
-        <div class="chips">${facts.map((fact) => `<span class="chip">${esc(fact)}</span>`).join('')}</div>
-        ${waiting ? inside : ''}<div class="ctrl">
-          ${button('power', 'mdi:power', say('Power [button]'), w.off ? '' : 'on')}
-          ${button('start', 'mdi:play', say('Start'), 'go')}
-          ${button('pause', 'mdi:pause', say('Pause'), '')}
-          ${button('stop', 'mdi:stop', say('Stop'), 'stopb')}
-        </div>
-      </div></ha-card>`, this.shadowRoot);
-  }
+        .lw button:active{transform:scale(.95)}`;
 }
 
 export const washer = ['fancy-washer-card', WasherCard, {

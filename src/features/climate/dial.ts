@@ -2,10 +2,10 @@
 
 import { clamp, oneDecimal } from '../../core/num.ts';
 import { say } from '../../core/say.ts';
-import { esc } from '../../core/text.ts';
 import { sameTarget, targetEnds, targetOf, targetTemperature, targetText } from '../../devices/climate/thermostat.ts';
 import type { DialScale, Target, ThermostatTargets, readThermostat } from '../../devices/climate/thermostat.ts';
 import { BLUE } from '../../ui/colors.ts';
+import { attributes, html, live, svg } from '../../ui/html.ts';
 
 type Reading = ReturnType<typeof readThermostat>;
 type Angle = number;
@@ -14,6 +14,8 @@ type Angle = number;
 const MIDDLE = 100;
 const RADIUS = 96;
 const ARC = 130;
+/** At least a dot of the ring shows, also on the coldest day. */
+const LEAST = 1 - ARC;
 
 /** A point at angle `deg`, `r` from the middle. */
 const polar = (r: number, deg: Angle, digits = 1): [x: string, y: string] => {
@@ -104,31 +106,29 @@ export const dialGlowCss = `.halo{animation:thpulse 8s linear infinite}
  * text and lines: a card on a dashboard of any theme takes the theme's.
  */
 export function dialSvg(t: Reading, entity?: string, { large = false, ink = '#fff' } = {}) {
-  const line = (d: string, colour: string, width: number, more = '') =>
-    `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${width}" stroke-linecap="round"${more}/>`;
-  const text = (y: number, size: number, more: string, words: string) =>
-    `<text${more} x="${MIDDLE}" y="${y}" text-anchor="middle" font-size="${size}"${size > 20 ? ' font-weight="200"' : ''}`
-      + ` fill="${ink}"${size > 20 ? '' : ' opacity=".75"'}>${words}</text>`;
+  const line = (d: string, colour: string, look: { opacity?: string; style?: string }) =>
+    svg`<path d=${d} fill="none" stroke=${colour} stroke-width="13" stroke-linecap="round" ${attributes(look)}></path>`;
   const ring = arcPath(-ARC, ARC);
   const glow = t.heating ? t.color : t.cooling ? BLUE : '';
   const ticks = dialTicks(t.scale).map(({ angle, major }) => {
     const [[x1, y1], [x2, y2]] = [polar(86, angle), polar(major ? 74 : 79, angle)];
-    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ink}" stroke-width="${major ? 2.2 : 1.3}" opacity=".35"/>`;
+    return svg`<line x1=${x1} y1=${y1} x2=${x2} y2=${y2} stroke=${ink} stroke-width=${major ? 2.2 : 1.3} opacity=".35"></line>`;
   });
   const dots = targetEnds(t.target).map((target) => {
     const [cx, cy] = polar(RADIUS, dialAngle(target, t.scale));
-    return `<circle class="mk" cx="${cx}" cy="${cy}" r="8" fill="#fff" stroke="${t.color}" stroke-width="4"/>`;
+    return svg`<circle class="mk" cx=${live(cx)} cy=${live(cy)} r=${live(8)} fill="#fff" stroke=${t.color} stroke-width="4"></circle>`;
   });
-  return [
-    `<svg viewBox="${large ? '-12 -12 224 204' : '0 0 200 200'}">`,
-    glow && `<circle class="halo" cx="${MIDDLE}" cy="${MIDDLE}" r="92" fill="${glow}" opacity=".2"/>`,
-    line(ring, ink, 13, ' opacity=".14"'),
-    // At least a dot of the ring shows, also on the coldest day.
-    t.current != null && line(arcPath(-ARC, Math.max(dialAngle(t.current, t.scale), 1 - ARC)), t.color, 13, ` style="filter:drop-shadow(0 0 6px ${t.color})"`),
-    ...ticks, ...dots,
-    text(112, large ? 50 : 46, '', `${t.current == null ? '–' : oneDecimal(t.current)}<tspan font-size="20" dy="-17">°</tspan>`),
-    text(136, 15, ' class="tg"', t.off ? t.word.toUpperCase() : caption(t.target)),
-    `<path class="hit" data-e="${esc(entity)}" d="${ring}" fill="none" stroke="transparent" stroke-width="36" stroke-linecap="round" pointer-events="stroke"/>`,
-    '</svg>',
-  ].filter(Boolean).join('');
+  const warmth = t.current == null ? ''
+    : line(arcPath(-ARC, Math.max(dialAngle(t.current, t.scale), LEAST)), t.color, { style: `filter:drop-shadow(0 0 6px ${t.color})` });
+  return html`<svg viewBox=${large ? '-12 -12 224 204' : '0 0 200 200'}>
+    ${glow ? svg`<circle class="halo" cx=${MIDDLE} cy=${MIDDLE} r="92" fill=${glow} opacity=".2"></circle>` : ''}
+    ${line(ring, ink, { opacity: '.14' })}
+    ${warmth}
+    ${ticks}${dots}
+    <text x=${MIDDLE} y="112" text-anchor="middle" font-size=${large ? 50 : 46} font-weight="200" fill=${ink}
+      >${t.current == null ? '–' : oneDecimal(t.current)}<tspan font-size="20" dy="-17">°</tspan></text>
+    <text class="tg" x=${MIDDLE} y="136" text-anchor="middle" font-size="15" fill=${ink} opacity=".75"
+      .textContent=${live(t.off ? t.word.toUpperCase() : caption(t.target))}></text>
+    <path class="hit" data-e=${entity ?? ''} d=${ring} fill="none" stroke="transparent" stroke-width="36" stroke-linecap="round" pointer-events="stroke"></path>
+  </svg>`;
 }

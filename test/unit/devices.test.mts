@@ -245,7 +245,7 @@ test('a dishwasher is drawn with dishes behind a square door, a washer and a dry
   const appliance = (type: Appliance['type']): Appliance => ({ id: 'any', kind: 'appliance', type, name: 'Any <one>', entity: 'sensor.any' });
   const draw = (type: Appliance['type'], state: string, look: 'glass' | 'white' = 'glass') => {
     const one = appliance(type);
-    return applianceSvg(one, readAppliance({ states: { 'sensor.any': { state } } }, one), { colour: '#fff', waiting: false, look });
+    return String(applianceSvg(one, readAppliance({ states: { 'sensor.any': { state } } }, one), { colour: '#fff', waiting: false, look }));
   };
   for (const look of ['glass', 'white'] as const) {
     for (const type of ['washer', 'dryer'] as const) assert.match(draw(type, 'running', look), /class="drum on"/, type);
@@ -256,5 +256,5 @@ test('a dishwasher is drawn with dishes behind a square door, a washer and a dry
   assert.match(draw('washer', 'running', 'white'), /class="wave on"/, 'only a washer has water');
   assert.doesNotMatch(draw('dryer', 'running', 'white'), /class="wave/);
   assert.match(draw('washer', 'running'), /aria-label="Any &lt;one&gt;"/);
-  assert.deepEqual([/arm on/.test(runningBadge('dishwasher')), /drum on/.test(runningBadge('dryer'))], [true, true]);
+  assert.deepEqual([/arm on/.test(String(runningBadge('dishwasher'))), /drum on/.test(String(runningBadge('dryer')))], [true, true]);
 });

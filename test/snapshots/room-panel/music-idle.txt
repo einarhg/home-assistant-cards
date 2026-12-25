@@ -18,7 +18,7 @@
 <div class="pl-t">Play That Funky Music</div>
 <div class="pl-s">Wild Cherry · Wild Cherry</div></div></div>
 <div class="pl-prog off">
-<div class="pl-bar" data-pl="seek"><i style="width:0%"></i></div>
+<div class="pl-bar" data-pl="seek"><i style="width: 0%;"></i></div>
 <div class="pl-times"><span class="pl-pos">0:00</span><span class="pl-dur"></span></div></div>
 <div class="pl-ctl">
 <button class="pl-sh on" aria-label="Shuffle" data-pl="shuf">
@@ -52,5 +52,5 @@
 <div class="toast"></div>
 
 ## Buttons
-[0] data-pl=info "Last played · LoungePlay That Funky MusicWild Cherry · Wild Cherry"
+[0] data-pl=info "Last played · Lounge Play That Funky MusicWild Cherry · Wild Cherry"
   tap 1: more-info media_player.demo_lounge_audio

@@ -1,7 +1,7 @@
 // Templates as HTML, for the views that are strings and for whatever has no browser. What they draw is in the cards' own tests.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { attributes, html, nothing, raw, svg } from '../../src/ui/html.ts';
+import { attributes, html, live, nothing, raw, svg } from '../../src/ui/html.ts';
 
 const NAME = `Kid's "den" & <attic>`, SAFE = 'Kid&#39;s &quot;den&quot; &amp; &lt;attic&gt;';
 
@@ -28,7 +28,9 @@ test('attributes that a view is given are safe, and those without a value are le
     `<button data-a="${SAFE}" aria-pressed="false" data-n="0">x</button>`);
 });
 
-test('what only a page can have is refused, and not left out', () => {
-  assert.throws(() => String(html`<input .value=${'x'}>`), /\.value is only for a page/);
+test('what is compared with the page is in the HTML as what it is at first', () => {
+  assert.equal(String(html`<input .value=${live(NAME)} ?disabled=${live(false)}>`), `<input value="${SAFE}">`);
+  assert.equal(String(html`<option .selected=${live(true)}></option><option .selected=${live(false)}></option>`), '<option selected=""></option><option></option>');
+  assert.equal(String(html`<b class=${live('a')} .textContent=${live(NAME)}></b><i></i>`), `<b class="a">${SAFE}</b><i></i>`);
   assert.throws(() => String(html`<b @click=${() => {}}></b>`), /@click is only for a page/);
 });

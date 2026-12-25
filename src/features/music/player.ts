@@ -1,16 +1,18 @@
 import { devicesOf } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
+import { attributes, html, live, nothing } from '../../ui/html.ts';
+import type { Attributes } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { INK, PAPER, SKY, SKY_INK, u } from '../../ui/styles.ts';
 import { say } from '../../core/say.ts';
-import { cssUrl, esc } from '../../core/text.ts';
+import { cssUrl } from '../../core/text.ts';
 import { ICONS } from './icons.ts';
 import type { ICON_PATHS } from './icons.ts';
-import { playPosition, readPlayer, trackTime } from '../../devices/player/player.ts';
+import { readPlayer } from '../../devices/player/player.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 
 /** Bouncing equaliser bars shown while playing. */
-export const eqBars = () => [0, 1, 2, 3, 4].map((i) => `<i style="animation-delay:-${(0.23 * i).toFixed(2)}s"></i>`).join('');
+export const eqBars = () => [0, 1, 2, 3, 4].map((i) => html`<i style="animation-delay:-${(0.23 * i).toFixed(2)}s"></i>`);
 
 /** CSS pieces: the icon look, used by the player and the music library. */
 export const musicCss = {
@@ -38,63 +40,51 @@ interface PlayerOptions {
   name?: string;
   page?: boolean;
   power?: boolean;
-  strip?: string;
+  strip?: Attributes;
 }
 
 /** The button for a player with nothing on: it opens the library. */
-const chooseMusic = () => `<button class="pl-pick" data-pl="lib">${haIcon('mdi:music-box-multiple')}${say('Choose music')}</button>`;
+const chooseMusic = () => html`<button class="pl-pick" data-pl="lib">${haIcon('mdi:music-box-multiple')}${say('Choose music')}</button>`;
 
-/** `volume` in percent, null while the player says none. */
-export const volumeSlider = (volume: number | null) => [
-  `<input class="pl-v" type="range" min="0" max="100" step="1" value="${volume ?? 0}" style="--p:${volume ?? 0}%"`,
-  ` ${volume == null ? 'disabled' : ''} aria-label="${say('Volume')}">`,
-].join('');
+/** `volume` in percent, null while the player says none. A finger moves it before Home Assistant knows (bindPlayer). */
+export const volumeSlider = (volume: number | null) => html`<input class="pl-v" type="range" min="0" max="100" step="1" value=${volume ?? 0}
+  .value=${live(String(volume ?? 0))} style=${live(`--p:${volume ?? 0}%`)} ?disabled=${volume == null} aria-label=${say('Volume')}>`;
 
-/** How far a track is, and what is left of it. */
-function progressHtml(at: ReturnType<typeof playPosition>) {
-  const done = at ? ((at.position / at.duration) * 100).toFixed(2) : 0;
-  return [
-    `<div class="pl-prog${at ? '' : ' off'}"><div class="pl-bar" data-pl="seek"><i style="width:${done}%"></i></div>`,
-    `<div class="pl-times"><span class="pl-pos">${trackTime(at?.position ?? 0)}</span>`,
-    `<span class="pl-dur">${at ? '-' + trackTime(at.duration - at.position) : ''}</span></div></div>`,
-  ].join('');
-}
+/** How far a track is, and what is left of it: tickPlayers fills it in. */
+const PROGRESS = html`<div class="pl-prog off"><div class="pl-bar" data-pl="seek"><i></i></div>
+  <div class="pl-times"><span class="pl-pos"></span><span class="pl-dur"></span></div></div>`;
 
 export function playerHtml(hass: PlayerHass | undefined, home: Home, id?: string, opts: PlayerOptions = {}) {
   const p = readPlayer(hass, id);
   const name = opts.name ?? devicesOf(home, 'player').find(({ entity }) => entity === id)?.name ?? p.name;
   const button = (act: string, icon: keyof typeof ICON_PATHS, label: string, cls = '') =>
-    `<button class="${cls}" data-pl="${act}" aria-label="${label}">${ICONS[icon]}</button>`;
-  const cover = (attrs: string) => {
-    const art = p.art && ` style="background-image:${esc(cssUrl(p.art))}"`;
-    return `<button class="pl-art${p.art ? ' pic' : ''}" ${attrs}${art}>${haIcon('mdi:music')}</button>`;
-  };
+    html`<button class=${cls} data-pl=${act} aria-label=${label}>${ICONS[icon]}</button>`;
+  const cover = (label: string, tap: Attributes) => html`<button class="pl-art${p.art ? ' pic' : ''}" ${attributes(tap)} aria-label=${label}
+    style=${p.art ? `background-image:${cssUrl(p.art)}` : nothing}>${haIcon('mdi:music')}</button>`;
+  // An empty line keeps its height.
+  const subtitle = html`<div class="pl-s">${p.subtitle || '\u00a0'}</div>`;
+  const playPause = button('pp', p.playing ? 'pause' : 'play', say('Play or pause'), 'pl-pp');
   if (opts.strip) {
-    return [
-      `<div class="pl strip" data-ent="${esc(id)}">${cover(`${opts.strip} aria-label="${say('Open the player')}"`)}`,
-      `<div class="pl-tt" ${opts.strip}><div class="pl-t">${esc(p.title)}</div><div class="pl-s">${esc(p.subtitle) || '&nbsp;'}</div></div>`,
-      button('pp', p.playing ? 'pause' : 'play', say('Play or pause'), 'pl-pp'),
-      '</div>',
-    ].join('');
+    return html`<div class="pl strip" data-ent=${id ?? ''}>${cover(say('Open the player'), opts.strip)}
+      <div class="pl-tt" ${attributes(opts.strip)}><div class="pl-t">${p.title}</div>${subtitle}</div>
+      ${playPause}</div>`;
   }
-  return [
-    `<div class="pl${opts.page ? ' page' : ''}" data-ent="${esc(id)}"><div class="pl-in">`,
-    `<div class="pl-top">${cover(`data-pl="lib" aria-label="${say('Music library')}"`)}<div class="pl-tt" data-pl="info">`,
-    `<div class="pl-k">${p.playing ? `<span class="eq">${eqBars()}</span>` : ''}<span>${esc(p.status)}${name ? ` · ${esc(name)}` : ''}</span></div>`,
-    `<div class="pl-t">${esc(p.title)}</div><div class="pl-s">${esc(p.subtitle) || '&nbsp;'}</div></div></div>`,
-    p.idle ? chooseMusic() : progressHtml(playPosition(hass, id)),
-    '<div class="pl-ctl">',
-    button('shuf', 'shuffle', say('Shuffle'), p.shuffle ? 'pl-sh on' : 'pl-sh'),
-    button('prev', 'prev', say('Previous')),
-    button('pp', p.playing ? 'pause' : 'play', say('Play or pause'), 'pl-pp'),
-    button('next', 'next', say('Next')),
-    p.stoppable ? button('stop', 'stop', say('Stop playback')) : '',
-    button('lib', 'library', say('Music library')),
-    '</div>',
-    `<div class="pl-vol">${button('mute', p.muted ? 'muted' : 'sound', say('Mute'))}${volumeSlider(p.volume)}`,
-    `${opts.power ? button('power', 'power', say('Power [button]')) : ''}</div>`,
-    '</div></div>',
-  ].join('');
+  return html`<div class="pl${opts.page ? ' page' : ''}" data-ent=${id ?? ''}><div class="pl-in">
+    <div class="pl-top">${cover(say('Music library'), { 'data-pl': 'lib' })}<div class="pl-tt" data-pl="info">
+      <div class="pl-k">${p.playing ? html`<span class="eq">${eqBars()}</span>` : ''}<span>${p.status}${name ? ` · ${name}` : ''}</span></div>
+      <div class="pl-t">${p.title}</div>${subtitle}</div></div>
+    ${p.idle ? chooseMusic() : PROGRESS}
+    <div class="pl-ctl">
+      ${button('shuf', 'shuffle', say('Shuffle'), p.shuffle ? 'pl-sh on' : 'pl-sh')}
+      ${button('prev', 'prev', say('Previous'))}
+      ${playPause}
+      ${button('next', 'next', say('Next'))}
+      ${p.stoppable ? button('stop', 'stop', say('Stop playback')) : ''}
+      ${button('lib', 'library', say('Music library'))}
+    </div>
+    <div class="pl-vol">${button('mute', p.muted ? 'muted' : 'sound', say('Mute'))}${volumeSlider(p.volume)}
+      ${opts.power ? button('power', 'power', say('Power [button]')) : ''}</div>
+    </div></div>`;
 }
 
 /** A long title takes a second line before it is cut. */

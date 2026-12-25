@@ -1,3 +1,5 @@
+import { raw } from '../../ui/html.ts';
+
 /** The drawing inside each button icon (a 24×24 viewBox). Parts with class "f" are filled. */
 export const ICON_PATHS = {
   stop: '<rect class="f" x="5" y="5" width="14" height="14" rx="2"/>',
@@ -15,4 +17,5 @@ export const ICON_PATHS = {
 };
 
 /** Button icons (CSS: musicCss.icons). */
-export const ICONS = Object.fromEntries(Object.entries(ICON_PATHS).map(([k, v]) => [k, `<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">${v}</svg>`]));
+export const ICONS = Object.fromEntries(Object.entries(ICON_PATHS)
+  .map(([name, drawing]) => [name, raw(`<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">${drawing}</svg>`)]));

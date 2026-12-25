@@ -23,8 +23,9 @@ something needs a real string, TypeScript says so.
 | An attribute that is sometimes missing | `title=${text \|\| nothing}` |
 | `<button ${attrs}>`, where `attrs` is `'data-a="x"'` | `<button ${attributes({ 'data-a': 'x' })}>`. A string is left out there, and nobody is told: the button does nothing |
 | A part of an `<svg>` | `` svg`<circle …>` ``. With `html` it is there and doesn't show |
-| A drawing without a name in it: furniture, the sky, the icons of the player | Stays a string: `raw(drawing)` |
+| A drawing without a name in it: furniture, the sky, the icons of the player | Stays a string: `raw(drawing)`, or `rawSvg(part)` for a part of an `<svg>` |
 | `${esc(text) \|\| '&nbsp;'}` | `${text \|\| '\u00a0'}` |
+| What somebody types, picks or drags | `.value=${live(text)}`, `style=${live(look)}`, and for a text `<b .textContent=${live(text)}></b>` |
 | `<style>` in `render()` | `static styles`. A colour that changes is a property: `style="--c:${colour}"` |
 
 The names of views stay, also those that end in `Html`.
@@ -37,26 +38,24 @@ A string makes new elements each time. A template keeps them, and compares with 
 - **Text written by hand** (`textContent`) where a template fills something in: the next drawing fails, and the card says “Card error” until the
   update after that.
 - **Attributes, classes and styles set by hand** stay when the next drawing is the same as the last one. A bar whose drag is cancelled would stay
-  where the finger left it.
+  where the finger left it. The same goes for what somebody typed or picked in a form field.
 - **A signature that is the HTML itself** says nothing any more. Such a card draws on every update, and lit-html finds what is different.
-- **Form fields.** What somebody typed or picked wins over the attribute. They need the property, with lit-html's `live`. It comes into
-  `ui/html.ts` with the first card that has some.
 - **Spaces.** A line break between two parts of a template is a space on the page where they stand in a line, such as an icon before a word. In
   flex and grid boxes and between blocks it is nothing. The snapshots leave spaces between elements out, so they don't notice.
 - **Transitions** run from what was there to what comes. When another room shows in the same place, its bar slides there from the level of the
   room before. Where that is wrong, lit-html's `keyed` makes new elements.
 
-So something is drawn by its template or by hand, never by both:
+Two ways out:
 
-- After a drag, set `this.anew = true` before the redraw. The card then starts over, as it does with a string.
+- What a drag, a finger or a key changes gets its value with `live`: it is compared with the page, and not with the last drawing. Then no card
+  has to know that somebody dragged something.
 - What changes every second, such as the time of a song, is left empty in the template and filled in by hand, also right after a drawing.
 
 | By hand today | Where |
 |---|---|
-| Listeners after each drawing | `fancy-cards/climate.ts`, `room-panel/sliders.ts`, the search box and the pictures in `music/browser.ts` |
+| Listeners after each drawing | `room-panel/sliders.ts`, the search box and the pictures in `music/browser.ts` |
 | Drags of a level | `ui/level-bar.ts`, `devices/light/brightness.ts`, `lights/controls.ts`, `films/movie-card.ts` |
-| The drag of a dial | `climate/dial.ts` |
-| The volume, and how far a song or a film is | `music/controls.ts`, `films/player.ts` |
+| How far a film is | `films/player.ts` |
 | The clock | `room-panel/index.ts`, `floorplan-panel/header-part.ts` |
 | The reading of a chart | `climate/chart-reader.ts` |
 | A card put into another | Movie night in `room-panel/index.ts` and `floorplan-panel/media-part.ts`, the laundry in `floorplan-panel/clean-part.ts`. A template takes the element itself: `${this.movieCard}` |
@@ -70,7 +69,7 @@ From small to large, so that each step brings something that the next one needs.
 | | What moves | With it | |
 |---|---|---|---|
 | 1 | `ui/html.ts`, the base card, Fancy rooms | The icon, the bulb, a room's tile | Done |
-| 2 | The other Fancy cards | The dial, the appliance, the robot, the player | |
+| 2 | The other Fancy cards | The dial, the appliance, the robot, the player | Done |
 | 3 | Settings with the page of texts, `ui/trouble.ts` | Form fields, links in texts | |
 | 4 | Home health, Heating by room, Movie night, the laundry, the robot's pop-ups | The charts, a film's controls, the level bar | |
 | 5 | The Lights panel, the room panel | A room's lights and the panel for one lamp | |

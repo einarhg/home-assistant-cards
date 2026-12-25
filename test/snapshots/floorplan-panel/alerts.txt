@@ -466,7 +466,7 @@
     - <button data-tab="chores">
     + <button aria-current="page" data-tab="chores">
 [2] data-pl=lib "Music · LoungeNothing playingPick a playlist, station or album"
-  tap 1: html -4 +56 92860838
+  tap 1: html -4 +56 b40a078c
     - <div id="stage" class="stage">
     + <div id="stage" class="stage covered">
     - <div id="overlay" class="overlay"></div></div>

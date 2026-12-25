@@ -4,7 +4,6 @@
 
 import { attrOf, openMoreInfo, stateObj, stateOf } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
-import { esc } from '../../core/text.ts';
 import { dateText, greeting, hourNow } from '../../core/time.ts';
 import { markEmptied } from '../../devices/appliance/index.ts';
 import { lampsOn } from '../../devices/light/lamps.ts';
@@ -13,7 +12,7 @@ import { lockDoor } from '../../features/actions/actions.ts';
 import { greetedName, homeFacts } from '../../features/warnings/facts.ts';
 import { devicesOf, lampsOf } from '../../home/home.ts';
 import { outsideReading } from '../../home/rooms.ts';
-import { draw } from '../../ui/html.ts';
+import { attributes, html, raw } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { skyPhase } from '../../ui/sky.ts';
 import { FancyCard, fancyCss } from './base.ts';
@@ -41,7 +40,7 @@ class HeroCard extends FancyCard {
     const elevation = attrOf(hass, home.sun, 'elevation');
     return JSON.stringify([
       hourNow(home), stateOf(hass, home.weather), outsideReading(hass, home), stateOf(hass, home.sun),
-      elevation == null ? '' : Math.round(2 * parseFloat(String(elevation))), this.chips(),
+      elevation == null ? '' : Math.round(2 * parseFloat(String(elevation))), homeFacts(hass, home),
     ]);
   }
 
@@ -52,9 +51,28 @@ class HeroCard extends FancyCard {
     const weather = stateOf(hass, home.weather) || '';
     const { temp: outside, fallback } = outsideReading(hass, home);
     const name = greetedName(hass, home);
-    const picture = skyPicture(sun, skyPhase(sun.elevation), weather, lampsOn(hass, lampsOf(home)) > 0);
+    const picture = raw(skyPicture(sun, skyPhase(sun.elevation), weather, lampsOn(hass, lampsOf(home)) > 0));
+    return html`<ha-card><div class="card">
+        ${picture}
+        <div class="ov">
+          <div class="top">
+            <div>
+              <div class="greet">${greeting(hourNow(home))}${name ? ',' : ''}</div><div class="name">${name || say('Welcome home')}</div>
+              <div class="date">${dateText(Date.now(), home)}</div>
+            </div>
+            <div class="temp">
+              <div class="big">${outside == null ? '–' : Math.round(outside)}°</div>
+              <div class="wx">${say(fallback ? '{weather} forecast' : '{weather} outside', { weather: weatherName(weather) })}</div>
+            </div>
+          </div>
+          <div class="chips">${homeFacts(hass, home).map(({ icon, text, tone, hint, tap }) =>
+            html`<div class="chip ${tone}" ${attributes(tap ? { 'data-act': tap.do, 'data-id': tap.do === 'emptied' ? tap.appliance.id : tap.entity } : {})}>${
+              haIcon(icon)}<span>${text}${hint ? ' · ' + hint : ''}</span></div>`)}</div>
+        </div>
+      </div></ha-card>`;
+  }
 
-    draw(`<style>${fancyCss}
+  static override styles = `${fancyCss}
         .card{min-height:268px;background:#0b1220;box-shadow:0 8px 28px rgba(0,0,0,.28)}
         svg.bg{position:absolute;inset:0;width:100%;height:100%}
         .ov{position:relative;z-index:1;min-height:268px;padding:22px 26px 18px;display:flex;flex-direction:column;
@@ -76,32 +94,7 @@ class HeroCard extends FancyCard {
         .chip[data-act]{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;
           transition:transform .12s,background .2s}
         .chip[data-act]:active{transform:scale(.95)}
-        @media(max-width:520px){.big{font-size:48px}.name{font-size:28px}}
-      </style>
-      <ha-card><div class="card">
-        ${picture}
-        <div class="ov">
-          <div class="top">
-            <div>
-              <div class="greet">${greeting(hourNow(home))}${name ? ',' : ''}</div><div class="name">${esc(name || say('Welcome home'))}</div>
-              <div class="date">${esc(dateText(Date.now(), home))}</div>
-            </div>
-            <div class="temp">
-              <div class="big">${outside == null ? '–' : Math.round(outside)}°</div>
-              <div class="wx">${esc(say(fallback ? '{weather} forecast' : '{weather} outside', { weather: weatherName(weather) }))}</div>
-            </div>
-          </div>
-          <div class="chips">${this.chips()}</div>
-        </div>
-      </div></ha-card>`, this.shadowRoot);
-  }
-
-  private chips() {
-    return homeFacts(this.hass, this.home).map(({ icon, text, tone, hint, tap }) => {
-      const act = tap && ` data-act="${tap.do}" data-id="${esc(tap.do === 'emptied' ? tap.appliance.id : tap.entity)}"`;
-      return `<div class="chip ${tone}"${act ?? ''}>${haIcon(icon)}<span>${esc(text)}${hint ? ' · ' + hint : ''}</span></div>`;
-    }).join('');
-  }
+        @media(max-width:520px){.big{font-size:48px}.name{font-size:28px}}`;
 
   override onAction({ act, id = '' }: DOMStringMap) {
     if (act === 'lock') lockDoor(this, id);

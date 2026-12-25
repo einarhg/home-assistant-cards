@@ -18,7 +18,7 @@
 <div class="pl-t">Play That Funky Music</div>
 <div class="pl-s">Wild Cherry · Wild Cherry</div></div></div>
 <div class="pl-prog">
-<div class="pl-bar" data-pl="seek"><i style="width:42.92%"></i></div>
+<div class="pl-bar" data-pl="seek"><i style="width: 42.92%;"></i></div>
 <div class="pl-times"><span class="pl-pos">1:31</span><span class="pl-dur">-2:01</span></div></div>
 <div class="pl-ctl">
 <button class="pl-sh on" aria-label="Shuffle" data-pl="shuf">
@@ -56,11 +56,11 @@
 [0] data-pl=lib ""
   tap 1: html -0 +1
     + <home-music-library></home-music-library>
-[1] data-pl=info "Now playing · LoungePlay That Funky MusicWild Cherry · Wild Cherry"
+[1] data-pl=info "Now playing · Lounge Play That Funky MusicWild Cherry · Wild Cherry"
   tap 1: more-info media_player.demo_lounge_audio
 [2] data-pl=seek ""
-  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_lounge_audio","seek_position":0}; html -3 +3 bf6f3f5f
-    - <i style="width:42.92%"></i></div>
+  tap 1: call media_player.media_seek {"entity_id":"media_player.demo_lounge_audio","seek_position":0}; html -3 +3 a215d904
+    - <i style="width: 42.92%;"></i></div>
     + <i style="width: 0%;"></i></div>
     - <span class="pl-pos">1:31</span>
     - <span class="pl-dur">-2:01</span></div></div>

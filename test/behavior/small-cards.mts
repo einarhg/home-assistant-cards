@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import type { States } from '../harness.ts';
 import { overPhone, setState } from './common.mts';
 import type { Behavior } from './common.mts';
+import { W } from '../states.mts';
 
 export const smallCards: Behavior[] = [
   {
@@ -39,6 +40,64 @@ export const smallCards: Behavior[] = [
         return [...same, tile.isConnected, root.querySelector(`[data-ent="${id}"] .rn`)?.textContent];
       });
       assert.deepEqual(result, ['rgb(1,2,3)', 'rgb(1,2,3)', true, true, false, 'Scullery']);
+    },
+  },
+  {
+    name: 'the clothes in a washer go on turning while the time that is left changes', scenario: 'washer-running',
+    async check(page) {
+      const result = await page.evaluate((id) => {
+        const { card, root } = window.testCard();
+        const turning = () => window.testElement(root, '.drum.on', SVGElement).getAnimations()[0];
+        const [before, { hass }] = [turning(), card];
+        card.hass = { ...hass, states: { ...hass.states, [id]: { ...hass.states[id]!, state: '0.5' } } };
+        return [!!before && turning() === before, root.querySelector('.sub')?.textContent];
+      }, `sensor.${W}remaining_program_time`);
+      assert.deepEqual(result, [true, 'Cotton · 30 min left']);
+    },
+  },
+  {
+    name: 'the volume follows its player again after somebody has moved it with the keys', scenario: 'music-playing',
+    async check(page) {
+      const result = await page.evaluate(() => {
+        const { card, root } = window.testCard();
+        const slider = window.testElement(root, '.pl-v', HTMLInputElement);
+        const shown = () => [slider.value, slider.style.getPropertyValue('--p')].join(' ');
+        slider.value = '80';
+        for (const type of ['input', 'change']) slider.dispatchEvent(new Event(type, { bubbles: true }));
+        const moved = shown();
+        // The player is as loud as before, and its next song starts.
+        const { hass } = card, id = 'media_player.demo_lounge_audio', player = hass.states[id]!;
+        card.hass = { ...hass, states: { ...hass.states, [id]: { ...player, attributes: { ...player.attributes, media_title: 'Next' } } } };
+        return [moved, shown(), root.contains(slider)];
+      });
+      assert.deepEqual(result, ['80 80%', '35 35%', true]);
+    },
+  },
+  {
+    name: 'a drag on a dial that is broken off leaves the dial as it was, and the card draws on', scenario: 'climate-now',
+    async check(page) {
+      const result = await page.evaluate(() => {
+        const { card, root } = window.testCard();
+        const ring = window.testElement(root, '.hit', SVGPathElement);
+        const shown = () => {
+          const svg = root.querySelector('.cell svg')!;
+          return [...['cx', 'cy', 'r'].map((name) => svg.querySelector('.mk')!.getAttribute(name)), svg.querySelector('.tg')!.textContent].join(' ');
+        };
+        const fire = (type: string, part: number) => {
+          const { x, y } = ring.getPointAtLength(part * ring.getTotalLength()).matrixTransform(ring.getScreenCTM()!);
+          ring.dispatchEvent(new PointerEvent(type, { bubbles: true, isPrimary: true, pointerId: 1, clientX: x, clientY: y }));
+        };
+        const before = shown();
+        fire('pointerdown', 0.5);
+        fire('pointermove', 0.9);
+        const held = shown();
+        fire('pointercancel', 0.9);
+        const after = shown();
+        const { hass } = card, id = ring.dataset.e!, thermostat = hass.states[id]!;
+        card.hass = { ...hass, states: { ...hass.states, [id]: { ...thermostat, attributes: { ...thermostat.attributes, temperature: 18 } } } };
+        return { moved: held !== before, back: after === before, next: root.querySelector('.tg')?.textContent, calls: window.calls };
+      });
+      assert.deepEqual(result, { moved: true, back: true, next: 'target 18.0°', calls: [] });
     },
   },
   {

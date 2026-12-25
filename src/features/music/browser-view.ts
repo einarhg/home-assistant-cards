@@ -3,6 +3,7 @@
 import type { Word } from '../../core/languages.ts';
 import { say, sayWord } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
+import type { Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import type { Folder, MediaItem } from '../../devices/player/types.ts';
 import { ICONS } from './icons.ts';
@@ -114,8 +115,8 @@ interface Bar {
 
 /** The bar when embedded: the tabs and search, the search box, or what is open with its buttons. */
 export function barHtml(x: Bar) {
-  const button = (a: string, label: string, icon: string, attrs = '') =>
-    `<button data-a="${a}" aria-label="${label}" title="${label}"${attrs}>${icon.startsWith('mdi:') ? haIcon(icon) : icon}</button>`;
+  const button = (a: string, label: string, icon: Html | string, attrs = '') =>
+    `<button data-a="${a}" aria-label="${label}" title="${label}"${attrs}>${typeof icon === 'string' ? haIcon(icon) : icon}</button>`;
   const queue = button('queue', say('Add to queue'), 'mdi:playlist-plus', ` aria-pressed="${x.adding}"`);
   if (x.open) {
     const { item, title } = x.open;
