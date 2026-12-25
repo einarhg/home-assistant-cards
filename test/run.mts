@@ -109,6 +109,19 @@ function formatHtml(html: string) {
 
 // --- running ----------------------------------------------------------------------------
 
+/** A check that waits for the page itself has no time limit of its own: it would keep everything waiting, and nobody would know which it is. */
+const CHECK_LASTS = 60_000;
+class TooLong extends Error {}
+async function within<T>(ms: number, work: Promise<T>) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new TooLong(`not done after ${ms / 1000} seconds`)), ms); });
+  try {
+    return await Promise.race([work, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function testCard(browser: Browser, card: string, log: (line: string) => void) {
   const fixture: Fixture = (await import(pathToFileURL(join(HERE, 'fixtures', `${card}.mts`)).href)).default;
   const snapDir = join(HERE, 'snapshots', card);
@@ -129,8 +142,12 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
     const results = new Map<string, string>();
     const skipped = (behaviors[card] || []).filter(({ finger, still }) => (finger && other) || (still && other === 'firefox'));
     await share((behaviors[card] || []).filter((item) => !skipped.includes(item)), 3, async (next) => {
-      const page = await newPage();
-      page.setDefaultTimeout(10_000); // something that never comes fails soon
+      const open = async () => {
+        const page = await newPage();
+        page.setDefaultTimeout(10_000); // something that never comes fails soon
+        return page;
+      };
+      let page = await open();
       for (let item = next(); item; item = next()) {
         const { scenario, name, check } = item;
         const sc = fixture.scenarios.find((s) => s.name === scenario);
@@ -138,10 +155,14 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
           if (!sc) throw new Error('missing fixture');
           await page.emulateMedia({ reducedMotion: 'no-preference' }); // what moves is checked here, and nowhere else
           await mount(page, sc);
-          await check(page);
+          await within(CHECK_LASTS, check(page));
           results.set(name, `  pass ${name}`);
         } catch (error) {
           problems.push(`${scenario} / ${name}: ${error instanceof Error ? error.message : String(error)}`);
+          if (error instanceof TooLong) {
+            await page.close();
+            page = await open();
+          }
         }
       }
       await page.close();
