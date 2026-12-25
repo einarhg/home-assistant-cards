@@ -290,8 +290,7 @@
 <div class="col">
 <div class="card" id="s-vacuum">
 <div class="ttl"><span>
-<ha-icon icon="mdi:robot-vacuum"></ha-icon>Robot vacuums</span>
-<button class="pill sm" data-a="nav" data-p="/house/robots">Open</button></div>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon>Robot vacuums</span></div>
 <div class="vac">
 <svg class="bot " viewBox="0 0 64 64" data-a="info" data-e="vacuum.downstairs">
 <circle cx="32" cy="34" r="30" fill="#4ade80" opacity=".14"></circle>
@@ -560,36 +559,33 @@
 [50] data-a=info data-e=sensor.garden_temperature "Garden 39.2°"
   tap 1: more-info sensor.garden_temperature
   tap 2: more-info sensor.garden_temperature
-[51] data-a=nav data-p=/house/robots "Open"
-  tap 1: navigate /house/robots
-  tap 2: navigate /house/robots
-[52] data-a=info data-e=vacuum.downstairs ""
+[51] data-a=info data-e=vacuum.downstairs ""
   tap 1: more-info vacuum.downstairs
   tap 2: more-info vacuum.downstairs
-[53] data-a=info data-e=vacuum.downstairs "DockedDusty"
+[52] data-a=info data-e=vacuum.downstairs "DockedDusty"
   tap 1: more-info vacuum.downstairs
   tap 2: more-info vacuum.downstairs
-[54] data-a=vgo data-v=robot-down "Start cleanup"
+[53] data-a=vgo data-v=robot-down "Start cleanup"
   tap 1: call vacuum.start {"entity_id":"vacuum.downstairs"}
   tap 2: call vacuum.start {"entity_id":"vacuum.downstairs"}
-[55] data-a=info data-e=vacuum.upstairs ""
+[54] data-a=info data-e=vacuum.upstairs ""
   tap 1: more-info vacuum.upstairs
   tap 2: more-info vacuum.upstairs
-[56] data-a=info data-e=vacuum.upstairs "CleaningSweeps · 64% battery"
+[55] data-a=info data-e=vacuum.upstairs "CleaningSweeps · 64% battery"
   tap 1: more-info vacuum.upstairs
   tap 2: more-info vacuum.upstairs
-[57] data-a=vgo data-v=robot-up "Stop & go home"
+[56] data-a=vgo data-v=robot-up "Stop & go home"
   tap 1: call vacuum.return_to_base {"entity_id":"vacuum.upstairs"}
   tap 2: call vacuum.return_to_base {"entity_id":"vacuum.upstairs"}
-[58] data-pl=info "Now playing · KitchenMorning SongThe Examples"
+[57] data-pl=info "Now playing · KitchenMorning SongThe Examples"
   tap 1: more-info media_player.kitchen
   tap 2: more-info media_player.kitchen
-[59] data-pl=stop ""
+[58] data-pl=stop ""
   tap 1: call media_player.media_stop {"entity_id":"media_player.kitchen"}
   tap 2: call media_player.media_stop {"entity_id":"media_player.kitchen"}
-[60] data-a=info data-e=weather.home "39.2°Partly cloudy outsideWind 9 mph · Humidity 60%"
+[59] data-a=info data-e=weather.home "39.2°Partly cloudy outsideWind 9 mph · Humidity 60%"
   tap 1: more-info weather.home
   tap 2: more-info weather.home
-[61] data-a=nav data-p=/house/health "Details ↗"
+[60] data-a=nav data-p=/house/health "Details ↗"
   tap 1: navigate /house/health
   tap 2: navigate /house/health

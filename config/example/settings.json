@@ -7,7 +7,7 @@
     "guest_mode": "input_boolean.demo_guest_mode",
     "climate_modes": ["off", "auto", "heat"],
     "separate_lights": ["bed"],
-    "pages": { "vacuum": "/cleaning/robot", "health": "/overview/health" }
+    "pages": { "health": "/overview/health" }
   },
   "rooms": {
     "living": {
@@ -92,7 +92,6 @@
         "position": "sensor.demo_robot_vacuum_position",
         "room": "sensor.demo_robot_vacuum_room_name",
         "dock_position": "sensor.demo_robot_charger_position",
-        "picture": "image.demo_robot_live_map",
         "mopping": "input_boolean.demo_vacuum_mop_phase",
         "suction": "select.demo_robot_mode",
         "how": "select.demo_robot_sweep_mop_type",
@@ -101,9 +100,6 @@
         "water": "select.demo_robot_mop_water_output_level",
         "carpet": "switch.demo_robot_carpet_boost",
         "quiet": "switch.demo_robot_no_disturb",
-        "start_vacuum": "button.demo_robot_start_only_sweep",
-        "start_mop": "button.demo_robot_start_mop",
-        "start_both": "button.demo_robot_start_sweep_mop",
         "wash": "button.demo_robot_start_mop_wash",
         "dry": "button.demo_robot_start_dry",
         "empty": "button.demo_robot_start_dust_arrest",

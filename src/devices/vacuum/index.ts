@@ -62,7 +62,7 @@ export function vacuumSummary(v: VacuumState, units: Pick<Units, 'area'>) {
 }
 
 const PRESSED: Partial<Record<VacuumCommand['do'], Word>> = {
-  start: 'Starting…', rooms: 'Starting…', job: 'Starting…', resume: 'Resuming…', pause: 'Pausing…', home: 'Heading home…',
+  start: 'Starting…', rooms: 'Starting…', resume: 'Resuming…', pause: 'Pausing…', home: 'Heading home…',
 };
 
 type VacuumHost = Pick<CardHost, 'hass' | 'isConnected' | 'redraw' | 'call'>;

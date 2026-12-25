@@ -9,4 +9,3 @@ import './cards/lights-panel/index.ts';
 import './cards/movie-night/index.ts';
 import './cards/overview-panel/index.ts';
 import './cards/room-panel/index.ts';
-import './cards/vacuum-panel/index.ts';

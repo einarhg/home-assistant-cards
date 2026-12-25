@@ -1,0 +1,38 @@
+# robot-panel / offline
+# None of its entities exist.
+
+## HTML
+<style></style>
+<div class="card">
+<div class="ttl"><span>
+<ha-icon icon="mdi:tune-variant"></ha-icon>Settings</span></div>
+<div class="set">
+<div class="setn">
+<ha-icon icon="mdi:fan"></ha-icon>Suction</div>
+<div class="seg dis"></div></div>
+<div class="set">
+<div class="setn">
+<ha-icon icon="mdi:map-marker-path"></ha-icon>Route</div>
+<div class="seg dis"></div></div>
+<div class="set">
+<div class="setn">
+<ha-icon icon="mdi:repeat"></ha-icon>Passes</div>
+<div class="seg dis"></div></div>
+<div class="set">
+<div class="setn">
+<ha-icon icon="mdi:water"></ha-icon>Mop water</div>
+<div class="seg dis"></div></div>
+<div class="grid2 tg">
+<button class="abtn row " data-a="tog" data-e="switch.demo_robot_carpet_boost" data-on="false">
+<ha-icon icon="mdi:rug"></ha-icon>Carpet boost</button>
+<button class="abtn row " data-a="tog" data-e="switch.demo_robot_no_disturb" data-on="false">
+<ha-icon icon="mdi:sleep"></ha-icon>Do not disturb</button></div></div>
+<div class="toast"></div>
+
+## Buttons
+[0] data-a=tog data-e=switch.demo_robot_carpet_boost data-on=false "Carpet boost"
+  tap 1: call switch.turn_on {"entity_id":"switch.demo_robot_carpet_boost"}; button class "abtn row on"
+  tap 2: call switch.turn_off {"entity_id":"switch.demo_robot_carpet_boost"}; button class "abtn row "
+[1] data-a=tog data-e=switch.demo_robot_no_disturb data-on=false "Do not disturb"
+  tap 1: call switch.turn_on {"entity_id":"switch.demo_robot_no_disturb"}; button class "abtn row on"
+  tap 2: call switch.turn_off {"entity_id":"switch.demo_robot_no_disturb"}; button class "abtn row "

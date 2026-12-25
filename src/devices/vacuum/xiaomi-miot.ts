@@ -27,9 +27,6 @@ const roles = {
   water: role('select', /_mop_water_output_level$/, 'Water on the mop'),
   carpet: role('switch', /_carpet_boost$/, 'More suction on carpets'),
   quiet: role('switch', /_no_disturb$/, 'Do not disturb'),
-  start_vacuum: role('button', /_start_only_sweep$/, 'Starts vacuuming only'),
-  start_mop: role('button', /_start_mop$/, 'Starts mopping only'),
-  start_both: role('button', /_start_sweep_mop$/, 'Starts both at once'),
   wash: role('button', /_start_mop_wash$/, 'Washes the mop'),
   dry: role('button', /_start_dry$/, 'Dries the mop'),
   empty: role('button', /_start_dust_arrest$/, 'Empties the bin'),
@@ -48,7 +45,6 @@ const roles = {
   position: role('sensor', /_vacuum_position$/, 'Its place on its map'),
   dock_position: role('sensor', /_charger_position$/, 'The dock\'s place on its map'),
   room: role('sensor', /_room_name$/, 'The room it is in'),
-  picture: role('image', /_live_map$/, 'A picture of its map'),
   mopping: role('input_boolean', /mop_phase$/, 'A helper that is on during the mopping part of a job that vacuums first'),
 };
 
@@ -73,11 +69,6 @@ const labelOf = (value: string, label: Word | undefined) => TIMES[value] ?? (lab
 const SWITCHES: Named[] = [
   { role: 'carpet', name: 'Carpet boost', icon: 'mdi:rug' },
   { role: 'quiet', name: 'Do not disturb', icon: 'mdi:sleep' },
-];
-const JOBS: Named[] = [
-  { role: 'start_vacuum', name: 'Vacuum only', icon: 'mdi:broom' },
-  { role: 'start_mop', name: 'Mop only', icon: 'mdi:spray-bottle' },
-  { role: 'start_both', name: 'Vacuum + mop', icon: 'mdi:water-sync' },
 ];
 const DOCK_JOBS: Named[] = [
   { role: 'wash', name: 'Wash mop', icon: 'mdi:water-sync' },
@@ -214,7 +205,6 @@ export const xiaomiMiot: VacuumModule = {
       case 'home': return ['vacuum', 'return_to_base', { entity_id: entity }];
       case 'locate': return press(entityOf(vacuum, 'locate'));
       case 'rooms': return action(vacuum, CLEAN_ROOMS, [command.zones.join(',')]);
-      case 'job':
       case 'dock': return press(command.id);
       case 'choose': return ['select', 'select_option', { entity_id: command.id, option: command.value }];
       case 'switch': return ['switch', command.on ? 'turn_on' : 'turn_off', { entity_id: command.id }];
@@ -241,9 +231,8 @@ export const xiaomiMiot: VacuumModule = {
     };
   }),
   switches: (hass, vacuum) => SWITCHES.filter(has(vacuum)).map((item) => ({
-    ...button(vacuum)(item), on: stateOf(hass, entityOf(vacuum, item.role)) === 'on', quiet: item.role === 'quiet',
+    ...button(vacuum)(item), on: stateOf(hass, entityOf(vacuum, item.role)) === 'on',
   })),
-  jobs: (_hass, vacuum) => JOBS.filter(has(vacuum)).map(button(vacuum)),
   dockJobs: (_hass, vacuum) => DOCK_JOBS.filter(has(vacuum)).map(button(vacuum)),
   parts: (hass, vacuum) => PARTS.filter(has(vacuum)).map(({ role, name, icon, time, reset, action }) => {
     const percent = numberOf(hass, entityOf(vacuum, role));

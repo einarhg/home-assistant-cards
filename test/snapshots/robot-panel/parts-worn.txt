@@ -1,16 +1,16 @@
-# vacuum-panel / only-parts
-# Only the parts to replace.
+# robot-panel / parts-worn
+# A worn filter, a dust bag that is nearly full, and a brush that says nothing.
 
 ## HTML
 <style></style>
-<div class="card only">
+<div class="card">
 <div class="ttl"><span>
 <ha-icon icon="mdi:wrench"></ha-icon>Upkeep</span><span>Reset after replacing</span></div>
 <div class="part">
 <ha-icon icon="mdi:air-filter"></ha-icon>
 <div class="pi">
-<div class="pn"><span>Filter<small>108 h left</small></span><span>72%</span></div>
-<div class="bar"><i style="width:72%;background:#4ade80"></i></div></div>
+<div class="pn"><span>Filter<small>108 h left</small></span><span>12%</span></div>
+<div class="bar"><i style="width:12%;background:#f87171"></i></div></div>
 <button class="pill sm rs " data-a="reset" data-e="filter" data-n="Filter">Reset</button></div>
 <div class="part">
 <ha-icon icon="mdi:spray-bottle"></ha-icon>
@@ -21,14 +21,14 @@
 <div class="part">
 <ha-icon icon="mdi:sack"></ha-icon>
 <div class="pi">
-<div class="pn"><span>Dust bag</span><span>40%</span></div>
-<div class="bar"><i style="width:40%;background:#fbbf24"></i></div></div>
+<div class="pn"><span>Dust bag</span><span>22%</span></div>
+<div class="bar"><i style="width:22%;background:#fbbf24"></i></div></div>
 <button class="pill sm rs " data-a="reset" data-e="bag" data-n="Dust bag">Reset</button></div>
 <div class="part">
 <ha-icon icon="mdi:broom"></ha-icon>
 <div class="pi">
-<div class="pn"><span>Main brush<small>247 h left</small></span><span>82%</span></div>
-<div class="bar"><i style="width:82%;background:#4ade80"></i></div></div>
+<div class="pn"><span>Main brush</span><span>–</span></div>
+<div class="bar"><i style="width:0%;background:rgba(255,255,255,.3)"></i></div></div>
 <button class="pill sm rs " data-a="reset" data-e="brush" data-n="Main brush">Reset</button></div>
 <div class="part">
 <ha-icon icon="mdi:brush"></ha-icon>

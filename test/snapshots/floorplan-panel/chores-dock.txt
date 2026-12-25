@@ -398,7 +398,7 @@
 <button class="x" data-act="wclose" aria-label="Close">
 <ha-icon icon="mdi:close"></ha-icon></button>
 <div class="wbox" id="wbox">
-<vacuum-panel-card embedded=""></vacuum-panel-card></div></div></div>
+<dashboard-robot-panel embedded=""></dashboard-robot-panel></div></div></div>
 <div class="sky" id="sky"></div>
 <div class="toast" id="toast"></div>
 

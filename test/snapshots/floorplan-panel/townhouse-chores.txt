@@ -341,7 +341,9 @@
 <ha-icon icon="mdi:play"></ha-icon>Clean kitchen</button></div></div>
 <div class="cl" id="chore-more">
 <button class="abtn" data-cl="settings">
-<ha-icon icon="mdi:tune-variant"></ha-icon>Settings</button></div>
+<ha-icon icon="mdi:tune-variant"></ha-icon>Settings</button>
+<button class="abtn" data-cl="dock">
+<ha-icon icon="mdi:home-roof"></ha-icon>Dock</button></div>
 <div class="cl" id="chore-wash">
 <dashboard-laundry-panel></dashboard-laundry-panel></div></div></div></div>
 <nav class="panels low" aria-label="Screens">

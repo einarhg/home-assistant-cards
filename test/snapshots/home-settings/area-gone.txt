@@ -14,7 +14,7 @@
 <ul>
 <li>rooms.office.name is missing, and Home Assistant has no area study</li></ul></details>
 <details>
-<summary>Not in Home Assistant <b>51</b></summary>
+<summary>Not in Home Assistant <b>47</b></summary>
 <ul>
 <li>binary_sensor.demo_living_room_presence_occupancy (rooms.living.presence[0])</li>
 <li>scene.demo_living_room_chill_2 (rooms.living.favourite_scenes[0].entity)</li>
@@ -30,7 +30,6 @@
 <li>sensor.demo_robot_vacuum_position (devices[0].entities.position)</li>
 <li>sensor.demo_robot_vacuum_room_name (devices[0].entities.room)</li>
 <li>sensor.demo_robot_charger_position (devices[0].entities.dock_position)</li>
-<li>image.demo_robot_live_map (devices[0].entities.picture)</li>
 <li>input_boolean.demo_vacuum_mop_phase (devices[0].entities.mopping)</li>
 <li>select.demo_robot_mode (devices[0].entities.suction)</li>
 <li>select.demo_robot_sweep_mop_type (devices[0].entities.how)</li>
@@ -39,9 +38,6 @@
 <li>select.demo_robot_mop_water_output_level (devices[0].entities.water)</li>
 <li>switch.demo_robot_carpet_boost (devices[0].entities.carpet)</li>
 <li>switch.demo_robot_no_disturb (devices[0].entities.quiet)</li>
-<li>button.demo_robot_start_only_sweep (devices[0].entities.start_vacuum)</li>
-<li>button.demo_robot_start_mop (devices[0].entities.start_mop)</li>
-<li>button.demo_robot_start_sweep_mop (devices[0].entities.start_both)</li>
 <li>button.demo_robot_start_mop_wash (devices[0].entities.wash)</li>
 <li>button.demo_robot_start_dry (devices[0].entities.dry)</li>
 <li>button.demo_robot_start_dust_arrest (devices[0].entities.empty)</li>

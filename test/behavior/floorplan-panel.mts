@@ -32,7 +32,7 @@ export const floorplanPanel: Behavior[] = [
     async check(page) {
       await page.locator('.low [data-tab=chores]').click();
       await page.locator('.cl [data-cl=settings]').click();
-      await page.locator('#wpop vacuum-panel-card').evaluate((panel: HTMLElement) => { panel.style.height = '2000px'; });
+      await page.locator('#wpop dashboard-robot-panel').evaluate((panel: HTMLElement) => { panel.style.height = '2000px'; });
       await overPhone(page, '#wpop .wcol');
     },
   },
@@ -844,7 +844,7 @@ export const floorplanPanel: Behavior[] = [
       assert.match(await page.locator('.cl-sub').textContent() ?? '', /Getting ready to clean/);
       assert.deepEqual(await page.locator('.cl-go button').allTextContents(), ['Send home']);
       await page.locator('.cl [data-cl=settings]').click();
-      assert.ok(await page.locator('#wpop vacuum-panel-card .only').isVisible());
+      assert.ok(await page.locator('#wpop dashboard-robot-panel .set').first().isVisible());
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('#wpop.open').count(), 0);
     },

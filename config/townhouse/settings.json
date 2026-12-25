@@ -3,7 +3,7 @@
   "home": {
     "language": "en", "weather": "weather.home", "outside": "garden", "main_room": "living", "climate_modes": ["off", "heat_cool", "heat", "cool"],
     "ignored_findings": ["light.garden_party"],
-    "pages": { "vacuum": "/house/robots", "health": "/house/health", "climate": "/house/climate" }
+    "pages": { "health": "/house/health", "climate": "/house/climate" }
   },
   "rooms": {
     "living": { "area": "living_room", "icon": "mdi:sofa", "light": "light.living_room_all", "climate": "climate.downstairs", "presence": ["binary_sensor.living_room_motion"] },

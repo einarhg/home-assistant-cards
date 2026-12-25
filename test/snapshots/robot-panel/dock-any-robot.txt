@@ -1,0 +1,18 @@
+# robot-panel / dock-any-robot
+# A robot without a module: no jobs of its dock, and the button to find it.
+
+## HTML
+<style></style>
+<div class="card">
+<div class="ttl"><span>
+<ha-icon icon="mdi:home-roof"></ha-icon>Dock</span></div>
+<div class="note">Away from dock</div>
+<div class="grid2 tg">
+<button class="abtn row" data-a="locate">
+<ha-icon icon="mdi:map-marker-question"></ha-icon>Find robot</button>
+<button class="abtn row" data-a="info">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon>More</button></div></div>
+<div class="toast"></div>
+
+## Buttons
+

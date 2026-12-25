@@ -62,7 +62,6 @@ All are in one file. [docs/cards.md](docs/cards.md) says what each does.
 | Overview | The home on one page | `custom:overview-panel-card` |
 | Room panel | A small touch screen in one room | `custom:living-room-panel-card` |
 | Lights | Every light, by room | `custom:lights-panel-card` |
-| Robot vacuum | What it does, how it cleans, its dock and its map | `custom:vacuum-panel-card` |
 | Heating by room | The last 24 hours of each room | `custom:heating-history-card` |
 | Films | The lights for a film, and the player | `custom:movie-night-card` |
 | Home health | What is offline, silent or low on battery | `custom:home-health-card` |

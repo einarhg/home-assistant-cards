@@ -154,8 +154,11 @@ export function byName<T>(item: Rule<T>, key: Rule<string> = id): Rule<Record<st
   };
 }
 
-/** Fixed fields. A field that isn't known is a mistake, so a wrong name never goes unnoticed. */
-export function object<F extends Fields>(fields: F): Rule<Shape<F>> {
+/**
+ * Fixed fields. A field that isn't known is a mistake, so a wrong name never goes unnoticed. `gone`: names that older settings may have.
+ * They do nothing any more, so the reference and the schema leave them out.
+ */
+export function object<F extends Fields>(fields: F, ...gone: readonly string[]): Rule<Shape<F>> {
   const names = Object.keys(fields);
   const known = (name: string) => Object.prototype.hasOwnProperty.call(fields, name);
   return {
@@ -170,7 +173,8 @@ export function object<F extends Fields>(fields: F): Rule<Shape<F>> {
       if (!isRecord(value)) return void problems.push(mistake(path, `${names.slice(0, 3).join(', ')}…`, value));
       const at = (name: string) => (path ? `${path}.${name}` : name);
       for (const name of Object.keys(value)) {
-        if (!known(name)) problems.push({ path: at(name), message: say('is not a setting. Known here: {names}', { names: names.join(', ') }) });
+        if (known(name) || gone.includes(name)) continue;
+        problems.push({ path: at(name), message: say('is not a setting. Known here: {names}', { names: names.join(', ') }) });
       }
       for (const [name, field] of Object.entries(fields)) {
         if (value[name] !== undefined) field.check(value[name], at(name), problems);

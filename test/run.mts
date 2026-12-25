@@ -7,7 +7,7 @@
 // changed line, not one in every scenario.
 //
 //   node test/run.mts                    test every card, side by side (run npm run build first)
-//   node test/run.mts vacuum-panel       only this card
+//   node test/run.mts robot-panel        only this card
 //   node test/run.mts --update           accept the current output as the new snapshots
 //   node test/run.mts --webkit           only the behaviour checks, in Safari's engine: npx playwright install webkit
 //   node test/run.mts --firefox          only the behaviour checks, in the Firefox installed on this computer

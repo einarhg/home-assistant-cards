@@ -241,12 +241,12 @@ const tooWide = (page: Page, selector: string) => page.locator(selector).evaluat
 }).map((el) => el.textContent));
 
 export const largerTextOnRobot: Behavior[] = [{
-  name: 'with larger text the robot’s name, what it does and its choices are whole', scenario: 'docked',
+  name: 'with larger text the choices of the robot are whole', scenario: 'settings',
   async check(page) {
     for (const width of [360, UNFOLDED.width]) {
       await page.setViewportSize({ width, height: UNFOLDED.height });
       if (width === 360) await largerText(page, 1.5);
-      assert.deepEqual(await tooWide(page, '.h1,.h2,.chip,.st,.seg button,.pb'), [], String(width));
+      assert.deepEqual(await tooWide(page, '.setn,.seg button,.abtn'), [], String(width));
     }
   },
 }];

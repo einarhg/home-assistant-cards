@@ -1,0 +1,39 @@
+# robot-panel / dock
+# The dock, with the robot on it.
+
+## HTML
+<style></style>
+<div class="card">
+<div class="ttl"><span>
+<ha-icon icon="mdi:home-roof"></ha-icon>Dock</span></div>
+<div class="grid3">
+<button class="abtn" data-a="press" data-e="button.demo_robot_start_mop_wash" data-n="Wash mop">
+<ha-icon icon="mdi:water-sync"></ha-icon>Wash mop</button>
+<button class="abtn" data-a="press" data-e="button.demo_robot_start_dry" data-n="Dry mop">
+<ha-icon icon="mdi:weather-windy"></ha-icon>Dry mop</button>
+<button class="abtn" data-a="press" data-e="button.demo_robot_start_dust_arrest" data-n="Empty bin">
+<ha-icon icon="mdi:delete-empty"></ha-icon>Empty bin</button></div>
+<div class="note">Mop pads attached · Charging</div>
+<div class="grid2 tg">
+<button class="abtn row" data-a="locate">
+<ha-icon icon="mdi:map-marker-question"></ha-icon>Find robot</button>
+<button class="abtn row" data-a="info">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon>More</button></div></div>
+<div class="toast"></div>
+
+## Buttons
+[0] data-a=press data-e=button.demo_robot_start_mop_wash data-n=Wash mop "Wash mop"
+  tap 1: call button.press {"entity_id":"button.demo_robot_start_mop_wash"}; toast "Wash mop ✓"
+  tap 2: call button.press {"entity_id":"button.demo_robot_start_mop_wash"}; toast "Wash mop ✓"
+[1] data-a=press data-e=button.demo_robot_start_dry data-n=Dry mop "Dry mop"
+  tap 1: call button.press {"entity_id":"button.demo_robot_start_dry"}; toast "Dry mop ✓"
+  tap 2: call button.press {"entity_id":"button.demo_robot_start_dry"}; toast "Dry mop ✓"
+[2] data-a=press data-e=button.demo_robot_start_dust_arrest data-n=Empty bin "Empty bin"
+  tap 1: call button.press {"entity_id":"button.demo_robot_start_dust_arrest"}; toast "Empty bin ✓"
+  tap 2: call button.press {"entity_id":"button.demo_robot_start_dust_arrest"}; toast "Empty bin ✓"
+[3] data-a=locate "Find robot"
+  tap 1: call button.press {"entity_id":"button.demo_robot_identify"}; toast "Robot is saying hello"
+  tap 2: call button.press {"entity_id":"button.demo_robot_identify"}; toast "Robot is saying hello"
+[4] data-a=info "More"
+  tap 1: more-info vacuum.demo_robot_robot_cleaner
+  tap 2: more-info vacuum.demo_robot_robot_cleaner

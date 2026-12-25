@@ -56,7 +56,7 @@ export interface Choice {
   how?: boolean;
 }
 export interface Button { id: string; name: string; icon: string }
-export interface Switch extends Button { on: boolean; quiet?: boolean }
+export interface Switch extends Button { on: boolean }
 export interface Part extends Button {
   /** What is left of it, 0–100, or null when unknown. */
   percent: number | null;
@@ -67,7 +67,7 @@ export interface Part extends Button {
 export type VacuumCommand =
   | { do: 'start' | 'resume' | 'pause' | 'home' | 'locate' }
   | { do: 'rooms'; zones: string[] }
-  | { do: 'job' | 'dock' | 'reset'; id: string }
+  | { do: 'dock' | 'reset'; id: string }
   | { do: 'choose'; id: string; value: string }
   | { do: 'switch'; id: string; on: boolean };
 
@@ -82,8 +82,6 @@ export interface VacuumModule extends Described {
   layout(hass: Hass, vacuum: Vacuum): RobotMap | undefined;
   choices(hass: Hass, vacuum: Vacuum): Choice[];
   switches(hass: Hass, vacuum: Vacuum): Switch[];
-  /** Start buttons for one kind of clean. */
-  jobs(hass: Hass, vacuum: Vacuum): Button[];
   /** Jobs the dock does. */
   dockJobs(hass: Hass, vacuum: Vacuum): Button[];
   parts(hass: Hass, vacuum: Vacuum): Part[];

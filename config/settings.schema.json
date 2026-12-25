@@ -109,10 +109,6 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "vacuum": {
-              "type": "string",
-              "pattern": "^/(?!/)[\\w/-]+$"
-            },
             "health": {
               "type": "string",
               "pattern": "^/(?!/)[\\w/-]+$"

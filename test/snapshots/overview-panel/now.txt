@@ -280,8 +280,7 @@
 <div class="col">
 <div class="card" id="s-vacuum">
 <div class="ttl"><span>
-<ha-icon icon="mdi:robot-vacuum"></ha-icon>Robot vacuum</span>
-<button class="pill sm" data-a="nav" data-p="/cleaning/robot">Open</button></div>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon>Robot vacuum</span></div>
 <div class="vac">
 <svg class="bot " viewBox="0 0 64 64" data-a="info" data-e="vacuum.demo_robot_robot_cleaner">
 <circle cx="32" cy="34" r="30" fill="#4ade80" opacity=".14"></circle>
@@ -518,48 +517,45 @@
 [46] data-a=info data-e=sensor.demo_balcony_air_temperature "Outside 6.3°"
   tap 1: more-info sensor.demo_balcony_air_temperature
   tap 2: more-info sensor.demo_balcony_air_temperature
-[47] data-a=nav data-p=/cleaning/robot "Open"
-  tap 1: navigate /cleaning/robot
-  tap 2: navigate /cleaning/robot
-[48] data-a=info data-e=vacuum.demo_robot_robot_cleaner ""
+[47] data-a=info data-e=vacuum.demo_robot_robot_cleaner ""
   tap 1: more-info vacuum.demo_robot_robot_cleaner
   tap 2: more-info vacuum.demo_robot_robot_cleaner
-[49] data-a=info data-e=vacuum.demo_robot_robot_cleaner "Charged100% battery"
+[48] data-a=info data-e=vacuum.demo_robot_robot_cleaner "Charged100% battery"
   tap 1: more-info vacuum.demo_robot_robot_cleaner
   tap 2: more-info vacuum.demo_robot_robot_cleaner
-[50] data-a=vgo data-v=robot "Start cleanup"
+[49] data-a=vgo data-v=robot "Start cleanup"
   tap 1: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}
   tap 2: call vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}
-[51] data-pl=lib ""
+[50] data-pl=lib ""
   tap 1: music library open (1) for media_player.demo_lounge_audio
   tap 2: music library open (1) for media_player.demo_lounge_audio
-[52] data-pl=info "Last played · LoungePlay That Funky MusicWild Cherry · Wild Cherry"
+[51] data-pl=info "Last played · LoungePlay That Funky MusicWild Cherry · Wild Cherry"
   tap 1: more-info media_player.demo_lounge_audio
   tap 2: more-info media_player.demo_lounge_audio
-[53] data-pl=seek ""
+[52] data-pl=seek ""
   tap 1: nothing
   tap 2: nothing
-[54] data-pl=shuf ""
+[53] data-pl=shuf ""
   tap 1: call media_player.shuffle_set {"entity_id":"media_player.demo_lounge_audio","shuffle":false}
   tap 2: call media_player.shuffle_set {"entity_id":"media_player.demo_lounge_audio","shuffle":false}
-[55] data-pl=prev ""
+[54] data-pl=prev ""
   tap 1: call media_player.media_previous_track {"entity_id":"media_player.demo_lounge_audio"}
   tap 2: call media_player.media_previous_track {"entity_id":"media_player.demo_lounge_audio"}
-[56] data-pl=pp ""
+[55] data-pl=pp ""
   tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}
   tap 2: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}
-[57] data-pl=next ""
+[56] data-pl=next ""
   tap 1: call media_player.media_next_track {"entity_id":"media_player.demo_lounge_audio"}
   tap 2: call media_player.media_next_track {"entity_id":"media_player.demo_lounge_audio"}
-[58] data-pl=mute ""
+[57] data-pl=mute ""
   tap 1: call media_player.volume_mute {"entity_id":"media_player.demo_lounge_audio","is_volume_muted":true}
   tap 2: call media_player.volume_mute {"entity_id":"media_player.demo_lounge_audio","is_volume_muted":true}
-[59] input.pl-v ""
+[58] input.pl-v ""
   tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.demo_lounge_audio","volume_level":0.37}
   tap 2: slid to 37; call media_player.volume_set {"entity_id":"media_player.demo_lounge_audio","volume_level":0.37}
-[60] data-a=info data-e=weather.demo_forecast_home "6.3°Partly cloudy outsideWind 6 m/s · Humidity 42%"
+[59] data-a=info data-e=weather.demo_forecast_home "6.3°Partly cloudy outsideWind 6 m/s · Humidity 42%"
   tap 1: more-info weather.demo_forecast_home
   tap 2: more-info weather.demo_forecast_home
-[61] data-a=nav data-p=/overview/health "Details ↗"
+[60] data-a=nav data-p=/overview/health "Details ↗"
   tap 1: navigate /overview/health
   tap 2: navigate /overview/health

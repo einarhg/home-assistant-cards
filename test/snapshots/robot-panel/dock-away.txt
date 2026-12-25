@@ -1,9 +1,9 @@
-# vacuum-panel / only-dock
-# Only the dock.
+# robot-panel / dock-away
+# The robot cleans, without its mop.
 
 ## HTML
 <style></style>
-<div class="card only">
+<div class="card">
 <div class="ttl"><span>
 <ha-icon icon="mdi:home-roof"></ha-icon>Dock</span></div>
 <div class="grid3">
@@ -13,7 +13,7 @@
 <ha-icon icon="mdi:weather-windy"></ha-icon>Dry mop</button>
 <button class="abtn" data-a="press" data-e="button.demo_robot_start_dust_arrest" data-n="Empty bin">
 <ha-icon icon="mdi:delete-empty"></ha-icon>Empty bin</button></div>
-<div class="note">Mop pads attached · Charging</div>
+<div class="note">Mop pads not attached · Away from dock</div>
 <div class="grid2 tg">
 <button class="abtn row" data-a="locate">
 <ha-icon icon="mdi:map-marker-question"></ha-icon>Find robot</button>

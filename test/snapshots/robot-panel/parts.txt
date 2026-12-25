@@ -1,0 +1,56 @@
+# robot-panel / parts
+# What is left of the parts.
+
+## HTML
+<style></style>
+<div class="card">
+<div class="ttl"><span>
+<ha-icon icon="mdi:wrench"></ha-icon>Upkeep</span><span>Reset after replacing</span></div>
+<div class="part">
+<ha-icon icon="mdi:air-filter"></ha-icon>
+<div class="pi">
+<div class="pn"><span>Filter<small>108 h left</small></span><span>72%</span></div>
+<div class="bar"><i style="width:72%;background:#4ade80"></i></div></div>
+<button class="pill sm rs " data-a="reset" data-e="filter" data-n="Filter">Reset</button></div>
+<div class="part">
+<ha-icon icon="mdi:spray-bottle"></ha-icon>
+<div class="pi">
+<div class="pn"><span>Mop pads</span><span>80%</span></div>
+<div class="bar"><i style="width:80%;background:#4ade80"></i></div></div>
+<button class="pill sm rs " data-a="reset" data-e="pads" data-n="Mop pads">Reset</button></div>
+<div class="part">
+<ha-icon icon="mdi:sack"></ha-icon>
+<div class="pi">
+<div class="pn"><span>Dust bag</span><span>40%</span></div>
+<div class="bar"><i style="width:40%;background:#fbbf24"></i></div></div>
+<button class="pill sm rs " data-a="reset" data-e="bag" data-n="Dust bag">Reset</button></div>
+<div class="part">
+<ha-icon icon="mdi:broom"></ha-icon>
+<div class="pi">
+<div class="pn"><span>Main brush<small>247 h left</small></span><span>82%</span></div>
+<div class="bar"><i style="width:82%;background:#4ade80"></i></div></div>
+<button class="pill sm rs " data-a="reset" data-e="brush" data-n="Main brush">Reset</button></div>
+<div class="part">
+<ha-icon icon="mdi:brush"></ha-icon>
+<div class="pi">
+<div class="pn"><span>Side brush<small>194 h left</small></span><span>97%</span></div>
+<div class="bar"><i style="width:97%;background:#4ade80"></i></div></div>
+<button class="pill sm rs " data-a="reset" data-e="side_brush" data-n="Side brush">Reset</button></div></div>
+<div class="toast"></div>
+
+## Buttons
+[0] data-a=reset data-e=filter data-n=Filter "Reset"
+  tap 1: button text "Tap again"; button class "pill sm rs  arm"
+  tap 2: call button.press {"entity_id":"button.demo_robot_reset_filter_life"}; toast "Filter reset requested"; button text "Reset"; button class "pill sm rs  "
+[1] data-a=reset data-e=pads data-n=Mop pads "Reset"
+  tap 1: button text "Tap again"; button class "pill sm rs  arm"
+  tap 2: call button.press {"entity_id":"button.demo_robot_reset_mop_life"}; toast "Mop pads reset requested"; button text "Reset"; button class "pill sm rs  "
+[2] data-a=reset data-e=bag data-n=Dust bag "Reset"
+  tap 1: button text "Tap again"; button class "pill sm rs  arm"
+  tap 2: call button.press {"entity_id":"button.demo_robot_reset_dust_bag_life"}; toast "Dust bag reset requested"; button text "Reset"; button class "pill sm rs  "
+[3] data-a=reset data-e=brush data-n=Main brush "Reset"
+  tap 1: button text "Tap again"; button class "pill sm rs  arm"
+  tap 2: call button.press {"entity_id":"button.demo_robot_reset_brush_life"}; toast "Main brush reset requested"; button text "Reset"; button class "pill sm rs  "
+[4] data-a=reset data-e=side_brush data-n=Side brush "Reset"
+  tap 1: button text "Tap again"; button class "pill sm rs  arm"
+  tap 2: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":13,"aiid":1,"params":[]}; toast "Side brush reset requested"; button text "Reset"; button class "pill sm rs  "

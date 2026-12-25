@@ -1,0 +1,94 @@
+# robot-panel / settings
+# The settings. The mode is beside the map.
+
+## HTML
+<style></style>
+<div class="card">
+<div class="ttl"><span>
+<ha-icon icon="mdi:tune-variant"></ha-icon>Settings</span></div>
+<div class="set">
+<div class="setn">
+<ha-icon icon="mdi:fan"></ha-icon>Suction</div>
+<div class="seg ">
+<button class="" data-a="opt" data-e="select.demo_robot_mode" data-v="Silent">Silent</button>
+<button class="" data-a="opt" data-e="select.demo_robot_mode" data-v="Basic">Basic</button>
+<button class="" data-a="opt" data-e="select.demo_robot_mode" data-v="Strong">Strong</button>
+<button class="on" data-a="opt" data-e="select.demo_robot_mode" data-v="Full Speed">Max</button></div></div>
+<div class="set">
+<div class="setn">
+<ha-icon icon="mdi:map-marker-path"></ha-icon>Route</div>
+<div class="seg ">
+<button class="" data-a="opt" data-e="select.demo_robot_sweep_route" data-v="Quick">Quick</button>
+<button class="on" data-a="opt" data-e="select.demo_robot_sweep_route" data-v="Daily">Daily</button>
+<button class="" data-a="opt" data-e="select.demo_robot_sweep_route" data-v="Careful">Careful</button></div></div>
+<div class="set">
+<div class="setn">
+<ha-icon icon="mdi:repeat"></ha-icon>Passes</div>
+<div class="seg ">
+<button class="on" data-a="opt" data-e="select.demo_robot_clean_times" data-v="One Time">1×</button>
+<button class="" data-a="opt" data-e="select.demo_robot_clean_times" data-v="Two Time">2×</button>
+<button class="" data-a="opt" data-e="select.demo_robot_clean_times" data-v="Three Time">3×</button></div></div>
+<div class="set">
+<div class="setn">
+<ha-icon icon="mdi:water"></ha-icon>Mop water</div>
+<div class="seg ">
+<button class="" data-a="opt" data-e="select.demo_robot_mop_water_output_level" data-v="Off">Off</button>
+<button class="" data-a="opt" data-e="select.demo_robot_mop_water_output_level" data-v="Level1">Low</button>
+<button class="" data-a="opt" data-e="select.demo_robot_mop_water_output_level" data-v="Level2">Mid</button>
+<button class="on" data-a="opt" data-e="select.demo_robot_mop_water_output_level" data-v="Level3">High</button></div></div>
+<div class="grid2 tg">
+<button class="abtn row on" data-a="tog" data-e="switch.demo_robot_carpet_boost" data-on="true">
+<ha-icon icon="mdi:rug"></ha-icon>Carpet boost</button>
+<button class="abtn row on" data-a="tog" data-e="switch.demo_robot_no_disturb" data-on="true">
+<ha-icon icon="mdi:sleep"></ha-icon>Do not disturb</button></div></div>
+<div class="toast"></div>
+
+## Buttons
+[0] data-a=opt data-e=select.demo_robot_mode data-v=Silent "Silent"
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_mode","option":"Silent"}; button class "on"
+  tap 2: call select.select_option {"entity_id":"select.demo_robot_mode","option":"Silent"}
+[1] data-a=opt data-e=select.demo_robot_mode data-v=Basic "Basic"
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_mode","option":"Basic"}; button class "on"
+  tap 2: call select.select_option {"entity_id":"select.demo_robot_mode","option":"Basic"}
+[2] data-a=opt data-e=select.demo_robot_mode data-v=Strong "Strong"
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_mode","option":"Strong"}; button class "on"
+  tap 2: call select.select_option {"entity_id":"select.demo_robot_mode","option":"Strong"}
+[3] data-a=opt data-e=select.demo_robot_mode data-v=Full Speed "Max"
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_mode","option":"Full Speed"}
+  tap 2: call select.select_option {"entity_id":"select.demo_robot_mode","option":"Full Speed"}
+[4] data-a=opt data-e=select.demo_robot_sweep_route data-v=Quick "Quick"
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_route","option":"Quick"}; button class "on"
+  tap 2: call select.select_option {"entity_id":"select.demo_robot_sweep_route","option":"Quick"}
+[5] data-a=opt data-e=select.demo_robot_sweep_route data-v=Daily "Daily"
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_route","option":"Daily"}
+  tap 2: call select.select_option {"entity_id":"select.demo_robot_sweep_route","option":"Daily"}
+[6] data-a=opt data-e=select.demo_robot_sweep_route data-v=Careful "Careful"
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_route","option":"Careful"}; button class "on"
+  tap 2: call select.select_option {"entity_id":"select.demo_robot_sweep_route","option":"Careful"}
+[7] data-a=opt data-e=select.demo_robot_clean_times data-v=One Time "1×"
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_clean_times","option":"One Time"}
+  tap 2: call select.select_option {"entity_id":"select.demo_robot_clean_times","option":"One Time"}
+[8] data-a=opt data-e=select.demo_robot_clean_times data-v=Two Time "2×"
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_clean_times","option":"Two Time"}; button class "on"
+  tap 2: call select.select_option {"entity_id":"select.demo_robot_clean_times","option":"Two Time"}
+[9] data-a=opt data-e=select.demo_robot_clean_times data-v=Three Time "3×"
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_clean_times","option":"Three Time"}; button class "on"
+  tap 2: call select.select_option {"entity_id":"select.demo_robot_clean_times","option":"Three Time"}
+[10] data-a=opt data-e=select.demo_robot_mop_water_output_level data-v=Off "Off"
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_mop_water_output_level","option":"Off"}; button class "on"
+  tap 2: call select.select_option {"entity_id":"select.demo_robot_mop_water_output_level","option":"Off"}
+[11] data-a=opt data-e=select.demo_robot_mop_water_output_level data-v=Level1 "Low"
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_mop_water_output_level","option":"Level1"}; button class "on"
+  tap 2: call select.select_option {"entity_id":"select.demo_robot_mop_water_output_level","option":"Level1"}
+[12] data-a=opt data-e=select.demo_robot_mop_water_output_level data-v=Level2 "Mid"
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_mop_water_output_level","option":"Level2"}; button class "on"
+  tap 2: call select.select_option {"entity_id":"select.demo_robot_mop_water_output_level","option":"Level2"}
+[13] data-a=opt data-e=select.demo_robot_mop_water_output_level data-v=Level3 "High"
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_mop_water_output_level","option":"Level3"}
+  tap 2: call select.select_option {"entity_id":"select.demo_robot_mop_water_output_level","option":"Level3"}
+[14] data-a=tog data-e=switch.demo_robot_carpet_boost data-on=true "Carpet boost"
+  tap 1: call switch.turn_off {"entity_id":"switch.demo_robot_carpet_boost"}; button class "abtn row "
+  tap 2: call switch.turn_on {"entity_id":"switch.demo_robot_carpet_boost"}; button class "abtn row on"
+[15] data-a=tog data-e=switch.demo_robot_no_disturb data-on=true "Do not disturb"
+  tap 1: call switch.turn_off {"entity_id":"switch.demo_robot_no_disturb"}; button class "abtn row "
+  tap 2: call switch.turn_on {"entity_id":"switch.demo_robot_no_disturb"}; button class "abtn row on"

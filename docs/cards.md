@@ -126,8 +126,8 @@ its own. With `home.pages.climate`, **More** opens the home's page about the cli
 The same plan picks rooms for the robot. Tap rooms, choose how to clean, and start: one command takes them all. With
 nothing picked it cleans everywhere. Rooms that the robot knows as one are picked together. The picks stay on the screen
 where they were made. They clear when the clean ends, when another robot shows, and when its map or the home's settings
-change. With several robots, the one on this floor shows, and the others are a tap away. Settings, Dock and Upkeep open
-that part of the robot's page. The appliances are below, with their programs and controls. The robot's and the appliances'
+change. With several robots, the one on this floor shows, and the others are a tap away. **Settings** has how it cleans, **Dock** the
+jobs of the dock and a button to find the robot, and **Upkeep** the wear of its parts. The appliances are below, with their programs and controls. The robot's and the appliances'
 markers on Home open Chores, and so does a room that has only appliances. In a home that leaves Chores out they open the
 device's details. Hold an appliance's marker to mark it as emptied.
 
@@ -185,8 +185,7 @@ temperatures, robots, music, weather, and counts from Home health. A section sho
 or only the ones in `home.sections`. The lock button locks a door with one tap. To unlock it, it opens Home Assistant's
 own dialog. The chips at the top say how many lights are on, how the locks are, which doors are open, which appliances
 run or need you, and who is home. Tap one for its details. Tapping an unlocked lock locks it, and tapping a finished
-load marks it as emptied. With `home.pages.health` it links to [Home health](#home-health), with `home.pages.vacuum` to
-the robot's page.
+load marks it as emptied. With `home.pages.health` it links to [Home health](#home-health).
 
 ## Room panel
 
@@ -293,7 +292,6 @@ These work on any dashboard.
 | Card | Shows | Options |
 |---|---|---|
 | `custom:lights-panel-card` | Every light, by room | `room`: opens there |
-| `custom:vacuum-panel-card` | A robot: what it does, how it cleans, its dock, wear of its parts, its map | `vacuum`: which one, by its ID |
 | `custom:fancy-hero-card` | The sky, weather and a greeting, with the same chips as Overview | |
 | `custom:fancy-washer-card` | An appliance, with its controls | `device`: which one, by its ID |
 | `custom:fancy-climate-card` | Thermostat dials | |

@@ -1,7 +1,7 @@
 // fancy-vacuum-card: the robot (roaming while it cleans), its status, battery, and this clean's
-// area and time; a button to start, or to stop and go home, and one to open the map page.
+// area and time; a button to start, or to stop and go home.
 
-import { navigate, openMoreInfo } from '../../core/ha.ts';
+import { openMoreInfo } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
 import { devicesOf } from '../../home/home.ts';
 import { esc } from '../../core/text.ts';
@@ -31,10 +31,9 @@ class VacuumCard extends FancyCard {
   }
 
   override onAction(d: DOMStringMap) {
-    const { vacuum, home: { pages } } = this;
+    const { vacuum } = this;
     if (!vacuum) return;
     if (d.act === 'go') void this.control.toggle(vacuum);
-    else if (d.act === 'map' && pages.vacuum) navigate(pages.vacuum);
     else if (d.act === 'info') openMoreInfo(this, vacuum.entity);
   }
 
@@ -70,13 +69,10 @@ class VacuumCard extends FancyCard {
           .stt{font-size:13px;font-weight:600;color:${color};margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
           .mt{font-size:12px;opacity:.7;margin-top:2px;display:flex;gap:10px;align-items:center}
           .mt ha-icon{--mdc-icon-size:15px;margin-right:2px;vertical-align:-3px}
-          .btns{display:flex;gap:8px;flex:none}
           button{font-family:inherit;border:0;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent;transition:transform .12s}
           button:active{transform:scale(.94)}
-          .go{display:flex;align-items:center;gap:6px;height:42px;padding:0 16px;border-radius:999px;font-weight:700;
+          .go{display:flex;align-items:center;gap:6px;flex:none;height:42px;padding:0 16px;border-radius:999px;font-weight:700;
             font-size:13px;background:${v.cleaning ? '#7c3aed' : '#16a34a'};color:#fff}
-          .mp{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-            background:color-mix(in srgb,var(--primary-text-color,#fff) 11%,transparent)}
           @media(max-width:420px){.go span{display:none}.go{padding:0 12px}}
         </style><ha-card style="background:none;border:none;box-shadow:none"><div class="card">
           <svg class="bot ${v.cleaning ? 'on' : ''}" viewBox="0 0 64 64" data-act="info" aria-label="${esc(name)}">
@@ -85,12 +81,11 @@ class VacuumCard extends FancyCard {
           </svg>
           <div class="txt" data-act="info"><div class="nm">${esc(name)}</div><div class="stt">${esc(this.control.busy(vacuum) || v.text)}</div>
             <div class="mt">${level}${progress ? `<span>${esc(progress)}</span>` : ''}</div></div>
-          <div class="btns"><button class="go" data-act="go">${haIcon(icon)}<span>${text}</span></button>
-            ${this.home.pages.vacuum ? `<button class="mp" data-act="map" aria-label="${say('Map')}">${haIcon('mdi:map-outline')}</button>` : ''}</div>
+          <button class="go" data-act="go">${haIcon(icon)}<span>${text}</span></button>
         </div></ha-card>`;
   }
 }
 
 export const vacuum = ['fancy-vacuum-card', VacuumCard, {
-  name: 'Fancy robot vacuum', description: 'Start cleanup / stop and go home, with map shortcut',
+  name: 'Fancy robot vacuum', description: 'Start cleanup / stop and go home',
 }] as const;

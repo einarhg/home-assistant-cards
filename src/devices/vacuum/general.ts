@@ -62,7 +62,6 @@ export const general: VacuumModule = {
     options: speeds(hass, vacuum).map((value) => ({ value, label: humanize(value) })),
   }] : [],
   switches: () => [],
-  jobs: () => [],
   dockJobs: () => [],
   parts: () => [],
   track: () => undefined,

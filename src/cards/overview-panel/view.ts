@@ -130,8 +130,7 @@ export function vacuumSection(hass: States, home: Home, busy: (vacuum: Vacuum) =
       `<button class="pb ${look}" data-a="vgo" data-v="${esc(vacuum.id)}">${haIcon(icon)}${text}</button></div>`,
     ].join('');
   });
-  const open = home.pages.vacuum ? `<button class="pill sm" data-a="nav" data-p="${esc(home.pages.vacuum)}">${say('Open [button]')}</button>` : '';
-  return title('robot-vacuum', say(vacuums.length > 1 ? 'Robot vacuums' : 'Robot vacuum'), open) + rows.join('');
+  return title('robot-vacuum', say(vacuums.length > 1 ? 'Robot vacuums' : 'Robot vacuum')) + rows.join('');
 }
 
 /** The speaker that plays, or the home's main one: the shared player (a card of its own). */

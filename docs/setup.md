@@ -149,7 +149,7 @@ Show what you are about to make, and wait for a yes:
    |---|---|
    | Phone, computer, wall tablet | `custom:floorplan-panel-card`, or `custom:overview-panel-card` without a floor plan |
    | A small touch screen in one room | `custom:living-room-panel-card` with `page: home` and `room: <room>`, and a second view with `page: music` |
-   | Links from the map | `custom:vacuum-panel-card` and `custom:home-health-card`, each in a view. Put their addresses in `home.pages` |
+   | A link from the map | `custom:home-health-card`, in a view. Put its address in `home.pages` |
 
 5. Keep a list of everything you made, with its ID, and give it to the person. That is how it can be undone.
 

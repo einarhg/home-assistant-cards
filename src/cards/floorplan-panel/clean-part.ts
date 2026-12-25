@@ -283,7 +283,8 @@ export class CleanPart {
     const button = (kind: string, name: string, symbol: string, tone = '') =>
       `<button class="abtn${tone}" data-cl="${kind}">${icon(symbol)}${name}</button>`;
     return (settings ? button('settings', say('Settings'), 'tune-variant') : '')
-      + (module.dockJobs(hass, vacuum).length ? button('dock', say('Dock'), 'home-roof') : '')
+      // It has the button to find a robot too, which any brand may have.
+      + (module.dockJobs(hass, vacuum).length || canDo(hass, vacuum, { do: 'locate' }) ? button('dock', say('Dock'), 'home-roof') : '')
       + (parts.length ? button('parts', say('Upkeep'), 'wrench', worn ? ' warn' : '') : '');
   }
 }

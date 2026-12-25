@@ -328,8 +328,7 @@
 <div class="col">
 <div class="card" id="s-vacuum">
 <div class="ttl"><span>
-<ha-icon icon="mdi:robot-vacuum"></ha-icon>Robot vacuum</span>
-<button class="pill sm" data-a="nav" data-p="/cleaning/robot">Open</button></div>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon>Robot vacuum</span></div>
 <div class="vac">
 <svg class="bot on" viewBox="0 0 64 64" data-a="info" data-e="vacuum.demo_robot_robot_cleaner">
 <circle cx="32" cy="34" r="30" fill="#38bdf8" opacity=".3"></circle>

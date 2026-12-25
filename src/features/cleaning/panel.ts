@@ -1,145 +1,66 @@
-// vacuum-panel-card: a robot vacuum's page. On a dashboard `vacuum` says which robot, by its device ID; `only` shows one
-// of its cards, for the popups in Chores on the Home Map.
+// The settings, dock and upkeep of a robot vacuum, a card each, for the popups in Chores on the Home Map.
 //
-//   view.ts     the page as HTML
-//   styles.ts   the page's CSS
-//   panel.ts    this file: the card element, and what each button does
+//   view.ts     each card as HTML
+//   styles.ts   their CSS
+//   panel.ts    this file: the element, and what each button does
 //
 // What a robot can do and says comes from its device module: src/devices/vacuum/.
 
-import { attrOf, openMoreInfo, pictureUrl } from '../../core/ha.ts';
-import type { HassPictures, HassServices, HassStates } from '../../core/ha.ts';
+import { openMoreInfo } from '../../core/ha.ts';
+import type { HassServices, HassStates } from '../../core/ha.ts';
 import { Pending } from '../../core/pending.ts';
 import { say } from '../../core/say.ts';
-import { esc } from '../../core/text.ts';
 import { VacuumControl, canDo, moduleOf, readVacuum } from '../../devices/vacuum/index.ts';
 import type { Vacuum, VacuumCommand } from '../../devices/vacuum/index.ts';
 import { devicesOf } from '../../home/home.ts';
 import { BaseCard } from '../../ui/base-card.ts';
 import { ConfirmTap } from '../../ui/confirm-tap.ts';
-import { skyPhase } from '../../ui/sky.ts';
 import { styles } from './styles.ts';
 import * as view from './view.ts';
 
-interface VacuumHass extends HassStates, HassServices, HassPictures {}
-interface Options { vacuum?: string; only?: 'settings' | 'dock' | 'parts' }
+const TAG = 'dashboard-robot-panel';
+export type RobotPart = 'settings' | 'dock' | 'parts';
+/** `vacuum`: which robot, by its ID. */
+interface Options { vacuum: string; part: RobotPart }
 
-export class VacuumPanel extends BaseCard<Options, VacuumHass> {
+class RobotPanel extends BaseCard<Options, HassStates & HassServices> {
   private pending = new Pending(); // options and switches just picked, until HA confirms them
-  private confirm = new ConfirmTap(() => this.redraw()); // Reset on a maintenance part needs two taps
+  private confirm = new ConfirmTap(() => this.redraw()); // Reset on a part needs two taps
   private control = new VacuumControl(this);
-  private vacuums: Vacuum[] = [];
   private vacuum: Vacuum | undefined;
-  private mapSrc: string | undefined;
-  private pendingMap: HTMLImageElement | undefined;
-  private zoomed: HTMLElement | undefined;
-  private model?: ReturnType<VacuumPanel['readModel']>;
+  private body = '';
 
-  protected override get defaults() { return {}; }
+  protected override get defaults(): Options { return { vacuum: '', part: 'settings' }; }
   static override styles = styles;
 
   override reset() {
-    this.vacuums = devicesOf(this.home, 'vacuum');
-    this.vacuum = this.vacuums.find(({ id }) => id === this.config.vacuum) ?? this.vacuums[0];
+    this.vacuum = devicesOf(this.home, 'vacuum').find(({ id }) => id === this.config.vacuum);
     this.pending = new Pending();
     this.confirm.clear();
   }
 
-  override getCardSize() {
-    return 12;
-  }
-
-  private readModel(hass: VacuumHass | undefined, vacuum: Vacuum) {
+  override signature(hass: HassStates | undefined) {
     this.pending.settle(hass);
-    const module = moduleOf(vacuum);
-    const can = (command: VacuumCommand) => canDo(hass, vacuum, command);
-    return {
-      robot: readVacuum(hass, vacuum),
-      can: { pause: can({ do: 'pause' }), home: can({ do: 'home' }), locate: can({ do: 'locate' }) },
-      choices: module.choices(hass, vacuum).map((choice) => ({ choice, shown: this.pending.get(choice.id) ?? choice.value })),
-      switches: module.switches(hass, vacuum).map((item) => ({ ...item, on: (this.pending.get(item.id) ?? (item.on ? 'on' : 'off')) === 'on' })),
-      parts: module.parts(hass, vacuum),
-      name: String(attrOf(hass, vacuum.entity, 'friendly_name') ?? ''),
-      armed: this.confirm.armed, busy: this.control.busy(vacuum),
-      phase: skyPhase(attrOf(hass, this.home.sun, 'elevation')),
-    } as const;
-  }
-
-  override signature(hass: VacuumHass | undefined) {
-    if (!this.vacuum) return '';
-    this.model = this.readModel(hass, this.vacuum);
-    return JSON.stringify([this.vacuum.id, this.model]);
+    this.body = this.vacuum ? this.partHtml(hass, this.vacuum) : '';
+    return this.body;
   }
 
   override render() {
-    this.pendingMap = undefined;
-    const { vacuum, hass } = this;
-    if (!vacuum) return `<div class="card">${say('This home has no robot vacuum in its settings')}</div>`;
-    const { robot, can, choices, switches, parts, phase, busy, name } = this.model ?? this.readModel(hass, vacuum);
-    const { only } = this.config;
+    return this.body;
+  }
+
+  private partHtml(hass: HassStates | undefined, vacuum: Vacuum) {
+    const { pending, confirm } = this;
     const module = moduleOf(vacuum);
-    this.mapSrc = this.mapUrl();
-    return view.page({
-      vacuum, vacuums: this.vacuums, only, robot, can, phase, units: this.home.units,
-      model: name === vacuum.name ? '' : name.replace(/ (?:robot|vacuum) cleaner$/i, ''),
-      status: busy || robot.text,
-      mapUrl: vacuum.entities?.picture ? this.mapSrc : undefined,
-      jobs: module.jobs(hass, vacuum), dockJobs: module.dockJobs(hass, vacuum),
-      chips: view.chips(robot, switches.some((item) => item.quiet && item.on)),
-      // Chores has the way to clean beside the map
-      settings: choices.filter(({ choice }) => !(only && choice.how)).map(({ choice, shown }) => view.settingRow(choice, shown)).join(''),
-      switches: view.toggleButtons(switches),
-      parts: parts.map((part) => view.partRow(part, this.confirm.isArmed(part.id))).join(''),
-    });
-  }
-
-  override afterRender() {
-    const img = this.shadowRoot.querySelector<HTMLImageElement>('.map img');
-    if (img)
-      img.addEventListener('error', () => {
-        if (img.parentElement) img.parentElement.innerHTML = view.noMap();
-      });
-    if (this.zoomed) this.zoom(); // the redraw took the open map away
-  }
-
-  /** A new map picture doesn't redraw the page: it is loaded first, then swapped in without a flicker. */
-  override quietUpdate() {
-    const url = this.mapUrl();
-    if (url === this.mapSrc) {
-      this.pendingMap = undefined;
-      return;
+    switch (this.config.part) {
+      case 'settings': return view.settingsCard(
+        // Chores has the way to clean beside the map
+        module.choices(hass, vacuum).filter(({ how }) => !how).map((choice) => ({ ...choice, value: pending.get(choice.id) ?? choice.value })),
+        module.switches(hass, vacuum).map((item) => ({ ...item, on: (pending.get(item.id) ?? (item.on ? 'on' : 'off')) === 'on' })),
+      );
+      case 'dock': return view.dockCard(module.dockJobs(hass, vacuum), readVacuum(hass, vacuum), canDo(hass, vacuum, { do: 'locate' }));
+      case 'parts': return view.partsCard(module.parts(hass, vacuum), (id) => confirm.isArmed(id));
     }
-    if (!url) {
-      this.pendingMap = undefined;
-      this.mapSrc = '';
-      const map = this.shadowRoot.querySelector('.map');
-      if (map) map.innerHTML = view.noMap();
-      this.closeZoom();
-      return;
-    }
-    if (this.pendingMap?.getAttribute('src') === url) return;
-    const img = this.shadowRoot.querySelector<HTMLImageElement>('.map img');
-    if (!img) {
-      this.redraw();
-      return;
-    }
-    const next = this.pendingMap = new Image();
-    next.onload = () => {
-      if (this.pendingMap !== next) return;
-      this.pendingMap = undefined;
-      img.src = url;
-      this.mapSrc = url;
-      if (this.zoomed) this.zoom();
-    };
-    next.onerror = () => {
-      if (this.pendingMap === next) this.pendingMap = undefined;
-    };
-    next.src = url;
-  }
-
-  override stop() {
-    this.pendingMap = undefined;
-    this.closeZoom();
   }
 
   override onAction(d: DOMStringMap) {
@@ -147,18 +68,6 @@ export class VacuumPanel extends BaseCard<Options, VacuumHass> {
     if (!vacuum) return;
     const run = (command: VacuumCommand) => control.run(vacuum, command);
     switch (d.a) {
-      case 'robot':
-        this.vacuum = this.vacuums.find(({ id }) => id === d.e) ?? vacuum;
-        this.confirm.clear();
-        this.redraw();
-        break;
-      case 'go': void run({ do: 'start' }); break;
-      case 'home':
-      case 'pause':
-      case 'resume': void run({ do: d.a }); break;
-      case 'kind':
-        if (d.e) void run({ do: 'job', id: d.e });
-        break;
       case 'locate': void this.report(run({ do: 'locate' }), say('Robot is saying hello')); break;
       case 'press': // dock jobs
         if (d.e) void this.report(run({ do: 'dock', id: d.e }), (d.n || say('Done')) + ' ✓');
@@ -170,10 +79,10 @@ export class VacuumPanel extends BaseCard<Options, VacuumHass> {
         this.redraw();
         break;
       case 'tog': {
-        const item = this.model?.switches.find(({ id }) => id === d.e);
-        if (!item) break;
-        pending.set(item.id, item.on ? 'off' : 'on');
-        void pending.track(this, item.id, run({ do: 'switch', id: item.id, on: !item.on }));
+        if (!d.e) break;
+        const on = d.on !== 'true';
+        pending.set(d.e, on ? 'on' : 'off');
+        void pending.track(this, d.e, run({ do: 'switch', id: d.e, on }));
         this.redraw();
         break;
       }
@@ -182,35 +91,24 @@ export class VacuumPanel extends BaseCard<Options, VacuumHass> {
         if (this.confirm.tap(d.e)) void this.report(run({ do: 'reset', id: d.e }), say('{name} reset requested', { name: d.n || say('Part') }));
         this.redraw();
         break;
-      case 'zoom':
-        this.zoom();
-        break;
       case 'info': openMoreInfo(this, vacuum.entity); break;
       default:
     }
   }
+}
 
-  private mapUrl() {
-    return pictureUrl(this.hass, attrOf(this.hass, this.vacuum?.entities?.picture, 'entity_picture'));
+declare global {
+  interface HTMLElementTagNameMap {
+    'dashboard-robot-panel': RobotPanel;
   }
+}
 
-  /** Full-screen map, open until a tap anywhere closes it. Called again to show the latest picture. */
-  private zoom() {
-    const url = this.mapSrc;
-    if (!url) return this.closeZoom();
-    if (!this.zoomed) {
-      this.zoomed = document.createElement('div');
-      this.zoomed.className = 'zoom';
-      this.zoomed.innerHTML = `<img src="${esc(url)}" alt="${say('Map')}">`;
-      this.zoomed.addEventListener('click', () => this.closeZoom());
-    }
-    const img = this.zoomed.querySelector('img')!;
-    if (img.getAttribute('src') !== url) img.src = url;
-    if (!this.zoomed.isConnected) this.shadowRoot.append(this.zoomed);
-  }
+if (!customElements.get(TAG)) customElements.define(TAG, RobotPanel);
 
-  private closeZoom() {
-    this.zoomed?.remove();
-    this.zoomed = undefined;
-  }
+/** One card of a robot. */
+export function createRobotPanel(vacuum: Vacuum, part: RobotPart) {
+  const panel = document.createElement(TAG);
+  panel.setConfig({ vacuum: vacuum.id, part });
+  panel.setAttribute('embedded', '');
+  return panel;
 }

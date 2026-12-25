@@ -20,11 +20,8 @@
 <div class="nm">Robot vacuum</div>
 <div class="stt">Error</div>
 <div class="mt"></div></div>
-<div class="btns">
 <button class="go" data-act="go">
-<ha-icon icon="mdi:play"></ha-icon><span>Start cleanup</span></button>
-<button class="mp" data-act="map" aria-label="Map">
-<ha-icon icon="mdi:map-outline"></ha-icon></button></div></div></ha-card>
+<ha-icon icon="mdi:play"></ha-icon><span>Start cleanup</span></button></div></ha-card>
 
 ## Buttons
 [0] data-act=info "Robot vacuumError"
@@ -56,11 +53,9 @@ ha-icon{--mdc-icon-size:20px}
 .stt{font-size:13px;font-weight:600;color:#ff5a5a;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mt{font-size:12px;opacity:.7;margin-top:2px;display:flex;gap:10px;align-items:center}
 .mt ha-icon{--mdc-icon-size:15px;margin-right:2px;vertical-align:-3px}
-.btns{display:flex;gap:8px;flex:none}
 button{font-family:inherit;border:0;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent;transition:transform .12s}
 button:active{transform:scale(.94)}
-.go{display:flex;align-items:center;gap:6px;height:42px;padding:0 16px;border-radius:999px;font-weight:700;font-size:13px;background:#16a34a;color:#fff}
-.mp{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--primary-text-color,#fff) 11%,transparent)}
+.go{display:flex;align-items:center;gap:6px;flex:none;height:42px;padding:0 16px;border-radius:999px;font-weight:700;font-size:13px;background:#16a34a;color:#fff}
 @media(max-width:420px){.go span{display:none}
 .go{padding:0 12px}
 }

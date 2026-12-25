@@ -436,19 +436,19 @@
     - <div class="cl-st" style="color:#4ade80">Charged</div>
     + <div class="cl-st" style="color:#4ade80">Starting…</div>
 [6] data-cl=settings "Settings"
-  tap 1: html -2 +3 3b32db94
+  tap 1: html -2 +3 1eb86a80
     - <div class="ov wpop" id="wpop">
     + <div class="ov wpop open" id="wpop">
     - <div class="wbox" id="wbox"></div></div></div>
     + <div class="wbox" id="wbox">
 [7] data-cl=dock "Dock"
-  tap 1: html -2 +3 3b32db94
+  tap 1: html -2 +3 1eb86a80
     - <div class="ov wpop" id="wpop">
     + <div class="ov wpop open" id="wpop">
     - <div class="wbox" id="wbox"></div></div></div>
     + <div class="wbox" id="wbox">
 [8] data-cl=parts "Upkeep"
-  tap 1: html -2 +3 3b32db94
+  tap 1: html -2 +3 1eb86a80
     - <div class="ov wpop" id="wpop">
     + <div class="ov wpop open" id="wpop">
     - <div class="wbox" id="wbox"></div></div></div>

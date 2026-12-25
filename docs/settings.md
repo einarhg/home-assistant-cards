@@ -41,7 +41,6 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 
 | Field | Value | |
 |---|---|---|
-| `vacuum` | page, like `/home-map/home` |  |
 | `health` | page, like `/home-map/home` |  |
 | `panel_home` | page, like `/home-map/home` |  |
 | `panel_music` | page, like `/home-map/home` |  |
@@ -360,9 +359,6 @@ The names for `entities`. `npm run report -- --draft` and the settings page find
 | `water` | `select` | Water on the mop |
 | `carpet` | `switch` | More suction on carpets |
 | `quiet` | `switch` | Do not disturb |
-| `start_vacuum` | `button` | Starts vacuuming only |
-| `start_mop` | `button` | Starts mopping only |
-| `start_both` | `button` | Starts both at once |
 | `wash` | `button` | Washes the mop |
 | `dry` | `button` | Dries the mop |
 | `empty` | `button` | Empties the bin |
@@ -381,7 +377,6 @@ The names for `entities`. `npm run report -- --draft` and the settings page find
 | `position` | `sensor` | Its place on its map |
 | `dock_position` | `sensor` | The dock's place on its map |
 | `room` | `sensor` | The room it is in |
-| `picture` | `image` | A picture of its map |
 | `mopping` | `input_boolean` | A helper that is on during the mopping part of a job that vacuums first |
 
 **`general`: Any robot vacuum**

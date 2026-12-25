@@ -56,12 +56,12 @@ test('a module that fails later is put aside as a whole, once, and the cards sta
   let told = 0;
   onFailure(() => { told++; });
   const said = await use(t, {
-    throws: 'export default ({ base }) => ({ read: (hass, robot) => ({ ...base.read(hass, robot), text: hass.states[robot.entity].attributes.job.name }), jobs: () => [{ id: "a", name: "A", icon: "mdi:a" }] });',
+    throws: 'export default ({ base }) => ({ read: (hass, robot) => ({ ...base.read(hass, robot), text: hass.states[robot.entity].attributes.job.name }), dockJobs: () => [{ id: "a", name: "A", icon: "mdi:a" }] });',
     'leaves-out': 'export default () => ({ read: () => ({ cleaning: true }) });',
     'no-list': 'export default () => ({ choices: () => undefined, call: () => undefined });',
   });
   const module = (id: string) => moduleOf({ ...robot, module: id });
-  assert.equal(module('throws').jobs(docked, robot).length, 1);
+  assert.equal(module('throws').dockJobs(docked, robot).length, 1);
   assert.deepEqual(module('throws').read(docked, robot), anyVacuum.read(docked, robot), 'the very answer that failed');
   assert.equal(module('throws'), anyVacuum, 'none of it any more, so nothing it made up reaches the robot');
   assert.deepEqual(module('leaves-out').read(docked, robot), anyVacuum.read(docked, robot));
@@ -120,7 +120,7 @@ for (const name of ['townhouse', 'local'].filter(hasHome)) {
       if (kind === 'vacuum') {
         const own = moduleOf(alone as Vacuum);
         assert.equal(own.read(undefined, alone as Vacuum).offline, true, module);
-        for (const list of [own.choices, own.switches, own.jobs, own.dockJobs, own.parts]) assert.ok(Array.isArray(list(undefined, alone as Vacuum)), module);
+        for (const list of [own.choices, own.switches, own.dockJobs, own.parts]) assert.ok(Array.isArray(list(undefined, alone as Vacuum)), module);
         assert.deepEqual(own.zones(undefined, alone as Vacuum, home!.rooms), {}, module);
         assert.deepEqual(own.watches(alone as Vacuum), [entity], `${module}: its other entities belong in the settings of the device`);
       } else if (kind === 'appliance') {
@@ -168,7 +168,7 @@ test('in a folder every module is a file, and one that is gone from the settings
   assert.ok(!existsSync(folder));
   t.after(() => rmSync(folder, { recursive: true, force: true }));
   const settings = readSettings('studio') as Settings;
-  const code = 'export default () => ({\n  jobs: () => [],\n});';
+  const code = 'export default () => ({\n  dockJobs: () => [],\n});';
   writeSettings(name, { ...settings, modules: { one: code, two: code } });
   assert.equal(readFileSync(folder + 'modules/one.js', 'utf8'), code + '\n');
   assert.doesNotMatch(readFileSync(folder + 'settings.json', 'utf8'), /modules/);

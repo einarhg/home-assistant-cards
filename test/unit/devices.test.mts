@@ -144,7 +144,7 @@ test('every module answers for a device that has nothing but its main entity', (
   for (const module of vacuumModules) {
     const alone = { ...plain, module: module.id };
     assert.equal(module.read(undefined, alone).offline, true, module.id);
-    for (const list of [module.choices, module.switches, module.jobs, module.dockJobs, module.parts]) assert.ok(Array.isArray(list(undefined, alone)));
+    for (const list of [module.choices, module.switches, module.dockJobs, module.parts]) assert.ok(Array.isArray(list(undefined, alone)));
     assert.deepEqual(module.zones(undefined, alone, home.rooms), {});
     assert.equal(module.track(alone), undefined);
     assert.equal(module.layout(undefined, alone), undefined);
@@ -223,7 +223,7 @@ test('a device finds its module, and the module its entities', () => {
   const xiaomi = facts('xiaomi_miot', 'vacuum.r', 'sensor.r_status', 'sensor.r_battery_level', 'sensor.r_brush_life_level', 'sensor.r_brush_life_level_2', 'button.r_start_mop', 'button.r_start_mop_wash');
   assert.equal(bestFit(vacuumModules, xiaomi)?.id, 'xiaomi-miot');
   assert.deepEqual(findRoles(xiaomiMiot.roles, xiaomi), {
-    status: 'sensor.r_status', battery: 'sensor.r_battery_level', brush: 'sensor.r_brush_life_level', side_brush: 'sensor.r_brush_life_level_2', start_mop: 'button.r_start_mop', wash: 'button.r_start_mop_wash',
+    status: 'sensor.r_status', battery: 'sensor.r_battery_level', brush: 'sensor.r_brush_life_level', side_brush: 'sensor.r_brush_life_level_2', wash: 'button.r_start_mop_wash',
   });
   assert.equal(bestFit(vacuumModules, facts('examplebot', 'vacuum.s8', 'sensor.s8_battery'))?.id, 'general');
   assert.equal(bestFit(vacuumModules, facts('hue', 'light.a')), undefined);
