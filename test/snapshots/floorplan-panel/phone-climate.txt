@@ -370,7 +370,7 @@
 <path class="grid" d="M0 0.0h100"></path>
 <path class="aim" d="M0 50.0h100"></path>
 <path class="line" d="M2.1 80.0L6.3 80.0L10.4 80.0L14.6 60.0L18.8 60.0L22.9 60.0L27.1 20.0L31.3 20.0L35.4 20.0L39.6 5.0L43.8 5.0L47.9 5.0L52.1 30.0L56.3 30.0L60.4 30.0L64.6 55.0L68.8 55.0L72.9 55.0L77.1 45.0L81.3 45.0L85.4 45.0L89.6 30.0L93.8 30.0L97.9 30.0"></path></svg></div>
-<div class="day-x"><span style="left:3.1%">05:00</span><span style="left:28.1%">11:00</span><span style="left:53.1%">17:00</span><span style="left:78.1%">23:00</span><b>now</b></div></div></div>
+<div class="day-x"><span class="day-t" style="margin-left:3.1cqw">05:00</span><span class="day-t" style="margin-left:28.1cqw">11:00</span><span class="day-t" style="margin-left:53.1cqw">17:00</span><span class="day-t" style="margin-left:78.1cqw">23:00</span><b>now</b></div></div></div>
 <div class="cr-modes" role="group" aria-label="Thermostat mode">
 <button class="cr-mode on heat" data-climate="mode" data-v="heat" aria-pressed="true">Heat</button>
 <button class="cr-mode" data-climate="mode" data-v="off" aria-pressed="false">Off</button></div></div></div></div></div>

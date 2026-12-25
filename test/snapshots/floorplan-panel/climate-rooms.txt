@@ -307,7 +307,7 @@
 <path class="grid" d="M0 0.0h100"></path>
 <path class="aim" d="M0 0.0h100"></path>
 <path class="line" d="M2.1 60.0L6.3 60.0L10.4 60.0L14.6 66.7L18.8 66.7L22.9 66.7L27.1 73.3L31.3 73.3L35.4 73.3L39.6 46.7L43.8 46.7L47.9 46.7L52.1 30.0L56.3 30.0L60.4 30.0L64.6 36.7L68.8 36.7L72.9 36.7L77.1 50.0L81.3 50.0L85.4 50.0L89.6 53.3L93.8 53.3L97.9 53.3"></path></svg></div>
-<div class="day-x"><span style="left:2.8%">14:00</span><span style="left:27.8%">20:00</span><span style="left:52.8%">02:00</span><span style="left:77.8%">08:00</span><b>now</b></div></div></div></button>
+<div class="day-x"><span class="day-t" style="margin-left:2.8cqw">14:00</span><span class="day-t" style="margin-left:27.8cqw">20:00</span><span class="day-t" style="margin-left:52.8cqw">02:00</span><span class="day-t" style="margin-left:77.8cqw">08:00</span><b>now</b></div></div></div></button>
 <button class="rd" aria-pressed="false" data-climate="room" data-v="kitchen"><span class="rd-n">Kitchen</span><b class="rd-v">23.5°</b><small class="cr-none">No history available</small></button>
 <button class="rd" aria-pressed="false" data-climate="room" data-v="office"><span class="rd-n">Office</span><small>Target 19.0°</small><b class="rd-v">21.4°</b><small class="cr-none">No history available</small></button>
 <button class="rd" aria-pressed="false" data-climate="room" data-v="living"><span class="rd-n">Living room</span><small>Target 22.0°</small><b class="rd-v">22.4°</b>
@@ -321,7 +321,7 @@
 <path class="grid" d="M0 0.0h100"></path>
 <path class="aim" d="M0 50.0h100"></path>
 <path class="line" d="M2.1 80.0L6.3 80.0L10.4 80.0L14.6 60.0L18.8 60.0L22.9 60.0L27.1 20.0L31.3 20.0L35.4 20.0L39.6 5.0L43.8 5.0L47.9 5.0L52.1 30.0L56.3 30.0L60.4 30.0L64.6 55.0L68.8 55.0L72.9 55.0L77.1 45.0L81.3 45.0L85.4 45.0L89.6 30.0L93.8 30.0L97.9 30.0"></path></svg></div>
-<div class="day-x"><span style="left:2.8%">14:00</span><span style="left:27.8%">20:00</span><span style="left:52.8%">02:00</span><span style="left:77.8%">08:00</span><b>now</b></div></div></div></button>
+<div class="day-x"><span class="day-t" style="margin-left:2.8cqw">14:00</span><span class="day-t" style="margin-left:27.8cqw">20:00</span><span class="day-t" style="margin-left:52.8cqw">02:00</span><span class="day-t" style="margin-left:77.8cqw">08:00</span><b>now</b></div></div></div></button>
 <button class="rd" aria-pressed="false" data-climate="room" data-v="balcony"><span class="rd-n">Balcony</span><b class="rd-v">5.8°</b><small class="cr-none">No history available</small></button></div></div></div>
 <div class="side" id="rail">
 <div id="rc-mu" class="card rc">
@@ -441,7 +441,7 @@
 <path class="grid" d="M0 0.0h100"></path>
 <path class="aim" d="M0 0.0h100"></path>
 <path class="line" d="M2.1 60.0L6.3 60.0L10.4 60.0L14.6 66.7L18.8 66.7L22.9 66.7L27.1 73.3L31.3 73.3L35.4 73.3L39.6 46.7L43.8 46.7L47.9 46.7L52.1 30.0L56.3 30.0L60.4 30.0L64.6 36.7L68.8 36.7L72.9 36.7L77.1 50.0L81.3 50.0L85.4 50.0L89.6 53.3L93.8 53.3L97.9 53.3"></path></svg></div>
-<div class="day-x"><span style="left:2.8%">14:00</span><span style="left:27.8%">20:00</span><span style="left:52.8%">02:00</span><span style="left:77.8%">08:00</span><b>now</b></div></div></div>
+<div class="day-x"><span class="day-t" style="margin-left:2.8cqw">14:00</span><span class="day-t" style="margin-left:27.8cqw">20:00</span><span class="day-t" style="margin-left:52.8cqw">02:00</span><span class="day-t" style="margin-left:77.8cqw">08:00</span><b>now</b></div></div></div>
 <div class="cr-modes" role="group" aria-label="Thermostat mode">
 <button class="cr-mode on heat" data-climate="mode" data-v="heat" aria-pressed="true">Heat</button>
 <button class="cr-mode" data-climate="mode" data-v="off" aria-pressed="false">Off</button></div></div></div></div></div>
@@ -469,13 +469,13 @@
 
 ## Buttons
 [0] data-v=valve data-climate=metric "Valve opening"
-  tap 1: button class "on"; html -59 +65 5d6ec579
+  tap 1: button class "on"; html -59 +65 5aab1207
     - <button class="on" aria-pressed="true" data-climate="metric" data-v="temperature">Temperature</button>
     + <button class="" aria-pressed="false" data-climate="metric" data-v="temperature">Temperature</button>
     - <button class="" aria-pressed="false" data-climate="metric" data-v="valve">Valve opening</button></div>
     + <button class="on" aria-pressed="true" data-climate="metric" data-v="valve">Valve opening</button></div>
 [1] data-v=bathroom data-climate=room "BathroomTarget 22.0°23.9°No history available"
-  tap 1: button class "rd sel"; html -32 +12 19739f03
+  tap 1: button class "rd sel"; html -32 +12 d6f8ed7d
     - <polygon class="floor" id="fl-4" data-room="4" points="550,40 810,40 810,260 550,260" style="--reading: rgb(255,164,85);"></polygon>
     + <polygon class="floor sel" id="fl-4" data-room="4" points="550,40 810,40 810,260 550,260" style="--reading: rgb(255,164,85);"></polygon>
     - <polygon class="floor sel" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780" style="--reading: rgb(105,222,178);"></polygon>
@@ -483,13 +483,13 @@
 [2] data-v=bedroom data-climate=room "BedroomTarget 21.0°19.5°18°19°20°21°14:0020:0002:0008:00now"
   tap 1: nothing
 [3] data-v=kitchen data-climate=room "Kitchen23.5°No history available"
-  tap 1: button class "rd sel"; html -43 +9 eb77542a
+  tap 1: button class "rd sel"; html -43 +9 f2d9577c
     - <polygon class="floor" id="fl-0" data-room="0" points="40,260 330,260 330,780 40,780" style="--reading: rgb(255,174,89);"></polygon>
     + <polygon class="floor sel" id="fl-0" data-room="0" points="40,260 330,260 330,780 40,780" style="--reading: rgb(255,174,89);"></polygon>
     - <polygon class="floor sel" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780" style="--reading: rgb(105,222,178);"></polygon>
     + <polygon class="floor" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780" style="--reading: rgb(105,222,178);"></polygon>
 [4] data-v=office data-climate=room "OfficeTarget 19.0°21.4°No history available"
-  tap 1: button class "rd sel"; html -32 +12 7a819fb9
+  tap 1: button class "rd sel"; html -32 +12 a497d783
     - <polygon class="floor" id="fl-5" data-room="5" points="620,390 900,390 900,780 620,780" style="--reading: rgb(221,212,119);"></polygon>
     - <polygon class="floor sel" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780" style="--reading: rgb(105,222,178);"></polygon>
     + <polygon class="floor sel" id="fl-5" data-room="5" points="620,390 900,390 900,780 620,780" style="--reading: rgb(221,212,119);"></polygon>
@@ -501,13 +501,13 @@
     - <polygon class="floor sel" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780" style="--reading: rgb(105,222,178);"></polygon>
     + <polygon class="floor" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780" style="--reading: rgb(105,222,178);"></polygon>
 [6] data-v=balcony data-climate=room "Balcony5.8°No history available"
-  tap 1: button class "rd sel"; html -43 +9 39f7593a
+  tap 1: button class "rd sel"; html -43 +9 0ef48bf8
     - <polygon class="floor sel" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780" style="--reading: rgb(105,222,178);"></polygon>
     + <polygon class="floor" id="fl-6" data-room="6" points="900,260 1240,260 1240,780 900,780" style="--reading: rgb(105,222,178);"></polygon>
     - <polygon class="floor" id="fl-8" data-room="8" points="300,780 1240,780 1240,920 300,920" style="--reading: #4da3ff;"></polygon>
     + <polygon class="floor sel" id="fl-8" data-room="8" points="300,780 1240,780 1240,920 300,920" style="--reading: #4da3ff;"></polygon>
 [7] data-overlay=climate "Back to the mapLast 24 hours"
-  tap 1: html -80 +8 ed7b3598
+  tap 1: html -80 +8 96bc7cf8
     - <div class="stage covered" id="stage">
     + <div class="stage" id="stage">
     - <div class="overlay open over-climate" id="overlay">

@@ -59,19 +59,20 @@ export function scaleOf(numbers: readonly number[], metric: Metric) {
   return Array.from({ length: Math.round((high - low) / step) + 1 }, (_, i) => low + i * step);
 }
 
-/** The day with its numbers: round ones at the side, and the time below. */
+/** The day with its numbers: round ones at the side, and below it the times that have room there. */
 export function dayChart({ start, end }: HistoryResult, values: Values, targets: readonly number[], metric: Metric, home: Home) {
   const numbers = [...known(values), ...targets];
   const scale = scaleOf(numbers, metric);
   const [low, high] = [scale[0]!, scale[scale.length - 1]!];
-  const share = (part: number) => `${(100 * part).toFixed(1)}%`;
+  const share = (part: number) => (100 * part).toFixed(1);
   const unit = metric === 'temperature' ? '°' : '%';
   const first = Math.ceil(start / HOUR) * HOUR;
   const times = [0, 6, 12, 18].map((hours) => first + hours * HOUR);
   return [
-    `<div class="day"><div class="day-y">${scale.map((v) => `<span style="bottom:${share((v - low) / (high - low))}">${v}${unit}</span>`).join('')}</div>`,
+    `<div class="day"><div class="day-y">${scale.map((v) => `<span style="bottom:${share((v - low) / (high - low))}%">${v}${unit}</span>`).join('')}</div>`,
     `<div class="day-in">${drawing(values, targets, [low, high], metric === 'valve', scale)}</div><div class="day-x">`,
-    ...times.map((at) => `<span style="left:${share((at - start) / (end - start))}">${esc(timeText(at, home))}</span>`), `<b>${say('now')}</b></div></div>`,
+    ...times.map((at) => `<span class="day-t" style="margin-left:${share((at - start) / (end - start))}cqw">${esc(timeText(at, home))}</span>`),
+    `<b>${say('now')}</b></div></div>`,
   ].join('');
 }
 
@@ -87,8 +88,10 @@ export const chartCss = `
   .day-y span{position:absolute;right:0;line-height:1;transform:translateY(50%)}
   .day-in{position:relative;margin:8px 0;color:var(--line,#7dd3fc)}
   .day-in svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-  .day-x{position:relative;grid-column:2;container-type:inline-size}
-  .day-x>*{position:absolute;bottom:0;font-weight:400}
-  .day-x b{right:0}
-  @container(max-width:36ch){.day-x span:nth-child(4){display:none}}
+  .day-x{grid-column:2;container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:1ch;align-content:end;line-height:1.6}
+  /* A time has the room up to "now", the second one up to the third. What doesn't fit there wraps to a line that is cut off. */
+  .day-t{grid-area:1/1;display:flex;flex-wrap:wrap;height:1.6em;overflow:hidden;white-space:nowrap}
+  .day-t::before{content:'';height:100%}
+  .day-t:nth-child(2){width:calc(25cqw - 2ch)}
+  .day-x b{grid-area:1/2;font-weight:400}
 `;

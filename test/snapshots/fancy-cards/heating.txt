@@ -44,7 +44,7 @@
 <path class="grid" d="M0 0.0h100"></path>
 <path class="aim" d="M0 33.3h100"></path>
 <path class="line" d="M2.1 53.3L6.3 53.3L10.4 53.3L14.6 66.7L18.8 66.7L22.9 66.7L27.1 80.0L31.3 80.0L35.4 80.0L39.6 60.0L43.8 60.0L47.9 60.0L52.1 33.3L56.3 33.3L60.4 33.3L64.6 20.0L68.8 20.0L72.9 20.0L77.1 30.0L81.3 30.0L85.4 30.0L89.6 36.7L93.8 36.7L97.9 36.7"></path></svg></div>
-<div class="day-x"><span style="left:2.1%">21:00</span><span style="left:27.1%">03:00</span><span style="left:52.1%">09:00</span><span style="left:77.1%">15:00</span><b>now</b></div></div></div>
+<div class="day-x"><span class="day-t" style="margin-left:2.1cqw">21:00</span><span class="day-t" style="margin-left:27.1cqw">03:00</span><span class="day-t" style="margin-left:52.1cqw">09:00</span><span class="day-t" style="margin-left:77.1cqw">15:00</span><b>now</b></div></div></div>
 <div class="cr-modes" role="group" aria-label="Thermostat mode">
 <button class="cr-mode on heat" data-a="mode" data-v="heat" aria-pressed="true">Heat</button>
 <button class="cr-mode" data-a="mode" data-v="off" aria-pressed="false">Off</button></div></section></div>
@@ -116,11 +116,11 @@ svg rect{fill:#ffbb7c}
 .day-y span{position:absolute;right:0;line-height:1;transform:translateY(50%)}
 .day-in{position:relative;margin:8px 0;color:var(--line,#7dd3fc)}
 .day-in svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.day-x{position:relative;grid-column:2;container-type:inline-size}
-.day-x>*{position:absolute;bottom:0;font-weight:400}
-.day-x b{right:0}
-@container(max-width:36ch){.day-x span:nth-child(4){display:none}
-}
+.day-x{grid-column:2;container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:1ch;align-content:end;line-height:1.6}
+/* A time has the room up to "now", the second one up to the third. What doesn't fit there wraps to a line that is cut off. */ .day-t{grid-area:1/1;display:flex;flex-wrap:wrap;height:1.6em;overflow:hidden;white-space:nowrap}
+.day-t::before{content:'';height:100%}
+.day-t:nth-child(2){width:calc(25cqw - 2ch)}
+.day-x b{grid-area:1/2;font-weight:400}
 .cr-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:32px}
 .cr-name{display:flex;align-items:center;gap:2px;min-width:0;font-size:21px;font-weight:600;line-height:1.2;text-align:left;--mdc-icon-size:22px}
 .cr-name ha-icon{opacity:.6}

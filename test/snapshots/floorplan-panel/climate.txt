@@ -403,7 +403,7 @@
 <path class="grid" d="M0 0.0h100"></path>
 <path class="aim" d="M0 0.0h100"></path>
 <path class="line" d="M2.1 60.0L6.3 60.0L10.4 60.0L14.6 66.7L18.8 66.7L22.9 66.7L27.1 73.3L31.3 73.3L35.4 73.3L39.6 46.7L43.8 46.7L47.9 46.7L52.1 30.0L56.3 30.0L60.4 30.0L64.6 36.7L68.8 36.7L72.9 36.7L77.1 50.0L81.3 50.0L85.4 50.0L89.6 53.3L93.8 53.3L97.9 53.3"></path></svg></div>
-<div class="day-x"><span style="left:2.8%">14:00</span><span style="left:27.8%">20:00</span><span style="left:52.8%">02:00</span><span style="left:77.8%">08:00</span><b>now</b></div></div></div>
+<div class="day-x"><span class="day-t" style="margin-left:2.8cqw">14:00</span><span class="day-t" style="margin-left:27.8cqw">20:00</span><span class="day-t" style="margin-left:52.8cqw">02:00</span><span class="day-t" style="margin-left:77.8cqw">08:00</span><b>now</b></div></div></div>
 <div class="cr-modes" role="group" aria-label="Thermostat mode">
 <button class="cr-mode on heat" data-climate="mode" data-v="heat" aria-pressed="true">Heat</button>
 <button class="cr-mode" data-climate="mode" data-v="off" aria-pressed="false">Off</button></div></div></div></div></div>
@@ -433,7 +433,7 @@
 [0] data-v=temperature data-climate=metric "Temperature"
   tap 1: nothing
 [1] data-v=humidity data-climate=metric "Humidity"
-  tap 1: button class "on"; html -35 +15 3b2a7905
+  tap 1: button class "on"; html -35 +15 b67606cf
     - <polygon class="floor" id="fl-0" data-room="0" points="40,260 330,260 330,780 40,780" style="--reading: rgb(255,174,89);"></polygon>
     - <polygon class="floor vac" id="fl-1" data-room="1" points="330,390 620,390 620,780 330,780" style="--reading: rgb(255,200,99);"></polygon>
     + <polygon class="floor" id="fl-0" data-room="0" points="40,260 330,260 330,780 40,780" style="--reading: hsl(180.72, 90%, 72%);"></polygon>

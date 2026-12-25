@@ -193,7 +193,46 @@ export const largerTextOnMap: Behavior[] = [{
     await largerText(page, 1.5);
     await has(page, 'stacked', 'narrow');
   },
+}, {
+  name: 'the times below a room’s day are clear of each other and of “now”, on a 12-hour clock too', scenario: 'phone-climate',
+  async check(page) {
+    const profile = async (language: string, time_format: string) => {
+      await page.evaluate((locale) => {
+        const { card } = window.testCard();
+        card.hass = { ...card.hass, locale };
+      }, { language, time_format });
+      // Not by AM: a browser that knows Icelandic writes f.h.
+      await page.locator('.day-x > :first-child', { hasText: time_format === '12' ? /^5:00./ : /^05:00$/ }).first().waitFor({ timeout: 3000 });
+    };
+    const show = async (width: number, height: number) => {
+      await page.setViewportSize({ width, height });
+      await page.waitForFunction((phone) => window.testCard().card.classList.contains('isport') === phone, width < 600, { timeout: 3000 });
+    };
+    await page.setViewportSize(UNFOLDED);
+    await has(page, 'stacked');
+    assert.deepEqual((await timesShown(page)).map(({ text }) => text), ['05:00', '11:00', '17:00', '23:00', 'now'], 'with room, all of them show');
+    for (const scale of [1, 1.5]) {
+      if (scale > 1) await largerText(page, scale);
+      for (const [width, height] of [[1280, 800], [390, 844], [326, 836]] as const) {
+        await show(width, height);
+        for (const language of ['en', 'is']) for (const clock of ['24', '12']) {
+          await profile(language, clock);
+          const times = await timesShown(page);
+          const where = `${width} × ${height}, text × ${scale}, ${language}, ${clock} hours: ${times.map(({ text }) => text).join(' ')}`;
+          assert.ok(times.length > 1 && times.every(({ left }, i) => !i || left - times[i - 1]!.right >= 4), where);
+        }
+      }
+    }
+  },
 }];
+
+/** The times below the day of the open room that show, and "now", from left to right. */
+const timesShown = (page: Page) => page.locator('.day-x').first().evaluate((row) => Array.from(row.children, (el) => {
+  const words = document.createRange();
+  words.selectNodeContents(el);
+  const { left, right, top } = words.getBoundingClientRect();
+  return { text: el.textContent, left, right, shows: right > left && top < row.getBoundingClientRect().bottom - 1 };
+}).filter(({ shows }) => shows));
 
 /** Text that is wider than the element it is in, or than the screen. */
 const tooWide = (page: Page, selector: string) => page.locator(selector).evaluateAll((all) => all.filter((el) => {

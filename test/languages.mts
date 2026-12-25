@@ -43,8 +43,8 @@ const settingsIn = (schema: unknown): string[] => (!schema || typeof schema !== 
 const SETTINGS = [...settingsIn(rules.schema), 'switch'];
 /** The name of the project, each language as its speakers call it, and a fact that the townhouse's own module names after its entity. */
 const ENGLISH = ['home', 'cards', ...LANGUAGES.flatMap(({ name }) => wordsIn(name)), 'last', 'meal'];
-/** These make room for something else when there is little, in every language: the date of the room panel. */
-const GIVES_WAY = /\bdt\b/;
+/** These make room for something else when there is little, in every language: the date of the room panel, the times below a day's chart. */
+const GIVES_WAY = /\b(dt|day-t)\b/;
 
 interface Shown { text: string; place: string; cut: boolean }
 /** Every text of the mounted card, also those that are read aloud. */
