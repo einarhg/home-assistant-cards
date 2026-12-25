@@ -5,8 +5,9 @@ after the other. [Why](decisions.md). This page says how, in which order, and ho
 
 ## While both are there
 
-Every card is drawn by `draw` in `src/ui/html.ts`, which takes a template or a string. Nothing else may write into a card: after that lit-html
-would draw where nobody sees it. The tests check it.
+Every card is drawn by `draw` in `src/ui/html.ts`, which takes a template or a string. Nothing else may write into its shadow root: after that
+lit-html would draw where nobody sees it. The tests check it. An element inside a card that a string drew can still be written into, as the
+Home Map's parts do. An element that `draw` has drawn into can't.
 
 A template also fits into a string, where it is its own HTML, with `${…}` and with `.join('')`. So a view that several cards share, such as the
 icon, can become a template while some of its cards still are strings, and they don't notice. Any order works, and every step can be released. Where
