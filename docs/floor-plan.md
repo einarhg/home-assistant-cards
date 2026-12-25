@@ -39,8 +39,7 @@ Run `npm run plan` after each one, and look at `config/local/preview/<floor>.png
    `weather` is where rain and snow fall.
 6. **Lamps.** Where they hang, with their light entities. `glow` is how far they shine: 250 for a ceiling lamp, 110 for
    a small one. Lamps you can't place from the map: put them where they make sense, and ask. Keep them 60 units apart,
-   so a finger finds the right one. A lamp that isn't in one place still has one button, `at`. Its light comes from one of these,
-   of which `spots` and `strip` are new in 1.1.0:
+   so a finger finds the right one. A lamp that isn't in one place still has one button, `at`. Its light comes from one of these:
    - `spots`: where each bulb hangs, for a few that are switched as one. `glow` is how far each of them shines.
    - `strip`: the corners that a light strip runs through, about 10 units off the wall it is on.
    - `string`: the SVG path of a string of lights. Without `glow` only its bulbs are drawn.
@@ -48,12 +47,12 @@ Run `npm run plan` after each one, and look at `config/local/preview/<floor>.png
    Home Assistant doesn't know the colour of a lamp on a plug. `colours` says it, and the bulbs of `spots` take turns in them.
    A Christmas tree is the [symbol](settings.md#symbols-for-furniture) `christmas-tree` in `furniture`, and a lamp with `spots` on
    its branches, `colours` and `twinkle: true`. The [townhouse](../config/townhouse/settings.json) has one. `hide_offline` hides
-   the lamp once its plug is put away, but not the symbol: take that out by hand. All of this is new in 1.2.0.
+   the lamp once its plug is put away, but not the symbol: take that out by hand.
 7. **Labels** near the bottom of each room, away from lamps. A plan that is wider than tall is turned on a phone, and one that
    is taller than wide on an unfolded phone: `label_portrait` moves a label that would then lie on another one.
 8. **Devices.** `at` in each device, inside its room. For a robot it is the dock. A TV with `turn` is drawn there, `width` wide, and
    lights the floor in front of it while it is on. 0 faces down the plan, 90 to the left, 180 up and 270 to the right, and one
-   across a corner is between two of them. Both are new in 1.7.0.
+   across a corner is between two of them.
 9. **Furniture,** only what helps to recognise the room: bed, sofa, table, kitchen counter, bath.
    [The symbols](settings.md#symbols-for-furniture) are drawn round their middle, with their back at the top. `turn` is
    clockwise: 90 puts the back to the right, 180 to the bottom, 270 to the left.
@@ -78,8 +77,7 @@ Each pair is x,y on the robot's map, then x,y on the plan. The result goes to `m
 shows whether one of them is wrong.
 
 When the robot makes another map, its places and the numbers of its rooms change. Set `map_id` of the robot to the map that these
-were made for: the page `/home-cards` says which one it has now. Then the cards warn when it is another. It needs version 1.1.0 of the cards: older ones take it for
-a mistake.
+were made for: the page `/home-cards` says which one it has now. Then the cards warn when it is another.
 
 ## Your own drawing
 

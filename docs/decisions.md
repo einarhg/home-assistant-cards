@@ -1,14 +1,11 @@
-# Any home, set up by an LLM: what was decided, and what is left
+# Decisions
 
-On 23 December 2026 the project moved from one home's dashboards to cards for any home. This is why it looks the way it
-does. How things work now is in the other documents, and the plan that led here is in the history of this file.
+Why the project looks the way it does. How things work now is in the other documents.
 
 **The goal.** Someone gives an LLM a map of their home, a connection to their Home Assistant through ha-mcp, and answers
 to [a standard list of questions](setup.md#the-questions). They end up with working dashboards. Nobody changes `src/` on
 the way, with one exception: when the home has a device the project doesn't know, the LLM says so and offers to write a
 module for it.
-
-## Decisions
 
 | Decision | Why |
 |---|---|
@@ -24,17 +21,13 @@ module for it.
 | The texts are in English in the code, where they belong, and every other language is one file with the English beside each translation | Whoever speaks the language can correct a line without knowing the code. TypeScript refuses a text that isn't in the file. What a library for translations adds isn't needed for less than a thousand texts |
 | A screen has the language of whoever is signed in, and a home's own words win over the cards' | One home can have people with different languages. A wrong translation is corrected where it is seen, without a release |
 | Three example homes in the tests: a flat with everything, a townhouse with only private modules, a room without devices | What only works in one home shows at once |
-
-## What is left
-
-- **Prove it with somebody new.** An LLM that has never seen the project, a home it doesn't know, and a person who only
-  answers questions. Everything where it gets stuck is a fault in [setup.md](setup.md), the checks or the code. The
-  parts are tested, the whole path by a stranger isn't.
-- **Kinds of devices** nobody has asked for yet, such as window sensors. If several homes write the same module for
-  [any other device](devices.md#any-other-device), it should become a kind.
+| The Home Map is the one screen for the whole home. The pages Overview and Robot vacuum went in 2.0.0 | They showed what the map shows, and each had to be kept up beside it. A home without a floor plan has the [small cards](cards.md#pages-and-small-cards) |
+| What a new version doesn't know any more is no mistake: a setting that went does nothing, and a card with a new name still has the old one | A home gets a new version with a tap on Update, and nobody should have to mend it after that |
 
 ## Left out on purpose
 
+- Kinds for devices that nobody has asked for, such as window sensors. If several homes write the same module for
+  [any other device](devices.md#any-other-device), it should become a kind.
 - Languages that are written from right to left. The layout would need work, and nobody has asked for one.
 - Several homes in one dashboard, and a visual editor for the floor plan.
 - An integration in Python that does the work of the helpers and blueprints. It would be a second language and a second

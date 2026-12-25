@@ -53,7 +53,7 @@ const devices = {
     rooms: maybe(about('Which room has which number on the robot\'s own map. Rooms it knows as one have the same number.'
       + ' A robot that cleans areas of Home Assistant takes only these rooms, whatever their number', byName(number, roomId))),
     map_id: maybe(about('Which of the robot\'s own maps `rooms` and `map` were made for, when it says. The cards warn once it has another one.'
-      + ' The page /home-cards says the ID it has now. New in 1.1.0: older cards take it for a mistake', text)),
+      + ' The page /home-cards says the ID it has now', text)),
     map: maybe(about('For a robot that says where it is: how its own map lies on the plan. `npm run plan -- robot` works it out', object({
       matrix: about('Turns the robot\'s x, y into plan coordinates: `x\' = a·x + b·y + c`, `y\' = d·x + e·y + f`', matrix),
       dock_radius: maybe(about('How close to the dock counts as being there, in the robot\'s units. 300 unless set', positive)),
@@ -75,8 +75,8 @@ const devices = {
     ...device, kind: oneOf('tv'), entity: entity('media_player'),
     also: maybe(about('Other players that are the same TV. It is on when any of them is', list(entity('media_player')))),
     turn: maybe(about('Draws it at `at`, with its light on the floor while it is on. Which way the screen faces, in degrees clockwise: 0 is down'
-      + ' the plan, 90 to the left. New in 1.7.0: older cards take it for a mistake', number)),
-    width: maybe(about('How wide that screen is, in plan units. 1.3 metres unless set. New in 1.7.0: older cards take it for a mistake', positive)),
+      + ' the plan, 90 to the left', number)),
+    width: maybe(about('How wide that screen is, in plan units. 1.3 metres unless set', positive)),
   }),
   lock: object({ ...device, kind: oneOf('lock'), entity: entity('lock') }),
   door: object({
@@ -101,7 +101,7 @@ const devices = {
   other: object({
     ...device, kind: oneOf('other'), module: moduleName,
     entity: about('Any device that is none of these kinds, such as a mower, a charger or a camera: the entity that says what it is doing.'
-      + ' A tap opens its details. New in 1.1.0: older cards take this kind for a mistake', entity()),
+      + ' A tap opens its details', entity()),
     entities: maybe(about('More of the device, by names you choose. `"battery"` shows as "Battery 62%", and a button, script or scene becomes'
       + ' a button with that name', byName(entity()))),
   }),
@@ -135,12 +135,12 @@ const lamp = object({
   glow: maybe(about('How far it shines, in plan units. 0 draws no light on the floor', number)),
   string: maybe(about('Draws a string of lights along this SVG path. `glow` is how far all of it shines', text)),
   strip: maybe(about('A light strip, by the corners it runs through. It is drawn as a line, and `glow` is how far all of it shines.'
-    + ' `at` is only its button. New in 1.1.0: older cards take it for a mistake', list(point, 2))),
+    + ' `at` is only its button', list(point, 2))),
   spots: maybe(about('Where its bulbs hang, for a lamp in several places. Each is drawn, and `glow` is how far each shines.'
-    + ' `at` is only their button. New in 1.1.0: older cards take it for a mistake', list(point, 1))),
+    + ' `at` is only their button', list(point, 1))),
   colours: maybe(about('The colours of its bulbs, for a lamp that can\'t say them itself, such as one on a plug. `spots` take turns in them, and'
-    + ' anything else has the first. New in 1.2.0: older cards take it for a mistake', list(colour, 1))),
-  twinkle: maybe(about('Its `spots` are small bulbs that twinkle, as on a Christmas tree. New in 1.2.0: older cards take it for a mistake', flag)),
+    + ' anything else has the first', list(colour, 1))),
+  twinkle: maybe(about('Its `spots` are small bulbs that twinkle, as on a Christmas tree', flag)),
   hide_offline: maybe(about('Leaves it out while it is unavailable, such as Christmas lights', flag)),
 });
 
@@ -219,7 +219,7 @@ export const settings = object({
   version: oneOf(2),
   home: maybe(object({
     language: maybe(about('The language of the cards, on every screen. What somebody has chosen in their Home Assistant profile unless set, and English'
-      + ' when the cards don\'t speak that. New in 1.4.0: older cards take it for a mistake', oneOf(...LANGUAGES.map(({ id }) => id)))),
+      + ' when the cards don\'t speak that', oneOf(...LANGUAGES.map(({ id }) => id)))),
     time_zone: maybe(about('Like Europe/Paris. Home Assistant\'s own unless set', text)),
     clock: maybe(about('12 or 24 hours. As in the Home Assistant profile unless set', oneOf('12', '24'))),
     weather: maybe(entity('weather')),
@@ -244,7 +244,7 @@ export const settings = object({
   plan: maybe(plan),
   films: maybe(films),
   texts: maybe(about('Your own words in place of the cards\' own, by language and then by the English text. The page /home-cards has a list of all of them'
-    + ' to change. New in 1.4.0: older cards take it for a mistake', object(Object.fromEntries(LANGUAGES.map(({ id }) => [id, maybe(ownWords(id))]))))),
+    + ' to change', object(Object.fromEntries(LANGUAGES.map(({ id }) => [id, maybe(ownWords(id))]))))),
   modules: maybe(about('Private device modules: their code, by the ID that a device has as its `module`. docs/devices.md says when and how',
     byName(code))),
 }, 'chart'); // it was on Overview, like `home.sections`

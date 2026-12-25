@@ -14,7 +14,7 @@ and keeping the code in good order through every change, matters more than being
 | Change what a card does | [docs/cards.md](docs/cards.md) |
 | Put a text on the screen, or change one | [languages/README.md](languages/README.md) |
 | Test or release | [docs/development.md](docs/development.md) |
-| Question why something is built this way | [docs/any-home-plan.md](docs/any-home-plan.md) |
+| Question why something is built this way | [docs/decisions.md](docs/decisions.md) |
 
 ## 1. Decide where it belongs
 

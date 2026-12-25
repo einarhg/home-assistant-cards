@@ -8,7 +8,10 @@ picture of the home with one length you know, and answers to [the questions](#th
 and Node.js 24 make it easier: they check the settings and draw the plan before anything goes to Home Assistant. The
 first two commands [here](development.md#try-it) prepare the copy. The second gets the browser that draws the plan.
 
-**Versions.** The cards run every day on Home Assistant 2026.12. The Marketplace offers them from 2026.3 on, but nobody has tried
+**Versions.** These guides are for version 2.0.0 of the cards and later, and say so where something is newer than that. Older cards take a
+setting that they don't know for a mistake: update them first.
+
+The cards run every day on Home Assistant 2026.12. The Marketplace offers them from 2026.3 on, but nobody has tried
 them on anything that old: with an older one than 2026.12, say so to the person first. Every screen needs a browser from 2023 or later:
 Chrome or Android's WebView 111, Safari 16.2, Firefox 121. That goes by the CSS they use. An older one shows the cards without some of
 their colours, or with parts in the wrong place. Ask about wall tablets: many keep the browser they came with.
@@ -75,7 +78,7 @@ Ask everything together, each with a suggestion, so the person can answer "fine"
 | 1 | What are the rooms called? Is one missing, or not worth showing? In which order? | The areas | `rooms` |
 | 2 | Which length on the picture do you know in metres, and which way is north? | The scale on the map | `plan` |
 | 3 | Where will you use it: phone, computer, a tablet on a wall? In which room? | Phone and computer | The dashboards |
-| 4 | Which language should the screens have? From version 1.4.0 the cards have [these](../languages/README.md) | Each person's own, from their Home Assistant profile. The names of rooms, devices and buttons in the one they speak at home | `home.language` |
+| 4 | Which language should the screens have? The cards have [these](../languages/README.md) | Each person's own, from their Home Assistant profile. The names of rooms, devices and buttons in the one they speak at home | `home.language` |
 | 5 | Do you want every tab there are devices for? | Yes | `home.tabs` |
 | 6 | Which buttons should be one tap away, such as Goodnight or a garage door? | Their scripts | `actions` |
 | 7 | Which of those need a second tap? | Everything that opens something | `confirm` |

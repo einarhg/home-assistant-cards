@@ -36,7 +36,7 @@ script can stand in for a single action, as a button.
 
 ### Any other device
 
-A device that is none of the kinds above has the kind `other`, new in 1.1.0. It needs nothing but the entity that says what it is
+A device that is none of the kinds above has the kind `other`. It needs nothing but the entity that says what it is
 doing:
 
 ```json

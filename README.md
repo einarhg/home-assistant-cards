@@ -82,7 +82,7 @@ All are in one file. [docs/cards.md](docs/cards.md) says what each does.
 | Try it, test it and release it | [docs/development.md](docs/development.md) |
 | See how it is organised | [docs/architecture.md](docs/architecture.md) |
 | Follow the rules for changes, for people and LLMs | [AGENTS.md](AGENTS.md) |
-| Find out why it is built this way | [docs/any-home-plan.md](docs/any-home-plan.md) |
+| Find out why it is built this way | [docs/decisions.md](docs/decisions.md) |
 
 Something is wrong or missing? [Open an issue](https://github.com/einarhg/home-assistant-cards/issues). The home in the pictures is
 [made up](config/townhouse/settings.json).

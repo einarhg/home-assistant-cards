@@ -15,14 +15,14 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 | `actions` | list of fields below | Buttons, in the order they are shown |
 | `plan` | fields below |  |
 | `films` | fields below |  |
-| `texts` | fields below | Your own words in place of the cards' own, by language and then by the English text. The page /home-cards has a list of all of them to change. New in 1.4.0: older cards take it for a mistake |
+| `texts` | fields below | Your own words in place of the cards' own, by language and then by the English text. The page /home-cards has a list of all of them to change |
 | `modules` | by name: text | Private device modules: their code, by the ID that a device has as its `module`. docs/devices.md says when and how |
 
 ## `home`
 
 | Field | Value | |
 |---|---|---|
-| `language` | `en`, `is` | The language of the cards, on every screen. What somebody has chosen in their Home Assistant profile unless set, and English when the cards don't speak that. New in 1.4.0: older cards take it for a mistake |
+| `language` | `en`, `is` | The language of the cards, on every screen. What somebody has chosen in their Home Assistant profile unless set, and English when the cards don't speak that |
 | `time_zone` | text | Like Europe/Paris. Home Assistant's own unless set |
 | `clock` | `12`, `24` | 12 or 24 hours. As in the Home Assistant profile unless set |
 | `weather` | `weather.…` |  |
@@ -92,7 +92,7 @@ Every device has a `kind`, an `entity`, and these:
 | `module` | ID | The device module that knows this brand or integration. Without it the basics work |
 | `entities` | by name: any entity | The device's other entities, by what they are for. The names are at the end of docs/settings.md |
 | `rooms` | by name: number | Which room has which number on the robot's own map. Rooms it knows as one have the same number. A robot that cleans areas of Home Assistant takes only these rooms, whatever their number |
-| `map_id` | text | Which of the robot's own maps `rooms` and `map` were made for, when it says. The cards warn once it has another one. The page /home-cards says the ID it has now. New in 1.1.0: older cards take it for a mistake |
+| `map_id` | text | Which of the robot's own maps `rooms` and `map` were made for, when it says. The cards warn once it has another one. The page /home-cards says the ID it has now |
 | `map` | fields below | For a robot that says where it is: how its own map lies on the plan. `npm run plan -- robot` works it out |
 
 #### `devices[].map`
@@ -129,8 +129,8 @@ Every device has a `kind`, an `entity`, and these:
 |---|---|---|
 | `entity` * | `media_player.…` |  |
 | `also` | list of `media_player.…` | Other players that are the same TV. It is on when any of them is |
-| `turn` | number | Draws it at `at`, with its light on the floor while it is on. Which way the screen faces, in degrees clockwise: 0 is down the plan, 90 to the left. New in 1.7.0: older cards take it for a mistake |
-| `width` | number above 0 | How wide that screen is, in plan units. 1.3 metres unless set. New in 1.7.0: older cards take it for a mistake |
+| `turn` | number | Draws it at `at`, with its light on the floor while it is on. Which way the screen faces, in degrees clockwise: 0 is down the plan, 90 to the left |
+| `width` | number above 0 | How wide that screen is, in plan units. 1.3 metres unless set |
 
 ### Kind `lock`
 
@@ -196,7 +196,7 @@ Every device has a `kind`, an `entity`, and these:
 | Field | Value | |
 |---|---|---|
 | `module` | ID | The device module that knows this brand or integration. Without it the basics work |
-| `entity` * | any entity | Any device that is none of these kinds, such as a mower, a charger or a camera: the entity that says what it is doing. A tap opens its details. New in 1.1.0: older cards take this kind for a mistake |
+| `entity` * | any entity | Any device that is none of these kinds, such as a mower, a charger or a camera: the entity that says what it is doing. A tap opens its details |
 | `entities` | by name: any entity | More of the device, by names you choose. `"battery"` shows as "Battery 62%", and a button, script or scene becomes a button with that name |
 
 ## `actions[]`
@@ -278,10 +278,10 @@ Every device has a `kind`, an `entity`, and these:
 | `at` * | 2 numbers |  |
 | `glow` | number | How far it shines, in plan units. 0 draws no light on the floor |
 | `string` | text | Draws a string of lights along this SVG path. `glow` is how far all of it shines |
-| `strip` | list of 2 numbers | A light strip, by the corners it runs through. It is drawn as a line, and `glow` is how far all of it shines. `at` is only its button. New in 1.1.0: older cards take it for a mistake |
-| `spots` | list of 2 numbers | Where its bulbs hang, for a lamp in several places. Each is drawn, and `glow` is how far each shines. `at` is only their button. New in 1.1.0: older cards take it for a mistake |
-| `colours` | list of colour, like `#fb923c` | The colours of its bulbs, for a lamp that can't say them itself, such as one on a plug. `spots` take turns in them, and anything else has the first. New in 1.2.0: older cards take it for a mistake |
-| `twinkle` | `true` or `false` | Its `spots` are small bulbs that twinkle, as on a Christmas tree. New in 1.2.0: older cards take it for a mistake |
+| `strip` | list of 2 numbers | A light strip, by the corners it runs through. It is drawn as a line, and `glow` is how far all of it shines. `at` is only its button |
+| `spots` | list of 2 numbers | Where its bulbs hang, for a lamp in several places. Each is drawn, and `glow` is how far each shines. `at` is only their button |
+| `colours` | list of colour, like `#fb923c` | The colours of its bulbs, for a lamp that can't say them itself, such as one on a plug. `spots` take turns in them, and anything else has the first |
+| `twinkle` | `true` or `false` | Its `spots` are small bulbs that twinkle, as on a Christmas tree |
 | `hide_offline` | `true` or `false` | Leaves it out while it is unavailable, such as Christmas lights |
 
 #### `plan.floors[].furniture[]`

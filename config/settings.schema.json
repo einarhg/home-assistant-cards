@@ -18,7 +18,7 @@
             "en",
             "is"
           ],
-          "description": "The language of the cards, on every screen. What somebody has chosen in their Home Assistant profile unless set, and English when the cards don't speak that. New in 1.4.0: older cards take it for a mistake"
+          "description": "The language of the cards, on every screen. What somebody has chosen in their Home Assistant profile unless set, and English when the cards don't speak that"
         },
         "time_zone": {
           "type": "string",
@@ -304,7 +304,7 @@
               "map_id": {
                 "type": "string",
                 "minLength": 1,
-                "description": "Which of the robot's own maps `rooms` and `map` were made for, when it says. The cards warn once it has another one. The page /home-cards says the ID it has now. New in 1.1.0: older cards take it for a mistake"
+                "description": "Which of the robot's own maps `rooms` and `map` were made for, when it says. The cards warn once it has another one. The page /home-cards says the ID it has now"
               },
               "map": {
                 "type": "object",
@@ -565,12 +565,12 @@
               },
               "turn": {
                 "type": "number",
-                "description": "Draws it at `at`, with its light on the floor while it is on. Which way the screen faces, in degrees clockwise: 0 is down the plan, 90 to the left. New in 1.7.0: older cards take it for a mistake"
+                "description": "Draws it at `at`, with its light on the floor while it is on. Which way the screen faces, in degrees clockwise: 0 is down the plan, 90 to the left"
               },
               "width": {
                 "type": "number",
                 "exclusiveMinimum": 0,
-                "description": "How wide that screen is, in plan units. 1.3 metres unless set. New in 1.7.0: older cards take it for a mistake"
+                "description": "How wide that screen is, in plan units. 1.3 metres unless set"
               }
             },
             "required": [
@@ -1170,7 +1170,7 @@
               "entity": {
                 "type": "string",
                 "pattern": "^(?:[a-z_]+)\\.[a-z0-9_]+$",
-                "description": "Any device that is none of these kinds, such as a mower, a charger or a camera: the entity that says what it is doing. A tap opens its details. New in 1.1.0: older cards take this kind for a mistake"
+                "description": "Any device that is none of these kinds, such as a mower, a charger or a camera: the entity that says what it is doing. A tap opens its details"
               },
               "entities": {
                 "type": "object",
@@ -1498,7 +1498,7 @@
                               "maxItems": 2
                             },
                             "minItems": 2,
-                            "description": "A light strip, by the corners it runs through. It is drawn as a line, and `glow` is how far all of it shines. `at` is only its button. New in 1.1.0: older cards take it for a mistake"
+                            "description": "A light strip, by the corners it runs through. It is drawn as a line, and `glow` is how far all of it shines. `at` is only its button"
                           },
                           "spots": {
                             "type": "array",
@@ -1511,7 +1511,7 @@
                               "maxItems": 2
                             },
                             "minItems": 1,
-                            "description": "Where its bulbs hang, for a lamp in several places. Each is drawn, and `glow` is how far each shines. `at` is only their button. New in 1.1.0: older cards take it for a mistake"
+                            "description": "Where its bulbs hang, for a lamp in several places. Each is drawn, and `glow` is how far each shines. `at` is only their button"
                           },
                           "colours": {
                             "type": "array",
@@ -1520,11 +1520,11 @@
                               "pattern": "^#[0-9a-fA-F]{6}$"
                             },
                             "minItems": 1,
-                            "description": "The colours of its bulbs, for a lamp that can't say them itself, such as one on a plug. `spots` take turns in them, and anything else has the first. New in 1.2.0: older cards take it for a mistake"
+                            "description": "The colours of its bulbs, for a lamp that can't say them itself, such as one on a plug. `spots` take turns in them, and anything else has the first"
                           },
                           "twinkle": {
                             "type": "boolean",
-                            "description": "Its `spots` are small bulbs that twinkle, as on a Christmas tree. New in 1.2.0: older cards take it for a mistake"
+                            "description": "Its `spots` are small bulbs that twinkle, as on a Christmas tree"
                           },
                           "hide_offline": {
                             "type": "boolean",
@@ -1792,7 +1792,7 @@
         }
       },
       "required": [],
-      "description": "Your own words in place of the cards' own, by language and then by the English text. The page /home-cards has a list of all of them to change. New in 1.4.0: older cards take it for a mistake"
+      "description": "Your own words in place of the cards' own, by language and then by the English text. The page /home-cards has a list of all of them to change"
     },
     "modules": {
       "type": "object",
