@@ -23,6 +23,14 @@ test('each rule is noticed when it is broken', () => {
   assert.deepEqual(found('cards/music/index.ts', "import { defineCard } from '../../ui/base-card.ts';"), []);
   assert.deepEqual(found('devices/vacuum/xiaomi.ts', "const id = 'xiaomi_miot.call';"), []);
   assert.deepEqual(found('ui/dial.ts', '// drawn like a Hue lamp\nconst hue = 3;'), []);
+  assert.match(found('features/music/deck.ts', "import { html } from 'lit-html';")[0]!, /imports lit-html/);
+  assert.match(found('features/music/deck.ts', "import { live } from 'lit-html/directives/live.js';")[0]!, /imports lit-html/);
+  assert.match(found('cards/one/index.ts', "this.shadowRoot.innerHTML = '';")[0]!, /not with draw/);
+  assert.deepEqual(found('cards/one/index.ts', "if (this.shadowRoot.innerHTML === '') list.innerHTML = '';"), []);
+  assert.deepEqual(found('ui/html.ts', "import { html } from 'lit-html';\nroot.innerHTML = esc('');"), []);
+  const uses = (names: string) => `import { ${names} } from '../../ui/html.ts';\nconst name = esc(room.name);`;
+  assert.match(found('features/music/deck.ts', uses('draw, html'))[0]!, /safe already/);
+  assert.deepEqual(found('features/music/deck.ts', uses('draw')), [], 'a view that is still a string');
   assert.match(found('core/ha.ts', '\n'.repeat(401))[0]!, /longer than 400/);
   assert.match(found('core/ha.ts', `\n${'x'.repeat(161)}`)[0]!, /line 2 is longer than 160/);
 });

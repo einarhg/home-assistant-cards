@@ -1,8 +1,8 @@
 // fancy-rooms-card: a tile per room with a bulb that glows in the light's colour, the room's
 // temperature and humidity, and how many of its bulbs are on. Tap a tile to toggle the light.
 
-import { esc } from '../../core/text.ts';
 import { roomTile, tileEntities, toggleTile } from '../../features/lights/tile.ts';
+import { html } from '../../ui/html.ts';
 import { FancyCard, fancyCss } from './base.ts';
 
 class RoomsCard extends FancyCard {
@@ -19,8 +19,11 @@ class RoomsCard extends FancyCard {
   }
 
   override render() {
-    const tiles = this.home.lit.map((room) => roomTile(this.hass, room, `data-act="toggle" data-ent="${esc(room.light)}"`, 'currentColor')).join('');
-    this.shadowRoot.innerHTML = `<style>${fancyCss}
+    const tiles = this.home.lit.map((room) => roomTile(this.hass, room, { 'data-act': 'toggle', 'data-ent': room.light }, 'currentColor'));
+    return html`<ha-card style="background:none;box-shadow:none;border:none"><div class="grid">${tiles}</div></ha-card>`;
+  }
+
+  static override styles = `${fancyCss}
         .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
         .rt{position:relative;overflow:hidden;cursor:pointer;text-align:center;padding:12px 8px 12px;border-radius:22px;
           color:var(--primary-text-color,#fff);
@@ -35,9 +38,7 @@ class RoomsCard extends FancyCard {
         .bulb{width:58px;height:58px;margin:6px auto 0;display:block}
         .shine{animation:pulse 3s ease-in-out infinite;transform-origin:32px 27px;transform-box:view-box}
         .rn{font-size:14px;font-weight:600;margin-top:4px}
-        .rm{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:12px;opacity:.78}
-      </style><ha-card style="background:none;box-shadow:none;border:none"><div class="grid">${tiles}</div></ha-card>`;
-  }
+        .rm{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:12px;opacity:.78}`;
 }
 
 export const rooms = ['fancy-rooms-card', RoomsCard, { name: 'Fancy room tiles', description: 'Room tiles with glowing bulbs' }] as const;

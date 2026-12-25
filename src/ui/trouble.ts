@@ -6,6 +6,7 @@ import { esc } from '../core/text.ts';
 import type { Problem } from '../home/rules.ts';
 import { homeStore, SETTINGS_PAGE } from '../home/store.ts';
 import type { Trouble } from '../home/store.ts';
+import { draw } from './html.ts';
 import { BOTTOM_EDGE } from './styles.ts';
 
 export const GUIDE = 'https://github.com/einarhg/home-assistant-cards/blob/main/docs/setup.md';
@@ -92,9 +93,9 @@ export class TroubleNotice {
     this.element = document.createElement('div');
     this.element.className = 'home-cards-notice';
     const root = this.element.attachShadow({ mode: 'open' });
-    root.innerHTML = `<style>${NOTICE}</style><div role="status">
+    draw(`<style>${NOTICE}</style><div role="status">
       <span>${esc(say('The home’s settings have a mistake ({place}). This is the home as it was before.', { place: first.path }))}</span>
-      <a href="/${SETTINGS_PAGE}">${say('Open the settings')}</a><button aria-label="${say('Close')}">✕</button></div>`;
+      <a href="/${SETTINGS_PAGE}">${say('Open the settings')}</a><button aria-label="${say('Close')}">✕</button></div>`, root);
     root.querySelector('button')!.addEventListener('click', () => {
       this.closed = about;
       this.draw();

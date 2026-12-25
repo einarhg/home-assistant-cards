@@ -1,6 +1,6 @@
 // Home Assistant's icons.
 
-import { esc } from '../core/text.ts';
+import { html } from './html.ts';
 
 /** An icon by its name, like mdi:sofa. */
-export const haIcon = (name?: string) => `<ha-icon icon="${esc(name)}"></ha-icon>`;
+export const haIcon = (name?: string) => html`<ha-icon icon=${name ?? ''}></ha-icon>`;

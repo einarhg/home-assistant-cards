@@ -6,6 +6,7 @@ import { dialGlowCss, dialSvg, dragDial } from '../../features/climate/dial.ts';
 import type { Room } from '../../home/home.ts';
 import { say } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
+import { draw } from '../../ui/html.ts';
 import { FancyCard, fancyCss } from './base.ts';
 
 class ClimateCard extends FancyCard {
@@ -43,7 +44,7 @@ class ClimateCard extends FancyCard {
 
   override render() {
     const cells = this.rooms.map((room) => dial(readThermostat(this.hass, room.climate, this.home, this.targets.get(room.climate!)), room)).join('');
-    this.shadowRoot.innerHTML = `<style>${fancyCss}
+    draw(`<style>${fancyCss}
         .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
         .cell{position:relative;text-align:center;padding:10px 6px 12px;border-radius:22px;
           color:var(--primary-text-color,#fff);
@@ -66,7 +67,7 @@ class ClimateCard extends FancyCard {
         .cell.drag .hit{cursor:grabbing}
         .cell.drag{border-color:color-mix(in srgb,var(--c) 70%,transparent)}
         .cell.drag .tg{opacity:1;font-weight:700}
-      </style><ha-card style="background:none;box-shadow:none;border:none"><div class="grid">${cells}</div></ha-card>`;
+      </style><ha-card style="background:none;box-shadow:none;border:none"><div class="grid">${cells}</div></ha-card>`, this.shadowRoot);
     for (const ring of this.shadowRoot.querySelectorAll<SVGElement>('.hit')) {
       ring.addEventListener('pointerdown', (ev) => dragDial(ev, ring, this.targets, ring.dataset.e!, (active) => { this.dragging = active; }));
     }

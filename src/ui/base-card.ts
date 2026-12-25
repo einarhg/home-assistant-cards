@@ -9,7 +9,7 @@
 //   get defaults()         the card's own few options; what the dashboard sets is merged over them
 //   static styles          the card's CSS (one string)
 //   signature(hass)        a string that changes whenever the card must be redrawn
-//   render()               returns body HTML for the default frame or draws into the shadow root
+//   render()               returns the body for the default frame, a template (ui/html.ts) or still a string, or draws into the shadow root
 //   onAction(data, el)     a click on an element with data-a="..."; `data` is its dataset
 // and may provide:
 //   reset()                forgets everything of the settings before: other options, or another home
@@ -22,10 +22,12 @@
 //   quietUpdate()          runs on HA updates that didn't change the signature
 //   getCardSize()
 //
-// Redrawing is cheap but resets the page (scroll inside elements, open overlays; not a toast), so
-// cards redraw only when their signature changes, not on every HA update.
+// Cards redraw only when their signature changes, not on every HA update. A template keeps the page as it is but for what changed. A
+// string resets it: scroll inside elements, open overlays, but not a toast.
 
 import { tellFailure } from './failure.ts';
+import { draw, html } from './html.ts';
+import type { Html } from './html.ts';
 import { bindPressFeedback } from './press.ts';
 import { selfUpdate } from './self-update.ts';
 import { callService, stateObj } from '../core/ha.ts';
@@ -37,7 +39,6 @@ import type { Home } from '../home/home.ts';
 import { optionHtml, troubleHtml, troubleNotice } from './trouble.ts';
 import type { Word } from '../core/languages.ts';
 import { say } from '../core/say.ts';
-import { esc } from '../core/text.ts';
 import { toastCss } from './styles.ts';
 
 type CardHass = HassStates & HassServices & SettingsHass;
@@ -82,6 +83,8 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
   /** The signature when the card was last drawn. */
   protected drawnAs: string | symbol | null = null;
   private toastTimer: ReturnType<typeof setTimeout> | undefined;
+  /** The next drawing starts over: for another home, or because something else changed the page, such as a drag. */
+  protected anew = true;
 
   constructor() {
     super();
@@ -140,13 +143,14 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
     this.resolved = undefined;
     this.begunFor = homeStore.home;
     this.drawnAs = null;
+    this.anew = true;
     if (!homeStore.home && !(this.constructor as typeof SectionCard).worksWithoutHome) {
-      this.shadowRoot.innerHTML = troubleHtml(homeStore.trouble);
+      draw(troubleHtml(homeStore.trouble), this.shadowRoot);
       return;
     }
     const wrong = homeStore.home && unknownOption(homeStore.home, this.given);
     if (wrong) {
-      this.shadowRoot.innerHTML = optionHtml(wrong);
+      draw(optionHtml(wrong), this.shadowRoot);
       return;
     }
     this.resolved = { ...this.defaults, ...this.given };
@@ -241,7 +245,7 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
 /** Cards with a single render pass must supply both halves of invalidation. */
 export abstract class BaseCard<C extends object, H extends CardHass = CardHass> extends SectionCard<C, H> {
   abstract signature(hass: H | undefined): string;
-  abstract render(): string | void;
+  abstract render(): Html | string | void;
 
   update(hass: H | undefined) {
     if (!this.shouldUpdate(hass)) {
@@ -261,20 +265,25 @@ export abstract class BaseCard<C extends object, H extends CardHass = CardHass> 
       } catch (e) {
         this.drawnAs = null;
         const text = say('Card error: {message}', { message: e instanceof Error ? e.message : '' });
-        this.shadowRoot.innerHTML = `<div style="padding:16px;color:#f66">${esc(text)}</div>`;
+        draw(html`<div style="padding:16px;color:#f66">${text}</div>`, this.shadowRoot, { anew: true });
         tellFailure(this.localName, e);
       }
     } else this.quietUpdate();
+  }
+
+  /** The body with the card's CSS, and the place for a toast. */
+  protected frame(body: Html | string): Html | string {
+    const { styles } = this.constructor as typeof SectionCard;
+    return typeof body === 'string' ? `<style>${styles}${toastCss}</style>${body}<div class="toast"></div>`
+      : html`<style>${styles}${toastCss}</style>${body}<div class="toast"></div>`;
   }
 
   private drawAll() {
     const toast = this.shadowRoot.querySelector('.toast.on');
     // Full pages can return a body, self-contained views render into the root directly.
     const body = this.render();
-    if (body !== undefined) {
-      const { styles } = this.constructor as typeof SectionCard;
-      this.shadowRoot.innerHTML = `<style>${styles}${toastCss}</style>${body}<div class="toast"></div>`;
-    }
+    if (body !== undefined) draw(this.frame(body), this.shadowRoot, { anew: this.anew });
+    this.anew = false;
     // A message that shows stays its two seconds: what it reports often causes the redraw.
     const fresh = this.shadowRoot.querySelector('.toast');
     if (toast && fresh !== toast) fresh?.replaceWith(toast);

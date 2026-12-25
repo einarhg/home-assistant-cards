@@ -34,8 +34,8 @@ All of it is one file, `dist/home-cards.js`, the same for every home. No home is
 
 In `src/`, a folder may import the ones above it in this table, never the ones below. Two kinds of device don't import
 each other, two features don't, and two cards don't: a card puts them together. `test/structure.mts` checks this on
-every test run, along with brand names outside `devices/`, cards registered elsewhere, files over 400 lines and
-lines over 160 characters.
+every test run, along with brand names outside `devices/`, cards registered elsewhere, whatever writes into a card besides `ui/html.ts`,
+files over 400 lines and lines over 160 characters.
 
 A device kind with little to know is one file, such as `devices/cover.ts`.
 
@@ -49,6 +49,8 @@ A device kind with little to know is one file, such as `devices/cover.ts`.
 | `styles.ts` | CSS | |
 | `actions.ts` (Home Map) | Decides what a tap does | Draw |
 | `*-part.ts` (Home Map) | One part of the screen, with its own state, taps and drawing | Change another part's state. It asks that part, through `card` |
+
+A new view is a template (`html` in `ui/html.ts`). The ones that are still strings [move one by one](lit-html.md).
 
 Cards extend `SectionCard` (parts that redraw on their own: Lights) or `BaseCard` (one signature, one
 drawing), both in `src/ui/base-card.ts`. A card that other cards show too, such as Movie night on the Home Map, lives in its
@@ -68,7 +70,7 @@ What goes wrong most often:
   `test/languages.mts` finds what doesn't fit in another language.
 - **Units.** Sensors are already in Home Assistant's unit. Compare and colour in °C with `celsius`, and write areas and
   times with `areaText` and `timeText`.
-- **Names from Home Assistant and the settings go through `esc`** before they go into HTML.
+- **Names from Home Assistant and the settings** are safe in a template. In a view that is still a string they go through `esc`.
 - **Say that something worked only when Home Assistant accepted it:** `card.report(card.call(…), 'Done')`.
 - **Late answers.** Use one `HistoryRequest` per history stream and a `ForecastFeed` for weather. Cancel requests and
   close subscriptions in `stop()`. An answer for the old settings must never reach the new view.
@@ -123,6 +125,7 @@ What goes wrong most often:
 | Show a time, a duration, a date or an area | `timeText`, `durationText`, `dateText`, `areaText` |
 | Know when days begin where the home is | `midnights` in `core/time.ts` |
 | Colour a temperature or a humidity | `tempColor`, `humidityColor` in `ui/colors.ts` |
+| Draw a card, or a part of it | `html`, `svg`, `attributes`, `raw` and `draw` in `ui/html.ts`. [How to write one](lit-html.md#from-a-string-to-a-template) |
 | Put a text on the screen, with a name or a number in it | `say`, `sayCount` in `core/say.ts` |
 | Turn a code into words, or make text or an address in a style safe | `humanize`, `esc`, `cssUrl` in `core/text.ts` |
 | Show a picture from Home Assistant | `pictureUrl` in `core/ha.ts` |

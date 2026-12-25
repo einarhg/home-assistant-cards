@@ -93,7 +93,7 @@ const DRAW: { [K in Device['kind']]?: (root: ShadowRoot, hass: MapHass | undefin
     const el = toned(root, appliance, isUnderWay(state) ? 'act' : isWaiting(hass, appliance) ? 'wait' : state.finished ? 'warn' : '');
     if (!el) return;
     if (state.running !== !!el.querySelector('.machine')) {
-      el.innerHTML = state.running ? runningBadge(appliance.type) : haIcon(appliance.icon ?? wordsOf(appliance).icon);
+      el.innerHTML = String(state.running ? runningBadge(appliance.type) : haIcon(appliance.icon ?? wordsOf(appliance).icon));
     }
     el.title = model.applianceText(appliance);
   },

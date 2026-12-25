@@ -5,6 +5,7 @@
 // With the `embedded` attribute (libraryElement() in music.ts) it lies over a page, which closes it: it starts with what was
 // played or added last. It sends "library-shown" when it has drawn a list, and "library-play" at once when something is to play.
 
+import { draw } from '../../ui/html.ts';
 import { bindPressFeedback } from '../../ui/press.ts';
 import { barHtml, itemsHtml, openedHtml, searchHtml, topHtml } from './browser-view.ts';
 import { esc } from '../../core/text.ts';
@@ -316,7 +317,7 @@ class MusicLibrary extends HTMLElement {
       ? `<div class="bar">${barHtml({ tabs: this.pageTabs(), tab: this.tab, open, search, adding })}</div>`
       : topHtml({ tabs: this.tabs, tab: this.tab, open, search, adding });
     const css = this.embedded ? CSS + EMBEDDED_CSS : CSS;
-    this.shadowRoot.innerHTML = `<style>${css}</style><div class="wrap">${frame}<div class="list"></div><div class="toast"></div></div>`;
+    draw(`<style>${css}</style><div class="wrap">${frame}<div class="list"></div><div class="toast"></div></div>`, this.shadowRoot);
     const input = this.shadowRoot.querySelector<HTMLInputElement>('#q');
     if (input) {
       // keys typed here must not reach HA's own shortcuts

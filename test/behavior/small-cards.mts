@@ -24,6 +24,24 @@ export const smallCards: Behavior[] = [
     },
   },
   {
+    name: 'a room’s tile stays the same one while its light changes, so its focus and its glow go on. Another home gets new ones', scenario: 'rooms-now',
+    async check(page) {
+      const result = await page.evaluate(async () => {
+        const { card, root } = window.testCard();
+        const id = 'light.demo_kitchen';
+        const tile = window.testElement(root, `[data-ent="${id}"]`, HTMLElement), shine = window.testElement(tile, '.shine', SVGElement);
+        const [glow] = shine.getAnimations();
+        tile.focus();
+        const { hass } = card, light = hass.states[id]!;
+        card.hass = { ...hass, states: { ...hass.states, [id]: { ...light, attributes: { ...light.attributes, rgb_color: [1, 2, 3] } } } };
+        const same = [shine.getAttribute('fill'), tile.style.getPropertyValue('--g'), root.activeElement === tile, !!glow && shine.getAnimations()[0] === glow];
+        await window.changeHome({ 'rooms.kitchen.name': 'Scullery' });
+        return [...same, tile.isConnected, root.querySelector(`[data-ent="${id}"] .rn`)?.textContent];
+      });
+      assert.deepEqual(result, ['rgb(1,2,3)', 'rgb(1,2,3)', true, true, false, 'Scullery']);
+    },
+  },
+  {
     name: 'press feedback is immediate, does not stack, and never sends a command on pointerdown',
     scenario: 'vacuum-docked',
     async check(page) {

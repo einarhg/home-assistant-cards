@@ -8,6 +8,7 @@ import { esc } from '../../core/text.ts';
 import { robotMotionCss, robotSvg } from '../../devices/vacuum/drawing.ts';
 import { VacuumControl, cleanedWords, moduleOf, readVacuum, vacuumColour } from '../../devices/vacuum/index.ts';
 import { keepMoving } from '../../ui/drawn.ts';
+import { draw } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { spinKeyframes } from '../../ui/styles.ts';
 import { FancyCard } from './base.ts';
@@ -76,7 +77,7 @@ class VacuumCard extends FancyCard {
             <div class="mt">${level}${progress ? `<span>${esc(progress)}</span>` : ''}</div></div></div>
           <button class="go" data-act="go">${haIcon(icon)}<span>${text}</span></button>
         </div></ha-card>`;
-    keepMoving(this.shadowRoot, () => { this.shadowRoot.innerHTML = html; });
+    keepMoving(this.shadowRoot, () => { draw(html, this.shadowRoot); });
   }
 }
 

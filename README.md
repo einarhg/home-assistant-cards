@@ -89,4 +89,4 @@ Something is wrong or missing? [Open an issue](https://github.com/einarhg/home-a
 
 ## Licence
 
-[MIT](LICENSE)
+[MIT](LICENSE). The cards contain [lit-html](https://github.com/lit/lit), which has the BSD 3-Clause licence.

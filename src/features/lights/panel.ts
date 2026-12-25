@@ -17,6 +17,7 @@ import { attrOf } from '../../core/ha.ts';
 import type { HassServices, HassStates } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
 import { Drawn } from '../../ui/drawn.ts';
+import { draw } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { lampState } from '../../devices/light/lamps.ts';
 import { SceneList } from '../../devices/light/scenes.ts';
@@ -113,13 +114,13 @@ export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
   /** The page with empty parts, and the listeners for sliders and taps on the open room. */
   private build() {
     const root = this.shadowRoot;
-    root.innerHTML = [
+    draw([
       `<style>${CSS}</style><div class="bg"></div><div class="shade"></div>`,
       `<div class="page"><div class="split${this.covering ? ' open' : ''}"><div class="card list" id="s-list"></div><div class="detail">`,
       `<button class="rb back" data-a="back" aria-label="${say('All rooms')}">${haIcon('mdi:arrow-left')}</button><div class="card room" id="s-room"></div>`,
       `<div class="card"><div class="ttl"><span>${say('Every light that is on')}</span></div><div class="every">${every()}</div></div></div></div></div>`,
       '<div class="toast"></div>',
-    ].join('');
+    ].join(''), root);
     this.built = true;
     if (this.wired) return;
     this.wired = true;

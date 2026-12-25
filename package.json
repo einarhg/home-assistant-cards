@@ -17,6 +17,9 @@
     "pictures": "node tools/pictures.mts",
     "release": "node tools/release.mts"
   },
+  "dependencies": {
+    "lit-html": "3.3.3"
+  },
   "devDependencies": {
     "@fontsource-variable/roboto": "5.3.1",
     "@mdi/js": "7.4.47",

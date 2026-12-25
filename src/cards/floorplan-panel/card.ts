@@ -14,6 +14,7 @@ import { warnings } from '../../features/warnings/warnings.ts';
 import { BaseCard } from '../../ui/base-card.ts';
 import { ThermostatTargets } from '../../devices/climate/thermostat.ts';
 import { ConfirmTap } from '../../ui/confirm-tap.ts';
+import { draw } from '../../ui/html.ts';
 import { skyGradient, skyPhase } from '../../ui/sky.ts';
 import { wireActions } from './actions.ts';
 import { CleanPart } from './clean-part.ts';
@@ -190,7 +191,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
 
   override shouldUpdate(hass: MapHass | undefined) {
     if (!this.floor) {
-      this.shadowRoot.innerHTML = `<p>${say('This home has no floor plan in its settings')}</p>`;
+      draw(`<p>${say('This home has no floor plan in its settings')}</p>`, this.shadowRoot);
       return false;
     }
     this.currentModel = new PlanModel(hass, this.home, this.floor, this.portrait, this.room);
@@ -237,7 +238,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
 
   private build() {
     this.built = true;
-    this.shadowRoot.innerHTML = `<style>${CSS}</style>${pageHtml(this.home, this.floor)}`;
+    draw(`<style>${CSS}</style>${pageHtml(this.home, this.floor)}`, this.shadowRoot);
     // These delegated listeners belong to the shadow root, which survives reconfiguration.
     if (!this.wired) {
       this.wired = true;

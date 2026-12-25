@@ -10,6 +10,7 @@ import {
 import type { ApplianceCommand } from '../../devices/appliance/index.ts';
 import { devicesOf } from '../../home/home.ts';
 import { ConfirmTap } from '../../ui/confirm-tap.ts';
+import { draw } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { FancyCard, fancyCss } from './base.ts';
 
@@ -72,7 +73,7 @@ class WasherCard extends FancyCard {
       `<div class="lw">${haIcon('mdi:basket-unfill')}<div class="t"><b>${words.waiting}</b>${words.inside}</div>`,
       `<button type="button" data-act="emptied">${say('Mark emptied')}</button></div>`,
     ].join('');
-    this.shadowRoot.innerHTML = `<style>${fancyCss}
+    draw(`<style>${fancyCss}
         .card{padding:18px 16px 16px;
           background:linear-gradient(160deg,color-mix(in srgb,${color} 16%,var(--card-background-color,#1c1f26)) 0%,var(--card-background-color,#1c1f26) 62%);
           border:1px solid color-mix(in srgb,${color} 30%,transparent);display:flex;flex-direction:column;
@@ -112,7 +113,7 @@ class WasherCard extends FancyCard {
           ${button('pause', 'mdi:pause', say('Pause'), '')}
           ${button('stop', 'mdi:stop', say('Stop'), 'stopb')}
         </div>
-      </div></ha-card>`;
+      </div></ha-card>`, this.shadowRoot);
   }
 }
 

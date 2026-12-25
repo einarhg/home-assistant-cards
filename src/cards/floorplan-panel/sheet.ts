@@ -23,6 +23,7 @@ import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { devicesIn, devicesOf } from '../../home/home.ts';
 import type { Device, MapRoom } from '../../home/home.ts';
 import { closeButton } from '../../ui/close.ts';
+import type { Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { nameHtml } from '../../ui/room-name.ts';
 import { u } from '../../ui/styles.ts';
@@ -100,7 +101,7 @@ function climateSection(model: PlanModel, room: MapRoom, pending: Target | null)
 }
 
 /** Buttons on the right of a row, each with a look and its attributes. */
-const buttons = (...list: (readonly [look: string, attrs: string, html: string] | false)[]) =>
+const buttons = (...list: (readonly [look: string, attrs: string, html: Html | string] | false)[]) =>
   `<div class="btns">${list.map((b) => b && `<button class="pill${b[0]}" ${b[1]}>${b[2]}</button>`).filter(Boolean).join('')}</div>`;
 const more = (entity: string, html: string, look = '') => [look, `data-act="more" data-e="${esc(entity)}"`, html] as const;
 

@@ -12,6 +12,9 @@ const APART = ['devices', 'features', 'cards'];
 const BRANDS = /[Xx]iaomi|\bmiot\b|[Ss]iemens|[Bb]osch|[Hh]ome ?[Cc]onnect|[Rr]oborock|[Dd]reame|[Ee]covacs|\bHue\b|'hue'|[Pp]lex|[Ss]onos|[Mm]usic[ _][Aa]ssistant|[Vv]ersatile|[Ww]eb[Oo][Ss]|[Aa]qara|[Ss]helly/;
 /** Lines in a file, and characters in a line. */
 const LONGEST = 400, WIDEST = 160;
+/** The only file that knows lit-html, and the only one that writes into a card itself: what others write there, lit-html doesn't find. */
+const DRAWS = 'ui/html.ts';
+const TEMPLATES = /^import \{[^}]*\b(?:html|svg)\b[^}]*\} from '[^']*\/html\.ts'/m;
 /** The only place that registers a card, so a card has one folder to look in, and importing a feature adds no card. */
 const CARD = /^cards\/[^/]+\/index\.ts$/;
 /** Puts every card in one file, and does nothing else. */
@@ -40,6 +43,11 @@ export function problems(sources: Source[]) {
       if (brand) out.push(`${path}: names a brand`);
     }
     if (/^import [^;]*\bdefineCard\b/m.test(text) && !CARD.test(path)) out.push(`${path}: registers a card outside src/cards/<name>/index.ts`);
+    if (path !== DRAWS) {
+      if (/from ['"]lit-html/.test(text)) out.push(`${path}: imports lit-html, not ${DRAWS}`);
+      if (/\b(?:shadowRoot|root|sr)\.innerHTML\s*=[^=]/.test(text)) out.push(`${path}: writes into a card, not with draw()`);
+      if (TEMPLATES.test(text) && /\besc\(/.test(text)) out.push(`${path}: makes a name safe that a template makes safe already`);
+    }
     const lines = text.split('\n');
     if (lines.length > LONGEST + 1) out.push(`${path}: is longer than ${LONGEST} lines`);
     lines.forEach((line, i) => { if (line.length > WIDEST) out.push(`${path}: line ${i + 1} is longer than ${WIDEST} characters`); });

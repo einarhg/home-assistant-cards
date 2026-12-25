@@ -4,12 +4,14 @@ import { attrOf, stateObj, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { clamp, oneDecimal } from '../../core/num.ts';
 import { say } from '../../core/say.ts';
-import { esc } from '../../core/text.ts';
 import { lightMembers } from '../../devices/light/lights.ts';
 import { roomLamp } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
 import { roomReadings } from '../../home/rooms.ts';
 import { bulbSvg } from '../../ui/bulb.ts';
+import { attributes, html } from '../../ui/html.ts';
+import type { Attributes } from '../../ui/html.ts';
+import { haIcon } from '../../ui/icon.ts';
 import { toggleRoom } from './controls.ts';
 import type { LightHost } from './controls.ts';
 
@@ -37,18 +39,16 @@ function readRoom(hass: HassStates | undefined, room: LitRoom) {
 }
 
 /** `tap`: the attributes by which the card knows a tap on it. `ink`: the colour of the outline. */
-export function roomTile(hass: HassStates | undefined, room: LitRoom, tap: string, ink?: string) {
+export function roomTile(hass: HassStates | undefined, room: LitRoom, tap: Attributes, ink?: string) {
   const r = readRoom(hass, room);
   const facts = [
     r.temp != null && `${oneDecimal(r.temp)}°`, r.humidity != null && `${Math.round(r.humidity)}%`,
     r.bulbsOn != null && say('{n}/{all} on', { n: r.bulbsOn, all: r.bulbs! }),
   ].filter(Boolean);
-  return [
-    `<div class="rt${r.on ? ' on' : ''}" style="--g:${r.glow}" ${tap} role="button" tabindex="0">`,
-    `<div class="ic"><ha-icon icon="${esc(room.icon || 'mdi:home')}"></ha-icon></div>`,
-    bulbSvg(r.on ? r.glow : null, { shine: 0.15 + 0.25 * r.level, ...(ink && { ink }) }),
-    `<div class="rn">${esc(room.name)}</div><div class="rm">${facts.map((fact) => `<span>${fact}</span>`).join('')}</div></div>`,
-  ].join('');
+  return html`<div class="rt${r.on ? ' on' : ''}" style="--g:${r.glow}" ${attributes(tap)} role="button" tabindex="0">
+    <div class="ic">${haIcon(room.icon || 'mdi:home')}</div>
+    ${bulbSvg(r.on ? r.glow : null, { shine: 0.15 + 0.25 * r.level, ...(ink && { ink }) })}
+    <div class="rn">${room.name}</div><div class="rm">${facts.map((fact) => html`<span>${fact}</span>`)}</div></div>`;
 }
 
 /** A tap on the tile of a room, by its light: anything on goes off, also what is in no group. */

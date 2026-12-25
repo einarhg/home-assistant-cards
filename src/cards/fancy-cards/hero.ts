@@ -13,6 +13,7 @@ import { lockDoor } from '../../features/actions/actions.ts';
 import { greetedName, homeFacts } from '../../features/warnings/facts.ts';
 import { devicesOf, lampsOf } from '../../home/home.ts';
 import { outsideReading } from '../../home/rooms.ts';
+import { draw } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { skyPhase } from '../../ui/sky.ts';
 import { FancyCard, fancyCss } from './base.ts';
@@ -53,7 +54,7 @@ class HeroCard extends FancyCard {
     const name = greetedName(hass, home);
     const picture = skyPicture(sun, skyPhase(sun.elevation), weather, lampsOn(hass, lampsOf(home)) > 0);
 
-    this.shadowRoot.innerHTML = `<style>${fancyCss}
+    draw(`<style>${fancyCss}
         .card{min-height:268px;background:#0b1220;box-shadow:0 8px 28px rgba(0,0,0,.28)}
         svg.bg{position:absolute;inset:0;width:100%;height:100%}
         .ov{position:relative;z-index:1;min-height:268px;padding:22px 26px 18px;display:flex;flex-direction:column;
@@ -92,7 +93,7 @@ class HeroCard extends FancyCard {
           </div>
           <div class="chips">${this.chips()}</div>
         </div>
-      </div></ha-card>`;
+      </div></ha-card>`, this.shadowRoot);
   }
 
   private chips() {
