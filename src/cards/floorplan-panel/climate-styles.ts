@@ -44,6 +44,7 @@ export const climateCss = `
     .cr-target{margin:6px 0 14px}
     .cr-target span{margin-top:2px}`)}
   ${onlyFor(':host(:is(.isport,.medium))', '.cr-target .cr-step{width:56px;height:56px}\n.cr-target b{font-size:40px}')}
+  ${onlyFor(':host(.stacked.narrow)', '.over-climate :is(.seg,#climate-period){flex:1 1 auto}')}
   ${onlyFor(':host(.isport)', `
     .over-climate .seg button{font-size:13px;padding:0 2px}
     .over-climate #climate-period{flex-grow:1}

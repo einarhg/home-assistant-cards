@@ -47,9 +47,12 @@ export const lightsCss = `
   .peek .lvb.held{background:rgba(20,28,54,.35);-webkit-backdrop-filter:none;backdrop-filter:none}
   .peek .lvb.held :is(.lvb-i,.lvb-b){opacity:0}
   ${onlyFor(':host(:is(.isport,.stacked))', '#lights-room{padding:12px 14px}\n.mix{height:28px}')}
+  /* With larger text the words need the room of the bars. */
+  :host(.isport) .mix{max-width:calc((1.1 - var(--text,1))*9999px);overflow:hidden}
+  :host(:is(.isport,.stacked)) .over-lights .tiles{grid-auto-rows:minmax(min-content,1fr)}
   ${onlyFor(':host(.medium)', `
     .over-lights{--room-icon:46px;--room-lamp:36px}
-    .over-lights .lvb{padding:8px 14px 8px 12px}
+    .over-lights .lvb{min-height:92px;padding:8px 14px 8px 12px}
     .over-lights .lvb-n{font-size:16px}
     .over-lights .lvb-v{font-size:18px}`)}
   ${onlyFor(':host(.medium:not(.stacked))', `
@@ -60,7 +63,7 @@ export const lightsCss = `
     .mix i{width:4px}`)}
   ${onlyFor(':host(.isport)', `
     .over-lights{--room-icon:40px;--room-lamp:30px}
-    .over-lights .lvb{grid-template:"i n" auto "i v" auto "b b" auto/auto minmax(0,1fr);gap:0 10px;padding:8px 10px}
+    .over-lights .lvb{grid-template:"i n" auto "i v" auto "b b" auto/auto minmax(0,1fr);gap:0 10px;min-height:100px;padding:8px 10px}
     .over-lights .lvb-n{font-size:15px}
     .over-lights .lvb-v{font-size:14px;justify-self:start;align-self:start}
     .over-lights .lvb-b{margin-top:9px;gap:4px}

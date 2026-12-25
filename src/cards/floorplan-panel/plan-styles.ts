@@ -4,6 +4,7 @@ import { artworkCss, FURNITURE_LINE } from '../../features/floorplan/artwork-sty
 import { BULBS_APART } from '../../features/floorplan/lamp-shape.ts';
 import { precipitationCss } from '../../features/floorplan/precipitation.ts';
 import { applianceMotionCss } from '../../devices/appliance/index.ts';
+import { splitCss } from '../../ui/room-name.ts';
 import { SKY_INK, spinKeyframes, k, u } from '../../ui/styles.ts';
 
 /** Rooms, furniture, walls, doors, the glow of the lamps. */
@@ -67,6 +68,9 @@ export const planCss = [
   '@keyframes ring{0%{transform:scale(1);opacity:.7}100%{transform:scale(3.4);opacity:0}}',
 ].join('');
 
+/** Keeps letters without a box apart from the light and the furniture below them. */
+const HALO = [2, 2, 4, 8].map((blur) => `0 0 ${blur}px #0a1226`).join();
+
 /** Radiators, curtains, and the chips and badges on the plan. The lamps' buttons are in lights-styles.ts. */
 export const fixturesCss = [
   // Radiators and curtains
@@ -86,6 +90,14 @@ export const fixturesCss = [
   .rchip:hover{border-color:white}
   .rchip.sel{background:var(--map-accent);color:${SKY_INK};box-shadow:0 0 0 3px #0e1a2e66}
   .rchip.sel .v{color:inherit!important;opacity:1}`,
+  splitCss,
+  // Where names are wider than their rooms (label-fit.ts), a label is only its letters. Its box would cover what is in the room. No mark makes
+  // it wider: the dot for somebody in the room is beside it, and a room that is picked has the colour.
+  `#over.cramped>.rchip{min-width:0;min-height:0;padding:1px 3px;border-radius:8px}
+  #over.cramped>.rchip:not(.sel,.pick,.held){background:none;border-color:transparent;box-shadow:none;text-shadow:${HALO}}
+  #over.cramped .n{line-height:1}
+  #over.cramped .dot{position:absolute;right:100%;margin:0}
+  #over.cramped .ck{display:none}`,
   '@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}',
   `.bd{width:${k(40)};height:${k(40)};border-radius:${k(13)};display:flex;align-items:center;justify-content:center;
     cursor:pointer;background:rgba(10,16,36,.6);border:1px solid rgba(255,255,255,.2);color:#fff;

@@ -24,6 +24,7 @@ import { devicesIn, devicesOf } from '../../home/home.ts';
 import type { Device, MapRoom } from '../../home/home.ts';
 import { closeButton } from '../../ui/close.ts';
 import { haIcon } from '../../ui/icon.ts';
+import { nameHtml } from '../../ui/room-name.ts';
 import { u } from '../../ui/styles.ts';
 import type { PlanModel } from './model.ts';
 import { tabsOf } from './tabs-part.ts';
@@ -41,7 +42,7 @@ export function sheetHeadHtml(model: PlanModel, room: MapRoom, lights: { anyOn: 
     : appliance && !count ? esc(model.applianceText(appliance)) : sayCount(count, '{n} light|{n} lights');
   const tap = `data-light="switch" data-n="all" aria-label="${esc(say('Toggle {name} lights', { name: room.name }))}" aria-pressed="${lights.anyOn}"`;
   return [
-    `<div class="ttl">${esc(room.name)}<div class="sub">${sub}${model.isOccupied(room) ? ` · ${say('Occupied')}` : ''}</div></div>`,
+    `<div class="ttl">${nameHtml(room.name, model.home.rooms)}<div class="sub">${sub}${model.isOccupied(room) ? ` · ${say('Occupied')}` : ''}</div></div>`,
     lights.ids.length ? `<button class="rb room-power" ${tap}>${haIcon('mdi:power')}</button>` : '', closeButton('data-act="close"'),
   ].join('');
 }

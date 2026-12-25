@@ -53,6 +53,12 @@ const shown = () => {
   const look = (root: ShadowRoot) => {
     // What slides in is where it ends up.
     for (const animation of root.getAnimations()) try { animation.finish(); } catch { /* it goes on for ever */ }
+    // The name of a room that can go on in a second line is still one word.
+    for (const split of root.querySelectorAll('.split')) {
+      const name = split.parentElement;
+      split.remove();
+      name?.normalize();
+    }
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const { parentElement: parent } = node, text = node.nodeValue!.replace(/\s+/g, ' ').trim();

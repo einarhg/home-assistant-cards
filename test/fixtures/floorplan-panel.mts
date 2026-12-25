@@ -801,7 +801,7 @@ export default {
     },
     {
       name: 'crowded',
-      about: 'A house with sixteen rooms, long names, two floors and many devices.',
+      about: 'A house with sixteen rooms, long names in one word, two floors, many lamps that are on and many devices.',
       states: { ...base, ...crowdedStates, 'media_player.demo_lounge_audio': PLAYING },
       home: crowded,
       hass: hass(NOW),

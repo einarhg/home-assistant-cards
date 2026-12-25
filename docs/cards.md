@@ -189,13 +189,20 @@ page `/home-cards`, which says what to match again. A room that its map doesn't 
   would lose more than a tenth of its size to them.
 - Larger text, which Android's apps draw without making anything else larger, gets the layout of a screen that is as much
   narrower. The top bar leaves the room to the plan: its clock doesn't grow, its other text by a fifth at most.
-- Labels on the plan that would lie on each other keep one line: the name, or the reading in Lights and Climate. When that goes for
-  at least three, and a third of those with two lines, all of them get one. If one line isn't enough they step apart, and then get
-  smaller. A badge under a label or on another badge steps aside, and where it can't, the label keeps one line for it.
+- A label is inside its own room wherever it fits there, as near as can be to its place in the settings. Outside, in a strip that is too
+  narrow for it, it stands upright.
+- Where at least three names, and a third of them all, are too wide for their rooms, all labels are only letters, without a box that covers
+  what is in the room, and have one line. Each is as large as its room allows: a long word goes on in a second line, before the ending that
+  it shares with other rooms (Schlaf-zimmer, Bade-zimmer), and letters get smaller only after that. [A soft hyphen](settings.md#roomsroom) in
+  the name says where else to split it.
+- Any other labels on the plan that would lie on each other keep one line: the name, or the reading in Lights and Climate. When that goes for
+  at least three, and a third of those with two lines, all of them get one. If one line isn't enough they step apart, and if there is no
+  room for that either, all labels are only letters. A badge under a label or on another badge steps aside, and where it can't, the label
+  keeps one line for it or goes elsewhere in its room.
 - Labels and badges stay whole at the edges of the screen.
-- A crowded plan, where names and badges would cover more than a fifth of it, has only the badges on Home that say something: what is on,
-  plays, is unlocked, waits or needs help. The others are where a tap on their room leads, and a robot is in the side panel. A device that
-  belongs to no room of the plan keeps its badge.
+- A crowded plan, where names and badges would cover more than a fifth of it or names are too wide for their rooms, has only the badges on
+  Home that say something: what is on, plays, is unlocked, waits or needs help. The others are where a tap on their room leads, and a robot
+  is in the side panel. A device that belongs to no room of the plan keeps its badge.
 - Every page keeps clear of a phone's camera and home bar. Home Assistant's app says how much room they take.
 
 ### Which lamps count

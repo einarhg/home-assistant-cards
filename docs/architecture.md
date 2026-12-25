@@ -64,7 +64,8 @@ What goes wrong most often:
 - **Texts** go through `say`, when they are drawn and not before. [How](../languages/README.md#for-whoever-changes-the-code).
 - **Longer text.** Another language needs more room than English, and Android makes the text larger, and no box. Let words wrap
   (`flex-wrap`, `min-width:min-content`), and give what holds text a smallest height, not a fixed one. `largerText` in
-  `test/behavior/common.mts` shows a card that way, and `test/languages.mts` finds what doesn't fit in another language.
+  `test/behavior/common.mts` shows a card that way, the scenario `crowded` of the Home Map has a house that is hard to fit on a phone, and
+  `test/languages.mts` finds what doesn't fit in another language.
 - **Units.** Sensors are already in Home Assistant's unit. Compare and colour in °C with `celsius`, and write areas and
   times with `areaText` and `timeText`.
 - **Names from Home Assistant and the settings go through `esc`** before they go into HTML.
@@ -131,6 +132,8 @@ What goes wrong most often:
 | Close a panel over a page | `ui/close.ts` |
 | Know how much larger than usual a phone draws text | `textScale` in `ui/text-size.ts` |
 | Keep labels and buttons on the plan off each other | `makeRoom` in `features/floorplan/label-room.ts`, which `label-fit.ts` of the Home Map measures for |
+| Find a place in a room for something of a certain size, whatever the room's shape | `placeIn`, `largestIn` in `features/floorplan/in-room.ts` |
+| Write a room's name where a long word may have to go on in a second line | `nameHtml` in `ui/room-name.ts` |
 | Fill the screen, or fix something to it, clear of Home Assistant's top bar and a phone's camera and home bar | `pageHeight`, `TOP_EDGE` and `BOTTOM_EDGE` in `ui/styles.ts` |
 | Open Home Assistant's menu where its top bar is hidden, or know how high that bar is | `ui/menu.ts` |
 | Move something from one place on the screen to another | `ui/fly.ts` |

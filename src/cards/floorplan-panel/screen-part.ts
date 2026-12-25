@@ -79,8 +79,12 @@ export class ScreenPart {
 
   /** Where labels on the plan are in each other's way. */
   makeRoom() {
-    const { style, lights, climate } = this.card;
-    this.labels.fit(style.getPropertyValue('--k'), lights.open || climate.view !== 'light');
+    const { style, lights, climate, floor, model } = this.card;
+    const scale = style.getPropertyValue('--k');
+    const rooms = floor.rooms.map(({ outline, outdoor }) => ({
+      outdoor, outline: outline.map((corner) => model.placeOnScreen(...corner)).map(([x, y]) => [x * Number(scale), y * Number(scale)] as const),
+    }));
+    this.labels.fit(scale, rooms, lights.open || climate.view !== 'light');
   }
 
   /** Phone layout: the card is taller than the screen, so popups go where the user is looking. */

@@ -19,7 +19,9 @@ const favourite = object({
 
 const room = object({
   area: maybe(about('The ID of its area in Home Assistant. Name, icon, temperature and humidity come from the area unless they are set here', areaId)),
-  name: maybe(about('What the room is called on screen. Needed without an area', text)),
+  name: maybe(about(
+    'What the room is called on screen. Needed without an area. A soft hyphen (U+00AD) in a long word says where a narrow room may split it', text,
+  )),
   icon: maybe(icon),
   light: maybe(about('The light, or the group of lights, that stands for the room', entity('light', 'switch'))),
   more_lights: maybe(about('Lights in the room that are not in that group', list(entity('light', 'switch')))),

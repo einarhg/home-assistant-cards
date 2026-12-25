@@ -21,7 +21,8 @@ export const layoutCss = [
   :host(.narrow) .head .panels{display:none}
   :host(.narrow) .low{display:flex;position:absolute;z-index:3;inset:auto 0 0;height:var(--low);align-items:start;
     border:solid #d8edff1c;border-width:1px 0 0;border-radius:0;background:#0a1226;padding:4px 6px}
-  :host(.narrow) .low button{flex:1;flex-direction:column;gap:2px;min-width:0;min-height:50px;padding:0;font-size:12px}
+  :host(.narrow) .low button{flex:1;flex-direction:column;gap:2px;min-width:0;min-height:50px;padding:0;
+    font-size:min(12px,calc(5.8vw/var(--text,1)))}
   :host(.narrow) .sheet{bottom:calc(var(--low) + var(--edge))}
   :host(.narrow) .toast{bottom:calc(var(--low) + 16px + ${BOTTOM_EDGE})}
   :host(.compact:not(.isport)) .main{flex-direction:column}

@@ -54,14 +54,15 @@ export function daysPicture(home: Home, history: HistoryResult | undefined) {
 
 /** Goes with chartCss and climateRoomCss. The card gives the tiles their frame and place. */
 export const roomDaysCss = `
-  .rd{display:grid;grid-template:auto minmax(0,1fr)/auto minmax(0,1fr) auto;align-items:baseline;gap:4px 10px;min-width:0;padding:12px 16px 10px;
+  .rd{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,auto) minmax(0,1fr) auto;align-items:baseline;gap:4px 10px;min-width:0;padding:12px 16px 10px;
     text-align:left;cursor:pointer}
   .rd.sel{outline:2px solid ${SKY};outline-offset:-1px}
   .rd:focus-visible{outline:2px solid #fff;outline-offset:1px}
-  .rd-n{font-size:17px;font-weight:600;white-space:nowrap}
+  .rd-n{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .rd small{grid-column:2;min-width:0;font-size:13px;color:#b4c1da;white-space:nowrap}
-  /* What doesn't fit beside the target goes to a line that is cut off. */
+  /* What doesn't fit goes to a line that is cut off. So does the target, because it isn't the first. */
   .rd small:not(.cr-none){display:flex;flex-wrap:wrap;height:1.6em;line-height:1.6;overflow:hidden}
+  .rd small:not(.cr-none)::before{content:'\\200b'}
   .rd small span+span::before{content:'·';margin:0 .5ch}
   .rd-v{grid-column:3;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
   .rd>:is(.cr-day,small.cr-none){grid-area:2/1/3/4;align-self:stretch;min-height:0;height:auto;margin:0}

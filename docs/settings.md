@@ -49,7 +49,7 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 | Field | Value | |
 |---|---|---|
 | `area` | ID | The ID of its area in Home Assistant. Name, icon, temperature and humidity come from the area unless they are set here |
-| `name` | text | What the room is called on screen. Needed without an area |
+| `name` | text | What the room is called on screen. Needed without an area. A soft hyphen (U+00AD) in a long word says where a narrow room may split it |
 | `icon` | icon, like `mdi:sofa` |  |
 | `light` | `light.…`, `switch.…` | The light, or the group of lights, that stands for the room |
 | `more_lights` | list of `light.…`, `switch.…` | Lights in the room that are not in that group |

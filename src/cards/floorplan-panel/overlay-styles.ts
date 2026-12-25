@@ -43,15 +43,17 @@ export const overlayCss = `
   ${onlyFor(':host(.isport)', `
     .over-btn[aria-expanded]{gap:10px}
     .over-btn[aria-expanded]>ha-icon{display:none}
+    .over-btn small{white-space:normal}
     .overlay{gap:8px}
     .over-head{min-height:44px;flex-wrap:wrap;gap:6px}
-    .tiles{font-size:16px;grid-template-columns:repeat(auto-fit,minmax(max(40%,min(100%,17ch)),1fr))}
     .over-head>b{font-size:17px;flex:1}
     .over-head>span{display:none}
     .over-head .pill{padding:0 12px;font-size:13px}
     .over-head .pill ha-icon{display:none}
     .tiles{gap:8px;grid-auto-rows:minmax(100px,1fr)}
     .tiles>*{border-radius:18px}`)}
+  ${onlyFor(':host(.stacked.narrow)', '.over-head{flex-wrap:wrap}\n.over-head>span{display:none}')}
+  ${onlyFor(':host(:is(.isport,.stacked.narrow))', '.tiles{font-size:16px;grid-template-columns:repeat(auto-fit,minmax(max(40%,min(100%,17ch)),1fr))}')}
   ${onlyFor(':host(.medium:not(.stacked))', `
     .over-btn{min-height:54px;padding:0 10px;gap:10px;border-radius:17px}
     .over-btn[aria-expanded]>ha-icon{display:none}

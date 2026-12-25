@@ -1,16 +1,37 @@
 // Measures the labels and buttons on the plan, and makes room where they collide or there are too many (features/floorplan/label-room.ts).
-// What it changes are rules by ID at the end of the card's style, so the parts that draw them don't have to know.
+// What it changes are rules by ID at the end of the card's style, so the parts that draw them don't have to know. On a cramped plan the labels
+// are .cramped as well (plan-styles.ts).
 
-import { makeRoom } from '../../features/floorplan/label-room.ts';
-import type { Space } from '../../features/floorplan/label-room.ts';
+import { isCramped, makeRoom } from '../../features/floorplan/label-room.ts';
+import type { Label, Space } from '../../features/floorplan/label-room.ts';
 
 /** A badge that says nothing but what its device is, and that all is well. Its room has it too, unless it is marked as alone. */
 const QUIET = ':is(.bd:not(.warn,.bad,.act,.hot,.wait),.spk:not(.on,.paused)):not([data-alone])';
+/** What a label's box adds to its name. */
+const BOX = 10;
+/** A name in as many lines as it can have. */
+const SPLIT = 'display:block;width:min-content;white-space:normal;text-align:center';
+
+const spot = (el: HTMLElement) => ({ id: el.id, x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight });
+/** The two lines of a label: its room's name, and what the view says about the room. */
+const linesOf = (el: HTMLElement) => [el.querySelector<HTMLElement>('.n')!, el.querySelector<HTMLElement>('.v')!] as const;
+const lettersOf = (el: HTMLElement) => parseFloat(getComputedStyle(el).fontSize);
+/** How wide the dot for somebody in the room is, while it is there. */
+function markOf(el: HTMLElement) {
+  const dot = el.querySelector<HTMLElement>('.dot');
+  return dot?.offsetWidth ? dot.offsetWidth + parseFloat(getComputedStyle(dot).marginRight) : 0;
+}
+/** Its size without one of its lines. */
+const without = (line: HTMLElement, kept: HTMLElement, { w, h }: { w: number; h: number }) =>
+  ({ w: w - Math.max(0, line.offsetWidth - kept.offsetWidth), h: h - line.offsetHeight });
+
+/** What makeRoom has to know about a room, with its corners in pixels on the plan. */
+export type RoomSpace = Pick<Label, 'outline' | 'outdoor'>;
 
 export class LabelFit {
   private readonly root: ShadowRoot;
-  /** What was measured last, the style that has the result, and how many rules that is. */
-  private last: { sizes?: string; sheet?: CSSStyleSheet; rules: number } = { rules: 0 };
+  /** What was measured last and on which plan, the style that has the result, and how many rules that is. */
+  private last: { sizes?: string; over?: HTMLElement; sheet?: CSSStyleSheet; rules: number } = { rules: 0 };
 
   constructor(root: ShadowRoot) {
     this.root = root;
@@ -18,41 +39,66 @@ export class LabelFit {
 
   /**
    * Measures only when something has another size or place than the last time. A plan that turns moves everything at the same scale.
-   * `scale`: of the plan. `reading`: the view is about the rooms' readings, so a label with room for one line keeps that and not the name.
+   * `scale`: of the plan. `rooms`: in the order of their labels. `reading`: the view is about the rooms' readings, so a label with room for one
+   * line keeps that and not the name.
    */
-  fit(scale: string, reading: boolean) {
+  fit(scale: string, rooms: readonly RoomSpace[], reading: boolean) {
     const { root } = this;
     const sheet = root.querySelector('style')?.sheet;
-    if (!sheet) return;
+    const over = root.getElementById('over');
+    if (!sheet || !over) return;
     const labels = [...root.querySelectorAll<HTMLElement>('.rchip')];
     const buttons = [...root.querySelectorAll<HTMLElement>('.over>:is(.bd,.spk,.fx)')];
     // Digits are all as wide, so a reading that changes keeps its size.
-    const letters = labels[0] && getComputedStyle(labels[0].querySelector('.n')!).fontSize;
+    const letters = labels[0] && lettersOf(linesOf(labels[0])[0]);
     const sizes = [scale, root.host.clientWidth, root.host.className, reading, letters,
       ...[...labels, ...buttons].map((el) => `${el.id} ${el.className} ${el.style.left} ${el.style.top} ${el.textContent?.length}`)].join();
     const { last } = this;
-    if (sizes === last.sizes && sheet === last.sheet) return;
+    if (sizes === last.sizes && over === last.over && sheet === last.sheet) return;
     if (sheet === last.sheet) while (last.rules--) sheet.deleteRule(sheet.cssRules.length - 1);
     const before = sheet.cssRules.length;
+    const rule = (selector: string, css: string) => sheet.insertRule(`${selector}{${css}}`, sheet.cssRules.length);
+    const of = (id: string) => `#${CSS.escape(id)}`;
 
-    const spot = (el: HTMLElement) => ({ id: el.id, x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight });
-    const room = makeRoom(labels.filter((el) => el.offsetWidth).map((el) => {
-      const [name, value] = [el.querySelector<HTMLElement>('.n')!, el.querySelector<HTMLElement>('.v')!];
-      const box = spot(el);
-      const two = value.offsetWidth > 0;
-      const [kept, other] = reading && two ? [value, name] : [name, value];
-      const short = two ? { w: box.w - Math.max(0, other.offsetWidth - kept.offsetWidth), h: box.h - other.offsetHeight } : undefined;
-      const dot = el.querySelector<HTMLElement>('.dot');
-      const mark = dot?.offsetWidth ? dot.offsetWidth + parseFloat(getComputedStyle(dot).marginRight) : 0;
-      return { ...box, short, mark, letters: parseFloat(getComputedStyle(kept).fontSize) };
-    }), buttons.filter((el) => el.offsetWidth).map((el) => ({ ...spot(el), quiet: el.matches(QUIET) })), this.space());
+    over.classList.remove('cramped');
+    const shown = labels.filter((el) => el.offsetWidth);
+    const roomOf = (el: HTMLElement) => rooms[labels.indexOf(el)];
+    const reads = (el: HTMLElement) => reading && linesOf(el)[1].offsetWidth > 0;
+    const spots = buttons.filter((el) => el.offsetWidth).map((el) => ({ ...spot(el), quiet: el.matches(QUIET) }));
+    const space = this.space();
+    let room = makeRoom(shown.map((el): Label => {
+      const [name, value] = linesOf(el);
+      const [kept, other] = reads(el) ? [value, name] : [name, value];
+      return { ...spot(el), short: value.offsetWidth ? without(other, kept, spot(el)) : undefined, mark: markOf(el), letters: lettersOf(kept), ...roomOf(el) };
+    }), spots, space);
+    // By the names alone, so that the labels look the same on every tab.
+    const names = shown.map((el) => {
+      const [{ offsetWidth, offsetHeight }] = linesOf(el);
+      return { ...spot(el), w: offsetWidth - markOf(el) + BOX, h: offsetHeight + BOX, ...roomOf(el) };
+    });
+    if (isCramped(names) || room.smaller.size) {
+      // Each has one line and no box, and a name is measured split as well.
+      const values = new Set(shown.filter(reads));
+      over.classList.add('cramped');
+      for (const el of shown) rule(`${of(el.id)} ${values.has(el) ? '.n' : '.v'}`, 'display:none');
+      const whole = shown.map(spot);
+      const split = rule('.rchip .n', SPLIT);
+      room = makeRoom(shown.map((el, i): Label => {
+        const [name, value] = linesOf(el);
+        return { ...whole[i]!, split: { w: el.offsetWidth, h: el.offsetHeight }, letters: lettersOf(values.has(el) ? value : name), ...roomOf(el) };
+      }), spots, space);
+      sheet.deleteRule(split);
+    }
 
-    const rule = (id: string, inside: string, css: string) => sheet.insertRule(`#${CSS.escape(id)}${inside}{${css}}`, sheet.cssRules.length);
-    for (const id of room.short) rule(id, reading ? ' .n' : ' .v', 'display:none');
-    room.smaller.forEach((part, id) => rule(id, '', `transform:translate(-50%,-50%) scale(${part.toFixed(3)})`));
-    room.aside.forEach(([x, y], id) => rule(id, '', `translate:${x.toFixed(1)}px ${y.toFixed(1)}px`));
-    for (const id of room.hidden) rule(id, '', 'display:none!important');
-    this.last = { sizes, sheet, rules: sheet.cssRules.length - before };
+    for (const id of room.short) rule(`${of(id)} ${reading ? '.n' : '.v'}`, 'display:none');
+    for (const id of room.split) rule(`${of(id)} .n`, SPLIT);
+    for (const { id } of shown) {
+      const part = room.smaller.get(id), upright = room.upright.has(id);
+      if (part || upright) rule(of(id), `transform:translate(-50%,-50%)${upright ? ' rotate(-90deg)' : ''}${part ? ` scale(${part.toFixed(3)})` : ''}`);
+    }
+    room.aside.forEach(([x, y], id) => rule(of(id), `translate:${x.toFixed(1)}px ${y.toFixed(1)}px`));
+    for (const id of room.hidden) rule(of(id), 'display:none!important');
+    this.last = { sizes, over, sheet, rules: sheet.cssRules.length - before };
   }
 
   /**

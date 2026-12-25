@@ -13,6 +13,7 @@ import { devicesOf } from '../../home/home.ts';
 import type { Floor, Lamp, MapRoom } from '../../home/home.ts';
 import { points } from '../../home/plan.ts';
 import { haIcon } from '../../ui/icon.ts';
+import { nameHtml } from '../../ui/room-name.ts';
 import { badgesHtml } from './badges.ts';
 import type { PlanModel } from './model.ts';
 
@@ -136,7 +137,7 @@ function overlayHtml(model: PlanModel) {
     const [x, y] = (portrait && room.labelPortrait) || room.label;
     return [
       `<div class="rchip" id="rc${i}" data-room="${i}" ${place(x, y)}><div class="n"><ha-icon class="ck" icon="mdi:check"></ha-icon>`,
-      `<span class="dot"></span>${esc(room.name)}</div><div class="v" id="rv${i}"></div></div>`,
+      `<span class="dot"></span>${nameHtml(room.name, home.rooms)}</div><div class="v" id="rv${i}"></div></div>`,
     ].join('');
   });
   const screen = films && model.placed('tv').find((tv) => tv === filmTv(home))?.at;
