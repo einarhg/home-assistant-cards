@@ -53,9 +53,13 @@ Run `npm run plan` after each one, and look at `config/local/preview/<floor>.png
 8. **Devices.** `at` in each device, inside its room. For a robot it is the dock. A TV with `turn` is drawn there, `width` wide, and
    lights the floor in front of it while it is on. 0 faces down the plan, 90 to the left, 180 up and 270 to the right, and one
    across a corner is between two of them.
-9. **Furniture,** only what helps to recognise the room: bed, sofa, table, kitchen counter, bath.
+9. **Furniture.** Begin with what helps to recognise the room: bed, sofa, table, kitchen counter, bath.
    [The symbols](settings.md#symbols-for-furniture) are drawn round their middle, with their back at the top. `turn` is
-   clockwise: 90 puts the back to the right, 180 to the bottom, 270 to the left.
+   clockwise: 90 puts the back to the right, 180 to the bottom, 270 to the left. `mirror` swaps left and right before that.
+
+   Each is drawn for its `size`: a wide sofa has more cushions, and no corner is squeezed. When somebody knows the model, look it up. One
+   centimetre on the maker's page is 0.85 units, and `colour` is for its wood or its fabric. A model never gets a symbol of its own. When
+   something is missing, add a symbol that other homes can use too, or put it into the home's [own drawing](#your-own-drawing).
 10. **`north`:** degrees clockwise from the top of the plan to north. The sun comes in through the right windows only
     if this is right.
 
@@ -100,6 +104,7 @@ These classes give your lines the look of the symbols, and change with the plan'
 | Class | For |
 |---|---|
 | `f` | The lines of furniture. A second class changes them: `solid` fills the shape a little, `thin` draws finer lines, `seat` is a seat, with clearer lines, `rug`, `plant`, `pot`, `knob`, `bbq` a grill, `bars` its warm bars, `ghost` something that isn't always there. The light and the colour of the room show through all of them |
+| `f` with `base`, `top`, … | What the symbols are made of, from the floor up: `base` the dark bottom of a piece, `top` a hard surface, `wood`, `pad` what is thick, such as an armrest, `soft` a cushion, `hollow` a bowl, `rod` a handle or a tap, `glass`, `fine` the thinnest lines, such as grain, and the `fringe` of a rug |
 | `soil`, `lf`, `vn` | The earth in a pot, a leaf and its veins |
 | `tub` | The water in the layer `tub`. It is filled with a gradient `id="water"` from `defs` |
 | `steam` | A group of up to three rising lines, over the tub or the shower |

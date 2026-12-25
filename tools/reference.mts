@@ -11,7 +11,7 @@ import type { Described } from '../src/devices/facts.ts';
 import { otherModules } from '../src/devices/other/index.ts';
 import { playerModules } from '../src/devices/player/index.ts';
 import { vacuumModules } from '../src/devices/vacuum/index.ts';
-import { SYMBOLS } from '../src/features/floorplan/furniture.ts';
+import { SYMBOLS } from '../src/features/floorplan/furniture/index.ts';
 
 type Schema = Record<string, unknown>;
 
@@ -87,9 +87,10 @@ export const reference = () => [
   'The names for `entities`. `npm run report -- --draft` and the settings page find them by the end of the entity ID.', '',
   ...roles([...vacuumModules, ...applianceModules, ...playerModules, ...otherModules]),
   '## Symbols for furniture', '',
-  'Seen from above, with the back at the top. The size is used when `size` is left out.', '',
-  '| Symbol | Usual size, metres |', '|---|---|',
-  ...Object.entries(SYMBOLS).map(([name, { size }]) => `| \`${name}\` | ${size.join(' × ')} |`), '',
+  'Seen from above, with the back at the top, and left and right as seen from the front. The size is used when `size` is left out.',
+  'Before 2.2.0 there were fewer of them. What the cards don\'t know isn\'t drawn.', '',
+  '| Symbol | Usual size, metres | |', '|---|---|---|',
+  ...Object.entries(SYMBOLS).map(([name, { size, about }]) => `| \`${name}\` | ${size.join(' × ')} | ${about ?? ''} |`), '',
 ].join('\n');
 
 if (/reference\.mts$/.test(process.argv[1] || '')) {

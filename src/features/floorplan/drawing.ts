@@ -2,7 +2,8 @@
 // the same walls.
 
 import type { Floor } from '../../home/home.ts';
-import { furnitureSvg } from './furniture.ts';
+import { SOFT } from './artwork-styles.ts';
+import { furnitureSvg } from './furniture/index.ts';
 
 export const RADIATOR_GLOW =
   `<defs><radialGradient id="rgl"><stop offset="0" stop-color="#e48f57" stop-opacity=".6"/>
@@ -20,4 +21,7 @@ export const wallsSvg = ({ paths: { outer, inner, windows, railing } }: Pick<Flo
   ].join('');
 };
 
-export const furniture = (floor: Floor) => (floor.layers.furniture ?? '') + furnitureSvg(floor.furniture, floor.unitsPerMetre);
+export function furniture(floor: Floor) {
+  const pieces = (floor.layers.furniture ?? '') + furnitureSvg(floor.furniture, floor.unitsPerMetre);
+  return pieces && SOFT + pieces;
+}

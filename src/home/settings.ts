@@ -178,8 +178,10 @@ const floor = object({
   furniture: maybe(about('Drawn from the project\'s own symbols', list(object({
     symbol: text,
     at: about('Its middle', point),
-    size: maybe(about('Width and depth', point)),
+    size: maybe(about('Its own width and depth, in plan units. It is drawn for that size', point)),
     turn: maybe(about('Degrees clockwise', number)),
+    mirror: maybe(about('Swaps its left and its right, for a sofa whose chaise longue is on the left, seen from the front. New in 2.2.0', flag)),
+    colour: maybe(about('Of its wood or its fabric, like #9a7148 for oak. The light of the room shows through it. New in 2.2.0', colour)),
   })))),
   artwork: maybe(about('Your own SVG drawing, in plan coordinates. docs/floor-plan.md says which layers and names it may use', drawing)),
 });

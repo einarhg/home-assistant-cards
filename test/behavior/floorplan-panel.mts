@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
+import { SYMBOLS } from '../../src/features/floorplan/furniture/index.ts';
 import { fitsPhone, overPhone, swipe } from './common.mts';
 import type { Behavior } from './common.mts';
 
@@ -1034,13 +1035,37 @@ export const floorplanPanel: Behavior[] = [
         return root.querySelector('#plan')!.getAnimations({ subtree: true }).flatMap((animation) => {
           const { effect } = animation;
           if (!(animation instanceof CSSAnimation) || !(effect instanceof KeyframeEffect) || effect.getTiming().iterations !== Infinity) return [];
-          return [{ name: animation.animationName, still: !!effect.target?.closest('.plan>:is(.map,.walls)') }];
+          return [{ name: animation.animationName, still: !!effect.target?.closest('.plan>:is(.map,.furniture,.walls)') }];
         });
       });
       assert.deepEqual(moving.filter(({ still }) => still), []);
       for (const name of expected) assert.ok(moving.some((one) => one.name === name), `${name} is missing: ${[...new Set(moving.map((one) => one.name))].join(', ')}`);
     },
   })),
+  {
+    name: 'the light and the colour of the room show through every piece of furniture, and a tap reaches the floor below', scenario: 'now',
+    async check(page) {
+      // All of them on one spot, every other one in a colour of its own. Only a Christmas tree hides the floor.
+      const furniture = Object.keys(SYMBOLS).filter((symbol) => symbol !== 'christmas-tree')
+        .map((symbol, i) => ({ symbol, at: [470, 690], ...(i % 2 && { colour: '#9a7148' }) }));
+      await page.evaluate((furniture) => window.changeHome({ 'plan.floors.0.furniture': furniture }), furniture);
+      const { covered, soft, hit } = await page.evaluate(() => {
+        const { root } = window.testCard();
+        const looks = Array.from(root.querySelectorAll('.furniture .f'), (el) => getComputedStyle(el).fill);
+        const map = window.testElement(root, '.map>g', SVGGElement);
+        const at = new DOMPoint(430, 705).matrixTransform(map.getScreenCTM()!);
+        return {
+          covered: looks.filter((fill) => fill.startsWith('rgb')).map((fill) => Number(/^rgba.*, ([\d.]+)\)$/.exec(fill)?.[1] ?? 1)),
+          soft: looks.some((fill) => fill.includes('#furniture-soft'))
+            && Array.from(root.querySelectorAll('#furniture-soft stop'), (stop) => Number(getComputedStyle(stop).stopOpacity)),
+          hit: root.elementFromPoint(at.x, at.y)?.classList.contains('floor'),
+        };
+      });
+      assert.ok(covered.length > 100 && Math.max(...covered) < 0.6, `one covers ${Math.max(...covered)}`);
+      assert.ok(soft && soft.length === 2 && Math.max(...soft) < 0.3);
+      assert.equal(hit, true);
+    },
+  },
   {
     name: 'a tap reaches the floor through the tub, the snow and the walls’ drawing, and a curtain takes its own', scenario: 'weather-snowing-wind',
     async check(page) {

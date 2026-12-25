@@ -1,15 +1,31 @@
-// How furniture looks on the plan: the symbols (furniture.ts), and the classes for a home's own drawing. Homes use these
+// How furniture looks on the plan: the symbols (furniture/), and the classes for a home's own drawing. Homes use these
 // names in their settings, so they stay. docs/floor-plan.md lists them.
 
 /** The lines of furniture and the inside of what is solid. The light and the colour of the floor show through both. */
 export const FURNITURE_LINE = 'rgba(225,235,255,.32)';
 export const FURNITURE_FILL = 'rgba(255,255,255,.045)';
 
+/** The filling of what is soft: lighter in the middle, whichever way it is turned. Once in a drawing with furniture. */
+export const SOFT = '<defs><radialGradient id="furniture-soft"><stop stop-color="#e1ebff" stop-opacity=".2"/>'
+  + '<stop offset="1" stop-color="#e1ebff" stop-opacity=".07"/></radialGradient></defs>';
+
 export const artworkCss = [
   `.f{fill:none;stroke:${FURNITURE_LINE};stroke-width:2;stroke-linejoin:round;stroke-linecap:round}`,
   `.f.solid{fill:${FURNITURE_FILL}}`,
   '.f.thin{stroke:rgba(225,235,255,.2);stroke-width:1.5}',
-  '.f.rug{fill:rgba(255,255,255,.025);stroke:rgba(225,235,255,.16);stroke-dasharray:2 6}',
+  '.f.rug{fill:rgba(225,235,255,.035);stroke:rgba(225,235,255,.17);stroke-width:1.5}',
+  '.f.fringe{stroke:rgba(225,235,255,.17);stroke-width:5;stroke-dasharray:1.2 3.4;stroke-linecap:butt}',
+  // From the floor up: the piece's shadow, its dark bottom, what is hard on it and what is soft, and what is hollow
+  '.shade{fill:rgba(2,6,18,.22);stroke:rgba(2,6,18,.14);stroke-width:9;stroke-linejoin:round}',
+  '.f.base{fill:rgba(8,14,34,.3);stroke:rgba(225,235,255,.3)}',
+  '.f.pad{fill:rgba(225,235,255,.1);stroke:rgba(225,235,255,.26);stroke-width:1.5}',
+  '.f.soft{fill:url(#furniture-soft);stroke:rgba(225,235,255,.26);stroke-width:1.5}',
+  '.f.top{fill:rgba(225,235,255,.07);stroke:rgba(225,235,255,.26);stroke-width:1.5}',
+  '.f.wood{fill:rgba(255,214,165,.1);stroke:rgba(255,226,192,.32);stroke-width:1.5}',
+  '.f.hollow{fill:rgba(4,9,26,.32);stroke:rgba(225,235,255,.2);stroke-width:1.5}',
+  '.f.fine{stroke:rgba(225,235,255,.13);stroke-width:1}',
+  '.f.rod{stroke:rgba(225,235,255,.45);stroke-width:3}',
+  '.f.glass{stroke:rgba(160,220,255,.5);stroke-width:2}',
   '.f.plant{stroke:rgba(120,220,150,.55)}',
   `.f.bbq{fill:${FURNITURE_FILL};stroke:rgba(225,235,255,.28)}`,
   '.f.bars{stroke:rgba(255,175,120,.4);stroke-width:2}',

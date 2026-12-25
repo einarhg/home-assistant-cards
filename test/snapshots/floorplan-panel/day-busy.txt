@@ -77,52 +77,135 @@
 <polygon class="floor" id="fl-8" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
 <g class="glow" clip-path="url(#cl-floor)">
 <image class="lm" id="lm0" x="0.5" y="0.5" width="1280" height="960" preserveAspectRatio="none" opacity="0"></image>
-<image class="lm" id="lm1" x="0.5" y="0.5" width="1280" height="960" preserveAspectRatio="none" opacity="1" href="data:image/png c4709fdf"></image></g>
-<g pointer-events="none">
-<g transform="translate(68 420) rotate(270) scale(2.100 0.520)">
-<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="2"></rect></g>
-<g transform="translate(68 360) rotate(270) scale(0.510 0.425)">
-<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="8"></rect>
-<rect class="f" vector-effect="non-scaling-stroke" x="-34" y="-28" width="68" height="64" rx="12"></rect>
-<circle class="f" vector-effect="non-scaling-stroke" cx="0" cy="4" r="5"></circle></g>
-<g transform="translate(68 470) rotate(270) scale(0.510 0.510)">
-<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="4"></rect>
-<circle class="f" vector-effect="non-scaling-stroke" cx="-22" cy="-22" r="15"></circle>
-<circle class="f" vector-effect="non-scaling-stroke" cx="22" cy="-22" r="15"></circle>
-<circle class="f" vector-effect="non-scaling-stroke" cx="-22" cy="22" r="15"></circle>
-<circle class="f" vector-effect="non-scaling-stroke" cx="22" cy="22" r="15"></circle></g>
-<g transform="translate(205 555) rotate(0) scale(0.935 0.935)">
-<circle class="f" vector-effect="non-scaling-stroke" cx="0" cy="0" r="50"></circle></g>
-<g transform="translate(500 690) rotate(180) scale(1.870 0.765)">
-<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="8"></rect>
-<path class="f" vector-effect="non-scaling-stroke" d="M-50 -22H50M-38 -22V50M38 -22V50M0 -22V50"></path></g>
-<g transform="translate(470 600) rotate(0) scale(1.700 1.190)">
-<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="3"></rect>
-<rect class="f" vector-effect="non-scaling-stroke" x="-44" y="-42" width="88" height="84" rx="2"></rect></g>
-<g transform="translate(1070 560) rotate(0) scale(1.360 1.700)">
-<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="5"></rect>
-<rect class="f" vector-effect="non-scaling-stroke" x="-44" y="-44" width="40" height="20" rx="5"></rect>
-<rect class="f" vector-effect="non-scaling-stroke" x="4" y="-44" width="40" height="20" rx="5"></rect>
-<path class="f" vector-effect="non-scaling-stroke" d="M-50 -14H50"></path></g>
-<g transform="translate(1205 640) rotate(90) scale(1.530 0.510)">
-<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="2"></rect>
-<path class="f" vector-effect="non-scaling-stroke" d="M0 -50V50M-50 50L50 -50"></path></g>
-<g transform="translate(865 620) rotate(90) scale(1.190 0.595)">
-<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="4"></rect>
-<rect class="f" vector-effect="non-scaling-stroke" x="-20" y="-40" width="40" height="22" rx="3"></rect></g>
-<g transform="translate(800 620) rotate(270) scale(0.383 0.383)">
-<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-36" width="100" height="86" rx="14"></rect>
-<path class="f" vector-effect="non-scaling-stroke" d="M-50 -50H50"></path></g>
-<g transform="translate(105 152) rotate(0) scale(0.510 0.510)">
-<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="6"></rect>
-<circle class="f" vector-effect="non-scaling-stroke" cx="0" cy="6" r="30"></circle></g>
-<g transform="translate(585 80) rotate(0) scale(0.340 0.552)">
-<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="28" rx="6"></rect>
-<ellipse class="f" vector-effect="non-scaling-stroke" cx="0" cy="14" rx="42" ry="36"></ellipse></g>
-<g transform="translate(770 210) rotate(0) scale(0.765 0.765)">
-<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="3"></rect>
-<path class="f" vector-effect="non-scaling-stroke" d="M-50 -50L50 50M50 -50L-50 50"></path>
-<circle class="f" vector-effect="non-scaling-stroke" cx="0" cy="0" r="6"></circle></g></g></g></svg>
+<image class="lm" id="lm1" x="0.5" y="0.5" width="1280" height="960" preserveAspectRatio="none" opacity="1" href="data:image/png c4709fdf"></image></g></g></svg>
+<svg class="furniture" viewBox="0 0 1280 960" preserveAspectRatio="xMidYMid meet">
+<g transform="translate(0 0)">
+<defs>
+<radialGradient id="furniture-soft">
+<stop stop-color="#e1ebff" stop-opacity=".2"></stop>
+<stop offset="1" stop-color="#e1ebff" stop-opacity=".07"></stop></radialGradient></defs>
+<defs>
+<g id="furniture-1">
+<rect x="-105" y="-26" width="210" height="52" rx="1.7" transform="translate(68 420) rotate(270)"></rect>
+<path d="M-16.7 -6.9Q-16.1 -13.8 -9.2 -13.8L9.2 -13.8Q16.1 -13.8 16.7 -6.9L18.5 12.3Q19.1 19.1 12.2 19.1L-12.2 19.1Q-19.1 19.1 -18.5 12.3Z" transform="translate(800 620) rotate(270)"></path></g>
+<g id="furniture-2">
+<rect x="-25.5" y="-21.3" width="51" height="42.5" rx="4.3" transform="translate(68 360) rotate(270)"></rect>
+<rect x="-25.5" y="-25.5" width="51" height="51" rx="2.5" transform="translate(68 470) rotate(270)"></rect>
+<circle cx="0" cy="0" r="46.8" transform="translate(205 555)"></circle>
+<rect x="-93.5" y="-38.3" width="187" height="76.5" rx="7.6" transform="translate(500 690) rotate(180)"></rect>
+<rect x="-68" y="-85" width="136" height="170" rx="5.1" transform="translate(1070 560)"></rect>
+<rect x="-76.5" y="-25.5" width="153" height="51" rx="1.7" transform="translate(1205 640) rotate(90)"></rect>
+<rect x="-59.5" y="-29.7" width="119" height="59.5" rx="2.5" transform="translate(865 620) rotate(90)"></rect>
+<rect x="-25.5" y="-25.5" width="51" height="51" rx="3.4" transform="translate(105 152)"></rect>
+<path d="M-17 -25.1Q-17 -27.6 -14.4 -27.6L14.4 -27.6Q17 -27.6 17 -25.1L17 -14.7Q17 -12.2 14.4 -12.2L-14.4 -12.2Q-17 -12.2 -17 -14.7ZM-15.6 7.2a15.6 20.4 0 1 1 31.3 0a15.6 20.4 0 1 1 -31.3 0Z" transform="translate(585 80)"></path>
+<rect x="-38.3" y="-38.3" width="76.5" height="76.5" rx="1.7" transform="translate(770 210)"></rect></g>
+<mask id="furniture-floor" x="-25%" y="-25%" width="150%" height="150%">
+<path fill="#fff" d="M-9999-9999H9999V9999H-9999Z"></path>
+<use href="#furniture-1"></use>
+<use href="#furniture-2"></use></mask>
+<mask id="furniture-free" x="-25%" y="-25%" width="150%" height="150%">
+<path fill="#fff" d="M-9999-9999H9999V9999H-9999Z"></path>
+<use href="#furniture-2"></use></mask></defs>
+<g mask="url(#furniture-floor)">
+<g transform="translate(470 600)">
+<rect x="-85" y="-59.5" width="170" height="119" rx="1.7" class="f rug"></rect>
+<path d="M-85 -57.8V57.8M85 -57.8V57.8" class="f fringe"></path>
+<rect x="-78.2" y="-52.7" width="156.4" height="105.4" rx="1.7" class="f fine"></rect>
+<rect x="-74.8" y="-49.3" width="149.6" height="98.6" rx="1.7" class="f fine"></rect>
+<rect x="-64.6" y="-39.1" width="129.2" height="78.2" rx="1.7" class="f fine"></rect></g>
+<g class="shade" transform="translate(0 4)">
+<use href="#furniture-1"></use>
+<use href="#furniture-2"></use></g></g>
+<g mask="url(#furniture-free)">
+<g transform="translate(68 420) rotate(270)">
+<rect x="-105" y="-26" width="210" height="52" rx="1.7" class="f base"></rect>
+<rect x="-105" y="-26" width="210" height="49.5" rx="1.7" class="f top"></rect>
+<path d="M-105 -23.4H105M-52.5 20.1V26M0 20.1V26M52.5 20.1V26" class="f thin"></path></g>
+<g transform="translate(800 620) rotate(270)">
+<path d="M-16.7 -6.9Q-16.1 -13.8 -9.2 -13.8L9.2 -13.8Q16.1 -13.8 16.7 -6.9L18.5 12.3Q19.1 19.1 12.2 19.1L-12.2 19.1Q-19.1 19.1 -18.5 12.3Z" class="f base"></path>
+<path d="M-13 -5.4Q-12.5 -10.7 -7.2 -10.7L7.2 -10.7Q12.5 -10.7 13 -5.4L14.4 9.6Q14.9 14.9 9.5 14.9L-9.5 14.9Q-14.9 14.9 -14.4 9.6Z" class="f soft"></path>
+<path d="M-16.1 -13.8Q0 -22.2 16.1 -13.8" class="f rod"></path></g></g>
+<g transform="translate(68 360) rotate(270)">
+<rect x="-25.5" y="-21.3" width="51" height="42.5" rx="4.3" class="f base"></rect>
+<rect x="-25.5" y="-21.3" width="51" height="42.5" rx="4.3" class="f top"></rect>
+<rect x="-22.1" y="-12.8" width="44.2" height="30.6" rx="6" class="f hollow"></rect>
+<circle cx="0" cy="4.3" r="2.2" class="f thin"></circle>
+<path d="M0 -16.6v12.8" class="f rod"></path>
+<circle cx="0" cy="-16.6" r="2.2" class="f knob"></circle></g>
+<g transform="translate(68 470) rotate(270)">
+<rect x="-25.5" y="-25.5" width="51" height="51" rx="2.5" class="f base"></rect>
+<rect x="-23.8" y="-23.8" width="47.6" height="47.6" rx="2.5" class="f hollow"></rect>
+<circle cx="-11.7" cy="-12.8" r="8.7" class="f thin"></circle>
+<circle cx="-11.7" cy="-12.8" r="4.8" class="f thin"></circle>
+<circle cx="11.7" cy="-12.8" r="6.6" class="f thin"></circle>
+<circle cx="11.7" cy="-12.8" r="3.6" class="f thin"></circle>
+<circle cx="-11.7" cy="8.7" r="6.6" class="f thin"></circle>
+<circle cx="-11.7" cy="8.7" r="3.6" class="f thin"></circle>
+<circle cx="11.7" cy="8.7" r="8.7" class="f thin"></circle>
+<circle cx="11.7" cy="8.7" r="4.8" class="f thin"></circle>
+<path d="M-9.2 20.9H9.2" class="f thin"></path></g>
+<g transform="translate(205 555)">
+<circle cx="0" cy="0" r="46.8" class="f base"></circle>
+<circle cx="0" cy="0" r="46.8" class="f wood"></circle>
+<path d="M11 -6.4L11 -42.6M-11 -6.4L-11 -42.6M22.1 -12.8L22.1 -38.4M-22.1 -12.8L-22.1 -38.4M33.1 -19.1L33.1 -30.2M-33.1 -19.1L-33.1 -30.2M0 12.8L31.4 30.9M11 -6.4L42.4 11.7M0 25.5L22.2 38.3M22.1 -12.8L44.3 0.1M0 38.3L9.5 43.8M33.1 -19.1L42.7 -13.6M-11.1 -6.4L-42.4 11.7M0 12.8L-31.4 30.9M-22.1 -12.8L-44.3 0.1M0 25.5L-22.2 38.3M-33.2 -19.1L-42.7 -13.6M0 38.3L-9.5 43.8" class="f fine"></path>
+<path d="M0 0L0 -46.8M0 0L40.5 23.4M0 0L-40.5 23.4" class="f thin"></path></g>
+<g transform="translate(500 690) rotate(180)">
+<rect x="-93.5" y="-38.3" width="187" height="76.5" rx="7.6" class="f base"></rect>
+<rect x="-93.5" y="-38.3" width="17" height="76.5" rx="6.8" class="f pad"></rect>
+<rect x="76.5" y="-38.3" width="17" height="76.5" rx="6.8" class="f pad"></rect>
+<rect x="-76.5" y="-12.4" width="76.1" height="49" rx="6" class="f soft"></rect>
+<rect x="0.4" y="-12.4" width="76.1" height="49" rx="6" class="f soft"></rect>
+<rect x="-75.7" y="-31.4" width="74.4" height="20.7" rx="7.6" class="f soft"></rect>
+<rect x="1.3" y="-31.4" width="74.4" height="20.7" rx="7.6" class="f soft"></rect></g>
+<g transform="translate(1070 560)">
+<rect x="-68" y="-85" width="136" height="170" rx="5.1" class="f base"></rect>
+<rect x="-68" y="-85" width="136" height="6.8" rx="2.5" class="f pad"></rect>
+<rect x="-62.9" y="-74.8" width="60.4" height="34" rx="9.3" class="f soft"></rect>
+<rect x="2.6" y="-74.8" width="60.4" height="34" rx="9.3" class="f soft"></rect>
+<rect x="-66.3" y="-39.1" width="132.6" height="122.4" rx="7.6" class="f soft"></rect>
+<path d="M-54.4 77.3q6 -23.8 0 -46.8M13.6 77.3q-7.6 -23.8 0 -46.8M55.3 77.3q-6.8 -23.8 0 -46.8" class="f fine"></path>
+<path d="M-66.3 -34.9Q-66.3 -39.1 -62 -39.1L62 -39.1Q66.3 -39.1 66.3 -34.9L66.3 -26.4Q66.3 -22.1 62.1 -21.9L43.3 -21.3Q20.4 -20.4 -22.9 -21.7L-62.1 -22.8Q-66.3 -23 -66.3 -27.2Z" class="f pad"></path></g>
+<g transform="translate(1205 640) rotate(90)">
+<rect x="-76.5" y="-25.5" width="153" height="51" rx="1.7" class="f base"></rect>
+<rect x="-76.5" y="-25.5" width="153" height="51" rx="1.7" class="f top"></rect>
+<path d="M-68.4 -19.4L-68.4 13.3M-63.8 -19.4L-61.1 13.3M-57 -19.4L-56 13.3M-49.6 -19.4L-51.6 13.3M-45.3 -19.4L-43.9 13.3M-38.3 -19.4L-39 13.3M-34.3 -19.4L-31.2 13.3M-26.8 -19.4L-26.8 13.3M-22.2 -19.4L-19.5 13.3M-15.4 -19.4L-14.4 13.3M-7.9 -19.4L-9.9 13.3M-3.7 -19.4L-2.3 13.3M3.3 -19.4L2.6 13.3M7.4 -19.4L10.5 13.3M14.9 -19.4L14.9 13.3M19.5 -19.4L22.2 13.3M26.3 -19.4L27.3 13.3M33.7 -19.4L31.7 13.3M38 -19.4L39.4 13.3M45 -19.4L44.3 13.3M49 -19.4L52.1 13.3M56.5 -19.4L56.5 13.3M61.1 -19.4L63.8 13.3M67.9 -19.4L68.9 13.3" class="f fine"></path>
+<path d="M-73.1 -3.1H73.1" class="f thin"></path>
+<rect x="-76.5" y="21.3" width="51" height="4.3" rx="0.8" class="f pad"></rect>
+<rect x="-25.5" y="21.3" width="51" height="4.3" rx="0.8" class="f pad"></rect>
+<rect x="25.5" y="21.3" width="51" height="4.3" rx="0.8" class="f pad"></rect></g>
+<g transform="translate(865 620) rotate(90)">
+<rect x="-59.5" y="-29.7" width="119" height="59.5" rx="2.5" class="f base"></rect>
+<rect x="-59.5" y="-29.7" width="119" height="59.5" rx="2.5" class="f wood"></rect>
+<path d="M-56.1 -23.8H22.4M-28 -11.9H56.1M-50.5 0H42.1M-16.8 11.9H56.1M-56.1 23.8H33.7" class="f fine"></path>
+<rect x="-10.2" y="-22.1" width="20.4" height="11" rx="2.5" class="f thin"></rect>
+<rect x="-26.3" y="-21.2" width="52.7" height="4.3" rx="1.7" class="f pad"></rect>
+<g transform="translate(-3.4 11.9) rotate(0)">
+<rect x="-17.8" y="-5.5" width="35.7" height="11" rx="1.7" class="f pad"></rect>
+<rect x="22.1" y="-4.3" width="5.1" height="8.5" rx="2.5" class="f pad"></rect>
+<path d="M-15.3 -2.1h30.6m0 3.4h-30.6" class="f fine"></path></g></g>
+<g transform="translate(105 152)">
+<rect x="-25.5" y="-25.5" width="51" height="51" rx="3.4" class="f base"></rect>
+<rect x="-25.5" y="-25.5" width="51" height="51" rx="3.4" class="f top"></rect>
+<path d="M-25.5 -16.1H25.5" class="f thin"></path>
+<rect x="-22.9" y="-22.9" width="15.3" height="4.3" rx="0.8" class="f thin"></rect>
+<circle cx="16.3" cy="-20.8" r="2" class="f knob"></circle>
+<circle cx="0" cy="4.1" r="15.3" class="f pad"></circle>
+<circle cx="0" cy="4.1" r="11.6" class="f hollow"></circle>
+<path d="M0 -1.3L0 -6M4.6 6.8L8.7 9.1M-4.6 6.8L-8.7 9.1" class="f fine"></path></g>
+<g transform="translate(585 80)">
+<path d="M-17 -25.1Q-17 -27.6 -14.4 -27.6L14.4 -27.6Q17 -27.6 17 -25.1L17 -14.7Q17 -12.2 14.4 -12.2L-14.4 -12.2Q-17 -12.2 -17 -14.7ZM-15.6 7.2a15.6 20.4 0 1 1 31.3 0a15.6 20.4 0 1 1 -31.3 0Z" class="f base"></path>
+<ellipse cx="0" cy="7.2" rx="15.6" ry="20.4" class="f soft"></ellipse>
+<ellipse cx="0" cy="8.9" rx="10" ry="13.5" class="f hollow"></ellipse>
+<rect x="-17" y="-27.6" width="34" height="15.5" rx="2.5" class="f pad"></rect>
+<circle cx="0" cy="-19.9" r="2" class="f thin"></circle></g>
+<g transform="translate(770 210)">
+<rect x="-38.3" y="-38.3" width="76.5" height="76.5" rx="1.7" class="f base"></rect>
+<path d="M-25.5 -38.3V38.3M-12.8 -38.3V38.3M0 -38.3V38.3M12.8 -38.3V38.3M25.5 -38.3V38.3M-38.3 -25.5H38.3M-38.3 -12.8H38.3M-38.3 0H38.3M-38.3 12.8H38.3M-38.3 25.5H38.3" class="f fine"></path>
+<path d="M0 -38.3V-21.3" class="f rod"></path>
+<circle cx="0" cy="-21.3" r="9.3" class="f pad"></circle>
+<circle cx="0" cy="-21.3" r="5.1" class="f thin"></circle>
+<rect x="-4.3" y="0" width="8.5" height="8.5" rx="0.8" class="f hollow"></rect>
+<path d="M-38.3 38.3H38.3" class="f glass"></path></g></g></svg>
 <svg class="moves" viewBox="0 0 1280 960" preserveAspectRatio="xMidYMid meet">
 <g transform="translate(0 0)">
 <circle class="tub on" id="tub" cx="1024" cy="865" r="42"></circle></g></svg>

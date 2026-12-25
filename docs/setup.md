@@ -88,16 +88,17 @@ Ask everything together, each with a suggestion, so the person can answer "fine"
 | 10 | Which sensor counts where a room has several? | The area's own | `temperature`, `humidity` |
 | 11 | Is there a balcony, terrace or garden, with a sensor? | – | `outdoor`, `home.outside` |
 | 12 | Which scenes do you use most? | – | `favourite_scenes` |
+| 13 | Which model are your sofa, bed and table, and in which colour? | The usual size of each | `furniture` of the [plan](floor-plan.md#the-steps) |
 | | **Devices** | | |
-| 13 | Which rooms may the robot clean? | All on its floor | `rooms` of the robot |
-| 14 | Should the screens remember that a finished wash is still inside? What shows it was emptied: a door sensor, or a tap? | Yes, a tap | `waiting`, [a blueprint](../home-assistant/README.md) |
-| 15 | Which speaker belongs to which room, and which is the main one? | The area's player | `main` |
-| 16 | Which doors are inside the home, such as a closet's? | The front door outside, the rest inside | `inside` |
-| 17 | Should lights change for films? Which ones, how bright, and in the break? | No | `films`, [two blueprints](../home-assistant/README.md) |
-| 18 | Which other devices do you want to see, such as a mower, a charger, a car or cameras? Where are they? | The ones in a room | [the kind `other`](devices.md#any-other-device) |
+| 14 | Which rooms may the robot clean? | All on its floor | `rooms` of the robot |
+| 15 | Should the screens remember that a finished wash is still inside? What shows it was emptied: a door sensor, or a tap? | Yes, a tap | `waiting`, [a blueprint](../home-assistant/README.md) |
+| 16 | Which speaker belongs to which room, and which is the main one? | The area's player | `main` |
+| 17 | Which doors are inside the home, such as a closet's? | The front door outside, the rest inside | `inside` |
+| 18 | Should lights change for films? Which ones, how bright, and in the break? | No | `films`, [two blueprints](../home-assistant/README.md) |
+| 19 | Which other devices do you want to see, such as a mower, a charger, a car or cameras? Where are they? | The ones in a room | [the kind `other`](devices.md#any-other-device) |
 | | **Permission** | | |
-| 19 | May I make helpers, scripts, automations and dashboards? | After you have seen the list | – |
-| 20 | These devices have no module: write one now, later, or keep the basics? [Private, or a pull request](devices.md#private-or-a-pull-request) so other homes get it? | Basics now | `modules` |
+| 20 | May I make helpers, scripts, automations and dashboards? | After you have seen the list | – |
+| 21 | These devices have no module: write one now, later, or keep the basics? [Private, or a pull request](devices.md#private-or-a-pull-request) so other homes get it? | Basics now | `modules` |
 
 Unlocking a door isn't a question: no card does it with a tap. The cards open Home Assistant's own dialog.
 

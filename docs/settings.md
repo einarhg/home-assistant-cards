@@ -291,8 +291,10 @@ Every device has a `kind`, an `entity`, and these:
 |---|---|---|
 | `symbol` * | text |  |
 | `at` * | 2 numbers | Its middle |
-| `size` | 2 numbers | Width and depth |
+| `size` | 2 numbers | Its own width and depth, in plan units. It is drawn for that size |
 | `turn` | number | Degrees clockwise |
+| `mirror` | `true` or `false` | Swaps its left and its right, for a sofa whose chaise longue is on the left, seen from the front. New in 2.2.0 |
+| `colour` | colour, like `#fb923c` | Of its wood or its fabric, like #9a7148 for oak. The light of the room shows through it. New in 2.2.0 |
 
 ## `films`
 
@@ -423,30 +425,43 @@ The names for `entities`. `npm run report -- --draft` and the settings page find
 
 ## Symbols for furniture
 
-Seen from above, with the back at the top. The size is used when `size` is left out.
+Seen from above, with the back at the top, and left and right as seen from the front. The size is used when `size` is left out.
+Before 2.2.0 there were fewer of them. What the cards don't know isn't drawn.
 
-| Symbol | Usual size, metres |
-|---|---|
-| `bed` | 1.6 × 2 |
-| `single-bed` | 0.9 × 2 |
-| `sofa` | 2.2 × 0.9 |
-| `armchair` | 0.9 × 0.9 |
-| `table` | 1.6 × 0.9 |
-| `round-table` | 1.1 × 1.1 |
-| `chair` | 0.45 × 0.45 |
-| `desk` | 1.4 × 0.7 |
-| `wardrobe` | 1.8 × 0.6 |
-| `shelf` | 1 × 0.3 |
-| `counter` | 2.4 × 0.6 |
-| `stove` | 0.6 × 0.6 |
-| `sink` | 0.6 × 0.5 |
-| `fridge` | 0.6 × 0.65 |
-| `toilet` | 0.4 × 0.65 |
-| `shower` | 0.9 × 0.9 |
-| `bath` | 1.7 × 0.75 |
-| `washing-machine` | 0.6 × 0.6 |
-| `tv` | 1.3 × 0.1 |
-| `stairs` | 1 × 2.8 |
-| `plant` | 0.5 × 0.5 |
-| `christmas-tree` | 1.1 × 1.1 |
-| `rug` | 2 × 1.4 |
+| Symbol | Usual size, metres | |
+|---|---|---|
+| `bed` | 1.6 × 2 | The pillows are at its back |
+| `single-bed` | 0.9 × 2 |  |
+| `nightstand` | 0.45 × 0.4 |  |
+| `wardrobe` | 1.8 × 0.6 |  |
+| `sofa` | 2.2 × 0.9 | A wider one has more cushions |
+| `chaise-sofa` | 2.8 × 1.6 | Its chaise longue is on the right, seen from the front. `mirror` puts it on the left |
+| `armchair` | 0.9 × 0.9 |  |
+| `chair` | 0.45 × 0.45 |  |
+| `stool` | 0.35 × 0.35 |  |
+| `table` | 1.6 × 0.9 |  |
+| `round-table` | 1.1 × 1.1 |  |
+| `coffee-table` | 1.1 × 0.6 |  |
+| `desk` | 1.4 × 0.7 |  |
+| `corner-desk` | 1.8 × 1.4 | Along its back and down its right side |
+| `office-chair` | 0.7 × 0.7 |  |
+| `shelf` | 1 × 0.3 | With books |
+| `cabinet` | 1.6 × 0.4 | A sideboard, a chest of drawers or the bench under a TV |
+| `counter` | 2.4 × 0.6 | A worktop. `sink` and `stove` go on it |
+| `stove` | 0.6 × 0.6 |  |
+| `sink` | 0.6 × 0.5 |  |
+| `fridge` | 0.6 × 0.65 |  |
+| `washing-machine` | 0.6 × 0.6 |  |
+| `toilet` | 0.4 × 0.65 |  |
+| `basin` | 0.8 × 0.48 | A washbasin |
+| `shower` | 0.9 × 0.9 | Its glass is in front |
+| `corner-shower` | 0.9 × 0.9 | With a round front. Its walls are at its back and left |
+| `bath` | 1.7 × 0.75 | Its taps are on the left |
+| `tv` | 1.3 × 0.1 | Only for one that isn't in `devices` |
+| `speaker` | 0.3 × 0.35 |  |
+| `stairs` | 1 × 2.8 | They go up towards its back |
+| `plant` | 0.5 × 0.5 |  |
+| `christmas-tree` | 1.1 × 1.1 |  |
+| `rug` | 2 × 1.4 |  |
+| `round-rug` | 1.6 × 1.6 |  |
+| `grill` | 1.4 × 0.65 |  |

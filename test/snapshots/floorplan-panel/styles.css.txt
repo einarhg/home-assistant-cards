@@ -140,7 +140,18 @@ button,select{font-family:inherit;color:inherit;-webkit-appearance:none;appearan
 .f{fill:none;stroke:rgba(225,235,255,.32);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .f.solid{fill:rgba(255,255,255,.045)}
 .f.thin{stroke:rgba(225,235,255,.2);stroke-width:1.5}
-.f.rug{fill:rgba(255,255,255,.025);stroke:rgba(225,235,255,.16);stroke-dasharray:2 6}
+.f.rug{fill:rgba(225,235,255,.035);stroke:rgba(225,235,255,.17);stroke-width:1.5}
+.f.fringe{stroke:rgba(225,235,255,.17);stroke-width:5;stroke-dasharray:1.2 3.4;stroke-linecap:butt}
+.shade{fill:rgba(2,6,18,.22);stroke:rgba(2,6,18,.14);stroke-width:9;stroke-linejoin:round}
+.f.base{fill:rgba(8,14,34,.3);stroke:rgba(225,235,255,.3)}
+.f.pad{fill:rgba(225,235,255,.1);stroke:rgba(225,235,255,.26);stroke-width:1.5}
+.f.soft{fill:url(#furniture-soft);stroke:rgba(225,235,255,.26);stroke-width:1.5}
+.f.top{fill:rgba(225,235,255,.07);stroke:rgba(225,235,255,.26);stroke-width:1.5}
+.f.wood{fill:rgba(255,214,165,.1);stroke:rgba(255,226,192,.32);stroke-width:1.5}
+.f.hollow{fill:rgba(4,9,26,.32);stroke:rgba(225,235,255,.2);stroke-width:1.5}
+.f.fine{stroke:rgba(225,235,255,.13);stroke-width:1}
+.f.rod{stroke:rgba(225,235,255,.45);stroke-width:3}
+.f.glass{stroke:rgba(160,220,255,.5);stroke-width:2}
 .f.plant{stroke:rgba(120,220,150,.55)}
 .f.bbq{fill:rgba(255,255,255,.045);stroke:rgba(225,235,255,.28)}
 .f.bars{stroke:rgba(255,175,120,.4);stroke-width:2}

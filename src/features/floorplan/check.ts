@@ -4,7 +4,7 @@ import type { Floor, Home } from '../../home/home.ts';
 import { distance, inside } from '../../home/plan.ts';
 import type { Line, Point } from '../../home/plan.ts';
 import type { FloorSettings } from '../../home/settings.ts';
-import { SYMBOLS } from './furniture.ts';
+import { SYMBOLS } from './furniture/index.ts';
 import { centre, lightGrid, neighbours } from './light-grid.ts';
 
 /** The area of an outline, in square units. */

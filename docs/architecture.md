@@ -73,7 +73,8 @@ What goes wrong most often:
   close subscriptions in `stop()`. An answer for the old settings must never reach the new view.
 - **What moves on its own on the plan** gets a drawing for itself, or is a small box over the plan (`plan-view.ts`). Firefox paints a
   whole SVG again, on the processor, for every frame in which something in it moves: in the plan's own drawing, one glowing
-  radiator kept a processor core busy. Animate `transform` and `opacity`, which the graphics card does.
+  radiator kept a processor core busy. Animate `transform` and `opacity`, which the graphics card does. The furniture has a drawing for
+  itself for the same reason: it holds still, and the light below it fades.
 - **Private modules** rely on `HELPERS` in `devices/registry.ts` and on each kind's `types.ts`. Add to them. A change that
   breaks what homes have written needs a way over, like a setting.
 - **Unlocking** opens Home Assistant's own dialog (`canLock` in `ha.ts`). No card unlocks a door with a tap.
@@ -105,6 +106,7 @@ What goes wrong most often:
 | Read, show and set a thermostat | `readThermostat`, `features/climate/dial.ts`, `ThermostatTargets` |
 | Draw a lamp on the plan, and know where its light comes from | `lampPath` and `lampShapes` in `features/floorplan/lamp-shape.ts`, `bulbRgb` in `devices/light/lamps.ts` |
 | Draw a TV on the plan, with its light | `features/floorplan/tv.ts` |
+| Draw furniture, or a new piece of it | `furnitureSvg` in `features/floorplan/furniture/`, with `pen.ts` there: `rect`, `rounded`, `row`, `grain` |
 | Count or switch a room's lamps | `lampState`, `roomLights` in `devices/light/lamps.ts`, and `toggleRoom`, `toggleTile` in `features/lights/` |
 | Show a room's lights and scenes, and make them work | `features/lights/room.ts`, `LightControls`, `SceneList` |
 | Show every room's light as a bar, and make it work | `features/lights/rooms.ts`, `RoomControls` |
@@ -160,6 +162,15 @@ What goes wrong most often:
   screen.
 
 Hide it when the home has nothing for it. Add a scenario with it.
+
+### A symbol for furniture
+
+1. It has a name that fits any maker, and other homes have a use for it. What only one home has goes into its
+   [own drawing](floor-plan.md#your-own-drawing).
+2. Draw it in the file of `features/floorplan/furniture/` where it belongs, for any width and depth, with what is fixed in centimetres. Use
+   the [looks](floor-plan.md#your-own-drawing) that are there: they let the light and the colour of the room through.
+3. Add it to `SYMBOLS` with its usual size. `about` says what is on which side, if it matters.
+4. `npm run reference`, and a place for it in an example home. The tests draw every symbol, and compare it with its size.
 
 ### The Security tab
 

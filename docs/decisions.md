@@ -18,6 +18,7 @@ module for it.
 | Devices are a list, each with a kind, a room and an ID | A home can have none, one or several of anything |
 | Dashboards have almost no options of their own | The same fact in two places goes wrong. What differs between two screens is still an option |
 | Walls, doors, windows and furniture are data | An LLM places a door between two points far more reliably than it draws one |
+| Furniture is drawn for its measurements, and the light and the colour of the room show through it. No model has a symbol of its own | With the width, the depth and the colour from the maker's page a sofa looks like the one in the room, and the next home needs no new drawing. What the plan is for is the light and the colours |
 | The texts are in English in the code, where they belong, and every other language is one file with the English beside each translation | Whoever speaks the language can correct a line without knowing the code. TypeScript refuses a text that isn't in the file. What a library for translations adds isn't needed for less than a thousand texts |
 | A screen has the language of whoever is signed in, and a home's own words win over the cards' | One home can have people with different languages. A wrong translation is corrected where it is seen, without a release |
 | Three example homes in the tests: a flat with everything, a townhouse with only private modules, a room without devices | What only works in one home shows at once |

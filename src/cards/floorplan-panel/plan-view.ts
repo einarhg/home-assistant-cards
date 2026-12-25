@@ -79,7 +79,8 @@ const doorSvg = ({ id, hinge, turn, arc, leaf }: Door, sensed: boolean) => [
 
 /**
  * A drawing as large as the plan. Firefox paints a whole SVG again, on the processor, for every frame in which anything in it moves.
- * So what moves on its own has a drawing for itself, and nothing in the large ones moves.
+ * So what moves on its own has a drawing for itself, and nothing in the large ones moves. The furniture has one too: it is the most to paint,
+ * and the light below it fades whenever a lamp changes.
  */
 function drawing({ floor: { view }, portrait }: PlanModel, name: string, parts: string) {
   const [size, turn] = portrait ? [`${view.h} ${view.w}`, `translate(0 ${view.w}) rotate(-90) `] : [`${view.w} ${view.h}`, ''];
@@ -110,8 +111,8 @@ function drawingsHtml(model: PlanModel) {
       `<defs>${layers.defs ?? ''}${clipPaths(rooms)}</defs>${RADIATOR_GLOW}`,
       each(rooms, ({ outline }, i) => `<polygon class="floor" id="fl-${i}" data-room="${i}" points="${points(outline)}"/>`),
       `<g class="glow" clip-path="url(#cl-floor)">${lightImages(floor)}</g>${layers.tv ?? ''}${tvLights(model, tvs)}`,
-      `<g pointer-events="none">${furniture(floor)}${each(tvs, (tv) => tvScreen(tv, floor.unitsPerMetre))}</g>`,
     ].join('')),
+    drawing(model, 'class="furniture"', furniture(floor) + each(tvs, (tv) => tvScreen(tv, floor.unitsPerMetre))),
     each([layers.tub, layers.shower], (layer) => drawing(model, 'class="moves"', layer ?? '')),
     each(rooms, (room, i) => drawing(model, `class="moves" id="rd${i}"`, radiatorSvg(room))),
     each(lamps.filter(({ lamp }) => lamp.twinkle), (lamp) => drawing(model, 'class="moves"', lampSvg(lamp))),

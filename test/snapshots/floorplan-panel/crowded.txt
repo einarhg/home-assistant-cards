@@ -108,8 +108,7 @@
 <polygon class="floor" id="fl-15" data-room="15" points="700,980 940,980 940,1270 700,1270"></polygon>
 <g class="glow" clip-path="url(#cl-floor)">
 <image class="lm" id="lm0" x="0.5" y="0.5" width="1064" height="1400" preserveAspectRatio="none" opacity="0"></image>
-<image class="lm" id="lm1" x="0.5" y="0.5" width="1064" height="1400" preserveAspectRatio="none" opacity="1" href="data:image/png cf068987"></image></g>
-<g pointer-events="none"></g></g></svg>
+<image class="lm" id="lm1" x="0.5" y="0.5" width="1064" height="1400" preserveAspectRatio="none" opacity="1" href="data:image/png cf068987"></image></g></g></svg>
 <svg class="walls" viewBox="0 0 1060 1400" preserveAspectRatio="xMidYMid meet">
 <g transform="translate(0 0)">
 <path class="vtrail" id="vtrail-robot" d="" style="transition: none; opacity: 0;"></path>
@@ -364,7 +363,7 @@
 [0] data-floor=main "Main"
   tap 1: nothing
 [1] data-floor=loft "Loft"
-  tap 1: status "undefined"; button class "on"; html -207 +28 2163de69
+  tap 1: status "undefined"; button class "on"; html -207 +28 5d1ee75b
     - <div class="plan" id="plan" style="width: 545.9px; height: 721px;">
     - <svg class="map" viewBox="0 0 1060 1400" preserveAspectRatio="xMidYMid meet">
     + <div class="plan" id="plan" style="width: 938px; height: 703.5px;">
