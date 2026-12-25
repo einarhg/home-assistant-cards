@@ -41,7 +41,7 @@ Home Assistant's own menu stays within reach. On a phone, folded or not, only it
 mode hides that bar, the map has the button beside its clock. A home that hides the menu too (`hide_sidebar`) gets none.
 
 One thing at a time can lie over the plan: every room's lights or climate, or the music library. The same button
-closes it again, and so do its ✕, Escape and another tab.
+closes it again, and so do its ✕, Escape, another tab and another floor.
 
 ### Home
 
