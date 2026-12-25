@@ -39,10 +39,8 @@ The same map on phones, folding phones, tablets and computers. A small touch scr
 
 ## Set up your home
 
-[![Open this repository in your Home Assistant's Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=einarhg&repository=home-assistant-cards&category=plugin)
-
-Installing gives you the cards. What is in your home, its rooms, devices, buttons and floor plan, goes into [one
-document](config/README.md) inside your Home Assistant. It is made to be written by an LLM, and to be read and changed by you.
+An LLM does it for you: it installs the cards and describes your home, with its rooms, devices, buttons and floor plan, in [one
+document](config/README.md) inside your Home Assistant. You can read and change that document yourself.
 
 1. Give an LLM access to your Home Assistant through [ha-mcp](https://github.com/homeassistant-ai/ha-mcp).
 2. Give it a picture of your home with one length you know, and this sentence:
