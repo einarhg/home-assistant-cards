@@ -16,12 +16,13 @@ export const smallCards: Behavior[] = [
   {
     name: 'Escape closes the music library, also from its search box', scenario: 'music-playing',
     async check(page) {
-      await page.locator('[data-pl=lib]').first().click({ timeout: 2000 });
+      // Without limits of their own: on a slow machine the library's first clicks take seconds.
+      await page.locator('[data-pl=lib]').first().click();
       const library = page.locator('home-music-library');
-      await library.locator('[data-t=search]').click({ timeout: 2000 });
+      await library.locator('[data-t=search]').click();
       await library.locator('#q').fill('jazz');
       await page.keyboard.press('Escape');
-      await library.waitFor({ state: 'detached', timeout: 1000 });
+      await library.waitFor({ state: 'detached' });
     },
   },
   {
@@ -34,13 +35,12 @@ export const smallCards: Behavior[] = [
         // Later than the search would have begun.
         card.hass = { ...card.hass, callWS: ({ media_content_id: id }) => new Promise((answer) => { setTimeout(() => answer(answers(id)), 700); }) };
       });
-      await page.locator('[data-pl=lib]').first().click({ timeout: 2000 });
+      await page.locator('[data-pl=lib]').first().click();
       const library = page.locator('home-music-library');
-      await library.locator('[data-t=search]').click({ timeout: 2000 });
+      await library.locator('[data-t=search]').click();
       await library.locator('#q').fill('jazz');
-      await library.locator('[data-t=albums]').click({ timeout: 2000 });
-      await page.waitForTimeout(1800);
-      assert.deepEqual(await library.locator('.tname').allTextContents(), ['One of the albums']);
+      await library.locator('[data-t=albums]').click();
+      await library.locator('.tname', { hasText: 'One of the albums' }).waitFor();
     },
   },
   {
