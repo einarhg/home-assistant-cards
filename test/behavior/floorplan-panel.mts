@@ -795,8 +795,10 @@ export const floorplanPanel: Behavior[] = [
         return scene.height > 0 && scene.bottom <= box.bottom + 1;
       }, undefined, { timeout: 3000 });
       await body.evaluate((el) => { el.scrollTop = 0; });
-      await setState(page, 'light.demo_hue_smart_plug_1', 'on');
-      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const before = await body.locator('.lamps').elementHandle();
+      await setState(page, 'climate.demo_living_room_thermostat', 'off'); // draws the open sheet again
+      await page.waitForFunction((lamps) => !lamps!.isConnected, before, { timeout: 3000 });
+      await page.waitForTimeout(300); // a scroll would have begun
       assert.equal(await body.evaluate((el) => el.scrollTop), 0);
       assert.ok(await last.isVisible(), 'they stay open');
     },
