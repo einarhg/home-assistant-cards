@@ -25,14 +25,14 @@
 <rect fill="url(#sky)" height="260" width="800"></rect>
 <circle cx="342.22222222222223" cy="139.6" fill="url(#sunGlow)" r="64"></circle>
 <circle cx="342.22222222222223" cy="139.6" fill="#fff6c8" r="22"></circle>
-<g style="animation:drift 124.17389917885885s linear infinite;animation-delay:-70.63513952773064s;transform-box:view-box">
-<g fill="#ffffff" opacity="0.92" transform="translate(507.48940772842616 77.98173740739003) scale(1.0815287049859763)">
+<g style="animation:drift 124.17389917885885s linear infinite;animation-delay:-74.50433950731531s;transform-box:view-box">
+<g fill="#ffffff" opacity="0.92" transform="translate(0 77.98173740739003) scale(1.0815287049859763)">
 <ellipse cx="0" cy="0" rx="46" ry="16"></ellipse>
 <ellipse cx="-22" cy="-10" rx="24" ry="17"></ellipse>
 <ellipse cx="10" cy="-16" rx="28" ry="20"></ellipse>
 <ellipse cx="34" cy="-6" rx="20" ry="13"></ellipse></g></g>
-<g style="animation:drift 123.38818257208914s linear infinite;animation-delay:-75.40046052541584s;transform-box:view-box">
-<g fill="#ffffff" opacity="0.92" transform="translate(655.7099730148911 50.29176020761952) scale(1.2933538275770844)">
+<g style="animation:drift 123.38818257208914s linear infinite;animation-delay:-26.898623800715427s;transform-box:view-box">
+<g fill="#ffffff" opacity="0.92" transform="translate(0 50.29176020761952) scale(1.2933538275770844)">
 <ellipse cx="0" cy="0" rx="46" ry="16"></ellipse>
 <ellipse cx="-22" cy="-10" rx="24" ry="17"></ellipse>
 <ellipse cx="10" cy="-16" rx="28" ry="20"></ellipse>

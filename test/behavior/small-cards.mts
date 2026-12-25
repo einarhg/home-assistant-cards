@@ -199,6 +199,39 @@ export const smallCards: Behavior[] = [
     },
   },
   {
+    name: 'a sky has its clouds at once, apart from each other, and they stay where they are when the weather brings more', scenario: 'hero-cloudy',
+    async check(page) {
+      const weather = (state: string) => setState(page, 'weather.demo_forecast_home', state);
+      /** Where the middle of each cloud begins, from 0 at the left edge of the banner to 1 at the right one. */
+      const clouds = () => page.evaluate(() => {
+        const { root } = window.testCard();
+        const sky = window.testElement(root, '.bg', SVGElement).getBoundingClientRect();
+        return [...root.querySelectorAll('.bg g[style*=drift]')].map((cloud) => {
+          const drift = cloud.getAnimations()[0]!;
+          drift.pause();
+          drift.currentTime = 0;
+          const { x, width } = cloud.getBoundingClientRect();
+          return (x + width / 2 - sky.x) / sky.width;
+        });
+      });
+      for (const [state, count] of [['partlycloudy', 2], ['cloudy', 4], ['snowy', 5], ['pouring', 6]] as const) {
+        await weather('sunny');
+        assert.deepEqual(await clouds(), []);
+        await weather(state);
+        const seen = await clouds();
+        assert.equal(seen.length, count, state);
+        assert.ok(seen.filter((x) => x > 0 && x < 1).length >= Math.min(count, 4), `${state}: ${seen}`);
+        const apart = seen.toSorted((a, b) => a - b).map((x, i, all) => x - (all[i - 1] ?? -1));
+        assert.ok(Math.min(...apart) > 0.08, `${state}: ${seen}`);
+      }
+      await weather('partlycloudy');
+      const before = await clouds();
+      await weather('rainy');
+      const after = await clouds();
+      for (const [i, x] of before.entries()) assert.ok(Math.abs(after[i]! - x) < 0.001, `from ${before} to ${after}`);
+    },
+  },
+  {
     name: 'the temperature outside is the forecast’s while the home’s own sensor is silent, and says so', scenario: 'hero-night',
     async check(page) {
       const report = (age: number) => page.evaluate((age) => {

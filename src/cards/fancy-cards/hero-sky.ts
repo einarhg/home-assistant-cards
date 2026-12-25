@@ -57,9 +57,14 @@ function sunOrMoon(elevation: number, azimuth: number, phase: Phase) {
           <g mask="url(#moonMask)"><circle cx="650" cy="62" r="22" fill="#f4f1de"/></g>`;
 }
 
+/**
+ * Each cloud drifts from past the left edge to past the right one, and begins somewhere on its way, so the sky has its clouds at once.
+ * Steps of 0.618 keep them apart however many there are, and leave the first ones where they are when the weather brings more.
+ */
 const clouds = (weather: string, phase: Phase) => many(CLOUDS[weather] ?? 0, (i) => {
-  const drift = `${moving('drift', 70 + 70 * rand(i + 70), 'linear', 90 * rand(i + 80))};transform-box:view-box`;
-  const place = `translate(${60 + 700 * rand(i + 40)} ${40 + 70 * rand(i + 50)}) scale(${0.8 + 0.9 * rand(i + 60)})`;
+  const seconds = 70 + 70 * rand(i + 70);
+  const drift = `${moving('drift', seconds, 'linear', seconds * ((0.6 + 0.618 * i) % 1))};transform-box:view-box`;
+  const place = `translate(0 ${40 + 70 * rand(i + 50)}) scale(${0.8 + 0.9 * rand(i + 60)})`;
   return svg`<g style=${drift}><g transform=${place} opacity=${SKY[phase].density} fill=${SKY[phase].cloud}>
     <ellipse cx="0" cy="0" rx="46" ry="16"/><ellipse cx="-22" cy="-10" rx="24" ry="17"/>
     <ellipse cx="10" cy="-16" rx="28" ry="20"/><ellipse cx="34" cy="-6" rx="20" ry="13"/></g></g>`;
