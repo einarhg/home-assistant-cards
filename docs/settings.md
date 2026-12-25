@@ -78,6 +78,18 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 |---|---|---|
 | `time` * | `input_datetime.…` | A helper that keeps the time, without a date |
 | `active` * | `input_boolean.…` | A helper that is on while the alarm is set |
+| `weekend` | fields below | Another time for Saturday and Sunday. The one above is for Monday to Friday then. New in 2.7.0, like all below |
+| `covers` | `input_boolean.…` | A helper that is on while the alarm opens the curtains |
+| `lights` | `input_boolean.…` | A helper that is on while it raises the lights |
+| `brightness` | `input_number.…` | A helper with how bright they get, in percent |
+| `minutes` | `input_number.…` | A helper with how many minutes that takes |
+
+#### `rooms.<room>.alarm.weekend`
+
+| Field | Value | |
+|---|---|---|
+| `time` * | `input_datetime.…` | A helper that keeps the time, without a date |
+| `active` * | `input_boolean.…` | A helper that is on while the alarm is set |
 
 ## `devices[]`
 

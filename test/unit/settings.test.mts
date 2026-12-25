@@ -56,7 +56,8 @@ test('every mistake is named with its place, all at once', () => {
 });
 
 test('the alarm of a room needs a time and a switch, both helpers', () => {
-  assert.deepEqual(exampleHome().rooms.find(({ id }) => id === 'bedroom')!.alarm, { time: 'input_datetime.demo_wake_up', active: 'input_boolean.demo_wake_up' });
+  assert.deepEqual(exampleHome().rooms.find(({ id }) => id === 'bedroom')!.alarm?.weekend,
+    { time: 'input_datetime.demo_wake_up_weekend', active: 'input_boolean.demo_wake_up_weekend' });
   const found = problemsOf((s) => { Object.assign(s.rooms.bedroom!, { alarm: { time: 'sensor.wake_up' } }); });
   assert.deepEqual(found.map((problem) => problem.split(':')[0]), ['rooms.bedroom.alarm.time', 'rooms.bedroom.alarm.active']);
 });

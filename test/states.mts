@@ -63,6 +63,12 @@ export const house = () => ({
   'cover.demo_curtain_2': s('open', { current_position: 100, device_class: 'curtain' }),
   'input_datetime.demo_wake_up': s('07:00:00', { has_date: false, has_time: true, hour: 7, minute: 0, second: 0, friendly_name: 'Wake-up time' }),
   'input_boolean.demo_wake_up': s('off', { friendly_name: 'Wake-up alarm' }),
+  'input_datetime.demo_wake_up_weekend': s('09:30:00', { has_date: false, has_time: true, hour: 9, minute: 30, second: 0, friendly_name: 'Wake-up time at the weekend' }),
+  'input_boolean.demo_wake_up_weekend': s('off', { friendly_name: 'Wake-up alarm at the weekend' }),
+  'input_boolean.demo_wake_up_curtains': s('on', { friendly_name: 'Wake up with the curtains' }),
+  'input_boolean.demo_wake_up_lights': s('on', { friendly_name: 'Wake up with the lights' }),
+  'input_number.demo_wake_up_brightness': s('80.0', { min: 5, max: 100, step: 5, mode: 'slider', friendly_name: 'Wake-up brightness' }),
+  'input_number.demo_wake_up_minutes': s('15.0', { min: 1, max: 60, step: 1, mode: 'slider', friendly_name: 'Wake-up duration' }),
 
   'climate.demo_living_room_thermostat': thermostat('Living room thermostat', 22.4, 22, 'heating'),
   'climate.demo_bedroom_thermostat': thermostat('Bedroom thermostat', 19.7, 19, 'off'),

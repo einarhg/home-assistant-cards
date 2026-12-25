@@ -246,9 +246,12 @@ button cleans this room, or everywhere when the robot can't clean a single room.
 A room with curtains, blinds or other covers has a tile that opens, stops and closes all of them, with a bar for how far each is open. With
 several, their name opens a page with a row for each.
 
-A room with an [`alarm`](settings.md#roomsroom) has it beside the weather: the time it rings, or that it is off. Tap it to move the time by an
-hour or five minutes, and to turn it on or off. Moving the time turns it on. It rings every day while it is on, also when no screen is.
-What happens then is up to [its automation](../home-assistant/README.md#a-wake-up-alarm).
+A room with an [`alarm`](settings.md#roomsroomalarm) has it beside the weather: when it rings next, with the day if that is more than a day away,
+or that it is off. Tap it to move the time by an hour or five minutes, and to turn it on or off. Moving the time turns it on. With `weekend`
+there are two of them, one for Monday to Friday and one for Saturday and Sunday. It rings while it is on, also when no screen is.
+
+What happens then is up to [its automation](../home-assistant/README.md#a-wake-up-alarm). What has a helper in the settings can be changed beside
+the time: whether the alarm opens the curtains, whether it raises the lights, how bright they get and how long that takes. New in 2.7.0.
 
 The home's buttons with `room-panel` in `show` are here, and the menu for films if the home has one. A button with `rooms` is only on
 the panels of those rooms. The rest is the same on every panel that doesn't `hide` it: the films, the player, the weather and the warnings.

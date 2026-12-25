@@ -73,6 +73,14 @@ export function durationText(ms: number) {
 export const hourNow = ({ timeZone }: Pick<When, 'timeZone'>) =>
   parseInt(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone }).format(new Date()), 10);
 
+/** The day of the week, from 0 for Monday, and the minutes since midnight, on a clock where the home is. */
+export function weekMoment({ timeZone }: Pick<When, 'timeZone'>, at: Moment = Date.now()) {
+  const clock = new Intl.DateTimeFormat('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone });
+  const parts = clock.formatToParts(new Date(at));
+  const of = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
+  return { day: NAMES.findIndex((name) => name === of('weekday')) - 7, minutes: 60 * Number(of('hour')) + Number(of('minute')) };
+}
+
 /** The time and date now, for a clock on the screen. */
 export const clock = (when: When) => ({ time: timeText(Date.now(), when), date: dateText(Date.now(), when), hour: hourNow(when) });
 

@@ -1,13 +1,14 @@
-// The wake-up alarm of a room: a time and a switch, two helpers in Home Assistant. This shows and sets them. What rings is an automation
-// there (home-assistant/wake-up.yaml), so it does when no card is open.
+// The wake-up alarm of a room: helpers in Home Assistant with its time, whether it is set, and what it does. This shows and sets them. What
+// rings is an automation there (home-assistant/wake-up.yaml), so it does when no card is open.
 
-import { isMissing } from '../../core/ha.ts';
+import { isMissing, stateObj } from '../../core/ha.ts';
 import { Pending } from '../../core/pending.ts';
-import { timeText } from '../../core/time.ts';
+import { dateText, timeText, weekMoment } from '../../core/time.ts';
 import type { Room } from '../../home/home.ts';
 import type { CardHost } from '../../ui/host.ts';
 
 export type Alarm = NonNullable<Room['alarm']>;
+type Clock = Pick<Alarm, 'time' | 'active'>;
 const DAY = 24 * 60;
 
 /** The minutes since midnight of a helper that keeps a time: "07:30:00". One that keeps a date too is none. */
@@ -19,6 +20,23 @@ const two = (n: number) => String(n).padStart(2, '0');
 /** The same the other way round, as Home Assistant writes it. */
 const stateAt = (minutes: number) => `${two(Math.floor(minutes / 60))}:${two(minutes % 60)}:00`;
 
+/** The clocks of an alarm: one for every day, or one for Monday to Friday and one for the weekend. */
+const clocksOf = (alarm: Alarm): Clock[] => (alarm.weekend ? [alarm, alarm.weekend] : [alarm]);
+
+/** When it rings next: in how many days, and at what time. `now`: the day of the week and the minutes since midnight. */
+export function nextRing(clocks: readonly { at: number | null; on: boolean }[], now: { day: number; minutes: number }) {
+  for (let days = 0; days <= 7; days++) {
+    const clock = (now.day + days) % 7 > 4 ? clocks[clocks.length - 1] : clocks[0];
+    if (clock?.on && clock.at != null && (days || clock.at > now.minutes)) return { days, at: clock.at };
+  }
+  return null;
+}
+
+/** What an alarm does, each with a switch of its own. */
+export type Does = 'covers' | 'lights';
+/** How bright the lights get, in percent, and how many minutes that takes. */
+export type Amount = 'brightness' | 'minutes';
+
 export class AlarmControl {
   private card: Pick<CardHost, 'home' | 'hass' | 'call' | 'redraw'>;
   /** What was just set here, until Home Assistant says the same. */
@@ -28,28 +46,75 @@ export class AlarmControl {
     this.card = card;
   }
 
+  /** Everything there is to show. What the alarm of this room has no helper for is null: only its automation knows it. */
   read(alarm: Alarm) {
     const { hass, home } = this.card;
     this.pending.settle(hass);
-    const at = minutesOf(this.pending.value(hass, alarm.time)), on = this.pending.value(hass, alarm.active);
-    const offline = at == null || isMissing(on);
-    // The helper keeps the time of a clock on the wall, whatever the time zone.
-    return { at, offline, on: !offline && on === 'on', time: at == null ? '–' : timeText(at * 60000, { timeZone: 'UTC', units: home.units }) };
+    const clocks = clocksOf(alarm).map((clock) => this.clock(clock));
+    const now = weekMoment(home), next = nextRing(clocks, now);
+    // Today or tomorrow the time says enough. Later it needs its day.
+    const far = next && next.days * DAY + next.at - now.minutes > DAY;
+    return {
+      clocks, offline: clocks.some(({ offline }) => offline),
+      next: next && [far ? dateText(Date.now() + next.days * DAY * 60000, home, { weekday: 'short' }) : '', this.timeOf(next.at)].filter(Boolean).join(' '),
+      covers: this.switchOf(alarm.covers), lights: this.switchOf(alarm.lights),
+      brightness: this.amountOf(alarm.brightness), minutes: this.amountOf(alarm.minutes),
+    };
+  }
+
+  /** The helper keeps the time of a clock on the wall, whatever the time zone. */
+  private timeOf(at: number) {
+    return timeText(at * 60000, { timeZone: 'UTC', units: this.card.home.units });
+  }
+
+  private clock({ time, active }: Clock) {
+    const at = minutesOf(this.pending.value(this.card.hass, time)), { on, offline } = this.switchOf(active)!;
+    return { at, on: on && at != null, offline: offline || at == null, time: at == null ? '–' : this.timeOf(at) };
+  }
+
+  private switchOf(id: string | undefined) {
+    if (!id) return null;
+    const state = this.pending.value(this.card.hass, id);
+    return { on: state === 'on', offline: isMissing(state) };
+  }
+
+  private amountOf(id: string | undefined) {
+    if (!id) return null;
+    const { min, max, step } = stateObj(this.card.hass, id)?.attributes ?? {};
+    const value = parseFloat(this.pending.value(this.card.hass, id) ?? '');
+    return { value, offline: !Number.isFinite(value), lo: Number(min ?? 0), hi: Number(max ?? 100), step: Number(step ?? 1) };
   }
 
   /** So many minutes later, or earlier. Whoever sets an alarm wants it to ring, so that turns it on. */
-  move(alarm: Alarm, by: number) {
-    const { at, on } = this.read(alarm);
-    if (at == null) return;
+  move(alarm: Alarm, index: number, by: number) {
+    const clock = clocksOf(alarm)[index];
+    const { at, on } = clock ? this.clock(clock) : { at: null, on: false };
+    if (!clock || at == null) return;
     const time = stateAt((at + by + DAY) % DAY);
-    this.set(alarm.time, time, 'input_datetime', 'set_datetime', { time });
-    if (!on) this.toggle(alarm);
+    this.set(clock.time, time, 'input_datetime', 'set_datetime', { time });
+    if (!on) this.flip(clock.active);
   }
 
-  toggle(alarm: Alarm) {
-    const { on, offline } = this.read(alarm);
-    if (offline) return;
-    this.set(alarm.active, on ? 'off' : 'on', 'input_boolean', on ? 'turn_off' : 'turn_on');
+  /** Turns one of its clocks on or off. */
+  toggle(alarm: Alarm, index: number) {
+    const clock = clocksOf(alarm)[index];
+    if (clock && !this.clock(clock).offline) this.flip(clock.active);
+  }
+
+  /** Whether it opens the curtains, or raises the lights. */
+  toggleDoes(alarm: Alarm, what: Does) {
+    this.flip(alarm[what]);
+  }
+
+  setAmount(alarm: Alarm, what: Amount, value: number) {
+    const id = alarm[what];
+    // Home Assistant writes such a number with its decimals.
+    if (id) this.set(id, Number.isInteger(value) ? value.toFixed(1) : String(value), 'input_number', 'set_value', { value });
+  }
+
+  private flip(id: string | undefined) {
+    const now = this.switchOf(id);
+    if (id && now && !now.offline) this.set(id, now.on ? 'off' : 'on', 'input_boolean', now.on ? 'turn_off' : 'turn_on');
   }
 
   private set(id: string, state: string, domain: string, service: string, data = {}) {

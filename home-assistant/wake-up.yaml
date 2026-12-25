@@ -1,8 +1,8 @@
 blueprint:
   name: Wake-up alarm
   description: >-
-    Every day at the time that a helper keeps, while another one is on: opens curtains, raises lights slowly, and does whatever else you
-    like. The Home Assistant cards show and set both helpers (`alarm` of a room in their settings).
+    At the time that a helper keeps, while another one is on: opens curtains, raises lights slowly, and does whatever else you like. Every day,
+    or with another time at the weekend. The Home Assistant cards show and set the helpers (`alarm` of a room in their settings).
   domain: automation
   author: einarhg
   source_url: https://github.com/einarhg/home-assistant-cards/blob/main/home-assistant/wake-up.yaml
@@ -21,62 +21,132 @@ blueprint:
       selector:
         entity:
           domain: input_boolean
-    covers:
-      name: Curtains and blinds to open
-      default: []
-      selector:
-        entity:
-          domain: cover
-          multiple: true
-    lights:
-      name: Lights to raise
-      description: >-
-        Only those that are off by then. One that somebody turns off meanwhile stays off, and one that somebody makes brighter stays so.
-      default: []
-      selector:
-        entity:
-          domain: light
-          multiple: true
-    minutes:
-      name: How long the lights take
-      default: 10
-      selector:
-        number:
-          min: 1
-          max: 60
-          unit_of_measurement: minutes
-    brightness:
-      name: How bright they get
-      default: 80
-      selector:
-        number:
-          min: 1
-          max: 100
-          unit_of_measurement: "%"
-    also:
-      name: Anything else
-      description: Such as music. It starts with the rest.
-      default: []
-      selector:
-        action:
+    weekend:
+      name: Another time at the weekend
+      description: With both of these, the ones above are for Monday to Friday, and these for Saturday and Sunday.
+      input:
+        weekend_time:
+          name: Time at the weekend
+          description: "`alarm.weekend.time`"
+          default: []
+          selector:
+            entity:
+              domain: input_datetime
+        weekend_helper:
+          name: Alarm is set at the weekend
+          description: "`alarm.weekend.active`"
+          default: []
+          selector:
+            entity:
+              domain: input_boolean
+    what:
+      name: What it does
+      input:
+        covers:
+          name: Curtains and blinds to open
+          default: []
+          selector:
+            entity:
+              domain: cover
+              multiple: true
+        lights:
+          name: Lights to raise
+          description: >-
+            Only those that are off by then. One that somebody turns off meanwhile stays off, and one that somebody makes brighter stays so.
+          default: []
+          selector:
+            entity:
+              domain: light
+              multiple: true
+        minutes:
+          name: How long the lights take
+          default: 10
+          selector:
+            number:
+              min: 1
+              max: 60
+              unit_of_measurement: minutes
+        brightness:
+          name: How bright they get
+          default: 80
+          selector:
+            number:
+              min: 1
+              max: 100
+              unit_of_measurement: "%"
+        also:
+          name: Anything else
+          description: Such as music. It starts with the rest.
+          default: []
+          selector:
+            action:
+    screen:
+      name: Set on the screen
+      description: Helpers, for whatever you want to change on the cards. Without one, what is above counts.
+      input:
+        covers_helper:
+          name: Opens the curtains
+          description: A toggle (`alarm.covers`). While it is off the curtains stay as they are.
+          default: []
+          selector:
+            entity:
+              domain: input_boolean
+        lights_helper:
+          name: Raises the lights
+          description: A toggle (`alarm.lights`). While it is off the lights stay as they are.
+          default: []
+          selector:
+            entity:
+              domain: input_boolean
+        brightness_helper:
+          name: How bright they get
+          description: A number in percent (`alarm.brightness`).
+          default: []
+          selector:
+            entity:
+              domain: input_number
+        minutes_helper:
+          name: How long the lights take
+          description: A number of minutes (`alarm.minutes`).
+          default: []
+          selector:
+            entity:
+              domain: input_number
 
 mode: restart
 variables:
   helper: !input helper
+  weekend_time: !input weekend_time
+  weekend_helper: !input weekend_helper
   covers: !input covers
   lights: !input lights
-  minutes: !input minutes
-  brightness: !input brightness
+  covers_helper: !input covers_helper
+  lights_helper: !input lights_helper
+  brightness_helper: !input brightness_helper
+  minutes_helper: !input minutes_helper
+  fixed_brightness: !input brightness
+  fixed_minutes: !input minutes
+  # A helper that isn't given is an empty list.
+  split: "{{ weekend_time is string and weekend_helper is string }}"
+  at_weekend: "{{ now().weekday() > 4 }}"
+  active: "{{ weekend_helper if split and at_weekend else helper }}"
+  was_set: "{{ is_state(active, 'on') }}"
+  brightness: "{{ [states(brightness_helper) | float(fixed_brightness) if brightness_helper is string else fixed_brightness, 1] | max | int }}"
+  minutes: "{{ states(minutes_helper) | float(fixed_minutes) if minutes_helper is string else fixed_minutes }}"
 triggers:
   - trigger: time
+    id: usual
     at: !input time
+  - trigger: time
+    id: weekend
+    at: !input weekend_time
 conditions:
-  - condition: state
-    entity_id: !input helper
-    state: "on"
+  - alias: The alarm of this day is set, and this is its time
+    condition: template
+    value_template: "{{ was_set and trigger.id == ('weekend' if split and at_weekend else 'usual') }}"
 actions:
   - parallel:
-      - if: "{{ covers | count > 0 }}"
+      - if: "{{ covers | count > 0 and (covers_helper is not string or is_state(covers_helper, 'on')) }}"
         then:
           - action: cover.open_cover
             continue_on_error: true
@@ -87,7 +157,7 @@ actions:
           - variables:
               dark: "{{ lights | select('is_state', 'off') | list }}"
           - condition: template
-            value_template: "{{ dark | count > 0 }}"
+            value_template: "{{ dark | count > 0 and (lights_helper is not string or is_state(lights_helper, 'on')) }}"
           - action: light.turn_on
             continue_on_error: true
             target:
@@ -97,10 +167,10 @@ actions:
           - alias: Until the first one says that it is on
             wait_template: "{{ dark | select('is_state', 'on') | list | count > 0 }}"
             timeout: "00:00:15"
-          - alias: One percent at a time, while the alarm is set and one of them is on
+          - alias: One percent at a time, until somebody turns off the alarm or all of them
             repeat:
               while: >-
-                {{ repeat.index < brightness and is_state(helper, 'on') and dark | select('is_state', 'on') | list | count > 0 }}
+                {{ repeat.index < brightness and (is_state(active, 'on') or not was_set) and dark | select('is_state', 'on') | list | count > 0 }}
               sequence:
                 - delay:
                     seconds: "{{ minutes * 60 / brightness }}"

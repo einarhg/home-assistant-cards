@@ -12,7 +12,8 @@
 //   view.ts      the pages
 //   styles.ts    the CSS
 //   covers.ts    the curtains: their tile, and a row for each
-//   sliders.ts   dragging the light, lamps, warmth and the dial
+//   alarm.ts     the page of the alarm
+//   sliders.ts   dragging the light, lamps, warmth, the dial, and how bright the alarm gets
 //   humidity.ts  the humidity line over a day
 //   config.ts    the panel's options, thermostat modes
 //   index.ts     this file: the element, taps, timers
@@ -66,7 +67,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
   /** The home without what this panel hides. */
   private shown: Home | undefined;
   private vacuumControl = new VacuumControl(this);
-  private alarm = new AlarmControl(this);
+  alarm = new AlarmControl(this);
   private history = new HistoryRequest();
   private humidity: number[] | null = null;
   private humidityAt = 0;
@@ -256,10 +257,13 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
         break;
       }
       case 'alarm':
-        if (room?.alarm) this.alarm.toggle(room.alarm);
+        if (room?.alarm) this.alarm.toggle(room.alarm, Number(d.k));
         break;
       case 'alarm-move':
-        if (room?.alarm) this.alarm.move(room.alarm, Number(d.by));
+        if (room?.alarm) this.alarm.move(room.alarm, Number(d.k), Number(d.by));
+        break;
+      case 'alarm-does':
+        if (room?.alarm) this.alarm.toggleDoes(room.alarm, d.k === 'covers' ? 'covers' : 'lights');
         break;
       case 'scene':
         void this.call('scene', 'turn_on', { entity_id: d.ent });

@@ -1,5 +1,6 @@
 import { townhouse, townhouseStates } from '../townhouse.mts';
 import type { Fixture } from '../fixture-types.mts';
+import type { Settings } from '../../config/load.mts';
 import type { StateChanges } from '../states.mts';
 // Fake HA states for room-panel-card (dashboard living-room: view home with page: home, view music
 // with page: music; Lights and Movie night open from home). Starts from the demo states in test/states.mts; each scenario changes what it needs.
@@ -77,6 +78,9 @@ const plex = {
 const HOME = { page: 'home' };
 /** A room with curtains and an alarm, and neither speaker nor TV. */
 const BEDROOM = { page: 'home', room: 'bedroom', hide: ['films', 'music'] };
+const simple = (settings: Settings) => {
+  settings.rooms.bedroom!.alarm = { time: 'input_datetime.demo_wake_up', active: 'input_boolean.demo_wake_up' };
+};
 const evening = {
   ...movie, ...playing('playing'),
   'light.demo_bedroom': s('on', { ...base['light.demo_bedroom']!.attributes, brightness: 90, rgb_color: [255, 160, 80] }),
@@ -317,20 +321,25 @@ export default {
     },
     {
       name: 'alarm',
-      about: 'The alarm, opened from its chip on Home, and set.',
+      about: 'The alarm, opened from its chip on Home: set for the weekdays and off at the weekend, with all that it does.',
       viewport: 'panel', config: BEDROOM, prep: [{ click: '[data-path=alarm]' }], actions: [], states: at(evening),
     },
     {
+      name: 'alarm-simple',
+      about: 'An alarm with one time for every day, whose automation alone knows what it does.',
+      viewport: 'panel', config: { ...BEDROOM, page: 'alarm' }, actions: [], home: simple, states: at(evening),
+    },
+    {
       name: 'alarm-off',
-      about: 'The alarm turned off, on a 12-hour clock, upright.',
+      about: 'The alarm turned off, on a 12-hour clock, upright. Without the lights there is nothing to make brighter.',
       viewport: 'phone', config: { ...BEDROOM, page: 'alarm' }, actions: [], home: (settings) => { settings.home!.clock = '12'; },
-      states: at({ 'input_datetime.demo_wake_up': s('22:35:00', { has_date: false, has_time: true }) }),
+      states: at({ 'input_datetime.demo_wake_up': s('22:35:00', { has_date: false, has_time: true }), 'input_boolean.demo_wake_up_lights': s('off') }),
     },
     {
       name: 'alarm-offline',
       about: 'The helpers of the alarm are gone: its chip says so, and nothing on its page can be tapped but the way back.',
       viewport: 'panel', config: BEDROOM, prep: [{ click: '[data-path=alarm]' }], actions: [],
-      states: at({ 'input_datetime.demo_wake_up': s('unavailable'), 'input_boolean.demo_wake_up': s('unavailable') }),
+      states: at(Object.fromEntries(Object.keys(base).filter((id) => id.includes('wake_up')).map((id) => [id, s('unavailable')]))),
     },
     {
       name: 'townhouse-bedroom',

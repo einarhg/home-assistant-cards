@@ -1,5 +1,5 @@
 # room-panel / alarm-off
-# The alarm turned off, on a 12-hour clock, upright.
+# The alarm turned off, on a 12-hour clock, upright. Without the lights there is nothing to make brighter.
 
 ## HTML
 <style></style>
@@ -7,28 +7,55 @@
 <div class="shade"></div>
 <button class="rb back" aria-label="Back" data-act="nav" data-path="home">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
-<div class="alarm">
+<div class="alarm more both">
 <div class="lh"><b>Alarm</b><span>Bedroom</span></div>
+<div class="al-cs">
+<div class="al-c card">
 <div class="al-t">10:35<small> PM</small></div>
 <div class="al-steps">
 <div class="al-step">
-<button class="rb" aria-label="1 h earlier" data-act="alarm-move" data-by="-60">
+<button class="rb" aria-label="1 h earlier" data-act="alarm-move" data-by="-60" data-k="0">
 <ha-icon icon="mdi:minus"></ha-icon></button><span>1 h</span>
-<button class="rb" aria-label="1 h later" data-act="alarm-move" data-by="60">
+<button class="rb" aria-label="1 h later" data-act="alarm-move" data-by="60" data-k="0">
 <ha-icon icon="mdi:plus"></ha-icon></button></div>
 <div class="al-step">
-<button class="rb" aria-label="5 min earlier" data-act="alarm-move" data-by="-5">
+<button class="rb" aria-label="5 min earlier" data-act="alarm-move" data-by="-5" data-k="0">
 <ha-icon icon="mdi:minus"></ha-icon></button><span>5 min</span>
-<button class="rb" aria-label="5 min later" data-act="alarm-move" data-by="5">
+<button class="rb" aria-label="5 min later" data-act="alarm-move" data-by="5" data-k="0">
 <ha-icon icon="mdi:plus"></ha-icon></button></div></div>
-<button class="pill al-on" aria-pressed="false" data-act="alarm">
-<ha-icon icon="mdi:alarm-off"></ha-icon>Alarm off</button></div>
+<button class="pill al-on" aria-pressed="false" data-act="alarm" data-k="0">
+<ha-icon icon="mdi:alarm-off"></ha-icon><span>Weekdays</span></button></div>
+<div class="al-c card">
+<div class="al-t">9:30<small> AM</small></div>
+<div class="al-steps">
+<div class="al-step">
+<button class="rb" aria-label="1 h earlier" data-act="alarm-move" data-by="-60" data-k="1">
+<ha-icon icon="mdi:minus"></ha-icon></button><span>1 h</span>
+<button class="rb" aria-label="1 h later" data-act="alarm-move" data-by="60" data-k="1">
+<ha-icon icon="mdi:plus"></ha-icon></button></div>
+<div class="al-step">
+<button class="rb" aria-label="5 min earlier" data-act="alarm-move" data-by="-5" data-k="1">
+<ha-icon icon="mdi:minus"></ha-icon></button><span>5 min</span>
+<button class="rb" aria-label="5 min later" data-act="alarm-move" data-by="5" data-k="1">
+<ha-icon icon="mdi:plus"></ha-icon></button></div></div>
+<button class="pill al-on" aria-pressed="false" data-act="alarm" data-k="1">
+<ha-icon icon="mdi:alarm-off"></ha-icon><span>Weekend</span></button></div></div>
+<div class="al-does">
+<div class="al-tiles">
+<button class="abtn on" aria-pressed="true" data-act="alarm-does" data-k="covers">
+<ha-icon icon="mdi:curtains"></ha-icon><span>Curtains</span><small>On</small></button>
+<button class="abtn" aria-pressed="false" data-act="alarm-does" data-k="lights">
+<ha-icon icon="mdi:lightbulb-on-outline"></ha-icon><span>Lights</span><small>Off</small></button></div>
+<div class="lvb dis" aria-label="Brightness" aria-valuenow="79" data-alarm="brightness" role="slider" style="--lc:255,200,140;--lp:79%"><b></b><span class="lvb-i">
+<ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lvb-n">Brightness</span><span class="lvb-v">80%</span></div>
+<div class="lvb dis" aria-label="Duration" aria-valuenow="24" data-alarm="minutes" role="slider" style="--lc:255,200,140;--lp:24%"><b></b><span class="lvb-i">
+<ha-icon icon="mdi:timer-sand"></ha-icon></span><span class="lvb-n">Duration</span><span class="lvb-v">15 min</span></div></div></div>
 <div class="toast"></div>
 
 ## Buttons
-[0] data-act=alarm "Alarm off"
-  tap 1: call input_boolean.turn_on {"entity_id":"input_boolean.demo_wake_up"}; button text "Alarm on"; button class "pill al-on on"; html -3 +3 6680a8e6
-    - <div class="alarm">
-    + <div class="alarm on">
-    - <button class="pill al-on" aria-pressed="false" data-act="alarm">
-    - <ha-icon icon="mdi:alarm-off"></ha-icon>Alarm off</button></div>
+[0] data-act=alarm-does data-k=lights "LightsOff"
+  tap 1: call input_boolean.turn_on {"entity_id":"input_boolean.demo_wake_up_lights"}; button text "LightsOn"; button class "abtn on"; html -4 +4 fe8c010d
+    - <button class="abtn" aria-pressed="false" data-act="alarm-does" data-k="lights">
+    + <button class="abtn on" aria-pressed="true" data-act="alarm-does" data-k="lights">
+    - <small>Off</small></button></div>
+    - <div class="lvb dis" aria-label="Brightness" aria-valuenow="79" data-alarm="brightness" role="slider" style="--lc:255,200,140;--lp:79%">

@@ -14,8 +14,8 @@ file.
 | [wake-up.yaml](wake-up.yaml) | An automation | The wake-up alarm of a room: `alarm` |
 
 All of them were played through on Home Assistant 2026.12, with made-up helpers in place of lamps, player, TV and appliance: every step
-of a film and of a wash, a short pause, levels changed on screen, a lamp and an appliance that go offline, a morning with somebody who turns a lamp
-off or up while it gets lighter. Do that again after
+of a film and of a wash, a short pause, levels changed on screen, a lamp and an appliance that go offline, a morning on a weekday and at the weekend, with
+somebody who turns a lamp off or up while it gets lighter. Do that again after
 changing one, because no test in this project runs them.
 
 ## Films
@@ -44,12 +44,21 @@ opened, started again, or marked as emptied on a card.
 ## A wake-up alarm
 
 1. Two helpers: a time without a date (`input_datetime`) for `alarm.time`, and a toggle (`input_boolean`) for `alarm.active` of [the
-   room](../docs/settings.md#roomsroom).
-2. The automation from `wake-up.yaml`: which curtains it opens, which lights it raises, for how long and how bright, and anything else, such as
-   music.
+   room](../docs/settings.md#roomsroomalarm).
+2. For whatever should be changed on the panel too, a helper more. Without one, what the automation says counts.
 
-The room's panel shows and sets both helpers. The alarm rings every day while the toggle is on. Turning it off, or the lights, stops them from getting
-brighter. A light that is on already stays as it is.
+   | For | Helper | In `alarm` |
+   |---|---|---|
+   | Another time on Saturday and Sunday | A time and a toggle, like the first two | `weekend` |
+   | Whether it opens the curtains, and whether it raises the lights | A toggle each | `covers`, `lights` |
+   | How bright the lights get | A number (`input_number`) from 5 to 100 in steps of 5 | `brightness` |
+   | How many minutes that takes | A number from 1 to 60 | `minutes` |
+
+3. The automation from `wake-up.yaml`, one for each room: the same helpers, which curtains it opens, which lights it raises, and anything else,
+   such as music.
+
+Turning off the alarm or the lights stops them from getting brighter. A light that is on already stays as it is, so turn off another alarm for the
+same lights, such as one in the Hue app.
 
 ## Other things a home may need
 

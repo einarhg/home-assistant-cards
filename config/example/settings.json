@@ -38,7 +38,15 @@
       "temperature": "sensor.demo_bedroom_air_temperature",
       "humidity": "sensor.demo_bedroom_air_humidity",
       "climate": "climate.demo_bedroom_thermostat",
-      "alarm": { "time": "input_datetime.demo_wake_up", "active": "input_boolean.demo_wake_up" }
+      "alarm": {
+        "time": "input_datetime.demo_wake_up",
+        "active": "input_boolean.demo_wake_up",
+        "weekend": { "time": "input_datetime.demo_wake_up_weekend", "active": "input_boolean.demo_wake_up_weekend" },
+        "covers": "input_boolean.demo_wake_up_curtains",
+        "lights": "input_boolean.demo_wake_up_lights",
+        "brightness": "input_number.demo_wake_up_brightness",
+        "minutes": "input_number.demo_wake_up_minutes"
+      }
     },
     "office": {
       "name": "Office",

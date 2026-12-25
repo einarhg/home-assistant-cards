@@ -1,9 +1,10 @@
-// Dragging on the panel: the light, each lamp, the warmth, and the thermostat's dial. The page isn't redrawn meanwhile,
+// Dragging on the panel: the light, each lamp, the warmth, what the alarm does, and the thermostat's dial. The page isn't redrawn meanwhile,
 // nor for a moment after a change, until HA reports it.
 
 import { dragBrightness } from '../../devices/light/brightness.ts';
 import { dragDial } from '../../features/climate/dial.ts';
 import { dragLevel } from '../../ui/level-bar.ts';
+import { amountText } from './alarm.ts';
 import type { RoomPanel } from './index.ts';
 
 export class Sliders {
@@ -47,6 +48,20 @@ export class Sliders {
           onEnd: (kelvin) => {
             if (kelvin != null) void card.call('light', 'turn_on', { entity_id: warmth.ids, color_temp_kelvin: kelvin });
             done(kelvin != null);
+          },
+        });
+      });
+    } else if (model?.page === 'alarm' && room?.alarm) {
+      const { alarm } = room, what = bar.dataset.alarm === 'minutes' ? 'minutes' : 'brightness';
+      const amount = model.alarm[what], text = bar.querySelector('.lvb-v');
+      if (amount && !amount.offline) this.hold((done) => {
+        ev.preventDefault();
+        dragLevel(bar, ev, {
+          lo: amount.lo, hi: amount.hi, step: amount.step,
+          onMove: (value) => { if (text) text.textContent = amountText(what, value); },
+          onEnd: (value) => {
+            if (value != null) card.alarm.setAmount(alarm, what, value);
+            done(value != null);
           },
         });
       });

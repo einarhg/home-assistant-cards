@@ -16,13 +16,13 @@ import { readVacuum, roomZones } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { lampsIn, lightRows } from '../../features/lights/model.ts';
 import { readPlayer } from '../../features/music/music.ts';
-import type { AlarmControl } from '../../features/alarm/alarm.ts';
 import { applianceFacts } from '../../features/warnings/facts.ts';
 import { weatherIcon } from '../../devices/weather.ts';
 import { actionsOn, devicesOf, floorOf, mainPlayer } from '../../home/home.ts';
 import type { Home, Room } from '../../home/home.ts';
 import { outsideReading, roomReadings } from '../../home/rooms.ts';
 import { skyGradient, skyPhase } from '../../ui/sky.ts';
+import type { AlarmNow } from './alarm.ts';
 import { readCovers } from './covers.ts';
 
 type States = PlayerHass & { locale?: { language?: string } };
@@ -34,7 +34,6 @@ interface HeaderChip {
   /** What a tap does. */
   act: ChipAction | null;
 }
-type AlarmNow = ReturnType<AlarmControl['read']>;
 
 /**
  * The header chips, left to right: weather, the room's alarm, a leak, appliances while they have something to say, a detector that is
@@ -49,9 +48,9 @@ function chips(hass: States | undefined, home: Home, alarm: AlarmNow | null) {
     out.push({ icon: weatherIcon(stateOf(hass, home.weather)), text, cls: fallback ? 'warn' : '', act: null });
   }
   if (alarm) {
-    const { on, offline, time } = alarm;
-    const text = offline ? say('{name} is offline', { name: say('Alarm') }) : on ? time : say('Alarm off');
-    out.push({ icon: on ? 'mdi:alarm' : 'mdi:alarm-off', text, cls: offline ? 'warn' : '', act: { act: 'nav', path: 'alarm' } });
+    const { next, offline } = alarm;
+    const text = offline ? say('{name} is offline', { name: say('Alarm') }) : next ?? say('Alarm off');
+    out.push({ icon: next && !offline ? 'mdi:alarm' : 'mdi:alarm-off', text, cls: offline ? 'warn' : '', act: { act: 'nav', path: 'alarm' } });
   }
   // What is deadly covers the whole panel instead (backdrop).
   const detectors = detectorsOf(hass, home);
@@ -193,7 +192,7 @@ export const readCoverPage = (hass: States | undefined, home: Home, room: Room) 
 
 /** The page that sets the room's alarm. */
 export const readAlarmPage = (hass: States | undefined, home: Home, room: Room, alarm: AlarmNow) =>
-  ({ page: 'alarm' as const, ...backdrop(hass, home), name: room.name, alarm });
+  ({ page: 'alarm' as const, ...backdrop(hass, home), name: room.name, alarm, covers: readCovers(hass, home, room) });
 
 /** The films page: the shared menu draws itself. */
 export const readMovie = (hass: States | undefined, home: Home) => ({ page: 'movie' as const, ...backdrop(hass, home) });

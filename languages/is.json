@@ -607,7 +607,10 @@
       "Alarm on": "Vekjari á",
       "Alarm off": "Vekjari af",
       "{time} earlier": "{time} fyrr",
-      "{time} later": "{time} síðar"
+      "{time} later": "{time} síðar",
+      "Weekdays": "Virkir dagar",
+      "Weekend": "Helgi",
+      "Duration": "Lengd"
     },
     "Home health": {
       "Home health": "Ástand heimilisins",

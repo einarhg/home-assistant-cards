@@ -3,8 +3,8 @@ import type { Settings } from '../../config/load.mts';
 import { fitsPanel, fitsPhone, setState, SMOKE } from './common.mts';
 import type { Behavior } from './common.mts';
 
-export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'movie', 'music-playing', 'music-stop', 'music-plex', 'townhouse-bedroom', 'bedroom', 'bedroom-busy', 'covers', 'alarm'].map(fitsPanel),
-  fitsPhone('home-now'), fitsPhone('bedroom-phone'), {
+export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'movie', 'music-playing', 'music-stop', 'music-plex', 'townhouse-bedroom', 'bedroom', 'bedroom-busy', 'covers', 'alarm', 'alarm-simple'].map(fitsPanel),
+  fitsPhone('home-now'), fitsPhone('bedroom-phone'), fitsPhone('alarm-off'), {
   name: 'media switches between Plex and music without interrupting either', scenario: 'music-playing',
   async check(page) {
     await page.evaluate(async () => {
@@ -155,11 +155,12 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
 }, {
   name: 'taps on the alarm add up before Home Assistant answers, go past midnight, and turn it on', scenario: 'alarm-off',
   async check(page) {
-    await page.locator('[data-by="60"]').click({ timeout: 2000 });
-    await page.locator('[data-by="60"]').click({ timeout: 2000 });
-    await page.locator('[data-by="-5"]').click({ timeout: 2000 });
-    assert.equal(await page.locator('.al-t').textContent(), '12:30 AM');
-    assert.equal(await page.locator('.al-on').textContent(), 'Alarm on');
+    await page.locator('[data-k="0"][data-by="60"]').click({ timeout: 2000 });
+    await page.locator('[data-k="0"][data-by="60"]').click({ timeout: 2000 });
+    await page.locator('[data-k="0"][data-by="-5"]').click({ timeout: 2000 });
+    const weekdays = page.locator('.al-c').first();
+    assert.equal(await weekdays.locator('.al-t').textContent(), '12:30 AM');
+    assert.equal(await weekdays.locator('.al-on').getAttribute('aria-pressed'), 'true');
     const time = (time: string) => `input_datetime.set_datetime {"entity_id":"input_datetime.demo_wake_up","time":"${time}"}`;
     const on = 'input_boolean.turn_on {"entity_id":"input_boolean.demo_wake_up"}';
     assert.deepEqual(await page.evaluate(() => window.calls), [time('23:35:00'), on, time('00:35:00'), time('00:30:00')]);
@@ -167,9 +168,50 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     await setState(page, 'input_datetime.demo_wake_up', '00:30:00');
     await setState(page, 'input_boolean.demo_wake_up', 'on');
     await setState(page, 'input_datetime.demo_wake_up', '06:45:00');
-    assert.equal(await page.locator('.al-t').textContent(), '6:45 AM');
-    await page.locator('.al-on').click({ timeout: 2000 });
+    assert.equal(await weekdays.locator('.al-t').textContent(), '6:45 AM');
+    await weekdays.locator('.al-on').click({ timeout: 2000 });
     assert.equal((await page.evaluate(() => window.calls)).at(-1), 'input_boolean.turn_off {"entity_id":"input_boolean.demo_wake_up"}');
+  },
+}, {
+  name: 'the weekend has its own time and switch, and Home says when the alarm rings next, with its day when that is far off', scenario: 'alarm',
+  async check(page) {
+    await page.locator('[data-k="1"][data-by="60"]').click({ timeout: 2000 });
+    assert.deepEqual(await page.locator('.al-t').allTextContents(), ['07:00', '10:30']);
+    await page.locator('.al-on[data-k="0"]').click({ timeout: 2000 });
+    assert.deepEqual(await page.evaluate(() => window.calls), [
+      'input_datetime.set_datetime {"entity_id":"input_datetime.demo_wake_up_weekend","time":"10:30:00"}',
+      'input_boolean.turn_on {"entity_id":"input_boolean.demo_wake_up_weekend"}', 'input_boolean.turn_off {"entity_id":"input_boolean.demo_wake_up"}',
+    ]);
+    await page.locator('.back').click({ timeout: 2000 });
+    assert.equal(await page.locator('.chip[data-path=alarm]').textContent(), 'Sat 10:30'); // it is Thursday
+    await setState(page, 'input_boolean.demo_wake_up_weekend', 'on');
+    await setState(page, 'input_boolean.demo_wake_up_weekend', 'off');
+    assert.equal(await page.locator('.chip[data-path=alarm]').textContent(), 'Alarm off');
+  },
+}, {
+  name: 'what the alarm does is set on its page: the curtains, the lights, how bright and how slowly', scenario: 'alarm',
+  async check(page) {
+    await page.locator('[data-act=alarm-does][data-k=covers]').click({ timeout: 2000 });
+    const drag = async (what: string, to: number, shown: string) => {
+      const bar = page.locator(`[data-alarm=${what}]`), { x, y, width, height } = (await bar.boundingBox())!;
+      await page.mouse.move(x + 0.3 * width, y + height / 2);
+      await page.mouse.down();
+      await page.mouse.move(x + to * width, y + height / 2);
+      assert.equal(await bar.locator('.lvb-v').textContent(), shown);
+      await page.mouse.up();
+    };
+    await drag('brightness', 0.4737, '50%');
+    await page.waitForTimeout(800); // a bar is held for a moment after a change
+    await drag('minutes', 0.5, '31 min');
+    await page.waitForTimeout(800);
+    await page.locator('[data-act=alarm-does][data-k=lights]').click({ timeout: 2000 });
+    assert.deepEqual(await page.evaluate(() => window.calls), [
+      'input_boolean.turn_off {"entity_id":"input_boolean.demo_wake_up_curtains"}',
+      'input_number.set_value {"entity_id":"input_number.demo_wake_up_brightness","value":50}',
+      'input_number.set_value {"entity_id":"input_number.demo_wake_up_minutes","value":31}',
+      'input_boolean.turn_off {"entity_id":"input_boolean.demo_wake_up_lights"}',
+    ]);
+    assert.equal(await page.locator('.al-does .lvb.dis').count(), 2);
   },
 }, {
   name: 'what a panel hides is nowhere on it, also on a view of its own', scenario: 'bedroom',

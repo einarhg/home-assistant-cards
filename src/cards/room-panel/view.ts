@@ -9,7 +9,7 @@ import { WARMTH_SCALE, levelBarHtml } from '../../ui/level-bar.ts';
 import { say } from '../../core/say.ts';
 import { cap, cssUrl } from '../../core/text.ts';
 import { modeName } from '../../devices/climate/thermostat.ts';
-import { durationText } from '../../core/time.ts';
+import { alarmPage } from './alarm.ts';
 import { MODES } from './config.ts';
 import { coverRows, coverTile } from './covers.ts';
 import type { homePage, readAlarmPage, readCoverPage, readLights, readMovie, readMusic } from './model.ts';
@@ -157,24 +157,8 @@ export function lightsHtml(m: ReturnType<typeof readLights>) {
 export const coversHtml = ({ covers, ...m }: ReturnType<typeof readCoverPage>) =>
   pageHtml(m, html`<div class="covers"><div class="lh"><b>${covers?.name}</b></div>${covers ? coverRows(covers) : ''}</div>`);
 
-/** So many minutes a tap moves the alarm. */
-const STEPS = [60, 5];
-
-/** The page of the alarm: its time, an hour and five minutes either way, and its switch. */
-export function alarmHtml({ alarm: { time, on, offline }, ...m }: ReturnType<typeof readAlarmPage>) {
-  const step = (by: number) => {
-    const much = durationText(by * 60000);
-    const button = (way: 1 | -1, icon: string, label: string) =>
-      html`<button class="rb${offline ? ' dis' : ''}" data-act="alarm-move" data-by=${way * by} aria-label=${label}>${haIcon(icon)}</button>`;
-    return html`<div class="al-step">${button(-1, 'mdi:minus', say('{time} earlier', { time: much }))}<span>${much}</span>${
-      button(1, 'mdi:plus', say('{time} later', { time: much }))}</div>`;
-  };
-  return pageHtml(m, html`<div class="alarm${on ? ' on' : ''}"><div class="lh"><b>${say('Alarm')}</b><span>${m.name}</span></div>
-    <div class="al-t">${clockHtml(time)}</div>
-    <div class="al-steps">${STEPS.map(step)}</div>
-    <button class="pill al-on${on ? ' on' : ''}${offline ? ' dis' : ''}" data-act="alarm" aria-pressed=${on}>${haIcon(on ? 'mdi:alarm' : 'mdi:alarm-off')}${
-      offline ? say('Offline') : say(on ? 'Alarm on' : 'Alarm off')}</button></div>`);
-}
+/** The page of the alarm. */
+export const alarmHtml = ({ alarm, covers, name, ...m }: ReturnType<typeof readAlarmPage>) => pageHtml(m, alarmPage(name, alarm, covers, clockHtml));
 
 /** The Movie night page, with the menu that other cards have too. */
 export const movieHtml = (m: ReturnType<typeof readMovie>, menu: HTMLElement) =>

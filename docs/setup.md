@@ -95,7 +95,7 @@ Ask everything together, each with a suggestion, so the person can answer "fine"
 | 16 | Which speaker belongs to which room, and which is the main one? | The area's player | `main` |
 | 17 | Which doors are inside the home, such as a closet's? | The front door outside, the rest inside | `inside` |
 | 18 | Should lights change for films? Which ones, how bright, and in the break? | No | `films`, [two blueprints](../home-assistant/README.md) |
-| 19 | Should a bedroom's panel have a wake-up alarm? Which curtains does it open, and which lights does it raise? | No | `alarm` of the room, [a blueprint](../home-assistant/README.md#a-wake-up-alarm) |
+| 19 | Should a bedroom's panel have a wake-up alarm? Which curtains does it open, and which lights does it raise? Another time at the weekend? What do they want to change on the panel? | No | `alarm` of the room, [a blueprint](../home-assistant/README.md#a-wake-up-alarm) |
 | 20 | Which other devices do you want to see, such as a mower, a charger, a car or cameras? Where are they? | The ones in a room | [the kind `other`](devices.md#any-other-device) |
 | | **Permission** | | |
 | 21 | May I make helpers, scripts, automations and dashboards? | After you have seen the list | – |

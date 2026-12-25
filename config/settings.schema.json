@@ -220,6 +220,47 @@
                 "type": "string",
                 "pattern": "^(?:input_boolean)\\.[a-z0-9_]+$",
                 "description": "A helper that is on while the alarm is set"
+              },
+              "weekend": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "time": {
+                    "type": "string",
+                    "pattern": "^(?:input_datetime)\\.[a-z0-9_]+$",
+                    "description": "A helper that keeps the time, without a date"
+                  },
+                  "active": {
+                    "type": "string",
+                    "pattern": "^(?:input_boolean)\\.[a-z0-9_]+$",
+                    "description": "A helper that is on while the alarm is set"
+                  }
+                },
+                "required": [
+                  "time",
+                  "active"
+                ],
+                "description": "Another time for Saturday and Sunday. The one above is for Monday to Friday then. New in 2.7.0, like all below"
+              },
+              "covers": {
+                "type": "string",
+                "pattern": "^(?:input_boolean)\\.[a-z0-9_]+$",
+                "description": "A helper that is on while the alarm opens the curtains"
+              },
+              "lights": {
+                "type": "string",
+                "pattern": "^(?:input_boolean)\\.[a-z0-9_]+$",
+                "description": "A helper that is on while it raises the lights"
+              },
+              "brightness": {
+                "type": "string",
+                "pattern": "^(?:input_number)\\.[a-z0-9_]+$",
+                "description": "A helper with how bright they get, in percent"
+              },
+              "minutes": {
+                "type": "string",
+                "pattern": "^(?:input_number)\\.[a-z0-9_]+$",
+                "description": "A helper with how many minutes that takes"
               }
             },
             "required": [

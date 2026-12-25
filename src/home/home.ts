@@ -28,8 +28,8 @@ export interface Room {
   /** Its scenes are scene.<prefix>_*; none without one. */
   scenes?: string | undefined;
   favourites: { entity: string; name: string; icon?: string | undefined }[];
-  /** Its wake-up alarm: the helpers with the time, and with whether it is set. */
-  alarm?: { time: string; active: string } | undefined;
+  /** Its wake-up alarm: the helpers that keep its time and what it does. */
+  alarm?: RoomSettings['alarm'];
   outdoor: boolean;
   shower: boolean;
 }

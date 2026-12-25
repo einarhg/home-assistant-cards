@@ -85,7 +85,7 @@
 
 ## Buttons
 [0] data-act=nav data-path=alarm "07:00"
-  tap 1: button text ""; button class "rb back"; html -94 +21 54d75e63
+  tap 1: button text ""; button class "rb back"; html -93 +63 afafa17c
     - <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,160,80,.26),rgba(0,0,0,0) 62%)"></div>
     - <div class="root with-cov">
     - <div class="head">

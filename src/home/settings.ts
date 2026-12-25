@@ -17,6 +17,11 @@ const favourite = object({
   icon: maybe(icon),
 });
 
+const clock = {
+  time: about('A helper that keeps the time, without a date', entity('input_datetime')),
+  active: about('A helper that is on while the alarm is set', entity('input_boolean')),
+};
+
 const room = object({
   area: maybe(about('The ID of its area in Home Assistant. Name, icon, temperature and humidity come from the area unless they are set here', areaId)),
   name: maybe(about(
@@ -33,8 +38,12 @@ const room = object({
   scenes: maybe(about('The start of the IDs of its scenes, without `scene.`. Usually the same as the light, and then not needed', text)),
   favourite_scenes: maybe(about('Scenes to show first', list(favourite))),
   alarm: maybe(about('A wake-up alarm, shown and set on the room\'s own panel. home-assistant/README.md says how it is made. New in 2.6.0', object({
-    time: about('A helper that keeps the time, without a date', entity('input_datetime')),
-    active: about('A helper that is on while the alarm is set', entity('input_boolean')),
+    ...clock,
+    weekend: maybe(about('Another time for Saturday and Sunday. The one above is for Monday to Friday then. New in 2.7.0, like all below', object(clock))),
+    covers: maybe(about('A helper that is on while the alarm opens the curtains', entity('input_boolean'))),
+    lights: maybe(about('A helper that is on while it raises the lights', entity('input_boolean'))),
+    brightness: maybe(about('A helper with how bright they get, in percent', entity('input_number'))),
+    minutes: maybe(about('A helper with how many minutes that takes', entity('input_number'))),
   }))),
   outdoor: maybe(about('A balcony, terrace or garden. Its sensors are the outside reading if `home.outside` names it', flag)),
   shower: maybe(about('Draws steam while somebody showers, from the humidity', flag)),

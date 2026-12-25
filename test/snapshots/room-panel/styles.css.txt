@@ -290,10 +290,10 @@ button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none
 .cv .cv-do{flex:0 1 calc(var(--u)*56)}
 .two .cv .cv-do{flex-basis:calc(var(--u)*40)}
 .cv.na>:not(.cv-do){opacity:.45}
-.alarm{grid-template-rows:calc(var(--u)*12.8) minmax(0,1fr) auto auto;justify-items:center;gap:calc(var(--u)*3)}
-.alarm .lh{width:100%}
-.al-t{align-self:center;font-size:calc(var(--u)*34);font-weight:300;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.45;transition:opacity .3s}
-.alarm.on .al-t{opacity:1}
+.al-cs{min-height:0;display:grid;gap:calc(var(--u)*2.2)}
+.al-c{min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;align-items:center;gap:calc(var(--u)*3)}
+.al-t{font-size:calc(var(--u)*34);font-weight:300;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.45;transition:opacity .3s}
+.al-c.on .al-t{opacity:1}
 .al-t small{font-size:.4em;font-weight:400}
 .al-steps{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*3) calc(var(--u)*8)}
 .al-step{display:flex;align-items:center;gap:calc(var(--u)*2);font-size:calc(var(--u)*4.4)}
@@ -302,7 +302,23 @@ button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none
 .al-step ha-icon{--mdc-icon-size:calc(var(--u)*7)}
 .al-on{min-width:calc(var(--u)*62);height:calc(var(--u)*14);border-radius:calc(var(--u)*7);font-size:calc(var(--u)*4.6);gap:calc(var(--u)*2)}
 .al-on ha-icon{--mdc-icon-size:calc(var(--u)*6.4)}
-.al-on.dis{opacity:.35;pointer-events:none}
+.alarm .dis{opacity:.35;pointer-events:none}
+.both .al-c{grid-template:minmax(0,1fr) auto/auto minmax(0,1fr);gap:calc(var(--u)*1.2) calc(var(--u)*3);padding:calc(var(--u)*1.4) calc(var(--u)*2.4) calc(var(--u)*1.8)}
+.both .al-t{font-size:calc(var(--u)*16);justify-self:start}
+.both .al-on{grid-area:1/2;justify-self:end;min-width:0;max-width:100%;height:calc(var(--u)*12.8);padding:0 calc(var(--u)*4);font-size:calc(var(--u)*4.2)}
+.both .al-steps{grid-column:1/-1;justify-self:stretch;flex-wrap:nowrap;justify-content:space-between;gap:calc(var(--u)*2)}
+.both .al-step{gap:calc(var(--u)*1)}
+.both .al-step span{min-width:calc(var(--u)*11)}
+.both .al-step .rb{width:calc(var(--u)*12.8);height:calc(var(--u)*12.8)}
+.al-does{min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*2.2)}
+.al-tiles{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:calc(var(--u)*2.2)}
+.al-tiles .abtn{min-height:0;font-size:calc(var(--u)*4)}
+.al-tiles ha-icon{--mdc-icon-size:calc(var(--u)*8)}
+.al-tiles small{font-size:calc(var(--u)*3.6)}
+.al-does .lvb{flex:none;--lvb-h:calc(var(--u)*16);grid-template-columns:calc(var(--u)*9) minmax(0,1fr) auto;gap:calc(var(--u)*1.6);padding:0 calc(var(--u)*2.6) 0 calc(var(--u)*2);border-radius:calc(var(--u)*4);touch-action:none}
+.al-does .lvb-i{width:calc(var(--u)*9);height:calc(var(--u)*9)}
+.al-does .lvb-i ha-icon{--mdc-icon-size:calc(var(--u)*5.4)}
+.al-does :is(.lvb-n,.lvb-v){font-size:calc(var(--u)*4)}
 .movie{position:absolute;top:0;left:0;right:0;bottom:0;padding:calc(var(--u)*2.2) calc(var(--u)*3) calc(var(--u)*3)}
 .mroot{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;--page-u:var(--u)}
 .artbg{position:absolute;top:-6%;left:-6%;right:-6%;bottom:-6%;background-size:cover;background-position:center;-webkit-filter:blur(calc(var(--u)*5)) brightness(.4);filter:blur(calc(var(--u)*5)) brightness(.4)}
@@ -319,6 +335,9 @@ button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none
 .two .abtn{font-size:calc(var(--u)*3.4);line-height:1.15}
 .two .abtn ha-icon{--mdc-icon-size:calc(var(--u)*6.4)}
 .lights{grid-template:calc(var(--u)*12.8) minmax(0,1fr)/minmax(0,1.35fr) minmax(0,1fr)}
+.alarm.more{grid-template:calc(var(--u)*12.8) minmax(0,1fr)/minmax(0,1.25fr) minmax(0,1fr);gap:calc(var(--u)*2.2) calc(var(--u)*3)}
+.more .lh{grid-column:1/-1}
+.more:not(.both) .al-t{font-size:calc(var(--u)*25)}
 .mroot{padding:calc(var(--u)*4) calc(var(--u)*5) calc(var(--u)*4) calc(var(--u)*20)}
 .sources{flex-direction:column;left:calc(var(--u)*2.4);top:calc(var(--u)*17)}
 }
@@ -329,6 +348,9 @@ button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none
 .cv-h{flex:1}
 .cov .cv-do{flex:1}
 .al-t{font-size:calc(var(--u)*26)}
+.alarm.more{grid-template-rows:calc(var(--u)*12.8) auto minmax(0,1fr)}
+.al-tiles{flex:0 1 calc(var(--u)*34)}
+.both .al-c{grid-template-rows:auto auto}
 .head{flex-wrap:wrap}
 .when{flex:1 1 100%}
 .head .chips{flex:0 1 auto;flex-wrap:wrap;justify-content:flex-start;margin-left:0}
