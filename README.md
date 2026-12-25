@@ -14,7 +14,7 @@ control it there. The cards work in any home: yours is described in settings, no
 | Lights | Climate |
 |---|---|
 | ![The Lights tab: each lamp glows on the plan, and the living room's lamps have a bar each](docs/pictures/lights.webp) | ![The Climate tab: rooms in the colour of their temperature, and the living room's last 24 hours](docs/pictures/climate.webp) |
-| Tap a lamp to switch it, or drag across a room to dim it. The light on the plan follows. | Rooms have the colour of their temperature or humidity. Tap one for its thermostat and its last 24 hours. |
+| Tap a lamp to switch it, or drag across a room to dim it. The light on the plan follows. | Rooms have the colour of their temperature or humidity. Tap one for its thermostat and its last day, week or month. |
 | **Chores** | **Music and films** |
 | ![The Chores tab: the hall and the kitchen are picked for the robot, and the dishwasher has 48 minutes left](docs/pictures/chores.webp) | ![The music library over the plan, with the record player beside it](docs/pictures/music.webp) |
 | Tap rooms to send a robot vacuum there. Washer, dryer and dishwasher say how long they have left. | Play from your library, move the music to another speaker, and dim the lights for a film. |
@@ -60,7 +60,7 @@ All are in one file. [docs/cards.md](docs/cards.md) says what each does.
 | Home Map | The floor plan, with tabs for Lights, Climate and Chores, and music and films beside it | `custom:floorplan-panel-card` |
 | Room panel | A small touch screen in one room | `custom:room-panel-card` |
 | Lights | Every light, by room | `custom:lights-panel-card` |
-| Heating by room | The last 24 hours of each room | `custom:heating-history-card` |
+| Heating by room | The last day, week or month of each room | `custom:heating-history-card` |
 | Films | The lights for a film, and the player | `custom:movie-night-card` |
 | Home health | What is offline, silent or low on battery | `custom:home-health-card` |
 | Home settings | What is wrong with them, what could be added, an editor, and the cards' texts to correct | `custom:home-settings-card` |
