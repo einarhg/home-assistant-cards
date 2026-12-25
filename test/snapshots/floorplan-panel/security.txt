@@ -145,7 +145,6 @@
 <g transform="translate(205 555)">
 <circle class="f base" cx="0" cy="0" r="46.8"></circle>
 <circle class="f wood" cx="0" cy="0" r="46.8"></circle>
-<path class="f fine" d="M11 -6.4L11 -42.6M-11 -6.4L-11 -42.6M22.1 -12.8L22.1 -38.4M-22.1 -12.8L-22.1 -38.4M33.1 -19.1L33.1 -30.2M-33.1 -19.1L-33.1 -30.2M0 12.8L31.4 30.9M11 -6.4L42.4 11.7M0 25.5L22.2 38.3M22.1 -12.8L44.3 0.1M0 38.3L9.5 43.8M33.1 -19.1L42.7 -13.6M-11.1 -6.4L-42.4 11.7M0 12.8L-31.4 30.9M-22.1 -12.8L-44.3 0.1M0 25.5L-22.2 38.3M-33.2 -19.1L-42.7 -13.6M0 38.3L-9.5 43.8"></path>
 <path class="f thin" d="M0 0L0 -46.8M0 0L40.5 23.4M0 0L-40.5 23.4"></path></g>
 <g transform="translate(500 690) rotate(180)">
 <rect class="f base" height="76.5" rx="7.6" width="187" x="-93.5" y="-38.3"></rect>

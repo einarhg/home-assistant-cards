@@ -10,24 +10,12 @@ export const table: Draw = (w, h, cm) => {
 
 /** The seams of a round top: three parts that meet in the middle, turned like this. */
 const SEAMS = [0, 120, 240];
-/** The grain of such a part runs beside both of its seams, up to the line halfway between them. */
-function sunburst(w: number, h: number, cm: number) {
-  const step = 13 * cm / (Math.min(w, h) / 2), sixth = Math.PI / 3;
-  /** A line beside a seam, `off` from it on one side or the other. On a circle with a radius of 1, then stretched to the table. */
-  const beside = (seam: number, off: number, side: number) => {
-    const [x, y] = around(seam, 1), [from, to] = [off / Math.tan(sixth), Math.sqrt(1 - off * off) - 0.06];
-    const at = (far: number) => [(x * far - y * off * side) * w / 2, (y * far + x * off * side) * h / 2] as const;
-    const [ax, ay] = at(from), [bx, by] = at(to);
-    return to - from > 0.1 ? [path`M${ax} ${ay}L${bx} ${by}`] : [];
-  };
-  const offs = Array.from({ length: Math.floor(0.85 / step) }, (_, i) => (i + 1) * step);
-  return draw('fine', paths(SEAMS.flatMap((seam) => offs.flatMap((off) => [...beside(seam, off, 1), ...beside(seam, off, -1)]))))
-    + draw('thin', paths(SEAMS.map((seam) => { const [x, y] = around(seam, 1); return path`M0 0L${x * w / 2} ${y * h / 2}`; })));
-}
+const seams = (w: number, h: number) =>
+  draw('thin', paths(SEAMS.map((seam) => { const [x, y] = around(seam, 1); return path`M0 0L${x * w / 2} ${y * h / 2}`; })));
 /** A small one is in one piece. */
 export const roundTable: Draw = (w, h, cm) => {
   const top = disc(0, 0, w / 2, h / 2);
-  return { body: top, parts: draw('wood', top) + (Math.min(w, h) < 70 * cm ? draw('fine', disc(0, 0, w / 2 - 4 * cm, h / 2 - 4 * cm)) : sunburst(w, h, cm)) };
+  return { body: top, parts: draw('wood', top) + (Math.min(w, h) < 70 * cm ? draw('fine', disc(0, 0, w / 2 - 4 * cm, h / 2 - 4 * cm)) : seams(w, h)) };
 };
 
 /** With something to read, and candles on a tray. */
