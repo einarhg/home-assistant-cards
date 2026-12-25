@@ -401,6 +401,21 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
+    name: 'another floor closes the list of the rooms, and its button works again', scenario: 'townhouse',
+    async check(page) {
+      const button = page.locator('[data-overlay=lights]');
+      await page.locator('.head [data-tab=lights]').click();
+      for (const floor of await page.locator('.floors button:not(.on)').all()) {
+        await button.click();
+        await floor.click();
+        assert.equal(await button.getAttribute('aria-expanded'), 'false');
+        assert.equal(await page.locator('.covered,.moving,#overlay > *').count(), 0);
+      }
+      await button.click();
+      assert.ok(await page.locator('#overlay .lvb').count() > 1);
+    },
+  },
+  {
     name: 'at rest Home offers what was played lately, and the picked cover plays', scenario: 'music-rest',
     async check(page) {
       const covers = page.locator('#rc-mu .rest-cover');

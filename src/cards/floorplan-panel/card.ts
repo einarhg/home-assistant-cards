@@ -126,6 +126,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   /** Shows another floor. */
   showFloor(id: string) {
     if (this.floor.id === id) return;
+    this.overlay.close({ atOnce: true });
     this.robots.forEach((robot) => robot.reset());
     this.pickFloor(id);
     this.room = undefined;
@@ -144,9 +145,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     return readVacuum(this.hass, vacuum).room;
   }
 
-  override getCardSize() {
-    return 12;
-  }
+  override getCardSize() { return 12; }
 
   getGridOptions() {
     return { columns: 'full', rows: 12 };
