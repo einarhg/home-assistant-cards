@@ -8,8 +8,9 @@ import { esc } from '../../core/text.ts';
 import { METRICS, readingAt } from '../../features/climate/chart.ts';
 import type { Metric } from '../../features/climate/chart.ts';
 import { ChartReader } from '../../features/climate/chart-reader.ts';
-import { ClimateHistory, climateSensors } from '../../features/climate/history.ts';
-import { climateRoomHtml, chartOf } from '../../features/climate/room.ts';
+import { ClimateHistory, climateSensors, PERIODS } from '../../features/climate/history.ts';
+import type { Period } from '../../features/climate/history.ts';
+import { climateRoomHtml, chartOf, periodButtons } from '../../features/climate/room.ts';
 import type { ClimateTap } from '../../features/climate/room.ts';
 import { daysPicture, roomTileHtml, roomsWith } from '../../features/climate/rooms.ts';
 import type { MapRoom, Room } from '../../home/home.ts';
@@ -87,6 +88,7 @@ export class ClimatePart {
       case 'metric':
         this.metric = value as Metric;
         return card.redraw();
+      case 'period': return this.past.show(value as Period);
       case 'room':
         card.picked = value;
         return card.redraw();
@@ -109,7 +111,7 @@ export class ClimatePart {
     const { card, card: { home }, room } = this;
     if (!room) return '';
     const valves = card.overlay.shown === this.overlay ? home.rooms.map(({ valve }) => valve) : [room.valve];
-    return JSON.stringify([this.metric, room.id, card.sigOf(card.hass, valves)]);
+    return JSON.stringify([this.metric, this.past.period, room.id, card.sigOf(card.hass, valves)]);
   }
 
   draw() {
@@ -128,7 +130,7 @@ export class ClimatePart {
     // Over the plan the graphs have the same choice, and more of it.
     this.put('climate-view', over ? '' : this.choicesHtml(['temperature', 'humidity']));
     this.put('climate-room', room ? climateRoomHtml(hass, home, room, {
-      ...this.chartView(room),
+      ...this.chartView(room), choose: !over,
       tap: (what, value) => `data-climate="${what}"${value ? ` data-v="${esc(value)}"` : ''}`,
     }) : say('No room on this floor has a sensor'));
   }
@@ -155,7 +157,7 @@ export class ClimatePart {
     const [name, icon] = over ? [say('Back to the map'), 'floor-plan'] : [say('All rooms'), 'chart-box-outline'];
     return [
       `<button class="over-btn" data-overlay="climate" aria-expanded="${over}">${daysPicture(home, this.past.history) || haIcon('mdi:chart-line')}`,
-      `<span><b>${name}</b><small>${say('Last 24 hours')}</small></span>${haIcon(`mdi:${icon}`)}</button>`, page,
+      `<span><b>${name}</b><small>${say(PERIODS[this.past.period].last)}</small></span>${haIcon(`mdi:${icon}`)}</button>`, page,
     ].join('');
   }
 
@@ -167,12 +169,14 @@ export class ClimatePart {
   readonly overlay: Overlay = {
     name: 'over-climate',
     html: () => [
-      `<div class="over-head"><div class="seg" id="climate-metric" role="group" aria-label="${say('Graphs')}"></div>${backToMap()}</div>`,
+      `<div class="over-head"><div class="seg" id="climate-metric" role="group" aria-label="${say('Graphs')}"></div>`,
+      `<div class="seg" id="climate-period" role="group" aria-label="${say('Period')}"></div>${backToMap()}</div>`,
       '<div class="tiles" id="climate-days"></div>',
     ].join(''),
     draw: () => {
       const { card: { hass, home }, metric, room } = this;
       this.put('climate-metric', this.choicesHtml(['temperature', 'humidity', 'valve']));
+      this.put('climate-period', periodButtons(this.past.period, (period) => `data-climate="period" data-v="${period}"`));
       this.put('climate-days', this.tiles.arranged(roomsWith(home.rooms, metric)).map((one) => roomTileHtml(hass, home, one, {
         ...this.chartView(one), shown: one.id === room?.id, attrs: `data-climate="room" data-v="${esc(one.id)}"`,
       })).join(''));

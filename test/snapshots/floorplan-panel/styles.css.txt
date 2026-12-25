@@ -855,6 +855,11 @@ svg .grid{fill:none;stroke:#b1d7ff1a}
 .cr-target .cr-step{flex:none;width:72px;height:72px;border-radius:50%;background:#ffffff1f;display:grid;place-items:center;--mdc-icon-size:28px;transition:scale .12s}
 .cr-step:active{scale:.92}
 .cr-step:disabled{opacity:.35;cursor:default}
+.cr-periods{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px;margin:18px 0 -8px}
+.cr-periods button{min-height:32px;padding:0 11px;border-radius:10px;font-size:13px;color:#b4c1da;white-space:nowrap}
+.cr-periods .on{background:#ffffff1f;color:#fff;font-weight:600}
+@media(pointer:coarse){.cr-periods button{min-height:44px;padding:0 13px}
+}
 .cr-day{margin:18px 0;height:200px}
 .cr-key{display:flex;flex-wrap:wrap;gap:4px 18px;margin:-10px 0 18px;font-size:13px;color:#b4c1da}
 .cr-key span{display:flex;align-items:center;gap:8px}
@@ -888,6 +893,7 @@ svg .grid{fill:none;stroke:#b1d7ff1a}
 #climate-room{flex:none;padding:18px}
 .over-climate .over-head{justify-content:space-between}
 .over-climate .seg{flex:0 1 520px;background:#141d38f2}
+.over-climate #climate-period{flex-basis:300px;margin-left:auto}
 .over-climate .seg button{height:40px;font-size:15px}
 .over-climate .tiles{grid-auto-rows:minmax(150px,1fr);max-height:none}
 :host(:is(.isport,.stacked)) #climate-view{order:1}
@@ -899,6 +905,7 @@ svg .grid{fill:none;stroke:#b1d7ff1a}
 :host(:is(.isport,.medium)) .cr-target .cr-step{width:56px;height:56px}
 :host(:is(.isport,.medium)) .cr-target b{font-size:40px}
 :host(.isport) .over-climate .seg button{font-size:13px;padding:0 2px}
+:host(.isport) .over-climate #climate-period{flex-grow:1}
 :host(.isport) .over-climate .tiles{grid-auto-rows:minmax(140px,1fr)}
 :host(.isport) .rd{padding:10px 12px;gap:2px 8px}
 :host(.isport) .rd-n{font-size:15px}

@@ -8,9 +8,14 @@
 <header>
 <h2>
 <ha-icon icon="mdi:thermometer-lines"></ha-icon>Heating by room</h2><span>Last 24 hours</span></header>
+<div class="choices">
 <nav>
 <button data-a="metric" data-v="temperature" aria-pressed="false">Temperature</button>
 <button data-a="metric" data-v="humidity" aria-pressed="true">Humidity</button></nav>
+<nav aria-label="Period">
+<button class="on" data-a="period" data-v="day" aria-pressed="true">24 hours</button>
+<button class="" data-a="period" data-v="week" aria-pressed="false">Week</button>
+<button class="" data-a="period" data-v="month" aria-pressed="false">Month</button></nav></div>
 <div class="comparison">
 <div>
 <button class="room" data-a="room" data-v="0" aria-pressed="false"><span>Living room<small>Target 22.0°</small></span><span class="plot">
@@ -84,7 +89,7 @@
 <div class="cr-modes" role="group" aria-label="Thermostat mode">
 <button class="cr-mode on heat" data-a="mode" data-v="heat" aria-pressed="true">Heat</button>
 <button class="cr-mode" data-a="mode" data-v="off" aria-pressed="false">Off</button></div></section></div>
-<footer><span>Averages of 15 minutes</span></footer></article></main>
+<footer><span>Averages of 15 min</span></footer></article></main>
 <div class="toast"></div>
 
 ## Buttons
@@ -166,6 +171,11 @@ svg .grid{fill:none;stroke:#b1d7ff1a}
 .cr-target .cr-step{flex:none;width:72px;height:72px;border-radius:50%;background:#ffffff1f;display:grid;place-items:center;--mdc-icon-size:28px;transition:scale .12s}
 .cr-step:active{scale:.92}
 .cr-step:disabled{opacity:.35;cursor:default}
+.cr-periods{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px;margin:18px 0 -8px}
+.cr-periods button{min-height:32px;padding:0 11px;border-radius:10px;font-size:13px;color:#b4c1da;white-space:nowrap}
+.cr-periods .on{background:#ffffff1f;color:#fff;font-weight:600}
+@media(pointer:coarse){.cr-periods button{min-height:44px;padding:0 13px}
+}
 .cr-day{margin:18px 0;height:200px}
 .cr-key{display:flex;flex-wrap:wrap;gap:4px 18px;margin:-10px 0 18px;font-size:13px;color:#b4c1da}
 .cr-key span{display:flex;align-items:center;gap:8px}
@@ -181,7 +191,9 @@ svg .grid{fill:none;stroke:#b1d7ff1a}
 main{height:100%;min-height:0;display:flex;padding:clamp(12px,2.2vmin,20px)}
 article{margin:0;width:100%;flex:1;display:flex;flex-direction:column;padding:0;background:none;border:0;box-shadow:none}
 article>header{position:absolute;opacity:0;pointer-events:none}
-nav{margin:0 0 14px;max-width:560px;width:100%}
+.choices{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin:0 0 14px}
+nav{flex:0 1 480px}
+nav+nav{flex:0 1 340px}
 footer{margin-top:10px}
 .comparison{flex:1;min-height:0;display:grid;gap:18px;grid-template-rows:minmax(0,1fr)}
 .comparison>div{display:grid;gap:10px;align-content:stretch;grid-auto-rows:minmax(74px,150px)}
@@ -195,7 +207,8 @@ footer{margin-top:10px}
 .cr-day{flex:1;min-height:200px}
 @container(min-width:820px){.comparison{grid-template-columns:minmax(320px,2fr) minmax(0,3fr)}
 }
-@container(max-width:819px){main{height:auto}
+@container(max-width:819px){.choices nav{flex:1 0 auto}
+main{height:auto}
 .comparison{grid-template-rows:auto auto}
 .comparison>div{grid-auto-rows:minmax(72px,auto);gap:8px}
 .detail{grid-row:1}

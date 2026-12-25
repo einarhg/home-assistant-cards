@@ -291,6 +291,10 @@
 <button class="on" aria-pressed="true" data-climate="metric" data-v="temperature">Temperature</button>
 <button class="" aria-pressed="false" data-climate="metric" data-v="humidity">Humidity</button>
 <button class="" aria-pressed="false" data-climate="metric" data-v="valve">Valve opening</button></div>
+<div class="seg" id="climate-period" role="group" aria-label="Period">
+<button class="on" data-climate="period" data-v="day" aria-pressed="true">24 hours</button>
+<button class="" data-climate="period" data-v="week" aria-pressed="false">Week</button>
+<button class="" data-climate="period" data-v="month" aria-pressed="false">Month</button></div>
 <button class="x" data-overlay="close" aria-label="Back to the map">
 <ha-icon icon="mdi:close"></ha-icon></button></div>
 <div class="tiles" id="climate-days">
@@ -542,7 +546,7 @@
     - <polygon class="floor" id="fl-8" data-room="8" points="300,780 1240,780 1240,920 300,920" style="--reading: #4da3ff;"></polygon>
     + <polygon class="floor sel" id="fl-8" data-room="8" points="300,780 1240,780 1240,920 300,920" style="--reading: #4da3ff;"></polygon>
 [7] data-overlay=climate "Back to the mapLast 24 hours"
-  tap 1: html -117 +8 921204ab
+  tap 1: html -121 +12 41d13471
     - <div class="stage covered" id="stage">
     + <div class="stage" id="stage">
     - <div class="overlay open over-climate" id="overlay">

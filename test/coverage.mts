@@ -1,7 +1,7 @@
 // Keep a floor even when a fixture and its baseline are accidentally removed together.
 export const minimumScenarios: Readonly<Record<string, number>> = {
-  'fancy-cards': 38,
-  'floorplan-panel': 43,
+  'fancy-cards': 39,
+  'floorplan-panel': 44,
   'home-health': 1,
   'home-settings': 7,
   'laundry-panel': 7,

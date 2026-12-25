@@ -33,6 +33,7 @@ export const climateCss = `
   #climate-room{flex:none;padding:18px}
   .over-climate .over-head{justify-content:space-between}
   .over-climate .seg{flex:0 1 520px;background:#141d38f2}
+  .over-climate #climate-period{flex-basis:300px;margin-left:auto}
   .over-climate .seg button{height:40px;font-size:15px}
   .over-climate .tiles{grid-auto-rows:minmax(150px,1fr);max-height:none}
   ${onlyFor(':host(:is(.isport,.stacked))', `
@@ -45,6 +46,7 @@ export const climateCss = `
   ${onlyFor(':host(:is(.isport,.medium))', '.cr-target .cr-step{width:56px;height:56px}\n.cr-target b{font-size:40px}')}
   ${onlyFor(':host(.isport)', `
     .over-climate .seg button{font-size:13px;padding:0 2px}
+    .over-climate #climate-period{flex-grow:1}
     .over-climate .tiles{grid-auto-rows:minmax(140px,1fr)}
     .rd{padding:10px 12px;gap:2px 8px}
     .rd-n{font-size:15px}

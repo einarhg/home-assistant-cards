@@ -4,7 +4,7 @@
 import type { Word } from '../../core/languages.ts';
 import { clamp, oneDecimal } from '../../core/num.ts';
 import { say } from '../../core/say.ts';
-import { timeText } from '../../core/time.ts';
+import { dateText, midnights, timeText } from '../../core/time.ts';
 import { esc } from '../../core/text.ts';
 import { celsius } from '../../core/units.ts';
 import { targetEnds, targetText } from '../../devices/climate/thermostat.ts';
@@ -12,18 +12,21 @@ import type { Spell } from '../../devices/climate/spells.ts';
 import type { Home } from '../../home/home.ts';
 import { humidityColor, tempColor } from '../../ui/colors.ts';
 import { HOUR } from './history.ts';
+import type { Period } from './history.ts';
 
 export const METRICS = { temperature: 'Temperature', valve: 'Valve opening', humidity: 'Humidity' } as const satisfies Record<string, Word>;
 export type Metric = keyof typeof METRICS;
 export const metricText = (metric: Metric, v: number | null | undefined) =>
   (v == null ? '—' : metric === 'temperature' ? oneDecimal(v) + '°' : Math.round(v) + '%');
 
-/** In how many parts a day is drawn. */
-export const PARTS: Readonly<Record<Metric, number>> = { temperature: 96, humidity: 96, valve: 48 };
+/** In how many parts each period is drawn: a line, or the columns of a valve. */
+const PARTS: Readonly<Record<Period, readonly [line: number, columns: number]>> = { day: [96, 48], week: [168, 56], month: [180, 60] };
+export const partsOf = (metric: Metric, period: Period) => PARTS[period][metric === 'valve' ? 1 : 0];
 
 type Values = readonly (number | null)[];
-/** A day to draw. */
+/** What a chart draws. */
 export interface Chart {
+  period: Period;
   start: number;
   end: number;
   metric: Metric;
@@ -44,12 +47,18 @@ const COLOURS: Readonly<Record<Metric, (v: number, units: Home['units']) => stri
 /** At least this much is shown, or the smallest change would fill the chart. */
 const LEAST: Readonly<Record<Metric, number>> = { temperature: 1.5, humidity: 10, valve: 10 };
 
+/** A target further than this from all that was measured doesn't make the chart any higher. It runs along the edge. */
+const REACH = 5;
+
 /** From where to where a chart goes: all its numbers, and room above and below for the words at the highest and the lowest. */
-export function rangeOf({ values, now, spells, metric }: Pick<Chart, 'values' | 'now' | 'spells' | 'metric'>): Range {
-  const numbers = [...values, now, ...spells.flatMap(({ target }) => targetEnds(target))].filter((v): v is number => v != null);
+export function rangeOf({ values, now, spells, metric }: Pick<Chart, 'values' | 'now' | 'spells' | 'metric'>, units: Home['units']): Range {
+  const degree = metric === 'temperature' && units.temperature === '°F' ? 1.8 : 1;
+  const measured = [...values, now].filter((v): v is number => v != null);
+  const [low, high] = [Math.min(...measured) - REACH * degree, Math.max(...measured) + REACH * degree];
+  const numbers = [...measured, ...spells.flatMap(({ target }) => targetEnds(target)).map((t) => clamp(t, low, high))];
   const most = Math.max(...numbers);
   const least = metric === 'valve' ? 0 : Math.min(...numbers);
-  const span = Math.max(LEAST[metric], most - least);
+  const span = Math.max(LEAST[metric] * degree, most - least);
   if (metric === 'valve') return [0, 1.2 * span];
   const around = (1.4 * span - (most - least)) / 2;
   return [least - around, most + around];
@@ -82,8 +91,9 @@ function targetPath(chart: Chart, { at, up }: ReturnType<typeof placesIn>) {
     for (const { from, to, target } of chart.spells) {
       const v = targetEnds(target)[nth];
       if (v != null) {
-        if (shown == null || until !== from) path += `M${places(at(from))} ${down(up(v))}`;
-        else if (v !== shown) path += `V${down(up(v))}`;
+        const y = down(clamp(up(v), 0, 100));
+        if (shown == null || until !== from) path += `M${places(at(from))} ${y}`;
+        else if (v !== shown) path += `V${y}`;
         path += `H${places(at(to))}`;
       }
       [shown, until] = [v, to];
@@ -134,7 +144,7 @@ function drawing(chart: Chart, range: Range, name: string, { units }: Look, line
 }
 
 /** The day in little space, without numbers. */
-export const smallChart = (chart: Chart, name: string, look: Look) => drawing(chart, rangeOf(chart), name, look);
+export const smallChart = (chart: Chart, name: string, look: Look) => drawing(chart, rangeOf(chart, look.units), name, look);
 
 const dot = (left: number, up: number, colour: string) => `<i class="pt" style="left:${places(left)}%;bottom:${places(up)}%;background:${colour}"></i>`;
 
@@ -148,29 +158,50 @@ function peaks({ values, metric }: Chart, { part, up }: ReturnType<typeof places
   return words(most, 'most') + (metric === 'valve' ? '' : words(least, 'least'));
 }
 
-/** The day with its numbers: round ones at the side, the highest and the lowest, what it is now, and below it the times that have room there. */
+/** The times that are named below a chart: four of a day, the days of a week, and the Mondays of a month. */
+function timesOf({ start, end, period }: Chart, look: Look) {
+  if (period === 'day') {
+    const first = Math.ceil(start / HOUR) * HOUR;
+    return [0, 6, 12, 18].map((hours) => first + hours * HOUR).map((at) => ({ at, text: timeText(at, look) }));
+  }
+  const days = midnights(start, end, look);
+  if (period === 'week') return days.map((at) => ({ at, text: dateText(at, look, { weekday: 'short' }) }));
+  const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: look.timeZone });
+  return days.filter((at) => weekday.format(at) === 'Mon').map((at) => ({ at, text: dateText(at, look, { weekday: 'short', day: 'numeric' }) }));
+}
+
+/** The chart with its numbers: round ones at the side, the highest, the lowest and the one of now, and below it the times that have room there. */
 export function largeChart(chart: Chart, name: string, look: Look) {
-  const { start, metric, now } = chart;
-  const range = rangeOf(chart);
+  const { period, metric, now } = chart;
+  const range = rangeOf(chart, look.units);
   const where = placesIn(chart, range), { at, up } = where;
   const scale = scaleOf(range, metric);
   const number = (v: number) => (metric !== 'temperature' ? `${v}%` : scale.every(Number.isInteger) ? `${v}°` : `${oneDecimal(v)}°`);
-  const first = Math.ceil(start / HOUR) * HOUR;
-  const times = [0, 6, 12, 18].map((hours) => first + hours * HOUR);
-  const lines = `<path class="grid" d="${scale.map((v) => `M0 ${down(up(v))}H100`).join('')}${times.map((time) => `M${places(at(time))} 0V100`).join('')}"/>`;
+  const times = timesOf(chart, look);
+  // A day has its room in the styles. Of a longer period each has what there is up to the next one.
+  const room = period === 'day' || !times[1] ? '' : `;max-width:calc(${places(at(times[1].at) - at(times[0]!.at))}cqw - .5ch)`;
+  const across = scale.map((v) => `M0 ${down(up(v))}H100`), upright = times.map((time) => `M${places(at(time.at))} 0V100`);
+  const lines = `<path class="grid" d="${[...across, ...upright].join('')}"/>`;
   return [
     `<div class="day"><div class="day-y">${scale.map((v) => `<span style="bottom:${places(up(v))}%">${number(v)}</span>`).join('')}</div>`,
     `<div class="day-in">${drawing(chart, range, name, look, lines)}${peaks(chart, where)}`,
     `${now == null || metric === 'valve' ? '' : dot(100, up(now), COLOURS[metric](now, look.units))}</div><div class="day-x">`,
-    ...times.map((time) => `<span class="day-t" style="margin-left:${places(at(time))}cqw">${esc(timeText(time, look))}</span>`),
+    ...times.map((time) => `<span class="day-t" style="margin-left:${places(at(time.at))}cqw${room}">${esc(time.text)}</span>`),
     `<b>${say('now')}</b></div></div>`,
   ].join('');
 }
 
+/** When a part was: of longer periods the day and the hour, as each part is an average of some. */
+function whenText(time: number, period: Period, look: Look) {
+  if (period === 'day') return timeText(time, look);
+  const hour = Math.round(time / HOUR) * HOUR;
+  return `${dateText(hour, look, { weekday: 'short', ...(period === 'month' ? { day: 'numeric' } : {}) })} ${timeText(hour, look)}`;
+}
+
 /** What the chart says at a share of its width, 0 to 1: HTML to lay over it. */
 export function readingAt(chart: Chart, share: number, look: Look) {
-  const { start, end, values, metric, spells, open } = chart;
-  const { part, up } = placesIn(chart, rangeOf(chart));
+  const { period, start, end, values, metric, spells, open } = chart;
+  const { part, up } = placesIn(chart, rangeOf(chart, look.units));
   const i = clamp(Math.floor(share * values.length), 0, values.length - 1);
   const time = start + ((i + 0.5) * (end - start)) / values.length;
   const [v, valve] = [values[i], open[i]];
@@ -183,7 +214,7 @@ export function readingAt(chart: Chart, share: number, look: Look) {
   const left = places(part(i));
   return [
     `<i class="read-at" style="left:${left}%"></i>${v == null ? '' : dot(part(i), up(v), COLOURS[metric](v, look.units))}`,
-    `<div class="read" style="left:${left}%;transform:translateX(-${left}%)"><b>${metricText(metric, v)}</b> ${esc(timeText(time, look))}`,
+    `<div class="read" style="left:${left}%;transform:translateX(-${left}%)"><b>${metricText(metric, v)}</b> ${esc(whenText(time, period, look))}`,
     about && `<span>${esc(about)}</span>`, '</div>',
   ].join('');
 }

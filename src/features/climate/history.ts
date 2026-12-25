@@ -1,14 +1,26 @@
-// What the sensors and thermostats of the rooms said in the last 24 hours, and its averages.
+// What the sensors and thermostats of the rooms said in the last day, week or month, and its averages.
 
 import type { HassStates } from '../../core/ha.ts';
-import { HistoryRequest, joined } from '../../core/history.ts';
+import { HistoryRequest, hourlyAverages, joined, statesAt } from '../../core/history.ts';
 import type { HassWebSocket, HistoryOptions, HistoryResult } from '../../core/history.ts';
+import type { Word } from '../../core/languages.ts';
 import { spellsOf } from '../../devices/climate/spells.ts';
 import type { Spell } from '../../devices/climate/spells.ts';
 import type { Room } from '../../home/home.ts';
 
 export const HOUR = 3600000;
-const HOURS = 24;
+const DAY = 24 * HOUR;
+
+/**
+ * How far back the charts go. Of the last day there is everything that Home Assistant wrote down. What came before is the average
+ * of each hour, and what the thermostats were at regular times (`every`): all that they said would be some megabytes for each day.
+ */
+export const PERIODS = {
+  day: { name: '24 hours', last: 'Last 24 hours', length: DAY, every: 0 },
+  week: { name: 'Week', last: 'Last 7 days', length: 7 * DAY, every: HOUR },
+  month: { name: 'Month', last: 'Last 30 days', length: 30 * DAY, every: 4 * HOUR },
+} as const satisfies Record<string, { name: Word; last: Word; length: number; every: number }>;
+export type Period = keyof typeof PERIODS;
 
 /**
  * The averages of so many equal parts of the time. Home Assistant records changes, not evenly spaced samples: each reading counts
@@ -34,9 +46,6 @@ export function averages(history: HistoryResult, id: string, parts: number) {
   return bins.map((b) => (b.duration ? b.total / b.duration : null));
 }
 
-/** The average of each hour of a day. */
-export const hourly = (history: HistoryResult, id: string) => averages(history, id, HOURS);
-
 /** The sensors whose day a room can show. */
 export const climateSensors = (rooms: readonly Room[]) =>
   [...new Set(rooms.flatMap(({ temperature, humidity, valve }) => [temperature, humidity, valve]).filter((id): id is string => !!id))];
@@ -61,8 +70,8 @@ class DayRequest {
     const day = this.day?.err ? undefined : this.day;
     // Home Assistant writes down what happens some seconds later, so the last minute is asked for again.
     const missing = day ? Date.now() - day.end + 60000 : Infinity;
-    void this.request.load(hass, ids, Math.min(HOURS * HOUR, missing), (answer) => {
-      this.day = day && !answer.err ? joined(day, answer, HOURS * HOUR) : answer;
+    void this.request.load(hass, ids, Math.min(DAY, missing), (answer) => {
+      this.day = day && !answer.err ? joined(day, answer, DAY) : answer;
       loaded();
     }, this.options);
   }
@@ -72,15 +81,24 @@ class DayRequest {
   }
 }
 
-/** The day of the rooms' sensors and thermostats, for as long as a screen shows it. */
+/** What the rooms' sensors and thermostats said over a period, for as long as a screen shows it. */
 export class ClimateHistory {
+  period: Period = 'day';
+  /** What the sensors said. */
+  history: HistoryResult | undefined;
   /** What each thermostat did. Nothing until Home Assistant has told, or when it doesn't keep that. */
   spells: Record<string, Spell[] | undefined> = {};
   private changed: () => void;
   private sensors = new DayRequest();
   /** They come later than the sensors: a thermostat's target is an attribute, and each reading has all of those. */
   private thermostats = new DayRequest({ no_attributes: false });
+  /** What came before the last day. */
+  private earlier: { sensors?: HistoryResult; thermostats?: HistoryResult } = {};
+  private earlierAt = 0;
+  /** Only the newest question about it counts, and none after it was closed. */
+  private asked = 0;
   private hass: Hass | undefined;
+  private ids: { sensors: string[]; thermostats: string[] } = { sensors: [], thermostats: [] };
   private shown: string | undefined;
   private timer: ReturnType<typeof setInterval> | undefined;
 
@@ -88,46 +106,94 @@ export class ClimateHistory {
     this.changed = changed;
   }
 
-  /** What the sensors said. */
-  get history() {
-    return this.sensors.day;
+  /** Goes as far back as this from now on. The last day shows at once, and the rest when it is there. */
+  show(period: Period) {
+    if (period === this.period) return;
+    this.period = period;
+    this.dropEarlier();
+    this.askEarlier();
+    this.join();
   }
 
-  /** Loads the day of these rooms, and what is new every five minutes. Goes with every update. */
+  /** Loads the history of these rooms, and what is new every five minutes. Goes with every update. */
   connect(hass: Hass | undefined, rooms: readonly Room[]) {
     this.hass = hass;
-    const sensors = climateSensors(rooms);
-    const thermostats = rooms.flatMap(({ climate, temperature }) => (climate && temperature ? [climate] : []));
-    const shown = [...sensors, ...thermostats].join();
+    const ids = { sensors: climateSensors(rooms), thermostats: rooms.flatMap(({ climate, temperature }) => (climate && temperature ? [climate] : [])) };
+    const shown = [...ids.sensors, ...ids.thermostats].join();
     if (!hass?.callWS || this.shown === shown) return;
     this.close();
+    if (shown !== [...this.ids.sensors, ...this.ids.thermostats].join()) this.dropEarlier();
     this.shown = shown;
+    this.ids = ids;
     if (!shown) return;
     const load = () => {
       if (!this.hass) return;
-      this.sensors.load(this.hass, sensors, this.changed);
-      this.thermostats.load(this.hass, thermostats, () => {
-        const { day } = this.thermostats;
-        this.spells = day ? Object.fromEntries(thermostats.map((id) => [id, spellsOf(day.r[id] ?? [], day)])) : {};
-        this.changed();
-      });
+      this.sensors.load(this.hass, ids.sensors, () => this.join());
+      this.thermostats.load(this.hass, ids.thermostats, () => this.join());
+      this.askEarlier();
     };
     this.timer = setInterval(load, 300000);
     load();
   }
 
-  /** Stops loading. The day it has stays until there is a newer one. */
+  /** Stops loading. What it has stays until there is something newer. */
   close() {
     clearInterval(this.timer);
     this.sensors.cancel();
     this.thermostats.cancel();
+    this.asked++;
     this.shown = undefined;
   }
 
-  /** Stops, and forgets the day too: the home is another one now. */
+  /** Stops, and forgets what it has: the home is another one now. */
   forget() {
     this.close();
-    this.sensors.day = this.thermostats.day = undefined;
+    this.sensors.day = this.thermostats.day = this.history = undefined;
     this.spells = {};
+    this.period = 'day';
+    this.dropEarlier();
+  }
+
+  private dropEarlier() {
+    this.earlier = {};
+    this.earlierAt = 0;
+  }
+
+  /** Loads what came before the last day, and again once it is an hour old: until then there is nothing new. */
+  private askEarlier() {
+    const { hass, period, ids } = this;
+    const now = Date.now();
+    if (!hass || !this.shown || period === 'day' || now - this.earlierAt < HOUR) return;
+    const { length, every } = PERIODS[period];
+    const [start, end] = [now - length, now - DAY];
+    const nth = ++this.asked;
+    const wanted = () => nth === this.asked;
+    const got = (what: ClimateHistory['earlier']) => {
+      if (!wanted()) return;
+      this.earlier = { ...this.earlier, ...what };
+      if (this.earlier.sensors && this.earlier.thermostats) this.earlierAt = now;
+      this.join();
+    };
+    // Each one stands for the time around it.
+    const times = Array.from({ length: Math.ceil((end - start) / every) }, (_, i) => end - (i + 0.5) * every);
+    const thermostats = async () => {
+      const r = await statesAt(hass, ids.thermostats, times, wanted);
+      const around = Object.entries(r).map(([id, samples]) => [id, samples.map((sample) => ({ ...sample, at: sample.at - every / 2 }))]);
+      got({ thermostats: { start, end: now, r: Object.fromEntries(around) } });
+    };
+    // Where it can't be loaded, there is the last day.
+    void hourlyAverages(hass, ids.sensors, start, now).then((sensors) => got({ sensors }), () => undefined);
+    void thermostats().catch(() => undefined);
+  }
+
+  /** Puts the last day and what came before it together. */
+  private join() {
+    const { earlier, period, sensors, thermostats } = this;
+    const whole = (day: HistoryResult | undefined, before: HistoryResult | undefined) =>
+      (!day || day.err || period === 'day' ? day : joined(before ?? { start: day.start, end: day.start, r: {} }, day, PERIODS[period].length));
+    this.history = whole(sensors.day, earlier.sensors);
+    const did = whole(thermostats.day, earlier.thermostats);
+    this.spells = did ? Object.fromEntries(Object.entries(did.r).map(([id, samples]) => [id, spellsOf(samples ?? [], did)])) : {};
+    this.changed();
   }
 }

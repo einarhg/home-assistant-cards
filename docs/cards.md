@@ -123,7 +123,7 @@ Escape or a tap beside the list goes back to the plan. **All off** is always in 
 The rooms take the colour of their temperature, or of their humidity, and it shows through furniture and TVs. A room without a
 sensor shows just its name, and **Unknown** means that a reading is missing. Tap a room to open it beside the plan: what it is
 now, its target with − and +, its last 24 hours, and the modes of its thermostat. Its name opens the thermostat's details.
-Below the 24 hours are the times that have room: with a 12-hour clock or larger text there may be fewer.
+Below the chart are the times that have room: with a 12-hour clock or larger text there may be fewer.
 
 The line has the colours that the rooms have on the plan, with a number at its highest and its lowest. The dashed line is the target
 as it was at each time. It stops where the thermostat was off, and leaves out targets that somebody only passed on the way to another.
@@ -131,8 +131,16 @@ Behind it, orange is when the thermostat was heating and blue when it was coolin
 over the chart, or a finger sideways, to read a time: what it was, the target, what the thermostat did, and how far the radiator was
 open. Home Assistant has to keep the thermostat's history for that. Where it doesn't, only the target of now shows, at the end.
 
-**All rooms** lays every room's last 24 hours over the plan: temperature, humidity, or how far each radiator is open. Tap one to
-open that room beside them. [Heating by room](#heating-by-room) has them on a page of its own. With `home.pages.climate`, **More** opens the home's page about the climate.
+**24 hours**, **Week** and **Month** say how far back the charts go, for every room. It is 24 hours until somebody picks another one. A
+week is drawn by the hour and a month by four hours, from the averages that Home Assistant keeps for good. It keeps them for sensors
+that say what they measure (`state_class`), which most do. Of others only the last day shows. What a thermostat did it forgets after ten
+days, unless its recorder is [set](https://www.home-assistant.io/integrations/recorder/#purge_keep_days) to keep more, so in a month the
+target and the heating begin where it still knows them, and there is no total. Of a week and a month the cards ask what the thermostat was
+once for each part they draw. A target that is more than five degrees from all that was measured runs along the edge of the chart.
+
+**All rooms** lays every room's chart over the plan: temperature, humidity, or how far each radiator is open. Tap one to open that
+room beside them. [Heating by room](#heating-by-room) has them on a page of its own. With `home.pages.climate`, **More** opens the
+home's page about the climate.
 
 ### Chores
 
@@ -216,9 +224,9 @@ The home's buttons with `room-panel` in `show` are here, and the menu for films 
 
 `custom:heating-history-card`
 
-The last 24 hours of every room with a thermostat, as in the Home Map's [Climate](#climate): averages of 15 minutes, which count each
-reading for as long as it lasted, and the target as it was. Rooms with a `valve` also show how far the radiator was open, by the half
-hour. A room without a sensor of its own shows only what its thermostat reads now. Tap a room to open it. The history refreshes every
+The last 24 hours, week or month of every room with a thermostat, as in the Home Map's [Climate](#climate). The line below the rooms says
+what it is the average of: 15 minutes in a day, where each reading counts for as long as it lasted. Rooms with a `valve` also show how
+far the radiator was open. A room without a sensor of its own shows only what its thermostat reads now. Tap a room to open it. The history refreshes every
 five minutes.
 
 On every card, a thermostat that keeps a range shows both ends. − and + move them together, and the ring moves the end

@@ -9,29 +9,31 @@ import { esc } from '../../core/text.ts';
 import { durationText } from '../../core/time.ts';
 import { timeOf, withTarget } from '../../devices/climate/spells.ts';
 import { modeName, readThermostat, targetText } from '../../devices/climate/thermostat.ts';
-import type { Target } from '../../devices/climate/thermostat.ts';
+import type { Doing, Target } from '../../devices/climate/thermostat.ts';
 import type { Home, Room } from '../../home/home.ts';
 import { roomReadings } from '../../home/rooms.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { SKY } from '../../ui/styles.ts';
-import { largeChart, PARTS } from './chart.ts';
+import { largeChart, partsOf } from './chart.ts';
 import type { Chart, Metric } from './chart.ts';
-import { averages } from './history.ts';
-import type { ClimateHistory } from './history.ts';
+import { averages, HOUR, PERIODS } from './history.ts';
+import type { ClimateHistory, Period } from './history.ts';
 
-/** What a tap asks for: the thermostat's own page, a warmer or cooler target, or one of its modes. */
-export type ClimateTap = 'details' | 'lower' | 'raise' | 'mode';
+/** What a tap asks for: the thermostat's own page, a warmer or cooler target, one of its modes, or how far back the chart goes. */
+export type ClimateTap = 'details' | 'lower' | 'raise' | 'mode' | 'period';
 
 /** What a room's chart is made of. */
 export interface ChartView {
   metric: Metric;
-  past: Pick<ClimateHistory, 'history' | 'spells'>;
+  past: Pick<ClimateHistory, 'period' | 'history' | 'spells'>;
   /** A target just set here. */
   pending: Target | null;
 }
 interface View extends ChartView {
   /** The attributes by which the card knows a tap. */
   tap(what: ClimateTap, value?: string): string;
+  /** Whether how far back it goes is chosen here, and not beside it for all rooms. */
+  choose: boolean;
 }
 
 /** What a room is at now: by its sensor, else by its thermostat. */
@@ -39,19 +41,20 @@ export const readingOf = (hass: HassStates | undefined, room: Room, metric: Metr
   (metric === 'valve' ? numberOf(hass, room.valve) : roomReadings(hass, room)[metric === 'temperature' ? 'temp' : metric]);
 
 /** A room's day, or in words why there is none: only a sensor has readings to draw. */
-export function chartOf(hass: HassStates | undefined, home: Home, room: Room, { metric, past: { history, spells }, pending }: ChartView): Chart | string {
+export function chartOf(hass: HassStates | undefined, home: Home, room: Room, { metric, past, pending }: ChartView): Chart | string {
+  const { period, history, spells } = past;
   const id = room[metric];
   if (!id) return say('No history: this room has no sensor for it');
   if (!history) return say('Loading…');
   if (history.err) return say('History unavailable');
-  const parts = PARTS[metric];
+  const parts = partsOf(metric, period);
   const values = averages(history, id, parts);
   if (!values.some((v) => v != null)) return say('No history available');
   const { start, end } = history;
   const warmth = metric === 'temperature';
   const { off, target } = readThermostat(hass, room.climate, home, pending);
   return {
-    start, end, metric, values, now: readingOf(hass, room, metric),
+    period, start, end, metric, values, now: readingOf(hass, room, metric),
     spells: warmth && room.climate ? withTarget(spells[room.climate] ?? [], off ? null : target, history) : [],
     open: warmth && room.valve ? averages(history, room.valve, parts) : [],
   };
@@ -62,9 +65,12 @@ export const chartHtml = (chart: Chart | string, room: Room, name: string, home:
   (typeof chart === 'string' ? `<small class="cr-none">${chart}</small>`
     : `<div class="cr-day" data-day="${esc(room.id)}">${largeChart(chart, name, home)}</div>`);
 
-/** "Heated for 5 h 20 min", and the same for cooling. */
-export function workedFor({ spells }: Pick<Chart, 'spells'>) {
-  const [heated, cooled] = [timeOf(spells, 'heating'), timeOf(spells, 'cooling')];
+/** "Heated for 5 h 20 min", and the same for cooling. Nothing when Home Assistant has forgotten what the thermostat did at first. */
+export function workedFor({ period, spells, start, end }: Pick<Chart, 'period' | 'spells' | 'start' | 'end'>) {
+  if (!spells[0] || spells[0].from - start > (end - start) / 24) return { heating: '', cooling: '' };
+  // Of longer periods it is known by the hour.
+  const time = (what: Doing) => (period === 'day' ? timeOf(spells, what) : Math.round(timeOf(spells, what) / HOUR) * HOUR);
+  const [heated, cooled] = [time('heating'), time('cooling')];
   return {
     heating: heated ? say('Heated for {time}', { time: durationText(heated) }) : '',
     cooling: cooled ? say('Cooled for {time}', { time: durationText(cooled) }) : '',
@@ -75,10 +81,18 @@ export function workedFor({ spells }: Pick<Chart, 'spells'>) {
 function keyHtml(chart: Chart | string) {
   if (typeof chart === 'string') return '';
   const { heating, cooling } = workedFor(chart);
-  const words = { aim: chart.spells.some(({ target }) => target != null) ? say('Target') : '', heating, cooling };
+  const did = (what: Doing) => chart.spells.some(({ doing }) => doing === what);
+  const words = {
+    aim: chart.spells.some(({ target }) => target != null) ? say('Target') : '',
+    heating: heating || (did('heating') ? say('Heating') : ''), cooling: cooling || (did('cooling') ? say('Cooling') : ''),
+  };
   const items = Object.entries(words).map(([look, text]) => text && `<span class="${look}">${esc(text)}</span>`).join('');
   return items && `<div class="cr-key">${items}</div>`;
 }
+
+/** How far back the charts go, to choose from. `attrs`: how the card knows a tap. */
+export const periodButtons = (shown: Period, attrs: (period: Period) => string) => (Object.keys(PERIODS) as Period[]).map((period) =>
+  `<button class="${period === shown ? 'on' : ''}" ${attrs(period)} aria-pressed="${period === shown}">${say(PERIODS[period].name)}</button>`).join('');
 
 export function climateRoomHtml(hass: HassStates | undefined, home: Home, room: Room, view: View) {
   const { tap } = view;
@@ -108,6 +122,8 @@ export function climateRoomHtml(hass: HassStates | undefined, home: Home, room: 
   return [
     `<div class="cr-top">${name}${doing || ''}</div><div class="cr-now">${facts || say('No reading')}</div>`,
     room.climate ? target : '',
+    view.choose && room[view.metric]
+      ? `<div class="cr-periods" role="group" aria-label="${say('Period')}">${periodButtons(view.past.period, (period) => tap('period', period))}</div>` : '',
     chartHtml(chart, room, 'day-open', home), keyHtml(chart),
     modes.length > 1 ? `<div class="cr-modes" role="group" aria-label="${say('Thermostat mode')}">${modes.join('')}</div>` : '',
   ].join('');
@@ -129,6 +145,10 @@ export const climateRoomCss = `
   .cr-target .cr-step{flex:none;width:72px;height:72px;border-radius:50%;background:#ffffff1f;
     display:grid;place-items:center;--mdc-icon-size:28px;transition:scale .12s}
   .cr-step:active{scale:.92}.cr-step:disabled{opacity:.35;cursor:default}
+  .cr-periods{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px;margin:18px 0 -8px}
+  .cr-periods button{min-height:32px;padding:0 11px;border-radius:10px;font-size:13px;color:#b4c1da;white-space:nowrap}
+  .cr-periods .on{background:#ffffff1f;color:#fff;font-weight:600}
+  @media(pointer:coarse){.cr-periods button{min-height:44px;padding:0 13px}}
   .cr-day{margin:18px 0;height:200px}
   .cr-key{display:flex;flex-wrap:wrap;gap:4px 18px;margin:-10px 0 18px;font-size:13px;color:#b4c1da}
   .cr-key span{display:flex;align-items:center;gap:8px}

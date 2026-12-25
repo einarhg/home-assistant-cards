@@ -360,6 +360,10 @@
 <div><b>22.0°</b><span>Target</span></div>
 <button class="cr-step" data-climate="raise" aria-label="Raise target">
 <ha-icon icon="mdi:plus"></ha-icon></button></div>
+<div class="cr-periods" role="group" aria-label="Period">
+<button class="on" data-climate="period" data-v="day" aria-pressed="true">24 hours</button>
+<button class="" data-climate="period" data-v="week" aria-pressed="false">Week</button>
+<button class="" data-climate="period" data-v="month" aria-pressed="false">Month</button></div>
 <div class="cr-day" data-day="living">
 <div class="day">
 <div class="day-y"><span style="bottom:19.0%">21.5°</span><span style="bottom:42.9%">22.0°</span><span style="bottom:66.7%">22.5°</span><span style="bottom:90.5%">23.0°</span></div>

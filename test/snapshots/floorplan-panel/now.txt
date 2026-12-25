@@ -372,7 +372,7 @@
     - <button data-tab="lights">
     + <button data-tab="lights" aria-current="page">
 [2] data-tab=climate "Climate"
-  tap 1: html -21 +50 0906c7d8
+  tap 1: html -21 +54 84b52799
     - <button data-tab="home" aria-current="page">
     + <button data-tab="home">
     - <button data-tab="climate">

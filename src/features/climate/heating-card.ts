@@ -6,16 +6,18 @@ import { openMoreInfo } from '../../core/ha.ts';
 import type { HassServices, HassStates } from '../../core/ha.ts';
 import type { HassWebSocket } from '../../core/history.ts';
 import { say } from '../../core/say.ts';
+import { durationText } from '../../core/time.ts';
 import type { Room } from '../../home/home.ts';
 import { esc } from '../../core/text.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { panelCss } from '../../ui/panel.ts';
 import { pageHeight } from '../../ui/styles.ts';
-import { METRICS, chartCss, metricText, readingAt, smallChart } from './chart.ts';
+import { METRICS, chartCss, metricText, partsOf, readingAt, smallChart } from './chart.ts';
 import type { Metric } from './chart.ts';
 import { ChartReader } from './chart-reader.ts';
-import { ClimateHistory } from './history.ts';
-import { climateRoomCss, climateRoomHtml, chartOf, readingOf } from './room.ts';
+import { ClimateHistory, PERIODS } from './history.ts';
+import type { Period } from './history.ts';
+import { chartOf, climateRoomCss, climateRoomHtml, periodButtons, readingOf } from './room.ts';
 
 type HeatedRoom = Room & { climate: string };
 type Hass = HassStates & HassServices & HassWebSocket;
@@ -62,6 +64,7 @@ export class Heating extends BaseCard<object, Hass> {
       this.scrollTo({ top: 0, behavior: 'smooth' }); // on a phone the room is above the list
     }
     if (a === 'metric') this.metric = v as Metric;
+    if (a === 'period') return this.past.show(v as Period);
     if (a === 'room' || a === 'metric') return this.redraw();
     if (!room) return;
     if (a === 'details') openMoreInfo(this, room.climate);
@@ -94,18 +97,21 @@ export class Heating extends BaseCard<object, Hass> {
   override render() {
     const tabs = (Object.keys(METRICS) as Metric[]).filter((k) => k === 'temperature' || this.rooms.some((r) => r[k] || readingOf(this.hass, r, k) != null));
     if (!tabs.includes(this.metric)) this.metric = 'temperature';
-    const { metric } = this;
+    const { metric, past: { period } } = this;
     const room = this.rooms[this.selected];
     const about = [
-      say('Averages of 15 minutes'), metric === 'temperature' ? say('Dashed line shows target') : metric === 'valve' ? say('Each row scales to its peak') : '',
+      say('Averages of {time}', { time: durationText(PERIODS[period].length / partsOf(metric, period)) }),
+      metric === 'temperature' ? say('Dashed line shows target') : metric === 'valve' ? say('Each row scales to its peak') : '',
     ].filter(Boolean).join(' · ');
     const detail = room && climateRoomHtml(this.hass, this.home, room, {
-      ...this.view(room),
+      ...this.view(room), choose: false,
       tap: (what, value) => `data-a="${what}"${value ? ` data-v="${esc(value)}"` : ''}`,
     });
     return `<main><article>
-      <header><h2>${haIcon('mdi:thermometer-lines')}${say('Heating by room')}</h2><span>${say('Last 24 hours')}</span></header>
+      <header><h2>${haIcon('mdi:thermometer-lines')}${say('Heating by room')}</h2><span>${say(PERIODS[period].last)}</span></header>
+      <div class="choices">
       <nav>${tabs.map((k) => `<button data-a="metric" data-v="${k}" aria-pressed="${metric === k}">${say(METRICS[k])}</button>`).join('')}</nav>
+      <nav aria-label="${say('Period')}">${periodButtons(period, (one) => `data-a="period" data-v="${one}"`)}</nav></div>
       <div class="comparison"><div>${this.rooms.map((r, i) => this.row(r, i)).join('')}</div>
         ${detail ? `<section class="detail">${detail}</section>` : ''}</div>
       <footer><span>${about}</span></footer>
@@ -116,7 +122,9 @@ export class Heating extends BaseCard<object, Hass> {
     main{height:100%;min-height:0;display:flex;padding:clamp(12px,2.2vmin,20px)}
     article{margin:0;width:100%;flex:1;display:flex;flex-direction:column;padding:0;background:none;border:0;box-shadow:none}
     article>header{position:absolute;opacity:0;pointer-events:none}
-    nav{margin:0 0 14px;max-width:560px;width:100%}
+    .choices{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin:0 0 14px}
+    nav{flex:0 1 480px}
+    nav+nav{flex:0 1 340px}
     footer{margin-top:10px}
     .comparison{flex:1;min-height:0;display:grid;gap:18px;grid-template-rows:minmax(0,1fr)}
     .comparison>div{display:grid;gap:10px;align-content:stretch;grid-auto-rows:minmax(74px,150px)}
@@ -132,6 +140,7 @@ export class Heating extends BaseCard<object, Hass> {
     .cr-day{flex:1;min-height:200px}
     @container(min-width:820px){.comparison{grid-template-columns:minmax(320px,2fr) minmax(0,3fr)}}
     @container(max-width:819px){
+      .choices nav{flex:1 0 auto}
       main{height:auto}
       .comparison{grid-template-rows:auto auto}
       .comparison>div{grid-auto-rows:minmax(72px,auto);gap:8px}

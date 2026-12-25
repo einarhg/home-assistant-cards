@@ -196,10 +196,38 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
+    name: 'the charts of the climate go back a week or a month, and all rooms with them', scenario: 'climate-week',
+    async check(page) {
+      const room = page.locator('#climate-room'), button = page.locator('#climate-all [data-overlay]');
+      const picked = (where: string) => page.locator(`${where} [data-climate=period].on`).allTextContents();
+      assert.deepEqual(await picked('#climate-room'), ['Week']);
+      assert.deepEqual((await room.locator('.day-t').allTextContents()).slice(0, 5), ['Fri', 'Sat', 'Sun', 'Mon', 'Tue']);
+      assert.match(await button.textContent() ?? '', /Last 7 days/);
+      assert.match(await room.locator('.cr-key').textContent() ?? '', /^TargetHeated for 37 h$/);
+      await room.locator('.day-in').hover();
+      assert.match(await room.locator('.read').textContent() ?? '', /^18\.\d° Mon 0[12]:00Target 18\.0°$/);
+      await button.click();
+      const tile = page.locator('#overlay .rd', { hasText: 'Bedroom' });
+      await tile.waitFor();
+      assert.match(await tile.textContent() ?? '', /^BedroomTarget 21\.0°Heated for 37 h/);
+      assert.deepEqual([await picked('#overlay'), await room.locator('[data-climate=period]').count()], [['Week'], 0], 'one choice of how far, not two');
+      await page.locator('#climate-period', { hasText: 'Month' }).locator('[data-v=month]').click();
+      assert.match(await button.textContent() ?? '', /Last 30 days/);
+      await tile.locator('.day-t', { hasText: 'Mon 23' }).waitFor({ state: 'attached' }); // the list may still be opening
+      await page.keyboard.press('Escape');
+      await tile.waitFor({ state: 'detached', timeout: 3000 });
+      assert.deepEqual(await picked('#climate-room'), ['Month']);
+      await room.locator('[data-v=day]').click();
+      assert.match(await button.textContent() ?? '', /Last 24 hours/);
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+    },
+  },
+  {
     name: 'a finger that moves over a chart reads it, and a tap on it opens the room', scenario: 'climate-rooms', finger: true,
     async check(page) {
       const bedroom = '#overlay .rd[data-v=bedroom]', living = '#overlay .rd[data-v=living]';
       const read = page.locator(`${living} .read`);
+      await page.locator(`#overlay:not(.moving) .rd[data-v=living] .day-in`).waitFor(); // one that is on its way is elsewhere a moment later
       await swipe(page, `${living} .day-in`, [.2, .5], [.9, .5], async () => {
         await page.mouse.move(5, 5); // a browser says this of a mouse that rests, when something on the page moves
         assert.match(await read.textContent({ timeout: 2000 }) ?? '', /^22\.\d° \d\d:\d\d$/, 'nobody knows its target then');

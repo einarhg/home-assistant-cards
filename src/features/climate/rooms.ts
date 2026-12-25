@@ -12,7 +12,7 @@ import { tempColor } from '../../ui/colors.ts';
 import { SKY } from '../../ui/styles.ts';
 import { metricText } from './chart.ts';
 import type { Metric } from './chart.ts';
-import { hourly } from './history.ts';
+import { averages } from './history.ts';
 import { chartHtml, chartOf, readingOf, workedFor } from './room.ts';
 import type { ChartView } from './room.ts';
 
@@ -40,7 +40,7 @@ export function roomTileHtml(hass: HassStates | undefined, home: Home, room: Roo
 /** The temperatures of the rooms indoors as thin lines, or nothing before there is a history. */
 export function daysPicture(home: Home, history: HistoryResult | undefined) {
   const days = !history || history.err ? [] : roomsWith(home.rooms, 'temperature').filter(({ outdoor }) => !outdoor)
-    .map((room) => hourly(history, room.temperature!)).filter((day) => day.some((v) => v != null));
+    .map((room) => averages(history, room.temperature!, 24)).filter((day) => day.some((v) => v != null));
   const all = days.flat().filter((v): v is number => v != null);
   if (!all.length) return '';
   const [low, high] = [Math.min(...all) - 0.5, Math.max(...all) + 0.5];

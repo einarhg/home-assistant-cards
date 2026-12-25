@@ -102,6 +102,17 @@ export const fancyCards: Behavior[] = [{
     assert.equal(await page.locator('.read,.read-at').count(), 0);
   },
 }, {
+  name: 'a month of heating goes by days, and says since when it knows the target', scenario: 'heating-month',
+  async check(page) {
+    assert.deepEqual((await page.locator('.day-x > *').allTextContents()).filter(Boolean), ['Mon 23', 'Mon 30', 'Mon 7', 'Mon 14', 'now']);
+    assert.match(await page.locator('footer').textContent() ?? '', /^Averages of 4 h · /);
+    assert.match(await page.locator('.detail svg .aim').first().getAttribute('d') ?? '', /^M6[67]/, 'ten of thirty days');
+    assert.deepEqual(await page.locator('.cr-key span').allTextContents(), ['Target', 'Heating'], 'nobody knows for how long in all of the month');
+    await page.locator('[data-v=day]').click();
+    assert.deepEqual(await page.locator('.day-x > *').allTextContents(), ['21:00', '03:00', '09:00', '15:00', 'now']);
+    assert.match(await page.locator('footer').textContent() ?? '', /^Averages of 15 min · /);
+  },
+}, {
   name: 'the heating chart has numbers and times, and a room opens its thermostat', scenario: 'heating',
   async check(page) {
     assert.deepEqual(await page.locator('.day-y span').allTextContents(), ['20°', '21°', '22°']);

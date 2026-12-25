@@ -43,6 +43,25 @@ export function hourText(at: Moment, { timeZone, units: { hour12, language } }: 
     : new Intl.DateTimeFormat('en-GB', { hour: '2-digit', timeZone }).format(date);
 }
 
+const MINUTE = 60000, DAY = 86400000;
+
+/** The midnights between two times where the home is, also when the clocks change on the way. */
+export function midnights(start: number, end: number, { timeZone }: Pick<When, 'timeZone'>) {
+  const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone });
+  const sinceMidnight = (at: number) => {
+    const [hours, minutes] = clock.format(at).split(':').map(Number) as [number, number];
+    return (60 * hours + minutes) * MINUTE;
+  };
+  const from = Math.floor(start / MINUTE) * MINUTE;
+  const found: number[] = [];
+  for (let at = from - sinceMidnight(from) + DAY; at < end; at += DAY) {
+    const off = sinceMidnight(at);
+    at -= off > DAY / 2 ? off - DAY : off;
+    if (at < end) found.push(at);
+  }
+  return found;
+}
+
 /** How long, from its milliseconds: "12 min", "1 h 5 min". */
 export function durationText(ms: number) {
   const m = Math.max(1, Math.round(ms / 60000));

@@ -10,6 +10,7 @@ import type { Target } from '../../src/devices/climate/thermostat.ts';
 import { asOneLight, lampsIn, namedLamps } from '../../src/features/lights/model.ts';
 import { roomTile } from '../../src/features/lights/tile.ts';
 import { SceneList, roomScenes } from '../../src/devices/light/scenes.ts';
+import { unitsOf } from '../../src/core/units.ts';
 import { HistoryRequest } from '../../src/core/history.ts';
 import { ForecastFeed } from '../../src/devices/weather.ts';
 import type { ForecastEntry, ForecastHass } from '../../src/devices/weather.ts';
@@ -48,10 +49,13 @@ test('shared climate colours follow the source without copying readings', () => 
 
 test('a chart has room around its values, and a few round numbers in it', () => {
   const day = (values: (number | null)[], metric: Metric, target: Target | null = null) => ({ values, metric, now: null, spells: [{ from: 0, to: 1, target, doing: null }] });
-  const range = (...of: Parameters<typeof day>) => rangeOf(day(...of)).map((v) => Number(v.toFixed(2)));
+  const [celsius, fahrenheit] = [unitsOf(), unitsOf({ config: { unit_system: { temperature: '°F' } } })];
+  const range = (...of: Parameters<typeof day>) => rangeOf(day(...of), celsius).map((v) => Number(v.toFixed(2)));
   assert.deepEqual(range([20, null, 22], 'temperature'), [19.6, 22.4]);
   assert.deepEqual(range([20, 21], 'temperature', [19, 23]), [18.2, 23.8], 'both ends of a target count');
   assert.deepEqual(range([21, 21], 'temperature'), [19.95, 22.05], 'a day without a change stays a flat line');
+  assert.deepEqual(range([20, 21], 'temperature', 35), [18.8, 27.2], 'a target far away doesn’t press the line flat');
+  assert.deepEqual(rangeOf(day([70, 71], 'temperature', 62), fahrenheit).map(Math.round), [60, 73], 'eight degrees Fahrenheit are not far');
   assert.deepEqual(range([0, 50], 'valve'), [0, 60]);
   assert.deepEqual(range([0, 0], 'valve'), [0, 12]);
   assert.deepEqual(scaleOf([19.6, 22.4], 'temperature'), [20, 21, 22]);

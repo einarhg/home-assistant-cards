@@ -5,7 +5,7 @@ import { townhouse, townhouseStates } from '../townhouse.mts';
 // Fake HA states for the small cards, Heating by room and the menu for films. Starts from the demo states in
 // test/states.mts; each scenario changes what it needs.
 
-import { episode, films, house, s, thermostatDay, V, W, withChanges, withFilms } from '../states.mts';
+import { averagesBefore, episode, films, house, s, thermostatDay, V, W, withChanges, withFilms } from '../states.mts';
 
 const base: TestStates = house();
 const at = (changes: StateChanges) => withChanges(base, changes);
@@ -172,6 +172,17 @@ export default {
     // Heating by room.
     { name: 'heating', about: 'Heating by room, the living room open, with a day of history: its target was lower at night.', tag: 'heating-history-card', home: twoHeated, time: HEATING_TIME, states: at(HEATING_NOW), hass: HEATING_HISTORY },
     { name: 'heating-humidity', about: 'Humidity, the bathroom open.', tag: 'heating-history-card', home: twoHeated, time: HEATING_TIME, states: at(HEATING_NOW), hass: HEATING_HISTORY, prep: [{ click: '[data-v="humidity"]' }, { click: '[data-v="1"]' }] },
+
+    {
+      name: 'heating-month', about: 'The last 30 days, of which Home Assistant remembers the thermostats for ten.', tag: 'heating-history-card', home: twoHeated,
+      time: HEATING_TIME, states: at(HEATING_NOW), prep: [{ click: '[data-v="month"]' }],
+      hass: { ws: {
+        ...HEATING_HISTORY.ws,
+        'history/history_during_period': { ...HEATING_HISTORY.ws['history/history_during_period'],
+          'climate.demo_living_room_thermostat': thermostatDay(Date.parse(HEATING_TIME), [[240, 21, 'heating'], [100, 20, 'idle'], [14, 22, 'heating'], [9, 22, 'idle'], [2, 22, 'heating']]) },
+        'recorder/statistics_during_period': { 'sensor.demo_heat_living': averagesBefore(Date.parse(HEATING_TIME), 30, [22, 22.6, 21.4, 21.9, 20.8, 20.2, 21.6, 22.1, 21.9]) },
+      } },
+    },
 
     // Room tiles.
     { name: 'rooms-now', about: 'Real states: living room and kitchen on.', tag: 'fancy-rooms-card', states: base },

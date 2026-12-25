@@ -2,7 +2,7 @@ import { humanize } from '../../src/core/text.ts';
 import { crowded, crowdedStates } from '../crowded.mts';
 import { townhouse, townhouseStates } from '../townhouse.mts';
 import type { Fixture } from '../fixture-types.mts';
-import { episode, films, PLEX, thermostatDay, TV, withFilms } from '../states.mts';
+import { averagesBefore, episode, films, PLEX, thermostatDay, TV, withFilms } from '../states.mts';
 import type { TestState, TestStates } from '../states.mts';
 
 type StateUpdater = (state: TestState) => TestState;
@@ -641,6 +641,22 @@ export default {
       } }),
       prep: [{ click: '.head [data-tab="climate"]' }, { click: '#rc6' }],
       controls: '#rail [data-climate]',
+      actions: [],
+    },
+    {
+      name: 'climate-week',
+      about: 'The bedroom’s last seven days: the averages of each hour, and a target that was lower at the weekend.',
+      time: iso(DAY),
+      states: dayBusy,
+      hass: hass(DAY, null, {
+        'history/history_during_period': {
+          'sensor.demo_bedroom_air_temperature': warmth(DAY, [19.2, 19, 18.8, 19.6, 20.1, 19.9, 19.5, 19.4]),
+          'climate.demo_bedroom_thermostat': thermostatDay(DAY, [[200, 21, 'idle'], [120, 18, 'idle'], [70, 21, 'heating'], [40, 21, 'idle'], [7, 21, 'heating']]),
+        },
+        'recorder/statistics_during_period': { 'sensor.demo_bedroom_air_temperature': averagesBefore(DAY, 7, [20.8, 21.2, 20.4, 18.6, 18.2, 20.6, 21.1, 19.8, 19.4]) },
+      }),
+      prep: [{ click: '.head [data-tab="climate"]' }, { click: '#rc6' }, { click: '#climate-room [data-v="week"]' }],
+      controls: '#climate-room [data-climate=period]',
       actions: [],
     },
     {

@@ -8,6 +8,12 @@ export type TestState = HassState & { attributes: Record<string, unknown> };
 export type TestStates = Record<string, TestState>;
 export type StateChanges = Record<string, TestState | null | undefined>;
 export const s = (state: string, attributes: Record<string, unknown> = {}) => ({ state, attributes });
+/** The averages of the hours before `now`, as Home Assistant keeps them: on their way from one of these values to the next. */
+export const averagesBefore = (now: number, days: number, values: number[]) => Array.from({ length: 24 * days }, (_, i) => {
+  const at = i / (24 * days - 1) * (values.length - 1), low = Math.floor(at);
+  const start = Math.floor(now / 36e5) * 36e5 - (24 * days - i) * 36e5;
+  return { start, end: start + 36e5, mean: Math.round(100 * (values[low]! + (at - low) * (values[Math.ceil(at)]! - values[low]!))) / 100 };
+});
 type ThermostatChange = [hoursAgo: number, target: number, action: string, mode?: string];
 /** What a thermostat did before `now`, as Home Assistant's history has it. */
 export const thermostatDay = (now: number, changes: ThermostatChange[]) =>
