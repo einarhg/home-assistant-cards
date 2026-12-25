@@ -11,7 +11,7 @@ import { targetEnds, targetText } from '../../devices/climate/thermostat.ts';
 import type { Spell } from '../../devices/climate/spells.ts';
 import type { Home } from '../../home/home.ts';
 import { humidityColor, tempColor } from '../../ui/colors.ts';
-import { HOUR } from './day.ts';
+import { HOUR } from './history.ts';
 
 export const METRICS = { temperature: 'Temperature', valve: 'Valve opening', humidity: 'Humidity' } as const satisfies Record<string, Word>;
 export type Metric = keyof typeof METRICS;
@@ -23,7 +23,7 @@ export const PARTS: Readonly<Record<Metric, number>> = { temperature: 96, humidi
 
 type Values = readonly (number | null)[];
 /** A day to draw. */
-export interface Day {
+export interface Chart {
   start: number;
   end: number;
   metric: Metric;
@@ -45,7 +45,7 @@ const COLOURS: Readonly<Record<Metric, (v: number, units: Home['units']) => stri
 const LEAST: Readonly<Record<Metric, number>> = { temperature: 1.5, humidity: 10, valve: 10 };
 
 /** From where to where a chart goes: all its numbers, and room above and below for the words at the highest and the lowest. */
-export function rangeOf({ values, now, spells, metric }: Pick<Day, 'values' | 'now' | 'spells' | 'metric'>): Range {
+export function rangeOf({ values, now, spells, metric }: Pick<Chart, 'values' | 'now' | 'spells' | 'metric'>): Range {
   const numbers = [...values, now, ...spells.flatMap(({ target }) => targetEnds(target))].filter((v): v is number => v != null);
   const most = Math.max(...numbers);
   const least = metric === 'valve' ? 0 : Math.min(...numbers);
@@ -65,7 +65,7 @@ export function scaleOf([low, high]: Range, metric: Metric) {
 }
 
 /** Where a time and a value are, in percent from the left and from the bottom. */
-function placesIn({ start, end, values }: Day, [low, high]: Range) {
+function placesIn({ start, end, values }: Chart, [low, high]: Range) {
   return {
     at: (time: number) => (100 * (time - start)) / (end - start),
     part: (i: number) => (100 * (i + 0.5)) / values.length,
@@ -76,10 +76,10 @@ const places = (n: number) => n.toFixed(1);
 const down = (up: number) => places(100 - up);
 
 /** The target, step by step: a line, or two for a range. It stops where the thermostat aimed for nothing. */
-function targetPath(day: Day, { at, up }: ReturnType<typeof placesIn>) {
+function targetPath(chart: Chart, { at, up }: ReturnType<typeof placesIn>) {
   return [0, 1].map((nth) => {
     let path = '', shown: number | undefined, until = 0;
-    for (const { from, to, target } of day.spells) {
+    for (const { from, to, target } of chart.spells) {
       const v = targetEnds(target)[nth];
       if (v != null) {
         if (shown == null || until !== from) path += `M${places(at(from))} ${down(up(v))}`;
@@ -93,9 +93,9 @@ function targetPath(day: Day, { at, up }: ReturnType<typeof placesIn>) {
 }
 
 /** The day between two values. `name` is the chart's own on its page: its colours go by it. */
-function drawing(day: Day, range: Range, name: string, { units }: Look, lines = '') {
-  const { values, now, metric, spells } = day;
-  const where = placesIn(day, range), { at, part, up } = where;
+function drawing(chart: Chart, range: Range, name: string, { units }: Look, lines = '') {
+  const { values, now, metric, spells } = chart;
+  const where = placesIn(chart, range), { at, part, up } = where;
   // The colours of the values from the bottom to the top, and the same again for what is below the line, fading downwards.
   const paint = (id: string, opacity: (share: number) => number) => {
     const stops = [0, 0.25, 0.5, 0.75, 1].map((share) => {
@@ -126,7 +126,7 @@ function drawing(day: Day, range: Range, name: string, { units }: Look, lines = 
     paint('line', () => 1), paint('area', (share) => (columns ? 0.45 + 0.55 * share : 0.04 + 0.36 * share)), '</defs>', lines,
     columns ? `<g fill="url(#${name}-area)">${values.map(column).join('')}</g>` : [
       `<path fill="url(#${name}-area)" d="${drawn.map((run) => `M${edge(run[0]!)} 100L${run.join('L')}V100Z`).join('')}"/>`,
-      targetPath(day, where),
+      targetPath(chart, where),
       `<path class="line" stroke="url(#${name}-line)" d="${drawn.map((run) => `M${run.join('L')}`).join('')}"/>`,
     ].join(''),
     '</svg>',
@@ -134,12 +134,12 @@ function drawing(day: Day, range: Range, name: string, { units }: Look, lines = 
 }
 
 /** The day in little space, without numbers. */
-export const smallChart = (day: Day, name: string, look: Look) => drawing(day, rangeOf(day), name, look);
+export const smallChart = (chart: Chart, name: string, look: Look) => drawing(chart, rangeOf(chart), name, look);
 
 const dot = (left: number, up: number, colour: string) => `<i class="pt" style="left:${places(left)}%;bottom:${places(up)}%;background:${colour}"></i>`;
 
 /** What the highest and the lowest of the day were, where they were. Nothing when both are the same. */
-function peaks({ values, metric }: Day, { part, up }: ReturnType<typeof placesIn>) {
+function peaks({ values, metric }: Chart, { part, up }: ReturnType<typeof placesIn>) {
   const known = values.flatMap((v, i) => (v == null ? [] : [{ v, i }]));
   const most = known.reduce((a, b) => (b.v > a.v ? b : a)), least = known.reduce((a, b) => (b.v < a.v ? b : a));
   if (metricText(metric, most.v) === metricText(metric, least.v)) return '';
@@ -149,10 +149,10 @@ function peaks({ values, metric }: Day, { part, up }: ReturnType<typeof placesIn
 }
 
 /** The day with its numbers: round ones at the side, the highest and the lowest, what it is now, and below it the times that have room there. */
-export function dayChart(day: Day, name: string, look: Look) {
-  const { start, metric, now } = day;
-  const range = rangeOf(day);
-  const where = placesIn(day, range), { at, up } = where;
+export function largeChart(chart: Chart, name: string, look: Look) {
+  const { start, metric, now } = chart;
+  const range = rangeOf(chart);
+  const where = placesIn(chart, range), { at, up } = where;
   const scale = scaleOf(range, metric);
   const number = (v: number) => (metric !== 'temperature' ? `${v}%` : scale.every(Number.isInteger) ? `${v}°` : `${oneDecimal(v)}°`);
   const first = Math.ceil(start / HOUR) * HOUR;
@@ -160,7 +160,7 @@ export function dayChart(day: Day, name: string, look: Look) {
   const lines = `<path class="grid" d="${scale.map((v) => `M0 ${down(up(v))}H100`).join('')}${times.map((time) => `M${places(at(time))} 0V100`).join('')}"/>`;
   return [
     `<div class="day"><div class="day-y">${scale.map((v) => `<span style="bottom:${places(up(v))}%">${number(v)}</span>`).join('')}</div>`,
-    `<div class="day-in">${drawing(day, range, name, look, lines)}${peaks(day, where)}`,
+    `<div class="day-in">${drawing(chart, range, name, look, lines)}${peaks(chart, where)}`,
     `${now == null || metric === 'valve' ? '' : dot(100, up(now), COLOURS[metric](now, look.units))}</div><div class="day-x">`,
     ...times.map((time) => `<span class="day-t" style="margin-left:${places(at(time))}cqw">${esc(timeText(time, look))}</span>`),
     `<b>${say('now')}</b></div></div>`,
@@ -168,9 +168,9 @@ export function dayChart(day: Day, name: string, look: Look) {
 }
 
 /** What the chart says at a share of its width, 0 to 1: HTML to lay over it. */
-export function readingAt(day: Day, share: number, look: Look) {
-  const { start, end, values, metric, spells, open } = day;
-  const { part, up } = placesIn(day, rangeOf(day));
+export function readingAt(chart: Chart, share: number, look: Look) {
+  const { start, end, values, metric, spells, open } = chart;
+  const { part, up } = placesIn(chart, rangeOf(chart));
   const i = clamp(Math.floor(share * values.length), 0, values.length - 1);
   const time = start + ((i + 0.5) * (end - start)) / values.length;
   const [v, valve] = [values[i], open[i]];

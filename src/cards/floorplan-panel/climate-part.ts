@@ -8,10 +8,10 @@ import { esc } from '../../core/text.ts';
 import { METRICS, readingAt } from '../../features/climate/chart.ts';
 import type { Metric } from '../../features/climate/chart.ts';
 import { ChartReader } from '../../features/climate/chart-reader.ts';
-import { ClimateDay, climateSensors } from '../../features/climate/day.ts';
-import { climateRoomHtml, dayOf } from '../../features/climate/room.ts';
+import { ClimateHistory, climateSensors } from '../../features/climate/history.ts';
+import { climateRoomHtml, chartOf } from '../../features/climate/room.ts';
 import type { ClimateTap } from '../../features/climate/room.ts';
-import { daysPicture, roomDayHtml, roomsWith } from '../../features/climate/rooms.ts';
+import { daysPicture, roomTileHtml, roomsWith } from '../../features/climate/rooms.ts';
 import type { MapRoom, Room } from '../../home/home.ts';
 import { Drawn } from '../../ui/drawn.ts';
 import { haIcon } from '../../ui/icon.ts';
@@ -27,7 +27,7 @@ const isMeasured = ({ climate, temperature, humidity }: MapRoom) => !!(climate |
 export class ClimatePart {
   card: HomeMap;
   private metric: Metric = 'temperature';
-  private day = new ClimateDay(() => this.card.redraw());
+  private past = new ClimateHistory(() => this.card.redraw());
   private reader: ChartReader;
   private drawn = new Drawn();
   private tiles: RoomTiles;
@@ -37,8 +37,8 @@ export class ClimatePart {
     this.tiles = new RoomTiles(card, { name: '.rd-n', value: '.rd-v', rest: 'small,.cr-day' });
     this.reader = new ChartReader(card.shadowRoot, (id, share) => {
       const room = card.home.rooms.find((one) => one.id === id);
-      const day = room && dayOf(card.hass, card.home, room, this.dayView(room));
-      return !day || typeof day === 'string' ? '' : readingAt(day, share, card.home);
+      const chart = room && chartOf(card.hass, card.home, room, this.chartView(room));
+      return !chart || typeof chart === 'string' ? '' : readingAt(chart, share, card.home);
     });
   }
 
@@ -63,11 +63,11 @@ export class ClimatePart {
 
   reset() {
     this.metric = 'temperature';
-    this.day.forget();
+    this.past.forget();
   }
 
   close() {
-    this.day.close();
+    this.past.close();
   }
 
   /** A tap on a room of the plan. */
@@ -116,7 +116,7 @@ export class ClimatePart {
     const { card, room } = this;
     if (!this.open) return this.close();
     const { hass, home, shadowRoot: root } = card;
-    this.day.connect(hass, home.rooms);
+    this.past.connect(hass, home.rooms);
     if (!root.getElementById('climate-room')) {
       root.getElementById('rail')?.insertAdjacentHTML('beforeend', [
         `<div class="cm" id="climate-all"></div><div class="seg cm" id="climate-view" role="group" aria-label="${say('Colours on the map')}"></div>`,
@@ -128,13 +128,13 @@ export class ClimatePart {
     // Over the plan the graphs have the same choice, and more of it.
     this.put('climate-view', over ? '' : this.choicesHtml(['temperature', 'humidity']));
     this.put('climate-room', room ? climateRoomHtml(hass, home, room, {
-      ...this.dayView(room),
+      ...this.chartView(room),
       tap: (what, value) => `data-climate="${what}"${value ? ` data-v="${esc(value)}"` : ''}`,
     }) : say('No room on this floor has a sensor'));
   }
 
-  private dayView({ climate }: Room) {
-    return { metric: this.metric, day: this.day, pending: climate ? this.card.targets.get(climate) : null };
+  private chartView({ climate }: Room) {
+    return { metric: this.metric, past: this.past, pending: climate ? this.card.targets.get(climate) : null };
   }
 
   /** What the rooms can show of these, if that is more than one thing. */
@@ -154,7 +154,7 @@ export class ClimatePart {
     if (!climateSensors(home.rooms).length) return page;
     const [name, icon] = over ? [say('Back to the map'), 'floor-plan'] : [say('All rooms'), 'chart-box-outline'];
     return [
-      `<button class="over-btn" data-overlay="climate" aria-expanded="${over}">${daysPicture(home, this.day.history) || haIcon('mdi:chart-line')}`,
+      `<button class="over-btn" data-overlay="climate" aria-expanded="${over}">${daysPicture(home, this.past.history) || haIcon('mdi:chart-line')}`,
       `<span><b>${name}</b><small>${say('Last 24 hours')}</small></span>${haIcon(`mdi:${icon}`)}</button>`, page,
     ].join('');
   }
@@ -173,8 +173,8 @@ export class ClimatePart {
     draw: () => {
       const { card: { hass, home }, metric, room } = this;
       this.put('climate-metric', this.choicesHtml(['temperature', 'humidity', 'valve']));
-      this.put('climate-days', this.tiles.arranged(roomsWith(home.rooms, metric)).map((one) => roomDayHtml(hass, home, one, {
-        ...this.dayView(one), shown: one.id === room?.id, attrs: `data-climate="room" data-v="${esc(one.id)}"`,
+      this.put('climate-days', this.tiles.arranged(roomsWith(home.rooms, metric)).map((one) => roomTileHtml(hass, home, one, {
+        ...this.chartView(one), shown: one.id === room?.id, attrs: `data-climate="room" data-v="${esc(one.id)}"`,
       })).join(''));
     },
     move: (box, out) => this.tiles.move(box, new Map(Array.from(box.querySelectorAll<HTMLElement>('.rd'), (tile) => [tile.dataset.v!, tile])), out),

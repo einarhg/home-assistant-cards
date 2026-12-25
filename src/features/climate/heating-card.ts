@@ -14,8 +14,8 @@ import { pageHeight } from '../../ui/styles.ts';
 import { METRICS, chartCss, metricText, readingAt, smallChart } from './chart.ts';
 import type { Metric } from './chart.ts';
 import { ChartReader } from './chart-reader.ts';
-import { ClimateDay } from './day.ts';
-import { climateRoomCss, climateRoomHtml, dayOf, readingOf } from './room.ts';
+import { ClimateHistory } from './history.ts';
+import { climateRoomCss, climateRoomHtml, chartOf, readingOf } from './room.ts';
 
 type HeatedRoom = Room & { climate: string };
 type Hass = HassStates & HassServices & HassWebSocket;
@@ -27,26 +27,26 @@ export class Heating extends BaseCard<object, Hass> {
   private metric: Metric = 'temperature';
   private selected = 0;
   private targets = new ThermostatTargets(this);
-  private day = new ClimateDay(() => this.redraw());
+  private past = new ClimateHistory(() => this.redraw());
   private reader = new ChartReader(this.shadowRoot, (id, share) => {
     const room = this.rooms.find((one) => one.id === id);
-    const day = room && this.dayOf(room);
-    return !day || typeof day === 'string' ? '' : readingAt(day, share, this.home);
+    const chart = room && this.chartOf(room);
+    return !chart || typeof chart === 'string' ? '' : readingAt(chart, share, this.home);
   });
 
   override reset() {
     this.rooms = this.home.rooms.filter((room): room is HeatedRoom => !!room.climate);
     this.selected = 0;
     this.metric = 'temperature';
-    this.day.forget();
+    this.past.forget();
   }
   override start() {
-    this.day.connect(this.hass, this.rooms);
+    this.past.connect(this.hass, this.rooms);
   }
   override stop(leaving: boolean) {
     if (leaving) this.targets.flush();
     else this.targets.cancel();
-    this.day.close();
+    this.past.close();
   }
   override update(h: Hass | undefined) {
     super.update(h);
@@ -69,15 +69,15 @@ export class Heating extends BaseCard<object, Hass> {
     if (a === 'mode') void this.call('climate', 'set_hvac_mode', { entity_id: room.climate, hvac_mode: v });
   }
   private view(room: HeatedRoom) {
-    return { metric: this.metric, day: this.day, pending: this.targets.get(room.climate) };
+    return { metric: this.metric, past: this.past, pending: this.targets.get(room.climate) };
   }
-  private dayOf(room: HeatedRoom) {
-    return dayOf(this.hass, this.home, room, this.view(room));
+  private chartOf(room: HeatedRoom) {
+    return chartOf(this.hass, this.home, room, this.view(room));
   }
   private trend(room: HeatedRoom) {
     if (!room[this.metric]) return say('No sensor');
-    const day = this.dayOf(room);
-    return typeof day === 'string' ? day : smallChart(day, `day-${esc(room.id)}`, this.home);
+    const chart = this.chartOf(room);
+    return typeof chart === 'string' ? chart : smallChart(chart, `day-${esc(room.id)}`, this.home);
   }
 
   private row(r: HeatedRoom, i: number) {

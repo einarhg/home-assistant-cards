@@ -5,7 +5,7 @@ import { dayOfHumidity } from '../../src/cards/room-panel/humidity.ts';
 import { joined } from '../../src/core/history.ts';
 import { spellsOf, timeOf, withTarget } from '../../src/devices/climate/spells.ts';
 import type { Spell } from '../../src/devices/climate/spells.ts';
-import { ClimateDay, hourly } from '../../src/features/climate/day.ts';
+import { ClimateHistory, hourly } from '../../src/features/climate/history.ts';
 import type { Room } from '../../src/home/home.ts';
 
 const HOUR = 3600e3;
@@ -84,7 +84,7 @@ test('the day of the rooms is loaded once, and then only what is new', async (t)
   } };
   const settled = () => new Promise((resolve) => setImmediate(resolve));
   const rooms = [{ temperature: 'sensor.den', climate: 'climate.den' }, { climate: 'climate.without_sensor' }] as Room[];
-  const day = new ClimateDay(() => {});
+  const day = new ClimateHistory(() => {});
   day.connect(hass, rooms);
   await settled();
   assert.deepEqual(asked.splice(0), [{ ids: ['sensor.den'], hours: 24, attributes: false }, { ids: ['climate.den'], hours: 24, attributes: true }]);

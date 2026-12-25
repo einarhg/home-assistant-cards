@@ -12,28 +12,28 @@ import { tempColor } from '../../ui/colors.ts';
 import { SKY } from '../../ui/styles.ts';
 import { metricText } from './chart.ts';
 import type { Metric } from './chart.ts';
-import { hourly } from './day.ts';
-import { dayHtml, dayOf, readingOf, workedFor } from './room.ts';
-import type { DayView } from './room.ts';
+import { hourly } from './history.ts';
+import { chartHtml, chartOf, readingOf, workedFor } from './room.ts';
+import type { ChartView } from './room.ts';
 
 /** The rooms that can show a day of this. */
 export const roomsWith = <T extends Room>(rooms: readonly T[], metric: Metric) => rooms.filter((room) => room[metric]);
 
-export function roomDayHtml(hass: HassStates | undefined, home: Home, room: Room, x: DayView & {
+export function roomTileHtml(hass: HassStates | undefined, home: Home, room: Room, x: ChartView & {
   /** It is the open room. */
   shown: boolean;
   /** How the card knows a tap on it. */
   attrs: string;
 }) {
   const { target } = readThermostat(hass, room.climate, home, x.pending);
-  const day = dayOf(hass, home, room, x);
+  const chart = chartOf(hass, home, room, x);
   const note = x.metric !== 'temperature' ? '' : [
-    target != null && say('Target {target}', { target: targetText(target) }), ...(typeof day === 'string' ? [] : Object.values(workedFor(day))),
+    target != null && say('Target {target}', { target: targetText(target) }), ...(typeof chart === 'string' ? [] : Object.values(workedFor(chart))),
   ].map((text) => text && `<span>${esc(text)}</span>`).filter(Boolean).join('');
   return [
     `<button class="rd${x.shown ? ' sel' : ''}" aria-pressed="${x.shown}" ${x.attrs}><span class="rd-n">${esc(room.name)}</span>`,
     note && `<small>${note}</small>`,
-    `<b class="rd-v">${metricText(x.metric, readingOf(hass, room, x.metric))}</b>${dayHtml(day, room, `day-${esc(room.id)}`, home)}</button>`,
+    `<b class="rd-v">${metricText(x.metric, readingOf(hass, room, x.metric))}</b>${chartHtml(chart, room, `day-${esc(room.id)}`, home)}</button>`,
   ].join('');
 }
 

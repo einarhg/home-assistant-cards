@@ -73,7 +73,7 @@ class DayRequest {
 }
 
 /** The day of the rooms' sensors and thermostats, for as long as a screen shows it. */
-export class ClimateDay {
+export class ClimateHistory {
   /** What each thermostat did. Nothing until Home Assistant has told, or when it doesn't keep that. */
   spells: Record<string, Spell[] | undefined> = {};
   private changed: () => void;

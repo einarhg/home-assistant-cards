@@ -109,10 +109,10 @@ What goes wrong most often:
 | Show a room's lights and scenes, and make them work | `features/lights/room.ts`, `LightControls`, `SceneList` |
 | Show every room's light as a bar, and make it work | `features/lights/rooms.ts`, `RoomControls` |
 | Know what needs attention in the home | `HealthWatch` in `features/health/watch.ts` |
-| Load history or a forecast | `HistoryRequest`, `ForecastFeed`, and `ClimateDay` for a day of the rooms' sensors and thermostats |
+| Load history or a forecast | `HistoryRequest`, `ForecastFeed`, and `ClimateHistory` for a day of the rooms' sensors and thermostats |
 | Add what is new to a history that is loaded already | `joined` in `core/history.ts` |
 | Know what a thermostat aimed for and did over a day | `spellsOf`, `withTarget` in `devices/climate/spells.ts` |
-| Average what a sensor said over a day | `averages`, `hourly` in `features/climate/day.ts` |
+| Average what a sensor said over a day | `averages`, `hourly` in `features/climate/history.ts` |
 | Draw a sensor's day, a room's climate, or every room's day | `chart.ts`, `room.ts` and `rooms.ts` in `features/climate/` |
 | Read such a chart under the mouse or a finger | `ChartReader` in `features/climate/chart-reader.ts` |
 | Show a time, a duration, a date or an area | `timeText`, `durationText`, `dateText`, `areaText` |

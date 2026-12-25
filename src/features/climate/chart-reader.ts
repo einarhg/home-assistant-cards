@@ -2,7 +2,7 @@
 // sideways for it, so a tap on a chart that is in a button still presses that. What it said stays for a moment after the finger.
 
 const STAYS = 2500;
-const chartOf = (target: EventTarget | null) => (target instanceof Element ? target.closest<HTMLElement>('[data-day]') : null);
+const chartAt = (target: EventTarget | null) => (target instanceof Element ? target.closest<HTMLElement>('[data-day]') : null);
 
 export class ChartReader {
   private root: ShadowRoot;
@@ -20,7 +20,7 @@ export class ChartReader {
     const follow = ({ target, clientX: x, clientY: y, pointerType }: PointerEvent) => {
       const finger = pointerType !== 'mouse';
       // A mouse that rests elsewhere says so again when something on the page moves. That isn't the end of what a finger reads.
-      if (this.at?.finger && !finger && !chartOf(target)) return;
+      if (this.at?.finger && !finger && !chartAt(target)) return;
       clearTimeout(this.timer);
       this.at = { x, y, finger };
       this.show(target);
@@ -57,7 +57,7 @@ export class ChartReader {
   }
 
   private show(target: EventTarget | null) {
-    const chart = chartOf(target);
+    const chart = chartAt(target);
     const plot = chart?.querySelector('.day-in');
     if (!chart || !plot || !this.at) return this.clear();
     const { left, width } = plot.getBoundingClientRect();
