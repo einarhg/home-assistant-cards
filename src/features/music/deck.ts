@@ -2,6 +2,7 @@
 // music plays. Only the parts that changed are drawn again, so the record keeps its place through updates.
 // Its buttons are the shared player's (bindPlayer, tickPlayers). CSS: deckCss, after playerCss.
 
+import { Drawn } from '../../ui/drawn.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { SKY } from '../../ui/styles.ts';
 import { say } from '../../core/say.ts';
@@ -18,7 +19,7 @@ const button = (act: string, icon: keyof typeof ICON_PATHS, label: string, cls: 
 
 export class Deck {
   element = document.createElement('div');
-  private drawn: Record<string, string> = {};
+  private drawn = new Drawn();
 
   constructor() {
     this.element.className = 'pl deck';
@@ -30,9 +31,7 @@ export class Deck {
   }
 
   private put(part: string, html: string) {
-    if (this.drawn[part] === html) return;
-    this.drawn[part] = html;
-    this.element.querySelector(`.dk-${part}`)!.innerHTML = html;
+    this.drawn.put(this.element.querySelector(`.dk-${part}`), html);
   }
 
   /** Shows media player `id`; `more` is HTML below the volume (its speakers). */

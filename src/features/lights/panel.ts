@@ -16,6 +16,7 @@ import { SectionCard } from '../../ui/base-card.ts';
 import { attrOf } from '../../core/ha.ts';
 import type { HassServices, HassStates } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
+import { Drawn } from '../../ui/drawn.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { lampState } from '../../devices/light/lamps.ts';
 import { SceneList } from '../../devices/light/scenes.ts';
@@ -49,7 +50,7 @@ function listHtml(hass: HassStates, rows: LightRow[], shown: string) {
 /** On a dashboard `room` says which room opens first; else the home's main room. */
 export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
   /** What each part showed when it was last drawn. */
-  private drawnParts: Record<string, string | null | undefined> = {};
+  private drawn = new Drawn();
   private built = false;
   private wired = false;
   private rows: LightRow[] = [];
@@ -67,7 +68,7 @@ export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
   protected override get defaults() { return {}; }
 
   override reset() {
-    this.drawnParts = {};
+    this.drawn.forget();
     this.built = false;
     this.phase = null;
     this.open = undefined;
@@ -84,7 +85,7 @@ export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
   override stop() {
     this.rooms.reset();
     this.controls.reset();
-    this.drawnParts = {};
+    this.drawn.forget();
   }
 
   override update(hass: LightsHass | undefined) {
@@ -128,7 +129,7 @@ export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
 
   /** A drag changed the page itself: everything is drawn again. */
   private released() {
-    this.drawnParts = {};
+    this.drawn.forget();
     this.refresh();
   }
 
@@ -149,14 +150,8 @@ export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
       if (background) background.style.background = skyGradient(phase);
     }
     if (this.rooms.dragging || this.controls.dragging) return;
-    const put = (id: string, html: string) => {
-      const el = root.getElementById(id);
-      if (!el || this.drawnParts[id] === html) return;
-      this.drawnParts[id] = html;
-      el.innerHTML = html;
-    };
-    put('s-list', listHtml(hass, this.rows, open.row.id));
-    put('s-room', roomHeadHtml(hass, open.row) + roomLightsHtml(hass, open, this.scenes.of(hass, open.row)));
+    this.drawn.put(root.getElementById('s-list'), listHtml(hass, this.rows, open.row.id));
+    this.drawn.put(root.getElementById('s-room'), roomHeadHtml(hass, open.row) + roomLightsHtml(hass, open, this.scenes.of(hass, open.row)));
     this.controls.draw();
   }
 }

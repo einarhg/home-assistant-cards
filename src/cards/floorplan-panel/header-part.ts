@@ -13,6 +13,7 @@ import type { Warning } from '../../features/warnings/warnings.ts';
 import { devicesOf, lampsOf } from '../../home/home.ts';
 import { roomReadings } from '../../home/rooms.ts';
 import { closeButton } from '../../ui/close.ts';
+import { Drawn } from '../../ui/drawn.ts';
 import { haIcon } from '../../ui/icon.ts';
 import type { HomeMap } from './card.ts';
 
@@ -25,7 +26,7 @@ export class HeaderPart {
     this.timer = null; // turns the second line every 8 s
   }
 
-  private warningMarkup = new WeakMap<Element, string>();
+  private drawn = new Drawn();
   /** Counts what needs attention in Home health, for the number on the heart. */
   health = new HealthWatch(() => this.draw());
 
@@ -72,10 +73,7 @@ export class HeaderPart {
       const icon = haIcon(own ?? (appliance ? 'mdi:basket-unfill' : 'mdi:alert-outline'));
       return `<button class="li ${level === 3 ? 'bad' : 'warn'}" ${target}>${icon}<span>${esc(text)}</span>${haIcon('mdi:chevron-right')}</button>`;
     }).join('');
-    if (this.warningMarkup.get(list) !== html) {
-      list.innerHTML = html;
-      this.warningMarkup.set(list, html);
-    }
+    this.drawn.put(list, html);
     return true;
   }
 

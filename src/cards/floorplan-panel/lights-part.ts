@@ -15,6 +15,7 @@ import type { OpenRoom } from '../../features/lights/room.ts';
 import { everyLightHtml, roomBarHtml } from '../../features/lights/rooms.ts';
 import { RoomControls } from '../../features/lights/rooms-controls.ts';
 import type { MapRoom } from '../../home/home.ts';
+import { Drawn } from '../../ui/drawn.ts';
 import { haIcon } from '../../ui/icon.ts';
 import type { HomeMap } from './card.ts';
 import type { MapHass } from './model.ts';
@@ -42,7 +43,7 @@ export class LightsPart {
   card: HomeMap;
   rows: LightRow[] = [];
   private scenes = new SceneList();
-  private rendered = new WeakMap<Element, string>();
+  private drawn = new Drawn();
   private tiles: RoomTiles;
   controls: RoomControls;
 
@@ -86,7 +87,7 @@ export class LightsPart {
 
   /** A drag changed the page itself: everything is drawn again. */
   forget() {
-    this.rendered = new WeakMap();
+    this.drawn.forget();
     this.card.redraw();
   }
 
@@ -173,10 +174,7 @@ export class LightsPart {
   }
 
   private put(id: string, html: string) {
-    const el = this.card.shadowRoot.getElementById(id);
-    if (!el || this.rendered.get(el) === html) return;
-    this.rendered.set(el, html);
-    el.innerHTML = html;
+    this.drawn.put(this.card.shadowRoot.getElementById(id), html);
   }
 
   /** Every room as a bar, over the plan. */

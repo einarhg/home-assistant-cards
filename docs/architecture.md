@@ -123,6 +123,7 @@ What goes wrong most often:
 | Keep an open page from loading newer cards while something is unsaved | `unsaved` of the card. `ui/self-update.ts` does the rest |
 | Tell Home Assistant's log that something can't be drawn | `tellFailure` in `ui/failure.ts`. The base card does it for a whole card |
 | Let code outside a card use the card | `Pick<CardHost, …>` in `ui/host.ts` |
+| Draw a part of a page only when its HTML changed | `Drawn` in `ui/drawn.ts` |
 | Close a panel over a page | `ui/close.ts` |
 | Know how much larger than usual a phone draws text | `textScale` in `ui/text-size.ts` |
 | Keep labels and buttons on the plan off each other | `makeRoom` in `features/floorplan/label-room.ts`, which `label-fit.ts` of the Home Map measures for |

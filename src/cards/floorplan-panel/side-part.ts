@@ -3,13 +3,14 @@
 
 import { filmOn, filmSetup } from '../../devices/player/film.ts';
 import { tickPlayers } from '../../features/music/music.ts';
+import { Drawn } from '../../ui/drawn.ts';
 import type { HomeMap } from './card.ts';
 import { actionsHtml, vacuumsHtml, weatherCardHtml } from './rail.ts';
 
 export class SidePart {
   card: HomeMap;
   progressTimer: ReturnType<typeof setInterval> | null;
-  rendered = new WeakMap<HTMLElement, string>();
+  private drawn = new Drawn();
 
   constructor(card: HomeMap) {
     this.card = card;
@@ -40,10 +41,7 @@ export class SidePart {
         el.className = 'card rc';
         rail.appendChild(el);
       }
-      if (this.rendered.get(el) !== html) {
-        this.rendered.set(el, html);
-        el.innerHTML = html;
-      }
+      this.drawn.put(el, html);
     };
     if (!card.music.volumeDrag) { // while its volume is held, the player stays as it is
       const media = card.media.html();

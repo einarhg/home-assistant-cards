@@ -13,6 +13,7 @@ import { climateRoomHtml, dayOf } from '../../features/climate/room.ts';
 import type { ClimateTap } from '../../features/climate/room.ts';
 import { daysPicture, roomDayHtml, roomsWith } from '../../features/climate/rooms.ts';
 import type { MapRoom, Room } from '../../home/home.ts';
+import { Drawn } from '../../ui/drawn.ts';
 import { haIcon } from '../../ui/icon.ts';
 import type { HomeMap } from './card.ts';
 import { colourSource } from './labels.ts';
@@ -28,7 +29,7 @@ export class ClimatePart {
   private metric: Metric = 'temperature';
   private day = new ClimateDay(() => this.card.redraw());
   private reader: ChartReader;
-  private rendered = new WeakMap<Element, string>();
+  private drawn = new Drawn();
   private tiles: RoomTiles;
 
   constructor(card: HomeMap) {
@@ -159,11 +160,7 @@ export class ClimatePart {
   }
 
   private put(id: string, html: string) {
-    const el = this.card.shadowRoot.getElementById(id);
-    if (!el || this.rendered.get(el) === html) return;
-    this.rendered.set(el, html);
-    el.innerHTML = html;
-    this.reader.drawn();
+    if (this.drawn.put(this.card.shadowRoot.getElementById(id), html)) this.reader.drawn();
   }
 
   /** Every room's day over the plan. */

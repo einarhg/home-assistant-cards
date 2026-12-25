@@ -14,6 +14,7 @@ import type { Vacuum, VacuumCommand, VacuumState } from '../../devices/vacuum/in
 import { createLaundryPanel } from '../../features/laundry/panel.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { MapRoom } from '../../home/home.ts';
+import { Drawn } from '../../ui/drawn.ts';
 import { haIcon } from '../../ui/icon.ts';
 import type { HomeMap } from './card.ts';
 
@@ -44,7 +45,7 @@ export class CleanPart {
   private wasBusy = false;
   private sentAt = 0; // when a clean was started here
   private sentText = ''; // what the robot said then: "Starting…" shows only until it reacts
-  private rendered = new WeakMap<Element, string>();
+  private drawn = new Drawn();
 
   constructor(card: HomeMap) {
     this.card = card;
@@ -198,10 +199,7 @@ export class CleanPart {
   }
 
   private put(id: string, html: string) {
-    const el = this.card.shadowRoot.getElementById(id);
-    if (!el || this.rendered.get(el) === html) return;
-    this.rendered.set(el, html);
-    el.innerHTML = html;
+    this.drawn.put(this.card.shadowRoot.getElementById(id), html);
   }
 
   /** On the plan: the picked rooms, the one being cleaned and the ones the robot can't clean. */

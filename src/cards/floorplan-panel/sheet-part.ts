@@ -15,6 +15,7 @@ import { pressKey, sheetBodyHtml, sheetHeadHtml } from './sheet.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { MapRoom } from '../../home/home.ts';
 import type { Point } from '../../home/plan.ts';
+import { Drawn } from '../../ui/drawn.ts';
 import type { HomeMap } from './card.ts';
 
 /** So many scenes show at once. The rest are behind their count. */
@@ -26,8 +27,7 @@ export class SheetPart {
   lights: LightControls;
   private open: OpenRoom | undefined;
   private scenes = new SceneList();
-  /** The HTML last put in the head and the body. */
-  private last = new WeakMap<HTMLElement, string>();
+  private drawn = new Drawn();
   private previousRoom: string | undefined;
   /** What the plan was last moved for. */
   private placed = '';
@@ -35,7 +35,7 @@ export class SheetPart {
   constructor(card: HomeMap) {
     this.card = card;
     this.lights = new LightControls(card, () => card.lights.opened ?? this.open, () => {
-      this.last = new WeakMap();
+      this.drawn.forget();
       card.lights.forget();
     });
   }
@@ -58,12 +58,12 @@ export class SheetPart {
     if (changed) this.scenes.forget();
     this.open = room && { row: room, lamps: lampsIn(hass ?? {}, room, home) };
     if (!room || !this.open) {
-      this.last.delete(body);
+      this.drawn.forget(body);
       body.replaceChildren();
       this.showRoom(undefined, sheet);
       return;
     }
-    this.put(head, sheetHeadHtml(card.model, room, roomLights(hass, room.lamps)));
+    this.drawn.put(head, sheetHeadHtml(card.model, room, roomLights(hass, room.lamps)));
     const html = roomLightsHtml(hass, this.open, this.scenes.of(hass, room), FIRST_SCENES) + sheetBodyHtml(card.model, room, {
       target: room.climate ? card.targets.get(room.climate) : null,
       at: (vacuum) => card.roomOf(vacuum)?.id,
@@ -71,7 +71,7 @@ export class SheetPart {
     });
     const scroll = changed ? 0 : body.scrollTop;
     const expanded = changed ? [] : [...body.querySelectorAll('details')].map(({ open }) => open);
-    if (this.put(body, html)) {
+    if (this.drawn.put(body, html)) {
       body.querySelectorAll('details').forEach((details, i) => { details.open = !!expanded[i]; });
       body.scrollTop = scroll;
     }
@@ -105,14 +105,6 @@ export class SheetPart {
       lift = must > can ? clamp(name, can, must) : clamp(0, must, can);
     }
     card.style.setProperty('--lift', `${Math.round(-lift)}px`);
-  }
-
-  /** Redraws `el` only when its HTML changed, so a button isn't replaced under a finger. Whether it was. */
-  private put(el: HTMLElement, html: string) {
-    if (this.last.get(el) === html) return false;
-    this.last.set(el, html);
-    el.innerHTML = html;
-    return true;
   }
 
   /** A button of a device that is of no kind. */
