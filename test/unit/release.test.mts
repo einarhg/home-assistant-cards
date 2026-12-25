@@ -90,20 +90,31 @@ test('it says what is new since the last version, and keeps it in the tag', (t) 
   assert.equal(git('tag', '--list', 'v1.1.0', '--format=%(contents:body)').trim(), notes);
 });
 
-test('it waits for GitHub, and says when there is no release', async () => {
+test('it waits for GitHub, also when that stops answering, and says when there is no release', async () => {
   const run = (status: string, conclusion: string | null = null) => ({ workflow_runs: [{ status, conclusion, html_url: 'https://github.com/a/b/actions/runs/1' }] });
-  const wait = async (...answers: unknown[]) => {
+  /** The release is there after so many pauses, and the API gives these answers one after another, then the last one again. */
+  const wait = async (out: number, ...answers: unknown[]) => {
     const asked: string[] = [];
     let pauses = 0;
-    const address = await released('a/b', 'v1.2.0', async (path) => { asked.push(path); return answers.length > 1 ? answers.shift() : answers[0]; }, async () => { pauses++; });
-    return { address, pauses, asked: asked[0] };
+    const github = {
+      has: async (repository: string, tag: string) => { assert.deepEqual([repository, tag], ['a/b', 'v1.2.0']); return pauses >= out; },
+      ask: async (path: string) => { asked.push(path); return answers.length > 1 ? answers.shift() : answers[0]; },
+    };
+    const address = await released('a/b', 'v1.2.0', github, async () => { pauses++; }).catch((error: Error) => error.message);
+    return { address, pauses, asked };
   };
-  // Nothing yet, no answer, then the tests, then the release.
-  assert.deepEqual(await wait({ workflow_runs: [] }, undefined, run('queued'), run('in_progress'), run('completed', 'success')), {
-    address: 'https://github.com/a/b/releases/tag/v1.2.0', pauses: 4, asked: 'a/b/actions/workflows/release.yml/runs?branch=v1.2.0&per_page=1',
-  });
-  await assert.rejects(wait(run('in_progress'), run('completed', 'failure')), /no release of v1\.2\.0: https:\/\/github\.com\/a\/b\/actions\/runs\/1/);
-  await assert.rejects(wait(undefined), /isn't done yet/);
+  const there = 'https://github.com/a/b/releases/tag/v1.2.0', question = 'a/b/actions/workflows/release.yml/runs?branch=v1.2.0&per_page=1';
+  assert.deepEqual(await wait(9, { workflow_runs: [] }, run('queued'), run('in_progress')), { address: there, pauses: 9, asked: [question, question, question] });
+  assert.deepEqual((await wait(10, undefined)).address, there, 'the API had 60 questions in the last hour');
+  assert.deepEqual((await wait(Infinity, run('in_progress'), run('completed', 'success'))).address, there, 'the API knows first');
+
+  const failed = await wait(Infinity, run('in_progress'), undefined, run('completed', 'failure'));
+  assert.match(failed.address, /no release of v1\.2\.0: https:\/\/github\.com\/a\/b\/actions\/runs\/1/);
+  assert.equal(failed.pauses, 8);
+  assert.match((await wait(Infinity, run('in_progress'))).address, /isn't done yet/);
+  const silent = await wait(Infinity, undefined);
+  assert.match(silent.address, /GitHub doesn't say why.*github\.com\/a\/b\/actions/);
+  assert.deepEqual([silent.pauses, silent.asked.length], [40, 10], 'twenty minutes take ten of the sixty questions');
 });
 
 test('the Marketplace finds the file that GitHub releases', () => {

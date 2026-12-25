@@ -63,28 +63,47 @@ export function repositoryOf(address: string) {
   return found;
 }
 
-/** Nothing when GitHub doesn't answer now, or has no such thing yet. */
-async function askGitHub(path: string): Promise<unknown> {
-  try {
-    const answer = await fetch(`https://api.github.com/repos/${path}`, { signal: AbortSignal.timeout(15000) });
-    return answer.ok ? await answer.json() : undefined;
-  } catch {
-    return undefined;
-  }
-}
+/** What GitHub says without a login. */
+const github = {
+  /** Whether a release is there, with its file. There is no limit to this. */
+  async has(repository: string, tag: string) {
+    const { filename } = JSON.parse(readFileSync('hacs.json', 'utf8')) as { filename: string };
+    try {
+      const file = `https://github.com/${repository}/releases/download/${tag}/${filename}`;
+      return (await fetch(file, { method: 'HEAD', signal: AbortSignal.timeout(15000) })).ok;
+    } catch {
+      return false;
+    }
+  },
+  /** Nothing when it doesn't answer now, or has no such thing yet. It takes 60 questions an hour from everybody behind one connection. */
+  async ask(path: string): Promise<unknown> {
+    try {
+      const answer = await fetch(`https://api.github.com/repos/${path}`, { signal: AbortSignal.timeout(15000) });
+      return answer.ok ? await answer.json() : undefined;
+    } catch {
+      return undefined;
+    }
+  },
+};
+/** How many times to look for the release, half a minute apart, and at every how many of them to ask how its tests go: that has a limit. */
+const LOOKS = 40, SELDOM = 4;
 
-/** Waits until GitHub has made the release, and gives its address. GitHub answers 60 questions an hour without a login. */
-export async function released(repository: string, tag: string, ask = askGitHub, pause = () => new Promise<void>((go) => { setTimeout(go, 30e3); })) {
-  for (let asked = 0; asked < 40; asked++) {
-    const answer = await ask(`${repository}/actions/workflows/release.yml/runs?branch=${tag}&per_page=1`);
+/** Waits until GitHub has made the release, and gives its address. The release says itself that it is there, but not that there will be none. */
+export async function released(repository: string, tag: string, { has, ask } = github, pause = () => new Promise<void>((go) => { setTimeout(go, 30e3); })) {
+  let heard = false;
+  for (let looked = 0; looked < LOOKS; looked++) {
+    if (await has(repository, tag)) return `https://github.com/${repository}/releases/tag/${tag}`;
+    const answer = looked % SELDOM ? undefined : await ask(`${repository}/actions/workflows/release.yml/runs?branch=${tag}&per_page=1`);
     const run: unknown = isRecord(answer) && Array.isArray(answer.workflow_runs) ? answer.workflow_runs[0] : undefined;
+    heard ||= isRecord(run);
     if (isRecord(run) && run.status === 'completed') {
       if (run.conclusion === 'success') return `https://github.com/${repository}/releases/tag/${tag}`;
       throw new Error(`GitHub made no release of ${tag}: ${run.html_url}\nThat page says why. Mend it and publish the next version, or if only GitHub's machine was slow, run it again there.\nThe tag alone does nothing: nobody is offered it`);
     }
     await pause();
   }
-  throw new Error(`GitHub isn't done yet. Look at https://github.com/${repository}/actions`);
+  throw new Error(`${heard ? 'GitHub isn\'t done yet' : 'There is no release yet, and GitHub doesn\'t say why: it may have had 60 questions in the last hour'}.`
+    + ` Look at https://github.com/${repository}/actions`);
 }
 
 async function main() {
