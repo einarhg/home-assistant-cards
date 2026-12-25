@@ -130,8 +130,20 @@ to{transform:translateX(-80px)}
 .cell{position:relative;text-align:center;padding:10px 6px 12px;border-radius:22px;color:var(--primary-text-color,#fff);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 10%,transparent),color-mix(in srgb,var(--primary-text-color,#fff) 4%,transparent));border:1px solid color-mix(in srgb,var(--c) 22%,transparent)}
 .cell.busy{border-color:color-mix(in srgb,var(--c) 55%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--c) 22%,transparent)}
 .cell.off{opacity:.55}
-svg{width:100%;max-width:190px;height:auto;margin-bottom:-16px}
-.halo{animation:pulse 2.4s ease-in-out infinite;transform-origin:100px 100px;transform-box:view-box}
+svg{width:100%;max-width:190px;height:auto;margin-bottom:-16px;overflow:visible}
+.halo{animation:thpulse 8s linear infinite}
+@keyframes thpulse{0%{opacity:.12}
+10%{opacity:.133}
+20%{opacity:.168}
+30%{opacity:.212}
+40%{opacity:.247}
+50%{opacity:.26}
+60%{opacity:.247}
+70%{opacity:.212}
+80%{opacity:.168}
+90%{opacity:.133}
+100%{opacity:.12}
+}
 .nm{font-size:14px;font-weight:600}
 .pm{display:flex;justify-content:center;gap:14px;margin-top:8px}
 .pb{width:38px;height:38px;border-radius:50%;border:0;font-size:22px;line-height:1;cursor:pointer;color:var(--primary-text-color,#fff);background:color-mix(in srgb,var(--primary-text-color,#fff) 11%,transparent);transition:transform .15s,background .2s}

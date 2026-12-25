@@ -2,7 +2,7 @@
 // colour, the dot the target. Drag the ring, or use − and +, to change the target.
 
 import { ThermostatTargets, readThermostat } from '../../devices/climate/thermostat.ts';
-import { dialSvg, dragDial } from '../../features/climate/dial.ts';
+import { dialGlowCss, dialSvg, dragDial } from '../../features/climate/dial.ts';
 import type { Room } from '../../home/home.ts';
 import { say } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
@@ -51,8 +51,8 @@ class ClimateCard extends FancyCard {
           border:1px solid color-mix(in srgb,var(--c) 22%,transparent)}
         .cell.busy{border-color:color-mix(in srgb,var(--c) 55%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--c) 22%,transparent)}
         .cell.off{opacity:.55}
-        svg{width:100%;max-width:190px;height:auto;margin-bottom:-16px}
-        .halo{animation:pulse 2.4s ease-in-out infinite;transform-origin:100px 100px;transform-box:view-box}
+        svg{width:100%;max-width:190px;height:auto;margin-bottom:-16px;overflow:visible}
+        ${dialGlowCss}
         .nm{font-size:14px;font-weight:600}
         .pm{display:flex;justify-content:center;gap:14px;margin-top:8px}
         .pb{width:38px;height:38px;border-radius:50%;border:0;font-size:22px;line-height:1;cursor:pointer;

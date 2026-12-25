@@ -2,6 +2,34 @@ import assert from 'node:assert/strict';
 import type { Behavior } from './common.mts';
 
 export const fancyCards: Behavior[] = [{
+  name: 'the ring of a thermostat dial is whole, inside its tile, and the glow behind the numbers stays faint', scenario: 'climate-mixed',
+  async check(page) {
+    const { clipped, outside, glow } = await page.evaluate(() => {
+      const { root } = window.testCard();
+      const cells = Array.from(root.querySelectorAll('.cell'));
+      const halo = root.querySelector('.halo')!;
+      const [pulse] = halo.getAnimations();
+      const length = Number(pulse?.effect?.getComputedTiming().duration ?? 0);
+      pulse?.pause();
+      return {
+        clipped: cells.filter((cell) => getComputedStyle(cell.querySelector('svg')!).overflow !== 'visible').length,
+        outside: cells.filter((cell) => {
+          const tile = cell.getBoundingClientRect();
+          return Array.from(cell.querySelectorAll('svg path:not(.hit), svg .mk'), (part) => part.getBoundingClientRect())
+            .some((part) => part.left < tile.left || part.right > tile.right || part.top < tile.top);
+        }).length,
+        glow: Array.from({ length: 11 }, (_, i) => {
+          if (pulse) pulse.currentTime = length * i / 11;
+          return Number(getComputedStyle(halo).opacity);
+        }),
+      };
+    });
+    assert.equal(clipped, 0);
+    assert.equal(outside, 0);
+    assert.ok(Math.max(...glow) <= 0.3, `the glow covers the dial: ${Math.max(...glow)}`);
+    assert.ok(new Set(glow).size > 1, 'the glow comes and goes');
+  },
+}, {
   name: 'a room without a sensor shows what its thermostat reads, and says why it has no history', scenario: 'heating',
   async check(page) {
     await page.evaluate(() => window.changeHome({ chart: null, 'rooms.living.temperature': null, 'rooms.living.humidity': null }));
