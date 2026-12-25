@@ -64,11 +64,11 @@ export class SheetPart {
       return;
     }
     this.drawn.put(head, sheetHeadHtml(card.model, room, roomLights(hass, room.lamps)));
-    const html = roomLightsHtml(hass, this.open, this.scenes.of(hass, room), FIRST_SCENES) + sheetBodyHtml(card.model, room, {
+    const html = sheetBodyHtml(card.model, room, {
       target: room.climate ? card.targets.get(room.climate) : null,
       at: (vacuum) => card.roomOf(vacuum)?.id,
       armed: card.confirm.armed,
-    });
+    }) + roomLightsHtml(hass, this.open, this.scenes.of(hass, room), FIRST_SCENES);
     const scroll = changed ? 0 : body.scrollTop;
     const expanded = changed ? [] : [...body.querySelectorAll('details')].map(({ open }) => open);
     if (this.drawn.put(body, html)) {
@@ -76,6 +76,15 @@ export class SheetPart {
       body.scrollTop = scroll;
     }
     this.showRoom(room, sheet);
+  }
+
+  /** A tap on "+5" or "One at a time": what opens may be below the edge of the sheet, and scrolls into view. */
+  unfold(summary: Element) {
+    const details = summary.parentElement;
+    if (!(details instanceof HTMLDetailsElement)) return;
+    details.addEventListener('toggle', () => {
+      if (details.open) details.lastElementChild?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }, { once: true });
   }
 
   /** Where the sheet comes up from below, the plan moves so that the room stays in view above it. */

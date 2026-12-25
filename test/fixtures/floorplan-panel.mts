@@ -474,7 +474,7 @@ export default {
     },
     {
       name: 'room-living',
-      about: 'Living room sheet open: its six lamps, scenes, the thermostat, and the vacuum last.',
+      about: 'Living room sheet open: the thermostat, the vacuum, and last its six lamps and scenes.',
       states: base,
       hass: hass(NOW),
       prep: [{ click: '[data-room="1"]' }],

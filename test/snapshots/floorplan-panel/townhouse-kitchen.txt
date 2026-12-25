@@ -453,21 +453,6 @@
 <button class="x" data-act="close" aria-label="Close">
 <ha-icon icon="mdi:close"></ha-icon></button></div>
 <div class="sh-body" id="sh-body">
-<div class="lamps">
-<div class="lvb on all" style="--lc:255,200,97;--lp:100%" role="slider" aria-label="Kitchen brightness" aria-valuenow="100" data-light="bar" data-n="all"><b></b>
-<button class="lvb-i" data-light="switch" data-n="all" aria-label="Toggle Kitchen lights">
-<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n">All lights</span><span class="lvb-v">100%</span>
-<button class="lvb-t" data-light="adjust" data-n="all" aria-label="Colour of Kitchen lights">
-<ha-icon icon="mdi:tune-variant"></ha-icon></button></div>
-<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Ceiling brightness" aria-valuenow="0" data-light="bar" data-n="0"><b></b>
-<button class="lvb-i" data-light="switch" data-n="0" aria-label="Toggle Ceiling">
-<ha-icon icon="mdi:ceiling-light"></ha-icon></button><span class="lvb-n">Ceiling</span><span class="lvb-v">Off</span>
-<button class="lvb-t" data-light="adjust" data-n="0" aria-label="Colour of Ceiling">
-<ha-icon icon="mdi:tune-variant"></ha-icon></button></div>
-<div class="lvb plain on" style="--lc:255,200,97;--lp:100%"><b></b>
-<button class="lvb-i" data-light="switch" data-n="1" aria-label="Toggle Shelf">
-<ha-icon icon="mdi:led-strip-variant"></ha-icon></button><span class="lvb-n">Shelf</span>
-<button class="pill on" data-light="switch" data-n="1" aria-label="Toggle Shelf">On</button></div></div>
 <div class="sec">
 <div class="h">Dishwasher</div>
 <div class="kv">
@@ -502,7 +487,22 @@
 <div class="btns">
 <button class="pill" data-act="more" data-e="binary_sensor.kitchen_gas">More</button></div></div></div>
 <button class="pill clean" data-act="cleanroom" data-id="kitchen" data-robot="robot-down">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon>Vacuum this room · Dusty</button></div></div>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon>Vacuum this room · Dusty</button>
+<div class="lamps">
+<div class="lvb on all" style="--lc:255,200,97;--lp:100%" role="slider" aria-label="Kitchen brightness" aria-valuenow="100" data-light="bar" data-n="all"><b></b>
+<button class="lvb-i" data-light="switch" data-n="all" aria-label="Toggle Kitchen lights">
+<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n">All lights</span><span class="lvb-v">100%</span>
+<button class="lvb-t" data-light="adjust" data-n="all" aria-label="Colour of Kitchen lights">
+<ha-icon icon="mdi:tune-variant"></ha-icon></button></div>
+<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Ceiling brightness" aria-valuenow="0" data-light="bar" data-n="0"><b></b>
+<button class="lvb-i" data-light="switch" data-n="0" aria-label="Toggle Ceiling">
+<ha-icon icon="mdi:ceiling-light"></ha-icon></button><span class="lvb-n">Ceiling</span><span class="lvb-v">Off</span>
+<button class="lvb-t" data-light="adjust" data-n="0" aria-label="Colour of Ceiling">
+<ha-icon icon="mdi:tune-variant"></ha-icon></button></div>
+<div class="lvb plain on" style="--lc:255,200,97;--lp:100%"><b></b>
+<button class="lvb-i" data-light="switch" data-n="1" aria-label="Toggle Shelf">
+<ha-icon icon="mdi:led-strip-variant"></ha-icon></button><span class="lvb-n">Shelf</span>
+<button class="pill on" data-light="switch" data-n="1" aria-label="Toggle Shelf">On</button></div></div></div></div>
 <div class="ov wpop" id="wpop">
 <div class="wcol">
 <button class="x" data-act="wclose" aria-label="Close">
@@ -512,35 +512,35 @@
 <div class="toast" id="toast"></div>
 
 ## Buttons
-[0] data-n=all data-light=adjust ""
-  tap 1: html -0 +9 795a166f
-    + <dialog class="adjust" open="">
-    + <div class="ad-top" style="--g:#ffc861">
-    + <button class="pw on" data-light="power" aria-label="Toggle Kitchen">
-    + <ha-icon icon="mdi:power"></ha-icon></button>
-[1] data-n=0 data-light=adjust ""
-  tap 1: html -0 +27 baf41c50
-    + <dialog class="adjust" open="">
-    + <div class="ad-top" style="--g:#ffc861">
-    + <button class="pw" data-light="power" aria-label="Toggle Ceiling">
-    + <ha-icon icon="mdi:power"></ha-icon></button>
-[2] data-n=1 data-light=switch "On"
-  tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf"]}
-[3] data-e=sensor.feeder_scale data-act=more "More"
+[0] data-e=sensor.feeder_scale data-act=more "More"
   tap 1: more-info sensor.feeder_scale
-[4] data-act=press data-button=feed data-id=feeder "Feed now"
+[1] data-act=press data-button=feed data-id=feeder "Feed now"
   tap 1: button text "Tap again"; button class "pill warn"; html -1 +1
     - <button class="pill" data-act="press" data-id="feeder" data-button="feed">Feed now</button></div></div>
     + <button class="pill warn" data-act="press" data-id="feeder" data-button="feed">Tap again</button></div></div>
-[5] data-e=media_player.kitchen data-act=spk ""
+[2] data-e=media_player.kitchen data-act=spk ""
   tap 1: call media_player.media_play_pause {"entity_id":"media_player.kitchen"}
-[6] data-e=media_player.kitchen data-act=more "More"
+[3] data-e=media_player.kitchen data-act=more "More"
   tap 1: more-info media_player.kitchen
-[7] data-e=binary_sensor.kitchen_gas data-act=more "More"
+[4] data-e=binary_sensor.kitchen_gas data-act=more "More"
   tap 1: more-info binary_sensor.kitchen_gas
-[8] data-act=cleanroom data-id=kitchen data-robot=robot-down "Vacuum this room · Dusty"
+[5] data-act=cleanroom data-id=kitchen data-robot=robot-down "Vacuum this room · Dusty"
   tap 1: call vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}; toast "Vacuum heading to kitchen"; html -2 +2
     - <span class="rc-vs">Docked</span></span>
     + <span class="rc-vs">Starting…</span></span>
     - <div class="toast" id="toast"></div>
     + <div class="toast on" id="toast">Vacuum heading to kitchen</div>
+[6] data-n=all data-light=adjust ""
+  tap 1: html -0 +9 795a166f
+    + <dialog class="adjust" open="">
+    + <div class="ad-top" style="--g:#ffc861">
+    + <button class="pw on" data-light="power" aria-label="Toggle Kitchen">
+    + <ha-icon icon="mdi:power"></ha-icon></button>
+[7] data-n=0 data-light=adjust ""
+  tap 1: html -0 +27 baf41c50
+    + <dialog class="adjust" open="">
+    + <div class="ad-top" style="--g:#ffc861">
+    + <button class="pw" data-light="power" aria-label="Toggle Ceiling">
+    + <ha-icon icon="mdi:power"></ha-icon></button>
+[8] data-n=1 data-light=switch "On"
+  tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf"]}

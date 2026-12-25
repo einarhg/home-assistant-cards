@@ -410,6 +410,22 @@
 <button class="x" data-act="close" aria-label="Close">
 <ha-icon icon="mdi:close"></ha-icon></button></div>
 <div class="sh-body" id="sh-body">
+<div class="sec" data-shortcut="climate">
+<button class="h" aria-label="Open Climate">Climate 
+<ha-icon icon="mdi:arrow-top-right"></ha-icon></button>
+<div class="clim ">
+<div>
+<div class="big">–<small>°C</small></div>
+<div class="st">
+<ha-icon icon="mdi:radiator"></ha-icon>Offline</div></div>
+<div class="tgt">
+<button class="rb dis" data-act="temp" data-d="-1" aria-label="Lower">
+<ha-icon icon="mdi:minus"></ha-icon></button>
+<div class="val" id="tgt-v">–</div>
+<button class="rb dis" data-act="temp" data-d="1" aria-label="Higher">
+<ha-icon icon="mdi:plus"></ha-icon></button></div></div></div>
+<button class="pill clean" data-act="cleanroom" data-id="16" data-robot="robot">
+<ha-icon icon="mdi:robot-vacuum"></ha-icon>Vacuum this room</button>
 <div class="lamps">
 <div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Ceiling brightness" aria-valuenow="0" inert=""><b></b>
 <button class="lvb-i" data-light="switch" data-n="0" aria-label="Toggle Ceiling">
@@ -429,23 +445,7 @@
 <div class="scn" role="group" aria-label="Scenes">
 <button class="pill" data-light="scene" data-e="scene.demo_office_bright">Bright</button>
 <button class="pill" data-light="scene" data-e="scene.demo_office_chill_2">Chill</button>
-<button class="pill" data-light="scene" data-e="scene.demo_office_orange_fields">Orange fields</button></div>
-<div class="sec" data-shortcut="climate">
-<button class="h" aria-label="Open Climate">Climate 
-<ha-icon icon="mdi:arrow-top-right"></ha-icon></button>
-<div class="clim ">
-<div>
-<div class="big">–<small>°C</small></div>
-<div class="st">
-<ha-icon icon="mdi:radiator"></ha-icon>Offline</div></div>
-<div class="tgt">
-<button class="rb dis" data-act="temp" data-d="-1" aria-label="Lower">
-<ha-icon icon="mdi:minus"></ha-icon></button>
-<div class="val" id="tgt-v">–</div>
-<button class="rb dis" data-act="temp" data-d="1" aria-label="Higher">
-<ha-icon icon="mdi:plus"></ha-icon></button></div></div></div>
-<button class="pill clean" data-act="cleanroom" data-id="16" data-robot="robot">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon>Vacuum this room</button></div></div>
+<button class="pill" data-light="scene" data-e="scene.demo_office_orange_fields">Orange fields</button></div></div></div>
 <div class="ov wpop" id="wpop">
 <div class="wcol">
 <button class="x" data-act="wclose" aria-label="Close">
@@ -455,21 +455,21 @@
 <div class="toast" id="toast"></div>
 
 ## Buttons
-[0] data-e=scene.demo_office_bright data-light=scene "Bright"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_bright"}; toast "Bright"; html -1 +1
-    - <div class="toast" id="toast"></div>
-    + <div class="toast on" id="toast">Bright</div>
-[1] data-e=scene.demo_office_chill_2 data-light=scene "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_chill_2"}; toast "Chill"; html -1 +1
-    - <div class="toast" id="toast"></div>
-    + <div class="toast on" id="toast">Chill</div>
-[2] data-e=scene.demo_office_orange_fields data-light=scene "Orange fields"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_orange_fields"}; toast "Orange fields"; html -1 +1
-    - <div class="toast" id="toast"></div>
-    + <div class="toast on" id="toast">Orange fields</div>
-[3] data-act=cleanroom data-id=16 data-robot=robot "Vacuum this room"
+[0] data-act=cleanroom data-id=16 data-robot=robot "Vacuum this room"
   tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["16"]}; toast "Vacuum heading to office"; html -2 +2
     - <span class="rc-vs">Unavailable</span></span>
     + <span class="rc-vs">Starting…</span></span>
     - <div class="toast" id="toast"></div>
     + <div class="toast on" id="toast">Vacuum heading to office</div>
+[1] data-e=scene.demo_office_bright data-light=scene "Bright"
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_bright"}; toast "Bright"; html -1 +1
+    - <div class="toast" id="toast"></div>
+    + <div class="toast on" id="toast">Bright</div>
+[2] data-e=scene.demo_office_chill_2 data-light=scene "Chill"
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_chill_2"}; toast "Chill"; html -1 +1
+    - <div class="toast" id="toast"></div>
+    + <div class="toast on" id="toast">Chill</div>
+[3] data-e=scene.demo_office_orange_fields data-light=scene "Orange fields"
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_office_orange_fields"}; toast "Orange fields"; html -1 +1
+    - <div class="toast" id="toast"></div>
+    + <div class="toast on" id="toast">Orange fields</div>

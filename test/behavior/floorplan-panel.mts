@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
 import { SYMBOLS } from '../../src/features/floorplan/furniture/index.ts';
-import { fitsPhone, overPhone, swipe } from './common.mts';
+import { fitsPhone, overPhone, setState, swipe } from './common.mts';
 import type { Behavior } from './common.mts';
 
 export const floorplanPanel: Behavior[] = [
@@ -712,7 +712,8 @@ export const floorplanPanel: Behavior[] = [
       assert.equal(await idle.count(), 0);
       const scenes = page.locator('#sheet [data-light=scene]:visible');
       assert.deepEqual(await scenes.allTextContents(), ['Chill', 'Energize', 'Concentrate']);
-      assert.equal(await page.locator('#sh-body > :last-child').textContent(), 'Vacuum this room');
+      const order = await page.locator('#sh-body > *').evaluateAll((parts) => parts.map(({ classList }) => classList[0]));
+      assert.deepEqual(order.slice(-3), ['pill', 'lamps', 'scn'], 'the lights are below everything else, cleaning included');
       await page.locator('#sheet .clean').click();
       await scenes.first().click();
       assert.deepEqual(await page.evaluate(() => window.calls), [
@@ -778,6 +779,26 @@ export const floorplanPanel: Behavior[] = [
         // The top bar has the sky of the page instead of a colour.
         assert.ok(blur.startsWith('blur') || color.startsWith('rgb(') || image.includes('linear-gradient'), `${part}: ${blur}, ${color}, ${image}`);
       }
+    },
+  },
+  {
+    name: 'the rest of the scenes, last in the sheet, come into view when they open, and an update moves nothing', scenario: 'phone',
+    async check(page) {
+      await page.locator('#rc1').dispatchEvent('click');
+      const body = page.locator('#sh-body');
+      const last = page.locator('#sheet .scn details [data-light=scene]').last();
+      await page.locator('.scn summary').click();
+      await page.waitForFunction(() => {
+        const { root } = window.testCard();
+        const box = window.testElement(root, '#sh-body', HTMLElement).getBoundingClientRect();
+        const scene = [...root.querySelectorAll('#sheet .scn details [data-light=scene]')].at(-1)!.getBoundingClientRect();
+        return scene.height > 0 && scene.bottom <= box.bottom + 1;
+      }, undefined, { timeout: 3000 });
+      await body.evaluate((el) => { el.scrollTop = 0; });
+      await setState(page, 'light.demo_hue_smart_plug_1', 'on');
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      assert.equal(await body.evaluate((el) => el.scrollTop), 0);
+      assert.ok(await last.isVisible(), 'they stay open');
     },
   },
   {

@@ -1,5 +1,5 @@
-// The room sheet as HTML: its head (name, temperature, someone here), and below the room's lights its other sections: films,
-// the thermostat, whatever devices the room has, and last the robot.
+// The room sheet as HTML: its head (name, temperature, someone here), and its sections above the room's lights: films, the
+// thermostat, whatever devices the room has, and the robot.
 
 import { canLock, isMissing, stateObj, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
@@ -62,7 +62,7 @@ function cleanSection({ hass, home }: PlanModel, room: MapRoom, at: (vacuum: Vac
   }).join('');
 }
 
-/** What is below the lights. `target`: a target temperature just set, or null. `at`: the room each robot is in.
+/** What is above the lights. `target`: a target temperature just set, or null. `at`: the room each robot is in.
  *  `armed`: a button that waits for a second tap. */
 export function sheetBodyHtml(model: PlanModel, room: MapRoom, x: {
   target: Target | null;

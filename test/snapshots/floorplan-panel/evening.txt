@@ -492,7 +492,7 @@
     - <button data-tab="chores">
     + <button data-tab="chores" aria-current="page">
 [2] data-room=8 "Balcony-2.3° · 43%"
-  tap 1: button class "rchip sel"; html -6 +38 13025b59
+  tap 1: button class "rchip sel"; html -6 +38 8da24137
     - <polygon class="floor" id="fl-8" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
     + <polygon class="floor sel" id="fl-8" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
     - <div class="rchip" id="rc8" data-room="8" style="left:60.156%;top:91.875%">

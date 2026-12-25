@@ -137,6 +137,8 @@ export function wireActions(card: HomeMap) {
     if (ev.target.matches('.overlay,.tiles')) return card.overlay.close();
     // Its edge, where the panel slides over the plan
     if (ev.target.id === 'rail' && card.matches('.isport,.stacked')) return slidePanel(root);
+    const summary = ev.target.closest('#sheet summary');
+    if (summary) return card.sheet.unfold(summary);
     const el = ev.target.closest(selector);
     if (!el && card.room && ev.target.closest('#stage')) {
       card.showRoom(undefined);

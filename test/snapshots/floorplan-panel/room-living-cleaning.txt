@@ -486,6 +486,34 @@
 <button class="x" data-act="close" aria-label="Close">
 <ha-icon icon="mdi:close"></ha-icon></button></div>
 <div class="sh-body" id="sh-body">
+<div class="sec" data-shortcut="climate">
+<button class="h" aria-label="Open Climate">Climate 
+<ha-icon icon="mdi:arrow-top-right"></ha-icon></button>
+<div class="clim ">
+<div>
+<div class="big">22.4<small>°C</small></div>
+<div class="st">
+<ha-icon icon="mdi:radiator"></ha-icon>Idle</div></div>
+<div class="tgt">
+<button class="rb" data-act="temp" data-d="-1" aria-label="Lower">
+<ha-icon icon="mdi:minus"></ha-icon></button>
+<div class="val" id="tgt-v">22.0°</div>
+<button class="rb" data-act="temp" data-d="1" aria-label="Higher">
+<ha-icon icon="mdi:plus"></ha-icon></button></div></div>
+<div class="btns" style="margin-top:calc(var(--u)*1.2)">
+<button class="pill warn" data-act="mode" data-m="heat">Heat</button>
+<button class="pill " data-act="mode" data-m="off">Off</button></div></div>
+<div class="sec">
+<div class="h">Music</div>
+<div class="kv">
+<div class="k">
+<ha-icon icon="mdi:speaker-play"></ha-icon>Lounge · Play That Funky Music</div>
+<div class="btns">
+<button class="pill on" data-act="spk" data-e="media_player.demo_lounge_audio" aria-label="Play or pause">
+<ha-icon icon="mdi:pause"></ha-icon></button>
+<button class="pill" data-act="more" data-e="media_player.demo_lounge_audio">More</button></div></div></div>
+<button class="pill clean on" data-act="vacreturn" data-id="12" data-robot="robot">
+<ha-icon icon="mdi:robot-vacuum"></ha-icon>Send vacuum home</button>
 <div class="lamps">
 <div class="lvb on all" style="--lc:255,189,86;--lp:54%" role="slider" aria-label="Living room brightness" aria-valuenow="54" data-light="bar" data-n="all"><b></b>
 <button class="lvb-i" data-light="switch" data-n="all" aria-label="Toggle Living room lights">
@@ -519,35 +547,7 @@
 <button class="pill" data-light="scene" data-e="scene.demo_living_room_natural_light">Natural light</button>
 <button class="pill" data-light="scene" data-e="scene.demo_living_room_relax">Relax</button>
 <button class="pill" data-light="scene" data-e="scene.demo_living_room_rest">Rest</button>
-<button class="pill" data-light="scene" data-e="scene.demo_living_room_nightlight">Nightlight</button></div></details></div>
-<div class="sec" data-shortcut="climate">
-<button class="h" aria-label="Open Climate">Climate 
-<ha-icon icon="mdi:arrow-top-right"></ha-icon></button>
-<div class="clim ">
-<div>
-<div class="big">22.4<small>°C</small></div>
-<div class="st">
-<ha-icon icon="mdi:radiator"></ha-icon>Idle</div></div>
-<div class="tgt">
-<button class="rb" data-act="temp" data-d="-1" aria-label="Lower">
-<ha-icon icon="mdi:minus"></ha-icon></button>
-<div class="val" id="tgt-v">22.0°</div>
-<button class="rb" data-act="temp" data-d="1" aria-label="Higher">
-<ha-icon icon="mdi:plus"></ha-icon></button></div></div>
-<div class="btns" style="margin-top:calc(var(--u)*1.2)">
-<button class="pill warn" data-act="mode" data-m="heat">Heat</button>
-<button class="pill " data-act="mode" data-m="off">Off</button></div></div>
-<div class="sec">
-<div class="h">Music</div>
-<div class="kv">
-<div class="k">
-<ha-icon icon="mdi:speaker-play"></ha-icon>Lounge · Play That Funky Music</div>
-<div class="btns">
-<button class="pill on" data-act="spk" data-e="media_player.demo_lounge_audio" aria-label="Play or pause">
-<ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="pill" data-act="more" data-e="media_player.demo_lounge_audio">More</button></div></div></div>
-<button class="pill clean on" data-act="vacreturn" data-id="12" data-robot="robot">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon>Send vacuum home</button></div></div>
+<button class="pill" data-light="scene" data-e="scene.demo_living_room_nightlight">Nightlight</button></div></details></div></div></div>
 <div class="ov wpop" id="wpop">
 <div class="wcol">
 <button class="x" data-act="wclose" aria-label="Close">

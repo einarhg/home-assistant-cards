@@ -486,24 +486,6 @@
 <button class="x" data-act="close" aria-label="Close">
 <ha-icon icon="mdi:close"></ha-icon></button></div>
 <div class="sh-body" id="sh-body">
-<div class="lamps">
-<div class="lvb on all" style="--lc:255,167,87;--lp:47%" role="slider" aria-label="Bedroom brightness" aria-valuenow="47" data-light="bar" data-n="all"><b></b>
-<button class="lvb-i" data-light="switch" data-n="all" aria-label="Toggle Bedroom lights">
-<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n">All lights</span><span class="lvb-v">47%</span></div>
-<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Ceiling brightness" aria-valuenow="0" data-light="bar" data-n="0"><b></b>
-<button class="lvb-i" data-light="switch" data-n="0" aria-label="Toggle Ceiling">
-<ha-icon icon="mdi:ceiling-light"></ha-icon></button><span class="lvb-n">Ceiling</span><span class="lvb-v">Off</span></div>
-<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Wall brightness" aria-valuenow="0" data-light="bar" data-n="1"><b></b>
-<button class="lvb-i" data-light="switch" data-n="1" aria-label="Toggle Wall">
-<ha-icon icon="mdi:wall-sconce-flat"></ha-icon></button><span class="lvb-n">Wall</span><span class="lvb-v">Off</span></div>
-<div class="lvb on" style="--lc:255,167,87;--lp:78%" role="slider" aria-label="Bed 1 brightness" aria-valuenow="78" data-light="bar" data-n="2"><b></b>
-<button class="lvb-i" data-light="switch" data-n="2" aria-label="Toggle Bed 1">
-<ha-icon icon="mdi:lamp"></ha-icon></button><span class="lvb-n">Bed 1</span><span class="lvb-v">78%</span></div>
-<div class="lvb on" style="--lc:255,206,166;--lp:16%" role="slider" aria-label="Bed 2 brightness" aria-valuenow="16" data-light="bar" data-n="3"><b></b>
-<button class="lvb-i" data-light="switch" data-n="3" aria-label="Toggle Bed 2">
-<ha-icon icon="mdi:lamp"></ha-icon></button><span class="lvb-n">Bed 2</span><span class="lvb-v">16%</span></div></div>
-<div class="scn" role="group" aria-label="Scenes">
-<button class="pill" data-light="scene" data-e="scene.demo_bedroom_chill">Chill</button></div>
 <div class="sec" data-shortcut="climate">
 <button class="h" aria-label="Open Climate">Climate 
 <ha-icon icon="mdi:arrow-top-right"></ha-icon></button>
@@ -556,7 +538,25 @@
 <button class="pill" data-act="svc" data-s="cover.close_cover" data-e="cover.demo_curtain_2" aria-label="Close">
 <ha-icon icon="mdi:arrow-collapse-horizontal"></ha-icon></button></div></div></details></div>
 <button class="pill clean" data-act="cleanroom" data-id="17" data-robot="robot">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon>Vacuum this room</button></div></div>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon>Vacuum this room</button>
+<div class="lamps">
+<div class="lvb on all" style="--lc:255,167,87;--lp:47%" role="slider" aria-label="Bedroom brightness" aria-valuenow="47" data-light="bar" data-n="all"><b></b>
+<button class="lvb-i" data-light="switch" data-n="all" aria-label="Toggle Bedroom lights">
+<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n">All lights</span><span class="lvb-v">47%</span></div>
+<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Ceiling brightness" aria-valuenow="0" data-light="bar" data-n="0"><b></b>
+<button class="lvb-i" data-light="switch" data-n="0" aria-label="Toggle Ceiling">
+<ha-icon icon="mdi:ceiling-light"></ha-icon></button><span class="lvb-n">Ceiling</span><span class="lvb-v">Off</span></div>
+<div class="lvb" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Wall brightness" aria-valuenow="0" data-light="bar" data-n="1"><b></b>
+<button class="lvb-i" data-light="switch" data-n="1" aria-label="Toggle Wall">
+<ha-icon icon="mdi:wall-sconce-flat"></ha-icon></button><span class="lvb-n">Wall</span><span class="lvb-v">Off</span></div>
+<div class="lvb on" style="--lc:255,167,87;--lp:78%" role="slider" aria-label="Bed 1 brightness" aria-valuenow="78" data-light="bar" data-n="2"><b></b>
+<button class="lvb-i" data-light="switch" data-n="2" aria-label="Toggle Bed 1">
+<ha-icon icon="mdi:lamp"></ha-icon></button><span class="lvb-n">Bed 1</span><span class="lvb-v">78%</span></div>
+<div class="lvb on" style="--lc:255,206,166;--lp:16%" role="slider" aria-label="Bed 2 brightness" aria-valuenow="16" data-light="bar" data-n="3"><b></b>
+<button class="lvb-i" data-light="switch" data-n="3" aria-label="Toggle Bed 2">
+<ha-icon icon="mdi:lamp"></ha-icon></button><span class="lvb-n">Bed 2</span><span class="lvb-v">16%</span></div></div>
+<div class="scn" role="group" aria-label="Scenes">
+<button class="pill" data-light="scene" data-e="scene.demo_bedroom_chill">Chill</button></div></div></div>
 <div class="ov wpop" id="wpop">
 <div class="wcol">
 <button class="x" data-act="wclose" aria-label="Close">
