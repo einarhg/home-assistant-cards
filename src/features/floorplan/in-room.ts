@@ -1,21 +1,24 @@
 // Finds a label's place inside its own room, whatever the room's shape is, and how large it can be there. All in pixels on the screen.
 
-import type { Point } from '../../home/plan.ts';
 import { inside } from '../../home/plan.ts';
+import type { Point } from '../../home/plan.ts';
 
 export interface Size { w: number; h: number }
+/** Something on the plan. x, y is its middle. */
+export interface Placed extends Size { x: number; y: number }
 
 /** How far a label stays from the walls. They are drawn on the outline, and half of their width is in the room. */
 const OFF_WALL = 2;
-/** How finely it looks for a place. */
-const STEP = 2;
 /** How exactly it finds the largest size, as a part of the label's own. */
 const FINE = 0.02;
+/** What touches isn't in the way, also after rounding. */
+const TOUCH = 1e-6;
 
-/** Whether a line passes through a box, given by its middle and size. */
-function crosses([x1, y1]: Point, [x2, y2]: Point, x: number, y: number, { w, h }: Size) {
+/** Whether a line passes through a box. */
+function crosses([x1, y1]: Point, [x2, y2]: Point, { x, y, w, h }: Placed) {
+  const [halfW, halfH] = [w / 2 - TOUCH, h / 2 - TOUCH];
   let from = 0, to = 1;
-  for (const [start, step, low, high] of [[x1, x2 - x1, x - w / 2, x + w / 2], [y1, y2 - y1, y - h / 2, y + h / 2]] as const) {
+  for (const [start, step, low, high] of [[x1, x2 - x1, x - halfW, x + halfW], [y1, y2 - y1, y - halfH, y + halfH]] as const) {
     if (!step) {
       if (start <= low || start >= high) return false;
       continue;
@@ -24,25 +27,50 @@ function crosses([x1, y1]: Point, [x2, y2]: Point, x: number, y: number, { w, h 
     from = Math.max(from, Math.min(a, b));
     to = Math.min(to, Math.max(a, b));
   }
-  return to - from > 1e-9;
+  return to > from;
 }
 
-/** Where a label of this size is whole inside a room, as near as can be to where it should be. `isTaken`: something else is there. */
-export function placeIn(outline: readonly Point[], size: Size, [x, y]: Point, isTaken = (_: Point) => false): Point | undefined {
+/** A line as ax + by = c. */
+type Line = readonly [a: number, b: number, c: number];
+/** Where the middle of a box is when it touches a slanted wall, on either side of it. */
+function touching([x1, y1]: Point, [x2, y2]: Point, { w, h }: Size): Line[] {
+  const [a, b] = [y2 - y1, x1 - x2];
+  if (!a || !b) return [];
+  const c = a * x1 + b * y1, off = (Math.abs(a) * w + Math.abs(b) * h) / 2;
+  return [[a, b, c - off], [a, b, c + off]];
+}
+
+/**
+ * Where a label of this size is whole inside a room and clear of `others`, as near as can be to where it should be. The nearest place is that
+ * one itself, or it touches something there. So it is enough to try the places that touch, instead of all of them.
+ */
+export function placeIn(outline: readonly Point[], size: Size, own: Point, others: readonly Placed[] = []): Point | undefined {
   const box = { w: size.w + 2 * OFF_WALL, h: size.h + 2 * OFF_WALL };
-  const isCut = (p: Point) => outline.some((corner, i) => crosses(outline[(i || outline.length) - 1]!, corner, ...p, box));
-  const isFree = (p: Point) => inside(p, outline) && !isTaken(p) && !isCut(p);
-  if (isFree([x, y])) return [x, y];
-  const [xs, ys] = [outline.map((p) => p[0]), outline.map((p) => p[1])];
-  const ends = (all: number[], length: number) => [Math.min(...all) + length / 2, Math.max(...all) - length / 2] as const;
-  const [[left, right], [top, bottom]] = [ends(xs, box.w), ends(ys, box.h)];
-  /** From one end to the other, with both ends and the place it should have. */
-  const along = (low: number, high: number, own: number) => (low > high + 1e-9 ? []
-    : [...Array.from({ length: Math.ceil((high - low) / STEP) }, (_, i) => low + i * STEP), high, Math.max(low, Math.min(high, own))]);
+  const walls = outline.map((corner, i) => [outline[(i || outline.length) - 1]!, corner] as const);
+  const isFree = ([x, y]: Point) => inside([x, y], outline)
+    && !others.some((other) => Math.abs(other.x - x) < (other.w + size.w) / 2 - TOUCH && Math.abs(other.y - y) < (other.h + size.h) / 2 - TOUCH)
+    && !walls.some(([from, to]) => crosses(from, to, { x, y, ...box }));
+  if (isFree(own)) return own;
+
+  const beside = (at: number, far: number) => [at - far, at + far];
+  const xs = [...new Set([own[0], ...outline.flatMap(([x]) => beside(x, box.w / 2)), ...others.flatMap(({ x, w }) => beside(x, (w + size.w) / 2))])];
+  const ys = [...new Set([own[1], ...outline.flatMap(([, y]) => beside(y, box.h / 2)), ...others.flatMap(({ y, h }) => beside(y, (h + size.h) / 2))])];
+  const slanted = walls.flatMap(([from, to]) => touching(from, to, box));
   let best: Point | undefined, least = Infinity;
-  for (const px of along(left, right, x)) for (const py of along(top, bottom, y)) {
-    const far = Math.hypot(px - x, py - y);
-    if (far < least && isFree([px, py])) [best, least] = [[px, py], far];
+  const attempt = (x: number, y: number) => {
+    const far = Math.hypot(x - own[0], y - own[1]);
+    if (far < least && isFree([x, y])) [best, least] = [[x, y], far];
+  };
+  for (const x of xs) for (const y of ys) attempt(x, y);
+  for (const [i, [a, b, c]] of slanted.entries()) {
+    for (const x of xs) attempt(x, (c - a * x) / b);
+    for (const y of ys) attempt((c - b * y) / a, y);
+    const off = (c - a * own[0] - b * own[1]) / (a * a + b * b);
+    attempt(own[0] + off * a, own[1] + off * b);
+    for (const [a2, b2, c2] of slanted.slice(0, i)) {
+      const turn = a * b2 - a2 * b;
+      if (turn) attempt((c * b2 - c2 * b) / turn, (a * c2 - a2 * c) / turn);
+    }
   }
   return best;
 }

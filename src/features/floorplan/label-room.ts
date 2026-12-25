@@ -4,10 +4,9 @@
 
 import type { Point } from '../../home/plan.ts';
 import { largestIn, placeIn } from './in-room.ts';
-import type { Size } from './in-room.ts';
+import type { Placed, Size } from './in-room.ts';
 
-/** Something on the plan, in pixels. x, y is its middle. */
-interface Spot extends Size { id: string; x: number; y: number }
+interface Spot extends Placed { id: string }
 export interface Label extends Spot {
   /** Its size with only the line that matters most, if it has two. */
   short?: Size | undefined;
@@ -190,11 +189,8 @@ export function makeRoom(labels: readonly Label[], buttons: readonly Button[], {
     if (under().filter(shorten).length) stepOff(button);
     for (const label of under()) {
       const others = [...boxes.filter((other) => other !== label), ...placed];
-      const place = label.outline && placeIn(label.outline, label, [label.x, label.y], ([x, y]) => {
-        const there = { ...label, x, y };
-        return !fits(there) || others.some((other) => collide(there, other));
-      });
-      if (place) [label.x, label.y] = place;
+      const [x, y] = (label.outline && placeIn(label.outline, label, [label.x, label.y], others)) ?? [];
+      if (x !== undefined && y !== undefined && fits({ ...label, x })) Object.assign(label, { x, y });
     }
   }
 
