@@ -3,11 +3,10 @@
 import { chartCss } from '../../features/climate/chart.ts';
 import { climateRoomCss } from '../../features/climate/room.ts';
 import { roomDaysCss } from '../../features/climate/rooms.ts';
-import { FURNITURE_FILL, FURNITURE_LINE } from '../../features/floorplan/artwork-styles.ts';
+import { FURNITURE_LINE } from '../../features/floorplan/artwork-styles.ts';
 import { k, onlyFor, SKY_INK } from '../../ui/styles.ts';
 
-// A seat, a grill and a TV are dark on the other tabs. Here they let the room's colour through like all furniture, also while a film
-// gives the TV a glow of its own (map-part.ts).
+// A TV that is on, or has a film (map-part.ts), has a colour of its own on the other tabs. Here the room's colour shows through it too.
 // The alpha of a room fades with its fill. A separate fill-opacity would jump to 1 on the way back to Home.
 export const climateCss = `
   :host(:not(.climate)) .cm{display:none!important}
@@ -17,7 +16,6 @@ export const climateCss = `
     .floor.sel{fill:color-mix(in srgb,var(--reading,rgba(255,255,255,.09)) 58%,transparent)}
     :is(.glow,.fx){opacity:0;pointer-events:none}
     :is(.bulbs,.bulbh,.radglow,.tvl,.vtrail,.vdot,.wxp,.steam,.shower,.spk,.bd,.cinema){display:none}
-    .f:is(.seat,.bbq){fill:${FURNITURE_FILL}}
     .tv{stroke:${FURNITURE_LINE}!important;filter:none!important}
     .curt{pointer-events:none}
     .rchip{background:rgba(10,16,36,.78)}

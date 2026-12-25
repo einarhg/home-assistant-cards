@@ -1,7 +1,7 @@
 // How furniture looks on the plan: the symbols (furniture.ts), and the classes for a home's own drawing. Homes use these
 // names in their settings, so they stay. docs/floor-plan.md lists them.
 
-/** The lines of furniture and the inside of what is solid. The colour of the floor shows through both. */
+/** The lines of furniture and the inside of what is solid. The light and the colour of the floor show through both. */
 export const FURNITURE_LINE = 'rgba(225,235,255,.32)';
 export const FURNITURE_FILL = 'rgba(255,255,255,.045)';
 
@@ -11,9 +11,9 @@ export const artworkCss = [
   '.f.thin{stroke:rgba(225,235,255,.2);stroke-width:1.5}',
   '.f.rug{fill:rgba(255,255,255,.025);stroke:rgba(225,235,255,.16);stroke-dasharray:2 6}',
   '.f.plant{stroke:rgba(120,220,150,.55)}',
-  '.f.bbq{fill:rgba(20,20,28,.35);stroke:rgba(225,235,255,.28)}',
+  `.f.bbq{fill:${FURNITURE_FILL};stroke:rgba(225,235,255,.28)}`,
   '.f.bars{stroke:rgba(255,175,120,.4);stroke-width:2}',
-  '.f.seat{fill:rgba(24,30,54,.92);stroke:rgba(225,235,255,.4)}',
+  `.f.seat{fill:${FURNITURE_FILL};stroke:rgba(225,235,255,.4)}`,
   '.f.knob{stroke:rgba(225,235,255,.5);stroke-width:1.6;fill:rgba(255,255,255,.07)}',
   '.f.pot{fill:rgba(170,130,100,.16);stroke:rgba(225,200,175,.3)}',
   '.soil{fill:rgba(40,30,25,.25)}',

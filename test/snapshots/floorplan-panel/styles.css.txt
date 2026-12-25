@@ -142,9 +142,9 @@ button,select{font-family:inherit;color:inherit;-webkit-appearance:none;appearan
 .f.thin{stroke:rgba(225,235,255,.2);stroke-width:1.5}
 .f.rug{fill:rgba(255,255,255,.025);stroke:rgba(225,235,255,.16);stroke-dasharray:2 6}
 .f.plant{stroke:rgba(120,220,150,.55)}
-.f.bbq{fill:rgba(20,20,28,.35);stroke:rgba(225,235,255,.28)}
+.f.bbq{fill:rgba(255,255,255,.045);stroke:rgba(225,235,255,.28)}
 .f.bars{stroke:rgba(255,175,120,.4);stroke-width:2}
-.f.seat{fill:rgba(24,30,54,.92);stroke:rgba(225,235,255,.4)}
+.f.seat{fill:rgba(255,255,255,.045);stroke:rgba(225,235,255,.4)}
 .f.knob{stroke:rgba(225,235,255,.5);stroke-width:1.6;fill:rgba(255,255,255,.07)}
 .f.pot{fill:rgba(170,130,100,.16);stroke:rgba(225,200,175,.3)}
 .soil{fill:rgba(40,30,25,.25)}
@@ -170,7 +170,7 @@ button,select{font-family:inherit;color:inherit;-webkit-appearance:none;appearan
 40%{opacity:.8}
 100%{opacity:0;transform:translateY(-22px)}
 }
-.tv{stroke:rgba(20,24,40,.9);stroke-width:7;stroke-linecap:round}
+.tv{stroke:rgba(225,235,255,.32);stroke-width:7;stroke-linecap:round}
 .wo{fill:none;stroke:#e9f0ff;stroke-width:11;stroke-linecap:square;stroke-linejoin:miter;opacity:.92}
 .wi{fill:none;stroke:#e9f0ff;stroke-width:7;stroke-linecap:square;opacity:.8}
 .win1{fill:none;stroke:rgba(130,205,255,.22);stroke-width:10}
@@ -794,7 +794,6 @@ to{transform:translateY(var(--way)) rotate(var(--lean,0deg))}
 .sensors .floor.sel{fill:color-mix(in srgb,var(--reading,rgba(255,255,255,.09)) 58%,transparent)}
 .sensors :is(.glow,.fx){opacity:0;pointer-events:none}
 .sensors :is(.bulbs,.bulbh,.radglow,.tvl,.vtrail,.vdot,.wxp,.steam,.shower,.spk,.bd,.cinema){display:none}
-.sensors .f:is(.seat,.bbq){fill:rgba(255,255,255,.045)}
 .sensors .tv{stroke:rgba(225,235,255,.32)!important;filter:none!important}
 .sensors .curt{pointer-events:none}
 .sensors .rchip{background:rgba(10,16,36,.78)}

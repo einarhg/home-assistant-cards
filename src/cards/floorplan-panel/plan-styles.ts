@@ -1,6 +1,6 @@
 // The plan and what is drawn on it. The Home Map’s order of rules (styles.ts) puts other parts in between.
 
-import { artworkCss } from '../../features/floorplan/artwork-styles.ts';
+import { artworkCss, FURNITURE_LINE } from '../../features/floorplan/artwork-styles.ts';
 import { BULBS_APART } from '../../features/floorplan/lamp-shape.ts';
 import { precipitationCss } from '../../features/floorplan/precipitation.ts';
 import { drumCss } from '../../features/laundry/styles.ts';
@@ -25,7 +25,7 @@ export const planCss = [
   '.rchip.sm .v{display:none}',
   artworkCss,
   // Walls, windows and doors
-  '.tv{stroke:rgba(20,24,40,.9);stroke-width:7;stroke-linecap:round}',
+  `.tv{stroke:${FURNITURE_LINE};stroke-width:7;stroke-linecap:round}`,
   '.wo{fill:none;stroke:#e9f0ff;stroke-width:11;stroke-linecap:square;stroke-linejoin:miter;opacity:.92}',
   '.wi{fill:none;stroke:#e9f0ff;stroke-width:7;stroke-linecap:square;opacity:.8}',
   '.win1{fill:none;stroke:rgba(130,205,255,.22);stroke-width:10}',
