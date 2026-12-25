@@ -57,4 +57,26 @@ export const chores: Behavior[] = [
       assert.deepEqual(await cleaning(page), everywhere('vacuum.upstairs'));
     },
   },
+  {
+    name: 'the robot’s settings, dock and upkeep are side by side on its card, also on an unfolded phone held sideways', scenario: 'now',
+    async check(page) {
+      const size = page.viewportSize()!;
+      await page.locator('.head [data-tab=chores]').click();
+      await page.setViewportSize({ width: 829, height: 690 });
+      try {
+        await page.waitForFunction(() => window.testCard().card.classList.contains('medium'), undefined, { timeout: 3000 });
+        const boxes = await page.evaluate(() => ['', ' [data-cl=settings]', ' [data-cl=dock]', ' [data-cl=parts]'].map((part) => {
+          const { left, right, top, bottom } = window.testCard().root.querySelector('#chore-vac' + part)!.getBoundingClientRect();
+          return { left, right, top, bottom };
+        }));
+        const [card, ...buttons] = boxes;
+        for (const { left, right, top, bottom } of buttons) {
+          assert.ok(left > card!.left && right < card!.right && bottom < card!.bottom, 'inside the card');
+          assert.equal(top, buttons[0]!.top, 'in one row');
+        }
+      } finally {
+        await page.setViewportSize(size);
+      }
+    },
+  },
 ];

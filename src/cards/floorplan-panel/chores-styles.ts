@@ -47,9 +47,9 @@ export const choresCss = `
   .cl-go .pb{flex:1;min-width:0;min-height:54px;font-size:16px;padding:6px 10px;gap:8px;white-space:normal;line-height:1.15}
   .cl-go .pb ha-icon{--mdc-icon-size:22px;flex:none}
   .cl-go .pb:disabled{opacity:.6}
-  #chore-more{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:10px}
-  #chore-more .abtn{min-height:62px;font-size:14px}
-  #chore-more .abtn ha-icon{--mdc-icon-size:22px}
+  .cl-more{display:flex;flex-wrap:wrap;gap:8px}
+  .cl-more .abtn{flex:1 1 0;min-width:min-content;min-height:58px;font-size:14px}
+  .cl-more .abtn ha-icon{--mdc-icon-size:22px}
   #chore-wash>*{--u:clamp(5.6px,.72vmin,6.6px)}
   #chore-wash:empty{display:none}
   ${roamKeyframes}${robotMotionCss}

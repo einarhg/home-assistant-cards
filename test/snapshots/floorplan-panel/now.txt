@@ -471,7 +471,7 @@
     - <button data-tab="climate">
     + <button data-tab="climate" aria-current="page">
 [3] data-tab=chores "Chores"
-  tap 1: html -14 +51 bf50325d
+  tap 1: html -14 +51 597c32be
     - <button data-tab="home" aria-current="page">
     + <button data-tab="home">
     - <button data-tab="chores">
@@ -525,7 +525,7 @@
     - <div class="rchip" id="rc6" data-room="6" style="left:83.594%;top:77.292%">
     + <div class="rchip sel" id="rc6" data-room="6" style="left:83.594%;top:77.292%">
 [12] data-room=7 ""
-  tap 1: html -14 +51 bf50325d
+  tap 1: html -14 +51 597c32be
     - <button data-tab="home" aria-current="page">
     + <button data-tab="home">
     - <button data-tab="chores">
@@ -587,7 +587,7 @@
     - <div class="rchip" id="rc6" data-room="6" style="left:83.594%;top:77.292%">
     + <div class="rchip sel" id="rc6" data-room="6" style="left:83.594%;top:77.292%">
 [23] data-room=7 "LaundryWasher ready"
-  tap 1: html -14 +51 bf50325d
+  tap 1: html -14 +51 597c32be
     - <button data-tab="home" aria-current="page">
     + <button data-tab="home">
     - <button data-tab="chores">
@@ -601,13 +601,13 @@
 [25] data-kind=lock data-more=lock.demo_front ""
   tap 1: more-info lock.demo_front
 [26] data-kind=appliance data-wash=washer ""
-  tap 1: html -14 +51 bf50325d
+  tap 1: html -14 +51 597c32be
     - <button data-tab="home" aria-current="page">
     + <button data-tab="home">
     - <button data-tab="chores">
     + <button data-tab="chores" aria-current="page">
 [27] data-dock=robot data-kind=vacuum ""
-  tap 1: html -14 +51 bf50325d
+  tap 1: html -14 +51 597c32be
     - <button data-tab="home" aria-current="page">
     + <button data-tab="home">
     - <button data-tab="chores">

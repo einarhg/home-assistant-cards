@@ -478,14 +478,14 @@
 <text x="32" y="47" text-anchor="middle" font-size="7" fill="#fff" opacity=".7">%</text></svg></div>
 <div class="cl-go">
 <button class="pb" disabled="">
-<ha-icon icon="mdi:home-import-outline"></ha-icon>On its way home</button></div></div>
-<div class="cl" id="chore-more">
+<ha-icon icon="mdi:home-import-outline"></ha-icon>On its way home</button></div>
+<div class="cl-more">
 <button class="abtn" data-cl="settings">
 <ha-icon icon="mdi:tune-variant"></ha-icon>Settings</button>
 <button class="abtn" data-cl="dock">
 <ha-icon icon="mdi:home-roof"></ha-icon>Dock</button>
 <button class="abtn" data-cl="parts">
-<ha-icon icon="mdi:wrench"></ha-icon>Upkeep</button></div>
+<ha-icon icon="mdi:wrench"></ha-icon>Upkeep</button></div></div>
 <div class="cl" id="chore-wash">
 <dashboard-laundry-panel></dashboard-laundry-panel></div></div></div></div>
 <nav class="panels low" aria-label="Screens">

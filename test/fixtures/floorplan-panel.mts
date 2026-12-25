@@ -359,7 +359,7 @@ const alerts = states({
 const offline = Object.fromEntries(Object.entries(base).map(([id, st]) => [id, s('unavailable', { friendly_name: st.attributes.friendly_name })]));
 
 const SHEET = '#sheet [data-act],#sheet button[data-light]';
-const CHORES = '#chore-vac [data-cl],#chore-more [data-cl],.rchip,#bd-washer';
+const CHORES = '#chore-vac [data-cl],.rchip,#bd-washer';
 // The lounge speaker playing, and a small Music Assistant library.
 const PLAYING = s('playing', { friendly_name: 'Lounge speaker', supported_features: 8320959, media_title: 'Play That Funky Music', media_artist: 'Wild Cherry', media_duration: 300, media_position: 61, media_position_updated_at: ago(0, NOW), volume_level: 0.4, is_volume_muted: false, repeat: 'off' });
 const item = (kind: string, id: number, title: string, open = true) => ({ title, media_class: kind, media_content_type: 'music', media_content_id: `library://${kind}/${id}`, can_play: true, can_expand: open });
@@ -834,7 +834,7 @@ export default {
       about: 'Chores with two robots: the one downstairs cleans the areas of Home Assistant, with the general module.',
       base: 'townhouse', states: townhouseStates(), hass: townhouse, time: '2026-12-20T15:20:00Z',
       prep: [{ click: '.head [data-tab="chores"]' }, { click: '#fl-1' }],
-      controls: '#chore-vac [data-cl],#chore-more [data-cl]', actions: [],
+      controls: '#chore-vac [data-cl]', actions: [],
     },
   ],
 } satisfies Fixture;

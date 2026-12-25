@@ -151,8 +151,9 @@ home's page about the climate.
 The same plan picks rooms for the robot. Tap rooms, choose how to clean, and start: one command takes them all. With
 nothing picked it cleans everywhere. Rooms that the robot knows as one are picked together. The picks stay on the screen
 where they were made. They clear when the clean ends, when another robot shows, and when its map or the home's settings
-change. With several robots, the one on this floor shows, and the others are a tap away. **Settings** has how it cleans, **Dock** the
-jobs of the dock and a button to find the robot, and **Upkeep** the wear of its parts. The appliances are below, with their programs and controls. The robot's and the appliances'
+change. With several robots, the one on this floor shows, and the others are a tap away. The robot's card also has three
+buttons for what is needed less often: **Settings** has how it cleans, **Dock** the jobs of the dock and a button to find the
+robot, and **Upkeep** the wear of its parts. The appliances are below, with their programs and controls. The robot's and the appliances'
 markers on Home open Chores, and so does a room that has only appliances. In a home that leaves Chores out they open the
 device's details. Hold an appliance's marker to mark it as emptied.
 

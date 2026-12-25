@@ -461,19 +461,19 @@
 [1] data-kind=lock data-more=lock.garage_side ""
   tap 1: more-info lock.garage_side
 [2] data-kind=appliance data-wash=dishwasher ""
-  tap 1: html -11 +44 e79e2e5c
+  tap 1: html -11 +44 65aa5643
     - <button data-tab="home" aria-current="page">
     + <button data-tab="home">
     - <button data-tab="chores">
     + <button data-tab="chores" aria-current="page">
 [3] data-kind=appliance data-wash=dryer ""
-  tap 1: html -11 +44 e79e2e5c
+  tap 1: html -11 +44 65aa5643
     - <button data-tab="home" aria-current="page">
     + <button data-tab="home">
     - <button data-tab="chores">
     + <button data-tab="chores" aria-current="page">
 [4] data-dock=robot-down data-kind=vacuum ""
-  tap 1: html -11 +44 e79e2e5c
+  tap 1: html -11 +44 65aa5643
     - <button data-tab="home" aria-current="page">
     + <button data-tab="home">
     - <button data-tab="chores">

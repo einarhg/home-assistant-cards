@@ -177,7 +177,7 @@ export class CleanPart {
     if (!this.open || !rail) return;
     if (!card.shadowRoot.getElementById('chore-wash')) {
       rail.insertAdjacentHTML('beforeend', [
-        vacuum ? '<div class="card rc cl" id="chore-vac"></div><div class="cl" id="chore-more"></div>' : '', '<div class="cl" id="chore-wash"></div>',
+        vacuum ? '<div class="card rc cl" id="chore-vac"></div>' : '', '<div class="cl" id="chore-wash"></div>',
       ].join(''));
       const appliances = devicesOf(card.home, 'appliance');
       this.washers = appliances.length ? createLaundryPanel(appliances) : null;
@@ -186,7 +186,6 @@ export class CleanPart {
     if (this.washers) this.washers.hass = card.hass;
     if (!vacuum || !state) return;
     this.put('chore-vac', this.vacuumHtml(vacuum, state, busy, here));
-    this.put('chore-more', this.moreHtml(vacuum));
   }
 
   /** An appliance was tapped anywhere: Chores opens with it in view, or in a home without Chores its details. */
@@ -221,7 +220,7 @@ export class CleanPart {
     });
   }
 
-  /** The robot's card: which robot, what it does and where, what is picked, how to clean, and its buttons. */
+  /** The robot's card: which robot, what it does and where, what is picked, how to clean, its buttons, and what opens in a popup. */
   private vacuumHtml(vacuum: Vacuum, robot: VacuumState, busy: boolean, here: MapRoom | undefined) {
     const { card, names, preparing, vacuums } = this;
     const waiting = !busy && !preparing;
@@ -246,6 +245,7 @@ export class CleanPart {
       what && `<div class="cl-what${waiting ? '' : ' busy'}"><span>${what}</span>${clear}</div>`,
       waiting ? this.modeHtml(vacuum) : '',
       `<div class="cl-go">${this.buttonsHtml(vacuum, robot, start)}</div>`,
+      this.moreHtml(vacuum),
     ].join('');
   }
 
@@ -272,6 +272,7 @@ export class CleanPart {
     return `<div class="seg cl-mode" role="group" aria-label="${say('How to clean')}">${options.join('')}</div>`;
   }
 
+  /** Its settings, dock and upkeep, as far as it has them. */
   private moreHtml(vacuum: Vacuum) {
     const { hass } = this.card;
     const module = moduleOf(vacuum);
@@ -280,9 +281,10 @@ export class CleanPart {
     const settings = module.switches(hass, vacuum).length || module.choices(hass, vacuum).some(({ how }) => !how);
     const button = (kind: string, name: string, symbol: string, tone = '') =>
       `<button class="abtn${tone}" data-cl="${kind}">${icon(symbol)}${name}</button>`;
-    return (settings ? button('settings', say('Settings'), 'tune-variant') : '')
+    const more = (settings ? button('settings', say('Settings'), 'tune-variant') : '')
       // It has the button to find a robot too, which any brand may have.
       + (module.dockJobs(hass, vacuum).length || canDo(hass, vacuum, { do: 'locate' }) ? button('dock', say('Dock'), 'home-roof') : '')
       + (parts.length ? button('parts', say('Upkeep'), 'wrench', worn ? ' warn' : '') : '');
+    return more && `<div class="cl-more">${more}</div>`;
   }
 }

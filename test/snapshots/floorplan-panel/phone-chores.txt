@@ -463,14 +463,14 @@
 <button class="on" aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div>
 <div class="cl-go">
 <button class="pb go" data-cl="go">
-<ha-icon icon="mdi:play"></ha-icon>Clean office</button></div></div>
-<div class="cl" id="chore-more">
+<ha-icon icon="mdi:play"></ha-icon>Clean office</button></div>
+<div class="cl-more">
 <button class="abtn" data-cl="settings">
 <ha-icon icon="mdi:tune-variant"></ha-icon>Settings</button>
 <button class="abtn" data-cl="dock">
 <ha-icon icon="mdi:home-roof"></ha-icon>Dock</button>
 <button class="abtn" data-cl="parts">
-<ha-icon icon="mdi:wrench"></ha-icon>Upkeep</button></div>
+<ha-icon icon="mdi:wrench"></ha-icon>Upkeep</button></div></div>
 <div class="cl" id="chore-wash">
 <dashboard-laundry-panel></dashboard-laundry-panel></div></div></div></div>
 <nav class="panels low" aria-label="Screens">

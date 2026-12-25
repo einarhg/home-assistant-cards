@@ -456,12 +456,12 @@
 <button class="pill" data-cl="clear">Clear</button></div>
 <div class="cl-go">
 <button class="pb go" data-cl="go">
-<ha-icon icon="mdi:play"></ha-icon>Clean kitchen</button></div></div>
-<div class="cl" id="chore-more">
+<ha-icon icon="mdi:play"></ha-icon>Clean kitchen</button></div>
+<div class="cl-more">
 <button class="abtn" data-cl="settings">
 <ha-icon icon="mdi:tune-variant"></ha-icon>Settings</button>
 <button class="abtn" data-cl="dock">
-<ha-icon icon="mdi:home-roof"></ha-icon>Dock</button></div>
+<ha-icon icon="mdi:home-roof"></ha-icon>Dock</button></div></div>
 <div class="cl" id="chore-wash">
 <dashboard-laundry-panel></dashboard-laundry-panel></div></div></div></div>
 <nav class="panels low" aria-label="Screens">
@@ -488,13 +488,13 @@
 
 ## Buttons
 [0] data-e=robot-down data-cl=robot "Dusty"
-  tap 1: html -6 +5 d3330935
+  tap 1: html -6 +5 be54417d
     - <polygon class="floor pick" id="fl-1" data-room="1" points="210,40 635,40 635,380 210,380"></polygon>
     + <polygon class="floor" id="fl-1" data-room="1" points="210,40 635,40 635,380 210,380"></polygon>
     - <div class="rchip pick" id="rc1" data-room="1" style="left:45.745%;top:34.000%" aria-pressed="true">
     + <div class="rchip" id="rc1" data-room="1" style="left:45.745%;top:34.000%" aria-pressed="false">
 [1] data-e=robot-up data-cl=robot "Sweeps"
-  tap 1: button class "on"; html -22 +25 16b92462
+  tap 1: button class "on"; html -22 +25 3f0240da
     - <div class="plan" id="plan" style="width: 677.74px; height: 721px;">
     + <div class="plan run" id="plan" style="width: 677.74px; height: 721px;">
     - <polygon class="floor" id="fl-0" data-room="0" points="40,40 210,40 210,380 40,380"></polygon>
