@@ -101,7 +101,7 @@ These classes give your lines the look of the symbols, and change with the plan'
 
 | Class | For |
 |---|---|
-| `f` | The lines of furniture. A second class changes them: `solid` fills the shape a little, `thin` draws finer lines, `seat` is a seat that covers what is behind it, `rug`, `plant`, `pot`, `knob`, `bbq` a grill, `bars` its warm bars, `ghost` something that isn't always there |
+| `f` | The lines of furniture. A second class changes them: `solid` fills the shape a little, `thin` draws finer lines, `seat` is a seat that covers what is behind it, `rug`, `plant`, `pot`, `knob`, `bbq` a grill, `bars` its warm bars, `ghost` something that isn't always there. In Climate `seat` and `bbq` are filled like `solid`, so that the room's colour shows through |
 | `soil`, `lf`, `vn` | The earth in a pot, a leaf and its veins |
 | `tub` | The water in the layer `tub`. It is filled with a gradient `id="water"` from `defs` |
 | `steam` | A group of up to three rising lines, over the tub or the shower |

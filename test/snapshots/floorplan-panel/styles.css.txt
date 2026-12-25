@@ -794,6 +794,8 @@ to{transform:translateY(var(--way)) rotate(var(--lean,0deg))}
 .sensors .floor.sel{fill:color-mix(in srgb,var(--reading,rgba(255,255,255,.09)) 58%,transparent)}
 .sensors :is(.glow,.fx){opacity:0;pointer-events:none}
 .sensors :is(.bulbs,.bulbh,.radglow,.tvl,.vtrail,.vdot,.wxp,.steam,.shower,.spk,.bd,.cinema){display:none}
+.sensors .f:is(.seat,.bbq){fill:rgba(255,255,255,.045)}
+.sensors .tv{stroke:rgba(225,235,255,.32)!important;filter:none!important}
 .sensors .curt{pointer-events:none}
 .sensors .rchip{background:rgba(10,16,36,.78)}
 .sensors .rchip.sm{opacity:.72}

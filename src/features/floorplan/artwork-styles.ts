@@ -1,9 +1,13 @@
 // How furniture looks on the plan: the symbols (furniture.ts), and the classes for a home's own drawing. Homes use these
 // names in their settings, so they stay. docs/floor-plan.md lists them.
 
+/** The lines of furniture and the inside of what is solid. The colour of the floor shows through both. */
+export const FURNITURE_LINE = 'rgba(225,235,255,.32)';
+export const FURNITURE_FILL = 'rgba(255,255,255,.045)';
+
 export const artworkCss = [
-  '.f{fill:none;stroke:rgba(225,235,255,.32);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}',
-  '.f.solid{fill:rgba(255,255,255,.045)}',
+  `.f{fill:none;stroke:${FURNITURE_LINE};stroke-width:2;stroke-linejoin:round;stroke-linecap:round}`,
+  `.f.solid{fill:${FURNITURE_FILL}}`,
   '.f.thin{stroke:rgba(225,235,255,.2);stroke-width:1.5}',
   '.f.rug{fill:rgba(255,255,255,.025);stroke:rgba(225,235,255,.16);stroke-dasharray:2 6}',
   '.f.plant{stroke:rgba(120,220,150,.55)}',

@@ -112,9 +112,9 @@ Escape or a tap beside the list goes back to the plan. **All off** is always in 
 
 ### Climate
 
-The rooms take the colour of their temperature, or of their humidity. A room without a sensor shows just its name, and
-**Unknown** means that a reading is missing. Tap a room to open it beside the plan: what it is now, its target with
-− and +, its last 24 hours, and the modes of its thermostat. Its name opens the thermostat's details.
+The rooms take the colour of their temperature, or of their humidity, and it shows through furniture and TVs. A room without a
+sensor shows just its name, and **Unknown** means that a reading is missing. Tap a room to open it beside the plan: what it is
+now, its target with − and +, its last 24 hours, and the modes of its thermostat. Its name opens the thermostat's details.
 
 **All rooms** lays every room's last 24 hours over the plan, with the target as a dashed line: temperature, humidity, or how
 far each radiator is open. Tap one to open that room beside them. [Heating by room](#heating-by-room) has them on a page of

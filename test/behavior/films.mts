@@ -139,6 +139,29 @@ export const filmsOnMap: Behavior[] = [
     },
   },
   {
+    name: 'Climate shows the room’s colour through a seat, a grill and every TV, also while a film is on', scenario: 'two-tvs',
+    async check(page) {
+      const drawing = ['solid', 'seat', 'bbq'].map((look) => `<rect class="f ${look}" width="9" height="9"/>`).join('');
+      await page.evaluate((artwork) => window.changeHome({ 'plan.floors.0.artwork': artwork }), `<g data-layer="furniture">${drawing}</g>`);
+      /** Waits until the seat, the grill, the TV with the film and the other one all look like furniture that is see-through, or none does. */
+      const seeThrough = (expected: boolean) => page.waitForFunction((expected) => {
+        const { root } = window.testCard();
+        const look = (what: string) => Array.from(root.querySelectorAll(what), (el) => getComputedStyle(el));
+        const [solid] = look('.f.solid');
+        const same = [
+          ...look('.f:is(.seat,.bbq)').map(({ fill }) => fill === solid!.fill),
+          ...look('.tv').map(({ stroke, filter }) => stroke === solid!.stroke && filter === 'none'),
+        ];
+        return same.length === 4 && same.every((one) => one === expected);
+      }, expected, { timeout: 3000 });
+      await seeThrough(false);
+      await page.locator('.head [data-tab=climate]').click();
+      await seeThrough(true);
+      await page.locator('.head [data-tab=home]').click();
+      await seeThrough(false);
+    },
+  },
+  {
     name: 'a TV in the home’s own drawing shines while any TV without a direction is on', scenario: 'films',
     async check(page) {
       const lit = () => page.locator('.tv.on,.tvl.on').count();
