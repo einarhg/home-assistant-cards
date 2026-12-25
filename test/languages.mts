@@ -7,8 +7,6 @@
 //   node test/languages.mts                    every card (run npm run build first)
 //   node test/languages.mts floorplan-panel    only this one
 
-import { chromium } from 'playwright';
-import { readdirSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { FILES, LANGUAGES, NOTE } from '../src/core/languages.ts';
 import type { Wording } from '../src/core/languages.ts';
@@ -16,9 +14,9 @@ import { cap } from '../src/core/text.ts';
 import { isRecord } from '../src/home/rules.ts';
 import { settings as rules } from '../src/home/settings.ts';
 import type { Settings } from '../src/home/settings.ts';
-import type { Fixture, Scenario } from './fixture-types.mts';
+import { everyScenario } from './every-scenario.mts';
 import type { Extra } from './harness.ts';
-import { load, openPage, prepare, readCards } from './page.mts';
+import { prepare } from './page.mts';
 
 /** Pages at the same time. It runs beside the tests that press and hold, so few. */
 const PAGES = Math.max(2, Math.min(8, Math.floor(availableParallelism() / 4)));
@@ -88,59 +86,36 @@ const shown = () => {
   return found;
 };
 
-const named = process.argv.slice(2);
-const cards = readdirSync('test/fixtures').map((file) => file.replace('.mts', '')).filter((card) => !named.length || named.includes(card));
-interface Job { card: string; fixture: Fixture; sc: Scenario }
-const jobs: Job[] = [];
-for (const card of cards) {
-  const { default: fixture } = await import(`./fixtures/${card}.mts`) as { default: Fixture };
-  jobs.push(...fixture.scenarios.map((sc) => ({ card, fixture, sc })));
-}
-const scenarios = jobs.length;
-const problems = new Set<string>();
-const built = readCards();
-const browser = await chromium.launch();
-await Promise.all(Array.from({ length: PAGES }, async () => {
-  let where = '';
-  const page = await openPage(browser, built, { timezone: 'Atlantic/Reykjavik' }, (text) => problems.add(`${where}: ${text}`));
-  const look = async ({ card, fixture, sc }: Job) => {
-    await load(page); // without the home of the scenario before
-    const [tag, config, states, extra = {}, prep] = await prepare(page, fixture, sc);
-    const { settings, ...around } = extra as Extra & { settings?: Settings };
-    const draw = async (language: string, texts = settings?.texts) => {
-      // A home may have chosen its language. Without settings it is the profile's.
-      const home = settings && { ...settings, home: { ...settings.home, language }, ...(texts && { texts }) };
-      const hass = { ...around, locale: { ...around.locale, language }, settings: home };
-      await page.evaluate((args) => window.mount(...args), [tag, config, states, hass, prep] as Parameters<Window['mount']>);
-      return page.evaluate(shown);
-    };
-    // Without settings there is nowhere to put the words of a made-up language.
-    if (settings) {
-      const names = [...textsIn([settings, config]), ...textsIn([around, states]).filter((text) => !isTranslated(text))].flatMap(wordsIn);
-      const known = new Set([...names, ...ENGLISH, ...(card === 'home-settings' ? SETTINGS : [])]);
-      for (const { text, place } of await draw(id, { [id]: Object.fromEntries(madeUp) })) {
-        // An ID or a place in the settings, such as rooms.kitchen.light, says what it is.
-        const words = wordsIn(text.replace(/\S*[._[]\w\S*/g, ' ')).filter((word) => !known.has(word));
-        if (words.length) problems.add(`${card}: “${text.slice(0, 120)}” (${place}) doesn't go through say(): ${words.join(' ')}`);
-      }
-    }
-    const english = await draw('en');
-    for (const language of FILES.keys()) {
-      const other = await draw(language);
-      const same = other.length === english.length;
-      other.forEach(({ text, place, cut }, i) => {
-        const whole = same ? !english[i]!.cut : !english.some((one) => one.place === place && one.cut);
-        if (cut && whole && !GIVES_WAY.test(place)) problems.add(`${where}: “${text}” (${place}) doesn't fit in ${language}. In English “${english[i]?.text}” does`);
-      });
-    }
+const { scenarios, problems } = await everyScenario(process.argv.slice(2), PAGES, async (page, { card, fixture, sc }, problem) => {
+  const [tag, config, states, extra = {}, prep] = await prepare(page, fixture, sc);
+  const { settings, ...around } = extra as Extra & { settings?: Settings };
+  const draw = async (language: string, texts = settings?.texts) => {
+    // A home may have chosen its language. Without settings it is the profile's.
+    const home = settings && { ...settings, home: { ...settings.home, language }, ...(texts && { texts }) };
+    const hass = { ...around, locale: { ...around.locale, language }, settings: home };
+    await page.evaluate((args) => window.mount(...args), [tag, config, states, hass, prep] as Parameters<Window['mount']>);
+    return page.evaluate(shown);
   };
-  for (let job = jobs.shift(); job; job = jobs.shift()) {
-    where = `${job.card} / ${job.sc.name}`;
-    await look(job).catch((error: unknown) => problems.add(`${where}: ${error instanceof Error ? error.message.split('\n')[0] : String(error)}`));
+  // Without settings there is nowhere to put the words of a made-up language.
+  if (settings) {
+    const names = [...textsIn([settings, config]), ...textsIn([around, states]).filter((text) => !isTranslated(text))].flatMap(wordsIn);
+    const known = new Set([...names, ...ENGLISH, ...(card === 'home-settings' ? SETTINGS : [])]);
+    for (const { text, place } of await draw(id, { [id]: Object.fromEntries(madeUp) })) {
+      // An ID or a place in the settings, such as rooms.kitchen.light, says what it is.
+      const words = wordsIn(text.replace(/\S*[._[]\w\S*/g, ' ')).filter((word) => !known.has(word));
+      if (words.length) problem(`“${text.slice(0, 120)}” (${place}) doesn't go through say(): ${words.join(' ')}`);
+    }
   }
-  await page.close();
-}));
-await browser.close();
-for (const problem of [...problems].sort()) console.log(`  FAIL ${problem}`);
-console.log(`${scenarios} scenarios in ${['a made-up language', ...FILES.keys()].join(' and ')}: ${problems.size ? `${problems.size} problem(s)` : 'every text is translated and fits'}`);
-process.exit(problems.size ? 1 : 0);
+  const english = await draw('en');
+  for (const language of FILES.keys()) {
+    const other = await draw(language);
+    const same = other.length === english.length;
+    other.forEach(({ text, place, cut }, i) => {
+      const whole = same ? !english[i]!.cut : !english.some((one) => one.place === place && one.cut);
+      if (cut && whole && !GIVES_WAY.test(place)) problem(`“${text}” (${place}) doesn't fit in ${language}. In English “${english[i]?.text}” does`);
+    });
+  }
+});
+for (const problem of problems) console.log(`  FAIL ${problem}`);
+console.log(`${scenarios} scenarios in ${['a made-up language', ...FILES.keys()].join(' and ')}: ${problems.length ? `${problems.length} problem(s)` : 'every text is translated and fits'}`);
+process.exit(problems.length ? 1 : 0);

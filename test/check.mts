@@ -57,6 +57,6 @@ const quick = [
 if (full) quick.push(run('--test', 'test/unit/*.test.mts'));
 const failed = await all(quick) || await all([
   run('test/run.mts', ...flags),
-  ...(full ? [run('test/languages.mts'), ...['example', 'studio', 'townhouse', ...(hasHome('local') ? ['local'] : [])].map((home) => run('test/homes.mts', home))] : []),
+  ...(full ? [run('test/languages.mts'), run('test/names.mts'), ...['example', 'studio', 'townhouse', ...(hasHome('local') ? ['local'] : [])].map((home) => run('test/homes.mts', home))] : []),
 ]);
 process.exit(failed ? 1 : 0);
