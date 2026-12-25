@@ -19,42 +19,42 @@
 <div class="card therm">
 <div class="dial">
 <svg viewBox="-12 -12 224 204">
-<path d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" opacity=".14"></path>
-<path d="M26.46 161.71 A96 96 0 0 1 149.73 17.89" fill="none" stroke="rgb(255,200,99)" stroke-width="13" stroke-linecap="round" style="filter:drop-shadow(0 0 6px rgb(255,200,99))"></path>
-<line x1="34.1" y1="155.3" x2="43.3" y2="147.6" stroke="#fff" stroke-width="2.2" opacity=".35"></line>
-<line x1="16.6" y1="120.8" x2="23.3" y2="119.1" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
-<line x1="15.9" y1="82.1" x2="22.7" y2="83.6" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
-<line x1="32.2" y1="47.1" x2="37.7" y2="51.4" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
-<line x1="62.3" y1="22.7" x2="65.4" y2="29.0" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
-<line x1="100.0" y1="14.0" x2="100.0" y2="26.0" stroke="#fff" stroke-width="2.2" opacity=".35"></line>
-<line x1="137.7" y1="22.7" x2="134.6" y2="29.0" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
-<line x1="167.8" y1="47.1" x2="162.3" y2="51.4" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
-<line x1="184.1" y1="82.1" x2="177.3" y2="83.6" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
-<line x1="183.4" y1="120.8" x2="176.7" y2="119.1" stroke="#fff" stroke-width="1.3" opacity=".35"></line>
-<line x1="165.9" y1="155.3" x2="156.7" y2="147.6" stroke="#fff" stroke-width="2.2" opacity=".35"></line>
-<circle class="mk" cx="142.1" cy="13.7" r="8" fill="#fff" stroke="rgb(255,200,99)" stroke-width="4"></circle>
-<text x="100" y="112" text-anchor="middle" font-size="50" font-weight="200" fill="#fff">22.4
-<tspan font-size="20" dy="-17">°</tspan></text>
-<text class="tg" x="100" y="136" text-anchor="middle" font-size="15" fill="#fff" opacity=".75">OFF</text>
-<path class="hit" data-e="climate.demo_living_room_thermostat" d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" fill="none" stroke="transparent" stroke-width="36" stroke-linecap="round" pointer-events="stroke"></path></svg></div>
+<path d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" fill="none" opacity=".14" stroke="#fff" stroke-linecap="round" stroke-width="13"></path>
+<path d="M26.46 161.71 A96 96 0 0 1 149.73 17.89" fill="none" stroke="rgb(255,200,99)" stroke-linecap="round" stroke-width="13" style="filter:drop-shadow(0 0 6px rgb(255,200,99))"></path>
+<line opacity=".35" stroke="#fff" stroke-width="2.2" x1="34.1" x2="43.3" y1="155.3" y2="147.6"></line>
+<line opacity=".35" stroke="#fff" stroke-width="1.3" x1="16.6" x2="23.3" y1="120.8" y2="119.1"></line>
+<line opacity=".35" stroke="#fff" stroke-width="1.3" x1="15.9" x2="22.7" y1="82.1" y2="83.6"></line>
+<line opacity=".35" stroke="#fff" stroke-width="1.3" x1="32.2" x2="37.7" y1="47.1" y2="51.4"></line>
+<line opacity=".35" stroke="#fff" stroke-width="1.3" x1="62.3" x2="65.4" y1="22.7" y2="29.0"></line>
+<line opacity=".35" stroke="#fff" stroke-width="2.2" x1="100.0" x2="100.0" y1="14.0" y2="26.0"></line>
+<line opacity=".35" stroke="#fff" stroke-width="1.3" x1="137.7" x2="134.6" y1="22.7" y2="29.0"></line>
+<line opacity=".35" stroke="#fff" stroke-width="1.3" x1="167.8" x2="162.3" y1="47.1" y2="51.4"></line>
+<line opacity=".35" stroke="#fff" stroke-width="1.3" x1="184.1" x2="177.3" y1="82.1" y2="83.6"></line>
+<line opacity=".35" stroke="#fff" stroke-width="1.3" x1="183.4" x2="176.7" y1="120.8" y2="119.1"></line>
+<line opacity=".35" stroke="#fff" stroke-width="2.2" x1="165.9" x2="156.7" y1="155.3" y2="147.6"></line>
+<circle class="mk" cx="142.1" cy="13.7" fill="#fff" r="8" stroke="rgb(255,200,99)" stroke-width="4"></circle>
+<text fill="#fff" font-size="50" font-weight="200" text-anchor="middle" x="100" y="112">22.4
+<tspan dy="-17" font-size="20">°</tspan></text>
+<text class="tg" fill="#fff" font-size="15" opacity=".75" text-anchor="middle" x="100" y="136">OFF</text>
+<path class="hit" d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" data-e="climate.demo_living_room_thermostat" fill="none" pointer-events="stroke" stroke="transparent" stroke-linecap="round" stroke-width="36"></path></svg></div>
 <div class="ctl">
-<button class="rb" data-act="minus" aria-label="Lower">
+<button class="rb" aria-label="Lower" data-act="minus">
 <ha-icon icon="mdi:minus"></ha-icon></button>
-<button class="rb" data-act="plus" aria-label="Raise">
+<button class="rb" aria-label="Raise" data-act="plus">
 <ha-icon icon="mdi:plus"></ha-icon></button>
 <div class="modes">
-<button class="mode" style="--mc:#ff7a3d" data-act="mode" data-mode="heat" aria-label="Heat" aria-pressed="false">
+<button class="mode" aria-label="Heat" aria-pressed="false" data-act="mode" data-mode="heat" style="--mc:#ff7a3d">
 <ha-icon icon="mdi:fire"></ha-icon></button>
-<button class="mode on" style="--mc:#8a94ad" data-act="mode" data-mode="off" aria-label="Off" aria-pressed="true">
+<button class="mode on" aria-label="Off" aria-pressed="true" data-act="mode" data-mode="off" style="--mc:#8a94ad">
 <ha-icon icon="mdi:power"></ha-icon></button></div></div></div>
 <div class="card light">
-<div class="lvb tall" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Living room brightness" aria-valuenow="0" id="lsl"><b></b>
-<button class="lvb-i" data-act="light" aria-label="Turn on">
-<svg viewBox="-6 -9 76 76" class="bulb">
-<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="none" stroke="#fff" stroke-width="2.4" opacity="0.45"></path>
-<rect x="23" y="52" width="18" height="4" rx="2" fill="#fff" opacity=".5"></rect>
-<rect x="26" y="58" width="12" height="3" rx="1.5" fill="#fff" opacity=".5"></rect></svg></button><span class="lvb-n">Living room</span><span class="lvb-v">Off</span></div>
-<button class="lamps" data-act="nav" data-path="lights" aria-label="Each lamp"><span class="lamp on" style="--lc:255,200,97">
+<div id="lsl" class="lvb tall" aria-label="Living room brightness" aria-valuenow="0" role="slider" style="--lc:255,200,97;--lp:0%"><b></b>
+<button class="lvb-i" aria-label="Turn on" data-act="light">
+<svg class="bulb" viewBox="-6 -9 76 76">
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="none" opacity="0.45" stroke="#fff" stroke-width="2.4"></path>
+<rect fill="#fff" height="4" opacity=".5" rx="2" width="18" x="23" y="52"></rect>
+<rect fill="#fff" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg></button><span class="lvb-n">Living room</span><span class="lvb-v">Off</span></div>
+<button class="lamps" aria-label="Each lamp" data-act="nav" data-path="lights"><span class="lamp on" style="--lc:255,200,97">
 <ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></span><span class="lamp on" style="--lc:255,200,97">
 <ha-icon icon="mdi:track-light"></ha-icon></span><span class="lamp on" style="--lc:255,200,97">
 <ha-icon icon="mdi:globe-light"></ha-icon></span><span class="lamp on" style="--lc:255,200,97">
@@ -75,13 +75,13 @@
 <ha-icon icon="mdi:weather-night"></ha-icon><span>Goodnight</span></button></div>
 <div class="card low">
 <div class="pl strip" data-ent="media_player.demo_lounge_audio">
-<button class="pl-art pic" data-act="nav" data-path="music" aria-label="Open the player" style="background-image:url(&quot;http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test&quot;)">
+<button class="pl-art pic" aria-label="Open the player" data-act="nav" data-path="music" style="background-image:url(&quot;http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test&quot;)">
 <ha-icon icon="mdi:music"></ha-icon></button>
 <div class="pl-tt" data-act="nav" data-path="music">
 <div class="pl-t">Play That Funky Music</div>
 <div class="pl-s">Wild Cherry · Wild Cherry</div></div>
-<button class="pl-pp" data-pl="pp" aria-label="Play or pause">
-<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<button class="pl-pp" aria-label="Play or pause" data-pl="pp">
+<svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path class="f" d="M8.5 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L10 4.64a1 1 0 0 0-1.5.86Z"></path></svg></button></div></div></div>
 <div class="toast"></div>
 
@@ -96,7 +96,7 @@
     + <small>Starting…</small></button>
 [2] slide div.lvb.tall "Living roomOff"
   tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Living room67%"; button class "lvb tall on"; html -2 +2
-    - <div class="lvb tall" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Living room brightness" aria-valuenow="0" id="lsl">
-    + <div class="lvb tall on" style="--lc: 255,200,97; --lp: 67%;" role="slider" aria-label="Living room brightness" aria-valuenow="67" id="lsl">
+    - <div id="lsl" class="lvb tall" aria-label="Living room brightness" aria-valuenow="0" role="slider" style="--lc:255,200,97;--lp:0%">
+    + <div id="lsl" class="lvb tall on" aria-label="Living room brightness" aria-valuenow="67" role="slider" style="--lc: 255,200,97; --lp: 67%;">
     - <span class="lvb-v">Off</span></div>
     + <span class="lvb-v">67%</span></div>

@@ -5,7 +5,7 @@
 <style></style>
 <div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
 <div class="shade"></div>
-<button class="rb back" data-act="nav" data-path="home" aria-label="Back">
+<button class="rb back" aria-label="Back" data-act="nav" data-path="home">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
 <div class="movie">
 <movie-night-card embedded="" wide=""></movie-night-card></div>

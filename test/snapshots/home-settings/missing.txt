@@ -9,7 +9,7 @@
 <h2>
 <ha-icon icon="mdi:home-edit"></ha-icon>Home cards</h2><span></span></header>
 <p>This home has no settings yet. An LLM can write them with you: 
-<a href="https://github.com/einarhg/home-assistant-cards/blob/main/docs/setup.md" target="_blank" rel="noreferrer">how to set up a home</a>. Or start with what Home Assistant knows.</p>
+<a href="https://github.com/einarhg/home-assistant-cards/blob/main/docs/setup.md" rel="noreferrer" target="_blank">how to set up a home</a>. Or start with what Home Assistant knows.</p>
 <nav>
 <button class="primary" data-a="draft">Make a first version</button></nav></article></main>
 <div class="toast"></div>

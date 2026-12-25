@@ -48,6 +48,7 @@ declare global {
     makeHass: typeof makeHass;
     changeHome: typeof changeHome;
     mount: typeof mount;
+    htmlOf: typeof htmlOf;
     labels(selector: string): string[];
     clickTest: typeof clickTest;
     testCard: typeof testCard;
@@ -181,6 +182,26 @@ async function changeHome(changes: Record<string, unknown>) {
 }
 window.changeHome = changeHome;
 
+/** A page that nobody sees: what is copied there doesn't come to life. */
+const elsewhere = document.implementation.createHTMLDocument('');
+const placeOf = (name: string) => (name === 'id' ? 0 : name === 'class' ? 1 : 2);
+/**
+ * A card's HTML, the same whether a string or a template drew it: without the comments by which lit-html finds its way, and with the
+ * attributes of each element in one order.
+ */
+function htmlOf(root: ShadowRoot) {
+  const copy = elsewhere.createElement('div');
+  copy.append(...Array.from(root.childNodes, (node) => elsewhere.importNode(node, true)));
+  const comments = elsewhere.createNodeIterator(copy, NodeFilter.SHOW_COMMENT);
+  for (let comment = comments.nextNode(); comment; comment = comments.nextNode()) (comment as Comment).remove();
+  for (const el of copy.querySelectorAll('*')) {
+    const attributes = [...el.attributes].sort((a, b) => placeOf(a.name) - placeOf(b.name) || (a.name < b.name ? -1 : 1));
+    for (const attribute of attributes) el.setAttributeNode(el.removeAttributeNode(attribute));
+  }
+  return copy.innerHTML;
+}
+window.htmlOf = htmlOf;
+
 async function mount(tag: string, config: Config, states: States, extra?: Extra, prep?: Prep[]) {
   document.body.innerHTML = '';
   window.scrollTo(0, 0); // where the test before it had scrolled to
@@ -214,7 +235,7 @@ async function mount(tag: string, config: Config, states: States, extra?: Extra,
   }
   window.calls = [];
   window.events = [];
-  return root.innerHTML;
+  return htmlOf(root);
 }
 window.mount = mount;
 
@@ -320,7 +341,7 @@ async function clickTest(
     const el = root.querySelectorAll(selector)[index];
     if (!el) { taps.push('button gone'); break; }
     const before = { text: (el.textContent ?? '').replace(/\s+/g, ' ').trim(), cls: el.getAttribute('class'), status: root.querySelector('.st')?.textContent };
-    const shown = elementsOf(root.innerHTML);
+    const shown = elementsOf(htmlOf(root));
     window.calls = [];
     window.events = [];
     window.confirmAnswer = n === 1;
@@ -343,7 +364,7 @@ async function clickTest(
     if (root.querySelector('.zoom')) out.push('map enlarged');
     const lib = document.querySelectorAll('home-music-library');
     if (lib[0]) out.push(`music library open (${lib.length}) for ${'entity' in lib[0] ? lib[0].entity : undefined}`);
-    const changed = changes(shown, elementsOf(root.innerHTML));
+    const changed = changes(shown, elementsOf(htmlOf(root)));
     if (changed && opt.dom) out.push(changed);
     else if (changed && !out.length) out.push('only the screen changed');
     taps.push(out.join('; ') || 'nothing');

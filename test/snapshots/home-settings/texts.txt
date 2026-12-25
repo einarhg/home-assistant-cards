@@ -12,9 +12,9 @@
 <p>Leave what is in braces, like {name}: the cards fill it in. The names of rooms, devices and buttons are in the settings.</p>
 <div class="find">
 <select aria-label="Language">
-<option value="en" selected="">English</option>
+<option selected="" value="en">English</option>
 <option value="is">Íslenska</option></select>
-<input type="search" value="" placeholder="Search for what you see on the screen" aria-label="Search for what you see on the screen" autocomplete="off" spellcheck="false"></div>
+<input aria-label="Search for what you see on the screen" autocomplete="off" placeholder="Search for what you see on the screen" spellcheck="false" type="search" value=""></div>
 <div class="texts">
 <details data-group="">
 <summary>Your own words

@@ -9,15 +9,15 @@
 <h2>
 <ha-icon icon="mdi:heart-pulse"></ha-icon>Home health</h2><span>Live status · 7-day history</span></header>
 <nav>
-<button data-a="filter" data-filter="attention" aria-pressed="true">Needs attention <b>2</b></button>
-<button data-a="filter" data-filter="review" aria-pressed="false">Review <b>8</b></button>
-<button data-a="filter" data-filter="off" aria-pressed="false">Power off <b>0</b></button></nav>
+<button aria-pressed="true" data-a="filter" data-filter="attention">Needs attention <b>2</b></button>
+<button aria-pressed="false" data-a="filter" data-filter="review">Review <b>8</b></button>
+<button aria-pressed="false" data-a="filter" data-filter="off">Power off <b>0</b></button></nav>
 <section class="attention">
-<button class="row" data-a="expand" data-key="dev_bathroom_radiator" aria-expanded="false">
+<button class="row" aria-expanded="false" data-a="expand" data-key="dev_bathroom_radiator">
 <ha-icon icon="mdi:battery-alert"></ha-icon><span>Bathroom radiator Battery<small>2 entities</small></span><span class="status">Battery 20%<small>+1 more</small></span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
 <section class="attention">
-<button class="row" data-a="expand" data-key="dev_outside_sensor" aria-expanded="false">
+<button class="row" aria-expanded="false" data-a="expand" data-key="dev_outside_sensor">
 <ha-icon icon="mdi:battery-alert"></ha-icon><span>Outside temp hum sensor Battery low</span><span class="status">Battery low<small></small></span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
 <footer>Grouped by device. Tap a row for checks and entity history. Power-off groups are excluded from alerts. Automation traces unavailable.</footer></article></main>

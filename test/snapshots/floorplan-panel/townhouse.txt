@@ -3,22 +3,22 @@
 
 ## HTML
 <style></style>
-<div class="bg" id="bg" style="background: linear-gradient(rgb(29, 63, 114), rgb(74, 134, 196));"></div>
+<div id="bg" class="bg" style="background: linear-gradient(rgb(29, 63, 114), rgb(74, 134, 196));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
-<div class="root" id="root">
+<div id="root" class="root">
 <div class="head">
-<button class="menu" data-menu="" aria-label="Home Assistant’s menu">
+<button class="menu" aria-label="Home Assistant’s menu" data-menu="">
 <ha-icon icon="mdi:menu"></ha-icon></button>
 <div class="clock">
-<div class="h1" id="time">10:20 AM</div>
-<div class="h2" id="date">Sunday, December 20</div></div>
+<div id="time" class="h1">10:20 AM</div>
+<div id="date" class="h2">Sunday, December 20</div></div>
 <div class="hsep"></div>
 <div class="sum">
-<div class="s1" id="sum1">Smoke detector offline · Landing (+1 more).</div>
-<div class="s2" id="sum2" style="animation: 0.7s ease 0s 1 normal none running sfade;">71.3° inside · 39° outside</div></div>
+<div id="sum1" class="s1">Smoke detector offline · Landing (+1 more).</div>
+<div id="sum2" class="s2" style="animation: 0.7s ease 0s 1 normal none running sfade;">71.3° inside · 39° outside</div></div>
 <nav class="panels" aria-label="Screens">
-<button data-tab="home" aria-current="page">
+<button aria-current="page" data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
 <button data-tab="lights">
 <ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights</span></button>
@@ -27,12 +27,12 @@
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Housework</span></button></nav>
 <div class="chips">
-<button class="chip al warn" id="alc" aria-haspopup="dialog" aria-label="Warnings and Home health" data-alert="" style="">
+<button id="alc" class="chip al warn" aria-haspopup="dialog" aria-label="Warnings and Home health" data-alert="" style="">
 <ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n">2</b></button></div></div>
 <div class="main">
-<div class="stage" id="stage">
-<div class="plan" id="plan" style="width: 677.74px; height: 721px;">
-<svg class="map" viewBox="0 0 940 1000" preserveAspectRatio="xMidYMid meet">
+<div id="stage" class="stage">
+<div id="plan" class="plan" style="width: 677.74px; height: 721px;">
+<svg class="map" preserveAspectRatio="xMidYMid meet" viewBox="0 0 940 1000">
 <g transform="translate(0 0)">
 <defs>
 <clipPath id="cl-open">
@@ -55,25 +55,25 @@
 <stop offset="0" stop-color="#e48f57" stop-opacity=".6"></stop>
 <stop offset=".6" stop-color="#e48f57" stop-opacity=".4"></stop>
 <stop offset="1" stop-color="#e48f57" stop-opacity="0"></stop></radialGradient></defs>
-<polygon class="floor" id="fl-0" data-room="0" points="40,40 210,40 210,380 40,380"></polygon>
-<polygon class="floor" id="fl-1" data-room="1" points="210,40 635,40 635,380 210,380"></polygon>
-<polygon class="floor occ" id="fl-2" data-room="2" points="40,380 635,380 635,805 40,805"></polygon>
-<polygon class="floor" id="fl-3" data-room="3" points="635,380 890,380 890,805 635,805"></polygon>
-<polygon class="floor" id="fl-4" data-room="4" points="40,805 635,805 635,975 40,975"></polygon>
+<polygon id="fl-0" class="floor" data-room="0" points="40,40 210,40 210,380 40,380"></polygon>
+<polygon id="fl-1" class="floor" data-room="1" points="210,40 635,40 635,380 210,380"></polygon>
+<polygon id="fl-2" class="floor occ" data-room="2" points="40,380 635,380 635,805 40,805"></polygon>
+<polygon id="fl-3" class="floor" data-room="3" points="635,380 890,380 890,805 635,805"></polygon>
+<polygon id="fl-4" class="floor" data-room="4" points="40,805 635,805 635,975 40,975"></polygon>
 <g class="glow" clip-path="url(#cl-floor)">
-<image class="lm" id="lm0" x="0.5" y="0.5" width="944" height="1000" preserveAspectRatio="none" opacity="0"></image>
-<image class="lm" id="lm1" x="0.5" y="0.5" width="944" height="1000" preserveAspectRatio="none" opacity="1" href="data:image/png 1c863516"></image></g>
+<image id="lm0" class="lm" height="1000" opacity="0" preserveAspectRatio="none" width="944" x="0.5" y="0.5"></image>
+<image id="lm1" class="lm" height="1000" href="data:image/png 1c863516" opacity="1" preserveAspectRatio="none" width="944" x="0.5" y="0.5"></image></g>
 <defs>
 <clipPath id="tvfront">
-<rect x="-70" y="3" width="140" height="200"></rect></clipPath>
+<rect height="200" width="140" x="-70" y="3"></rect></clipPath>
 <radialGradient id="tvlight" fx=".5" fy=".05">
 <stop offset="0" stop-color="#d8ecff" stop-opacity=".65"></stop>
 <stop offset=".4" stop-color="#8cc4ff" stop-opacity=".32"></stop>
 <stop offset="1" stop-color="#8cc4ff" stop-opacity="0"></stop></radialGradient></defs>
 <g class="glow" clip-path="url(#cl-open)">
 <g id="tvl-sofa-tv" class="tvl" transform="translate(58 590) rotate(270) scale(1.105)">
-<ellipse cx="0" cy="88" rx="66" ry="110.5" fill="url(#tvlight)" clip-path="url(#tvfront)"></ellipse></g></g></g></svg>
-<svg class="furniture" viewBox="0 0 940 1000" preserveAspectRatio="xMidYMid meet">
+<ellipse clip-path="url(#tvfront)" cx="0" cy="88" fill="url(#tvlight)" rx="66" ry="110.5"></ellipse></g></g></g></svg>
+<svg class="furniture" preserveAspectRatio="xMidYMid meet" viewBox="0 0 940 1000">
 <g transform="translate(0 0)">
 <defs>
 <radialGradient id="furniture-soft">
@@ -81,199 +81,199 @@
 <stop offset="1" stop-color="#e1ebff" stop-opacity=".07"></stop></radialGradient></defs>
 <defs>
 <g id="furniture-1">
-<rect x="-165" y="-26" width="330" height="52" rx="1.7" transform="translate(380 68)"></rect>
+<rect height="52" rx="1.7" transform="translate(380 68)" width="330" x="-165" y="-26"></rect>
 <path d="M-16.7 -6.9Q-16.1 -13.8 -9.2 -13.8L9.2 -13.8Q16.1 -13.8 16.7 -6.9L18.5 12.3Q19.1 19.1 12.2 19.1L-12.2 19.1Q-19.1 19.1 -18.5 12.3Z" transform="translate(385 208)"></path>
 <path d="M-16.7 -6.9Q-16.1 -13.8 -9.2 -13.8L9.2 -13.8Q16.1 -13.8 16.7 -6.9L18.5 12.3Q19.1 19.1 12.2 19.1L-12.2 19.1Q-19.1 19.1 -18.5 12.3Z" transform="translate(455 208)"></path>
 <path d="M-16.7 -6.9Q-16.1 -13.8 -9.2 -13.8L9.2 -13.8Q16.1 -13.8 16.7 -6.9L18.5 12.3Q19.1 19.1 12.2 19.1L-12.2 19.1Q-19.1 19.1 -18.5 12.3Z" transform="translate(385 312) rotate(180)"></path>
-<rect x="-75" y="-16" width="150" height="32" rx="1.7" transform="translate(62 590) rotate(270)"></rect></g>
+<rect height="32" rx="1.7" transform="translate(62 590) rotate(270)" width="150" x="-75" y="-16"></rect></g>
 <g id="furniture-2">
-<rect x="-42.5" y="-119" width="85" height="238" transform="translate(170 240)"></rect>
-<rect x="-25.5" y="-25.5" width="51" height="51" rx="2.5" transform="translate(440 68)"></rect>
-<rect x="-25.5" y="-21.3" width="51" height="42.5" rx="4.3" transform="translate(260 68)"></rect>
-<rect x="-25.5" y="-27.6" width="51" height="55.3" rx="2.5" transform="translate(605 170) rotate(90)"></rect>
-<rect x="-68" y="-38.3" width="136" height="76.5" rx="4.3" transform="translate(420 260)"></rect>
+<rect height="238" transform="translate(170 240)" width="85" x="-42.5" y="-119"></rect>
+<rect height="51" rx="2.5" transform="translate(440 68)" width="51" x="-25.5" y="-25.5"></rect>
+<rect height="42.5" rx="4.3" transform="translate(260 68)" width="51" x="-25.5" y="-21.3"></rect>
+<rect height="55.3" rx="2.5" transform="translate(605 170) rotate(90)" width="51" x="-25.5" y="-27.6"></rect>
+<rect height="76.5" rx="4.3" transform="translate(420 260)" width="136" x="-68" y="-38.3"></rect>
 <path d="M-119 -61.2Q-119 -68 -112.2 -68L112.2 -68Q119 -68 119 -61.2L119 61.2Q119 68 112.2 68L34 68Q27.2 68 27.2 61.2L27.2 17.2Q27.2 16.3 26.3 16.3L-112.2 16.3Q-119 16.3 -119 9.5Z" transform="translate(310 580) rotate(90) scale(-1 1)"></path>
-<rect x="-38.3" y="-38.3" width="76.5" height="76.5" rx="13.8" transform="translate(215 738) rotate(180)"></rect>
-<rect x="-46.8" y="-25.5" width="93.5" height="51" rx="8.5" transform="translate(188 620) rotate(90)"></rect>
+<rect height="76.5" rx="13.8" transform="translate(215 738) rotate(180)" width="76.5" x="-38.3" y="-38.3"></rect>
+<rect height="51" rx="8.5" transform="translate(188 620) rotate(90)" width="93.5" x="-46.8" y="-25.5"></rect>
 <circle cx="0" cy="0" r="10" transform="translate(600 770)"></circle>
 <path d="M0.0 -43.9L7.3 -31.9L19.1 -39.6L20.4 -25.6L34.4 -27.4L29.5 -14.2L42.8 -9.8L32.7 -0.0L42.8 9.8L29.5 14.2L34.4 27.4L20.4 25.6L19.1 39.6L7.3 31.9L0.0 43.9L-7.3 31.9L-19.1 39.6L-20.4 25.6L-34.4 27.4L-29.5 14.2L-42.8 9.8L-32.7 0.0L-42.8 -9.8L-29.5 -14.2L-34.4 -27.4L-20.4 -25.6L-19.1 -39.6L-7.3 -31.9Z" transform="translate(575 560)"></path>
-<rect x="-25.5" y="-25.5" width="51" height="51" rx="3.4" transform="translate(840 430)"></rect>
+<rect height="51" rx="3.4" transform="translate(840 430)" width="51" x="-25.5" y="-25.5"></rect>
 <path d="M-33.3 -23.4Q-33.3 -27.6 -29.1 -27.6L29.1 -27.6Q33.3 -27.6 33.3 -23.4L33.3 23.4Q33.3 27.6 29.1 27.6L-29.1 27.6Q-33.3 27.6 -33.3 23.4ZM-59.5 -14Q-59.5 -16.6 -56.9 -16.6L-35.9 -16.6Q-33.3 -16.6 -33.3 -14L-33.3 14Q-33.3 16.6 -35.9 16.6L-56.9 16.6Q-59.5 16.6 -59.5 14ZM33.3 -14Q33.3 -16.6 35.9 -16.6L56.9 -16.6Q59.5 -16.6 59.5 -14L59.5 14Q59.5 16.6 56.9 16.6L35.9 16.6Q33.3 16.6 33.3 14Z" transform="translate(560 930) rotate(180)"></path></g>
-<mask id="furniture-floor" x="-25%" y="-25%" width="150%" height="150%">
-<path fill="#fff" d="M-9999-9999H9999V9999H-9999Z"></path>
+<mask id="furniture-floor" height="150%" width="150%" x="-25%" y="-25%">
+<path d="M-9999-9999H9999V9999H-9999Z" fill="#fff"></path>
 <use href="#furniture-1"></use>
 <use href="#furniture-2"></use></mask>
-<mask id="furniture-free" x="-25%" y="-25%" width="150%" height="150%">
-<path fill="#fff" d="M-9999-9999H9999V9999H-9999Z"></path>
+<mask id="furniture-free" height="150%" width="150%" x="-25%" y="-25%">
+<path d="M-9999-9999H9999V9999H-9999Z" fill="#fff"></path>
 <use href="#furniture-2"></use></mask></defs>
 <g mask="url(#furniture-floor)">
 <g transform="translate(200 600) rotate(90)">
-<rect x="-95" y="-65" width="190" height="130" rx="1.7" class="f rug"></rect>
-<path d="M-95 -63.3V63.3M95 -63.3V63.3" class="f fringe"></path>
-<rect x="-88.2" y="-58.2" width="176.4" height="116.4" rx="1.7" class="f fine"></rect>
-<rect x="-84.8" y="-54.8" width="169.6" height="109.6" rx="1.7" class="f fine"></rect>
-<rect x="-74.6" y="-44.6" width="149.2" height="89.2" rx="1.7" class="f fine"></rect></g>
+<rect class="f rug" height="130" rx="1.7" width="190" x="-95" y="-65"></rect>
+<path class="f fringe" d="M-95 -63.3V63.3M95 -63.3V63.3"></path>
+<rect class="f fine" height="116.4" rx="1.7" width="176.4" x="-88.2" y="-58.2"></rect>
+<rect class="f fine" height="109.6" rx="1.7" width="169.6" x="-84.8" y="-54.8"></rect>
+<rect class="f fine" height="89.2" rx="1.7" width="149.2" x="-74.6" y="-44.6"></rect></g>
 <g class="shade" transform="translate(0 4)">
 <use href="#furniture-1"></use>
 <use href="#furniture-2"></use></g></g>
 <g mask="url(#furniture-free)">
 <g transform="translate(380 68)">
-<rect x="-165" y="-26" width="330" height="52" rx="1.7" class="f base"></rect>
-<rect x="-165" y="-26" width="330" height="49.5" rx="1.7" class="f top"></rect>
-<path d="M-165 -23.4H165M-110 20.1V26M-55 20.1V26M0 20.1V26M55 20.1V26M110 20.1V26" class="f thin"></path></g>
+<rect class="f base" height="52" rx="1.7" width="330" x="-165" y="-26"></rect>
+<rect class="f top" height="49.5" rx="1.7" width="330" x="-165" y="-26"></rect>
+<path class="f thin" d="M-165 -23.4H165M-110 20.1V26M-55 20.1V26M0 20.1V26M55 20.1V26M110 20.1V26"></path></g>
 <g transform="translate(385 208)">
-<path d="M-16.7 -6.9Q-16.1 -13.8 -9.2 -13.8L9.2 -13.8Q16.1 -13.8 16.7 -6.9L18.5 12.3Q19.1 19.1 12.2 19.1L-12.2 19.1Q-19.1 19.1 -18.5 12.3Z" class="f base"></path>
-<path d="M-13 -5.4Q-12.5 -10.7 -7.2 -10.7L7.2 -10.7Q12.5 -10.7 13 -5.4L14.4 9.6Q14.9 14.9 9.5 14.9L-9.5 14.9Q-14.9 14.9 -14.4 9.6Z" class="f soft"></path>
-<path d="M-16.1 -13.8Q0 -22.2 16.1 -13.8" class="f rod"></path></g>
+<path class="f base" d="M-16.7 -6.9Q-16.1 -13.8 -9.2 -13.8L9.2 -13.8Q16.1 -13.8 16.7 -6.9L18.5 12.3Q19.1 19.1 12.2 19.1L-12.2 19.1Q-19.1 19.1 -18.5 12.3Z"></path>
+<path class="f soft" d="M-13 -5.4Q-12.5 -10.7 -7.2 -10.7L7.2 -10.7Q12.5 -10.7 13 -5.4L14.4 9.6Q14.9 14.9 9.5 14.9L-9.5 14.9Q-14.9 14.9 -14.4 9.6Z"></path>
+<path class="f rod" d="M-16.1 -13.8Q0 -22.2 16.1 -13.8"></path></g>
 <g transform="translate(455 208)">
-<path d="M-16.7 -6.9Q-16.1 -13.8 -9.2 -13.8L9.2 -13.8Q16.1 -13.8 16.7 -6.9L18.5 12.3Q19.1 19.1 12.2 19.1L-12.2 19.1Q-19.1 19.1 -18.5 12.3Z" class="f base"></path>
-<path d="M-13 -5.4Q-12.5 -10.7 -7.2 -10.7L7.2 -10.7Q12.5 -10.7 13 -5.4L14.4 9.6Q14.9 14.9 9.5 14.9L-9.5 14.9Q-14.9 14.9 -14.4 9.6Z" class="f soft"></path>
-<path d="M-16.1 -13.8Q0 -22.2 16.1 -13.8" class="f rod"></path></g>
+<path class="f base" d="M-16.7 -6.9Q-16.1 -13.8 -9.2 -13.8L9.2 -13.8Q16.1 -13.8 16.7 -6.9L18.5 12.3Q19.1 19.1 12.2 19.1L-12.2 19.1Q-19.1 19.1 -18.5 12.3Z"></path>
+<path class="f soft" d="M-13 -5.4Q-12.5 -10.7 -7.2 -10.7L7.2 -10.7Q12.5 -10.7 13 -5.4L14.4 9.6Q14.9 14.9 9.5 14.9L-9.5 14.9Q-14.9 14.9 -14.4 9.6Z"></path>
+<path class="f rod" d="M-16.1 -13.8Q0 -22.2 16.1 -13.8"></path></g>
 <g transform="translate(385 312) rotate(180)">
-<path d="M-16.7 -6.9Q-16.1 -13.8 -9.2 -13.8L9.2 -13.8Q16.1 -13.8 16.7 -6.9L18.5 12.3Q19.1 19.1 12.2 19.1L-12.2 19.1Q-19.1 19.1 -18.5 12.3Z" class="f base"></path>
-<path d="M-13 -5.4Q-12.5 -10.7 -7.2 -10.7L7.2 -10.7Q12.5 -10.7 13 -5.4L14.4 9.6Q14.9 14.9 9.5 14.9L-9.5 14.9Q-14.9 14.9 -14.4 9.6Z" class="f soft"></path>
-<path d="M-16.1 -13.8Q0 -22.2 16.1 -13.8" class="f rod"></path></g>
+<path class="f base" d="M-16.7 -6.9Q-16.1 -13.8 -9.2 -13.8L9.2 -13.8Q16.1 -13.8 16.7 -6.9L18.5 12.3Q19.1 19.1 12.2 19.1L-12.2 19.1Q-19.1 19.1 -18.5 12.3Z"></path>
+<path class="f soft" d="M-13 -5.4Q-12.5 -10.7 -7.2 -10.7L7.2 -10.7Q12.5 -10.7 13 -5.4L14.4 9.6Q14.9 14.9 9.5 14.9L-9.5 14.9Q-14.9 14.9 -14.4 9.6Z"></path>
+<path class="f rod" d="M-16.1 -13.8Q0 -22.2 16.1 -13.8"></path></g>
 <g transform="translate(62 590) rotate(270)">
-<rect x="-75" y="-16" width="150" height="32" rx="1.7" class="f base"></rect>
-<rect x="-75" y="-16" width="150" height="32" rx="1.7" class="f wood"></rect>
-<path d="M-71.6 -8.8H28.6M-35.8 5.5H71.6" class="f fine"></path>
-<path d="M-75 12.6H75M-25 12.6V16M25 12.6V16" class="f thin"></path></g></g>
+<rect class="f base" height="32" rx="1.7" width="150" x="-75" y="-16"></rect>
+<rect class="f wood" height="32" rx="1.7" width="150" x="-75" y="-16"></rect>
+<path class="f fine" d="M-71.6 -8.8H28.6M-35.8 5.5H71.6"></path>
+<path class="f thin" d="M-75 12.6H75M-25 12.6V16M25 12.6V16"></path></g></g>
 <g transform="translate(170 240)">
-<rect x="-42.5" y="-119" width="85" height="238" class="f base"></rect>
-<path d="M-42.5 -97.4H42.5M-42.5 -75.7H42.5M-42.5 -54.1H42.5M-42.5 -32.5H42.5M-42.5 -10.8H42.5M-42.5 10.8H42.5M-42.5 32.5H42.5M-42.5 54.1H42.5M-42.5 75.7H42.5M-42.5 97.4H42.5M-38.3 -119V119M38.3 -119V119" class="f thin"></path>
-<path d="M0 104.7V-104.7M-10.2 -92.8L0 -104.7L10.2 -92.8" class="f"></path></g>
+<rect class="f base" height="238" width="85" x="-42.5" y="-119"></rect>
+<path class="f thin" d="M-42.5 -97.4H42.5M-42.5 -75.7H42.5M-42.5 -54.1H42.5M-42.5 -32.5H42.5M-42.5 -10.8H42.5M-42.5 10.8H42.5M-42.5 32.5H42.5M-42.5 54.1H42.5M-42.5 75.7H42.5M-42.5 97.4H42.5M-38.3 -119V119M38.3 -119V119"></path>
+<path class="f" d="M0 104.7V-104.7M-10.2 -92.8L0 -104.7L10.2 -92.8"></path></g>
 <g transform="translate(440 68)">
-<rect x="-25.5" y="-25.5" width="51" height="51" rx="2.5" class="f base"></rect>
-<rect x="-23.8" y="-23.8" width="47.6" height="47.6" rx="2.5" class="f hollow"></rect>
-<circle cx="-11.7" cy="-12.8" r="8.7" class="f thin"></circle>
-<circle cx="-11.7" cy="-12.8" r="4.8" class="f thin"></circle>
-<circle cx="11.7" cy="-12.8" r="6.6" class="f thin"></circle>
-<circle cx="11.7" cy="-12.8" r="3.6" class="f thin"></circle>
-<circle cx="-11.7" cy="8.7" r="6.6" class="f thin"></circle>
-<circle cx="-11.7" cy="8.7" r="3.6" class="f thin"></circle>
-<circle cx="11.7" cy="8.7" r="8.7" class="f thin"></circle>
-<circle cx="11.7" cy="8.7" r="4.8" class="f thin"></circle>
-<path d="M-9.2 20.9H9.2" class="f thin"></path></g>
+<rect class="f base" height="51" rx="2.5" width="51" x="-25.5" y="-25.5"></rect>
+<rect class="f hollow" height="47.6" rx="2.5" width="47.6" x="-23.8" y="-23.8"></rect>
+<circle class="f thin" cx="-11.7" cy="-12.8" r="8.7"></circle>
+<circle class="f thin" cx="-11.7" cy="-12.8" r="4.8"></circle>
+<circle class="f thin" cx="11.7" cy="-12.8" r="6.6"></circle>
+<circle class="f thin" cx="11.7" cy="-12.8" r="3.6"></circle>
+<circle class="f thin" cx="-11.7" cy="8.7" r="6.6"></circle>
+<circle class="f thin" cx="-11.7" cy="8.7" r="3.6"></circle>
+<circle class="f thin" cx="11.7" cy="8.7" r="8.7"></circle>
+<circle class="f thin" cx="11.7" cy="8.7" r="4.8"></circle>
+<path class="f thin" d="M-9.2 20.9H9.2"></path></g>
 <g transform="translate(260 68)">
-<rect x="-25.5" y="-21.3" width="51" height="42.5" rx="4.3" class="f base"></rect>
-<rect x="-25.5" y="-21.3" width="51" height="42.5" rx="4.3" class="f top"></rect>
-<rect x="-22.1" y="-12.8" width="44.2" height="30.6" rx="6" class="f hollow"></rect>
-<circle cx="0" cy="4.3" r="2.2" class="f thin"></circle>
-<path d="M0 -16.6v12.8" class="f rod"></path>
-<circle cx="0" cy="-16.6" r="2.2" class="f knob"></circle></g>
+<rect class="f base" height="42.5" rx="4.3" width="51" x="-25.5" y="-21.3"></rect>
+<rect class="f top" height="42.5" rx="4.3" width="51" x="-25.5" y="-21.3"></rect>
+<rect class="f hollow" height="30.6" rx="6" width="44.2" x="-22.1" y="-12.8"></rect>
+<circle class="f thin" cx="0" cy="4.3" r="2.2"></circle>
+<path class="f rod" d="M0 -16.6v12.8"></path>
+<circle class="f knob" cx="0" cy="-16.6" r="2.2"></circle></g>
 <g transform="translate(605 170) rotate(90)">
-<rect x="-25.5" y="-27.6" width="51" height="55.3" rx="2.5" class="f base"></rect>
-<rect x="-25.5" y="-27.6" width="51" height="49.3" rx="1.7" class="f top"></rect>
-<path d="M-15.3 -23.4H15.3m0 2.5H-15.3" class="f fine"></path>
-<rect x="-25.5" y="21.7" width="51" height="6" rx="2.1" class="f pad"></rect>
-<path d="M9.2 28.5H20.4" class="f rod"></path></g>
+<rect class="f base" height="55.3" rx="2.5" width="51" x="-25.5" y="-27.6"></rect>
+<rect class="f top" height="49.3" rx="1.7" width="51" x="-25.5" y="-27.6"></rect>
+<path class="f fine" d="M-15.3 -23.4H15.3m0 2.5H-15.3"></path>
+<rect class="f pad" height="6" rx="2.1" width="51" x="-25.5" y="21.7"></rect>
+<path class="f rod" d="M9.2 28.5H20.4"></path></g>
 <g transform="translate(420 260)">
-<rect x="-68" y="-38.3" width="136" height="76.5" rx="4.3" class="f base"></rect>
-<rect x="-68" y="-38.3" width="136" height="76.5" rx="4.3" class="f wood"></rect>
-<path d="M-64.6 -31.9H25.8M-32.3 -19.1H64.6M-58.1 -6.4H48.4M-19.4 6.4H64.6M-64.6 19.1H38.8M-45.2 31.9H61.4" class="f fine"></path></g>
+<rect class="f base" height="76.5" rx="4.3" width="136" x="-68" y="-38.3"></rect>
+<rect class="f wood" height="76.5" rx="4.3" width="136" x="-68" y="-38.3"></rect>
+<path class="f fine" d="M-64.6 -31.9H25.8M-32.3 -19.1H64.6M-58.1 -6.4H48.4M-19.4 6.4H64.6M-64.6 19.1H38.8M-45.2 31.9H61.4"></path></g>
 <g transform="translate(310 580) rotate(90) scale(-1 1)">
-<path d="M-119 -61.2Q-119 -68 -112.2 -68L112.2 -68Q119 -68 119 -61.2L119 61.2Q119 68 112.2 68L34 68Q27.2 68 27.2 61.2L27.2 17.2Q27.2 16.3 26.3 16.3L-112.2 16.3Q-119 16.3 -119 9.5Z" class="f base"></path>
-<rect x="-119" y="-68" width="21.3" height="84.3" rx="6.8" class="f pad"></rect>
-<rect x="97.7" y="-68" width="21.3" height="84.3" rx="6.8" class="f pad"></rect>
-<rect x="-97.7" y="-41.7" width="62" height="57.1" rx="6" class="f soft"></rect>
-<rect x="-34.8" y="-41.7" width="62" height="57.1" rx="6" class="f soft"></rect>
-<path d="M28 -34.9Q28 -41.7 34.8 -41.7L90.1 -41.7Q96.9 -41.7 96.9 -34.9L96.9 14.6Q96.9 17.2 99.4 17.2L111.3 17.2Q118.1 17.2 118.1 24L118.1 60.4Q118.1 67.2 111.3 67.2L34.8 67.2Q28 67.2 28 60.4Z" class="f soft"></path>
-<rect x="-96.9" y="-61.2" width="60.3" height="21.3" rx="7.6" class="f soft"></rect>
-<rect x="-34" y="-61.2" width="60.3" height="21.3" rx="7.6" class="f soft"></rect>
-<rect x="28.9" y="-61.2" width="68" height="21.3" rx="7.6" class="f soft"></rect></g>
+<path class="f base" d="M-119 -61.2Q-119 -68 -112.2 -68L112.2 -68Q119 -68 119 -61.2L119 61.2Q119 68 112.2 68L34 68Q27.2 68 27.2 61.2L27.2 17.2Q27.2 16.3 26.3 16.3L-112.2 16.3Q-119 16.3 -119 9.5Z"></path>
+<rect class="f pad" height="84.3" rx="6.8" width="21.3" x="-119" y="-68"></rect>
+<rect class="f pad" height="84.3" rx="6.8" width="21.3" x="97.7" y="-68"></rect>
+<rect class="f soft" height="57.1" rx="6" width="62" x="-97.7" y="-41.7"></rect>
+<rect class="f soft" height="57.1" rx="6" width="62" x="-34.8" y="-41.7"></rect>
+<path class="f soft" d="M28 -34.9Q28 -41.7 34.8 -41.7L90.1 -41.7Q96.9 -41.7 96.9 -34.9L96.9 14.6Q96.9 17.2 99.4 17.2L111.3 17.2Q118.1 17.2 118.1 24L118.1 60.4Q118.1 67.2 111.3 67.2L34.8 67.2Q28 67.2 28 60.4Z"></path>
+<rect class="f soft" height="21.3" rx="7.6" width="60.3" x="-96.9" y="-61.2"></rect>
+<rect class="f soft" height="21.3" rx="7.6" width="60.3" x="-34" y="-61.2"></rect>
+<rect class="f soft" height="21.3" rx="7.6" width="68" x="28.9" y="-61.2"></rect></g>
 <g transform="translate(215 738) rotate(180)">
-<rect x="-38.3" y="-38.3" width="76.5" height="76.5" rx="13.8" class="f base"></rect>
-<rect x="-23.8" y="-19.9" width="47.6" height="57.3" rx="6.8" class="f soft"></rect>
-<path d="M-31.4 34.9Q-38.3 34.9 -38.3 28.1L-38.3 -22.9Q-38.3 -38.3 -22.9 -38.3L22.9 -38.3Q38.3 -38.3 38.3 -22.9L38.3 28.1Q38.3 34.9 31.4 34.9L31.4 34.9Q24.6 34.9 24.6 28.1L24.6 -14.8Q24.6 -19.9 19.5 -19.9L-19.5 -19.9Q-24.6 -19.9 -24.6 -14.8L-24.6 28.1Q-24.6 34.9 -31.4 34.9Z" class="f pad"></path></g>
+<rect class="f base" height="76.5" rx="13.8" width="76.5" x="-38.3" y="-38.3"></rect>
+<rect class="f soft" height="57.3" rx="6.8" width="47.6" x="-23.8" y="-19.9"></rect>
+<path class="f pad" d="M-31.4 34.9Q-38.3 34.9 -38.3 28.1L-38.3 -22.9Q-38.3 -38.3 -22.9 -38.3L22.9 -38.3Q38.3 -38.3 38.3 -22.9L38.3 28.1Q38.3 34.9 31.4 34.9L31.4 34.9Q24.6 34.9 24.6 28.1L24.6 -14.8Q24.6 -19.9 19.5 -19.9L-19.5 -19.9Q-24.6 -19.9 -24.6 -14.8L-24.6 28.1Q-24.6 34.9 -31.4 34.9Z"></path></g>
 <g transform="translate(188 620) rotate(90)">
-<rect x="-46.8" y="-25.5" width="93.5" height="51" rx="8.5" class="f base"></rect>
-<rect x="-46.8" y="-25.5" width="93.5" height="51" rx="8.5" class="f wood"></rect>
-<path d="M-43.4 -19.1H17.3M-21.7 -6.4H43.4M-39 6.4H32.5M-13 19.1H43.4" class="f fine"></path>
+<rect class="f base" height="51" rx="8.5" width="93.5" x="-46.8" y="-25.5"></rect>
+<rect class="f wood" height="51" rx="8.5" width="93.5" x="-46.8" y="-25.5"></rect>
+<path class="f fine" d="M-43.4 -19.1H17.3M-21.7 -6.4H43.4M-39 6.4H32.5M-13 19.1H43.4"></path>
 <g transform="translate(-18.7 2) rotate(14)">
-<rect x="-9.3" y="-12.8" width="18.7" height="25.5" rx="0.8" class="f pad"></rect>
-<path d="M-6 -7.6h11.9m0 4.3h-11.9" class="f thin"></path></g>
-<circle cx="22.4" cy="-4.1" r="11" class="f pad"></circle>
-<circle cx="19.9" cy="-2.4" r="3.4" class="f knob"></circle>
-<circle cx="26.7" cy="-6.6" r="2.2" class="f knob"></circle></g>
+<rect class="f pad" height="25.5" rx="0.8" width="18.7" x="-9.3" y="-12.8"></rect>
+<path class="f thin" d="M-6 -7.6h11.9m0 4.3h-11.9"></path></g>
+<circle class="f pad" cx="22.4" cy="-4.1" r="11"></circle>
+<circle class="f knob" cx="19.9" cy="-2.4" r="3.4"></circle>
+<circle class="f knob" cx="26.7" cy="-6.6" r="2.2"></circle></g>
 <g transform="translate(600 770)">
-<circle cx="0" cy="0" r="10" class="f base"></circle>
-<circle cx="0" cy="0" r="7.5" class="f soil"></circle>
-<path d="M1 -0.7Q9.6 0 12.6 -9.2Q3 -9.1 1 -0.7Z" class="f lf"></path>
-<path d="M0.9 0.9Q1.7 9.5 11.2 10.9Q9.5 1.4 0.9 0.9Z" class="f lf"></path>
-<path d="M-0.7 1Q-9 3.3 -8.7 13Q0.3 9.6 -0.7 1Z" class="f lf"></path>
-<path d="M-1.1 -0.5Q-4.8 -8.3 -14.3 -6.4Q-9.4 2 -1.1 -0.5Z" class="f lf"></path>
-<path d="M0 -1.3Q5.6 -10.6 0 -21.3Q-5.6 -10.6 0 -1.3Z" class="f lf"></path>
-<path d="M1.2 -0.2Q11.1 3.7 20.3 -3.6Q9.2 -7.3 1.2 -0.2Z" class="f lf"></path>
-<path d="M0.4 1.2Q-1.7 11.9 7.3 20Q8.9 8.1 0.4 1.2Z" class="f lf"></path>
-<path d="M-1.1 0.6Q-11.7 0.3 -17.9 10.3Q-6.1 10 -1.1 0.6Z" class="f lf"></path>
-<path d="M-0.8 -1Q-2.5 -11.8 -13.7 -16.3Q-11.1 -4.5 -0.8 -1Z" class="f lf"></path>
-<path d="M2 -1.5L10.7 -7.8M1.8 1.7L9.6 9.2M-1.4 2.1L-7.4 11M-2.3 -1L-12.1 -5.4M0 -2.5L0 -18.1M2.5 -0.4L17.3 -3M0.9 2.3L6.2 17M-2.2 1.3L-15.2 8.8M-1.6 -1.9L-11.6 -13.8" class="f vn"></path></g>
+<circle class="f base" cx="0" cy="0" r="10"></circle>
+<circle class="f soil" cx="0" cy="0" r="7.5"></circle>
+<path class="f lf" d="M1 -0.7Q9.6 0 12.6 -9.2Q3 -9.1 1 -0.7Z"></path>
+<path class="f lf" d="M0.9 0.9Q1.7 9.5 11.2 10.9Q9.5 1.4 0.9 0.9Z"></path>
+<path class="f lf" d="M-0.7 1Q-9 3.3 -8.7 13Q0.3 9.6 -0.7 1Z"></path>
+<path class="f lf" d="M-1.1 -0.5Q-4.8 -8.3 -14.3 -6.4Q-9.4 2 -1.1 -0.5Z"></path>
+<path class="f lf" d="M0 -1.3Q5.6 -10.6 0 -21.3Q-5.6 -10.6 0 -1.3Z"></path>
+<path class="f lf" d="M1.2 -0.2Q11.1 3.7 20.3 -3.6Q9.2 -7.3 1.2 -0.2Z"></path>
+<path class="f lf" d="M0.4 1.2Q-1.7 11.9 7.3 20Q8.9 8.1 0.4 1.2Z"></path>
+<path class="f lf" d="M-1.1 0.6Q-11.7 0.3 -17.9 10.3Q-6.1 10 -1.1 0.6Z"></path>
+<path class="f lf" d="M-0.8 -1Q-2.5 -11.8 -13.7 -16.3Q-11.1 -4.5 -0.8 -1Z"></path>
+<path class="f vn" d="M2 -1.5L10.7 -7.8M1.8 1.7L9.6 9.2M-1.4 2.1L-7.4 11M-2.3 -1L-12.1 -5.4M0 -2.5L0 -18.1M2.5 -0.4L17.3 -3M0.9 2.3L6.2 17M-2.2 1.3L-15.2 8.8M-1.6 -1.9L-11.6 -13.8"></path></g>
 <g transform="translate(575 560)">
-<path d="M0.0 -43.9L7.3 -31.9L19.1 -39.6L20.4 -25.6L34.4 -27.4L29.5 -14.2L42.8 -9.8L32.7 -0.0L42.8 9.8L29.5 14.2L34.4 27.4L20.4 25.6L19.1 39.6L7.3 31.9L0.0 43.9L-7.3 31.9L-19.1 39.6L-20.4 25.6L-34.4 27.4L-29.5 14.2L-42.8 9.8L-32.7 0.0L-42.8 -9.8L-29.5 -14.2L-34.4 -27.4L-20.4 -25.6L-19.1 -39.6L-7.3 -31.9Z" class="f base"></path>
+<path class="f base" d="M0.0 -43.9L7.3 -31.9L19.1 -39.6L20.4 -25.6L34.4 -27.4L29.5 -14.2L42.8 -9.8L32.7 -0.0L42.8 9.8L29.5 14.2L34.4 27.4L20.4 25.6L19.1 39.6L7.3 31.9L0.0 43.9L-7.3 31.9L-19.1 39.6L-20.4 25.6L-34.4 27.4L-29.5 14.2L-42.8 9.8L-32.7 0.0L-42.8 -9.8L-29.5 -14.2L-34.4 -27.4L-20.4 -25.6L-19.1 -39.6L-7.3 -31.9Z"></path>
 <g transform="scale(0.935)">
 <g transform="translate(-37 36) rotate(20)">
-<path fill="#c2413b99" stroke="#c2413b" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M-11 -9h22v18h-22Z"></path>
-<path fill="none" stroke="#fff4d6" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M0 -9v18M-11 0h22"></path></g>
+<path d="M-11 -9h22v18h-22Z" fill="#c2413b99" stroke="#c2413b" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
+<path d="M0 -9v18M-11 0h22" fill="none" stroke="#fff4d6" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path></g>
 <g transform="translate(38 35) rotate(-28)">
-<path fill="#4f7fc499" stroke="#4f7fc4" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M-9 -11h18v22h-18Z"></path>
-<path fill="none" stroke="#fff4d6" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M0 -11v22M-9 0h18"></path></g>
+<path d="M-9 -11h18v22h-18Z" fill="#4f7fc499" stroke="#4f7fc4" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
+<path d="M0 -11v22M-9 0h18" fill="none" stroke="#fff4d6" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path></g>
 <g transform="translate(41 -33) rotate(12)">
-<path fill="#c99a3a99" stroke="#c99a3a" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M-8.5 -8.5h17v17h-17Z"></path>
-<path fill="none" stroke="#fff4d6" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M0 -8.5v17M-8.5 0h17"></path></g>
-<path fill="#1f5a3ce6" stroke="#5fae7d" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M0.0 -47.0L7.8 -34.1L20.4 -42.3L21.8 -27.4L36.7 -29.3L31.5 -15.2L45.8 -10.5L35.0 -0.0L45.8 10.5L31.5 15.2L36.7 29.3L21.8 27.4L20.4 42.3L7.8 34.1L0.0 47.0L-7.8 34.1L-20.4 42.3L-21.8 27.4L-36.7 29.3L-31.5 15.2L-45.8 10.5L-35.0 0.0L-45.8 -10.5L-31.5 -15.2L-36.7 -29.3L-21.8 -27.4L-20.4 -42.3L-7.8 -34.1Z"></path>
-<path fill="#2a7048e6" stroke="#74c290" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M5.2 -32.6L9.4 -21.0L20.8 -25.6L18.6 -13.5L30.8 -11.8L22.9 -2.4L32.6 5.2L21.0 9.4L25.6 20.8L13.5 18.6L11.8 30.8L2.4 22.9L-5.2 32.6L-9.4 21.0L-20.8 25.6L-18.6 13.5L-30.8 11.8L-22.9 2.4L-32.6 -5.2L-21.0 -9.4L-25.6 -20.8L-13.5 -18.6L-11.8 -30.8L-2.4 -22.9Z"></path>
-<path fill="#378857e6" stroke="#8fd6a6" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M0.0 -20.0L4.0 -12.4L11.8 -16.2L10.5 -7.6L19.0 -6.2L13.0 -0.0L19.0 6.2L10.5 7.6L11.8 16.2L4.0 12.4L0.0 20.0L-4.0 12.4L-11.8 16.2L-10.5 7.6L-19.0 6.2L-13.0 0.0L-19.0 -6.2L-10.5 -7.6L-11.8 -16.2L-4.0 -12.4Z"></path>
-<path fill="#ffd76a" stroke="#fff1bf" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M0.0 -11.0L2.7 -3.7L10.5 -3.4L4.4 1.4L6.5 8.9L0.0 4.6L-6.5 8.9L-4.4 1.4L-10.5 -3.4L-2.7 -3.7Z"></path></g></g>
+<path d="M-8.5 -8.5h17v17h-17Z" fill="#c99a3a99" stroke="#c99a3a" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
+<path d="M0 -8.5v17M-8.5 0h17" fill="none" stroke="#fff4d6" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path></g>
+<path d="M0.0 -47.0L7.8 -34.1L20.4 -42.3L21.8 -27.4L36.7 -29.3L31.5 -15.2L45.8 -10.5L35.0 -0.0L45.8 10.5L31.5 15.2L36.7 29.3L21.8 27.4L20.4 42.3L7.8 34.1L0.0 47.0L-7.8 34.1L-20.4 42.3L-21.8 27.4L-36.7 29.3L-31.5 15.2L-45.8 10.5L-35.0 0.0L-45.8 -10.5L-31.5 -15.2L-36.7 -29.3L-21.8 -27.4L-20.4 -42.3L-7.8 -34.1Z" fill="#1f5a3ce6" stroke="#5fae7d" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
+<path d="M5.2 -32.6L9.4 -21.0L20.8 -25.6L18.6 -13.5L30.8 -11.8L22.9 -2.4L32.6 5.2L21.0 9.4L25.6 20.8L13.5 18.6L11.8 30.8L2.4 22.9L-5.2 32.6L-9.4 21.0L-20.8 25.6L-18.6 13.5L-30.8 11.8L-22.9 2.4L-32.6 -5.2L-21.0 -9.4L-25.6 -20.8L-13.5 -18.6L-11.8 -30.8L-2.4 -22.9Z" fill="#2a7048e6" stroke="#74c290" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
+<path d="M0.0 -20.0L4.0 -12.4L11.8 -16.2L10.5 -7.6L19.0 -6.2L13.0 -0.0L19.0 6.2L10.5 7.6L11.8 16.2L4.0 12.4L0.0 20.0L-4.0 12.4L-11.8 16.2L-10.5 7.6L-19.0 6.2L-13.0 0.0L-19.0 -6.2L-10.5 -7.6L-11.8 -16.2L-4.0 -12.4Z" fill="#378857e6" stroke="#8fd6a6" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
+<path d="M0.0 -11.0L2.7 -3.7L10.5 -3.4L4.4 1.4L6.5 8.9L0.0 4.6L-6.5 8.9L-4.4 1.4L-10.5 -3.4L-2.7 -3.7Z" fill="#ffd76a" stroke="#fff1bf" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path></g></g>
 <g transform="translate(840 430)">
-<rect x="-25.5" y="-25.5" width="51" height="51" rx="3.4" class="f base"></rect>
-<rect x="-25.5" y="-25.5" width="51" height="51" rx="3.4" class="f top"></rect>
-<path d="M-25.5 -16.1H25.5" class="f thin"></path>
-<rect x="-22.9" y="-22.9" width="15.3" height="4.3" rx="0.8" class="f thin"></rect>
-<circle cx="16.3" cy="-20.8" r="2" class="f knob"></circle>
-<circle cx="0" cy="4.1" r="15.3" class="f pad"></circle>
-<circle cx="0" cy="4.1" r="11.6" class="f hollow"></circle>
-<path d="M0 -1.3L0 -6M4.6 6.8L8.7 9.1M-4.6 6.8L-8.7 9.1" class="f fine"></path></g>
+<rect class="f base" height="51" rx="3.4" width="51" x="-25.5" y="-25.5"></rect>
+<rect class="f top" height="51" rx="3.4" width="51" x="-25.5" y="-25.5"></rect>
+<path class="f thin" d="M-25.5 -16.1H25.5"></path>
+<rect class="f thin" height="4.3" rx="0.8" width="15.3" x="-22.9" y="-22.9"></rect>
+<circle class="f knob" cx="16.3" cy="-20.8" r="2"></circle>
+<circle class="f pad" cx="0" cy="4.1" r="15.3"></circle>
+<circle class="f hollow" cx="0" cy="4.1" r="11.6"></circle>
+<path class="f fine" d="M0 -1.3L0 -6M4.6 6.8L8.7 9.1M-4.6 6.8L-8.7 9.1"></path></g>
 <g transform="translate(560 930) rotate(180)">
-<path d="M-33.3 -23.4Q-33.3 -27.6 -29.1 -27.6L29.1 -27.6Q33.3 -27.6 33.3 -23.4L33.3 23.4Q33.3 27.6 29.1 27.6L-29.1 27.6Q-33.3 27.6 -33.3 23.4ZM-59.5 -14Q-59.5 -16.6 -56.9 -16.6L-35.9 -16.6Q-33.3 -16.6 -33.3 -14L-33.3 14Q-33.3 16.6 -35.9 16.6L-56.9 16.6Q-59.5 16.6 -59.5 14ZM33.3 -14Q33.3 -16.6 35.9 -16.6L56.9 -16.6Q59.5 -16.6 59.5 -14L59.5 14Q59.5 16.6 56.9 16.6L35.9 16.6Q33.3 16.6 33.3 14Z" class="f base"></path>
-<rect x="-59.5" y="-16.6" width="26.2" height="33.1" rx="2.5" class="f top"></rect>
-<rect x="33.3" y="-16.6" width="26.2" height="33.1" rx="2.5" class="f top"></rect>
-<path d="M-51.6 -11.1V11.1M-46.4 -11.1V11.1M-41.2 -11.1V11.1M41.2 -11.1V11.1M46.4 -11.1V11.1M51.6 -11.1V11.1" class="f thin"></path>
-<rect x="-33.3" y="-27.6" width="66.6" height="43.4" rx="4.3" class="f soft"></rect>
-<circle cx="0" cy="-6.6" r="3.4" class="f thin"></circle>
-<path d="M-21.3 10.6H21.3" class="f rod"></path>
-<rect x="-33.3" y="16.6" width="66.6" height="11" rx="3.4" class="f pad"></rect>
-<circle cx="-18.7" cy="22.1" r="3.4" class="f knob"></circle>
-<circle cx="0" cy="22.1" r="3.4" class="f knob"></circle>
-<circle cx="18.7" cy="22.1" r="3.4" class="f knob"></circle></g>
-<path id="tv-sofa-tv" class="tv" transform="translate(58 590) rotate(270)" d="M-55.3 0H55.3"></path></g></svg>
-<svg class="moves" id="rd2" viewBox="0 0 940 1000" preserveAspectRatio="xMidYMid meet">
+<path class="f base" d="M-33.3 -23.4Q-33.3 -27.6 -29.1 -27.6L29.1 -27.6Q33.3 -27.6 33.3 -23.4L33.3 23.4Q33.3 27.6 29.1 27.6L-29.1 27.6Q-33.3 27.6 -33.3 23.4ZM-59.5 -14Q-59.5 -16.6 -56.9 -16.6L-35.9 -16.6Q-33.3 -16.6 -33.3 -14L-33.3 14Q-33.3 16.6 -35.9 16.6L-56.9 16.6Q-59.5 16.6 -59.5 14ZM33.3 -14Q33.3 -16.6 35.9 -16.6L56.9 -16.6Q59.5 -16.6 59.5 -14L59.5 14Q59.5 16.6 56.9 16.6L35.9 16.6Q33.3 16.6 33.3 14Z"></path>
+<rect class="f top" height="33.1" rx="2.5" width="26.2" x="-59.5" y="-16.6"></rect>
+<rect class="f top" height="33.1" rx="2.5" width="26.2" x="33.3" y="-16.6"></rect>
+<path class="f thin" d="M-51.6 -11.1V11.1M-46.4 -11.1V11.1M-41.2 -11.1V11.1M41.2 -11.1V11.1M46.4 -11.1V11.1M51.6 -11.1V11.1"></path>
+<rect class="f soft" height="43.4" rx="4.3" width="66.6" x="-33.3" y="-27.6"></rect>
+<circle class="f thin" cx="0" cy="-6.6" r="3.4"></circle>
+<path class="f rod" d="M-21.3 10.6H21.3"></path>
+<rect class="f pad" height="11" rx="3.4" width="66.6" x="-33.3" y="16.6"></rect>
+<circle class="f knob" cx="-18.7" cy="22.1" r="3.4"></circle>
+<circle class="f knob" cx="0" cy="22.1" r="3.4"></circle>
+<circle class="f knob" cx="18.7" cy="22.1" r="3.4"></circle></g>
+<path id="tv-sofa-tv" class="tv" d="M-55.3 0H55.3" transform="translate(58 590) rotate(270)"></path></g></svg>
+<svg id="rd2" class="moves" preserveAspectRatio="xMidYMid meet" viewBox="0 0 940 1000">
 <g transform="translate(0 0)">
-<ellipse clip-path="url(#cl-open)" class="radglow" cx="220" cy="797" rx="118" ry="28" fill="url(#rgl)"></ellipse>
+<ellipse class="radglow" clip-path="url(#cl-open)" cx="220" cy="797" fill="url(#rgl)" rx="118" ry="28"></ellipse>
 <path class="rad" d="M130 797L310 797"></path></g></svg>
-<svg class="moves" viewBox="0 0 940 1000" preserveAspectRatio="xMidYMid meet">
+<svg class="moves" preserveAspectRatio="xMidYMid meet" viewBox="0 0 940 1000">
 <g transform="translate(0 0)">
-<g class="bulbh spots twinkle" id="sh2-2">
+<g id="sh2-2" class="bulbh spots twinkle">
 <path d="M583 526h0" style="stroke: rgba(255, 59, 48, 0.25);"></path>
 <path d="M609 550h0" style="stroke: rgba(52, 199, 89, 0.25);"></path>
 <path d="M600 584h0" style="stroke: rgba(255, 204, 0, 0.25);"></path>
 <path d="M567 594h0" style="stroke: rgba(255, 59, 48, 0.25);"></path>
 <path d="M541 570h0" style="stroke: rgba(52, 199, 89, 0.25);"></path>
 <path d="M550 536h0" style="stroke: rgba(255, 204, 0, 0.25);"></path></g>
-<g class="bulbs spots twinkle on" id="st2-2">
+<g id="st2-2" class="bulbs spots twinkle on">
 <path d="M583 526h0" style="stroke: rgb(255, 59, 48);"></path>
 <path d="M609 550h0" style="stroke: rgb(52, 199, 89);"></path>
 <path d="M600 584h0" style="stroke: rgb(255, 204, 0);"></path>
 <path d="M567 594h0" style="stroke: rgb(255, 59, 48);"></path>
 <path d="M541 570h0" style="stroke: rgb(52, 199, 89);"></path>
 <path d="M550 536h0" style="stroke: rgb(255, 204, 0);"></path></g></g></svg>
-<svg class="walls" viewBox="0 0 940 1000" preserveAspectRatio="xMidYMid meet">
+<svg class="walls" preserveAspectRatio="xMidYMid meet" viewBox="0 0 940 1000">
 <g transform="translate(0 0)">
-<path class="bulbh" id="sh4-0" d="M60 830L340 870L615 830" style="display: none;"></path>
-<path class="bulbs" id="st4-0" d="M60 830L340 870L615 830" style="display: none;"></path>
-<path class="vtrail" id="vtrail-robot-down" d=""></path>
+<path id="sh4-0" class="bulbh" d="M60 830L340 870L615 830" style="display: none;"></path>
+<path id="st4-0" class="bulbs" d="M60 830L340 870L615 830" style="display: none;"></path>
+<path id="vtrail-robot-down" class="vtrail" d=""></path>
 <g class="wsh">
-<path d="M40 40H80 M165 40H290 M540 40H635V380H890V805H860 M670 805H510 M420 805H320 M120 805H40V700 M40 480V40" stroke-width="21" transform="translate(0 2)" opacity=".5"></path>
-<path d="M210 40V380 M40 380H75 M150 380H260 M430 380H635V420 M635 495V805" stroke-width="17" transform="translate(0 2)" opacity=".5"></path>
+<path d="M40 40H80 M165 40H290 M540 40H635V380H890V805H860 M670 805H510 M420 805H320 M120 805H40V700 M40 480V40" opacity=".5" stroke-width="21" transform="translate(0 2)"></path>
+<path d="M210 40V380 M40 380H75 M150 380H260 M430 380H635V420 M635 495V805" opacity=".5" stroke-width="17" transform="translate(0 2)"></path>
 <path d="M40 40H80 M165 40H290 M540 40H635V380H890V805H860 M670 805H510 M420 805H320 M120 805H40V700 M40 480V40" stroke-width="15" transform="translate(0 3)"></path>
 <path d="M210 40V380 M40 380H75 M150 380H260 M430 380H635V420 M635 495V805" stroke-width="11" transform="translate(0 3)"></path></g>
 <path class="win1" d="M290 40H540 M40 480V700 M120 805H320"></path>
@@ -294,87 +294,87 @@
 <path class="swing" d="M420 805A90 90 0 0 1 510 715"></path>
 <path class="leaf" d="M420 805H510"></path></g></g></svg>
 <div class="wxp"><i class="sn" style="left:calc(var(--k)*40px);top:calc(var(--k)*805px);height:calc(var(--k)*4.1px);--way:calc(var(--k)*166px);animation-duration:5.08s;animation-delay:-3.71s"></i><i class="sn" style="left:calc(var(--k)*357px);top:calc(var(--k)*805px);height:calc(var(--k)*5.6px);--way:calc(var(--k)*164px);animation-duration:3.68s;animation-delay:-2.00s"></i><i class="sn" style="left:calc(var(--k)*447px);top:calc(var(--k)*805px);height:calc(var(--k)*5.8px);--way:calc(var(--k)*164px);animation-duration:4.93s;animation-delay:-1.84s"></i><i class="sn" style="left:calc(var(--k)*461px);top:calc(var(--k)*805px);height:calc(var(--k)*3.4px);--way:calc(var(--k)*167px);animation-duration:3.87s;animation-delay:-1.81s"></i><i class="sn" style="left:calc(var(--k)*589px);top:calc(var(--k)*805px);height:calc(var(--k)*3.6px);--way:calc(var(--k)*166px);animation-duration:4.24s;animation-delay:-3.91s"></i><i class="sn" style="left:calc(var(--k)*450px);top:calc(var(--k)*805px);height:calc(var(--k)*5px);--way:calc(var(--k)*165px);animation-duration:3.43s;animation-delay:-3.12s"></i><i class="sn" style="left:calc(var(--k)*261px);top:calc(var(--k)*805px);height:calc(var(--k)*5.9px);--way:calc(var(--k)*164px);animation-duration:4.65s;animation-delay:-0.71s"></i><i class="sn" style="left:calc(var(--k)*217px);top:calc(var(--k)*805px);height:calc(var(--k)*4.1px);--way:calc(var(--k)*166px);animation-duration:3.41s;animation-delay:-1.90s"></i><i class="sn" style="left:calc(var(--k)*474px);top:calc(var(--k)*805px);height:calc(var(--k)*3.4px);--way:calc(var(--k)*167px);animation-duration:4.90s;animation-delay:-2.75s"></i><i class="sn" style="left:calc(var(--k)*343px);top:calc(var(--k)*805px);height:calc(var(--k)*3.8px);--way:calc(var(--k)*166px);animation-duration:3.46s;animation-delay:-0.19s"></i><i class="sn" style="left:calc(var(--k)*257px);top:calc(var(--k)*805px);height:calc(var(--k)*5.3px);--way:calc(var(--k)*165px);animation-duration:3.41s;animation-delay:-1.75s"></i><i class="sn" style="left:calc(var(--k)*139px);top:calc(var(--k)*805px);height:calc(var(--k)*4.1px);--way:calc(var(--k)*166px);animation-duration:4.61s;animation-delay:-1.95s"></i><i class="sn" style="left:calc(var(--k)*238px);top:calc(var(--k)*805px);height:calc(var(--k)*5.2px);--way:calc(var(--k)*165px);animation-duration:4.98s;animation-delay:-4.51s"></i><i class="sn" style="left:calc(var(--k)*312px);top:calc(var(--k)*805px);height:calc(var(--k)*5.2px);--way:calc(var(--k)*165px);animation-duration:3.93s;animation-delay:-2.03s"></i><i class="sn" style="left:calc(var(--k)*340px);top:calc(var(--k)*805px);height:calc(var(--k)*6.2px);--way:calc(var(--k)*164px);animation-duration:4.46s;animation-delay:-3.16s"></i><i class="sn" style="left:calc(var(--k)*189px);top:calc(var(--k)*805px);height:calc(var(--k)*4.3px);--way:calc(var(--k)*166px);animation-duration:4.70s;animation-delay:-1.84s"></i><i class="sn" style="left:calc(var(--k)*513px);top:calc(var(--k)*805px);height:calc(var(--k)*3.6px);--way:calc(var(--k)*166px);animation-duration:3.62s;animation-delay:-0.28s"></i><i class="sn" style="left:calc(var(--k)*282px);top:calc(var(--k)*805px);height:calc(var(--k)*3.4px);--way:calc(var(--k)*167px);animation-duration:3.34s;animation-delay:-0.73s"></i><i class="sn" style="left:calc(var(--k)*416px);top:calc(var(--k)*805px);height:calc(var(--k)*4.7px);--way:calc(var(--k)*165px);animation-duration:4.03s;animation-delay:-0.56s"></i><i class="sn" style="left:calc(var(--k)*589px);top:calc(var(--k)*805px);height:calc(var(--k)*6px);--way:calc(var(--k)*164px);animation-duration:3.45s;animation-delay:-3.13s"></i><i class="sn" style="left:calc(var(--k)*493px);top:calc(var(--k)*805px);height:calc(var(--k)*3.2px);--way:calc(var(--k)*167px);animation-duration:4.98s;animation-delay:-0.38s"></i><i class="sn" style="left:calc(var(--k)*41px);top:calc(var(--k)*805px);height:calc(var(--k)*3.9px);--way:calc(var(--k)*166px);animation-duration:3.75s;animation-delay:-1.83s"></i><i class="sn" style="left:calc(var(--k)*449px);top:calc(var(--k)*805px);height:calc(var(--k)*6px);--way:calc(var(--k)*164px);animation-duration:4.94s;animation-delay:-1.85s"></i><i class="sn" style="left:calc(var(--k)*572px);top:calc(var(--k)*805px);height:calc(var(--k)*4.8px);--way:calc(var(--k)*165px);animation-duration:5.89s;animation-delay:-5.38s"></i><i class="sn" style="left:calc(var(--k)*419px);top:calc(var(--k)*805px);height:calc(var(--k)*3.3px);--way:calc(var(--k)*167px);animation-duration:3.49s;animation-delay:-0.66s"></i><i class="sn" style="left:calc(var(--k)*616px);top:calc(var(--k)*805px);height:calc(var(--k)*5.4px);--way:calc(var(--k)*165px);animation-duration:4.86s;animation-delay:-1.08s"></i><i class="sn" style="left:calc(var(--k)*164px);top:calc(var(--k)*805px);height:calc(var(--k)*3.4px);--way:calc(var(--k)*167px);animation-duration:3.71s;animation-delay:-2.60s"></i><i class="sn" style="left:calc(var(--k)*465px);top:calc(var(--k)*805px);height:calc(var(--k)*3.3px);--way:calc(var(--k)*167px);animation-duration:5.48s;animation-delay:-5.03s"></i><i class="sn" style="left:calc(var(--k)*118px);top:calc(var(--k)*805px);height:calc(var(--k)*6.1px);--way:calc(var(--k)*164px);animation-duration:5.69s;animation-delay:-5.02s"></i><i class="sn" style="left:calc(var(--k)*553px);top:calc(var(--k)*805px);height:calc(var(--k)*6.3px);--way:calc(var(--k)*164px);animation-duration:3.65s;animation-delay:-1.53s"></i><i class="sn" style="left:calc(var(--k)*188px);top:calc(var(--k)*805px);height:calc(var(--k)*6px);--way:calc(var(--k)*164px);animation-duration:4.46s;animation-delay:-1.05s"></i><i class="sn" style="left:calc(var(--k)*281px);top:calc(var(--k)*805px);height:calc(var(--k)*5px);--way:calc(var(--k)*165px);animation-duration:4.62s;animation-delay:-2.87s"></i><i class="sn" style="left:calc(var(--k)*477px);top:calc(var(--k)*805px);height:calc(var(--k)*5.5px);--way:calc(var(--k)*164px);animation-duration:4.41s;animation-delay:-0.88s"></i><i class="sn" style="left:calc(var(--k)*225px);top:calc(var(--k)*805px);height:calc(var(--k)*6.4px);--way:calc(var(--k)*164px);animation-duration:3.90s;animation-delay:-3.40s"></i><i class="sn" style="left:calc(var(--k)*586px);top:calc(var(--k)*805px);height:calc(var(--k)*5.3px);--way:calc(var(--k)*165px);animation-duration:5.32s;animation-delay:-2.65s"></i><i class="sn" style="left:calc(var(--k)*372px);top:calc(var(--k)*805px);height:calc(var(--k)*6.2px);--way:calc(var(--k)*164px);animation-duration:4.24s;animation-delay:-0.79s"></i><i class="sn" style="left:calc(var(--k)*306px);top:calc(var(--k)*805px);height:calc(var(--k)*5.3px);--way:calc(var(--k)*165px);animation-duration:4.17s;animation-delay:-2.34s"></i><i class="sn" style="left:calc(var(--k)*342px);top:calc(var(--k)*805px);height:calc(var(--k)*4.4px);--way:calc(var(--k)*166px);animation-duration:3.72s;animation-delay:-0.10s"></i><i class="sn" style="left:calc(var(--k)*218px);top:calc(var(--k)*805px);height:calc(var(--k)*3.8px);--way:calc(var(--k)*166px);animation-duration:3.78s;animation-delay:-1.10s"></i><i class="sn" style="left:calc(var(--k)*180px);top:calc(var(--k)*805px);height:calc(var(--k)*4.6px);--way:calc(var(--k)*165px);animation-duration:5.58s;animation-delay:-4.31s"></i><i class="rn" style="left:calc(var(--k)*530px);top:calc(var(--k)*805px);height:calc(var(--k)*11px);--way:calc(var(--k)*159px);animation-duration:0.55s;animation-delay:-0.38s"></i><i class="rn" style="left:calc(var(--k)*611px);top:calc(var(--k)*805px);height:calc(var(--k)*11px);--way:calc(var(--k)*159px);animation-duration:0.59s;animation-delay:-0.36s"></i><i class="rn" style="left:calc(var(--k)*471px);top:calc(var(--k)*805px);height:calc(var(--k)*11px);--way:calc(var(--k)*159px);animation-duration:0.91s;animation-delay:-0.12s"></i><i class="rn" style="left:calc(var(--k)*88px);top:calc(var(--k)*805px);height:calc(var(--k)*11px);--way:calc(var(--k)*159px);animation-duration:0.88s;animation-delay:-0.01s"></i><i class="rn" style="left:calc(var(--k)*400px);top:calc(var(--k)*805px);height:calc(var(--k)*11px);--way:calc(var(--k)*159px);animation-duration:0.82s;animation-delay:-0.11s"></i><i class="rn" style="left:calc(var(--k)*160px);top:calc(var(--k)*805px);height:calc(var(--k)*11px);--way:calc(var(--k)*159px);animation-duration:0.79s;animation-delay:-0.36s"></i><i class="rn" style="left:calc(var(--k)*631px);top:calc(var(--k)*805px);height:calc(var(--k)*11px);--way:calc(var(--k)*159px);animation-duration:0.62s;animation-delay:-0.48s"></i><i class="rn" style="left:calc(var(--k)*276px);top:calc(var(--k)*805px);height:calc(var(--k)*11px);--way:calc(var(--k)*159px);animation-duration:0.89s;animation-delay:-0.21s"></i><i class="rn" style="left:calc(var(--k)*521px);top:calc(var(--k)*805px);height:calc(var(--k)*11px);--way:calc(var(--k)*159px);animation-duration:0.84s;animation-delay:-0.78s"></i><i class="rn" style="left:calc(var(--k)*343px);top:calc(var(--k)*805px);height:calc(var(--k)*11px);--way:calc(var(--k)*159px);animation-duration:0.81s;animation-delay:-0.49s"></i><i class="rn" style="left:calc(var(--k)*141px);top:calc(var(--k)*805px);height:calc(var(--k)*11px);--way:calc(var(--k)*159px);animation-duration:0.77s;animation-delay:-0.50s"></i><i class="rn" style="left:calc(var(--k)*371px);top:calc(var(--k)*805px);height:calc(var(--k)*11px);--way:calc(var(--k)*159px);animation-duration:0.53s;animation-delay:-0.04s"></i><i class="rn" style="left:calc(var(--k)*286px);top:calc(var(--k)*805px);height:calc(var(--k)*11px);--way:calc(var(--k)*159px);animation-duration:0.93s;animation-delay:-0.01s"></i><i class="rn" style="left:calc(var(--k)*286px);top:calc(var(--k)*805px);height:calc(var(--k)*11px);--way:calc(var(--k)*159px);animation-duration:0.79s;animation-delay:-0.73s"></i><i class="rn" style="left:calc(var(--k)*503px);top:calc(var(--k)*805px);height:calc(var(--k)*11px);--way:calc(var(--k)*159px);animation-duration:0.70s;animation-delay:-0.60s"></i><i class="rn" style="left:calc(var(--k)*613px);top:calc(var(--k)*805px);height:calc(var(--k)*11px);--way:calc(var(--k)*159px);animation-duration:0.62s;animation-delay:-0.36s"></i><i class="rn" style="left:calc(var(--k)*247px);top:calc(var(--k)*805px);height:calc(var(--k)*11px);--way:calc(var(--k)*159px);animation-duration:0.68s;animation-delay:-0.34s"></i><i class="rn" style="left:calc(var(--k)*378px);top:calc(var(--k)*805px);height:calc(var(--k)*11px);--way:calc(var(--k)*159px);animation-duration:0.62s;animation-delay:-0.39s"></i><i class="rn" style="left:calc(var(--k)*474px);top:calc(var(--k)*805px);height:calc(var(--k)*11px);--way:calc(var(--k)*159px);animation-duration:0.57s;animation-delay:-0.56s"></i><i class="rn" style="left:calc(var(--k)*301px);top:calc(var(--k)*805px);height:calc(var(--k)*11px);--way:calc(var(--k)*159px);animation-duration:0.54s;animation-delay:-0.53s"></i><i class="rn" style="left:calc(var(--k)*253px);top:calc(var(--k)*805px);height:calc(var(--k)*11px);--way:calc(var(--k)*159px);animation-duration:0.74s;animation-delay:-0.65s"></i><i class="rn" style="left:calc(var(--k)*461px);top:calc(var(--k)*805px);height:calc(var(--k)*11px);--way:calc(var(--k)*159px);animation-duration:0.54s;animation-delay:-0.43s"></i><i class="rn" style="left:calc(var(--k)*163px);top:calc(var(--k)*805px);height:calc(var(--k)*11px);--way:calc(var(--k)*159px);animation-duration:0.58s;animation-delay:-0.06s"></i><i class="rn" style="left:calc(var(--k)*585px);top:calc(var(--k)*805px);height:calc(var(--k)*11px);--way:calc(var(--k)*159px);animation-duration:0.63s;animation-delay:-0.45s"></i><i class="rn" style="left:calc(var(--k)*359px);top:calc(var(--k)*805px);height:calc(var(--k)*11px);--way:calc(var(--k)*159px);animation-duration:0.56s;animation-delay:-0.32s"></i><i class="rn" style="left:calc(var(--k)*560px);top:calc(var(--k)*805px);height:calc(var(--k)*11px);--way:calc(var(--k)*159px);animation-duration:0.61s;animation-delay:-0.27s"></i></div>
-<div class="over" id="over">
-<div class="rchip sm" id="rc0" data-room="0" style="left:13.298%;top:34.000%">
+<div id="over" class="over">
+<div id="rc0" class="rchip sm" data-room="0" style="left:13.298%;top:34.000%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Hall</div>
-<div class="v" id="rv0"></div></div>
-<div class="rchip" id="rc1" data-room="1" style="left:45.745%;top:34.000%">
+<div id="rv0" class="v"></div></div>
+<div id="rc1" class="rchip" data-room="1" style="left:45.745%;top:34.000%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Kitchen</div>
-<div class="v" id="rv1" style="color: rgb(255, 202, 100);">72.1°</div></div>
-<div class="rchip occ" id="rc2" data-room="2" style="left:36.170%;top:77.000%">
+<div id="rv1" class="v" style="color: rgb(255, 202, 100);">72.1°</div></div>
+<div id="rc2" class="rchip occ" data-room="2" style="left:36.170%;top:77.000%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Living room</div>
-<div class="v" id="rv2" style="color: rgb(219, 212, 120);">70.5° · 41%</div></div>
-<div class="rchip" id="rc3" data-room="3" style="left:81.064%;top:70.000%">
+<div id="rv2" class="v" style="color: rgb(219, 212, 120);">70.5° · 41%</div></div>
+<div id="rc3" class="rchip" data-room="3" style="left:81.064%;top:70.000%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Garage</div>
-<div class="v" id="rv3">Dryer cooling down</div></div>
-<div class="rchip" id="rc4" data-room="4" style="left:36.170%;top:93.000%">
+<div id="rv3" class="v">Dryer cooling down</div></div>
+<div id="rc4" class="rchip" data-room="4" style="left:36.170%;top:93.000%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Garden</div>
-<div class="v" id="rv4" style="color: rgb(77, 163, 255);">39.2°</div></div>
-<div class="fx" id="fx0-0" data-fx="0-0" style="left: 9.574%; top: 15%; --lc: 255,200,97;" title="Hall">
+<div id="rv4" class="v" style="color: rgb(77, 163, 255);">39.2°</div></div>
+<div id="fx0-0" class="fx" data-fx="0-0" style="left: 9.574%; top: 15%; --lc: 255,200,97;" title="Hall">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div class="fx" id="fx1-0" data-fx="1-0" style="left: 44.681%; top: 20%; --lc: 255,200,97;" title="Ceiling">
+<div id="fx1-0" class="fx" data-fx="1-0" style="left: 44.681%; top: 20%; --lc: 255,200,97;" title="Ceiling">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div class="fx on" id="fx1-1" data-fx="1-1" style="left: 53.191%; top: 8%; --lc: 255,200,97;" title="Shelf · 100%">
+<div id="fx1-1" class="fx on" data-fx="1-1" style="left: 53.191%; top: 8%; --lc: 255,200,97;" title="Shelf · 100%">
 <ha-icon icon="mdi:led-strip-variant"></ha-icon></div>
-<div class="fx on" id="fx2-0" data-fx="2-0" style="left: 36.17%; top: 59%; --lc: 255,190,110;" title="Ceiling · 78%">
+<div id="fx2-0" class="fx on" data-fx="2-0" style="left: 36.17%; top: 59%; --lc: 255,190,110;" title="Ceiling · 78%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div class="fx" id="fx2-1" data-fx="2-1" style="left: 62.766%; top: 44%; --lc: 255,200,97;" title="Reading">
+<div id="fx2-1" class="fx" data-fx="2-1" style="left: 62.766%; top: 44%; --lc: 255,200,97;" title="Reading">
 <ha-icon icon="mdi:floor-lamp"></ha-icon></div>
-<div class="fx on" id="fx2-2" data-fx="2-2" style="left: 61.17%; top: 56%; --lc: 255,59,48;" title="Christmas tree · 100%">
+<div id="fx2-2" class="fx on" data-fx="2-2" style="left: 61.17%; top: 56%; --lc: 255,59,48;" title="Christmas tree · 100%">
 <ha-icon icon="mdi:pine-tree"></ha-icon></div>
-<div class="fx" id="fx3-0" data-fx="3-0" style="left: 81.064%; top: 56%; --lc: 255,200,97;" title="Garage">
+<div id="fx3-0" class="fx" data-fx="3-0" style="left: 81.064%; top: 56%; --lc: 255,200,97;" title="Garage">
 <ha-icon icon="mdi:track-light"></ha-icon></div>
-<div class="fx na" id="fx4-0" data-fx="4-0" style="left: 9.574%; top: 86%; display: none; --lc: 255,200,97;" title="Garden string">
+<div id="fx4-0" class="fx na" data-fx="4-0" style="left: 9.574%; top: 86%; display: none; --lc: 255,200,97;" title="Garden string">
 <ha-icon icon="mdi:string-lights"></ha-icon></div>
-<div class="bd good" id="bd-front-lock" data-kind="lock" data-more="lock.front" style="left:19.149%;top:9.000%">
+<div id="bd-front-lock" class="bd good" data-kind="lock" data-more="lock.front" style="left:19.149%;top:9.000%">
 <ha-icon icon="mdi:lock"></ha-icon></div>
-<div class="bd warn" id="bd-garage-lock" data-kind="lock" data-more="lock.garage_side" style="left:89.362%;top:62.000%">
+<div id="bd-garage-lock" class="bd warn" data-kind="lock" data-more="lock.garage_side" style="left:89.362%;top:62.000%">
 <ha-icon icon="mdi:lock-open-variant"></ha-icon></div>
-<div class="bd act" id="bd-dishwasher" data-kind="appliance" data-wash="dishwasher" style="left:35.106%;top:7.500%" title="48 min left">
-<svg class="machine" viewBox="0 0 100 120" aria-hidden="true">
-<rect x="7" y="5" width="86" height="110" rx="14" fill="none" stroke="currentColor" stroke-width="7"></rect>
-<path d="M23 22h12m23 0h17" stroke="currentColor" stroke-width="7" stroke-linecap="round"></path>
-<rect x="18" y="44" width="64" height="62" rx="7" fill="#0c2037" stroke="currentColor" stroke-width="6"></rect>
+<div id="bd-dishwasher" class="bd act" data-kind="appliance" data-wash="dishwasher" style="left:35.106%;top:7.500%" title="48 min left">
+<svg class="machine" aria-hidden="true" viewBox="0 0 100 120">
+<rect fill="none" height="110" rx="14" stroke="currentColor" stroke-width="7" width="86" x="7" y="5"></rect>
+<path d="M23 22h12m23 0h17" stroke="currentColor" stroke-linecap="round" stroke-width="7"></path>
+<rect fill="#0c2037" height="62" rx="7" stroke="currentColor" stroke-width="6" width="64" x="18" y="44"></rect>
 <path d="M28 51h10v8a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3zm10 2h1.5a2 2 0 0 1 0 5H38" fill="#f2c14e" opacity=".9"></path>
 <path d="M44 51h10v8a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3zm10 2h1.5a2 2 0 0 1 0 5H54" fill="#e2e8f0" opacity=".9"></path>
 <path d="M60 51h10v8a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3zm10 2h1.5a2 2 0 0 1 0 5H70" fill="#8be0a4" opacity=".9"></path>
-<ellipse cx="29" cy="83" rx="2.6" ry="10" fill="#e2e8f0" opacity=".9"></ellipse>
-<ellipse cx="37.4" cy="83" rx="2.6" ry="10" fill="#6fa8ef" opacity=".9"></ellipse>
-<ellipse cx="45.8" cy="83" rx="2.6" ry="10" fill="#e2e8f0" opacity=".9"></ellipse>
-<ellipse cx="54.2" cy="83" rx="2.6" ry="10" fill="#ef6f8e" opacity=".9"></ellipse>
-<ellipse cx="62.6" cy="83" rx="2.6" ry="10" fill="#e2e8f0" opacity=".9"></ellipse>
-<ellipse cx="71" cy="83" rx="2.6" ry="10" fill="#6fa8ef" opacity=".9"></ellipse>
-<path d="M25 65h50M25 94h50" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"></path>
-<path class="arm on" d="M32 99h36" stroke="#7fd4ff" stroke-width="3" stroke-linecap="round"></path></svg></div>
-<div class="bd " id="bd-dryer" data-kind="appliance" data-wash="dryer" style="left:89.362%;top:43.000%" title="Dryer cooling down">
+<ellipse cx="29" cy="83" fill="#e2e8f0" opacity=".9" rx="2.6" ry="10"></ellipse>
+<ellipse cx="37.4" cy="83" fill="#6fa8ef" opacity=".9" rx="2.6" ry="10"></ellipse>
+<ellipse cx="45.8" cy="83" fill="#e2e8f0" opacity=".9" rx="2.6" ry="10"></ellipse>
+<ellipse cx="54.2" cy="83" fill="#ef6f8e" opacity=".9" rx="2.6" ry="10"></ellipse>
+<ellipse cx="62.6" cy="83" fill="#e2e8f0" opacity=".9" rx="2.6" ry="10"></ellipse>
+<ellipse cx="71" cy="83" fill="#6fa8ef" opacity=".9" rx="2.6" ry="10"></ellipse>
+<path d="M25 65h50M25 94h50" stroke="#94a3b8" stroke-linecap="round" stroke-width="1.5"></path>
+<path class="arm on" d="M32 99h36" stroke="#7fd4ff" stroke-linecap="round" stroke-width="3"></path></svg></div>
+<div id="bd-dryer" class="bd " data-kind="appliance" data-wash="dryer" style="left:89.362%;top:43.000%" title="Dryer cooling down">
 <ha-icon icon="mdi:tumble-dryer"></ha-icon></div>
-<div class="bd " id="bd-robot-down" data-kind="vacuum" data-dock="robot-down" style="left:63.830%;top:33.000%">
+<div id="bd-robot-down" class="bd " data-dock="robot-down" data-kind="vacuum" style="left:63.830%;top:33.000%">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl"></span></div>
-<div class="bd good" id="bd-smoke-down" data-kind="smoke" data-more="binary_sensor.smoke_downstairs" style="left:13.298%;top:21.500%">
+<div id="bd-smoke-down" class="bd good" data-kind="smoke" data-more="binary_sensor.smoke_downstairs" style="left:13.298%;top:21.500%">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
-<div class="bd good" id="bd-co" data-kind="carbon-monoxide" data-more="binary_sensor.garage_co" style="left:74.468%;top:42.000%">
+<div id="bd-co" class="bd good" data-kind="carbon-monoxide" data-more="binary_sensor.garage_co" style="left:74.468%;top:42.000%">
 <ha-icon icon="mdi:molecule-co"></ha-icon></div>
-<div class="bd act" id="bd-mower" data-kind="other" data-more="lawn_mower.garden" style="left:19.149%;top:90.000%" title="Mower · Mowing">
+<div id="bd-mower" class="bd act" data-kind="other" data-more="lawn_mower.garden" style="left:19.149%;top:90.000%" title="Mower · Mowing">
 <ha-icon icon="mdi:robot-mower"></ha-icon></div>
-<div class="bd warn" id="bd-feeder" data-kind="other" data-more="sensor.feeder_scale" style="left:26.596%;top:31.000%" title="Cat feeder · Bowl is empty">
+<div id="bd-feeder" class="bd warn" data-kind="other" data-more="sensor.feeder_scale" style="left:26.596%;top:31.000%" title="Cat feeder · Bowl is empty">
 <ha-icon icon="mdi:cat"></ha-icon></div>
-<div class="spk on" id="spk-kitchen-speaker" data-act="spk" data-e="media_player.kitchen" title="Kitchen" style="left:62.766%;top:8.000%">
+<div id="spk-kitchen-speaker" class="spk on" data-act="spk" data-e="media_player.kitchen" style="left:62.766%;top:8.000%" title="Kitchen">
 <ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Morning Song · The Examples</span></div></div></div>
-<div class="seg floors" role="group" aria-label="Floor">
-<button class="on" data-floor="ground" aria-pressed="true">Downstairs</button>
-<button class="" data-floor="upper" aria-pressed="false">Upstairs</button></div>
-<div class="overlay" id="overlay"></div></div>
-<div class="side" id="rail">
+<div class="seg floors" aria-label="Floor" role="group">
+<button class="on" aria-pressed="true" data-floor="ground">Downstairs</button>
+<button class="" aria-pressed="false" data-floor="upper">Upstairs</button></div>
+<div id="overlay" class="overlay"></div></div>
+<div id="rail" class="side">
 <div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.kitchen">
 <div class="pl-in">
 <div class="pl-top">
-<button class="pl-art" data-pl="lib" aria-label="Music library">
+<button class="pl-art" aria-label="Music library" data-pl="lib">
 <ha-icon icon="mdi:music"></ha-icon></button>
 <div class="pl-tt" data-pl="info">
 <div class="pl-k"><span class="eq"><i style="animation-delay:-0.00s"></i><i style="animation-delay:-0.23s"></i><i style="animation-delay:-0.46s"></i><i style="animation-delay:-0.69s"></i><i style="animation-delay:-0.92s"></i></span><span>Now playing · Kitchen</span></div>
@@ -384,34 +384,34 @@
 <div class="pl-bar" data-pl="seek"><i style="width:0%"></i></div>
 <div class="pl-times"><span class="pl-pos">0:00</span><span class="pl-dur"></span></div></div>
 <div class="pl-ctl">
-<button class="pl-sh" data-pl="shuf" aria-label="Shuffle">
-<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<button class="pl-sh" aria-label="Shuffle" data-pl="shuf">
+<svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg></button>
-<button class="" data-pl="prev" aria-label="Previous">
-<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<button class="" aria-label="Previous" data-pl="prev">
+<svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path class="f" d="M18 19 9 12l9-7v14Z"></path>
 <path d="M6 5v14"></path></svg></button>
-<button class="pl-pp" data-pl="pp" aria-label="Play or pause">
-<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
-<rect class="f" x="6.5" y="5" width="3.6" height="14" rx="1.2"></rect>
-<rect class="f" x="13.9" y="5" width="3.6" height="14" rx="1.2"></rect></svg></button>
-<button class="" data-pl="next" aria-label="Next">
-<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<button class="pl-pp" aria-label="Play or pause" data-pl="pp">
+<svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
+<rect class="f" height="14" rx="1.2" width="3.6" x="6.5" y="5"></rect>
+<rect class="f" height="14" rx="1.2" width="3.6" x="13.9" y="5"></rect></svg></button>
+<button class="" aria-label="Next" data-pl="next">
+<svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path class="f" d="m6 5 9 7-9 7V5Z"></path>
 <path d="M18 5v14"></path></svg></button>
-<button class="" data-pl="stop" aria-label="Stop playback">
-<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
-<rect class="f" x="5" y="5" width="14" height="14" rx="2"></rect></svg></button>
-<button class="" data-pl="lib" aria-label="Music library">
-<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<button class="" aria-label="Stop playback" data-pl="stop">
+<svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
+<rect class="f" height="14" rx="2" width="14" x="5" y="5"></rect></svg></button>
+<button class="" aria-label="Music library" data-pl="lib">
+<svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path d="M3 6h13M3 12h9M3 18h9M21 15V6"></path>
 <circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div>
 <div class="pl-vol">
-<button class="" data-pl="mute" aria-label="Mute">
-<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<button class="" aria-label="Mute" data-pl="mute">
+<svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
 <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
-<input class="pl-v" type="range" min="0" max="100" step="1" value="30" style="--p:30%" aria-label="Volume"></div></div></div></div>
+<input class="pl-v" aria-label="Volume" max="100" min="0" step="1" style="--p:30%" type="range" value="30"></div></div></div></div>
 <div id="rc-wx" class="card rc">
 <div class="wx-now" data-more="weather.home">
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>
@@ -420,10 +420,10 @@
 <div class="wx-c">Partly cloudy</div>
 <div class="rc-s">Wind 9 mph · 60% humidity</div></div></div></div>
 <div id="rc-vac" class="card rc">
-<button class="pb rc-vb" data-vac="all" data-robot="robot-down" aria-label="Clean everywhere"><span class="rc-vi">
+<button class="pb rc-vb" aria-label="Clean everywhere" data-robot="robot-down" data-vac="all"><span class="rc-vi">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">Dusty everywhere</span><span class="rc-vs">Docked</span></span>
 <ha-icon class="rc-vc" icon="mdi:play"></ha-icon></button>
-<button class="pb rc-vb go" data-vac="home" data-robot="robot-up" aria-label="Send the vacuum home"><span class="rc-vi">
+<button class="pb rc-vb go" aria-label="Send the vacuum home" data-robot="robot-up" data-vac="home"><span class="rc-vi">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">Send Sweeps home</span><span class="rc-vs">Cleaning · 64%</span></span>
 <ha-icon class="rc-vc" icon="mdi:home-import-outline"></ha-icon></button></div>
 <div id="rc-act" class="card rc">
@@ -434,7 +434,7 @@
 <button class="abtn" data-action="lights-off">
 <ha-icon icon="mdi:power"></ha-icon>All off</button></div></div></div></div>
 <nav class="panels low" aria-label="Screens">
-<button data-tab="home" aria-current="page">
+<button aria-current="page" data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
 <button data-tab="lights">
 <ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights</span></button>
@@ -444,16 +444,16 @@
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Housework</span></button></nav>
 <div class="danger banner" role="alert">
 <ha-icon icon="mdi:alert"></ha-icon><span id="danger"></span></div>
-<div class="sheet" id="sheet" inert="">
-<div class="sh-head" id="sh-head"></div>
-<div class="sh-body" id="sh-body"></div></div>
-<div class="ov wpop" id="wpop">
+<div id="sheet" class="sheet" inert="">
+<div id="sh-head" class="sh-head"></div>
+<div id="sh-body" class="sh-body"></div></div>
+<div id="wpop" class="ov wpop">
 <div class="wcol">
-<button class="x" data-act="wclose" aria-label="Close">
+<button class="x" aria-label="Close" data-act="wclose">
 <ha-icon icon="mdi:close"></ha-icon></button>
-<div class="wbox" id="wbox"></div></div></div>
-<div class="sky" id="sky"></div>
-<div class="toast" id="toast"></div>
+<div id="wbox" class="wbox"></div></div></div>
+<div id="sky" class="sky"></div>
+<div id="toast" class="toast"></div>
 
 ## Buttons
 [0] data-kind=lock data-more=lock.front ""
@@ -461,23 +461,23 @@
 [1] data-kind=lock data-more=lock.garage_side ""
   tap 1: more-info lock.garage_side
 [2] data-kind=appliance data-wash=dishwasher ""
-  tap 1: html -11 +56 5d27b9c1
-    - <button data-tab="home" aria-current="page">
+  tap 1: html -11 +56 b75a2509
+    - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
-    + <button data-tab="chores" aria-current="page">
+    + <button aria-current="page" data-tab="chores">
 [3] data-kind=appliance data-wash=dryer ""
-  tap 1: html -11 +56 5d27b9c1
-    - <button data-tab="home" aria-current="page">
+  tap 1: html -11 +56 b75a2509
+    - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
-    + <button data-tab="chores" aria-current="page">
+    + <button aria-current="page" data-tab="chores">
 [4] data-dock=robot-down data-kind=vacuum ""
-  tap 1: html -11 +56 5d27b9c1
-    - <button data-tab="home" aria-current="page">
+  tap 1: html -11 +56 b75a2509
+    - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
-    + <button data-tab="chores" aria-current="page">
+    + <button aria-current="page" data-tab="chores">
 [5] data-kind=smoke data-more=binary_sensor.smoke_downstairs ""
   tap 1: more-info binary_sensor.smoke_downstairs
 [6] data-kind=carbon-monoxide data-more=binary_sensor.garage_co ""
@@ -491,25 +491,25 @@
 [10] data-floor=ground "Downstairs"
   tap 1: nothing
 [11] data-floor=upper "Upstairs"
-  tap 1: status ""; button text "All off"; button class "abtn"; html -354 +192 3a897604
-    - <div class="plan" id="plan" style="width: 677.74px; height: 721px;">
-    - <svg class="map" viewBox="0 0 940 1000" preserveAspectRatio="xMidYMid meet">
-    + <div class="plan" id="plan" style="width: 576.8px; height: 721px;">
-    + <svg class="map" viewBox="0 0 680 850" preserveAspectRatio="xMidYMid meet">
+  tap 1: status ""; button text "All off"; button class "abtn"; html -354 +192 177979b8
+    - <div id="plan" class="plan" style="width: 677.74px; height: 721px;">
+    - <svg class="map" preserveAspectRatio="xMidYMid meet" viewBox="0 0 940 1000">
+    + <div id="plan" class="plan" style="width: 576.8px; height: 721px;">
+    + <svg class="map" preserveAspectRatio="xMidYMid meet" viewBox="0 0 680 850">
 [12] data-more=weather.home "39°Partly cloudyWind 9 mph · 60% humidity"
   tap 1: more-info weather.home
 [13] data-robot=robot-down data-vac=all "Dusty everywhereDocked"
   tap 1: button text "Tap againDocked"; button class "pb rc-vb warn"; html -2 +2
-    - <button class="pb rc-vb" data-vac="all" data-robot="robot-down" aria-label="Clean everywhere">
-    + <button class="pb rc-vb warn" data-vac="all" data-robot="robot-down" aria-label="Clean everywhere">
+    - <button class="pb rc-vb" aria-label="Clean everywhere" data-robot="robot-down" data-vac="all">
+    + <button class="pb rc-vb warn" aria-label="Clean everywhere" data-robot="robot-down" data-vac="all">
     - <span class="rc-vt">Dusty everywhere</span>
     + <span class="rc-vt">Tap again</span>
 [14] data-robot=robot-up data-vac=home "Send Sweeps homeCleaning · 64%"
   tap 1: call vacuum.return_to_base {"entity_id":"vacuum.upstairs"}; toast "Vacuum going home"; button text "Send Sweeps homeHeading home… · 64%"; html -2 +2
     - <span class="rc-vs">Cleaning · 64%</span></span>
     + <span class="rc-vs">Heading home… · 64%</span></span>
-    - <div class="toast" id="toast"></div>
-    + <div class="toast on" id="toast">Vacuum going home</div>
+    - <div id="toast" class="toast"></div>
+    + <div id="toast" class="toast on">Vacuum going home</div>
 [15] data-action=script.garage_door "Garage"
   tap 1: button text "Tap again"; button class "abtn arm"; html -2 +2
     - <button class="abtn" data-action="script.garage_door">
@@ -518,5 +518,5 @@
     + <ha-icon icon="mdi:garage"></ha-icon>Tap again</button>
 [16] data-action=scene.away "Out"
   tap 1: call scene.turn_on {"entity_id":"scene.away"}; toast "Everybody out"; html -1 +1
-    - <div class="toast" id="toast"></div>
-    + <div class="toast on" id="toast">Everybody out</div>
+    - <div id="toast" class="toast"></div>
+    + <div id="toast" class="toast on">Everybody out</div>

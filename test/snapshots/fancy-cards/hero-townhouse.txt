@@ -5,9 +5,9 @@
 <style></style>
 <ha-card>
 <div class="card">
-<svg class="bg" viewBox="0 0 800 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<svg class="bg" aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 0 800 260">
 <defs>
-<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+<linearGradient id="sky" x1="0" x2="0" y1="0" y2="1">
 <stop offset="0" stop-color="#2f80ed"></stop>
 <stop offset="1" stop-color="#8fd3ff"></stop></linearGradient>
 <radialGradient id="sunGlow">
@@ -17,36 +17,36 @@
 <stop offset="0" stop-color="#fff" stop-opacity="0"></stop>
 <stop offset=".5" stop-color="#fff" stop-opacity=".7"></stop>
 <stop offset="1" stop-color="#fff" stop-opacity="0"></stop></linearGradient>
-<filter id="blur" x="-50%" y="-50%" width="200%" height="200%">
+<filter id="blur" height="200%" width="200%" x="-50%" y="-50%">
 <feGaussianBlur stdDeviation="9"></feGaussianBlur></filter>
 <mask id="moonMask">
-<rect width="800" height="260" fill="#fff"></rect>
-<circle cx="661" cy="55" r="20" fill="#000"></circle></mask></defs>
-<rect width="800" height="260" fill="url(#sky)"></rect>
-<circle cx="342.22222222222223" cy="139.6" r="64" fill="url(#sunGlow)"></circle>
-<circle cx="342.22222222222223" cy="139.6" r="22" fill="#fff6c8"></circle>
+<rect fill="#fff" height="260" width="800"></rect>
+<circle cx="661" cy="55" fill="#000" r="20"></circle></mask></defs>
+<rect fill="url(#sky)" height="260" width="800"></rect>
+<circle cx="342.22222222222223" cy="139.6" fill="url(#sunGlow)" r="64"></circle>
+<circle cx="342.22222222222223" cy="139.6" fill="#fff6c8" r="22"></circle>
 <g style="animation:drift 124.17389917885885s linear infinite;animation-delay:-70.63513952773064s;transform-box:view-box">
-<g transform="translate(507.48940772842616 77.98173740739003) scale(1.0815287049859763)" opacity="0.92" fill="#ffffff">
+<g fill="#ffffff" opacity="0.92" transform="translate(507.48940772842616 77.98173740739003) scale(1.0815287049859763)">
 <ellipse cx="0" cy="0" rx="46" ry="16"></ellipse>
 <ellipse cx="-22" cy="-10" rx="24" ry="17"></ellipse>
 <ellipse cx="10" cy="-16" rx="28" ry="20"></ellipse>
 <ellipse cx="34" cy="-6" rx="20" ry="13"></ellipse></g></g>
 <g style="animation:drift 123.38818257208914s linear infinite;animation-delay:-75.40046052541584s;transform-box:view-box">
-<g transform="translate(655.7099730148911 50.29176020761952) scale(1.2933538275770844)" opacity="0.92" fill="#ffffff">
+<g fill="#ffffff" opacity="0.92" transform="translate(655.7099730148911 50.29176020761952) scale(1.2933538275770844)">
 <ellipse cx="0" cy="0" rx="46" ry="16"></ellipse>
 <ellipse cx="-22" cy="-10" rx="24" ry="17"></ellipse>
 <ellipse cx="10" cy="-16" rx="28" ry="20"></ellipse>
 <ellipse cx="34" cy="-6" rx="20" ry="13"></ellipse></g></g>
-<polygon points="0,205 90,150 170,185 260,118 360,190 450,138 540,195 650,128 740,180 800,150 800,260 0,260" fill="#6d8fb8"></polygon>
-<polygon points="0,228 120,192 220,216 330,176 440,222 560,186 680,224 800,196 800,260 0,260" fill="#456a93"></polygon>
-<rect x="0" y="230" width="800" height="30" fill="#0a101e" opacity=".55"></rect>
-<circle cx="87" cy="214" r="34" fill="#ffc15e" opacity=".28" filter="url(#blur)"></circle>
-<rect x="60" y="198" width="54" height="34" fill="#141a2b"></rect>
-<polygon points="54,198 87,174 120,198" fill="#0a0f1c"></polygon>
-<rect x="70" y="208" width="12" height="12" fill="#ffd27a"></rect>
-<rect x="92" y="208" width="12" height="12" fill="#ffd27a"></rect>
-<polygon points="150,232 160,196 170,232" fill="#0a1a1c"></polygon>
-<polygon points="168,232 180,186 192,232" fill="#0a1a1c"></polygon></svg>
+<polygon fill="#6d8fb8" points="0,205 90,150 170,185 260,118 360,190 450,138 540,195 650,128 740,180 800,150 800,260 0,260"></polygon>
+<polygon fill="#456a93" points="0,228 120,192 220,216 330,176 440,222 560,186 680,224 800,196 800,260 0,260"></polygon>
+<rect fill="#0a101e" height="30" opacity=".55" width="800" x="0" y="230"></rect>
+<circle cx="87" cy="214" fill="#ffc15e" filter="url(#blur)" opacity=".28" r="34"></circle>
+<rect fill="#141a2b" height="34" width="54" x="60" y="198"></rect>
+<polygon fill="#0a0f1c" points="54,198 87,174 120,198"></polygon>
+<rect fill="#ffd27a" height="12" width="12" x="70" y="208"></rect>
+<rect fill="#ffd27a" height="12" width="12" x="92" y="208"></rect>
+<polygon fill="#0a1a1c" points="150,232 160,196 170,232"></polygon>
+<polygon fill="#0a1a1c" points="168,232 180,186 192,232"></polygon></svg>
 <div class="ov">
 <div class="top">
 <div>

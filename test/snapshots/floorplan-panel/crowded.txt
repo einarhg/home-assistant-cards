@@ -3,22 +3,22 @@
 
 ## HTML
 <style></style>
-<div class="bg" id="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
+<div id="bg" class="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
 <div class="shade"></div>
 <div class="alarm"></div>
-<div class="root" id="root">
+<div id="root" class="root">
 <div class="head">
-<button class="menu" data-menu="" aria-label="Home Assistant’s menu">
+<button class="menu" aria-label="Home Assistant’s menu" data-menu="">
 <ha-icon icon="mdi:menu"></ha-icon></button>
 <div class="clock">
-<div class="h1" id="time">04:15</div>
-<div class="h2" id="date">Thursday 17 December</div></div>
+<div id="time" class="h1">04:15</div>
+<div id="date" class="h2">Thursday 17 December</div></div>
 <div class="hsep"></div>
 <div class="sum">
-<div class="s1" id="sum1">Late. 16 lights still on.</div>
-<div class="s2" id="sum2" style="animation: 0.7s ease 0s 1 normal none running sfade;">16 lights on</div></div>
+<div id="sum1" class="s1">Late. 16 lights still on.</div>
+<div id="sum2" class="s2" style="animation: 0.7s ease 0s 1 normal none running sfade;">16 lights on</div></div>
 <nav class="panels" aria-label="Screens">
-<button data-tab="home" aria-current="page">
+<button aria-current="page" data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
 <button data-tab="lights">
 <ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights</span></button>
@@ -27,12 +27,12 @@
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
 <div class="chips">
-<button class="chip al" id="alc" aria-haspopup="dialog" aria-label="Home health" data-alert="" style="">
+<button id="alc" class="chip al" aria-haspopup="dialog" aria-label="Home health" data-alert="" style="">
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
 <div class="main">
-<div class="stage" id="stage">
-<div class="plan" id="plan" style="width: 545.9px; height: 721px;">
-<svg class="map" viewBox="0 0 1060 1400" preserveAspectRatio="xMidYMid meet">
+<div id="stage" class="stage">
+<div id="plan" class="plan" style="width: 545.9px; height: 721px;">
+<svg class="map" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1060 1400">
 <g transform="translate(0 0)">
 <defs>
 <clipPath id="cl-open">
@@ -87,26 +87,26 @@
 <stop offset="0" stop-color="#e48f57" stop-opacity=".6"></stop>
 <stop offset=".6" stop-color="#e48f57" stop-opacity=".4"></stop>
 <stop offset="1" stop-color="#e48f57" stop-opacity="0"></stop></radialGradient></defs>
-<polygon class="floor" id="fl-0" data-room="0" points="120,20 940,20 940,120 120,120"></polygon>
-<polygon class="floor" id="fl-1" data-room="1" points="10,700 110,700 110,1270 10,1270"></polygon>
-<polygon class="floor" id="fl-2" data-room="2" points="950,130 1050,130 1050,630 950,630"></polygon>
-<polygon class="floor" id="fl-3" data-room="3" points="430,1280 940,1280 940,1390 430,1390"></polygon>
-<polygon class="floor" id="fl-4" data-room="4" points="120,130 420,130 420,400 120,400"></polygon>
-<polygon class="floor" id="fl-5" data-room="5" points="420,130 620,130 620,400 420,400"></polygon>
-<polygon class="floor" id="fl-6" data-room="6" points="620,130 940,130 940,400 620,400"></polygon>
-<polygon class="floor" id="fl-7" data-room="7" points="120,400 420,400 420,600 120,600"></polygon>
-<polygon class="floor" id="fl-8" data-room="8" points="420,400 740,400 620,520 620,640 420,640"></polygon>
-<polygon class="floor" id="fl-9" data-room="9" points="740,400 940,400 940,640 620,640 620,520"></polygon>
-<polygon class="floor" id="fl-10" data-room="10" points="120,600 420,600 420,980 120,980"></polygon>
-<polygon class="floor occ" id="fl-11" data-room="11" points="420,640 940,640 940,980 420,980"></polygon>
-<polygon class="floor" id="fl-12" data-room="12" points="120,980 340,980 340,1270 120,1270"></polygon>
-<polygon class="floor" id="fl-13" data-room="13" points="340,980 480,980 480,1270 340,1270"></polygon>
-<polygon class="floor" id="fl-14" data-room="14" points="480,980 700,980 700,1270 480,1270"></polygon>
-<polygon class="floor" id="fl-15" data-room="15" points="700,980 940,980 940,1270 700,1270"></polygon>
+<polygon id="fl-0" class="floor" data-room="0" points="120,20 940,20 940,120 120,120"></polygon>
+<polygon id="fl-1" class="floor" data-room="1" points="10,700 110,700 110,1270 10,1270"></polygon>
+<polygon id="fl-2" class="floor" data-room="2" points="950,130 1050,130 1050,630 950,630"></polygon>
+<polygon id="fl-3" class="floor" data-room="3" points="430,1280 940,1280 940,1390 430,1390"></polygon>
+<polygon id="fl-4" class="floor" data-room="4" points="120,130 420,130 420,400 120,400"></polygon>
+<polygon id="fl-5" class="floor" data-room="5" points="420,130 620,130 620,400 420,400"></polygon>
+<polygon id="fl-6" class="floor" data-room="6" points="620,130 940,130 940,400 620,400"></polygon>
+<polygon id="fl-7" class="floor" data-room="7" points="120,400 420,400 420,600 120,600"></polygon>
+<polygon id="fl-8" class="floor" data-room="8" points="420,400 740,400 620,520 620,640 420,640"></polygon>
+<polygon id="fl-9" class="floor" data-room="9" points="740,400 940,400 940,640 620,640 620,520"></polygon>
+<polygon id="fl-10" class="floor" data-room="10" points="120,600 420,600 420,980 120,980"></polygon>
+<polygon id="fl-11" class="floor occ" data-room="11" points="420,640 940,640 940,980 420,980"></polygon>
+<polygon id="fl-12" class="floor" data-room="12" points="120,980 340,980 340,1270 120,1270"></polygon>
+<polygon id="fl-13" class="floor" data-room="13" points="340,980 480,980 480,1270 340,1270"></polygon>
+<polygon id="fl-14" class="floor" data-room="14" points="480,980 700,980 700,1270 480,1270"></polygon>
+<polygon id="fl-15" class="floor" data-room="15" points="700,980 940,980 940,1270 700,1270"></polygon>
 <g class="glow" clip-path="url(#cl-floor)">
-<image class="lm" id="lm0" x="0.5" y="0.5" width="1064" height="1400" preserveAspectRatio="none" opacity="0"></image>
-<image class="lm" id="lm1" x="0.5" y="0.5" width="1064" height="1400" preserveAspectRatio="none" opacity="1" href="data:image/png 01caf199"></image></g></g></svg>
-<svg class="furniture" viewBox="0 0 1060 1400" preserveAspectRatio="xMidYMid meet">
+<image id="lm0" class="lm" height="1400" opacity="0" preserveAspectRatio="none" width="1064" x="0.5" y="0.5"></image>
+<image id="lm1" class="lm" height="1400" href="data:image/png 01caf199" opacity="1" preserveAspectRatio="none" width="1064" x="0.5" y="0.5"></image></g></g></svg>
+<svg class="furniture" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1060 1400">
 <g transform="translate(0 0)">
 <defs>
 <radialGradient id="furniture-soft">
@@ -114,148 +114,148 @@
 <stop offset="1" stop-color="#e1ebff" stop-opacity=".07"></stop></radialGradient></defs>
 <defs>
 <g id="furniture-1">
-<rect x="-102" y="-25.5" width="204" height="51" rx="1.7" transform="translate(515 1120) rotate(270)"></rect>
+<rect height="51" rx="1.7" transform="translate(515 1120) rotate(270)" width="204" x="-102" y="-25.5"></rect>
 <path d="M-16.7 -6.9Q-16.1 -13.8 -9.2 -13.8L9.2 -13.8Q16.1 -13.8 16.7 -6.9L18.5 12.3Q19.1 19.1 12.2 19.1L-12.2 19.1Q-19.1 19.1 -18.5 12.3Z" transform="translate(765 1090) rotate(270)"></path>
 <path d="M-16.7 -6.9Q-16.1 -13.8 -9.2 -13.8L9.2 -13.8Q16.1 -13.8 16.7 -6.9L18.5 12.3Q19.1 19.1 12.2 19.1L-12.2 19.1Q-19.1 19.1 -18.5 12.3Z" transform="translate(765 1170) rotate(270)"></path>
 <path d="M-16.7 -6.9Q-16.1 -13.8 -9.2 -13.8L9.2 -13.8Q16.1 -13.8 16.7 -6.9L18.5 12.3Q19.1 19.1 12.2 19.1L-12.2 19.1Q-19.1 19.1 -18.5 12.3Z" transform="translate(875 1090) rotate(90)"></path>
 <path d="M-16.7 -6.9Q-16.1 -13.8 -9.2 -13.8L9.2 -13.8Q16.1 -13.8 16.7 -6.9L18.5 12.3Q19.1 19.1 12.2 19.1L-12.2 19.1Q-19.1 19.1 -18.5 12.3Z" transform="translate(875 1170) rotate(90)"></path></g>
 <g id="furniture-2">
-<rect x="-68" y="-85" width="136" height="170" rx="5.1" transform="translate(205 230) rotate(270)"></rect>
+<rect height="170" rx="5.1" transform="translate(205 230) rotate(270)" width="136" x="-68" y="-85"></rect>
 <path d="M-38.3 -38.3H38.3V0A38.3 38.3 0 0 1 0 38.3H-38.3Z" transform="translate(465 175)"></path>
-<rect x="-34" y="-20.4" width="68" height="40.8" rx="2.5" transform="translate(580 165)"></rect>
-<rect x="-59.5" y="-29.7" width="119" height="59.5" rx="2.5" transform="translate(780 165)"></rect>
-<rect x="-76.5" y="-25.5" width="153" height="51" rx="1.7" transform="translate(200 430)"></rect>
-<rect x="-38.3" y="-85" width="76.5" height="170" rx="5.1" transform="translate(895 500)"></rect>
-<rect x="-93.5" y="-38.3" width="187" height="76.5" rx="7.6" transform="translate(830 860) rotate(180)"></rect>
-<rect x="-42.5" y="-12.8" width="85" height="25.5" rx="1.3" transform="translate(150 1060) rotate(270)"></rect>
+<rect height="40.8" rx="2.5" transform="translate(580 165)" width="68" x="-34" y="-20.4"></rect>
+<rect height="59.5" rx="2.5" transform="translate(780 165)" width="119" x="-59.5" y="-29.7"></rect>
+<rect height="51" rx="1.7" transform="translate(200 430)" width="153" x="-76.5" y="-25.5"></rect>
+<rect height="170" rx="5.1" transform="translate(895 500)" width="76.5" x="-38.3" y="-85"></rect>
+<rect height="76.5" rx="7.6" transform="translate(830 860) rotate(180)" width="187" x="-93.5" y="-38.3"></rect>
+<rect height="25.5" rx="1.3" transform="translate(150 1060) rotate(270)" width="85" x="-42.5" y="-12.8"></rect>
 <path d="M-17 -25.1Q-17 -27.6 -14.4 -27.6L14.4 -27.6Q17 -27.6 17 -25.1L17 -14.7Q17 -12.2 14.4 -12.2L-14.4 -12.2Q-17 -12.2 -17 -14.7ZM-15.6 7.2a15.6 20.4 0 1 1 31.3 0a15.6 20.4 0 1 1 -31.3 0Z" transform="translate(410 1015)"></path>
-<rect x="-25.5" y="-25.5" width="51" height="51" rx="2.5" transform="translate(515 1080) rotate(270)"></rect>
-<rect x="-68" y="-38.3" width="136" height="76.5" rx="4.3" transform="translate(820 1130) rotate(90)"></rect></g>
-<mask id="furniture-floor" x="-25%" y="-25%" width="150%" height="150%">
-<path fill="#fff" d="M-9999-9999H9999V9999H-9999Z"></path>
+<rect height="51" rx="2.5" transform="translate(515 1080) rotate(270)" width="51" x="-25.5" y="-25.5"></rect>
+<rect height="76.5" rx="4.3" transform="translate(820 1130) rotate(90)" width="136" x="-68" y="-38.3"></rect></g>
+<mask id="furniture-floor" height="150%" width="150%" x="-25%" y="-25%">
+<path d="M-9999-9999H9999V9999H-9999Z" fill="#fff"></path>
 <use href="#furniture-1"></use>
 <use href="#furniture-2"></use></mask>
-<mask id="furniture-free" x="-25%" y="-25%" width="150%" height="150%">
-<path fill="#fff" d="M-9999-9999H9999V9999H-9999Z"></path>
+<mask id="furniture-free" height="150%" width="150%" x="-25%" y="-25%">
+<path d="M-9999-9999H9999V9999H-9999Z" fill="#fff"></path>
 <use href="#furniture-2"></use></mask></defs>
 <g mask="url(#furniture-floor)">
 <g transform="translate(830 770)">
-<rect x="-85" y="-59.5" width="170" height="119" rx="1.7" class="f rug"></rect>
-<path d="M-85 -57.8V57.8M85 -57.8V57.8" class="f fringe"></path>
-<rect x="-78.2" y="-52.7" width="156.4" height="105.4" rx="1.7" class="f fine"></rect>
-<rect x="-74.8" y="-49.3" width="149.6" height="98.6" rx="1.7" class="f fine"></rect>
-<rect x="-64.6" y="-39.1" width="129.2" height="78.2" rx="1.7" class="f fine"></rect></g>
+<rect class="f rug" height="119" rx="1.7" width="170" x="-85" y="-59.5"></rect>
+<path class="f fringe" d="M-85 -57.8V57.8M85 -57.8V57.8"></path>
+<rect class="f fine" height="105.4" rx="1.7" width="156.4" x="-78.2" y="-52.7"></rect>
+<rect class="f fine" height="98.6" rx="1.7" width="149.6" x="-74.8" y="-49.3"></rect>
+<rect class="f fine" height="78.2" rx="1.7" width="129.2" x="-64.6" y="-39.1"></rect></g>
 <g class="shade" transform="translate(0 4)">
 <use href="#furniture-1"></use>
 <use href="#furniture-2"></use></g></g>
 <g mask="url(#furniture-free)">
 <g transform="translate(515 1120) rotate(270)">
-<rect x="-102" y="-25.5" width="204" height="51" rx="1.7" class="f base"></rect>
-<rect x="-102" y="-25.5" width="204" height="48.5" rx="1.7" class="f top"></rect>
-<path d="M-102 -22.9H102M-51 19.6V25.5M0 19.6V25.5M51 19.6V25.5" class="f thin"></path></g>
+<rect class="f base" height="51" rx="1.7" width="204" x="-102" y="-25.5"></rect>
+<rect class="f top" height="48.5" rx="1.7" width="204" x="-102" y="-25.5"></rect>
+<path class="f thin" d="M-102 -22.9H102M-51 19.6V25.5M0 19.6V25.5M51 19.6V25.5"></path></g>
 <g transform="translate(765 1090) rotate(270)">
-<path d="M-16.7 -6.9Q-16.1 -13.8 -9.2 -13.8L9.2 -13.8Q16.1 -13.8 16.7 -6.9L18.5 12.3Q19.1 19.1 12.2 19.1L-12.2 19.1Q-19.1 19.1 -18.5 12.3Z" class="f base"></path>
-<path d="M-13 -5.4Q-12.5 -10.7 -7.2 -10.7L7.2 -10.7Q12.5 -10.7 13 -5.4L14.4 9.6Q14.9 14.9 9.5 14.9L-9.5 14.9Q-14.9 14.9 -14.4 9.6Z" class="f soft"></path>
-<path d="M-16.1 -13.8Q0 -22.2 16.1 -13.8" class="f rod"></path></g>
+<path class="f base" d="M-16.7 -6.9Q-16.1 -13.8 -9.2 -13.8L9.2 -13.8Q16.1 -13.8 16.7 -6.9L18.5 12.3Q19.1 19.1 12.2 19.1L-12.2 19.1Q-19.1 19.1 -18.5 12.3Z"></path>
+<path class="f soft" d="M-13 -5.4Q-12.5 -10.7 -7.2 -10.7L7.2 -10.7Q12.5 -10.7 13 -5.4L14.4 9.6Q14.9 14.9 9.5 14.9L-9.5 14.9Q-14.9 14.9 -14.4 9.6Z"></path>
+<path class="f rod" d="M-16.1 -13.8Q0 -22.2 16.1 -13.8"></path></g>
 <g transform="translate(765 1170) rotate(270)">
-<path d="M-16.7 -6.9Q-16.1 -13.8 -9.2 -13.8L9.2 -13.8Q16.1 -13.8 16.7 -6.9L18.5 12.3Q19.1 19.1 12.2 19.1L-12.2 19.1Q-19.1 19.1 -18.5 12.3Z" class="f base"></path>
-<path d="M-13 -5.4Q-12.5 -10.7 -7.2 -10.7L7.2 -10.7Q12.5 -10.7 13 -5.4L14.4 9.6Q14.9 14.9 9.5 14.9L-9.5 14.9Q-14.9 14.9 -14.4 9.6Z" class="f soft"></path>
-<path d="M-16.1 -13.8Q0 -22.2 16.1 -13.8" class="f rod"></path></g>
+<path class="f base" d="M-16.7 -6.9Q-16.1 -13.8 -9.2 -13.8L9.2 -13.8Q16.1 -13.8 16.7 -6.9L18.5 12.3Q19.1 19.1 12.2 19.1L-12.2 19.1Q-19.1 19.1 -18.5 12.3Z"></path>
+<path class="f soft" d="M-13 -5.4Q-12.5 -10.7 -7.2 -10.7L7.2 -10.7Q12.5 -10.7 13 -5.4L14.4 9.6Q14.9 14.9 9.5 14.9L-9.5 14.9Q-14.9 14.9 -14.4 9.6Z"></path>
+<path class="f rod" d="M-16.1 -13.8Q0 -22.2 16.1 -13.8"></path></g>
 <g transform="translate(875 1090) rotate(90)">
-<path d="M-16.7 -6.9Q-16.1 -13.8 -9.2 -13.8L9.2 -13.8Q16.1 -13.8 16.7 -6.9L18.5 12.3Q19.1 19.1 12.2 19.1L-12.2 19.1Q-19.1 19.1 -18.5 12.3Z" class="f base"></path>
-<path d="M-13 -5.4Q-12.5 -10.7 -7.2 -10.7L7.2 -10.7Q12.5 -10.7 13 -5.4L14.4 9.6Q14.9 14.9 9.5 14.9L-9.5 14.9Q-14.9 14.9 -14.4 9.6Z" class="f soft"></path>
-<path d="M-16.1 -13.8Q0 -22.2 16.1 -13.8" class="f rod"></path></g>
+<path class="f base" d="M-16.7 -6.9Q-16.1 -13.8 -9.2 -13.8L9.2 -13.8Q16.1 -13.8 16.7 -6.9L18.5 12.3Q19.1 19.1 12.2 19.1L-12.2 19.1Q-19.1 19.1 -18.5 12.3Z"></path>
+<path class="f soft" d="M-13 -5.4Q-12.5 -10.7 -7.2 -10.7L7.2 -10.7Q12.5 -10.7 13 -5.4L14.4 9.6Q14.9 14.9 9.5 14.9L-9.5 14.9Q-14.9 14.9 -14.4 9.6Z"></path>
+<path class="f rod" d="M-16.1 -13.8Q0 -22.2 16.1 -13.8"></path></g>
 <g transform="translate(875 1170) rotate(90)">
-<path d="M-16.7 -6.9Q-16.1 -13.8 -9.2 -13.8L9.2 -13.8Q16.1 -13.8 16.7 -6.9L18.5 12.3Q19.1 19.1 12.2 19.1L-12.2 19.1Q-19.1 19.1 -18.5 12.3Z" class="f base"></path>
-<path d="M-13 -5.4Q-12.5 -10.7 -7.2 -10.7L7.2 -10.7Q12.5 -10.7 13 -5.4L14.4 9.6Q14.9 14.9 9.5 14.9L-9.5 14.9Q-14.9 14.9 -14.4 9.6Z" class="f soft"></path>
-<path d="M-16.1 -13.8Q0 -22.2 16.1 -13.8" class="f rod"></path></g></g>
+<path class="f base" d="M-16.7 -6.9Q-16.1 -13.8 -9.2 -13.8L9.2 -13.8Q16.1 -13.8 16.7 -6.9L18.5 12.3Q19.1 19.1 12.2 19.1L-12.2 19.1Q-19.1 19.1 -18.5 12.3Z"></path>
+<path class="f soft" d="M-13 -5.4Q-12.5 -10.7 -7.2 -10.7L7.2 -10.7Q12.5 -10.7 13 -5.4L14.4 9.6Q14.9 14.9 9.5 14.9L-9.5 14.9Q-14.9 14.9 -14.4 9.6Z"></path>
+<path class="f rod" d="M-16.1 -13.8Q0 -22.2 16.1 -13.8"></path></g></g>
 <g transform="translate(205 230) rotate(270)">
-<rect x="-68" y="-85" width="136" height="170" rx="5.1" class="f base"></rect>
-<rect x="-68" y="-85" width="136" height="6.8" rx="2.5" class="f pad"></rect>
-<rect x="-62.9" y="-74.8" width="60.4" height="34" rx="9.3" class="f soft"></rect>
-<rect x="2.6" y="-74.8" width="60.4" height="34" rx="9.3" class="f soft"></rect>
-<rect x="-66.3" y="-39.1" width="132.6" height="122.4" rx="7.6" class="f soft"></rect>
-<path d="M-54.4 77.3q6 -23.8 0 -46.8M13.6 77.3q-7.6 -23.8 0 -46.8M55.3 77.3q-6.8 -23.8 0 -46.8" class="f fine"></path>
-<path d="M-66.3 -34.9Q-66.3 -39.1 -62 -39.1L62 -39.1Q66.3 -39.1 66.3 -34.9L66.3 -26.4Q66.3 -22.1 62.1 -21.9L43.3 -21.3Q20.4 -20.4 -22.9 -21.7L-62.1 -22.8Q-66.3 -23 -66.3 -27.2Z" class="f pad"></path></g>
+<rect class="f base" height="170" rx="5.1" width="136" x="-68" y="-85"></rect>
+<rect class="f pad" height="6.8" rx="2.5" width="136" x="-68" y="-85"></rect>
+<rect class="f soft" height="34" rx="9.3" width="60.4" x="-62.9" y="-74.8"></rect>
+<rect class="f soft" height="34" rx="9.3" width="60.4" x="2.6" y="-74.8"></rect>
+<rect class="f soft" height="122.4" rx="7.6" width="132.6" x="-66.3" y="-39.1"></rect>
+<path class="f fine" d="M-54.4 77.3q6 -23.8 0 -46.8M13.6 77.3q-7.6 -23.8 0 -46.8M55.3 77.3q-6.8 -23.8 0 -46.8"></path>
+<path class="f pad" d="M-66.3 -34.9Q-66.3 -39.1 -62 -39.1L62 -39.1Q66.3 -39.1 66.3 -34.9L66.3 -26.4Q66.3 -22.1 62.1 -21.9L43.3 -21.3Q20.4 -20.4 -22.9 -21.7L-62.1 -22.8Q-66.3 -23 -66.3 -27.2Z"></path></g>
 <g transform="translate(465 175)">
-<path d="M-38.3 -38.3H38.3V0A38.3 38.3 0 0 1 0 38.3H-38.3Z" class="f base"></path>
-<path d="M-34 -34H34V0A34 34 0 0 1 0 34H-34Z" class="f thin"></path>
-<path d="M0 -38.3V0" class="f rod"></path>
-<circle cx="0" cy="0" r="9.3" class="f pad"></circle>
-<circle cx="0" cy="0" r="5.1" class="f thin"></circle>
-<path d="M-38.3 38.3H0A38.3 38.3 0 0 0 38.3 0V-38.3" class="f glass"></path></g>
+<path class="f base" d="M-38.3 -38.3H38.3V0A38.3 38.3 0 0 1 0 38.3H-38.3Z"></path>
+<path class="f thin" d="M-34 -34H34V0A34 34 0 0 1 0 34H-34Z"></path>
+<path class="f rod" d="M0 -38.3V0"></path>
+<circle class="f pad" cx="0" cy="0" r="9.3"></circle>
+<circle class="f thin" cx="0" cy="0" r="5.1"></circle>
+<path class="f glass" d="M-38.3 38.3H0A38.3 38.3 0 0 0 38.3 0V-38.3"></path></g>
 <g transform="translate(580 165)">
-<rect x="-34" y="-20.4" width="68" height="40.8" rx="2.5" class="f base"></rect>
-<rect x="-34" y="-20.4" width="68" height="40.8" rx="2.5" class="f top"></rect>
-<ellipse cx="0" cy="3.3" rx="22.9" ry="12.6" class="f hollow"></ellipse>
-<circle cx="0" cy="4.1" r="2.2" class="f thin"></circle>
-<path d="M0 -16.1v9.8" class="f rod"></path>
-<circle cx="0" cy="-16.1" r="2.2" class="f knob"></circle></g>
+<rect class="f base" height="40.8" rx="2.5" width="68" x="-34" y="-20.4"></rect>
+<rect class="f top" height="40.8" rx="2.5" width="68" x="-34" y="-20.4"></rect>
+<ellipse class="f hollow" cx="0" cy="3.3" rx="22.9" ry="12.6"></ellipse>
+<circle class="f thin" cx="0" cy="4.1" r="2.2"></circle>
+<path class="f rod" d="M0 -16.1v9.8"></path>
+<circle class="f knob" cx="0" cy="-16.1" r="2.2"></circle></g>
 <g transform="translate(780 165)">
-<rect x="-59.5" y="-29.7" width="119" height="59.5" rx="2.5" class="f base"></rect>
-<rect x="-59.5" y="-29.7" width="119" height="59.5" rx="2.5" class="f wood"></rect>
-<path d="M-56.1 -23.8H22.4M-28 -11.9H56.1M-50.5 0H42.1M-16.8 11.9H56.1M-56.1 23.8H33.7" class="f fine"></path>
-<rect x="-10.2" y="-22.1" width="20.4" height="11" rx="2.5" class="f thin"></rect>
-<rect x="-26.3" y="-21.2" width="52.7" height="4.3" rx="1.7" class="f pad"></rect>
+<rect class="f base" height="59.5" rx="2.5" width="119" x="-59.5" y="-29.7"></rect>
+<rect class="f wood" height="59.5" rx="2.5" width="119" x="-59.5" y="-29.7"></rect>
+<path class="f fine" d="M-56.1 -23.8H22.4M-28 -11.9H56.1M-50.5 0H42.1M-16.8 11.9H56.1M-56.1 23.8H33.7"></path>
+<rect class="f thin" height="11" rx="2.5" width="20.4" x="-10.2" y="-22.1"></rect>
+<rect class="f pad" height="4.3" rx="1.7" width="52.7" x="-26.3" y="-21.2"></rect>
 <g transform="translate(-3.4 11.9) rotate(0)">
-<rect x="-17.8" y="-5.5" width="35.7" height="11" rx="1.7" class="f pad"></rect>
-<rect x="22.1" y="-4.3" width="5.1" height="8.5" rx="2.5" class="f pad"></rect>
-<path d="M-15.3 -2.1h30.6m0 3.4h-30.6" class="f fine"></path></g></g>
+<rect class="f pad" height="11" rx="1.7" width="35.7" x="-17.8" y="-5.5"></rect>
+<rect class="f pad" height="8.5" rx="2.5" width="5.1" x="22.1" y="-4.3"></rect>
+<path class="f fine" d="M-15.3 -2.1h30.6m0 3.4h-30.6"></path></g></g>
 <g transform="translate(200 430)">
-<rect x="-76.5" y="-25.5" width="153" height="51" rx="1.7" class="f base"></rect>
-<rect x="-76.5" y="-25.5" width="153" height="51" rx="1.7" class="f top"></rect>
-<path d="M-68.4 -19.4L-68.4 13.3M-63.8 -19.4L-61.1 13.3M-57 -19.4L-56 13.3M-49.6 -19.4L-51.6 13.3M-45.3 -19.4L-43.9 13.3M-38.3 -19.4L-39 13.3M-34.3 -19.4L-31.2 13.3M-26.8 -19.4L-26.8 13.3M-22.2 -19.4L-19.5 13.3M-15.4 -19.4L-14.4 13.3M-7.9 -19.4L-9.9 13.3M-3.7 -19.4L-2.3 13.3M3.3 -19.4L2.6 13.3M7.4 -19.4L10.5 13.3M14.9 -19.4L14.9 13.3M19.5 -19.4L22.2 13.3M26.3 -19.4L27.3 13.3M33.7 -19.4L31.7 13.3M38 -19.4L39.4 13.3M45 -19.4L44.3 13.3M49 -19.4L52.1 13.3M56.5 -19.4L56.5 13.3M61.1 -19.4L63.8 13.3M67.9 -19.4L68.9 13.3" class="f fine"></path>
-<path d="M-73.1 -3.1H73.1" class="f thin"></path>
-<rect x="-76.5" y="21.3" width="51" height="4.3" rx="0.8" class="f pad"></rect>
-<rect x="-25.5" y="21.3" width="51" height="4.3" rx="0.8" class="f pad"></rect>
-<rect x="25.5" y="21.3" width="51" height="4.3" rx="0.8" class="f pad"></rect></g>
+<rect class="f base" height="51" rx="1.7" width="153" x="-76.5" y="-25.5"></rect>
+<rect class="f top" height="51" rx="1.7" width="153" x="-76.5" y="-25.5"></rect>
+<path class="f fine" d="M-68.4 -19.4L-68.4 13.3M-63.8 -19.4L-61.1 13.3M-57 -19.4L-56 13.3M-49.6 -19.4L-51.6 13.3M-45.3 -19.4L-43.9 13.3M-38.3 -19.4L-39 13.3M-34.3 -19.4L-31.2 13.3M-26.8 -19.4L-26.8 13.3M-22.2 -19.4L-19.5 13.3M-15.4 -19.4L-14.4 13.3M-7.9 -19.4L-9.9 13.3M-3.7 -19.4L-2.3 13.3M3.3 -19.4L2.6 13.3M7.4 -19.4L10.5 13.3M14.9 -19.4L14.9 13.3M19.5 -19.4L22.2 13.3M26.3 -19.4L27.3 13.3M33.7 -19.4L31.7 13.3M38 -19.4L39.4 13.3M45 -19.4L44.3 13.3M49 -19.4L52.1 13.3M56.5 -19.4L56.5 13.3M61.1 -19.4L63.8 13.3M67.9 -19.4L68.9 13.3"></path>
+<path class="f thin" d="M-73.1 -3.1H73.1"></path>
+<rect class="f pad" height="4.3" rx="0.8" width="51" x="-76.5" y="21.3"></rect>
+<rect class="f pad" height="4.3" rx="0.8" width="51" x="-25.5" y="21.3"></rect>
+<rect class="f pad" height="4.3" rx="0.8" width="51" x="25.5" y="21.3"></rect></g>
 <g transform="translate(895 500)">
-<rect x="-38.3" y="-85" width="76.5" height="170" rx="5.1" class="f base"></rect>
-<rect x="-38.3" y="-85" width="76.5" height="6.8" rx="2.5" class="f pad"></rect>
-<rect x="-33.1" y="-74.8" width="66.3" height="34" rx="9.3" class="f soft"></rect>
-<rect x="-36.5" y="-39.1" width="73.1" height="122.4" rx="7.6" class="f soft"></rect>
-<path d="M-24.6 77.3q6 -23.8 0 -46.8M7.7 77.3q-7.6 -23.8 0 -46.8M25.5 77.3q-6.8 -23.8 0 -46.8" class="f fine"></path>
-<path d="M-36.5 -34.9Q-36.5 -39.1 -32.3 -39.1L32.3 -39.1Q36.5 -39.1 36.5 -34.9L36.5 -26.4Q36.5 -22.1 32.3 -21.8L24 -21.3Q11.5 -20.4 -12.5 -21.7L-32.3 -22.7Q-36.5 -23 -36.5 -27.2Z" class="f pad"></path></g>
+<rect class="f base" height="170" rx="5.1" width="76.5" x="-38.3" y="-85"></rect>
+<rect class="f pad" height="6.8" rx="2.5" width="76.5" x="-38.3" y="-85"></rect>
+<rect class="f soft" height="34" rx="9.3" width="66.3" x="-33.1" y="-74.8"></rect>
+<rect class="f soft" height="122.4" rx="7.6" width="73.1" x="-36.5" y="-39.1"></rect>
+<path class="f fine" d="M-24.6 77.3q6 -23.8 0 -46.8M7.7 77.3q-7.6 -23.8 0 -46.8M25.5 77.3q-6.8 -23.8 0 -46.8"></path>
+<path class="f pad" d="M-36.5 -34.9Q-36.5 -39.1 -32.3 -39.1L32.3 -39.1Q36.5 -39.1 36.5 -34.9L36.5 -26.4Q36.5 -22.1 32.3 -21.8L24 -21.3Q11.5 -20.4 -12.5 -21.7L-32.3 -22.7Q-36.5 -23 -36.5 -27.2Z"></path></g>
 <g transform="translate(830 860) rotate(180)">
-<rect x="-93.5" y="-38.3" width="187" height="76.5" rx="7.6" class="f base"></rect>
-<rect x="-93.5" y="-38.3" width="17" height="76.5" rx="6.8" class="f pad"></rect>
-<rect x="76.5" y="-38.3" width="17" height="76.5" rx="6.8" class="f pad"></rect>
-<rect x="-76.5" y="-12.4" width="76.1" height="49" rx="6" class="f soft"></rect>
-<rect x="0.4" y="-12.4" width="76.1" height="49" rx="6" class="f soft"></rect>
-<rect x="-75.7" y="-31.4" width="74.4" height="20.7" rx="7.6" class="f soft"></rect>
-<rect x="1.3" y="-31.4" width="74.4" height="20.7" rx="7.6" class="f soft"></rect></g>
+<rect class="f base" height="76.5" rx="7.6" width="187" x="-93.5" y="-38.3"></rect>
+<rect class="f pad" height="76.5" rx="6.8" width="17" x="-93.5" y="-38.3"></rect>
+<rect class="f pad" height="76.5" rx="6.8" width="17" x="76.5" y="-38.3"></rect>
+<rect class="f soft" height="49" rx="6" width="76.1" x="-76.5" y="-12.4"></rect>
+<rect class="f soft" height="49" rx="6" width="76.1" x="0.4" y="-12.4"></rect>
+<rect class="f soft" height="20.7" rx="7.6" width="74.4" x="-75.7" y="-31.4"></rect>
+<rect class="f soft" height="20.7" rx="7.6" width="74.4" x="1.3" y="-31.4"></rect></g>
 <g transform="translate(150 1060) rotate(270)">
-<rect x="-42.5" y="-12.8" width="85" height="25.5" rx="1.3" class="f base"></rect>
-<rect x="-42.5" y="-12.8" width="85" height="25.5" rx="1.3" class="f wood"></rect>
-<path d="M-40.8 -11.1h4.3v15.8h-4.3ZM-36.5 -11.1h4.3v18.9h-4.3ZM-32.2 -11.1h4.3v17.8h-4.3ZM-27.9 -11.1h4.3v16.8h-4.3ZM-23.6 -11.1h4.3v14h-4.3ZM-19.3 -11.1h4.3v17.8h-4.3ZM-15 -11.1h4.3v15.8h-4.3ZM-6.4 -11.1h4.3v18.9h-4.3ZM-2.1 -11.1h4.3v15.8h-4.3ZM2.1 -11.1h4.3v18.9h-4.3ZM6.4 -11.1h4.3v17.8h-4.3ZM10.7 -11.1h4.3v16.8h-4.3ZM15 -11.1h4.3v14h-4.3ZM19.3 -11.1h4.3v17.8h-4.3ZM23.6 -11.1h4.3v15.8h-4.3ZM32.2 -11.1h4.3v18.9h-4.3ZM36.5 -11.1h4.3v15.8h-4.3Z" class="f fine"></path></g>
+<rect class="f base" height="25.5" rx="1.3" width="85" x="-42.5" y="-12.8"></rect>
+<rect class="f wood" height="25.5" rx="1.3" width="85" x="-42.5" y="-12.8"></rect>
+<path class="f fine" d="M-40.8 -11.1h4.3v15.8h-4.3ZM-36.5 -11.1h4.3v18.9h-4.3ZM-32.2 -11.1h4.3v17.8h-4.3ZM-27.9 -11.1h4.3v16.8h-4.3ZM-23.6 -11.1h4.3v14h-4.3ZM-19.3 -11.1h4.3v17.8h-4.3ZM-15 -11.1h4.3v15.8h-4.3ZM-6.4 -11.1h4.3v18.9h-4.3ZM-2.1 -11.1h4.3v15.8h-4.3ZM2.1 -11.1h4.3v18.9h-4.3ZM6.4 -11.1h4.3v17.8h-4.3ZM10.7 -11.1h4.3v16.8h-4.3ZM15 -11.1h4.3v14h-4.3ZM19.3 -11.1h4.3v17.8h-4.3ZM23.6 -11.1h4.3v15.8h-4.3ZM32.2 -11.1h4.3v18.9h-4.3ZM36.5 -11.1h4.3v15.8h-4.3Z"></path></g>
 <g transform="translate(410 1015)">
-<path d="M-17 -25.1Q-17 -27.6 -14.4 -27.6L14.4 -27.6Q17 -27.6 17 -25.1L17 -14.7Q17 -12.2 14.4 -12.2L-14.4 -12.2Q-17 -12.2 -17 -14.7ZM-15.6 7.2a15.6 20.4 0 1 1 31.3 0a15.6 20.4 0 1 1 -31.3 0Z" class="f base"></path>
-<ellipse cx="0" cy="7.2" rx="15.6" ry="20.4" class="f soft"></ellipse>
-<ellipse cx="0" cy="8.9" rx="10" ry="13.5" class="f hollow"></ellipse>
-<rect x="-17" y="-27.6" width="34" height="15.5" rx="2.5" class="f pad"></rect>
-<circle cx="0" cy="-19.9" r="2" class="f thin"></circle></g>
+<path class="f base" d="M-17 -25.1Q-17 -27.6 -14.4 -27.6L14.4 -27.6Q17 -27.6 17 -25.1L17 -14.7Q17 -12.2 14.4 -12.2L-14.4 -12.2Q-17 -12.2 -17 -14.7ZM-15.6 7.2a15.6 20.4 0 1 1 31.3 0a15.6 20.4 0 1 1 -31.3 0Z"></path>
+<ellipse class="f soft" cx="0" cy="7.2" rx="15.6" ry="20.4"></ellipse>
+<ellipse class="f hollow" cx="0" cy="8.9" rx="10" ry="13.5"></ellipse>
+<rect class="f pad" height="15.5" rx="2.5" width="34" x="-17" y="-27.6"></rect>
+<circle class="f thin" cx="0" cy="-19.9" r="2"></circle></g>
 <g transform="translate(515 1080) rotate(270)">
-<rect x="-25.5" y="-25.5" width="51" height="51" rx="2.5" class="f base"></rect>
-<rect x="-23.8" y="-23.8" width="47.6" height="47.6" rx="2.5" class="f hollow"></rect>
-<circle cx="-11.7" cy="-12.8" r="8.7" class="f thin"></circle>
-<circle cx="-11.7" cy="-12.8" r="4.8" class="f thin"></circle>
-<circle cx="11.7" cy="-12.8" r="6.6" class="f thin"></circle>
-<circle cx="11.7" cy="-12.8" r="3.6" class="f thin"></circle>
-<circle cx="-11.7" cy="8.7" r="6.6" class="f thin"></circle>
-<circle cx="-11.7" cy="8.7" r="3.6" class="f thin"></circle>
-<circle cx="11.7" cy="8.7" r="8.7" class="f thin"></circle>
-<circle cx="11.7" cy="8.7" r="4.8" class="f thin"></circle>
-<path d="M-9.2 20.9H9.2" class="f thin"></path></g>
+<rect class="f base" height="51" rx="2.5" width="51" x="-25.5" y="-25.5"></rect>
+<rect class="f hollow" height="47.6" rx="2.5" width="47.6" x="-23.8" y="-23.8"></rect>
+<circle class="f thin" cx="-11.7" cy="-12.8" r="8.7"></circle>
+<circle class="f thin" cx="-11.7" cy="-12.8" r="4.8"></circle>
+<circle class="f thin" cx="11.7" cy="-12.8" r="6.6"></circle>
+<circle class="f thin" cx="11.7" cy="-12.8" r="3.6"></circle>
+<circle class="f thin" cx="-11.7" cy="8.7" r="6.6"></circle>
+<circle class="f thin" cx="-11.7" cy="8.7" r="3.6"></circle>
+<circle class="f thin" cx="11.7" cy="8.7" r="8.7"></circle>
+<circle class="f thin" cx="11.7" cy="8.7" r="4.8"></circle>
+<path class="f thin" d="M-9.2 20.9H9.2"></path></g>
 <g transform="translate(820 1130) rotate(90)">
-<rect x="-68" y="-38.3" width="136" height="76.5" rx="4.3" class="f base"></rect>
-<rect x="-68" y="-38.3" width="136" height="76.5" rx="4.3" class="f wood"></rect>
-<path d="M-64.6 -31.9H25.8M-32.3 -19.1H64.6M-58.1 -6.4H48.4M-19.4 6.4H64.6M-64.6 19.1H38.8M-45.2 31.9H61.4" class="f fine"></path></g></g></svg>
-<svg class="walls" viewBox="0 0 1060 1400" preserveAspectRatio="xMidYMid meet">
+<rect class="f base" height="76.5" rx="4.3" width="136" x="-68" y="-38.3"></rect>
+<rect class="f wood" height="76.5" rx="4.3" width="136" x="-68" y="-38.3"></rect>
+<path class="f fine" d="M-64.6 -31.9H25.8M-32.3 -19.1H64.6M-58.1 -6.4H48.4M-19.4 6.4H64.6M-64.6 19.1H38.8M-45.2 31.9H61.4"></path></g></g></svg>
+<svg class="walls" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1060 1400">
 <g transform="translate(0 0)">
-<path class="vtrail" id="vtrail-robot" d="" style="transition: none; opacity: 0;"></path>
+<path id="vtrail-robot" class="vtrail" d="" style="transition: none; opacity: 0;"></path>
 <g class="wsh">
-<path d="M120 130H940V1270H120V130" stroke-width="21" transform="translate(0 2)" opacity=".5"></path>
-<path d="M120 130H420V400H120V130 M420 130H620V400H420V130 M620 130H940V400H620V130 M120 400H420V600H120V400 M420 400H740L620 520V640H420V400 M740 400H940V640H620V520L740 400 M120 600H420V980H120V600 M120 980H340V1270H120V980 M340 980H480V1270H340V980" stroke-width="17" transform="translate(0 2)" opacity=".5"></path>
+<path d="M120 130H940V1270H120V130" opacity=".5" stroke-width="21" transform="translate(0 2)"></path>
+<path d="M120 130H420V400H120V130 M420 130H620V400H420V130 M620 130H940V400H620V130 M120 400H420V600H120V400 M420 400H740L620 520V640H420V400 M740 400H940V640H620V520L740 400 M120 600H420V980H120V600 M120 980H340V1270H120V980 M340 980H480V1270H340V980" opacity=".5" stroke-width="17" transform="translate(0 2)"></path>
 <path d="M120 130H940V1270H120V130" stroke-width="15" transform="translate(0 3)"></path>
 <path d="M120 130H420V400H120V130 M420 130H620V400H420V130 M620 130H940V400H620V130 M120 400H420V600H120V400 M420 400H740L620 520V640H420V400 M740 400H940V640H620V520L740 400 M120 600H420V980H120V600 M120 980H340V1270H120V980 M340 980H480V1270H340V980" stroke-width="11" transform="translate(0 3)"></path></g>
 <path class="win1" d=""></path>
@@ -263,143 +263,143 @@
 <path class="wi" d="M120 130H420V400H120V130 M420 130H620V400H420V130 M620 130H940V400H620V130 M120 400H420V600H120V400 M420 400H740L620 520V640H420V400 M740 400H940V640H620V520L740 400 M120 600H420V980H120V600 M120 980H340V1270H120V980 M340 980H480V1270H340V980"></path>
 <path class="win2" d=""></path>
 <path class="rail" d=""></path></g></svg>
-<div class="over" id="over">
-<div class="rchip sm" id="rc0" data-room="0" style="left:50.000%;top:6.429%">
+<div id="over" class="over">
+<div id="rc0" class="rchip sm" data-room="0" style="left:50.000%;top:6.429%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Garten</div>
-<div class="v" id="rv0"></div></div>
-<div class="rchip sm" id="rc1" data-room="1" style="left:5.660%;top:88.571%">
+<div id="rv0" class="v"></div></div>
+<div id="rc1" class="rchip sm" data-room="1" style="left:5.660%;top:88.571%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Einfahrt</div>
-<div class="v" id="rv1"></div></div>
-<div class="rchip sm" id="rc2" data-room="2" style="left:94.340%;top:42.857%">
+<div id="rv1" class="v"></div></div>
+<div id="rc2" class="rchip sm" data-room="2" style="left:94.340%;top:42.857%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Seitenweg</div>
-<div class="v" id="rv2"></div></div>
-<div class="rchip" id="rc3" data-room="3" style="left:64.623%;top:97.143%">
+<div id="rv2" class="v"></div></div>
+<div id="rc3" class="rchip" data-room="3" style="left:64.623%;top:97.143%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Terrasse</div>
-<div class="v" id="rv3" style="color: rgb(77, 163, 255);">5.8° · 43%</div></div>
-<div class="rchip" id="rc4" data-room="4" style="left:25.472%;top:26.429%">
+<div id="rv3" class="v" style="color: rgb(77, 163, 255);">5.8° · 43%</div></div>
+<div id="rc4" class="rchip" data-room="4" style="left:25.472%;top:26.429%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span><span>Schlaf<i class="split"></i>zimmer</span></div>
-<div class="v" id="rv4" style="color: rgb(105, 222, 178);">19.5° · 42%</div></div>
-<div class="rchip" id="rc5" data-room="5" style="left:49.057%;top:26.429%">
+<div id="rv4" class="v" style="color: rgb(105, 222, 178);">19.5° · 42%</div></div>
+<div id="rc5" class="rchip" data-room="5" style="left:49.057%;top:26.429%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span><span>Bade<i class="split"></i>zimmer</span></div>
-<div class="v" id="rv5" style="color: rgb(255, 164, 85);">23.9° · 56%</div></div>
-<div class="rchip" id="rc6" data-room="6" style="left:73.585%;top:26.429%">
+<div id="rv5" class="v" style="color: rgb(255, 164, 85);">23.9° · 56%</div></div>
+<div id="rc6" class="rchip" data-room="6" style="left:73.585%;top:26.429%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span><span>Arbeits<i class="split"></i>zimmer</span></div>
-<div class="v" id="rv6" style="color: rgb(221, 212, 119);">21.4° · 35%</div></div>
-<div class="rchip sm" id="rc7" data-room="7" style="left:25.472%;top:40.714%">
+<div id="rv6" class="v" style="color: rgb(221, 212, 119);">21.4° · 35%</div></div>
+<div id="rc7" class="rchip sm" data-room="7" style="left:25.472%;top:40.714%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Abstellraum</div>
-<div class="v" id="rv7"></div></div>
-<div class="rchip sm" id="rc8" data-room="8" style="left:49.057%;top:43.571%">
+<div id="rv7" class="v"></div></div>
+<div id="rc8" class="rchip sm" data-room="8" style="left:49.057%;top:43.571%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Flur</div>
-<div class="v" id="rv8"></div></div>
-<div class="rchip sm" id="rc9" data-room="9" style="left:73.585%;top:43.571%">
+<div id="rv8" class="v"></div></div>
+<div id="rc9" class="rchip sm" data-room="9" style="left:73.585%;top:43.571%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span><span>Kinder<i class="split"></i>zimmer</span></div>
-<div class="v" id="rv9"></div></div>
-<div class="rchip sm" id="rc10" data-room="10" style="left:25.472%;top:67.857%">
+<div id="rv9" class="v"></div></div>
+<div id="rc10" class="rchip sm" data-room="10" style="left:25.472%;top:67.857%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Garage</div>
-<div class="v" id="rv10"></div></div>
-<div class="rchip occ" id="rc11" data-room="11" style="left:60.377%;top:64.286%">
+<div id="rv10" class="v"></div></div>
+<div id="rc11" class="rchip occ" data-room="11" style="left:60.377%;top:64.286%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span><span>Wohn<i class="split"></i>zimmer</span></div>
-<div class="v" id="rv11" style="color: rgb(255, 200, 99);">22.4° · 39%</div></div>
-<div class="rchip sm" id="rc12" data-room="12" style="left:21.698%;top:88.571%">
+<div id="rv11" class="v" style="color: rgb(255, 200, 99);">22.4° · 39%</div></div>
+<div id="rc12" class="rchip sm" data-room="12" style="left:21.698%;top:88.571%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span><span>Vor<i class="split"></i>zimmer</span></div>
-<div class="v" id="rv12"></div></div>
-<div class="rchip sm" id="rc13" data-room="13" style="left:38.679%;top:88.571%">
+<div id="rv12" class="v"></div></div>
+<div id="rc13" class="rchip sm" data-room="13" style="left:38.679%;top:88.571%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>WC</div>
-<div class="v" id="rv13"></div></div>
-<div class="rchip" id="rc14" data-room="14" style="left:55.660%;top:88.571%">
+<div id="rv13" class="v"></div></div>
+<div id="rc14" class="rchip" data-room="14" style="left:55.660%;top:88.571%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Küche</div>
-<div class="v" id="rv14" style="color: rgb(255, 174, 89);">23.5° · 33%</div></div>
-<div class="rchip sm" id="rc15" data-room="15" style="left:77.358%;top:88.571%">
+<div id="rv14" class="v" style="color: rgb(255, 174, 89);">23.5° · 33%</div></div>
+<div id="rc15" class="rchip sm" data-room="15" style="left:77.358%;top:88.571%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span><span>Ess<i class="split"></i>zimmer</span></div>
-<div class="v" id="rv15"></div></div>
-<div class="fx on" id="fx4-0" data-fx="4-0" style="left: 17.925%; top: 14.286%; --lc: 255,170,80;" title="Lamp 1 · 71%">
+<div id="rv15" class="v"></div></div>
+<div id="fx4-0" class="fx on" data-fx="4-0" style="left: 17.925%; top: 14.286%; --lc: 255,170,80;" title="Lamp 1 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div class="fx on" id="fx4-1" data-fx="4-1" style="left: 33.019%; top: 16.429%; --lc: 255,170,80;" title="Lamp 2 · 71%">
+<div id="fx4-1" class="fx on" data-fx="4-1" style="left: 33.019%; top: 16.429%; --lc: 255,170,80;" title="Lamp 2 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div class="fx on" id="fx5-0" data-fx="5-0" style="left: 50.943%; top: 16.429%; --lc: 255,170,80;" title="Lamp 1 · 71%">
+<div id="fx5-0" class="fx on" data-fx="5-0" style="left: 50.943%; top: 16.429%; --lc: 255,170,80;" title="Lamp 1 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div class="fx on" id="fx6-0" data-fx="6-0" style="left: 66.038%; top: 15.714%; --lc: 255,170,80;" title="Lamp 1 · 71%">
+<div id="fx6-0" class="fx on" data-fx="6-0" style="left: 66.038%; top: 15.714%; --lc: 255,170,80;" title="Lamp 1 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div class="fx on" id="fx6-1" data-fx="6-1" style="left: 81.132%; top: 17.857%; --lc: 255,170,80;" title="Lamp 2 · 71%">
+<div id="fx6-1" class="fx on" data-fx="6-1" style="left: 81.132%; top: 17.857%; --lc: 255,170,80;" title="Lamp 2 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div class="fx on" id="fx8-0" data-fx="8-0" style="left: 47.17%; top: 33.571%; --lc: 255,170,80;" title="Lamp 1 · 71%">
+<div id="fx8-0" class="fx on" data-fx="8-0" style="left: 47.17%; top: 33.571%; --lc: 255,170,80;" title="Lamp 1 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div class="fx on" id="fx9-0" data-fx="9-0" style="left: 79.245%; top: 34.286%; --lc: 255,170,80;" title="Lamp 1 · 71%">
+<div id="fx9-0" class="fx on" data-fx="9-0" style="left: 79.245%; top: 34.286%; --lc: 255,170,80;" title="Lamp 1 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div class="fx on" id="fx10-0" data-fx="10-0" style="left: 24.528%; top: 51.429%; --lc: 255,170,80;" title="Lamp 1 · 71%">
+<div id="fx10-0" class="fx on" data-fx="10-0" style="left: 24.528%; top: 51.429%; --lc: 255,170,80;" title="Lamp 1 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div class="fx on" id="fx10-1" data-fx="10-1" style="left: 24.528%; top: 61.429%; --lc: 255,170,80;" title="Lamp 2 · 71%">
+<div id="fx10-1" class="fx on" data-fx="10-1" style="left: 24.528%; top: 61.429%; --lc: 255,170,80;" title="Lamp 2 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div class="fx on" id="fx11-0" data-fx="11-0" style="left: 44.34%; top: 50%; --lc: 255,170,80;" title="Lamp 1 · 71%">
+<div id="fx11-0" class="fx on" data-fx="11-0" style="left: 44.34%; top: 50%; --lc: 255,170,80;" title="Lamp 1 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div class="fx on" id="fx11-1" data-fx="11-1" style="left: 44.34%; top: 57.143%; --lc: 255,170,80;" title="Lamp 2 · 71%">
+<div id="fx11-1" class="fx on" data-fx="11-1" style="left: 44.34%; top: 57.143%; --lc: 255,170,80;" title="Lamp 2 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div class="fx on" id="fx11-2" data-fx="11-2" style="left: 44.34%; top: 64.286%; --lc: 255,170,80;" title="Lamp 3 · 71%">
+<div id="fx11-2" class="fx on" data-fx="11-2" style="left: 44.34%; top: 64.286%; --lc: 255,170,80;" title="Lamp 3 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div class="fx on" id="fx11-3" data-fx="11-3" style="left: 75.472%; top: 51.429%; --lc: 255,170,80;" title="Lamp 4 · 71%">
+<div id="fx11-3" class="fx on" data-fx="11-3" style="left: 75.472%; top: 51.429%; --lc: 255,170,80;" title="Lamp 4 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div class="fx on" id="fx12-0" data-fx="12-0" style="left: 21.698%; top: 77.143%; --lc: 255,170,80;" title="Lamp 1 · 71%">
+<div id="fx12-0" class="fx on" data-fx="12-0" style="left: 21.698%; top: 77.143%; --lc: 255,170,80;" title="Lamp 1 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div class="fx on" id="fx14-0" data-fx="14-0" style="left: 52.83%; top: 77.143%; --lc: 255,170,80;" title="Lamp 1 · 71%">
+<div id="fx14-0" class="fx on" data-fx="14-0" style="left: 52.83%; top: 77.143%; --lc: 255,170,80;" title="Lamp 1 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div class="fx on" id="fx15-0" data-fx="15-0" style="left: 77.358%; top: 80.714%; --lc: 255,170,80;" title="Lamp 1 · 71%">
+<div id="fx15-0" class="fx on" data-fx="15-0" style="left: 77.358%; top: 80.714%; --lc: 255,170,80;" title="Lamp 1 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div class="bd warn" id="bd-front-lock" data-kind="lock" data-more="lock.demo_front" style="left:13.679%;top:84.286%">
+<div id="bd-front-lock" class="bd warn" data-kind="lock" data-more="lock.demo_front" style="left:13.679%;top:84.286%">
 <ha-icon icon="mdi:lock-open-variant"></ha-icon></div>
-<div class="bd " id="bd-washer" data-kind="appliance" data-wash="washer" style="left:42.453%;top:24.286%" title="Washer ready">
+<div id="bd-washer" class="bd " data-kind="appliance" data-wash="washer" style="left:42.453%;top:24.286%" title="Washer ready">
 <ha-icon icon="mdi:washing-machine"></ha-icon></div>
-<div class="bd " id="bd-robot" data-kind="vacuum" data-dock="robot" style="left:42.453%;top:43.571%">
+<div id="bd-robot" class="bd " data-dock="robot" data-kind="vacuum" style="left:42.453%;top:43.571%">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl"></span></div>
-<div class="vdot" id="vdot-robot" style="left:42.453%;top:43.571%"><i class="nose"></i>
+<div id="vdot-robot" class="vdot" style="left:42.453%;top:43.571%"><i class="nose"></i>
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></div>
-<div class="bd hot" id="bd-hot-tub" data-kind="heater" data-more="switch.demo_hot_tub" style="left:83.019%;top:95.357%">
+<div id="bd-hot-tub" class="bd hot" data-kind="heater" data-more="switch.demo_hot_tub" style="left:83.019%;top:95.357%">
 <ha-icon icon="mdi:hot-tub"></ha-icon></div>
-<div class="bd good" id="bd-smoke" data-kind="smoke" data-more="binary_sensor.demo_smoke_detector_smoke" style="left:52.830%;top:60.714%">
+<div id="bd-smoke" class="bd good" data-kind="smoke" data-more="binary_sensor.demo_smoke_detector_smoke" style="left:52.830%;top:60.714%">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
-<div class="bd " id="bd-camera" data-kind="other" data-more="sensor.crowded_camera" style="left:85.377%;top:11.786%" title="camera · Ok">
+<div id="bd-camera" class="bd " data-kind="other" data-more="sensor.crowded_camera" style="left:85.377%;top:11.786%" title="camera · Ok">
 <ha-icon icon="mdi:cctv"></ha-icon></div>
-<div class="bd " id="bd-cat" data-kind="other" data-more="sensor.crowded_cat" style="left:85.377%;top:72.857%" title="cat · Ok">
+<div id="bd-cat" class="bd " data-kind="other" data-more="sensor.crowded_cat" style="left:85.377%;top:72.857%" title="cat · Ok">
 <ha-icon icon="mdi:cat"></ha-icon></div>
-<div class="bd " id="bd-fountain" data-kind="other" data-more="sensor.crowded_fountain" style="left:80.660%;top:72.857%" title="fountain · Ok">
+<div id="bd-fountain" class="bd " data-kind="other" data-more="sensor.crowded_fountain" style="left:80.660%;top:72.857%" title="fountain · Ok">
 <ha-icon icon="mdi:cup-water"></ha-icon></div>
-<div class="bd " id="bd-charger" data-kind="other" data-more="sensor.crowded_charger" style="left:14.151%;top:67.857%" title="charger · Ok">
+<div id="bd-charger" class="bd " data-kind="other" data-more="sensor.crowded_charger" style="left:14.151%;top:67.857%" title="charger · Ok">
 <ha-icon icon="mdi:ev-station"></ha-icon></div>
-<div class="bd " id="bd-car" data-kind="other" data-more="sensor.crowded_car" style="left:5.660%;top:84.286%" title="car · Ok">
+<div id="bd-car" class="bd " data-kind="other" data-more="sensor.crowded_car" style="left:5.660%;top:84.286%" title="car · Ok">
 <ha-icon icon="mdi:car-electric"></ha-icon></div>
-<div class="bd " id="bd-trailer" data-kind="other" data-more="sensor.crowded_trailer" style="left:5.660%;top:54.286%" title="trailer · Ok">
+<div id="bd-trailer" class="bd " data-kind="other" data-more="sensor.crowded_trailer" style="left:5.660%;top:54.286%" title="trailer · Ok">
 <ha-icon icon="mdi:caravan"></ha-icon></div>
-<div class="bd " id="bd-doorbell" data-kind="other" data-more="sensor.crowded_doorbell" style="left:13.679%;top:88.571%" title="doorbell · Ok">
+<div id="bd-doorbell" class="bd " data-kind="other" data-more="sensor.crowded_doorbell" style="left:13.679%;top:88.571%" title="doorbell · Ok">
 <ha-icon icon="mdi:doorbell"></ha-icon></div>
-<div class="bd " id="bd-freezer" data-kind="other" data-more="sensor.crowded_freezer" style="left:36.792%;top:49.286%" title="freezer · Ok">
+<div id="bd-freezer" class="bd " data-kind="other" data-more="sensor.crowded_freezer" style="left:36.792%;top:49.286%" title="freezer · Ok">
 <ha-icon icon="mdi:fridge"></ha-icon></div>
-<div class="spk on" id="spk-lounge-speaker" data-act="spk" data-e="media_player.demo_lounge_audio" title="Lounge" style="left:75.472%;top:76.429%">
+<div id="spk-lounge-speaker" class="spk on" data-act="spk" data-e="media_player.demo_lounge_audio" style="left:75.472%;top:76.429%" title="Lounge">
 <ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Play That Funky Music · Wild Cherry</span></div></div></div>
-<div class="seg floors" role="group" aria-label="Floor">
-<button class="on" data-floor="main" aria-pressed="true">Haus</button>
-<button class="" data-floor="loft" aria-pressed="false">Dachboden</button></div>
-<div class="overlay" id="overlay"></div></div>
-<div class="side" id="rail">
+<div class="seg floors" aria-label="Floor" role="group">
+<button class="on" aria-pressed="true" data-floor="main">Haus</button>
+<button class="" aria-pressed="false" data-floor="loft">Dachboden</button></div>
+<div id="overlay" class="overlay"></div></div>
+<div id="rail" class="side">
 <div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
 <div class="pl-top">
-<button class="pl-art" data-pl="lib" aria-label="Music library">
+<button class="pl-art" aria-label="Music library" data-pl="lib">
 <ha-icon icon="mdi:music"></ha-icon></button>
 <div class="pl-tt" data-pl="info">
 <div class="pl-k"><span class="eq"><i style="animation-delay:-0.00s"></i><i style="animation-delay:-0.23s"></i><i style="animation-delay:-0.46s"></i><i style="animation-delay:-0.69s"></i><i style="animation-delay:-0.92s"></i></span><span>Now playing · Lounge</span></div>
@@ -409,34 +409,34 @@
 <div class="pl-bar" data-pl="seek"><i style="width:20.33%"></i></div>
 <div class="pl-times"><span class="pl-pos">1:01</span><span class="pl-dur">-3:59</span></div></div>
 <div class="pl-ctl">
-<button class="pl-sh" data-pl="shuf" aria-label="Shuffle">
-<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<button class="pl-sh" aria-label="Shuffle" data-pl="shuf">
+<svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg></button>
-<button class="" data-pl="prev" aria-label="Previous">
-<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<button class="" aria-label="Previous" data-pl="prev">
+<svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path class="f" d="M18 19 9 12l9-7v14Z"></path>
 <path d="M6 5v14"></path></svg></button>
-<button class="pl-pp" data-pl="pp" aria-label="Play or pause">
-<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
-<rect class="f" x="6.5" y="5" width="3.6" height="14" rx="1.2"></rect>
-<rect class="f" x="13.9" y="5" width="3.6" height="14" rx="1.2"></rect></svg></button>
-<button class="" data-pl="next" aria-label="Next">
-<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<button class="pl-pp" aria-label="Play or pause" data-pl="pp">
+<svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
+<rect class="f" height="14" rx="1.2" width="3.6" x="6.5" y="5"></rect>
+<rect class="f" height="14" rx="1.2" width="3.6" x="13.9" y="5"></rect></svg></button>
+<button class="" aria-label="Next" data-pl="next">
+<svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path class="f" d="m6 5 9 7-9 7V5Z"></path>
 <path d="M18 5v14"></path></svg></button>
-<button class="" data-pl="stop" aria-label="Stop playback">
-<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
-<rect class="f" x="5" y="5" width="14" height="14" rx="2"></rect></svg></button>
-<button class="" data-pl="lib" aria-label="Music library">
-<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<button class="" aria-label="Stop playback" data-pl="stop">
+<svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
+<rect class="f" height="14" rx="2" width="14" x="5" y="5"></rect></svg></button>
+<button class="" aria-label="Music library" data-pl="lib">
+<svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path d="M3 6h13M3 12h9M3 18h9M21 15V6"></path>
 <circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div>
 <div class="pl-vol">
-<button class="" data-pl="mute" aria-label="Mute">
-<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<button class="" aria-label="Mute" data-pl="mute">
+<svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
 <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
-<input class="pl-v" type="range" min="0" max="100" step="1" value="40" style="--p:40%" aria-label="Volume"></div></div></div></div>
+<input class="pl-v" aria-label="Volume" max="100" min="0" step="1" style="--p:40%" type="range" value="40"></div></div></div></div>
 <div id="rc-wx" class="card rc">
 <div class="wx-now" data-more="weather.demo_forecast_home">
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>
@@ -484,7 +484,7 @@
 <ha-icon icon="mdi:weather-sunny"></ha-icon><span class="wx-lo">0°</span><span class="wx-bar"><i style="left:57%;right:43%"></i></span><span class="wx-hi">0°</span><span class="wx-w" title="Wind 6 m/s N">
 <ha-icon icon="mdi:navigation" style="rotate:201deg"></ha-icon>6</span></div></div></div>
 <div id="rc-vac" class="card rc">
-<button class="pb rc-vb" data-vac="all" data-robot="robot" aria-label="Clean everywhere"><span class="rc-vi">
+<button class="pb rc-vb" aria-label="Clean everywhere" data-robot="robot" data-vac="all"><span class="rc-vi">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">Vacuum everywhere</span><span class="rc-vs">Charged · 100%</span></span>
 <ha-icon class="rc-vc" icon="mdi:play"></ha-icon></button></div>
 <div id="rc-act" class="card rc">
@@ -495,7 +495,7 @@
 <button class="abtn" data-action="script.demo_open_downstairs_door">
 <ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div></div></div></div>
 <nav class="panels low" aria-label="Screens">
-<button data-tab="home" aria-current="page">
+<button aria-current="page" data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
 <button data-tab="lights">
 <ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights</span></button>
@@ -505,23 +505,23 @@
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
 <div class="danger banner" role="alert">
 <ha-icon icon="mdi:alert"></ha-icon><span id="danger"></span></div>
-<div class="sheet" id="sheet" inert="">
-<div class="sh-head" id="sh-head"></div>
-<div class="sh-body" id="sh-body"></div></div>
-<div class="ov wpop" id="wpop">
+<div id="sheet" class="sheet" inert="">
+<div id="sh-head" class="sh-head"></div>
+<div id="sh-body" class="sh-body"></div></div>
+<div id="wpop" class="ov wpop">
 <div class="wcol">
-<button class="x" data-act="wclose" aria-label="Close">
+<button class="x" aria-label="Close" data-act="wclose">
 <ha-icon icon="mdi:close"></ha-icon></button>
-<div class="wbox" id="wbox"></div></div></div>
-<div class="sky" id="sky"></div>
-<div class="toast" id="toast"></div>
+<div id="wbox" class="wbox"></div></div></div>
+<div id="sky" class="sky"></div>
+<div id="toast" class="toast"></div>
 
 ## Buttons
 [0] data-floor=main "Haus"
   tap 1: nothing
 [1] data-floor=loft "Dachboden"
-  tap 1: status "undefined"; button class "on"; html -378 +28 0f9930ab
-    - <div class="plan" id="plan" style="width: 545.9px; height: 721px;">
-    - <svg class="map" viewBox="0 0 1060 1400" preserveAspectRatio="xMidYMid meet">
-    + <div class="plan" id="plan" style="width: 938px; height: 703.5px;">
-    + <svg class="map" viewBox="0 0 1280 960" preserveAspectRatio="xMidYMid meet">
+  tap 1: status "undefined"; button class "on"; html -378 +28 dfb63df1
+    - <div id="plan" class="plan" style="width: 545.9px; height: 721px;">
+    - <svg class="map" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1060 1400">
+    + <div id="plan" class="plan" style="width: 938px; height: 703.5px;">
+    + <svg class="map" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1280 960">

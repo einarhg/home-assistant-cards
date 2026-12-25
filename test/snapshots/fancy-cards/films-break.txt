@@ -12,22 +12,22 @@
 <div><small>Plex · Paused</small><strong>Test show · S1 · E2</strong>Example episode 
 <progress aria-label="Playback progress" value="0.041666666666666664"></progress><small class="times">0:05 / −1:55</small></div>
 <div class="transport">
-<button data-a="back" aria-label="Rewind 10 seconds">
+<button aria-label="Rewind 10 seconds" data-a="back">
 <ha-icon icon="mdi:rewind-10"></ha-icon></button>
-<button class="pl-pp" data-a="playback" aria-label="Play">
+<button class="pl-pp" aria-label="Play" data-a="playback">
 <ha-icon icon="mdi:play"></ha-icon></button>
-<button data-a="ahead" aria-label="Skip forward 30 seconds">
+<button aria-label="Skip forward 30 seconds" data-a="ahead">
 <ha-icon icon="mdi:fast-forward-30"></ha-icon></button>
-<button data-a="stop" aria-label="Stop playback">
+<button aria-label="Stop playback" data-a="stop">
 <ha-icon icon="mdi:stop"></ha-icon></button></div></section>
 <nav>
-<button data-a="film" aria-pressed="false">
+<button aria-pressed="false" data-a="film">
 <ha-icon icon="mdi:play"></ha-icon>Film</button>
-<button data-a="intermission" aria-pressed="true">
+<button aria-pressed="true" data-a="intermission">
 <ha-icon icon="mdi:pause"></ha-icon>Intermission</button>
 <button data-a="restore">
 <ha-icon icon="mdi:restore"></ha-icon>Restore</button></nav>
-<button class="follow" data-a="toggle" role="switch" aria-checked="true">Follow Plex 
+<button class="follow" aria-checked="true" data-a="toggle" role="switch">Follow Plex 
 <ha-icon icon="mdi:toggle-switch"></ha-icon></button>
 <button class="edit" data-a="edit">
 <ha-icon icon="mdi:tune"></ha-icon>Edit presets</button></article></main>

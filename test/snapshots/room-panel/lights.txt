@@ -5,39 +5,39 @@
 <style></style>
 <div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
 <div class="shade"></div>
-<button class="rb back" data-act="nav" data-path="home" aria-label="Back">
+<button class="rb back" aria-label="Back" data-act="nav" data-path="home">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
 <div class="lights">
 <div class="lh"><b>Living room lights</b><span>6 of 8 on</span></div>
 <div class="lgrid">
-<div class="lvb on tall" style="--lc:255,177,110;--lp:80%" role="slider" aria-label="Ceiling" aria-valuenow="80" data-lamp="0"><b></b>
-<button class="lvb-i" data-act="lamp" data-k="0" aria-label="Turn Ceiling off">
+<div class="lvb on tall" aria-label="Ceiling" aria-valuenow="80" data-lamp="0" role="slider" style="--lc:255,177,110;--lp:80%"><b></b>
+<button class="lvb-i" aria-label="Turn Ceiling off" data-act="lamp" data-k="0">
 <ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></button><span class="lvb-n">Ceiling</span><span class="lvb-v">80%</span></div>
-<div class="lvb on tall" style="--lc:255,200,97;--lp:100%" role="slider" aria-label="Tri" aria-valuenow="100" data-lamp="1"><b></b>
-<button class="lvb-i" data-act="lamp" data-k="1" aria-label="Turn Tri off">
+<div class="lvb on tall" aria-label="Tri" aria-valuenow="100" data-lamp="1" role="slider" style="--lc:255,200,97;--lp:100%"><b></b>
+<button class="lvb-i" aria-label="Turn Tri off" data-act="lamp" data-k="1">
 <ha-icon icon="mdi:track-light"></ha-icon></button><span class="lvb-n">Tri</span><span class="lvb-v">100%</span></div>
-<div class="lvb tall" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="Globe" aria-valuenow="0" data-lamp="2"><b></b>
-<button class="lvb-i" data-act="lamp" data-k="2" aria-label="Turn Globe on">
+<div class="lvb tall" aria-label="Globe" aria-valuenow="0" data-lamp="2" role="slider" style="--lc:255,200,97;--lp:0%"><b></b>
+<button class="lvb-i" aria-label="Turn Globe on" data-act="lamp" data-k="2">
 <ha-icon icon="mdi:globe-light"></ha-icon></button><span class="lvb-n">Globe</span><span class="lvb-v">Offline</span></div>
-<div class="lvb on tall" style="--lc:120,80,255;--lp:35%" role="slider" aria-label="Floor lamp" aria-valuenow="35" data-lamp="3"><b></b>
-<button class="lvb-i" data-act="lamp" data-k="3" aria-label="Turn Floor lamp off">
+<div class="lvb on tall" aria-label="Floor lamp" aria-valuenow="35" data-lamp="3" role="slider" style="--lc:120,80,255;--lp:35%"><b></b>
+<button class="lvb-i" aria-label="Turn Floor lamp off" data-act="lamp" data-k="3">
 <ha-icon icon="mdi:floor-lamp"></ha-icon></button><span class="lvb-n">Floor lamp</span><span class="lvb-v">35%</span></div>
-<div class="lvb tall" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="TV backlight" aria-valuenow="0" data-lamp="4"><b></b>
-<button class="lvb-i" data-act="lamp" data-k="4" aria-label="Turn TV backlight on">
+<div class="lvb tall" aria-label="TV backlight" aria-valuenow="0" data-lamp="4" role="slider" style="--lc:255,200,97;--lp:0%"><b></b>
+<button class="lvb-i" aria-label="Turn TV backlight on" data-act="lamp" data-k="4">
 <ha-icon icon="mdi:television-ambient-light"></ha-icon></button><span class="lvb-n">TV backlight</span><span class="lvb-v">Off</span></div>
-<div class="lvb on tall" style="--lc:255,200,97;--lp:100%" role="slider" aria-label="Lava lamp" aria-valuenow="100" data-lamp="5"><b></b>
-<button class="lvb-i" data-act="lamp" data-k="5" aria-label="Turn Lava lamp off">
+<div class="lvb on tall" aria-label="Lava lamp" aria-valuenow="100" data-lamp="5" role="slider" style="--lc:255,200,97;--lp:100%"><b></b>
+<button class="lvb-i" aria-label="Turn Lava lamp off" data-act="lamp" data-k="5">
 <ha-icon icon="mdi:lava-lamp"></ha-icon></button><span class="lvb-n">Lava lamp</span><span class="lvb-v">On</span></div>
-<div class="lvb on tall" style="--lc:255,200,97;--lp:100%" role="slider" aria-label="Spot" aria-valuenow="100" data-lamp="6"><b></b>
-<button class="lvb-i" data-act="lamp" data-k="6" aria-label="Turn Spot off">
+<div class="lvb on tall" aria-label="Spot" aria-valuenow="100" data-lamp="6" role="slider" style="--lc:255,200,97;--lp:100%"><b></b>
+<button class="lvb-i" aria-label="Turn Spot off" data-act="lamp" data-k="6">
 <ha-icon icon="mdi:lightbulb"></ha-icon></button><span class="lvb-n">Spot</span><span class="lvb-v">100%</span></div>
-<div class="lvb on tall" style="--lc:255,167,87;--lp:50%" role="slider" aria-label="Hallway" aria-valuenow="50" data-lamp="7"><b></b>
-<button class="lvb-i" data-act="lamp" data-k="7" aria-label="Turn Hallway off">
+<div class="lvb on tall" aria-label="Hallway" aria-valuenow="50" data-lamp="7" role="slider" style="--lc:255,167,87;--lp:50%"><b></b>
+<button class="lvb-i" aria-label="Turn Hallway off" data-act="lamp" data-k="7">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></button><span class="lvb-n">Hallway</span><span class="lvb-v">50%</span></div>
 <button class="pill" data-act="light">
 <ha-icon icon="mdi:power"></ha-icon>All off</button></div>
 <div class="lside">
-<div class="lvb grad warm" style="--lc:255,200,140;--lp:21%;--scale:linear-gradient(90deg,#ffa657,#ffe3c2 45%,#d6e6ff)" role="slider" aria-label="Warmth" aria-valuenow="21" id="warm"><b></b><span class="lvb-i">
+<div id="warm" class="lvb grad warm" aria-label="Warmth" aria-valuenow="21" role="slider" style="--lc:255,200,140;--lp:21%;--scale:linear-gradient(90deg,#ffa657,#ffe3c2 45%,#d6e6ff)"><b></b><span class="lvb-i">
 <ha-icon icon="mdi:thermometer"></ha-icon></span><span class="lvb-n">Warmth</span><span class="lvb-v"></span></div>
 <div class="lsc" style="grid-template:none/repeat(3,minmax(0,1fr))">
 <button class="abtn" data-act="scene" data-ent="scene.demo_living_room_chill_2">
@@ -62,8 +62,8 @@
 
 ## Buttons
 [0] data-act=nav data-path=home ""
-  tap 1: button class "hit"; html -90 +91 d6e7c119
-    - <button class="rb back" data-act="nav" data-path="home" aria-label="Back">
+  tap 1: button class "hit"; html -90 +91 21ca6e2b
+    - <button class="rb back" aria-label="Back" data-act="nav" data-path="home">
     - <ha-icon icon="mdi:arrow-left"></ha-icon></button>
     - <div class="lights">
     - <div class="lh">
@@ -105,45 +105,45 @@
   tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_soho"}
 [17] slide data-lamp=0 "Ceiling80%"
   tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"],"brightness_pct":67}; button text "Ceiling67%"; html -2 +2
-    - <div class="lvb on tall" style="--lc:255,177,110;--lp:80%" role="slider" aria-label="Ceiling" aria-valuenow="80" data-lamp="0">
-    + <div class="lvb on tall" style="--lc: 255,177,110; --lp: 67%;" role="slider" aria-label="Ceiling" aria-valuenow="67" data-lamp="0">
+    - <div class="lvb on tall" aria-label="Ceiling" aria-valuenow="80" data-lamp="0" role="slider" style="--lc:255,177,110;--lp:80%">
+    + <div class="lvb on tall" aria-label="Ceiling" aria-valuenow="67" data-lamp="0" role="slider" style="--lc: 255,177,110; --lp: 67%;">
     - <span class="lvb-v">80%</span></div>
     + <span class="lvb-v">67%</span></div>
 [18] slide data-lamp=1 "Tri100%"
   tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"],"brightness_pct":67}; button text "Tri67%"; html -2 +2
-    - <div class="lvb on tall" style="--lc:255,200,97;--lp:100%" role="slider" aria-label="Tri" aria-valuenow="100" data-lamp="1">
-    + <div class="lvb on tall" style="--lc: 255,200,97; --lp: 67%;" role="slider" aria-label="Tri" aria-valuenow="67" data-lamp="1">
+    - <div class="lvb on tall" aria-label="Tri" aria-valuenow="100" data-lamp="1" role="slider" style="--lc:255,200,97;--lp:100%">
+    + <div class="lvb on tall" aria-label="Tri" aria-valuenow="67" data-lamp="1" role="slider" style="--lc: 255,200,97; --lp: 67%;">
     - <span class="lvb-v">100%</span></div>
     + <span class="lvb-v">67%</span></div>
 [19] slide data-lamp=2 "GlobeOffline"
   tap 1: slid
 [20] slide data-lamp=3 "Floor lamp35%"
   tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"brightness_pct":67}; button text "Floor lamp67%"; html -2 +2
-    - <div class="lvb on tall" style="--lc:120,80,255;--lp:35%" role="slider" aria-label="Floor lamp" aria-valuenow="35" data-lamp="3">
-    + <div class="lvb on tall" style="--lc: 120,80,255; --lp: 67%;" role="slider" aria-label="Floor lamp" aria-valuenow="67" data-lamp="3">
+    - <div class="lvb on tall" aria-label="Floor lamp" aria-valuenow="35" data-lamp="3" role="slider" style="--lc:120,80,255;--lp:35%">
+    + <div class="lvb on tall" aria-label="Floor lamp" aria-valuenow="67" data-lamp="3" role="slider" style="--lc: 120,80,255; --lp: 67%;">
     - <span class="lvb-v">35%</span></div>
     + <span class="lvb-v">67%</span></div>
 [21] slide data-lamp=4 "TV backlightOff"
   tap 1: slid; call light.turn_on {"entity_id":["light.demo_tv_backlight"],"brightness_pct":67}; button text "TV backlight67%"; button class "lvb tall on"; html -2 +2
-    - <div class="lvb tall" style="--lc:255,200,97;--lp:0%" role="slider" aria-label="TV backlight" aria-valuenow="0" data-lamp="4">
-    + <div class="lvb tall on" style="--lc: 255,200,97; --lp: 67%;" role="slider" aria-label="TV backlight" aria-valuenow="67" data-lamp="4">
+    - <div class="lvb tall" aria-label="TV backlight" aria-valuenow="0" data-lamp="4" role="slider" style="--lc:255,200,97;--lp:0%">
+    + <div class="lvb tall on" aria-label="TV backlight" aria-valuenow="67" data-lamp="4" role="slider" style="--lc: 255,200,97; --lp: 67%;">
     - <span class="lvb-v">Off</span></div>
     + <span class="lvb-v">67%</span></div>
 [22] slide data-lamp=5 "Lava lampOn"
   tap 1: slid
 [23] slide data-lamp=6 "Spot100%"
   tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_2_2","light.demo_extended_color_light_3_2","light.demo_extended_color_light_4_2"],"brightness_pct":67}; button text "Spot67%"; html -2 +2
-    - <div class="lvb on tall" style="--lc:255,200,97;--lp:100%" role="slider" aria-label="Spot" aria-valuenow="100" data-lamp="6">
-    + <div class="lvb on tall" style="--lc: 255,200,97; --lp: 67%;" role="slider" aria-label="Spot" aria-valuenow="67" data-lamp="6">
+    - <div class="lvb on tall" aria-label="Spot" aria-valuenow="100" data-lamp="6" role="slider" style="--lc:255,200,97;--lp:100%">
+    + <div class="lvb on tall" aria-label="Spot" aria-valuenow="67" data-lamp="6" role="slider" style="--lc: 255,200,97; --lp: 67%;">
     - <span class="lvb-v">100%</span></div>
     + <span class="lvb-v">67%</span></div>
 [24] slide data-lamp=7 "Hallway50%"
   tap 1: slid; call light.turn_on {"entity_id":["light.demo_hallway"],"brightness_pct":67}; button text "Hallway67%"; html -2 +2
-    - <div class="lvb on tall" style="--lc:255,167,87;--lp:50%" role="slider" aria-label="Hallway" aria-valuenow="50" data-lamp="7">
-    + <div class="lvb on tall" style="--lc: 255,167,87; --lp: 67%;" role="slider" aria-label="Hallway" aria-valuenow="67" data-lamp="7">
+    - <div class="lvb on tall" aria-label="Hallway" aria-valuenow="50" data-lamp="7" role="slider" style="--lc:255,167,87;--lp:50%">
+    + <div class="lvb on tall" aria-label="Hallway" aria-valuenow="67" data-lamp="7" role="slider" style="--lc: 255,167,87; --lp: 67%;">
     - <span class="lvb-v">50%</span></div>
     + <span class="lvb-v">67%</span></div>
 [25] slide div.lvb.grad.warm "Warmth"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_hallway"],"color_temp_kelvin":5000}; html -1 +1 a86cfd76
-    - <div class="lvb grad warm" style="--lc:255,200,140;--lp:21%;--scale:linear-gradient(90deg,#ffa657,#ffe3c2 45%,#d6e6ff)" role="slider" aria-label="Warmth" aria…
-    + <div class="lvb grad warm" style="--lc: 255,200,140; --lp: 67%; --scale: linear-gradient(90deg,#ffa657,#ffe3c2 45%,#d6e6ff);" role="slider" aria-label="Warmth…
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_hallway"],"color_temp_kelvin":5000}; html -1 +1 2a3914cc
+    - <div id="warm" class="lvb grad warm" aria-label="Warmth" aria-valuenow="21" role="slider" style="--lc:255,200,140;--lp:21%;--scale:linear-gradient(90deg,#ffa6…
+    + <div id="warm" class="lvb grad warm" aria-label="Warmth" aria-valuenow="67" role="slider" style="--lc: 255,200,140; --lp: 67%; --scale: linear-gradient(90deg,…

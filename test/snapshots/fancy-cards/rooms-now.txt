@@ -5,60 +5,60 @@
 <style></style>
 <ha-card style="background:none;box-shadow:none;border:none">
 <div class="grid">
-<div class="rt on" style="--g:rgb(255,182,74)" data-act="toggle" data-ent="light.demo_living_room" role="button" tabindex="0">
+<div class="rt on" data-act="toggle" data-ent="light.demo_living_room" role="button" style="--g:rgb(255,182,74)" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:sofa"></ha-icon></div>
-<svg viewBox="0 0 64 64" class="bulb">
-<circle class="shine" cx="32" cy="27" r="27" fill="rgb(255,182,74)" opacity="0.27"></circle>
-<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="rgb(255,182,74)" style="filter:drop-shadow(0 0 6px rgb(255,182,74))" stroke="currentColor" stroke-width="2.4" opacity="1"></path>
-<rect x="23" y="52" width="18" height="4" rx="2" fill="currentColor" opacity=".5"></rect>
-<rect x="26" y="58" width="12" height="3" rx="1.5" fill="currentColor" opacity=".5"></rect></svg>
+<svg class="bulb" viewBox="0 0 64 64">
+<circle class="shine" cx="32" cy="27" fill="rgb(255,182,74)" opacity="0.27" r="27"></circle>
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="rgb(255,182,74)" opacity="1" stroke="currentColor" stroke-width="2.4" style="filter:drop-shadow(0 0 6px rgb(255,182,74))"></path>
+<rect fill="currentColor" height="4" opacity=".5" rx="2" width="18" x="23" y="52"></rect>
+<rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Living room</div>
 <div class="rm"><span>22.4°</span><span>39%</span><span>16/16 on</span></div></div>
-<div class="rt on" style="--g:rgb(255,161,40)" data-act="toggle" data-ent="light.demo_kitchen" role="button" tabindex="0">
+<div class="rt on" data-act="toggle" data-ent="light.demo_kitchen" role="button" style="--g:rgb(255,161,40)" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:silverware-fork-knife"></ha-icon></div>
-<svg viewBox="0 0 64 64" class="bulb">
-<circle class="shine" cx="32" cy="27" r="27" fill="rgb(255,161,40)" opacity="0.28"></circle>
-<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="rgb(255,161,40)" style="filter:drop-shadow(0 0 6px rgb(255,161,40))" stroke="currentColor" stroke-width="2.4" opacity="1"></path>
-<rect x="23" y="52" width="18" height="4" rx="2" fill="currentColor" opacity=".5"></rect>
-<rect x="26" y="58" width="12" height="3" rx="1.5" fill="currentColor" opacity=".5"></rect></svg>
+<svg class="bulb" viewBox="0 0 64 64">
+<circle class="shine" cx="32" cy="27" fill="rgb(255,161,40)" opacity="0.28" r="27"></circle>
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="rgb(255,161,40)" opacity="1" stroke="currentColor" stroke-width="2.4" style="filter:drop-shadow(0 0 6px rgb(255,161,40))"></path>
+<rect fill="currentColor" height="4" opacity=".5" rx="2" width="18" x="23" y="52"></rect>
+<rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Kitchen</div>
 <div class="rm"><span>23.4°</span><span>33%</span><span>6/6 on</span></div></div>
-<div class="rt" style="--g:#ffc861" data-act="toggle" data-ent="light.demo_bedroom" role="button" tabindex="0">
+<div class="rt" data-act="toggle" data-ent="light.demo_bedroom" role="button" style="--g:#ffc861" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:bed"></ha-icon></div>
-<svg viewBox="0 0 64 64" class="bulb">
-<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="none" stroke="currentColor" stroke-width="2.4" opacity="0.45"></path>
-<rect x="23" y="52" width="18" height="4" rx="2" fill="currentColor" opacity=".5"></rect>
-<rect x="26" y="58" width="12" height="3" rx="1.5" fill="currentColor" opacity=".5"></rect></svg>
+<svg class="bulb" viewBox="0 0 64 64">
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="none" opacity="0.45" stroke="currentColor" stroke-width="2.4"></path>
+<rect fill="currentColor" height="4" opacity=".5" rx="2" width="18" x="23" y="52"></rect>
+<rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Bedroom</div>
 <div class="rm"><span>19.7°</span><span>42%</span><span>0/4 on</span></div></div>
-<div class="rt" style="--g:#ffc861" data-act="toggle" data-ent="light.demo_office" role="button" tabindex="0">
+<div class="rt" data-act="toggle" data-ent="light.demo_office" role="button" style="--g:#ffc861" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:desk"></ha-icon></div>
-<svg viewBox="0 0 64 64" class="bulb">
-<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="none" stroke="currentColor" stroke-width="2.4" opacity="0.45"></path>
-<rect x="23" y="52" width="18" height="4" rx="2" fill="currentColor" opacity=".5"></rect>
-<rect x="26" y="58" width="12" height="3" rx="1.5" fill="currentColor" opacity=".5"></rect></svg>
+<svg class="bulb" viewBox="0 0 64 64">
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="none" opacity="0.45" stroke="currentColor" stroke-width="2.4"></path>
+<rect fill="currentColor" height="4" opacity=".5" rx="2" width="18" x="23" y="52"></rect>
+<rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Office</div>
 <div class="rm"><span>21.8°</span><span>34%</span><span>0/4 on</span></div></div>
-<div class="rt" style="--g:#ffc861" data-act="toggle" data-ent="light.demo_bathroom" role="button" tabindex="0">
+<div class="rt" data-act="toggle" data-ent="light.demo_bathroom" role="button" style="--g:#ffc861" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:shower"></ha-icon></div>
-<svg viewBox="0 0 64 64" class="bulb">
-<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="none" stroke="currentColor" stroke-width="2.4" opacity="0.45"></path>
-<rect x="23" y="52" width="18" height="4" rx="2" fill="currentColor" opacity=".5"></rect>
-<rect x="26" y="58" width="12" height="3" rx="1.5" fill="currentColor" opacity=".5"></rect></svg>
+<svg class="bulb" viewBox="0 0 64 64">
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="none" opacity="0.45" stroke="currentColor" stroke-width="2.4"></path>
+<rect fill="currentColor" height="4" opacity=".5" rx="2" width="18" x="23" y="52"></rect>
+<rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Bathroom</div>
 <div class="rm"><span>23.8°</span><span>57%</span><span>0/3 on</span></div></div>
-<div class="rt" style="--g:#ffc861" data-act="toggle" data-ent="light.demo_entry" role="button" tabindex="0">
+<div class="rt" data-act="toggle" data-ent="light.demo_entry" role="button" style="--g:#ffc861" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:door"></ha-icon></div>
-<svg viewBox="0 0 64 64" class="bulb">
-<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="none" stroke="currentColor" stroke-width="2.4" opacity="0.45"></path>
-<rect x="23" y="52" width="18" height="4" rx="2" fill="currentColor" opacity=".5"></rect>
-<rect x="26" y="58" width="12" height="3" rx="1.5" fill="currentColor" opacity=".5"></rect></svg>
+<svg class="bulb" viewBox="0 0 64 64">
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="none" opacity="0.45" stroke="currentColor" stroke-width="2.4"></path>
+<rect fill="currentColor" height="4" opacity=".5" rx="2" width="18" x="23" y="52"></rect>
+<rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Entry</div>
 <div class="rm"><span>0/3 on</span></div></div></div></ha-card>
 

@@ -5,13 +5,13 @@
 <style></style>
 <div class="artbg" style="background-image:url(&quot;http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test&quot;)"></div>
 <div class="shade"></div>
-<button class="rb back" data-act="nav" data-path="home" aria-label="Back">
+<button class="rb back" aria-label="Back" data-act="nav" data-path="home">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
 <div class="mroot">
 <div class="pl page" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
 <div class="pl-top">
-<button class="pl-art pic" data-pl="lib" aria-label="Music library" style="background-image:url(&quot;http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test&quot;)">
+<button class="pl-art pic" aria-label="Music library" data-pl="lib" style="background-image:url(&quot;http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test&quot;)">
 <ha-icon icon="mdi:music"></ha-icon></button>
 <div class="pl-tt" data-pl="info">
 <div class="pl-k"><span class="eq"><i style="animation-delay:-0.00s"></i><i style="animation-delay:-0.23s"></i><i style="animation-delay:-0.46s"></i><i style="animation-delay:-0.69s"></i><i style="animation-delay:-0.92s"></i></span><span>Now playing · Lounge</span></div>
@@ -21,33 +21,33 @@
 <div class="pl-bar" data-pl="seek"><i style="width:42.92%"></i></div>
 <div class="pl-times"><span class="pl-pos">1:31</span><span class="pl-dur">-2:01</span></div></div>
 <div class="pl-ctl">
-<button class="pl-sh on" data-pl="shuf" aria-label="Shuffle">
-<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<button class="pl-sh on" aria-label="Shuffle" data-pl="shuf">
+<svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg></button>
-<button class="" data-pl="prev" aria-label="Previous">
-<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<button class="" aria-label="Previous" data-pl="prev">
+<svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path class="f" d="M18 19 9 12l9-7v14Z"></path>
 <path d="M6 5v14"></path></svg></button>
-<button class="pl-pp" data-pl="pp" aria-label="Play or pause">
-<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
-<rect class="f" x="6.5" y="5" width="3.6" height="14" rx="1.2"></rect>
-<rect class="f" x="13.9" y="5" width="3.6" height="14" rx="1.2"></rect></svg></button>
-<button class="" data-pl="next" aria-label="Next">
-<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<button class="pl-pp" aria-label="Play or pause" data-pl="pp">
+<svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
+<rect class="f" height="14" rx="1.2" width="3.6" x="6.5" y="5"></rect>
+<rect class="f" height="14" rx="1.2" width="3.6" x="13.9" y="5"></rect></svg></button>
+<button class="" aria-label="Next" data-pl="next">
+<svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path class="f" d="m6 5 9 7-9 7V5Z"></path>
 <path d="M18 5v14"></path></svg></button>
-<button class="" data-pl="lib" aria-label="Music library">
-<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<button class="" aria-label="Music library" data-pl="lib">
+<svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path d="M3 6h13M3 12h9M3 18h9M21 15V6"></path>
 <circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div>
 <div class="pl-vol">
-<button class="" data-pl="mute" aria-label="Mute">
-<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<button class="" aria-label="Mute" data-pl="mute">
+<svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
 <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
-<input class="pl-v" type="range" min="0" max="100" step="1" value="100" style="--p:100%" aria-label="Volume">
-<button class="" data-pl="power" aria-label="Power">
-<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">
+<input class="pl-v" aria-label="Volume" max="100" min="0" step="1" style="--p:100%" type="range" value="100">
+<button class="" aria-label="Power" data-pl="power">
+<svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path d="M12 3v8"></path>
 <path d="M6.4 6.6a8 8 0 1 0 11.2 0"></path></svg></button></div></div></div></div>
 <div class="toast"></div>
@@ -74,7 +74,7 @@
   tap 1: call media_player.volume_mute {"entity_id":"media_player.demo_lounge_audio","is_volume_muted":true}
 [7] input.pl-v ""
   tap 1: slid to 37; call media_player.volume_set {"entity_id":"media_player.demo_lounge_audio","volume_level":0.37}; html -1 +1
-    - <input class="pl-v" type="range" min="0" max="100" step="1" value="100" style="--p:100%" aria-label="Volume">
-    + <input class="pl-v" type="range" min="0" max="100" step="1" value="100" style="--p: 37%;" aria-label="Volume">
+    - <input class="pl-v" aria-label="Volume" max="100" min="0" step="1" style="--p:100%" type="range" value="100">
+    + <input class="pl-v" aria-label="Volume" max="100" min="0" step="1" style="--p: 37%;" type="range" value="100">
 [8] data-pl=power ""
   tap 1: call media_player.turn_off {"entity_id":"media_player.demo_lounge_audio"}

@@ -15,9 +15,9 @@
 <ha-icon icon="mdi:lightbulb"></ha-icon>Lava<i style="--p:0%"></i></span><span>
 <ha-icon icon="mdi:lightbulb"></ha-icon>Hallway<i style="--p:50%"></i></span></div>
 <nav>
-<button data-a="film" aria-pressed="false">
+<button aria-pressed="false" data-a="film">
 <ha-icon icon="mdi:play"></ha-icon>Film</button>
-<button data-a="intermission" aria-pressed="false">
+<button aria-pressed="false" data-a="intermission">
 <ha-icon icon="mdi:pause"></ha-icon>Intermission</button>
 <button data-a="restore" disabled="">
 <ha-icon icon="mdi:restore"></ha-icon>Restore</button></nav>

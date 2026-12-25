@@ -65,7 +65,7 @@ try {
   const other = readSettings(name === 'example' ? 'studio' : 'example');
   for (const card of CARDS) {
     const [fresh, changed, back] = await page.evaluate(async ({ tag, states, settings, other, hass }) => {
-      const html = () => document.body.firstElementChild!.shadowRoot!.innerHTML.replace(/<style>[\s\S]*?<\/style>/g, '').split(/(?=<)/);
+      const html = () => window.htmlOf(document.body.firstElementChild!.shadowRoot!).replace(/<style>[\s\S]*?<\/style>/g, '').split(/(?=<)/);
       await window.mount(tag, {}, states, { ...hass, settings });
       const fresh = html();
       await window.mount(tag, {}, states, { settings: other });
