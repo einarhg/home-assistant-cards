@@ -47,7 +47,8 @@ closes it again, and so do its ✕, Escape, another tab and another floor.
 
 The plan shows the light of the lamps and the sun, and each room's temperature and humidity. A lamp with bulbs in several
 places, a light strip or a string of lights is [drawn as it hangs](floor-plan.md#the-steps), and lights the floor
-from there. The bulbs of a Christmas tree have their own colours and twinkle, unless the device asks for less motion. A green
+from there. The bulbs of a Christmas tree have their own colours and twinkle, unless the device asks for less motion. Each TV with
+`turn` in the settings is drawn where it stands, and lights the floor in front of it while it is on. A green
 dot means that a sensor notices somebody. A home with several floors has a button for each below the plan.
 Robots, warnings and rooms switch to the right floor by themselves.
 
@@ -71,7 +72,7 @@ dialog.
 
 One card in the side panel on Home. While nothing plays, it has the last song with a button to go on, and what was played or
 added last, one tap each. While music plays, it is the player with its volume. While a film plays or is paused on the TV, its
-controls and progress take the place of the music, with the lights for it below, and the TV on the plan glows. When the film
+controls and progress take the place of the music, with the lights for it below, and that TV on the plan glows. When the film
 stops, the music comes back.
 
 **All music**, the cover, or holding the speaker on the plan opens the music library over the plan. The record player has the

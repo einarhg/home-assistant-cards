@@ -2,7 +2,7 @@ import { humanize } from '../../src/core/text.ts';
 import { crowded, crowdedStates } from '../crowded.mts';
 import { townhouse, townhouseStates } from '../townhouse.mts';
 import type { Fixture } from '../fixture-types.mts';
-import { films, PLEX, TV, withFilms } from '../states.mts';
+import { episode, films, PLEX, TV, withFilms } from '../states.mts';
 import type { TestState, TestStates } from '../states.mts';
 
 type StateUpdater = (state: TestState) => TestState;
@@ -665,6 +665,20 @@ export default {
       states: { ...base, ...films() },
       hass: hass(NOW),
       controls: '[data-media]',
+      actions: [],
+    },
+    {
+      name: 'two-tvs',
+      about: 'Two TVs on one floor, each with a screen of its own: a film waits on the large one, and the small one in a corner is off.',
+      home: (settings) => {
+        withFilms(settings);
+        const tv = settings.devices!.find(({ id }) => id === 'tv')!;
+        Object.assign(tv, { turn: 90, width: 150 });
+        settings.devices!.push({ id: 'bed-tv', kind: 'tv', name: 'Bedroom TV', room: 'bedroom', at: [940, 300], turn: 315, entity: 'media_player.demo_bed_tv' });
+      },
+      states: { ...base, ...films('Film'), ...episode('paused'), 'media_player.demo_bed_tv': s('off') },
+      hass: hass(NOW),
+      controls: '.cinema',
       actions: [],
     },
     {

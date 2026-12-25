@@ -15,7 +15,9 @@ import { checkPlan } from '../src/features/floorplan/check.ts';
 import type { FloorCheck } from '../src/features/floorplan/check.ts';
 import { furnitureSvg } from '../src/features/floorplan/furniture.ts';
 import { lampPath } from '../src/features/floorplan/lamp-shape.ts';
+import { isDrawn, tvScreen } from '../src/features/floorplan/tv.ts';
 import { esc } from '../src/core/text.ts';
+import { devicesOf } from '../src/home/home.ts';
 import type { Home } from '../src/home/home.ts';
 import { points } from '../src/home/plan.ts';
 import type { Point } from '../src/home/plan.ts';
@@ -73,12 +75,13 @@ function drawingOf({ floor, rooms }: FloorCheck, home: Home, picture?: Picture &
     return at && floor.rooms.some(({ id }) => id === d.room?.id) ? [`<rect x="${at[0] - 9}" y="${at[1] - 9}" width="18" height="18" class="d"/>${text(at[0] + 13, at[1] + 5, d.id, 14)}`] : [];
   });
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}" font-family="sans-serif">
-  <style>.g{stroke:#0a62;fill:none}.n{fill:#064}.room{fill:#2a7bff18;stroke:#2a7bff;stroke-width:2}.wall{fill:none;stroke:#111;stroke-width:7}.win{fill:none;stroke:#19b5e8;stroke-width:7}.rail{fill:none;stroke:#888;stroke-width:4}.door{fill:none;stroke:#d2691e;stroke-width:3}.s{fill:none;stroke:#f5a800;stroke-width:5;stroke-linecap:round}.l{fill:#f5a80055;stroke:#c77700;stroke-width:2}.d{fill:#c2185b}.f{fill:none;stroke:#777}</style>
+  <style>.g{stroke:#0a62;fill:none}.n{fill:#064}.room{fill:#2a7bff18;stroke:#2a7bff;stroke-width:2}.wall{fill:none;stroke:#111;stroke-width:7}.win{fill:none;stroke:#19b5e8;stroke-width:7}.rail{fill:none;stroke:#888;stroke-width:4}.door{fill:none;stroke:#d2691e;stroke-width:3}.s{fill:none;stroke:#f5a800;stroke-width:5;stroke-linecap:round}.l{fill:#f5a80055;stroke:#c77700;stroke-width:2}.d{fill:#c2185b}.f{fill:none;stroke:#777}.tv{stroke:#333;stroke-width:7}</style>
   <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff"/>
   ${picture ? `<image href="${picture.data}" x="0" y="0" transform="scale(${scale}) translate(${-picture.origin[0]} ${-picture.origin[1]})" opacity=".55"/>` : ''}
   ${lines.join('')}
   ${floor.rooms.map((r) => `<polygon points="${points(r.outline)}" class="room"/>`).join('')}
   ${furnitureSvg(floor.furniture, u)}
+  ${devicesOf(home, 'tv').filter(isDrawn).filter(({ room }) => floor.rooms.some(({ id }) => id === room?.id)).map((tv) => tvScreen(tv, u)).join('')}
   <path d="${paths.outer} ${paths.inner}" class="wall"/><path d="${paths.windows}" class="win"/><path d="${paths.railing}" class="rail"/>
   ${floor.doors.map((d) => `<path d="${d.leaf}" class="door"/><path d="${d.arc}" class="door" stroke-dasharray="6 6"/>`).join('')}
   ${floor.rooms.flatMap((r) => r.lamps.map((l) => `<path d="${esc(lampPath(l) ?? '')}" class="s"/><circle cx="${l.x}" cy="${l.y}" r="10" class="l"/>${text(l.x + 13, l.y + 5, l.name, 13)}`)).join('')}

@@ -28,11 +28,15 @@ export function filmModule(setup: FilmSetup): FilmModule {
   const module = find(setup.module);
   return { ...module, name: sayWord(module.name) };
 }
+/** The TV that shows them: the one the settings name, or else the first. */
+export function filmTv(home: Home) {
+  const tvs = devicesOf(home, 'tv');
+  return tvs.find(({ id }) => id === home.films?.tv) ?? tvs[0];
+}
 /** The home's player for films and the TV it is on. */
 export function filmSetup(home: Home): FilmSetup {
   const { films } = home;
-  const tvs = devicesOf(home, 'tv');
-  return { player: films?.player, module: films?.module, tv: (tvs.find(({ id }) => id === films?.tv) ?? tvs[0])?.entity };
+  return { player: films?.player, module: films?.module, tv: filmTv(home)?.entity };
 }
 
 const active = (hass: HassStates | undefined, id?: string) => ['playing', 'paused'].includes(stateOf(hass, id));

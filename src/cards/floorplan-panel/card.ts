@@ -317,7 +317,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
       const robot = this.robots.some(({ point }) => point && inside(point, outline));
       sr.getElementById('fl-' + ri)?.classList.toggle('vac', robot);
     });
-    this.map.drawTv(this.model);
+    this.map.drawTvs(this.model);
     this.glow.drawSun();
     this.header.draw();
     this.tabs.draw();

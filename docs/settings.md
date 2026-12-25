@@ -132,6 +132,8 @@ Every device has a `kind`, an `entity`, and these:
 |---|---|---|
 | `entity` * | `media_player.…` |  |
 | `also` | list of `media_player.…` | Other players that are the same TV. It is on when any of them is |
+| `turn` | number | Draws it at `at`, with its light on the floor while it is on. Which way the screen faces, in degrees clockwise: 0 is down the plan, 90 to the left. New in 1.7.0: older cards take it for a mistake |
+| `width` | number above 0 | How wide that screen is, in plan units. 1.3 metres unless set. New in 1.7.0: older cards take it for a mistake |
 
 ### Kind `lock`
 

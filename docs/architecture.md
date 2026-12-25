@@ -105,6 +105,7 @@ What goes wrong most often:
 | Set brightness, warmth or colour | `ui/level-bar.ts`, `devices/light/brightness.ts` |
 | Read, show and set a thermostat | `readThermostat`, `features/climate/dial.ts`, `ThermostatTargets` |
 | Draw a lamp on the plan, and know where its light comes from | `lampPath` and `lampShapes` in `features/floorplan/lamp-shape.ts`, `bulbRgb` in `devices/light/lamps.ts` |
+| Draw a TV on the plan, with its light | `features/floorplan/tv.ts` |
 | Count or switch a room's lamps | `lampState`, `roomLights` in `devices/light/lamps.ts`, and `toggleRoom`, `toggleTile` in `features/lights/` |
 | Show a room's lights and scenes, and make them work | `features/lights/room.ts`, `LightControls`, `SceneList` |
 | Show every room's light as a bar, and make it work | `features/lights/rooms.ts`, `RoomControls` |

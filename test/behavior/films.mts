@@ -119,6 +119,42 @@ export const filmsOnMap: Behavior[] = [
     },
   },
   {
+    name: 'each TV on the plan shines on its own, and only the one with the film shows that it plays or waits', scenario: 'two-tvs',
+    async check(page) {
+      const BED = 'media_player.demo_bed_tv';
+      const lit = () => page.locator('.tv.on,.tvl.on').evaluateAll((all) => all.map(({ id }) => id).sort());
+      const colours = () => page.locator('.tv').evaluateAll((all) => (all as SVGElement[]).map(({ style }) => !!style.stroke));
+      const set = (states: Record<string, string>) => page.evaluate((states) => {
+        const { card } = window.testCard();
+        const changed = Object.entries(states).map(([id, state]) => [id, { ...card.hass.states[id]!, state }]);
+        card.hass = window.makeHass({ ...card.hass.states, ...Object.fromEntries(changed) });
+      }, states);
+      assert.deepEqual([await lit(), await colours()], [['tv-tv', 'tvl-tv'], [true, false]]);
+      await set({ [BED]: 'on' });
+      assert.deepEqual([await lit(), await colours()], [['tv-bed-tv', 'tv-tv', 'tvl-bed-tv', 'tvl-tv'], [true, false]]);
+      await set({ [TV]: 'off' });
+      assert.deepEqual([await lit(), await colours()], [['tv-bed-tv', 'tvl-bed-tv'], [false, false]]);
+      await set({ [BED]: 'unavailable' });
+      assert.deepEqual(await lit(), []);
+    },
+  },
+  {
+    name: 'a TV in the home’s own drawing shines while any TV without a direction is on', scenario: 'films',
+    async check(page) {
+      const lit = () => page.locator('.tv.on,.tvl.on').count();
+      const set = (state: string) => page.evaluate(({ state, TV }) => {
+        const { card } = window.testCard();
+        card.hass = window.makeHass({ ...card.hass.states, [TV]: { state, attributes: {} } });
+      }, { state, TV });
+      const drawing = '<g data-layer="tv"><path class="tv" d="M0 0V9"/><g id="tvl" class="tvl"></g></g>';
+      await page.evaluate((drawing) => window.changeHome({ 'plan.floors.0.artwork': drawing }), drawing);
+      await set('on');
+      assert.equal(await lit(), 2);
+      await set('off');
+      assert.equal(await lit(), 0);
+    },
+  },
+  {
     name: 'a film takes the place of the music only while the TV shows it, with its lights below', scenario: 'films',
     async check(page) {
       const media = page.locator('#rc-mu');

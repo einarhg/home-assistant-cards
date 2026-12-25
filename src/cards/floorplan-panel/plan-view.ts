@@ -3,10 +3,12 @@
 
 import { say } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
+import { filmTv } from '../../devices/player/film.ts';
 import { furniture, RADIATOR_GLOW, wallsSvg } from '../../features/floorplan/drawing.ts';
 import { lampPath, spotPath } from '../../features/floorplan/lamp-shape.ts';
 import { lightGrid } from '../../features/floorplan/light-grid.ts';
 import { precipitation } from '../../features/floorplan/precipitation.ts';
+import { isDrawn, TV_LIGHT, tvLight, tvScreen } from '../../features/floorplan/tv.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { Floor, Lamp, MapRoom } from '../../home/home.ts';
 import { points } from '../../home/plan.ts';
@@ -16,7 +18,7 @@ import type { PlanModel } from './model.ts';
 
 type Door = Floor['doors'][number];
 
-/** The shape that a radiator's glow stays inside: its own, or that of all the rooms open to each other. */
+/** The shape that the glow of a radiator or a TV stays inside: its room, or all the rooms open to each other. */
 const clipOf = (room: MapRoom) => (room.joined ? 'cl-open' : `cl-${room.id}`);
 
 function clipPaths(rooms: readonly MapRoom[]) {
@@ -26,6 +28,15 @@ function clipPaths(rooms: readonly MapRoom[]) {
     clip('cl-open', rooms.filter((room) => room.joined)), ...rooms.filter((room) => !room.joined).map((room) => clip(clipOf(room), [room])),
     clip('cl-floor', rooms),
   ].join('');
+}
+
+/** The light of the TVs that the card draws, each inside its room. */
+function tvLights({ floor }: PlanModel, tvs: Parameters<typeof tvLight>[0][]) {
+  const lights = tvs.map((tv) => {
+    const room = floor.rooms.find(({ id }) => id === tv.room?.id);
+    return `<g class="glow" clip-path="url(#${room ? clipOf(room) : 'cl-floor'})">${tvLight(tv, floor.unitsPerMetre)}</g>`;
+  });
+  return lights.length ? TV_LIGHT + lights.join('') : '';
 }
 
 /** Light on the floor: two pictures, the new one fades in over the old one. */
@@ -93,11 +104,13 @@ function drawingsHtml(model: PlanModel) {
   const each = <T>(list: readonly T[], draw: (item: T, index: number) => string) => list.map(draw).join('');
   const sensed = new Set(devicesOf(home, 'door').map(({ opening }) => opening));
   const lamps = model.lamps();
+  const tvs = model.placed('tv').filter(isDrawn);
   return [
     drawing(model, 'class="map"', [
       `<defs>${layers.defs ?? ''}${clipPaths(rooms)}</defs>${RADIATOR_GLOW}`,
       each(rooms, ({ outline }, i) => `<polygon class="floor" id="fl-${i}" data-room="${i}" points="${points(outline)}"/>`),
-      `<g class="glow" clip-path="url(#cl-floor)">${lightImages(floor)}</g>${layers.tv ?? ''}<g pointer-events="none">${furniture(floor)}</g>`,
+      `<g class="glow" clip-path="url(#cl-floor)">${lightImages(floor)}</g>${layers.tv ?? ''}${tvLights(model, tvs)}`,
+      `<g pointer-events="none">${furniture(floor)}${each(tvs, (tv) => tvScreen(tv, floor.unitsPerMetre))}</g>`,
     ].join('')),
     each([layers.tub, layers.shower], (layer) => drawing(model, 'class="moves"', layer ?? '')),
     each(rooms, (room, i) => drawing(model, `class="moves" id="rd${i}"`, radiatorSvg(room))),
@@ -114,7 +127,8 @@ function drawingsHtml(model: PlanModel) {
 
 /** On top of the drawings: the rooms' names, a button for each lamp, the menu for films on its TV, and badges. */
 function overlayHtml(model: PlanModel) {
-  const { home: { films }, floor, portrait } = model;
+  const { home, floor, portrait } = model;
+  const { films } = home;
   const place = (x: number, y: number) => `style="${model.planStyle(x, y)}"`;
   const menu = esc(films?.name ?? say('Movie night'));
   const labels = floor.rooms.map((room, i) => {
@@ -124,7 +138,7 @@ function overlayHtml(model: PlanModel) {
       `<span class="dot"></span>${esc(room.name)}</div><div class="v" id="rv${i}"></div></div>`,
     ].join('');
   });
-  const screen = films && model.placed('tv').find((tv) => tv.at && (!films.tv || tv.id === films.tv))?.at;
+  const screen = films && model.placed('tv').find((tv) => tv === filmTv(home))?.at;
   const cinema = screen && [
     `<button class="cinema" data-media="film" title="${menu}" aria-label="${menu}" ${place(...screen)}>`, haIcon('mdi:movie-open-outline'), '</button>',
   ].join('');

@@ -51,7 +51,9 @@ Run `npm run plan` after each one, and look at `config/local/preview/<floor>.png
    the lamp once its plug is put away, but not the symbol: take that out by hand. All of this is new in 1.2.0.
 7. **Labels** near the bottom of each room, away from lamps. A plan that is wider than tall is turned on a phone, and one that
    is taller than wide on an unfolded phone: `label_portrait` moves a label that would then lie on another one.
-8. **Devices.** `at` in each device, inside its room. For a robot it is the dock.
+8. **Devices.** `at` in each device, inside its room. For a robot it is the dock. A TV with `turn` is drawn there, `width` wide, and
+   lights the floor in front of it while it is on. 0 faces down the plan, 90 to the left, 180 up and 270 to the right, and one
+   across a corner is between two of them. Both are new in 1.7.0.
 9. **Furniture,** only what helps to recognise the room: bed, sofa, table, kitchen counter, bath.
    [The symbols](settings.md#symbols-for-furniture) are drawn round their middle, with their back at the top. `turn` is
    clockwise: 90 puts the back to the right, 180 to the bottom, 270 to the left.
@@ -88,7 +90,7 @@ a mistake.
 |---|---|
 | `defs` | Gradients and patterns for the others |
 | `furniture` | Drawn with the symbols |
-| `tv` | A line `class="tv"` that glows while a TV on this floor is on, and `id="tvl"` for its light on the floor |
+| `tv` | Only for TVs without [`turn`](#the-steps), which the cards don't draw: a line `class="tv"` that glows while any of them on this floor is on, and `id="tvl"` for the light on the floor |
 | `tub` | `id="tub"` and `id="steam"`, shown while a heater on this floor is on |
 | `shower` | `id="shsteam"`, shown while somebody showers in the room with `shower: true` |
 

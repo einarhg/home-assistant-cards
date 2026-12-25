@@ -74,6 +74,9 @@ const devices = {
   tv: object({
     ...device, kind: oneOf('tv'), entity: entity('media_player'),
     also: maybe(about('Other players that are the same TV. It is on when any of them is', list(entity('media_player')))),
+    turn: maybe(about('Draws it at `at`, with its light on the floor while it is on. Which way the screen faces, in degrees clockwise: 0 is down'
+      + ' the plan, 90 to the left. New in 1.7.0: older cards take it for a mistake', number)),
+    width: maybe(about('How wide that screen is, in plan units. 1.3 metres unless set. New in 1.7.0: older cards take it for a mistake', positive)),
   }),
   lock: object({ ...device, kind: oneOf('lock'), entity: entity('lock') }),
   door: object({

@@ -63,6 +63,16 @@
 <g class="glow" clip-path="url(#cl-floor)">
 <image class="lm" id="lm0" x="0.5" y="0.5" width="944" height="1000" preserveAspectRatio="none" opacity="0"></image>
 <image class="lm" id="lm1" x="0.5" y="0.5" width="944" height="1000" preserveAspectRatio="none" opacity="1" href="data:image/png 1c863516"></image></g>
+<defs>
+<clipPath id="tvfront">
+<rect x="-70" y="3" width="140" height="200"></rect></clipPath>
+<radialGradient id="tvlight" fx=".5" fy=".05">
+<stop offset="0" stop-color="#d8ecff" stop-opacity=".65"></stop>
+<stop offset=".4" stop-color="#8cc4ff" stop-opacity=".32"></stop>
+<stop offset="1" stop-color="#8cc4ff" stop-opacity="0"></stop></radialGradient></defs>
+<g class="glow" clip-path="url(#cl-open)">
+<g id="tvl-sofa-tv" class="tvl" transform="translate(58 590) rotate(270) scale(1.105)">
+<ellipse cx="0" cy="88" rx="66" ry="110.5" fill="url(#tvlight)" clip-path="url(#tvfront)"></ellipse></g></g>
 <g pointer-events="none">
 <g transform="translate(170 240) rotate(0) scale(0.850 2.380)">
 <rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100"></rect>
@@ -102,8 +112,6 @@
 <g transform="translate(205 600) rotate(90) scale(1.700 1.190)">
 <rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="3"></rect>
 <rect class="f" vector-effect="non-scaling-stroke" x="-44" y="-42" width="88" height="84" rx="2"></rect></g>
-<g transform="translate(58 590) rotate(270) scale(1.105 0.085)">
-<rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="2"></rect></g>
 <g transform="translate(600 770) rotate(0) scale(0.425 0.425)">
 <circle class="f" vector-effect="non-scaling-stroke" cx="0" cy="0" r="46"></circle>
 <path class="f" vector-effect="non-scaling-stroke" d="M0 0L30 -30M0 0L-32 -26M0 0L6 40"></path></g>
@@ -123,7 +131,8 @@
 <path fill="#ffd76a" stroke="#fff1bf" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M0.0 -11.0L2.7 -3.7L10.5 -3.4L4.4 1.4L6.5 8.9L0.0 4.6L-6.5 8.9L-4.4 1.4L-10.5 -3.4L-2.7 -3.7Z"></path></g>
 <g transform="translate(840 430) rotate(0) scale(0.510 0.510)">
 <rect class="f" vector-effect="non-scaling-stroke" x="-50" y="-50" width="100" height="100" rx="6"></rect>
-<circle class="f" vector-effect="non-scaling-stroke" cx="0" cy="6" r="30"></circle></g></g></g></svg>
+<circle class="f" vector-effect="non-scaling-stroke" cx="0" cy="6" r="30"></circle></g>
+<path id="tv-sofa-tv" class="tv" transform="translate(58 590) rotate(270)" d="M-55.3 0H55.3"></path></g></g></svg>
 <svg class="moves" id="rd2" viewBox="0 0 940 1000" preserveAspectRatio="xMidYMid meet">
 <g transform="translate(0 0)">
 <ellipse clip-path="url(#cl-open)" class="radglow" cx="220" cy="797" rx="118" ry="28" fill="url(#rgl)"></ellipse>

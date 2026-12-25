@@ -1,15 +1,16 @@
-// The floor plan as it changes with Home Assistant's states: lamps and their buttons, rooms, radiators, the TV and the
+// The floor plan as it changes with Home Assistant's states: lamps and their buttons, rooms, radiators, TVs and the
 // weather on a balcony. plan-view.ts builds it, badges.ts draws its badges.
 
 import { stateObj, stateOf } from '../../core/ha.ts';
 import { HistoryRequest } from '../../core/history.ts';
 import { bulbRgb } from '../../devices/light/lamps.ts';
-import { filmOn, filmSetup } from '../../devices/player/film.ts';
+import { filmOn, filmSetup, filmTv } from '../../devices/player/film.ts';
 import { lampShapes } from '../../features/floorplan/lamp-shape.ts';
 import type { LampShape } from '../../features/floorplan/lightmap.ts';
 import { ShowerSteam, WINDOW, humidityCompared } from '../../features/floorplan/shower.ts';
+import { isDrawn } from '../../features/floorplan/tv.ts';
 import { drawBadges } from './badges.ts';
-import type { MapRoom } from '../../home/home.ts';
+import type { Device, MapRoom } from '../../home/home.ts';
 import type { ActiveLamp } from './glow-part.ts';
 import { brightness, roomLabel } from './labels.ts';
 import type { PlanView } from './labels.ts';
@@ -149,24 +150,29 @@ export class MapPart {
     shower.querySelector('.steam')?.classList.toggle('on', k > 0);
   }
 
-  /** The TV and its light on the floor. */
-  drawTv(model: PlanModel) {
+  /** Each TV and its light on the floor. */
+  drawTvs(model: PlanModel) {
     const sr = this.root;
     const { hass, home } = model;
-    const screen = sr.querySelector<SVGPathElement>('path.tv');
-    const isOn = (id: string) => ['on', 'playing', 'paused', 'idle'].includes(stateOf(hass, id));
-    const on = model.placed('tv').some(({ entity, also = [] }) => [entity, ...also].some(isOn));
-    screen?.classList.toggle('on', on);
-    sr.getElementById('tvl')?.classList.toggle('on', on);
-    if (!home.films) return;
-    // While the lights are set for a film, the screen and the menu's button say whether it plays or waits.
-    const film = filmOn(hass, filmSetup(home));
-    const playback = film && stateObj(hass, home.films.saved) && stateOf(hass, film);
+    const { films } = home;
+    // While the lights are set for a film, the screen it is on and the menu's button say whether it plays or waits.
+    const film = films && filmOn(hass, filmSetup(home));
+    const playback = film && stateObj(hass, films.saved) && stateOf(hass, film);
     const glow = playback === 'playing' ? '#69baff' : playback === 'paused' ? '#ffc064' : '';
-    if (screen) {
-      screen.style.stroke = glow;
-      screen.style.filter = glow ? `drop-shadow(0 0 12px ${glow})` : '';
-    }
+    const isOn = (id: string) => ['on', 'playing', 'paused', 'idle'].includes(stateOf(hass, id));
+    const draw = (tvs: Device<'tv'>[], screen: SVGPathElement | null, light: Element | null) => {
+      const on = tvs.some(({ entity, also = [] }) => [entity, ...also].some(isOn));
+      screen?.classList.toggle('on', on);
+      light?.classList.toggle('on', on);
+      const shown = tvs.includes(filmTv(home)!) ? glow : '';
+      if (!screen) return;
+      screen.style.stroke = shown;
+      screen.style.filter = shown ? `drop-shadow(0 0 12px ${shown})` : '';
+    };
+    const tvs = model.placed('tv');
+    for (const tv of tvs.filter(isDrawn)) draw([tv], sr.querySelector(`#tv-${tv.id}`), sr.getElementById(`tvl-${tv.id}`));
+    // The home's own drawing has one screen for all the others.
+    draw(tvs.filter((tv) => !isDrawn(tv)), sr.querySelector('path.tv:not([id^="tv-"])'), sr.getElementById('tvl'));
     const icon = sr.querySelector<HTMLElement>('.cinema ha-icon');
     if (icon) {
       icon.style.color = glow;

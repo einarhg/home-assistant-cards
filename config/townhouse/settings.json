@@ -22,8 +22,8 @@
     { "id": "robot-up", "kind": "vacuum", "name": "Sweeps", "room": "landing", "entity": "vacuum.upstairs", "entities": { "battery": "sensor.upstairs_battery" }, "at": [70, 380] },
     { "id": "dishwasher", "kind": "appliance", "type": "dishwasher", "room": "kitchen", "at": [330, 75], "entity": "sensor.dishwasher_status", "entities": { "time_left": "sensor.dishwasher_remaining_time", "stop": "button.dishwasher_stop" }, "waiting": "input_boolean.dishes_waiting" },
     { "id": "dryer", "kind": "appliance", "type": "dryer", "room": "garage", "at": [840, 430], "entity": "sensor.dryer_plug_power", "running_watts": 20, "module": "old-dryer", "entities": { "drum": "sensor.dryer_drum_temperature" } },
-    { "id": "sofa-tv", "kind": "tv", "name": "TV", "room": "living", "at": [80, 590], "entity": "media_player.living_room_tv" },
-    { "id": "study-tv", "kind": "tv", "name": "Study TV", "room": "study", "entity": "media_player.study_tv" },
+    { "id": "sofa-tv", "kind": "tv", "name": "TV", "room": "living", "at": [58, 590], "turn": 270, "entity": "media_player.living_room_tv" },
+    { "id": "study-tv", "kind": "tv", "name": "Study TV", "room": "study", "at": [276, 180], "turn": 300, "width": 75, "entity": "media_player.study_tv" },
     { "id": "kitchen-speaker", "kind": "player", "name": "Kitchen", "room": "kitchen", "at": [590, 80], "entity": "media_player.kitchen", "main": true },
     { "id": "bedroom-speaker", "kind": "player", "name": "Bedroom", "room": "bedroom", "at": [80, 470], "entity": "media_player.bedroom" },
     { "id": "front-lock", "kind": "lock", "name": "Front door", "room": "hall", "at": [180, 90], "entity": "lock.front" },
@@ -99,7 +99,7 @@
           { "symbol": "stairs", "at": [170, 240] }, { "symbol": "counter", "at": [380, 68], "size": [330, 52] }, { "symbol": "stove", "at": [440, 68] }, { "symbol": "sink", "at": [260, 68] },
           { "symbol": "fridge", "at": [605, 170], "turn": 90 }, { "symbol": "table", "at": [420, 260] },
           { "symbol": "chair", "at": [385, 208] }, { "symbol": "chair", "at": [455, 208] }, { "symbol": "chair", "at": [385, 312], "turn": 180 },
-          { "symbol": "sofa", "at": [330, 600], "turn": 90 }, { "symbol": "armchair", "at": [220, 740], "turn": 180 }, { "symbol": "rug", "at": [205, 600], "turn": 90 }, { "symbol": "tv", "at": [58, 590], "turn": 270 },
+          { "symbol": "sofa", "at": [330, 600], "turn": 90 }, { "symbol": "armchair", "at": [220, 740], "turn": 180 }, { "symbol": "rug", "at": [205, 600], "turn": 90 },
           { "symbol": "plant", "at": [600, 770] }, { "symbol": "christmas-tree", "at": [575, 560] }, { "symbol": "washing-machine", "at": [840, 430] }
         ]
       },
