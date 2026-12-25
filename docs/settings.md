@@ -211,6 +211,7 @@ Every device has a `kind`, an `entity`, and these:
 | `message` | text | Shown once Home Assistant has accepted it. The name unless set |
 | `confirm` | `true` or `false` | Needs a second tap |
 | `show` | list of `map`, `room-panel` | On which screens. All unless set |
+| `rooms` | list of ID | On the room panels of which rooms. All unless set. It changes nothing on the map |
 
 ## `plan`
 

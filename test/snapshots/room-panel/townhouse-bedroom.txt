@@ -1,5 +1,5 @@
 # room-panel / townhouse-bedroom
-# The panel in the bedroom of another home, in °F.
+# The panel in the bedroom of another home, in °F. The garage door has its button only downstairs.
 
 ## HTML
 <style></style>
@@ -66,8 +66,6 @@
 <div class="act">
 <button class="abtn on" data-act="cleanup" data-id="robot-up">
 <ha-icon icon="mdi:home-import-outline"></ha-icon><span>Stop &amp; go home</span><small>Cleaning</small></button>
-<button class="abtn " data-act="action" data-id="script.garage_door">
-<ha-icon icon="mdi:garage"></ha-icon><span>Garage door</span></button>
 <button class="abtn " data-act="action" data-id="scene.away">
 <ha-icon icon="mdi:exit-run"></ha-icon><span>Everybody out</span></button>
 <button class="abtn " data-act="action" data-id="lights-off">
@@ -102,17 +100,13 @@
   tap 1: call vacuum.return_to_base {"entity_id":"vacuum.upstairs"}; button text "Stop & go homeHeading home…"; html -1 +1
     - <small>Cleaning</small></button>
     + <small>Heading home…</small></button>
-[5] data-act=action data-id=script.garage_door "Garage door"
-  tap 1: button text "Tap again"; html -1 +1
-    - <span>Garage door</span></button>
-    + <span>Tap again</span></button>
-[6] data-act=action data-id=scene.away "Everybody out"
+[5] data-act=action data-id=scene.away "Everybody out"
   tap 1: call scene.turn_on {"entity_id":"scene.away"}; toast "Everybody out"; html -1 +1
     - <div class="toast"></div>
     + <div class="toast on">Everybody out</div>
-[7] data-act=action data-id=lights-off "All off"
+[6] data-act=action data-id=lights-off "All off"
   tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf","light.living_room_ceiling","switch.tree_plug","light.kids_room"]}; toast "All lights off"; html -1 +1
     - <div class="toast"></div>
     + <div class="toast on">All lights off</div>
-[8] data-act=nav data-path=music "Morning SongThe Examples"
+[7] data-act=nav data-path=music "Morning SongThe Examples"
   tap 1: navigate /harness.html/music

@@ -254,6 +254,7 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
   });
 
   find(set.films?.room, 'films.room');
+  set.actions?.forEach(({ rooms: on }, i) => on?.forEach((id, n) => find(id, `actions[${i}].rooms[${n}]`)));
   const tv = set.films?.tv;
   if (tv && !devices.some((d) => d.kind === 'tv' && d.id === tv)) problem('films.tv', say('there is no TV {id} in devices', quoted(tv)));
 
@@ -287,7 +288,9 @@ export function unknownOption(home: Home, options: Readonly<Record<string, unkno
     return id == null || list.some((one) => one.id === id) ? [] : [{ option, id: String(id), known: list.map((one) => one.id) }];
   })[0];
 }
-export const actionsOn = (home: Home, screen: Screen) => home.actions.filter((a) => a.show.includes(screen));
+/** The home's buttons on a screen. On the panel of a room, the ones that are only for other rooms are left out. */
+export const actionsOn = (home: Home, screen: Screen, room?: Room) =>
+  home.actions.filter(({ show, rooms }) => show.includes(screen) && (!room || !rooms || rooms.includes(room.id)));
 /** What there is to say and switch of a lamp, wherever it is. */
 export type HomeLamp = Pick<Lamp, 'name' | 'icon' | 'lights' | 'colours' | 'hideOffline'>;
 /** A room whose lamps aren't on the plan: all its lights are one lamp. */

@@ -224,7 +224,8 @@ modes has one button for them, which opens its details. The low tile shows humid
 speaker has something loaded. An appliance appears in the header only while it runs or needs attention. The robot's
 button cleans this room, or everywhere when the robot can't clean a single room.
 
-The home's buttons with `room-panel` in `show` are here, and the menu for films if the home has one.
+The home's buttons with `room-panel` in `show` are here, and the menu for films if the home has one. A button with `rooms` is only on
+the panels of those rooms. The rest is the same on every panel: the films, the player, the weather and the warnings.
 
 ## Heating by room
 

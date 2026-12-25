@@ -64,6 +64,8 @@ test('names that lead nowhere are mistakes: rooms, openings, the TV of the film 
     [(s) => { s.plan!.floors.push({ id: s.plan!.floors[0]!.id, view: [0, 0, 100, 100], walls: { outer: [] }, rooms: {} }); }, /plan\.floors\[1\]\.id: "\w+" is used twice/],
     [(s) => { const all = s.plan!.floors[0]!.openings!; all.push(all.find(({ id }) => id)!); }, /openings\[\d+\]\.id: ".+" is used twice/],
     [(s) => { s.home!.pages!.health = '//elsewhere/page'; }, /expected a page like/],
+    [(s) => { s.actions![1]!.rooms = ['kitchen', 'cellar']; }, /actions\[1\]\.rooms\[1\]: there is no room "cellar"/],
+    [(s) => { s.actions![0]!.rooms = []; }, /actions\[0\]\.rooms: expected a list of at least 1/],
     [(s) => { Object.assign(s, { modules: ['/local/robot.js'] }); }, /modules: expected named entries/],
     [(s) => { s.modules = { robot: 'https://example.com/robot.js' }; }, /modules\.robot: expected the code of a device module/],
     [(s) => { s.modules = { robot: '// export default\nexport const a = 1;' }; }, /modules\.robot: expected the code of a device module/],
@@ -100,6 +102,19 @@ test('cards ask the home for devices, buttons and the main player', () => {
   assert.equal(mainPlayer(home)?.entity, 'media_player.demo_lounge_audio');
   assert.deepEqual(actionsOn(home, 'map').map(({ run }) => run), ['script.demo_goodnight', 'lights-off', 'script.demo_open_downstairs_door']);
   assert.deepEqual(actionsOn(home, 'room-panel').map(({ message }) => message), ['Goodnight']);
+});
+
+test('a button can be on the panels of some rooms only, and stays on the map', () => {
+  const { home } = readHome({
+    version: 2, rooms: { hall: { name: 'Hall' }, bedroom: { name: 'Bedroom' }, office: { name: 'Office' } },
+    actions: [
+      { name: 'Out', run: 'script.out', rooms: ['hall', 'office'] }, { name: 'Goodnight', run: 'script.goodnight', rooms: ['bedroom'], show: ['room-panel'] },
+      { name: 'Reading', run: 'script.reading' }, { name: 'Party', run: 'script.party', rooms: ['hall'], show: ['map'] },
+    ],
+  });
+  const names = (screen: 'map' | 'room-panel', id?: string) => actionsOn(home!, screen, home!.rooms.find((room) => room.id === id)).map(({ name }) => name);
+  assert.deepEqual(['hall', 'bedroom', 'office'].map((id) => names('room-panel', id)), [['Out', 'Reading'], ['Goodnight', 'Reading'], ['Out', 'Reading']]);
+  assert.deepEqual(names('map'), ['Out', 'Reading', 'Party']);
 });
 
 test('a thermostat’s modes all have a button, apart from ones that only its brand has', () => {

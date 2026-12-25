@@ -284,7 +284,7 @@ export default {
     },
     {
       name: 'townhouse-bedroom',
-      about: 'The panel in the bedroom of another home, in °F.',
+      about: 'The panel in the bedroom of another home, in °F. The garage door has its button only downstairs.',
       base: 'townhouse', viewport: 'panel', config: { page: 'home', room: 'bedroom' }, states: townhouseStates(), hass: townhouse, time: '2026-12-20T15:20:00Z', actions: [],
     },
   ],

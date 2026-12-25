@@ -43,7 +43,7 @@
     { "id": "sam", "kind": "person", "entity": "person.sam" }
   ],
   "actions": [
-    { "name": "Garage door", "short": "Garage", "icon": "mdi:garage", "colour": "#fbbf24", "run": "script.garage_door", "message": "The garage door moves", "confirm": true },
+    { "name": "Garage door", "short": "Garage", "icon": "mdi:garage", "colour": "#fbbf24", "run": "script.garage_door", "message": "The garage door moves", "confirm": true, "rooms": ["living", "hall"] },
     { "name": "Everybody out", "short": "Out", "icon": "mdi:exit-run", "colour": "#818cf8", "run": "scene.away" },
     { "name": "All off", "icon": "mdi:power", "run": "lights-off", "message": "All lights off" }
   ],

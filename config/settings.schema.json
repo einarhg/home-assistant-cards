@@ -1241,6 +1241,15 @@
               ]
             },
             "description": "On which screens. All unless set"
+          },
+          "rooms": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]*$"
+            },
+            "minItems": 1,
+            "description": "On the room panels of which rooms. All unless set. It changes nothing on the map"
           }
         },
         "required": [

@@ -32,7 +32,7 @@ import { runAction } from '../../features/actions/actions.ts';
 import { toggleTile } from '../../features/lights/tile.ts';
 import { controlFilm, filmHtml } from '../../features/films/player.ts';
 import { LibraryHost, bindPlayer, playerHtml, playerSignature, tickPlayers } from '../../features/music/music.ts';
-import { devicesOf, mainPlayer } from '../../home/home.ts';
+import { actionsOn, devicesOf, mainPlayer } from '../../home/home.ts';
 import type { Room } from '../../home/home.ts';
 import { BaseCard, defineCard } from '../../ui/base-card.ts';
 import { ConfirmTap } from '../../ui/confirm-tap.ts';
@@ -217,7 +217,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
         void this.call('scene', 'turn_on', { entity_id: d.ent });
         break;
       case 'action': {
-        const action = home.actions.find(({ run }) => run === d.id);
+        const action = actionsOn(home, 'room-panel', room).find(({ run }) => run === d.id);
         if (action) runAction(this, action, this.confirm);
         this.redraw();
         break;

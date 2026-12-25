@@ -80,7 +80,7 @@ Ask everything together, each with a suggestion, so the person can answer "fine"
 | 3 | Where will you use it: phone, computer, a tablet on a wall? In which room? | Phone and computer | The dashboards |
 | 4 | Which language should the screens have? The cards have [these](../languages/README.md) | Each person's own, from their Home Assistant profile. The names of rooms, devices and buttons in the one they speak at home | `home.language` |
 | 5 | Do you want every tab there are devices for? | Yes | `home.tabs` |
-| 6 | Which buttons should be one tap away, such as Goodnight or a garage door? | Their scripts | `actions` |
+| 6 | Which buttons should be one tap away, such as Goodnight or a garage door? | Their scripts, the same ones on every room panel | `actions`, and `rooms` of a button that is for some rooms' panels only |
 | 7 | Which of those need a second tap? | Everything that opens something | `confirm` |
 | | **Rooms** | | |
 | 8 | Which light or group is "the light" of each room? | The area's group | `light` |

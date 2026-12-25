@@ -125,6 +125,7 @@ const action = object({
   confirm: maybe(about('Needs a second tap', flag)),
   // Overview was a page with the whole home on it.
   show: maybe(about('On which screens. All unless set', list(formerly(oneOf(...SCREENS), 'overview')))),
+  rooms: maybe(about('On the room panels of which rooms. All unless set. It changes nothing on the map', list(roomId, 1))),
 });
 
 const lamp = object({

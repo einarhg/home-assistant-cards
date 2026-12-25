@@ -200,6 +200,25 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     }
   },
 }, {
+  name: 'a panel has the buttons for its room, and a tap runs the one that is on it', scenario: 'home-now',
+  async check(page) {
+    await page.evaluate(() => window.changeHome({ actions: [
+      { name: 'Goodnight', run: 'script.demo_goodnight', rooms: ['bedroom'], confirm: true },
+      { name: 'Good evening', run: 'script.demo_goodnight', rooms: ['living'] },
+      { name: 'Out', run: 'script.demo_out' },
+    ] }));
+    const buttons = page.locator('[data-act=action]');
+    assert.deepEqual(await buttons.allInnerTexts(), ['Good evening', 'Out']);
+    await buttons.first().click({ timeout: 2500 });
+    const once = ['script.turn_on {"entity_id":"script.demo_goodnight"}'];
+    assert.deepEqual(await page.evaluate(() => window.calls), once, 'only the button in the bedroom needs a second tap');
+    await page.evaluate(() => window.testCard().card.setConfig({ room: 'bedroom' }));
+    assert.deepEqual(await buttons.allInnerTexts(), ['Goodnight', 'Out']);
+    await buttons.first().click({ timeout: 2500 });
+    assert.deepEqual(await page.evaluate(() => window.calls), once);
+    assert.deepEqual(await buttons.allInnerTexts(), ['Tap again', 'Out']);
+  },
+}, {
   name: 'a dashboard that has the card by its old name shows the same, and nobody is offered that name', scenario: 'home-now',
   async check(page) {
     const offered = await page.evaluate(() => {

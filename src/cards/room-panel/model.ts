@@ -141,7 +141,7 @@ export function homePage(
         text: pressed(vacuum) || (state.offline && isMissing(stateOf(hass, vacuum.entities?.status)) ? '–' : state.text),
       };
     }),
-    actions: actionsOn(home, 'room-panel').map(({ run, name, icon = 'mdi:gesture-tap-button' }) =>
+    actions: actionsOn(home, 'room-panel', room).map(({ run, name, icon = 'mdi:gesture-tap-button' }) =>
       ({ run, icon, on: stateOf(hass, run) === 'on', name: armed === run ? say('Tap again') : name })),
     // the player while something is loaded, in the humidity's place
     player: player && !readPlayer(hass, player).idle ? player : null,
