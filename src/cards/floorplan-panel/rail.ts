@@ -9,7 +9,7 @@ import { esc } from '../../core/text.ts';
 import { dateText, hourText } from '../../core/time.ts';
 import { readVacuum } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
-import { rainText, weatherIcon, weatherName } from '../../devices/weather.ts';
+import { isStrongWind, rainText, weatherIcon, weatherName } from '../../devices/weather.ts';
 import type { ForecastEntry } from '../../devices/weather.ts';
 import { actionsOn, devicesOf } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
@@ -20,26 +20,54 @@ const WIND_DIRECTIONS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const sa
 
 const degrees = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? `${Math.round(value) || 0}°` : '–');
 
-/** One of the next hours, with its rain when there is some. `unit`: of the rain. */
-const hourHtml = (home: Home, unit: unknown, { datetime, condition, temperature, precipitation }: ForecastEntry) => [
-  `<div class="wx-h"><span>${esc(hourText(datetime, home))}</span>${haIcon(weatherIcon(condition ?? ''))}<b>${degrees(temperature)}</b>`,
-  `<i>${rainText(precipitation, unit)}</i></div>`,
-].join('');
+/** The wind now, or in a forecast. */
+type Wind = Pick<ForecastEntry, 'wind_bearing'> & { wind_speed?: unknown };
+/** The units that the weather entity has, among its attributes. */
+interface WeatherUnits { wind_speed_unit?: unknown; precipitation_unit?: unknown }
 
-/** The next days, each with a bar from its lowest to its highest temperature, on a scale they share. */
-function daysHtml(home: Home, daily: ForecastEntry[]) {
+/** "Wind 6 m/s S", with the side it comes from when that is known. '' without wind to tell of. */
+function windText({ wind_speed: speed, wind_bearing: from }: Wind, { wind_speed_unit: unit }: WeatherUnits) {
+  if (!Number.isFinite(speed)) return '';
+  const side = Number.isFinite(from) ? ` ${say(WIND_DIRECTIONS[Math.round(Number(from) / 45) % 8]!)}` : '';
+  return say('Wind {speed}', { speed: `${Math.round(Number(speed))} ${String(unit || 'm/s')}${side}` });
+}
+
+/** The wind of each hour or day in little space: an arrow the way it blows, and its speed. All are '' when the forecast has no wind. */
+function windsHtml(entries: ForecastEntry[], units: WeatherUnits) {
+  if (!entries.some(({ wind_speed }) => Number.isFinite(wind_speed))) return entries.map(() => '');
+  return entries.map((entry) => {
+    const { wind_speed: speed, wind_bearing: from } = entry;
+    if (speed == null) return '<span class="wx-w"></span>';
+    const arrow = Number.isFinite(from) ? `<ha-icon icon="mdi:navigation" style="rotate:${(Math.round(Number(from)) + 180) % 360}deg"></ha-icon>` : '';
+    const strong = isStrongWind(speed, units.wind_speed_unit) ? ' strong' : '';
+    return `<span class="wx-w${strong}" title="${esc(windText(entry, units))}">${arrow}${Math.round(speed)}</span>`;
+  });
+}
+
+/** The next hours, each with its wind, and its rain when there is some. */
+function hoursHtml(home: Home, hourly: ForecastEntry[], units: WeatherUnits) {
+  const winds = windsHtml(hourly, units);
+  return hourly.map(({ datetime, condition, temperature, precipitation }, i) => [
+    `<div class="wx-h"><span>${esc(hourText(datetime, home))}</span>${haIcon(weatherIcon(condition ?? ''))}<b>${degrees(temperature)}</b>`,
+    `${winds[i]}<i>${rainText(precipitation, units.precipitation_unit)}</i></div>`,
+  ].join('')).join('');
+}
+
+/** The next days, each with a bar from its lowest to its highest temperature, on a scale they share, and its wind. */
+function daysHtml(home: Home, daily: ForecastEntry[], units: WeatherUnits) {
+  const winds = windsHtml(daily, units);
   const days = daily.map(({ datetime, condition, templow, temperature }) =>
     ({ datetime, condition, low: Number.isFinite(templow) ? templow : temperature, high: temperature }));
   const lowest = Math.min(...days.map(({ low }) => Number(low)));
   const highest = Math.max(...days.map(({ high }) => Number(high)));
   const share = (span: number) => ((span / (highest - lowest || 1)) * 100).toFixed(0);
   const name = (when: string | number) => dateText(when, home, { weekday: 'short', day: 'numeric' });
-  return days.map(({ datetime, condition, low, high }) => {
+  return days.map(({ datetime, condition, low, high }, i) => {
     const day = name(datetime) === name(Date.now()) ? say('Today') : dateText(datetime, home, { weekday: 'short' });
     return [
       `<div class="wx-d"><span>${esc(day)}</span>${haIcon(weatherIcon(condition ?? ''))}<span class="wx-lo">${degrees(low)}</span>`,
       `<span class="wx-bar"><i style="left:${share(Number(low) - lowest)}%;right:${share(highest - Number(high))}%"></i></span>`,
-      `<span class="wx-hi">${degrees(high)}</span></div>`,
+      `<span class="wx-hi">${degrees(high)}</span>${winds[i]}</div>`,
     ].join('');
   }).join('');
 }
@@ -47,14 +75,13 @@ function daysHtml(home: Home, daily: ForecastEntry[]) {
 /** Weather: now (the home's own thermometer), the next 8 hours and the next 5 days. A tap on the top row opens its details. */
 export function weatherCardHtml(hass: HassStates | undefined, home: Home, hourly: ForecastEntry[], daily: ForecastEntry[]) {
   const { state = '', attributes: a = {} } = stateObj(hass, home.weather) ?? {};
-  const from = Number.isFinite(a.wind_bearing) ? ` ${say(WIND_DIRECTIONS[Math.round(Number(a.wind_bearing) / 45) % 8]!)}` : '';
   const facts = [
-    Number.isFinite(a.wind_speed) && say('Wind {speed}', { speed: `${Math.round(Number(a.wind_speed))} ${String(a.wind_speed_unit || 'm/s')}${from}` }),
+    windText(a, a),
     Number.isFinite(a.humidity) && say('{n}% humidity', { n: Math.round(Number(a.humidity)) }),
   ].filter(Boolean).join(' · ');
   const next = hourly.filter(({ datetime }) => Date.parse(datetime) > Date.now() - 1800e3).slice(0, 8);
-  const hours = next.map((hour) => hourHtml(home, a.precipitation_unit, hour)).join('');
-  const days = daysHtml(home, daily.slice(0, 5));
+  const hours = hoursHtml(home, next, a);
+  const days = daysHtml(home, daily.slice(0, 5), a);
   return [
     `<div class="wx-now" data-more="${esc(home.weather)}">${haIcon(weatherIcon(state))}`,
     `<div class="wx-t">${degrees(outsideReading(hass, home).temp)}</div>`,

@@ -235,17 +235,19 @@ const REGISTRY = {
   config: { latitude: 64.1, longitude: -21.9 }, // Reykjavik, for the moon
 };
 
-/** Hourly forecast from `start` (ms): one entry per item of `hours`: [condition, temp, precipitation, wind]. */
+/** Hourly forecast from `start` (ms): one entry per item of `hours`: [condition, temp, precipitation, wind]. The wind turns by the hour. */
 const hourly = (start: number, hours: Hour[]) =>
-  hours.map(([condition, temperature, precipitation, wind_speed], i) => ({ datetime: iso(start + i * 36e5), condition, temperature, precipitation, wind_speed }));
+  hours.map(([condition, temperature, precipitation, wind_speed], i) => ({ datetime: iso(start + i * 36e5), condition, temperature, precipitation, wind_speed, wind_bearing: (150.4 + i * 40) % 360 }));
+/** Strong wind on one day, no direction on another, and no wind at all on a third. */
 const DAILY = [
-  ['partlycloudy', 1.2, -3.1],
-  ['snowy', -0.4, -4.8],
-  ['cloudy', 2.6, -1.0],
-  ['rainy', 4.1, 1.5],
-  ['sunny', 0.3, null],
-  ['fog', 1.0, -2.0],
-].map(([condition, temperature, templow], i) => ({ datetime: iso(Date.parse('2026-12-17T12:00:00Z') + i * 864e5), condition, temperature, templow }));
+  ['partlycloudy', 1.2, -3.1, { wind_speed: 7.4, wind_bearing: 355.2 }],
+  ['snowy', -0.4, -4.8, { wind_speed: 17.8, wind_bearing: 104 }],
+  ['cloudy', 2.6, -1.0, { wind_speed: 0.3 }],
+  ['rainy', 4.1, 1.5, {}],
+  ['sunny', 0.3, null, { wind_speed: 5.5, wind_bearing: 21.1 }],
+  ['fog', 1.0, -2.0, { wind_speed: 3.1, wind_bearing: 210 }],
+].map(([condition, temperature, templow, wind], i) =>
+  ({ datetime: iso(Date.parse('2026-12-17T12:00:00Z') + i * 864e5), condition, temperature, templow, ...(wind as object) }));
 function forecast<T>(list: T[]) {
   return { forecast: list };
 }

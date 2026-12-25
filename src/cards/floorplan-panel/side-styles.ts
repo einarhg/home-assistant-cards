@@ -1,6 +1,7 @@
 // The side panel: music, the weather and the robot’s button.
 
 import { playerCss } from '../../features/music/music.ts';
+import { AMBER } from '../../ui/colors.ts';
 import { u } from '../../ui/styles.ts';
 
 export const sideCss = [
@@ -24,15 +25,21 @@ export const sideCss = [
   `.wx-hrs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:calc(var(--u)*.3);padding:calc(var(--u)*1) 0;
     border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)}`,
   '.wx-h{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.45);font-size:calc(var(--u)*1.3)}',
-  '.wx-h span{opacity:.65}',
+  '.wx-h>span:first-child{opacity:.65}',
   '.wx-h b{font-weight:600;font-size:calc(var(--u)*1.5)}',
-  '.wx-h ha-icon{--mdc-icon-size:calc(var(--u)*2.4)}',
+  '.wx-h>ha-icon{--mdc-icon-size:calc(var(--u)*2.4)}',
   '.wx-h i{font-style:normal;color:#7dd3fc;font-size:calc(var(--u)*1.15);height:calc(var(--u)*1.4);line-height:calc(var(--u)*1.4)}',
+  // Wind: an arrow the way it blows and the speed, under each hour and at the end of each day
+  `.wx-w{display:flex;align-items:center;gap:${u(.3)};opacity:.85}`,
+  `.wx-w.strong{color:${AMBER};opacity:1}`,
+  `.wx-w ha-icon{--mdc-icon-size:${u(1.2)};flex:none}`,
+  '.wx-h .wx-w{min-height:1.1em;line-height:1.1}',
   '.wx-days{display:flex;flex-direction:column;gap:calc(var(--u)*.5)}',
   `.wx-d{display:grid;
     grid-template-columns:calc(var(--u)*6.4) calc(var(--u)*2.8) calc(var(--u)*3.4) minmax(0,1fr) calc(var(--u)*3.4);
     align-items:center;gap:calc(var(--u)*1);font-size:calc(var(--u)*1.55)}`,
-  '.wx-d ha-icon{--mdc-icon-size:calc(var(--u)*2.4)}',
+  `.wx-d:has(.wx-w){grid-template-columns:${u(6.4)} ${u(2.8)} ${u(3.4)} minmax(0,1fr) ${u(3.4)} ${u(4)}}`,
+  '.wx-d>ha-icon{--mdc-icon-size:calc(var(--u)*2.4)}',
   '.wx-lo{opacity:.6;text-align:right}',
   '.wx-hi{font-weight:600}',
   '.wx-bar{position:relative;height:calc(var(--u)*.6);border-radius:calc(var(--u)*.3);background:rgba(255,255,255,.1)}',

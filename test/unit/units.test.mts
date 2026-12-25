@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { clock, dateText, hourText, timeText } from '../../src/core/time.ts';
 import { areaText, celsius, unitsOf } from '../../src/core/units.ts';
-import { rainText } from '../../src/devices/weather.ts';
+import { isStrongWind, rainText } from '../../src/devices/weather.ts';
 import { readThermostat } from '../../src/devices/climate/thermostat.ts';
 import { dialAngle, dialTicks } from '../../src/features/climate/dial.ts';
 
@@ -35,6 +35,12 @@ test('areas and temperatures are converted', () => {
 
 test('rain shows in its own unit, also when it is little in inches', () => {
   assert.deepEqual([[2, 'mm'], [0.04, 'mm'], [1.25, 'mm'], [0.08, 'in'], [0.004, 'in'], [null, 'in'], [3, undefined]].map(([amount, unit]) => rainText(amount as number | null, unit)), ['2', '', '1.3', '0.08', '', '', '3']);
+});
+
+test('wind is strong from the same speed in every unit', () => {
+  const strong = ([speed, unit]: readonly [number, string | undefined]) => isStrongWind(speed, unit);
+  assert.deepEqual(([[15, 'm/s'], [15, undefined], [55, 'km/h'], [34, 'mph'], [30, 'kn']] as const).map(strong), [true, true, true, true, true]);
+  assert.deepEqual(([[14.9, 'm/s'], [53, 'km/h'], [33, 'mph'], [29, 'kn']] as const).map(strong), [false, false, false, false]);
 });
 
 test('the same warmth has the same colour and place on the dial in both units', () => {

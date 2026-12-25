@@ -10,7 +10,7 @@ import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
 import { outsideReading } from '../../home/rooms.ts';
-import { weatherName } from '../../devices/weather.ts';
+import { isStrongWind, weatherName } from '../../devices/weather.ts';
 import type { ForecastEntry } from '../../devices/weather.ts';
 import type { Warning } from './warnings.ts';
 
@@ -65,8 +65,6 @@ function appliances(hass: Hass, home: Home) {
 const isWet = (condition?: string | null) => /rain|pour|snow|hail/.test(condition || '');
 const wetWord = (condition?: string | null) =>
   say(/snowy-rainy/.test(condition || '') ? 'Sleet' : /snow/.test(condition || '') ? 'Snow' : 'Rain');
-/** Metres per second in each unit of wind. */
-const WIND: Record<string, number> = { 'km/h': 1 / 3.6, mph: 0.447, kn: 0.514 };
 
 /** Rain, snow or strong wind in the next 12 hours. */
 function weatherAhead(hass: Hass, home: Home, { hour, forecast }: Now) {
@@ -87,7 +85,7 @@ function weatherAhead(hass: Hass, home: Home, { hour, forecast }: Now) {
   const unit = String(weather?.attributes?.wind_speed_unit || 'm/s');
   const speed = ({ wind_speed }: ForecastEntry) => (Number.isFinite(wind_speed) ? Number(wind_speed) : -1);
   const windiest = ahead.reduce<ForecastEntry | undefined>((most, entry) => (most && speed(most) >= speed(entry) ? most : entry), undefined);
-  if (!windiest || speed(windiest) * (WIND[unit] ?? 1) < 15) return undefined;
+  if (!windiest || !isStrongWind(speed(windiest), unit)) return undefined;
   return say('Strong wind ahead, {speed} around {time}.', { speed: `${Math.round(speed(windiest))} ${unit}`, time: at(windiest) });
 }
 

@@ -60,6 +60,11 @@ export function rainText(amount: number | null | undefined, unit: unknown) {
   return (amount ?? 0) < LEAST[inches ? 'in' : 'mm'] ? '' : numberText(Number(amount!.toFixed(inches ? 2 : 1)));
 }
 
+/** Metres per second in each unit of wind. */
+const WIND: Readonly<Record<string, number>> = { 'km/h': 1 / 3.6, mph: 0.447, kn: 0.514 };
+/** Whether wind is worth pointing out: from 15 m/s. `unit`: the one that the weather entity has. */
+export const isStrongWind = (speed: number, unit: unknown) => speed * (WIND[String(unit)] ?? 1) >= 15;
+
 export type ForecastType = 'hourly' | 'daily';
 export interface ForecastEntry {
   datetime: string;
@@ -68,6 +73,8 @@ export interface ForecastEntry {
   templow?: number | null;
   precipitation?: number | null;
   wind_speed?: number | null;
+  /** Where the wind comes from, in degrees. Some integrations say it in letters. */
+  wind_bearing?: unknown;
 }
 
 export interface ForecastHass extends HassStates {

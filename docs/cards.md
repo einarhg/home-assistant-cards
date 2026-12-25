@@ -63,6 +63,10 @@ Robots, warnings and rooms switch to the right floor by themselves.
 With no room selected, the side panel shows [music and films](#music-and-films), weather, the robots and the home's buttons
 (`actions`). A button with `confirm` waits for a second tap, and so does **Vacuum everywhere**.
 
+The weather card shows the weather now, for the next eight hours and for the next five days. An hour has its wind below the temperature,
+and then its rain or snow. A day has its wind at the end of its row. The arrow points the way the wind blows, the speed is in the unit of the line at the top,
+and strong wind, from 15 m/s, is amber. What the forecast doesn't say is left out.
+
 The headline says the one thing that matters most right now. Below it a line takes turns with the rest: guest mode while
 it is on, how warm it is, the lamps, the music, and what heats for hours. The button at the top right shows the number of warnings, or a heart with
 how many things need attention in [Home health](#home-health).

@@ -325,32 +325,43 @@
 <div class="rc-s">Wind 1 m/s N · 77% humidity</div></div></div>
 <div class="wx-hrs">
 <div class="wx-h"><span>20</span>
-<ha-icon icon="mdi:weather-partly-cloudy"></ha-icon><b>-2°</b><i></i></div>
+<ha-icon icon="mdi:weather-partly-cloudy"></ha-icon><b>-2°</b><span class="wx-w" title="Wind 6 m/s SE">
+<ha-icon icon="mdi:navigation" style="rotate:330deg"></ha-icon>6</span><i></i></div>
 <div class="wx-h"><span>21</span>
-<ha-icon icon="mdi:weather-cloudy"></ha-icon><b>-2°</b><i></i></div>
+<ha-icon icon="mdi:weather-cloudy"></ha-icon><b>-2°</b><span class="wx-w" title="Wind 7 m/s S">
+<ha-icon icon="mdi:navigation" style="rotate:10deg"></ha-icon>7</span><i></i></div>
 <div class="wx-h"><span>22</span>
-<ha-icon icon="mdi:weather-cloudy"></ha-icon><b>-2°</b><i></i></div>
+<ha-icon icon="mdi:weather-cloudy"></ha-icon><b>-2°</b><span class="wx-w" title="Wind 7 m/s SW">
+<ha-icon icon="mdi:navigation" style="rotate:50deg"></ha-icon>7</span><i></i></div>
 <div class="wx-h"><span>23</span>
-<ha-icon icon="mdi:weather-partly-cloudy"></ha-icon><b>-2°</b><i></i></div>
+<ha-icon icon="mdi:weather-partly-cloudy"></ha-icon><b>-2°</b><span class="wx-w" title="Wind 7 m/s W">
+<ha-icon icon="mdi:navigation" style="rotate:90deg"></ha-icon>7</span><i></i></div>
 <div class="wx-h"><span>00</span>
-<ha-icon icon="mdi:weather-partly-cloudy"></ha-icon><b>-1°</b><i></i></div>
+<ha-icon icon="mdi:weather-partly-cloudy"></ha-icon><b>-1°</b><span class="wx-w" title="Wind 7 m/s NW">
+<ha-icon icon="mdi:navigation" style="rotate:130deg"></ha-icon>7</span><i></i></div>
 <div class="wx-h"><span>01</span>
-<ha-icon icon="mdi:weather-cloudy"></ha-icon><b>0°</b><i></i></div>
+<ha-icon icon="mdi:weather-cloudy"></ha-icon><b>0°</b><span class="wx-w" title="Wind 7 m/s N">
+<ha-icon icon="mdi:navigation" style="rotate:170deg"></ha-icon>7</span><i></i></div>
 <div class="wx-h"><span>02</span>
-<ha-icon icon="mdi:weather-cloudy"></ha-icon><b>1°</b><i>0.1</i></div>
+<ha-icon icon="mdi:weather-cloudy"></ha-icon><b>1°</b><span class="wx-w" title="Wind 6 m/s NE">
+<ha-icon icon="mdi:navigation" style="rotate:210deg"></ha-icon>6</span><i>0.1</i></div>
 <div class="wx-h"><span>03</span>
-<ha-icon icon="mdi:weather-partly-cloudy"></ha-icon><b>1°</b><i></i></div></div>
+<ha-icon icon="mdi:weather-partly-cloudy"></ha-icon><b>1°</b><span class="wx-w" title="Wind 5 m/s E">
+<ha-icon icon="mdi:navigation" style="rotate:250deg"></ha-icon>5</span><i></i></div></div>
 <div class="wx-days">
 <div class="wx-d"><span>Today</span>
-<ha-icon icon="mdi:weather-partly-cloudy"></ha-icon><span class="wx-lo">-3°</span><span class="wx-bar"><i style="left:19%;right:33%"></i></span><span class="wx-hi">1°</span></div>
+<ha-icon icon="mdi:weather-partly-cloudy"></ha-icon><span class="wx-lo">-3°</span><span class="wx-bar"><i style="left:19%;right:33%"></i></span><span class="wx-hi">1°</span><span class="wx-w" title="Wind 7 m/s N">
+<ha-icon icon="mdi:navigation" style="rotate:175deg"></ha-icon>7</span></div>
 <div class="wx-d"><span>Fri</span>
-<ha-icon icon="mdi:weather-snowy"></ha-icon><span class="wx-lo">-5°</span><span class="wx-bar"><i style="left:0%;right:51%"></i></span><span class="wx-hi">0°</span></div>
+<ha-icon icon="mdi:weather-snowy"></ha-icon><span class="wx-lo">-5°</span><span class="wx-bar"><i style="left:0%;right:51%"></i></span><span class="wx-hi">0°</span><span class="wx-w strong" title="Wind 18 m/s E">
+<ha-icon icon="mdi:navigation" style="rotate:284deg"></ha-icon>18</span></div>
 <div class="wx-d"><span>Sat</span>
-<ha-icon icon="mdi:weather-cloudy"></ha-icon><span class="wx-lo">-1°</span><span class="wx-bar"><i style="left:43%;right:17%"></i></span><span class="wx-hi">3°</span></div>
+<ha-icon icon="mdi:weather-cloudy"></ha-icon><span class="wx-lo">-1°</span><span class="wx-bar"><i style="left:43%;right:17%"></i></span><span class="wx-hi">3°</span><span class="wx-w" title="Wind 0 m/s">0</span></div>
 <div class="wx-d"><span>Sun</span>
-<ha-icon icon="mdi:weather-rainy"></ha-icon><span class="wx-lo">2°</span><span class="wx-bar"><i style="left:71%;right:0%"></i></span><span class="wx-hi">4°</span></div>
+<ha-icon icon="mdi:weather-rainy"></ha-icon><span class="wx-lo">2°</span><span class="wx-bar"><i style="left:71%;right:0%"></i></span><span class="wx-hi">4°</span><span class="wx-w"></span></div>
 <div class="wx-d"><span>Mon</span>
-<ha-icon icon="mdi:weather-sunny"></ha-icon><span class="wx-lo">0°</span><span class="wx-bar"><i style="left:57%;right:43%"></i></span><span class="wx-hi">0°</span></div></div></div>
+<ha-icon icon="mdi:weather-sunny"></ha-icon><span class="wx-lo">0°</span><span class="wx-bar"><i style="left:57%;right:43%"></i></span><span class="wx-hi">0°</span><span class="wx-w" title="Wind 6 m/s N">
+<ha-icon icon="mdi:navigation" style="rotate:201deg"></ha-icon>6</span></div></div></div>
 <div id="rc-vac" class="card rc">
 <button class="pb rc-vb" data-vac="all" data-robot="robot" aria-label="Clean everywhere"><span class="rc-vi">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">Vacuum everywhere</span><span class="rc-vs">Going home · 31%</span></span>
