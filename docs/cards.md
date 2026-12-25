@@ -58,7 +58,7 @@ places, a light strip or a string of lights is [drawn as it hangs](floor-plan.md
 from there. The bulbs of a Christmas tree have their own colours and twinkle, unless the device asks for less motion. Each TV with
 `turn` in the settings is drawn where it stands, and lights the floor in front of it while it is on. [Furniture](settings.md#symbols-for-furniture)
 is drawn for its real size, and the light shows through it. Curtains with `line` in the settings hang in folds from their rail, spread as far as they are closed and
-in a bundle when open. Blinds are a straight band. Tap one to open or close it. A green dot means that a sensor notices somebody. A home with several floors has a button for each below the plan.
+in a bundle when open. Blinds are a straight band. `colour` is the colour of the cloth. Tap one to open or close it. A green dot means that a sensor notices somebody. A home with several floors has a button for each below the plan.
 Robots, warnings and rooms switch to the right floor by themselves.
 
 With no room selected, the side panel shows [music and films](#music-and-films), weather, the robots and the home's buttons

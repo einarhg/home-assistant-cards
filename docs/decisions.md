@@ -33,6 +33,7 @@ module for it.
   [any other device](devices.md#any-other-device), it should become a kind.
 - Languages that are written from right to left. The layout would need work, and nobody has asked for one.
 - A colour for a piece of furniture. It was tried. On the plan, colours say what the lamps do and how warm a room is.
+  Only a curtain or a blind can have one: it is something to tap, and stood out in a colour already.
 - Several homes in one dashboard, and a visual editor for the floor plan.
 - An integration in Python that does the work of the helpers and blueprints. It would be a second language and a second
   thing to install. Think again if the Home Assistant side outgrows blueprints.

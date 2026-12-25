@@ -36,7 +36,7 @@
     { "id": "leak", "kind": "leak", "room": "bath", "at": [80, 230], "entity": "binary_sensor.bathroom_leak" },
     { "id": "closet-door", "kind": "door", "name": "Closet", "room": "bedroom", "entity": "binary_sensor.closet_door", "inside": true },
     { "id": "study-blind", "kind": "cover", "name": "Study blind", "room": "study", "at": [440, 70], "entity": "cover.study_blind" },
-    { "id": "blind", "kind": "cover", "name": "Blind", "room": "bedroom", "entity": "cover.bedroom_blind", "line": [100, 792, 190, 0] },
+    { "id": "blind", "kind": "cover", "name": "Blind", "room": "bedroom", "entity": "cover.bedroom_blind", "line": [100, 792, 190, 0], "colour": "#e8dfd0" },
     { "id": "mower", "kind": "other", "name": "Mower", "room": "garden", "at": [180, 900], "entity": "lawn_mower.garden", "entities": { "battery": "sensor.mower_battery" } },
     { "id": "feeder", "kind": "other", "name": "Cat feeder", "icon": "mdi:cat", "room": "kitchen", "at": [250, 310], "entity": "sensor.feeder_scale", "module": "cat-feeder", "entities": { "last_meal": "sensor.feeder_last_meal", "feed": "script.feed_the_cat", "clean": "button.feeder_clean" } },
     { "id": "robin", "kind": "person", "entity": "person.robin" },

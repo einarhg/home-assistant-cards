@@ -317,9 +317,9 @@ button,select{font-family:inherit;color:inherit;-webkit-appearance:none;appearan
 }
 .curt{fill:none;pointer-events:auto;stroke-linecap:round;stroke-linejoin:round}
 .curt-rail{stroke:rgba(225,235,255,.35);stroke-width:1.5;pointer-events:none}
-.curt :is(.cloth,.fold){transition:d .8s}
-.curt .cloth{stroke:rgba(217,199,255,.36);stroke-width:6}
-.curt .fold{stroke:#d9c7ff;stroke-width:1.5;opacity:.9}
+.curt :is(.cloth,.fold){stroke:var(--cloth,#d9c7ff);transition:d .8s}
+.curt .cloth{stroke-width:6;opacity:.36}
+.curt .fold{stroke-width:1.5;opacity:.9}
 .rchip{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;gap:2px;padding:4px 7px;border-radius:12px;cursor:pointer;background:rgba(13,25,48,.86);border:1px solid #d4ebff48;box-shadow:0 2px 6px #06142633;line-height:1.1;transition:border-color .3s,background .3s}
 .rchip .n{font-size:clamp(12px,calc(var(--k)*18px),max(16px,calc(var(--u)*1.45)));font-weight:600;white-space:nowrap;display:flex;align-items:center}
 .rchip .v{font-size:clamp(11px,calc(var(--k)*16px),max(14px,calc(var(--u)*1.27)));opacity:.85;white-space:nowrap;font-variant-numeric:tabular-nums}

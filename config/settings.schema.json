@@ -1049,6 +1049,11 @@
                 "minItems": 4,
                 "maxItems": 4,
                 "description": "Where it hangs on the plan: [x, y, dx, dy], from its fixed end to where it ends when closed"
+              },
+              "colour": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "description": "The colour of its cloth on the plan. Light purple unless set"
               }
             },
             "required": [

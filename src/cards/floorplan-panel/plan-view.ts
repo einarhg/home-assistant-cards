@@ -78,7 +78,8 @@ const doorSvg = ({ id, hinge, turn, arc, leaf }: Door, sensed: boolean) =>
     <path class="swing" d=${arc}></path><path class="leaf" d=${leaf}></path></g>`;
 
 /** badges.ts draws the cloth, as far as it is open. */
-const curtainSvg = ({ id, line }: Device<'cover'>) => line && svg`<g class="curt" id="ct-${id}" data-cover=${id}>
+const curtainSvg = ({ id, line, colour }: Device<'cover'>) => line && svg`<g class="curt" id="ct-${id}" data-cover=${id}
+  style=${colour ? `--cloth:${colour}` : nothing}>
   <path class="curt-rail" d=${railPath(line)}></path><path class="cloth" d=""></path><path class="fold" d=""></path></g>`;
 
 /**

@@ -81,9 +81,9 @@ export const fixturesCss = [
   '@keyframes warm{0%,100%{opacity:.42}50%{opacity:.62}}',
   '.curt{fill:none;pointer-events:auto;stroke-linecap:round;stroke-linejoin:round}',
   '.curt-rail{stroke:rgba(225,235,255,.35);stroke-width:1.5;pointer-events:none}',
-  '.curt :is(.cloth,.fold){transition:d .8s}',
-  '.curt .cloth{stroke:rgba(217,199,255,.36);stroke-width:6}',
-  '.curt .fold{stroke:#d9c7ff;stroke-width:1.5;opacity:.9}',
+  '.curt :is(.cloth,.fold){stroke:var(--cloth,#d9c7ff);transition:d .8s}',
+  '.curt .cloth{stroke-width:6;opacity:.36}',
+  '.curt .fold{stroke-width:1.5;opacity:.9}',
   // Room chips and badges on the map. The letters grow with the plan, on a screen higher than 1080 pixels further than on others.
   `.rchip{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;gap:2px;padding:4px 7px;border-radius:12px;cursor:pointer;
     background:rgba(13,25,48,.86);border:1px solid #d4ebff48;box-shadow:0 2px 6px #06142633;line-height:1.1;transition:border-color .3s,background .3s}
