@@ -45,7 +45,7 @@ A string makes new elements each time. A template keeps them, and compares with 
 - **Spaces.** A line break between two parts of a template is a space on the page where they stand in a line, such as an icon before a word. In
   flex and grid boxes and between blocks it is nothing. The snapshots leave spaces between elements out, so they don't notice.
 - **Transitions** run from what was there to what comes. When another room shows in the same place, its bar slides there from the level of the
-  room before. Where that is wrong, lit-html's `keyed` makes new elements.
+  room before. Where that is wrong, `keyed(room.id, …)` makes new elements.
 
 Two ways out:
 
@@ -55,12 +55,10 @@ Two ways out:
 
 | By hand today | Where |
 |---|---|
-| Listeners after each drawing | `room-panel/sliders.ts`, the search box and the pictures in `music/browser.ts` |
-| Drags of a level | `ui/level-bar.ts`, `devices/light/brightness.ts`, `lights/controls.ts`, `films/movie-card.ts` |
-| How far a film is | `films/player.ts` |
-| The clock | `room-panel/index.ts`, `floorplan-panel/header-part.ts` |
+| Listeners after each drawing | The search box and the pictures in `music/browser.ts` |
+| The clock | `floorplan-panel/header-part.ts` |
 | The reading of a chart | `climate/chart-reader.ts` |
-| A card put into another | Movie night in `room-panel/index.ts` and `floorplan-panel/media-part.ts`, the laundry in `floorplan-panel/clean-part.ts`. A template takes the element itself: `${this.movieCard}` |
+| A card put into another | Movie night in `floorplan-panel/media-part.ts`, the laundry in `floorplan-panel/clean-part.ts`. A template takes the element itself: `${this.movieCard}` |
 | A signature that is HTML | `laundry/panel.ts`, `cleaning/panel.ts` |
 
 ## The order
@@ -72,8 +70,8 @@ From small to large, so that each step brings something that the next one needs.
 | 1 | `ui/html.ts`, the base card, Fancy rooms | The icon, the bulb, a room's tile | Done |
 | 2 | The other Fancy cards | The dial, the appliance, the robot, the player | Done |
 | 3 | Settings with the page of texts, `ui/trouble.ts` | Form fields, links in texts | Done |
-| 4 | Home health, Heating by room, Movie night, the laundry, the robot's pop-ups | The charts, a film's controls, the level bar | |
-| 5 | The Lights panel, the room panel | A room's lights and the panel for one lamp | |
+| 4 | The room panel, the Lights panel, Movie night | The level bar, a room's lights, the panel for one lamp, a film's controls | Done |
+| 5 | Home health, Heating by room, the laundry, the robot's pop-ups | The charts | |
 | 6 | The music library, the record player | | |
 | 7 | The Home Map: the cards of the side panel, the room sheet, what lies over the plan, the page | | |
 | 8 | What is left: strings in `draw`, the base card and `Drawn`, `keepMoving`, this page | | |

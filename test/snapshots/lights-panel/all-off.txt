@@ -3,7 +3,7 @@
 
 ## HTML
 <style></style>
-<div class="bg" style="background: linear-gradient(rgb(29, 63, 114), rgb(74, 134, 196));"></div>
+<div class="bg" style="background:linear-gradient(180deg,#1d3f72,#4a86c4)"></div>
 <div class="shade"></div>
 <div class="page">
 <div class="split">
@@ -146,50 +146,50 @@
 <div class="toast"></div>
 
 ## Buttons
-[0] slide data-n=all data-light=bar "All lightsOff"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp"],"brightness_pct":67}; button text "All lights67%"; button class "lvb all on"; html -2 +2 555f8d26
+[0] slide data-n=all data-light=bar "All lights Off"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp"],"brightness_pct":67}; button text "All lights 67%"; button class "lvb all on"; html -2 +2 555f8d26
     - <div class="lvb all" aria-label="Living room brightness" aria-valuenow="0" data-light="bar" data-n="all" role="slider" style="--lc:255,200,140;--lp:0%">
     + <div class="lvb all on" aria-label="Living room brightness" aria-valuenow="67" data-light="bar" data-n="all" role="slider" style="--lc: 255,200,140; --lp: 67%…
     - <span class="lvb-v">Off</span>
     + <span class="lvb-v">67%</span>
-[1] slide data-n=0 data-light=bar "CeilingOff"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"],"brightness_pct":67}; button text "Ceiling67%"; button class "lvb on"; html -2 +2
+[1] slide data-n=0 data-light=bar "Ceiling Off"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"],"brightness_pct":67}; button text "Ceiling 67%"; button class "lvb on"; html -2 +2
     - <div class="lvb" aria-label="Ceiling brightness" aria-valuenow="0" data-light="bar" data-n="0" role="slider" style="--lc:255,200,97;--lp:0%">
     + <div class="lvb on" aria-label="Ceiling brightness" aria-valuenow="67" data-light="bar" data-n="0" role="slider" style="--lc: 255,200,97; --lp: 67%;">
     - <span class="lvb-v">Off</span>
     + <span class="lvb-v">67%</span>
-[2] slide data-n=1 data-light=bar "TriOff"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"],"brightness_pct":67}; button text "Tri67%"; button class "lvb on"; html -2 +2
+[2] slide data-n=1 data-light=bar "Tri Off"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"],"brightness_pct":67}; button text "Tri 67%"; button class "lvb on"; html -2 +2
     - <div class="lvb" aria-label="Tri brightness" aria-valuenow="0" data-light="bar" data-n="1" role="slider" style="--lc:255,200,97;--lp:0%">
     + <div class="lvb on" aria-label="Tri brightness" aria-valuenow="67" data-light="bar" data-n="1" role="slider" style="--lc: 255,200,97; --lp: 67%;">
     - <span class="lvb-v">Off</span>
     + <span class="lvb-v">67%</span>
-[3] slide data-n=2 data-light=bar "GlobeOff"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3"],"brightness_pct":67}; button text "Globe67%"; button class "lvb on"; html -2 +2
+[3] slide data-n=2 data-light=bar "Globe Off"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3"],"brightness_pct":67}; button text "Globe 67%"; button class "lvb on"; html -2 +2
     - <div class="lvb" aria-label="Globe brightness" aria-valuenow="0" data-light="bar" data-n="2" role="slider" style="--lc:255,200,97;--lp:0%">
     + <div class="lvb on" aria-label="Globe brightness" aria-valuenow="67" data-light="bar" data-n="2" role="slider" style="--lc: 255,200,97; --lp: 67%;">
     - <span class="lvb-v">Off</span>
     + <span class="lvb-v">67%</span>
-[4] slide data-n=3 data-light=bar "Floor lampOff"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"brightness_pct":67}; button text "Floor lamp67%"; button class "lvb on"; html -2 +2
+[4] slide data-n=3 data-light=bar "Floor lamp Off"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"brightness_pct":67}; button text "Floor lamp 67%"; button class "lvb on"; html -2 +2
     - <div class="lvb" aria-label="Floor lamp brightness" aria-valuenow="0" data-light="bar" data-n="3" role="slider" style="--lc:255,200,97;--lp:0%">
     + <div class="lvb on" aria-label="Floor lamp brightness" aria-valuenow="67" data-light="bar" data-n="3" role="slider" style="--lc: 255,200,97; --lp: 67%;">
     - <span class="lvb-v">Off</span>
     + <span class="lvb-v">67%</span>
-[5] slide data-n=4 data-light=bar "TV backlightOff"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_tv_backlight"],"brightness_pct":67}; button text "TV backlight67%"; button class "lvb on"; html -2 +2
+[5] slide data-n=4 data-light=bar "TV backlight Off"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_tv_backlight"],"brightness_pct":67}; button text "TV backlight 67%"; button class "lvb on"; html -2 +2
     - <div class="lvb" aria-label="TV backlight brightness" aria-valuenow="0" data-light="bar" data-n="4" role="slider" style="--lc:255,200,97;--lp:0%">
     + <div class="lvb on" aria-label="TV backlight brightness" aria-valuenow="67" data-light="bar" data-n="4" role="slider" style="--lc: 255,200,97; --lp: 67%;">
     - <span class="lvb-v">Off</span>
     + <span class="lvb-v">67%</span>
-[6] slide data-n=5 data-light=bar "Lava lampOff"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_lava_lamp"],"brightness_pct":67}; button text "Lava lamp67%"; button class "lvb on"; html -2 +2
+[6] slide data-n=5 data-light=bar "Lava lamp Off"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_lava_lamp"],"brightness_pct":67}; button text "Lava lamp 67%"; button class "lvb on"; html -2 +2
     - <div class="lvb" aria-label="Lava lamp brightness" aria-valuenow="0" data-light="bar" data-n="5" role="slider" style="--lc:255,200,97;--lp:0%">
     + <div class="lvb on" aria-label="Lava lamp brightness" aria-valuenow="67" data-light="bar" data-n="5" role="slider" style="--lc: 255,200,97; --lp: 67%;">
     - <span class="lvb-v">Off</span>
     + <span class="lvb-v">67%</span>
-[7] slide data-i=0 data-rooms=bar "KitchenOff"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_kitchen"],"brightness_pct":67}; button text "Kitchen67%"; button class "lvb on"; html -2 +2
+[7] slide data-i=0 data-rooms=bar "Kitchen Off"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_kitchen"],"brightness_pct":67}; button text "Kitchen 67%"; button class "lvb on"; html -2 +2
     - <div class="lvb" aria-label="Kitchen brightness" aria-valuenow="0" data-i="0" data-rooms="bar" role="slider" style="--lc:255,200,140;--lp:0%">
     + <div class="lvb on" aria-label="Kitchen brightness" aria-valuenow="67" data-i="0" data-rooms="bar" role="slider" style="--lc: 255,200,140; --lp: 67%;">
     - <span class="lvb-v">Off</span>

@@ -4,14 +4,13 @@
 // It hands the card its home (home/store.ts): `this.home`. A card draws only once the home is there, and starts over
 // when the settings change. Until then it says what is missing.
 //
-// Extend SectionCard and implement update() for parts that redraw on their own (Lights).
-// Extend BaseCard for a full redraw. A full card provides:
+// A card provides:
 //   get defaults()         the card's own few options; what the dashboard sets is merged over them
 //   static styles          the card's CSS (one string)
-//   signature(hass)        a string that changes whenever the card must be redrawn
 //   render()               returns the body for the default frame, a template (ui/html.ts) or still a string, or draws into the shadow root
 //   onAction(data, el)     a click on an element with data-a="..."; `data` is its dataset
 // and may provide:
+//   signature(hass)        a string that changes whenever the card must be drawn again. Without one it is on every update of any entity
 //   reset()                forgets everything of the settings before: other options, or another home
 //   start(), stop(leaving) the card is on the page with its settings, or no longer: timers, listeners, subscriptions
 //   actionKey (static)     use a different data attribute for actions
@@ -54,7 +53,7 @@ declare global {
   }
 }
 
-export abstract class SectionCard<C extends object = Record<string, unknown>, H extends CardHass = CardHass> extends HTMLElement {
+export abstract class BaseCard<C extends object = Record<string, unknown>, H extends CardHass = CardHass> extends HTMLElement {
   protected abstract get defaults(): C;
   static styles = '';
   static actionKey = 'a';
@@ -81,7 +80,7 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
   /** The newest states. Lights adds its own groups to them. */
   protected latest: H | undefined;
   /** The signature when the card was last drawn. */
-  protected drawnAs: string | symbol | null = null;
+  protected drawnAs: string | null = null;
   private toastTimer: ReturnType<typeof setTimeout> | undefined;
   /** The next drawing starts over: for another home, or because something else changed the page, such as a drag. */
   protected anew = true;
@@ -90,7 +89,7 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
     super();
     this.attachShadow({ mode: 'open' });
     bindPressFeedback(this.shadowRoot);
-    const selector = '[data-' + (this.constructor as typeof SectionCard).actionKey + ']';
+    const selector = '[data-' + (this.constructor as typeof BaseCard).actionKey + ']';
     this.shadowRoot.addEventListener('click', (ev) => {
       const el = ev.target instanceof Element ? ev.target.closest(selector) : null;
       if (!(el instanceof HTMLElement || el instanceof SVGElement)) return;
@@ -110,7 +109,7 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
 
   connectedCallback() {
     selfUpdate.add(this);
-    const { worksWithoutHome } = this.constructor as typeof SectionCard;
+    const { worksWithoutHome } = this.constructor as typeof BaseCard;
     if (!worksWithoutHome) troubleNotice.add(this);
     // A mistake in the settings leaves the home as it was: the page says so, and the cards go on.
     this.leave = homeStore.subscribe(() => {
@@ -144,7 +143,7 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
     this.begunFor = homeStore.home;
     this.drawnAs = null;
     this.anew = true;
-    if (!homeStore.home && !(this.constructor as typeof SectionCard).worksWithoutHome) {
+    if (!homeStore.home && !(this.constructor as typeof BaseCard).worksWithoutHome) {
       draw(troubleHtml(homeStore.trouble), this.shadowRoot);
       return;
     }
@@ -165,8 +164,6 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
     selfUpdate.connect(hass?.connection);
     if (this.resolved) this.update(hass);
   }
-
-  abstract update(hass: H | undefined): void;
 
   get hass() {
     return this.latest;
@@ -240,11 +237,8 @@ export abstract class SectionCard<C extends object = Record<string, unknown>, H 
       return s ? s.state + '~' + JSON.stringify(s.attributes) : 'x';
     }).join('|');
   }
-}
 
-/** Cards with a single render pass must supply both halves of invalidation. */
-export abstract class BaseCard<C extends object, H extends CardHass = CardHass> extends SectionCard<C, H> {
-  abstract signature(hass: H | undefined): string;
+  signature(_hass: H | undefined): string | undefined { return undefined; }
   abstract render(): Html | string | void;
 
   update(hass: H | undefined) {
@@ -252,14 +246,12 @@ export abstract class BaseCard<C extends object, H extends CardHass = CardHass> 
       this.drawnAs = null;
       return;
     }
-    let sig;
+    let sig: string | undefined;
     try {
       sig = this.signature(hass);
-    } catch {
-      sig = Symbol(); // incomplete entity data, try a full render
-    }
-    if (sig !== this.drawnAs) {
-      this.drawnAs = sig;
+    } catch { /* incomplete entity data: draw it all the same */ }
+    if (sig === undefined || sig !== this.drawnAs) {
+      this.drawnAs = sig ?? null;
       try {
         this.drawAll();
       } catch (e) {
@@ -273,7 +265,7 @@ export abstract class BaseCard<C extends object, H extends CardHass = CardHass> 
 
   /** The body with the card's CSS, and the place for a toast. */
   protected frame(body: Html | string): Html | string {
-    const { styles } = this.constructor as typeof SectionCard;
+    const { styles } = this.constructor as typeof BaseCard;
     return typeof body === 'string' ? `<style>${styles}${toastCss}</style>${body}<div class="toast"></div>`
       : html`<style>${styles}${toastCss}</style>${body}<div class="toast"></div>`;
   }

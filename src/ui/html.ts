@@ -16,6 +16,8 @@ import { esc } from '../core/text.ts';
 export { nothing };
 /** guard([a, b], () => html`…`) is drawn again only when one of these is another one. */
 export { guard } from 'lit-html/directives/guard.js';
+/** keyed(room.id, html`…`) starts over when the key is another one: nothing of one room slides into the next. */
+export { keyed } from 'lit-html/directives/keyed.js';
 
 const isHtml = Symbol('HTML'), given = Symbol('given');
 /** A piece of a page. */

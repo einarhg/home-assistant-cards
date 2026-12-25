@@ -7,7 +7,7 @@
 // Smoke and gas cover everything in red.
 //
 //   model.ts     reads HA into what each page shows
-//   view.ts      the pages as HTML
+//   view.ts      the pages
 //   styles.ts    the CSS
 //   sliders.ts   dragging the light, lamps, warmth and the dial
 //   humidity.ts  the humidity line over a day
@@ -36,6 +36,7 @@ import { actionsOn, devicesOf, mainPlayer } from '../../home/home.ts';
 import type { Room } from '../../home/home.ts';
 import { BaseCard, defineCard } from '../../ui/base-card.ts';
 import { ConfirmTap } from '../../ui/confirm-tap.ts';
+import { draw, html } from '../../ui/html.ts';
 import type { Page, PanelOptions } from './config.ts';
 import { dayOfHumidity } from './humidity.ts';
 import { homePage, readLights, readMovie, readMusic, zoneOf } from './model.ts';
@@ -258,10 +259,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
     if (!this.hass) return;
     const sr = this.shadowRoot;
     const now = clock(this.home);
-    sr.querySelectorAll('.clk').forEach((el) => {
-      const html = clockHtml(now.time);
-      if (el.innerHTML !== html) el.innerHTML = html;
-    });
+    sr.querySelectorAll<HTMLElement>('.clk').forEach((el) => draw(clockHtml(now.time), el));
     sr.querySelectorAll('.dt').forEach((el) => {
       if (el.textContent !== now.date) el.textContent = now.date;
     });
@@ -282,11 +280,11 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
 
   override render() {
     const { pageModel: model, home } = this;
-    if (!model) return '';
+    if (!model) return html``;
     if (model.page !== 'movie') this.movieCard = null;
     switch (model.page) {
       case 'lights': return lightsHtml(model);
-      case 'movie': return movieHtml(model);
+      case 'movie': return movieHtml(model, this.menu());
       case 'music': {
         const setup = filmSetup(home);
         const showFilm = !!model.film && this.source !== 'music';
@@ -300,8 +298,6 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
   }
 
   override afterRender() {
-    if (this.page === 'movie') this.showMovie();
-    this.sliders.bind();
     this.tick();
   }
 
@@ -309,8 +305,8 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
     if (this.movieCard) this.movieCard.hass = this.hass;
   }
 
-  /** Puts the shared films menu on its page. */
-  private showMovie() {
+  /** The films menu that other cards show too. */
+  private menu() {
     if (!this.movieCard) {
       this.movieCard = document.createElement('movie-night-card');
       this.movieCard.setAttribute('embedded', '');
@@ -318,7 +314,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
       this.movieCard.setConfig({});
     }
     this.movieCard.hass = this.hass;
-    this.shadowRoot.querySelector('.movie')?.append(this.movieCard);
+    return this.movieCard;
   }
 }
 

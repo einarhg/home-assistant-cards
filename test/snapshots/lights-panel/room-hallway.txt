@@ -3,7 +3,7 @@
 
 ## HTML
 <style></style>
-<div class="bg" style="background: linear-gradient(rgb(20, 27, 61), rgb(106, 58, 98));"></div>
+<div class="bg" style="background:linear-gradient(180deg,#141b3d,#6a3a62)"></div>
 <div class="shade"></div>
 <div class="page">
 <div class="split open">
@@ -107,8 +107,8 @@
 <div class="toast"></div>
 
 ## Buttons
-[0] slide data-n=0 data-light=bar "Hallway54%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hallway"],"brightness_pct":67}; button text "Hallway67%"; html -2 +2
+[0] slide data-n=0 data-light=bar "Hallway 54%"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hallway"],"brightness_pct":67}; button text "Hallway 67%"; html -2 +2
     - <div class="lvb on" aria-label="Hallway brightness" aria-valuenow="54" data-light="bar" data-n="0" role="slider" style="--lc:255,179,68;--lp:54%">
     + <div class="lvb on" aria-label="Hallway brightness" aria-valuenow="67" data-light="bar" data-n="0" role="slider" style="--lc: 255,179,68; --lp: 67%;">
     - <span class="lvb-v">54%</span>

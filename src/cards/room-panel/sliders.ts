@@ -14,6 +14,9 @@ export class Sliders {
 
   constructor(card: RoomPanel) {
     this.card = card;
+    card.shadowRoot.addEventListener('pointerdown', (ev) => {
+      if (ev instanceof PointerEvent && ev.target instanceof Element) this.press(ev, ev.target);
+    });
   }
 
   get active() { return this.light || this.dial; }
@@ -23,38 +26,21 @@ export class Sliders {
     this.light = this.dial = false;
   }
 
-  /** Drag anywhere on `bar`, except on its own button. `done` says whether it changed something. */
-  private slider(bar: HTMLElement | null, start: (ev: PointerEvent, done: (changed: boolean) => void) => void) {
-    bar?.addEventListener('pointerdown', (ev) => {
-      if (ev.target instanceof Element && ev.target.closest('button')) return;
-      clearTimeout(this.release);
-      this.light = true;
-      start(ev, (changed) => {
-        this.release = setTimeout(() => {
-          this.light = false;
-          this.card.redraw();
-        }, changed ? 700 : 0);
-      });
-    });
-  }
-
-  /** Wires the page just drawn. */
-  bind() {
-    const { card } = this;
-    const { pageModel: model, shadowRoot: root } = card;
+  /** The target marker is dragged around the dial (the ring, not the middle), a bar anywhere but on its own button. */
+  private press(ev: PointerEvent, target: Element) {
+    const { card, card: { pageModel: model, room: { climate } } } = this;
+    const ring = target.closest<SVGElement>('.dial .hit');
+    if (ring && climate) return dragDial(ev, ring, card.targets, climate, (active) => { this.dial = active; });
+    const bar = target.closest<HTMLElement>('.lvb');
+    if (!bar || target.closest('button')) return;
     if (model?.page === 'home') {
-      const bar = root.querySelector<HTMLElement>('#lsl');
-      const { dimmable, target } = model.light;
-      if (bar && dimmable) this.slider(bar, (ev, done) => dragBrightness(bar, ev, card, target, { finish: (pct) => done(pct != null) }));
-      this.bindDial();
+      const { dimmable, target: lights } = model.light;
+      if (dimmable) this.hold((done) => dragBrightness(bar, ev, card, lights, { finish: (pct) => done(pct != null) }));
     } else if (model?.page === 'lights') {
-      root.querySelectorAll<HTMLElement>('[data-lamp]').forEach((bar) => {
-        const lamp = card.lamp(bar.dataset.lamp);
-        if (lamp?.dimmable) this.slider(bar, (ev, done) => dragBrightness(bar, ev, card, lamp.ids, { finish: (pct) => done(pct != null) }));
-      });
+      const lamp = card.lamp(bar.dataset.lamp);
       const { warmth } = model;
-      const bar = root.querySelector<HTMLElement>('#warm');
-      if (bar && warmth) this.slider(bar, (ev, done) => {
+      if (lamp?.dimmable) this.hold((done) => dragBrightness(bar, ev, card, lamp.ids, { finish: (pct) => done(pct != null) }));
+      else if (bar.id === 'warm' && warmth) this.hold((done) => {
         ev.preventDefault();
         dragLevel(bar, ev, {
           lo: warmth.lo, hi: warmth.hi, step: 50,
@@ -67,14 +53,15 @@ export class Sliders {
     }
   }
 
-  /** Drag the target marker around the dial (the ring, not the middle); sent to HA when let go. */
-  private bindDial() {
-    const { card } = this;
-    const ring = card.shadowRoot.querySelector<SVGElement>('.dial .hit');
-    const { climate } = card.room;
-    if (!ring || !climate) return;
-    ring.addEventListener('pointerdown', (ev) => {
-      dragDial(ev, ring, card.targets, climate, (active) => { this.dial = active; });
+  /** A bar is held until it is `done`, which says whether that changed something. */
+  private hold(drag: (done: (changed: boolean) => void) => void) {
+    clearTimeout(this.release);
+    this.light = true;
+    drag((changed) => {
+      this.release = setTimeout(() => {
+        this.light = false;
+        this.card.redraw();
+      }, changed ? 700 : 0);
     });
   }
 }

@@ -134,8 +134,8 @@
   tap 1: call script.turn_on {"entity_id":"script.demo_goodnight"}; toast "Goodnight"; html -1 +1
     - <div class="toast"></div>
     + <div class="toast on">Goodnight</div>
-[12] slide div.lvb.on.tall "Living room50%"
-  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Living room67%"; html -2 +2
+[12] slide div.lvb.on.tall "Living room 50%"
+  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Living room 67%"; html -2 +2
     - <div id="lsl" class="lvb on tall" aria-label="Living room brightness" aria-valuenow="50" role="slider" style="--lc:255,182,74;--lp:50%">
     + <div id="lsl" class="lvb on tall" aria-label="Living room brightness" aria-valuenow="67" role="slider" style="--lc: 255,182,74; --lp: 67%;">
     - <span class="lvb-v">50%</span></div>

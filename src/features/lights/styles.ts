@@ -1,7 +1,7 @@
 // The Lights page's CSS: the shared house style, the rooms' bars and a room's lights, then the page itself.
 
 import { closeCss } from '../../ui/close.ts';
-import { cardCss, pageHeight, pillCss, roundButtonCss, screenCss, toastCss } from '../../ui/styles.ts';
+import { cardCss, pageHeight, pillCss, roundButtonCss, screenCss } from '../../ui/styles.ts';
 import { adjustCss } from './adjust.ts';
 import { roomHeadCss, roomLightsCss } from './room.ts';
 import { roomBarsCss } from './rooms.ts';
@@ -17,7 +17,6 @@ export const CSS = [
   roomBarsCss,
   adjustCss,
   closeCss,
-  toastCss,
   // The list of rooms and the open room side by side
   `.page{position:absolute;inset:clamp(12px,2.2vmin,20px);container-type:size}
   .split{position:relative;height:100%;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}

@@ -2,9 +2,11 @@
 
 import { pictureUrl } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
-import { cssUrl, esc } from '../../core/text.ts';
+import { cssUrl } from '../../core/text.ts';
 import { readPlayer } from '../../devices/player/player.ts';
 import type { LibraryHass, MediaItem, PlayerModule } from '../../devices/player/types.ts';
+import { attributes, html, nothing } from '../../ui/html.ts';
+import type { Attributes, Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { SKY, SKY_INK, u } from '../../ui/styles.ts';
 import { ICONS } from './icons.ts';
@@ -44,29 +46,30 @@ export class RecentMusic {
 /** How many covers fit beside the two other tiles. */
 const COVERS = 3;
 
-/** One of the square buttons beside the covers. */
-export const restTile = (attrs: string, icon: string, name: string) => `<button class="rest-tile" ${attrs}>${haIcon(icon)}<span>${name}</span></button>`;
+/** One of the square buttons beside the covers. `tap`: how the card knows a tap on it. */
+export const restTile = (tap: Attributes, icon: string, name: string) =>
+  html`<button class="rest-tile" ${attributes(tap)}>${haIcon(icon)}<span>${name}</span></button>`;
 
 /**
  * The player, for media player `id` with nothing playing. `name`: where it plays. `tiles`: more buttons (restTile).
  * Buttons carry data-pl like the player's (bindPlayer), and the covers data-recent with their place among the items.
  */
-export function restHtml(hass: LibraryHass | undefined, id: string, { name, recent, tiles }: { name: string; recent: readonly MediaItem[]; tiles: string }) {
+export function restHtml(
+  hass: LibraryHass | undefined, id: string, { name, recent, tiles }: { name: string; recent: readonly MediaItem[]; tiles: readonly Html[] },
+) {
   const p = readPlayer(hass, id);
+  const picture = (url: string) => (url ? `background-image:${cssUrl(url)}` : nothing);
   const covers = recent.slice(0, COVERS).map((item, i) => {
     const url = pictureUrl(hass, item.thumbnail);
-    const look = url ? ` style="background-image:${esc(cssUrl(url))}"></button>` : `>${haIcon('mdi:music')}</button>`;
-    return `<button class="rest-cover" data-recent="${i}" title="${esc(item.title)}" aria-label="${esc(say('Play {title}', { title: item.title }))}"${look}`;
-  }).join('');
-  return [
-    `<div class="pl rest" data-ent="${esc(id)}"><div class="pl-in"><div class="pl-top">`,
-    `<button class="pl-art${p.art ? ' pic' : ''}" data-pl="lib" aria-label="${say('Music library')}"`,
-    `${p.art ? ` style="background-image:${esc(cssUrl(p.art))}"` : ''}>${haIcon('mdi:music')}</button>`,
-    `<div class="pl-tt" data-pl="lib"><div class="pl-k"><span>${esc(p.status)}${name ? ` · ${esc(name)}` : ''}</span></div>`,
-    `<div class="pl-t">${esc(p.title)}</div><div class="pl-s">${esc(p.subtitle) || '&nbsp;'}</div></div>`,
-    p.idle ? '' : `<button class="rest-go" data-pl="pp" aria-label="${say('Play')}">${ICONS.play}</button>`, '</div>',
-    covers || tiles ? `<div class="rest-row">${covers}${tiles}</div>` : '', '</div></div>',
-  ].join('');
+    return html`<button class="rest-cover" data-recent=${i} title=${item.title} aria-label=${say('Play {title}', { title: item.title })}
+      style=${picture(url)}>${url ? '' : haIcon('mdi:music')}</button>`;
+  });
+  return html`<div class="pl rest" data-ent=${id}><div class="pl-in"><div class="pl-top">
+      <button class="pl-art${p.art ? ' pic' : ''}" data-pl="lib" aria-label=${say('Music library')} style=${picture(p.art)}>${haIcon('mdi:music')}</button>
+      <div class="pl-tt" data-pl="lib"><div class="pl-k"><span>${p.status}${name ? ` · ${name}` : ''}</span></div>
+        <div class="pl-t">${p.title}</div><div class="pl-s">${p.subtitle || '\u00a0'}</div></div>
+      ${p.idle ? '' : html`<button class="rest-go" data-pl="pp" aria-label=${say('Play')}>${ICONS.play}</button>`}</div>
+    ${covers.length || tiles.length ? html`<div class="rest-row">${covers}${tiles}</div>` : ''}</div></div>`;
 }
 
 /** Goes after playerCss. */

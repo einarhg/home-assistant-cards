@@ -8,7 +8,9 @@
 // when lit; dragLevel() adds .drag while dragged. The fill is an empty <b> first in the row; the rest sits
 // over it. An icon in a round well (the `icon` selector) glows in the light's colour when it is on.
 
-import { esc } from '../core/text.ts';
+import { attributes, html, live } from './html.ts';
+import type { Attributes, Html } from './html.ts';
+import { haIcon } from './icon.ts';
 import { INK, u } from './styles.ts';
 
 /** The bar's look for the rows matching `sel` and their `icon` well; the card gives the row its layout. */
@@ -64,11 +66,10 @@ export const levelBarTallCss = [
 ].join('');
 
 /**
- * A standard bar's HTML. `level` where it is (0–100 along the row), `rgb` the light's colour ([r,g,b]),
- * `on`, `icon`, `name` (and `note`, a small line under it), `value` (the text on the right), `attrs` (the
- * card's own attributes, e.g. what it sets), `cls` more classes, `scale` a CSS gradient for a .grad bar,
- * `iconHtml` instead of the icon well (e.g. a toggle button with class lvb-i), `belowHtml` for a second line (.lvb-b, which the
- * card places), `endHtml` after the value.
+ * A standard bar. `level` where it is (0–100 along the row), `rgb` the light's colour ([r,g,b]), `on`, `icon`, `name` (and `note`, a small
+ * line under it), `value` (the text on the right), `attrs` (the card's own attributes, e.g. what it sets), `cls` more classes, `scale` a
+ * CSS gradient for a .grad bar, `iconHtml` instead of the icon well (e.g. a toggle button with class lvb-i), `belowHtml` for a second
+ * line (.lvb-b, which the card places), `endHtml` after the value.
  */
 interface LevelBarOptions {
   level: number;
@@ -79,26 +80,24 @@ interface LevelBarOptions {
   note?: string;
   value?: string;
   label?: string;
-  attrs?: string;
+  attrs?: Attributes;
   cls?: string;
   scale?: string;
-  iconHtml?: string;
-  belowHtml?: string;
-  endHtml?: string;
+  iconHtml?: Html;
+  belowHtml?: Html;
+  endHtml?: Html;
 }
 
+/** A drag moves it before anybody else knows (dragLevel), so what that changes is compared with the page. */
 export function levelBarHtml(o: LevelBarOptions) {
-  const rgb = (o.rgb || [255, 200, 140]).join(',');
-  const cls = `lvb${o.on ? ' on' : ''}${o.scale ? ' grad' : ''}${o.cls ? ` ${o.cls}` : ''}`;
-  const style = `--lc:${rgb};--lp:${Math.round(o.level)}%${o.scale ? `;--scale:${o.scale}` : ''}`;
-  const icon = o.iconHtml || `<span class="lvb-i"><ha-icon icon="${esc(o.icon)}"></ha-icon></span>`;
-  const note = o.note ? `<small>${o.note}</small>` : '';
   const level = Math.round(o.level);
-  return [
-    `<div class="${cls}" style="${style}" role="slider" aria-label="${esc(o.label || o.name)}" aria-valuenow="${level}" ${o.attrs || ''}>`,
-    `<b></b>${icon}<span class="lvb-n">${esc(o.name)}${note}</span><span class="lvb-v">${esc(o.value)}</span>`,
-    `${o.belowHtml ? `<span class="lvb-b">${o.belowHtml}</span>` : ''}${o.endHtml ?? ''}</div>`,
-  ].join('');
+  const look = `--lc:${(o.rgb || [255, 200, 140]).join(',')};--lp:${level}%${o.scale ? `;--scale:${o.scale}` : ''}`;
+  return html`<div class=${live(`lvb${o.on ? ' on' : ''}${o.scale ? ' grad' : ''}${o.cls ? ` ${o.cls}` : ''}`)} style=${live(look)} role="slider"
+    aria-label=${o.label || o.name} aria-valuenow=${live(level)} ${attributes(o.attrs ?? {})}>
+    <b></b>${o.iconHtml ?? html`<span class="lvb-i">${haIcon(o.icon)}</span>`}
+    <span class="lvb-n">${o.name}${o.note ? html`<small>${o.note}</small>` : ''}</span>
+    <span class="lvb-v" .textContent=${live(o.value ?? '')}></span>
+    ${o.belowHtml ? html`<span class="lvb-b">${o.belowHtml}</span>` : ''}${o.endHtml ?? ''}</div>`;
 }
 
 /** Where `clientX` is along the bar `el`, 0–1. */

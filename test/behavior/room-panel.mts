@@ -65,6 +65,22 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     assert.ok(!calls[1]!.includes('lava'));
   },
 }, {
+  name: 'a light that doesn’t take a new level shows the one it has again', scenario: 'home-busy',
+  async check(page) {
+    const bar = page.locator('#lsl');
+    const shown = () => bar.evaluate((el: HTMLElement) =>
+      [el.querySelector('.lvb-v')!.textContent, el.style.getPropertyValue('--lp'), el.getAttribute('aria-valuenow')].join(' '));
+    const [before, { x, y, width, height }] = [await shown(), (await bar.boundingBox())!];
+    await page.mouse.move(x + 0.9 * width, y + 0.2 * height);
+    await page.mouse.down();
+    await page.mouse.up();
+    const [call] = await page.evaluate(() => window.calls);
+    const asked = /"brightness_pct":(\d+)/.exec(call!)![1];
+    assert.equal(await shown(), `${asked}% ${asked}% ${asked}`);
+    await page.waitForFunction((before) => window.testCard().root.querySelector('#lsl .lvb-v')?.textContent === before, before.split(' ')[0], { timeout: 3000 });
+    assert.equal(await shown(), before);
+  },
+}, {
   name: 'each lamp has its own bar and switch, and the way back needs no other dashboard view', scenario: 'lights',
   async check(page) {
     assert.deepEqual(await page.locator('.lgrid .lvb-n').allTextContents(), ['Ceiling', 'Tri', 'Globe', 'Floor lamp', 'TV backlight', 'Lava lamp', 'Spot', 'Hallway']);

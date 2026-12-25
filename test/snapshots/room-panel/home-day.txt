@@ -94,8 +94,8 @@
   tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}; button text "Vacuum this roomStarting…"; html -1 +1
     - <small>Washing</small></button>
     + <small>Starting…</small></button>
-[2] slide div.lvb.tall "Living roomOff"
-  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Living room67%"; button class "lvb tall on"; html -2 +2
+[2] slide div.lvb.tall "Living room Off"
+  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Living room 67%"; button class "lvb tall on"; html -2 +2
     - <div id="lsl" class="lvb tall" aria-label="Living room brightness" aria-valuenow="0" role="slider" style="--lc:255,200,97;--lp:0%">
     + <div id="lsl" class="lvb tall on" aria-label="Living room brightness" aria-valuenow="67" role="slider" style="--lc: 255,200,97; --lp: 67%;">
     - <span class="lvb-v">Off</span></div>

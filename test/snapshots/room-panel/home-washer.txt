@@ -90,8 +90,8 @@
 ## Buttons
 [0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Wash done"
   tap 1: more-info sensor.demo_washing_machine_operation_state
-[1] slide div.lvb.on.tall "Living room16%"
-  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Living room67%"; html -2 +2
+[1] slide div.lvb.on.tall "Living room 16%"
+  tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Living room 67%"; html -2 +2
     - <div id="lsl" class="lvb on tall" aria-label="Living room brightness" aria-valuenow="16" role="slider" style="--lc:120,80,255;--lp:16%">
     + <div id="lsl" class="lvb on tall" aria-label="Living room brightness" aria-valuenow="67" role="slider" style="--lc: 120,80,255; --lp: 67%;">
     - <span class="lvb-v">16%</span></div>

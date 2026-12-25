@@ -655,8 +655,8 @@
     + <div id="stage" class="stage">
     - <div id="overlay" class="overlay open over-lights">
     - <div class="over-head">
-[34] slide data-i=0 data-rooms=bar "Kitchen50%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_kitchen"],"brightness_pct":67}; button text "Kitchen67%"; button class "lvb on sel held"; html -10 +10 a4cac847
+[34] slide data-i=0 data-rooms=bar "Kitchen 50%"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_kitchen"],"brightness_pct":67}; button text "Kitchen 67%"; button class "lvb on sel held"; html -10 +10 a4cac847
     - <div id="stage" class="stage covered">
     - <div id="plan" class="plan" style="width: 938px; height: 703.5px;">
     + <div id="stage" class="stage covered peek">

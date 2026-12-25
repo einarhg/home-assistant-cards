@@ -27,7 +27,7 @@
 <ha-icon icon="mdi:pause"></ha-icon>Intermission</button>
 <button data-a="restore">
 <ha-icon icon="mdi:restore"></ha-icon>Restore</button></nav>
-<button class="follow" aria-checked="true" data-a="toggle" role="switch">Follow Plex 
+<button class="follow" aria-checked="true" data-a="toggle" role="switch"> Follow Plex 
 <ha-icon icon="mdi:toggle-switch"></ha-icon></button>
 <button class="edit" data-a="edit">
 <ha-icon icon="mdi:tune"></ha-icon>Edit presets</button></article></main>

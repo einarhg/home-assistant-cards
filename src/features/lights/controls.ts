@@ -8,8 +8,8 @@ import { dragBrightness, sameLightTargets } from '../../devices/light/brightness
 import { lampState, lampTarget, roomLights } from '../../devices/light/lamps.ts';
 import { lightMembers, switchLights } from '../../devices/light/lights.ts';
 import type { HomeLamp } from '../../home/home.ts';
-import { Drawn } from '../../ui/drawn.ts';
 import type { CardHost } from '../../ui/host.ts';
+import { draw } from '../../ui/html.ts';
 import { dragLevel } from '../../ui/level-bar.ts';
 import { adjustHtml } from './adjust.ts';
 import { asOneLight } from './model.ts';
@@ -46,9 +46,8 @@ export class LightControls {
   private dialog: HTMLDialogElement | null = null;
   /** What the panel sets. */
   private shown: (() => Lights) | null = null;
-  private drawn = new Drawn();
 
-  /** `open`: the room that is open. `released`: the bars may be drawn again, from scratch. */
+  /** `open`: the room that is open. `released`: the bars may be drawn again. */
   constructor(card: LightHost, open: () => OpenRoom | undefined, released: () => void) {
     this.card = card;
     this.open = open;
@@ -148,8 +147,7 @@ export class LightControls {
     const { name, lights } = this.shown();
     const light = asOneLight(hass, lampTarget(hass, { lights }));
     if (!light) return this.close();
-    const html = adjustHtml(name, light, lightMembers(hass, lights).length);
-    this.drawn.put(dialog, html);
+    draw(adjustHtml(name, light, lightMembers(hass, lights).length), dialog);
   }
 
   /** Press or drag along a bar; sets the lights when it is let go. Brightness under 2 % is off. */
@@ -188,7 +186,6 @@ export class LightControls {
   }
 
   private finish(value: number | null) {
-    this.drawn.forget(); // a cancelled drag changed the panel too
     const release = () => {
       this.dragging = false;
       this.released();

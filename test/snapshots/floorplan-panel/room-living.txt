@@ -598,44 +598,44 @@
   tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_nightlight"}; toast "Nightlight"; html -1 +1
     - <div id="toast" class="toast"></div>
     + <div id="toast" class="toast on">Nightlight</div>
-[22] slide data-n=all data-light=bar "All lights51%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp"],"brightness_pct":67}; button text "All lights67%"; html -13 +13 90e9676e
+[22] slide data-n=all data-light=bar "All lights 51%"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp"],"brightness_pct":67}; button text "All lights 67%"; html -13 +13 90e9676e
     - <div id="plan" class="plan" style="width: 938px; height: 703.5px;">
     + <div id="plan" class="plan live" style="width: 938px; height: 703.5px;">
     - <image id="lm0" class="lm" height="960" opacity="0" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image>
     - <image id="lm1" class="lm" height="960" href="data:image/png d1a5b144" opacity="1" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image></g></g></s…
-[23] slide data-n=0 data-light=bar "Ceiling54%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"],"brightness_pct":67}; button text "Ceiling67%"; html -6 +6 28a885b1
+[23] slide data-n=0 data-light=bar "Ceiling 54%"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"],"brightness_pct":67}; button text "Ceiling 67%"; html -6 +6 28a885b1
     - <div id="plan" class="plan" style="width: 938px; height: 703.5px;">
     + <div id="plan" class="plan live" style="width: 938px; height: 703.5px;">
     - <image id="lm0" class="lm" height="960" opacity="0" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image>
     - <image id="lm1" class="lm" height="960" href="data:image/png d1a5b144" opacity="1" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image></g></g></s…
-[24] slide data-n=1 data-light=bar "Tri54%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"],"brightness_pct":67}; button text "Tri67%"; html -6 +6 6b8034b6
+[24] slide data-n=1 data-light=bar "Tri 54%"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"],"brightness_pct":67}; button text "Tri 67%"; html -6 +6 6b8034b6
     - <div id="plan" class="plan" style="width: 938px; height: 703.5px;">
     + <div id="plan" class="plan live" style="width: 938px; height: 703.5px;">
     - <image id="lm0" class="lm" height="960" opacity="0" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image>
     - <image id="lm1" class="lm" height="960" href="data:image/png d1a5b144" opacity="1" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image></g></g></s…
-[25] slide data-n=2 data-light=bar "Globe32%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3"],"brightness_pct":67}; button text "Globe67%"; html -8 +8 ce1ee93f
+[25] slide data-n=2 data-light=bar "Globe 32%"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3"],"brightness_pct":67}; button text "Globe 67%"; html -8 +8 ce1ee93f
     - <div id="plan" class="plan" style="width: 938px; height: 703.5px;">
     + <div id="plan" class="plan live" style="width: 938px; height: 703.5px;">
     - <image id="lm0" class="lm" height="960" opacity="0" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image>
     - <image id="lm1" class="lm" height="960" href="data:image/png d1a5b144" opacity="1" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image></g></g></s…
-[26] slide data-n=3 data-light=bar "Floor lamp27%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"brightness_pct":67}; button text "Floor lamp67%"; html -6 +6 9643e21f
+[26] slide data-n=3 data-light=bar "Floor lamp 27%"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"brightness_pct":67}; button text "Floor lamp 67%"; html -6 +6 9643e21f
     - <div id="plan" class="plan" style="width: 938px; height: 703.5px;">
     + <div id="plan" class="plan live" style="width: 938px; height: 703.5px;">
     - <image id="lm0" class="lm" height="960" opacity="0" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image>
     - <image id="lm1" class="lm" height="960" href="data:image/png d1a5b144" opacity="1" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image></g></g></s…
-[27] slide data-n=4 data-light=bar "TV backlight100%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_tv_backlight"],"brightness_pct":67}; button text "TV backlight67%"; html -6 +6 ed440a6b
+[27] slide data-n=4 data-light=bar "TV backlight 100%"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_tv_backlight"],"brightness_pct":67}; button text "TV backlight 67%"; html -6 +6 ed440a6b
     - <div id="plan" class="plan" style="width: 938px; height: 703.5px;">
     + <div id="plan" class="plan live" style="width: 938px; height: 703.5px;">
     - <image id="lm0" class="lm" height="960" opacity="0" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image>
     - <image id="lm1" class="lm" height="960" href="data:image/png d1a5b144" opacity="1" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image></g></g></s…
-[28] slide data-n=5 data-light=bar "Lava lamp54%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_lava_lamp"],"brightness_pct":67}; button text "Lava lamp67%"; html -6 +6 8d66e1c0
+[28] slide data-n=5 data-light=bar "Lava lamp 54%"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_lava_lamp"],"brightness_pct":67}; button text "Lava lamp 67%"; html -6 +6 8d66e1c0
     - <div id="plan" class="plan" style="width: 938px; height: 703.5px;">
     + <div id="plan" class="plan live" style="width: 938px; height: 703.5px;">
     - <image id="lm0" class="lm" height="960" opacity="0" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image>

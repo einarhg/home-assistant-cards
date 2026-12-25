@@ -3,8 +3,8 @@
 
 import type { HassStates } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
-import { esc } from '../../core/text.ts';
 import { lampState } from '../../devices/light/lamps.ts';
+import { html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { levelBarHtml } from '../../ui/level-bar.ts';
 import { SKY } from '../../ui/styles.ts';
@@ -14,10 +14,8 @@ import type { LightRow } from './model.ts';
 /** A button that switches one lamp of a room, in the lamp's colour. */
 function lampButton(lamp: LightRow['lamps'][number], { on, na, rgb }: ReturnType<typeof lampState>, row: number, n: number) {
   const { name } = lamp;
-  return [
-    `<button class="lamp${on ? ' on' : ''}${na ? ' na' : ''}" style="--lc:${rgb.join(',')}" data-rooms="lamp" data-i="${row}" data-n="${n}"`,
-    ` title="${esc(name)}" aria-label="${esc(say(on ? '{name} off [tap]' : '{name} on [tap]', { name }))}">${haIcon(lamp.icon || 'mdi:lightbulb')}</button>`,
-  ].join('');
+  return html`<button class="lamp${on ? ' on' : ''}${na ? ' na' : ''}" style="--lc:${rgb.join(',')}" data-rooms="lamp" data-i=${row} data-n=${n}
+    title=${name} aria-label=${say(on ? '{name} off [tap]' : '{name} on [tap]', { name })}>${haIcon(lamp.icon || 'mdi:lightbulb')}</button>`;
 }
 
 /** A room's bar. `i` is its place in the list of rooms, `shown` whether it is the open one. */
@@ -26,19 +24,19 @@ export function roomBarHtml(hass: HassStates | undefined, row: LightRow, i: numb
   const { level, rgb } = together(hass, row.lamps);
   const { name } = row;
   const tap = say(level ? '{name} lights off [tap]' : '{name} lights on [tap]', { name });
-  const lamps = row.lamps.map((lamp, n) => (states[n]!.na && lamp.hideOffline ? '' : lampButton(lamp, states[n]!, i, n))).join('');
+  const lamps = row.lamps.flatMap((lamp, n) => (states[n]!.na && lamp.hideOffline ? [] : [lampButton(lamp, states[n]!, i, n)]));
   return levelBarHtml({
-    level, on: level > 0, name, label: say('{name} brightness', { name }), value: level ? `${level}%` : say('Off'), belowHtml: lamps,
-    ...(rgb && { rgb }), cls: shown ? 'sel' : '', attrs: `data-rooms="bar" data-i="${i}"`,
-    iconHtml: `<button class="lvb-i" data-rooms="switch" data-i="${i}" aria-label="${esc(tap)}">${haIcon(row.icon || 'mdi:lightbulb')}</button>`,
+    level, on: level > 0, name, label: say('{name} brightness', { name }), value: level ? `${level}%` : say('Off'),
+    ...(lamps.length && { belowHtml: html`${lamps}` }), ...(rgb && { rgb }), cls: shown ? 'sel' : '', attrs: { 'data-rooms': 'bar', 'data-i': i },
+    iconHtml: html`<button class="lvb-i" data-rooms="switch" data-i=${i} aria-label=${tap}>${haIcon(row.icon || 'mdi:lightbulb')}</button>`,
   });
 }
 
 /** The buttons for every light that is on. */
-export const everyLightHtml = (names: Readonly<Record<'dim' | 'warm' | 'bright' | 'alloff', string>>, only?: readonly string[]) => ([
+export const everyLightHtml = (names: Readonly<Record<'dim' | 'warm' | 'bright' | 'alloff', string>>, only?: readonly string[]) => html`${([
   ['dim', 'brightness-4'], ['warm', 'white-balance-incandescent'], ['bright', 'brightness-7'], ['alloff', 'power'],
 ] as const).filter(([action]) => !only || only.includes(action))
-  .map(([action, icon]) => `<button class="pill" data-rooms="${action}">${haIcon('mdi:' + icon)}<span>${names[action]}</span></button>`).join('');
+  .map(([action, icon]) => html`<button class="pill" data-rooms=${action}>${haIcon('mdi:' + icon)}<span>${names[action]}</span></button>`)}`;
 
 /** How a lamp's button looks, on the plan and in a bar: a dark disc, and one of the lamp's colour (--lc) when it is on. */
 export const lampLookCss = (sel: string) => `

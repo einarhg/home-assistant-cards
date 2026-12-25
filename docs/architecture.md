@@ -52,8 +52,7 @@ A device kind with little to know is one file, such as `devices/cover.ts`.
 
 A new view is a template (`html` in `ui/html.ts`). The ones that are still strings [move one by one](lit-html.md).
 
-Cards extend `SectionCard` (parts that redraw on their own: Lights) or `BaseCard` (one signature, one
-drawing), both in `src/ui/base-card.ts`. A card that other cards show too, such as Movie night on the Home Map, lives in its
+Cards extend `BaseCard` in `src/ui/base-card.ts`. A card that other cards show too, such as Movie night on the Home Map, lives in its
 feature, and its folder in `cards/` only registers it. The Fancy cards are small: one file each. In the Home Map, start
 at `model.ts` for what the map shows and when it redraws, and at `actions.ts` for where a tap goes.
 

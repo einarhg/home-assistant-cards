@@ -35,7 +35,7 @@ export function dragBrightness(
   ev.preventDefault();
   const ids = typeof target === 'string' ? [target] : target ?? [];
   const unchanged = sameLightTargets(card, ids);
-  const value = bar.querySelector('.lvb-v,.rc-lp');
+  const value = bar.querySelector('.lvb-v');
   dragLevel(bar, ev, {
     onMove: (v) => {
       const pct = v < 2 ? 0 : v;

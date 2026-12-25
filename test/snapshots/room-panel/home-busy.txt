@@ -112,8 +112,8 @@
   tap 1: navigate /harness.html/music
 [5] data-pl=pp ""
   tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}
-[6] slide div.lvb.on.tall "Living room65%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_5","light.demo_extended_color_light_4_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_extended_color_light_3_2","light.demo_extended_color_light_2_2","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_hall_bulb_1","light.demo_hall_bulb_2"],"brightness_pct":67}; button text "Living room67%"; html -2 +2
+[6] slide div.lvb.on.tall "Living room 65%"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_5","light.demo_extended_color_light_4_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_extended_color_light_3_2","light.demo_extended_color_light_2_2","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_hall_bulb_1","light.demo_hall_bulb_2"],"brightness_pct":67}; button text "Living room 67%"; html -2 +2
     - <div id="lsl" class="lvb on tall" aria-label="Living room brightness" aria-valuenow="65" role="slider" style="--lc:255,182,74;--lp:65%">
     + <div id="lsl" class="lvb on tall" aria-label="Living room brightness" aria-valuenow="67" role="slider" style="--lc: 255,182,74; --lp: 67%;">
     - <span class="lvb-v">65%</span></div>

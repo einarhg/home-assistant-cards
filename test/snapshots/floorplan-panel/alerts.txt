@@ -465,7 +465,7 @@
     + <button data-tab="home">
     - <button data-tab="chores">
     + <button aria-current="page" data-tab="chores">
-[2] data-pl=lib "Music · LoungeNothing playingPick a playlist, station or album"
+[2] data-pl=lib "Music · Lounge Nothing playingPick a playlist, station or album"
   tap 1: html -4 +56 b40a078c
     - <div id="stage" class="stage">
     + <div id="stage" class="stage covered">

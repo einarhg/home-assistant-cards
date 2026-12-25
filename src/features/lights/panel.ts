@@ -9,15 +9,13 @@
 //   styles.ts          this page's CSS
 //   panel.ts           this file: the element, which room is open, redrawing
 //
-// Built on SectionCard (service calls, toast). Each part (the list, the room) redraws on its own when what it shows changes,
-// and nothing redraws while a slider is dragged.
+// Nothing is drawn while a slider is dragged.
 
-import { SectionCard } from '../../ui/base-card.ts';
+import { BaseCard } from '../../ui/base-card.ts';
 import { attrOf } from '../../core/ha.ts';
 import type { HassServices, HassStates } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
-import { Drawn } from '../../ui/drawn.ts';
-import { draw } from '../../ui/html.ts';
+import { html, keyed } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { lampState } from '../../devices/light/lamps.ts';
 import { SceneList } from '../../devices/light/scenes.ts';
@@ -41,37 +39,34 @@ function listHtml(hass: HassStates, rows: LightRow[], shown: string) {
   const on = states.filter((lamp) => lamp.on).length;
   const offline = states.filter((lamp) => lamp.na).length;
   const sum = on ? say('{n} on', { n: on }) : offline ? say('{n} offline', { n: offline }) : say('All off');
-  return [
-    `<div class="ttl"><span>${say('Lights')}<small>${sum}</small></span>`,
-    `<button class="pill" data-rooms="alloff">${say('All off [button]')}</button></div>`,
-    `<div class="rooms">${rows.map((row, i) => roomBarHtml(hass, row, i, row.id === shown)).join('')}</div>`,
-  ].join('');
+  return html`<div class="ttl"><span>${say('Lights')}<small>${sum}</small></span>
+      <button class="pill" data-rooms="alloff">${say('All off [button]')}</button></div>
+    <div class="rooms">${rows.map((row, i) => roomBarHtml(hass, row, i, row.id === shown))}</div>`;
 }
 
 /** On a dashboard `room` says which room opens first; else the home's main room. */
-export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
-  /** What each part showed when it was last drawn. */
-  private drawn = new Drawn();
-  private built = false;
-  private wired = false;
+export class LightsPanel extends BaseCard<{ room?: string }, LightsHass> {
   private rows: LightRow[] = [];
   /** The room beside the list. */
   private open: OpenRoom | undefined;
   private scenes = new SceneList();
-  private controls = new LightControls(this, () => this.open, () => this.released());
+  private controls = new LightControls(this, () => this.open, () => this.redraw());
   private rooms = new RoomControls(this, {
-    rows: () => this.rows, pick: (row) => this.showRoom(row), adjust: (lamp) => this.controls.adjust(() => lamp), released: () => this.released(),
+    rows: () => this.rows, pick: (row) => this.showRoom(row), adjust: (lamp) => this.controls.adjust(() => lamp), released: () => this.redraw(),
   });
   /** On a narrow screen the open room covers the list. */
   private covering = false;
-  private phase: ReturnType<typeof skyPhase> | null = null;
+
+  constructor() {
+    super();
+    this.controls.bind();
+    this.rooms.bind();
+  }
 
   protected override get defaults() { return {}; }
+  static override styles = CSS;
 
   override reset() {
-    this.drawn.forget();
-    this.built = false;
-    this.phase = null;
     this.open = undefined;
     this.scenes.forget();
     this.rooms.reset();
@@ -86,15 +81,13 @@ export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
   override stop() {
     this.rooms.reset();
     this.controls.reset();
-    this.drawn.forget();
   }
 
-  override update(hass: LightsHass | undefined) {
-    if (!hass) return;
+  override shouldUpdate(hass: LightsHass | undefined) {
     const row = this.open?.row ?? this.rows.find(({ id }) => id === (this.config.room ?? this.home.main?.id)) ?? this.rows[0];
-    if (!row) return;
+    if (!hass || !row) return false;
     this.open = { row, lamps: lampsIn(hass, row, this.home) };
-    this.refresh();
+    return !this.rooms.dragging && !this.controls.dragging;
   }
 
   /** Opens a room beside the list, or over it on a narrow screen. */
@@ -102,57 +95,30 @@ export class LightsPanel extends SectionCard<{ room?: string }, LightsHass> {
     this.open = { row, lamps: row.lamps };
     this.scenes.forget();
     this.controls.close();
-    this.cover(true);
-    if (this.latest) this.update(this.latest);
-  }
-
-  private cover(open: boolean) {
-    this.covering = open;
-    this.shadowRoot.querySelector('.split')?.classList.toggle('open', open);
-  }
-
-  /** The page with empty parts, and the listeners for sliders and taps on the open room. */
-  private build() {
-    const root = this.shadowRoot;
-    draw([
-      `<style>${CSS}</style><div class="bg"></div><div class="shade"></div>`,
-      `<div class="page"><div class="split${this.covering ? ' open' : ''}"><div class="card list" id="s-list"></div><div class="detail">`,
-      `<button class="rb back" data-a="back" aria-label="${say('All rooms')}">${haIcon('mdi:arrow-left')}</button><div class="card room" id="s-room"></div>`,
-      `<div class="card"><div class="ttl"><span>${say('Every light that is on')}</span></div><div class="every">${every()}</div></div></div></div></div>`,
-      '<div class="toast"></div>',
-    ].join(''), root);
-    this.built = true;
-    if (this.wired) return;
-    this.wired = true;
-    this.controls.bind();
-    this.rooms.bind();
-  }
-
-  /** A drag changed the page itself: everything is drawn again. */
-  private released() {
-    this.drawn.forget();
-    this.refresh();
+    this.covering = true;
+    this.redraw();
   }
 
   override onAction({ a }: DOMStringMap) {
-    if (a === 'back') this.cover(false);
+    if (a !== 'back') return;
+    this.covering = false;
+    this.redraw();
   }
 
-  /** Redraws the parts whose data changed: the background, the list, the open room, the panel over them. */
-  refresh() {
-    const { latest: hass, open } = this;
-    if (!hass || !open) return;
-    if (!this.built) this.build();
-    const root = this.shadowRoot;
-    const phase = skyPhase(attrOf(hass, this.home.sun, 'elevation'));
-    if (phase !== this.phase) {
-      this.phase = phase;
-      const background = root.querySelector<HTMLElement>('.bg');
-      if (background) background.style.background = skyGradient(phase);
-    }
-    if (this.rooms.dragging || this.controls.dragging) return;
-    this.drawn.put(root.getElementById('s-list'), listHtml(hass, this.rows, open.row.id));
-    this.drawn.put(root.getElementById('s-room'), roomHeadHtml(hass, open.row) + roomLightsHtml(hass, open, this.scenes.of(hass, open.row)));
+  override render() {
+    const { hass = {}, open } = this;
+    if (!open) return html``;
+    return html`<div class="bg" style="background:${skyGradient(skyPhase(attrOf(hass, this.home.sun, 'elevation')))}"></div><div class="shade"></div>
+      <div class="page"><div class="split${this.covering ? ' open' : ''}">
+        <div class="card list" id="s-list">${listHtml(hass, this.rows, open.row.id)}</div>
+        <div class="detail"><button class="rb back" data-a="back" aria-label=${say('All rooms')}>${haIcon('mdi:arrow-left')}</button>
+          <div class="card room" id="s-room">${keyed(open.row.id, [
+            roomHeadHtml(hass, open.row), roomLightsHtml(hass, open, this.scenes.of(hass, open.row)),
+          ])}</div>
+          <div class="card"><div class="ttl"><span>${say('Every light that is on')}</span></div><div class="every">${every()}</div></div></div></div></div>`;
+  }
+
+  override afterRender() {
     this.controls.draw();
   }
 }

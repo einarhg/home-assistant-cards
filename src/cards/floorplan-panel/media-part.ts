@@ -4,7 +4,6 @@
 
 import { isMissing } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
-import { esc } from '../../core/text.ts';
 import { filmSetup } from '../../devices/player/film.ts';
 import { filmLights, presetCall, presetsHtml } from '../../features/films/lights.ts';
 import type { Preset } from '../../features/films/lights.ts';
@@ -15,6 +14,7 @@ import { mainPlayer } from '../../home/home.ts';
 import { closeButton } from '../../ui/close.ts';
 import { EASE, still } from '../../ui/fly.ts';
 import type { Box } from '../../ui/fly.ts';
+import { html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import type { HomeMap } from './card.ts';
 import { backToMap } from './overlay-part.ts';
@@ -62,8 +62,10 @@ export class MediaPart {
     if (playing || state === 'paused') return playerHtml(hass, home, id);
     return restHtml(hass, id, {
       name: speakerName(home, hass, id), recent: this.recent.items,
-      tiles: (this.module ? restTile('data-pl="lib"', 'mdi:music-box-multiple', say('All music')) : '')
-        + (home.films ? restTile('data-media="film"', 'mdi:movie-open-outline', esc(home.films.name ?? say('Movie night'))) : ''),
+      tiles: [
+        ...(this.module ? [restTile({ 'data-pl': 'lib' }, 'mdi:music-box-multiple', say('All music'))] : []),
+        ...(home.films ? [restTile({ 'data-media': 'film' }, 'mdi:movie-open-outline', home.films.name ?? say('Movie night'))] : []),
+      ],
     });
   }
 
@@ -71,8 +73,8 @@ export class MediaPart {
   private presets() {
     const { hass, home: { films } } = this.card;
     if (!films) return '';
-    const buttons = presetsHtml(filmLights(hass, films), (preset) => `data-preset="${preset}"`);
-    return `<div class="film-lights" role="group" aria-label="${say('Lights')}">${haIcon('mdi:lightbulb-group-outline')}${buttons}</div>`;
+    const buttons = presetsHtml(filmLights(hass, films), (preset) => ({ 'data-preset': preset }));
+    return html`<div class="film-lights" role="group" aria-label=${say('Lights')}>${haIcon('mdi:lightbulb-group-outline')}${buttons}</div>`;
   }
 
   preset(preset: string) {
@@ -127,7 +129,7 @@ export class MediaPart {
     if (!rail || !opened) return;
     if (opened === 'film') {
       if (!root.getElementById('media-film')) {
-        rail.insertAdjacentHTML('beforeend', `<div id="media-film">${closeButton('data-media="close"', say('Back'))}</div>`);
+        rail.insertAdjacentHTML('beforeend', `<div id="media-film">${closeButton({ 'data-media': 'close' }, say('Back'))}</div>`);
         this.movie = document.createElement('movie-night-card');
         this.movie.setAttribute('embedded', '');
         this.movie.setConfig({});
@@ -164,7 +166,7 @@ export class MediaPart {
 
   readonly overlay: Overlay = {
     name: 'over-music',
-    html: backToMap,
+    html: () => String(backToMap()),
     draw: (box) => {
       const { card: { hass, music }, module } = this;
       if (!this.library) {

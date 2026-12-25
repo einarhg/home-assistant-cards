@@ -44,7 +44,7 @@ export function sheetHeadHtml(model: PlanModel, room: MapRoom, lights: { anyOn: 
   const tap = `data-light="switch" data-n="all" aria-label="${esc(say('Toggle {name} lights', { name: room.name }))}" aria-pressed="${lights.anyOn}"`;
   return [
     `<div class="ttl">${nameHtml(room.name, model.home.rooms)}<div class="sub">${sub}${model.isOccupied(room) ? ` · ${say('Occupied')}` : ''}</div></div>`,
-    lights.ids.length ? `<button class="rb room-power" ${tap}>${haIcon('mdi:power')}</button>` : '', closeButton('data-act="close"'),
+    lights.ids.length ? `<button class="rb room-power" ${tap}>${haIcon('mdi:power')}</button>` : '', closeButton({ 'data-act': 'close' }),
   ].join('');
 }
 

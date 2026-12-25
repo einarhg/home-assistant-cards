@@ -3,7 +3,7 @@
 
 ## HTML
 <style></style>
-<div class="bg" style="background: linear-gradient(rgb(20, 27, 61), rgb(106, 58, 98));"></div>
+<div class="bg" style="background:linear-gradient(180deg,#141b3d,#6a3a62)"></div>
 <div class="shade"></div>
 <div class="page">
 <div class="split open">
@@ -158,20 +158,20 @@
   tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_nightlight"}; toast "Nightlight"; html -1 +1
     - <div class="toast"></div>
     + <div class="toast on">Nightlight</div>
-[8] slide data-n=all data-light=bar "All lights100%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_kitchen"],"brightness_pct":67}; button text "All lights67%"; html -2 +2
+[8] slide data-n=all data-light=bar "All lights 100%"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_kitchen"],"brightness_pct":67}; button text "All lights 67%"; html -2 +2
     - <div class="lvb on all" aria-label="Kitchen brightness" aria-valuenow="100" data-light="bar" data-n="all" role="slider" style="--lc:255,236,186;--lp:100%">
     + <div class="lvb on all" aria-label="Kitchen brightness" aria-valuenow="67" data-light="bar" data-n="all" role="slider" style="--lc: 255,236,186; --lp: 67%;">
     - <span class="lvb-v">100%</span>
     + <span class="lvb-v">67%</span>
-[9] slide data-n=0 data-light=bar "Ceiling100%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4"],"brightness_pct":67}; button text "Ceiling67%"; html -2 +2
+[9] slide data-n=0 data-light=bar "Ceiling 100%"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_kitchen_kitchen_ceiling_1","light.demo_kitchen_kitchen_ceiling_2","light.demo_kitchen_kitchen_ceiling_3","light.demo_kitchen_kitchen_ceiling_4"],"brightness_pct":67}; button text "Ceiling 67%"; html -2 +2
     - <div class="lvb on" aria-label="Ceiling brightness" aria-valuenow="100" data-light="bar" data-n="0" role="slider" style="--lc:255,236,186;--lp:100%">
     + <div class="lvb on" aria-label="Ceiling brightness" aria-valuenow="67" data-light="bar" data-n="0" role="slider" style="--lc: 255,236,186; --lp: 67%;">
     - <span class="lvb-v">100%</span>
     + <span class="lvb-v">67%</span>
-[10] slide data-n=1 data-light=bar "Table100%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2"],"brightness_pct":67}; button text "Table67%"; html -2 +2
+[10] slide data-n=1 data-light=bar "Table 100%"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2"],"brightness_pct":67}; button text "Table 67%"; html -2 +2
     - <div class="lvb on" aria-label="Table brightness" aria-valuenow="100" data-light="bar" data-n="1" role="slider" style="--lc:255,214,180;--lp:100%">
     + <div class="lvb on" aria-label="Table brightness" aria-valuenow="67" data-light="bar" data-n="1" role="slider" style="--lc: 255,214,180; --lp: 67%;">
     - <span class="lvb-v">100%</span>

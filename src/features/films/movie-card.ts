@@ -7,9 +7,9 @@ import { filmModule, filmOn, filmSetup } from '../../devices/player/film.ts';
 import type { Films } from '../../home/home.ts';
 import { canSet, filmLights, isPreset, presetCall, PRESETS, presetsHtml } from './lights.ts';
 import { controlFilm, filmCss, filmHtml, tickFilm } from './player.ts';
+import { html, raw } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { dragLevel, levelBarHtml, levelBarRowCss } from '../../ui/level-bar.ts';
-import { esc } from '../../core/text.ts';
 import { panelCss } from '../../ui/panel.ts';
 import { onlyFor } from '../../ui/styles.ts';
 
@@ -201,23 +201,23 @@ export class Movie extends BaseCard<object> {
   }
   override render() {
     const { films } = this;
-    if (!films) return `<main><article>${say('This home has no settings for films')}</article></main>`;
-    return `<main><article>${this.draft ? this.editor(films.lamps, this.draft[this.tab]) : this.menu(films)}</article></main>`;
+    if (!films) return html`<main><article>${say('This home has no settings for films')}</article></main>`;
+    return html`<main><article>${this.draft ? this.editor(films.lamps, this.draft[this.tab]) : this.menu(films)}</article></main>`;
   }
 
   /** The two presets, a bar for each group of lamps. */
   private editor(groups: readonly Group[], values: Record<string, number>) {
     const tabs = (['film', 'intermission'] as const).map((key) =>
-      `<button data-a="${key}" aria-pressed="${this.tab === key}">${say(PRESETS[key][0])}</button>`);
+      html`<button data-a=${key} aria-pressed=${this.tab === key}>${say(PRESETS[key][0])}</button>`);
     const bars = groups.map(({ id, name, icon = 'mdi:lightbulb' }) => levelBarHtml({
       name, icon, level: values[id]!, on: values[id]! > 0, value: percent(values[id]!),
-      attrs: `data-group="${id}" tabindex="0" aria-valuemin="0" aria-valuemax="100"`,
+      attrs: { 'data-group': id, tabindex: 0, 'aria-valuemin': 0, 'aria-valuemax': 100 },
     }));
-    const [save, busy] = this.pending ? [say('Saving…'), 'disabled'] : [say('Save both'), ''];
-    return `<header><h2>${say('Preset brightness')}</h2><span>${say('0% turns a light off')}</span></header>
-      <nav class="pair">${tabs.join('')}</nav>
-      <fieldset ${this.pending ? 'inert' : ''}>${bars.join('')}</fieldset>
-      <nav class="pair"><button data-a="cancel">${say('Cancel')}</button><button class="primary" data-a="save" ${busy}>${save}</button></nav>
+    return html`<header><h2>${say('Preset brightness')}</h2><span>${say('0% turns a light off')}</span></header>
+      <nav class="pair">${tabs}</nav>
+      <fieldset ?inert=${this.pending}>${bars}</fieldset>
+      <nav class="pair"><button data-a="cancel">${say('Cancel')}</button><button class="primary" data-a="save" ?disabled=${this.pending}>${
+        say(this.pending ? 'Saving…' : 'Save both')}</button></nav>
       <footer role="status">${this.message || say('Saving updates both presets without changing the lights.')}</footer>`;
   }
 
@@ -233,32 +233,29 @@ export class Movie extends BaseCard<object> {
   /** The home's drawing of the room, its lamps glowing as they do, or a bar for each group. */
   private picture({ artwork, lamps }: Films, levels: (number | null)[]) {
     if (!artwork) {
-      const bars = lamps.map(({ name, icon = 'mdi:lightbulb' }, i) =>
-        `<span>${haIcon(icon)}${esc(name)}<i style="--p:${levels[i] ?? 0}%"></i></span>`);
-      return `<div class="bars">${bars.join('')}</div>`;
+      return html`<div class="bars">${lamps.map(({ name, icon = 'mdi:lightbulb' }, i) =>
+        html`<span>${haIcon(icon)}${name}<i style="--p:${levels[i] ?? 0}%"></i></span>`)}</div>`;
     }
     const vars = lamps.map(({ id }, i) => {
       const part = (levels[i] ?? 0) / 100;
       return `--${id}glow:${Math.sqrt(part)};--${id}lit:${Math.min(1, Math.sqrt(part * 2))}`;
     });
-    return `<div class="scene" style="${vars.join(';')}">${artwork}</div>`;
+    return html`<div class="scene" style=${vars.join(';')}>${raw(artwork)}</div>`;
   }
 
   /** The film or the room, and what to do with the lights. They can follow the player once a preset is on. */
   private menu(films: Films) {
     const { setup, lights } = this;
     const levels = films.lamps.map((group) => this.level(group));
-    const follow = lights.saved && films.mode ? [
-      `<button class="follow" data-a="toggle" role="switch" aria-checked="${lights.following}" ${lights.busy ? 'disabled' : ''}>`,
-      `${esc(say('Follow {name}', { name: filmModule(setup).name }))} ${haIcon(`mdi:toggle-switch${lights.following ? '' : '-off-outline'}`)}</button>`,
-    ].join('') : '';
-    return `<header>
-        <h2>${haIcon('mdi:movie-open-outline')}${esc(films.name ?? say('Movie night'))}</h2><span role="status">${esc(this.status(films))}</span>
+    const follow = () => html`<button class="follow" data-a="toggle" role="switch" aria-checked=${lights.following} ?disabled=${lights.busy}>
+      ${say('Follow {name}', { name: filmModule(setup).name })} ${haIcon(`mdi:toggle-switch${lights.following ? '' : '-off-outline'}`)}</button>`;
+    return html`<header>
+        <h2>${haIcon('mdi:movie-open-outline')}${films.name ?? say('Movie night')}</h2><span role="status">${this.status(films)}</span>
       </header>
       ${filmHtml(this.hass, setup, this.playerId) || this.picture(films, levels)}
-      <nav>${presetsHtml(lights, (preset) => `data-a="${preset}"`)}</nav>
-      ${follow}
-      ${films.levels ? `<button class="edit" data-a="edit">${haIcon('mdi:tune')}${say('Edit presets')}</button>` : ''}`;
+      <nav>${presetsHtml(lights, (preset) => ({ 'data-a': preset }))}</nav>
+      ${lights.saved && films.mode ? follow() : ''}
+      ${films.levels ? html`<button class="edit" data-a="edit">${haIcon('mdi:tune')}${say('Edit presets')}</button>` : ''}`;
   }
 
   static override styles = panelCss + levelBarRowCss + `

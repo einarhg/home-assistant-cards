@@ -19,7 +19,7 @@ export interface Overlay {
 }
 
 /** The ✕ in the head of what lies over the plan. */
-export const backToMap = () => closeButton('data-overlay="close"', say('Back to the map'));
+export const backToMap = () => closeButton({ 'data-overlay': 'close' }, say('Back to the map'));
 
 function fadeOut(box: HTMLElement) {
   const motion = new Motion(300);

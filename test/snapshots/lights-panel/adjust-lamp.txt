@@ -3,7 +3,7 @@
 
 ## HTML
 <style></style>
-<div class="bg" style="background: linear-gradient(rgb(20, 27, 61), rgb(106, 58, 98));"></div>
+<div class="bg" style="background:linear-gradient(180deg,#141b3d,#6a3a62)"></div>
 <div class="shade"></div>
 <div class="page">
 <div class="split">
@@ -188,7 +188,7 @@
 ## Buttons
 [0] data-light=power ""
   tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_lamp_3"]}
-[1] data-light=details "Floor lamp27%"
+[1] data-light=details "Floor lamp 27%"
   tap 1: more-info light.demo_hue_color_lamp_3; html -55 +0 7cf5da80
     - <dialog class="adjust" open="">
     - <div class="ad-top" style="--g:rgb(255,138,18)">
@@ -230,14 +230,14 @@
   tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"hs_color":[55,90]}
 [17] data-effect= "NoneCandleFirePrismSparkleOpalGlisten"
   tap 1: picked glisten; call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"effect":"glisten"}
-[18] slide data-lv=brightness "Brightness27%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"brightness_pct":67}; button text "Brightness67%"; html -2 +2
+[18] slide data-lv=brightness "Brightness 27%"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"brightness_pct":67}; button text "Brightness 67%"; html -2 +2
     - <div class="lvb on" aria-label="Brightness" aria-valuenow="27" data-lv="brightness" role="slider" style="--lc:255,138,18;--lp:27%">
     + <div class="lvb on" aria-label="Brightness" aria-valuenow="67" data-lv="brightness" role="slider" style="--lc: 255,138,18; --lp: 67%;">
     - <span class="lvb-v">27%</span></div>
     + <span class="lvb-v">67%</span></div>
-[19] slide data-hi=6535 data-lo=2000 data-lv=ctk data-step=50 "Warmth2000K – 6535K2028K"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"color_temp_kelvin":5050}; button text "Warmth2000K – 6535K5050K"; html -2 +2 654937d8
+[19] slide data-hi=6535 data-lo=2000 data-lv=ctk data-step=50 "Warmth2000K – 6535K 2028K"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"color_temp_kelvin":5050}; button text "Warmth2000K – 6535K 5050K"; html -2 +2 654937d8
     - <div class="lvb grad" aria-label="Colour temperature" aria-valuenow="1" data-hi="6535" data-lo="2000" data-lv="ctk" data-step="50" role="slider" style="--lc:2…
     + <div class="lvb grad" aria-label="Colour temperature" aria-valuenow="67" data-hi="6535" data-lo="2000" data-lv="ctk" data-step="50" role="slider" style="--lc:…
     - <span class="lvb-v">2028K</span></div>

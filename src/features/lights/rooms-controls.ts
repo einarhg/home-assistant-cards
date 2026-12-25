@@ -19,7 +19,7 @@ interface Uses {
   pick(row: LightRow): void;
   /** A lamp's button was held. */
   adjust(lamp: HomeLamp): void;
-  /** The bars may be drawn again, from scratch. */
+  /** The bars may be drawn again. */
   released(): void;
   /** A bar is held, or null once it isn't. */
   held?(bar: HTMLElement | null): void;

@@ -6,18 +6,19 @@ import { filmModule } from '../../devices/player/film.ts';
 import type { FilmSetup } from '../../devices/player/film.ts';
 import { clamp } from '../../core/num.ts';
 import { say } from '../../core/say.ts';
-import { esc } from '../../core/text.ts';
 import { canStop, coverOf, playPosition, trackTime, rememberSeek } from '../../devices/player/player.ts';
 import type { CardHost } from '../../ui/host.ts';
+import { attributes, html, nothing } from '../../ui/html.ts';
+import type { Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 
 /**
  * What player `id` is playing. By default the block in the films menu (.film, filmCss). `player` draws it
- * as the shared music player instead (playerCss): `page` the whole-page layout (playerPageCss), `extra` HTML at its end. Its
- * buttons then carry data-film, not data-a.
+ * as the shared music player instead (playerCss): `page` the whole-page layout (playerPageCss), `extra` at its end. Its
+ * buttons then carry data-film, not data-a. How far it is, tickFilm and tickPlayers fill in.
  */
 export function filmHtml(
-  hass: (HassStates & HassPictures) | undefined, setup: FilmSetup, id?: string, player?: { page?: boolean; extra?: string },
+  hass: (HassStates & HassPictures) | undefined, setup: FilmSetup, id?: string, player?: { page?: boolean; extra?: Html | '' },
 ) {
   const st = stateObj(hass, id);
   if (!id || !st) return '';
@@ -31,23 +32,22 @@ export function filmHtml(
   const [first, second] = series ? [parts.filter(Boolean).join(' · '), title] : [title, ''];
   const picture = coverOf(hass, id);
   const progress = playPosition(hass, id);
-  const status = `${esc(from)} · ${say(playing ? 'Playing' : 'Paused')}`;
-  const button = (action: string, label: string, symbol: string, attrs = '') =>
-    `<button${attrs} ${player ? 'data-film' : 'data-a'}="${action}" aria-label="${label}">${haIcon(`mdi:${symbol}`)}</button>`;
-  const seek = progress && (Number(a.supported_features) & 2) ? '' : ' disabled';
+  const status = `${from} · ${say(playing ? 'Playing' : 'Paused')}`;
+  const button = (action: string, label: string, symbol: string, { off = false, cls = '' } = {}) =>
+    html`<button class=${cls || nothing} ?disabled=${off} ${attributes({ [player ? 'data-film' : 'data-a']: action })} aria-label=${label}>${
+      haIcon(`mdi:${symbol}`)}</button>`;
+  const off = !(progress && (Number(a.supported_features) & 2));
   const controls = [
-    button('back', say('Rewind 10 seconds'), 'rewind-10', seek),
-    button('playback', say(playing ? 'Pause' : 'Play'), playing ? 'pause' : 'play', ' class="pl-pp"'),
-    button('ahead', say('Skip forward 30 seconds'), 'fast-forward-30', seek),
+    button('back', say('Rewind 10 seconds'), 'rewind-10', { off }),
+    button('playback', say(playing ? 'Pause' : 'Play'), playing ? 'pause' : 'play', { cls: 'pl-pp' }),
+    button('ahead', say('Skip forward 30 seconds'), 'fast-forward-30', { off }),
     canStop(hass, id) ? button('stop', say('Stop playback'), 'stop') : '',
-  ].join('');
+  ];
   if (player) {
-    const art = picture
-      ? `<img class="pl-art" style="object-fit:cover" alt="" src="${esc(picture)}">`
-      : `<div class="pl-art">${haIcon(icon)}</div>`;
-    return `<div class="pl${player.page ? ' page' : ''}" data-ent="${esc(id)}"><div class="pl-in">
+    const art = picture ? html`<img class="pl-art" style="object-fit:cover" alt="" src=${picture}>` : html`<div class="pl-art">${haIcon(icon)}</div>`;
+    return html`<div class="pl${player.page ? ' page' : ''}" data-ent=${id}><div class="pl-in">
       <div class="pl-top">${art}<div class="pl-tt" style="cursor:default">
-        <div class="pl-k">${status}</div><div class="pl-t">${esc(first)}</div><div class="pl-s">${esc(second) || '&nbsp;'}</div>
+        <div class="pl-k">${status}</div><div class="pl-t">${first}</div><div class="pl-s">${second || '\u00a0'}</div>
       </div></div>
       <div class="pl-prog">
         <div class="pl-bar" style="cursor:default"><i></i></div>
@@ -57,10 +57,10 @@ export function filmHtml(
       ${player.extra ?? ''}
     </div></div>`;
   }
-  return `<section class="film">
-    ${picture ? `<img alt="" src="${esc(picture)}">` : ''}
-    <div><small>${status}</small><strong>${esc(first)}</strong>${esc(second)}
-    ${progress ? `<progress aria-label="${say('Playback progress')}"></progress><small class="times"></small>` : ''}</div>
+  return html`<section class="film">
+    ${picture ? html`<img alt="" src=${picture}>` : ''}
+    <div><small>${status}</small><strong>${first}</strong>${second}
+    ${progress ? html`<progress aria-label=${say('Playback progress')}></progress><small class="times"></small>` : ''}</div>
     <div class="transport">${controls}</div></section>`;
 }
 

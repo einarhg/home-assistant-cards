@@ -155,7 +155,7 @@ export class LightsPart {
     }
     this.drawButtons();
     if (card.sheet.lights.dragging) return;
-    this.put('lights-room', roomHeadHtml(hass, opened.row) + roomLightsHtml(hass, opened, this.scenes.of(hass ?? {}, opened.row)));
+    this.put('lights-room', `${roomHeadHtml(hass, opened.row)}${roomLightsHtml(hass, opened, this.scenes.of(hass ?? {}, opened.row))}`);
   }
 
   /** The button for all rooms is a small picture of them: a bar each, as high as its light. */

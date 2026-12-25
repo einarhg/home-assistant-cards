@@ -46,6 +46,6 @@ export const pageHtml = (home: Home, floor: Floor) =>
     tabsHtml(home, true),
     `<div class="danger banner" role="alert">${haIcon('mdi:alert')}<span id="danger"></span></div>`,
     '<div class="sheet" id="sheet"><div class="sh-head" id="sh-head"></div><div class="sh-body" id="sh-body"></div></div>',
-    `<div class="ov wpop" id="wpop"><div class="wcol">${closeButton('data-act="wclose"')}<div class="wbox" id="wbox"></div></div></div>`,
+    `<div class="ov wpop" id="wpop"><div class="wcol">${closeButton({ 'data-act': 'wclose' })}<div class="wbox" id="wbox"></div></div></div>`,
     '<div class="sky" id="sky"></div><div class="toast" id="toast"></div>',
   ].filter(Boolean).join('');

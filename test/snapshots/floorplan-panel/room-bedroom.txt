@@ -593,32 +593,32 @@
   tap 1: call scene.turn_on {"entity_id":"scene.demo_bedroom_chill"}; toast "Chill"; html -1 +1
     - <div id="toast" class="toast"></div>
     + <div id="toast" class="toast on">Chill</div>
-[11] slide data-n=all data-light=bar "All lights47%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_spot_1","light.demo_hue_color_spot_2"],"brightness_pct":67}; button text "All lights67%"; html -7 +7 3c6a6c24
+[11] slide data-n=all data-light=bar "All lights 47%"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_spot_1","light.demo_hue_color_spot_2"],"brightness_pct":67}; button text "All lights 67%"; html -7 +7 3c6a6c24
     - <div id="plan" class="plan" style="width: 938px; height: 703.5px;">
     + <div id="plan" class="plan live" style="width: 938px; height: 703.5px;">
     - <image id="lm0" class="lm" height="960" opacity="0" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image>
     - <image id="lm1" class="lm" height="960" href="data:image/png 8af8e8d5" opacity="1" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image></g></g></s…
-[12] slide data-n=0 data-light=bar "CeilingOff"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_bedroom_ceiling"],"brightness_pct":67}; button text "Ceiling67%"; button class "lvb on"; html -6 +6 aff0b176
+[12] slide data-n=0 data-light=bar "Ceiling Off"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_bedroom_ceiling"],"brightness_pct":67}; button text "Ceiling 67%"; button class "lvb on"; html -6 +6 aff0b176
     - <div id="plan" class="plan" style="width: 938px; height: 703.5px;">
     + <div id="plan" class="plan live" style="width: 938px; height: 703.5px;">
     - <image id="lm0" class="lm" height="960" opacity="0" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image>
     - <image id="lm1" class="lm" height="960" href="data:image/png 8af8e8d5" opacity="1" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image></g></g></s…
-[13] slide data-n=1 data-light=bar "WallOff"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_dimmable_light_1"],"brightness_pct":67}; button text "Wall67%"; button class "lvb on"; html -6 +6 1816252d
+[13] slide data-n=1 data-light=bar "Wall Off"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_dimmable_light_1"],"brightness_pct":67}; button text "Wall 67%"; button class "lvb on"; html -6 +6 1816252d
     - <div id="plan" class="plan" style="width: 938px; height: 703.5px;">
     + <div id="plan" class="plan live" style="width: 938px; height: 703.5px;">
     - <image id="lm0" class="lm" height="960" opacity="0" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image>
     - <image id="lm1" class="lm" height="960" href="data:image/png 8af8e8d5" opacity="1" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image></g></g></s…
-[14] slide data-n=2 data-light=bar "Bed 178%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_spot_1"],"brightness_pct":67}; button text "Bed 167%"; html -6 +6 7b9cab44
+[14] slide data-n=2 data-light=bar "Bed 1 78%"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_spot_1"],"brightness_pct":67}; button text "Bed 1 67%"; html -6 +6 7b9cab44
     - <div id="plan" class="plan" style="width: 938px; height: 703.5px;">
     + <div id="plan" class="plan live" style="width: 938px; height: 703.5px;">
     - <image id="lm0" class="lm" height="960" opacity="0" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image>
     - <image id="lm1" class="lm" height="960" href="data:image/png 8af8e8d5" opacity="1" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image></g></g></s…
-[15] slide data-n=3 data-light=bar "Bed 216%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_spot_2"],"brightness_pct":67}; button text "Bed 267%"; html -6 +6 6630fdd5
+[15] slide data-n=3 data-light=bar "Bed 2 16%"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_spot_2"],"brightness_pct":67}; button text "Bed 2 67%"; html -6 +6 6630fdd5
     - <div id="plan" class="plan" style="width: 938px; height: 703.5px;">
     + <div id="plan" class="plan live" style="width: 938px; height: 703.5px;">
     - <image id="lm0" class="lm" height="960" opacity="0" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image>

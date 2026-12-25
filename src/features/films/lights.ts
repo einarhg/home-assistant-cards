@@ -7,6 +7,8 @@ import type { Word } from '../../core/languages.ts';
 import { say } from '../../core/say.ts';
 import type { Call } from '../../devices/facts.ts';
 import type { Films } from '../../home/home.ts';
+import { attributes, html, nothing } from '../../ui/html.ts';
+import type { Attributes } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 
 export const PRESETS = {
@@ -34,10 +36,10 @@ export const canSet = ({ saved, busy, ready }: ReturnType<typeof filmLights>, pr
 export const presetCall = ({ script }: Films, preset: Preset | 'follow' | 'manual'): Call => ['script', script.slice('script.'.length), { preset }];
 
 /** The buttons. `attrs`: how the card knows a tap on one. `waiting`: one was just used. */
-export function presetsHtml(lights: ReturnType<typeof filmLights>, attrs: (preset: Preset) => string, waiting = false) {
-  return (Object.keys(PRESETS) as Preset[]).map((preset) => {
+export function presetsHtml(lights: ReturnType<typeof filmLights>, attrs: (preset: Preset) => Attributes, waiting = false) {
+  return html`${(Object.keys(PRESETS) as Preset[]).map((preset) => {
     const [name, icon] = PRESETS[preset];
-    const look = (preset === 'restore' ? '' : ` aria-pressed="${preset === lights.on}"`) + (waiting || !canSet(lights, preset) ? ' disabled' : '');
-    return `<button ${attrs(preset)}${look}>${haIcon(`mdi:${icon}`)}${say(name)}</button>`;
-  }).join('');
+    return html`<button ${attributes(attrs(preset))} aria-pressed=${preset === 'restore' ? nothing : preset === lights.on}
+      ?disabled=${waiting || !canSet(lights, preset)}>${haIcon(`mdi:${icon}`)}${say(name)}</button>`;
+  })}`;
 }

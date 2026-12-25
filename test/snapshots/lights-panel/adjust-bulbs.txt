@@ -3,7 +3,7 @@
 
 ## HTML
 <style></style>
-<div class="bg" style="background: linear-gradient(rgb(20, 27, 61), rgb(106, 58, 98));"></div>
+<div class="bg" style="background:linear-gradient(180deg,#141b3d,#6a3a62)"></div>
 <div class="shade"></div>
 <div class="page">
 <div class="split">
@@ -174,20 +174,20 @@
 <button class="swb" aria-label="Colour" data-h="55" data-light="colour" data-s="90" style="background:hsl(55,90%,58%)"></button></div></dialog>
 
 ## Buttons
-[0] data-light=details "Ceiling4 lights · 54%"
+[0] data-light=details "Ceiling 4 lights · 54%"
   tap 1: more-info light.demo_extended_color_light_6; html -43 +0 35706750
     - <dialog class="adjust" open="">
     - <div class="ad-top" style="--g:rgb(255,189,86)">
     - <button class="pw on" aria-label="Toggle Ceiling" data-light="power">
     - <ha-icon icon="mdi:power"></ha-icon></button>
-[1] slide data-lv=brightness "Brightness54%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"],"brightness_pct":67}; button text "Brightness67%"; html -2 +2
+[1] slide data-lv=brightness "Brightness 54%"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"],"brightness_pct":67}; button text "Brightness 67%"; html -2 +2
     - <div class="lvb on" aria-label="Brightness" aria-valuenow="54" data-lv="brightness" role="slider" style="--lc:255,189,86;--lp:54%">
     + <div class="lvb on" aria-label="Brightness" aria-valuenow="67" data-lv="brightness" role="slider" style="--lc: 255,189,86; --lp: 67%;">
     - <span class="lvb-v">54%</span></div>
     + <span class="lvb-v">67%</span></div>
-[2] slide data-hi=4000 data-lo=2202 data-lv=ctk data-step=50 "Warmth2202K – 4000K3101K"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"],"color_temp_kelvin":3402}; button text "Warmth2202K – 4000K3402K"; html -2 +2 6c8d4408
+[2] slide data-hi=4000 data-lo=2202 data-lv=ctk data-step=50 "Warmth2202K – 4000K 3101K"
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"],"color_temp_kelvin":3402}; button text "Warmth2202K – 4000K 3402K"; html -2 +2 6c8d4408
     - <div class="lvb grad" aria-label="Colour temperature" aria-valuenow="50" data-hi="4000" data-lo="2202" data-lv="ctk" data-step="50" role="slider" style="--lc:…
     + <div class="lvb grad" aria-label="Colour temperature" aria-valuenow="67" data-hi="4000" data-lo="2202" data-lv="ctk" data-step="50" role="slider" style="--lc:…
     - <span class="lvb-v">3101K</span></div>
