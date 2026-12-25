@@ -188,7 +188,8 @@ page `/home-cards`, which says what to match again. A room that its map doesn't 
   pixels) have the lamps' buttons in Lights. Landscape puts the controls beside the plan from 750 pixels. Below 600 the tabs are
   along the bottom edge.
 - On an upright screen the plan stands, and on a nearly square one with the panel below it, it lies: it is turned when it is drawn
-  the other way. The panel's first buttons show below it. Only on a nearly square screen below 600 pixels, also when larger text
+  the other way. Beside the side panel a plan that is taller than wide lies too, where that makes it more than a tenth larger, as on most
+  computers. There the largest floor decides for all of them. Where the panel is below, its first buttons show under the plan. Only on a nearly square screen below 600 pixels, also when larger text
   makes it that narrow, the plan takes their place, and just the panel's edge shows.
 - The buttons of the floors are below the plan. On such a cramped screen they go to the top of the panel, but only where the plan
   would lose more than a tenth of its size to them.

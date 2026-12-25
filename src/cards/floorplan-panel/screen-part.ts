@@ -55,7 +55,7 @@ export class ScreenPart {
     const room = Math.max(240, (sr.getElementById('root')?.clientHeight ?? 0) - top - 12);
     card.style.setProperty('--stH', `${room}px`);
     const { view } = card.floor;
-    const turned = isTurned(layout, view);
+    const turned = isTurned(layout, view, card.home.floors, stage.clientWidth, stage.clientHeight);
     const [pw, ph] = turned ? [view.h, view.w] : [view.w, view.h];
     card.classList.toggle('turned', turned);
     card.style.setProperty('--plan', `${pw}/${ph}`);

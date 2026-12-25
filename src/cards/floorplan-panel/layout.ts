@@ -11,7 +11,7 @@ import type { Floor } from '../../home/home.ts';
 export const PANEL_PEEK = { isport: 92, stacked: 100, cramped: 34 };
 /** The strip for the buttons of the floors, in pixels: under the plan, or the top of the panel. */
 export const FLOORS_STRIP = 50;
-/** The floors' buttons stay under the plan while that leaves it at least this part of the size it could have. */
+/** The plan and its buttons stay as they are while that leaves the plan at least this part of the size it could have. */
 const LARGE_ENOUGH = 0.9;
 
 /**
@@ -34,9 +34,20 @@ export function layoutFor(width: number, text = 1) {
   };
 }
 
-/** Whether the plan is turned a quarter: on an upright screen it stands, and on a nearly square one, above the panel, it lies. */
-export const isTurned = ({ isport, stacked }: Pick<ReturnType<typeof layoutFor>, 'isport' | 'stacked'>, { w, h }: Floor['view']) =>
-  isport ? w > h : stacked && h > w;
+/**
+ * Whether the plan is turned a quarter: on an upright screen it stands, and on a nearly square one, above the panel, it lies. Beside the panel
+ * a tall plan lies where that makes it much larger. There the largest of the home's floors decides for all, so that the stairs stay where they
+ * are. `width`, `height`: what there is for the plan.
+ */
+export function isTurned(
+  { isport, stacked }: Pick<ReturnType<typeof layoutFor>, 'isport' | 'stacked'>, view: Floor['view'], floors: readonly Pick<Floor, 'view'>[],
+  width: number, height: number,
+) {
+  if (isport) return view.w > view.h;
+  if (stacked) return view.h > view.w;
+  const { w, h } = floors.map((floor) => floor.view).reduce((a, b) => (b.w * b.h > a.w * a.h ? b : a), view);
+  return h > w && Math.min(width / w, height / h) < LARGE_ENOUGH * Math.min(width / h, height / w);
+}
 
 /**
  * Whether the floors' buttons go to the top of the panel, because the plan would be much smaller with them under it.

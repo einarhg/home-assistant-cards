@@ -31,9 +31,9 @@
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
 <div class="main">
 <div id="stage" class="stage">
-<div id="plan" class="plan" style="width: 545.9px; height: 721px;">
-<svg class="map" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1060 1400">
-<g transform="translate(0 0)">
+<div id="plan" class="plan" style="width: 938px; height: 710.2px;">
+<svg class="map" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1400 1060">
+<g transform="translate(0 1060) rotate(-90) translate(0 0)">
 <defs>
 <clipPath id="cl-open">
 <polygon points="420,640 940,640 940,980 420,980"></polygon>
@@ -106,8 +106,8 @@
 <g class="glow" clip-path="url(#cl-floor)">
 <image id="lm0" class="lm" height="1400" opacity="0" preserveAspectRatio="none" width="1064" x="0.5" y="0.5"></image>
 <image id="lm1" class="lm" height="1400" href="data:image/png 01caf199" opacity="1" preserveAspectRatio="none" width="1064" x="0.5" y="0.5"></image></g></g></svg>
-<svg class="furniture" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1060 1400">
-<g transform="translate(0 0)">
+<svg class="furniture" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1400 1060">
+<g transform="translate(0 1060) rotate(-90) translate(0 0)">
 <defs>
 <radialGradient id="furniture-soft">
 <stop stop-color="#e1ebff" stop-opacity=".2"></stop>
@@ -250,8 +250,8 @@
 <rect class="f base" height="76.5" rx="4.3" width="136" x="-68" y="-38.3"></rect>
 <rect class="f wood" height="76.5" rx="4.3" width="136" x="-68" y="-38.3"></rect>
 <path class="f fine" d="M-64.6 -31.9H25.8M-32.3 -19.1H64.6M-58.1 -6.4H48.4M-19.4 6.4H64.6M-64.6 19.1H38.8M-45.2 31.9H61.4"></path></g></g></svg>
-<svg class="walls" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1060 1400">
-<g transform="translate(0 0)">
+<svg class="walls" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1400 1060">
+<g transform="translate(0 1060) rotate(-90) translate(0 0)">
 <path id="vtrail-robot" class="vtrail" d="" style="transition: none; opacity: 0;"></path>
 <g class="wsh">
 <path d="M120 130H940V1270H120V130" opacity=".5" stroke-width="21" transform="translate(0 2)"></path>
@@ -264,131 +264,131 @@
 <path class="win2" d=""></path>
 <path class="rail" d=""></path></g></svg>
 <div id="over" class="over">
-<div id="rc0" class="rchip sm" data-room="0" style="left:50.000%;top:6.429%">
+<div id="rc0" class="rchip sm" data-room="0" style="left:6.429%;top:50.000%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Garten</div>
 <div id="rv0" class="v"></div></div>
-<div id="rc1" class="rchip sm" data-room="1" style="left:5.660%;top:88.571%">
+<div id="rc1" class="rchip sm" data-room="1" style="left:88.571%;top:94.340%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Einfahrt</div>
 <div id="rv1" class="v"></div></div>
-<div id="rc2" class="rchip sm" data-room="2" style="left:94.340%;top:42.857%">
+<div id="rc2" class="rchip sm" data-room="2" style="left:42.857%;top:5.660%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Seitenweg</div>
 <div id="rv2" class="v"></div></div>
-<div id="rc3" class="rchip" data-room="3" style="left:64.623%;top:97.143%">
+<div id="rc3" class="rchip" data-room="3" style="left:97.143%;top:35.377%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Terrasse</div>
 <div id="rv3" class="v" style="color: rgb(77, 163, 255);">5.8° · 43%</div></div>
-<div id="rc4" class="rchip" data-room="4" style="left:25.472%;top:26.429%">
+<div id="rc4" class="rchip" data-room="4" style="left:26.429%;top:74.528%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span><span>Schlaf<i class="split"></i>zimmer</span></div>
 <div id="rv4" class="v" style="color: rgb(105, 222, 178);">19.5° · 42%</div></div>
-<div id="rc5" class="rchip" data-room="5" style="left:49.057%;top:26.429%">
+<div id="rc5" class="rchip" data-room="5" style="left:26.429%;top:50.943%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span><span>Bade<i class="split"></i>zimmer</span></div>
 <div id="rv5" class="v" style="color: rgb(255, 164, 85);">23.9° · 56%</div></div>
-<div id="rc6" class="rchip" data-room="6" style="left:73.585%;top:26.429%">
+<div id="rc6" class="rchip" data-room="6" style="left:26.429%;top:26.415%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span><span>Arbeits<i class="split"></i>zimmer</span></div>
 <div id="rv6" class="v" style="color: rgb(221, 212, 119);">21.4° · 35%</div></div>
-<div id="rc7" class="rchip sm" data-room="7" style="left:25.472%;top:40.714%">
+<div id="rc7" class="rchip sm" data-room="7" style="left:40.714%;top:74.528%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Abstellraum</div>
 <div id="rv7" class="v"></div></div>
-<div id="rc8" class="rchip sm" data-room="8" style="left:49.057%;top:43.571%">
+<div id="rc8" class="rchip sm" data-room="8" style="left:43.571%;top:50.943%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Flur</div>
 <div id="rv8" class="v"></div></div>
-<div id="rc9" class="rchip sm" data-room="9" style="left:73.585%;top:43.571%">
+<div id="rc9" class="rchip sm" data-room="9" style="left:43.571%;top:26.415%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span><span>Kinder<i class="split"></i>zimmer</span></div>
 <div id="rv9" class="v"></div></div>
-<div id="rc10" class="rchip sm" data-room="10" style="left:25.472%;top:67.857%">
+<div id="rc10" class="rchip sm" data-room="10" style="left:67.857%;top:74.528%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Garage</div>
 <div id="rv10" class="v"></div></div>
-<div id="rc11" class="rchip occ" data-room="11" style="left:60.377%;top:64.286%">
+<div id="rc11" class="rchip occ" data-room="11" style="left:64.286%;top:39.623%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span><span>Wohn<i class="split"></i>zimmer</span></div>
 <div id="rv11" class="v" style="color: rgb(255, 200, 99);">22.4° · 39%</div></div>
-<div id="rc12" class="rchip sm" data-room="12" style="left:21.698%;top:88.571%">
+<div id="rc12" class="rchip sm" data-room="12" style="left:88.571%;top:78.302%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span><span>Vor<i class="split"></i>zimmer</span></div>
 <div id="rv12" class="v"></div></div>
-<div id="rc13" class="rchip sm" data-room="13" style="left:38.679%;top:88.571%">
+<div id="rc13" class="rchip sm" data-room="13" style="left:88.571%;top:61.321%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>WC</div>
 <div id="rv13" class="v"></div></div>
-<div id="rc14" class="rchip" data-room="14" style="left:55.660%;top:88.571%">
+<div id="rc14" class="rchip" data-room="14" style="left:88.571%;top:44.340%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Küche</div>
 <div id="rv14" class="v" style="color: rgb(255, 174, 89);">23.5° · 33%</div></div>
-<div id="rc15" class="rchip sm" data-room="15" style="left:77.358%;top:88.571%">
+<div id="rc15" class="rchip sm" data-room="15" style="left:88.571%;top:22.642%">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span><span>Ess<i class="split"></i>zimmer</span></div>
 <div id="rv15" class="v"></div></div>
-<div id="fx4-0" class="fx on" data-fx="4-0" style="left: 17.925%; top: 14.286%; --lc: 255,170,80;" title="Lamp 1 · 71%">
+<div id="fx4-0" class="fx on" data-fx="4-0" style="left: 14.286%; top: 82.075%; --lc: 255,170,80;" title="Lamp 1 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx4-1" class="fx on" data-fx="4-1" style="left: 33.019%; top: 16.429%; --lc: 255,170,80;" title="Lamp 2 · 71%">
+<div id="fx4-1" class="fx on" data-fx="4-1" style="left: 16.429%; top: 66.981%; --lc: 255,170,80;" title="Lamp 2 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx5-0" class="fx on" data-fx="5-0" style="left: 50.943%; top: 16.429%; --lc: 255,170,80;" title="Lamp 1 · 71%">
+<div id="fx5-0" class="fx on" data-fx="5-0" style="left: 16.429%; top: 49.057%; --lc: 255,170,80;" title="Lamp 1 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx6-0" class="fx on" data-fx="6-0" style="left: 66.038%; top: 15.714%; --lc: 255,170,80;" title="Lamp 1 · 71%">
+<div id="fx6-0" class="fx on" data-fx="6-0" style="left: 15.714%; top: 33.962%; --lc: 255,170,80;" title="Lamp 1 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx6-1" class="fx on" data-fx="6-1" style="left: 81.132%; top: 17.857%; --lc: 255,170,80;" title="Lamp 2 · 71%">
+<div id="fx6-1" class="fx on" data-fx="6-1" style="left: 17.857%; top: 18.868%; --lc: 255,170,80;" title="Lamp 2 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx8-0" class="fx on" data-fx="8-0" style="left: 47.17%; top: 33.571%; --lc: 255,170,80;" title="Lamp 1 · 71%">
+<div id="fx8-0" class="fx on" data-fx="8-0" style="left: 33.571%; top: 52.83%; --lc: 255,170,80;" title="Lamp 1 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx9-0" class="fx on" data-fx="9-0" style="left: 79.245%; top: 34.286%; --lc: 255,170,80;" title="Lamp 1 · 71%">
+<div id="fx9-0" class="fx on" data-fx="9-0" style="left: 34.286%; top: 20.755%; --lc: 255,170,80;" title="Lamp 1 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx10-0" class="fx on" data-fx="10-0" style="left: 24.528%; top: 51.429%; --lc: 255,170,80;" title="Lamp 1 · 71%">
+<div id="fx10-0" class="fx on" data-fx="10-0" style="left: 51.429%; top: 75.472%; --lc: 255,170,80;" title="Lamp 1 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx10-1" class="fx on" data-fx="10-1" style="left: 24.528%; top: 61.429%; --lc: 255,170,80;" title="Lamp 2 · 71%">
+<div id="fx10-1" class="fx on" data-fx="10-1" style="left: 61.429%; top: 75.472%; --lc: 255,170,80;" title="Lamp 2 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx11-0" class="fx on" data-fx="11-0" style="left: 44.34%; top: 50%; --lc: 255,170,80;" title="Lamp 1 · 71%">
+<div id="fx11-0" class="fx on" data-fx="11-0" style="left: 50%; top: 55.66%; --lc: 255,170,80;" title="Lamp 1 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx11-1" class="fx on" data-fx="11-1" style="left: 44.34%; top: 57.143%; --lc: 255,170,80;" title="Lamp 2 · 71%">
+<div id="fx11-1" class="fx on" data-fx="11-1" style="left: 57.143%; top: 55.66%; --lc: 255,170,80;" title="Lamp 2 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx11-2" class="fx on" data-fx="11-2" style="left: 44.34%; top: 64.286%; --lc: 255,170,80;" title="Lamp 3 · 71%">
+<div id="fx11-2" class="fx on" data-fx="11-2" style="left: 64.286%; top: 55.66%; --lc: 255,170,80;" title="Lamp 3 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx11-3" class="fx on" data-fx="11-3" style="left: 75.472%; top: 51.429%; --lc: 255,170,80;" title="Lamp 4 · 71%">
+<div id="fx11-3" class="fx on" data-fx="11-3" style="left: 51.429%; top: 24.528%; --lc: 255,170,80;" title="Lamp 4 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx12-0" class="fx on" data-fx="12-0" style="left: 21.698%; top: 77.143%; --lc: 255,170,80;" title="Lamp 1 · 71%">
+<div id="fx12-0" class="fx on" data-fx="12-0" style="left: 77.143%; top: 78.302%; --lc: 255,170,80;" title="Lamp 1 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx14-0" class="fx on" data-fx="14-0" style="left: 52.83%; top: 77.143%; --lc: 255,170,80;" title="Lamp 1 · 71%">
+<div id="fx14-0" class="fx on" data-fx="14-0" style="left: 77.143%; top: 47.17%; --lc: 255,170,80;" title="Lamp 1 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx15-0" class="fx on" data-fx="15-0" style="left: 77.358%; top: 80.714%; --lc: 255,170,80;" title="Lamp 1 · 71%">
+<div id="fx15-0" class="fx on" data-fx="15-0" style="left: 80.714%; top: 22.642%; --lc: 255,170,80;" title="Lamp 1 · 71%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="bd-front-lock" class="bd warn" data-kind="lock" data-more="lock.demo_front" style="left:13.679%;top:84.286%">
+<div id="bd-front-lock" class="bd warn" data-kind="lock" data-more="lock.demo_front" style="left:84.286%;top:86.321%">
 <ha-icon icon="mdi:lock-open-variant"></ha-icon></div>
-<div id="bd-washer" class="bd " data-kind="appliance" data-wash="washer" style="left:42.453%;top:24.286%" title="Washer ready">
+<div id="bd-washer" class="bd " data-kind="appliance" data-wash="washer" style="left:24.286%;top:57.547%" title="Washer ready">
 <ha-icon icon="mdi:washing-machine"></ha-icon></div>
-<div id="bd-robot" class="bd " data-dock="robot" data-kind="vacuum" style="left:42.453%;top:43.571%">
+<div id="bd-robot" class="bd " data-dock="robot" data-kind="vacuum" style="left:43.571%;top:57.547%">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl"></span></div>
-<div id="vdot-robot" class="vdot" style="left:42.453%;top:43.571%"><i class="nose"></i>
+<div id="vdot-robot" class="vdot" style="left:43.571%;top:57.547%"><i class="nose"></i>
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></div>
-<div id="bd-hot-tub" class="bd hot" data-kind="heater" data-more="switch.demo_hot_tub" style="left:83.019%;top:95.357%">
+<div id="bd-hot-tub" class="bd hot" data-kind="heater" data-more="switch.demo_hot_tub" style="left:95.357%;top:16.981%">
 <ha-icon icon="mdi:hot-tub"></ha-icon></div>
-<div id="bd-smoke" class="bd good" data-kind="smoke" data-more="binary_sensor.demo_smoke_detector_smoke" style="left:52.830%;top:60.714%">
+<div id="bd-smoke" class="bd good" data-kind="smoke" data-more="binary_sensor.demo_smoke_detector_smoke" style="left:60.714%;top:47.170%">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
-<div id="bd-camera" class="bd " data-kind="other" data-more="sensor.crowded_camera" style="left:85.377%;top:11.786%" title="camera · Ok">
+<div id="bd-camera" class="bd " data-kind="other" data-more="sensor.crowded_camera" style="left:11.786%;top:14.623%" title="camera · Ok">
 <ha-icon icon="mdi:cctv"></ha-icon></div>
-<div id="bd-cat" class="bd " data-kind="other" data-more="sensor.crowded_cat" style="left:85.377%;top:72.857%" title="cat · Ok">
+<div id="bd-cat" class="bd " data-kind="other" data-more="sensor.crowded_cat" style="left:72.857%;top:14.623%" title="cat · Ok">
 <ha-icon icon="mdi:cat"></ha-icon></div>
-<div id="bd-fountain" class="bd " data-kind="other" data-more="sensor.crowded_fountain" style="left:80.660%;top:72.857%" title="fountain · Ok">
+<div id="bd-fountain" class="bd " data-kind="other" data-more="sensor.crowded_fountain" style="left:72.857%;top:19.340%" title="fountain · Ok">
 <ha-icon icon="mdi:cup-water"></ha-icon></div>
-<div id="bd-charger" class="bd " data-kind="other" data-more="sensor.crowded_charger" style="left:14.151%;top:67.857%" title="charger · Ok">
+<div id="bd-charger" class="bd " data-kind="other" data-more="sensor.crowded_charger" style="left:67.857%;top:85.849%" title="charger · Ok">
 <ha-icon icon="mdi:ev-station"></ha-icon></div>
-<div id="bd-car" class="bd " data-kind="other" data-more="sensor.crowded_car" style="left:5.660%;top:84.286%" title="car · Ok">
+<div id="bd-car" class="bd " data-kind="other" data-more="sensor.crowded_car" style="left:84.286%;top:94.340%" title="car · Ok">
 <ha-icon icon="mdi:car-electric"></ha-icon></div>
-<div id="bd-trailer" class="bd " data-kind="other" data-more="sensor.crowded_trailer" style="left:5.660%;top:54.286%" title="trailer · Ok">
+<div id="bd-trailer" class="bd " data-kind="other" data-more="sensor.crowded_trailer" style="left:54.286%;top:94.340%" title="trailer · Ok">
 <ha-icon icon="mdi:caravan"></ha-icon></div>
-<div id="bd-doorbell" class="bd " data-kind="other" data-more="sensor.crowded_doorbell" style="left:13.679%;top:88.571%" title="doorbell · Ok">
+<div id="bd-doorbell" class="bd " data-kind="other" data-more="sensor.crowded_doorbell" style="left:88.571%;top:86.321%" title="doorbell · Ok">
 <ha-icon icon="mdi:doorbell"></ha-icon></div>
-<div id="bd-freezer" class="bd " data-kind="other" data-more="sensor.crowded_freezer" style="left:36.792%;top:49.286%" title="freezer · Ok">
+<div id="bd-freezer" class="bd " data-kind="other" data-more="sensor.crowded_freezer" style="left:49.286%;top:63.208%" title="freezer · Ok">
 <ha-icon icon="mdi:fridge"></ha-icon></div>
-<div id="spk-lounge-speaker" class="spk on" data-act="spk" data-e="media_player.demo_lounge_audio" style="left:75.472%;top:76.429%" title="Lounge">
+<div id="spk-lounge-speaker" class="spk on" data-act="spk" data-e="media_player.demo_lounge_audio" style="left:76.429%;top:24.528%" title="Lounge">
 <ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Play That Funky Music · Wild Cherry</span></div></div></div>
 <div class="seg floors" aria-label="Floor" role="group">
 <button class="on" aria-pressed="true" data-floor="main">Haus</button>
@@ -529,8 +529,8 @@
 [0] data-floor=main "Haus"
   tap 1: nothing
 [1] data-floor=loft "Dachboden"
-  tap 1: status "undefined"; button class "on"; html -378 +28 dfb63df1
-    - <div id="plan" class="plan" style="width: 545.9px; height: 721px;">
-    - <svg class="map" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1060 1400">
-    + <div id="plan" class="plan" style="width: 938px; height: 703.5px;">
-    + <svg class="map" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1280 960">
+  tap 1: status "undefined"; button class "on"; html -381 +31 42918b10
+    - <div id="plan" class="plan" style="width: 938px; height: 710.2px;">
+    - <svg class="map" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1400 1060">
+    - <g transform="translate(0 1060) rotate(-90) translate(0 0)">
+    + <div id="plan" class="plan" style="width: 540.75px; height: 721px;">

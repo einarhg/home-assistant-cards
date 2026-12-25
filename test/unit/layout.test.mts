@@ -30,8 +30,21 @@ test('larger text gets the layout of a narrower screen', () => {
 test('the plan stands on an upright screen and lies on a nearly square one, however it is drawn', () => {
   const [wide, tall] = [{ x: 0, y: 0, w: 1280, h: 960 }, { x: 0, y: 0, w: 960, h: 1280 }];
   const [upright, square, beside] = [{ isport: true, stacked: false }, { isport: false, stacked: true }, { isport: false, stacked: false }];
-  assert.deepEqual([upright, square, beside].map((l) => isTurned(l, wide)), [true, false, false]);
-  assert.deepEqual([upright, square, beside].map((l) => isTurned(l, tall)), [false, true, false]);
+  assert.deepEqual([upright, square, beside].map((l) => isTurned(l, wide, [{ view: wide }], 1400, 1000)), [true, false, false]);
+  assert.deepEqual([upright, square, beside].map((l) => isTurned(l, tall, [{ view: tall }], 900, 1000)), [false, true, false]);
+});
+
+test('beside the panel a tall plan lies where that makes it much larger, and all floors lie the same way', () => {
+  const plan = (w: number, h: number) => ({ x: 0, y: 0, w, h });
+  const turned = (view: ReturnType<typeof plan>, [width, height]: readonly [number, number], others: ReturnType<typeof plan>[] = []) =>
+    isTurned({ isport: false, stacked: false }, view, [view, ...others].map((one) => ({ view: one })), width, height);
+  const screen = [1850, 1030] as const;
+  assert.equal(turned(plan(960, 1280), screen), true, 'a third larger on a wide screen');
+  assert.equal(turned(plan(1200, 1280), screen), false, 'a nearly square one gains too little');
+  assert.equal(turned(plan(960, 1280), [1100, 1030]), false, 'as large either way');
+  assert.equal(turned(plan(1280, 960), [1000, 1030]), false, 'a wide one never stands there');
+  assert.equal(turned(plan(680, 850), screen, [plan(940, 1000)]), false, 'a small upper floor goes by the one below it');
+  assert.equal(turned(plan(600, 500), screen, [plan(960, 1280)]), true);
 });
 
 test('the floors’ buttons leave their place under the plan only where that makes it much larger', () => {
