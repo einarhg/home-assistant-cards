@@ -1054,6 +1054,11 @@
                 "type": "string",
                 "pattern": "^#[0-9a-fA-F]{6}$",
                 "description": "The colour of its cloth on the plan. Light purple unless set"
+              },
+              "travel_seconds": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "How many seconds it takes from closed to open, for one that doesn't say where it is on the way. Then the plan shows it moving"
               }
             },
             "required": [

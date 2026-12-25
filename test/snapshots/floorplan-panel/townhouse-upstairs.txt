@@ -224,7 +224,9 @@
 <path class="leaf" d="M230 430V505"></path></g>
 <g id="dr-kids">
 <path class="swing" d="M465 430A75 75 0 0 1 390 505"></path>
-<path class="leaf" d="M390 430H465"></path></g>
+<path class="leaf" d="M390 430H465"></path></g></g></svg>
+<svg class="moves" preserveAspectRatio="xMidYMid meet" viewBox="0 0 680 850">
+<g transform="translate(0 0)">
 <g id="ct-blind" class="curt" data-cover="blind" style="--cloth:#e8dfd0">
 <path class="curt-rail" d="M100 792l190 0"></path>
 <path class="cloth" d="M100 792L173 792"></path>

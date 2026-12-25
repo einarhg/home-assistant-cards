@@ -227,7 +227,8 @@
       "name": "Left curtain",
       "room": "bedroom",
       "entity": "cover.demo_curtain",
-      "line": [950, 755, 105, 0]
+      "line": [950, 755, 105, 0],
+      "travel_seconds": 10
     },
     {
       "id": "curtain-2",
@@ -235,7 +236,8 @@
       "name": "Right curtain",
       "room": "bedroom",
       "entity": "cover.demo_curtain_2",
-      "line": [1170, 755, -105, 0]
+      "line": [1170, 755, -105, 0],
+      "travel_seconds": 20
     },
     {
       "id": "hot-tub",

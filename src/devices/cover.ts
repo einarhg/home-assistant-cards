@@ -1,6 +1,6 @@
 // Curtains, blinds and other covers.
 
-import { attrOf, stateOf } from '../core/ha.ts';
+import { attrOf, stateObj, stateOf } from '../core/ha.ts';
 import type { HassStates } from '../core/ha.ts';
 import { say } from '../core/say.ts';
 
@@ -10,6 +10,19 @@ type Hass = HassStates | undefined;
 export function coverPosition(hass: Hass, id: string) {
   const position = parseFloat(String(attrOf(hass, id, 'current_position')));
   return Number.isFinite(position) ? position : stateOf(hass, id) === 'closed' ? 0 : 100;
+}
+
+/**
+ * Where one is by now that says when it starts and where it ends up, but not where it is on the way. Its settings say how long it takes from
+ * closed to open. `seconds`: how long the whole way from where it started takes, and `left` the rest of it.
+ */
+export function coverTravel(hass: Hass, { entity, travel_seconds: whole }: { entity: string; travel_seconds?: number | undefined }) {
+  const to = { opening: 100, closing: 0 }[stateOf(hass, entity) ?? ''];
+  if (to === undefined || !whole) return null;
+  const from = coverPosition(hass, entity), seconds = Math.abs(to - from) / 100 * whole;
+  const gone = Math.max(0, (Date.now() - Date.parse(stateObj(hass, entity)?.last_updated ?? '')) / 1e3) || 0;
+  const left = Math.max(0, seconds - gone);
+  return { to, seconds, left, now: seconds ? to + (from - to) * left / seconds : to };
 }
 
 const SIDEWAYS = { open: 'mdi:arrow-expand-horizontal', close: 'mdi:arrow-collapse-horizontal' }, UPRIGHT = { open: 'mdi:arrow-up', close: 'mdi:arrow-down' };

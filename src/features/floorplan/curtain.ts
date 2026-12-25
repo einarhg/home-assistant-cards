@@ -1,6 +1,11 @@
 // A curtain on the plan, from above: cloth that hangs in folds from its rail. The folds come close together and deep as it opens.
 // A blind has none: it is a straight band.
 
+import type { HassStates } from '../../core/ha.ts';
+import { coverPosition, coverTravel, hasFolds } from '../../devices/cover.ts';
+import type { Device } from '../../home/home.ts';
+import { still } from '../../ui/fly.ts';
+
 /** Where it hangs, as in the settings: from its fixed end to where it ends when closed. */
 type Line = readonly [x: number, y: number, dx: number, dy: number];
 
@@ -27,4 +32,29 @@ export function clothPath([x, y, dx, dy]: Line, open: number, folds: boolean, un
   const side = (i: number) => (i % 2 ? deep : -deep);
   return `M${at(0, side(0))}` + Array.from({ length: halves }, (_, i) =>
     `C${at((i + 0.5) * each, side(i))} ${at((i + 0.5) * each, side(i + 1))} ${at((i + 1) * each, side(i + 1))}`).join('');
+}
+
+/** Safari can't turn one path into another. There it is drawn anew when it says where it is. */
+const canMove = () => !still() && CSS.supports('d', 'path("M0 0")');
+
+/** Draws the cloth inside `el`, as far as it is open. One that is on its way goes there in the time that it takes. */
+export function drawCloth(el: HTMLElement | SVGElement, hass: HassStates | undefined, cover: Device<'cover'>, unitsPerMetre: number) {
+  const { line, entity } = cover, paths = el.querySelectorAll('.cloth,.fold'), [first] = paths;
+  if (!line || !first) return;
+  const put = (open: number, seconds?: number) => {
+    const path = clothPath(line, open, hasFolds(hass, entity), unitsPerMetre);
+    // It goes on by itself, also when it says that it is there a moment before.
+    if (first.getAttribute('d') === path) return;
+    if (seconds) el.style.setProperty('--moves', `${seconds}s linear`);
+    else el.style.removeProperty('--moves');
+    for (const part of paths) part.setAttribute('d', path);
+  };
+  const travel = canMove() ? coverTravel(hass, cover) : null;
+  if (!travel) return put(coverPosition(hass, entity));
+  const fresh = !first.getAttribute('d');
+  if (fresh) {
+    put(travel.now);
+    void getComputedStyle(first).getPropertyValue('d'); // or the browser would only see where it goes
+  }
+  put(travel.to, fresh ? travel.left : travel.seconds);
 }

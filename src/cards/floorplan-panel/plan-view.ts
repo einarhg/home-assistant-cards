@@ -77,10 +77,10 @@ const doorSvg = ({ id, hinge, turn, arc, leaf }: Door, sensed: boolean) =>
   svg`<g id="dr-${id}" class=${sensed ? 'sensed' : nothing} style=${sensed ? `--hinge:${hinge[0]}px ${hinge[1]}px;--turn:${turn}deg` : nothing}>
     <path class="swing" d=${arc}></path><path class="leaf" d=${leaf}></path></g>`;
 
-/** badges.ts draws the cloth, as far as it is open. */
-const curtainSvg = ({ id, line, colour }: Device<'cover'>) => line && svg`<g class="curt" id="ct-${id}" data-cover=${id}
+/** curtain.ts draws the cloth, as far as it is open. */
+const curtainSvg = ({ id, line, colour }: Device<'cover'>) => (line ? svg`<g class="curt" id="ct-${id}" data-cover=${id}
   style=${colour ? `--cloth:${colour}` : nothing}>
-  <path class="curt-rail" d=${railPath(line)}></path><path class="cloth" d=""></path><path class="fold" d=""></path></g>`;
+  <path class="curt-rail" d=${railPath(line)}></path><path class="cloth" d=""></path><path class="fold" d=""></path></g>` : '');
 
 /**
  * A drawing as large as the plan. Firefox paints a whole SVG again, on the processor, for every frame in which anything in it moves.
@@ -120,8 +120,8 @@ function drawingsHtml(model: PlanModel) {
     lamps.filter(({ lamp }) => lamp.twinkle).map((lamp) => drawing(model, 'moves', lampSvg(lamp))),
     drawing(model, 'walls', svg`${lamps.filter(({ lamp }) => !lamp.twinkle).map(lampSvg)}
       ${model.placed('vacuum').map(({ id }) => svg`<path class="vtrail" id="vtrail-${id}" d=""></path>`)}
-      ${rawSvg(wallsSvg(floor))}${floor.doors.map((door) => doorSvg(door, sensed.has(door.id)))}
-      ${model.placed('cover').map(curtainSvg)}`),
+      ${rawSvg(wallsSvg(floor))}${floor.doors.map((door) => doorSvg(door, sensed.has(door.id)))}`),
+    model.placed('cover').map((cover) => drawing(model, 'moves', curtainSvg(cover))),
     rooms.map((room) => weatherHtml(model, room)),
   ];
 }

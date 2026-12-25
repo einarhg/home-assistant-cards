@@ -1195,6 +1195,48 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
+    name: 'a curtain that only says when it starts and stops moves in between, for as long as it takes, and ends where it says', scenario: 'now',
+    async check(page) {
+      const seen = await page.evaluate(async () => {
+        const { card, root } = window.testCard();
+        const fold = window.testElement(root, '#ct-curtain-1 .fold', SVGPathElement);
+        /** How far the cloth reaches now, of its 105. */
+        const reach = () => Math.round(fold.getBBox().width);
+        const says = (state: string, position: number, ago = 0) => {
+          const h = card.hass, at = new Date(Date.now() - ago * 1e3).toISOString();
+          const attributes = { device_class: 'curtain', current_position: position };
+          card.hass = { ...h, states: { ...h.states, 'cover.demo_curtain': { state, attributes, last_changed: at, last_updated: at } } };
+        };
+        const moves = () => fold.getAnimations().map((animation) => [animation.effect!.getTiming().duration, animation.effect!.getTiming().easing] as const);
+        const go = (ms: number) => { for (const animation of root.querySelector('#ct-curtain-1')!.getAnimations({ subtree: true })) animation.currentTime = ms; };
+        const open = reach();
+        says('closing', 100);
+        const closing = moves();
+        go(5000);
+        const half = reach();
+        says('closed', 0);
+        const arrived = moves();
+        go(10_000);
+        const closed = reach();
+        says('opening', 0);
+        go(3000);
+        says('open', 30); // stopped on the way
+        const stopped = moves();
+        go(800);
+        const rest = reach();
+        // A plan that is drawn while it is on its way: it goes on from where it is by now.
+        for (const part of root.querySelectorAll('#ct-curtain-1 :is(.cloth,.fold)')) part.setAttribute('d', '');
+        fold.getBBox();
+        says('opening', 0, 4);
+        const late = [Math.round(Number(moves()[0]?.[0]) / 1e3), reach()];
+        return { open, closing, half, arrived, closed, stopped, rest, late };
+      });
+      assert.deepEqual(seen, {
+        open: 23, closing: [[10_000, 'linear']], half: 64, arrived: [[10_000, 'linear']], closed: 105, stopped: [[800, 'ease']], rest: 80, late: [6, 72],
+      });
+    },
+  },
+  {
     name: 'a curtain that Lights hides takes no tap there', scenario: 'lights',
     async check(page) {
       const curtains = () => page.locator('.curt').evaluateAll((all) => all.map((el) => getComputedStyle(el).pointerEvents));
