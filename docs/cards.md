@@ -191,7 +191,8 @@ the ones that are only in one of them.
 
 ## Room panel
 
-`custom:living-room-panel-card`, for a small landscape touch screen in the room itself
+`custom:room-panel-card`, for a small landscape touch screen in the room itself. Until 2.0.0 it was `custom:living-room-panel-card`, and a
+dashboard that says so still works.
 
 | Option | What it does |
 |---|---|

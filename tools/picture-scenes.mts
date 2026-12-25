@@ -114,5 +114,5 @@ export const screens = {
   phone: { ...map, viewport: 'phone' },
   'phone-lights': { ...map, viewport: 'phone', prep: [{ click: '.low [data-tab="lights"]' }] },
   'phone-climate': { ...map, viewport: 'phone', prep: [{ click: '.low [data-tab="climate"]' }] },
-  panel: { ...map, tag: 'living-room-panel-card', config: { page: 'home' }, viewport: 'panel' },
+  panel: { ...map, tag: 'room-panel-card', config: { page: 'home' }, viewport: 'panel' },
 } satisfies Record<string, Omit<Scenario, 'name'>>;

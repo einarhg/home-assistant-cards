@@ -1,7 +1,7 @@
 import { townhouse, townhouseStates } from '../townhouse.mts';
 import type { Fixture } from '../fixture-types.mts';
 import type { StateChanges } from '../states.mts';
-// Fake HA states for living-room-panel-card (dashboard living-room: view home with page: home, view music
+// Fake HA states for room-panel-card (dashboard living-room: view home with page: home, view music
 // with page: music; Lights and Movie night open from home). Starts from the demo states in test/states.mts; each scenario changes what it needs.
 
 import { house, LEVELS, s, V, W, withChanges, withFilms } from '../states.mts';
@@ -78,7 +78,7 @@ const HOME = { page: 'home' };
 const MUSIC = { page: 'music' };
 
 export default {
-  tag: 'living-room-panel-card',
+  tag: 'room-panel-card',
   controls: '[data-act],.hit,[data-pl],input',
   actions: [{ sel: '#lsl', how: 'slide' }], // drag the brightness bar from a third to two thirds
   dom: true,

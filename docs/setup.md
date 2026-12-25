@@ -149,7 +149,7 @@ Show what you are about to make, and wait for a yes:
    |---|---|
    | Phone, computer, wall tablet | `custom:floorplan-panel-card` |
    | The same without a floor plan | The [small cards](cards.md#pages-and-small-cards) in a view of the type `sections`, and `custom:lights-panel-card` and `custom:heating-history-card` each in a view of the type `panel` |
-   | A small touch screen in one room | `custom:living-room-panel-card` with `page: home` and `room: <room>`, and a second view with `page: music` |
+   | A small touch screen in one room | `custom:room-panel-card` with `page: home` and `room: <room>`, and a second view with `page: music` |
    | A link from the map | `custom:home-health-card`, in a view on another dashboard. Put its address in `home.pages` |
 
    Keep the map's dashboard to this one view, and never add the map to a dashboard that has views already: make a new one.

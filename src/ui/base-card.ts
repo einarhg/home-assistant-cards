@@ -284,11 +284,14 @@ export abstract class BaseCard<C extends object, H extends CardHass = CardHass> 
 
 /**
  * Registers a card element and lists it in HA's card picker. Does nothing if the element
- * already exists, so loading the file twice is harmless.
+ * already exists, so loading the file twice is harmless. `formerly`: names that it had before. Dashboards with one still work, and
+ * nobody is offered it any more.
  */
-export function defineCard(tag: string, cardClass: CustomElementConstructor, { name, description }: CardInfo) {
+export function defineCard(tag: string, cardClass: CustomElementConstructor, { name, description }: CardInfo, ...formerly: readonly string[]) {
   if (customElements.get(tag)) return;
   customElements.define(tag, cardClass);
+  // An element can't have two names, so each gets a class of its own.
+  for (const old of formerly) customElements.define(old, class extends cardClass {});
   window.customCards = window.customCards || [];
   // Read when somebody picks a card. By then the page has its language.
   window.customCards.push({ type: tag, get name() { return say(name); }, get description() { return say(description); } });

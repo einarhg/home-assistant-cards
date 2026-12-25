@@ -190,7 +190,7 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
       await page.evaluate(({ states, answer }) => {
         window.settings = answer;
         const hass = window.makeHass(states);
-        const card = document.createElement('living-room-panel-card') as ReturnType<typeof window.testCard>['card'];
+        const card = document.createElement('room-panel-card') as ReturnType<typeof window.testCard>['card'];
         card.hass = answer ? hass : { ...hass, callWS: () => Promise.reject(new Error('timeout')) };
         card.setConfig({ page: 'home' });
         document.body.append(card);
@@ -198,5 +198,23 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
       await page.waitForFunction((count) => document.body.firstElementChild?.shadowRoot?.querySelectorAll('button').length === count, buttons, { timeout: 5000 });
       assert.equal(await page.locator('.home-cards-notice').count(), answer ? 1 : 0, 'a mistake is named, over the home from before');
     }
+  },
+}, {
+  name: 'a dashboard that has the card by its old name shows the same, and nobody is offered that name', scenario: 'home-now',
+  async check(page) {
+    const offered = await page.evaluate(() => {
+      const { card } = window.testCard();
+      const before = document.createElement('living-room-panel-card') as typeof card;
+      before.setConfig({ page: 'home' });
+      before.hass = card.hass;
+      document.body.append(before);
+      return (window as unknown as { customCards: { type: string }[] }).customCards.map(({ type }) => type);
+    });
+    // The line of the humidity comes a moment later.
+    await page.waitForFunction(() => {
+      const [now, old] = Array.from(document.body.children, (el) => el.shadowRoot?.innerHTML);
+      return now && now.length > 1000 && now === old;
+    }, undefined, { timeout: 3000 });
+    assert.ok(offered.includes('room-panel-card') && !offered.includes('living-room-panel-card'), offered.join());
   },
 }];

@@ -58,7 +58,7 @@ All are in one file. [docs/cards.md](docs/cards.md) says what each does.
 | Card | What it is | Lovelace type |
 |---|---|---|
 | Home Map | The floor plan, with tabs for Lights, Climate and Chores, and music and films beside it | `custom:floorplan-panel-card` |
-| Room panel | A small touch screen in one room | `custom:living-room-panel-card` |
+| Room panel | A small touch screen in one room | `custom:room-panel-card` |
 | Lights | Every light, by room | `custom:lights-panel-card` |
 | Heating by room | The last 24 hours of each room | `custom:heating-history-card` |
 | Films | The lights for a film, and the player | `custom:movie-night-card` |

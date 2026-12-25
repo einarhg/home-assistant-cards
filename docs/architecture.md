@@ -173,10 +173,4 @@ changed.
 
 ## Known exceptions
 
-**The list only gets shorter.** Don't add to it, and don't build on what is in it.
-
-| Where | What |
-|---|---|
-| `custom:living-room-panel-card` | The room panel works in any room. Its element keeps its first name, because dashboards use it |
-
-`test/structure-exceptions.json` lists files that break a rule the tests can check. There are none.
+There are none, and none should come. `test/structure-exceptions.json` would list the files that break a rule the tests can check.

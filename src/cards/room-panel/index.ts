@@ -1,4 +1,4 @@
-// living-room-panel-card: a wall panel for one room, a small landscape touch screen. On a dashboard `room` says which.
+// room-panel-card: a wall panel for one room, a small landscape touch screen. On a dashboard `room` says which.
 // home    clock and chips, thermostat dial, light with its lamps and favourite scenes, buttons, humidity or the player
 // lights  each lamp, warmth, every scene
 // movie   the films menu, when the home has settings for films
@@ -321,4 +321,5 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
   }
 }
 
-defineCard('living-room-panel-card', RoomPanel, { name: 'Room panel', description: 'A small touch screen for one room: climate, lights, films and music' });
+defineCard('room-panel-card', RoomPanel, { name: 'Room panel', description: 'A small touch screen for one room: climate, lights, films and music' },
+  'living-room-panel-card');
