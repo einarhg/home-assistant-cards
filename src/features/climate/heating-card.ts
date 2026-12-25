@@ -1,7 +1,6 @@
 // Heating by room, a page of its own: every room with a thermostat and its last 24 hours, and the room picked beside them.
 
-import { readThermostat, targetEnds, targetText, ThermostatTargets } from '../../devices/climate/thermostat.ts';
-import type { Target } from '../../devices/climate/thermostat.ts';
+import { readThermostat, targetText, ThermostatTargets } from '../../devices/climate/thermostat.ts';
 import { BaseCard } from '../../ui/base-card.ts';
 import { openMoreInfo } from '../../core/ha.ts';
 import type { HassServices, HassStates } from '../../core/ha.ts';
@@ -12,10 +11,11 @@ import { esc } from '../../core/text.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { panelCss } from '../../ui/panel.ts';
 import { pageHeight } from '../../ui/styles.ts';
-import { METRICS, chartCss, metricText, smallChart } from './chart.ts';
+import { METRICS, chartCss, metricText, readingAt, smallChart } from './chart.ts';
 import type { Metric } from './chart.ts';
-import { SensorDay, hourly } from './day.ts';
-import { climateRoomCss, climateRoomHtml, climateSensors, readingOf } from './room.ts';
+import { ChartReader } from './chart-reader.ts';
+import { ClimateDay } from './day.ts';
+import { climateRoomCss, climateRoomHtml, dayOf, readingOf } from './room.ts';
 
 type HeatedRoom = Room & { climate: string };
 type Hass = HassStates & HassServices & HassWebSocket;
@@ -27,16 +27,21 @@ export class Heating extends BaseCard<object, Hass> {
   private metric: Metric = 'temperature';
   private selected = 0;
   private targets = new ThermostatTargets(this);
-  private day = new SensorDay(() => this.redraw());
+  private day = new ClimateDay(() => this.redraw());
+  private reader = new ChartReader(this.shadowRoot, (id, share) => {
+    const room = this.rooms.find((one) => one.id === id);
+    const day = room && this.dayOf(room);
+    return !day || typeof day === 'string' ? '' : readingAt(day, share, this.home);
+  });
 
   override reset() {
     this.rooms = this.home.rooms.filter((room): room is HeatedRoom => !!room.climate);
     this.selected = 0;
     this.metric = 'temperature';
-    this.day.history = undefined;
+    this.day.forget();
   }
   override start() {
-    this.day.connect(this.hass, climateSensors(this.rooms));
+    this.day.connect(this.hass, this.rooms);
   }
   override stop(leaving: boolean) {
     if (leaving) this.targets.flush();
@@ -63,20 +68,27 @@ export class Heating extends BaseCard<object, Hass> {
     if (a === 'lower' || a === 'raise') this.targets.step(room.climate, a === 'raise' ? 1 : -1);
     if (a === 'mode') void this.call('climate', 'set_hvac_mode', { entity_id: room.climate, hvac_mode: v });
   }
-  /** The day of a room, or why there is none. Home Assistant keeps the readings of sensors, not of a thermostat. */
-  private trend(r: HeatedRoom, target: Target | null) {
-    const { day: { history }, metric } = this;
-    const id = r[metric];
-    if (!id) return say('No sensor');
-    if (!history) return say('Loading…');
-    return history.err ? say('History unavailable') : smallChart(hourly(history, id), metric === 'temperature' ? targetEnds(target) : [], metric);
+  private view(room: HeatedRoom) {
+    return { metric: this.metric, day: this.day, pending: this.targets.get(room.climate) };
+  }
+  private dayOf(room: HeatedRoom) {
+    return dayOf(this.hass, this.home, room, this.view(room));
+  }
+  private trend(room: HeatedRoom) {
+    if (!room[this.metric]) return say('No sensor');
+    const day = this.dayOf(room);
+    return typeof day === 'string' ? day : smallChart(day, `day-${esc(room.id)}`, this.home);
   }
 
   private row(r: HeatedRoom, i: number) {
     const { target } = readThermostat(this.hass, r.climate, this.home, this.targets.get(r.climate));
     return `<button class="room" data-a="room" data-v="${i}" aria-pressed="${i === this.selected}">
       <span>${esc(r.name)}<small>${target == null ? say('No target') : say('Target {target}', { target: targetText(target) })}</small></span>
-      <span class="plot">${this.trend(r, target)}</span><b>${metricText(this.metric, readingOf(this.hass, r, this.metric))}</b></button>`;
+      <span class="plot">${this.trend(r)}</span><b>${metricText(this.metric, readingOf(this.hass, r, this.metric))}</b></button>`;
+  }
+
+  override afterRender() {
+    this.reader.drawn();
   }
 
   override render() {
@@ -85,10 +97,10 @@ export class Heating extends BaseCard<object, Hass> {
     const { metric } = this;
     const room = this.rooms[this.selected];
     const about = [
-      say('Hourly averages'), metric === 'temperature' ? say('Dashed line shows target') : metric === 'valve' ? say('Each row scales to its peak') : '',
+      say('Averages of 15 minutes'), metric === 'temperature' ? say('Dashed line shows target') : metric === 'valve' ? say('Each row scales to its peak') : '',
     ].filter(Boolean).join(' · ');
     const detail = room && climateRoomHtml(this.hass, this.home, room, {
-      metric, history: this.day.history, pending: this.targets.get(room.climate),
+      ...this.view(room),
       tap: (what, value) => `data-a="${what}"${value ? ` data-v="${esc(value)}"` : ''}`,
     });
     return `<main><article>
@@ -113,8 +125,8 @@ export class Heating extends BaseCard<object, Hass> {
     .room[aria-pressed=true]{background:#7dd3fc1f;border-color:#7dd3fc}
     .room small{display:block;margin-top:6px}
     .room b{font-size:20px;font-weight:500;text-align:right}
-    .plot{color:#87cfff;font-size:12px;text-align:center}
-    .plot svg{display:block;width:100%;height:58px}
+    .plot{position:relative;font-size:12px;text-align:center}
+    .plot svg{display:block;position:relative;width:100%;height:58px}
     .detail{display:flex;flex-direction:column;min-width:0;padding:clamp(14px,2cqw,28px);border-radius:20px;
       background:#ffffff12;border:1px solid #ffffff1f}
     .cr-day{flex:1;min-height:200px}

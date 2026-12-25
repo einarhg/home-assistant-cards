@@ -52,9 +52,54 @@ export const fancyCards: Behavior[] = [{
     assert.match(calls[0]!, /^climate\.set_temperature /);
   },
 }, {
+  name: 'the heating chart draws the target as it was, and one set now at its end', scenario: 'heating',
+  async check(page) {
+    // Where the target's line is, in percent from the left and from the top.
+    const steps = () => page.locator('.detail svg .aim').evaluate((line) => line.getAttribute('d')!.match(/[MHV][^MHV]+/g)!.map((step) => step[0] + step.slice(1).split(' ').map((n) => Math.round(Number(n))).join(' ')));
+    const [begin, morning, up, ...rest] = await steps();
+    assert.match(begin!, /^M0 /);
+    assert.equal(morning, 'H42', 'ten hours of the day at 20°');
+    assert.ok(Number(up!.slice(1)) < Number(begin!.split(' ')[1]) - 20, 'then higher');
+    assert.ok(rest.every((step) => step.startsWith('H')) && rest.at(-1) === 'H100', rest.join());
+    assert.deepEqual(await page.locator('.cr-key span').allTextContents(), ['Target', 'Heated for 7 h']);
+    assert.equal(await page.locator('.detail .spell.heating').count(), 2);
+    await page.locator('[data-a=lower]').click();
+    const after = await steps();
+    assert.deepEqual(after.slice(-3).map((step) => step.replace(/^V.*/, 'V')), ['H98', 'V', 'H100']);
+    await page.locator('.room').nth(1).click();
+    assert.equal((await steps()).filter((step) => step.startsWith('M')).length, 2, 'none while it was off');
+    await page.locator('[data-v=humidity]').click();
+    assert.equal(await page.locator('.aim,.spell').count(), 0, 'the thermostat has no say in the humidity');
+  },
+}, {
+  name: 'a chart says what it was under the mouse, also when it is drawn again', scenario: 'heating',
+  async check(page) {
+    const plot = (await page.locator('.detail .day-in').boundingBox())!;
+    const says = async (share: number) => {
+      await page.mouse.move(plot.x + plot.width * share, plot.y + 40);
+      return page.locator('.read').textContent();
+    };
+    assert.equal(await says(0.252), '20.6° 02:37Target 20.0°');
+    assert.equal(await says(0.505), '22.0° 08:37Target 22.0° · Heating');
+    await page.evaluate(() => {
+      const { card } = window.testCard();
+      card.hass = { ...card.hass, states: { ...card.hass.states, 'sensor.demo_heat_living': { state: '22.3' } } };
+    });
+    assert.match(await page.locator('.cr-now').textContent() ?? '', /^22\.3° now/);
+    assert.equal(await page.locator('.read').textContent(), '22.0° 08:37Target 22.0° · Heating');
+    const edges = await page.evaluate(() => {
+      const { root } = window.testCard();
+      const box = (selector: string) => root.querySelector(selector)!.getBoundingClientRect();
+      return { chart: box('.detail .day-in'), read: box('.read') };
+    });
+    assert.ok(edges.read.left >= edges.chart.left && edges.read.right <= edges.chart.right);
+    await page.mouse.move(plot.x + 40, plot.y - 60);
+    assert.equal(await page.locator('.read,.read-at').count(), 0);
+  },
+}, {
   name: 'the heating chart has numbers and times, and a room opens its thermostat', scenario: 'heating',
   async check(page) {
-    assert.deepEqual(await page.locator('.day-y span').allTextContents(), ['20°', '21°', '22°', '23°']);
+    assert.deepEqual(await page.locator('.day-y span').allTextContents(), ['20°', '21°', '22°']);
     assert.deepEqual(await page.locator('.day-x > *').allTextContents(), ['21:00', '03:00', '09:00', '15:00', 'now']);
     await page.locator('[data-v=humidity]').click();
     assert.equal(await page.locator('.room b').first().textContent(), '39%');

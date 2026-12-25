@@ -178,7 +178,7 @@ export const floorplanPanel: Behavior[] = [
       assert.deepEqual((await names()).sort(), ['Balcony', 'Bathroom', 'Bedroom', 'Kitchen', 'Living room', 'Office']);
       assert.equal(await tiles.locator('.cr-day').count(), 2, 'the others have no history here');
       assert.equal(await page.locator('#climate-view button').count(), 0, 'one choice of what to see, not two');
-      assert.match(await tiles.filter({ hasText: 'Bedroom' }).textContent() ?? '', /^BedroomTarget 21\.0°19\.5°/);
+      assert.match(await tiles.filter({ hasText: 'Bedroom' }).textContent() ?? '', /^BedroomTarget 21\.0°Heated for 14 h19\.5°/);
       await tiles.filter({ hasText: 'Kitchen' }).click();
       assert.equal(await page.locator('#climate-room .cr-name').textContent(), 'Kitchen');
       assert.equal(await page.locator('#overlay .sel .rd-n').textContent(), 'Kitchen');
@@ -193,6 +193,22 @@ export const floorplanPanel: Behavior[] = [
       assert.equal(await page.locator('#climate-view .on').textContent(), 'Temperature');
       await page.locator('[data-climate=page]').click();
       assert.deepEqual(await page.evaluate(() => [window.calls, window.events, location.pathname]), [[], ['navigate /dashboard-climate/graphs'], '/dashboard-climate/graphs']);
+    },
+  },
+  {
+    name: 'a finger that moves over a chart reads it, and a tap on it opens the room', scenario: 'climate-rooms', finger: true,
+    async check(page) {
+      const bedroom = '#overlay .rd[data-v=bedroom]', living = '#overlay .rd[data-v=living]';
+      const read = page.locator(`${living} .read`);
+      await swipe(page, `${living} .day-in`, [.2, .5], [.9, .5], async () => {
+        await page.mouse.move(5, 5); // a browser says this of a mouse that rests, when something on the page moves
+        assert.match(await read.textContent({ timeout: 2000 }) ?? '', /^22\.\d° \d\d:\d\d$/, 'nobody knows its target then');
+      });
+      assert.equal(await read.count(), 1, 'it stays for a moment, to be read');
+      assert.ok(await page.locator(bedroom + '.sel').count(), 'the open room is the same');
+      await read.waitFor({ state: 'detached', timeout: 4000 });
+      await page.locator(living).click();
+      assert.ok(await page.locator(living + '.sel').count());
     },
   },
   {

@@ -52,6 +52,10 @@ const DOING: Readonly<Record<string, Word | undefined>> = {
   heating: 'Heating', preheating: 'Heating', cooling: 'Cooling', drying: 'Drying', fan: 'Fan', defrosting: 'Defrosting', idle: 'Idle', off: 'Idle',
 };
 const HEATS = ['heating', 'preheating'];
+export type Doing = 'heating' | 'cooling';
+/** Whether it heats or cools, as far as it says so. */
+export const doingOf = ({ hvac_action: action }: ThermostatAttributes = {}): Doing | null =>
+  (HEATS.includes(String(action)) ? 'heating' : action === 'cooling' ? 'cooling' : null);
 
 /** Everything a card shows of a thermostat, in the home's unit. `pending`: a target just set here. */
 export function readThermostat(
@@ -60,7 +64,7 @@ export function readThermostat(
   const st = stateObj(hass, id);
   const a = st?.attributes ?? {};
   const mode = st?.state ?? 'unavailable';
-  const action = String(a.hvac_action), doing = DOING[action];
+  const doing = DOING[String(a.hvac_action)], does = doingOf(a);
   const current = degrees(a.current_temperature);
   return {
     current,
@@ -70,8 +74,8 @@ export function readThermostat(
     modes: (Array.isArray(a.hvac_modes) ? a.hvac_modes : []).filter((m: unknown): m is string => typeof m === 'string' && climateModes.includes(m)),
     /** One that doesn't say what it is doing gets its mode: "Idle" would be a guess. */
     word: isMissing(mode) ? say('Offline') : mode === 'off' ? say('Off') : doing ? say(doing) : modeName(mode),
-    heating: HEATS.includes(action),
-    cooling: action === 'cooling',
+    heating: does === 'heating',
+    cooling: does === 'cooling',
     /** Off, or not there. */
     off: isMissing(mode) || mode === 'off',
     color: tempColor(current == null ? null : celsius(current, units)),

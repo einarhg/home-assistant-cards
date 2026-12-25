@@ -303,10 +303,11 @@
       "Graphs": "Línurit",
       "Heating by room": "Hiti eftir herbergjum",
       "Last 24 hours": "Síðustu 24 klst.",
-      "Hourly averages": "Meðaltal á klukkustund",
+      "Averages of 15 minutes": "Meðaltal á 15 mínútum",
+      "Heated for {time}": "Hitaði í {time}",
+      "Cooled for {time}": "Kældi í {time}",
       "Dashed line shows target": "Strikalína sýnir stilltan hita",
       "Each row scales to its peak": "Hver lína miðast við hæsta gildi sitt",
-      "No history": "Engin gögn",
       "No history available": "Engin gögn til",
       "No history: this room has no sensor for it": "Engin gögn: enginn skynjari fyrir þetta er í herberginu",
       "History unavailable": "Saga ekki tiltæk"

@@ -4,7 +4,7 @@
 import type { Settings } from '../config/load.mts';
 import type { Scenario } from '../test/fixture-types.mts';
 import type { Extra } from '../test/harness.ts';
-import { s } from '../test/states.mts';
+import { s, thermostatDay } from '../test/states.mts';
 import type { TestStates } from '../test/states.mts';
 import { townhouse, townhouseStates } from '../test/townhouse.mts';
 
@@ -54,6 +54,11 @@ const hass: Extra = {
       'sensor.bathroom_temperature': day([22.2, 22.0, 21.8, 21.9, 24.3, 23.4, 22.7, 22.6, 22.4, 22.8, 23.7, 23.5]),
       'sensor.study_desk_temperature': day([21.1, 20.7, 20.4, 20.8, 22.1, 22.9, 23.3, 23.6, 23.4, 23.2, 23.1, 23.0]),
       'sensor.garden_temperature': day([10.1, 9.2, 8.4, 8.0, 9.9, 12.8, 15.1, 16.3, 15.8, 14.0, 12.7, 11.8]),
+      // Cooler at night, and heating in the morning.
+      'climate.downstairs': thermostatDay(NOW, [[24, 21, 'idle'], [20.7, 19, 'idle'], [14.2, 21, 'heating'], [9.7, 21, 'idle']]),
+      'climate.upstairs': thermostatDay(NOW, [[24, 20, 'idle'], [21.2, 18, 'idle'], [13.7, 20, 'heating'], [8.2, 20, 'idle'], [2.2, 20, 'heating']]),
+      'climate.study': thermostatDay(NOW, [[24, 22, 'idle'], [21.7, 19, 'idle'], [15.7, 22, 'heating'], [12.4, 22, 'idle']]),
+      'climate.bathroom': thermostatDay(NOW, [[24, 24, 'heating'], [21.7, 21, 'idle'], [16.2, 24, 'heating'], [14.2, 24, 'idle'], [5.2, 24, 'heating']]),
     },
   },
 };

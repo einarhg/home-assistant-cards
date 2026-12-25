@@ -8,6 +8,10 @@ export type TestState = HassState & { attributes: Record<string, unknown> };
 export type TestStates = Record<string, TestState>;
 export type StateChanges = Record<string, TestState | null | undefined>;
 export const s = (state: string, attributes: Record<string, unknown> = {}) => ({ state, attributes });
+type ThermostatChange = [hoursAgo: number, target: number, action: string, mode?: string];
+/** What a thermostat did before `now`, as Home Assistant's history has it. */
+export const thermostatDay = (now: number, changes: ThermostatChange[]) =>
+  changes.map(([hours, temperature, hvac_action, mode = 'heat']) => ({ s: mode, a: { temperature, hvac_action }, lu: now / 1e3 - hours * 3600 }));
 
 export const W = 'demo_washing_machine_';
 export const V = 'demo_robot_';

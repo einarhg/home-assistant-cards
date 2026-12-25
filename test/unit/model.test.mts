@@ -4,7 +4,9 @@ import { PlanModel } from '../../src/cards/floorplan-panel/model.ts';
 import { roomLabel } from '../../src/cards/floorplan-panel/labels.ts';
 import { RobotPart } from '../../src/cards/floorplan-panel/robot-part.ts';
 import { route } from '../../src/cards/floorplan-panel/track.ts';
-import { scaleOf } from '../../src/features/climate/chart.ts';
+import { rangeOf, scaleOf } from '../../src/features/climate/chart.ts';
+import type { Metric } from '../../src/features/climate/chart.ts';
+import type { Target } from '../../src/devices/climate/thermostat.ts';
 import { asOneLight, lampsIn, namedLamps } from '../../src/features/lights/model.ts';
 import { roomTile } from '../../src/features/lights/tile.ts';
 import { SceneList, roomScenes } from '../../src/devices/light/scenes.ts';
@@ -44,13 +46,21 @@ test('shared climate colours follow the source without copying readings', () => 
   assert.equal(roomLabel(model, entry, 'light').color, '');
 });
 
-test('a chart has a few round numbers around its values', () => {
-  assert.deepEqual(scaleOf([18.8, 20.1, 19], 'temperature'), [18, 19, 20, 21]);
-  assert.deepEqual(scaleOf([21, 21], 'temperature'), [20, 21, 22]);
-  assert.deepEqual(scaleOf([64, 71.5], 'temperature'), [64, 66, 68, 70, 72]);
-  assert.deepEqual(scaleOf([36, 41], 'humidity'), [35, 40, 45]);
-  assert.deepEqual(scaleOf([0, 3], 'valve'), [0, 5, 10]);
-  assert.deepEqual(scaleOf([40, 100], 'valve'), [0, 25, 50, 75, 100]);
+test('a chart has room around its values, and a few round numbers in it', () => {
+  const day = (values: (number | null)[], metric: Metric, target: Target | null = null) => ({ values, metric, now: null, spells: [{ from: 0, to: 1, target, doing: null }] });
+  const range = (...of: Parameters<typeof day>) => rangeOf(day(...of)).map((v) => Number(v.toFixed(2)));
+  assert.deepEqual(range([20, null, 22], 'temperature'), [19.6, 22.4]);
+  assert.deepEqual(range([20, 21], 'temperature', [19, 23]), [18.2, 23.8], 'both ends of a target count');
+  assert.deepEqual(range([21, 21], 'temperature'), [19.95, 22.05], 'a day without a change stays a flat line');
+  assert.deepEqual(range([0, 50], 'valve'), [0, 60]);
+  assert.deepEqual(range([0, 0], 'valve'), [0, 12]);
+  assert.deepEqual(scaleOf([19.6, 22.4], 'temperature'), [20, 21, 22]);
+  assert.deepEqual(scaleOf([19.95, 22.05], 'temperature'), [20, 20.5, 21, 21.5, 22]);
+  assert.deepEqual(scaleOf([62, 74], 'temperature'), [65, 70]);
+  assert.deepEqual(scaleOf([-1, 6], 'temperature'), [0, 2, 4, 6]);
+  assert.deepEqual(scaleOf([33, 47], 'humidity'), [35, 40, 45]);
+  assert.deepEqual(scaleOf([68, 112], 'humidity'), [70, 80, 90, 100]);
+  assert.deepEqual(scaleOf([0, 120], 'valve'), [0, 25, 50, 75, 100]);
 });
 
 test('the map and Lights stop targeting a group when its members change', () => {

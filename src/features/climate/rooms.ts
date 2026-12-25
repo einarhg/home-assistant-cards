@@ -7,33 +7,33 @@ import { say } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
 import { celsius } from '../../core/units.ts';
 import { readThermostat, targetText } from '../../devices/climate/thermostat.ts';
-import type { Target } from '../../devices/climate/thermostat.ts';
 import type { Home, Room } from '../../home/home.ts';
 import { tempColor } from '../../ui/colors.ts';
 import { SKY } from '../../ui/styles.ts';
 import { metricText } from './chart.ts';
 import type { Metric } from './chart.ts';
 import { hourly } from './day.ts';
-import { dayHtml, readingOf } from './room.ts';
+import { dayHtml, dayOf, readingOf, workedFor } from './room.ts';
+import type { DayView } from './room.ts';
 
 /** The rooms that can show a day of this. */
 export const roomsWith = <T extends Room>(rooms: readonly T[], metric: Metric) => rooms.filter((room) => room[metric]);
 
-export function roomDayHtml(hass: HassStates | undefined, home: Home, room: Room, x: {
-  metric: Metric;
-  history: HistoryResult | undefined;
-  /** A target just set. */
-  pending: Target | null;
+export function roomDayHtml(hass: HassStates | undefined, home: Home, room: Room, x: DayView & {
   /** It is the open room. */
   shown: boolean;
   /** How the card knows a tap on it. */
   attrs: string;
 }) {
   const { target } = readThermostat(hass, room.climate, home, x.pending);
-  const note = x.metric === 'temperature' && target != null ? `<small>${say('Target {target}', { target: targetText(target) })}</small>` : '';
+  const day = dayOf(hass, home, room, x);
+  const note = x.metric !== 'temperature' ? '' : [
+    target != null && say('Target {target}', { target: targetText(target) }), ...(typeof day === 'string' ? [] : Object.values(workedFor(day))),
+  ].map((text) => text && `<span>${esc(text)}</span>`).filter(Boolean).join('');
   return [
-    `<button class="rd${x.shown ? ' sel' : ''}" aria-pressed="${x.shown}" ${x.attrs}><span class="rd-n">${esc(room.name)}</span>${note}`,
-    `<b class="rd-v">${metricText(x.metric, readingOf(hass, room, x.metric))}</b>${dayHtml(hass, home, room, x)}</button>`,
+    `<button class="rd${x.shown ? ' sel' : ''}" aria-pressed="${x.shown}" ${x.attrs}><span class="rd-n">${esc(room.name)}</span>`,
+    note && `<small>${note}</small>`,
+    `<b class="rd-v">${metricText(x.metric, readingOf(hass, room, x.metric))}</b>${dayHtml(day, room, `day-${esc(room.id)}`, home)}</button>`,
   ].join('');
 }
 
@@ -59,7 +59,10 @@ export const roomDaysCss = `
   .rd.sel{outline:2px solid ${SKY};outline-offset:-1px}
   .rd:focus-visible{outline:2px solid #fff;outline-offset:1px}
   .rd-n{font-size:17px;font-weight:600;white-space:nowrap}
-  .rd small{grid-column:2;min-width:0;font-size:13px;color:#b4c1da;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rd small{grid-column:2;min-width:0;font-size:13px;color:#b4c1da;white-space:nowrap}
+  /* What doesn't fit beside the target goes to a line that is cut off. */
+  .rd small:not(.cr-none){display:flex;flex-wrap:wrap;height:1.6em;line-height:1.6;overflow:hidden}
+  .rd small span+span::before{content:'·';margin:0 .5ch}
   .rd-v{grid-column:3;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
   .rd>:is(.cr-day,small.cr-none){grid-area:2/1/3/4;align-self:stretch;min-height:0;height:auto;margin:0}
   .rd>small.cr-none{place-self:center}

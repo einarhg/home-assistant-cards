@@ -2,7 +2,7 @@ import { humanize } from '../../src/core/text.ts';
 import { crowded, crowdedStates } from '../crowded.mts';
 import { townhouse, townhouseStates } from '../townhouse.mts';
 import type { Fixture } from '../fixture-types.mts';
-import { episode, films, PLEX, TV, withFilms } from '../states.mts';
+import { episode, films, PLEX, thermostatDay, TV, withFilms } from '../states.mts';
 import type { TestState, TestStates } from '../states.mts';
 
 type StateUpdater = (state: TestState) => TestState;
@@ -272,6 +272,7 @@ const hass = (start: number, hours?: ReturnType<typeof hourly> | null, more: Rec
 
 // --- Afternoon: everything busy -------------------------------------------------------------
 const DAY = Date.parse('2026-12-17T13:20:00Z');
+const BEDROOM_DAY = thermostatDay(DAY, [[24, 20, 'heating'], [17, 18, 'idle'], [7, 21, 'heating']]);
 const dayClimate = (st: TestState, more: Record<string, unknown> = {}) => attrs({ specific_states: { ...specificStates(st), last_temperature_datetime: ago(15, DAY) }, ...more })(st);
 /** Map extractor samples every ten seconds (HA history, minimal response). */
 const TRACK = [
@@ -632,10 +633,12 @@ export default {
     },
     {
       name: 'climate',
-      about: 'The Climate tab in the afternoon: the bedroom picked, which is heating, with its day.',
+      about: 'The Climate tab in the afternoon: the bedroom picked, which is heating, with its day and its target through it.',
       time: iso(DAY),
       states: dayBusy,
-      hass: hass(DAY, null, { 'history/history_during_period': { 'sensor.demo_bedroom_air_temperature': warmth(DAY, [19.2, 19, 18.8, 19.6, 20.1, 19.9, 19.5, 19.4]) } }),
+      hass: hass(DAY, null, { 'history/history_during_period': {
+        'sensor.demo_bedroom_air_temperature': warmth(DAY, [19.2, 19, 18.8, 19.6, 20.1, 19.9, 19.5, 19.4]), 'climate.demo_bedroom_thermostat': BEDROOM_DAY,
+      } }),
       prep: [{ click: '.head [data-tab="climate"]' }, { click: '#rc6' }],
       controls: '#rail [data-climate]',
       actions: [],
@@ -652,7 +655,7 @@ export default {
       hass: hass(DAY, null, { 'history/history_during_period': {
         'sensor.demo_bedroom_air_temperature': warmth(DAY, [19.2, 19, 18.8, 19.6, 20.1, 19.9, 19.5, 19.4]),
         'sensor.demo_living_room_air_temperature': warmth(DAY, [21.4, 21.8, 22.6, 22.9, 22.4, 21.9, 22.1, 22.4]),
-        'sensor.demo_bedroom_valve': warmth(DAY, [10, 9, 14, 0, 11, 2, 8, 9]),
+        'sensor.demo_bedroom_valve': warmth(DAY, [10, 9, 14, 0, 11, 2, 8, 9]), 'climate.demo_bedroom_thermostat': BEDROOM_DAY,
       } }),
       prep: [{ click: '.head [data-tab="climate"]' }, { click: '[data-overlay=climate]' }, { wait: 700 }, { click: '#overlay [data-v=bedroom]' }],
       controls: '#overlay [data-climate],#climate-all button',

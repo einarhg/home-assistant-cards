@@ -360,17 +360,30 @@
 <div><b>22.0°</b><span>Target</span></div>
 <button class="cr-step" data-climate="raise" aria-label="Raise target">
 <ha-icon icon="mdi:plus"></ha-icon></button></div>
-<div class="cr-day" style="--line:rgb(255,200,99)">
+<div class="cr-day" data-day="living">
 <div class="day">
-<div class="day-y"><span style="bottom:0.0%">21°</span><span style="bottom:50.0%">22°</span><span style="bottom:100.0%">23°</span></div>
+<div class="day-y"><span style="bottom:19.0%">21.5°</span><span style="bottom:42.9%">22.0°</span><span style="bottom:66.7%">22.5°</span><span style="bottom:90.5%">23.0°</span></div>
 <div class="day-in">
 <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-<path class="grid" d="M0 100.0h100"></path>
-<path class="grid" d="M0 50.0h100"></path>
-<path class="grid" d="M0 0.0h100"></path>
-<path class="aim" d="M0 50.0h100"></path>
-<path class="line" d="M2.1 80.0L6.3 80.0L10.4 80.0L14.6 60.0L18.8 60.0L22.9 60.0L27.1 20.0L31.3 20.0L35.4 20.0L39.6 5.0L43.8 5.0L47.9 5.0L52.1 30.0L56.3 30.0L60.4 30.0L64.6 55.0L68.8 55.0L72.9 55.0L77.1 45.0L81.3 45.0L85.4 45.0L89.6 30.0L93.8 30.0L97.9 30.0"></path></svg></div>
+<defs>
+<linearGradient id="day-open-line" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="0">
+<stop offset="0" stop-color="rgb(202,214,129)" stop-opacity="1.00"></stop>
+<stop offset="0.25" stop-color="rgb(233,211,113)" stop-opacity="1.00"></stop>
+<stop offset="0.5" stop-color="rgb(255,205,101)" stop-opacity="1.00"></stop>
+<stop offset="0.75" stop-color="rgb(255,193,96)" stop-opacity="1.00"></stop>
+<stop offset="1" stop-color="rgb(255,181,92)" stop-opacity="1.00"></stop></linearGradient>
+<linearGradient id="day-open-area" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="0">
+<stop offset="0" stop-color="rgb(202,214,129)" stop-opacity="0.04"></stop>
+<stop offset="0.25" stop-color="rgb(233,211,113)" stop-opacity="0.13"></stop>
+<stop offset="0.5" stop-color="rgb(255,205,101)" stop-opacity="0.22"></stop>
+<stop offset="0.75" stop-color="rgb(255,193,96)" stop-opacity="0.31"></stop>
+<stop offset="1" stop-color="rgb(255,181,92)" stop-opacity="0.40"></stop></linearGradient></defs>
+<path class="grid" d="M0 81.0H100M0 57.1H100M0 33.3H100M0 9.5H100M3.1 0V100M28.1 0V100M53.1 0V100M78.1 0V100"></path>
+<path fill="url(#day-open-area)" d="M0.5 100L0.5 85.7L1.6 85.7L2.6 85.7L3.6 85.7L4.7 85.7L5.7 85.7L6.8 85.7L7.8 85.7L8.9 85.7L9.9 85.7L10.9 85.7L12.0 85.7L13.0 66.7L14.1 66.7L15.1 66.7L16.1 66.7L17.2 66.7L18.2 66.7L19.3 66.7L20.3 66.7L21.4 66.7L22.4 66.7L23.4 66.7L24.5 66.7L25.5 28.6L26.6 28.6L27.6 28.6L28.6 28.6L29.7 28.6L30.7 28.6L31.8 28.6L32.8 28.6L33.9 28.6L34.9 28.6L35.9 28.6L37.0 28.6L38.0 14.3L39.1 14.3L40.1 14.3L41.1 14.3L42.2 14.3L43.2 14.3L44.3 14.3L45.3 14.3L46.4 14.3L47.4 14.3L48.4 14.3L49.5 14.3L50.5 38.1L51.6 38.1L52.6 38.1L53.6 38.1L54.7 38.1L55.7 38.1L56.8 38.1L57.8 38.1L58.9 38.1L59.9 38.1L60.9 38.1L62.0 38.1L63.0 61.9L64.1 61.9L65.1 61.9L66.1 61.9L67.2 61.9L68.2 61.9L69.3 61.9L70.3 61.9L71.4 61.9L72.4 61.9L73.4 61.9L74.5 61.9L75.5 52.4L76.6 52.4L77.6 52.4L78.6 52.4L79.7 52.4L80.7 52.4L81.8 52.4L82.8 52.4L83.9 52.4L84.9 52.4L85.9 52.4L87.0 52.4L88.0 38.1L89.1 38.1L90.1 38.1L91.1 38.1L92.2 38.1L93.2 38.1L94.3 38.1L95.3 38.1L96.4 38.1L97.4 38.1L98.4 38.1L99.5 38.1L100 39.5V100Z"></path>
+<path class="aim" d="M98.3 57.1H100.0"></path>
+<path class="line" stroke="url(#day-open-line)" d="M0.5 85.7L1.6 85.7L2.6 85.7L3.6 85.7L4.7 85.7L5.7 85.7L6.8 85.7L7.8 85.7L8.9 85.7L9.9 85.7L10.9 85.7L12.0 85.7L13.0 66.7L14.1 66.7L15.1 66.7L16.1 66.7L17.2 66.7L18.2 66.7L19.3 66.7L20.3 66.7L21.4 66.7L22.4 66.7L23.4 66.7L24.5 66.7L25.5 28.6L26.6 28.6L27.6 28.6L28.6 28.6L29.7 28.6L30.7 28.6L31.8 28.6L32.8 28.6L33.9 28.6L34.9 28.6L35.9 28.6L37.0 28.6L38.0 14.3L39.1 14.3L40.1 14.3L41.1 14.3L42.2 14.3L43.2 14.3L44.3 14.3L45.3 14.3L46.4 14.3L47.4 14.3L48.4 14.3L49.5 14.3L50.5 38.1L51.6 38.1L52.6 38.1L53.6 38.1L54.7 38.1L55.7 38.1L56.8 38.1L57.8 38.1L58.9 38.1L59.9 38.1L60.9 38.1L62.0 38.1L63.0 61.9L64.1 61.9L65.1 61.9L66.1 61.9L67.2 61.9L68.2 61.9L69.3 61.9L70.3 61.9L71.4 61.9L72.4 61.9L73.4 61.9L74.5 61.9L75.5 52.4L76.6 52.4L77.6 52.4L78.6 52.4L79.7 52.4L80.7 52.4L81.8 52.4L82.8 52.4L83.9 52.4L84.9 52.4L85.9 52.4L87.0 52.4L88.0 38.1L89.1 38.1L90.1 38.1L91.1 38.1L92.2 38.1L93.2 38.1L94.3 38.1L95.3 38.1L96.4 38.1L97.4 38.1L98.4 38.1L99.5 38.1L100 39.5"></path></svg><span class="peak most" style="left:clamp(2ch,38.0%,100% - 2ch);bottom:85.7%">22.9°</span><span class="peak least" style="left:clamp(2ch,0.5%,100% - 2ch);bottom:14.3%">21.4°</span><i class="pt" style="left:100.0%;bottom:60.5%;background:rgb(255,200,99)"></i></div>
 <div class="day-x"><span class="day-t" style="margin-left:3.1cqw">05:00</span><span class="day-t" style="margin-left:28.1cqw">11:00</span><span class="day-t" style="margin-left:53.1cqw">17:00</span><span class="day-t" style="margin-left:78.1cqw">23:00</span><b>now</b></div></div></div>
+<div class="cr-key"><span class="aim">Target</span></div>
 <div class="cr-modes" role="group" aria-label="Thermostat mode">
 <button class="cr-mode on heat" data-climate="mode" data-v="heat" aria-pressed="true">Heat</button>
 <button class="cr-mode" data-climate="mode" data-v="off" aria-pressed="false">Off</button></div></div></div></div></div>

@@ -125,9 +125,14 @@ sensor shows just its name, and **Unknown** means that a reading is missing. Tap
 now, its target with − and +, its last 24 hours, and the modes of its thermostat. Its name opens the thermostat's details.
 Below the 24 hours are the times that have room: with a 12-hour clock or larger text there may be fewer.
 
-**All rooms** lays every room's last 24 hours over the plan, with the target as a dashed line: temperature, humidity, or how
-far each radiator is open. Tap one to open that room beside them. [Heating by room](#heating-by-room) has them on a page of
-its own. With `home.pages.climate`, **More** opens the home's page about the climate.
+The line has the colours that the rooms have on the plan, with a number at its highest and its lowest. The dashed line is the target
+as it was at each time. It stops where the thermostat was off, and leaves out targets that somebody only passed on the way to another.
+Behind it, orange is when the thermostat was heating and blue when it was cooling, with the time that makes together. Move the mouse
+over the chart, or a finger sideways, to read a time: what it was, the target, what the thermostat did, and how far the radiator was
+open. Home Assistant has to keep the thermostat's history for that. Where it doesn't, only the target of now shows, at the end.
+
+**All rooms** lays every room's last 24 hours over the plan: temperature, humidity, or how far each radiator is open. Tap one to
+open that room beside them. [Heating by room](#heating-by-room) has them on a page of its own. With `home.pages.climate`, **More** opens the home's page about the climate.
 
 ### Chores
 
@@ -210,10 +215,10 @@ The home's buttons with `room-panel` in `show` are here, and the menu for films 
 
 `custom:heating-history-card`
 
-24 hours of time-weighted hourly readings of every room with a thermostat, and its current target, which is drawn for
-comparison. Rooms with a `valve` also show how far the radiator was open. A room without a sensor of its own shows what
-its thermostat reads now: Home Assistant keeps no history of that. Tap a room to open it, as in the Home Map's Climate
-tab. The history refreshes every five minutes.
+The last 24 hours of every room with a thermostat, as in the Home Map's [Climate](#climate): averages of 15 minutes, which count each
+reading for as long as it lasted, and the target as it was. Rooms with a `valve` also show how far the radiator was open, by the half
+hour. A room without a sensor of its own shows only what its thermostat reads now. Tap a room to open it. The history refreshes every
+five minutes.
 
 On every card, a thermostat that keeps a range shows both ends. − and + move them together, and the ring moves the end
 nearest to your finger.

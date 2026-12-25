@@ -1,5 +1,5 @@
 # fancy-cards / heating
-# Heating by room, the living room open, with a day of history.
+# Heating by room, the living room open, with a day of history: its target was lower at night.
 
 ## HTML
 <style></style>
@@ -13,14 +13,42 @@
 <button data-a="metric" data-v="humidity" aria-pressed="false">Humidity</button></nav>
 <div class="comparison">
 <div>
-<button class="room" data-a="room" data-v="0" aria-pressed="true"><span>Living room<small>Target 22.0°</small></span><span class="plot">
+<button class="room" data-a="room" data-v="0" aria-pressed="true"><span>Living room<small>Target 22.0°</small></span><span class="plot"><i class="spell heating" style="left:41.7%;width:20.8%"></i><i class="spell heating" style="left:91.7%;width:8.3%"></i>
 <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-<path class="aim" d="M0 28.3h100"></path>
-<path class="line" d="M2.1 54.3L6.3 54.3L10.4 54.3L14.6 71.7L18.8 71.7L22.9 71.7L27.1 89.1L31.3 89.1L35.4 89.1L39.6 63.0L43.8 63.0L47.9 63.0L52.1 28.3L56.3 28.3L60.4 28.3L64.6 10.9L68.8 10.9L72.9 10.9L77.1 23.9L81.3 23.9L85.4 23.9L89.6 32.6L93.8 32.6L97.9 32.6"></path></svg></span><b>21.9°</b></button>
-<button class="room" data-a="room" data-v="1" aria-pressed="false"><span>Bathroom<small>Target 22.0°</small></span><span class="plot">
+<defs>
+<linearGradient id="day-living-line" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="0">
+<stop offset="0" stop-color="rgb(108,221,176)" stop-opacity="1.00"></stop>
+<stop offset="0.25" stop-color="rgb(158,217,151)" stop-opacity="1.00"></stop>
+<stop offset="0.5" stop-color="rgb(208,213,126)" stop-opacity="1.00"></stop>
+<stop offset="0.75" stop-color="rgb(255,208,102)" stop-opacity="1.00"></stop>
+<stop offset="1" stop-color="rgb(255,188,94)" stop-opacity="1.00"></stop></linearGradient>
+<linearGradient id="day-living-area" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="0">
+<stop offset="0" stop-color="rgb(108,221,176)" stop-opacity="0.04"></stop>
+<stop offset="0.25" stop-color="rgb(158,217,151)" stop-opacity="0.13"></stop>
+<stop offset="0.5" stop-color="rgb(208,213,126)" stop-opacity="0.22"></stop>
+<stop offset="0.75" stop-color="rgb(255,208,102)" stop-opacity="0.31"></stop>
+<stop offset="1" stop-color="rgb(255,188,94)" stop-opacity="0.40"></stop></linearGradient></defs>
+<path fill="url(#day-living-area)" d="M0.5 100L0.5 44.0L1.6 44.0L2.6 44.0L3.6 44.0L4.7 44.0L5.7 44.0L6.8 44.0L7.8 44.0L8.9 44.0L9.9 44.0L10.9 44.0L12.0 44.0L13.0 56.0L14.1 56.0L15.1 56.0L16.1 56.0L17.2 56.0L18.2 56.0L19.3 56.0L20.3 56.0L21.4 56.0L22.4 56.0L23.4 56.0L24.5 56.0L25.5 67.9L26.6 67.9L27.6 67.9L28.6 67.9L29.7 67.9L30.7 67.9L31.8 67.9L32.8 67.9L33.9 67.9L34.9 67.9L35.9 67.9L37.0 67.9L38.0 50.0L39.1 50.0L40.1 50.0L41.1 50.0L42.2 50.0L43.2 50.0L44.3 50.0L45.3 50.0L46.4 50.0L47.4 50.0L48.4 50.0L49.5 50.0L50.5 26.2L51.6 26.2L52.6 26.2L53.6 26.2L54.7 26.2L55.7 26.2L56.8 26.2L57.8 26.2L58.9 26.2L59.9 26.2L60.9 26.2L62.0 26.2L63.0 14.3L64.1 14.3L65.1 14.3L66.1 14.3L67.2 14.3L68.2 14.3L69.3 14.3L70.3 14.3L71.4 14.3L72.4 14.3L73.4 14.3L74.5 14.3L75.5 23.2L76.6 23.2L77.6 23.2L78.6 23.2L79.7 23.2L80.7 23.2L81.8 23.2L82.8 23.2L83.9 23.2L84.9 23.2L85.9 23.2L87.0 23.2L88.0 29.2L89.1 29.2L90.1 29.2L91.1 29.2L92.2 29.2L93.2 29.2L94.3 29.2L95.3 29.2L96.4 29.2L97.4 29.2L98.4 29.2L99.5 29.2L100 29.2V100Z"></path>
+<path class="aim" d="M0.0 85.7H41.7V26.2H62.5H91.7H100.0"></path>
+<path class="line" stroke="url(#day-living-line)" d="M0.5 44.0L1.6 44.0L2.6 44.0L3.6 44.0L4.7 44.0L5.7 44.0L6.8 44.0L7.8 44.0L8.9 44.0L9.9 44.0L10.9 44.0L12.0 44.0L13.0 56.0L14.1 56.0L15.1 56.0L16.1 56.0L17.2 56.0L18.2 56.0L19.3 56.0L20.3 56.0L21.4 56.0L22.4 56.0L23.4 56.0L24.5 56.0L25.5 67.9L26.6 67.9L27.6 67.9L28.6 67.9L29.7 67.9L30.7 67.9L31.8 67.9L32.8 67.9L33.9 67.9L34.9 67.9L35.9 67.9L37.0 67.9L38.0 50.0L39.1 50.0L40.1 50.0L41.1 50.0L42.2 50.0L43.2 50.0L44.3 50.0L45.3 50.0L46.4 50.0L47.4 50.0L48.4 50.0L49.5 50.0L50.5 26.2L51.6 26.2L52.6 26.2L53.6 26.2L54.7 26.2L55.7 26.2L56.8 26.2L57.8 26.2L58.9 26.2L59.9 26.2L60.9 26.2L62.0 26.2L63.0 14.3L64.1 14.3L65.1 14.3L66.1 14.3L67.2 14.3L68.2 14.3L69.3 14.3L70.3 14.3L71.4 14.3L72.4 14.3L73.4 14.3L74.5 14.3L75.5 23.2L76.6 23.2L77.6 23.2L78.6 23.2L79.7 23.2L80.7 23.2L81.8 23.2L82.8 23.2L83.9 23.2L84.9 23.2L85.9 23.2L87.0 23.2L88.0 29.2L89.1 29.2L90.1 29.2L91.1 29.2L92.2 29.2L93.2 29.2L94.3 29.2L95.3 29.2L96.4 29.2L97.4 29.2L98.4 29.2L99.5 29.2L100 29.2"></path></svg></span><b>21.9°</b></button>
+<button class="room" data-a="room" data-v="1" aria-pressed="false"><span>Bathroom<small>Target 22.0°</small></span><span class="plot"><i class="spell heating" style="left:33.3%;width:16.7%"></i>
 <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-<path class="aim" d="M0 90.0h100"></path>
-<path class="line" d="M2.1 58.0L6.3 58.0L10.4 58.0L14.6 66.0L18.8 66.0L22.9 66.0L27.1 70.0L31.3 70.0L35.4 70.0L39.6 34.0L43.8 34.0L47.9 34.0L52.1 10.0L56.3 10.0L60.4 10.0L64.6 26.0L68.8 26.0L72.9 26.0L77.1 46.0L81.3 46.0L85.4 46.0L89.6 50.0L93.8 50.0L97.9 50.0"></path></svg></span><b>23.0°</b></button></div>
+<defs>
+<linearGradient id="day-bathroom-line" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="0">
+<stop offset="0" stop-color="rgb(231,211,114)" stop-opacity="1.00"></stop>
+<stop offset="0.25" stop-color="rgb(255,202,99)" stop-opacity="1.00"></stop>
+<stop offset="0.5" stop-color="rgb(255,185,93)" stop-opacity="1.00"></stop>
+<stop offset="0.75" stop-color="rgb(255,169,87)" stop-opacity="1.00"></stop>
+<stop offset="1" stop-color="rgb(255,152,81)" stop-opacity="1.00"></stop></linearGradient>
+<linearGradient id="day-bathroom-area" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="0">
+<stop offset="0" stop-color="rgb(231,211,114)" stop-opacity="0.04"></stop>
+<stop offset="0.25" stop-color="rgb(255,202,99)" stop-opacity="0.13"></stop>
+<stop offset="0.5" stop-color="rgb(255,185,93)" stop-opacity="0.22"></stop>
+<stop offset="0.75" stop-color="rgb(255,169,87)" stop-opacity="0.31"></stop>
+<stop offset="1" stop-color="rgb(255,152,81)" stop-opacity="0.40"></stop></linearGradient></defs>
+<path fill="url(#day-bathroom-area)" d="M0.5 100L0.5 57.1L1.6 57.1L2.6 57.1L3.6 57.1L4.7 57.1L5.7 57.1L6.8 57.1L7.8 57.1L8.9 57.1L9.9 57.1L10.9 57.1L12.0 57.1L13.0 64.3L14.1 64.3L15.1 64.3L16.1 64.3L17.2 64.3L18.2 64.3L19.3 64.3L20.3 64.3L21.4 64.3L22.4 64.3L23.4 64.3L24.5 64.3L25.5 67.9L26.6 67.9L27.6 67.9L28.6 67.9L29.7 67.9L30.7 67.9L31.8 67.9L32.8 67.9L33.9 67.9L34.9 67.9L35.9 67.9L37.0 67.9L38.0 35.7L39.1 35.7L40.1 35.7L41.1 35.7L42.2 35.7L43.2 35.7L44.3 35.7L45.3 35.7L46.4 35.7L47.4 35.7L48.4 35.7L49.5 35.7L50.5 14.3L51.6 14.3L52.6 14.3L53.6 14.3L54.7 14.3L55.7 14.3L56.8 14.3L57.8 14.3L58.9 14.3L59.9 14.3L60.9 14.3L62.0 14.3L63.0 28.6L64.1 28.6L65.1 28.6L66.1 28.6L67.2 28.6L68.2 28.6L69.3 28.6L70.3 28.6L71.4 28.6L72.4 28.6L73.4 28.6L74.5 28.6L75.5 46.4L76.6 46.4L77.6 46.4L78.6 46.4L79.7 46.4L80.7 46.4L81.8 46.4L82.8 46.4L83.9 46.4L84.9 46.4L85.9 46.4L87.0 46.4L88.0 50.0L89.1 50.0L90.1 50.0L91.1 50.0L92.2 50.0L93.2 50.0L94.3 50.0L95.3 50.0L96.4 50.0L97.4 50.0L98.4 50.0L99.5 50.0L100 50.0V100Z"></path>
+<path class="aim" d="M0.0 85.7H33.3H50.0M75.0 85.7H100.0"></path>
+<path class="line" stroke="url(#day-bathroom-line)" d="M0.5 57.1L1.6 57.1L2.6 57.1L3.6 57.1L4.7 57.1L5.7 57.1L6.8 57.1L7.8 57.1L8.9 57.1L9.9 57.1L10.9 57.1L12.0 57.1L13.0 64.3L14.1 64.3L15.1 64.3L16.1 64.3L17.2 64.3L18.2 64.3L19.3 64.3L20.3 64.3L21.4 64.3L22.4 64.3L23.4 64.3L24.5 64.3L25.5 67.9L26.6 67.9L27.6 67.9L28.6 67.9L29.7 67.9L30.7 67.9L31.8 67.9L32.8 67.9L33.9 67.9L34.9 67.9L35.9 67.9L37.0 67.9L38.0 35.7L39.1 35.7L40.1 35.7L41.1 35.7L42.2 35.7L43.2 35.7L44.3 35.7L45.3 35.7L46.4 35.7L47.4 35.7L48.4 35.7L49.5 35.7L50.5 14.3L51.6 14.3L52.6 14.3L53.6 14.3L54.7 14.3L55.7 14.3L56.8 14.3L57.8 14.3L58.9 14.3L59.9 14.3L60.9 14.3L62.0 14.3L63.0 28.6L64.1 28.6L65.1 28.6L66.1 28.6L67.2 28.6L68.2 28.6L69.3 28.6L70.3 28.6L71.4 28.6L72.4 28.6L73.4 28.6L74.5 28.6L75.5 46.4L76.6 46.4L77.6 46.4L78.6 46.4L79.7 46.4L80.7 46.4L81.8 46.4L82.8 46.4L83.9 46.4L84.9 46.4L85.9 46.4L87.0 46.4L88.0 50.0L89.1 50.0L90.1 50.0L91.1 50.0L92.2 50.0L93.2 50.0L94.3 50.0L95.3 50.0L96.4 50.0L97.4 50.0L98.4 50.0L99.5 50.0L100 50.0"></path></svg></span><b>23.0°</b></button></div>
 <section class="detail">
 <div class="cr-top">
 <button class="cr-name" data-a="details">Living room
@@ -33,22 +61,34 @@
 <div><b>22.0°</b><span>Target</span></div>
 <button class="cr-step" data-a="raise" aria-label="Raise target">
 <ha-icon icon="mdi:plus"></ha-icon></button></div>
-<div class="cr-day" style="--line:rgb(249,210,105)">
+<div class="cr-day" data-day="living">
 <div class="day">
-<div class="day-y"><span style="bottom:0.0%">20°</span><span style="bottom:33.3%">21°</span><span style="bottom:66.7%">22°</span><span style="bottom:100.0%">23°</span></div>
-<div class="day-in">
+<div class="day-y"><span style="bottom:14.3%">20°</span><span style="bottom:44.0%">21°</span><span style="bottom:73.8%">22°</span></div>
+<div class="day-in"><i class="spell heating" style="left:41.7%;width:20.8%"></i><i class="spell heating" style="left:91.7%;width:8.3%"></i>
 <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-<path class="grid" d="M0 100.0h100"></path>
-<path class="grid" d="M0 66.7h100"></path>
-<path class="grid" d="M0 33.3h100"></path>
-<path class="grid" d="M0 0.0h100"></path>
-<path class="aim" d="M0 33.3h100"></path>
-<path class="line" d="M2.1 53.3L6.3 53.3L10.4 53.3L14.6 66.7L18.8 66.7L22.9 66.7L27.1 80.0L31.3 80.0L35.4 80.0L39.6 60.0L43.8 60.0L47.9 60.0L52.1 33.3L56.3 33.3L60.4 33.3L64.6 20.0L68.8 20.0L72.9 20.0L77.1 30.0L81.3 30.0L85.4 30.0L89.6 36.7L93.8 36.7L97.9 36.7"></path></svg></div>
+<defs>
+<linearGradient id="day-open-line" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="0">
+<stop offset="0" stop-color="rgb(108,221,176)" stop-opacity="1.00"></stop>
+<stop offset="0.25" stop-color="rgb(158,217,151)" stop-opacity="1.00"></stop>
+<stop offset="0.5" stop-color="rgb(208,213,126)" stop-opacity="1.00"></stop>
+<stop offset="0.75" stop-color="rgb(255,208,102)" stop-opacity="1.00"></stop>
+<stop offset="1" stop-color="rgb(255,188,94)" stop-opacity="1.00"></stop></linearGradient>
+<linearGradient id="day-open-area" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="0">
+<stop offset="0" stop-color="rgb(108,221,176)" stop-opacity="0.04"></stop>
+<stop offset="0.25" stop-color="rgb(158,217,151)" stop-opacity="0.13"></stop>
+<stop offset="0.5" stop-color="rgb(208,213,126)" stop-opacity="0.22"></stop>
+<stop offset="0.75" stop-color="rgb(255,208,102)" stop-opacity="0.31"></stop>
+<stop offset="1" stop-color="rgb(255,188,94)" stop-opacity="0.40"></stop></linearGradient></defs>
+<path class="grid" d="M0 85.7H100M0 56.0H100M0 26.2H100M2.1 0V100M27.1 0V100M52.1 0V100M77.1 0V100"></path>
+<path fill="url(#day-open-area)" d="M0.5 100L0.5 44.0L1.6 44.0L2.6 44.0L3.6 44.0L4.7 44.0L5.7 44.0L6.8 44.0L7.8 44.0L8.9 44.0L9.9 44.0L10.9 44.0L12.0 44.0L13.0 56.0L14.1 56.0L15.1 56.0L16.1 56.0L17.2 56.0L18.2 56.0L19.3 56.0L20.3 56.0L21.4 56.0L22.4 56.0L23.4 56.0L24.5 56.0L25.5 67.9L26.6 67.9L27.6 67.9L28.6 67.9L29.7 67.9L30.7 67.9L31.8 67.9L32.8 67.9L33.9 67.9L34.9 67.9L35.9 67.9L37.0 67.9L38.0 50.0L39.1 50.0L40.1 50.0L41.1 50.0L42.2 50.0L43.2 50.0L44.3 50.0L45.3 50.0L46.4 50.0L47.4 50.0L48.4 50.0L49.5 50.0L50.5 26.2L51.6 26.2L52.6 26.2L53.6 26.2L54.7 26.2L55.7 26.2L56.8 26.2L57.8 26.2L58.9 26.2L59.9 26.2L60.9 26.2L62.0 26.2L63.0 14.3L64.1 14.3L65.1 14.3L66.1 14.3L67.2 14.3L68.2 14.3L69.3 14.3L70.3 14.3L71.4 14.3L72.4 14.3L73.4 14.3L74.5 14.3L75.5 23.2L76.6 23.2L77.6 23.2L78.6 23.2L79.7 23.2L80.7 23.2L81.8 23.2L82.8 23.2L83.9 23.2L84.9 23.2L85.9 23.2L87.0 23.2L88.0 29.2L89.1 29.2L90.1 29.2L91.1 29.2L92.2 29.2L93.2 29.2L94.3 29.2L95.3 29.2L96.4 29.2L97.4 29.2L98.4 29.2L99.5 29.2L100 29.2V100Z"></path>
+<path class="aim" d="M0.0 85.7H41.7V26.2H62.5H91.7H100.0"></path>
+<path class="line" stroke="url(#day-open-line)" d="M0.5 44.0L1.6 44.0L2.6 44.0L3.6 44.0L4.7 44.0L5.7 44.0L6.8 44.0L7.8 44.0L8.9 44.0L9.9 44.0L10.9 44.0L12.0 44.0L13.0 56.0L14.1 56.0L15.1 56.0L16.1 56.0L17.2 56.0L18.2 56.0L19.3 56.0L20.3 56.0L21.4 56.0L22.4 56.0L23.4 56.0L24.5 56.0L25.5 67.9L26.6 67.9L27.6 67.9L28.6 67.9L29.7 67.9L30.7 67.9L31.8 67.9L32.8 67.9L33.9 67.9L34.9 67.9L35.9 67.9L37.0 67.9L38.0 50.0L39.1 50.0L40.1 50.0L41.1 50.0L42.2 50.0L43.2 50.0L44.3 50.0L45.3 50.0L46.4 50.0L47.4 50.0L48.4 50.0L49.5 50.0L50.5 26.2L51.6 26.2L52.6 26.2L53.6 26.2L54.7 26.2L55.7 26.2L56.8 26.2L57.8 26.2L58.9 26.2L59.9 26.2L60.9 26.2L62.0 26.2L63.0 14.3L64.1 14.3L65.1 14.3L66.1 14.3L67.2 14.3L68.2 14.3L69.3 14.3L70.3 14.3L71.4 14.3L72.4 14.3L73.4 14.3L74.5 14.3L75.5 23.2L76.6 23.2L77.6 23.2L78.6 23.2L79.7 23.2L80.7 23.2L81.8 23.2L82.8 23.2L83.9 23.2L84.9 23.2L85.9 23.2L87.0 23.2L88.0 29.2L89.1 29.2L90.1 29.2L91.1 29.2L92.2 29.2L93.2 29.2L94.3 29.2L95.3 29.2L96.4 29.2L97.4 29.2L98.4 29.2L99.5 29.2L100 29.2"></path></svg><span class="peak most" style="left:clamp(2ch,63.0%,100% - 2ch);bottom:85.7%">22.4°</span><span class="peak least" style="left:clamp(2ch,25.5%,100% - 2ch);bottom:32.1%">20.6°</span><i class="pt" style="left:100.0%;bottom:70.8%;background:rgb(249,210,105)"></i></div>
 <div class="day-x"><span class="day-t" style="margin-left:2.1cqw">21:00</span><span class="day-t" style="margin-left:27.1cqw">03:00</span><span class="day-t" style="margin-left:52.1cqw">09:00</span><span class="day-t" style="margin-left:77.1cqw">15:00</span><b>now</b></div></div></div>
+<div class="cr-key"><span class="aim">Target</span><span class="heating">Heated for 7 h</span></div>
 <div class="cr-modes" role="group" aria-label="Thermostat mode">
 <button class="cr-mode on heat" data-a="mode" data-v="heat" aria-pressed="true">Heat</button>
 <button class="cr-mode" data-a="mode" data-v="off" aria-pressed="false">Off</button></div></section></div>
-<footer><span>Hourly averages · Dashed line shows target</span></footer></article></main>
+<footer><span>Averages of 15 minutes · Dashed line shows target</span></footer></article></main>
 <div class="toast"></div>
 
 ## Buttons
@@ -106,16 +146,29 @@ nav button[aria-pressed=true],nav button.primary:enabled{background:#7dd3fc;colo
 nav button ha-icon{display:none}
 footer,small,header span{font-size:12px}
 }
-svg .line{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+svg .line{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 svg :is(.line,.aim,.grid){vector-effect:non-scaling-stroke}
-svg .aim{stroke:#f2b98a;stroke-width:2;stroke-dasharray:5 5}
-svg .grid{stroke:#b1d7ff1f}
-svg rect{fill:#ffbb7c}
+svg .aim{fill:none;stroke:#e8eefcc7;stroke-width:1.5;stroke-dasharray:5 4}
+svg .grid{fill:none;stroke:#b1d7ff1a}
+.spell{position:absolute;top:0;bottom:0;background:linear-gradient(to top,var(--did),transparent 75%);border-bottom:2px solid var(--does)}
+.heating{--does:#ff9d4d;--did:#ff9d4d3d}
+.cooling{--does:#7dd3fc;--did:#7dd3fc33}
 .day{display:grid;grid-template:minmax(120px,1fr) 24px/auto minmax(0,1fr);column-gap:10px;font-size:13px;color:#b4c1da;font-variant-numeric:tabular-nums}
-.day-y{position:relative;min-width:max(30px,4ch);margin:8px 0}
+.day-y{position:relative;min-width:max(30px,4.6ch);margin:8px 0}
 .day-y span{position:absolute;right:0;line-height:1;transform:translateY(50%)}
-.day-in{position:relative;margin:8px 0;color:var(--line,#7dd3fc)}
+/* A low chart has room for every other number. */ [data-day]{container-type:size}
+@container(max-height:150px){.day-y span:nth-child(even){display:none}
+}
+.day-in{position:relative;margin:8px 0;touch-action:pan-y}
 .day-in svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pt{position:absolute;width:9px;height:9px;margin:0 -4.5px -4.5px;border-radius:50%;box-shadow:0 0 0 2px #141d38}
+.peak{position:absolute;font-size:12px;font-weight:600;line-height:1;color:#e8eefc;text-shadow:0 0 3px #141d38,0 0 3px #141d38,0 0 6px #141d38}
+.most{transform:translate(-50%,-6px)}
+.least{transform:translate(-50%,calc(100% + 6px))}
+.read-at{position:absolute;top:0;bottom:0;width:1px;background:#ffffff8c}
+.read{position:absolute;top:-6px;max-width:100%;padding:6px 10px;border-radius:10px;font-size:13px;line-height:1.3;color:#c6d1e6;background:#0b1226f2;box-shadow:0 0 0 1px #ffffff2e,0 6px 18px #0006;pointer-events:none;white-space:nowrap;z-index:1}
+.read b{font-size:15px;color:#fff}
+.read span{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis}
 .day-x{grid-column:2;container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:1ch;align-content:end;line-height:1.6}
 /* A time has the room up to "now", the second one up to the third. What doesn't fit there wraps to a line that is cut off. */ .day-t{grid-area:1/1;display:flex;flex-wrap:wrap;height:1.6em;overflow:hidden;white-space:nowrap}
 .day-t::before{content:'';height:100%}
@@ -136,6 +189,10 @@ svg rect{fill:#ffbb7c}
 .cr-step:active{scale:.92}
 .cr-step:disabled{opacity:.35;cursor:default}
 .cr-day{margin:18px 0;height:200px}
+.cr-key{display:flex;flex-wrap:wrap;gap:4px 18px;margin:-10px 0 18px;font-size:13px;color:#b4c1da}
+.cr-key span{display:flex;align-items:center;gap:8px}
+.cr-key span::before{content:'';width:18px;height:10px;border-bottom:2px solid var(--does);background:var(--did)}
+.cr-key .aim::before{height:0;border-bottom:2px dashed #e8eefcc7;background:none}
 .cr-none{display:block;margin:0 0 16px;font-size:14px;color:#b4c1da}
 .cr-day .day{height:100%}
 .cr-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:10px}
@@ -154,8 +211,8 @@ footer{margin-top:10px}
 .room[aria-pressed=true]{background:#7dd3fc1f;border-color:#7dd3fc}
 .room small{display:block;margin-top:6px}
 .room b{font-size:20px;font-weight:500;text-align:right}
-.plot{color:#87cfff;font-size:12px;text-align:center}
-.plot svg{display:block;width:100%;height:58px}
+.plot{position:relative;font-size:12px;text-align:center}
+.plot svg{display:block;position:relative;width:100%;height:58px}
 .detail{display:flex;flex-direction:column;min-width:0;padding:clamp(14px,2cqw,28px);border-radius:20px;background:#ffffff12;border:1px solid #ffffff1f}
 .cr-day{flex:1;min-height:200px}
 @container(min-width:820px){.comparison{grid-template-columns:minmax(320px,2fr) minmax(0,3fr)}

@@ -52,5 +52,5 @@ export const climateCss = `
     .rd small:not(.cr-none){display:none}
     .rd :is(.day-y,.day-x){display:none}
     .rd .day{display:block}
-    .rd .day-in{height:100%;margin:0}`)}
+    .rd .day-in{height:calc(100% - 10px);margin:10px 0 0}`)}
 `;

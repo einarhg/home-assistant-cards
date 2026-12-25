@@ -1,5 +1,5 @@
 # floorplan-panel / climate
-# The Climate tab in the afternoon: the bedroom picked, which is heating, with its day.
+# The Climate tab in the afternoon: the bedroom picked, which is heating, with its day and its target through it.
 
 ## HTML
 <style></style>
@@ -392,18 +392,30 @@
 <div><b>21.0°</b><span>Target</span></div>
 <button class="cr-step" data-climate="raise" aria-label="Raise target">
 <ha-icon icon="mdi:plus"></ha-icon></button></div>
-<div class="cr-day" style="--line:rgb(105,222,178)">
+<div class="cr-day" data-day="bedroom">
 <div class="day">
-<div class="day-y"><span style="bottom:0.0%">18°</span><span style="bottom:33.3%">19°</span><span style="bottom:66.7%">20°</span><span style="bottom:100.0%">21°</span></div>
-<div class="day-in">
+<div class="day-y"><span style="bottom:14.3%">18°</span><span style="bottom:38.1%">19°</span><span style="bottom:61.9%">20°</span><span style="bottom:85.7%">21°</span></div>
+<div class="day-in"><i class="spell heating" style="left:0.0%;width:29.2%"></i><i class="spell heating" style="left:70.8%;width:29.2%"></i>
 <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-<path class="grid" d="M0 100.0h100"></path>
-<path class="grid" d="M0 66.7h100"></path>
-<path class="grid" d="M0 33.3h100"></path>
-<path class="grid" d="M0 0.0h100"></path>
-<path class="aim" d="M0 0.0h100"></path>
-<path class="line" d="M2.1 60.0L6.3 60.0L10.4 60.0L14.6 66.7L18.8 66.7L22.9 66.7L27.1 73.3L31.3 73.3L35.4 73.3L39.6 46.7L43.8 46.7L47.9 46.7L52.1 30.0L56.3 30.0L60.4 30.0L64.6 36.7L68.8 36.7L72.9 36.7L77.1 50.0L81.3 50.0L85.4 50.0L89.6 53.3L93.8 53.3L97.9 53.3"></path></svg></div>
+<defs>
+<linearGradient id="day-open-line" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="0">
+<stop offset="0" stop-color="rgb(77,204,212)" stop-opacity="1.00"></stop>
+<stop offset="0.25" stop-color="rgb(77,217,199)" stop-opacity="1.00"></stop>
+<stop offset="0.5" stop-color="rgb(107,222,177)" stop-opacity="1.00"></stop>
+<stop offset="0.75" stop-color="rgb(169,216,145)" stop-opacity="1.00"></stop>
+<stop offset="1" stop-color="rgb(231,211,114)" stop-opacity="1.00"></stop></linearGradient>
+<linearGradient id="day-open-area" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="0">
+<stop offset="0" stop-color="rgb(77,204,212)" stop-opacity="0.04"></stop>
+<stop offset="0.25" stop-color="rgb(77,217,199)" stop-opacity="0.13"></stop>
+<stop offset="0.5" stop-color="rgb(107,222,177)" stop-opacity="0.22"></stop>
+<stop offset="0.75" stop-color="rgb(169,216,145)" stop-opacity="0.31"></stop>
+<stop offset="1" stop-color="rgb(231,211,114)" stop-opacity="0.40"></stop></linearGradient></defs>
+<path class="grid" d="M0 85.7H100M0 61.9H100M0 38.1H100M0 14.3H100M2.8 0V100M27.8 0V100M52.8 0V100M77.8 0V100"></path>
+<path fill="url(#day-open-area)" d="M0.5 100L0.5 57.1L1.6 57.1L2.6 57.1L3.6 57.1L4.7 57.1L5.7 57.1L6.8 57.1L7.8 57.1L8.9 57.1L9.9 57.1L10.9 57.1L12.0 57.1L13.0 61.9L14.1 61.9L15.1 61.9L16.1 61.9L17.2 61.9L18.2 61.9L19.3 61.9L20.3 61.9L21.4 61.9L22.4 61.9L23.4 61.9L24.5 61.9L25.5 66.7L26.6 66.7L27.6 66.7L28.6 66.7L29.7 66.7L30.7 66.7L31.8 66.7L32.8 66.7L33.9 66.7L34.9 66.7L35.9 66.7L37.0 66.7L38.0 47.6L39.1 47.6L40.1 47.6L41.1 47.6L42.2 47.6L43.2 47.6L44.3 47.6L45.3 47.6L46.4 47.6L47.4 47.6L48.4 47.6L49.5 47.6L50.5 35.7L51.6 35.7L52.6 35.7L53.6 35.7L54.7 35.7L55.7 35.7L56.8 35.7L57.8 35.7L58.9 35.7L59.9 35.7L60.9 35.7L62.0 35.7L63.0 40.5L64.1 40.5L65.1 40.5L66.1 40.5L67.2 40.5L68.2 40.5L69.3 40.5L70.3 40.5L71.4 40.5L72.4 40.5L73.4 40.5L74.5 40.5L75.5 50.0L76.6 50.0L77.6 50.0L78.6 50.0L79.7 50.0L80.7 50.0L81.8 50.0L82.8 50.0L83.9 50.0L84.9 50.0L85.9 50.0L87.0 50.0L88.0 52.4L89.1 52.4L90.1 52.4L91.1 52.4L92.2 52.4L93.2 52.4L94.3 52.4L95.3 52.4L96.4 52.4L97.4 52.4L98.4 52.4L99.5 52.4L100 50.5V100Z"></path>
+<path class="aim" d="M0.0 38.1H29.2V85.7H70.8V14.3H100.0"></path>
+<path class="line" stroke="url(#day-open-line)" d="M0.5 57.1L1.6 57.1L2.6 57.1L3.6 57.1L4.7 57.1L5.7 57.1L6.8 57.1L7.8 57.1L8.9 57.1L9.9 57.1L10.9 57.1L12.0 57.1L13.0 61.9L14.1 61.9L15.1 61.9L16.1 61.9L17.2 61.9L18.2 61.9L19.3 61.9L20.3 61.9L21.4 61.9L22.4 61.9L23.4 61.9L24.5 61.9L25.5 66.7L26.6 66.7L27.6 66.7L28.6 66.7L29.7 66.7L30.7 66.7L31.8 66.7L32.8 66.7L33.9 66.7L34.9 66.7L35.9 66.7L37.0 66.7L38.0 47.6L39.1 47.6L40.1 47.6L41.1 47.6L42.2 47.6L43.2 47.6L44.3 47.6L45.3 47.6L46.4 47.6L47.4 47.6L48.4 47.6L49.5 47.6L50.5 35.7L51.6 35.7L52.6 35.7L53.6 35.7L54.7 35.7L55.7 35.7L56.8 35.7L57.8 35.7L58.9 35.7L59.9 35.7L60.9 35.7L62.0 35.7L63.0 40.5L64.1 40.5L65.1 40.5L66.1 40.5L67.2 40.5L68.2 40.5L69.3 40.5L70.3 40.5L71.4 40.5L72.4 40.5L73.4 40.5L74.5 40.5L75.5 50.0L76.6 50.0L77.6 50.0L78.6 50.0L79.7 50.0L80.7 50.0L81.8 50.0L82.8 50.0L83.9 50.0L84.9 50.0L85.9 50.0L87.0 50.0L88.0 52.4L89.1 52.4L90.1 52.4L91.1 52.4L92.2 52.4L93.2 52.4L94.3 52.4L95.3 52.4L96.4 52.4L97.4 52.4L98.4 52.4L99.5 52.4L100 50.5"></path></svg><span class="peak most" style="left:clamp(2ch,50.5%,100% - 2ch);bottom:64.3%">20.1°</span><span class="peak least" style="left:clamp(2ch,25.5%,100% - 2ch);bottom:33.3%">18.8°</span><i class="pt" style="left:100.0%;bottom:49.5%;background:rgb(105,222,178)"></i></div>
 <div class="day-x"><span class="day-t" style="margin-left:2.8cqw">14:00</span><span class="day-t" style="margin-left:27.8cqw">20:00</span><span class="day-t" style="margin-left:52.8cqw">02:00</span><span class="day-t" style="margin-left:77.8cqw">08:00</span><b>now</b></div></div></div>
+<div class="cr-key"><span class="aim">Target</span><span class="heating">Heated for 14 h</span></div>
 <div class="cr-modes" role="group" aria-label="Thermostat mode">
 <button class="cr-mode on heat" data-climate="mode" data-v="heat" aria-pressed="true">Heat</button>
 <button class="cr-mode" data-climate="mode" data-v="off" aria-pressed="false">Off</button></div></div></div></div></div>
@@ -433,7 +445,7 @@
 [0] data-v=temperature data-climate=metric "Temperature"
   tap 1: nothing
 [1] data-v=humidity data-climate=metric "Humidity"
-  tap 1: button class "on"; html -35 +15 b67606cf
+  tap 1: button class "on"; html -54 +15 5da9b724
     - <polygon class="floor" id="fl-0" data-room="0" points="40,260 330,260 330,780 40,780" style="--reading: rgb(255,174,89);"></polygon>
     - <polygon class="floor vac" id="fl-1" data-room="1" points="330,390 620,390 620,780 330,780" style="--reading: rgb(255,200,99);"></polygon>
     + <polygon class="floor" id="fl-0" data-room="0" points="40,260 330,260 330,780 40,780" style="--reading: hsl(180.72, 90%, 72%);"></polygon>
@@ -441,17 +453,17 @@
 [2] data-climate=details "Bedroom"
   tap 1: more-info climate.demo_bedroom_thermostat
 [3] data-climate=lower ""
-  tap 1: html -2 +2
+  tap 1: html -3 +4 9c0ef5cd
     - <b>21.0°</b>
     + <b>20.5°</b>
-    - <path class="aim" d="M0 0.0h100"></path>
-    + <path class="aim" d="M0 16.7h100"></path>
+    - <i class="spell heating" style="left:70.8%;width:29.2%"></i>
+    + <i class="spell heating" style="left:70.8%;width:27.5%"></i>
 [4] data-climate=raise ""
-  tap 1: html -8 +10 12b550bb
+  tap 1: html -22 +24 d5fe12af
     - <b>21.0°</b>
     + <b>21.5°</b>
-    - <span style="bottom:33.3%">19°</span>
-    - <span style="bottom:66.7%">20°</span>
+    - <span style="bottom:38.1%">19°</span>
+    - <span style="bottom:61.9%">20°</span>
 [5] data-v=heat data-climate=mode "Heat"
   tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_bedroom_thermostat","hvac_mode":"heat"}
 [6] data-v=off data-climate=mode "Off"

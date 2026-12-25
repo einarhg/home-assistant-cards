@@ -5,7 +5,7 @@ import { townhouse, townhouseStates } from '../townhouse.mts';
 // Fake HA states for the small cards, Heating by room and the menu for films. Starts from the demo states in
 // test/states.mts; each scenario changes what it needs.
 
-import { episode, films, house, s, V, W, withChanges, withFilms } from '../states.mts';
+import { episode, films, house, s, thermostatDay, V, W, withChanges, withFilms } from '../states.mts';
 
 const base: TestStates = house();
 const at = (changes: StateChanges) => withChanges(base, changes);
@@ -25,6 +25,9 @@ const readings = (values: number[]) => values.map((v, i) => ({ s: String(v), lu:
 const HEATING_HISTORY = { ws: { 'history/history_during_period': {
   'sensor.demo_heat_living': readings([21.4, 21, 20.6, 21.2, 22, 22.4, 22.1, 21.9]), 'sensor.demo_damp_living': readings([38, 39, 41, 40, 37, 36, 38, 39]),
   'sensor.demo_heat_bath': readings([22.8, 22.6, 22.5, 23.4, 24, 23.6, 23.1, 23]), 'sensor.demo_damp_bath': readings([48, 47, 47, 71, 58, 52, 50, 49]),
+  // Warmer from the morning on. The bathroom's was off for some hours.
+  'climate.demo_living_room_thermostat': thermostatDay(Date.parse(HEATING_TIME), [[24, 20, 'idle'], [14, 22, 'heating'], [9, 22, 'idle'], [2, 22, 'heating']]),
+  'climate.demo_bathroom_thermostat': thermostatDay(Date.parse(HEATING_TIME), [[24, 22, 'idle'], [16, 22, 'heating'], [12, 22, 'off', 'off'], [6, 22, 'off']]),
 } } };
 
 const OP = `sensor.${W}operation_state`;
@@ -167,7 +170,7 @@ export default {
     { name: 'films-break', about: 'The break: the lights follow the player, which waits.', tag: 'movie-night-card', home: withFilms, states: at({ ...films('Intermission · Plex'), ...episode('paused') }) },
 
     // Heating by room.
-    { name: 'heating', about: 'Heating by room, the living room open, with a day of history.', tag: 'heating-history-card', home: twoHeated, time: HEATING_TIME, states: at(HEATING_NOW), hass: HEATING_HISTORY },
+    { name: 'heating', about: 'Heating by room, the living room open, with a day of history: its target was lower at night.', tag: 'heating-history-card', home: twoHeated, time: HEATING_TIME, states: at(HEATING_NOW), hass: HEATING_HISTORY },
     { name: 'heating-humidity', about: 'Humidity, the bathroom open.', tag: 'heating-history-card', home: twoHeated, time: HEATING_TIME, states: at(HEATING_NOW), hass: HEATING_HISTORY, prep: [{ click: '[data-v="humidity"]' }, { click: '[data-v="1"]' }] },
 
     // Room tiles.

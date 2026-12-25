@@ -5,13 +5,14 @@
 import { navigate, openMoreInfo } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
 import { esc } from '../../core/text.ts';
-import { METRICS } from '../../features/climate/chart.ts';
+import { METRICS, readingAt } from '../../features/climate/chart.ts';
 import type { Metric } from '../../features/climate/chart.ts';
-import { SensorDay } from '../../features/climate/day.ts';
-import { climateRoomHtml, climateSensors } from '../../features/climate/room.ts';
+import { ChartReader } from '../../features/climate/chart-reader.ts';
+import { ClimateDay, climateSensors } from '../../features/climate/day.ts';
+import { climateRoomHtml, dayOf } from '../../features/climate/room.ts';
 import type { ClimateTap } from '../../features/climate/room.ts';
 import { daysPicture, roomDayHtml, roomsWith } from '../../features/climate/rooms.ts';
-import type { MapRoom } from '../../home/home.ts';
+import type { MapRoom, Room } from '../../home/home.ts';
 import { haIcon } from '../../ui/icon.ts';
 import type { HomeMap } from './card.ts';
 import { colourSource } from './labels.ts';
@@ -25,13 +26,19 @@ const isMeasured = ({ climate, temperature, humidity }: MapRoom) => !!(climate |
 export class ClimatePart {
   card: HomeMap;
   private metric: Metric = 'temperature';
-  private day = new SensorDay(() => this.card.redraw());
+  private day = new ClimateDay(() => this.card.redraw());
+  private reader: ChartReader;
   private rendered = new WeakMap<Element, string>();
   private tiles: RoomTiles;
 
   constructor(card: HomeMap) {
     this.card = card;
     this.tiles = new RoomTiles(card, { name: '.rd-n', value: '.rd-v', rest: 'small,.cr-day' });
+    this.reader = new ChartReader(card.shadowRoot, (id, share) => {
+      const room = card.home.rooms.find((one) => one.id === id);
+      const day = room && dayOf(card.hass, card.home, room, this.dayView(room));
+      return !day || typeof day === 'string' ? '' : readingAt(day, share, card.home);
+    });
   }
 
   get open() {
@@ -55,8 +62,7 @@ export class ClimatePart {
 
   reset() {
     this.metric = 'temperature';
-    this.close();
-    this.day.history = undefined;
+    this.day.forget();
   }
 
   close() {
@@ -106,10 +112,10 @@ export class ClimatePart {
   }
 
   draw() {
-    const { card, metric, room } = this;
+    const { card, room } = this;
     if (!this.open) return this.close();
     const { hass, home, shadowRoot: root } = card;
-    this.day.connect(hass, climateSensors(home.rooms));
+    this.day.connect(hass, home.rooms);
     if (!root.getElementById('climate-room')) {
       root.getElementById('rail')?.insertAdjacentHTML('beforeend', [
         `<div class="cm" id="climate-all"></div><div class="seg cm" id="climate-view" role="group" aria-label="${say('Colours on the map')}"></div>`,
@@ -121,13 +127,13 @@ export class ClimatePart {
     // Over the plan the graphs have the same choice, and more of it.
     this.put('climate-view', over ? '' : this.choicesHtml(['temperature', 'humidity']));
     this.put('climate-room', room ? climateRoomHtml(hass, home, room, {
-      metric, history: this.day.history, pending: this.pending(room),
+      ...this.dayView(room),
       tap: (what, value) => `data-climate="${what}"${value ? ` data-v="${esc(value)}"` : ''}`,
     }) : say('No room on this floor has a sensor'));
   }
 
-  private pending(room: { climate?: string | undefined }) {
-    return room.climate ? this.card.targets.get(room.climate) : null;
+  private dayView({ climate }: Room) {
+    return { metric: this.metric, day: this.day, pending: climate ? this.card.targets.get(climate) : null };
   }
 
   /** What the rooms can show of these, if that is more than one thing. */
@@ -157,6 +163,7 @@ export class ClimatePart {
     if (!el || this.rendered.get(el) === html) return;
     this.rendered.set(el, html);
     el.innerHTML = html;
+    this.reader.drawn();
   }
 
   /** Every room's day over the plan. */
@@ -170,7 +177,7 @@ export class ClimatePart {
       const { card: { hass, home }, metric, room } = this;
       this.put('climate-metric', this.choicesHtml(['temperature', 'humidity', 'valve']));
       this.put('climate-days', this.tiles.arranged(roomsWith(home.rooms, metric)).map((one) => roomDayHtml(hass, home, one, {
-        metric, history: this.day.history, pending: this.pending(one), shown: one.id === room?.id, attrs: `data-climate="room" data-v="${esc(one.id)}"`,
+        ...this.dayView(one), shown: one.id === room?.id, attrs: `data-climate="room" data-v="${esc(one.id)}"`,
       })).join(''));
     },
     move: (box, out) => this.tiles.move(box, new Map(Array.from(box.querySelectorAll<HTMLElement>('.rd'), (tile) => [tile.dataset.v!, tile])), out),

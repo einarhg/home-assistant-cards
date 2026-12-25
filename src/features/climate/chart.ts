@@ -1,12 +1,16 @@
-// A sensor's day as a line, or as columns for a radiator's valve: small beside a room's name, or large with its numbers.
+// A sensor's day as a line in the colours of its values, or as columns for a radiator's valve: small beside a room's name,
+// or large with its numbers. Behind the line is what the thermostat did: its target, step by step, and when it heated or cooled.
 
-import type { HistoryResult } from '../../core/history.ts';
 import type { Word } from '../../core/languages.ts';
-import { oneDecimal } from '../../core/num.ts';
+import { clamp, oneDecimal } from '../../core/num.ts';
 import { say } from '../../core/say.ts';
 import { timeText } from '../../core/time.ts';
 import { esc } from '../../core/text.ts';
+import { celsius } from '../../core/units.ts';
+import { targetEnds, targetText } from '../../devices/climate/thermostat.ts';
+import type { Spell } from '../../devices/climate/spells.ts';
 import type { Home } from '../../home/home.ts';
+import { humidityColor, tempColor } from '../../ui/colors.ts';
 import { HOUR } from './day.ts';
 
 export const METRICS = { temperature: 'Temperature', valve: 'Valve opening', humidity: 'Humidity' } as const satisfies Record<string, Word>;
@@ -14,80 +18,202 @@ export type Metric = keyof typeof METRICS;
 export const metricText = (metric: Metric, v: number | null | undefined) =>
   (v == null ? '—' : metric === 'temperature' ? oneDecimal(v) + '°' : Math.round(v) + '%');
 
+/** In how many parts a day is drawn. */
+export const PARTS: Readonly<Record<Metric, number>> = { temperature: 96, humidity: 96, valve: 48 };
+
 type Values = readonly (number | null)[];
+/** A day to draw. */
+export interface Day {
+  start: number;
+  end: number;
+  metric: Metric;
+  /** The average of each part. */
+  values: Values;
+  now: number | null;
+  /** What the thermostat did, where that explains the values. */
+  spells: readonly Spell[];
+  /** How far the radiator was open in each part, if it says so. */
+  open: Values;
+}
 type Range = readonly [low: number, high: number];
+type Look = Pick<Home, 'units' | 'timeZone'>;
 
-const known = (values: Values) => values.filter((v): v is number => v != null);
+const COLOURS: Readonly<Record<Metric, (v: number, units: Home['units']) => string>> = {
+  temperature: (v, units) => tempColor(celsius(v, units)), humidity: humidityColor, valve: () => '#ffbb7c',
+};
+/** At least this much is shown, or the smallest change would fill the chart. */
+const LEAST: Readonly<Record<Metric, number>> = { temperature: 1.5, humidity: 10, valve: 10 };
 
-/** The day between two values, with a dashed line at the target or at both ends of its range. */
-function drawing(values: Values, targets: readonly number[], [low, high]: Range, columns: boolean, grid: readonly number[] = []) {
+/** From where to where a chart goes: all its numbers, and room above and below for the words at the highest and the lowest. */
+export function rangeOf({ values, now, spells, metric }: Pick<Day, 'values' | 'now' | 'spells' | 'metric'>): Range {
+  const numbers = [...values, now, ...spells.flatMap(({ target }) => targetEnds(target))].filter((v): v is number => v != null);
+  const most = Math.max(...numbers);
+  const least = metric === 'valve' ? 0 : Math.min(...numbers);
+  const span = Math.max(LEAST[metric], most - least);
+  if (metric === 'valve') return [0, 1.2 * span];
+  const around = (1.4 * span - (most - least)) / 2;
+  return [least - around, most + around];
+}
+
+/** The round numbers in a range, two to six of them. */
+export function scaleOf([low, high]: Range, metric: Metric) {
+  const steps = metric === 'temperature' ? [0.5, 1, 2, 5, 10] : [5, 10, 25];
+  const step = steps.find((s) => (high - low) / s <= 5) ?? steps[steps.length - 1]!;
+  const first = Math.ceil(low / step);
+  return Array.from({ length: Math.floor(high / step) - first + 1 }, (_, i) => (first + i) * step)
+    .filter((v) => metric === 'temperature' || (v >= 0 && v <= 100));
+}
+
+/** Where a time and a value are, in percent from the left and from the bottom. */
+function placesIn({ start, end, values }: Day, [low, high]: Range) {
+  return {
+    at: (time: number) => (100 * (time - start)) / (end - start),
+    part: (i: number) => (100 * (i + 0.5)) / values.length,
+    up: (v: number) => (100 * (v - low)) / (high - low),
+  };
+}
+const places = (n: number) => n.toFixed(1);
+const down = (up: number) => places(100 - up);
+
+/** The target, step by step: a line, or two for a range. It stops where the thermostat aimed for nothing. */
+function targetPath(day: Day, { at, up }: ReturnType<typeof placesIn>) {
+  return [0, 1].map((nth) => {
+    let path = '', shown: number | undefined, until = 0;
+    for (const { from, to, target } of day.spells) {
+      const v = targetEnds(target)[nth];
+      if (v != null) {
+        if (shown == null || until !== from) path += `M${places(at(from))} ${down(up(v))}`;
+        else if (v !== shown) path += `V${down(up(v))}`;
+        path += `H${places(at(to))}`;
+      }
+      [shown, until] = [v, to];
+    }
+    return path && `<path class="aim" d="${path}"/>`;
+  }).join('');
+}
+
+/** The day between two values. `name` is the chart's own on its page: its colours go by it. */
+function drawing(day: Day, range: Range, name: string, { units }: Look, lines = '') {
+  const { values, now, metric, spells } = day;
+  const where = placesIn(day, range), { at, part, up } = where;
+  // The colours of the values from the bottom to the top, and the same again for what is below the line, fading downwards.
+  const paint = (id: string, opacity: (share: number) => number) => {
+    const stops = [0, 0.25, 0.5, 0.75, 1].map((share) => {
+      const colour = COLOURS[metric](range[0] + share * (range[1] - range[0]), units);
+      return `<stop offset="${share}" stop-color="${colour}" stop-opacity="${opacity(share).toFixed(2)}"/>`;
+    });
+    return `<linearGradient id="${name}-${id}" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="0">${stops.join('')}</linearGradient>`;
+  };
+  const columns = metric === 'valve';
   const width = 100 / values.length;
-  const x = (i: number) => (i + 0.5) * width;
-  const y = (v: number) => 100 - (100 * (v - low)) / (high - low);
-  const across = (v: number, look: string) => `<path class="${look}" d="M0 ${y(v).toFixed(1)}h100"/>`;
-  const column = (v: number, i: number) =>
-    `<rect x="${(x(i) - width / 3).toFixed(1)}" y="${y(v).toFixed(1)}" width="${(width / 1.5).toFixed(1)}" height="${Math.max(1, 100 - y(v)).toFixed(1)}"/>`;
-  // A gap starts a new line.
-  const point = (v: number, i: number) => `${values[i - 1] == null ? 'M' : 'L'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`;
-  const parts = values.map((v, i) => (v == null ? '' : columns ? column(v, i) : point(v, i))).join('');
+  const column = (v: number | null, i: number) => {
+    if (v == null) return '';
+    const height = Math.max(1, up(v));
+    return `<rect x="${(part(i) - 0.36 * width).toFixed(2)}" y="${down(height)}" width="${(0.72 * width).toFixed(2)}" height="${places(height)}"/>`;
+  };
+  // A gap starts a new line. The last one goes on to what it is now.
+  const runs: string[][] = [[]];
+  values.forEach((v, i) => (v == null ? runs.push([]) : runs[runs.length - 1]!.push(`${places(part(i))} ${down(up(v))}`)));
+  const last = runs[runs.length - 1]!;
+  if (now != null && last.length) last.push(`100 ${down(up(now))}`);
+  const drawn = runs.filter(({ length }) => length);
+  const edge = (point: string) => point.split(' ')[0]!;
+  const spell = ({ from, to, doing }: Spell) =>
+    (doing ? `<i class="spell ${doing}" style="left:${places(at(from))}%;width:${places(at(to) - at(from))}%"></i>` : '');
   return [
-    '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">',
-    ...grid.map((v) => across(v, 'grid')), ...targets.map((v) => across(v, 'aim')), columns ? parts : `<path class="line" d="${parts}"/>`, '</svg>',
+    ...spells.map(spell),
+    '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs>',
+    paint('line', () => 1), paint('area', (share) => (columns ? 0.45 + 0.55 * share : 0.04 + 0.36 * share)), '</defs>', lines,
+    columns ? `<g fill="url(#${name}-area)">${values.map(column).join('')}</g>` : [
+      `<path fill="url(#${name}-area)" d="${drawn.map((run) => `M${edge(run[0]!)} 100L${run.join('L')}V100Z`).join('')}"/>`,
+      targetPath(day, where),
+      `<path class="line" stroke="url(#${name}-line)" d="${drawn.map((run) => `M${run.join('L')}`).join('')}"/>`,
+    ].join(''),
+    '</svg>',
   ].join('');
 }
 
-/** The day in little space. Every line fills its own height, columns start at nothing. */
-export function smallChart(values: Values, targets: readonly number[], metric: Metric) {
-  const numbers = [...known(values), ...targets];
-  if (!known(values).length) return `<small>${say('No history')}</small>`;
-  const columns = metric === 'valve';
-  const range: Range = columns ? [0, Math.max(10, Math.ceil(Math.max(...numbers) / 10) * 10)] : [Math.min(...numbers) - 0.25, Math.max(...numbers) + 0.25];
-  return drawing(values, targets, range, columns);
+/** The day in little space, without numbers. */
+export const smallChart = (day: Day, name: string, look: Look) => drawing(day, rangeOf(day), name, look);
+
+const dot = (left: number, up: number, colour: string) => `<i class="pt" style="left:${places(left)}%;bottom:${places(up)}%;background:${colour}"></i>`;
+
+/** What the highest and the lowest of the day were, where they were. Nothing when both are the same. */
+function peaks({ values, metric }: Day, { part, up }: ReturnType<typeof placesIn>) {
+  const known = values.flatMap((v, i) => (v == null ? [] : [{ v, i }]));
+  const most = known.reduce((a, b) => (b.v > a.v ? b : a)), least = known.reduce((a, b) => (b.v < a.v ? b : a));
+  if (metricText(metric, most.v) === metricText(metric, least.v)) return '';
+  const words = ({ v, i }: typeof most, look: string) =>
+    `<span class="peak ${look}" style="left:clamp(2ch,${places(part(i))}%,100% - 2ch);bottom:${places(up(v))}%">${metricText(metric, v)}</span>`;
+  return words(most, 'most') + (metric === 'valve' ? '' : words(least, 'least'));
 }
 
-/** Round numbers around some values, three to six of them. */
-export function scaleOf(numbers: readonly number[], metric: Metric) {
-  const steps = metric === 'temperature' ? [1, 2, 5, 10] : [5, 10, 25];
-  const [least, most] = [metric === 'valve' ? 0 : Math.min(...numbers), Math.max(...numbers)];
-  const step = steps.find((s) => (most - least) / s <= 4) ?? steps[steps.length - 1]!;
-  let low = Math.floor(least / step) * step;
-  let high = Math.ceil(most / step) * step;
-  while (high - low < 2 * step) {
-    if (metric !== 'valve' && least - low < high - most) low -= step;
-    else high += step;
-  }
-  return Array.from({ length: Math.round((high - low) / step) + 1 }, (_, i) => low + i * step);
-}
-
-/** The day with its numbers: round ones at the side, and below it the times that have room there. */
-export function dayChart({ start, end }: HistoryResult, values: Values, targets: readonly number[], metric: Metric, home: Home) {
-  const numbers = [...known(values), ...targets];
-  const scale = scaleOf(numbers, metric);
-  const [low, high] = [scale[0]!, scale[scale.length - 1]!];
-  const share = (part: number) => (100 * part).toFixed(1);
-  const unit = metric === 'temperature' ? '°' : '%';
+/** The day with its numbers: round ones at the side, the highest and the lowest, what it is now, and below it the times that have room there. */
+export function dayChart(day: Day, name: string, look: Look) {
+  const { start, metric, now } = day;
+  const range = rangeOf(day);
+  const where = placesIn(day, range), { at, up } = where;
+  const scale = scaleOf(range, metric);
+  const number = (v: number) => (metric !== 'temperature' ? `${v}%` : scale.every(Number.isInteger) ? `${v}°` : `${oneDecimal(v)}°`);
   const first = Math.ceil(start / HOUR) * HOUR;
   const times = [0, 6, 12, 18].map((hours) => first + hours * HOUR);
+  const lines = `<path class="grid" d="${scale.map((v) => `M0 ${down(up(v))}H100`).join('')}${times.map((time) => `M${places(at(time))} 0V100`).join('')}"/>`;
   return [
-    `<div class="day"><div class="day-y">${scale.map((v) => `<span style="bottom:${share((v - low) / (high - low))}%">${v}${unit}</span>`).join('')}</div>`,
-    `<div class="day-in">${drawing(values, targets, [low, high], metric === 'valve', scale)}</div><div class="day-x">`,
-    ...times.map((at) => `<span class="day-t" style="margin-left:${share((at - start) / (end - start))}cqw">${esc(timeText(at, home))}</span>`),
+    `<div class="day"><div class="day-y">${scale.map((v) => `<span style="bottom:${places(up(v))}%">${number(v)}</span>`).join('')}</div>`,
+    `<div class="day-in">${drawing(day, range, name, look, lines)}${peaks(day, where)}`,
+    `${now == null || metric === 'valve' ? '' : dot(100, up(now), COLOURS[metric](now, look.units))}</div><div class="day-x">`,
+    ...times.map((time) => `<span class="day-t" style="margin-left:${places(at(time))}cqw">${esc(timeText(time, look))}</span>`),
     `<b>${say('now')}</b></div></div>`,
+  ].join('');
+}
+
+/** What the chart says at a share of its width, 0 to 1: HTML to lay over it. */
+export function readingAt(day: Day, share: number, look: Look) {
+  const { start, end, values, metric, spells, open } = day;
+  const { part, up } = placesIn(day, rangeOf(day));
+  const i = clamp(Math.floor(share * values.length), 0, values.length - 1);
+  const time = start + ((i + 0.5) * (end - start)) / values.length;
+  const [v, valve] = [values[i], open[i]];
+  const spell = spells.find(({ from, to }) => from <= time && time < to);
+  const about = [
+    spell?.target != null && say('Target {target}', { target: targetText(spell.target) }),
+    spell?.doing && say(spell.doing === 'heating' ? 'Heating' : 'Cooling'),
+    valve != null && valve >= 0.5 && say('{n}% open', { n: Math.round(valve) }),
+  ].filter(Boolean).join(' · ');
+  const left = places(part(i));
+  return [
+    `<i class="read-at" style="left:${left}%"></i>${v == null ? '' : dot(part(i), up(v), COLOURS[metric](v, look.units))}`,
+    `<div class="read" style="left:${left}%;transform:translateX(-${left}%)"><b>${metricText(metric, v)}</b> ${esc(timeText(time, look))}`,
+    about && `<span>${esc(about)}</span>`, '</div>',
   ].join('');
 }
 
 /** The lines and columns of both charts, and the room for the numbers of the large one. */
 export const chartCss = `
-  svg .line{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  svg .line{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
   svg :is(.line,.aim,.grid){vector-effect:non-scaling-stroke}
-  svg .aim{stroke:#f2b98a;stroke-width:2;stroke-dasharray:5 5}
-  svg .grid{stroke:#b1d7ff1f}
-  svg rect{fill:#ffbb7c}
+  svg .aim{fill:none;stroke:#e8eefcc7;stroke-width:1.5;stroke-dasharray:5 4}
+  svg .grid{fill:none;stroke:#b1d7ff1a}
+  .spell{position:absolute;top:0;bottom:0;background:linear-gradient(to top,var(--did),transparent 75%);border-bottom:2px solid var(--does)}
+  .heating{--does:#ff9d4d;--did:#ff9d4d3d}
+  .cooling{--does:#7dd3fc;--did:#7dd3fc33}
   .day{display:grid;grid-template:minmax(120px,1fr) 24px/auto minmax(0,1fr);column-gap:10px;font-size:13px;color:#b4c1da;font-variant-numeric:tabular-nums}
-  .day-y{position:relative;min-width:max(30px,4ch);margin:8px 0}
+  .day-y{position:relative;min-width:max(30px,4.6ch);margin:8px 0}
   .day-y span{position:absolute;right:0;line-height:1;transform:translateY(50%)}
-  .day-in{position:relative;margin:8px 0;color:var(--line,#7dd3fc)}
+  /* A low chart has room for every other number. */
+  [data-day]{container-type:size}
+  @container(max-height:150px){.day-y span:nth-child(even){display:none}}
+  .day-in{position:relative;margin:8px 0;touch-action:pan-y}
   .day-in svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .pt{position:absolute;width:9px;height:9px;margin:0 -4.5px -4.5px;border-radius:50%;box-shadow:0 0 0 2px #141d38}
+  .peak{position:absolute;font-size:12px;font-weight:600;line-height:1;color:#e8eefc;text-shadow:0 0 3px #141d38,0 0 3px #141d38,0 0 6px #141d38}
+  .most{transform:translate(-50%,-6px)}
+  .least{transform:translate(-50%,calc(100% + 6px))}
+  .read-at{position:absolute;top:0;bottom:0;width:1px;background:#ffffff8c}
+  .read{position:absolute;top:-6px;max-width:100%;padding:6px 10px;border-radius:10px;font-size:13px;line-height:1.3;color:#c6d1e6;background:#0b1226f2;
+    box-shadow:0 0 0 1px #ffffff2e,0 6px 18px #0006;pointer-events:none;white-space:nowrap;z-index:1}
+  .read b{font-size:15px;color:#fff}
+  .read span{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis}
   .day-x{grid-column:2;container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:1ch;align-content:end;line-height:1.6}
   /* A time has the room up to "now", the second one up to the third. What doesn't fit there wraps to a line that is cut off. */
   .day-t{grid-area:1/1;display:flex;flex-wrap:wrap;height:1.6em;overflow:hidden;white-space:nowrap}

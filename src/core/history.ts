@@ -6,8 +6,8 @@ export interface HassWebSocket {
   callWS(message: Record<string, unknown>): PromiseLike<unknown>;
 }
 
-/** One reading: what it was, and since when, in milliseconds. */
-export interface Sample { at: number; state: string }
+/** One reading: what it was, and since when, in milliseconds. With its attributes when they were asked for. */
+export interface Sample { at: number; state: string; attributes?: Readonly<Record<string, unknown>> }
 
 export interface HistoryResult {
   start: number;
@@ -17,7 +17,7 @@ export interface HistoryResult {
   err?: true;
 }
 
-interface HistoryOptions {
+export interface HistoryOptions {
   include_start_time_state?: boolean;
   minimal_response?: boolean;
   no_attributes?: boolean;
@@ -30,14 +30,28 @@ interface HistoryOptions {
  * state, so a reading that comes both ways has one time.
  */
 function sampleOf(raw: unknown): Sample[] {
-  const { s, state = s, lu, lc, last_updated: updated, last_changed: changed } = fields(raw);
+  const { s, state = s, a, attributes = a, lu, lc, last_updated: updated, last_changed: changed } = fields(raw);
   const seconds = typeof lu === 'number' ? lu : lc;
   const at = typeof seconds === 'number' ? Math.floor(seconds * 1000 + 0.001) : Date.parse(String(updated ?? changed));
-  return typeof state === 'string' && Number.isFinite(at) ? [{ at, state }] : [];
+  return typeof state === 'string' && Number.isFinite(at) ? [{ at, state, ...(attributes ? { attributes: fields(attributes) } : {}) }] : [];
 }
 
 const samplesByEntity = (raw: unknown): HistoryResult['r'] => Object.fromEntries(
   Object.entries(fields(raw)).flatMap(([id, samples]) => (Array.isArray(samples) ? [[id, samples.flatMap(sampleOf)]] : [])));
+
+/** The readings from `start` on, and the one before it, which was still true then. */
+function since(samples: readonly Sample[], start: number) {
+  const next = samples.findIndex(({ at }) => at > start);
+  return samples.slice(Math.max(0, (next < 0 ? samples.length : next) - 1));
+}
+
+/** The last `length` milliseconds, from what was loaded before and a newer answer that begins where that ends, or earlier. */
+export function joined(before: HistoryResult, newer: HistoryResult, length: number): HistoryResult {
+  const start = newer.end - length;
+  const ids = Object.keys({ ...before.r, ...newer.r });
+  const all = (id: string) => [...(before.r[id] ?? []).filter(({ at }) => at < newer.start), ...since(newer.r[id] ?? [], newer.start)];
+  return { start, end: newer.end, r: Object.fromEntries(ids.map((id) => [id, since(all(id), start)])) };
+}
 
 export class HistoryRequest {
   revision = 0;
