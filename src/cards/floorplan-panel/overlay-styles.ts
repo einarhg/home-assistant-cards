@@ -13,7 +13,7 @@ export const overlayCss = `
   .overlay.leaving{pointer-events:none}
   .overlay.moving{overflow:visible clip}
   .moving .tiles{overflow:visible}
-  .plan{transition:opacity .4s}
+  .plan{transition:opacity .3s}
   .covered .plan{opacity:.5}
   :is(.covered,.landing) .over{pointer-events:none}
   .covered .over{opacity:0}

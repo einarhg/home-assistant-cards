@@ -7,7 +7,7 @@ import type { Span } from '../../ui/motion.ts';
 import type { HomeMap } from './card.ts';
 
 /** How long a tile is on its way, and how much later than the first one the last one leaves, in milliseconds. */
-const OPENING = { way: 400, spread: 60 }, CLOSING = { way: 300, spread: 40 };
+const OPENING = { way: 320, spread: 40 }, CLOSING = { way: 230, spread: 30 };
 /** The label turns into the tile in this time, and back: half of it before the tile leaves, or once it is there again. */
 const SWAP = 80;
 
