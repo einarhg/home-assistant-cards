@@ -39,6 +39,15 @@ Climate open on the room picked last.
 Home Assistant's own menu stays within reach. On a phone, folded or not, only its top bar has the ☰ button. Where kiosk
 mode hides that bar, the map has the button beside its clock. A home that hides the menu too (`hide_sidebar`) gets none.
 
+**Don't put other views on the map's dashboard.** Give the map a dashboard of its own, with this one view:
+
+- Home Assistant shows views as tabs in its own top bar. With the map's own there are then two sets of tabs on the
+  screen, and each may have a Home.
+- Other views need that bar, and it takes its height from the plan. Where kiosk mode hides the bar, nothing on the map
+  leads to them.
+
+Put other cards on another dashboard. One that the map links to, with `home.pages`, doesn't have to be in the sidebar.
+
 One thing at a time can lie over the plan: every room's lights or climate, or the music library. The same button
 closes it again, and so do its ✕, Escape, another tab and another floor.
 
@@ -230,9 +239,10 @@ Without `films.artwork` the levels are drawn as bars. An SVG drawing there can u
 
 `custom:home-health-card`
 
-Lists what is offline, low on battery or silent, by device. Put the card in a panel view, and the view's address in
-`home.pages.health`, for example `/house/health`. The Home Map's heart has the number of findings that need attention, and
-shows the first four below any immediate alerts. Expand a row for help and the entity's history.
+Lists what is offline, low on battery or silent, by device. Put the card in a panel view, [not on the map's
+dashboard](#home-map), and the view's address in `home.pages.health`, for example `/house/health`. The Home Map's heart
+has the number of findings that need attention, and shows the first four below any immediate alerts. Expand a row for
+help and the entity's history.
 
 - **Needs attention:** complete outages of 15 minutes or more, low batteries (20% or a low flag), room temperature or
   humidity without a visible update for six hours, and automations whose latest completed run had an error. The history

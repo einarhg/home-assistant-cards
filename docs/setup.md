@@ -150,7 +150,11 @@ Show what you are about to make, and wait for a yes:
    | Phone, computer, wall tablet | `custom:floorplan-panel-card` |
    | The same without a floor plan | The [small cards](cards.md#pages-and-small-cards) in a view of the type `sections`, and `custom:lights-panel-card` and `custom:heating-history-card` each in a view of the type `panel` |
    | A small touch screen in one room | `custom:living-room-panel-card` with `page: home` and `room: <room>`, and a second view with `page: music` |
-   | A link from the map | `custom:home-health-card`, in a view. Put its address in `home.pages` |
+   | A link from the map | `custom:home-health-card`, in a view on another dashboard. Put its address in `home.pages` |
+
+   Keep the map's dashboard to this one view, and never add the map to a dashboard that has views already: make a new one.
+   If the person wants more pages beside the map, advise strongly against it, [say why](cards.md#home-map), and offer
+   another dashboard for them.
 
 5. Keep a list of everything you made, with its ID, and give it to the person. That is how it can be undone.
 
