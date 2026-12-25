@@ -65,6 +65,14 @@ test('moonlight from the west does not leak through the kitchen window past the 
   assert.ok((lit.living ?? 0) > 0 && (lit.balcony ?? 0) > 0, 'the light still comes in where it should');
 });
 
+test('a high sun does not leak past that wall either, onto floor that is further from it than the sun reaches in', () => {
+  for (const el of [42, 50]) {
+    const lit = litCells(sunlight(g, sky(260, el)));
+    assert.equal(lit.kitchen, undefined, `${el}° up, kitchen cells lit: ${lit.kitchen}`);
+    assert.ok((lit.living ?? 0) > 0 && (lit.balcony ?? 0) > 0, 'the light still comes in where it should');
+  }
+});
+
 test('no window faces north: a sun in the north lights nothing', () => {
   assert.deepEqual(litCells(sunlight(g, sky(0, 15))), {});
 });

@@ -222,7 +222,8 @@ export function sunlight(g: LightGrid, sun: Sun) {
     const f = sun.sx * o.nx + sun.sy * o.ny;
     return f <= 0.05 ? 0 : Math.min(1, sun.k * (0.4 + 0.6 * f) * (o.outdoor ? 0.6 : 1));
   });
-  const reach = L2b + 20;
+  // Across the whole plan: a wall stops the sun however far away it is. How far in the sun gets is up to L1 and L2.
+  const reach = Math.hypot(g.w, g.h) * g.cell;
   const direct = new Float32Array(N);
   for (let k = 0; k < N; k++) {
     const room = g.room[k]!;
