@@ -43,6 +43,13 @@ export function hourText(at: Moment, { timeZone, units: { hour12, language } }: 
     : new Intl.DateTimeFormat('en-GB', { hour: '2-digit', timeZone }).format(date);
 }
 
+/** How long, from its milliseconds: "12 min", "1 h 5 min". */
+export function durationText(ms: number) {
+  const m = Math.max(1, Math.round(ms / 60000));
+  const h = Math.floor(m / 60);
+  return !h ? say('{n} min', { n: m }) : m % 60 ? say('{h} h {m} min', { h, m: m % 60 }) : say('{n} h', { n: h });
+}
+
 /** The hour now, 0–23. */
 export const hourNow = ({ timeZone }: Pick<When, 'timeZone'>) =>
   parseInt(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone }).format(new Date()), 10);

@@ -3,7 +3,7 @@
 import { stateObj } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { say, sayCount } from '../../core/say.ts';
-import { greeting, timeText } from '../../core/time.ts';
+import { durationText, greeting, timeText } from '../../core/time.ts';
 import { readAppliance, timeLeft } from '../../devices/appliance/index.ts';
 import { readVacuum } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
@@ -13,13 +13,6 @@ import { outsideReading } from '../../home/rooms.ts';
 import { weatherName } from '../../devices/weather.ts';
 import type { ForecastEntry } from '../../devices/weather.ts';
 import type { Warning } from './warnings.ts';
-
-/** "12 min", "1 h 5 min". */
-const duration = (ms: number) => {
-  const m = Math.max(1, Math.round(ms / 60000));
-  const h = Math.floor(m / 60);
-  return !h ? say('{n} min', { n: m }) : m % 60 ? say('{h} h {m} min', { h, m: m % 60 }) : say('{n} h', { n: h });
-};
 
 const HOUR = 3600e3;
 
@@ -63,7 +56,7 @@ function appliances(hass: Hass, home: Home) {
     }
     if (finished) {
       const since = Date.parse(stateObj(hass, appliance.entity)?.last_changed || '');
-      return Number.isFinite(since) ? say('{name} done {time} ago.', { name, time: duration(Date.now() - since) }) : say('{name} done.', { name });
+      return Number.isFinite(since) ? say('{name} done {time} ago.', { name, time: durationText(Date.now() - since) }) : say('{name} done.', { name });
     }
   }
   return undefined;
@@ -103,7 +96,7 @@ function timeOfDay(hass: Hass, home: Home, { hour, lights }: Now, outside: strin
   const sun = stateObj(hass, home.sun)?.attributes;
   const within = (time: unknown) => {
     const left = Date.parse(String(time)) - Date.now();
-    return left > 0 && left < HOUR && duration(left);
+    return left > 0 && left < HOUR && durationText(left);
   };
   const sunset = within(sun?.next_setting), sunrise = within(sun?.next_rising);
   const weather = stateObj(hass, home.weather);

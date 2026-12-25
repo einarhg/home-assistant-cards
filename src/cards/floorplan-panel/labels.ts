@@ -1,12 +1,12 @@
 // What a room's name on the plan says, and its colour: how warm and humid it is on Home, one of the two in Climate, how
 // bright it is in Lights.
 
-import { clamp, oneDecimal } from '../../core/num.ts';
+import { oneDecimal } from '../../core/num.ts';
 import { say } from '../../core/say.ts';
 import { celsius } from '../../core/units.ts';
 import type { MapRoom } from '../../home/home.ts';
 import { lampsShown, together } from '../../features/lights/model.ts';
-import { tempColor } from '../../ui/colors.ts';
+import { humidityColor, tempColor } from '../../ui/colors.ts';
 import type { PlanModel } from './model.ts';
 
 /** Home and Chores show the light. Climate colours the rooms by a reading, and Lights shows only light. */
@@ -45,9 +45,7 @@ function ownLabel(model: PlanModel, room: MapRoom, view: PlanView) {
   }
   if (view === 'humidity') {
     if (hu == null) return room.humidity ? unknown() : unmonitored;
-    // A fixed mint-to-violet scale keeps indoor colours stable as outdoor humidity changes.
-    const hue = 155 + 2 * (clamp(hu, 20, 80) - 20);
-    return { text: `${Math.round(hu)}%`, color: `hsl(${hue}, 90%, 72%)` };
+    return { text: `${Math.round(hu)}%`, color: humidityColor(hu) };
   }
   if (!room.temperature && !room.climate) {
     const [appliance] = model.appliances(room);

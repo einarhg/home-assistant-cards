@@ -111,7 +111,8 @@ What goes wrong most often:
 | Load history or a forecast | `HistoryRequest`, `ForecastFeed`, and `SensorDay` for a day of the rooms' sensors |
 | Average what a sensor said over a day | `averages`, `hourly` in `features/climate/day.ts` |
 | Draw a sensor's day, a room's climate, or every room's day | `chart.ts`, `room.ts` and `rooms.ts` in `features/climate/` |
-| Show a time, date or area | `timeText`, `dateText`, `areaText` |
+| Show a time, a duration, a date or an area | `timeText`, `durationText`, `dateText`, `areaText` |
+| Colour a temperature or a humidity | `tempColor`, `humidityColor` in `ui/colors.ts` |
 | Put a text on the screen, with a name or a number in it | `say`, `sayCount` in `core/say.ts` |
 | Turn a code into words, or make text or an address in a style safe | `humanize`, `esc`, `cssUrl` in `core/text.ts` |
 | Show a picture from Home Assistant | `pictureUrl` in `core/ha.ts` |

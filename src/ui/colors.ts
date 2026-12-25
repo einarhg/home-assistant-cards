@@ -1,5 +1,7 @@
 // Named colours used for states across the cards.
 
+import { clamp } from '../core/num.ts';
+
 export const GREEN = '#4ade80';
 export const AMBER = '#fbbf24';
 export const RED = '#f87171';
@@ -38,3 +40,6 @@ export function tempColor(t?: number | null) {
   }
   return SCALE[SCALE.length - 1]![1];
 }
+
+/** Colour for a humidity (%), from mint to violet. The scale is fixed, so the rooms keep their colours when it changes outside. */
+export const humidityColor = (humidity: number) => `hsl(${155 + 2 * (clamp(humidity, 20, 80) - 20)}, 90%, 72%)`;
