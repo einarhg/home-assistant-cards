@@ -977,3 +977,5 @@ svg .grid{fill:none;stroke:#b1d7ff1a}
 :host(.v2:is(.isport,.stacked).chores) .cl-top :is(.bot,.bat){width:42px;height:42px}
 :host(.v2:is(.isport,.stacked).chores) .cl-go .pb{min-height:48px}
 :host(.isport.chores) .rchip.no{display:none}
+:host(:not(.security)) .guard{display:none!important}
+:host(.security) .rc:not(.guard){display:none!important}

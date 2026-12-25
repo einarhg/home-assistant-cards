@@ -604,6 +604,16 @@ export default {
       actions: [],
     },
     {
+      name: 'security',
+      about: 'The Security tab, which is scaffolding, in a home that lists it.',
+      states: base,
+      home: (settings) => { settings.home!.tabs = ['home', 'chores', 'security']; },
+      hass: hass(NOW),
+      prep: [{ click: '.head [data-tab="security"]' }],
+      controls: '.head [data-tab]',
+      actions: [],
+    },
+    {
       name: 'lights',
       about: 'The Lights tab: only light on the plan, with how bright each room is, and the living room beside it. The light strip on the desk is on.',
       states: states({ 'light.demo_hue_lightstrip_plus_1': light('Desk lightstrip', 'on', 180, [80, 120, 255]) }),

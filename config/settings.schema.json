@@ -74,10 +74,11 @@
               "home",
               "lights",
               "climate",
-              "chores"
+              "chores",
+              "security"
             ]
           },
-          "description": "Which tabs the Home Map has, in order. All there is something for unless set"
+          "description": "Which tabs the Home Map has, in order. All there is something for unless set, without `security`, which is still empty"
         },
         "ignored_findings": {
           "type": "array",

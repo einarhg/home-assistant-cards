@@ -32,7 +32,7 @@ has a line that starts with "Home cards", with the browser it happened in.
 | `floor` | The floor that shows first, by its ID. The first one unless set |
 
 The tabs are in the top bar, or along the bottom edge on phones: Home, Lights, Climate and Chores. A tab shows when the home
-has something for it. Tap **Home** to clear the selection. The open tab is in the address (`#lights`), so Back returns to
+has something for it, except [Security](#security). Tap **Home** to clear the selection. The open tab is in the address (`#lights`), so Back returns to
 Home. The plan keeps its place and size on every tab: what it shows changes, and what a tap on a room does. Lights and
 Climate open on the room picked last.
 
@@ -151,6 +151,12 @@ change. With several robots, the one on this floor shows, and the others are a t
 jobs of the dock and a button to find the robot, and **Upkeep** the wear of its parts. The appliances are below, with their programs and controls. The robot's and the appliances'
 markers on Home open Chores, and so does a room that has only appliances. In a home that leaves Chores out they open the
 device's details. Hold an appliance's marker to mark it as emptied.
+
+### Security
+
+Not built yet. It is there for whoever wants a page for cameras, an alarm system and the like. A home gets the tab only when it lists
+`security` in [`home.tabs`](settings.md#home), and then it is the plan as on Home, with an empty card beside it.
+[How to build it out](architecture.md#the-security-tab).
 
 ### The robot on the plan
 

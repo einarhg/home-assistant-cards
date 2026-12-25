@@ -1132,6 +1132,21 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
+    name: 'Security is only there for a home that lists it, and its rooms open as on Home', scenario: 'security',
+    async check(page) {
+      const tab = page.locator('.head [data-tab=security]');
+      assert.equal(await tab.getAttribute('aria-current'), 'page');
+      assert.deepEqual(await page.locator('#rail>:visible').evaluateAll((cards) => cards.map(({ id }) => id)), ['security']);
+      await page.locator('#rc0').click();
+      assert.equal(await page.locator('#sheet.open').count(), 1);
+      await page.locator('.head [data-tab=home]').click();
+      assert.equal(await page.locator('#security').isVisible(), false);
+      await page.evaluate(() => window.changeHome({ 'home.tabs': null }));
+      assert.equal(await tab.count(), 0);
+      assert.equal(await page.locator('.head [data-tab=chores]').count(), 1);
+    },
+  },
+  {
     name: 'a home that leaves Chores out shows the details of its washer and robot instead', scenario: 'now',
     async check(page) {
       await page.evaluate(() => window.changeHome({ 'home.tabs': ['home', 'lights'] }));

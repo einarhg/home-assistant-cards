@@ -161,6 +161,19 @@ What goes wrong most often:
 
 Hide it when the home has nothing for it. Add a scenario with it.
 
+### The Security tab
+
+It is scaffolding: the tab, its part and its styles are there, and nothing is in them. To build it out:
+
+1. **Devices.** Locks, doors and detectors have kinds already. A camera or an alarm system is [any other
+   device](devices.md#any-other-device) until it gets [a kind of its own](devices.md#a-new-kind-of-device), which a picture on the screen needs.
+2. **The side panel:** `security-part.ts` draws its cards, each with the class `guard`.
+3. **The plan:** `security-styles.ts` says what fades and what stays, as `chores-styles.ts` does. What a tap on a room does is `tapRoom` in
+   `actions.ts`, now the same as on Home.
+4. **When it shows:** `tabs-part.ts` asks only whether the home lists its tabs. Let it ask for the new devices, and never for locks, doors and
+   detectors alone: most homes have those, and Home shows them.
+5. Disarming is like unlocking: it opens Home Assistant's own dialog.
+
 ### A card
 
 1. `src/cards/<name>/index.ts`, with `defineCard`, and its import in `src/home-cards.ts`.

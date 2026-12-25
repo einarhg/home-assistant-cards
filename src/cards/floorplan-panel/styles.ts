@@ -11,9 +11,10 @@ import { overlayCss } from './overlay-styles.ts';
 import { mediaCss } from './media-styles.ts';
 import { pageCss } from './page-styles.ts';
 import { fixturesCss, liveCss, planCss } from './plan-styles.ts';
+import { securityCss } from './security-styles.ts';
 import { roomSheetCss } from './sheet-styles.ts';
 import { sideCss } from './side-styles.ts';
 
 export const CSS = [
-  pageCss, planCss, sideCss, fixturesCss, roomSheetCss, liveCss, overlayCss, lightsCss, mediaCss, layoutCss, climateCss, choresCss,
+  pageCss, planCss, sideCss, fixturesCss, roomSheetCss, liveCss, overlayCss, lightsCss, mediaCss, layoutCss, climateCss, choresCss, securityCss,
 ].join('');

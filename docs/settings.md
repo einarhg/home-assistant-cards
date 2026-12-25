@@ -31,7 +31,7 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 | `guest_mode` | `input_boolean.…` | The switch for having guests. The Home Map says when it is on. For a button, put it in `actions` |
 | `climate_modes` | list of text | Which thermostat modes get a button. All of Home Assistant's own that the thermostat has unless set |
 | `separate_lights` | list of text | Lights that are no lamp on the plan count as one when they are named like "Bed 1" and "Bed 2". Names in this list, like "Bed", stay apart |
-| `tabs` | list of `home`, `lights`, `climate`, `chores` | Which tabs the Home Map has, in order. All there is something for unless set |
+| `tabs` | list of `home`, `lights`, `climate`, `chores`, `security` | Which tabs the Home Map has, in order. All there is something for unless set, without `security`, which is still empty |
 | `ignored_findings` | list of any entity | What Home health leaves out: entities with a problem that is known. One that is offline stands for its whole device. Its Ignore button adds them |
 | `pages` | fields below | Where the cards link to |
 

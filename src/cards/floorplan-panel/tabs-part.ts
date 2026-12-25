@@ -15,6 +15,7 @@ const LOOK: Record<Tab, { name: Word; icon: string }> = {
   lights: { name: 'Lights', icon: 'lightbulb-outline' },
   climate: { name: 'Climate', icon: 'thermometer' },
   chores: { name: 'Chores', icon: 'robot-vacuum' },
+  security: { name: 'Security', icon: 'shield-home-outline' },
 };
 
 /** The tabs this home has something for, or the ones it picked. */
@@ -24,6 +25,8 @@ export function tabsOf(home: Home) {
     lights: home.lit.length > 0 || home.floors.some((floor) => floor.rooms.some((room) => room.lamps.length)),
     climate: home.rooms.some((room) => room.climate || room.temperature || room.humidity),
     chores: devicesOf(home, 'vacuum').length + devicesOf(home, 'appliance').length > 0,
+    // Scaffolding (security-part.ts): only for a home that asks for it.
+    security: !!home.tabs,
   };
   const tabs = (home.tabs ?? TABS).filter((tab) => has[tab]);
   return tabs.length > 1 ? tabs : [];

@@ -212,7 +212,7 @@ const films = object({
 });
 
 /** The Home Map's tabs, in the order they have unless the home sets another. */
-export const TABS = ['home', 'lights', 'climate', 'chores'] as const;
+export const TABS = ['home', 'lights', 'climate', 'chores', 'security'] as const;
 export type Tab = typeof TABS[number];
 
 export const settings = object({
@@ -230,7 +230,8 @@ export const settings = object({
     separate_lights: maybe(about('Lights that are no lamp on the plan count as one when they are named like "Bed 1" and "Bed 2".'
       + ' Names in this list, like "Bed", stay apart', list(text))),
     // Media was a tab until its music and films moved to Home.
-    tabs: maybe(about('Which tabs the Home Map has, in order. All there is something for unless set', list(formerly(oneOf(...TABS), 'media')))),
+    tabs: maybe(about('Which tabs the Home Map has, in order. All there is something for unless set, without `security`, which is still'
+      + ' empty', list(formerly(oneOf(...TABS), 'media')))),
     ignored_findings: maybe(about('What Home health leaves out: entities with a problem that is known. One that is offline stands for its whole device.'
       + ' Its Ignore button adds them', list(entity()))),
     pages: maybe(about('Where the cards link to', object({
