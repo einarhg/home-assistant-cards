@@ -55,7 +55,7 @@ test('it finds the cards inside others, in sections and on the first dashboard, 
   assert.deepEqual((await cardPlaces(ask, ['fancy-rooms-card'])).map(({ title, path }) => [title, path]), [['Lovelace', '/lovelace/0'], ['my-house · Down', '/my-house/down']]);
 });
 
-test('a helper that is gone, that no automation uses, or whose automation is off can’t work, and the page says which', async () => {
+test('a helper that is gone, or whose automation is off, can’t work, and the page says which. It claims nothing that Home Assistant can’t tell', async () => {
   const home = exampleHome((s) => {
     delete s.films;
     for (const room of Object.values(s.rooms)) delete room.alarm;
@@ -70,10 +70,29 @@ test('a helper that is gone, that no automation uses, or whose automation is off
   };
   const uses = { automation: ['automation.laundry'] };
   assert.match((await check({}, uses)).join(), /^broken,.*input_boolean\.load/);
-  assert.match((await check({ 'input_boolean.load': helper }, { config_entry: ['x'] })).join(), /^broken,No automation/);
+  assert.match((await check({ 'input_boolean.load': helper }, { config_entry: ['x'] })).join(), /^unknown,.*template/, 'it may be read in a template');
   assert.match((await check({ 'input_boolean.load': helper, 'automation.laundry': automation('off') }, uses)).join(), /^broken,.*Laundry/);
   assert.match((await check({ 'input_boolean.load': helper, 'automation.laundry': automation('on', '2026-12-20T09:00:00Z') }, uses)).join(), /^works,.*3 h ago/);
   assert.match((await check({ 'input_boolean.load': helper, 'automation.laundry': automation('on') }, uses)).join(), /^works,.*not run yet/);
   for (const silent of [new Error('no'), {}, undefined]) assert.equal((await check({ 'input_boolean.load': helper }, silent))[0], 'unknown');
   assert.deepEqual(notSetUp(home), ['a wake-up alarm']);
+});
+
+test('the alarm’s automation is found by its times, because the blueprint reads its switches only in templates', async () => {
+  const home = exampleHome((s) => {
+    delete s.films;
+    s.devices = [];
+    s.rooms = { bedroom: { name: 'Bedroom', alarm: { time: 'input_datetime.up', active: 'input_boolean.up', weekend: { time: 'input_datetime.late', active: 'input_boolean.late' } } } };
+    delete s.plan;
+    delete s.home;
+    delete s.actions;
+  });
+  const states = {
+    ...Object.fromEntries(['input_datetime.up', 'input_boolean.up', 'input_datetime.late', 'input_boolean.late'].map((id) => [id, { state: 'on', attributes: {} }])),
+    'automation.wake_up': { state: 'on', attributes: { last_triggered: '2026-12-20T09:00:00Z' } },
+  };
+  // As Home Assistant answered in a real home: the switches have their area, and no automation.
+  const ask = async ({ item_id: id }: Message) => (String(id).startsWith('input_datetime.') ? { area: ['bedroom'], automation: ['automation.wake_up'] } : { area: ['bedroom'] });
+  const [alarm] = await checkExtras(ask, { states } as never, home, Date.parse('2026-12-20T12:00:00Z'));
+  assert.deepEqual([alarm!.state, alarm!.about], ['works', 'Its automation last ran 3 h ago.']);
 });

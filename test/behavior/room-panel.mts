@@ -346,6 +346,9 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     await page.setViewportSize({ width: 667, height: 319 });
     await more.waitFor({ timeout: 3000 });
     assert.deepEqual(await small(), []);
+    const cut = () => page.locator('.root button').evaluateAll((all) => all.filter((el) => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)
+      .map((el) => el.textContent!.trim()));
+    assert.deepEqual(await cut(), [], 'what is in a button fits in it');
     assert.equal(await page.locator('.root').evaluate((el) => el.scrollHeight > el.clientHeight + 1), false, 'nothing is cut off');
     const kept = await page.locator('.root .act button').evaluateAll((all) => all.map((el) => el.querySelector('span')!.textContent));
     await more.click();
@@ -354,6 +357,13 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     assert.ok(await page.locator('.rest .low .pl').isVisible(), 'the player too');
     await page.locator('.back').click();
     assert.ok(await page.locator('.root').isVisible());
+    // On a very small one everything gets smaller at last, but nothing much more than the rest.
+    await page.setViewportSize({ width: 480, height: 272 });
+    await page.waitForTimeout(200);
+    const sides = await page.locator('.root button:not(.lvb-i)').evaluateAll((all) => all.map((el) => Math.min((el as HTMLElement).offsetWidth, (el as HTMLElement).offsetHeight)));
+    assert.ok(Math.min(...sides) >= 38, `the smallest button is ${Math.min(...sides)} pixels`);
+    assert.deepEqual(await cut(), []);
+    await page.setViewportSize({ width: 667, height: 319 });
     // Home Assistant's header went away while the page was open.
     await more.click();
     await page.setViewportSize({ width: 667, height: 375 });

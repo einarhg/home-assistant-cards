@@ -921,10 +921,10 @@
       "Not in Home Assistant: {list}": "Ekki í Home Assistant: {list}",
       "Its script and helpers are there.": "Skriftan og hjálpararnir eru til staðar.",
       "Its helpers are there. Home Assistant doesn’t say whether an automation uses them.": "Hjálpararnir eru til staðar. Home Assistant segir ekki hvort sjálfvirkni notar þá.",
-      "No automation uses {entity}, so nothing happens by itself.": "Engin sjálfvirkni notar {entity}, svo að ekkert gerist af sjálfu sér.",
       "Its automation is switched off: {name}": "Slökkt er á sjálfvirkninni: {name}",
       "Its automation last ran {time} ago.": "Sjálfvirknin keyrði síðast fyrir {time}.",
-      "Its automation is on, and has not run yet.": "Kveikt er á sjálfvirkninni en hún hefur ekki keyrt enn."
+      "Its automation is on, and has not run yet.": "Kveikt er á sjálfvirkninni en hún hefur ekki keyrt enn.",
+      "Its helpers are there. Home Assistant names no automation for them, but it misses one that reads them only in a template.": "Hjálpararnir eru til staðar. Home Assistant nefnir enga sjálfvirkni sem notar þá, en sér ekki þá sem les þá aðeins í sniðmáti."
     },
     "What the page of the settings finds": {
       "Add to the settings": "Bættu í stillingarnar",

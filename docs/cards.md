@@ -447,7 +447,7 @@ you want, and give it to an LLM that can reach your Home Assistant.
   what somebody else has saved since.
 
 **What automations do for the cards** lists the reminder of a finished load, the films and the wake-up alarm: whether their helpers are there, and
-whether an automation that is on uses them. The version of the cards is at the end of the page.
+whether an automation that is on uses them, as far as Home Assistant can tell. The version of the cards is at the end of the page.
 
 It also says which devices use a [private module](devices.md#writing-a-private-module), why one isn't used, and when the
 project has one with the same ID. In the editor each has a box of its own.

@@ -14,7 +14,7 @@ file.
 | [settings-lock.yaml](settings-lock.yaml) | A script | Coordinate settings saves from several browsers and the CLI |
 | [wake-up.yaml](wake-up.yaml) | An automation | The wake-up alarm of a room: `alarm` |
 
-The page `/home-cards` says for each load, alarm and film menu whether its helpers are there, and whether an automation that is on uses them.
+The page `/home-cards` says for each load, alarm and film menu whether its helpers are there, and whether an automation that is on uses them, as far as Home Assistant can tell.
 
 [The Core integration test](../docs/development.md#home-assistant-core) exercises these blueprints with
 temporary helpers and a simulated light.

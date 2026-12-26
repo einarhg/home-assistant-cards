@@ -206,6 +206,11 @@ export const CSS = [
     :host(.short) .root.with-cov{grid-template:"head head head" auto "therm light cov" auto "therm light act" minmax(0,1fr)
       /minmax(0,1.1fr) minmax(0,1.08fr) minmax(0,1fr)}
     .act{grid-auto-rows:minmax(0,1fr)}
+    /* Its rows are lower: a name of two lines and a note fit below a smaller symbol. The modes go below - and + where they don't fit beside them. */
+    :host(.short) .root .abtn{gap:${u(.4)};padding:${u(.6)} ${u(1)};font-size:${u(3.6)};line-height:1.12}
+    :host(.short) .root .abtn ha-icon{--mdc-icon-size:${u(5.8)}}:host(.short) .root .abtn small{font-size:${u(3.1)}}
+    :host(.short) .ctl{flex-wrap:wrap;justify-content:space-evenly}:host(.short) .modes{flex:1 0 auto;justify-content:space-evenly}
+    :host(.short) .mode{flex:1 0 ${u(11.2)};max-width:${TAP}}
     .rows .abtn{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:center;gap:0 ${u(2)};
       padding:${u(1)} ${u(2)};text-align:left}
     .rows .abtn ha-icon,.rows .abtn span:last-child{grid-row:1/3}

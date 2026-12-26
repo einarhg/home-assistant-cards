@@ -17,20 +17,20 @@ export interface Extra {
   about: string;
 }
 
-/** `helpers`: what has to be there. `drives`: the helper that an automation has to use, or none for what a script does alone. */
-interface Needs { name: string; helpers: (string | undefined)[]; drives?: string | undefined }
+/** `helpers`: what has to be there. `drives`: the ones by which its automation is found, or none for what a script does alone. */
+interface Needs { name: string; helpers: (string | undefined)[]; drives?: (string | undefined)[] }
 
 function needsOf(home: Home): Needs[] {
   const { films } = home;
   return [
     ...devicesOf(home, 'appliance').flatMap(({ name, waiting }) =>
-      (waiting ? [{ name: say('{name}: a finished load', { name }), helpers: [waiting], drives: waiting }] : [])),
+      (waiting ? [{ name: say('{name}: a finished load', { name }), helpers: [waiting], drives: [waiting] }] : [])),
     ...(films ? [{ name: films.name ?? say('Movie night'), helpers: [films.script, films.mode, films.levels] }] : []),
     ...home.rooms.flatMap(({ name, alarm }) => {
       if (!alarm) return [];
       const { time, active, weekend, covers, lights, brightness, minutes } = alarm;
       const helpers = [time, active, weekend?.time, weekend?.active, covers, lights, brightness, minutes];
-      return [{ name: say('{name}: wake-up alarm', { name }), helpers, drives: active }];
+      return [{ name: say('{name}: wake-up alarm', { name }), helpers, drives: [time, active, weekend?.time, weekend?.active] }];
     }),
   ];
 }
@@ -42,20 +42,29 @@ export const notSetUp = (home: Home) => [
   ...(!home.rooms.some(({ alarm }) => alarm) ? [say('a wake-up alarm')] : []),
 ];
 
+/** The automations that Home Assistant knows to use an entity, or nothing when it doesn't answer. */
+async function relatedTo(ask: Ask, id: string) {
+  const related = await Promise.resolve(ask({ type: 'search/related', item_type: 'entity', item_id: id })).catch(() => undefined);
+  if (!isRecord(related) || !Object.keys(related).length) return undefined;
+  return Array.isArray(related.automation) ? related.automation.map(String) : [];
+}
+
 async function check(ask: Ask, hass: HassStates, { name, helpers, drives }: Needs, now: number): Promise<Extra> {
   const is = (state: Extra['state'], about: string): Extra => ({ name, state, about });
   const gone = helpers.filter((id): id is string => !!id && !stateObj(hass, id));
   if (gone.length) return is('broken', say('Not in Home Assistant: {list}', { list: gone.join(', ') }));
   if (!drives) return is('works', say('Its script and helpers are there.'));
-  const related = await Promise.resolve(ask({ type: 'search/related', item_type: 'entity', item_id: drives })).catch(() => undefined);
-  const automations = isRecord(related) && Object.keys(related).length ? related.automation ?? [] : undefined;
-  if (!Array.isArray(automations)) {
+  const answers = await Promise.all(drives.flatMap((id) => (id ? [relatedTo(ask, id)] : [])));
+  if (answers.every((answer) => !answer)) {
     return is('unknown', say('Its helpers are there. Home Assistant doesn’t say whether an automation uses them.'));
   }
+  const automations = [...new Set(answers.flatMap((answer) => answer ?? []))];
   const called = (id: string) => String(attrOf(hass, id, 'friendly_name') ?? id);
-  const on = automations.map(String).filter((id) => stateOf(hass, id) === 'on');
-  if (!automations.length) return is('broken', say('No automation uses {entity}, so nothing happens by itself.', { entity: drives }));
-  if (!on.length) return is('broken', say('Its automation is switched off: {name}', { name: automations.map((id) => called(String(id))).join(', ') }));
+  const on = automations.filter((id) => stateOf(hass, id) === 'on');
+  if (!automations.length) {
+    return is('unknown', say('Its helpers are there. Home Assistant names no automation for them, but it misses one that reads them only in a template.'));
+  }
+  if (!on.length) return is('broken', say('Its automation is switched off: {name}', { name: automations.map(called).join(', ') }));
   const last = Math.max(...on.map((id) => Date.parse(String(attrOf(hass, id, 'last_triggered') ?? '')) || 0));
   return is('works', last ? say('Its automation last ran {time} ago.', { time: durationText(now - last) })
     : say('Its automation is on, and has not run yet.'));
