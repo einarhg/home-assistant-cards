@@ -4,6 +4,8 @@
 
 import type { HassRegistry, HassStates, HassServices } from '../../core/ha.ts';
 import { say, sayCount, sayParts } from '../../core/say.ts';
+import { RoomEditor, roomEditorCss } from '../../features/setup/room-editor.ts';
+import type { Settings } from '../../home/settings.ts';
 import { draft } from '../../features/setup/draft.ts';
 import { report, reportLines } from '../../features/setup/report.ts';
 import { textsCss, textsHtml } from '../../features/setup/texts-view.ts';
@@ -49,13 +51,16 @@ class HomeSettings extends BaseCard<object, Hass> {
   /** Counts how often their list was to be drawn again. */
   private listed = 0;
   private saving = false;
+  private rooms: RoomEditor | 'choose' | null = null;
 
   constructor() {
     super();
     this.shadowRoot.addEventListener('input', ({ target }) => {
       if (this.saving) return;
       const { texts } = this;
-      if (target instanceof HTMLTextAreaElement) {
+      if (this.rooms instanceof RoomEditor && (target instanceof HTMLSelectElement || target instanceof HTMLInputElement)) {
+        this.rooms.input(target.name, target.value);
+      } else if (target instanceof HTMLTextAreaElement) {
         const { module, text, form } = target.dataset;
         if (texts) texts.type(text!, form!, target.value);
         else if (module) this.codes[module] = target.value;
@@ -82,7 +87,7 @@ class HomeSettings extends BaseCard<object, Hass> {
   }
 
   protected override get defaults() { return {}; }
-  override get unsaved() { return this.text !== null || !!this.texts; }
+  override get unsaved() { return this.text !== null || !!this.texts || !!this.rooms; }
   /** Only administrators may change dashboards, and the settings are in one. */
   private get mayEdit() { return !!this.hass?.user?.is_admin; }
 
@@ -115,6 +120,7 @@ class HomeSettings extends BaseCard<object, Hass> {
   }
 
   private close() {
+    this.rooms = null;
     this.texts = null;
     this.text = null;
     this.codes = {};
@@ -125,7 +131,7 @@ class HomeSettings extends BaseCard<object, Hass> {
   /** The settings in the editor, with the modules from their boxes. An empty box is a module less. */
   private read(text: string): { settings?: unknown; problems: Problem[] } {
     try {
-      const settings: unknown = JSON.parse(text);
+      const settings: unknown = this.rooms instanceof RoomEditor ? this.rooms.settings() : JSON.parse(text);
       if (isRecord(settings) && Object.keys(this.codes).length && (settings.modules === undefined || isRecord(settings.modules))) {
         const all = Object.entries({ ...settings.modules, ...this.codes }).filter(([, code]) => typeof code !== 'string' || code.trim());
         delete settings.modules;
@@ -141,9 +147,12 @@ class HomeSettings extends BaseCard<object, Hass> {
   /** What is wrong with what is open, and whether it can be saved. */
   private checked() {
     const { texts } = this;
+    if (this.rooms instanceof RoomEditor && this.rooms.needsName) {
+      return { canSave: false, box: html`<div class="check" role="status">${say('Enter a room name to save.')}</div>` };
+    }
     const { problems } = texts ?? this.read(this.text ?? '');
     return {
-      canSave: !this.saving && !problems.length && texts?.changed !== false,
+      canSave: !this.saving && !problems.length && texts?.changed !== false && (!(this.rooms instanceof RoomEditor) || this.rooms.changed),
       box: html`<div class="check" role="status">${problems.length ? problemsHtml(problems.slice(0, 12)) : texts ? '' : say('No mistakes')}</div>`,
     };
   }
@@ -169,7 +178,7 @@ class HomeSettings extends BaseCard<object, Hass> {
 
   private async saveEditor() {
     const { settings } = this.read(this.text ?? '');
-    const broken = [...(await loadModules(isRecord(settings) ? settings.modules : undefined)).values()].find(({ trouble }) => trouble);
+    const broken = !this.rooms && [...(await loadModules(isRecord(settings) ? settings.modules : undefined)).values()].find(({ trouble }) => trouble);
     if (broken) throw new Error(say('the module {id} doesn’t run: {why}', { id: broken.id, why: broken.trouble! }));
     const hass = this.hass!;
     const warning = await saveSettings((message) => hass.callWS!(message), settings, { settings: this.from });
@@ -177,9 +186,16 @@ class HomeSettings extends BaseCard<object, Hass> {
     return warning;
   }
 
-  override async onAction({ a }: DOMStringMap) {
+  override async onAction({ a, room }: DOMStringMap) {
     if (this.saving) return;
     switch (a) {
+      case 'rooms':
+        this.rooms = 'choose';
+        break;
+      case 'room':
+        this.from = homeStore.settings;
+        this.rooms = new RoomEditor((this.from ?? { version: 2, rooms: {} }) as Settings, room ?? '', this.hass ?? {});
+        break;
       case 'draft': {
         const { settings, questions } = draft(this.hass ?? {});
         this.open(settings);
@@ -214,12 +230,12 @@ class HomeSettings extends BaseCard<object, Hass> {
         return this.toast(say(copied ? 'Copied' : 'Could not copy'));
       }
       case 'save': {
-        const { problems } = this.texts ?? this.read(this.text ?? '');
-        return problems.length || this.saving || !this.hass?.callWS ? undefined : this.save();
+        return this.mayEdit && this.checked().canSave && this.hass?.callWS ? this.save() : undefined;
       }
       default:
     }
     this.redraw();
+    if (a === 'rooms' || a === 'room') this.shadowRoot.querySelector<HTMLElement>('.room input, .room button')?.focus();
   }
 
   private statusHtml() {
@@ -277,12 +293,23 @@ class HomeSettings extends BaseCard<object, Hass> {
       <button data-a="cancel">${say('Cancel')}</button><button class="primary" data-a="save" ?disabled=${!canSave}>${say('Save')}</button></nav></div>`;
   }
 
+  private roomsPage(editor: RoomEditor | 'choose') {
+    const cancel = html`<button data-a="cancel">${say('Cancel')}</button>`;
+    if (editor === 'choose') return html`<div class="room"><button data-a="room">${say('Add room')}</button>
+      ${homeStore.home?.rooms.map(({ id, name }) => html`<button data-a="room" data-room=${id}>${name}</button>`)}</div>
+      <nav>${cancel}</nav>`;
+    const { box, canSave } = this.checked();
+    return html`${editor.form()}${box}<nav>${cancel}
+      <button class="primary" data-a="save" ?disabled=${!canSave}>${say('Save')}</button></nav>`;
+  }
+
   private buttonsHtml() {
     const { home, trouble } = homeStore;
     if (!this.mayEdit) return html`<p>${say('An administrator can change them.')}</p>`;
-    if (!home && trouble.kind === 'missing') return html`<nav><button class="primary" data-a="draft">${say('Make a first version')}</button></nav>`;
+    if (!home && trouble.kind === 'missing') return html`<nav>
+      <button class="primary" data-a="room">${say('Start with one room')}</button><button data-a="draft">${say('Make a first version')}</button></nav>`;
     // With a mistake in the settings nothing else in them can be saved.
-    const texts = home && trouble.kind !== 'wrong' ? html`<button data-a="texts">${say('Texts')}</button>` : '';
+    const texts = home && trouble.kind !== 'wrong' ? html`<button data-a="rooms">${say('Rooms')}</button><button data-a="texts">${say('Texts')}</button>` : '';
     return html`<nav><button data-a="copy">${say('Copy')}</button>${texts}<button class="primary" data-a="edit">${say('Edit')}</button></nav>`;
   }
 
@@ -290,8 +317,8 @@ class HomeSettings extends BaseCard<object, Hass> {
     const { home, trouble } = homeStore;
     const state = trouble.kind === 'wrong' ? sayCount(trouble.problems.length, '{n} mistake|{n} mistakes') : home ? say('Set up') : '';
     return html`<main><article ?inert=${this.saving}><header><h2>${haIcon('mdi:home-edit')}Home cards</h2>
-      <span>${this.saving ? say('Saving…') : this.texts ? say('Texts') : state}</span></header>
-      ${this.texts ? this.textsPage(this.texts) : this.text === null ? [this.statusHtml(), this.buttonsHtml()] : this.editorHtml()}</article></main>`;
+      <span>${this.saving ? say('Saving…') : this.rooms ? say('Rooms') : this.texts ? say('Texts') : state}</span></header>
+      ${this.rooms ? this.roomsPage(this.rooms) : this.texts ? this.textsPage(this.texts) : this.text === null ? [this.statusHtml(), this.buttonsHtml()] : this.editorHtml()}</article></main>`;
   }
 
   static override styles = panelCss + `
@@ -315,6 +342,7 @@ class HomeSettings extends BaseCard<object, Hass> {
     .check{min-height:28px;margin:10px 2px;font-size:14px;color:#9fe6b0}
     .check:has(ul){color:inherit}
     nav{margin-top:14px}
+    ${roomEditorCss}
     ${textsCss}`;
 }
 

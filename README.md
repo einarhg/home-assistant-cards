@@ -48,6 +48,8 @@ document](config/README.md) inside your Home Assistant. You can read and change 
 
 3. Answer [a few questions](docs/setup.md#the-questions). It draws your floor plan, and shows you what it will make before it makes it.
 
+You can also [start with one room](docs/setup.md#start-with-one-room) directly in Home Assistant.
+
 For a device that the cards don't know well yet, it offers to write [a module](docs/devices.md). [The guide](docs/setup.md) also works
 without an LLM, and says which versions and browsers the cards need.
 

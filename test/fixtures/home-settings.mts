@@ -25,5 +25,7 @@ export default {
     { name: 'resident', about: 'Somebody who is not an administrator reads, and changes nothing.', states, hass: { ...HASS, user: { is_admin: false } } },
     { name: 'phone-draft', about: 'The first version in the editor, on a phone, with what to look at.', viewport: 'phone', home: null, states, hass: HASS, prep: [{ click: '[data-a=draft]' }] },
     { name: 'texts', about: 'Every text of the cards by where it shows, to correct them. This home has its own words for two.', home: (set) => { set.texts = { en: { Chores: 'Housework', Stationworking: 'Emptying' } }; }, states, hass: HASS, prep: [{ click: '[data-a=texts]' }] },
+    { name: 'one-room', about: 'Choose a light for a first room without editing JSON.', viewport: 'phone', home: null,
+      states: { 'light.demo_kitchen': s('on'), 'climate.demo': s('heat') }, hass: HASS, prep: [{ click: '[data-a=room]' }] },
   ],
 } satisfies Fixture;

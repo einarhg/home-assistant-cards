@@ -33,6 +33,6 @@
 [0] data-a=module "Add a module"
   tap 1: toast "A name has small letters, digits and dashes, and starts with a letter"
 [1] data-a=cancel "Cancel"
-  tap 1: only the screen changed
+  tap 1: button text "Make a first version"
 [2] data-a=save "Save"
-  tap 1: toast "Saved. Every dashboard shows it now"
+  tap 1: toast "Saved. Every dashboard shows it now"; button text "Edit"

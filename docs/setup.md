@@ -1,5 +1,16 @@
 # Setting up a home
 
+## Start with one room
+
+After [installing the cards](#6-install) from Marketplace, add a manual card with `type: custom:home-settings-card`
+to a dashboard as an administrator. Back up an existing dashboard before editing it. Choose **Start with one room**,
+enter its name, pick a light or light group and check the changes. Save creates the settings page at `/home-cards`.
+Add `type: custom:fancy-rooms-card` to see the room. Use **Rooms** on the settings page to add or change another.
+**Cancel** discards a draft. To undo a saved change, open the same room again and restore the previous choices.
+No floor plan, token or JSON editor is needed for this path.
+
+## Set up the whole home
+
 For an LLM that sets up the cards in somebody's Home Assistant, together with the person who lives there. People can
 follow it too.
 

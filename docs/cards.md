@@ -398,6 +398,11 @@ Home Assistant they work on without it, and this page says what to add. For a ho
 version from areas and devices. Administrators can edit the settings here. It checks while you type, and doesn't replace
 what somebody else saved meanwhile.
 
+Administrators can [start with one room](setup.md#start-with-one-room) or choose **Rooms**. The form lists lights,
+switches, thermostats and sensors classified as temperature or humidity, including previously selected entities that
+are offline. Clearing an override restores the area's default where available. Renaming keeps the same room ID and
+its references on the plan. Review the changes before saving. **Edit** opens the full settings as JSON.
+
 It also says which devices use a [private module](devices.md#writing-a-private-module), why one isn't used, and when the
 project has one with the same ID. In the editor each has a box of its own.
 

@@ -11,9 +11,12 @@
 <p>This home has no settings yet. An LLM can write them with you: 
 <a href="https://github.com/einarhg/home-assistant-cards/blob/main/docs/setup.md" rel="noreferrer" target="_blank">how to set up a home</a>. Or start with what Home Assistant knows.</p>
 <nav>
-<button class="primary" data-a="draft">Make a first version</button></nav></article></main>
+<button class="primary" data-a="room">Start with one room</button>
+<button data-a="draft">Make a first version</button></nav></article></main>
 <div class="toast"></div>
 
 ## Buttons
-[0] data-a=draft "Make a first version"
-  tap 1: button text "Add a module"; button class "null"
+[0] data-a=room "Start with one room"
+  tap 1: button text "Cancel"; button class "null"
+[1] data-a=draft "Make a first version"
+  tap 1: button text "Cancel"

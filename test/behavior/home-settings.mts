@@ -21,6 +21,44 @@ const ownTexts = (page: Page) => page.evaluate(() => (window.settings as { texts
 
 export const homeSettings: Behavior[] = [
   {
+    name: 'a first room at 400% reflow has labelled controls, a review and a keyboard save', scenario: 'missing', foreground: true,
+    async check(page) {
+      await keepSaved(page);
+      await page.setViewportSize({ width: 320, height: 640 });
+      await enterOnButton(page.getByRole('button', { name: 'Start with one room' }));
+      const name = page.getByRole('textbox', { name: 'Room name' });
+      assert.ok(await name.evaluate((el) => el.matches(':focus')));
+      const save = page.getByRole('button', { name: 'Save', exact: true });
+      assert.ok(await save.isDisabled());
+      await name.fill('Reading nook');
+      await page.getByRole('combobox', { name: 'Light or switch' }).selectOption('light.demo_kitchen');
+      assert.match(await page.locator('.room').ariaSnapshot(), /Changes to review[\s\S]*light\.demo_kitchen/);
+      assert.ok(await page.locator('article').evaluate((el) => el.scrollWidth <= el.clientWidth));
+      await enterOnButton(save);
+      await page.locator('[data-a=rooms]').waitFor();
+      assert.deepEqual(await page.evaluate(() => window.settings), {
+        version: 2, rooms: { 'reading-nook': { name: 'Reading nook', light: 'light.demo_kitchen' } },
+      });
+    },
+  },
+  {
+    name: 'guided changes leave other settings intact and Cancel discards them', scenario: 'fine',
+    async check(page) {
+      await keepSaved(page);
+      const before = await page.evaluate(() => window.settings) as { rooms: { kitchen: { name: string } } };
+      for (const action of ['cancel', 'save']) {
+        await page.locator('[data-a=rooms]').click();
+        await page.locator('[data-room=kitchen]').click();
+        assert.ok(await page.locator('[data-a=save]').isDisabled());
+        await page.locator('input[name=name]').fill('Galley');
+        await page.locator(`[data-a=${action}]`).click();
+        await page.locator('[data-a=rooms]').waitFor();
+        if (action === 'save') before.rooms.kitchen.name = 'Galley';
+        assert.deepEqual(await page.evaluate(() => window.settings), before);
+      }
+    },
+  },
+  {
     name: 'an unassigned light appears in the report while the card stays open', scenario: 'fine',
     async check(page) {
       const unassigned = page.locator('summary', { hasText: 'Lights and thermostats in no room' });
