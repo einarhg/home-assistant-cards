@@ -1,7 +1,7 @@
 // The boxes of the home's private device modules in the editor, and the way to add one.
 
-import { say } from '../../core/say.ts';
-import { html, live } from '../../ui/html.ts';
+import { say } from '../../../core/say.ts';
+import { html, live } from '../../../ui/html.ts';
 
 /** What a new module starts as. */
 export const NEW_MODULE = `export default ({ base, stateOf }) => ({

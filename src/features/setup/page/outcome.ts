@@ -1,10 +1,10 @@
 // What came of a save: what to do next, and a way back.
 
-import { say, sayParts } from '../../core/say.ts';
-import { same } from '../../features/setup/merge.ts';
-import { nextStep } from '../../features/setup/next-step.ts';
-import { homeStore } from '../../home/store.ts';
-import { html } from '../../ui/html.ts';
+import { say, sayParts } from '../../../core/say.ts';
+import { same } from '../merge.ts';
+import { nextStep } from '../next-step.ts';
+import { homeStore } from '../../../home/store.ts';
+import { html } from '../../../ui/html.ts';
 import type { Beside } from './beside.ts';
 
 /** What was saved here last: what to do next so that it shows, with the card as it will look, and a way back. */

@@ -1,11 +1,11 @@
 // What somebody is about to save, all of it on demand, and why a save was refused and how to go on without typing anything again.
 
-import { say, sayCount } from '../../core/say.ts';
-import type { Keep } from '../../features/setup/form.ts';
-import { brief, same } from '../../features/setup/merge.ts';
-import type { Conflict, Difference } from '../../features/setup/merge.ts';
-import { print } from '../../home/print.ts';
-import { html } from '../../ui/html.ts';
+import { say, sayCount } from '../../../core/say.ts';
+import type { Keep } from '../form.ts';
+import { brief, same } from '../merge.ts';
+import type { Conflict, Difference } from '../merge.ts';
+import { print } from '../../../home/print.ts';
+import { html } from '../../../ui/html.ts';
 
 /** So many places are listed at once. The others are one tap further. */
 const LISTED = 12;

@@ -1,19 +1,19 @@
 // What the page says about the settings while nobody edits them: whether they can be read, what in them has to be repaired, what is
 // offline, and what could be added.
 
-import type { Word } from '../../core/languages.ts';
-import { say, sayCount } from '../../core/say.ts';
-import type { SetupHass } from '../../features/setup/inventory.ts';
-import { placeOf } from '../../features/setup/places.ts';
-import type { Place } from '../../features/setup/places.ts';
-import { report, reportLines } from '../../features/setup/report.ts';
-import type { Matter } from '../../features/setup/report.ts';
-import type { Problem } from '../../home/rules.ts';
-import type { Settings } from '../../home/settings.ts';
-import { homeStore } from '../../home/store.ts';
-import { html, nothing } from '../../ui/html.ts';
-import type { Html } from '../../ui/html.ts';
-import { TRAY } from '../../ui/panel.ts';
+import type { Word } from '../../../core/languages.ts';
+import { say, sayCount } from '../../../core/say.ts';
+import type { SetupHass } from '../inventory.ts';
+import { placeOf } from '../places.ts';
+import type { Place } from '../places.ts';
+import { report, reportLines } from '../report.ts';
+import type { Matter } from '../report.ts';
+import type { Problem } from '../../../home/rules.ts';
+import type { Settings } from '../../../home/settings.ts';
+import { homeStore } from '../../../home/store.ts';
+import { html, nothing } from '../../../ui/html.ts';
+import type { Html } from '../../../ui/html.ts';
+import { TRAY } from '../../../ui/panel.ts';
 import { changeRequest, firstStepsHtml } from './llm.ts';
 
 /** What the page finds, by what it asks of somebody. */

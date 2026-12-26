@@ -1,10 +1,10 @@
 // The first way to set up a home and to change it: somebody tells an LLM that can reach their Home Assistant. These are the words for it.
 
-import { say, sayParts } from '../../core/say.ts';
-import type { Problem } from '../../home/rules.ts';
-import { SETTINGS_KEY, SETTINGS_PAGE } from '../../home/store.ts';
-import { html } from '../../ui/html.ts';
-import { GUIDE, PROJECT, VERSION } from '../../ui/trouble.ts';
+import { say, sayParts } from '../../../core/say.ts';
+import type { Problem } from '../../../home/rules.ts';
+import { SETTINGS_KEY, SETTINGS_PAGE } from '../../../home/store.ts';
+import { html } from '../../../ui/html.ts';
+import { GUIDE, PROJECT, VERSION } from '../../../ui/trouble.ts';
 
 /** What to tell it for a home without settings. It shows on the page. */
 export const setupRequest = () => say('Set up the cards from {link} in my Home Assistant. Follow docs/setup.md.', { link: PROJECT });

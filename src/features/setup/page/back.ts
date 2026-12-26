@@ -1,11 +1,11 @@
 // The way back from a form or an editor of the page: the arrow at the top, and the browser's Back.
 
-import { say } from '../../core/say.ts';
-import { armedAttributes, ConfirmTap } from '../../ui/confirm-tap.ts';
-import { attributes, html } from '../../ui/html.ts';
-import { haIcon } from '../../ui/icon.ts';
-import { TRAY } from '../../ui/panel.ts';
-import { Steps } from '../../ui/steps.ts';
+import { say } from '../../../core/say.ts';
+import { armedAttributes, ConfirmTap } from '../../../ui/confirm-tap.ts';
+import { attributes, html } from '../../../ui/html.ts';
+import { haIcon } from '../../../ui/icon.ts';
+import { TRAY } from '../../../ui/panel.ts';
+import { Steps } from '../../../ui/steps.ts';
 
 interface Page {
   readonly shadowRoot: ShadowRoot;

@@ -1,18 +1,18 @@
 // What an administrator can change by hand without the whole of the settings on the screen: a form for each thing.
 
-import { say } from '../../core/say.ts';
-import type { Word } from '../../core/languages.ts';
-import { ButtonsForm } from '../../features/setup/buttons-form.ts';
-import type { SetupForm } from '../../features/setup/form.ts';
-import { IgnoredForm } from '../../features/setup/ignored-form.ts';
-import type { SetupHass } from '../../features/setup/inventory.ts';
-import { PlanForm } from '../../features/setup/plan-form.ts';
-import { ReplaceForm } from '../../features/setup/replace-form.ts';
-import { RoomEditor } from '../../features/setup/room-editor.ts';
-import type { Home } from '../../home/home.ts';
-import type { Settings } from '../../home/settings.ts';
-import { html } from '../../ui/html.ts';
-import { haIcon } from '../../ui/icon.ts';
+import { say } from '../../../core/say.ts';
+import type { Word } from '../../../core/languages.ts';
+import { ButtonsForm } from '../buttons-form.ts';
+import type { SetupForm } from '../form.ts';
+import { IgnoredForm } from '../ignored-form.ts';
+import type { SetupHass } from '../inventory.ts';
+import { PlanForm } from '../plan-form.ts';
+import { ReplaceForm } from '../replace-form.ts';
+import { RoomEditor } from '../room-editor.ts';
+import type { Home } from '../../../home/home.ts';
+import type { Settings } from '../../../home/settings.ts';
+import { html } from '../../../ui/html.ts';
+import { haIcon } from '../../../ui/icon.ts';
 
 /** The form that a button of the page opens, by its data-a. `room` and `entity`: what it is about, if the button says. */
 export function formFor(task: string | undefined, settings: Settings, hass: SetupHass, { room = '', entity }: DOMStringMap): SetupForm | undefined {

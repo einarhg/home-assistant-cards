@@ -1,8 +1,8 @@
 // How the page of the settings looks.
 
-import { formCss } from '../../features/setup/form-styles.ts';
-import { textsCss } from '../../features/setup/texts-view.ts';
-import { panelCss, TRAY } from '../../ui/panel.ts';
+import { formCss } from '../form-styles.ts';
+import { textsCss } from '../texts-view.ts';
+import { panelCss, TRAY } from '../../../ui/panel.ts';
 import { backCss } from './back.ts';
 import { besideCss } from './beside.ts';
 import { llmCss } from './llm.ts';

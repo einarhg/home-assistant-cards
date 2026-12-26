@@ -1,18 +1,18 @@
 // What belongs to the cards in Home Assistant beside their settings: the dashboards they are on, a ready-made one, and what an automation
 // has to do for them. An administrator sees it on the page. Reading it changes nothing.
 
-import type { HassStates } from '../../core/ha.ts';
-import { say, sayParts } from '../../core/say.ts';
-import { cardPlaces, isUntouched, makeDashboard, planDashboard, removeDashboard } from '../../features/setup/dashboards.ts';
-import type { CardPlace, MadeDashboard } from '../../features/setup/dashboards.ts';
-import { checkExtras, notSetUp } from '../../features/setup/extras.ts';
-import type { Extra } from '../../features/setup/extras.ts';
-import type { Home } from '../../home/home.ts';
-import type { Ask } from '../../home/store.ts';
-import { html, live } from '../../ui/html.ts';
-import { haIcon } from '../../ui/icon.ts';
-import { TRAY } from '../../ui/panel.ts';
-import { GUIDE, PROJECT, VERSION } from '../../ui/trouble.ts';
+import type { HassStates } from '../../../core/ha.ts';
+import { say, sayParts } from '../../../core/say.ts';
+import { cardPlaces, isUntouched, makeDashboard, planDashboard, removeDashboard } from '../dashboards.ts';
+import type { CardPlace, MadeDashboard } from '../dashboards.ts';
+import { checkExtras, notSetUp } from '../extras.ts';
+import type { Extra } from '../extras.ts';
+import type { Home } from '../../../home/home.ts';
+import type { Ask } from '../../../home/store.ts';
+import { html, live } from '../../../ui/html.ts';
+import { haIcon } from '../../../ui/icon.ts';
+import { TRAY } from '../../../ui/panel.ts';
+import { GUIDE, PROJECT, VERSION } from '../../../ui/trouble.ts';
 
 /** The cards that show the home, and not only its settings. */
 const SHOWS = [

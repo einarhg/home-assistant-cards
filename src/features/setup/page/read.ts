@@ -1,12 +1,12 @@
 // The settings on their way into the editor and out of it. There the code of the private modules is apart from the rest.
 
-import type { HassRegistry, HassStates } from '../../core/ha.ts';
-import { say } from '../../core/say.ts';
-import { readHome } from '../../home/home.ts';
-import { print } from '../../home/print.ts';
-import { isRecord } from '../../home/rules.ts';
-import type { Problem } from '../../home/rules.ts';
-import type { SettingsHass } from '../../home/store.ts';
+import type { HassRegistry, HassStates } from '../../../core/ha.ts';
+import { say } from '../../../core/say.ts';
+import { readHome } from '../../../home/home.ts';
+import { print } from '../../../home/print.ts';
+import { isRecord } from '../../../home/rules.ts';
+import type { Problem } from '../../../home/rules.ts';
+import type { SettingsHass } from '../../../home/store.ts';
 
 type Hass = HassRegistry & HassStates & SettingsHass;
 
