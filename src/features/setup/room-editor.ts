@@ -71,7 +71,8 @@ export class RoomEditor {
     return html`<div class="room">
       <label>${names.name}<input name="name" .value=${live(this.room.name ?? '')}
         placeholder=${this.room.area ? say('Use area') : ''} ?required=${!this.room.area}></label>
-      ${entities.filter((key) => this.choices[key].length).map((key) => html`<label>${names[key]}<select name=${key}><option value="" ?selected=${!this.room[key]}>${empty(key)}</option>
+      ${entities.filter((key) => this.choices[key].length).map((key) => html`<label>${names[key]}<select name=${key}
+        ><option value="" ?selected=${!this.room[key]}>${empty(key)}</option>
           ${this.choices[key].map((id) => option(key, id))}</select></label>`)}
       <div role="status">${this.changed ? html`<strong>${say('Changes to review')}</strong>
         <ul>${this.fields.map((key) => html`<li>${names[key]} · ${this.original[key] ?? empty(key)} → ${this.room[key] ?? empty(key)}</li>`)}</ul>` : ''}</div>

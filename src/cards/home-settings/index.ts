@@ -318,7 +318,8 @@ class HomeSettings extends BaseCard<object, Hass> {
     const state = trouble.kind === 'wrong' ? sayCount(trouble.problems.length, '{n} mistake|{n} mistakes') : home ? say('Set up') : '';
     return html`<main><article ?inert=${this.saving}><header><h2>${haIcon('mdi:home-edit')}Home cards</h2>
       <span>${this.saving ? say('Saving…') : this.rooms ? say('Rooms') : this.texts ? say('Texts') : state}</span></header>
-      ${this.rooms ? this.roomsPage(this.rooms) : this.texts ? this.textsPage(this.texts) : this.text === null ? [this.statusHtml(), this.buttonsHtml()] : this.editorHtml()}</article></main>`;
+      ${this.rooms ? this.roomsPage(this.rooms) : this.texts ? this.textsPage(this.texts)
+        : this.text === null ? [this.statusHtml(), this.buttonsHtml()] : this.editorHtml()}</article></main>`;
   }
 
   static override styles = panelCss + `
