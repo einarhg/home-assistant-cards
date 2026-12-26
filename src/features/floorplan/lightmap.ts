@@ -10,47 +10,16 @@
 //
 // Outdoor rooms get sunlight over their open sides rather than through windows; windowless rooms get no sun or moon.
 
-import { centre, cross, hitBefore, hitBesides, neighbours, through } from './light-grid.ts';
+import { centre, cross, hitBefore, hitBesides, through } from './light-grid.ts';
 import type { LampCell, LightGrid } from './light-grid.ts';
+import { shortestWays } from './ways.ts';
 import { distance } from '../../home/plan.ts';
 import type { Line, Point } from '../../home/plan.ts';
 
 const BEND = 0.35; // share of lamp light that bends around corners
 interface Sun { sx: number; sy: number; el: number; k: number }
-type HeapEntry = [length: number, cell: number];
 
-// Indexed reads below use bounded heap positions or grid offsets into fixed-size buffers.
-// A small binary heap of [length, cell], shortest first.
-function push(h: HeapEntry[], x: HeapEntry) {
-  h.push(x);
-  let i = h.length - 1;
-  while (i) {
-    const p = (i - 1) >> 1;
-    if (h[p]![0] <= h[i]![0]) break;
-    [h[p], h[i]] = [h[i]!, h[p]!];
-    i = p;
-  }
-}
-function pop(h: HeapEntry[]) {
-  const top = h[0];
-  if (!top) throw new Error('Empty light heap');
-  const last = h.pop();
-  if (h.length && last) {
-    h[0] = last;
-    let i = 0;
-    for (;;) {
-      const l = 2 * i + 1;
-      const r = l + 1;
-      let m = i;
-      if (l < h.length && h[l]![0] < h[m]![0]) m = l;
-      if (r < h.length && h[r]![0] < h[m]![0]) m = r;
-      if (m === i) break;
-      [h[m], h[i]] = [h[i]!, h[m]!];
-      i = m;
-    }
-  }
-  return top;
-}
+// Indexed reads below use grid offsets into fixed-size buffers.
 
 /** The glow's fall-off from the middle (0) to the edge (1), as the old radial gradient had it. */
 const fall = (x: number) => (x >= 1 ? 0 : x < 0.38 ? 0.85 - 1.2368 * x : (0.38 * (1 - x)) / 0.62);
@@ -96,37 +65,16 @@ export function lampReach(g: LightGrid, key: string, { r: R, line }: LampShape) 
   const i1 = Math.min(g.w - 1, Math.ceil((Math.max(...xs) + R - g.x) / g.cell));
   const j1 = Math.min(g.h - 1, Math.ceil((Math.max(...ys) + R - g.y) / g.cell));
   const cells: LampCell[] = [];
-  const way = new Map<number, [length: number, transmission: number]>();
-  // shortest ways from the cells the lamp is in (Dijkstra on the grid)
-  const heap: HeapEntry[] = [];
+  // from the cells the lamp is in
+  const from = new Map<number, number>();
   for (const [x, y] of starts) {
     const si = Math.floor((x - g.x) / g.cell);
     const sj = Math.floor((y - g.y) / g.cell);
     const start = sj * g.w + si;
-    if (si < 0 || sj < 0 || si >= g.w || sj >= g.h || way.has(start)) continue;
-    const near = away(centre(g, si, sj));
-    way.set(start, [near, 1]);
-    push(heap, [near, start]);
+    if (si < 0 || sj < 0 || si >= g.w || sj >= g.h || from.has(start)) continue;
+    from.set(start, away(centre(g, si, sj)));
   }
-  const done = new Set<number>();
-  while (heap.length) {
-    const [, k] = pop(heap);
-    if (done.has(k)) continue;
-    done.add(k);
-    const path = way.get(k);
-    if (!path) continue;
-    const [len, light] = path;
-    neighbours(g, k, (k2, pass, diagonal) => {
-      if (!pass || g.room[k2]! < 0 || done.has(k2)) return;
-      const l2 = len + (diagonal ? g.cell * Math.SQRT2 : g.cell);
-      if (l2 >= R) return;
-      const old = way.get(k2);
-      if (!old || l2 < old[0]) {
-        way.set(k2, [l2, light * pass]);
-        push(heap, [l2, k2]);
-      }
-    });
-  }
+  const way = shortestWays(g, from, R);
   /** How much of the lamp a place sees. Of a line, what is near counts most: its far end adds little light. */
   const visible = (cx: number, cy: number) => {
     let all = 0;
