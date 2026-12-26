@@ -474,9 +474,14 @@ export default {
     },
     {
       name: 'wooden-floor',
-      about: 'Midday in summer, on a floor of dark boards that run down the plan.',
+      about: 'Midday in summer, on a floor of dark boards that run down the plan, with tiles in the bathroom and a plain laundry.',
       time: '2026-06-21T13:30:00Z',
-      home: (settings) => { settings.plan!.floors[0]!.planks = { run: 'down', colour: '#5a4636' }; },
+      home: (settings) => {
+        const floor = settings.plan!.floors[0]!;
+        floor.planks = { run: 'down', colour: '#443328' };
+        floor.rooms.bathroom!.tiles = '#d6d8d9';
+        floor.rooms.laundry!.plain = true;
+      },
       states: states({ 'weather.demo_forecast_home': turn('sunny', { temperature: 15, wind_speed: 2 }), 'sun.sun': attrs({ elevation: 49, azimuth: 180 }) }),
       hass: hass(Date.parse('2026-06-21T13:00:00Z')),
       controls: '[data-more]',

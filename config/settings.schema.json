@@ -1632,6 +1632,15 @@
                       "type": "boolean",
                       "description": "No sunlight gets in"
                     },
+                    "tiles": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "Draws its floor as tiles, of this colour in good daylight"
+                    },
+                    "plain": {
+                      "type": "boolean",
+                      "description": "Keeps a plain floor where the others have boards"
+                    },
                     "joined": {
                       "type": "boolean",
                       "description": "Part of the open plan: the glow of a radiator crosses into the other joined rooms"

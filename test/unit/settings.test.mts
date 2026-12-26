@@ -87,6 +87,7 @@ test('names that lead nowhere are mistakes: rooms, openings, the TV of the film 
     [(s) => { s.plan!.floors[0]!.rooms.kitchen!.lamps![0]!.twinkle = true; }, /kitchen\.lamps\[0\]\.twinkle: needs spots/],
     [(s) => { s.plan!.floors[0]!.rooms.kitchen!.lamps![0]!.colours = ['red']; }, /kitchen\.lamps\[0\]\.colours\[0\]: expected a colour like/],
     [(s) => { Object.assign(s.plan!.floors[0]!, { planks: { run: 'left' } }); }, /planks\.run: expected/],
+    [(s) => { s.plan!.floors[0]!.rooms.bathroom!.tiles = 'white'; }, /bathroom\.tiles: expected a colour like/],
     [(s) => { s.plan!.floors[0]!.planks = { run: 'down', colour: 'walnut' }; }, /planks\.colour: expected a colour like/],
     [(s) => { Object.assign(s.devices!.find((d) => d.kind === 'cover')!, { colour: 'brown' }); }, /devices\[\d+\]\.colour: expected a colour like/],
   ];

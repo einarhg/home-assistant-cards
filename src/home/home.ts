@@ -60,6 +60,10 @@ export interface MapRoom extends Room {
   lamps: Lamp[];
   radiator?: readonly [number, number, number, number] | undefined;
   windowless: boolean;
+  /** The colour of its tiles. */
+  tiles?: string | undefined;
+  /** Neither boards nor tiles. */
+  plain: boolean;
   joined: boolean;
   coloursFrom?: string | undefined;
 }
@@ -246,7 +250,7 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
         });
         return own ? [{
           ...own, outline: shape.outline, label: shape.label, labelPortrait: shape.label_portrait, radiator: shape.radiator,
-          windowless: !!shape.windowless, joined: !!shape.joined, coloursFrom: shape.colours_from,
+          windowless: !!shape.windowless, tiles: shape.tiles, plain: !!shape.plain, joined: !!shape.joined, coloursFrom: shape.colours_from,
           lamps: (shape.lamps ?? []).map((l): Lamp => ({
             name: l.name, icon: l.icon, lights: l.lights, x: l.at[0], y: l.at[1], glow: l.glow ?? 0, string: l.string, strip: l.strip, spots: l.spots,
             colours: l.colours, twinkle: !!l.twinkle, hideOffline: !!l.hide_offline,

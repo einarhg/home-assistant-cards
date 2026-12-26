@@ -288,6 +288,8 @@ Every device has a `kind`, an `entity`, and these:
 | `lamps` | list of fields below |  |
 | `radiator` | 4 numbers |  |
 | `windowless` | `true` or `false` | No sunlight gets in |
+| `tiles` | colour, like `#fb923c` | Draws its floor as tiles, of this colour in good daylight |
+| `plain` | `true` or `false` | Keeps a plain floor where the others have boards |
 | `joined` | `true` or `false` | Part of the open plan: the glow of a radiator crosses into the other joined rooms |
 | `colours_from` | ID | Takes its temperature and humidity colours from another room |
 

@@ -189,6 +189,8 @@ const floor = object({
     lamps: maybe(list(lamp)),
     radiator: maybe(line),
     windowless: maybe(about('No sunlight gets in', flag)),
+    tiles: maybe(about('Draws its floor as tiles, of this colour in good daylight', colour)),
+    plain: maybe(about('Keeps a plain floor where the others have boards', flag)),
     joined: maybe(about('Part of the open plan: the glow of a radiator crosses into the other joined rooms', flag)),
     colours_from: maybe(about('Takes its temperature and humidity colours from another room', roomId)),
   }, 'weather'), roomId), // `weather` was where rain and snow fell: now all of a room that is `outdoor`

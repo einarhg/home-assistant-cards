@@ -6,7 +6,7 @@ import { lightGrid } from '../../features/floorplan/light-grid.ts';
 import type { LightGrid } from '../../features/floorplan/light-grid.ts';
 import { lampReach, paintLight, sunlight } from '../../features/floorplan/lightmap.ts';
 import type { LampShape, SkyPixels } from '../../features/floorplan/lightmap.ts';
-import { onWood, woodOf } from '../../features/floorplan/planks.ts';
+import { floorColours, thrownBack } from '../../features/floorplan/flooring.ts';
 import { skyLight } from '../../features/floorplan/sky-light.ts';
 import type { HomeMap } from './card.ts';
 import { stateObj } from '../../core/ha.ts';
@@ -121,9 +121,8 @@ export class GlowPart {
     }
     const ctx = this.canvas.getContext('2d');
     if (!ctx) return;
-    const img = ctx.createImageData(g.w, g.h), wood = woodOf(this.card.floor);
-    const skies: SkyPixels[] = this.sun ? [{ ...this.sun, rgb: this.daylight ? onWood(this.sun.rgb, wood) : this.sun.rgb }] : [];
-    if (this.daylight) skies.push({ a: this.day ??= daylight(g), rgb: onWood(DAYLIGHT, wood), much: this.daylight * BRIGHTEST });
+    const img = ctx.createImageData(g.w, g.h), skies: SkyPixels[] = this.sun ? [this.sun] : [];
+    if (this.daylight) skies.push({ a: this.day ??= daylight(g), rgb: DAYLIGHT, much: this.daylight * BRIGHTEST });
     paintLight(
       g,
       lamps.map((l) => ({
@@ -134,6 +133,7 @@ export class GlowPart {
       })),
       skies,
       img.data,
+      this.daylight ? floorColours(this.card.floor).map((colour) => colour && thrownBack(colour)) : [],
     );
     ctx.putImageData(img, 0, 0);
     sr.getElementById('plan')?.classList.toggle('live', this.live);

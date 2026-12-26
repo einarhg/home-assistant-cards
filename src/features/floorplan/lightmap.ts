@@ -215,6 +215,7 @@ export function sunlight(g: LightGrid, sun: Sun) {
  * The light map's pixels (RGBA, g.w × g.h, `out` starts transparent), to be screen-blended over
  * the floor: each lamp { cells (lampReach), r (radius now), op (strength), rgb } and what comes from the
  * sky { a (sunlight or daylight), rgb, much (of it, all unless set) } add up like light does (screen).
+ * `floors`: what the floor of each room throws back of the light from the sky, all of it unless set.
  */
 export interface Lamp {
   cells: LampCell[];
@@ -224,7 +225,9 @@ export interface Lamp {
 }
 export interface SkyPixels { a: Float32Array; rgb: readonly number[]; much?: number }
 
-export function paintLight(g: LightGrid, lamps: Lamp[], skies: readonly SkyPixels[], out: Uint8ClampedArray) {
+export function paintLight(
+  g: LightGrid, lamps: Lamp[], skies: readonly SkyPixels[], out: Uint8ClampedArray, floors: readonly (readonly number[] | undefined)[] = [],
+) {
   const N = g.w * g.h;
   const kr = new Float32Array(N).fill(1);
   const kg = new Float32Array(N).fill(1);
@@ -244,9 +247,10 @@ export function paintLight(g: LightGrid, lamps: Lamp[], skies: readonly SkyPixel
     for (let k = 0; k < N; k++) {
       const a = light[k]! * much;
       if (!a) continue;
-      kr[k]! *= 1 - a * cr;
-      kg[k]! *= 1 - a * cg;
-      kb[k]! *= 1 - a * cb;
+      const [red = 1, green = 1, blue = 1] = floors[g.room[k]!] ?? [];
+      kr[k]! *= 1 - a * cr * red;
+      kg[k]! *= 1 - a * cg * green;
+      kb[k]! *= 1 - a * cb * blue;
     }
   }
   // the light's colour at full strength, and its strength as transparency: screen-blended that adds

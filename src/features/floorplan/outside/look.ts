@@ -80,17 +80,17 @@ export function skyCss({ colours }: Look, { cover, sun: { height } }: Outside, s
 /** The light on a plain floor. */
 const PLAIN: Rgb = [240, 238, 232];
 
-/**
- * The floors: as dark as the sky, in the hue of its top, as the red of a low sun stays outside. Daylight brings out the colour of
- * `wood`, also where it gets the least of it.
- */
-export function floorOf({ colours: [top, middle, bottom], daylight }: Look, wood?: Rgb) {
+/** How much of its own colour a floor shows by day, from half the light of the brightest one. The rest is that of the sky: it stays behind. */
+const OWN = 0.8;
+
+/** The floors: as dark as the sky, in the hue of its top, as the red of a low sun stays outside. Daylight brings out their own `colour`. */
+export function floorOf({ colours: [top, middle, bottom], daylight }: Look, colour?: Rgb) {
   const dark = inHueOf(top, blend(graded(middle, 0.8, 0.82), graded(bottom, 0.66, 0.7), 0.35));
-  return wood ? blend(dark, graded(wood, 0.72, 0.8), daylight) : blend(graded(dark, 1, 1 - 0.5 * daylight), PLAIN, 0.18 * daylight);
+  return colour ? blend(dark, graded(colour, 0.72, 0.8), OWN * Math.min(1, 2 * daylight)) : blend(graded(dark, 1, 1 - 0.5 * daylight), PLAIN, 0.18 * daylight);
 }
 
 /** Nearly solid, so that no weather shows in the rooms. */
-export const floorCss = (look: Look, wood?: Rgb) => rgba(floorOf(look, wood), 0.95);
+export const floorCss = (look: Look, colour?: Rgb) => rgba(floorOf(look, colour), 0.95);
 
 /** How dark the glass over the sky has to be, for white text on it. */
 export const glassOf = ({ day }: Look) => between(0.3, 0.5, day);

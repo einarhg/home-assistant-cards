@@ -14,7 +14,8 @@ import type { Spell } from '../../features/floorplan/outside/lying.ts';
 import { readOutside } from '../../features/floorplan/outside/outside.ts';
 import { moonAt, wayTo } from '../../features/floorplan/outside/place.ts';
 import type { MoonOrSun } from '../../features/floorplan/outside/place.ts';
-import { woodOf } from '../../features/floorplan/planks.ts';
+import { floorColours, woodOf } from '../../features/floorplan/flooring.ts';
+import type { Rgb } from '../../ui/blend.ts';
 import type { HomeMap } from './card.ts';
 import type { ActiveLamp } from './glow-part.ts';
 
@@ -62,8 +63,11 @@ export class SkyPart {
       outside, look, sky, moon, page, along: wayTo(outside.wind.from + 180, lies), light: moon.light > 0.05 ? moon.way : sun.way,
     });
     card.style.setProperty('--sky', sky); // the top bar has it too where there is no blur
-    // In Climate the floors have the colour of their temperature, which wood would change
-    card.style.setProperty('--ground', floorCss(look, card.matches('.climate') ? undefined : woodOf(floor)));
+    // In Climate the floors have the colour of their temperature, which their own would change
+    const ground = (colour: Rgb | undefined) => floorCss(look, card.matches('.climate') ? undefined : colour);
+    card.style.setProperty('--ground', ground(woodOf(floor)));
+    // Rooms with a floor of their own
+    floorColours(floor).forEach((colour, i) => root.getElementById(`own-${i}`)?.style.setProperty('fill', ground(colour)));
     card.glow.setDaylight(look.daylight);
     card.style.setProperty('--dim', glassOf(look).toFixed(2));
     const casts = sun.height > 0 ? { ...sun, light: Math.min(1, sun.height / 6) } : { ...moon, light: 0.8 * moon.light };

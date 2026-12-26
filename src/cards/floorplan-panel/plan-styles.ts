@@ -22,9 +22,8 @@ export const planCss = [
   :host(.turned) .cinema{height:38px;width:max(44px,${k(180)})}`,
   // The rooms are solid, so that the weather stays outside. What is below them is around the home: its shadow and its light.
   '.solid{fill:var(--ground,#0a1226)}',
-  '.planks path{stroke-width:1.1;stroke:none;fill-rule:nonzero}',
-  '.planks .seams{fill:none;stroke:rgba(0,0,0,.2)}',
-  '.planks .grain{fill:none;stroke:rgba(0,0,0,.045)}',
+  '.flooring :is(.seams,.grain,.joints){fill:none;stroke:rgba(0,0,0,.13);stroke-width:1.1}',
+  '.flooring .grain{stroke:rgba(0,0,0,.03)}',
   '.floor{fill:rgba(255,255,255,.045);stroke:none;cursor:pointer;transition:fill .5s}',
   '.floor.sel{fill:rgba(140,190,255,.14)}',
   '.rchip.sm .v{display:none}',
