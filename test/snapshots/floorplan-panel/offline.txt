@@ -372,19 +372,19 @@
 <ha-icon icon="mdi:string-lights"></ha-icon></div>
 <div id="fx8-1" class="fx na" data-fx="8-1" role="button" style="left: 92.344%; top: 86.667%; display: none; --lc: 255,200,97;" tabindex="0" title="Christmas">
 <ha-icon icon="mdi:pine-tree"></ha-icon></div>
-<div id="bd-front-lock" class="bd warn" data-kind="lock" data-more="lock.demo_front" style="left:35.625%;top:9.271%">
+<div id="bd-front-lock" class="bd warn" aria-label="Front door · offline" data-kind="lock" data-more="lock.demo_front" role="button" style="left:35.625%;top:9.271%" tabindex="0">
 <ha-icon icon="mdi:lock-question"></ha-icon></div>
-<div id="bd-washer" class="bd " data-kind="appliance" data-wash="washer" style="left:8.203%;top:15.833%" title="Washer offline">
+<div id="bd-washer" class="bd " aria-label="Washer offline" data-kind="appliance" data-wash="washer" role="button" style="left:8.203%;top:15.833%" tabindex="0" title="Washer offline">
 <ha-icon icon="mdi:washing-machine"></ha-icon></div>
-<div id="bd-robot" class="bd " data-dock="robot" data-kind="vacuum" style="left:27.344%;top:24.896%">
+<div id="bd-robot" class="bd " aria-label="Robot vacuum · Unavailable" data-dock="robot" data-kind="vacuum" role="button" style="left:27.344%;top:24.896%" tabindex="0">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl"></span></div>
 <div id="vdot-robot" class="vdot" style="left:27.344%;top:24.896%"><i class="nose"></i>
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></div>
-<div id="bd-hot-tub" class="bd " data-kind="heater" data-more="switch.demo_hot_tub" style="left:80.000%;top:90.104%">
+<div id="bd-hot-tub" class="bd " aria-label="Hot tub · Offline" data-kind="heater" data-more="switch.demo_hot_tub" role="button" style="left:80.000%;top:90.104%" tabindex="0">
 <ha-icon icon="mdi:hot-tub"></ha-icon></div>
-<div id="bd-smoke" class="bd warn" data-kind="smoke" data-more="binary_sensor.demo_smoke_detector_smoke" style="left:56.875%;top:33.229%">
+<div id="bd-smoke" class="bd warn" aria-label="Smoke detector offline" data-kind="smoke" data-more="binary_sensor.demo_smoke_detector_smoke" role="button" style="left:56.875%;top:33.229%" tabindex="0">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
-<div id="spk-lounge-speaker" class="spk" data-act="spk" data-e="media_player.demo_lounge_audio" style="left:42.813%;top:53.646%" title="Lounge">
+<div id="spk-lounge-speaker" class="spk" aria-label="Lounge · Offline" data-act="spk" data-e="media_player.demo_lounge_audio" role="button" style="left:42.813%;top:53.646%" tabindex="0" title="Lounge">
 <ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" style="display: none;"></span></div></div></div>
 <div id="overlay" class="overlay" role="group" tabindex="-1"></div></div>
 <div id="rail" class="side">

@@ -4,7 +4,7 @@ import { enterOnButton, inNoTime, offerNewerCards, overPhone } from './common.mt
 import type { Behavior } from './common.mts';
 
 /** Home Assistant keeps what is saved. `calls` has every page that was. */
-const keepSaved = (page: Page) => page.evaluate(() => {
+export const keepSaved = (page: Page) => page.evaluate(() => {
   const { card } = window.testCard();
   const { callWS } = card.hass;
   window.calls = [];
@@ -75,12 +75,12 @@ export const homeSettings: Behavior[] = [
         return found.join();
       }, heading);
       await show('gone');
-      await page.waitForFunction(() => /light\.demo_kitchen \(/.test(window.testCard().root.querySelector('h3.repair + details')?.textContent ?? ''));
+      await page.waitForFunction(() => /Kitchen\s*Light or switch light\.demo_kitchen\s*Replace/.test(window.testCard().root.querySelector('h3.repair + details')?.textContent ?? ''));
       assert.equal(await page.locator('h3').first().textContent(), 'Needs repair');
       assert.match(await page.locator('article > p').first().textContent() ?? '', /some of what they name has to be repaired/);
       await show('unavailable');
-      await page.waitForFunction(() => /light\.demo_kitchen \(/.test(window.testCard().root.querySelector('h3.away + details')?.textContent ?? ''));
-      assert.doesNotMatch(await under('Needs repair'), /light\.demo_kitchen \(/);
+      await page.waitForFunction(() => /Kitchen\s*Light or switch light\.demo_kitchen\s*Replace/.test(window.testCard().root.querySelector('h3.away + details')?.textContent ?? ''));
+      assert.doesNotMatch(await under('Needs repair'), /light\.demo_kitchen\b(?!_)/);
       assert.match(await under('Works, and could do more'), /Mower/);
     },
   },

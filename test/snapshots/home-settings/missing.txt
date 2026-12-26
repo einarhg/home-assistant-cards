@@ -16,7 +16,10 @@
 <p>Or start by hand. Everything can be added later, also by an LLM:</p>
 <nav>
 <button data-a="room">Start with one room</button>
-<button data-a="draft">Make a first version</button></nav></article></main>
+<button data-a="draft">Make a first version</button></nav>
+<footer class="version">Version 
+<a href="https://github.com/einarhg/home-assistant-cards/releases" rel="noreferrer" target="_blank">main</a> of the cards. Save from one device at a time, or 
+<a href="https://github.com/einarhg/home-assistant-cards/blob/main/home-assistant/README.md#coordinating-settings-saves" rel="noreferrer" target="_blank">set up a lock</a>.</footer></article></main>
 <div class="toast" role="status"></div>
 
 ## Buttons

@@ -101,6 +101,7 @@ function formatHtml(html: string) {
       return '<style></style>';
     })
     .replace(/(home-assistant-cards\/blob\/)[^/"]+/g, '$1main') // a release links to its own guides
+    .replace(/(home-assistant-cards\/releases"[^>]*>(?:<!--[^>]*-->)*)[^<]+/g, '$1main') // and says which one it is
     .replace(/"data:([\w/+.-]+);base64,[^"]*"/g, (m, type) => `"data:${type} ${sha8(m)}"`);
   const text = squash(body)
     .replace(/>\s+</g, '><')

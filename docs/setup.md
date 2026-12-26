@@ -12,9 +12,11 @@ For a first look, or without an LLM. It needs no floor plan, token or JSON. An L
 2. On a dashboard choose **Add card**, and pick **Home settings**. By code it is `type: custom:home-settings-card`.
 3. Choose **Start with one room**. Pick its area: the light and the thermostat of the area are filled in. Check them, and save. That makes the settings
    page at `/home-cards`, which isn't in the sidebar. Keep a bookmark.
-4. The page shows the card that has something for this room, such as **Fancy room tiles** for a light or **Fancy climate dials** for a thermostat. Add it
-   to a dashboard. A room with only sensors needs a floor plan to show.
-5. On the settings page, **Rooms** adds and changes rooms. **Make a first version** makes all rooms and devices from your areas at once instead.
+4. The page shows the card that has something for this room, such as **Fancy room tiles** for a light or **Fancy climate dials** for a thermostat.
+   **Make a dashboard** puts it, and a card for everything else in the settings, on a new dashboard in the sidebar. Or add the card to one that you have:
+   the page says how. A room with only sensors needs a floor plan to show.
+5. On the settings page there is [a form for each small change](cards.md#home-settings). **Make a first version** makes all rooms and devices from your
+   areas at once instead.
 
 **Undo** takes back the last save, and **Cancel** a draft. To remove everything, delete the cards from your dashboards and the dashboard **Home cards**
 under **Settings → Dashboards**, and then the cards in the Marketplace.
@@ -212,4 +214,4 @@ ha_config_set_dashboard(url_path="home-cards", config_hash="…",
 
 `ha_config_get_dashboard(url_path="home-cards")` gives the settings and the hash. Open dashboards show the change at
 once. If it was a mistake they say so, with the place, and go on as before. On the page `/home-cards`, **Ask an LLM** copies a request that leads here,
-with what needs repair. People can also edit there: the page doesn't save a mistake. With a copy of this repository, `npm run settings -- pull` brings the changes into it.
+with what needs repair and the version of the cards. People can also edit there: the page doesn't save a mistake. With a copy of this repository, `npm run settings -- pull` brings the changes into it.

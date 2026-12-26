@@ -346,11 +346,11 @@
 <ha-icon icon="mdi:track-light"></ha-icon></div>
 <div id="fx4-0" class="fx na" data-fx="4-0" role="button" style="left: 9.574%; top: 86%; display: none; --lc: 255,200,97;" tabindex="0" title="Garden string">
 <ha-icon icon="mdi:string-lights"></ha-icon></div>
-<div id="bd-front-lock" class="bd good" data-kind="lock" data-more="lock.front" style="left:19.149%;top:9.000%">
+<div id="bd-front-lock" class="bd good" aria-label="Front door · locked" data-kind="lock" data-more="lock.front" role="button" style="left:19.149%;top:9.000%" tabindex="0">
 <ha-icon icon="mdi:lock"></ha-icon></div>
-<div id="bd-garage-lock" class="bd warn" data-kind="lock" data-more="lock.garage_side" style="left:89.362%;top:62.000%">
+<div id="bd-garage-lock" class="bd warn" aria-label="Side door · unlocked" data-kind="lock" data-more="lock.garage_side" role="button" style="left:89.362%;top:62.000%" tabindex="0">
 <ha-icon icon="mdi:lock-open-variant"></ha-icon></div>
-<div id="bd-dishwasher" class="bd act" data-kind="appliance" data-wash="dishwasher" style="left:35.106%;top:7.500%" title="48 min left">
+<div id="bd-dishwasher" class="bd act" aria-label="Dishwasher · 48 min left" data-kind="appliance" data-wash="dishwasher" role="button" style="left:35.106%;top:7.500%" tabindex="0" title="48 min left">
 <svg class="machine" aria-hidden="true" viewBox="0 0 100 120">
 <rect fill="none" height="110" rx="14" stroke="currentColor" stroke-width="7" width="86" x="7" y="5"></rect>
 <path d="M23 22h12m23 0h17" stroke="currentColor" stroke-linecap="round" stroke-width="7"></path>
@@ -366,19 +366,19 @@
 <ellipse cx="71" cy="83" fill="#6fa8ef" opacity=".9" rx="2.6" ry="10"></ellipse>
 <path d="M25 65h50M25 94h50" stroke="#94a3b8" stroke-linecap="round" stroke-width="1.5"></path>
 <path class="arm on" d="M32 99h36" stroke="#7fd4ff" stroke-linecap="round" stroke-width="3"></path></svg></div>
-<div id="bd-dryer" class="bd " data-kind="appliance" data-wash="dryer" style="left:89.362%;top:43.000%" title="Dryer cooling down">
+<div id="bd-dryer" class="bd " aria-label="Dryer cooling down" data-kind="appliance" data-wash="dryer" role="button" style="left:89.362%;top:43.000%" tabindex="0" title="Dryer cooling down">
 <ha-icon icon="mdi:tumble-dryer"></ha-icon></div>
-<div id="bd-robot-down" class="bd " data-dock="robot-down" data-kind="vacuum" style="left:63.830%;top:33.000%">
+<div id="bd-robot-down" class="bd " aria-label="Dusty · Docked" data-dock="robot-down" data-kind="vacuum" role="button" style="left:63.830%;top:33.000%" tabindex="0">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl"></span></div>
-<div id="bd-smoke-down" class="bd good" data-kind="smoke" data-more="binary_sensor.smoke_downstairs" style="left:13.298%;top:21.500%">
+<div id="bd-smoke-down" class="bd good" aria-label="No smoke detected" data-kind="smoke" data-more="binary_sensor.smoke_downstairs" role="button" style="left:13.298%;top:21.500%" tabindex="0">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
-<div id="bd-co" class="bd good" data-kind="carbon-monoxide" data-more="binary_sensor.garage_co" style="left:74.468%;top:42.000%">
+<div id="bd-co" class="bd good" aria-label="No carbon monoxide detected" data-kind="carbon-monoxide" data-more="binary_sensor.garage_co" role="button" style="left:74.468%;top:42.000%" tabindex="0">
 <ha-icon icon="mdi:molecule-co"></ha-icon></div>
-<div id="bd-mower" class="bd act" data-kind="other" data-more="lawn_mower.garden" style="left:19.149%;top:90.000%" title="Mower · Mowing">
+<div id="bd-mower" class="bd act" aria-label="Mower · Mowing" data-kind="other" data-more="lawn_mower.garden" role="button" style="left:19.149%;top:90.000%" tabindex="0" title="Mower · Mowing">
 <ha-icon icon="mdi:robot-mower"></ha-icon></div>
-<div id="bd-feeder" class="bd warn" data-kind="other" data-more="sensor.feeder_scale" style="left:26.596%;top:31.000%" title="Cat feeder · Bowl is empty">
+<div id="bd-feeder" class="bd warn" aria-label="Cat feeder · Bowl is empty" data-kind="other" data-more="sensor.feeder_scale" role="button" style="left:26.596%;top:31.000%" tabindex="0" title="Cat feeder · Bowl is empty">
 <ha-icon icon="mdi:cat"></ha-icon></div>
-<div id="spk-kitchen-speaker" class="spk on" data-act="spk" data-e="media_player.kitchen" style="left:62.766%;top:8.000%" title="Kitchen">
+<div id="spk-kitchen-speaker" class="spk on" aria-label="Kitchen · Morning Song · The Examples" data-act="spk" data-e="media_player.kitchen" role="button" style="left:62.766%;top:8.000%" tabindex="0" title="Kitchen">
 <ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Morning Song · The Examples</span></div></div></div>
 <div class="seg floors column" aria-label="Floor" role="group">
 <button class="on" aria-label="Downstairs" aria-pressed="true" data-floor="ground" title="Downstairs">1</button>
@@ -397,7 +397,7 @@
 <div class="pl-t">Morning Song</div>
 <div class="pl-s">The Examples</div></div></div>
 <div class="pl-prog off">
-<div class="pl-bar" data-pl="seek"><i style="width: 0%;"></i></div>
+<div class="pl-bar" aria-label="Position in the song" aria-valuemax="0" aria-valuemin="0" aria-valuenow="0" aria-valuetext="0:00 of 0:00" data-pl="seek" role="slider" tabindex="0"><i style="width: 0%;"></i></div>
 <div class="pl-times"><span class="pl-pos">0:00</span><span class="pl-dur"></span></div></div>
 <div class="pl-ctl">
 <button class="pl-sh" aria-label="Shuffle" data-pl="shuf">
@@ -529,7 +529,7 @@
     - <div id="rc1" class="rchip pick" aria-pressed="true" data-room="1" role="button" style="left:45.745%;top:34.000%" tabindex="0">
     + <div id="rc1" class="rchip" aria-pressed="false" data-room="1" role="button" style="left:45.745%;top:34.000%" tabindex="0">
 [1] data-e=robot-up data-cl=robot "Sweeps"
-  tap 1: status ""; button class "on"; html -306 +220 e551623d
+  tap 1: status ""; button class "on"; html -306 +220 706152d9
     - <canvas id="ground0" class="ground front" height="170" style="left: calc(50% + calc(var(--k)*-725px)); width: calc(var(--k)*1454.8px); top: calc(50% + calc(va…
     + <canvas id="ground0" class="ground front" height="153" style="left: calc(50% + calc(var(--k)*-595px)); width: calc(var(--k)*1196px); top: calc(50% + calc(var(…
     - <div id="plan" class="plan" style="width: 724.74px; height: 771px;">

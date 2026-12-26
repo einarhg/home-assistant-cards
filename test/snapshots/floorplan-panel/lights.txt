@@ -373,19 +373,19 @@
 <ha-icon icon="mdi:string-lights"></ha-icon></div>
 <div id="fx8-1" class="fx na" data-fx="8-1" role="button" style="left: 92.344%; top: 86.667%; display: none; --lc: 255,200,97;" tabindex="0" title="Christmas">
 <ha-icon icon="mdi:pine-tree"></ha-icon></div>
-<div id="bd-front-lock" class="bd warn" data-kind="lock" data-more="lock.demo_front" style="left:35.625%;top:9.271%">
+<div id="bd-front-lock" class="bd warn" aria-label="Front door · unlocked" data-kind="lock" data-more="lock.demo_front" role="button" style="left:35.625%;top:9.271%" tabindex="0">
 <ha-icon icon="mdi:lock-open-variant"></ha-icon></div>
-<div id="bd-washer" class="bd " data-kind="appliance" data-wash="washer" style="left:8.203%;top:15.833%" title="Washer ready">
+<div id="bd-washer" class="bd " aria-label="Washer ready" data-kind="appliance" data-wash="washer" role="button" style="left:8.203%;top:15.833%" tabindex="0" title="Washer ready">
 <ha-icon icon="mdi:washing-machine"></ha-icon></div>
-<div id="bd-robot" class="bd " data-dock="robot" data-kind="vacuum" style="left:27.344%;top:24.896%">
+<div id="bd-robot" class="bd " aria-label="Robot vacuum · Charged" data-dock="robot" data-kind="vacuum" role="button" style="left:27.344%;top:24.896%" tabindex="0">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl"></span></div>
 <div id="vdot-robot" class="vdot" style="left:27.344%;top:24.896%"><i class="nose"></i>
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></div>
-<div id="bd-hot-tub" class="bd hot" data-kind="heater" data-more="switch.demo_hot_tub" style="left:80.000%;top:90.104%">
+<div id="bd-hot-tub" class="bd hot" aria-label="Hot tub · On" data-kind="heater" data-more="switch.demo_hot_tub" role="button" style="left:80.000%;top:90.104%" tabindex="0">
 <ha-icon icon="mdi:hot-tub"></ha-icon></div>
-<div id="bd-smoke" class="bd good" data-kind="smoke" data-more="binary_sensor.demo_smoke_detector_smoke" style="left:56.875%;top:33.229%">
+<div id="bd-smoke" class="bd good" aria-label="No smoke detected" data-kind="smoke" data-more="binary_sensor.demo_smoke_detector_smoke" role="button" style="left:56.875%;top:33.229%" tabindex="0">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
-<div id="spk-lounge-speaker" class="spk" data-act="spk" data-e="media_player.demo_lounge_audio" style="left:42.813%;top:53.646%" title="Lounge">
+<div id="spk-lounge-speaker" class="spk" aria-label="Lounge · Nothing playing" data-act="spk" data-e="media_player.demo_lounge_audio" role="button" style="left:42.813%;top:53.646%" tabindex="0" title="Lounge">
 <ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" style="display: none;"></span></div></div></div>
 <div id="overlay" class="overlay" role="group" tabindex="-1"></div></div>
 <div id="rail" class="side">
@@ -470,7 +470,7 @@
 <button class="over-btn" aria-expanded="false" data-overlay="lights"><span class="mix" aria-hidden="true"><i style="--h:50%;--c:255,161,40"></i><i style="--h:51%;--c:255,189,86"></i><i style="--h:47%;--c:255,179,68"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:71%;--c:80,120,255"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:1%;--c:255,200,97"></i></span><span><b>All rooms</b><small>5 of 8 lit</small></span>
 <ha-icon icon="mdi:view-grid-outline"></ha-icon></button>
 <button class="over-btn" aria-label="Turn off every light in the home" data-rooms="alloff">
-<ha-icon icon="mdi:power"></ha-icon><span><b>All off</b><small>The whole home</small></span></button></div>
+<ha-icon icon="mdi:power"></ha-icon><span><b>All off</b><small>Whole home</small></span></button></div>
 <div id="lights-room" class="card lt">
 <div class="rh" style="--g:rgb(255,189,86)">
 <div class="ri on">
@@ -636,7 +636,7 @@
     + <div id="stage" class="stage covered">
     - <div id="plan" class="plan" style="width: 938px; height: 703.5px;">
     + <div id="plan" class="plan" inert="" style="width: 938px; height: 703.5px;">
-[32] data-rooms=alloff "All offThe whole home"
+[32] data-rooms=alloff "All offWhole home"
   tap 1: call light.turn_off {"entity_id":["light.demo_kitchen","light.demo_office","light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp","light.demo_hallway","light.demo_outdoor_stringlight"]}; toast "All lights off"; html -1 +1
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">All lights off</div>

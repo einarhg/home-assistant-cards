@@ -72,7 +72,7 @@
 <button class="chip warn" data-act="info" data-id="lock.demo_front">
 <ha-icon icon="mdi:lock-alert"></ha-icon><span>Lock jammed</span></button>
 <button class="chip warn" data-act="emptied" data-id="washer">
-<ha-icon icon="mdi:washing-machine-alert"></ha-icon><span>Laundry waiting · tap when emptied</span></button>
+<ha-icon icon="mdi:washing-machine-alert"></ha-icon><span class="taps" data-other="Tap again"><span>Laundry waiting · tap when emptied</span></span></button>
 <div class="chip good">
 <ha-icon icon="mdi:account"></ha-icon><span>Home</span></div></div></div></div></ha-card>
 <div class="toast" role="status"></div>
@@ -82,5 +82,5 @@
   tap 1: more-info lock.demo_front
   tap 2: more-info lock.demo_front
 [1] data-act=emptied data-id=washer "Laundry waiting · tap when emptied"
-  tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.demo_laundry_waiting"}
-  tap 2: call input_boolean.turn_off {"entity_id":"input_boolean.demo_laundry_waiting"}
+  tap 1: button text "Tap again"
+  tap 2: call input_boolean.turn_off {"entity_id":"input_boolean.demo_laundry_waiting"}; button text "Laundry waiting · tap when emptied"

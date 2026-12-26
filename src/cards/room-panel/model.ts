@@ -6,6 +6,7 @@ import { say } from '../../core/say.ts';
 import { clock } from '../../core/time.ts';
 import { readThermostat } from '../../devices/climate/thermostat.ts';
 import type { Target } from '../../devices/climate/thermostat.ts';
+import { emptiedKey } from '../../devices/appliance/index.ts';
 import { lampState, roomLights } from '../../devices/light/lamps.ts';
 import { brightnessTargets, hasColorTemp } from '../../devices/light/lights.ts';
 import { lampsIn, lightRow } from '../../devices/light/room-lights.ts';
@@ -28,7 +29,7 @@ import type { AlarmNow } from './alarm.ts';
 import { readCovers } from './covers.ts';
 
 type States = PlayerHass & { locale?: { language?: string } };
-interface ChipAction { act: string; ent?: string | undefined; path?: string; id?: string }
+interface ChipAction { act: string; ent?: string | undefined; path?: string; id?: string; /** It takes two taps, and this is the second. */ armed?: boolean }
 interface HeaderChip {
   icon: string;
   text: string;
@@ -41,7 +42,7 @@ interface HeaderChip {
  * The header chips, left to right: weather, the room's alarm, a leak, appliances while they have something to say, a detector that is
  * offline, and music while nothing is loaded (else the player is on the page).
  */
-function chips(hass: States | undefined, home: Home, alarm: AlarmNow | null) {
+function chips(hass: States | undefined, home: Home, alarm: AlarmNow | null, armed: string | null) {
   const out: HeaderChip[] = [];
   const { temp: outside, fallback } = outsideReading(hass, home);
   if (home.weather || home.outside?.temperature) {
@@ -60,8 +61,10 @@ function chips(hass: States | undefined, home: Home, alarm: AlarmNow | null) {
     if (says === 'danger' && !deadly) out.push({ icon, text, cls: 'bad', act: { act: 'more', ent: detector.entity } });
   }
   for (const { icon, text, tone, tap } of applianceFacts(hass, home, true)) {
-    out.push(tap?.do === 'emptied' ? { icon, text, cls: tone + ' lwp', act: { act: 'emptied', id: tap.appliance.id } }
-      : { icon, text, cls: tone, act: { act: 'more', ent: tap?.entity } });
+    if (tap?.do === 'emptied') {
+      const { appliance } = tap;
+      out.push({ icon, text, cls: tone + ' lwp', act: { act: 'emptied', id: appliance.id, armed: armed === emptiedKey(appliance) } });
+    } else out.push({ icon, text, cls: tone, act: { act: 'more', ent: tap?.entity } });
   }
   // Of several of a kind that are offline one is enough here.
   const offline = new Map(detectors.filter(({ says }) => says === 'offline').map(({ detector, icon }) => [wordsOf(detector).offline, icon]));
@@ -114,9 +117,10 @@ export function homePage(
   ].find((some) => some.length) ?? all;
   return {
     page: 'home' as const,
+    name: room.name,
     ...backdrop(hass, home),
     clock: clock(home),
-    chips: chips(hass, home, alarm),
+    chips: chips(hass, home, alarm, armed),
     climate: room.climate,
     thermostat: readThermostat(hass, room.climate, home, pending),
     hasLight: row.lamps.length > 0,

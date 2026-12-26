@@ -40,7 +40,6 @@ export class CleanPart {
   private chosen: string | undefined;
   private wasBusy = false;
   private sentAt = 0; // when a clean was started here
-  private sentText = ''; // what the robot said then: "Starting…" shows only until it reacts
 
   constructor(card: HomeMap) {
     this.card = card;
@@ -119,6 +118,7 @@ export class CleanPart {
         this.pending.set(id, option);
         void this.pending.track(card, id, card.vacuumControl.run(vacuum, { do: 'choose', id, value: option }));
         return card.redraw();
+      case 'details': return openMoreInfo(card, vacuum.entity);
       case 'settings':
       case 'dock':
       case 'parts':
@@ -135,7 +135,6 @@ export class CleanPart {
       case 'resume':
       case 'home':
         this.sentAt = 0;
-        this.sentText = this.state?.text ?? '';
         return void card.vacuumControl.run(vacuum, { do: value });
       default:
     }
@@ -143,7 +142,6 @@ export class CleanPart {
 
   /** A clean was started here, once Home Assistant has taken the command. */
   private sent(request: Promise<boolean>) {
-    this.sentText = this.state?.text ?? '';
     void request.then((accepted) => {
       if (!accepted) return;
       this.sentAt = Date.now();
@@ -229,7 +227,8 @@ export class CleanPart {
     const waiting = !busy && !preparing;
     const rooms = sayList(names);
     const what = rooms || (busy ? '' : say(this.zones.length ? 'Tap rooms on the map' : 'Everywhere'));
-    const pressed = robot.text === this.sentText ? card.vacuumControl.busy(vacuum) : '';
+    const late = card.vacuumControl.isLate(vacuum);
+    const pressed = late ? '' : card.vacuumControl.busy(vacuum);
     const colour = vacuumColour(robot);
     const where = preparing ? say('Getting ready to clean')
       : here ? say('In the {room:lower}', { room: nameOf(here) })
@@ -244,6 +243,8 @@ export class CleanPart {
         <div class="cl-st" style="color:${colour}">${pressed || robot.text}</div>
         <div class="cl-sub">${waiting ? html`<span class="cl-picks">${what}</span>` : ''}<span>${where}</span></div></div>
         ${batteryRing(robot.battery, robot.charging)}</div>
+      ${late ? html`<div class="cl-what busy" role="status"><span>${say('No reaction yet')}</span>
+        <button class="pill" data-cl="details">${say('Details')}</button></div>` : ''}
       ${what ? html`<div class="cl-what${waiting ? '' : ' busy'}"><span>${what}</span>${clear}</div>` : ''}
       ${waiting ? this.modeHtml(vacuum) : ''}
       <div class="cl-go">${this.buttonsHtml(vacuum, robot, start)}</div>

@@ -68,7 +68,6 @@ export class OverlayPart {
     box.setAttribute('aria-label', overlay.title());
     stage.classList.add('covered');
     this.cover(true);
-    document.addEventListener('keydown', this.onKey);
     this.card.redraw();
     box.focus({ preventScroll: true });
     if (overlay.move && !atOnce && !still()) {
@@ -87,7 +86,6 @@ export class OverlayPart {
   /** `at once` without its way out: the card starts over. */
   close({ atOnce = false } = {}) {
     const { box, stage, shown, motion } = this;
-    document.removeEventListener('keydown', this.onKey);
     this.shown = null;
     if (!shown || !box || !stage) return;
     shown.closed?.();
@@ -151,9 +149,4 @@ export class OverlayPart {
     const { shown, motion } = this;
     if (shown && !motion && !shown.held?.()) this.card.fill('overlay', shown.html());
   }
-
-  /** Escape closes what is on top first: a panel or a pop-up. */
-  private onKey = (ev: KeyboardEvent) => {
-    if (ev.key === 'Escape' && !this.card.shadowRoot.querySelector('dialog[open]')) this.back();
-  };
 }

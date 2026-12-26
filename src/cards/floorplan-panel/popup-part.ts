@@ -25,6 +25,7 @@ export class PopupPart {
     this.cover(false);
     this.opener?.focus({ preventScroll: true });
     this.opener = null;
+    this.card.tabs.sync();
   }
 
   /** The page behind it can be seen, but not used. */
@@ -47,5 +48,6 @@ export class PopupPart {
     root.getElementById('wbox')!.scrollTop = 0;
     this.card.screen.placePopup(pop);
     pop.querySelector('button')?.focus({ preventScroll: true });
+    this.card.tabs.sync();
   }
 }

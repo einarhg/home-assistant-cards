@@ -17,6 +17,10 @@ export const layoutCss = [
   :host(.compact) .fx,:host(:is(.compact,.narrow)) .spk .st{display:none!important}
   :host(.compact) .bd .lbl{top:50%;left:100%;transform:translateY(-50%);margin:0 0 0 4px}
   :host(.compact) .rchip{padding:4px;border-radius:10px}
+  :host(.compact) .rchip .n{font-size:max(13px,${k(18)})}
+  :host(.compact) .rchip .v{font-size:max(12px,${k(16)})}
+  :host(.compact) #over.small .rchip .n{font-size:max(12px,${k(18)})}
+  :host(.compact) #over.small .rchip .v{font-size:max(11px,${k(16)})}
   :host(.narrow){--low:60px;--under:#0a1226}
   :host(.narrow) .root{bottom:var(--low)}
   :host(.narrow) .head .panels{display:none}
@@ -45,8 +49,9 @@ export const layoutCss = [
   :host(.v2.medium:not(.stacked)) .side{container-type:inline-size}
   :host(.medium:not(.stacked)) .side>.rc{--u:clamp(5px,2.5cqw,7px)}
   :host(.medium) .rchip{padding:3px 5px;border-radius:10px}
-  :host(.medium) .rchip .n{font-size:11px}
-  :host(.medium) .rchip .v{font-size:11px;height:auto}
+  :host(.medium) .rchip .n{font-size:clamp(11px,${k(20)},14px)}
+  :host(.medium) .rchip .v{font-size:clamp(11px,${k(18)},13px);height:auto}
+  :host(.medium) #over.small .rchip :is(.n,.v){font-size:11px}
   :host(.medium) :is(.fx,.bd,.spk){--grown:calc(8px*(var(--text,1) - 1));min-width:calc(22px + var(--grown));min-height:calc(22px + var(--grown))}
   :host(.medium) :is(.fx,.bd,.spk) ha-icon{--mdc-icon-size:calc(14px + var(--grown))}
   :host(.medium:not(.stacked)) .rchip{padding:2px 4px;gap:0}

@@ -4,7 +4,7 @@ import { say, sayParts } from '../../core/say.ts';
 import type { Problem } from '../../home/rules.ts';
 import { SETTINGS_KEY, SETTINGS_PAGE } from '../../home/store.ts';
 import { html } from '../../ui/html.ts';
-import { GUIDE, PROJECT } from '../../ui/trouble.ts';
+import { GUIDE, PROJECT, VERSION } from '../../ui/trouble.ts';
 
 /** What to tell it for a home without settings. It shows on the page. */
 export const setupRequest = () => say('Set up the cards from {link} in my Home Assistant. Follow docs/setup.md.', { link: PROJECT });
@@ -16,7 +16,7 @@ export function changeRequest(problems: readonly Problem[], report: readonly { t
   ].map(({ title, lines }) => `${title}\n${lines.map((line) => `- ${line}`).join('\n')}`);
   return [
     `Help me change the settings of my home cards. They are in my Home Assistant, in the dashboard ${SETTINGS_PAGE} under the key ${SETTINGS_KEY}.`,
-    `Follow ${GUIDE}#changing-it-later, and ask me before you change anything.`,
+    `Follow ${GUIDE}#changing-it-later, and ask me before you change anything. The cards are version ${VERSION}.`,
     ...(found.length ? ['', 'This is what their page says now:', '', found.join('\n\n')] : []), '', 'What I want: ',
   ].join('\n');
 }

@@ -25,12 +25,6 @@ export function wireActions(card: HomeMap) {
   card.music.wire();
   card.sheet.lights.bind();
   card.lights.controls.bind();
-  root.addEventListener('keydown', ev => {
-    if (ev instanceof KeyboardEvent && ev.key === 'Escape' && card.popup.panel) {
-      ev.stopPropagation();
-      card.popup.close();
-    }
-  });
   bindHold(root, '[data-wash]', (el) => {
     const machine = appliance(el.dataset.wash);
     if (machine && isWaiting(card.hass, machine)) {

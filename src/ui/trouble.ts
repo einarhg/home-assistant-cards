@@ -12,7 +12,8 @@ import { BOTTOM_EDGE } from './styles.ts';
 /** The version that these cards were built for, or "main" (tools/build.mts). */
 declare const CARDS_VERSION: string | undefined;
 export const PROJECT = 'https://github.com/einarhg/home-assistant-cards';
-export const GUIDE = `${PROJECT}/blob/${typeof CARDS_VERSION === 'undefined' ? 'main' : CARDS_VERSION}/docs/setup.md`;
+export const VERSION = typeof CARDS_VERSION === 'undefined' ? 'main' : CARDS_VERSION;
+export const GUIDE = `${PROJECT}/blob/${VERSION}/docs/setup.md`;
 
 const CSS = `:host{display:block}
   .trouble{padding:16px 18px;border-radius:16px;background:#101d34;color:#e9eef8;

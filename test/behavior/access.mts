@@ -121,6 +121,51 @@ export const accessOnMap: Behavior[] = [
     },
   },
   {
+    name: 'on Home, Back and Escape close what is open, the last first, and the next Back leaves the map', scenario: 'now',
+    async check(page) {
+      // The page before the map, as another dashboard would be. It is the same document, so its address is another dashboard's.
+      const hash = () => page.evaluate(() => location.hash);
+      const back = () => page.evaluate(() => history.back());
+      const [sheet, over] = [page.locator('#sheet.open'), page.locator('#overlay.open')];
+      const entries = await page.evaluate(() => history.length);
+      await page.locator('#rc1').click();
+      assert.equal(await hash(), '#open');
+      await back();
+      await sheet.waitFor({ state: 'detached' });
+      assert.equal(await hash(), '');
+      // Closed by hand it leaves one entry, however often.
+      for (const id of ['#rc1', '#rc3']) {
+        await page.locator(id).click();
+        await page.locator('#sheet [data-act=close]').click();
+        await sheet.waitFor({ state: 'detached' });
+        assert.equal(await hash(), '#home');
+      }
+      assert.equal(await page.evaluate(() => history.length), entries + 1);
+      await page.locator('#rc1').click();
+      await page.keyboard.press('Escape');
+      await sheet.waitFor({ state: 'detached' });
+      // The library lies over the plan, with the player beside it.
+      await page.locator('[data-shortcut],#rc-mu [data-pl=lib]').first().waitFor({ state: 'attached' });
+      await page.evaluate(() => { window.testCard().card.shadowRoot!.querySelector<HTMLElement>('#rc-mu [data-pl=lib]')!.click(); });
+      await over.waitFor();
+      assert.equal(await hash(), '#open');
+      await back();
+      await over.waitFor({ state: 'detached' });
+      assert.deepEqual([await hash(), await page.evaluate(() => history.length)], ['', entries + 1]);
+      // An empty entry is passed over: one Back is enough to leave.
+      await page.evaluate(() => {
+        history.replaceState(null, '', '#before');
+        history.pushState(null, '', location.pathname + location.search);
+        window.dispatchEvent(new Event('location-changed'));
+      });
+      await page.locator('#rc1').click();
+      await page.locator('#sheet [data-act=close]').click();
+      await back();
+      await page.waitForFunction(() => location.hash === '#before', undefined, { timeout: 3000 });
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+    },
+  },
+  {
     name: 'Back closes the list of all rooms first, and then goes home', scenario: 'now',
     async check(page) {
       const tab = () => page.locator('.head [data-tab][aria-current]').getAttribute('data-tab');

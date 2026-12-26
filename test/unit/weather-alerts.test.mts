@@ -17,12 +17,15 @@ const home = readHome({ version: 2, home: { time_zone: 'UTC', clock: '24', weath
   devices: [{ id: 'f', kind: 'door', name: 'Front door', entity: 'binary_sensor.f' }] } as Settings).home!;
 const texts = (states: ReturnType<typeof hass>) => warnings(states, { ...home, devices: [] }, NOW).map(({ level, text }) => [level, text]);
 
-test('a warning says its colour, when it starts or ends, and what is coming', () => {
+test('a warning says what is coming, its colour, and when it starts or ends', () => {
   const storm = { headline: 'Severe gale or storm.', severity: 'Severe', onset: later(6), expires: later(12) };
-  assert.deepEqual(texts(list(storm)), [[2, 'Orange warning from 18:00: Severe gale or storm']]);
-  assert.deepEqual(texts(list({ ...storm, onset: later(-1) })), [[2, 'Orange warning until 00:00: Severe gale or storm']]);
-  assert.deepEqual(texts(list({ ...storm, onset: later(-1), expires: later(30) })), [[2, 'Orange warning until Fri 18:00: Severe gale or storm']], 'later than a day it has its weekday');
-  assert.deepEqual(texts(list({ event: 'Heat', severity: 'Moderate' })), [[1, 'Yellow warning: Heat']]);
+  assert.deepEqual(texts(list(storm)), [[2, 'Severe gale or storm · orange warning from 18:00']]);
+  assert.deepEqual(texts(list({ ...storm, onset: later(-1) })), [[2, 'Severe gale or storm · orange warning until 00:00']]);
+  assert.deepEqual(texts(list({ ...storm, onset: later(-1), expires: later(30) })), [[2, 'Severe gale or storm · orange warning until Fri 18:00']], 'later than a day it has its weekday');
+  assert.deepEqual(texts(list({ event: 'Heat', severity: 'Moderate' })), [[1, 'Heat · yellow warning']]);
+  const named = { headline: 'Red wind warning for the coast', severity: 'Extreme' };
+  assert.deepEqual(texts(list(named)), [[2, 'Red wind warning for the coast']], 'a colour once is enough');
+  assert.deepEqual(texts(list({ ...named, expires: later(4) })), [[2, 'Red wind warning for the coast · until 16:00']]);
 });
 
 test('the worst comes first, and none covers the map like a danger in the home', () => {
@@ -46,12 +49,12 @@ test('one that is over, green or more than a day ahead isn’t shown, and neithe
 test('an entity that is on while there is a warning has it as its own attributes', () => {
   const fire = { awareness_level: '3; orange; Severe', awareness_type: '8; forest-fire', event: 'Severe forest-fire warning', headline: 'Orange forest-fire for Hedmark, Oppland',
     description: 'High grass and heather fire hazard.', onset: later(-20), expires: later(4), severity: 'Severe', certainty: 'Likely' };
-  assert.deepEqual(warnings(hass('on', fire), { ...home, devices: [] }, NOW), [{ level: 2, text: 'Orange warning until 16:00: Orange forest-fire for Hedmark, Oppland',
+  assert.deepEqual(warnings(hass('on', fire), { ...home, devices: [] }, NOW), [{ level: 2, text: 'Orange forest-fire for Hedmark, Oppland · orange warning until 16:00',
     about: 'High grass and heather fire hazard.', icon: 'mdi:weather-cloudy-alert', entity: ID }]);
   assert.deepEqual(weatherAlerts(hass('off', fire), ID, NOW), []);
 });
 
 test('the headline has the warning before what the devices are doing', () => {
   const found = warnings(list({ headline: 'Snow', expires: later(3) }, { headline: 'Storm', severity: 'Extreme', expires: later(3) }), { ...home, devices: [] }, NOW);
-  assert.equal(summaryLine(undefined, home, { hour: 12, warnings: found, lights: 0, forecast: [], roomOf: () => '' }).text, 'Red warning until 15:00: Storm (+1 more).');
+  assert.equal(summaryLine(undefined, home, { hour: 12, warnings: found, lights: 0, forecast: [], roomOf: () => '' }).text, 'Storm · red warning until 15:00 (+1 more).');
 });

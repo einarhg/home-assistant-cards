@@ -2,7 +2,7 @@
 
 import type { Home } from '../../home/home.ts';
 
-export type Page = 'home' | 'lights' | 'covers' | 'alarm' | 'movie' | 'music';
+export type Page = 'home' | 'lights' | 'covers' | 'alarm' | 'movie' | 'music' | 'rest';
 export interface PanelOptions {
   page: Page;
   /** The room it hangs in, by its ID in the settings. The home's main room unless set. */

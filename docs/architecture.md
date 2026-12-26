@@ -152,6 +152,9 @@ The plan of the Home Map is drawn once. `map-part.ts`, `badges.ts` and `robot-pa
 | Command a robot | `VacuumControl` |
 | Call an action and say how it went | `card.call`, `card.report`, `card.toast` in `ui/base-card.ts` |
 | Change the home's settings from a card | `homeStore.change` in `home/store.ts` |
+| Make a form for a part of the settings | `DraftForm` in `features/setup/form.ts`, with `entitySelect` and `searchHtml` in `entities.ts` there, and a line in `cards/home-settings/tasks.ts` |
+| Say where in the settings an entity is, or put another in its place | `placeOf`, `pathsOf`, `replaceEntity` in `features/setup/places.ts`, `candidates` in `replace-form.ts` |
+| Find or make dashboards with the cards, or see whether an automation uses a helper | `cardPlaces`, `makeDashboard` in `features/setup/dashboards.ts`, `checkExtras` in `extras.ts` |
 | Compare two versions of the settings, or put together what two people changed | `differences`, `merge` in `features/setup/merge.ts` |
 | Run one of the home's buttons, or lock a door | `runAction`, `lockDoor` in `features/actions/` |
 | Say in a header what goes on in the home | `homeFacts` in `features/warnings/facts.ts` |

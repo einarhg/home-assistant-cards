@@ -109,24 +109,10 @@ export class MediaPart {
     if (this.opened === opened) return;
     this.opened = opened;
     const { card, card: { shadowRoot: root } } = this;
-    this.disconnect();
-    this.connect();
     if (opened !== 'film') this.movie = null;
     root.getElementById('root')?.scrollTo({ top: 0, behavior: 'smooth' }); // on a phone the panel may cover the plan
     card.redraw();
   }
-
-  /** The card is on the page. Elsewhere Escape is not for Movie night, which stays open for when the card comes back. */
-  connect() {
-    if (this.opened === 'film') document.addEventListener('keydown', this.onKey);
-  }
-  disconnect() {
-    document.removeEventListener('keydown', this.onKey);
-  }
-
-  private onKey = (ev: KeyboardEvent) => {
-    if (ev.key === 'Escape' && !this.card.shadowRoot.querySelector('dialog[open]')) this.show(null);
-  };
 
   draw() {
     const { card, library, opened, card: { hass, music, shadowRoot: root } } = this;

@@ -29,7 +29,9 @@ module for it.
 | The weather behind the plan can't be switched off, only stand still, by the device's own setting for less motion | It costs less than the flakes on the balcony did before it. A setting of ours would say the same thing twice |
 | The Home Map is the one screen for the whole home. The pages Overview and Robot vacuum went in 2.0.0 | They showed what the map shows, and each had to be kept up beside it. A home without a floor plan has the [small cards](cards.md#pages-and-small-cards) |
 | Cleaning everywhere takes two taps on every card, and no card says that a robot cleans until the robot does | From one screen a tap by mistake did nothing, from another it sent the robot through the home. Home Assistant only says that it passed a command on |
-| Back closes what lies over the map only on another tab than Home | Another tab has an entry of its own in the browser's history, so there is something to go back from. One more for each thing that opens would get in the way of Home Assistant's own dialogs, which use it too |
+| Back closes what is open on the map, with never more than one entry in the browser's history for it | On a phone Back is how people close things. One entry for each thing that opens would get in the way of Home Assistant's own dialogs, which use the history too, and closing something by hand would leave empty steps. The one that stays is passed over |
+| A room's power button is for every light in the room, on every card, and a home says what it leaves alone | Each card had a set of its own: a lamp on a plug went off on one screen and stayed on on the next. Which lamp is an exception only the home knows |
+| A robot that does nothing after a command is said to, after 45 seconds | Home Assistant asks some robots for news only twice a minute. Earlier, the cards would complain about a robot that is on its way |
 | What a new version doesn't know any more is no mistake: a setting that went does nothing, and a card with a new name still has the old one | A home gets a new version with a tap on Update, and nobody should have to mend it after that |
 
 ## Left out on purpose
@@ -39,6 +41,7 @@ module for it.
 - Languages that are written from right to left. The layout would need work, and nobody has asked for one.
 - A colour for a piece of furniture. It was tried. On the plan, colours say what the lamps do and how warm a room is.
   Only a curtain or a blind can have one: it is something to tap, and stood out in a colour already.
-- Several homes in one dashboard, and a visual editor for the floor plan.
+- Several homes in one dashboard, and a visual editor for the floor plan. The page of the settings shows the plan, and gives a lamp another light or name.
+  Walls and places are measured with an LLM: drawn by finger they are wrong by half a metre.
 - An integration in Python that does the work of the helpers and blueprints. It would be a second language and a second
   thing to install. Think again if the Home Assistant side outgrows blueprints.

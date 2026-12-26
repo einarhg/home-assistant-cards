@@ -1,11 +1,14 @@
 import { attrOf, openMoreInfo, stateOf } from '../../core/ha.ts';
 import type { HassStates, ServiceData } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
+import { say } from '../../core/say.ts';
 import { canStop, playPosition, rememberSeek, trackTime } from '../../devices/player/player.ts';
 
 type Call = (domain: string, service: string, data: ServiceData) => unknown;
 /** What a tap on Repeat asks for, by how it is now. */
 const NEXT_REPEAT: Record<string, string> = { off: 'all', all: 'one', one: 'off' };
+/** How many seconds a key goes on or back in a song. */
+const SEEK_KEYS: Record<string, number> = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5, PageUp: 30, PageDown: -30 };
 
 interface PlayerContext {
   hass?: HassStates | undefined;
@@ -42,6 +45,12 @@ export function bindPlayer(root: ShadowRoot | HTMLElement, ctx: () => PlayerCont
     const pl = el.closest && el.closest('.pl');
     return pl && pl.getAttribute('data-ent');
   };
+  const seek = (id: string, position: number) => {
+    const { hass, call } = ctx();
+    call('media_player', 'media_seek', { entity_id: id, seek_position: Math.round(position) });
+    rememberSeek(id, position);
+    tickPlayers(root, hass);
+  };
   root.addEventListener('click', (ev) => {
     const el = ev.target instanceof Element ? ev.target.closest('[data-pl]') : null;
     const id = el && playerOf(el);
@@ -66,11 +75,19 @@ export function bindPlayer(root: ShadowRoot | HTMLElement, ctx: () => PlayerCont
       const duration = parseFloat(String(attrOf(hass, id, 'media_duration')));
       if (!(duration > 0)) return;
       const box = el.getBoundingClientRect();
-      const f = clamp((ev.clientX - box.left) / (box.width || 1), 0, 1);
-      media('media_seek', { seek_position: Math.round(f * duration) });
-      rememberSeek(id, f * duration);
-      tickPlayers(root, hass);
+      seek(id, clamp((ev.clientX - box.left) / (box.width || 1), 0, 1) * duration);
     }
+  });
+  root.addEventListener('keydown', (ev) => {
+    if (!(ev instanceof KeyboardEvent && ev.target instanceof Element && ev.target.matches('[data-pl=seek]'))) return;
+    const id = playerOf(ev.target);
+    const now = id && playPosition(ctx().hass, id);
+    if (!id || !now) return;
+    const to = { Home: 0, End: now.duration - 1 }[ev.key] ?? now.position + (SEEK_KEYS[ev.key] ?? NaN);
+    if (Number.isNaN(to)) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    seek(id, clamp(to, 0, now.duration - 1));
   });
   root.addEventListener('input', (ev) => {
     const el = ev.target;
@@ -102,6 +119,12 @@ export function tickPlayers(root: ShadowRoot | HTMLElement | undefined, hass: Ha
     if (bar) bar.style.width = `${pos ? ((pos.position / pos.duration) * 100).toFixed(2) : 0}%`;
     if (elapsed) elapsed.textContent = trackTime(pos?.position ?? 0);
     if (left) left.textContent = pos ? `-${trackTime(pos.duration - pos.position)}` : '';
+    const slider = prog.querySelector('[role=slider]');
+    if (!slider) return;
+    const { position = 0, duration = 0 } = pos ?? {};
+    const text = say('{time} of {all}', { time: trackTime(position), all: trackTime(duration) });
+    const values = { valuemin: 0, valuemax: Math.round(duration), valuenow: Math.round(position), valuetext: text };
+    for (const [name, value] of Object.entries(values)) slider.setAttribute(`aria-${name}`, String(value));
   });
 }
 

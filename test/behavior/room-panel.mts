@@ -334,6 +334,33 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     assert.deepEqual(await page.evaluate(() => window.calls), ['light.turn_off {"entity_id":["light.two"]}']);
   },
 }, {
+  name: 'a low screen keeps its buttons large enough for a finger, and has the rest on a page of its own', scenario: 'bedroom-busy',
+  async check(page) {
+    const small = () => page.locator('.root button:not(.lvb-i)').evaluateAll((all) => all.map((el) => {
+      const { width, height } = el.getBoundingClientRect();
+      return { name: el.getAttribute('aria-label') ?? el.textContent!.trim(), side: Math.round(Math.min(width, height)) };
+    }).filter(({ side }) => side < 44));
+    const more = page.locator('[data-path=rest]');
+    assert.deepEqual([await small(), await more.count()], [[], 0], 'there is room for everything');
+    const names = await page.locator('.root .act button').evaluateAll((all) => all.map((el) => el.querySelector('span')!.textContent));
+    await page.setViewportSize({ width: 667, height: 319 });
+    await more.waitFor({ timeout: 3000 });
+    assert.deepEqual(await small(), []);
+    assert.equal(await page.locator('.root').evaluate((el) => el.scrollHeight > el.clientHeight + 1), false, 'nothing is cut off');
+    const kept = await page.locator('.root .act button').evaluateAll((all) => all.map((el) => el.querySelector('span')!.textContent));
+    await more.click();
+    const rest = await page.locator('.rest .act button').evaluateAll((all) => all.map((el) => el.querySelector('span')!.textContent));
+    assert.deepEqual([...kept.slice(0, -1), ...rest], names, 'each button is on one of the two pages');
+    assert.ok(await page.locator('.rest .low .pl').isVisible(), 'the player too');
+    await page.locator('.back').click();
+    assert.ok(await page.locator('.root').isVisible());
+    // Home Assistant's header went away while the page was open.
+    await more.click();
+    await page.setViewportSize({ width: 667, height: 375 });
+    await page.locator('.root').waitFor({ timeout: 3000 });
+    assert.equal(await more.count(), 0);
+  },
+}, {
   name: 'a room that the home doesn’t have is named, and no other room shows in its place', scenario: 'home-now',
   async check(page) {
     const text = await page.evaluate(() => {

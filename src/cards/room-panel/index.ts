@@ -4,6 +4,7 @@
 // covers  each curtain or blind, when the room has several
 // alarm   the wake-up alarm, when the room has one
 // movie   the films menu, when the home has settings for films
+// rest    on a low screen: the scenes, buttons and readings that have no room on Home
 // music   the speaker: cover art, controls, volume, the music library window; or the film while one is on
 // All of them but Music are pages of one card. Music is a dashboard view of its own (page: music). Nothing scrolls.
 // Smoke and gas cover everything in red.
@@ -15,6 +16,7 @@
 //   alarm.ts     the page of the alarm
 //   sliders.ts   dragging the light, lamps, warmth, the dial, and how bright the alarm gets
 //   humidity.ts  the humidity line over a day
+//   space.ts     whether everything fits, and what goes to the page More when it doesn't
 //   config.ts    the panel's options, thermostat modes
 //   index.ts     this file: the element, taps, timers
 
@@ -24,7 +26,7 @@ import { HistoryRequest } from '../../core/history.ts';
 import type { HassWebSocket } from '../../core/history.ts';
 import { say } from '../../core/say.ts';
 import { clock } from '../../core/time.ts';
-import { markEmptied } from '../../devices/appliance/index.ts';
+import { emptiedKey, markEmptied } from '../../devices/appliance/index.ts';
 import { ThermostatTargets } from '../../devices/climate/thermostat.ts';
 import { dangerOf } from '../../devices/detector.ts';
 import { switchLights } from '../../devices/light/lights.ts';
@@ -49,15 +51,16 @@ import type { Page, PanelOptions } from './config.ts';
 import { dayOfHumidity } from './humidity.ts';
 import { homePage, readAlarmPage, readCoverPage, readLights, readMovie, readMusic, zoneOf } from './model.ts';
 import { Sliders } from './sliders.ts';
+import { Space } from './space.ts';
 import { CSS } from './styles.ts';
-import { alarmHtml, clockHtml, coversHtml, homeHtml, lightsHtml, movieHtml, musicHtml } from './view.ts';
+import { alarmHtml, clockHtml, coversHtml, homeHtml, lightsHtml, movieHtml, musicHtml, restHtml } from './view.ts';
 
 interface PanelHass extends PlayerHass, HassServices, HassWebSocket {
   locale?: { language?: string };
 }
 export type PageModel = ReturnType<typeof homePage | typeof readLights | typeof readCoverPage | typeof readAlarmPage | typeof readMovie | typeof readMusic>;
 /** The pages that open in place. Music is another view of the dashboard. */
-const HERE: readonly Page[] = ['home', 'lights', 'covers', 'alarm', 'movie'];
+const HERE: readonly Page[] = ['home', 'lights', 'covers', 'alarm', 'movie', 'rest'];
 
 export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
   static override actionKey = 'act';
@@ -75,6 +78,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
   private timer: ReturnType<typeof setInterval> | undefined;
   private library = new LibraryHost(this, { inline: true, onClose: () => { if (this.isConnected) this.redraw(); } });
   private confirm = new ConfirmTap(() => this.redraw(), { root: this.shadowRoot });
+  private space = new Space(this, () => this.redraw());
   private volumeDragging = false;
   private source: 'music' | 'film' | null = null;
   targets = new ThermostatTargets(this);
@@ -128,6 +132,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
     const { home, room } = this;
     const empty = {
       home: false, lights: false, covers: !room || !devicesIn(home, room.id, 'cover').length, alarm: !room?.alarm, movie: !home.films, music: !mainPlayer(home),
+      rest: !this.space.short,
     };
     return empty[page] ? 'home' : page;
   }
@@ -153,6 +158,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
 
   override start() {
     this.timer = setInterval(() => this.tick(), 1e3);
+    this.space.connect(this);
     this.tick();
   }
 
@@ -168,13 +174,14 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
     this.resetGestures();
     this.confirm.clear();
     clearInterval(this.timer);
+    this.space.disconnect();
     this.history.cancel();
     this.humidityAt = 0;
     this.library.close();
   }
 
   override shouldUpdate(hass: PanelHass | undefined) {
-    if (!this.room && (this.page === 'home' || this.page === 'lights')) {
+    if (!this.room && ['home', 'lights', 'rest'].includes(this.page)) {
       draw(html`<p>${say('This home has no rooms in its settings')}</p>`, this.shadowRoot);
       return false;
     }
@@ -211,7 +218,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
         const alarm = room.alarm ? this.alarm.read(room.alarm) : null;
         this.pageModel = homePage(hass, home, room, target, this.humidity, pressed, this.confirm.armed, alarm);
         const { clock, ...shown } = this.pageModel;
-        return JSON.stringify([clock.hour, shown, shown.player && playerSignature(hass, shown.player)]);
+        return JSON.stringify([this.page, this.space.short, clock.hour, shown, shown.player && playerSignature(hass, shown.player)]);
       }
     }
   }
@@ -294,7 +301,8 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
         break;
       case 'emptied': {
         const appliance = devicesOf(home, 'appliance').find(({ id }) => id === d.id);
-        if (appliance) void this.report(this.call(...markEmptied(appliance)), say('Marked as emptied'));
+        if (appliance && this.confirm.tap(emptiedKey(appliance))) void this.report(this.call(...markEmptied(appliance)), say('Marked as emptied'));
+        this.redraw();
         break;
       }
       case 'more':
@@ -324,7 +332,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
       if (el.textContent !== now.date) el.textContent = now.date;
     });
     if (this.page === 'music') tickPlayers(sr, this.hass);
-    else if (this.page === 'home' && Date.now() - this.humidityAt > 9e5) this.loadHumidity();
+    else if (['home', 'rest'].includes(this.page) && Date.now() - this.humidityAt > 9e5) this.loadHumidity();
   }
 
   private loadHumidity() {
@@ -354,8 +362,10 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
           ? filmHtml(this.hass, setup, model.film, { page: true })
           : playerHtml(this.hass, home, mainPlayer(home)?.entity, { page: true, power: true }), filmModule(setup), showFilm);
       }
-      default: return homeHtml(model, model.player
-        ? playerHtml(this.hass, home, model.player, { strip: { 'data-act': 'nav', 'data-path': 'music' } }) : '');
+      default: {
+        const player = model.player ? playerHtml(this.hass, home, model.player, { strip: { 'data-act': 'nav', 'data-path': 'music' } }) : '';
+        return this.page === 'rest' ? restHtml(model, player) : homeHtml(model, player, this.space.short);
+      }
     }
   }
 

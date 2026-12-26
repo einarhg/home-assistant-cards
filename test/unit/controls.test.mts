@@ -25,6 +25,7 @@ function setup(t: TestContext) {
       return true;
     },
     redraw() {},
+    toast() {},
   };
   return { card, states, calls, a, tick: (ms: number) => t.mock.timers.tick(ms) };
 }
@@ -223,7 +224,7 @@ test('a hold or scroll consumes its click, a new tap still works', (t) => {
 });
 
 test('the robot cleans one room or everywhere, returns home during a job and expire', (t) => {
-  const { card, calls, states, tick } = setup(t);
+  const { card, calls, states } = setup(t);
   const control = new VacuumControl(card);
   const robot = device(exampleHome(), 'vacuum');
   const status = states[robot.entities!.status!] = { state: 'drying' };
@@ -241,6 +242,28 @@ test('the robot cleans one room or everywhere, returns home during a job and exp
   assert.deepEqual(calls[2], ['vacuum', 'return_to_base', { entity_id: robot.entity }]);
   assert.equal(control.busy(robot), 'Heading home…');
   assert.equal(control.busy({ ...robot, id: 'another' }), '');
-  tick(6000);
-  assert.equal(control.busy(robot), '');
+  states[robot.entity] = { state: 'returning' };
+  status.state = 'gocharging';
+  assert.equal(control.busy(robot), '', 'it does something');
+});
+
+test('a robot that takes a command and does nothing is late, until it does something', async (t) => {
+  const { card, states, tick } = setup(t);
+  const control = new VacuumControl(card);
+  const robot = device(exampleHome(), 'vacuum');
+  states[robot.entities!.status!] = { state: 'charging' };
+  states[robot.entity] = { state: 'docked' };
+  await control.run(robot, { do: 'rooms', zones: ['8'] });
+  tick(40_000);
+  assert.deepEqual([control.busy(robot), control.isLate(robot)], ['Starting…', false], 'Home Assistant may not have asked it yet');
+  tick(5_000);
+  assert.deepEqual([control.busy(robot), control.isLate(robot)], ['No reaction yet', true]);
+  states[robot.entity] = { state: 'cleaning' };
+  states[robot.entities!.status!] = { state: 'sweeping' };
+  assert.deepEqual([control.busy(robot), control.isLate(robot)], ['', false]);
+  await control.run(robot, { do: 'home' });
+  tick(45_000);
+  assert.ok(control.isLate(robot));
+  tick(5 * 60_000);
+  assert.equal(control.busy(robot), '', 'old news');
 });

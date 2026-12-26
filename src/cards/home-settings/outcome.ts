@@ -1,13 +1,13 @@
 // What came of a save: what to do next and a way back, or why it was refused and how to go on without typing anything again.
 
-import { say, sayCount } from '../../core/say.ts';
-import { brief } from '../../features/setup/merge.ts';
+import { say, sayCount, sayParts } from '../../core/say.ts';
+import { brief, same } from '../../features/setup/merge.ts';
 import type { Conflict, Difference } from '../../features/setup/merge.ts';
 import { nextStep } from '../../features/setup/next-step.ts';
 import { homeStore } from '../../home/store.ts';
 import { html } from '../../ui/html.ts';
+import type { Beside } from './beside.ts';
 
-export const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 /** So many places are listed. More of them nobody reads. */
 const LISTED = 12;
 const valueOf = (value: unknown) => (value === undefined ? say('nothing') : brief(value));
@@ -57,7 +57,8 @@ export class Saved {
 
   get card() { return this.next?.card; }
 
-  html(hass: unknown, mayEdit: boolean) {
+  /** `beside`: knows on which dashboards the card is already. */
+  html(hass: unknown, mayEdit: boolean, beside?: Beside) {
     const { card, text } = this.next ?? {};
     if (card) {
       if (this.preview?.localName !== card.tag) {
@@ -66,11 +67,16 @@ export class Saved {
       }
       this.preview.hass = hass;
     }
-    const shown = () => html`<p><b>${say(card!.name)}</b> <code>type: custom:${card!.tag}</code></p><div class="preview" inert>${this.preview}</div>`;
+    const places = card && beside ? beside.placesHtml(card.tag) : [];
+    const where = () => (places.length ? sayParts('It is on {places} already.', { places })
+      : say('Open the dashboard and the view where you want it, press the pencil, then Add card, and pick “{card}”.', { card: say(card!.name) }));
+    const shown = () => html`<p><b>${say(card!.name)}</b> <code>type: custom:${card!.tag}</code></p><p>${where()}</p>
+      <div class="preview" inert>${this.preview}</div>`;
     // Not over what somebody else has saved since.
     const canUndo = mayEdit && this.before !== undefined && same(homeStore.settings, this.after);
     return html`<section class="saved"><p><b>${say('Saved.')}</b> ${text ?? say('Every open dashboard shows it now.')}</p>${card ? shown() : ''}
-      <nav>${card ? html`<button data-a="copy-card">${say('Copy the card')}</button>` : ''}${
+      <nav>${card && !places.length ? html`<button data-a="dashboard">${say('Make a dashboard')}</button>
+        <button data-a="copy-card">${say('Copy the card')}</button>` : ''}${
         canUndo ? html`<button data-a="undo">${say('Undo')}</button>` : ''}<button data-a="done">${say('OK')}</button></nav></section>`;
   }
 }

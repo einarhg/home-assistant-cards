@@ -60,23 +60,30 @@ export class LabelFit {
     const rule = (selector: string, css: string) => sheet.insertRule(`${selector}{${css}}`, sheet.cssRules.length);
     const of = (id: string) => `#${CSS.escape(id)}`;
 
-    over.classList.remove('cramped');
+    over.classList.remove('cramped', 'small');
     const shown = labels.filter((el) => el.offsetWidth);
     const roomOf = (el: HTMLElement) => rooms[labels.indexOf(el)];
+    // By the names alone, so that the labels look the same on every tab.
+    const names = () => shown.map((el) => {
+      const [{ offsetWidth, offsetHeight }] = linesOf(el);
+      return { ...spot(el), w: offsetWidth - markOf(el) + BOX, h: offsetHeight + BOX, ...roomOf(el) };
+    });
     const reads = (el: HTMLElement) => reading && linesOf(el)[1].offsetWidth > 0;
     const spots = buttons.filter((el) => el.offsetWidth).map((el) => ({ ...spot(el), quiet: el.matches(QUIET) }));
     const space = this.space();
-    let room = makeRoom(shown.map((el): Label => {
+    const placed = () => makeRoom(shown.map((el): Label => {
       const [name, value] = linesOf(el);
       const [kept, other] = reads(el) ? [value, name] : [name, value];
       return { ...spot(el), short: value.offsetWidth ? without(other, kept, spot(el)) : undefined, mark: markOf(el), letters: lettersOf(kept), ...roomOf(el) };
     }), spots, space);
-    // By the names alone, so that the labels look the same on every tab.
-    const names = shown.map((el) => {
-      const [{ offsetWidth, offsetHeight }] = linesOf(el);
-      return { ...spot(el), w: offsetWidth - markOf(el) + BOX, h: offsetHeight + BOX, ...roomOf(el) };
-    });
-    if (isCramped(names) || room.smaller.size) {
+    let room = placed();
+    const tooLarge = () => isCramped(names()) || room.smaller.size > 0;
+    if (tooLarge()) {
+      // On a phone and a tablet they are a little larger where all of them have the room for it.
+      over.classList.add('small');
+      room = placed();
+    }
+    if (tooLarge()) {
       // Each has one line and no box, and a name is measured split as well.
       const values = new Set(shown.filter(reads));
       over.classList.add('cramped');

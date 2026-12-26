@@ -16,65 +16,231 @@
 <li>rooms.office.name is missing, and Home Assistant has no area study</li></ul></details>
 <details>
 <summary>Not in Home Assistant <b>48</b></summary>
-<ul>
-<li>sensor.demo_weather_warnings (home.weather_warnings)</li>
-<li>binary_sensor.demo_living_room_presence_occupancy (rooms.living.presence[0])</li>
-<li>scene.demo_living_room_chill_2 (rooms.living.favourite_scenes[0].entity)</li>
-<li>scene.demo_living_room_energize (rooms.living.favourite_scenes[1].entity)</li>
-<li>light.demo_bedroom_ceiling (rooms.bedroom.more_lights[0])</li>
-<li>binary_sensor.demo_bathroom_presence_sensor_presence (rooms.bathroom.presence[0])</li>
-<li>binary_sensor.demo_bathroom_motion_sensor_occupancy (rooms.bathroom.presence[1])</li>
-<li>binary_sensor.demo_entry_presence_occupancy (rooms.entry.presence[0])</li>
-<li>binary_sensor.demo_ikea_motion_sensor_occupancy (rooms.entry.presence[1])</li>
-<li>sensor.demo_robot_charging_state (devices[0].entities.charging)</li>
-<li>binary_sensor.demo_robot_mop_status (devices[0].entities.mop)</li>
-<li>button.demo_robot_identify (devices[0].entities.locate)</li>
-<li>sensor.demo_robot_vacuum_position (devices[0].entities.position)</li>
-<li>sensor.demo_robot_vacuum_room_name (devices[0].entities.room)</li>
-<li>sensor.demo_robot_charger_position (devices[0].entities.dock_position)</li>
-<li>input_boolean.demo_vacuum_mop_phase (devices[0].entities.mopping)</li>
-<li>select.demo_robot_mode (devices[0].entities.suction)</li>
-<li>select.demo_robot_sweep_mop_type (devices[0].entities.how)</li>
-<li>select.demo_robot_sweep_route (devices[0].entities.route)</li>
-<li>select.demo_robot_clean_times (devices[0].entities.passes)</li>
-<li>select.demo_robot_mop_water_output_level (devices[0].entities.water)</li>
-<li>switch.demo_robot_carpet_boost (devices[0].entities.carpet)</li>
-<li>switch.demo_robot_no_disturb (devices[0].entities.quiet)</li>
-<li>button.demo_robot_start_mop_wash (devices[0].entities.wash)</li>
-<li>button.demo_robot_start_dry (devices[0].entities.dry)</li>
-<li>button.demo_robot_start_dust_arrest (devices[0].entities.empty)</li>
-<li>sensor.demo_robot_filter_life_level (devices[0].entities.filter)</li>
-<li>sensor.demo_robot_filter_left_time (devices[0].entities.filter_time)</li>
-<li>button.demo_robot_reset_filter_life (devices[0].entities.filter_reset)</li>
-<li>sensor.demo_robot_mop_life_level (devices[0].entities.pads)</li>
-<li>button.demo_robot_reset_mop_life (devices[0].entities.pads_reset)</li>
-<li>sensor.demo_robot_dust_bag_life_level (devices[0].entities.bag)</li>
-<li>button.demo_robot_reset_dust_bag_life (devices[0].entities.bag_reset)</li>
-<li>sensor.demo_robot_brush_life_level (devices[0].entities.brush)</li>
-<li>sensor.demo_robot_brush_left_time (devices[0].entities.brush_time)</li>
-<li>button.demo_robot_reset_brush_life (devices[0].entities.brush_reset)</li>
-<li>sensor.demo_robot_brush_life_level_2 (devices[0].entities.side_brush)</li>
-<li>sensor.demo_robot_brush_left_time_2 (devices[0].entities.side_brush_time)</li>
-<li>media_player.demo_speaker_2 (devices[3].entity)</li>
-<li>media_player.demo_second_tv (devices[4].entity)</li>
-<li>media_player.demo_main_tv (devices[5].entity)</li>
-<li>media_player.demo_main_cast (devices[5].also[0])</li>
-<li>switch.demo_hot_tub (devices[11].entity)</li>
-<li>sensor.demo_hot_tub_power (devices[11].power)</li>
-<li>light.demo_hallway (plan.floors[0].rooms.hallway.lamps[0].lights[0])</li>
-<li>light.demo_bathroom_ceiling (plan.floors[0].rooms.bathroom.lamps[0].lights[0])</li>
-<li>light.demo_outdoor_stringlight (plan.floors[0].rooms.balcony.lamps[0].lights[0])</li>
-<li>light.demo_christmas_light (plan.floors[0].rooms.balcony.lamps[1].lights[0])</li></ul></details>
+<ul class="places">
+<li><b>The home</b>
+<div><span>
+<code>weather_warnings</code>
+<code>sensor.demo_weather_warnings</code></span>
+<button aria-label="Replace sensor.demo_weather_warnings" data-a="replace" data-entity="sensor.demo_weather_warnings">Replace</button></div></li>
+<li><b>Living room</b>
+<div><span>
+<code>presence</code>
+<code>binary_sensor.demo_living_room_presence_occupancy</code></span>
+<button aria-label="Replace binary_sensor.demo_living_room_presence_occupancy" data-a="replace" data-entity="binary_sensor.demo_living_room_presence_occupancy">Replace</button></div>
+<div><span>
+<code>favourite_scenes</code>
+<code>scene.demo_living_room_chill_2</code></span>
+<button aria-label="Replace scene.demo_living_room_chill_2" data-a="replace" data-entity="scene.demo_living_room_chill_2">Replace</button></div>
+<div><span>
+<code>favourite_scenes</code>
+<code>scene.demo_living_room_energize</code></span>
+<button aria-label="Replace scene.demo_living_room_energize" data-a="replace" data-entity="scene.demo_living_room_energize">Replace</button></div></li>
+<li><b>Bedroom</b>
+<div><span>
+<code>more_lights</code>
+<code>light.demo_bedroom_ceiling</code></span>
+<button aria-label="Replace light.demo_bedroom_ceiling" data-a="replace" data-entity="light.demo_bedroom_ceiling">Replace</button></div></li>
+<li><b>Bathroom</b>
+<div><span>
+<code>presence</code>
+<code>binary_sensor.demo_bathroom_presence_sensor_presence</code></span>
+<button aria-label="Replace binary_sensor.demo_bathroom_presence_sensor_presence" data-a="replace" data-entity="binary_sensor.demo_bathroom_presence_sensor_presence">Replace</button></div>
+<div><span>
+<code>presence</code>
+<code>binary_sensor.demo_bathroom_motion_sensor_occupancy</code></span>
+<button aria-label="Replace binary_sensor.demo_bathroom_motion_sensor_occupancy" data-a="replace" data-entity="binary_sensor.demo_bathroom_motion_sensor_occupancy">Replace</button></div>
+<div><span>Ceiling on the plan 
+<code>light.demo_bathroom_ceiling</code></span>
+<button aria-label="Replace light.demo_bathroom_ceiling" data-a="replace" data-entity="light.demo_bathroom_ceiling">Replace</button></div></li>
+<li><b>Entry</b>
+<div><span>
+<code>presence</code>
+<code>binary_sensor.demo_entry_presence_occupancy</code></span>
+<button aria-label="Replace binary_sensor.demo_entry_presence_occupancy" data-a="replace" data-entity="binary_sensor.demo_entry_presence_occupancy">Replace</button></div>
+<div><span>
+<code>presence</code>
+<code>binary_sensor.demo_ikea_motion_sensor_occupancy</code></span>
+<button aria-label="Replace binary_sensor.demo_ikea_motion_sensor_occupancy" data-a="replace" data-entity="binary_sensor.demo_ikea_motion_sensor_occupancy">Replace</button></div></li>
+<li><b>Robot vacuum</b>
+<div><span>
+<code>entities.charging</code>
+<code>sensor.demo_robot_charging_state</code></span>
+<button aria-label="Replace sensor.demo_robot_charging_state" data-a="replace" data-entity="sensor.demo_robot_charging_state">Replace</button></div>
+<div><span>
+<code>entities.mop</code>
+<code>binary_sensor.demo_robot_mop_status</code></span>
+<button aria-label="Replace binary_sensor.demo_robot_mop_status" data-a="replace" data-entity="binary_sensor.demo_robot_mop_status">Replace</button></div>
+<div><span>
+<code>entities.locate</code>
+<code>button.demo_robot_identify</code></span>
+<button aria-label="Replace button.demo_robot_identify" data-a="replace" data-entity="button.demo_robot_identify">Replace</button></div>
+<div><span>
+<code>entities.position</code>
+<code>sensor.demo_robot_vacuum_position</code></span>
+<button aria-label="Replace sensor.demo_robot_vacuum_position" data-a="replace" data-entity="sensor.demo_robot_vacuum_position">Replace</button></div>
+<div><span>
+<code>entities.room</code>
+<code>sensor.demo_robot_vacuum_room_name</code></span>
+<button aria-label="Replace sensor.demo_robot_vacuum_room_name" data-a="replace" data-entity="sensor.demo_robot_vacuum_room_name">Replace</button></div>
+<div><span>
+<code>entities.dock_position</code>
+<code>sensor.demo_robot_charger_position</code></span>
+<button aria-label="Replace sensor.demo_robot_charger_position" data-a="replace" data-entity="sensor.demo_robot_charger_position">Replace</button></div>
+<div><span>
+<code>entities.mopping</code>
+<code>input_boolean.demo_vacuum_mop_phase</code></span>
+<button aria-label="Replace input_boolean.demo_vacuum_mop_phase" data-a="replace" data-entity="input_boolean.demo_vacuum_mop_phase">Replace</button></div>
+<div><span>
+<code>entities.suction</code>
+<code>select.demo_robot_mode</code></span>
+<button aria-label="Replace select.demo_robot_mode" data-a="replace" data-entity="select.demo_robot_mode">Replace</button></div>
+<div><span>
+<code>entities.how</code>
+<code>select.demo_robot_sweep_mop_type</code></span>
+<button aria-label="Replace select.demo_robot_sweep_mop_type" data-a="replace" data-entity="select.demo_robot_sweep_mop_type">Replace</button></div>
+<div><span>
+<code>entities.route</code>
+<code>select.demo_robot_sweep_route</code></span>
+<button aria-label="Replace select.demo_robot_sweep_route" data-a="replace" data-entity="select.demo_robot_sweep_route">Replace</button></div>
+<div><span>
+<code>entities.passes</code>
+<code>select.demo_robot_clean_times</code></span>
+<button aria-label="Replace select.demo_robot_clean_times" data-a="replace" data-entity="select.demo_robot_clean_times">Replace</button></div>
+<div><span>
+<code>entities.water</code>
+<code>select.demo_robot_mop_water_output_level</code></span>
+<button aria-label="Replace select.demo_robot_mop_water_output_level" data-a="replace" data-entity="select.demo_robot_mop_water_output_level">Replace</button></div>
+<div><span>
+<code>entities.carpet</code>
+<code>switch.demo_robot_carpet_boost</code></span>
+<button aria-label="Replace switch.demo_robot_carpet_boost" data-a="replace" data-entity="switch.demo_robot_carpet_boost">Replace</button></div>
+<div><span>
+<code>entities.quiet</code>
+<code>switch.demo_robot_no_disturb</code></span>
+<button aria-label="Replace switch.demo_robot_no_disturb" data-a="replace" data-entity="switch.demo_robot_no_disturb">Replace</button></div>
+<div><span>
+<code>entities.wash</code>
+<code>button.demo_robot_start_mop_wash</code></span>
+<button aria-label="Replace button.demo_robot_start_mop_wash" data-a="replace" data-entity="button.demo_robot_start_mop_wash">Replace</button></div>
+<div><span>
+<code>entities.dry</code>
+<code>button.demo_robot_start_dry</code></span>
+<button aria-label="Replace button.demo_robot_start_dry" data-a="replace" data-entity="button.demo_robot_start_dry">Replace</button></div>
+<div><span>
+<code>entities.empty</code>
+<code>button.demo_robot_start_dust_arrest</code></span>
+<button aria-label="Replace button.demo_robot_start_dust_arrest" data-a="replace" data-entity="button.demo_robot_start_dust_arrest">Replace</button></div>
+<div><span>
+<code>entities.filter</code>
+<code>sensor.demo_robot_filter_life_level</code></span>
+<button aria-label="Replace sensor.demo_robot_filter_life_level" data-a="replace" data-entity="sensor.demo_robot_filter_life_level">Replace</button></div>
+<div><span>
+<code>entities.filter_time</code>
+<code>sensor.demo_robot_filter_left_time</code></span>
+<button aria-label="Replace sensor.demo_robot_filter_left_time" data-a="replace" data-entity="sensor.demo_robot_filter_left_time">Replace</button></div>
+<div><span>
+<code>entities.filter_reset</code>
+<code>button.demo_robot_reset_filter_life</code></span>
+<button aria-label="Replace button.demo_robot_reset_filter_life" data-a="replace" data-entity="button.demo_robot_reset_filter_life">Replace</button></div>
+<div><span>
+<code>entities.pads</code>
+<code>sensor.demo_robot_mop_life_level</code></span>
+<button aria-label="Replace sensor.demo_robot_mop_life_level" data-a="replace" data-entity="sensor.demo_robot_mop_life_level">Replace</button></div>
+<div><span>
+<code>entities.pads_reset</code>
+<code>button.demo_robot_reset_mop_life</code></span>
+<button aria-label="Replace button.demo_robot_reset_mop_life" data-a="replace" data-entity="button.demo_robot_reset_mop_life">Replace</button></div>
+<div><span>
+<code>entities.bag</code>
+<code>sensor.demo_robot_dust_bag_life_level</code></span>
+<button aria-label="Replace sensor.demo_robot_dust_bag_life_level" data-a="replace" data-entity="sensor.demo_robot_dust_bag_life_level">Replace</button></div>
+<div><span>
+<code>entities.bag_reset</code>
+<code>button.demo_robot_reset_dust_bag_life</code></span>
+<button aria-label="Replace button.demo_robot_reset_dust_bag_life" data-a="replace" data-entity="button.demo_robot_reset_dust_bag_life">Replace</button></div>
+<div><span>
+<code>entities.brush</code>
+<code>sensor.demo_robot_brush_life_level</code></span>
+<button aria-label="Replace sensor.demo_robot_brush_life_level" data-a="replace" data-entity="sensor.demo_robot_brush_life_level">Replace</button></div>
+<div><span>
+<code>entities.brush_time</code>
+<code>sensor.demo_robot_brush_left_time</code></span>
+<button aria-label="Replace sensor.demo_robot_brush_left_time" data-a="replace" data-entity="sensor.demo_robot_brush_left_time">Replace</button></div>
+<div><span>
+<code>entities.brush_reset</code>
+<code>button.demo_robot_reset_brush_life</code></span>
+<button aria-label="Replace button.demo_robot_reset_brush_life" data-a="replace" data-entity="button.demo_robot_reset_brush_life">Replace</button></div>
+<div><span>
+<code>entities.side_brush</code>
+<code>sensor.demo_robot_brush_life_level_2</code></span>
+<button aria-label="Replace sensor.demo_robot_brush_life_level_2" data-a="replace" data-entity="sensor.demo_robot_brush_life_level_2">Replace</button></div>
+<div><span>
+<code>entities.side_brush_time</code>
+<code>sensor.demo_robot_brush_left_time_2</code></span>
+<button aria-label="Replace sensor.demo_robot_brush_left_time_2" data-a="replace" data-entity="sensor.demo_robot_brush_left_time_2">Replace</button></div></li>
+<li><b>Study</b>
+<div><span>
+<code>media_player.demo_speaker_2</code></span>
+<button aria-label="Replace media_player.demo_speaker_2" data-a="replace" data-entity="media_player.demo_speaker_2">Replace</button></div></li>
+<li><b>TV</b>
+<div><span>
+<code>media_player.demo_second_tv</code></span>
+<button aria-label="Replace media_player.demo_second_tv" data-a="replace" data-entity="media_player.demo_second_tv">Replace</button></div>
+<div><span>
+<code>media_player.demo_main_tv</code></span>
+<button aria-label="Replace media_player.demo_main_tv" data-a="replace" data-entity="media_player.demo_main_tv">Replace</button></div>
+<div><span>
+<code>also</code>
+<code>media_player.demo_main_cast</code></span>
+<button aria-label="Replace media_player.demo_main_cast" data-a="replace" data-entity="media_player.demo_main_cast">Replace</button></div></li>
+<li><b>Hot tub</b>
+<div><span>
+<code>switch.demo_hot_tub</code></span>
+<button aria-label="Replace switch.demo_hot_tub" data-a="replace" data-entity="switch.demo_hot_tub">Replace</button></div>
+<div><span>
+<code>power</code>
+<code>sensor.demo_hot_tub_power</code></span>
+<button aria-label="Replace sensor.demo_hot_tub_power" data-a="replace" data-entity="sensor.demo_hot_tub_power">Replace</button></div></li>
+<li><b>Hallway</b>
+<div><span>Hallway on the plan 
+<code>light.demo_hallway</code></span>
+<button aria-label="Replace light.demo_hallway" data-a="replace" data-entity="light.demo_hallway">Replace</button></div></li>
+<li><b>Balcony</b>
+<div><span>String lights on the plan 
+<code>light.demo_outdoor_stringlight</code></span>
+<button aria-label="Replace light.demo_outdoor_stringlight" data-a="replace" data-entity="light.demo_outdoor_stringlight">Replace</button></div>
+<div><span>Christmas on the plan 
+<code>light.demo_christmas_light</code></span>
+<button aria-label="Replace light.demo_christmas_light" data-a="replace" data-entity="light.demo_christmas_light">Replace</button></div></li></ul></details>
 <h3 class="away">Offline now</h3>
 <details>
 <summary>Unavailable right now <b>6</b></summary>
-<ul>
-<li>sensor.demo_washing_machine_program_progress (devices[1].entities.progress)</li>
-<li>sensor.demo_washing_machine_remaining_program_time (devices[1].entities.time_left)</li>
-<li>button.demo_washing_machine_start (devices[1].entities.start)</li>
-<li>button.demo_washing_machine_pause (devices[1].entities.pause)</li>
-<li>button.demo_washing_machine_abort (devices[1].entities.stop)</li>
-<li>light.demo_hue_lightstrip_plus_1 (plan.floors[0].rooms.office.lamps[2].lights[0])</li></ul></details>
+<ul class="places">
+<li><b>Washer</b>
+<div><span>
+<code>entities.progress</code>
+<code>sensor.demo_washing_machine_program_progress</code></span>
+<button aria-label="Replace sensor.demo_washing_machine_program_progress" data-a="replace" data-entity="sensor.demo_washing_machine_program_progress">Replace</button></div>
+<div><span>
+<code>entities.time_left</code>
+<code>sensor.demo_washing_machine_remaining_program_time</code></span>
+<button aria-label="Replace sensor.demo_washing_machine_remaining_program_time" data-a="replace" data-entity="sensor.demo_washing_machine_remaining_program_time">Replace</button></div>
+<div><span>
+<code>entities.start</code>
+<code>button.demo_washing_machine_start</code></span>
+<button aria-label="Replace button.demo_washing_machine_start" data-a="replace" data-entity="button.demo_washing_machine_start">Replace</button></div>
+<div><span>
+<code>entities.pause</code>
+<code>button.demo_washing_machine_pause</code></span>
+<button aria-label="Replace button.demo_washing_machine_pause" data-a="replace" data-entity="button.demo_washing_machine_pause">Replace</button></div>
+<div><span>
+<code>entities.stop</code>
+<code>button.demo_washing_machine_abort</code></span>
+<button aria-label="Replace button.demo_washing_machine_abort" data-a="replace" data-entity="button.demo_washing_machine_abort">Replace</button></div></li>
+<li><b>office</b>
+<div><span>Desk strip on the plan 
+<code>light.demo_hue_lightstrip_plus_1</code></span>
+<button aria-label="Replace light.demo_hue_lightstrip_plus_1" data-a="replace" data-entity="light.demo_hue_lightstrip_plus_1">Replace</button></div></li></ul></details>
 <h3 class="more">Works, and could do more</h3>
 <details>
 <summary>Lights that are not on the plan <b>5</b></summary>
@@ -99,12 +265,40 @@
 <ul>
 <li>switch.demo_coffee_machine</li>
 <li>switch.demo_office_fan</li></ul></details>
+<section class="nowhere">
+<p>No dashboard shows your home yet.</p>
 <nav>
-<button class="primary" data-a="ask">Ask an LLM</button>
-<button data-a="rooms">Rooms</button>
-<button data-a="texts">Texts</button>
-<button data-a="edit">Edit</button>
-<button data-a="copy">Copy</button></nav></article></main>
+<button data-a="dashboard">Make a dashboard</button></nav></section>
+<h3>What automations do for the cards</h3>
+<ul class="extras">
+<li class="unknown">
+<ha-icon icon="mdi:help-circle-outline"></ha-icon><span><b>Washer: a finished load</b><small>Its helpers are there. Home Assistant doesn’t say whether an automation uses them.</small></span></li>
+<li class="unknown">
+<ha-icon icon="mdi:help-circle-outline"></ha-icon><span><b>Bedroom: wake-up alarm</b><small>Its helpers are there. Home Assistant doesn’t say whether an automation uses them.</small></span></li></ul>
+<p>Your home could also have lights for films. An LLM can set it up with you.</p>
+<nav>
+<button class="primary" data-a="ask">Ask an LLM</button></nav>
+<h3>By hand</h3>
+<div class="tasks">
+<button data-a="rooms">
+<ha-icon icon="mdi:floor-plan"></ha-icon>Rooms</button>
+<button data-a="buttons">
+<ha-icon icon="mdi:gesture-tap-button"></ha-icon>Buttons</button>
+<button data-a="plan">
+<ha-icon icon="mdi:map-search-outline"></ha-icon>Floor plan</button>
+<button data-a="replace">
+<ha-icon icon="mdi:swap-horizontal"></ha-icon>Replace an entity</button>
+<button data-a="dashboard">
+<ha-icon icon="mdi:view-dashboard-outline"></ha-icon>Make a dashboard</button>
+<button data-a="texts">
+<ha-icon icon="mdi:translate"></ha-icon>Texts</button>
+<button data-a="edit">
+<ha-icon icon="mdi:code-json"></ha-icon>All settings</button>
+<button data-a="copy">
+<ha-icon icon="mdi:content-copy"></ha-icon>Copy all settings</button></div>
+<footer class="version">Version 
+<a href="https://github.com/einarhg/home-assistant-cards/releases" rel="noreferrer" target="_blank">main</a> of the cards. Save from one device at a time, or 
+<a href="https://github.com/einarhg/home-assistant-cards/blob/main/home-assistant/README.md#coordinating-settings-saves" rel="noreferrer" target="_blank">set up a lock</a>.</footer></article></main>
 <div class="toast" role="status"></div>
 
 ## Buttons

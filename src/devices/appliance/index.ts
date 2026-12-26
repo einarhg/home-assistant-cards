@@ -20,6 +20,8 @@ export const moduleOf = (appliance: Appliance) => find(appliance.module);
 export const readAppliance = (hass: Hass, appliance: Appliance): ApplianceState => moduleOf(appliance).read(hass, appliance);
 /** The finished load is still inside. */
 export const isWaiting = (hass: Hass, appliance: Appliance) => stateOf(hass, appliance.waiting) === 'on';
+/** What waits for a second tap on a reminder: whoever only wants to know more must not take it away from everybody. */
+export const emptiedKey = ({ id }: Appliance) => 'emptied ' + id;
 /** Says that the finished load was taken out. */
 export const markEmptied = ({ waiting }: Appliance): Call => ['input_boolean', 'turn_off', { entity_id: waiting }];
 /** A program is on: running, paused or about to. */

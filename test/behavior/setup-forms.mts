@@ -1,0 +1,124 @@
+// The page of the settings: the forms for small changes, the plan to look at, and a dashboard that is ready.
+import assert from 'node:assert/strict';
+import type { Page } from 'playwright';
+import { enterOnButton } from './common.mts';
+import type { Behavior } from './common.mts';
+import { keepSaved } from './home-settings.mts';
+
+type Saved = { rooms: Record<string, Record<string, unknown>>; actions?: { name: string }[]; plan: { floors: { rooms: Record<string, { lamps: { name: string; lights: string[]; at: number[] }[] }> }[] } };
+const saved = (page: Page) => page.evaluate(() => window.settings as never) as Promise<Saved>;
+const save = async (page: Page) => {
+  await page.locator('[data-a=save]').click({ timeout: 3000 });
+  await page.locator('.saved').waitFor({ timeout: 3000 });
+};
+
+export const setupForms: Behavior[] = [
+  {
+    name: 'what is gone is under its room, and a tap there puts another one in its place, everywhere, with a way back', scenario: 'fine',
+    async check(page) {
+      await keepSaved(page);
+      const before = await saved(page);
+      await page.locator('h3.repair + details summary').click();
+      const row = page.locator('.places li', { hasText: 'Balcony' }).locator('div', { hasText: 'light.demo_christmas_light' });
+      await row.locator('button').click();
+      assert.equal(await page.locator('header span').textContent(), 'Replace an entity');
+      assert.equal(await page.locator('[name=entity]').inputValue(), 'light.demo_christmas_light');
+      assert.ok(await page.locator('[data-a=save]').isDisabled());
+      await page.locator('[name=query]').fill('lava');
+      assert.deepEqual((await page.locator('[name=by] option').allTextContents()).slice(2).map((text) => text.split(' · ')[0]), ['light.demo_lava_lamp']);
+      await page.locator('[name=by]').selectOption('light.demo_lava_lamp');
+      assert.match(await page.locator('.changes').textContent() ?? '', /light\.demo_christmas_light/);
+      await save(page);
+      assert.ok(!JSON.stringify(await saved(page)).includes('light.demo_christmas_light'));
+      await page.locator('[data-a=undo]').click();
+      await page.locator('.saved').waitFor({ state: 'detached', timeout: 3000 });
+      assert.deepEqual(await saved(page), before);
+    },
+  },
+  {
+    name: 'one button gets another name on a phone, and nothing else changes', scenario: 'fine',
+    async check(page) {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await keepSaved(page);
+      const before = await saved(page);
+      await page.locator('[data-a=buttons]').click();
+      await page.locator('[data-do=open]').nth(1).click();
+      await page.locator('[name=name]').fill('');
+      assert.match(await page.locator('.check').textContent() ?? '', /needs a name/);
+      await page.locator('[name=name]').fill('Lights out');
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+      assert.equal(wide, false);
+      await save(page);
+      const after = await saved(page);
+      assert.equal(after.actions![1]!.name, 'Lights out');
+      after.actions![1]!.name = before.actions![1]!.name;
+      assert.deepEqual(after, before);
+    },
+  },
+  {
+    name: 'the plan shows what stands for a lamp, with keys too, and another light for it moves nothing', scenario: 'fine',
+    async check(page) {
+      await keepSaved(page);
+      await page.locator('[data-a=plan]').click();
+      const lamp = page.locator('.mark[data-room=living][data-lamp="0"]');
+      await lamp.focus();
+      await page.keyboard.press('Enter');
+      assert.equal(await lamp.getAttribute('aria-pressed'), 'true');
+      assert.equal(await page.locator('.plan path.on').count(), 1, 'its room');
+      assert.match(await page.locator('section[aria-live]').textContent() ?? '', /Living room.*power button/s);
+      await page.locator('[data-do=change]').first().click();
+      await page.locator('[name=by]').selectOption('light.demo_lava_lamp');
+      const before = (await saved(page)).plan.floors[0]!.rooms.living!.lamps;
+      await save(page);
+      const { plan } = await saved(page);
+      const { lamps } = plan.floors[0]!.rooms.living!;
+      assert.equal(lamps[0]!.lights[0], 'light.demo_lava_lamp');
+      assert.deepEqual(lamps.map(({ at, name }) => [at, name]), before.map(({ at, name }) => [at, name]));
+    },
+  },
+  {
+    name: 'a light is taken out of its room’s power button with one tick', scenario: 'fine',
+    async check(page) {
+      await keepSaved(page);
+      await page.locator('[data-a=rooms]').click();
+      await page.locator('[data-room=living]').click();
+      const lava = page.locator('.goes label', { hasText: 'Lava lamp' });
+      assert.ok(await lava.locator('input').isChecked());
+      await lava.click();
+      assert.match(await page.locator('.room [role=status]').textContent() ?? '', /Lava lamp: on its own/);
+      await save(page);
+      assert.deepEqual((await saved(page)).rooms.living!.lights_apart, ['light.demo_lava_lamp']);
+    },
+  },
+  {
+    name: 'a home without a dashboard gets one after it has seen what will be on it, and can take it away again', scenario: 'beside',
+    async check(page) {
+      await page.evaluate(() => {
+        const { hass } = window.testCard().card, ask = hass.callWS;
+        window.calls = [];
+        hass.callWS = (message) => {
+          if (/create|save|delete/.test(message.type)) window.calls.push(`${message.type} ${String((message as { url_path?: string }).url_path ?? '')}`);
+          return message.type === 'lovelace/dashboards/create' ? Promise.resolve({ id: 'made' }) : ask(message);
+        };
+      });
+      await enterOnButton(page.locator('.nowhere [data-a=dashboard]'));
+      assert.match(await page.locator('article').textContent() ?? '', /No dashboard that you have is changed.*Home Map/s);
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+      await page.locator('[data-a=make]').click();
+      const open = page.locator('.saved a');
+      await open.waitFor({ timeout: 3000 });
+      assert.equal(await open.getAttribute('href'), '/home-map-2/home', 'the address home-map is taken');
+      assert.deepEqual(await page.evaluate(() => window.calls.splice(0)), ['lovelace/dashboards/create home-map-2', 'lovelace/config/save home-map-2']);
+      await page.locator('[data-a=unmake]').click();
+      await open.waitFor({ state: 'detached', timeout: 3000 });
+      assert.deepEqual(await page.evaluate(() => window.calls), ['lovelace/dashboards/delete ']);
+    },
+  },
+  {
+    name: 'somebody who can’t change the settings sees no way to, and which version it is', scenario: 'resident',
+    async check(page) {
+      assert.equal(await page.locator('article button').count(), 0);
+      assert.match(await page.locator('.version').textContent() ?? '', /^Version \S+ of the cards/);
+    },
+  },
+];

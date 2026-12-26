@@ -1,0 +1,70 @@
+# home-settings / form-buttons
+# The buttons, one of them open.
+
+## HTML
+<style></style>
+<main>
+<article>
+<header>
+<h2>
+<ha-icon icon="mdi:home-edit"></ha-icon>Home cards</h2><span>Buttons</span></header>
+<div class="listed">
+<section>
+<button class="row" aria-expanded="true" data-do="open" data-n="0">
+<ha-icon icon="mdi:weather-night"></ha-icon><span>Goodnight<small>Goodnight · script.demo_goodnight</small></span>
+<ha-icon icon="mdi:chevron-up"></ha-icon></button>
+<div class="room">
+<label>Name
+<input autocomplete="off" name="name"></label>
+<label>Shorter name for the map
+<input autocomplete="off" name="short" placeholder="Goodnight"></label>
+<label>Search
+<input autocomplete="off" name="query" placeholder="Name, room or entity ID" type="search" value=""></label>
+<label>What it runs
+<select name="run">
+<option value="">Choose one</option>
+<option value="lights-off">Every light off</option>
+<option value="script.demo_lights_out">All off · script.demo_lights_out</option>
+<option value="button.demo_washing_machine_abort">button.demo_washing_machine_abort · Offline</option>
+<option value="button.demo_washing_machine_pause">button.demo_washing_machine_pause · Offline</option>
+<option value="button.demo_washing_machine_start">button.demo_washing_machine_start · Offline</option>
+<option selected="" value="script.demo_goodnight">Goodnight · script.demo_goodnight</option>
+<option value="input_boolean.demo_guest_mode">Guest mode · Off · input_boolean.demo_guest_mode</option>
+<option value="input_boolean.demo_laundry_waiting">Laundry waiting · Off · input_boolean.demo_laundry_waiting</option>
+<option value="script.demo_open_downstairs_door">Open downstairs door · script.demo_open_downstairs_door</option>
+<option value="switch.demo_coffee_machine">switch.demo_coffee_machine · On</option>
+<option value="switch.demo_office_fan">switch.demo_office_fan · Off</option>
+<option value="switch.demo_washing_machine_power">switch.demo_washing_machine_power · Off</option>
+<option value="input_boolean.demo_wake_up_curtains">Wake up with the curtains · On · input_boolean.demo_wake_up_curtains</option>
+<option value="input_boolean.demo_wake_up_lights">Wake up with the lights · On · input_boolean.demo_wake_up_lights</option>
+<option value="input_boolean.demo_wake_up">Wake-up alarm · Off · input_boolean.demo_wake_up</option>
+<option value="input_boolean.demo_wake_up_weekend">Wake-up alarm at the weekend · Off · input_boolean.demo_wake_up_weekend</option></select></label>
+<label>Icon
+<input autocapitalize="none" autocomplete="off" name="icon" placeholder="mdi:…" spellcheck="false"></label>
+<label class="tick">
+<input name="confirm" type="checkbox" value=""><span>Needs a second tap</span></label>
+<label class="tick">
+<input name="show" type="checkbox" value="map"><span>On the map</span></label>
+<label class="tick">
+<input name="show" type="checkbox" value="room-panel"><span>On the room panels</span></label>
+<nav>
+<button data-do="up" data-n="0" disabled="">Earlier</button>
+<button data-do="down" data-n="0">Later</button>
+<button data-do="delete" data-n="0">Delete</button></nav></div></section>
+<section>
+<button class="row" aria-expanded="false" data-do="open" data-n="1">
+<ha-icon icon="mdi:power"></ha-icon><span>All off<small>Every light off</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<section>
+<button class="row" aria-expanded="false" data-do="open" data-n="2">
+<ha-icon icon="mdi:door-open"></ha-icon><span>Open downstairs door<small>Open downstairs door · script.demo_open_downstairs_door</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<button class="add" data-do="add">Add a button</button></div>
+<div class="check" role="status">No mistakes</div>
+<nav>
+<button data-a="cancel">Cancel</button>
+<button class="primary" data-a="save" disabled="">Save</button></nav></article></main>
+<div class="toast" role="status"></div>
+
+## Buttons
+

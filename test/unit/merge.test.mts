@@ -52,5 +52,7 @@ test('a save names the places that change, and nothing else', () => {
   ]);
   assert.deepEqual(differences(base, structuredClone(base)), []);
   assert.deepEqual(differences({ list: ['b', 'a'] }, { list: ['a', 'b'] }).map(({ path }) => path), ['list'], 'its order');
+  const lamps = (light: string) => ({ lamps: [{ name: 'One', lights: ['light.a'] }, { name: 'Two', lights: ['light.b', light] }] });
+  assert.deepEqual(differences(lamps('light.c'), lamps('light.d')), [{ path: 'lamps[1].lights[1]', before: 'light.c', after: 'light.d' }], 'the one lamp of a list');
   assert.equal(brief('x'.repeat(99)).length, 58);
 });

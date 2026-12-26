@@ -51,8 +51,11 @@ function weatherWarnings(hass: HassStates | undefined, home: Home, now: number) 
   const at = (time: number) => `${time > now + 24 * HOUR ? `${dateText(time, home, { weekday: 'short' })} ` : ''}${timeText(time, home)}`;
   return weatherAlerts(hass, entity, now).map(({ colour, what, about, from, until }): Warning => {
     const warning = { yellow: say('Yellow warning'), orange: say('Orange warning'), red: say('Red warning') }[colour];
-    const text = from ? say('{warning} from {time}: {what}', { warning, time: at(from), what })
-      : until ? say('{warning} until {time}: {what}', { warning, time: at(until), what }) : say('{warning}: {what}', { warning, what });
+    // What is coming is first: a narrow screen may have no room for the rest. Some services say the colour themselves.
+    const said = new RegExp(`\\b${colour}\\b.*\\bwarning\\b`, 'i').test(what);
+    const text = said ? (from ? say('{what} · from {time}', { what, time: at(from) }) : until ? say('{what} · until {time}', { what, time: at(until) }) : what)
+      : from ? say('{what} · {warning:lower} from {time}', { what, warning, time: at(from) })
+        : until ? say('{what} · {warning:lower} until {time}', { what, warning, time: at(until) }) : say('{what} · {warning:lower}', { what, warning });
     return { level: colour === 'yellow' ? 1 : 2, text, ...(about && { about }), icon: 'mdi:weather-cloudy-alert', entity: entity! };
   });
 }

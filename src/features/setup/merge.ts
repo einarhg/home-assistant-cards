@@ -31,7 +31,14 @@ const join = (path: string, key: string) => (path ? `${path}.${key}` : key);
 export function differences(before: unknown, after: unknown, path = ''): Difference[] {
   if (same(before, after)) return [];
   const both = before !== undefined && after !== undefined ? inside([before, after]) : undefined;
-  if (!both) return [{ path, before, after }];
+  if (!both) {
+    // Of a list with as many items as before, such as a room's lamps, only the ones that are different. Another order is one change.
+    const [old, now] = [before, after];
+    const items = (list: unknown[]) => list.map((item) => JSON.stringify(item)).sort();
+    const alike = Array.isArray(old) && Array.isArray(now) && old.length === now.length && !same(items(old), items(now))
+      && old.every((item) => isRecord(item) || typeof item === 'string');
+    return alike ? old.flatMap((item, i) => differences(item, now[i], `${path}[${i}]`)) : [{ path, before, after }];
+  }
   const [old, now] = both.parts as [Fields, Fields];
   const found = keysOf(old, now).flatMap((key) => differences(old[key], now[key], join(path, key)));
   return found.length ? found : [{ path, before, after }]; // only their order is another one

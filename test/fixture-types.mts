@@ -26,7 +26,7 @@ export interface Scenario extends Controls {
   home?: ((settings: Settings) => void) | null;
   hass?: Extra;
   prep?: Prep[];
-  viewport?: 'wide' | 'tablet' | 'phone' | 'panel';
+  viewport?: 'wide' | 'tablet' | 'phone' | 'panel' | 'low' | 'tiny';
 }
 
 export interface Fixture extends Controls {

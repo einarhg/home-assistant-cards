@@ -183,7 +183,6 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   override start() {
     this.screen.connect();
     this.tabs.connect();
-    this.media.connect();
     if (this.hass) this.redraw();
     this.clockTimer = setInterval(() => {
       this.screen.findMenu(); // kiosk mode can hide it later than the bar, and then nothing changes size
@@ -194,7 +193,6 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   override stop(leaving: boolean) {
     this.screen.disconnect();
     this.tabs.disconnect();
-    this.media.disconnect();
     clearInterval(this.clockTimer);
     if (leaving) this.targets.flush();
     else this.targets.cancel();
@@ -248,13 +246,18 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.showRoom(undefined);
   }
 
-  /** Closes what lies over the tab, a popup before a list of all rooms, and that a step at a time. False when nothing does. */
+  /** Closes what was opened last: a popup, a list of all rooms (a step at a time), films and music, or a room's sheet. False when nothing is open. */
   closeTop() {
     if (this.popup.panel) this.popup.close();
     else if (this.overlay.shown) this.overlay.back();
+    else if (this.media.opened) this.media.close();
+    else if (this.room) this.showRoom(undefined);
     else return false;
     return true;
   }
+
+  /** Something lies over the tab or its side panel, for closeTop. */
+  get isOpen() { return !!(this.popup.panel || this.overlay.shown || this.media.opened || this.room); }
 
   /** The tabs are one map: what it shows, the side panel and what a tap on a room does change. */
   showTab(tab: Tab) {

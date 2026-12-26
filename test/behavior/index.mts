@@ -7,6 +7,7 @@ import { films, filmsOnMap } from './films.mts';
 import { largerTextOnHealth, largerTextOnMap, largerTextOnRobot } from './larger-text.mts';
 import { roomPanel } from './room-panel.mts';
 import { homeSettings } from './home-settings.mts';
+import { setupForms } from './setup-forms.mts';
 import { lightsPanel } from './lights-panel.mts';
 import { homeHealth } from './home-health.mts';
 import { laundryPanel } from './laundry-panel.mts';
@@ -17,15 +18,17 @@ import { mapFloors } from './floors.mts';
 import { roomEnlarged } from './room-enlarged.mts';
 import { mapSky } from './sky.mts';
 import { accessOnMap, accessOnPanel, accessOnSmallCards, reachOnPhone } from './access.mts';
+import { keysOnMap, reminderOnGreeting, reminderOnPanel } from './keys.mts';
 import { rightTargetOnMap, rightTargetOnPanel, rightTargetOnSmallCards } from './right-target.mts';
 
 export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   'robot-panel': [...robotPanel, ...largerTextOnRobot],
-  'fancy-cards': [...fancyCards, ...smallCards, ...rightTargetOnSmallCards, ...accessOnSmallCards, ...films],
-  'room-panel': [...roomPanel, ...rightTargetOnPanel, ...accessOnPanel],
-  'home-settings': homeSettings,
+  'fancy-cards': [...fancyCards, ...smallCards, ...rightTargetOnSmallCards, ...accessOnSmallCards, ...reminderOnGreeting, ...films],
+  'room-panel': [...roomPanel, ...rightTargetOnPanel, ...accessOnPanel, ...reminderOnPanel],
+  'home-settings': [...homeSettings, ...setupForms],
   'lights-panel': lightsPanel,
   'home-health': [...homeHealth, ...largerTextOnHealth],
   'laundry-panel': laundryPanel,
-  'floorplan-panel': [...floorplanPanel, ...mapSky, ...mapActions, ...mapFloors, ...roomEnlarged, ...chores, ...rightTargetOnMap, ...accessOnMap, ...reachOnPhone, ...filmsOnMap, ...largerTextOnMap],
+  'floorplan-panel': [...floorplanPanel, ...mapSky, ...mapActions, ...mapFloors, ...roomEnlarged, ...chores, ...rightTargetOnMap, ...accessOnMap, ...keysOnMap, ...reachOnPhone,
+     ...filmsOnMap, ...largerTextOnMap],
 };

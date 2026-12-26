@@ -11,9 +11,10 @@ const highlight = (fill: number, edge: number) =>
 export function bindPressKeys(root: ShadowRoot) {
   root.addEventListener('keydown', (ev) => {
     if (!(ev instanceof KeyboardEvent) || ev.repeat || !['Enter', ' '].includes(ev.key)) return;
-    if (!(ev.target instanceof HTMLElement) || !ev.target.matches('[role=button]:not(button)')) return;
+    if (!(ev.target instanceof Element) || !ev.target.matches('[role=button]:not(button)')) return;
     ev.preventDefault(); // Space would scroll the page
-    ev.target.click();
+    // A part of a drawing has no click() of its own.
+    ev.target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true }));
   });
 }
 

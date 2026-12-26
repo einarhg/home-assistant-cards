@@ -7,6 +7,7 @@ import { openBarCss } from '../../features/covers/open-bar.ts';
 import { levelBarRowCss, levelBarTallCss } from '../../ui/level-bar.ts';
 import { dialGlowCss } from '../../features/climate/dial.ts';
 import { playerCss, playerPageCss, playerStripCss } from '../../features/music/music.ts';
+import { SHORT, WHOLE } from './space.ts';
 import {
   actionButtonCss, animationsCss, cardCss, chipsCss, headerCss, pillCss, roundButtonCss, screenCss, dangerCss, u,
 } from '../../ui/styles.ts';
@@ -16,9 +17,8 @@ const TAP = u(12.8);
 const TOP = u(2.2);
 const SIDE = u(2.4);
 /** Each page's unit: the largest that still gives it the `across` by `down` units it is drawn for. */
-const unit = (across: number, down: number) =>
-  `:is(.root,.lights,.covers,.alarm,.movie,.mroot,.artbg,.back,.sources,.danger,.toast){
-    --u:min(${(100 / across).toFixed(3)}cqw,${(100 / down).toFixed(3)}cqh)}`;
+const unit = (across: number, down: number, pages = ':is(.root,.lights,.covers,.alarm,.movie,.rest,.mroot,.artbg,.back,.sources,.danger,.toast)') =>
+  `${pages}{--u:min(${(100 / across).toFixed(3)}cqw,${(100 / down).toFixed(3)}cqh)}`;
 
 export const CSS = [
   screenCss(),
@@ -181,6 +181,11 @@ export const CSS = [
     border-radius:${u(4)};touch-action:none}`,
   `.al-does .lvb-i{width:${u(9)};height:${u(9)}}.al-does .lvb-i ha-icon{--mdc-icon-size:${u(5.4)}}.al-does :is(.lvb-n,.lvb-v){font-size:${u(4)}}`,
 
+  // more: what a low screen has no room for on Home
+  `.rest{position:absolute;top:0;left:0;right:0;bottom:0;padding:${TOP} ${SIDE} ${SIDE};display:flex;flex-direction:column;gap:${u(2.2)}}`,
+  `.rest .lh{flex:none;height:${TAP}}.rest .act{flex:1;min-height:0;grid-template-columns:repeat(auto-fit,minmax(${u(38)},1fr));grid-auto-rows:minmax(0,1fr)}`,
+  '.rest :is(.scenes,.low){flex:none}',
+
   // Movie night: the shared menu, which fills this
   `.movie{position:absolute;top:0;left:0;right:0;bottom:0;padding:${TOP} ${u(3)} ${u(3)}}`,
 
@@ -193,9 +198,13 @@ export const CSS = [
   `.sources ha-icon{--mdc-icon-size:${u(6)}}`,
 
   `@media (orientation:landscape){
-    ${unit(168, 100)}
+    ${unit(...WHOLE)}
+    ${unit(...SHORT, ':host(.short) :is(.root,.covers,.rest,.back)')}
     .root{grid-template:"head head head" auto "therm light act" minmax(0,1fr) "therm low act" auto/minmax(0,1.1fr) minmax(0,1.08fr) minmax(0,.78fr)}
     .root.with-cov{grid-template-areas:"head head head" "therm light cov" "therm light act" "therm low act";grid-template-rows:auto auto minmax(0,1fr) auto}
+    :host(.short) .root{grid-template:"head head head" auto "therm light act" minmax(0,1fr)/minmax(0,1.1fr) minmax(0,1.08fr) minmax(0,.86fr)}
+    :host(.short) .root.with-cov{grid-template:"head head head" auto "therm light cov" auto "therm light act" minmax(0,1fr)
+      /minmax(0,1.1fr) minmax(0,1.08fr) minmax(0,1fr)}
     .act{grid-auto-rows:minmax(0,1fr)}
     .rows .abtn{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:center;gap:0 ${u(2)};
       padding:${u(1)} ${u(2)};text-align:left}

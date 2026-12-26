@@ -1,10 +1,10 @@
 // The badges on the plan: locks, detectors, heaters, appliances, robots at their dock and speakers, wherever the
 // home's settings place them; and the doors and curtains that move.
 
-import { stateObj, stateOf } from '../../core/ha.ts';
+import { isMissing, stateObj, stateOf } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
 import { isUnderWay, isWaiting, readAppliance, runningBadge, wordsOf } from '../../devices/appliance/index.ts';
-import { coverLook } from '../../devices/cover.ts';
+import { coverLook, coverPosition } from '../../devices/cover.ts';
 import { DETECTORS, isDetector, readDetector, wordsOf as detectorWords } from '../../devices/detector.ts';
 import type { Detector } from '../../devices/detector.ts';
 import { heaterIcon, readHeater } from '../../devices/heater.ts';
@@ -26,7 +26,7 @@ export function badgesHtml(model: PlanModel) {
   const alone = (device: Device) => !model.isElsewhere(device);
   const badge = (device: Device, symbol: string, tap: Attributes = { 'data-more': device.entity }) => {
     const at = place(device);
-    return at && html`<div class="bd" id="bd-${device.id}" data-kind=${device.kind} ?data-alone=${alone(device)} ${attributes(tap)}
+    return at && html`<div class="bd" role="button" tabindex="0" id="bd-${device.id}" data-kind=${device.kind} ?data-alone=${alone(device)} ${attributes(tap)}
       style=${model.planStyle(...at)}>${haIcon(symbol)}</div>`;
   };
   const robot = (vacuum: Device<'vacuum'>) => {
@@ -34,14 +34,15 @@ export function badgesHtml(model: PlanModel) {
     if (!at) return '';
     const { id } = vacuum;
     const dock = model.planStyle(...at);
-    return html`<div class="bd" id="bd-${id}" data-kind="vacuum" ?data-alone=${alone(vacuum)} data-dock=${id} style=${dock}>${
+    return html`<div class="bd" role="button" tabindex="0" id="bd-${id}" data-kind="vacuum" ?data-alone=${alone(vacuum)} data-dock=${id} style=${dock}>${
       haIcon('mdi:robot-vacuum')}<span class="lbl"></span></div>
       ${vacuum.map ? html`<div class="vdot" id="vdot-${id}" style=${dock}><i class="nose"></i>${haIcon('mdi:robot-vacuum')}</div>` : ''}`;
   };
   const speaker = (player: Device<'player'>) => {
     const at = place(player);
-    return at && html`<div class="spk" id="spk-${player.id}" ?data-alone=${alone(player)} data-act="spk" data-e=${player.entity} title=${player.name}
-      style=${model.planStyle(...at)}>${haIcon('mdi:speaker')}<i class="ring"></i><i class="ring r2"></i><span class="st"></span></div>`;
+    return at && html`<div class="spk" role="button" tabindex="0" id="spk-${player.id}" ?data-alone=${alone(player)}
+      data-act="spk" data-e=${player.entity} title=${player.name} style=${model.planStyle(...at)}>${
+      haIcon('mdi:speaker')}<i class="ring"></i><i class="ring r2"></i><span class="st"></span></div>`;
   };
   return [
     model.placed('lock').map((device) => badge(device, 'mdi:lock')),
@@ -57,7 +58,8 @@ export function badgesHtml(model: PlanModel) {
 }
 
 function drawDetector(root: ShadowRoot, hass: MapHass | undefined, device: Detector) {
-  toned(root, device, { danger: 'bad', clear: 'good', offline: 'warn' }[readDetector(hass, device)]);
+  const says = readDetector(hass, device);
+  toned(root, { ...device, name: '' }, { danger: 'bad', clear: 'good', offline: 'warn' }[says], detectorWords(device)[says]);
 }
 
 /** How the plan shows what a device of no kind says about itself. */
@@ -69,41 +71,45 @@ const DRAW: { [K in Device['kind']]?: (root: ShadowRoot, hass: MapHass | undefin
     if (opening) root.getElementById('dr-' + opening)?.classList.toggle('door-open', stateOf(hass, entity) === 'on');
   },
   lock(root, hass, device) {
-    const { tone, icon } = readLock(hass, device);
-    toned(root, device, tone)?.querySelector('ha-icon')?.setAttribute('icon', icon);
+    const { tone, icon, word } = readLock(hass, device);
+    toned(root, device, tone, word)?.querySelector('ha-icon')?.setAttribute('icon', icon);
   },
   cover(root, hass, cover, model) {
     const { id, entity, icon } = cover;
-    root.querySelector(`#bd-${id} ha-icon`)?.setAttribute('icon', icon ?? coverLook(hass, entity).icon);
+    const at = coverPosition(hass, entity);
+    toned(root, cover, '', at == null ? say('Offline') : at ? say('{n}% open', { n: Math.round(at) }) : say('Closed'))
+      ?.querySelector('ha-icon')?.setAttribute('icon', icon ?? coverLook(hass, entity).icon);
     const el = root.getElementById('ct-' + id);
     if (el) drawCloth(el, hass, cover, model.floor.unitsPerMetre);
   },
   heater(root, hass, heater) {
-    toned(root, heater, readHeater(hass, heater).on ? 'hot' : '');
+    const { on } = readHeater(hass, heater);
+    toned(root, heater, on ? 'hot' : '', say(isMissing(stateOf(hass, heater.entity)) ? 'Offline' : on ? 'On' : 'Off'));
   },
   ...Object.fromEntries(Object.keys(DETECTORS).map((kind) => [kind, drawDetector])),
   appliance(root, hass, appliance, model) {
     const state = readAppliance(hass, appliance);
-    const el = toned(root, appliance, isUnderWay(state) ? 'act' : isWaiting(hass, appliance) ? 'wait' : state.finished ? 'warn' : '');
+    const tone = isUnderWay(state) ? 'act' : isWaiting(hass, appliance) ? 'wait' : state.finished ? 'warn' : '';
+    const el = toned(root, appliance, tone, model.applianceText(appliance));
     if (!el) return;
     draw(state.running ? runningBadge(appliance.type) : haIcon(appliance.icon ?? wordsOf(appliance).icon), el);
     el.title = model.applianceText(appliance);
   },
   vacuum(root, hass, vacuum) {
     // At rest it is only a badge. What exactly it does, and its battery, are in the side panel and in Chores.
-    const { cleaning, returning, error } = readVacuum(hass, vacuum);
-    const label = toned(root, vacuum, cleaning || returning ? 'act' : error ? 'bad' : '')?.querySelector('.lbl');
+    const { cleaning, returning, error, text } = readVacuum(hass, vacuum);
+    const label = toned(root, vacuum, cleaning || returning ? 'act' : error ? 'bad' : '', text)?.querySelector('.lbl');
     if (label) write(label, error ? say('Needs help') : cleaning ? say('Cleaning') : returning ? say('Going home') : '');
   },
   other(root, hass, device) {
     const { offline, tone, icon, says } = readOther(hass, device);
-    const el = toned(root, device, offline ? 'warn' : TONES[tone] ?? '');
+    const el = toned(root, device, offline ? 'warn' : TONES[tone] ?? '', says);
     if (!el) return;
     el.querySelector('ha-icon')?.setAttribute('icon', icon);
     el.title = `${device.name} · ${says}`;
   },
   // Speakers ring while they play, with what plays beside them.
-  player(root, hass, { id, entity }) {
+  player(root, hass, { id, name, entity }) {
     const el = root.getElementById('spk-' + id);
     if (!el) return;
     const { state, attributes: a = {} } = stateObj(hass, entity) ?? { state: '' };
@@ -111,6 +117,7 @@ const DRAW: { [K in Device['kind']]?: (root: ShadowRoot, hass: MapHass | undefin
     el.classList.toggle('on', playing);
     el.classList.toggle('paused', state === 'paused');
     const text = playing || state === 'paused' ? [a.media_title, a.media_artist].filter(Boolean).join(' · ') : '';
+    el.setAttribute('aria-label', [name, text || say(isMissing(state) ? 'Offline' : 'Nothing playing')].join(' · '));
     const label = el.querySelector<HTMLElement>('.st')!;
     write(label, text);
     label.style.display = text ? '' : 'none';
@@ -118,10 +125,14 @@ const DRAW: { [K in Device['kind']]?: (root: ShadowRoot, hass: MapHass | undefin
   },
 };
 
-/** Gives a device's badge its tone. */
-function toned(root: ShadowRoot, { id }: Device, tone: string) {
+/** Gives a device's badge its tone, and a screen reader what it stands for: `says` is what the device is doing. */
+function toned(root: ShadowRoot, { id, name }: Device, tone: string, says: string) {
   const el = root.getElementById('bd-' + id);
-  if (el) el.className = 'bd ' + tone;
+  if (el) {
+    el.className = 'bd ' + tone;
+    const named = says.toLowerCase().includes(name.toLowerCase()); // "Empty washer" says enough
+    el.setAttribute('aria-label', named ? says : [name, says].filter(Boolean).join(' · '));
+  }
   return el;
 }
 

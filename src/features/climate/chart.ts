@@ -12,6 +12,7 @@ import type { Home } from '../../home/home.ts';
 import { humidityColor, tempColor } from '../../ui/colors.ts';
 import { html, svg } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
+import { SKY } from '../../ui/styles.ts';
 import type { Period } from './history.ts';
 
 export const METRICS = { temperature: 'Temperature', valve: 'Valve opening', humidity: 'Humidity' } as const satisfies Record<string, Word>;
@@ -224,6 +225,7 @@ export const chartCss = `
   .day-y span{position:absolute;right:0;line-height:1;transform:translateY(50%)}
   /* A low chart has room for every other number. */
   [data-day]{container-type:size}
+  [data-day]:focus-visible{outline:2px solid ${SKY};outline-offset:2px;border-radius:6px}
   @container(max-height:150px){.day-y span:nth-child(even){display:none}}
   .day-in{position:relative;margin:8px 0;touch-action:pan-y}
   .day-in svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}

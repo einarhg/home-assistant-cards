@@ -281,15 +281,15 @@
 <ha-icon icon="mdi:lamp"></ha-icon></div>
 <div id="fx4-0" class="fx on" data-fx="4-0" role="button" style="left: 72.059%; top: 68.235%; --lc: 140,110,255;" tabindex="0" title="Star lamp · 35%">
 <ha-icon icon="mdi:star"></ha-icon></div>
-<div id="bd-robot-up" class="bd act" data-dock="robot-up" data-kind="vacuum" style="left:10.294%;top:44.706%">
+<div id="bd-robot-up" class="bd act" aria-label="Sweeps · Cleaning" data-dock="robot-up" data-kind="vacuum" role="button" style="left:10.294%;top:44.706%" tabindex="0">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl">Cleaning</span></div>
-<div id="bd-smoke-up" class="bd warn" data-kind="smoke" data-more="binary_sensor.smoke_upstairs" style="left:82.353%;top:44.706%">
+<div id="bd-smoke-up" class="bd warn" aria-label="Smoke detector offline" data-kind="smoke" data-more="binary_sensor.smoke_upstairs" role="button" style="left:82.353%;top:44.706%" tabindex="0">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
-<div id="bd-leak" class="bd good" data-kind="leak" data-more="binary_sensor.bathroom_leak" style="left:11.765%;top:27.059%">
+<div id="bd-leak" class="bd good" aria-label="No water leak" data-kind="leak" data-more="binary_sensor.bathroom_leak" role="button" style="left:11.765%;top:27.059%" tabindex="0">
 <ha-icon icon="mdi:water-check-outline"></ha-icon></div>
-<div id="bd-study-blind" class="bd" data-cover="study-blind" data-kind="cover" style="left:64.706%;top:8.235%">
+<div id="bd-study-blind" class="bd " aria-label="Study blind · Closed" data-cover="study-blind" data-kind="cover" role="button" style="left:64.706%;top:8.235%" tabindex="0">
 <ha-icon icon="mdi:blinds"></ha-icon></div>
-<div id="spk-bedroom-speaker" class="spk" data-act="spk" data-e="media_player.bedroom" style="left:11.765%;top:55.294%" title="Bedroom">
+<div id="spk-bedroom-speaker" class="spk" aria-label="Bedroom · Nothing playing" data-act="spk" data-e="media_player.bedroom" role="button" style="left:11.765%;top:55.294%" tabindex="0" title="Bedroom">
 <ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" style="display: none;"></span></div></div></div>
 <div class="seg floors column" aria-label="Floor" role="group">
 <button class="" aria-label="Downstairs" aria-pressed="false" data-floor="ground" title="Downstairs">1</button>
@@ -308,7 +308,7 @@
 <div class="pl-t">Morning Song</div>
 <div class="pl-s">The Examples</div></div></div>
 <div class="pl-prog off">
-<div class="pl-bar" data-pl="seek"><i style="width: 0%;"></i></div>
+<div class="pl-bar" aria-label="Position in the song" aria-valuemax="0" aria-valuemin="0" aria-valuenow="0" aria-valuetext="0:00 of 0:00" data-pl="seek" role="slider" tabindex="0"><i style="width: 0%;"></i></div>
 <div class="pl-times"><span class="pl-pos">0:00</span><span class="pl-dur"></span></div></div>
 <div class="pl-ctl">
 <button class="pl-sh" aria-label="Shuffle" data-pl="shuf">

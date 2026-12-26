@@ -1,0 +1,38 @@
+# home-settings / form-ignored
+# What Home health ignores, and what of it.
+
+## HTML
+<style></style>
+<main>
+<article>
+<header>
+<h2>
+<ha-icon icon="mdi:home-edit"></ha-icon>Home cards</h2><span>What Home health ignores</span></header>
+<div class="room">
+<p class="note">“Every kind of problem” also hides what is new, such as a low battery. Choose only what you mean.</p>
+<label title="light.demo_christmas_light · Not in Home Assistant"><span>light.demo_christmas_light <small>light.demo_christmas_light</small></span>
+<select name="0">
+<option value="offline">While it is offline</option>
+<option value="battery">A low battery</option>
+<option value="stale">No news from it</option>
+<option value="disabled">A switched off automation</option>
+<option value="failed">A failed run</option>
+<option selected="" value="all">Every kind of problem</option>
+<option value="none">Nothing: show its problems again</option></select></label>
+<label title="sensor.demo_robot_status · Charged"><span>sensor.demo_robot_status <small>sensor.demo_robot_status</small></span>
+<select name="1">
+<option value="offline">While it is offline</option>
+<option value="battery">A low battery</option>
+<option selected="" value="stale">No news from it</option>
+<option value="disabled">A switched off automation</option>
+<option value="failed">A failed run</option>
+<option value="all">Every kind of problem</option>
+<option value="none">Nothing: show its problems again</option></select></label></div>
+<div class="check" role="status">No mistakes</div>
+<nav>
+<button data-a="cancel">Cancel</button>
+<button class="primary" data-a="save" disabled="">Save</button></nav></article></main>
+<div class="toast" role="status"></div>
+
+## Buttons
+

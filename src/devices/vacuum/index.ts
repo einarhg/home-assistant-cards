@@ -84,20 +84,61 @@ const PRESSED: Partial<Record<VacuumCommand['do'], Word>> = {
 };
 
 type Confirm = Pick<ConfirmTap, 'tap'>;
-type VacuumHost = Pick<CardHost, 'hass' | 'isConnected' | 'redraw' | 'call'>;
+type VacuumHost = Pick<CardHost, 'hass' | 'isConnected' | 'redraw' | 'call' | 'toast'>;
 
-/** Commands from a card, with a short text while the robot responds. */
+/** Home Assistant asks some robots how they are only twice a minute. One that has done nothing after this has ignored the command, or not got it. */
+const REACTS = 45_000;
+/** That it did nothing is news for a while. */
+const NEWS = 5 * 60_000;
+
+/** A command on its way: what the robot did before it, and whether it should have done something by now. */
+interface Pending { text: string; before: string; late: boolean; timer?: ReturnType<typeof setTimeout> }
+
+/** Commands from a card, with a short text until the robot does something. */
 export class VacuumControl {
-  private pending = new Map<string, { text: string; timer: ReturnType<typeof setTimeout> }>();
+  private pending = new Map<string, Pending>();
   private card: VacuumHost;
 
   constructor(card: VacuumHost) {
     this.card = card;
   }
 
-  /** What was just pressed for this robot, for a few seconds. */
+  /** What was just pressed for this robot, until it does something, or that it does nothing. */
   busy(vacuum: Vacuum) {
-    return this.pending.get(vacuum.id)?.text ?? '';
+    const item = this.waiting(vacuum);
+    return item?.late ? say('No reaction yet') : item?.text ?? '';
+  }
+
+  /** It took a command and does nothing. */
+  isLate(vacuum: Vacuum) { return !!this.waiting(vacuum)?.late; }
+
+  private waiting(vacuum: Vacuum) {
+    const item = this.pending.get(vacuum.id);
+    if (!item || item.before === this.doing(vacuum)) return item;
+    this.forget(vacuum, item);
+    return undefined;
+  }
+
+  private doing(vacuum: Vacuum) {
+    const { cleaning, paused, returning, docked, error, text } = readVacuum(this.card.hass, vacuum);
+    return JSON.stringify([cleaning, paused, returning, docked, error, text]);
+  }
+
+  private forget({ id }: Vacuum, item: Pending) {
+    if (this.pending.get(id) !== item) return false;
+    clearTimeout(item.timer);
+    return this.pending.delete(id);
+  }
+
+  /** Nothing has happened. Say so here, where somebody pressed it, and in place of what the robot is doing. */
+  private missed(vacuum: Vacuum, item: Pending) {
+    const { card } = this;
+    if (this.waiting(vacuum) !== item) return;
+    item.late = true;
+    item.timer = setTimeout(() => { if (this.forget(vacuum, item) && card.isConnected) card.redraw(); }, NEWS);
+    if (!card.isConnected) return;
+    card.toast(say('{name} hasn’t reacted yet. Look at it, or open its details.', { name: vacuum.name }));
+    card.redraw();
   }
 
   /** Sends the robot home while it cleans, and lets it go on when it is paused. Else it starts, in the given zones or everywhere. */
@@ -125,22 +166,17 @@ export class VacuumControl {
     }
     const call = moduleOf(vacuum).call(card.hass, vacuum, command);
     if (!call) return false;
+    const before = this.doing(vacuum);
     const request = card.call(...call);
     const word = PRESSED[command.do];
     if (!word) return request;
-    const text = say(word);
     clearTimeout(pending.get(vacuum.id)?.timer);
-    const forget = () => {
-      if (pending.get(vacuum.id) !== item) return;
-      clearTimeout(item.timer);
-      pending.delete(vacuum.id);
-      if (card.isConnected) card.redraw();
-    };
-    const item = { text, timer: setTimeout(forget, 6000) };
+    const item: Pending = { text: say(word), before, late: false };
+    item.timer = setTimeout(() => this.missed(vacuum, item), REACTS);
     pending.set(vacuum.id, item);
     card.redraw();
     const accepted = await request;
-    if (!accepted) forget();
+    if (!accepted && this.forget(vacuum, item) && card.isConnected) card.redraw();
     return accepted;
   }
 }

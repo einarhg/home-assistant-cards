@@ -38,8 +38,8 @@ With no available tabs the plan opens on Home.
 
 The tabs are in the top bar, or along the bottom edge on phones: Home, Lights, Climate and Chores. A tab shows when the home
 has something for it, except [Security](#security). Tap **Home** to clear the selection. The open tab is in the address (`#lights`), so Back returns to
-Home. On another tab than Home, Back first closes a popup or a list of all rooms. On Home it leaves the map, also with something open over it: Home
-Assistant decides there. The plan keeps its place and size on every tab: what it shows changes, and what a tap on a room does. Lights and
+Home. On every tab Back and Escape close what was opened last: a popup, a list of all rooms, the music library, the menu for films or a room's sheet.
+With nothing open on Home, Back leaves the map. The plan keeps its place and size on every tab: what it shows changes, and what a tap on a room does. Lights and
 Climate open on the room picked last.
 
 Home Assistant's own menu stays within reach. On a phone, folded or not, only its top bar has the ☰ button. Where kiosk
@@ -55,8 +55,12 @@ mode hides that bar, the map has the button beside its clock. A home that hides 
 Put other cards on another dashboard. One that the map links to, with `home.pages`, doesn't have to be in the sidebar.
 
 One thing at a time can lie over the plan: every room's lights or climate, or the music library. The same button
-closes it again, and so do its ✕, Escape, another tab and another floor. Meanwhile a keyboard and a screen reader reach
+closes it again, and so do its ✕, Back, Escape, another tab and another floor. Meanwhile a keyboard and a screen reader reach
 only what can be seen, and closing it goes back to the button that opened it.
+
+**With a keyboard** Tab goes through the rooms, the lamps and the badges for locks, detectors, appliances, robots and speakers, and Enter or Space presses
+them. Each badge has a name that says how its device is. In a song the arrow keys go five seconds on or back, Page Up and Page Down half a minute. On a graph
+they go through its values, and a screen reader says them.
 
 ### Home
 
@@ -113,7 +117,7 @@ of that one, and a tap on it opens all warnings. The button at the top right sho
 how many things need attention in [Home health](#home-health).
 
 **Official weather warnings** are among the warnings when `weather_warnings` in the [settings](settings.md#home) names an entity that has
-them: "Orange warning from 18:00: Severe gale or storm". The list behind the button has the rest of what the weather service says.
+them: "Severe gale or storm · orange warning from 18:00". The list behind the button has the rest of what the weather service says.
 
 - One shows from a day before it starts until it is over, the worst first. Orange and red count like an open door, yellow like a reminder. None
   gets the banner that smoke and leaks have: a storm may last all day.
@@ -174,7 +178,7 @@ there, unless `home.separate_lights` has their name.
 **Which lights go with a room's power button?** All of them, and the same ones on every card: the room's `light` group, its
 `more_lights` and its lamps on the plan. They also move with the room's bar and count in "3 of 5 on". To take one out, such as an aquarium or a
 Christmas tree, tell your LLM, or open the room on the page `/home-cards` and switch it off under
-[Lights that go with its power button](#settings-of-the-home). It stays in the room's list with a button of its own, marked
+[Lights that go with its power button](#home-settings). It stays in the room's list with a button of its own, marked
 **On its own**. In the settings it is [`lights_apart`](settings.md#roomsroom).
 
 A lamp that is drawn in another room and is in this room's group goes with both. Where rooms share one `light`, each lamp goes with the
@@ -226,8 +230,8 @@ and so does Escape. A room on another floor brings that floor along.
 ### Chores
 
 The same plan picks rooms for the robot. Tap rooms, choose how to clean, and start: one command takes them all. With
-nothing picked it cleans everywhere, on the second tap. The cards say that the robot was asked. Whether it cleans, it says itself, and one without a
-connection gets no command. An explicit selection always sends just those zones, even when every mapped room is picked.
+nothing picked it cleans everywhere, on the second tap. The cards say that the robot was asked. Whether it cleans, it says itself. One that has done
+nothing 45 seconds after a command gets **No reaction yet** on every card, with a way to its details here. A robot without a connection gets no command. An explicit selection always sends just those zones, even when every mapped room is picked.
 If a robot reports a different map ID, match the rooms again before sending it to a room. Rooms that the robot knows as one are picked together. The picks stay on the screen
 where they were made. They clear when the clean ends, when another robot shows, and when its map or the home's settings
 change. With several robots, the one on this floor shows, and the others are a tap away, with their floor. While it cleans, the small robot on its
@@ -311,8 +315,9 @@ dashboard that says so still works.
 | `page` | `home` or `music`. Each goes in a view of its own |
 | `hide` | What isn't on this panel although the home has it: `films`, `music` or both, as a list. For a bedroom without a TV and a speaker, say. New in 2.6.0 |
 
-It is laid out for 667 × 375 and scales with the space it gets. Nothing scrolls. Hide Home Assistant's own header on the
-panel, or everything shrinks to make room for it. The two views link to each other by their paths `home` and `music` on
+It is laid out for 667 × 375 and scales with the space it gets. Nothing scrolls. Where its buttons would be too small for a finger, as on a lower
+screen or below Home Assistant's own header, it keeps the climate, the light, the curtains and the first buttons at a good size. The scenes, the other
+buttons and the player or the humidity are behind **More** then. Hide the header on the panel to have all of it on one page. The two views link to each other by their paths `home` and `music` on
 the same dashboard, or by `home.pages.panel_home` and `panel_music`.
 
 Drag anywhere on the light tile to dim the room, or press the bulb to switch it. The row of lamps opens the Lights page,
@@ -420,16 +425,29 @@ what somebody else saved meanwhile.
 **Ask an LLM** is the recommended way to change anything. It copies a request with what the page found that needs repair, and where the guide is. Add what
 you want, and give it to an LLM that can reach your Home Assistant.
 
-By hand, administrators can [start with one room](setup.md#by-hand-start-with-one-room) or choose **Rooms**. Pick the room's area first: a new room
-gets the area's light and thermostat. Lights, switches, thermostats and sensors for temperature or humidity show what they say now, and those of the area
-come first. One that is offline or gone says so. Clear a sensor to get the area's own again, which the list names. Renaming keeps the same room ID and
-its references on the plan. **Edit** opens the full settings as JSON.
+**By hand** there is a form for each small change. Where a list is long, a search finds an entity by its name, room or ID.
+
+| Form | What it does |
+|---|---|
+| **Rooms** | The area, name, light, thermostat and sensors of a room, and which lights go with its power button. Pick the area first: a new room gets the area's light and thermostat, and those of the area come first in the lists. Clear a sensor to get the area's own again, which the list names. Renaming keeps the room's ID and its place on the plan |
+| **Buttons** | What each button says and runs, on which screens, whether it needs a second tap, and their order |
+| **Floor plan** | The plan with its lamps and devices to tap: the room, the groups and the entities of each. A lamp can get another light or name. What isn't on the plan is listed below. Nothing can be moved: [the plan is measured](floor-plan.md) |
+| **Replace an entity** | Another entity in the place of one, wherever the settings name it. What is most like the old one is first. What is gone or offline has the button **Replace** in the lists above, too |
+| **Make a dashboard** | A new dashboard with the map, or without a floor plan with the small cards for what the home has. It shows what will be on it first, changes no other dashboard, and can take it away again |
+| **What Home health ignores** | Which kind of problem is hidden for each entity |
+| **Texts** | Every text of the cards |
+| **All settings** | The full settings as JSON |
+
+[Start with one room](setup.md#by-hand-start-with-one-room) is the way in for a home without settings.
 
 - **Before saving** the page lists what changes, place by place.
 - **When a save is refused** the reason stays there, and so does what you changed. If somebody else saved meanwhile, **Take in their changes** puts both
   together, and asks only about places that you both changed.
-- **After saving** a room it says what to do so that the room shows, with the card for it. **Undo** puts the settings back as they were, but never over
+- **After saving** a room it shows the card for it, and says on which dashboards that is already or how to add it. **Undo** puts the settings back as they were, but never over
   what somebody else has saved since.
+
+**What automations do for the cards** lists the reminder of a finished load, the films and the wake-up alarm: whether their helpers are there, and
+whether an automation that is on uses them. The version of the cards is at the end of the page.
 
 It also says which devices use a [private module](devices.md#writing-a-private-module), why one isn't used, and when the
 project has one with the same ID. In the editor each has a box of its own.
@@ -462,5 +480,6 @@ whether its light is on, off or offline. A tap that can't do anything says why a
 The greeting leaves out unconfigured weather and keeps the sky still when the browser asks for reduced motion.
 
 The greeting's chips say how many lights are on, how the locks are, which doors are open, which appliances run or need you, and who
-is home. Tap one for its details. Tapping an unlocked lock locks it, and to unlock one it opens Home Assistant's own dialog. Tapping a
-finished load marks it as emptied.
+is home. Tap one for its details. Tapping an unlocked lock locks it, and to unlock one it opens Home Assistant's own dialog. A
+finished load is marked as emptied with a second tap, so that nobody takes the reminder away who only wants to know more. It is the same on the room
+panel.

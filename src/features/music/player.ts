@@ -50,8 +50,10 @@ const chooseMusic = () => html`<button class="pl-pick" data-pl="lib">${haIcon('m
 export const volumeSlider = (volume: number | null) => html`<input class="pl-v" type="range" min="0" max="100" step="1" value=${volume ?? 0}
   .value=${live(String(volume ?? 0))} style=${live(`--p:${volume ?? 0}%`)} ?disabled=${volume == null} aria-label=${say('Volume')}>`;
 
+/** Press it anywhere, or go through the song with the arrow keys (bindPlayer). */
+export const seekBar = () => html`<div class="pl-bar" data-pl="seek" role="slider" tabindex="0" aria-label=${say('Position in the song')}><i></i></div>`;
 /** How far a track is, and what is left of it: tickPlayers fills it in. */
-const PROGRESS = html`<div class="pl-prog off"><div class="pl-bar" data-pl="seek"><i></i></div>
+const progress = () => html`<div class="pl-prog off">${seekBar()}
   <div class="pl-times"><span class="pl-pos"></span><span class="pl-dur"></span></div></div>`;
 
 export function playerHtml(hass: PlayerHass | undefined, home: Home, id?: string, opts: PlayerOptions = {}) {
@@ -73,7 +75,7 @@ export function playerHtml(hass: PlayerHass | undefined, home: Home, id?: string
     <div class="pl-top">${cover(say('Music library'), { 'data-pl': 'lib' })}<div class="pl-tt" data-pl="info" role="button" tabindex="0">
       <div class="pl-k">${p.playing ? html`<span class="eq">${eqBars()}</span>` : ''}<span>${p.status}${name ? ` · ${name}` : ''}</span></div>
       <div class="pl-t">${p.title}</div>${subtitle}</div></div>
-    ${p.idle ? chooseMusic() : PROGRESS}
+    ${p.idle ? chooseMusic() : progress()}
     <div class="pl-ctl">
       ${button('shuf', 'shuffle', say('Shuffle'), p.shuffle ? 'pl-sh on' : 'pl-sh')}
       ${button('prev', 'prev', say('Previous'))}
@@ -123,6 +125,7 @@ export const playerCss = `
   .pl-prog{display:flex;flex-direction:column;gap:${u(0.6)}}
   .pl-prog.off{visibility:hidden}
   .pl-bar{position:relative;height:${u(0.7)};border-radius:${u(0.35)};background:rgba(255,255,255,.14);cursor:pointer}
+  .pl-bar:focus-visible{outline:2px solid ${SKY};outline-offset:5px}
   .pl-bar:before{content:"";position:absolute;left:0;right:0;top:${u(-1.4)};bottom:${u(-1.4)}}
   .pl-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:inherit;background:${SKY};transition:width 1s linear}
   .pl-times{display:flex;justify-content:space-between;font-size:${u(1.4)};opacity:.6;font-variant-numeric:tabular-nums}

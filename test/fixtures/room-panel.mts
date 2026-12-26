@@ -309,6 +309,15 @@ export default {
       },
     },
     {
+      name: 'bedroom-low',
+      about: 'The same where Home Assistant\'s header takes a part of the screen: the curtains stay, the scenes, the song and most buttons are on the page More.',
+      viewport: 'low', config: { page: 'home', room: 'bedroom' }, states: at(evening), hass: HASS, actions: [], home: withFilms,
+    },
+    {
+      name: 'home-low-more', about: 'The page More of a low screen.', viewport: 'low', config: HOME, home: withFilms,
+      states: at({ ...movie, ...playing('playing') }), hass: HASS, actions: [], prep: [{ click: '[data-path=rest]' }],
+    },
+    {
       name: 'bedroom-phone',
       about: 'The same upright: the curtains have a row of their own.',
       viewport: 'phone', config: BEDROOM, home: withFilms, states: at(evening), hass: HASS, actions: [],

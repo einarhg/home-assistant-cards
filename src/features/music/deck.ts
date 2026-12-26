@@ -9,7 +9,7 @@ import { say } from '../../core/say.ts';
 import { cssUrl } from '../../core/text.ts';
 import { ICONS } from './icons.ts';
 import type { ICON_PATHS } from './icons.ts';
-import { volumeSlider } from './player.ts';
+import { seekBar, volumeSlider } from './player.ts';
 import { readPlayer } from '../../devices/player/player.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 
@@ -27,7 +27,7 @@ export function deckHtml(hass: PlayerHass | undefined, id: string | undefined, m
       <i class="dk-back"></i><i class="dk-disc"><i></i></i><i class="dk-sleeve">${haIcon('mdi:music')}</i></div>
     <div class="dk-title" data-pl="info" role="button" tabindex="0"><div class="pl-t">${p.title}</div><div class="pl-s">${p.subtitle || '\u00a0'}</div></div>
     <div class="dk-prog"><div class="pl-prog off">
-      <span class="pl-pos"></span><div class="pl-bar" data-pl="seek"><i></i></div><span class="pl-dur"></span></div></div>
+      <span class="pl-pos"></span>${seekBar()}<span class="pl-dur"></span></div></div>
     <div class="dk-ctl">
       ${button('shuf', 'shuffle', say('Shuffle'), p.shuffle)}
       ${button('prev', 'prev', say('Previous'))}

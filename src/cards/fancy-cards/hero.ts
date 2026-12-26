@@ -1,11 +1,11 @@
 // fancy-hero-card: a banner with an animated sky (sun or moon, stars, clouds, rain, snow, fog)
 // over hills and the house, a greeting, the outside temperature, and status chips.
-// Tapping a chip locks the door, marks the laundry emptied, or opens details.
+// Tapping a chip locks the door, marks the laundry emptied (with a second tap), or opens details.
 
 import { attrOf, openMoreInfo, stateObj, stateOf } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
 import { dateText, greeting, hourNow } from '../../core/time.ts';
-import { markEmptied } from '../../devices/appliance/index.ts';
+import { emptiedKey, markEmptied } from '../../devices/appliance/index.ts';
 import { lampsOn } from '../../devices/light/lamps.ts';
 import { lampsOf } from '../../devices/light/room-lights.ts';
 import { weatherName } from '../../devices/weather.ts';
@@ -13,13 +13,15 @@ import { lockDoor } from '../../features/actions/actions.ts';
 import { greetedName, homeFacts } from '../../features/warnings/facts.ts';
 import { devicesOf } from '../../home/home.ts';
 import { outsideReading } from '../../home/rooms.ts';
-import { html } from '../../ui/html.ts';
+import { ConfirmTap, armedAttributes, twoTapCss, twoTapName } from '../../ui/confirm-tap.ts';
+import { attributes, html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { FancyCard, fancyCss } from './base.ts';
 import { skyPhase, skyPicture } from './hero-sky.ts';
 
 class HeroCard extends FancyCard {
   private timer: ReturnType<typeof setInterval> | undefined;
+  private confirm = new ConfirmTap(() => this.redraw(), { root: this.shadowRoot });
 
   override start() {
     this.timer = setInterval(() => {
@@ -29,6 +31,7 @@ class HeroCard extends FancyCard {
 
   override stop() {
     clearInterval(this.timer);
+    this.confirm.clear();
   }
 
   getGridOptions() {
@@ -40,7 +43,7 @@ class HeroCard extends FancyCard {
     const elevation = attrOf(hass, home.sun, 'elevation');
     return JSON.stringify([
       hourNow(home), stateOf(hass, home.weather), outsideReading(hass, home), stateOf(hass, home.sun),
-      elevation == null ? '' : Math.round(2 * parseFloat(String(elevation))), homeFacts(hass, home),
+      elevation == null ? '' : Math.round(2 * parseFloat(String(elevation))), homeFacts(hass, home), this.confirm.armed,
     ]);
   }
 
@@ -66,15 +69,19 @@ class HeroCard extends FancyCard {
             </div>` : ''}
           </div>
           <div class="chips">${homeFacts(hass, home).map(({ icon, text, tone, hint, tap }) => {
-            const words = html`${haIcon(icon)}<span>${text}${hint ? ' · ' + hint : ''}</span>`;
-            if (!tap) return html`<div class="chip ${tone}">${words}</div>`;
-            return html`<button class="chip ${tone}" data-act=${tap.do} data-id=${tap.do === 'emptied' ? tap.appliance.id : tap.entity}>${words}</button>`;
+            const words = `${text}${hint ? ' · ' + hint : ''}`;
+            const inside = html`${haIcon(icon)}<span>${words}</span>`, look = `chip ${tone}`;
+            if (!tap) return html`<div class=${look}>${inside}</div>`;
+            if (tap.do !== 'emptied') return html`<button class=${look} data-act=${tap.do} data-id=${tap.entity}>${inside}</button>`;
+            const waits = this.confirm.isArmed(emptiedKey(tap.appliance));
+            return html`<button class=${look} data-act="emptied" data-id=${tap.appliance.id} ${attributes(armedAttributes(waits, say('Mark emptied')))}>${
+              haIcon(icon)}${twoTapName(waits, words)}</button>`;
           })}</div>
         </div>
       </div></ha-card>`;
   }
 
-  static override styles = `${fancyCss}
+  static override styles = `${fancyCss}${twoTapCss}
         .card{min-height:268px;background:#0b1220;box-shadow:0 8px 28px rgba(0,0,0,.28)}
         svg.bg{position:absolute;inset:0;width:100%;height:100%}
         .ov{position:relative;z-index:1;min-height:268px;padding:22px 26px 18px;display:flex;flex-direction:column;
@@ -104,7 +111,8 @@ class HeroCard extends FancyCard {
     else if (act === 'info') openMoreInfo(this, id);
     else if (act === 'emptied') {
       const appliance = devicesOf(this.home, 'appliance').find((a) => a.id === id);
-      if (appliance) void this.call(...markEmptied(appliance));
+      if (appliance && this.confirm.tap(emptiedKey(appliance))) void this.call(...markEmptied(appliance));
+      this.redraw();
     }
   }
 }

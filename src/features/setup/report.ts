@@ -121,12 +121,19 @@ function privateLine({ id, devices, films, replaces }: PrivateReport) {
 /** `repair`: something in the settings leads nowhere. `away`: it is there and doesn't answer now. `more`: it works, and could do more. */
 export type Matter = 'repair' | 'away' | 'more';
 
-/** The report as short paragraphs, each a heading and its lines, what needs somebody first. Empty ones are left out. */
-export function reportLines(r: SetupReport): { title: string; matter: Matter; lines: string[] }[] {
-  const parts: { title: Word; matter?: Matter; lines: string[] }[] = [
+/** An entity that the settings name, and where. */
+type Named = SetupReport['gone'][number];
+const namedLines = (entities: Named[]) => ({ entities, lines: entities.map(({ entity, path }) => `${entity} (${path})`) });
+
+/**
+ * The report as short paragraphs, each a heading and its lines, what needs somebody first. Empty ones are left out. `entities`: what the lines
+ * are about, for a screen that says it in other words.
+ */
+export function reportLines(r: SetupReport): { title: string; matter: Matter; lines: string[]; entities?: Named[] | undefined }[] {
+  const parts: { title: Word; matter?: Matter; lines: string[]; entities?: Named[] }[] = [
     { title: 'Add to the settings', matter: 'repair', lines: r.missing.map(({ path, message }) => `${path} ${message}`) },
     { title: 'A robot’s map has changed, so it may clean the wrong room', matter: 'repair', lines: r.maps.changed },
-    { title: 'Not in Home Assistant', matter: 'repair', lines: r.gone.map(({ entity, path }) => `${entity} (${path})`) },
+    { title: 'Not in Home Assistant', matter: 'repair', ...namedLines(r.gone) },
     {
       title: 'Private modules that don’t work. Their devices work as without them', matter: 'repair',
       lines: r.own.flatMap(({ id, trouble }) => (trouble ? `${id}: ${trouble}` : [])),
@@ -135,7 +142,7 @@ export function reportLines(r: SetupReport): { title: string; matter: Matter; li
       title: 'Ask for a module that is nowhere', matter: 'repair',
       lines: r.nowhere.map((d) => `${d.name}: "${(d as { module?: string }).module}"`),
     },
-    { title: 'Unavailable right now', matter: 'away', lines: r.unavailable.map(({ entity, path }) => `${entity} (${path})`) },
+    { title: 'Unavailable right now', matter: 'away', ...namedLines(r.unavailable) },
     { title: 'Rooms with the same light. A tap on one switches the other too', lines: r.sharedLights },
     { title: 'Lights that are not on the plan', lines: r.notOnPlan },
     { title: 'Lamps on the plan that are in no room’s light', lines: r.notInRooms },
@@ -150,5 +157,5 @@ export function reportLines(r: SetupReport): { title: string; matter: Matter; li
     { title: 'No card for these yet. Offer to build one', lines: r.unsupported.map(({ device, what }) => `${label(device)}: ${what}`) },
     { title: 'Switches on no screen. One can be a button in actions, or a light of a room', lines: r.switches },
   ];
-  return parts.filter(({ lines }) => lines.length).map(({ title, matter = 'more', lines }) => ({ title: say(title), matter, lines }));
+  return parts.filter(({ lines }) => lines.length).map(({ title, matter = 'more', ...found }) => ({ title: say(title), matter, ...found }));
 }

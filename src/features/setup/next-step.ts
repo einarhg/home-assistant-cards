@@ -17,7 +17,7 @@ export function nextStep(home: Home, id: string): { card?: NextCard; text: strin
   }
   const card: NextCard | undefined = room.light ? { tag: 'fancy-rooms-card', name: 'Fancy room tiles' }
     : room.climate ? { tag: 'fancy-climate-card', name: 'Fancy climate dials' } : undefined;
-  if (card) return { card, text: say('To see {name}, add this card to a dashboard:', { name }) };
+  if (card) return { card, text: say('This card shows {name}:', { name }) };
   return {
     text: say('No small card shows {name}: it has no light and no thermostat. A floor plan shows its sensors, and an LLM can draw one with you.', { name }),
   };

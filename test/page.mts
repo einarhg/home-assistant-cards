@@ -21,7 +21,7 @@ export function readCards(file = join(HERE, '..', 'dist', 'home-cards.js')) {
   return readFileSync(file);
 }
 
-export const VIEWPORTS = { wide: [1400, 900], tablet: [1024, 768], phone: [390, 844], panel: [667, 375] } as const;
+export const VIEWPORTS = { wide: [1400, 900], tablet: [1024, 768], phone: [390, 844], panel: [667, 375], low: [667, 319], tiny: [480, 272] } as const;
 
 const homes = { example: readSettings('example') as Settings, townhouse: readSettings('townhouse') as Settings };
 /** The scenario's home, with what is different in it. */

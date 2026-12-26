@@ -288,6 +288,7 @@ to{transform:var(--to)}
 .pl-prog{display:flex;flex-direction:column;gap:calc(var(--u)*0.6)}
 .pl-prog.off{visibility:hidden}
 .pl-bar{position:relative;height:calc(var(--u)*0.7);border-radius:calc(var(--u)*0.35);background:rgba(255,255,255,.14);cursor:pointer}
+.pl-bar:focus-visible{outline:2px solid #7dd3fc;outline-offset:5px}
 .pl-bar:before{content:"";position:absolute;left:0;right:0;top:calc(var(--u)*-1.4);bottom:calc(var(--u)*-1.4)}
 .pl-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:inherit;background:#7dd3fc;transition:width 1s linear}
 .pl-times{display:flex;justify-content:space-between;font-size:calc(var(--u)*1.4);opacity:.6;font-variant-numeric:tabular-nums}
@@ -596,6 +597,8 @@ to{transform:var(--to)}
 :host(:is(.isport,.stacked)) .over-btn{min-height:52px;padding:0 14px}
 :host(.isport) .over-btn[aria-expanded]{gap:10px}
 :host(.isport) .over-btn>ha-icon{display:none}
+:host(.isport) .over-btn:not([aria-expanded]){max-width:36%;padding:0 12px}
+:host(.isport) .over-btn b{overflow-wrap:anywhere}
 :host(.isport) .over-btn small{white-space:normal}
 :host(.isport) .overlay{gap:8px}
 :host(.isport) .over-head{min-height:44px;flex-wrap:wrap;gap:6px}
@@ -612,7 +615,7 @@ to{transform:var(--to)}
 :host(.medium:not(.stacked)) .over-btn[aria-expanded]>ha-icon{display:none}
 :host(.medium:not(.stacked)) .over-btn span b{font-size:14px}
 :host(.medium:not(.stacked)) .over-btn small{font-size:12px}
-:host(.medium:not(.stacked)) .over-btn:not([aria-expanded]){flex-direction:column;justify-content:center;gap:1px;padding:0 9px}
+:host(.medium:not(.stacked)) .over-btn:not([aria-expanded]){flex-direction:column;justify-content:center;gap:1px;padding:0 9px;text-align:center}
 :host(.medium:not(.stacked)) .over-btn:not([aria-expanded]) b{font-size:12px}
 @media(prefers-reduced-motion:reduce){.plan,.tiles>*{transition:none}
 }
@@ -807,6 +810,10 @@ to{transform:var(--to)}
 :host(.compact) .fx,:host(:is(.compact,.narrow)) .spk .st{display:none!important}
 :host(.compact) .bd .lbl{top:50%;left:100%;transform:translateY(-50%);margin:0 0 0 4px}
 :host(.compact) .rchip{padding:4px;border-radius:10px}
+:host(.compact) .rchip .n{font-size:max(13px,calc(var(--k)*18px))}
+:host(.compact) .rchip .v{font-size:max(12px,calc(var(--k)*16px))}
+:host(.compact) #over.small .rchip .n{font-size:max(12px,calc(var(--k)*18px))}
+:host(.compact) #over.small .rchip .v{font-size:max(11px,calc(var(--k)*16px))}
 :host(.narrow){--low:60px;--under:#0a1226}
 :host(.narrow) .root{bottom:var(--low)}
 :host(.narrow) .head .panels{display:none}
@@ -830,8 +837,9 @@ to{transform:var(--to)}
 :host(.v2.medium:not(.stacked)) .side{container-type:inline-size}
 :host(.medium:not(.stacked)) .side>.rc{--u:clamp(5px,2.5cqw,7px)}
 :host(.medium) .rchip{padding:3px 5px;border-radius:10px}
-:host(.medium) .rchip .n{font-size:11px}
-:host(.medium) .rchip .v{font-size:11px;height:auto}
+:host(.medium) .rchip .n{font-size:clamp(11px,calc(var(--k)*20px),14px)}
+:host(.medium) .rchip .v{font-size:clamp(11px,calc(var(--k)*18px),13px);height:auto}
+:host(.medium) #over.small .rchip :is(.n,.v){font-size:11px}
 :host(.medium) :is(.fx,.bd,.spk){--grown:calc(8px*(var(--text,1) - 1));min-width:calc(22px + var(--grown));min-height:calc(22px + var(--grown))}
 :host(.medium) :is(.fx,.bd,.spk) ha-icon{--mdc-icon-size:calc(14px + var(--grown))}
 :host(.medium:not(.stacked)) .rchip{padding:2px 4px;gap:0}
@@ -898,6 +906,7 @@ svg .grid{fill:none;stroke:#b1d7ff1a}
 .day-y{position:relative;min-width:max(30px,4.6ch);margin:8px 0}
 .day-y span{position:absolute;right:0;line-height:1;transform:translateY(50%)}
 /* A low chart has room for every other number. */ [data-day]{container-type:size}
+[data-day]:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px;border-radius:6px}
 @container(max-height:150px){.day-y span:nth-child(even){display:none}
 }
 .day-in{position:relative;margin:8px 0;touch-action:pan-y}
@@ -1004,7 +1013,7 @@ svg .grid{fill:none;stroke:#b1d7ff1a}
 :host(:not(.chores)) .cl{display:none!important}
 :host(.chores) .rc:not(.cl){display:none!important}
 :host(.chores) .glow{opacity:.1}
-:host(.chores) :is(.fx,.spk,.cinema,.bd:not([data-kind=vacuum],[data-kind=appliance])){opacity:0;pointer-events:none}
+:host(.chores) :is(.fx,.spk,.cinema,.bd:not([data-kind=vacuum],[data-kind=appliance])){opacity:0;visibility:hidden;pointer-events:none}
 :host(.chores) :is(.bulbs,.bulbh,.tvl,.radglow,.steam,.curt){opacity:0;pointer-events:none}
 :host(.chores) .floor{fill:rgba(185,215,255,.08);transition:fill .3s}
 :host(.chores) .floor.no{fill:rgba(2,6,18,.35);cursor:default}

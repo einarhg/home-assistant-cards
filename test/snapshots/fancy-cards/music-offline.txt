@@ -76,6 +76,7 @@
 .pl-prog{display:flex;flex-direction:column;gap:calc(var(--u)*0.6)}
 .pl-prog.off{visibility:hidden}
 .pl-bar{position:relative;height:calc(var(--u)*0.7);border-radius:calc(var(--u)*0.35);background:rgba(255,255,255,.14);cursor:pointer}
+.pl-bar:focus-visible{outline:2px solid #7dd3fc;outline-offset:5px}
 .pl-bar:before{content:"";position:absolute;left:0;right:0;top:calc(var(--u)*-1.4);bottom:calc(var(--u)*-1.4)}
 .pl-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:inherit;background:#7dd3fc;transition:width 1s linear}
 .pl-times{display:flex;justify-content:space-between;font-size:calc(var(--u)*1.4);opacity:.6;font-variant-numeric:tabular-nums}

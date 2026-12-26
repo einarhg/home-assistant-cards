@@ -1,19 +1,18 @@
 // The form for one room: its name, its area and what stands for its light, heating and readings. It keeps the room's ID, and everything that
 // has no field here.
 
-import { areaOf, isMissing, stateObj } from '../../core/ha.ts';
-import { cap } from '../../core/text.ts';
+import { areaOf } from '../../core/ha.ts';
 import { lightMembers } from '../../devices/light/lights.ts';
 import { lampsIn } from '../../devices/light/room-lights.ts';
-import { numberText, say } from '../../core/say.ts';
+import { say } from '../../core/say.ts';
 import type { RoomSettings, Settings } from '../../home/settings.ts';
 import { html, live, nothing } from '../../ui/html.ts';
-import type { Html } from '../../ui/html.ts';
-import { TRAY } from '../../ui/panel.ts';
 import { idFrom, roomForArea } from './draft.ts';
+import { describeEntity, entityName, entitySelect, searchHtml } from './entities.ts';
+import type { SetupForm } from './form.ts';
 import type { SetupHass } from './inventory.ts';
 import { same } from './merge.ts';
-import { apartWith, lampsOfRoom, powerLightsCss, powerLightsHtml } from './power-lights.ts';
+import { apartWith, lampsOfRoom, powerLightsHtml } from './power-lights.ts';
 
 const entities = ['light', 'climate', 'temperature', 'humidity'] as const;
 type Entity = typeof entities[number];
@@ -26,8 +25,11 @@ const labels = () => ({
 /** Which sensors of an area Home Assistant itself knows. */
 const OF_AREA = { temperature: 'temperature_entity_id', humidity: 'humidity_entity_id' } as const;
 
-export class RoomEditor {
+export class RoomEditor implements SetupForm {
+  readonly title = say('Rooms');
+  readonly reviews = true;
   readonly id: string;
+  private query = '';
   private original: RoomSettings;
   private room: RoomSettings;
   private source: Settings;
@@ -50,11 +52,18 @@ export class RoomEditor {
     for (const key of entities) {
       const current = this.room[key];
       if (current && !this.choices[key].includes(current)) this.choices[key].push(current);
-      this.choices[key].sort((a, b) => this.nameOf(a).localeCompare(this.nameOf(b), undefined, { numeric: true }));
+      this.choices[key].sort((a, b) => entityName(hass, a).localeCompare(entityName(hass, b), undefined, { numeric: true }));
     }
   }
 
-  input(key: string, value: string) {
+  input(field: HTMLInputElement | HTMLSelectElement) {
+    const { name, value } = field;
+    if (name === 'query') this.query = value;
+    else if (name === 'goes') this.goes(value.split(','), (field as HTMLInputElement).checked);
+    else this.set(name, value);
+  }
+
+  set(key: string, value: string) {
     const field = FIELDS.find((k) => k === key);
     if (!field || field === 'area' && value && !this.hass.areas?.[value]) return;
     if (value) this.room[field] = value;
@@ -90,7 +99,7 @@ export class RoomEditor {
     return FIELDS.filter((k) => this.room[k] !== this.original[k]);
   }
 
-  get needsName() { return !this.room.area && !this.room.name?.trim(); }
+  get lacks() { return this.room.area || this.room.name?.trim() ? '' : say('Enter a room name to save.'); }
 
   get changed() { return this.fields.length > 0 || !same(this.room.lights_apart, this.original.lights_apart); }
 
@@ -116,31 +125,13 @@ export class RoomEditor {
     this.goes(has.filter((id) => !had.includes(id)), false);
   }
 
-  private nameOf(id: string) { return String(stateObj(this.hass, id)?.attributes?.friendly_name ?? id); }
-
-  /** What an entity says now, so that two with one name can be told apart, and one that is offline or gone from the others. */
-  private says(id: string) {
-    const entity = stateObj(this.hass, id);
-    if (!entity) return say('Not in Home Assistant');
-    const { state, attributes: a = {} } = entity;
-    if (isMissing(state)) return say('Offline');
-    if (id.startsWith('climate.')) return a.current_temperature == null ? '' : `${numberText(Number(a.current_temperature))}°`;
-    if (state === 'on' || state === 'off') return say(state === 'on' ? 'On' : 'Off');
-    return `${Number.isFinite(Number(state)) ? numberText(state) : cap(state)}${a.unit_of_measurement ? ` ${String(a.unit_of_measurement)}` : ''}`;
-  }
-
-  private describe(id: string) {
-    const name = this.nameOf(id);
-    return [name, this.says(id), name === id ? '' : id].filter(Boolean).join(' · ');
-  }
-
   /** What the room has when nothing is picked. */
   private empty(key: Field) {
     const area = this.room.area ? this.hass.areas?.[this.room.area] : undefined;
     if (key === 'name' && this.room.area) return area ? say('As the area: {name}', { name: area.name }) : say('Use area');
     if (key !== 'temperature' && key !== 'humidity' || !this.room.area) return say('None');
     const sensor = area?.[OF_AREA[key]];
-    return sensor ? say('As the area: {name}', { name: this.describe(sensor) }) : say('As the area: nothing is set there');
+    return sensor ? say('As the area: {name}', { name: describeEntity(this.hass, sensor) }) : say('As the area: nothing is set there');
   }
 
   /** What is in the room's area first, then the rest. Switches come after the lights: few of them are one. */
@@ -157,15 +148,8 @@ export class RoomEditor {
     return parts.filter(([, ids]) => ids.length);
   }
 
-  private select(key: Entity | 'area', first: string, options: Html) {
-    return html`<select name=${key}><option value="" ?selected=${!this.room[key]}>${first}</option>${options}</select>`;
-  }
-
   private entitySelect(key: Entity) {
-    const option = (id: string) => html`<option value=${id} ?selected=${this.room[key] === id}>${this.describe(id)}</option>`;
-    const groups = this.groups(key);
-    return this.select(key, this.empty(key), html`${groups.map(([title, ids]) =>
-      (groups.length > 1 ? html`<optgroup label=${title}>${ids.map(option)}</optgroup>` : ids.map(option)))}`);
+    return entitySelect(this.hass, { name: key, value: this.room[key], empty: this.empty(key), groups: this.groups(key), query: this.query });
   }
 
   /** Two rooms may share a light. That is right for an open plan, and a surprise anywhere else. */
@@ -177,21 +161,24 @@ export class RoomEditor {
 
   private changesHtml(names: ReturnType<typeof labels>) {
     const words = (key: Field, value: string | undefined) =>
-      (value === undefined ? this.empty(key) : key === 'area' ? this.hass.areas?.[value]?.name ?? value : key === 'name' ? value : this.describe(value));
+      (value === undefined ? this.empty(key) : key === 'area' ? this.hass.areas?.[value]?.name ?? value
+        : key === 'name' ? value : describeEntity(this.hass, value));
     return html`<strong>${say('Changes to review')}</strong>
       <ul>${this.fields.map((key) => html`<li>${names[key]} · ${words(key, this.original[key])} → ${words(key, this.room[key])}</li>`)}${
         this.moved.map(({ name, apart }) => html`<li>${say(apart ? '{name}: on its own' : '{name}: with the room’s power button', { name })}</li>`)}</ul>`;
   }
 
-  form() {
+  html() {
     const names = labels(), { room, hass: { areas = {} } } = this;
     const shared = this.sharedWith(), { lamps } = this;
     const rows = Object.entries(areas).flatMap(([id, area]) => (area ? [[id, area.name] as const] : [])).sort(([, a], [, b]) => a.localeCompare(b));
     return html`<div class="room">
-      ${rows.length ? html`<label>${names.area}${this.select('area', say('None'), html`${rows.map(([id, name]) =>
-        html`<option value=${id} ?selected=${room.area === id}>${name}</option>`)}`)}</label>` : ''}
+      ${rows.length ? html`<label>${names.area}<select name="area">
+        <option value="" ?selected=${!room.area}>${say('None')}</option>${rows.map(([id, name]) =>
+          html`<option value=${id} ?selected=${room.area === id}>${name}</option>`)}</select></label>` : ''}
       <label>${names.name}<input name="name" .value=${live(room.name ?? '')}
         placeholder=${room.area ? this.empty('name') : nothing} ?required=${!room.area}></label>
+      ${searchHtml(this.query, Math.max(...entities.map((key) => this.choices[key].length)))}
       ${entities.filter((key) => this.choices[key].length).map((key) => html`<label>${names[key]}${this.entitySelect(key)}</label>`)}
       ${shared ? html`<p class="note">${say('The same light as {rooms}: a tap on one switches the other too.', { rooms: shared })}</p>` : ''}
       ${lamps ? powerLightsHtml(this.hass, lamps) : ''}
@@ -199,13 +186,3 @@ export class RoomEditor {
     </div>`;
   }
 }
-
-export const roomEditorCss = `
-  .room{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:16px}
-  .room label{display:grid;gap:4px;min-width:0;grid-template-columns:minmax(0,1fr)}
-  .room input,.room select{min-width:0;width:100%;height:46px;padding:0 10px;color:inherit;color-scheme:dark;
-    font:inherit;background:${TRAY};border:1px solid #ffffff66;border-radius:10px}
-  .room button{background:${TRAY};min-height:46px;border-radius:12px;overflow-wrap:anywhere}
-  .room .note{margin:0;font-size:14px;color:#f8cf9c}
-  ${powerLightsCss}
-`;

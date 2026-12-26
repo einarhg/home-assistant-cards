@@ -15,7 +15,7 @@
 <div class="chip">
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>6°</div>
 <button class="chip warn lwp" data-act="emptied" data-id="washer">
-<ha-icon icon="mdi:washing-machine-alert"></ha-icon>Laundry waiting</button></div></div>
+<ha-icon icon="mdi:washing-machine-alert"></ha-icon><span class="taps" data-other="Tap again"><span>Laundry waiting</span></span></button></div></div>
 <div class="card therm">
 <div class="dial">
 <svg viewBox="-12 -12 224 204">
@@ -89,9 +89,11 @@
 
 ## Buttons
 [0] data-act=emptied data-id=washer "Laundry waiting"
-  tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.demo_laundry_waiting"}; toast "Marked as emptied"; html -1 +1
-    - <div class="toast" role="status"></div>
-    + <div class="toast on" role="status">Marked as emptied</div>
+  tap 1: button text "Tap again"; html -3 +3 25d39641
+    - <button class="chip warn lwp" data-act="emptied" data-id="washer">
+    + <button class="chip warn lwp" aria-label="Tap again: Mark emptied" data-act="emptied" data-armed="" data-id="washer">
+    - <span class="taps" data-other="Tap again">
+    - <span>Laundry waiting</span></span></button></div></div>
 [1] data-act=cleanup data-id=robot "Vacuum this roomWashing"
   tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}; button text "Vacuum this roomStarting…"; html -1 +1
     - <small>Washing</small></button>

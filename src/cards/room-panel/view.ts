@@ -13,6 +13,7 @@ import { modeName } from '../../devices/climate/thermostat.ts';
 import { alarmPage } from './alarm.ts';
 import { MODES } from './config.ts';
 import { coverRows, coverTile } from './covers.ts';
+import { buttonsThatFit } from './space.ts';
 import type { homePage, readAlarmPage, readCoverPage, readLights, readMovie, readMusic } from './model.ts';
 
 type HomeModel = ReturnType<typeof homePage>;
@@ -29,8 +30,12 @@ export function clockHtml(time: string) {
 }
 
 const chip = ({ act, cls, icon, text }: HeaderChip) => (act
-  ? html`<button class="chip${cls ? ` ${cls}` : ''}" ${attributes(tapOf(act))}>${haIcon(icon)}${text}</button>`
+  ? html`<button class="chip${cls ? ` ${cls}` : ''}" ${attributes({ ...tapOf(act), ...(act.armed && armedAttributes(true, say('Mark emptied'))) })}>${
+    haIcon(icon)}${act.armed == null ? text : twoTapName(act.armed, text)}</button>`
   : html`<div class="chip${cls ? ` ${cls}` : ''}">${haIcon(icon)}${text}</div>`);
+
+/** The way to the player that has no room on a low screen. Beside the others there is no room for its name. */
+const playerChip = () => html`<button class="chip" data-act="nav" data-path="music" aria-label=${say('Music')}>${haIcon('mdi:music')}</button>`;
 
 /** The humidity line over the last 24 h. */
 function sparkSvg(values: number[]) {
@@ -56,7 +61,7 @@ const pageHtml = (m: Pick<HomeModel, 'background' | 'danger'>, body: Html) => ht
  * The room's light: one big dimmer to drag anywhere on, its bulb switching it; then its lamps, one icon each in
  * its own colour (opens the Lights page); then the two scenes.
  */
-function lightTile(h: HomeModel) {
+function lightTile(h: HomeModel, short: boolean) {
   const l = h.light, name = String(l.name);
   const value = l.offline ? say('Offline') : !l.on ? say('Off') : l.dimmable ? `${l.pct}%` : say('On');
   const bulb = bulbSvg(l.on ? l.color : null, { box: '-6 -9 76 76' });
@@ -68,13 +73,15 @@ function lightTile(h: HomeModel) {
   });
   const lamps = h.lamps.map(({ on, na, rgb, icon }) =>
     html`<span class="lamp${on ? ' on' : ''}${na ? ' na' : ''}" style="--lc:${rgb.join(',')}">${haIcon(icon)}</span>`);
-  const scenes = h.scenes.map(({ entity, icon = 'mdi:palette', name }) =>
-    html`<button class="pill scn" data-act="scene" data-ent=${entity}>${haIcon(icon)}${name}</button>`);
   return html`<div class="card light">${dimmer}
     ${lamps.length ? html`<button class="lamps" data-act="nav" data-path="lights" aria-label=${say('Each lamp')}>${lamps}
       <ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>` : ''}
-    ${scenes.length ? html`<div class="scenes">${scenes}</div>` : ''}</div>`;
+    ${short ? '' : scenesHtml(h)}</div>`;
 }
+
+/** The room's favourite scenes. */
+const scenesHtml = ({ scenes }: HomeModel) => (scenes.length ? html`<div class="scenes">${scenes.map(({ entity, icon = 'mdi:palette', name }) =>
+  html`<button class="pill scn" data-act="scene" data-ent=${entity}>${haIcon(icon)}${name}</button>`)}</div>` : '');
 
 /** So many modes of a thermostat fit below − and +. Fewer are beside them. */
 const MOST_MODES = 3;
@@ -119,21 +126,44 @@ const humidityTile = (h: HomeModel) => html`<div class="card low hum">
   <div class="hv"><b>${h.humidity == null ? '–' : Math.round(h.humidity)}%</b><span>${say('Humidity')}</span></div>
   <div class="spark">${sparkSvg(h.history)}</div></div>`;
 
-/** The home page. `player` is the one-row player, shown instead of the humidity while something is loaded. The clock ticks on its own. */
-export function homeHtml(h: HomeModel, player: Html | '') {
-  const { light: l } = h, buttons = buttonsOf(h);
+/** The low tile: the one-row player while something is loaded, else the humidity. */
+const lowTile = (h: HomeModel, player: Html | '') => (player ? html`<div class="card low">${player}</div>` : h.hasHumidity ? humidityTile(h) : '');
+
+/** What a low screen has no room for on Home. */
+function restOf(h: HomeModel, player: Html | '') {
+  const buttons = buttonsOf(h), fit = buttonsThatFit(h);
+  const others = [scenesHtml(h), lowTile(h, player)].filter(Boolean);
+  // A page for one button isn't worth a tap: that button goes where the way to the page would be.
+  return others.length || buttons.length > fit + 1 ? { first: buttons.slice(0, fit), rest: buttons.slice(fit), others } : { first: buttons, rest: [], others };
+}
+
+/** The page More of a low screen. */
+export function restHtml(h: HomeModel, player: Html | '') {
+  const { rest, others } = restOf(h, player);
+  return pageHtml(h, html`<div class="rest"><div class="lh"><b>${h.name}</b></div>${rest.length ? html`<div class="act">${rest}</div>` : ''}${others}</div>`);
+}
+
+const restButton = () => html`<button class="abtn" data-act="nav" data-path="rest">${haIcon('mdi:dots-horizontal')}<span>${say('More')}</span></button>`;
+
+/**
+ * The home page. `player` is the one-row player, shown instead of the humidity while something is loaded. The clock ticks on its own.
+ * `short`: there is only room for what is used most, and a way to the rest.
+ */
+export function homeHtml(h: HomeModel, player: Html | '', short = false) {
+  const { light: l } = h, { first, rest, others } = restOf(h, player);
+  const buttons = !short ? buttonsOf(h) : rest.length || others.length ? [...first, restButton()] : first;
   // Below the curtains there is less room for them.
-  const layout = !h.covers || buttons.length < 3 ? '' : buttons.length === 3 ? ' rows' : ' two';
+  const layout = short && h.covers && buttons.length === 2 ? ' two' : !h.covers || buttons.length < 3 ? '' : buttons.length === 3 ? ' rows' : ' two';
   const glow = l.on ? `radial-gradient(circle at 72% 62%,${l.color.replace('rgb(', 'rgba(').replace(')', ',.26)')},rgba(0,0,0,0) 62%)` : 'none';
   return html`${skyHtml(h.background)}<div class="glow" style="background:${glow}"></div>
     <div class="root${h.covers ? ' with-cov' : ''}">
       <div class="head"><div class="when"><div class="h1 clk"></div><div class="h2 dt"></div></div>
-        <div class="chips">${h.chips.map(chip)}</div></div>
+        <div class="chips">${h.chips.map(chip)}${short && h.player ? playerChip() : ''}</div></div>
       ${h.climate ? thermostatTile(h) : ''}
-      ${h.hasLight ? lightTile(h) : ''}
+      ${h.hasLight ? lightTile(h, short) : ''}
       ${h.covers ? coverTile(h.covers) : ''}
       <div class="act${layout}">${buttons}</div>
-      ${player ? html`<div class="card low">${player}</div>` : h.hasHumidity ? humidityTile(h) : ''}
+      ${short ? '' : lowTile(h, player)}
     </div>
     ${dangerHtml(h.danger)}`;
 }

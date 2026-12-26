@@ -1,0 +1,224 @@
+# home-settings / form-replace
+# Another entity in the place of one, with what is most like it first.
+
+## HTML
+<style></style>
+<main>
+<article>
+<header>
+<h2>
+<ha-icon icon="mdi:home-edit"></ha-icon>Home cards</h2><span>Replace an entity</span></header>
+<div class="room">
+<label>Entity to replace
+<select name="entity">
+<option value="">Choose one</option>
+<optgroup label="Not in Home Assistant">
+<option value="binary_sensor.demo_bathroom_motion_sensor_occupancy">binary_sensor.demo_bathroom_motion_sensor_occupancy · Not in Home Assistant</option>
+<option value="binary_sensor.demo_bathroom_presence_sensor_presence">binary_sensor.demo_bathroom_presence_sensor_presence · Not in Home Assistant</option>
+<option value="binary_sensor.demo_entry_presence_occupancy">binary_sensor.demo_entry_presence_occupancy · Not in Home Assistant</option>
+<option value="binary_sensor.demo_ikea_motion_sensor_occupancy">binary_sensor.demo_ikea_motion_sensor_occupancy · Not in Home Assistant</option>
+<option value="binary_sensor.demo_living_room_presence_occupancy">binary_sensor.demo_living_room_presence_occupancy · Not in Home Assistant</option>
+<option value="binary_sensor.demo_robot_mop_status">binary_sensor.demo_robot_mop_status · Not in Home Assistant</option>
+<option value="button.demo_robot_identify">button.demo_robot_identify · Not in Home Assistant</option>
+<option value="button.demo_robot_reset_brush_life">button.demo_robot_reset_brush_life · Not in Home Assistant</option>
+<option value="button.demo_robot_reset_dust_bag_life">button.demo_robot_reset_dust_bag_life · Not in Home Assistant</option>
+<option value="button.demo_robot_reset_filter_life">button.demo_robot_reset_filter_life · Not in Home Assistant</option>
+<option value="button.demo_robot_reset_mop_life">button.demo_robot_reset_mop_life · Not in Home Assistant</option>
+<option value="button.demo_robot_start_dry">button.demo_robot_start_dry · Not in Home Assistant</option>
+<option value="button.demo_robot_start_dust_arrest">button.demo_robot_start_dust_arrest · Not in Home Assistant</option>
+<option value="button.demo_robot_start_mop_wash">button.demo_robot_start_mop_wash · Not in Home Assistant</option>
+<option value="input_boolean.demo_vacuum_mop_phase">input_boolean.demo_vacuum_mop_phase · Not in Home Assistant</option>
+<option value="light.demo_bathroom_ceiling">light.demo_bathroom_ceiling · Not in Home Assistant</option>
+<option value="light.demo_bedroom_ceiling">light.demo_bedroom_ceiling · Not in Home Assistant</option>
+<option selected="" value="light.demo_christmas_light">light.demo_christmas_light · Not in Home Assistant</option>
+<option value="light.demo_hallway">light.demo_hallway · Not in Home Assistant</option>
+<option value="light.demo_outdoor_stringlight">light.demo_outdoor_stringlight · Not in Home Assistant</option>
+<option value="media_player.demo_main_cast">media_player.demo_main_cast · Not in Home Assistant</option>
+<option value="media_player.demo_main_tv">media_player.demo_main_tv · Not in Home Assistant</option>
+<option value="media_player.demo_second_tv">media_player.demo_second_tv · Not in Home Assistant</option>
+<option value="media_player.demo_speaker_2">media_player.demo_speaker_2 · Not in Home Assistant</option>
+<option value="scene.demo_living_room_chill_2">scene.demo_living_room_chill_2 · Not in Home Assistant</option>
+<option value="scene.demo_living_room_energize">scene.demo_living_room_energize · Not in Home Assistant</option>
+<option value="select.demo_robot_clean_times">select.demo_robot_clean_times · Not in Home Assistant</option>
+<option value="select.demo_robot_mode">select.demo_robot_mode · Not in Home Assistant</option>
+<option value="select.demo_robot_mop_water_output_level">select.demo_robot_mop_water_output_level · Not in Home Assistant</option>
+<option value="select.demo_robot_sweep_mop_type">select.demo_robot_sweep_mop_type · Not in Home Assistant</option>
+<option value="select.demo_robot_sweep_route">select.demo_robot_sweep_route · Not in Home Assistant</option>
+<option value="sensor.demo_hot_tub_power">sensor.demo_hot_tub_power · Not in Home Assistant</option>
+<option value="sensor.demo_robot_brush_left_time">sensor.demo_robot_brush_left_time · Not in Home Assistant</option>
+<option value="sensor.demo_robot_brush_left_time_2">sensor.demo_robot_brush_left_time_2 · Not in Home Assistant</option>
+<option value="sensor.demo_robot_brush_life_level">sensor.demo_robot_brush_life_level · Not in Home Assistant</option>
+<option value="sensor.demo_robot_brush_life_level_2">sensor.demo_robot_brush_life_level_2 · Not in Home Assistant</option>
+<option value="sensor.demo_robot_charger_position">sensor.demo_robot_charger_position · Not in Home Assistant</option>
+<option value="sensor.demo_robot_charging_state">sensor.demo_robot_charging_state · Not in Home Assistant</option>
+<option value="sensor.demo_robot_dust_bag_life_level">sensor.demo_robot_dust_bag_life_level · Not in Home Assistant</option>
+<option value="sensor.demo_robot_filter_left_time">sensor.demo_robot_filter_left_time · Not in Home Assistant</option>
+<option value="sensor.demo_robot_filter_life_level">sensor.demo_robot_filter_life_level · Not in Home Assistant</option>
+<option value="sensor.demo_robot_mop_life_level">sensor.demo_robot_mop_life_level · Not in Home Assistant</option>
+<option value="sensor.demo_robot_vacuum_position">sensor.demo_robot_vacuum_position · Not in Home Assistant</option>
+<option value="sensor.demo_robot_vacuum_room_name">sensor.demo_robot_vacuum_room_name · Not in Home Assistant</option>
+<option value="sensor.demo_weather_warnings">sensor.demo_weather_warnings · Not in Home Assistant</option>
+<option value="switch.demo_hot_tub">switch.demo_hot_tub · Not in Home Assistant</option>
+<option value="switch.demo_robot_carpet_boost">switch.demo_robot_carpet_boost · Not in Home Assistant</option>
+<option value="switch.demo_robot_no_disturb">switch.demo_robot_no_disturb · Not in Home Assistant</option></optgroup>
+<optgroup label="Offline now">
+<option value="button.demo_washing_machine_abort">button.demo_washing_machine_abort · Offline</option>
+<option value="button.demo_washing_machine_pause">button.demo_washing_machine_pause · Offline</option>
+<option value="button.demo_washing_machine_start">button.demo_washing_machine_start · Offline</option>
+<option value="light.demo_hue_lightstrip_plus_1">light.demo_hue_lightstrip_plus_1 · Offline</option>
+<option value="sensor.demo_washing_machine_program_progress">sensor.demo_washing_machine_program_progress · Offline</option>
+<option value="sensor.demo_washing_machine_remaining_program_time">sensor.demo_washing_machine_remaining_program_time · Offline</option></optgroup>
+<optgroup label="The others">
+<option value="person.demo_resident">Alex Example · Home · person.demo_resident</option>
+<option value="light.demo_bathroom">Bathroom · Off · light.demo_bathroom</option>
+<option value="climate.demo_bathroom_thermostat">Bathroom thermostat · 24.9° · climate.demo_bathroom_thermostat</option>
+<option value="light.demo_bedroom">Bedroom · Off · light.demo_bedroom</option>
+<option value="climate.demo_bedroom_thermostat">Bedroom thermostat · 19.7° · climate.demo_bedroom_thermostat</option>
+<option value="binary_sensor.demo_door_sensor_contact">binary_sensor.demo_door_sensor_contact · Off</option>
+<option value="binary_sensor.demo_smoke_detector_smoke">binary_sensor.demo_smoke_detector_smoke · Off</option>
+<option value="binary_sensor.demo_washing_machine_program_finished">binary_sensor.demo_washing_machine_program_finished · Off</option>
+<option value="cover.demo_curtain">cover.demo_curtain · Open</option>
+<option value="cover.demo_curtain_2">cover.demo_curtain_2 · Open</option>
+<option value="light.demo_entry">Entry · Off · light.demo_entry</option>
+<option value="lock.demo_front">Front door lock · Unlocked · lock.demo_front</option>
+<option value="script.demo_goodnight">Goodnight · script.demo_goodnight</option>
+<option value="input_boolean.demo_guest_mode">Guest mode · Off · input_boolean.demo_guest_mode</option>
+<option value="weather.demo_forecast_home">Home · Partlycloudy · weather.demo_forecast_home</option>
+<option value="light.demo_kitchen">Kitchen · On · light.demo_kitchen</option>
+<option value="input_boolean.demo_laundry_waiting">Laundry waiting · Off · input_boolean.demo_laundry_waiting</option>
+<option value="light.demo_dimmable_light_1">light.demo_dimmable_light_1 · Off</option>
+<option value="light.demo_extended_color_light_1_2">light.demo_extended_color_light_1_2 · On</option>
+<option value="light.demo_extended_color_light_1_3">light.demo_extended_color_light_1_3 · Off</option>
+<option value="light.demo_extended_color_light_2_3">light.demo_extended_color_light_2_3 · Off</option>
+<option value="light.demo_extended_color_light_3_3">light.demo_extended_color_light_3_3 · Off</option>
+<option value="light.demo_extended_color_light_5">light.demo_extended_color_light_5 · On</option>
+<option value="light.demo_extended_color_light_5_2">light.demo_extended_color_light_5_2 · On</option>
+<option value="light.demo_extended_color_light_6">light.demo_extended_color_light_6 · On</option>
+<option value="light.demo_extended_color_light_6_2">light.demo_extended_color_light_6_2 · On</option>
+<option value="light.demo_extended_color_light_7">light.demo_extended_color_light_7 · On</option>
+<option value="light.demo_extended_color_light_8">light.demo_extended_color_light_8 · On</option>
+<option value="light.demo_hue_color_lamp_1">light.demo_hue_color_lamp_1 · On</option>
+<option value="light.demo_hue_color_lamp_2">light.demo_hue_color_lamp_2 · On</option>
+<option value="light.demo_hue_color_lamp_3">light.demo_hue_color_lamp_3 · On</option>
+<option value="light.demo_hue_color_lamp_3_2">light.demo_hue_color_lamp_3_2 · Off</option>
+<option value="light.demo_hue_color_lamp_4">light.demo_hue_color_lamp_4 · Off</option>
+<option value="light.demo_hue_color_spot_1">light.demo_hue_color_spot_1 · Off</option>
+<option value="light.demo_hue_color_spot_2">light.demo_hue_color_spot_2 · Off</option>
+<option value="light.demo_hue_filament_bulb_1">light.demo_hue_filament_bulb_1 · On</option>
+<option value="light.demo_hue_filament_bulb_2">light.demo_hue_filament_bulb_2 · On</option>
+<option value="light.demo_hue_filament_bulb_3">light.demo_hue_filament_bulb_3 · On</option>
+<option value="light.demo_hue_play_1">light.demo_hue_play_1 · Off</option>
+<option value="light.demo_hue_smart_plug_1">light.demo_hue_smart_plug_1 · Off</option>
+<option value="light.demo_kitchen_kitchen_ceiling_1">light.demo_kitchen_kitchen_ceiling_1 · On</option>
+<option value="light.demo_kitchen_kitchen_ceiling_2">light.demo_kitchen_kitchen_ceiling_2 · On</option>
+<option value="light.demo_kitchen_kitchen_ceiling_3">light.demo_kitchen_kitchen_ceiling_3 · On</option>
+<option value="light.demo_kitchen_kitchen_ceiling_4">light.demo_kitchen_kitchen_ceiling_4 · On</option>
+<option value="light.demo_lava_lamp">light.demo_lava_lamp · On</option>
+<option value="light.demo_tv_backlight">light.demo_tv_backlight · On</option>
+<option value="light.demo_living_room">Living room · On · light.demo_living_room</option>
+<option value="climate.demo_living_room_thermostat">Living room thermostat · 22.4° · climate.demo_living_room_thermostat</option>
+<option value="media_player.demo_lounge_audio">Lounge speaker · Idle · media_player.demo_lounge_audio</option>
+<option value="light.demo_office">Office · Off · light.demo_office</option>
+<option value="climate.demo_office_thermostat">Office thermostat · 21.6° · climate.demo_office_thermostat</option>
+<option value="script.demo_open_downstairs_door">Open downstairs door · script.demo_open_downstairs_door</option>
+<option value="select.demo_washing_machine_selected_program">select.demo_washing_machine_selected_program · Offline</option>
+<option value="select.demo_washing_machine_spin_speed">select.demo_washing_machine_spin_speed · Rpm1600</option>
+<option value="select.demo_washing_machine_washing_temperature">select.demo_washing_machine_washing_temperature · Gc40</option>
+<option value="sensor.demo_balcony_air_humidity">sensor.demo_balcony_air_humidity · 42.42 %</option>
+<option value="sensor.demo_balcony_air_temperature">sensor.demo_balcony_air_temperature · 6.33 °C</option>
+<option value="sensor.demo_bathroom_air_humidity">sensor.demo_bathroom_air_humidity · 57.12 %</option>
+<option value="sensor.demo_bathroom_air_temperature">sensor.demo_bathroom_air_temperature · 23.84 °C</option>
+<option value="sensor.demo_bedroom_air_humidity">sensor.demo_bedroom_air_humidity · 41.86 %</option>
+<option value="sensor.demo_bedroom_air_temperature">sensor.demo_bedroom_air_temperature · 19.71 °C</option>
+<option value="sensor.demo_kitchen_air_humidity">sensor.demo_kitchen_air_humidity · 33.28 %</option>
+<option value="sensor.demo_kitchen_air_temperature">sensor.demo_kitchen_air_temperature · 23.39 °C</option>
+<option value="sensor.demo_living_room_air_humidity">sensor.demo_living_room_air_humidity · 38.95 %</option>
+<option value="sensor.demo_living_room_air_temperature">sensor.demo_living_room_air_temperature · 22.38 °C</option>
+<option value="sensor.demo_office_air_humidity">sensor.demo_office_air_humidity · 34.10 %</option>
+<option value="sensor.demo_office_air_temperature">sensor.demo_office_air_temperature · 21.84 °C</option>
+<option value="sensor.demo_robot_battery_level">sensor.demo_robot_battery_level · 100.0 %</option>
+<option value="sensor.demo_robot_cleaning_area">sensor.demo_robot_cleaning_area · 0</option>
+<option value="sensor.demo_robot_cleaning_time">sensor.demo_robot_cleaning_time · 0 seconds</option>
+<option value="sensor.demo_robot_status">sensor.demo_robot_status · Charged</option>
+<option value="sensor.demo_washing_machine_active_program">sensor.demo_washing_machine_active_program · Offline</option>
+<option value="sensor.demo_washing_machine_completed_count">sensor.demo_washing_machine_completed_count · 3</option>
+<option value="sensor.demo_washing_machine_power_state">sensor.demo_washing_machine_power_state · Off</option>
+<option value="sensor.demo_washing_machine_spin_speed">sensor.demo_washing_machine_spin_speed · Rpm1600</option>
+<option value="binary_sensor.demo_washing_machine_door_open_alarm">Siemens Washer Door Open Alarm · Off · binary_sensor.demo_washing_machine_door_open_alarm</option>
+<option value="binary_sensor.demo_washing_machine_fatal_error">Siemens Washer Fatal Error · Off · binary_sensor.demo_washing_machine_fatal_error</option>
+<option value="sensor.demo_washing_machine_operation_state">Siemens Washer Operation State · Inactive · sensor.demo_washing_machine_operation_state</option>
+<option value="binary_sensor.demo_washing_machine_pump_error">Siemens Washer Pump Error · Off · binary_sensor.demo_washing_machine_pump_error</option>
+<option value="binary_sensor.demo_washing_machine_water_level_high">Siemens Washer Water Level High · Off · binary_sensor.demo_washing_machine_water_level_high</option>
+<option value="switch.demo_washing_machine_power">switch.demo_washing_machine_power · Off</option>
+<option value="input_boolean.demo_wake_up_curtains">Wake up with the curtains · On · input_boolean.demo_wake_up_curtains</option>
+<option value="input_boolean.demo_wake_up_lights">Wake up with the lights · On · input_boolean.demo_wake_up_lights</option>
+<option value="input_boolean.demo_wake_up">Wake-up alarm · Off · input_boolean.demo_wake_up</option>
+<option value="input_boolean.demo_wake_up_weekend">Wake-up alarm at the weekend · Off · input_boolean.demo_wake_up_weekend</option>
+<option value="input_number.demo_wake_up_brightness">Wake-up brightness · 80.0 · input_number.demo_wake_up_brightness</option>
+<option value="input_number.demo_wake_up_minutes">Wake-up duration · 15.0 · input_number.demo_wake_up_minutes</option>
+<option value="input_datetime.demo_wake_up">Wake-up time · 07:00:00 · input_datetime.demo_wake_up</option>
+<option value="input_datetime.demo_wake_up_weekend">Wake-up time at the weekend · 09:30:00 · input_datetime.demo_wake_up_weekend</option>
+<option value="vacuum.demo_robot_robot_cleaner">Xiaomi Robot Vacuum 5 Pro Robot Cleaner · Docked · vacuum.demo_robot_robot_cleaner</option></optgroup></select></label>
+<div><strong>It is in 1 place</strong>
+<ul>
+<li>Balcony · Christmas on the plan</li></ul></div>
+<label>Search
+<input autocomplete="off" name="query" placeholder="Name, room or entity ID" type="search" value=""></label>
+<label>Put in its place
+<select name="by">
+<option selected="" value="">Choose one</option>
+<option value="-">Nothing: take it out</option>
+<optgroup label="Most like it">
+<option value="light.demo_color_temperature_light_1_2">light.demo_color_temperature_light_1_2 · Off</option>
+<option value="light.demo_color_temperature_light_2_2">light.demo_color_temperature_light_2_2 · Off</option>
+<option value="light.demo_dimmable_light_1">light.demo_dimmable_light_1 · Off</option>
+<option value="light.demo_extended_color_light_1_2">light.demo_extended_color_light_1_2 · On</option>
+<option value="light.demo_extended_color_light_1_3">light.demo_extended_color_light_1_3 · Off</option>
+<option value="light.demo_extended_color_light_2_2">light.demo_extended_color_light_2_2 · On</option></optgroup>
+<optgroup label="The others">
+<option value="light.demo_bathroom">Bathroom · Off · light.demo_bathroom</option>
+<option value="light.demo_bedroom">Bedroom · Off · light.demo_bedroom</option>
+<option value="light.demo_entry">Entry · Off · light.demo_entry</option>
+<option value="light.demo_kitchen">Kitchen · On · light.demo_kitchen</option>
+<option value="light.demo_extended_color_light_2_3">light.demo_extended_color_light_2_3 · Off</option>
+<option value="light.demo_extended_color_light_3_2">light.demo_extended_color_light_3_2 · On</option>
+<option value="light.demo_extended_color_light_3_3">light.demo_extended_color_light_3_3 · Off</option>
+<option value="light.demo_extended_color_light_4_2">light.demo_extended_color_light_4_2 · On</option>
+<option value="light.demo_extended_color_light_5">light.demo_extended_color_light_5 · On</option>
+<option value="light.demo_extended_color_light_5_2">light.demo_extended_color_light_5_2 · On</option>
+<option value="light.demo_extended_color_light_6">light.demo_extended_color_light_6 · On</option>
+<option value="light.demo_extended_color_light_6_2">light.demo_extended_color_light_6_2 · On</option>
+<option value="light.demo_extended_color_light_7">light.demo_extended_color_light_7 · On</option>
+<option value="light.demo_extended_color_light_8">light.demo_extended_color_light_8 · On</option>
+<option value="light.demo_hue_color_lamp_1">light.demo_hue_color_lamp_1 · On</option>
+<option value="light.demo_hue_color_lamp_2">light.demo_hue_color_lamp_2 · On</option>
+<option value="light.demo_hue_color_lamp_3">light.demo_hue_color_lamp_3 · On</option>
+<option value="light.demo_hue_color_lamp_3_2">light.demo_hue_color_lamp_3_2 · Off</option>
+<option value="light.demo_hue_color_lamp_4">light.demo_hue_color_lamp_4 · Off</option>
+<option value="light.demo_hue_color_spot_1">light.demo_hue_color_spot_1 · Off</option>
+<option value="light.demo_hue_color_spot_2">light.demo_hue_color_spot_2 · Off</option>
+<option value="light.demo_hue_filament_bulb_1">light.demo_hue_filament_bulb_1 · On</option>
+<option value="light.demo_hue_filament_bulb_2">light.demo_hue_filament_bulb_2 · On</option>
+<option value="light.demo_hue_filament_bulb_3">light.demo_hue_filament_bulb_3 · On</option>
+<option value="light.demo_hue_lightstrip_plus_1">light.demo_hue_lightstrip_plus_1 · Offline</option>
+<option value="light.demo_hue_play_1">light.demo_hue_play_1 · Off</option>
+<option value="light.demo_hue_smart_plug_1">light.demo_hue_smart_plug_1 · Off</option>
+<option value="light.demo_kitchen_kitchen_ceiling_1">light.demo_kitchen_kitchen_ceiling_1 · On</option>
+<option value="light.demo_kitchen_kitchen_ceiling_2">light.demo_kitchen_kitchen_ceiling_2 · On</option>
+<option value="light.demo_kitchen_kitchen_ceiling_3">light.demo_kitchen_kitchen_ceiling_3 · On</option>
+<option value="light.demo_kitchen_kitchen_ceiling_4">light.demo_kitchen_kitchen_ceiling_4 · On</option>
+<option value="light.demo_lava_lamp">light.demo_lava_lamp · On</option>
+<option value="light.demo_tv_backlight">light.demo_tv_backlight · On</option>
+<option value="light.demo_living_room">Living room · On · light.demo_living_room</option>
+<option value="light.demo_office">Office · Off · light.demo_office</option>
+<option value="switch.demo_coffee_machine">switch.demo_coffee_machine · On</option>
+<option value="switch.demo_office_fan">switch.demo_office_fan · Off</option>
+<option value="switch.demo_washing_machine_power">switch.demo_washing_machine_power · Off</option></optgroup></select></label></div>
+<div class="check" role="status">No mistakes</div>
+<nav>
+<button data-a="cancel">Cancel</button>
+<button class="primary" data-a="save" disabled="">Save</button></nav></article></main>
+<div class="toast" role="status"></div>
+
+## Buttons
+

@@ -1,0 +1,79 @@
+// What belongs to the cards beside their settings: on which dashboards they are, a ready-made one, and what automations do for them.
+
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { cardPlaces, makeDashboard, planDashboard, removeDashboard } from '../../src/features/setup/dashboards.ts';
+import { checkExtras, notSetUp } from '../../src/features/setup/extras.ts';
+import { exampleHome } from '../example.mts';
+
+type Message = { type: string } & Record<string, unknown>;
+/** A home without a floor plan. */
+const flat = () => exampleHome((s) => { delete s.plan; for (const device of s.devices!) if (device.kind === 'door') delete device.opening; });
+
+test('a ready-made dashboard has the map alone, or without a plan what this home has', () => {
+  const map = planDashboard(exampleHome());
+  assert.deepEqual(map.views.map(({ type, cards }) => [type, cards]), [['panel', [{ type: 'custom:floorplan-panel-card' }]]]);
+  const small = planDashboard(flat());
+  const [first] = small.views as unknown as { sections: { cards: { type: string }[] }[] }[];
+  const types = first!.sections[0]!.cards.map(({ type }) => type);
+  for (const tag of ['fancy-hero-card', 'fancy-rooms-card', 'fancy-climate-card', 'fancy-vacuum-card']) assert.ok(types.includes(`custom:${tag}`), tag);
+  assert.equal(small.views.length, 3, 'Lights and Heating by room have views of their own');
+  const bare = planDashboard({ ...flat(), devices: [], lit: [], rooms: [] });
+  assert.deepEqual([bare.views.length, bare.cards], [1, ['Fancy hero banner']]);
+});
+
+test('it is made at an address of its own, and nothing is left of one that could not be filled', async () => {
+  const sent: Message[] = [];
+  let refuse = false;
+  const ask = async (message: Message) => {
+    sent.push(message);
+    if (message.type === 'lovelace/dashboards/list') return [{ url_path: 'home-map' }, { url_path: 'home-map-2' }];
+    if (refuse && message.type === 'lovelace/config/save') throw new Error('no');
+    return message.type === 'lovelace/dashboards/create' ? { id: 'made' } : null;
+  };
+  const made = await makeDashboard(ask, planDashboard(exampleHome()));
+  assert.deepEqual(made, { id: 'made', path: '/home-map-3/home' });
+  assert.deepEqual(sent.map(({ type, url_path: path }) => [type, path]), [['lovelace/dashboards/list', undefined], ['lovelace/dashboards/create', 'home-map-3'], ['lovelace/config/save', 'home-map-3']]);
+  await removeDashboard(ask, made);
+  assert.deepEqual(sent.pop(), { type: 'lovelace/dashboards/delete', dashboard_id: 'made' });
+  refuse = true;
+  await assert.rejects(makeDashboard(ask, planDashboard(exampleHome())));
+  assert.equal(sent.pop()!.type, 'lovelace/dashboards/delete');
+});
+
+test('it finds the cards inside others, in sections and on the first dashboard, and no dashboard that can’t be read stops it', async () => {
+  const configs: Record<string, unknown> = {
+    null: { views: [{ title: 'Start', cards: [{ type: 'vertical-stack', cards: [{ type: 'custom:fancy-rooms-card' }] }] }] },
+    'my-house': { views: [{ title: 'Down', path: 'down', sections: [{ cards: [{ type: 'conditional', card: { type: 'custom:fancy-rooms-card' } }] }] }, { title: 'Up', cards: [{ type: 'custom:other-card' }] }] },
+    'home-cards': { views: [{ cards: [{ type: 'custom:fancy-rooms-card' }] }] },
+  };
+  const ask = async ({ type, url_path: path }: Message) => {
+    if (type === 'lovelace/dashboards/list') return ['my-house', 'home-cards', 'in-yaml'].map((url_path) => ({ url_path, title: url_path }));
+    if (!(String(path) in configs)) throw new Error('config_not_found');
+    return configs[String(path)];
+  };
+  assert.deepEqual((await cardPlaces(ask, ['fancy-rooms-card'])).map(({ title, path }) => [title, path]), [['Lovelace', '/lovelace/0'], ['my-house · Down', '/my-house/down']]);
+});
+
+test('a helper that is gone, that no automation uses, or whose automation is off can’t work, and the page says which', async () => {
+  const home = exampleHome((s) => {
+    delete s.films;
+    for (const room of Object.values(s.rooms)) delete room.alarm;
+    s.devices = [{ kind: 'appliance', type: 'washer', id: 'washer', name: 'Washer', entity: 'sensor.washer', waiting: 'input_boolean.load' }];
+  });
+  const now = Date.parse('2026-12-20T12:00:00Z');
+  const automation = (state: string, last?: string) => ({ state, attributes: { friendly_name: 'Laundry', last_triggered: last } });
+  const helper = { state: 'off', attributes: {} };
+  const check = async (states: object, related: unknown) => {
+    const [extra] = await checkExtras(async () => (related instanceof Error ? Promise.reject(related) : related), { states } as never, home, now);
+    return [extra!.state, extra!.about] as const;
+  };
+  const uses = { automation: ['automation.laundry'] };
+  assert.match((await check({}, uses)).join(), /^broken,.*input_boolean\.load/);
+  assert.match((await check({ 'input_boolean.load': helper }, { config_entry: ['x'] })).join(), /^broken,No automation/);
+  assert.match((await check({ 'input_boolean.load': helper, 'automation.laundry': automation('off') }, uses)).join(), /^broken,.*Laundry/);
+  assert.match((await check({ 'input_boolean.load': helper, 'automation.laundry': automation('on', '2026-12-20T09:00:00Z') }, uses)).join(), /^works,.*3 h ago/);
+  assert.match((await check({ 'input_boolean.load': helper, 'automation.laundry': automation('on') }, uses)).join(), /^works,.*not run yet/);
+  for (const silent of [new Error('no'), {}, undefined]) assert.equal((await check({ 'input_boolean.load': helper }, silent))[0], 'unknown');
+  assert.deepEqual(notSetUp(home), ['a wake-up alarm']);
+});
