@@ -119,8 +119,8 @@ All of this runs in the newest browsers. Before you use CSS that is newer than w
 or find another way: no test notices.
 
 Aim pointer checks at the center of a step. Test how boundary values round in the unit suite. For keyboard activation of a native button,
-use `enterOnButton` and mark the check `foreground: true`. Firefox runs those checks one at a time so another
-tab cannot take focus. Exercise the curtain’s static fallback on engines without CSS path animation.
+use `enterOnButton`. Firefox runs one page at a time because a competing tab can take focus between key
+down and activation or interrupt a pointer drag. Exercise the curtain’s static fallback on engines without CSS path animation.
 
 Tests send nothing to Home Assistant. GitHub runs them on pull requests and on pushes to `main`, says on the run's
 page which test failed, and keeps the output of failed comparisons for seven days.

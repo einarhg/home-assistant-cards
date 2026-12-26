@@ -62,7 +62,8 @@ const cards = readCards(args.includes('--file') ? file : undefined);
 const named = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--file');
 
 /** Pages working at the same time: enough to keep the processor busy, not so many that timers run late. */
-const PAGES = Math.max(2, Math.min(other === 'firefox' ? 4 : 16, Math.floor(availableParallelism() / 2)));
+// Firefox can lose the end of a drag as well as a keyboard click when another tab takes focus.
+const PAGES = other === 'firefox' ? 1 : Math.max(2, Math.min(16, Math.floor(availableParallelism() / 2)));
 let free = PAGES;
 const queue: (() => void)[] = [];
 /** Runs `work` once one of the PAGES places is free. */
@@ -122,8 +123,8 @@ async function within<T>(ms: number, work: Promise<T>) {
   }
 }
 
-async function testCard(browser: Browser, card: string, log: (line: string) => void, foreground = false) {
-  const checks = (behaviors[card] ?? []).filter((check) => other !== 'firefox' || !!check.foreground === foreground);
+async function testCard(browser: Browser, card: string, log: (line: string) => void) {
+  const checks = behaviors[card] ?? [];
   const fixture: Fixture = (await import(pathToFileURL(join(HERE, 'fixtures', `${card}.mts`)).href)).default;
   const snapDir = join(HERE, 'snapshots', card);
   if (!behaviorOnly) {
@@ -148,7 +149,7 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
   async function runChecks() {
     const results = new Map<string, string>();
     const skipped = checks.filter(({ finger, still }) => (finger && other) || (still && other === 'firefox'));
-    await share(checks.filter((item) => !skipped.includes(item)), foreground ? 1 : 3, async (next) => {
+    await share(checks.filter((item) => !skipped.includes(item)), Math.min(PAGES, 3), async (next) => {
       const open = async () => {
         const page = await newPage();
         page.setDefaultTimeout(10_000); // something that never comes fails soon
@@ -291,9 +292,9 @@ const launchFirefox = () => firefox.launch({
 });
 const browser = await (other === 'firefox' ? launchFirefox() : (other === 'webkit' ? webkit : chromium).launch());
 // The cards run side by side, each in its own page; each card's lines are printed together, in order.
-async function runCard(card: string, foreground = false) {
+async function runCard(card: string) {
   const lines = [card];
-  const n = await testCard(browser, card, (line) => lines.push(line), foreground);
+  const n = await testCard(browser, card, (line) => lines.push(line));
   lines.push(n ? `  ${n} problem(s)` : update ? '  snapshots written' : '  ok');
   return { n, lines };
 }
@@ -301,10 +302,6 @@ let failures = 0;
 function result({ n, lines }: Awaited<ReturnType<typeof runCard>>) {
   console.log(lines.join('\n'));
   failures += n;
-}
-// A new tab can steal focus between a keydown and the browser's native click. Run these before opening any other tabs.
-if (other === 'firefox') {
-  for (const card of tested) if (behaviors[card]?.some((check) => check.foreground)) result(await runCard(card, true));
 }
 for (const run of tested.map((card) => runCard(card))) result(await run);
 await browser.close();

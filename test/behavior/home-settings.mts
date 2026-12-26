@@ -21,7 +21,7 @@ const ownTexts = (page: Page) => page.evaluate(() => (window.settings as { texts
 
 export const homeSettings: Behavior[] = [
   {
-    name: 'a first room at 400% reflow has labelled controls, a review and a keyboard save', scenario: 'missing', foreground: true,
+    name: 'a first room at 400% reflow has labelled controls, a review and a keyboard save', scenario: 'missing',
     async check(page) {
       await keepSaved(page);
       await page.setViewportSize({ width: 320, height: 640 });
@@ -174,7 +174,7 @@ export const homeSettings: Behavior[] = [
     },
   },
   {
-    name: 'the settings are copied where the browser has no clipboard for pages, and a copy that fails is no success', scenario: 'fine', foreground: true,
+    name: 'the settings are copied where the browser has no clipboard for pages, and a copy that fails is no success', scenario: 'fine',
     async check(page) {
       assert.equal(await page.evaluate(() => 'clipboard' in navigator), false, 'as over http');
       await page.evaluate(() => {

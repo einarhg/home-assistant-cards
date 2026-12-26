@@ -7,8 +7,6 @@ export interface Behavior {
   name: string;
   /** It drags with a finger (swipe). Only in Chromium a test can. */
   finger?: true;
-  /** Firefox needs exclusive focus to activate a native button by keyboard. */
-  foreground?: true;
   /** It asks for less movement. In Firefox a test can't. */
   still?: true;
   /**

@@ -37,7 +37,7 @@ export const homeHealth: Behavior[] = [
     },
   },
   {
-    name: 'Home health filters what needs a look, and a finding opens its entity', scenario: 'health', foreground: true,
+    name: 'Home health filters what needs a look, and a finding opens its entity', scenario: 'health',
     async check(page) {
       await page.locator('[data-filter=review]').click({ timeout: 3000 });
       const automation = page.locator('.row').filter({ hasText: 'automation.demo_old_test' });
