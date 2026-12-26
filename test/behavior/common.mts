@@ -137,8 +137,11 @@ async function clearOfEdges(page: Page, selector: string) {
  */
 export async function inNoTime(page: Page, act: () => Promise<unknown>) {
   await page.clock.pauseAt(await page.evaluate(() => Date.now()));
-  await act();
-  await page.clock.resume();
+  try {
+    await act();
+  } finally {
+    await page.clock.resume();
+  }
 }
 
 type Place = readonly [x: number, y: number];

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
-import { enterOnButton, offerNewerCards, overPhone } from './common.mts';
+import { enterOnButton, inNoTime, offerNewerCards, overPhone } from './common.mts';
 import type { Behavior } from './common.mts';
 
 /** Home Assistant keeps what is saved. `calls` has every page that was. */
@@ -280,8 +280,11 @@ export const homeSettings: Behavior[] = [
     name: 'what the page says at the bottom of the screen can be read there, on a phone too', scenario: 'fine',
     async check(page) {
       await page.locator('[data-a=edit]').click();
-      await page.locator('[data-a=module]').click(); // without a name, which has a long answer
-      await overPhone(page, '.toast.on');
+      // Keep the short-lived message on screen while the browser changes the viewport and safe area.
+      await inNoTime(page, async () => {
+        await page.locator('[data-a=module]').click(); // without a name, which has a long answer
+        await overPhone(page, '.toast.on');
+      });
     },
   },
   {
