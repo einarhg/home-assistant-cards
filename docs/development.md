@@ -71,8 +71,9 @@ skipped.
 All of this runs in the newest browsers. Before you use CSS that is newer than what [the guide promises](setup.md), change the promise
 or find another way: no test notices.
 
-Aim pointer checks at the center of a step. Test how boundary values round in the unit suite. For keyboard focus,
-focus a control explicitly before testing its activation. Exercise the curtain’s static fallback on engines without CSS path animation.
+Aim pointer checks at the center of a step. Test how boundary values round in the unit suite. For keyboard activation of a native button,
+use `enterOnButton` and mark the check `foreground: true`. Firefox runs those checks one at a time so another
+tab cannot take focus. Exercise the curtain’s static fallback on engines without CSS path animation.
 
 Tests send nothing to Home Assistant. GitHub runs them on pull requests and on pushes to `main`, says on the run's
 page which test failed, and keeps the output of failed comparisons for seven days.

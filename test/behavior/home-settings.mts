@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
-import { offerNewerCards, overPhone } from './common.mts';
+import { enterOnButton, offerNewerCards, overPhone } from './common.mts';
 import type { Behavior } from './common.mts';
 
 /** Home Assistant keeps what is saved. `calls` has every page that was. */
@@ -136,7 +136,7 @@ export const homeSettings: Behavior[] = [
     },
   },
   {
-    name: 'the settings are copied where the browser has no clipboard for pages, and a copy that fails is no success', scenario: 'fine',
+    name: 'the settings are copied where the browser has no clipboard for pages, and a copy that fails is no success', scenario: 'fine', foreground: true,
     async check(page) {
       assert.equal(await page.evaluate(() => 'clipboard' in navigator), false, 'as over http');
       await page.evaluate(() => {
@@ -144,14 +144,15 @@ export const homeSettings: Behavior[] = [
         document.addEventListener('copy', () => window.calls.push((document.activeElement as HTMLTextAreaElement).value));
       });
       const copy = page.locator('[data-a=copy]'), toast = page.locator('.toast.on');
-      await copy.focus();
-      await copy.press('Enter');
-      await toast.filter({ hasText: 'Copied' }).waitFor({ timeout: 2000 });
-      const [copied, settings, focused] = await page.evaluate(() => [window.calls.map((text) => JSON.parse(text)), window.settings, window.testCard().root.activeElement?.textContent]);
-      assert.deepEqual([copied, focused], [[settings], 'Copy']);
-      await page.evaluate(() => { document.execCommand = () => false; });
       await copy.click();
+      await toast.filter({ hasText: 'Copied' }).waitFor({ timeout: 2000 });
+      const [copied, settings] = await page.evaluate(() => [window.calls.map((text) => JSON.parse(text)), window.settings]);
+      assert.deepEqual(copied, [settings]);
+      // A mouse click need not focus a button. A keyboard user must keep focus, even after a failed copy.
+      await page.evaluate(() => { document.execCommand = () => false; });
+      await enterOnButton(copy);
       await toast.filter({ hasText: 'Could not copy' }).waitFor({ timeout: 2000 });
+      assert.ok(await copy.evaluate((el) => window.testCard().root.activeElement === el));
     },
   },
   {

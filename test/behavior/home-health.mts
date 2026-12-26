@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { enterOnButton } from './common.mts';
 import type { Behavior } from './common.mts';
 
 export const homeHealth: Behavior[] = [
@@ -36,12 +37,11 @@ export const homeHealth: Behavior[] = [
     },
   },
   {
-    name: 'Home health filters what needs a look, and a finding opens its entity', scenario: 'health',
+    name: 'Home health filters what needs a look, and a finding opens its entity', scenario: 'health', foreground: true,
     async check(page) {
       await page.locator('[data-filter=review]').click({ timeout: 3000 });
       const automation = page.locator('.row').filter({ hasText: 'automation.demo_old_test' });
-      await page.bringToFront();
-      await automation.press('Enter');
+      await enterOnButton(automation);
       await automation.and(page.locator('[aria-expanded=true]')).waitFor({ timeout: 3000 });
       assert.ok(await automation.evaluate((el) => (el.getRootNode() as ShadowRoot).activeElement === el), 'the row keeps the focus');
       await page.locator('[data-entity="automation.demo_old_test"]').click();

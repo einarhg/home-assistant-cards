@@ -1,12 +1,14 @@
 // Shared by the checks of what happens when a card is used. No HA credentials or live services.
 import assert from 'node:assert/strict';
-import type { Page } from 'playwright';
+import type { Locator, Page } from 'playwright';
 
 export interface Behavior {
   scenario: string;
   name: string;
   /** It drags with a finger (swipe). Only in Chromium a test can. */
   finger?: true;
+  /** Firefox needs exclusive focus to activate a native button by keyboard. */
+  foreground?: true;
   /** It asks for less movement. In Firefox a test can't. */
   still?: true;
   /**
@@ -15,6 +17,13 @@ export interface Behavior {
    */
   moves?: true;
   check(page: Page): Promise<void>;
+}
+
+/** Firefox can deliver keydown in a background tab without activating the focused native button. */
+export async function enterOnButton(button: Locator) {
+  await button.page().bringToFront();
+  await button.focus();
+  await button.press('Enter');
 }
 
 export function singleTap(selector: string, label: string, expected: string, scenario: string): Behavior {
