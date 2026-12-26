@@ -248,10 +248,10 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.showRoom(undefined);
   }
 
-  /** Closes what lies over the tab, a popup before a list of all rooms. False when nothing does. */
+  /** Closes what lies over the tab, a popup before a list of all rooms, and that a step at a time. False when nothing does. */
   closeTop() {
     if (this.popup.panel) this.popup.close();
-    else if (this.overlay.shown) this.overlay.close();
+    else if (this.overlay.shown) this.overlay.back();
     else return false;
     return true;
   }

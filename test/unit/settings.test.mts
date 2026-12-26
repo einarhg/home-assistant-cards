@@ -177,7 +177,7 @@ test('a home that still has Media among its tabs works, without it', () => {
 test('a home that still has the settings of Overview and of the robot’s page works, without them', () => {
   const settings = readSettings('studio') as Settings;
   const old = {
-    ...settings, home: { ...settings.home, sections: ['climate', 'rooms'], pages: { vacuum: '/house/robot', health: '/house/health' } },
+    ...settings, home: { ...settings.home, sections: ['climate', 'rooms'], pages: { vacuum: '/house/robot', climate: '/house/climate', health: '/house/health' } },
     chart: [{ room: 'loft', colour: '#38bdf8' }, { room: 'gone' }],
     actions: [{ name: 'Reading', run: 'script.reading', show: ['overview', 'map'] }, { name: 'Out', run: 'script.out', show: ['overview'] }],
   };

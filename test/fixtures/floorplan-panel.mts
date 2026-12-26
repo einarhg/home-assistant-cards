@@ -386,6 +386,20 @@ const MAP_HOLDS: NonNullable<Fixture['actions']> = [
   { sel: '#spk-lounge-speaker', how: 'hold' },
 ];
 
+/** All rooms of the Climate tab: two with a history, and with radiators that say how far they are open. */
+const allRooms: Omit<Fixture['scenarios'][number], 'name' | 'about'> = {
+  home: (settings) => {
+    for (const room of ['bedroom', 'living']) settings.rooms[room]!.valve = `sensor.demo_${room}_valve`;
+  },
+  time: iso(DAY),
+  states: { ...dayBusy, 'sensor.demo_bedroom_valve': s('9', { unit_of_measurement: '%' }), 'sensor.demo_living_valve': s('0', { unit_of_measurement: '%' }) },
+  hass: hass(DAY, null, { 'history/history_during_period': {
+    'sensor.demo_bedroom_air_temperature': warmth(DAY, [19.2, 19, 18.8, 19.6, 20.1, 19.9, 19.5, 19.4]),
+    'sensor.demo_living_room_air_temperature': warmth(DAY, [21.4, 21.8, 22.6, 22.9, 22.4, 21.9, 22.1, 22.4]),
+    'sensor.demo_bedroom_valve': warmth(DAY, [10, 9, 14, 0, 11, 2, 8, 9]), 'climate.demo_bedroom_thermostat': BEDROOM_DAY,
+  } }),
+};
+
 export default {
   tag: 'floorplan-panel-card',
   controls:
@@ -731,21 +745,19 @@ export default {
       actions: [],
     },
     {
+      ...allRooms,
       name: 'climate-rooms',
-      about: 'Every room’s day over the plan, with the bedroom picked, in a home with a page of its own about the climate.',
-      home: (settings) => {
-        settings.home!.pages = { ...settings.home!.pages, climate: '/dashboard-climate/graphs' };
-        for (const room of ['bedroom', 'living']) settings.rooms[room]!.valve = `sensor.demo_${room}_valve`;
-      },
-      time: iso(DAY),
-      states: { ...dayBusy, 'sensor.demo_bedroom_valve': s('9', { unit_of_measurement: '%' }), 'sensor.demo_living_valve': s('0', { unit_of_measurement: '%' }) },
-      hass: hass(DAY, null, { 'history/history_during_period': {
-        'sensor.demo_bedroom_air_temperature': warmth(DAY, [19.2, 19, 18.8, 19.6, 20.1, 19.9, 19.5, 19.4]),
-        'sensor.demo_living_room_air_temperature': warmth(DAY, [21.4, 21.8, 22.6, 22.9, 22.4, 21.9, 22.1, 22.4]),
-        'sensor.demo_bedroom_valve': warmth(DAY, [10, 9, 14, 0, 11, 2, 8, 9]), 'climate.demo_bedroom_thermostat': BEDROOM_DAY,
-      } }),
-      prep: [{ click: '.head [data-tab="climate"]' }, { click: '[data-overlay=climate]' }, { wait: 700 }, { click: '#overlay [data-v=bedroom]' }],
+      about: 'Every room’s day over the plan, with the one in the side panel marked.',
+      prep: [{ click: '.head [data-tab="climate"]' }, { click: '[data-overlay=climate]' }, { wait: 700 }],
       controls: '#overlay [data-climate],#climate-all button',
+      actions: [],
+    },
+    {
+      ...allRooms,
+      name: 'climate-room-large',
+      about: 'The bedroom picked there: its chart is large, and the others are small below it.',
+      prep: [{ click: '.head [data-tab="climate"]' }, { click: '[data-overlay=climate]' }, { wait: 700 }, { click: '#overlay [data-v=bedroom]' }],
+      controls: '#overlay :is(.pill,.few)',
       actions: [],
     },
     {

@@ -35,6 +35,8 @@ interface View extends ChartView {
   tap(what: ClimateTap, value?: string): Attributes;
   /** Whether how far back it goes is chosen here, and not beside it for all rooms. */
   choose: boolean;
+  /** Without its chart: that is shown larger beside it. */
+  bare?: boolean;
 }
 
 /** What a room is at now: by its sensor, else by its thermostat. */
@@ -78,8 +80,8 @@ export function workedFor({ period, spells, start, end }: Pick<Chart, 'period' |
   };
 }
 
-/** What the lines and colours of a day are. */
-function keyHtml(chart: Chart | string) {
+/** What the lines and colours of a day are. `more`: what else there is to say about it. */
+export function keyHtml(chart: Chart | string, more = '') {
   if (typeof chart === 'string') return '';
   const { heating, cooling } = workedFor(chart);
   const did = (what: Doing) => chart.spells.some(({ doing }) => doing === what);
@@ -88,7 +90,7 @@ function keyHtml(chart: Chart | string) {
     heating: heating || (did('heating') ? say('Heating') : ''), cooling: cooling || (did('cooling') ? say('Cooling') : ''),
   };
   const items = Object.entries(words).flatMap(([look, text]) => (text ? [html`<span class=${look}>${text}</span>`] : []));
-  return items.length ? html`<div class="cr-key">${items}</div>` : '';
+  return items.length || more ? html`<div class="cr-key">${items}${more ? html`<small>${more}</small>` : ''}</div>` : '';
 }
 
 /** How far back the charts go, to choose from. `attrs`: how the card knows a tap. */
@@ -122,7 +124,7 @@ export function climateRoomHtml(hass: HassStates | undefined, home: Home, room: 
   return html`<div class="cr-top">${name}${room.climate ? doing() : ''}</div><div class="cr-now">${facts || say('No reading')}</div>
     ${room.climate ? target() : ''}
     ${view.choose && room[view.metric] ? periods() : ''}
-    ${chartHtml(chart, room, 'day-open', home)}${keyHtml(chart)}
+    ${view.bare ? '' : [chartHtml(chart, room, 'day-open', home), keyHtml(chart)]}
     ${modes.length > 1 ? html`<div class="cr-modes" role="group" aria-label=${say('Thermostat mode')}>${modes}</div>` : ''}`;
 }
 

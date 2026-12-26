@@ -200,6 +200,7 @@ export const floorplanPanel: Behavior[] = [
   {
     name: 'All rooms in Climate lays every room’s day over the plan, and there the valves too', scenario: 'climate-rooms',
     async check(page) {
+      await page.locator('#overlay.open:not(.moving)').waitFor({ timeout: 3000 }); // until then it keeps what it has
       const tiles = page.locator('#overlay .rd');
       const names = () => tiles.locator('.rd-n').allTextContents();
       const choice = (name: string) => page.locator('#climate-metric button', { hasText: name });
@@ -207,9 +208,6 @@ export const floorplanPanel: Behavior[] = [
       assert.equal(await tiles.locator('.cr-day').count(), 2, 'the others have no history here');
       assert.equal(await page.locator('#climate-view button').count(), 0, 'one choice of what to see, not two');
       assert.match(await tiles.filter({ hasText: 'Bedroom' }).textContent() ?? '', /^Bedroom\s*Target 21\.0°\s*Heated for 14 h\s*19\.5°/);
-      await tiles.filter({ hasText: 'Kitchen' }).click();
-      assert.equal(await page.locator('#climate-room .cr-name').textContent(), 'Kitchen');
-      assert.equal(await page.locator('#overlay .sel .rd-n').textContent(), 'Kitchen');
       const kitchen = page.locator('#rv0');
       const warm = await kitchen.textContent();
       await choice('Valve').click();
@@ -219,8 +217,7 @@ export const floorplanPanel: Behavior[] = [
       await page.keyboard.press('Escape');
       await tiles.first().waitFor({ state: 'detached', timeout: 3000 });
       assert.equal(await page.locator('#climate-view .on').textContent(), 'Temperature');
-      await page.locator('[data-climate=page]').click();
-      assert.deepEqual(await page.evaluate(() => [window.calls, window.events, location.pathname]), [[], ['navigate /dashboard-climate/graphs'], '/dashboard-climate/graphs']);
+      assert.deepEqual(await page.evaluate(() => [window.calls, window.events]), [[], []]);
     },
   },
   {
@@ -253,7 +250,7 @@ export const floorplanPanel: Behavior[] = [
   {
     name: 'a finger that moves over a chart reads it, and a tap on it opens the room', scenario: 'climate-rooms', finger: true,
     async check(page) {
-      const bedroom = '#overlay .rd[data-v=bedroom]', living = '#overlay .rd[data-v=living]';
+      const living = '#overlay .rd[data-v=living]';
       const read = page.locator(`${living} .read`);
       await page.locator(`#overlay:not(.moving) .rd[data-v=living] .day-in`).waitFor(); // one that is on its way is elsewhere a moment later
       await swipe(page, `${living} .day-in`, [.2, .5], [.9, .5], async () => {
@@ -261,10 +258,10 @@ export const floorplanPanel: Behavior[] = [
         assert.match(await read.textContent({ timeout: 2000 }) ?? '', /^22\.\d° \d\d:\d\d$/, 'nobody knows its target then');
       });
       assert.equal(await read.count(), 1, 'it stays for a moment, to be read');
-      assert.ok(await page.locator(bedroom + '.sel').count(), 'the open room is the same');
+      assert.equal(await page.locator('#overlay .one').count(), 0, 'that picks no room');
       await read.waitFor({ state: 'detached', timeout: 4000 });
       await page.locator(living).click();
-      assert.ok(await page.locator(living + '.sel').count());
+      assert.ok(await page.locator('#overlay .one[data-tile=living]').count());
     },
   },
   {

@@ -69,6 +69,12 @@ export function reveal(root: ShadowRoot, control: string) {
   if (hidden > 0) page.scrollBy({ top: hidden, behavior: still() ? 'auto' : 'smooth' });
 }
 
+/** Scrolls a box as little as it takes to show all of `el` below `top`, or its upper part where there is no room for more. */
+export function bringInto(box: Element, el: Element, top = box.getBoundingClientRect().top) {
+  const its = el.getBoundingClientRect();
+  box.scrollTop += Math.min(its.top - top, Math.max(0, its.bottom - box.getBoundingClientRect().bottom));
+}
+
 /** The tabs, in the top bar and along the bottom edge (`low`). */
 const tabsHtml = (home: Home, low = '') => (tabsOf(home).length > 1 ? html`<nav class="panels${low}" aria-label=${say('Screens')}></nav>` : '');
 

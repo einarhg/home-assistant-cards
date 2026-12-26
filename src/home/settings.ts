@@ -272,8 +272,7 @@ export const settings = object({
       + '`battery`, `offline`, `stale`, `disabled` and `failed`. An outage covers the device. Older IDs without a suffix cover every kind', list(finding))),
     pages: maybe(about('Where the cards link to', object({
       health: maybe(page), panel_home: maybe(page), panel_music: maybe(page),
-      climate: maybe(about('More about the climate, such as the thermostats\' own graphs. The Home Map\'s Climate has a button for it', page)),
-    }, 'vacuum'))), // the robot had a page of its own
+    }, 'vacuum', 'climate'))), // the robot had a page of its own, and Climate a button for one
   }, 'sections')),
   rooms: about('The rooms, in the order they are shown', byName(room)),
   devices: maybe(about('Everything that isn\'t a light, a thermostat or a sensor of a room', list(variants('kind', devices)))),

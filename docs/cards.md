@@ -210,9 +210,10 @@ days, unless its recorder is [set](https://www.home-assistant.io/integrations/re
 target and the heating begin where it still knows them, and there is no total. Of a week and a month the cards ask what the thermostat was
 once for each part they draw. A target that is more than five degrees from all that was measured runs along the edge of the chart.
 
-**All rooms** lays every room's chart over the plan: temperature, humidity, or how far each radiator is open. Tap one to open that
-room beside them. [Heating by room](#heating-by-room) has them on a page of its own. With `home.pages.climate`, **More** opens the
-home's page about the climate.
+**All rooms** lays every room's chart over the plan: temperature, humidity, or how far each radiator is open. Tap one to look at it
+closely: its chart gets most of the place, with its numbers, what its colours are and what it is the average of, and the panel has its
+target and modes. The other rooms stay below it, small, to compare or to pick instead. **All rooms** at its top goes back to all of them,
+and so does Escape. A room on another floor brings that floor along.
 
 ### Chores
 

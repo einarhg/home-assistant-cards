@@ -1,20 +1,23 @@
 // Every room's day beside each other: a tile with its name and target, what it is now, and the last 24 hours with their
-// numbers. The Home Map lays them over its plan. Also a small picture of all of them, for the button that opens them.
+// numbers. Or one of them large, with the others small below it. The Home Map lays them over its plan. Also a small picture of
+// all of them, for the button that opens them.
 
 import type { HassStates } from '../../core/ha.ts';
 import type { HistoryResult } from '../../core/history.ts';
 import { say } from '../../core/say.ts';
+import { durationText } from '../../core/time.ts';
 import { celsius } from '../../core/units.ts';
 import { readThermostat, targetText } from '../../devices/climate/thermostat.ts';
 import type { Home, Room } from '../../home/home.ts';
 import { tempColor } from '../../ui/colors.ts';
 import { attributes, html, svg } from '../../ui/html.ts';
 import type { Attributes } from '../../ui/html.ts';
+import { haIcon } from '../../ui/icon.ts';
 import { SKY } from '../../ui/styles.ts';
-import { metricText } from './chart.ts';
+import { metricText, partsOf, smallChart } from './chart.ts';
 import type { Metric } from './chart.ts';
-import { averages } from './history.ts';
-import { chartHtml, chartOf, readingOf, workedFor } from './room.ts';
+import { averages, PERIODS } from './history.ts';
+import { chartHtml, chartOf, keyHtml, readingOf, workedFor } from './room.ts';
 import type { ChartView } from './room.ts';
 
 /** The rooms that can show a day of this. */
@@ -31,9 +34,29 @@ export function roomTileHtml(hass: HassStates | undefined, home: Home, room: Roo
   const note = x.metric !== 'temperature' ? [] : [
     target != null && say('Target {target}', { target: targetText(target) }), ...(typeof chart === 'string' ? [] : Object.values(workedFor(chart))),
   ].filter(Boolean).map((text) => html`<span>${text}</span>`);
-  return html`<button class="rd${x.shown ? ' sel' : ''}" aria-pressed=${x.shown} ${attributes(x.attrs)}><span class="rd-n">${room.name}</span>
+  const attrs = { 'data-tile': room.id, 'aria-pressed': `${x.shown}`, ...x.attrs };
+  return html`<button class="rd${x.shown ? ' sel' : ''}" ${attributes(attrs)}><span class="rd-n">${room.name}</span>
     ${note.length ? html`<small>${note}</small>` : ''}
     <b class="rd-v">${metricText(x.metric, readingOf(hass, room, x.metric))}</b>${chartHtml(chart, room, `day-${room.id}`, home)}</button>`;
+}
+
+/** One room with as much of a chart as there is place for, and what its lines and colours are. `back`: the button to all of them. */
+export function roomLargeHtml(hass: HassStates | undefined, home: Home, room: Room, { back, ...x }: ChartView & { back: Attributes }) {
+  const chart = chartOf(hass, home, room, x);
+  const { period } = x.past;
+  const about = say('Averages of {time}', { time: durationText(PERIODS[period].length / partsOf(x.metric, period)) });
+  return html`<section class="rd one" data-tile=${room.id} aria-label=${room.name}>
+    <div class="rd-h"><span class="rd-n">${room.name}</span><b class="rd-v">${metricText(x.metric, readingOf(hass, room, x.metric))}</b>
+      <button class="pill" ${attributes(back)}>${haIcon('mdi:view-grid-outline')}${say('All rooms')}</button></div>
+    ${chartHtml(chart, room, `day-${room.id}`, home)}${typeof chart === 'string' ? '' : keyHtml(chart, about)}</section>`;
+}
+
+/** One of the others beside it: enough to compare, and to pick it instead. */
+export function roomSmallHtml(hass: HassStates | undefined, home: Home, room: Room, x: ChartView & { attrs: Attributes }) {
+  const chart = chartOf(hass, home, room, x);
+  return html`<button class="rd few" data-tile=${room.id} ${attributes(x.attrs)}><span class="rd-n">${room.name}</span>
+    <b class="rd-v">${metricText(x.metric, readingOf(hass, room, x.metric))}</b>
+    <span class="rd-c">${typeof chart === 'string' ? '' : smallChart(chart, `day-${room.id}`, home)}</span></button>`;
 }
 
 /** The temperatures of the rooms indoors as thin lines, or nothing before there is a history. */
@@ -67,6 +90,19 @@ export const roomDaysCss = `
   .rd>:is(.cr-day,small.cr-none){grid-area:2/1/3/4;align-self:stretch;min-height:0;height:auto;margin:0}
   .rd>small.cr-none{place-self:center}
   .rd .day{grid-template-rows:minmax(0,1fr) 22px}
+  .rd.one{flex:1 0 auto;grid-template:auto minmax(130px,1fr) auto/minmax(0,1fr);gap:6px;cursor:default}
+  .rd-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+  .one .rd-n{font-size:19px}
+  .rd-h .pill{margin-left:auto;height:44px;padding:0 16px;border-radius:15px;font-size:14px}
+  .rd-h .pill ha-icon{--mdc-icon-size:19px}
+  .one>:is(.cr-day,small.cr-none){grid-area:2/1}
+  .one .cr-key{margin:0}
+  .cr-key small{margin-left:auto}
+  .rd.few{grid-template:auto minmax(0,1fr)/auto minmax(0,1fr);gap:0 10px;padding:8px 12px}
+  .few .rd-n{grid-column:1/-1;font-size:14px;font-weight:500}
+  .few .rd-v{grid-column:1;align-self:center;font-size:17px}
+  .rd-c{position:relative;align-self:stretch;margin:3px 0}
+  .rd-c svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
   .days{flex:none;width:58px;height:32px;overflow:visible}
   .days polyline{fill:none;stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 `;

@@ -45,13 +45,13 @@ export const climateCss = `
   ${onlyFor(':host(.stacked.narrow)', '.over-climate :is(.seg,#climate-period){flex:1 1 auto}')}
   ${onlyFor(':host(.isport)', `
     .over-climate .seg button{font-size:13px;padding:0 2px}
-    .over-climate #climate-period{flex-grow:1}
+    .over-climate #climate-period{flex:1 1 200px}
     .over-climate .tiles{grid-auto-rows:minmax(140px,1fr)}
     .rd{padding:10px 12px;gap:2px 8px}
-    .rd-n{font-size:15px}
-    .rd-v{font-size:16px}
+    .rd:not(.one) .rd-n{font-size:15px}
+    .rd:not(.one) .rd-v{font-size:16px}
     .rd small:not(.cr-none){display:none}
-    .rd :is(.day-y,.day-x){display:none}
-    .rd .day{display:block}
-    .rd .day-in{height:calc(100% - 10px);margin:10px 0 0}`)}
+    .rd:not(.one) :is(.day-y,.day-x){display:none}
+    .rd:not(.one) .day{display:block}
+    .rd:not(.one) .day-in{height:calc(100% - 10px);margin:10px 0 0}`)}
 `;

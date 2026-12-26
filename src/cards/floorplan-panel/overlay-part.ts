@@ -18,6 +18,8 @@ export interface Overlay {
   html(): Html;
   /** It stays as it is for now, such as while a bar is held. */
   held?(): boolean;
+  /** A step back inside it, for Escape and Back. False when there is none, and it closes. */
+  back?(): boolean;
   /** Starts its way in or `out`. Without one it shows at once, and fades out. */
   move?(box: HTMLElement, out: boolean): Motion;
   closed?(): void;
@@ -54,13 +56,14 @@ export class OverlayPart {
     else this.open(overlay);
   }
 
-  open(overlay: Overlay) {
+  /** `at once` without its way in: it was there a moment ago. */
+  open(overlay: Overlay, { atOnce = false } = {}) {
     const { box, stage } = this;
     if (!box || !stage) return;
     this.shown?.closed?.();
     this.clear();
     this.shown = overlay;
-    this.opener = this.card.shadowRoot.activeElement;
+    if (!atOnce) this.opener = this.card.shadowRoot.activeElement;
     box.className = `overlay open ${overlay.name}`;
     box.setAttribute('aria-label', overlay.title());
     stage.classList.add('covered');
@@ -68,12 +71,17 @@ export class OverlayPart {
     document.addEventListener('keydown', this.onKey);
     this.card.redraw();
     box.focus({ preventScroll: true });
-    if (overlay.move && !still()) {
+    if (overlay.move && !atOnce && !still()) {
       this.play(overlay.move(box, false), () => {
         this.settle();
         this.draw();
       });
     }
+  }
+
+  /** A step back in what lies over the plan, or its end. */
+  back() {
+    if (!this.shown?.back?.()) this.close();
   }
 
   /** `at once` without its way out: the card starts over. */
@@ -110,6 +118,13 @@ export class OverlayPart {
     this.box?.classList.remove('moving');
   }
 
+  /** What still opens is there at once: something in it was tapped. */
+  arrive() {
+    if (!this.shown || !this.motion) return;
+    this.settle();
+    this.draw();
+  }
+
   /** The plan under it can't be seen: neither a key nor a screen reader gets to its lamps. */
   private cover(on: boolean) {
     const plan = this.card.shadowRoot.getElementById('plan');
@@ -139,6 +154,6 @@ export class OverlayPart {
 
   /** Escape closes what is on top first: a panel or a pop-up. */
   private onKey = (ev: KeyboardEvent) => {
-    if (ev.key === 'Escape' && !this.card.shadowRoot.querySelector('dialog[open]')) this.close();
+    if (ev.key === 'Escape' && !this.card.shadowRoot.querySelector('dialog[open]')) this.back();
   };
 }

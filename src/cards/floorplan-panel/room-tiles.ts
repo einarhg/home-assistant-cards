@@ -1,15 +1,18 @@
 // A tile for each room over the plan, in two columns that follow the plan. A room's label on the plan opens into its tile: the tile
 // grows out of it, and its name and reading go along. On the way back the tile closes into the label.
 
-import { between, copyWords, EASE } from '../../ui/fly.ts';
+import { between, copyWords, EASE, still } from '../../ui/fly.ts';
 import { Motion } from '../../ui/motion.ts';
 import type { Span } from '../../ui/motion.ts';
 import type { HomeMap } from './card.ts';
+import { bringInto } from './page.ts';
 
 /** How long a tile is on its way, and how much later than the first one the last one leaves, in milliseconds. */
 const OPENING = { way: 320, spread: 40 }, CLOSING = { way: 230, spread: 30 };
 /** The label turns into the tile in this time, and back: half of it before the tile leaves, or once it is there again. */
 const SWAP = 80;
+/** So long does a tile take to get larger among the others, or smaller again, in milliseconds. */
+const REARRANGING = 260;
 
 /** Where in a tile the parts are, as selectors. */
 export interface TileParts { name: string; value: string; /** What the label doesn't have. */ rest: string }
@@ -21,6 +24,31 @@ export class RoomTiles {
   constructor(card: HomeMap, parts: TileParts) {
     this.card = card;
     this.parts = parts;
+  }
+
+  /**
+   * Runs `change`, after which the tile of `room` has another place and size among the others. It goes there from where it was, over the
+   * others, which fade in where they are now. What scrolled it out of sight scrolls back, and the keyboard goes along.
+   */
+  rearrange(room: string, change: () => void) {
+    const { overlay, shadowRoot } = this.card;
+    overlay.arrive();
+    const all = () => [...shadowRoot.querySelectorAll<HTMLElement>('#overlay [data-tile]')];
+    const its = () => all().find((tile) => tile.dataset.tile === room);
+    const from = its()?.getBoundingClientRect(), held = its()?.contains(shadowRoot.activeElement);
+    change();
+    const tile = its();
+    if (held) (tile?.matches('button') ? tile : tile?.querySelector('button'))?.focus({ preventScroll: true });
+    if (!tile) return;
+    bringInto(tile.closest('.tiles')!, tile);
+    bringInto(shadowRoot.getElementById('root')!, tile, shadowRoot.querySelector('.head')!.getBoundingClientRect().bottom);
+    if (!from || still()) return;
+    const fade = (el: Element, from = 0) => el.animate([{ opacity: 0 }, { opacity: 0, offset: from }, { opacity: 1 }], REARRANGING);
+    all().filter((other) => other !== tile).forEach((other) => fade(other));
+    const look = { zIndex: 1 };
+    tile.animate([{ ...look, transform: between(from, tile.getBoundingClientRect()) }, { ...look, transform: 'none' }],
+      { duration: REARRANGING, easing: EASE });
+    for (const part of tile.children) fade(part, 0.4); // it would be squeezed on the way
   }
 
   private indexOnPlan(id: string) {
