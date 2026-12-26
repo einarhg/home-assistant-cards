@@ -755,6 +755,8 @@
       "A module with an empty box is deleted when you save.": "Kóðaeiningu með tóman reit er eytt þegar þú vistar.",
       "the module {id} doesn’t run: {why}": "kóðaeiningin {id} keyrir ekki: {why}",
       "an entity ID with an optional issue kind": "auðkenni einingar, mögulega með tegund vandamáls",
+      "another editor is saving or the settings lock needs attention": "Annar ritill er að vista eða athuga þarf læsingu stillinga",
+      "Saved. Check the settings lock before saving again": "Vistað. Athugaðu læsingu stillinga áður en þú vistar aftur",
       "somebody changed the settings meanwhile": "einhver breytti stillingunum á meðan",
       "there is no connection": "engin tenging",
       "the settings have a mistake": "villa er í stillingunum",

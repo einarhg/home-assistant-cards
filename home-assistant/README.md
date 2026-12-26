@@ -11,12 +11,29 @@ file.
 | [film-follow.yaml](film-follow.yaml) | An automation | Lights that follow the film: up in a pause, down when it goes on, restored when the TV goes off |
 | [appliance-waiting.yaml](appliance-waiting.yaml) | An automation | "Laundry waiting" for an appliance that says what it does: `waiting` |
 | [appliance-waiting-power.yaml](appliance-waiting-power.yaml) | An automation | The same for an appliance on a plug that measures power |
+| [settings-lock.yaml](settings-lock.yaml) | A script | Coordinate settings saves from several browsers and the CLI |
 | [wake-up.yaml](wake-up.yaml) | An automation | The wake-up alarm of a room: `alarm` |
 
-All of them were played through on Home Assistant 2026.12, with made-up helpers in place of lamps, player, TV and appliance: every step
-of a film and of a wash, a short pause, levels changed on screen, a lamp and an appliance that go offline, a morning on a weekday and at the weekend, with
-somebody who turns a lamp off or up while it gets lighter. Do that again after
-changing one, because no test in this project runs them.
+[The Core integration test](../docs/development.md#home-assistant-core) exercises these blueprints with
+temporary helpers and a simulated light.
+
+## Coordinating settings saves
+
+For several editors, add a dedicated text helper with room for at least 32 characters. Set its current value to
+`ready`. Leave the initial value unset so a restart restores the last holder. Create a single script from
+[settings-lock.yaml](settings-lock.yaml), select the helper, and leave the script in queued mode.
+Add its script entity ID to [home.settings_lock](../docs/settings.md#home). Set it up while nobody else is editing.
+After the first save, every current card and CLI uses the lock from the previous settings, even when removing it.
+
+Each writer asks for exclusive use, reads back the dashboard, saves, verifies the result and releases its own
+claim. Other writers keep their drafts. If the helper is unavailable or the script returns no grant, saving stops.
+The script only coordinates participating writers. Raw dashboard edits, older clients and direct API writes bypass it.
+It does not grant dashboard permissions.
+
+After an interrupted save, first verify that **every** writer has finished or closed, including any CLI and
+disconnected tabs. Check the saved settings and keep a copy of any unsaved draft. Only then set the helper back
+to `ready` and reload before editing. There is no automatic timeout that could let a second writer in during a slow save.
+If the script itself is broken, repair it in Home Assistant before retrying.
 
 ## Films
 

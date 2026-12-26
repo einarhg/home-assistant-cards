@@ -1,6 +1,6 @@
 import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
-import { HomeStore, SETTINGS_KEY, SETTINGS_PAGE, saveSettings } from '../../src/home/store.ts';
+import { guardedSave, HomeStore, SETTINGS_KEY, SETTINGS_PAGE, saveSettings } from '../../src/home/store.ts';
 import type { Ask } from '../../src/home/store.ts';
 
 const named = (name: string) => ({ version: 2, rooms: { loft: { name } } });
@@ -117,4 +117,69 @@ test('a new viewer never starts with the previous viewer’s cached home', async
   assert.equal(second.home, undefined);
   await tick();
   assert.deepEqual(second.settings, named('two'));
+});
+
+test('independent clients share the configured script even if the edit removes it', async () => {
+  const old = { ...named('Base'), home: { settings_lock: 'script.guard' } };
+  let owner = '', writes = 0, data: Record<string, unknown> = { [SETTINGS_KEY]: old };
+  const entered = Promise.withResolvers<void>(), resume = Promise.withResolvers<void>();
+  const ask: Ask = async (message) => {
+    switch (message.type) {
+      case 'call_service': {
+        assert.equal(message.service, 'guard');
+        assert.equal(message.return_response, true);
+        const { writer, release } = message.service_data as { writer: string; release: boolean };
+        assert.match(writer, /^w[a-f0-9]{31}$/);
+        const granted = (release ? writer : '') === owner;
+        if (granted) owner = release ? '' : writer;
+        return { response: { granted } };
+      }
+      case 'lovelace/dashboards/list': return [{ url_path: SETTINGS_PAGE }];
+      case 'lovelace/config/save':
+        entered.resolve();
+        await resume.promise;
+        data = message.config as Record<string, unknown>;
+        writes++;
+        break;
+    }
+    return data;
+  };
+  // Bypass the same-page queue as if the calls came from a tablet and the CLI.
+  const first = guardedSave(ask, named('First'), old);
+  await entered.promise;
+  await assert.rejects(guardedSave(ask, named('Second'), old), /lock/);
+  assert.ok(owner);
+  resume.resolve();
+  await first;
+  assert.equal(owner, '');
+  await assert.rejects(guardedSave(ask, named('Late'), old), /somebody changed/);
+  assert.equal(writes, 1);
+  assert.deepEqual(data[SETTINGS_KEY], named('First'));
+});
+
+test('a missing grant blocks saving, a failed save releases, and an unlock failure warns after success', async () => {
+  const old = { ...named('Base'), home: { settings_lock: 'script.guard' } };
+  for (const failure of ['grant', 'save', 'release']) {
+    let data: Record<string, unknown> = { [SETTINGS_KEY]: old };
+    const log: string[] = [];
+    const ask: Ask = async ({ type, service_data, config }) => {
+      if (type === 'call_service') {
+        const release = (service_data as { release: boolean }).release;
+        log.push(release ? 'release' : 'grant');
+        if (failure === 'release' && release) throw new Error('Offline');
+        return failure === 'grant' ? {} : { response: { granted: true } };
+      }
+      if (type === 'lovelace/dashboards/list') return [{ url_path: SETTINGS_PAGE }];
+      if (type === 'lovelace/config/save') {
+        log.push('write');
+        if (failure === 'save') throw new Error('Refused');
+        data = config as Record<string, unknown>;
+      }
+      return data;
+    };
+    const result = saveSettings(ask, named('Next'), { settings: old });
+    if (failure === 'release') assert.match(await result ?? '', /^Saved.*lock/);
+    else await assert.rejects(result, failure === 'grant' ? /lock/ : /Refused/);
+    assert.deepEqual(log, failure === 'grant' ? ['grant'] : ['grant', 'write', 'release']);
+  }
 });

@@ -151,11 +151,11 @@ class HomeSettings extends BaseCard<object, Hass> {
   /** Saves what is open, and closes it. */
   private async save() {
     const { texts } = this;
+    let warning: string | undefined;
     this.saving = true;
     this.redraw();
     try {
-      if (texts) await homeStore.change((settings) => texts.putIn(settings));
-      else await this.saveEditor();
+      warning = texts ? await homeStore.change((settings) => texts.putIn(settings)) : await this.saveEditor();
     } catch (error) {
       return this.toast(say('Not saved: {why}', { why: error instanceof Error ? error.message : say('Home Assistant refused') }));
     } finally {
@@ -164,15 +164,17 @@ class HomeSettings extends BaseCard<object, Hass> {
     }
     this.close();
     this.redraw();
-    this.toast(say('Saved. Every dashboard shows it now'));
+    this.toast(warning ?? say('Saved. Every dashboard shows it now'));
   }
 
   private async saveEditor() {
     const { settings } = this.read(this.text ?? '');
     const broken = [...(await loadModules(isRecord(settings) ? settings.modules : undefined)).values()].find(({ trouble }) => trouble);
     if (broken) throw new Error(say('the module {id} doesn’t run: {why}', { id: broken.id, why: broken.trouble! }));
-    await saveSettings((message) => this.hass!.callWS!(message), settings, { settings: this.from });
+    const hass = this.hass!;
+    const warning = await saveSettings((message) => hass.callWS!(message), settings, { settings: this.from });
     await homeStore.load();
+    return warning;
   }
 
   override async onAction({ a }: DOMStringMap) {

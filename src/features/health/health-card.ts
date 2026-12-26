@@ -77,7 +77,7 @@ export class HealthCard extends BaseCard<Config, Hass> {
     const found = this.rows.find((g) => g.key === key);
     if (!found) return;
     try {
-      await homeStore.change((settings) => {
+      const warning = await homeStore.change((settings) => {
         const known = new Set(settings.home?.ignored_findings);
         if (ignored) toIgnore(found).forEach((id) => known.add(id));
         else for (const issue of found.issues) {
@@ -86,7 +86,7 @@ export class HealthCard extends BaseCard<Config, Hass> {
         }
         settings.home = { ...settings.home, ignored_findings: [...known] };
       });
-      this.toast(say(ignored ? '{name} is ignored' : '{name} counts again', { name: found.name }));
+      this.toast(warning ?? say(ignored ? '{name} is ignored' : '{name} counts again', { name: found.name }));
     } catch (error) {
       this.toast(say('Not saved: {why}', { why: error instanceof Error ? error.message : say('Home Assistant refused') }));
     }

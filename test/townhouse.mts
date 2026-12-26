@@ -46,5 +46,5 @@ export const townhouseStates = (): TestStates => ({
   'cover.bedroom_blind': s('open', { current_position: 70, device_class: 'blind' }), 'cover.study_blind': s('closed', { device_class: 'blind' }), 'person.robin': s('home', { friendly_name: 'Robin' }), 'person.sam': s('not_home', { friendly_name: 'Sam' }),
   'lawn_mower.garden': s('mowing', { friendly_name: 'Mower' }), 'sensor.mower_battery': s('81.4', { unit_of_measurement: '%' }),
   'sensor.feeder_scale': s('12', { unit_of_measurement: 'g' }), 'sensor.feeder_last_meal': s('07:30'), 'script.feed_the_cat': s('off'), 'button.feeder_clean': s('unknown'),
-  'script.garage_door': s('off'), 'scene.away': s('unknown'),
+  'script.save_guard': s('off'), 'script.garage_door': s('off'), 'scene.away': s('unknown'),
 });

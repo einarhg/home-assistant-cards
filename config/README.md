@@ -37,7 +37,7 @@ texts to correct.
 Pull and push always use `config/local/`, regardless of `CARDS_HOME`. Both show differences and keep backups there.
 They remember the last synchronized settings in `backups/base.json`. A first push can create missing settings.
 For an existing installation, pull before editing. If the dashboard has changed, push stops. Keep a copy of your
-edits, pull and reapply them. Pull checks the settings and stages the files together before replacing them.
+edits, pull and reapply them. Push honours the [server lock](../home-assistant/README.md#coordinating-settings-saves) when configured. Pull checks the settings and stages the files together before replacing them.
 
 ## Folders
 

@@ -31,6 +31,15 @@ The last one draws an example home into `config/townhouse/preview/`.
 
 The tools work on the home in `config/local/`. `CARDS_HOME=townhouse` picks another folder.
 
+## Home Assistant Core
+
+On Linux with Python 3.14, create a disposable virtual environment, install the version of Home Assistant
+pinned in [the test workflow](../.github/workflows/test.yml), and run `python test/integration/core.py` from the repository.
+The test starts Core with a temporary configuration and loads the blueprints through the Core loader.
+It needs no credentials or HTTP listener. It uses real service calls, helpers, triggers and scenes with a test
+light and simulated sensor changes. Allow a little over two minutes for both power thresholds.
+This job runs separately from the Node checks.
+
 ## Tests
 
 Run `npm test` before pushing. What doesn't depend on each other runs side by side, in about a minute:

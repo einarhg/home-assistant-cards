@@ -115,9 +115,9 @@ async function main() {
     checkBase(live, existsSync(baseline) ? JSON.parse(readFileSync(baseline, 'utf8')) : undefined);
     say();
     if (live !== undefined) keep(live, 'home-assistant');
-    await saveLive(ha.send, mine, { settings: live });
+    const warning = await saveLive(ha.send, mine, { settings: live });
     remember(mine);
-    console.log('saved in Home Assistant: open dashboards draw themselves again');
+    console.log(warning ?? 'saved in Home Assistant: open dashboards draw themselves again');
   } finally {
     ha.close();
   }

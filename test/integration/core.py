@@ -1,0 +1,218 @@
+"""Run the shipped blueprints in an isolated Home Assistant Core process, without a network listener."""
+import asyncio
+import logging
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from homeassistant import bootstrap, config_entries, core, loader
+from homeassistant.setup import async_setup_component
+from homeassistant.components import light
+from homeassistant.components.blueprint.models import Blueprint, BlueprintInputs
+from homeassistant.components.blueprint.schemas import BLUEPRINT_SCHEMA
+from homeassistant.util.yaml import load_yaml_dict
+
+ROOT = Path(__file__).resolve().parents[2] / "home-assistant"
+
+
+def expand(name, **inputs):
+    data = load_yaml_dict(str(ROOT / f"{name}.yaml"))
+    blueprint = Blueprint(data, schema=BLUEPRINT_SCHEMA)
+    instance = BlueprintInputs(blueprint, {"use_blueprint": {"input": inputs}})
+    instance.validate()
+    return instance.async_substitute()
+
+
+class Lamp(light.LightEntity):
+    """A dimmable test bulb registered with the real light component."""
+
+    _attr_name = "Sample"
+    _attr_should_poll = False
+    _attr_supported_color_modes = {light.ColorMode.BRIGHTNESS}
+    _attr_color_mode = light.ColorMode.BRIGHTNESS
+    _attr_is_on = True
+    _attr_brightness = 204
+
+    async def async_turn_on(self, **kwargs):
+        self._attr_is_on = True
+        self._attr_brightness = kwargs.get("brightness", self._attr_brightness)
+        self.async_write_ha_state()
+
+    async def async_turn_off(self, **kwargs):
+        self._attr_is_on = False
+        self.async_write_ha_state()
+
+
+def configuration():
+    mode = "input_select.mode"
+    return {
+        "homeassistant": {"time_zone": "Atlantic/Reykjavik", "latitude": 64.1, "longitude": -21.9},
+        "scene": [],
+        "light": [],
+        "input_select": {"mode": {"options": ["Inactive", "Film", "Intermission", "Film · Player", "Intermission · Player"]}},
+        "input_text": {"levels": {"max": 255}, "owner": {"max": 32}},
+        "input_boolean": {name: {} for name in ["wash", "load", "other", "alarm", "rang"]},
+        "input_datetime": {"wake": {"has_time": True, "has_date": False}},
+        "script": {
+            "lights": expand("film-lights", mode=mode, levels="input_text.levels", follow="Player", transition=0,
+                             lamps=[{"id": "row", "lights": ["light.sample"], "film": 20, "intermission": 60}]),
+            "guard": expand("settings-lock", holder="input_text.owner"),
+        },
+        "automation": [
+            expand("film-follow", script="script.lights", mode=mode, player="media_player.player", tv="media_player.tv", patience=0),
+            expand("appliance-waiting", state="sensor.machine", helper="input_boolean.wash", door=["binary_sensor.lid"]),
+            expand("appliance-waiting-power", power="sensor.watts", helper="input_boolean.load", pause=1),
+            expand("appliance-waiting-power", power="sensor.other", helper="input_boolean.other", pause=1),
+            expand("wake-up", time="input_datetime.wake", helper="input_boolean.alarm",
+                   also=[{"action": "input_boolean.turn_on", "target": {"entity_id": "input_boolean.rang"}}]),
+        ],
+    }
+
+
+async def run(hass):
+    loader.async_setup(hass)
+    hass.config.skip_pip = True
+    config = await hass.async_add_executor_job(configuration)
+    # Use the normal Core registries, integrations and services. Never start HTTP, discovery or the default devices.
+    hass.config_entries = config_entries.ConfigEntries(hass, config)
+    await loader.async_get_custom_components(hass)
+    assert await bootstrap.async_load_base_functionality(hass)
+    for domain in bootstrap.CORE_INTEGRATIONS:
+        assert await async_setup_component(hass, domain, config), domain
+    await bootstrap.async_process_ha_core_config(hass, config["homeassistant"])
+    hass.states.async_set("sensor.watts", "0", {"unit_of_measurement": "kW"})
+    hass.states.async_set("sensor.other", "0", {"unit_of_measurement": "W"})
+    for domain in config.keys() - {"homeassistant", "automation", "script"}:
+        assert await async_setup_component(hass, domain, config), domain
+    for domain in ["script", "automation"]:
+        assert await async_setup_component(hass, domain, config), domain
+    await hass.data[light.DATA_COMPONENT].async_add_entities([Lamp()])
+    await hass.async_start()
+    await hass.async_block_till_done()
+    assert len(hass.states.async_entity_ids("automation")) == 5, hass.states.async_entity_ids()
+    assert "http" not in hass.config.components
+    await writers(hass)
+    await films(hass)
+    await laundry(hass)
+    await wake_up(hass)
+    await power(hass)
+
+
+async def writers(hass):
+    async def claim(writer, release=False):
+        answer = await hass.services.async_call("script", "guard", {"writer": writer, "release": release},
+                                                blocking=True, return_response=True)
+        return answer["granted"]
+
+    one, two = "a" * 32, "b" * 32
+    assert not await claim(one)  # A new helper starts as unknown, never assume a missing lock is free.
+    await hass.services.async_call("input_text", "set_value", {"entity_id": "input_text.owner", "value": "ready"}, blocking=True)
+    granted = await asyncio.gather(claim(one), claim(two))
+    assert sorted(granted) == [False, True], granted
+    owner, other = (one, two) if granted[0] else (two, one)
+    assert not await claim(other, True)
+    assert not await claim(other)
+    assert await claim(owner, True)
+    assert await claim(other)
+    assert await claim(other, True)
+    print("Only one writer holds the lock and only that writer can release it")
+
+
+async def films(hass):
+    async def preset(name):
+        await hass.services.async_call("script", "lights", {"preset": name}, blocking=True)
+
+    def level():
+        return hass.states.get("light.sample").attributes["brightness"]
+
+    states = hass.states
+    states.async_set("media_player.tv", "on")
+    states.async_set("media_player.player", "playing")
+    await hass.async_block_till_done()
+    await preset("film")
+    assert level() == 51 and states.get("scene.before_film")
+    states.async_set("media_player.player", "paused")
+    await until(lambda: level() == 153)
+    states.async_set("media_player.player", "playing")
+    await hass.async_block_till_done()
+    assert level() == 51
+    states.async_set("media_player.tv", "off")
+    await hass.async_block_till_done()
+    assert level() == 204 and not states.get("scene.before_film")
+    await preset("film")
+    await hass.services.async_call("scene", "delete", {"entity_id": "scene.before_film"}, blocking=True)
+    await preset("pause")
+    assert level() == 51 and states.is_state("input_select.mode", "Inactive")
+    assert not states.get("scene.before_film")
+    print("Player pause, resume, TV off and missing scene passed")
+
+
+async def laundry(hass):
+    states = hass.states
+    for entity, value, waiting in [
+        ("sensor.machine", "unavailable", "off"), ("sensor.machine", "finished", "off"),
+        ("sensor.machine", "running", "off"), ("sensor.machine", "finished", "on"),
+        ("binary_sensor.lid", "off", "on"), ("binary_sensor.lid", "on", "off"),
+    ]:
+        states.async_set(entity, value)
+        await hass.async_block_till_done()
+        assert states.is_state("input_boolean.wash", waiting), (entity, value, waiting)
+    print("Finished load, reconnection and door passed")
+
+
+async def until(condition, seconds=5):
+    async with asyncio.timeout(seconds):
+        while not condition():
+            await asyncio.sleep(.05)
+
+
+async def wake_up(hass):
+    await hass.services.async_call("input_boolean", "turn_on", {"entity_id": "input_boolean.alarm"}, blocking=True)
+    alarm = datetime.now(timezone.utc) + timedelta(seconds=3)
+    await hass.services.async_call("input_datetime", "set_datetime", {
+        "entity_id": "input_datetime.wake", "time": alarm.strftime("%H:%M:%S"),
+    }, blocking=True)
+    await until(lambda: hass.states.is_state("input_boolean.rang", "on"))
+    print("The alarm fired at the configured helper time")
+
+
+async def power(hass):
+    # Leave the actual one-minute start and idle triggers intact. Both units run side by side.
+    helpers = ["input_boolean.load", "input_boolean.other"]
+    await hass.services.async_call("input_boolean", "turn_on", {"entity_id": helpers}, blocking=True)
+    def reading(kw, watts):
+        hass.states.async_set("sensor.watts", kw, {"unit_of_measurement": "kW"})
+        hass.states.async_set("sensor.other", watts, {"unit_of_measurement": "W"})
+
+    def both(state):
+        return all(hass.states.is_state(helper, state) for helper in helpers)
+
+    start = asyncio.get_running_loop().time()
+    reading("0.010", "10")
+    await until(lambda: both("off"), 70)
+    assert asyncio.get_running_loop().time() - start >= 59
+    await asyncio.sleep(.25)
+    reading("unavailable", "unavailable")
+    await asyncio.sleep(.2)
+    assert both("off")
+    reading("0.010", "10")
+    await asyncio.sleep(.2)
+    start = asyncio.get_running_loop().time()
+    reading("0.003", "3")
+    await until(lambda: both("on"), 70)
+    assert asyncio.get_running_loop().time() - start >= 59
+    print("W and kW both started and ended a cycle with the configured durations")
+
+
+async def main():
+    with TemporaryDirectory() as folder:
+        hass = core.HomeAssistant(folder)
+        try:
+            await run(hass)
+        finally:
+            await hass.async_stop(force=True)
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.WARNING)
+    asyncio.run(main())

@@ -408,3 +408,9 @@ test('weather warnings come from a sensor, of either kind, and not from the weat
   for (const id of ['sensor.warnings', 'binary_sensor.warnings']) assert.equal(read(id).home?.weatherWarnings, id);
   assert.deepEqual(read('weather.home').problems.map(({ path }) => path), ['home.weather_warnings']);
 });
+
+test('coordination is optional and requires a script entity', () => {
+  assert.deepEqual(problemsOf((s) => { s.home!.settings_lock = 'script.guard'; }), []);
+  assert.match(problemsOf((s) => { s.home!.settings_lock = 'scene.guard'; })[0]!, /home.settings_lock/);
+  assert.equal(readHome(readSettings('studio')).problems.length, 0);
+});

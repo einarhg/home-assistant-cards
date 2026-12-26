@@ -70,7 +70,9 @@ or later.
 
 Ask everything together, each with a suggestion, so the person can answer "fine" to most.
 
-### The questions
+#For homes with several editors, see [coordinating settings saves](../home-assistant/README.md#coordinating-settings-saves).
+
+## The questions
 
 | | Question | Suggest | Goes to |
 |---|---|---|---|

@@ -1,0 +1,52 @@
+blueprint:
+  name: One settings writer at a time
+  description: >-
+    Coordinates saves from Home cards and its command line. Give this script its own text helper set to ready
+    with room for 32 characters. If a writer disappears, check all editors before setting it back to ready.
+  domain: script
+  author: einarhg
+  source_url: https://github.com/einarhg/home-assistant-cards/blob/main/home-assistant/settings-lock.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    holder:
+      name: Current writer
+      selector:
+        entity:
+          domain: input_text
+
+# The check and the change must run together on the server, including when the callers are on different machines.
+mode: queued
+fields:
+  writer:
+    name: Writer ID
+    required: true
+    selector:
+      text:
+  release:
+    name: Release
+    required: true
+    selector:
+      boolean:
+variables:
+  helper: !input holder
+sequence:
+  - if: >-
+      {{ writer is string and writer | length == 32 and release is boolean
+         and states(helper) == (writer if release else 'ready') }}
+    then:
+      - action: input_text.set_value
+        target:
+          entity_id: !input holder
+        data:
+          value: "{{ 'ready' if release else writer }}"
+      - variables:
+          result:
+            granted: "{{ states(helper) == ('ready' if release else writer) }}"
+      - stop: Checked ownership
+        response_variable: result
+  - variables:
+      result:
+        granted: false
+  - stop: Not the current writer
+    response_variable: result

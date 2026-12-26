@@ -259,6 +259,8 @@ export const settings = object({
       + ' shows them among its warnings', entity('sensor', 'binary_sensor'))),
     outside: maybe(about('The room whose sensors are the outside reading', roomId)),
     main_room: maybe(about('The room that opens first, and the one of a room panel without its own. The first room with a light unless set', roomId)),
+    settings_lock: maybe(about('Script from the [settings lock blueprint](../home-assistant/README.md#coordinating-settings-saves).'
+      + ' Optional for homes where several browsers or the CLI save settings', entity('script'))),
     guest_mode: maybe(about('The switch for having guests. The Home Map says when it is on. For a button, put it in `actions`', entity('input_boolean'))),
     climate_modes: maybe(about('Which thermostat modes get a button. All of Home Assistant\'s own that the thermostat has unless set', list(text))),
     separate_lights: maybe(about('Lights that are no lamp on the plan count as one when they are named like "Bed 1" and "Bed 2".'

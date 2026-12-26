@@ -10,7 +10,7 @@ import { loadModules, onFailure, useModules } from './modules.ts';
 import { readHome } from './home.ts';
 import type { Home, Surroundings } from './home.ts';
 import { ownWordsIn } from './own-words.ts';
-import { isRecord } from './rules.ts';
+import { entity, isRecord } from './rules.ts';
 import type { Problem } from './rules.ts';
 import type { Settings } from './settings.ts';
 
@@ -45,13 +45,44 @@ const NEW_PAGE = {
 // Keep the caller's original base throughout the queue. Web Locks also cover other tabs of the same origin.
 let saving = Promise.resolve();
 export function saveSettings(ask: Ask, settings: unknown, from: { settings: unknown }) {
-  const write = () => writeSettings(ask, settings, from.settings);
+  const write = () => guardedSave(ask, settings, from.settings);
   const job = saving.then(async () => {
-    if (globalThis.navigator?.locks) await navigator.locks.request('home-cards-save', write);
-    else await write();
+    if (globalThis.navigator?.locks) return navigator.locks.request('home-cards-save', write);
+    return write();
   });
-  saving = job.catch(() => {});
+  saving = job.then(() => {}, () => {});
   return job;
+}
+
+/** Only the already saved home can select a lock. Its queued script checks ownership and updates the helper in one turn. */
+export async function guardedSave(ask: Ask, settings: unknown, original: unknown): Promise<string | undefined> {
+  const lock = isRecord(original) && isRecord(original.home) ? original.home.settings_lock : undefined;
+  if (lock === undefined) {
+    await writeSettings(ask, settings, original);
+    return undefined;
+  }
+  const busy = () => new Error(say('another editor is saving or the settings lock needs attention'));
+  const wrong: Problem[] = [];
+  entity('script').check(lock, 'home.settings_lock', wrong);
+  if (wrong.length || typeof lock !== 'string') throw busy();
+  // Refuse stale options before even calling a script. Check again inside the critical section.
+  if (JSON.stringify(await readSettings(ask)) !== JSON.stringify(original)) throw new Error(say('somebody changed the settings meanwhile'));
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  const writer = 'w' + Array.from(bytes, (v) => v.toString(16).padStart(2, '0')).join('').slice(1);
+  const claim = async (release: boolean) => {
+    const reply = await ask({
+      type: 'call_service', domain: 'script', service: lock.slice('script.'.length), service_data: { writer, release }, return_response: true,
+    });
+    return isRecord(reply) && isRecord(reply.response) && reply.response.granted === true;
+  };
+  if (!await claim(false)) throw busy();
+  let released = false;
+  try {
+    await writeSettings(ask, settings, original);
+  } finally {
+    released = await claim(true).catch(() => false);
+  }
+  return released ? undefined : say('Saved. Check the settings lock before saving again');
 }
 
 async function writeSettings(ask: Ask, settings: unknown, original: unknown) {
@@ -192,8 +223,9 @@ export class HomeStore {
     if (this.trouble.kind === 'wrong') throw new Error(say('the settings have a mistake'));
     const next = structuredClone(settings) as Settings;
     edit(next);
-    await saveSettings((message) => hass.callWS!(message), next, { settings });
+    const warning = await saveSettings((message) => hass.callWS!(message), next, { settings });
     await this.load();
+    return warning;
   }
 
   /**
