@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import type { ForecastEntry } from '../../src/devices/weather.ts';
 import { cloudPace } from '../../src/features/floorplan/outside/clouds.ts';
 import { haste, layersOf, slant } from '../../src/features/floorplan/outside/falling.ts';
-import { glassOf, lookOf } from '../../src/features/floorplan/outside/look.ts';
+import { floorOf, glassOf, lookOf } from '../../src/features/floorplan/outside/look.ts';
 import { REMEMBERED, snowColours, snowLying, trimWeather } from '../../src/features/floorplan/outside/lying.ts';
 import type { Spell } from '../../src/features/floorplan/outside/lying.ts';
 import { BEAT, gliding } from '../../src/features/floorplan/outside/motion.ts';
@@ -141,6 +141,16 @@ test('the sky has no steps: a little sun more is a little lighter', () => {
 test('glass is darker over a bright sky', () => {
   const at = (height: number) => glassOf(lookOf({ ...read('sunny'), sun: { height, from: 180 } }, 0));
   assert.ok(at(30) > at(0) && at(0) > at(-20));
+});
+
+test('a low sun makes the sky red, but not the floors', () => {
+  const at = (height: number, weather = 'sunny') => lookOf({ ...read(weather), sun: { height, from: 180 } }, 0);
+  const [, , horizon] = at(0).colours;
+  assert.ok(horizon[0] > horizon[2], 'the horizon is red');
+  for (const weather of ['sunny', 'cloudy', 'fog', 'snowy', 'lightning-rainy']) for (let height = -30; height <= 50; height += 1) {
+    const [red, green, blue] = floorOf(at(height, weather));
+    assert.ok(red <= green + 1 && green < blue, `${weather} at ${height}°: ${[red, green, blue].map(Math.round).join()}`);
+  }
 });
 
 test('everything moves on one beat, and what creeps takes only a few steps a second', () => {

@@ -1,7 +1,7 @@
 // What the weather looks like at this hour: the colours of the sky, the light on the clouds, and how much of each there is.
 
 import { between, smooth } from '../../../core/num.ts';
-import { blend, graded, rgba } from '../../../ui/blend.ts';
+import { blend, graded, inHueOf, rgba } from '../../../ui/blend.ts';
 import type { Rgb } from '../../../ui/blend.ts';
 import { rgbOf } from '../../../ui/colors.ts';
 import { downwards, skyColours } from '../../../ui/sky.ts';
@@ -74,8 +74,11 @@ export function skyCss({ colours }: Look, { cover, sun: { height } }: Outside, s
   return [...glows, downwards(colours)].join();
 }
 
-/** The floors: as dark as the sky, and nearly solid, so that no weather shows in the rooms. */
-export const floorCss = ({ colours: [, middle, bottom] }: Look) => rgba(blend(graded(middle, 0.8, 0.82), graded(bottom, 0.66, 0.7), 0.35), 0.95);
+/** The floors: as dark as the sky, in the hue of its top, as the red of a low sun stays outside. */
+export const floorOf = ({ colours: [top, middle, bottom] }: Look) => inHueOf(top, blend(graded(middle, 0.8, 0.82), graded(bottom, 0.66, 0.7), 0.35));
+
+/** Nearly solid, so that no weather shows in the rooms. */
+export const floorCss = (look: Look) => rgba(floorOf(look), 0.95);
 
 /** How dark the glass over the sky has to be, for white text on it. */
 export const glassOf = ({ day }: Look) => between(0.3, 0.5, day);

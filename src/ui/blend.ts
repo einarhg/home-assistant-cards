@@ -45,4 +45,10 @@ export function graded(colour: Rgb, light: number, chroma = 1): Rgb {
   return rgb([clamp(l * light, 0, 1), a * chroma, b * chroma]);
 }
 
+/** As light and as colourful as `colour`, in the hue of `like`. */
+export function inHueOf(like: Rgb, colour: Rgb): Rgb {
+  const [, a, b] = lab(like), [light, p, q] = lab(colour), much = Math.hypot(p, q) / (Math.hypot(a, b) || 1);
+  return rgb([light, a * much, b * much]);
+}
+
 export const rgba = (colour: Rgb, alpha = 1) => `rgba(${colour.map(Math.round).join()},${Number(alpha.toFixed(3))})`;
