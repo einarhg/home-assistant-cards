@@ -1,0 +1,102 @@
+// Synthetic recorder and a real mounted wall panel. Gate counts and retained resources, report machine-dependent times.
+import assert from 'node:assert/strict';
+import { setTimeout as delay } from 'node:timers/promises';
+import { chromium } from 'playwright';
+import { HOUR } from '../src/core/time.ts';
+import { ClimateHistory } from '../src/features/climate/history.ts';
+import type { Room } from '../src/home/home.ts';
+import map from './fixtures/floorplan-panel.mts';
+import { openPage, prepare, readCards } from './page.mts';
+
+async function climate() {
+  const rooms = Array.from({ length: 12 }, (_, i) => ({ temperature: 'sensor.t' + i, climate: 'climate.t' + i })) as Room[];
+  let requests = 0, pending = 0, peak = 0, bytes = 0;
+  const history = new ClimateHistory(() => {});
+  const hass = { callWS: async (message: Record<string, unknown>) => {
+    requests++;
+    peak = Math.max(peak, ++pending);
+    await delay(1);
+    const from = Date.parse(String(message.start_time)), to = Date.parse(String(message.end_time));
+    const ids = (message.statistic_ids ?? message.entity_ids) as string[];
+    const reply = Object.fromEntries(ids.map((id) => [id, message.statistic_ids
+      ? Array.from({ length: (to - from) / HOUR }, (_, i) => ({ start: from + i * HOUR, end: from + (i + 1) * HOUR, mean: 19 }))
+      : Array.from({ length: Math.ceil((to - from) / 300000) }, (_, i) => ({
+        lu: (from + i * 300000) / 1000, ...(id.startsWith('climate.') ? { s: 'heat', a: { temperature: 21 } } : { s: '20' }),
+      }))]));
+    bytes += JSON.stringify(reply).length;
+    pending--;
+    return reply;
+  } };
+  try {
+    for (const period of ['day', 'month', 'day', 'month'] as const) {
+      const start = performance.now(), before = requests, size = bytes;
+      history.connect(hass, rooms);
+      history.show(period);
+      while (pending) await delay(2);
+      assert.equal(Object.keys(history.history!.r).length, rooms.length);
+      console.log(period, { ms: +(performance.now() - start).toFixed(2), requests: requests - before, bytes: bytes - size });
+    }
+    assert.equal(requests, 2 + 1 + 174);
+    assert.ok(peak <= 13); // twelve history samples and one statistics query
+    console.log('Peak concurrent requests', peak);
+  } finally {
+    history.forget();
+  }
+}
+
+async function wall() {
+  const browser = await chromium.launch();
+  try {
+    const errors: string[] = [];
+    const page = await openPage(browser, readCards(), map, (text) => errors.push(text));
+    const scenario = map.scenarios.find(({ name }) => name === 'weather-snowing-wind')!;
+    await page.evaluate((args) => window.mount(...args), await prepare(page, map, scenario));
+    const session = await page.context().newCDPSession(page);
+    const sample = async () => {
+      await session.send('HeapProfiler.collectGarbage');
+      const { usedSize } = await session.send('Runtime.getHeapUsage');
+      const { nodes, jsEventListeners } = await session.send('Memory.getDOMCounters');
+      const pixels = await page.evaluate(() => [...window.testCard().root.querySelectorAll('canvas')]
+        .reduce((sum, el) => sum + el.width * el.height, 0));
+      return { heap: usedSize, nodes, listeners: jsEventListeners, pixels };
+    };
+    const update = (hours: number) => page.evaluate(async (n) => {
+      const { card } = window.testCard();
+      const start = Date.now();
+      const times = [];
+      for (let i = 1; i <= n; i++) {
+        const now = start + i * 3600000;
+        Date.now = () => now;
+        const { hass } = card;
+        const id = 'weather.demo_forecast_home', weather = hass.states[id]!;
+        const before = performance.now();
+        card.hass = { ...hass, states: { ...hass.states, [id]: { ...weather,
+          attributes: { ...weather.attributes, wind_speed: 4 + i % 16, temperature: i % 12 - 5 } } } };
+        times.push(performance.now() - before);
+        if (i % 6 === 0) await new Promise(requestAnimationFrame);
+      }
+      return times;
+    }, hours);
+    await update(48);
+    const base = await sample();
+    console.log('Chromium', browser.version(), 'after warmup', base);
+    const times: number[] = [];
+    for (let day = 5; day <= 30; day += 5) {
+      times.push(...await update(120));
+      console.log('Simulated day', day, await sample());
+    }
+    times.sort((a, b) => a - b);
+    console.log('Synchronous update ms', { median: times[360], p95: times[684] });
+    const last = await sample();
+    assert.deepEqual(errors, []);
+    assert.ok(last.nodes < base.nodes + 1000);
+    assert.ok(last.listeners < base.listeners + 100);
+    assert.ok(last.heap < base.heap + 8 * 1024 ** 2);
+    assert.ok(last.pixels <= base.pixels * 2);
+  } finally {
+    await browser.close();
+  }
+}
+
+await climate();
+await wall();

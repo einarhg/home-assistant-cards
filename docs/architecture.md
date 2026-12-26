@@ -73,6 +73,9 @@ What goes wrong most often:
 - **Units.** Sensors are already in Home Assistant's unit. Compare and colour in °C with `celsius`, and write areas and
   times with `areaText` and `timeText`.
 - **Say that something worked only when Home Assistant accepted it:** `card.report(card.call(…), 'Done')`.
+- **Climate history.** Keep at most one completed week and month per set of entities for an hour. Switching
+  periods cancels further batches. Changing entities or forgetting a home discards both. The last day still
+  refreshes independently. See the [performance check](development.md#performance).
 - **Late answers.** Use one `HistoryRequest` per history stream and a `ForecastFeed` for weather. Cancel requests and
   close subscriptions in `stop()`. An answer for the old settings must never reach the new view.
 - **What moves on its own on the plan** gets a drawing for itself, or is a small box over the plan (`plan-view.ts`). Firefox paints a

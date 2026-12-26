@@ -8,6 +8,7 @@
     "build": "node tools/build.mts",
     "typecheck": "tsc -p tsconfig.browser.json && tsc -p tsconfig.node.json",
     "test": "node test/check.mts",
+    "test:performance": "npm run build && node test/performance.mts",
     "test:behavior": "node test/check.mts --behavior",
     "test:update": "node test/check.mts --update",
     "settings": "node tools/settings.mts",

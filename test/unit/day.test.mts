@@ -162,6 +162,11 @@ test('a week has the averages before the last day, and the last day as it was', 
   assert.deepEqual(averages(past.history!, 'sensor.den', 7), [18, 18, 18, 18, 18, 18, 21]);
   assert.deepEqual(past.spells['climate.den']!.map(({ from, to, target }) => [(from - now) / HOUR, (to - now) / HOUR, target]), [[-168, -72, 19], [-72, 0, 22]]);
   asked.length = 0;
+  past.show('day');
+  past.show('week');
+  await settled();
+  assert.equal(asked.length, 0, 'switching back reuses a completed week');
+  assert.deepEqual(averages(past.history!, 'sensor.den', 7), [18, 18, 18, 18, 18, 18, 21]);
   t.mock.timers.tick(300000);
   await settled();
   assert.deepEqual(asked, ['history 0', 'history 0'], 'before the last day nothing is new yet');
@@ -170,5 +175,15 @@ test('a week has the averages before the last day, and the last day as it was', 
   assert.ok(asked.includes('recorder 168'), 'an hour later there is');
   past.show('day');
   assert.equal(past.history!.end - past.history!.start, 24 * HOUR);
+  asked.length = 0;
+  past.show('month');
+  past.show('day');
+  await settled();
+  assert.ok(asked.length <= 13, 'leaving a month cancels any further batches');
+  past.show('week');
+  past.connect(hass, [{ temperature: 'sensor.new' }] as Room[]);
+  assert.equal(past.history, undefined);
+  await settled();
+  assert.ok(asked.includes('recorder 168'), 'another room needs its own history');
   past.close();
 });

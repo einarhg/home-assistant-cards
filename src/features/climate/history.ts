@@ -94,7 +94,8 @@ export class ClimateHistory {
   private thermostats = new DayRequest({ no_attributes: false });
   /** What came before the last day. */
   private earlier: { sensors?: HistoryResult; thermostats?: HistoryResult } = {};
-  private earlierAt = 0;
+  // At most two completed answers for the current rooms, one for each longer period.
+  private cache = new Map<Period, { at: number; sensors: HistoryResult; thermostats: HistoryResult }>();
   /** Only the newest question about it counts, and none after it was closed. */
   private asked = 0;
   private hass: Hass | undefined;
@@ -109,8 +110,9 @@ export class ClimateHistory {
   /** Goes as far back as this from now on. The last day shows at once, and the rest when it is there. */
   show(period: Period) {
     if (period === this.period) return;
+    this.asked++;
     this.period = period;
-    this.dropEarlier();
+    this.earlier = {};
     this.askEarlier();
     this.join();
   }
@@ -122,7 +124,11 @@ export class ClimateHistory {
     const shown = [...ids.sensors, ...ids.thermostats].join();
     if (!hass?.callWS || this.shown === shown) return;
     this.close();
-    if (shown !== [...this.ids.sensors, ...this.ids.thermostats].join()) this.dropEarlier();
+    if (shown !== [...this.ids.sensors, ...this.ids.thermostats].join()) {
+      this.dropEarlier();
+      this.history = undefined;
+      this.spells = {};
+    }
     this.shown = shown;
     this.ids = ids;
     if (!shown) return;
@@ -156,22 +162,31 @@ export class ClimateHistory {
 
   private dropEarlier() {
     this.earlier = {};
-    this.earlierAt = 0;
+    this.cache.clear();
   }
 
   /** Loads what came before the last day, and again once it is an hour old: until then there is nothing new. */
   private askEarlier() {
     const { hass, period, ids } = this;
     const now = Date.now();
-    if (!hass || !this.shown || period === 'day' || now - this.earlierAt < HOUR) return;
+    if (!hass || !this.shown || period === 'day') return;
+    const cached = this.cache.get(period);
+    if (cached && now >= cached.at && now - cached.at < HOUR) {
+      this.earlier = cached;
+      return;
+    }
+    this.cache.delete(period);
+    const answer: ClimateHistory['earlier'] = {};
     const { length, every } = PERIODS[period];
     const [start, end] = [now - length, now - DAY];
     const nth = ++this.asked;
     const wanted = () => nth === this.asked;
     const got = (what: ClimateHistory['earlier']) => {
       if (!wanted()) return;
+      Object.assign(answer, what);
       this.earlier = { ...this.earlier, ...what };
-      if (this.earlier.sensors && this.earlier.thermostats) this.earlierAt = now;
+      const { sensors, thermostats } = answer;
+      if (sensors && thermostats) this.cache.set(period, { at: now, sensors, thermostats });
       this.join();
     };
     // Each one stands for the time around it.

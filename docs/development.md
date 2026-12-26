@@ -31,6 +31,19 @@ The last one draws an example home into `config/townhouse/preview/`.
 
 The tools work on the home in `config/local/`. `CARDS_HOME=townhouse` picks another folder.
 
+## Performance
+
+Run `npm run test:performance` separately with Chromium installed. It measures the climate model with twelve
+thermostats and twelve temperature sensors, five-minute readings and 1 ms simulated transport. A cold month adds
+175 queries to the day's two (174 sample times and one statistics request). A return within the hour adds none.
+The test checks counts and concurrency. Times include generating the replies and vary by machine.
+
+A second check mounts the snowy Home Map, warms up for 48 hourly updates, then sends another 720. Every five
+simulated days it collects garbage and records retained heap, DOM nodes, listeners and canvas pixels. The final
+sample allows growth under 8 MiB, 1,000 nodes and 100 listeners, and at most double the canvas area. These are
+regression limits for this fixture. The timing measures synchronous state updates. Accelerating the clock does
+not measure a month of real timers, battery consumption, painting or GPU use on a tablet.
+
 ## Home Assistant Core
 
 On Linux with Python 3.14, create a disposable virtual environment, install the version of Home Assistant
