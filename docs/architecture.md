@@ -62,7 +62,9 @@ at `model.ts` for what the map shows and when it redraws, and at `actions.ts` fo
 What goes wrong most often:
 
 - **The signature** must include every entity the card shows, with its attributes. Devices know theirs: `watches`. An
-  entity that isn't in the signature freezes on the screen.
+  entity that isn't in the signature freezes on the screen. The Home Map gets its light dependencies from
+  `watchedLights` in the lights feature, using the same rows as the open list. The device's `lightTree` traversal
+  supplies both the bulbs for brightness and every group whose membership can change.
 - **Missing isn't zero.** Use `isMissing` and `numberOf`, and show "–" or nothing.
 - **There may be none, one or several** of each device. Loop over `devicesOf(home, kind)`. Name them once there are two.
 - **Texts** go through `say`, when they are drawn and not before. [How](../languages/README.md#for-whoever-changes-the-code).

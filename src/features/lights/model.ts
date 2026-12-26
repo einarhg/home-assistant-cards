@@ -6,13 +6,14 @@ import { attrOf, stateObj, stateOf } from '../../core/ha.ts';
 import type { HassState, HassStates } from '../../core/ha.ts';
 import { cap } from '../../core/text.ts';
 import { lampState } from '../../devices/light/lamps.ts';
-import { brightnessOf, brightnessPct, lightMembers } from '../../devices/light/lights.ts';
-import { nameOf, withoutRoom } from '../../devices/light/scenes.ts';
+import { brightnessOf, brightnessPct, lightMembers, lightTree } from '../../devices/light/lights.ts';
+import { nameOf, sceneIds, withoutRoom } from '../../devices/light/scenes.ts';
 import { lampsOnPlan, roomLamp } from '../../home/home.ts';
 import type { Home, HomeLamp, Room } from '../../home/home.ts';
 
 /** A room and the lamps that count as its light. A room of the floor plan is one. */
 export type LightRow = Pick<Room, 'id' | 'name' | 'icon' | 'scenes' | 'favourites'> & { lamps: HomeLamp[] };
+export interface LightList { rows: LightRow[]; row: LightRow }
 type LitRoom = Home['lit'][number];
 
 /** The floor plan's rooms with lamps, then the rooms whose lights aren't on the plan. */
@@ -20,6 +21,15 @@ export function lightRows({ floors, lit }: Pick<Home, 'floors' | 'lit'>): LightR
   const plan = floors.flatMap((floor) => floor.rooms).filter((room) => room.lamps.length);
   const others = lit.filter((room) => !plan.some(({ id }) => id === room.id));
   return [...plan, ...others.map((room) => ({ ...room, lamps: [roomLamp(room)] }))];
+}
+
+/** The plan and the lights list share one traversal. The list includes undrawn rooms and its all-off
+ * control reads every group. A room sheet also shows unplaced lights and scenes. */
+export function watchedLights(hass: HassStates | undefined, home: Home, sheet?: Room, list?: LightList) {
+  const lamps = list ? list.rows.flatMap(({ lamps }) => lamps) : lampsOnPlan(home);
+  const groups = list ? home.lit : home.lit.filter(({ id }) => id === sheet?.id);
+  const roots = [...lamps, ...groups.map(roomLamp)].flatMap(({ lights }) => lights);
+  return [...lightTree(hass, roots).ids, ...sceneIds(hass, sheet), ...(list ? sceneIds(hass, list.row) : [])];
 }
 
 /** A room's lights: its group's members and its extra lights, by name (numbers in order). */

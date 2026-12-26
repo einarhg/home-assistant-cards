@@ -239,7 +239,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   }
 
   override signature() {
-    return this.model.signature(this.music.speakers()) + this.climate.signature() + this.lights.signature() + this.clean.signature();
+    return this.model.signature(this.music.speakers(), this.lights.showing) + this.climate.signature() + this.clean.signature();
   }
 
   /** The page for this floor. It is drawn once, and then its parts draw what is in it. */

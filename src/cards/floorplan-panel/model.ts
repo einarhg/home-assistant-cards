@@ -9,14 +9,14 @@ import type { Appliance } from '../../devices/appliance/index.ts';
 import { readThermostat } from '../../devices/climate/thermostat.ts';
 import type { Target } from '../../devices/climate/thermostat.ts';
 import { lampState, lampTarget } from '../../devices/light/lamps.ts';
-import { lightMembers } from '../../devices/light/lights.ts';
-import { sceneIds } from '../../devices/light/scenes.ts';
 import { watches as watchesOther } from '../../devices/other/index.ts';
 import { filmSetup } from '../../devices/player/film.ts';
 import { playerSignature } from '../../devices/player/player.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 import { moduleOf } from '../../devices/vacuum/index.ts';
 import type { ForecastHass } from '../../devices/weather.ts';
+import { watchedLights } from '../../features/lights/model.ts';
+import type { LightList } from '../../features/lights/model.ts';
 import { devicesIn, devicesOf, floorOf } from '../../home/home.ts';
 import type { Device, Floor, Home, Lamp, MapRoom } from '../../home/home.ts';
 import { outsideReading, roomReadings } from '../../home/rooms.ts';
@@ -62,19 +62,16 @@ export class PlanModel {
 
   // Keep all attributes of the entities in this plan. A changed coordinate or
   // sun azimuth matters even if the state string hasn't changed.
-  signature(speakers: string[]) {
+  signature(speakers: string[], list?: LightList) {
     const { hass, home, room } = this;
     const { player, tv } = filmSetup(home);
     const { saved, mode, script, lamps = [] } = home.films ?? {};
     const ids = new Set<string | undefined>([home.sun, home.weather, home.weatherWarnings, home.guestMode, player, tv, saved, mode, script,
       ...lamps.flatMap(({ lights }) => lights), ...speakers,
-      ...home.devices.flatMap(watched), ...home.actions.map(({ run }) => run), ...sceneIds(hass, room)]);
+      ...home.devices.flatMap(watched), ...home.actions.map(({ run }) => run), ...watchedLights(hass, home, room, list)]);
     for (const r of home.rooms) for (const id of [r.temperature, r.humidity, r.climate, ...r.presence]) ids.add(id);
-    // The sheet also shows lights that are no lamp on the plan.
-    if (room?.light) for (const id of lightMembers(hass, [room.light, ...room.moreLights])) ids.add(id);
-    for (const { lamps } of home.floors.flatMap((floor) => floor.rooms)) for (const lamp of lamps) lamp.lights.forEach((id) => ids.add(id));
     return JSON.stringify([
-      this.floor.id, room?.id, this.portrait, outsideReading(hass, home),
+      this.floor.id, room?.id, list?.row.id, this.portrait, outsideReading(hass, home),
       devicesOf(home, 'appliance').map((appliance) => this.applianceText(appliance)),
       devicesOf(home, 'vacuum').map((vacuum) => isDelayed(hass, vacuum)),
       home.rooms.filter((r) => r.outdoor).map((r) => roomReadings(hass, r).temp),

@@ -215,7 +215,21 @@ test('map invalidation includes attribute-only changes and ignores unrelated sta
   const signature = () => new PlanModel(hass, home, floor, null).signature([]);
   const first = signature();
   hass.states['sensor.unrelated'] = state({ x: 1 });
+  hass.states['light.unrelated'] = state({ brightness: 3 });
   assert.equal(signature(), first);
+  const group = floor.rooms.flatMap(({ lamps }) => lamps)[0]!.lights[0]!;
+  hass.states[group] = state({ entity_id: ['light.nested'] });
+  hass.states['light.nested'] = state({ entity_id: [group, 'light.leaf'] });
+  const nested = signature();
+  hass.states['light.leaf'] = state({ brightness: 1 });
+  assert.notEqual(signature(), nested);
+  const member = signature();
+  hass.states['light.nested'] = state({ entity_id: ['light.leaf', group] });
+  assert.notEqual(signature(), member, 'nested group attributes matter even with identical leaves');
+  hass.states[group] = state({ entity_id: [] });
+  const removed = signature();
+  hass.states['light.leaf'] = state({ brightness: 2 });
+  assert.equal(signature(), removed, 'departed members no longer invalidate the map');
   for (const [id, key] of [[home.sun, 'azimuth'], [robot.entities!.dock_position!, 'x'], [robot.entities!.position!, 'y']] as const) {
     assert.ok(id && key);
     hass.states[id] = state({ [key]: 1 });

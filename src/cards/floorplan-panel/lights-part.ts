@@ -1,13 +1,12 @@
 // Lights: the plan shows only light, and the rooms' names say how bright they are. A tap on a room opens it in the side panel, a
 // drag across it dims it. The panel's button for all rooms turns what is on the plan into a list over it (features/lights/rooms.ts).
 
-import { attrOf } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
 import { say, sayCount } from '../../core/say.ts';
 import { setBrightness } from '../../devices/light/brightness.ts';
 import { lampState, roomLights } from '../../devices/light/lamps.ts';
-import { brightnessTargets, lightMembers } from '../../devices/light/lights.ts';
-import { SceneList, sceneIds } from '../../devices/light/scenes.ts';
+import { brightnessTargets, lightTree } from '../../devices/light/lights.ts';
+import { SceneList } from '../../devices/light/scenes.ts';
 import { lampsIn, lampsShown, lightRows, together } from '../../features/lights/model.ts';
 import type { LightRow } from '../../features/lights/model.ts';
 import { roomHeadHtml, roomLightsHtml } from '../../features/lights/room.ts';
@@ -31,7 +30,7 @@ const every = () =>
 /** The states with some lights at another level. */
 export function atLevel(hass: MapHass, ids: readonly string[], level: number): MapHass {
   const states = { ...hass.states };
-  for (const id of new Set([...ids, ...lightMembers(hass, ids)])) {
+  for (const id of lightTree(hass, ids).ids) {
     const s = states[id];
     if (!s || s.state === 'unavailable') continue;
     states[id] = { ...s, state: level ? 'on' : 'off', attributes: { ...s.attributes, brightness: level ? Math.round(level * 2.55) : null } };
@@ -92,16 +91,9 @@ export class LightsPart {
     card.redraw();
   }
 
-  /** What this part shows beyond the plan's own lamps. */
-  signature() {
-    const { card, card: { hass, home }, row } = this;
-    if (!this.open || !row) return '';
-    const room = home.lit.find(({ id }) => id === row.id);
-    const group = room ? [room.light, ...room.moreLights] : [];
-    // The summary and the open list both display levels for every row, including rooms without drawn lamps.
-    const all = this.rows.flatMap(({ lamps }) => lamps.flatMap(({ lights }) => lights));
-    const shown = [...new Set([...all, ...lightMembers(hass, [...all, ...group]), ...sceneIds(hass, row)])];
-    return JSON.stringify([row.id, card.sigOf(hass, shown), group.map((id) => attrOf(hass, id, 'entity_id'))]);
+  get showing() {
+    const row = this.open && this.row;
+    return row ? { rows: this.rows, row } : undefined;
   }
 
   /** A finger that went down at `x` moves sideways over a room of the plan: its light follows. */

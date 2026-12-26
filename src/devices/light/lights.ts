@@ -50,7 +50,7 @@ export const isDimmable = (hass: StateSource, id?: string) => {
 };
 
 /** Expand real and synthetic light groups, including nested groups, once per member. */
-export function lightMembers(hass: StateSource, ids: readonly string[]) {
+export function lightTree(hass: StateSource, ids: readonly string[]) {
   const seen = new Set<string>();
   const leaves: string[] = [];
   function visit(id: string) {
@@ -61,7 +61,12 @@ export function lightMembers(hass: StateSource, ids: readonly string[]) {
     else for (const member of members) if (typeof member === 'string') visit(member);
   }
   ids.forEach(visit);
-  return leaves;
+  return { ids: seen, leaves };
+}
+
+/** Targets of a group command, without intermediate groups. */
+export function lightMembers(hass: StateSource, ids: readonly string[]) {
+  return lightTree(hass, ids).leaves;
 }
 
 /** Keep a group command when the whole group can dim. Split mixed groups. */

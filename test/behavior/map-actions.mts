@@ -29,6 +29,20 @@ export const mapActions: Behavior[] = [
         card.hass = { ...h, states: { ...h.states, 'light.demo_kitchen': { state: 'on', attributes: { brightness: 173 } } } };
       });
       assert.equal(await kitchen.locator('.lvb-v').textContent(), '68%');
+      await page.evaluate(() => {
+        const { card } = window.testCard(), h = card.hass;
+        card.hass = { ...h, states: { ...h.states,
+          'light.demo_kitchen': { state: 'on', attributes: { entity_id: ['light.group'] } },
+          'light.group': { state: 'on', attributes: { entity_id: ['light.bulb'] } },
+          'light.bulb': { state: 'on', attributes: { brightness: 51 } },
+        } };
+      });
+      assert.equal(await kitchen.locator('.lvb-v').textContent(), '20%');
+      await page.evaluate(() => {
+        const { card } = window.testCard(), h = card.hass;
+        card.hass = { ...h, states: { ...h.states, 'light.bulb': { state: 'on', attributes: { brightness: 102 } } } };
+      });
+      assert.equal(await kitchen.locator('.lvb-v').textContent(), '40%');
     },
   },
   {
