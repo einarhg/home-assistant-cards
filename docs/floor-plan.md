@@ -36,7 +36,8 @@ Run `npm run plan` after each one, and look at `config/local/preview/<floor>.png
    a `hinge` (`from` or `to`) and a `swing`: stand at `from`, look towards `to`, and say to which side it opens. A `gap`
    is a doorway without a door. Interior doors are 0.8 to 0.9 m wide.
    A window with several panes has `posts`, each a point on it: a sun that is not low draws their shadows on the floor.
-5. **Outside.** A balcony or garden is a room with `outdoor: true` in `rooms`. Its open sides are `walls.railing`.
+5. **Outside.** A balcony or garden is a room with `outdoor: true` in `rooms`. Its open sides are `walls.railing`. With a roof or another
+   balcony above it, it is `roofed`, and `railing_height` is how high a solid railing is. The sun comes in between the two.
    [Rain, snow and lamplight](cards.md#what-it-is-like-outside) reach its floor.
 6. **Lamps.** Where they hang, with their light entities. `glow` is how far they shine: 250 for a ceiling lamp, 110 for
    a small one. Lamps you can't place from the map: put them where they make sense, and ask. Keep them 60 units apart,

@@ -31,6 +31,10 @@ export interface Room {
   /** Its wake-up alarm: the helpers that keep its time and what it does. */
   alarm?: RoomSettings['alarm'];
   outdoor: boolean;
+  /** An outdoor room with a roof above it. */
+  roofed: boolean;
+  /** How high its railing keeps the sun out, in metres. */
+  railingHeight: number;
   shower: boolean;
 }
 
@@ -158,7 +162,7 @@ function room(id: string, set: RoomSettings, areas: Surroundings['areas']): Room
     humidity: set.humidity ?? area?.humidity_entity_id ?? undefined,
     climate: set.climate, valve: set.valve, presence: set.presence ?? [],
     scenes: set.scenes ?? set.light?.replace(/^\w+\./, ''), favourites: set.favourite_scenes ?? [], alarm: set.alarm,
-    outdoor: !!set.outdoor, shower: !!set.shower,
+    outdoor: !!set.outdoor, roofed: !!set.roofed, railingHeight: set.railing_height ?? 0, shower: !!set.shower,
   };
 }
 

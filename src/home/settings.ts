@@ -46,6 +46,8 @@ const room = object({
     minutes: maybe(about('A helper with how many minutes that takes', entity('input_number'))),
   }))),
   outdoor: maybe(about('A balcony, terrace or garden. Its sensors are the outside reading if `home.outside` names it', flag)),
+  roofed: maybe(about('An outdoor room with a roof or another balcony above it, out to its open sides. A high sun gets in only below its edge', flag)),
+  railing_height: maybe(about('How high the railing of an outdoor room keeps the sun out, in metres. Leave it out for one of glass or bars', positive)),
   shower: maybe(about('Draws steam while somebody showers, from the humidity', flag)),
 });
 

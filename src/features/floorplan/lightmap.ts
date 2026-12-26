@@ -9,7 +9,8 @@
 // (several ms).
 //
 // Outdoor rooms get sunlight over their open sides rather than through windows; windowless rooms get no sun or moon. A door to an outdoor
-// room is of glass: light falls in from the threshold on, and as far as through a window.
+// room is of glass: light falls in from the threshold on, and as far as through a window. The railing of a balcony and the edge of its
+// roof stand in the sun for its floor and for the rooms behind it.
 
 import { centre, cross, hitBefore, hitBesides, through } from './light-grid.ts';
 import type { LampCell, LightGrid } from './light-grid.ts';
@@ -156,6 +157,8 @@ export function spread(g: LightGrid, src: Float32Array, times: number) {
   return b;
 }
 
+/** How high the roof of a balcony is, and the walls of the home, in metres. */
+const STOREY = 2.5;
 /** How wide the shadow of a post between two panes is, in metres. */
 const POST = 0.13;
 
@@ -173,7 +176,8 @@ export function sunlight(g: LightGrid, sun: Sun) {
   const tn = Math.tan((Math.max(sun.el, 1) * Math.PI) / 180);
   const L2w = Math.min(560, (2.1 / tn) * g.unitsPerMetre);
   const L1w = Math.min(L2w * 0.15, (0.5 / tn) * g.unitsPerMetre);
-  const L2b = Math.min(700, (2.1 / tn) * g.unitsPerMetre);
+  // As far from its edge as the sun gets in under a roof, and as long as the shadow of the home on what is open to the sky
+  const under = (STOREY / tn) * g.unitsPerMetre;
   const strength = g.openings.map((o) => {
     const f = sun.sx * o.nx + sun.sy * o.ny;
     return f <= 0.05 ? 0 : Math.min(1, sun.k * (0.4 + 0.6 * f) * (o.outdoor ? 0.6 : 1));
@@ -181,6 +185,9 @@ export function sunlight(g: LightGrid, sun: Sun) {
   // Across the whole plan: a wall stops the sun however far away it is. How far in the sun gets is up to L1 and L2.
   const reach = Math.hypot(g.w, g.h) * g.cell;
   const direct = new Float32Array(N), { sharp } = sun;
+  const edges = g.openings.filter(({ rail, roofed }) => rail || roofed);
+  /** On what lies open to the sky. */
+  const sky = Math.min(1, sun.k * 0.6);
   for (let k = 0; k < N; k++) {
     const room = g.room[k]!;
     if (room < 0 || g.dark[room]) continue;
@@ -200,11 +207,22 @@ export function sunlight(g: LightGrid, sun: Sun) {
         o = n;
       }
     }
+    // The sun comes in over the railing of a balcony, and below the edge of its roof: the floor, windows and doors behind them alike
+    if (edges.some((edge) => {
+      const away = cross(px, py, qx, qy, edge.s) * reach;
+      return away >= 0 && (away < (edge.rail / tn) * g.unitsPerMetre || (edge.roofed && away > under));
+    })) continue;
+    if (outside && !g.roofed[room]) {
+      // Open to the sky: only a wall that is near enough stands in the sun
+      const near = under / reach;
+      if (sky && !hitBefore(g.walls, px, py, qx, qy, near) && !hitBefore(g.windows, px, py, qx, qy, near)) direct[k] = sky;
+      continue;
+    }
     if (o < 0) continue;
     const t = tOpen * reach;
     const bal = g.openings[o]!.outdoor;
     const L1 = bal ? 0 : L1w;
-    const L2 = bal ? L2b : L2w;
+    const L2 = bal ? under : L2w;
     // Below its sill a window is wall, and a door is glass
     if ((t < L1 && !g.openings[o]!.door) || t > L2) continue;
     // anything in the way: a wall (also beyond the opening, e.g. the balcony's side wall in front of a

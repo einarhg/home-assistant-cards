@@ -273,6 +273,15 @@
             "type": "boolean",
             "description": "A balcony, terrace or garden. Its sensors are the outside reading if `home.outside` names it"
           },
+          "roofed": {
+            "type": "boolean",
+            "description": "An outdoor room with a roof or another balcony above it, out to its open sides. A high sun gets in only below its edge"
+          },
+          "railing_height": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "How high the railing of an outdoor room keeps the sun out, in metres. Leave it out for one of glass or bars"
+          },
           "shower": {
             "type": "boolean",
             "description": "Draws steam while somebody showers, from the humidity"

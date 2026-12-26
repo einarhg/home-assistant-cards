@@ -278,24 +278,47 @@ test('a high sun draws the posts of a window on the floor, and a low one is too 
   assert.deepEqual(at(divided, 10), at(plain, 10));
 });
 
-test('the sun comes in through a balcony door from the threshold on, and as far as through the window beside it', () => {
+/** A kitchen with a window and a door to a balcony south of it, 200 units deep. */
+function byBalcony(more: { roofed?: boolean; railingHeight?: number } = {}) {
   const kitchen = [[0, 0], [600, 0], [600, 400], [0, 400]] as const, balcony = [[0, 400], [600, 400], [600, 600], [0, 600]] as const;
   const set = {
     id: 'one', view: [0, 0, 600, 600] as const, rooms: {},
     walls: { outer: [[[0, 400], [0, 0], [600, 0], [600, 400]]], inner: [[[0, 400], [600, 400]]], railing: [[[0, 400], [0, 600], [600, 600], [600, 400]]] },
     openings: [{ type: 'window', from: [80, 400], to: [240, 400] }, { type: 'door', from: [340, 400], to: [420, 400] }],
   };
-  const rooms = [{ outline: kitchen, windowless: false, outdoor: false }, { outline: balcony, windowless: false, outdoor: true }];
+  const rooms = [{ outline: kitchen, windowless: false, outdoor: false }, { outline: balcony, windowless: false, outdoor: true, ...more }];
   const grid = lightGrid({ ...geometry(set as never), cell: 8, unitsPerMetre: 85, rooms });
+  /** Between how many metres north of a line there is sun at noon: of the wall, or of the railing on the balcony. */
+  return (height: number, x: number, line: 400 | 600) => {
+    const light = sunlight(grid, { ...sky(180, height, 1), sharp: true });
+    const lit = Array.from({ length: line / 8 }, (_, j) => j).filter((j) => (j + 0.5) * 8 > line - (line === 600 ? 200 : 400) && light[j * grid.w + Math.floor(x / 8)]! > 0.4);
+    const metres = lit.map((j) => (line - (j + 0.5) * 8) / 85);
+    return { near: Math.min(...metres), far: Math.max(...metres) };
+  };
+}
+
+test('the sun comes in through a balcony door from the threshold on, and as far as through the window beside it', () => {
+  const lit = byBalcony();
   for (const height of [20, 35, 49]) {
-    const light = sunlight(grid, sky(180, height));
-    /** Between how many units from the wall there is sun. */
-    const lit = (x: number) => {
-      const from = Array.from({ length: 50 }, (_, j) => j).filter((j) => light[j * grid.w + Math.floor(x / 8)]! > 0.2).map((j) => 400 - (j + 0.5) * 8);
-      return { near: Math.min(...from), far: Math.max(...from) };
-    };
-    const [window, door] = [lit(160), lit(380)];
-    assert.ok(Math.abs(window.far - door.far) <= 16, `${height}°: ${window.far} and ${door.far} far in`);
-    assert.ok(door.near < 12 && window.near > door.near + 8, `${height}°: from ${window.near} and ${door.near}`);
+    const [window, door] = [lit(height, 160, 400), lit(height, 380, 400)];
+    assert.ok(Math.abs(window.far - door.far) <= 0.19, `${height}°: ${window.far} and ${door.far} m in`);
+    assert.ok(door.near < 0.15 && window.near > door.near + 0.09, `${height}°: from ${window.near} and ${door.near} m`);
   }
+});
+
+test('a balcony has sun over its railing and under its roof, and so have the rooms behind it', () => {
+  const [open, roofed, both] = [byBalcony(), byBalcony({ roofed: true }), byBalcony({ roofed: true, railingHeight: 1.1 })];
+  const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 0.25, `${a}, not ${b}`);
+  // Without either the sun is on all of it
+  near(open(55, 300, 600).near, 0);
+  near(open(55, 300, 600).far, 200 / 85);
+  // At 55° it gets 2.5 / tan 55° = 1.75 m in below the edge of the roof, and 0.77 m of that lie behind the railing
+  near(roofed(55, 300, 600).far, 1.75);
+  near(both(55, 300, 600).near, 0.77);
+  // The wall is 2.35 m behind the edge: a sun this high doesn't get in, and one of 30° gets 4.33 m from the edge
+  assert.equal(roofed(55, 380, 400).far, -Infinity);
+  assert.ok(open(55, 380, 400).far > 1);
+  near(roofed(30, 380, 400).far, 4.33 - 200 / 85);
+  // One of 20° is over the railing only 3.02 m in
+  near(both(20, 380, 400).near, 3.02 - 200 / 85);
 });

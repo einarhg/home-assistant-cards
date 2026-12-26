@@ -7,11 +7,14 @@ import type { Line, Point } from '../../home/plan.ts';
 
 /** A straight piece: vertical (v) or horizontal at c from a to b, or at any other angle from p to q. */
 export type Segment = { v: boolean; c: number; a: number; b: number } | { p: Point; q: Point };
-type GridRoom = Pick<MapRoom, 'outline' | 'windowless' | 'outdoor'>;
+type GridRoom = Pick<MapRoom, 'outline' | 'windowless' | 'outdoor'> & Partial<Pick<MapRoom, 'roofed' | 'railingHeight'>>;
 /** What the light needs of a floor. */
 export type LitFloor = Pick<Floor, 'view' | 'cell' | 'unitsPerMetre' | 'walls' | 'windows' | 'posts' | 'doorways' | 'railing'> & { rooms: readonly GridRoom[] };
-/** `outdoor`: the open side of a balcony. `door`: a door to one, of glass down to the floor. */
-interface Opening { s: Segment; nx: number; ny: number; outdoor: boolean; door: boolean }
+/**
+ * `outdoor`: the open side of a balcony, `roofed` if there is a roof above it, `rail` how high its railing is in metres.
+ * `door`: a door to one, of glass down to the floor.
+ */
+interface Opening { s: Segment; nx: number; ny: number; outdoor: boolean; door: boolean; roofed: boolean; rail: number }
 interface Links { right: Uint8Array; down: Uint8Array; cnt: Float32Array }
 export type LampCell = [cell: number, distance: number, visible: number, pathLength: number, transmission: number];
 export interface LightGrid {
@@ -30,6 +33,7 @@ export interface LightGrid {
   pass: Float32Array;
   openings: Opening[];
   outdoor: Uint8Array;
+  roofed: Uint8Array;
   dark: Uint8Array;
   links?: Links;
 }
@@ -126,6 +130,7 @@ export function lightGrid(floor: LitFloor): LightGrid {
     walls: segments(floor.walls, 5), windows: segments(floor.windows, 0), posts: floor.posts, lamps: new Map(),
     room: new Int16Array(w * h).fill(-1), pass: new Float32Array(w * h * 4), openings: [],
     outdoor: Uint8Array.from(rooms, (r) => (r.outdoor ? 1 : 0)),
+    roofed: Uint8Array.from(rooms, (r) => (r.outdoor && r.roofed ? 1 : 0)),
     dark: Uint8Array.from(rooms, (r) => (r.windowless ? 1 : 0)),
   };
   for (let j = 0; j < h; j++)
@@ -158,7 +163,7 @@ export function lightGrid(floor: LitFloor): LightGrid {
       nx = -nx;
       ny = -ny;
     }
-    return [{ s, nx, ny, outdoor: !!room?.outdoor, door }];
+    return [{ s, nx, ny, outdoor: !!room?.outdoor, door, roofed: !!room?.outdoor && !!room.roofed, rail: (room?.outdoor && room.railingHeight) || 0 }];
   });
   grids.set(floor, g);
   return g;

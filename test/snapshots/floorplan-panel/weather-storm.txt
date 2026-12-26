@@ -100,7 +100,7 @@
 <polygon id="fl-8" class="floor" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
 <g class="glow" clip-path="url(#cl-floor)">
 <image id="lm0" class="lm" height="960" opacity="0" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image>
-<image id="lm1" class="lm" height="960" href="data:image/png 7fe342f7" opacity="1" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image></g></g></svg>
+<image id="lm1" class="lm" height="960" href="data:image/png 6a4a1622" opacity="1" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image></g></g></svg>
 <canvas id="lying" class="lying" height="189" width="251"></canvas>
 <svg class="furniture" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1280 960">
 <g transform="translate(0 0)">

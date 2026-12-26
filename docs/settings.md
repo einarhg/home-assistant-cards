@@ -62,6 +62,8 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 | `favourite_scenes` | list of fields below | Scenes to show first |
 | `alarm` | fields below | A wake-up alarm, shown and set on the room's own panel. home-assistant/README.md says how it is made. New in 2.6.0 |
 | `outdoor` | `true` or `false` | A balcony, terrace or garden. Its sensors are the outside reading if `home.outside` names it |
+| `roofed` | `true` or `false` | An outdoor room with a roof or another balcony above it, out to its open sides. A high sun gets in only below its edge |
+| `railing_height` | number above 0 | How high the railing of an outdoor room keeps the sun out, in metres. Leave it out for one of glass or bars |
 | `shower` | `true` or `false` | Draws steam while somebody showers, from the humidity |
 
 ### `rooms.<room>.favourite_scenes[]`

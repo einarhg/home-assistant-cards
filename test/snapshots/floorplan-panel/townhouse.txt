@@ -77,7 +77,7 @@
 <polygon id="fl-4" class="floor" data-room="4" points="40,805 635,805 635,975 40,975"></polygon>
 <g class="glow" clip-path="url(#cl-floor)">
 <image id="lm0" class="lm" height="1000" opacity="0" preserveAspectRatio="none" width="944" x="0.5" y="0.5"></image>
-<image id="lm1" class="lm" height="1000" href="data:image/png a1ef0bb4" opacity="1" preserveAspectRatio="none" width="944" x="0.5" y="0.5"></image></g>
+<image id="lm1" class="lm" height="1000" href="data:image/png 97bef8aa" opacity="1" preserveAspectRatio="none" width="944" x="0.5" y="0.5"></image></g>
 <defs>
 <clipPath id="tvfront">
 <rect height="200" width="140" x="-70" y="3"></rect></clipPath>
@@ -515,7 +515,7 @@
 [10] data-floor=ground "Downstairs"
   tap 1: nothing
 [11] data-floor=upper "Upstairs"
-  tap 1: status ""; button text "All off"; button class "abtn"; html -292 +203 421a8b17
+  tap 1: status ""; button text "All off"; button class "abtn"; html -292 +203 f0748d27
     - <canvas id="ground0" class="ground front" height="170" style="left: calc(50% + calc(var(--k)*-725px)); width: calc(var(--k)*1454.8px); top: calc(50% + calc(va…
     + <canvas id="ground0" class="ground front" height="153" style="left: calc(50% + calc(var(--k)*-595px)); width: calc(var(--k)*1196px); top: calc(50% + calc(var(…
     - <div id="plan" class="plan" style="width: 677.74px; height: 721px;">
