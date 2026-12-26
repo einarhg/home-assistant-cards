@@ -68,12 +68,21 @@ sequence:
       lights: "{{ lamps | map(attribute='lights') | sum(start=[]) }}"
       is_saved: "{{ ('scene.' ~ saved) in (states.scene | map(attribute='entity_id') | list) }}"
       lighting: "{{ {'pause': 'intermission', 'resume': 'film'}.get(preset, preset) }}"
+  - alias: Automatic changes need the original lights, also after a scene reload
+    if:
+      - condition: template
+        value_template: "{{ not is_saved and preset in ['pause', 'resume', 'restore', 'follow', 'manual'] }}"
+    then:
+      - action: input_select.select_option
+        target:
+          entity_id: !input mode
+        data:
+          option: Inactive
+      - stop: No lighting session to continue
   - choose:
       - alias: Only say whether the lights follow the player
         conditions: "{{ preset in ['follow', 'manual'] }}"
         sequence:
-          - condition: template
-            value_template: "{{ is_saved }}"
           - action: input_select.select_option
             target:
               entity_id: !input mode
@@ -90,8 +99,6 @@ sequence:
   - choose:
       - conditions: "{{ lighting == 'restore' }}"
         sequence:
-          - condition: template
-            value_template: "{{ is_saved }}"
           - action: scene.turn_on
             target:
               entity_id: "{{ 'scene.' ~ saved }}"

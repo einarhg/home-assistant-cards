@@ -32,6 +32,8 @@ as they are. Once it is back, **Restore** in the menu brings them back.
 
 `films.saved` is the scene in which the script keeps the lights as they were: `scene.before_film` unless you change it.
 It exists only while a film is on. Restarting Home Assistant or reloading scenes clears it.
+Only choosing a preset deliberately can start a new session. If a follow or restore request arrives after the
+scene disappears, the script resets the mode to `Inactive` and leaves the lights alone.
 
 A script of your own works too, if it takes the field `preset`: `film` and `intermission` set the lights and save them
 the first time, `restore` puts them back and deletes the scene, `follow` and `manual` switch following on and off.
@@ -39,7 +41,8 @@ the first time, `restore` puts them back and deletes the scene, `follow` and `ma
 ## A finished load that is still inside
 
 A toggle (`input_boolean`) for `waiting` of the appliance, and one of the two automations. The cards say so until it is
-opened, started again, or marked as emptied on a card.
+opened, started again, or marked as emptied on a card. For the power blueprint, use a sensor in W or kW.
+Both thresholds use watts, matching `running_watts`. Unknown readings cannot finish a cycle.
 
 ## A wake-up alarm
 

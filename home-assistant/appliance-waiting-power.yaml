@@ -11,6 +11,7 @@ blueprint:
   input:
     power:
       name: Power
+      description: A power reading in W or kW. The threshold is always in W.
       selector:
         entity:
           domain: sensor
@@ -53,6 +54,9 @@ triggers:
   - trigger: numeric_state
     id: started
     entity_id: !input power
+    value_template: &watts >-
+      {% set scale = {'W': 1, 'kW': 1000}.get(state.attributes.get('unit_of_measurement')) -%}
+      {{ state.state | float * scale if scale and is_number(state.state) else none }}
     above: !input watts
     for:
       minutes: 1
@@ -70,6 +74,7 @@ actions:
     wait_for_trigger:
       - trigger: numeric_state
         entity_id: !input power
+        value_template: *watts
         below: !input watts
         for:
           minutes: !input pause
