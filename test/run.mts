@@ -286,7 +286,8 @@ for (const name of Object.keys(behaviors)) {
 }
 // An installed Firefox, in an empty profile. On Windows firefox.exe only starts the browser, and has to be told to stay until it ends.
 const launchFirefox = () => firefox.launch({
-  channel: 'moz-firefox', args: process.platform === 'win32' ? ['--wait-for-browser'] : [], firefoxUserPrefs: { 'ui.prefersReducedMotion': 0 },
+  ...(args.includes('--bundled') ? {} : { channel: 'moz-firefox', args: process.platform === 'win32' ? ['--wait-for-browser'] : [] }),
+  firefoxUserPrefs: { 'ui.prefersReducedMotion': 0 },
 });
 const browser = await (other === 'firefox' ? launchFirefox() : (other === 'webkit' ? webkit : chromium).launch());
 // The cards run side by side, each in its own page; each card's lines are printed together, in order.

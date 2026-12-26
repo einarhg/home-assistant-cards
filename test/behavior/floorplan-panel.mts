@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
 import { SYMBOLS } from '../../src/features/floorplan/furniture/index.ts';
-import { fitsPhone, largerText, overPhone, setState, swipe } from './common.mts';
+import { fitsPhone, largerText, layoutBox, overPhone, setState, swipe } from './common.mts';
 import type { Behavior } from './common.mts';
 
 export const floorplanPanel: Behavior[] = [
@@ -802,11 +802,11 @@ export const floorplanPanel: Behavior[] = [
         assert.ok(await menu.isHidden(), 'the top bar has it');
         await set({ '--kiosk-header-height': '0px' }); // kiosk mode may come after the card
         await shows(true);
-        const box = (await menu.boundingBox())!;
+        const box = await layoutBox(menu);
         assert.ok(box.width >= 44 && box.height >= 44 && box.x >= 0 && box.y >= 0, JSON.stringify(box));
         for (const other of ['.clock', '.sum', '.chips']) {
-          const next = (await page.locator(`.head ${other}`).boundingBox())!;
-          assert.ok(next.x >= box.x + box.width - 8 && next.x + next.width <= size.width, `${other} has its place: ${JSON.stringify(next)}`);
+          const next = await layoutBox(page.locator(`.head ${other}`));
+          assert.ok(next.x >= box.right - 8 && next.right <= size.width, `${other} has its place: ${JSON.stringify(next)}`);
         }
         await menu.click();
         assert.deepEqual(await page.evaluate(() => [window.events, window.calls]), [['menu'], []]);
@@ -1021,8 +1021,8 @@ export const floorplanPanel: Behavior[] = [
         assert.ok(await page.locator('#time').isVisible());
         const bar = width < 600 ? '.low' : '.head';
         for (const selector of [bar + ' [data-tab=home]', bar + ' [data-tab=chores]', '#alc', '[data-climate=raise]', '[data-climate=metric][data-v=humidity]']) {
-          const box = (await page.locator(selector).boundingBox())!;
-          assert.ok(box.height >= 44 && box.x >= 0 && box.x+box.width <= width, selector + ' at ' + width);
+          const box = await layoutBox(page.locator(selector));
+          assert.ok(box.height >= 44 && box.x >= 0 && box.right <= width, selector + ' at ' + width + ' ' + JSON.stringify(box));
         }
         assert.equal(await page.locator('#rv0').textContent(), 'Unknown');
         assert.equal(await page.locator('#plan.sensors').count(), 1);

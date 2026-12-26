@@ -375,13 +375,12 @@ No check changes a device or turns on an automation.
 The report refreshes when Home Assistant updates. It waits while an editor is open so the text and cursor stay in place.
 Changes to the Home Assistant unit system and time zone reach open dashboards too.
 
-During a save, both editors pause input until the response. A refused save leaves the draft open. Saves within a page
+During a save, the open editor pauses input until the response. A refused save leaves the draft open. Saves within a page
 are queued, and browsers with Web Locks also coordinate tabs on the same origin. The cards check the dashboard
 before writing and check the saved settings again afterward. Home Assistant takes a whole dashboard in one write.
 For simultaneous editors, set up the [optional server lock](../home-assistant/README.md#coordinating-settings-saves).
 Without it, finish one save before starting another on a different device.
 A confirmed deletion clears the browser copy. During an outage the cards show the last working copy with a notice until the connection returns.
-
 
 `custom:home-settings-card`, on the page `/home-cards`
 

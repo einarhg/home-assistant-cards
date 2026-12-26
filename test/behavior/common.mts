@@ -19,6 +19,14 @@ export interface Behavior {
   check(page: Page): Promise<void>;
 }
 
+/** Measure CSS pixels directly. Subtracting two rounded screen coordinates in Firefox can turn 44 into 43.999999. */
+export function layoutBox(control: Locator) {
+  return control.evaluate((el) => {
+    const { x, y, width, height, right } = el.getBoundingClientRect();
+    return { x, y, width, height, right };
+  });
+}
+
 /** Firefox can deliver keydown in a background tab without activating the focused native button. */
 export async function enterOnButton(button: Locator) {
   await button.page().bringToFront();

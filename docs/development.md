@@ -20,7 +20,9 @@ The last one draws an example home into `config/townhouse/preview/`.
 
 | Command | What it does |
 |---|---|
-| `npm test` | Everything below under [Tests](#tests) |
+| `npm test` | Type checks, build, unit tests, Chromium and home checks under [Tests](#tests) |
+| `npm run test:accessibility` | [Accessibility checks and offline test page](#accessibility-on-a-device) |
+| `npm run test:performance` | [Climate history and wall panel measurements](#performance) |
 | `npm run build` | Makes `dist/home-cards.js` |
 | `npm run settings -- check`, `pull`, `push` | [The home's settings](../config/README.md#changing-it) |
 | `npm run report` | How the settings fit Home Assistant, and which devices could do more. `-- --draft` makes first settings |
@@ -105,8 +107,13 @@ card that listens on its shadow root.
 
 `npm run test:behavior -- --firefox` does them in the Firefox installed on your computer, in an empty profile. Do it when you change
 a style that depends on something else on the page (`:has`), or glass: Firefox gets no blur, so what lies over text has to be solid
-there. `npm test` and GitHub run neither Firefox nor Safari's engine. Checks that drag with a finger or ask for less movement are
-skipped.
+there. Checks that drag with a finger or ask for less movement are skipped in Firefox.
+
+[GitHub Actions](../.github/workflows/test.yml) runs the two engines independently on pushes to main and on pull
+requests. For the same Firefox build locally use `npx playwright install firefox` and
+`npm run test:behavior -- --firefox --bundled`. Chromium owns the snapshots and runs the full `npm test` suite,
+then the [accessibility](#accessibility-on-a-device) and [performance](#performance) checks. The isolated
+[Core test](#home-assistant-core) runs separately on Linux.
 
 All of this runs in the newest browsers. Before you use CSS that is newer than what [the guide promises](setup.md), change the promise
 or find another way: no test notices.
