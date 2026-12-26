@@ -4,6 +4,7 @@
 import type { HassStates } from '../../core/ha.ts';
 import { coverPosition, coverTravel, hasFolds } from '../../devices/cover.ts';
 import type { Device } from '../../home/home.ts';
+import type { Line as Straight } from '../../home/plan.ts';
 import { still } from '../../ui/fly.ts';
 
 /** Where it hangs, as in the settings: from its fixed end to where it ends when closed. */
@@ -18,10 +19,19 @@ const n = (value: number) => String(Number(value.toFixed(1)));
 
 export const railPath = ([x, y, dx, dy]: Line) => `M${n(x)} ${n(y)}l${n(dx)} ${n(dy)}`;
 
+/** How much of its rail the cloth takes, 0 to 1. `open`: 0–100. */
+function taken(open: number, folds: boolean) {
+  const gathered = folds ? GATHERED.folds : GATHERED.flat;
+  return gathered + (1 - gathered) * (1 - open / 100);
+}
+
+/** Where the cloth hangs now, as a straight piece that no light gets through. */
+export const hanging = ([x, y, dx, dy]: Line, open: number, folds: boolean): Straight =>
+  [[x, y], [x + dx * taken(open, folds), y + dy * taken(open, folds)]];
+
 /** `open`: 0–100. It always has as many folds, so that one path can turn into the next. */
 export function clothPath([x, y, dx, dy]: Line, open: number, folds: boolean, unitsPerMetre: number) {
-  const long = Math.hypot(dx, dy) || 1, gathered = folds ? GATHERED.folds : GATHERED.flat;
-  const reach = long * (gathered + (1 - gathered) * (1 - open / 100));
+  const long = Math.hypot(dx, dy) || 1, reach = long * taken(open, folds);
   /** Two that meet in the middle of a window mirror each other. */
   const mirror = dx < 0 || (!dx && dy < 0) ? -1 : 1;
   /** The point so far along the rail, and so far beside it. */

@@ -95,7 +95,7 @@
 <polygon id="fl-8" class="floor" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
 <g class="glow" clip-path="url(#cl-floor)">
 <image id="lm0" class="lm" height="960" opacity="0" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image>
-<image id="lm1" class="lm" height="960" href="data:image/png da005bd7" opacity="1" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image></g></g></svg>
+<image id="lm1" class="lm" height="960" href="data:image/png 29730c06" opacity="1" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image></g></g></svg>
 <canvas id="lying" class="lying" hidden=""></canvas>
 <svg class="furniture" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1280 960">
 <g transform="translate(0 0)">
@@ -630,31 +630,31 @@
     - <div id="toast" class="toast"></div>
     + <div id="toast" class="toast on">Chill</div>
 [11] slide data-n=all data-light=bar "All lights 47%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_spot_1","light.demo_hue_color_spot_2"],"brightness_pct":67}; button text "All lights 67%"; html -11 +11 876d45d2
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_spot_1","light.demo_hue_color_spot_2"],"brightness_pct":67}; button text "All lights 67%"; html -11 +11 609872d6
     - <div id="around" class="around">
     - <canvas id="ground0" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(va…
     - <canvas id="ground1" class="ground"></canvas></div>
     - <div id="plan" class="plan" style="width: 938px; height: 703.5px;">
 [12] slide data-n=0 data-light=bar "Ceiling Off"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_bedroom_ceiling"],"brightness_pct":67}; button text "Ceiling 67%"; button class "lvb on"; html -10 +10 2645d7b9
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_bedroom_ceiling"],"brightness_pct":67}; button text "Ceiling 67%"; button class "lvb on"; html -10 +10 05824309
     - <div id="around" class="around">
     - <canvas id="ground0" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(va…
     - <canvas id="ground1" class="ground"></canvas></div>
     - <div id="plan" class="plan" style="width: 938px; height: 703.5px;">
 [13] slide data-n=1 data-light=bar "Wall Off"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_dimmable_light_1"],"brightness_pct":67}; button text "Wall 67%"; button class "lvb on"; html -10 +10 7b6c36ef
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_dimmable_light_1"],"brightness_pct":67}; button text "Wall 67%"; button class "lvb on"; html -10 +10 61d67d65
     - <div id="around" class="around">
     - <canvas id="ground0" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(va…
     - <canvas id="ground1" class="ground"></canvas></div>
     - <div id="plan" class="plan" style="width: 938px; height: 703.5px;">
 [14] slide data-n=2 data-light=bar "Bed 1 78%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_spot_1"],"brightness_pct":67}; button text "Bed 1 67%"; html -10 +10 3539f5ef
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_spot_1"],"brightness_pct":67}; button text "Bed 1 67%"; html -10 +10 6eefdd8a
     - <div id="around" class="around">
     - <canvas id="ground0" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(va…
     - <canvas id="ground1" class="ground"></canvas></div>
     - <div id="plan" class="plan" style="width: 938px; height: 703.5px;">
 [15] slide data-n=3 data-light=bar "Bed 2 16%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_spot_2"],"brightness_pct":67}; button text "Bed 2 67%"; html -10 +10 be73ee43
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_spot_2"],"brightness_pct":67}; button text "Bed 2 67%"; html -10 +10 e91c0f2f
     - <div id="around" class="around">
     - <canvas id="ground0" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(va…
     - <canvas id="ground1" class="ground"></canvas></div>

@@ -94,6 +94,10 @@ export function crossesWall(floor: LitFloor, p: Point, q: Point) {
   return hitBefore(walls, ...p, ...q, 1) || hitBefore(windows, ...p, ...q, 1);
 }
 
+/** Whether a curtain hangs behind this place in a window, whose normal points outside. */
+export const veiled = (cloths: Segment[], [x, y]: Point, { nx, ny }: { nx: number; ny: number }, unitsPerMetre: number) =>
+  hitBefore(cloths, x, y, x - nx * 0.6 * unitsPerMetre, y - ny * 0.6 * unitsPerMetre, 1);
+
 /** How much light gets from p to q: 0 through a wall, halved by each window. */
 export function through(g: Pick<LightGrid, 'walls' | 'windows'>, px: number, py: number, qx: number, qy: number) {
   for (const s of g.walls) if (cross(px, py, qx, qy, s) >= 0) return 0;

@@ -5,7 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bulbRgb, lampState } from '../../src/devices/light/lamps.ts';
 import { WARM_RGB } from '../../src/devices/light/lights.ts';
-import { crossesWall, lightGrid } from '../../src/features/floorplan/light-grid.ts';
+import { hanging } from '../../src/features/floorplan/curtain.ts';
+import { crossesWall, lightGrid, segments } from '../../src/features/floorplan/light-grid.ts';
 import { lampPath, lampShapes } from '../../src/features/floorplan/lamp-shape.ts';
 import { daylight } from '../../src/features/floorplan/daylight.ts';
 import { lampReach, paintLight, sunlight } from '../../src/features/floorplan/lightmap.ts';
@@ -321,4 +322,22 @@ test('a balcony has sun over its railing and under its roof, and so have the roo
   near(roofed(30, 380, 400).far, 4.33 - 200 / 85);
   // One of 20° is over the railing only 3.02 m in
   near(both(20, 380, 400).near, 3.02 - 200 / 85);
+});
+
+test('no light gets through a curtain: not the sun, and the room is darker the more of its window is covered', () => {
+  const square = [[0, 0], [600, 0], [600, 400], [0, 400]] as const;
+  const set = { id: 'one', view: [0, 0, 600, 400] as const, walls: { outer: [[...square, square[0]]] }, openings: [{ type: 'window', from: [100, 400], to: [500, 400] }], rooms: {} };
+  const grid = lightGrid({ ...geometry(set as never), cell: 8, unitsPerMetre: 85, rooms: [{ outline: square, windowless: false, outdoor: false }] });
+  /** One curtain from the left end of the window, so far open. */
+  const at = (open: number | undefined) => {
+    const cloths = open === undefined ? [] : segments([hanging([100, 380, 400, 0], open, true)], 0);
+    const sun = sunlight(grid, { ...sky(180, 45, 1), sharp: true }, cloths), day = daylight(grid, cloths), row = Math.floor(300 / 8) * grid.w;
+    return { left: sun[row + Math.floor(180 / 8)]!, right: sun[row + Math.floor(460 / 8)]!, room: day[Math.floor(200 / 8) * grid.w + Math.floor(300 / 8)]! };
+  };
+  const [none, open, half, closed] = [undefined, 100, 50, 0].map(at) as [ReturnType<typeof at>, ReturnType<typeof at>, ReturnType<typeof at>, ReturnType<typeof at>];
+  assert.ok(none.left > 0.5 && none.right > 0.5);
+  assert.ok(open.right > 0.5, 'open, it only takes its own place');
+  assert.ok(half.left < 0.05 && half.right > 0.5, 'half open, the sun comes in through the gap');
+  assert.ok(closed.left < 0.02 && closed.right < 0.02, 'closed, no sun');
+  assert.ok(none.room > half.room && half.room > closed.room, `${none.room}, ${half.room}, ${closed.room}`);
 });

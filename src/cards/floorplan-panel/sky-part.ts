@@ -14,7 +14,7 @@ import type { Spell } from '../../features/floorplan/outside/lying.ts';
 import { readOutside } from '../../features/floorplan/outside/outside.ts';
 import { moonAt, wayTo } from '../../features/floorplan/outside/place.ts';
 import type { MoonOrSun } from '../../features/floorplan/outside/place.ts';
-import { floorColours, woodOf } from '../../features/floorplan/flooring.ts';
+import { floorColour, floorColours, PLAIN } from '../../features/floorplan/flooring.ts';
 import type { Rgb } from '../../ui/blend.ts';
 import type { HomeMap } from './card.ts';
 import type { ActiveLamp } from './glow-part.ts';
@@ -64,11 +64,11 @@ export class SkyPart {
     });
     card.style.setProperty('--sky', sky); // the top bar has it too where there is no blur
     // In Climate the floors have the colour of their temperature, which their own would change
-    const ground = (colour: Rgb | undefined) => floorCss(look, card.matches('.climate') ? undefined : colour);
-    card.style.setProperty('--ground', ground(woodOf(floor)));
+    const ground = (colour: Rgb) => floorCss(look, card.matches('.climate') ? PLAIN : colour);
+    card.style.setProperty('--ground', ground(floorColour(floor)));
     // Rooms with a floor of their own
-    floorColours(floor).forEach((colour, i) => root.getElementById(`own-${i}`)?.style.setProperty('fill', ground(colour)));
-    card.glow.setDaylight(look.daylight);
+    floorColours(floor).forEach((colour, i) => { if (colour) root.getElementById(`own-${i}`)?.style.setProperty('fill', ground(colour)); });
+    card.glow.setDaylight(look.daylight, look.colourful);
     card.style.setProperty('--dim', glassOf(look).toFixed(2));
     const casts = sun.height > 0 ? { ...sun, light: Math.min(1, sun.height / 6) } : { ...moon, light: 0.8 * moon.light };
     // Where the plan shows something else than the lamps, no light falls out of the windows either
@@ -82,7 +82,8 @@ export class SkyPart {
     const { floor, portrait, shadowRoot: root } = this.card;
     const round = (v: number) => Math.round(v * 20);
     const lamps = day < 0.8 ? on.map(({ key, pct, rgb }) => [key, pct, rgb]) : [];
-    const key = JSON.stringify([floor.id, portrait, light.way.map(round), round(light.light), Math.round(light.height), round(day), round(mist), lamps]);
+    const casts = [...light.way.map(round), round(light.light), Math.round(light.height), round(day), round(mist)];
+    const key = JSON.stringify([floor.id, portrait, casts, lamps, lamps.length && this.card.glow.clothsKey]);
     if (this.drawn.ground === key) return;
     const first = !this.drawn.ground;
     this.drawn.ground = key;
@@ -90,7 +91,7 @@ export class SkyPart {
     const pictures = [0, 1].map((n) => root.getElementById(`ground${n}`));
     const picture = pictures[this.front];
     if (!(picture instanceof HTMLCanvasElement)) return;
-    paintGround(picture, floor, !!portrait, { lamps: on, light, day, mist });
+    paintGround(picture, floor, !!portrait, { lamps: on, light, day, mist, cloths: this.card.glow.cloths });
     picture.style.cssText = groundPlace(floor, !!portrait);
     root.getElementById('around')?.classList.toggle('live', this.card.glow.live);
     pictures.forEach((one, n) => one?.classList.toggle('front', n === this.front));

@@ -6,7 +6,8 @@ import type { Floor, MapRoom } from '../../../home/home.ts';
 import { inside } from '../../../home/plan.ts';
 import type { Point } from '../../../home/plan.ts';
 import type { Rgb } from '../../../ui/blend.ts';
-import { lightGrid } from '../light-grid.ts';
+import { lightGrid, veiled } from '../light-grid.ts';
+import type { Segment } from '../light-grid.ts';
 import type { LampShape } from '../lightmap.ts';
 import { k as units } from '../../../ui/styles.ts';
 import { blurred, paint, shade } from './picture.ts';
@@ -27,8 +28,8 @@ interface Ground {
   /** 1 where the home is, blurred a little further out. */
   home: Float32Array;
   around: Float32Array;
-  /** The windows of each room: how much of its light gets to each cell. Rooms open to each other share theirs. */
-  windows: { room: string; reach: Float32Array }[];
+  /** The windows of each room: how much of its light gets to each cell, with some curtains closed or none. Rooms open to each other share theirs. */
+  windows: { room: string; reach: (cloths: Segment[]) => Float32Array }[];
 }
 
 /** Rooms without a wall between them have the same light in their windows. */
@@ -62,10 +63,15 @@ function groundOf(floor: Floor, turned: boolean): Ground {
     const length = Math.hypot(to[0] - from[0], to[1] - from[1]), parts = Math.max(3, Math.round(length / (0.2 * metre)));
     const spots = Array.from({ length: parts }, (_, n): Point => [between(from[0], to[0], (n + 0.5) / parts), between(from[1], to[1], (n + 0.5) / parts)]);
     // From each part of the window most goes straight out, and it gets weaker over the first metres
-    const reach = Float32Array.from(places, ([x, y], k) => (home[k] ? 0 : spots.reduce((sum, [sx, sy]) => {
+    const lightFrom = (open: readonly Point[]) => Float32Array.from(places, ([x, y], k) => (home[k] ? 0 : open.reduce((sum, [sx, sy]) => {
       const [dx, dy] = [x - sx, y - sy], away = Math.hypot(dx, dy) || 1, straight = (dx * nx + dy * ny) / away;
       return straight <= 0 ? sum : sum + (straight ** 1.5 * length) / parts / metre / (1 + (away / (0.73 * metre)) ** 2.2);
     }, 0)));
+    const all = lightFrom(spots);
+    const reach = (cloths: Segment[]) => {
+      const open = spots.filter((spot) => !veiled(cloths, spot, { nx, ny }, metre));
+      return open.length === parts ? all : lightFrom(open);
+    };
     return [{ room: lightOf(room), reach }];
   });
   const made = { width, height, cell, home, around: blurred(home, width, height, 2.2), windows };
@@ -108,10 +114,10 @@ function shadowOf({ width, height, cell, home }: Ground, metre: number, { way, h
 
 /**
  * Paints it. `light`: what casts the shadow. `day`: 1 by day, when no lamp shows outside, 0 at night. `mist`: 0 to 1, what floats in the
- * air and catches the light.
+ * air and catches the light. `cloths`: curtains and blinds, as far as they are closed.
  */
-export function paintGround(on: HTMLCanvasElement, floor: Floor, turned: boolean, { lamps, light, day, mist }: {
-  lamps: readonly Lit[]; light: MoonOrSun; day: number; mist: number;
+export function paintGround(on: HTMLCanvasElement, floor: Floor, turned: boolean, { lamps, light, day, mist, cloths = [] }: {
+  lamps: readonly Lit[]; light: MoonOrSun; day: number; mist: number; cloths?: Segment[];
 }) {
   const ground = groundOf(floor, turned);
   const shadow = shadowOf(ground, floor.unitsPerMetre, light);
@@ -120,7 +126,7 @@ export function paintGround(on: HTMLCanvasElement, floor: Floor, turned: boolean
     const of = lights.get(room);
     if (!of?.much) return [];
     const strength = Math.min(1, 0.3 + 0.5 * of.much) * (1 - day) * (1 + 0.5 * mist);
-    return [{ reach, strength, rgb: of.rgb.map((v) => v / of.much) }];
+    return [{ reach: reach(cloths), strength, rgb: of.rgb.map((v) => v / of.much) }];
   });
   const halo = between(0.24, 0.42, day), night: Rgb = [3, 7, 20];
   on.width = ground.width;

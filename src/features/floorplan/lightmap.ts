@@ -13,7 +13,7 @@
 // roof stand in the sun for its floor and for the rooms behind it.
 
 import { centre, cross, hitBefore, hitBesides, through } from './light-grid.ts';
-import type { LampCell, LightGrid } from './light-grid.ts';
+import type { LampCell, LightGrid, Segment } from './light-grid.ts';
 import { shortestWays } from './ways.ts';
 import { distance } from '../../home/plan.ts';
 import type { Line, Point } from '../../home/plan.ts';
@@ -105,6 +105,13 @@ export function lampReach(g: LightGrid, key: string, { r: R, line }: LampShape) 
   return cells;
 }
 
+/** What a lamp still reaches with some curtains closed: its light doesn't get out through them. */
+export function behindCloths(g: LightGrid, cells: LampCell[], { line }: LampShape, cloths: Segment[]) {
+  if (!cloths.length) return cells;
+  const [x, y] = line[0]![0];
+  return cells.filter(([k]) => g.outdoor[g.room[k]!] !== 1 || !hitBefore(cloths, x, y, ...centre(g, k % g.w, Math.floor(k / g.w)), 1));
+}
+
 /**
  * Which cells light spreads between (right and down neighbours on floor, no wall between), and how many
  * each cell averages over (itself included): once per grid.
@@ -170,8 +177,9 @@ const onPost = (g: LightGrid, x: number, y: number) => g.posts.some((post) => Ma
  * comes through; the window head and sill limit how far in it reaches (as in a real room). A short
  * blur softens the edges, and a little of it spreads further as reflected light.
  * sun: { sx, sy (towards the sun, north up), el (degrees above the horizon), k (strength), sharp }
+ * cloths: curtains and blinds, as far as they are closed.
  */
-export function sunlight(g: LightGrid, sun: Sun) {
+export function sunlight(g: LightGrid, sun: Sun, cloths: Segment[] = []) {
   const N = g.w * g.h;
   const tn = Math.tan((Math.max(sun.el, 1) * Math.PI) / 180);
   const L2w = Math.min(560, (2.1 / tn) * g.unitsPerMetre);
@@ -225,6 +233,7 @@ export function sunlight(g: LightGrid, sun: Sun) {
     const L2 = bal ? under : L2w;
     // Below its sill a window is wall, and a door is glass
     if ((t < L1 && !g.openings[o]!.door) || t > L2) continue;
+    if (hitBefore(cloths, px, py, qx, qy, tOpen)) continue;
     // anything in the way: a wall (also beyond the opening, e.g. the balcony's side wall in front of a
     // window onto it), or from the balcony a window
     if (hitBesides(g.walls, px, py, qx, qy, tOpen) || (outside && hitBefore(g.windows, px, py, qx, qy, tOpen))) continue;

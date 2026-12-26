@@ -86,6 +86,8 @@ Behind the plan, on every tab, is the sky over the home. Rain, snow and fog are 
   clouds, rain and fog. While the sun is low, unlit rooms are dark. In Climate and Chores only the floors get lighter. A home can have
   [wooden floors and tiles](floor-plan.md#the-steps), whose colour comes out in daylight.
 - **The lamps** shine out of the windows after dark, in their own colour, on Home and in Lights.
+- **Curtains and blinds** with a place on the plan stop all of it as far as they are closed: the sun, daylight and moonlight on the way in,
+  and the lamps on the way out.
 
 Nothing has to be set. A home without a weather entity has a clear sky. A device that asks for less motion shows the same weather, standing still.
 That is also the way to spare a slow wall tablet.

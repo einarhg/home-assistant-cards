@@ -11,14 +11,17 @@ import { rgbOf } from '../../ui/colors.ts';
 import { outlinesSvg } from './furniture/index.ts';
 import { randoms } from './outside/noise.ts';
 
-/** The colour of the wood in good daylight, if a floor has any. */
-export const woodOf = ({ planks }: Pick<Floor, 'planks'>) => planks && rgbOf(planks.colour ?? '#c4a27a');
+/** A floor that a home says nothing about, in good daylight. Dark enough for the sun to show on it. */
+export const PLAIN: Rgb = [70, 77, 90];
+
+/** The colour of a floor in good daylight: that of its wood, if it has any. */
+export const floorColour = ({ planks }: Pick<Floor, 'planks'>): Rgb => (planks ? rgbOf(planks.colour ?? '#c4a27a') : PLAIN);
 
 const isPlain = ({ outdoor, plain }: MapRoom) => outdoor || plain;
 
-/** The colour of each room's floor, where it has one of its own: its tiles, or else the wood. */
+/** The colour of each room's floor. What is outdoors has none: it shows the sky. */
 export const floorColours = (floor: Pick<Floor, 'rooms' | 'planks'>): (Rgb | undefined)[] =>
-  floor.rooms.map((room) => (isPlain(room) ? undefined : room.tiles ? rgbOf(room.tiles) : woodOf(floor)));
+  floor.rooms.map(({ outdoor, plain, tiles }) => (outdoor ? undefined : plain ? PLAIN : tiles ? rgbOf(tiles) : floorColour(floor)));
 
 /** How much a floor throws back of the red, the green and the blue of a light, 0 to 1. A dark one swallows most of it. */
 export const thrownBack = (colour: Rgb) => graded(colour, 1.5, 1.2).map((v) => v / 255);

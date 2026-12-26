@@ -2,14 +2,17 @@
 // fades in over the last one. Redrawn only when a lamp, its level or colour, the sun or the daylight changes.
 
 import { daylight } from '../../features/floorplan/daylight.ts';
-import { lightGrid } from '../../features/floorplan/light-grid.ts';
-import type { LightGrid } from '../../features/floorplan/light-grid.ts';
-import { lampReach, paintLight, sunlight } from '../../features/floorplan/lightmap.ts';
+import { lightGrid, segments } from '../../features/floorplan/light-grid.ts';
+import type { LightGrid, Segment } from '../../features/floorplan/light-grid.ts';
+import { behindCloths, lampReach, paintLight, sunlight } from '../../features/floorplan/lightmap.ts';
 import type { LampShape, SkyPixels } from '../../features/floorplan/lightmap.ts';
 import { floorColours, thrownBack } from '../../features/floorplan/flooring.ts';
 import { skyLight } from '../../features/floorplan/sky-light.ts';
 import type { HomeMap } from './card.ts';
 import { stateObj } from '../../core/ha.ts';
+import type { HassStates } from '../../core/ha.ts';
+import { coverPosition, hasFolds } from '../../devices/cover.ts';
+import { hanging } from '../../features/floorplan/curtain.ts';
 
 /** The colour of the light of the sky, and how strong it is at a window on the brightest day. */
 const DAYLIGHT = [250, 244, 230], BRIGHTEST = 1;
@@ -29,6 +32,11 @@ export class GlowPart {
   /** What the sky gives each spot of this plan, worked out the first time it is day, and how much there is of it now. */
   private day: Float32Array | undefined;
   private daylight = 0;
+  /** Curtains and blinds, as far as they are closed: no light gets through. */
+  cloths: Segment[] = [];
+  clothsKey = '';
+  /** How much of the light the floors swallow: all that they do by day, and nothing in the dark, where the sun and the moon are faint. */
+  private swallowed = 0;
   lamps: ActiveLamp[];
   drawn: string | null;
   front: number;
@@ -65,9 +73,22 @@ export class GlowPart {
     this.queue();
   }
 
+  /** Reads how far the curtains are closed, to the nearest twentieth. One that is offline hangs nowhere. */
+  private readCloths(hass: HassStates | undefined) {
+    const lines = this.card.model.placed('cover').flatMap(({ line, entity }) => {
+      const open = line ? coverPosition(hass, entity) : null;
+      return line && open !== null ? [hanging(line, Math.round(open / 5) * 5, hasFolds(hass, entity))] : [];
+    });
+    const key = JSON.stringify(lines);
+    if (key === this.clothsKey) return;
+    [this.clothsKey, this.cloths, this.day] = [key, segments(lines, 0), undefined];
+    this.queue();
+  }
+
   /** Sunlight (from sun.sun) or moonlight falling through the windows, dimmed by cloud. */
   drawSun() {
     const h = this.card.hass;
+    this.readCloths(h);
     const { sun, weather } = this.card.home;
     if (!this.grid) return;
     const a = stateObj(h, sun)?.attributes || {};
@@ -80,18 +101,18 @@ export class GlowPart {
       now: Date.now(),
       north: this.card.floor.north,
     });
-    const key = sky ? sky.key : 'off';
+    const key = sky ? `${sky.key}|${this.clothsKey}` : 'off';
     if (this.sunKey === key) return;
     this.sunKey = key;
-    this.sun = sky ? { key, rgb: sky.rgb, a: sunlight(this.grid, sky.sun) } : null;
+    this.sun = sky ? { key, rgb: sky.rgb, a: sunlight(this.grid, sky.sun, this.cloths) } : null;
     this.queue();
   }
 
   /** How much light the sky gives, 0 to 1. In steps, so that it isn't drawn again for every little. */
-  setDaylight(much: number) {
-    const now = Math.round(much * 25) / 25;
-    if (now === this.daylight) return;
-    this.daylight = now;
+  setDaylight(much: number, colourful: number) {
+    const [now, swallowed] = [much, colourful].map((v) => Math.round(v * 25) / 25) as [number, number];
+    if (now === this.daylight && swallowed === this.swallowed) return;
+    [this.daylight, this.swallowed] = [now, swallowed];
     this.queue();
   }
 
@@ -111,7 +132,7 @@ export class GlowPart {
     const front = sr.getElementById(`lm${this.front}`);
     if (!g || !front) return;
     const lamps = this.lamps;
-    const key = `${lamps.map((l) => `${l.key}:${l.pct}:${l.rgb}`).join(',')}|${this.sun ? this.sun.key : ''}|${this.daylight}`;
+    const key = JSON.stringify([lamps.map((l) => [l.key, l.pct, l.rgb]), this.sun?.key, this.daylight, this.swallowed, this.clothsKey]);
     if (this.drawn === key) return;
     this.drawn = key;
     if (!this.canvas) {
@@ -122,18 +143,18 @@ export class GlowPart {
     const ctx = this.canvas.getContext('2d');
     if (!ctx) return;
     const img = ctx.createImageData(g.w, g.h), skies: SkyPixels[] = this.sun ? [{ ...this.sun, shine: 0.42 }] : [];
-    if (this.daylight) skies.push({ a: this.day ??= daylight(g), rgb: DAYLIGHT, much: this.daylight * BRIGHTEST });
+    if (this.daylight) skies.push({ a: this.day ??= daylight(g, this.cloths), rgb: DAYLIGHT, much: this.daylight * BRIGHTEST });
     paintLight(
       g,
       lamps.map((l) => ({
-        cells: lampReach(g, l.key, l.f),
+        cells: behindCloths(g, lampReach(g, l.key, l.f), l.f, this.cloths),
         r: l.f.r * (0.7 + (l.pct / 100) * 0.3),
         op: (0.35 + (l.pct / 100) * 0.65) * (l.f.strength ?? 1),
         rgb: l.rgb,
       })),
       skies,
       img.data,
-      this.daylight ? floorColours(this.card.floor).map((colour) => colour && thrownBack(colour)) : [],
+      this.swallowed ? floorColours(this.card.floor).map((colour) => colour && thrownBack(colour).map((v) => 1 - this.swallowed * (1 - v))) : [],
     );
     ctx.putImageData(img, 0, 0);
     sr.getElementById('plan')?.classList.toggle('live', this.live);

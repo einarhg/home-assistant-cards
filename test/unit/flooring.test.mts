@@ -1,7 +1,7 @@
 // Wooden boards and tiles on the plan: which way boards run, where each is, and that they stay the same.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { floorColours, flooringSvg } from '../../src/features/floorplan/flooring.ts';
+import { floorColours, flooringSvg, PLAIN } from '../../src/features/floorplan/flooring.ts';
 import { rgbOf } from '../../src/ui/colors.ts';
 import { exampleHome } from '../example.mts';
 
@@ -44,5 +44,5 @@ test('a plain room has neither boards nor tiles', () => {
   const rooms = floor.rooms.map((room) => ({ ...room, plain: room.id !== 'kitchen' }));
   const svg = flooringSvg({ ...floor, rooms, planks: { run: 'across' } });
   assert.equal(/<clipPath id="cl-boards">(.*?)<\/clipPath>/.exec(svg)![1]!.split('<polygon').length, 2);
-  assert.equal(floorColours({ rooms, planks: { run: 'across' } }).filter(Boolean).length, 1);
+  assert.equal(floorColours({ rooms, planks: { run: 'across' } }).filter((colour) => colour && colour !== PLAIN).length, 1);
 });
