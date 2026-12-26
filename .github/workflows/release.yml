@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   release:
@@ -29,7 +30,24 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install chromium
-      - run: npm test
+      # The same commit isn't tested twice. If GitHub doesn't say that it has passed, it is.
+      - name: Have the tests of this commit passed on main?
+        id: tested
+        run: |
+          passed=$(gh run list --workflow test.yml --commit "$GITHUB_SHA" --branch main --event push --status success \
+            --limit 1 --json databaseId --jq length) || passed=0
+          echo "passed=$passed" | tee -a "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - if: steps.tested.outputs.passed != '1'
+        run: npm test
+      # Only the version in it is new, so it is enough to see that it is there and that every card draws.
+      - name: Build the release and draw every card
+        run: |
+          npm run build
+          grep -qF "$GITHUB_REF_NAME" dist/home-cards.js || { echo "::error::the cards don't know their version"; exit 1; }
+          node test/homes.mts example
+          node test/homes.mts townhouse
       # The checkout leaves out the tag's own text, which says what is new.
       - run: |
           git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"

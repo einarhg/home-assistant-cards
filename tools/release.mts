@@ -1,7 +1,8 @@
 // Publishes a version of the cards on GitHub, from where Home Assistant's Marketplace installs it:
-//   1. checks that what goes out is main as it is on GitHub (git.mts), and runs every test,
+//   1. checks that what goes out is main as it is on GitHub (git.mts), and runs every test here, while it waits until GitHub's
+//      tests of the same commit have passed, which are in more browsers (.github/workflows/test.yml),
 //   2. pushes a tag with the new version and what is new in it: the notes you wrote, or else the first line of each commit,
-//   3. waits while GitHub tests it again and makes the release (.github/workflows/release.yml).
+//   3. waits while GitHub builds the release, looks whether it draws, and publishes it (.github/workflows/release.yml).
 //
 //   npm run release                    say what is new, and what the next version would be called. Publishes nothing
 //   npm run release -- patch           a mistake is mended:                    1.2.3 -> 1.2.4
@@ -12,7 +13,7 @@
 //
 // Everybody can see a release, and it can't be taken back from those who installed it: only when the owner says so.
 
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { isRecord } from '../src/home/rules.ts';
 import { git, gitProblems, uncommitted } from './git.mts';
@@ -86,6 +87,33 @@ const github = {
     }
   },
 };
+/** How many times to ask how the tests of a commit go, two minutes apart: an hour, after which GitHub answers again whatever was asked before. */
+const QUESTIONS = 30;
+
+/** Waits until GitHub's tests of a commit on main have passed. */
+export async function passed(repository: string, commit: string, { ask }: Pick<typeof github, 'ask'> = github,
+  pause = () => new Promise<void>((go) => { setTimeout(go, 120e3); })) {
+  for (let asked = 0; asked < QUESTIONS; asked++) {
+    if (asked) await pause();
+    const answer = await ask(`${repository}/actions/workflows/test.yml/runs?head_sha=${commit}&branch=main&event=push&per_page=1`);
+    const run: unknown = isRecord(answer) && Array.isArray(answer.workflow_runs) ? answer.workflow_runs[0] : undefined;
+    if (!isRecord(run) || run.status !== 'completed') continue;
+    if (run.conclusion === 'success') return;
+    throw new Error(`GitHub's tests of ${commit.slice(0, 7)} haven't passed: ${run.html_url}`);
+  }
+  throw new Error(`GitHub doesn't say that its tests of ${commit.slice(0, 7)} have passed. Look at https://github.com/${repository}/actions`);
+}
+
+/** Runs every test on this computer. */
+function testHere() {
+  const env = { ...process.env };
+  delete env.HA_TOKEN;
+  return new Promise<void>((resolve, reject) => {
+    spawn(process.execPath, ['test/check.mts'], { stdio: 'inherit', env }).on('error', reject)
+      .on('close', (code, signal) => (code === 0 && !signal ? resolve() : reject(new Error(`the tests here failed (${signal ?? code})`))));
+  });
+}
+
 /** How many times to look for the release, half a minute apart, and at every how many of them to ask how its tests go: that has a limit. */
 const LOOKS = 40, SELDOM = 4;
 
@@ -131,9 +159,12 @@ async function main() {
   if (!notes) throw new Error(`nothing is new since ${last}`);
   const repository = repositoryOf(git('remote', 'get-url', 'origin'));
   const tag = nextVersion(tags, step);
-  const env = { ...process.env };
-  delete env.HA_TOKEN;
-  execFileSync(process.execPath, ['test/check.mts'], { stdio: 'inherit', env });
+  // GitHub tests what is pushed to main. A test version may be of something else, and is then tested when GitHub makes it.
+  const onGitHub = step === 'test' ? undefined : passed(repository, tested);
+  onGitHub?.catch(() => {}); // it is thrown below, once the tests here are done
+  await testHere();
+  if (onGitHub) console.log('\nThe tests here have passed. Waiting for those on GitHub…');
+  await onGitHub;
 
   const changed = step === 'test' ? uncommitted() : gitProblems();
   if (changed.length) throw new Error(changed.join('\n'));
@@ -144,7 +175,7 @@ async function main() {
     git('tag', '--delete', tag);
     throw error;
   }
-  console.log(`\n${tag} is on GitHub. It tests it again and makes the release, in about five minutes…`);
+  console.log(`\n${tag} is on GitHub. It makes the release now, in a few minutes…`);
   const address = await released(repository, tag);
   console.log(`released  ${address}
 

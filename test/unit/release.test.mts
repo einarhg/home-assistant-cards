@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { checkExit } from '../check.mts';
 import { gitProblems, uncommitted } from '../../tools/git.mts';
-import { makeTag, newest, nextVersion, notesSince, released, repositoryOf } from '../../tools/release.mts';
+import { makeTag, newest, nextVersion, notesSince, passed, released, repositoryOf } from '../../tools/release.mts';
 
 test('versions count up from the newest one, by number and not by spelling', () => {
   const names = (tags: string[]) => (['patch', 'minor', 'major', 'test'] as const).map((step) => nextVersion(tags, step));
@@ -127,6 +127,26 @@ test('it waits for GitHub, also when that stops answering, and says when there i
   const silent = await wait(Infinity, undefined);
   assert.match(silent.address, /GitHub doesn't say why.*github\.com\/a\/b\/actions/);
   assert.deepEqual([silent.pauses, silent.asked.length], [40, 10], 'twenty minutes take ten of the sixty questions');
+});
+
+test('nothing goes out before GitHub’s tests of that commit have passed', async () => {
+  const run = (status: string, conclusion: string | null = null) => ({ workflow_runs: [{ status, conclusion, html_url: 'https://github.com/a/b/actions/runs/1' }] });
+  const wait = async (...answers: unknown[]) => {
+    const asked: string[] = [];
+    let pauses = 0;
+    const github = { ask: async (path: string) => { asked.push(path); return answers.length > 1 ? answers.shift() : answers[0]; } };
+    const said = await passed('a/b', 'c0ffee1234', github, async () => { pauses++; }).then(() => 'passed', (error: Error) => error.message);
+    return { said, pauses, asked };
+  };
+  const question = 'a/b/actions/workflows/test.yml/runs?head_sha=c0ffee1234&branch=main&event=push&per_page=1';
+  assert.deepEqual(await wait(run('completed', 'success')), { said: 'passed', pauses: 0, asked: [question] }, 'no wait when they are done');
+  assert.deepEqual(await wait({ workflow_runs: [] }, undefined, run('in_progress'), run('completed', 'success')), { said: 'passed', pauses: 3, asked: Array(4).fill(question) });
+  for (const conclusion of ['failure', 'cancelled', 'timed_out']) {
+    assert.match((await wait(run('in_progress'), run('completed', conclusion))).said, /c0ffee1 haven't passed: https:\/\/github\.com\/a\/b\/actions\/runs\/1/);
+  }
+  const silent = await wait(undefined);
+  assert.match(silent.said, /doesn't say.*github\.com\/a\/b\/actions/, 'silence isn’t a pass');
+  assert.deepEqual([silent.pauses, silent.asked.length], [29, 30], 'half of the sixty questions of an hour');
 });
 
 test('the Marketplace finds the file that GitHub releases', () => {

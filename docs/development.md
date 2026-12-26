@@ -160,8 +160,12 @@ part of a release. They are in each Home Assistant.
 
 A general release must still be at the tip of GitHub's `main` after testing. The checks include uncommitted languages,
 blueprints, Marketplace metadata and workflows. Tests interrupted by a signal fail the run. The tool tags the exact
-commit tested, and GitHub checks the tip again before publishing. Prereleases can use another branch. GitHub
-tests it once more, makes the release with `home-cards.js`, and the command says when it is there.
+commit tested, and GitHub checks the tip again before publishing. Prereleases can use another branch.
+
+The tests run here, with your own home among them, while the command waits until [GitHub's](../.github/workflows/test.yml) have
+passed for the same commit, in Firefox and Safari's engine too. So push first, and the wait is shorter. Then
+[GitHub](../.github/workflows/release.yml) builds `home-cards.js`, draws every card with it, and makes the release, and the command says
+when it is there. A commit that hasn't passed on `main`, such as a prerelease of a branch, gets the full `npm test` there instead.
 
 **What is new** is read by people who live with the cards, in Home Assistant beside the update. For a version with something
 new, write it for them: what they see, the settings for it, what changes by itself, and what to do before or after installing.
