@@ -642,9 +642,9 @@ export const floorplanPanel: Behavior[] = [
         window.testElement(window.testCard().root, '.record', HTMLElement).getAnimations().forEach((flight) => flight.pause());
       });
       assert.deepEqual(await calls(), [play('library://playlist/2', 'replace')]);
+      assert.equal(await page.locator('#toast.on').textContent(), 'Playing Evening'); // read at once: it is gone after two seconds
       await library.waitFor({ state: 'detached', timeout: 3000 });
       await page.locator('.record').evaluate((record) => record.getAnimations().forEach((flight) => flight.play()), undefined, { timeout: 2000 });
-      assert.equal(await page.locator('.toast.on').textContent(), 'Playing Evening');
       assert.ok(await page.locator('#rc-mu').isVisible(), 'Home has its panel again');
       await page.locator('.record').waitFor({ state: 'detached', timeout: 3000 }); // it has flown to the speaker
     },
