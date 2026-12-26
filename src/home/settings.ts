@@ -169,6 +169,8 @@ const lines = (words: string) => maybe(about(words, list(list(point, 2))));
 const floor = object({
   id,
   name: maybe(text),
+  short: maybe(about('A symbol for its button on the map, such as 1 or G. Strongly recommended with several floors: narrow buttons leave the plan '
+    + 'more room. The name unless set', text)),
   view: about('The part of the plan that is drawn: [x, y, width, height]', box),
   walls: object({
     outer: about('Outer walls, each a list of corners', list(list(point, 2))),

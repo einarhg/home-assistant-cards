@@ -74,7 +74,8 @@ Run `npm run plan` after each one, and look at `config/local/preview/<floor>.png
     if this is right.
 
 Several floors are several entries in `floors`, from the lowest up. A room is on one floor. The stairs are drawn on
-both.
+both. **Give each a symbol in `short`,** such as `G` and `1`: a letter or a digit. Its button on the Home Map has that instead of the
+`name`, and the narrower the buttons are, the larger is the plan. Screen readers still say the name.
 
 Show the preview to the person before you go on. They see at once what you can't.
 

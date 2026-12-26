@@ -3,21 +3,42 @@
 // (HomeMap.fill).
 
 import { closeButton } from '../../ui/close.ts';
-import { html } from '../../ui/html.ts';
+import { html, nothing } from '../../ui/html.ts';
 import { menuButton } from '../../ui/menu.ts';
 import { tabsOf } from './tabs-part.ts';
 import { say } from '../../core/say.ts';
+import { FLOORS_GAP } from './layout.ts';
+import type { FloorsPlace } from './layout.ts';
 import type { Floor, Home } from '../../home/home.ts';
 
-/** A button per floor, when there are several. */
+/** A button per floor, when there are several. One with a symbol says its name to a mouse and a screen reader. */
 const floorsHtml = ({ floors }: Home, floor: Floor) => (floors.length < 2 ? ''
-  : html`<div class="seg floors" role="group" aria-label=${say('Floor')}>${floors.map(({ id, name }) =>
-    html`<button class=${id === floor.id ? 'on' : ''} data-floor=${id} aria-pressed=${id === floor.id}>${name}</button>`)}</div>`);
+  : html`<div class="seg floors" role="group" aria-label=${say('Floor')}>${floors.map(({ id, name, short }) => {
+    const whole = short === name ? nothing : name;
+    return html`<button class=${id === floor.id ? 'on' : ''} data-floor=${id} title=${whole} aria-label=${whole}
+      aria-pressed=${id === floor.id}>${short}</button>`;
+  })}</div>`);
 
-/** Puts the floors' buttons under the plan, or at the top of the panel that slides over it. */
-export function placeFloors(root: ShadowRoot, onPanel: boolean) {
+/** How much of the height the floors' buttons need in a row, and of the width in a column, however they are now. 0 without any. */
+export function floorsSize(root: ShadowRoot) {
+  const floors = root.querySelector<HTMLElement>('.floors');
+  if (!floors) return { row: 0, column: 0 };
+  const now = floors.classList.contains('column');
+  floors.classList.remove('column');
+  const row = floors.offsetHeight + FLOORS_GAP;
+  floors.classList.add('column');
+  const column = floors.offsetWidth + FLOORS_GAP;
+  floors.classList.toggle('column', now);
+  return { row, column };
+}
+
+/** Puts the floors' buttons under the plan, beside it, or at the top of the panel that slides over it. */
+export function placeFloors(root: ShadowRoot, place: FloorsPlace) {
   const floors = root.querySelector('.floors');
-  if (!floors || onPanel === !floors.closest('.stage')) return;
+  if (!floors) return;
+  floors.classList.toggle('column', place === 'beside');
+  const onPanel = place === 'panel';
+  if (onPanel === !floors.closest('.stage')) return;
   if (onPanel) root.getElementById('rail')!.before(floors);
   else root.getElementById('plan')!.after(floors);
 }

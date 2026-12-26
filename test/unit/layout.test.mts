@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import { floorsOnPanel, isTurned, layoutFor } from '../../src/cards/floorplan-panel/layout.ts';
+import { floorsPlace, isTurned, layoutFor } from '../../src/cards/floorplan-panel/layout.ts';
 
 const layout = (width: number, height: number, text?: number) => {
   (globalThis as { window?: unknown }).window = { innerWidth: width, innerHeight: height };
   const all = layoutFor(width, text);
   return Object.entries(all).filter(([, on]) => on).map(([name]) => name).join(' ');
 };
+type Layout = ReturnType<typeof layoutFor>;
+const BESIDE: Layout = { medium: false, compact: false, stacked: false, isport: false, narrow: false };
+const plan = (w: number, h: number) => ({ view: { x: 0, y: 0, w, h } });
+const space = (width: number, height: number, column = 0) => ({ width, height, row: column && 50, column });
 afterEach(() => { delete (globalThis as { window?: unknown }).window; });
 
 test('phones, unfolded phones and tablets get their layouts', () => {
@@ -28,16 +32,15 @@ test('larger text gets the layout of a narrower screen', () => {
 });
 
 test('the plan stands on an upright screen and lies on a nearly square one, however it is drawn', () => {
-  const [wide, tall] = [{ x: 0, y: 0, w: 1280, h: 960 }, { x: 0, y: 0, w: 960, h: 1280 }];
-  const [upright, square, beside] = [{ isport: true, stacked: false }, { isport: false, stacked: true }, { isport: false, stacked: false }];
-  assert.deepEqual([upright, square, beside].map((l) => isTurned(l, wide, [{ view: wide }], 1400, 1000)), [true, false, false]);
-  assert.deepEqual([upright, square, beside].map((l) => isTurned(l, tall, [{ view: tall }], 900, 1000)), [false, true, false]);
+  const [wide, tall] = [plan(1280, 960), plan(960, 1280)];
+  const layouts = [{ ...BESIDE, isport: true }, { ...BESIDE, stacked: true }, BESIDE];
+  assert.deepEqual(layouts.map((l) => isTurned(l, wide.view, [wide], space(1400, 1000))), [true, false, false]);
+  assert.deepEqual(layouts.map((l) => isTurned(l, tall.view, [tall], space(900, 1000))), [false, true, false]);
 });
 
 test('beside the panel a tall plan lies where that makes it much larger, and all floors lie the same way', () => {
-  const plan = (w: number, h: number) => ({ x: 0, y: 0, w, h });
-  const turned = (view: ReturnType<typeof plan>, [width, height]: readonly [number, number], others: ReturnType<typeof plan>[] = []) =>
-    isTurned({ isport: false, stacked: false }, view, [view, ...others].map((one) => ({ view: one })), width, height);
+  const turned = (floor: ReturnType<typeof plan>, [width, height]: readonly [number, number], others: ReturnType<typeof plan>[] = []) =>
+    isTurned(BESIDE, floor.view, [floor, ...others], space(width, height, others.length && 110));
   const screen = [1850, 1030] as const;
   assert.equal(turned(plan(960, 1280), screen), true, 'a third larger on a wide screen');
   assert.equal(turned(plan(1200, 1280), screen), false, 'a nearly square one gains too little');
@@ -47,11 +50,30 @@ test('beside the panel a tall plan lies where that makes it much larger, and all
   assert.equal(turned(plan(600, 500), screen, [plan(960, 1280)]), true);
 });
 
-test('the floors’ buttons leave their place under the plan only where that makes it much larger', () => {
-  const cramped = { stacked: true, narrow: true };
-  assert.equal(floorsOnPanel(cramped, 572, 456, [1400, 1060]), false, 'an unfolded phone with larger text: 372 instead of 406 pixels');
-  assert.equal(floorsOnPanel(cramped, 572, 360, [1400, 1060]), true, 'a shorter one: 276 instead of 310');
-  assert.equal(floorsOnPanel(cramped, 572, 360, [1400, 600]), false, 'a low plan has room for both');
-  assert.equal(floorsOnPanel({ stacked: true, narrow: false }, 572, 360, [1400, 1060]), false);
-  assert.equal(floorsOnPanel({ stacked: false, narrow: true }, 572, 360, [1400, 1060]), false, 'an upright phone');
+test('the floors’ buttons are under the plan or beside it, whichever leaves it larger', () => {
+  const floors = [plan(1000, 1000), plan(600, 500)];
+  assert.equal(floorsPlace(BESIDE, floors, space(1200, 900, 110)), 'beside', 'the height is short: 900 instead of 850 pixels');
+  assert.equal(floorsPlace(BESIDE, floors, space(800, 900, 110)), 'under', 'the width is short: 800 instead of 690');
+  assert.equal(floorsPlace(BESIDE, floors, space(950, 900, 110)), 'under', 'beside it 840, under it 850');
+  assert.equal(floorsPlace(BESIDE, floors, space(950, 900, 90)), 'beside', 'shorter names: 860');
+  assert.equal(floorsPlace(BESIDE, [...floors].reverse(), space(1200, 900, 110)), 'beside', 'the largest floor decides, whichever is first');
+  assert.equal(floorsPlace(BESIDE, [plan(1000, 1000)], space(1200, 900)), 'under', 'no buttons, nothing to move');
+  const phone = { ...BESIDE, compact: true, isport: true, narrow: true };
+  assert.equal(floorsPlace(phone, floors, space(390, 700, 125)), 'under', 'on an upright phone every pixel of the width counts');
+  assert.equal(floorsPlace(phone, [plan(1000, 2400)], space(390, 700, 125)), 'beside', 'unless the plan is long: 253 wide instead of 232');
+  const low = { ...BESIDE, compact: true };
+  assert.equal(floorsPlace(low, floors, space(840, 320, 110)), 'under', 'on a low screen the page scrolls, and the plan is as large either way');
+  assert.equal(floorsPlace(low, floors, space(840, 500, 110)), 'beside');
+});
+
+test('the floors’ buttons are on the panel only where the plan would be much smaller with them under it or beside it', () => {
+  const cramped = { ...BESIDE, medium: true, stacked: true, narrow: true };
+  const place = (layout: Layout, height: number, column: number, [w, h]: readonly [number, number]) =>
+    floorsPlace(layout, [plan(w, h)], space(572, height, column));
+  assert.equal(place(cramped, 456, 170, [1400, 1060]), 'under', 'an unfolded phone with larger text: 372 instead of 406 pixels');
+  assert.equal(place(cramped, 360, 130, [1400, 1060]), 'beside', 'a shorter one: 326 instead of 276');
+  assert.equal(place(cramped, 360, 210, [1400, 1060]), 'panel', 'with long names: 310 instead of 276');
+  assert.equal(place(cramped, 360, 210, [1400, 600]), 'under', 'a low plan has room for both');
+  assert.notEqual(place({ ...cramped, narrow: false }, 360, 210, [1400, 1060]), 'panel');
+  assert.notEqual(place({ ...BESIDE, isport: true, narrow: true }, 360, 210, [1400, 1060]), 'panel', 'an upright phone');
 });

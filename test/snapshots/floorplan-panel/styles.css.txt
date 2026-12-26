@@ -121,8 +121,7 @@ button,select{font-family:inherit;color:inherit;-webkit-appearance:none;appearan
 .chip b{font-weight:600}
 .chip b:empty{display:none}
 .chip.al:active{scale:.95}
-.main{--tools:0px}
-.main:has(.floors){--tools:50px}
+:host{--tools:0px;--column:0px}
 .bg{overflow:hidden;contain:strict}
 .bg>*,.bg>*>*{position:absolute;inset:0}
 .bg canvas{inset:auto;left:0;top:0}
@@ -145,8 +144,9 @@ to{transform:var(--to)}
 .head{position:relative;z-index:1}
 .around{position:absolute;inset:0;pointer-events:none;transition:opacity .3s}
 .covered .around{opacity:.5}
-:host(:is(.medium,.compact,.isport)) .around{inset:calc(-1*var(--edge));overflow:hidden}
-:host(:is(.isport,.stacked)) .around{inset-inline:0}
+:host(:is(.medium,.compact,.isport)) .around{inset:calc(-1*var(--edge));left:calc(-1*var(--edge) - var(--column));overflow:hidden}
+:host(:is(.medium,.compact,.isport)) .ground{translate:calc(var(--column)/2)}
+:host(:is(.isport,.stacked)) .around{inset-inline:calc(-1*var(--column)) 0}
 .ground{position:absolute;opacity:0;transition:opacity 1.2s}
 .ground.front{opacity:1}
 .live .ground{transition:none}
@@ -158,7 +158,7 @@ to{transform:var(--to)}
 :host(.v2:not(.isport,.stacked)) .side .abtn:is(.on,.run,.sky,.live){background:linear-gradient(rgba(125,211,252,.24),rgba(125,211,252,.24)),rgba(12,23,49,.5)}
 @supports (-moz-appearance:none){:host(.v2:not(.isport,.stacked)) .side{--glass:rgba(12,23,49,.8)}
 }
-.stage{flex:1 1 auto;position:relative;min-height:0;min-width:0;margin-bottom:var(--tools)}
+.stage{flex:1 1 auto;position:relative;min-height:0;min-width:0;margin:0 0 var(--tools) var(--column)}
 .plan{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 .plan>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .plan>svg:not(.map){pointer-events:none}
@@ -233,8 +233,10 @@ to{transform:var(--to)}
 .sensed.door-open .leaf{transform:rotate(var(--turn))}
 .sensed .swing{opacity:0;transition:opacity .6s}
 .sensed.door-open .swing{opacity:1}
-.floors{position:absolute;left:0;bottom:calc(-1 * var(--tools));width:max-content;margin:0;z-index:3;background:rgba(10,16,36,.72)}
-.floors button{flex:none;min-height:38px;padding:0 calc(var(--u)*1.8)}
+.floors{position:absolute;left:calc(-1*var(--column));bottom:calc(-1 * var(--tools));width:max-content;margin:0;z-index:3;background:rgba(10,16,36,.72)}
+.floors button{flex:none;height:auto;min-width:38px;min-height:38px;padding:0 calc(var(--u)*1.8)}
+.floors.column{flex-flow:column-reverse}
+.floors.column button{padding:0 .5em}
 .glow{mix-blend-mode:screen;pointer-events:none;transition:opacity .65s ease-in-out}
 .lm{transition:opacity 1.2s}
 .bulbs{fill:none;stroke-width:6;stroke-linecap:round;stroke-dasharray:0 16;stroke:rgba(255,255,255,.18);transition:stroke .8s}
@@ -853,8 +855,8 @@ to{transform:var(--to)}
 :host(.v2:is(.isport,.stacked)) #rc-act .abtn{flex-direction:row;gap:8px;min-height:56px;padding:0 8px;border-radius:18px;font-size:15px}
 :host(.v2:is(.isport,.stacked)) #rc-act .abtn ha-icon{--mdc-icon-size:26px}
 :host(.v2.isport) .stage{flex:none;aspect-ratio:var(--plan);max-height:calc(var(--stH) - var(--tools) - 92px)}
-:host(.v2:is(.isport,.stacked)) .stage{position:sticky;top:var(--map-top);width:calc(100% + 2*var(--edge));margin-inline:calc(-1*var(--edge))}
-:host(.v2:is(.isport,.stacked)) .stage>.floors{left:var(--edge)}
+:host(.v2:is(.isport,.stacked)) .stage{position:sticky;top:var(--map-top);width:calc(100% + 2*var(--edge) - var(--column));margin-inline:calc(var(--column) - var(--edge)) calc(-1*var(--edge))}
+:host(.v2:is(.isport,.stacked)) .stage>.floors{left:calc(var(--edge) - var(--column))}
 :host(.v2:is(.isport,.stacked)) .overlay{inset-inline:var(--edge)}
 :host(.v2:is(.isport,.stacked)) .main{gap:0}
 :host(.v2:is(.isport,.stacked)) .side{position:relative;z-index:3;flex:auto;gap:10px;margin:8px calc(-1*var(--edge)) 0;padding:18px var(--edge) 14px;border-radius:26px 26px 0 0;background:linear-gradient(#151e3df7,#0e1530fa);border-top:1px solid #ffffff2e;box-shadow:0 -10px 30px #0007}
@@ -862,7 +864,8 @@ to{transform:var(--to)}
 :host(.stacked.narrow) .main:has(>.floors) .stage{max-height:calc(var(--stH) - max(var(--tools),34px));margin-bottom:0}
 :host(.v2.stacked.narrow) .side{padding-top:34px}
 .main>.floors{position:relative;z-index:4;bottom:auto;align-self:flex-start;margin:14px 0 calc(-6px - var(--tools));background:#ffffff14}
-:host(:is(.compact,.medium)) .floors button{padding:0 14px;font-size:calc(15px*var(--calm))}
+:host(:is(.compact,.medium)) .floors button{font-size:calc(15px*var(--calm))}
+:host(:is(.compact,.medium)) .floors:not(.column) button{padding:0 14px}
 .main>.floors+.side{padding-top:calc(var(--tools) + 14px)!important}
 .main>.floors+.side::before{left:80%}
 :host(:not(.climate)) .cm{display:none!important}

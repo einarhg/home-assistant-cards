@@ -42,7 +42,7 @@
 <div id="around" class="around">
 <canvas id="ground0" class="ground front" height="170" style="left: calc(50% + calc(var(--k)*-725px)); width: calc(var(--k)*1454.8px); top: calc(50% + calc(var(--k)*-755px)); height: calc(var(--k)*1517.2px);" width="163"></canvas>
 <canvas id="ground1" class="ground"></canvas></div>
-<div id="plan" class="plan" style="width: 677.74px; height: 721px;">
+<div id="plan" class="plan" style="width: 724.74px; height: 771px;">
 <svg class="map" preserveAspectRatio="xMidYMid meet" viewBox="0 0 940 1000">
 <g transform="translate(0 0)">
 <defs>
@@ -380,9 +380,9 @@
 <ha-icon icon="mdi:cat"></ha-icon></div>
 <div id="spk-kitchen-speaker" class="spk on" data-act="spk" data-e="media_player.kitchen" style="left:62.766%;top:8.000%" title="Kitchen">
 <ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Morning Song · The Examples</span></div></div></div>
-<div class="seg floors" aria-label="Floor" role="group">
-<button class="on" aria-pressed="true" data-floor="ground">Downstairs</button>
-<button class="" aria-pressed="false" data-floor="upper">Upstairs</button></div>
+<div class="seg floors column" aria-label="Floor" role="group">
+<button class="on" aria-label="Downstairs" aria-pressed="true" data-floor="ground" title="Downstairs">1</button>
+<button class="" aria-label="Upstairs" aria-pressed="false" data-floor="upper" title="Upstairs">2</button></div>
 <div id="overlay" class="overlay"></div></div>
 <div id="rail" class="side behind">
 <div id="rc-mu" class="card rc">

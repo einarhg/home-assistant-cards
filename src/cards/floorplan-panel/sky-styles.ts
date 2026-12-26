@@ -9,12 +9,13 @@ export const skyCss = [
   `.shade{pointer-events:none;background:linear-gradient(180deg,rgba(2,6,18,.3),transparent 150px),
     radial-gradient(120% 95% at 50% 42%,transparent 55%,rgba(2,5,16,.34))}`,
   // The shadow and the light reach past the plan, but not over the top bar. Where the page scrolls they end at its edges, or it would
-  // scroll sideways as well.
+  // scroll sideways as well. A column of buttons beside the plan is on them, and they stay in the middle of the plan.
   `.head{position:relative;z-index:1}
   .around{position:absolute;inset:0;pointer-events:none;transition:opacity .3s}
   .covered .around{opacity:.5}
-  ${onlyFor(':host(:is(.medium,.compact,.isport))', '.around{inset:calc(-1*var(--edge));overflow:hidden}')}
-  ${onlyFor(':host(:is(.isport,.stacked))', '.around{inset-inline:0}')}
+  ${onlyFor(':host(:is(.medium,.compact,.isport))', `.around{inset:calc(-1*var(--edge));left:calc(-1*var(--edge) - var(--column));overflow:hidden}
+    .ground{translate:calc(var(--column)/2)}`)}
+  ${onlyFor(':host(:is(.isport,.stacked))', '.around{inset-inline:calc(-1*var(--column)) 0}')}
   .ground{position:absolute;opacity:0;transition:opacity 1.2s}
   .ground.front{opacity:1}
   .live .ground{transition:none}`,

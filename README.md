@@ -7,16 +7,16 @@ control it there. The cards work in any home: yours is described in settings, no
 [![Tests](https://github.com/einarhg/home-assistant-cards/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/einarhg/home-assistant-cards/actions/workflows/test.yml)
 [![AGPL-3.0 licence](https://img.shields.io/github/license/einarhg/home-assistant-cards)](LICENSE)
 
-![The Home Map on a tablet and a phone: a floor plan with the light of its lamps, temperatures and devices, and music, weather, robots and buttons beside it](docs/pictures/home-map.webp)
+![The Home Map on a tablet on a sunny morning and on a phone on a clear night: a floor plan with the light of the sun or of its lamps, temperatures and devices, and music, weather, robots and buttons beside it](docs/pictures/home-map.webp)
 
 ## One plan for everything
 
 | Lights | Climate |
 |---|---|
-| ![The Lights tab: each lamp glows on the plan, and the living room's lamps have a bar each](docs/pictures/lights.webp) | ![The Climate tab: rooms in the colour of their temperature, and the living room's last 24 hours](docs/pictures/climate.webp) |
+| ![The Lights tab on a rainy evening: each lamp glows on the plan, and the living room's lamps have a bar each](docs/pictures/lights.webp) | ![The Climate tab while it snows: rooms in the colour of their temperature, and the living room's last 24 hours](docs/pictures/climate.webp) |
 | Tap a lamp to switch it, or drag across a room to dim it. The light on the plan follows. | Rooms have the colour of their temperature or humidity. Tap one for its thermostat and its last day, week or month. |
 | **Chores** | **Music and films** |
-| ![The Chores tab: the hall and the kitchen are picked for the robot, and the dishwasher has 48 minutes left](docs/pictures/chores.webp) | ![The music library over the plan, with the record player beside it](docs/pictures/music.webp) |
+| ![The Chores tab under a blue sky with clouds: the hall and the kitchen are picked for the robot, and the dishwasher has 48 minutes left](docs/pictures/chores.webp) | ![The music library over the plan in a thunderstorm, with the record player beside it](docs/pictures/music.webp) |
 | Tap rooms to send a robot vacuum there. Washer, dryer and dishwasher say how long they have left. | Play from your library, move the music to another speaker, and dim the lights for a film. |
 
 - **It says what matters.** Smoke, a leak, an open door or a finished wash is in one line at the top. What is offline or low on battery is one
@@ -30,7 +30,7 @@ control it there. The cards work in any home: yours is described in settings, no
 
 The same map on phones, folding phones, tablets and computers:
 
-![The Home Map on three phones, with Home, Lights and Climate](docs/pictures/phones.webp)
+![The Home Map on three phones: Home at sunset, Lights in fog and Climate in a storm](docs/pictures/phones.webp)
 
 A small touch screen on the wall of a room gets a card of its own:
 

@@ -105,9 +105,12 @@ export const largerTextOnMap: Behavior[] = [{
     const up = await tapEdge();
     assert.ok(up < panel.y - 100 && up >= (await box('.head')).y + (await box('.head')).height - 1, `from ${panel.y} to ${up}, below the top bar`);
     assert.ok(Math.abs(await tapEdge() - panel.y) < 1, 'and back');
-    // On a shorter screen they would cost the plan too much, and are on the panel. They stay there with another floor.
+    // On a shorter screen they are beside the plan. With names too long for that they would cost it too much, and are on the panel.
+    // They stay there with another floor.
     await page.evaluate(() => document.documentElement.style.setProperty('--header-height', '56px'));
     await page.setViewportSize({ width: UNFOLDED.width, height: 565 });
+    await page.locator('.stage > .floors.column').waitFor({ timeout: 3000 });
+    await page.evaluate(() => window.changeHome({ 'plan.floors.0.name': 'Erdgeschoss mit Wintergarten' }));
     const onPanel = () => page.waitForFunction(() => {
       const { root } = window.testCard();
       const top = (one: string) => root.querySelector(one)!.getBoundingClientRect().top;

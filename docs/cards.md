@@ -63,8 +63,8 @@ from there. The bulbs of a Christmas tree have their own colours and twinkle, un
 is drawn for its real size, and the light shows through it. Curtains with `line` in the settings hang in folds from their rail, spread as far as they are closed and
 in a bundle when open. Blinds are a straight band. `colour` is the colour of the cloth. Many motors only say that they start and where they
 end up. With `travel_seconds` the plan shows those moving too, unless the device asks for less motion. Safari can't show it. Tap one to open or
-close it. A green dot means that a sensor notices somebody. A home with several floors has a button for each below the plan.
-Robots, warnings and rooms switch to the right floor by themselves.
+close it. A green dot means that a sensor notices somebody. A home with several floors has a button for each, [below the plan
+or beside it](#phones-folding-screens-tablets-and-large-screens). Robots, warnings and rooms switch to the right floor by themselves.
 
 #### What it is like outside
 
@@ -236,8 +236,10 @@ page `/home-cards`, which says what to match again. A room that its map doesn't 
   the other way. Beside the side panel a plan that is taller than wide lies too, where that makes it more than a tenth larger, as on most
   computers. There the largest floor decides for all of them. Where the panel is below, its first buttons show under the plan. Only on a nearly square screen below 600 pixels, also when larger text
   makes it that narrow, the plan takes their place, and just the panel's edge shows.
-- The buttons of the floors are below the plan. On such a cramped screen they go to the top of the panel, but only where the plan
-  would lose more than a tenth of its size to them.
+- The buttons of the floors have their [symbols](floor-plan.md#the-steps), or their names without any. They are in a row below the plan or
+  in a column to its left, with the highest floor at the top: whichever leaves the plan larger. The largest floor decides for all of them.
+  On such a cramped screen they go to the top of the panel, but only where the plan would lose more than a tenth of its size to them either
+  way.
 - Larger text, which Android's apps draw without making anything else larger, gets the layout of a screen that is as much
   narrower. The top bar leaves the room to the plan: its clock doesn't grow, its other text by a fifth at most.
 - A label is inside its own room wherever it fits there, as near as can be to its place in the settings. Outside, in a strip that is too

@@ -102,15 +102,15 @@ export class LabelFit {
   }
 
   /**
-   * The edges of the screen, where the plan reaches from one to the other. And on Home, how large the plan is: the other tabs only draw what
-   * they are about.
+   * The edges of the plan's place, where it reaches from one edge of the screen to the other, or to the floors' buttons beside it.
+   * And on Home, how large the plan is: the other tabs only draw what they are about.
    */
   private space(): Space {
     const { host } = this.root;
     const plan = this.root.getElementById('plan')!;
-    const [screen, own] = [host.getBoundingClientRect(), plan.getBoundingClientRect()];
+    const [place, own] = [plan.parentElement!.getBoundingClientRect(), plan.getBoundingClientRect()];
     return {
-      ...(host.matches('.isport,.stacked') && { left: screen.left - own.left, right: screen.right - own.left }),
+      ...(host.matches('.isport,.stacked') && { left: place.left - own.left, right: place.right - own.left }),
       ...(!host.matches('.lights,.climate,.chores') && { area: plan.offsetWidth * plan.offsetHeight }),
     };
   }

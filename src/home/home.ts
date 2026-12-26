@@ -75,6 +75,8 @@ export interface MapRoom extends Room {
 export interface Floor extends ReturnType<typeof geometry> {
   id: string;
   name: string;
+  /** What is on its button: a symbol, or its name. */
+  short: string;
   north: number;
   unitsPerMetre: number;
   cell: number;
@@ -239,7 +241,7 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
     if (width <= 0 || height <= 0) problem(path + '.view', say('width and height must be above 0'));
     else if (Math.ceil(width / cell) * Math.ceil(height / cell) > 500000) problem('plan.cell', say('is too small for a plan of this size'));
     return {
-      ...geometry(f), id: f.id, name: f.name ?? f.id, north, unitsPerMetre, cell, flooring: f.flooring,
+      ...geometry(f), id: f.id, name: f.name ?? f.id, short: f.short ?? f.name ?? f.id, north, unitsPerMetre, cell, flooring: f.flooring,
       furniture: f.furniture ?? [], layers: layersOf(f.artwork),
       rooms: Object.entries(f.rooms).flatMap(([id, shape]) => {
         const at = `${path}.rooms.${id}`;

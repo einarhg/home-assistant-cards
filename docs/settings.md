@@ -252,6 +252,7 @@ Every device has a `kind`, an `entity`, and these:
 |---|---|---|
 | `id` * | ID |  |
 | `name` | text |  |
+| `short` | text | A symbol for its button on the map, such as 1 or G. Strongly recommended with several floors: narrow buttons leave the plan more room. The name unless set |
 | `view` * | 4 numbers | The part of the plan that is drawn: [x, y, width, height] |
 | `walls` * | fields below |  |
 | `openings` | list of fields below | Doors, windows and gaps. Each cuts the wall it is on |

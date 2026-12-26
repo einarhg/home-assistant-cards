@@ -177,7 +177,7 @@ export const filmsOnMap: Behavior[] = [
       const open = await cards();
       assert.ok(open.includes('media-film') && !open.includes('rc-wx'), open.join());
       await page.locator('[data-floor=upper]').click({ timeout: 3000 });
-      assert.equal(await page.locator('.floors .on').textContent(), 'Upstairs');
+      assert.equal(await page.locator('.floors .on').getAttribute('title'), 'Upstairs');
       assert.deepEqual(await cards(), open);
       await page.locator('#media-film .x').click({ timeout: 3000 });
       assert.ok((await cards()).includes('rc-wx'));

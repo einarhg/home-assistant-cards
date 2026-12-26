@@ -1487,7 +1487,7 @@ export const floorplanPanel: Behavior[] = [
       await page.locator('#alc').click({ timeout: 3000 });
       await page.locator('.warning-list button', { hasText: 'Bedroom thermostat offline' }).click({ timeout: 3000 });
       assert.equal(await page.locator('#sheet.open .ttl').textContent().then((t) => t?.startsWith('Bedroom')), true);
-      assert.equal(await page.locator('.floors .on').textContent(), 'Upstairs');
+      assert.equal(await page.locator('.floors .on').getAttribute('title'), 'Upstairs');
     },
   },
   {

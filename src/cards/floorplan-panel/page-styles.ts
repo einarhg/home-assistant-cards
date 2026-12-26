@@ -4,7 +4,6 @@ import {
   SKY, SKY_INK, actionButtonCss, blinkKeyframes, cardCss, chipsCss, headerCss, listCss, pillCss, primaryButtonCss, roundButtonCss,
   screenCss, segmentedCss, sheetCss, dangerCss, toastCss, u,
 } from '../../ui/styles.ts';
-import { FLOORS_STRIP } from './layout.ts';
 
 export const pageCss = [
   // Page
@@ -58,5 +57,6 @@ export const pageCss = [
   @container (max-width:1060px){.panels button{flex-direction:column;gap:2px;padding:0 10px;min-width:62px;font-size:12px}}`,
   '.chip ha-icon{color:var(--cc,inherit)}',
   '.chip b{font-weight:600}.chip b:empty{display:none}.chip.al:active{scale:.95}',
-  `.main{--tools:0px}.main:has(.floors){--tools:${FLOORS_STRIP}px}`,
+  // What the floors' buttons take: a strip under the plan or on the panel, or a column beside the plan (screen-part.ts)
+  ':host{--tools:0px;--column:0px}',
 ].join('');

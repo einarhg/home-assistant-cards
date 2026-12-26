@@ -5,13 +5,15 @@ import { barHeight, menuIsStuck } from '../../ui/menu.ts';
 import { textScale } from '../../ui/text-size.ts';
 import type { HomeMap } from './card.ts';
 import { LabelFit } from './label-fit.ts';
-import { floorsOnPanel, isTurned, layoutFor } from './layout.ts';
-import { placeFloors } from './page.ts';
+import { floorsPlace, isTurned, layoutFor } from './layout.ts';
+import { floorsSize, placeFloors } from './page.ts';
 
 export class ScreenPart {
   card: HomeMap;
   private labels: LabelFit;
   private resizer: ResizeObserver | undefined;
+  /** How much of the width the floors' buttons have beside the plan now. */
+  private column = 0;
 
   constructor(card: HomeMap) {
     this.card = card;
@@ -50,16 +52,27 @@ export class ScreenPart {
     this.findMenu();
     for (const [name, on] of Object.entries(layout)) card.classList.toggle(name, on);
     // Use layout coordinates so scrolling doesn't move the room panel or resize the plan.
-    const top = stage.parentElement!.offsetTop;
+    const main = stage.parentElement!;
+    const top = main.offsetTop;
     card.style.setProperty('--map-top', `${top}px`);
     const room = Math.max(240, (sr.getElementById('root')?.clientHeight ?? 0) - top - 12);
     card.style.setProperty('--stH', `${room}px`);
-    const { view } = card.floor;
-    const turned = isTurned(layout, view, card.home.floors, stage.clientWidth, stage.clientHeight);
+    const { floor: { view }, home: { floors } } = card;
+    // Where the plan reaches the edges of the screen, a column beside it is as far from the edge as everything else.
+    const buttons = floorsSize(sr);
+    const row = buttons.row, column = buttons.column && buttons.column + (layout.isport || layout.stacked ? main.offsetLeft : 0);
+    // All of it, whatever the buttons take now: or they would go back and forth.
+    const scrolls = layout.medium || layout.compact || layout.isport;
+    const space = { width: stage.clientWidth + this.column, height: scrolls ? room : main.clientHeight, row, column };
+    const turned = isTurned(layout, view, floors, space);
     const [pw, ph] = turned ? [view.h, view.w] : [view.w, view.h];
     card.classList.toggle('turned', turned);
     card.style.setProperty('--plan', `${pw}/${ph}`);
-    placeFloors(sr, floorsOnPanel(layout, stage.clientWidth, room, [pw, ph]));
+    const place = floorsPlace(layout, floors, space);
+    placeFloors(sr, place);
+    this.column = place === 'beside' ? column : 0;
+    card.style.setProperty('--column', `${this.column}px`);
+    card.style.setProperty('--tools', `${place === 'beside' ? 0 : row}px`);
     if (card.popup.panel) this.placePopup(sr.getElementById('wpop')!);
     const w = stage.clientWidth;
     const h = stage.clientHeight;

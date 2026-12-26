@@ -554,7 +554,7 @@
 [0] data-floor=main "Haus"
   tap 1: nothing
 [1] data-floor=loft "Dachboden"
-  tap 1: status "undefined"; button class "on"; html -394 +33 be1565fa
+  tap 1: status "undefined"; button class "on"; html -394 +33 a378e31d
     - <canvas id="ground0" class="ground front" height="176" style="left: calc(50% + calc(var(--k)*-955px)); width: calc(var(--k)*1918.9px); top: calc(50% + calc(va…
     + <canvas id="ground0" class="ground front" height="201" style="left: calc(50% + calc(var(--k)*-735px)); width: calc(var(--k)*1472.6px); top: calc(50% + calc(va…
     - <div id="plan" class="plan" style="width: 938px; height: 710.2px;">

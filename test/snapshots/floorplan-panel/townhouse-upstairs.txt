@@ -42,7 +42,7 @@
 <div id="around" class="around">
 <canvas id="ground0" class="ground front" height="153" style="left: calc(50% + calc(var(--k)*-595px)); width: calc(var(--k)*1196px); top: calc(50% + calc(var(--k)*-680px)); height: calc(var(--k)*1365.5px);" width="134"></canvas>
 <canvas id="ground1" class="ground"></canvas></div>
-<div id="plan" class="plan" style="width: 576.8px; height: 721px;">
+<div id="plan" class="plan" style="width: 616.8px; height: 771px;">
 <svg class="map" preserveAspectRatio="xMidYMid meet" viewBox="0 0 680 850">
 <g transform="translate(0 0)">
 <defs>
@@ -291,9 +291,9 @@
 <ha-icon icon="mdi:blinds"></ha-icon></div>
 <div id="spk-bedroom-speaker" class="spk" data-act="spk" data-e="media_player.bedroom" style="left:11.765%;top:55.294%" title="Bedroom">
 <ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" style="display: none;"></span></div></div></div>
-<div class="seg floors" aria-label="Floor" role="group">
-<button class="" aria-pressed="false" data-floor="ground">Downstairs</button>
-<button class="on" aria-pressed="true" data-floor="upper">Upstairs</button></div>
+<div class="seg floors column" aria-label="Floor" role="group">
+<button class="" aria-label="Downstairs" aria-pressed="false" data-floor="ground" title="Downstairs">1</button>
+<button class="on" aria-label="Upstairs" aria-pressed="true" data-floor="upper" title="Upstairs">2</button></div>
 <div id="overlay" class="overlay"></div></div>
 <div id="rail" class="side behind">
 <div id="rc-mu" class="card rc">

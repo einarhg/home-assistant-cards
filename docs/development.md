@@ -150,4 +150,4 @@ description of the repository on GitHub.
 
 The pictures are in `docs/pictures/`. `npm run pictures` draws them from the cards as they are, `-- lights` only one. When a card looks
 different, draw them again in the same commit. [tools/picture-scenes.mts](../tools/picture-scenes.mts) says what is on them: the townhouse,
-with made-up states, songs and covers. **Never take one of a real home.**
+each time in other weather, with made-up states, songs and covers. **Never take one of a real home.**

@@ -116,6 +116,14 @@ test('cards ask the home for devices, buttons and the main player', () => {
   assert.deepEqual(actionsOn(home, 'room-panel').map(({ message }) => message), ['Goodnight']);
 });
 
+test('the button of a floor has its symbol, or else its name', () => {
+  const floor = { view: [0, 0, 100, 100], walls: { outer: [] }, rooms: {} };
+  const { home, problems } = readHome({
+    version: 2, rooms: { hall: { name: 'Hall' } }, plan: { floors: [{ ...floor, id: 'ground', name: 'Ground floor', short: 'G' }, { ...floor, id: 'first', name: 'First floor' }, { ...floor, id: 'attic' }] },
+  });
+  assert.deepEqual([problems, home?.floors.map(({ name, short }) => [name, short])], [[], [['Ground floor', 'G'], ['First floor', 'First floor'], ['attic', 'attic']]]);
+});
+
 test('a button can be on the panels of some rooms only, and stays on the map', () => {
   const { home } = readHome({
     version: 2, rooms: { hall: { name: 'Hall' }, bedroom: { name: 'Bedroom' }, office: { name: 'Office' } },

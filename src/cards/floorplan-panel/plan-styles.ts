@@ -8,7 +8,7 @@ import { SKY_INK, spinKeyframes, k, u } from '../../ui/styles.ts';
 
 /** Rooms, furniture, walls, doors, the glow of the lamps. */
 export const planCss = [
-  '.stage{flex:1 1 auto;position:relative;min-height:0;min-width:0;margin-bottom:var(--tools)}',
+  '.stage{flex:1 1 auto;position:relative;min-height:0;min-width:0;margin:0 0 var(--tools) var(--column)}',
   '.plan{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}',
   '.plan>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}',
   '.plan>svg:not(.map){pointer-events:none}',
@@ -44,9 +44,11 @@ export const planCss = [
   '.sensed.door-open .leaf{transform:rotate(var(--turn))}',
   '.sensed .swing{opacity:0;transition:opacity .6s}',
   '.sensed.door-open .swing{opacity:1}',
-  `.floors{position:absolute;left:0;bottom:calc(-1 * var(--tools));width:max-content;margin:0;z-index:3;
+  `.floors{position:absolute;left:calc(-1*var(--column));bottom:calc(-1 * var(--tools));width:max-content;margin:0;z-index:3;
     background:rgba(10,16,36,.72)}
-  .floors button{flex:none;min-height:38px;padding:0 ${u(1.8)}}`,
+  .floors button{flex:none;height:auto;min-width:38px;min-height:38px;padding:0 ${u(1.8)}}
+  .floors.column{flex-flow:column-reverse}
+  .floors.column button{padding:0 .5em}`, // the lowest floor is the first in the settings, and a narrow column leaves the plan more room
   // Light glow and the speaker rings
   '.glow{mix-blend-mode:screen;pointer-events:none;transition:opacity .65s ease-in-out}',
   '.lm{transition:opacity 1.2s}',

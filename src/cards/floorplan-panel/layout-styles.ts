@@ -1,7 +1,7 @@
 // How the page fits phones, unfolded phones and tall screens.
 
 import { BOTTOM_EDGE, SHADE, TOP_EDGE, k, pageHeight, u, withoutBlur } from '../../ui/styles.ts';
-import { PANEL_PEEK } from './layout.ts';
+import { LOWEST_PLAN, PANEL_PEEK } from './layout.ts';
 
 export const layoutCss = [
   // Side panel: scrolling, and the home's buttons
@@ -26,7 +26,7 @@ export const layoutCss = [
   :host(.narrow) .sheet{bottom:calc(var(--low) + var(--edge))}
   :host(.narrow) .toast{bottom:calc(var(--low) + 16px + ${BOTTOM_EDGE})}
   :host(.compact:not(.isport)) .main{flex-direction:column}
-  :host(.compact:not(.isport)) .stage{flex:none;height:max(400px,calc(var(--stH) - var(--tools)));container-type:inline-size}
+  :host(.compact:not(.isport)) .stage{flex:none;height:max(${LOWEST_PLAN}px,calc(var(--stH) - var(--tools)));container-type:inline-size}
   :host(.compact:not(.isport)) .side{flex:auto;--u:7px}
   :host(.compact) .wpop{position:fixed;inset:0!important;height:auto!important;
     padding-block:calc(${u(3)} + ${TOP_EDGE}) calc(${u(3)} + ${BOTTOM_EDGE})}
@@ -79,8 +79,9 @@ export const layoutCss = [
   // upright phone the plan is as high as it needs, and leaves room for the panel's first buttons. It goes from edge to edge of the
   // screen: what stands on it keeps clear of those (label-fit.ts).
   `:host(.v2.isport) .stage{flex:none;aspect-ratio:var(--plan);max-height:calc(var(--stH) - var(--tools) - ${PANEL_PEEK.isport}px)}
-  :host(.v2:is(.isport,.stacked)) .stage{position:sticky;top:var(--map-top);width:calc(100% + 2*var(--edge));margin-inline:calc(-1*var(--edge))}
-  :host(.v2:is(.isport,.stacked)) .stage>.floors{left:var(--edge)}
+  :host(.v2:is(.isport,.stacked)) .stage{position:sticky;top:var(--map-top);width:calc(100% + 2*var(--edge) - var(--column));
+    margin-inline:calc(var(--column) - var(--edge)) calc(-1*var(--edge))}
+  :host(.v2:is(.isport,.stacked)) .stage>.floors{left:calc(var(--edge) - var(--column))}
   :host(.v2:is(.isport,.stacked)) .overlay{inset-inline:var(--edge)}
   :host(.v2:is(.isport,.stacked)) .main{gap:0}
   :host(.v2:is(.isport,.stacked)) .side{position:relative;z-index:3;flex:auto;gap:10px;margin:8px calc(-1*var(--edge)) 0;
@@ -91,7 +92,8 @@ export const layoutCss = [
   :host(.stacked.narrow) .main:has(>.floors) .stage{max-height:calc(var(--stH) - max(var(--tools),${PANEL_PEEK.cramped}px));margin-bottom:0}
   :host(.v2.stacked.narrow) .side{padding-top:${PANEL_PEEK.cramped}px}
   .main>.floors{position:relative;z-index:4;bottom:auto;align-self:flex-start;margin:14px 0 calc(-6px - var(--tools));background:#ffffff14}
-  :host(:is(.compact,.medium)) .floors button{padding:0 14px;font-size:calc(15px*var(--calm))}
+  :host(:is(.compact,.medium)) .floors button{font-size:calc(15px*var(--calm))}
+  :host(:is(.compact,.medium)) .floors:not(.column) button{padding:0 14px}
   .main>.floors+.side{padding-top:calc(var(--tools) + 14px)!important}
   .main>.floors+.side::before{left:80%}`,
 ].join('');
