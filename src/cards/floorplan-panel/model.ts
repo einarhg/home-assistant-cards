@@ -25,6 +25,7 @@ import { isDelayed } from './track.ts';
 export interface MapHass extends PlayerHass, HassServices, HassWebSocket, ForecastHass, HassRegistry {
   locale?: { language?: string };
   config?: { latitude?: number; longitude?: number; time_zone?: string };
+  user?: { is_admin?: boolean };
   /** Home Assistant's own kiosk mode, which hides its menu on purpose. */
   kioskMode?: boolean;
 }

@@ -13,7 +13,6 @@ import { panelCss } from '../../ui/panel.ts';
 import { HealthWatch } from './watch.ts';
 
 type Hass = HassRegistry & HassServices & HassStates & HassWebSocket & { user?: { is_admin?: boolean } };
-type Config = { path: string };
 const labels = { attention: 'Needs attention', review: 'Review', off: 'Power off', ignored: 'Ignored' } as const satisfies Record<Category, Word>;
 const icon = { offline:'lan-disconnect', stale:'clock-alert-outline', battery:'battery-alert', failed:'robot-dead', disabled:'robot-off-outline' };
 
@@ -50,10 +49,11 @@ function summary(g: Finding, now: number) {
   return [icon[first.kind], label, age(first.since, now)];
 }
 
-export class HealthCard extends BaseCard<Config, Hass> {
-  protected override get defaults() { return { path: '' }; }
+export class HealthCard extends BaseCard<object, Hass> {
+  protected override get defaults() { return {}; }
   private watch = new HealthWatch(() => this.redraw(), { history: true });
-  private filter: Category = 'attention';
+  /** The group that somebody has picked. Until then the first that has something shows. */
+  private filter: Category | undefined;
   private expanded = new Set<string>();
   private rows: Finding[] = [];
   private below = false;
@@ -104,8 +104,9 @@ export class HealthCard extends BaseCard<Config, Hass> {
   override onAction(d: DOMStringMap) {
     if (d.a === 'ignore' || d.a === 'heed') return void this.ignore(d.key, d.a === 'ignore');
     if (d.a === 'expand' && d.key) {
+      this.filter ??= this.shown; // what is in use stays, also when its last finding goes
       if (!this.expanded.delete(d.key)) this.expanded.add(d.key);
-    } else if (d.a === 'filter') this.filter = d.filter as typeof this.filter;
+    } else if (d.a === 'filter') this.filter = d.filter as Category;
     else {
       this.closest('dialog')?.close();
       if (d.a === 'info' && d.entity) openMoreInfo(this,d.entity);
@@ -125,9 +126,9 @@ export class HealthCard extends BaseCard<Config, Hass> {
     const buttons = [
       g.power && html`<button data-a="info" data-entity=${g.power}>${say('Check appliance power')} ↗</button>`,
       admin && path && html`<button data-a="nav" data-path=${path}>${say(g.device ? 'Open device' : 'View traces')} ↗</button>`,
-      admin && !this.config.path && html`<button data-a=${act} data-key=${g.key}>${word}</button>`,
+      admin && html`<button data-a=${act} data-key=${g.key}>${word}</button>`,
     ].filter(Boolean);
-    const scope = admin && !this.config.path && act === 'ignore'
+    const scope = admin && act === 'ignore'
       ? html`<p>${say('Ignore hides the problems listed here. Other kinds of problems will still appear.')}</p>` : '';
     return html`<div class="detail"><p>${explain(g)}</p>${scope}${buttons.length ? html`<div class="do">${buttons}</div>` : ''}
       ${g.issues.map((item) => html`<button class="item" data-a="info" data-entity=${item.id}>
@@ -145,34 +146,24 @@ export class HealthCard extends BaseCard<Config, Hass> {
       </button>${open ? this.detail(g, now) : ''}</section>`;
   }
 
+  private count(category: Category) { return this.rows.filter((g) => g.category === category).length; }
+  private get shown(): Category { return this.filter ?? (!this.count('attention') && this.count('review') ? 'review' : 'attention'); }
+
   override render() {
-    const { rows, filter, config: { path } } = this;
-    const now = Date.now();
-    const count = (category: string) => rows.filter((g) => g.category === category).length;
-    if (path) { // the short one, for a dashboard and below the warnings
-      const known = rows.length - count('ignored');
-      if (this.belowWarnings && !known) return html``;
-      const all = say('View all ({n})', { n: known });
-      const first = rows.filter((g) => !g.power && g.category !== 'ignored').slice(0, 4);
-      const under = (category: Category) => {
-        const some = first.filter((g) => g.category === category);
-        return some.length ? html`<h3>${say(labels[category])}</h3>${this.list(some, now)}` : '';
-      };
-      return html`<main><article><header><h2>${say('Home health')}</h2><small>${
-        count('attention') ? say('{n} need attention', { n: count('attention') }) : say('No urgent maintenance')}</small></header>
-        ${first.length ? [under('attention'), under('review')] : this.list(first, now)}
-        <button class="link" data-a="nav" data-path=${path}>${all} ${haIcon('mdi:arrow-right')}</button>
-        </article></main>`;
-    }
-    const tabs = Object.entries(labels).filter(([key]) => key !== 'ignored' || count(key)).map(([key, label]) =>
-      html`<button data-a="filter" data-filter=${key} aria-pressed=${filter === key}>${say(label)} <b>${count(key)}</b></button>`);
+    const { rows, shown, belowWarnings } = this;
+    const now = Date.now(), embedded = this.hasAttribute('embedded');
+    if (belowWarnings && rows.length === this.count('ignored')) return html``;
+    const tabs = Object.entries(labels).filter(([key]) => key !== 'ignored' || this.count(key as Category)).map(([key, label]) =>
+      html`<button data-a="filter" data-filter=${key} aria-pressed=${shown === key}>${say(label)} <b>${this.count(key as Category)}</b></button>`);
     const { history, failures } = this.watch;
     const runs = say(failures === null ? 'Automation traces unavailable.'
       : failures ? 'Only the latest retained completed run per automation is checked.' : 'Checking automation traces…');
+    // The window that it is in has its name already, unless that is what the warnings are called.
     return html`<main><article>
-      <header><h2>${haIcon('mdi:heart-pulse')}${say('Home health')}</h2><span>${say('Live status · 7-day history')}</span></header>
+      ${embedded && !belowWarnings ? '' : html`<header><h2>${haIcon('mdi:heart-pulse')}${say('Home health')}</h2>
+        <span>${say('Live status · 7-day history')}</span></header>`}
       <nav>${tabs}</nav>
-      ${this.list(rows.filter((g) => filter === g.category), now)}
+      ${this.list(rows.filter((g) => shown === g.category), now)}
       <footer>${say('Grouped by device. Tap a row for checks and entity history. Power-off groups are excluded from alerts.')}
         ${history?.err ? say('History unavailable. Times use current states.') : ''}
         ${runs}</footer></article></main>`;
@@ -194,9 +185,8 @@ export class HealthCard extends BaseCard<Config, Hass> {
     .row ha-icon,.status{color:var(--tone);--mdc-icon-size:21px}
     .status{font-size:14px;text-align:right}
     small{display:block;margin-top:3px;font-weight:400;font-size:13px}
-    h3{margin:14px 0 0;font-size:14px;font-weight:600;color:#b4c1da}
     .detail{background:#070e213d;padding:12px;border-radius:16px;margin-bottom:10px}
-    .detail button,.link{color:#aadaff;min-height:44px;text-align:left;font-size:14px}
+    .detail button{color:#aadaff;min-height:44px;text-align:left;font-size:14px}
     .do{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
     .do button{padding:0 16px;border-radius:22px;background:#ffffff14}
     .item{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;padding:6px 0;border-top:1px solid #ffffff10}
@@ -204,8 +194,9 @@ export class HealthCard extends BaseCard<Config, Hass> {
     span{overflow-wrap:anywhere}
     p,footer{color:#bfcae0;line-height:1.5;margin:10px 0;font-size:14px}
     footer{margin:18px 0 0}
-    .link{margin-top:8px;width:100%}
-    :host([embedded]) article{background:transparent;border:0;border-top:1px solid #ffffff24;border-radius:0;padding:14px}
+    :host([embedded]) article{background:transparent;border:0;border-top:1px solid #ffffff24;border-radius:0;padding:14px clamp(12px,3cqw,18px)}
+    :host([embedded]) nav{margin-top:0}
+    :host([embedded]) header+nav{margin-top:12px}
     :host([embedded]) h2{font-size:17px}
     @container(max-width:610px){
       nav button{font-size:13px}

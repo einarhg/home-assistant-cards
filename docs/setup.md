@@ -11,7 +11,7 @@ For a first look, or without an LLM. It needs no floor plan, token or JSON. An L
 1. [Install the cards](#6-install) from the Marketplace, as an administrator.
 2. On a dashboard choose **Add card**, and pick **Home settings**. By code it is `type: custom:home-settings-card`.
 3. Choose **Start with one room**. Pick its area: the light and the thermostat of the area are filled in. Check them, and save. That makes the settings
-   page at `/home-cards`, which isn't in the sidebar. Keep a bookmark.
+   page at `/home-cards`, which isn't in the sidebar. The Home Map has it behind [its heart](cards.md#the-heart). Without a map, keep a bookmark.
 4. The page shows the card that has something for this room, such as **Fancy room tiles** for a light or **Fancy climate dials** for a thermostat.
    **Make a dashboard** puts it, and a card for everything else in the settings, on a new dashboard in the sidebar. Or add the card to one that you have:
    the page says how. A room with only sensors needs a floor plan to show.
@@ -19,7 +19,7 @@ For a first look, or without an LLM. It needs no floor plan, token or JSON. An L
    areas at once instead.
 
 **Undo** takes back the last save, while the page that you saved on is open and nobody has saved since. The first save has nothing to go back to: **Change the
-room** opens it again. **Cancel** drops a draft. To remove everything, delete the cards from your dashboards and the dashboard **Home cards**
+room** opens it again. **Cancel** drops a draft. To remove everything, delete the cards from your dashboards and the dashboard `/home-cards`
 under **Settings → Dashboards**, and then the cards in the Marketplace.
 
 ## Set up the whole home
@@ -165,8 +165,8 @@ Show what you are about to make, and wait for a yes:
    Without the repository:
 
    ```
-   ha_config_set_dashboard(url_path="home-cards", title="Home cards", icon="mdi:home-edit", show_in_sidebar=false,
-     config={"views": [{"title": "Home cards", "path": "settings", "type": "panel",
+   ha_config_set_dashboard(url_path="home-cards", title="Home settings", icon="mdi:home-edit", show_in_sidebar=false,
+     config={"views": [{"title": "Home settings", "path": "settings", "type": "panel",
                         "cards": [{"type": "custom:home-settings-card"}]}],
              "home_cards": { …the settings… }})
    ```
@@ -182,9 +182,8 @@ Show what you are about to make, and wait for a yes:
    | For | Card |
    |---|---|
    | Phone, computer, wall tablet | `custom:floorplan-panel-card` |
-   | The same without a floor plan | The [small cards](cards.md#pages-and-small-cards) in a view of the type `sections`, and `custom:lights-panel-card` and `custom:heating-history-card` each in a view of the type `panel` |
+   | The same without a floor plan | The [small cards](cards.md#pages-and-small-cards) in a view of the type `sections`, and `custom:lights-panel-card`, `custom:heating-history-card` and `custom:home-health-card` each in a view of the type `panel`. The map has Home health behind its heart |
    | A small touch screen in one room | `custom:room-panel-card` with `page: home` and `room: <room>`, and a second view with `page: music`. In a room without speaker and TV `hide: [films, music]` instead |
-   | A link from the map | `custom:home-health-card`, in a view on another dashboard. Put its address in `home.pages` |
 
    Keep the map's dashboard to this one view, and never add the map to a dashboard that has views already: make a new one.
    If the person wants more pages beside the map, advise strongly against it, [say why](cards.md#home-map), and offer

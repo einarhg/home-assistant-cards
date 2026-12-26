@@ -1,4 +1,4 @@
-// home-health-card. The Home Map opens it from its warnings.
+// home-health-card. The Home Map shows it too, in the window behind its heart.
 
 import { HealthCard } from '../../features/health/health-card.ts';
 import { defineCard } from '../../ui/base-card.ts';

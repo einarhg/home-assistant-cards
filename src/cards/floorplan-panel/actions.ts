@@ -1,7 +1,7 @@
 // The map has a single tap router. A hold/drag consumes its own click first.
 // The closest control wins (e.g. a lamp inside a room row).
 
-import { navigate, openMoreInfo } from '../../core/ha.ts';
+import { openMoreInfo } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
 import { isWaiting, markEmptied } from '../../devices/appliance/index.ts';
 import { coverName, coverPosition } from '../../devices/cover.ts';
@@ -10,7 +10,6 @@ import { controlFilm } from '../../features/films/player.ts';
 import { toggleLamp } from '../../features/lights/controls.ts';
 import { actionsOn, devicesOf } from '../../home/home.ts';
 import type { Tab } from '../../home/settings.ts';
-import { SETTINGS_PAGE } from '../../home/store.ts';
 import { bindHold } from '../../ui/hold.ts';
 import { openMenu } from '../../ui/menu.ts';
 import type { HomeMap } from './card.ts';
@@ -75,10 +74,10 @@ export function wireActions(card: HomeMap) {
           return card.sheet.action(el);
       }
     },
-    alert: () => card.header.openWarnings(),
+    alert: () => card.status.open(),
+    status: (_el, what) => (what === 'settings' ? card.status.openSettings() : card.status.close()),
     menu: () => openMenu(card),
     warningroom: (_el, id) => card.showRoom(id),
-    settings: () => navigate(`/${SETTINGS_PAGE}`),
     dock(_el, id) {
       if (!card.clean.open && card.tabs.has('chores')) return card.tabs.open('chores');
       const robot = vacuum(id);

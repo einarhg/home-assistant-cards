@@ -6,9 +6,9 @@
 <main>
 <article>
 <header>
-<button class="back" data-a="back">
+<button class="back" aria-label="Back" data-a="back">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
-<h2>Home cards</h2><span>Buttons</span></header>
+<h2>Settings</h2><span>Buttons</span></header>
 <div class="listed">
 <section>
 <button class="row" aria-expanded="true" data-do="open" data-n="0">

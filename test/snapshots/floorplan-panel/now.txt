@@ -516,11 +516,11 @@
     - <button data-tab="chores">
     + <button aria-current="page" data-tab="chores">
 [4] data-alert= ""
-  tap 1: html -0 +7 d8b43faa
-    + <dialog class="warnings" aria-labelledby="warning-title" open="" style="width: min(94vw, 490px);">
+  tap 1: html -0 +8 947a932a
+    + <dialog class="status" aria-label="Home health" closedby="none" open="">
     + <header>
-    + <span id="warning-title">System status</span>
-    + <button class="x" aria-label="Close">
+    + <span>Home health</span>
+    + <button class="x" aria-label="Close" data-status="close">
 [5] data-room=0 ""
   tap 1: button class "floor sel"; html -6 +37 39c20bd6
     - <polygon id="fl-0" class="floor" data-room="0" points="40,260 330,260 330,780 40,780"></polygon>

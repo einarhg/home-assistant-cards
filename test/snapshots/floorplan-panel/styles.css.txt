@@ -47,13 +47,6 @@ button,select{font-family:inherit;color:inherit;-webkit-appearance:none;appearan
 .li>span{flex:1;min-width:0}
 .li.warn>ha-icon{color:#f8cf9c;opacity:1}
 .li.bad>ha-icon{color:#ff8a8a;opacity:1}
-.warnings{padding:0;color:white;background:rgba(14,20,44,.97);border:1px solid #ffffff30;border-radius:calc(var(--u)*3);width:min(92vw,calc(var(--u)*66));max-height:80vh;overflow:auto;box-shadow:0 16px 64px #0008}
-.warnings::backdrop{background:#04081499;backdrop-filter:blur(6px)}
-.warnings header{display:flex;align-items:center;justify-content:space-between;font-size:max(18px,calc(var(--u)*3.2));font-weight:500;padding:calc(var(--u)*2) calc(var(--u)*2.5)}
-.warnings .li{width:100%;text-align:left;min-height:44px;font-size:max(15px,calc(var(--u)*2.4));padding:calc(var(--u)*1.8) calc(var(--u)*2.5)}
-.warnings .li:active{background:#ffffff18}
-.warnings .li>ha-icon{--mdc-icon-size:1.3em}
-.warnings small{display:block;margin-top:.4em;font-size:.85em;line-height:1.4;opacity:.75}
 .danger{position:absolute;top:0;left:0;right:0;bottom:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2);padding:calc(var(--u)*2);background:rgba(200,20,20,.9);font-weight:700;animation:blink 1s ease-in-out infinite}
 .danger ha-icon{--mdc-icon-size:calc(var(--u)*18)}
 .danger b{font-size:calc(var(--u)*7);text-align:center;overflow-wrap:anywhere}

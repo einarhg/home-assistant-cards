@@ -1,4 +1,4 @@
-// The page of the home's settings in Home Assistant (/home-cards). It says what is wrong with them,
+// The page of the home's settings, in Home Assistant (/home-cards) and in a window over the Home Map. It says what is wrong with them,
 // how they fit what Home Assistant has, makes a first version for a new home, and lets an administrator edit them and correct
 // the cards' texts.
 
@@ -19,6 +19,7 @@ import { differences, merge, same } from '../merge.ts';
 import { textsHtml } from '../texts-view.ts';
 import { HomeTexts } from '../texts.ts';
 import { Back } from './back.ts';
+import type { Within } from './back.ts';
 import { Beside, versionHtml } from './beside.ts';
 import { Editor } from './editor.ts';
 import { setupRequest } from './llm.ts';
@@ -33,6 +34,8 @@ type Hass = HassStates & HassServices & HassRegistry & SettingsHass & { user?: {
 
 export class HomeSettings extends BaseCard<object, Hass> {
   static override worksWithoutHome = true;
+  /** The window that it is in, over another page. */
+  within: Within | undefined;
   private editor = new Editor();
   /** The settings there were when it or a form was opened. */
   private from: unknown;
@@ -122,6 +125,17 @@ export class HomeSettings extends BaseCard<object, Hass> {
       if (!this.unsaved && this.isConnected) this.redraw();
     }, 750);
   }
+
+  /** For its window: a step back within the page. False on the first one, where the way back is out of it. */
+  stepBack() {
+    if (!this.unsaved) return false;
+    this.back.goTo();
+    return true;
+  }
+  /** Closes what is open, for the window to close. False while it saves, or when it asks first. */
+  mayClose() { return this.back.goTo(0, { closing: true }); }
+  /** The keyboard goes to the top of it. */
+  focusTop() { this.shadowRoot.querySelector<HTMLElement>('.back')?.focus(); }
 
   override start() { this.back.start(); }
 
@@ -298,7 +312,8 @@ export class HomeSettings extends BaseCard<object, Hass> {
       case 'module':
         if (!this.editor.addModule()) return this.toast(say('A name has small letters, digits and dashes, and starts with a letter'));
         break;
-      case 'back': return void this.back.goTo();
+      case 'back': return void (this.within ? this.within.back() : this.back.goTo());
+      case 'shut': return this.within?.close();
       case 'cancel':
         this.close();
         break;
@@ -358,8 +373,7 @@ export class HomeSettings extends BaseCard<object, Hass> {
     const title = this.saving ? say('Saving…') : this.form ? this.opened?.title ?? say('Rooms') : this.beside.planning ? say('Make a dashboard')
       : this.texts ? say('Texts') : '';
     const state = trouble.kind === 'wrong' ? sayCount(trouble.problems.length, '{n} mistake|{n} mistakes') : home ? say('Set up') : '';
-    return html`<main><article ?inert=${this.saving}><header>${this.back.headingHtml()}
-      <span>${title || state}</span></header>
+    return html`<main><article ?inert=${this.saving}>${this.back.headerHtml(title || state)}
       ${this.form ? this.formPage(this.form) : this.texts ? this.textsPage(this.texts)
         : this.editor.text !== null ? this.editorHtml() : this.beside.planning && home ? this.beside.planHtml(home)
           : [this.saved?.html(this.hass, this.mayEdit, this.beside), statusHtml(this.hass ?? {}, this.mayEdit),

@@ -6,9 +6,9 @@
 <main>
 <article>
 <header>
-<button class="back" data-a="back">
+<button class="back" aria-label="Back" data-a="back">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
-<h2>Home cards</h2><span>Make a dashboard</span></header>
+<h2>Settings</h2><span>Make a dashboard</span></header>
 <p>This makes a new dashboard, “Home”, in the sidebar. No dashboard that you have is changed.</p>
 <ul>
 <li>Fancy hero banner</li>

@@ -111,6 +111,11 @@ h3.repair{color:#f8cf9c}
 .back{flex:none;width:44px;height:44px;border-radius:50%;background:#080f218f}
 .back[data-armed]{color:#f8cf9c}
 .back+h2{margin-right:auto}
+.x{flex:none;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;--mdc-icon-size:23px;transition:scale .12s}
+.x:active{scale:.9}
+:host([embedded]) article{background:transparent;border:0;border-radius:0;width:100%;padding-top:0}
+:host([embedded]) header{position:sticky;top:0;z-index:2;flex-wrap:nowrap;margin-inline:calc(-1*clamp(14px,3cqw,32px));padding:12px clamp(14px,3cqw,32px);background:rgb(14,20,44)}
+:host([embedded]) header span{min-width:0;text-align:right}
 .extras{list-style:none;padding:0;margin:0 0 12px}
 .extras li{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid #ffffff1c;line-height:1.35}
 .extras ha-icon{flex:none;--mdc-icon-size:22px;color:#b4c1da}

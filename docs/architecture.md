@@ -211,6 +211,7 @@ The plan of the Home Map is drawn once. `map-part.ts`, `badges.ts` and `robot-pa
 | Move something from one place on the screen to another | `ui/fly.ts` |
 | Let several things move on one clock, and turn back halfway | `Motion` in `ui/motion.ts` |
 | Show a room in the Home Map's side panel, on its floor | `card.pick` |
+| Show a card in a window over the Home Map, with its own steps back | `status-part.ts` of the Home Map, and `Within` in `features/setup/page/back.ts` |
 | Lay something over the Home Map's plan | an `Overlay` for `overlay-part.ts`, which keeps the keyboard out of the plan meanwhile, and `RoomTiles` when it has a tile for each room |
 | Style a page, card, toast or button | `ui/styles.ts`, `ui/panel.ts`, `ui/colors.ts` |
 

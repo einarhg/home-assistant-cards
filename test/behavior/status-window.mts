@@ -1,0 +1,188 @@
+// The window behind the heart of the Home Map: warnings, Home health, and the home's settings.
+import assert from 'node:assert/strict';
+import type { Page } from 'playwright';
+import { overPhone } from './common.mts';
+import type { Behavior } from './common.mts';
+import { keepSaved } from './home-settings.mts';
+
+const dialog = (page: Page) => page.locator('dialog.status[open]');
+const settings = (page: Page) => dialog(page).locator('home-settings-card');
+/** Only these states, and whoever looks may change the settings or not. */
+const show = (page: Page, states: Record<string, unknown>, admin = true) => page.evaluate(({ states, admin }) => {
+  const { card } = window.testCard();
+  card.hass = { ...card.hass, user: { is_admin: admin }, states: { 'sun.sun': card.hass.states['sun.sun']!, ...states } } as typeof card.hass;
+}, { states, admin });
+const smoke = { 'binary_sensor.demo_smoke_detector_smoke': { state: 'on', attributes: {} } };
+const battery = { 'sensor.one': { state: '5', attributes: { device_class: 'battery', friendly_name: 'Remote battery' } } };
+const off = { 'automation.lights': { state: 'off', attributes: { friendly_name: 'Lights' } } };
+/** From here the browser's Back would leave the map. */
+const comeFromElsewhere = (page: Page) => page.evaluate(() => {
+  history.replaceState(null, '', '#before');
+  history.pushState(null, '', location.pathname + location.search);
+  window.dispatchEvent(new Event('location-changed'));
+});
+const back = (page: Page) => page.evaluate(() => history.back());
+const hash = (page: Page, hash: string) => page.waitForFunction((hash) => location.hash === hash, hash, { timeout: 3000 });
+const openSettings = async (page: Page) => {
+  await page.locator('#alc').click({ timeout: 3000 });
+  await dialog(page).locator('.to-settings').click({ timeout: 3000 });
+  await settings(page).locator('.tasks').waitFor({ timeout: 3000 });
+};
+
+export const statusWindow: Behavior[] = [
+  {
+    name: 'the heart is there with nothing to say, and only an administrator gets from it to the settings', scenario: 'now',
+    async check(page) {
+      await page.evaluate(() => window.changeHome({ devices: [], 'home.outside': null }));
+      await show(page, {}, false);
+      assert.equal(await page.locator('#alc').getAttribute('aria-label'), 'Home health');
+      await page.locator('#alc').click({ timeout: 3000 });
+      assert.equal(await dialog(page).locator('header span').textContent(), 'Home health');
+      assert.equal(await dialog(page).locator('home-health-card header').count(), 0, 'it has its name once');
+      assert.equal(await dialog(page).locator('.to-settings').count(), 0);
+      await page.keyboard.press('Escape');
+      await show(page, {});
+      await openSettings(page);
+      assert.equal(await dialog(page).getAttribute('aria-label'), 'Settings');
+    },
+  },
+  {
+    name: 'below a warning Home health never says that all is well, and what only needs a look is there at once', scenario: 'alerts',
+    async check(page) {
+      await show(page, { ...smoke, ...off });
+      await page.locator('#alc').click({ timeout: 3000 });
+      const health = dialog(page).locator('home-health-card');
+      assert.match(await dialog(page).locator('.warning-list').textContent() ?? '', /Smoke/);
+      await health.locator('header', { hasText: 'Home health' }).waitFor({ timeout: 3000 });
+      assert.equal(await health.locator('[aria-pressed=true]').getAttribute('data-filter'), 'review');
+      await health.locator('.row', { hasText: 'Lights' }).waitFor({ timeout: 3000 });
+      await show(page, { ...smoke, ...off, ...battery });
+      await health.locator('.row', { hasText: 'Remote battery' }).waitFor({ timeout: 3000 });
+      // Nothing to maintain is nothing to say.
+      await show(page, smoke);
+      await health.locator('header').waitFor({ state: 'detached', timeout: 3000 });
+    },
+  },
+  {
+    name: 'a finding is ignored in the window, which stays open while the map starts over', scenario: 'now',
+    async check(page) {
+      await page.evaluate(() => window.changeHome({ devices: [], 'home.outside': null }));
+      await show(page, { ...battery, ...off });
+      await keepSaved(page);
+      await page.locator('#alc').click({ timeout: 3000 });
+      const health = dialog(page).locator('home-health-card');
+      await health.locator('.row', { hasText: 'Remote battery' }).click({ timeout: 3000 });
+      await health.locator('[data-a=ignore]').click({ timeout: 3000 });
+      await health.locator('.row', { hasText: 'Remote battery' }).waitFor({ state: 'detached', timeout: 3000 });
+      assert.equal(await health.locator('[aria-pressed=true]').getAttribute('data-filter'), 'attention', 'what is in use stays');
+      assert.equal(await health.locator('[data-filter=ignored] b').textContent(), '1');
+      assert.equal(await page.locator('#al-n').textContent(), '');
+    },
+  },
+  {
+    name: 'the settings open over the map, and Back goes a step at a time, asks before it drops a change, and leaves the map last', scenario: 'now',
+    async check(page) {
+      await show(page, {});
+      await comeFromElsewhere(page);
+      await openSettings(page);
+      await hash(page, '#open');
+      await settings(page).locator('[data-a=rooms]').click();
+      await settings(page).locator('[data-room=living]').click();
+      await settings(page).locator('.goes label').first().click();
+      await back(page);
+      await settings(page).locator('.toast.on', { hasText: 'Go back again' }).waitFor({ timeout: 3000 });
+      await hash(page, '#open');
+      assert.equal(await settings(page).locator('.goes').count(), 1, 'the form is still there');
+      await back(page);
+      await settings(page).locator('[data-room=living]').waitFor({ timeout: 3000 });
+      await hash(page, '#open');
+      await page.keyboard.press('Escape');
+      await settings(page).locator('.tasks').waitFor({ timeout: 3000 });
+      await settings(page).locator('[data-a=back]').click();
+      await dialog(page).locator('.to-settings').waitFor({ timeout: 3000 });
+      await back(page);
+      await dialog(page).waitFor({ state: 'detached', timeout: 3000 });
+      await hash(page, '');
+      await back(page);
+      await hash(page, '#before');
+    },
+  },
+  {
+    name: 'on another tab Back closes the settings step by step too, and stays on the tab', scenario: 'now',
+    async check(page) {
+      await show(page, { 'light.demo_kitchen': { state: 'on', attributes: {} } });
+      await page.locator('.head [data-tab=lights]').click();
+      await openSettings(page);
+      for (const gone of ['home-settings-card', 'home-health-card']) {
+        await back(page);
+        await dialog(page).locator(gone).waitFor({ state: 'detached', timeout: 3000 });
+        await hash(page, '#lights');
+      }
+      assert.equal(await dialog(page).count(), 0);
+      assert.equal(await page.locator('.head [data-tab][aria-current]').getAttribute('data-tab'), 'lights');
+    },
+  },
+  {
+    name: 'a room gets another name over the map, which shows it behind the open window, and it can be undone after a look', scenario: 'now',
+    async check(page) {
+      await show(page, {});
+      await keepSaved(page);
+      const name = page.locator('.rchip .n').filter({ hasText: 'Den' });
+      await openSettings(page);
+      await settings(page).locator('[data-a=rooms]').click();
+      await settings(page).locator('[data-room=living]').click();
+      await settings(page).locator('input[name=name]').fill('Den');
+      // ✕ asks first, and what was typed is still there.
+      await settings(page).locator('[data-a=shut]').click();
+      await settings(page).locator('.toast.on', { hasText: 'Close again' }).waitFor({ timeout: 3000 });
+      assert.equal(await settings(page).locator('[data-a=shut]').getAttribute('aria-label'), 'Tap again: Close');
+      assert.equal(await settings(page).locator('input[name=name]').inputValue(), 'Den');
+      await settings(page).locator('[data-a=save]').click({ timeout: 3000 });
+      await settings(page).locator('.saved').waitFor({ timeout: 3000 });
+      await name.waitFor({ state: 'attached', timeout: 3000 });
+      await settings(page).locator('[data-a=shut]').click();
+      await dialog(page).waitFor({ state: 'detached', timeout: 3000 });
+      assert.equal(await page.evaluate(() => window.testCard().card.shadowRoot!.activeElement?.id), 'alc', 'the keyboard is back at the heart');
+      await openSettings(page);
+      await settings(page).locator('[data-a=undo]').click({ timeout: 3000 });
+      await name.waitFor({ state: 'detached', timeout: 3000 });
+    },
+  },
+  {
+    name: 'a link in the settings to this map shows the map, and the window goes when somebody deletes the settings', scenario: 'now',
+    async check(page) {
+      await show(page, {});
+      await openSettings(page);
+      await page.evaluate(() => {
+        history.pushState(null, '', location.pathname + location.search);
+        window.dispatchEvent(new Event('location-changed'));
+      });
+      await dialog(page).waitFor({ state: 'detached', timeout: 3000 });
+      await openSettings(page);
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        window.settings = undefined;
+        card.hass = window.makeHass(card.hass.states);
+      });
+      await dialog(page).waitFor({ state: 'detached', timeout: 3000 });
+      await page.locator('.trouble').waitFor({ timeout: 3000 });
+    },
+  },
+  {
+    name: 'the settings fill a phone, clear of its edges, with the way back and ✕ always there', scenario: 'now',
+    async check(page) {
+      await show(page, {});
+      await openSettings(page);
+      await overPhone(page, 'dialog.status home-settings-card');
+      const size = page.viewportSize()!;
+      await page.setViewportSize({ width: 360, height: 700 });
+      await settings(page).locator('footer.version').scrollIntoViewIfNeeded();
+      for (const control of ['back', 'shut']) {
+        const { x, y, width, height } = (await settings(page).locator(`[data-a=${control}]`).boundingBox())!;
+        assert.ok(x >= 0 && x + width <= 360 && y >= 0 && y < 40 && Math.min(width, height) >= 43.9, `${control} is at ${x}, ${y}`);
+      }
+      assert.equal(await settings(page).evaluate((el) => el.scrollWidth - el.clientWidth), 0, 'nothing is wider than the phone');
+      await page.setViewportSize(size);
+    },
+  },
+];

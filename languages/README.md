@@ -8,7 +8,7 @@ English.
 
 | For | How |
 |---|---|
-| Your own home, at once | Open the page `/home-cards` as an administrator and press **Texts**. Search for what the screen says, change it and save |
+| Your own home, at once | As an administrator open **Settings** behind the heart of the Home Map, or the page `/home-cards`, and press **Texts**. Search for what the screen says, change it and save |
 | Every home | Change it in the language's file here. Homes get it with the next [release](../docs/development.md#releases) |
 
 A file has the English on the left and the translation on the right, by where they show:

@@ -110,10 +110,8 @@ try {
     }
     // A battery that is low leads to Home health, whatever else the home has.
     await draw('floorplan-panel', { ...states, 'sensor.test_battery': { state: '12', attributes: { device_class: 'battery', friendly_name: 'Test battery' } } });
-    if (home.pages.health) {
-      await page.locator('#alc').click({ timeout: 3000 });
-      await page.locator('dialog[open] home-health-card .row').filter({ hasText: 'Test battery' }).waitFor({ timeout: 3000 });
-    }
+    await page.locator('#alc').click({ timeout: 3000 });
+    await page.locator('dialog[open] home-health-card .row').filter({ hasText: 'Test battery' }).waitFor({ timeout: 3000 });
   }
   assert.deepEqual(errors, []);
   console.log(`${name}: ${CARDS.length} cards, ${home.floors.length} floor(s), ${home.devices.length} devices (${devicesOf(home, 'vacuum').length} robots) drawn`);

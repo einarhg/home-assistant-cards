@@ -53,6 +53,8 @@ export class TabsPart {
   private dashboard = '';
   /** What the address was last. */
   private hash = '';
+  /** Back closed one step of what is open, and the browser is on its way forward again to the entry that this has. */
+  private returning = false;
 
   constructor(card: HomeMap) {
     this.card = card;
@@ -70,31 +72,52 @@ export class TabsPart {
     window.removeEventListener('popstate', this.follow);
     window.removeEventListener('location-changed', this.follow);
     document.removeEventListener('keydown', this.onKey);
+    this.returning = false;
+    this.dashboard = '';
   }
 
   /** Shows the tab in the address, unless the address is already another dashboard's. Back first closes what lies over the tab. */
   private follow = (ev?: Event) => {
     if (dashboardNow() !== this.dashboard) return;
     const { card, first, hash } = this;
+    if (ev && ev.type !== 'popstate') card.status.close(); // a link in the window leads to this map
     const tab = tabsOf(card.home).find((one) => '#' + one === location.hash) ?? first;
     const back = ev?.type === 'popstate' && location.hash !== hash;
+    if (ev?.type === 'popstate') this.returning = false;
+    // Back to its own address: from something open, or from the entry that something open has left.
+    const own = tab === first && this.tab === first;
+    if (back && (own ? !location.hash : tab !== this.tab) && this.closeStep(own)) return;
     this.hash = location.hash;
-    if (back && tab === first && this.tab === first) {
-      // Back to its own address: from something open, or from the entry that something open has left.
-      if (location.hash) return;
-      if (card.isOpen) {
-        card.closeTop();
-        card.redraw();
-      } else if (hash === SPARE) history.back();
-    } else if (back && tab !== this.tab && card.closeTop()) this.goTo(`#${this.tab}`);
-    else this.show(tab);
+    if (!back || !own) this.show(tab);
+    else if (!location.hash && hash === SPARE) history.back();
   };
+
+  /**
+   * Closes a step of what is open. False when nothing was. While more is open, or the tab isn't the first, the browser goes forward again to
+   * the entry that it left. A new entry in its place would be one that Chrome's Back button skips, and with it the map.
+   */
+  private closeStep(own: boolean) {
+    const { card } = this;
+    this.returning = true;
+    const closed = card.closeTop();
+    if (closed && (!own || card.isOpen)) {
+      history.forward();
+      return true;
+    }
+    this.returning = false;
+    if (!closed) return false;
+    this.hash = location.hash;
+    card.redraw();
+    return true;
+  }
 
   /** Escape closes the same as Back, but a dialog first: the card's own, or one of Home Assistant's over it. */
   private onKey = (ev: KeyboardEvent) => {
     const { card } = this, path = ev.composedPath();
     if (ev.key !== 'Escape' || ev.defaultPrevented || !(path.includes(card) || path[0] === document.body)) return;
-    if (!card.shadowRoot.querySelector('dialog[open]') && card.closeTop()) card.redraw();
+    if (card.shadowRoot.querySelector('dialog[open]:not(.status)') || !card.closeTop()) return;
+    ev.preventDefault(); // the browser would close the whole window, and not a step of it
+    card.redraw();
   };
 
   /** The tab that shows without one in the address. */
@@ -112,7 +135,7 @@ export class TabsPart {
 
   /** Something was opened or closed: the first tab says so in its address. */
   sync() {
-    if (this.tab !== this.first || !this.card.isConnected || dashboardNow() !== this.dashboard) return;
+    if (this.returning || !this.card.isConnected || dashboardNow() !== this.dashboard || this.tab !== this.first) return;
     const { hash } = location, { isOpen } = this.card;
     if (isOpen && hash !== OPEN) this.goTo(OPEN, { instead: hash === SPARE });
     else if (!isOpen && hash === OPEN) this.goTo(SPARE, { instead: true });

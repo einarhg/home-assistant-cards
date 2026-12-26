@@ -102,10 +102,6 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "health": {
-              "type": "string",
-              "pattern": "^/(?!/)[\\w/-]+$"
-            },
             "panel_home": {
               "type": "string",
               "pattern": "^/(?!/)[\\w/-]+$"

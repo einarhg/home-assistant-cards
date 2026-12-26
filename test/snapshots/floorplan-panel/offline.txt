@@ -453,17 +453,17 @@
 
 ## Buttons
 [0] data-alert= "Smoke detector offline (+6 more)."
-  tap 1: html -0 +35 00fbae9d
-    + <dialog class="warnings" aria-labelledby="warning-title" open="" style="width: min(94vw, 490px);">
+  tap 1: button text "Smoke detector offline"; button class "li warn"; html -0 +36 8458195b
+    + <dialog class="status" aria-label="Warnings · 7" closedby="none" open="">
     + <header>
-    + <span id="warning-title">Warnings · 7</span>
-    + <button class="x" aria-label="Close">
+    + <span>Warnings · 7</span>
+    + <button class="x" aria-label="Close" data-status="close">
 [1] data-alert= "7"
-  tap 1: html -0 +35 00fbae9d
-    + <dialog class="warnings" aria-labelledby="warning-title" open="" style="width: min(94vw, 490px);">
+  tap 1: button text "Lights"; button class "null"; html -0 +36 8458195b
+    + <dialog class="status" aria-label="Warnings · 7" closedby="none" open="">
     + <header>
-    + <span id="warning-title">Warnings · 7</span>
-    + <button class="x" aria-label="Close">
+    + <span>Warnings · 7</span>
+    + <button class="x" aria-label="Close" data-status="close">
 [2] data-room=0 "Kitchen –°"
   tap 1: button class "rchip sel"; html -6 +34 a85b3840
     - <polygon id="fl-0" class="floor" data-room="0" points="40,260 330,260 330,780 40,780"></polygon>

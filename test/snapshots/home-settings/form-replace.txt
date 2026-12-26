@@ -6,9 +6,9 @@
 <main>
 <article>
 <header>
-<button class="back" data-a="back">
+<button class="back" aria-label="Back" data-a="back">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
-<h2>Home cards</h2><span>Replace an entity</span></header>
+<h2>Settings</h2><span>Replace an entity</span></header>
 <div class="room">
 <label>Entity to replace
 <select name="entity">

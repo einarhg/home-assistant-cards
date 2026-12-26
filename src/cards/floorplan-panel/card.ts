@@ -8,6 +8,7 @@ import { daysOf, ForecastFeed } from '../../devices/weather.ts';
 import { devicesOf, floorOf } from '../../home/home.ts';
 import type { Floor, MapRoom } from '../../home/home.ts';
 import type { Tab } from '../../home/settings.ts';
+import { homeStore } from '../../home/store.ts';
 import { inside } from '../../home/plan.ts';
 import { warnings } from '../../features/warnings/warnings.ts';
 import { BaseCard } from '../../ui/base-card.ts';
@@ -36,6 +37,7 @@ import { SecurityPart } from './security-part.ts';
 import { SheetPart } from './sheet-part.ts';
 import { SkyPart } from './sky-part.ts';
 import { SidePart } from './side-part.ts';
+import { StatusPart } from './status-part.ts';
 import { CSS } from './styles.ts';
 import { TabsPart } from './tabs-part.ts';
 
@@ -65,6 +67,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   /** One per robot on this floor. */
   robots: RobotPart[] = [];
   header: HeaderPart;
+  status: StatusPart;
   tabs: TabsPart;
   side: SidePart;
   clean: CleanPart;
@@ -93,6 +96,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     });
     this.glow = new GlowPart(this);
     this.header = new HeaderPart(this);
+    this.status = new StatusPart(this);
     this.tabs = new TabsPart(this);
     this.side = new SidePart(this);
     this.clean = new CleanPart(this);
@@ -196,6 +200,8 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     clearInterval(this.clockTimer);
     if (leaving) this.targets.flush();
     else this.targets.cancel();
+    // When only the settings change, the window stays: they may have been changed in it.
+    if (leaving || !homeStore.home) this.status.stop();
     this.confirm.clear();
     this.resetData();
     clearInterval(this.header.timer ?? undefined);
@@ -218,13 +224,13 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   }
 
   override shouldUpdate(hass: MapHass | undefined) {
+    this.status.setHass(hass);
     if (!this.floor) {
       draw(html`<p>${say('This home has no floor plan in its settings')}</p>`, this.shadowRoot);
       return false;
     }
     this.currentModel = new PlanModel(hass, this.home, this.floor, this.portrait, this.room);
     this.popup.setHass(hass);
-    this.header.setHass(hass);
     if (!this.built || !this.shadowRoot.getElementById('stage')) this.build();
     if (this.isConnected) this.feed.connect(hass, this.home.weather);
     return true;
@@ -246,9 +252,13 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.showRoom(undefined);
   }
 
-  /** Closes what was opened last: a popup, a list of all rooms (a step at a time), films and music, or a room's sheet. False when nothing is open. */
+  /**
+   * Closes what was opened last: the window with warnings and settings or a list of all rooms (both a step at a time), a popup, films and
+   * music, or a room's sheet. False when nothing is open.
+   */
   closeTop() {
-    if (this.popup.panel) this.popup.close();
+    if (this.status.isOpen) this.status.back();
+    else if (this.popup.panel) this.popup.close();
     else if (this.overlay.shown) this.overlay.back();
     else if (this.media.opened) this.media.close();
     else if (this.room) this.showRoom(undefined);
@@ -257,7 +267,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   }
 
   /** Something lies over the tab or its side panel, for closeTop. */
-  get isOpen() { return !!(this.popup.panel || this.overlay.shown || this.media.opened || this.room); }
+  get isOpen() { return !!(this.status.isOpen || this.popup.panel || this.overlay.shown || this.media.opened || this.room); }
 
   /** The tabs are one map: what it shows, the side panel and what a tap on a room does change. */
   showTab(tab: Tab) {

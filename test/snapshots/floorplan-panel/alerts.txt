@@ -494,17 +494,17 @@
 
 ## Buttons
 [0] data-alert= "Smoke detected (+7 more)."
-  tap 1: html -0 +39 64340f0f
-    + <dialog class="warnings" aria-labelledby="warning-title" open="" style="width: min(94vw, 490px);">
+  tap 1: button text "Smoke detected"; button class "li bad"; html -0 +40 c029cf7a
+    + <dialog class="status" aria-label="Warnings · 8" closedby="none" open="">
     + <header>
-    + <span id="warning-title">Warnings · 8</span>
-    + <button class="x" aria-label="Close">
+    + <span>Warnings · 8</span>
+    + <button class="x" aria-label="Close" data-status="close">
 [1] data-alert= "8"
-  tap 1: html -0 +39 64340f0f
-    + <dialog class="warnings" aria-labelledby="warning-title" open="" style="width: min(94vw, 490px);">
+  tap 1: button text "Lights"; button class "null"; html -0 +40 c029cf7a
+    + <dialog class="status" aria-label="Warnings · 8" closedby="none" open="">
     + <header>
-    + <span id="warning-title">Warnings · 8</span>
-    + <button class="x" aria-label="Close">
+    + <span>Warnings · 8</span>
+    + <button class="x" aria-label="Close" data-status="close">
 [2] data-dock=robot data-kind=vacuum "Needs help"
   tap 1: html -24 +75 c061554e
     - <button aria-current="page" data-tab="home">

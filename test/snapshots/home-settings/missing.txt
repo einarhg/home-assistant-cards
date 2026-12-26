@@ -7,7 +7,7 @@
 <article>
 <header>
 <h2>
-<ha-icon icon="mdi:home-edit"></ha-icon>Home cards</h2><span></span></header>
+<ha-icon icon="mdi:cog-outline"></ha-icon>Settings</h2><span></span></header>
 <p>This home has no settings yet. The best way to make them is an LLM that can reach your Home Assistant. It asks you a few questions and draws your floor plan. The guide says 
 <a href="https://github.com/einarhg/home-assistant-cards/blob/main/docs/setup.md" rel="noreferrer" target="_blank">how to set up a home</a>. Tell it this:</p>
 <p class="ask">Set up the cards from https://github.com/einarhg/home-assistant-cards in my Home Assistant. Follow docs/setup.md.</p>

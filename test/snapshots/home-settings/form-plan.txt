@@ -6,9 +6,9 @@
 <main>
 <article>
 <header>
-<button class="back" data-a="back">
+<button class="back" aria-label="Back" data-a="back">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
-<h2>Home cards</h2><span>Floor plan</span></header>
+<h2>Settings</h2><span>Floor plan</span></header>
 <svg class="plan" aria-label="Floor plan" role="group" viewBox="0 0 1280 960">
 <path class="" d="M40 260L330 260L330 780L40 780Z"></path>
 <text font-size="35.44615384615385" x="185" y="742">Kitchen</text>

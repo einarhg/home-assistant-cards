@@ -38,7 +38,8 @@ With no available tabs the plan opens on Home.
 
 The tabs are in the top bar, or along the bottom edge on phones: Home, Lights, Climate and Chores. A tab shows when the home
 has something for it, except [Security](#security). Tap **Home** to clear the selection. The open tab is in the address (`#lights`), so Back returns to
-Home. On every tab Back and Escape close what was opened last: a popup, a list of all rooms, the music library, the menu for films or a room's sheet.
+Home. On every tab Back and Escape close what was opened last: a popup, a list of all rooms, the music library, the menu for films, a room's sheet, or
+[the window behind the heart](#the-heart). What has pages of its own goes back a page at a time.
 With nothing open on Home, Back leaves the map. The plan keeps its place and size on every tab: what it shows changes, and what a tap on a room does. Lights and
 Climate open on the room picked last.
 
@@ -52,7 +53,7 @@ mode hides that bar, the map has the button beside its clock. A home that hides 
 - Other views need that bar, and it takes its height from the plan. Where kiosk mode hides the bar, nothing on the map
   leads to them.
 
-Put other cards on another dashboard. One that the map links to, with `home.pages`, doesn't have to be in the sidebar.
+Put other cards on another dashboard.
 
 One thing at a time can lie over the plan: every room's lights or climate, or the music library. The same button
 closes it again, and so do its ✕, Back, Escape, another tab and another floor. Meanwhile a keyboard and a screen reader reach
@@ -113,8 +114,7 @@ wind, and the weather for most of the day, or what falls when that takes a quart
 
 The headline says the one thing that matters most right now. Below it a line takes turns with the rest: guest mode while
 it is on, how warm it is, the lamps, the music, and what heats for hours. A headline about a warning has up to two lines, on a small screen in the place
-of that one, and a tap on it opens all warnings. The button at the top right shows the number of warnings, or a heart with
-how many things need attention in [Home health](#home-health).
+of that one, and a tap on it opens all warnings. So does [the heart](#the-heart), the button at the top right.
 
 **Official weather warnings** are among the warnings when `weather_warnings` in the [settings](settings.md#home) names an entity that has
 them: "Severe gale or storm · orange warning from 18:00". The list behind the button has the rest of what the weather service says.
@@ -136,6 +136,18 @@ behind their count.
 
 Lock a door from its room. To unlock it, tap the lock on the plan or **More** in the room, and use Home Assistant's own
 dialog.
+
+### The heart
+
+The button at the top right shows the number of warnings, or a heart with how many things need attention in [Home health](#home-health). It opens
+a window over the map with
+
+- the warnings, each of which leads to its room or device
+- all of Home health. Below a warning it leaves itself out when there is nothing to look at, so that nobody reads it as an all-clear
+- for administrators, **Settings**: [the settings of the home](#home-settings), in the same window. It stays open after a save, while the map behind it
+  shows what changed. What was saved last can still be undone after a look at the map.
+
+Neither needs a dashboard of its own.
 
 ### Music and films
 
@@ -377,11 +389,9 @@ Without `films.artwork` the levels are drawn as bars. An SVG drawing there can u
 
 `custom:home-health-card`
 
-Lists what is offline, low on battery or silent, by device. Put the card in a panel view, [not on the map's
-dashboard](#home-map), and the view's address in `home.pages.health`, for example `/house/health`. The Home Map's heart
-has the number of findings that need attention, and shows the first four below any immediate alerts, what needs attention
-and what only needs a look under headings of their own. Below an alert it leaves itself out when there is nothing to maintain. Expand a row for
-help and the entity's history.
+Lists what is offline, low on battery or silent, by device. It is behind [the heart](#the-heart) of the Home Map, which has the number of findings
+that need attention. For a home without a map there is the card. It starts with what needs attention, or else with what only needs a look. Expand a
+row for help and the entity's history.
 
 - **Needs attention:** complete outages of 15 minutes or more, low batteries (20% or a low flag), room temperature or
   humidity without a visible update for six hours, and automations whose latest completed run had an error. The history
@@ -407,7 +417,10 @@ For simultaneous editors, set up the [optional server lock](../home-assistant/RE
 Without it, finish one save before starting another on a different device.
 A confirmed deletion clears the browser copy. During an outage the cards show the last working copy with a notice until the connection returns.
 
-`custom:home-settings-card`, on the page `/home-cards`
+`custom:home-settings-card`
+
+An administrator opens them behind [the heart](#the-heart) of the Home Map. They are also on a page of their own, `/home-cards`, for a home without a
+map and for when the map can't draw. [The settings are kept there](../config/README.md#where-it-lives), so that dashboard has to stay.
 
 The home's settings, in three parts. **Needs repair** has what leads nowhere: what is no longer in Home Assistant, or a robot's map that no longer fits.
 **Offline now** has what doesn't answer at the moment. The rest works, and could do more: lights that are missing on the plan or in no room, rooms that
@@ -442,14 +455,14 @@ you want, and give it to an LLM that can reach your Home Assistant.
 [Start with one room](setup.md#by-hand-start-with-one-room) is the way in for a home without settings.
 
 - **Back**, the arrow at the top or the browser's, goes one page back: from a room to the list of rooms, and from there to the first page. With something
-  changed that isn't saved it asks for a second time first. **Cancel** drops it at once.
+  changed that isn't saved it asks for a second time first, and so does ✕ over the map. **Cancel** drops it at once.
 - **Before saving** the page lists what changes, place by place. The list is open already when something goes, or when a button's second tap changes. A long
   value opens to all of it. That the format has no mistakes says nothing about whether it is the right lamp.
 - **When a save is refused** the reason stays there, and so does what you changed. If somebody else saved meanwhile, **Take in their changes** puts both
   together, in the forms too, and asks only about places that you both changed. Buttons are told apart by what they run. If two run the same, the whole
   list counts as one place.
 - **After saving** a room it shows the card for it, and says on which dashboards that is already or how to add it. **Undo** puts the settings back as they were, but never over
-  what somebody else has saved since. It is there until you leave the page or save again. The first save of all has none: change the room again instead.
+  what somebody else has saved since. It is there until you leave the page, or the map, or save again. The first save of all has none: change the room again instead.
 
 **What automations do for the cards** lists the reminder of a finished load, the films and the wake-up alarm: whether their helpers are there, and
 whether an automation that is on uses them, as far as Home Assistant can tell. The version of the cards is at the end of the page.

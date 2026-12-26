@@ -1104,26 +1104,6 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
-    name: 'below a warning Home health never says that all is well, and what only needs a look says so',
-    scenario: 'alerts',
-    async check(page) {
-      const show = (states: Record<string, unknown>) => page.evaluate((states) => {
-        const { card } = window.testCard();
-        card.hass = { ...card.hass, states: { 'sun.sun': card.hass.states['sun.sun']!, 'binary_sensor.demo_smoke_detector_smoke': { state: 'on', attributes: {} }, ...states } } as typeof card.hass;
-      }, states);
-      await show({ 'automation.lights': { state: 'off', attributes: { friendly_name: 'Lights' } } });
-      await page.evaluate(() => window.changeHome({ 'home.pages': { health: '/house/health' } }));
-      await page.locator('#alc').click({ timeout: 3000 });
-      const dialog = page.locator('dialog[open]'), health = dialog.locator('home-health-card');
-      await health.locator('h3', { hasText: 'Review' }).waitFor({ timeout: 3000 });
-      assert.match(await dialog.locator('.warning-list').textContent() ?? '', /Smoke/);
-      assert.match(await health.locator('header').textContent() ?? '', /No urgent maintenance/);
-      // Nothing to maintain is nothing to say.
-      await show({});
-      await health.locator('header').waitFor({ state: 'detached', timeout: 3000 });
-    },
-  },
-  {
     name: 'warnings open the selected room or laundry without toggling devices',
     scenario: 'alerts',
     async check(page) {
@@ -1138,8 +1118,8 @@ export const floorplanPanel: Behavior[] = [
       assert.ok(await page.locator('#chore-wash [data-machine=washer]').isVisible());
       await pill.click({ timeout: 3000 });
       await page.locator('dialog button').filter({ hasText: 'Vacuum’s map has changed' }).click({ timeout: 3000 });
-      assert.deepEqual(await page.evaluate(() => window.events), ['navigate /home-cards']);
-      assert.deepEqual(await page.evaluate(() => window.calls), []);
+      await page.locator('dialog[open] home-settings-card').waitFor({ timeout: 3000 }); // the settings say more, over the map
+      assert.deepEqual(await page.evaluate(() => [window.events, window.calls]), [[], []]);
     },
   },
   {

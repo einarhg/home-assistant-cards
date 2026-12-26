@@ -6,9 +6,9 @@
 <main>
 <article>
 <header>
-<button class="back" data-a="back">
+<button class="back" aria-label="Back" data-a="back">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
-<h2>Home cards</h2><span>Texts</span></header>
+<h2>Settings</h2><span>Texts</span></header>
 <p>Change any text of the cards here. Every screen shows it once you save. An empty box brings back the cards’ own text.</p>
 <p>Leave what is in braces, like {name}: the cards fill it in. The names of rooms, devices and buttons are in the settings.</p>
 <div class="find">

@@ -31,7 +31,7 @@ texts to correct.
 | Who | How |
 |---|---|
 | An LLM | One value at a time through ha-mcp: [an example](../docs/setup.md#changing-it-later) |
-| A person | The page `/home-cards`. It checks while you type and doesn't save a mistake. [Its page of texts](../languages/README.md) changes `texts` |
+| A person | **Settings** behind [the heart](../docs/cards.md#the-heart) of the Home Map, or the page `/home-cards`. It checks while you type and doesn't save a mistake. [Its page of texts](../languages/README.md) changes `texts` |
 | Somebody with this repository | `npm run settings -- pull`, edit `config/local/`, `npm run settings -- check`, `npm run settings -- push` |
 
 Pull and push always use `config/local/`, regardless of `CARDS_HOME`. Both show differences and keep backups there.

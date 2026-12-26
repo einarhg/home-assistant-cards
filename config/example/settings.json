@@ -7,8 +7,7 @@
     "outside": "balcony",
     "guest_mode": "input_boolean.demo_guest_mode",
     "climate_modes": ["off", "auto", "heat"],
-    "separate_lights": ["bed"],
-    "pages": { "health": "/overview/health" }
+    "separate_lights": ["bed"]
   },
   "rooms": {
     "living": {

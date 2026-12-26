@@ -1,14 +1,22 @@
-// The way back from a form or an editor of the page: the arrow at the top, and the browser's Back.
+// The head of the page, with the way back from a form or an editor: the arrow, and the browser's Back. In a window over another page the
+// arrow leads out of it too, and that page has the browser's Back.
 
 import { say } from '../../../core/say.ts';
-import { armedAttributes, ConfirmTap } from '../../../ui/confirm-tap.ts';
+import { ConfirmTap } from '../../../ui/confirm-tap.ts';
+import { closeButton, closeCss } from '../../../ui/close.ts';
 import { attributes, html } from '../../../ui/html.ts';
 import { haIcon } from '../../../ui/icon.ts';
 import { TRAY } from '../../../ui/panel.ts';
 import { Steps } from '../../../ui/steps.ts';
 
+/** The window that the page is in. */
+export interface Within {
+  back(): void;
+  close(): void;
+}
 interface Page {
   readonly shadowRoot: ShadowRoot;
+  readonly within?: Within | undefined;
   redraw(): void;
   toast(text: string): void;
 }
@@ -36,36 +44,43 @@ export class Back {
     this.leaving = new ConfirmTap(() => page.redraw(), { root: page.shadowRoot });
   }
 
-  start() { this.steps.start(); }
+  start() { if (!this.page.within) this.steps.start(); }
   stop() {
     this.steps.stop();
     this.stay();
   }
   /** The page was drawn. */
-  drawn() { this.steps.sync(); }
+  drawn() { if (!this.page.within) this.steps.sync(); }
   /** Something was typed: the next Back asks again. */
   stay() { this.leaving.clear(); }
 
-  /** One step back, or to `step`. False when the page stays, to finish saving or to ask first. */
-  goTo(step = this.open.step() - 1) {
+  /** One step back, or to `step`. False when the page stays, to finish saving or to ask first. `closing`: its window closes after that. */
+  goTo(step = this.open.step() - 1, { closing = false } = {}) {
     const { open, page } = this;
     if (open.saving()) return false;
-    const leave = !open.changed() || this.leaving.tap('back');
+    const leave = !open.changed() || this.leaving.tap(closing ? 'shut' : 'back');
     if (leave) {
       this.stay();
       open.show(step);
     }
     page.redraw();
-    if (!leave) page.toast(say('Not saved yet. Go back again to drop what you changed'));
+    if (!leave) page.toast(say(closing ? 'Not saved yet. Close again to drop what you changed'
+      : 'Not saved yet. Go back again to drop what you changed'));
     return leave;
   }
 
-  /** The arrow, or the page's own symbol where there is nothing to go back to. */
-  headingHtml() {
-    const name = say('Back'), inside = this.open.step() > 0;
-    return html`${inside ? html`<button class="back" data-a="back" aria-label=${name}
-      ${attributes(armedAttributes(this.leaving.isArmed('back'), name))}>${haIcon('mdi:arrow-left')}</button>` : ''}<h2>${
-      inside ? '' : haIcon('mdi:home-edit')}Home cards</h2>`;
+  /** The arrow, or the page's own symbol where there is nothing to go back to. `about`: what is open, or how the settings are. */
+  headerHtml(about: string) {
+    const { within } = this.page, inside = this.open.step() > 0;
+    /** A button that waits for a second tap says so in its name. */
+    const waits = (key: string, name: string) => {
+      const armed = this.leaving.isArmed(key);
+      return { tap: { 'data-a': key, 'data-armed': armed ? '' : undefined }, name: armed ? say('Tap again: {name}', { name }) : name };
+    };
+    const back = waits('back', say('Back')), shut = waits('shut', say('Close'));
+    return html`<header>${inside || within ? html`<button class="back" ${attributes(back.tap)} aria-label=${back.name}>${
+      haIcon('mdi:arrow-left')}</button>` : ''}<h2>${inside || within ? '' : haIcon('mdi:cog-outline')}${say('Settings')}</h2>
+      <span>${about}</span>${within ? closeButton(shut.tap, shut.name) : ''}</header>`;
   }
 }
 
@@ -73,4 +88,9 @@ export const backCss = `
   .back{flex:none;width:44px;height:44px;border-radius:50%;background:${TRAY}}
   .back[data-armed]{color:#f8cf9c}
   .back+h2{margin-right:auto}
+  ${closeCss}
+  :host([embedded]) article{background:transparent;border:0;border-radius:0;width:100%;padding-top:0}
+  :host([embedded]) header{position:sticky;top:0;z-index:2;flex-wrap:nowrap;margin-inline:calc(-1*clamp(14px,3cqw,32px));padding:12px clamp(14px,3cqw,32px);
+    background:rgb(14,20,44)}
+  :host([embedded]) header span{min-width:0;text-align:right}
 `;

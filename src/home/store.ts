@@ -18,7 +18,7 @@ export const SETTINGS_PAGE = 'home-cards';
 export const SETTINGS_KEY = 'home_cards';
 const KEPT = 'home-cards-settings';
 /** What people see on that page. */
-const VIEW = { title: 'Home cards', path: 'settings', type: 'panel', cards: [{ type: 'custom:home-settings-card' }] };
+const view = () => ({ title: say('Home settings'), path: 'settings', type: 'panel', cards: [{ type: 'custom:home-settings-card' }] });
 
 /** Sends a message to Home Assistant and gives its answer. */
 export type Ask = (message: { type: string } & Record<string, unknown>) => PromiseLike<unknown>;
@@ -38,9 +38,9 @@ async function readPage(ask: Ask): Promise<Record<string, unknown>> {
 /** The settings, or undefined when this home has none. */
 export const readSettings = async (ask: Ask): Promise<unknown> => (await readPage(ask))[SETTINGS_KEY];
 
-const NEW_PAGE = {
-  url_path: SETTINGS_PAGE, title: 'Home cards', icon: 'mdi:home-edit', show_in_sidebar: false, require_admin: false, mode: 'storage',
-};
+const newPage = () => ({
+  url_path: SETTINGS_PAGE, title: say('Home settings'), icon: 'mdi:home-edit', show_in_sidebar: false, require_admin: false, mode: 'storage',
+});
 
 // Keep the caller's original base throughout the queue. Web Locks also cover other tabs of the same origin.
 let saving = Promise.resolve();
@@ -92,10 +92,10 @@ async function writeSettings(ask: Ask, settings: unknown, original: unknown) {
   const pages = await ask({ type: 'lovelace/dashboards/list' });
   const exists = !Array.isArray(pages) || pages.some((page) => isRecord(page) && page.url_path === SETTINGS_PAGE);
   if (!exists) check(undefined, original);
-  if (!exists) await ask({ type: 'lovelace/dashboards/create', ...NEW_PAGE });
+  if (!exists) await ask({ type: 'lovelace/dashboards/create', ...newPage() });
   const page = exists ? await readPage(ask) : {};
   check(page[SETTINGS_KEY], original);
-  const views = Array.isArray(page.views) && page.views.length ? page.views : [VIEW];
+  const views = Array.isArray(page.views) && page.views.length ? page.views : [view()];
   if (exists) check(await readPage(ask), page);
   await ask({ type: 'lovelace/config/save', url_path: SETTINGS_PAGE, config: { ...page, views, [SETTINGS_KEY]: settings } });
   check(await readSettings(ask), settings);

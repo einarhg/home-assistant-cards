@@ -34,7 +34,7 @@ const textsIn = (value: unknown): string[] => (value && typeof value === 'object
 const isTranslated = (value: string) => TEXTS.includes(cap(value.replace(/_/g, ' ')));
 const settingsIn = (schema: unknown): string[] => (!schema || typeof schema !== 'object' ? []
   : [...(isRecord(schema) && isRecord(schema.properties) ? Object.keys(schema.properties) : []), ...Object.values(schema).flatMap(settingsIn)]);
-/** The page of the settings names those, and what an entity's ID can start with. */
+/** The page of the settings, also over the map, names those, and what an entity's ID can start with. */
 const SETTINGS = [...settingsIn(rules.schema), 'switch'];
 /** The name of the project, each language as its speakers call it, the halves of a 12-hour clock, and a fact that the townhouse's own
  *  module names after its entity. */
@@ -97,7 +97,7 @@ const { scenarios, problems } = await everyScenario(process.argv.slice(2), PAGES
   // Without settings there is nowhere to put the words of a made-up language.
   if (settings) {
     const names = [...textsIn([settings, config]), ...textsIn([around, states]).filter((text) => !isTranslated(text))].flatMap(wordsIn);
-    const known = new Set([...names, ...ENGLISH, ...(card === 'home-settings' ? SETTINGS : [])]);
+    const known = new Set([...names, ...ENGLISH, ...(card === 'home-settings' || prep?.some(({ click }) => click === '.to-settings') ? SETTINGS : [])]);
     for (const { text, place } of await draw(id!, { [id!]: madeUp })) {
       // An ID or a place in the settings, such as rooms.kitchen.light, says what it is.
       const words = wordsIn(text.replace(/\S*[._[]\w\S*/g, ' ')).filter((word) => !known.has(word));

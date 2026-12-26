@@ -6,9 +6,9 @@
 <main>
 <article>
 <header>
-<button class="back" data-a="back">
+<button class="back" aria-label="Back" data-a="back">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
-<h2>Home cards</h2><span></span></header>
+<h2>Settings</h2><span></span></header>
 <p>This is a first version. Look at these before you save, or later:</p>
 <ul>
 <li>Which rooms are these in: climate.demo_bathroom_thermostat, climate.demo_bedroom_thermostat, climate.demo_living_room_thermostat, climate.demo_office_thermostat, light.demo_color_temperature_light_1_2, light.demo_color_temperature_light_2_2, light.demo_dimmable_light_1, light.demo_extended_color_light_1_2, light.demo_extended_color_light_1_3, light.demo_extended_color_light_2_2, light.demo_extended_color_light_2_3, light.demo_extended_color_light_3_2, light.demo_extended_color_light_3_3, light.demo_extended_color_light_4_2, light.demo_extended_color_light_5, light.demo_extended_color_light_5_2, light.demo_extended_color_light_6, light.demo_extended_color_light_6_2, light.demo_extended_color_light_7, light.demo_extended_color_light_8 and 19 more? They have no area, so no room has them.</li>

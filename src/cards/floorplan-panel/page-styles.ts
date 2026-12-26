@@ -17,13 +17,6 @@ export const pageCss = [
   roundButtonCss,
   sheetCss,
   listCss,
-  `.warnings{padding:0;color:white;background:rgba(14,20,44,.97);border:1px solid #ffffff30;border-radius:${u(3)};
-    width:min(92vw,${u(66)});max-height:80vh;overflow:auto;box-shadow:0 16px 64px #0008}`,
-  '.warnings::backdrop{background:#04081499;backdrop-filter:blur(6px)}',
-  `.warnings header{display:flex;align-items:center;justify-content:space-between;font-size:max(18px,${u(3.2)});font-weight:500;padding:${u(2)} ${u(2.5)}}`,
-  `.warnings .li{width:100%;text-align:left;min-height:44px;font-size:max(15px,${u(2.4)});padding:${u(1.8)} ${u(2.5)}}`,
-  '.warnings .li:active{background:#ffffff18}.warnings .li>ha-icon{--mdc-icon-size:1.3em}',
-  '.warnings small{display:block;margin-top:.4em;font-size:.85em;line-height:1.4;opacity:.75}',
   dangerCss,
   toastCss,
   blinkKeyframes,

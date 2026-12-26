@@ -71,7 +71,7 @@ test('names that lead nowhere are mistakes: rooms, openings, the TV of the film 
     [(s) => { Object.assign(s.devices!.find((d) => d.kind === 'door')!, { opening: 'side' }); }, /there is no opening "side"/],
     [(s) => { s.plan!.floors.push({ id: s.plan!.floors[0]!.id, view: [0, 0, 100, 100], walls: { outer: [] }, rooms: {} }); }, /plan\.floors\[1\]\.id: "\w+" is used twice/],
     [(s) => { const all = s.plan!.floors[0]!.openings!; all.push(all.find(({ id }) => id)!); }, /openings\[\d+\]\.id: ".+" is used twice/],
-    [(s) => { s.home!.pages!.health = '//elsewhere/page'; }, /expected a page like/],
+    [(s) => { s.home!.pages = { panel_home: '//elsewhere/page' }; }, /expected a page like/],
     [(s) => { s.actions![1]!.rooms = ['kitchen', 'cellar']; }, /actions\[1\]\.rooms\[1\]: there is no room "cellar"/],
     [(s) => { s.actions![0]!.rooms = []; }, /actions\[0\]\.rooms: expected a list of at least 1/],
     [(s) => { Object.assign(s, { modules: ['/local/robot.js'] }); }, /modules: expected named entries/],
@@ -174,7 +174,7 @@ test('a home that still has Media among its tabs works, without it', () => {
   assert.match(readHome(settings).problems[0]?.message ?? '', /expected one of "home", "lights", "climate", "chores"/);
 });
 
-test('a home that still has the settings of Overview and of the robot’s page works, without them', () => {
+test('a home that still has the settings of Overview and of pages that are gone works, without them', () => {
   const settings = readSettings('studio') as Settings;
   const old = {
     ...settings, home: { ...settings.home, sections: ['climate', 'rooms'], pages: { vacuum: '/house/robot', climate: '/house/climate', health: '/house/health' } },
@@ -184,7 +184,7 @@ test('a home that still has the settings of Overview and of the robot’s page w
   const { home, problems } = readHome(old);
   assert.deepEqual(problems, []);
   assert.deepEqual([actionsOn(home!, 'map'), actionsOn(home!, 'room-panel')].map((all) => all.map(({ name }) => name)), [['Reading'], []]);
-  assert.doesNotMatch(schema(), /"(?:sections|chart|overview)"/, 'an editor offers none of them');
+  assert.doesNotMatch(schema(), /"(?:sections|chart|overview|health)"/, 'an editor offers none of them');
   assert.match(readHome({ ...old, charts: [] }).problems[0]?.message ?? '', /^is not a setting/);
 });
 

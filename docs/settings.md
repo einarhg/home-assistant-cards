@@ -41,7 +41,6 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 
 | Field | Value | |
 |---|---|---|
-| `health` | page, like `/home-map/home` |  |
 | `panel_home` | page, like `/home-map/home` |  |
 | `panel_music` | page, like `/home-map/home` |  |
 

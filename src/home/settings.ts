@@ -273,8 +273,8 @@ export const settings = object({
     ignored_findings: maybe(about('Home health ignores an entity for one kind of issue, e.g. `sensor.cell#battery`. The kinds are '
       + '`battery`, `offline`, `stale`, `disabled` and `failed`. An outage covers the device. Older IDs without a suffix cover every kind', list(finding))),
     pages: maybe(about('Where the cards link to', object({
-      health: maybe(page), panel_home: maybe(page), panel_music: maybe(page),
-    }, 'vacuum', 'climate'))), // the robot had a page of its own, and Climate a button for one
+      panel_home: maybe(page), panel_music: maybe(page),
+    }, 'vacuum', 'climate', 'health'))), // the robot and Home health had a page of their own, and Climate a button for one
   }, 'sections')),
   rooms: about('The rooms, in the order they are shown', byName(room)),
   devices: maybe(about('Everything that isn\'t a light, a thermostat or a sensor of a room', list(variants('kind', devices)))),

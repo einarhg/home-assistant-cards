@@ -115,7 +115,7 @@ export const accessOnMap: Behavior[] = [
       assert.equal(lines, 2);
       assert.equal(await page.locator('#sum2:visible').count(), 0, 'the facts leave it the room');
       await headline.click();
-      assert.match(await page.locator('#warning-title').textContent() ?? '', /^Warnings · \d+$/);
+      assert.match(await page.locator('dialog[open]').getAttribute('aria-label') ?? '', /^Warnings · \d+$/);
       await page.keyboard.press('Escape');
       await page.setViewportSize(size);
     },

@@ -3,8 +3,7 @@
   "home": {
     "language": "en", "weather": "weather.home", "outside": "garden", "main_room": "living", "climate_modes": ["off", "heat_cool", "heat", "cool"],
     "settings_lock": "script.save_guard",
-    "ignored_findings": ["light.garden_party#offline"],
-    "pages": { "health": "/house/health" }
+    "ignored_findings": ["light.garden_party#offline"]
   },
   "rooms": {
     "living": { "area": "living_room", "icon": "mdi:sofa", "light": "light.living_room_all", "lights_apart": ["switch.tree_plug"], "climate": "climate.downstairs", "presence": ["binary_sensor.living_room_motion"] },

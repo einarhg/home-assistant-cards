@@ -495,14 +495,14 @@
 
 ## Buttons
 [0] data-alert= "Severe gale or storm · orange warning from 18:20 (+5 more)."
-  tap 1: html -0 +33 c8ffc5e9
-    + <dialog class="warnings" aria-labelledby="warning-title" open="" style="width: min(94vw, 490px);">
+  tap 1: html -0 +34 cbfcc202
+    + <dialog class="status" aria-label="Warnings · 6" closedby="none" open="">
     + <header>
-    + <span id="warning-title">Warnings · 6</span>
-    + <button class="x" aria-label="Close">
+    + <span>Warnings · 6</span>
+    + <button class="x" aria-label="Close" data-status="close">
 [1] data-alert= "6"
-  tap 1: html -0 +33 c8ffc5e9
-    + <dialog class="warnings" aria-labelledby="warning-title" open="" style="width: min(94vw, 490px);">
+  tap 1: html -0 +34 cbfcc202
+    + <dialog class="status" aria-label="Warnings · 6" closedby="none" open="">
     + <header>
-    + <span id="warning-title">Warnings · 6</span>
-    + <button class="x" aria-label="Close">
+    + <span>Warnings · 6</span>
+    + <button class="x" aria-label="Close" data-status="close">

@@ -7,7 +7,7 @@
 <article>
 <header>
 <h2>
-<ha-icon icon="mdi:home-edit"></ha-icon>Home cards</h2><span>Set up</span></header>
+<ha-icon icon="mdi:cog-outline"></ha-icon>Settings</h2><span>Set up</span></header>
 <p>9 rooms, 13 devices, 1 floor. The settings can be read, but some of what they name has to be repaired.</p>
 <h3 class="repair">Needs repair</h3>
 <details open="">

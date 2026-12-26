@@ -6,9 +6,9 @@
 <main>
 <article>
 <header>
-<button class="back" data-a="back">
+<button class="back" aria-label="Back" data-a="back">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
-<h2>Home cards</h2><span>What Home health ignores</span></header>
+<h2>Settings</h2><span>What Home health ignores</span></header>
 <div class="room">
 <p class="note">“Every kind of problem” also hides what is new, such as a low battery. Choose only what you mean.</p>
 <label title="light.demo_christmas_light · Not in Home Assistant"><span>light.demo_christmas_light <small>light.demo_christmas_light</small></span>

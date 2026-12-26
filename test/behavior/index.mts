@@ -14,6 +14,7 @@ import { laundryPanel } from './laundry-panel.mts';
 import { smallCards } from './small-cards.mts';
 import { floorplanPanel } from './floorplan-panel.mts';
 import { mapActions } from './map-actions.mts';
+import { statusWindow } from './status-window.mts';
 import { mapFloors } from './floors.mts';
 import { roomEnlarged } from './room-enlarged.mts';
 import { mapSky } from './sky.mts';
@@ -29,6 +30,6 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   'lights-panel': lightsPanel,
   'home-health': [...homeHealth, ...largerTextOnHealth],
   'laundry-panel': laundryPanel,
-  'floorplan-panel': [...floorplanPanel, ...mapSky, ...mapActions, ...mapFloors, ...roomEnlarged, ...chores, ...rightTargetOnMap, ...accessOnMap, ...keysOnMap, ...reachOnPhone,
+  'floorplan-panel': [...floorplanPanel, ...statusWindow, ...mapSky, ...mapActions, ...mapFloors, ...roomEnlarged, ...chores, ...rightTargetOnMap, ...accessOnMap, ...keysOnMap, ...reachOnPhone,
      ...filmsOnMap, ...largerTextOnMap],
 };
