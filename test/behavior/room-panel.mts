@@ -358,8 +358,17 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     await page.locator('.back').click();
     assert.ok(await page.locator('.root').isVisible());
     // On a very small one everything gets smaller at last, but nothing much more than the rest.
-    await page.setViewportSize({ width: 480, height: 272 });
-    await page.waitForTimeout(200);
+    for (const [width, height] of [[600, 340], [480, 272]] as const) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(200);
+      const over = await page.locator('.ctl').evaluate((row) => {
+        const boxes = [...row.querySelectorAll('button')].map((el) => el.getBoundingClientRect());
+        const { left, right } = row.getBoundingClientRect();
+        return boxes.some((a, i) => a.left < left - 1 || a.right > right + 1
+          || boxes.slice(i + 1).some((b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1));
+      });
+      assert.equal(over, false, `at ${width} × ${height} the thermostat's buttons are in their row and beside each other`);
+    }
     const sides = await page.locator('.root button:not(.lvb-i)').evaluateAll((all) => all.map((el) => Math.min((el as HTMLElement).offsetWidth, (el as HTMLElement).offsetHeight)));
     assert.ok(Math.min(...sides) >= 38, `the smallest button is ${Math.min(...sides)} pixels`);
     assert.deepEqual(await cut(), []);

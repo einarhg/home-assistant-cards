@@ -352,7 +352,7 @@ button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none
 :host(.short) .root .abtn small{font-size:calc(var(--u)*3.1)}
 :host(.short) .ctl{flex-wrap:wrap;justify-content:space-evenly}
 :host(.short) .modes{flex:1 0 auto;justify-content:space-evenly}
-:host(.short) .mode{flex:1 0 calc(var(--u)*11.2);max-width:calc(var(--u)*12.8)}
+/* A width and no flex-basis: Safari and Firefox leave a basis out when they decide whether the modes fit beside them. */ :host(.short) .mode{flex:1 0 auto;width:calc(var(--u)*11.2);max-width:calc(var(--u)*12.8)}
 .rows .abtn{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:center;gap:0 calc(var(--u)*2);padding:calc(var(--u)*1) calc(var(--u)*2);text-align:left}
 .rows .abtn ha-icon,.rows .abtn span:last-child{grid-row:1/3}
 .act.two{grid-template-columns:repeat(2,minmax(0,1fr))}
