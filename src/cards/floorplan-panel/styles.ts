@@ -15,7 +15,9 @@ import { securityCss } from './security-styles.ts';
 import { roomSheetCss } from './sheet-styles.ts';
 import { sideCss } from './side-styles.ts';
 import { skyCss } from './sky-styles.ts';
+import { stillCss } from '../../ui/styles.ts';
 
 export const CSS = [
   pageCss, skyCss, planCss, sideCss, fixturesCss, roomSheetCss, liveCss, overlayCss, lightsCss, mediaCss, layoutCss, climateCss, choresCss, securityCss,
+  stillCss,
 ].join('');

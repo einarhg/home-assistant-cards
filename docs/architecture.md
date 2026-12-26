@@ -74,7 +74,9 @@ What goes wrong most often:
   `test/languages.mts` finds what doesn't fit in another language.
 - **Units.** Sensors are already in Home Assistant's unit. Compare and colour in °C with `celsius`, and write areas and
   times with `areaText` and `timeText`.
-- **Say that something worked only when Home Assistant accepted it:** `card.report(card.call(…), 'Done')`.
+- **Say that something worked only when Home Assistant accepted it:** `card.report(card.call(…), 'Done')`. It accepts a command for a robot that then does
+  nothing, so say that it was asked.
+- **Name a room by its ID,** never by its light or its name: two rooms may share either.
 - **Climate history.** Keep at most one completed week and month per set of entities for an hour. Switching
   periods cancels further batches. Changing entities or forgetting a home discards both. The last day still
   refreshes independently. See the [performance check](development.md#performance).
@@ -84,6 +86,7 @@ What goes wrong most often:
   whole SVG again, on the processor, for every frame in which something in it moves: in the plan's own drawing, one glowing
   radiator kept a processor core busy. Animate `transform` and `opacity`, which the graphics card does. The furniture has a drawing for
   itself for the same reason: it holds still, and the light below it fades.
+- **For whoever asks for less motion** `stillCss` stops every animation of a card, so a new one needs no rule for it. What it says has to show without it.
 - **What moves without an end** moves in `steps()`, like the weather behind the plan (`features/floorplan/outside/motion.ts`). Browsers draw the
   screen again only when something is a step further. A smooth movement makes them draw 120 times a second on a fast screen, and a few flakes
   then cost a third of a processor core. Layers that move together share a beat, or each of them asks for frames of its own.
@@ -148,11 +151,13 @@ The plan of the Home Map is drawn once. `map-part.ts`, `badges.ts` and `robot-pa
 | Command a robot | `VacuumControl` |
 | Call an action and say how it went | `card.call`, `card.report`, `card.toast` in `ui/base-card.ts` |
 | Change the home's settings from a card | `homeStore.change` in `home/store.ts` |
+| Compare two versions of the settings, or put together what two people changed | `differences`, `merge` in `features/setup/merge.ts` |
 | Run one of the home's buttons, or lock a door | `runAction`, `lockDoor` in `features/actions/` |
 | Say in a header what goes on in the home | `homeFacts` in `features/warnings/facts.ts` |
 | Draw a light bulb, or a room as a tile | `ui/bulb.ts`, `features/lights/tile.ts` |
 | Show the new value until Home Assistant confirms it | `Pending` |
-| Ask for a second tap | `ConfirmTap` |
+| Ask for a second tap | `ConfirmTap` with the card's root, so that any other tap cancels it, and `twoTapName` and `armedAttributes` for the button, which must not change its size. All in `ui/confirm-tap.ts` |
+| Send a robot through the whole home, or name every room behind a zone | `VacuumControl.everywhere`, `everywhereText`, `cleanRoomText`, `roomsBehind` in `devices/vacuum/` |
 | React to a long press | `bindHold` |
 | Set brightness, warmth or colour | `ui/level-bar.ts`, `devices/light/brightness.ts` |
 | Read, show and set a thermostat | `readThermostat`, `features/climate/dial.ts`, `ThermostatTargets` |
@@ -182,7 +187,7 @@ The plan of the Home Map is drawn once. `map-part.ts`, `badges.ts` and `robot-pa
 | Know when days begin where the home is | `midnights` in `core/time.ts` |
 | Colour a temperature or a humidity | `tempColor`, `humidityColor` in `ui/colors.ts` |
 | Draw a card, or a part of it | `html` and what goes with it in `ui/html.ts`. [How to write a template](#drawing) |
-| Put a text on the screen, with a name or a number in it | `say`, `sayCount` in `core/say.ts` |
+| Put a text on the screen, with a name or a number in it, or several names | `say`, `sayCount`, `sayList` in `core/say.ts` |
 | Turn a code into words, or make an address safe in a style | `humanize`, `cssUrl` in `core/text.ts` |
 | Show a picture from Home Assistant | `pictureUrl` in `core/ha.ts` |
 | Copy a text for somebody, also over http | `copyText` in `ui/clipboard.ts` |
@@ -198,7 +203,8 @@ The plan of the Home Map is drawn once. `map-part.ts`, `badges.ts` and `robot-pa
 | Open Home Assistant's menu where its top bar is hidden, or know how high that bar is | `ui/menu.ts` |
 | Move something from one place on the screen to another | `ui/fly.ts` |
 | Let several things move on one clock, and turn back halfway | `Motion` in `ui/motion.ts` |
-| Lay something over the Home Map's plan | an `Overlay` for `overlay-part.ts`, and `RoomTiles` when it has a tile for each room |
+| Show a room in the Home Map's side panel, on its floor | `card.pick` |
+| Lay something over the Home Map's plan | an `Overlay` for `overlay-part.ts`, which keeps the keyboard out of the plan meanwhile, and `RoomTiles` when it has a tile for each room |
 | Style a page, card, toast or button | `ui/styles.ts`, `ui/panel.ts`, `ui/colors.ts` |
 
 ## How to add something

@@ -5,8 +5,11 @@ import { openMoreInfo } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
 import { devicesOf } from '../../home/home.ts';
 import { robotMotionCss, robotSvg } from '../../devices/vacuum/drawing.ts';
-import { VacuumControl, cleanedWords, moduleOf, readVacuum, vacuumColour } from '../../devices/vacuum/index.ts';
-import { html } from '../../ui/html.ts';
+import {
+  VacuumControl, canDo, cleanedWords, everywhereKey, everywhereText, moduleOf, readVacuum, vacuumColour,
+} from '../../devices/vacuum/index.ts';
+import { armedAttributes, ConfirmTap } from '../../ui/confirm-tap.ts';
+import { attributes, html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { spinKeyframes } from '../../ui/styles.ts';
 import { FancyCard } from './base.ts';
@@ -14,6 +17,9 @@ import { FancyCard } from './base.ts';
 class VacuumCard extends FancyCard {
   protected override deviceKind = 'vacuum' as const;
   private control = new VacuumControl(this);
+  private confirm = new ConfirmTap(() => this.redraw(), { root: this.shadowRoot });
+  override stop() { this.confirm.clear(); }
+
   private get vacuum() {
     const all = devicesOf(this.home, 'vacuum');
     return all.find(({ id }) => id === this.config.device) ?? all[0];
@@ -35,7 +41,7 @@ class VacuumCard extends FancyCard {
   override onAction(d: DOMStringMap) {
     const { vacuum } = this;
     if (!vacuum) return;
-    if (d.act === 'go') void this.control.toggle(vacuum);
+    if (d.act === 'go') void this.control.toggle(vacuum, [], this.confirm);
     else if (d.act === 'info') openMoreInfo(this, vacuum.entity);
   }
 
@@ -49,13 +55,16 @@ class VacuumCard extends FancyCard {
     const color = vacuumColour(v);
     const tens = battery == null || battery >= 95 ? '' : `-${Math.max(10, 10 * Math.round(battery / 10))}`;
     const level = battery == null ? '' : html`<span>${haIcon(`mdi:battery${tens}`)}${battery}%</span>`;
-    const [icon, text] = v.cleaning ? ['mdi:home-import-outline', say('Stop & go home')] : ['mdi:play', say('Start cleanup')];
+    const armed = this.confirm.isArmed(everywhereKey(vacuum));
+    const text = v.cleaning ? say('Stop & go home') : v.paused ? say('Resume') : everywhereText(this.home, vacuum);
+    const label = { 'aria-label': text + ' · ' + name, ...(armed && armedAttributes(true, text)) };
+    const dead = v.offline || (!v.cleaning && !canDo(hass, vacuum, { do: 'start' }));
     return html`<ha-card style="background:none;border:none;box-shadow:none"><div class="card" style="--c:${color}">
-      <div class="info" data-act="info">${robotSvg(name, v.cleaning, color)}<div class="txt">
-        <div class="nm">${name}</div><div class="stt">${this.control.busy(vacuum) || v.text}</div>
+      <div class="info" data-act="info" role="button" tabindex="0">${robotSvg(name, v.cleaning, color)}<div class="txt">
+        <div class="nm">${name}</div><div class="stt">${armed ? say('Tap again') : this.control.busy(vacuum) || v.text}</div>
         <div class="mt">${level}${progress ? html`<span>${progress}</span>` : ''}</div></div></div>
-      <button class="go${v.cleaning ? ' home' : ''}" data-act="go" aria-label=${text + ' · ' + name}>
-        ${haIcon(icon)}<span>${text}</span></button>
+      <button class="go${v.cleaning ? ' home' : armed ? ' arm' : ''}" data-act="go" ${attributes(label)} ?disabled=${dead}>
+        ${haIcon(`mdi:${v.cleaning ? 'home-import-outline' : armed ? 'alert' : 'play'}`)}<span>${text}</span></button>
     </div></ha-card>`;
   }
 
@@ -79,7 +88,8 @@ class VacuumCard extends FancyCard {
           button:active{transform:scale(.94)}
           .go{display:flex;align-items:center;gap:6px;flex:none;height:42px;padding:0 16px;border-radius:999px;font-weight:700;
             font-size:13px;background:#16a34a;color:#fff}
-          .go.home{background:#7c3aed}
+          .go.home{background:#7c3aed}.go.arm{background:#b45309}
+          .go:disabled{opacity:.35;cursor:default}
           @media(max-width:420px){.go span{display:none}.go{padding:0 12px}}`;
 }
 

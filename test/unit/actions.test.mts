@@ -26,8 +26,8 @@ test('a button runs its script, and stops it while it runs', async () => {
 });
 
 test('a button that needs a second tap waits for it, except to stop its script', async () => {
-  assert.deepEqual(await tap('script.demo_goodnight', 'off', { confirm: true }), [[], []]);
-  assert.deepEqual(await tap('script.demo_goodnight', 'off', { confirm: true, times: 2 }), [['script.turn_on'], ['Sleep well']]);
+  assert.deepEqual(await tap('script.demo_goodnight', 'off', { confirm: true }), [[], ['Tap again: Goodnight']]);
+  assert.deepEqual(await tap('script.demo_goodnight', 'off', { confirm: true, times: 2 }), [['script.turn_on'], ['Tap again: Goodnight', 'Sleep well']]);
   assert.deepEqual(await tap('script.demo_goodnight', 'on', { confirm: true }), [['script.turn_off'], ['Stopped']]);
 });
 

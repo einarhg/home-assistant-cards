@@ -65,13 +65,19 @@ export class TabsPart {
     return location.pathname.split('/')[1] ?? '';
   }
 
-  /** Shows the tab in the address, unless the address is already another dashboard's. */
-  private follow = () => {
+  /** Shows the tab in the address, unless the address is already another dashboard's. Back first closes what lies over the tab. */
+  private follow = (ev?: Event) => {
     if (this.dashboardNow() !== this.dashboard) return;
     const tabs = tabsOf(this.card.home);
     const fallback = tabs.includes('home') ? 'home' : tabs[0] ?? 'home';
-    this.show(tabs.find((tab) => '#' + tab === location.hash) ?? fallback);
+    const tab = tabs.find((one) => '#' + one === location.hash) ?? fallback;
+    if (ev?.type === 'popstate' && tab !== this.tab && this.card.closeTop()) history.pushState(null, '', this.addressOf(this.tab));
+    else this.show(tab);
   };
+
+  private addressOf(tab: Tab) {
+    return location.pathname + location.search + (tab === 'home' ? '' : `#${tab}`);
+  }
 
   /** This home has the tab. */
   has(tab: Tab) {
@@ -84,7 +90,7 @@ export class TabsPart {
       if (tab === 'home') this.card.clear();
       return;
     }
-    const address = location.pathname + location.search + (tab === 'home' ? '' : `#${tab}`);
+    const address = this.addressOf(tab);
     if (this.tab === 'home') history.pushState(null, '', address);
     else history.replaceState(history.state, '', address);
     this.show(tab);

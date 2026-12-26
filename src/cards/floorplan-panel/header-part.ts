@@ -70,7 +70,7 @@ export class HeaderPart {
       dialog.close();
       return false;
     }
-    draw(html`<header><span id="warning-title">${say(items.length ? 'Warnings' : 'System status')}</span>${closeButton()}</header>
+    draw(html`<header><span id="warning-title">${items.length ? `${say('Warnings')} · ${items.length}` : say('System status')}</span>${closeButton()}</header>
       <div class="warning-list">${items.map(warningHtml)}</div>${status}`, dialog);
     return true;
   }
@@ -114,7 +114,10 @@ export class HeaderPart {
     const facts = this.facts(line.outside, lights, lamps.filter(({ state }) => state.na).length, al);
     // The second line goes through the facts, one every 8 s. Each fades in, so it is an element of its own.
     const fact = facts[Math.floor(Date.now() / 8000) % facts.length] ?? '';
-    card.fill('sum', html`<div class="s1" id="sum1">${line.text}</div>${keyed(fact, html`<div class="s2" id="sum2">${fact}</div>`)}`);
+    // A warning is worth two lines, and leads to all there is to know about it. On a small screen it takes the place of the second line.
+    const headline = al.length ? html`<button class="s1" id="sum1" data-alert aria-haspopup="dialog"><span>${line.text}</span></button>`
+      : html`<div class="s1" id="sum1">${line.text}</div>`;
+    card.fill('sum', html`${headline}${keyed(fact, html`<div class="s2" id="sum2">${fact}</div>`)}`);
     if (!this.timer)
       this.timer = setInterval(() => {
         if (!card.isConnected) {

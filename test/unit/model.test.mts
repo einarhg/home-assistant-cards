@@ -20,6 +20,7 @@ import type { HassState } from '../../src/core/ha.ts';
 import { roomLights } from '../../src/devices/light/lamps.ts';
 import { brightnessPct, brightnessTargets, switchLights } from '../../src/devices/light/lights.ts';
 import { device, exampleHome } from '../example.mts';
+import { lampsOf } from '../../src/home/home.ts';
 import { textOf } from './text-of.mts';
 
 const home = exampleHome();
@@ -366,4 +367,16 @@ test('days begin at midnight in the home, and one that is hardly known is left o
   assert.deepEqual(daysOf([], iceland), []);
   assert.deepEqual(daysOf([{ datetime: 'soon', temperature: 1 }], iceland), []);
   assert.deepEqual(daysOf(entriesFrom('2026-12-26T12:00:00Z', [[1, 'cloudy', null]]), iceland)[0]?.temperature, null);
+});
+
+test('a room without a lamp on the plan counts as one lamp, unless its lights are drawn in another room', () => {
+  const home = exampleHome();
+  const drawn = lampsOf(home).length;
+  const [first] = home.floors[0]!.rooms.filter(({ id, lamps }) => lamps.length && home.lit.some((room) => room.id === id));
+  const { lamps } = first!;
+  first!.lamps = [];
+  const room = home.lit.find(({ id }) => id === first!.id)!;
+  assert.deepEqual(lampsOf(home).slice(drawn - lamps.length).map(({ name, lights }) => [name, lights]), [[room.name, [room.light, ...room.moreLights]]]);
+  home.floors[0]!.rooms.find(({ id }) => id !== first!.id)!.lamps.push({ ...lamps[0]!, lights: [room.light, ...room.moreLights] });
+  assert.ok(!lampsOf(home).some(({ name }) => name === room.name));
 });

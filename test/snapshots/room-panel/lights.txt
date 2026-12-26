@@ -58,7 +58,7 @@
 <ha-icon icon="mdi:weather-night"></ha-icon><span>Nightlight</span></button>
 <button class="abtn" data-act="scene" data-ent="scene.demo_living_room_soho">
 <ha-icon icon="mdi:palette"></ha-icon><span>Soho</span></button></div></div></div>
-<div class="toast"></div>
+<div class="toast" role="status"></div>
 
 ## Buttons
 [0] data-act=nav data-path=home ""
@@ -73,8 +73,8 @@
   tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"]}
 [3] data-act=lamp data-k=2 ""
   tap 1: toast "Globe is offline"; html -1 +1
-    - <div class="toast"></div>
-    + <div class="toast on">Globe is offline</div>
+    - <div class="toast" role="status"></div>
+    + <div class="toast on" role="status">Globe is offline</div>
 [4] data-act=lamp data-k=3 ""
   tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_lamp_3"]}
 [5] data-act=lamp data-k=4 ""
@@ -87,8 +87,8 @@
   tap 1: call light.turn_off {"entity_id":["light.demo_hallway"]}
 [9] data-act=lamps "All off"
   tap 1: call light.turn_off {"entity_id":["light.demo_living_room"]}; toast "Living room lights off"; html -1 +1
-    - <div class="toast"></div>
-    + <div class="toast on">Living room lights off</div>
+    - <div class="toast" role="status"></div>
+    + <div class="toast on" role="status">Living room lights off</div>
 [10] data-act=scene data-ent=scene.demo_living_room_concentrate "Concentrate"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_concentrate"}
 [11] data-act=scene data-ent=scene.demo_living_room_bright "Bright"

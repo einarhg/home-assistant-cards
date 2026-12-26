@@ -84,7 +84,7 @@
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <rect class="f" height="14" rx="1.2" width="3.6" x="6.5" y="5"></rect>
 <rect class="f" height="14" rx="1.2" width="3.6" x="13.9" y="5"></rect></svg></button></div></div></div>
-<div class="toast"></div>
+<div class="toast" role="status"></div>
 
 ## Buttons
 

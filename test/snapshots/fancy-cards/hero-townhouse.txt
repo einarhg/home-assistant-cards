@@ -59,26 +59,27 @@
 <div class="chips">
 <div class="chip ">
 <ha-icon icon="mdi:lightbulb-on"></ha-icon><span>4 lights on</span></div>
-<div class="chip " data-act="info" data-id="lock.front">
-<ha-icon icon="mdi:lock"></ha-icon><span>Front door locked</span></div>
-<div class="chip warn" data-act="lock" data-id="lock.garage_side">
-<ha-icon icon="mdi:lock-open-variant"></ha-icon><span>Side door unlocked · tap to lock</span></div>
-<div class="chip live" data-act="info" data-id="sensor.dishwasher_status">
-<ha-icon icon="mdi:dishwasher"></ha-icon><span>Washing up · 48 min left</span></div>
-<div class="chip warn" data-act="info" data-id="sensor.feeder_scale">
-<ha-icon icon="mdi:cat"></ha-icon><span>Cat feeder · Bowl is empty</span></div>
+<button class="chip " data-act="info" data-id="lock.front">
+<ha-icon icon="mdi:lock"></ha-icon><span>Front door locked</span></button>
+<button class="chip warn" data-act="lock" data-id="lock.garage_side">
+<ha-icon icon="mdi:lock-open-variant"></ha-icon><span>Side door unlocked · tap to lock</span></button>
+<button class="chip live" data-act="info" data-id="sensor.dishwasher_status">
+<ha-icon icon="mdi:dishwasher"></ha-icon><span>Washing up · 48 min left</span></button>
+<button class="chip warn" data-act="info" data-id="sensor.feeder_scale">
+<ha-icon icon="mdi:cat"></ha-icon><span>Cat feeder · Bowl is empty</span></button>
 <div class="chip good">
 <ha-icon icon="mdi:account"></ha-icon><span>Robin · home</span></div>
 <div class="chip ">
 <ha-icon icon="mdi:account"></ha-icon><span>Sam · away</span></div></div></div></div></ha-card>
+<div class="toast" role="status"></div>
 
 ## Buttons
 [0] data-act=info data-id=lock.front "Front door locked"
   tap 1: more-info lock.front
   tap 2: more-info lock.front
 [1] data-act=lock data-id=lock.garage_side "Side door unlocked · tap to lock"
-  tap 1: call lock.lock {"entity_id":"lock.garage_side"}
-  tap 2: call lock.lock {"entity_id":"lock.garage_side"}
+  tap 1: call lock.lock {"entity_id":"lock.garage_side"}; toast "Locking…"
+  tap 2: call lock.lock {"entity_id":"lock.garage_side"}; toast "Locking…"
 [2] data-act=info data-id=sensor.dishwasher_status "Washing up · 48 min left"
   tap 1: more-info sensor.dishwasher_status
   tap 2: more-info sensor.dishwasher_status

@@ -36,7 +36,6 @@ export const robotMotionCss = `
     78%,94%{transform:rotate(90deg)}100%{transform:rotate(0deg)}}
   @keyframes pass{0%{transform:translate(0,0)}22%,28%{transform:translate(0,${ROW}px)}44%,50%{transform:translate(${-OVER}px,${ROW}px)}
     72%,78%{transform:translate(${-OVER}px,0)}94%,100%{transform:translate(${-2 * OVER}px,0)}}
-  @media(prefers-reduced-motion:reduce){.bot.on :is(.b,.ground,.br){animation:none}}
 `;
 
 /** The robot on a round piece of floor in the colour of what it does. */

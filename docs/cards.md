@@ -18,6 +18,8 @@ home. Numbers and times look the way Home Assistant shows them: °C or °F, 24 o
 
 On every card, right-click a control that has a long press to run the same action at once.
 
+A device that asks for less motion gets cards on which nothing moves on and on. What moved to say something says it with a colour, a symbol or words.
+
 The home's buttons (`actions`) do the same on every card. While a script runs its button is lit, and a tap stops it.
 
 A card that can't be drawn says so in its place, tries again on every update, and tells Home Assistant once: **Settings → System → Logs**
@@ -36,7 +38,8 @@ With no available tabs the plan opens on Home.
 
 The tabs are in the top bar, or along the bottom edge on phones: Home, Lights, Climate and Chores. A tab shows when the home
 has something for it, except [Security](#security). Tap **Home** to clear the selection. The open tab is in the address (`#lights`), so Back returns to
-Home. The plan keeps its place and size on every tab: what it shows changes, and what a tap on a room does. Lights and
+Home. On another tab than Home, Back first closes a popup or a list of all rooms. On Home it leaves the map, also with something open over it: Home
+Assistant decides there. The plan keeps its place and size on every tab: what it shows changes, and what a tap on a room does. Lights and
 Climate open on the room picked last.
 
 Home Assistant's own menu stays within reach. On a phone, folded or not, only its top bar has the ☰ button. Where kiosk
@@ -52,7 +55,8 @@ mode hides that bar, the map has the button beside its clock. A home that hides 
 Put other cards on another dashboard. One that the map links to, with `home.pages`, doesn't have to be in the sidebar.
 
 One thing at a time can lie over the plan: every room's lights or climate, or the music library. The same button
-closes it again, and so do its ✕, Escape, another tab and another floor.
+closes it again, and so do its ✕, Escape, another tab and another floor. Meanwhile a keyboard and a screen reader reach
+only what can be seen, and closing it goes back to the button that opened it.
 
 ### Home
 
@@ -93,7 +97,9 @@ Nothing has to be set. A home without a weather entity has a clear sky. A device
 That is also the way to spare a slow wall tablet.
 
 With no room selected, the side panel shows [music and films](#music-and-films), weather, the robots and the home's buttons
-(`actions`). A button with `confirm` waits for a second tap on that same button, even when another runs the same action, and so does **Vacuum everywhere**.
+(`actions`). A button with `confirm` waits three seconds for a second tap on that same button, even when another runs the same action, and says its whole
+`name` meanwhile. It keeps its size and place, and any other tap cancels it. On every card, cleaning everywhere takes two taps too, and says which floor
+in a home with several.
 
 The weather card shows the weather now, for the next eight hours and for the next five days. An hour has its wind below the temperature,
 and then its rain or snow. A day has its wind at the end of its row. The arrow points the way the wind blows, the speed is in the unit of the line at the top,
@@ -102,7 +108,8 @@ A weather entity that has a forecast by the hour and none by the day gets its da
 wind, and the weather for most of the day, or what falls when that takes a quarter of it.
 
 The headline says the one thing that matters most right now. Below it a line takes turns with the rest: guest mode while
-it is on, how warm it is, the lamps, the music, and what heats for hours. The button at the top right shows the number of warnings, or a heart with
+it is on, how warm it is, the lamps, the music, and what heats for hours. A headline about a warning has up to two lines, on a small screen in the place
+of that one, and a tap on it opens all warnings. The button at the top right shows the number of warnings, or a heart with
 how many things need attention in [Home health](#home-health).
 
 **Official weather warnings** are among the warnings when `weather_warnings` in the [settings](settings.md#home) names an entity that has
@@ -116,11 +123,12 @@ them: "Orange warning from 18:00: Severe gale or storm". The list behind the but
 - Choose the entity for the place where the home is. The cards show what it has, and don't look at where that is.
 - The words are the weather service's, in the language that the integration is set to.
 
-Tap a room for its controls. The climate card opens the Climate tab, and its temperature and mode buttons still work. Below are
+Tap a room for its controls. First is a bar for its light. The climate card opens the Climate tab, and its temperature and mode buttons still work. Below are
 the room's own devices: locks, doors, curtains, heaters, appliances, [whatever else there is](devices.md#any-other-device), such as a
 mower, speakers and detectors.
 One row moves all the curtains of a room, and **One at a time** has a row for each. Then comes **Vacuum this room**, for rooms the robot
-can clean on their own. Last are [its lights](#a-rooms-lights), with three scenes and the rest behind their count.
+can clean on their own. Where it knows two rooms as one, the button names both. Last is [each of its lamps](#a-rooms-lights), with three scenes and the rest
+behind their count.
 
 Lock a door from its room. To unlock it, tap the lock on the plan or **More** in the room, and use Home Assistant's own
 dialog.
@@ -138,7 +146,7 @@ stops, the music comes back.
 **All music**, the cover, or holding the speaker on the plan opens the music library over the plan. The record player has the
 side panel meanwhile, with a button for each speaker to move the music there. **Recent** lists playlists and albums: played
 last, then added last. Tap a cover to play it: the plan comes back, and the cover flies to the speaker. Tap its name to see
-the songs, and there **Add to queue** to pick several. Radio shows once the library has stations. For a player without a
+the songs without playing anything, and there **Add to queue** to pick several. Radio shows once the library has stations. For a player without a
 library, the cover opens Home Assistant's details.
 
 **Movie night** opens the [menu for films](#films) in the side panel, and its lights show on the plan. The TV on the plan opens
@@ -174,6 +182,8 @@ light are darker. Tap a room to open [its
 lights](#a-rooms-lights) beside the plan. Drag sideways across a room to dim it: the light on the plan follows. A folded
 phone has no room for the lamps' buttons, and there a tap on a strip is one on its room.
 
+On another floor the panel shows a room of that floor. Pick one of another floor in the list, and its floor shows.
+
 **All rooms** turns the plan into a list. Each room's label, with its name and level, opens into a bar, left and right as on the
 plan, and closes into the label again on the way back. A device that asks for less motion shows the list at once. Drag a bar to
 dim its room, and everything else steps aside so you see the light change. Its icon switches the room, the small buttons switch
@@ -207,10 +217,11 @@ home's page about the climate.
 ### Chores
 
 The same plan picks rooms for the robot. Tap rooms, choose how to clean, and start: one command takes them all. With
-nothing picked it cleans everywhere. An explicit selection always sends just those zones, even when every mapped room is picked.
+nothing picked it cleans everywhere, on the second tap. The cards say that the robot was asked. Whether it cleans, it says itself, and one without a
+connection gets no command. An explicit selection always sends just those zones, even when every mapped room is picked.
 If a robot reports a different map ID, match the rooms again before sending it to a room. Rooms that the robot knows as one are picked together. The picks stay on the screen
 where they were made. They clear when the clean ends, when another robot shows, and when its map or the home's settings
-change. With several robots, the one on this floor shows, and the others are a tap away. While it cleans, the small robot on its
+change. With several robots, the one on this floor shows, and the others are a tap away, with their floor. While it cleans, the small robot on its
 card drives up and down its rows. The card also has three
 buttons for what is needed less often: **Settings** has how it cleans, **Dock** the jobs of the dock and a button to find the
 robot, and **Upkeep** the wear of its parts. The appliances are below, with their programs and controls. The robot's and the appliances'
@@ -238,7 +249,7 @@ page `/home-cards`, which says what to match again. A room that its map doesn't 
 
 - Where the side panel is below the plan, the plan goes from edge to edge of the screen, as long as the panel's first row of buttons
   still shows. It is pinned, and the panel slides over it, with the home's buttons first. A tap on the
-  panel's top edge slides it up, and another one back.
+  panel's top edge slides it up, and another one back. Pick a room in Lights or Climate, and it slides up as far as the first bar or button needs.
 - On compact phones, tap a room to set its lights. The plan moves so that the room stays in view above its controls.
 - Unfolded screens (up to 939 CSS pixels wide, at least 560 high, at most 1.5 times as tall as wide, or 1.25 times below 600
   pixels) have the lamps' buttons in Lights. Landscape puts the controls beside the plan from 750 pixels. Below 600 the tabs are
@@ -275,7 +286,8 @@ page `/home-cards`, which says what to match again. A room that its map doesn't 
 For consistent light controls, have the same lamps on the plan and in the rooms' lights. The page `/home-cards` lists
 the ones that are only in one of them.
 
-- **Home Map** and the button `lights-off` turn off the plan's lamps that are on. The small greeting card counts them.
+- **Home Map** and the button `lights-off` turn off the plan's lamps that are on. The small greeting card counts them. A room without a lamp on the plan
+  counts as one lamp, with all its lights.
 - **Lights** turns off the rooms' lights.
 - When no lamp is on a plan, the light of each room counts as one lamp.
 
@@ -301,17 +313,19 @@ the same dashboard, or by `home.pages.panel_home` and `panel_music`.
 Drag anywhere on the light tile to dim the room, or press the bulb to switch it. The row of lamps opens the Lights page,
 with a bar for each lamp, a button that turns all of these off or on, the warmth of the lit ones, and every scene. The lamps are the same as [on the Home
 Map](#a-rooms-lights), plus any elsewhere whose lights are all in the room's light group. A thermostat with more than three
-modes has one button for them, which opens its details. The low tile shows humidity, or a one-row player while the
+modes has one button for them, which opens its details, and three have a row of their own. The low tile shows humidity, or a one-row player while the
 speaker has something loaded. An appliance appears in the header only while it runs or needs attention. The robot's
-button cleans this room, or everywhere when the robot can't clean a single room.
+button cleans this room, and names the others when it knows several as one. When it can't clean this room on its own, it cleans everywhere, on the second
+tap.
 
 A room with curtains, blinds or other covers has a tile that opens, stops and closes all of them, with a bar for how far each is open. With
 several, their name opens a page with a row for each.
 
 A room with an [`alarm`](settings.md#roomsroomalarm) has it beside the weather: when it rings next, with the day if that is more than a day away,
-or that it is off. Tap it to move the time by an hour or five minutes, and to turn it on or off. Moving the time turns it on once Home Assistant accepts the new time. Turning it off or leaving the panel while waiting cancels that step.
+or that it is off. Tap it to move the time by an hour or five minutes, and to turn it on or off. Moving the time turns it on once Home Assistant accepts the new time,
+and the page says so while it is off. Turning it off or leaving the panel while waiting cancels that step.
 If the time was saved but the switch failed, the panel says so. With `weekend`
-there are two of them, one for Monday to Friday and one for Saturday and Sunday. It rings while it is on, also when no screen is.
+there are two of them, one for Monday to Friday and one for Saturday and Sunday, and each switch says its days and whether it is on. It rings while it is on, also when no screen is.
 
 What happens then is up to [its automation](../home-assistant/README.md#a-wake-up-alarm). What has a helper in the settings can be changed beside
 the time: whether the alarm opens the curtains, whether it raises the lights, how bright they get and how long that takes. New in 2.7.0.
@@ -384,9 +398,10 @@ A confirmed deletion clears the browser copy. During an outage the cards show th
 
 `custom:home-settings-card`, on the page `/home-cards`
 
-The home's settings: mistakes with their place, what is no longer in Home Assistant, a robot's map that no longer fits, lights
-that are missing on the plan or in no room, and devices that could be added, that only have the basics, or that no card shows. Whatever is on no
-screen is named here, apart from:
+The home's settings, in three parts. **Needs repair** has what leads nowhere: what is no longer in Home Assistant, or a robot's map that no longer fits.
+**Offline now** has what doesn't answer at the moment. The rest works, and could do more: lights that are missing on the plan or in no room, rooms that
+share a light, and devices that could be added, that only have the basics, or that no card shows. Mistakes in the settings come before all of it, with
+their place. Whatever is on no screen is named here, apart from:
 
 - plain sensors, and whatever is hidden in Home Assistant
 - the options of a device: the switches of a lamp, a thermostat, a sensor that notices people or a hub
@@ -397,10 +412,19 @@ Home Assistant they work on without it, and this page says what to add. For a ho
 version from areas and devices. Administrators can edit the settings here. It checks while you type, and doesn't replace
 what somebody else saved meanwhile.
 
-Administrators can [start with one room](setup.md#start-with-one-room) or choose **Rooms**. The form lists lights,
-switches, thermostats and sensors classified as temperature or humidity, including previously selected entities that
-are offline. Clearing an override restores the area's default where available. Renaming keeps the same room ID and
-its references on the plan. Review the changes before saving. **Edit** opens the full settings as JSON.
+**Ask an LLM** is the recommended way to change anything. It copies a request with what the page found that needs repair, and where the guide is. Add what
+you want, and give it to an LLM that can reach your Home Assistant.
+
+By hand, administrators can [start with one room](setup.md#by-hand-start-with-one-room) or choose **Rooms**. Pick the room's area first: a new room
+gets the area's light and thermostat. Lights, switches, thermostats and sensors for temperature or humidity show what they say now, and those of the area
+come first. One that is offline or gone says so. Clear a sensor to get the area's own again, which the list names. Renaming keeps the same room ID and
+its references on the plan. **Edit** opens the full settings as JSON.
+
+- **Before saving** the page lists what changes, place by place.
+- **When a save is refused** the reason stays there, and so does what you changed. If somebody else saved meanwhile, **Take in their changes** puts both
+  together, and asks only about places that you both changed.
+- **After saving** a room it says what to do so that the room shows, with the card for it. **Undo** puts the settings back as they were, but never over
+  what somebody else has saved since.
 
 It also says which devices use a [private module](devices.md#writing-a-private-module), why one isn't used, and when the
 project has one with the same ID. In the editor each has a box of its own.
@@ -425,9 +449,11 @@ These work on any dashboard.
 | `custom:fancy-vacuum-card` | A robot: start, or stop and go home | `device` |
 | `custom:fancy-music-card` | A player, with the music library | `device`, `name` |
 
-A card with `device` set accepts only an ID of the right kind. Leave it out to use the default.
+A card with `device` set accepts only an ID of the right kind. Leave it out to use the default. Home Assistant's list of cards has these with **Fancy** in
+front of their names.
 
-A robot’s action keeps its name on small screens. An offline appliance button is disabled until its target returns.
+A robot’s action keeps its name on small screens. The button of an appliance or a robot that is offline is disabled until it returns. A room's tile says
+whether its light is on, off or offline. A tap that can't do anything says why at the bottom of the screen.
 The greeting leaves out unconfigured weather and keeps the sky still when the browser asks for reduced motion.
 
 The greeting's chips say how many lights are on, how the locks are, which doors are open, which appliances run or need you, and who

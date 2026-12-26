@@ -15,9 +15,12 @@ mkdirSync('dist', { recursive: true });
 const litLicence = readFileSync('node_modules/lit-html/LICENSE', 'utf8').trim();
 const { license } = JSON.parse(readFileSync('package.json', 'utf8')) as { license: string };
 
+/** On GitHub, the release that this is built for. Its cards link to the guides as they were then: newer ones may be about what it doesn't have. */
+const { GITHUB_REF_TYPE: kind, GITHUB_REF_NAME: ref } = process.env;
+
 await build({
   bundle: true, format: 'esm', target: 'es2020', charset: 'utf8', legalComments: 'none', minify: true, logLevel: 'warning',
-  entryPoints: ['src/home-cards.ts'], outdir: 'dist',
+  entryPoints: ['src/home-cards.ts'], outdir: 'dist', define: { CARDS_VERSION: JSON.stringify(kind === 'tag' && ref ? ref : 'main') },
   banner: { js: `/* Home Assistant cards. Copyright (C) 2026 einarhg. Licence: ${license}, without any warranty.\n`
     + 'The source and the licence: https://github.com/einarhg/home-assistant-cards\n'
     + 'Made from src/ by npm run build: change it there. */' },

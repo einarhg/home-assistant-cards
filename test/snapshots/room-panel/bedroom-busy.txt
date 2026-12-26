@@ -14,8 +14,8 @@
 <div class="chips">
 <div class="chip">
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>6°</div>
-<div class="chip" data-act="nav" data-path="alarm" style="cursor:pointer">
-<ha-icon icon="mdi:alarm"></ha-icon>07:00</div></div></div>
+<button class="chip" data-act="nav" data-path="alarm">
+<ha-icon icon="mdi:alarm"></ha-icon>07:00</button></div></div>
 <div class="card therm">
 <div class="dial">
 <svg viewBox="-12 -12 224 204">
@@ -92,10 +92,10 @@
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <rect class="f" height="14" rx="1.2" width="3.6" x="6.5" y="5"></rect>
 <rect class="f" height="14" rx="1.2" width="3.6" x="13.9" y="5"></rect></svg></button></div></div></div>
-<div class="toast"></div>
+<div class="toast" role="status"></div>
 
 ## Buttons
 [0] data-act=action data-id=script.demo_gate "Open the front gate"
   tap 1: call script.turn_on {"entity_id":"script.demo_gate"}; toast "Open the front gate"; html -1 +1
-    - <div class="toast"></div>
-    + <div class="toast on">Open the front gate</div>
+    - <div class="toast" role="status"></div>
+    + <div class="toast on" role="status">Open the front gate</div>

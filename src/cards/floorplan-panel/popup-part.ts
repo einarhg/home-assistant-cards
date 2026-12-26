@@ -22,8 +22,14 @@ export class PopupPart {
     this.panel = null;
     this.card.fill('wbox', nothing);
     this.card.shadowRoot.getElementById('wpop')?.classList.remove('open');
+    this.cover(false);
     this.opener?.focus({ preventScroll: true });
     this.opener = null;
+  }
+
+  /** The page behind it can be seen, but not used. */
+  private cover(on: boolean) {
+    for (const el of this.card.shadowRoot.querySelectorAll<HTMLElement>('#root,.low')) el.inert = on;
   }
 
   /** One card of a robot. */
@@ -35,6 +41,7 @@ export class PopupPart {
     this.panel = createRobotPanel(vacuum, part);
     this.opener = root.activeElement instanceof HTMLElement ? root.activeElement : null;
     pop.classList.add('open');
+    this.cover(true);
     this.panel.hass = hass;
     this.card.fill('wbox', html`${this.panel}`);
     root.getElementById('wbox')!.scrollTop = 0;

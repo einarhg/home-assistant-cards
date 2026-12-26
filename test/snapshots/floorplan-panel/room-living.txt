@@ -387,15 +387,16 @@
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
 <div id="spk-lounge-speaker" class="spk" data-act="spk" data-e="media_player.demo_lounge_audio" style="left:42.813%;top:53.646%" title="Lounge">
 <ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" style="display: none;"></span></div></div></div>
-<div id="overlay" class="overlay"></div></div>
-<div id="rail" class="side behind">
+<div id="overlay" class="overlay" role="group" tabindex="-1"></div></div>
+<div id="rail" class="side behind" inert="">
+<button class="grip" aria-expanded="false" aria-label="More below the map"><i></i></button>
 <div id="rc-mu" class="card rc">
 <div class="pl rest" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
 <div class="pl-top">
 <button class="pl-art pic" aria-label="Music library" data-pl="lib" style="background-image:url(&quot;http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test&quot;)">
 <ha-icon icon="mdi:music"></ha-icon></button>
-<div class="pl-tt" data-pl="lib">
+<div class="pl-tt" data-pl="lib" role="button" tabindex="0">
 <div class="pl-k"><span>Last played · Lounge</span></div>
 <div class="pl-t">Play That Funky Music</div>
 <div class="pl-s">Wild Cherry · Wild Cherry</div></div>
@@ -406,7 +407,7 @@
 <button class="rest-tile" data-pl="lib">
 <ha-icon icon="mdi:music-box-multiple"></ha-icon><span>All music</span></button></div></div></div></div>
 <div id="rc-wx" class="card rc">
-<div class="wx-now" data-more="weather.demo_forecast_home">
+<div class="wx-now" data-more="weather.demo_forecast_home" role="button" tabindex="0">
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>
 <div class="wx-t">6°</div>
 <div class="rc-grow">
@@ -491,6 +492,10 @@
 <button class="x" aria-label="Close" data-act="close">
 <ha-icon icon="mdi:close"></ha-icon></button></div>
 <div id="sh-body" class="sh-body">
+<div class="lamps">
+<div class="lvb on all" data-light="bar" data-n="all" style="--lc:255,189,86;--lp:51%"><b></b>
+<button class="lvb-i" aria-label="Toggle Living room lights" data-light="switch" data-n="all">
+<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n" aria-label="Living room brightness" aria-valuenow="51" role="slider" tabindex="0">All lights</span><span class="lvb-v">51%</span></div></div>
 <div class="sec" data-shortcut="climate">
 <button class="h" aria-label="Open Climate">Climate 
 <ha-icon icon="mdi:arrow-top-right"></ha-icon></button>
@@ -506,8 +511,8 @@
 <button class="rb" aria-label="Higher" data-act="temp" data-d="1">
 <ha-icon icon="mdi:plus"></ha-icon></button></div></div>
 <div class="btns" style="margin-top:calc(var(--u)*1.2)">
-<button class="pill warn" data-act="mode" data-m="heat">Heat</button>
-<button class="pill " data-act="mode" data-m="off">Off</button></div></div>
+<button class="pill warn" aria-pressed="true" data-act="mode" data-m="heat">Heat</button>
+<button class="pill " aria-pressed="false" data-act="mode" data-m="off">Off</button></div></div>
 <div class="sec">
 <div class="h">Music</div>
 <div class="kv">
@@ -520,9 +525,6 @@
 <button class="pill clean" data-act="cleanroom" data-id="12" data-robot="robot">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon>Vacuum this room</button>
 <div class="lamps">
-<div class="lvb on all" data-light="bar" data-n="all" style="--lc:255,189,86;--lp:51%"><b></b>
-<button class="lvb-i" aria-label="Toggle Living room lights" data-light="switch" data-n="all">
-<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n" aria-label="Living room brightness" aria-valuenow="51" role="slider" tabindex="0">All lights</span><span class="lvb-v">51%</span></div>
 <div class="lvb on" data-light="bar" data-n="0" style="--lc:255,189,86;--lp:54%"><b></b>
 <button class="lvb-i" aria-label="Toggle Ceiling" data-light="switch" data-n="0">
 <ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></button><span class="lvb-n" aria-label="Ceiling brightness" aria-valuenow="54" role="slider" tabindex="0">Ceiling</span><span class="lvb-v">54%</span></div>
@@ -559,15 +561,15 @@
 <ha-icon icon="mdi:close"></ha-icon></button>
 <div id="wbox" class="wbox"></div></div></div>
 <div id="sky" class="sky"></div>
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status"></div>
 
 ## Buttons
 [0] data-n=all data-light=switch ""
   tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp"]}; toast "Living room lights off"; html -1 +1
-    - <div id="toast" class="toast"></div>
-    + <div id="toast" class="toast on">Living room lights off</div>
+    - <div id="toast" class="toast" role="status"></div>
+    + <div id="toast" class="toast on" role="status">Living room lights off</div>
 [1] data-act=close ""
-  tap 1: html -89 +5 93ab1eb1
+  tap 1: html -90 +5 6dd33f1f
     - <polygon id="fl-1" class="floor occ sel" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon id="fl-1" class="floor occ" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     - <div id="rc1" class="rchip occ sel" data-room="1" role="button" style="left:37.109%;top:77.292%" tabindex="0">
@@ -587,11 +589,11 @@
 [6] data-e=media_player.demo_lounge_audio data-act=more "More"
   tap 1: more-info media_player.demo_lounge_audio
 [7] data-act=cleanroom data-id=12 data-robot=robot "Vacuum this room"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}; toast "Vacuum heading to living room"; html -2 +2
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}; toast "The vacuum was asked to clean the living room"; html -2 +2
     - <span class="rc-vs">Charged · 100%</span></span>
     + <span class="rc-vs">Starting… · 100%</span></span>
-    - <div id="toast" class="toast"></div>
-    + <div id="toast" class="toast on">Vacuum heading to living room</div>
+    - <div id="toast" class="toast" role="status"></div>
+    + <div id="toast" class="toast on" role="status">The vacuum was asked to clean the living room</div>
 [8] data-n=0 data-light=switch ""
   tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"]}
 [9] data-n=1 data-light=switch ""
@@ -606,38 +608,38 @@
   tap 1: call light.turn_off {"entity_id":["light.demo_lava_lamp"]}
 [14] data-e=scene.demo_living_room_chill_2 data-light=scene "Chill"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_chill_2"}; toast "Chill"; html -1 +1
-    - <div id="toast" class="toast"></div>
-    + <div id="toast" class="toast on">Chill</div>
+    - <div id="toast" class="toast" role="status"></div>
+    + <div id="toast" class="toast on" role="status">Chill</div>
 [15] data-e=scene.demo_living_room_energize data-light=scene "Energize"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_energize"}; toast "Energize"; html -1 +1
-    - <div id="toast" class="toast"></div>
-    + <div id="toast" class="toast on">Energize</div>
+    - <div id="toast" class="toast" role="status"></div>
+    + <div id="toast" class="toast on" role="status">Energize</div>
 [16] data-e=scene.demo_living_room_concentrate data-light=scene "Concentrate"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_concentrate"}; toast "Concentrate"; html -1 +1
-    - <div id="toast" class="toast"></div>
-    + <div id="toast" class="toast on">Concentrate</div>
+    - <div id="toast" class="toast" role="status"></div>
+    + <div id="toast" class="toast on" role="status">Concentrate</div>
 [17] data-e=scene.demo_living_room_read data-light=scene "Read"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_read"}; toast "Read"; html -1 +1
-    - <div id="toast" class="toast"></div>
-    + <div id="toast" class="toast on">Read</div>
+    - <div id="toast" class="toast" role="status"></div>
+    + <div id="toast" class="toast on" role="status">Read</div>
 [18] data-e=scene.demo_living_room_natural_light data-light=scene "Natural light"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_natural_light"}; toast "Natural light"; html -1 +1
-    - <div id="toast" class="toast"></div>
-    + <div id="toast" class="toast on">Natural light</div>
+    - <div id="toast" class="toast" role="status"></div>
+    + <div id="toast" class="toast on" role="status">Natural light</div>
 [19] data-e=scene.demo_living_room_relax data-light=scene "Relax"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_relax"}; toast "Relax"; html -1 +1
-    - <div id="toast" class="toast"></div>
-    + <div id="toast" class="toast on">Relax</div>
+    - <div id="toast" class="toast" role="status"></div>
+    + <div id="toast" class="toast on" role="status">Relax</div>
 [20] data-e=scene.demo_living_room_rest data-light=scene "Rest"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_rest"}; toast "Rest"; html -1 +1
-    - <div id="toast" class="toast"></div>
-    + <div id="toast" class="toast on">Rest</div>
+    - <div id="toast" class="toast" role="status"></div>
+    + <div id="toast" class="toast on" role="status">Rest</div>
 [21] data-e=scene.demo_living_room_nightlight data-light=scene "Nightlight"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_nightlight"}; toast "Nightlight"; html -1 +1
-    - <div id="toast" class="toast"></div>
-    + <div id="toast" class="toast on">Nightlight</div>
+    - <div id="toast" class="toast" role="status"></div>
+    + <div id="toast" class="toast on" role="status">Nightlight</div>
 [22] slide data-n=all data-light=bar "All lights 51%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp"],"brightness_pct":67}; button text "All lights 67%"; html -17 +17 938a6015
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp"],"brightness_pct":67}; button text "All lights 67%"; html -17 +17 06cc5349
     - <div id="around" class="around">
     - <canvas id="ground0" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(va…
     - <canvas id="ground1" class="ground"></canvas></div>

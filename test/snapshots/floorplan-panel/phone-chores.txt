@@ -387,15 +387,16 @@
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
 <div id="spk-lounge-speaker" class="spk" data-act="spk" data-e="media_player.demo_lounge_audio" style="left:53.646%;top:57.188%" title="Lounge">
 <ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" style="display: none;"></span></div></div></div>
-<div id="overlay" class="overlay"></div></div>
+<div id="overlay" class="overlay" role="group" tabindex="-1"></div></div>
 <div id="rail" class="side">
+<button class="grip" aria-expanded="false" aria-label="More below the map"><i></i></button>
 <div id="rc-mu" class="card rc">
 <div class="pl rest" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
 <div class="pl-top">
 <button class="pl-art pic" aria-label="Music library" data-pl="lib" style="background-image:url(&quot;http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test&quot;)">
 <ha-icon icon="mdi:music"></ha-icon></button>
-<div class="pl-tt" data-pl="lib">
+<div class="pl-tt" data-pl="lib" role="button" tabindex="0">
 <div class="pl-k"><span>Last played · Lounge</span></div>
 <div class="pl-t">Play That Funky Music</div>
 <div class="pl-s">Wild Cherry · Wild Cherry</div></div>
@@ -406,7 +407,7 @@
 <button class="rest-tile" data-pl="lib">
 <ha-icon icon="mdi:music-box-multiple"></ha-icon><span>All music</span></button></div></div></div></div>
 <div id="rc-wx" class="card rc">
-<div class="wx-now" data-more="weather.demo_forecast_home">
+<div class="wx-now" data-more="weather.demo_forecast_home" role="button" tabindex="0">
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>
 <div class="wx-t">6°</div>
 <div class="rc-grow">
@@ -541,7 +542,7 @@
 <ha-icon icon="mdi:close"></ha-icon></button>
 <div id="wbox" class="wbox"></div></div></div>
 <div id="sky" class="sky"></div>
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status"></div>
 
 ## Buttons
 

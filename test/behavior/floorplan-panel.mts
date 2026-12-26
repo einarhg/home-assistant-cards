@@ -852,7 +852,7 @@ export const floorplanPanel: Behavior[] = [
         return scene.height > 0 && scene.bottom <= box.bottom + 1;
       }, undefined, { timeout: 3000 });
       await body.evaluate((el) => { el.scrollTop = 0; });
-      const lamps = await body.locator('.lamps').elementHandle();
+      const lamps = await body.locator('.lamps').last().elementHandle();
       await setState(page, 'climate.demo_living_room_thermostat', 'off'); // draws the open sheet again
       await body.locator('.pill.on[data-m=off]').waitFor({ timeout: 3000 });
       assert.ok(await lamps!.evaluate((el) => el.isConnected), 'what is the same stays as it is');
@@ -974,6 +974,7 @@ export const floorplanPanel: Behavior[] = [
       assert.equal(await go.textContent(), 'Clean everywhere');
       await page.evaluate(() => { window.calls = []; });
       await go.click();
+      await go.click();
       assert.deepEqual(await page.evaluate(() => window.calls), ['vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}']);
       await page.evaluate(() => history.back());
       await page.waitForFunction(() => !window.testCard().card.classList.contains('chores'), undefined, { timeout: 3000 });
@@ -1075,7 +1076,7 @@ export const floorplanPanel: Behavior[] = [
         card.setConfig({});
         document.body.appendChild(card);
         window.events.length = 0;
-        window.testElement(root, '[data-alert] ha-icon', HTMLElement).click();
+        window.testElement(root, '#alc ha-icon', HTMLElement).click();
       });
       const rows = page.locator('dialog[open] .warning-list button');
       assert.equal(await rows.count(), 8);
@@ -1091,7 +1092,7 @@ export const floorplanPanel: Behavior[] = [
     name: 'warnings refresh in place and Escape dismisses the list',
     scenario: 'alerts',
     async check(page) {
-      await page.locator('[data-alert]').click({ timeout: 3000 });
+      await page.locator('#alc').click({ timeout: 3000 });
       await page.evaluate(() => {
         const { card } = window.testCard();
         const h = card.hass;
@@ -1109,7 +1110,7 @@ export const floorplanPanel: Behavior[] = [
     name: 'warnings open the selected room or laundry without toggling devices',
     scenario: 'alerts',
     async check(page) {
-      const pill = page.locator('[data-alert]');
+      const pill = page.locator('#alc');
       await pill.click({ timeout: 3000 });
       await page.locator('[data-warningroom]').first().click({ timeout: 3000 });
       assert.equal(await page.locator('#sheet.open').count(), 1);

@@ -5,7 +5,7 @@
 <style></style>
 <ha-card style="background:none;box-shadow:none;border:none">
 <div class="grid">
-<div class="rt" data-act="toggle" data-ent="light.demo_living_room" role="button" style="--g:#ffc861" tabindex="0">
+<div class="rt na" aria-pressed="false" data-act="toggle" data-id="living" role="button" style="--g:#ffc861" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:sofa"></ha-icon></div>
 <svg class="bulb" viewBox="0 0 64 64">
@@ -13,8 +13,8 @@
 <rect fill="currentColor" height="4" opacity=".5" rx="2" width="18" x="23" y="52"></rect>
 <rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Living room</div>
-<div class="rm"></div></div>
-<div class="rt" data-act="toggle" data-ent="light.demo_kitchen" role="button" style="--g:#ffc861" tabindex="0">
+<div class="rm"><span>Offline</span></div></div>
+<div class="rt na" aria-pressed="false" data-act="toggle" data-id="kitchen" role="button" style="--g:#ffc861" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:silverware-fork-knife"></ha-icon></div>
 <svg class="bulb" viewBox="0 0 64 64">
@@ -22,8 +22,8 @@
 <rect fill="currentColor" height="4" opacity=".5" rx="2" width="18" x="23" y="52"></rect>
 <rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Kitchen</div>
-<div class="rm"></div></div>
-<div class="rt" data-act="toggle" data-ent="light.demo_bedroom" role="button" style="--g:#ffc861" tabindex="0">
+<div class="rm"><span>Offline</span></div></div>
+<div class="rt na" aria-pressed="false" data-act="toggle" data-id="bedroom" role="button" style="--g:#ffc861" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:bed"></ha-icon></div>
 <svg class="bulb" viewBox="0 0 64 64">
@@ -31,8 +31,8 @@
 <rect fill="currentColor" height="4" opacity=".5" rx="2" width="18" x="23" y="52"></rect>
 <rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Bedroom</div>
-<div class="rm"><span>0/2 on</span></div></div>
-<div class="rt" data-act="toggle" data-ent="light.demo_office" role="button" style="--g:#ffc861" tabindex="0">
+<div class="rm"><span>Offline</span></div></div>
+<div class="rt na" aria-pressed="false" data-act="toggle" data-id="office" role="button" style="--g:#ffc861" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:desk"></ha-icon></div>
 <svg class="bulb" viewBox="0 0 64 64">
@@ -40,8 +40,8 @@
 <rect fill="currentColor" height="4" opacity=".5" rx="2" width="18" x="23" y="52"></rect>
 <rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Office</div>
-<div class="rm"></div></div>
-<div class="rt" data-act="toggle" data-ent="light.demo_bathroom" role="button" style="--g:#ffc861" tabindex="0">
+<div class="rm"><span>Offline</span></div></div>
+<div class="rt na" aria-pressed="false" data-act="toggle" data-id="bathroom" role="button" style="--g:#ffc861" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:shower"></ha-icon></div>
 <svg class="bulb" viewBox="0 0 64 64">
@@ -49,8 +49,8 @@
 <rect fill="currentColor" height="4" opacity=".5" rx="2" width="18" x="23" y="52"></rect>
 <rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Bathroom</div>
-<div class="rm"></div></div>
-<div class="rt" data-act="toggle" data-ent="light.demo_entry" role="button" style="--g:#ffc861" tabindex="0">
+<div class="rm"><span>Offline</span></div></div>
+<div class="rt na" aria-pressed="false" data-act="toggle" data-id="entry" role="button" style="--g:#ffc861" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:door"></ha-icon></div>
 <svg class="bulb" viewBox="0 0 64 64">
@@ -58,27 +58,28 @@
 <rect fill="currentColor" height="4" opacity=".5" rx="2" width="18" x="23" y="52"></rect>
 <rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Entry</div>
-<div class="rm"></div></div></div></ha-card>
+<div class="rm"><span>Offline</span></div></div></div></ha-card>
+<div class="toast" role="status"></div>
 
 ## Buttons
-[0] data-act=toggle data-ent=light.demo_living_room "Living room"
-  tap 1: nothing
-  tap 2: nothing
-[1] data-act=toggle data-ent=light.demo_kitchen "Kitchen"
-  tap 1: nothing
-  tap 2: nothing
-[2] data-act=toggle data-ent=light.demo_bedroom "Bedroom0/2 on"
-  tap 1: nothing
-  tap 2: nothing
-[3] data-act=toggle data-ent=light.demo_office "Office"
-  tap 1: nothing
-  tap 2: nothing
-[4] data-act=toggle data-ent=light.demo_bathroom "Bathroom"
-  tap 1: nothing
-  tap 2: nothing
-[5] data-act=toggle data-ent=light.demo_entry "Entry"
-  tap 1: nothing
-  tap 2: nothing
+[0] data-act=toggle data-id=living "Living roomOffline"
+  tap 1: toast "Living room lights are offline"
+  tap 2: toast "Living room lights are offline"
+[1] data-act=toggle data-id=kitchen "KitchenOffline"
+  tap 1: toast "Kitchen lights are offline"
+  tap 2: toast "Kitchen lights are offline"
+[2] data-act=toggle data-id=bedroom "BedroomOffline"
+  tap 1: toast "Bedroom lights are offline"
+  tap 2: toast "Bedroom lights are offline"
+[3] data-act=toggle data-id=office "OfficeOffline"
+  tap 1: toast "Office lights are offline"
+  tap 2: toast "Office lights are offline"
+[4] data-act=toggle data-id=bathroom "BathroomOffline"
+  tap 1: toast "Bathroom lights are offline"
+  tap 2: toast "Bathroom lights are offline"
+[5] data-act=toggle data-id=entry "EntryOffline"
+  tap 1: toast "Entry lights are offline"
+  tap 2: toast "Entry lights are offline"
 
 ## CSS
 :host{display:block}
@@ -105,6 +106,7 @@ to{transform:translateY(290px)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
 .rt{position:relative;overflow:hidden;cursor:pointer;text-align:center;padding:12px 8px 12px;border-radius:22px;color:var(--primary-text-color,#fff);background:color-mix(in srgb,var(--primary-text-color,#fff) 5%,transparent);border:1px solid color-mix(in srgb,var(--primary-text-color,#fff) 10%,transparent);transition:transform .15s,box-shadow .25s}
 .rt.on{background:linear-gradient(180deg,color-mix(in srgb,var(--g) 24%,transparent),color-mix(in srgb,var(--g) 5%,transparent));border-color:color-mix(in srgb,var(--g) 45%,transparent);box-shadow:0 0 20px color-mix(in srgb,var(--g) 20%,transparent)}
+.rt.na .bulb{opacity:.35}
 .rt:hover{transform:translateY(-2px)}
 .rt:active{transform:scale(.97)}
 .ic{position:absolute;top:10px;left:12px;opacity:.55}
@@ -112,3 +114,7 @@ to{transform:translateY(290px)}
 .shine{animation:pulse 3s ease-in-out infinite;transform-origin:32px 27px;transform-box:view-box}
 .rn{font-size:14px;font-weight:600;margin-top:4px}
 .rm{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:12px;opacity:.78}
+.toast{position:fixed;left:50%;bottom:calc(calc(var(--u,7px)*4) + var(--safe-area-inset-bottom,0px));transform:translate(-50%,calc(var(--u,7px)*3));z-index:30;width:max-content;max-width:calc(100vw - 16px);padding:calc(var(--u,7px)*1.4) calc(var(--u,7px)*2.8);border-radius:calc(var(--u,7px)*2.8);background:rgba(10,16,36,.9);color:#fff;border:1px solid rgba(255,255,255,.14);font-size:calc(var(--u,7px)*2.2);text-align:center;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 calc(var(--u,7px)*1) calc(var(--u,7px)*4) rgba(0,0,0,.4)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important}
+}

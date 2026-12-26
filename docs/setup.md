@@ -1,13 +1,23 @@
 # Setting up a home
 
-## Start with one room
+**The best way is an LLM.** It installs the cards, writes the settings, draws the floor plan and adds the helpers, and asks before it makes anything.
+[Tell it so](../README.md#set-up-your-home), and it follows [the guide below](#set-up-the-whole-home). [Changing something later](#changing-it-later)
+works the same way.
 
-After [installing the cards](#6-install) from Marketplace, add a manual card with `type: custom:home-settings-card`
-to a dashboard as an administrator. Back up an existing dashboard before editing it. Choose **Start with one room**,
-enter its name, pick a light or light group and check the changes. Save creates the settings page at `/home-cards`.
-Add `type: custom:fancy-rooms-card` to see the room. Use **Rooms** on the settings page to add or change another.
-**Cancel** discards a draft. To undo a saved change, open the same room again and restore the previous choices.
-No floor plan, token or JSON editor is needed for this path.
+## By hand: start with one room
+
+For a first look, or without an LLM. It needs no floor plan, token or JSON. An LLM can take over from there at any time.
+
+1. [Install the cards](#6-install) from the Marketplace, as an administrator.
+2. On a dashboard choose **Add card**, and pick **Home settings**. By code it is `type: custom:home-settings-card`.
+3. Choose **Start with one room**. Pick its area: the light and the thermostat of the area are filled in. Check them, and save. That makes the settings
+   page at `/home-cards`, which isn't in the sidebar. Keep a bookmark.
+4. The page shows the card that has something for this room, such as **Fancy room tiles** for a light or **Fancy climate dials** for a thermostat. Add it
+   to a dashboard. A room with only sensors needs a floor plan to show.
+5. On the settings page, **Rooms** adds and changes rooms. **Make a first version** makes all rooms and devices from your areas at once instead.
+
+**Undo** takes back the last save, and **Cancel** a draft. To remove everything, delete the cards from your dashboards and the dashboard **Home cards**
+under **Settings → Dashboards**, and then the cards in the Marketplace.
 
 ## Set up the whole home
 
@@ -201,5 +211,5 @@ ha_config_set_dashboard(url_path="home-cards", config_hash="…",
 ```
 
 `ha_config_get_dashboard(url_path="home-cards")` gives the settings and the hash. Open dashboards show the change at
-once. If it was a mistake they say so, with the place, and go on as before. People can edit on the page `/home-cards`, which doesn't save a
-mistake. With a copy of this repository, `npm run settings -- pull` brings the changes into it.
+once. If it was a mistake they say so, with the place, and go on as before. On the page `/home-cards`, **Ask an LLM** copies a request that leads here,
+with what needs repair. People can also edit there: the page doesn't save a mistake. With a copy of this repository, `npm run settings -- pull` brings the changes into it.

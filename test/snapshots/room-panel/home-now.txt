@@ -14,8 +14,8 @@
 <div class="chips">
 <div class="chip">
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>6°</div>
-<div class="chip" data-act="nav" data-path="music" style="cursor:pointer">
-<ha-icon icon="mdi:music"></ha-icon>Music</div></div></div>
+<button class="chip" data-act="nav" data-path="music">
+<ha-icon icon="mdi:music"></ha-icon>Music</button></div></div>
 <div class="card therm">
 <div class="dial">
 <svg viewBox="-12 -12 224 204">
@@ -85,7 +85,7 @@
 <stop offset="1" stop-color="#6ad0ff" stop-opacity="0"></stop></linearGradient></defs>
 <polygon fill="url(#sg)" points="0,60 0.0,17.2 4.3,17.2 8.5,17.2 12.8,17.2 17.0,23.9 21.3,24.1 25.5,24.1 29.8,24.1 34.0,31.9 38.3,32.2 42.6,32.2 46.8,32.2 51.1,41.0 55.3,41.3 59.6,41.3 63.8,41.3 68.1,49.1 72.3,49.4 76.6,49.4 80.9,49.4 85.1,53.8 89.4,54.0 93.6,54.0 97.9,54.0 102.1,47.3 106.4,47.1 110.6,47.1 114.9,47.1 119.1,38.2 123.4,37.9 127.7,37.9 131.9,37.9 136.2,29.0 140.4,28.7 144.7,28.7 148.9,28.7 153.2,20.9 157.4,20.7 161.7,20.7 166.0,20.7 170.2,34.0 174.5,34.4 178.7,34.4 183.0,34.4 187.2,43.3 191.5,43.7 195.7,43.7 200.0,43.7 200,60"></polygon>
 <polyline fill="none" points="0.0,17.2 4.3,17.2 8.5,17.2 12.8,17.2 17.0,23.9 21.3,24.1 25.5,24.1 29.8,24.1 34.0,31.9 38.3,32.2 42.6,32.2 46.8,32.2 51.1,41.0 55.3,41.3 59.6,41.3 63.8,41.3 68.1,49.1 72.3,49.4 76.6,49.4 80.9,49.4 85.1,53.8 89.4,54.0 93.6,54.0 97.9,54.0 102.1,47.3 106.4,47.1 110.6,47.1 114.9,47.1 119.1,38.2 123.4,37.9 127.7,37.9 131.9,37.9 136.2,29.0 140.4,28.7 144.7,28.7 148.9,28.7 153.2,20.9 157.4,20.7 161.7,20.7 166.0,20.7 170.2,34.0 174.5,34.4 178.7,34.4 183.0,34.4 187.2,43.3 191.5,43.7 195.7,43.7 200.0,43.7" stroke="#8fe0ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" vector-effect="non-scaling-stroke"></polyline></svg></div></div></div>
-<div class="toast"></div>
+<div class="toast" role="status"></div>
 
 ## Buttons
 [0] data-act=nav data-path=music "Music"
@@ -114,10 +114,10 @@
   tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"off"}
 [6] data-act=light ""
   tap 1: call light.turn_off {"entity_id":["light.demo_living_room"]}; toast "Living room lights off"; html -1 +1
-    - <div class="toast"></div>
-    + <div class="toast on">Living room lights off</div>
+    - <div class="toast" role="status"></div>
+    + <div class="toast on" role="status">Living room lights off</div>
 [7] data-act=nav data-path=lights ""
-  tap 1: button class "lvb-i"; html -94 +64 de459f2a
+  tap 1: button class "lvb-i"; html -94 +64 07423e31
     - <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,182,74,.26),rgba(0,0,0,0) 62%)"></div>
     - <div class="root">
     - <div class="head">
@@ -132,8 +132,8 @@
     + <small>Starting…</small></button>
 [11] data-act=action data-id=script.demo_goodnight "Goodnight"
   tap 1: call script.turn_on {"entity_id":"script.demo_goodnight"}; toast "Goodnight"; html -1 +1
-    - <div class="toast"></div>
-    + <div class="toast on">Goodnight</div>
+    - <div class="toast" role="status"></div>
+    + <div class="toast on" role="status">Goodnight</div>
 [12] slide div.lvb.on.tall "Living room 50%"
   tap 1: slid; call light.turn_on {"entity_id":"light.demo_living_room","brightness_pct":67}; button text "Living room 67%"; html -3 +3 fb6de20a
     - <div id="lsl" class="lvb on tall" style="--lc:255,182,74;--lp:50%">

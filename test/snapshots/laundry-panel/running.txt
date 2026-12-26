@@ -25,7 +25,7 @@
 <ellipse cx="39.5" cy="64.4" fill="#8be0a4" opacity=".9" rx="8" ry="5" transform="rotate(256 39.5 64.4)"></ellipse>
 <ellipse cx="54.0" cy="59.6" fill="#c28bf2" opacity=".9" rx="8" ry="5" transform="rotate(328 54.0 59.6)"></ellipse></g>
 <ellipse cx="40" cy="58" fill="#fff" opacity=".14" rx="10" ry="5" transform="rotate(-35 40 58)"></ellipse></svg>
-<div class="vt" data-a="info" data-e="sensor.demo_washing_machine_operation_state">
+<div class="vt" data-a="info" data-e="sensor.demo_washing_machine_operation_state" role="button" tabindex="0">
 <div class="big" style="color:#38bdf8">Washing</div>
 <div class="sub">Cotton · 1h 15m left · 42%</div>
 <div class="bar wbar"><i style="width:42%;background:#38bdf8"></i></div></div></div><span class="lbl">Program</span>
@@ -87,7 +87,7 @@
 <ha-icon icon="mdi:pause"></ha-icon></button>
 <button class="rb " data-a="wstop" data-w="washer" title="Stop">
 <ha-icon icon="mdi:stop"></ha-icon></button></div></section>
-<div class="toast"></div>
+<div class="toast" role="status"></div>
 
 ## Buttons
 [0] data-a=info data-e=sensor.demo_washing_machine_operation_state "Washing Cotton · 1h 15m left · 42%"

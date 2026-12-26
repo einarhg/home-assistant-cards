@@ -9,9 +9,10 @@ async function cleaning(page: Page) {
   const [picked, says] = [await page.locator('.rchip.pick .n').allTextContents(), await go.textContent()];
   await page.evaluate(() => { window.calls = []; });
   await go.click();
+  if (!picked.length) await go.click(); // the whole home takes a second tap
   return { picked, says, sent: await page.evaluate(() => window.calls) };
 }
-const everywhere = (robot: string) => ({ picked: [], says: 'Clean everywhere', sent: [`vacuum.start {"entity_id":"${robot}"}`] });
+const everywhere = (robot: string, floor = '') => ({ picked: [], says: 'Clean everywhere' + floor, sent: [`vacuum.start {"entity_id":"${robot}"}`] });
 
 async function pickKitchen(page: Page) {
   await page.locator('.head [data-tab=chores]').click();
@@ -95,7 +96,7 @@ export const chores: Behavior[] = [
         card.hass = { ...h, states: { ...h.states, 'vacuum.upstairs': { state: 'docked', attributes } } };
       });
       await page.locator('[data-floor]:not(.on)').click();
-      assert.deepEqual(await cleaning(page), everywhere('vacuum.upstairs'));
+      assert.deepEqual(await cleaning(page), everywhere('vacuum.upstairs', ' · Upstairs'));
     },
   },
   {

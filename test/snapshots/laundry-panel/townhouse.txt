@@ -29,7 +29,7 @@
 <path d="M25 65h50M25 94h50" stroke="#94a3b8" stroke-linecap="round" stroke-width="1.5"></path>
 <path class="arm on" d="M32 99h36" stroke="#7fd4ff" stroke-linecap="round" stroke-width="3"></path>
 <ellipse cx="40" cy="58" fill="#fff" opacity=".14" rx="10" ry="5" transform="rotate(-35 40 58)"></ellipse></svg>
-<div class="vt" data-a="info" data-e="sensor.dishwasher_status">
+<div class="vt" data-a="info" data-e="sensor.dishwasher_status" role="button" tabindex="0">
 <div class="big" style="color:#38bdf8">Washing up</div>
 <div class="sub">48 min left</div>
 <div class="bar wbar"><i style="width:0%;background:#38bdf8"></i></div></div></div>
@@ -51,10 +51,10 @@
 <circle cx="50" cy="72" fill="none" r="32" stroke="rgba(255,255,255,.18)" stroke-width="4"></circle>
 <circle cx="50" cy="72" fill="rgba(8,16,40,.65)" r="26"></circle>
 <ellipse cx="40" cy="58" fill="#fff" opacity=".14" rx="10" ry="5" transform="rotate(-35 40 58)"></ellipse></svg>
-<div class="vt" data-a="info" data-e="sensor.dryer_plug_power">
+<div class="vt" data-a="info" data-e="sensor.dryer_plug_power" role="button" tabindex="0">
 <div class="big" style="color:#9aa6c0">Cooling down</div>
 <div class="sub"></div></div></div></section>
-<div class="toast"></div>
+<div class="toast" role="status"></div>
 
 ## Buttons
 [0] data-a=info data-e=sensor.dishwasher_status "Washing up 48 min left"

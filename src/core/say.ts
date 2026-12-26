@@ -51,6 +51,13 @@ export function sayCount<T extends Counted>(n: number, text: T, values?: Readonl
   return fill(words(page.own[text]) ?? words(page.texts[text]) ?? (n === 1 ? one : many), { n, ...values });
 }
 
+/** "Kitchen, hallway and office". */
+export function sayList(names: readonly string[]) {
+  const words = names.map((name, i) => (i ? name.toLowerCase() : name));
+  const last = words.pop() ?? '';
+  return words.length ? say('{list} and {last}', { list: words.join(', '), last }) : last;
+}
+
 /** What Home Assistant or a device says, such as "Docked": in the page's language when the cards or the home know the word, else as it is. */
 export const sayWord = wordsFor;
 

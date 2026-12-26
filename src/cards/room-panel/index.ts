@@ -74,7 +74,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
   private minute: number | undefined;
   private timer: ReturnType<typeof setInterval> | undefined;
   private library = new LibraryHost(this, { inline: true, onClose: () => { if (this.isConnected) this.redraw(); } });
-  private confirm = new ConfirmTap(() => this.redraw());
+  private confirm = new ConfirmTap(() => this.redraw(), { root: this.shadowRoot });
   private volumeDragging = false;
   private source: 'music' | 'film' | null = null;
   targets = new ThermostatTargets(this);
@@ -233,7 +233,6 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
 
   override onAction(d: DOMStringMap) {
     const { home, room } = this;
-    if (d.act !== 'action' && this.confirm.armed) this.confirm.clear();
     switch (d.act) {
       case 'source':
         this.source = d.source === 'film' ? 'film' : 'music';
@@ -247,7 +246,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
         void this.call('climate', 'set_hvac_mode', { entity_id: room?.climate, hvac_mode: d.mode });
         break;
       case 'light':
-        toggleTile(this, room?.light);
+        toggleTile(this, room?.id);
         break;
       case 'lamps':
         if (room && this.pageModel?.page === 'lights') toggleRoom(this, { name: room.name, lamps: allLamps(this.hass, room, this.pageModel.lamps) });
@@ -289,7 +288,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
         if (!vacuum) return;
         const change = mapChange(this.hass, vacuum);
         if (change && (change.another || room && change.gone.includes(room.id)) && !readVacuum(this.hass, vacuum).cleaning) return;
-        void this.vacuumControl.toggle(vacuum, zone == null ? [] : [zone]);
+        void this.vacuumControl.toggle(vacuum, zone == null ? [] : [zone], this.confirm);
         break;
       }
       case 'nav':

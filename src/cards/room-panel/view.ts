@@ -2,6 +2,7 @@
 
 import { dialSvg } from '../../features/climate/dial.ts';
 import { bulbSvg } from '../../ui/bulb.ts';
+import { armedAttributes, twoTapName } from '../../ui/confirm-tap.ts';
 import { attributes, html, nothing, svg } from '../../ui/html.ts';
 import type { Attributes, Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
@@ -18,7 +19,7 @@ type HomeModel = ReturnType<typeof homePage>;
 type HeaderChip = HomeModel['chips'][number];
 
 const tapOf = (tap: HeaderChip['act']): Attributes => (tap ? {
-  'data-act': tap.act, 'data-ent': tap.ent || undefined, 'data-path': tap.path || undefined, 'data-id': tap.id || undefined, style: 'cursor:pointer',
+  'data-act': tap.act, 'data-ent': tap.ent || undefined, 'data-path': tap.path || undefined, 'data-id': tap.id || undefined,
 } : {});
 
 /** The time for the clock. AM and PM are small: the panel is narrow, and 12 hours take more space than 24. */
@@ -27,7 +28,9 @@ export function clockHtml(time: string) {
   return html`${hours}${half ? html`<small> ${half}</small>` : ''}`;
 }
 
-const chip = (x: HeaderChip) => html`<div class="chip${x.cls ? ` ${x.cls}` : ''}" ${attributes(tapOf(x.act))}>${haIcon(x.icon)}${x.text}</div>`;
+const chip = ({ act, cls, icon, text }: HeaderChip) => (act
+  ? html`<button class="chip${cls ? ` ${cls}` : ''}" ${attributes(tapOf(act))}>${haIcon(icon)}${text}</button>`
+  : html`<div class="chip${cls ? ` ${cls}` : ''}">${haIcon(icon)}${text}</div>`);
 
 /** The humidity line over the last 24 h. */
 function sparkSvg(values: number[]) {
@@ -73,7 +76,7 @@ function lightTile(h: HomeModel) {
     ${scenes.length ? html`<div class="scenes">${scenes}</div>` : ''}</div>`;
 }
 
-/** So many modes of a thermostat fit beside − and +. */
+/** So many modes of a thermostat fit below − and +. Fewer are beside them. */
 const MOST_MODES = 3;
 
 function thermostatTile(h: HomeModel) {
@@ -91,18 +94,24 @@ function thermostatTile(h: HomeModel) {
   const step = (act: 'minus' | 'plus', label: string) =>
     html`<button class="rb${t.target == null ? ' dis' : ''}" data-act=${act} aria-label=${label}>${haIcon(`mdi:${act}`)}</button>`;
   return html`<div class="card therm"><div class="dial">${dialSvg(t, h.climate, { large: true })}</div>
-    <div class="ctl">${step('minus', say('Lower'))}${step('plus', say('Raise'))}<div class="modes">${modes}</div></div></div>`;
+    <div class="ctl${t.modes.length === MOST_MODES ? ' tall' : ''}">
+      ${step('minus', say('Lower'))}${step('plus', say('Raise'))}<div class="modes">${modes}</div></div></div>`;
 }
 
+/** `note`: a line below its name. `off`: it can't be used now. */
+interface ButtonLook { note?: string; twoTaps?: boolean | undefined; armed?: boolean; off?: boolean }
 /** Films, the robots and the room's own buttons. */
 function buttonsOf(h: HomeModel) {
-  const button = (look: string, tap: Attributes, icon: string, name: string, note = '') =>
-    html`<button class="abtn${look}" ${attributes(tap)}>${haIcon(icon)}<span>${name}</span>${note ? html`<small>${note}</small>` : ''}</button>`;
+  const button = (look: string, tap: Attributes, icon: string, name: string, x: ButtonLook = {}) => {
+    const { note, twoTaps, armed = false, off } = x;
+    return html`<button class="abtn${look}" ${attributes({ ...tap, ...armedAttributes(armed, name) })} ?disabled=${off}>${haIcon(icon)}<span>${
+      twoTaps ? twoTapName(armed, name) : name}</span>${note ? html`<small>${note}</small>` : ''}</button>`;
+  };
   return [
     ...(h.films ? [button('', { 'data-act': 'nav', 'data-path': 'movie' }, 'mdi:movie-open-outline', h.films)] : []),
-    ...h.vacuums.map(({ id, cleaning, single, text }) => button(cleaning ? ' on' : ' ', { 'data-act': 'cleanup', 'data-id': id },
-      cleaning ? 'mdi:home-import-outline' : 'mdi:robot-vacuum', say(cleaning ? 'Stop & go home' : single ? 'Vacuum this room' : 'Start cleanup'), text)),
-    ...h.actions.map(({ on, key, icon, name }) => button(on ? ' on' : ' ', { 'data-act': 'action', 'data-id': key }, icon, name)),
+    ...h.vacuums.map(({ id, cleaning, name, text, offline, ...taps }) => button(cleaning ? ' on' : ' ', { 'data-act': 'cleanup', 'data-id': id },
+      cleaning ? 'mdi:home-import-outline' : 'mdi:robot-vacuum', name, { note: text, off: offline, ...taps })),
+    ...h.actions.map(({ on, key, icon, name, ...taps }) => button(on ? ' on' : ' ', { 'data-act': 'action', 'data-id': key }, icon, name, taps)),
   ];
 }
 

@@ -1,13 +1,14 @@
 // Robot vacuums, whatever their brand. The cards read and command a robot here.
 
 import { ALERT_RED, AMBER, BLUE, GREEN, VIOLET } from '../../ui/colors.ts';
+import type { ConfirmTap } from '../../ui/confirm-tap.ts';
 import type { CardHost } from '../../ui/host.ts';
 import type { Word } from '../../core/languages.ts';
-import { say } from '../../core/say.ts';
+import { say, sayList } from '../../core/say.ts';
 import { areaText } from '../../core/units.ts';
 import type { Units } from '../../core/units.ts';
 import { floorOf } from '../../home/home.ts';
-import type { Home } from '../../home/home.ts';
+import type { Home, Room } from '../../home/home.ts';
 import { moduleFinder } from '../registry.ts';
 import { general } from './general.ts';
 import type { Hass, Vacuum, VacuumCommand, VacuumModule, VacuumState } from './types.ts';
@@ -25,6 +26,22 @@ export const readVacuum = (hass: Hass, vacuum: Vacuum) => moduleOf(vacuum).read(
 /** The rooms a robot can clean on their own, each with its zone. A robot doesn't climb stairs: only those on its floor. */
 export const roomZones = (hass: Hass, home: Home, vacuum: Vacuum) =>
   mapChange(hass, vacuum)?.another ? {} : moduleOf(vacuum).zones(hass, vacuum, home.floors.length > 1 ? floorOf(home, vacuum)!.rooms : home.rooms);
+/** Every room behind some of a robot's zones, in the order of the plan: it may know two rooms as one, and then it cleans both. */
+export function roomsBehind(hass: Hass, home: Home, vacuum: Vacuum, zones: ReadonlySet<string>) {
+  const zoneOf = roomZones(hass, home, vacuum);
+  const drawn = home.floors.flatMap(({ rooms }): Room[] => rooms);
+  return [...drawn, ...home.rooms.filter(({ id }) => !drawn.some((room) => room.id === id))].filter(({ id }) => zones.has(zoneOf[id] ?? ''));
+}
+/** What a button says that sends a robot to clean this room, by all that it cleans then. */
+export function cleanRoomText(hass: Hass, home: Home, vacuum: Vacuum, zone: string) {
+  const rooms = roomsBehind(hass, home, vacuum, new Set([zone]));
+  return rooms.length > 1 ? say('Vacuum {rooms:lower}', { rooms: sayList(rooms.map(({ name }) => name)) }) : say('Vacuum this room');
+}
+/** A text about cleaning everywhere. A robot doesn't climb stairs: in a home with several floors it says which one. */
+export const everywhereText = (home: Home, vacuum: Vacuum, text = say('Clean everywhere')) =>
+  (home.floors.length > 1 ? `${text} · ${floorOf(home, vacuum)!.name}` : text);
+/** What waits for a second tap when a robot is to clean everywhere. */
+export const everywhereKey = ({ id }: Vacuum) => 'everywhere ' + id;
 /** The robot's own map as it is now, when it says. */
 export const mapNow = (hass: Hass, vacuum: Vacuum) => moduleOf(vacuum).layout(hass, vacuum);
 /** How that map no longer fits the settings: `gone` are rooms whose zone it doesn't have, `another` that it was made anew. */
@@ -61,10 +78,12 @@ export function vacuumSummary(v: VacuumState, units: Pick<Units, 'area'>) {
   return v.docked && !v.cleaning ? say('On the dock') : v.cleaning ? say('Cleaning') : v.returning ? say('On its way to the dock') : v.text;
 }
 
+/** What moves the robot, and what the cards say until it answers. */
 const PRESSED: Partial<Record<VacuumCommand['do'], Word>> = {
   start: 'Starting…', rooms: 'Starting…', resume: 'Resuming…', pause: 'Pausing…', home: 'Heading home…',
 };
 
+type Confirm = Pick<ConfirmTap, 'tap'>;
 type VacuumHost = Pick<CardHost, 'hass' | 'isConnected' | 'redraw' | 'call'>;
 
 /** Commands from a card, with a short text while the robot responds. */
@@ -81,14 +100,25 @@ export class VacuumControl {
     return this.pending.get(vacuum.id)?.text ?? '';
   }
 
-  /** Sends the robot home while it cleans; else starts it, in the given zones or everywhere. */
-  toggle(vacuum: Vacuum, zones: string[] = []) {
-    if (readVacuum(this.card.hass, vacuum).cleaning) return this.run(vacuum, { do: 'home' });
-    return this.run(vacuum, zones.length ? { do: 'rooms', zones } : { do: 'start' });
+  /** Sends the robot home while it cleans, and lets it go on when it is paused. Else it starts, in the given zones or everywhere. */
+  toggle(vacuum: Vacuum, zones: string[], confirm: Confirm) {
+    const { cleaning, paused } = readVacuum(this.card.hass, vacuum);
+    if (cleaning || paused) return this.run(vacuum, { do: cleaning ? 'home' : 'resume' });
+    return zones.length ? this.run(vacuum, { do: 'rooms', zones }) : this.everywhere(vacuum, confirm);
   }
 
+  /** Cleans everywhere. That is more than a tap by mistake should start, so on every card it takes two. False after the first. */
+  everywhere(vacuum: Vacuum, confirm: Confirm): Promise<boolean> {
+    if (readVacuum(this.card.hass, vacuum).offline) return Promise.resolve(false);
+    if (confirm.tap(everywhereKey(vacuum))) return this.run(vacuum, { do: 'start' });
+    this.card.redraw();
+    return Promise.resolve(false);
+  }
+
+  /** Whether Home Assistant took the command. A robot without a connection is sent nowhere: it would go later, or never. */
   async run(vacuum: Vacuum, command: VacuumCommand) {
     const { card, pending } = this;
+    if (command.do in PRESSED && readVacuum(card.hass, vacuum).offline) return false;
     if (command.do === 'rooms') {
       const change = mapChange(card.hass, vacuum);
       if (!command.zones.length || change?.another || change && command.zones.some((id) => !change.now.zones.includes(id))) return false;

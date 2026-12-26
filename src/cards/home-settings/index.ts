@@ -3,11 +3,12 @@
 // the cards' texts.
 
 import type { HassRegistry, HassStates, HassServices } from '../../core/ha.ts';
-import { say, sayCount, sayParts } from '../../core/say.ts';
+import { say, sayCount } from '../../core/say.ts';
+import { differences, merge } from '../../features/setup/merge.ts';
+import type { Conflict } from '../../features/setup/merge.ts';
 import { RoomEditor, roomEditorCss } from '../../features/setup/room-editor.ts';
 import type { Settings } from '../../home/settings.ts';
 import { draft } from '../../features/setup/draft.ts';
-import { report, reportLines } from '../../features/setup/report.ts';
 import { textsCss, textsHtml } from '../../features/setup/texts-view.ts';
 import { HomeTexts } from '../../features/setup/texts.ts';
 import { readHome } from '../../home/home.ts';
@@ -19,17 +20,15 @@ import { homeStore, saveSettings } from '../../home/store.ts';
 import type { SettingsHass } from '../../home/store.ts';
 import { BaseCard, defineCard } from '../../ui/base-card.ts';
 import { copyText } from '../../ui/clipboard.ts';
-import { html, live, nothing } from '../../ui/html.ts';
-import type { Html } from '../../ui/html.ts';
+import { html, live } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { panelCss, TRAY } from '../../ui/panel.ts';
-import { GUIDE } from '../../ui/trouble.ts';
+import { llmCss, setupRequest } from './llm.ts';
+import { changesHtml, outcomeCss, refusedHtml, same, Saved } from './outcome.ts';
+import { linesHtml, problemsHtml, requestFor, statusHtml } from './status.ts';
 
 type Hass = HassStates & HassServices & HassRegistry & SettingsHass & { user?: { is_admin?: boolean } };
 
-const linesHtml = (items: readonly (Html | string)[], look = '') => html`<ul class=${look || nothing}>${items.map((item) => html`<li>${item}</li>`)}</ul>`;
-const problemsHtml = (problems: readonly Problem[]) =>
-  linesHtml(problems.map(({ path, message }) => html`<code>${path || say('settings')}</code> ${message}`), 'wrong');
 /** What a new module starts as. */
 const NEW_MODULE = `export default ({ base, stateOf }) => ({
   // Only what it does differently from the basics
@@ -52,6 +51,12 @@ class HomeSettings extends BaseCard<object, Hass> {
   private listed = 0;
   private saving = false;
   private rooms: RoomEditor | 'choose' | null = null;
+  /** Why the last save was refused, until the next one. */
+  private refused = '';
+  /** What somebody else changed to something else than is in the editor. */
+  private conflicts: Conflict[] = [];
+  /** The last save here. */
+  private saved: Saved | null = null;
 
   constructor() {
     super();
@@ -119,7 +124,14 @@ class HomeSettings extends BaseCard<object, Hass> {
     this.from = homeStore.settings;
   }
 
+  /** Somebody else has saved since the editor was opened. */
+  private get stale() {
+    return (this.text !== null || this.rooms instanceof RoomEditor) && !same(homeStore.settings, this.from);
+  }
+
   private close() {
+    this.refused = '';
+    this.conflicts = [];
     this.rooms = null;
     this.texts = null;
     this.text = null;
@@ -152,28 +164,69 @@ class HomeSettings extends BaseCard<object, Hass> {
     }
     const { problems } = texts ?? this.read(this.text ?? '');
     return {
-      canSave: !this.saving && !problems.length && texts?.changed !== false && (!(this.rooms instanceof RoomEditor) || this.rooms.changed),
+      canSave: !this.saving && !this.stale && !problems.length && texts?.changed !== false && (!(this.rooms instanceof RoomEditor) || this.rooms.changed),
       box: html`<div class="check" role="status">${problems.length ? problemsHtml(problems.slice(0, 12)) : texts ? '' : say('No mistakes')}</div>`,
     };
   }
 
   /** Saves what is open, and closes it. */
   private async save() {
-    const { texts } = this;
+    const { texts, rooms } = this;
+    const [before, room] = [homeStore.settings, rooms instanceof RoomEditor ? rooms.savedId : undefined];
     let warning: string | undefined;
     this.saving = true;
+    this.refused = '';
     this.redraw();
     try {
       warning = texts ? await homeStore.change((settings) => texts.putIn(settings)) : await this.saveEditor();
     } catch (error) {
-      return this.toast(say('Not saved: {why}', { why: error instanceof Error ? error.message : say('Home Assistant refused') }));
+      this.refused = error instanceof Error ? error.message : say('Home Assistant refused');
+      this.toast(say('Not saved: {why}', { why: this.refused }));
+      return await homeStore.load(); // somebody else may have been first
     } finally {
       this.saving = false;
       this.redraw();
     }
     this.close();
+    this.saved = new Saved(before, homeStore.settings, room);
     this.redraw();
     this.toast(warning ?? say('Saved. Every dashboard shows it now'));
+  }
+
+  /** Puts the settings back as they were before the last save here. Not over what somebody else has saved since. */
+  private async undo() {
+    const { hass, saved } = this;
+    if (!saved || !hass?.callWS) return;
+    this.saving = true;
+    this.redraw();
+    try {
+      const warning = await saveSettings((message) => hass.callWS!(message), saved.before, { settings: saved.after });
+      this.saved = null;
+      this.toast(warning ?? say('The settings are as they were before'));
+    } catch (error) {
+      this.toast(say('Not saved: {why}', { why: error instanceof Error ? error.message : say('Home Assistant refused') }));
+    } finally {
+      await homeStore.load();
+      this.saving = false;
+      this.redraw();
+    }
+  }
+
+  /** Takes in what somebody else saved meanwhile. Where both changed the same, `keep` decides, and without it the page asks. */
+  private takeIn(keep?: string) {
+    const { rooms } = this, theirs = homeStore.settings;
+    this.refused = '';
+    if (rooms instanceof RoomEditor) {
+      // Its list of changes says what is there now, and what it becomes.
+      rooms.startFrom((theirs ?? { version: 2, rooms: {} }) as Settings);
+      this.from = theirs;
+      return;
+    }
+    const { settings: mine } = this.read(this.text ?? '');
+    if (mine === undefined) return this.toast(say('First mend what isn’t JSON'));
+    const { settings, conflicts } = merge(this.from, mine, theirs, keep === 'theirs' ? 'theirs' : 'mine');
+    this.conflicts = keep ? [] : conflicts;
+    if (!this.conflicts.length) this.open(settings);
   }
 
   private async saveEditor() {
@@ -186,9 +239,17 @@ class HomeSettings extends BaseCard<object, Hass> {
     return warning;
   }
 
-  override async onAction({ a, room }: DOMStringMap) {
+  override async onAction({ a, room, keep }: DOMStringMap) {
     if (this.saving) return;
+    if (a && ['rooms', 'room', 'draft', 'edit', 'texts', 'done'].includes(a)) this.saved = null;
     switch (a) {
+      case 'merge':
+        this.takeIn(keep);
+        break;
+      case 'undo': return this.mayEdit ? this.undo() : undefined;
+      case 'ask': return this.copy(homeStore.trouble.kind === 'missing' ? setupRequest() : requestFor(this.hass ?? {}),
+        'Copied. Give it to an LLM that can reach your Home Assistant');
+      case 'copy-card': return this.copy(`type: custom:${this.saved?.card?.tag ?? ''}`);
       case 'rooms':
         this.rooms = 'choose';
         break;
@@ -226,8 +287,7 @@ class HomeSettings extends BaseCard<object, Hass> {
         break;
       case 'copy': {
         const { settings = this.text } = this.text === null ? homeStore : this.read(this.text);
-        const copied = await copyText(typeof settings === 'string' ? settings : print(settings));
-        return this.toast(say(copied ? 'Copied' : 'Could not copy'));
+        return this.copy(typeof settings === 'string' ? settings : print(settings));
       }
       case 'save': {
         return this.mayEdit && this.checked().canSave && this.hass?.callWS ? this.save() : undefined;
@@ -235,33 +295,11 @@ class HomeSettings extends BaseCard<object, Hass> {
       default:
     }
     this.redraw();
-    if (a === 'rooms' || a === 'room') this.shadowRoot.querySelector<HTMLElement>('.room input, .room button')?.focus();
+    if (a === 'rooms' || a === 'room') this.shadowRoot.querySelector<HTMLElement>('.room :is(select,input,button)')?.focus();
   }
 
-  private statusHtml() {
-    const { home, trouble, settings } = homeStore;
-    if (home && trouble.kind === 'unreachable') return html`<p>${say('Home Assistant didn’t answer. Showing the last working settings.')}</p>`;
-    if (home && trouble.kind !== 'wrong') {
-      const { rooms, devices, floors } = home;
-      const has = [
-        sayCount(rooms.length, '{n} room|{n} rooms'), sayCount(devices.length, '{n} device|{n} devices'),
-        floors.length ? sayCount(floors.length, '{n} floor|{n} floors') : say('no floor plan'),
-      ];
-      const parts = reportLines(report(this.hass ?? {}, settings, home)).map(({ title, lines }) =>
-        html`<details><summary>${title} <b>${lines.length}</b></summary>${linesHtml(lines)}</details>`);
-      const nothingFound = say('Everything in them is in Home Assistant. Nothing was found that is on no screen, apart from plain sensors.');
-      return html`<p>${has.join(', ')}. ${say('The settings have no mistakes.')}</p>${parts.length ? parts : html`<p>${nothingFound}</p>`}`;
-    }
-    if (trouble.kind === 'wrong') {
-      const meanwhile = say(home ? 'Until this is right, open pages show the home as it was before:' : 'The cards wait until this is right:');
-      return html`<p>${meanwhile}</p>${problemsHtml(trouble.problems)}`;
-    }
-    if (trouble.kind === 'missing') {
-      const guide = html`<a href=${GUIDE} target="_blank" rel="noreferrer">${say('how to set up a home')}</a>`;
-      const words = sayParts('This home has no settings yet. An LLM can write them with you: {guide}. Or start with what Home Assistant knows.', { guide });
-      return html`<p>${words}</p>`;
-    }
-    return html`<p>${say(trouble.kind === 'loading' ? 'Reading the settings…' : 'Home Assistant didn’t answer.')}</p>`;
+  private async copy(text: string, done: 'Copied' | 'Copied. Give it to an LLM that can reach your Home Assistant' = 'Copied') {
+    this.toast(say(await copyText(text) ? done : 'Could not copy'));
   }
 
   /** The home's private device modules, and a way to add one. */
@@ -282,14 +320,18 @@ class HomeSettings extends BaseCard<object, Hass> {
     return html`${this.questions.length ? ask() : ''}
       <textarea spellcheck="false" autocomplete="off" aria-label=${say('Settings as JSON')}>${this.text}</textarea>
       ${this.modulesHtml()}
-      ${box}
+      ${box}${this.from === undefined ? '' : changesHtml(differences(this.from, this.read(this.text ?? '').settings ?? this.from))}${this.refusedHtml()}
       <nav><button data-a="cancel">${say('Cancel')}</button><button data-a="copy">${say('Copy')}</button>
         <button class="primary" data-a="save" ?disabled=${!canSave}>${say('Save')}</button></nav>`;
   }
 
+  private refusedHtml() {
+    return refusedHtml({ why: this.refused, stale: this.stale, conflicts: this.conflicts });
+  }
+
   private textsPage(texts: HomeTexts) {
     const { box, canSave } = this.checked();
-    return html`${textsHtml(texts, this.listed)}<div class="save">${box}<nav>
+    return html`${textsHtml(texts, this.listed)}<div class="save">${this.refusedHtml()}${box}<nav>
       <button data-a="cancel">${say('Cancel')}</button><button class="primary" data-a="save" ?disabled=${!canSave}>${say('Save')}</button></nav></div>`;
   }
 
@@ -299,18 +341,18 @@ class HomeSettings extends BaseCard<object, Hass> {
       ${homeStore.home?.rooms.map(({ id, name }) => html`<button data-a="room" data-room=${id}>${name}</button>`)}</div>
       <nav>${cancel}</nav>`;
     const { box, canSave } = this.checked();
-    return html`${editor.form()}${box}<nav>${cancel}
+    return html`${editor.form()}${box}${this.refusedHtml()}<nav>${cancel}
       <button class="primary" data-a="save" ?disabled=${!canSave}>${say('Save')}</button></nav>`;
   }
 
   private buttonsHtml() {
     const { home, trouble } = homeStore;
     if (!this.mayEdit) return html`<p>${say('An administrator can change them.')}</p>`;
-    if (!home && trouble.kind === 'missing') return html`<nav>
-      <button class="primary" data-a="room">${say('Start with one room')}</button><button data-a="draft">${say('Make a first version')}</button></nav>`;
+    if (!home && trouble.kind === 'missing') return ''; // firstStepsHtml() has them
     // With a mistake in the settings nothing else in them can be saved.
     const texts = home && trouble.kind !== 'wrong' ? html`<button data-a="rooms">${say('Rooms')}</button><button data-a="texts">${say('Texts')}</button>` : '';
-    return html`<nav><button data-a="copy">${say('Copy')}</button>${texts}<button class="primary" data-a="edit">${say('Edit')}</button></nav>`;
+    return html`<nav><button class="primary" data-a="ask">${say('Ask an LLM')}</button>${texts}<button data-a="edit">${say('Edit')}</button>
+      <button data-a="copy">${say('Copy')}</button></nav>`;
   }
 
   override render() {
@@ -319,7 +361,8 @@ class HomeSettings extends BaseCard<object, Hass> {
     return html`<main><article ?inert=${this.saving}><header><h2>${haIcon('mdi:home-edit')}Home cards</h2>
       <span>${this.saving ? say('Saving…') : this.rooms ? say('Rooms') : this.texts ? say('Texts') : state}</span></header>
       ${this.rooms ? this.roomsPage(this.rooms) : this.texts ? this.textsPage(this.texts)
-        : this.text === null ? [this.statusHtml(), this.buttonsHtml()] : this.editorHtml()}</article></main>`;
+        : this.text !== null ? this.editorHtml()
+          : [this.saved?.html(this.hass, this.mayEdit), statusHtml(this.hass ?? {}, this.mayEdit), this.buttonsHtml()]}</article></main>`;
   }
 
   static override styles = panelCss + `
@@ -343,8 +386,12 @@ class HomeSettings extends BaseCard<object, Hass> {
     .check{min-height:28px;margin:10px 2px;font-size:14px;color:#9fe6b0}
     .check:has(ul){color:inherit}
     nav{margin-top:14px}
+    h3{margin:22px 0 6px;font-size:14px;font-weight:600;color:#b4c1da}
+    h3.repair{color:#f8cf9c}
     ${roomEditorCss}
-    ${textsCss}`;
+    ${textsCss}
+    ${llmCss}
+    ${outcomeCss}`;
 }
 
 defineCard('home-settings-card', HomeSettings, { name: 'Home settings', description: 'The settings of the home cards: check, first version, edit' });

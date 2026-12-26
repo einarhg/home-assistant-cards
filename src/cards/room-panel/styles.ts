@@ -65,6 +65,7 @@ export const CSS = [
   '.dial svg{position:absolute;top:0;left:0;width:100%;height:100%}',
   `.ctl{display:flex;align-items:center;gap:${u(1)}}`,
   `.ctl>.rb{width:${TAP};height:${TAP}}`,
+  '.tall{flex-wrap:wrap;justify-content:space-evenly}.tall .modes{flex:1 0 100%;justify-content:space-evenly}',
   `.modes{display:flex;align-items:center;justify-content:flex-end;gap:${u(1)};flex:1;min-width:0}`,
   `.mode{flex:0 1 ${TAP};min-width:0;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.08);
     color:rgba(255,255,255,.65);display:flex;align-items:center;justify-content:center;
@@ -165,9 +166,11 @@ export const CSS = [
   `.al-on{min-width:${u(62)};height:${u(14)};border-radius:${u(7)};font-size:${u(4.6)};gap:${u(2)}}.al-on ha-icon{--mdc-icon-size:${u(6.4)}}`,
   '.alarm .dis{opacity:.35;pointer-events:none}',
   // two clocks: each a card, with its switch beside the time
-  `.both .al-c{grid-template:minmax(0,1fr) auto/auto minmax(0,1fr);gap:${u(1.2)} ${u(3)};padding:${u(1.4)} ${u(2.4)} ${u(1.8)}}`,
-  `.both .al-t{font-size:${u(16)};justify-self:start}.both .al-on{grid-area:1/2;justify-self:end;min-width:0;max-width:100%;height:${TAP};padding:0 ${u(4)};
-    font-size:${u(4.2)}}`,
+  `.both .al-c{grid-template:minmax(0,1fr) auto/auto minmax(0,1fr);gap:${u(1.2)} ${u(2)};padding:${u(1.4)} ${u(2.4)} ${u(1.8)}}`,
+  `.both .al-t{font-size:${u(15)};justify-self:start}.both .al-on{grid-area:1/2;justify-self:end;min-width:0;max-width:100%;height:${TAP};
+    padding:0 ${u(3.4)} 0 ${u(3)};font-size:${u(4)};gap:${u(1.4)}}`,
+  `.both .al-on ha-icon{--mdc-icon-size:${u(5.6)}}.both .al-on span{display:grid;text-align:left;line-height:1.15}`,
+  `.both .al-on small{font-size:${u(3.4)};font-weight:400;opacity:.75}`,
   `.both .al-steps{grid-column:1/-1;justify-self:stretch;flex-wrap:nowrap;justify-content:space-between;gap:${u(2)}}`,
   `.both .al-step{gap:${u(1)}}.both .al-step span{min-width:${u(11)}}.both .al-step .rb{width:${TAP};height:${TAP}}`,
   // what it does: a tile for the curtains and one for the lights, how bright and how slowly

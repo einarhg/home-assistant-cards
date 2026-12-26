@@ -23,7 +23,7 @@
 <div id="date" class="h2">Thursday 17 December</div></div>
 <div class="hsep"></div>
 <div id="sum" class="sum">
-<div id="sum1" class="s1">Smoke detector offline (+6 more).</div>
+<button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span>Smoke detector offline (+6 more).</span></button>
 <div id="sum2" class="s2">21 offline</div></div>
 <nav class="panels" aria-label="Screens">
 <button aria-current="page" data-tab="home">
@@ -386,15 +386,16 @@
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
 <div id="spk-lounge-speaker" class="spk" data-act="spk" data-e="media_player.demo_lounge_audio" style="left:42.813%;top:53.646%" title="Lounge">
 <ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" style="display: none;"></span></div></div></div>
-<div id="overlay" class="overlay"></div></div>
-<div id="rail" class="side behind">
+<div id="overlay" class="overlay" role="group" tabindex="-1"></div></div>
+<div id="rail" class="side behind" inert="">
+<button class="grip" aria-expanded="false" aria-label="More below the map"><i></i></button>
 <div id="rc-mu" class="card rc">
 <div class="pl rest" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
 <div class="pl-top">
 <button class="pl-art" aria-label="Music library" data-pl="lib">
 <ha-icon icon="mdi:music"></ha-icon></button>
-<div class="pl-tt" data-pl="lib">
+<div class="pl-tt" data-pl="lib" role="button" tabindex="0">
 <div class="pl-k"><span>Music · Lounge</span></div>
 <div class="pl-t">Nothing playing</div>
 <div class="pl-s">Pick a playlist, station or album</div></div></div>
@@ -402,14 +403,14 @@
 <button class="rest-tile" data-pl="lib">
 <ha-icon icon="mdi:music-box-multiple"></ha-icon><span>All music</span></button></div></div></div></div>
 <div id="rc-wx" class="card rc">
-<div class="wx-now" data-more="weather.demo_forecast_home">
+<div class="wx-now" data-more="weather.demo_forecast_home" role="button" tabindex="0">
 <ha-icon icon="mdi:weather-cloudy"></ha-icon>
 <div class="wx-t">–</div>
 <div class="rc-grow">
 <div class="wx-c">Unavailable</div>
 <div class="rc-s"></div></div></div></div>
 <div id="rc-vac" class="card rc">
-<button class="pb rc-vb" aria-label="Clean everywhere" data-robot="robot" data-vac="all"><span class="rc-vi">
+<button class="pb rc-vb" aria-label="Clean everywhere" data-robot="robot" data-vac="all" disabled=""><span class="rc-vi">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">Vacuum everywhere</span><span class="rc-vs">Unavailable</span></span>
 <ha-icon class="rc-vc" icon="mdi:play"></ha-icon></button></div>
 <div id="rc-act" class="card rc">
@@ -460,7 +461,7 @@
 <div id="tgt-v" class="val">–</div>
 <button class="rb dis" aria-label="Higher" data-act="temp" data-d="1">
 <ha-icon icon="mdi:plus"></ha-icon></button></div></div></div>
-<button class="pill clean" data-act="cleanroom" data-id="16" data-robot="robot">
+<button class="pill clean" data-act="cleanroom" data-id="16" data-robot="robot" disabled="">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon>Vacuum this room</button>
 <div class="lamps">
 <div class="lvb" inert="" style="--lc:255,200,97;--lp:0%"><b></b>
@@ -488,24 +489,20 @@
 <ha-icon icon="mdi:close"></ha-icon></button>
 <div id="wbox" class="wbox"></div></div></div>
 <div id="sky" class="sky"></div>
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status"></div>
 
 ## Buttons
 [0] data-act=cleanroom data-id=16 data-robot=robot "Vacuum this room"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["16"]}; toast "Vacuum heading to office"; html -2 +2
-    - <span class="rc-vs">Unavailable</span></span>
-    + <span class="rc-vs">Starting…</span></span>
-    - <div id="toast" class="toast"></div>
-    + <div id="toast" class="toast on">Vacuum heading to office</div>
+  tap 1: nothing
 [1] data-e=scene.demo_office_bright data-light=scene "Bright"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_office_bright"}; toast "Bright"; html -1 +1
-    - <div id="toast" class="toast"></div>
-    + <div id="toast" class="toast on">Bright</div>
+    - <div id="toast" class="toast" role="status"></div>
+    + <div id="toast" class="toast on" role="status">Bright</div>
 [2] data-e=scene.demo_office_chill_2 data-light=scene "Chill"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_office_chill_2"}; toast "Chill"; html -1 +1
-    - <div id="toast" class="toast"></div>
-    + <div id="toast" class="toast on">Chill</div>
+    - <div id="toast" class="toast" role="status"></div>
+    + <div id="toast" class="toast on" role="status">Chill</div>
 [3] data-e=scene.demo_office_orange_fields data-light=scene "Orange fields"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_office_orange_fields"}; toast "Orange fields"; html -1 +1
-    - <div id="toast" class="toast"></div>
-    + <div id="toast" class="toast on">Orange fields</div>
+    - <div id="toast" class="toast" role="status"></div>
+    + <div id="toast" class="toast on" role="status">Orange fields</div>

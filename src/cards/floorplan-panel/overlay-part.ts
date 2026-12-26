@@ -12,6 +12,8 @@ import type { HomeMap } from './card.ts';
 export interface Overlay {
   /** Its class on the box over the plan. */
   readonly name: string;
+  /** What a screen reader calls the box. */
+  title(): string;
   /** What the box has. */
   html(): Html;
   /** It stays as it is for now, such as while a bar is held. */
@@ -35,6 +37,8 @@ export class OverlayPart {
   shown: Overlay | null = null;
   /** Its way in or out, while it lasts. */
   private motion: Motion | undefined;
+  /** What opened it: the keyboard goes back there. */
+  private opener: Element | null = null;
 
   constructor(card: HomeMap) {
     this.card = card;
@@ -56,10 +60,14 @@ export class OverlayPart {
     this.shown?.closed?.();
     this.clear();
     this.shown = overlay;
+    this.opener = this.card.shadowRoot.activeElement;
     box.className = `overlay open ${overlay.name}`;
+    box.setAttribute('aria-label', overlay.title());
     stage.classList.add('covered');
+    this.cover(true);
     document.addEventListener('keydown', this.onKey);
     this.card.redraw();
+    box.focus({ preventScroll: true });
     if (overlay.move && !still()) {
       this.play(overlay.move(box, false), () => {
         this.settle();
@@ -75,8 +83,11 @@ export class OverlayPart {
     this.shown = null;
     if (!shown || !box || !stage) return;
     shown.closed?.();
+    const { opener, card: { shadowRoot: { activeElement } } } = this;
+    if (box.contains(activeElement) && opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
     if (atOnce) return this.clear();
     box.classList.add('leaving');
+    box.inert = true;
     stage.classList.replace('covered', 'landing');
     if (still()) this.clear();
     else {
@@ -99,9 +110,17 @@ export class OverlayPart {
     this.box?.classList.remove('moving');
   }
 
+  /** The plan under it can't be seen: neither a key nor a screen reader gets to its lamps. */
+  private cover(on: boolean) {
+    const plan = this.card.shadowRoot.getElementById('plan');
+    if (plan) plan.inert = on;
+    if (this.box) this.box.inert = false;
+  }
+
   /** Everything of the last one is gone. */
   private clear() {
     this.settle();
+    this.cover(false);
     this.stage?.classList.remove('covered', 'landing', 'peek');
     this.card.fill('overlay', nothing);
     this.box?.classList.remove('open', 'leaving');

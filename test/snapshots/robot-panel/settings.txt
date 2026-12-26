@@ -10,38 +10,38 @@
 <div class="setn">
 <ha-icon icon="mdi:fan"></ha-icon>Suction</div>
 <div class="seg ">
-<button class="" data-a="opt" data-e="select.demo_robot_mode" data-v="Silent">Silent</button>
-<button class="" data-a="opt" data-e="select.demo_robot_mode" data-v="Basic">Basic</button>
-<button class="" data-a="opt" data-e="select.demo_robot_mode" data-v="Strong">Strong</button>
-<button class="on" data-a="opt" data-e="select.demo_robot_mode" data-v="Full Speed">Max</button></div></div>
+<button class="" aria-pressed="false" data-a="opt" data-e="select.demo_robot_mode" data-v="Silent">Silent</button>
+<button class="" aria-pressed="false" data-a="opt" data-e="select.demo_robot_mode" data-v="Basic">Basic</button>
+<button class="" aria-pressed="false" data-a="opt" data-e="select.demo_robot_mode" data-v="Strong">Strong</button>
+<button class="on" aria-pressed="true" data-a="opt" data-e="select.demo_robot_mode" data-v="Full Speed">Max</button></div></div>
 <div class="set">
 <div class="setn">
 <ha-icon icon="mdi:map-marker-path"></ha-icon>Route</div>
 <div class="seg ">
-<button class="" data-a="opt" data-e="select.demo_robot_sweep_route" data-v="Quick">Quick</button>
-<button class="on" data-a="opt" data-e="select.demo_robot_sweep_route" data-v="Daily">Daily</button>
-<button class="" data-a="opt" data-e="select.demo_robot_sweep_route" data-v="Careful">Careful</button></div></div>
+<button class="" aria-pressed="false" data-a="opt" data-e="select.demo_robot_sweep_route" data-v="Quick">Quick</button>
+<button class="on" aria-pressed="true" data-a="opt" data-e="select.demo_robot_sweep_route" data-v="Daily">Daily</button>
+<button class="" aria-pressed="false" data-a="opt" data-e="select.demo_robot_sweep_route" data-v="Careful">Careful</button></div></div>
 <div class="set">
 <div class="setn">
 <ha-icon icon="mdi:repeat"></ha-icon>Passes</div>
 <div class="seg ">
-<button class="on" data-a="opt" data-e="select.demo_robot_clean_times" data-v="One Time">1×</button>
-<button class="" data-a="opt" data-e="select.demo_robot_clean_times" data-v="Two Time">2×</button>
-<button class="" data-a="opt" data-e="select.demo_robot_clean_times" data-v="Three Time">3×</button></div></div>
+<button class="on" aria-pressed="true" data-a="opt" data-e="select.demo_robot_clean_times" data-v="One Time">1×</button>
+<button class="" aria-pressed="false" data-a="opt" data-e="select.demo_robot_clean_times" data-v="Two Time">2×</button>
+<button class="" aria-pressed="false" data-a="opt" data-e="select.demo_robot_clean_times" data-v="Three Time">3×</button></div></div>
 <div class="set">
 <div class="setn">
 <ha-icon icon="mdi:water"></ha-icon>Mop water</div>
 <div class="seg ">
-<button class="" data-a="opt" data-e="select.demo_robot_mop_water_output_level" data-v="Off">Off</button>
-<button class="" data-a="opt" data-e="select.demo_robot_mop_water_output_level" data-v="Level1">Low</button>
-<button class="" data-a="opt" data-e="select.demo_robot_mop_water_output_level" data-v="Level2">Mid</button>
-<button class="on" data-a="opt" data-e="select.demo_robot_mop_water_output_level" data-v="Level3">High</button></div></div>
+<button class="" aria-pressed="false" data-a="opt" data-e="select.demo_robot_mop_water_output_level" data-v="Off">Off</button>
+<button class="" aria-pressed="false" data-a="opt" data-e="select.demo_robot_mop_water_output_level" data-v="Level1">Low</button>
+<button class="" aria-pressed="false" data-a="opt" data-e="select.demo_robot_mop_water_output_level" data-v="Level2">Mid</button>
+<button class="on" aria-pressed="true" data-a="opt" data-e="select.demo_robot_mop_water_output_level" data-v="Level3">High</button></div></div>
 <div class="grid2 tg">
-<button class="abtn row on" data-a="tog" data-e="switch.demo_robot_carpet_boost" data-on="true">
+<button class="abtn row on" aria-pressed="true" data-a="tog" data-e="switch.demo_robot_carpet_boost" data-on="true">
 <ha-icon icon="mdi:rug"></ha-icon>Carpet boost</button>
-<button class="abtn row on" data-a="tog" data-e="switch.demo_robot_no_disturb" data-on="true">
+<button class="abtn row on" aria-pressed="true" data-a="tog" data-e="switch.demo_robot_no_disturb" data-on="true">
 <ha-icon icon="mdi:sleep"></ha-icon>Do not disturb</button></div></div>
-<div class="toast"></div>
+<div class="toast" role="status"></div>
 
 ## Buttons
 [0] data-a=opt data-e=select.demo_robot_mode data-v=Silent "Silent"

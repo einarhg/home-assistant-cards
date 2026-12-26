@@ -19,7 +19,7 @@
 <ha-icon icon="mdi:map-marker-question"></ha-icon>Find robot</button>
 <button class="abtn row" data-a="info">
 <ha-icon icon="mdi:dots-horizontal"></ha-icon>More</button></div></div>
-<div class="toast"></div>
+<div class="toast" role="status"></div>
 
 ## Buttons
 [0] data-a=press data-e=button.demo_robot_start_mop_wash data-n=Wash mop "Wash mop"

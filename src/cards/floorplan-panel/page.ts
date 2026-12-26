@@ -3,6 +3,7 @@
 // (HomeMap.fill).
 
 import { closeButton } from '../../ui/close.ts';
+import { still } from '../../ui/fly.ts';
 import { html, nothing } from '../../ui/html.ts';
 import { menuButton } from '../../ui/menu.ts';
 import { tabsOf } from './tabs-part.ts';
@@ -43,11 +44,29 @@ export function placeFloors(root: ShadowRoot, place: FloorsPlace) {
   else root.getElementById('plan')!.after(floors);
 }
 
+/** The panel has slid up over the plan. */
+const isUp = (root: ShadowRoot) => root.getElementById('root')!.scrollTop > 20;
+
 /** Slides the side panel up over the plan, as far as its edge can still be tapped below the top bar, or back. */
 export function slidePanel(root: ShadowRoot) {
   const page = root.getElementById('root')!;
   const room = root.getElementById('rail')!.getBoundingClientRect().top - root.querySelector('.head')!.getBoundingClientRect().bottom;
-  page.scrollTo({ top: page.scrollTop > 20 ? 0 : Math.min(room, 0.6 * page.clientHeight), behavior: 'smooth' });
+  page.scrollTo({ top: isUp(root) ? 0 : Math.min(room, 0.6 * page.clientHeight), behavior: still() ? 'auto' : 'smooth' });
+}
+
+/** The panel's edge says to a screen reader what a tap on it does now. */
+export function nameEdge(root: ShadowRoot) {
+  const up = isUp(root), edge = root.querySelector('.grip');
+  edge?.setAttribute('aria-expanded', String(up));
+  edge?.setAttribute('aria-label', say(up ? 'Back to the map' : 'More below the map'));
+}
+
+/** Slides the panel up just as far as this control of it needs to show whole. Never down: whoever slid it further has it there. */
+export function reveal(root: ShadowRoot, control: string) {
+  const page = root.getElementById('root')!, el = root.querySelector(control);
+  if (!el) return;
+  const hidden = el.getBoundingClientRect().bottom + 10 - page.getBoundingClientRect().bottom;
+  if (hidden > 0) page.scrollBy({ top: hidden, behavior: still() ? 'auto' : 'smooth' });
 }
 
 /** The tabs, in the top bar and along the bottom edge (`low`). */
@@ -58,6 +77,7 @@ const tabsHtml = (home: Home, low = '') => (tabsOf(home).length > 1 ? html`<nav 
  * all of it. One with nothing in it isn't there, so there are no spaces between their tags (side-styles.ts).
  */
 const sideHtml = () => html`<div class="side" id="rail">
+  <button class="grip" aria-expanded="false" aria-label=${say('More below the map')}><i></i></button>
   <div class="card rc" id="rc-mu"></div><div class="card rc" id="rc-wx"></div><div class="card rc" id="rc-vac"></div><div class="card rc" id="rc-act"></div>
   <div class="cm" id="climate-all"></div><div class="seg cm" id="climate-view" role="group" aria-label=${say('Colours on the map')}></div>
   <div class="card cm" id="climate-room"></div>
@@ -73,9 +93,9 @@ export const pageHtml = (home: Home, floor: Floor) => html`<div class="bg" id="b
     <div class="main"><div class="stage" id="stage">
       <div class="around" id="around"><canvas class="ground" id="ground0"></canvas><canvas class="ground" id="ground1"></canvas></div>
       <div class="plan" id="plan"></div>${floorsHtml(home, floor)}
-      <div class="overlay" id="overlay"></div></div>${sideHtml()}</div></div>
+      <div class="overlay" id="overlay" role="group" tabindex="-1"></div></div>${sideHtml()}</div></div>
   ${tabsHtml(home, ' low')}
   <div class="danger banner" id="danger" role="alert"></div>
   <div class="sheet" id="sheet"><div class="sh-head" id="sh-head"></div><div class="sh-body" id="sh-body"></div></div>
   <div class="ov wpop" id="wpop"><div class="wcol">${closeButton({ 'data-act': 'wclose' })}<div class="wbox" id="wbox"></div></div></div>
-  <div class="sky" id="sky"></div><div class="toast" id="toast"></div>`;
+  <div class="sky" id="sky"></div><div class="toast" id="toast" role="status"></div>`;

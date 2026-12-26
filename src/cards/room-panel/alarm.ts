@@ -28,7 +28,8 @@ function stepsHtml({ offline }: Clock, index: number) {
 /** One clock: its time, its steps, and its switch, which says which days it is for when there are two. */
 function clockCard(clock: Clock, index: number, days: string, timeHtml: (time: string) => Html) {
   const { on, offline, time } = clock;
-  const says = days || (offline ? say('Offline') : say(on ? 'Alarm on' : 'Alarm off'));
+  const now = say(offline ? 'Offline' : on ? 'On' : 'Off');
+  const says = days ? html`${days}<small>${now}</small>` : offline ? now : say(on ? 'Alarm on' : 'Alarm off');
   return html`<div class="al-c${on ? ' on' : ''}${days ? ' card' : ''}"><div class="al-t">${timeHtml(time)}</div>${stepsHtml(clock, index)}
     <button class="pill al-on${on ? ' on' : ''}${offline ? ' dis' : ''}" data-act="alarm" data-k=${index} aria-pressed=${on}>${
       haIcon(on ? 'mdi:alarm' : 'mdi:alarm-off')}<span>${says}</span></button></div>`;
@@ -63,6 +64,8 @@ function doesHtml(alarm: AlarmNow, covers: { name: string; icon: string } | null
 export function alarmPage(name: string, alarm: AlarmNow, covers: { name: string; icon: string } | null, timeHtml: (time: string) => Html) {
   const days = alarm.clocks.length > 1 ? [say('Weekdays'), say('Weekend')] : [''];
   const does = doesHtml(alarm, covers);
-  return html`<div class="alarm${does ? ' more' : ''}${alarm.clocks.length > 1 ? ' both' : ''}"><div class="lh"><b>${say('Alarm')}</b><span>${name}</span></div>
+  // Moving the time of one that is off turns it on.
+  const hint = alarm.clocks.some(({ on, offline }) => !on && !offline) ? say('Changing the time turns it on') : name;
+  return html`<div class="alarm${does ? ' more' : ''}${alarm.clocks.length > 1 ? ' both' : ''}"><div class="lh"><b>${say('Alarm')}</b><span>${hint}</span></div>
     <div class="al-cs">${alarm.clocks.map((clock, index) => clockCard(clock, index, days[index] ?? '', timeHtml))}</div>${does}</div>`;
 }

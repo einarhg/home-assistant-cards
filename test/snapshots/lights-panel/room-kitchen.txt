@@ -123,41 +123,41 @@
 <ha-icon icon="mdi:brightness-7"></ha-icon><span>Bright &amp; cool</span></button>
 <button class="pill" data-rooms="alloff">
 <ha-icon icon="mdi:power"></ha-icon><span>All off</span></button></div></div></div></div></div>
-<div class="toast"></div>
+<div class="toast" role="status"></div>
 
 ## Buttons
 [0] data-e=scene.demo_kitchen_energize data-light=scene "Energize"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_energize"}; toast "Energize"; html -1 +1
-    - <div class="toast"></div>
-    + <div class="toast on">Energize</div>
+    - <div class="toast" role="status"></div>
+    + <div class="toast on" role="status">Energize</div>
 [1] data-e=scene.demo_kitchen_concentrate data-light=scene "Concentrate"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_concentrate"}; toast "Concentrate"; html -1 +1
-    - <div class="toast"></div>
-    + <div class="toast on">Concentrate</div>
+    - <div class="toast" role="status"></div>
+    + <div class="toast on" role="status">Concentrate</div>
 [2] data-e=scene.demo_kitchen_read data-light=scene "Read"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_read"}; toast "Read"; html -1 +1
-    - <div class="toast"></div>
-    + <div class="toast on">Read</div>
+    - <div class="toast" role="status"></div>
+    + <div class="toast on" role="status">Read</div>
 [3] data-e=scene.demo_kitchen_natural_light data-light=scene "Natural light"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_natural_light"}; toast "Natural light"; html -1 +1
-    - <div class="toast"></div>
-    + <div class="toast on">Natural light</div>
+    - <div class="toast" role="status"></div>
+    + <div class="toast on" role="status">Natural light</div>
 [4] data-e=scene.demo_kitchen_chill_2 data-light=scene "Chill"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_chill_2"}; toast "Chill"; html -1 +1
-    - <div class="toast"></div>
-    + <div class="toast on">Chill</div>
+    - <div class="toast" role="status"></div>
+    + <div class="toast on" role="status">Chill</div>
 [5] data-e=scene.demo_kitchen_relax data-light=scene "Relax"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_relax"}; toast "Relax"; html -1 +1
-    - <div class="toast"></div>
-    + <div class="toast on">Relax</div>
+    - <div class="toast" role="status"></div>
+    + <div class="toast on" role="status">Relax</div>
 [6] data-e=scene.demo_kitchen_rest data-light=scene "Rest"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_rest"}; toast "Rest"; html -1 +1
-    - <div class="toast"></div>
-    + <div class="toast on">Rest</div>
+    - <div class="toast" role="status"></div>
+    + <div class="toast on" role="status">Rest</div>
 [7] data-e=scene.demo_kitchen_nightlight data-light=scene "Nightlight"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_kitchen_nightlight"}; toast "Nightlight"; html -1 +1
-    - <div class="toast"></div>
-    + <div class="toast on">Nightlight</div>
+    - <div class="toast" role="status"></div>
+    + <div class="toast on" role="status">Nightlight</div>
 [8] slide data-n=all data-light=bar "All lights 100%"
   tap 1: slid; call light.turn_on {"entity_id":["light.demo_kitchen"],"brightness_pct":67}; button text "All lights 67%"; html -3 +3 b00342ee
     - <div class="lvb on all" data-light="bar" data-n="all" style="--lc:255,236,186;--lp:100%">

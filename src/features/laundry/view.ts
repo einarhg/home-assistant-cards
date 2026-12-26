@@ -44,7 +44,8 @@ function head(appliance: Appliance, st: ApplianceState, program: string, choosab
   const bar = () => html`<div class="bar wbar"><i style="width:${st.progress}%;background:${color}"></i></div>`;
   return html`<div class="ttl"><span>${haIcon(words.icon)}${words.section}</span>
       <span>${st.cycles ? sayCount(Number(st.cycles), '{n} cycle|{n} cycles', { n: st.cycles }) : ''}</span></div>
-    <div class="wtop">${applianceSvg(appliance, st, { colour: color, waiting })}<div class="vt" data-a="info" data-e=${appliance.entity}>
+    <div class="wtop">${applianceSvg(appliance, st, { colour: color, waiting })}
+      <div class="vt" data-a="info" data-e=${appliance.entity} role="button" tabindex="0">
       <div class="big" style="color:${color}">${status}</div>
       <div class="sub">${line || (st.off || !choosable ? '' : say('Pick a program'))}</div>
       ${st.running || st.paused ? bar() : ''}</div></div>`;

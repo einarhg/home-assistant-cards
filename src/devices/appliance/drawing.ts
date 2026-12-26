@@ -42,7 +42,6 @@ export const applianceMotionCss = `
   @keyframes arm{50%{transform:scaleX(.2)}}
   @keyframes wave{to{transform:translateX(-32px)}}
   @keyframes rise{0%{transform:translateY(0);opacity:0}20%{opacity:.8}100%{transform:translateY(-19px);opacity:0}}
-  @media(prefers-reduced-motion:reduce){.drum.on,.arm.on,.wave.on,.bub{animation:none}}
 `;
 
 /** Its display: the time left, or a short word. */

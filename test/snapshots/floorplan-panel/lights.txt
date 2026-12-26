@@ -387,15 +387,16 @@
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
 <div id="spk-lounge-speaker" class="spk" data-act="spk" data-e="media_player.demo_lounge_audio" style="left:42.813%;top:53.646%" title="Lounge">
 <ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" style="display: none;"></span></div></div></div>
-<div id="overlay" class="overlay"></div></div>
+<div id="overlay" class="overlay" role="group" tabindex="-1"></div></div>
 <div id="rail" class="side">
+<button class="grip" aria-expanded="false" aria-label="More below the map"><i></i></button>
 <div id="rc-mu" class="card rc">
 <div class="pl rest" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
 <div class="pl-top">
 <button class="pl-art pic" aria-label="Music library" data-pl="lib" style="background-image:url(&quot;http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test&quot;)">
 <ha-icon icon="mdi:music"></ha-icon></button>
-<div class="pl-tt" data-pl="lib">
+<div class="pl-tt" data-pl="lib" role="button" tabindex="0">
 <div class="pl-k"><span>Last played · Lounge</span></div>
 <div class="pl-t">Play That Funky Music</div>
 <div class="pl-s">Wild Cherry · Wild Cherry</div></div>
@@ -406,7 +407,7 @@
 <button class="rest-tile" data-pl="lib">
 <ha-icon icon="mdi:music-box-multiple"></ha-icon><span>All music</span></button></div></div></div></div>
 <div id="rc-wx" class="card rc">
-<div class="wx-now" data-more="weather.demo_forecast_home">
+<div class="wx-now" data-more="weather.demo_forecast_home" role="button" tabindex="0">
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>
 <div class="wx-t">6°</div>
 <div class="rc-grow">
@@ -532,7 +533,7 @@
 <ha-icon icon="mdi:close"></ha-icon></button>
 <div id="wbox" class="wbox"></div></div></div>
 <div id="sky" class="sky"></div>
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status"></div>
 
 ## Buttons
 [0] data-fx=5-2 ""
@@ -577,8 +578,8 @@
     + <polygon id="fl-6" class="floor dark sel" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
 [8] data-room=7 "Laundry"
   tap 1: toast "No lamps in there"; html -1 +1
-    - <div id="toast" class="toast"></div>
-    + <div id="toast" class="toast on">No lamps in there</div>
+    - <div id="toast" class="toast" role="status"></div>
+    + <div id="toast" class="toast on" role="status">No lamps in there</div>
 [9] data-room=8 "Balcony 1%"
   tap 1: button class "rchip sel"; html -59 +14 637faec5
     - <polygon id="fl-1" class="floor sel" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
@@ -627,18 +628,18 @@
   tap 1: call light.turn_off {"entity_id":["light.demo_outdoor_stringlight"]}
 [30] data-fx=8-1 ""
   tap 1: toast "Christmas is offline"; html -1 +1
-    - <div id="toast" class="toast"></div>
-    + <div id="toast" class="toast on">Christmas is offline</div>
+    - <div id="toast" class="toast" role="status"></div>
+    + <div id="toast" class="toast on" role="status">Christmas is offline</div>
 [31] data-overlay=lights "All rooms 5 of 8 lit"
-  tap 1: button text "Back to the map 5 of 8 lit"; html -5 +118 3a871688
+  tap 1: button text "Back to the map 5 of 8 lit"; html -6 +119 d3f3f635
     - <div id="stage" class="stage">
     + <div id="stage" class="stage covered">
-    - <div id="overlay" class="overlay"></div></div>
-    + <div id="overlay" class="overlay open over-lights">
+    - <div id="plan" class="plan" style="width: 938px; height: 703.5px;">
+    + <div id="plan" class="plan" inert="" style="width: 938px; height: 703.5px;">
 [32] data-rooms=alloff "All off"
   tap 1: call light.turn_off {"entity_id":["light.demo_living_room","light.demo_kitchen","light.demo_bedroom","light.demo_bedroom_ceiling","light.demo_office","light.demo_bathroom","light.demo_entry","light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp","light.demo_extended_color_light_4_2","light.demo_extended_color_light_3_2","light.demo_extended_color_light_2_2","light.demo_outdoor_stringlight"]}; toast "All lights off"; html -1 +1
-    - <div id="toast" class="toast"></div>
-    + <div id="toast" class="toast on">All lights off</div>
+    - <div id="toast" class="toast" role="status"></div>
+    + <div id="toast" class="toast on" role="status">All lights off</div>
 [33] hold data-fx=1-0 ""
   tap 1: held; html -0 +15 d0bfaf07
     + <dialog class="adjust" open="">

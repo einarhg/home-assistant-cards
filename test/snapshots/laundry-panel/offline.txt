@@ -18,7 +18,7 @@
 <circle cx="50" cy="72" fill="none" r="32" stroke="rgba(255,255,255,.18)" stroke-width="4"></circle>
 <circle cx="50" cy="72" fill="rgba(8,16,40,.65)" r="26"></circle>
 <ellipse cx="40" cy="58" fill="#fff" opacity=".14" rx="10" ry="5" transform="rotate(-35 40 58)"></ellipse></svg>
-<div class="vt" data-a="info" data-e="sensor.demo_washing_machine_operation_state">
+<div class="vt" data-a="info" data-e="sensor.demo_washing_machine_operation_state" role="button" tabindex="0">
 <div class="big" style="color:#9aa6c0">Offline</div>
 <div class="sub">Pick a program</div></div></div><span class="lbl">Program</span>
 <div class="selw">
@@ -45,7 +45,7 @@
 <ha-icon icon="mdi:pause"></ha-icon></button>
 <button class="rb dis" data-a="wstop" data-w="washer" title="Stop">
 <ha-icon icon="mdi:stop"></ha-icon></button></div></section>
-<div class="toast"></div>
+<div class="toast" role="status"></div>
 
 ## Buttons
 [0] data-a=info data-e=sensor.demo_washing_machine_operation_state "Offline Pick a program"

@@ -144,12 +144,13 @@
 <div class="chips">
 <div class="chip ">
 <ha-icon icon="mdi:lightbulb-on"></ha-icon><span>8 lights on</span></div>
-<div class="chip warn" data-act="info" data-id="lock.demo_front">
-<ha-icon icon="mdi:door-open"></ha-icon><span>Door open</span></div>
-<div class="chip warn" data-act="info" data-id="sensor.demo_washing_machine_operation_state">
-<ha-icon icon="mdi:washing-machine-alert"></ha-icon><span>Washer error</span></div>
+<button class="chip warn" data-act="info" data-id="lock.demo_front">
+<ha-icon icon="mdi:door-open"></ha-icon><span>Door open</span></button>
+<button class="chip warn" data-act="info" data-id="sensor.demo_washing_machine_operation_state">
+<ha-icon icon="mdi:washing-machine-alert"></ha-icon><span>Washer error</span></button>
 <div class="chip good">
 <ha-icon icon="mdi:account"></ha-icon><span>Home</span></div></div></div></div></ha-card>
+<div class="toast" role="status"></div>
 
 ## Buttons
 [0] data-act=info data-id=lock.demo_front "Door open"

@@ -24,7 +24,7 @@
 <button class="rb dis" aria-label="5 min later" data-act="alarm-move" data-by="5" data-k="0">
 <ha-icon icon="mdi:plus"></ha-icon></button></div></div>
 <button class="pill al-on dis" aria-pressed="false" data-act="alarm" data-k="0">
-<ha-icon icon="mdi:alarm-off"></ha-icon><span>Weekdays</span></button></div>
+<ha-icon icon="mdi:alarm-off"></ha-icon><span>Weekdays<small>Offline</small></span></button></div>
 <div class="al-c card">
 <div class="al-t">–</div>
 <div class="al-steps">
@@ -39,7 +39,7 @@
 <button class="rb dis" aria-label="5 min later" data-act="alarm-move" data-by="5" data-k="1">
 <ha-icon icon="mdi:plus"></ha-icon></button></div></div>
 <button class="pill al-on dis" aria-pressed="false" data-act="alarm" data-k="1">
-<ha-icon icon="mdi:alarm-off"></ha-icon><span>Weekend</span></button></div></div>
+<ha-icon icon="mdi:alarm-off"></ha-icon><span>Weekend<small>Offline</small></span></button></div></div>
 <div class="al-does">
 <div class="al-tiles">
 <button class="abtn dis" aria-pressed="false" data-act="alarm-does" data-k="covers">
@@ -50,10 +50,14 @@
 <ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lvb-n">Brightness</span><span class="lvb-v">Offline</span></div>
 <div class="lvb dis" data-alarm="minutes" style="--lc:255,200,140;--lp:0%"><b></b><span class="lvb-i">
 <ha-icon icon="mdi:timer-sand"></ha-icon></span><span class="lvb-n">Duration</span><span class="lvb-v">Offline</span></div></div></div>
-<div class="toast"></div>
+<div class="toast" role="status"></div>
 
 ## Buttons
-[0] data-act=alarm-does data-k=covers "CurtainsOffline"
+[0] data-act=alarm data-k=0 "WeekdaysOffline"
   tap 1: nothing
-[1] data-act=alarm-does data-k=lights "LightsOffline"
+[1] data-act=alarm data-k=1 "WeekendOffline"
+  tap 1: nothing
+[2] data-act=alarm-does data-k=covers "CurtainsOffline"
+  tap 1: nothing
+[3] data-act=alarm-does data-k=lights "LightsOffline"
   tap 1: nothing

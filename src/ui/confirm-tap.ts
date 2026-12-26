@@ -1,6 +1,12 @@
+// Buttons that take two taps, because one by mistake would do too much.
+
+import { say } from '../core/say.ts';
+import { html } from './html.ts';
+import type { Attributes } from './html.ts';
+
 /**
- * Two-tap confirm for risky buttons. The first tap arms the button for a few seconds
- * (the card shows "Tap again"); a second tap on the same button confirms.
+ * The first tap arms the button for a few seconds (the card shows "Tap again"); a second tap on the same button confirms. A tap
+ * anywhere else in `root` disarms it: whoever did something else meanwhile doesn't expect the next tap to confirm.
  */
 export class ConfirmTap {
   armed: string | null;
@@ -8,11 +14,17 @@ export class ConfirmTap {
   onExpire: () => void;
   private timer: ReturnType<typeof setTimeout> | undefined;
 
-  /** `onExpire` runs when an armed button times out (the card redraws to drop "Tap again"). */
-  constructor(onExpire: () => void, ms = 3000) {
+  /** `onExpire` runs when an armed button no longer waits (the card redraws to drop "Tap again"). */
+  constructor(onExpire: () => void, { ms = 3000, root }: { ms?: number; root?: ShadowRoot } = {}) {
     this.armed = null;
     this.ms = ms;
     this.onExpire = onExpire;
+    // Before the tap does what it does: that may arm another button.
+    root?.addEventListener('click', ({ target }) => {
+      if (!this.armed || (target instanceof Element && target.closest('[data-armed]'))) return;
+      this.clear();
+      this.onExpire();
+    }, { capture: true });
   }
 
   /** Returns true when this tap confirms `key`, false when it only armed it. */
@@ -34,9 +46,28 @@ export class ConfirmTap {
     return this.armed === key;
   }
 
-  /** Disarms without confirming (another button was used). */
+  /** Disarms without confirming (another button was used, or another view shows). */
   clear() {
     clearTimeout(this.timer);
     this.armed = null;
   }
 }
+
+/** What marks the button that waits, and says to a screen reader what the second tap does. */
+export const armedAttributes = (armed: boolean, name: string): Attributes =>
+  (armed ? { 'data-armed': '', 'aria-label': say('Tap again: {name}', { name }) } : { 'data-armed': undefined, 'aria-label': undefined });
+
+/**
+ * The name of such a button, or "Tap again" in its place. It always has the room for both: if the button got another size, the ones
+ * beside it would move, and the second tap would be on one of them.
+ */
+export function twoTapName(armed: boolean, name: string) {
+  const again = say('Tap again');
+  return html`<span class="taps" data-other=${armed ? name : again}><span>${armed ? again : name}</span></span>`;
+}
+
+export const twoTapCss = `
+  .taps{display:inline-grid;place-items:center;text-align:center;min-width:0}
+  .taps>span,.taps::after{grid-area:1/1;min-width:0}
+  .taps::after{content:attr(data-other);visibility:hidden}
+`;

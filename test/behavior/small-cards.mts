@@ -46,7 +46,7 @@ export const smallCards: Behavior[] = [
   {
     name: 'a room’s tile is a button for the keyboard too', scenario: 'rooms-now',
     async check(page) {
-      await page.locator('[data-ent="light.demo_kitchen"]').focus();
+      await page.locator('[data-id=kitchen]').focus();
       for (const key of ['Enter', 'Space', 'ArrowDown']) await page.keyboard.press(key);
       const calls = await page.evaluate(() => window.calls);
       assert.equal(calls.length, 2, calls.join());
@@ -68,15 +68,15 @@ export const smallCards: Behavior[] = [
     async check(page) {
       const result = await page.evaluate(async () => {
         const { card, root } = window.testCard();
-        const id = 'light.demo_kitchen';
-        const tile = window.testElement(root, `[data-ent="${id}"]`, HTMLElement), shine = window.testElement(tile, '.shine', SVGElement);
+        const id = 'light.demo_kitchen', room = 'kitchen';
+        const tile = window.testElement(root, `[data-id="${room}"]`, HTMLElement), shine = window.testElement(tile, '.shine', SVGElement);
         const [glow] = shine.getAnimations();
         tile.focus();
         const { hass } = card, light = hass.states[id]!;
         card.hass = { ...hass, states: { ...hass.states, [id]: { ...light, attributes: { ...light.attributes, rgb_color: [1, 2, 3] } } } };
         const same = [shine.getAttribute('fill'), tile.style.getPropertyValue('--g'), root.activeElement === tile, !!glow && shine.getAnimations()[0] === glow];
         await window.changeHome({ 'rooms.kitchen.name': 'Scullery' });
-        return [...same, tile.isConnected, root.querySelector(`[data-ent="${id}"] .rn`)?.textContent];
+        return [...same, tile.isConnected, root.querySelector(`[data-id="${room}"] .rn`)?.textContent];
       });
       assert.deepEqual(result, ['rgb(1,2,3)', 'rgb(1,2,3)', true, true, false, 'Scullery']);
     },

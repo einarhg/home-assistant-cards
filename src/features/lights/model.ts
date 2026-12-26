@@ -8,7 +8,7 @@ import { cap } from '../../core/text.ts';
 import { lampState } from '../../devices/light/lamps.ts';
 import { brightnessOf, brightnessPct, lightMembers, lightTree } from '../../devices/light/lights.ts';
 import { nameOf, sceneIds, withoutRoom } from '../../devices/light/scenes.ts';
-import { lampsOnPlan, roomLamp } from '../../home/home.ts';
+import { lampsOf, lampsOnPlan, roomLamp } from '../../home/home.ts';
 import type { Home, HomeLamp, Room } from '../../home/home.ts';
 
 /** A room and the lamps that count as its light. A room of the floor plan is one. */
@@ -26,7 +26,7 @@ export function lightRows({ floors, lit }: Pick<Home, 'floors' | 'lit'>): LightR
 /** The plan and the lights list share one traversal. The list includes undrawn rooms and its all-off
  * control reads every group. A room sheet also shows unplaced lights and scenes. */
 export function watchedLights(hass: HassStates | undefined, home: Home, sheet?: Room, list?: LightList) {
-  const lamps = list ? list.rows.flatMap(({ lamps }) => lamps) : lampsOnPlan(home);
+  const lamps = list ? list.rows.flatMap(({ lamps }) => lamps) : lampsOf(home);
   const groups = list ? home.lit : home.lit.filter(({ id }) => id === sheet?.id);
   const roots = [...lamps, ...groups.map(roomLamp)].flatMap(({ lights }) => lights);
   return [...lightTree(hass, roots).ids, ...sceneIds(hass, sheet), ...(list ? sceneIds(hass, list.row) : [])];

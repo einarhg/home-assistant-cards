@@ -94,9 +94,26 @@ export const roomHeadCss = `
   .rt span{font-size:14px;opacity:.7}
 `;
 
-/** No space between its tags: without lamps it is empty, and leaves no gap. */
-export const roomLightsHtml = (hass: HassStates | undefined, { row, lamps }: OpenRoom, scenes: readonly RoomScene[], first?: number) =>
-  html`<div class="lamps">${wholeRow(hass, row)}${lamps.map((lamp, n) => lampRow(hass, lamp, n))}</div>${scenesHtml(scenes, first)}`;
+/** The bar for the whole room, or for the only lamp in it: what somebody most likely wants of its lights. */
+const mainRow = (hass: HassStates | undefined, { row, lamps }: OpenRoom) =>
+  wholeRow(hass, row) || (lamps.length === 1 ? lampRow(hass, lamps[0]!, 0) : '');
+/** The same on its own, for the top of a panel that has more than lights. Nothing for a room without one. */
+export function roomLevelHtml(hass: HassStates | undefined, open: OpenRoom) {
+  const main = mainRow(hass, open);
+  return main && html`<div class="lamps">${main}</div>`;
+}
+
+/**
+ * All of a room's lights, or the `rest` below its main bar. No space between the tags: without lamps it is empty, and leaves no gap.
+ * `first`: so many scenes show at once.
+ */
+export function roomLightsHtml(hass: HassStates | undefined, open: OpenRoom, scenes: readonly RoomScene[], { first, rest = false }: {
+  first?: number; rest?: boolean;
+} = {}) {
+  const { row, lamps } = open;
+  const each = rest && lamps.length === 1 && mainRow(hass, open) ? '' : lamps.map((lamp, n) => lampRow(hass, lamp, n));
+  return html`<div class="lamps">${rest ? '' : wholeRow(hass, row)}${each}</div>${scenesHtml(scenes, first)}`;
+}
 
 /** The card gives the box its place. */
 export const roomLightsCss = `

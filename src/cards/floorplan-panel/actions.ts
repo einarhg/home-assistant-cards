@@ -14,8 +14,7 @@ import { SETTINGS_PAGE } from '../../home/store.ts';
 import { bindHold } from '../../ui/hold.ts';
 import { openMenu } from '../../ui/menu.ts';
 import type { HomeMap } from './card.ts';
-import { slidePanel } from './page.ts';
-import { EVERYWHERE } from './rail.ts';
+import { nameEdge, slidePanel } from './page.ts';
 
 type Control = HTMLElement | SVGElement;
 
@@ -100,12 +99,10 @@ export function wireActions(card: HomeMap) {
     },
     vac(el, value) {
       const robot = vacuum(el.dataset.robot);
-      const home = value === 'home';
-      // Cleaning the whole home is more than a tap by mistake should start.
-      const sure = home || (robot && card.confirm.tap(EVERYWHERE + robot.id));
-      card.redraw();
-      if (!robot || !sure) return;
-      void card.report(card.vacuumControl.run(robot, { do: home ? 'home' : 'start' }), say(home ? 'Vacuum going home' : 'Vacuum cleaning everywhere'));
+      if (!robot) return;
+      // What it does then it says itself: Home Assistant only passes the command on.
+      if (value === 'home') void card.report(card.vacuumControl.run(robot, { do: 'home' }), say('The vacuum was asked to go home'));
+      else void card.report(card.vacuumControl.everywhere(robot, card.confirm), say('The vacuum was asked to clean everywhere'));
     },
     fx(_el, key) {
       const item = card.model.lampByKey(key);
@@ -133,12 +130,13 @@ export function wireActions(card: HomeMap) {
   };
   const keys = Object.keys(actions);
   const selector = keys.map((key) => `[data-${key}]`).join(',');
+  root.addEventListener('scroll', () => nameEdge(root), { capture: true, passive: true });
   root.addEventListener('click', (ev) => {
     if (!(ev.target instanceof Element)) return;
     if (ev.target.id === 'wpop') return card.popup.close();
     if (ev.target.matches('.overlay,.tiles')) return card.overlay.close();
     // Its edge, where the panel slides over the plan
-    if (ev.target.id === 'rail' && card.matches('.isport,.stacked')) return slidePanel(root);
+    if (ev.target.closest('.grip') || (ev.target.id === 'rail' && card.matches('.isport,.stacked'))) return slidePanel(root);
     const summary = ev.target.closest('#sheet summary');
     if (summary) return card.sheet.unfold(summary);
     const el = ev.target.closest(selector);

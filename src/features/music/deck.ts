@@ -25,7 +25,7 @@ export function deckHtml(hass: PlayerHass | undefined, id: string | undefined, m
   return html`<div class="pl deck${p.playing ? ' playing' : ''}${p.art ? ' pic' : ''}" data-ent=${id ?? ''}>
     <div class="dk-art" style=${p.art ? `--art:${cssUrl(p.art)}` : nothing}>
       <i class="dk-back"></i><i class="dk-disc"><i></i></i><i class="dk-sleeve">${haIcon('mdi:music')}</i></div>
-    <div class="dk-title" data-pl="info"><div class="pl-t">${p.title}</div><div class="pl-s">${p.subtitle || '\u00a0'}</div></div>
+    <div class="dk-title" data-pl="info" role="button" tabindex="0"><div class="pl-t">${p.title}</div><div class="pl-s">${p.subtitle || '\u00a0'}</div></div>
     <div class="dk-prog"><div class="pl-prog off">
       <span class="pl-pos"></span><div class="pl-bar" data-pl="seek"><i></i></div><span class="pl-dur"></span></div></div>
     <div class="dk-ctl">
@@ -58,7 +58,6 @@ export const deckCss = `
   .deck.playing .dk-disc{transform:translate(-22%,-50%)}
   .deck.playing .dk-disc i{animation:dk-turn 5s linear infinite}
   @keyframes dk-turn{to{transform:rotate(1turn)}}
-  @media(prefers-reduced-motion:reduce){.deck.playing .dk-disc i{animation:none}}
   .dk-title{margin-top:14px;cursor:pointer}
   .deck .pl-t{margin:0;font-size:20px;line-height:1.3;letter-spacing:-.01em}
   .deck .pl-s{margin-top:2px;font-size:15px;line-height:1.3;color:#bcc8df;opacity:1}

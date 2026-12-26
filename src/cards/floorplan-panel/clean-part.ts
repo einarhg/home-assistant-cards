@@ -5,15 +5,18 @@
 
 import { openMoreInfo } from '../../core/ha.ts';
 import { Pending } from '../../core/pending.ts';
-import { say, sayCount } from '../../core/say.ts';
+import { say, sayCount, sayList } from '../../core/say.ts';
 import type { Appliance } from '../../devices/appliance/index.ts';
 import { batteryRing, robotSvg } from '../../devices/vacuum/drawing.ts';
-import { canDo, isBusy, mapNow, moduleOf, readVacuum, roomZones, vacuumColour, vacuumSummary } from '../../devices/vacuum/index.ts';
-import type { Vacuum, VacuumCommand, VacuumState } from '../../devices/vacuum/index.ts';
+import {
+  canDo, everywhereKey, everywhereText, isBusy, mapNow, moduleOf, readVacuum, roomsBehind, roomZones, vacuumColour, vacuumSummary,
+} from '../../devices/vacuum/index.ts';
+import type { Vacuum, VacuumState } from '../../devices/vacuum/index.ts';
 import { createLaundryPanel } from '../../features/laundry/panel.ts';
-import { devicesOf } from '../../home/home.ts';
+import { devicesOf, floorOf } from '../../home/home.ts';
 import type { MapRoom } from '../../home/home.ts';
-import { html, nothing } from '../../ui/html.ts';
+import { armedAttributes, twoTapName } from '../../ui/confirm-tap.ts';
+import { attributes, html, nothing } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import type { HomeMap } from './card.ts';
 
@@ -23,13 +26,6 @@ const START_WAIT = 3 * 60_000;
 const icon = (name: string) => haIcon(`mdi:${name}`);
 
 const nameOf = (room: MapRoom | undefined) => room?.name ?? '';
-
-/** "Kitchen, hallway and office". */
-function sentence(names: string[]) {
-  const words = names.map((name, i) => (i ? name.toLowerCase() : name));
-  const last = words.pop() ?? '';
-  return words.length ? say('{list} and {last}', { list: words.join(', '), last }) : last;
-}
 
 export class CleanPart {
   card: HomeMap;
@@ -56,10 +52,11 @@ export class CleanPart {
 
   private get vacuums() { return devicesOf(this.card.home, 'vacuum'); }
 
-  /** The robot shown: the one picked, else this floor's. */
+  /** The robot shown: the one picked if it is on this floor, else this floor's. On a floor without any, the first, which says where it is. */
   get vacuum(): Vacuum | undefined {
     const { vacuums, card } = this;
-    return vacuums.find(({ id }) => id === this.chosen) ?? card.model.placed('vacuum')[0] ?? vacuums[0];
+    const here = vacuums.filter((vacuum) => floorOf(card.home, vacuum) === card.floor);
+    return here.find(({ id }) => id === this.chosen) ?? here[0] ?? vacuums[0];
   }
 
   private get state() { return this.vacuum && readVacuum(this.card.hass, this.vacuum); }
@@ -75,10 +72,10 @@ export class CleanPart {
 
   private get zones() { return [...new Set(Object.values(this.zoneOf))]; }
 
-  /** The names of every room behind the picked zones, as they are on the plan. */
+  /** The names of every room behind the picked zones. */
   private get names() {
-    const { zoneOf } = this;
-    return this.card.home.floors.flatMap((floor) => floor.rooms).filter((room) => this.picked.has(zoneOf[room.id] ?? '')).map(nameOf);
+    const { card: { hass, home }, picked, vacuum } = this;
+    return vacuum ? roomsBehind(hass, home, vacuum, picked).map(({ name }) => name) : [];
   }
 
   /** The home's settings may have other appliances now. */
@@ -111,6 +108,8 @@ export class CleanPart {
       case 'robot':
         this.chosen = id;
         this.picked.clear();
+        // Its rooms are on its own floor.
+        card.showFloor(floorOf(card.home, this.vacuums.find((v) => v.id === id) ?? vacuum)!.id);
         return card.redraw();
       case 'clear':
         this.picked.clear();
@@ -128,24 +127,28 @@ export class CleanPart {
         const zones = [...this.picked];
         this.checkPicks();
         if (zones.length !== this.picked.size || zones.some((id) => !this.zones.includes(id))) return card.redraw();
-        this.sentAt = Date.now();
         // One command takes several rooms.
-        return this.run(zones.length ? { do: 'rooms', zones } : { do: 'start' });
+        if (zones.length) return this.sent(card.vacuumControl.run(vacuum, { do: 'rooms', zones }));
+        return this.sent(card.vacuumControl.everywhere(vacuum, card.confirm));
       }
       case 'pause':
       case 'resume':
-        return this.run({ do: value });
       case 'home':
         this.sentAt = 0;
-        return this.run({ do: value });
+        this.sentText = this.state?.text ?? '';
+        return void card.vacuumControl.run(vacuum, { do: value });
       default:
     }
   }
 
-  private run(command: VacuumCommand) {
-    if (!this.vacuum) return;
+  /** A clean was started here, once Home Assistant has taken the command. */
+  private sent(request: Promise<boolean>) {
     this.sentText = this.state?.text ?? '';
-    void this.card.vacuumControl.run(this.vacuum, command);
+    void request.then((accepted) => {
+      if (!accepted) return;
+      this.sentAt = Date.now();
+      this.card.redraw();
+    });
   }
 
   /** What this part shows beyond the map's own entities. */
@@ -154,7 +157,7 @@ export class CleanPart {
     this.pending.settle(card.hass);
     if (!this.open || !vacuum) return '';
     return JSON.stringify([
-      vacuum.id, [...this.picked], this.pending.key(), this.preparing, card.vacuumControl.busy(vacuum),
+      vacuum.id, [...this.picked], this.pending.key(), this.preparing, card.vacuumControl.busy(vacuum), card.confirm.armed,
       card.sigOf(card.hass, moduleOf(vacuum).watches(vacuum)),
     ]);
   }
@@ -224,16 +227,17 @@ export class CleanPart {
   private vacuumHtml(vacuum: Vacuum, robot: VacuumState, busy: boolean, here: MapRoom | undefined) {
     const { card, names, preparing, vacuums } = this;
     const waiting = !busy && !preparing;
-    const rooms = sentence(names);
+    const rooms = sayList(names);
     const what = rooms || (busy ? '' : say(this.zones.length ? 'Tap rooms on the map' : 'Everywhere'));
     const pressed = robot.text === this.sentText ? card.vacuumControl.busy(vacuum) : '';
     const colour = vacuumColour(robot);
     const where = preparing ? say('Getting ready to clean')
       : here ? say('In the {room:lower}', { room: nameOf(here) })
         : robot.docked && !robot.cleaning ? say('On the dock') : vacuumSummary(robot, card.home.units);
-    const robots = vacuums.map((v) => html`<button class=${v === vacuum ? 'on' : ''} data-cl="robot" data-e=${v.id}>${v.name}</button>`);
+    const robots = vacuums.map((v) =>
+      html`<button class=${v === vacuum ? 'on' : ''} aria-pressed=${v === vacuum} data-cl="robot" data-e=${v.id}>${v.name}</button>`);
     const clear = waiting && names.length ? html`<button class="pill" data-cl="clear">${say('Clear [button]')}</button>` : '';
-    const start = !names.length ? say('Clean everywhere') : this.picked.size === 1 ? say('Clean {rooms:lower}', { rooms })
+    const start = !names.length ? everywhereText(card.home, vacuum) : this.picked.size === 1 ? say('Clean {rooms:lower}', { rooms })
       : sayCount(names.length, 'Clean {n} room|Clean {n} rooms');
     return html`${robots.length > 1 ? html`<div class="seg" role="group" aria-label=${say('Robot')}>${robots}</div>` : ''}
       <div class="cl-top">${robotSvg(vacuum.name, robot.cleaning, colour)}<div class="rc-grow">
@@ -254,7 +258,13 @@ export class CleanPart {
     if (robot.paused) return [button('resume', say('Resume'), 'play', true), home];
     if (robot.returning) return html`<button class="pb" disabled>${icon('home-import-outline')}${say('On its way home')}</button>`;
     if (this.preparing) return home;
-    return [button('go', start, 'play', true), robot.docked ? '' : home];
+    const waits = !this.picked.size && this.card.confirm.isArmed(everywhereKey(vacuum));
+    const dead = robot.offline || !canDo(this.card.hass, vacuum, { do: 'start' });
+    return [
+      html`<button class="pb go" data-cl="go" ${attributes(armedAttributes(waits, start))} ?disabled=${dead}>${icon('play')}${
+        this.picked.size ? start : twoTapName(waits, start)}</button>`,
+      robot.docked || robot.offline ? '' : home,
+    ];
   }
 
   /** How to clean: vacuum, mop or both. */

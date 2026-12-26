@@ -37,7 +37,7 @@ import type { Home, Kind } from '../home/home.ts';
 import { optionHtml, troubleHtml, troubleNotice } from './trouble.ts';
 import type { Word } from '../core/languages.ts';
 import { say } from '../core/say.ts';
-import { toastCss } from './styles.ts';
+import { stillCss, toastCss } from './styles.ts';
 
 type CardHass = HassStates & HassServices & SettingsHass;
 type ActionElement = HTMLElement | SVGElement;
@@ -295,7 +295,7 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
   /** The body with the card's CSS, and the place for a toast. */
   protected frame(body: Html) {
     const { styles } = this.constructor as typeof BaseCard;
-    return html`<style>${styles}${toastCss}</style>${body}<div class="toast"></div>`;
+    return html`<style>${styles}${toastCss}${stillCss}</style>${body}<div class="toast" role="status"></div>`;
   }
 
   private drawAll() {

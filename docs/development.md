@@ -169,6 +169,9 @@ Leave out what only matters in this repository. Put it into a file in `test/out/
 `npm run release -- minor test/out/notes.md`. Without a file it is the first line of every commit, so write those for the same
 people.
 
+The cards of a release link to the guides as they were in it, and any other build to `main` (`CARDS_VERSION` in `tools/build.mts`). The snapshots have
+`main` for both.
+
 **To install it:** Home Assistant offers it under **Settings → Updates**, within two days. At once, through ha-mcp:
 
 ```

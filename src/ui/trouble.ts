@@ -9,7 +9,10 @@ import { draw, html, nothing } from './html.ts';
 import type { Html } from './html.ts';
 import { BOTTOM_EDGE } from './styles.ts';
 
-export const GUIDE = 'https://github.com/einarhg/home-assistant-cards/blob/main/docs/setup.md';
+/** The version that these cards were built for, or "main" (tools/build.mts). */
+declare const CARDS_VERSION: string | undefined;
+export const PROJECT = 'https://github.com/einarhg/home-assistant-cards';
+export const GUIDE = `${PROJECT}/blob/${typeof CARDS_VERSION === 'undefined' ? 'main' : CARDS_VERSION}/docs/setup.md`;
 
 const CSS = `:host{display:block}
   .trouble{padding:16px 18px;border-radius:16px;background:#101d34;color:#e9eef8;
@@ -31,8 +34,9 @@ export function troubleHtml(trouble: Trouble) {
   switch (trouble.kind) {
     case 'none':
     case 'loading': return nothing;
-    case 'missing': return boxHtml(say('This home has no settings yet'), html`${say('They go in the dashboard {page}.', { page: `/${SETTINGS_PAGE}` })}
-      <a href=${GUIDE} target="_blank" rel="noreferrer">${say('How to set up a home')}</a>`);
+    case 'missing': return boxHtml(say('This home has no settings yet'), html`${sayParts('An LLM can set it up with you: {guide}.', {
+      guide: html`<a href=${GUIDE} target="_blank" rel="noreferrer">${say('How to set up a home')}</a>`,
+    })} ${say('By hand, an administrator adds the card “{card}” to a dashboard and starts with one room.', { card: say('Home settings') })}`);
     case 'unreachable': return boxHtml(say('The home’s settings can’t be read'), say('Home Assistant didn’t answer. The card keeps trying.'));
     case 'wrong': return boxHtml(say('The home’s settings have a mistake'), mistakes(trouble.problems));
   }

@@ -29,7 +29,7 @@ export const mediaCss = `
   .film-lights button ha-icon{display:none}
   .pl .film-lights button[aria-pressed=true]{background:${SKY};color:${SKY_INK}}
   .film-lights button:disabled{opacity:.4;cursor:default}
-  #rail[data-opened=music]>:not(#media-deck),#rail[data-opened=film]>:not(#media-film,#rc-act){display:none!important}
+  #rail[data-opened=music]>:not(#media-deck,.grip),#rail[data-opened=film]>:not(#media-film,#rc-act,.grip){display:none!important}
   :is(#media-deck,#media-film){flex:none;animation:sfade .35s}
   #media-deck{padding:16px;background:${CARD}}
   #media-deck header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}

@@ -5,7 +5,7 @@
 <style></style>
 <ha-card style="background:none;border:none;box-shadow:none">
 <div class="card" style="--c:#38bdf8">
-<div class="info" data-act="info">
+<div class="info" data-act="info" role="button" tabindex="0">
 <svg class="bot on" aria-label="Robot vacuum" role="img" viewBox="0 0 64 64">
 <defs>
 <radialGradient id="robot-lid" cx=".38" cy=".3" r=".8">
@@ -36,6 +36,7 @@
 <ha-icon icon="mdi:battery-60"></ha-icon>64%</span><span>18.3 m² · 13 min</span></div></div></div>
 <button class="go home" aria-label="Stop &amp; go home · Robot vacuum" data-act="go">
 <ha-icon icon="mdi:home-import-outline"></ha-icon><span>Stop &amp; go home</span></button></div></ha-card>
+<div class="toast" role="status"></div>
 
 ## Buttons
 [0] data-act=info "Robot vacuumVacuuming 64%18.3 m² · 13 min"
@@ -67,8 +68,6 @@ ha-icon{--mdc-icon-size:20px}
 72%,78%{transform:translate(-32px,0)}
 94%,100%{transform:translate(-64px,0)}
 }
-@media(prefers-reduced-motion:reduce){.bot.on :is(.b,.ground,.br){animation:none}
-}
 .card{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--ha-card-border-radius,16px);color:var(--primary-text-color,#fff);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 18%,var(--card-background-color,#1c1f26)),var(--card-background-color,#1c1f26) 70%);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif)}
 .info{display:flex;align-items:center;gap:14px;flex:1;min-width:0;cursor:pointer}
 .bot{width:64px;height:64px;flex:none}
@@ -81,6 +80,12 @@ button{font-family:inherit;border:0;cursor:pointer;color:inherit;-webkit-tap-hig
 button:active{transform:scale(.94)}
 .go{display:flex;align-items:center;gap:6px;flex:none;height:42px;padding:0 16px;border-radius:999px;font-weight:700;font-size:13px;background:#16a34a;color:#fff}
 .go.home{background:#7c3aed}
+.go.arm{background:#b45309}
+.go:disabled{opacity:.35;cursor:default}
 @media(max-width:420px){.go span{display:none}
 .go{padding:0 12px}
+}
+.toast{position:fixed;left:50%;bottom:calc(calc(var(--u,7px)*4) + var(--safe-area-inset-bottom,0px));transform:translate(-50%,calc(var(--u,7px)*3));z-index:30;width:max-content;max-width:calc(100vw - 16px);padding:calc(var(--u,7px)*1.4) calc(var(--u,7px)*2.8);border-radius:calc(var(--u,7px)*2.8);background:rgba(10,16,36,.9);color:#fff;border:1px solid rgba(255,255,255,.14);font-size:calc(var(--u,7px)*2.2);text-align:center;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 calc(var(--u,7px)*1) calc(var(--u,7px)*4) rgba(0,0,0,.4)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important}
 }

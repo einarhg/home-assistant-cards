@@ -329,7 +329,7 @@ class MusicLibrary extends HTMLElement {
   }
 
   private get view() {
-    return { embedded: this.embedded, url: (path?: string | null) => {
+    return { embedded: this.embedded, adding: this.mode === 'add', url: (path?: string | null) => {
       const address = pictureUrl(this.latest, path);
       return this.broken.has(address) ? '' : address;
     } };
@@ -358,7 +358,7 @@ class MusicLibrary extends HTMLElement {
     const frame = this.embedded ? html`<div class="bar">${barHtml({ tabs: this.pageTabs(), tab: this.tab, open, search, adding })}</div>`
       : topHtml({ tabs: this.tabs, tab: this.tab, open, search, adding, head: open?.item?.can_play ? openedHtml(open.item, this.view) : '' });
     draw(html`<style>${this.embedded ? CSS + EMBEDDED_CSS : CSS}</style><div class="wrap">${frame}
-      <div class="list">${this.list()}</div><div class="toast"></div></div>`, this.shadowRoot);
+      <div class="list">${this.list()}</div><div class="toast" role="status"></div></div>`, this.shadowRoot);
     if (!this.loading && this.shown.length) this.dispatchEvent(new CustomEvent('library-shown'));
   }
 }

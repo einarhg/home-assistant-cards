@@ -15,14 +15,16 @@ import { floorplanPanel } from './floorplan-panel.mts';
 import { mapActions } from './map-actions.mts';
 import { mapFloors } from './floors.mts';
 import { mapSky } from './sky.mts';
+import { accessOnMap, accessOnPanel, accessOnSmallCards, reachOnPhone } from './access.mts';
+import { rightTargetOnMap, rightTargetOnPanel, rightTargetOnSmallCards } from './right-target.mts';
 
 export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   'robot-panel': [...robotPanel, ...largerTextOnRobot],
-  'fancy-cards': [...fancyCards, ...smallCards, ...films],
-  'room-panel': roomPanel,
+  'fancy-cards': [...fancyCards, ...smallCards, ...rightTargetOnSmallCards, ...accessOnSmallCards, ...films],
+  'room-panel': [...roomPanel, ...rightTargetOnPanel, ...accessOnPanel],
   'home-settings': homeSettings,
   'lights-panel': lightsPanel,
   'home-health': [...homeHealth, ...largerTextOnHealth],
   'laundry-panel': laundryPanel,
-  'floorplan-panel': [...floorplanPanel, ...mapSky, ...mapActions, ...mapFloors, ...chores, ...filmsOnMap, ...largerTextOnMap],
+  'floorplan-panel': [...floorplanPanel, ...mapSky, ...mapActions, ...mapFloors, ...chores, ...rightTargetOnMap, ...accessOnMap, ...reachOnPhone, ...filmsOnMap, ...largerTextOnMap],
 };

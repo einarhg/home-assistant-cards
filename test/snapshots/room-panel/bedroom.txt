@@ -14,8 +14,8 @@
 <div class="chips">
 <div class="chip">
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>6°</div>
-<div class="chip" data-act="nav" data-path="alarm" style="cursor:pointer">
-<ha-icon icon="mdi:alarm"></ha-icon>07:00</div></div></div>
+<button class="chip" data-act="nav" data-path="alarm">
+<ha-icon icon="mdi:alarm"></ha-icon>07:00</button></div></div>
 <div class="card therm">
 <div class="dial">
 <svg viewBox="-12 -12 224 204">
@@ -81,11 +81,11 @@
 <div class="hv"><b>42%</b><span>Humidity</span></div>
 <div class="spark">
 <svg preserveAspectRatio="none" viewBox="0 0 200 60"></svg></div></div></div>
-<div class="toast"></div>
+<div class="toast" role="status"></div>
 
 ## Buttons
 [0] data-act=nav data-path=alarm "07:00"
-  tap 1: button text ""; button class "rb back"; html -93 +63 b2b9eebf
+  tap 1: button text ""; button class "rb back"; html -93 +65 bd11e0cb
     - <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,160,80,.26),rgba(0,0,0,0) 62%)"></div>
     - <div class="root with-cov">
     - <div class="head">
@@ -97,7 +97,7 @@
     - <text class="tg" fill="#fff" font-size="15" opacity=".75" text-anchor="middle" x="100" y="136">target 19.0°</text>
     + <text class="tg" fill="#fff" font-size="15" opacity=".75" text-anchor="middle" x="100" y="136">target 25.0°</text>
 [2] data-act=nav data-path=covers "Curtains"
-  tap 1: html -88 +27 80fe1fdf
+  tap 1: html -88 +27 17a5ea9c
     - <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,160,80,.26),rgba(0,0,0,0) 62%)"></div>
     - <div class="root with-cov">
     - <div class="head">

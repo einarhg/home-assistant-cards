@@ -28,7 +28,7 @@ import { PlanModel } from './model.ts';
 import type { MapHass } from './model.ts';
 import { MusicPart } from './music-part.ts';
 import { OverlayPart } from './overlay-part.ts';
-import { pageHtml } from './page.ts';
+import { pageHtml, reveal } from './page.ts';
 import { PopupPart } from './popup-part.ts';
 import { RobotPart } from './robot-part.ts';
 import { ScreenPart } from './screen-part.ts';
@@ -43,7 +43,7 @@ import { TabsPart } from './tabs-part.ts';
 export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   vacuumControl = new VacuumControl(this);
   /** The first tap on a button that needs two. */
-  confirm = new ConfirmTap(() => this.redraw());
+  confirm = new ConfirmTap(() => this.redraw(), { root: this.shadowRoot });
   /** Targets just set in a room's sheet or in Climate. */
   targets = new ThermostatTargets(this);
 
@@ -132,12 +132,35 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   /** Shows another floor. */
   showFloor(id: string) {
     if (this.floor.id === id) return;
+    this.confirm.clear();
     this.overlay.close({ atOnce: true });
     this.robots.forEach((robot) => robot.reset());
     this.pickFloor(id);
     this.room = undefined;
     this.built = false;
     this.redraw();
+  }
+
+  /** The floor that a room is drawn on. */
+  private floorWith(room: string | undefined) {
+    return this.home.floors.find(({ rooms }) => rooms.some(({ id }) => id === room));
+  }
+
+  /** The room is on the floor that shows, or on none: then it is in the lists of every floor. */
+  isHere(room: string | undefined) {
+    return (this.floorWith(room) ?? this.floor) === this.floor;
+  }
+
+  /**
+   * A room was picked for the side panel, on the plan or in a list of all rooms. Its floor shows with it, and `control`, the first
+   * thing to use there, where the panel is below the plan.
+   */
+  pick(room: string, control?: string) {
+    const floor = this.floorWith(room);
+    if (floor) this.showFloor(floor.id);
+    this.picked = room;
+    this.redraw();
+    if (control && this.matches('.isport,.stacked')) reveal(this.shadowRoot, control);
   }
 
   /** The room a robot is in, from its place on the plan. */
@@ -211,7 +234,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
 
   /** Opens a room's sheet, on its floor; nothing closes it. */
   showRoom(id: string | undefined) {
-    const floor = this.home.floors.find((f) => f.rooms.some((room) => room.id === id));
+    const floor = this.floorWith(id);
     if (floor) this.showFloor(floor.id);
     this.room = this.floor.rooms.find((room) => room.id === id);
     this.picked = id;
@@ -225,8 +248,17 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.showRoom(undefined);
   }
 
+  /** Closes what lies over the tab, a popup before a list of all rooms. False when nothing does. */
+  closeTop() {
+    if (this.popup.panel) this.popup.close();
+    else if (this.overlay.shown) this.overlay.close();
+    else return false;
+    return true;
+  }
+
   /** The tabs are one map: what it shows, the side panel and what a tap on a room does change. */
   showTab(tab: Tab) {
+    this.confirm.clear();
     this.overlay.close();
     this.media.close();
     this.shadowRoot.getElementById('root')?.scrollTo({ top: 0 }); // on a phone the panel may cover the plan

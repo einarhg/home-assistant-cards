@@ -83,6 +83,12 @@ function roomFrom(known: Lookup, area: string, about: Area, ask: Ask): RoomSetti
   };
 }
 
+/** What an area has for a room, as a first guess. */
+export function roomForArea(hass: SetupHass, area: string): RoomSettings | undefined {
+  const about = hass.areas?.[area];
+  return about ? roomFrom(lookup(hass), area, about, () => {}) : undefined;
+}
+
 /** The devices a card has something for, and the people. `roomOf`: the rooms by their area. */
 function devicesFrom(hass: SetupHass, { of }: Lookup, roomOf: ReadonlyMap<string, string>, ask: Ask) {
   const devices: AnyDevice[] = [];

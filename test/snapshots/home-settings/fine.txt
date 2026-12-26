@@ -8,7 +8,8 @@
 <header>
 <h2>
 <ha-icon icon="mdi:home-edit"></ha-icon>Home cards</h2><span>Set up</span></header>
-<p>9 rooms, 13 devices, 1 floor. The settings have no mistakes.</p>
+<p>9 rooms, 13 devices, 1 floor. The settings can be read, but some of what they name has to be repaired.</p>
+<h3 class="repair">Needs repair</h3>
 <details>
 <summary>Not in Home Assistant <b>48</b></summary>
 <ul>
@@ -60,15 +61,17 @@
 <li>light.demo_bathroom_ceiling (plan.floors[0].rooms.bathroom.lamps[0].lights[0])</li>
 <li>light.demo_outdoor_stringlight (plan.floors[0].rooms.balcony.lamps[0].lights[0])</li>
 <li>light.demo_christmas_light (plan.floors[0].rooms.balcony.lamps[1].lights[0])</li></ul></details>
+<h3 class="away">Offline now</h3>
 <details>
 <summary>Unavailable right now <b>6</b></summary>
 <ul>
-<li>sensor.demo_washing_machine_program_progress</li>
-<li>sensor.demo_washing_machine_remaining_program_time</li>
-<li>button.demo_washing_machine_start</li>
-<li>button.demo_washing_machine_pause</li>
-<li>button.demo_washing_machine_abort</li>
-<li>light.demo_hue_lightstrip_plus_1</li></ul></details>
+<li>sensor.demo_washing_machine_program_progress (devices[1].entities.progress)</li>
+<li>sensor.demo_washing_machine_remaining_program_time (devices[1].entities.time_left)</li>
+<li>button.demo_washing_machine_start (devices[1].entities.start)</li>
+<li>button.demo_washing_machine_pause (devices[1].entities.pause)</li>
+<li>button.demo_washing_machine_abort (devices[1].entities.stop)</li>
+<li>light.demo_hue_lightstrip_plus_1 (plan.floors[0].rooms.office.lamps[2].lights[0])</li></ul></details>
+<h3 class="more">Works, and could do more</h3>
 <details>
 <summary>Lights that are not on the plan <b>5</b></summary>
 <ul>
@@ -93,11 +96,12 @@
 <li>switch.demo_coffee_machine</li>
 <li>switch.demo_office_fan</li></ul></details>
 <nav>
-<button data-a="copy">Copy</button>
+<button class="primary" data-a="ask">Ask an LLM</button>
 <button data-a="rooms">Rooms</button>
 <button data-a="texts">Texts</button>
-<button class="primary" data-a="edit">Edit</button></nav></article></main>
-<div class="toast"></div>
+<button data-a="edit">Edit</button>
+<button data-a="copy">Copy</button></nav></article></main>
+<div class="toast" role="status"></div>
 
 ## Buttons
 [0] data-a=rooms "Rooms"

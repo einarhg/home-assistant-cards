@@ -1,6 +1,6 @@
 // The CSS of the music library window.
 
-import { SKY, SKY_INK, boxSizingCss, controlResetCss, u } from '../../ui/styles.ts';
+import { SKY, SKY_INK, boxSizingCss, controlResetCss, stillCss, u } from '../../ui/styles.ts';
 
 export const CSS = [
   `:host{position:absolute;top:0;left:0;right:0;bottom:0;z-index:4;display:block;--u:1vmin;color:#fff;
@@ -41,17 +41,18 @@ export const CSS = [
   `.list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:${u(2)};padding-bottom:${u(5)}}`,
   `.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:${u(2.6)} ${u(2.4)}}`,
   '@media (orientation:landscape){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}',
-  '.tile{position:relative;min-width:0;cursor:pointer}',
+  '.tile{position:relative;min-width:0}',
+  ':is(.tile,.cover,.tt,.row){text-align:left}:is(button.tile,.cover,button.tt){display:block;width:100%}',
   `.th{position:relative;width:100%;padding-top:100%;border-radius:${u(2.6)};overflow:hidden;background:rgba(255,255,255,.1);transition:transform .12s}`,
   `.th ha-icon{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);--mdc-icon-size:${u(10)};opacity:.45}`,
   '.th img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;display:block}',
   '.tile.round .th{border-radius:50%}',
-  '.tile:active .th{transform:scale(.95)}',
+  ':is(button.tile,.cover):active .th{transform:scale(.95)}',
   `.tname{font-size:${u(3.1)};font-weight:600;margin-top:${u(1.2)};line-height:1.2;max-height:2.4em;overflow:hidden}`,
   `.more{position:absolute;top:${u(1.2)};right:${u(1.2)};width:${u(9)};height:${u(9)};border-radius:50%;
     background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}`,
   `.more ha-icon{--mdc-icon-size:${u(5)}}`,
-  `.row{display:flex;align-items:center;width:100%;padding:${u(1.4)} ${u(0.6)};border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer}`,
+  `.row{display:flex;align-items:center;width:100%;padding:${u(1.4)} ${u(0.6)};border-bottom:1px solid rgba(255,255,255,.07)}`,
   `.row .th{width:${u(11)};height:${u(11)};padding-top:0;flex:none;border-radius:${u(1.6)}}`,
   `.row .th ha-icon{--mdc-icon-size:${u(6)}}`,
   `.rt{flex:1;min-width:0;margin-left:${u(2.4)}}`,
@@ -73,6 +74,7 @@ export const CSS = [
     box-shadow:0 ${u(1)} ${u(4)} rgba(0,0,0,.4)}`,
   '.toast.on{opacity:1}',
   '.toast.err{background:#e5484d;color:#fff}',
+  stillCss,
 ].join('');
 
 /** Over a page: no frame, large covers, and buttons that stand out from what is behind them. */
@@ -99,10 +101,14 @@ export const EMBEDDED_CSS = `
   .th{border-radius:14px;box-shadow:0 6px 20px #0007}
   .tt{padding-top:7px;min-height:44px;text-shadow:0 1px 4px #060b1c,0 0 12px #060b1c}
   .tname{position:relative;margin:0;font-weight:500;line-height:1.3;white-space:nowrap;text-overflow:ellipsis}
+  .cover{position:relative}
+  .cover .go{position:absolute;right:8px;bottom:8px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#0a1024cc;
+    --mdc-icon-size:18px}
+  .cover .mi{width:18px;height:18px}
   .tt[data-a] .tname{width:fit-content;max-width:100%;padding-right:16px}
   .tname ha-icon{position:absolute;top:0;right:-2px;--mdc-icon-size:17px;color:#8ea0c4}
   .tby{font-size:13px;line-height:1.3;color:#a9b7d2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .round{text-align:center}
+  .tile.round{text-align:center}
   .msg{padding:24px 0;font-size:15px}
   .toast{bottom:14px}
   @media(max-width:599px){.bar nav button{font-size:13px;padding:0 2px}}

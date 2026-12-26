@@ -83,7 +83,7 @@ export function restHtml(
   });
   return html`<div class="pl rest" data-ent=${id}><div class="pl-in"><div class="pl-top">
       <button class="pl-art${p.art ? ' pic' : ''}" data-pl="lib" aria-label=${say('Music library')} style=${picture(p.art)}>${haIcon('mdi:music')}</button>
-      <div class="pl-tt" data-pl="lib"><div class="pl-k"><span>${p.status}${name ? ` · ${name}` : ''}</span></div>
+      <div class="pl-tt" data-pl="lib" role="button" tabindex="0"><div class="pl-k"><span>${p.status}${name ? ` · ${name}` : ''}</span></div>
         <div class="pl-t">${p.title}</div><div class="pl-s">${p.subtitle || '\u00a0'}</div></div>
       ${p.idle ? '' : html`<button class="rest-go" data-pl="pp" aria-label=${say('Play')}>${ICONS.play}</button>`}</div>
     ${covers.length || tiles.length ? html`<div class="rest-row">${covers}${tiles}</div>` : ''}</div></div>`;

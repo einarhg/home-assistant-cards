@@ -418,15 +418,16 @@
 <div class="seg floors" aria-label="Floor" role="group">
 <button class="on" aria-pressed="true" data-floor="main">Haus</button>
 <button class="" aria-pressed="false" data-floor="loft">Dachboden</button></div>
-<div id="overlay" class="overlay"></div></div>
+<div id="overlay" class="overlay" role="group" tabindex="-1"></div></div>
 <div id="rail" class="side">
+<button class="grip" aria-expanded="false" aria-label="More below the map"><i></i></button>
 <div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
 <div class="pl-top">
 <button class="pl-art" aria-label="Music library" data-pl="lib">
 <ha-icon icon="mdi:music"></ha-icon></button>
-<div class="pl-tt" data-pl="info">
+<div class="pl-tt" data-pl="info" role="button" tabindex="0">
 <div class="pl-k"><span class="eq"><i style="animation-delay:-0.00s"></i><i style="animation-delay:-0.23s"></i><i style="animation-delay:-0.46s"></i><i style="animation-delay:-0.69s"></i><i style="animation-delay:-0.92s"></i></span><span>Now playing · Lounge</span></div>
 <div class="pl-t">Play That Funky Music</div>
 <div class="pl-s">Wild Cherry</div></div></div>
@@ -463,7 +464,7 @@
 <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
 <input class="pl-v" aria-label="Volume" max="100" min="0" step="1" style="--p:40%" type="range" value="40"></div></div></div></div>
 <div id="rc-wx" class="card rc">
-<div class="wx-now" data-more="weather.demo_forecast_home">
+<div class="wx-now" data-more="weather.demo_forecast_home" role="button" tabindex="0">
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>
 <div class="wx-t">-2°</div>
 <div class="rc-grow">
@@ -509,8 +510,8 @@
 <ha-icon icon="mdi:weather-sunny"></ha-icon><span class="wx-lo">0°</span><span class="wx-bar"><i style="left:57%;right:43%"></i></span><span class="wx-hi">0°</span><span class="wx-w" title="Wind 6 m/s N">
 <ha-icon icon="mdi:navigation" style="rotate:201deg"></ha-icon>6</span></div></div></div>
 <div id="rc-vac" class="card rc">
-<button class="pb rc-vb" aria-label="Clean everywhere" data-robot="robot" data-vac="all"><span class="rc-vi">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">Vacuum everywhere</span><span class="rc-vs">Charged · 100%</span></span>
+<button class="pb rc-vb" aria-label="Clean everywhere · Haus" data-robot="robot" data-vac="all"><span class="rc-vi">
+<ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">Vacuum everywhere · Haus</span><span class="rc-vs">Charged · 100%</span></span>
 <ha-icon class="rc-vc" icon="mdi:play"></ha-icon></button></div>
 <div id="rc-act" class="card rc">
 <button class="abtn" data-action="script.demo_goodnight">
@@ -548,7 +549,7 @@
 <ha-icon icon="mdi:close"></ha-icon></button>
 <div id="wbox" class="wbox"></div></div></div>
 <div id="sky" class="sky"></div>
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status"></div>
 
 ## Buttons
 [0] data-floor=main "Haus"

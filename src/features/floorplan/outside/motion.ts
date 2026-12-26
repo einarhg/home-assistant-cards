@@ -35,4 +35,4 @@ export function keepTime(element: Element) {
 export const motionCss = `
   @keyframes glide{from{transform:var(--from)}to{transform:var(--to)}}
   .gliding{transform-origin:0 0;transform:var(--from);visibility:var(--weather,visible);animation:glide linear infinite;will-change:transform}
-  @media(prefers-reduced-motion:reduce){.gliding{animation:none;will-change:auto}}`;
+  @media(prefers-reduced-motion:reduce){.gliding{will-change:auto}}`;

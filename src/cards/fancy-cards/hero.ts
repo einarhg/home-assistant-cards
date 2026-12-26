@@ -12,7 +12,7 @@ import { lockDoor } from '../../features/actions/actions.ts';
 import { greetedName, homeFacts } from '../../features/warnings/facts.ts';
 import { devicesOf, lampsOf } from '../../home/home.ts';
 import { outsideReading } from '../../home/rooms.ts';
-import { attributes, html } from '../../ui/html.ts';
+import { html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { FancyCard, fancyCss } from './base.ts';
 import { skyPhase, skyPicture } from './hero-sky.ts';
@@ -64,9 +64,11 @@ class HeroCard extends FancyCard {
               ${description ? html`<div class="wx">${description}</div>` : ''}
             </div>` : ''}
           </div>
-          <div class="chips">${homeFacts(hass, home).map(({ icon, text, tone, hint, tap }) =>
-            html`<div class="chip ${tone}" ${attributes(tap ? { 'data-act': tap.do, 'data-id': tap.do === 'emptied' ? tap.appliance.id : tap.entity } : {})}>${
-              haIcon(icon)}<span>${text}${hint ? ' · ' + hint : ''}</span></div>`)}</div>
+          <div class="chips">${homeFacts(hass, home).map(({ icon, text, tone, hint, tap }) => {
+            const words = html`${haIcon(icon)}<span>${text}${hint ? ' · ' + hint : ''}</span>`;
+            if (!tap) return html`<div class="chip ${tone}">${words}</div>`;
+            return html`<button class="chip ${tone}" data-act=${tap.do} data-id=${tap.do === 'emptied' ? tap.appliance.id : tap.entity}>${words}</button>`;
+          })}</div>
         </div>
       </div></ha-card>`;
   }
@@ -87,14 +89,13 @@ class HeroCard extends FancyCard {
         .chips{display:flex;flex-wrap:wrap;gap:8px}
         .chip{display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;
           background:rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-          border:1px solid rgba(255,255,255,.22);font-size:13px;font-weight:500;text-shadow:none}
+          border:1px solid rgba(255,255,255,.22);font-family:inherit;color:inherit;font-size:13px;font-weight:500;text-shadow:none}
         .chip.warn{background:rgba(255,170,60,.3);border-color:rgba(255,190,100,.6)}
         .chip.good{background:rgba(70,220,140,.28);border-color:rgba(120,240,170,.55)}
         .chip.live{background:rgba(60,190,255,.3);border-color:rgba(120,215,255,.6);animation:flicker 2.2s ease-in-out infinite}
         .chip[data-act]{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;
           transition:transform .12s,background .2s}
         .chip[data-act]:active{transform:scale(.95)}
-        @media(prefers-reduced-motion:reduce){svg *{animation:none!important}}
         @media(max-width:520px){.big{font-size:48px}.name{font-size:28px}}`;
 
   override onAction({ act, id = '' }: DOMStringMap) {

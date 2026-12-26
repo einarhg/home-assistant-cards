@@ -15,11 +15,11 @@ class RoomsCard extends FancyCard {
   }
 
   override onAction(d: DOMStringMap) {
-    if (d.act === 'toggle') toggleTile(this, d.ent);
+    if (d.act === 'toggle') toggleTile(this, d.id);
   }
 
   override render() {
-    const tiles = this.home.lit.map((room) => roomTile(this.hass, room, { 'data-act': 'toggle', 'data-ent': room.light }, 'currentColor'));
+    const tiles = this.home.lit.map((room) => roomTile(this.hass, room, { 'data-act': 'toggle', 'data-id': room.id }, 'currentColor'));
     return html`<ha-card style="background:none;box-shadow:none;border:none"><div class="grid">${tiles}</div></ha-card>`;
   }
 
@@ -33,6 +33,7 @@ class RoomsCard extends FancyCard {
         .rt.on{background:linear-gradient(180deg,color-mix(in srgb,var(--g) 24%,transparent),color-mix(in srgb,var(--g) 5%,transparent));
           border-color:color-mix(in srgb,var(--g) 45%,transparent);
           box-shadow:0 0 20px color-mix(in srgb,var(--g) 20%,transparent)}
+        .rt.na .bulb{opacity:.35}
         .rt:hover{transform:translateY(-2px)}.rt:active{transform:scale(.97)}
         .ic{position:absolute;top:10px;left:12px;opacity:.55}
         .bulb{width:58px;height:58px;margin:6px auto 0;display:block}

@@ -100,6 +100,7 @@ function formatHtml(html: string) {
       css = c;
       return '<style></style>';
     })
+    .replace(/(home-assistant-cards\/blob\/)[^/"]+/g, '$1main') // a release links to its own guides
     .replace(/"data:([\w/+.-]+);base64,[^"]*"/g, (m, type) => `"data:${type} ${sha8(m)}"`);
   const text = squash(body)
     .replace(/>\s+</g, '><')
@@ -155,9 +156,16 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
         page.setDefaultTimeout(10_000); // something that never comes fails soon
         return page;
       };
-      let page = await open();
+      let page = await open(), used = false, reducing = false;
       for (let item = next(); item; item = next()) {
-        const { scenario, name, check, moves } = item;
+        const { scenario, name, check, moves, still = false } = item;
+        // Safari's engine keeps what a style said about movement as long as the page lives: one that asks for less gets a page of its own.
+        if (used && still || reducing) {
+          await page.close();
+          page = await open();
+        }
+        used = true;
+        reducing = still;
         const sc = fixture.scenarios.find((s) => s.name === scenario);
         try {
           if (!sc) throw new Error('missing fixture');

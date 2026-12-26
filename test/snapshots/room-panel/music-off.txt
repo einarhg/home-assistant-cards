@@ -13,7 +13,7 @@
 <div class="pl-top">
 <button class="pl-art" aria-label="Music library" data-pl="lib">
 <ha-icon icon="mdi:music"></ha-icon></button>
-<div class="pl-tt" data-pl="info">
+<div class="pl-tt" data-pl="info" role="button" tabindex="0">
 <div class="pl-k"><span>Off · Lounge</span></div>
 <div class="pl-t">Nothing playing</div>
 <div class="pl-s">Pick a playlist, station or album</div></div></div>
@@ -48,7 +48,7 @@
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path d="M12 3v8"></path>
 <path d="M6.4 6.6a8 8 0 1 0 11.2 0"></path></svg></button></div></div></div></div>
-<div class="toast"></div>
+<div class="toast" role="status"></div>
 
 ## Buttons
 [0] data-pl=info "Off · Lounge Nothing playingPick a playlist, station or album"

@@ -18,7 +18,7 @@ function speakerButton(home: Home, hass: HassStates | undefined, id: string, cur
   const look = [id === current && 'on', id === moving && id !== current && 'pend'].filter(Boolean).join(' ');
   const { icon = stateObj(hass, id)?.attributes?.device_class === 'tv' ? 'mdi:television' : 'mdi:speaker' }
     = devicesOf(home, 'player').find(({ entity }) => entity === id) ?? {};
-  return html`<button data-mu="spk" data-ent=${id} class=${look}>${haIcon(icon)}${speakerName(home, hass, id)}</button>`;
+  return html`<button data-mu="spk" data-ent=${id} class=${look} aria-pressed=${id === current}>${haIcon(icon)}${speakerName(home, hass, id)}</button>`;
 }
 
 export class MusicPart {

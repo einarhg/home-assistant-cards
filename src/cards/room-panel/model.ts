@@ -12,7 +12,7 @@ import { roomScenes } from '../../devices/light/scenes.ts';
 import { filmOn, filmSetup } from '../../devices/player/film.ts';
 import { dangerOf, detectorsOf, wordsOf } from '../../devices/detector.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
-import { mapChange, readVacuum, roomZones } from '../../devices/vacuum/index.ts';
+import { cleanRoomText, everywhereKey, everywhereText, mapChange, readVacuum, roomZones } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { lampsIn, lightRows } from '../../features/lights/model.ts';
 import { readPlayer } from '../../features/music/music.ts';
@@ -155,13 +155,18 @@ export function homePage(
       return !change || readVacuum(hass, vacuum).cleaning || (!change.another && !change.gone.includes(room.id));
     }).map((vacuum) => {
       const state = readVacuum(hass, vacuum);
+      const zone = zoneOf(hass, home, room, vacuum);
       return {
-        id: vacuum.id, cleaning: state.cleaning, single: zoneOf(hass, home, room, vacuum) != null,
+        id: vacuum.id, cleaning: state.cleaning, offline: state.offline,
+        name: state.cleaning ? say('Stop & go home') : state.paused ? say('Resume')
+          : zone == null ? everywhereText(home, vacuum, say('Vacuum everywhere')) : cleanRoomText(hass, home, vacuum, zone),
+        /** It cleans everywhere, which takes a second tap. */
+        twoTaps: zone == null && !state.cleaning && !state.paused, armed: armed === everywhereKey(vacuum),
         text: pressed(vacuum) || (state.offline && isMissing(stateOf(hass, vacuum.entities?.status)) ? '–' : state.text),
       };
     }),
-    actions: actionsOn(home, 'room-panel', room).map(({ run, key, name, icon = 'mdi:gesture-tap-button' }) =>
-      ({ key, icon, on: stateOf(hass, run) === 'on', name: armed === key ? say('Tap again') : name })),
+    actions: actionsOn(home, 'room-panel', room).map(({ run, key, name, icon = 'mdi:gesture-tap-button', confirm: twoTaps }) =>
+      ({ key, icon, name, twoTaps, on: stateOf(hass, run) === 'on', armed: armed === key })),
     // the player while something is loaded, in the humidity's place
     player: player && !readPlayer(hass, player).idle ? player : null,
     humidity: roomReadings(hass, room).humidity,

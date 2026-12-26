@@ -142,7 +142,8 @@ export class HealthCard extends BaseCard<Config, Hass> {
     const count = (category: string) => rows.filter((g) => g.category === category).length;
     if (path) { // the short one, for a dashboard
       const all = say('View all ({n})', { n: rows.length - count('ignored') });
-      return html`<main><article><header><h2>${say('Home health')}</h2><small>${say('{n} need attention', { n: count('attention') })}</small></header>
+      return html`<main><article><header><h2>${say('Home health')}</h2><small>${
+        count('attention') ? say('{n} need attention', { n: count('attention') }) : say('Nothing needs attention')}</small></header>
         ${this.list(rows.filter((g) => !g.power && g.category !== 'ignored').slice(0, 4), now)}
         <button class="link" data-a="nav" data-path=${path}>${all} ${haIcon('mdi:arrow-right')}</button>
         </article></main>`;

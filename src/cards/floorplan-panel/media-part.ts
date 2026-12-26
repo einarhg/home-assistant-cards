@@ -183,6 +183,7 @@ export class MediaPart {
 
   readonly overlay: Overlay = {
     name: 'over-music',
+    title: () => say('Music library'),
     html: () => html`${this.library}${backToMap()}`,
     closed: () => {
       this.library = null;

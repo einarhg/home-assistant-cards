@@ -28,7 +28,7 @@
 <ha-icon icon="mdi:pause"></ha-icon></button>
 <button class="rb dis" aria-label="Close" data-act="cover" data-do="close_cover" data-k="1" disabled="">
 <ha-icon icon="mdi:arrow-collapse-horizontal"></ha-icon></button></div></div></div></div>
-<div class="toast"></div>
+<div class="toast" role="status"></div>
 
 ## Buttons
 [0] data-act=cover data-do=open_cover data-k=0 ""

@@ -23,7 +23,7 @@
 <div id="date" class="h2">Sunday, December 20</div></div>
 <div class="hsep"></div>
 <div id="sum" class="sum">
-<div id="sum1" class="s1">Smoke detector offline · Landing (+1 more).</div>
+<button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span>Smoke detector offline · Landing (+1 more).</span></button>
 <div id="sum2" class="s2">71.3° inside · 39° outside</div></div>
 <nav class="panels" aria-label="Screens">
 <button data-tab="home">
@@ -383,15 +383,16 @@
 <div class="seg floors column" aria-label="Floor" role="group">
 <button class="on" aria-label="Downstairs" aria-pressed="true" data-floor="ground" title="Downstairs">1</button>
 <button class="" aria-label="Upstairs" aria-pressed="false" data-floor="upper" title="Upstairs">2</button></div>
-<div id="overlay" class="overlay"></div></div>
+<div id="overlay" class="overlay" role="group" tabindex="-1"></div></div>
 <div id="rail" class="side">
+<button class="grip" aria-expanded="false" aria-label="More below the map"><i></i></button>
 <div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.kitchen">
 <div class="pl-in">
 <div class="pl-top">
 <button class="pl-art" aria-label="Music library" data-pl="lib">
 <ha-icon icon="mdi:music"></ha-icon></button>
-<div class="pl-tt" data-pl="info">
+<div class="pl-tt" data-pl="info" role="button" tabindex="0">
 <div class="pl-k"><span class="eq"><i style="animation-delay:-0.00s"></i><i style="animation-delay:-0.23s"></i><i style="animation-delay:-0.46s"></i><i style="animation-delay:-0.69s"></i><i style="animation-delay:-0.92s"></i></span><span>Now playing · Kitchen</span></div>
 <div class="pl-t">Morning Song</div>
 <div class="pl-s">The Examples</div></div></div>
@@ -428,22 +429,22 @@
 <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
 <input class="pl-v" aria-label="Volume" max="100" min="0" step="1" style="--p:30%" type="range" value="30"></div></div></div></div>
 <div id="rc-wx" class="card rc">
-<div class="wx-now" data-more="weather.home">
+<div class="wx-now" data-more="weather.home" role="button" tabindex="0">
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>
 <div class="wx-t">39°</div>
 <div class="rc-grow">
 <div class="wx-c">Partly cloudy</div>
 <div class="rc-s">Wind 9 mph · 60% humidity</div></div></div></div>
 <div id="rc-vac" class="card rc">
-<button class="pb rc-vb" aria-label="Clean everywhere · Dusty" data-robot="robot-down" data-vac="all"><span class="rc-vi">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">Dusty everywhere</span><span class="rc-vs">Docked</span></span>
+<button class="pb rc-vb" aria-label="Clean everywhere · Downstairs · Dusty" data-robot="robot-down" data-vac="all"><span class="rc-vi">
+<ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">Dusty everywhere · Downstairs</span><span class="rc-vs">Docked</span></span>
 <ha-icon class="rc-vc" icon="mdi:play"></ha-icon></button>
 <button class="pb rc-vb go" aria-label="Send the vacuum home · Sweeps" data-robot="robot-up" data-vac="home"><span class="rc-vi">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">Send Sweeps home</span><span class="rc-vs">Cleaning · 64%</span></span>
 <ha-icon class="rc-vc" icon="mdi:home-import-outline"></ha-icon></button></div>
 <div id="rc-act" class="card rc">
 <button class="abtn" data-action="script.garage_door">
-<ha-icon icon="mdi:garage"></ha-icon>Garage</button>
+<ha-icon icon="mdi:garage"></ha-icon><span class="taps" data-other="Tap again"><span>Garage</span></span></button>
 <button class="abtn" data-action="scene.away">
 <ha-icon icon="mdi:exit-run"></ha-icon>Out</button>
 <button class="abtn" data-action="lights-off">
@@ -455,8 +456,8 @@
 <div id="lights-room" class="card lt"></div>
 <div id="chore-vac" class="card rc cl">
 <div class="seg" aria-label="Robot" role="group">
-<button class="on" data-cl="robot" data-e="robot-down">Dusty</button>
-<button class="" data-cl="robot" data-e="robot-up">Sweeps</button></div>
+<button class="on" aria-pressed="true" data-cl="robot" data-e="robot-down">Dusty</button>
+<button class="" aria-pressed="false" data-cl="robot" data-e="robot-up">Sweeps</button></div>
 <div class="cl-top">
 <svg class="bot" aria-label="Dusty" role="img" viewBox="0 0 64 64">
 <defs>
@@ -518,21 +519,21 @@
 <ha-icon icon="mdi:close"></ha-icon></button>
 <div id="wbox" class="wbox"></div></div></div>
 <div id="sky" class="sky"></div>
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status"></div>
 
 ## Buttons
 [0] data-e=robot-down data-cl=robot "Dusty"
-  tap 1: html -6 +5 b16d2873
+  tap 1: html -6 +7 ce98abc6
     - <polygon id="fl-1" class="floor pick" data-room="1" points="210,40 635,40 635,380 210,380"></polygon>
     + <polygon id="fl-1" class="floor" data-room="1" points="210,40 635,40 635,380 210,380"></polygon>
     - <div id="rc1" class="rchip pick" aria-pressed="true" data-room="1" role="button" style="left:45.745%;top:34.000%" tabindex="0">
     + <div id="rc1" class="rchip" aria-pressed="false" data-room="1" role="button" style="left:45.745%;top:34.000%" tabindex="0">
 [1] data-e=robot-up data-cl=robot "Sweeps"
-  tap 1: button class "on"; html -23 +26 c12edcfd
+  tap 1: status ""; button class "on"; html -306 +220 e551623d
+    - <canvas id="ground0" class="ground front" height="170" style="left: calc(50% + calc(var(--k)*-725px)); width: calc(var(--k)*1454.8px); top: calc(50% + calc(va…
+    + <canvas id="ground0" class="ground front" height="153" style="left: calc(50% + calc(var(--k)*-595px)); width: calc(var(--k)*1196px); top: calc(50% + calc(var(…
     - <div id="plan" class="plan" style="width: 724.74px; height: 771px;">
-    + <div id="plan" class="plan run" style="width: 724.74px; height: 771px;">
-    - <polygon id="fl-0" class="floor" data-room="0" points="40,40 210,40 210,380 40,380"></polygon>
-    - <polygon id="fl-1" class="floor pick" data-room="1" points="210,40 635,40 635,380 210,380"></polygon>
+    - <svg class="map" preserveAspectRatio="xMidYMid meet" viewBox="0 0 940 1000">
 [2] data-cl=go "Clean kitchen"
   tap 1: call vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}; html -2 +2
     - <span class="rc-vs">Docked</span></span>

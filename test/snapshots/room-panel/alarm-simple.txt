@@ -25,12 +25,12 @@
 <ha-icon icon="mdi:plus"></ha-icon></button></div></div>
 <button class="pill al-on on" aria-pressed="true" data-act="alarm" data-k="0">
 <ha-icon icon="mdi:alarm"></ha-icon><span>Alarm on</span></button></div></div></div>
-<div class="toast"></div>
+<div class="toast" role="status"></div>
 
 ## Buttons
 [0] data-act=alarm data-k=0 "Alarm on"
-  tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.demo_wake_up"}; button text "Alarm off"; button class "pill al-on"; html -4 +4 ada9764a
+  tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.demo_wake_up"}; button text "Alarm off"; button class "pill al-on"; html -5 +5 1103b8f9
+    - <span>Bedroom</span></div>
+    + <span>Changing the time turns it on</span></div>
     - <div class="al-c on">
     + <div class="al-c">
-    - <button class="pill al-on on" aria-pressed="true" data-act="alarm" data-k="0">
-    - <ha-icon icon="mdi:alarm"></ha-icon>

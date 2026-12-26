@@ -9,12 +9,16 @@
 <h2>
 <ha-icon icon="mdi:home-edit"></ha-icon>Home cards</h2><span>Rooms</span></header>
 <div class="room">
+<label>Area in Home Assistant
+<select name="area">
+<option selected="" value="">None</option>
+<option value="kitchen">Kitchen</option></select></label>
 <label>Room name
-<input name="name" placeholder="" required=""></label>
+<input name="name" required=""></label>
 <label>Light or switch
 <select name="light">
 <option selected="" value="">None</option>
-<option value="light.demo_kitchen">light.demo_kitchen</option></select></label>
+<option value="light.demo_kitchen">light.demo_kitchen · On</option></select></label>
 <label>Thermostat
 <select name="climate">
 <option selected="" value="">None</option>
@@ -24,7 +28,7 @@
 <nav>
 <button data-a="cancel">Cancel</button>
 <button class="primary" data-a="save" disabled="">Save</button></nav></article></main>
-<div class="toast"></div>
+<div class="toast" role="status"></div>
 
 ## Buttons
 

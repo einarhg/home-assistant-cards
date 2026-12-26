@@ -163,8 +163,8 @@ test('the report says who uses a module, why one isn’t used, and which is nowh
   await use(t, settings.modules);
   assert.deepEqual(said(settings), [
     'Private modules that don’t work. Their devices work as without them: old-dryer: facts() gives string, expected a list',
-    'Private modules: xiaomi-miot: used by Sweeps. The cards have this module too. Delete yours when theirs does all you need | spare: no device asks for it',
     'Ask for a module that is nowhere: Dusty: "gone" | Cat feeder: "cat-feeder"',
+    'Private modules: xiaomi-miot: used by Sweeps. The cards have this module too. Delete yours when theirs does all you need | spare: no device asks for it',
   ]);
 });
 

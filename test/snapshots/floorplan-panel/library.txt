@@ -43,7 +43,7 @@
 <div id="around" class="around">
 <canvas id="ground0" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(var(--k)*-735px)); height: calc(var(--k)*1472.6px);" width="201"></canvas>
 <canvas id="ground1" class="ground"></canvas></div>
-<div id="plan" class="plan" style="width: 938px; height: 703.5px;">
+<div id="plan" class="plan" inert="" style="width: 938px; height: 703.5px;">
 <svg class="map" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1280 960">
 <g transform="translate(0 0)">
 <defs>
@@ -389,18 +389,19 @@
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
 <div id="spk-lounge-speaker" class="spk on" data-act="spk" data-e="media_player.demo_lounge_audio" style="left:42.813%;top:53.646%" title="Lounge">
 <ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Play That Funky Music · Wild Cherry</span></div></div></div>
-<div id="overlay" class="overlay open over-music">
+<div id="overlay" class="overlay open over-music" aria-label="Music library" role="group" tabindex="-1">
 <home-music-library embedded=""></home-music-library>
 <button class="x" aria-label="Back to the map" data-overlay="close">
 <ha-icon icon="mdi:close"></ha-icon></button></div></div>
 <div id="rail" class="side" data-opened="music">
+<button class="grip" aria-expanded="false" aria-label="More below the map"><i></i></button>
 <div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
 <div class="pl-top">
 <button class="pl-art" aria-label="Music library" data-pl="lib">
 <ha-icon icon="mdi:music"></ha-icon></button>
-<div class="pl-tt" data-pl="info">
+<div class="pl-tt" data-pl="info" role="button" tabindex="0">
 <div class="pl-k"><span class="eq"><i style="animation-delay:-0.00s"></i><i style="animation-delay:-0.23s"></i><i style="animation-delay:-0.46s"></i><i style="animation-delay:-0.69s"></i><i style="animation-delay:-0.92s"></i></span><span>Now playing · Lounge</span></div>
 <div class="pl-t">Play That Funky Music</div>
 <div class="pl-s">Wild Cherry</div></div></div>
@@ -437,7 +438,7 @@
 <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
 <input class="pl-v" aria-label="Volume" max="100" min="0" step="1" style="--p:40%" type="range" value="40"></div></div></div></div>
 <div id="rc-wx" class="card rc">
-<div class="wx-now" data-more="weather.demo_forecast_home">
+<div class="wx-now" data-more="weather.demo_forecast_home" role="button" tabindex="0">
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>
 <div class="wx-t">6°</div>
 <div class="rc-grow">
@@ -508,7 +509,7 @@
 <div class="pl deck playing" data-ent="media_player.demo_lounge_audio">
 <div class="dk-art"><i class="dk-back"></i><i class="dk-disc"><i></i></i><i class="dk-sleeve">
 <ha-icon icon="mdi:music"></ha-icon></i></div>
-<div class="dk-title" data-pl="info">
+<div class="dk-title" data-pl="info" role="button" tabindex="0">
 <div class="pl-t">Play That Funky Music</div>
 <div class="pl-s">Wild Cherry</div></div>
 <div class="dk-prog">
@@ -541,11 +542,11 @@
 <input class="pl-v" aria-label="Volume" max="100" min="0" step="1" style="--p:40%" type="range" value="40"><b class="pl-n">40%</b></div>
 <div class="dk-more">
 <div class="speakers" aria-label="Speaker" role="group">
-<button class="on" data-ent="media_player.demo_lounge_audio" data-mu="spk">
+<button class="on" aria-pressed="true" data-ent="media_player.demo_lounge_audio" data-mu="spk">
 <ha-icon icon="mdi:speaker"></ha-icon>Lounge</button>
-<button class="" data-ent="media_player.demo_speaker_2" data-mu="spk">
+<button class="" aria-pressed="false" data-ent="media_player.demo_speaker_2" data-mu="spk">
 <ha-icon icon="mdi:speaker"></ha-icon>Study</button>
-<button class="" data-ent="media_player.demo_second_tv" data-mu="spk">
+<button class="" aria-pressed="false" data-ent="media_player.demo_second_tv" data-mu="spk">
 <ha-icon icon="mdi:television"></ha-icon>TV</button></div></div></div></div>
 <div id="media-film"></div></div></div></div>
 <nav class="panels low" aria-label="Screens">
@@ -567,7 +568,7 @@
 <ha-icon icon="mdi:close"></ha-icon></button>
 <div id="wbox" class="wbox"></div></div></div>
 <div id="sky" class="sky"></div>
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status"></div>
 
 ## Buttons
 [0] data-pl=info "Play That Funky MusicWild Cherry"
@@ -578,13 +579,13 @@
   tap 1: nothing
 [3] data-ent=media_player.demo_speaker_2 data-mu=spk "Study"
   tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_speaker_2","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to Study"; button class "pend"; html -2 +2
-    - <button class="" data-ent="media_player.demo_speaker_2" data-mu="spk">
-    + <button class="pend" data-ent="media_player.demo_speaker_2" data-mu="spk">
-    - <div id="toast" class="toast"></div>
-    + <div id="toast" class="toast on">Moving the music to Study</div>
+    - <button class="" aria-pressed="false" data-ent="media_player.demo_speaker_2" data-mu="spk">
+    + <button class="pend" aria-pressed="false" data-ent="media_player.demo_speaker_2" data-mu="spk">
+    - <div id="toast" class="toast" role="status"></div>
+    + <div id="toast" class="toast on" role="status">Moving the music to Study</div>
 [4] data-ent=media_player.demo_second_tv data-mu=spk "TV"
   tap 1: call music_assistant.transfer_queue {"entity_id":"media_player.demo_second_tv","source_player":"media_player.demo_lounge_audio","auto_play":true}; toast "Moving the music to TV"; button class "pend"; html -2 +2
-    - <button class="" data-ent="media_player.demo_second_tv" data-mu="spk">
-    + <button class="pend" data-ent="media_player.demo_second_tv" data-mu="spk">
-    - <div id="toast" class="toast"></div>
-    + <div id="toast" class="toast on">Moving the music to TV</div>
+    - <button class="" aria-pressed="false" data-ent="media_player.demo_second_tv" data-mu="spk">
+    + <button class="pend" aria-pressed="false" data-ent="media_player.demo_second_tv" data-mu="spk">
+    - <div id="toast" class="toast" role="status"></div>
+    + <div id="toast" class="toast on" role="status">Moving the music to TV</div>

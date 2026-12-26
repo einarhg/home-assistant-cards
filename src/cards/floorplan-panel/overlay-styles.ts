@@ -8,7 +8,7 @@ const PANE = 'rgba(34,44,76,.62)';
 const SOLID = 'rgba(40,52,84,.9)';
 
 export const overlayCss = `
-  .overlay{position:absolute;inset:0;z-index:2;display:none;flex-direction:column;gap:12px}
+  .overlay{position:absolute;inset:0;z-index:2;display:none;flex-direction:column;gap:12px;outline:none}
   .overlay.open{display:flex}
   .overlay.leaving{pointer-events:none}
   .overlay.moving{overflow:visible clip}

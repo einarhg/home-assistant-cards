@@ -14,8 +14,8 @@
 <div class="chips">
 <div class="chip">
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>6°</div>
-<div class="chip" data-act="nav" data-path="alarm" style="cursor:pointer">
-<ha-icon icon="mdi:alarm"></ha-icon>07:00</div></div></div>
+<button class="chip" data-act="nav" data-path="alarm">
+<ha-icon icon="mdi:alarm"></ha-icon>07:00</button></div></div>
 <div class="card therm">
 <div class="dial">
 <svg viewBox="-12 -12 224 204">
@@ -81,7 +81,7 @@
 <div class="hv"><b>42%</b><span>Humidity</span></div>
 <div class="spark">
 <svg preserveAspectRatio="none" viewBox="0 0 200 60"></svg></div></div></div>
-<div class="toast"></div>
+<div class="toast" role="status"></div>
 
 ## Buttons
 

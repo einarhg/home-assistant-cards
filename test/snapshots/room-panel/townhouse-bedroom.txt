@@ -14,10 +14,10 @@
 <div class="chips">
 <div class="chip">
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>39°</div>
-<div class="chip live" data-act="more" data-ent="sensor.dishwasher_status" style="cursor:pointer">
-<ha-icon icon="mdi:dishwasher"></ha-icon>Washing up · 48 min left</div>
-<div class="chip" data-act="more" data-ent="sensor.dryer_plug_power" style="cursor:pointer">
-<ha-icon icon="mdi:tumble-dryer"></ha-icon>Dryer on</div>
+<button class="chip live" data-act="more" data-ent="sensor.dishwasher_status">
+<ha-icon icon="mdi:dishwasher"></ha-icon>Washing up · 48 min left</button>
+<button class="chip" data-act="more" data-ent="sensor.dryer_plug_power">
+<ha-icon icon="mdi:tumble-dryer"></ha-icon>Dryer on</button>
 <div class="chip warn">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon>Smoke detector offline</div></div></div>
 <div class="card therm">
@@ -91,7 +91,7 @@
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <rect class="f" height="14" rx="1.2" width="3.6" x="6.5" y="5"></rect>
 <rect class="f" height="14" rx="1.2" width="3.6" x="13.9" y="5"></rect></svg></button></div></div></div>
-<div class="toast"></div>
+<div class="toast" role="status"></div>
 
 ## Buttons
 [0] data-act=more data-ent=sensor.dishwasher_status "Washing up · 48 min left"
@@ -112,11 +112,11 @@
     + <small>Heading home…</small></button>
 [5] data-act=action data-id=scene.away "Everybody out"
   tap 1: call scene.turn_on {"entity_id":"scene.away"}; toast "Everybody out"; html -1 +1
-    - <div class="toast"></div>
-    + <div class="toast on">Everybody out</div>
+    - <div class="toast" role="status"></div>
+    + <div class="toast on" role="status">Everybody out</div>
 [6] data-act=action data-id=lights-off "All off"
   tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf","light.living_room_ceiling","switch.tree_plug","light.kids_room"]}; toast "All lights off"; html -1 +1
-    - <div class="toast"></div>
-    + <div class="toast on">All lights off</div>
+    - <div class="toast" role="status"></div>
+    + <div class="toast on" role="status">All lights off</div>
 [7] data-act=nav data-path=music "Morning SongThe Examples"
   tap 1: navigate /harness.html/music

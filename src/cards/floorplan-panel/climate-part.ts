@@ -22,6 +22,8 @@ import { backToMap } from './overlay-part.ts';
 import type { Overlay } from './overlay-part.ts';
 import { RoomTiles } from './room-tiles.ts';
 
+/** The buttons for the target. A room without a thermostat has none. */
+const TARGET = '#climate-room [data-climate=raise]';
 const isMeasured = ({ climate, temperature, humidity }: MapRoom) => !!(climate || temperature || humidity);
 
 export class ClimatePart {
@@ -76,8 +78,7 @@ export class ClimatePart {
     if (!room) return;
     const source = isMeasured(room) ? room : colourSource(card.model, room);
     if (!source || !isMeasured(source)) return card.toast(say('No sensor in the {room:lower}', { room: room.name }));
-    card.picked = source.id;
-    card.redraw();
+    card.pick(source.id, TARGET);
   }
 
   action(what: string, value = '') {
@@ -88,8 +89,7 @@ export class ClimatePart {
         return card.redraw();
       case 'period': return this.past.show(value as Period);
       case 'room':
-        card.picked = value;
-        return card.redraw();
+        return card.pick(value, TARGET);
       case 'page': return card.home.pages.climate ? navigate(card.home.pages.climate) : undefined;
       default:
     }
@@ -158,6 +158,7 @@ export class ClimatePart {
   /** Every room's day over the plan. */
   readonly overlay: Overlay = {
     name: 'over-climate',
+    title: () => say('All rooms'),
     html: () => {
       const { card: { hass, home }, metric, room } = this;
       const tiles = this.tiles.arranged(roomsWith(home.rooms, metric)).map((one) => roomTileHtml(hass, home, one, {

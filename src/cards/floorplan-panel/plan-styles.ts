@@ -66,7 +66,6 @@ export const planCss = [
   '.twinkle.on path:nth-child(3n+1){animation-delay:-1.2s}',
   '.twinkle.on path:nth-child(3n+2){animation-delay:-2.5s;animation-duration:4.6s}',
   '@keyframes twinkle{0%,55%,100%{opacity:1}78%{opacity:.3}}',
-  '@media(prefers-reduced-motion:reduce){.twinkle.on path{animation:none}}',
   '.spk .ring{position:absolute;inset:-1px;border-radius:50%;border:calc(var(--k)*1.5px) solid rgba(125,211,252,.55);opacity:0;pointer-events:none}',
   '.spk.on .ring{animation:ring 3.6s ease-out infinite}',
   '.spk.on .ring.r2{animation-delay:1.8s}',

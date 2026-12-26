@@ -13,6 +13,7 @@ export const layoutCss = [
   :host(.compact) .head .h1{font-size:calc(28px*var(--steady))}
   :host(.compact) .head .sum .s2{font-size:calc(12.5px*var(--calm))}
   :host(.compact) .head .chip{min-height:44px;min-width:44px}
+  :host(:is(.compact,.medium)) .head button.s1~.s2{display:none}
   :host(.compact) .fx,:host(:is(.compact,.narrow)) .spk .st{display:none!important}
   :host(.compact) .bd .lbl{top:50%;left:100%;transform:translateY(-50%);margin:0 0 0 4px}
   :host(.compact) .rchip{padding:4px;border-radius:10px}
@@ -87,13 +88,15 @@ export const layoutCss = [
   :host(.v2:is(.isport,.stacked)) .side{position:relative;z-index:3;flex:auto;gap:10px;margin:8px calc(-1*var(--edge)) 0;
     padding:18px var(--edge) 14px;border-radius:26px 26px 0 0;background:linear-gradient(#151e3df7,#0e1530fa);
     border-top:1px solid #ffffff2e;box-shadow:0 -10px 30px #0007}
-  :host(.v2:is(.isport,.stacked)) .side::before{content:"";position:absolute;top:7px;left:50%;width:44px;height:5px;margin-left:-22px;
-    border-radius:3px;background:#ffffff4d}
+  .grip{display:none}
+  :host(.v2:is(.isport,.stacked)) .grip{display:block;position:absolute;z-index:1;top:-6px;left:50%;
+    width:120px;height:26px;margin-left:-60px;border-radius:13px}
+  .grip i{display:block;width:44px;height:5px;margin:auto;border-radius:3px;background:#ffffff4d}
   :host(.stacked.narrow) .main:has(>.floors) .stage{max-height:calc(var(--stH) - max(var(--tools),${PANEL_PEEK.cramped}px));margin-bottom:0}
   :host(.v2.stacked.narrow) .side{padding-top:${PANEL_PEEK.cramped}px}
   .main>.floors{position:relative;z-index:4;bottom:auto;align-self:flex-start;margin:14px 0 calc(-6px - var(--tools));background:#ffffff14}
   :host(:is(.compact,.medium)) .floors button{font-size:calc(15px*var(--calm))}
   :host(:is(.compact,.medium)) .floors:not(.column) button{padding:0 14px}
   .main>.floors+.side{padding-top:calc(var(--tools) + 14px)!important}
-  .main>.floors+.side::before{left:80%}`,
+  .main>.floors+.side .grip{left:80%}`,
 ].join('');

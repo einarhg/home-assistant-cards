@@ -9,7 +9,7 @@
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
 <div class="movie">
 <movie-night-card embedded="" wide=""></movie-night-card></div>
-<div class="toast"></div>
+<div class="toast" role="status"></div>
 
 ## Buttons
 

@@ -2,15 +2,16 @@
 
 import { openMoreInfo } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
-import { say } from '../../core/say.ts';
+import { say, sayList } from '../../core/say.ts';
 import { coverPosition } from '../../devices/cover.ts';
 import { roomLights } from '../../devices/light/lamps.ts';
 import { SceneList } from '../../devices/light/scenes.ts';
 import { buttonsOf, callOf } from '../../devices/other/index.ts';
+import { roomsBehind } from '../../devices/vacuum/index.ts';
 import { lockDoor } from '../../features/actions/actions.ts';
 import { LightControls } from '../../features/lights/controls.ts';
 import { lampsIn } from '../../features/lights/model.ts';
-import { roomLightsHtml } from '../../features/lights/room.ts';
+import { roomLevelHtml, roomLightsHtml } from '../../features/lights/room.ts';
 import type { OpenRoom } from '../../features/lights/room.ts';
 import { pressKey, sheetBodyHtml, sheetHeadHtml } from './sheet.ts';
 import { devicesOf } from '../../home/home.ts';
@@ -45,21 +46,29 @@ export class SheetPart {
     const sheet = sr.getElementById('sheet');
     const body = sr.getElementById('sh-body');
     if (!sheet || !body) return;
-    const changed = this.previousRoom !== room?.id;
+    const { previousRoom } = this;
+    const changed = previousRoom !== room?.id;
     this.previousRoom = room?.id;
     sheet.classList.toggle('open', !!room);
+    // Closed with a key: that goes on from the room on the plan.
+    if (!room && sheet.contains(sr.activeElement)) {
+      sr.getElementById(`rc${card.floor.rooms.findIndex(({ id }) => id === previousRoom)}`)?.focus({ preventScroll: true });
+    }
     sheet.inert = !room;
     // Not with :has(~.sheet.open) in the styles: Firefox doesn't notice there that the sheet opens, and shows one through the other.
-    sr.getElementById('rail')?.classList.toggle('behind', !!room);
+    const rail = sr.getElementById('rail')!;
+    rail.classList.toggle('behind', !!room);
+    rail.inert = !!room;
     if (changed) this.scenes.forget();
     this.open = room && { row: room, lamps: lampsIn(hass ?? {}, room, home) };
     if (room && this.open) {
       card.fill('sh-head', sheetHeadHtml(card.model, room, roomLights(hass, room.lamps)));
       card.fill('sh-body', html`${keyed(room.id, [
+        roomLevelHtml(hass, this.open),
         sheetBodyHtml(card.model, room, {
           target: room.climate ? card.targets.get(room.climate) : null, at: (vacuum) => card.roomOf(vacuum)?.id, armed: card.confirm.armed,
         }),
-        roomLightsHtml(hass, this.open, this.scenes.of(hass, room), FIRST_SCENES),
+        roomLightsHtml(hass, this.open, this.scenes.of(hass, room), { first: FIRST_SCENES, rest: true }),
       ])}`);
       if (changed) body.scrollTop = 0;
     } else card.fill('sh-body', nothing);
@@ -124,11 +133,13 @@ export class SheetPart {
     const vacuum = devicesOf(card.home, 'vacuum').find(({ id }) => id === el.dataset.robot);
     switch (act) {
       case 'cleanroom':
-        if (!vacuum || !zone || !room) return;
-        void card.report(card.vacuumControl.run(vacuum, { do: 'rooms', zones: [zone] }), say('Vacuum heading to {room:lower}', { room: room.name }));
+        if (!vacuum || !zone) return;
+        void card.report(card.vacuumControl.run(vacuum, { do: 'rooms', zones: [zone] }), say('The vacuum was asked to clean the {rooms:lower}', {
+          rooms: sayList(roomsBehind(card.hass, card.home, vacuum, new Set([zone])).map(({ name }) => name)),
+        }));
         return;
       case 'vacreturn':
-        if (vacuum) void card.report(card.vacuumControl.run(vacuum, { do: 'home' }), say('Vacuum going home'));
+        if (vacuum) void card.report(card.vacuumControl.run(vacuum, { do: 'home' }), say('The vacuum was asked to go home'));
         return;
       case 'temp':
         if (room?.climate) card.targets.step(room.climate, Number(el.dataset.d));

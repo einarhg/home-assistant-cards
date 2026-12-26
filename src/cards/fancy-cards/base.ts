@@ -4,8 +4,6 @@
 import { BaseCard } from '../../ui/base-card.ts';
 import type { HassServices } from '../../core/ha.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
-import { html } from '../../ui/html.ts';
-import type { Html } from '../../ui/html.ts';
 
 /** Basics and animations of the hero, washer, climate and rooms cards. */
 export const fancyCss = `
@@ -35,10 +33,5 @@ export abstract class FancyCard extends BaseCard<FancyOptions, FancyHass> {
 
   override getCardSize() {
     return 4;
-  }
-
-  /** Without a place for a toast: it is a small card among others. */
-  protected override frame(body: Html) {
-    return html`<style>${(this.constructor as typeof FancyCard).styles}</style>${body}`;
   }
 }

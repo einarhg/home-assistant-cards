@@ -21,7 +21,7 @@
 <ha-icon icon="mdi:battery-alert"></ha-icon><span>Outside temp hum sensor Battery low</span><span class="status">Battery low<small></small></span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
 <footer>Grouped by device. Tap a row for checks and entity history. Power-off groups are excluded from alerts. Automation traces unavailable.</footer></article></main>
-<div class="toast"></div>
+<div class="toast" role="status"></div>
 
 ## Buttons
 [0] data-a=filter data-filter=attention "Needs attention 2"

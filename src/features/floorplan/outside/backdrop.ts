@@ -128,5 +128,4 @@ export const backdropCss = `
   .lightning{opacity:0;background:radial-gradient(70% 90% at 68% 12%,rgba(214,206,255,.6),rgba(150,140,255,.22) 45%,transparent 80%)!important;
     animation:lightning 11s linear infinite}
   @keyframes lightning{0%,91.4%,100%{opacity:0}91.6%{opacity:.85}92%{opacity:.15}92.4%{opacity:.6}94%{opacity:0}}
-  @media(prefers-reduced-motion:reduce){.lightning{animation:none}}
   ${motionCss}`;

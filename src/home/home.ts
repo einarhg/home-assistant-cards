@@ -317,8 +317,10 @@ export type HomeLamp = Pick<Lamp, 'name' | 'icon' | 'lights' | 'colours' | 'hide
 export const roomLamp = ({ name, icon, light, moreLights }: Home['lit'][number]): HomeLamp =>
   ({ name, icon, lights: [light, ...moreLights], hideOffline: false });
 export const lampsOnPlan = ({ floors }: Pick<Home, 'floors'>) => floors.flatMap((floor) => floor.rooms.flatMap((room) => room.lamps));
-/** Every lamp of the home: the ones on the plan, or the light of each room when there are none on it. */
+/** Every lamp of the home: the ones on the plan, and for a room without any there its light as one, unless that is drawn in another room. */
 export function lampsOf(home: Pick<Home, 'floors' | 'lit'>): HomeLamp[] {
-  const drawn = lampsOnPlan(home);
-  return drawn.length ? drawn : home.lit.map(roomLamp);
+  const drawn = lampsOnPlan(home), ids = new Set(drawn.flatMap(({ lights }) => lights));
+  const withLamps = new Set(home.floors.flatMap(({ rooms }) => rooms.filter(({ lamps }) => lamps.length).map(({ id }) => id)));
+  const others = home.lit.filter(({ id, light, moreLights }) => !withLamps.has(id) && ![light, ...moreLights].every((one) => ids.has(one)));
+  return [...drawn, ...others.map(roomLamp)];
 }

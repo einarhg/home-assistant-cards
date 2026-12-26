@@ -26,7 +26,7 @@ interface Options { vacuum: string; part: RobotPart }
 
 class RobotPanel extends BaseCard<Options, HassStates & HassServices> {
   private pending = new Pending(); // options and switches just picked, until HA confirms them
-  private confirm = new ConfirmTap(() => this.redraw()); // Reset on a part needs two taps
+  private confirm = new ConfirmTap(() => this.redraw(), { root: this.shadowRoot }); // Reset on a part needs two taps
   private control = new VacuumControl(this);
   private vacuum: Vacuum | undefined;
 

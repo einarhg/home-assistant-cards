@@ -19,7 +19,191 @@ const keepSaved = (page: Page) => page.evaluate(() => {
 });
 const ownTexts = (page: Page) => page.evaluate(() => (window.settings as { texts?: Record<string, Record<string, unknown>> }).texts);
 
+/** Somebody else saves from now on: `change` gets the settings there are. */
+const theySave = (page: Page, change: string) => page.evaluate((change) => {
+  const settings = structuredClone(window.settings);
+  (new Function('settings', change) as (settings: unknown) => void)(settings);
+  window.settings = settings;
+}, change);
+/** From now on `calls` has what is copied. One listener for the page, which several checks use. */
+const seeCopies = (page: Page) => page.evaluate(() => {
+  window.calls = [];
+  document.oncopy = () => { window.calls.push((document.activeElement as HTMLTextAreaElement).value); };
+});
+type Rooms = { rooms: Record<string, Record<string, unknown>> };
+
 export const homeSettings: Behavior[] = [
+  {
+    name: 'a home without settings is sent to an LLM first, with the sentence for it', scenario: 'missing',
+    async check(page) {
+      await seeCopies(page);
+      const [first, ...others] = await page.locator('article button').allInnerTexts();
+      assert.equal(first, 'Copy this for an LLM');
+      assert.deepEqual(others, ['Start with one room', 'Make a first version']);
+      assert.equal(await page.locator('button.primary').count(), 1);
+      await page.locator('[data-a=ask]').click();
+      await page.locator('.toast.on', { hasText: 'Give it to an LLM' }).waitFor({ timeout: 2000 });
+      assert.deepEqual(await page.evaluate(() => window.calls), [await page.locator('.ask').innerText()]);
+      await page.evaluate(() => { const { card } = window.testCard(); card.hass = { ...card.hass, user: { is_admin: false } } as typeof card.hass; });
+      assert.equal(await page.locator('article button').count(), 0, 'somebody who can’t change them is told no more than that');
+    },
+  },
+  {
+    name: 'an LLM gets what the page found that has to be repaired, and the way to the guide', scenario: 'fine',
+    async check(page) {
+      await seeCopies(page);
+      await page.locator('[data-a=ask]').click();
+      await page.locator('.toast.on').waitFor({ timeout: 2000 });
+      const [text = ''] = await page.evaluate(() => window.calls);
+      assert.match(text, /docs\/setup\.md#changing-it-later/);
+      assert.match(text, /Not in Home Assistant\n- /);
+      assert.doesNotMatch(text, /Could be added/);
+    },
+  },
+  {
+    name: 'what has to be repaired, what is offline and what could be added are apart, and the first comes first', scenario: 'fine',
+    async check(page) {
+      const show = (states: string) => page.evaluate((states) => {
+        const { card } = window.testCard(), all = { ...card.hass.states };
+        if (states === 'gone') delete all['light.demo_kitchen'];
+        else all['light.demo_kitchen'] = { state: states, attributes: {} };
+        card.hass = { ...card.hass, states: all };
+      }, states);
+      const under = async (heading: string) => page.evaluate((heading) => {
+        const found: string[] = [];
+        for (let el = [...window.testCard().root.querySelectorAll('h3')].find((one) => one.textContent === heading)?.nextElementSibling; el && el.localName !== 'h3'; el = el.nextElementSibling) found.push(el.textContent ?? '');
+        return found.join();
+      }, heading);
+      await show('gone');
+      await page.waitForFunction(() => /light\.demo_kitchen \(/.test(window.testCard().root.querySelector('h3.repair + details')?.textContent ?? ''));
+      assert.equal(await page.locator('h3').first().textContent(), 'Needs repair');
+      assert.match(await page.locator('article > p').first().textContent() ?? '', /some of what they name has to be repaired/);
+      await show('unavailable');
+      await page.waitForFunction(() => /light\.demo_kitchen \(/.test(window.testCard().root.querySelector('h3.away + details')?.textContent ?? ''));
+      assert.doesNotMatch(await under('Needs repair'), /light\.demo_kitchen \(/);
+      assert.match(await under('Works, and could do more'), /Mower/);
+    },
+  },
+  {
+    name: 'a refused save stays on the page with its reason, and can be tried again', scenario: 'fine',
+    async check(page) {
+      await keepSaved(page);
+      await page.locator('[data-a=edit]').click();
+      const editor = page.locator('textarea');
+      await editor.fill((await editor.inputValue()).replace('"Kitchen"', '"Galley"'));
+      assert.match(await page.locator('.changes').textContent() ?? '', /Changes to review 1.*rooms\.kitchen\.name Kitchen → Galley/s);
+      await page.evaluate(() => {
+        const { hass } = window.testCard().card, ask = hass.callWS;
+        let refuse = true;
+        hass.callWS = (m) => (m.type === 'lovelace/config/save' && refuse ? (refuse = false, Promise.reject(new Error('Refused'))) : ask(m));
+      });
+      await page.locator('[data-a=save]').click();
+      const refused = page.locator('.refused');
+      await refused.waitFor({ timeout: 2000 });
+      await page.locator('.toast.on').waitFor({ state: 'detached' });
+      assert.match(await refused.textContent() ?? '', /Not saved: Refused.*still here/s);
+      assert.equal(await page.locator('[data-a=save]').isDisabled(), false);
+      await page.locator('[data-a=save]').click();
+      await page.locator('.saved').waitFor({ timeout: 2000 });
+      assert.equal(await page.evaluate(() => (window.settings as Rooms).rooms.kitchen!.name), 'Galley');
+    },
+  },
+  ...([['mine', 'Galley'], ['theirs', 'Scullery']] as const).map(([keep, name]): Behavior => ({
+    name: `of two editors, the second takes in what the first saved, and decides only where both changed the same: ${keep}`, scenario: 'fine',
+    async check(page) {
+      await keepSaved(page);
+      await page.locator('[data-a=edit]').click();
+      const editor = page.locator('textarea');
+      await editor.fill((await editor.inputValue()).replace('"Kitchen"', '"Galley"').replace('"Office"', '"Study"'));
+      await theySave(page, 'settings.rooms.kitchen.name = "Scullery"; settings.rooms.bedroom.name = "Nursery";');
+      const save = page.locator('[data-a=save]');
+      await save.click();
+      await page.locator('.refused', { hasText: 'Somebody else changed' }).waitFor({ timeout: 2000 });
+      assert.ok(await save.isDisabled(), 'trying again can’t work');
+      await page.locator('[data-a=merge]').click();
+      assert.match(await page.locator('.refused').textContent() ?? '', /rooms\.kitchen\.name\s+yours: Galley, theirs: Scullery/);
+      await page.locator(`[data-keep=${keep}]`).click();
+      assert.equal(await page.locator('.refused').count(), 0);
+      await save.click();
+      await page.locator('.saved').waitFor({ timeout: 2000 });
+      const { rooms } = await page.evaluate(() => window.settings as Rooms);
+      assert.deepEqual([rooms.kitchen!.name, rooms.office!.name, rooms.bedroom!.name], [name, 'Study', 'Nursery']);
+    },
+  })),
+  {
+    name: 'in the form of a room, too, what was picked goes on top of what somebody else saved', scenario: 'fine',
+    async check(page) {
+      await keepSaved(page);
+      await page.locator('[data-a=rooms]').click();
+      await page.locator('[data-room=kitchen]').click();
+      await page.locator('input[name=name]').fill('Galley');
+      await theySave(page, 'settings.rooms.kitchen.name = "Scullery"; settings.rooms.office.name = "Study";');
+      await page.locator('[data-a=save]').click();
+      await page.locator('[data-a=merge]').click({ timeout: 2000 });
+      assert.match(await page.locator('.room [role=status]').textContent() ?? '', /Scullery → Galley/);
+      await page.locator('[data-a=save]').click();
+      await page.locator('.saved').waitFor({ timeout: 2000 });
+      const { rooms } = await page.evaluate(() => window.settings as Rooms);
+      assert.deepEqual([rooms.kitchen!.name, rooms.office!.name], ['Galley', 'Study']);
+    },
+  },
+  {
+    name: 'a save can be undone, but not over what somebody else saved since', scenario: 'fine',
+    async check(page) {
+      await keepSaved(page);
+      const name = () => page.evaluate(() => (window.settings as Rooms).rooms.kitchen!.name);
+      const rename = async () => {
+        await page.locator('[data-a=rooms]').click();
+        await page.locator('[data-room=kitchen]').click();
+        await page.locator('input[name=name]').fill('Galley');
+        await page.locator('[data-a=save]').click();
+        await page.locator('.saved').waitFor({ timeout: 2000 });
+      };
+      await rename();
+      await page.locator('[data-a=undo]').click();
+      await page.locator('.saved').waitFor({ state: 'detached', timeout: 2000 });
+      assert.equal(await name(), 'Kitchen');
+      await rename();
+      await theySave(page, 'settings.rooms.office.name = "Study";');
+      await page.locator('[data-a=undo]').click();
+      await page.locator('.toast.on', { hasText: 'Not saved: somebody changed' }).waitFor({ timeout: 2000 });
+      assert.equal(await name(), 'Galley');
+      assert.equal(await page.locator('[data-a=undo]').count(), 0);
+    },
+  },
+  ...([
+    ['a light', { light: 'light.demo_kitchen' }, 'fancy-rooms-card', /Nook/],
+    ['only a thermostat', { climate: 'climate.demo' }, 'fancy-climate-card', /Nook/],
+    ['nothing a small card shows', {}, '', /No small card shows Nook/],
+  ] as const).map(([what, picks, tag, says]): Behavior => ({
+    name: `after a first room with ${what} the page says what to do next, and shows it`, scenario: 'one-room',
+    async check(page) {
+      await keepSaved(page);
+      await page.locator('input[name=name]').fill('Nook');
+      for (const [field, id] of Object.entries(picks)) await page.locator(`select[name=${field}]`).selectOption(id);
+      await page.locator('[data-a=save]').click();
+      const saved = page.locator('.saved');
+      await saved.waitFor({ timeout: 2000 });
+      assert.match(await saved.textContent() ?? '', says);
+      assert.equal(await saved.locator('.preview').count(), tag ? 1 : 0);
+      if (!tag) return;
+      assert.equal(await saved.locator('code').textContent(), `type: custom:${tag}`);
+      const preview = page.locator(`.preview ${tag}`);
+      assert.match(await preview.evaluate((el) => el.shadowRoot!.textContent) ?? '', /Nook/);
+      assert.equal(await page.locator('.preview').evaluate((el: HTMLElement) => el.inert), true, 'nothing is switched by looking at it');
+    },
+  })),
+  {
+    name: 'a room that isn’t on the map is told apart from one that is', scenario: 'fine',
+    async check(page) {
+      await keepSaved(page);
+      await page.locator('[data-a=rooms]').click();
+      await page.locator('[data-a=room]').first().click();
+      await page.locator('input[name=name]').fill('Nook');
+      await page.locator('[data-a=save]').click();
+      await page.locator('.saved', { hasText: 'not on the map yet' }).waitFor({ timeout: 2000 });
+    },
+  },
   {
     name: 'a first room at 400% reflow has labelled controls, a review and a keyboard save', scenario: 'missing',
     async check(page) {
@@ -27,7 +211,7 @@ export const homeSettings: Behavior[] = [
       await page.setViewportSize({ width: 320, height: 640 });
       await enterOnButton(page.getByRole('button', { name: 'Start with one room' }));
       const name = page.getByRole('textbox', { name: 'Room name' });
-      assert.ok(await name.evaluate((el) => el.matches(':focus')));
+      assert.ok(await page.getByRole('combobox', { name: 'Area in Home Assistant' }).evaluate((el) => el.matches(':focus')));
       const save = page.getByRole('button', { name: 'Save', exact: true });
       assert.ok(await save.isDisabled());
       await name.fill('Reading nook');
@@ -177,10 +361,7 @@ export const homeSettings: Behavior[] = [
     name: 'the settings are copied where the browser has no clipboard for pages, and a copy that fails is no success', scenario: 'fine',
     async check(page) {
       assert.equal(await page.evaluate(() => 'clipboard' in navigator), false, 'as over http');
-      await page.evaluate(() => {
-        window.calls = [];
-        document.addEventListener('copy', () => window.calls.push((document.activeElement as HTMLTextAreaElement).value));
-      });
+      await seeCopies(page);
       const copy = page.locator('[data-a=copy]'), toast = page.locator('.toast.on');
       await copy.click();
       await toast.filter({ hasText: 'Copied' }).waitFor({ timeout: 2000 });
@@ -307,6 +488,7 @@ export const homeSettings: Behavior[] = [
       await toast.waitFor({ timeout: 2000 });
       assert.equal(await toast.textContent(), 'Not saved: somebody changed the settings meanwhile');
       assert.deepEqual([await editor.inputValue(), await page.evaluate(() => window.calls)], [mine, []]);
+      assert.match(await page.locator('.refused').textContent() ?? '', /Somebody else changed the settings meanwhile/);
     },
   },
   {

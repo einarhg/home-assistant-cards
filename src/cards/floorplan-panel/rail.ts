@@ -6,14 +6,15 @@ import type { HassStates } from '../../core/ha.ts';
 import type { Word } from '../../core/languages.ts';
 import { say } from '../../core/say.ts';
 import { dateText, hourText } from '../../core/time.ts';
-import { readVacuum } from '../../devices/vacuum/index.ts';
+import { canDo, everywhereKey, everywhereText, readVacuum } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { isStrongWind, rainText, weatherIcon, weatherName } from '../../devices/weather.ts';
 import type { ForecastEntry } from '../../devices/weather.ts';
 import { actionsOn, devicesOf } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
 import { outsideReading } from '../../home/rooms.ts';
-import { html } from '../../ui/html.ts';
+import { armedAttributes, twoTapName } from '../../ui/confirm-tap.ts';
+import { attributes, html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 
 const WIND_DIRECTIONS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const satisfies readonly Word[];
@@ -78,30 +79,29 @@ export function weatherCardHtml(hass: HassStates | undefined, home: Home, hourly
   const next = hourly.filter(({ datetime }) => Date.parse(datetime) > Date.now() - 1800e3).slice(0, 8);
   const hours = hoursHtml(home, next, a);
   const days = daysHtml(home, daily.slice(0, 5), a);
-  return html`<div class="wx-now" data-more=${home.weather}>${haIcon(weatherIcon(state))}
+  return html`<div class="wx-now" data-more=${home.weather} role="button" tabindex="0">${haIcon(weatherIcon(state))}
       <div class="wx-t">${degrees(outsideReading(hass, home).temp)}</div>
       <div class="rc-grow"><div class="wx-c">${weatherName(state)}</div><div class="rc-s">${facts}</div></div></div>
     ${hours.length ? html`<div class="wx-hrs">${hours}</div>` : ''}
     ${days.length ? html`<div class="wx-days">${days}</div>` : ''}`;
 }
 
-/** What waits for a second tap when a robot is to clean everywhere: this and its ID. */
-export const EVERYWHERE = 'everywhere ';
-
 /** A button per robot: "Vacuum everywhere", or "Send vacuum home" while it cleans. `armed` waits for a second tap. */
 export function vacuumsHtml(hass: HassStates | undefined, home: Home, pressed: (vacuum: Vacuum) => string, armed: string | null) {
   const vacuums = devicesOf(home, 'vacuum');
   const several = vacuums.length > 1;
   return html`${vacuums.map((vacuum) => {
-    const { cleaning, battery, text } = readVacuum(hass, vacuum);
+    const { cleaning, battery, text, offline } = readVacuum(hass, vacuum);
     const { name } = vacuum;
+    const everywhere = everywhereText(home, vacuum, several ? say('{name} everywhere', { name }) : say('Vacuum everywhere'));
+    const waits = !cleaning && armed === everywhereKey(vacuum);
     const [look, to, hint, title, icon] = cleaning
       ? [' go', 'home', say('Send the vacuum home'), several ? say('Send {name} home', { name }) : say('Send vacuum home'), 'mdi:home-import-outline']
-      : armed === EVERYWHERE + vacuum.id ? [' warn', 'all', say('Clean everywhere'), say('Tap again'), 'mdi:play']
-        : ['', 'all', say('Clean everywhere'), several ? say('{name} everywhere', { name }) : say('Vacuum everywhere'), 'mdi:play'];
+      : [waits ? ' warn' : '', 'all', everywhereText(home, vacuum), waits ? say('Tap again') : everywhere, 'mdi:play'];
     const status = (pressed(vacuum) || text) + (battery == null ? '' : ` · ${Math.round(battery)}%`);
-    const label = (armed === EVERYWHERE + vacuum.id && !cleaning ? title : hint) + (several ? ' · ' + name : '');
-    return html`<button class="pb rc-vb${look}" data-vac=${to} data-robot=${vacuum.id} aria-label=${label}>
+    const label = { 'aria-label': hint + (several ? ' · ' + name : ''), ...(waits && armedAttributes(true, everywhere)) };
+    const dead = offline || (!cleaning && !canDo(hass, vacuum, { do: 'start' }));
+    return html`<button class="pb rc-vb${look}" data-vac=${to} data-robot=${vacuum.id} ${attributes(label)} ?disabled=${dead}>
       <span class="rc-vi">${haIcon('mdi:robot-vacuum')}</span>
       <span class="rc-grow"><span class="rc-vt">${title}</span><span class="rc-vs">${status}</span></span>
       <ha-icon class="rc-vc" icon=${icon}></ha-icon></button>`;
@@ -110,7 +110,9 @@ export function vacuumsHtml(hass: HassStates | undefined, home: Home, pressed: (
 
 /** The home's buttons. A script that is running lights its button; `armed` waits for a second tap. */
 export const actionsHtml = (hass: HassStates | undefined, home: Home, armed: string | null) =>
-  html`${actionsOn(home, 'map').map(({ key, run, name, short = name, icon = 'mdi:gesture-tap-button' }) => {
-    const look = `${stateOf(hass, run) === 'on' ? ' run' : ''}${armed === key ? ' arm' : ''}`;
-    return html`<button class="abtn${look}" data-action=${key}>${haIcon(icon)}${armed === key ? say('Tap again') : short}</button>`;
+  html`${actionsOn(home, 'map').map(({ key, run, name, short = name, icon = 'mdi:gesture-tap-button', confirm }) => {
+    const waits = armed === key;
+    const look = `${stateOf(hass, run) === 'on' ? ' run' : ''}${waits ? ' arm' : ''}`;
+    return html`<button class="abtn${look}" data-action=${key} ${attributes(armedAttributes(waits, name))}>${haIcon(icon)}${
+      confirm ? twoTapName(waits, short) : short}</button>`;
   })}`;

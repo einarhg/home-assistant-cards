@@ -8,7 +8,7 @@
 <button class="rb back" aria-label="Back" data-act="nav" data-path="home">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
 <div class="alarm more both">
-<div class="lh"><b>Alarm</b><span>Bedroom</span></div>
+<div class="lh"><b>Alarm</b><span>Changing the time turns it on</span></div>
 <div class="al-cs">
 <div class="al-c on card">
 <div class="al-t">07:00</div>
@@ -24,7 +24,7 @@
 <button class="rb" aria-label="5 min later" data-act="alarm-move" data-by="5" data-k="0">
 <ha-icon icon="mdi:plus"></ha-icon></button></div></div>
 <button class="pill al-on on" aria-pressed="true" data-act="alarm" data-k="0">
-<ha-icon icon="mdi:alarm"></ha-icon><span>Weekdays</span></button></div>
+<ha-icon icon="mdi:alarm"></ha-icon><span>Weekdays<small>On</small></span></button></div>
 <div class="al-c card">
 <div class="al-t">09:30</div>
 <div class="al-steps">
@@ -39,7 +39,7 @@
 <button class="rb" aria-label="5 min later" data-act="alarm-move" data-by="5" data-k="1">
 <ha-icon icon="mdi:plus"></ha-icon></button></div></div>
 <button class="pill al-on" aria-pressed="false" data-act="alarm" data-k="1">
-<ha-icon icon="mdi:alarm-off"></ha-icon><span>Weekend</span></button></div></div>
+<ha-icon icon="mdi:alarm-off"></ha-icon><span>Weekend<small>Off</small></span></button></div></div>
 <div class="al-does">
 <div class="al-tiles">
 <button class="abtn on" aria-pressed="true" data-act="alarm-does" data-k="covers">
@@ -50,7 +50,7 @@
 <ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lvb-n">Brightness</span><span class="lvb-v">80%</span></div>
 <div class="lvb on" aria-label="Duration" aria-valuemax="60" aria-valuemin="1" aria-valuenow="15" data-alarm="minutes" role="slider" style="--lc:255,200,140;--lp:24%" tabindex="0"><b></b><span class="lvb-i">
 <ha-icon icon="mdi:timer-sand"></ha-icon></span><span class="lvb-n">Duration</span><span class="lvb-v">15 min</span></div></div></div>
-<div class="toast"></div>
+<div class="toast" role="status"></div>
 
 ## Buttons
 [0] data-act=alarm-move data-by=-60 data-k=0 ""
@@ -69,42 +69,42 @@
   tap 1: call input_datetime.set_datetime {"entity_id":"input_datetime.demo_wake_up","time":"07:05:00"}; html -1 +1
     - <div class="al-t">07:00</div>
     + <div class="al-t">07:05</div>
-[4] data-act=alarm data-k=0 "Weekdays"
-  tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.demo_wake_up"}; button class "pill al-on"; html -3 +3 1655e89a
+[4] data-act=alarm data-k=0 "WeekdaysOn"
+  tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.demo_wake_up"}; button text "WeekdaysOff"; button class "pill al-on"; html -4 +4 0da7061e
     - <div class="al-c on card">
     + <div class="al-c card">
     - <button class="pill al-on on" aria-pressed="true" data-act="alarm" data-k="0">
     - <ha-icon icon="mdi:alarm"></ha-icon>
 [5] data-act=alarm-move data-by=-60 data-k=1 ""
-  tap 1: call input_datetime.set_datetime {"entity_id":"input_datetime.demo_wake_up_weekend","time":"08:30:00"}; call input_boolean.turn_on {"entity_id":"input_boolean.demo_wake_up_weekend"}; html -4 +4 90980b8f
+  tap 1: call input_datetime.set_datetime {"entity_id":"input_datetime.demo_wake_up_weekend","time":"08:30:00"}; call input_boolean.turn_on {"entity_id":"input_boolean.demo_wake_up_weekend"}; html -6 +6 6ce3afea
+    - <span>Changing the time turns it on</span></div>
+    + <span>Bedroom</span></div>
     - <div class="al-c card">
     - <div class="al-t">09:30</div>
-    + <div class="al-c on card">
-    + <div class="al-t">08:30</div>
 [6] data-act=alarm-move data-by=60 data-k=1 ""
-  tap 1: call input_datetime.set_datetime {"entity_id":"input_datetime.demo_wake_up_weekend","time":"10:30:00"}; call input_boolean.turn_on {"entity_id":"input_boolean.demo_wake_up_weekend"}; html -4 +4 f6cee394
+  tap 1: call input_datetime.set_datetime {"entity_id":"input_datetime.demo_wake_up_weekend","time":"10:30:00"}; call input_boolean.turn_on {"entity_id":"input_boolean.demo_wake_up_weekend"}; html -6 +6 eda43fb3
+    - <span>Changing the time turns it on</span></div>
+    + <span>Bedroom</span></div>
     - <div class="al-c card">
     - <div class="al-t">09:30</div>
-    + <div class="al-c on card">
-    + <div class="al-t">10:30</div>
 [7] data-act=alarm-move data-by=-5 data-k=1 ""
-  tap 1: call input_datetime.set_datetime {"entity_id":"input_datetime.demo_wake_up_weekend","time":"09:25:00"}; call input_boolean.turn_on {"entity_id":"input_boolean.demo_wake_up_weekend"}; html -4 +4 8239d084
+  tap 1: call input_datetime.set_datetime {"entity_id":"input_datetime.demo_wake_up_weekend","time":"09:25:00"}; call input_boolean.turn_on {"entity_id":"input_boolean.demo_wake_up_weekend"}; html -6 +6 5d7acaf3
+    - <span>Changing the time turns it on</span></div>
+    + <span>Bedroom</span></div>
     - <div class="al-c card">
     - <div class="al-t">09:30</div>
-    + <div class="al-c on card">
-    + <div class="al-t">09:25</div>
 [8] data-act=alarm-move data-by=5 data-k=1 ""
-  tap 1: call input_datetime.set_datetime {"entity_id":"input_datetime.demo_wake_up_weekend","time":"09:35:00"}; call input_boolean.turn_on {"entity_id":"input_boolean.demo_wake_up_weekend"}; html -4 +4 086f8c85
+  tap 1: call input_datetime.set_datetime {"entity_id":"input_datetime.demo_wake_up_weekend","time":"09:35:00"}; call input_boolean.turn_on {"entity_id":"input_boolean.demo_wake_up_weekend"}; html -6 +6 e4a33058
+    - <span>Changing the time turns it on</span></div>
+    + <span>Bedroom</span></div>
     - <div class="al-c card">
     - <div class="al-t">09:30</div>
-    + <div class="al-c on card">
-    + <div class="al-t">09:35</div>
-[9] data-act=alarm data-k=1 "Weekend"
-  tap 1: call input_boolean.turn_on {"entity_id":"input_boolean.demo_wake_up_weekend"}; button class "pill al-on on"; html -3 +3 11a86f16
+[9] data-act=alarm data-k=1 "WeekendOff"
+  tap 1: call input_boolean.turn_on {"entity_id":"input_boolean.demo_wake_up_weekend"}; button text "WeekendOn"; button class "pill al-on on"; html -5 +5 d0fbba35
+    - <span>Changing the time turns it on</span></div>
+    + <span>Bedroom</span></div>
     - <div class="al-c card">
     + <div class="al-c on card">
-    - <button class="pill al-on" aria-pressed="false" data-act="alarm" data-k="1">
-    - <ha-icon icon="mdi:alarm-off"></ha-icon>
 [10] data-act=alarm-does data-k=covers "CurtainsOn"
   tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.demo_wake_up_curtains"}; button text "CurtainsOff"; button class "abtn"; html -2 +2
     - <button class="abtn on" aria-pressed="true" data-act="alarm-does" data-k="covers">

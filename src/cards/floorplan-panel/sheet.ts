@@ -18,12 +18,13 @@ import { buttonsOf, readOther } from '../../devices/other/index.ts';
 import type { Other } from '../../devices/other/index.ts';
 import { readPlayer } from '../../devices/player/player.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
-import { readVacuum, roomZones } from '../../devices/vacuum/index.ts';
+import { cleanRoomText, readVacuum, roomsBehind, roomZones } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { openBarHtml } from '../../features/covers/open-bar.ts';
 import { devicesIn, devicesOf } from '../../home/home.ts';
 import type { Device, MapRoom } from '../../home/home.ts';
 import { closeButton } from '../../ui/close.ts';
+import { armedAttributes, twoTapName } from '../../ui/confirm-tap.ts';
 import { attributes, html, nothing } from '../../ui/html.ts';
 import type { Attributes, Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
@@ -53,16 +54,17 @@ export function sheetHeadHtml(model: PlanModel, room: MapRoom, lights: { anyOn: 
     ${lights.ids.length ? power() : ''}${closeButton({ 'data-act': 'close' })}`;
 }
 
-/** "Vacuum this room", or send the robot home when it is cleaning there. `at`: the room each robot is in. */
+/** "Vacuum this room", or every room that the robot knows as one with it. While it is cleaning there: send it home. `at`: the room each robot is in. */
 function cleanSection({ hass, home }: PlanModel, room: MapRoom, at: (vacuum: Vacuum) => string | undefined) {
   const vacuums = devicesOf(home, 'vacuum');
   return vacuums.map((vacuum) => {
     const zone = roomZones(hass, home, vacuum)[room.id];
     if (zone == null) return '';
-    const here = readVacuum(hass, vacuum).cleaning && at(vacuum) === room.id;
+    const { cleaning, offline } = readVacuum(hass, vacuum);
+    const here = cleaning && roomsBehind(hass, home, vacuum, new Set([zone])).some(({ id }) => id === at(vacuum));
     const which = vacuums.length > 1 ? ` · ${vacuum.name}` : '';
-    const [look, act, text] = here ? [' on', 'vacreturn', say('Send vacuum home')] : ['', 'cleanroom', say('Vacuum this room')];
-    return html`<button class="pill clean${look}" data-act=${act} data-id=${zone} data-robot=${vacuum.id}>${
+    const [look, act, text] = here ? [' on', 'vacreturn', say('Send vacuum home')] : ['', 'cleanroom', cleanRoomText(hass, home, vacuum, zone)];
+    return html`<button class="pill clean${look}" data-act=${act} data-id=${zone} data-robot=${vacuum.id} ?disabled=${offline}>${
       haIcon('mdi:robot-vacuum')}${text}${which}</button>`;
   });
 }
@@ -86,7 +88,8 @@ function climateSection(model: PlanModel, room: MapRoom, pending: Target | null)
   const step = (by: number, label: string, icon: string) =>
     html`<button class="rb${t.target == null ? ' dis' : ''}" data-act="temp" data-d=${by} aria-label=${label}>${haIcon(`mdi:${icon}`)}</button>`;
   const mode = (m: string) =>
-    html`<button class="pill ${m === t.mode ? (m === 'heat' ? 'warn' : 'on') : ''}" data-act="mode" data-m=${m}>${modeName(m)}</button>`;
+    html`<button class="pill ${m === t.mode ? (m === 'heat' ? 'warn' : 'on') : ''}" data-act="mode" data-m=${m}
+      aria-pressed=${m === t.mode}>${modeName(m)}</button>`;
   const tab = tabsOf(model.home).includes('climate');
   const heading = tab ? html`<button class="h" aria-label=${say('Open Climate')}>${say('Climate')} ${haIcon('mdi:arrow-top-right')}</button>`
     : html`<div class="h">${say('Climate')}</div>`;
@@ -149,9 +152,10 @@ export const pressKey = (device: string, button: string) => `press ${device} ${b
 
 function otherSection(hass: HassStates | undefined, device: Other, armed: string | null) {
   const { says, icon, facts } = readOther(hass, device);
-  const pressed = buttonsOf(hass, device).map(({ id, name }) => {
+  const pressed = buttonsOf(hass, device).map(({ id, name, confirm }) => {
     const waits = armed === pressKey(device.id, id);
-    return [waits ? ' warn' : '', { 'data-act': 'press', 'data-id': device.id, 'data-button': id }, waits ? say('Tap again') : name] as const;
+    const tap = { 'data-act': 'press', 'data-id': device.id, 'data-button': id, ...armedAttributes(waits, name) };
+    return [waits ? ' warn' : '', tap, confirm ? twoTapName(waits, name) : name] as const;
   });
   return section(device.name, kv(icon, says, buttons(more(device.entity, say('More')))),
     facts.length ? html`<div class="facts">${facts.join(' · ')}</div>` : '', pressed.length ? buttons(...pressed) : '');

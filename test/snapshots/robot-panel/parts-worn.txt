@@ -11,32 +11,32 @@
 <div class="pi">
 <div class="pn"><span>Filter<small>108 h left</small></span><span>12%</span></div>
 <div class="bar"><i style="width:12%;background:#f87171"></i></div></div>
-<button class="pill sm rs " data-a="reset" data-e="filter" data-n="Filter">Reset</button></div>
+<button class="pill sm rs " data-a="reset" data-e="filter" data-n="Filter"><span class="taps" data-other="Tap again"><span>Reset</span></span></button></div>
 <div class="part">
 <ha-icon icon="mdi:spray-bottle"></ha-icon>
 <div class="pi">
 <div class="pn"><span>Mop pads</span><span>80%</span></div>
 <div class="bar"><i style="width:80%;background:#4ade80"></i></div></div>
-<button class="pill sm rs " data-a="reset" data-e="pads" data-n="Mop pads">Reset</button></div>
+<button class="pill sm rs " data-a="reset" data-e="pads" data-n="Mop pads"><span class="taps" data-other="Tap again"><span>Reset</span></span></button></div>
 <div class="part">
 <ha-icon icon="mdi:sack"></ha-icon>
 <div class="pi">
 <div class="pn"><span>Dust bag</span><span>22%</span></div>
 <div class="bar"><i style="width:22%;background:#fbbf24"></i></div></div>
-<button class="pill sm rs " data-a="reset" data-e="bag" data-n="Dust bag">Reset</button></div>
+<button class="pill sm rs " data-a="reset" data-e="bag" data-n="Dust bag"><span class="taps" data-other="Tap again"><span>Reset</span></span></button></div>
 <div class="part">
 <ha-icon icon="mdi:broom"></ha-icon>
 <div class="pi">
 <div class="pn"><span>Main brush</span><span>–</span></div>
 <div class="bar"><i style="width:0%;background:rgba(255,255,255,.3)"></i></div></div>
-<button class="pill sm rs " data-a="reset" data-e="brush" data-n="Main brush">Reset</button></div>
+<button class="pill sm rs " data-a="reset" data-e="brush" data-n="Main brush"><span class="taps" data-other="Tap again"><span>Reset</span></span></button></div>
 <div class="part">
 <ha-icon icon="mdi:brush"></ha-icon>
 <div class="pi">
 <div class="pn"><span>Side brush<small>194 h left</small></span><span>97%</span></div>
 <div class="bar"><i style="width:97%;background:#4ade80"></i></div></div>
-<button class="pill sm rs " data-a="reset" data-e="side_brush" data-n="Side brush">Reset</button></div></div>
-<div class="toast"></div>
+<button class="pill sm rs " data-a="reset" data-e="side_brush" data-n="Side brush"><span class="taps" data-other="Tap again"><span>Reset</span></span></button></div></div>
+<div class="toast" role="status"></div>
 
 ## Buttons
 

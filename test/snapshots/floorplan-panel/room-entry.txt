@@ -23,7 +23,7 @@
 <div id="date" class="h2">Thursday 17 December</div></div>
 <div class="hsep"></div>
 <div id="sum" class="sum">
-<div id="sum1" class="s1">Front door open, -2° outside (+1 more).</div>
+<button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span>Front door open, -2° outside (+1 more).</span></button>
 <div id="sum2" class="s2">Guest mode on</div></div>
 <nav class="panels" aria-label="Screens">
 <button aria-current="page" data-tab="home">
@@ -386,15 +386,16 @@
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
 <div id="spk-lounge-speaker" class="spk paused" data-act="spk" data-e="media_player.demo_lounge_audio" style="left:42.813%;top:53.646%" title="Lounge">
 <ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Play That Funky Music · Wild Cherry</span></div></div></div>
-<div id="overlay" class="overlay"></div></div>
-<div id="rail" class="side behind">
+<div id="overlay" class="overlay" role="group" tabindex="-1"></div></div>
+<div id="rail" class="side behind" inert="">
+<button class="grip" aria-expanded="false" aria-label="More below the map"><i></i></button>
 <div id="rc-mu" class="card rc">
 <div class="pl" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
 <div class="pl-top">
 <button class="pl-art pic" aria-label="Music library" data-pl="lib" style="background-image:url(&quot;http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test&quot;)">
 <ha-icon icon="mdi:music"></ha-icon></button>
-<div class="pl-tt" data-pl="info">
+<div class="pl-tt" data-pl="info" role="button" tabindex="0">
 <div class="pl-k"><span>Paused · Lounge</span></div>
 <div class="pl-t">Play That Funky Music</div>
 <div class="pl-s">Wild Cherry · Wild Cherry</div></div></div>
@@ -427,7 +428,7 @@
 <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
 <input class="pl-v" aria-label="Volume" max="100" min="0" step="1" style="--p:100%" type="range" value="100"></div></div></div></div>
 <div id="rc-wx" class="card rc">
-<div class="wx-now" data-more="weather.demo_forecast_home">
+<div class="wx-now" data-more="weather.demo_forecast_home" role="button" tabindex="0">
 <ha-icon icon="mdi:weather-night"></ha-icon>
 <div class="wx-t">-2°</div>
 <div class="rc-grow">
@@ -512,6 +513,10 @@
 <button class="x" aria-label="Close" data-act="close">
 <ha-icon icon="mdi:close"></ha-icon></button></div>
 <div id="sh-body" class="sh-body">
+<div class="lamps">
+<div class="lvb on" data-light="bar" data-n="0" style="--lc:255,177,110;--lp:100%"><b></b>
+<button class="lvb-i" aria-label="Toggle Ceiling" data-light="switch" data-n="0">
+<ha-icon icon="mdi:ceiling-light"></ha-icon></button><span class="lvb-n" aria-label="Ceiling brightness" aria-valuenow="100" role="slider" tabindex="0">Ceiling<small>1 of 3 on</small></span><span class="lvb-v">100%</span></div></div>
 <div class="sec">
 <div class="h">Door</div>
 <div class="kv">
@@ -525,10 +530,7 @@
 <ha-icon icon="mdi:door-open"></ha-icon>Door is open</div></div></div>
 <button class="pill clean" data-act="cleanroom" data-id="14" data-robot="robot">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon>Vacuum this room</button>
-<div class="lamps">
-<div class="lvb on" data-light="bar" data-n="0" style="--lc:255,177,110;--lp:100%"><b></b>
-<button class="lvb-i" aria-label="Toggle Ceiling" data-light="switch" data-n="0">
-<ha-icon icon="mdi:ceiling-light"></ha-icon></button><span class="lvb-n" aria-label="Ceiling brightness" aria-valuenow="100" role="slider" tabindex="0">Ceiling<small>1 of 3 on</small></span><span class="lvb-v">100%</span></div></div>
+<div class="lamps"></div>
 <div class="scn" aria-label="Scenes" role="group">
 <button class="pill" data-e="scene.demo_entry_natural_light" data-light="scene">Natural light</button>
 <button class="pill" data-e="scene.demo_entry_relax" data-light="scene">Relax</button></div></div></div>
@@ -538,26 +540,26 @@
 <ha-icon icon="mdi:close"></ha-icon></button>
 <div id="wbox" class="wbox"></div></div></div>
 <div id="sky" class="sky"></div>
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status"></div>
 
 ## Buttons
 [0] data-e=lock.demo_front data-act=lock "Lock"
   tap 1: call lock.lock {"entity_id":"lock.demo_front"}; toast "Locking…"; html -1 +1
-    - <div id="toast" class="toast"></div>
-    + <div id="toast" class="toast on">Locking…</div>
+    - <div id="toast" class="toast" role="status"></div>
+    + <div id="toast" class="toast on" role="status">Locking…</div>
 [1] data-e=lock.demo_front data-act=more "More"
   tap 1: more-info lock.demo_front
 [2] data-act=cleanroom data-id=14 data-robot=robot "Vacuum this room"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["14"]}; toast "Vacuum heading to entry"; html -2 +2
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["14"]}; toast "The vacuum was asked to clean the entry"; html -2 +2
     - <span class="rc-vs">Going home · 31%</span></span>
     + <span class="rc-vs">Starting… · 31%</span></span>
-    - <div id="toast" class="toast"></div>
-    + <div id="toast" class="toast on">Vacuum heading to entry</div>
+    - <div id="toast" class="toast" role="status"></div>
+    + <div id="toast" class="toast on" role="status">The vacuum was asked to clean the entry</div>
 [3] data-e=scene.demo_entry_natural_light data-light=scene "Natural light"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_natural_light"}; toast "Natural light"; html -1 +1
-    - <div id="toast" class="toast"></div>
-    + <div id="toast" class="toast on">Natural light</div>
+    - <div id="toast" class="toast" role="status"></div>
+    + <div id="toast" class="toast on" role="status">Natural light</div>
 [4] data-e=scene.demo_entry_relax data-light=scene "Relax"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_relax"}; toast "Relax"; html -1 +1
-    - <div id="toast" class="toast"></div>
-    + <div id="toast" class="toast on">Relax</div>
+    - <div id="toast" class="toast" role="status"></div>
+    + <div id="toast" class="toast on" role="status">Relax</div>

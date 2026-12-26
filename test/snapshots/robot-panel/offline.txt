@@ -23,11 +23,11 @@
 <ha-icon icon="mdi:water"></ha-icon>Mop water</div>
 <div class="seg dis"></div></div>
 <div class="grid2 tg">
-<button class="abtn row " data-a="tog" data-e="switch.demo_robot_carpet_boost" data-on="false">
+<button class="abtn row " aria-pressed="false" data-a="tog" data-e="switch.demo_robot_carpet_boost" data-on="false">
 <ha-icon icon="mdi:rug"></ha-icon>Carpet boost</button>
-<button class="abtn row " data-a="tog" data-e="switch.demo_robot_no_disturb" data-on="false">
+<button class="abtn row " aria-pressed="false" data-a="tog" data-e="switch.demo_robot_no_disturb" data-on="false">
 <ha-icon icon="mdi:sleep"></ha-icon>Do not disturb</button></div></div>
-<div class="toast"></div>
+<div class="toast" role="status"></div>
 
 ## Buttons
 [0] data-a=tog data-e=switch.demo_robot_carpet_boost data-on=false "Carpet boost"

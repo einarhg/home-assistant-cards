@@ -1,6 +1,6 @@
 // A room with its light as a tile: a bulb in the light's colour, the readings, and how many of its lights are on.
 
-import { attrOf, stateObj, stateOf } from '../../core/ha.ts';
+import { attrOf, isMissing, stateObj, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { clamp, oneDecimal } from '../../core/num.ts';
 import { say } from '../../core/say.ts';
@@ -30,6 +30,7 @@ function readRoom(hass: HassStates | undefined, room: LitRoom) {
   const bulbs = ids.length > 1 || Array.isArray(attrOf(hass, room.light, 'entity_id')) ? lightMembers(hass, ids) : null;
   return {
     on: !!lit,
+    offline: ids.every((id) => isMissing(stateOf(hass, id))),
     glow: Array.isArray(a.rgb_color) ? `rgb(${a.rgb_color.join(',')})` : '#ffc861',
     level: a.brightness != null ? clamp(Number(a.brightness) / 255, 0.25, 1) : 0.85,
     ...roomReadings(hass, room),
@@ -43,17 +44,17 @@ export function roomTile(hass: HassStates | undefined, room: LitRoom, tap: Attri
   const r = readRoom(hass, room);
   const facts = [
     r.temp != null && `${oneDecimal(r.temp)}°`, r.humidity != null && `${Math.round(r.humidity)}%`,
-    r.bulbsOn != null && say('{n}/{all} on', { n: r.bulbsOn, all: r.bulbs! }),
+    r.offline ? say('Offline') : r.bulbsOn != null ? say('{n}/{all} on', { n: r.bulbsOn, all: r.bulbs! }) : say(r.on ? 'On' : 'Off'),
   ].filter(Boolean);
-  return html`<div class="rt${r.on ? ' on' : ''}" style="--g:${r.glow}" ${attributes(tap)} role="button" tabindex="0">
+  return html`<div class="rt${r.on ? ' on' : r.offline ? ' na' : ''}" style="--g:${r.glow}" ${attributes(tap)} role="button" tabindex="0" aria-pressed=${r.on}>
     <div class="ic">${haIcon(room.icon || 'mdi:home')}</div>
     ${bulbSvg(r.on ? r.glow : null, { shine: 0.15 + 0.25 * r.level, ...(ink && { ink }) })}
     <div class="rn">${room.name}</div><div class="rm">${facts.map((fact) => html`<span>${fact}</span>`)}</div></div>`;
 }
 
-/** A tap on the tile of a room, by its light: anything on goes off, also what is in no group. */
-export function toggleTile(card: LightHost, light?: string) {
-  const room = card.home.lit.find((r) => r.light === light);
+/** A tap on the tile of a room: anything on goes off, also what is in no group. By the room's ID, because two rooms may share a light. */
+export function toggleTile(card: LightHost, id?: string) {
+  const room = card.home.lit.find((r) => r.id === id);
   if (room) toggleRoom(card, { name: room.name, lamps: [roomLamp(room)] });
 }
 

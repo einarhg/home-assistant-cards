@@ -70,7 +70,7 @@ export function playerHtml(hass: PlayerHass | undefined, home: Home, id?: string
       ${playPause}</div>`;
   }
   return html`<div class="pl${opts.page ? ' page' : ''}" data-ent=${id ?? ''}><div class="pl-in">
-    <div class="pl-top">${cover(say('Music library'), { 'data-pl': 'lib' })}<div class="pl-tt" data-pl="info">
+    <div class="pl-top">${cover(say('Music library'), { 'data-pl': 'lib' })}<div class="pl-tt" data-pl="info" role="button" tabindex="0">
       <div class="pl-k">${p.playing ? html`<span class="eq">${eqBars()}</span>` : ''}<span>${p.status}${name ? ` · ${name}` : ''}</span></div>
       <div class="pl-t">${p.title}</div>${subtitle}</div></div>
     ${p.idle ? chooseMusic() : PROGRESS}

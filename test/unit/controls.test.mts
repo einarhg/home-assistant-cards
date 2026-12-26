@@ -6,6 +6,7 @@ import { dialScale, readThermostat, targetTemperature, targetText, ThermostatTar
 import { roomReadings } from '../../src/home/rooms.ts';
 import { dragBrightness } from '../../src/devices/light/brightness.ts';
 import { bindHold } from '../../src/ui/hold.ts';
+import { ConfirmTap } from '../../src/ui/confirm-tap.ts';
 import { VacuumControl, readVacuum } from '../../src/devices/vacuum/index.ts';
 import { device, exampleHome } from '../example.mts';
 
@@ -227,13 +228,16 @@ test('the robot cleans one room or everywhere, returns home during a job and exp
   const robot = device(exampleHome(), 'vacuum');
   const status = states[robot.entities!.status!] = { state: 'drying' };
   states[robot.entity] = { state: 'docked' };
-  void control.toggle(robot);
+  const confirm = new ConfirmTap(() => {});
+  void control.toggle(robot, [], confirm);
+  assert.deepEqual(calls, [], 'everywhere takes a second tap');
+  void control.toggle(robot, [], confirm);
   assert.deepEqual(calls[0], ['vacuum', 'start', { entity_id: robot.entity }]);
-  void control.toggle(robot, ['8']);
+  void control.toggle(robot, ['8'], confirm);
   assert.deepEqual(calls[1], ['xiaomi_miot', 'call_action', { entity_id: robot.entity, siid: 2, aiid: 16, params: ['8'] }]);
   status.state = 'multitaskrecharge';
   assert.equal(readVacuum(card.hass, robot).cleaning, true);
-  void control.toggle(robot, ['8']);
+  void control.toggle(robot, ['8'], confirm);
   assert.deepEqual(calls[2], ['vacuum', 'return_to_base', { entity_id: robot.entity }]);
   assert.equal(control.busy(robot), 'Heading home…');
   assert.equal(control.busy({ ...robot, id: 'another' }), '');

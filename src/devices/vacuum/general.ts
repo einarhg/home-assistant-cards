@@ -40,7 +40,7 @@ export const general: VacuumModule = {
     const { entity } = vacuum;
     switch (command.do) {
       case 'start':
-      case 'resume': return ['vacuum', 'start', { entity_id: entity }];
+      case 'resume': return can(hass, vacuum, 'start') ? ['vacuum', 'start', { entity_id: entity }] : undefined;
       case 'pause': return can(hass, vacuum, 'pause') ? ['vacuum', 'pause', { entity_id: entity }] : undefined;
       case 'home': return can(hass, vacuum, 'home') ? ['vacuum', 'return_to_base', { entity_id: entity }] : undefined;
       case 'locate': return can(hass, vacuum, 'locate') ? ['vacuum', 'locate', { entity_id: entity }] : undefined;

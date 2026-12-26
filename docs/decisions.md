@@ -9,6 +9,7 @@ module for it.
 
 | Decision | Why |
 |---|---|
+| An LLM comes first for setting up and changing a home, in the guides and on the page of the settings. Doing it by hand is the second way, and has to work well too | Rooms, devices, a floor plan and helpers are much work by hand, and an LLM asks for what it needs to know. Somebody without one still wants to start, and to mend something |
 | A home's settings live in its Home Assistant, in the configuration of a hidden dashboard | People can edit them there, and an LLM with ha-mcp alone can. A change needs no build. Only people who can log in see the floor plan, which files in `www` don't guarantee. No integration in Python is needed for it |
 | Anybody may use it, companies too, but whoever passes it on shares the source: AGPL-3.0, after 2.10.0 | With MIT a company could sell a version of its own and keep the changes to itself. A licence that forbids commercial use isn't open source, which the Marketplace's default list asks for |
 | New device modules belong in this repository, with made-up names, unless they are [private](devices.md#private-or-a-pull-request) | Every home with that device gets it |
@@ -27,6 +28,8 @@ module for it.
 | Wind, not gravity, decides how rain and snow fall on the map, but never up the screen | Seen from above, a storm drives them across the plan. Where the wind blows up the screen people would take that for a mistake, so there they go sideways |
 | The weather behind the plan can't be switched off, only stand still, by the device's own setting for less motion | It costs less than the flakes on the balcony did before it. A setting of ours would say the same thing twice |
 | The Home Map is the one screen for the whole home. The pages Overview and Robot vacuum went in 2.0.0 | They showed what the map shows, and each had to be kept up beside it. A home without a floor plan has the [small cards](cards.md#pages-and-small-cards) |
+| Cleaning everywhere takes two taps on every card, and no card says that a robot cleans until the robot does | From one screen a tap by mistake did nothing, from another it sent the robot through the home. Home Assistant only says that it passed a command on |
+| Back closes what lies over the map only on another tab than Home | Another tab has an entry of its own in the browser's history, so there is something to go back from. One more for each thing that opens would get in the way of Home Assistant's own dialogs, which use it too |
 | What a new version doesn't know any more is no mistake: a setting that went does nothing, and a card with a new name still has the old one | A home gets a new version with a tap on Update, and nobody should have to mend it after that |
 
 ## Left out on purpose

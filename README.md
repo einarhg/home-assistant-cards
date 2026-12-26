@@ -38,8 +38,8 @@ A small touch screen on the wall of a room gets a card of its own:
 
 ## Set up your home
 
-An LLM does it for you: it installs the cards and describes your home, with its rooms, devices, buttons and floor plan, in [one
-document](config/README.md) inside your Home Assistant. You can read and change that document yourself.
+**The recommended way is an LLM.** It does all of it for you: it installs the cards and describes your home, with its rooms, devices, buttons and floor plan, in [one
+document](config/README.md) inside your Home Assistant. It makes later changes the same way, and you can read and change that document yourself.
 
 1. Give an LLM access to your Home Assistant through [ha-mcp](https://github.com/homeassistant-ai/ha-mcp).
 2. Give it a picture of your home with one length you know, and this sentence:
@@ -48,7 +48,7 @@ document](config/README.md) inside your Home Assistant. You can read and change 
 
 3. Answer [a few questions](docs/setup.md#the-questions). It draws your floor plan, and shows you what it will make before it makes it.
 
-You can also [start with one room](docs/setup.md#start-with-one-room) directly in Home Assistant.
+To try the cards by hand first, [start with one room](docs/setup.md#by-hand-start-with-one-room) in Home Assistant itself. An LLM can go on from there.
 
 For a device that the cards don't know well yet, it offers to write [a module](docs/devices.md). [The guide](docs/setup.md) also works
 without an LLM, and says which versions and browsers the cards need.
@@ -65,7 +65,7 @@ All are in one file. [docs/cards.md](docs/cards.md) says what each does.
 | Heating by room | The last day, week or month of each room | `custom:heating-history-card` |
 | Films | The lights for a film, and the player | `custom:movie-night-card` |
 | Home health | What is offline, silent or low on battery | `custom:home-health-card` |
-| Home settings | What is wrong with them, what could be added, an editor, and the cards' texts to correct | `custom:home-settings-card` |
+| Home settings | What needs repair, what could be added, a request to give an LLM, an editor, and the cards' texts to correct | `custom:home-settings-card` |
 | Small cards for any dashboard | Greeting, washer, climate, rooms, robot vacuum, music | `custom:fancy-hero-card`, `custom:fancy-washer-card`, `custom:fancy-climate-card`, `custom:fancy-rooms-card`, `custom:fancy-vacuum-card`, `custom:fancy-music-card` |
 
 ## Documentation

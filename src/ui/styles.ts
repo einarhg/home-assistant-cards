@@ -2,6 +2,8 @@
 // one accent (sky blue), small uppercase labels, pill buttons. Each block is a plain CSS string; a card
 // joins the blocks it uses with its own CSS. Use these colours and blocks rather than new ones.
 
+import { twoTapCss } from './confirm-tap.ts';
+
 /**
  * Size unit. Every size is a multiple of --u, and --u follows the screen size,
  * so a page scales as a whole from phone to wall tablet.
@@ -76,6 +78,12 @@ export const pageHeight = (screen: '100vh' | '100dvh', fallback?: string) =>
 
 /** In the bottom edge, below a full-page card, HA shows its own background. This paints it in the card's colour, or in --under. */
 export const bottomEdgeCss = `:host(:not([embedded])){box-shadow:0 ${BOTTOM_EDGE} var(--under,${NAVY})}`;
+
+/**
+ * For whoever asks for less motion: nothing moves without an end, and what moves once is there at once. Whatever it says shows without it,
+ * in a colour, a symbol or words. In every card, so a new animation needs no rule of its own.
+ */
+export const stillCss = '@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important}}';
 
 /** Sizes include padding and border. */
 export const boxSizingCss = '*{box-sizing:border-box}';
@@ -260,7 +268,7 @@ export const roundButtonCss = `
 `;
 
 /** Glass action tile (.abtn): icon over label (in its --ac colour), a <small> line; .row side by side; tones. */
-export const actionButtonCss = `
+export const actionButtonCss = `${twoTapCss}
   .abtn{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:${u(0.8)};
     min-height:${u(13)};padding:${u(1.6)} ${u(1)};border-radius:${u(3)};text-align:center;
     background:${GLASS};border:1px solid rgba(255,255,255,.12);font-size:${u(2.2)};font-weight:600;
@@ -272,6 +280,7 @@ export const actionButtonCss = `
   .abtn.row ha-icon{--mdc-icon-size:${u(3.6)}}
   ${toneCss('.abtn')}
   .abtn.on,.abtn.run{box-shadow:0 0 ${u(2.4)} rgba(125,211,252,.3)}
+  :is(.abtn,.pb,.pill):disabled{opacity:.5;cursor:default}
 `;
 
 /**
@@ -338,12 +347,14 @@ export const sheetCss = `
   .sheet::-webkit-scrollbar{display:none}
 `;
 
+/** A small card has no unit of its own. */
+const tu = (n: number) => `calc(var(--u,7px)*${n})`;
 /** Short message at the bottom of the screen (see BaseCard.toast). */
 export const toastCss = `
-  .toast{position:fixed;left:50%;bottom:calc(${u(4)} + ${BOTTOM_EDGE});transform:translate(-50%,${u(3)});z-index:30;
-    width:max-content;max-width:calc(100vw - 16px);padding:${u(1.4)} ${u(2.8)};border-radius:${u(2.8)};background:rgba(10,16,36,.9);
+  .toast{position:fixed;left:50%;bottom:calc(${tu(4)} + ${BOTTOM_EDGE});transform:translate(-50%,${tu(3)});z-index:30;
+    width:max-content;max-width:calc(100vw - 16px);padding:${tu(1.4)} ${tu(2.8)};border-radius:${tu(2.8)};background:rgba(10,16,36,.9);color:#fff;
     border:1px solid rgba(255,255,255,.14);
-    font-size:${u(2.2)};text-align:center;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 ${u(1)} ${u(4)} rgba(0,0,0,.4)}
+    font-size:${tu(2.2)};text-align:center;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 ${tu(1)} ${tu(4)} rgba(0,0,0,.4)}
   .toast.on{opacity:1;transform:translate(-50%,0)}
 `;
 

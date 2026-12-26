@@ -14,8 +14,8 @@
 <div class="chips">
 <div class="chip">
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>6°</div>
-<div class="chip live" data-act="more" data-ent="sensor.demo_washing_machine_operation_state" style="cursor:pointer">
-<ha-icon icon="mdi:washing-machine"></ha-icon>Washing · 45 min left</div>
+<button class="chip live" data-act="more" data-ent="sensor.demo_washing_machine_operation_state">
+<ha-icon icon="mdi:washing-machine"></ha-icon>Washing · 45 min left</button>
 <div class="chip warn">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon>Smoke detector offline</div></div></div>
 <div class="card therm">
@@ -91,13 +91,13 @@
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <rect class="f" height="14" rx="1.2" width="3.6" x="6.5" y="5"></rect>
 <rect class="f" height="14" rx="1.2" width="3.6" x="13.9" y="5"></rect></svg></button></div></div></div>
-<div class="toast"></div>
+<div class="toast" role="status"></div>
 
 ## Buttons
 [0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Washing · 45 min left"
   tap 1: more-info sensor.demo_washing_machine_operation_state
 [1] data-act=nav data-path=movie "Movie night"
-  tap 1: html -101 +4 cbae10d8
+  tap 1: html -101 +4 56d3bd85
     - <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,182,74,.26),rgba(0,0,0,0) 62%)"></div>
     - <div class="root">
     - <div class="head">

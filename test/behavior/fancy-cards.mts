@@ -13,7 +13,7 @@ export const fancyCards: Behavior[] = [{
   name: 'the phone keeps a name on the icon-only vacuum command', scenario: 'vacuum-docked',
   async check(page) {
     await page.setViewportSize({ width: 390, height: 844 });
-    assert.equal(await page.getByRole('button', { name: /Start cleanup/ }).count(), 1);
+    assert.equal(await page.getByRole('button', { name: /Clean everywhere/ }).count(), 1);
   },
 }, {
   name: 'reduced motion stops the rain', scenario: 'hero-day-rain', still: true,

@@ -59,11 +59,12 @@ export class LightsPart {
 
   get open() { return this.card.tabs.tab === 'lights'; }
 
-  /** The room in the side panel: the one picked last on any tab, else the home's main one. */
+  /** The room in the side panel: the one picked last on any tab, else the home's main one, if they are on this floor. */
   get row(): LightRow | undefined {
-    const { home, picked } = this.card;
-    const by = (id: string | undefined) => this.rows.find((row) => row.id === id);
-    return by(picked) ?? by(home.main?.id) ?? this.rows[0];
+    const { card, card: { floor, home, picked } } = this;
+    const here = this.rows.filter(({ id }) => card.isHere(id));
+    const by = (id: string | undefined) => here.find((row) => row.id === id);
+    return by(picked) ?? by(home.main?.id) ?? here.find(({ id }) => floor.rooms.some((room) => room.id === id)) ?? here[0];
   }
 
   /** The same room on the plan. */
@@ -83,12 +84,12 @@ export class LightsPart {
     this.controls.reset();
   }
 
-  pick(id: string) {
+  /** `dragging` across it: the page stays where it is under the finger. */
+  pick(id: string, { dragging = false } = {}) {
     const { card } = this;
     if (!this.rows.some((row) => row.id === id)) return card.toast(say('No lamps in there'));
     if (id !== this.row?.id) this.scenes.forget();
-    card.picked = id;
-    card.redraw();
+    card.pick(id, dragging ? undefined : '#lights-room .lvb');
   }
 
   get showing() {
@@ -102,7 +103,7 @@ export class LightsPart {
     const row = this.rows.find(({ id }) => id === card.floor.rooms[index]?.id);
     const { ids } = roomLights(card.hass, row?.lamps);
     if (!row || !brightnessTargets(card.hass, ids).length) return;
-    this.pick(row.id);
+    this.pick(row.id, { dragging: true });
     const chip = card.shadowRoot.getElementById(`rc${index}`);
     const from = this.level(row).level;
     const span = Math.min(FULL_DRAG, card.clientWidth * OF_CARD);
@@ -135,9 +136,10 @@ export class LightsPart {
 
   draw() {
     const { card, card: { hass }, opened } = this;
-    if (!opened) return;
+    if (!this.open) return;
     this.drawButtons();
     if (card.sheet.lights.dragging) return;
+    if (!opened) return card.fill('lights-room', html`${say('No lamps on this floor')}`);
     const { row } = opened;
     card.fill('lights-room', html`${keyed(row.id, [roomHeadHtml(hass, row), roomLightsHtml(hass, opened, this.scenes.of(hass ?? {}, row))])}`);
   }
@@ -158,6 +160,7 @@ export class LightsPart {
   /** Every room as a bar, over the plan. */
   readonly overlay: Overlay = {
     name: 'over-lights',
+    title: () => say('All rooms'),
     held: () => this.controls.dragging,
     html: () => {
       const { hass } = this.card;

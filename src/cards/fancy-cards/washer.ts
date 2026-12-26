@@ -7,8 +7,8 @@ import {
 } from '../../devices/appliance/index.ts';
 import type { ApplianceCommand } from '../../devices/appliance/index.ts';
 import { devicesOf } from '../../home/home.ts';
-import { ConfirmTap } from '../../ui/confirm-tap.ts';
-import { html } from '../../ui/html.ts';
+import { armedAttributes, ConfirmTap } from '../../ui/confirm-tap.ts';
+import { attributes, html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { FancyCard, fancyCss } from './base.ts';
 
@@ -16,7 +16,7 @@ type Button = Extract<ApplianceCommand, { do: 'start' | 'pause' | 'stop' | 'powe
 
 class WasherCard extends FancyCard {
   protected override deviceKind = 'appliance' as const;
-  private confirm = new ConfirmTap(() => this.redraw());
+  private confirm = new ConfirmTap(() => this.redraw(), { root: this.shadowRoot });
   private get appliance() {
     const all = devicesOf(this.home, 'appliance');
     return all.find(({ id }) => id === this.config.device) ?? all.find(({ type }) => type === 'washer') ?? all[0];
@@ -40,8 +40,7 @@ class WasherCard extends FancyCard {
     const command = d.act as Button;
     const call = moduleOf(appliance).call(this.hass, appliance, { do: command });
     if (!call || isAway(this.hass, call)) return;
-    if (command !== 'stop') this.confirm.clear();
-    else if (!this.confirm.tap('stop')) return this.redraw();
+    if (command === 'stop' && !this.confirm.tap('stop')) return this.redraw();
     void this.call(...call);
     this.redraw();
   }
@@ -63,7 +62,7 @@ class WasherCard extends FancyCard {
       if (!call) return '';
       const armed = command === 'stop' && this.confirm.isArmed('stop');
       return html`<button class="rb ${cls}" ?disabled=${isAway(hass, call)} data-act=${command}
-        title=${armed ? say('Tap again to stop') : title}>${
+        ${attributes(armedAttributes(armed, title))} title=${armed ? say('Tap again to stop') : title}>${
         haIcon(armed ? 'mdi:alert' : icon)}</button>`;
     };
 

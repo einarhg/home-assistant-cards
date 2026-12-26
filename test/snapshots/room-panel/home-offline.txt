@@ -14,10 +14,10 @@
 <div class="chips">
 <div class="chip warn">
 <ha-icon icon="mdi:weather-cloudy"></ha-icon>–°</div>
-<div class="chip warn" data-act="more" data-ent="sensor.demo_washing_machine_operation_state" style="cursor:pointer">
-<ha-icon icon="mdi:washing-machine-alert"></ha-icon>Washer offline</div>
-<div class="chip" data-act="nav" data-path="music" style="cursor:pointer">
-<ha-icon icon="mdi:music"></ha-icon>Music</div></div></div>
+<button class="chip warn" data-act="more" data-ent="sensor.demo_washing_machine_operation_state">
+<ha-icon icon="mdi:washing-machine-alert"></ha-icon>Washer offline</button>
+<button class="chip" data-act="nav" data-path="music">
+<ha-icon icon="mdi:music"></ha-icon>Music</button></div></div>
 <div class="card therm">
 <div class="dial">
 <svg viewBox="-12 -12 224 204">
@@ -73,7 +73,7 @@
 <div class="hv"><b>–%</b><span>Humidity</span></div>
 <div class="spark">
 <svg preserveAspectRatio="none" viewBox="0 0 200 60"></svg></div></div></div>
-<div class="toast"></div>
+<div class="toast" role="status"></div>
 
 ## Buttons
 [0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Washer offline"
