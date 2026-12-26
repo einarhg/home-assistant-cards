@@ -6,8 +6,9 @@
 <main>
 <article>
 <header>
-<h2>
-<ha-icon icon="mdi:home-edit"></ha-icon>Home cards</h2><span>Replace an entity</span></header>
+<button class="back" data-a="back">
+<ha-icon icon="mdi:arrow-left"></ha-icon></button>
+<h2>Home cards</h2><span>Replace an entity</span></header>
 <div class="room">
 <label>Entity to replace
 <select name="entity">

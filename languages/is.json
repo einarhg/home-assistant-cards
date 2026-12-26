@@ -38,6 +38,7 @@
       "Waiting for Home Assistant…": "Bíð eftir Home Assistant…",
       "Command failed": "Skipunin mistókst",
       "Not saved: {why}": "Ekki vistað: {why}",
+      "Not saved yet. Go back again to drop what you changed": "Ekki vistað enn. Farðu aftur til baka til að hætta við breytingarnar",
       "Home Assistant refused": "Home Assistant hafnaði því",
       "Card error: {message}": "Villa í spjaldi: {message}",
       "Home Assistant’s menu": "Valmynd Home Assistant",

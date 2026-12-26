@@ -440,6 +440,8 @@ you want, and give it to an LLM that can reach your Home Assistant.
 
 [Start with one room](setup.md#by-hand-start-with-one-room) is the way in for a home without settings.
 
+- **Back**, the arrow at the top or the browser's, goes one page back: from a room to the list of rooms, and from there to the first page. With something
+  changed that isn't saved it asks for a second time first. **Cancel** drops it at once.
 - **Before saving** the page lists what changes, place by place.
 - **When a save is refused** the reason stays there, and so does what you changed. If somebody else saved meanwhile, **Take in their changes** puts both
   together, and asks only about places that you both changed.

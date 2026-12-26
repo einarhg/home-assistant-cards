@@ -14,6 +14,61 @@ const save = async (page: Page) => {
 
 export const setupForms: Behavior[] = [
   {
+    name: 'Back goes one page back, asks before it drops a change, and leaves only from the first page', scenario: 'fine',
+    async check(page) {
+      const title = () => page.locator('header span').textContent();
+      const [button, rooms, tasks] = [page.locator('[data-a=back]'), page.locator('[data-room=living]'), page.locator('.tasks')];
+      const back = () => page.evaluate(() => history.back());
+      const step = (hash: string) => page.waitForFunction((hash) => location.hash === hash, hash, { timeout: 3000 });
+      await page.evaluate(() => {
+        history.replaceState(null, '', '#before');
+        history.pushState(null, '', location.pathname + location.search);
+        window.dispatchEvent(new Event('location-changed'));
+      });
+      assert.equal(await button.count(), 0, 'nothing to go back to');
+      await page.locator('[data-a=rooms]').click();
+      await rooms.click();
+      await step('#step-2');
+      await back();
+      await rooms.waitFor({ timeout: 3000 });
+      await back();
+      await tasks.waitFor({ timeout: 3000 });
+      await step('');
+      // The arrow does the same.
+      await page.locator('[data-a=rooms]').click();
+      await rooms.click();
+      await button.click();
+      await rooms.click();
+      await button.click();
+      await button.click();
+      await tasks.waitFor({ timeout: 3000 });
+      // What was changed isn't lost by one Back.
+      await page.locator('[data-a=rooms]').click();
+      await rooms.click();
+      const open = await title();
+      await page.locator('.goes label', { hasText: 'Lava lamp' }).click();
+      await back();
+      await page.locator('.toast.on', { hasText: 'Not saved yet' }).waitFor({ timeout: 3000 });
+      await step('#step-2');
+      assert.equal(await title(), open);
+      await back();
+      await rooms.waitFor({ timeout: 3000 });
+      // Each of the others is one step from the page.
+      await button.click();
+      for (const task of ['buttons', 'plan', 'replace', 'dashboard', 'texts', 'edit']) {
+        await page.locator(`.tasks [data-a=${task}]`).click();
+        await back();
+        await tasks.waitFor({ timeout: 3000 });
+      }
+      // Cancelled, it leaves entries that Back passes over.
+      await page.locator('[data-a=rooms]').click();
+      await rooms.click();
+      await page.locator('[data-a=cancel]').click();
+      await back();
+      await step('#before');
+    },
+  },
+  {
     name: 'what is gone is under its room, and a tap there puts another one in its place, everywhere, with a way back', scenario: 'fine',
     async check(page) {
       await keepSaved(page);

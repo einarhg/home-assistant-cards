@@ -3,6 +3,7 @@
 // Back returns to Home. Something open on Home has an address too, so that Back closes it and stays on the map.
 
 import type { Word } from '../../core/languages.ts';
+import { dashboardNow } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
 import type { HomeMap } from './card.ts';
 import { devicesOf } from '../../home/home.ts';
@@ -58,7 +59,7 @@ export class TabsPart {
   }
 
   connect() {
-    this.dashboard = this.dashboardNow();
+    this.dashboard = dashboardNow();
     window.addEventListener('popstate', this.follow);
     window.addEventListener('location-changed', this.follow);
     document.addEventListener('keydown', this.onKey);
@@ -71,13 +72,9 @@ export class TabsPart {
     document.removeEventListener('keydown', this.onKey);
   }
 
-  private dashboardNow() {
-    return location.pathname.split('/')[1] ?? '';
-  }
-
   /** Shows the tab in the address, unless the address is already another dashboard's. Back first closes what lies over the tab. */
   private follow = (ev?: Event) => {
-    if (this.dashboardNow() !== this.dashboard) return;
+    if (dashboardNow() !== this.dashboard) return;
     const { card, first, hash } = this;
     const tab = tabsOf(card.home).find((one) => '#' + one === location.hash) ?? first;
     const back = ev?.type === 'popstate' && location.hash !== hash;
@@ -115,7 +112,7 @@ export class TabsPart {
 
   /** Something was opened or closed: the first tab says so in its address. */
   sync() {
-    if (this.tab !== this.first || !this.card.isConnected || this.dashboardNow() !== this.dashboard) return;
+    if (this.tab !== this.first || !this.card.isConnected || dashboardNow() !== this.dashboard) return;
     const { hash } = location, { isOpen } = this.card;
     if (isOpen && hash !== OPEN) this.goTo(OPEN, { instead: hash === SPARE });
     else if (!isOpen && hash === OPEN) this.goTo(SPARE, { instead: true });

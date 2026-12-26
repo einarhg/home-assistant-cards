@@ -26,6 +26,6 @@
 [0] data-a=ask "Copy this for an LLM"
   tap 1: toast "Copied. Give it to an LLM that can reach your Home Assistant"
 [1] data-a=room "Start with one room"
-  tap 1: button text "Save"; button class "primary"
+  tap 1: button text "Cancel"
 [2] data-a=draft "Make a first version"
-  tap 1: button text "Copy"
+  tap 1: button text "Cancel"

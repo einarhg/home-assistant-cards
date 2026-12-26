@@ -199,6 +199,7 @@ The plan of the Home Map is drawn once. `map-part.ts`, `badges.ts` and `robot-pa
 | Tell Home Assistant's log that something can't be drawn | `tellFailure` in `ui/failure.ts`. The base card does it for a whole card |
 | Let code outside a card use the card | `Pick<CardHost, …>` in `ui/host.ts` |
 | Close a panel over a page | `ui/close.ts` |
+| Let the browser's Back go through the pages within a card | `Steps` in `ui/steps.ts` |
 | Know how much larger than usual a phone draws text | `textScale` in `ui/text-size.ts` |
 | Keep labels and buttons on the plan off each other | `makeRoom` in `features/floorplan/label-room.ts`, which `label-fit.ts` of the Home Map measures for |
 | Find a place in a room for something of a certain size, whatever the room's shape | `placeIn`, `largestIn` in `features/floorplan/in-room.ts` |

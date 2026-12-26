@@ -6,8 +6,9 @@
 <main>
 <article>
 <header>
-<h2>
-<ha-icon icon="mdi:home-edit"></ha-icon>Home cards</h2><span></span></header>
+<button class="back" data-a="back">
+<ha-icon icon="mdi:arrow-left"></ha-icon></button>
+<h2>Home cards</h2><span></span></header>
 <p>This is a first version. Look at these before you save, or later:</p>
 <ul>
 <li>Which rooms are these in: climate.demo_bathroom_thermostat, climate.demo_bedroom_thermostat, climate.demo_living_room_thermostat, climate.demo_office_thermostat, light.demo_color_temperature_light_1_2, light.demo_color_temperature_light_2_2, light.demo_dimmable_light_1, light.demo_extended_color_light_1_2, light.demo_extended_color_light_1_3, light.demo_extended_color_light_2_2, light.demo_extended_color_light_2_3, light.demo_extended_color_light_3_2, light.demo_extended_color_light_3_3, light.demo_extended_color_light_4_2, light.demo_extended_color_light_5, light.demo_extended_color_light_5_2, light.demo_extended_color_light_6, light.demo_extended_color_light_6_2, light.demo_extended_color_light_7, light.demo_extended_color_light_8 and 19 more? They have no area, so no room has them.</li>
@@ -30,11 +31,13 @@
 <div class="toast" role="status"></div>
 
 ## Buttons
-[0] data-a=module "Add a module"
+[0] data-a=back ""
+  tap 1: button text "Copy this for an LLM"; button class "primary"
+[1] data-a=module "Add a module"
   tap 1: toast "A name has small letters, digits and dashes, and starts with a letter"
-[1] data-a=cancel "Cancel"
-  tap 1: button text "Start with one room"
-[2] data-a=copy "Copy"
+[2] data-a=cancel "Cancel"
+  tap 1: button text "Make a first version"
+[3] data-a=copy "Copy"
   tap 1: toast "Copied"
-[3] data-a=save "Save"
-  tap 1: toast "Saved. Every dashboard shows it now"; button text "Rooms"; button class "null"
+[4] data-a=save "Save"
+  tap 1: toast "Saved. Every dashboard shows it now"; button text "Buttons"; button class "null"

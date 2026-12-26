@@ -31,6 +31,6 @@
 [0] data-a=ask "Ask an LLM"
   tap 1: toast "Copied. Give it to an LLM that can reach your Home Assistant"
 [1] data-a=edit "All settings"
-  tap 1: button text "Cancel"
+  tap 1: button text "Add a module"
 [2] data-a=copy "Copy all settings"
   tap 1: toast "Copied"

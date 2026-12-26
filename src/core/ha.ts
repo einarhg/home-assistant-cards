@@ -129,6 +129,9 @@ export const pictureUrl = (hass: HassPictures | null | undefined, path: unknown)
 export const openMoreInfo = (el: EventTarget, entityId: string) =>
   el.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId }, bubbles: true, composed: true }));
 
+/** The dashboard in the address, whichever of its views is open. */
+export const dashboardNow = () => location.pathname.split('/')[1] ?? '';
+
 /** Opens another dashboard page, e.g. "/cleaning/robot", the way HA's own links do. */
 export const navigate = (path: string) => {
   history.pushState(null, '', path);

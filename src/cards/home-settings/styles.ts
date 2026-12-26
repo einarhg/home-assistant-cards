@@ -3,6 +3,7 @@
 import { formCss } from '../../features/setup/form-styles.ts';
 import { textsCss } from '../../features/setup/texts-view.ts';
 import { panelCss, TRAY } from '../../ui/panel.ts';
+import { backCss } from './back.ts';
 import { besideCss } from './beside.ts';
 import { llmCss } from './llm.ts';
 import { outcomeCss } from './outcome.ts';
@@ -36,6 +37,7 @@ export const CSS = `${panelCss}
   ${tasksCss}
   ${textsCss}
   ${llmCss}
+  ${backCss}
   ${besideCss}
   ${statusCss}
   ${outcomeCss}`;

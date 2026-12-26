@@ -11,7 +11,6 @@ import type { Settings } from '../../home/settings.ts';
 import { draft } from '../../features/setup/draft.ts';
 import { textsHtml } from '../../features/setup/texts-view.ts';
 import { HomeTexts } from '../../features/setup/texts.ts';
-import { readHome } from '../../home/home.ts';
 import { print } from '../../home/print.ts';
 import { loadModules } from '../../home/modules.ts';
 import { id as moduleId, isRecord } from '../../home/rules.ts';
@@ -21,13 +20,14 @@ import type { Ask, SettingsHass } from '../../home/store.ts';
 import { BaseCard, defineCard } from '../../ui/base-card.ts';
 import { copyText } from '../../ui/clipboard.ts';
 import { html } from '../../ui/html.ts';
-import { haIcon } from '../../ui/icon.ts';
+import { Back } from './back.ts';
 import { Beside, versionHtml } from './beside.ts';
 import { setupRequest } from './llm.ts';
 import { NEW_MODULE, modulesHtml } from './modules.ts';
 import { CSS } from './styles.ts';
 import { formFor, tasksHtml } from './tasks.ts';
 import { changesHtml, refusedHtml, Saved } from './outcome.ts';
+import { apart, together } from './read.ts';
 import { linesHtml, problemsHtml, requestFor, statusHtml } from './status.ts';
 
 type Hass = HassStates & HassServices & HassRegistry & SettingsHass & { user?: { is_admin?: boolean } };
@@ -50,6 +50,15 @@ class HomeSettings extends BaseCard<object, Hass> {
   private saving = false;
   /** A form for a part of the settings, or the list of rooms to pick one from. */
   private form: SetupForm | 'rooms' | null = null;
+  /** The form was picked in the list of rooms, and Back goes there. */
+  private fromRooms = false;
+  private back = new Back(this, {
+    step: () => (!this.unsaved ? 0 : this.fromRooms ? 2 : 1), saving: () => this.saving, changed: () => this.changed,
+    show: (step) => {
+      this.close();
+      if (step) this.form = 'rooms';
+    },
+  });
   /** Why the last save was refused, until the next one. */
   private refused = '';
   /** What somebody else changed to something else than is in the editor. */
@@ -63,6 +72,7 @@ class HomeSettings extends BaseCard<object, Hass> {
     super();
     this.shadowRoot.addEventListener('input', ({ target }) => {
       if (this.saving) return;
+      this.back.stay();
       const { texts } = this;
       if (this.opened && (target instanceof HTMLSelectElement || target instanceof HTMLInputElement)) this.opened.input(target);
       else if (target instanceof HTMLTextAreaElement) {
@@ -101,6 +111,11 @@ class HomeSettings extends BaseCard<object, Hass> {
   override get unsaved() { return this.text !== null || !!this.texts || !!this.form || this.beside.planning; }
   /** The open form. */
   private get opened() { return this.form === 'rooms' ? null : this.form; }
+  /** Closing what is open would lose something. */
+  private get changed() {
+    const { opened, texts, text } = this;
+    return opened?.changed ?? texts?.changed ?? (text !== null && !same(this.read(text).settings, this.from ?? draft(this.hass ?? {}).settings));
+  }
   /** Only administrators may change dashboards, and the settings are in one. */
   private get mayEdit() { return !!this.hass?.user?.is_admin; }
 
@@ -115,7 +130,10 @@ class HomeSettings extends BaseCard<object, Hass> {
     }, 750);
   }
 
+  override start() { this.back.start(); }
+
   override stop() {
+    this.back.stop();
     clearTimeout(this.refresh);
     this.refresh = undefined;
   }
@@ -126,9 +144,7 @@ class HomeSettings extends BaseCard<object, Hass> {
 
   /** Opens the editor with these settings. */
   private edit(settings: unknown) {
-    const { modules, ...rest } = isRecord(settings) ? settings : {};
-    this.codes = Object.fromEntries(Object.entries(isRecord(modules) ? modules : {}).map(([id, code]) => [id, String(code)]));
-    this.text = print(isRecord(modules) ? rest : settings);
+    ({ codes: this.codes, text: this.text } = apart(settings));
     this.from = homeStore.settings;
   }
 
@@ -141,6 +157,7 @@ class HomeSettings extends BaseCard<object, Hass> {
     this.refused = '';
     this.conflicts = [];
     this.form = null;
+    this.fromRooms = false;
     this.texts = null;
     this.text = null;
     this.codes = {};
@@ -149,20 +166,9 @@ class HomeSettings extends BaseCard<object, Hass> {
     this.beside.planning = false;
   }
 
-  /** The settings in the editor, with the modules from their boxes. An empty box is a module less. */
-  private read(text: string): { settings?: unknown; problems: Problem[] } {
-    try {
-      const settings: unknown = this.opened ? this.opened.settings() : JSON.parse(text);
-      if (isRecord(settings) && Object.keys(this.codes).length && (settings.modules === undefined || isRecord(settings.modules))) {
-        const all = Object.entries({ ...settings.modules, ...this.codes }).filter(([, code]) => typeof code !== 'string' || code.trim());
-        delete settings.modules;
-        if (all.length) settings.modules = Object.fromEntries(all);
-      }
-      const { problems, missing } = readHome(settings, { areas: this.hass?.areas, timeZone: this.hass?.config?.time_zone });
-      return { settings, problems: [...problems, ...missing] };
-    } catch (error) {
-      return { problems: [{ path: '', message: say('isn’t JSON: {why}', { why: error instanceof Error ? error.message : String(error) }) }] };
-    }
+  /** The settings as they are in the open form or the editor. */
+  private read(text: string) {
+    return together(() => (this.opened ? this.opened.settings() : JSON.parse(text)), this.codes, this.hass);
   }
 
   /** What is wrong with what is open, and whether it can be saved. */
@@ -257,6 +263,7 @@ class HomeSettings extends BaseCard<object, Hass> {
     const form = formFor(a, (homeStore.settings ?? { version: 2, rooms: {} }) as Settings, this.hass ?? {}, data);
     if (form) {
       this.from = homeStore.settings;
+      this.fromRooms = this.form === 'rooms';
       this.form = form;
     }
     if (form || a && ['rooms', 'draft', 'edit', 'texts', 'done'].includes(a)) this.saved = null;
@@ -305,6 +312,7 @@ class HomeSettings extends BaseCard<object, Hass> {
         this.newModule = '';
         break;
       }
+      case 'back': return void this.back.goTo();
       case 'cancel':
         this.close();
         break;
@@ -371,7 +379,7 @@ class HomeSettings extends BaseCard<object, Hass> {
     const title = this.saving ? say('Saving…') : this.form ? this.opened?.title ?? say('Rooms') : this.beside.planning ? say('Make a dashboard')
       : this.texts ? say('Texts') : '';
     const state = trouble.kind === 'wrong' ? sayCount(trouble.problems.length, '{n} mistake|{n} mistakes') : home ? say('Set up') : '';
-    return html`<main><article ?inert=${this.saving}><header><h2>${haIcon('mdi:home-edit')}Home cards</h2>
+    return html`<main><article ?inert=${this.saving}><header>${this.back.headingHtml()}
       <span>${title || state}</span></header>
       ${this.form ? this.formPage(this.form) : this.texts ? this.textsPage(this.texts)
         : this.text !== null ? this.editorHtml() : this.beside.planning && home ? this.beside.planHtml(home)
@@ -380,6 +388,7 @@ class HomeSettings extends BaseCard<object, Hass> {
   }
 
   override afterRender() {
+    this.back.drawn();
     const { hass } = this, { home } = homeStore;
     if (!this.mayEdit || !home || !hass?.callWS || this.saving) return;
     this.beside.load(this.ask, hass, home, () => { if (!this.unsaved && this.isConnected) this.redraw(); });
