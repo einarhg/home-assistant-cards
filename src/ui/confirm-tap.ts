@@ -57,6 +57,17 @@ export class ConfirmTap {
 export const armedAttributes = (armed: boolean, name: string): Attributes =>
   (armed ? { 'data-armed': '', 'aria-label': say('Tap again: {name}', { name }) } : { 'data-armed': undefined, 'aria-label': undefined });
 
+/** Puts a message above the button that waits, where it would lie over it: whoever taps again has to see what they tap. */
+export function clearOfWaiting(message: HTMLElement, root: ShadowRoot) {
+  message.style.marginBottom = '';
+  const waits = root.querySelector('[data-armed]')?.getBoundingClientRect();
+  if (!waits) return;
+  const { left, right, top, bottom } = message.getBoundingClientRect();
+  const sliding = new DOMMatrix(getComputedStyle(message).transform).m42; // it comes up from below its place
+  if (right <= waits.left || left >= waits.right || top - sliding >= waits.bottom || bottom - sliding <= waits.top) return;
+  message.style.marginBottom = `${Math.ceil(bottom - sliding - waits.top) + 8}px`;
+}
+
 /**
  * The name of such a button, or "Tap again" in its place. It always has the room for both: if the button got another size, the ones
  * beside it would move, and the second tap would be on one of them.

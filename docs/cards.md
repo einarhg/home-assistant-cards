@@ -98,7 +98,7 @@ That is also the way to spare a slow wall tablet.
 
 With no room selected, the side panel shows [music and films](#music-and-films), weather, the robots and the home's buttons
 (`actions`). A button with `confirm` waits three seconds for a second tap on that same button, even when another runs the same action, and says its whole
-`name` meanwhile. It keeps its size and place, and any other tap cancels it. On every card, cleaning everywhere takes two taps too, and says which floor
+`name` meanwhile, clear of the button. It keeps its size and place, and any other tap cancels it. On every card, cleaning everywhere takes two taps too, and says which floor
 in a home with several.
 
 The weather card shows the weather now, for the next eight hours and for the next five days. An hour has its wind below the temperature,

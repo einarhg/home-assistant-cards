@@ -50,6 +50,30 @@ export const rightTargetOnMap: Behavior[] = [
     },
   },
   {
+    name: 'the message about a button that waits leaves the button free, on low and nearly square screens too', scenario: 'phone',
+    async check(page) {
+      const size = page.viewportSize()!;
+      for (const [width, height] of [[320, 568], [375, 667], [375, 726], [390, 844], [690, 741], [1280, 800]] as const) {
+        await page.setViewportSize({ width, height });
+        await giveButtons(page, ['Goodnight', 'Downstairs', 'Out']);
+        for (const i of [0, 1, 2]) {
+          const button = page.locator('[data-action]').nth(i);
+          await button.click();
+          const message = page.locator('.toast.on', { hasText: 'Tap again: ' });
+          await message.waitFor({ timeout: 3000 });
+          // It slides to its place
+          await message.evaluate((el) => Promise.all(el.getAnimations().map((one) => one.finished)));
+          const [box, waits] = [(await message.boundingBox())!, (await button.boundingBox())!];
+          const apart = box.y + box.height <= waits.y || box.y >= waits.y + waits.height || box.x + box.width <= waits.x || box.x >= waits.x + waits.width;
+          assert.ok(apart, `${width} × ${height}: the message lies over button ${i + 1}`);
+          assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height, `${width} × ${height}: it is off the screen`);
+          await button.click();
+        }
+      }
+      await page.setViewportSize(size);
+    },
+  },
+  {
     name: 'whatever else is tapped, a button no longer waits', scenario: 'now',
     async check(page) {
       await page.evaluate(() => window.changeHome({ actions: [

@@ -9,7 +9,7 @@ import type { Action } from '../../home/home.ts';
 import type { ConfirmTap } from '../../ui/confirm-tap.ts';
 import type { CardHost } from '../../ui/host.ts';
 
-type Host = Pick<CardHost, 'home' | 'hass' | 'toast' | 'report' | 'call'>;
+type Host = Pick<CardHost, 'home' | 'hass' | 'toast' | 'report' | 'call' | 'redraw'>;
 
 /** Locks a door that is unlocked. No card unlocks one. */
 export function lockDoor(card: Host, entity: string) {
@@ -32,7 +32,10 @@ export function runAction(card: Host, action: Action, confirm: ConfirmTap) {
   const domain = run.split('.')[0]!;
   const on = stateOf(card.hass, run) === 'on';
   if (domain === 'script' && on) return void card.report(card.call('script', 'turn_off', { entity_id: run }), say('Stopped'));
-  if (action.confirm && !confirm.tap(action.key)) return card.toast(say('Tap again: {name}', { name: action.name }));
+  if (action.confirm && !confirm.tap(action.key)) {
+    card.redraw(); // the message keeps clear of the button that waits
+    return card.toast(say('Tap again: {name}', { name: action.name }));
+  }
   if (run === 'lights-off') return allLampsOff(card, message);
   const button = domain === 'button' || domain === 'input_button';
   const toggles = domain === 'switch' || domain === 'input_boolean';

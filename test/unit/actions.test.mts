@@ -9,7 +9,7 @@ import { exampleHome } from '../example.mts';
 async function tap(run: string, state: string, { confirm = false, times = 1 } = {}) {
   const sent: string[] = [], said: string[] = [];
   const card = {
-    home: exampleHome(), hass: { states: { [run]: { state } } }, toast(text: string) { said.push(text); },
+    home: exampleHome(), hass: { states: { [run]: { state } } }, toast(text: string) { said.push(text); }, redraw() {},
     async call(domain: string, service: string) { sent.push(`${domain}.${service}`); return true; },
     async report(request: PromiseLike<boolean>, message: string) { if (await request) said.push(message); },
   };

@@ -26,6 +26,7 @@
 import { tellFailure } from './failure.ts';
 import { draw, html } from './html.ts';
 import type { Html } from './html.ts';
+import { clearOfWaiting } from './confirm-tap.ts';
 import { bindPressFeedback, bindPressKeys } from './press.ts';
 import { selfUpdate } from './self-update.ts';
 import { callService, stateObj } from '../core/ha.ts';
@@ -229,10 +230,11 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
 
   /** Shows a short message at the bottom of the screen for about two seconds. */
   toast(text: string) {
-    const place = () => this.shadowRoot.querySelector('.toast');
+    const place = () => this.shadowRoot.querySelector<HTMLElement>('.toast');
     const el = place();
     if (!el) return;
     el.textContent = text;
+    clearOfWaiting(el, this.shadowRoot);
     el.classList.add('on');
     clearTimeout(this.toastTimer);
     this.toastTimer = setTimeout(() => place()?.classList.remove('on'), 2200); // a card that started over has another one
