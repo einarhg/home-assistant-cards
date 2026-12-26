@@ -31,7 +31,7 @@ const room = object({
   light: maybe(about('The light, or the group of lights, that stands for the room', entity('light', 'switch'))),
   more_lights: maybe(about('Lights in the room that are not in that group', list(entity('light', 'switch')))),
   lights_apart: maybe(about('Lights that the room\'s power button leaves alone, such as an aquarium or a Christmas tree. All others in the room go with it.'
-    + ' These keep a button of their own, and `lights-off` still turns them off. New in 2.14.0', list(entity('light', 'switch')))),
+    + ' These keep a button of their own, and `lights-off` still turns them off. New in 2.15.0', list(entity('light', 'switch')))),
   temperature: maybe(entity('sensor')),
   humidity: maybe(entity('sensor')),
   climate: maybe(about('Its thermostat. Also used for the readings when there is no sensor', entity('climate'))),

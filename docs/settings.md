@@ -54,7 +54,7 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 | `icon` | icon, like `mdi:sofa` |  |
 | `light` | `light.…`, `switch.…` | The light, or the group of lights, that stands for the room |
 | `more_lights` | list of `light.…`, `switch.…` | Lights in the room that are not in that group |
-| `lights_apart` | list of `light.…`, `switch.…` | Lights that the room's power button leaves alone, such as an aquarium or a Christmas tree. All others in the room go with it. These keep a button of their own, and `lights-off` still turns them off. New in 2.14.0 |
+| `lights_apart` | list of `light.…`, `switch.…` | Lights that the room's power button leaves alone, such as an aquarium or a Christmas tree. All others in the room go with it. These keep a button of their own, and `lights-off` still turns them off. New in 2.15.0 |
 | `temperature` | `sensor.…` |  |
 | `humidity` | `sensor.…` |  |
 | `climate` | `climate.…` | Its thermostat. Also used for the readings when there is no sensor |
