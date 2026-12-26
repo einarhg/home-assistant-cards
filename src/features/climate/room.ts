@@ -5,7 +5,7 @@ import { numberOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { oneDecimal } from '../../core/num.ts';
 import { say } from '../../core/say.ts';
-import { durationText } from '../../core/time.ts';
+import { durationText, HOUR } from '../../core/time.ts';
 import { timeOf, withTarget } from '../../devices/climate/spells.ts';
 import { modeName, readThermostat, targetText } from '../../devices/climate/thermostat.ts';
 import type { Doing, Target } from '../../devices/climate/thermostat.ts';
@@ -17,7 +17,7 @@ import { haIcon } from '../../ui/icon.ts';
 import { SKY } from '../../ui/styles.ts';
 import { largeChart, partsOf } from './chart.ts';
 import type { Chart, Metric } from './chart.ts';
-import { averages, HOUR, PERIODS } from './history.ts';
+import { averages, PERIODS } from './history.ts';
 import type { ClimateHistory, Period } from './history.ts';
 
 /** What a tap asks for: the thermostat's own page, a warmer or cooler target, one of its modes, or how far back the chart goes. */

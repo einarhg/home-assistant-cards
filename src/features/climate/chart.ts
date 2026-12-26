@@ -4,7 +4,7 @@
 import type { Word } from '../../core/languages.ts';
 import { clamp, oneDecimal } from '../../core/num.ts';
 import { say } from '../../core/say.ts';
-import { dateText, midnights, timeText } from '../../core/time.ts';
+import { dateText, HOUR, midnights, timeText } from '../../core/time.ts';
 import { celsius } from '../../core/units.ts';
 import { targetEnds, targetText } from '../../devices/climate/thermostat.ts';
 import type { Spell } from '../../devices/climate/spells.ts';
@@ -12,7 +12,6 @@ import type { Home } from '../../home/home.ts';
 import { humidityColor, tempColor } from '../../ui/colors.ts';
 import { html, svg } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
-import { HOUR } from './history.ts';
 import type { Period } from './history.ts';
 
 export const METRICS = { temperature: 'Temperature', valve: 'Valve opening', humidity: 'Humidity' } as const satisfies Record<string, Word>;

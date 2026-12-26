@@ -7,6 +7,9 @@ import type { Units } from './units.ts';
 export interface When { timeZone?: string | undefined; units: Pick<Units, 'language' | 'hour12'> }
 type Moment = Date | number | string;
 
+/** In milliseconds. */
+export const HOUR = 3600e3;
+
 const NAMES = [
   'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun',
   'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December',

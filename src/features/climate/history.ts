@@ -4,11 +4,11 @@ import type { HassStates } from '../../core/ha.ts';
 import { HistoryRequest, hourlyAverages, joined, statesAt } from '../../core/history.ts';
 import type { HassWebSocket, HistoryOptions, HistoryResult } from '../../core/history.ts';
 import type { Word } from '../../core/languages.ts';
+import { HOUR } from '../../core/time.ts';
 import { spellsOf } from '../../devices/climate/spells.ts';
 import type { Spell } from '../../devices/climate/spells.ts';
 import type { Room } from '../../home/home.ts';
 
-export const HOUR = 3600000;
 const DAY = 24 * HOUR;
 
 /**

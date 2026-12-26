@@ -3,18 +3,17 @@
 import { stateObj } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { say, sayCount } from '../../core/say.ts';
-import { durationText, greeting, timeText } from '../../core/time.ts';
+import { durationText, greeting, HOUR, timeText } from '../../core/time.ts';
 import { readAppliance, timeLeft } from '../../devices/appliance/index.ts';
 import { readVacuum } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
 import { outsideReading } from '../../home/rooms.ts';
-import { isStrongWind, weatherName } from '../../devices/weather.ts';
+import { isStrongWind, isWet, isWetHour, weatherName } from '../../devices/weather.ts';
 import type { ForecastEntry } from '../../devices/weather.ts';
 import type { Warning } from './warnings.ts';
 
-const HOUR = 3600e3;
 
 interface Now {
   hour: number;
@@ -62,7 +61,6 @@ function appliances(hass: Hass, home: Home) {
   return undefined;
 }
 
-const isWet = (condition?: string | null) => /rain|pour|snow|hail/.test(condition || '');
 const wetWord = (condition?: string | null) =>
   say(/snowy-rainy/.test(condition || '') ? 'Sleet' : /snow/.test(condition || '') ? 'Snow' : 'Rain');
 
@@ -73,8 +71,7 @@ function weatherAhead(hass: Hass, home: Home, { hour, forecast }: Now) {
   const ahead = forecast.filter(({ datetime }) => Date.parse(datetime) > now - HOUR / 2 && Date.parse(datetime) < now + 12 * HOUR);
   const later = ahead.filter(({ datetime }) => Date.parse(datetime) > now);
   const weather = stateObj(hass, home.weather);
-  const least = weather?.attributes?.precipitation_unit === 'in' ? 0.012 : 0.3; // 0.3 mm
-  const wet = (entry: ForecastEntry) => isWet(entry.condition) || (entry.precipitation || 0) >= least;
+  const wet = (entry: ForecastEntry) => isWetHour(entry, weather?.attributes?.precipitation_unit);
   if (weather && isWet(weather.state)) {
     const dry = later.find((entry) => !wet(entry));
     if (dry) return say('{weather} until {time}.', { weather: wetWord(weather.state), time: at(dry) });
