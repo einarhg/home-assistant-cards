@@ -21,7 +21,7 @@ export const floorColours = (floor: Pick<Floor, 'rooms' | 'planks'>): (Rgb | und
   floor.rooms.map((room) => (isPlain(room) ? undefined : room.tiles ? rgbOf(room.tiles) : woodOf(floor)));
 
 /** How much a floor throws back of the red, the green and the blue of a light, 0 to 1. A dark one swallows most of it. */
-export const thrownBack = (colour: Rgb) => graded(colour, 1.45, 0.75).map((v) => v / 255);
+export const thrownBack = (colour: Rgb) => graded(colour, 1.5, 1.2).map((v) => v / 255);
 
 /** In metres: how wide a board is, and how long the shortest is and how much longer the longest. */
 const BOARD = { wide: 0.2, long: 1.1, more: 1.3 };

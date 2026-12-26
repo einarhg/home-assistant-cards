@@ -35,6 +35,7 @@ Run `npm run plan` after each one, and look at `config/local/preview/<floor>.png
 4. **Openings.** Each door, window and gap, with its two ends *on* the wall. The wall is cut there by itself. A door has
    a `hinge` (`from` or `to`) and a `swing`: stand at `from`, look towards `to`, and say to which side it opens. A `gap`
    is a doorway without a door. Interior doors are 0.8 to 0.9 m wide.
+   A window with several panes has `posts`, each a point on it: a sun that is not low draws their shadows on the floor.
 5. **Outside.** A balcony or garden is a room with `outdoor: true` in `rooms`. Its open sides are `walls.railing`.
    [Rain, snow and lamplight](cards.md#what-it-is-like-outside) reach its floor.
 6. **Lamps.** Where they hang, with their light entities. `glow` is how far they shine: 250 for a ceiling lamp, 110 for
@@ -67,7 +68,7 @@ Run `npm run plan` after each one, and look at `config/local/preview/<floor>.png
    centimetre on the maker's page is 0.85 units. A model never gets a symbol of its own. When something is missing, add a symbol that other
    homes can use too, or put it into the home's [own drawing](#your-own-drawing).
 10. **Floors.** `planks` draws them as wooden boards, for a home that has them: `run` is the way they run on the plan, `across` or `down`, and
-    `colour` is the colour of the wood in good daylight, such as `#c4a27a` for light oak or `#443328` for walnut. A room can have `tiles`
+    `colour` is the colour of the wood in good daylight, such as `#c4a27a` for light oak or `#44352a` for walnut. A room can have `tiles`
     instead, of the colour it says, or stay `plain`.
 11. **`north`:** degrees clockwise from the top of the plan to north. The sun comes in through the right windows only
     if this is right.

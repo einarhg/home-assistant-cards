@@ -181,6 +181,7 @@ const floor = object({
     hinge: maybe(about('Which end a door turns on. `from` unless set', oneOf('from', 'to'))),
     swing: maybe(about('To which side it opens, seen from `from` to `to`. `left` unless set', oneOf('left', 'right'))),
     leaf: maybe(about('Whether the door is drawn open or closed. Closed unless set', oneOf('open', 'closed'))),
+    posts: maybe(about('Where a window has posts between its panes, each a point on it. The sun draws them on the floor', list(point, 1))),
   })))),
   rooms: byName(object({
     outline: about('Its corners, in order', list(point, 3)),

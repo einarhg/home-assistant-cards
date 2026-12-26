@@ -277,6 +277,7 @@ Every device has a `kind`, an `entity`, and these:
 | `hinge` | `from`, `to` | Which end a door turns on. `from` unless set |
 | `swing` | `left`, `right` | To which side it opens, seen from `from` to `to`. `left` unless set |
 | `leaf` | `open`, `closed` | Whether the door is drawn open or closed. Closed unless set |
+| `posts` | list of 2 numbers | Where a window has posts between its panes, each a point on it. The sun draws them on the floor |
 
 #### `plan.floors[].rooms.<room>`
 

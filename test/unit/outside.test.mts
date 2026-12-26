@@ -16,6 +16,7 @@ import { wayTo } from '../../src/features/floorplan/outside/place.ts';
 import type { Way } from '../../src/features/floorplan/outside/place.ts';
 import { thrownBack } from '../../src/features/floorplan/flooring.ts';
 import { blend } from '../../src/ui/blend.ts';
+import type { Rgb } from '../../src/ui/blend.ts';
 import { rgbOf } from '../../src/ui/colors.ts';
 import { skyColours, sunHeight } from '../../src/ui/sky.ts';
 
@@ -174,6 +175,21 @@ test('daylight brings out the colour that a floor has, and in the dark it is lik
   assert.ok(plain < onPlain, 'a plain floor is not');
   const [dark, light] = [thrownBack(walnut), thrownBack(rgbOf('#c4a27a'))];
   assert.ok(dark.every((v, n) => v > 0 && v < light[n]! && light[n]! <= 1), 'dark wood swallows more of the light');
+});
+
+test('less light outside is a darker room, whatever its floor: from sun to clouds to rain, and in the evening', () => {
+  /** How light a floor is far from any window, where a third of the sky's light gets. */
+  const far = (weather: string, height: number, colour?: Rgb) => {
+    const look = lookOf({ ...read(weather), sun: { height, from: 180 } }, 0), back = colour ? thrownBack(colour) : [1, 1, 1];
+    return floorOf(look, colour).reduce((sum, v, n) => sum + 255 - (255 - v) * (1 - 0.3 * look.daylight * back[n]!), 0) / 3;
+  };
+  for (const colour of [undefined, rgbOf('#44352a'), rgbOf('#d6d8d9')]) {
+    for (const height of [26, 35, 49]) {
+      const [sun, clouds, rain] = ['sunny', 'cloudy', 'rainy'].map((weather) => far(weather, height, colour)) as [number, number, number];
+      assert.ok(clouds < 0.93 * sun && rain < 0.97 * clouds, `${colour} at ${height}°: ${[sun, clouds, rain].map(Math.round).join()}`);
+    }
+    assert.ok(far('sunny', 49, colour) > far('sunny', 20, colour) && far('sunny', 20, colour) > 0.9 * far('sunny', 9, colour), `${colour} through the day`);
+  }
 });
 
 test('everything moves on one beat, and what creeps takes only a few steps a second', () => {

@@ -51,4 +51,10 @@ export function inHueOf(like: Rgb, colour: Rgb): Rgb {
   return rgb([light, a * much, b * much]);
 }
 
+/** `colour`, but at least as light as another. */
+export function noDarker(colour: Rgb, than: Rgb): Rgb {
+  const [light, a, b] = lab(colour);
+  return rgb([Math.max(light, lab(than)[0]), a, b]);
+}
+
 export const rgba = (colour: Rgb, alpha = 1) => `rgba(${colour.map(Math.round).join()},${Number(alpha.toFixed(3))})`;

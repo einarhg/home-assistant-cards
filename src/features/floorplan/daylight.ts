@@ -8,7 +8,7 @@ import { shortestWays } from './ways.ts';
 /** So many metres from a window half of its light is left. */
 const HALF = 2.4;
 /** What walls and ceilings throw back reaches much further: this share of the light, half of it so many metres in. */
-const THROWN = { share: 0.45, half: 9 };
+const THROWN = { share: 0.6, half: 12 };
 
 /** The ends of a straight piece. */
 const ends = (s: Segment) => ('p' in s ? [s.p, s.q] as const : s.v ? [[s.c, s.a], [s.c, s.b]] as const : [[s.a, s.c], [s.b, s.c]] as const);

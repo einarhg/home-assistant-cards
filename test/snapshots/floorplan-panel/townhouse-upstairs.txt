@@ -80,7 +80,7 @@
 <polygon id="fl-4" class="floor" data-room="4" points="350,430 635,430 635,700 530,805 350,805"></polygon>
 <g class="glow" clip-path="url(#cl-floor)">
 <image id="lm0" class="lm" height="856" opacity="0" preserveAspectRatio="none" width="680" x="0.5" y="0.5"></image>
-<image id="lm1" class="lm" height="856" href="data:image/png 4ff39561" opacity="1" preserveAspectRatio="none" width="680" x="0.5" y="0.5"></image></g>
+<image id="lm1" class="lm" height="856" href="data:image/png 883bb260" opacity="1" preserveAspectRatio="none" width="680" x="0.5" y="0.5"></image></g>
 <defs>
 <clipPath id="tvfront">
 <rect height="200" width="140" x="-70" y="3"></rect></clipPath>

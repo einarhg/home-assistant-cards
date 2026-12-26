@@ -101,6 +101,8 @@ export function geometry(floor: FloorSettings) {
     /** Block light, and the robot's track. */
     walls: [...pieces(outer), ...pieces(inner)],
     windows,
+    /** The posts between the panes of the windows. */
+    posts: openings.filter((o) => o.type === 'window').flatMap((o) => o.posts ?? []),
     railing: pieces(railing),
     paths: { outer: path(outer), inner: path(inner), windows: path(windows), railing: path(railing) },
     doors: openings.filter((o) => o.type === 'door').map(door),

@@ -63,6 +63,7 @@ function floorProblems(floor: Floor, set: FloorSettings) {
     const name = `${o.type} ${o.id ?? i + 1}`;
     if (!walls.some((wall) => distance(o.from, wall) < 1 && distance(o.to, wall) < 1)) out.push(`${name} is on no wall, at ${place(o.from)}`);
     const width = metres(Math.hypot(o.to[0] - o.from[0], o.to[1] - o.from[1]));
+    for (const post of o.posts ?? []) if (distance(post, [o.from, o.to]) > 2) out.push(`${name} has a post that is not on it, at ${place(post)}`);
     if (o.type === 'door' && (width < 0.55 || width > 1.4)) out.push(`${name} is ${width.toFixed(2)} m wide`);
   });
 

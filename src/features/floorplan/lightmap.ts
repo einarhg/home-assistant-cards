@@ -17,7 +17,8 @@ import { distance } from '../../home/plan.ts';
 import type { Line, Point } from '../../home/plan.ts';
 
 const BEND = 0.35; // share of lamp light that bends around corners
-interface Sun { sx: number; sy: number; el: number; k: number }
+/** `sharp`: draws the windows on the floor, with their posts. */
+interface Sun { sx: number; sy: number; el: number; k: number; sharp?: boolean }
 
 // Indexed reads below use grid offsets into fixed-size buffers.
 
@@ -154,11 +155,17 @@ export function spread(g: LightGrid, src: Float32Array, times: number) {
   return b;
 }
 
+/** How wide the shadow of a post between two panes is, in metres. */
+const POST = 0.13;
+
+/** Whether a ray comes in where a window has a post. */
+const onPost = (g: LightGrid, x: number, y: number) => g.posts.some((post) => Math.hypot(post[0] - x, post[1] - y) < (POST * g.unitsPerMetre) / 2);
+
 /**
  * Sunlight or moonlight on each cell (0–1): traced from the cell towards the sun to the opening it
  * comes through; the window head and sill limit how far in it reaches (as in a real room). A short
  * blur softens the edges, and a little of it spreads further as reflected light.
- * sun: { sx, sy (towards the sun, north up), el (degrees above the horizon), k (strength) }
+ * sun: { sx, sy (towards the sun, north up), el (degrees above the horizon), k (strength), sharp }
  */
 export function sunlight(g: LightGrid, sun: Sun) {
   const N = g.w * g.h;
@@ -172,7 +179,7 @@ export function sunlight(g: LightGrid, sun: Sun) {
   });
   // Across the whole plan: a wall stops the sun however far away it is. How far in the sun gets is up to L1 and L2.
   const reach = Math.hypot(g.w, g.h) * g.cell;
-  const direct = new Float32Array(N);
+  const direct = new Float32Array(N), { sharp } = sun;
   for (let k = 0; k < N; k++) {
     const room = g.room[k]!;
     if (room < 0 || g.dark[room]) continue;
@@ -202,9 +209,10 @@ export function sunlight(g: LightGrid, sun: Sun) {
     // window onto it), or from the balcony a window
     if (hitBesides(g.walls, px, py, qx, qy, tOpen) || (outside && hitBefore(g.windows, px, py, qx, qy, tOpen))) continue;
     const s = (t - L1) / (L2 - L1 || 1);
-    direct[k] = strength[o]! * (s < 0.55 ? 1 - (0.4 * s) / 0.55 : 0.6 * (1 - (s - 0.55) / 0.45));
+    if (sharp) direct[k] = strength[o]! * (onPost(g, px + sun.sx * t, py + sun.sy * t) ? 0.35 : 1);
+    else direct[k] = strength[o]! * (s < 0.55 ? 1 - (0.4 * s) / 0.55 : 0.6 * (1 - (s - 0.55) / 0.45));
   }
-  const soft = spread(g, direct, 4);
+  const soft = spread(g, direct, sharp ? 1 : 4);
   const reflected = spread(g, soft, 14);
   const out = new Float32Array(N);
   for (let k = 0; k < N; k++) if (g.room[k]! >= 0 && !g.dark[g.room[k]!]) out[k] = 1 - (1 - soft[k]!) * (1 - 0.35 * reflected[k]!);
@@ -223,7 +231,8 @@ export interface Lamp {
   op: number;
   rgb: readonly number[];
 }
-export interface SkyPixels { a: Float32Array; rgb: readonly number[]; much?: number }
+/** `shine`: the share that comes back from any floor as it is, whatever the floor's colour. */
+export interface SkyPixels { a: Float32Array; rgb: readonly number[]; much?: number; shine?: number }
 
 export function paintLight(
   g: LightGrid, lamps: Lamp[], skies: readonly SkyPixels[], out: Uint8ClampedArray, floors: readonly (readonly number[] | undefined)[] = [],
@@ -242,12 +251,13 @@ export function paintLight(
       kb[k]! *= 1 - a * cb;
     });
   });
-  for (const { a: light, rgb, much = 1 } of skies) {
+  for (const { a: light, rgb, much = 1, shine = 0 } of skies) {
+    const back = floors.map((floor) => floor?.map((v) => shine + (1 - shine) * v));
     const [cr = 0, cg = 0, cb = 0] = rgb.map((v) => v / 255);
     for (let k = 0; k < N; k++) {
       const a = light[k]! * much;
       if (!a) continue;
-      const [red = 1, green = 1, blue = 1] = floors[g.room[k]!] ?? [];
+      const [red = 1, green = 1, blue = 1] = back[g.room[k]!] ?? [];
       kr[k]! *= 1 - a * cr * red;
       kg[k]! *= 1 - a * cg * green;
       kb[k]! *= 1 - a * cb * blue;

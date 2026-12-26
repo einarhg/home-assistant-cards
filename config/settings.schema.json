@@ -1482,6 +1482,19 @@
                         "closed"
                       ],
                       "description": "Whether the door is drawn open or closed. Closed unless set"
+                    },
+                    "posts": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "minItems": 1,
+                      "description": "Where a window has posts between its panes, each a point on it. The sun draws them on the floor"
                     }
                   },
                   "required": [

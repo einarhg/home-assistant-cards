@@ -1,5 +1,5 @@
 # floorplan-panel / wooden-floor
-# Midday in summer, on a floor of dark boards that run down the plan, with tiles in the bathroom and a plain laundry.
+# Midday in summer, on a floor of dark boards that run down the plan, with tiles in the bathroom, a plain laundry and a window with a post.
 
 ## HTML
 <style></style>
@@ -80,7 +80,7 @@
 <polygon class="solid" points="330,390 620,390 620,780 330,780"></polygon>
 <polygon class="solid" points="330,260 900,260 900,390 330,390"></polygon>
 <polygon class="solid" points="290,40 550,40 550,260 290,260"></polygon>
-<polygon id="own-4" class="solid" points="550,40 810,40 810,260 550,260" style="fill: rgba(117, 125, 135, 0.95);"></polygon>
+<polygon id="own-4" class="solid" points="550,40 810,40 810,260 550,260" style="fill: rgba(174, 177, 178, 0.95);"></polygon>
 <polygon class="solid" points="620,390 900,390 900,780 620,780"></polygon>
 <polygon class="solid" points="900,260 1240,260 1240,780 900,780"></polygon>
 <polygon id="own-7" class="solid" points="40,40 290,40 290,260 40,260" style="fill: rgba(86, 99, 117, 0.95);"></polygon>
@@ -95,7 +95,7 @@
 <polygon id="fl-8" class="floor" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
 <g class="glow" clip-path="url(#cl-floor)">
 <image id="lm0" class="lm" height="960" opacity="0" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image>
-<image id="lm1" class="lm" height="960" href="data:image/png f65aa7d3" opacity="1" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image></g></g></svg>
+<image id="lm1" class="lm" height="960" href="data:image/png 1c3d8cc1" opacity="1" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image></g></g></svg>
 <svg class="flooring" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1280 960">
 <g transform="translate(0 0)">
 <mask id="floor-bare" height="960" maskUnits="userSpaceOnUse" width="1280" x="0" y="0">

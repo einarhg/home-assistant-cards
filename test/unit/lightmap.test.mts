@@ -178,16 +178,17 @@ test('the weather dims the light from clear to rain or snow', () => {
   assert.equal(clearSky(undefined), 0.35);
 });
 
-test('the sun is warm low down and nearly white higher up, stronger when it is clear', () => {
+test('the sun is warm low down and paler higher up, stronger when it is high and when it is clear', () => {
   const low = skyLight({ azimuth: 180, elevation: 3, weather: 'sunny', now: 0, ...HERE });
   const high = skyLight({ azimuth: 180, elevation: 20, weather: 'sunny', now: 0, ...HERE });
   const cloudy = skyLight({ azimuth: 180, elevation: 20, weather: 'cloudy', now: 0, ...HERE });
   assert.ok(low && high && cloudy);
   assert.deepEqual(low.rgb, [255, 199, 125]);
-  assert.deepEqual(high.rgb, [255, 241, 207]);
+  assert.deepEqual(high.rgb, [255, 226, 168]);
   assert.equal(low.sun.k, 0.25);
-  assert.equal(high.sun.k, 0.5);
+  assert.ok(high.sun.k > 0.6 && high.sun.k < 1);
   assert.ok(cloudy.sun.k < high.sun.k);
+  assert.deepEqual([low.sun.sharp, high.sun.sharp], [false, true]);
   assert.ok(Math.abs(high.sun.sx) < 1e-9 && high.sun.sy === 1, 'a sun in the south shines from the bottom of the plan');
 });
 
@@ -233,7 +234,7 @@ test('the light of the sky is brightest at the windows, and gets around walls in
   const mean = (id: string) => of(id).reduce((sum, v) => sum + v, 0) / of(id).length;
   assert.ok(day.every((v) => v >= 0 && v <= 1));
   assert.ok(Math.max(...of('living')) > 0.8, 'at a window');
-  assert.ok(Math.min(...of('living')) < 0.6 * Math.max(...of('living')), 'weaker further in');
+  assert.ok(Math.min(...of('living')) < 0.75 * Math.max(...of('living')), 'weaker further in');
   for (const { id, outdoor, windowless } of rooms) {
     if (outdoor || windowless) assert.equal(Math.max(...of(id)), 0, id);
     else assert.ok(mean(id) > 0.1, `${id} ${mean(id)}`);
@@ -254,4 +255,25 @@ test('the plan’s north turns the light with it', () => {
   const at = (north: number) => skyLight({ azimuth: 90, elevation: 20, weather: 'sunny', now: 0, north, ...HERE })!.sun;
   assert.ok(at(0).sx > 0.99, 'the sun in the east shines from the right');
   assert.ok(at(90).sy > 0.99, 'and from the bottom when north is to the right');
+});
+
+test('a high sun draws the posts of a window on the floor, and a low one is too soft for them', () => {
+  const square = [[0, 0], [600, 0], [600, 400], [0, 400]] as const;
+  const of = (posts?: (readonly [number, number])[]) => {
+    const window = { type: 'window' as const, from: [100, 400] as const, to: [500, 400] as const, ...(posts && { posts: posts.map((post) => [...post] as [number, number]) }) };
+    const set = { id: 'one', view: [0, 0, 600, 400] as const, walls: { outer: [[...square, square[0]]] }, openings: [window], rooms: {} };
+    const room = { outline: square, windowless: false, outdoor: false };
+    return lightGrid({ ...geometry(set as never), cell: 8, unitsPerMetre: 85, rooms: [room] });
+  };
+  const [plain, divided] = [of(), of([[300, 400]])];
+  /** The sun in the south, on a row of spots one metre from the window: behind its middle, and beside that. */
+  const at = (grid: typeof plain, height: number) => {
+    const light = sunlight(grid, skyLight({ azimuth: 180, elevation: height, weather: 'sunny', now: 0, ...HERE })!.sun), row = Math.floor((400 - 85) / 8) * grid.w;
+    return [light[row + Math.floor(300 / 8)]!, light[row + Math.floor(220 / 8)]!] as const;
+  };
+  const [middle, beside] = at(divided, 45);
+  assert.ok(middle < 0.8 * beside, `${middle} behind the post, ${beside} beside it`);
+  const [open, same] = at(plain, 45);
+  assert.ok(Math.abs(open - same) < 0.02, 'no post, no shadow');
+  assert.deepEqual(at(divided, 10), at(plain, 10));
 });

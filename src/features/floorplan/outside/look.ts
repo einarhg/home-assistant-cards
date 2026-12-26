@@ -1,7 +1,7 @@
 // What the weather looks like at this hour: the colours of the sky, the light on the clouds, and how much of each there is.
 
 import { between, smooth } from '../../../core/num.ts';
-import { blend, graded, inHueOf, rgba } from '../../../ui/blend.ts';
+import { blend, graded, inHueOf, noDarker, rgba } from '../../../ui/blend.ts';
 import type { Rgb } from '../../../ui/blend.ts';
 import { rgbOf } from '../../../ui/colors.ts';
 import { downwards, skyColours } from '../../../ui/sky.ts';
@@ -19,6 +19,8 @@ export interface Look {
   clear: number;
   /** How much light the sky gives a room, 0 to 1: none while the sun is low, most on a clear day in summer. */
   daylight: number;
+  /** How much of its own colour a floor shows, 0 to 1. Eyes see it by day in any weather, and hardly at dusk. */
+  colourful: number;
   /** The sunny and the shaded side of a cloud, and how solid it is. */
   cloud: { light: Rgb; dark: Rgb; alpha: number };
 }
@@ -48,7 +50,8 @@ export function lookOf(outside: Outside, moonlight: number): Look {
     colours: [through(0), through(1), through(2)],
     day, warm,
     clear: 1 - 0.9 * smooth(0.25, 1, cover),
-    daylight: smooth(6, 40, height) * between(1, 0.65, grey) * between(1, 0.6, wet) * between(1, 0.4, fog),
+    daylight: smooth(6, 40, height) * between(1, 0.3, grey) * between(1, 0.65, wet) * between(1, 0.6, fog),
+    colourful: smooth(7, 20, height),
     cloud: {
       light: lit,
       dark: blend(graded(shaded, between(1, 0.62, wet), between(1, 0.8, wet)), lit, 0.5 * soft),
@@ -80,13 +83,14 @@ export function skyCss({ colours }: Look, { cover, sun: { height } }: Outside, s
 /** The light on a plain floor. */
 const PLAIN: Rgb = [240, 238, 232];
 
-/** How much of its own colour a floor shows by day, from half the light of the brightest one. The rest is that of the sky: it stays behind. */
-const OWN = 0.8;
-
-/** The floors: as dark as the sky, in the hue of its top, as the red of a low sun stays outside. Daylight brings out their own `colour`. */
-export function floorOf({ colours: [top, middle, bottom], daylight }: Look, colour?: Rgb) {
+/**
+ * The floors: as dark as the sky, in the hue of its top, as the red of a low sun stays outside. By day they show their own `colour`, the
+ * lighter the more light there is, and never darker than at dusk.
+ */
+export function floorOf({ colours: [top, middle, bottom], daylight, colourful }: Look, colour?: Rgb) {
   const dark = inHueOf(top, blend(graded(middle, 0.8, 0.82), graded(bottom, 0.66, 0.7), 0.35));
-  return colour ? blend(dark, graded(colour, 0.72, 0.8), OWN * Math.min(1, 2 * daylight)) : blend(graded(dark, 1, 1 - 0.5 * daylight), PLAIN, 0.18 * daylight);
+  if (!colour) return blend(graded(dark, 1, 1 - 0.5 * daylight), PLAIN, 0.18 * daylight);
+  return blend(dark, noDarker(graded(colour, between(0.66, 0.86, daylight), 1.25), graded(dark, 0.95)), colourful);
 }
 
 /** Nearly solid, so that no weather shows in the rooms. */

@@ -12,7 +12,7 @@ import type { HomeMap } from './card.ts';
 import { stateObj } from '../../core/ha.ts';
 
 /** The colour of the light of the sky, and how strong it is at a window on the brightest day. */
-const DAYLIGHT = [250, 244, 230], BRIGHTEST = 0.5;
+const DAYLIGHT = [250, 244, 230], BRIGHTEST = 1;
 
 export interface ActiveLamp {
   key: string;
@@ -121,7 +121,7 @@ export class GlowPart {
     }
     const ctx = this.canvas.getContext('2d');
     if (!ctx) return;
-    const img = ctx.createImageData(g.w, g.h), skies: SkyPixels[] = this.sun ? [this.sun] : [];
+    const img = ctx.createImageData(g.w, g.h), skies: SkyPixels[] = this.sun ? [{ ...this.sun, shine: 0.42 }] : [];
     if (this.daylight) skies.push({ a: this.day ??= daylight(g), rgb: DAYLIGHT, much: this.daylight * BRIGHTEST });
     paintLight(
       g,
