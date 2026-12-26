@@ -53,6 +53,7 @@ button,select{font-family:inherit;color:inherit;-webkit-appearance:none;appearan
 .warnings .li{width:100%;text-align:left;min-height:44px;font-size:max(15px,calc(var(--u)*2.4));padding:calc(var(--u)*1.8) calc(var(--u)*2.5)}
 .warnings .li:active{background:#ffffff18}
 .warnings .li>ha-icon{--mdc-icon-size:1.3em}
+.warnings small{display:block;margin-top:.4em;font-size:.85em;line-height:1.4;opacity:.75}
 .danger{position:absolute;top:0;left:0;right:0;bottom:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2);padding:calc(var(--u)*2);background:rgba(200,20,20,.9);font-weight:700;animation:blink 1s ease-in-out infinite}
 .danger ha-icon{--mdc-icon-size:calc(var(--u)*18)}
 .danger b{font-size:calc(var(--u)*7);text-align:center;overflow-wrap:anywhere}

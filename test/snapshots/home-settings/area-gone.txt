@@ -14,8 +14,9 @@
 <ul>
 <li>rooms.office.name is missing, and Home Assistant has no area study</li></ul></details>
 <details>
-<summary>Not in Home Assistant <b>47</b></summary>
+<summary>Not in Home Assistant <b>48</b></summary>
 <ul>
+<li>sensor.demo_weather_warnings (home.weather_warnings)</li>
 <li>binary_sensor.demo_living_room_presence_occupancy (rooms.living.presence[0])</li>
 <li>scene.demo_living_room_chill_2 (rooms.living.favourite_scenes[0].entity)</li>
 <li>scene.demo_living_room_energize (rooms.living.favourite_scenes[1].entity)</li>

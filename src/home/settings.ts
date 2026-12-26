@@ -255,6 +255,8 @@ export const settings = object({
     time_zone: maybe(about('Like Europe/Paris. Home Assistant\'s own unless set', text)),
     clock: maybe(about('12 or 24 hours. As in the Home Assistant profile unless set', oneOf('12', '24'))),
     weather: maybe(entity('weather')),
+    weather_warnings: maybe(about('Official weather warnings for where the home is: an entity that has them the way docs/cards.md says. The Home Map'
+      + ' shows them among its warnings', entity('sensor', 'binary_sensor'))),
     outside: maybe(about('The room whose sensors are the outside reading', roomId)),
     main_room: maybe(about('The room that opens first, and the one of a room panel without its own. The first room with a light unless set', roomId)),
     guest_mode: maybe(about('The switch for having guests. The Home Map says when it is on. For a button, put it in `actions`', entity('input_boolean'))),

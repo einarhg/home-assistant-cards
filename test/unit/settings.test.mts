@@ -402,3 +402,9 @@ test('two film groups cannot share the same saved level', () => {
   set.films!.lamps.push({ ...set.films!.lamps[0]! });
   assert.ok(readHome(set).problems.some(({ path, message }) => path.startsWith('films.lamps') && message.includes('used twice')));
 });
+
+test('weather warnings come from a sensor, of either kind, and not from the weather itself', () => {
+  const read = (weather_warnings: string) => readHome({ version: 2, rooms: {}, home: { weather_warnings } });
+  for (const id of ['sensor.warnings', 'binary_sensor.warnings']) assert.equal(read(id).home?.weatherWarnings, id);
+  assert.deepEqual(read('weather.home').problems.map(({ path }) => path), ['home.weather_warnings']);
+});

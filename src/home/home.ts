@@ -100,6 +100,7 @@ export interface Home {
   timeZone?: string | undefined;
   units: Units;
   weather?: string | undefined;
+  weatherWarnings?: string | undefined;
   sun: string;
   outside?: Room | undefined;
   guestMode?: string | undefined;
@@ -276,7 +277,8 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
 
   const lit = rooms.filter((r): r is Home['lit'][number] => !!r.light);
   const home: Home = {
-    timeZone: zone, units: unitsOf(shows, set.home), weather: set.home?.weather, sun: 'sun.sun', guestMode: set.home?.guest_mode,
+    timeZone: zone, units: unitsOf(shows, set.home), weather: set.home?.weather, weatherWarnings: set.home?.weather_warnings, sun: 'sun.sun',
+    guestMode: set.home?.guest_mode,
     outside: find(set.home?.outside, 'home.outside'), main: find(set.home?.main_room, 'home.main_room') ?? lit[0] ?? rooms[0],
     rooms, lit, devices, floors, films: set.films,
     actions: (set.actions ?? []).map(({ show = SCREENS, message, ...a }, i, all) => ({

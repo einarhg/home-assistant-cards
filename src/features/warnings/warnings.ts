@@ -3,11 +3,13 @@
 import { stateObj, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
+import { dateText, HOUR, timeText } from '../../core/time.ts';
 import { isWaiting, wordsOf } from '../../devices/appliance/index.ts';
 import { climateProblem } from '../../devices/climate/problems.ts';
 import { detectorsOf } from '../../devices/detector.ts';
 import { troubleOf } from '../../devices/other/index.ts';
 import { mapChange, readVacuum } from '../../devices/vacuum/index.ts';
+import { weatherAlerts } from '../../devices/weather-alerts.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { Home, Room } from '../../home/home.ts';
 import { outsideReading } from '../../home/rooms.ts';
@@ -16,7 +18,9 @@ export interface Warning {
   /** 3 is danger, 1 a reminder. */
   level: 1 | 2 | 3;
   text: string;
-  /** Of a danger. */
+  /** The rest there is to say, where there is room for it. */
+  about?: string;
+  /** Of a danger, or the weather. */
   icon?: string;
   /** What a tap opens: an entity's details, a room, an appliance, or the page of the settings, which says more. */
   entity?: string;
@@ -40,6 +44,19 @@ function climateWarning(hass: HassStates | undefined, room: Room, now: number): 
   return { level: 2, text, room: room.id };
 }
 
+/** What the weather service warns of. None is a danger of level 3: that covers the map until it is over, and a storm may last all day. */
+function weatherWarnings(hass: HassStates | undefined, home: Home, now: number) {
+  const { weatherWarnings: entity } = home;
+  // Within a day the time says enough. Later it needs its day.
+  const at = (time: number) => `${time > now + 24 * HOUR ? `${dateText(time, home, { weekday: 'short' })} ` : ''}${timeText(time, home)}`;
+  return weatherAlerts(hass, entity, now).map(({ colour, what, about, from, until }): Warning => {
+    const warning = { yellow: say('Yellow warning'), orange: say('Orange warning'), red: say('Red warning') }[colour];
+    const text = from ? say('{warning} from {time}: {what}', { warning, time: at(from), what })
+      : until ? say('{warning} until {time}: {what}', { warning, time: at(until), what }) : say('{warning}: {what}', { warning, what });
+    return { level: colour === 'yellow' ? 1 : 2, text, ...(about && { about }), icon: 'mdi:weather-cloudy-alert', entity: entity! };
+  });
+}
+
 /** Worst first. */
 export function warnings(hass: HassStates | undefined, home: Home, now = Date.now()): Warning[] {
   const detectors = detectorsOf(hass, home), doors = devicesOf(home, 'door'), vacuums = devicesOf(home, 'vacuum');
@@ -52,6 +69,7 @@ export function warnings(hass: HassStates | undefined, home: Home, now = Date.no
     // A door between rooms may stay open.
     ...doors.filter((door) => on(door) && !door.inside)
       .map(({ entity, name }): Warning => ({ level: 2, text: say('{name} open', { name }), entity, open: true })),
+    ...weatherWarnings(hass, home, now),
     ...detectors.filter(({ says }) => says === 'offline').map(({ detector: { entity }, text }): Warning => ({ level: 2, text, entity })),
     ...doors.filter(offline)
       .map(({ entity, name }): Warning => ({ level: 2, text: say('{name} sensor offline', { name: doors.length > 1 ? name : say('Door') }), entity })),

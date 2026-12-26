@@ -36,6 +36,11 @@
           "type": "string",
           "pattern": "^(?:weather)\\.[a-z0-9_]+$"
         },
+        "weather_warnings": {
+          "type": "string",
+          "pattern": "^(?:sensor|binary_sensor)\\.[a-z0-9_]+$",
+          "description": "Official weather warnings for where the home is: an entity that has them the way docs/cards.md says. The Home Map shows them among its warnings"
+        },
         "outside": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9_-]*$",

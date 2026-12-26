@@ -166,6 +166,7 @@ The plan of the Home Map is drawn once. `map-part.ts`, `badges.ts` and `robot-pa
 | Show every room's light as a bar, and make it work | `features/lights/rooms.ts`, `RoomControls` |
 | Know what needs attention in the home | `HealthWatch` in `features/health/watch.ts` |
 | Load history or a forecast | `HistoryRequest`, `ForecastFeed`, `daysOf` for the days of a forecast by the hour, and `ClimateHistory` for a day, week or month of the rooms' sensors and thermostats |
+| Read official weather warnings | `weatherAlerts` in `devices/weather-alerts.ts` |
 | Load the averages of hours long past, or what something was at some times | `hourlyAverages`, `statesAt` in `core/history.ts` |
 | Add what is new to a history that is loaded already | `joined` in `core/history.ts` |
 | Know what a thermostat aimed for and did over a day | `spellsOf`, `withTarget` in `devices/climate/spells.ts` |

@@ -464,6 +464,20 @@ export default {
       actions: [],
     },
     {
+      name: 'weather-warnings',
+      about: 'The weather service warns of a storm that is on its way, and of snow that lasts until the day after tomorrow.',
+      time: iso(DAY),
+      states: states({ 'sun.sun': attrs({ elevation: 2.6, azimuth: 181.2 }), 'sensor.demo_weather_warnings': s('2', { alerts: [
+        { event: 'Weather warning: Snow', headline: 'Snow and drifting snow', severity: 'Moderate', color: 'yellow', onset: iso(DAY - 36e5), expires: iso(DAY + 44 * 36e5),
+          description: 'Snow at times, with drifts on high ground. Roads may close at short notice.' },
+        { event: 'Weather warning: Wind', headline: 'Severe gale or storm', severity: 'Severe', color: 'orange', onset: iso(DAY + 5 * 36e5), expires: iso(DAY + 11 * 36e5),
+          description: 'Wind of 20 to 28 m/s, strongest near mountains, with gusts above 40 m/s. Secure what is loose outside, and wait with journeys.' },
+      ] }) }),
+      hass: hass(DAY),
+      controls: '[data-alert]',
+      actions: [],
+    },
+    {
       name: 'weather-by-the-hour',
       about: 'A weather entity with a forecast by the hour and none by the day: its days are worked out from the hours, and the last, of a few hours, is left out.',
       time: iso(DAY),

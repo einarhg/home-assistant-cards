@@ -105,6 +105,17 @@ The headline says the one thing that matters most right now. Below it a line tak
 it is on, how warm it is, the lamps, the music, and what heats for hours. The button at the top right shows the number of warnings, or a heart with
 how many things need attention in [Home health](#home-health).
 
+**Official weather warnings** are among the warnings when `weather_warnings` in the [settings](settings.md#home) names an entity that has
+them: "Orange warning from 18:00: Severe gale or storm". The list behind the button has the rest of what the weather service says.
+
+- One shows from a day before it starts until it is over, the worst first. Orange and red count like an open door, yellow like a reminder. None
+  gets the banner that smoke and leaks have: a storm may last all day.
+- The entity has the warnings in the words of [CAP](https://en.wikipedia.org/wiki/Common_Alerting_Protocol), which most weather services use:
+  `headline` or `event`, `description`, `onset`, `expires`, and `severity` or a colour. They are its own attributes while it is on, as with
+  Home Assistant's MeteoAlarm for Europe, or a list named `alerts`.
+- Choose the entity for the place where the home is. The cards show what it has, and don't look at where that is.
+- The words are the weather service's, in the language that the integration is set to.
+
 Tap a room for its controls. The climate card opens the Climate tab, and its temperature and mode buttons still work. Below are
 the room's own devices: locks, doors, curtains, heaters, appliances, [whatever else there is](devices.md#any-other-device), such as a
 mower, speakers and detectors.

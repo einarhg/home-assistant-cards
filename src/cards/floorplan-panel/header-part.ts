@@ -18,10 +18,11 @@ import type { HomeMap } from './card.ts';
 import type { MapHass } from './model.ts';
 
 /** A warning, and where a tap on it leads. */
-function warningHtml({ level, text, icon, room, appliance, entity, settings }: Warning) {
+function warningHtml({ level, text, about, icon, room, appliance, entity, settings }: Warning) {
   const tap = settings ? { 'data-settings': '' } : room ? { 'data-warningroom': room } : appliance ? { 'data-wash': appliance } : { 'data-more': entity ?? '' };
+  const words = html`<span>${text}${about && html`<small>${about}</small>`}</span>`;
   return html`<button class="li ${level === 3 ? 'bad' : 'warn'}" ${attributes(tap)}>${
-    haIcon(icon ?? (appliance ? 'mdi:basket-unfill' : 'mdi:alert-outline'))}<span>${text}</span>${haIcon('mdi:chevron-right')}</button>`;
+    haIcon(icon ?? (appliance ? 'mdi:basket-unfill' : 'mdi:alert-outline'))}${words}${haIcon('mdi:chevron-right')}</button>`;
 }
 
 export class HeaderPart {

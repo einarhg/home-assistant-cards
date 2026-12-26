@@ -3,6 +3,7 @@
   "home": {
     "time_zone": "UTC",
     "weather": "weather.demo_forecast_home",
+    "weather_warnings": "sensor.demo_weather_warnings",
     "outside": "balcony",
     "guest_mode": "input_boolean.demo_guest_mode",
     "climate_modes": ["off", "auto", "heat"],

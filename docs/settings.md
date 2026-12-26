@@ -26,6 +26,7 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 | `time_zone` | text | Like Europe/Paris. Home Assistant's own unless set |
 | `clock` | `12`, `24` | 12 or 24 hours. As in the Home Assistant profile unless set |
 | `weather` | `weather.…` |  |
+| `weather_warnings` | `sensor.…`, `binary_sensor.…` | Official weather warnings for where the home is: an entity that has them the way docs/cards.md says. The Home Map shows them among its warnings |
 | `outside` | ID | The room whose sensors are the outside reading |
 | `main_room` | ID | The room that opens first, and the one of a room panel without its own. The first room with a light unless set |
 | `guest_mode` | `input_boolean.…` | The switch for having guests. The Home Map says when it is on. For a button, put it in `actions` |
