@@ -133,7 +133,8 @@ Show what you are about to make, and wait for a yes:
    By hand: add this repository there from its link, as the type Dashboard, and install it. If the home already loads
    `home-cards.js` from another address, remove that resource: twice doesn't work.
 2. **Helpers, scripts and automations** for what they chose, from [the blueprints](../home-assistant/README.md).
-3. **The settings.** With the repository: `npm run settings -- push`. Without:
+3. **The settings.** For a new installation use `npm run settings -- push`. When settings exist, [pull before editing](../config/README.md#changing-it).
+   Without the repository:
 
    ```
    ha_config_set_dashboard(url_path="home-cards", title="Home cards", icon="mdi:home-edit", show_in_sidebar=false,

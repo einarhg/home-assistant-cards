@@ -34,7 +34,10 @@ texts to correct.
 | A person | The page `/home-cards`. It checks while you type and doesn't save a mistake. [Its page of texts](../languages/README.md) changes `texts` |
 | Somebody with this repository | `npm run settings -- pull`, edit `config/local/`, `npm run settings -- check`, `npm run settings -- push` |
 
-Both say what differs, and keep the settings they replace in `config/local/backups/`.
+Pull and push always use `config/local/`, regardless of `CARDS_HOME`. Both show differences and keep backups there.
+They remember the last synchronized settings in `backups/base.json`. A first push can create missing settings.
+For an existing installation, pull before editing. If the dashboard has changed, push stops. Keep a copy of your
+edits, pull and reapply them. Pull checks the settings and stages the files together before replacing them.
 
 ## Folders
 
@@ -46,7 +49,8 @@ Both say what differs, and keep the settings they replace in `config/local/backu
 | `local` | Your own home. Git ignores it |
 
 A folder has `settings.json`. Drawings are files beside it, `<floor>.svg` and `films.svg`, and become `artwork` in the
-settings. So are [private modules](../docs/devices.md#writing-a-private-module): `modules/<id>.js` becomes `modules`.
+settings. The floor ID `films` uses `floor.films.svg` to keep the menu separate. Reserved filenames such as `con` also
+get a `floor.` prefix. [Private modules](../docs/devices.md#writing-a-private-module) live in `modules/<id>.js` and become `modules`.
 `config/local/` can also hold [`home-assistant.json`](../docs/development.md#access-to-home-assistant) and pictures of the home for
 the floor plan.
 

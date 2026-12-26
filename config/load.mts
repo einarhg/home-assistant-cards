@@ -4,7 +4,7 @@
 // A folder has settings.json, and beside it the drawings, <floor>.svg for a floor and films.svg for the film menu, and the
 // home's private device modules, modules/<id>.js. In Home Assistant they are texts inside the settings (`artwork` and `modules`);
 // apart they are easier to work on.
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { readHome } from '../src/home/home.ts';
 import type { Surroundings } from '../src/home/home.ts';
@@ -22,12 +22,18 @@ export const hasHome = (name: string) => existsSync(folderOf(name) + 'settings.j
 /** The home that scripts work on: CARDS_HOME, else your own, else the example. */
 export const selected = process.env.CARDS_HOME || (hasHome('local') ? 'local' : 'example');
 
+// Older folders keep the menu in films.svg. A floor called films needs a separate file.
+function floorFile(id: unknown) {
+  if (typeof id !== 'string' || !/^[a-z][a-z0-9_-]*$/.test(id)) throw new Error('Invalid floor ID');
+  return id === 'films' || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(id) ? 'floor.' + id + '.svg' : id + '.svg';
+}
+
 /** The parts that may have a drawing, with their file. */
 function drawings(settings: unknown): [part: Record<string, unknown>, file: string][] {
   if (!isRecord(settings)) return [];
   const { plan, films } = settings;
   const floors = isRecord(plan) && Array.isArray(plan.floors) ? plan.floors.filter(isRecord) : [];
-  return [...floors.map((floor): [Record<string, unknown>, string] => [floor, `${String(floor.id)}.svg`]),
+  return [...floors.map((floor): [Record<string, unknown>, string] => [floor, floorFile(floor.id)]),
     ...(isRecord(films) ? [[films, 'films.svg'] as [Record<string, unknown>, string]] : [])];
 }
 
@@ -42,31 +48,83 @@ function modulesIn(folder: string) {
 export function readSettings(name: string): unknown {
   const folder = folderOf(name);
   const settings: unknown = JSON.parse(readFileSync(folder + 'settings.json', 'utf8'));
-  for (const [part, file] of drawings(settings)) if (existsSync(folder + file)) part.artwork = readFileSync(folder + file, 'utf8').trim();
+  for (const [part, file] of drawings(settings)) {
+    const legacy = file === 'floor.films.svg' && isRecord(settings) && !settings.films && !existsSync(folder + file);
+    const path = folder + (legacy ? 'films.svg' : file);
+    if (existsSync(path)) part.artwork = readFileSync(path, 'utf8').trim();
+  }
   const modules = modulesIn(folder).map((id) => [id, readFileSync(`${folder}modules/${id}.js`, 'utf8').trim()]);
   if (isRecord(settings) && modules.length) settings.modules = Object.fromEntries(modules);
   return settings;
 }
 
-/** Puts settings from Home Assistant into a folder. */
-export function writeSettings(name: string, settings: unknown) {
-  const folder = folderOf(name);
-  const copy: unknown = structuredClone(settings);
+/** Prepare all destinations before changing any file. Empty entries remove a previous drawing or module. */
+function filesFor(folder: string, settings: unknown) {
+  const copy = structuredClone(settings);
+  if (!isRecord(copy)) throw new Error('Expected settings');
+  const files = new Map<string, string | undefined>();
   for (const [part, file] of drawings(copy)) {
-    if (typeof part.artwork === 'string') writeFileSync(folder + file, part.artwork.trim() + '\n');
-    else rmSync(folder + file, { force: true });
+    if (files.has(file)) throw new Error('Duplicate drawing ' + file);
+    if (part.artwork !== undefined && typeof part.artwork !== 'string') throw new Error('Invalid artwork ' + file);
+    files.set(file, typeof part.artwork === 'string' ? part.artwork.trim() + '\n' : undefined);
     delete part.artwork;
   }
-  if (isRecord(copy)) {
-    const modules = isRecord(copy.modules) ? copy.modules : {};
-    const wrong = Object.keys(modules).find((id) => !MODULE.test(id + '.js') || typeof modules[id] !== 'string');
-    if (wrong !== undefined) throw new Error(`modules.${wrong} can't be a file: it needs an ID of small letters, digits and dashes, and code`);
-    for (const id of modulesIn(folder)) if (!(id in modules)) rmSync(`${folder}modules/${id}.js`);
-    if (Object.keys(modules).length) mkdirSync(folder + 'modules', { recursive: true });
-    for (const [id, code] of Object.entries(modules)) writeFileSync(`${folder}modules/${id}.js`, String(code).trim() + '\n');
-    if (isRecord(copy.modules)) delete copy.modules;
+  if (files.has('floor.films.svg') && !files.has('films.svg')) files.set('films.svg', undefined);
+  const modules = copy.modules ?? {};
+  if (!isRecord(modules)) throw new Error('Expected device modules');
+  for (const [id, code] of Object.entries(modules)) {
+    const name = id + '.js';
+    if (!MODULE.test(name) || typeof code !== 'string') throw new Error("modules." + id + " can't be a file");
+    files.set('modules/' + name, code.trim() + '\n');
   }
-  writeFileSync(folder + 'settings.json', print(copy) + '\n');
+  for (const id of modulesIn(folder)) if (!Object.prototype.hasOwnProperty.call(modules, id)) files.set('modules/' + id + '.js', undefined);
+  delete copy.modules;
+  files.set('settings.json', print(copy) + '\n');
+  return files;
+}
+
+/** Stage the new set on the same volume. A failed replacement restores the old files in reverse order. */
+export function writeSettings(name: string, settings: unknown) {
+  const folder = folderOf(name);
+  const files = filesFor(folder, settings);
+  mkdirSync(folder, { recursive: true });
+  const stage = mkdtempSync(folder + '.pull-') + '/';
+  const undo: (() => void)[] = [];
+  let clean = true;
+  try {
+    let i = 0;
+    for (const [file, text] of files) {
+      if (text !== undefined) writeFileSync(stage + 'new' + i, text);
+      const path = folder + file;
+      if (existsSync(path) && !lstatSync(path).isFile()) throw new Error('Expected a regular file: ' + file);
+      i++;
+    }
+    if ([...files.keys()].some((file) => file.startsWith('modules/'))) {
+      const dir = folder + 'modules';
+      if (existsSync(dir) && !lstatSync(dir).isDirectory()) throw new Error('Expected a modules directory');
+      mkdirSync(dir, { recursive: true });
+    }
+    i = 0;
+    for (const [file, text] of files) {
+      const path = folder + file, backup = stage + 'old' + i;
+      if (existsSync(path)) {
+        renameSync(path, backup);
+        undo.push(() => renameSync(backup, path));
+      }
+      if (text !== undefined) {
+        renameSync(stage + 'new' + i, path);
+        undo.push(() => rmSync(path));
+      }
+      i++;
+    }
+  } catch (error) {
+    clean = false;
+    for (const restore of undo.reverse()) restore();
+    clean = true;
+    throw error;
+  } finally {
+    if (clean) rmSync(stage, { recursive: true, force: true });
+  }
 }
 
 export const sayProblems = (problems: Problem[]) => problems.map(({ path, message }) => `  ${path || 'settings'}: ${message}`).join('\n');

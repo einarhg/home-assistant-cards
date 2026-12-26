@@ -9,8 +9,7 @@
 // Small changes are easier directly in Home Assistant: in the dashboard /home-cards, or through ha-mcp (docs/settings.md).
 
 import { transform } from 'esbuild';
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { isDeepStrictEqual } from 'node:util';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { folderOf, hasHome, readSettings, sayProblems, selected, writeSettings } from '../config/load.mts';
 import { readHome } from '../src/home/home.ts';
 import type { Surroundings } from '../src/home/home.ts';
@@ -21,12 +20,16 @@ import { open } from './target.mts';
 
 /** Where two documents differ, as paths. */
 export function differences(a: unknown, b: unknown, path = ''): string[] {
-  if (isDeepStrictEqual(a, b)) return [];
+  if (a === b) return [];
   const parts = (v: unknown) => (Array.isArray(v) ? Object.entries(v) : isRecord(v) ? Object.entries(v) : null);
   const [left, right] = [parts(a), parts(b)];
   if (!left || !right || Array.isArray(a) !== Array.isArray(b)) return [path || 'everything'];
   const [l, r] = [Object.fromEntries(left), Object.fromEntries(right)];
-  return [...new Set([...Object.keys(l), ...Object.keys(r)])].flatMap((key) => differences(l[key], r[key], path ? `${path}.${key}` : key));
+  const keys = Object.keys(l);
+  const changes = [...new Set([...keys, ...Object.keys(r)])].flatMap((key) => differences(l[key], r[key], path ? `${path}.${key}` : key));
+  // The order of room IDs is the order in which the home displays them.
+  if (!changes.length && path === 'rooms' && Object.keys(r).some((key, i) => keys[i] !== key)) return [path];
+  return changes;
 }
 
 /** Areas and time zone, for settings that leave names to Home Assistant. */
@@ -62,6 +65,19 @@ async function check(settings: unknown, around?: Surroundings) {
   return home;
 }
 
+/** The last synchronized document, private like the other backups. */
+const baseline = folderOf('local') + 'backups/base.json';
+function remember(settings: unknown) {
+  mkdirSync(folderOf('local') + 'backups', { recursive: true });
+  writeFileSync(baseline, JSON.stringify(settings));
+}
+
+export function checkBase(live: unknown, base: unknown) {
+  const paths = differences(live, base);
+  if (paths.length) throw new Error('Home Assistant differs from the last sync at ' + paths.slice(0, 10).join(', ')
+    + '. Keep your edits, pull again and reapply them before pushing.');
+}
+
 async function main() {
   const [command, folder = selected] = process.argv.slice(2);
   if (command === 'check') {
@@ -78,19 +94,29 @@ async function main() {
     const say = () => console.log(changed.length > 20 ? `${changed.length} differences` : changed.map((path) => '  ' + path).join('\n'));
     if (command === 'pull') {
       if (live === undefined) throw new Error('Home Assistant has no settings yet');
-      if (!changed.length) return console.log('already the same');
+      if (!changed.length) {
+        remember(live);
+        return console.log('already the same');
+      }
+      await check(live, await surroundings(ha));
       say();
       if (mine !== undefined) keep(mine, 'local');
       mkdirSync(folderOf('local'), { recursive: true });
       writeSettings('local', live);
+      remember(live);
       return console.log('config/local is what Home Assistant has');
     }
     if (mine === undefined) throw new Error('there is no config/local/settings.json');
     await check(mine, await surroundings(ha));
-    if (!changed.length) return console.log('Home Assistant has these settings already');
+    if (!changed.length) {
+      remember(live);
+      return console.log('Home Assistant has these settings already');
+    }
+    checkBase(live, existsSync(baseline) ? JSON.parse(readFileSync(baseline, 'utf8')) : undefined);
     say();
     if (live !== undefined) keep(live, 'home-assistant');
     await saveLive(ha.send, mine, { settings: live });
+    remember(mine);
     console.log('saved in Home Assistant: open dashboards draw themselves again');
   } finally {
     ha.close();
