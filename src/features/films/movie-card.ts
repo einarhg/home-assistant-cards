@@ -9,7 +9,7 @@ import { canSet, filmLights, isPreset, presetCall, PRESETS, presetsHtml } from '
 import { controlFilm, filmCss, filmHtml, tickFilm } from './player.ts';
 import { html, raw } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
-import { dragLevel, levelBarHtml, levelBarRowCss } from '../../ui/level-bar.ts';
+import { dragLevel, levelKey, levelBarHtml, levelBarRowCss } from '../../ui/level-bar.ts';
 import { panelCss } from '../../ui/panel.ts';
 import { onlyFor } from '../../ui/styles.ts';
 
@@ -71,12 +71,11 @@ export class Movie extends BaseCard<object> {
       if (!bar || !this.draft || this.pending) return;
       const key = bar.dataset.group!;
       const values = this.draft[this.tab];
-      const start = values[key] ?? 0;
       const show = (v: number) => {
         bar.classList.toggle('on', v > 0);
         bar.querySelector('.lvb-v')!.textContent = percent(v);
       };
-      if (event instanceof PointerEvent && event.isPrimary && event.button === 0) {
+      if (event instanceof PointerEvent && event.isPrimary && event.button === 0 || event instanceof KeyboardEvent && levelKey(event.key)) {
         dragLevel(bar, event, {
           onMove: show,
           onEnd: v => {
@@ -84,16 +83,6 @@ export class Movie extends BaseCard<object> {
             else values[key] = v;
           },
         });
-      } else if (event instanceof KeyboardEvent) {
-        const steps: Record<string, number> = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1,
-          PageDown: -10, PageUp: 10, Home: -100, End: 100 };
-        const delta = steps[event.key];
-        if (delta == null) return;
-        event.preventDefault();
-        const v = values[key] = clamp(start + delta, 0, 100);
-        bar.style.setProperty('--lp', v + '%');
-        bar.setAttribute('aria-valuenow', String(v));
-        show(v);
       }
     };
     this.shadowRoot.addEventListener('pointerdown', edit);
@@ -158,9 +147,15 @@ export class Movie extends BaseCard<object> {
           this.redraw();
           return;
         }
+        const value = JSON.stringify(this.draft);
+        const limit = Math.min(255, Number(attrOf(this.hass, settings, 'max')) || 255);
+        if (value.length > limit) {
+          this.message = say('Presets need {size} characters. The helper holds {limit}.', { size: value.length, limit });
+          return this.redraw();
+        }
         this.pending = true;
         this.redraw();
-        const ok = await this.call('input_text', 'set_value', { entity_id: settings, value: JSON.stringify(this.draft) });
+        const ok = await this.call('input_text', 'set_value', { entity_id: settings, value });
         this.pending = false;
         if (ok) this.draft = null;
         else this.message = say('Could not save. Try again.');
@@ -212,7 +207,7 @@ export class Movie extends BaseCard<object> {
       html`<button data-a=${key} aria-pressed=${this.tab === key}>${say(PRESETS[key][0])}</button>`);
     const bars = groups.map(({ id, name, icon = 'mdi:lightbulb' }) => levelBarHtml({
       name, icon, level: values[id]!, on: values[id]! > 0, value: percent(values[id]!),
-      attrs: { 'data-group': id, tabindex: 0, 'aria-valuemin': 0, 'aria-valuemax': 100 },
+      attrs: { 'data-group': id },
     }));
     return html`<header><h2>${say('Preset brightness')}</h2><span>${say('0% turns a light off')}</span></header>
       <nav class="pair">${tabs}</nav>

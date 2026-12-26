@@ -25,6 +25,7 @@ export interface Extra {
 interface Query {
   type: string;
   url_path?: string;
+  config?: Record<string, unknown>;
   domain?: string;
   service?: string;
   service_data?: ServiceData;
@@ -81,8 +82,9 @@ window.settings = undefined; // the home of the mounted card
 function makeHass(states: States, extra: Extra = {}) {
   const no = window.mountNo;
   const ws = extra.ws || {};
-  const settings = extra.settings ?? window.settings;
+  let settings = extra.settings ?? window.settings;
   const answer = (msg: Query) => {
+    if (msg.type === 'lovelace/config/save' && msg.url_path === SETTINGS_PAGE) settings = msg.config?.[SETTINGS_KEY];
     if (msg.type === 'lovelace/config' && msg.url_path === SETTINGS_PAGE) return { [SETTINGS_KEY]: settings };
     const sd = msg.service_data || {};
     const keys = msg.type === 'call_service' ? [`${msg.domain}.${msg.service} ${sd.type || sd.media_type || ''}`.trim(), `${msg.domain}.${msg.service}`] : [];

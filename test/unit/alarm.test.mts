@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { weekMoment } from '../../src/core/time.ts';
-import { nextRing } from '../../src/features/alarm/alarm.ts';
+import { exampleHome } from '../example.mts';
+import { AlarmControl, nextRing } from '../../src/features/alarm/alarm.ts';
 
 const [FRIDAY, SATURDAY, SUNDAY] = [4, 5, 6];
 const at = (hours: number, minutes = 0) => 60 * hours + minutes;
@@ -30,4 +31,36 @@ test('the day and the time are those where the home is', () => {
   assert.deepEqual(weekMoment({ timeZone: 'UTC' }, late), { day: SUNDAY, minutes: at(23, 30) });
   assert.deepEqual(weekMoment({ timeZone: 'Europe/Paris' }, late), { day: 0, minutes: at(0, 30) });
   assert.deepEqual(weekMoment({ timeZone: 'America/New_York' }, late), { day: SUNDAY, minutes: at(18, 30) });
+});
+
+test('the last clock edit must succeed before arming, and switching off or leaving cancels it', async () => {
+  const home = exampleHome(), alarm = home.rooms.find((room) => room.alarm)!.alarm!;
+  for (const choice of ['arm', 'refuse', 'off', 'leave', 'refuse switch']) {
+    const calls: unknown[] = [], notices: string[] = [];
+    let reply!: (ok: boolean) => void;
+    const control = new AlarmControl({
+      home, hass: { states: { [alarm.time]: { state: '07:00:00' }, [alarm.active]: { state: 'off' } } },
+      redraw() {}, toast(text) { notices.push(text); },
+      async call(_, service, data) {
+        calls.push(data.time ?? service);
+        if (service === 'set_datetime') return new Promise<boolean>((done) => { reply = done; });
+        return choice !== 'refuse switch';
+      },
+    });
+    const first = control.move(alarm, 0, 5), next = control.move(alarm, 0, 5);
+    assert.deepEqual(calls, ['07:05:00']);
+    if (choice === 'leave') control.cancel();
+    if (choice === 'off') control.toggle(alarm, 0);
+    reply(false);
+    await first;
+    if (choice !== 'leave') {
+      assert.deepEqual(calls, ['07:05:00', '07:10:00']);
+      reply(choice !== 'refuse');
+    }
+    await next;
+    assert.equal(calls.includes('turn_on'), choice === 'arm' || choice === 'refuse switch');
+    assert.equal(control.read(alarm).clocks[0]?.on, choice === 'arm');
+    assert.equal(notices.length, choice === 'refuse switch' ? 1 : 0);
+    if (choice === 'leave') assert.equal(calls.length, 1);
+  }
 });

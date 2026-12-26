@@ -5,6 +5,25 @@ import type { Behavior } from './common.mts';
 export const lightsPanel: Behavior[] = [
   fitsPhone('now'),
   {
+    name: 'keyboard can dim a room and open it without changing a second light', scenario: 'now',
+    async check(page) {
+      const slider = page.locator('.rooms [data-rooms=bar]').first().getByRole('slider');
+      assert.equal(await slider.getAttribute('tabindex'), '0');
+      assert.equal(await slider.locator('button').count(), 0);
+      await slider.press('End');
+      await slider.press('ArrowLeft');
+      await slider.press('Home');
+      await slider.press('ArrowRight');
+      await slider.press('Enter');
+      const calls = await page.evaluate(() => window.calls);
+      assert.equal(calls.length, 4);
+      assert.match(calls[1]!, /"brightness_pct":98/);
+      assert.match(calls[2]!, /light.turn_off/);
+      assert.match(calls[3]!, /"brightness_pct":2/);
+      await page.locator('#s-room .rt b', { hasText: 'Kitchen' }).waitFor();
+    },
+  },
+  {
     name: 'picking a room changes no light and survives updates, on a phone with a way back', scenario: 'now',
     async check(page) {
       const room = page.locator('#s-room .rt b');

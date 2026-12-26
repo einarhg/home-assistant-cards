@@ -41,7 +41,8 @@ export function troubleHtml(trouble: Trouble) {
 /** A room or device that a dashboard names wrongly: another one in its place would be taken for the right one. */
 export function optionHtml({ option, id, known }: { option: string; id: string; known: readonly string[] }) {
   const list = known.map((one, i) => html`${i ? ', ' : ''}<code>${one}</code>`);
-  return boxHtml(say('This home has no {option} “{id}”', { option, id }),
+  const title = option === 'device' ? say('This card cannot use device “{id}”', { id }) : say('This home has no {option} “{id}”', { option, id });
+  return boxHtml(title,
     html`${say('This card’s options on the dashboard name it.')} ${known.length ? sayParts('The home has: {list}.', { list }) : ''}`);
 }
 
@@ -77,16 +78,19 @@ export class TroubleNotice {
     const { home, trouble } = homeStore;
     const problems = trouble.kind === 'wrong' ? trouble.problems : [];
     const [first] = problems;
-    const about = problems.map(({ path, message }) => path + message).join();
+    const stale = trouble.kind === 'unreachable';
+    const about = stale ? trouble.kind : problems.map(({ path, message }) => path + message).join();
     if (!about) this.closed = '';
     this.element?.remove();
     this.element = undefined;
-    if (!home || !first || !this.cards.size || this.closed === about) return;
+    if (!home || !this.cards.size || this.closed === about) return;
+    const message = first ? say('The home’s settings have a mistake ({place}). This is the home as it was before.', { place: first.path })
+      : say('Home Assistant didn’t answer. Showing the last working settings.');
     this.element = document.createElement('div');
     this.element.className = 'home-cards-notice';
     const root = this.element.attachShadow({ mode: 'open' });
     draw(html`<style>${NOTICE}</style><div role="status">
-      <span>${say('The home’s settings have a mistake ({place}). This is the home as it was before.', { place: first.path })}</span>
+      <span>${message}</span>
       <a href="/${SETTINGS_PAGE}">${say('Open the settings')}</a><button aria-label=${say('Close')}>✕</button></div>`, root);
     root.querySelector('button')!.addEventListener('click', () => {
       this.closed = about;

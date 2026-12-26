@@ -20,13 +20,13 @@
 <button class="rb" aria-label="Close" data-act="cover" data-do="close_cover" data-k="0">
 <ha-icon icon="mdi:arrow-collapse-horizontal"></ha-icon></button></div></div>
 <div class="card cv na">
-<ha-icon icon="mdi:curtains"></ha-icon><span class="cv-n"><b>Right curtain</b><small>Offline</small><span class="mini" style="--p:0%"><i></i></span></span>
+<ha-icon icon="mdi:curtains"></ha-icon><span class="cv-n"><b>Right curtain</b><small>Offline</small></span>
 <div class="cv-do">
-<button class="rb dis" aria-label="Open" data-act="cover" data-do="open_cover" data-k="1">
+<button class="rb dis" aria-label="Open" data-act="cover" data-do="open_cover" data-k="1" disabled="">
 <ha-icon icon="mdi:arrow-expand-horizontal"></ha-icon></button>
-<button class="rb dis" aria-label="Stop" data-act="cover" data-do="stop_cover" data-k="1">
+<button class="rb dis" aria-label="Stop" data-act="cover" data-do="stop_cover" data-k="1" disabled="">
 <ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="rb dis" aria-label="Close" data-act="cover" data-do="close_cover" data-k="1">
+<button class="rb dis" aria-label="Close" data-act="cover" data-do="close_cover" data-k="1" disabled="">
 <ha-icon icon="mdi:arrow-collapse-horizontal"></ha-icon></button></div></div></div></div>
 <div class="toast"></div>
 
@@ -38,8 +38,8 @@
 [2] data-act=cover data-do=close_cover data-k=0 ""
   tap 1: call cover.close_cover {"entity_id":["cover.demo_curtain"]}
 [3] data-act=cover data-do=open_cover data-k=1 ""
-  tap 1: call cover.open_cover {"entity_id":["cover.demo_curtain_2"]}
+  tap 1: nothing
 [4] data-act=cover data-do=stop_cover data-k=1 ""
-  tap 1: call cover.stop_cover {"entity_id":["cover.demo_curtain_2"]}
+  tap 1: nothing
 [5] data-act=cover data-do=close_cover data-k=1 ""
-  tap 1: call cover.close_cover {"entity_id":["cover.demo_curtain_2"]}
+  tap 1: nothing

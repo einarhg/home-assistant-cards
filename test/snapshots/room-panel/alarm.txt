@@ -46,9 +46,9 @@
 <ha-icon icon="mdi:curtains"></ha-icon><span>Curtains</span><small>On</small></button>
 <button class="abtn on" aria-pressed="true" data-act="alarm-does" data-k="lights">
 <ha-icon icon="mdi:lightbulb-on-outline"></ha-icon><span>Lights</span><small>On</small></button></div>
-<div class="lvb on" aria-label="Brightness" aria-valuenow="79" data-alarm="brightness" role="slider" style="--lc:255,200,140;--lp:79%"><b></b><span class="lvb-i">
+<div class="lvb on" aria-label="Brightness" aria-valuemax="100" aria-valuemin="5" aria-valuenow="80" data-alarm="brightness" role="slider" style="--lc:255,200,140;--lp:79%" tabindex="0"><b></b><span class="lvb-i">
 <ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lvb-n">Brightness</span><span class="lvb-v">80%</span></div>
-<div class="lvb on" aria-label="Duration" aria-valuenow="24" data-alarm="minutes" role="slider" style="--lc:255,200,140;--lp:24%"><b></b><span class="lvb-i">
+<div class="lvb on" aria-label="Duration" aria-valuemax="60" aria-valuemin="1" aria-valuenow="15" data-alarm="minutes" role="slider" style="--lc:255,200,140;--lp:24%" tabindex="0"><b></b><span class="lvb-i">
 <ha-icon icon="mdi:timer-sand"></ha-icon></span><span class="lvb-n">Duration</span><span class="lvb-v">15 min</span></div></div></div>
 <div class="toast"></div>
 
@@ -112,8 +112,8 @@
     - <small>On</small></button>
     + <small>Off</small></button>
 [11] data-act=alarm-does data-k=lights "LightsOn"
-  tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.demo_wake_up_lights"}; button text "LightsOff"; button class "abtn"; html -4 +4 29f112bb
+  tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.demo_wake_up_lights"}; button text "LightsOff"; button class "abtn"; html -4 +4 7d1c204d
     - <button class="abtn on" aria-pressed="true" data-act="alarm-does" data-k="lights">
     + <button class="abtn" aria-pressed="false" data-act="alarm-does" data-k="lights">
     - <small>On</small></button></div>
-    - <div class="lvb on" aria-label="Brightness" aria-valuenow="79" data-alarm="brightness" role="slider" style="--lc:255,200,140;--lp:79%">
+    - <div class="lvb on" aria-label="Brightness" aria-valuemax="100" aria-valuemin="5" aria-valuenow="80" data-alarm="brightness" role="slider" style="--lc:255,200…

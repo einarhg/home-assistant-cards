@@ -31,7 +31,7 @@ export function tabsOf(home: Home) {
     security: !!home.tabs,
   };
   const tabs = (home.tabs ?? TABS).filter((tab) => has[tab]);
-  return tabs.length > 1 ? tabs : [];
+  return tabs;
 }
 
 function tabsHtml(home: Home, open: Tab) {
@@ -68,7 +68,9 @@ export class TabsPart {
   /** Shows the tab in the address, unless the address is already another dashboard's. */
   private follow = () => {
     if (this.dashboardNow() !== this.dashboard) return;
-    this.show(tabsOf(this.card.home).find((tab) => '#' + tab === location.hash) ?? 'home');
+    const tabs = tabsOf(this.card.home);
+    const fallback = tabs.includes('home') ? 'home' : tabs[0] ?? 'home';
+    this.show(tabs.find((tab) => '#' + tab === location.hash) ?? fallback);
   };
 
   /** This home has the tab. */
@@ -77,6 +79,7 @@ export class TabsPart {
   }
 
   open(tab: Tab) {
+    if (!this.has(tab)) return;
     if (tab === this.tab) {
       if (tab === 'home') this.card.clear();
       return;

@@ -58,6 +58,7 @@ function lightTile(h: HomeModel) {
   const value = l.offline ? say('Offline') : !l.on ? say('Off') : l.dimmable ? `${l.pct}%` : say('On');
   const bulb = bulbSvg(l.on ? l.color : null, { box: '-6 -9 76 76' });
   const dimmer = levelBarHtml({
+    disabled: l.offline || !l.dimmable,
     level: l.on ? l.pct : 0, rgb: l.rgb, on: l.on, name, label: say('{name} brightness', { name }), value, attrs: { id: 'lsl' },
     cls: `tall${value.length > 8 ? ' long' : ''}`,
     iconHtml: html`<button class="lvb-i" data-act="light" aria-label=${say(l.on ? 'Turn off' : 'Turn on')}>${bulb}</button>`,
@@ -101,7 +102,7 @@ function buttonsOf(h: HomeModel) {
     ...(h.films ? [button('', { 'data-act': 'nav', 'data-path': 'movie' }, 'mdi:movie-open-outline', h.films)] : []),
     ...h.vacuums.map(({ id, cleaning, single, text }) => button(cleaning ? ' on' : ' ', { 'data-act': 'cleanup', 'data-id': id },
       cleaning ? 'mdi:home-import-outline' : 'mdi:robot-vacuum', say(cleaning ? 'Stop & go home' : single ? 'Vacuum this room' : 'Start cleanup'), text)),
-    ...h.actions.map(({ on, run, icon, name }) => button(on ? ' on' : ' ', { 'data-act': 'action', 'data-id': run }, icon, name)),
+    ...h.actions.map(({ on, key, icon, name }) => button(on ? ' on' : ' ', { 'data-act': 'action', 'data-id': key }, icon, name)),
   ];
 }
 
@@ -132,7 +133,7 @@ export function homeHtml(h: HomeModel, player: Html | '') {
 export function lightsHtml(m: ReturnType<typeof readLights>) {
   const on = m.lamps.filter((lamp) => lamp.on).length;
   const lamps = m.lamps.map((lamp, k) => levelBarHtml({
-    level: lamp.pct, rgb: lamp.rgb, on: lamp.on, name: lamp.name,
+    disabled: lamp.na || !lamp.dimmable, level: lamp.pct, rgb: lamp.rgb, on: lamp.on, name: lamp.name,
     value: lamp.na ? say('Offline') : !lamp.on ? say('Off') : lamp.dimmable ? `${lamp.pct}%` : say('On'),
     cls: 'tall', attrs: { 'data-lamp': k },
     iconHtml: html`<button class="lvb-i" data-act="lamp" data-k=${k} aria-label=${say(lamp.on ? 'Turn {name} off' : 'Turn {name} on', { name: lamp.name })}>${
@@ -143,6 +144,7 @@ export function lightsHtml(m: ReturnType<typeof readLights>) {
   const scenes = m.scenes.map(({ id, icon, name }) =>
     html`<button class=${columns > 2 ? 'abtn' : 'pill'} data-act="scene" data-ent=${id}>${haIcon(icon)}<span>${cap(name)}</span></button>`);
   const warmth = levelBarHtml({
+    disabled: !m.warmth, range: m.warmth ?? undefined,
     level: m.warmth?.level ?? 0, scale: WARMTH_SCALE, icon: 'mdi:thermometer', name: say('Warmth'), value: '',
     cls: m.warmth ? 'warm' : 'warm dis', attrs: { id: 'warm' },
   });

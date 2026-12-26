@@ -283,94 +283,94 @@
 <g transform="translate(0 0)">
 <g id="ct-curtain-1" class="curt" data-cover="curtain-1">
 <path class="curt-rail" d="M950 755l105 0"></path>
-<path class="cloth" d="M950 751.4C951.2 751.4 951.2 758.6 952.3 758.6C953.5 758.6 953.5 751.4 954.6 751.4C955.8 751.4 955.8 758.6 956.9 758.6C958.1 758.6 958.1 751.4 959.2 751.4C960.4 751.4 960.4 758.6 961.5 758.6C962.7 758.6 962.7 751.4 963.9 751.4C965 751.4 965 758.6 966.2 758.6C967.3 758.6 967.3 751.4 968.5 751.4C969.6 751.4 969.6 758.6 970.8 758.6C971.9 758.6 971.9 751.4 973.1 751.4"></path>
-<path class="fold" d="M950 751.4C951.2 751.4 951.2 758.6 952.3 758.6C953.5 758.6 953.5 751.4 954.6 751.4C955.8 751.4 955.8 758.6 956.9 758.6C958.1 758.6 958.1 751.4 959.2 751.4C960.4 751.4 960.4 758.6 961.5 758.6C962.7 758.6 962.7 751.4 963.9 751.4C965 751.4 965 758.6 966.2 758.6C967.3 758.6 967.3 751.4 968.5 751.4C969.6 751.4 969.6 758.6 970.8 758.6C971.9 758.6 971.9 751.4 973.1 751.4"></path></g></g></svg>
+<path class="cloth"></path>
+<path class="fold"></path></g></g></svg>
 <svg class="moves" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1280 960">
 <g transform="translate(0 0)">
 <g id="ct-curtain-2" class="curt" data-cover="curtain-2">
 <path class="curt-rail" d="M1170 755l-105 0"></path>
-<path class="cloth" d="M1170 751.4C1168.8 751.4 1168.8 758.6 1167.7 758.6C1166.5 758.6 1166.5 751.4 1165.4 751.4C1164.2 751.4 1164.2 758.6 1163.1 758.6C1161.9 758.6 1161.9 751.4 1160.8 751.4C1159.6 751.4 1159.6 758.6 1158.5 758.6C1157.3 758.6 1157.3 751.4 1156.1 751.4C1155 751.4 1155 758.6 1153.8 758.6C1152.7 758.6 1152.7 751.4 1151.5 751.4C1150.4 751.4 1150.4 758.6 1149.2 758.6C1148.1 758.6 1148.1 751.4 1146.9 751.4"></path>
-<path class="fold" d="M1170 751.4C1168.8 751.4 1168.8 758.6 1167.7 758.6C1166.5 758.6 1166.5 751.4 1165.4 751.4C1164.2 751.4 1164.2 758.6 1163.1 758.6C1161.9 758.6 1161.9 751.4 1160.8 751.4C1159.6 751.4 1159.6 758.6 1158.5 758.6C1157.3 758.6 1157.3 751.4 1156.1 751.4C1155 751.4 1155 758.6 1153.8 758.6C1152.7 758.6 1152.7 751.4 1151.5 751.4C1150.4 751.4 1150.4 758.6 1149.2 758.6C1148.1 758.6 1148.1 751.4 1146.9 751.4"></path></g></g></svg>
+<path class="cloth"></path>
+<path class="fold"></path></g></g></svg>
 <div id="over" class="over">
-<div id="rc0" class="rchip" data-room="0" style="left:14.453%;top:77.292%">
+<div id="rc0" class="rchip" data-room="0" role="button" style="left:14.453%;top:77.292%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Kitchen</div>
 <div id="rv0" class="v">–°</div></div>
-<div id="rc1" class="rchip" data-room="1" style="left:37.109%;top:77.292%">
+<div id="rc1" class="rchip" data-room="1" role="button" style="left:37.109%;top:77.292%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Living room</div>
 <div id="rv1" class="v">–°</div></div>
-<div id="rc2" class="rchip sm" data-room="2" style="left:48.047%;top:36.667%">
+<div id="rc2" class="rchip sm" data-room="2" role="button" style="left:48.047%;top:36.667%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Hallway</div>
 <div id="rv2" class="v"></div></div>
-<div id="rc3" class="rchip sm" data-room="3" style="left:32.813%;top:23.125%">
+<div id="rc3" class="rchip sm" data-room="3" role="button" style="left:32.813%;top:23.125%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Entry</div>
 <div id="rv3" class="v"></div></div>
-<div id="rc4" class="rchip" data-room="4" style="left:53.125%;top:23.125%">
+<div id="rc4" class="rchip" data-room="4" role="button" style="left:53.125%;top:23.125%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Bathroom</div>
 <div id="rv4" class="v">–°</div></div>
-<div id="rc5" class="rchip sel" data-room="5" style="left:59.375%;top:77.292%">
+<div id="rc5" class="rchip sel" data-room="5" role="button" style="left:59.375%;top:77.292%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Office</div>
 <div id="rv5" class="v">–°</div></div>
-<div id="rc6" class="rchip" data-room="6" style="left:83.594%;top:77.292%">
+<div id="rc6" class="rchip" data-room="6" role="button" style="left:83.594%;top:77.292%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Bedroom</div>
 <div id="rv6" class="v">–°</div></div>
-<div id="rc7" class="rchip" data-room="7" style="left:12.891%;top:23.125%">
+<div id="rc7" class="rchip" data-room="7" role="button" style="left:12.891%;top:23.125%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Laundry</div>
 <div id="rv7" class="v">Washer offline</div></div>
-<div id="rc8" class="rchip" data-room="8" style="left:60.156%;top:91.875%">
+<div id="rc8" class="rchip" data-room="8" role="button" style="left:60.156%;top:91.875%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Balcony</div>
 <div id="rv8" class="v">–°</div></div>
-<div id="fx0-0" class="fx na" data-fx="0-0" style="left: 7.656%; top: 32.5%; --lc: 255,200,97;" title="Ceiling">
+<div id="fx0-0" class="fx na" data-fx="0-0" role="button" style="left: 7.656%; top: 32.5%; --lc: 255,200,97;" tabindex="0" title="Ceiling">
 <ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></div>
-<div id="fx0-1" class="fx na" data-fx="0-1" style="left: 21.25%; top: 32.5%; --lc: 255,200,97;" title="Table">
+<div id="fx0-1" class="fx na" data-fx="0-1" role="button" style="left: 21.25%; top: 32.5%; --lc: 255,200,97;" tabindex="0" title="Table">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx1-0" class="fx na" data-fx="1-0" style="left: 30.312%; top: 46.042%; --lc: 255,200,97;" title="Ceiling">
+<div id="fx1-0" class="fx na" data-fx="1-0" role="button" style="left: 30.312%; top: 46.042%; --lc: 255,200,97;" tabindex="0" title="Ceiling">
 <ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></div>
-<div id="fx1-1" class="fx na" data-fx="1-1" style="left: 43.906%; top: 46.042%; --lc: 255,200,97;" title="Tri">
+<div id="fx1-1" class="fx na" data-fx="1-1" role="button" style="left: 43.906%; top: 46.042%; --lc: 255,200,97;" tabindex="0" title="Tri">
 <ha-icon icon="mdi:track-light"></ha-icon></div>
-<div id="fx1-2" class="fx na" data-fx="1-2" style="left: 30.312%; top: 55.208%; --lc: 255,200,97;" title="Globe">
+<div id="fx1-2" class="fx na" data-fx="1-2" role="button" style="left: 30.312%; top: 55.208%; --lc: 255,200,97;" tabindex="0" title="Globe">
 <ha-icon icon="mdi:globe-light"></ha-icon></div>
-<div id="fx1-3" class="fx na" data-fx="1-3" style="left: 43.906%; top: 55.208%; --lc: 255,200,97;" title="Floor lamp">
+<div id="fx1-3" class="fx na" data-fx="1-3" role="button" style="left: 43.906%; top: 55.208%; --lc: 255,200,97;" tabindex="0" title="Floor lamp">
 <ha-icon icon="mdi:floor-lamp"></ha-icon></div>
-<div id="fx1-4" class="fx na" data-fx="1-4" style="left: 30.312%; top: 64.375%; --lc: 255,200,97;" title="TV backlight">
+<div id="fx1-4" class="fx na" data-fx="1-4" role="button" style="left: 30.312%; top: 64.375%; --lc: 255,200,97;" tabindex="0" title="TV backlight">
 <ha-icon icon="mdi:television-ambient-light"></ha-icon></div>
-<div id="fx1-5" class="fx na" data-fx="1-5" style="left: 43.906%; top: 64.375%; --lc: 255,200,97;" title="Lava lamp">
+<div id="fx1-5" class="fx na" data-fx="1-5" role="button" style="left: 43.906%; top: 64.375%; --lc: 255,200,97;" tabindex="0" title="Lava lamp">
 <ha-icon icon="mdi:lava-lamp"></ha-icon></div>
-<div id="fx2-0" class="fx na" data-fx="2-0" style="left: 30.312%; top: 32.5%; --lc: 255,200,97;" title="Hallway">
+<div id="fx2-0" class="fx na" data-fx="2-0" role="button" style="left: 30.312%; top: 32.5%; --lc: 255,200,97;" tabindex="0" title="Hallway">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx3-0" class="fx na" data-fx="3-0" style="left: 27.187%; top: 9.583%; --lc: 255,200,97;" title="Ceiling">
+<div id="fx3-0" class="fx na" data-fx="3-0" role="button" style="left: 27.187%; top: 9.583%; --lc: 255,200,97;" tabindex="0" title="Ceiling">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx4-0" class="fx na" data-fx="4-0" style="left: 53.438%; top: 15.313%; --lc: 255,200,97;" title="Ceiling">
+<div id="fx4-0" class="fx na" data-fx="4-0" role="button" style="left: 53.438%; top: 15.313%; --lc: 255,200,97;" tabindex="0" title="Ceiling">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx4-1" class="fx na" data-fx="4-1" style="left: 58.75%; top: 9.583%; --lc: 255,200,97;" title="Mirror">
+<div id="fx4-1" class="fx na" data-fx="4-1" role="button" style="left: 58.75%; top: 9.583%; --lc: 255,200,97;" tabindex="0" title="Mirror">
 <ha-icon icon="mdi:mirror"></ha-icon></div>
-<div id="fx5-0" class="fx na" data-fx="5-0" style="left: 52.969%; top: 46.042%; --lc: 255,200,97;" title="Ceiling">
+<div id="fx5-0" class="fx na" data-fx="5-0" role="button" style="left: 52.969%; top: 46.042%; --lc: 255,200,97;" tabindex="0" title="Ceiling">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx5-1" class="fx na" data-fx="5-1" style="left: 65.781%; top: 46.042%; --lc: 255,200,97;" title="Monitor">
+<div id="fx5-1" class="fx na" data-fx="5-1" role="button" style="left: 65.781%; top: 46.042%; --lc: 255,200,97;" tabindex="0" title="Monitor">
 <ha-icon icon="mdi:monitor-shimmer"></ha-icon></div>
-<div id="fx5-2" class="fx na" data-fx="5-2" style="left: 65.781%; top: 64.375%; --lc: 255,200,97;" title="Desk strip">
+<div id="fx5-2" class="fx na" data-fx="5-2" role="button" style="left: 65.781%; top: 64.375%; --lc: 255,200,97;" tabindex="0" title="Desk strip">
 <ha-icon icon="mdi:led-strip-variant"></ha-icon></div>
-<div id="fx5-3" class="fx na" data-fx="5-3" style="left: 65.781%; top: 55.208%; --lc: 255,200,97;" title="Lamp">
+<div id="fx5-3" class="fx na" data-fx="5-3" role="button" style="left: 65.781%; top: 55.208%; --lc: 255,200,97;" tabindex="0" title="Lamp">
 <ha-icon icon="mdi:desk-lamp"></ha-icon></div>
-<div id="fx6-0" class="fx na" data-fx="6-0" style="left: 74.844%; top: 32.5%; --lc: 255,200,97;" title="Ceiling">
+<div id="fx6-0" class="fx na" data-fx="6-0" role="button" style="left: 74.844%; top: 32.5%; --lc: 255,200,97;" tabindex="0" title="Ceiling">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx6-1" class="fx na" data-fx="6-1" style="left: 92.344%; top: 32.5%; --lc: 255,200,97;" title="Wall">
+<div id="fx6-1" class="fx na" data-fx="6-1" role="button" style="left: 92.344%; top: 32.5%; --lc: 255,200,97;" tabindex="0" title="Wall">
 <ha-icon icon="mdi:wall-sconce-flat"></ha-icon></div>
-<div id="fx6-2" class="fx na" data-fx="6-2" style="left: 74.844%; top: 41.667%; --lc: 255,200,97;" title="Bed 1">
+<div id="fx6-2" class="fx na" data-fx="6-2" role="button" style="left: 74.844%; top: 41.667%; --lc: 255,200,97;" tabindex="0" title="Bed 1">
 <ha-icon icon="mdi:lamp"></ha-icon></div>
-<div id="fx6-3" class="fx na" data-fx="6-3" style="left: 92.344%; top: 41.667%; --lc: 255,200,97;" title="Bed 2">
+<div id="fx6-3" class="fx na" data-fx="6-3" role="button" style="left: 92.344%; top: 41.667%; --lc: 255,200,97;" tabindex="0" title="Bed 2">
 <ha-icon icon="mdi:lamp"></ha-icon></div>
-<div id="fx8-0" class="fx na" data-fx="8-0" style="left: 27.969%; top: 86.667%; --lc: 255,200,97;" title="String lights">
+<div id="fx8-0" class="fx na" data-fx="8-0" role="button" style="left: 27.969%; top: 86.667%; --lc: 255,200,97;" tabindex="0" title="String lights">
 <ha-icon icon="mdi:string-lights"></ha-icon></div>
-<div id="fx8-1" class="fx na" data-fx="8-1" style="left: 92.344%; top: 86.667%; display: none; --lc: 255,200,97;" title="Christmas">
+<div id="fx8-1" class="fx na" data-fx="8-1" role="button" style="left: 92.344%; top: 86.667%; display: none; --lc: 255,200,97;" tabindex="0" title="Christmas">
 <ha-icon icon="mdi:pine-tree"></ha-icon></div>
 <div id="bd-front-lock" class="bd warn" data-kind="lock" data-more="lock.demo_front" style="left:35.625%;top:9.271%">
 <ha-icon icon="mdi:lock-question"></ha-icon></div>
@@ -463,19 +463,19 @@
 <button class="pill clean" data-act="cleanroom" data-id="16" data-robot="robot">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon>Vacuum this room</button>
 <div class="lamps">
-<div class="lvb" aria-label="Ceiling brightness" aria-valuenow="0" inert="" role="slider" style="--lc:255,200,97;--lp:0%"><b></b>
+<div class="lvb" inert="" style="--lc:255,200,97;--lp:0%"><b></b>
 <button class="lvb-i" aria-label="Toggle Ceiling" data-light="switch" data-n="0">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></button><span class="lvb-n">Ceiling</span><span class="lvb-v">Offline</span></div>
-<div class="lvb" aria-label="Monitor brightness" aria-valuenow="0" inert="" role="slider" style="--lc:255,200,97;--lp:0%"><b></b>
+<div class="lvb" inert="" style="--lc:255,200,97;--lp:0%"><b></b>
 <button class="lvb-i" aria-label="Toggle Monitor" data-light="switch" data-n="1">
 <ha-icon icon="mdi:monitor-shimmer"></ha-icon></button><span class="lvb-n">Monitor</span><span class="lvb-v">Offline</span></div>
-<div class="lvb" aria-label="Desk strip brightness" aria-valuenow="0" inert="" role="slider" style="--lc:255,200,97;--lp:0%"><b></b>
+<div class="lvb" inert="" style="--lc:255,200,97;--lp:0%"><b></b>
 <button class="lvb-i" aria-label="Toggle Desk strip" data-light="switch" data-n="2">
 <ha-icon icon="mdi:led-strip-variant"></ha-icon></button><span class="lvb-n">Desk strip</span><span class="lvb-v">Offline</span></div>
-<div class="lvb" aria-label="Lamp brightness" aria-valuenow="0" inert="" role="slider" style="--lc:255,200,97;--lp:0%"><b></b>
+<div class="lvb" inert="" style="--lc:255,200,97;--lp:0%"><b></b>
 <button class="lvb-i" aria-label="Toggle Lamp" data-light="switch" data-n="3">
 <ha-icon icon="mdi:desk-lamp"></ha-icon></button><span class="lvb-n">Lamp</span><span class="lvb-v">Offline</span></div>
-<div class="lvb" aria-label="Office brightness" aria-valuenow="0" inert="" role="slider" style="--lc:255,200,97;--lp:0%"><b></b>
+<div class="lvb" inert="" style="--lc:255,200,97;--lp:0%"><b></b>
 <button class="lvb-i" aria-label="Toggle Office" data-light="switch" data-n="4">
 <ha-icon icon="mdi:lightbulb"></ha-icon></button><span class="lvb-n">Office</span><span class="lvb-v">Offline</span></div></div>
 <div class="scn" aria-label="Scenes" role="group">

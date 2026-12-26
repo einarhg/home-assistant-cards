@@ -12,6 +12,7 @@ import { spinKeyframes } from '../../ui/styles.ts';
 import { FancyCard } from './base.ts';
 
 class VacuumCard extends FancyCard {
+  protected override deviceKind = 'vacuum' as const;
   private control = new VacuumControl(this);
   private get vacuum() {
     const all = devicesOf(this.home, 'vacuum');
@@ -53,7 +54,8 @@ class VacuumCard extends FancyCard {
       <div class="info" data-act="info">${robotSvg(name, v.cleaning, color)}<div class="txt">
         <div class="nm">${name}</div><div class="stt">${this.control.busy(vacuum) || v.text}</div>
         <div class="mt">${level}${progress ? html`<span>${progress}</span>` : ''}</div></div></div>
-      <button class="go${v.cleaning ? ' home' : ''}" data-act="go">${haIcon(icon)}<span>${text}</span></button>
+      <button class="go${v.cleaning ? ' home' : ''}" data-act="go" aria-label=${text + ' · ' + name}>
+        ${haIcon(icon)}<span>${text}</span></button>
     </div></ha-card>`;
   }
 

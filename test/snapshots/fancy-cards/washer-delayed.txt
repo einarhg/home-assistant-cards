@@ -39,13 +39,13 @@
 <div class="sub">–</div>
 <div class="chips"><span class="chip">30°C</span><span class="chip">1600 rpm</span><span class="chip">3 cycles</span></div>
 <div class="ctrl">
-<button class="rb on " data-act="power" title="Power">
+<button class="rb on" data-act="power" title="Power">
 <ha-icon icon="mdi:power"></ha-icon></button>
-<button class="rb go " data-act="start" title="Start">
+<button class="rb go" data-act="start" title="Start">
 <ha-icon icon="mdi:play"></ha-icon></button>
 <button class="rb " data-act="pause" title="Pause">
 <ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="rb stopb " data-act="stop" title="Stop">
+<button class="rb stopb" data-act="stop" title="Stop">
 <ha-icon icon="mdi:stop"></ha-icon></button></div></div></ha-card>
 
 ## Buttons
@@ -101,7 +101,7 @@ svg{width:100%;max-width:236px;height:auto;filter:drop-shadow(0 10px 18px rgba(0
 .rb.on{background:#22c55e;color:#fff}
 .rb.go{background:#16a34a;color:#fff}
 .rb.stopb{background:#dc2626;color:#fff}
-.rb.dis{opacity:.35}
+.rb:disabled{opacity:.35;cursor:default}
 .lw{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:10px 12px;border-radius:16px;background:rgba(255,170,60,.16);border:1px solid rgba(255,190,100,.45)}
 .lw ha-icon{color:#ffb44d;flex:none}
 .lw .t{flex:1;min-width:0;font-size:13px;line-height:1.3}

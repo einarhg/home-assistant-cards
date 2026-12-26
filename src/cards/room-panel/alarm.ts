@@ -49,6 +49,7 @@ function doesHtml(alarm: AlarmNow, covers: { name: string; icon: string } | null
   const bar = (what: Amount, icon: string, name: string) => {
     const now = alarm[what];
     return now && levelBarHtml({
+      disabled: now.offline || !!idle, range: now.offline ? undefined : now,
       level: now.offline ? 0 : (100 * (now.value - now.lo)) / (now.hi - now.lo || 1), on: !now.offline && !idle, icon, name,
       value: now.offline ? say('Offline') : amountText(what, now.value), cls: now.offline || idle ? 'dis' : '', attrs: { 'data-alarm': what },
     });

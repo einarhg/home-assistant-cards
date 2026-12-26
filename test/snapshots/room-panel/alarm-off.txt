@@ -46,16 +46,16 @@
 <ha-icon icon="mdi:curtains"></ha-icon><span>Curtains</span><small>On</small></button>
 <button class="abtn" aria-pressed="false" data-act="alarm-does" data-k="lights">
 <ha-icon icon="mdi:lightbulb-on-outline"></ha-icon><span>Lights</span><small>Off</small></button></div>
-<div class="lvb dis" aria-label="Brightness" aria-valuenow="79" data-alarm="brightness" role="slider" style="--lc:255,200,140;--lp:79%"><b></b><span class="lvb-i">
+<div class="lvb dis" data-alarm="brightness" style="--lc:255,200,140;--lp:79%"><b></b><span class="lvb-i">
 <ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lvb-n">Brightness</span><span class="lvb-v">80%</span></div>
-<div class="lvb dis" aria-label="Duration" aria-valuenow="24" data-alarm="minutes" role="slider" style="--lc:255,200,140;--lp:24%"><b></b><span class="lvb-i">
+<div class="lvb dis" data-alarm="minutes" style="--lc:255,200,140;--lp:24%"><b></b><span class="lvb-i">
 <ha-icon icon="mdi:timer-sand"></ha-icon></span><span class="lvb-n">Duration</span><span class="lvb-v">15 min</span></div></div></div>
 <div class="toast"></div>
 
 ## Buttons
 [0] data-act=alarm-does data-k=lights "LightsOff"
-  tap 1: call input_boolean.turn_on {"entity_id":"input_boolean.demo_wake_up_lights"}; button text "LightsOn"; button class "abtn on"; html -4 +4 fe8c010d
+  tap 1: call input_boolean.turn_on {"entity_id":"input_boolean.demo_wake_up_lights"}; button text "LightsOn"; button class "abtn on"; html -4 +4 55ff008b
     - <button class="abtn" aria-pressed="false" data-act="alarm-does" data-k="lights">
     + <button class="abtn on" aria-pressed="true" data-act="alarm-does" data-k="lights">
     - <small>Off</small></button></div>
-    - <div class="lvb dis" aria-label="Brightness" aria-valuenow="79" data-alarm="brightness" role="slider" style="--lc:255,200,140;--lp:79%">
+    - <div class="lvb dis" data-alarm="brightness" style="--lc:255,200,140;--lp:79%">

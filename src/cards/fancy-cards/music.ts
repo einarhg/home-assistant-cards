@@ -9,6 +9,7 @@ import { html } from '../../ui/html.ts';
 import { FancyCard } from './base.ts';
 
 class MusicCard extends FancyCard {
+  protected override deviceKind = 'player' as const;
   private volumeDragging = false;
   private library = new LibraryHost(this);
   private timer: ReturnType<typeof setInterval> | undefined;

@@ -3,6 +3,7 @@
 import { openMoreInfo } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
 import { say } from '../../core/say.ts';
+import { coverPosition } from '../../devices/cover.ts';
 import { roomLights } from '../../devices/light/lamps.ts';
 import { SceneList } from '../../devices/light/scenes.ts';
 import { buttonsOf, callOf } from '../../devices/other/index.ts';
@@ -139,8 +140,9 @@ export class SheetPart {
       case 'press': return this.press(zone, el.dataset.button);
       case 'svc': {
         const [domain, service] = command.split('.');
-        const entities = entity.split(',');
-        if (domain && service) void card.call(domain, service, { entity_id: entities.length > 1 ? entities : entity });
+        const entities = entity.split(',').filter((id) => domain !== 'cover' || coverPosition(card.hass, id) !== null);
+        if (!entities.length) return;
+        if (domain && service) void card.call(domain, service, { entity_id: entities.length > 1 ? entities : entities[0] });
         return;
       }
       case 'more':

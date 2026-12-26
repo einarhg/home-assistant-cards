@@ -1,6 +1,6 @@
 // Curtains, blinds and other covers.
 
-import { attrOf, stateObj, stateOf } from '../core/ha.ts';
+import { attrOf, isMissing, stateObj, stateOf } from '../core/ha.ts';
 import type { HassStates } from '../core/ha.ts';
 import { say } from '../core/say.ts';
 
@@ -8,6 +8,7 @@ type Hass = HassStates | undefined;
 
 /** How far it is open, 0–100, also for one that only says open or closed. */
 export function coverPosition(hass: Hass, id: string) {
+  if (isMissing(stateOf(hass, id))) return null;
   const position = parseFloat(String(attrOf(hass, id, 'current_position')));
   return Number.isFinite(position) ? position : stateOf(hass, id) === 'closed' ? 0 : 100;
 }
@@ -19,7 +20,9 @@ export function coverPosition(hass: Hass, id: string) {
 export function coverTravel(hass: Hass, { entity, travel_seconds: whole }: { entity: string; travel_seconds?: number | undefined }) {
   const to = { opening: 100, closing: 0 }[stateOf(hass, entity) ?? ''];
   if (to === undefined || !whole) return null;
-  const from = coverPosition(hass, entity), seconds = Math.abs(to - from) / 100 * whole;
+  const from = coverPosition(hass, entity);
+  if (from == null) return null;
+  const seconds = Math.abs(to - from) / 100 * whole;
   const gone = Math.max(0, (Date.now() - Date.parse(stateObj(hass, entity)?.last_updated ?? '')) / 1e3) || 0;
   const left = Math.max(0, seconds - gone);
   return { to, seconds, left, now: seconds ? to + (from - to) * left / seconds : to };

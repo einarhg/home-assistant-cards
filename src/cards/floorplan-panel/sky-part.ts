@@ -9,7 +9,7 @@ import { celsius } from '../../core/units.ts';
 import { Backdrop } from '../../features/floorplan/outside/backdrop.ts';
 import { groundPlace, paintGround } from '../../features/floorplan/outside/ground.ts';
 import { floorCss, glassOf, lookOf, skyCss } from '../../features/floorplan/outside/look.ts';
-import { paintLying, REMEMBERED, snowLying } from '../../features/floorplan/outside/lying.ts';
+import { paintLying, REMEMBERED, snowLying, trimWeather } from '../../features/floorplan/outside/lying.ts';
 import type { Spell } from '../../features/floorplan/outside/lying.ts';
 import { readOutside } from '../../features/floorplan/outside/outside.ts';
 import { moonAt, wayTo } from '../../features/floorplan/outside/place.ts';
@@ -128,6 +128,7 @@ export class SkyPart {
     const at = Math.max(Number.isNaN(changed) ? now : changed, last?.at ?? 0);
     const spell = state && { at, condition: state.state, warmth: warmth(state.attributes) };
     if (spell && (!last || at > last.at || spell.condition !== last.condition)) this.spells.push(spell);
+    trimWeather(this.spells, now);
     return this.spells;
   }
 }

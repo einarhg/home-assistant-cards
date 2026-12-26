@@ -34,7 +34,7 @@
 <div class="stt">Going home</div>
 <div class="mt"><span>
 <ha-icon icon="mdi:battery-40"></ha-icon>38%</span></div></div></div>
-<button class="go" data-act="go">
+<button class="go" aria-label="Start cleanup · Robot vacuum" data-act="go">
 <ha-icon icon="mdi:play"></ha-icon><span>Start cleanup</span></button></div></ha-card>
 
 ## Buttons

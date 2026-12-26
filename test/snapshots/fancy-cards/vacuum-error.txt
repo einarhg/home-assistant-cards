@@ -33,7 +33,7 @@
 <div class="nm">Robot vacuum</div>
 <div class="stt">Error</div>
 <div class="mt"></div></div></div>
-<button class="go" data-act="go">
+<button class="go" aria-label="Start cleanup · Robot vacuum" data-act="go">
 <ha-icon icon="mdi:play"></ha-icon><span>Start cleanup</span></button></div></ha-card>
 
 ## Buttons

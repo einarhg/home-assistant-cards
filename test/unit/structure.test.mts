@@ -18,6 +18,9 @@ test('each rule is noticed when it is broken', () => {
   assert.match(found('ui/dial.ts', "import type { Home } from '../features/x/y.ts';")[0]!, /ui must not import/);
   assert.match(found('features/music/a.ts', "import { b } from '../films/b.ts';")[0]!, /neighbour features\/films\/b\.ts/);
   assert.match(found('cards/one/index.ts', "import '../two/index.ts';")[0]!, /neighbour/);
+  assert.match(found('devices/vacuum/general.ts', "import type { A } from '../cover.ts';")[0]!, /neighbour/);
+  assert.match(found('devices/cover.ts', "import './vacuum/general.ts';")[0]!, /neighbour/);
+  assert.deepEqual(found('devices/vacuum/general.ts', "import { moduleFinder } from '../registry.ts';"), []);
   assert.match(found('cards/one/index.ts', "const id = 'xiaomi_miot.call';")[0]!, /brand/);
   assert.match(found('features/music/card.ts', "import { BaseCard, defineCard } from '../../ui/base-card.ts';")[0]!, /registers a card/);
   assert.deepEqual(found('cards/music/index.ts', "import { defineCard } from '../../ui/base-card.ts';"), []);

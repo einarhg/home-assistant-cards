@@ -10,7 +10,7 @@ import { lightMembers, switchLights } from '../../devices/light/lights.ts';
 import type { HomeLamp } from '../../home/home.ts';
 import type { CardHost } from '../../ui/host.ts';
 import { draw } from '../../ui/html.ts';
-import { dragLevel } from '../../ui/level-bar.ts';
+import { bindLevelKeys, dragLevel } from '../../ui/level-bar.ts';
 import { adjustHtml } from './adjust.ts';
 import { asOneLight } from './model.ts';
 import type { OpenRoom } from './room.ts';
@@ -63,6 +63,7 @@ export class LightControls {
     root.addEventListener('change', (ev) => {
       if (ev.target instanceof HTMLSelectElement && 'effect' in ev.target.dataset) this.set({ effect: ev.target.value });
     });
+    bindLevelKeys(root, '[data-light=bar],[data-lv]', (bar, ev) => this.drag(bar, ev));
     root.addEventListener('pointerdown', (ev) => {
       if (!(ev instanceof PointerEvent) || !ev.isPrimary || ev.button !== 0 || !(ev.target instanceof Element) || ev.target.closest('button')) return;
       const bar = ev.target.closest<HTMLElement>('[data-light=bar],[data-lv]');
@@ -150,7 +151,7 @@ export class LightControls {
   }
 
   /** Press or drag along a bar; sets the lights when it is let go. Brightness under 2 % is off. */
-  private drag(bar: HTMLElement, ev: PointerEvent) {
+  private drag(bar: HTMLElement, ev: PointerEvent | KeyboardEvent) {
     const { card } = this;
     const { light, lv, n } = bar.dataset;
     const lamp = light ? this.lamp(n) : this.shown?.();

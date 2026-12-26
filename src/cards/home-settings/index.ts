@@ -53,6 +53,7 @@ class HomeSettings extends BaseCard<object, Hass> {
   constructor() {
     super();
     this.shadowRoot.addEventListener('input', ({ target }) => {
+      if (this.saving) return;
       const { texts } = this;
       if (target instanceof HTMLTextAreaElement) {
         const { module, text, form } = target.dataset;
@@ -85,7 +86,22 @@ class HomeSettings extends BaseCard<object, Hass> {
   /** Only administrators may change dashboards, and the settings are in one. */
   private get mayEdit() { return !!this.hass?.user?.is_admin; }
 
-  // Updates of states don't redraw it: somebody may be reading or typing.
+  // Refresh the inventory after a burst of changes, leaving a draft and its focus alone.
+  private refresh: ReturnType<typeof setTimeout> | undefined;
+
+  override quietUpdate() {
+    if (this.unsaved || this.refresh || !this.isConnected) return;
+    this.refresh = setTimeout(() => {
+      this.refresh = undefined;
+      if (!this.unsaved && this.isConnected) this.redraw();
+    }, 750);
+  }
+
+  override stop() {
+    clearTimeout(this.refresh);
+    this.refresh = undefined;
+  }
+
   override signature(hass: Hass | undefined) {
     return JSON.stringify([homeStore.trouble.kind, !!hass?.states, this.mayEdit]);
   }
@@ -160,6 +176,7 @@ class HomeSettings extends BaseCard<object, Hass> {
   }
 
   override async onAction({ a }: DOMStringMap) {
+    if (this.saving) return;
     switch (a) {
       case 'draft': {
         const { settings, questions } = draft(this.hass ?? {});
@@ -205,6 +222,7 @@ class HomeSettings extends BaseCard<object, Hass> {
 
   private statusHtml() {
     const { home, trouble, settings } = homeStore;
+    if (home && trouble.kind === 'unreachable') return html`<p>${say('Home Assistant didn’t answer. Showing the last working settings.')}</p>`;
     if (home && trouble.kind !== 'wrong') {
       const { rooms, devices, floors } = home;
       const has = [
@@ -269,7 +287,8 @@ class HomeSettings extends BaseCard<object, Hass> {
   override render() {
     const { home, trouble } = homeStore;
     const state = trouble.kind === 'wrong' ? sayCount(trouble.problems.length, '{n} mistake|{n} mistakes') : home ? say('Set up') : '';
-    return html`<main><article><header><h2>${haIcon('mdi:home-edit')}Home cards</h2><span>${this.texts ? say('Texts') : state}</span></header>
+    return html`<main><article ?inert=${this.saving}><header><h2>${haIcon('mdi:home-edit')}Home cards</h2>
+      <span>${this.saving ? say('Saving…') : this.texts ? say('Texts') : state}</span></header>
       ${this.texts ? this.textsPage(this.texts) : this.text === null ? [this.statusHtml(), this.buttonsHtml()] : this.editorHtml()}</article></main>`;
   }
 

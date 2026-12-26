@@ -293,85 +293,85 @@
 <path class="cloth" d="M1170 751.4C1168.8 751.4 1168.8 758.6 1167.7 758.6C1166.5 758.6 1166.5 751.4 1165.4 751.4C1164.2 751.4 1164.2 758.6 1163.1 758.6C1161.9 758.6 1161.9 751.4 1160.8 751.4C1159.6 751.4 1159.6 758.6 1158.5 758.6C1157.3 758.6 1157.3 751.4 1156.1 751.4C1155 751.4 1155 758.6 1153.8 758.6C1152.7 758.6 1152.7 751.4 1151.5 751.4C1150.4 751.4 1150.4 758.6 1149.2 758.6C1148.1 758.6 1148.1 751.4 1146.9 751.4"></path>
 <path class="fold" d="M1170 751.4C1168.8 751.4 1168.8 758.6 1167.7 758.6C1166.5 758.6 1166.5 751.4 1165.4 751.4C1164.2 751.4 1164.2 758.6 1163.1 758.6C1161.9 758.6 1161.9 751.4 1160.8 751.4C1159.6 751.4 1159.6 758.6 1158.5 758.6C1157.3 758.6 1157.3 751.4 1156.1 751.4C1155 751.4 1155 758.6 1153.8 758.6C1152.7 758.6 1152.7 751.4 1151.5 751.4C1150.4 751.4 1150.4 758.6 1149.2 758.6C1148.1 758.6 1148.1 751.4 1146.9 751.4"></path></g></g></svg>
 <div id="over" class="over">
-<div id="rc0" class="rchip" data-room="0" style="left:14.453%;top:77.292%">
+<div id="rc0" class="rchip" data-room="0" role="button" style="left:14.453%;top:77.292%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Kitchen</div>
 <div id="rv0" class="v" style="color: rgb(255, 217, 160);">50%</div></div>
-<div id="rc1" class="rchip sel" data-room="1" style="left:37.109%;top:77.292%">
+<div id="rc1" class="rchip sel" data-room="1" role="button" style="left:37.109%;top:77.292%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Living room</div>
 <div id="rv1" class="v" style="color: rgb(255, 217, 160);">51%</div></div>
-<div id="rc2" class="rchip" data-room="2" style="left:48.047%;top:36.667%">
+<div id="rc2" class="rchip" data-room="2" role="button" style="left:48.047%;top:36.667%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Hallway</div>
 <div id="rv2" class="v" style="color: rgb(255, 217, 160);">47%</div></div>
-<div id="rc3" class="rchip" data-room="3" style="left:32.813%;top:23.125%">
+<div id="rc3" class="rchip" data-room="3" role="button" style="left:32.813%;top:23.125%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Entry</div>
 <div id="rv3" class="v" style="color: rgb(147, 164, 196);">Off</div></div>
-<div id="rc4" class="rchip" data-room="4" style="left:53.125%;top:23.125%">
+<div id="rc4" class="rchip" data-room="4" role="button" style="left:53.125%;top:23.125%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Bathroom</div>
 <div id="rv4" class="v" style="color: rgb(147, 164, 196);">Off</div></div>
-<div id="rc5" class="rchip" data-room="5" style="left:59.375%;top:77.292%">
+<div id="rc5" class="rchip" data-room="5" role="button" style="left:59.375%;top:77.292%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Office</div>
 <div id="rv5" class="v" style="color: rgb(255, 217, 160);">71%</div></div>
-<div id="rc6" class="rchip" data-room="6" style="left:83.594%;top:77.292%">
+<div id="rc6" class="rchip" data-room="6" role="button" style="left:83.594%;top:77.292%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Bedroom</div>
 <div id="rv6" class="v" style="color: rgb(147, 164, 196);">Off</div></div>
-<div id="rc7" class="rchip sm quiet" data-room="7" style="left:12.891%;top:23.125%">
+<div id="rc7" class="rchip sm quiet" data-room="7" role="button" style="left:12.891%;top:23.125%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Laundry</div>
 <div id="rv7" class="v"></div></div>
-<div id="rc8" class="rchip" data-room="8" style="left:60.156%;top:91.875%">
+<div id="rc8" class="rchip" data-room="8" role="button" style="left:60.156%;top:91.875%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Balcony</div>
 <div id="rv8" class="v" style="color: rgb(255, 217, 160);">1%</div></div>
-<div id="fx0-0" class="fx on" data-fx="0-0" style="left: 7.656%; top: 32.5%; --lc: 255,161,40;" title="Ceiling · 57%">
+<div id="fx0-0" class="fx on" data-fx="0-0" role="button" style="left: 7.656%; top: 32.5%; --lc: 255,161,40;" tabindex="0" title="Ceiling · 57%">
 <ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></div>
-<div id="fx0-1" class="fx on" data-fx="0-1" style="left: 21.25%; top: 32.5%; --lc: 255,161,40;" title="Table · 35%">
+<div id="fx0-1" class="fx on" data-fx="0-1" role="button" style="left: 21.25%; top: 32.5%; --lc: 255,161,40;" tabindex="0" title="Table · 35%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx1-0" class="fx on" data-fx="1-0" style="left: 30.312%; top: 46.042%; --lc: 255,189,86;" title="Ceiling · 54%">
+<div id="fx1-0" class="fx on" data-fx="1-0" role="button" style="left: 30.312%; top: 46.042%; --lc: 255,189,86;" tabindex="0" title="Ceiling · 54%">
 <ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></div>
-<div id="fx1-1" class="fx on" data-fx="1-1" style="left: 43.906%; top: 46.042%; --lc: 255,179,68;" title="Tri · 54%">
+<div id="fx1-1" class="fx on" data-fx="1-1" role="button" style="left: 43.906%; top: 46.042%; --lc: 255,179,68;" tabindex="0" title="Tri · 54%">
 <ha-icon icon="mdi:track-light"></ha-icon></div>
-<div id="fx1-2" class="fx on" data-fx="1-2" style="left: 30.312%; top: 55.208%; --lc: 255,147,40;" title="Globe · 32%">
+<div id="fx1-2" class="fx on" data-fx="1-2" role="button" style="left: 30.312%; top: 55.208%; --lc: 255,147,40;" tabindex="0" title="Globe · 32%">
 <ha-icon icon="mdi:globe-light"></ha-icon></div>
-<div id="fx1-3" class="fx on" data-fx="1-3" style="left: 43.906%; top: 55.208%; --lc: 255,138,18;" title="Floor lamp · 27%">
+<div id="fx1-3" class="fx on" data-fx="1-3" role="button" style="left: 43.906%; top: 55.208%; --lc: 255,138,18;" tabindex="0" title="Floor lamp · 27%">
 <ha-icon icon="mdi:floor-lamp"></ha-icon></div>
-<div id="fx1-4" class="fx on" data-fx="1-4" style="left: 30.312%; top: 64.375%; --lc: 255,138,17;" title="TV backlight · 100%">
+<div id="fx1-4" class="fx on" data-fx="1-4" role="button" style="left: 30.312%; top: 64.375%; --lc: 255,138,17;" tabindex="0" title="TV backlight · 100%">
 <ha-icon icon="mdi:television-ambient-light"></ha-icon></div>
-<div id="fx1-5" class="fx on" data-fx="1-5" style="left: 43.906%; top: 64.375%; --lc: 255,179,68;" title="Lava lamp · 54%">
+<div id="fx1-5" class="fx on" data-fx="1-5" role="button" style="left: 43.906%; top: 64.375%; --lc: 255,179,68;" tabindex="0" title="Lava lamp · 54%">
 <ha-icon icon="mdi:lava-lamp"></ha-icon></div>
-<div id="fx2-0" class="fx on" data-fx="2-0" style="left: 30.312%; top: 32.5%; --lc: 255,179,68;" title="Hallway · 47%">
+<div id="fx2-0" class="fx on" data-fx="2-0" role="button" style="left: 30.312%; top: 32.5%; --lc: 255,179,68;" tabindex="0" title="Hallway · 47%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx3-0" class="fx" data-fx="3-0" style="left: 27.187%; top: 9.583%; --lc: 255,200,97;" title="Ceiling">
+<div id="fx3-0" class="fx" data-fx="3-0" role="button" style="left: 27.187%; top: 9.583%; --lc: 255,200,97;" tabindex="0" title="Ceiling">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx4-0" class="fx" data-fx="4-0" style="left: 53.438%; top: 15.313%; --lc: 255,200,97;" title="Ceiling">
+<div id="fx4-0" class="fx" data-fx="4-0" role="button" style="left: 53.438%; top: 15.313%; --lc: 255,200,97;" tabindex="0" title="Ceiling">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx4-1" class="fx" data-fx="4-1" style="left: 58.75%; top: 9.583%; --lc: 255,200,97;" title="Mirror">
+<div id="fx4-1" class="fx" data-fx="4-1" role="button" style="left: 58.75%; top: 9.583%; --lc: 255,200,97;" tabindex="0" title="Mirror">
 <ha-icon icon="mdi:mirror"></ha-icon></div>
-<div id="fx5-0" class="fx" data-fx="5-0" style="left: 52.969%; top: 46.042%; --lc: 255,200,97;" title="Ceiling">
+<div id="fx5-0" class="fx" data-fx="5-0" role="button" style="left: 52.969%; top: 46.042%; --lc: 255,200,97;" tabindex="0" title="Ceiling">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx5-1" class="fx" data-fx="5-1" style="left: 65.781%; top: 46.042%; --lc: 255,200,97;" title="Monitor">
+<div id="fx5-1" class="fx" data-fx="5-1" role="button" style="left: 65.781%; top: 46.042%; --lc: 255,200,97;" tabindex="0" title="Monitor">
 <ha-icon icon="mdi:monitor-shimmer"></ha-icon></div>
-<div id="fx5-2" class="fx on" data-fx="5-2" style="left: 65.781%; top: 64.375%; --lc: 80,120,255;" title="Desk strip · 71%">
+<div id="fx5-2" class="fx on" data-fx="5-2" role="button" style="left: 65.781%; top: 64.375%; --lc: 80,120,255;" tabindex="0" title="Desk strip · 71%">
 <ha-icon icon="mdi:led-strip-variant"></ha-icon></div>
-<div id="fx5-3" class="fx" data-fx="5-3" style="left: 65.781%; top: 55.208%; --lc: 255,200,97;" title="Lamp">
+<div id="fx5-3" class="fx" data-fx="5-3" role="button" style="left: 65.781%; top: 55.208%; --lc: 255,200,97;" tabindex="0" title="Lamp">
 <ha-icon icon="mdi:desk-lamp"></ha-icon></div>
-<div id="fx6-0" class="fx" data-fx="6-0" style="left: 74.844%; top: 32.5%; --lc: 255,200,97;" title="Ceiling">
+<div id="fx6-0" class="fx" data-fx="6-0" role="button" style="left: 74.844%; top: 32.5%; --lc: 255,200,97;" tabindex="0" title="Ceiling">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx6-1" class="fx" data-fx="6-1" style="left: 92.344%; top: 32.5%; --lc: 255,200,97;" title="Wall">
+<div id="fx6-1" class="fx" data-fx="6-1" role="button" style="left: 92.344%; top: 32.5%; --lc: 255,200,97;" tabindex="0" title="Wall">
 <ha-icon icon="mdi:wall-sconce-flat"></ha-icon></div>
-<div id="fx6-2" class="fx" data-fx="6-2" style="left: 74.844%; top: 41.667%; --lc: 255,200,97;" title="Bed 1">
+<div id="fx6-2" class="fx" data-fx="6-2" role="button" style="left: 74.844%; top: 41.667%; --lc: 255,200,97;" tabindex="0" title="Bed 1">
 <ha-icon icon="mdi:lamp"></ha-icon></div>
-<div id="fx6-3" class="fx" data-fx="6-3" style="left: 92.344%; top: 41.667%; --lc: 255,200,97;" title="Bed 2">
+<div id="fx6-3" class="fx" data-fx="6-3" role="button" style="left: 92.344%; top: 41.667%; --lc: 255,200,97;" tabindex="0" title="Bed 2">
 <ha-icon icon="mdi:lamp"></ha-icon></div>
-<div id="fx8-0" class="fx on" data-fx="8-0" style="left: 27.969%; top: 86.667%; --lc: 255,200,97;" title="String lights · 1%">
+<div id="fx8-0" class="fx on" data-fx="8-0" role="button" style="left: 27.969%; top: 86.667%; --lc: 255,200,97;" tabindex="0" title="String lights · 1%">
 <ha-icon icon="mdi:string-lights"></ha-icon></div>
-<div id="fx8-1" class="fx na" data-fx="8-1" style="left: 92.344%; top: 86.667%; display: none; --lc: 255,200,97;" title="Christmas">
+<div id="fx8-1" class="fx na" data-fx="8-1" role="button" style="left: 92.344%; top: 86.667%; display: none; --lc: 255,200,97;" tabindex="0" title="Christmas">
 <ha-icon icon="mdi:pine-tree"></ha-icon></div>
 <div id="bd-front-lock" class="bd warn" data-kind="lock" data-more="lock.demo_front" style="left:35.625%;top:9.271%">
 <ha-icon icon="mdi:lock-open-variant"></ha-icon></div>
@@ -478,27 +478,27 @@
 <button class="pw on" aria-label="Toggle Living room lights" data-light="switch" data-n="all">
 <ha-icon icon="mdi:power"></ha-icon></button></div>
 <div class="lamps">
-<div class="lvb on all" aria-label="Living room brightness" aria-valuenow="51" data-light="bar" data-n="all" role="slider" style="--lc:255,189,86;--lp:51%"><b></b>
+<div class="lvb on all" data-light="bar" data-n="all" style="--lc:255,189,86;--lp:51%"><b></b>
 <button class="lvb-i" aria-label="Toggle Living room lights" data-light="switch" data-n="all">
-<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n">All lights</span><span class="lvb-v">51%</span></div>
-<div class="lvb on" aria-label="Ceiling brightness" aria-valuenow="54" data-light="bar" data-n="0" role="slider" style="--lc:255,189,86;--lp:54%"><b></b>
+<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n" aria-label="Living room brightness" aria-valuenow="51" role="slider" tabindex="0">All lights</span><span class="lvb-v">51%</span></div>
+<div class="lvb on" data-light="bar" data-n="0" style="--lc:255,189,86;--lp:54%"><b></b>
 <button class="lvb-i" aria-label="Toggle Ceiling" data-light="switch" data-n="0">
-<ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></button><span class="lvb-n">Ceiling</span><span class="lvb-v">54%</span></div>
-<div class="lvb on" aria-label="Tri brightness" aria-valuenow="54" data-light="bar" data-n="1" role="slider" style="--lc:255,179,68;--lp:54%"><b></b>
+<ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></button><span class="lvb-n" aria-label="Ceiling brightness" aria-valuenow="54" role="slider" tabindex="0">Ceiling</span><span class="lvb-v">54%</span></div>
+<div class="lvb on" data-light="bar" data-n="1" style="--lc:255,179,68;--lp:54%"><b></b>
 <button class="lvb-i" aria-label="Toggle Tri" data-light="switch" data-n="1">
-<ha-icon icon="mdi:track-light"></ha-icon></button><span class="lvb-n">Tri</span><span class="lvb-v">54%</span></div>
-<div class="lvb on" aria-label="Globe brightness" aria-valuenow="32" data-light="bar" data-n="2" role="slider" style="--lc:255,147,40;--lp:32%"><b></b>
+<ha-icon icon="mdi:track-light"></ha-icon></button><span class="lvb-n" aria-label="Tri brightness" aria-valuenow="54" role="slider" tabindex="0">Tri</span><span class="lvb-v">54%</span></div>
+<div class="lvb on" data-light="bar" data-n="2" style="--lc:255,147,40;--lp:32%"><b></b>
 <button class="lvb-i" aria-label="Toggle Globe" data-light="switch" data-n="2">
-<ha-icon icon="mdi:globe-light"></ha-icon></button><span class="lvb-n">Globe</span><span class="lvb-v">32%</span></div>
-<div class="lvb on" aria-label="Floor lamp brightness" aria-valuenow="27" data-light="bar" data-n="3" role="slider" style="--lc:255,138,18;--lp:27%"><b></b>
+<ha-icon icon="mdi:globe-light"></ha-icon></button><span class="lvb-n" aria-label="Globe brightness" aria-valuenow="32" role="slider" tabindex="0">Globe</span><span class="lvb-v">32%</span></div>
+<div class="lvb on" data-light="bar" data-n="3" style="--lc:255,138,18;--lp:27%"><b></b>
 <button class="lvb-i" aria-label="Toggle Floor lamp" data-light="switch" data-n="3">
-<ha-icon icon="mdi:floor-lamp"></ha-icon></button><span class="lvb-n">Floor lamp</span><span class="lvb-v">27%</span></div>
-<div class="lvb on" aria-label="TV backlight brightness" aria-valuenow="100" data-light="bar" data-n="4" role="slider" style="--lc:255,138,17;--lp:100%"><b></b>
+<ha-icon icon="mdi:floor-lamp"></ha-icon></button><span class="lvb-n" aria-label="Floor lamp brightness" aria-valuenow="27" role="slider" tabindex="0">Floor lamp</span><span class="lvb-v">27%</span></div>
+<div class="lvb on" data-light="bar" data-n="4" style="--lc:255,138,17;--lp:100%"><b></b>
 <button class="lvb-i" aria-label="Toggle TV backlight" data-light="switch" data-n="4">
-<ha-icon icon="mdi:television-ambient-light"></ha-icon></button><span class="lvb-n">TV backlight</span><span class="lvb-v">100%</span></div>
-<div class="lvb on" aria-label="Lava lamp brightness" aria-valuenow="54" data-light="bar" data-n="5" role="slider" style="--lc:255,179,68;--lp:54%"><b></b>
+<ha-icon icon="mdi:television-ambient-light"></ha-icon></button><span class="lvb-n" aria-label="TV backlight brightness" aria-valuenow="100" role="slider" tabindex="0">TV backlight</span><span class="lvb-v">100%</span></div>
+<div class="lvb on" data-light="bar" data-n="5" style="--lc:255,179,68;--lp:54%"><b></b>
 <button class="lvb-i" aria-label="Toggle Lava lamp" data-light="switch" data-n="5">
-<ha-icon icon="mdi:lava-lamp"></ha-icon></button><span class="lvb-n">Lava lamp</span><span class="lvb-v">54%</span></div></div>
+<ha-icon icon="mdi:lava-lamp"></ha-icon></button><span class="lvb-n" aria-label="Lava lamp brightness" aria-valuenow="54" role="slider" tabindex="0">Lava lamp</span><span class="lvb-v">54%</span></div></div>
 <div class="scn" aria-label="Scenes" role="group">
 <button class="pill" data-e="scene.demo_living_room_chill_2" data-light="scene">Chill</button>
 <button class="pill" data-e="scene.demo_living_room_energize" data-light="scene">Energize</button>
@@ -538,7 +538,7 @@
 [0] data-fx=5-2 ""
   tap 1: call light.turn_off {"entity_id":["light.demo_hue_lightstrip_plus_1"]}
 [1] data-room=0 "Kitchen 50%"
-  tap 1: button class "rchip sel"; html -51 +21 beef0fe5
+  tap 1: button class "rchip sel"; html -53 +23 c0d7652d
     - <polygon id="fl-0" class="floor" data-room="0" points="40,260 330,260 330,780 40,780"></polygon>
     - <polygon id="fl-1" class="floor sel" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon id="fl-0" class="floor sel" data-room="0" points="40,260 330,260 330,780 40,780"></polygon>
@@ -546,31 +546,31 @@
 [2] data-room=1 "Living room 51%"
   tap 1: nothing
 [3] data-room=2 "Hallway 47%"
-  tap 1: button class "rchip sel"; html -59 +14 3a50182d
+  tap 1: button class "rchip sel"; html -59 +14 10e51ee7
     - <polygon id="fl-1" class="floor sel" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     - <polygon id="fl-2" class="floor" data-room="2" points="330,260 900,260 900,390 330,390"></polygon>
     + <polygon id="fl-1" class="floor" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon id="fl-2" class="floor sel" data-room="2" points="330,260 900,260 900,390 330,390"></polygon>
 [4] data-room=3 "Entry Off"
-  tap 1: button class "rchip sel"; html -57 +15 8b7a2794
+  tap 1: button class "rchip sel"; html -58 +16 057c815c
     - <polygon id="fl-1" class="floor sel" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon id="fl-1" class="floor" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     - <polygon id="fl-3" class="floor dark" data-room="3" points="290,40 550,40 550,260 290,260"></polygon>
     + <polygon id="fl-3" class="floor dark sel" data-room="3" points="290,40 550,40 550,260 290,260"></polygon>
 [5] data-room=4 "Bathroom Off"
-  tap 1: button class "rchip sel"; html -53 +23 0f867dae
+  tap 1: button class "rchip sel"; html -55 +25 51406192
     - <polygon id="fl-1" class="floor sel" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon id="fl-1" class="floor" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     - <polygon id="fl-4" class="floor dark" data-room="4" points="550,40 810,40 810,260 550,260"></polygon>
     + <polygon id="fl-4" class="floor dark sel" data-room="4" points="550,40 810,40 810,260 550,260"></polygon>
 [6] data-room=5 "Office 71%"
-  tap 1: button class "rchip sel"; html -50 +33 137c6a20
+  tap 1: button class "rchip sel"; html -52 +35 7a921e58
     - <polygon id="fl-1" class="floor sel" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon id="fl-1" class="floor" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     - <polygon id="fl-5" class="floor" data-room="5" points="620,390 900,390 900,780 620,780"></polygon>
     + <polygon id="fl-5" class="floor sel" data-room="5" points="620,390 900,390 900,780 620,780"></polygon>
 [7] data-room=6 "Bedroom Off"
-  tap 1: button class "rchip sel"; html -51 +32 62551593
+  tap 1: button class "rchip sel"; html -53 +34 b4250583
     - <polygon id="fl-1" class="floor sel" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon id="fl-1" class="floor" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     - <polygon id="fl-6" class="floor dark" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
@@ -580,7 +580,7 @@
     - <div id="toast" class="toast"></div>
     + <div id="toast" class="toast on">No lamps in there</div>
 [9] data-room=8 "Balcony 1%"
-  tap 1: button class "rchip sel"; html -59 +14 86b1000d
+  tap 1: button class "rchip sel"; html -59 +14 637faec5
     - <polygon id="fl-1" class="floor sel" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon id="fl-1" class="floor" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     - <polygon id="fl-8" class="floor" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
@@ -630,7 +630,7 @@
     - <div id="toast" class="toast"></div>
     + <div id="toast" class="toast on">Christmas is offline</div>
 [31] data-overlay=lights "All rooms 5 of 8 lit"
-  tap 1: button text "Back to the map 5 of 8 lit"; html -5 +118 9d170fbc
+  tap 1: button text "Back to the map 5 of 8 lit"; html -5 +118 3a871688
     - <div id="stage" class="stage">
     + <div id="stage" class="stage covered">
     - <div id="overlay" class="overlay"></div></div>
@@ -640,7 +640,7 @@
     - <div id="toast" class="toast"></div>
     + <div id="toast" class="toast on">All lights off</div>
 [33] hold data-fx=1-0 ""
-  tap 1: held; html -0 +15 4549f78f
+  tap 1: held; html -0 +15 d0bfaf07
     + <dialog class="adjust" open="">
     + <div class="ad-top" style="--g:rgb(255,189,86)">
     + <button class="pw on" aria-label="Toggle Ceiling" data-light="power">

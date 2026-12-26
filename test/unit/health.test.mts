@@ -51,7 +51,7 @@ test('an ignored outage stays ignored when more of the device goes, a new kind o
   const h = { devices: { lamp: { name: 'Tree' } }, entities: Object.fromEntries(['light.tree', 'select.tree', 'sensor.tree'].map((id) => [id, { device_id: 'lamp' }])),
     states: { 'light.tree': missing } as Record<string, HassState> };
   const [found] = findings(h, home);
-  assert.deepEqual(toIgnore(found!), ['light.tree']);
+  assert.deepEqual(toIgnore(found!), ['light.tree#offline']);
   const known = ignoring('light.tree');
   h.states['select.tree'] = missing;
   assert.deepEqual(findings(h, known).map(({ category }) => category), ['ignored']);
@@ -86,4 +86,12 @@ test('stale room readings, low battery and the latest failed run need attention,
   const rows = findings(h, home, undefined, failures);
   assert.deepEqual(rows.filter(g=>g.category==='attention').map(g=>g.issues[0]!.kind).sort(),['battery','failed','stale']);
   assert.equal(rows.find(g=>g.key==='automation.optional')?.category,'review');
+});
+
+test('ignoring a low battery does not also ignore the next outage of that sensor', () => {
+  const low = { state: '8', attributes: { device_class: 'battery' }, last_changed: old };
+  const [known] = findings({ states: { 'sensor.cell': low } }, home);
+  const next = ignoring(...toIgnore(known!));
+  assert.equal(findings({ states: { 'sensor.cell': low } }, next)[0]?.category, 'ignored');
+  assert.equal(findings({ states: { 'sensor.cell': missing } }, next)[0]?.category, 'attention');
 });

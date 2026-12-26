@@ -12,6 +12,7 @@ import { privateModule, useModules } from '../../src/home/modules.ts';
 import { HomeStore, SETTINGS_KEY, SETTINGS_PAGE, saveSettings } from '../../src/home/store.ts';
 import { reference, schema } from '../../tools/reference.mts';
 import { differences } from '../../tools/settings.mts';
+import { withFilms } from '../states.mts';
 import { exampleHome } from '../example.mts';
 
 const problemsOf = (change: (settings: Settings) => void, home = 'example') => {
@@ -310,7 +311,7 @@ test('the reference and the schema for editors say what the rules say now', () =
 /** A browser that keeps what a page stores. */
 function browserStorage(t: TestContext) {
   const kept = new Map<string, string>();
-  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => kept.set(key, value) } });
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { removeItem: (key: string) => kept.delete(key), getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => kept.set(key, value) } });
   t.after(() => { Reflect.deleteProperty(globalThis, 'localStorage'); });
 }
 
@@ -362,4 +363,31 @@ test('a home with private modules has the copy to fall back to, but Home Assista
 
   // A module that hangs would otherwise stay in every browser, also after somebody mended it.
   assert.deepEqual((await open(home('Mended'))).seen, ['Mended'], 'the copy isn’t used while Home Assistant answers');
+});
+
+test('formatting never rewrites spaces in bracketed text', () => {
+  const data = { room: [{ name: 'Area [ A ]', labels: ['[ [ ] ]', '\n[ ]', '"[ ]"'] }] };
+  assert.deepEqual(JSON.parse(print(data)), data);
+});
+
+test('a card only accepts an explicit device of its kind', () => {
+  const home = loadHome('example');
+  for (const kind of ['vacuum', 'player', 'appliance'] as const) {
+    const device = devicesOf(home, kind)[0]!.id;
+    assert.equal(unknownOption(home, { device }, kind), undefined);
+    assert.equal(unknownOption(home, { device }, kind === 'player' ? 'vacuum' : 'player')?.option, 'device');
+  }
+});
+
+test('health keeps legacy IDs and validates issue kinds', () => {
+  const settings = (key: string) => readHome({ version: 2, rooms: {}, home: { ignored_findings: [key] } });
+  for (const key of ['sensor.cell', 'sensor.cell#battery']) assert.deepEqual(settings(key).home?.ignoredFindings, [key]);
+  assert.ok(settings('sensor.cell#typo').problems.length);
+});
+
+test('two film groups cannot share the same saved level', () => {
+  const set = readSettings('example') as Settings;
+  withFilms(set);
+  set.films!.lamps.push({ ...set.films!.lamps[0]! });
+  assert.ok(readHome(set).problems.some(({ path, message }) => path.startsWith('films.lamps') && message.includes('used twice')));
 });

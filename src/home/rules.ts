@@ -59,7 +59,7 @@ export const percent = rule<number>('a whole number from 0 to 100', { type: 'int
   (v) => Number.isInteger(v) && Number(v) >= 0 && Number(v) <= 100);
 export const flag = rule<boolean>('true or false', { type: 'boolean' }, (v) => typeof v === 'boolean');
 /** Text of one form. */
-const written = (says: Word, form: RegExp) =>
+export const written = (says: Word, form: RegExp) =>
   rule<string>(says, { type: 'string', pattern: form.source }, (v) => typeof v === 'string' && form.test(v));
 export const icon = written('an icon like mdi:sofa', /^[a-z]+:[a-z0-9-]+$/);
 export const colour = written('a colour like #fb923c', /^#[0-9a-fA-F]{6}$/);

@@ -27,7 +27,8 @@ export type Ask = (message: { type: string } & Record<string, unknown>) => Promi
 async function readPage(ask: Ask): Promise<Record<string, unknown>> {
   try {
     const page = await ask({ type: 'lovelace/config', url_path: SETTINGS_PAGE, force: true });
-    return isRecord(page) ? page : {};
+    if (!isRecord(page)) throw new Error(say('The home’s settings can’t be read'));
+    return page;
   } catch (error) {
     if (isRecord(error) && error.code === 'config_not_found') return {};
     throw error;
@@ -41,18 +42,32 @@ const NEW_PAGE = {
   url_path: SETTINGS_PAGE, title: 'Home cards', icon: 'mdi:home-edit', show_in_sidebar: false, require_admin: false, mode: 'storage',
 };
 
-/**
- * Saves the settings (an administrator only), and makes their page the first time. What else is on the page stays. `from`:
- * the settings these were made from. When others are there by now, it throws, so nobody's changes are lost.
- */
-export async function saveSettings(ask: Ask, settings: unknown, from: { settings: unknown }) {
+// Keep the caller's original base throughout the queue. Web Locks also cover other tabs of the same origin.
+let saving = Promise.resolve();
+export function saveSettings(ask: Ask, settings: unknown, from: { settings: unknown }) {
+  const write = () => writeSettings(ask, settings, from.settings);
+  const job = saving.then(async () => {
+    if (globalThis.navigator?.locks) await navigator.locks.request('home-cards-save', write);
+    else await write();
+  });
+  saving = job.catch(() => {});
+  return job;
+}
+
+async function writeSettings(ask: Ask, settings: unknown, original: unknown) {
+  const check = (actual: unknown, expected: unknown) => {
+    if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error(say('somebody changed the settings meanwhile'));
+  };
   const pages = await ask({ type: 'lovelace/dashboards/list' });
   const exists = !Array.isArray(pages) || pages.some((page) => isRecord(page) && page.url_path === SETTINGS_PAGE);
+  if (!exists) check(undefined, original);
   if (!exists) await ask({ type: 'lovelace/dashboards/create', ...NEW_PAGE });
   const page = exists ? await readPage(ask) : {};
-  if (JSON.stringify(page[SETTINGS_KEY]) !== JSON.stringify(from.settings)) throw new Error(say('somebody changed the settings meanwhile'));
+  check(page[SETTINGS_KEY], original);
   const views = Array.isArray(page.views) && page.views.length ? page.views : [VIEW];
+  if (exists) check(await readPage(ask), page);
   await ask({ type: 'lovelace/config/save', url_path: SETTINGS_PAGE, config: { ...page, views, [SETTINGS_KEY]: settings } });
+  check(await readSettings(ask), settings);
 }
 
 export interface SettingsHass {
@@ -75,7 +90,10 @@ function speakFor(settings: unknown, profile: UnitSource | undefined) {
   speak(wish ?? profile?.locale?.language, (language) => ownWordsIn(texts, language));
 }
 /** What the cards take from the profile of whoever is signed in. */
-const profileOf = ({ locale }: Pick<SettingsHass, 'locale'>) => `${locale?.language} ${locale?.time_format}`;
+const profileOf = ({ locale, config }: SettingsHass) => {
+  const { temperature, area, length } = config?.unit_system ?? {};
+  return JSON.stringify([locale?.language, locale?.time_format, config?.time_zone, temperature, area, length]);
+};
 
 export class HomeStore {
   home: Home | undefined;
@@ -87,6 +105,8 @@ export class HomeStore {
   private shown = '';
   /** Counts what there was to show. Only the newest may show, also when an older one still loads its modules. */
   private turn = 0;
+  private reading = 0;
+  private cache = KEPT;
   private hass: SettingsHass | undefined;
   private areas: Surroundings['areas'];
   private profile = '';
@@ -105,9 +125,20 @@ export class HomeStore {
     if (!hass?.callWS) return;
     this.hass = hass;
     const connection = hass.connection ?? hass.callWS;
+    const user = 'user' in hass && isRecord(hass.user) ? hass.user.id : undefined;
+    const cache = typeof user === 'string' ? KEPT + '-' + user : KEPT;
+    if (cache !== this.cache) {
+      this.evict();
+      this.turn++;
+      this.shown = '';
+      this.settings = this.connection = undefined;
+      useModules(new Map());
+      this.cache = cache;
+      if (this.home) this.tell(undefined, { kind: 'loading' });
+    }
     if (connection === this.connection) {
       // Home Assistant hands over the same areas until somebody changes one.
-      const changed = hass.areas && hass.areas !== this.areas || profileOf(hass) !== this.profile;
+      const changed = hass.areas !== this.areas || profileOf(hass) !== this.profile;
       if (changed && this.settings !== undefined) void this.show(this.settings);
       return;
     }
@@ -126,23 +157,29 @@ export class HomeStore {
   async load() {
     const { connection, hass } = this;
     if (!hass?.callWS) return;
+    const reading = ++this.reading;
+    const stale = () => reading !== this.reading || connection !== this.connection;
     clearTimeout(this.retry);
     let settings: unknown;
     try {
       settings = await readSettings((message) => hass.callWS!(message));
     } catch {
-      await this.restore(true);
-      if (connection !== this.connection) return;
-      if (!this.home) this.tell(undefined, { kind: 'unreachable' });
+      if (stale()) return;
+      await this.restore(true, reading);
+      if (stale()) return;
+      if (this.trouble.kind !== 'wrong' && this.trouble.kind !== 'unreachable') this.tell(this.home, { kind: 'unreachable' });
       this.retry = setTimeout(() => void this.load(), this.wait);
       this.wait = Math.min(2 * this.wait, 60e3);
       return;
     }
-    if (connection !== this.connection) return;
+    if (stale()) return;
     this.wait = FIRST_WAIT;
     if (settings === undefined) {
       this.turn++;
       this.settings = undefined;
+      this.shown = '';
+      this.evict();
+      useModules(new Map());
       return this.tell(undefined, { kind: 'missing' });
     }
     await this.show(settings);
@@ -164,10 +201,11 @@ export class HomeStore {
    * somebody's slip must not take the light switches off every wall.
    */
   async show(settings: unknown) {
-    const turn = ++this.turn;
+    const turn = ++this.turn, reading = this.reading;
+    const stale = () => turn !== this.turn || reading !== this.reading;
     const { areas, config, locale } = this.hass ?? {};
     this.areas = areas;
-    this.profile = profileOf({ locale });
+    this.profile = profileOf({ locale, config });
     // Only the areas the settings use, so a change elsewhere in Home Assistant isn't a change here.
     const used = new Set(isRecord(settings) && isRecord(settings.rooms) ? Object.values(settings.rooms).map((r) => isRecord(r) ? r.area : undefined) : []);
     const surroundings: Surroundings = {
@@ -180,7 +218,7 @@ export class HomeStore {
     this.settings = settings;
     const kept = JSON.stringify([settings, surroundings]);
     if (this.home && kept === this.shown) {
-      if (this.trouble.kind === 'wrong') this.tell(this.home, { kind: 'none' });
+      if (this.trouble.kind === 'wrong' || this.trouble.kind === 'unreachable') this.tell(this.home, { kind: 'none' });
       else this.trouble = { kind: 'none' };
       return;
     }
@@ -190,11 +228,11 @@ export class HomeStore {
       if (this.home) {
         const [before, around] = JSON.parse(this.shown) as [unknown, Surroundings];
         speakFor(before, around.shows);
-      } else await this.restore(true);
-      return turn === this.turn ? this.tell(this.home, { kind: 'wrong', problems }) : undefined;
+      } else await this.restore(true, reading);
+      return stale() ? undefined : this.tell(this.home, { kind: 'wrong', problems });
     }
     const modules = await loadModules(isRecord(settings) ? settings.modules : undefined);
-    if (turn !== this.turn) return;
+    if (stale()) return;
     useModules(modules);
     this.shown = kept;
     this.tell(home, { kind: 'none' });
@@ -209,23 +247,29 @@ export class HomeStore {
   private tell(home: Home | undefined, trouble: Trouble) {
     this.home = home;
     this.trouble = trouble;
-    for (const listener of [...this.listeners]) listener();
+    for (const listener of [...this.listeners]) {
+      try { listener(); } catch (error) { console.error('Home cards: settings listener failed', error); }
+    }
   }
 
   /** The browser may refuse storage. The cards then wait for Home Assistant, that is all. */
+  private evict() {
+    try { localStorage.removeItem(this.cache); } catch { /* Storage may be forbidden. */ }
+  }
+
   private keep(text: string) {
-    try { localStorage.setItem(KEPT, text); } catch { /* full or forbidden */ }
+    try { localStorage.setItem(this.cache, text); } catch { /* full or forbidden */ }
   }
 
   /**
    * Shows the home that this browser kept, at once. One with private modules only as the `last` resort, when Home Assistant doesn't
    * answer or its settings have a mistake: a module that hangs would else come back from here on every page, also after it was mended.
    */
-  private async restore(last = false) {
+  private async restore(last = false, reading = this.reading) {
     if (this.home) return;
     const { turn } = this;
     try {
-      const text = localStorage.getItem(KEPT);
+      const text = localStorage.getItem(this.cache);
       const [settings, surroundings] = text ? JSON.parse(text) as [Record<string, unknown>, Surroundings] : [undefined, {}];
       const own = isRecord(settings?.modules) && Object.keys(settings.modules).length > 0;
       if (!settings || own && !last) return;
@@ -234,7 +278,7 @@ export class HomeStore {
       if (!home) return;
       if (own) {
         const modules = await loadModules(settings.modules);
-        if (this.home || turn !== this.turn) return;
+        if (this.home || turn !== this.turn || reading !== this.reading) return;
         useModules(modules);
       }
       this.shown = text!;

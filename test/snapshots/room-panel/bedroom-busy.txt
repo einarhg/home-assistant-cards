@@ -48,7 +48,7 @@
 <button class="mode" aria-label="Off" aria-pressed="false" data-act="mode" data-mode="off" style="--mc:#8a94ad">
 <ha-icon icon="mdi:power"></ha-icon></button></div></div></div>
 <div class="card light">
-<div id="lsl" class="lvb on tall" aria-label="Bedroom brightness" aria-valuenow="35" role="slider" style="--lc:255,160,80;--lp:35%"><b></b>
+<div id="lsl" class="lvb on tall" style="--lc:255,160,80;--lp:35%"><b></b>
 <button class="lvb-i" aria-label="Turn off" data-act="light">
 <svg class="bulb" viewBox="-6 -9 76 76">
 <circle class="shine" cx="32" cy="27" fill="rgb(255,160,80)" opacity="0.35" r="27"></circle>

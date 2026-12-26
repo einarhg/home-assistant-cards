@@ -2,6 +2,40 @@ import assert from 'node:assert/strict';
 import type { Behavior } from './common.mts';
 
 export const fancyCards: Behavior[] = [{
+  name: 'an offline machine cannot start, even through a stale click', scenario: 'washer-offline',
+  async check(page) {
+    const start = page.locator('[data-act=start]');
+    assert.ok(await start.isDisabled());
+    await start.dispatchEvent('click');
+    assert.deepEqual(await page.evaluate(() => window.calls), []);
+  },
+}, {
+  name: 'the phone keeps a name on the icon-only vacuum command', scenario: 'vacuum-docked',
+  async check(page) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await page.getByRole('button', { name: /Start cleanup/ }).count(), 1);
+  },
+}, {
+  name: 'reduced motion stops the rain', scenario: 'hero-day-rain', still: true,
+  async check(page) {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const moving = await page.locator('svg').first().evaluate((el) => el.getAnimations({ subtree: true }).length);
+    assert.equal(moving, 0);
+  },
+}, {
+  name: 'missing weather leaves no placeholder', scenario: 'hero-day-rain',
+  async check(page) {
+    await page.evaluate(() => window.changeHome({ 'home.weather': null, 'home.outside': null }));
+    assert.equal(await page.locator('.temp').count(), 0);
+  },
+}, {
+  name: 'a speaker ID cannot start the default vacuum', scenario: 'wrong-device',
+  async check(page) {
+    assert.match(await page.locator('.trouble').innerText(), /lounge-speaker/);
+    assert.equal(await page.locator('[data-act=go]').count(), 0);
+    assert.deepEqual(await page.evaluate(() => window.calls), []);
+  },
+}, {
   name: 'a robot that cleans faces where it drives, and its rows start over without a jump', scenario: 'vacuum-cleaning',
   async check(page) {
     const { wrong, ways, jump } = await page.evaluate(() => {

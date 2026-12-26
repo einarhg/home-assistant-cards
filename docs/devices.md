@@ -240,6 +240,10 @@ A module that doesn't run, throws, or answers in another form than `base` is put
 without it. `/home-cards` and the browser's console say why. It gets another chance when the settings change or the page
 is loaded again.
 
+Overriding a function with a value such as `null` also puts the module aside. To keep a function from the base,
+leave its name out. Players without a base lose their library if the module fails. When an asynchronous request fails,
+the caller receives the error. The cards never repeat the same command through the base.
+
 After an update of the cards, look at `/home-cards`, or run `npm test` with your own home in `config/local/`. The names of
 the helpers stay, and so does what a module is given. `base` may learn more.
 

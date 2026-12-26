@@ -1,0 +1,100 @@
+# fancy-cards / hero-no-weather
+# A greeting without outdoor readings.
+
+## HTML
+<style></style>
+<ha-card>
+<div class="card">
+<svg class="bg" aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 0 800 260">
+<defs>
+<linearGradient id="sky" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0" stop-color="#040a1c"></stop>
+<stop offset="1" stop-color="#1a2a55"></stop></linearGradient>
+<radialGradient id="sunGlow">
+<stop offset="0" stop-color="#fff2b0" stop-opacity=".9"></stop>
+<stop offset="1" stop-color="#ffb347" stop-opacity="0"></stop></radialGradient>
+<linearGradient id="fogG" x1="0" x2="1">
+<stop offset="0" stop-color="#fff" stop-opacity="0"></stop>
+<stop offset=".5" stop-color="#fff" stop-opacity=".7"></stop>
+<stop offset="1" stop-color="#fff" stop-opacity="0"></stop></linearGradient>
+<filter id="blur" height="200%" width="200%" x="-50%" y="-50%">
+<feGaussianBlur stdDeviation="9"></feGaussianBlur></filter>
+<mask id="moonMask">
+<rect fill="#fff" height="260" width="800"></rect>
+<circle cx="661" cy="55" fill="#000" r="20"></circle></mask></defs>
+<rect fill="url(#sky)" height="260" width="800"></rect>
+<circle cx="502" cy="95" fill="#fff" r="1.5" style="animation:twinkle 2.6s ease-in-out infinite;animation-delay:-2.7s"></circle>
+<circle cx="739" cy="90" fill="#fff" r="1.3" style="animation:twinkle 3.5s ease-in-out infinite;animation-delay:-1.6s"></circle>
+<circle cx="9" cy="20" fill="#fff" r="0.9" style="animation:twinkle 3.5s ease-in-out infinite;animation-delay:-0.2s"></circle>
+<circle cx="402" cy="67" fill="#fff" r="1.0" style="animation:twinkle 2.9s ease-in-out infinite;animation-delay:-3.0s"></circle>
+<circle cx="453" cy="58" fill="#fff" r="0.9" style="animation:twinkle 3.7s ease-in-out infinite;animation-delay:-1.7s"></circle>
+<circle cx="505" cy="88" fill="#fff" r="1.1" style="animation:twinkle 3.3s ease-in-out infinite;animation-delay:-2.5s"></circle>
+<circle cx="47" cy="98" fill="#fff" r="1.2" style="animation:twinkle 2.7s ease-in-out infinite;animation-delay:-0.4s"></circle>
+<circle cx="497" cy="12" fill="#fff" r="1.0" style="animation:twinkle 3.9s ease-in-out infinite;animation-delay:-1.3s"></circle>
+<circle cx="478" cy="66" fill="#fff" r="1.1" style="animation:twinkle 4.0s ease-in-out infinite;animation-delay:-2.4s"></circle>
+<circle cx="343" cy="27" fill="#fff" r="1.7" style="animation:twinkle 3.2s ease-in-out infinite;animation-delay:-2.0s"></circle>
+<circle cx="538" cy="50" fill="#fff" r="1.3" style="animation:twinkle 2.2s ease-in-out infinite;animation-delay:-1.6s"></circle>
+<circle cx="485" cy="1" fill="#fff" r="1.8" style="animation:twinkle 4.3s ease-in-out infinite;animation-delay:-1.7s"></circle>
+<circle cx="413" cy="94" fill="#fff" r="0.7" style="animation:twinkle 3.3s ease-in-out infinite;animation-delay:-0.8s"></circle>
+<circle cx="511" cy="111" fill="#fff" r="1.4" style="animation:twinkle 3.9s ease-in-out infinite;animation-delay:-3.4s"></circle>
+<circle cx="800" cy="109" fill="#fff" r="0.6" style="animation:twinkle 2.3s ease-in-out infinite;animation-delay:-2.7s"></circle>
+<circle cx="48" cy="82" fill="#fff" r="1.7" style="animation:twinkle 3.0s ease-in-out infinite;animation-delay:-1.6s"></circle>
+<circle cx="299" cy="71" fill="#fff" r="0.8" style="animation:twinkle 3.8s ease-in-out infinite;animation-delay:-2.2s"></circle>
+<circle cx="171" cy="8" fill="#fff" r="0.9" style="animation:twinkle 3.5s ease-in-out infinite;animation-delay:-2.4s"></circle>
+<circle cx="357" cy="20" fill="#fff" r="1.6" style="animation:twinkle 3.2s ease-in-out infinite;animation-delay:-0.0s"></circle>
+<circle cx="400" cy="51" fill="#fff" r="1.0" style="animation:twinkle 3.3s ease-in-out infinite;animation-delay:-3.8s"></circle>
+<circle cx="439" cy="97" fill="#fff" r="0.9" style="animation:twinkle 2.6s ease-in-out infinite;animation-delay:-2.1s"></circle>
+<circle cx="677" cy="14" fill="#fff" r="0.8" style="animation:twinkle 4.6s ease-in-out infinite;animation-delay:-2.9s"></circle>
+<circle cx="786" cy="47" fill="#fff" r="1.6" style="animation:twinkle 4.0s ease-in-out infinite;animation-delay:-0.3s"></circle>
+<circle cx="619" cy="99" fill="#fff" r="0.9" style="animation:twinkle 3.2s ease-in-out infinite;animation-delay:-2.6s"></circle>
+<circle cx="598" cy="19" fill="#fff" r="0.9" style="animation:twinkle 3.7s ease-in-out infinite;animation-delay:-3.4s"></circle>
+<circle cx="359" cy="55" fill="#fff" r="1.3" style="animation:twinkle 3.8s ease-in-out infinite;animation-delay:-2.4s"></circle>
+<circle cx="25" cy="102" fill="#fff" r="1.7" style="animation:twinkle 2.0s ease-in-out infinite;animation-delay:-4.0s"></circle>
+<circle cx="606" cy="92" fill="#fff" r="1.2" style="animation:twinkle 4.9s ease-in-out infinite;animation-delay:-3.3s"></circle>
+<circle cx="358" cy="4" fill="#fff" r="0.7" style="animation:twinkle 3.5s ease-in-out infinite;animation-delay:-0.1s"></circle>
+<circle cx="670" cy="120" fill="#fff" r="0.7" style="animation:twinkle 4.2s ease-in-out infinite;animation-delay:-0.2s"></circle>
+<circle cx="532" cy="56" fill="#fff" r="0.9" style="animation:twinkle 2.2s ease-in-out infinite;animation-delay:-2.5s"></circle>
+<circle cx="176" cy="79" fill="#fff" r="0.7" style="animation:twinkle 3.9s ease-in-out infinite;animation-delay:-3.4s"></circle>
+<circle cx="452" cy="65" fill="#fff" r="0.9" style="animation:twinkle 4.6s ease-in-out infinite;animation-delay:-1.5s"></circle>
+<circle cx="163" cy="18" fill="#fff" r="1.5" style="animation:twinkle 3.8s ease-in-out infinite;animation-delay:-2.2s"></circle>
+<circle cx="229" cy="129" fill="#fff" r="0.8" style="animation:twinkle 5.0s ease-in-out infinite;animation-delay:-0.6s"></circle>
+<circle cx="168" cy="124" fill="#fff" r="1.2" style="animation:twinkle 4.5s ease-in-out infinite;animation-delay:-0.9s"></circle>
+<circle cx="744" cy="17" fill="#fff" r="1.9" style="animation:twinkle 2.1s ease-in-out infinite;animation-delay:-0.3s"></circle>
+<circle cx="492" cy="93" fill="#fff" r="1.2" style="animation:twinkle 2.2s ease-in-out infinite;animation-delay:-1.0s"></circle>
+<circle cx="215" cy="124" fill="#fff" r="1.0" style="animation:twinkle 3.9s ease-in-out infinite;animation-delay:-1.8s"></circle>
+<circle cx="49" cy="110" fill="#fff" r="1.8" style="animation:twinkle 4.5s ease-in-out infinite;animation-delay:-0.6s"></circle>
+<circle cx="31" cy="92" fill="#fff" r="1.6" style="animation:twinkle 3.1s ease-in-out infinite;animation-delay:-2.9s"></circle>
+<circle cx="609" cy="110" fill="#fff" r="1.3" style="animation:twinkle 3.6s ease-in-out infinite;animation-delay:-2.0s"></circle>
+<circle cx="193" cy="58" fill="#fff" r="0.8" style="animation:twinkle 2.4s ease-in-out infinite;animation-delay:-1.6s"></circle>
+<circle cx="159" cy="25" fill="#fff" r="1.1" style="animation:twinkle 2.6s ease-in-out infinite;animation-delay:-1.3s"></circle>
+<circle cx="459" cy="81" fill="#fff" r="0.8" style="animation:twinkle 2.2s ease-in-out infinite;animation-delay:-2.2s"></circle>
+<circle cx="296" cy="96" fill="#fff" r="0.8" style="animation:twinkle 2.8s ease-in-out infinite;animation-delay:-3.0s"></circle>
+<circle cx="650" cy="62" fill="#cfe0ff" filter="url(#blur)" opacity=".12" r="52"></circle>
+<g mask="url(#moonMask)">
+<circle cx="650" cy="62" fill="#f4f1de" r="22"></circle></g>
+<polygon fill="#142244" points="0,205 90,150 170,185 260,118 360,190 450,138 540,195 650,128 740,180 800,150 800,260 0,260"></polygon>
+<polygon fill="#0a1530" points="0,228 120,192 220,216 330,176 440,222 560,186 680,224 800,196 800,260 0,260"></polygon>
+<rect fill="#0a101e" height="30" opacity=".55" width="800" x="0" y="230"></rect>
+<circle cx="87" cy="214" fill="#ffc15e" filter="url(#blur)" opacity=".28" r="34"></circle>
+<rect fill="#141a2b" height="34" width="54" x="60" y="198"></rect>
+<polygon fill="#0a0f1c" points="54,198 87,174 120,198"></polygon>
+<rect fill="#ffd27a" height="12" width="12" x="70" y="208"></rect>
+<rect fill="#ffd27a" height="12" width="12" x="92" y="208"></rect>
+<polygon fill="#0a1a1c" points="150,232 160,196 170,232"></polygon>
+<polygon fill="#0a1a1c" points="168,232 180,186 192,232"></polygon></svg>
+<div class="ov">
+<div class="top">
+<div>
+<div class="greet">Good night,</div>
+<div class="name">Alex</div>
+<div class="date">Thursday 17 December</div></div></div>
+<div class="chips">
+<div class="chip ">
+<ha-icon icon="mdi:lightbulb-on"></ha-icon><span>8 lights on</span></div>
+<div class="chip warn" data-act="lock" data-id="lock.demo_front">
+<ha-icon icon="mdi:lock-open-variant"></ha-icon><span>Door unlocked · tap to lock</span></div>
+<div class="chip good">
+<ha-icon icon="mdi:account"></ha-icon><span>Home</span></div></div></div></div></ha-card>
+
+## Buttons
+

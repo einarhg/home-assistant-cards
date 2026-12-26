@@ -46,9 +46,9 @@
 <ha-icon icon="mdi:curtains"></ha-icon><span>Curtains</span><small>Offline</small></button>
 <button class="abtn dis" aria-pressed="false" data-act="alarm-does" data-k="lights">
 <ha-icon icon="mdi:lightbulb-on-outline"></ha-icon><span>Lights</span><small>Offline</small></button></div>
-<div class="lvb dis" aria-label="Brightness" aria-valuenow="0" data-alarm="brightness" role="slider" style="--lc:255,200,140;--lp:0%"><b></b><span class="lvb-i">
+<div class="lvb dis" data-alarm="brightness" style="--lc:255,200,140;--lp:0%"><b></b><span class="lvb-i">
 <ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lvb-n">Brightness</span><span class="lvb-v">Offline</span></div>
-<div class="lvb dis" aria-label="Duration" aria-valuenow="0" data-alarm="minutes" role="slider" style="--lc:255,200,140;--lp:0%"><b></b><span class="lvb-i">
+<div class="lvb dis" data-alarm="minutes" style="--lc:255,200,140;--lp:0%"><b></b><span class="lvb-i">
 <ha-icon icon="mdi:timer-sand"></ha-icon></span><span class="lvb-n">Duration</span><span class="lvb-v">Offline</span></div></div></div>
 <div class="toast"></div>
 

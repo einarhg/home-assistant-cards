@@ -44,7 +44,7 @@
 <ha-icon icon="mdi:plus"></ha-icon></button>
 <div class="modes"></div></div></div>
 <div class="card light">
-<div id="lsl" class="lvb tall" aria-label="Living room brightness" aria-valuenow="0" role="slider" style="--lc:255,200,97;--lp:0%"><b></b>
+<div id="lsl" class="lvb tall" style="--lc:255,200,97;--lp:0%"><b></b>
 <button class="lvb-i" aria-label="Turn on" data-act="light">
 <svg class="bulb" viewBox="-6 -9 76 76">
 <path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="none" opacity="0.45" stroke="#fff" stroke-width="2.4"></path>

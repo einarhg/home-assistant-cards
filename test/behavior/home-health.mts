@@ -24,11 +24,12 @@ export const homeHealth: Behavior[] = [
           return Promise.resolve();
         } } as typeof h;
         await new Promise((resolve) => setTimeout(resolve, 50));
+        if (!root.textContent?.includes('Other kinds of problems')) throw new Error('Ignore needs to explain its scope');
         window.testElement(root, '[data-a=ignore]', HTMLButtonElement).click();
         await new Promise((resolve) => setTimeout(resolve, 100));
         return (saved?.home as Record<string, unknown> | undefined)?.ignored_findings;
       });
-      assert.deepEqual(saved, ['light.demo_gone']);
+      assert.deepEqual(saved, ['light.demo_gone#offline']);
       assert.equal(await lamp.count(), 0);
       await page.locator('[data-filter=ignored]').click({ timeout: 3000 });
       assert.equal(await page.locator('[data-a=heed]').textContent({ timeout: 3000 }), 'Stop ignoring'); // the row is still open
@@ -39,9 +40,9 @@ export const homeHealth: Behavior[] = [
     async check(page) {
       await page.locator('[data-filter=review]').click({ timeout: 3000 });
       const automation = page.locator('.row').filter({ hasText: 'automation.demo_old_test' });
-      await automation.focus();
-      await page.keyboard.press('Enter');
-      assert.equal(await automation.getAttribute('aria-expanded'), 'true');
+      await page.bringToFront();
+      await automation.press('Enter');
+      await automation.and(page.locator('[aria-expanded=true]')).waitFor({ timeout: 3000 });
       assert.ok(await automation.evaluate((el) => (el.getRootNode() as ShadowRoot).activeElement === el), 'the row keeps the focus');
       await page.locator('[data-entity="automation.demo_old_test"]').click();
       assert.deepEqual(await page.evaluate(() => [window.events, window.calls]), [['more-info automation.demo_old_test'], []]);

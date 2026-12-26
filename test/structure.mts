@@ -8,6 +8,7 @@ import { posix } from 'node:path';
 const LAYERS = ['core', 'home', 'ui', 'devices', 'features', 'cards'];
 /** In these, each folder stands alone: the layers after them put them together. */
 const APART = ['devices', 'features', 'cards'];
+const SHARED = new Set(['devices/registry.ts', 'devices/facts.ts']);
 /** Words of one brand, integration or model. They belong in that brand's device module. */
 const BRANDS = /[Xx]iaomi|\bmiot\b|[Ss]iemens|[Bb]osch|[Hh]ome ?[Cc]onnect|[Rr]oborock|[Dd]reame|[Ee]covacs|\bHue\b|'hue'|[Pp]lex|[Ss]onos|[Mm]usic[ _][Aa]ssistant|[Vv]ersatile|[Ww]eb[Oo][Ss]|[Aa]qara|[Ss]helly/;
 /** Lines in a file, and characters in a line. */
@@ -38,7 +39,9 @@ export function problems(sources: Source[]) {
     for (const target of importsOf(source)) {
       const [theirs = '', other] = target.split('/');
       if (LAYERS.indexOf(theirs) > LAYERS.indexOf(layer)) out.push(`${path}: ${layer} must not import ${target}`);
-      else if (theirs === layer && APART.includes(layer) && other !== folder && target.split('/').length > 2) out.push(`${path}: must not import its neighbour ${target}`);
+      else if (theirs === layer && APART.includes(layer) && other !== folder && !SHARED.has(target)) {
+        out.push(`${path}: must not import its neighbour ${target}`);
+      }
     }
     /** Without the comments. */
     const code = text.replace(/^\s*(?:\/\/|\*|\/\*).*$/gm, '');

@@ -15,6 +15,7 @@ import { FancyCard, fancyCss } from './base.ts';
 type Button = Extract<ApplianceCommand, { do: 'start' | 'pause' | 'stop' | 'power' }>['do'];
 
 class WasherCard extends FancyCard {
+  protected override deviceKind = 'appliance' as const;
   private confirm = new ConfirmTap(() => this.redraw());
   private get appliance() {
     const all = devicesOf(this.home, 'appliance');
@@ -37,10 +38,11 @@ class WasherCard extends FancyCard {
     if (!appliance || !d.act) return;
     if (d.act === 'emptied') return void this.call(...markEmptied(appliance));
     const command = d.act as Button;
+    const call = moduleOf(appliance).call(this.hass, appliance, { do: command });
+    if (!call || isAway(this.hass, call)) return;
     if (command !== 'stop') this.confirm.clear();
     else if (!this.confirm.tap('stop')) return this.redraw();
-    const call = moduleOf(appliance).call(this.hass, appliance, { do: command });
-    if (call) void this.call(...call);
+    void this.call(...call);
     this.redraw();
   }
 
@@ -60,7 +62,8 @@ class WasherCard extends FancyCard {
       const call = module.call(hass, appliance, { do: command });
       if (!call) return '';
       const armed = command === 'stop' && this.confirm.isArmed('stop');
-      return html`<button class="rb ${cls} ${isAway(hass, call) ? 'dis' : ''}" data-act=${command} title=${armed ? say('Tap again to stop') : title}>${
+      return html`<button class="rb ${cls}" ?disabled=${isAway(hass, call)} data-act=${command}
+        title=${armed ? say('Tap again to stop') : title}>${
         haIcon(armed ? 'mdi:alert' : icon)}</button>`;
     };
 
@@ -100,7 +103,8 @@ class WasherCard extends FancyCard {
           background:color-mix(in srgb,var(--primary-text-color,#fff) 11%,transparent);
           transition:transform .15s,background .2s}
         .rb:hover{transform:scale(1.08)}.rb:active{transform:scale(.94)}
-        .rb.on{background:#22c55e;color:#fff}.rb.go{background:#16a34a;color:#fff}.rb.stopb{background:#dc2626;color:#fff}.rb.dis{opacity:.35}
+        .rb.on{background:#22c55e;color:#fff}.rb.go{background:#16a34a;color:#fff}.rb.stopb{background:#dc2626;color:#fff}
+        .rb:disabled{opacity:.35;cursor:default}
         .lw{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:10px 12px;border-radius:16px;
           background:rgba(255,170,60,.16);border:1px solid rgba(255,190,100,.45)}
         .lw ha-icon{color:#ffb44d;flex:none}

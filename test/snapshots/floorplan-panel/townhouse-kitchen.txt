@@ -310,41 +310,41 @@
 <path class="swing" d="M420 805A90 90 0 0 1 510 715"></path>
 <path class="leaf" d="M420 805H510"></path></g></g></svg>
 <div id="over" class="over">
-<div id="rc0" class="rchip sm" data-room="0" style="left:13.298%;top:34.000%">
+<div id="rc0" class="rchip sm" data-room="0" role="button" style="left:13.298%;top:34.000%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Hall</div>
 <div id="rv0" class="v"></div></div>
-<div id="rc1" class="rchip sel" data-room="1" style="left:45.745%;top:34.000%">
+<div id="rc1" class="rchip sel" data-room="1" role="button" style="left:45.745%;top:34.000%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Kitchen</div>
 <div id="rv1" class="v" style="color: rgb(255, 202, 100);">72.1°</div></div>
-<div id="rc2" class="rchip occ" data-room="2" style="left:36.170%;top:77.000%">
+<div id="rc2" class="rchip occ" data-room="2" role="button" style="left:36.170%;top:77.000%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Living room</div>
 <div id="rv2" class="v" style="color: rgb(219, 212, 120);">70.5° · 41%</div></div>
-<div id="rc3" class="rchip" data-room="3" style="left:81.064%;top:70.000%">
+<div id="rc3" class="rchip" data-room="3" role="button" style="left:81.064%;top:70.000%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Garage</div>
 <div id="rv3" class="v">Dryer cooling down</div></div>
-<div id="rc4" class="rchip" data-room="4" style="left:36.170%;top:93.000%">
+<div id="rc4" class="rchip" data-room="4" role="button" style="left:36.170%;top:93.000%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Garden</div>
 <div id="rv4" class="v" style="color: rgb(77, 163, 255);">39.2°</div></div>
-<div id="fx0-0" class="fx" data-fx="0-0" style="left: 9.574%; top: 15%; --lc: 255,200,97;" title="Hall">
+<div id="fx0-0" class="fx" data-fx="0-0" role="button" style="left: 9.574%; top: 15%; --lc: 255,200,97;" tabindex="0" title="Hall">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx1-0" class="fx" data-fx="1-0" style="left: 44.681%; top: 20%; --lc: 255,200,97;" title="Ceiling">
+<div id="fx1-0" class="fx" data-fx="1-0" role="button" style="left: 44.681%; top: 20%; --lc: 255,200,97;" tabindex="0" title="Ceiling">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx1-1" class="fx on" data-fx="1-1" style="left: 53.191%; top: 8%; --lc: 255,200,97;" title="Shelf · 100%">
+<div id="fx1-1" class="fx on" data-fx="1-1" role="button" style="left: 53.191%; top: 8%; --lc: 255,200,97;" tabindex="0" title="Shelf · 100%">
 <ha-icon icon="mdi:led-strip-variant"></ha-icon></div>
-<div id="fx2-0" class="fx on" data-fx="2-0" style="left: 36.17%; top: 59%; --lc: 255,190,110;" title="Ceiling · 78%">
+<div id="fx2-0" class="fx on" data-fx="2-0" role="button" style="left: 36.17%; top: 59%; --lc: 255,190,110;" tabindex="0" title="Ceiling · 78%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx2-1" class="fx" data-fx="2-1" style="left: 62.766%; top: 44%; --lc: 255,200,97;" title="Reading">
+<div id="fx2-1" class="fx" data-fx="2-1" role="button" style="left: 62.766%; top: 44%; --lc: 255,200,97;" tabindex="0" title="Reading">
 <ha-icon icon="mdi:floor-lamp"></ha-icon></div>
-<div id="fx2-2" class="fx on" data-fx="2-2" style="left: 61.17%; top: 56%; --lc: 255,59,48;" title="Christmas tree · 100%">
+<div id="fx2-2" class="fx on" data-fx="2-2" role="button" style="left: 61.17%; top: 56%; --lc: 255,59,48;" tabindex="0" title="Christmas tree · 100%">
 <ha-icon icon="mdi:pine-tree"></ha-icon></div>
-<div id="fx3-0" class="fx" data-fx="3-0" style="left: 81.064%; top: 56%; --lc: 255,200,97;" title="Garage">
+<div id="fx3-0" class="fx" data-fx="3-0" role="button" style="left: 81.064%; top: 56%; --lc: 255,200,97;" tabindex="0" title="Garage">
 <ha-icon icon="mdi:track-light"></ha-icon></div>
-<div id="fx4-0" class="fx na" data-fx="4-0" style="left: 9.574%; top: 86%; display: none; --lc: 255,200,97;" title="Garden string">
+<div id="fx4-0" class="fx na" data-fx="4-0" role="button" style="left: 9.574%; top: 86%; display: none; --lc: 255,200,97;" tabindex="0" title="Garden string">
 <ha-icon icon="mdi:string-lights"></ha-icon></div>
 <div id="bd-front-lock" class="bd good" data-kind="lock" data-more="lock.front" style="left:19.149%;top:9.000%">
 <ha-icon icon="mdi:lock"></ha-icon></div>
@@ -435,10 +435,10 @@
 <div class="wx-c">Partly cloudy</div>
 <div class="rc-s">Wind 9 mph · 60% humidity</div></div></div></div>
 <div id="rc-vac" class="card rc">
-<button class="pb rc-vb" aria-label="Clean everywhere" data-robot="robot-down" data-vac="all"><span class="rc-vi">
+<button class="pb rc-vb" aria-label="Clean everywhere · Dusty" data-robot="robot-down" data-vac="all"><span class="rc-vi">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">Dusty everywhere</span><span class="rc-vs">Docked</span></span>
 <ha-icon class="rc-vc" icon="mdi:play"></ha-icon></button>
-<button class="pb rc-vb go" aria-label="Send the vacuum home" data-robot="robot-up" data-vac="home"><span class="rc-vi">
+<button class="pb rc-vb go" aria-label="Send the vacuum home · Sweeps" data-robot="robot-up" data-vac="home"><span class="rc-vi">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">Send Sweeps home</span><span class="rc-vs">Cleaning · 64%</span></span>
 <ha-icon class="rc-vc" icon="mdi:home-import-outline"></ha-icon></button></div>
 <div id="rc-act" class="card rc">
@@ -513,14 +513,14 @@
 <button class="pill clean" data-act="cleanroom" data-id="kitchen" data-robot="robot-down">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon>Vacuum this room · Dusty</button>
 <div class="lamps">
-<div class="lvb on all" aria-label="Kitchen brightness" aria-valuenow="100" data-light="bar" data-n="all" role="slider" style="--lc:255,200,97;--lp:100%"><b></b>
+<div class="lvb on all" data-light="bar" data-n="all" style="--lc:255,200,97;--lp:100%"><b></b>
 <button class="lvb-i" aria-label="Toggle Kitchen lights" data-light="switch" data-n="all">
-<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n">All lights</span><span class="lvb-v">100%</span>
+<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n" aria-label="Kitchen brightness" aria-valuenow="100" role="slider" tabindex="0">All lights</span><span class="lvb-v">100%</span>
 <button class="lvb-t" aria-label="Colour of Kitchen lights" data-light="adjust" data-n="all">
 <ha-icon icon="mdi:tune-variant"></ha-icon></button></div>
-<div class="lvb" aria-label="Ceiling brightness" aria-valuenow="0" data-light="bar" data-n="0" role="slider" style="--lc:255,200,97;--lp:0%"><b></b>
+<div class="lvb" data-light="bar" data-n="0" style="--lc:255,200,97;--lp:0%"><b></b>
 <button class="lvb-i" aria-label="Toggle Ceiling" data-light="switch" data-n="0">
-<ha-icon icon="mdi:ceiling-light"></ha-icon></button><span class="lvb-n">Ceiling</span><span class="lvb-v">Off</span>
+<ha-icon icon="mdi:ceiling-light"></ha-icon></button><span class="lvb-n" aria-label="Ceiling brightness" aria-valuenow="0" role="slider" tabindex="0">Ceiling</span><span class="lvb-v">Off</span>
 <button class="lvb-t" aria-label="Colour of Ceiling" data-light="adjust" data-n="0">
 <ha-icon icon="mdi:tune-variant"></ha-icon></button></div>
 <div class="lvb plain on" style="--lc:255,200,97;--lp:100%"><b></b>
@@ -561,7 +561,7 @@
     + <button class="pw on" aria-label="Toggle Kitchen" data-light="power">
     + <ha-icon icon="mdi:power"></ha-icon></button>
 [7] data-n=0 data-light=adjust ""
-  tap 1: html -0 +27 145c44ee
+  tap 1: html -0 +27 3c1c7ad1
     + <dialog class="adjust" open="">
     + <div class="ad-top" style="--g:#ffc861">
     + <button class="pw" aria-label="Toggle Ceiling" data-light="power">

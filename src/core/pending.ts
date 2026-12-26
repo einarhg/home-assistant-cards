@@ -23,10 +23,12 @@ export class Pending {
   /** A late failure must not undo a subsequent choice. */
   async track(card: { redraw(): void }, id: string, request: PromiseLike<boolean>) {
     const item = this.items[id];
-    if (!(await request) && item && this.items[id] === item) {
+    const ok = await request;
+    if (!ok && item && this.items[id] === item) {
       this.drop(id);
       card.redraw();
     }
+    return ok;
   }
 
   /** The picked value while it is pending, else undefined. */

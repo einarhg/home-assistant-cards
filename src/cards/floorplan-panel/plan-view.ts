@@ -126,14 +126,15 @@ function overlayHtml(model: PlanModel) {
   const menu = films?.name ?? say('Movie night');
   const labels = floor.rooms.map((room, i) => {
     const at = (portrait && room.labelPortrait) || room.label;
-    return html`<div class="rchip" id="rc${i}" data-room=${i} style=${model.planStyle(...at)}>
+    return html`<div class="rchip" role="button" tabindex="0" id="rc${i}" data-room=${i} style=${model.planStyle(...at)}>
       <div class="n"><ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>${nameHtml(room.name, home.rooms)}</div>
       <div class="v" id="rv${i}"></div></div>`;
   });
   const screen = films && model.placed('tv').find((tv) => tv === filmTv(home))?.at;
   const cinema = screen && html`<button class="cinema" data-media="film" title=${menu} aria-label=${menu} style=${model.planStyle(...screen)}>${
     haIcon('mdi:movie-open-outline')}</button>`;
-  const buttons = model.lamps().map(({ key, lamp }) => html`<div class="fx" id="fx${key}" data-fx=${key} style=${model.planStyle(lamp.x, lamp.y)}
+  const buttons = model.lamps().map(({ key, lamp }) => html`<div class="fx" role="button" tabindex="0" id="fx${key}" data-fx=${key}
+    style=${model.planStyle(lamp.x, lamp.y)}
     title=${lamp.name}>${haIcon(lamp.icon || 'mdi:lightbulb')}</div>`);
   return [labels, cinema, buttons, badgesHtml(model)];
 }

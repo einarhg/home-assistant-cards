@@ -48,7 +48,7 @@
 <button class="mode" aria-label="Off" aria-pressed="false" data-act="mode" data-mode="off" style="--mc:#8a94ad">
 <ha-icon icon="mdi:power"></ha-icon></button></div></div></div>
 <div class="card light">
-<div id="lsl" class="lvb on tall" aria-label="Bedroom brightness" aria-valuenow="35" role="slider" style="--lc:255,160,80;--lp:35%"><b></b>
+<div id="lsl" class="lvb on tall" style="--lc:255,160,80;--lp:35%"><b></b>
 <button class="lvb-i" aria-label="Turn off" data-act="light">
 <svg class="bulb" viewBox="-6 -9 76 76">
 <circle class="shine" cx="32" cy="27" fill="rgb(255,160,80)" opacity="0.35" r="27"></circle>
@@ -85,7 +85,7 @@
 
 ## Buttons
 [0] data-act=nav data-path=alarm "07:00"
-  tap 1: button text ""; button class "rb back"; html -93 +63 afafa17c
+  tap 1: button text ""; button class "rb back"; html -93 +63 b2b9eebf
     - <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,160,80,.26),rgba(0,0,0,0) 62%)"></div>
     - <div class="root with-cov">
     - <div class="head">
@@ -97,7 +97,7 @@
     - <text class="tg" fill="#fff" font-size="15" opacity=".75" text-anchor="middle" x="100" y="136">target 19.0°</text>
     + <text class="tg" fill="#fff" font-size="15" opacity=".75" text-anchor="middle" x="100" y="136">target 25.0°</text>
 [2] data-act=nav data-path=covers "Curtains"
-  tap 1: html -88 +27 d631baa5
+  tap 1: html -88 +27 80fe1fdf
     - <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,160,80,.26),rgba(0,0,0,0) 62%)"></div>
     - <div class="root with-cov">
     - <div class="head">

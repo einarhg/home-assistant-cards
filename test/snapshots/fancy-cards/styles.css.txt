@@ -36,6 +36,8 @@ svg.bg{position:absolute;inset:0;width:100%;height:100%}
 .chip.live{background:rgba(60,190,255,.3);border-color:rgba(120,215,255,.6);animation:flicker 2.2s ease-in-out infinite}
 .chip[data-act]{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .12s,background .2s}
 .chip[data-act]:active{transform:scale(.95)}
+@media(prefers-reduced-motion:reduce){svg *{animation:none!important}
+}
 @media(max-width:520px){.big{font-size:48px}
 .name{font-size:28px}
 }

@@ -30,7 +30,7 @@ export function slidePanel(root: ShadowRoot) {
 }
 
 /** The tabs, in the top bar and along the bottom edge (`low`). */
-const tabsHtml = (home: Home, low = '') => (tabsOf(home).length ? html`<nav class="panels${low}" aria-label=${say('Screens')}></nav>` : '');
+const tabsHtml = (home: Home, low = '') => (tabsOf(home).length > 1 ? html`<nav class="panels${low}" aria-label=${say('Screens')}></nav>` : '');
 
 /**
  * The cards of the side panel, tab by tab: Home (.rc), Climate (.cm), Lights (.lt), Chores (.cl) and Security (.guard). Last, what can have

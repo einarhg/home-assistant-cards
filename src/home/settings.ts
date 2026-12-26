@@ -3,7 +3,7 @@
 
 import {
   about, areaId, box, byName, code, colour, drawing, entity, flag, formerly, icon, id, line, list, matrix, maybe, number, object, oneOf, page, percent,
-  point, positive, text, variants,
+  point, positive, text, variants, written,
 } from './rules.ts';
 import type { Of, Rule } from './rules.ts';
 import { LANGUAGES } from '../core/languages.ts';
@@ -234,6 +234,8 @@ const films = object({
 export const TABS = ['home', 'lights', 'climate', 'chores', 'security'] as const;
 export type Tab = typeof TABS[number];
 
+const finding = written('an entity ID with an optional issue kind', /^[a-z_]+\.[a-z0-9_]+(?:#(?:battery|offline|stale|disabled|failed))?$/);
+
 export const settings = object({
   version: oneOf(2),
   home: maybe(object({
@@ -251,8 +253,8 @@ export const settings = object({
     // Media was a tab until its music and films moved to Home.
     tabs: maybe(about('Which tabs the Home Map has, in order. All there is something for unless set, without `security`, which is still'
       + ' empty', list(formerly(oneOf(...TABS), 'media')))),
-    ignored_findings: maybe(about('What Home health leaves out: entities with a problem that is known. One that is offline stands for its whole device.'
-      + ' Its Ignore button adds them', list(entity()))),
+    ignored_findings: maybe(about('Home health ignores an entity for one kind of issue, e.g. `sensor.cell#battery`. The kinds are '
+      + '`battery`, `offline`, `stale`, `disabled` and `failed`. An outage covers the device. Older IDs without a suffix cover every kind', list(finding))),
     pages: maybe(about('Where the cards link to', object({
       health: maybe(page), panel_home: maybe(page), panel_music: maybe(page),
       climate: maybe(about('More about the climate, such as the thermostats\' own graphs. The Home Map\'s Climate has a button for it', page)),

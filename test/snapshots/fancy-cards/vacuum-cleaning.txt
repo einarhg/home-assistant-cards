@@ -34,7 +34,7 @@
 <div class="stt">Vacuuming</div>
 <div class="mt"><span>
 <ha-icon icon="mdi:battery-60"></ha-icon>64%</span><span>18.3 m² · 13 min</span></div></div></div>
-<button class="go home" data-act="go">
+<button class="go home" aria-label="Stop &amp; go home · Robot vacuum" data-act="go">
 <ha-icon icon="mdi:home-import-outline"></ha-icon><span>Stop &amp; go home</span></button></div></ha-card>
 
 ## Buttons

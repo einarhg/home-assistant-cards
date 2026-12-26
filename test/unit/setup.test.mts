@@ -235,3 +235,8 @@ test('every entity of the settings is checked, and nothing that only looks like 
   assert.equal(used.get('light.demo_kitchen'), 'rooms.kitchen.light');
   assert.deepEqual([...usedEntities({ name: 'sensor.like', films: { saved: 'scene.only_during_a_film' }, plan: { artwork: 'a.b' } })], []);
 });
+
+test('display field names can also be valid room IDs and device roles', () => {
+  const ids = usedEntities({ rooms: { name: { name: 'sensor.skip', temperature: 'sensor.keep' }, rooms: { name: 'sensor.skip' } }, devices: [{ entities: { saved: 'sensor.other' } }] });
+  assert.deepEqual([...ids.keys()], ['sensor.keep', 'sensor.other']);
+});

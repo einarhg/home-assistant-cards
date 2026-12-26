@@ -2,7 +2,7 @@
   "version": 2,
   "home": {
     "language": "en", "weather": "weather.home", "outside": "garden", "main_room": "living", "climate_modes": ["off", "heat_cool", "heat", "cool"],
-    "ignored_findings": ["light.garden_party"],
+    "ignored_findings": ["light.garden_party#offline"],
     "pages": { "health": "/house/health", "climate": "/house/climate" }
   },
   "rooms": {

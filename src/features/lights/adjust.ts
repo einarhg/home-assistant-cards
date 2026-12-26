@@ -28,6 +28,7 @@ function warmthHtml({ attributes: a = {} }: HassState) {
   const hi = Number(a.max_color_temp_kelvin || 6500);
   const kelvin = clamp(Number(a.color_temp_kelvin || Math.round((lo + hi) / 2)), lo, hi);
   const bar = levelBarHtml({
+    range: { lo, hi, value: kelvin },
     level: ((kelvin - lo) / (hi - lo || 1)) * 100, scale: WARMTH_SCALE, icon: 'mdi:thermometer', name: say('Warmth'), label: say('Colour temperature'),
     note: `${lo}K – ${hi}K`, value: `${kelvin}K`, attrs: { 'data-lv': 'ctk', 'data-lo': lo, 'data-hi': hi, 'data-step': 50 },
   });
@@ -40,6 +41,7 @@ function warmthHtml({ attributes: a = {} }: HassState) {
 function colourHtml({ attributes: { hs_color: hs } = {} }: HassState) {
   const hue = Array.isArray(hs) ? Math.round(hs[0]) : 30;
   const bar = levelBarHtml({
+    range: { lo: 0, hi: 360, value: hue },
     level: (hue / 360) * 100, scale: HUE_SCALE, icon: 'mdi:palette', name: say('Colour'), label: say('Colour'), value: '',
     attrs: { 'data-lv': 'colour', 'data-lo': 0, 'data-hi': 360 },
   });

@@ -8,7 +8,7 @@
 // when lit; dragLevel() adds .drag while dragged. The fill is an empty <b> first in the row; the rest sits
 // over it. An icon in a round well (the `icon` selector) glows in the light's colour when it is on.
 
-import { attributes, html, live } from './html.ts';
+import { attributes, html, live, nothing } from './html.ts';
 import type { Attributes, Html } from './html.ts';
 import { haIcon } from './icon.ts';
 import { INK, u } from './styles.ts';
@@ -19,6 +19,7 @@ export const levelBarCss = (sel: string, icon: string) =>
     `${sel}{position:relative;box-sizing:border-box;border-radius:${u(2)};background:rgba(255,255,255,.05);
       border:1px solid rgba(255,255,255,.07);overflow:hidden;cursor:pointer;touch-action:pan-y;user-select:none;
       -webkit-user-select:none;transition:border-color .4s}`,
+    `${sel}:focus-visible,${sel} .lvb-n:focus-visible{outline:3px solid currentColor;outline-offset:-3px}`,
     `${sel}.on{border-color:rgba(var(--lc),.38)}`,
     `${sel}>b{position:absolute;left:0;top:0;bottom:0;width:var(--lp,0%);
       background:linear-gradient(90deg,rgba(var(--lc),.12),rgba(var(--lc),.34));
@@ -81,6 +82,8 @@ interface LevelBarOptions {
   value?: string;
   label?: string;
   attrs?: Attributes;
+  range?: { lo: number; hi: number; value: number } | undefined;
+  disabled?: boolean;
   cls?: string;
   scale?: string;
   iconHtml?: Html;
@@ -92,10 +95,21 @@ interface LevelBarOptions {
 export function levelBarHtml(o: LevelBarOptions) {
   const level = Math.round(o.level);
   const look = `--lc:${(o.rgb || [255, 200, 140]).join(',')};--lp:${level}%${o.scale ? `;--scale:${o.scale}` : ''}`;
-  return html`<div class=${live(`lvb${o.on ? ' on' : ''}${o.scale ? ' grad' : ''}${o.cls ? ` ${o.cls}` : ''}`)} style=${live(look)} role="slider"
-    aria-label=${o.label || o.name} aria-valuenow=${live(level)} ${attributes(o.attrs ?? {})}>
+  // Keep switch and adjustment buttons outside the slider in the accessibility tree.
+  const child = !!(o.iconHtml || o.belowHtml || o.endHtml);
+  const enabled = !o.disabled && o.attrs?.inert == null;
+  const slider = {
+    role: 'slider', tabindex: 0, 'aria-label': o.label || o.name,
+    'aria-valuemin': o.range?.lo, 'aria-valuemax': o.range?.hi,
+  };
+  const now = o.range?.value ?? level;
+  const classes = `lvb${o.on ? ' on' : ''}${o.scale ? ' grad' : ''}${o.cls ? ' ' + o.cls : ''}`;
+  return html`<div class=${live(classes)} style=${live(look)} aria-valuenow=${!child && enabled ? live(now) : nothing}
+    ${attributes({ ...o.attrs, ...(!child && enabled && slider) })}>
     <b></b>${o.iconHtml ?? html`<span class="lvb-i">${haIcon(o.icon)}</span>`}
-    <span class="lvb-n">${o.name}${o.note ? html`<small>${o.note}</small>` : ''}</span>
+    <span class="lvb-n"
+      aria-valuenow=${child && enabled ? live(now) : nothing}
+      ${attributes(child && enabled ? slider : {})}>${o.name}${o.note ? html`<small>${o.note}</small>` : ''}</span>
     <span class="lvb-v" .textContent=${live(o.value ?? '')}></span>
     ${o.belowHtml ? html`<span class="lvb-b">${o.belowHtml}</span>` : ''}${o.endHtml ?? ''}</div>`;
 }
@@ -142,19 +156,42 @@ function isLevelPointer(event: Event): event is Event & LevelPointer {
     'clientX' in event && typeof event.clientX === 'number';
 }
 
-export function dragLevel(bar: LevelBar, ev: LevelPointer, { lo = 0, hi = 100, step = 1, onMove, onEnd }: DragOptions = {}) {
-  const id = ev.pointerId;
-  const valueAt = (e: LevelPointer) => Math.min(hi, lo + Math.round((fraction(bar, e.clientX) * (hi - lo)) / step) * step);
+const steps: Record<string, number> = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 };
+export function levelKey(key: string) {
+  return key === 'Home' || key === 'End' || Object.prototype.hasOwnProperty.call(steps, key);
+}
+
+export function bindLevelKeys(root: ShadowRoot, selector: string, apply: (bar: HTMLElement, ev: KeyboardEvent) => void) {
+  root.addEventListener('keydown', (ev) => {
+    if (!(ev instanceof KeyboardEvent) || !(ev.target instanceof HTMLElement) || !ev.target.matches('[role=slider]')) return;
+    const bar = ev.target.closest<HTMLElement>(selector);
+    if (!bar) return;
+    if (levelKey(ev.key)) apply(bar, ev);
+  });
+}
+
+export function dragLevel(bar: LevelBar, ev: LevelPointer | KeyboardEvent, { lo = 0, hi = 100, step = 1, onMove, onEnd }: DragOptions = {}) {
   let value: number | null = null;
-  const show = (e: LevelPointer) => {
-    const v = valueAt(e);
+  const slider = typeof HTMLElement !== 'undefined' && bar instanceof HTMLElement ? bar.querySelector('[role=slider]') ?? bar : bar;
+  const set = (v: number) => {
     if (v === value) return;
     value = v;
     const at = hi > lo ? Math.round(((v - lo) / (hi - lo)) * 100) : 0;
     bar.style.setProperty('--lp', `${at}%`);
-    bar.setAttribute('aria-valuenow', String(at));
-    if (onMove) onMove(v);
+    slider.setAttribute('aria-valuenow', String(v));
+    onMove?.(v);
   };
+  if ('key' in ev) {
+    if (!levelKey(ev.key) || !(ev.target instanceof HTMLElement)) return;
+    ev.preventDefault();
+    const current = Number(ev.target.getAttribute('aria-valuenow'));
+    const next = current + steps[ev.key]! * step;
+    set(ev.key === 'Home' ? lo : ev.key === 'End' ? hi : Math.min(hi, Math.max(lo, next)));
+    onEnd?.(value);
+    return;
+  }
+  const id = ev.pointerId;
+  const show = (e: LevelPointer) => set(Math.min(hi, lo + Math.round((fraction(bar, e.clientX) * (hi - lo)) / step) * step));
   bar.classList.add('drag');
   try {
     bar.setPointerCapture?.(id);

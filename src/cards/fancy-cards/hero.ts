@@ -49,6 +49,7 @@ class HeroCard extends FancyCard {
     const sun = { elevation: parseFloat(String(elevation ?? -30)), azimuth: parseFloat(String(azimuth ?? 180)) };
     const weather = stateOf(hass, home.weather) || '';
     const { temp: outside, fallback } = outsideReading(hass, home);
+    const description = home.weather ? say(fallback ? '{weather} forecast' : '{weather} outside', { weather: weatherName(weather) }) : '';
     const name = greetedName(hass, home);
     return html`<ha-card><div class="card">
         ${skyPicture(sun, skyPhase(sun.elevation), weather, lampsOn(hass, lampsOf(home)) > 0)}
@@ -58,10 +59,10 @@ class HeroCard extends FancyCard {
               <div class="greet">${greeting(hourNow(home))}${name ? ',' : ''}</div><div class="name">${name || say('Welcome home')}</div>
               <div class="date">${dateText(Date.now(), home)}</div>
             </div>
-            <div class="temp">
+            ${home.weather || home.outside ? html`<div class="temp">
               <div class="big">${outside == null ? '–' : Math.round(outside)}°</div>
-              <div class="wx">${say(fallback ? '{weather} forecast' : '{weather} outside', { weather: weatherName(weather) })}</div>
-            </div>
+              ${description ? html`<div class="wx">${description}</div>` : ''}
+            </div>` : ''}
           </div>
           <div class="chips">${homeFacts(hass, home).map(({ icon, text, tone, hint, tap }) =>
             html`<div class="chip ${tone}" ${attributes(tap ? { 'data-act': tap.do, 'data-id': tap.do === 'emptied' ? tap.appliance.id : tap.entity } : {})}>${
@@ -93,6 +94,7 @@ class HeroCard extends FancyCard {
         .chip[data-act]{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;
           transition:transform .12s,background .2s}
         .chip[data-act]:active{transform:scale(.95)}
+        @media(prefers-reduced-motion:reduce){svg *{animation:none!important}}
         @media(max-width:520px){.big{font-size:48px}.name{font-size:28px}}`;
 
   override onAction({ act, id = '' }: DOMStringMap) {

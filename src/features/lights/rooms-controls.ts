@@ -7,6 +7,7 @@ import { brightnessTargets, hasColorTemp, lightMembers, switchLights } from '../
 import type { ServiceData } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
 import type { HomeLamp } from '../../home/home.ts';
+import { bindLevelKeys } from '../../ui/level-bar.ts';
 import { bindHold } from '../../ui/hold.ts';
 import { toggleLamp, toggleRoom } from './controls.ts';
 import type { LightHost } from './controls.ts';
@@ -53,6 +54,16 @@ export class RoomControls {
         default: return room && uses.pick(room);
       }
     };
+    card.shadowRoot.addEventListener('keydown', (event) => {
+      if (!(event instanceof KeyboardEvent) || !['Enter', ' '].includes(event.key) || !(event.target instanceof HTMLElement)) return;
+      if (!event.target.matches('[role=slider]')) return;
+      const bar = event.target.closest<HTMLElement>('[data-rooms=bar]');
+      if (bar) {
+        event.preventDefault();
+        act(bar);
+      }
+    });
+    bindLevelKeys(card.shadowRoot, '[data-rooms=bar]', (bar, ev) => this.drag(bar, row(bar), ev));
     bindHold(card.shadowRoot, '[data-rooms][data-i]', (el) => {
       const [room, one] = [row(el), lamp(el)];
       if (one) uses.adjust(one);
@@ -70,7 +81,7 @@ export class RoomControls {
     this.dragging = false;
   }
 
-  private drag(bar: HTMLElement, row: LightRow | undefined, ev: PointerEvent) {
+  private drag(bar: HTMLElement, row: LightRow | undefined, ev: PointerEvent | KeyboardEvent) {
     const { card, uses } = this;
     const { ids } = roomLights(card.hass, row?.lamps);
     if (!brightnessTargets(card.hass, ids).length) return;

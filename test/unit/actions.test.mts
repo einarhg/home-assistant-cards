@@ -14,7 +14,7 @@ async function tap(run: string, state: string, { confirm = false, times = 1 } = 
     async report(request: PromiseLike<boolean>, message: string) { if (await request) said.push(message); },
   };
   const armed = new ConfirmTap(() => {});
-  for (let n = 0; n < times; n++) runAction(card, { run, name: 'Goodnight', message: 'Sleep well', show: [], confirm }, armed);
+  for (let n = 0; n < times; n++) runAction(card, { run, key: run, name: 'Goodnight', message: 'Sleep well', show: [], confirm }, armed);
   armed.clear();
   await new Promise((done) => { setImmediate(done); });
   return [sent, said];

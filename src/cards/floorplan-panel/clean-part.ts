@@ -8,7 +8,7 @@ import { Pending } from '../../core/pending.ts';
 import { say, sayCount } from '../../core/say.ts';
 import type { Appliance } from '../../devices/appliance/index.ts';
 import { batteryRing, robotSvg } from '../../devices/vacuum/drawing.ts';
-import { canDo, isBusy, moduleOf, readVacuum, roomZones, vacuumColour, vacuumSummary } from '../../devices/vacuum/index.ts';
+import { canDo, isBusy, mapNow, moduleOf, readVacuum, roomZones, vacuumColour, vacuumSummary } from '../../devices/vacuum/index.ts';
 import type { Vacuum, VacuumCommand, VacuumState } from '../../devices/vacuum/index.ts';
 import { createLaundryPanel } from '../../features/laundry/panel.ts';
 import { devicesOf } from '../../home/home.ts';
@@ -37,6 +37,7 @@ export class CleanPart {
   picked = new Set<string>();
   /** Whose ids they are. Another robot, or the same one after its settings changed, has them for other rooms. */
   private pickedFor: Vacuum | undefined;
+  private mapId: string | undefined;
   private pending = new Pending();
   private washers: ReturnType<typeof createLaundryPanel> | null = null;
   /** The robot shown, when it was picked by hand. */
@@ -124,11 +125,12 @@ export class CleanPart {
       case 'parts':
         return card.popup.open(vacuum, value);
       case 'go': {
-        const all = this.zones;
-        if (!this.picked.size) this.picked = new Set(all);
+        const zones = [...this.picked];
+        this.checkPicks();
+        if (zones.length !== this.picked.size || zones.some((id) => !this.zones.includes(id))) return card.redraw();
         this.sentAt = Date.now();
         // One command takes several rooms.
-        return this.run(this.picked.size < all.length ? { do: 'rooms', zones: [...this.picked] } : { do: 'start' });
+        return this.run(zones.length ? { do: 'rooms', zones } : { do: 'start' });
       }
       case 'pause':
       case 'resume':
@@ -160,12 +162,18 @@ export class CleanPart {
   /** Forgets the picks that are no rooms of this robot: nothing on the screen would say that it cleans them. */
   private checkPicks() {
     const { picked, vacuum } = this;
-    if (this.pickedFor !== vacuum) picked.clear();
+    const id = vacuum && mapNow(this.card.hass, vacuum)?.id;
+    if (this.pickedFor !== vacuum) {
+      picked.clear();
+      this.mapId = undefined;
+    }
+    if (id && this.mapId && id !== this.mapId) picked.clear();
+    if (id) this.mapId = id;
     this.pickedFor = vacuum;
     if (!picked.size) return;
     const { zones } = this;
     // None at all: the robot is away for a moment.
-    if (zones.length) for (const id of picked) if (!zones.includes(id)) picked.delete(id);
+    if (zones.length || this.vacuum && mapNow(this.card.hass, this.vacuum)) for (const id of picked) if (!zones.includes(id)) picked.delete(id);
   }
 
   draw() {
@@ -216,8 +224,7 @@ export class CleanPart {
   private vacuumHtml(vacuum: Vacuum, robot: VacuumState, busy: boolean, here: MapRoom | undefined) {
     const { card, names, preparing, vacuums } = this;
     const waiting = !busy && !preparing;
-    const everywhere = this.picked.size === this.zones.length;
-    const rooms = everywhere && names.length ? say('Everywhere') : sentence(names);
+    const rooms = sentence(names);
     const what = rooms || (busy ? '' : say(this.zones.length ? 'Tap rooms on the map' : 'Everywhere'));
     const pressed = robot.text === this.sentText ? card.vacuumControl.busy(vacuum) : '';
     const colour = vacuumColour(robot);
@@ -226,7 +233,7 @@ export class CleanPart {
         : robot.docked && !robot.cleaning ? say('On the dock') : vacuumSummary(robot, card.home.units);
     const robots = vacuums.map((v) => html`<button class=${v === vacuum ? 'on' : ''} data-cl="robot" data-e=${v.id}>${v.name}</button>`);
     const clear = waiting && names.length ? html`<button class="pill" data-cl="clear">${say('Clear [button]')}</button>` : '';
-    const start = !names.length || everywhere ? say('Clean everywhere') : this.picked.size === 1 ? say('Clean {rooms:lower}', { rooms })
+    const start = !names.length ? say('Clean everywhere') : this.picked.size === 1 ? say('Clean {rooms:lower}', { rooms })
       : sayCount(names.length, 'Clean {n} room|Clean {n} rooms');
     return html`${robots.length > 1 ? html`<div class="seg" role="group" aria-label=${say('Robot')}>${robots}</div>` : ''}
       <div class="cl-top">${robotSvg(vacuum.name, robot.cleaning, colour)}<div class="rc-grow">

@@ -50,7 +50,14 @@ export function drawCloth(el: HTMLElement | SVGElement, hass: HassStates | undef
     for (const part of paths) part.setAttribute('d', path);
   };
   const travel = canMove() ? coverTravel(hass, cover) : null;
-  if (!travel) return put(coverPosition(hass, entity));
+  if (!travel) {
+    const position = coverPosition(hass, entity);
+    if (position === null) {
+      for (const path of paths) path.removeAttribute('d');
+      return;
+    }
+    return put(position);
+  }
   const fresh = !first.getAttribute('d');
   if (fresh) {
     put(travel.now);

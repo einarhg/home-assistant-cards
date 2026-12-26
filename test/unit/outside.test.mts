@@ -7,7 +7,7 @@ import type { ForecastEntry } from '../../src/devices/weather.ts';
 import { cloudPace } from '../../src/features/floorplan/outside/clouds.ts';
 import { haste, layersOf, slant } from '../../src/features/floorplan/outside/falling.ts';
 import { glassOf, lookOf } from '../../src/features/floorplan/outside/look.ts';
-import { snowColours, snowLying } from '../../src/features/floorplan/outside/lying.ts';
+import { REMEMBERED, snowColours, snowLying, trimWeather } from '../../src/features/floorplan/outside/lying.ts';
 import type { Spell } from '../../src/features/floorplan/outside/lying.ts';
 import { BEAT, gliding } from '../../src/features/floorplan/outside/motion.ts';
 import { FIELD, field } from '../../src/features/floorplan/outside/noise.ts';
@@ -167,4 +167,15 @@ test('the clouds’ shape repeats at its edges, and covers as much as is asked',
     usual += Math.abs(heights[y * FIELD + 100]! - heights[y * FIELD + 101]!);
   }
   assert.ok(seam < 1.6 * usual, `${seam} at the seam, ${usual} elsewhere`);
+});
+
+test('a display with no recorder keeps only a week and the reading at its start', () => {
+  const hour = 3600000;
+  const spells: Spell[] = [];
+  for (let i = 1; i <= 1000; i++) {
+    spells.push({ at: i * hour, condition: 'snowy', warmth: -1 });
+    trimWeather(spells, i * hour);
+  }
+  assert.equal(spells.length, REMEMBERED / hour + 1);
+  assert.equal(spells[0]?.at, 1000 * hour - REMEMBERED);
 });

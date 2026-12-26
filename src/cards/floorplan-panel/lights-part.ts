@@ -98,7 +98,9 @@ export class LightsPart {
     if (!this.open || !row) return '';
     const room = home.lit.find(({ id }) => id === row.id);
     const group = room ? [room.light, ...room.moreLights] : [];
-    const shown = [...lightMembers(hass, group), ...sceneIds(hass, row)];
+    // The summary and the open list both display levels for every row, including rooms without drawn lamps.
+    const all = this.rows.flatMap(({ lamps }) => lamps.flatMap(({ lights }) => lights));
+    const shown = [...new Set([...all, ...lightMembers(hass, [...all, ...group]), ...sceneIds(hass, row)])];
     return JSON.stringify([row.id, card.sigOf(hass, shown), group.map((id) => attrOf(hass, id, 'entity_id'))]);
   }
 

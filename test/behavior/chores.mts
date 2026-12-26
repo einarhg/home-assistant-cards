@@ -21,6 +21,30 @@ async function pickKitchen(page: Page) {
 
 export const chores: Behavior[] = [
   {
+    name: 'even all the mapped zones can be a subset of a home', scenario: 'now',
+    async check(page) {
+      await page.evaluate(() => window.changeHome({ 'devices.0.rooms': { kitchen: 11 } }));
+      await pickKitchen(page);
+      const { sent } = await cleaning(page);
+      assert.equal(sent.length, 1);
+      assert.match(sent[0]!, /"11"/);
+    },
+  },
+  {
+    name: 'a new map reusing a zone number cannot inherit the room', scenario: 'now',
+    async check(page) {
+      await pickKitchen(page);
+      await page.evaluate(() => {
+        const { card } = window.testCard(), h = card.hass, id = 'vacuum.demo_robot_robot_cleaner';
+        const layout = { rooms: [{ id: 11 }, { id: 12 }], map_uid: 2 };
+        card.hass = { ...h, states: { ...h.states, [id]: { state: 'docked', attributes: { 'vacuum.room_information': JSON.stringify(layout) } } } };
+      });
+      assert.equal(await page.locator('.rchip.pick').count(), 0);
+      assert.equal(await page.locator('.rchip.no', { hasText: 'Kitchen' }).count(), 1);
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+    },
+  },
+  {
     name: 'the robot drives on from where it was when its card is drawn again', scenario: 'chores-cleaning',
     async check(page) {
       const { before, after, battery } = await page.evaluate(async () => {

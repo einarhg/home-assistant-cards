@@ -2,6 +2,7 @@
 // rings is an automation there (home-assistant/wake-up.yaml), so it does when no card is open.
 
 import { isMissing, stateObj } from '../../core/ha.ts';
+import { say } from '../../core/say.ts';
 import { Pending } from '../../core/pending.ts';
 import { dateText, timeText, weekMoment } from '../../core/time.ts';
 import type { Room } from '../../home/home.ts';
@@ -38,12 +39,23 @@ export type Does = 'covers' | 'lights';
 export type Amount = 'brightness' | 'minutes';
 
 export class AlarmControl {
-  private card: Pick<CardHost, 'home' | 'hass' | 'call' | 'redraw'>;
+  private card: Pick<CardHost, 'home' | 'hass' | 'call' | 'redraw' | 'toast'>;
   /** What was just set here, until Home Assistant says the same. */
   private pending = new Pending();
+  private writes = new Map<string, Promise<boolean>>();
+  private arming = new Set<string>();
+  private generation = 0;
 
   constructor(card: AlarmControl['card']) {
     this.card = card;
+  }
+
+  /** The panel has closed or its settings have changed. Don't issue delayed commands for its old helpers. */
+  cancel() {
+    this.generation++;
+    this.arming.clear();
+    this.writes.clear();
+    this.pending = new Pending();
   }
 
   /** Everything there is to show. What the alarm of this room has no helper for is null: only its automation knows it. */
@@ -75,7 +87,7 @@ export class AlarmControl {
   private switchOf(id: string | undefined) {
     if (!id) return null;
     const state = this.pending.value(this.card.hass, id);
-    return { on: state === 'on', offline: isMissing(state) };
+    return { on: state === 'on' || this.arming.has(id), offline: isMissing(state) };
   }
 
   private amountOf(id: string | undefined) {
@@ -86,19 +98,42 @@ export class AlarmControl {
   }
 
   /** So many minutes later, or earlier. Whoever sets an alarm wants it to ring, so that turns it on. */
-  move(alarm: Alarm, index: number, by: number) {
+  async move(alarm: Alarm, index: number, by: number) {
     const clock = clocksOf(alarm)[index];
     const { at, on } = clock ? this.clock(clock) : { at: null, on: false };
     if (!clock || at == null) return;
     const time = stateAt((at + by + DAY) % DAY);
-    this.set(clock.time, time, 'input_datetime', 'set_datetime', { time });
-    if (!on) this.flip(clock.active);
+    const { active, time: id } = clock;
+    const generation = this.generation;
+    if (!on) this.arming.add(active);
+    // Keep successive clock writes in order, even when a slow service overlaps the next tap.
+    const last = this.writes.get(id);
+    const write = () => this.card.call('input_datetime', 'set_datetime', { entity_id: id, time });
+    this.pending.set(id, time);
+    const request = this.pending.track(this.card, id, last ? last.then(() => this.generation === generation && write()) : write());
+    this.writes.set(id, request);
+    this.card.redraw();
+    const ok = await request;
+    if (this.writes.get(id) !== request) return;
+    this.writes.delete(id);
+    const arm = this.arming.delete(active);
+    const now = this.switchOf(active);
+    if (ok && arm && now && !now.on) {
+      const enabled = !now.offline && await this.flip(active);
+      if (!enabled && generation === this.generation) this.card.toast(say('Time saved, but the alarm could not be turned on'));
+    } else this.card.redraw();
   }
 
   /** Turns one of its clocks on or off. */
   toggle(alarm: Alarm, index: number) {
     const clock = clocksOf(alarm)[index];
-    if (clock && !this.clock(clock).offline) this.flip(clock.active);
+    if (!clock || this.clock(clock).offline) return;
+    if (this.arming.delete(clock.active)) return this.card.redraw();
+    if (this.writes.has(clock.time) && !this.switchOf(clock.active)?.on) {
+      this.arming.add(clock.active);
+      return this.card.redraw();
+    }
+    this.flip(clock.active);
   }
 
   /** Whether it opens the curtains, or raises the lights. */
@@ -114,12 +149,14 @@ export class AlarmControl {
 
   private flip(id: string | undefined) {
     const now = this.switchOf(id);
-    if (id && now && !now.offline) this.set(id, now.on ? 'off' : 'on', 'input_boolean', now.on ? 'turn_off' : 'turn_on');
+    if (!id || !now || now.offline) return false;
+    return this.set(id, now.on ? 'off' : 'on', 'input_boolean', now.on ? 'turn_off' : 'turn_on');
   }
 
   private set(id: string, state: string, domain: string, service: string, data = {}) {
     this.pending.set(id, state);
-    void this.pending.track(this.card, id, this.card.call(domain, service, { entity_id: id, ...data }));
+    const request = this.pending.track(this.card, id, this.card.call(domain, service, { entity_id: id, ...data }));
     this.card.redraw();
+    return request;
   }
 }

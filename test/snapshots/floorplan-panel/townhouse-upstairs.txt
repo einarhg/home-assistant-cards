@@ -249,37 +249,37 @@
 <path class="cloth" d="M100 792L173 792"></path>
 <path class="fold" d="M100 792L173 792"></path></g></g></svg>
 <div id="over" class="over">
-<div id="rc0" class="rchip" data-room="0" style="left:21.324%;top:23.529%">
+<div id="rc0" class="rchip" data-room="0" role="button" style="left:21.324%;top:23.529%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Bathroom</div>
 <div id="rv0" class="v" style="color: rgb(255, 174, 89);">74.3° · 52%</div></div>
-<div id="rc1" class="rchip" data-room="1" style="left:64.706%;top:34.118%">
+<div id="rc1" class="rchip" data-room="1" role="button" style="left:64.706%;top:34.118%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Study</div>
 <div id="rv1" class="v" style="color: rgb(255, 185, 93);">73.4°</div></div>
-<div id="rc2" class="rchip sm" data-room="2" style="left:50.000%;top:45.294%">
+<div id="rc2" class="rchip sm" data-room="2" role="button" style="left:50.000%;top:45.294%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Landing</div>
 <div id="rv2" class="v"></div></div>
-<div id="rc3" class="rchip sel" data-room="3" style="left:28.676%;top:87.059%">
+<div id="rc3" class="rchip sel" data-room="3" role="button" style="left:28.676%;top:87.059%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Bedroom</div>
 <div id="rv3" class="v" style="color: rgb(84, 223, 189);">66.4°</div></div>
-<div id="rc4" class="rchip sm" data-room="4" style="left:70.588%;top:87.059%">
+<div id="rc4" class="rchip sm" data-room="4" role="button" style="left:70.588%;top:87.059%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Kids’ room</div>
 <div id="rv4" class="v"></div></div>
-<div id="fx0-0" class="fx" data-fx="0-0" style="left: 31.618%; top: 12.941%; --lc: 255,200,97;" title="Mirror">
+<div id="fx0-0" class="fx" data-fx="0-0" role="button" style="left: 31.618%; top: 12.941%; --lc: 255,200,97;" tabindex="0" title="Mirror">
 <ha-icon icon="mdi:mirror"></ha-icon></div>
-<div id="fx1-0" class="fx" data-fx="1-0" style="left: 86.765%; top: 11.765%; --lc: 255,200,97;" title="Desk">
+<div id="fx1-0" class="fx" data-fx="1-0" role="button" style="left: 86.765%; top: 11.765%; --lc: 255,200,97;" tabindex="0" title="Desk">
 <ha-icon icon="mdi:desk-lamp"></ha-icon></div>
-<div id="fx2-0" class="fx" data-fx="2-0" style="left: 26.471%; top: 44.706%; --lc: 255,200,97;" title="Landing">
+<div id="fx2-0" class="fx" data-fx="2-0" role="button" style="left: 26.471%; top: 44.706%; --lc: 255,200,97;" tabindex="0" title="Landing">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx3-0" class="fx" data-fx="3-0" style="left: 28.676%; top: 65.882%; --lc: 255,200,97;" title="Ceiling">
+<div id="fx3-0" class="fx" data-fx="3-0" role="button" style="left: 28.676%; top: 65.882%; --lc: 255,200,97;" tabindex="0" title="Ceiling">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></div>
-<div id="fx3-1" class="fx" data-fx="3-1" style="left: 46.324%; top: 75.294%; --lc: 255,200,97;" title="Bedside">
+<div id="fx3-1" class="fx" data-fx="3-1" role="button" style="left: 46.324%; top: 75.294%; --lc: 255,200,97;" tabindex="0" title="Bedside">
 <ha-icon icon="mdi:lamp"></ha-icon></div>
-<div id="fx4-0" class="fx on" data-fx="4-0" style="left: 72.059%; top: 68.235%; --lc: 140,110,255;" title="Star lamp · 35%">
+<div id="fx4-0" class="fx on" data-fx="4-0" role="button" style="left: 72.059%; top: 68.235%; --lc: 140,110,255;" tabindex="0" title="Star lamp · 35%">
 <ha-icon icon="mdi:star"></ha-icon></div>
 <div id="bd-robot-up" class="bd act" data-dock="robot-up" data-kind="vacuum" style="left:10.294%;top:44.706%">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl">Cleaning</span></div>
@@ -346,10 +346,10 @@
 <div class="wx-c">Partly cloudy</div>
 <div class="rc-s">Wind 9 mph · 60% humidity</div></div></div></div>
 <div id="rc-vac" class="card rc">
-<button class="pb rc-vb" aria-label="Clean everywhere" data-robot="robot-down" data-vac="all"><span class="rc-vi">
+<button class="pb rc-vb" aria-label="Clean everywhere · Dusty" data-robot="robot-down" data-vac="all"><span class="rc-vi">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">Dusty everywhere</span><span class="rc-vs">Docked</span></span>
 <ha-icon class="rc-vc" icon="mdi:play"></ha-icon></button>
-<button class="pb rc-vb go" aria-label="Send the vacuum home" data-robot="robot-up" data-vac="home"><span class="rc-vi">
+<button class="pb rc-vb go" aria-label="Send the vacuum home · Sweeps" data-robot="robot-up" data-vac="home"><span class="rc-vi">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">Send Sweeps home</span><span class="rc-vs">Cleaning · 64%</span></span>
 <ha-icon class="rc-vc" icon="mdi:home-import-outline"></ha-icon></button></div>
 <div id="rc-act" class="card rc">
@@ -434,19 +434,19 @@
 <ha-icon icon="mdi:play"></ha-icon></button>
 <button class="pill" data-act="more" data-e="media_player.bedroom">More</button></div></div></div>
 <div class="lamps">
-<div class="lvb all" aria-label="Bedroom brightness" aria-valuenow="0" data-light="bar" data-n="all" role="slider" style="--lc:255,200,140;--lp:0%"><b></b>
+<div class="lvb all" data-light="bar" data-n="all" style="--lc:255,200,140;--lp:0%"><b></b>
 <button class="lvb-i" aria-label="Toggle Bedroom lights" data-light="switch" data-n="all">
-<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n">All lights</span><span class="lvb-v">Off</span>
+<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n" aria-label="Bedroom brightness" aria-valuenow="0" role="slider" tabindex="0">All lights</span><span class="lvb-v">Off</span>
 <button class="lvb-t" aria-label="Colour of Bedroom lights" data-light="adjust" data-n="all">
 <ha-icon icon="mdi:tune-variant"></ha-icon></button></div>
-<div class="lvb" aria-label="Ceiling brightness" aria-valuenow="0" data-light="bar" data-n="0" role="slider" style="--lc:255,200,97;--lp:0%"><b></b>
+<div class="lvb" data-light="bar" data-n="0" style="--lc:255,200,97;--lp:0%"><b></b>
 <button class="lvb-i" aria-label="Toggle Ceiling" data-light="switch" data-n="0">
-<ha-icon icon="mdi:ceiling-light"></ha-icon></button><span class="lvb-n">Ceiling</span><span class="lvb-v">Off</span>
+<ha-icon icon="mdi:ceiling-light"></ha-icon></button><span class="lvb-n" aria-label="Ceiling brightness" aria-valuenow="0" role="slider" tabindex="0">Ceiling</span><span class="lvb-v">Off</span>
 <button class="lvb-t" aria-label="Colour of Ceiling" data-light="adjust" data-n="0">
 <ha-icon icon="mdi:tune-variant"></ha-icon></button></div>
-<div class="lvb" aria-label="Bedside brightness" aria-valuenow="0" data-light="bar" data-n="1" role="slider" style="--lc:255,200,97;--lp:0%"><b></b>
+<div class="lvb" data-light="bar" data-n="1" style="--lc:255,200,97;--lp:0%"><b></b>
 <button class="lvb-i" aria-label="Toggle Bedside" data-light="switch" data-n="1">
-<ha-icon icon="mdi:lamp"></ha-icon></button><span class="lvb-n">Bedside</span><span class="lvb-v">Off</span>
+<ha-icon icon="mdi:lamp"></ha-icon></button><span class="lvb-n" aria-label="Bedside brightness" aria-valuenow="0" role="slider" tabindex="0">Bedside</span><span class="lvb-v">Off</span>
 <button class="lvb-t" aria-label="Colour of Bedside" data-light="adjust" data-n="1">
 <ha-icon icon="mdi:tune-variant"></ha-icon></button></div></div></div></div>
 <div id="wpop" class="ov wpop">
@@ -473,7 +473,7 @@
 [6] data-e=media_player.bedroom data-act=more "More"
   tap 1: more-info media_player.bedroom
 [7] data-n=1 data-light=adjust ""
-  tap 1: html -0 +27 e5f4cf14
+  tap 1: html -0 +27 3e07cf0f
     + <dialog class="adjust" open="">
     + <div class="ad-top" style="--g:#ffc861">
     + <button class="pw" aria-label="Toggle Bedside" data-light="power">

@@ -186,3 +186,19 @@ test('in a folder every module is a file, and one that is gone from the settings
   writeSettings(name, settings);
   assert.deepEqual(readSettings(name), settings);
 });
+
+test('a non-callable override is rejected before it can replace a working reader', async (t) => {
+  const said = await use(t, { broken: 'export default () => ({ read: null })', invalid: 'export default () => ({ call: false })' });
+  assert.equal(moduleOf({ ...robot, module: 'broken' }), anyVacuum);
+  assert.equal(moduleOf({ ...robot, module: 'invalid' }), anyVacuum);
+  assert.match(said().join(' '), /read must be a function.*call must be a function/);
+});
+
+test('rejecting a library request does not send it a second time through the base', async (t) => {
+  await use(t, { 'music-assistant': 'export default () => ({ open: async h => { h.asked++; throw new Error("Offline"); } })' });
+  const hass = { asked: 0, callWS: () => { throw new Error('Asked twice'); } };
+  const module = libraryOf({ module: 'music-assistant' })!;
+  await assert.rejects(module.open(hass as never, 'media_player.one', { id: 'one', type: 'music' }), /Offline/);
+  assert.equal(hass.asked, 1);
+  assert.equal(libraryOf({ module: 'music-assistant' }), module);
+});

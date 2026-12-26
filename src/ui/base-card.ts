@@ -33,7 +33,7 @@ import type { HassServices, HassStates, ServiceData } from '../core/ha.ts';
 import { homeStore } from '../home/store.ts';
 import type { SettingsHass } from '../home/store.ts';
 import { unknownOption } from '../home/home.ts';
-import type { Home } from '../home/home.ts';
+import type { Home, Kind } from '../home/home.ts';
 import { optionHtml, troubleHtml, troubleNotice } from './trouble.ts';
 import type { Word } from '../core/languages.ts';
 import { say } from '../core/say.ts';
@@ -54,6 +54,7 @@ declare global {
 
 export abstract class BaseCard<C extends object = Record<string, unknown>, H extends CardHass = CardHass> extends HTMLElement {
   protected abstract get defaults(): C;
+  protected deviceKind?: Kind;
   static styles = '';
   static actionKey = 'a';
   /** For a card that has something to say while there are no settings, or wrong ones. */
@@ -136,7 +137,18 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
   }
 
   /** Starts the card over with the home and options there are now. */
+  protected optionProblem(_options: Partial<C>): string | undefined { return undefined; }
+
   private begin() {
+    try {
+      this.beginCard();
+    } catch (error) {
+      this.resolved = undefined;
+      this.failure(error);
+    }
+  }
+
+  private beginCard() {
     if (!this.given) return;
     this.setRunning(false);
     this.resolved = undefined;
@@ -147,7 +159,12 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
       draw(troubleHtml(homeStore.trouble), this.shadowRoot);
       return;
     }
-    const wrong = homeStore.home && unknownOption(homeStore.home, this.given);
+    const invalid = this.optionProblem(this.given);
+    if (invalid) {
+      draw(html`<div class="trouble" role="alert">${invalid}</div>`, this.shadowRoot);
+      return;
+    }
+    const wrong = homeStore.home && unknownOption(homeStore.home, this.given, this.deviceKind);
     if (wrong) {
       draw(optionHtml(wrong), this.shadowRoot);
       return;
@@ -254,12 +271,16 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
         return this.drawAll();
       }
     } catch (e) {
-      this.drawnAs = null;
-      const text = say('Card error: {message}', { message: e instanceof Error ? e.message : '' });
-      draw(html`<div style="padding:16px;color:#f66">${text}</div>`, this.shadowRoot, { anew: true });
-      return tellFailure(this.localName, e);
+      return this.failure(e);
     }
     this.quietUpdate();
+  }
+
+  private failure(e: unknown) {
+    this.drawnAs = null;
+    const text = say('Card error: {message}', { message: e instanceof Error ? e.message : '' });
+    draw(html`<div style="padding:16px;color:#f66">${text}</div>`, this.shadowRoot, { anew: true });
+    tellFailure(this.localName, e);
   }
 
   /** The signature. Entity data that is incomplete may have none: then the card is drawn all the same. */

@@ -1229,8 +1229,10 @@ export const floorplanPanel: Behavior[] = [
         fold.getBBox();
         says('opening', 0, 4);
         const late = [Math.round(Number(moves()[0]?.[0]) / 1e3), reach()];
+        if (!CSS.supports('d', 'path("M0 0")')) return { fallback: true, open, closed, rest, closing };
         return { open, closing, half, arrived, closed, stopped, rest, late };
       });
+      if ('fallback' in seen) return assert.deepEqual(seen, { fallback: true, open: 23, closed: 105, rest: 80, closing: [] });
       assert.deepEqual(seen, {
         open: 23, closing: [[10_000, 'linear']], half: 64, arrived: [[10_000, 'linear']], closed: 105, stopped: [[800, 'ease']], rest: 80, late: [6, 72],
       });

@@ -12,7 +12,7 @@ import { roomScenes } from '../../devices/light/scenes.ts';
 import { filmOn, filmSetup } from '../../devices/player/film.ts';
 import { dangerOf, detectorsOf, wordsOf } from '../../devices/detector.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
-import { readVacuum, roomZones } from '../../devices/vacuum/index.ts';
+import { mapChange, readVacuum, roomZones } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { lampsIn, lightRows } from '../../features/lights/model.ts';
 import { readPlayer } from '../../features/music/music.ts';
@@ -150,15 +150,18 @@ export function homePage(
     scenes: room.favourites,
     covers: readCovers(hass, home, room),
     films: home.films && (home.films.name ?? say('Movie night')),
-    vacuums: vacuums.map((vacuum) => {
+    vacuums: vacuums.filter((vacuum) => {
+      const change = mapChange(hass, vacuum);
+      return !change || readVacuum(hass, vacuum).cleaning || (!change.another && !change.gone.includes(room.id));
+    }).map((vacuum) => {
       const state = readVacuum(hass, vacuum);
       return {
         id: vacuum.id, cleaning: state.cleaning, single: zoneOf(hass, home, room, vacuum) != null,
         text: pressed(vacuum) || (state.offline && isMissing(stateOf(hass, vacuum.entities?.status)) ? '–' : state.text),
       };
     }),
-    actions: actionsOn(home, 'room-panel', room).map(({ run, name, icon = 'mdi:gesture-tap-button' }) =>
-      ({ run, icon, on: stateOf(hass, run) === 'on', name: armed === run ? say('Tap again') : name })),
+    actions: actionsOn(home, 'room-panel', room).map(({ run, key, name, icon = 'mdi:gesture-tap-button' }) =>
+      ({ key, icon, on: stateOf(hass, run) === 'on', name: armed === key ? say('Tap again') : name })),
     // the player while something is loaded, in the humidity's place
     player: player && !readPlayer(hass, player).idle ? player : null,
     humidity: roomReadings(hass, room).humidity,
@@ -181,7 +184,7 @@ export function readLights(hass: States | undefined, home: Home, room: Room) {
     ...backdrop(hass, home),
     name: room.name,
     lamps,
-    warmth: ids.length ? { ids, lo, hi, level: Math.round(((kelvin - lo) / (hi - lo || 1)) * 100) } : null,
+    warmth: ids.length ? { ids, lo, hi, value: Math.round(kelvin), level: Math.round(((kelvin - lo) / (hi - lo || 1)) * 100) } : null,
     scenes: hass ? roomScenes(hass, room) : [],
   };
 }

@@ -4,6 +4,64 @@ import { setState, singleTap } from './common.mts';
 import type { Behavior } from './common.mts';
 
 export const mapActions: Behavior[] = [
+  {
+    name: 'an unavailable curtain cannot be toggled from the plan', scenario: 'now',
+    async check(page) {
+      await setState(page, 'cover.demo_curtain', 'unavailable');
+      const cloth = page.locator('#ct-curtain-1 .fold').first();
+      assert.equal(await cloth.getAttribute('d'), null);
+      await cloth.dispatchEvent('click');
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+    },
+  },
+  {
+    name: 'one Lights tab opens by itself and tracks other rooms without drawn lamps', scenario: 'now',
+    async check(page) {
+      await page.evaluate(() => window.changeHome({
+        'home.tabs': ['lights'], 'plan.floors.0.rooms.kitchen.lamps': [], 'plan.floors.0.rooms.living.lamps': [],
+      }));
+      assert.equal(await page.locator('[data-tab]').count(), 0);
+      await page.locator('[data-overlay=lights]').click();
+      await page.locator('#overlay.moving').waitFor({ state: 'detached' });
+      const kitchen = page.locator('#lights-rooms .lvb', { hasText: 'Kitchen' }).first();
+      await page.evaluate(() => {
+        const { card } = window.testCard(), h = card.hass;
+        card.hass = { ...h, states: { ...h.states, 'light.demo_kitchen': { state: 'on', attributes: { brightness: 173 } } } };
+      });
+      assert.equal(await kitchen.locator('.lvb-v').textContent(), '68%');
+    },
+  },
+  {
+    name: 'the map can select a room and a lamp with the keyboard', scenario: 'now',
+    async check(page) {
+      await page.locator('.head [data-tab=lights]').click();
+      const room = page.locator('.rchip', { hasText: 'Kitchen' });
+      assert.equal(await room.getAttribute('tabindex'), '0');
+      await room.press('Enter');
+      const lamp = page.locator('.fx:visible').first();
+      assert.equal(await lamp.getAttribute('role'), 'button');
+      await lamp.press('Space');
+      assert.match((await page.evaluate(() => window.calls))[0]!, /^light\./);
+    },
+  },
+  {
+    name: 'one script can have buttons on both screens with independent confirmation', scenario: 'now',
+    async check(page) {
+      await page.evaluate(() => {
+        const run = 'script.demo_goodnight';
+        return window.changeHome({ actions: [
+          { run, name: 'Direct', show: ['room-panel'] }, { run, name: 'First', confirm: true }, { run, name: 'Second', confirm: true },
+        ] });
+      });
+      const buttons = page.locator('button[data-action]');
+      for (const index of [0, 1]) {
+        await buttons.nth(index).click();
+        assert.deepEqual(await page.evaluate(() => window.calls), []);
+      }
+      await buttons.nth(1).click();
+      assert.deepEqual(await page.evaluate(() => window.calls), ['script.turn_on {"entity_id":"script.demo_goodnight"}']);
+    },
+  },
   singleTap('[data-action="script.demo_goodnight"]', 'Goodnight', 'script.turn_on {"entity_id":"script.demo_goodnight"}', 'now'),
   singleTap('[data-action="script.demo_open_downstairs_door"]', 'Downstairs', 'script.turn_on {"entity_id":"script.demo_open_downstairs_door"}', 'now'),
   // It runs there, so a tap stops it.

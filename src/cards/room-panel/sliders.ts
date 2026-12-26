@@ -3,7 +3,7 @@
 
 import { dragBrightness } from '../../devices/light/brightness.ts';
 import { dragDial } from '../../features/climate/dial.ts';
-import { dragLevel } from '../../ui/level-bar.ts';
+import { bindLevelKeys, dragLevel } from '../../ui/level-bar.ts';
 import { amountText } from './alarm.ts';
 import type { RoomPanel } from './index.ts';
 
@@ -15,6 +15,7 @@ export class Sliders {
 
   constructor(card: RoomPanel) {
     this.card = card;
+    bindLevelKeys(card.shadowRoot, '.lvb', (bar, ev) => this.press(ev, bar));
     card.shadowRoot.addEventListener('pointerdown', (ev) => {
       if (ev instanceof PointerEvent && ev.target instanceof Element) this.press(ev, ev.target);
     });
@@ -28,10 +29,10 @@ export class Sliders {
   }
 
   /** The target marker is dragged around the dial (the ring, not the middle), a bar anywhere but on its own button. */
-  private press(ev: PointerEvent, target: Element) {
+  private press(ev: PointerEvent | KeyboardEvent, target: Element) {
     const { card, card: { pageModel: model, room } } = this, climate = room?.climate;
     const ring = target.closest<SVGElement>('.dial .hit');
-    if (ring && climate) return dragDial(ev, ring, card.targets, climate, (active) => { this.dial = active; });
+    if (ring && climate && ev instanceof PointerEvent) return dragDial(ev, ring, card.targets, climate, (active) => { this.dial = active; });
     const bar = target.closest<HTMLElement>('.lvb');
     if (!bar || target.closest('button')) return;
     if (model?.page === 'home') {

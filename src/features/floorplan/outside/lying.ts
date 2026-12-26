@@ -15,6 +15,15 @@ export interface Spell { at: number; condition: string; warmth: number | undefin
 /** So long ago is far enough: what fell before has been snowed on, or is as deep as the picture shows. */
 export const REMEMBERED = 7 * 24 * HOUR;
 
+/** Keep the weather at the start of the window and every later change. */
+export function trimWeather(spells: Spell[], now: number) {
+  const start = now - REMEMBERED;
+  let before = 0;
+  while (before + 1 < spells.length && spells[before + 1]!.at <= start) before++;
+  if (before) spells.splice(0, before);
+  if (spells[0] && spells[0].at < start) spells[0] = { ...spells[0], at: start };
+}
+
 /** How much more, or less, there is after an hour of this weather. */
 function change({ condition, warmth }: Spell) {
   const above = Math.max(0, (warmth ?? 0) - 0.5);

@@ -8,7 +8,7 @@ import { coverName, coverPosition } from '../../devices/cover.ts';
 import { runAction } from '../../features/actions/actions.ts';
 import { controlFilm } from '../../features/films/player.ts';
 import { toggleLamp } from '../../features/lights/controls.ts';
-import { devicesOf } from '../../home/home.ts';
+import { actionsOn, devicesOf } from '../../home/home.ts';
 import type { Tab } from '../../home/settings.ts';
 import { SETTINGS_PAGE } from '../../home/store.ts';
 import { bindHold } from '../../ui/hold.ts';
@@ -93,8 +93,8 @@ export function wireActions(card: HomeMap) {
     },
     more: (_el, id) => openMoreInfo(card, id),
     floor: (_el, id) => card.showFloor(id),
-    action(_el, run) {
-      const action = card.home.actions.find((a) => a.run === run);
+    action(_el, key) {
+      const action = actionsOn(card.home, 'map').find((a) => a.key === key);
       if (action) runAction(card, action, card.confirm);
       card.redraw();
     },
@@ -114,7 +114,9 @@ export function wireActions(card: HomeMap) {
     cover(_el, id) {
       const cover = devicesOf(card.home, 'cover').find((c) => c.id === id);
       if (!cover) return;
-      const open = coverPosition(card.hass, cover.entity) > 50;
+      const position = coverPosition(card.hass, cover.entity);
+      if (position === null) return card.toast(say('Offline'));
+      const open = position > 50;
       const says = say(open ? '{name} closes' : '{name} opens', { name: coverName(card.hass, cover) });
       void card.report(card.call('cover', open ? 'close_cover' : 'open_cover', { entity_id: cover.entity }), says);
     },

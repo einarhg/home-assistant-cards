@@ -124,9 +124,14 @@ const coverButtons = (entities: string, commands: ReturnType<typeof coverCommand
 function coverRows(hass: HassStates | undefined, covers: Device<'cover'>[]) {
   const row = (name: string, some: Device<'cover'>[]) => {
     const { entity: first } = some[0]!;
-    const bars = some.map(({ entity }) => openBarHtml(coverPosition(hass, entity)));
+    const online = some.filter(({ entity }) => coverPosition(hass, entity) !== null);
+    const bars = some.map(({ entity }) => {
+      const position = coverPosition(hass, entity);
+      return position === null ? say('Offline') : openBarHtml(position);
+    });
     const label = html`<span class="how-open"><span>${name}</span><span class="minis">${bars}</span></span>`;
-    return kv(coverLook(hass, first).icon, label, coverButtons(some.map(({ entity }) => entity).join(','), coverCommands(hass, first)));
+    const commands = online.length ? coverButtons(online.map(({ entity }) => entity).join(','), coverCommands(hass, first)) : '';
+    return kv(coverLook(hass, first).icon, label, commands);
   };
   const each = covers.map((cover) => row(coverName(hass, cover), [cover]));
   if (each.length < 2) return each;

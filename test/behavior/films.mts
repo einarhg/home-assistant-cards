@@ -8,6 +8,19 @@ const script = (preset: string) => `script.demo_movie {"preset":"${preset}"}`;
 
 export const films: Behavior[] = [
   {
+    name: 'a helper too short for both presets leaves the draft on screen', scenario: 'films-off',
+    async check(page) {
+      await page.evaluate(() => {
+        const { card } = window.testCard(), h = card.hass, id = 'input_text.demo_movie_levels';
+        card.hass = { ...h, states: { ...h.states, [id]: { ...h.states[id]!, attributes: { max: 25 } } } };
+      });
+      await page.locator('[data-a=edit]').click();
+      await page.locator('[data-a=save]').click();
+      assert.match(await page.locator('footer').innerText(), /helper holds 25/);
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+    },
+  },
+  {
     name: 'the menu starts a film, and restores the lights only when there is something saved', scenario: 'films-off',
     async check(page) {
       const on = () => page.locator('nav [aria-pressed=true]').allTextContents();

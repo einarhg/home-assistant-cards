@@ -30,8 +30,8 @@ import { dangerOf } from '../../devices/detector.ts';
 import { switchLights } from '../../devices/light/lights.ts';
 import { filmModule, filmSetup } from '../../devices/player/film.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
-import { coverCommands } from '../../devices/cover.ts';
-import { VacuumControl } from '../../devices/vacuum/index.ts';
+import { coverCommands, coverPosition } from '../../devices/cover.ts';
+import { mapChange, readVacuum, VacuumControl } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { runAction } from '../../features/actions/actions.ts';
 import { AlarmControl } from '../../features/alarm/alarm.ts';
@@ -132,6 +132,13 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
     return empty[page] ? 'home' : page;
   }
 
+  protected override optionProblem({ hide }: Partial<PanelOptions>) {
+    if (hide !== undefined && (!Array.isArray(hide) || hide.some((v) => v !== 'films' && v !== 'music'))) {
+      return say('Set hide to a list of films or music');
+    }
+    return undefined;
+  }
+
   override reset() {
     const { config } = this;
     this.shown = homeWithout(super.home, config.hide ?? []);
@@ -157,6 +164,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
   override stop(leaving: boolean) {
     if (leaving) this.targets.flush();
     else this.targets.cancel();
+    this.alarm.cancel();
     this.resetGestures();
     this.confirm.clear();
     clearInterval(this.timer);
@@ -251,7 +259,8 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
         break;
       }
       case 'cover': {
-        const covers = room ? devicesIn(home, room.id, 'cover').filter((_, k) => d.k == null || k === Number(d.k)).map(({ entity }) => entity) : [];
+        const covers = room ? devicesIn(home, room.id, 'cover')
+          .filter(({ entity }, k) => (d.k == null || k === Number(d.k)) && coverPosition(this.hass, entity) !== null).map(({ entity }) => entity) : [];
         const command = covers[0] && coverCommands(this.hass, covers[0]).find(({ service }) => service === d.do);
         if (command) void this.call('cover', command.service, { entity_id: covers });
         break;
@@ -269,7 +278,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
         void this.call('scene', 'turn_on', { entity_id: d.ent });
         break;
       case 'action': {
-        const action = actionsOn(home, 'room-panel', room).find(({ run }) => run === d.id);
+        const action = actionsOn(home, 'room-panel', room).find(({ key }) => key === d.id);
         if (action) runAction(this, action, this.confirm);
         this.redraw();
         break;
@@ -277,7 +286,10 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
       case 'cleanup': {
         const vacuum = devicesOf(home, 'vacuum').find(({ id }) => id === d.id);
         const zone = vacuum && room && zoneOf(this.hass, home, room, vacuum);
-        if (vacuum) void this.vacuumControl.toggle(vacuum, zone == null ? [] : [zone]);
+        if (!vacuum) return;
+        const change = mapChange(this.hass, vacuum);
+        if (change && (change.another || room && change.gone.includes(room.id)) && !readVacuum(this.hass, vacuum).cleaning) return;
+        void this.vacuumControl.toggle(vacuum, zone == null ? [] : [zone]);
         break;
       }
       case 'nav':

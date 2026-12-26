@@ -29,7 +29,7 @@ interface BrightnessOptions {
 
 /** A brightness gesture previews locally, then sends one command on release. */
 export function dragBrightness(
-  bar: LevelBar, ev: LevelPointer, card: BrightnessHost, target: LightTarget | undefined,
+  bar: LevelBar, ev: LevelPointer | KeyboardEvent, card: BrightnessHost, target: LightTarget | undefined,
   { preview, finish }: BrightnessOptions = {},
 ) {
   ev.preventDefault();
@@ -37,6 +37,7 @@ export function dragBrightness(
   const unchanged = sameLightTargets(card, ids);
   const value = bar.querySelector('.lvb-v');
   dragLevel(bar, ev, {
+    ...('key' in ev && { step: 2 }), // one percent counts as off
     onMove: (v) => {
       const pct = v < 2 ? 0 : v;
       bar.classList.toggle('on', pct > 0);

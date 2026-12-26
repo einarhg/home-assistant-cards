@@ -37,7 +37,10 @@ function build<M extends object>(own: PrivateModule, base: M | undefined): M {
   if (!isRecord(made)) throw new Error(`it gives ${formOf(made)}, expected a module`);
   const answers: Answers = { ...base, ...made, id: own.id };
   for (const [name, answer] of Object.entries(made)) {
-    if (typeof answer !== 'function') continue;
+    if (typeof answer !== 'function') {
+      if (typeof (base as Answers | undefined)?.[name] === 'function') throw new Error(name + ' must be a function');
+      continue;
+    }
     const general = (base as Answers | undefined)?.[name];
     answers[name] = (...args: unknown[]) => {
       const usual = (given = args) => (typeof general === 'function' ? general(...given) as unknown : undefined);

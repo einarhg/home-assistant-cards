@@ -104,6 +104,10 @@ export default {
       time: '2026-12-17T14:00:00Z',
       states: at({ ...sky(8, 200), ...weather('cloudy'), ...lock('unknown'), [OP]: s('delayedstart') }),
     },
+    { name: 'hero-no-weather', about: 'A greeting without outdoor readings.', states: base, home(set) {
+      delete set.home!.weather;
+      delete set.home!.outside;
+    } },
     { name: 'hero-offline', about: 'No entities at all.', tag: 'fancy-hero-card', states: {} },
     { name: 'hero-townhouse', about: 'Another home: °F, two locks, two appliances, two people.', tag: 'fancy-hero-card', ...elsewhere },
 
@@ -190,6 +194,7 @@ export default {
     { name: 'rooms-townhouse', about: 'Another home: °F, and lights that are in no group.', tag: 'fancy-rooms-card', ...elsewhere },
 
     // Robot vacuum.
+    { name: 'wrong-device', about: 'A speaker ID on a vacuum card must not control another device.', tag: 'fancy-vacuum-card', config: { device: 'lounge-speaker' }, states: base },
     { name: 'vacuum-docked', about: 'Real states: on the dock, full.', tag: 'fancy-vacuum-card', states: base },
     {
       name: 'vacuum-cleaning',

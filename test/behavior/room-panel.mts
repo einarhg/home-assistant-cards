@@ -70,7 +70,7 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
   async check(page) {
     const bar = page.locator('#lsl');
     const shown = () => bar.evaluate((el: HTMLElement) =>
-      [el.querySelector('.lvb-v')!.textContent, el.style.getPropertyValue('--lp'), el.getAttribute('aria-valuenow')].join(' '));
+      [el.querySelector('.lvb-v')!.textContent, el.style.getPropertyValue('--lp'), el.querySelector('[role=slider]')!.getAttribute('aria-valuenow')].join(' '));
     const [before, { x, y, width, height }] = [await shown(), (await bar.boundingBox())!];
     await page.mouse.move(x + 0.9 * width, y + 0.2 * height);
     await page.mouse.down();
@@ -153,6 +153,27 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     ]);
   },
 }, {
+  name: 'bad hide options stay on this panel and recover on correction', scenario: 'home-now',
+  async check(page) {
+    await page.evaluate(() => window.testCard().card.setConfig({ hide: true }));
+    assert.match(await page.locator('.trouble').innerText(), /hide/);
+    await page.evaluate(() => window.testCard().card.setConfig({ hide: ['music'] }));
+    await page.locator('.card.light').waitFor();
+  },
+}, {
+  name: 'refusing the new time leaves the old alarm off', scenario: 'alarm-off',
+  async check(page) {
+    await page.evaluate(() => {
+      window.testCard().card.hass.callService = async (domain) => {
+        window.calls.push(domain);
+        throw new Error('Refused');
+      };
+    });
+    await page.locator('[data-k="0"][data-by="60"]').click();
+    await page.locator('.al-c').first().locator('.al-on[aria-pressed=false]').waitFor();
+    assert.deepEqual(await page.evaluate(() => window.calls), ['input_datetime']);
+  },
+}, {
   name: 'taps on the alarm add up before Home Assistant answers, go past midnight, and turn it on', scenario: 'alarm-off',
   async check(page) {
     await page.locator('[data-k="0"][data-by="60"]').click({ timeout: 2000 });
@@ -202,7 +223,7 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     };
     await drag('brightness', 0.4737, '50%');
     await page.waitForTimeout(800); // a bar is held for a moment after a change
-    await drag('minutes', 0.5, '31 min');
+    await drag('minutes', 30 / 59, '31 min'); // center of step 31 on a 1–60 range
     await page.waitForTimeout(800);
     await page.locator('[data-act=alarm-does][data-k=lights]').click({ timeout: 2000 });
     assert.deepEqual(await page.evaluate(() => window.calls), [
@@ -284,7 +305,7 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     await notice.locator('button').click();
     assert.equal(await notice.count(), 0);
     await page.evaluate(() => window.changeHome({ 'rooms.office.colour': 'blue' })); // another one
-    assert.equal(await notice.count(), 1);
+    await notice.waitFor({ state: 'visible', timeout: 3000 });
     await page.evaluate(() => window.changeHome({ 'rooms.office.favorite_scenes': null, 'rooms.office.colour': null }));
     assert.equal(await notice.count(), 0);
   },
@@ -346,7 +367,8 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
         document.body.append(card);
       }, { states, answer });
       await page.waitForFunction((count) => document.body.firstElementChild?.shadowRoot?.querySelectorAll('button').length === count, buttons, { timeout: 5000 });
-      assert.equal(await page.locator('.home-cards-notice').count(), answer ? 1 : 0, 'a mistake is named, over the home from before');
+      const notice = page.locator('.home-cards-notice span');
+      assert.match(await notice.textContent() ?? '', answer ? /mistake/ : /last working settings/);
     }
   },
 }, {

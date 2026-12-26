@@ -21,6 +21,43 @@ const ownTexts = (page: Page) => page.evaluate(() => (window.settings as { texts
 
 export const homeSettings: Behavior[] = [
   {
+    name: 'an unassigned light appears in the report while the card stays open', scenario: 'fine',
+    async check(page) {
+      const unassigned = page.locator('summary', { hasText: 'Lights and thermostats in no room' });
+      const before = Number(await unassigned.locator('b').count() && await unassigned.locator('b').textContent());
+      await page.evaluate(() => {
+        const { card } = window.testCard(), h = card.hass;
+        card.hass = { ...h, states: { ...h.states, 'light.extra': { state: 'on' } } };
+      });
+      await unassigned.locator('b', { hasText: String(before + 1) }).waitFor({ timeout: 3000 });
+    },
+  },
+  {
+    name: 'a pending save pauses edits and Cancel, a failed save gives the draft back', scenario: 'fine',
+    async check(page) {
+      await keepSaved(page);
+      await page.locator('[data-a=edit]').click();
+      const editor = page.locator('textarea');
+      const draft = (await editor.inputValue()).replace('"Kitchen"', '"Before"');
+      await editor.fill(draft);
+      await page.evaluate(() => {
+        const { hass } = window.testCard().card;
+        const ask = hass.callWS;
+        hass.callWS = (m) => m.type === 'lovelace/config/save' ? new Promise((_, fail) => {
+          window.addEventListener('refuse', () => fail(new Error('Refused')), { once: true });
+        }) : ask(m);
+      });
+      await page.locator('[data-a=save]').click();
+      await page.locator('article[inert]').waitFor();
+      await page.keyboard.type('After');
+      await page.locator('[data-a=cancel]').dispatchEvent('click');
+      assert.equal(await editor.inputValue(), draft);
+      await page.evaluate(() => window.dispatchEvent(new Event('refuse')));
+      await page.locator('article:not([inert])').waitFor();
+      assert.equal(await editor.inputValue(), draft);
+    },
+  },
+  {
     name: 'a mistake is named while typing and can’t be saved, and what is saved keeps the rest of the page', scenario: 'fine',
     async check(page) {
       await keepSaved(page);
@@ -107,7 +144,8 @@ export const homeSettings: Behavior[] = [
         document.addEventListener('copy', () => window.calls.push((document.activeElement as HTMLTextAreaElement).value));
       });
       const copy = page.locator('[data-a=copy]'), toast = page.locator('.toast.on');
-      await copy.click();
+      await copy.focus();
+      await copy.press('Enter');
       await toast.filter({ hasText: 'Copied' }).waitFor({ timeout: 2000 });
       const [copied, settings, focused] = await page.evaluate(() => [window.calls.map((text) => JSON.parse(text)), window.settings, window.testCard().root.activeElement?.textContent]);
       assert.deepEqual([copied, focused], [[settings], 'Copy']);

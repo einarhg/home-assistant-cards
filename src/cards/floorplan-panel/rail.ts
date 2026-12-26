@@ -100,7 +100,8 @@ export function vacuumsHtml(hass: HassStates | undefined, home: Home, pressed: (
       : armed === EVERYWHERE + vacuum.id ? [' warn', 'all', say('Clean everywhere'), say('Tap again'), 'mdi:play']
         : ['', 'all', say('Clean everywhere'), several ? say('{name} everywhere', { name }) : say('Vacuum everywhere'), 'mdi:play'];
     const status = (pressed(vacuum) || text) + (battery == null ? '' : ` · ${Math.round(battery)}%`);
-    return html`<button class="pb rc-vb${look}" data-vac=${to} data-robot=${vacuum.id} aria-label=${hint}>
+    const label = (armed === EVERYWHERE + vacuum.id && !cleaning ? title : hint) + (several ? ' · ' + name : '');
+    return html`<button class="pb rc-vb${look}" data-vac=${to} data-robot=${vacuum.id} aria-label=${label}>
       <span class="rc-vi">${haIcon('mdi:robot-vacuum')}</span>
       <span class="rc-grow"><span class="rc-vt">${title}</span><span class="rc-vs">${status}</span></span>
       <ha-icon class="rc-vc" icon=${icon}></ha-icon></button>`;
@@ -109,7 +110,7 @@ export function vacuumsHtml(hass: HassStates | undefined, home: Home, pressed: (
 
 /** The home's buttons. A script that is running lights its button; `armed` waits for a second tap. */
 export const actionsHtml = (hass: HassStates | undefined, home: Home, armed: string | null) =>
-  html`${actionsOn(home, 'map').map(({ run, name, short = name, icon = 'mdi:gesture-tap-button' }) => {
-    const look = `${stateOf(hass, run) === 'on' ? ' run' : ''}${armed === run ? ' arm' : ''}`;
-    return html`<button class="abtn${look}" data-action=${run}>${haIcon(icon)}${armed === run ? say('Tap again') : short}</button>`;
+  html`${actionsOn(home, 'map').map(({ key, run, name, short = name, icon = 'mdi:gesture-tap-button' }) => {
+    const look = `${stateOf(hass, run) === 'on' ? ' run' : ''}${armed === key ? ' arm' : ''}`;
+    return html`<button class="abtn${look}" data-action=${key}>${haIcon(icon)}${armed === key ? say('Tap again') : short}</button>`;
   })}`;

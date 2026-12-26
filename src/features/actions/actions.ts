@@ -29,7 +29,7 @@ export function runAction(card: Host, action: Action, confirm: ConfirmTap) {
   const domain = run.split('.')[0]!;
   const on = stateOf(card.hass, run) === 'on';
   if (domain === 'script' && on) return void card.report(card.call('script', 'turn_off', { entity_id: run }), say('Stopped'));
-  if (action.confirm && !confirm.tap(run)) return;
+  if (action.confirm && !confirm.tap(action.key)) return;
   if (run === 'lights-off') return allLampsOff(card, message);
   const button = domain === 'button' || domain === 'input_button';
   const toggles = domain === 'switch' || domain === 'input_boolean';

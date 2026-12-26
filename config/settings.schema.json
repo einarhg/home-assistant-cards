@@ -84,9 +84,9 @@
           "type": "array",
           "items": {
             "type": "string",
-            "pattern": "^(?:[a-z_]+)\\.[a-z0-9_]+$"
+            "pattern": "^[a-z_]+\\.[a-z0-9_]+(?:#(?:battery|offline|stale|disabled|failed))?$"
           },
-          "description": "What Home health leaves out: entities with a problem that is known. One that is offline stands for its whole device. Its Ignore button adds them"
+          "description": "Home health ignores an entity for one kind of issue, e.g. `sensor.cell#battery`. The kinds are `battery`, `offline`, `stale`, `disabled` and `failed`. An outage covers the device. Older IDs without a suffix cover every kind"
         },
         "pages": {
           "type": "object",

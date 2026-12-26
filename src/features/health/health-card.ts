@@ -2,7 +2,7 @@ import { BaseCard } from '../../ui/base-card.ts';
 import { navigate, openMoreInfo } from '../../core/ha.ts';
 import type { HassRegistry, HassServices, HassStates } from '../../core/ha.ts';
 import { homeStore } from '../../home/store.ts';
-import { age, toIgnore } from './health.ts';
+import { age, issueKey, toIgnore } from './health.ts';
 import type { Category, Finding } from './health.ts';
 import type { HassWebSocket } from '../../core/history.ts';
 import type { Word } from '../../core/languages.ts';
@@ -80,7 +80,10 @@ export class HealthCard extends BaseCard<Config, Hass> {
       await homeStore.change((settings) => {
         const known = new Set(settings.home?.ignored_findings);
         if (ignored) toIgnore(found).forEach((id) => known.add(id));
-        else found.issues.forEach(({ id }) => known.delete(id));
+        else for (const issue of found.issues) {
+          known.delete(issueKey(issue));
+          known.delete(issue.id);
+        }
         settings.home = { ...settings.home, ignored_findings: [...known] };
       });
       this.toast(say(ignored ? '{name} is ignored' : '{name} counts again', { name: found.name }));
@@ -115,7 +118,9 @@ export class HealthCard extends BaseCard<Config, Hass> {
       admin && path && html`<button data-a="nav" data-path=${path}>${say(g.device ? 'Open device' : 'View traces')} ↗</button>`,
       admin && !this.config.path && html`<button data-a=${act} data-key=${g.key}>${word}</button>`,
     ].filter(Boolean);
-    return html`<div class="detail"><p>${explain(g)}</p>${buttons.length ? html`<div class="do">${buttons}</div>` : ''}
+    const scope = admin && !this.config.path && act === 'ignore'
+      ? html`<p>${say('Ignore hides the problems listed here. Other kinds of problems will still appear.')}</p>` : '';
+    return html`<div class="detail"><p>${explain(g)}</p>${scope}${buttons.length ? html`<div class="do">${buttons}</div>` : ''}
       ${g.issues.map((item) => html`<button class="item" data-a="info" data-entity=${item.id}>
         <span>${item.name}<small>${item.id}</small></span>
         <span>${item.value}${g.power || item.kind === 'battery' ? '' : ` · ${age(item.since, now)}`} ↗</span></button>`)}</div>`;

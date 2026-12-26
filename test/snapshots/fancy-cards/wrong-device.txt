@@ -1,0 +1,20 @@
+# fancy-cards / wrong-device
+# A speaker ID on a vacuum card must not control another device.
+
+## HTML
+<style></style>
+<div class="trouble" role="alert"><b>This card cannot use device “lounge-speaker”</b>
+<div>This card’s options on the dashboard name it. The home has: 
+<code>robot</code>.</div></div>
+
+## Buttons
+
+
+## CSS
+:host{display:block}
+.trouble{padding:16px 18px;border-radius:16px;background:#101d34;color:#e9eef8;font:15px/1.5 var(--paper-font-body1_-_font-family,Roboto,sans-serif)}
+.trouble b{font-size:17px}
+.trouble a{color:#7dd3fc}
+.trouble code{color:#f8cf9c}
+.trouble ul{margin:8px 0;padding-left:20px}
+.trouble p{margin:8px 0 0}

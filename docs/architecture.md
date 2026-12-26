@@ -37,7 +37,12 @@ each other, two features don't, and two cards don't: a card puts them together. 
 every test run, along with brand names outside `devices/`, cards registered elsewhere, HTML that isn't [in a template](#drawing), files over
 400 lines and lines over 160 characters.
 
-A device kind with little to know is one file, such as `devices/cover.ts`.
+A device kind with little to know is one file, such as `devices/cover.ts`. The same boundary applies to these files.
+The shared device contracts are in `devices/facts.ts` and the module loader in `devices/registry.ts`.
+
+The settings store numbers reads before sending them, queues writes and isolates listeners. One faulty
+card must leave its siblings able to start. The browser keeps a copy per viewer when Home Assistant supplies a user ID.
+The map keeps at most a week of local weather observations and the starting condition, even without recorder history.
 
 ## Inside a card
 

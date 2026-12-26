@@ -81,7 +81,7 @@ export type Kind = keyof Kinds;
 type Placed<T> = Omit<T, 'room' | 'name' | 'at_portrait'> & { name: string; room?: Room | undefined; atPortrait?: Point | undefined };
 export type Device<K extends Kind = Kind> = { [P in K]: Placed<Kinds[P]> }[K];
 
-export type Action = Omit<ActionSettings, 'show' | 'message'> & { message: string; show: readonly Screen[] };
+export type Action = Omit<ActionSettings, 'show' | 'message'> & { key: string; message: string; show: readonly Screen[] };
 export type Films = NonNullable<Settings['films']>;
 
 export interface Home {
@@ -255,6 +255,9 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
   });
 
   find(set.films?.room, 'films.room');
+  set.films?.lamps.forEach(({ id }, i, lamps) => {
+    if (lamps.findIndex((lamp) => lamp.id === id) !== i) problem(`films.lamps[${i}].id`, say('{id} is used twice', quoted(id)));
+  });
   set.actions?.forEach(({ rooms: on }, i) => on?.forEach((id, n) => find(id, `actions[${i}].rooms[${n}]`)));
   const tv = set.films?.tv;
   if (tv && !devices.some((d) => d.kind === 'tv' && d.id === tv)) problem('films.tv', say('there is no TV {id} in devices', quoted(tv)));
@@ -264,7 +267,9 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
     timeZone: zone, units: unitsOf(shows, set.home), weather: set.home?.weather, sun: 'sun.sun', guestMode: set.home?.guest_mode,
     outside: find(set.home?.outside, 'home.outside'), main: find(set.home?.main_room, 'home.main_room') ?? lit[0] ?? rooms[0],
     rooms, lit, devices, floors, films: set.films,
-    actions: (set.actions ?? []).map(({ show = SCREENS, message, ...a }) => ({ ...a, show, message: message ?? a.name })),
+    actions: (set.actions ?? []).map(({ show = SCREENS, message, ...a }, i, all) => ({
+      ...a, show, message: message ?? a.name, key: all.findIndex(({ run }) => a.run === run) === i ? a.run : a.run + '#' + i,
+    })),
     climateModes: set.home?.climate_modes ?? MODES, separateLights: set.home?.separate_lights ?? [],
     ignoredFindings: set.home?.ignored_findings ?? [],
     pages: set.home?.pages ?? {}, tabs: set.home?.tabs?.filter((tab) => TABS.includes(tab)),
@@ -282,8 +287,8 @@ export const devicesIn = <K extends Kind>(home: Home, roomId: string, kind: K) =
 /** The player shown where there is place for one. */
 export const mainPlayer = (home: Home) => devicesOf(home, 'player').find((p) => p.main) ?? devicesOf(home, 'player')[0];
 /** An option of a card on a dashboard that names something this home doesn't have, or undefined. */
-export function unknownOption(home: Home, options: Readonly<Record<string, unknown>>) {
-  const names = { room: home.rooms, floor: home.floors, vacuum: devicesOf(home, 'vacuum'), device: home.devices };
+export function unknownOption(home: Home, options: Readonly<Record<string, unknown>>, kind?: Kind) {
+  const names = { room: home.rooms, floor: home.floors, vacuum: devicesOf(home, 'vacuum'), device: kind ? devicesOf(home, kind) : home.devices };
   return Object.entries(names).flatMap(([option, list]) => {
     const id = options[option];
     return id == null || list.some((one) => one.id === id) ? [] : [{ option, id: String(id), known: list.map((one) => one.id) }];

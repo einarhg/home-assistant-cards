@@ -34,6 +34,7 @@ button,select{font-family:inherit;color:inherit;-webkit-appearance:none;appearan
 .rb.arm{background:rgba(255,93,93,.6);box-shadow:0 0 0 calc(var(--u)*0.5) rgba(255,93,93,.35)}
 .rb.dis{opacity:.35;pointer-events:none}
 .lvb{position:relative;box-sizing:border-box;border-radius:calc(var(--u)*2);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);overflow:hidden;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:border-color .4s}
+.lvb:focus-visible,.lvb .lvb-n:focus-visible{outline:3px solid currentColor;outline-offset:-3px}
 .lvb.on{border-color:rgba(var(--lc),.38)}
 .lvb>b{position:absolute;left:0;top:0;bottom:0;width:var(--lp,0%);background:linear-gradient(90deg,rgba(var(--lc),.12),rgba(var(--lc),.34));box-shadow:inset -2px 0 0 rgba(var(--lc),.8);transition:width .35s;pointer-events:none}
 .lvb:not(.on)>b{box-shadow:none}

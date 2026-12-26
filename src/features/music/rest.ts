@@ -15,26 +15,43 @@ import { ICONS } from './icons.ts';
 export class RecentMusic {
   items: MediaItem[] = [];
   private changed: () => void;
-  private asked: string | undefined;
+  private player: string | undefined;
+  private connection: unknown;
+  private asked = false;
+  private revision = 0;
+  private retryAt = 0;
 
   constructor(changed: () => void) {
     this.changed = changed;
   }
 
   /** Goes with every update. */
-  connect(hass: LibraryHass | undefined, library: PlayerModule | undefined, player: string) {
-    if (!library || !hass?.callWS || this.asked === player) return;
-    this.asked = player;
+  connect(hass: LibraryHass | undefined, library: Pick<PlayerModule, 'recent'> | undefined, player: string) {
+    const connection = hass && 'connection' in hass ? hass.connection : hass?.callWS;
+    if (connection !== this.connection || this.player !== player) {
+      this.reset();
+      this.connection = connection;
+      this.player = player;
+    }
+    if (!library || !hass?.callWS || this.asked || Date.now() < this.retryAt) return;
+    const revision = ++this.revision;
+    this.asked = true;
     library.recent(hass, player).then((items) => {
-      if (this.asked !== player) return;
+      if (revision !== this.revision) return;
       this.items = items;
       this.changed();
-    }, () => { /* The player works without them. */ });
+    }, () => {
+      if (revision !== this.revision) return;
+      this.asked = false;
+      this.retryAt = Date.now() + 30000;
+    });
   }
 
   /** Something was played: the next update asks again. What it has stays until then. */
   forget() {
-    this.asked = undefined;
+    this.revision++;
+    this.retryAt = 0;
+    this.asked = false;
   }
 
   reset() {

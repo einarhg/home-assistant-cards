@@ -24,7 +24,7 @@ export const moduleOf = (vacuum: Vacuum) => find(vacuum.module);
 export const readVacuum = (hass: Hass, vacuum: Vacuum) => moduleOf(vacuum).read(hass, vacuum);
 /** The rooms a robot can clean on their own, each with its zone. A robot doesn't climb stairs: only those on its floor. */
 export const roomZones = (hass: Hass, home: Home, vacuum: Vacuum) =>
-  moduleOf(vacuum).zones(hass, vacuum, home.floors.length > 1 ? floorOf(home, vacuum)!.rooms : home.rooms);
+  mapChange(hass, vacuum)?.another ? {} : moduleOf(vacuum).zones(hass, vacuum, home.floors.length > 1 ? floorOf(home, vacuum)!.rooms : home.rooms);
 /** The robot's own map as it is now, when it says. */
 export const mapNow = (hass: Hass, vacuum: Vacuum) => moduleOf(vacuum).layout(hass, vacuum);
 /** How that map no longer fits the settings: `gone` are rooms whose zone it doesn't have, `another` that it was made anew. */
@@ -89,6 +89,10 @@ export class VacuumControl {
 
   async run(vacuum: Vacuum, command: VacuumCommand) {
     const { card, pending } = this;
+    if (command.do === 'rooms') {
+      const change = mapChange(card.hass, vacuum);
+      if (!command.zones.length || change?.another || change && command.zones.some((id) => !change.now.zones.includes(id))) return false;
+    }
     const call = moduleOf(vacuum).call(card.hass, vacuum, command);
     if (!call) return false;
     const request = card.call(...call);

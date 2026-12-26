@@ -159,16 +159,19 @@ function needsAttention({ issues, working, integration }: Finding, now: number) 
   });
 }
 
+export const issueKey = ({ id, kind }: Issue) => id + '#' + kind;
+
 /** What to ignore so that this finding doesn't come up again: each problem, and one entity for all that are offline. */
 export function toIgnore({ issues }: Finding) {
   const offline = issues.find(({ kind }) => kind === 'offline');
-  return issues.filter((issue) => issue.kind !== 'offline' || issue === offline).map(({ id }) => id);
+  return issues.filter((issue) => issue.kind !== 'offline' || issue === offline).map(issueKey);
 }
 
 /** A finding's problems that aren't known yet. */
 function unknownIssues({ issues }: Finding, ignored: ReadonlySet<string>) {
-  const offline = issues.some(({ id, kind }) => kind === 'offline' && ignored.has(id));
-  return issues.filter(({ id, kind }) => !ignored.has(id) && !(offline && kind === 'offline'));
+  const known = (issue: Issue) => ignored.has(issueKey(issue)) || ignored.has(issue.id);
+  const offline = issues.some((issue) => issue.kind === 'offline' && known(issue));
+  return issues.filter((issue) => !known(issue) && !(offline && issue.kind === 'offline'));
 }
 
 export function findings(h: Hass, home: Home, history?: HistoryResult, failures?: Map<string, number> | null, now = Date.now()) {

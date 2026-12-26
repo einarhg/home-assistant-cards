@@ -31,6 +31,9 @@ has a line that starts with "Home cards", with the browser it happened in.
 |---|---|
 | `floor` | The floor that shows first, by its ID. The first one unless set |
 
+With one available tab the map opens it without a tab bar. If Home is left out, a missing or outdated link opens the first available tab.
+With no available tabs the plan opens on Home.
+
 The tabs are in the top bar, or along the bottom edge on phones: Home, Lights, Climate and Chores. A tab shows when the home
 has something for it, except [Security](#security). Tap **Home** to clear the selection. The open tab is in the address (`#lights`), so Back returns to
 Home. The plan keeps its place and size on every tab: what it shows changes, and what a tap on a room does. Lights and
@@ -84,7 +87,7 @@ Nothing has to be set. A home without a weather entity has a clear sky. A device
 That is also the way to spare a slow wall tablet.
 
 With no room selected, the side panel shows [music and films](#music-and-films), weather, the robots and the home's buttons
-(`actions`). A button with `confirm` waits for a second tap, and so does **Vacuum everywhere**.
+(`actions`). A button with `confirm` waits for a second tap on that same button, even when another runs the same action, and so does **Vacuum everywhere**.
 
 The weather card shows the weather now, for the next eight hours and for the next five days. An hour has its wind below the temperature,
 and then its rain or snow. A day has its wind at the end of its row. The arrow points the way the wind blows, the speed is in the unit of the line at the top,
@@ -105,6 +108,9 @@ dialog.
 
 ### Music and films
 
+After a change of player or a refresh, the latest request decides what was played recently.
+If the library cannot answer, the card can try again on a later update.
+
 One card in the side panel on Home. While nothing plays, it has the last song with a button to go on, and what was played or
 added last, one tap each. While music plays, it is the player with its volume. While a film plays or is paused on the TV, its
 controls and progress take the place of the music, with the lights for it below, and that TV on the plan glows. When the film
@@ -121,6 +127,11 @@ it too, and so does the films room's sheet.
 
 ### A room's lights
 
+With a keyboard, Tab to a room name or a lamp on the map and press Enter or Space. A bar has its own
+focus beside the switches. Use arrows for a step, Page Up or Page Down for ten, Home or End for the limits.
+Enter on a room bar opens that room. The same keys adjust brightness, colour, warmth, alarm amounts and film levels
+where those controls are available.
+
 They are the same in the room's sheet on Home and in Lights. **All lights** dims what is on in the room, or everything
 when nothing is. Each lamp has its own bar, and its icon switches it. The button at the end sets warmth, colour and
 effects, and so does holding the lamp on the plan of Lights. The scenes start with the room's `favourite_scenes`,
@@ -135,6 +146,8 @@ Lights of the room's `light` group that are no lamp on the plan are at the end. 
 room like the others: a tap on its tile turns off whatever is on.
 
 ### Lights
+
+The **All rooms** list updates brightness even for rooms with no lamps drawn on the plan.
 
 The plan shows only light, with one button for each lamp, however many bulbs it has: tap it to switch the lamp, hold it for its
 colour. A light strip can be tapped and held where it hangs, too. The rooms' names say how bright they are, and rooms without
@@ -175,7 +188,8 @@ home's page about the climate.
 ### Chores
 
 The same plan picks rooms for the robot. Tap rooms, choose how to clean, and start: one command takes them all. With
-nothing picked it cleans everywhere. Rooms that the robot knows as one are picked together. The picks stay on the screen
+nothing picked it cleans everywhere. An explicit selection always sends just those zones, even when every mapped room is picked.
+If a robot reports a different map ID, match the rooms again before sending it to a room. Rooms that the robot knows as one are picked together. The picks stay on the screen
 where they were made. They clear when the clean ends, when another robot shows, and when its map or the home's settings
 change. With several robots, the one on this floor shows, and the others are a tap away. While it cleans, the small robot on its
 card drives up and down its rows. The card also has three
@@ -246,6 +260,10 @@ the ones that are only in one of them.
 
 ## Room panel
 
+The dashboard option `hide` takes a list containing `films`, `music` or both. A mistake here appears on this card.
+A missing or unavailable cover has no known position. Group commands reach only the available covers.
+
+
 `custom:room-panel-card`, for a small landscape touch screen in the room itself. Until 2.0.0 it was `custom:living-room-panel-card`, and a
 dashboard that says so still works.
 
@@ -270,7 +288,8 @@ A room with curtains, blinds or other covers has a tile that opens, stops and cl
 several, their name opens a page with a row for each.
 
 A room with an [`alarm`](settings.md#roomsroomalarm) has it beside the weather: when it rings next, with the day if that is more than a day away,
-or that it is off. Tap it to move the time by an hour or five minutes, and to turn it on or off. Moving the time turns it on. With `weekend`
+or that it is off. Tap it to move the time by an hour or five minutes, and to turn it on or off. Moving the time turns it on once Home Assistant accepts the new time. Turning it off or leaving the panel while waiting cancels that step.
+If the time was saved but the switch failed, the panel says so. With `weekend`
 there are two of them, one for Monday to Friday and one for Saturday and Sunday. It rings while it is on, also when no screen is.
 
 What happens then is up to [its automation](../home-assistant/README.md#a-wake-up-alarm). What has a helper in the settings can be changed beside
@@ -303,7 +322,8 @@ Assistant, and [`films`](settings.md#films) in the settings.
   them back. Restarting Home Assistant or reloading scenes clears what was saved.
 - **Follow** switches whether the lights follow the player. It shows once the lights are set. Film turns it on. Choosing
   Intermission by hand turns it off. Turning the TV off restores the lights either way.
-- **Edit presets** changes the levels, if there is a helper that keeps them.
+- **Edit presets** changes the levels, if there is a helper that keeps them. Each group needs its own ID.
+  If the two presets together exceed the helper’s limit, the draft stays open and shows the size it needs.
 
 Without `films.artwork` the levels are drawn as bars. An SVG drawing there can use `var(--<lamp>lit)` and
 `var(--<lamp>glow)`, from 0 to 1, for each lamp's ID.
@@ -324,12 +344,22 @@ help and the entity's history.
 - **Review:** partial outages, media integrations and automations that are turned off.
 - **Power off:** the controls of an appliance, only while its power is reported as off.
 - **Ignored:** what an administrator chose to ignore in an expanded row, such as Christmas lights in a box. It isn't
-  counted there or on the Home Map. The settings keep it, in `home.ignored_findings`. Another problem of the same device
-  still comes up.
+  counted there or on the Home Map. Ignore applies to that kind of problem. An outage covers the device,
+  while ignoring a low battery still lets you see a later outage. [Older entries](settings.md#home) cover all kinds.
 
 No check changes a device or turns on an automation.
 
 ## Home settings
+
+The report refreshes when Home Assistant updates. It waits while an editor is open so the text and cursor stay in place.
+Changes to the Home Assistant unit system and time zone reach open dashboards too.
+
+During a save, both editors pause input until the response. A refused save leaves the draft open. Saves within a page
+are queued, and browsers with Web Locks also coordinate tabs on the same origin. The cards check the dashboard
+before writing and check the saved settings again afterward. Home Assistant takes a whole dashboard in one write.
+Two independent browsers can still race between checks, so finish one edit before starting another on another device.
+A confirmed deletion clears the browser copy. During an outage the cards show the last working copy with a notice until the connection returns.
+
 
 `custom:home-settings-card`, on the page `/home-cards`
 
@@ -368,6 +398,11 @@ These work on any dashboard.
 | `custom:fancy-rooms-card` | Room tiles with their lights | |
 | `custom:fancy-vacuum-card` | A robot: start, or stop and go home | `device` |
 | `custom:fancy-music-card` | A player, with the music library | `device`, `name` |
+
+A card with `device` set accepts only an ID of the right kind. Leave it out to use the default.
+
+A robot’s action keeps its name on small screens. An offline appliance button is disabled until its target returns.
+The greeting leaves out unconfigured weather and keeps the sky still when the browser asks for reduced motion.
 
 The greeting's chips say how many lights are on, how the locks are, which doors are open, which appliances run or need you, and who
 is home. Tap one for its details. Tapping an unlocked lock locks it, and to unlock one it opens Home Assistant's own dialog. Tapping a
