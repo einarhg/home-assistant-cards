@@ -36,6 +36,11 @@ export function snowLying(spells: readonly Spell[], now: number) {
   return last?.condition === 'snowy' && change(last) > 0 ? Math.max(0.3, much) : much;
 }
 
+/** What the light falls on and what it doesn't. Nearly grey at every hour: it lies on the sky, which makes it as blue as it should be. */
+export const snowColours = (day: number) => ({
+  light: blend(rgbOf('#d8dce5'), rgbOf('#f1f4fa'), day), dark: blend(rgbOf('#878c99'), rgbOf('#bcc6d6'), day),
+});
+
 /** A cell, in metres. */
 const CELL = 0.06;
 
@@ -60,7 +65,7 @@ export function paintLying(on: HTMLCanvasElement, { view, unitsPerMetre, rooms }
     const drifts = 1.1 * valueAt(heights, Math.round(x * 1.1), Math.round(y * 1.1)) + 0.35 * valueAt(heights, x * 3, y * 3);
     return clamp(1.4 * much - 1 + 0.95 * edge + drifts, 0, 1);
   });
-  const light = blend(rgbOf('#8c9cc6'), rgbOf('#e9f0fb'), day), dark = blend(rgbOf('#525f8c'), rgbOf('#a9b9d3'), day);
+  const { light, dark } = snowColours(day);
   return paint(on, (x, y) => {
     const k = y * width + x, here = deep[k]!;
     if (!here) return undefined;

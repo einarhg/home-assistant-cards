@@ -7,7 +7,7 @@ import type { ForecastEntry } from '../../src/devices/weather.ts';
 import { cloudPace } from '../../src/features/floorplan/outside/clouds.ts';
 import { haste, layersOf, slant } from '../../src/features/floorplan/outside/falling.ts';
 import { glassOf, lookOf } from '../../src/features/floorplan/outside/look.ts';
-import { snowLying } from '../../src/features/floorplan/outside/lying.ts';
+import { snowColours, snowLying } from '../../src/features/floorplan/outside/lying.ts';
 import type { Spell } from '../../src/features/floorplan/outside/lying.ts';
 import { BEAT, gliding } from '../../src/features/floorplan/outside/motion.ts';
 import { FIELD, field } from '../../src/features/floorplan/outside/noise.ts';
@@ -115,6 +115,17 @@ test('snow gathers while it snows in the cold, and goes when it is above zero', 
   assert.ok(after([8, 'snowy', -2], [3, 'rainy', 3]) < after([8, 'snowy', -2], [3, 'cloudy', 3]), 'rain takes it sooner');
   assert.equal(after([6, 'snowy', 4]), 0, 'it melts as it lands');
   assert.equal(snowLying([], NOW), 0);
+});
+
+test('snow that lies is white at every hour, not blue', () => {
+  for (const day of [0, 0.25, 0.5, 0.75, 1]) {
+    const { light, dark } = snowColours(day);
+    for (const [name, colour] of Object.entries({ light, dark })) {
+      const most = Math.max(...colour), tint = (most - Math.min(...colour)) / most;
+      assert.ok(tint < 0.14, `${name} at ${day}: ${tint.toFixed(2)} from grey`);
+    }
+    assert.ok(Math.min(...light) > Math.max(...dark), `the hollows are darker at ${day}`);
+  }
 });
 
 test('the sky has no steps: a little sun more is a little lighter', () => {
