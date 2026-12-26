@@ -31,6 +31,24 @@ The last one draws an example home into `config/townhouse/preview/`.
 
 The tools work on the home in `config/local/`. `CARDS_HOME=townhouse` picks another folder.
 
+## Accessibility on a device
+
+`npm run test:accessibility` builds [an offline page](../test/accessibility.mts) at `test/out/accessibility.html`.
+It checks Chromium's accessibility tree for the name, role and current slider value, 320 CSS pixel reflow, 4×
+visual zoom and one command per emulated tap and key press. The room form also has keyboard and reflow checks
+in the browser suite. Browser emulation cannot confirm how a screen reader speaks or how a device handles gestures.
+
+Open the generated file locally on the device under test. It uses fictional lights and square icon placeholders.
+It blocks network connections and logs commands above the panel without changing any real or simulated lights.
+
+1. At 400% desktop zoom from 1280 CSS pixels, check that the room list fits without horizontal scrolling.
+   Tab through the controls. Focus must be visible. Arrow Left on the Kitchen slider should log one command at 98%.
+2. With VoiceOver, NVDA or TalkBack, navigate by control. Check for “Kitchen lights off” as a button and
+   “Kitchen brightness” as a slider at 100. Activate the button and listen for one announcement from the output.
+3. With the reader off on a touch device, reload, tap the same button and check for one touch command.
+   Swipe vertically through the rooms. Scrolling must leave the command count unchanged. Repeat in landscape.
+4. Record device, OS, browser, reader, zoom, input method and any missed or duplicate announcements or actions.
+
 ## Performance
 
 Run `npm run test:performance` separately with Chromium installed. It measures the climate model with twelve
