@@ -464,6 +464,16 @@ export default {
       actions: [],
     },
     {
+      name: 'weather-by-the-hour',
+      about: 'A weather entity with a forecast by the hour and none by the day: its days are worked out from the hours, and the last, of a few hours, is left out.',
+      time: iso(DAY),
+      states: states({ 'sun.sun': attrs({ elevation: 2.6, azimuth: 181.2 }) }),
+      hass: { ...hass(DAY), subscribe: { 'weather/subscribe_forecast hourly': forecast(hourly(Date.parse('2026-12-17T14:00:00Z'),
+        Array.from({ length: 63 }, (_, i): Hour => [i > 14 && i < 24 ? 'snowy' : i < 40 ? 'cloudy' : 'sunny', Math.round(3 - i / 8), i > 14 && i < 24 ? 0.6 : 0, i === 20 ? 17 : 4]))) } },
+      controls: '[data-more]',
+      actions: [],
+    },
+    {
       name: 'weather-snow-lies',
       about: 'A clear, cold day after a day of snow, which lies on the balcony.',
       time: iso(DAY),

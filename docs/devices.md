@@ -28,7 +28,7 @@ and special actions. Support comes in three levels:
 | Smoke, carbon monoxide, gas and leak detector | State, on the plan, and an alarm. Smoke, carbon monoxide and gas cover the room panel in red | – |
 | Curtain, blind, shade, shutter, awning | Open, stop, close, and how far | – |
 | Hot tub, water heater | On, off, and heating by its power | – |
-| Weather, people, TV | State. The forecast of any weather entity | – |
+| Weather, people, TV | State. The forecast of any weather entity, by the hour, by the day or both | – |
 | [Any other device](#any-other-device): mower, charger, car, camera, garage door, fan, humidifier, alarm system, cat feeder | What it is doing, on the plan and in its room, with facts and buttons of its own. Home Assistant's own details are a tap away | Its own words, warnings and buttons. The project has no such module yet |
 
 Any number of each, also on one device: an alarm for smoke and carbon monoxide is two. Window sensors have no support yet. A

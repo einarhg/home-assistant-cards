@@ -3,6 +3,8 @@
 import type { Word } from '../core/languages.ts';
 import { numberText, say, sayWord } from '../core/say.ts';
 import { cap } from '../core/text.ts';
+import { HOUR, midnights } from '../core/time.ts';
+import type { When } from '../core/time.ts';
 import type { HassConnection, HassStates } from '../core/ha.ts';
 
 /** The icon for each condition. */
@@ -84,6 +86,47 @@ export const isWet = (condition: unknown) => /rain|pour|snow|hail/.test(String(c
 /** The same for an hour of the forecast. Its condition may be "cloudy" with some rain: from 0.3 mm that counts. `unit`: of its rain. */
 export const isWetHour = ({ condition, precipitation }: ForecastEntry, unit: unknown) =>
   isWet(condition) || (precipitation ?? 0) >= (unit === 'in' ? 0.012 : 0.3);
+
+/** Later hours of a forecast may stand for three or six. None stands for more. */
+const LONGEST_STEP = 6;
+/** So many hours of a later day have to be known, or its lowest and highest temperature would say too little. */
+const ENOUGH = 18;
+
+/**
+ * The days of a forecast by the hour, for a weather entity without one by the day: the lowest and highest temperature, the strongest wind,
+ * and what the weather is for most of the day, or what falls when that takes a quarter of it.
+ */
+export function daysOf(hourly: readonly ForecastEntry[], when: Pick<When, 'timeZone'>): ForecastEntry[] {
+  const hours = hourly.map((entry) => ({ entry, at: Date.parse(entry.datetime) })).filter(({ at }) => Number.isFinite(at));
+  const first = hours[0], last = hours[hours.length - 1];
+  if (!first || !last) return [];
+  const steps = hours.map(({ entry, at }, i) => {
+    const next = hours[i + 1], before = hours[i - 1];
+    return { entry, at, long: Math.min(LONGEST_STEP, (next ? next.at - at : before ? at - before.at : HOUR) / HOUR) };
+  });
+  const starts = [first.at, ...midnights(first.at, last.at + 1, when)];
+  return starts.flatMap((start, i) => {
+    const day = steps.filter(({ at }) => at >= start && at < (starts[i + 1] ?? Infinity));
+    const total = (some: typeof day) => some.reduce((sum, { long }) => sum + long, 0);
+    if (!day.length || (i && total(day) < ENOUGH)) return [];
+    const wet = day.filter(({ entry }) => isWet(entry.condition));
+    const spells = new Map<string, number>();
+    for (const { entry: { condition }, long } of total(wet) >= total(day) / 4 ? wet : day) {
+      const name = condition === 'clear-night' ? 'sunny' : condition;
+      if (name) spells.set(name, (spells.get(name) ?? 0) + long);
+    }
+    const warmth = day.flatMap(({ entry: { temperature } }) => temperature ?? []);
+    const windy = day.reduce((most, { entry }) => ((entry.wind_speed ?? -1) > (most.wind_speed ?? -1) ? entry : most), day[0]!.entry);
+    return [{
+      datetime: day[0]!.entry.datetime,
+      condition: [...spells].sort(([, a], [, b]) => b - a)[0]?.[0] ?? null,
+      temperature: warmth.length ? Math.max(...warmth) : null,
+      templow: warmth.length ? Math.min(...warmth) : null,
+      wind_speed: windy.wind_speed ?? null,
+      wind_bearing: windy.wind_bearing,
+    }];
+  });
+}
 
 export interface ForecastHass extends HassStates {
   connection?: HassConnection | undefined;

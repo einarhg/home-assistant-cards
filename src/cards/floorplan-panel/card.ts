@@ -4,7 +4,7 @@
 import { say } from '../../core/say.ts';
 import { readVacuum, VacuumControl } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
-import { ForecastFeed } from '../../devices/weather.ts';
+import { daysOf, ForecastFeed } from '../../devices/weather.ts';
 import { devicesOf, floorOf } from '../../home/home.ts';
 import type { Floor, MapRoom } from '../../home/home.ts';
 import type { Tab } from '../../home/settings.ts';
@@ -336,7 +336,9 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     return this.feed.data.hourly || [];
   }
 
+  /** By the day, or the days of the one by the hour when the weather entity has no other. */
   dailyForecast() {
-    return this.feed.data.daily || [];
+    const { daily } = this.feed.data;
+    return daily?.length ? daily : daysOf(this.forecast(), this.home);
   }
 }

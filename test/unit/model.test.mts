@@ -12,7 +12,7 @@ import { roomTile } from '../../src/features/lights/tile.ts';
 import { SceneList, roomScenes } from '../../src/devices/light/scenes.ts';
 import { unitsOf } from '../../src/core/units.ts';
 import { HistoryRequest } from '../../src/core/history.ts';
-import { ForecastFeed } from '../../src/devices/weather.ts';
+import { daysOf, ForecastFeed } from '../../src/devices/weather.ts';
 import type { ForecastEntry, ForecastHass } from '../../src/devices/weather.ts';
 import type { HistoryResult } from '../../src/core/history.ts';
 import type { Point } from '../../src/home/plan.ts';
@@ -306,4 +306,50 @@ test('vacuum samples survive a pending track fetch without requesting history pe
   assert.equal(calls, 1);
   assert.deepEqual(part.track.map(([, pt]) => pt), [[450, 500], [1, 10], [2, 10]]);
   assert.deepEqual(drawn, [2, 10]);
+});
+
+/** A forecast from `start`: an entry for each [hours until the next one, condition, temperature, wind]. */
+function entriesFrom(start: string, list: [number, string | null, number | null, number?][]): ForecastEntry[] {
+  let at = Date.parse(start);
+  return list.map(([hours, condition, temperature, wind_speed = 0]) => {
+    const entry = { datetime: new Date(at).toISOString(), condition, temperature, wind_speed, wind_bearing: wind_speed * 10 };
+    at += hours * 3600e3;
+    return entry;
+  });
+}
+const iceland = { timeZone: 'Atlantic/Reykjavik' };
+const all = <T,>(count: number, one: T) => Array.from({ length: count }, () => one);
+
+test('a forecast by the hour has days, each with its lowest and highest temperature and its strongest wind', () => {
+  const days = daysOf(entriesFrom('2026-12-26T22:00:00Z', [
+    [1, 'cloudy', -2, 4], [1, 'cloudy', -3, 5],
+    ...all<[number, string, number, number]>(23, [1, 'cloudy', 1, 3]), [1, 'cloudy', 4, 17],
+    // Further ahead there is an entry for three hours, and then for six.
+    ...all<[number, string, number, number]>(7, [3, 'sunny', -1, 2]), [3, 'sunny', -6, 6],
+    [6, 'fog', -8, 1], [6, 'fog', -9, 1], [6, 'fog', -7, 1], [6, 'fog', -10, 1],
+  ]), iceland);
+  assert.deepEqual(days.map(({ datetime, condition, templow, temperature, wind_speed, wind_bearing }) =>
+    [datetime.slice(8, 13), condition, templow, temperature, wind_speed, wind_bearing]), [
+    ['26T22', 'cloudy', -3, -2, 5, 50], ['27T00', 'cloudy', 1, 4, 17, 170], ['28T00', 'sunny', -6, -1, 6, 60], ['29T00', 'fog', -10, -7, 1, 10],
+  ]);
+});
+
+test('a day of the forecast is what lasts longest, or what falls for a quarter of it, and a clear night is a clear day', () => {
+  const day = (...list: [number, string | null, number | null][]) => daysOf(entriesFrom('2026-12-27T00:00:00Z', list), iceland)[0]?.condition;
+  assert.equal(day(...all<[number, string, number]>(3, [1, 'fog', 0]), [6, 'cloudy', 0], [6, 'cloudy', 0]), 'cloudy', 'hours count, not entries');
+  assert.equal(day([6, 'cloudy', 0], [6, 'cloudy', 0], [6, 'snowy', 0], [6, 'cloudy', 0]), 'snowy');
+  assert.equal(day([6, 'cloudy', 0], [6, 'cloudy', 0], [3, 'rainy', 0], [3, 'cloudy', 0], [6, 'cloudy', 0]), 'cloudy');
+  assert.equal(day([6, 'clear-night', 0], [6, 'cloudy', 0], [6, 'sunny', 0], [6, 'cloudy', 0], [1, 'clear-night', 0]), 'sunny');
+  assert.equal(day([6, null, null]), null);
+});
+
+test('days begin at midnight in the home, and one that is hardly known is left out', () => {
+  const hours = entriesFrom('2026-12-26T12:00:00Z', all<[number, string, number]>(40, [1, 'cloudy', 0]));
+  const starts = (timeZone: string) => daysOf(hours, { timeZone }).map(({ datetime }) => datetime.slice(8, 13));
+  assert.deepEqual(starts('Atlantic/Reykjavik'), ['26T12', '27T00']);
+  assert.deepEqual(starts('America/New_York'), ['26T12', '27T05']);
+  assert.deepEqual(starts('Asia/Tokyo'), ['26T12', '26T15']);
+  assert.deepEqual(daysOf([], iceland), []);
+  assert.deepEqual(daysOf([{ datetime: 'soon', temperature: 1 }], iceland), []);
+  assert.deepEqual(daysOf(entriesFrom('2026-12-26T12:00:00Z', [[1, 'cloudy', null]]), iceland)[0]?.temperature, null);
 });

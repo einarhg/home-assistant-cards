@@ -98,6 +98,8 @@ With no room selected, the side panel shows [music and films](#music-and-films),
 The weather card shows the weather now, for the next eight hours and for the next five days. An hour has its wind below the temperature,
 and then its rain or snow. A day has its wind at the end of its row. The arrow points the way the wind blows, the speed is in the unit of the line at the top,
 and strong wind, from 15 m/s, is amber. What the forecast doesn't say is left out.
+A weather entity that has a forecast by the hour and none by the day gets its days from the hours: the lowest and highest temperature, the strongest
+wind, and the weather for most of the day, or what falls when that takes a quarter of it.
 
 The headline says the one thing that matters most right now. Below it a line takes turns with the rest: guest mode while
 it is on, how warm it is, the lamps, the music, and what heats for hours. The button at the top right shows the number of warnings, or a heart with
