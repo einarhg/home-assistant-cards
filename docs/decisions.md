@@ -10,7 +10,7 @@ module for it.
 | Decision | Why |
 |---|---|
 | A home's settings live in its Home Assistant, in the configuration of a hidden dashboard | People can edit them there, and an LLM with ha-mcp alone can. A change needs no build. Only people who can log in see the floor plan, which files in `www` don't guarantee. No integration in Python is needed for it |
-| Anybody may use it: MIT licence | |
+| Anybody may use it, companies too, but whoever passes it on shares the source: AGPL-3.0, after 2.10.0 | With MIT a company could sell a version of its own and keep the changes to itself. A licence that forbids commercial use isn't open source, which the Marketplace's default list asks for |
 | New device modules belong in this repository, with made-up names, unless they are [private](devices.md#private-or-a-pull-request) | Every home with that device gets it |
 | The code of a private module is in the settings, not in a file | It needs no connection to Home Assistant's folders and no build. An LLM with ha-mcp alone can write it, backups have it, and only people who can log in can read it |
 | One kind for any device without its own, with a small fixed set of answers and no HTML from a module | A home doesn't wait for a pull request and a release to see its mower. What homes draw themselves would have to be kept working for ever |

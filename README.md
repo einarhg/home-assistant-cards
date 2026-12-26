@@ -5,7 +5,7 @@ control it there. The cards work in any home: yours is described in settings, no
 
 [![Newest release](https://img.shields.io/github/v/release/einarhg/home-assistant-cards)](https://github.com/einarhg/home-assistant-cards/releases)
 [![Tests](https://github.com/einarhg/home-assistant-cards/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/einarhg/home-assistant-cards/actions/workflows/test.yml)
-[![MIT licence](https://img.shields.io/github/license/einarhg/home-assistant-cards)](LICENSE)
+[![AGPL-3.0 licence](https://img.shields.io/github/license/einarhg/home-assistant-cards)](LICENSE)
 
 ![The Home Map on a tablet and a phone: a floor plan with the light of its lamps, temperatures and devices, and music, weather, robots and buttons beside it](docs/pictures/home-map.webp)
 
@@ -89,4 +89,9 @@ Something is wrong or missing? [Open an issue](https://github.com/einarhg/home-a
 
 ## Licence
 
-[MIT](LICENSE). The cards contain [lit-html](https://github.com/lit/lit), which has the BSD 3-Clause licence.
+Copyright (C) 2026 einarhg. [GNU Affero General Public License](LICENSE), version 3 only.
+
+Anybody may use the cards and change them, companies too. Whoever passes them on, or lets others use a changed version over a
+network, gives those people its source code under the same licence. Versions up to 2.10.0 came out under the MIT licence.
+
+The cards contain [lit-html](https://github.com/lit/lit), which has the BSD 3-Clause licence.

@@ -1,7 +1,7 @@
 {
   "name": "home-assistant-cards",
   "private": true,
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "type": "module",
   "description": "Dashboards for any home in Home Assistant. Source in src/, npm run build makes dist/home-cards.js.",
   "scripts": {
