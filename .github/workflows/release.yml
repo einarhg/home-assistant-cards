@@ -22,7 +22,7 @@ jobs:
       # Everybody's home is offered a release. A test version, such as v1.3.0-test.1, only those who ask for it.
       - name: Only main is released
         if: ${{ !contains(github.ref_name, '-') }}
-        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::$GITHUB_REF_NAME isn't on main"; exit 1; }
+        run: test "$GITHUB_SHA" = "$(git rev-parse origin/main)" || { echo "::error::$GITHUB_REF_NAME isn't the tip of main"; exit 1; }
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -35,6 +35,10 @@ jobs:
           git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
           git tag --list "$GITHUB_REF_NAME" --format='%(contents:body)' > notes.md
           case "$GITHUB_REF_NAME" in *-*) kind=--prerelease ;; *) kind=--latest ;; esac
+          if [[ "$kind" == --latest ]]; then
+            git fetch --quiet origin main
+            test "$GITHUB_SHA" = "$(git rev-parse FETCH_HEAD)" || { echo "::error::main changed while testing"; exit 1; }
+          fi
           gh release create "$GITHUB_REF_NAME" dist/home-cards.js --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md $kind
         env:
           GH_TOKEN: ${{ github.token }}

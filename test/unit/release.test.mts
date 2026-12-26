@@ -5,7 +5,8 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { gitProblems } from '../../tools/git.mts';
+import { checkExit } from '../check.mts';
+import { gitProblems, uncommitted } from '../../tools/git.mts';
 import { makeTag, newest, nextVersion, notesSince, released, repositoryOf } from '../../tools/release.mts';
 
 test('versions count up from the newest one, by number and not by spelling', () => {
@@ -63,6 +64,13 @@ test('only the main branch as it is on GitHub may be released', (t) => {
   mkdirSync('src');
   writeFileSync('src/new.ts', '');
   assert.match(gitProblems().join(), /uncommitted changes: src/);
+  for (const input of ['languages', 'home-assistant', '.github/workflows']) {
+    mkdirSync(input, { recursive: true });
+    writeFileSync(input + '/new', '');
+    assert.ok(uncommitted().join().includes(input));
+  }
+  writeFileSync('hacs.json', '{}');
+  assert.ok(uncommitted().join().includes('hacs.json'));
 });
 
 test('it says what is new since the last version, and keeps it in the tag', (t) => {
@@ -86,7 +94,11 @@ test('it says what is new since the last version, and keeps it in the tag', (t) 
   const notes = '## New\n\n- The moon, “full”\n\n## Mended\n\n- A lamp';
   git('config', 'user.name', 'Test');
   git('config', 'user.email', 'test@example.invalid');
-  makeTag('v1.1.0', notes);
+  const tested = git('rev-parse', 'HEAD').trim();
+  makeTag('v1.1.0', notes, tested);
+  git('commit', '--quiet', '--allow-empty', '-m', 'Another change');
+  assert.throws(() => makeTag('v1.2.0', notes, tested), /HEAD changed/);
+  assert.equal(git('tag', '--list', 'v1.2.0'), '');
   assert.equal(git('tag', '--list', 'v1.1.0', '--format=%(contents:body)').trim(), notes);
 });
 
@@ -121,4 +133,10 @@ test('the Marketplace finds the file that GitHub releases', () => {
   const { filename, hide_default_branch: hidden } = JSON.parse(readFileSync('hacs.json', 'utf8')) as Record<string, unknown>;
   assert.deepEqual([filename, hidden], ['home-cards.js', true], 'the default branch has no built file');
   assert.match(readFileSync('.github/workflows/release.yml', 'utf8'), /gh release create "\$GITHUB_REF_NAME" dist\/home-cards\.js /);
+});
+
+test('a check only passes after a normal exit with code zero', () => {
+  assert.equal(checkExit('tests', 0, null), undefined);
+  assert.match(checkExit('tests', 1, null)!.message, /failed/);
+  assert.match(checkExit('tests', null, 'SIGTERM')!.message, /SIGTERM/);
 });

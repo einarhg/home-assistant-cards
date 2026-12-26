@@ -9,6 +9,10 @@ import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { hasHome } from '../config/load.mts';
 
+export function checkExit(name: string, code: number | null, signal: string | null) {
+  return code === 0 && !signal ? undefined : new Error(`${name} failed (${signal ?? code})`);
+}
+
 /** Runs a script and prints its output in one piece when it ends, so parallel runs stay readable. */
 function run(...args: string[]) {
   const env = { ...process.env };
@@ -20,11 +24,12 @@ function run(...args: string[]) {
     child.stdout.on('data', (data) => { output += data; });
     child.stderr.on('data', (data) => { output += data; });
     child.on('error', reject);
-    child.on('close', (code) => {
+    child.on('close', (code, signal) => {
       const name = args.join(' ').replace(/^.*[\\/]tsc /, 'tsc ');
       console.log(`\n--- ${name}, ${((Date.now() - started) / 1000).toFixed(1)} s\n${output.trimEnd()}`);
-      if (code && process.env.GITHUB_ACTIONS) console.log(annotations(name, output));
-      if (code) reject(new Error(`${name} failed`));
+      const error = checkExit(name, code, signal);
+      if (error && process.env.GITHUB_ACTIONS) console.log(annotations(name, output));
+      if (error) reject(error);
       else resolve();
     });
   });
@@ -54,16 +59,18 @@ async function oneByOne(...scripts: string[]) {
   if (failed.length) throw new Error(failed.join(', '));
 }
 
-const full = !flags.length;
-// First what only needs the processor. The browser tests press and hold, so nothing else runs beside them.
-const quick = [
-  run(tsc, '-p', 'tsconfig.browser.json'),
-  run(tsc, '-p', 'tsconfig.node.json'),
-  run('tools/build.mts'),
-];
-if (full) quick.push(run('--test', 'test/unit/*.test.mts'));
-const failed = await all(quick) || await all([
-  run('test/run.mts', ...flags),
-  ...(full ? [oneByOne('test/languages.mts', 'test/names.mts'), ...['example', 'studio', 'townhouse', ...(hasHome('local') ? ['local'] : [])].map((home) => run('test/homes.mts', home))] : []),
-]);
-process.exit(failed ? 1 : 0);
+if (/check\.mts$/.test(process.argv[1] ?? '')) {
+  const full = !flags.length;
+  // First what only needs the processor. The browser tests press and hold, so nothing else runs beside them.
+  const quick = [
+    run(tsc, '-p', 'tsconfig.browser.json'),
+    run(tsc, '-p', 'tsconfig.node.json'),
+    run('tools/build.mts'),
+  ];
+  if (full) quick.push(run('--test', 'test/unit/*.test.mts'));
+  const failed = await all(quick) || await all([
+    run('test/run.mts', ...flags),
+    ...(full ? [oneByOne('test/languages.mts', 'test/names.mts'), ...['example', 'studio', 'townhouse', ...(hasHome('local') ? ['local'] : [])].map((home) => run('test/homes.mts', home))] : []),
+  ]);
+  process.exit(failed ? 1 : 0);
+}

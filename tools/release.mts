@@ -52,8 +52,9 @@ export function nextVersion(tags: readonly string[], step: Step) {
 export const notesSince = (last: string | undefined) => (last ? git('log', '--no-merges', '--format=- %s', `${last}..HEAD`) : 'The first release.');
 
 /** Makes the tag, with the notes as they are: Git would leave out their headings, which look like its own comments. */
-export function makeTag(tag: string, notes: string) {
-  execFileSync('git', ['tag', '--annotate', tag, '--cleanup=whitespace', '--file=-'], { input: `${tag}\n\n${notes}\n` });
+export function makeTag(tag: string, notes: string, tested: string) {
+  if (git('rev-parse', 'HEAD') !== tested) throw new Error('HEAD changed while testing. Start the release again.');
+  execFileSync('git', ['tag', '--annotate', tag, '--cleanup=whitespace', '--file=-', tested], { input: `${tag}\n\n${notes}\n` });
 }
 
 /** Owner and name of the repository on GitHub that `origin` is. */
@@ -114,6 +115,7 @@ async function main() {
   const written = file === undefined ? undefined : readFileSync(file, 'utf8').trim();
   if (written === '') throw new Error(`${file} is empty`);
   git('fetch', '--quiet', '--tags', 'origin');
+  const tested = git('rev-parse', 'HEAD');
   const tags = git('tag', '--list', 'v*').split('\n');
   const last = newest(tags);
   const notes = notesSince(last);
@@ -133,7 +135,9 @@ async function main() {
   delete env.HA_TOKEN;
   execFileSync(process.execPath, ['test/check.mts'], { stdio: 'inherit', env });
 
-  makeTag(tag, written ?? notes);
+  const changed = step === 'test' ? uncommitted() : gitProblems();
+  if (changed.length) throw new Error(changed.join('\n'));
+  makeTag(tag, written ?? notes, tested);
   try {
     git('push', '--quiet', 'origin', `refs/tags/${tag}`);
   } catch (error) {

@@ -71,6 +71,9 @@ skipped.
 All of this runs in the newest browsers. Before you use CSS that is newer than what [the guide promises](setup.md), change the promise
 or find another way: no test notices.
 
+Aim pointer checks at the center of a step. Test how boundary values round in the unit suite. For keyboard focus,
+focus a control explicitly before testing its activation. Exercise the curtain’s static fallback on engines without CSS path animation.
+
 Tests send nothing to Home Assistant. GitHub runs them on pull requests and on pushes to `main`, says on the run's
 page which test failed, and keeps the output of failed comparisons for seven days.
 
@@ -104,7 +107,9 @@ part of a release. They are in each Home Assistant.
 | `npm run release -- major` | Homes have to change something, such as their settings | 2.0.0 |
 | `npm run release -- test` | Trying something out, from any branch | 1.3.0-test.1 |
 
-It refuses anything but GitHub's `main`, except for a test. It runs all tests and pushes a tag that says what is new. GitHub
+A general release must still be at the tip of GitHub's `main` after testing. The checks include uncommitted languages,
+blueprints, Marketplace metadata and workflows. Tests interrupted by a signal fail the run. The tool tags the exact
+commit tested, and GitHub checks the tip again before publishing. Prereleases can use another branch. GitHub
 tests it once more, makes the release with `home-cards.js`, and the command says when it is there.
 
 **What is new** is read by people who live with the cards, in Home Assistant beside the update. For a version with something

@@ -7,7 +7,8 @@ const MAIN = 'origin/main';
 
 /** Changes that are in no commit, to what goes into the cards or checks them. As sentences; none is good. */
 export function uncommitted() {
-  const dirty = git('status', '--porcelain', '--', 'src', 'test', 'tools', 'config', 'package.json', 'package-lock.json', 'tsconfig.*.json');
+  const dirty = git('status', '--porcelain', '--', 'src', 'test', 'tools', 'config', 'languages', 'home-assistant', 'hacs.json',
+    '.github/workflows', 'package.json', 'package-lock.json', 'tsconfig.*.json');
   return dirty ? [`uncommitted changes: ${dirty.split('\n').map((l) => l.slice(3)).join(', ')}: commit them first`] : [];
 }
 
