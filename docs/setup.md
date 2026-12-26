@@ -91,7 +91,7 @@ or later.
 
 Ask everything together, each with a suggestion, so the person can answer "fine" to most.
 
-#For homes with several editors, see [coordinating settings saves](../home-assistant/README.md#coordinating-settings-saves).
+If several people will change the settings from different devices, see [coordinating settings saves](../home-assistant/README.md#coordinating-settings-saves).
 
 ## The questions
 

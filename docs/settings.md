@@ -29,7 +29,7 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 | `weather_warnings` | `sensor.…`, `binary_sensor.…` | Official weather warnings for where the home is: an entity that has them the way docs/cards.md says. The Home Map shows them among its warnings |
 | `outside` | ID | The room whose sensors are the outside reading |
 | `main_room` | ID | The room that opens first, and the one of a room panel without its own. The first room with a light unless set |
-| `settings_lock` | `script.…` | Script from the [settings lock blueprint](../home-assistant/README.md#coordinating-settings-saves). Optional for homes where several browsers or the CLI save settings |
+| `settings_lock` | `script.…` | Script from the [settings lock blueprint](../home-assistant/README.md#coordinating-settings-saves). Optional for homes where several browsers or the CLI save settings. New in 2.13.0 |
 | `guest_mode` | `input_boolean.…` | The switch for having guests. The Home Map says when it is on. For a button, put it in `actions` |
 | `climate_modes` | list of text | Which thermostat modes get a button. All of Home Assistant's own that the thermostat has unless set |
 | `separate_lights` | list of text | Lights that are no lamp on the plan count as one when they are named like "Bed 1" and "Bed 2". Names in this list, like "Bed", stay apart |
