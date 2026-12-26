@@ -1,6 +1,7 @@
-// The light on the floor: lamps and sun or moon added up into a small picture (lightmap.ts) that fades in
-// over the last one. Redrawn only when a lamp, its level or colour, or the sun changes.
+// The light on the floor: lamps, sun or moon, and the light of the sky by day, added up into a small picture (lightmap.ts) that
+// fades in over the last one. Redrawn only when a lamp, its level or colour, the sun or the daylight changes.
 
+import { daylight } from '../../features/floorplan/daylight.ts';
 import { lightGrid } from '../../features/floorplan/light-grid.ts';
 import type { LightGrid } from '../../features/floorplan/light-grid.ts';
 import { lampReach, paintLight, sunlight } from '../../features/floorplan/lightmap.ts';
@@ -8,6 +9,9 @@ import type { LampShape, SkyPixels } from '../../features/floorplan/lightmap.ts'
 import { skyLight } from '../../features/floorplan/sky-light.ts';
 import type { HomeMap } from './card.ts';
 import { stateObj } from '../../core/ha.ts';
+
+/** The colour of the light of the sky, and how strong it is at a window on the brightest day. */
+const DAYLIGHT = [250, 244, 230], BRIGHTEST = 0.5;
 
 export interface ActiveLamp {
   key: string;
@@ -21,6 +25,9 @@ export class GlowPart {
   grid: LightGrid | null;
   sun: (SkyPixels & { key: string }) | null;
   sunKey: string | null;
+  /** What the sky gives each spot of this plan, worked out the first time it is day, and how much there is of it now. */
+  private day: Float32Array | undefined;
+  private daylight = 0;
   lamps: ActiveLamp[];
   drawn: string | null;
   front: number;
@@ -48,6 +55,7 @@ export class GlowPart {
     this.drawn = null;
     this.front = 0;
     this.sunKey = null;
+    this.day = undefined;
   }
 
   /** The lamps that are on, read by the plan. */
@@ -78,6 +86,14 @@ export class GlowPart {
     this.queue();
   }
 
+  /** How much light the sky gives, 0 to 1. In steps, so that it isn't drawn again for every little. */
+  setDaylight(much: number) {
+    const now = Math.round(much * 25) / 25;
+    if (now === this.daylight) return;
+    this.daylight = now;
+    this.queue();
+  }
+
   /** Draws the light map once the lamps and the sun are both read (they change in the same update). */
   queue() {
     if (this.queued) return;
@@ -94,7 +110,7 @@ export class GlowPart {
     const front = sr.getElementById(`lm${this.front}`);
     if (!g || !front) return;
     const lamps = this.lamps;
-    const key = `${lamps.map((l) => `${l.key}:${l.pct}:${l.rgb}`).join(',')}|${this.sun ? this.sun.key : ''}`;
+    const key = `${lamps.map((l) => `${l.key}:${l.pct}:${l.rgb}`).join(',')}|${this.sun ? this.sun.key : ''}|${this.daylight}`;
     if (this.drawn === key) return;
     this.drawn = key;
     if (!this.canvas) {
@@ -104,7 +120,8 @@ export class GlowPart {
     }
     const ctx = this.canvas.getContext('2d');
     if (!ctx) return;
-    const img = ctx.createImageData(g.w, g.h);
+    const img = ctx.createImageData(g.w, g.h), skies: SkyPixels[] = this.sun ? [this.sun] : [];
+    if (this.daylight) skies.push({ a: this.day ??= daylight(g), rgb: DAYLIGHT, much: this.daylight * BRIGHTEST });
     paintLight(
       g,
       lamps.map((l) => ({
@@ -113,7 +130,7 @@ export class GlowPart {
         op: (0.35 + (l.pct / 100) * 0.65) * (l.f.strength ?? 1),
         rgb: l.rgb,
       })),
-      this.sun,
+      skies,
       img.data,
     );
     ctx.putImageData(img, 0, 0);

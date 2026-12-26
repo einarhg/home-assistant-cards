@@ -130,7 +130,7 @@ function spreadLinks(g: LightGrid) {
 }
 
 /** Spreads light to neighbour cells `times` times (not through walls): blurs it within the rooms. Leaves src as it is. */
-function spread(g: LightGrid, src: Float32Array, times: number) {
+export function spread(g: LightGrid, src: Float32Array, times: number) {
   const N = g.w * g.h;
   const { right, down, cnt } = spreadLinks(g);
   const bufs = [new Float32Array(N), new Float32Array(N)];
@@ -213,8 +213,8 @@ export function sunlight(g: LightGrid, sun: Sun) {
 
 /**
  * The light map's pixels (RGBA, g.w × g.h, `out` starts transparent), to be screen-blended over
- * the floor: each lamp { cells (lampReach), r (radius now), op (strength), rgb } and the sun
- * { a (sunlight), rgb } add up like light does (screen).
+ * the floor: each lamp { cells (lampReach), r (radius now), op (strength), rgb } and what comes from the
+ * sky { a (sunlight or daylight), rgb, much (of it, all unless set) } add up like light does (screen).
  */
 export interface Lamp {
   cells: LampCell[];
@@ -222,9 +222,9 @@ export interface Lamp {
   op: number;
   rgb: readonly number[];
 }
-export interface SkyPixels { a: Float32Array; rgb: readonly number[] }
+export interface SkyPixels { a: Float32Array; rgb: readonly number[]; much?: number }
 
-export function paintLight(g: LightGrid, lamps: Lamp[], sun: SkyPixels | null, out: Uint8ClampedArray) {
+export function paintLight(g: LightGrid, lamps: Lamp[], skies: readonly SkyPixels[], out: Uint8ClampedArray) {
   const N = g.w * g.h;
   const kr = new Float32Array(N).fill(1);
   const kg = new Float32Array(N).fill(1);
@@ -239,10 +239,10 @@ export function paintLight(g: LightGrid, lamps: Lamp[], sun: SkyPixels | null, o
       kb[k]! *= 1 - a * cb;
     });
   });
-  if (sun) {
-    const [cr = 0, cg = 0, cb = 0] = sun.rgb.map((v) => v / 255);
+  for (const { a: light, rgb, much = 1 } of skies) {
+    const [cr = 0, cg = 0, cb = 0] = rgb.map((v) => v / 255);
     for (let k = 0; k < N; k++) {
-      const a = sun.a[k];
+      const a = light[k]! * much;
       if (!a) continue;
       kr[k]! *= 1 - a * cr;
       kg[k]! *= 1 - a * cg;

@@ -17,6 +17,8 @@ export interface Look {
   warm: number;
   /** How much of the sun or the moon gets through the clouds. */
   clear: number;
+  /** How much light the sky gives a room, 0 to 1: none while the sun is low, most on a clear day in summer. */
+  daylight: number;
   /** The sunny and the shaded side of a cloud, and how solid it is. */
   cloud: { light: Rgb; dark: Rgb; alpha: number };
 }
@@ -46,6 +48,7 @@ export function lookOf(outside: Outside, moonlight: number): Look {
     colours: [through(0), through(1), through(2)],
     day, warm,
     clear: 1 - 0.9 * smooth(0.25, 1, cover),
+    daylight: smooth(6, 40, height) * between(1, 0.65, grey) * between(1, 0.6, wet) * between(1, 0.4, fog),
     cloud: {
       light: lit,
       dark: blend(graded(shaded, between(1, 0.62, wet), between(1, 0.8, wet)), lit, 0.5 * soft),
@@ -74,8 +77,11 @@ export function skyCss({ colours }: Look, { cover, sun: { height } }: Outside, s
   return [...glows, downwards(colours)].join();
 }
 
-/** The floors: as dark as the sky, in the hue of its top, as the red of a low sun stays outside. */
-export const floorOf = ({ colours: [top, middle, bottom] }: Look) => inHueOf(top, blend(graded(middle, 0.8, 0.82), graded(bottom, 0.66, 0.7), 0.35));
+/** The floors: as dark as the sky, in the hue of its top, as the red of a low sun stays outside. Daylight makes them lighter and less blue. */
+export function floorOf({ colours: [top, middle, bottom], daylight }: Look) {
+  const dark = inHueOf(top, blend(graded(middle, 0.8, 0.82), graded(bottom, 0.66, 0.7), 0.35));
+  return blend(graded(dark, 1, 1 - 0.5 * daylight), [240, 238, 232], 0.18 * daylight);
+}
 
 /** Nearly solid, so that no weather shows in the rooms. */
 export const floorCss = (look: Look) => rgba(floorOf(look), 0.95);

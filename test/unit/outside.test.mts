@@ -153,6 +153,16 @@ test('a low sun makes the sky red, but not the floors', () => {
   }
 });
 
+test('rooms get daylight from a high sun only, and less of it through clouds, rain and fog', () => {
+  const at = (height: number, weather = 'sunny') => lookOf({ ...read(weather), sun: { height, from: 180 } }, 0);
+  const light = (height: number, weather?: string) => floorOf(at(height, weather)).reduce((sum, v) => sum + v, 0);
+  for (const height of [-30, 0, 3, 6]) assert.equal(at(height).daylight, 0, `${height}°`);
+  assert.ok(at(15).daylight < at(25).daylight && at(25).daylight < at(45).daylight);
+  assert.equal(at(50).daylight, 1);
+  for (const weather of ['cloudy', 'rainy', 'fog']) assert.ok(at(45, weather).daylight < 0.8 * at(45).daylight, weather);
+  assert.ok(light(45) > 1.3 * light(6), 'the floors are lighter');
+});
+
 test('everything moves on one beat, and what creeps takes only a few steps a second', () => {
   const steps = (pace: number, length = 600) => {
     const [, seconds, count] = /animation-duration:([\d.]+)s;animation-timing-function:steps\((\d+)\)/.exec(gliding({ from: 'none', to: 'none', length, pace }))!.map(Number);

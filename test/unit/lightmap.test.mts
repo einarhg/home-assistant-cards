@@ -7,6 +7,7 @@ import { bulbRgb, lampState } from '../../src/devices/light/lamps.ts';
 import { WARM_RGB } from '../../src/devices/light/lights.ts';
 import { crossesWall, lightGrid } from '../../src/features/floorplan/light-grid.ts';
 import { lampPath, lampShapes } from '../../src/features/floorplan/lamp-shape.ts';
+import { daylight } from '../../src/features/floorplan/daylight.ts';
 import { lampReach, paintLight, sunlight } from '../../src/features/floorplan/lightmap.ts';
 import type { LampShape } from '../../src/features/floorplan/lightmap.ts';
 import { clearSky, skyLight } from '../../src/features/floorplan/sky-light.ts';
@@ -30,7 +31,7 @@ function litCells(a: Float32Array, min = 0.02) {
 }
 /** Paints what a lamp shines from at full strength; returns the RGBA pixels. */
 const paint = (key: string, shapes: LampShape[]) =>
-  paintLight(g, shapes.map((shape, n) => ({ cells: lampReach(g, `test:${key}:${n}`, shape), r: shape.r, op: 1, rgb: [255, 200, 100] })), null, new Uint8ClampedArray(g.w * g.h * 4));
+  paintLight(g, shapes.map((shape, n) => ({ cells: lampReach(g, `test:${key}:${n}`, shape), r: shape.r, op: 1, rgb: [255, 200, 100] })), [], new Uint8ClampedArray(g.w * g.h * 4));
 function paintLamp(roomId: string, name: string) {
   const f = room(roomId).lamps.find((x) => x.name === name);
   assert.ok(f);
@@ -142,7 +143,7 @@ test('small bulbs that twinkle light the floor together, without bleaching it', 
   const brightest = (twinkle: boolean) => {
     const shapes = lampShapes({ x: 760, y: 600, glow: 120, spots, twinkle });
     const lamps = shapes.map((shape, n) => ({ cells: lampReach(g, `test:tree:${n}`, shape), r: shape.r, op: shape.strength ?? 1, rgb: [255, 255, 255] }));
-    return paintLight(g, lamps, null, new Uint8ClampedArray(g.w * g.h * 4))[cellAt(760, 600) * 4 + 3]!;
+    return paintLight(g, lamps, [], new Uint8ClampedArray(g.w * g.h * 4))[cellAt(760, 600) * 4 + 3]!;
   };
   assert.ok(brightest(false) > 250, `${brightest(false)} from big ones`);
   assert.ok(brightest(true) > 120 && brightest(true) < 235, `${brightest(true)} from small ones`);
@@ -224,6 +225,29 @@ test('the settings outdoor and windowless, not the room ids, decide how the sun 
   // without outdoor the balcony is treated as a room behind windows: less of it is lit
   const indoors = lightGrid({ ...floor, rooms: rooms.map((r) => ({ ...r, outdoor: false })) });
   assert.ok((litCells(sunlight(indoors, sky(200, 12))).balcony ?? 0) < (litCells(sunlight(g, sky(200, 12))).balcony ?? 0));
+});
+
+test('the light of the sky is brightest at the windows, and gets around walls into every room', () => {
+  const day = daylight(g);
+  const of = (id: string) => [...day].filter((_, k) => g.room[k] === idx(id));
+  const mean = (id: string) => of(id).reduce((sum, v) => sum + v, 0) / of(id).length;
+  assert.ok(day.every((v) => v >= 0 && v <= 1));
+  assert.ok(Math.max(...of('living')) > 0.8, 'at a window');
+  assert.ok(Math.min(...of('living')) < 0.6 * Math.max(...of('living')), 'weaker further in');
+  for (const { id, outdoor, windowless } of rooms) {
+    if (outdoor || windowless) assert.equal(Math.max(...of(id)), 0, id);
+    else assert.ok(mean(id) > 0.1, `${id} ${mean(id)}`);
+  }
+  // A home without windows on its plan stays as it was
+  const none = lightGrid({ ...floor, windows: [], railing: [], rooms: rooms.filter(({ outdoor }) => !outdoor) });
+  assert.equal(Math.max(...daylight(none)), 0);
+});
+
+test('daylight adds to the lamps like light does, and more of it is brighter', () => {
+  const a = daylight(g), k = a.indexOf(Math.max(...a));
+  const at = (much: number) => paintLight(g, [], [{ a, rgb: [255, 255, 255], much }], new Uint8ClampedArray(g.w * g.h * 4))[k * 4 + 3]!;
+  assert.equal(at(0), 0);
+  assert.ok(at(0.5) > at(0.2));
 });
 
 test('the plan’s north turns the light with it', () => {

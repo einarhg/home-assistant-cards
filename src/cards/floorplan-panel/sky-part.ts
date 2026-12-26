@@ -62,6 +62,7 @@ export class SkyPart {
     });
     card.style.setProperty('--sky', sky); // the top bar has it too where there is no blur
     card.style.setProperty('--ground', floorCss(look));
+    card.glow.setDaylight(look.daylight);
     card.style.setProperty('--dim', glassOf(look).toFixed(2));
     const casts = sun.height > 0 ? { ...sun, light: Math.min(1, sun.height / 6) } : { ...moon, light: 0.8 * moon.light };
     // Where the plan shows something else than the lamps, no light falls out of the windows either
