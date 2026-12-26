@@ -478,7 +478,7 @@ export default {
       time: '2026-06-21T13:30:00Z',
       home: (settings) => {
         const floor = settings.plan!.floors[0]!;
-        floor.planks = { run: 'down', colour: '#443328' };
+        floor.flooring = { boards: 'down', colour: '#443328' };
         floor.rooms.bathroom!.tiles = '#d6d8d9';
         floor.rooms.laundry!.plain = true;
         const window = floor.openings!.find(({ type }) => type === 'window')!;

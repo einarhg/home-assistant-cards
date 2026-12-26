@@ -84,7 +84,7 @@ Behind the plan, on every tab, is the sky over the home. Rain, snow and fog are 
 - **The sun** lies on the floor in the shape of the windows, with [their posts](floor-plan.md#the-steps) once it is 15° up.
 - **Daylight** fills the rooms while the sun is high: brightest at the windows, weaker further in and through doorways, and less of it through
   clouds, rain and fog. While the sun is low, unlit rooms are dark. In Climate and Chores only the floors get lighter. A home can have
-  [wooden floors and tiles](floor-plan.md#the-steps), whose colour comes out in daylight.
+  [floors with a colour, boards or tiles](floor-plan.md#the-steps), and daylight brings that colour out.
 - **The lamps** shine out of the windows after dark, in their own colour, on Home and in Lights.
 - **Curtains and blinds** with a place on the plan stop all of it as far as they are closed: the sun, daylight and moonlight on the way in,
   and the lamps on the way out.

@@ -1,4 +1,4 @@
-// What the floors are made of: wooden boards across the plan or down it, and tiles in the rooms that have them. The pattern lies over the
+// What the floors are like: their colour, wooden boards across the plan or down it, and tiles in the rooms that have them. The pattern lies over the
 // light on the floor, only darker and lighter than what is below, so it shows in the light of a lamp as in that of the day. Light shows
 // through furniture and rugs, so it is left out where those are.
 
@@ -14,13 +14,13 @@ import { randoms } from './outside/noise.ts';
 /** A floor that a home says nothing about, in good daylight. Dark enough for the sun to show on it. */
 export const PLAIN: Rgb = [70, 77, 90];
 
-/** The colour of a floor in good daylight: that of its wood, if it has any. */
-export const floorColour = ({ planks }: Pick<Floor, 'planks'>): Rgb => (planks ? rgbOf(planks.colour ?? '#c4a27a') : PLAIN);
+/** The colour of a floor in good daylight. */
+export const floorColour = ({ flooring }: Pick<Floor, 'flooring'>): Rgb => (flooring ? rgbOf(flooring.colour) : PLAIN);
 
 const isPlain = ({ outdoor, plain }: MapRoom) => outdoor || plain;
 
 /** The colour of each room's floor. What is outdoors has none: it shows the sky. */
-export const floorColours = (floor: Pick<Floor, 'rooms' | 'planks'>): (Rgb | undefined)[] =>
+export const floorColours = (floor: Pick<Floor, 'rooms' | 'flooring'>): (Rgb | undefined)[] =>
   floor.rooms.map(({ outdoor, plain, tiles }) => (outdoor ? undefined : plain ? PLAIN : tiles ? rgbOf(tiles) : floorColour(floor)));
 
 /** How much a floor throws back of the red, the green and the blue of a light, 0 to 1. A dark one swallows most of it. */
@@ -34,7 +34,7 @@ const TONES = ['rgba(0,0,0,.04)', 'rgba(0,0,0,.02)', '', 'rgba(255,246,230,.008)
 /** The side of a tile, in metres. */
 const TILE = 0.4;
 
-type Drawn = Pick<Floor, 'view' | 'unitsPerMetre' | 'rooms' | 'furniture' | 'planks'>;
+type Drawn = Pick<Floor, 'view' | 'unitsPerMetre' | 'rooms' | 'furniture' | 'flooring'>;
 /** What is drawn in some rooms only. */
 function clipped(id: string, rooms: readonly MapRoom[], parts: string) {
   const shapes = rooms.map(({ outline }) => `<polygon points="${points(outline)}"/>`).join('');
@@ -43,10 +43,10 @@ function clipped(id: string, rooms: readonly MapRoom[], parts: string) {
 
 /** The pattern of all floors that have one, for a drawing in plan coordinates. */
 export function flooringSvg(floor: Drawn) {
-  const { view, unitsPerMetre, rooms, furniture, planks } = floor;
+  const { view, unitsPerMetre, rooms, furniture, flooring } = floor;
   const covered = rooms.filter((room) => !isPlain(room)), tiled = covered.filter(({ tiles }) => tiles);
   const between = tiled.map(({ outline }) => joints(outline, TILE * unitsPerMetre)).join('');
-  const parts = clipped('cl-boards', planks ? covered.filter(({ tiles }) => !tiles) : [], boards(floor))
+  const parts = clipped('cl-boards', flooring?.boards ? covered.filter(({ tiles }) => !tiles) : [], boards(floor))
     + clipped('cl-tiles', tiled, `<path class="joints" d="${between}"/>`);
   const box = `x="${view.x}" y="${view.y}" width="${view.w}" height="${view.h}"`;
   return parts && `<mask id="floor-bare" maskUnits="userSpaceOnUse" ${box}><rect fill="#fff" ${box}/>${outlinesSvg(furniture, unitsPerMetre)}</mask>`
@@ -64,9 +64,9 @@ function joints(outline: readonly Point[], side: number) {
 }
 
 /** Boards over the whole plan. */
-function boards({ view, unitsPerMetre, planks }: Drawn) {
-  if (!planks) return '';
-  const across = planks.run === 'across', random = randoms(7);
+function boards({ view, unitsPerMetre, flooring }: Drawn) {
+  if (!flooring?.boards) return '';
+  const across = flooring.boards === 'across', random = randoms(7);
   const [length, width] = across ? [view.w, view.h] : [view.h, view.w];
   const wide = BOARD.wide * unitsPerMetre;
   const at = (x: number, y: number) => (across ? [view.x + x, view.y + y] : [view.x + y, view.y + x]).map((v) => v.toFixed(1)).join(' ');

@@ -68,9 +68,8 @@ Run `npm run plan` after each one, and look at `config/local/preview/<floor>.png
    Each is drawn for its `size`: a wide sofa has more cushions, and no corner is squeezed. When somebody knows the model, look it up: one
    centimetre on the maker's page is 0.85 units. A model never gets a symbol of its own. When something is missing, add a symbol that other
    homes can use too, or put it into the home's [own drawing](#your-own-drawing).
-10. **Floors.** `planks` draws them as wooden boards, for a home that has them: `run` is the way they run on the plan, `across` or `down`, and
-    `colour` is the colour of the wood in good daylight, such as `#c4a27a` for light oak or `#44352a` for walnut. A room can have `tiles`
-    instead, of the colour it says, or stay `plain`.
+10. **Floors.** `flooring` gives them their `colour` in good daylight, such as `#c4a27a` for light oak. `boards` draws wooden boards on them
+    that run `across` the plan or `down`. A room can have `tiles` instead, of the colour it says, or stay `plain`.
 11. **`north`:** degrees clockwise from the top of the plan to north. The sun comes in through the right windows only
     if this is right.
 

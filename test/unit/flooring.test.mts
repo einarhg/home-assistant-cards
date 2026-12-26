@@ -6,7 +6,7 @@ import { rgbOf } from '../../src/ui/colors.ts';
 import { exampleHome } from '../example.mts';
 
 const floor = exampleHome().floors[0]!;
-const drawn = (run: 'across' | 'down') => flooringSvg({ ...floor, planks: { run } });
+const drawn = (run: 'across' | 'down') => flooringSvg({ ...floor, flooring: { colour: '#c4a27a', boards: run } });
 /** The long gaps between rows of boards: from one end of the plan to the other. */
 const rows = (svg: string) => [.../class="seams" d="([^"]+)"/.exec(svg)![1]!.matchAll(/M([\d.-]+) ([\d.-]+)L([\d.-]+) ([\d.-]+)/g)]
   .map((line) => line.slice(1).map(Number) as [number, number, number, number]).filter(([x1, y1, x2, y2]) => Math.hypot(x2 - x1, y2 - y1) >= Math.min(floor.view.w, floor.view.h));
@@ -30,19 +30,25 @@ test('they are indoors only, not under furniture, and the same every time', () =
 
 test('a room with tiles has those instead of boards, and its own colour', () => {
   const rooms = floor.rooms.map((room) => (room.id === 'bathroom' ? { ...room, tiles: '#d6d8d9' } : room));
-  const svg = flooringSvg({ ...floor, rooms, planks: { run: 'across' } }), polygons = (id: string) => new RegExp(`<clipPath id="${id}">(.*?)</clipPath>`).exec(svg)?.[1]?.split('<polygon').length;
+  const svg = flooringSvg({ ...floor, rooms, flooring: { colour: '#c4a27a', boards: 'across' } }), polygons = (id: string) => new RegExp(`<clipPath id="${id}">(.*?)</clipPath>`).exec(svg)?.[1]?.split('<polygon').length;
   const indoors = floor.rooms.filter(({ outdoor }) => !outdoor).length;
   assert.equal(polygons('cl-boards'), indoors); // one less, and what is before the first
   assert.equal(polygons('cl-tiles'), 2);
   assert.match(svg, /class="joints" d="M/);
   assert.doesNotMatch(flooringSvg({ ...floor, rooms }), /cl-boards/, 'tiles alone');
-  const colours = floorColours({ rooms, planks: { run: 'across', colour: '#443328' } });
+  const colours = floorColours({ rooms, flooring: { colour: '#443328', boards: 'across' } });
   rooms.forEach(({ id, outdoor }, i) => assert.deepEqual(colours[i], outdoor ? undefined : rgbOf(id === 'bathroom' ? '#d6d8d9' : '#443328'), id));
 });
 
 test('a plain room has neither boards nor tiles', () => {
   const rooms = floor.rooms.map((room) => ({ ...room, plain: room.id !== 'kitchen' }));
-  const svg = flooringSvg({ ...floor, rooms, planks: { run: 'across' } });
+  const svg = flooringSvg({ ...floor, rooms, flooring: { colour: '#c4a27a', boards: 'across' } });
   assert.equal(/<clipPath id="cl-boards">(.*?)<\/clipPath>/.exec(svg)![1]!.split('<polygon').length, 2);
-  assert.equal(floorColours({ rooms, planks: { run: 'across' } }).filter((colour) => colour && colour !== PLAIN).length, 1);
+  assert.equal(floorColours({ rooms, flooring: { colour: '#c4a27a', boards: 'across' } }).filter((colour) => colour && colour !== PLAIN).length, 1);
+});
+
+test('a floor can have a colour and no boards', () => {
+  const flooring = { colour: '#3d3631' };
+  assert.equal(flooringSvg({ ...floor, flooring }), '', 'nothing is drawn on it');
+  assert.deepEqual(floorColours({ ...floor, flooring })[floor.rooms.findIndex(({ outdoor }) => !outdoor)], rgbOf('#3d3631'));
 });

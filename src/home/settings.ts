@@ -193,13 +193,13 @@ const floor = object({
     radiator: maybe(line),
     windowless: maybe(about('No sunlight gets in', flag)),
     tiles: maybe(about('Draws its floor as tiles, of this colour in good daylight', colour)),
-    plain: maybe(about('Keeps a plain floor where the others have boards', flag)),
+    plain: maybe(about('Keeps a plain floor where the others have a colour', flag)),
     joined: maybe(about('Part of the open plan: the glow of a radiator crosses into the other joined rooms', flag)),
     colours_from: maybe(about('Takes its temperature and humidity colours from another room', roomId)),
   }, 'weather'), roomId), // `weather` was where rain and snow fell: now all of a room that is `outdoor`
-  planks: maybe(about('Draws the floors indoors as wooden boards. Plain unless set', object({
-    run: about('Which way the boards run on the plan', oneOf('across', 'down')),
-    colour: maybe(about('Of the wood in good daylight. Light oak unless set', colour)),
+  flooring: maybe(about('What the floors indoors are like. Plain unless set', object({
+    colour: about('In good daylight, such as #c4a27a for light oak', colour),
+    boards: maybe(about('Draws wooden boards on them, and says which way they run on the plan. Only the colour unless set', oneOf('across', 'down'))),
   }))),
   furniture: maybe(about('Drawn from the project\'s own symbols', list(object({
     symbol: text,

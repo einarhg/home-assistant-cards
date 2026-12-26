@@ -1661,7 +1661,7 @@
                     },
                     "plain": {
                       "type": "boolean",
-                      "description": "Keeps a plain floor where the others have boards"
+                      "description": "Keeps a plain floor where the others have a colour"
                     },
                     "joined": {
                       "type": "boolean",
@@ -1682,27 +1682,27 @@
                   "pattern": "^[a-z][a-z0-9_-]*$"
                 }
               },
-              "planks": {
+              "flooring": {
                 "type": "object",
                 "additionalProperties": false,
                 "properties": {
-                  "run": {
+                  "colour": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "In good daylight, such as #c4a27a for light oak"
+                  },
+                  "boards": {
                     "enum": [
                       "across",
                       "down"
                     ],
-                    "description": "Which way the boards run on the plan"
-                  },
-                  "colour": {
-                    "type": "string",
-                    "pattern": "^#[0-9a-fA-F]{6}$",
-                    "description": "Of the wood in good daylight. Light oak unless set"
+                    "description": "Draws wooden boards on them, and says which way they run on the plan. Only the colour unless set"
                   }
                 },
                 "required": [
-                  "run"
+                  "colour"
                 ],
-                "description": "Draws the floors indoors as wooden boards. Plain unless set"
+                "description": "What the floors indoors are like. Plain unless set"
               },
               "furniture": {
                 "type": "array",

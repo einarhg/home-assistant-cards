@@ -256,7 +256,7 @@ Every device has a `kind`, an `entity`, and these:
 | `walls` * | fields below |  |
 | `openings` | list of fields below | Doors, windows and gaps. Each cuts the wall it is on |
 | `rooms` * | by name: fields below |  |
-| `planks` | fields below | Draws the floors indoors as wooden boards. Plain unless set |
+| `flooring` | fields below | What the floors indoors are like. Plain unless set |
 | `furniture` | list of fields below | Drawn from the project's own symbols |
 | `artwork` | text | Your own SVG drawing, in plan coordinates. docs/floor-plan.md says which layers and names it may use |
 
@@ -292,7 +292,7 @@ Every device has a `kind`, an `entity`, and these:
 | `radiator` | 4 numbers |  |
 | `windowless` | `true` or `false` | No sunlight gets in |
 | `tiles` | colour, like `#fb923c` | Draws its floor as tiles, of this colour in good daylight |
-| `plain` | `true` or `false` | Keeps a plain floor where the others have boards |
+| `plain` | `true` or `false` | Keeps a plain floor where the others have a colour |
 | `joined` | `true` or `false` | Part of the open plan: the glow of a radiator crosses into the other joined rooms |
 | `colours_from` | ID | Takes its temperature and humidity colours from another room |
 
@@ -312,12 +312,12 @@ Every device has a `kind`, an `entity`, and these:
 | `twinkle` | `true` or `false` | Its `spots` are small bulbs that twinkle, as on a Christmas tree |
 | `hide_offline` | `true` or `false` | Leaves it out while it is unavailable, such as Christmas lights |
 
-#### `plan.floors[].planks`
+#### `plan.floors[].flooring`
 
 | Field | Value | |
 |---|---|---|
-| `run` * | `across`, `down` | Which way the boards run on the plan |
-| `colour` | colour, like `#fb923c` | Of the wood in good daylight. Light oak unless set |
+| `colour` * | colour, like `#fb923c` | In good daylight, such as #c4a27a for light oak |
+| `boards` | `across`, `down` | Draws wooden boards on them, and says which way they run on the plan. Only the colour unless set |
 
 #### `plan.floors[].furniture[]`
 
