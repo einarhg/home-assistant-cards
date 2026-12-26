@@ -75,7 +75,9 @@ This job runs separately from the Node checks.
 
 ## Tests
 
-Run `npm test` before pushing. What doesn't depend on each other runs side by side, in about a minute:
+Run `npm test` before pushing. The build, type checks and unit tests run together. The interaction and snapshot
+suite runs next, with the language and home checks in a separate batch so they cannot delay taps and holds.
+The command includes
 
 - the types, of the browser's code and the tools,
 - the unit tests, with the structure of the code and the reference of the settings (`node --test

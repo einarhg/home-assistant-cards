@@ -52,7 +52,7 @@ async function all(jobs: Promise<void>[]) {
   return failed.length;
 }
 
-/** One after the other: all of them beside the tests that press and hold are too much for a small computer, such as GitHub's. */
+/** The two text sweeps share the available browsers with the home checks. */
 async function oneByOne(...scripts: string[]) {
   const failed: string[] = [];
   for (const script of scripts) await run(script).catch((error: Error) => failed.push(error.message));
@@ -68,9 +68,14 @@ if (/check\.mts$/.test(process.argv[1] ?? '')) {
     run('tools/build.mts'),
   ];
   if (full) quick.push(run('--test', 'test/unit/*.test.mts'));
-  const failed = await all(quick) || await all([
-    run('test/run.mts', ...flags),
-    ...(full ? [oneByOne('test/languages.mts', 'test/names.mts'), ...['example', 'studio', 'townhouse', ...(hasHome('local') ? ['local'] : [])].map((home) => run('test/homes.mts', home))] : []),
-  ]);
+  if (await all(quick)) process.exit(1);
+  let failed = await all([run('test/run.mts', ...flags)]);
+  if (full) {
+    const homes = ['example', 'studio', 'townhouse', ...(hasHome('local') ? ['local'] : [])];
+    failed += await all([
+      oneByOne('test/languages.mts', 'test/names.mts'),
+      ...homes.map((home) => run('test/homes.mts', home)),
+    ]);
+  }
   process.exit(failed ? 1 : 0);
 }

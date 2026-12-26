@@ -323,7 +323,7 @@ export const floorplanPanel: Behavior[] = [
     async check(page) {
       await page.locator('#rc4').click({ timeout: 2000 });
       assert.equal(await page.locator('#sheet [data-light=bar][data-n="1"]').count(), 0);
-      await page.locator('#sheet .plain .pill').click({ timeout: 2000 });
+      await page.locator('#sheet .plain .pill').click();
       assert.deepEqual(await page.evaluate(() => window.calls), ['light.turn_on {"entity_id":["light.demo_hue_smart_plug_1"]}']);
     },
   },
