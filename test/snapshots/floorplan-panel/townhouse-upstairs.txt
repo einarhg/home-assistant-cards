@@ -3,7 +3,15 @@
 
 ## HTML
 <style></style>
-<div id="bg" class="bg" style="background: linear-gradient(rgb(29, 63, 114), rgb(74, 134, 196));"></div>
+<div id="bg" class="bg">
+<div class="layer-sky">
+<div style="background: radial-gradient(1062px at 159px 647px, rgba(255, 225, 184, 0.498), rgba(255, 225, 184, 0.208) 28%, rgba(255, 225, 184, 0.06) 60%, rgba(255, 225, 184, 0)), linear-gradient(rgb(25, 64, 121), rgb(50, 99, 155) 55%, rgb(83, 134, 177));"></div></div>
+<div class="layer-stars"></div>
+<div class="layer-clouds">
+<canvas class="gliding" height="273" style="--from: translate(704px,480px) rotate(0.7854rad) translate(-2510.5px,-872.1px) scale(6.400,6.400); --to: translate(704px,480px) rotate(0.7854rad) translate(-872.1px,-872.1px) scale(6.400,6.400); animation-duration: 365.5s; animation-timing-function: steps(3655);" width="529"></canvas></div>
+<div class="layer-ahead"></div>
+<div class="layer-fall"></div>
+<div class="layer-flash"></div></div>
 <div class="shade"></div>
 <div class="alarm"></div>
 <div id="root" class="root">
@@ -31,6 +39,9 @@
 <ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n">2</b></button></div></div>
 <div class="main">
 <div id="stage" class="stage">
+<div id="around" class="around">
+<canvas id="ground0" class="ground front" height="153" style="left: calc(50% + calc(var(--k)*-595px)); width: calc(var(--k)*1196px); top: calc(50% + calc(var(--k)*-680px)); height: calc(var(--k)*1365.5px);" width="134"></canvas>
+<canvas id="ground1" class="ground"></canvas></div>
 <div id="plan" class="plan" style="width: 576.8px; height: 721px;">
 <svg class="map" preserveAspectRatio="xMidYMid meet" viewBox="0 0 680 850">
 <g transform="translate(0 0)">
@@ -57,6 +68,11 @@
 <stop offset="0" stop-color="#e48f57" stop-opacity=".6"></stop>
 <stop offset=".6" stop-color="#e48f57" stop-opacity=".4"></stop>
 <stop offset="1" stop-color="#e48f57" stop-opacity="0"></stop></radialGradient></defs>
+<polygon class="solid" points="40,40 250,40 250,330 40,330"></polygon>
+<polygon class="solid" points="250,40 635,40 635,330 250,330"></polygon>
+<polygon class="solid" points="40,330 635,330 635,430 40,430"></polygon>
+<polygon class="solid" points="40,430 350,430 350,805 40,805"></polygon>
+<polygon class="solid" points="350,430 635,430 635,700 530,805 350,805"></polygon>
 <polygon id="fl-0" class="floor" data-room="0" points="40,40 250,40 250,330 40,330"></polygon>
 <polygon id="fl-1" class="floor" data-room="1" points="250,40 635,40 635,330 250,330"></polygon>
 <polygon id="fl-2" class="floor" data-room="2" points="40,330 635,330 635,430 40,430"></polygon>
@@ -75,6 +91,7 @@
 <g class="glow" clip-path="url(#cl-study)">
 <g id="tvl-study-tv" class="tvl on" transform="translate(276 180) rotate(300) scale(0.750)">
 <ellipse clip-path="url(#tvfront)" cx="0" cy="88" fill="url(#tvlight)" rx="66" ry="110.5"></ellipse></g></g></g></svg>
+<canvas id="lying" class="lying" hidden=""></canvas>
 <svg class="furniture" preserveAspectRatio="xMidYMid meet" viewBox="0 0 680 850">
 <g transform="translate(0 0)">
 <defs>

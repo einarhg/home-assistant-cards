@@ -19,7 +19,7 @@ import { html, keyed } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { lampState } from '../../devices/light/lamps.ts';
 import { SceneList } from '../../devices/light/scenes.ts';
-import { skyGradient, skyPhase } from '../../ui/sky.ts';
+import { skyGradient } from '../../ui/sky.ts';
 import { LightControls } from './controls.ts';
 import { lampsIn, lightRows } from './model.ts';
 import type { LightRow } from './model.ts';
@@ -108,7 +108,7 @@ export class LightsPanel extends BaseCard<{ room?: string }, LightsHass> {
   override render() {
     const { hass = {}, open } = this;
     if (!open) return html``;
-    return html`<div class="bg" style="background:${skyGradient(skyPhase(attrOf(hass, this.home.sun, 'elevation')))}"></div><div class="shade"></div>
+    return html`<div class="bg" style="background:${skyGradient(attrOf(hass, this.home.sun, 'elevation'))}"></div><div class="shade"></div>
       <div class="page"><div class="split${this.covering ? ' open' : ''}">
         <div class="card list" id="s-list">${listHtml(hass, this.rows, open.row.id)}</div>
         <div class="detail"><button class="rb back" data-a="back" aria-label=${say('All rooms')}>${haIcon('mdi:arrow-left')}</button>

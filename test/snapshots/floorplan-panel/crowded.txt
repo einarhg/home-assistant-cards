@@ -3,7 +3,16 @@
 
 ## HTML
 <style></style>
-<div id="bg" class="bg" style="background: linear-gradient(rgb(6, 11, 28), rgb(16, 28, 58));"></div>
+<div id="bg" class="bg">
+<div class="layer-sky">
+<div style="background: linear-gradient(rgb(5, 10, 27), rgb(10, 19, 46) 55%, rgb(19, 33, 74));"></div></div>
+<div class="layer-stars">
+<canvas height="960" width="1408"></canvas></div>
+<div class="layer-clouds">
+<canvas class="gliding" height="273" style="--from: translate(704px,480px) rotate(-0.0838rad) translate(-2510.7px,-872.1px) scale(6.401,6.400); --to: translate(704px,480px) rotate(-0.0838rad) translate(-872.1px,-872.1px) scale(6.401,6.400); animation-duration: 241.133s; animation-timing-function: steps(3617);" width="529"></canvas></div>
+<div class="layer-ahead"></div>
+<div class="layer-fall"></div>
+<div class="layer-flash"></div></div>
 <div class="shade"></div>
 <div class="alarm"></div>
 <div id="root" class="root">
@@ -31,6 +40,9 @@
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
 <div class="main">
 <div id="stage" class="stage">
+<div id="around" class="around">
+<canvas id="ground0" class="ground front" height="176" style="left: calc(50% + calc(var(--k)*-955px)); width: calc(var(--k)*1918.9px); top: calc(50% + calc(var(--k)*-785px)); height: calc(var(--k)*1570.8px);" width="215"></canvas>
+<canvas id="ground1" class="ground"></canvas></div>
 <div id="plan" class="plan" style="width: 938px; height: 710.2px;">
 <svg class="map" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1400 1060">
 <g transform="translate(0 1060) rotate(-90) translate(0 0)">
@@ -87,6 +99,18 @@
 <stop offset="0" stop-color="#e48f57" stop-opacity=".6"></stop>
 <stop offset=".6" stop-color="#e48f57" stop-opacity=".4"></stop>
 <stop offset="1" stop-color="#e48f57" stop-opacity="0"></stop></radialGradient></defs>
+<polygon class="solid" points="120,130 420,130 420,400 120,400"></polygon>
+<polygon class="solid" points="420,130 620,130 620,400 420,400"></polygon>
+<polygon class="solid" points="620,130 940,130 940,400 620,400"></polygon>
+<polygon class="solid" points="120,400 420,400 420,600 120,600"></polygon>
+<polygon class="solid" points="420,400 740,400 620,520 620,640 420,640"></polygon>
+<polygon class="solid" points="740,400 940,400 940,640 620,640 620,520"></polygon>
+<polygon class="solid" points="120,600 420,600 420,980 120,980"></polygon>
+<polygon class="solid" points="420,640 940,640 940,980 420,980"></polygon>
+<polygon class="solid" points="120,980 340,980 340,1270 120,1270"></polygon>
+<polygon class="solid" points="340,980 480,980 480,1270 340,1270"></polygon>
+<polygon class="solid" points="480,980 700,980 700,1270 480,1270"></polygon>
+<polygon class="solid" points="700,980 940,980 940,1270 700,1270"></polygon>
 <polygon id="fl-0" class="floor" data-room="0" points="120,20 940,20 940,120 120,120"></polygon>
 <polygon id="fl-1" class="floor" data-room="1" points="10,700 110,700 110,1270 10,1270"></polygon>
 <polygon id="fl-2" class="floor" data-room="2" points="950,130 1050,130 1050,630 950,630"></polygon>
@@ -106,6 +130,7 @@
 <g class="glow" clip-path="url(#cl-floor)">
 <image id="lm0" class="lm" height="1400" opacity="0" preserveAspectRatio="none" width="1064" x="0.5" y="0.5"></image>
 <image id="lm1" class="lm" height="1400" href="data:image/png 01caf199" opacity="1" preserveAspectRatio="none" width="1064" x="0.5" y="0.5"></image></g></g></svg>
+<canvas id="lying" class="lying" hidden=""></canvas>
 <svg class="furniture" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1400 1060">
 <g transform="translate(0 1060) rotate(-90) translate(0 0)">
 <defs>
@@ -529,8 +554,8 @@
 [0] data-floor=main "Haus"
   tap 1: nothing
 [1] data-floor=loft "Dachboden"
-  tap 1: status "undefined"; button class "on"; html -381 +31 42918b10
+  tap 1: status "undefined"; button class "on"; html -394 +33 6ad6562b
+    - <canvas id="ground0" class="ground front" height="176" style="left: calc(50% + calc(var(--k)*-955px)); width: calc(var(--k)*1918.9px); top: calc(50% + calc(va…
+    + <canvas id="ground0" class="ground front" height="201" style="left: calc(50% + calc(var(--k)*-735px)); width: calc(var(--k)*1472.6px); top: calc(50% + calc(va…
     - <div id="plan" class="plan" style="width: 938px; height: 710.2px;">
     - <svg class="map" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1400 1060">
-    - <g transform="translate(0 1060) rotate(-90) translate(0 0)">
-    + <div id="plan" class="plan" style="width: 540.75px; height: 721px;">

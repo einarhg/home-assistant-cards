@@ -53,7 +53,8 @@ Run `npm test` before pushing. What doesn't depend on each other runs side by si
 other home. They are in English. The [runner](../test/run.mts) records HTML, however its template is written: without
 comments, and with the attributes of each element in one order. And for every tap its service calls, notifications and
 [the elements that it changed](../test/changes.ts): how many went and came, and the first of them. Its pages ask for less
-movement, so that nothing is recorded halfway: what moves has behaviour checks. Read **every** changed snapshot before you
+movement, so that nothing is recorded halfway: what moves has behaviour checks. In those, the weather behind the plan is painted but hidden, unless a
+check has `moves`: a browser without a graphics card would be busy with nothing else. Read **every** changed snapshot before you
 accept it: `npm run test:update`, then `git diff`. When you retire a scenario, remove its snapshot and adjust the [smallest
 number of scenarios](../test/coverage.mts).
 

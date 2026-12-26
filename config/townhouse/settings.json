@@ -91,7 +91,7 @@
           },
           "garage": { "outline": [[635, 380], [890, 380], [890, 805], [635, 805]], "label": [762, 700], "windowless": true, "lamps": [{ "name": "Garage", "icon": "mdi:track-light", "lights": ["switch.garage_light"], "at": [762, 560], "glow": 240 }] },
           "garden": {
-            "outline": [[40, 805], [635, 805], [635, 975], [40, 975]], "label": [340, 930], "weather": [40, 805, 595, 170],
+            "outline": [[40, 805], [635, 805], [635, 975], [40, 975]], "label": [340, 930],
             "lamps": [{ "name": "Garden string", "icon": "mdi:string-lights", "lights": ["light.garden_string"], "at": [90, 860], "string": "M60 830L340 870L615 830", "hide_offline": true }]
           }
         },

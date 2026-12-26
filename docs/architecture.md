@@ -74,6 +74,11 @@ What goes wrong most often:
   whole SVG again, on the processor, for every frame in which something in it moves: in the plan's own drawing, one glowing
   radiator kept a processor core busy. Animate `transform` and `opacity`, which the graphics card does. The furniture has a drawing for
   itself for the same reason: it holds still, and the light below it fades.
+- **What moves without an end** moves in `steps()`, like the weather behind the plan (`features/floorplan/outside/motion.ts`). Browsers draw the
+  screen again only when something is a step further. A smooth movement makes them draw 120 times a second on a fast screen, and a few flakes
+  then cost a third of a processor core. Layers that move together share a beat, or each of them asks for frames of its own.
+- **Large canvases** are freed by hand (`discard` in `outside/picture.ts`). Browsers take their time, and the pictures of a stormy hour can fill
+  a gigabyte.
 - **Private modules** rely on `HELPERS` in `devices/registry.ts` and on each kind's `types.ts`. Add to them. A change that
   breaks what homes have written needs a way over, like a setting.
 - **Unlocking** opens Home Assistant's own dialog (`canLock` in `ha.ts`). No card unlocks a door with a tap.
@@ -144,6 +149,11 @@ The plan of the Home Map is drawn once. `map-part.ts`, `badges.ts` and `robot-pa
 | Draw a lamp on the plan, and know where its light comes from | `lampPath` and `lampShapes` in `features/floorplan/lamp-shape.ts`, `bulbRgb` in `devices/light/lamps.ts` |
 | Draw a TV on the plan, with its light | `features/floorplan/tv.ts` |
 | Draw a curtain or a blind on the plan, as far as it is open, also while it moves | `drawCloth` in `features/floorplan/curtain.ts`, `coverTravel` in `devices/cover.ts` |
+| Know what it is like outside, as numbers: clouds, rain, snow, wind in m/s, and what is on its way | `readOutside` in `features/floorplan/outside/outside.ts` |
+| Paint the weather behind a plan, or the shadow and the light around a home | `Backdrop`, `paintGround`, `paintLying` in `features/floorplan/outside/` |
+| Know which way north, the wind or the sun is on the screen | `wayTo` in `features/floorplan/outside/place.ts` |
+| Colour a page like the sky | `skyGradient`, `skyColours` in `ui/sky.ts` |
+| Mix two colours, or make one lighter or paler | `blend`, `graded` in `ui/blend.ts` |
 | Draw furniture, or a new piece of it | `furnitureSvg` in `features/floorplan/furniture/`, with `pen.ts` there: `rect`, `rounded`, `row`, `grain` |
 | Say how bright some lights are together | `brightnessPct` in `devices/light/lights.ts` |
 | Count or switch a room's lamps | `lampState`, `roomLights` in `devices/light/lamps.ts`, and `toggleRoom`, `toggleTile` in `features/lights/` |

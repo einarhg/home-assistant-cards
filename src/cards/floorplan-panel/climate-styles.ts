@@ -15,7 +15,7 @@ export const climateCss = `
     .floor{fill:color-mix(in srgb,var(--reading,rgba(255,255,255,.09)) 38%,transparent)}
     .floor.sel{fill:color-mix(in srgb,var(--reading,rgba(255,255,255,.09)) 58%,transparent)}
     :is(.glow,.fx){opacity:0;pointer-events:none}
-    :is(.bulbs,.bulbh,.radglow,.tvl,.vtrail,.vdot,.wxp,.steam,.shower,.spk,.bd,.cinema){display:none}
+    :is(.bulbs,.bulbh,.radglow,.tvl,.vtrail,.vdot,.steam,.shower,.spk,.bd,.cinema){display:none}
     .tv{stroke:${FURNITURE_LINE}!important;filter:none!important}
     .curt{pointer-events:none}
     .rchip{background:rgba(10,16,36,.78)}

@@ -74,7 +74,7 @@ export class ScreenPart {
     if (turned !== card.portrait || force) {
       card.turn(turned);
       requestAnimationFrame(() => this.fitPlan());
-    }
+    } else card.sky.draw();
   }
 
   /** Where labels on the plan are in each other's way. */

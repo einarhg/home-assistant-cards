@@ -3,7 +3,7 @@
 
 ## HTML
 <style></style>
-<div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
+<div class="bg" style="background:linear-gradient(180deg,rgba(5,10,27,1),rgba(10,19,46,1) 55%,rgba(19,33,74,1))"></div>
 <div class="shade"></div>
 <button class="rb back" aria-label="Back" data-act="nav" data-path="home">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>

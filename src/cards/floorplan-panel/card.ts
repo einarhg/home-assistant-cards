@@ -1,7 +1,6 @@
 // The Home Map itself: its life (options, hass, timers), which floor and room show, and when to redraw. Its parts share one PlanModel
 // per update. index.ts lists them.
 
-import { attrOf } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
 import { readVacuum, VacuumControl } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
@@ -17,7 +16,6 @@ import { ConfirmTap } from '../../ui/confirm-tap.ts';
 import { draw, html, nothing } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
-import { skyGradient, skyPhase } from '../../ui/sky.ts';
 import { wireActions } from './actions.ts';
 import { CleanPart } from './clean-part.ts';
 import { ClimatePart } from './climate-part.ts';
@@ -36,6 +34,7 @@ import { RobotPart } from './robot-part.ts';
 import { ScreenPart } from './screen-part.ts';
 import { SecurityPart } from './security-part.ts';
 import { SheetPart } from './sheet-part.ts';
+import { SkyPart } from './sky-part.ts';
 import { SidePart } from './side-part.ts';
 import { CSS } from './styles.ts';
 import { TabsPart } from './tabs-part.ts';
@@ -80,6 +79,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   music: MusicPart;
   popup: PopupPart;
   screen: ScreenPart;
+  sky: SkyPart;
   private clockTimer: ReturnType<typeof setInterval> | undefined;
   private previewing: ReturnType<typeof setTimeout> | undefined;
 
@@ -89,6 +89,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.feed = new ForecastFeed(['hourly', 'daily'], () => {
       this.header.draw();
       this.side.draw();
+      this.sky.draw();
     });
     this.glow = new GlowPart(this);
     this.header = new HeaderPart(this);
@@ -104,6 +105,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.music = new MusicPart(this);
     this.popup = new PopupPart(this);
     this.screen = new ScreenPart(this);
+    this.sky = new SkyPart(this);
   }
 
   protected override get defaults() { return {}; }
@@ -189,6 +191,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.climate.close();
     this.header.health.close();
     this.map.reset();
+    this.sky.stop();
     this.robots.forEach((robot) => robot.reset());
     if (this.popup.panel) this.popup.close();
   }
@@ -265,6 +268,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   turn(portrait: boolean) {
     this.portrait = portrait;
     this.glow.reset();
+    this.sky.reset();
     this.map.build(new PlanModel(this.hass, this.home, this.floor, portrait, this.room));
     if (this.hass) this.redraw();
   }
@@ -273,10 +277,6 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   override render() {
     const sr = this.shadowRoot;
     if (!sr.getElementById('over')) return;
-    const background = sr.getElementById('bg');
-    const sky = skyGradient(skyPhase(attrOf(this.hass, this.home.sun, 'elevation')));
-    if (background) background.style.background = sky;
-    this.style.setProperty('--sky', sky);
     this.drawDanger();
     this.drawPlan();
     this.robots.forEach((robot) => robot.move());
@@ -294,11 +294,11 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.clean.draw();
     this.security.draw();
     this.media.draw();
-    this.map.drawWeather(this.model);
     this.sheet.draw();
     this.overlay.draw();
     this.climate.drawn();
     this.screen.makeRoom();
+    this.sky.draw();
   }
 
   /** The banner over everything: smoke, gas or a leak. */
@@ -328,6 +328,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.glow.live = true;
     this.currentModel = new PlanModel(atLevel(this.hass, ids, level), this.home, this.floor, this.portrait, this.room);
     this.drawPlan();
+    this.sky.draw();
     if (this.lights.open) this.lights.drawButtons();
   }
 

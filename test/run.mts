@@ -130,7 +130,13 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
     checkScenarios(card, fixture.scenarios.map((sc) => sc.name), readdirSync(snapDir));
   }
   const problems: string[] = [];
-  const newPage = () => openPage(browser, cards, fixture, (text) => problems.push(text));
+  /** Without a graphics card, a browser needs most of a small computer to show the weather behind the plan. It is painted, but hidden. */
+  const showWeather = (page: Page, how: 'visible' | 'hidden') => page.evaluate((how) => document.documentElement.style.setProperty('--weather', how), how);
+  const newPage = async () => {
+    const page = await openPage(browser, cards, fixture, (text) => problems.push(text));
+    await showWeather(page, 'hidden');
+    return page;
+  };
 
   let failed = 0;
   let cssSeen: string | undefined;
@@ -149,11 +155,12 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
       };
       let page = await open();
       for (let item = next(); item; item = next()) {
-        const { scenario, name, check } = item;
+        const { scenario, name, check, moves } = item;
         const sc = fixture.scenarios.find((s) => s.name === scenario);
         try {
           if (!sc) throw new Error('missing fixture');
           await page.emulateMedia({ reducedMotion: 'no-preference' }); // what moves is checked here, and nowhere else
+          await showWeather(page, moves ? 'visible' : 'hidden');
           await mount(page, sc);
           await within(CHECK_LASTS, check(page));
           results.set(name, `  pass ${name}`);

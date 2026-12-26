@@ -63,6 +63,26 @@ end up. With `travel_seconds` the plan shows those moving too, unless the device
 close it. A green dot means that a sensor notices somebody. A home with several floors has a button for each below the plan.
 Robots, warnings and rooms switch to the right floor by themselves.
 
+#### What it is like outside
+
+Behind the plan, on every tab, is the sky over the home. Rain, snow and fog are all round it, and stay out of the rooms. A room that is
+[`outdoor`](floor-plan.md#the-steps), such as a balcony, is open to them.
+
+- **The sky** follows the height of the sun without a step. Its glow and the shadow of the home are on the side where the sun or the moon
+  is, and stars come out when the sky is clear.
+- **Clouds** are as many as the weather entity says, seen from above, and drift the way the wind blows.
+- **The wind** drives everything. In a calm, snow sinks straight down the screen. The more it blows, the more rain and snow slant, the faster
+  they go and the longer the streaks they leave, and from about 10 m/s they come in squalls. In a storm they race sideways through veils of
+  blown snow or spray, and the clouds race with them. Any unit of the weather entity will do. One that says nothing about wind gets a breeze.
+- **Rain or snow on its way** shows six hours ahead: a dark bank of clouds stands on the side that the wind comes from, and moves in.
+- **Snow settles** outside, along the walls and the railing first. It stays while it is cold, and goes when it is above zero. For that the card
+  asks for the weather of the last seven days, so Home Assistant has to keep the history of the weather entity. Otherwise it knows only
+  what it has seen itself.
+- **The lamps** shine out of the windows after dark, in their own colour, on Home and in Lights.
+
+Nothing has to be set. A home without a weather entity has a clear sky. A device that asks for less motion shows the same weather, standing still.
+That is also the way to spare a slow wall tablet.
+
 With no room selected, the side panel shows [music and films](#music-and-films), weather, the robots and the home's buttons
 (`actions`). A button with `confirm` waits for a second tap, and so does **Vacuum everywhere**.
 

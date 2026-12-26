@@ -62,7 +62,6 @@ export interface MapRoom extends Room {
   windowless: boolean;
   joined: boolean;
   coloursFrom?: string | undefined;
-  weather?: readonly [number, number, number, number] | undefined;
 }
 
 export interface Floor extends ReturnType<typeof geometry> {
@@ -245,7 +244,7 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
         });
         return own ? [{
           ...own, outline: shape.outline, label: shape.label, labelPortrait: shape.label_portrait, radiator: shape.radiator,
-          windowless: !!shape.windowless, joined: !!shape.joined, coloursFrom: shape.colours_from, weather: shape.weather,
+          windowless: !!shape.windowless, joined: !!shape.joined, coloursFrom: shape.colours_from,
           lamps: (shape.lamps ?? []).map((l): Lamp => ({
             name: l.name, icon: l.icon, lights: l.lights, x: l.at[0], y: l.at[1], glow: l.glow ?? 0, string: l.string, strip: l.strip, spots: l.spots,
             colours: l.colours, twinkle: !!l.twinkle, hideOffline: !!l.hide_offline,

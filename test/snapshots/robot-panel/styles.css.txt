@@ -12,7 +12,7 @@ button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none
 .wrap :is(.rb,.pw){min-width:44px}
 }
 .wrap{position:relative;max-width:1500px;margin:0 auto;padding:calc(var(--u)*2.4);display:flex;flex-direction:column;gap:calc(var(--u)*2)}
-.glass,.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.glass,.card{background:var(--glass,rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .card{position:relative;border-radius:calc(var(--u)*3.4);padding:calc(var(--u)*2.2) calc(var(--u)*2.6);min-width:0}
 .ttl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:calc(var(--u)*1);min-height:calc(var(--u)*4.4);font-size:calc(var(--u)*2.5);font-weight:600;margin-bottom:calc(var(--u)*1.6);padding-right:var(--close,0)}
 .ttl>span:first-child{display:flex;align-items:center;gap:calc(var(--u)*1.2);min-width:0}
@@ -30,7 +30,7 @@ button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none
 .pill.paper{background:#e9eef8;color:#10162a}
 .pill.go{background:#7dd3fc;color:#062033}
 .pill.dash{background:none;border:1px dashed rgba(255,255,255,.3)}
-.abtn{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:calc(var(--u)*0.8);min-height:calc(var(--u)*13);padding:calc(var(--u)*1.6) calc(var(--u)*1);border-radius:calc(var(--u)*3);text-align:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font-size:calc(var(--u)*2.2);font-weight:600;transition:background .3s,border-color .3s,box-shadow .3s,scale .12s}
+.abtn{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:calc(var(--u)*0.8);min-height:calc(var(--u)*13);padding:calc(var(--u)*1.6) calc(var(--u)*1);border-radius:calc(var(--u)*3);text-align:center;background:var(--glass,rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.12);font-size:calc(var(--u)*2.2);font-weight:600;transition:background .3s,border-color .3s,box-shadow .3s,scale .12s}
 .abtn ha-icon{--mdc-icon-size:calc(var(--u)*4.6);color:var(--ac,#fff)}
 .abtn small{display:block;font-size:calc(var(--u)*1.8);font-weight:400;opacity:.65}
 .abtn:active{scale:.95}

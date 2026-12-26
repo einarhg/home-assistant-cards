@@ -289,7 +289,6 @@ Every device has a `kind`, an `entity`, and these:
 | `windowless` | `true` or `false` | No sunlight gets in |
 | `joined` | `true` or `false` | Part of the open plan: the glow of a radiator crosses into the other joined rooms |
 | `colours_from` | ID | Takes its temperature and humidity colours from another room |
-| `weather` | 4 numbers | Rain and snow fall in this part: [x, y, width, height] |
 
 #### `plan.floors[].rooms.<room>.lamps[]`
 

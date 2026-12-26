@@ -3,7 +3,7 @@
 
 ## HTML
 <style></style>
-<div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
+<div class="bg" style="background:linear-gradient(180deg,rgba(5,10,27,1),rgba(10,19,46,1) 55%,rgba(19,33,74,1))"></div>
 <div class="shade"></div>
 <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,160,80,.26),rgba(0,0,0,0) 62%)"></div>
 <div class="root with-cov">

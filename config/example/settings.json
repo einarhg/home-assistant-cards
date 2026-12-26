@@ -527,8 +527,7 @@
                 "string": "M330 815H1210V890H330",
                 "hide_offline": true
               }
-            ],
-            "weather": [365, 780, 860, 138]
+            ]
           }
         },
         "furniture": [

@@ -1137,7 +1137,7 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   // Firefox paints a whole SVG again, on the processor, for each frame in which something in it moves.
-  ...Object.entries({ 'weather-snowing-wind': ['fall', 'ripple', 'warm'], 'weather-rain': ['fall'], townhouse: ['twinkle'] }).map(([scenario, expected]) => ({
+  ...Object.entries({ 'weather-snowing-wind': ['ripple', 'warm'], townhouse: ['twinkle'] }).map(([scenario, expected]) => ({
     name: `${scenario}: what moves on its own on the plan is in no drawing that also holds what is still`, scenario,
     async check(page: Page) {
       const moving = await page.evaluate(() => {

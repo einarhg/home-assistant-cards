@@ -191,8 +191,7 @@ const floor = object({
     windowless: maybe(about('No sunlight gets in', flag)),
     joined: maybe(about('Part of the open plan: the glow of a radiator crosses into the other joined rooms', flag)),
     colours_from: maybe(about('Takes its temperature and humidity colours from another room', roomId)),
-    weather: maybe(about('Rain and snow fall in this part: [x, y, width, height]', box)),
-  }), roomId),
+  }, 'weather'), roomId), // `weather` was where rain and snow fell: now all of a room that is `outdoor`
   furniture: maybe(about('Drawn from the project\'s own symbols', list(object({
     symbol: text,
     at: about('Its middle', point),

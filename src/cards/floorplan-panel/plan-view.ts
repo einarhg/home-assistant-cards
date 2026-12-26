@@ -7,12 +7,11 @@ import { railPath } from '../../features/floorplan/curtain.ts';
 import { furniture, RADIATOR_GLOW, wallsSvg } from '../../features/floorplan/drawing.ts';
 import { lampPath, spotPath } from '../../features/floorplan/lamp-shape.ts';
 import { lightGrid } from '../../features/floorplan/light-grid.ts';
-import { precipitation } from '../../features/floorplan/precipitation.ts';
 import { isDrawn, TV_LIGHT, tvLight, tvScreen } from '../../features/floorplan/tv.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { Device, Floor, Lamp, MapRoom } from '../../home/home.ts';
 import { points } from '../../home/plan.ts';
-import { html, nothing, raw, rawSvg, svg } from '../../ui/html.ts';
+import { html, nothing, rawSvg, svg } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { nameHtml } from '../../ui/room-name.ts';
@@ -93,14 +92,6 @@ function drawing({ floor: { view }, portrait }: PlanModel, look: string, parts: 
     <g transform="${turn}translate(${-view.x} ${-view.y})">${parts}</g></svg>`;
 }
 
-/** Snow and rain over the part of a room that is under the sky. */
-function weatherHtml(model: PlanModel, { weather, outline }: MapRoom) {
-  if (!weather) return '';
-  const [x, y, w, h] = weather;
-  const corners = [model.placeOnScreen(x, y), model.placeOnScreen(x + w, y + h)] as const;
-  return html`<div class="wxp">${raw(precipitation(corners, outline.map((corner) => model.placeOnScreen(...corner))))}</div>`;
-}
-
 /** From the floor up: what holds still, what moves on its own, and the walls with all that lies over it. */
 function drawingsHtml(model: PlanModel) {
   const { home, floor } = model;
@@ -112,8 +103,11 @@ function drawingsHtml(model: PlanModel) {
   const drawn = (look: string, parts = '') => drawing(model, look, parts && rawSvg(parts));
   return [
     drawing(model, 'map', svg`<defs>${rawSvg(layers.defs ?? '')}${clipPaths(rooms)}</defs>${rawSvg(RADIATOR_GLOW)}
+      ${rooms.filter(({ outdoor }) => !outdoor).map(({ outline }) => svg`<polygon class="solid" points=${points(outline)}></polygon>`)}
       ${rooms.map(({ outline }, i) => svg`<polygon class="floor" id="fl-${i}" data-room=${i} points=${points(outline)}></polygon>`)}
       <g class="glow" clip-path="url(#cl-floor)">${lightImages(floor)}</g>${rawSvg(layers.tv ?? '')}${tvLights(model, tvs)}`),
+    // Snow on the floor outside. sky-part.ts paints it
+    html`<canvas class="lying" id="lying" hidden></canvas>`,
     drawn('furniture', furniture(floor) + tvs.map((tv) => tvScreen(tv, floor.unitsPerMetre)).join('')),
     drawn('moves', layers.tub), drawn('moves', layers.shower),
     rooms.map((room, i) => drawing(model, 'moves', radiatorSvg(room), `rd${i}`)),
@@ -122,7 +116,6 @@ function drawingsHtml(model: PlanModel) {
       ${model.placed('vacuum').map(({ id }) => svg`<path class="vtrail" id="vtrail-${id}" d=""></path>`)}
       ${rawSvg(wallsSvg(floor))}${floor.doors.map((door) => doorSvg(door, sensed.has(door.id)))}`),
     model.placed('cover').map((cover) => drawing(model, 'moves', curtainSvg(cover))),
-    rooms.map((room) => weatherHtml(model, room)),
   ];
 }
 

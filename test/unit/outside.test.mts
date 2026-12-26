@@ -1,0 +1,159 @@
+// What the weather, the sun and the wind mean for the picture behind the plan (src/features/floorplan/outside/). The pictures
+// themselves have behaviour checks.
+
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import type { ForecastEntry } from '../../src/devices/weather.ts';
+import { cloudPace } from '../../src/features/floorplan/outside/clouds.ts';
+import { haste, layersOf, slant } from '../../src/features/floorplan/outside/falling.ts';
+import { glassOf, lookOf } from '../../src/features/floorplan/outside/look.ts';
+import { snowLying } from '../../src/features/floorplan/outside/lying.ts';
+import type { Spell } from '../../src/features/floorplan/outside/lying.ts';
+import { BEAT, gliding } from '../../src/features/floorplan/outside/motion.ts';
+import { FIELD, field } from '../../src/features/floorplan/outside/noise.ts';
+import { readOutside } from '../../src/features/floorplan/outside/outside.ts';
+import { wayTo } from '../../src/features/floorplan/outside/place.ts';
+import type { Way } from '../../src/features/floorplan/outside/place.ts';
+import { blend } from '../../src/ui/blend.ts';
+import { skyColours, sunHeight } from '../../src/ui/sky.ts';
+
+const HOUR = 3600e3, NOW = Date.parse('2026-12-17T12:00:00Z');
+const weather = (state: string, attributes: Record<string, unknown> = {}) => ({ state, attributes });
+const read = (state: string, attributes?: Record<string, unknown>, forecast: ForecastEntry[] = []) =>
+  readOutside(weather('above_horizon', { elevation: 20, azimuth: 180 }), weather(state, attributes), forecast, NOW);
+const hour = (hours: number, condition: string, precipitation = 0): ForecastEntry =>
+  ({ datetime: new Date(NOW + hours * HOUR).toISOString(), condition, precipitation });
+
+/** The wind on the screen, blowing to each side, and from a corner. */
+const SIDES: Way[] = [[1, 0], [-1, 0], [0, 1], [0, -1], [Math.SQRT1_2, -Math.SQRT1_2]];
+const falling = (kind: 'rain' | 'snow', speed: number, along: Way = [1, 0]) =>
+  layersOf({ rain: 0, snow: 0, [kind]: 1, wind: { speed, from: 0 } }, along);
+
+test('the wind counts the same in every unit, and a weather entity that says nothing about it has a breeze, or a gale where it is windy', () => {
+  for (const [speed, unit] of [[20, 'm/s'], [72, 'km/h'], [44.74, 'mph'], [38.9, 'kn']] as const) {
+    assert.ok(Math.abs(read('snowy', { wind_speed: speed, wind_speed_unit: unit }).wind.speed - 20) < 0.1, unit);
+  }
+  assert.ok(read('snowy').wind.speed < 5);
+  assert.ok(read('windy').wind.speed > 10);
+  assert.equal(read('rainy', { wind_speed: 0 }).wind.speed, 0, 'calm is an answer too');
+});
+
+test('a storm is never calm: the stronger the wind, the faster everything falls, whichever side it blows to', () => {
+  for (const kind of ['rain', 'snow'] as const) for (const along of SIDES) {
+    let before = falling(kind, 0, along);
+    assert.ok(before.every(({ angle, squalls }) => !angle && !squalls), 'straight down without wind');
+    for (let speed = 1; speed <= 40; speed++) {
+      const now = falling(kind, speed, along);
+      now.forEach((layer, n) => {
+        const was = before[n]!;
+        assert.ok(layer.pace > was.pace && layer.long >= was.long && layer.count > was.count && layer.squalls >= was.squalls, `${kind} at ${speed} m/s`);
+        assert.ok(Math.abs(layer.angle) >= Math.abs(was.angle) - 1e-9 && Math.abs(layer.angle) < 90, `${kind} at ${speed} m/s falls ${layer.angle}° aside`);
+      });
+      before = now;
+    }
+  }
+});
+
+test('in a storm snow races sideways as streaks, where a breeze leaves flakes that sink', () => {
+  const [calm, storm] = [falling('snow', 2), falling('snow', 22)];
+  for (const [n, layer] of storm.entries()) {
+    assert.ok(layer.pace > 7 * calm[n]!.pace, `${layer.pace} px/s after ${calm[n]!.pace}`);
+    assert.ok(layer.angle > 75 && calm[n]!.angle < 35, `${layer.angle}° after ${calm[n]!.angle}°`);
+    assert.ok(layer.long > 3 * layer.size && calm[n]!.long === calm[n]!.size, 'a streak, not a dot');
+  }
+  assert.ok(slant('rain', 22, [1, 0]) > 70 && slant('rain', 22, [1, 0]) < slant('snow', 22, [1, 0]), 'rain is heavier');
+  assert.ok(haste('rain', 25) > 2);
+  assert.ok(cloudPace(22) > 5 * cloudPace(5), 'clouds race too');
+});
+
+test('it follows the wind to its side, and never climbs the screen', () => {
+  assert.ok(slant('snow', 15, [1, 0]) > 0 && slant('snow', 15, [-1, 0]) < 0);
+  assert.equal(slant('snow', 30, [0, 1]), 0, 'the wind blows down the screen, and so does the snow');
+  for (const along of SIDES) assert.ok(Math.abs(slant('snow', 60, along)) <= 84);
+  assert.ok(Math.abs(slant('snow', 20, [0, -1])) > 75, 'against the fall it is driven aside');
+});
+
+test('a compass bearing is a way on the screen, for a plan with its own north and for one that is turned', () => {
+  const at = (bearing: number, north = 0, turned = false) => wayTo(bearing, { north, turned }).map((v) => Math.round(v) || 0);
+  assert.deepEqual([at(0), at(90), at(180), at(270)], [[0, -1], [1, 0], [0, 1], [-1, 0]]);
+  assert.deepEqual(at(0, 90), [1, 0]);
+  assert.deepEqual([at(0, 0, true), at(90, 0, true)], [[-1, 0], [0, -1]], 'turned a quarter against the clock');
+});
+
+test('rain or snow in sight is the first within six hours, while it is still dry', () => {
+  const later = [hour(1, 'cloudy'), hour(3, 'snowy', 0.4), hour(4, 'rainy', 2)];
+  assert.deepEqual(read('cloudy', {}, later).ahead, { hours: 3, snow: true });
+  assert.equal(read('snowy', {}, later).ahead, undefined, 'it falls already');
+  assert.equal(read('cloudy', {}, [hour(-0.5, 'rainy', 1), hour(7, 'rainy', 1)]).ahead, undefined, 'gone, and too far away');
+  assert.equal(read('cloudy', {}, [hour(2, 'cloudy', 0.1)]).ahead, undefined, 'a tenth of a millimetre is no rain');
+  assert.deepEqual(read('cloudy', {}, [hour(2, 'cloudy', 0.8)]).ahead, { hours: 2, snow: false });
+});
+
+test('clouds are as many as the weather entity says, but it never rains from a clear sky', () => {
+  assert.equal(read('partlycloudy', { cloud_coverage: 66.4 }).cover, 0.664);
+  assert.ok(read('partlycloudy').cover > 0.2);
+  assert.ok(read('rainy', { cloud_coverage: 10 }).cover > 0.8);
+  assert.deepEqual([read('sunny').cover, read('unavailable').cover, readOutside(undefined, undefined, [], NOW).cover], [0, 0, 0]);
+  assert.ok(readOutside(undefined, undefined, [], NOW).sun.height < -20, 'no sun is night');
+});
+
+test('snow gathers while it snows in the cold, and goes when it is above zero', () => {
+  /** The weather for so many hours each, up to now. */
+  const after = (...spells: [hours: number, condition: string, warmth: number][]) => {
+    let at = NOW - spells.reduce((sum, [hours]) => sum + hours, 0) * HOUR;
+    return snowLying(spells.map(([hours, condition, warmth]): Spell => {
+      const spell = { at, condition, warmth };
+      at += hours * HOUR;
+      return spell;
+    }), NOW);
+  };
+  assert.equal(after([48, 'cloudy', -5]), 0, 'frost alone brings none');
+  assert.ok(after([1, 'snowy', -2]) >= 0.3, 'the first flakes show');
+  assert.equal(after([8, 'snowy', -2]), 1);
+  assert.ok(after([8, 'snowy', -2], [48, 'sunny', -4]) > 0.7, 'it lies for days in frost');
+  assert.equal(after([8, 'snowy', -2], [12, 'cloudy', 4]), 0);
+  assert.ok(after([8, 'snowy', -2], [3, 'rainy', 3]) < after([8, 'snowy', -2], [3, 'cloudy', 3]), 'rain takes it sooner');
+  assert.equal(after([6, 'snowy', 4]), 0, 'it melts as it lands');
+  assert.equal(snowLying([], NOW), 0);
+});
+
+test('the sky has no steps: a little sun more is a little lighter', () => {
+  for (let height = -40; height < 60; height += 0.5) {
+    const [a, b] = [skyColours(height).flat(), skyColours(height + 0.5).flat()];
+    assert.ok(a.every((v, i) => Math.abs(v - b[i]!) < 9), `at ${height}°`);
+  }
+  assert.deepEqual([sunHeight(undefined), sunHeight('unknown'), sunHeight('12.5')], [-30, -30, 12.5]);
+  assert.deepEqual(blend([10, 20, 30], [200, 100, 50], 0).map(Math.round), [10, 20, 30]);
+  assert.deepEqual(blend([10, 20, 30], [200, 100, 50], 1).map(Math.round), [200, 100, 50]);
+});
+
+test('glass is darker over a bright sky', () => {
+  const at = (height: number) => glassOf(lookOf({ ...read('sunny'), sun: { height, from: 180 } }, 0));
+  assert.ok(at(30) > at(0) && at(0) > at(-20));
+});
+
+test('everything moves on one beat, and what creeps takes only a few steps a second', () => {
+  const steps = (pace: number, length = 600) => {
+    const [, seconds, count] = /animation-duration:([\d.]+)s;animation-timing-function:steps\((\d+)\)/.exec(gliding({ from: 'none', to: 'none', length, pace }))!.map(Number);
+    return { each: seconds! / count!, pace: length / seconds! };
+  };
+  for (const pace of [2, 5, 14, 30, 200, 900, 1700]) {
+    const { each, pace: real } = steps(pace);
+    const beats = each * BEAT;
+    assert.ok(beats > 0.999 && Math.abs(beats - Math.round(beats)) < 1e-3, `${pace} px/s takes steps of ${beats} beats`);
+    assert.ok(Math.abs(real / pace - 1) < 0.1, `${pace} px/s became ${real}`);
+  }
+  assert.ok(1 / steps(5).each <= 10, 'clouds in a breeze');
+});
+
+test('the clouds’ shape repeats at its edges, and covers as much as is asked', () => {
+  const { heights, ranks } = field();
+  assert.equal(heights.length, FIELD * FIELD);
+  assert.equal(ranks.filter((rank) => rank >= 0.6).length, Math.round(0.4 * ranks.length));
+  let [seam, usual] = [0, 0];
+  for (let y = 0; y < FIELD; y++) {
+    seam += Math.abs(heights[y * FIELD]! - heights[y * FIELD + FIELD - 1]!);
+    usual += Math.abs(heights[y * FIELD + 100]! - heights[y * FIELD + 101]!);
+  }
+  assert.ok(seam < 1.6 * usual, `${seam} at the seam, ${usual} elsewhere`);
+});

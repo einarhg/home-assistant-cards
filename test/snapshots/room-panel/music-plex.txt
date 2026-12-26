@@ -3,7 +3,7 @@
 
 ## HTML
 <style></style>
-<div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
+<div class="bg" style="background:linear-gradient(180deg,rgba(5,10,27,1),rgba(10,19,46,1) 55%,rgba(19,33,74,1))"></div>
 <div class="shade"></div>
 <button class="rb back" aria-label="Back" data-act="nav" data-path="home">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
@@ -39,8 +39,8 @@
 [0] data-act=source data-source=film ""
   tap 1: nothing
 [1] data-act=source data-source=music ""
-  tap 1: button class "rb on"; html -22 +44 87a90303
-    - <div class="bg" style="background:linear-gradient(180deg,#060b1c,#101c3a)"></div>
+  tap 1: button class "rb on"; html -22 +44 b52fd09a
+    - <div class="bg" style="background:linear-gradient(180deg,rgba(5,10,27,1),rgba(10,19,46,1) 55%,rgba(19,33,74,1))"></div>
     + <div class="artbg" style="background-image:url(&quot;http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test&quot;)"></div>
     - <button class="rb on" aria-label="Plex" aria-pressed="true" data-act="source" data-source="film">
     + <button class="rb" aria-label="Plex" aria-pressed="false" data-act="source" data-source="film">

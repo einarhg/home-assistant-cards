@@ -3,7 +3,7 @@
 
 import { onlyFor, SKY, SKY_INK } from '../../ui/styles.ts';
 
-const GLASS = 'rgba(34,44,76,.62)';
+const PANE = 'rgba(34,44,76,.62)';
 /** On the head's buttons: they stand on the plan itself. */
 const SOLID = 'rgba(40,52,84,.9)';
 
@@ -25,7 +25,7 @@ export const overlayCss = `
   .overlay .x{background:${SOLID}}
   .tiles{flex:1;min-height:0;max-height:760px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(92px,1fr);gap:10px;
     margin:-2px;padding:2px;overflow:auto;scrollbar-width:none}
-  .tiles>*{background:${GLASS};border:1px solid rgba(255,255,255,.16);border-radius:22px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  .tiles>*{background:${PANE};border:1px solid rgba(255,255,255,.16);border-radius:22px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
     transition:background .2s,opacity .2s,border-color .3s}
   .sky{position:absolute;inset:0;z-index:30;overflow:hidden;pointer-events:none}
   .over-btn{display:flex;align-items:center;gap:14px;min-height:60px;padding:0 16px;border-radius:20px;text-align:left;background:rgba(255,255,255,.1);

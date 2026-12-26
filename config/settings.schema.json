@@ -1640,15 +1640,6 @@
                       "type": "string",
                       "pattern": "^[a-z][a-z0-9_-]*$",
                       "description": "Takes its temperature and humidity colours from another room"
-                    },
-                    "weather": {
-                      "type": "array",
-                      "items": {
-                        "type": "number"
-                      },
-                      "minItems": 4,
-                      "maxItems": 4,
-                      "description": "Rain and snow fall in this part: [x, y, width, height]"
                     }
                   },
                   "required": [

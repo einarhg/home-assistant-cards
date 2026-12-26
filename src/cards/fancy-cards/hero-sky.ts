@@ -3,8 +3,9 @@
 import { clamp } from '../../core/num.ts';
 import { html, nothing, svg } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
-import type { skyPhase } from '../../ui/sky.ts';
 
+/** The part of the day, from the sun's height in degrees. */
+export const skyPhase = (height: number) => (height >= 15 ? 'day' : height >= 2 ? 'golden' : height >= -6 ? 'dusk' : 'night');
 type Phase = ReturnType<typeof skyPhase>;
 
 /** For each phase of the day: the sky from top to bottom, the far and near hills, the clouds and how dense they are. */

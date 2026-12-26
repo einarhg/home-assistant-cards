@@ -3,7 +3,7 @@ import type { Home } from '../../home/home.ts';
 import { attributes, html, live, nothing } from '../../ui/html.ts';
 import type { Attributes } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
-import { INK, PAPER, SKY, SKY_INK, u } from '../../ui/styles.ts';
+import { GLASS, INK, PAPER, SKY, SKY_INK, u } from '../../ui/styles.ts';
 import { say } from '../../core/say.ts';
 import { cssUrl } from '../../core/text.ts';
 import { ICONS } from './icons.ts';
@@ -102,7 +102,7 @@ export const playerCss = `
   .pl{container-type:inline-size;min-width:0;width:100%;max-width:calc(var(--pl-max,8px) * 72)}
   .pl-in{--u:clamp(4.5px,2.2cqw,var(--pl-max,8px));display:flex;flex-direction:column;gap:${u(1.4)};
     padding:${u(2)} ${u(2.2)} ${u(1.6)};border-radius:${u(3)};color:#fff;
-    background:var(--pl-bg,rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+    background:var(--pl-bg,${GLASS});border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
   .pl button{font:inherit;color:inherit;-webkit-appearance:none;appearance:none;border:0;margin:0;padding:0;
     background:none;cursor:pointer;transition:scale .12s,opacity .3s,color .3s}
   .pl button:active{scale:.9}

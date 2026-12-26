@@ -13,6 +13,7 @@ import { laundryPanel } from './laundry-panel.mts';
 import { smallCards } from './small-cards.mts';
 import { floorplanPanel } from './floorplan-panel.mts';
 import { mapActions } from './map-actions.mts';
+import { mapSky } from './sky.mts';
 
 export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   'robot-panel': [...robotPanel, ...largerTextOnRobot],
@@ -22,5 +23,5 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   'lights-panel': lightsPanel,
   'home-health': [...homeHealth, ...largerTextOnHealth],
   'laundry-panel': laundryPanel,
-  'floorplan-panel': [...floorplanPanel, ...mapActions, ...chores, ...filmsOnMap, ...largerTextOnMap],
+  'floorplan-panel': [...floorplanPanel, ...mapSky, ...mapActions, ...chores, ...filmsOnMap, ...largerTextOnMap],
 };

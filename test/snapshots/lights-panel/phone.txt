@@ -3,7 +3,7 @@
 
 ## HTML
 <style></style>
-<div class="bg" style="background:linear-gradient(180deg,#141b3d,#6a3a62)"></div>
+<div class="bg" style="background:linear-gradient(180deg,rgba(22,32,78,1),rgba(68,54,106,1) 55%,rgba(145,81,100,1))"></div>
 <div class="shade"></div>
 <div class="page">
 <div class="split">

@@ -2,7 +2,6 @@
 
 import { artworkCss, FURNITURE_LINE } from '../../features/floorplan/artwork-styles.ts';
 import { BULBS_APART } from '../../features/floorplan/lamp-shape.ts';
-import { precipitationCss } from '../../features/floorplan/precipitation.ts';
 import { applianceMotionCss } from '../../devices/appliance/index.ts';
 import { splitCss } from '../../ui/room-name.ts';
 import { SKY_INK, spinKeyframes, k, u } from '../../ui/styles.ts';
@@ -21,6 +20,8 @@ export const planCss = [
   .cinema ha-icon{display:grid;place-items:center;background:#101930ec;border:1px solid #addaff88;border-radius:50%;width:24px;height:24px;--mdc-icon-size:15px}
   .cinema:hover ha-icon{background:#34516e}
   :host(.turned) .cinema{height:38px;width:max(44px,${k(180)})}`,
+  // The rooms are solid, so that the weather stays outside. What is below them is around the home: its shadow and its light.
+  '.solid{fill:var(--ground,#0a1226)}',
   '.floor{fill:rgba(255,255,255,.045);stroke:none;cursor:pointer;transition:fill .5s}',
   '.floor.sel{fill:rgba(140,190,255,.14)}',
   '.rchip.sm .v{display:none}',
@@ -122,9 +123,9 @@ export const fixturesCss = [
   `.bd .machine{width:${k(23)};height:${k(28)}}`,
 ].join('');
 
-/** What moves: the robot and its track, the TV, the speaker, snow and rain. */
+/** What moves: the robot and its track, the TV and the speaker. */
 export const liveCss = [
-  // Vacuum trail and dot, header buttons, TV, speaker, snow and rain
+  // Vacuum trail and dot, header buttons, TV, speaker
   '.vtrail{fill:none;stroke:rgba(120,210,255,.6);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 7}',
   '.floor.vac{fill:rgba(110,200,255,.13)}',
   // Keep the marker on the latest sample, even on the first fix or after a gap.
@@ -149,7 +150,6 @@ export const liveCss = [
   `.spk .st{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:calc(var(--k)*3px);
     max-width:max(140px,calc(var(--k)*170px));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
     font-size:max(12px,${k(11)});background:rgba(10,16,36,.8);padding:2px 7px;border-radius:9px;line-height:1.25;color:#fff}`,
-  precipitationCss,
   '.vdot .nose{position:absolute;inset:-32%;transform:rotate(var(--h,0deg));opacity:0}',
   '.vdot.hd .nose{opacity:1}',
   '.vdot .nose::before{content:"";position:absolute;left:37%;top:0;width:26%;height:16%;background:#b5e6ff;clip-path:polygon(50% 0,100% 100%,50% 80%,0 100%)}',

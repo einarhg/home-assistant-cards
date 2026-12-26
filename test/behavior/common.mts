@@ -9,6 +9,11 @@ export interface Behavior {
   finger?: true;
   /** It asks for less movement. In Firefox a test can't. */
   still?: true;
+  /**
+   * It looks at how the weather behind the plan moves. For all others that is painted and stays hidden: without a graphics card, a browser needs
+   * most of a small computer to show it.
+   */
+  moves?: true;
   check(page: Page): Promise<void>;
 }
 

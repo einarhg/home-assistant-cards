@@ -1,5 +1,5 @@
-// The floor plan as it changes with Home Assistant's states: lamps and their buttons, rooms, radiators, TVs and the
-// weather on a balcony. plan-view.ts builds it, badges.ts draws its badges.
+// The floor plan as it changes with Home Assistant's states: lamps and their buttons, rooms, radiators and TVs. plan-view.ts builds it,
+// badges.ts draws its badges, and sky-part.ts what is around it.
 
 import { stateObj, stateOf } from '../../core/ha.ts';
 import { HistoryRequest } from '../../core/history.ts';
@@ -179,14 +179,5 @@ export class MapPart {
       icon.style.color = glow;
       icon.style.boxShadow = glow ? `0 0 12px ${glow}99` : '';
     }
-  }
-
-  /** Snow or rain on a balcony. */
-  drawWeather({ hass, home }: PlanModel) {
-    const w = stateOf(hass, home.weather);
-    this.root.querySelectorAll('.wxp').forEach((el) => {
-      el.classList.toggle('snow', /snow/.test(w));
-      el.classList.toggle('rain', /rain|pour|hail/.test(w));
-    });
   }
 }

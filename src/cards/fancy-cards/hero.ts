@@ -14,9 +14,8 @@ import { devicesOf, lampsOf } from '../../home/home.ts';
 import { outsideReading } from '../../home/rooms.ts';
 import { attributes, html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
-import { skyPhase } from '../../ui/sky.ts';
 import { FancyCard, fancyCss } from './base.ts';
-import { skyPicture } from './hero-sky.ts';
+import { skyPhase, skyPicture } from './hero-sky.ts';
 
 class HeroCard extends FancyCard {
   private timer: ReturnType<typeof setInterval> | undefined;

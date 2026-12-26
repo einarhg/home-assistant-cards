@@ -49,7 +49,9 @@ export const pageHtml = (home: Home, floor: Floor) => html`<div class="bg" id="b
   <div class="root" id="root">
     <div class="head">${menuButton()}<div class="clock" id="clock"></div><div class="hsep"></div><div class="sum" id="sum"></div>${tabsHtml(home)}
       <div class="chips" id="chips"></div></div>
-    <div class="main"><div class="stage" id="stage"><div class="plan" id="plan"></div>${floorsHtml(home, floor)}
+    <div class="main"><div class="stage" id="stage">
+      <div class="around" id="around"><canvas class="ground" id="ground0"></canvas><canvas class="ground" id="ground1"></canvas></div>
+      <div class="plan" id="plan"></div>${floorsHtml(home, floor)}
       <div class="overlay" id="overlay"></div></div>${sideHtml()}</div></div>
   ${tabsHtml(home, ' low')}
   <div class="danger banner" id="danger" role="alert"></div>

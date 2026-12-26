@@ -25,6 +25,8 @@ export const SKY_INK = '#062033';
 /** A light solid button that isn't the main one, never what is picked; text on it is INK. */
 export const PAPER = '#e9eef8';
 export const INK = '#10162a';
+/** Glass over the page. A page that can be bright sets a darker one as --glass, also for the cards inside its cards. */
+export const GLASS = 'var(--glass,rgba(255,255,255,.07))';
 /** Background of popups and sheets over the page. */
 export const PANEL = 'rgba(14,20,44,.86)';
 
@@ -155,7 +157,7 @@ export const animationsCss = spinKeyframes + pulseKeyframes + blinkKeyframes;
 
 /** Glass surface (.glass); `.card` is a padded glass panel. */
 export const glassCss = `
-  .glass,.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  .glass,.card{background:${GLASS};border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 `;
 
 /**
@@ -261,7 +263,7 @@ export const roundButtonCss = `
 export const actionButtonCss = `
   .abtn{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:${u(0.8)};
     min-height:${u(13)};padding:${u(1.6)} ${u(1)};border-radius:${u(3)};text-align:center;
-    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font-size:${u(2.2)};font-weight:600;
+    background:${GLASS};border:1px solid rgba(255,255,255,.12);font-size:${u(2.2)};font-weight:600;
     transition:background .3s,border-color .3s,box-shadow .3s,scale .12s}
   .abtn ha-icon{--mdc-icon-size:${u(4.6)};color:var(--ac,#fff)}
   .abtn small{display:block;font-size:${u(1.8)};font-weight:400;opacity:.65}

@@ -1,18 +1,40 @@
-// House style: the page background follows the sun (sun.sun elevation).
+// House style: the page background follows the height of the sun, from night to noon without a step.
 
-/** Top and bottom colour of the background gradient for each phase of the day. */
-export const SKY = {
-  day: ['#1d3f72', '#4a86c4'],
-  golden: ['#2a2f66', '#b86a52'],
-  dusk: ['#141b3d', '#6a3a62'],
-  night: ['#060b1c', '#101c3a'],
-};
+import { numberOr } from '../core/num.ts';
+import { blend, rgba } from './blend.ts';
+import type { Rgb } from './blend.ts';
+import { rgbOf } from './colors.ts';
 
-/** Phase of the day from the sun's elevation in degrees. No reading counts as night. */
-export const skyPhase = (elevation: unknown) => {
-  const e = elevation != null ? parseFloat(String(elevation)) : -30;
-  return e >= 15 ? 'day' : e >= 2 ? 'golden' : e >= -6 ? 'dusk' : 'night';
-};
+/** A clear sky from top to bottom. */
+export type SkyColours = readonly [top: Rgb, middle: Rgb, bottom: Rgb];
+const sky = (...colours: [string, string, string]): SkyColours => [rgbOf(colours[0]), rgbOf(colours[1]), rgbOf(colours[2])];
 
-/** CSS background for a phase. */
-export const skyGradient = (phase: keyof typeof SKY) => `linear-gradient(180deg,${SKY[phase][0]},${SKY[phase][1]})`;
+/** The sky at some heights of the sun, in degrees. Never so light that white text can't be read on it. */
+const HEIGHTS: readonly (readonly [height: number, colours: SkyColours])[] = [
+  [-30, sky('#050a1b', '#0a132e', '#13214a')],
+  [-14, sky('#070e25', '#0f1a40', '#1e2b5c')],
+  [-8, sky('#0c1435', '#252452', '#47325f')],
+  [-4, sky('#121b46', '#3a2d64', '#7c4566')],
+  [0, sky('#1a2656', '#4f3f70', '#a65d60')],
+  [4, sky('#1e3468', '#53578a', '#ab7563')],
+  [9, sky('#1c3d74', '#416795', '#84848f')],
+  [16, sky('#1a4079', '#346399', '#5786ae')],
+  [35, sky('#173f7a', '#2a639f', '#4886b8')],
+];
+
+/** The sun's height from its state. No reading counts as night. */
+export const sunHeight = (elevation: unknown) => numberOr(elevation, -30);
+
+export function skyColours(height: number): SkyColours {
+  const next = HEIGHTS.findIndex(([at]) => at >= height);
+  if (next <= 0) return HEIGHTS[next ? HEIGHTS.length - 1 : 0]![1];
+  const [[a, from], [b, to]] = [HEIGHTS[next - 1]!, HEIGHTS[next]!];
+  const at = (n: 0 | 1 | 2) => blend(from[n], to[n], (height - a) / (b - a));
+  return [at(0), at(1), at(2)];
+}
+
+/** Colours from the top of the page to the bottom, for CSS. */
+export const downwards = ([top, middle, bottom]: SkyColours) => `linear-gradient(180deg,${rgba(top)},${rgba(middle)} 55%,${rgba(bottom)})`;
+
+/** The background of a page, for the sun's `elevation`. */
+export const skyGradient = (elevation: unknown) => downwards(skyColours(sunHeight(elevation)));
