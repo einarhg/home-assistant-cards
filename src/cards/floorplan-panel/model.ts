@@ -68,7 +68,7 @@ export class PlanModel {
     const { saved, mode, script, lamps = [] } = home.films ?? {};
     const ids = new Set<string | undefined>([home.sun, home.weather, home.weatherWarnings, home.guestMode, player, tv, saved, mode, script,
       ...lamps.flatMap(({ lights }) => lights), ...speakers,
-      ...home.devices.flatMap(watched), ...home.actions.map(({ run }) => run), ...watchedLights(hass, home, room, list)]);
+      ...home.devices.flatMap(watched), ...home.actions.map(({ run }) => run), ...watchedLights(hass, home, room, list?.row)]);
     for (const r of home.rooms) for (const id of [r.temperature, r.humidity, r.climate, ...r.presence]) ids.add(id);
     return JSON.stringify([
       this.floor.id, room?.id, list?.row.id, this.portrait, outsideReading(hass, home),

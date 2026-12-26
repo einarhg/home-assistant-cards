@@ -68,12 +68,14 @@ export const smallCards: Behavior[] = [
     async check(page) {
       const result = await page.evaluate(async () => {
         const { card, root } = window.testCard();
-        const id = 'light.demo_kitchen', room = 'kitchen';
+        const room = 'kitchen';
         const tile = window.testElement(root, `[data-id="${room}"]`, HTMLElement), shine = window.testElement(tile, '.shine', SVGElement);
         const [glow] = shine.getAnimations();
         tile.focus();
-        const { hass } = card, light = hass.states[id]!;
-        card.hass = { ...hass, states: { ...hass.states, [id]: { ...light, attributes: { ...light.attributes, rgb_color: [1, 2, 3] } } } };
+        const { hass } = card;
+        const lights = Object.keys(hass.states).filter((id) => id.startsWith('light.'));
+        const blue = (id: string) => ({ ...hass.states[id]!, attributes: { ...hass.states[id]!.attributes, rgb_color: [1, 2, 3] } });
+        card.hass = { ...hass, states: { ...hass.states, ...Object.fromEntries(lights.map((id) => [id, blue(id)])) } };
         const same = [shine.getAttribute('fill'), tile.style.getPropertyValue('--g'), root.activeElement === tile, !!glow && shine.getAnimations()[0] === glow];
         await window.changeHome({ 'rooms.kitchen.name': 'Scullery' });
         return [...same, tile.isConnected, root.querySelector(`[data-id="${room}"] .rn`)?.textContent];
@@ -314,7 +316,7 @@ export const smallCards: Behavior[] = [
       const tile = page.locator('.rt').filter({ hasText: 'Kitchen' }); // its group is off, and the shelf beside the group is on
       assert.match(await tile.getAttribute('class') ?? '', /\bon\b/);
       await tile.click();
-      assert.deepEqual(await page.evaluate(() => window.calls), ['homeassistant.turn_off {"entity_id":["light.kitchen_all","switch.kitchen_shelf"]}']);
+      assert.deepEqual(await page.evaluate(() => window.calls), ['homeassistant.turn_off {"entity_id":["switch.kitchen_shelf"]}']);
     },
   },
   {

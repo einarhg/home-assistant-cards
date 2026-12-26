@@ -7,11 +7,12 @@ import type { HassStates } from '../../core/ha.ts';
 import { isWaiting, noteOf, readAppliance } from '../../devices/appliance/index.ts';
 import type { Appliance } from '../../devices/appliance/index.ts';
 import { lampsOn } from '../../devices/light/lamps.ts';
+import { lampsOf } from '../../devices/light/room-lights.ts';
 import { detectorsOf } from '../../devices/detector.ts';
 import { readLock } from '../../devices/lock.ts';
 import { troubleOf } from '../../devices/other/index.ts';
 import { isHome, personName, whereabouts } from '../../devices/person.ts';
-import { devicesOf, lampsOf } from '../../home/home.ts';
+import { devicesOf } from '../../home/home.ts';
 import type { Device, Home } from '../../home/home.ts';
 
 type Hass = HassStates | undefined;
@@ -49,7 +50,7 @@ export const applianceFacts = (hass: Hass, home: Home, quiet = false) => devices
 
 export function homeFacts(hass: Hass, home: Home): Fact[] {
   const people = devicesOf(home, 'person');
-  const lights = lampsOn(hass, lampsOf(home));
+  const lights = lampsOn(hass, lampsOf(hass, home));
   return [
     { icon: lights ? 'mdi:lightbulb-on' : 'mdi:lightbulb-outline', text: sayCount(lights, '{n} light on|{n} lights on'), tone: '' },
     ...detectorsOf(hass, home).filter(({ says }) => says === 'danger')

@@ -4,15 +4,14 @@ import { openMoreInfo } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
 import { say, sayList } from '../../core/say.ts';
 import { coverPosition } from '../../devices/cover.ts';
-import { roomLights } from '../../devices/light/lamps.ts';
+import { lightRow } from '../../devices/light/room-lights.ts';
+import type { LightRow } from '../../devices/light/room-lights.ts';
 import { SceneList } from '../../devices/light/scenes.ts';
 import { buttonsOf, callOf } from '../../devices/other/index.ts';
 import { roomsBehind } from '../../devices/vacuum/index.ts';
 import { lockDoor } from '../../features/actions/actions.ts';
 import { LightControls } from '../../features/lights/controls.ts';
-import { lampsIn } from '../../features/lights/model.ts';
 import { roomLevelHtml, roomLightsHtml } from '../../features/lights/room.ts';
-import type { OpenRoom } from '../../features/lights/room.ts';
 import { pressKey, sheetBodyHtml, sheetHeadHtml } from './sheet.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { MapRoom } from '../../home/home.ts';
@@ -27,7 +26,7 @@ export class SheetPart {
   card: HomeMap;
   /** The open room's lamps, here and in Lights, and the panel for one lamp. */
   lights: LightControls;
-  private open: OpenRoom | undefined;
+  private open: LightRow | undefined;
   private scenes = new SceneList();
   private previousRoom: string | undefined;
   /** What the plan was last moved for. */
@@ -60,9 +59,9 @@ export class SheetPart {
     rail.classList.toggle('behind', !!room);
     rail.inert = !!room;
     if (changed) this.scenes.forget();
-    this.open = room && { row: room, lamps: lampsIn(hass ?? {}, room, home) };
+    this.open = room && lightRow(hass, home, room);
     if (room && this.open) {
-      card.fill('sh-head', sheetHeadHtml(card.model, room, roomLights(hass, room.lamps)));
+      card.fill('sh-head', sheetHeadHtml(card.model, room, this.open));
       card.fill('sh-body', html`${keyed(room.id, [
         roomLevelHtml(hass, this.open),
         sheetBodyHtml(card.model, room, {

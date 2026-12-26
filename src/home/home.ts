@@ -20,6 +20,8 @@ export interface Room {
   area?: string | undefined;
   light?: string | undefined;
   moreLights: string[];
+  /** Lights that the room's power button leaves alone. */
+  lightsApart: string[];
   temperature?: string | undefined;
   humidity?: string | undefined;
   climate?: string | undefined;
@@ -160,7 +162,7 @@ function room(id: string, set: RoomSettings, areas: Surroundings['areas']): Room
   return {
     // The ID has to do while the areas aren't known, and when the room's own is gone.
     id, name: set.name ?? area?.name ?? cap(id.replace(/[-_]/g, ' ')), icon: set.icon ?? area?.icon ?? undefined, area: set.area,
-    light: set.light, moreLights: set.more_lights ?? [],
+    light: set.light, moreLights: set.more_lights ?? [], lightsApart: set.lights_apart ?? [],
     temperature: set.temperature ?? area?.temperature_entity_id ?? undefined,
     humidity: set.humidity ?? area?.humidity_entity_id ?? undefined,
     climate: set.climate, valve: set.valve, presence: set.presence ?? [],
@@ -313,14 +315,4 @@ export const actionsOn = (home: Home, screen: Screen, room?: Room) =>
   home.actions.filter(({ show, rooms }) => show.includes(screen) && (!room || !rooms || rooms.includes(room.id)));
 /** What there is to say and switch of a lamp, wherever it is. */
 export type HomeLamp = Pick<Lamp, 'name' | 'icon' | 'lights' | 'colours' | 'hideOffline'>;
-/** A room whose lamps aren't on the plan: all its lights are one lamp. */
-export const roomLamp = ({ name, icon, light, moreLights }: Home['lit'][number]): HomeLamp =>
-  ({ name, icon, lights: [light, ...moreLights], hideOffline: false });
 export const lampsOnPlan = ({ floors }: Pick<Home, 'floors'>) => floors.flatMap((floor) => floor.rooms.flatMap((room) => room.lamps));
-/** Every lamp of the home: the ones on the plan, and for a room without any there its light as one, unless that is drawn in another room. */
-export function lampsOf(home: Pick<Home, 'floors' | 'lit'>): HomeLamp[] {
-  const drawn = lampsOnPlan(home), ids = new Set(drawn.flatMap(({ lights }) => lights));
-  const withLamps = new Set(home.floors.flatMap(({ rooms }) => rooms.filter(({ lamps }) => lamps.length).map(({ id }) => id)));
-  const others = home.lit.filter(({ id, light, moreLights }) => !withLamps.has(id) && ![light, ...moreLights].every((one) => ids.has(one)));
-  return [...drawn, ...others.map(roomLamp)];
-}

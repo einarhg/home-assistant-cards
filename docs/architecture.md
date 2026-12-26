@@ -137,7 +137,8 @@ The plan of the Home Map is drawn once. `map-part.ts`, `badges.ts` and `robot-pa
 | You need to | Use |
 |---|---|
 | Find the speaker to show | `playerNow` in `devices/player/` |
-| Find rooms and devices | `this.home`, `devicesOf`, `devicesIn`, `mainPlayer`, `actionsOn`, `lampsOf`, `floorOf` in `home/home.ts` |
+| Find rooms and devices | `this.home`, `devicesOf`, `devicesIn`, `mainPlayer`, `actionsOn`, `floorOf` in `home/home.ts` |
+| Know which lights a room or the home has, and which go with a room's power button | `lightRow`, `lightRows`, `lampsOf` in `devices/light/room-lights.ts` |
 | Read a state, number or attribute | `stateOf`, `numberOf`, `attrOf`, `isMissing` in `core/ha.ts` |
 | Read a room's temperature and humidity, or the outside | `roomReadings`, `outsideReading` in `home/rooms.ts` |
 | Know what a robot or appliance does, in words | `readVacuum`, `readAppliance`, `noteOf`, `timeLeft` in `devices/` |
@@ -171,7 +172,7 @@ The plan of the Home Map is drawn once. `map-part.ts`, `badges.ts` and `robot-pa
 | Mix two colours, or make one lighter or paler | `blend`, `graded` in `ui/blend.ts` |
 | Draw furniture, or a new piece of it | `furnitureSvg` in `features/floorplan/furniture/`, with `pen.ts` there: `rect`, `rounded`, `row`, `grain` |
 | Say how bright some lights are together | `brightnessPct` in `devices/light/lights.ts` |
-| Count or switch a room's lamps | `lampState`, `roomLights` in `devices/light/lamps.ts`, and `toggleRoom`, `toggleTile` in `features/lights/` |
+| Count or switch a room's lamps | `lampState`, `roomLights`, `lightTargets` in `devices/light/lamps.ts`, `allLightsOff`, and `toggleRoom`, `toggleTile` in `features/lights/` |
 | Show a room's lights and scenes, and make them work | `features/lights/room.ts`, `LightControls`, `SceneList` |
 | Show every room's light as a bar, and make it work | `features/lights/rooms.ts`, `RoomControls` |
 | Know what needs attention in the home | `HealthWatch` in `features/health/watch.ts` |

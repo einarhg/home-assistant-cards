@@ -7,10 +7,11 @@ import { say } from '../../core/say.ts';
 import { dateText, greeting, hourNow } from '../../core/time.ts';
 import { markEmptied } from '../../devices/appliance/index.ts';
 import { lampsOn } from '../../devices/light/lamps.ts';
+import { lampsOf } from '../../devices/light/room-lights.ts';
 import { weatherName } from '../../devices/weather.ts';
 import { lockDoor } from '../../features/actions/actions.ts';
 import { greetedName, homeFacts } from '../../features/warnings/facts.ts';
-import { devicesOf, lampsOf } from '../../home/home.ts';
+import { devicesOf } from '../../home/home.ts';
 import { outsideReading } from '../../home/rooms.ts';
 import { html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
@@ -52,7 +53,7 @@ class HeroCard extends FancyCard {
     const description = home.weather ? say(fallback ? '{weather} forecast' : '{weather} outside', { weather: weatherName(weather) }) : '';
     const name = greetedName(hass, home);
     return html`<ha-card><div class="card">
-        ${skyPicture(sun, skyPhase(sun.elevation), weather, lampsOn(hass, lampsOf(home)) > 0)}
+        ${skyPicture(sun, skyPhase(sun.elevation), weather, lampsOn(hass, lampsOf(hass, home)) > 0)}
         <div class="ov">
           <div class="top">
             <div>

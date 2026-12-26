@@ -24,8 +24,8 @@
 <div id="date" class="h2">Thursday 17 December</div></div>
 <div class="hsep"></div>
 <div id="sum" class="sum">
-<div id="sum1" class="s1">Late. 16 lights still on.</div>
-<div id="sum2" class="s2">16 lights on</div></div>
+<div id="sum1" class="s1">Late. 18 lights still on.</div>
+<div id="sum2" class="s2">18 lights on</div></div>
 <nav class="panels" aria-label="Screens">
 <button aria-current="page" data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>

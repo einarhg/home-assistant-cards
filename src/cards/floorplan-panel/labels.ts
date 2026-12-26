@@ -4,6 +4,7 @@
 import { oneDecimal } from '../../core/num.ts';
 import { say } from '../../core/say.ts';
 import { celsius } from '../../core/units.ts';
+import { lightRow } from '../../devices/light/room-lights.ts';
 import type { MapRoom } from '../../home/home.ts';
 import { lampsShown, together } from '../../features/lights/model.ts';
 import { humidityColor, tempColor } from '../../ui/colors.ts';
@@ -19,7 +20,8 @@ const unmonitored = { text: '', color: '' };
 const unknown = () => ({ text: say('Unknown'), color: '' });
 
 /** How bright a room's lit lamps are together. Nothing for a room without lamps. */
-export function brightness(model: PlanModel, { lamps }: MapRoom) {
+export function brightness(model: PlanModel, room: MapRoom) {
+  const { lamps } = lightRow(model.hass, model.home, room);
   if (!lamps.length) return undefined;
   return together(model.hass, lampsShown(model.hass, lamps)).level;
 }

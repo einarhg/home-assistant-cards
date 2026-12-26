@@ -9,12 +9,12 @@
 <div class="ic">
 <ha-icon icon="mdi:sofa"></ha-icon></div>
 <svg class="bulb" viewBox="0 0 64 64">
-<circle class="shine" cx="32" cy="27" fill="rgb(255,182,74)" opacity="0.27" r="27"></circle>
+<circle class="shine" cx="32" cy="27" fill="rgb(255,182,74)" opacity="0.28" r="27"></circle>
 <path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="rgb(255,182,74)" opacity="1" stroke="currentColor" stroke-width="2.4" style="filter:drop-shadow(0 0 6px rgb(255,182,74))"></path>
 <rect fill="currentColor" height="4" opacity=".5" rx="2" width="18" x="23" y="52"></rect>
 <rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Living room</div>
-<div class="rm"><span>22.4°</span><span>39%</span><span>16/16 on</span></div></div>
+<div class="rm"><span>22.4°</span><span>39%</span><span>9/9 on</span></div></div>
 <div class="rt on" aria-pressed="true" data-act="toggle" data-id="kitchen" role="button" style="--g:rgb(255,161,40)" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:silverware-fork-knife"></ha-icon></div>
@@ -24,8 +24,8 @@
 <rect fill="currentColor" height="4" opacity=".5" rx="2" width="18" x="23" y="52"></rect>
 <rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Kitchen</div>
-<div class="rm"><span>23.4°</span><span>33%</span><span>6/6 on</span></div></div>
-<div class="rt" aria-pressed="false" data-act="toggle" data-id="bedroom" role="button" style="--g:#ffc861" tabindex="0">
+<div class="rm"><span>23.4°</span><span>33%</span><span>2/2 on</span></div></div>
+<div class="rt" aria-pressed="false" data-act="toggle" data-id="bedroom" role="button" style="--g:rgb(255,200,97)" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:bed"></ha-icon></div>
 <svg class="bulb" viewBox="0 0 64 64">
@@ -34,7 +34,7 @@
 <rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Bedroom</div>
 <div class="rm"><span>19.7°</span><span>42%</span><span>0/4 on</span></div></div>
-<div class="rt" aria-pressed="false" data-act="toggle" data-id="office" role="button" style="--g:#ffc861" tabindex="0">
+<div class="rt" aria-pressed="false" data-act="toggle" data-id="office" role="button" style="--g:rgb(255,200,97)" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:desk"></ha-icon></div>
 <svg class="bulb" viewBox="0 0 64 64">
@@ -43,7 +43,7 @@
 <rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Office</div>
 <div class="rm"><span>21.8°</span><span>34%</span><span>0/4 on</span></div></div>
-<div class="rt" aria-pressed="false" data-act="toggle" data-id="bathroom" role="button" style="--g:#ffc861" tabindex="0">
+<div class="rt" aria-pressed="false" data-act="toggle" data-id="bathroom" role="button" style="--g:rgb(255,200,97)" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:shower"></ha-icon></div>
 <svg class="bulb" viewBox="0 0 64 64">
@@ -51,8 +51,8 @@
 <rect fill="currentColor" height="4" opacity=".5" rx="2" width="18" x="23" y="52"></rect>
 <rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Bathroom</div>
-<div class="rm"><span>23.8°</span><span>57%</span><span>0/3 on</span></div></div>
-<div class="rt" aria-pressed="false" data-act="toggle" data-id="entry" role="button" style="--g:#ffc861" tabindex="0">
+<div class="rm"><span>23.8°</span><span>57%</span><span>0/4 on</span></div></div>
+<div class="rt" aria-pressed="false" data-act="toggle" data-id="entry" role="button" style="--g:rgb(255,200,97)" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:door"></ha-icon></div>
 <svg class="bulb" viewBox="0 0 64 64">
@@ -60,26 +60,26 @@
 <rect fill="currentColor" height="4" opacity=".5" rx="2" width="18" x="23" y="52"></rect>
 <rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Entry</div>
-<div class="rm"><span>0/3 on</span></div></div></div></ha-card>
+<div class="rm"><span>Off</span></div></div></div></ha-card>
 <div class="toast" role="status"></div>
 
 ## Buttons
-[0] data-act=toggle data-id=living "Living room22.4°39%16/16 on"
+[0] data-act=toggle data-id=living "Living room22.4°39%9/9 on"
   tap 1: call light.turn_off {"entity_id":["light.demo_living_room"]}; toast "Living room lights off"
   tap 2: call light.turn_off {"entity_id":["light.demo_living_room"]}; toast "Living room lights off"
-[1] data-act=toggle data-id=kitchen "Kitchen23.4°33%6/6 on"
+[1] data-act=toggle data-id=kitchen "Kitchen23.4°33%2/2 on"
   tap 1: call light.turn_off {"entity_id":["light.demo_kitchen"]}; toast "Kitchen lights off"
   tap 2: call light.turn_off {"entity_id":["light.demo_kitchen"]}; toast "Kitchen lights off"
 [2] data-act=toggle data-id=bedroom "Bedroom19.7°42%0/4 on"
-  tap 1: call light.turn_on {"entity_id":["light.demo_bedroom","light.demo_bedroom_ceiling"]}; toast "Bedroom lights on"
-  tap 2: call light.turn_on {"entity_id":["light.demo_bedroom","light.demo_bedroom_ceiling"]}; toast "Bedroom lights on"
+  tap 1: call light.turn_on {"entity_id":["light.demo_bedroom"]}; toast "Bedroom lights on"
+  tap 2: call light.turn_on {"entity_id":["light.demo_bedroom"]}; toast "Bedroom lights on"
 [3] data-act=toggle data-id=office "Office21.8°34%0/4 on"
   tap 1: call light.turn_on {"entity_id":["light.demo_office"]}; toast "Office lights on"
   tap 2: call light.turn_on {"entity_id":["light.demo_office"]}; toast "Office lights on"
-[4] data-act=toggle data-id=bathroom "Bathroom23.8°57%0/3 on"
+[4] data-act=toggle data-id=bathroom "Bathroom23.8°57%0/4 on"
   tap 1: call light.turn_on {"entity_id":["light.demo_bathroom"]}; toast "Bathroom lights on"
   tap 2: call light.turn_on {"entity_id":["light.demo_bathroom"]}; toast "Bathroom lights on"
-[5] data-act=toggle data-id=entry "Entry0/3 on"
+[5] data-act=toggle data-id=entry "EntryOff"
   tap 1: call light.turn_on {"entity_id":["light.demo_entry"]}; toast "Entry lights on"
   tap 2: call light.turn_on {"entity_id":["light.demo_entry"]}; toast "Entry lights on"
 

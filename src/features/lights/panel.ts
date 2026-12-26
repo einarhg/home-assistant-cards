@@ -15,16 +15,16 @@ import { BaseCard } from '../../ui/base-card.ts';
 import { attrOf } from '../../core/ha.ts';
 import type { HassServices, HassStates } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
+import type { Home } from '../../home/home.ts';
 import { html, keyed } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { lampState } from '../../devices/light/lamps.ts';
+import { lampsOf, lightRows } from '../../devices/light/room-lights.ts';
+import type { LightRow } from '../../devices/light/room-lights.ts';
 import { SceneList } from '../../devices/light/scenes.ts';
 import { skyGradient } from '../../ui/sky.ts';
 import { LightControls } from './controls.ts';
-import { lampsIn, lightRows } from './model.ts';
-import type { LightRow } from './model.ts';
 import { roomHeadHtml, roomLightsHtml } from './room.ts';
-import type { OpenRoom } from './room.ts';
 import { everyLightHtml, roomBarHtml } from './rooms.ts';
 import { RoomControls } from './rooms-controls.ts';
 import { CSS } from './styles.ts';
@@ -34,13 +34,13 @@ type LightsHass = HassStates & HassServices;
 const every = () => everyLightHtml({ dim: say('Dim to 30%'), warm: say('Warm white'), bright: say('Bright & cool'), alloff: say('All off [button]') });
 
 /** The rooms, a bar each, under how many lamps are on. */
-function listHtml(hass: HassStates, rows: LightRow[], shown: string) {
-  const states = rows.flatMap((row) => row.lamps.map((lamp) => lampState(hass, lamp)));
+function listHtml(hass: HassStates, home: Home, rows: LightRow[], shown: string) {
+  const states = lampsOf(hass, home).map((lamp) => lampState(hass, lamp));
   const on = states.filter((lamp) => lamp.on).length;
   const offline = states.filter((lamp) => lamp.na).length;
   const sum = on ? say('{n} on', { n: on }) : offline ? say('{n} offline', { n: offline }) : say('All off');
   return html`<div class="ttl"><span>${say('Lights')}<small>${sum}</small></span>
-      <button class="pill" data-rooms="alloff">${say('All off [button]')}</button></div>
+      <button class="pill" data-rooms="alloff" aria-label=${say('Turn off every light in the home')}>${say('All off [button]')}</button></div>
     <div class="rooms">${rows.map((row, i) => roomBarHtml(hass, row, i, row.id === shown))}</div>`;
 }
 
@@ -48,7 +48,7 @@ function listHtml(hass: HassStates, rows: LightRow[], shown: string) {
 export class LightsPanel extends BaseCard<{ room?: string }, LightsHass> {
   private rows: LightRow[] = [];
   /** The room beside the list. */
-  private open: OpenRoom | undefined;
+  private open: LightRow | undefined;
   private scenes = new SceneList();
   private controls = new LightControls(this, () => this.open, () => this.redraw());
   private rooms = new RoomControls(this, {
@@ -71,7 +71,6 @@ export class LightsPanel extends BaseCard<{ room?: string }, LightsHass> {
     this.scenes.forget();
     this.rooms.reset();
     this.controls.reset();
-    this.rows = lightRows(this.home);
   }
 
   override getCardSize() {
@@ -84,15 +83,16 @@ export class LightsPanel extends BaseCard<{ room?: string }, LightsHass> {
   }
 
   override shouldUpdate(hass: LightsHass | undefined) {
-    const row = this.open?.row ?? this.rows.find(({ id }) => id === (this.config.room ?? this.home.main?.id)) ?? this.rows[0];
-    if (!hass || !row) return false;
-    this.open = { row, lamps: lampsIn(hass, row, this.home) };
+    this.rows = lightRows(hass, this.home);
+    const by = (id: string | undefined) => this.rows.find((row) => row.id === id);
+    this.open = by(this.open?.id) ?? by(this.config.room ?? this.home.main?.id) ?? this.rows[0];
+    if (!hass || !this.open) return false;
     return !this.rooms.dragging && !this.controls.dragging;
   }
 
   /** Opens a room beside the list, or over it on a narrow screen. */
   private showRoom(row: LightRow) {
-    this.open = { row, lamps: row.lamps };
+    this.open = row;
     this.scenes.forget();
     this.controls.close();
     this.covering = true;
@@ -110,10 +110,10 @@ export class LightsPanel extends BaseCard<{ room?: string }, LightsHass> {
     if (!open) return html``;
     return html`<div class="bg" style="background:${skyGradient(attrOf(hass, this.home.sun, 'elevation'))}"></div><div class="shade"></div>
       <div class="page"><div class="split${this.covering ? ' open' : ''}">
-        <div class="card list" id="s-list">${listHtml(hass, this.rows, open.row.id)}</div>
+        <div class="card list" id="s-list">${listHtml(hass, this.home, this.rows, open.id)}</div>
         <div class="detail"><button class="rb back" data-a="back" aria-label=${say('All rooms')}>${haIcon('mdi:arrow-left')}</button>
-          <div class="card room" id="s-room">${keyed(open.row.id, [
-            roomHeadHtml(hass, open.row), roomLightsHtml(hass, open, this.scenes.of(hass, open.row)),
+          <div class="card room" id="s-room">${keyed(open.id, [
+            roomHeadHtml(hass, open), roomLightsHtml(hass, open, this.scenes.of(hass, open)),
           ])}</div>
           <div class="card"><div class="ttl"><span>${say('Every light that is on')}</span></div><div class="every">${every()}</div></div></div></div></div>`;
   }

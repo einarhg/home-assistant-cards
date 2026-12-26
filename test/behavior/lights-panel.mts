@@ -67,13 +67,13 @@ export const lightsPanel: Behavior[] = [
       });
       assert.equal(await page.locator('#s-room .rt b').textContent(), 'Living room', 'a drag opens no room');
       const [dim, ...rest] = await calls();
-      assert.match(dim!, /bathroom_ceiling.*"brightness_pct":80/);
+      assert.match(dim!, /color_temperature_light_2_2.*color_temperature_light_1_2.*"brightness_pct":80/);
       assert.doesNotMatch(dim!, /smart_plug/);
       assert.deepEqual(rest, []);
       await page.waitForTimeout(900); // the bar keeps the new level until HA has had time to report it
       await bar.locator('[data-rooms=switch]').click();
       const [off] = await calls();
-      assert.match(off!, /turn_off.*smart_plug_1/);
+      assert.match(off!, /turn_off.*light\.demo_bathroom"/);
     },
   },
   {

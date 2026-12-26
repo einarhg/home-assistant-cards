@@ -49,6 +49,15 @@ const OFFICE = ['light.demo_hue_play_1', 'light.demo_hue_color_lamp_3_2', 'light
 const BATHROOM = ['light.demo_color_temperature_light_2_2', 'light.demo_hue_smart_plug_1', 'light.demo_color_temperature_light_1_2'];
 const ENTRY = ['light.demo_extended_color_light_1_3', 'light.demo_extended_color_light_3_3', 'light.demo_extended_color_light_2_3'];
 
+const bulbs = (ids: readonly string[], state: string, look: Record<string, unknown> = {}) =>
+  Object.fromEntries(ids.map((id) => [id, s(state, { supported_color_modes: ['brightness'], ...look })]));
+/** A light group and its bulbs, all in one state, as Home Assistant has them. */
+export function lightGroup(base: TestStates, id: string, state: string, look: Record<string, unknown> = {}) {
+  const { attributes } = base[id]!;
+  const { brightness, rgb_color, ...rest } = attributes;
+  return { [id]: s(state, state === 'unavailable' ? {} : { ...rest, ...look }), ...bulbs(attributes.entity_id as string[], state, look) };
+}
+
 export const house = () => ({
   'sun.sun': s('below_horizon', { elevation: -48.57, azimuth: 344.39, friendly_name: 'Sun' }),
   'person.demo_resident': s('home', { friendly_name: 'Alex Example' }),
@@ -81,8 +90,8 @@ export const house = () => ({
   'light.demo_office': room('Office', false, OFFICE),
   'light.demo_bathroom': room('Bathroom', false, BATHROOM),
   'light.demo_entry': room('Entry', false, ENTRY),
-  ...Object.fromEntries([...LIVING, ...KITCHEN].map((id) => [id, s('on', { supported_color_modes: ['brightness'] })])),
-  ...Object.fromEntries([...BEDROOM, ...OFFICE, ...BATHROOM, ...ENTRY].map((id) => [id, s('off')])),
+  ...bulbs(LIVING, 'on', { brightness: 127, rgb_color: [255, 182, 74] }), ...bulbs(KITCHEN, 'on', { brightness: 128, rgb_color: [255, 161, 40] }),
+  ...bulbs([...BEDROOM, ...OFFICE, ...BATHROOM, ...ENTRY], 'off'),
   'light.demo_hue_lightstrip_plus_1': s('unavailable'),
   'sensor.demo_living_room_air_temperature': s('22.38', { unit_of_measurement: '°C', device_class: 'temperature' }),
   'sensor.demo_living_room_air_humidity': s('38.95', { unit_of_measurement: '%', device_class: 'humidity' }),

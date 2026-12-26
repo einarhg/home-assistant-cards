@@ -4,13 +4,13 @@
 import { clamp } from '../../core/num.ts';
 import { say, sayCount } from '../../core/say.ts';
 import { setBrightness } from '../../devices/light/brightness.ts';
-import { lampState, roomLights } from '../../devices/light/lamps.ts';
+import { lampsOn, roomLights } from '../../devices/light/lamps.ts';
 import { brightnessTargets, lightTree } from '../../devices/light/lights.ts';
+import { lampsOf, lightRows } from '../../devices/light/room-lights.ts';
+import type { LightRow } from '../../devices/light/room-lights.ts';
 import { SceneList } from '../../devices/light/scenes.ts';
-import { lampsIn, lampsShown, lightRows, together } from '../../features/lights/model.ts';
-import type { LightRow } from '../../features/lights/model.ts';
+import { lampsShown, together } from '../../features/lights/model.ts';
 import { roomHeadHtml, roomLightsHtml } from '../../features/lights/room.ts';
-import type { OpenRoom } from '../../features/lights/room.ts';
 import { everyLightHtml, roomBarHtml } from '../../features/lights/rooms.ts';
 import { RoomControls } from '../../features/lights/rooms-controls.ts';
 import type { MapRoom } from '../../home/home.ts';
@@ -40,7 +40,6 @@ export function atLevel(hass: MapHass, ids: readonly string[], level: number): M
 
 export class LightsPart {
   card: HomeMap;
-  rows: LightRow[] = [];
   private scenes = new SceneList();
   private tiles: RoomTiles;
   controls: RoomControls;
@@ -59,6 +58,8 @@ export class LightsPart {
 
   get open() { return this.card.tabs.tab === 'lights'; }
 
+  get rows(): LightRow[] { return lightRows(this.card.hass, this.card.home); }
+
   /** The room in the side panel: the one picked last on any tab, else the home's main one, if they are on this floor. */
   get row(): LightRow | undefined {
     const { card, card: { floor, home, picked } } = this;
@@ -72,14 +73,12 @@ export class LightsPart {
     return this.open ? this.card.floor.rooms.find(({ id }) => id === this.row?.id) : undefined;
   }
 
-  /** The room with all its lamps, for the controls that it shares with a room's sheet. */
-  get opened(): OpenRoom | undefined {
-    const { row, card: { hass, home } } = this;
-    return this.open && row && hass ? { row, lamps: lampsIn(hass, row, home) } : undefined;
+  /** The room for the controls that it shares with a room's sheet. */
+  get opened(): LightRow | undefined {
+    return this.open && this.card.hass ? this.row : undefined;
   }
 
   reset() {
-    this.rows = lightRows(this.card.home);
     this.scenes.forget();
     this.controls.reset();
   }
@@ -101,7 +100,7 @@ export class LightsPart {
   drag(index: number, ev: PointerEvent, x: number) {
     const { card } = this;
     const row = this.rows.find(({ id }) => id === card.floor.rooms[index]?.id);
-    const { ids } = roomLights(card.hass, row?.lamps);
+    const { ids } = roomLights(card.hass, row);
     if (!row || !brightnessTargets(card.hass, ids).length) return;
     this.pick(row.id, { dragging: true });
     const chip = card.shadowRoot.getElementById(`rc${index}`);
@@ -140,21 +139,22 @@ export class LightsPart {
     this.drawButtons();
     if (card.sheet.lights.dragging) return;
     if (!opened) return card.fill('lights-room', html`${say('No lamps on this floor')}`);
-    const { row } = opened;
-    card.fill('lights-room', html`${keyed(row.id, [roomHeadHtml(hass, row), roomLightsHtml(hass, opened, this.scenes.of(hass ?? {}, row))])}`);
+    card.fill('lights-room', html`${keyed(opened.id, [roomHeadHtml(hass, opened), roomLightsHtml(hass, opened, this.scenes.of(hass ?? {}, opened))])}`);
   }
 
   /** The button for all rooms is a small picture of them: a bar each, as high as its light. */
   drawButtons() {
-    const levels = this.rows.map((row) => this.level(row));
+    const { rows } = this;
+    const levels = rows.map((row) => this.level(row));
     const lit = levels.filter(({ level }) => level).length;
     const on = this.card.overlay.shown === this.overlay;
     const bars = levels.map(({ level, rgb = [255, 200, 140] }) => html`<i style="--h:${level}%;--c:${rgb.join(',')}"></i>`);
     this.card.fill('lights-all', html`<button class="over-btn" data-overlay="lights" aria-expanded=${on}><span class="mix" aria-hidden="true">${bars}</span>
         <span><b>${say(on ? 'Back to the map' : 'All rooms')}</b>
-          <small>${lit ? say('{n} of {all} lit', { n: lit, all: this.rows.length }) : say('All dark')}</small></span>
+          <small>${lit ? say('{n} of {all} lit', { n: lit, all: rows.length }) : say('All dark')}</small></span>
         ${haIcon(`mdi:${on ? 'floor-plan' : 'view-grid-outline'}`)}</button>
-      <button class="over-btn" data-rooms="alloff">${haIcon('mdi:power')}<b>${say('All off [button]')}</b></button>`);
+      <button class="over-btn" data-rooms="alloff" aria-label=${say('Turn off every light in the home')}>${haIcon('mdi:power')}
+        <span><b>${say('All off [button]')}</b><small>${say('Whole home')}</small></span></button>`);
   }
 
   /** Every room as a bar, over the plan. */
@@ -163,16 +163,18 @@ export class LightsPart {
     title: () => say('All rooms'),
     held: () => this.controls.dragging,
     html: () => {
-      const { hass } = this.card;
-      const on = this.rows.flatMap((row) => row.lamps).filter((lamp) => lampState(hass, lamp).on).length;
-      const bars = this.tiles.arranged(this.rows).map((row) => roomBarHtml(hass, row, this.rows.indexOf(row), row === this.row));
+      const { rows, card: { hass, home } } = this;
+      const on = lampsOn(hass, lampsOf(hass, home));
+      const shown = this.row?.id;
+      const bars = this.tiles.arranged(rows).map((row) => roomBarHtml(hass, row, rows.indexOf(row), row.id === shown));
       return html`<div class="over-head"><b>${say('All rooms')}</b>
           <span id="lights-on">${on ? sayCount(on, '{n} lamp on|{n} lamps on') : say('All dark')}</span>${every()}${backToMap()}</div>
         <div class="rooms tiles" id="lights-rooms">${bars}</div>`;
     },
     move: (box, out) => {
       const bars = [...box.querySelectorAll<HTMLElement>('.rooms>.lvb')];
-      return this.tiles.move(box, new Map(bars.map((bar) => [this.rows[Number(bar.dataset.i)]!.id, bar])), out);
+      const { rows } = this;
+      return this.tiles.move(box, new Map(bars.map((bar) => [rows[Number(bar.dataset.i)]!.id, bar])), out);
     },
     closed: () => this.controls.reset(),
   };

@@ -115,7 +115,7 @@
     - <div class="toast" role="status"></div>
     + <div class="toast on" role="status">Everybody out</div>
 [6] data-act=action data-id=lights-off "All off"
-  tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf","light.living_room_ceiling","switch.tree_plug","light.kids_room"]}; toast "All lights off"; html -1 +1
+  tap 1: call homeassistant.turn_off {"entity_id":["light.living_room_all","switch.kitchen_shelf","light.kids_room","switch.tree_plug"]}; toast "All lights off"; html -1 +1
     - <div class="toast" role="status"></div>
     + <div class="toast on" role="status">All lights off</div>
 [7] data-act=nav data-path=music "Morning SongThe Examples"

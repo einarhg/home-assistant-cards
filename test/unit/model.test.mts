@@ -7,8 +7,8 @@ import { route } from '../../src/cards/floorplan-panel/track.ts';
 import { rangeOf, scaleOf } from '../../src/features/climate/chart.ts';
 import type { Metric } from '../../src/features/climate/chart.ts';
 import type { Target } from '../../src/devices/climate/thermostat.ts';
-import { asOneLight, lampsIn, namedLamps, together } from '../../src/features/lights/model.ts';
-import { roomTile } from '../../src/features/lights/tile.ts';
+import { asOneLight, together } from '../../src/features/lights/model.ts';
+import { namedLamps } from '../../src/devices/light/room-lights.ts';
 import { SceneList, roomScenes } from '../../src/devices/light/scenes.ts';
 import { unitsOf } from '../../src/core/units.ts';
 import { HistoryRequest } from '../../src/core/history.ts';
@@ -17,11 +17,8 @@ import type { ForecastEntry, ForecastHass } from '../../src/devices/weather.ts';
 import type { HistoryResult } from '../../src/core/history.ts';
 import type { Point } from '../../src/home/plan.ts';
 import type { HassState } from '../../src/core/ha.ts';
-import { roomLights } from '../../src/devices/light/lamps.ts';
 import { brightnessPct, brightnessTargets, switchLights } from '../../src/devices/light/lights.ts';
 import { device, exampleHome } from '../example.mts';
-import { lampsOf } from '../../src/home/home.ts';
-import { textOf } from './text-of.mts';
 
 const home = exampleHome();
 const floor = home.floors[0]!;
@@ -83,41 +80,6 @@ test('the map and Lights stop targeting a group when its members change', () => 
   assert.deepEqual(target(), ['light.pair']);
   hass.states['light.pair'] = state({ entity_id: [...ids, 'light.c'] });
   assert.deepEqual(target(), ids);
-});
-
-test('a room is switched as its group while all of it is meant, and lamp by lamp otherwise', () => {
-  const lamps = [{ lights: ['light.a'] }, { lights: ['light.b', 'light.c'] }];
-  const hass = { states: {
-    'light.room': state({ entity_id: ['light.a', 'light.b', 'light.c'] }), 'light.a': state(), 'light.b': state(), 'light.c': { state: 'off' },
-  } as Record<string, HassState> };
-  assert.deepEqual(roomLights(hass, lamps), { anyOn: true, ids: ['light.room'] });
-  hass.states['light.a'] = { state: 'off' };
-  assert.deepEqual(roomLights(hass, lamps), { anyOn: true, ids: ['light.b', 'light.c'] });
-  hass.states['light.b'] = { state: 'off' };
-  assert.deepEqual(roomLights(hass, lamps), { anyOn: false, ids: ['light.room'] });
-});
-
-test('a room’s tile counts each of its lights once, also the ones of a group in its group', () => {
-  const group = (...ids: string[]) => state({ entity_id: ids });
-  const hass = { states: {
-    'light.cellar': group('light.pair', 'light.door'), 'light.pair': group('light.left', 'light.right'),
-    'light.left': state(), 'light.right': state(), 'light.door': { state: 'off' },
-  } };
-  const counted = (light: string, ...moreLights: string[]) => /\d+\/\d+ on/.exec(textOf(roomTile(hass, { ...home.lit[0]!, light, moreLights }, {})))?.[0];
-  assert.equal(counted('light.cellar', 'light.door'), '2/3 on');
-  assert.equal(counted('light.left'), undefined, 'one light needs no count');
-});
-
-test('the open room has its lamps on the plan, then what its group has beside them, by name', () => {
-  const shared = exampleHome((s) => { s.rooms.living!.light = 'light.group'; });
-  const living = shared.floors[0]!.rooms.find(({ id }) => id === 'living')!;
-  const elsewhere = shared.floors[0]!.rooms.find(({ id }) => id === 'kitchen')!.lamps[0]!.lights[0]!;
-  const names: Record<string, string> = { 'light.spot_1': 'Living room spot 1', 'light.spot_2': 'Living room spot 2', 'light.shelf': 'Shelf', [elsewhere]: 'Kitchen 1' };
-  const states: Record<string, HassState> = Object.fromEntries(Object.entries(names).map(([id, name]) => [id, state({ friendly_name: name })]));
-  states['light.group'] = state({ entity_id: [...Object.keys(names), ...living.lamps[0]!.lights] });
-  const lamps = lampsIn({ states }, living, shared);
-  assert.deepEqual(lamps.slice(0, living.lamps.length), living.lamps);
-  assert.deepEqual(lamps.slice(living.lamps.length).map(({ name, lights }) => [name, ...lights]), [['Spot', 'light.spot_1', 'light.spot_2'], ['Shelf', 'light.shelf']]);
 });
 
 test('lights that are set together show their average, and only the warmth that all of them have', () => {
@@ -367,16 +329,4 @@ test('days begin at midnight in the home, and one that is hardly known is left o
   assert.deepEqual(daysOf([], iceland), []);
   assert.deepEqual(daysOf([{ datetime: 'soon', temperature: 1 }], iceland), []);
   assert.deepEqual(daysOf(entriesFrom('2026-12-26T12:00:00Z', [[1, 'cloudy', null]]), iceland)[0]?.temperature, null);
-});
-
-test('a room without a lamp on the plan counts as one lamp, unless its lights are drawn in another room', () => {
-  const home = exampleHome();
-  const drawn = lampsOf(home).length;
-  const [first] = home.floors[0]!.rooms.filter(({ id, lamps }) => lamps.length && home.lit.some((room) => room.id === id));
-  const { lamps } = first!;
-  first!.lamps = [];
-  const room = home.lit.find(({ id }) => id === first!.id)!;
-  assert.deepEqual(lampsOf(home).slice(drawn - lamps.length).map(({ name, lights }) => [name, lights]), [[room.name, [room.light, ...room.moreLights]]]);
-  home.floors[0]!.rooms.find(({ id }) => id !== first!.id)!.lamps.push({ ...lamps[0]!, lights: [room.light, ...room.moreLights] });
-  assert.ok(!lampsOf(home).some(({ name }) => name === room.name));
 });

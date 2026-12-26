@@ -24,7 +24,7 @@
 <div class="hsep"></div>
 <div id="sum" class="sum">
 <button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span>Smoke detector offline (+6 more).</span></button>
-<div id="sum2" class="s2">21 offline</div></div>
+<div id="sum2" class="s2">25 offline</div></div>
 <nav class="panels" aria-label="Screens">
 <button aria-current="page" data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
@@ -465,7 +465,7 @@
     + <span id="warning-title">Warnings · 7</span>
     + <button class="x" aria-label="Close">
 [2] data-room=0 "Kitchen –°"
-  tap 1: button class "rchip sel"; html -6 +34 09e97b7b
+  tap 1: button class "rchip sel"; html -6 +34 a85b3840
     - <polygon id="fl-0" class="floor" data-room="0" points="40,260 330,260 330,780 40,780"></polygon>
     + <polygon id="fl-0" class="floor sel" data-room="0" points="40,260 330,260 330,780 40,780"></polygon>
     - <div id="rc0" class="rchip" data-room="0" role="button" style="left:14.453%;top:77.292%" tabindex="0">
@@ -483,13 +483,13 @@
     - <div id="rc4" class="rchip" data-room="4" role="button" style="left:53.125%;top:23.125%" tabindex="0">
     + <div id="rc4" class="rchip sel" data-room="4" role="button" style="left:53.125%;top:23.125%" tabindex="0">
 [5] data-room=5 "Office –°"
-  tap 1: button class "rchip sel"; html -6 +62 e986950d
+  tap 1: button class "rchip sel"; html -6 +62 abaa8066
     - <polygon id="fl-5" class="floor" data-room="5" points="620,390 900,390 900,780 620,780"></polygon>
     + <polygon id="fl-5" class="floor sel" data-room="5" points="620,390 900,390 900,780 620,780"></polygon>
     - <div id="rc5" class="rchip" data-room="5" role="button" style="left:59.375%;top:77.292%" tabindex="0">
     + <div id="rc5" class="rchip sel" data-room="5" role="button" style="left:59.375%;top:77.292%" tabindex="0">
 [6] data-room=6 "Bedroom –°"
-  tap 1: button class "rchip sel"; html -6 +82 31ed8eb5
+  tap 1: button class "rchip sel"; html -6 +82 443ad3ec
     - <polygon id="fl-6" class="floor" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
     + <polygon id="fl-6" class="floor sel" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
     - <div id="rc6" class="rchip" data-room="6" role="button" style="left:83.594%;top:77.292%" tabindex="0">

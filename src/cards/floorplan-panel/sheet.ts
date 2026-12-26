@@ -13,6 +13,9 @@ import { coverCommands, coverLook, coverName, coverPosition, coversName } from '
 import { isDetector, readDetector, wordsOf as detectorWords } from '../../devices/detector.ts';
 import type { Detector } from '../../devices/detector.ts';
 import { heaterIcon, readHeater } from '../../devices/heater.ts';
+import { roomLights } from '../../devices/light/lamps.ts';
+import { lampsIn } from '../../devices/light/room-lights.ts';
+import type { LightRow } from '../../devices/light/room-lights.ts';
 import { readLock } from '../../devices/lock.ts';
 import { buttonsOf, readOther } from '../../devices/other/index.ts';
 import type { Other } from '../../devices/other/index.ts';
@@ -41,17 +44,18 @@ const section = (title: string, ...body: Part[]) => html`<div class="sec"><div c
 /** Several rows under one title, or nothing without any. */
 const rows = (title: string, list: Html[]) => (list.length ? section(title, ...list) : '');
 
-export function sheetHeadHtml(model: PlanModel, room: MapRoom, lights: { anyOn: boolean; ids: string[] }) {
+export function sheetHeadHtml(model: PlanModel, room: MapRoom, row: LightRow) {
   const { temp, humidity } = model.readings(room);
   const [appliance] = model.appliances(room);
-  const count = room.lamps.length;
+  const { anyOn, ids } = roomLights(model.hass, row);
+  const count = lampsIn(row).length;
   const sub = temp != null ? `${oneDecimal(temp)}°${humidity != null ? ` · ${Math.round(humidity)}%` : ''}`
     : appliance && !count ? model.applianceText(appliance) : sayCount(count, '{n} light|{n} lights');
   const power = () => html`<button class="rb room-power" data-light="switch" data-n="all" aria-label=${say('Toggle {name} lights', { name: room.name })}
-    aria-pressed=${lights.anyOn}>${haIcon('mdi:power')}</button>`;
+    aria-pressed=${anyOn}>${haIcon('mdi:power')}</button>`;
   const here = model.isOccupied(room) ? ` · ${say('Occupied')}` : '';
   return html`<div class="ttl">${nameHtml(room.name, model.home.rooms)}<div class="sub">${sub}${here}</div></div>
-    ${lights.ids.length ? power() : ''}${closeButton({ 'data-act': 'close' })}`;
+    ${ids.length ? power() : ''}${closeButton({ 'data-act': 'close' })}`;
 }
 
 /** "Vacuum this room", or every room that the robot knows as one with it. While it is cleaning there: send it home. `at`: the room each robot is in. */

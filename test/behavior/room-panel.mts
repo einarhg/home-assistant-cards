@@ -84,8 +84,8 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
 }, {
   name: 'each lamp has its own bar and switch, and the way back needs no other dashboard view', scenario: 'lights',
   async check(page) {
-    assert.deepEqual(await page.locator('.lgrid .lvb-n').allTextContents(), ['Ceiling', 'Tri', 'Globe', 'Floor lamp', 'TV backlight', 'Lava lamp', 'Spot', 'Hallway']);
-    await page.locator('[data-act=lamp][data-k="7"]').click({ timeout: 2000 });
+    assert.deepEqual(await page.locator('.lgrid .lvb-n').allTextContents(), ['Ceiling', 'Tri', 'Globe', 'Floor lamp', 'TV backlight', 'Lava lamp', 'Hallway', 'Spot']);
+    await page.locator('[data-act=lamp][data-k="6"]').click({ timeout: 2000 });
     await page.locator('[data-act=lamp][data-k="2"]').click({ timeout: 2000 }); // offline
     assert.equal(await page.locator('.toast.on').textContent(), 'Globe is offline');
     await page.locator('.back').click({ timeout: 2000 });
@@ -331,7 +331,7 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     await page.locator('#lsl .lvb-i').click();
     await page.locator('[data-path=lights]').click();
     assert.deepEqual(await page.locator('.lgrid .lvb-n').allTextContents(), ['Island', 'Shelf']);
-    assert.deepEqual(await page.evaluate(() => window.calls), ['light.turn_off {"entity_id":["light.one","light.two"]}']);
+    assert.deepEqual(await page.evaluate(() => window.calls), ['light.turn_off {"entity_id":["light.two"]}']);
   },
 }, {
   name: 'a room that the home doesn’t have is named, and no other room shows in its place', scenario: 'home-now',

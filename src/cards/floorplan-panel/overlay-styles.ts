@@ -45,7 +45,9 @@ export const overlayCss = `
   ${onlyFor(':host(:is(.isport,.stacked))', '.over-btn{min-height:52px;padding:0 14px}')}
   ${onlyFor(':host(.isport)', `
     .over-btn[aria-expanded]{gap:10px}
-    .over-btn[aria-expanded]>ha-icon{display:none}
+    .over-btn>ha-icon{display:none}
+    .over-btn:not([aria-expanded]){max-width:36%;padding:0 12px}
+    .over-btn b{overflow-wrap:anywhere}
     .over-btn small{white-space:normal}
     .overlay{gap:8px}
     .over-head{min-height:44px;flex-wrap:wrap;gap:6px}
@@ -62,7 +64,7 @@ export const overlayCss = `
     .over-btn[aria-expanded]>ha-icon{display:none}
     .over-btn span b{font-size:14px}
     .over-btn small{font-size:12px}
-    .over-btn:not([aria-expanded]){flex-direction:column;justify-content:center;gap:1px;padding:0 9px}
+    .over-btn:not([aria-expanded]){flex-direction:column;justify-content:center;gap:1px;padding:0 9px;text-align:center}
     .over-btn:not([aria-expanded]) b{font-size:12px}`)}
   @media(prefers-reduced-motion:reduce){.plan,.tiles>*{transition:none}}
 `;

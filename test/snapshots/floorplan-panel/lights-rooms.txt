@@ -545,8 +545,8 @@
 <div id="lights-all" class="lt">
 <button class="over-btn" aria-expanded="true" data-overlay="lights"><span class="mix" aria-hidden="true"><i style="--h:50%;--c:255,161,40"></i><i style="--h:51%;--c:255,189,86"></i><i style="--h:47%;--c:255,179,68"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:1%;--c:255,200,97"></i></span><span><b>Back to the map</b><small>4 of 8 lit</small></span>
 <ha-icon icon="mdi:floor-plan"></ha-icon></button>
-<button class="over-btn" data-rooms="alloff">
-<ha-icon icon="mdi:power"></ha-icon><b>All off</b></button></div>
+<button class="over-btn" aria-label="Turn off every light in the home" data-rooms="alloff">
+<ha-icon icon="mdi:power"></ha-icon><span><b>All off</b><small>The whole home</small></span></button></div>
 <div id="lights-room" class="card lt">
 <div class="rh" style="--g:rgb(255,161,40)">
 <div class="ri on">
@@ -631,7 +631,7 @@
 [10] data-n=0 data-i=2 data-rooms=lamp ""
   tap 1: call light.turn_off {"entity_id":["light.demo_hallway"]}
 [11] data-i=6 data-rooms=switch ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_bedroom_ceiling","light.demo_dimmable_light_1","light.demo_hue_color_spot_1","light.demo_hue_color_spot_2"]}; toast "Bedroom lights on"; html -1 +1
+  tap 1: call light.turn_on {"entity_id":["light.demo_bedroom","light.demo_bedroom_ceiling"]}; toast "Bedroom lights on"; html -1 +1
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Bedroom lights on</div>
 [12] data-n=0 data-i=6 data-rooms=lamp ""
@@ -651,7 +651,7 @@
 [18] data-n=1 data-i=0 data-rooms=lamp ""
   tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_lamp_1","light.demo_hue_color_lamp_2"]}
 [19] data-i=5 data-rooms=switch ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3_2","light.demo_hue_play_1","light.demo_hue_color_lamp_4"]}; toast "Office lights on"; html -1 +1
+  tap 1: call light.turn_on {"entity_id":["light.demo_office"]}; toast "Office lights on"; html -1 +1
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Office lights on</div>
 [20] data-n=0 data-i=5 data-rooms=lamp ""

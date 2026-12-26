@@ -8,7 +8,8 @@ export interface Difference { path: string; before: unknown; after: unknown }
 export interface Conflict { path: string; mine: unknown; theirs: unknown }
 
 type Fields = Record<string, unknown>;
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+/** Two parts of settings that say the same. */
+export const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const keysOf = (...all: Fields[]) => [...new Set(all.flatMap((one) => Object.keys(one)))];
 
 /** A list whose items have IDs, such as the devices, by those. Any other list counts as one value. */

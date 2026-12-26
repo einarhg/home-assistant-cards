@@ -140,14 +140,16 @@ export function homeHtml(h: HomeModel, player: Html | '') {
 
 /** The Lights page: a bar per lamp (drag to dim, its icon switches it), the warmth of the lit ones, every scene. */
 export function lightsHtml(m: ReturnType<typeof readLights>) {
-  const on = m.lamps.filter((lamp) => lamp.on).length;
+  const together = m.lamps.filter(({ apart }) => !apart); // what the button for all of them switches
+  const on = together.filter((lamp) => lamp.on).length;
   const lamps = m.lamps.map((lamp, k) => levelBarHtml({
-    disabled: lamp.na || !lamp.dimmable, level: lamp.pct, rgb: lamp.rgb, on: lamp.on, name: lamp.name,
+    disabled: lamp.na || !lamp.dimmable, level: lamp.pct, rgb: lamp.rgb, on: lamp.on, name: lamp.name, note: lamp.apart ? say('On its own') : '',
     value: lamp.na ? say('Offline') : !lamp.on ? say('Off') : lamp.dimmable ? `${lamp.pct}%` : say('On'),
     cls: 'tall', attrs: { 'data-lamp': k },
     iconHtml: html`<button class="lvb-i" data-act="lamp" data-k=${k} aria-label=${say(lamp.on ? 'Turn {name} off' : 'Turn {name} on', { name: lamp.name })}>${
       haIcon(lamp.icon)}</button>`,
   }));
+  const all = () => html`<button class="pill" data-act="lamps">${haIcon('mdi:power')}${say(on ? 'All off [button]' : 'All on [button]')}</button>`;
   // Four rows fit. With more scenes than two columns hold, narrower buttons have the icon above the name.
   const columns = Math.max(2, Math.ceil(m.scenes.length / 4));
   const scenes = m.scenes.map(({ id, icon, name }) =>
@@ -158,8 +160,8 @@ export function lightsHtml(m: ReturnType<typeof readLights>) {
     cls: m.warmth ? 'warm' : 'warm dis', attrs: { id: 'warm' },
   });
   return pageHtml(m, html`<div class="lights"><div class="lh"><b>${say('{name} lights', { name: m.name })}</b>
-        <span>${on ? say('{n} of {all} on', { n: on, all: m.lamps.length }) : say('All off')}</span></div>
-      <div class="lgrid">${lamps}<button class="pill" data-act="lamps">${haIcon('mdi:power')}${say(on ? 'All off [button]' : 'All on [button]')}</button></div>
+        <span>${m.lamps.some((lamp) => lamp.on) ? say('{n} of {all} on', { n: on, all: together.length }) : say('All off')}</span></div>
+      <div class="lgrid">${lamps}${together.length ? all() : ''}</div>
       <div class="lside">${warmth}
         <div class="lsc" style=${columns > 2 ? `grid-template:none/repeat(${columns},minmax(0,1fr))` : nothing}>${scenes}</div></div></div>`);
 }

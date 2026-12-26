@@ -5,7 +5,7 @@
 <style></style>
 <ha-card style="background:none;box-shadow:none;border:none">
 <div class="grid">
-<div class="rt na" aria-pressed="false" data-act="toggle" data-id="living" role="button" style="--g:#ffc861" tabindex="0">
+<div class="rt na" aria-pressed="false" data-act="toggle" data-id="living" role="button" style="--g:rgb(255,200,97)" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:sofa"></ha-icon></div>
 <svg class="bulb" viewBox="0 0 64 64">
@@ -14,7 +14,7 @@
 <rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Living room</div>
 <div class="rm"><span>Offline</span></div></div>
-<div class="rt na" aria-pressed="false" data-act="toggle" data-id="kitchen" role="button" style="--g:#ffc861" tabindex="0">
+<div class="rt na" aria-pressed="false" data-act="toggle" data-id="kitchen" role="button" style="--g:rgb(255,200,97)" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:silverware-fork-knife"></ha-icon></div>
 <svg class="bulb" viewBox="0 0 64 64">
@@ -23,7 +23,7 @@
 <rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Kitchen</div>
 <div class="rm"><span>Offline</span></div></div>
-<div class="rt na" aria-pressed="false" data-act="toggle" data-id="bedroom" role="button" style="--g:#ffc861" tabindex="0">
+<div class="rt na" aria-pressed="false" data-act="toggle" data-id="bedroom" role="button" style="--g:rgb(255,200,97)" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:bed"></ha-icon></div>
 <svg class="bulb" viewBox="0 0 64 64">
@@ -32,7 +32,7 @@
 <rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Bedroom</div>
 <div class="rm"><span>Offline</span></div></div>
-<div class="rt na" aria-pressed="false" data-act="toggle" data-id="office" role="button" style="--g:#ffc861" tabindex="0">
+<div class="rt na" aria-pressed="false" data-act="toggle" data-id="office" role="button" style="--g:rgb(255,200,97)" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:desk"></ha-icon></div>
 <svg class="bulb" viewBox="0 0 64 64">
@@ -41,7 +41,7 @@
 <rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Office</div>
 <div class="rm"><span>Offline</span></div></div>
-<div class="rt na" aria-pressed="false" data-act="toggle" data-id="bathroom" role="button" style="--g:#ffc861" tabindex="0">
+<div class="rt na" aria-pressed="false" data-act="toggle" data-id="bathroom" role="button" style="--g:rgb(255,200,97)" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:shower"></ha-icon></div>
 <svg class="bulb" viewBox="0 0 64 64">
@@ -50,7 +50,7 @@
 <rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Bathroom</div>
 <div class="rm"><span>Offline</span></div></div>
-<div class="rt na" aria-pressed="false" data-act="toggle" data-id="entry" role="button" style="--g:#ffc861" tabindex="0">
+<div class="rt na" aria-pressed="false" data-act="toggle" data-id="entry" role="button" style="--g:rgb(255,200,97)" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:door"></ha-icon></div>
 <svg class="bulb" viewBox="0 0 64 64">

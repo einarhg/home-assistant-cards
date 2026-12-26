@@ -9,7 +9,7 @@
 <div class="split">
 <div id="s-list" class="card list">
 <div class="ttl"><span>Lights<small>4 on</small></span>
-<button class="pill" data-rooms="alloff">All off</button></div>
+<button class="pill" aria-label="Turn off every light in the home" data-rooms="alloff">All off</button></div>
 <div class="rooms">
 <div class="lvb" data-i="0" data-rooms="bar" style="--lc:255,200,140;--lp:0%"><b></b>
 <button class="lvb-i" aria-label="Hall lights on" data-i="0" data-rooms="switch">
@@ -74,7 +74,7 @@
 <div class="rh" style="--g:rgb(255,190,110)">
 <div class="ri on">
 <ha-icon icon="mdi:sofa"></ha-icon></div>
-<div class="rt"><b>Living room</b><span>2 of 3 on · 78%</span></div>
+<div class="rt"><b>Living room</b><span>1 of 2 on · 78%</span></div>
 <button class="pw on" aria-label="Toggle Living room lights" data-light="switch" data-n="all">
 <ha-icon icon="mdi:power"></ha-icon></button></div>
 <div class="lamps">
@@ -95,7 +95,7 @@
 <ha-icon icon="mdi:tune-variant"></ha-icon></button></div>
 <div class="lvb plain on" style="--lc:255,59,48;--lp:100%"><b></b>
 <button class="lvb-i" aria-label="Toggle Christmas tree" data-light="switch" data-n="2">
-<ha-icon icon="mdi:pine-tree"></ha-icon></button><span class="lvb-n">Christmas tree</span>
+<ha-icon icon="mdi:pine-tree"></ha-icon></button><span class="lvb-n">Christmas tree<small>On its own</small></span>
 <button class="pill on" aria-label="Toggle Christmas tree" data-light="switch" data-n="2">On</button></div></div></div>
 <div class="card">
 <div class="ttl"><span>Every light that is on</span></div>

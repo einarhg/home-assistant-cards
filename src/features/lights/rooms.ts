@@ -4,12 +4,13 @@
 import type { HassStates } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
 import { lampState } from '../../devices/light/lamps.ts';
+import { lampsIn } from '../../devices/light/room-lights.ts';
+import type { LightRow } from '../../devices/light/room-lights.ts';
 import { html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { levelBarHtml } from '../../ui/level-bar.ts';
 import { SKY } from '../../ui/styles.ts';
 import { together } from './model.ts';
-import type { LightRow } from './model.ts';
 
 /** A button that switches one lamp of a room, in the lamp's colour. */
 function lampButton(lamp: LightRow['lamps'][number], { on, na, rgb }: ReturnType<typeof lampState>, row: number, n: number) {
@@ -20,11 +21,12 @@ function lampButton(lamp: LightRow['lamps'][number], { on, na, rgb }: ReturnType
 
 /** A room's bar. `i` is its place in the list of rooms, `shown` whether it is the open one. */
 export function roomBarHtml(hass: HassStates | undefined, row: LightRow, i: number, shown: boolean) {
-  const states = row.lamps.map((lamp) => lampState(hass, lamp));
+  const all = lampsIn(row);
+  const states = all.map((lamp) => lampState(hass, lamp));
   const { level, rgb } = together(hass, row.lamps);
   const { name } = row;
   const tap = say(level ? '{name} lights off [tap]' : '{name} lights on [tap]', { name });
-  const lamps = row.lamps.flatMap((lamp, n) => (states[n]!.na && lamp.hideOffline ? [] : [lampButton(lamp, states[n]!, i, n)]));
+  const lamps = all.flatMap((lamp, n) => (states[n]!.na && lamp.hideOffline ? [] : [lampButton(lamp, states[n]!, i, n)]));
   return levelBarHtml({
     level, on: level > 0, name, label: say('{name} brightness', { name }), value: level ? `${level}%` : say('Off'),
     ...(lamps.length && { belowHtml: html`${lamps}` }), ...(rgb && { rgb }), cls: shown ? 'sel' : '', attrs: { 'data-rooms': 'bar', 'data-i': i },

@@ -595,7 +595,7 @@ to{transform:var(--to)}
 .over-btn:not([aria-expanded]){gap:8px;padding:0 18px}
 :host(:is(.isport,.stacked)) .over-btn{min-height:52px;padding:0 14px}
 :host(.isport) .over-btn[aria-expanded]{gap:10px}
-:host(.isport) .over-btn[aria-expanded]>ha-icon{display:none}
+:host(.isport) .over-btn>ha-icon{display:none}
 :host(.isport) .over-btn small{white-space:normal}
 :host(.isport) .overlay{gap:8px}
 :host(.isport) .over-head{min-height:44px;flex-wrap:wrap;gap:6px}

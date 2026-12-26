@@ -24,7 +24,7 @@
 <div class="hsep"></div>
 <div id="sum" class="sum">
 <button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span>Smoke detector offline (+6 more).</span></button>
-<div id="sum2" class="s2">21 offline</div></div>
+<div id="sum2" class="s2">25 offline</div></div>
 <nav class="panels" aria-label="Screens">
 <button aria-current="page" data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
@@ -443,7 +443,7 @@
 <div id="sheet" class="sheet open">
 <div id="sh-head" class="sh-head">
 <div class="ttl">Office
-<div class="sub">4 lights</div></div>
+<div class="sub">5 lights</div></div>
 <button class="x" aria-label="Close" data-act="close">
 <ha-icon icon="mdi:close"></ha-icon></button></div>
 <div id="sh-body" class="sh-body">

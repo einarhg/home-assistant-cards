@@ -64,7 +64,8 @@ class HomeSettings extends BaseCard<object, Hass> {
       if (this.saving) return;
       const { texts } = this;
       if (this.rooms instanceof RoomEditor && (target instanceof HTMLSelectElement || target instanceof HTMLInputElement)) {
-        this.rooms.input(target.name, target.value);
+        if (target.name === 'goes') this.rooms.goes(target.value.split(','), (target as HTMLInputElement).checked);
+        else this.rooms.input(target.name, target.value);
       } else if (target instanceof HTMLTextAreaElement) {
         const { module, text, form } = target.dataset;
         if (texts) texts.type(text!, form!, target.value);

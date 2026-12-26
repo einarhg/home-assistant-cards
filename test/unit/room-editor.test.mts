@@ -34,6 +34,26 @@ test('an area can supply the name and sensor again without dropping offline ligh
   assert.ok(!editor.changed);
 });
 
+test('a light is taken out of the room’s power button with a tick, and what somebody else saved meanwhile stays', () => {
+  const light = (name: string, state = 'on') => ({ state, attributes: { friendly_name: name } });
+  const states = { 'light.lamp': light('Lamp'), 'light.tank_1': light('Tank 1', 'off'), 'light.tank_2': light('Tank 2'), 'switch.tree': light('Tree') };
+  const source: Settings = { version: 2, rooms: { den: { name: 'Den', light: 'light.lamp', more_lights: ['light.tank_1', 'light.tank_2', 'switch.tree'] } } };
+  const editor = new RoomEditor(source, 'den', { states });
+  assert.match(textOf(editor.form()), /Lights that go with its power button.*Lamp.*Tank.*Tree/s);
+  assert.ok(!editor.changed);
+  editor.goes(['light.tank_1', 'light.tank_2'], false);
+  editor.goes(['switch.tree'], false);
+  assert.deepEqual(editor.settings().rooms.den!.lights_apart, ['light.tank_1', 'light.tank_2', 'switch.tree']);
+  assert.match(textOf(editor.form()), /Changes to review.*Tank: on its own.*Tree: on its own/s);
+  editor.goes(['switch.tree'], true);
+  editor.startFrom({ version: 2, rooms: { den: { ...source.rooms.den, icon: 'mdi:sofa', lights_apart: ['switch.tree'] } } });
+  assert.deepEqual(editor.settings().rooms.den, { ...source.rooms.den, icon: 'mdi:sofa', lights_apart: ['switch.tree', 'light.tank_1', 'light.tank_2'] });
+  editor.goes(['switch.tree'], true);
+  editor.goes(['light.tank_1', 'light.tank_2'], true);
+  assert.ok(!('lights_apart' in editor.settings().rooms.den!), 'nothing stays of it once all of them go with the button');
+  assert.match(textOf(editor.form()), /Tree: with the room’s power button/);
+});
+
 const HOUSE = {
   states: {
     'light.lamp': { state: 'on', attributes: { friendly_name: 'Lamp' } }, 'light.lamp_2': { state: 'unavailable', attributes: { friendly_name: 'Lamp' } },

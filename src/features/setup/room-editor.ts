@@ -3,6 +3,8 @@
 
 import { areaOf, isMissing, stateObj } from '../../core/ha.ts';
 import { cap } from '../../core/text.ts';
+import { lightMembers } from '../../devices/light/lights.ts';
+import { lampsIn } from '../../devices/light/room-lights.ts';
 import { numberText, say } from '../../core/say.ts';
 import type { RoomSettings, Settings } from '../../home/settings.ts';
 import { html, live, nothing } from '../../ui/html.ts';
@@ -10,6 +12,8 @@ import type { Html } from '../../ui/html.ts';
 import { TRAY } from '../../ui/panel.ts';
 import { idFrom, roomForArea } from './draft.ts';
 import type { SetupHass } from './inventory.ts';
+import { same } from './merge.ts';
+import { apartWith, lampsOfRoom, powerLightsCss, powerLightsHtml } from './power-lights.ts';
 
 const entities = ['light', 'climate', 'temperature', 'humidity'] as const;
 type Entity = typeof entities[number];
@@ -58,6 +62,24 @@ export class RoomEditor {
     if (field === 'area' && value && !this.id) this.suggest(value);
   }
 
+  /** Takes a lamp out of what the room's power button switches, or puts it back. */
+  goes(lights: string[], goes: boolean) {
+    const apart = apartWith(this.hass, this.room.lights_apart ?? [], lights, goes);
+    if (apart.length) this.room.lights_apart = apart;
+    else delete this.room.lights_apart;
+  }
+
+  /** The lamps that go with the button now and didn't before, or the other way round. */
+  private get moved() {
+    const row = this.lamps;
+    if (!row) return [];
+    const were = new Set(lightMembers(this.hass, this.original.lights_apart ?? []));
+    const was = (lights: string[]) => lightMembers(this.hass, lights).some((bulb) => were.has(bulb));
+    return lampsIn(row).map((lamp) => ({ ...lamp, apart: row.apart.includes(lamp) })).filter(({ lights, apart }) => apart !== was(lights));
+  }
+
+  private get lamps() { return this.room.light || this.room.more_lights || this.id ? lampsOfRoom(this.hass, this.settings(), this.savedId) : undefined; }
+
   /** A new room gets what its area has, where nobody has picked anything. It shows among the changes, like whatever is picked by hand. */
   private suggest(area: string) {
     const guess = roomForArea(this.hass, area);
@@ -70,7 +92,7 @@ export class RoomEditor {
 
   get needsName() { return !this.room.area && !this.room.name?.trim(); }
 
-  get changed() { return !!this.fields.length; }
+  get changed() { return this.fields.length > 0 || !same(this.room.lights_apart, this.original.lights_apart); }
 
   /** The ID it has once it is saved. */
   get savedId() { return this.id || idFrom(this.room.name ?? this.hass.areas?.[this.room.area ?? '']?.name ?? '', new Set(Object.keys(this.source.rooms))); }
@@ -82,6 +104,7 @@ export class RoomEditor {
   /** Somebody else saved meanwhile: what was changed here goes on top of what there is now. */
   startFrom(source: Settings) {
     const changes = this.fields.map((key) => [key, this.room[key]] as const);
+    const [had = [], has = []] = [this.original.lights_apart, this.room.lights_apart];
     this.source = source;
     this.original = source.rooms[this.id] ?? {};
     this.room = { ...this.original };
@@ -89,6 +112,8 @@ export class RoomEditor {
       if (value === undefined) delete this.room[key];
       else this.room[key] = value;
     }
+    this.goes(had.filter((id) => !has.includes(id)), true);
+    this.goes(has.filter((id) => !had.includes(id)), false);
   }
 
   private nameOf(id: string) { return String(stateObj(this.hass, id)?.attributes?.friendly_name ?? id); }
@@ -154,12 +179,13 @@ export class RoomEditor {
     const words = (key: Field, value: string | undefined) =>
       (value === undefined ? this.empty(key) : key === 'area' ? this.hass.areas?.[value]?.name ?? value : key === 'name' ? value : this.describe(value));
     return html`<strong>${say('Changes to review')}</strong>
-      <ul>${this.fields.map((key) => html`<li>${names[key]} · ${words(key, this.original[key])} → ${words(key, this.room[key])}</li>`)}</ul>`;
+      <ul>${this.fields.map((key) => html`<li>${names[key]} · ${words(key, this.original[key])} → ${words(key, this.room[key])}</li>`)}${
+        this.moved.map(({ name, apart }) => html`<li>${say(apart ? '{name}: on its own' : '{name}: with the room’s power button', { name })}</li>`)}</ul>`;
   }
 
   form() {
     const names = labels(), { room, hass: { areas = {} } } = this;
-    const shared = this.sharedWith();
+    const shared = this.sharedWith(), { lamps } = this;
     const rows = Object.entries(areas).flatMap(([id, area]) => (area ? [[id, area.name] as const] : [])).sort(([, a], [, b]) => a.localeCompare(b));
     return html`<div class="room">
       ${rows.length ? html`<label>${names.area}${this.select('area', say('None'), html`${rows.map(([id, name]) =>
@@ -168,6 +194,7 @@ export class RoomEditor {
         placeholder=${room.area ? this.empty('name') : nothing} ?required=${!room.area}></label>
       ${entities.filter((key) => this.choices[key].length).map((key) => html`<label>${names[key]}${this.entitySelect(key)}</label>`)}
       ${shared ? html`<p class="note">${say('The same light as {rooms}: a tap on one switches the other too.', { rooms: shared })}</p>` : ''}
+      ${lamps ? powerLightsHtml(this.hass, lamps) : ''}
       <div role="status">${this.changed ? this.changesHtml(names) : ''}</div>
     </div>`;
   }
@@ -180,4 +207,5 @@ export const roomEditorCss = `
     font:inherit;background:${TRAY};border:1px solid #ffffff66;border-radius:10px}
   .room button{background:${TRAY};min-height:46px;border-radius:12px;overflow-wrap:anywhere}
   .room .note{margin:0;font-size:14px;color:#f8cf9c}
+  ${powerLightsCss}
 `;

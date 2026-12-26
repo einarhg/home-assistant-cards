@@ -4,7 +4,7 @@ import { isMissing, stateObj, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import type { Lamp } from '../../home/home.ts';
 import { rgbOf } from '../../ui/colors.ts';
-import { WARM_RGB, brightnessPct, findLightGroup, lightRgb } from './lights.ts';
+import { WARM_RGB, brightnessPct, findLightGroup, lightMembers, lightRgb } from './lights.ts';
 
 type Bulbs = Pick<Lamp, 'lights' | 'colours'>;
 
@@ -35,14 +35,33 @@ export function lampTarget(hass: HassStates | undefined, { lights }: Bulbs) {
   return group ? [group] : lights;
 }
 
-/** What a room's switch and dimmer act on: the lamps that are on, else every lamp that answers. A group with exactly their
- *  lights stands for them, so they change together. */
-export function roomLights(hass: HassStates | undefined, lamps: readonly Bulbs[] = []) {
-  const known = lamps.filter((lamp) => !lampState(hass, lamp).na);
+/**
+ * What to switch for some lamps, as few commands as there can be: bulbs of one group change together. A group stands for its lights
+ * when all of them are meant. `also`: lamps that it may have besides, because the command changes nothing for them.
+ */
+export function lightTargets(hass: HassStates | undefined, lamps: readonly Bulbs[], groups: readonly string[] = [], also: readonly Bulbs[] = []) {
+  const bulbs = (some: readonly Bulbs[]) => lightMembers(hass, some.flatMap(({ lights }) => lights));
+  const exact = lamps.length > 1 && findLightGroup(hass, lamps.flatMap(({ lights }) => lights));
+  if (exact) return [exact];
+  const meant = new Set(bulbs(lamps));
+  const fine = new Set([...meant, ...bulbs(also)]);
+  const whole = groups.filter((id) => {
+    const inside = lightMembers(hass, [id]);
+    return !isMissing(stateOf(hass, id)) && inside.some((bulb) => meant.has(bulb)) && inside.every((bulb) => fine.has(bulb));
+  });
+  const done = new Set(lightMembers(hass, whole));
+  return [...new Set([...whole, ...lamps.filter((lamp) => !bulbs([lamp]).every((bulb) => done.has(bulb))).flatMap((lamp) => lampTarget(hass, lamp))])];
+}
+
+/**
+ * What a room's switch and dimmer act on. `ids`, for the dimmer and to turn it on: the lamps that are on, else every lamp that
+ * answers. `off` turns all of them off.
+ */
+export function roomLights(hass: HassStates | undefined, { lamps = [], groups }: { lamps?: readonly Bulbs[]; groups?: readonly string[] } = {}) {
+  const silent = lamps.filter((lamp) => lampState(hass, lamp).na);
+  const known = lamps.filter((lamp) => !silent.includes(lamp));
   const on = known.filter((lamp) => lampState(hass, lamp).on);
-  const some = on.length ? on : known;
-  const group = some.length > 1 && findLightGroup(hass, some.flatMap(({ lights }) => lights));
-  return { anyOn: on.length > 0, ids: group ? [group] : some.flatMap((lamp) => lampTarget(hass, lamp)) };
+  return { anyOn: on.length > 0, ids: lightTargets(hass, on.length ? on : known, groups, silent), off: lightTargets(hass, on, groups, lamps) };
 }
 
 export const lampsOn = (hass: HassStates | undefined, lamps: readonly Bulbs[]) => lamps.filter((lamp) => lampState(hass, lamp).on).length;

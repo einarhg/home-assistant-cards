@@ -9,7 +9,8 @@ import { clock, hourNow } from '../../core/time.ts';
 import { summaryLine } from '../../features/warnings/summary.ts';
 import { warnings } from '../../features/warnings/warnings.ts';
 import type { Warning } from '../../features/warnings/warnings.ts';
-import { devicesOf, lampsOf } from '../../home/home.ts';
+import { lampsOf } from '../../devices/light/room-lights.ts';
+import { devicesOf } from '../../home/home.ts';
 import { roomReadings } from '../../home/rooms.ts';
 import { closeButton } from '../../ui/close.ts';
 import { attributes, draw, html, keyed, nothing } from '../../ui/html.ts';
@@ -106,7 +107,7 @@ export class HeaderPart {
     const al = warnings(hass, home);
     const dialog = card.shadowRoot.querySelector<HTMLDialogElement>('dialog.warnings[open]');
     if (dialog) this.drawWarnings(dialog, al);
-    const lamps = lampsOf(home).map((lamp) => ({ lamp, state: card.model.lampState(lamp) })).filter(({ lamp, state }) => !lamp.hideOffline || !state.na);
+    const lamps = lampsOf(hass, home).map((lamp) => ({ lamp, state: card.model.lampState(lamp) })).filter(({ lamp, state }) => !lamp.hideOffline || !state.na);
     const lights = lamps.filter(({ state }) => state.on).length;
     const line = summaryLine(hass, home, {
       hour: hourNow(home), warnings: al, lights, forecast: card.forecast(), roomOf: (vacuum) => card.roomOf(vacuum)?.name ?? card.robotRoom(vacuum),

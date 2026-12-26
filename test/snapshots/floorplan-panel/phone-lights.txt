@@ -469,8 +469,8 @@
 <div id="lights-all" class="lt">
 <button class="over-btn" aria-expanded="false" data-overlay="lights"><span class="mix" aria-hidden="true"><i style="--h:50%;--c:255,161,40"></i><i style="--h:51%;--c:255,189,86"></i><i style="--h:47%;--c:255,179,68"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:1%;--c:255,200,97"></i></span><span><b>All rooms</b><small>4 of 8 lit</small></span>
 <ha-icon icon="mdi:view-grid-outline"></ha-icon></button>
-<button class="over-btn" data-rooms="alloff">
-<ha-icon icon="mdi:power"></ha-icon><b>All off</b></button></div>
+<button class="over-btn" aria-label="Turn off every light in the home" data-rooms="alloff">
+<ha-icon icon="mdi:power"></ha-icon><span><b>All off</b><small>The whole home</small></span></button></div>
 <div id="lights-room" class="card lt">
 <div class="rh" style="--g:rgb(255,189,86)">
 <div class="ri on">

@@ -5,27 +5,27 @@
 <style></style>
 <ha-card style="background:none;box-shadow:none;border:none">
 <div class="grid">
-<div class="rt on" aria-pressed="true" data-act="toggle" data-id="living" role="button" style="--g:#ffc861" tabindex="0">
+<div class="rt on" aria-pressed="true" data-act="toggle" data-id="living" role="button" style="--g:rgb(255,190,110)" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:sofa"></ha-icon></div>
 <svg class="bulb" viewBox="0 0 64 64">
-<circle class="shine" cx="32" cy="27" fill="#ffc861" opacity="0.35" r="27"></circle>
-<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="#ffc861" opacity="1" stroke="currentColor" stroke-width="2.4" style="filter:drop-shadow(0 0 6px #ffc861)"></path>
+<circle class="shine" cx="32" cy="27" fill="rgb(255,190,110)" opacity="0.34" r="27"></circle>
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="rgb(255,190,110)" opacity="1" stroke="currentColor" stroke-width="2.4" style="filter:drop-shadow(0 0 6px rgb(255,190,110))"></path>
 <rect fill="currentColor" height="4" opacity=".5" rx="2" width="18" x="23" y="52"></rect>
 <rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Living room</div>
 <div class="rm"><span>70.5°</span><span>41%</span><span>1/2 on</span></div></div>
-<div class="rt on" aria-pressed="true" data-act="toggle" data-id="kitchen" role="button" style="--g:#ffc861" tabindex="0">
+<div class="rt on" aria-pressed="true" data-act="toggle" data-id="kitchen" role="button" style="--g:rgb(255,200,97)" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:stove"></ha-icon></div>
 <svg class="bulb" viewBox="0 0 64 64">
-<circle class="shine" cx="32" cy="27" fill="#ffc861" opacity="0.36" r="27"></circle>
-<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="#ffc861" opacity="1" stroke="currentColor" stroke-width="2.4" style="filter:drop-shadow(0 0 6px #ffc861)"></path>
+<circle class="shine" cx="32" cy="27" fill="rgb(255,200,97)" opacity="0.40" r="27"></circle>
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="rgb(255,200,97)" opacity="1" stroke="currentColor" stroke-width="2.4" style="filter:drop-shadow(0 0 6px rgb(255,200,97))"></path>
 <rect fill="currentColor" height="4" opacity=".5" rx="2" width="18" x="23" y="52"></rect>
 <rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Kitchen</div>
-<div class="rm"><span>72.1°</span><span>1/3 on</span></div></div>
-<div class="rt" aria-pressed="false" data-act="toggle" data-id="hall" role="button" style="--g:#ffc861" tabindex="0">
+<div class="rm"><span>72.1°</span><span>1/2 on</span></div></div>
+<div class="rt" aria-pressed="false" data-act="toggle" data-id="hall" role="button" style="--g:rgb(255,200,97)" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:coat-rack"></ha-icon></div>
 <svg class="bulb" viewBox="0 0 64 64">
@@ -34,7 +34,7 @@
 <rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Hall</div>
 <div class="rm"><span>Off</span></div></div>
-<div class="rt" aria-pressed="false" data-act="toggle" data-id="garage" role="button" style="--g:#ffc861" tabindex="0">
+<div class="rt" aria-pressed="false" data-act="toggle" data-id="garage" role="button" style="--g:rgb(255,200,97)" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:garage"></ha-icon></div>
 <svg class="bulb" viewBox="0 0 64 64">
@@ -43,7 +43,7 @@
 <rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Garage</div>
 <div class="rm"><span>Off</span></div></div>
-<div class="rt" aria-pressed="false" data-act="toggle" data-id="bedroom" role="button" style="--g:#ffc861" tabindex="0">
+<div class="rt" aria-pressed="false" data-act="toggle" data-id="bedroom" role="button" style="--g:rgb(255,200,97)" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:bed"></ha-icon></div>
 <svg class="bulb" viewBox="0 0 64 64">
@@ -62,7 +62,7 @@
 <rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Kids’ room</div>
 <div class="rm"><span>On</span></div></div>
-<div class="rt" aria-pressed="false" data-act="toggle" data-id="study" role="button" style="--g:#ffc861" tabindex="0">
+<div class="rt" aria-pressed="false" data-act="toggle" data-id="study" role="button" style="--g:rgb(255,200,97)" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:desk"></ha-icon></div>
 <svg class="bulb" viewBox="0 0 64 64">
@@ -71,7 +71,7 @@
 <rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Study</div>
 <div class="rm"><span>73.4°</span><span>Off</span></div></div>
-<div class="rt" aria-pressed="false" data-act="toggle" data-id="bath" role="button" style="--g:#ffc861" tabindex="0">
+<div class="rt" aria-pressed="false" data-act="toggle" data-id="bath" role="button" style="--g:rgb(255,200,97)" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:shower"></ha-icon></div>
 <svg class="bulb" viewBox="0 0 64 64">
@@ -80,7 +80,7 @@
 <rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
 <div class="rn">Bathroom</div>
 <div class="rm"><span>74.3°</span><span>52%</span><span>Off</span></div></div>
-<div class="rt" aria-pressed="false" data-act="toggle" data-id="landing" role="button" style="--g:#ffc861" tabindex="0">
+<div class="rt" aria-pressed="false" data-act="toggle" data-id="landing" role="button" style="--g:rgb(255,200,97)" tabindex="0">
 <div class="ic">
 <ha-icon icon="mdi:home"></ha-icon></div>
 <svg class="bulb" viewBox="0 0 64 64">
@@ -95,9 +95,9 @@
 [0] data-act=toggle data-id=living "Living room70.5°41%1/2 on"
   tap 1: call light.turn_off {"entity_id":["light.living_room_all"]}; toast "Living room lights off"
   tap 2: call light.turn_off {"entity_id":["light.living_room_all"]}; toast "Living room lights off"
-[1] data-act=toggle data-id=kitchen "Kitchen72.1°1/3 on"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.kitchen_all","switch.kitchen_shelf"]}; toast "Kitchen lights off"
-  tap 2: call homeassistant.turn_off {"entity_id":["light.kitchen_all","switch.kitchen_shelf"]}; toast "Kitchen lights off"
+[1] data-act=toggle data-id=kitchen "Kitchen72.1°1/2 on"
+  tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf"]}; toast "Kitchen lights off"
+  tap 2: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf"]}; toast "Kitchen lights off"
 [2] data-act=toggle data-id=hall "HallOff"
   tap 1: call light.turn_on {"entity_id":["light.hall"]}; toast "Hall lights on"
   tap 2: call light.turn_on {"entity_id":["light.hall"]}; toast "Hall lights on"

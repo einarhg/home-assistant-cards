@@ -9,7 +9,7 @@
 <div class="split open">
 <div id="s-list" class="card list">
 <div class="ttl"><span>Lights<small>10 on</small></span>
-<button class="pill" data-rooms="alloff">All off</button></div>
+<button class="pill" aria-label="Turn off every light in the home" data-rooms="alloff">All off</button></div>
 <div class="rooms">
 <div class="lvb on sel" data-i="0" data-rooms="bar" style="--lc:255,236,186;--lp:100%"><b></b>
 <button class="lvb-i" aria-label="Kitchen lights off" data-i="0" data-rooms="switch">
@@ -32,7 +32,9 @@
 <button class="lamp on" aria-label="TV backlight off" data-i="1" data-n="4" data-rooms="lamp" style="--lc:255,138,17" title="TV backlight">
 <ha-icon icon="mdi:television-ambient-light"></ha-icon></button>
 <button class="lamp on" aria-label="Lava lamp off" data-i="1" data-n="5" data-rooms="lamp" style="--lc:255,179,68" title="Lava lamp">
-<ha-icon icon="mdi:lava-lamp"></ha-icon></button></span></div>
+<ha-icon icon="mdi:lava-lamp"></ha-icon></button>
+<button class="lamp on" aria-label="Hallway off" data-i="1" data-n="6" data-rooms="lamp" style="--lc:255,179,68" title="Hallway">
+<ha-icon icon="mdi:ceiling-light"></ha-icon></button></span></div>
 <div class="lvb on" data-i="2" data-rooms="bar" style="--lc:255,179,68;--lp:54%"><b></b>
 <button class="lvb-i" aria-label="Hallway lights off" data-i="2" data-rooms="switch">
 <ha-icon icon="mdi:shoe-print"></ha-icon></button><span class="lvb-n" aria-label="Hallway brightness" aria-valuenow="54" role="slider" tabindex="0">Hallway</span><span class="lvb-v">54%</span><span class="lvb-b">

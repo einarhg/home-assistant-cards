@@ -7,7 +7,7 @@
     "pages": { "health": "/house/health" }
   },
   "rooms": {
-    "living": { "area": "living_room", "icon": "mdi:sofa", "light": "light.living_room_all", "climate": "climate.downstairs", "presence": ["binary_sensor.living_room_motion"] },
+    "living": { "area": "living_room", "icon": "mdi:sofa", "light": "light.living_room_all", "lights_apart": ["switch.tree_plug"], "climate": "climate.downstairs", "presence": ["binary_sensor.living_room_motion"] },
     "kitchen": { "area": "kitchen", "icon": "mdi:stove", "light": "light.kitchen_all", "more_lights": ["switch.kitchen_shelf"] },
     "hall": { "area": "hall", "icon": "mdi:coat-rack", "light": "light.hall" },
     "garage": { "area": "garage", "icon": "mdi:garage", "light": "switch.garage_light" },

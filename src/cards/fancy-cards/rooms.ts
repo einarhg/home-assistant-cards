@@ -1,5 +1,5 @@
 // fancy-rooms-card: a tile per room with a bulb that glows in the light's colour, the room's
-// temperature and humidity, and how many of its bulbs are on. Tap a tile to toggle the light.
+// temperature and humidity, and how many of its lamps are on. Tap a tile to toggle the light.
 
 import { roomTile, tileEntities, toggleTile } from '../../features/lights/tile.ts';
 import { html } from '../../ui/html.ts';
@@ -11,7 +11,7 @@ class RoomsCard extends FancyCard {
   }
 
   override signature(hass: typeof this.hass) {
-    return this.sigOf(hass, this.home.lit.flatMap((room) => tileEntities(hass, room)));
+    return this.sigOf(hass, this.home.lit.flatMap((room) => tileEntities(hass, this.home, room)));
   }
 
   override onAction(d: DOMStringMap) {
@@ -19,7 +19,7 @@ class RoomsCard extends FancyCard {
   }
 
   override render() {
-    const tiles = this.home.lit.map((room) => roomTile(this.hass, room, { 'data-act': 'toggle', 'data-id': room.id }, 'currentColor'));
+    const tiles = this.home.lit.map((room) => roomTile(this.hass, this.home, room, { 'data-act': 'toggle', 'data-id': room.id }, 'currentColor'));
     return html`<ha-card style="background:none;box-shadow:none;border:none"><div class="grid">${tiles}</div></ha-card>`;
   }
 

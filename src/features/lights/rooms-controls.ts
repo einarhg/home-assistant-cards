@@ -3,7 +3,9 @@
 
 import { dragBrightness } from '../../devices/light/brightness.ts';
 import { roomLights } from '../../devices/light/lamps.ts';
-import { brightnessTargets, hasColorTemp, lightMembers, switchLights } from '../../devices/light/lights.ts';
+import { brightnessTargets, hasColorTemp } from '../../devices/light/lights.ts';
+import { allLightsOff, lampsIn } from '../../devices/light/room-lights.ts';
+import type { LightRow } from '../../devices/light/room-lights.ts';
 import type { ServiceData } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
 import type { HomeLamp } from '../../home/home.ts';
@@ -12,7 +14,6 @@ import { bindHold } from '../../ui/hold.ts';
 import { toggleLamp, toggleRoom } from './controls.ts';
 import type { LightHost } from './controls.ts';
 import { litLights } from './model.ts';
-import type { LightRow } from './model.ts';
 
 interface Uses {
   rows(): LightRow[];
@@ -41,7 +42,10 @@ export class RoomControls {
   bind() {
     const { card, uses } = this;
     const row = (el: HTMLElement) => uses.rows()[Number(el.dataset.i)];
-    const lamp = (el: HTMLElement) => (el.dataset.rooms === 'lamp' ? row(el)?.lamps[Number(el.dataset.n)] : undefined);
+    const lamp = (el: HTMLElement) => {
+      const room = el.dataset.rooms === 'lamp' ? row(el) : undefined;
+      return room && lampsIn(room)[Number(el.dataset.n)];
+    };
     const act = (el: HTMLElement) => {
       const [room, one] = [row(el), lamp(el)];
       switch (el.dataset.rooms) {
@@ -83,7 +87,7 @@ export class RoomControls {
 
   private drag(bar: HTMLElement, row: LightRow | undefined, ev: PointerEvent | KeyboardEvent) {
     const { card, uses } = this;
-    const { ids } = roomLights(card.hass, row?.lamps);
+    const { ids } = roomLights(card.hass, row);
     if (!brightnessTargets(card.hass, ids).length) return;
     clearTimeout(this.timer);
     this.dragging = true;
@@ -105,17 +109,12 @@ export class RoomControls {
   }
 
   private get lit() {
-    const { card, uses } = this;
-    return card.hass ? litLights(card.hass, uses.rows(), card.home.lit) : [];
+    const { hass, home } = this.card;
+    return hass ? litLights(hass, home) : [];
   }
 
   private allOff() {
-    const { card, card: { hass, home } } = this;
-    // the rooms' groups, so they go dark together, and what is on beside them
-    const groups = home.lit.flatMap((room) => [room.light, ...room.moreLights]);
-    const covered = new Set(lightMembers(hass, groups));
-    const alone = this.lit.filter((id) => !covered.has(id));
-    void card.report(card.call(...switchLights('turn_off', [...groups, ...alone])), say('All lights off'));
+    allLightsOff(this.card, say('All lights off'));
     this.uses.released();
   }
 

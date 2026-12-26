@@ -175,12 +175,15 @@ export const accessOnSmallCards: Behavior[] = [
   {
     name: 'a tile says whether its light is on, off or offline, and a tap that can’t do anything says why', scenario: 'rooms-now',
     async check(page) {
-      const words = (id: string) => page.locator(`[data-id=${id}] .rm`).innerText();
+      const words = (id: string) => page.locator(`[data-id=${id}] .rm span`).last().innerText();
       await page.evaluate(() => {
-        const { card } = window.testCard(), light = (state: string) => ({ state, attributes: {} });
-        card.hass = { ...card.hass, states: { 'light.demo_kitchen': light('on'), 'light.demo_office': light('off'), 'light.demo_bathroom': light('unavailable') } };
+        const { card } = window.testCard(), { states } = card.hass;
+        const all = (group: string, state: string) =>
+          Object.fromEntries((states[group]!.attributes!.entity_id as string[]).map((id) => [id, { state, attributes: {} }]));
+        card.hass = { ...card.hass, states: { ...states,
+          ...all('light.demo_kitchen', 'on'), ...all('light.demo_office', 'off'), ...all('light.demo_bathroom', 'unavailable') } };
       });
-      assert.deepEqual([await words('kitchen'), await words('office'), await words('bathroom')], ['On', 'Off', 'Offline']);
+      assert.deepEqual([await words('kitchen'), await words('office'), await words('bathroom')], ['2/2 on', '0/4 on', 'Offline']);
       assert.deepEqual(await page.locator('[data-id=kitchen],[data-id=office]').evaluateAll((all) => all.map((el) => el.getAttribute('aria-pressed'))), ['true', 'false']);
       await page.locator('[data-id=bathroom]').click();
       assert.deepEqual(await calls(page), []);

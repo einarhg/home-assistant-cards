@@ -168,9 +168,17 @@ room is opened again.
 The level of a room or a lamp is the average of its bulbs that are on, the same on every card and in Home Assistant's
 light groups. What can only be on or off, such as a plug, doesn't count. Where nothing else is on, the level is 100%.
 
-Lights of the room's `light` group that are no lamp on the plan are at the end. Numbered ones, like "Spot 1" and "Spot
-2", are one lamp there, unless `home.separate_lights` has their name. Lights in no group (`more_lights`) count for the
-room like the others: a tap on its tile turns off whatever is on.
+Lights of the room that are no lamp on the plan are at the end. Numbered ones, like "Spot 1" and "Spot 2", are one lamp
+there, unless `home.separate_lights` has their name.
+
+**Which lights go with a room's power button?** All of them, and the same ones on every card: the room's `light` group, its
+`more_lights` and its lamps on the plan. They also move with the room's bar and count in "3 of 5 on". To take one out, such as an aquarium or a
+Christmas tree, tell your LLM, or open the room on the page `/home-cards` and switch it off under
+[Lights that go with its power button](#settings-of-the-home). It stays in the room's list with a button of its own, marked
+**On its own**. In the settings it is [`lights_apart`](settings.md#roomsroom).
+
+A lamp that is drawn in another room and is in this room's group goes with both. Where rooms share one `light`, each lamp goes with the
+room that it is drawn in.
 
 ### Lights
 
@@ -188,7 +196,7 @@ On another floor the panel shows a room of that floor. Pick one of another floor
 plan, and closes into the label again on the way back. A device that asks for less motion shows the list at once. Drag a bar to
 dim its room, and everything else steps aside so you see the light change. Its icon switches the room, the small buttons switch
 one lamp, and holding one sets its colour. **Dim**, **Warm** and **Bright** are for every light that is on. The same button, ✕,
-Escape or a tap beside the list goes back to the plan. **All off** is always in the panel.
+Escape or a tap beside the list goes back to the plan. **All off** is always in the panel, and is for the whole home.
 
 ### Climate
 
@@ -282,15 +290,11 @@ page `/home-cards`, which says what to match again. A room that its map doesn't 
   is in the side panel. A device that belongs to no room of the plan keeps its badge.
 - Every page keeps clear of a phone's camera and home bar. Home Assistant's app says how much room they take.
 
-### Which lamps count
+### Every light of the home
 
-For consistent light controls, have the same lamps on the plan and in the rooms' lights. The page `/home-cards` lists
-the ones that are only in one of them.
-
-- **Home Map** and the button `lights-off` turn off the plan's lamps that are on. The small greeting card counts them. A room without a lamp on the plan
-  counts as one lamp, with all its lights.
-- **Lights** turns off the rooms' lights.
-- When no lamp is on a plan, the light of each room counts as one lamp.
+**All off** in Lights and a button with `lights-off` turn off every light of the home, also the ones that a room's power button
+leaves alone. The headline and the greeting count the same lamps, each of them once. Numbered lights of one kind that aren't on the plan
+are one lamp.
 
 ## Room panel
 
@@ -313,7 +317,7 @@ the same dashboard, or by `home.pages.panel_home` and `panel_music`.
 
 Drag anywhere on the light tile to dim the room, or press the bulb to switch it. The row of lamps opens the Lights page,
 with a bar for each lamp, a button that turns all of these off or on, the warmth of the lit ones, and every scene. The lamps are the same as [on the Home
-Map](#a-rooms-lights), plus any elsewhere whose lights are all in the room's light group. A thermostat with more than three
+Map](#a-rooms-lights). A thermostat with more than three
 modes has one button for them, which opens its details, and three have a row of their own. The low tile shows humidity, or a one-row player while the
 speaker has something loaded. An appliance appears in the header only while it runs or needs attention. The robot's
 button cleans this room, and names the others when it knows several as one. When it can't clean this room on its own, it cleans everywhere, on the second

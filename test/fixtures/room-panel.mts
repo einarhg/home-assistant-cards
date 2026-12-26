@@ -5,7 +5,7 @@ import type { StateChanges } from '../states.mts';
 // Fake HA states for room-panel-card (dashboard living-room: view home with page: home, view music
 // with page: music; Lights and Movie night open from home). Starts from the demo states in test/states.mts; each scenario changes what it needs.
 
-import { house, LEVELS, s, V, W, withChanges, withFilms } from '../states.mts';
+import { house, LEVELS, lightGroup, s, V, W, withChanges, withFilms } from '../states.mts';
 
 const base = withChanges(house(), {
   'scene.demo_living_room_chill_2': s('2026-12-16T20:11:04+00:00', { friendly_name: 'Living room Chill' }),
@@ -83,7 +83,7 @@ const simple = (settings: Settings) => {
 };
 const evening = {
   ...movie, ...playing('playing'),
-  'light.demo_bedroom': s('on', { ...base['light.demo_bedroom']!.attributes, brightness: 90, rgb_color: [255, 160, 80] }),
+  ...lightGroup(base, 'light.demo_bedroom', 'on', { brightness: 90, rgb_color: [255, 160, 80] }),
   'cover.demo_curtain': s('open', { current_position: 35, device_class: 'curtain' }), 'cover.demo_curtain_2': s('closed', { current_position: 0, device_class: 'curtain' }),
   'input_boolean.demo_wake_up': s('on', { friendly_name: 'Wake-up alarm' }),
 };
@@ -131,7 +131,7 @@ export default {
         ...sky(20),
         ...washer('Finished'),
         'input_boolean.demo_laundry_waiting': s('on', { friendly_name: 'Laundry waiting' }),
-        'light.demo_living_room': s('off', { friendly_name: 'Living room', supported_color_modes: ['brightness'], entity_id: base['light.demo_living_room']!.attributes.entity_id }),
+        ...lightGroup(base, LIGHT, 'off'),
         'climate.demo_living_room_thermostat': s('off', { ...base['climate.demo_living_room_thermostat']!.attributes, hvac_action: 'off' }),
         [`sensor.${V}status`]: s('washing'),
       }),
@@ -145,7 +145,7 @@ export default {
         ...sky(-3),
         ...washer('Finished'),
         ...playing('paused'),
-        'light.demo_living_room': s('on', { ...base['light.demo_living_room']!.attributes, brightness: 40, rgb_color: [120, 80, 255] }),
+        ...lightGroup(base, LIGHT, 'on', { brightness: 40, rgb_color: [120, 80, 255] }),
       }),
       hass: HASS,
     },
@@ -191,7 +191,7 @@ export default {
       config: HOME,
       states: at({
         'climate.demo_living_room_thermostat': s('unavailable'),
-        'light.demo_living_room': s('unavailable'),
+        ...lightGroup(base, LIGHT, 'unavailable'),
         [PLAYER]: s('unavailable'),
         'weather.demo_forecast_home': s('unavailable'),
         'sensor.demo_balcony_air_temperature': s('unavailable'),

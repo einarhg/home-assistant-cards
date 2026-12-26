@@ -28,6 +28,7 @@ import { markEmptied } from '../../devices/appliance/index.ts';
 import { ThermostatTargets } from '../../devices/climate/thermostat.ts';
 import { dangerOf } from '../../devices/detector.ts';
 import { switchLights } from '../../devices/light/lights.ts';
+import { lightRow } from '../../devices/light/room-lights.ts';
 import { filmModule, filmSetup } from '../../devices/player/film.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 import { coverCommands, coverPosition } from '../../devices/cover.ts';
@@ -36,7 +37,6 @@ import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { runAction } from '../../features/actions/actions.ts';
 import { AlarmControl } from '../../features/alarm/alarm.ts';
 import { toggleRoom } from '../../features/lights/controls.ts';
-import { toggleTile } from '../../features/lights/tile.ts';
 import { controlFilm, filmHtml } from '../../features/films/player.ts';
 import { LibraryHost, bindPlayer, playerHtml, playerSignature, tickPlayers } from '../../features/music/music.ts';
 import { actionsOn, devicesIn, devicesOf, mainPlayer } from '../../home/home.ts';
@@ -47,7 +47,7 @@ import { draw, html } from '../../ui/html.ts';
 import { homeWithout } from './config.ts';
 import type { Page, PanelOptions } from './config.ts';
 import { dayOfHumidity } from './humidity.ts';
-import { allLamps, homePage, readAlarmPage, readCoverPage, readLights, readMovie, readMusic, zoneOf } from './model.ts';
+import { homePage, readAlarmPage, readCoverPage, readLights, readMovie, readMusic, zoneOf } from './model.ts';
 import { Sliders } from './sliders.ts';
 import { CSS } from './styles.ts';
 import { alarmHtml, clockHtml, coversHtml, homeHtml, lightsHtml, movieHtml, musicHtml } from './view.ts';
@@ -246,10 +246,8 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
         void this.call('climate', 'set_hvac_mode', { entity_id: room?.climate, hvac_mode: d.mode });
         break;
       case 'light':
-        toggleTile(this, room?.id);
-        break;
       case 'lamps':
-        if (room && this.pageModel?.page === 'lights') toggleRoom(this, { name: room.name, lamps: allLamps(this.hass, room, this.pageModel.lamps) });
+        if (room) toggleRoom(this, lightRow(this.hass, home, room));
         break;
       case 'lamp': {
         const lamp = this.lamp(d.k);
