@@ -77,14 +77,20 @@ export function skyCss({ colours }: Look, { cover, sun: { height } }: Outside, s
   return [...glows, downwards(colours)].join();
 }
 
-/** The floors: as dark as the sky, in the hue of its top, as the red of a low sun stays outside. Daylight makes them lighter and less blue. */
-export function floorOf({ colours: [top, middle, bottom], daylight }: Look) {
+/** The light on a plain floor. */
+const PLAIN: Rgb = [240, 238, 232];
+
+/**
+ * The floors: as dark as the sky, in the hue of its top, as the red of a low sun stays outside. Daylight brings out the colour of
+ * `wood`, also where it gets the least of it.
+ */
+export function floorOf({ colours: [top, middle, bottom], daylight }: Look, wood?: Rgb) {
   const dark = inHueOf(top, blend(graded(middle, 0.8, 0.82), graded(bottom, 0.66, 0.7), 0.35));
-  return blend(graded(dark, 1, 1 - 0.5 * daylight), [240, 238, 232], 0.18 * daylight);
+  return wood ? blend(dark, graded(wood, 0.72, 0.8), daylight) : blend(graded(dark, 1, 1 - 0.5 * daylight), PLAIN, 0.18 * daylight);
 }
 
 /** Nearly solid, so that no weather shows in the rooms. */
-export const floorCss = (look: Look) => rgba(floorOf(look), 0.95);
+export const floorCss = (look: Look, wood?: Rgb) => rgba(floorOf(look, wood), 0.95);
 
 /** How dark the glass over the sky has to be, for white text on it. */
 export const glassOf = ({ day }: Look) => between(0.3, 0.5, day);

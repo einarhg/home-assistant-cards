@@ -82,7 +82,8 @@ Behind the plan, on every tab, is the sky over the home. Rain, snow and fog are 
   asks for the weather of the last seven days, so Home Assistant has to keep the history of the weather entity. Otherwise it knows only
   what it has seen itself.
 - **Daylight** fills the rooms while the sun is high: brightest at the windows, weaker further in and through doorways, and less of it through
-  clouds, rain and fog. While the sun is low, unlit rooms are dark. In Climate and Chores only the floors get lighter.
+  clouds, rain and fog. While the sun is low, unlit rooms are dark. In Climate and Chores only the floors get lighter. A home can have
+  [wooden floors](floor-plan.md#the-steps), whose colour comes out in daylight.
 - **The lamps** shine out of the windows after dark, in their own colour, on Home and in Lights.
 
 Nothing has to be set. A home without a weather entity has a clear sky. A device that asks for less motion shows the same weather, standing still.

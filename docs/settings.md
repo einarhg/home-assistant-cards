@@ -254,6 +254,7 @@ Every device has a `kind`, an `entity`, and these:
 | `walls` * | fields below |  |
 | `openings` | list of fields below | Doors, windows and gaps. Each cuts the wall it is on |
 | `rooms` * | by name: fields below |  |
+| `planks` | fields below | Draws the floors indoors as wooden boards. Plain unless set |
 | `furniture` | list of fields below | Drawn from the project's own symbols |
 | `artwork` | text | Your own SVG drawing, in plan coordinates. docs/floor-plan.md says which layers and names it may use |
 
@@ -305,6 +306,13 @@ Every device has a `kind`, an `entity`, and these:
 | `colours` | list of colour, like `#fb923c` | The colours of its bulbs, for a lamp that can't say them itself, such as one on a plug. `spots` take turns in them, and anything else has the first |
 | `twinkle` | `true` or `false` | Its `spots` are small bulbs that twinkle, as on a Christmas tree |
 | `hide_offline` | `true` or `false` | Leaves it out while it is unavailable, such as Christmas lights |
+
+#### `plan.floors[].planks`
+
+| Field | Value | |
+|---|---|---|
+| `run` * | `across`, `down` | Which way the boards run on the plan |
+| `colour` | colour, like `#fb923c` | Of the wood in good daylight. Light oak unless set |
 
 #### `plan.floors[].furniture[]`
 

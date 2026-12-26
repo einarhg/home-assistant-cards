@@ -63,20 +63,26 @@ export const SYMBOLS: Readonly<Record<string, Furniture>> = {
   grill: { size: [1.4, 0.65], draw: grill },
 };
 
+/** Each piece where it stands: its outline (`body`), and all of it. */
+const piecesOf = (items: Floor['furniture'], unitsPerMetre: number) => items.flatMap(({ symbol, at, size, turn = 0, mirror }) => {
+  const known = SYMBOLS[symbol];
+  if (!known) return [];
+  const [w, h] = size ?? [known.size[0] * unitsPerMetre, known.size[1] * unitsPerMetre];
+  const { body, parts } = known.draw(w, h, unitsPerMetre / 100);
+  const place = `translate(${at[0]} ${at[1]})${turn ? ` rotate(${turn})` : ''}${mirror ? ' scale(-1 1)' : ''}`;
+  const { level = OVER } = known, look = level === RUG ? 'rug' : 'base';
+  return [{ level, body: `<${body} transform="${place}"/>`, whole: `<g transform="${place}">${draw(look, body)}${parts}</g>` }];
+});
+
+/** The outlines of all pieces, rugs too: where no floor shows. */
+export const outlinesSvg = (items: Floor['furniture'], unitsPerMetre: number) => piecesOf(items, unitsPerMetre).map(({ body }) => body).join('');
+
 /**
  * The light and the colour of the room show through furniture. So what is below a piece is left out where the piece stands: rugs and shadows
  * below all of it, chairs and worktops below the rest.
  */
 export function furnitureSvg(items: Floor['furniture'], unitsPerMetre = 85) {
-  const pieces = items.flatMap(({ symbol, at, size, turn = 0, mirror }) => {
-    const known = SYMBOLS[symbol];
-    if (!known) return [];
-    const [w, h] = size ?? [known.size[0] * unitsPerMetre, known.size[1] * unitsPerMetre];
-    const { body, parts } = known.draw(w, h, unitsPerMetre / 100);
-    const place = `translate(${at[0]} ${at[1]})${turn ? ` rotate(${turn})` : ''}${mirror ? ' scale(-1 1)' : ''}`;
-    const { level = OVER } = known, look = level === RUG ? 'rug' : 'base';
-    return [{ level, body: `<${body} transform="${place}"/>`, whole: `<g transform="${place}">${draw(look, body)}${parts}</g>` }];
-  });
+  const pieces = piecesOf(items, unitsPerMetre);
   if (!pieces.length) return '';
   const all = (level: number, what: 'body' | 'whole') => pieces.filter((piece) => piece.level === level).map((piece) => piece[what]).join('');
   const bodies = (levels: readonly number[]) => levels.map((level) => `<use href="#furniture-${level}"/>`).join('');

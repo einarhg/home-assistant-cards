@@ -192,6 +192,10 @@ const floor = object({
     joined: maybe(about('Part of the open plan: the glow of a radiator crosses into the other joined rooms', flag)),
     colours_from: maybe(about('Takes its temperature and humidity colours from another room', roomId)),
   }, 'weather'), roomId), // `weather` was where rain and snow fell: now all of a room that is `outdoor`
+  planks: maybe(about('Draws the floors indoors as wooden boards. Plain unless set', object({
+    run: about('Which way the boards run on the plan', oneOf('across', 'down')),
+    colour: maybe(about('Of the wood in good daylight. Light oak unless set', colour)),
+  }))),
   furniture: maybe(about('Drawn from the project\'s own symbols', list(object({
     symbol: text,
     at: about('Its middle', point),

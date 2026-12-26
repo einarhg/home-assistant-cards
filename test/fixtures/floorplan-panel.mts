@@ -473,6 +473,16 @@ export default {
       actions: [],
     },
     {
+      name: 'wooden-floor',
+      about: 'Midday in summer, on a floor of dark boards that run down the plan.',
+      time: '2026-06-21T13:30:00Z',
+      home: (settings) => { settings.plan!.floors[0]!.planks = { run: 'down', colour: '#5a4636' }; },
+      states: states({ 'weather.demo_forecast_home': turn('sunny', { temperature: 15, wind_speed: 2 }), 'sun.sun': attrs({ elevation: 49, azimuth: 180 }) }),
+      hass: hass(Date.parse('2026-06-21T13:00:00Z')),
+      controls: '[data-more]',
+      actions: [],
+    },
+    {
       name: 'sunset',
       about: 'Calm afternoon 40 minutes before sunset, nothing going on.',
       time: '2026-12-17T14:53:40Z',

@@ -71,6 +71,8 @@ export interface Floor extends ReturnType<typeof geometry> {
   unitsPerMetre: number;
   cell: number;
   rooms: MapRoom[];
+  /** Wooden boards: which way they run, and their colour. */
+  planks?: FloorSettings['planks'];
   furniture: NonNullable<FloorSettings['furniture']>;
   /** The home's own drawing, by layer. */
   layers: Record<string, string | undefined>;
@@ -229,7 +231,7 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
     if (width <= 0 || height <= 0) problem(path + '.view', say('width and height must be above 0'));
     else if (Math.ceil(width / cell) * Math.ceil(height / cell) > 500000) problem('plan.cell', say('is too small for a plan of this size'));
     return {
-      ...geometry(f), id: f.id, name: f.name ?? f.id, north, unitsPerMetre, cell,
+      ...geometry(f), id: f.id, name: f.name ?? f.id, north, unitsPerMetre, cell, planks: f.planks,
       furniture: f.furniture ?? [], layers: layersOf(f.artwork),
       rooms: Object.entries(f.rooms).flatMap(([id, shape]) => {
         const at = `${path}.rooms.${id}`;

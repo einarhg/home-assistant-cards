@@ -1651,6 +1651,28 @@
                   "pattern": "^[a-z][a-z0-9_-]*$"
                 }
               },
+              "planks": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "run": {
+                    "enum": [
+                      "across",
+                      "down"
+                    ],
+                    "description": "Which way the boards run on the plan"
+                  },
+                  "colour": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "Of the wood in good daylight. Light oak unless set"
+                  }
+                },
+                "required": [
+                  "run"
+                ],
+                "description": "Draws the floors indoors as wooden boards. Plain unless set"
+              },
               "furniture": {
                 "type": "array",
                 "items": {

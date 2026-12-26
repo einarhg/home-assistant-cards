@@ -14,7 +14,9 @@ import { FIELD, field } from '../../src/features/floorplan/outside/noise.ts';
 import { readOutside } from '../../src/features/floorplan/outside/outside.ts';
 import { wayTo } from '../../src/features/floorplan/outside/place.ts';
 import type { Way } from '../../src/features/floorplan/outside/place.ts';
+import { onWood } from '../../src/features/floorplan/planks.ts';
 import { blend } from '../../src/ui/blend.ts';
+import { rgbOf } from '../../src/ui/colors.ts';
 import { skyColours, sunHeight } from '../../src/ui/sky.ts';
 
 const HOUR = 3600e3, NOW = Date.parse('2026-12-17T12:00:00Z');
@@ -161,6 +163,17 @@ test('rooms get daylight from a high sun only, and less of it through clouds, ra
   assert.equal(at(50).daylight, 1);
   for (const weather of ['cloudy', 'rainy', 'fog']) assert.ok(at(45, weather).daylight < 0.8 * at(45).daylight, weather);
   assert.ok(light(45) > 1.3 * light(6), 'the floors are lighter');
+});
+
+test('daylight brings out the colour of a wooden floor, and in the dark it is like any other', () => {
+  const at = (height: number) => lookOf({ ...read('sunny'), sun: { height, from: 180 } }, 0), walnut = rgbOf('#5a4636');
+  assert.deepEqual(floorOf(at(3), walnut).map(Math.round), floorOf(at(3)).map(Math.round));
+  const [red, green, blue] = floorOf(at(50), walnut);
+  assert.ok(red > green && green > blue, 'brown');
+  const [plain, , onPlain] = floorOf(at(50));
+  assert.ok(plain < onPlain, 'a plain floor is not');
+  assert.deepEqual(onWood([200, 200, 200], undefined), [200, 200, 200]);
+  assert.ok(onWood([200, 200, 200], walnut).every((v, n) => v < onWood([200, 200, 200], rgbOf('#c4a27a'))[n]!), 'dark wood swallows more of the light');
 });
 
 test('everything moves on one beat, and what creeps takes only a few steps a second', () => {

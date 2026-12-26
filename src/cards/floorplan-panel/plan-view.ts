@@ -7,6 +7,7 @@ import { railPath } from '../../features/floorplan/curtain.ts';
 import { furniture, RADIATOR_GLOW, wallsSvg } from '../../features/floorplan/drawing.ts';
 import { lampPath, spotPath } from '../../features/floorplan/lamp-shape.ts';
 import { lightGrid } from '../../features/floorplan/light-grid.ts';
+import { planksSvg } from '../../features/floorplan/planks.ts';
 import { isDrawn, TV_LIGHT, tvLight, tvScreen } from '../../features/floorplan/tv.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { Device, Floor, Lamp, MapRoom } from '../../home/home.ts';
@@ -106,6 +107,8 @@ function drawingsHtml(model: PlanModel) {
       ${rooms.filter(({ outdoor }) => !outdoor).map(({ outline }) => svg`<polygon class="solid" points=${points(outline)}></polygon>`)}
       ${rooms.map(({ outline }, i) => svg`<polygon class="floor" id="fl-${i}" data-room=${i} points=${points(outline)}></polygon>`)}
       <g class="glow" clip-path="url(#cl-floor)">${lightImages(floor)}</g>${rawSvg(layers.tv ?? '')}${tvLights(model, tvs)}`),
+    // Over the light, so that it shows the boards, and apart from it, so that they aren't painted again while it fades
+    drawn('planks', planksSvg(floor)),
     // Snow on the floor outside. sky-part.ts paints it
     html`<canvas class="lying" id="lying" hidden></canvas>`,
     drawn('furniture', furniture(floor) + tvs.map((tv) => tvScreen(tv, floor.unitsPerMetre)).join('')),
